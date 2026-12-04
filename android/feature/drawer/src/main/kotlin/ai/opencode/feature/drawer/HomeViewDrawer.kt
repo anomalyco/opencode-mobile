@@ -143,10 +143,10 @@ import kotlin.math.min
  */
 
 /**
- * Search's centre on the session header buttons' centre line (`TranscriptMetrics.clustered` 8 + (48
- * − 44) / 2).
+ * Search's centre on the session header buttons' centre line: the 48 dp header row starts at
+ * `TranscriptMetrics.clustered` 8, and the 44 dp glass sits centred in it.
  */
-private val DrawerHeaderTop: Dp = 10.dp
+private val DrawerHeaderTop: Dp = 8.dp
 
 /**
  * New Session and Settings centred on the resting composer's line (`ComposerTunables.bottomGap` 0 +
