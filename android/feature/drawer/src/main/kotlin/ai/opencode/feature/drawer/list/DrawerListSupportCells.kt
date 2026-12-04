@@ -1,6 +1,8 @@
 package ai.opencode.feature.drawer.list
 
 import ai.opencode.core.ui.OpenCodeIconButton
+import ai.opencode.core.ui.OpenCodeDesign
+import ai.opencode.core.ui.OpenCodeRadius
 import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeIconButtonStyle
 import ai.opencode.core.ui.OpenCodeIconSize
@@ -46,6 +48,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -407,14 +410,29 @@ fun DrawerListProjectHeaderCell(
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 project.name,
-                style = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.SemiBold),
+                style = OpenCodeDesign.pick(
+                    OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.SemiBold),
+                    OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.SemiBold),
+                ),
                 color = colors.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .weight(1f, fill = false)
-                    .background(tint.copy(alpha = 0.18f), OpenCodeShape.capsule)
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                    .then(
+                        if (OpenCodeDesign.isIOS) {
+                            // iOS's capsule chip: a quiet tint, no outline.
+                            Modifier
+                                .background(tint.copy(alpha = 0.18f), OpenCodeShape.capsule)
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                        } else {
+                            // The desktop's tag: a tinted fill in its small radius, ringed.
+                            Modifier
+                                .background(tint.copy(alpha = 0.22f), RoundedCornerShape(OpenCodeRadius.sm))
+                                .border(1.dp, tint.copy(alpha = 0.8f), RoundedCornerShape(OpenCodeRadius.sm))
+                                .padding(horizontal = 9.dp, vertical = 4.dp)
+                        },
+                    )
                     .semantics { heading() },
             )
             if (serverLabel != null) DrawerListServerLabel(serverLabel, Modifier.padding(start = 8.dp, end = 12.dp))

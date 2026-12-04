@@ -6,7 +6,10 @@ import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.sharing.ExperimentalFeature
 import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.shared
+import ai.opencode.core.ui.OpenCodeDesign
+import ai.opencode.core.ui.OpenCodeRadius
 import ai.opencode.core.ui.OpenCodeShape
+import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.ui.openCodeGlass
 import ai.opencode.feature.drawer.list.DrawerOtherServer
 import ai.opencode.feature.drawer.list.DrawerSessionListOptions
@@ -76,6 +79,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
@@ -87,8 +91,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.shape.RoundedCornerShape
 import ai.opencode.core.ui.OpenCodeAlertDialog
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -144,7 +150,7 @@ import kotlin.math.min
 
 /**
  * Search's centre on the session header buttons' centre line: the 48 dp header row starts at
- * `TranscriptMetrics.clustered` 8, and the 44 dp glass sits centred in it.
+ * `TranscriptMetrics.clustered` 8, and the drawer button sits in it.
  */
 private val DrawerHeaderTop: Dp = 8.dp
 
@@ -538,24 +544,7 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit) {
     val rise = DrawerTunables.footerGlyphRise.value * glyph / 17f
     val tint = if (enabled) colors.text else colors.tertiaryText
     val newSession = stringResource(R.string.drawer_new_session)
-    Row(
-        Modifier
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .openCodeTapTarget()
-            .testTag("drawer-new-session")
-            .clearAndSetSemantics {
-                contentDescription = newSession
-                role = Role.Button
-                if (!enabled) disabled()
-                onClick { onClick(); true }
-            }
-            .heightIn(min = DrawerTunables.footerHeight)
-            // iOS's glass capsule for the footer's leading control.
-            .openCodeGlass(OpenCodeShape.capsule)
-            .padding(start = max(4f, (height - glyph) / 2 - bearing).dp, end = DrawerTunables.footerPadding),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
+    val content: @Composable RowScope.() -> Unit = {
         OpenCodeIcon(
             SFSymbol.SquareAndPencil,
             contentDescription = null,
@@ -565,10 +554,55 @@ private fun DrawerNewSessionButton(enabled: Boolean, onClick: () -> Unit) {
         )
         Text(
             newSession,
-            style = OpenCodeTextStyles.body.copy(fontWeight = FontWeight.SemiBold),
+            style = OpenCodeDesign.pick(
+                OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium),
+                OpenCodeTextStyles.body.copy(fontWeight = FontWeight.SemiBold),
+            ),
             color = tint,
             maxLines = 1,
         )
+    }
+    val interaction = Modifier
+        .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+        .openCodeTapTarget()
+        .testTag("drawer-new-session")
+        .clearAndSetSemantics {
+            contentDescription = newSession
+            role = Role.Button
+            if (!enabled) disabled()
+            onClick { onClick(); true }
+        }
+    if (OpenCodeDesign.isIOS) {
+        Row(
+            interaction
+                .heightIn(min = DrawerTunables.footerHeight)
+                // iOS's glass capsule for the footer's leading control.
+                .openCodeGlass(OpenCodeShape.capsule)
+                .padding(start = max(4f, (height - glyph) / 2 - bearing).dp, end = DrawerTunables.footerPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            content = content,
+        )
+    } else {
+        Surface(
+            // The desktop's floating control: the popover fill, hairline ring and a soft shadow, at
+            // the floating panels' radius so the tall footer buttons don't read as keys.
+            shape = RoundedCornerShape(OpenCodeRadius.panel),
+            color = OpenCodeSurfaces.color,
+            border = OpenCodeSurfaces.border,
+            shadowElevation = OpenCodeSurfaces.raisedShadow,
+            contentColor = tint,
+            modifier = interaction,
+        ) {
+            Row(
+                Modifier
+                    .heightIn(min = DrawerTunables.footerHeight)
+                    .padding(start = max(4f, (height - glyph) / 2 - bearing).dp, end = DrawerTunables.footerPadding),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                content = content,
+            )
+        }
     }
 }
 
@@ -616,53 +650,67 @@ private fun DrawerFooterTrailing(
                 Box(Modifier.size(ComposerTunables.buttonDiameter.dp).floatingCallDrawerButton())
             }
         }
-        // One glass capsule holds Settings' square, and the call's beside it.
-        CompositionLocalProvider(LocalContentColor provides OpenCodeTheme.colors.text) {
-            Row(
-                Modifier
-                    .heightIn(min = square)
-                    .openCodeGlass(OpenCodeShape.capsule)
-                    .clip(OpenCodeShape.capsule),
-                verticalAlignment = Alignment.CenterVertically,
+        // In iOS one glass capsule holds Settings' square, and the call's beside it.
+        val controls: @Composable RowScope.() -> Unit = {
+            AnimatedVisibility(
+                visible = offersCall && showsCall,
+                // The call button comes on layout and goes on collapse.
+                enter = if (reducedMotion) {
+                    fadeIn(MotionRole.Layout.animation(reduceMotion = true))
+                } else {
+                    expandHorizontally(MotionRole.Layout.animation(visibilityThreshold = IntSize.VisibilityThreshold), expandFrom = Alignment.End) +
+                        fadeIn(MotionRole.Layout.animation())
+                },
+                exit = if (reducedMotion) {
+                    fadeOut(MotionRole.Layout.animation(MotionPhase.Exit, reduceMotion = true))
+                } else {
+                    shrinkHorizontally(MotionRole.Layout.animation(MotionPhase.Exit, visibilityThreshold = IntSize.VisibilityThreshold), shrinkTowards = Alignment.End) +
+                        fadeOut(MotionRole.Layout.animation(MotionPhase.Exit))
+                },
             ) {
-                AnimatedVisibility(
-                    visible = offersCall && showsCall,
-                    // The call button comes on layout and goes on collapse.
-                    enter = if (reducedMotion) {
-                        fadeIn(MotionRole.Layout.animation(reduceMotion = true))
-                    } else {
-                        expandHorizontally(MotionRole.Layout.animation(visibilityThreshold = IntSize.VisibilityThreshold), expandFrom = Alignment.End) +
-                            fadeIn(MotionRole.Layout.animation())
-                    },
-                    exit = if (reducedMotion) {
-                        fadeOut(MotionRole.Layout.animation(MotionPhase.Exit, reduceMotion = true))
-                    } else {
-                        shrinkHorizontally(MotionRole.Layout.animation(MotionPhase.Exit, visibilityThreshold = IntSize.VisibilityThreshold), shrinkTowards = Alignment.End) +
-                            fadeOut(MotionRole.Layout.animation(MotionPhase.Exit))
-                    },
-                ) {
-                    OpenCodeIconButton(
-                        symbol = SFSymbol.PhoneFill,
-                        contentDescription = stringResource(R.string.drawer_start_voice_call_description),
-                        onClick = {
-                            // The orb breaks out of this button, not the composer's under the drawer.
-                            center.breakoutFrom = center.drawerCallButton
-                            store.send(HomeFeature.Action.DrawerCallTapped)
-                        },
-                        style = OpenCodeIconButtonStyle.Standard,
-                        size = square,
-                        enabled = !disconnected,
-                        modifier = Modifier.testTag("drawer-call"),
-                    )
-                }
                 OpenCodeIconButton(
-                    symbol = SFSymbol.GearshapeFill,
-                    contentDescription = stringResource(CoreR.string.common_settings),
-                    onClick = onOpenSettings,
+                    symbol = SFSymbol.PhoneFill,
+                    contentDescription = stringResource(R.string.drawer_start_voice_call_description),
+                    onClick = {
+                        // The orb breaks out of this button, not the composer's under the drawer.
+                        center.breakoutFrom = center.drawerCallButton
+                        store.send(HomeFeature.Action.DrawerCallTapped)
+                    },
                     style = OpenCodeIconButtonStyle.Standard,
                     size = square,
-                    modifier = Modifier.testTag("drawer-settings"),
+                    enabled = !disconnected,
+                    modifier = Modifier.testTag("drawer-call"),
                 )
+            }
+            OpenCodeIconButton(
+                symbol = SFSymbol.GearshapeFill,
+                contentDescription = stringResource(CoreR.string.common_settings),
+                onClick = onOpenSettings,
+                style = OpenCodeIconButtonStyle.Standard,
+                size = square,
+                modifier = Modifier.testTag("drawer-settings"),
+            )
+        }
+        if (OpenCodeDesign.isIOS) {
+            CompositionLocalProvider(LocalContentColor provides OpenCodeTheme.colors.text) {
+                Row(
+                    Modifier
+                        .heightIn(min = square)
+                        .openCodeGlass(OpenCodeShape.capsule)
+                        .clip(OpenCodeShape.capsule),
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = controls,
+                )
+            }
+        } else {
+            Surface(
+                shape = RoundedCornerShape(OpenCodeRadius.panel),
+                color = OpenCodeSurfaces.color,
+                border = OpenCodeSurfaces.border,
+                shadowElevation = OpenCodeSurfaces.raisedShadow,
+                contentColor = OpenCodeTheme.colors.text,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, content = controls)
             }
         }
     }

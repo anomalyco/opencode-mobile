@@ -1,5 +1,6 @@
 package ai.opencode.feature.drawer.catchup
 
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.feature.media.TranscriptMetrics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -43,8 +44,8 @@ object CatchUpTunables {
     const val revealFraction = 0.78f
 
     // Card
-    /** Card corner radius. */
-    const val cornerRadius = 40f
+    /** Card corner radius: the desktop's 16 dp, or iOS's 40 (concentric with its composer capsule). */
+    val cornerRadius: Float get() = OpenCodeDesign.pick(16f, 40f)
     /** Drag rotation (rad). */
     const val dragRotation = 0.16f
     /** Card side inset. */
@@ -116,7 +117,7 @@ object CatchUpMetrics {
     /** The card with its side insets; the header and footer line up with it. */
     val stageMaxWidth: Dp get() = cardMaxWidth + sideInset * 2
 
-    /** Concentric with the 28 pt composer capsule inset 12 pt from the card's edges (`28 + 12 = 40`). */
+    /** Concentric with the composer in iOS (28 + 12); the desktop's 16 dp card in Android. */
     val cornerRadius: Dp get() = CatchUpTunables.cornerRadius.dp
 
     /**

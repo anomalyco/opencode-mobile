@@ -4,6 +4,7 @@ import ai.opencode.core.tuning.Tunable
 import ai.opencode.core.tuning.TuningStore
 import ai.opencode.core.ui.AppTheme
 import ai.opencode.core.ui.OpenCodeColors
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeIconSize
 import ai.opencode.core.ui.OpenCodeTextStyles
@@ -211,8 +212,11 @@ object DrawerTunables {
     }
 
     // Spacing. The leading edge is derived (`rowEdge + textInset`).
-    /** Row height and the row's touch target: rows touch, so the row is the target. */
-    val rowHeight: Dp = 44.dp
+    /**
+     * Row height and the row's touch target: rows touch, so the row is the target. Android has 48 dp
+     * rows; iOS's are 44.
+     */
+    val rowHeight: Dp get() = OpenCodeDesign.pick(48.dp, 44.dp)
     /** Gap between rows. */
     val rowGap: Dp = 0.dp
     /** Highlight from the sides. */
@@ -221,10 +225,10 @@ object DrawerTunables {
     val textInset: Dp = 10.dp
     /** Status inside the highlight. */
     val trailingInset: Dp = 12.dp
-    /** Highlight corner radius. */
-    val rowCornerRadius: Dp = 10.dp
-    /** Row text. */
-    val rowFont: DrawerTextStyle = DrawerTextStyle.Body
+    /** Highlight corner radius: the desktop's 6 dp, or iOS's 10 dp. */
+    val rowCornerRadius: Dp get() = OpenCodeDesign.pick(6.dp, 10.dp)
+    /** Row text: desktop subheadline, or iOS's body. */
+    val rowFont: DrawerTextStyle get() = OpenCodeDesign.pick(DrawerTextStyle.Subheadline, DrawerTextStyle.Body)
     /** Room above a header. */
     val sectionAbove: Dp = 18.dp
     /** Header height. */
@@ -351,12 +355,12 @@ object DrawerTunables {
     val bottomGap: Dp = 12.dp
     /** Bottom edge. */
     val bottomEdge: DrawerEdgeStyle = DrawerEdgeStyle.Soft
-    /** Rows under the buttons (× their height). 0 without a backdrop blur: the wash is solid behind them. */
-    const val controlsReach: Float = 0f
+    /** Rows under the buttons (× their height). 0 in iOS: without a backdrop blur the wash is solid behind them. */
+    val controlsReach: Float get() = OpenCodeDesign.pick(0.5f, 0f)
     /** Bottom edge mode. */
     val bottomMode: DrawerBottomEdgeMode = DrawerBottomEdgeMode.System
     /** Fade above the buttons. */
-    val bottomFade: Dp = 28.dp
+    val bottomFade: Dp get() = OpenCodeDesign.pick(14.dp, 28.dp)
     /** Bottom blur radius. */
     val bottomBlurRadius: Dp = 2.5.dp
     /** Bottom blur falloff. */

@@ -4,6 +4,7 @@ import ai.opencode.core.R as CoreR
 import ai.opencode.core.motion.MotionRole
 import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.ui.AccessibilityFocusRequest
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
@@ -486,8 +487,11 @@ private fun SelectionMark(selection: DrawerSelectionStyle?, cornerRadius: Dp) {
             .drawBehind {
                 val radius = CornerRadius(cornerRadius.toPx())
                 when (selection) {
-                    // iOS's quiet selected mark: the label colour at 14 % in the row's 10 dp radius.
-                    DrawerSelectionStyle.Fill -> drawRoundRect(colors.text.copy(alpha = DrawerTunables.selectionOpacity), cornerRadius = radius)
+                    // The active row's faint fill: the desktop's pressed overlay, or iOS's 14 % label.
+                    DrawerSelectionStyle.Fill -> drawRoundRect(
+                        colors.text.copy(alpha = OpenCodeDesign.pick(if (colors.isDark) 0.10f else 0.07f, DrawerTunables.selectionOpacity)),
+                        cornerRadius = radius,
+                    )
                     DrawerSelectionStyle.Tint -> drawRoundRect(colors.accent, cornerRadius = radius)
                     DrawerSelectionStyle.Outline -> {
                         val inset = 0.5.dp.toPx()

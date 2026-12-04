@@ -1,12 +1,15 @@
 package ai.opencode.feature.drawer.style
 
 import ai.opencode.core.testing.TestIsolationRule
+import ai.opencode.core.ui.AppDesign
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.feature.drawer.motion.DrawerDepth
 import ai.opencode.feature.drawer.motion.DrawerDim
 import ai.opencode.feature.drawer.motion.DrawerMotionTunables
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -43,17 +46,46 @@ class TuningStoreTests {
 class DrawerSpacingTests {
     @get:Rule val isolation = TestIsolationRule()
 
-    /** What the drawer ships: iOS's drawer grid. */
+    @After
+    fun resetDesign() {
+        OpenCodeDesign.current = AppDesign.Android
+    }
+
+    /** What the drawer ships in the Android design: the OpenCode desktop sidebar grid. */
     @Test
     fun defaultsAreWhatShipped() {
-        // The drawer follows the iOS drawer: 44 dp rows of body text in a 10 dp radius highlight.
+        // The drawer follows the OpenCode desktop sidebar (6 dp row radius, 14 sp subheadline rows)
+        // and rows are 48 dp touch targets.
+        assertDrawerGrid(
+            rowHeight = 48f,
+            cornerRadius = 6f,
+            bottomFade = 14f,
+            controlsReach = 0.5f,
+            rowFont = DrawerTextStyle.Subheadline,
+        )
+    }
+
+    /** The iOS design's drawer grid: 44 dp rows of body text in a 10 dp radius highlight. */
+    @Test
+    fun iosDesignFollowsIOSDrawerGrid() {
+        OpenCodeDesign.current = AppDesign.IOS
+        assertDrawerGrid(
+            rowHeight = 44f,
+            cornerRadius = 10f,
+            bottomFade = 28f,
+            controlsReach = 0f,
+            rowFont = DrawerTextStyle.Body,
+        )
+    }
+
+    private fun assertDrawerGrid(rowHeight: Float, cornerRadius: Float, bottomFade: Float, controlsReach: Float, rowFont: DrawerTextStyle) {
         val shipped: List<Triple<String, Dp, Float>> = listOf(
-            Triple("drawer.row.height", DrawerTunables.rowHeight, 44f),
+            Triple("drawer.row.height", DrawerTunables.rowHeight, rowHeight),
             Triple("drawer.row.gap", DrawerTunables.rowGap, 0f),
             Triple("drawer.row.edge", DrawerTunables.rowEdge, 10f),
             Triple("drawer.row.textInset", DrawerTunables.textInset, 10f),
             Triple("drawer.row.trailingInset", DrawerTunables.trailingInset, 12f),
-            Triple("drawer.row.cornerRadius", DrawerTunables.rowCornerRadius, 10f),
+            Triple("drawer.row.cornerRadius", DrawerTunables.rowCornerRadius, cornerRadius),
             Triple("drawer.section.above", DrawerTunables.sectionAbove, 18f),
             Triple("drawer.section.height", DrawerTunables.sectionHeight, 34f),
             Triple("drawer.section.below", DrawerTunables.sectionBelow, 4f),
@@ -68,12 +100,12 @@ class DrawerSpacingTests {
             Triple("drawer.edge.bottomGap", DrawerTunables.bottomGap, 12f),
             Triple("drawer.edge.fade", DrawerTunables.fade, 19f),
             Triple("drawer.edge.blurRadius", DrawerTunables.blurRadius, 2.5f),
-            Triple("drawer.edge.bottom.fade", DrawerTunables.bottomFade, 28f),
+            Triple("drawer.edge.bottom.fade", DrawerTunables.bottomFade, bottomFade),
             Triple("drawer.edge.bottom.blurRadius", DrawerTunables.bottomBlurRadius, 2.5f),
         )
         for ((key, tunable, value) in shipped) assertEquals(key, value.dp, tunable)
         assertEquals(0.84f, DrawerTunables.washStop)
-        assertEquals(0f, DrawerTunables.controlsReach)
+        assertEquals(controlsReach, DrawerTunables.controlsReach)
         assertEquals(0.65f, DrawerTunables.bottomWashStop)
         assertEquals(0.7f, DrawerTunables.washOpacity)
         assertEquals(0.75f, DrawerTunables.bottomWashOpacity)
@@ -81,7 +113,7 @@ class DrawerSpacingTests {
         assertEquals(DrawerEdgeCurve.Smoothstep, DrawerTunables.bottomBlurCurve)
         assertEquals(DrawerEdgeStyle.Soft, DrawerTunables.bottomEdge)
         assertEquals(DrawerBottomEdgeMode.System, DrawerTunables.bottomMode)
-        assertEquals(DrawerTextStyle.Body, DrawerTunables.rowFont)
+        assertEquals(rowFont, DrawerTunables.rowFont)
         // Headline secondary headers and a title-size title, medium unread and waiting rows,
         // read rows at 86% and a 15 pt Catch Up count.
         assertEquals(DrawerTextStyle.Headline, DrawerTunables.sectionFont)
@@ -97,8 +129,8 @@ class DrawerSpacingTests {
         assertEquals(10.dp, DrawerMetrics.textInset)
         assertEquals(12.dp, DrawerMetrics.trailingInset)
         assertEquals(20.dp, DrawerMetrics.leadingEdge)
-        assertEquals(10.dp, DrawerMetrics.rowCornerRadius)
-        assertEquals(44.dp, DrawerMetrics.rowHeight)
+        assertEquals(cornerRadius.dp, DrawerMetrics.rowCornerRadius)
+        assertEquals(rowHeight.dp, DrawerMetrics.rowHeight)
     }
 
     @Test

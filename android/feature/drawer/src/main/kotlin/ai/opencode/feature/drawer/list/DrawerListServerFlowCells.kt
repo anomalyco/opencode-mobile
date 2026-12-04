@@ -1,7 +1,10 @@
 package ai.opencode.feature.drawer.list
 
 import ai.opencode.core.motion.AmbientClock
+import ai.opencode.core.ui.OpenCodeDesign
+import ai.opencode.core.ui.OpenCodeRadius
 import ai.opencode.core.ui.OpenCodeSurfaces
+import ai.opencode.core.ui.openCodeHairline
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodePrimaryButton
 import ai.opencode.core.ui.OpenCodeTextStyles
@@ -106,8 +109,17 @@ fun DrawerServerNoteRow(note: ServerSwitchNote, onAction: () -> Unit, modifier: 
             .padding(horizontal = DrawerMetrics.rowEdge)
             .padding(top = 4.dp, bottom = 8.dp)
             .fillMaxWidth()
-            // iOS's quiet note card: secondary-system fill, 22 dp corners, no outline.
-            .background(OpenCodeSurfaces.neutralFill, RoundedCornerShape(22.dp))
+            .then(
+                if (OpenCodeDesign.isIOS) {
+                    // iOS's quiet note card: secondary-system fill, 22 dp corners, no outline.
+                    Modifier.background(OpenCodeSurfaces.neutralFill, RoundedCornerShape(22.dp))
+                } else {
+                    // The desktop card: floating fill, hairline ring, small radius.
+                    Modifier
+                        .background(OpenCodeSurfaces.color, RoundedCornerShape(OpenCodeRadius.card))
+                        .openCodeHairline(RoundedCornerShape(OpenCodeRadius.card))
+                },
+            )
             .padding(horizontal = 16.dp, vertical = 14.dp)
             .testTag("drawer-server-note"),
         verticalArrangement = Arrangement.spacedBy(2.dp),
