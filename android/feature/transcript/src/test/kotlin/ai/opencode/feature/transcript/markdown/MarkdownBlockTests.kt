@@ -454,15 +454,15 @@ class MarkdownBlockTests {
         assertEquals(1, heading.level)
 
         val style = markdownStyle(standardColors)
-        // In prose, inline code is `.subheadline` monospaced.
+        // In prose, inline code is monospaced at the surrounding body size.
         val paragraphCode = codeSpans(present(heading.text, style))
         assertEquals(listOf(OpenCodeFonts.monospace), paragraphCode.map { it.style.fontFamily })
-        assertEquals(listOf(OpenCodeTextStyles.subheadline.fontSize), paragraphCode.map { it.style.fontSize })
+        assertTrue(paragraphCode.all { !it.style.fontSize.isSpecified })
         assertTrue(paragraphCode.all { it.style.fontWeight == null })
 
-        // In a heading it takes the heading's size, monospaced and semibold. Headings are the
-        // desktop's scale (H1 19, H2 17, H3 and deeper 15).
-        for ((level, size) in listOf(1 to 19f, 2 to 17f, 3 to 15f, 4 to 15f)) {
+        // In a heading it takes the heading's size, monospaced and semibold: iOS's scale
+        // (H1 22, H2 20, H3 18, deeper at .headline 17).
+        for ((level, size) in listOf(1 to 22f, 2 to 20f, 3 to 18f, 4 to 17f)) {
             assertEquals(size.sp, style.headingStyle(level).fontSize)
             val codeRuns = codeSpans(present(heading.text, style, headingLevel = level))
             assertEquals(1, codeRuns.size)
@@ -474,9 +474,9 @@ class MarkdownBlockTests {
             assertEquals(standardColors.strongText, run.color)
         }
 
-        // Inline math inside H3 uses the 15 sp H3 point size (not the 14 sp subheadline).
-        assertEquals(15f, style.headingSize(3))
-        assertEquals(InlineMath.fontSize(15f), InlineMath.fontSize(style.headingSize(3)))
+        // Inline math inside H3 uses the 18 sp H3 point size (not the 15 sp subheadline).
+        assertEquals(18f, style.headingSize(3))
+        assertEquals(InlineMath.fontSize(18f), InlineMath.fontSize(style.headingSize(3)))
         assertTrue(InlineMath.fontSize(style.headingSize(3)) > InlineMath.fontSize(14f))
     }
 
@@ -521,18 +521,17 @@ class MarkdownBlockTests {
     }
 
     @Test fun refinedStandardTypographyDefaultsAndIncreaseContrast() {
-        // Transcript type follows the OpenCode desktop (15 sp body, H1/H2/H3 19/17/15, 14 sp Used
-        // N, 13 sp mono code).
+        // Transcript type follows iOS (17 sp body, H1/H2/H3 22/20/18, 17 sp Used N, 13 sp list
+        // numbers, 15 sp mono code).
         with(TranscriptTunables.Knobs) {
-            assertEquals(15f, bodySize.defaultValue)
+            assertEquals(17f, bodySize.defaultValue)
             assertEquals(4.5f, bodyLeading.defaultValue)
             assertEquals(0.92, bodyTone.defaultValue, 0.0)
-            assertEquals(19f, h1Size.defaultValue)
-            assertEquals(17f, h2Size.defaultValue)
-            assertEquals(15f, h3Size.defaultValue)
+            assertEquals(22f, h1Size.defaultValue)
+            assertEquals(20f, h2Size.defaultValue)
+            assertEquals(18f, h3Size.defaultValue)
             assertEquals(TranscriptFontWeight.Bold, h3Weight.defaultValue)
-            // Used N and Working sit a step under the body, like the desktop's 13 px tool titles.
-            assertEquals(14f, metaSize.defaultValue)
+            assertEquals(17f, metaSize.defaultValue)
             assertEquals(13f, listNumSize.defaultValue)
             assertEquals(3f, codeLeading.defaultValue)
             assertEquals(0f, paragraphGap.defaultValue)
@@ -540,19 +539,19 @@ class MarkdownBlockTests {
         }
 
         val standard = markdownStyle(standardColors)
-        assertEquals(15.sp, standard.bodyStyle.fontSize)
-        // `.body`'s proportional 15 sp line plus 4.5 sp leading.
-        assertEquals((15f * 22f / 17f + 4.5f).sp, standard.bodyStyle.lineHeight)
-        // Code is `.footnote` (13/18) mono plus 3 sp leading.
-        assertEquals((18f + 3f).sp, MarkdownStyle.codeTextStyle(standard.tuning.codeLeading).lineHeight)
+        assertEquals(17.sp, standard.bodyStyle.fontSize)
+        // `.body`'s 17 sp line plus 4.5 sp leading.
+        assertEquals((22f + 4.5f).sp, standard.bodyStyle.lineHeight)
+        // Code is `.subheadline` (15/20) mono plus 3 sp leading.
+        assertEquals((20f + 3f).sp, MarkdownStyle.codeTextStyle(standard.tuning.codeLeading).lineHeight)
         assertEquals(standardColors.bodyText(0.92), standard.bodyColor)
-        assertEquals(19.sp, standard.headingStyle(1).fontSize)
-        assertEquals(FontWeight.SemiBold, standard.headingStyle(1).fontWeight)
-        assertEquals(17.sp, standard.headingStyle(2).fontSize)
+        assertEquals(22.sp, standard.headingStyle(1).fontSize)
+        assertEquals(FontWeight.Bold, standard.headingStyle(1).fontWeight)
+        assertEquals(20.sp, standard.headingStyle(2).fontSize)
         assertEquals(FontWeight.SemiBold, standard.headingStyle(2).fontWeight)
-        assertEquals(15.sp, standard.headingStyle(3).fontSize)
+        assertEquals(18.sp, standard.headingStyle(3).fontSize)
         assertEquals(FontWeight.Bold, standard.headingStyle(3).fontWeight)
-        assertEquals(15.sp, standard.headingStyle(4).fontSize)
+        assertEquals(17.sp, standard.headingStyle(4).fontSize)
         assertEquals(FontWeight.SemiBold, standard.headingStyle(4).fontWeight)
         assertEquals(13.sp, standard.listNumberStyle.fontSize)
         assertEquals("tnum", standard.listNumberStyle.fontFeatureSettings)
@@ -579,8 +578,8 @@ class MarkdownBlockTests {
         val tuned = MarkdownStyle(TranscriptLayoutTuning(listNumSize = 14f, codeLeading = 0f), standardColors)
         assertEquals(14.sp, tuned.listNumberStyle.fontSize)
         assertEquals("tnum", tuned.listNumberStyle.fontFeatureSettings)
-        // Code is `.footnote` mono on Android (the desktop's 13 px), so zero leading is footnote's line.
-        assertEquals(OpenCodeTextStyles.footnote.lineHeight, MarkdownStyle.codeTextStyle(tuned.tuning.codeLeading).lineHeight)
+        // Code is `.subheadline` mono (15/20), so zero leading is its line.
+        assertEquals(OpenCodeTextStyles.subheadline.lineHeight, MarkdownStyle.codeTextStyle(tuned.tuning.codeLeading).lineHeight)
     }
 
     @Test fun quotesAndTablesKeepMainColourPolicyAcrossContrastModes() {

@@ -42,7 +42,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.expandVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,7 +49,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -73,7 +71,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -364,7 +361,7 @@ private fun InlineRowDisclosure(
         }
         DisclosedContent(expanded) {
             if (thought != null) {
-                val shape = RoundedCornerShape(TranscriptMetrics.controlCornerRadius)
+                val shape = RoundedCornerShape(TranscriptMetrics.cardCornerRadius)
                 ThoughtBody(
                     row.id,
                     thought,
@@ -372,7 +369,6 @@ private fun InlineRowDisclosure(
                         .padding(top = TranscriptMetrics.compact, end = TranscriptMetrics.compact, bottom = TranscriptMetrics.clustered)
                         .clip(shape)
                         .background(OpenCodeTheme.colors.canvas)
-                        .border(0.5.dp, OpenCodeTheme.colors.border, shape)
                         .padding(TranscriptMetrics.standard),
                 )
             } else {
@@ -386,46 +382,17 @@ private fun InlineRowDisclosure(
 }
 
 /**
- * The desktop's tool row (`basic-tool.css`): a faint tool glyph, a medium-weight name and a muted
- * detail; only commands are mono, and only failures are marked, in red.
+ * An expanded row's label (iOS `inlineRowLabel`): a regular-weight name and a muted detail; only
+ * commands are mono, and only failures are marked, in red.
  */
 @Composable
 private fun InlineRowLabel(row: InlineToolRow, modifier: Modifier = Modifier, onDetailFits: (Boolean) -> Unit = {}) {
-    val colors = OpenCodeTheme.colors
     val style = OpenCodeTextStyles.subheadline
     Row(
         modifier.fillMaxWidth().padding(vertical = InlineRowMetrics.rowPadding),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(Modifier.height(with(LocalDensity.current) { style.lineHeight.toDp() }), contentAlignment = Alignment.Center) {
-            OpenCodeIcon(
-                toolGlyph(row),
-                contentDescription = null,
-                size = 16.dp,
-                tint = if (row.isFailed) colors.danger else colors.tertiaryText,
-            )
-        }
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            InlineRowText(row, style, onDetailFits)
-        }
-    }
-}
-
-/** The tool's glyph, by name (the desktop shows one per tool kind). */
-private fun toolGlyph(row: InlineToolRow): String {
-    if (row.detailIsCommand) return "terminal"
-    if (row.kind is InlineToolRow.Kind.Reads) return "doc.text"
-    if (row.kind is InlineToolRow.Kind.Thought) return "text.bubble"
-    val name = row.name.lowercase()
-    return when {
-        // Before "write": todowrite.
-        "todo" in name -> "checklist"
-        "read" in name -> "doc.text"
-        "write" in name -> "doc"
-        "edit" in name || "patch" in name -> "pencil"
-        "grep" in name || "glob" in name || "search" in name || "find" in name || "list" in name -> "magnifyingglass"
-        "fetch" in name || "web" in name -> "globe"
-        else -> "hammer.fill"
+        InlineRowText(row, style, onDetailFits)
     }
 }
 
@@ -436,7 +403,7 @@ private fun RowScope.InlineRowText(row: InlineToolRow, style: TextStyle, onDetai
         Text(
             row.name,
             Modifier.alignByBaseline().inlineRowPulse(row.isRunning),
-            style = style.copy(fontWeight = FontWeight.Medium),
+            style = style,
             color = if (row.isFailed) colors.danger else colors.text,
         )
         val detail = row.detail
@@ -512,17 +479,15 @@ private fun ToolBody(entry: TranscriptEntry, id: String, call: OpenCodeToolCall,
     val hasResult = output.isNotEmpty() || showsError
     val command = if (shellCommand == headerDetail && hasResult) null else shellCommand
     val arguments = if (showsChange) emptyList() else call.arguments.filter { (_, value) -> value != headerDetail }
-    val shape = RoundedCornerShape(TranscriptMetrics.controlCornerRadius)
+    val shape = RoundedCornerShape(TranscriptMetrics.cardCornerRadius)
     val hasInput = command != null || arguments.isNotEmpty() || showsChange
     Column(
         Modifier
             .padding(end = TranscriptMetrics.compact, bottom = TranscriptMetrics.clustered)
             .fillMaxWidth()
             .clip(shape)
-            // The page's own fill, so the box stands off the opened group's faint band around it
-            // (on the band's fill it nearly vanished in light).
-            .background(colors.canvas)
-            .border(0.5.dp, colors.border, shape),
+            // The page's own fill, so the box stands off the opened group's band around it.
+            .background(colors.canvas),
     ) {
         for (file in diffs) {
             val patch = file.patch ?: continue

@@ -5,11 +5,15 @@ import ai.opencode.core.motion.Motion
 import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.motion.MotionRole
 import ai.opencode.core.motion.rememberReduceMotion
+import ai.opencode.core.motion.motionPress
 import ai.opencode.core.ui.OpenCodeIcon
-import ai.opencode.core.ui.OpenCodeIconButton
-import ai.opencode.core.ui.OpenCodeIconButtonStyle
+import ai.opencode.core.ui.OpenCodeIconSize
+import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeTextStyles
+import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
+import ai.opencode.core.ui.openCodeGlass
+import ai.opencode.core.ui.openCodeTapTarget
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -35,7 +39,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -46,7 +49,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -73,6 +75,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
@@ -135,14 +138,51 @@ internal fun BoxScope.ViewerChrome(visible: Boolean, fadeSeconds: Double?, model
         AnimatedVisibility(visible, enter = topEnter, exit = topExit, modifier = Modifier.align(Alignment.TopCenter)) {
             ChromeTop(model, safe)
         }
-        AnimatedVisibility(visible, enter = bottomEnter, exit = bottomExit, modifier = Modifier.align(Alignment.BottomCenter)) {
-            ChromeBottom(model, safe) { touches += 1 }
-        }
         if (movie != null) {
             AnimatedVisibility(visible, enter = fadeIn, exit = fadeOut, modifier = Modifier.align(Alignment.Center)) {
                 MoviePlayButton(movie) { touches += 1 }
             }
         }
+    }
+    AnimatedVisibility(visible, enter = bottomEnter, exit = bottomExit, modifier = Modifier.align(Alignment.BottomCenter)) {
+        ChromeBottom(model, safe) { touches += 1 }
+    }
+}
+
+/** An iOS glass circle over the viewer's scrim: a 44 dp face in a 48 dp target. */
+@Composable
+private fun ChromeCircle(
+    symbol: SFSymbol,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color? = null,
+    enabled: Boolean = true,
+) {
+    val colors = OpenCodeTheme.colors
+    val interactions = remember { MutableInteractionSource() }
+    Box(
+        modifier
+            .size(44.dp)
+            .openCodeGlass(OpenCodeShape.circle)
+            .clip(OpenCodeShape.circle)
+            .clickable(
+                enabled = enabled,
+                role = Role.Button,
+                interactionSource = interactions,
+                indication = ripple(),
+                onClick = onClick,
+            )
+            .motionPress(interactions)
+            .openCodeTapTarget(),
+        contentAlignment = Alignment.Center,
+    ) {
+        OpenCodeIcon(
+            symbol,
+            contentDescription = description,
+            size = OpenCodeIconSize.medium,
+            tint = tint ?: if (enabled) colors.text else colors.tertiaryText,
+        )
     }
 }
 
@@ -173,12 +213,11 @@ private val scrimBottom = Brush.verticalGradient(listOf(Color.Transparent, Color
 private fun ChromeTop(model: ViewerChromeModel, safe: WindowInsets) {
     Box(Modifier.fillMaxWidth().background(scrimTop)) {
         Row(
-            Modifier.fillMaxWidth().windowInsetsPadding(safe).padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
+            Modifier.fillMaxWidth().windowInsetsPadding(safe).padding(start = 12.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OpenCodeIconButton(SFSymbol.ChevronBackward, stringResource(CoreR.string.common_back), model.onClose,
-                Modifier.testTag("image-gallery-close"), style = OpenCodeIconButtonStyle.Standard)
-            Spacer(Modifier.width(4.dp))
+            ChromeCircle(SFSymbol.ChevronBackward, stringResource(CoreR.string.common_back), model.onClose, Modifier.testTag("image-gallery-close"))
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 model.title?.let { title ->
                     Text(title, maxLines = 1, overflow = TextOverflow.MiddleEllipsis,
@@ -202,16 +241,30 @@ private fun ChromeBottom(model: ViewerChromeModel, safe: WindowInsets, onTouch: 
         model.movie?.let { MovieSeekBar(it, onTouch) }
         if (model.count > 1) PageDots(model.index, model.count, Modifier.padding(top = 8.dp, bottom = 4.dp))
         Row(
-            Modifier.widthIn(max = TranscriptMetrics.readableColumnWidth).fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
+            Modifier.widthIn(max = TranscriptMetrics.readableColumnWidth).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (model.showsActions) model.actions()
             if (model.removes) {
-                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.error) {
-                    OpenCodeIconButton(SFSymbol.Trash, stringResource(CoreR.string.common_remove), model.onRemove,
-                        Modifier.testTag("image-gallery-remove"), style = OpenCodeIconButtonStyle.Standard, enabled = model.removeEnabled)
-                }
+                ChromeCircle(
+                    SFSymbol.Trash,
+                    stringResource(CoreR.string.common_remove),
+                    model.onRemove,
+                    Modifier.testTag("image-gallery-remove"),
+                    tint = OpenCodeTheme.colors.danger,
+                    enabled = model.removeEnabled,
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            if (model.showsActions) {
+                Row(
+                    Modifier
+                        .height(48.dp)
+                        .openCodeGlass(OpenCodeShape.capsule)
+                        .padding(horizontal = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) { model.actions() }
             }
         }
     }

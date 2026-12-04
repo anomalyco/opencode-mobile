@@ -35,10 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
@@ -147,7 +145,8 @@ fun BelowLayout(spacing: Dp, modifier: Modifier = Modifier, content: @Composable
  * The code and table band without its horizontal scroll, for content that wraps or truncates
  * instead: opened tool groups and answered questions (iOS `TranscriptBand`).
  *
- * It is laid out at its full height at once, but drawn only as far as [reveal] reaches: the
+ * It runs the screen's full width on a faint fill between hairlines, starts at the prose edge,
+ * is laid out at its full height at once, and is drawn only as far as [reveal] reaches: the
  * fill, its opacity and the bottom hairline grow from the top with the row's edge, and the
  * content fades and rises in just behind. Under Reduce Motion it only cross-fades. Fully
  * closed, nothing is drawn: not even a hairline.
@@ -167,6 +166,7 @@ fun TranscriptBand(
     Box(
         modifier
             .fillMaxWidth()
+            .bleedHorizontal(TranscriptBandStyle.horizontalPadding)
             .drawBehind {
                 val r = reveal()
                 if (r <= 0.001f) return@drawBehind
@@ -174,16 +174,10 @@ fun TranscriptBand(
                 val px = hairline.toPx()
                 val height = maxOf(size.height * grow, 2 * px)
                 val alpha = r
-                val radius = CornerRadius(TranscriptBandStyle.cornerRadius.toPx())
-                // The desktop's inset block, drawn down to the band's growing edge.
-                drawRoundRect(
-                    TranscriptBandStyle.fill(colors).copy(alpha = TranscriptBandStyle.fill(colors).alpha * alpha),
-                    Offset.Zero, Size(size.width, height), radius,
-                )
-                drawRoundRect(
-                    colors.border.copy(alpha = colors.border.alpha * alpha),
-                    Offset(px / 2, px / 2), Size(size.width - px, height - px), radius, style = Stroke(px),
-                )
+                val fill = TranscriptBandStyle.fill(colors)
+                drawRect(fill.copy(alpha = fill.alpha * alpha), Offset.Zero, Size(size.width, height))
+                drawRect(colors.border.copy(alpha = colors.border.alpha * alpha), Offset.Zero, Size(size.width, px))
+                drawRect(colors.border.copy(alpha = colors.border.alpha * alpha), Offset(0f, height - px), Size(size.width, px))
             }
             .drawWithContent {
                 val r = reveal()
@@ -191,7 +185,7 @@ fun TranscriptBand(
                 // The mask: drawn only as far as the band's edge.
                 clipRect(bottom = size.height * grow) { this@drawWithContent.drawContent() }
             }
-            .padding(hairline)
+            .padding(vertical = hairline)
             .padding(horizontal = TranscriptBandStyle.horizontalPadding, vertical = verticalPadding),
     ) {
         Box(

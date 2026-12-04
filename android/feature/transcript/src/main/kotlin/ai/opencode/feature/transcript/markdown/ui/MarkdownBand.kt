@@ -7,7 +7,6 @@ import ai.opencode.core.ui.drawerPanHorizontalScroller
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.scrollable
@@ -19,13 +18,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -40,21 +39,19 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ai.opencode.core.motion.Motion
+import ai.opencode.feature.media.TranscriptMetrics
 
 /**
- * What every transcript band shares: code, tables, and opened inline rows. On this branch a band is
- * the desktop's inset block (`markdown.css` `.highlights`, `message-part.css` tool output): a faint
- * fill inside a hairline border with small rounded corners.
+ * What every transcript band shares: code, tables, and opened inline rows. A band runs the
+ * screen's full width on a faint fill between 1 px hairlines, and its content starts at the
+ * prose edge.
  */
 object TranscriptBandStyle {
-    /** From the border to the content's first line box. */
+    /** From a hairline to the content's first line box. */
     val verticalPadding: Dp = 12.dp
 
-    /** The content's inset from the border (desktop `padding: 12px`). */
-    val horizontalPadding: Dp = 12.dp
-
-    /** Desktop `--radius-md`-ish block corners. */
-    val cornerRadius: Dp = 8.dp
+    /** The content's inset from the screen edge, so it lines up with the prose. */
+    val horizontalPadding: Dp = TranscriptMetrics.contentGutter
 
     fun fill(colors: OpenCodeColors): Color = colors.codeBand
 }
@@ -86,7 +83,7 @@ fun HairlineRule(modifier: Modifier = Modifier, alpha: Float = 1f) {
  * end, the leading edge once scrolled. The fades ease over 0.15 s; only drawing changes.
  */
 @Composable
-fun Modifier.horizontalOverflowFade(state: ScrollState, width: Dp = 40.dp): Modifier {
+fun Modifier.horizontalOverflowFade(state: ScrollState, width: Dp = 32.dp): Modifier {
     val fade = Motion.swap.animation<Float>(reduceMotion = rememberReduceMotion())
     val leading by animateFloatAsState(if (state.value > 1) 1f else 0f, fade, label = "leadingFade")
     val trailing by animateFloatAsState(if (state.maxValue - state.value > 1) 1f else 0f, fade, label = "trailingFade")
@@ -117,16 +114,16 @@ class TableRules {
 }
 
 /**
- * Code and tables sit in the desktop's inset block. Content scrolls horizontally inside the block,
- * fading where more lies past it. A table's rules keep the viewport's width while its columns
- * scroll underneath.
+ * Code and tables run the screen's full width on a faint band between hairlines. Content starts at
+ * the prose edge and scrolls out to the screen edges, fading where more lies past them. A table's
+ * rules keep the viewport's width while its columns scroll underneath.
  *
- * [action] sits in the block's top-trailing corner, over the content (a code block's copy
- * button). The whole block takes the sideways drag, so a swipe that starts on the action
+ * [action] sits in the band's top-trailing corner, over the content (a code block's copy
+ * button). The whole band takes the sideways drag, so a swipe that starts on the action
  * still scrolls and cancels its tap.
  *
- * @param bandModifier applied to the whole block: a drag source there lifts the whole band.
- * @param fillsWidth false makes the block only as wide as its content, up to the available width.
+ * @param bandModifier applied to the whole band: a drag source there lifts the whole block.
+ * @param fillsWidth false makes the band only as wide as its content, up to the available width.
  */
 @Composable
 fun MarkdownBand(
@@ -143,13 +140,17 @@ fun MarkdownBand(
     val overscroll = rememberOverscrollEffect()
     val layoutDirection = LocalLayoutDirection.current
     val hairline = with(LocalDensity.current) { 1f.toDp() }
-    Column(modifier.then(bandModifier)) {
-        val shape = RoundedCornerShape(TranscriptBandStyle.cornerRadius)
+    Column(modifier.then(bandModifier).then(if (fillsWidth) Modifier.bleedHorizontal(TranscriptMetrics.contentGutter) else Modifier)) {
         Box(
             width
-                .clip(shape)
-                .background(TranscriptBandStyle.fill(colors))
-                .border(hairline, colors.border, shape)
+                .clipToBounds()
+                .drawBehind {
+                    val fill = TranscriptBandStyle.fill(colors)
+                    val px = hairline.toPx()
+                    drawRect(fill)
+                    drawRect(colors.border, Offset.Zero, Size(size.width, px))
+                    drawRect(colors.border, Offset(0f, size.height - px), Size(size.width, px))
+                }
                 .drawerPanHorizontalScroller(scroll)
                 .scrollable(
                     scroll,

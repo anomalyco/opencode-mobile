@@ -62,12 +62,12 @@ class MarkdownStyle(
         1 -> tuning.h1Size
         2 -> tuning.h2Size
         3 -> tuning.h3Size
-        // Deeper headings stay at H3's desktop size.
-        else -> 15f
+        // Deeper headings sit at iOS's `.headline`.
+        else -> 17f
     }
 
     fun headingWeight(level: Int): FontWeight = when (level) {
-        1 -> FontWeight.SemiBold
+        1 -> FontWeight.Bold
         2 -> FontWeight.SemiBold
         3 -> tuning.h3Weight
         else -> FontWeight.SemiBold
@@ -110,11 +110,12 @@ class MarkdownStyle(
         val listIndent: Dp = 20.dp
 
         /** The default body size, for surfaces without a tuning snapshot (display math). */
-        val bodyTextSize: TextUnit = 15.sp
+        val bodyTextSize: TextUnit = 17.sp
 
-        fun codeTextStyle(codeLeading: Float = 3f): TextStyle = OpenCodeTextStyles.footnote.copy(
+        /** iOS `TranscriptMetrics.codeFont`: `.subheadline` mono (15/20) with `codeLeading` (3). */
+        fun codeTextStyle(codeLeading: Float = 3f): TextStyle = OpenCodeTextStyles.subheadline.copy(
             fontFamily = OpenCodeFonts.monospace,
-            lineHeight = (18f + codeLeading).sp,
+            lineHeight = (20f + codeLeading).sp,
             lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Proportional, LineHeightStyle.Trim.Both),
             lineBreak = LineBreak.Simple,
             hyphens = Hyphens.None,
