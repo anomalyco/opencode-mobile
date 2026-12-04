@@ -3,9 +3,15 @@ package ai.opencode.feature.session
 import ai.opencode.core.ui.AccessibilityFocusTarget
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeIconSize
+import ai.opencode.core.ui.OpenCodeSurfaces
+import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
+import ai.opencode.core.ui.glassRim
 import android.view.View
 import android.view.accessibility.AccessibilityManager
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
@@ -20,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.PopupProperties
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
@@ -104,5 +111,31 @@ internal fun MenuItem(label: String, symbol: SFSymbol, modifier: Modifier = Modi
         onClick = onClick,
         modifier = modifier,
         contentPadding = MenuDefaults.DropdownMenuItemContentPadding,
+    )
+}
+
+/**
+ * iOS's menu: a 20 dp glass rounded rect (no grey outline) instead of Material's small surface.
+ * The popup's placement, motion, dismissal and semantics stay Material's.
+ */
+@Composable
+internal fun SessionMenuPopup(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    properties: PopupProperties = PopupProperties(),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismissRequest,
+        modifier = modifier,
+        properties = properties,
+        shape = OpenCodeSurfaces.popoverShape,
+        containerColor = OpenCodeSurfaces.color,
+        tonalElevation = 0.dp,
+        shadowElevation = OpenCodeSurfaces.popoverShadow,
+        border = BorderStroke(OpenCodeSurfaces.hairline, OpenCodeTheme.colors.glassRim),
+        content = content,
     )
 }

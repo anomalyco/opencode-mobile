@@ -8,7 +8,6 @@ import ai.opencode.core.ui.OpenCodeNotice
 import ai.opencode.core.ui.OpenCodeNoticeTone
 import ai.opencode.core.ui.SFSymbol
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -152,7 +151,7 @@ fun ServerConnectionPill(
                 }
                 .testTag("server-connection-pill"),
         )
-        DropdownMenu(expanded = menuShown && offersEdit, onDismissRequest = { menuShown = false }) {
+        SessionMenuPopup(expanded = menuShown && offersEdit, onDismissRequest = { menuShown = false }) {
             DropdownMenuItem(
                 text = { Text(editServerLabel) },
                 leadingIcon = { OpenCodeIcon(SFSymbol.Pencil, contentDescription = null) },

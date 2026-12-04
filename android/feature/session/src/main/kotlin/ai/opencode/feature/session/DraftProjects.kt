@@ -52,7 +52,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
@@ -568,7 +567,7 @@ fun FolderBrowserView(store: StoreOf<FolderBrowserFeature.State, FolderBrowserFe
             onTitleClick = if (directory != null) ({ menuOpen = true }) else null,
             titleMenu = {
                 if (directory != null) {
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    SessionMenuPopup(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         for (ancestor in FolderBrowserFeature.ancestors(directory).asReversed()) {
                             DropdownMenuItem(
                                 text = { Text(FolderBrowserFeature.name(ancestor)) },
