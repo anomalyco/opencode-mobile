@@ -112,6 +112,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -200,13 +201,13 @@ object VoiceCallSurfaceDefaults {
  * A call surface: the desktop dock's flat fill, a hairline [border] and a small raised shadow
  * (`--v2-elevation-raised`).
  */
-fun Modifier.callSurface(shape: Shape, color: Color, border: Color = Color.Unspecified): Modifier =
-    callSurface({ shape }, color, border)
+fun Modifier.callSurface(shape: Shape, color: Color, border: Color = Color.Unspecified, shadow: Dp = 1.5.dp): Modifier =
+    callSurface({ shape }, color, border, shadow)
 
 /** Animated geometry is observed by the layer/draw scopes, never by composition. */
-private fun Modifier.callSurface(shape: () -> Shape, color: Color, border: Color = Color.Unspecified): Modifier = graphicsLayer {
+private fun Modifier.callSurface(shape: () -> Shape, color: Color, border: Color = Color.Unspecified, shadow: Dp = 1.5.dp): Modifier = graphicsLayer {
     this.shape = shape()
-    shadowElevation = 1.5.dp.toPx()
+    shadowElevation = shadow.toPx()
     clip = false
 }.drawBehind {
     val outline = shape().createOutline(size, layoutDirection, this)
@@ -368,6 +369,12 @@ fun ComposerSurface(
     expansion: ComposerExpansion? = null,
     @Suppress("UNUSED_PARAMETER") controlsTakeTouches: Boolean = false,
     panelHidden: Boolean = false,
+    /** The surface's corner radius (iOS `composer.size.cornerRadius`). */
+    cornerRadius: Dp = ComposerMetrics.cornerRadius.dp,
+    /** The surface's rim; unspecified draws none. */
+    rim: Color = VoiceCallSurfaceDefaults.border,
+    /** The surface's float shadow. */
+    shadow: Dp = 1.5.dp,
     content: @Composable () -> Unit,
 ) {
     val activeExpansion = expansion
@@ -446,8 +453,8 @@ fun ComposerSurface(
         label = "expansionDim",
     )
     val surfaceColor = VoiceCallSurfaceDefaults.color
-    val surfaceBorder = VoiceCallSurfaceDefaults.border
-    val cornerRadius = ComposerMetrics.cornerRadius
+    val surfaceBorder = rim
+    val radius = cornerRadius.value
     val showsExpansion = activeExpansion?.isShown == true || (activeExpansion != null && expansionReach > 0)
     val glassFullAlpha by animateFloatAsState(if (surfaceExpanded) 1f else 0f, Motion.reducedFadeSpec(), label = "surfaceFull")
 
@@ -475,11 +482,11 @@ fun ComposerSurface(
                         Modifier
                             .fillMaxSize()
                             .graphicsLayer { alpha = 1f - glassFullAlpha }
-                            .callSurface({ TopInsetRect(extent(), cornerRadius) }, surfaceColor, surfaceBorder),
+                            .callSurface({ TopInsetRect(extent(), radius) }, surfaceColor, surfaceBorder, shadow),
                     )
-                    Box(Modifier.fillMaxSize().graphicsLayer { alpha = glassFullAlpha }.callSurface(RoundedCornerShape(cornerRadius.dp), surfaceColor, surfaceBorder))
+                    Box(Modifier.fillMaxSize().graphicsLayer { alpha = glassFullAlpha }.callSurface(RoundedCornerShape(cornerRadius), surfaceColor, surfaceBorder, shadow))
                 } else {
-                    Box(Modifier.fillMaxSize().callSurface({ TopInsetRect(unrevealed(), cornerRadius) }, surfaceColor, surfaceBorder))
+                    Box(Modifier.fillMaxSize().callSurface({ TopInsetRect(unrevealed(), radius) }, surfaceColor, surfaceBorder, shadow))
                 }
             }
             Box(
@@ -510,7 +517,7 @@ fun ComposerSurface(
                 Box(
                     Modifier
                         .layoutId(SurfaceSlot.expansion)
-                        .clip(RoundedCornerShape(ComposerMetrics.cornerRadius.dp))
+                        .clip(RoundedCornerShape(cornerRadius))
                         .drawWithContent {
                             // Records the reach as each frame of its animation draws.
                             val drawn = activeExpansion.drawn

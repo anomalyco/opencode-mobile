@@ -76,7 +76,7 @@ fun SessionContextRing(
  * tint as [SessionContextRing], over a full `outlineVariant` track, so it always reads as a ring.
  */
 @Composable
-fun SessionContextGauge(fraction: Double, modifier: Modifier = Modifier) {
+fun SessionContextGauge(fraction: Double, modifier: Modifier = Modifier, lineWidth: Dp = 3.dp) {
     val reduceMotion = rememberReduceMotion()
     val colors = OpenCodeTheme.colors
     val animated by animateFloatAsState(
@@ -88,7 +88,7 @@ fun SessionContextGauge(fraction: Double, modifier: Modifier = Modifier) {
         progress = { animated },
         modifier = modifier.clearAndSetSemantics {},
         color = SessionContextRing.tint(fraction, colors.isDark, colors.text, colors.destructive),
-        strokeWidth = 3.dp,
+        strokeWidth = lineWidth,
         trackColor = MaterialTheme.colorScheme.outlineVariant,
         strokeCap = StrokeCap.Round,
     )

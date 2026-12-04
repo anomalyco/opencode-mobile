@@ -14,6 +14,7 @@ import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
+import ai.opencode.core.ui.fieldFill
 import ai.opencode.core.ui.RollingNumber
 import ai.opencode.core.ui.RollingNumberAlignment
 import ai.opencode.core.ui.SFSymbol
@@ -34,6 +35,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
@@ -48,10 +50,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
@@ -135,8 +137,8 @@ object RequestDockMetrics {
     val scrollFloor: Dp = 64.dp
     /** One edge for the caption, the question, the marks, and the bands. */
     val edge: Dp = 20.dp
-    /** The composer's surface, which the panel shares. */
-    val cornerRadius: Dp = 12.dp
+    /** The composer's surface, which the panel shares (iOS 28). */
+    val cornerRadius: Dp = 28.dp
     /** × is a circle centred on the glass's top-trailing corner arc, so its edge runs concentric with the glass's corner. */
     val closeSize: Dp = 34.dp
     /** The header row's inset from the top. */
@@ -579,10 +581,12 @@ private class DockScope(
                 .testTag("request-dismiss"),
             contentAlignment = Alignment.Center,
         ) {
-            // The desktop's ghost icon button: a bare glyph at rest (a filled square read as a
-            // second, heavier control beside the counter); the press ripple shows its target.
+            // iOS's close: a 34 dp disc on tertiarySystemFill, concentric with the glass's corner.
             Box(
-                Modifier.size(RequestDockMetrics.closeSize),
+                Modifier
+                    .size(RequestDockMetrics.closeSize)
+                    .clip(CircleShape)
+                    .background(OpenCodeTheme.colors.fieldFill),
                 contentAlignment = Alignment.Center,
             ) {
                 OpenCodeIcon(SFSymbol.Xmark, contentDescription = null, size = 16.dp, tint = colors.secondaryText)
@@ -618,7 +622,7 @@ private class DockScope(
                 OpenCodeIcon(SFSymbol.TrayFull, contentDescription = null, size = 18.dp, tint = colors.secondaryText)
                 Text("$count", style = OpenCodeTextStyles.footnote.copy(fontFeatureSettings = "tnum"), color = colors.secondaryText)
             }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            ComposerMenuPopup(expanded = open, onDismissRequest = { open = false }) {
                 for (form in dock.formRequests) {
                     val title = if (form.isQuestion) form.fields.firstOrNull()?.title?.ifEmpty { null } ?: questionText else form.title
                     DropdownMenuItem(text = { Text(title) }, onClick = {

@@ -9,6 +9,7 @@ import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
+import ai.opencode.feature.composer.ComposerMenuPopup
 import ai.opencode.feature.composer.R
 import ai.opencode.server.model.OpenCodeModel
 import androidx.compose.animation.core.Animatable
@@ -37,7 +38,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -470,7 +470,7 @@ private fun OnePickerLevelButton(item: OnePickerRowItem, onPickLevel: (String?) 
                 maxLines = 1,
             )
         }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+        ComposerMenuPopup(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             for (index in (0 until scale.count).reversed()) {
                 val option = scale.level(index)
                 DropdownMenuItem(

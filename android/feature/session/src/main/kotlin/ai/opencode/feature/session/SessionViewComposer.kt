@@ -15,6 +15,9 @@ import ai.opencode.core.ui.OpenCodeErrorText
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeNotice
 import ai.opencode.core.ui.OpenCodeNoticePresence
+import ai.opencode.core.ui.OpenCodeRadius
+import ai.opencode.core.ui.OpenCodeSurfaces
+import ai.opencode.core.ui.glassRim
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
@@ -1524,6 +1527,10 @@ private fun SessionComposerEnv.ComposerSurface(
             panelShown = panelShown,
             controlsTakeTouches = composerPresentation.expanded,
             panelHidden = host.floatingCallCovers,
+            // iOS `OpenCodeShape.composer` on `.openCodeGlass`: a faint rim and a soft float, no hairline.
+            cornerRadius = OpenCodeRadius.composer,
+            rim = OpenCodeTheme.colors.glassRim,
+            shadow = OpenCodeSurfaces.raisedShadow,
         ) {
             Box(Modifier.fillMaxWidth()) { Composer() }
         }

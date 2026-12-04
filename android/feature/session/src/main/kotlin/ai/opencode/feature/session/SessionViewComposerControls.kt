@@ -19,6 +19,7 @@ import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
+import ai.opencode.core.ui.fieldFill
 import ai.opencode.core.ui.SFSymbol
 import ai.opencode.core.ui.accessibilityFocusRequest
 import ai.opencode.core.ui.excludedFromDrawerPan
@@ -320,7 +321,7 @@ internal fun SessionComposerEnv.AnswerTrailingControls(bar: RequestBar) {
                             .motionPress(interactions)
                             .widthIn(min = 64.dp)
                             .heightIn(min = 34.dp)
-                            .background(OpenCodeTheme.colors.variant.surfaceStrong.color, OpenCodeShape.control)
+                            .background(OpenCodeTheme.colors.fieldFill, OpenCodeShape.control)
                             .padding(horizontal = 14.dp),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -345,7 +346,7 @@ internal fun SessionComposerEnv.AnswerTrailingControls(bar: RequestBar) {
                 val blend = Motion.swap.animation<Color>(MotionPhase.Enter, rememberReduceMotion())
                 val foreground by animateColorAsState(control.foreground(), blend, label = "answerForeground")
                 val background by animateColorAsState(
-                    if (ready) control.background() else OpenCodeTheme.colors.variant.surfaceStrong.color,
+                    if (ready) control.background() else OpenCodeTheme.colors.fieldFill,
                     blend,
                     label = "answerBackground",
                 )
@@ -378,7 +379,7 @@ internal fun SessionComposerEnv.AnswerTrailingControls(bar: RequestBar) {
                             foreground = foreground,
                             background = background,
                             faceDiameter = ComposerTunables.faceDiameter,
-                            glyphSize = 20.dp,
+                            glyphSize = 17.dp,
                             modifier = Modifier.motionPress(interactions),
                         )
                     }
@@ -580,9 +581,9 @@ internal fun SessionComposerEnv.DictationTrailingControls(controls: ComposerCont
                 systemImage = "stop.fill",
                 showsProgress = controls.isFinishing,
                 foreground = OpenCodeTheme.colors.text,
-                background = OpenCodeTheme.colors.variant.surfaceStrong.color,
+                background = OpenCodeTheme.colors.fieldFill,
                 faceDiameter = ComposerTunables.faceDiameter,
-                glyphSize = 24.dp,
+                glyphSize = 14.dp,
             )
         }
         val sendEnabled = !controls.isFinishing && canSend && !host.isImportingImages
@@ -602,7 +603,7 @@ internal fun SessionComposerEnv.DictationTrailingControls(controls: ComposerCont
                 foreground = OpenCodeTheme.colors.sendButtonForeground,
                 background = OpenCodeTheme.colors.sendButtonBackground,
                 faceDiameter = ComposerTunables.faceDiameter,
-                glyphSize = 20.dp,
+                glyphSize = 17.dp,
             )
         }
     }

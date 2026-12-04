@@ -523,8 +523,8 @@ class OnePickerController {
     }
 
     companion object {
-        /** `ComposerTunables.cornerRadius`: the desktop dock's 12 on Android. */
-        const val COMPOSER_CORNER_RADIUS = 12.0
+        /** `ComposerTunables.cornerRadius`: the composer's 28, which One Picker grows out of. */
+        const val COMPOSER_CORNER_RADIUS = 28.0
 
         private val IDLE_POSE = OnePickerSimulation.FramePose(
             rect = Rect.Zero,

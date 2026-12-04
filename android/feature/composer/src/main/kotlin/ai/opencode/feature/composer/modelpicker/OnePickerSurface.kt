@@ -1,6 +1,5 @@
 package ai.opencode.feature.composer.modelpicker
 
-import ai.opencode.core.ui.openCodeFieldContainer
 import ai.opencode.core.ui.OpenCodeTextFieldDefaults
 import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeSheetHandleDefaults
@@ -12,6 +11,7 @@ import ai.opencode.core.motion.Motion
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
+import ai.opencode.core.ui.fieldFill
 import ai.opencode.core.ui.SFSymbol
 import ai.opencode.core.ui.excludedFromDrawerPan
 import ai.opencode.core.ui.openCodeTapTarget
@@ -853,7 +853,8 @@ private fun OnePickerSearchBar(
                 .fillMaxWidth()
                 .padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 10.dp)
                 .height(44.dp)
-                .openCodeFieldContainer(isFocused = focused)
+                // iOS's search: a 44 dp capsule on tertiarySystemFill.
+                .background(OpenCodeTheme.colors.fieldFill, OpenCodeShape.control)
                 .padding(start = 10.dp, end = if (hasTrailing) 2.dp else 14.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,

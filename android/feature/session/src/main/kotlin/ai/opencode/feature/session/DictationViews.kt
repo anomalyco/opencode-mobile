@@ -11,6 +11,7 @@ import ai.opencode.core.motion.motionPress
 import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeShape
+import ai.opencode.core.ui.fieldFill
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
 import ai.opencode.core.ui.openCodeTapTarget
@@ -39,7 +40,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -338,7 +338,7 @@ fun DictationScopeBar(
                 RoundBarButton(
                     symbol = SFSymbol.StopFill,
                     foreground = OpenCodeTheme.colors.text,
-                    background = OpenCodeTheme.colors.variant.surfaceStrong.color,
+                    background = OpenCodeTheme.colors.fieldFill,
                     diameter = diameter,
                     glyph = 12f,
                     showsProgress = finishing,
@@ -501,7 +501,7 @@ fun DeliveryMenu(
                     }
                 },
         )
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        SessionMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.session_delivery_steer)) },
                 leadingIcon = { OpenCodeIcon(SFSymbol.ArrowTurnUpRight, contentDescription = null, size = 20.dp) },
@@ -613,7 +613,7 @@ fun DictationHoldLayer(
                     .size(DictationBarPose.targetDiameter.dp)
                     .alpha(guides)
                     .scale(if (p.reducedMotion) 1f else 1f + 0.1f * armedFill)
-                    .background(OpenCodeTheme.colors.variant.surfaceStrong.color, OpenCodeShape.circle),
+                    .background(OpenCodeTheme.colors.fieldFill, OpenCodeShape.circle),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(Modifier.fillMaxSize().alpha(armedFill).background(OpenCodeTheme.colors.text, OpenCodeShape.circle))

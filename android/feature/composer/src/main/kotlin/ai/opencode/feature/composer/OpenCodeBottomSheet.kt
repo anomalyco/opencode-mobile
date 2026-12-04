@@ -44,6 +44,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -155,6 +157,8 @@ fun OpenCodeBottomSheet(
     sheetState: SheetState,
     modifier: Modifier = Modifier,
     dragHandle: @Composable () -> Unit = { OpenCodeSheetHandle() },
+    /** iOS's sheets are glass over the page; null keeps Material's own surface. */
+    containerColor: Color = Color.Unspecified,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val presentations = LocalSheetPresentations.current
@@ -164,6 +168,7 @@ fun OpenCodeBottomSheet(
             modifier,
             sheetState,
             shape = OpenCodeShape.sheetTop,
+            containerColor = if (containerColor.isSpecified) containerColor else BottomSheetDefaults.ContainerColor,
             dragHandle = dragHandle,
             content = content,
         )
@@ -172,7 +177,7 @@ fun OpenCodeBottomSheet(
     // Preserve the presenting session's dependencies, lifecycle and typography at the host.
     val locals by rememberUpdatedState(currentCompositionLocalContext)
     val currentContent by rememberUpdatedState<@Composable () -> Unit> {
-        InWindowSheet(onDismissRequest, sheetState, modifier, dragHandle, content)
+        InWindowSheet(onDismissRequest, sheetState, modifier, dragHandle, containerColor, content)
     }
     val presentation = remember { SheetPresentation { CompositionLocalProvider(locals) { currentContent() } } }
     DisposableEffect(presentations, presentation) {
@@ -188,6 +193,7 @@ private fun InWindowSheet(
     sheetState: SheetState,
     modifier: Modifier,
     dragHandle: @Composable () -> Unit,
+    containerColor: Color,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -228,6 +234,7 @@ private fun InWindowSheet(
                 onDismissRequest = onDismissRequest,
                 maxWidth = sheetPane?.columnWidth ?: BottomSheetDefaults.SheetMaxWidth,
                 shape = OpenCodeShape.sheetTop,
+                containerColor = if (containerColor.isSpecified) containerColor else BottomSheetDefaults.ContainerColor,
                 dragHandle = dragHandle,
                 contentWindowInsets = { BottomSheetDefaults.modalWindowInsets },
                 tonalElevation = 0.dp,

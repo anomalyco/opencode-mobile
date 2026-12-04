@@ -8,9 +8,11 @@ import ai.opencode.core.ui.OpenCodeButtonMenu
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeIconSize
 import ai.opencode.core.ui.OpenCodeMinTapTarget
+import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
+import ai.opencode.core.ui.openCodeGlass
 import ai.opencode.feature.composer.modelpicker.OnePickerChipRoll
 import ai.opencode.feature.composer.plusmenu.findActivity
 import ai.opencode.server.model.AgentDisplayName
@@ -19,6 +21,8 @@ import android.os.SystemClock
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,10 +34,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -131,9 +136,10 @@ fun AgentChip(
     AgentMenuBackHandler(enabled = open) { open = false }
     // The chip moves its target down and its ink back up; the menu hangs from the ink.
     Box(modifier.offset(y = targetDrop)) {
+        val interactions = remember { MutableInteractionSource() }
         Row(
             Modifier
-                .clickable(enabled = enabled, role = Role.Button) {
+                .clickable(interactionSource = interactions, indication = null, enabled = enabled, role = Role.Button) {
                     // A tap on the chip while the menu is open has already closed it as an outside tap.
                     if (SystemClock.uptimeMillis() - closedAt > 500) open = !open
                 }
@@ -145,14 +151,24 @@ fun AgentChip(
                 }
                 .testTag("composer-agent")
                 .offset(y = -targetDrop),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            val style = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium)
-            OnePickerChipRoll(name, animates = true, reduceMotion, label = "agentName") { rolled ->
-                Text(rolled, style = style, color = OpenCodeTheme.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 96.dp))
+            // The picker's own glass capsule on the composer's.
+            Row(
+                Modifier
+                    .openCodeGlass(OpenCodeShape.control)
+                    .clip(OpenCodeShape.control)
+                    .indication(interactions, ripple())
+                    .heightIn(min = 34.dp)
+                    .padding(horizontal = 11.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val style = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium)
+                OnePickerChipRoll(name, animates = true, reduceMotion, label = "agentName") { rolled ->
+                    Text(rolled, style = style, color = OpenCodeTheme.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 96.dp))
+                }
+                OpenCodeIcon(SFSymbol.ChevronDown, null, size = 11.dp, tint = secondary)
             }
-            OpenCodeIcon(SFSymbol.ChevronDown, null, size = 11.dp, tint = secondary)
         }
         Box(Modifier.matchParentSize().offset(y = -targetDrop)) {
             AgentMenu(
@@ -287,7 +303,7 @@ fun DefaultAgentSection(
                 Text(current, style = OpenCodeTextStyles.body, color = OpenCodeTheme.colors.secondaryText)
                 OpenCodeIcon(SFSymbol.ChevronUpChevronDown, null, size = 14.dp, tint = OpenCodeTheme.colors.secondaryText, modifier = Modifier.padding(start = 4.dp))
             }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            ComposerMenuPopup(expanded = open, onDismissRequest = { open = false }) {
                 for (option in options) {
                     val isOn = option.id == selection
                     DropdownMenuItem(
