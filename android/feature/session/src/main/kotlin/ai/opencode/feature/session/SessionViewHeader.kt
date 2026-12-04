@@ -13,7 +13,10 @@ import ai.opencode.core.store.StoreOf
 import ai.opencode.core.store.observe
 import ai.opencode.core.ui.AccessibilityFocusTarget
 import ai.opencode.core.ui.OpenCodeColors
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
+import ai.opencode.core.ui.OpenCodeIconButton
+import ai.opencode.core.ui.OpenCodeIconButtonStyle
 import ai.opencode.core.ui.OpenCodeIconSize
 import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeTheme
@@ -28,6 +31,7 @@ import ai.opencode.feature.session.SessionFeature.Action
 import ai.opencode.feature.session.SessionFeature.State
 import ai.opencode.feature.session.header.BreathingTitleHold
 import ai.opencode.feature.session.header.HeaderBlurTunables
+import ai.opencode.feature.session.header.SessionContextGauge
 import ai.opencode.feature.session.header.SessionContextRing
 import ai.opencode.feature.session.header.SessionContextText
 import ai.opencode.server.model.OpenCodeExportFormat
@@ -60,6 +64,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -209,13 +215,15 @@ internal fun SessionHeaderControls(
     val model by store.observe(SessionHeaderModel::from)
     val reducedMotion = rememberReduceMotion()
     val density = LocalDensity.current
+    val ios = OpenCodeDesign.isIOS
     val showsSessionMenu = onCatchUpOpen == null && model.sessionID != null
     // A draft keeps the session menu's place, so the menu fading in as its session arrives moves nothing.
     val holdsSessionMenuSlot = onCatchUpOpen == null && model.isDraft
 
-    // A floating header: the controls stand on glass over the transcript, no bar behind them. The
-    // title keeps the room between them and is shifted so it sits on the header's own centre line,
-    // the side with fewer controls giving up the difference (iOS `titleCentring`).
+    // iOS: a floating header. The controls stand on glass over the transcript, no bar behind them.
+    // The title keeps the room between them and is shifted so it sits on the header's own centre
+    // line, the side with fewer controls giving up the difference (iOS `titleCentring`).
+    // Android: a Material top app bar: start-aligned title, plain icon buttons, 64 dp tall.
     val leadingWidth = if (onBack == null && onCatchUpOpen != null) 0.dp else headerButtonSize
     val trailingCount = (if (model.backToRootID != null) 1 else 0) + (if (showsSessionMenu || holdsSessionMenuSlot) 1 else 0)
     val trailingWidth = if (trailingCount == 0) 0.dp else headerButtonSize * trailingCount + 8.dp * (trailingCount - 1)
@@ -223,13 +231,13 @@ internal fun SessionHeaderControls(
     Row(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            // Measured with the card's top inset, so the transcript's top and the fade clear the
-            // whole header.
+            .padding(horizontal = if (ios) 12.dp else 4.dp)
+            // Measured with the card's top inset, so the scrolled bar and the transcript's top
+            // clear the whole header.
             .onSizeChanged { onHeaderHeight(with(density) { it.height.toDp().value }) }
-            .padding(top = if (onCatchUpOpen == null) HEADER_TOP_INSET else CATCH_UP_COMPOSER_INSET.dp)
-            .heightIn(min = headerButtonSize),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(top = if (onCatchUpOpen != null) CATCH_UP_COMPOSER_INSET.dp else if (ios) HEADER_TOP_INSET else 0.dp)
+            .heightIn(min = if (ios) headerButtonSize else TOP_APP_BAR_HEIGHT),
+        horizontalArrangement = Arrangement.spacedBy(if (ios) 10.dp else 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         when {
@@ -237,17 +245,24 @@ internal fun SessionHeaderControls(
             onCatchUpOpen == null -> navigationIcon()
         }
         Box(
-            Modifier
-                .weight(1f)
-                .padding(
-                    start = if (isAccessibilityFontScale(density.fontScale)) 0.dp else centring.coerceAtLeast(0.dp),
-                    end = if (isAccessibilityFontScale(density.fontScale)) 0.dp else (-centring).coerceAtLeast(0.dp),
-                ),
-            contentAlignment = Alignment.Center,
+            if (ios) {
+                Modifier
+                    .weight(1f)
+                    .padding(
+                        start = if (isAccessibilityFontScale(density.fontScale)) 0.dp else centring.coerceAtLeast(0.dp),
+                        end = if (isAccessibilityFontScale(density.fontScale)) 0.dp else (-centring).coerceAtLeast(0.dp),
+                    )
+            } else {
+                Modifier.weight(1f)
+            },
+            contentAlignment = if (ios) Alignment.Center else Alignment.CenterStart,
         ) {
             HeaderTitle(store, model, listContext, onCatchUpOpen, reducedMotion)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(if (ios) 8.dp else 0.dp),
+            verticalAlignment = if (ios) Alignment.CenterVertically else Alignment.Top,
+        ) {
             model.backToRootID?.let { rootID ->
                 FloatingControl(SFSymbol.ArrowUturnBackward, stringResource(R.string.session_back_to_main_description)) { store.send(Action.FamilyPicked(rootID)) }
             }
@@ -265,6 +280,9 @@ internal fun SessionHeaderControls(
 }
 
 private const val CATCH_UP_COMPOSER_INSET = 12f
+
+/** Material 3's small top app bar height (Android design). */
+private val TOP_APP_BAR_HEIGHT = 64.dp
 
 /**
  * A floating glass circle on the header: iOS's `.openCodeGlassCircle(44)`. The 44 dp face sits in
@@ -320,6 +338,17 @@ private fun HeaderGlassCircle(
 /** A pushed subagent's way back to its parent, where the drawer button is on the root session: the same circle. */
 @Composable
 private fun BackControl(onBack: () -> Unit) {
+    if (!OpenCodeDesign.isIOS) {
+        OpenCodeIconButton(
+            symbol = SFSymbol.ChevronBackward,
+            contentDescription = stringResource(CoreR.string.common_back),
+            onClick = onBack,
+            size = headerButtonSize,
+            style = OpenCodeIconButtonStyle.Standard,
+            modifier = Modifier.testTag("subagent-back"),
+        )
+        return
+    }
     HeaderGlassCircle(
         symbol = SFSymbol.ChevronBackward,
         contentDescription = stringResource(CoreR.string.common_back),
@@ -330,6 +359,10 @@ private fun BackControl(onBack: () -> Unit) {
 
 @Composable
 internal fun FloatingControl(symbol: SFSymbol, label: String, onClick: () -> Unit) {
+    if (!OpenCodeDesign.isIOS) {
+        OpenCodeIconButton(symbol = symbol, contentDescription = label, onClick = onClick, size = headerButtonSize, style = OpenCodeIconButtonStyle.Standard)
+        return
+    }
     HeaderGlassCircle(symbol = symbol, contentDescription = label, onClick = onClick)
 }
 
@@ -389,38 +422,35 @@ private fun HeaderTitle(
             val freshness = if (model.isResyncing) stringResource(R.string.session_header_syncing_description) else if (model.refreshFailed) stringResource(R.string.session_header_last_known_description) else null
             if (freshness == null) activity else stringResource(R.string.session_list_two, activity, freshness)
         }
-        // The title sits on its own glass capsule; a press shows the ripple on the capsule, inside a
-        // 48 dp target around the 44 dp face.
+        // iOS: the title sits on its own glass capsule; a press shows the ripple on the capsule,
+        // inside a 48 dp target around the 44 dp face. Android: it sits on the bar itself (no
+        // capsule), and a press shows the ripple in a rounded rectangle around it.
+        val ios = OpenCodeDesign.isIOS
         val interactions = remember { MutableInteractionSource() }
-        Box(
-            Modifier
-                .clickable(
-                    interactionSource = interactions,
-                    indication = null,
-                    role = Role.Button,
-                    onClickLabel = hint,
-                    onClick = onClick,
-                )
-                .openCodeTapTarget()
-                .testTag(if (model.isDraft) "draft-title" else "session-title")
-                // Ahead of the clearing below, which would drop its marker.
-                .accessibilityFocusRequest(infoFocus)
-                .clearAndSetSemantics {
-                    contentDescription = titleDescription
-                    if (value.isNotEmpty()) stateDescription = value
-                },
-            contentAlignment = Alignment.Center,
-        ) {
+        val animate = if (!reducedMotion && animates) Modifier.animateContentSize(Motion.layout.animation(reduceMotion = false)) else Modifier
+        val vertical = if (isAccessibilityFontScale(fontScale)) 8.dp else 3.dp
+        val titleStyle = OpenCodeDesign.pick(MaterialTheme.typography.titleMedium, HeaderBlurTunables.titleFont.textStyle.copy(fontWeight = FontWeight.Bold))
+        val projectStyle = OpenCodeDesign.pick(MaterialTheme.typography.labelMedium, HeaderBlurTunables.projectFont.textStyle)
+        val content: @Composable () -> Unit = {
             Column(
-                Modifier
-                    .openCodeGlass(OpenCodeShape.capsule)
-                    .clip(OpenCodeShape.capsule)
-                    .indication(interactions, ripple())
-                    // The header doesn't carry the screen's transactions: the capsule animates its own width.
-                    .then(if (!reducedMotion && animates) Modifier.animateContentSize(Motion.layout.animation(reduceMotion = false)) else Modifier)
-                    .heightIn(min = headerFaceSize)
-                    .padding(horizontal = HeaderBlurTunables.titleInset, vertical = if (isAccessibilityFontScale(fontScale)) 8.dp else 3.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                if (ios) {
+                    Modifier
+                        .openCodeGlass(OpenCodeShape.capsule)
+                        .clip(OpenCodeShape.capsule)
+                        .indication(interactions, ripple())
+                        // The header doesn't carry the screen's transactions: the capsule animates its own width.
+                        .then(animate)
+                        .heightIn(min = headerFaceSize)
+                        .padding(horizontal = HeaderBlurTunables.titleInset, vertical = vertical)
+                } else {
+                    Modifier
+                        .fillMaxWidth()
+                        // The header doesn't carry the screen's transactions: the capsule animates its own width.
+                        .then(animate)
+                        .heightIn(min = headerButtonSize)
+                        .padding(horizontal = 8.dp, vertical = vertical)
+                },
+                horizontalAlignment = if (ios) Alignment.CenterHorizontally else Alignment.Start,
                 verticalArrangement = Arrangement.Center,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -429,7 +459,7 @@ private fun HeaderTitle(
                         isSyncing = model.isSyncing,
                         isLastKnown = model.isLastKnown,
                         animates = animates,
-                        style = HeaderBlurTunables.titleFont.textStyle.copy(fontWeight = FontWeight.Bold),
+                        style = titleStyle,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     if (onCatchUpOpen != null) {
@@ -445,7 +475,7 @@ private fun HeaderTitle(
                     if (model.autoRenameFailed) {
                         Text(
                             shown,
-                            style = HeaderBlurTunables.projectFont.textStyle,
+                            style = projectStyle,
                             color = projectColor,
                             maxLines = 1,
                         )
@@ -453,7 +483,7 @@ private fun HeaderTitle(
                         ProjectHeaderSubtitle(shown, animates = animates) {
                             Text(
                                 it,
-                                style = HeaderBlurTunables.projectFont.textStyle,
+                                style = projectStyle,
                                 color = projectColor,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -461,6 +491,48 @@ private fun HeaderTitle(
                         }
                     }
                 }
+            }
+        }
+        if (ios) {
+            Box(
+                Modifier
+                    .clickable(
+                        interactionSource = interactions,
+                        indication = null,
+                        role = Role.Button,
+                        onClickLabel = hint,
+                        onClick = onClick,
+                    )
+                    .openCodeTapTarget()
+                    .testTag(if (model.isDraft) "draft-title" else "session-title")
+                    // Ahead of the clearing below, which would drop its marker.
+                    .accessibilityFocusRequest(infoFocus)
+                    .clearAndSetSemantics {
+                        contentDescription = titleDescription
+                        if (value.isNotEmpty()) stateDescription = value
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                content()
+            }
+        } else {
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = Color.Transparent,
+                tonalElevation = 0.dp,
+                modifier = Modifier
+                    .clip(MaterialTheme.shapes.medium)
+                    .clickable(role = Role.Button, onClickLabel = hint, onClick = onClick)
+                    .openCodeTapTarget()
+                    .testTag(if (model.isDraft) "draft-title" else "session-title")
+                    // Ahead of the clearing below, which would drop its marker.
+                    .accessibilityFocusRequest(infoFocus)
+                    .clearAndSetSemantics {
+                        contentDescription = titleDescription
+                        if (value.isNotEmpty()) stateDescription = value
+                    },
+            ) {
+                content()
             }
         }
     }
@@ -493,16 +565,37 @@ private fun SessionMenuButton(store: StoreOf<State, Action>, model: SessionHeade
         view.focusMenuButtonForAccessibility(more)
     }
     Box(Modifier.onGloballyPositioned { anchorBottom = it.boundsInWindow().bottom.toInt() }) {
-        HeaderGlassCircle(
-            symbol = SFSymbol.Ellipsis,
-            contentDescription = stringResource(R.string.session_menu_more_description),
-            onClick = { expanded = true },
-            modifier = Modifier
-                .testTag("session-menu")
-                .accessibilityFocusTarget(more)
-                .semantics { if (value.isNotEmpty()) stateDescription = value },
-            contextFraction = model.contextFraction,
-        )
+        if (OpenCodeDesign.isIOS) {
+            HeaderGlassCircle(
+                symbol = SFSymbol.Ellipsis,
+                contentDescription = stringResource(R.string.session_menu_more_description),
+                onClick = { expanded = true },
+                modifier = Modifier
+                    .testTag("session-menu")
+                    .accessibilityFocusTarget(more)
+                    .semantics { if (value.isNotEmpty()) stateDescription = value },
+                contextFraction = model.contextFraction,
+            )
+        } else {
+            OpenCodeIconButton(
+                symbol = SFSymbol.Ellipsis,
+                contentDescription = stringResource(R.string.session_menu_more_description),
+                onClick = { expanded = true },
+                size = headerButtonSize,
+                style = OpenCodeIconButtonStyle.Standard,
+                modifier = Modifier
+                    .testTag("session-menu")
+                    .accessibilityFocusTarget(more)
+                    .semantics { if (value.isNotEmpty()) stateDescription = value },
+            )
+            val fraction = model.contextFraction
+            AnimatedVisibility(visible = fraction != null, modifier = Modifier.matchParentSize(), enter = fadeIn(), exit = fadeOut()) {
+                SessionContextGauge(
+                    fraction = fraction ?: 0.0,
+                    modifier = Modifier.fillMaxSize().padding(6.dp),
+                )
+            }
+        }
         SessionMenu(
             expanded = expanded,
             anchorBottom = { anchorBottom },

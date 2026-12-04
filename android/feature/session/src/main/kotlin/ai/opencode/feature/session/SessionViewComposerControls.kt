@@ -15,6 +15,7 @@ import ai.opencode.core.motion.MotionSpring
 import ai.opencode.core.motion.MotionSwap
 import ai.opencode.core.motion.motionPress
 import ai.opencode.core.motion.rememberReduceMotion
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeTextStyles
@@ -121,7 +122,8 @@ internal fun SessionComposerEnv.ComposerLeadingControls(expanded: Boolean, recor
         // While dictating, the same + turns into the recording's ×.
         AttachmentButton()
         val chips = @Composable {
-            val chipSpacing = ComposerTunables.leadingSpacing.dp
+            // iOS's chips sit side by side with only the row's spacing; the desktop chip carried its own gap.
+            val chipSpacing = ComposerTunables.leadingSpacing.dp + if (!OpenCodeDesign.isIOS && agentSelection) 8.dp else 0.dp
             Row(horizontalArrangement = Arrangement.spacedBy(chipSpacing), verticalAlignment = Alignment.CenterVertically) {
                 // The composer survives a server switch; the new detail needs its own chip mount to request agents.
                 if (agentSelection) key(s.taskIdentity) { AgentButton() }
@@ -321,7 +323,7 @@ internal fun SessionComposerEnv.AnswerTrailingControls(bar: RequestBar) {
                             .motionPress(interactions)
                             .widthIn(min = 64.dp)
                             .heightIn(min = 34.dp)
-                            .background(OpenCodeTheme.colors.fieldFill, OpenCodeShape.control)
+                            .background(if (OpenCodeDesign.isIOS) OpenCodeTheme.colors.fieldFill else OpenCodeTheme.colors.variant.surfaceStrong.color, OpenCodeShape.control)
                             .padding(horizontal = 14.dp),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -346,7 +348,7 @@ internal fun SessionComposerEnv.AnswerTrailingControls(bar: RequestBar) {
                 val blend = Motion.swap.animation<Color>(MotionPhase.Enter, rememberReduceMotion())
                 val foreground by animateColorAsState(control.foreground(), blend, label = "answerForeground")
                 val background by animateColorAsState(
-                    if (ready) control.background() else OpenCodeTheme.colors.fieldFill,
+                    if (ready) control.background() else if (OpenCodeDesign.isIOS) OpenCodeTheme.colors.fieldFill else OpenCodeTheme.colors.variant.surfaceStrong.color,
                     blend,
                     label = "answerBackground",
                 )
@@ -379,7 +381,7 @@ internal fun SessionComposerEnv.AnswerTrailingControls(bar: RequestBar) {
                             foreground = foreground,
                             background = background,
                             faceDiameter = ComposerTunables.faceDiameter,
-                            glyphSize = 17.dp,
+                            glyphSize = OpenCodeDesign.pick(20.dp, 17.dp),
                             modifier = Modifier.motionPress(interactions),
                         )
                     }
@@ -581,9 +583,9 @@ internal fun SessionComposerEnv.DictationTrailingControls(controls: ComposerCont
                 systemImage = "stop.fill",
                 showsProgress = controls.isFinishing,
                 foreground = OpenCodeTheme.colors.text,
-                background = OpenCodeTheme.colors.fieldFill,
+                background = if (OpenCodeDesign.isIOS) OpenCodeTheme.colors.fieldFill else OpenCodeTheme.colors.variant.surfaceStrong.color,
                 faceDiameter = ComposerTunables.faceDiameter,
-                glyphSize = 14.dp,
+                glyphSize = OpenCodeDesign.pick(24.dp, 14.dp),
             )
         }
         val sendEnabled = !controls.isFinishing && canSend && !host.isImportingImages
@@ -603,7 +605,7 @@ internal fun SessionComposerEnv.DictationTrailingControls(controls: ComposerCont
                 foreground = OpenCodeTheme.colors.sendButtonForeground,
                 background = OpenCodeTheme.colors.sendButtonBackground,
                 faceDiameter = ComposerTunables.faceDiameter,
-                glyphSize = 17.dp,
+                glyphSize = OpenCodeDesign.pick(20.dp, 17.dp),
             )
         }
     }

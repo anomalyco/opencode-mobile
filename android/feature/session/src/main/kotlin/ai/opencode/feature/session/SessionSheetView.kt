@@ -4,7 +4,9 @@ import androidx.annotation.StringRes
 import ai.opencode.core.R as CoreR
 import ai.opencode.core.ui.OpenCodeTextField
 import ai.opencode.core.ui.OpenCodeSheetHandle
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeRadius
+import ai.opencode.core.ui.openCodeHairline
 import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.ui.OpenCodeSpacing
 import ai.opencode.core.motion.Motion
@@ -247,7 +249,7 @@ fun SessionSheetView(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
         // iOS `SheetGlassBackground`: the sheet is glass over the session.
-        containerColor = OpenCodeSurfaces.color,
+        containerColor = OpenCodeDesign.pick(Color.Unspecified, OpenCodeSurfaces.color),
     ) {
         SessionSheetContent(sheet, context, details, onModelTapped, { openMedia() }, statusOrb, providerIcon)
         SessionActionPresentations(sheet, title = details.session?.title)
@@ -705,12 +707,12 @@ private fun cardFill(): Color {
     }
 }
 
-/** iOS's sheet card: 20 dp corners on the quiet fill, no outline. */
-private val cardShape = RoundedCornerShape(OpenCodeRadius.panel)
+/** The sheet card: the desktop's 10 dp card with its hairline (Android) or iOS's 20 dp, no outline. */
+private val cardShape get() = RoundedCornerShape(OpenCodeDesign.pick(OpenCodeRadius.card, OpenCodeRadius.panel))
 
 @Composable
 private fun DetailsCard(details: SessionSheetDetails, onModelTapped: () -> Unit, providerIcon: (@Composable (String, String?, Dp) -> Unit)?) {
-    Column(Modifier.fillMaxWidth().background(cardFill(), cardShape)) {
+    Column(Modifier.fillMaxWidth().background(cardFill(), cardShape).then(if (OpenCodeDesign.isIOS) Modifier else Modifier.openCodeHairline(cardShape))) {
         ModelRow(details, onModelTapped, providerIcon)
         HorizontalDivider(Modifier.padding(start = 16.dp))
         ContextRow(details)
@@ -834,6 +836,7 @@ private fun MediaCard(onClick: () -> Unit) {
         Modifier
             .testTag("session-sheet-media")
             .background(cardFill(), cardShape)
+            .then(if (OpenCodeDesign.isIOS) Modifier else Modifier.openCodeHairline(cardShape))
             .clip(cardShape)
             .clickable(role = Role.Button, onClick = onClick)
             .clearAndSetSemantics {

@@ -4,6 +4,7 @@ import ai.opencode.core.motion.Motion
 import ai.opencode.core.motion.MotionRollDirection
 import ai.opencode.core.motion.MotionTransition
 import ai.opencode.core.motion.rememberReduceMotion
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeTextStyles
@@ -20,6 +21,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -93,6 +95,9 @@ fun OnePickerChip(
     val value = listOfNotNull(key.shortName, levelLabel).joinToString(", ")
 
     val interactions = remember { MutableInteractionSource() }
+    // iOS's chip is bare on the composer's glass and its press highlight is a capsule; Android's
+    // is the desktop chip with Material's ripple around the whole row.
+    val ios = OpenCodeDesign.isIOS
     Row(
         modifier
             .excludedFromDrawerPan()
@@ -110,7 +115,12 @@ fun OnePickerChip(
             // The target sits [targetDrop] below the ink: the chip's touch and TalkBack bounds move
             // down and its ink moves back up.
             .offset(y = targetDrop)
-            .clickable(interactionSource = interactions, indication = null, enabled = isEnabled, role = Role.Button) { onOpen() }
+            .clickable(
+                interactionSource = interactions,
+                indication = if (ios) null else LocalIndication.current,
+                enabled = isEnabled,
+                role = Role.Button,
+            ) { onOpen() }
             .openCodeTapTarget()
             .heightIn(min = 48.dp)
             .animateContentSize(if (animates) Motion.layout.animation(reduceMotion = reduceMotion) else snap())
@@ -134,16 +144,7 @@ fun OnePickerChip(
             .offset(y = -targetDrop),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Bare on the composer's glass, as iOS; the press highlight is a capsule.
-        Row(
-            Modifier
-                .clip(OpenCodeShape.control)
-                .indication(interactions, ripple())
-                .heightIn(min = 34.dp)
-                .padding(horizontal = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        val ink: @Composable () -> Unit = {
             // Only the name gives way when the chip runs out of room: weighted, it's measured after
             // them and ellipsizes into what's left.
             OnePickerChipRoll(key, animates, reduceMotion, label = "onePickerName", modifier = Modifier.weight(1f, fill = false)) { rolled ->
@@ -188,6 +189,21 @@ fun OnePickerChip(
             if (OnePickerTunables.CHIP_SHOWS_CHEVRON) {
                 OpenCodeIcon(SFSymbol.ChevronDown, null, size = 11.dp, tint = OpenCodeTheme.colors.secondaryText)
             }
+        }
+        if (ios) {
+            Row(
+                Modifier
+                    .clip(OpenCodeShape.control)
+                    .indication(interactions, ripple())
+                    .heightIn(min = 34.dp)
+                    .padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ink()
+            }
+        } else {
+            ink()
         }
     }
 }

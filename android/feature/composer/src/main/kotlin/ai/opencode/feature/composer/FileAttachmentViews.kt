@@ -2,6 +2,7 @@ package ai.opencode.feature.composer
 
 import ai.opencode.core.files.AttachmentFileType
 import ai.opencode.core.strings.localized
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.fieldFill
@@ -89,7 +90,7 @@ fun ComposerFileChip(
         modifier = modifier
             .then(if (open != null) Modifier.mediaZoomSource(ComposerPhotoViewer.mediaID(file.id.toString()), cornerRadius) else Modifier)
             .clip(RoundedCornerShape(cornerRadius))
-            .background(OpenCodeTheme.colors.fieldFill)
+            .background(if (OpenCodeDesign.isIOS) OpenCodeTheme.colors.fieldFill else MaterialTheme.colorScheme.surfaceContainerHighest)
             .then(if (action != null) Modifier.clickable(role = Role.Button, onClick = action) else Modifier)
             .clearAndSetSemantics {
                 contentDescription = if (retries) retryDescription else fileDescription

@@ -17,6 +17,7 @@ import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.ui.OpenCodeRadius
 import ai.opencode.core.ui.OpenCodeIcon
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.strings.localized
 import ai.opencode.core.R as CoreR
 import ai.opencode.core.ui.OpenCodeButtonMenu
@@ -350,6 +351,7 @@ fun SessionView(
                     header = resolvedHeader.header,
                     safeTop = WindowInsets.statusBarsIgnoringVisibility.inContainer().asPaddingValues().calculateTopPadding(),
                     scrolledUnderHeader = { scrollEdgeBridge.scrolledUnderHeader },
+                    transcriptPlaced = { scrollEdgeBridge.hasPlacedTranscript },
                     modifier = Modifier.align(Alignment.TopCenter),
                 )
                 SessionBottomScrollEdge(
@@ -732,6 +734,23 @@ private fun SessionAttachmentDropdown(
     val hostView = LocalView.current
     val firstRow = remember { AccessibilityFocusTarget() }
     MenuReturnsTalkBackFocus(expanded, menu.plusButton)
+    // The rows are the menu's content in both designs; only the panel around them differs.
+    val rows: @Composable () -> Unit = {
+        MenuTakesTalkBackFocus(hostView, expanded, firstRow)
+        for ((index, item) in items.withIndex()) {
+            var rowModifier = Modifier.testTag("attachment-menu-${item.name.lowercase()}")
+            if (index == 0) rowModifier = rowModifier.accessibilityFocusTarget(firstRow)
+            if (OpenCodeDesign.isIOS) {
+                PlusMenuRow(item.title, item.systemImage, rowModifier) { onChoose(item) }
+            } else {
+                MenuItem(item.title, item.systemImage, rowModifier) { onChoose(item) }
+            }
+        }
+    }
+    if (!OpenCodeDesign.isIOS) {
+        OpenCodeButtonMenu(expanded, onDismiss, Modifier.testTag("attachment-menu")) { rows() }
+        return
+    }
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     OpenCodeButtonMenu(
         expanded,
@@ -743,12 +762,7 @@ private fun SessionAttachmentDropdown(
         padding = PaddingValues(PlusMenuMetrics.padding),
         width = maxOf(PlusMenuMetrics.minimumWidth, screenWidth * PlusMenuMetrics.screenFraction),
     ) {
-        MenuTakesTalkBackFocus(hostView, expanded, firstRow)
-        for ((index, item) in items.withIndex()) {
-            var rowModifier = Modifier.testTag("attachment-menu-${item.name.lowercase()}")
-            if (index == 0) rowModifier = rowModifier.accessibilityFocusTarget(firstRow)
-            PlusMenuRow(item.title, item.systemImage, rowModifier) { onChoose(item) }
-        }
+        rows()
     }
 }
 

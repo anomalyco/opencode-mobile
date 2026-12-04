@@ -11,6 +11,7 @@ import ai.opencode.core.motion.motionPress
 import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeShape
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.fieldFill
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
@@ -338,7 +339,7 @@ fun DictationScopeBar(
                 RoundBarButton(
                     symbol = SFSymbol.StopFill,
                     foreground = OpenCodeTheme.colors.text,
-                    background = OpenCodeTheme.colors.fieldFill,
+                    background = if (OpenCodeDesign.isIOS) OpenCodeTheme.colors.fieldFill else OpenCodeTheme.colors.variant.surfaceStrong.color,
                     diameter = diameter,
                     glyph = 12f,
                     showsProgress = finishing,
@@ -613,7 +614,7 @@ fun DictationHoldLayer(
                     .size(DictationBarPose.targetDiameter.dp)
                     .alpha(guides)
                     .scale(if (p.reducedMotion) 1f else 1f + 0.1f * armedFill)
-                    .background(OpenCodeTheme.colors.fieldFill, OpenCodeShape.circle),
+                    .background(if (OpenCodeDesign.isIOS) OpenCodeTheme.colors.fieldFill else OpenCodeTheme.colors.variant.surfaceStrong.color, OpenCodeShape.circle),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(Modifier.fillMaxSize().alpha(armedFill).background(OpenCodeTheme.colors.text, OpenCodeShape.circle))

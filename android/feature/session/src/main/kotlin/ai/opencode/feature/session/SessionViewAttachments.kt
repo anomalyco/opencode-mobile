@@ -13,6 +13,7 @@ import ai.opencode.core.store.StoreOf
 import ai.opencode.core.strings.localized
 import ai.opencode.core.strings.localizedPlural
 import ai.opencode.core.ui.OpenCodeMinTapTarget
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.fieldFill
 import ai.opencode.core.ui.drawerPanHorizontalScroller
@@ -739,7 +740,7 @@ fun PendingAttachmentsRow(
                             width = ComposerFileChip.width,
                             height = ComposerFileChip.height,
                             modifier = Modifier
-                                .background(OpenCodeTheme.colors.fieldFill, RoundedCornerShape(ComposerFileChip.cornerRadius))
+                                .background(if (OpenCodeDesign.isIOS) OpenCodeTheme.colors.fieldFill else MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(ComposerFileChip.cornerRadius))
                                 .clearAndSetSemantics { contentDescription = fileDescription }
                                 .testTag("pending-file-$name"),
                         ) {
