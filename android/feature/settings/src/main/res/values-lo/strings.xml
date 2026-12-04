@@ -2,6 +2,9 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">ຮູບລັກສະນະ</string>
+    <string name="settings_appearance_design_header">ການອອກແບບ</string>
+    <string name="settings_appearance_design_android">Android</string>
+    <string name="settings_appearance_design_ios">iOS</string>
     <string name="settings_appearance_mode_header">ໂໝດ</string>
     <string name="settings_appearance_theme">ຫົວຂໍ້</string>
 

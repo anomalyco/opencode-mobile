@@ -2,6 +2,9 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">အသွင်အပြင်</string>
+    <string name="settings_appearance_design_header">ဒီဇိုင်း</string>
+    <string name="settings_appearance_design_android">Android</string>
+    <string name="settings_appearance_design_ios">iOS</string>
     <string name="settings_appearance_mode_header">မုဒ်</string>
     <string name="settings_appearance_theme">အပြင်အဆင်</string>
 

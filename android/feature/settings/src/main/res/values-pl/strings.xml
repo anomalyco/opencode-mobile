@@ -2,6 +2,9 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">Wygląd</string>
+    <string name="settings_appearance_design_header">Wygląd</string>
+    <string name="settings_appearance_design_android">Android</string>
+    <string name="settings_appearance_design_ios">iOS</string>
     <string name="settings_appearance_mode_header">Tryb</string>
     <string name="settings_appearance_theme">Motyw</string>
 

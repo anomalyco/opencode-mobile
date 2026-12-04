@@ -2,6 +2,9 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">Útlit</string>
+    <string name="settings_appearance_design_header">Hönnun</string>
+    <string name="settings_appearance_design_android">Android</string>
+    <string name="settings_appearance_design_ios">iOS</string>
     <string name="settings_appearance_mode_header">Hamur</string>
     <string name="settings_appearance_theme">Þema</string>
 
