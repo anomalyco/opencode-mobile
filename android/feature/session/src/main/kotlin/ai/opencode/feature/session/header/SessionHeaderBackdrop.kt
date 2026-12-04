@@ -48,9 +48,15 @@ fun SessionHeaderBackdrop(
     if (backdrop == null && appBlur == null) return
     val canvas = OpenCodeTheme.colors.canvas
     /** iOS's `SessionHeaderStyle.Appearance` for the app blur: the canvas, solid over the header. */
-    val edge = remember(appBlur) {
+    val edge = remember(appBlur, header) {
         appBlur?.takeIf { it.radius > 0 }?.let {
-            SessionHeaderStyle.Appearance(opacity = 1.0, fadeStart = it.fadeStart, fadeEnd = it.fadeEnd, fadeIn = it.fadeIn)
+            // No backdrop blur here, so the wash stays solid behind the controls and fades just below them.
+            SessionHeaderStyle.Appearance(
+                opacity = 1.0,
+                fadeStart = max(it.fadeStart, header - 6f),
+                fadeEnd = max(it.fadeEnd, header + 28f),
+                fadeIn = it.fadeIn,
+            )
         }
     }
     val top = safeTop.value

@@ -7,6 +7,7 @@ import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeMinTapTarget
 import ai.opencode.core.ui.OpenCodeShape
+import ai.opencode.core.ui.openCodeGlass
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
 import ai.opencode.core.ui.rememberHighContrast
@@ -56,11 +57,13 @@ private object DrawerBadgeColors {
 private fun isDarkTheme(): Boolean = OpenCodeTheme.colors.isDark
 
 /**
- * The session header's drawer button: a plain top-app-bar icon that opens the drawer.
+ * The session header's drawer button: a 44 dp glass circle, as the header's other controls.
  *
  * @param sidebarShown Whether the docked sidebar shows, when there is one: the button toggles it.
  * @param size The button's face.
  */
+private val DrawerButtonFace = 44.dp
+
 @Composable
 fun DrawerButton(
     badge: DrawerBadge?,
@@ -78,16 +81,17 @@ fun DrawerButton(
     )
     val attentionState = stringResource(R.string.drawer_button_attention_state)
     val unreadState = stringResource(R.string.drawer_button_unread_state)
-    Box(modifier.size(size), contentAlignment = Alignment.CenterStart) {
+    val face = DrawerButtonFace
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Surface(
-            shape = OpenCodeShape.control,
+            shape = OpenCodeShape.circle,
             color = Color.Transparent,
             contentColor = OpenCodeTheme.colors.text,
-            modifier = Modifier.size(size),
+            modifier = Modifier.size(face).openCodeGlass(OpenCodeShape.circle),
         ) {
             Box(
                 Modifier
-                    .size(size)
+                    .size(face)
                     .clickable(role = Role.Button, onClickLabel = null, onClick = onOpenSessions)
                     .semantics {
                         contentDescription = description
@@ -99,11 +103,11 @@ fun DrawerButton(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                OpenCodeIcon(SFSymbol.Line3Horizontal, contentDescription = null)
+                OpenCodeIcon(SFSymbol.SidebarLeft, contentDescription = null)
             }
         }
         // Outside the button's surface.
-        Box(Modifier.size(size), contentAlignment = Alignment.TopEnd) {
+        Box(Modifier.size(face), contentAlignment = Alignment.TopEnd) {
             DrawerBadgeDot(badge)
         }
     }
