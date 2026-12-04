@@ -20,6 +20,7 @@ import ai.opencode.core.store.rememberScope
 import ai.opencode.core.strings.localized
 import ai.opencode.core.ui.AccessibilityFocusTarget
 import ai.opencode.core.ui.OpenCodeAppTheme
+import ai.opencode.core.ui.OpenCodeButtonDefaults
 import ai.opencode.core.ui.OpenCodeFonts
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeIconButton
@@ -33,6 +34,8 @@ import ai.opencode.core.ui.SFSymbol
 import ai.opencode.core.ui.ThisDevice
 import ai.opencode.core.ui.accessibilityFocusRequest
 import ai.opencode.core.ui.accessibilityFocusTarget
+import ai.opencode.core.ui.fieldFill
+import ai.opencode.core.ui.openCodeGlass
 import ai.opencode.core.ui.rememberAccessibilityFocusRequest
 import ai.opencode.feature.drawer.HomeFeature
 import ai.opencode.feature.drawer.HomeView
@@ -307,17 +310,20 @@ private fun ConnectionView(store: StoreOf<AppFeature.State, AppFeature.Action>) 
         // Tablets centre the content and buttons as one group.
         val roomy = maxWidth >= 600.dp && maxHeight >= 480.dp
         Column(Modifier.fillMaxSize()) {
-            // The "Servers" bar, with Back to the one just left.
-            Box(Modifier.fillMaxWidth().heightIn(min = 56.dp), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.app_servers_title), style = OpenCodeTextStyles.headline, modifier = Modifier.semantics { heading() })
-                if (returnServer != null && progress == null) {
-                    OpenCodeIconButton(
-                        symbol = SFSymbol.ChevronBackward,
-                        contentDescription = stringResource(R.string.app_servers_back_description, returnServer?.displayName ?: stringResource(R.string.app_server_fallback_name)),
-                        onClick = { store.send(AppFeature.Action.ReturnToServerTapped) },
-                        style = OpenCodeIconButtonStyle.Standard,
-                        modifier = Modifier.align(Alignment.CenterStart).padding(start = 4.dp),
-                    )
+            // The "Servers" bar, with Back to the one just left; with nothing saved there is no
+            // bar, as iOS hides it on the first-run screen.
+            if (savedServers.isNotEmpty()) {
+                Box(Modifier.fillMaxWidth().heightIn(min = 56.dp), contentAlignment = Alignment.Center) {
+                    Text(stringResource(R.string.app_servers_title), style = OpenCodeTextStyles.headline, modifier = Modifier.semantics { heading() })
+                    if (returnServer != null && progress == null) {
+                        OpenCodeIconButton(
+                            symbol = SFSymbol.ChevronBackward,
+                            contentDescription = stringResource(R.string.app_servers_back_description, returnServer?.displayName ?: stringResource(R.string.app_server_fallback_name)),
+                            onClick = { store.send(AppFeature.Action.ReturnToServerTapped) },
+                            style = OpenCodeIconButtonStyle.Standard,
+                            modifier = Modifier.align(Alignment.CenterStart).padding(start = 4.dp),
+                        )
+                    }
                 }
             }
             Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = if (roomy) Arrangement.Center else Arrangement.Top) {
@@ -326,7 +332,10 @@ private fun ConnectionView(store: StoreOf<AppFeature.State, AppFeature.Action>) 
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     val intro: @Composable () -> Unit = {
-                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Column(
+                            Modifier.padding(top = if (savedServers.isEmpty()) 24.dp else 0.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
                             Image(
                                 painter = painterResource(R.drawable.opencode_wordmark),
                                 contentDescription = "OpenCode",
@@ -370,13 +379,20 @@ private val COLUMN_WIDTH = 520.dp
 private fun PairingActionsButtons(store: StoreOf<AppFeature.State, AppFeature.Action>) {
     val progress by store.observe { it.connectionProgressLabel }
     val colors = OpenCodeTheme.colors
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PairingActionButton(
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // The quiet way in: plain secondary text, no fill.
+        TextButton(
             onClick = { store.send(AppFeature.Action.AddServerTapped) },
-            container = OpenCodeSurfaces.neutralFill,
-            content = colors.text,
-            border = OpenCodeSurfaces.border,
-        ) { Text(stringResource(R.string.app_connection_enter_manually), style = PairingActionLabel, textAlign = TextAlign.Center) }
+            colors = ButtonDefaults.textButtonColors(contentColor = colors.secondaryText),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = OpenCodeButtonDefaults.height),
+        ) {
+            Text(
+                stringResource(R.string.app_connection_enter_manually),
+                style = OpenCodeTextStyles.body.copy(fontWeight = FontWeight.Medium),
+                textAlign = TextAlign.Center,
+            )
+        }
         PairingActionButton(
             onClick = { store.send(AppFeature.Action.ScanPairingCodeTapped) },
             enabled = progress == null,
@@ -408,8 +424,8 @@ private fun PairingActionButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        // The desktop's button: small radius, not a 16 dp card.
-        shape = RoundedCornerShape(OpenCodeRadius.fill),
+        // iOS's full-width primary: a capsule in the label colour.
+        shape = OpenCodeShape.capsule,
         border = border,
         colors = ButtonDefaults.buttonColors(
             containerColor = container,
@@ -418,17 +434,14 @@ private fun PairingActionButton(
             disabledContainerColor = container,
             disabledContentColor = content,
         ),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = OpenCodeButtonDefaults.height),
         content = label,
     )
 }
 
-/**
- * The pairing buttons' label. Semibold, a step above the desktop's medium button text: on these
- * full-width buttons, the screen's two main actions, medium read as softer than the copy above.
- */
-private val PairingActionLabel get() = OpenCodeTextStyles.callout.copy(fontWeight = FontWeight.SemiBold)
+/** The pairing buttons' label: iOS's headline, 17 semibold. */
+private val PairingActionLabel get() = OpenCodeTextStyles.headline
 
 @Composable
 private fun SavedServerList(store: StoreOf<AppFeature.State, AppFeature.Action>, servers: List<OpenCodeServer>) {
@@ -441,68 +454,67 @@ private fun SavedServerList(store: StoreOf<AppFeature.State, AppFeature.Action>,
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         servers.forEach { server ->
             androidx.compose.runtime.key(server.persistenceID) {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = OpenCodeTheme.colors.text,
-                    modifier = Modifier.fillMaxWidth(),
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .openCodeGlass(RoundedCornerShape(OpenCodeRadius.panel))
+                        .padding(start = 16.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Row(
-                            Modifier.weight(1f)
-                                .clickable { store.send(AppFeature.Action.ServerTapped(server)) }
-                                .heightIn(min = 72.dp)
-                                .padding(vertical = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            OpenCodeIcon(
-                                if (server.isSecure) SFSymbol.LockFill else SFSymbol.ServerRack,
-                                contentDescription = null,
-                                tint = OpenCodeTheme.colors.secondaryText,
-                                size = 20.dp,
+                    Row(
+                        Modifier.weight(1f)
+                            .clickable { store.send(AppFeature.Action.ServerTapped(server)) }
+                            .heightIn(min = 72.dp)
+                            .padding(vertical = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        OpenCodeIcon(
+                            if (server.isSecure) SFSymbol.LockFill else SFSymbol.ServerRack,
+                            contentDescription = null,
+                            tint = OpenCodeTheme.colors.secondaryText,
+                            size = 20.dp,
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                server.displayName,
+                                style = OpenCodeTextStyles.headline,
+                                maxLines = if (accessibilitySize) 2 else 1,
+                                overflow = TextOverflow.MiddleEllipsis,
                             )
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            val detail = if (connectingID == server.id && progress != null) progress
+                            else serverRowDetail(server, lastUsedID)
+                            detail?.let {
                                 Text(
-                                    server.displayName,
-                                    style = OpenCodeTextStyles.headline,
+                                    it,
+                                    style = OpenCodeTextStyles.footnote,
+                                    color = OpenCodeTheme.colors.secondaryText,
                                     maxLines = if (accessibilitySize) 2 else 1,
                                     overflow = TextOverflow.MiddleEllipsis,
                                 )
-                                val detail = if (connectingID == server.id && progress != null) progress
-                                else serverRowDetail(server, lastUsedID)
-                                detail?.let {
-                                    Text(
-                                        it,
-                                        style = OpenCodeTextStyles.footnote,
-                                        color = OpenCodeTheme.colors.secondaryText,
-                                        maxLines = if (accessibilitySize) 2 else 1,
-                                        overflow = TextOverflow.MiddleEllipsis,
-                                    )
-                                }
                             }
                         }
-                        if (connectingID == server.id) {
-                            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator(
-                                    Modifier.size(20.dp).semantics { contentDescription = progress ?: connectingDescription },
-                                    strokeWidth = 2.dp,
-                                )
-                            }
-                        } else {
-                            OpenCodeIconButton(
-                                symbol = SFSymbol.Pencil,
-                                contentDescription = stringResource(R.string.app_servers_edit_description, server.displayName),
-                                onClick = { store.send(AppFeature.Action.EditServerTapped(server)) },
-                                style = OpenCodeIconButtonStyle.Standard,
-                            )
-                            OpenCodeIconButton(
-                                symbol = SFSymbol.Trash,
-                                contentDescription = stringResource(R.string.app_servers_remove_description, server.displayName),
-                                onClick = { pendingRemoval = server },
-                                style = OpenCodeIconButtonStyle.Standard,
+                    }
+                    if (connectingID == server.id) {
+                        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(
+                                Modifier.size(20.dp).semantics { contentDescription = progress ?: connectingDescription },
+                                strokeWidth = 2.dp,
                             )
                         }
+                    } else {
+                        OpenCodeIconButton(
+                            symbol = SFSymbol.Pencil,
+                            contentDescription = stringResource(R.string.app_servers_edit_description, server.displayName),
+                            onClick = { store.send(AppFeature.Action.EditServerTapped(server)) },
+                            style = OpenCodeIconButtonStyle.Standard,
+                        )
+                        OpenCodeIconButton(
+                            symbol = SFSymbol.Trash,
+                            contentDescription = stringResource(R.string.app_servers_remove_description, server.displayName),
+                            onClick = { pendingRemoval = server },
+                            style = OpenCodeIconButtonStyle.Standard,
+                        )
                     }
                 }
             }
@@ -569,9 +581,9 @@ private fun ConnectionErrorCard(store: StoreOf<AppFeature.State, AppFeature.Acti
     val secondary = OpenCodeTheme.colors.secondaryText
     val readsOut = Modifier.semantics { if (announces) liveRegion = LiveRegionMode.Polite }
     Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                contentColor = OpenCodeTheme.colors.text,
+        shape = RoundedCornerShape(OpenCodeRadius.panel),
+        color = OpenCodeSurfaces.color,
+        contentColor = OpenCodeTheme.colors.text,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -826,13 +838,13 @@ private fun ConnectButton(label: String, inProgress: Boolean, enabled: Boolean, 
         colors = ButtonDefaults.buttonColors(
             containerColor = colors.text,
             contentColor = colors.canvas,
-            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            disabledContainerColor = colors.fieldFill,
             disabledContentColor = colors.secondaryText,
         ),
-        // The desktop's contrast button: small radius, medium label.
-        shape = RoundedCornerShape(OpenCodeRadius.fill),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
+        // iOS's full-width primary: a capsule in the label colour.
+        shape = OpenCodeShape.capsule,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = OpenCodeButtonDefaults.height),
     ) {
         if (inProgress) {
             CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = colors.secondaryText)

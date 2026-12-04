@@ -16,6 +16,7 @@ import ai.opencode.core.ui.SFSymbol
 import ai.opencode.core.ui.ThemeDefinition
 import ai.opencode.core.ui.rememberThemeDefinition
 import ai.opencode.core.ui.ThemeSharedKeys
+import ai.opencode.feature.settings.ui.SettingsDisclosureChevron
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -96,6 +97,7 @@ fun AppearanceSettingsView(store: SettingsStore) {
     // Back from the Theme picker puts TalkBack back on the Theme row.
     val returnFocus = rememberSettingsReturnFocus(store, page = SettingsPage.Appearance)
     val modeHeader = stringResource(R.string.settings_appearance_mode_header)
+    val themeHeader = stringResource(R.string.settings_appearance_theme)
 
     SettingsPageScaffold(title = stringResource(R.string.settings_appearance_title), store = store) {
         settingsSection(key = "mode", header = modeHeader) {
@@ -107,7 +109,7 @@ fun AppearanceSettingsView(store: SettingsStore) {
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             )
         }
-        settingsSection(key = "theme") {
+        settingsSection(key = "theme", header = themeHeader) {
             // The clickable row merges its texts: "Theme", then the theme.
             SettingsRowFrame(
                 modifier = returnFocus.on(SettingsPage.Themes),
@@ -131,7 +133,7 @@ fun AppearanceSettingsView(store: SettingsStore) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             swatch()
                             Text(appTheme.title, style = SettingsText.summary, color = OpenCodeTheme.colors.secondaryText)
-                            SettingsDropdownChevron()
+                            SettingsDisclosureChevron()
                         }
                     }
                 } else {
@@ -139,7 +141,7 @@ fun AppearanceSettingsView(store: SettingsStore) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         swatch()
                         Text(appTheme.title, style = SettingsText.summary, color = OpenCodeTheme.colors.secondaryText, maxLines = 1)
-                        SettingsDropdownChevron()
+                        SettingsDisclosureChevron()
                     }
                 }
             }

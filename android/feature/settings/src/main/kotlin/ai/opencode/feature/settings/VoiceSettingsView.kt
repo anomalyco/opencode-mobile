@@ -11,7 +11,6 @@ import ai.opencode.core.store.scope
 import ai.opencode.core.strings.localized
 import ai.opencode.core.ui.OpenCodeErrorText
 import ai.opencode.core.ui.OpenCodeIcon
-import ai.opencode.core.ui.OpenCodeRadius
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
@@ -155,7 +154,7 @@ fun VoiceSettingsView(store: SettingsStore) {
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .fillMaxWidth()
                     .height(96.dp)
-                    .clip(RoundedCornerShape(OpenCodeRadius.tile))
+                    .clip(RoundedCornerShape(22.dp))
                     .clearAndSetSemantics {},
             )
         }
