@@ -28,7 +28,7 @@ import ai.opencode.feature.session.SessionFeature.Action
 import ai.opencode.feature.session.SessionFeature.State
 import ai.opencode.feature.session.header.BreathingTitleHold
 import ai.opencode.feature.session.header.HeaderBlurTunables
-import ai.opencode.feature.session.header.SessionContextGauge
+import ai.opencode.feature.session.header.SessionContextRing
 import ai.opencode.feature.session.header.SessionContextText
 import ai.opencode.server.model.OpenCodeExportFormat
 import ai.opencode.server.model.isUntitled
@@ -304,11 +304,15 @@ private fun HeaderGlassCircle(
             OpenCodeIcon(symbol, contentDescription = null, size = 20.dp, tint = OpenCodeTheme.colors.text)
         }
         AnimatedVisibility(visible = contextFraction != null, modifier = Modifier.matchParentSize(), enter = fadeIn(), exit = fadeOut()) {
-            SessionContextGauge(
-                fraction = contextFraction ?: 0.0,
-                modifier = Modifier.fillMaxSize().padding(1.dp),
-                lineWidth = 2.dp,
-            )
+            // iOS: a thin gauge on the circle's rim over a faint full track, square ends.
+            Box(contentAlignment = Alignment.Center) {
+                SessionContextRing(
+                    fraction = contextFraction ?: 0.0,
+                    modifier = Modifier.size(headerFaceSize).padding(1.5.dp),
+                    lineWidth = 2.dp,
+                    trackOpacity = 0.14,
+                )
+            }
         }
     }
 }

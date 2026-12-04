@@ -61,20 +61,21 @@ object OpenCodeSurfaces {
 }
 
 /**
- * The floating fill: frosted white in light (iOS glass over a light page), a raised grey in dark
+ * The floating fill: white in light (iOS glass over a light page), a raised grey in dark
  * (iOS `secondarySystemBackground` glass). Curated themes keep their raised step in dark.
  */
 val OpenCodeColors.floating: Color
     get() = when {
-        !isDark -> Color.White.copy(alpha = 0.94f)
-        theme == AppTheme.System -> Color(0xF22C2C2E)
+        // Opaque: a translucent fill would show the surface's own shadow through it.
+        !isDark -> Color.White
+        theme == AppTheme.System -> Color(0xFF2C2C2E)
         else -> variant.darkFloatingFill().color
     }
 
 /** Glass control fill (secondary buttons, icon circles, pills). */
 val OpenCodeColors.glassFill: Color
     get() = when {
-        !isDark -> Color(0xFFF2F2F7).copy(alpha = 0.96f)
+        !isDark -> Color(0xFFF2F2F7)
         theme == AppTheme.System -> Color(0xFF2C2C2E)
         else -> variant.darkFloatingFill().color
     }

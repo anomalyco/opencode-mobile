@@ -10,7 +10,6 @@ import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
 import ai.opencode.core.ui.excludedFromDrawerPan
-import ai.opencode.core.ui.openCodeGlass
 import ai.opencode.core.ui.openCodeTapTarget
 import ai.opencode.feature.composer.R
 import androidx.compose.animation.AnimatedContent
@@ -133,15 +132,15 @@ fun OnePickerChip(
             }
             .testTag("composer-model")
             .offset(y = -targetDrop),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        // The picker's own glass capsule on the composer's.
+        // Bare on the composer's glass, as iOS; the press highlight is a capsule.
         Row(
             Modifier
-                .openCodeGlass(OpenCodeShape.control)
                 .clip(OpenCodeShape.control)
                 .indication(interactions, ripple())
                 .heightIn(min = 34.dp)
-                .padding(horizontal = 11.dp),
+                .padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

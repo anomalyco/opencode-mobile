@@ -5,7 +5,7 @@ import os, re, subprocess, sys, xml.etree.ElementTree as ET
 
 adb = os.path.expanduser("~/Library/Android/sdk/platform-tools/adb")
 port, query = sys.argv[1], sys.argv[2]
-serial = f"emulator-{port}"
+serial = f"emulator-{port}" if port.isdigit() else port
 subprocess.run([adb, "-s", serial, "shell", "uiautomator", "dump", "/sdcard/ui.xml"], capture_output=True)
 xml = subprocess.run([adb, "-s", serial, "shell", "cat", "/sdcard/ui.xml"], capture_output=True, text=True).stdout
 root = ET.fromstring(xml[xml.index("<"):])

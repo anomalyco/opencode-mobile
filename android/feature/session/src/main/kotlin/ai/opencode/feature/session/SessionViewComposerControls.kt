@@ -121,7 +121,7 @@ internal fun SessionComposerEnv.ComposerLeadingControls(expanded: Boolean, recor
         // While dictating, the same + turns into the recording's ×.
         AttachmentButton()
         val chips = @Composable {
-            val chipSpacing = ComposerTunables.leadingSpacing.dp + if (agentSelection) 8.dp else 0.dp
+            val chipSpacing = ComposerTunables.leadingSpacing.dp
             Row(horizontalArrangement = Arrangement.spacedBy(chipSpacing), verticalAlignment = Alignment.CenterVertically) {
                 // The composer survives a server switch; the new detail needs its own chip mount to request agents.
                 if (agentSelection) key(s.taskIdentity) { AgentButton() }

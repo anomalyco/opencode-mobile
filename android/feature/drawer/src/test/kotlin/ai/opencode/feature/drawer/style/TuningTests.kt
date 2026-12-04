@@ -68,12 +68,12 @@ class DrawerSpacingTests {
             Triple("drawer.edge.bottomGap", DrawerTunables.bottomGap, 12f),
             Triple("drawer.edge.fade", DrawerTunables.fade, 19f),
             Triple("drawer.edge.blurRadius", DrawerTunables.blurRadius, 2.5f),
-            Triple("drawer.edge.bottom.fade", DrawerTunables.bottomFade, 14f),
+            Triple("drawer.edge.bottom.fade", DrawerTunables.bottomFade, 28f),
             Triple("drawer.edge.bottom.blurRadius", DrawerTunables.bottomBlurRadius, 2.5f),
         )
         for ((key, tunable, value) in shipped) assertEquals(key, value.dp, tunable)
         assertEquals(0.84f, DrawerTunables.washStop)
-        assertEquals(0.5f, DrawerTunables.controlsReach)
+        assertEquals(0f, DrawerTunables.controlsReach)
         assertEquals(0.65f, DrawerTunables.bottomWashStop)
         assertEquals(0.7f, DrawerTunables.washOpacity)
         assertEquals(0.75f, DrawerTunables.bottomWashOpacity)
