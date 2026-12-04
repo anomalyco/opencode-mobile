@@ -1,6 +1,7 @@
 package ai.opencode.feature.transcript.markdown.ui
 
 import ai.opencode.core.ui.OpenCodeColors
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeFonts
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
@@ -62,12 +63,12 @@ class MarkdownStyle(
         1 -> tuning.h1Size
         2 -> tuning.h2Size
         3 -> tuning.h3Size
-        // Deeper headings sit at iOS's `.headline`.
-        else -> 17f
+        // Deeper headings stay at H3's desktop size, or sit at iOS's `.headline`.
+        else -> OpenCodeDesign.pick(15f, 17f)
     }
 
     fun headingWeight(level: Int): FontWeight = when (level) {
-        1 -> FontWeight.Bold
+        1 -> OpenCodeDesign.pick(FontWeight.SemiBold, FontWeight.Bold)
         2 -> FontWeight.SemiBold
         3 -> tuning.h3Weight
         else -> FontWeight.SemiBold
@@ -110,16 +111,20 @@ class MarkdownStyle(
         val listIndent: Dp = 20.dp
 
         /** The default body size, for surfaces without a tuning snapshot (display math). */
-        val bodyTextSize: TextUnit = 17.sp
+        val bodyTextSize: TextUnit get() = OpenCodeDesign.pick(15.sp, 17.sp)
 
-        /** iOS `TranscriptMetrics.codeFont`: `.subheadline` mono (15/20) with `codeLeading` (3). */
-        fun codeTextStyle(codeLeading: Float = 3f): TextStyle = OpenCodeTextStyles.subheadline.copy(
-            fontFamily = OpenCodeFonts.monospace,
-            lineHeight = (20f + codeLeading).sp,
-            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Proportional, LineHeightStyle.Trim.Both),
-            lineBreak = LineBreak.Simple,
-            hyphens = Hyphens.None,
-        )
+        /** `.footnote` mono (13/18) on Android, iOS's `.subheadline` mono (15/20), plus `codeLeading`. */
+        fun codeTextStyle(codeLeading: Float = 3f): TextStyle {
+            val base = OpenCodeDesign.pick(OpenCodeTextStyles.footnote, OpenCodeTextStyles.subheadline)
+            val lineHeight = OpenCodeDesign.pick(18f, 20f) + codeLeading
+            return base.copy(
+                fontFamily = OpenCodeFonts.monospace,
+                lineHeight = lineHeight.sp,
+                lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Proportional, LineHeightStyle.Trim.Both),
+                lineBreak = LineBreak.Simple,
+                hyphens = Hyphens.None,
+            )
+        }
 
         /** SF's `.body` leading at 17 (22), proportionally for a tuned size. */
         private fun bodyLineHeight(size: Float): Float = if (size == 17f) 22f else size * 22f / 17f

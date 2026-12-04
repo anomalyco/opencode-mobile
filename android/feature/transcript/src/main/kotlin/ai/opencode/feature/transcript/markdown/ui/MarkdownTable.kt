@@ -1,5 +1,6 @@
 package ai.opencode.feature.transcript.markdown.ui
 
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.feature.media.TranscriptMetrics
 import ai.opencode.feature.transcript.markdown.InlineText
@@ -62,8 +63,9 @@ fun MarkdownTable(
     ReportsSessionLinks((presentedHeader + presentedRows.flatten()).flatMap { it.sessionIDs }.distinct())
     val columns = header.size
     BoxWithConstraints(modifier) {
-        // The band bleeds by the content gutter and pads it back, so its viewport is this width.
-        val viewport = maxWidth
+        // The desktop block pads its content inside its border; the iOS band bleeds by the content
+        // gutter and pads it back, so its viewport is the full width.
+        val viewport = if (OpenCodeDesign.isIOS) maxWidth else maxWidth - TranscriptBandStyle.horizontalPadding * 2
         MarkdownBand(rules = rules, fillsWidth = maxWidth < TranscriptMetrics.wideColumnWidth) {
             Layout(
                 content = {

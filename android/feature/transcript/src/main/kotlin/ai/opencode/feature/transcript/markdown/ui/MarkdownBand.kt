@@ -2,11 +2,13 @@ package ai.opencode.feature.transcript.markdown.ui
 
 import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.ui.OpenCodeColors
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.drawerPanHorizontalScroller
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.scrollable
@@ -18,11 +20,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -42,16 +46,20 @@ import ai.opencode.core.motion.Motion
 import ai.opencode.feature.media.TranscriptMetrics
 
 /**
- * What every transcript band shares: code, tables, and opened inline rows. A band runs the
- * screen's full width on a faint fill between 1 px hairlines, and its content starts at the
- * prose edge.
+ * What every transcript band shares: code, tables, and opened inline rows. Android design: the
+ * desktop's inset block (`markdown.css` `.highlights`, `message-part.css` tool output), a faint
+ * fill inside a hairline border with small rounded corners. iOS design: the screen's full width on
+ * a faint fill between 1 px hairlines, its content starting at the prose edge.
  */
 object TranscriptBandStyle {
-    /** From a hairline to the content's first line box. */
+    /** From the border (or hairline) to the content's first line box. */
     val verticalPadding: Dp = 12.dp
 
-    /** The content's inset from the screen edge, so it lines up with the prose. */
-    val horizontalPadding: Dp = TranscriptMetrics.contentGutter
+    /** The content's inset from the border (desktop `padding: 12px`) or from the screen edge. */
+    val horizontalPadding: Dp get() = OpenCodeDesign.pick(12.dp, TranscriptMetrics.contentGutter)
+
+    /** Desktop `--radius-md`-ish block corners. */
+    val cornerRadius: Dp = 8.dp
 
     fun fill(colors: OpenCodeColors): Color = colors.codeBand
 }
@@ -114,9 +122,10 @@ class TableRules {
 }
 
 /**
- * Code and tables run the screen's full width on a faint band between hairlines. Content starts at
- * the prose edge and scrolls out to the screen edges, fading where more lies past them. A table's
- * rules keep the viewport's width while its columns scroll underneath.
+ * Code and tables sit in a band. Android design: the desktop's inset block, content scrolling
+ * inside it. iOS design: the screen's full width between hairlines, content scrolling out to the
+ * edges. Both fade where more lies past the band, and a table's rules keep the viewport's width
+ * while its columns scroll underneath.
  *
  * [action] sits in the band's top-trailing corner, over the content (a code block's copy
  * button). The whole band takes the sideways drag, so a swipe that starts on the action
@@ -140,17 +149,26 @@ fun MarkdownBand(
     val overscroll = rememberOverscrollEffect()
     val layoutDirection = LocalLayoutDirection.current
     val hairline = with(LocalDensity.current) { 1f.toDp() }
-    Column(modifier.then(bandModifier).then(if (fillsWidth) Modifier.bleedHorizontal(TranscriptMetrics.contentGutter) else Modifier)) {
+    val ios = OpenCodeDesign.isIOS
+    Column(modifier.then(bandModifier).then(if (ios && fillsWidth) Modifier.bleedHorizontal(TranscriptMetrics.contentGutter) else Modifier)) {
         Box(
             width
-                .clipToBounds()
-                .drawBehind {
-                    val fill = TranscriptBandStyle.fill(colors)
-                    val px = hairline.toPx()
-                    drawRect(fill)
-                    drawRect(colors.border, Offset.Zero, Size(size.width, px))
-                    drawRect(colors.border, Offset(0f, size.height - px), Size(size.width, px))
-                }
+                .then(
+                    if (ios) {
+                        Modifier.clipToBounds().drawBehind {
+                            val px = hairline.toPx()
+                            drawRect(TranscriptBandStyle.fill(colors))
+                            drawRect(colors.border, Offset.Zero, Size(size.width, px))
+                            drawRect(colors.border, Offset(0f, size.height - px), Size(size.width, px))
+                        }
+                    } else {
+                        val shape = RoundedCornerShape(TranscriptBandStyle.cornerRadius)
+                        Modifier
+                            .clip(shape)
+                            .background(TranscriptBandStyle.fill(colors))
+                            .border(hairline, colors.border, shape)
+                    },
+                )
                 .drawerPanHorizontalScroller(scroll)
                 .scrollable(
                     scroll,

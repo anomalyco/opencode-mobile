@@ -4,9 +4,12 @@ import ai.opencode.core.R as CoreR
 import ai.opencode.core.motion.Motion
 import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.motion.MotionRole
-import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.motion.motionPress
+import ai.opencode.core.motion.rememberReduceMotion
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
+import ai.opencode.core.ui.OpenCodeIconButton
+import ai.opencode.core.ui.OpenCodeIconButtonStyle
 import ai.opencode.core.ui.OpenCodeIconSize
 import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeTextStyles
@@ -39,6 +42,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -49,6 +53,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -74,8 +79,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
@@ -144,8 +149,16 @@ internal fun BoxScope.ViewerChrome(visible: Boolean, fadeSeconds: Double?, model
             }
         }
     }
-    AnimatedVisibility(visible, enter = bottomEnter, exit = bottomExit, modifier = Modifier.align(Alignment.BottomCenter)) {
-        ChromeBottom(model, safe) { touches += 1 }
+    if (OpenCodeDesign.isIOS) {
+        AnimatedVisibility(visible, enter = bottomEnter, exit = bottomExit, modifier = Modifier.align(Alignment.BottomCenter)) {
+            ChromeBottom(model, safe) { touches += 1 }
+        }
+    } else {
+        CompositionLocalProvider(LocalContentColor provides Color.White) {
+            AnimatedVisibility(visible, enter = bottomEnter, exit = bottomExit, modifier = Modifier.align(Alignment.BottomCenter)) {
+                ChromeBottom(model, safe) { touches += 1 }
+            }
+        }
     }
 }
 
@@ -212,22 +225,39 @@ private val scrimBottom = Brush.verticalGradient(listOf(Color.Transparent, Color
 @Composable
 private fun ChromeTop(model: ViewerChromeModel, safe: WindowInsets) {
     Box(Modifier.fillMaxWidth().background(scrimTop)) {
-        Row(
-            Modifier.fillMaxWidth().windowInsetsPadding(safe).padding(start = 12.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ChromeCircle(SFSymbol.ChevronBackward, stringResource(CoreR.string.common_back), model.onClose, Modifier.testTag("image-gallery-close"))
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                model.title?.let { title ->
-                    Text(title, maxLines = 1, overflow = TextOverflow.MiddleEllipsis,
-                        style = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium), modifier = Modifier.testTag("image-gallery-title"))
-                }
-                model.detail?.let { detail ->
-                    Text(detail, maxLines = 1, overflow = TextOverflow.StartEllipsis, color = Color.White.copy(alpha = 0.7f),
-                        style = OpenCodeTextStyles.caption1, modifier = Modifier.testTag("image-gallery-detail"))
-                }
+        if (OpenCodeDesign.isIOS) {
+            Row(
+                Modifier.fillMaxWidth().windowInsetsPadding(safe).padding(start = 12.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ChromeCircle(SFSymbol.ChevronBackward, stringResource(CoreR.string.common_back), model.onClose, Modifier.testTag("image-gallery-close"))
+                Spacer(Modifier.width(10.dp))
+                ChromeTitle(model, Modifier.weight(1f))
             }
+        } else {
+            Row(
+                Modifier.fillMaxWidth().windowInsetsPadding(safe).padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OpenCodeIconButton(SFSymbol.ChevronBackward, stringResource(CoreR.string.common_back), model.onClose,
+                    Modifier.testTag("image-gallery-close"), style = OpenCodeIconButtonStyle.Standard)
+                Spacer(Modifier.width(4.dp))
+                ChromeTitle(model, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChromeTitle(model: ViewerChromeModel, modifier: Modifier) {
+    Column(modifier) {
+        model.title?.let { title ->
+            Text(title, maxLines = 1, overflow = TextOverflow.MiddleEllipsis,
+                style = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium), modifier = Modifier.testTag("image-gallery-title"))
+        }
+        model.detail?.let { detail ->
+            Text(detail, maxLines = 1, overflow = TextOverflow.StartEllipsis, color = Color.White.copy(alpha = 0.7f),
+                style = OpenCodeTextStyles.caption1, modifier = Modifier.testTag("image-gallery-detail"))
         }
     }
 }
@@ -240,31 +270,47 @@ private fun ChromeBottom(model: ViewerChromeModel, safe: WindowInsets, onTouch: 
     ) {
         model.movie?.let { MovieSeekBar(it, onTouch) }
         if (model.count > 1) PageDots(model.index, model.count, Modifier.padding(top = 8.dp, bottom = 4.dp))
-        Row(
-            Modifier.widthIn(max = TranscriptMetrics.readableColumnWidth).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (model.removes) {
-                ChromeCircle(
-                    SFSymbol.Trash,
-                    stringResource(CoreR.string.common_remove),
-                    model.onRemove,
-                    Modifier.testTag("image-gallery-remove"),
-                    tint = OpenCodeTheme.colors.danger,
-                    enabled = model.removeEnabled,
-                )
+        if (OpenCodeDesign.isIOS) {
+            Row(
+                Modifier.widthIn(max = TranscriptMetrics.readableColumnWidth).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (model.removes) {
+                    ChromeCircle(
+                        SFSymbol.Trash,
+                        stringResource(CoreR.string.common_remove),
+                        model.onRemove,
+                        Modifier.testTag("image-gallery-remove"),
+                        tint = OpenCodeTheme.colors.danger,
+                        enabled = model.removeEnabled,
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                if (model.showsActions) {
+                    Row(
+                        Modifier
+                            .height(48.dp)
+                            .openCodeGlass(OpenCodeShape.capsule)
+                            .padding(horizontal = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) { model.actions() }
+                }
             }
-            Spacer(Modifier.weight(1f))
-            if (model.showsActions) {
-                Row(
-                    Modifier
-                        .height(48.dp)
-                        .openCodeGlass(OpenCodeShape.capsule)
-                        .padding(horizontal = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) { model.actions() }
+        } else {
+            Row(
+                Modifier.widthIn(max = TranscriptMetrics.readableColumnWidth).fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (model.showsActions) model.actions()
+                if (model.removes) {
+                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.error) {
+                        OpenCodeIconButton(SFSymbol.Trash, stringResource(CoreR.string.common_remove), model.onRemove,
+                            Modifier.testTag("image-gallery-remove"), style = OpenCodeIconButtonStyle.Standard, enabled = model.removeEnabled)
+                    }
+                }
             }
         }
     }

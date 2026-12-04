@@ -2,6 +2,7 @@ package ai.opencode.feature.transcript.markdown.ui
 
 import ai.opencode.core.strings.localized
 import ai.opencode.core.ui.OpenCodeColors
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeFonts
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeTextStyles
@@ -423,7 +424,8 @@ object MarkdownPresentation {
             },
             fontStyle = if (run.emphasized) FontStyle.Italic else null,
             fontFamily = if (run.code) OpenCodeFonts.monospace else null,
-            // Inline code keeps the surrounding size, like iOS; a heading sizes its own code.
+            // Desktop inline code is `.subheadline`; iOS keeps the surrounding size.
+            fontSize = if (!OpenCodeDesign.isIOS && run.code && heading == null) OpenCodeTextStyles.subheadline.fontSize else TextUnit.Unspecified,
             background = if (run.code) colors.inlineCodeFill else Color.Unspecified,
             textDecoration = if (run.strikethrough) TextDecoration.LineThrough else null,
         )
