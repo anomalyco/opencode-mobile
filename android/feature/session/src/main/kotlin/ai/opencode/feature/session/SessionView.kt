@@ -2,6 +2,21 @@
 
 package ai.opencode.feature.session
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
+import ai.opencode.core.ui.OpenCodeTextStyles
+import ai.opencode.core.ui.OpenCodeSurfaces
+import ai.opencode.core.ui.OpenCodeRadius
+import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.strings.localized
 import ai.opencode.core.R as CoreR
 import ai.opencode.core.ui.OpenCodeButtonMenu
@@ -676,7 +691,9 @@ private fun SessionAttachmentMenu(
     SideEffect {
         host.isAttachmentMenuOpen = isOpen
         host.onPlusTapped = ::toggle
-        host.attachmentDropdown = { SessionAttachmentDropdown(store, menu, onChoose = ::choose, onDismiss = ::dismiss) }
+        host.attachmentDropdown = {
+            SessionAttachmentDropdown(store, menu, composerBounds = { host.surfaceInWindow }, onChoose = ::choose, onDismiss = ::dismiss)
+        }
         host.closeAttachmentMenu = { menu.closeAttachmentMenu() }
     }
     // Not focusable, the menu gets neither Back nor a hardware Escape: both close it here.
@@ -687,11 +704,16 @@ private fun SessionAttachmentMenu(
     }
 }
 
-/** The + menu's rows, hanging from the + button. */
+/**
+ * The + menu (iOS `AttachmentMenuRows`, large): a glass panel 10 dp above the composer, on its
+ * leading edge, the composer's 28 dp corners, 63 % of the screen wide, 56 dp rows with a round
+ * icon well under the + and body text.
+ */
 @Composable
 private fun SessionAttachmentDropdown(
     store: StoreOf<State, Action>,
     menu: SessionAttachmentMenuState,
+    composerBounds: () -> Rect?,
     onChoose: (AttachmentMenuItem) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -710,13 +732,60 @@ private fun SessionAttachmentDropdown(
     val hostView = LocalView.current
     val firstRow = remember { AccessibilityFocusTarget() }
     MenuReturnsTalkBackFocus(expanded, menu.plusButton)
-    OpenCodeButtonMenu(expanded, onDismiss, Modifier.testTag("attachment-menu")) {
+    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
+    OpenCodeButtonMenu(
+        expanded,
+        onDismiss,
+        Modifier.testTag("attachment-menu"),
+        above = composerBounds,
+        gap = PlusMenuMetrics.composerGap,
+        shape = RoundedCornerShape(PlusMenuMetrics.cornerRadius),
+        padding = PaddingValues(PlusMenuMetrics.padding),
+        width = maxOf(PlusMenuMetrics.minimumWidth, screenWidth * PlusMenuMetrics.screenFraction),
+    ) {
         MenuTakesTalkBackFocus(hostView, expanded, firstRow)
         for ((index, item) in items.withIndex()) {
             var rowModifier = Modifier.testTag("attachment-menu-${item.name.lowercase()}")
             if (index == 0) rowModifier = rowModifier.accessibilityFocusTarget(firstRow)
-            MenuItem(item.title, item.systemImage, rowModifier) { onChoose(item) }
+            PlusMenuRow(item.title, item.systemImage, rowModifier) { onChoose(item) }
         }
+    }
+}
+
+/** iOS `AttachmentMenuMetrics` with the large menu's tunables. */
+private object PlusMenuMetrics {
+    val cornerRadius = OpenCodeRadius.composer
+    val padding = 6.dp
+    val composerGap = 10.dp
+    val minimumWidth = 210.dp
+    const val screenFraction = 0.63f
+    val rowHeight = 56.dp
+    val iconWell = 34.dp
+    /** Concentric with the panel. */
+    val highlightRadius = cornerRadius - padding
+}
+
+/** One + menu row: a round `tertiarySystemFill` well holding the symbol, then the title; a concentric press highlight. */
+@Composable
+private fun PlusMenuRow(title: String, symbol: SFSymbol, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(PlusMenuMetrics.highlightRadius)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = PlusMenuMetrics.rowHeight)
+            .clip(shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(PlusMenuMetrics.iconWell).background(OpenCodeSurfaces.fieldFill, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            OpenCodeIcon(symbol, contentDescription = null, size = 18.dp, tint = OpenCodeTheme.colors.text)
+        }
+        Text(title, style = OpenCodeTextStyles.body, color = OpenCodeTheme.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
