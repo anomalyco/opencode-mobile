@@ -3,22 +3,28 @@ package ai.opencode.feature.settings
 import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.motion.MotionRole
 import ai.opencode.core.motion.rememberReduceMotion
-import ai.opencode.core.ui.OpenCodeSwitch
-import ai.opencode.core.ui.OpenCodeTextStyles
-import androidx.compose.ui.text.font.FontWeight
-import ai.opencode.core.ui.OpenCodeTypography
-import androidx.compose.foundation.BorderStroke
 import ai.opencode.core.ui.OpenCodeIcon
-import ai.opencode.core.ui.OpenCodeRadius
+import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
+import ai.opencode.core.ui.OpenCodeTypography
 import ai.opencode.core.ui.SFSymbol
-import androidx.compose.foundation.clickable
+import ai.opencode.core.ui.fieldFill
+import ai.opencode.core.ui.openCodeTapTarget
+import ai.opencode.feature.settings.ui.SettingsDisclosureChevron
+import ai.opencode.feature.settings.ui.SettingsGroupCard
+import ai.opencode.feature.settings.ui.SettingsGroupDivider
+import ai.opencode.feature.settings.ui.SettingsGroupFooter
+import ai.opencode.feature.settings.ui.SettingsGroupHeader
+import ai.opencode.feature.settings.ui.SettingsGroupMetrics
+import ai.opencode.feature.settings.ui.SettingsGroupRow
+import ai.opencode.feature.settings.ui.SettingsGroupSwitch
+import ai.opencode.feature.settings.ui.SettingsGroupValue
+import ai.opencode.feature.settings.ui.SettingsIconTile
+import ai.opencode.feature.settings.ui.LocalSettingsRowLeadingWidth
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,17 +34,12 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.layout.layout
-import kotlin.math.roundToInt
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -47,7 +48,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
@@ -59,39 +59,43 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 /**
- * A page is a `LazyColumn` of [settingsSection]s, each a rounded card on the grouped canvas with an
- * optional header and footer.
- *
- * The rows look like a Material 3 Expressive segmented list, as Android's own Settings does. Rows
- * are parted by small gaps instead of hairlines, icons are plain Material icons instead of tinted
- * tiles, a row's value sits under its title, navigation rows have no chevron, section headers are
- * in the accent colour, and text uses Material's list sizes.
+ * A Settings page is a `LazyColumn` of [settingsSection]s: iOS's inset grouped list. Each section is
+ * one rounded card on the grouped canvas with an optional header above and footer below; rows use
+ * the body size, carry a tinted 29 × 29 tile on the root page, and part with hairlines inset to the
+ * title's start.
  */
 
-/** Settings' type: the app's desktop-derived scale (this branch), not Material's default Roboto list sizes. */
+/** Settings' type: iOS's Dynamic Type styles at the sizes its lists use. */
 object SettingsText {
-    /** Desktop list item: medium weight (`list.css` 530) at phone size. */
-    val title: TextStyle = OpenCodeTextStyles.callout.copy(fontWeight = FontWeight.Medium)
+    /** A row's title and value: body 17. */
+    val title: TextStyle = OpenCodeTextStyles.body
+    /** Secondary text under a row, and a section's footer: footnote 13. */
     val summary: TextStyle = OpenCodeTextStyles.footnote
-    val header: TextStyle = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium)
+    /** A section's header: footnote 13 in the secondary colour. */
+    val header: TextStyle = OpenCodeTextStyles.footnote
 
-    /** The app's (Inter) scale, with a larger headline for the Settings top app bar's large title. */
+    /** The app's type scale, with a large title for the Settings root's bar. */
     val typography: Typography = OpenCodeTypography.copy(
         headlineMedium = OpenCodeTextStyles.title1,
         headlineLarge = OpenCodeTextStyles.largeTitle,
@@ -121,25 +125,21 @@ enum class SettingsTint(private val light: Long, private val dark: Long) {
     fun color(): Color = color(OpenCodeTheme.colors.isDark)
 }
 
-/**
- * The icon in front of a settings row. Android draws a plain 24 dp Material icon in the secondary
- * colour, as Material lists do. [tint] is kept so the call sites stay, but it isn't drawn.
- */
+/** The icon in front of a settings row: iOS's tinted tile, when the page draws row icons. */
 @Composable
 fun SettingsIcon(symbol: String, tint: SettingsTint, modifier: Modifier = Modifier) {
     if (!LocalSettingsRowIcons.current) return
-    OpenCodeIcon(symbol, contentDescription = null, modifier = modifier, size = SettingsIconSize, tint = OpenCodeTheme.colors.secondaryText)
+    SettingsIconTile(symbol, tint.color(), modifier)
 }
 
 /**
- * Whether settings rows here draw their leading [SettingsIcon]. Detail pages don't, as the
- * desktop's settings rows have none; the main Settings page provides `true`, since it works like
- * the desktop's settings sidebar, which has icons.
+ * Whether settings rows here draw their leading [SettingsIcon]. The Settings root does, as iOS's
+ * settings list does; detail pages don't.
  */
 val LocalSettingsRowIcons = staticCompositionLocalOf { false }
 
-/** A settings row's icon size (Material list leading icon). */
-val SettingsIconSize = 24.dp
+/** A settings row's icon size (iOS's 29 dp tile). */
+val SettingsIconSize = SettingsGroupMetrics.iconSize
 
 @Composable
 fun SettingsIcon(symbol: SFSymbol, tint: SettingsTint, modifier: Modifier = Modifier) =
@@ -150,12 +150,11 @@ fun SettingsIcon(symbol: SFSymbol, tint: SettingsTint, modifier: Modifier = Modi
 internal fun isAccessibilitySize(): Boolean = LocalDensity.current.fontScale >= 28f / 17f
 
 /** Minimum row height. */
-val SettingsRowMinHeight = 56.dp
+val SettingsRowMinHeight = SettingsGroupMetrics.rowMinHeight
 
 /**
- * One section of an inset-grouped Settings list: a header (sentence case, in the accent colour as
- * Android's Settings shows one), a [description] line under it as the desktop has, the rows on a
- * rounded card parted by [SettingsDivider] gaps, and a footer.
+ * One section of an inset-grouped Settings list: an optional header and description above a card,
+ * its rows, and an optional footer below.
  */
 fun LazyListScope.settingsSection(
     key: Any,
@@ -186,12 +185,7 @@ fun footerText(text: String): @Composable ColumnScope.() -> Unit = { SettingsFoo
 
 @Composable
 fun SettingsFooterText(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        style = SettingsText.summary,
-        color = OpenCodeTheme.colors.secondaryText,
-        modifier = modifier,
-    )
+    SettingsGroupFooter(text, modifier)
 }
 
 @Composable
@@ -202,32 +196,30 @@ fun SettingsSection(
     footer: (@Composable ColumnScope.() -> Unit)? = null,
     rows: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = SettingsGroupMetrics.sideInset)
+            .padding(vertical = 8.dp),
+    ) {
         if (header != null) {
-            Text(
+            SettingsGroupHeader(
                 header,
-                style = SettingsText.header,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = if (description != null) 2.dp else 8.dp)
-                    .semantics { heading() },
+                Modifier.padding(start = SettingsGroupMetrics.chromeInset, end = SettingsGroupMetrics.chromeInset, bottom = 8.dp),
             )
         }
         if (description != null) {
-            SettingsFooterText(description, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
+            SettingsGroupFooter(
+                description,
+                Modifier.padding(start = SettingsGroupMetrics.chromeInset, end = SettingsGroupMetrics.chromeInset, bottom = 8.dp),
+            )
         }
-        // The desktop's card: flat fill inside a hairline border, small radius.
-        Surface(
-            color = OpenCodeTheme.colors.groupedCard,
-            shape = RoundedCornerShape(OpenCodeRadius.card),
-            border = BorderStroke(1.dp, OpenCodeTheme.colors.border),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
+        SettingsGroupCard {
             Column(Modifier.animateContentSize(MotionRole.Layout.animation(reduceMotion = rememberReduceMotion())), content = rows)
         }
         if (footer != null) {
             Column(
-                Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                Modifier.padding(start = SettingsGroupMetrics.chromeInset, end = SettingsGroupMetrics.chromeInset, top = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 content = footer,
             )
@@ -235,21 +227,18 @@ fun SettingsSection(
     }
 }
 
-/**
- * What parts two rows on a section card: the desktop's `settings-row` hairline, inset to the
- * card's padding, or with [inset] under an iconed row, starting at the text.
- */
+/** What parts two rows on a section card, inset to where the title starts. */
 @Composable
 fun SettingsDivider(inset: Boolean = false) {
-    val start = if (inset && LocalSettingsRowIcons.current) 16.dp + SettingsIconSize + 16.dp else 16.dp
-    HorizontalDivider(
-        Modifier.padding(start = start, end = 16.dp),
-        thickness = 0.5.dp,
-        color = OpenCodeTheme.colors.rowDivider,
-    )
+    val start = if (inset) {
+        SettingsGroupMetrics.rowInset + LocalSettingsRowLeadingWidth.current
+    } else {
+        SettingsGroupMetrics.rowInset
+    }
+    SettingsGroupDivider(startInset = start)
 }
 
-/** A row's frame: full-width target, 16 dp sides, at least [SettingsRowMinHeight] tall, 16 dp between its parts. */
+/** A row's frame: full-width target, 16 dp sides, at least 52 dp tall. */
 @Composable
 fun SettingsRowFrame(
     modifier: Modifier = Modifier,
@@ -258,26 +247,14 @@ fun SettingsRowFrame(
     role: Role? = Role.Button,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val clickable = if (onClick != null) Modifier.clickable(enabled = enabled, role = role, onClick = onClick) else Modifier
-    Row(
-        modifier
-            .fillMaxWidth()
-            .then(clickable)
-            .heightIn(min = SettingsRowMinHeight)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        content = content,
-    )
+    SettingsGroupRow(modifier, onClick = onClick, enabled = enabled, role = role, content = content)
 }
 
 /**
- * A row's title with an optional summary under it (Android's preference summary: a row's value,
- * caption or few words), up to two lines.
+ * A row's title with an optional summary under it (a caption or a few words), up to two lines.
  */
 @Composable
 fun SettingsRowText(title: String, summary: String?, modifier: Modifier = Modifier) {
-    // Inter's tight line height sets the summary right against the title without a small gap.
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(title, style = SettingsText.title, color = OpenCodeTheme.colors.text)
         if (summary != null) {
@@ -293,9 +270,8 @@ fun SettingsRowText(title: String, summary: String?, modifier: Modifier = Modifi
 }
 
 /**
- * A symbol, the title, and a quiet value; with [onClick] it is a navigation row. The value is the
- * summary under the title, and there's no chevron (Material lists don't mark navigation rows);
- * [showsChevron] is kept so the call sites stay.
+ * A symbol, the title, and a quiet value; with [onClick] it is a navigation row, ending in a
+ * chevron. [value] and [badge] are both shown trailing in the secondary colour.
  */
 @Composable
 fun SettingsRow(
@@ -310,29 +286,28 @@ fun SettingsRow(
 ) {
     SettingsRowFrame(modifier, onClick = onClick) {
         if (symbol != null) SettingsIcon(symbol, tint)
-        SettingsRowText(title, value, Modifier.weight(1f))
-        if (badge != null) SettingsBadge(badge)
+        Text(
+            title,
+            style = SettingsText.title,
+            color = OpenCodeTheme.colors.text,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        (value ?: badge)?.let { SettingsGroupValue(it) }
+        if (onClick != null && showsChevron) SettingsDisclosureChevron()
     }
 }
 
-/** A row's status as a small pill (subtle fill, hairline) at its end (“2 On”), as the desktop's settings badges. */
+/** A row's trailing value in the secondary colour. */
 @Composable
 fun SettingsBadge(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        style = OpenCodeTextStyles.caption1,
-        color = OpenCodeTheme.colors.secondaryText,
-        maxLines = 1,
-        modifier = modifier
-            .background(OpenCodeTheme.colors.inlineCodeFill, RoundedCornerShape(OpenCodeRadius.sm))
-            .border(1.dp, OpenCodeTheme.colors.border, RoundedCornerShape(OpenCodeRadius.sm))
-            .padding(horizontal = 6.dp, vertical = 2.dp),
-    )
+    SettingsGroupValue(text, modifier)
 }
 
 /**
  * A choice that opens its own page (Voice › Voice, Delegator): laid out as a [SettingsMenuRow],
- * the title, then the value and the dropdown chevron at the row's end.
+ * the title, then the value and the up-and-down chevron.
  */
 @Composable
 fun SettingsChoiceRow(title: String, value: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
@@ -341,17 +316,17 @@ fun SettingsChoiceRow(title: String, value: String, modifier: Modifier = Modifie
     }
 }
 
-/** A non-interactive title/value row; on Android the value is the summary. */
+/** A non-interactive title/value row: the value trailing. */
 @Composable
 fun SettingsValueRow(title: String, value: String, modifier: Modifier = Modifier) {
     SettingsRowFrame(modifier.semantics(mergeDescendants = true) {}) {
-        SettingsRowText(title, value, Modifier.weight(1f))
+        SettingsTitleAndValue(title, value)
     }
 }
 
 /**
- * A `Toggle` row in a Settings list, optionally with a [SettingsIcon] (the Experimental rows). The
- * whole row toggles. The switch shows a check while on, as Android's Settings switches do.
+ * A `Toggle` row in a Settings list, optionally with a [SettingsIcon]. The whole row toggles, and
+ * the switch is iOS's green [ai.opencode.core.ui.OpenCodeSwitch].
  */
 @Composable
 fun SettingsToggleRow(
@@ -372,8 +347,13 @@ fun SettingsToggleRow(
         onClick = null,
     ) {
         if (symbol != null) SettingsIcon(symbol, tint)
-        SettingsRowText(title, null, Modifier.weight(1f))
-        OpenCodeSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
+        Text(
+            title,
+            style = SettingsText.title,
+            color = OpenCodeTheme.colors.text,
+            modifier = Modifier.weight(1f),
+        )
+        SettingsGroupSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 
@@ -393,7 +373,7 @@ fun SettingsButtonRow(
         else -> MaterialTheme.colorScheme.primary
     }
     SettingsRowFrame(modifier, onClick = onClick, enabled = enabled) {
-        if (symbol != null) OpenCodeIcon(symbol, contentDescription = null, size = 22.dp, tint = color)
+        if (symbol != null) OpenCodeIcon(symbol, contentDescription = null, size = 18.dp, tint = color)
         Text(title, style = SettingsText.title, color = color, modifier = Modifier.weight(1f))
     }
 }
@@ -402,10 +382,9 @@ fun SettingsButtonRow(
 data class SettingsMenuOption<T>(val value: T, val title: String, val caption: String? = null)
 
 /**
- * A choice in a Settings list: the title, then the value at the row's end in the secondary colour.
- * Android uses the desktop select's thin chevron-down. The whole row opens the menu (a Material
- * dropdown with checkmarks). [sections] groups options under headers (Voice › Model's provider
- * groups); a single unnamed section is a flat list.
+ * A choice in a Settings list: the title, then the value at the row's end in the secondary colour
+ * with iOS's up-and-down chevron. The whole row opens the menu. [sections] groups options under
+ * headers (Voice › Model's provider groups); a single unnamed section is a flat list.
  */
 @Composable
 fun <T> SettingsMenuRow(
@@ -480,21 +459,26 @@ private fun RowScope.SettingsTitleAndValue(title: String, value: String) {
         }
     } else {
         // The title takes what's left; the value keeps to the end, ellipsized past its cap.
-        SettingsRowText(title, summary = null, modifier = Modifier.weight(1f))
+        Text(
+            title,
+            style = SettingsText.title,
+            color = OpenCodeTheme.colors.text,
+            modifier = Modifier.weight(1f),
+        )
         SettingsMenuValue(value, Modifier.widthIn(max = SettingsMenuValueMaxWidth))
     }
 }
 
 /** The widest a [SettingsMenuRow]'s value grows before it's ellipsized. */
-private val SettingsMenuValueMaxWidth = 168.dp
+private val SettingsMenuValueMaxWidth = 200.dp
 
-/** A [SettingsMenuRow]'s value and its dropdown chevron. */
+/** A [SettingsMenuRow]'s value and its up-and-down chevron. */
 @Composable
 private fun SettingsMenuValue(value: String, modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(
             value,
-            style = SettingsText.summary,
+            style = SettingsText.title,
             color = OpenCodeTheme.colors.secondaryText,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -504,10 +488,10 @@ private fun SettingsMenuValue(value: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** The desktop select's thin, muted chevron-down that ends a choice row. */
+/** The small up-and-down chevron that ends a choice row. */
 @Composable
 fun SettingsDropdownChevron() {
-    OpenCodeIcon(SFSymbol.ChevronDown, contentDescription = null, size = 16.dp, tint = OpenCodeTheme.colors.secondaryText)
+    OpenCodeIcon(SFSymbol.ChevronUpChevronDown, contentDescription = null, size = 13.dp, tint = OpenCodeTheme.colors.tertiaryText)
 }
 
 /**
@@ -546,9 +530,8 @@ fun RowScope.SettingsIconSpacer() {
 }
 
 /**
- * A settings segmented choice, drawn as the desktop's segmented control
- * (`navigation/segmented-control`). Each segment is a radio button for TalkBack and fills a
- * 48 dp tap height.
+ * A settings segmented choice, drawn as iOS's segmented control: a rounded track on the field fill,
+ * a raised white thumb, and each segment a radio button for TalkBack with a 48 dp tap height.
  */
 @Composable
 fun <T> SettingsSegmentedControl(
@@ -559,15 +542,9 @@ fun <T> SettingsSegmentedControl(
     modifier: Modifier = Modifier,
 ) {
     val colors = OpenCodeTheme.colors
-    val shape = RoundedCornerShape(OpenCodeRadius.sm)
-    // Desktop: track bg-layer-01, chosen segment bg-base, edges border-base / border-strong.
-    val trackFill = if (colors.isDark) Color.Transparent else colors.groupedCanvas
-    val indicatorFill = colors.canvas
-    val indicatorEdge = when {
-        colors.strongBorders -> colors.border
-        colors.isDark -> Color.White.copy(alpha = 0.2f)
-        else -> Color.Black.copy(alpha = 0.2f)
-    }
+    val shape = RoundedCornerShape(SegmentRadius)
+    val trackFill = colors.fieldFill
+    val indicatorFill = if (colors.isDark) colors.variant.surfaceStrong.color else Color.White
     val reduceMotion = rememberReduceMotion()
     val position = animateFloatAsState(
         options.indexOf(selected).toFloat(),
@@ -579,8 +556,7 @@ fun <T> SettingsSegmentedControl(
             Modifier
                 .fillMaxWidth()
                 .height(SegmentHeight)
-                .background(trackFill, shape)
-                .border(SegmentEdge, colors.rowDivider, shape),
+                .background(trackFill, shape),
         )
         if (!reduceMotion) {
             Box(
@@ -594,8 +570,9 @@ fun <T> SettingsSegmentedControl(
                     }
                     .fillMaxWidth(1f / options.size)
                     .height(SegmentHeight)
-                    .background(indicatorFill, shape)
-                    .border(SegmentEdge, indicatorEdge, shape),
+                    .padding(SegmentInset)
+                    .shadow(SegmentThumbShadow, shape, clip = false)
+                    .background(indicatorFill, shape),
             )
         }
         Row(Modifier.fillMaxWidth().selectableGroup()) {
@@ -610,7 +587,8 @@ fun <T> SettingsSegmentedControl(
                     Modifier
                         .weight(1f)
                         .height(SegmentTapHeight)
-                        .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(option) }),
+                        .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(option) })
+                        .openCodeTapTarget(),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (reduceMotion) {
@@ -618,12 +596,14 @@ fun <T> SettingsSegmentedControl(
                             Modifier
                                 .fillMaxWidth()
                                 .height(SegmentHeight)
+                                .padding(SegmentInset)
                                 .graphicsLayer { alpha = emphasis.value }
-                                .background(indicatorFill, shape)
-                                .border(SegmentEdge, indicatorEdge, shape),
+                                .background(indicatorFill, shape),
                         )
                     }
-                    val labelStyle = MaterialTheme.typography.labelLarge
+                    val labelStyle = OpenCodeTextStyles.subheadline.copy(
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                    )
                     BasicText(
                         title(option),
                         style = labelStyle,
@@ -640,8 +620,8 @@ fun <T> SettingsSegmentedControl(
     }
 }
 
-private val SegmentHeight = 40.dp
+private val SegmentHeight = 34.dp
 private val SegmentTapHeight = 48.dp
-
-/** The desktop control's 0.5 px edges. */
-private val SegmentEdge = 0.5.dp
+private val SegmentRadius = 9.dp
+private val SegmentInset = 2.dp
+private val SegmentThumbShadow = 2.dp

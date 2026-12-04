@@ -113,12 +113,9 @@ import kotlin.math.roundToInt
 /** The HTTP status a refused sign-in comes back with. */
 const val credentialsRejectedStatus = 401
 
-/**
- * The card's geometry. On this branch the card takes the Settings groups' desktop card radius, so
- * it reads as one of them.
- */
+/** The card's geometry: iOS's 26 dp inset grouped card. */
 private object ConnectionCardMetrics {
-    val cornerRadius = OpenCodeRadius.card
+    val cornerRadius = OpenCodeRadius.group
     /** The scope box's inset from the card. */
     val boxInset = 6.dp
     /** The text column's inset from the box. */
@@ -234,7 +231,6 @@ private fun ConnectionCardContent(
                 .fillMaxWidth()
                 .clip(cardShape)
                 .background(colors.groupedCard)
-                .border(1.dp, colors.border, cardShape)
                 .clickable(interactionSource = interaction, indication = ripple(), role = Role.Button, onClick = onOpen)
                 // Ahead of the clearing below, which would drop its marker.
                 .accessibilityFocusRequest(focusRequest)

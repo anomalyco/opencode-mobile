@@ -202,15 +202,15 @@ fun PairingScannerView(
     }
 }
 
-/** The bar's text controls: plain labels with the desktop's control corners for the press state. */
+/** The bar's text controls: iOS's tinted bar buttons, body size. */
 @Composable
 private fun ScannerBarButton(label: String, onClick: () -> Unit) {
     TextButton(
         onClick = onClick,
         shape = OpenCodeShape.control,
-        colors = ButtonDefaults.textButtonColors(contentColor = OpenCodeTheme.colors.text),
+        colors = ButtonDefaults.textButtonColors(contentColor = OpenCodeTheme.colors.accent),
     ) {
-        Text(label, style = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium))
+        Text(label, style = OpenCodeTextStyles.body)
     }
 }
 

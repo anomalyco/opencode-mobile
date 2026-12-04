@@ -199,7 +199,7 @@ fun DeveloperSettingsView(store: SettingsStore) {
 fun PlaygroundsSettingsView(store: SettingsStore) {
     SettingsPageScaffold(title = "Playgrounds", store = store) {
         settingsSection(key = "playgrounds", footer = footerText("Try visual changes with built-in examples and no server.")) {
-            SettingsRow("Motion", "sparkles", SettingsTint.Indigo, showsChevron = false) {
+            SettingsRow("Motion", "sparkles", SettingsTint.Indigo) {
                 store.send(SettingsFeature.Action.PagePushed(SettingsPage.MotionPlayground))
             }
         }
