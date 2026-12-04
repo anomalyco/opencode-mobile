@@ -44,7 +44,7 @@ object CatchUpTunables {
 
     // Card
     /** Card corner radius. */
-    const val cornerRadius = 16f
+    const val cornerRadius = 40f
     /** Drag rotation (rad). */
     const val dragRotation = 0.16f
     /** Card side inset. */

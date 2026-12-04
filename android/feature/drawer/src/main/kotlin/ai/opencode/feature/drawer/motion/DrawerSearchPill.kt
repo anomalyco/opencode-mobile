@@ -1,9 +1,6 @@
 package ai.opencode.feature.drawer.motion
 
 import ai.opencode.core.R as CoreR
-import ai.opencode.core.ui.OpenCodeSurfaces
-import androidx.compose.foundation.shape.RoundedCornerShape
-import ai.opencode.core.ui.OpenCodeRadius
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.haptics.Haptic
 import ai.opencode.core.haptics.HapticsClient
@@ -12,6 +9,8 @@ import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.motion.MotionRole
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeMinTapTarget
+import ai.opencode.core.ui.OpenCodeShape
+import ai.opencode.core.ui.openCodeGlass
 import ai.opencode.feature.drawer.R
 import ai.opencode.feature.drawer.style.DrawerMetrics
 import ai.opencode.feature.drawer.style.DrawerTunables
@@ -26,20 +25,20 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -83,12 +83,12 @@ import kotlin.math.roundToInt
  * dismisses the keyboard and merges the × back into the search button. Under Reduce Motion the two
  * states cross-fade in place.
  *
- * Liquid Glass and its morph (`GlassEffectContainer`, `glassEffectID`) become a tonal M3
- * capsule whose width springs on [DrawerSearchPillDefaults.morph].
+ * Liquid Glass and its morph (`GlassEffectContainer`, `glassEffectID`) become a glass capsule
+ * whose width springs on [DrawerSearchPillDefaults.morph].
  */
 object DrawerSearchPillDefaults {
-    /** The circle at rest and the field's height (`DrawerTunables.searchSize`, at least Android's 48 dp target). */
-    val size: Dp get() = maxOf(DrawerTunables.searchSize, OpenCodeMinTapTarget)
+    /** The circle at rest and the field's height (`DrawerTunables.searchSize`); its target is 48 dp. */
+    val size: Dp get() = DrawerTunables.searchSize
     /**
      * The capsule grows from its circle on `MotionRole.PanelOpen` and folds back on its exit; under
      * Reduce Motion the two states cross-fade.
@@ -99,6 +99,8 @@ object DrawerSearchPillDefaults {
     val glyphWidth: Dp = 20.dp
     /** Between the open field and the × button. */
     val cancelGap: Dp = 10.dp
+    /** The × button's target: its 44 dp glass circle in Android's 48 dp target. */
+    val cancelTarget: Dp get() = maxOf(size, OpenCodeMinTapTarget)
     /** Opened, the magnifier starts on the drawer's one leading edge (`DrawerMetrics.textInset`). */
     val textInset: Dp get() = DrawerMetrics.textInset
 }
@@ -244,7 +246,7 @@ fun DrawerSearchPill(
                     onTap = begin,
                     modifier = Modifier.animatedWidth {
                         val p = open.value
-                        val openWidth = (full - size - DrawerSearchPillDefaults.cancelGap).value
+                        val openWidth = (full - DrawerSearchPillDefaults.cancelTarget - DrawerSearchPillDefaults.cancelGap).value
                         size.value + (openWidth - size.value) * p
                     },
                     field = field,
@@ -253,7 +255,7 @@ fun DrawerSearchPill(
                     // The × buds off the capsule's trailing edge.
                     Box(
                         Modifier
-                            .animatedWidth { (DrawerSearchPillDefaults.cancelGap + size).value * open.value.coerceIn(0f, 1f) }
+                            .animatedWidth { (DrawerSearchPillDefaults.cancelGap + DrawerSearchPillDefaults.cancelTarget).value * open.value.coerceIn(0f, 1f) }
                             .clipToBounds(),
                         contentAlignment = Alignment.CenterEnd,
                     ) {
@@ -287,17 +289,17 @@ private fun SearchCapsule(
     val leading by animateFloatAsState(leadingPadding.value, DrawerSearchPillDefaults.morph(isSearching), label = "search-leading")
     val trailing by animateFloatAsState(trailingPadding.value, DrawerSearchPillDefaults.morph(isSearching), label = "search-trailing")
     val searchDescription = stringResource(R.string.drawer_search_description)
-    Surface(
-        // The drawer's floating control, as its footer buttons: popover fill, hairline ring, soft shadow.
-        shape = RoundedCornerShape(OpenCodeRadius.panel),
-        color = OpenCodeSurfaces.color,
-        border = OpenCodeSurfaces.border,
-        shadowElevation = OpenCodeSurfaces.raisedShadow,
-        contentColor = OpenCodeTheme.colors.text,
-        modifier = modifier
-            .height(size)
-            // The button at rest; opened, the magnifier and the field's padding focus the field.
-            .clickable(role = if (isSearching) null else Role.Button, onClick = onTap)
+    val shape = OpenCodeShape.capsule
+    Box(
+        modifier
+            // The 44 dp glass sits in Android's 48 dp target.
+            .heightIn(min = OpenCodeMinTapTarget)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = if (isSearching) null else Role.Button,
+                onClick = onTap,
+            )
             .then(
                 if (isSearching) {
                     Modifier.testTag("drawer-search-pill")
@@ -307,8 +309,16 @@ private fun SearchCapsule(
                         .testTag("drawer-search")
                 },
             ),
+        contentAlignment = Alignment.Center,
     ) {
-        Row(Modifier.clipToBounds(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(size)
+                .openCodeGlass(shape)
+                .clip(shape),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Box(
                 Modifier
                     .padding(start = leading.dp, end = trailing.dp)
@@ -338,20 +348,25 @@ private fun SearchCapsule(
 @Composable
 private fun CancelButton(size: Dp, enabled: Boolean = true, onClick: () -> Unit) {
     val cancelDescription = stringResource(R.string.drawer_search_cancel_description)
-    Surface(
-        shape = RoundedCornerShape(OpenCodeRadius.panel),
-        color = OpenCodeSurfaces.color,
-        border = OpenCodeSurfaces.border,
-        shadowElevation = OpenCodeSurfaces.raisedShadow,
-        contentColor = OpenCodeTheme.colors.text,
-        modifier = Modifier
-            .size(size)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+    Box(
+        Modifier
+            .size(DrawerSearchPillDefaults.cancelTarget)
+            .clickable(
+                enabled = enabled,
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            )
             .semantics { contentDescription = cancelDescription }
             .testTag("drawer-search-cancel"),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            OpenCodeIcon(SFSymbol.Xmark, contentDescription = null)
+        Box(
+            Modifier.size(size).openCodeGlass(OpenCodeShape.circle),
+            contentAlignment = Alignment.Center,
+        ) {
+            OpenCodeIcon(SFSymbol.Xmark, contentDescription = null, tint = OpenCodeTheme.colors.text)
         }
     }
 }
