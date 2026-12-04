@@ -53,8 +53,9 @@ fun OpenCodeTheme(
     val context = LocalContext.current
     // A wallpaper change arrives as a configuration change.
     val configuration = LocalConfiguration.current
+    // System is the iOS system palette (UIKit colours), not the wallpaper's Material You scheme.
     val dynamicScheme: ColorScheme? = remember(theme, isDark, context, configuration) {
-        if (theme == AppTheme.System) DynamicSystemTheme.colorScheme(context, isDark) else null
+        if (theme == AppTheme.System && DynamicSystemTheme.enabled) DynamicSystemTheme.colorScheme(context, isDark) else null
     }
     val colors = remember(theme, isDark, highContrast, strongBorders, dynamicScheme) {
         if (dynamicScheme != null) {

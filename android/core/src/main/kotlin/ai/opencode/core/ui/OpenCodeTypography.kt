@@ -12,23 +12,23 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
 /**
- * Inter (variable) for UI text and OpenMono for code, as the desktop. Both OFL-1.1; the APK
+ * Inter (variable) for UI text, standing in for SF Pro, and OpenMono for code. Both OFL-1.1; the APK
  * carries the licence texts (`assets/licenses/`).
  */
 object OpenCodeFonts {
     /**
-     * Inter at the desktop's weights: Normal → 440 (`--font-weight-regular`), Medium → 530
-     * (`--font-weight-medium`), SemiBold → 600, Bold → 670 (`--font-weight-bold`).
+     * Inter, the closest open face to SF Pro, at SF's weights: Normal 400, Medium 510,
+     * SemiBold 590, Bold 700.
      */
     @OptIn(ExperimentalTextApi::class)
     val system: FontFamily = FontFamily(
         listOf(
-            FontWeight.Light to 340,
-            FontWeight.Normal to 440,
-            FontWeight.Medium to 530,
-            FontWeight.SemiBold to 600,
-            FontWeight.Bold to 670,
-            FontWeight.ExtraBold to 760,
+            FontWeight.Light to 300,
+            FontWeight.Normal to 400,
+            FontWeight.Medium to 510,
+            FontWeight.SemiBold to 590,
+            FontWeight.Bold to 700,
+            FontWeight.ExtraBold to 800,
         ).map { (weight, axis) ->
             Font(
                 R.font.inter,
@@ -51,7 +51,7 @@ object OpenCodeFonts {
     )
 }
 
-/** The text styles under Dynamic Type names, sized to the desktop scale. */
+/** iOS's Dynamic Type styles at their default (Large) sizes, with SF's tracking. All in sp. */
 object OpenCodeTextStyles {
     private fun style(size: Int, lineHeight: Int, weight: FontWeight = FontWeight.Normal, tracking: Double = 0.0) = TextStyle(
         fontFamily = OpenCodeFonts.system,
@@ -61,32 +61,30 @@ object OpenCodeTextStyles {
         letterSpacing = if (tracking == 0.0) TextUnit.Unspecified else tracking.sp,
     )
 
-    // The desktop scale (13/14/16/20 px at weights 440/530/670) stretched for a phone held
-    // closer than a monitor: body text one step up (15 sp), titles medium-weight and tightly
-    // tracked like the desktop's `text-16/20-medium`. Everything stays in sp, so font scaling works.
+    // Inter sets a little wider than SF, so tracking leans slightly tighter than Apple's table.
 
-    /** `.largeTitle`: 28/34 medium. */
-    val largeTitle = style(28, 34, FontWeight.Medium, -0.4)
-    /** `.title` (title1): 24/30 medium. */
-    val title1 = style(24, 30, FontWeight.Medium, -0.32)
-    /** `.title2`: 20/26 medium (desktop `text-20-medium`). */
-    val title2 = style(20, 26, FontWeight.Medium, -0.32)
-    /** `.title3`: 18/24 medium. */
-    val title3 = style(18, 24, FontWeight.Medium, -0.16)
-    /** `.headline`: 16/22 medium (desktop `text-16-medium`). */
-    val headline = style(16, 22, FontWeight.Medium, -0.16)
-    /** `.body`: 15/23 (desktop markdown 14 px / 160 %). */
-    val body = style(15, 23)
-    /** `.callout`: 15/21. */
-    val callout = style(15, 21)
-    /** `.subheadline`: 14/20 (desktop `text-14`). */
-    val subheadline = style(14, 20)
-    /** `.footnote`: 13/18 (desktop `text-12`, 13 px). */
-    val footnote = style(13, 18)
+    /** `.largeTitle`: 34/41 bold. */
+    val largeTitle = style(34, 41, FontWeight.Bold, 0.2)
+    /** `.title` (title1): 28/34. */
+    val title1 = style(28, 34, FontWeight.Normal, 0.2)
+    /** `.title2`: 22/28. */
+    val title2 = style(22, 28, FontWeight.Normal, -0.3)
+    /** `.title3`: 20/25. */
+    val title3 = style(20, 25, FontWeight.Normal, -0.45)
+    /** `.headline`: 17/22 semibold. */
+    val headline = style(17, 22, FontWeight.SemiBold, -0.45)
+    /** `.body`: 17/22. */
+    val body = style(17, 22, FontWeight.Normal, -0.45)
+    /** `.callout`: 16/21. */
+    val callout = style(16, 21, FontWeight.Normal, -0.35)
+    /** `.subheadline`: 15/20. */
+    val subheadline = style(15, 20, FontWeight.Normal, -0.25)
+    /** `.footnote`: 13/18. */
+    val footnote = style(13, 18, FontWeight.Normal, -0.1)
     /** `.caption` (caption1): 12/16. */
     val caption1 = style(12, 16)
     /** `.caption2`: 11/13. */
-    val caption2 = style(11, 13)
+    val caption2 = style(11, 13, FontWeight.Normal, 0.06)
 }
 
 /** Material 3 type roles mapped onto the text styles. */
@@ -100,11 +98,11 @@ val OpenCodeTypography: Typography = with(OpenCodeTextStyles) {
         headlineSmall = title3,
         titleLarge = title3,
         titleMedium = headline,
-        titleSmall = subheadline.copy(fontWeight = FontWeight.Medium),
+        titleSmall = subheadline.copy(fontWeight = FontWeight.SemiBold),
         bodyLarge = body,
         bodyMedium = subheadline,
         bodySmall = footnote,
-        labelLarge = subheadline.copy(fontWeight = FontWeight.Medium),
+        labelLarge = body.copy(fontWeight = FontWeight.SemiBold),
         labelMedium = caption1.copy(fontWeight = FontWeight.Medium),
         labelSmall = caption2.copy(fontWeight = FontWeight.Medium),
     )

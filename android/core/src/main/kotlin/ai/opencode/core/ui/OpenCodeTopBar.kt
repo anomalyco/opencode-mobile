@@ -47,7 +47,7 @@ import kotlin.math.roundToInt
 
 /** Sizes of the desktop-style title bar ([OpenCodeTopBar], [OpenCodeLargeTopBar]). */
 object OpenCodeTopBarDefaults {
-    /** The bar's row: the session header's 52 dp (desktop 48 px), room for 48 dp controls. It grows with large text. */
+    /** The bar's row: iOS's 52 dp navigation bar, room for 48 dp controls. It grows with large text. */
     val height: Dp = 52.dp
 
     /** A start-aligned title's inset when there's no navigation control (desktop 16 px). */
@@ -74,7 +74,7 @@ fun OpenCodeTopBar(
     modifier: Modifier = Modifier,
     navigation: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
-    centerTitle: Boolean = false,
+    centerTitle: Boolean = true,
     scrollBehavior: TopAppBarScrollBehavior? = null,
     containerColor: Color = OpenCodeTheme.colors.canvas,
     contentColor: Color = OpenCodeTheme.colors.text,
@@ -172,7 +172,7 @@ fun OpenCodeLargeTopBar(
         ) {
             Text(
                 title,
-                style = OpenCodeTextStyles.title1,
+                style = OpenCodeTextStyles.largeTitle,
                 color = contentColor,
                 modifier = Modifier
                     .fillMaxWidth()

@@ -7,8 +7,8 @@ import ai.opencode.core.sharing.SharedKey
  * reducer.
  */
 object ThemeSharedKeys {
-    /** The chosen theme; [AppTheme.OpenCode] (the desktop brand palette) by default on this branch. */
-    val appTheme = SharedKey.appStorage("appearance-theme", AppTheme.OpenCode)
+    /** The chosen theme; [AppTheme.System] (the iOS system palette) by default, as on iOS. */
+    val appTheme = SharedKey.appStorage("appearance-theme", AppTheme.System)
 
     /** System / Light / Dark override; [AppearanceColorScheme.System] by default. */
     val appearanceColorScheme = SharedKey.appStorage("appearance-color-scheme", AppearanceColorScheme.System)

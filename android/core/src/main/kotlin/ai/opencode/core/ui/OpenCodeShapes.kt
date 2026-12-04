@@ -9,54 +9,65 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Corner radii from the OpenCode desktop (`--radius-sm` 4 … `-xl` 10). Sheets keep a 16 dp top
- * radius.
+ * Corner radii from the iOS app (SwiftUI continuous corners): capsules for controls, 10 for list
+ * highlights, 14 for fields and cards, 18 for bubbles, 20–28 for panels, sheets and the composer.
  */
 object OpenCodeRadius {
-    /** Tiny marks: inline code, checkbox insets (desktop 4). */
-    val xs: Dp = 4.dp
-    /** Small fills and thumbnails (desktop 6). */
-    val sm: Dp = 6.dp
-    /** Tertiary-fill fields and rows (`tertiarySystemFill` boxes, desktop 8). */
-    val fill: Dp = 8.dp
-    /** Inline controls and trays (desktop 8). */
-    val control: Dp = 8.dp
-    /** Cards and glass cards (server list, error report, desktop 10). */
-    val card: Dp = 10.dp
-    /** Attachment chips, clipped media, settings tiles (desktop 10). */
-    val tile: Dp = 10.dp
-    /** Large panels: connect, server details, What's New cards (desktop dock 12). */
-    val panel: Dp = 12.dp
-    /** Sheets, scanner frame, model list, voice panel (16). */
-    val sheet: Dp = 16.dp
+    /** Tiny marks: inline code, checkbox insets. */
+    val xs: Dp = 6.dp
+    /** Small fills and thumbnails, settings icon tiles (iOS 7). */
+    val sm: Dp = 8.dp
+    /** Row highlights and tertiary-fill boxes (iOS drawer row 10). */
+    val fill: Dp = 10.dp
+    /** Inline controls that aren't capsules: segmented tracks, trays (iOS 12). */
+    val control: Dp = 12.dp
+    /** Cards, fields and code cards (iOS 14). */
+    val card: Dp = 14.dp
+    /** Attachment chips, clipped media, settings tiles (iOS 14). */
+    val tile: Dp = 14.dp
+    /** The user's bubble (iOS 18). */
+    val bubble: Dp = 18.dp
+    /** Large panels: sheet cards, What's New cards (iOS 20). */
+    val panel: Dp = 20.dp
+    /** Inset grouped lists and connection cards (iOS 26 grouped sections, 26). */
+    val group: Dp = 26.dp
+    /** The composer and floating bars (iOS 28). */
+    val composer: Dp = 28.dp
+    /** Sheets, alerts and the scanner frame (iOS 26 sheets, 34). */
+    val sheet: Dp = 34.dp
 }
 
-/** [capsule] and [circle] stay true. */
+/** [capsule] and [circle] stay true. Controls are capsules, as iOS's glass buttons. */
 object OpenCodeShape {
     val capsule = RoundedCornerShape(percent = 50)
 
-    /** Buttons, pills and fields (desktop `--radius-md`/`-lg` at phone size). */
-    val control = RoundedCornerShape(OpenCodeRadius.fill)
+    /** Buttons, pills and chips: a capsule, as iOS's `.glass`/`.glassProminent` buttons. */
+    val control = RoundedCornerShape(percent = 50)
     val circle = CircleShape
     val card = RoundedCornerShape(OpenCodeRadius.card)
     val panel = RoundedCornerShape(OpenCodeRadius.panel)
+    val group = RoundedCornerShape(OpenCodeRadius.group)
+    val bubble = RoundedCornerShape(OpenCodeRadius.bubble)
+    val composer = RoundedCornerShape(OpenCodeRadius.composer)
     val sheet = RoundedCornerShape(OpenCodeRadius.sheet)
     val fill = RoundedCornerShape(OpenCodeRadius.fill)
+
+    /** Text fields (iOS 14 on `tertiarySystemFill`). */
+    val field = RoundedCornerShape(OpenCodeRadius.card)
 
     /** Top-only rounding for bottom sheets. */
     val sheetTop = RoundedCornerShape(topStart = OpenCodeRadius.sheet, topEnd = OpenCodeRadius.sheet)
 }
 
 /**
- * Material shape scale from the desktop radii: extraSmall 6, small 6, medium 8, large 10,
- * extraLarge 16.
+ * Material shape scale from the iOS radii: extraSmall 10, small 12, medium 14, large 20,
+ * extraLarge 34 (sheets, dialogs).
  */
 val OpenCodeShapes = Shapes(
-    // Text fields and menus: the desktop's 6 px input and context-menu radius.
-    extraSmall = RoundedCornerShape(OpenCodeRadius.sm),
-    small = RoundedCornerShape(OpenCodeRadius.sm),
-    medium = RoundedCornerShape(OpenCodeRadius.fill),
-    large = RoundedCornerShape(OpenCodeRadius.card),
+    extraSmall = RoundedCornerShape(OpenCodeRadius.fill),
+    small = RoundedCornerShape(OpenCodeRadius.control),
+    medium = RoundedCornerShape(OpenCodeRadius.card),
+    large = RoundedCornerShape(OpenCodeRadius.panel),
     extraLarge = RoundedCornerShape(OpenCodeRadius.sheet),
 )
 

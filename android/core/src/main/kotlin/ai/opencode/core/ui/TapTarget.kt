@@ -9,7 +9,9 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.semantics
@@ -45,7 +47,7 @@ enum class OpenCodeIconButtonStyle {
     /** Bare glyph. */
     Standard,
 
-    /** A standalone control: the desktop's neutral icon button. */
+    /** A standalone control: iOS's interactive glass circle. */
     Circle,
 }
 
@@ -72,15 +74,17 @@ fun OpenCodeIconButton(
             OpenCodeIcon(symbol, contentDescription = contentDescription, size = iconSize)
         }
         OpenCodeIconButtonStyle.Circle -> {
-            val container = tint ?: OpenCodeSurfaces.neutralFill
+            val colors = OpenCodeTheme.colors
+            val container = tint ?: OpenCodeSurfaces.color
+            val shadowColor = Color.Black.copy(alpha = if (colors.isDark) 0.45f else 0.10f)
             OutlinedIconButton(
                 onClick = onClick,
-                modifier = face,
+                modifier = face.shadow(if (enabled) 8.dp else 0.dp, CircleShape, clip = false, ambientColor = shadowColor, spotColor = shadowColor),
                 enabled = enabled,
-                shape = OpenCodeShape.card,
+                shape = CircleShape,
                 colors = IconButtonDefaults.outlinedIconButtonColors(
                     containerColor = container,
-                    contentColor = tint?.highContrastForeground() ?: OpenCodeTheme.colors.text,
+                    contentColor = tint?.highContrastForeground() ?: colors.text,
                 ),
                 border = if (tint == null) OpenCodeSurfaces.border else null,
                 interactionSource = interactions,

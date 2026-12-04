@@ -27,16 +27,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 
 /**
- * The desktop's switch (`packages/ui` `forms/switch`) at touch size: a 40 × 24 dp track and 18 dp
- * thumb inside a 48 dp target. The off track's outline carries the 3:1 contrast. A drop-in for
- * Material's `Switch`.
+ * iOS's switch: a 51 × 31 dp capsule track (systemGreen on, grey off) and a white 27 dp thumb that
+ * stretches while pressed, inside a 48 dp target. A drop-in for Material's `Switch`.
  */
 @Composable
 fun OpenCodeSwitch(
@@ -78,11 +76,6 @@ fun OpenCodeSwitch(
         tween(duration),
         label = "switchTrack",
     )
-    val borderColor by animateColorAsState(
-        if (checked) colors.checkedTrack else colors.uncheckedBorder,
-        tween(duration),
-        label = "switchBorder",
-    )
     val thumbColor by animateColorAsState(
         if (checked) colors.checkedThumb else colors.uncheckedThumb,
         tween(duration),
@@ -103,8 +96,7 @@ fun OpenCodeSwitch(
             .wrapContentSize(Alignment.Center)
             .requiredSize(SwitchMetrics.trackWidth, SwitchMetrics.trackHeight)
             .alpha(if (enabled) 1f else SwitchMetrics.DISABLED_ALPHA)
-            .background(trackColor, trackShape)
-            .border(SwitchMetrics.borderWidth, borderColor, trackShape),
+            .background(trackColor, trackShape),
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(
@@ -132,30 +124,26 @@ private class SwitchColors(
 @Composable
 private fun switchColors(): SwitchColors {
     val colors = OpenCodeTheme.colors
-    val scheme = MaterialTheme.colorScheme
-    // Off reads through its outline: the row colour mixed most of the way to the muted text
-    // colour is 3:1 or more on the row in every theme (full strength under high contrast).
-    val outlineStrength = if (colors.strongBorders) 1f else SwitchMetrics.OUTLINE_STRENGTH
-    val outline = if (colors.theme == AppTheme.System) {
-        scheme.outline
-    } else {
-        lerp(colors.groupedCard, colors.tertiaryText, outlineStrength)
+    // iOS: systemGreen on (or a curated theme's own accent), systemFill-grey off, white thumb.
+    val on = if (colors.theme == AppTheme.System || colors.theme == AppTheme.OpenCode) colors.switchOn else colors.selection
+    val off = when {
+        colors.strongBorders -> colors.tertiaryText
+        colors.isDark -> Color(0xFF39393D)
+        else -> Color(0xFFE9E9EA)
     }
-    val lightThumb = if (colors.isDark) colors.secondaryText else scheme.surfaceContainerLowest
-    val edge = if (colors.isDark) Color.Transparent else Color.Black.copy(alpha = 0.10f)
     return SwitchColors(
-        checkedTrack = colors.selection,
-        checkedThumb = colors.onSelection,
-        uncheckedTrack = scheme.surfaceContainerHighest,
-        uncheckedBorder = outline,
-        uncheckedThumb = lightThumb,
-        thumbEdge = edge,
+        checkedTrack = on,
+        checkedThumb = Color.White,
+        uncheckedTrack = off,
+        uncheckedBorder = off,
+        uncheckedThumb = Color.White,
+        thumbEdge = Color.Black.copy(alpha = 0.04f),
         thumbShadow = Color.Black.copy(alpha = 0.35f),
     )
 }
 
 /**
- * A sheet's drag handle as the desktop's resize handle: a 40 × 4 dp pill over Material's
+ * A sheet's drag handle as iOS's grabber: a 36 × 5 dp pill over Material's
  * `DragHandle`, which keeps its label and actions.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -172,26 +160,25 @@ fun OpenCodeSheetHandle(modifier: Modifier = Modifier) {
 
 /** The handle pill's size and colour, for sheets that draw their own grabber band. */
 object OpenCodeSheetHandleDefaults {
-    val width: Dp = 40.dp
-    val height: Dp = 4.dp
+    val width: Dp = 36.dp
+    val height: Dp = 5.dp
 
     val color: Color
         @Composable @ReadOnlyComposable get() = OpenCodeTheme.colors.tertiaryText
 }
 
-/** [OpenCodeSwitch]'s geometry: the desktop switch's proportions at touch size. */
+/** [OpenCodeSwitch]'s geometry: iOS's UISwitch (51 × 31, 27 thumb, 2 inset). */
 private object SwitchMetrics {
-    val trackWidth: Dp = 40.dp
-    val trackHeight: Dp = 24.dp
-    val borderWidth: Dp = 1.dp
-    val thumbInset: Dp = 3.dp
-    val thumbSize: Dp = 18.dp
-    val pressedThumbWidth: Dp = 21.dp
-    val thumbElevation: Dp = 1.dp
+    val trackWidth: Dp = 51.dp
+    val trackHeight: Dp = 31.dp
+    val borderWidth: Dp = 0.dp
+    val thumbInset: Dp = 2.dp
+    val thumbSize: Dp = 27.dp
+    val pressedThumbWidth: Dp = 33.dp
+    val thumbElevation: Dp = 2.dp
     val thumbEdgeWidth: Dp = 0.5.dp
-    val trackShape = RoundedCornerShape(7.dp)
-    val thumbShape = RoundedCornerShape(OpenCodeRadius.xs)
-    const val ANIMATION_MILLIS = 150
+    val trackShape = RoundedCornerShape(percent = 50)
+    val thumbShape = RoundedCornerShape(percent = 50)
+    const val ANIMATION_MILLIS = 200
     const val DISABLED_ALPHA = 0.5f
-    const val OUTLINE_STRENGTH = 0.85f
 }
