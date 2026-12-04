@@ -5,6 +5,7 @@ import ai.opencode.core.sharing.FileDirectory
 import ai.opencode.core.sharing.SharedKey
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.ui.OpenCodeButtonMenu
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeIconSize
 import ai.opencode.core.ui.OpenCodeMinTapTarget
@@ -20,6 +21,7 @@ import android.os.SystemClock
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -136,9 +138,17 @@ fun AgentChip(
     // The chip moves its target down and its ink back up; the menu hangs from the ink.
     Box(modifier.offset(y = targetDrop)) {
         val interactions = remember { MutableInteractionSource() }
+        // iOS's chip is bare on the composer's glass and its press highlight is a capsule; Android's
+        // is the desktop chip.
+        val ios = OpenCodeDesign.isIOS
         Row(
             Modifier
-                .clickable(interactionSource = interactions, indication = null, enabled = enabled, role = Role.Button) {
+                .clickable(
+                    interactionSource = interactions,
+                    indication = if (ios) null else LocalIndication.current,
+                    enabled = enabled,
+                    role = Role.Button,
+                ) {
                     // A tap on the chip while the menu is open has already closed it as an outside tap.
                     if (SystemClock.uptimeMillis() - closedAt > 500) open = !open
                 }
@@ -150,23 +160,30 @@ fun AgentChip(
                 }
                 .testTag("composer-agent")
                 .offset(y = -targetDrop),
+            horizontalArrangement = if (ios) Arrangement.Start else Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Bare on the composer's glass, as iOS; the press highlight is a capsule.
-            Row(
-                Modifier
-                    .clip(OpenCodeShape.control)
-                    .indication(interactions, ripple())
-                    .heightIn(min = 34.dp)
-                    .padding(horizontal = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            val ink: @Composable () -> Unit = {
                 val style = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium)
                 OnePickerChipRoll(name, animates = true, reduceMotion, label = "agentName") { rolled ->
                     Text(rolled, style = style, color = OpenCodeTheme.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 96.dp))
                 }
                 OpenCodeIcon(SFSymbol.ChevronDown, null, size = 11.dp, tint = secondary)
+            }
+            if (ios) {
+                Row(
+                    Modifier
+                        .clip(OpenCodeShape.control)
+                        .indication(interactions, ripple())
+                        .heightIn(min = 34.dp)
+                        .padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ink()
+                }
+            } else {
+                ink()
             }
         }
         Box(Modifier.matchParentSize().offset(y = -targetDrop)) {

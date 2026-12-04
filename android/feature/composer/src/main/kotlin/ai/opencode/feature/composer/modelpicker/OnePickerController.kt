@@ -2,6 +2,7 @@ package ai.opencode.feature.composer.modelpicker
 
 import ai.opencode.core.motion.Motion
 import ai.opencode.core.motion.MotionTunables
+import ai.opencode.core.ui.OpenCodeDesign
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -523,21 +524,22 @@ class OnePickerController {
     }
 
     companion object {
-        /** `ComposerTunables.cornerRadius`: the composer's 28, which One Picker grows out of. */
-        const val COMPOSER_CORNER_RADIUS = 28.0
+        /** `ComposerTunables.cornerRadius`: the composer's corner, which One Picker grows out of (12 Android, 28 iOS). */
+        val COMPOSER_CORNER_RADIUS: Double get() = OpenCodeDesign.pick(12.0, 28.0)
 
-        private val IDLE_POSE = OnePickerSimulation.FramePose(
-            rect = Rect.Zero,
-            targetRect = Rect.Zero,
-            layoutSize = Size.Zero,
-            topRadius = COMPOSER_CORNER_RADIUS,
-            bottomRadius = COMPOSER_CORNER_RADIUS,
-            contentReveal = 0.0,
-            searchBarReveal = 0.0,
-            glassOpacity = 0.0,
-            composerOpacity = 1.0,
-            backdropStrength = 0.0,
-        )
+        private val IDLE_POSE: OnePickerSimulation.FramePose
+            get() = OnePickerSimulation.FramePose(
+                rect = Rect.Zero,
+                targetRect = Rect.Zero,
+                layoutSize = Size.Zero,
+                topRadius = COMPOSER_CORNER_RADIUS,
+                bottomRadius = COMPOSER_CORNER_RADIUS,
+                contentReveal = 0.0,
+                searchBarReveal = 0.0,
+                glassOpacity = 0.0,
+                composerOpacity = 1.0,
+                backdropStrength = 0.0,
+            )
     }
 }
 

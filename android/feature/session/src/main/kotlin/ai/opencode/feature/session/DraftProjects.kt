@@ -2,6 +2,12 @@ package ai.opencode.feature.session
 
 import ai.opencode.core.R as CoreR
 import ai.opencode.core.ui.OpenCodeContentUnavailable
+import ai.opencode.core.ui.OpenCodeDesign
+import ai.opencode.core.ui.OpenCodeDisclosureChevron
+import ai.opencode.core.ui.OpenCodeGroupedCard
+import ai.opencode.core.ui.OpenCodeGroupedDivider
+import ai.opencode.core.ui.OpenCodeGroupedMetrics
+import ai.opencode.core.ui.OpenCodeGroupedRow
 import ai.opencode.core.ui.OpenCodeSearchField
 import ai.opencode.core.motion.transitionBlur
 
@@ -15,6 +21,7 @@ import ai.opencode.core.store.collectState
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
+import ai.opencode.core.ui.fieldFill
 import ai.opencode.core.ui.SFSymbol
 import ai.opencode.server.model.OpenCodeProject
 import ai.opencode.feature.composer.OpenCodeBottomSheet
@@ -50,8 +57,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
@@ -70,6 +79,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -443,7 +453,13 @@ fun ProjectPickerSheet(
     LaunchedEffect(imeVisible) {
         if (imeVisible) sheetState.expand()
     }
-    OpenCodeBottomSheet(onDismissRequest = onCancel, sheetState = sheetState, modifier = Modifier.imePadding()) {
+    OpenCodeBottomSheet(
+        onDismissRequest = onCancel,
+        sheetState = sheetState,
+        modifier = Modifier.imePadding(),
+        // iOS's grouped sheet sits on the grouped canvas; the desktop sheet keeps Material's surface.
+        containerColor = OpenCodeDesign.pick(Color.Unspecified, OpenCodeTheme.colors.groupedCanvas),
+    ) {
         val routes = folderBrowser?.let { browser -> browser.collectState().value.routes }.orEmpty()
         BackHandler(enabled = routes.isNotEmpty()) {
             folderBrowser?.send(FolderBrowserFeature.Action.RoutesChanged(routes.dropLast(1)))
@@ -479,6 +495,10 @@ private fun ProjectList(
     onCancel: () -> Unit,
     folderBrowser: StoreOf<FolderBrowserFeature.State, FolderBrowserFeature.Action>?,
 ) {
+    if (OpenCodeDesign.isIOS) {
+        IosProjectList(projects, draftProject, projectFilter, onProjectFilterChange, onProjectPicked, onCancel, folderBrowser)
+        return
+    }
     Column(Modifier.fillMaxWidth()) {
         SheetTitleBar(
             title = stringResource(R.string.session_project_picker_title),
@@ -548,6 +568,118 @@ private fun ProjectList(
 }
 
 /**
+ * iOS's Project sheet: an inset grouped list on the grouped canvas — a Choose Folder… section, then
+ * the projects with their paths and a checkmark on the chosen one.
+ */
+@Composable
+private fun IosProjectList(
+    projects: List<OpenCodeProject>,
+    draftProject: OpenCodeProject?,
+    projectFilter: String,
+    onProjectFilterChange: (String) -> Unit,
+    onProjectPicked: (OpenCodeProject) -> Unit,
+    onCancel: () -> Unit,
+    folderBrowser: StoreOf<FolderBrowserFeature.State, FolderBrowserFeature.Action>?,
+) {
+    val selectedDescription = stringResource(R.string.session_project_selected_description)
+    Column(Modifier.fillMaxWidth().background(OpenCodeTheme.colors.groupedCanvas)) {
+        SheetTitleBar(
+            title = stringResource(R.string.session_project_picker_title),
+            leading = {
+                TextButton(onClick = onCancel) {
+                    Text(stringResource(CoreR.string.common_cancel), color = OpenCodeTheme.colors.accent)
+                }
+            },
+        )
+        IosSearchField(projectFilter, onProjectFilterChange, Modifier.padding(horizontal = OpenCodeGroupedMetrics.sideInset))
+        Box(Modifier.fillMaxWidth().weight(1f, fill = false)) {
+            LazyColumn(
+                Modifier.fillMaxWidth().padding(horizontal = OpenCodeGroupedMetrics.sideInset, vertical = ProjectPickerTunables.searchGap),
+                contentPadding = WindowInsets.navigationBars.asPaddingValues(),
+                verticalArrangement = Arrangement.spacedBy(ProjectPickerTunables.sectionGap),
+            ) {
+                if (folderBrowser != null) {
+                    item(key = "choose-folder") {
+                        OpenCodeGroupedCard {
+                            OpenCodeGroupedRow(onClick = {
+                                folderBrowser.send(FolderBrowserFeature.Action.RoutesChanged(folderBrowser.state.routes + FolderBrowserFeature.Route(null)))
+                            }) {
+                                Text(
+                                    stringResource(R.string.session_project_choose_folder),
+                                    style = OpenCodeTextStyles.body,
+                                    color = OpenCodeTheme.colors.accent,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Box(Modifier.width(ProjectPickerTunables.accessoryWidth), contentAlignment = Alignment.Center) {
+                                    OpenCodeIcon(SFSymbol.FolderBadgePlus, contentDescription = null, size = 18.dp, tint = OpenCodeTheme.colors.accent)
+                                }
+                            }
+                        }
+                    }
+                }
+                item(key = "projects") {
+                    OpenCodeGroupedCard {
+                        projects.forEachIndexed { index, project ->
+                            if (index > 0) OpenCodeGroupedDivider()
+                            val chosen = isChosen(project, draftProject)
+                            OpenCodeGroupedRow(
+                                onClick = { onProjectPicked(project) },
+                                modifier = Modifier.semantics {
+                                    contentDescription = project.name
+                                    stateDescription = listOfNotNull(if (chosen) selectedDescription else null, project.directory).joinToString(", ")
+                                    role = Role.Button
+                                },
+                            ) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ProjectPickerTunables.pathGap)) {
+                                    Text(project.name, style = OpenCodeTextStyles.body, color = OpenCodeTheme.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(project.directory, style = OpenCodeTextStyles.footnote, color = OpenCodeTheme.colors.secondaryText, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+                                }
+                                Box(
+                                    Modifier.width(ProjectPickerTunables.accessoryWidth).alpha(if (chosen) 1f else 0f),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    OpenCodeIcon(SFSymbol.Checkmark, contentDescription = null, size = 18.dp, tint = OpenCodeTheme.colors.accent)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (projectFilter.isNotEmpty() && projects.isEmpty()) SearchUnavailable(projectFilter)
+        }
+    }
+}
+
+/** iOS's compact search field: a 36 dp `tertiarySystemFill` well with 10 dp corners. */
+@Composable
+private fun IosSearchField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    val colors = OpenCodeTheme.colors
+    val placeholder = stringResource(CoreR.string.common_search)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 36.dp)
+            .background(colors.fieldFill, RoundedCornerShape(OpenCodeDesign.pick(12.dp, 10.dp)))
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        OpenCodeIcon(SFSymbol.Magnifyingglass, contentDescription = null, size = 16.dp, tint = colors.tertiaryText)
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            if (value.isEmpty()) Text(placeholder, style = OpenCodeTextStyles.body, color = colors.tertiaryText, maxLines = 1)
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                singleLine = true,
+                textStyle = OpenCodeTextStyles.body.copy(color = colors.text),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = placeholder },
+            )
+        }
+    }
+}
+
+/**
  * One folder on the server, its path, the folders inside it, and Select. The title menu climbs to
  * any folder above it.
  */
@@ -560,7 +692,7 @@ fun FolderBrowserView(store: StoreOf<FolderBrowserFeature.State, FolderBrowserFe
     val selectFolderDescription = stringResource(R.string.session_folder_select_description)
     val pathDescription = stringResource(R.string.session_folder_path_description)
     LaunchedEffect(route) { store.send(FolderBrowserFeature.Action.FolderAppeared(route)) }
-    Column(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth().then(if (OpenCodeDesign.isIOS) Modifier.background(OpenCodeTheme.colors.groupedCanvas) else Modifier)) {
         var menuOpen by remember { mutableStateOf(false) }
         SheetTitleBar(
             title = directory?.let(FolderBrowserFeature::name) ?: stringResource(R.string.session_folder_title),
@@ -595,8 +727,12 @@ fun FolderBrowserView(store: StoreOf<FolderBrowserFeature.State, FolderBrowserFe
                 ) { Text(stringResource(R.string.session_folder_select), fontWeight = FontWeight.SemiBold) }
             },
         )
-        SearchField(filter, { filter = it })
-        if (directory != null) {
+        if (OpenCodeDesign.isIOS) {
+            IosSearchField(filter, { filter = it }, Modifier.padding(horizontal = OpenCodeGroupedMetrics.sideInset))
+        } else {
+            SearchField(filter, { filter = it })
+        }
+        if (!OpenCodeDesign.isIOS && directory != null) {
             Text(
                 directory,
                 style = OpenCodeTextStyles.footnote,
@@ -614,22 +750,28 @@ fun FolderBrowserView(store: StoreOf<FolderBrowserFeature.State, FolderBrowserFe
         Box(Modifier.fillMaxWidth().heightIn(min = 240.dp).weight(1f, fill = false)) {
             val loaded = (listing as? FolderBrowserFeature.Listing.Loaded)?.listing
             val folders = loaded?.folders?.let { visibleFolders(it, filter) }.orEmpty()
-            LazyColumn(Modifier.fillMaxWidth(), contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
-                items(folders, key = { it }) { folder ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable(role = Role.Button) {
-                                store.send(FolderBrowserFeature.Action.RoutesChanged(state.routes + FolderBrowserFeature.Route(folder)))
-                            }
-                            .heightIn(min = 48.dp)
-                            .padding(horizontal = 20.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        OpenCodeIcon(SFSymbol.Folder, contentDescription = null, size = 22.dp, tint = OpenCodeTheme.colors.accent)
-                        Text(FolderBrowserFeature.name(folder), style = OpenCodeTextStyles.body, color = OpenCodeTheme.colors.text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        OpenCodeIcon(SFSymbol.ChevronRight, contentDescription = null, size = 16.dp, tint = OpenCodeTheme.colors.tertiaryText)
+            if (OpenCodeDesign.isIOS) {
+                IosFolderList(folders, directory, pathDescription) { folder ->
+                    store.send(FolderBrowserFeature.Action.RoutesChanged(state.routes + FolderBrowserFeature.Route(folder)))
+                }
+            } else {
+                LazyColumn(Modifier.fillMaxWidth(), contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
+                    items(folders, key = { it }) { folder ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable(role = Role.Button) {
+                                    store.send(FolderBrowserFeature.Action.RoutesChanged(state.routes + FolderBrowserFeature.Route(folder)))
+                                }
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 20.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            OpenCodeIcon(SFSymbol.Folder, contentDescription = null, size = 22.dp, tint = OpenCodeTheme.colors.accent)
+                            Text(FolderBrowserFeature.name(folder), style = OpenCodeTextStyles.body, color = OpenCodeTheme.colors.text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            OpenCodeIcon(SFSymbol.ChevronRight, contentDescription = null, size = 16.dp, tint = OpenCodeTheme.colors.tertiaryText)
+                        }
                     }
                 }
             }
@@ -645,6 +787,53 @@ fun FolderBrowserView(store: StoreOf<FolderBrowserFeature.State, FolderBrowserFe
                 )
                 is FolderBrowserFeature.Listing.Loaded -> if (folders.isEmpty()) {
                     if (filter.isEmpty()) OpenCodeContentUnavailable(SFSymbol.Folder, stringResource(R.string.session_folder_empty_title), Modifier.fillMaxSize()) else SearchUnavailable(filter)
+                }
+            }
+        }
+    }
+}
+
+/** iOS's folder list: the path as a section header, then each folder on its inset grouped card. */
+@Composable
+private fun IosFolderList(folders: List<String>, directory: String?, pathDescription: String, onOpen: (String) -> Unit) {
+    LazyColumn(
+        Modifier.fillMaxWidth().padding(horizontal = OpenCodeGroupedMetrics.sideInset),
+        contentPadding = WindowInsets.navigationBars.asPaddingValues(),
+    ) {
+        item(key = "folders") {
+            Column {
+                if (directory != null) {
+                    Text(
+                        directory,
+                        style = OpenCodeTextStyles.footnote,
+                        color = OpenCodeTheme.colors.secondaryText,
+                        maxLines = 1,
+                        overflow = TextOverflow.StartEllipsis,
+                        modifier = Modifier
+                            .padding(start = OpenCodeGroupedMetrics.chromeInset, bottom = 7.dp)
+                            .semantics {
+                                heading()
+                                contentDescription = pathDescription
+                                stateDescription = directory
+                            },
+                    )
+                }
+                OpenCodeGroupedCard {
+                    folders.forEachIndexed { index, folder ->
+                        if (index > 0) OpenCodeGroupedDivider()
+                        OpenCodeGroupedRow(onClick = { onOpen(folder) }) {
+                            OpenCodeIcon(SFSymbol.Folder, contentDescription = null, size = 20.dp, tint = OpenCodeTheme.colors.accent)
+                            Text(
+                                FolderBrowserFeature.name(folder),
+                                style = OpenCodeTextStyles.body,
+                                color = OpenCodeTheme.colors.text,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            OpenCodeDisclosureChevron()
+                        }
+                    }
                 }
             }
         }
@@ -672,13 +861,19 @@ private fun SheetTitleBar(
     onTitleClick: (() -> Unit)? = null,
     titleMenu: @Composable () -> Unit = {},
 ) {
-    Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp)) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            // iOS's inline navigation bar is 44; the desktop bar carries the sheet's inset.
+            .heightIn(min = OpenCodeDesign.pick(56.dp, 44.dp))
+            .padding(horizontal = 8.dp),
+    ) {
         Box(Modifier.align(Alignment.CenterStart)) { leading() }
         Box(Modifier.align(Alignment.Center).padding(horizontal = 96.dp)) {
             Row(
                 Modifier
                     .then(if (onTitleClick != null) Modifier.clickable(role = Role.DropdownList, onClick = onTitleClick) else Modifier)
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = OpenCodeDesign.pick(48.dp, 44.dp))
                     .padding(horizontal = 8.dp)
                     .semantics { heading() },
                 verticalAlignment = Alignment.CenterVertically,

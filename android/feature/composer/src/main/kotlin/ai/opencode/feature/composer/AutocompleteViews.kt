@@ -7,6 +7,7 @@ import ai.opencode.core.motion.MotionTunables
 import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeColors
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -497,8 +498,8 @@ private fun AutocompleteRow(
 ) {
     val highlight = if (isDark) Color.White.copy(alpha = 0.11f) else Color.Black.copy(alpha = 0.07f)
     val background = if (isHighlighted) highlight else Color.Transparent
-    // iOS's highlight: `cornerRadius - padding` corners, 16 at rest.
-    val highlightShape = RoundedCornerShape(min(ComposerAutocompleteTunables.rowHeight / 2, 16.0).dp)
+    // iOS's highlight: `cornerRadius - padding` corners, 16 at rest (the Android design's is square).
+    val highlightShape = RoundedCornerShape(OpenCodeDesign.pick(0.0, min(ComposerAutocompleteTunables.rowHeight / 2, 16.0)).dp)
     val activatable = item.isSelectable && isActive
     val label = item.accessibilityLabel
     Box(

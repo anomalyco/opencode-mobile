@@ -10,6 +10,7 @@ import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.motion.MotionReduce
 import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.motion.transitionBlurEffect
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeTextStyles
@@ -137,8 +138,8 @@ object RequestDockMetrics {
     val scrollFloor: Dp = 64.dp
     /** One edge for the caption, the question, the marks, and the bands. */
     val edge: Dp = 20.dp
-    /** The composer's surface, which the panel shares (iOS 28). */
-    val cornerRadius: Dp = 28.dp
+    /** The composer's surface, which the panel shares (Android 12, iOS 28). */
+    val cornerRadius: Dp get() = OpenCodeDesign.pick(12.dp, 28.dp)
     /** × is a circle centred on the glass's top-trailing corner arc, so its edge runs concentric with the glass's corner. */
     val closeSize: Dp = 34.dp
     /** The header row's inset from the top. */
@@ -581,15 +582,23 @@ private class DockScope(
                 .testTag("request-dismiss"),
             contentAlignment = Alignment.Center,
         ) {
-            // iOS's close: a 34 dp disc on tertiarySystemFill, concentric with the glass's corner.
-            Box(
-                Modifier
-                    .size(RequestDockMetrics.closeSize)
-                    .clip(CircleShape)
-                    .background(OpenCodeTheme.colors.fieldFill),
-                contentAlignment = Alignment.Center,
-            ) {
-                OpenCodeIcon(SFSymbol.Xmark, contentDescription = null, size = 16.dp, tint = colors.secondaryText)
+            if (OpenCodeDesign.isIOS) {
+                // iOS's close: a 34 dp disc on tertiarySystemFill, concentric with the glass's corner.
+                Box(
+                    Modifier
+                        .size(RequestDockMetrics.closeSize)
+                        .clip(CircleShape)
+                        .background(OpenCodeTheme.colors.fieldFill),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    OpenCodeIcon(SFSymbol.Xmark, contentDescription = null, size = 16.dp, tint = colors.secondaryText)
+                }
+            } else {
+                // The desktop's ghost icon button: a bare glyph at rest (a filled square read as a
+                // second, heavier control beside the counter); the press ripple shows its target.
+                Box(Modifier.size(RequestDockMetrics.closeSize), contentAlignment = Alignment.Center) {
+                    OpenCodeIcon(SFSymbol.Xmark, contentDescription = null, size = 16.dp, tint = colors.secondaryText)
+                }
             }
         }
     }

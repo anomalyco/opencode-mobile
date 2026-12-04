@@ -2,6 +2,8 @@ package ai.opencode.feature.voice
 
 import ai.opencode.core.motion.MotionFrameAction
 import ai.opencode.core.store.StoreOf
+import ai.opencode.core.ui.AppDesign
+import ai.opencode.core.ui.OpenCodeDesign
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
@@ -217,13 +219,16 @@ class FloatingCallStageTests {
 
     // MARK: Geometry
 
-    private val geometry = FloatingCallStageGeometry(
+    /** Built per use, so its defaults (the card and sheet radii) read the current design. */
+    private fun stageGeometry() = FloatingCallStageGeometry(
         screen = Size(440f, 956f),
         rest = frameOf(440 - 18 - 64, 800 - 64, 64, 64),
         low = 800.0,
         card = Size(416f, 440f),
         fullTop = 70.0,
     )
+
+    private val geometry = stageGeometry()
 
     @Test fun theShapeIsTheOrbTheCardAndTheSheet() {
         assertSameRect(geometry.rest, geometry.frame(0.0))
@@ -282,11 +287,25 @@ class FloatingCallStageTests {
     @Test fun cornersRoundAsTheOrbThenSquareAtTheSheetsFoot() {
         val orb = geometry.radii(geometry.frame(0.0))
         assertTrue(orb.top == 32.0 && orb.bottom == 32.0)
-        // The design system's sheet radius here.
+        // The design system's sheet radius here: the desktop's 16.
         val card = geometry.radii(geometry.frame(1.0))
-        assertTrue(card.top == 34.0 && card.bottom == 34.0)
+        assertTrue(card.top == 16.0 && card.bottom == 16.0)
         val sheet = geometry.radii(geometry.frame(2.0))
-        assertTrue(sheet.top == 34.0 && sheet.bottom == 0.0)
+        assertTrue(sheet.top == 16.0 && sheet.bottom == 0.0)
+    }
+
+    @Test fun cornersFollowTheIosDesignsSheetRadius() {
+        OpenCodeDesign.current = AppDesign.IOS
+        try {
+            // The card and sheet take the iOS sheet's 34 while the foot still squares.
+            val ios = stageGeometry()
+            val card = ios.radii(ios.frame(1.0))
+            assertTrue(card.top == 34.0 && card.bottom == 34.0)
+            val sheet = ios.radii(ios.frame(2.0))
+            assertTrue(sheet.top == 34.0 && sheet.bottom == 0.0)
+        } finally {
+            OpenCodeDesign.current = AppDesign.Android
+        }
     }
 
     @Test fun theBloomFillsTheOrbThenSettlesAtTheTop() {

@@ -1,5 +1,6 @@
 package ai.opencode.feature.composer
 
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.glassRim
@@ -11,8 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 /**
- * iOS's menu: a 20 dp glass rounded rect (no grey outline) instead of Material's small surface.
- * The popup's placement, motion, dismissal and semantics stay Material's.
+ * A menu hanging off a composer control. Android design: Material's own menu surface. iOS design: a
+ * 20 dp glass rounded rect (no grey outline) instead of Material's small surface. The popup's
+ * placement, motion, dismissal and semantics stay Material's in both.
  */
 @Composable
 internal fun ComposerMenuPopup(
@@ -21,6 +23,15 @@ internal fun ComposerMenuPopup(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (!OpenCodeDesign.isIOS) {
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = onDismissRequest,
+            modifier = modifier,
+            content = content,
+        )
+        return
+    }
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,

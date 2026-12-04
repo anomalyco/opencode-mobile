@@ -1,6 +1,7 @@
 package ai.opencode.feature.session
 
 import ai.opencode.core.ui.AccessibilityFocusTarget
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeIconSize
 import ai.opencode.core.ui.OpenCodeSurfaces
@@ -115,8 +116,9 @@ internal fun MenuItem(label: String, symbol: SFSymbol, modifier: Modifier = Modi
 }
 
 /**
- * iOS's menu: a 20 dp glass rounded rect (no grey outline) instead of Material's small surface.
- * The popup's placement, motion, dismissal and semantics stay Material's.
+ * A menu hanging off a session control. Android design: Material's own menu surface. iOS design: a
+ * 20 dp glass rounded rect (no grey outline) instead of Material's small surface. The popup's
+ * placement, motion, dismissal and semantics stay Material's in both.
  */
 @Composable
 internal fun SessionMenuPopup(
@@ -126,6 +128,16 @@ internal fun SessionMenuPopup(
     properties: PopupProperties = PopupProperties(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (!OpenCodeDesign.isIOS) {
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = onDismissRequest,
+            modifier = modifier,
+            properties = properties,
+            content = content,
+        )
+        return
+    }
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
