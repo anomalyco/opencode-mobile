@@ -5,6 +5,7 @@ import ai.opencode.core.dependencies.DependencyKey
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.strings.localized
 import ai.opencode.core.tuning.Tunable
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.model.AgentFileReference
 import ai.opencode.server.model.OpenCodeImageAttachment
@@ -29,21 +30,21 @@ object TranscriptMetrics {
     val compact: Dp = 4.dp
     val clustered: Dp = 8.dp
     /** `transcript.bubble.verticalPadding` default. */
-    val bubbleVertical: Dp = 10.dp
+    val bubbleVertical: Dp get() = OpenCodeDesign.pick(8.dp, 10.dp)
     val standard: Dp = 12.dp
     /** `transcript.row.contentGutter` default. */
     val contentGutter: Dp = 16.dp
     val turn: Dp = 20.dp
 
     /** `transcript.bubble.cornerRadius` default. */
-    val bubbleCornerRadius: Dp = 18.dp
+    val bubbleCornerRadius: Dp get() = OpenCodeDesign.pick(10.dp, 18.dp)
     /** Content surfaces: code, tables, cards, and images (`transcript.card.cornerRadius` default). */
-    val cardCornerRadius: Dp = 14.dp
+    val cardCornerRadius: Dp get() = OpenCodeDesign.pick(8.dp, 14.dp)
     /** Controls inside sheets and cards: choices and fields. */
-    val controlCornerRadius: Dp = 10.dp
+    val controlCornerRadius: Dp get() = OpenCodeDesign.pick(6.dp, 10.dp)
 
     /** `transcript.bubble.maxFraction` default. */
-    const val maximumUserBubbleFraction: Float = 0.78f
+    val maximumUserBubbleFraction: Float get() = OpenCodeDesign.pick(0.82f, 0.78f)
 
     /** The widest the transcript and composer grow, gutters included (tablets centre at it). */
     val readableColumnWidth: Dp = 720.dp

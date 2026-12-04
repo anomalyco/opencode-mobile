@@ -6,6 +6,7 @@ import ai.opencode.core.tuning.TunableChoice
 import ai.opencode.core.tuning.TuningPreset
 import ai.opencode.core.tuning.TuningPresets
 import ai.opencode.core.tuning.TuningStore
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.feature.media.AgentImageTunables
 import ai.opencode.feature.transcript.markdown.ui.SessionLinkTunables
 import ai.opencode.feature.transcript.markdown.ui.TextRevealTunables
@@ -17,10 +18,11 @@ import androidx.compose.ui.unit.dp
 
 /**
  * The transcript's layout and motion tunables (iOS `TranscriptTunables`, Developer Mode →
- * Tuning Panel → Transcript). Same keys, labels, defaults, ranges and steps as iOS; the
- * declarations live in [Knobs] and each value reads live through its getter, so call sites read
- * plain numbers. Motion parameters are captured when each motion begins, so dragging a slider
- * mid-animation never causes a jump. Points port 1:1 to dp/sp.
+ * Tuning Panel → Transcript). Same keys, labels, ranges and steps as iOS; each default is the
+ * desktop's in the Android design and iOS's in the iOS design. The declarations live in [Knobs]
+ * and each value reads live through its getter, so call sites read plain numbers. Motion
+ * parameters are captured when each motion begins, so dragging a slider mid-animation never
+ * causes a jump. Points port 1:1 to dp/sp.
  */
 object TranscriptTunables {
     /** The Tuning Panel sections it registers (the key segment after the group), in order (iOS `sectionTitles`). */
@@ -49,20 +51,20 @@ object TranscriptTunables {
         val turnHalf = Tunable("transcript.row.turnHalf", "Turn half-gap", default = 12f, range = 4.0..28.0, step = 1.0)
         val sectionHalf = Tunable("transcript.row.sectionHalf", "Section rule half-gap", default = 16f, range = 6.0..36.0, step = 1.0)
         val contentGutter = Tunable("transcript.row.contentGutter", "Horizontal gutter", default = 16f, range = 8.0..32.0, step = 1.0)
-        val bubbleVertical = Tunable("transcript.bubble.verticalPadding", "Bubble vertical padding", default = 10f, range = 6.0..20.0, step = 1.0)
-        val bubbleCornerRadius = Tunable("transcript.bubble.cornerRadius", "Bubble corner radius", default = 18f, range = 8.0..28.0, step = 1.0)
-        val bubbleMaxFraction = Tunable("transcript.bubble.maxFraction", "Bubble max width", default = 0.78f, range = 0.55..0.95, step = 0.01)
-        val cardCornerRadius = Tunable("transcript.card.cornerRadius", "Card corner radius", default = 14f, range = 6.0..24.0, step = 1.0)
+        val bubbleVertical = Tunable("transcript.bubble.verticalPadding", "Bubble vertical padding", default = 8f, range = 6.0..20.0, step = 1.0)
+        val bubbleCornerRadius = Tunable("transcript.bubble.cornerRadius", "Bubble corner radius", default = 10f, range = 8.0..28.0, step = 1.0)
+        val bubbleMaxFraction = Tunable("transcript.bubble.maxFraction", "Bubble max width", default = 0.82f, range = 0.55..0.95, step = 0.01)
+        val cardCornerRadius = Tunable("transcript.card.cornerRadius", "Card corner radius", default = 8f, range = 6.0..24.0, step = 1.0)
 
         // Typography
-        val bodySize = Tunable("transcript.typography.bodySize", "Body size (pt)", default = 17f, range = 14.0..20.0, step = 0.5)
+        val bodySize = Tunable("transcript.typography.bodySize", "Body size (pt)", default = 15f, range = 14.0..20.0, step = 0.5)
         val bodyLeading = Tunable("transcript.typography.bodyLeading", "Body leading (pt)", default = 4.5f, range = 0.0..8.0, step = 0.5)
         val bodyTone = Tunable("transcript.typography.bodyTone", "Body tone", default = 0.92, range = 0.75..1.0, step = 0.01)
-        val h1Size = Tunable("transcript.typography.h1Size", "H1 size (pt)", default = 22f, range = 18.0..28.0, step = 1.0)
-        val h2Size = Tunable("transcript.typography.h2Size", "H2 size (pt)", default = 20f, range = 16.0..24.0, step = 1.0)
-        val h3Size = Tunable("transcript.typography.h3Size", "H3 size (pt)", default = 18f, range = 12.0..20.0, step = 0.5)
+        val h1Size = Tunable("transcript.typography.h1Size", "H1 size (pt)", default = 19f, range = 18.0..28.0, step = 1.0)
+        val h2Size = Tunable("transcript.typography.h2Size", "H2 size (pt)", default = 17f, range = 16.0..24.0, step = 1.0)
+        val h3Size = Tunable("transcript.typography.h3Size", "H3 size (pt)", default = 15f, range = 12.0..20.0, step = 0.5)
         val h3Weight = Tunable("transcript.typography.h3Weight", "H3 weight", default = TranscriptFontWeight.Bold)
-        val metaSize = Tunable("transcript.typography.metaSize", "Used N & Working size (pt)", default = 17f, range = 11.0..17.0, step = 0.5)
+        val metaSize = Tunable("transcript.typography.metaSize", "Used N & Working size (pt)", default = 14f, range = 11.0..17.0, step = 0.5)
         val listNumSize = Tunable("transcript.typography.listNumSize", "List number size (pt)", default = 13f, range = 11.0..17.0, step = 0.5)
         val codeLeading = Tunable("transcript.typography.codeLeading", "Code leading (pt)", default = 3f, range = 0.0..6.0, step = 0.5)
         /** `0` inherits `flowHalf * 2`; any positive value is used directly. */
@@ -89,20 +91,20 @@ object TranscriptTunables {
     val turnHalf: Float get() = Knobs.turnHalf.value
     val sectionHalf: Float get() = Knobs.sectionHalf.value
     val contentGutter: Float get() = Knobs.contentGutter.value
-    val bubbleVertical: Float get() = Knobs.bubbleVertical.value
-    val bubbleCornerRadius: Float get() = Knobs.bubbleCornerRadius.value
-    val bubbleMaxFraction: Float get() = Knobs.bubbleMaxFraction.value
-    val cardCornerRadius: Float get() = Knobs.cardCornerRadius.value
+    val bubbleVertical: Float get() = Knobs.bubbleVertical.designValue(10f)
+    val bubbleCornerRadius: Float get() = Knobs.bubbleCornerRadius.designValue(18f)
+    val bubbleMaxFraction: Float get() = Knobs.bubbleMaxFraction.designValue(0.78f)
+    val cardCornerRadius: Float get() = Knobs.cardCornerRadius.designValue(14f)
 
     // Typography
-    val bodySize: Float get() = Knobs.bodySize.value
+    val bodySize: Float get() = Knobs.bodySize.designValue(17f)
     val bodyLeading: Float get() = Knobs.bodyLeading.value
     val bodyTone: Double get() = Knobs.bodyTone.value
-    val h1Size: Float get() = Knobs.h1Size.value
-    val h2Size: Float get() = Knobs.h2Size.value
-    val h3Size: Float get() = Knobs.h3Size.value
+    val h1Size: Float get() = Knobs.h1Size.designValue(22f)
+    val h2Size: Float get() = Knobs.h2Size.designValue(20f)
+    val h3Size: Float get() = Knobs.h3Size.designValue(18f)
     val h3Weight: FontWeight get() = Knobs.h3Weight.value.weight
-    val metaSize: Float get() = Knobs.metaSize.value
+    val metaSize: Float get() = Knobs.metaSize.designValue(17f)
     val listNumSize: Float get() = Knobs.listNumSize.value
     val codeLeading: Float get() = Knobs.codeLeading.value
 
@@ -240,6 +242,13 @@ object TranscriptTunables {
         )
     }
 }
+
+/**
+ * A knob's live value, or [ios] in the iOS design while the knob still sits at its Android
+ * default (a tuned value wins in both designs).
+ */
+private fun Tunable<Float>.designValue(ios: Float): Float =
+    if (OpenCodeDesign.isIOS && value == defaultValue) ios else value
 
 /** iOS `DrawerFontWeight` as the H3 weight tunable holds it (same raw values). */
 enum class TranscriptFontWeight(override val rawValue: String, val weight: FontWeight) : TunableChoice {

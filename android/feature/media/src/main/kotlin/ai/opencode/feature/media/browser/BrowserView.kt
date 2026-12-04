@@ -1,6 +1,7 @@
 package ai.opencode.feature.media
 
 import ai.opencode.core.R as CoreR
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeRadius
 import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.dependencies.dependency
@@ -37,6 +38,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -193,21 +195,44 @@ fun BrowserPage(
                 .background(Brush.verticalGradient(0f to surface, 0.5f to surface.copy(alpha = 0.85f), 1f to surface.copy(alpha = 0f)))
                 .clearAndSetSemantics {},
         )
-        // Where the drawer button sits on the session: back to it, a glass circle.
-        Box(
-            Modifier
-                .windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets.statusBars))
-                .padding(start = 12.dp, top = TranscriptMetrics.clustered)
-                .size(BrowserMetrics.controlSize)
-                .openCodeGlass(OpenCodeShape.circle)
-                .clip(OpenCodeShape.circle)
-                .clickable(role = Role.Button, onClick = ::close)
-                .openCodeTapTarget()
-                .semantics { contentDescription = backToSessionDescription }
-                .testTag("browser-pop"),
-            contentAlignment = Alignment.Center,
-        ) {
-            OpenCodeIcon("chevron.backward", contentDescription = null, tint = OpenCodeTheme.colors.text)
+        // Where the drawer button sits on the session: back to it.
+        if (OpenCodeDesign.isIOS) {
+            // A glass circle.
+            Box(
+                Modifier
+                    .windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets.statusBars))
+                    .padding(start = 12.dp, top = TranscriptMetrics.clustered)
+                    .size(BrowserMetrics.controlSize)
+                    .openCodeGlass(OpenCodeShape.circle)
+                    .clip(OpenCodeShape.circle)
+                    .clickable(role = Role.Button, onClick = ::close)
+                    .openCodeTapTarget()
+                    .semantics { contentDescription = backToSessionDescription }
+                    .testTag("browser-pop"),
+                contentAlignment = Alignment.Center,
+            ) {
+                OpenCodeIcon("chevron.backward", contentDescription = null, tint = OpenCodeTheme.colors.text)
+            }
+        } else {
+            Surface(
+                onClick = ::close,
+                shape = RoundedCornerShape(OpenCodeRadius.card),
+                contentColor = OpenCodeTheme.colors.text,
+                // The desktop floating surface: flat fill, hairline ring.
+                color = OpenCodeSurfaces.color,
+                border = OpenCodeSurfaces.border,
+                shadowElevation = OpenCodeSurfaces.raisedShadow,
+                modifier = Modifier
+                    .windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets.statusBars))
+                    .padding(start = 12.dp, top = TranscriptMetrics.clustered)
+                    .size(BrowserMetrics.controlSize)
+                    .semantics { contentDescription = backToSessionDescription }
+                    .testTag("browser-pop"),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    OpenCodeIcon("chevron.backward", contentDescription = null)
+                }
+            }
         }
         // The bar and Ask rise with the keyboard; the page stays put beneath.
         Column(
@@ -276,47 +301,85 @@ private fun Bar(store: StoreOf<BrowserFeature.State, BrowserFeature.Action>, pag
     val cancelDescription = stringResource(CoreR.string.common_cancel)
     val askDescription = stringResource(R.string.media_browser_ask_description)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(
-            Modifier
-                .weight(1f)
-                .height(BrowserMetrics.barHeight)
-                .openCodeGlass(OpenCodeShape.capsule)
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BarButton("chevron.left", stringResource(CoreR.string.common_back), "browser-back", page?.canGoBack == true) {
-                store.send(BrowserFeature.Action.BackTapped)
+        if (OpenCodeDesign.isIOS) {
+            Row(
+                Modifier
+                    .weight(1f)
+                    .height(BrowserMetrics.barHeight)
+                    .openCodeGlass(OpenCodeShape.capsule)
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BarButtons(store, page)
             }
-            BarButton("chevron.right", stringResource(R.string.media_browser_forward_description), "browser-forward", page?.canGoForward == true) {
-                store.send(BrowserFeature.Action.ForwardTapped)
-            }
-            Address(page, onTap = { store.send(BrowserFeature.Action.AddressTapped) }, Modifier.weight(1f))
-            if (page != null) {
-                // The system's share sheet, presented by the button itself.
-                BarButton("square.and.arrow.up", stringResource(CoreR.string.common_share), "browser-share", enabled = true) {
-                    dependency(LinkShareSheet).present(page.url)
-                }
-                BarButton("safari", stringResource(R.string.media_browser_open_in_browser_description), "browser-safari", enabled = true) {
-                    store.send(BrowserFeature.Action.SafariTapped)
+        } else {
+            Surface(
+                shape = OpenCodeShape.control,
+                // The desktop floating surface: flat fill, hairline ring.
+                color = OpenCodeSurfaces.color,
+                border = OpenCodeSurfaces.border,
+                shadowElevation = OpenCodeSurfaces.raisedShadow,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(BrowserMetrics.barHeight),
+            ) {
+                Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    BarButtons(store, page)
                 }
             }
         }
-        Box(
-            Modifier
-                .size(BrowserMetrics.barHeight)
-                .openCodeGlass(OpenCodeShape.circle)
-                .clip(OpenCodeShape.circle)
-                .clickable(role = Role.Button) { store.send(if (isAsking) BrowserFeature.Action.AskDismissed else BrowserFeature.Action.AskTapped) }
-                .openCodeTapTarget()
-                .semantics { contentDescription = if (isAsking) cancelDescription else askDescription }
-                .testTag("browser-ask"),
-            contentAlignment = Alignment.Center,
-        ) {
+        val ask: @Composable () -> Unit = {
             Crossfade(isAsking, Modifier.fillMaxSize(), animationSpec = tween((Motion.fadeStandard * 1000).toInt()), label = "browser-ask") { asking ->
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     OpenCodeIcon(if (asking) "xmark" else "text.bubble", contentDescription = null, tint = OpenCodeTheme.colors.text)
                 }
             }
+        }
+        if (OpenCodeDesign.isIOS) {
+            Box(
+                Modifier
+                    .size(BrowserMetrics.barHeight)
+                    .openCodeGlass(OpenCodeShape.circle)
+                    .clip(OpenCodeShape.circle)
+                    .clickable(role = Role.Button) { store.send(if (isAsking) BrowserFeature.Action.AskDismissed else BrowserFeature.Action.AskTapped) }
+                    .openCodeTapTarget()
+                    .semantics { contentDescription = if (isAsking) cancelDescription else askDescription }
+                    .testTag("browser-ask"),
+                contentAlignment = Alignment.Center,
+            ) { ask() }
+        } else {
+            Surface(
+                onClick = { store.send(if (isAsking) BrowserFeature.Action.AskDismissed else BrowserFeature.Action.AskTapped) },
+                shape = RoundedCornerShape(OpenCodeRadius.card),
+                // The desktop floating surface: flat fill, hairline ring.
+                color = OpenCodeSurfaces.color,
+                border = OpenCodeSurfaces.border,
+                shadowElevation = OpenCodeSurfaces.raisedShadow,
+                modifier = Modifier
+                    .size(BrowserMetrics.barHeight)
+                    .semantics { contentDescription = if (isAsking) cancelDescription else askDescription }
+                    .testTag("browser-ask"),
+            ) { ask() }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.BarButtons(store: StoreOf<BrowserFeature.State, BrowserFeature.Action>, page: BrowserFeature.State.Snapshot?) {
+    BarButton("chevron.left", stringResource(CoreR.string.common_back), "browser-back", page?.canGoBack == true) {
+        store.send(BrowserFeature.Action.BackTapped)
+    }
+    BarButton("chevron.right", stringResource(R.string.media_browser_forward_description), "browser-forward", page?.canGoForward == true) {
+        store.send(BrowserFeature.Action.ForwardTapped)
+    }
+    Address(page, onTap = { store.send(BrowserFeature.Action.AddressTapped) }, Modifier.weight(1f))
+    if (page != null) {
+        // The system's share sheet, presented by the button itself.
+        BarButton("square.and.arrow.up", stringResource(CoreR.string.common_share), "browser-share", enabled = true) {
+            dependency(LinkShareSheet).present(page.url)
+        }
+        BarButton("safari", stringResource(R.string.media_browser_open_in_browser_description), "browser-safari", enabled = true) {
+            store.send(BrowserFeature.Action.SafariTapped)
         }
     }
 }
@@ -385,66 +448,89 @@ private fun AskComposer(
     onSend: () -> Unit,
 ) {
     val focus = remember { FocusRequester() }
-    val canSend = page.canSendAsk
     fun send() {
         if (!store.state.canSendAsk) return
         onSend()
         store.send(BrowserFeature.Action.AskSent)
     }
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = BrowserMetrics.barHeight)
-            .openCodeGlass(RoundedCornerShape(BrowserMetrics.barHeight / 2)),
-    ) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            TextField(
-                value = page.askDraft,
-                onValueChange = { text ->
-                    // A multi-line field's Send key types a newline: that's Send.
-                    if (text == page.askDraft + "\n") {
-                        send()
-                    } else if (store.state.isOpen) {
-                        store.send(BrowserFeature.Action.AskDraftChanged(text))
-                    }
-                },
-                placeholder = { Text(stringResource(R.string.media_browser_ask_placeholder)) },
-                maxLines = 5,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { send() }),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-                    focusedIndicatorColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-                    unfocusedIndicatorColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-                ),
-                modifier = Modifier
-                    .weight(1f)
-                    .focusRequester(focus)
-                    .testTag("browser-ask-field"),
-            )
-            val colors = OpenCodeTheme.colors
-            val sendDescription = stringResource(CoreR.string.common_send)
+    if (OpenCodeDesign.isIOS) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = BrowserMetrics.barHeight)
+                .openCodeGlass(RoundedCornerShape(BrowserMetrics.barHeight / 2)),
+        ) {
+            AskComposerContent(store, page, focus, ::send)
+        }
+    } else {
+        Surface(
+            shape = RoundedCornerShape(OpenCodeRadius.panel),
+            // The desktop floating surface: flat fill, hairline ring.
+            color = OpenCodeSurfaces.color,
+            border = OpenCodeSurfaces.border,
+            shadowElevation = OpenCodeSurfaces.raisedShadow,
+            modifier = Modifier.fillMaxWidth().heightIn(min = BrowserMetrics.barHeight),
+        ) {
+            AskComposerContent(store, page, focus, ::send)
+        }
+    }
+}
+
+@Composable
+private fun AskComposerContent(
+    store: StoreOf<BrowserFeature.State, BrowserFeature.Action>,
+    page: BrowserFeature.State.Snapshot,
+    focus: FocusRequester,
+    send: () -> Unit,
+) {
+    val canSend = page.canSendAsk
+    Row(verticalAlignment = Alignment.Bottom) {
+        TextField(
+            value = page.askDraft,
+            onValueChange = { text ->
+                // A multi-line field's Send key types a newline: that's Send.
+                if (text == page.askDraft + "\n") {
+                    send()
+                } else if (store.state.isOpen) {
+                    store.send(BrowserFeature.Action.AskDraftChanged(text))
+                }
+            },
+            placeholder = { Text(stringResource(R.string.media_browser_ask_placeholder)) },
+            maxLines = 5,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+            keyboardActions = KeyboardActions(onSend = { send() }),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f),
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f),
+                focusedIndicatorColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f),
+                unfocusedIndicatorColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f),
+            ),
+            modifier = Modifier
+                .weight(1f)
+                .focusRequester(focus)
+                .testTag("browser-ask-field"),
+        )
+        val colors = OpenCodeTheme.colors
+        val sendDescription = stringResource(CoreR.string.common_send)
+        Box(
+            Modifier
+                .padding(end = 2.dp, bottom = 4.dp)
+                .clickable(enabled = canSend, role = Role.Button, onClick = send)
+                .openCodeTapTarget(BrowserMetrics.controlSize)
+                .semantics { contentDescription = sendDescription }
+                .testTag("browser-ask-send"),
+            contentAlignment = Alignment.Center,
+        ) {
             Box(
                 Modifier
-                    .padding(end = 2.dp, bottom = 4.dp)
-                    .clickable(enabled = canSend, role = Role.Button, onClick = ::send)
-                    .openCodeTapTarget(BrowserMetrics.controlSize)
-                    .semantics { contentDescription = sendDescription }
-                    .testTag("browser-ask-send"),
+                    .size(34.dp)
+                    .background(
+                        if (canSend) colors.text else colors.secondaryText.copy(alpha = colors.secondaryText.alpha * 0.4f),
+                        CircleShape,
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
-                Box(
-                    Modifier
-                        .size(34.dp)
-                        .background(
-                            if (canSend) colors.text else colors.secondaryText.copy(alpha = colors.secondaryText.alpha * 0.4f),
-                            CircleShape,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    OpenCodeIcon("arrow.up", contentDescription = null, tint = colors.canvas)
-                }
+                OpenCodeIcon("arrow.up", contentDescription = null, tint = colors.canvas)
             }
         }
     }
