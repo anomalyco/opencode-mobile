@@ -6,6 +6,7 @@ import ai.opencode.core.sharing.SharedStore
 import ai.opencode.core.sharing.TranscriptVerbosity
 import ai.opencode.core.store.TestStore
 import ai.opencode.core.testing.TestIsolationRule
+import ai.opencode.core.ui.AppDesign
 import ai.opencode.core.ui.AppTheme
 import ai.opencode.core.ui.AppearanceColorScheme
 import ai.opencode.core.ui.ThemeSharedKeys
@@ -63,6 +64,34 @@ class ThemePaletteTests {
         assertEquals(TranscriptVerbosity.Low, shared.get(SharedKeys.transcriptVerbosity))
         store.send(HomeSettingsFeature.Action.TranscriptVerbosityChanged(TranscriptVerbosity.High))
         assertEquals(TranscriptVerbosity.High, shared.get(SharedKeys.transcriptVerbosity))
+        store.finish()
+    }
+
+    @Test fun designSelectedPicksThatDesignsDefaultTheme() = runTest {
+        val recordedHaptics = HapticsRecorder()
+        val shared = SettingsTestShared()
+        val store = TestStore(HomeSettingsFeature.State(), HomeSettingsFeature(), this) {
+            this[SharedStore] = shared.store
+            this[HapticsClient] = recordedHaptics.client
+        }
+        shared.set(ThemeSharedKeys.appDesign, AppDesign.Android)
+        shared.set(ThemeSharedKeys.appTheme, AppTheme.OpenCode)
+
+        store.send(HomeSettingsFeature.Action.DesignSelected(AppDesign.IOS))
+        assertEquals(AppDesign.IOS, shared.get(ThemeSharedKeys.appDesign))
+        assertEquals(AppTheme.System, shared.get(ThemeSharedKeys.appTheme))
+        assertEquals(listOf("selection"), recordedHaptics.value)
+
+        store.send(HomeSettingsFeature.Action.DesignSelected(AppDesign.Android))
+        assertEquals(AppDesign.Android, shared.get(ThemeSharedKeys.appDesign))
+        assertEquals(AppTheme.OpenCode, shared.get(ThemeSharedKeys.appTheme))
+        assertEquals(listOf("selection", "selection"), recordedHaptics.value)
+
+        // Sending the same design is a quiet no-op, keeping the theme the person picked.
+        shared.set(ThemeSharedKeys.appTheme, AppTheme.TokyoNight)
+        store.send(HomeSettingsFeature.Action.DesignSelected(AppDesign.Android))
+        assertEquals(AppTheme.TokyoNight, shared.get(ThemeSharedKeys.appTheme))
+        assertEquals(listOf("selection", "selection"), recordedHaptics.value)
         store.finish()
     }
 }

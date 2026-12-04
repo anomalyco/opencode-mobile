@@ -21,6 +21,7 @@ import ai.opencode.core.sound.soundEffectsVolume
 import ai.opencode.core.store.Effect
 import ai.opencode.core.store.Reduced
 import ai.opencode.core.store.Reducer
+import ai.opencode.core.ui.AppDesign
 import ai.opencode.core.ui.AppTheme
 import ai.opencode.core.ui.AppearanceColorScheme
 import ai.opencode.core.ui.ThemeSharedKeys
@@ -83,6 +84,8 @@ class HomeSettingsFeature : Reducer<HomeSettingsFeature.State, HomeSettingsFeatu
         data class VerifiedVoiceKeyFingerprintChanged(val fingerprint: String?) : Action
         data class AppThemeChanged(val theme: AppTheme) : Action
         data class AppearanceColorSchemeChanged(val scheme: AppearanceColorScheme) : Action
+        /** Settings › Appearance › Design: the app's look, with that design's default palette. */
+        data class DesignSelected(val design: AppDesign) : Action
         /** Settings › Language: null follows the system. */
         data class AppLanguageChanged(val locale: Locale?) : Action
         data class ReturnKeySendsChanged(val on: Boolean) : Action
@@ -216,6 +219,19 @@ class HomeSettingsFeature : Reducer<HomeSettingsFeature.State, HomeSettingsFeatu
                 if (setShared(ThemeSharedKeys.appTheme, action.theme)) haptics.play(Haptic.selection)
             is Action.AppearanceColorSchemeChanged ->
                 if (setShared(ThemeSharedKeys.appearanceColorScheme, action.scheme)) haptics.play(Haptic.selection)
+            is Action.DesignSelected -> {
+                if (shared(ThemeSharedKeys.appDesign).value == action.design) return Reduced(state)
+                // The theme first: OpenCodeAppTheme recreates the window the moment the design changes.
+                setShared(
+                    ThemeSharedKeys.appTheme,
+                    when (action.design) {
+                        AppDesign.Android -> AppTheme.OpenCode
+                        AppDesign.IOS -> AppTheme.System
+                    },
+                )
+                setShared(ThemeSharedKeys.appDesign, action.design)
+                haptics.play(Haptic.selection)
+            }
             is Action.AppLanguageChanged -> {
                 val client = appLanguage
                 if (client.current() == action.locale) return Reduced(state)

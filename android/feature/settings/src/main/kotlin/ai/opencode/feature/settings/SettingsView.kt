@@ -11,6 +11,7 @@ import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.store.StoreOf
 import ai.opencode.core.store.observe
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeLargeTopBar
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
@@ -26,6 +27,7 @@ import ai.opencode.feature.settings.connection.ConnectionCard
 import ai.opencode.feature.settings.connection.ServerPage
 import ai.opencode.feature.settings.serverdetails.ServerDetailsPage
 import ai.opencode.feature.settings.ui.LocalSettingsRowLeadingWidth
+import ai.opencode.feature.settings.ui.SettingsGroupMetrics
 import ai.opencode.feature.settings.whatsnew.WhatsNewDetailPage
 import ai.opencode.feature.settings.whatsnew.WhatsNewListPage
 import ai.opencode.feature.settings.whatsnew.WhatsNewSmallerListPage
@@ -159,10 +161,12 @@ private fun SettingsPageContent(store: SettingsStore, page: SettingsPage) {
 }
 
 /**
- * One Settings page's chrome: a Back chevron and a centred inline title, as iOS's navigation bar;
- * the Settings root may keep a large title. A page that draws its own title ([drawsOwnTitle]
- * false, as What's New's entry page does) fades the bar's title in once the page's own title
- * scrolls under it.
+ * One Settings page's chrome. Android design: the desktop title bar ([OpenCodeLargeTopBar]) with a
+ * start-aligned large title that scrolls up into the bar, on every page but one that draws its own
+ * title. iOS design: a Back chevron and a centred inline title, as iOS's navigation bar; the
+ * Settings root alone keeps a large title. A page that draws its own title ([drawsOwnTitle] false,
+ * as What's New's entry page does) fades the bar's title in once the page's own title scrolls
+ * under it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -182,7 +186,8 @@ fun SettingsPageScaffold(
     content: LazyListScope.() -> Unit,
 ) {
     val canvas = OpenCodeTheme.colors.groupedCanvas
-    val scrollBehavior = if (largeTitle) {
+    val largeBar = if (OpenCodeDesign.isIOS) largeTitle else !drawsOwnTitle
+    val scrollBehavior = if (largeBar) {
         rememberOpenCodeLargeTopBarScrollBehavior(listState)
     } else {
         TopAppBarDefaults.pinnedScrollBehavior()
@@ -200,7 +205,7 @@ fun SettingsPageScaffold(
             modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
             containerColor = canvas,
             topBar = {
-                if (largeTitle) {
+                if (largeBar) {
                     OpenCodeLargeTopBar(
                         title = title,
                         scrollBehavior = scrollBehavior,
@@ -225,7 +230,7 @@ fun SettingsPageScaffold(
                         },
                         navigation = back,
                         actions = actions,
-                        centerTitle = true,
+                        centerTitle = OpenCodeDesign.isIOS,
                         scrollBehavior = scrollBehavior,
                         containerColor = canvas,
                     )
@@ -265,7 +270,7 @@ private fun SettingsRootPage(store: SettingsStore) {
 
     CompositionLocalProvider(
         LocalSettingsRowIcons provides true,
-        LocalSettingsRowLeadingWidth provides (SettingsIconSize + 12.dp),
+        LocalSettingsRowLeadingWidth provides (SettingsGroupMetrics.iconSize + 12.dp),
     ) {
         SettingsPageScaffold(title = stringResource(CoreR.string.common_settings), store = store, largeTitle = true) {
             item(key = "connection", contentType = "connection") {
@@ -278,7 +283,7 @@ private fun SettingsRootPage(store: SettingsStore) {
             }
             // Preferences: Appearance, Language, Sessions, Models, Voice and Notifications.
             settingsSection(key = "preferences") {
-                SettingsRow(stringResource(R.string.settings_appearance_title), "paintpalette.fill", SettingsTint.Purple, modifier = returnFocus.on(SettingsPage.Appearance), badge = appTheme.title) {
+                SettingsRow(stringResource(R.string.settings_appearance_title), "paintpalette.fill", SettingsTint.Purple, modifier = returnFocus.on(SettingsPage.Appearance), badge = appTheme.title.takeIf { OpenCodeDesign.isIOS }) {
                     push(SettingsPage.Appearance)
                 }
                 SettingsDivider(inset = true)
@@ -297,7 +302,7 @@ private fun SettingsRootPage(store: SettingsStore) {
                 }
                 if (notificationPermission != null) {
                     SettingsDivider(inset = true)
-                    SettingsRow(stringResource(R.string.settings_notifications_title), "bell.badge.fill", SettingsTint.Red, modifier = returnFocus.on(SettingsPage.Notifications), badge = notificationValue) {
+                    SettingsRow(stringResource(R.string.settings_notifications_title), "bell.badge.fill", SettingsTint.Red, modifier = returnFocus.on(SettingsPage.Notifications), badge = notificationValue.takeIf { OpenCodeDesign.isIOS }) {
                         push(SettingsPage.Notifications)
                     }
                 }

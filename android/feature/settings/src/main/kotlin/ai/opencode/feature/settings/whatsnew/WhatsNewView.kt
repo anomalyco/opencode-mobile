@@ -9,6 +9,7 @@ import ai.opencode.core.motion.AmbientTimeline
 import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.store.observe
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodePrimaryButton
 import ai.opencode.core.ui.OpenCodeTextStyles
@@ -313,7 +314,7 @@ fun WhatsNewDetailPage(store: SettingsStore, entryID: String) {
                     .padding(top = 8.dp)
                     .padding(horizontal = 20.dp)
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(OpenCodeRadius.group))
+                    .clip(RoundedCornerShape(OpenCodeDesign.pick(OpenCodeRadius.panel, OpenCodeRadius.group)))
                     .background(OpenCodeTheme.colors.groupedCard)
                     .padding(6.dp),
             ) {
@@ -341,7 +342,7 @@ fun WhatsNewDetailPage(store: SettingsStore, entryID: String) {
                         .padding(horizontal = 20.dp)
                         .padding(top = 22.dp)
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(OpenCodeRadius.group))
+                        .clip(RoundedCornerShape(OpenCodeDesign.pick(OpenCodeRadius.panel, OpenCodeRadius.group)))
                         .background(OpenCodeTheme.colors.groupedCard),
                 ) {
                     current.details.forEachIndexed { index, detail ->

@@ -14,6 +14,7 @@ import ai.opencode.core.store.Reducer
 import ai.opencode.core.store.cancellable
 import ai.opencode.core.store.observe
 import ai.opencode.core.store.scope
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.ProviderIcon
@@ -232,7 +233,7 @@ fun ModelVisibilitySettingsView(store: SettingsStore) {
                             ProviderIcon(provider.id, Modifier.size(20.dp), provider.canonicalID, tint = OpenCodeTheme.colors.secondaryText)
                             Text(provider.title, style = SettingsText.title, color = OpenCodeTheme.colors.text, modifier = Modifier.weight(1f))
                             Text(state.summary(provider, visibility), style = SettingsText.summary, color = OpenCodeTheme.colors.secondaryText)
-                            SettingsDisclosureChevron()
+                            if (OpenCodeDesign.isIOS) SettingsDisclosureChevron()
                         }
                     }
                 }

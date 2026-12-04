@@ -6,6 +6,7 @@ import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.ui.AppearanceColorScheme
 import ai.opencode.core.ui.OpenCodeAlertDialog
 import ai.opencode.core.ui.OpenCodeButtonDefaults
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeFonts
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeRadius
@@ -202,15 +203,26 @@ fun PairingScannerView(
     }
 }
 
-/** The bar's text controls: iOS's tinted bar buttons, body size. */
+/**
+ * The bar's text controls: plain labels with the desktop's control corners on Android, iOS's
+ * tinted bar buttons at the body size on iOS.
+ */
 @Composable
 private fun ScannerBarButton(label: String, onClick: () -> Unit) {
     TextButton(
         onClick = onClick,
         shape = OpenCodeShape.control,
-        colors = ButtonDefaults.textButtonColors(contentColor = OpenCodeTheme.colors.accent),
+        colors = ButtonDefaults.textButtonColors(
+            contentColor = OpenCodeDesign.pick(OpenCodeTheme.colors.text, OpenCodeTheme.colors.accent),
+        ),
     ) {
-        Text(label, style = OpenCodeTextStyles.body)
+        Text(
+            label,
+            style = OpenCodeDesign.pick(
+                OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium),
+                OpenCodeTextStyles.body,
+            ),
+        )
     }
 }
 

@@ -2,6 +2,7 @@ package ai.opencode.feature.settings.connection
 
 import ai.opencode.core.motion.MotionTransition
 import ai.opencode.core.motion.MotionTunables
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeRadius
 import ai.opencode.core.ui.OpenCodeTextField
 import ai.opencode.core.ui.OpenCodeShape
@@ -101,6 +102,7 @@ import ai.opencode.core.ui.OpenCodeFonts
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -113,9 +115,12 @@ import kotlin.math.roundToInt
 /** The HTTP status a refused sign-in comes back with. */
 const val credentialsRejectedStatus = 401
 
-/** The card's geometry: iOS's 26 dp inset grouped card. */
+/**
+ * The card's geometry: the Settings groups' desktop card radius on Android, iOS's 26 dp inset
+ * grouped card on iOS.
+ */
 private object ConnectionCardMetrics {
-    val cornerRadius = OpenCodeRadius.group
+    val cornerRadius: Dp get() = OpenCodeDesign.pick(OpenCodeRadius.card, OpenCodeRadius.group)
     /** The scope box's inset from the card. */
     val boxInset = 6.dp
     /** The text column's inset from the box. */
@@ -231,6 +236,7 @@ private fun ConnectionCardContent(
                 .fillMaxWidth()
                 .clip(cardShape)
                 .background(colors.groupedCard)
+                .then(if (OpenCodeDesign.isIOS) Modifier else Modifier.border(1.dp, colors.border, cardShape))
                 .clickable(interactionSource = interaction, indication = ripple(), role = Role.Button, onClick = onOpen)
                 // Ahead of the clearing below, which would drop its marker.
                 .accessibilityFocusRequest(focusRequest)
