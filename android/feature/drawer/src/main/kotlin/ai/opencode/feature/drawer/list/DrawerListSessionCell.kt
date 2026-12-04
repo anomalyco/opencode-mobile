@@ -486,9 +486,8 @@ private fun SelectionMark(selection: DrawerSelectionStyle?, cornerRadius: Dp) {
             .drawBehind {
                 val radius = CornerRadius(cornerRadius.toPx())
                 when (selection) {
-                    // The desktop sidebar's active row: a faint pressed overlay
-                    // (`--v2-overlay-simple-overlay-pressed`) in the row's small radius.
-                    DrawerSelectionStyle.Fill -> drawRoundRect(colors.text.copy(alpha = if (colors.isDark) 0.10f else 0.07f), cornerRadius = radius)
+                    // iOS's quiet selected mark: the label colour at 14 % in the row's 10 dp radius.
+                    DrawerSelectionStyle.Fill -> drawRoundRect(colors.text.copy(alpha = DrawerTunables.selectionOpacity), cornerRadius = radius)
                     DrawerSelectionStyle.Tint -> drawRoundRect(colors.accent, cornerRadius = radius)
                     DrawerSelectionStyle.Outline -> {
                         val inset = 0.5.dp.toPx()

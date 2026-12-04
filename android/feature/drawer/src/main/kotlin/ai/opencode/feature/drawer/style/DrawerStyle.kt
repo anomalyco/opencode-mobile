@@ -211,8 +211,8 @@ object DrawerTunables {
     }
 
     // Spacing. The leading edge is derived (`rowEdge + textInset`).
-    /** Row height: Android's 48 dp minimum touch target; rows touch, so the row is the target. */
-    val rowHeight: Dp = 48.dp
+    /** Row height and the row's touch target: rows touch, so the row is the target. */
+    val rowHeight: Dp = 44.dp
     /** Gap between rows. */
     val rowGap: Dp = 0.dp
     /** Highlight from the sides. */
@@ -222,9 +222,9 @@ object DrawerTunables {
     /** Status inside the highlight. */
     val trailingInset: Dp = 12.dp
     /** Highlight corner radius. */
-    val rowCornerRadius: Dp = 6.dp
+    val rowCornerRadius: Dp = 10.dp
     /** Row text. */
-    val rowFont: DrawerTextStyle = DrawerTextStyle.Subheadline
+    val rowFont: DrawerTextStyle = DrawerTextStyle.Body
     /** Room above a header. */
     val sectionAbove: Dp = 18.dp
     /** Header height. */

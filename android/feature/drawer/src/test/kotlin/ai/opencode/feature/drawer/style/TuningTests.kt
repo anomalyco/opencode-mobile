@@ -43,18 +43,17 @@ class TuningStoreTests {
 class DrawerSpacingTests {
     @get:Rule val isolation = TestIsolationRule()
 
-    /** What the drawer ships: Sidebar Grey spacing. */
+    /** What the drawer ships: iOS's drawer grid. */
     @Test
     fun defaultsAreWhatShipped() {
-        // The drawer follows the OpenCode desktop sidebar (6 dp row radius, 14 sp subheadline rows)
-        // and rows are 48 dp touch targets.
+        // The drawer follows the iOS drawer: 44 dp rows of body text in a 10 dp radius highlight.
         val shipped: List<Triple<String, Dp, Float>> = listOf(
-            Triple("drawer.row.height", DrawerTunables.rowHeight, 48f),
+            Triple("drawer.row.height", DrawerTunables.rowHeight, 44f),
             Triple("drawer.row.gap", DrawerTunables.rowGap, 0f),
             Triple("drawer.row.edge", DrawerTunables.rowEdge, 10f),
             Triple("drawer.row.textInset", DrawerTunables.textInset, 10f),
             Triple("drawer.row.trailingInset", DrawerTunables.trailingInset, 12f),
-            Triple("drawer.row.cornerRadius", DrawerTunables.rowCornerRadius, 6f),
+            Triple("drawer.row.cornerRadius", DrawerTunables.rowCornerRadius, 10f),
             Triple("drawer.section.above", DrawerTunables.sectionAbove, 18f),
             Triple("drawer.section.height", DrawerTunables.sectionHeight, 34f),
             Triple("drawer.section.below", DrawerTunables.sectionBelow, 4f),
@@ -82,9 +81,9 @@ class DrawerSpacingTests {
         assertEquals(DrawerEdgeCurve.Smoothstep, DrawerTunables.bottomBlurCurve)
         assertEquals(DrawerEdgeStyle.Soft, DrawerTunables.bottomEdge)
         assertEquals(DrawerBottomEdgeMode.System, DrawerTunables.bottomMode)
-        assertEquals(DrawerTextStyle.Subheadline, DrawerTunables.rowFont)
-        // Sidebar Grey: headline secondary headers and a title-size title, medium unread and
-        // waiting rows, read rows at 86% and a 15 pt Catch Up count.
+        assertEquals(DrawerTextStyle.Body, DrawerTunables.rowFont)
+        // Headline secondary headers and a title-size title, medium unread and waiting rows,
+        // read rows at 86% and a 15 pt Catch Up count.
         assertEquals(DrawerTextStyle.Headline, DrawerTunables.sectionFont)
         assertEquals(DrawerTone.Secondary, DrawerTunables.sectionTone)
         assertEquals(DrawerFontWeight.Medium, DrawerTunables.unreadWeight)
@@ -98,8 +97,8 @@ class DrawerSpacingTests {
         assertEquals(10.dp, DrawerMetrics.textInset)
         assertEquals(12.dp, DrawerMetrics.trailingInset)
         assertEquals(20.dp, DrawerMetrics.leadingEdge)
-        assertEquals(6.dp, DrawerMetrics.rowCornerRadius)
-        assertEquals(48.dp, DrawerMetrics.rowHeight)
+        assertEquals(10.dp, DrawerMetrics.rowCornerRadius)
+        assertEquals(44.dp, DrawerMetrics.rowHeight)
     }
 
     @Test
