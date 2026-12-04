@@ -24,11 +24,13 @@ enum class OpenCodeButtonRole { Normal, Destructive }
 
 object OpenCodeButtonDefaults {
     /**
-     * Every peer button's height: iOS's large glass button (50). Hierarchy comes from style, never size.
+     * Every peer button's height: the 48 dp touch target (Android) or iOS's large glass button (50).
+     * Hierarchy comes from style, never size.
      */
-    val height: Dp = 50.dp
+    val height: Dp get() = OpenCodeDesign.pick(48.dp, 50.dp)
 
-    val contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
+    val contentPadding: PaddingValues
+        get() = OpenCodeDesign.pick(PaddingValues(horizontal = 16.dp, vertical = 10.dp), PaddingValues(horizontal = 20.dp, vertical = 12.dp))
 }
 
 /**
@@ -55,7 +57,7 @@ fun OpenCodePrimaryButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = OpenCodeButtonDefaults.height).motionPress(interactions),
         enabled = enabled,
-        shape = OpenCodeShape.capsule,
+        shape = OpenCodeShape.control,
         colors = colors,
         contentPadding = OpenCodeButtonDefaults.contentPadding,
         interactionSource = interactions,
@@ -85,7 +87,7 @@ fun OpenCodeSecondaryButton(
     role: OpenCodeButtonRole = OpenCodeButtonRole.Normal,
     content: @Composable RowScope.() -> Unit,
 ) {
-    // iOS `.glass`: a frosted capsule with a faint rim.
+    // The desktop's neutral button (a light fill with a hairline), or iOS `.glass`.
     val container = OpenCodeSurfaces.neutralFill
     val colors = if (role == OpenCodeButtonRole.Destructive) {
         ButtonDefaults.filledTonalButtonColors(containerColor = container, contentColor = OpenCodeTheme.colors.destructive)
@@ -98,9 +100,15 @@ fun OpenCodeSecondaryButton(
         modifier = modifier
             .heightIn(min = OpenCodeButtonDefaults.height)
             .motionPress(interactions)
-            .shadow(if (enabled) 6.dp else 0.dp, OpenCodeShape.capsule, clip = false, ambientColor = GlassShadow, spotColor = GlassShadow),
+            .then(
+                if (OpenCodeDesign.isIOS && enabled) {
+                    Modifier.shadow(6.dp, OpenCodeShape.capsule, clip = false, ambientColor = GlassShadow, spotColor = GlassShadow)
+                } else {
+                    Modifier
+                },
+            ),
         enabled = enabled,
-        shape = OpenCodeShape.capsule,
+        shape = OpenCodeShape.control,
         border = OpenCodeSurfaces.border,
         colors = colors,
         contentPadding = OpenCodeButtonDefaults.contentPadding,
@@ -121,7 +129,7 @@ fun OpenCodeSecondaryButton(
 
 @Composable
 private fun ButtonLabel(text: String) {
-    Text(text, style = OpenCodeTextStyles.headline, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text, style = OpenCodeDesign.pick(MaterialTheme.typography.labelLarge, OpenCodeTextStyles.headline), maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 private val GlassShadow = Color.Black.copy(alpha = 0.10f)

@@ -74,7 +74,7 @@ fun OpenCodeTopBar(
     modifier: Modifier = Modifier,
     navigation: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
-    centerTitle: Boolean = true,
+    centerTitle: Boolean = OpenCodeDesign.isIOS,
     scrollBehavior: TopAppBarScrollBehavior? = null,
     containerColor: Color = OpenCodeTheme.colors.canvas,
     contentColor: Color = OpenCodeTheme.colors.text,
@@ -85,7 +85,8 @@ fun OpenCodeTopBar(
         derivedStateOf { scrollBehavior == null || scrollBehavior.state.overlappedFraction > 0.01f }
     }
     val lift by animateFloatAsState(
-        targetValue = if (hairline && overlapped) 1f else 0f,
+        // iOS design: a bar without a scroll behaviour has no hairline (iOS's inline title).
+        targetValue = if (hairline && overlapped && (scrollBehavior != null || !OpenCodeDesign.isIOS)) 1f else 0f,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "top-bar-hairline",
     )
@@ -172,7 +173,7 @@ fun OpenCodeLargeTopBar(
         ) {
             Text(
                 title,
-                style = OpenCodeTextStyles.largeTitle,
+                style = OpenCodeDesign.pick(OpenCodeTextStyles.title1, OpenCodeTextStyles.largeTitle),
                 color = contentColor,
                 modifier = Modifier
                     .fillMaxWidth()

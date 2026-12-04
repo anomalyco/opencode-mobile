@@ -47,7 +47,7 @@ enum class OpenCodeIconButtonStyle {
     /** Bare glyph. */
     Standard,
 
-    /** A standalone control: iOS's interactive glass circle. */
+    /** A standalone control: the desktop's neutral icon button (Android) or iOS's glass circle. */
     Circle,
 }
 
@@ -75,13 +75,16 @@ fun OpenCodeIconButton(
         }
         OpenCodeIconButtonStyle.Circle -> {
             val colors = OpenCodeTheme.colors
-            val container = tint ?: OpenCodeSurfaces.color
+            val ios = OpenCodeDesign.isIOS
+            // Android: the desktop's neutral icon button (10 dp rounded square, hairline). iOS: a glass circle.
+            val container = tint ?: if (ios) OpenCodeSurfaces.color else OpenCodeSurfaces.neutralFill
             val shadowColor = Color.Black.copy(alpha = if (colors.isDark) 0.45f else 0.10f)
+            val shape = if (ios) CircleShape else OpenCodeShape.card
             OutlinedIconButton(
                 onClick = onClick,
-                modifier = face.shadow(if (enabled) 8.dp else 0.dp, CircleShape, clip = false, ambientColor = shadowColor, spotColor = shadowColor),
+                modifier = if (ios) face.shadow(if (enabled) 8.dp else 0.dp, shape, clip = false, ambientColor = shadowColor, spotColor = shadowColor) else face,
                 enabled = enabled,
-                shape = CircleShape,
+                shape = shape,
                 colors = IconButtonDefaults.outlinedIconButtonColors(
                     containerColor = container,
                     contentColor = tint?.highContrastForeground() ?: colors.text,
