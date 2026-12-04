@@ -153,7 +153,7 @@ private fun BlockContent(kind: Kind, grown: List<TranscriptTextReveal.Arrival>, 
             // The copy button covers the first line, which scrolls out from under it.
             val firstLineEnd = remember { mutableIntStateOf(0) }
             val firstLineBottom = remember { mutableFloatStateOf(Float.MAX_VALUE) }
-            val copyButtonRoom = OpenCodeMinTapTarget - TranscriptBandStyle.horizontalPadding
+            val copyButtonRoom = OpenCodeMinTapTarget - TranscriptBandStyle.blockPadding
             MarkdownBand(
                 bandModifier = drag,
                 action = { CodeCopyButton(source, { firstLineBottom.floatValue }) { send(TranscriptAction.CopyTextTapped(it)) } },

@@ -1,5 +1,7 @@
 package ai.opencode.feature.session
 
+import androidx.compose.ui.graphics.Shape
+import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.R as CoreR
 import ai.opencode.core.ui.OpenCodeContentUnavailable
 import ai.opencode.core.ui.OpenCodeDesign
@@ -251,7 +253,7 @@ fun DraftProjectList(
                 Box(
                     Modifier
                         .alpha(highlightAlpha)
-                        .background(OpenCodeTheme.colors.text.copy(alpha = 0.06f), RoundedCornerShape(8.dp)),
+                        .background(OpenCodeTheme.colors.text.copy(alpha = 0.06f), DraftProjectHighlightShape),
                 )
             },
         ) {
@@ -318,7 +320,7 @@ private fun DraftProjectRow(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .background(OpenCodeTheme.colors.text.copy(alpha = 0.06f * highlight), RoundedCornerShape(8.dp))
+            .background(OpenCodeTheme.colors.text.copy(alpha = 0.06f * highlight), DraftProjectHighlightShape)
             // A hidden row has no pointer node at all: a disabled one would still be hit and end
             // the search, eating taps meant for the chosen row folded under it.
             .then(if (takesTouches) Modifier.clickable(role = Role.Button, onClickLabel = hint, onClick = onClick) else Modifier)
@@ -907,3 +909,7 @@ private fun SearchUnavailable(text: String) {
         description = stringResource(R.string.session_folder_search_empty_message),
     )
 }
+
+/** The chosen project's highlight: an 8 dp rounded rect (Android design) or iOS's capsule. */
+private val DraftProjectHighlightShape: Shape
+    get() = OpenCodeDesign.pick(RoundedCornerShape(8.dp), OpenCodeShape.capsule)

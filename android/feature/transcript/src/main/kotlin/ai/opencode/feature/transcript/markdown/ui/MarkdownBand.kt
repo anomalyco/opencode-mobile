@@ -1,5 +1,8 @@
 package ai.opencode.feature.transcript.markdown.ui
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import ai.opencode.core.ui.OpenCodeRadius
 import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.ui.OpenCodeColors
 import ai.opencode.core.ui.OpenCodeDesign
@@ -22,13 +25,9 @@ import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -48,8 +47,9 @@ import ai.opencode.feature.media.TranscriptMetrics
 /**
  * What every transcript band shares: code, tables, and opened inline rows. Android design: the
  * desktop's inset block (`markdown.css` `.highlights`, `message-part.css` tool output), a faint
- * fill inside a hairline border with small rounded corners. iOS design: the screen's full width on
- * a faint fill between 1 px hairlines, its content starting at the prose edge.
+ * fill inside a hairline border with small rounded corners. iOS design: opened rows run the
+ * screen's full width between 1 px hairlines; code and tables sit on a rounded card in the prose
+ * column, so their copy button stays inside the margins.
  */
 object TranscriptBandStyle {
     /** From the border (or hairline) to the content's first line box. */
@@ -60,6 +60,12 @@ object TranscriptBandStyle {
 
     /** Desktop `--radius-md`-ish block corners. */
     val cornerRadius: Dp = 8.dp
+
+    /**
+     * Code and tables' content inset inside their card: the desktop's 12 dp, or 14 dp inside the iOS
+     * design's rounded card on the prose column.
+     */
+    val blockPadding: Dp get() = OpenCodeDesign.pick(12.dp, 14.dp)
 
     fun fill(colors: OpenCodeColors): Color = colors.codeBand
 }
@@ -150,17 +156,13 @@ fun MarkdownBand(
     val layoutDirection = LocalLayoutDirection.current
     val hairline = with(LocalDensity.current) { 1f.toDp() }
     val ios = OpenCodeDesign.isIOS
-    Column(modifier.then(bandModifier).then(if (ios && fillsWidth) Modifier.bleedHorizontal(TranscriptMetrics.contentGutter) else Modifier)) {
+    Column(modifier.then(bandModifier)) {
         Box(
             width
                 .then(
                     if (ios) {
-                        Modifier.clipToBounds().drawBehind {
-                            val px = hairline.toPx()
-                            drawRect(TranscriptBandStyle.fill(colors))
-                            drawRect(colors.border, Offset.Zero, Size(size.width, px))
-                            drawRect(colors.border, Offset(0f, size.height - px), Size(size.width, px))
-                        }
+                        val shape = RoundedCornerShape(OpenCodeRadius.card)
+                        Modifier.clip(shape).background(TranscriptBandStyle.fill(colors))
                     } else {
                         val shape = RoundedCornerShape(TranscriptBandStyle.cornerRadius)
                         Modifier
@@ -195,7 +197,7 @@ fun MarkdownBand(
                     }
                     .horizontalOverflowFade(scroll, width = 32.dp)
                     .horizontalScroll(scroll, overscrollEffect = overscroll, enabled = false)
-                    .padding(horizontal = TranscriptBandStyle.horizontalPadding),
+                    .padding(horizontal = TranscriptBandStyle.blockPadding),
             ) { content() }
             if (action != null) {
                 Box(Modifier.align(Alignment.TopEnd)) { action() }
