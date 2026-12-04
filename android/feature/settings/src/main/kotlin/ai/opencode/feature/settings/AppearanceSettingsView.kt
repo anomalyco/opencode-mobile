@@ -7,8 +7,10 @@ import ai.opencode.core.ui.OpenCodeTopBarBackButton
 import ai.opencode.core.ui.rememberOverscrollIfContentScrolls
 import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.sharing.shared
+import ai.opencode.core.ui.AppDesign
 import ai.opencode.core.ui.AppTheme
 import ai.opencode.core.ui.AppearanceColorScheme
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeRadius
 import ai.opencode.core.ui.OpenCodeTheme
@@ -16,6 +18,7 @@ import ai.opencode.core.ui.SFSymbol
 import ai.opencode.core.ui.ThemeDefinition
 import ai.opencode.core.ui.rememberThemeDefinition
 import ai.opencode.core.ui.ThemeSharedKeys
+import ai.opencode.feature.settings.ui.SettingsDisclosureChevron
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -82,22 +85,41 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Settings → Appearance: System / Light / Dark mode override and a `Theme` row with a three-dot
- * palette swatch that pushes [ThemesSettingsView] (`Settings › Appearance › Themes`). Choosing a
- * theme or mode re-themes Settings in place: `OpenCodeAppTheme` at the root observes the keys,
- * and Compose cross-fades the colours.
+ * Settings → Appearance: a Design choice (Android or iOS), the System / Light / Dark mode override
+ * and a `Theme` row with a three-dot palette swatch that pushes [ThemesSettingsView]
+ * (`Settings › Appearance › Themes`). Choosing a theme or mode re-themes Settings in place:
+ * `OpenCodeAppTheme` at the root observes the keys, and Compose cross-fades the colours; choosing a
+ * design recreates the activity, ahead of which the reducer also picks that design's default theme.
  */
 @Composable
 fun AppearanceSettingsView(store: SettingsStore) {
     val appTheme by remember { shared(ThemeSharedKeys.appTheme).flow }.collectAsState()
+    val appDesign by remember { shared(ThemeSharedKeys.appDesign).flow }.collectAsState()
     val scheme by remember { shared(ThemeSharedKeys.appearanceColorScheme).flow }.collectAsState()
     val isDark = scheme.resolveIsDark(isSystemInDarkTheme())
     val send = { action: HomeSettingsFeature.Action -> store.send(SettingsFeature.Action.Settings(action)) }
     // Back from the Theme picker puts TalkBack back on the Theme row.
     val returnFocus = rememberSettingsReturnFocus(store, page = SettingsPage.Appearance)
+    val designHeader = stringResource(R.string.settings_appearance_design_header)
+    val designTitles = AppDesign.entries.associateWith { design ->
+        when (design) {
+            AppDesign.Android -> stringResource(R.string.settings_appearance_design_android)
+            AppDesign.IOS -> stringResource(R.string.settings_appearance_design_ios)
+        }
+    }
     val modeHeader = stringResource(R.string.settings_appearance_mode_header)
+    val themeHeader = stringResource(R.string.settings_appearance_theme)
 
     SettingsPageScaffold(title = stringResource(R.string.settings_appearance_title), store = store) {
+        settingsSection(key = "design", header = designHeader) {
+            SettingsSegmentedControl(
+                options = AppDesign.entries,
+                selected = appDesign,
+                title = { designTitles.getValue(it) },
+                onSelect = { send(HomeSettingsFeature.Action.DesignSelected(it)) },
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            )
+        }
         settingsSection(key = "mode", header = modeHeader) {
             SettingsSegmentedControl(
                 options = AppearanceColorScheme.entries,
@@ -107,7 +129,7 @@ fun AppearanceSettingsView(store: SettingsStore) {
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             )
         }
-        settingsSection(key = "theme") {
+        settingsSection(key = "theme", header = themeHeader.takeIf { OpenCodeDesign.isIOS }) {
             // The clickable row merges its texts: "Theme", then the theme.
             SettingsRowFrame(
                 modifier = returnFocus.on(SettingsPage.Themes),
@@ -131,7 +153,7 @@ fun AppearanceSettingsView(store: SettingsStore) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             swatch()
                             Text(appTheme.title, style = SettingsText.summary, color = OpenCodeTheme.colors.secondaryText)
-                            SettingsDropdownChevron()
+                            if (OpenCodeDesign.isIOS) SettingsDisclosureChevron() else SettingsDropdownChevron()
                         }
                     }
                 } else {
@@ -139,7 +161,7 @@ fun AppearanceSettingsView(store: SettingsStore) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         swatch()
                         Text(appTheme.title, style = SettingsText.summary, color = OpenCodeTheme.colors.secondaryText, maxLines = 1)
-                        SettingsDropdownChevron()
+                        if (OpenCodeDesign.isIOS) SettingsDisclosureChevron() else SettingsDropdownChevron()
                     }
                 }
             }

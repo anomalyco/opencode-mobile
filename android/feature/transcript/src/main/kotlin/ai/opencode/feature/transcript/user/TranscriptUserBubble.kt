@@ -9,6 +9,7 @@ import ai.opencode.core.haptics.Haptic
 import ai.opencode.core.haptics.HapticsClient
 import ai.opencode.core.motion.Motion
 import ai.opencode.core.motion.rememberReduceMotion
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
@@ -249,7 +250,10 @@ private fun UserBubbleFace(
         },
         modifier = modifier
             .voiceMessageBackground(VoiceMessageStyle.Standard, isPending, reveal, corners)
-            .padding(horizontal = TranscriptMetrics.standard, vertical = TranscriptMetrics.bubbleVertical),
+            .padding(
+                horizontal = OpenCodeDesign.pick(TranscriptMetrics.standard, TranscriptMetrics.contentGutter),
+                vertical = TranscriptMetrics.bubbleVertical,
+            ),
     )
 }
 

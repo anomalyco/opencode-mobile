@@ -4,8 +4,10 @@ import androidx.annotation.StringRes
 import ai.opencode.core.R as CoreR
 import ai.opencode.core.ui.OpenCodeTextField
 import ai.opencode.core.ui.OpenCodeSheetHandle
-import ai.opencode.core.ui.openCodeHairline
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeRadius
+import ai.opencode.core.ui.openCodeHairline
+import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.ui.OpenCodeSpacing
 import ai.opencode.core.motion.Motion
 import ai.opencode.core.motion.MotionRollDirection
@@ -60,7 +62,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import ai.opencode.core.ui.OpenCodeAlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -244,7 +245,12 @@ fun SessionSheetView(
         onMediaTapped()
         scope.launch { sheetState.hide() }.invokeOnCompletion { onDismissRequest() }
     }
-    OpenCodeBottomSheet(onDismissRequest = onDismissRequest, sheetState = sheetState) {
+    OpenCodeBottomSheet(
+        onDismissRequest = onDismissRequest,
+        sheetState = sheetState,
+        // iOS `SheetGlassBackground`: the sheet is glass over the session.
+        containerColor = OpenCodeDesign.pick(Color.Unspecified, OpenCodeSurfaces.color),
+    ) {
         SessionSheetContent(sheet, context, details, onModelTapped, { openMedia() }, statusOrb, providerIcon)
         SessionActionPresentations(sheet, title = details.session?.title)
     }
@@ -605,7 +611,7 @@ private fun ExportTile(inFlight: Boolean, isBusy: Boolean, onExport: (OpenCodeEx
         ) {
             SessionSheetTile(title = exportLabel, symbol = SFSymbol.SquareAndArrowUp, inFlight = inFlight, dimmed = isBusy && !inFlight, symbolChanges = false)
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        SessionMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
             for (format in OpenCodeExportFormat.entries) {
                 DropdownMenuItem(
                     text = { Text(if (format == OpenCodeExportFormat.Markdown) stringResource(R.string.session_export_markdown) else stringResource(R.string.session_export_json)) },
@@ -701,12 +707,12 @@ private fun cardFill(): Color {
     }
 }
 
-/** The desktop card: small radius, a hairline ring around its quiet fill. */
-private val cardShape = RoundedCornerShape(OpenCodeRadius.card)
+/** The sheet card: the desktop's 10 dp card with its hairline (Android) or iOS's 20 dp, no outline. */
+private val cardShape get() = RoundedCornerShape(OpenCodeDesign.pick(OpenCodeRadius.card, OpenCodeRadius.panel))
 
 @Composable
 private fun DetailsCard(details: SessionSheetDetails, onModelTapped: () -> Unit, providerIcon: (@Composable (String, String?, Dp) -> Unit)?) {
-    Column(Modifier.fillMaxWidth().background(cardFill(), cardShape).openCodeHairline(cardShape)) {
+    Column(Modifier.fillMaxWidth().background(cardFill(), cardShape).then(if (OpenCodeDesign.isIOS) Modifier else Modifier.openCodeHairline(cardShape))) {
         ModelRow(details, onModelTapped, providerIcon)
         HorizontalDivider(Modifier.padding(start = 16.dp))
         ContextRow(details)
@@ -830,7 +836,7 @@ private fun MediaCard(onClick: () -> Unit) {
         Modifier
             .testTag("session-sheet-media")
             .background(cardFill(), cardShape)
-            .openCodeHairline(cardShape)
+            .then(if (OpenCodeDesign.isIOS) Modifier else Modifier.openCodeHairline(cardShape))
             .clip(cardShape)
             .clickable(role = Role.Button, onClick = onClick)
             .clearAndSetSemantics {

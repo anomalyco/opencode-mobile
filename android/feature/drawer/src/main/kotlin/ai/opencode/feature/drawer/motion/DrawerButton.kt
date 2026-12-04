@@ -4,9 +4,11 @@ import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.motion.MotionRole
 import ai.opencode.core.motion.MotionTunables
 import ai.opencode.core.motion.rememberReduceMotion
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeMinTapTarget
 import ai.opencode.core.ui.OpenCodeShape
+import ai.opencode.core.ui.openCodeGlass
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
 import ai.opencode.core.ui.rememberHighContrast
@@ -55,8 +57,12 @@ private object DrawerBadgeColors {
 @Composable
 private fun isDarkTheme(): Boolean = OpenCodeTheme.colors.isDark
 
+/** The iOS design's glass face; the Android design uses the passed-in size. */
+private val DrawerButtonGlassFace = 44.dp
+
 /**
- * The session header's drawer button: a plain top-app-bar icon that opens the drawer.
+ * The session header's drawer button: in the Android design a plain top-app-bar icon that opens
+ * the drawer; in the iOS design a 44 dp glass circle, as the header's other controls.
  *
  * @param sidebarShown Whether the docked sidebar shows, when there is one: the button toggles it.
  * @param size The button's face.
@@ -78,16 +84,19 @@ fun DrawerButton(
     )
     val attentionState = stringResource(R.string.drawer_button_attention_state)
     val unreadState = stringResource(R.string.drawer_button_unread_state)
-    Box(modifier.size(size), contentAlignment = Alignment.CenterStart) {
+    val face = OpenCodeDesign.pick(size, DrawerButtonGlassFace)
+    Box(modifier.size(size), contentAlignment = OpenCodeDesign.pick(Alignment.CenterStart, Alignment.Center)) {
         Surface(
-            shape = OpenCodeShape.control,
+            shape = OpenCodeDesign.pick(OpenCodeShape.control, OpenCodeShape.circle),
             color = Color.Transparent,
             contentColor = OpenCodeTheme.colors.text,
-            modifier = Modifier.size(size),
+            modifier = Modifier
+                .size(face)
+                .then(if (OpenCodeDesign.isIOS) Modifier.openCodeGlass(OpenCodeShape.circle) else Modifier),
         ) {
             Box(
                 Modifier
-                    .size(size)
+                    .size(face)
                     .clickable(role = Role.Button, onClickLabel = null, onClick = onOpenSessions)
                     .semantics {
                         contentDescription = description
@@ -99,11 +108,14 @@ fun DrawerButton(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                OpenCodeIcon(SFSymbol.Line3Horizontal, contentDescription = null)
+                OpenCodeIcon(
+                    OpenCodeDesign.pick(SFSymbol.Line3Horizontal, SFSymbol.SidebarLeft),
+                    contentDescription = null,
+                )
             }
         }
         // Outside the button's surface.
-        Box(Modifier.size(size), contentAlignment = Alignment.TopEnd) {
+        Box(Modifier.size(face), contentAlignment = Alignment.TopEnd) {
             DrawerBadgeDot(badge)
         }
     }

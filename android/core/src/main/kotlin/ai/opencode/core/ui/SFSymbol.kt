@@ -7,7 +7,7 @@ import androidx.annotation.DrawableRes
  * The table is in docs/parity/core-ui.md. To add one: `scripts/material-symbols.txt`,
  * `scripts/fetch-material-symbols.py`, an entry here and a parity row.
  */
-enum class SFSymbol(val sfName: String, @DrawableRes val drawable: Int) {
+enum class SFSymbol(val sfName: String, @DrawableRes private val androidDrawable: Int, @DrawableRes private val iosDrawable: Int = androidDrawable) {
     AntennaRadiowavesLeftAndRight("antenna.radiowaves.left.and.right", R.drawable.ms_cell_tower),
     AntennaRadiowavesLeftAndRightSlash("antenna.radiowaves.left.and.right.slash", R.drawable.ms_signal_disconnected),
     App("app", R.drawable.ms_square),
@@ -76,7 +76,7 @@ enum class SFSymbol(val sfName: String, @DrawableRes val drawable: Int) {
     CheckmarkSeal("checkmark.seal", R.drawable.ms_verified),
     CheckmarkSealFill("checkmark.seal.fill", R.drawable.ms_verified_fill),
     CheckmarkSquareFill("checkmark.square.fill", R.drawable.ms_check_box_fill),
-    ChevronBackward("chevron.backward", R.drawable.ms_arrow_back),
+    ChevronBackward("chevron.backward", R.drawable.ms_arrow_back, R.drawable.ms_chevron_left),
     ChevronCompactLeft("chevron.compact.left", R.drawable.ms_chevron_left),
     ChevronCompactRight("chevron.compact.right", R.drawable.ms_chevron_right),
     ChevronDown("chevron.down", R.drawable.ms_keyboard_arrow_down),
@@ -107,7 +107,7 @@ enum class SFSymbol(val sfName: String, @DrawableRes val drawable: Int) {
     DocTextMagnifyingglass("doc.text.magnifyingglass", R.drawable.ms_plagiarism),
     DocZipper("doc.zipper", R.drawable.ms_folder_zip),
     DotRadiowavesLeftAndRight("dot.radiowaves.left.and.right", R.drawable.ms_sensors),
-    Ellipsis("ellipsis", R.drawable.ms_more_vert),
+    Ellipsis("ellipsis", R.drawable.ms_more_vert, R.drawable.ms_more_horiz),
     EllipsisCircle("ellipsis.circle", R.drawable.ms_pending),
     EllipsisCircleFill("ellipsis.circle.fill", R.drawable.ms_pending_fill),
     EnvelopeBadge("envelope.badge", R.drawable.ms_mark_email_unread),
@@ -278,6 +278,10 @@ enum class SFSymbol(val sfName: String, @DrawableRes val drawable: Int) {
     XmarkCircle("xmark.circle", R.drawable.ms_cancel),
     XmarkCircleFill("xmark.circle.fill", R.drawable.ms_cancel_fill),
     ;
+
+    /** The Material Symbol drawn for this design: Android's back arrow and ⋮, or iOS's chevron and ⋯. */
+    @get:DrawableRes
+    val drawable: Int get() = if (OpenCodeDesign.isIOS) iosDrawable else androidDrawable
 
     companion object {
         private val byName: Map<String, SFSymbol> = entries.associateBy { it.sfName }

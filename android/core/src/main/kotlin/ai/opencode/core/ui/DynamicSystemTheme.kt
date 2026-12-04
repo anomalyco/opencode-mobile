@@ -18,6 +18,9 @@ import androidx.compose.ui.platform.LocalContext
  * has no roles for them, and tinting them with the wallpaper would hurt legibility.
  */
 object DynamicSystemTheme {
+    /** The Android design's System theme follows the wallpaper; the iOS design's draws iOS's fixed system palette. */
+    val enabled: Boolean get() = !OpenCodeDesign.isIOS
+
     /** The wallpaper's Material colour scheme. */
     fun colorScheme(context: Context, isDark: Boolean): ColorScheme {
         if (isDark) {

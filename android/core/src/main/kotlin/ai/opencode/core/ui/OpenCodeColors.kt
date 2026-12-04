@@ -154,6 +154,7 @@ class OpenCodeColors(
                 },
                 rowDivider = when {
                     (!system && highContrast) || strongBorders -> v.borderStrong.color
+                    system && OpenCodeDesign.isIOS -> v.border.color
                     isDark -> DesktopAccent.borderBaseDark
                     else -> DesktopAccent.borderBaseLight
                 },

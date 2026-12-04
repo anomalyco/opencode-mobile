@@ -2,7 +2,10 @@
 
 package ai.opencode.feature.composer.modelpicker
 
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
+import ai.opencode.core.ui.OpenCodeSheetHandle
+import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.SFSymbol
 import ai.opencode.feature.composer.OpenCodeBottomSheet
@@ -132,7 +135,8 @@ fun ModelPickerDetentsSheet(
     OpenCodeBottomSheet(
         onDismissRequest = { currentOnClose() },
         sheetState = sheetState,
-        dragHandle = { Box(probe) { BottomSheetDefaults.DragHandle() } },
+        dragHandle = { Box(probe) { if (OpenCodeDesign.isIOS) OpenCodeSheetHandle() else BottomSheetDefaults.DragHandle() } },
+        containerColor = OpenCodeDesign.pick(Color.Unspecified, OpenCodeSurfaces.color),
     ) {
         // Search's keyboard lifts a medium sheet. Keep that expanded rest after the keyboard goes,
         // but don't fight a subsequent drag back down.

@@ -4,6 +4,7 @@ import ai.opencode.core.motion.Motion
 import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.motion.MotionTunables
 import ai.opencode.core.motion.rememberReduceMotion
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.feature.media.TranscriptMetrics
 import ai.opencode.feature.transcript.rows.DisclosureMotion
@@ -148,9 +149,9 @@ fun BelowLayout(spacing: Dp, modifier: Modifier = Modifier, content: @Composable
  * instead: opened tool groups and answered questions (iOS `TranscriptBand`).
  *
  * It is laid out at its full height at once, but drawn only as far as [reveal] reaches: the
- * fill, its opacity and the bottom hairline grow from the top with the row's edge, and the
- * content fades and rises in just behind. Under Reduce Motion it only cross-fades. Fully
- * closed, nothing is drawn: not even a hairline.
+ * fill, its opacity and the bottom edge grow from the top with the row's edge, and the content
+ * fades and rises in just behind. Under Reduce Motion it only cross-fades. Fully closed, nothing
+ * is drawn: not even a hairline.
  */
 @Composable
 fun TranscriptBand(
@@ -161,12 +162,14 @@ fun TranscriptBand(
     content: @Composable () -> Unit,
 ) {
     val colors = OpenCodeTheme.colors
+    val ios = OpenCodeDesign.isIOS
     val reduceMotion = rememberReduceMotion()
     val hairline = with(LocalDensity.current) { 1f.toDp() }
     val rise = with(LocalDensity.current) { 6.dp.toPx() }
     Box(
         modifier
             .fillMaxWidth()
+            .then(if (ios) Modifier.bleedHorizontal(TranscriptBandStyle.horizontalPadding) else Modifier)
             .drawBehind {
                 val r = reveal()
                 if (r <= 0.001f) return@drawBehind
@@ -174,16 +177,20 @@ fun TranscriptBand(
                 val px = hairline.toPx()
                 val height = maxOf(size.height * grow, 2 * px)
                 val alpha = r
-                val radius = CornerRadius(TranscriptBandStyle.cornerRadius.toPx())
-                // The desktop's inset block, drawn down to the band's growing edge.
-                drawRoundRect(
-                    TranscriptBandStyle.fill(colors).copy(alpha = TranscriptBandStyle.fill(colors).alpha * alpha),
-                    Offset.Zero, Size(size.width, height), radius,
-                )
-                drawRoundRect(
-                    colors.border.copy(alpha = colors.border.alpha * alpha),
-                    Offset(px / 2, px / 2), Size(size.width - px, height - px), radius, style = Stroke(px),
-                )
+                val fill = TranscriptBandStyle.fill(colors)
+                if (ios) {
+                    drawRect(fill.copy(alpha = fill.alpha * alpha), Offset.Zero, Size(size.width, height))
+                    drawRect(colors.border.copy(alpha = colors.border.alpha * alpha), Offset.Zero, Size(size.width, px))
+                    drawRect(colors.border.copy(alpha = colors.border.alpha * alpha), Offset(0f, height - px), Size(size.width, px))
+                } else {
+                    // The desktop's inset block, drawn down to the band's growing edge.
+                    val radius = CornerRadius(TranscriptBandStyle.cornerRadius.toPx())
+                    drawRoundRect(fill.copy(alpha = fill.alpha * alpha), Offset.Zero, Size(size.width, height), radius)
+                    drawRoundRect(
+                        colors.border.copy(alpha = colors.border.alpha * alpha),
+                        Offset(px / 2, px / 2), Size(size.width - px, height - px), radius, style = Stroke(px),
+                    )
+                }
             }
             .drawWithContent {
                 val r = reveal()
@@ -191,7 +198,7 @@ fun TranscriptBand(
                 // The mask: drawn only as far as the band's edge.
                 clipRect(bottom = size.height * grow) { this@drawWithContent.drawContent() }
             }
-            .padding(hairline)
+            .padding(horizontal = if (ios) 0.dp else hairline, vertical = hairline)
             .padding(horizontal = TranscriptBandStyle.horizontalPadding, vertical = verticalPadding),
     ) {
         Box(

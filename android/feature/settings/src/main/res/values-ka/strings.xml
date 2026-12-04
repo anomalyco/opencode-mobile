@@ -2,6 +2,9 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">გარეგნობა</string>
+    <string name="settings_appearance_design_header">დიზაინი</string>
+    <string name="settings_appearance_design_android">Android</string>
+    <string name="settings_appearance_design_ios">iOS</string>
     <string name="settings_appearance_mode_header">რეჟიმი</string>
     <string name="settings_appearance_theme">თემა</string>
 

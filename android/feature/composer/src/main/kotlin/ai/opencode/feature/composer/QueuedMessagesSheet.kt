@@ -7,10 +7,12 @@ import ai.opencode.core.files.AttachmentFileType
 import ai.opencode.core.motion.Motion
 import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.motion.rememberReduceMotion
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeIconSize
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
+import ai.opencode.core.ui.fieldFill
 import ai.opencode.core.ui.SFSymbol
 import ai.opencode.core.ui.sfSymbol
 import ai.opencode.feature.media.CachedImage
@@ -44,7 +46,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -349,7 +350,7 @@ fun QueuedMessageRow(
             }
         }
         content()
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+        ComposerMenuPopup(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             DropdownMenuItem(
                 text = { Text(sendNowText) },
                 leadingIcon = { OpenCodeIcon(SFSymbol.ArrowUp, contentDescription = null) },
@@ -419,7 +420,11 @@ private fun QueuedRowActions(onCancel: () -> Unit, onSendNow: () -> Unit, modifi
         ) {
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(30.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(8.dp)),
+                modifier = if (OpenCodeDesign.isIOS) {
+                    Modifier.size(30.dp).background(OpenCodeTheme.colors.fieldFill, CircleShape)
+                } else {
+                    Modifier.size(30.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(8.dp))
+                },
             ) {
                 OpenCodeIcon(SFSymbol.ArrowUp, contentDescription = null, size = OpenCodeIconSize.small, tint = OpenCodeTheme.colors.text)
             }

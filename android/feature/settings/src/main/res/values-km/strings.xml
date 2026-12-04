@@ -2,6 +2,9 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">រូបរាង</string>
+    <string name="settings_appearance_design_header">ការរចនា</string>
+    <string name="settings_appearance_design_android">Android</string>
+    <string name="settings_appearance_design_ios">iOS</string>
     <string name="settings_appearance_mode_header">របៀប</string>
     <string name="settings_appearance_theme">ស្បែក</string>
 

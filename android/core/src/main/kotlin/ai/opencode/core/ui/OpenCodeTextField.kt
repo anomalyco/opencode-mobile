@@ -29,9 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -43,9 +43,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The desktop's text input (`packages/ui` `forms/text-input`) at touch size: a 48 dp field with
- * 8 dp corners, the page's own fill (a step up in dark) and a hairline edge, a 1.5 dp accent
- * ring while focused, the danger colour when [isError], half opacity when disabled. The label
+ * The text field. Android design: the desktop's input (48 dp, 8 dp corners, the page's fill with a
+ * hairline, a 1.5 dp accent ring while focused). iOS design: a 50 dp borderless `tertiarySystemFill`
+ * well with 14 dp corners and no focus ring. The danger colour when [isError], half opacity when
+ * disabled. The label
  * sits above the field rather than floating inside it, and the placeholder shows whenever the
  * field is empty.
  *
@@ -242,41 +243,60 @@ fun Modifier.openCodeFieldContainer(
 
 /** [OpenCodeTextField]'s geometry, type and colours. */
 object OpenCodeTextFieldDefaults {
-    val shape: Shape = OpenCodeShape.control
-    val minHeight: Dp = 48.dp
-    val horizontalPadding: Dp = 12.dp
+    val shape: Shape get() = OpenCodeShape.field
+    val minHeight: Dp get() = OpenCodeDesign.pick(48.dp, 50.dp)
+    val horizontalPadding: Dp get() = OpenCodeDesign.pick(12.dp, 14.dp)
     val iconSize: Dp = 18.dp
 
     val textStyle: TextStyle
-        @Composable @ReadOnlyComposable get() = OpenCodeTextStyles.callout
+        @Composable @ReadOnlyComposable get() = OpenCodeDesign.pick(OpenCodeTextStyles.callout, OpenCodeTextStyles.body)
 
     val labelStyle: TextStyle
-        @Composable @ReadOnlyComposable get() = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.Medium)
+        @Composable @ReadOnlyComposable get() = OpenCodeDesign.pick(
+            OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.Medium),
+            OpenCodeTextStyles.caption1.copy(fontWeight = FontWeight.SemiBold),
+        )
 
     @Composable
     @ReadOnlyComposable
     fun colors(): OpenCodeTextFieldColors {
         val colors = OpenCodeTheme.colors
         val scheme = MaterialTheme.colorScheme
-        // Light: the page's own white with the desktop's soft lift. Dark: a step up from the sheet.
-        val container = if (colors.isDark) {
-            lerp(scheme.surfaceContainerLow, scheme.surfaceContainerHigh, 0.5f)
-        } else {
-            scheme.surfaceContainerLowest
+        if (!OpenCodeDesign.isIOS) {
+            // The desktop's input: the page's own white with a soft lift (light), a step up from
+            // the sheet (dark); a hairline and a focus ring.
+            val container = if (colors.isDark) {
+                lerp(scheme.surfaceContainerLow, scheme.surfaceContainerHigh, 0.5f)
+            } else {
+                scheme.surfaceContainerLowest
+            }
+            return OpenCodeTextFieldColors(
+                container = container,
+                border = if (colors.strongBorders) colors.tertiaryText else scheme.outline,
+                focusedBorder = colors.focusRing,
+                error = scheme.error,
+                text = colors.text,
+                label = colors.secondaryText,
+                placeholder = colors.tertiaryText,
+                icon = colors.tertiaryText,
+                cursor = scheme.primary,
+                shadow = if (colors.isDark) Color.Transparent else Color.Black.copy(alpha = 0.25f),
+            )
         }
-        val border = if (colors.strongBorders) colors.tertiaryText else scheme.outline
-        val shadow = if (colors.isDark) Color.Transparent else Color.Black.copy(alpha = 0.25f)
+        // iOS: a borderless `tertiarySystemFill` well; no focus ring, only the caret. High
+        // contrast keeps an outline.
+        val border = if (colors.strongBorders) colors.tertiaryText else Color.Transparent
         return OpenCodeTextFieldColors(
-            container = container,
+            container = colors.fieldFill,
             border = border,
-            focusedBorder = colors.focusRing,
+            focusedBorder = border,
             error = scheme.error,
             text = colors.text,
             label = colors.secondaryText,
             placeholder = colors.tertiaryText,
             icon = colors.tertiaryText,
             cursor = scheme.primary,
-            shadow = shadow,
+            shadow = Color.Transparent,
         )
     }
 }
@@ -380,7 +400,7 @@ private fun Modifier.fieldErrorSemantics(isError: Boolean, supportingText: Strin
 
 private object FieldMetrics {
     val borderWidth: Dp = 1.dp
-    val focusedBorderWidth: Dp = 1.5.dp
+    val focusedBorderWidth: Dp get() = OpenCodeDesign.pick(1.5.dp, 1.dp)
     val elevation: Dp = 1.dp
     val labelSpacing: Dp = 6.dp
     val iconSpacing: Dp = 8.dp

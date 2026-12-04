@@ -2,6 +2,9 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">उपस्थिति</string>
+    <string name="settings_appearance_design_header">डिजाइन</string>
+    <string name="settings_appearance_design_android">Android</string>
+    <string name="settings_appearance_design_ios">iOS</string>
     <string name="settings_appearance_mode_header">मोड</string>
     <string name="settings_appearance_theme">विषयवस्तु</string>
 

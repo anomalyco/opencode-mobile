@@ -2,6 +2,9 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">Гадаад төрх</string>
+    <string name="settings_appearance_design_header">Дизайн</string>
+    <string name="settings_appearance_design_android">Android</string>
+    <string name="settings_appearance_design_ios">iOS</string>
     <string name="settings_appearance_mode_header">Горим</string>
     <string name="settings_appearance_theme">Сэдэв</string>
 

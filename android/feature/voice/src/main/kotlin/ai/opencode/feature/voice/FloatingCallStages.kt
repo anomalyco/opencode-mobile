@@ -14,6 +14,8 @@ import ai.opencode.core.tuning.AnimationTimeScale
 import ai.opencode.core.tuning.Tunable
 import ai.opencode.core.tuning.TunableSpring
 import ai.opencode.core.tuning.TuningStore
+import ai.opencode.core.ui.AppDesign
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeRadius
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,8 +50,27 @@ object FloatingCallStageTunables {
     val coverHeight = Tunable("call.stage.coverHeight", "Covering card height", default = 560.0, range = 300.0..720.0, step = 2.0)
     val coverInset = Tunable("call.stage.coverInset", "Covering card bottom margin", default = 12.0, range = 0.0..40.0, step = 1.0)
     // The design system's sheet radius.
-    val cardRadius = Tunable("call.stage.cardRadius", "Card corner radius", default = OpenCodeRadius.sheet.value.toDouble(), range = 12.0..56.0, step = 1.0)
-    val fullRadius = Tunable("call.stage.fullRadius", "Sheet corner radius", default = OpenCodeRadius.sheet.value.toDouble(), range = 12.0..56.0, step = 1.0)
+    /**
+     * The card and sheet corners are the design's sheet radius. Their tunables are built once per
+     * design (a plain `val` would keep the design the class first loaded in).
+     */
+    private class RadiusTunables(val design: AppDesign, val card: Tunable<Double>, val full: Tunable<Double>)
+
+    private var radiusTunables: RadiusTunables? = null
+
+    private fun radii(): RadiusTunables {
+        val design = OpenCodeDesign.current
+        radiusTunables?.takeIf { it.design == design }?.let { return it }
+        val radius = OpenCodeRadius.sheet.value.toDouble()
+        return RadiusTunables(
+            design = design,
+            card = Tunable("call.stage.cardRadius", "Card corner radius", default = radius, range = 12.0..56.0, step = 1.0),
+            full = Tunable("call.stage.fullRadius", "Sheet corner radius", default = radius, range = 12.0..56.0, step = 1.0),
+        ).also { radiusTunables = it }
+    }
+
+    val cardRadius: Tunable<Double> get() = radii().card
+    val fullRadius: Tunable<Double> get() = radii().full
     val cardBloomY = Tunable("call.stage.cardBloomY", "Card bloom centre", default = 166.0, range = 100.0..260.0, step = 1.0)
     val cardBloomRadius = Tunable("call.stage.cardBloomRadius", "Card bloom radius", default = 96.0, range = 40.0..160.0, step = 1.0)
     val fullBloomY = Tunable("call.stage.fullBloomY", "Sheet bloom centre", default = 150.0, range = 80.0..260.0, step = 1.0)

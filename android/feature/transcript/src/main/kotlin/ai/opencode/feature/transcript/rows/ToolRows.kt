@@ -2,6 +2,7 @@ package ai.opencode.feature.transcript.rows
 
 import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.sharing.TranscriptVerbosity
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeIconSize
 import ai.opencode.core.ui.OpenCodeTextStyles
@@ -71,9 +72,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -364,7 +365,9 @@ private fun InlineRowDisclosure(
         }
         DisclosedContent(expanded) {
             if (thought != null) {
-                val shape = RoundedCornerShape(TranscriptMetrics.controlCornerRadius)
+                val shape = RoundedCornerShape(
+                    OpenCodeDesign.pick(TranscriptMetrics.controlCornerRadius, TranscriptMetrics.cardCornerRadius),
+                )
                 ThoughtBody(
                     row.id,
                     thought,
@@ -372,7 +375,7 @@ private fun InlineRowDisclosure(
                         .padding(top = TranscriptMetrics.compact, end = TranscriptMetrics.compact, bottom = TranscriptMetrics.clustered)
                         .clip(shape)
                         .background(OpenCodeTheme.colors.canvas)
-                        .border(0.5.dp, OpenCodeTheme.colors.border, shape)
+                        .then(if (OpenCodeDesign.isIOS) Modifier else Modifier.border(0.5.dp, OpenCodeTheme.colors.border, shape))
                         .padding(TranscriptMetrics.standard),
                 )
             } else {
@@ -386,13 +389,23 @@ private fun InlineRowDisclosure(
 }
 
 /**
- * The desktop's tool row (`basic-tool.css`): a faint tool glyph, a medium-weight name and a muted
- * detail; only commands are mono, and only failures are marked, in red.
+ * An expanded row's label: Android design a faint tool glyph, a medium-weight name and a muted
+ * detail; iOS design a regular-weight name and the detail. Only commands are mono, and only
+ * failures are marked, in red.
  */
 @Composable
 private fun InlineRowLabel(row: InlineToolRow, modifier: Modifier = Modifier, onDetailFits: (Boolean) -> Unit = {}) {
-    val colors = OpenCodeTheme.colors
     val style = OpenCodeTextStyles.subheadline
+    if (OpenCodeDesign.isIOS) {
+        Row(
+            modifier.fillMaxWidth().padding(vertical = InlineRowMetrics.rowPadding),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            InlineRowText(row, style, onDetailFits)
+        }
+        return
+    }
+    val colors = OpenCodeTheme.colors
     Row(
         modifier.fillMaxWidth().padding(vertical = InlineRowMetrics.rowPadding),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -436,7 +449,7 @@ private fun RowScope.InlineRowText(row: InlineToolRow, style: TextStyle, onDetai
         Text(
             row.name,
             Modifier.alignByBaseline().inlineRowPulse(row.isRunning),
-            style = style.copy(fontWeight = FontWeight.Medium),
+            style = if (OpenCodeDesign.isIOS) style else style.copy(fontWeight = FontWeight.Medium),
             color = if (row.isFailed) colors.danger else colors.text,
         )
         val detail = row.detail
@@ -512,17 +525,18 @@ private fun ToolBody(entry: TranscriptEntry, id: String, call: OpenCodeToolCall,
     val hasResult = output.isNotEmpty() || showsError
     val command = if (shellCommand == headerDetail && hasResult) null else shellCommand
     val arguments = if (showsChange) emptyList() else call.arguments.filter { (_, value) -> value != headerDetail }
-    val shape = RoundedCornerShape(TranscriptMetrics.controlCornerRadius)
+    val shape = RoundedCornerShape(
+        OpenCodeDesign.pick(TranscriptMetrics.controlCornerRadius, TranscriptMetrics.cardCornerRadius),
+    )
     val hasInput = command != null || arguments.isNotEmpty() || showsChange
     Column(
         Modifier
             .padding(end = TranscriptMetrics.compact, bottom = TranscriptMetrics.clustered)
             .fillMaxWidth()
             .clip(shape)
-            // The page's own fill, so the box stands off the opened group's faint band around it
-            // (on the band's fill it nearly vanished in light).
+            // The page's own fill, so the box stands off the opened group's band around it.
             .background(colors.canvas)
-            .border(0.5.dp, colors.border, shape),
+            .then(if (OpenCodeDesign.isIOS) Modifier else Modifier.border(0.5.dp, colors.border, shape)),
     ) {
         for (file in diffs) {
             val patch = file.patch ?: continue

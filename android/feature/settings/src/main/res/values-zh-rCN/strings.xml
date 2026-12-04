@@ -2,6 +2,9 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">外观</string>
+    <string name="settings_appearance_design_header">设计</string>
+    <string name="settings_appearance_design_android">Android</string>
+    <string name="settings_appearance_design_ios">iOS</string>
     <string name="settings_appearance_mode_header">模式</string>
     <string name="settings_appearance_theme">主题</string>
 

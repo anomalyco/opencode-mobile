@@ -1,6 +1,7 @@
 package ai.opencode.feature.settings.onboarding
 
 import ai.opencode.core.motion.motionPress
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeFonts
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeShape
@@ -77,23 +78,53 @@ internal object ResonanceText {
         letterSpacing = if (tracking == 0f) TextUnit.Unspecified else tracking.sp,
     )
 
-    val title = style(25f, 31f, FontWeight.SemiBold, -0.72f).copy(lineBreak = LineBreak.Heading)
-    val navTitle = style(16f, 22f, FontWeight.SemiBold)
-    val body = style(15f, 22f)
-    val sub = style(15f, 21f).copy(lineBreak = LineBreak.Heading)
+    val title: TextStyle get() = OpenCodeDesign.pick(
+        style(25f, 31f, FontWeight.SemiBold, -0.72f).copy(lineBreak = LineBreak.Heading),
+        style(34f, 41f, FontWeight.Bold, 0.2f).copy(lineBreak = LineBreak.Heading),
+    )
+    val navTitle: TextStyle get() = OpenCodeDesign.pick(
+        style(16f, 22f, FontWeight.SemiBold),
+        style(17f, 22f, FontWeight.SemiBold),
+    )
+    val body: TextStyle get() = OpenCodeDesign.pick(style(15f, 22f), style(17f, 22f))
+    val sub: TextStyle get() = OpenCodeDesign.pick(
+        style(15f, 21f).copy(lineBreak = LineBreak.Heading),
+        style(17f, 22f).copy(lineBreak = LineBreak.Heading),
+    )
     val host = style(12.5f, 18f, FontWeight.Medium, mono = true)
-    val stepNumber = style(11.5f, 22f, FontWeight.Medium, mono = true)
-    val command = style(12.5f, 18f, FontWeight.Medium, mono = true)
+    val stepNumber: TextStyle get() = OpenCodeDesign.pick(
+        style(11.5f, 22f, FontWeight.Medium, mono = true),
+        style(12f, 22f, FontWeight.Medium, mono = true),
+    )
+    val command: TextStyle get() = OpenCodeDesign.pick(
+        style(12.5f, 18f, FontWeight.Medium, mono = true),
+        style(13f, 18f, FontWeight.Medium, mono = true),
+    )
     val segment = style(13f, 18f, FontWeight.Medium)
-    val cta = style(16f, 22f, FontWeight.SemiBold)
-    val quiet = style(14.5f, 20f, FontWeight.Medium)
+    val cta: TextStyle get() = OpenCodeDesign.pick(
+        style(16f, 22f, FontWeight.SemiBold),
+        style(17f, 22f, FontWeight.SemiBold),
+    )
+    val quiet: TextStyle get() = OpenCodeDesign.pick(
+        style(14.5f, 20f, FontWeight.Medium),
+        style(17f, 22f, FontWeight.Medium),
+    )
     val pill = style(15f, 20f, FontWeight.Medium)
-    val sheetButton = style(16f, 22f)
-    val groupHead = style(12.5f, 17f, FontWeight.Medium, 0.125f)
-    val groupHint = style(12.5f, 17.5f)
-    val field = style(15f, 20f)
-    val fieldMono = style(13.5f, 20f, mono = true)
-    val pasteButton = style(13f, 18f, FontWeight.Medium)
+    val sheetButton: TextStyle get() = OpenCodeDesign.pick(style(16f, 22f), style(17f, 22f))
+    val groupHead: TextStyle get() = OpenCodeDesign.pick(
+        style(12.5f, 17f, FontWeight.Medium, 0.125f),
+        style(12f, 16f, FontWeight.SemiBold, 0.06f),
+    )
+    val groupHint: TextStyle get() = OpenCodeDesign.pick(style(12.5f, 17.5f), style(13f, 18f))
+    val field: TextStyle get() = OpenCodeDesign.pick(style(15f, 20f), style(17f, 22f))
+    val fieldMono: TextStyle get() = OpenCodeDesign.pick(
+        style(13.5f, 20f, mono = true),
+        style(16f, 22f, mono = true),
+    )
+    val pasteButton: TextStyle get() = OpenCodeDesign.pick(
+        style(13f, 18f, FontWeight.Medium),
+        style(15f, 20f, FontWeight.Medium),
+    )
 }
 
 /**

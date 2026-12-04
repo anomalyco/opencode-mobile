@@ -1,7 +1,11 @@
 package ai.opencode.feature.transcript.markdown.ui
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import ai.opencode.core.ui.OpenCodeRadius
 import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.ui.OpenCodeColors
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.drawerPanHorizontalScroller
 import androidx.compose.animation.core.animateFloatAsState
@@ -21,8 +25,6 @@ import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,21 +42,30 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ai.opencode.core.motion.Motion
+import ai.opencode.feature.media.TranscriptMetrics
 
 /**
- * What every transcript band shares: code, tables, and opened inline rows. On this branch a band is
- * the desktop's inset block (`markdown.css` `.highlights`, `message-part.css` tool output): a faint
- * fill inside a hairline border with small rounded corners.
+ * What every transcript band shares: code, tables, and opened inline rows. Android design: the
+ * desktop's inset block (`markdown.css` `.highlights`, `message-part.css` tool output), a faint
+ * fill inside a hairline border with small rounded corners. iOS design: opened rows run the
+ * screen's full width between 1 px hairlines; code and tables sit on a rounded card in the prose
+ * column, so their copy button stays inside the margins.
  */
 object TranscriptBandStyle {
-    /** From the border to the content's first line box. */
+    /** From the border (or hairline) to the content's first line box. */
     val verticalPadding: Dp = 12.dp
 
-    /** The content's inset from the border (desktop `padding: 12px`). */
-    val horizontalPadding: Dp = 12.dp
+    /** The content's inset from the border (desktop `padding: 12px`) or from the screen edge. */
+    val horizontalPadding: Dp get() = OpenCodeDesign.pick(12.dp, TranscriptMetrics.contentGutter)
 
     /** Desktop `--radius-md`-ish block corners. */
     val cornerRadius: Dp = 8.dp
+
+    /**
+     * Code and tables' content inset inside their card: the desktop's 12 dp, or 14 dp inside the iOS
+     * design's rounded card on the prose column.
+     */
+    val blockPadding: Dp get() = OpenCodeDesign.pick(12.dp, 14.dp)
 
     fun fill(colors: OpenCodeColors): Color = colors.codeBand
 }
@@ -86,7 +97,7 @@ fun HairlineRule(modifier: Modifier = Modifier, alpha: Float = 1f) {
  * end, the leading edge once scrolled. The fades ease over 0.15 s; only drawing changes.
  */
 @Composable
-fun Modifier.horizontalOverflowFade(state: ScrollState, width: Dp = 40.dp): Modifier {
+fun Modifier.horizontalOverflowFade(state: ScrollState, width: Dp = 32.dp): Modifier {
     val fade = Motion.swap.animation<Float>(reduceMotion = rememberReduceMotion())
     val leading by animateFloatAsState(if (state.value > 1) 1f else 0f, fade, label = "leadingFade")
     val trailing by animateFloatAsState(if (state.maxValue - state.value > 1) 1f else 0f, fade, label = "trailingFade")
@@ -117,16 +128,17 @@ class TableRules {
 }
 
 /**
- * Code and tables sit in the desktop's inset block. Content scrolls horizontally inside the block,
- * fading where more lies past it. A table's rules keep the viewport's width while its columns
- * scroll underneath.
+ * Code and tables sit in a band. Android design: the desktop's inset block, content scrolling
+ * inside it. iOS design: the screen's full width between hairlines, content scrolling out to the
+ * edges. Both fade where more lies past the band, and a table's rules keep the viewport's width
+ * while its columns scroll underneath.
  *
- * [action] sits in the block's top-trailing corner, over the content (a code block's copy
- * button). The whole block takes the sideways drag, so a swipe that starts on the action
+ * [action] sits in the band's top-trailing corner, over the content (a code block's copy
+ * button). The whole band takes the sideways drag, so a swipe that starts on the action
  * still scrolls and cancels its tap.
  *
- * @param bandModifier applied to the whole block: a drag source there lifts the whole band.
- * @param fillsWidth false makes the block only as wide as its content, up to the available width.
+ * @param bandModifier applied to the whole band: a drag source there lifts the whole block.
+ * @param fillsWidth false makes the band only as wide as its content, up to the available width.
  */
 @Composable
 fun MarkdownBand(
@@ -143,13 +155,22 @@ fun MarkdownBand(
     val overscroll = rememberOverscrollEffect()
     val layoutDirection = LocalLayoutDirection.current
     val hairline = with(LocalDensity.current) { 1f.toDp() }
+    val ios = OpenCodeDesign.isIOS
     Column(modifier.then(bandModifier)) {
-        val shape = RoundedCornerShape(TranscriptBandStyle.cornerRadius)
         Box(
             width
-                .clip(shape)
-                .background(TranscriptBandStyle.fill(colors))
-                .border(hairline, colors.border, shape)
+                .then(
+                    if (ios) {
+                        val shape = RoundedCornerShape(OpenCodeRadius.card)
+                        Modifier.clip(shape).background(TranscriptBandStyle.fill(colors))
+                    } else {
+                        val shape = RoundedCornerShape(TranscriptBandStyle.cornerRadius)
+                        Modifier
+                            .clip(shape)
+                            .background(TranscriptBandStyle.fill(colors))
+                            .border(hairline, colors.border, shape)
+                    },
+                )
                 .drawerPanHorizontalScroller(scroll)
                 .scrollable(
                     scroll,
@@ -176,7 +197,7 @@ fun MarkdownBand(
                     }
                     .horizontalOverflowFade(scroll, width = 32.dp)
                     .horizontalScroll(scroll, overscrollEffect = overscroll, enabled = false)
-                    .padding(horizontal = TranscriptBandStyle.horizontalPadding),
+                    .padding(horizontal = TranscriptBandStyle.blockPadding),
             ) { content() }
             if (action != null) {
                 Box(Modifier.align(Alignment.TopEnd)) { action() }

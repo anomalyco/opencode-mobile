@@ -34,9 +34,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 
 /**
- * The desktop's switch (`packages/ui` `forms/switch`) at touch size: a 40 × 24 dp track and 18 dp
- * thumb inside a 48 dp target. The off track's outline carries the 3:1 contrast. A drop-in for
- * Material's `Switch`.
+ * A drop-in for Material's `Switch` inside a 48 dp target. Android design: the desktop's switch
+ * (`forms/switch`, a 40 × 24 dp track, 18 dp thumb, outlined off track). iOS design: iOS's (51 × 31
+ * dp capsule, systemGreen on, white 27 dp thumb that stretches while pressed).
  */
 @Composable
 fun OpenCodeSwitch(
@@ -46,9 +46,24 @@ fun OpenCodeSwitch(
     enabled: Boolean = true,
     interactionSource: MutableInteractionSource? = null,
 ) {
+    if (OpenCodeDesign.isIOS) {
+        IOSSwitch(checked, onCheckedChange, modifier, enabled, interactionSource)
+    } else {
+        DesktopSwitch(checked, onCheckedChange, modifier, enabled, interactionSource)
+    }
+}
+
+@Composable
+private fun DesktopSwitch(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    interactionSource: MutableInteractionSource? = null,
+) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val colors = switchColors()
+    val colors = desktopSwitchColors()
 
     var toggle: Modifier = Modifier
     if (onCheckedChange != null) {
@@ -64,13 +79,13 @@ fun OpenCodeSwitch(
             )
     }
 
-    val thumbWidthTarget = if (pressed && enabled) SwitchMetrics.pressedThumbWidth else SwitchMetrics.thumbSize
+    val thumbWidthTarget = if (pressed && enabled) DesktopSwitchMetrics.pressedThumbWidth else DesktopSwitchMetrics.thumbSize
     val thumbXTarget = if (checked) {
-        SwitchMetrics.trackWidth - SwitchMetrics.thumbInset - thumbWidthTarget
+        DesktopSwitchMetrics.trackWidth - DesktopSwitchMetrics.thumbInset - thumbWidthTarget
     } else {
-        SwitchMetrics.thumbInset
+        DesktopSwitchMetrics.thumbInset
     }
-    val duration = SwitchMetrics.ANIMATION_MILLIS
+    val duration = DesktopSwitchMetrics.ANIMATION_MILLIS
     val thumbWidth by animateDpAsState(thumbWidthTarget, tween(duration), label = "switchThumbWidth")
     val thumbX by animateDpAsState(thumbXTarget, tween(duration), label = "switchThumbX")
     val trackColor by animateColorAsState(
@@ -89,28 +104,101 @@ fun OpenCodeSwitch(
         label = "switchThumb",
     )
 
-    val trackShape = SwitchMetrics.trackShape
-    val thumbShape = SwitchMetrics.thumbShape
+    val trackShape = DesktopSwitchMetrics.trackShape
+    val thumbShape = DesktopSwitchMetrics.thumbShape
     var thumbEdge: Modifier = Modifier
     if (colors.thumbEdge != Color.Transparent) {
         thumbEdge = Modifier
-            .shadow(SwitchMetrics.thumbElevation, thumbShape, clip = false, ambientColor = colors.thumbShadow, spotColor = colors.thumbShadow)
-            .border(SwitchMetrics.thumbEdgeWidth, colors.thumbEdge, thumbShape)
+            .shadow(DesktopSwitchMetrics.thumbElevation, thumbShape, clip = false, ambientColor = colors.thumbShadow, spotColor = colors.thumbShadow)
+            .border(DesktopSwitchMetrics.thumbEdgeWidth, colors.thumbEdge, thumbShape)
     }
     Box(
         modifier
             .then(toggle)
             .wrapContentSize(Alignment.Center)
-            .requiredSize(SwitchMetrics.trackWidth, SwitchMetrics.trackHeight)
-            .alpha(if (enabled) 1f else SwitchMetrics.DISABLED_ALPHA)
+            .requiredSize(DesktopSwitchMetrics.trackWidth, DesktopSwitchMetrics.trackHeight)
+            .alpha(if (enabled) 1f else DesktopSwitchMetrics.DISABLED_ALPHA)
             .background(trackColor, trackShape)
-            .border(SwitchMetrics.borderWidth, borderColor, trackShape),
+            .border(DesktopSwitchMetrics.borderWidth, borderColor, trackShape),
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(
             Modifier
                 .offset { IntOffset(thumbX.roundToPx(), 0) }
-                .size(thumbWidth, SwitchMetrics.thumbSize)
+                .size(thumbWidth, DesktopSwitchMetrics.thumbSize)
+                .then(thumbEdge)
+                .background(thumbColor, thumbShape),
+        )
+    }
+}
+
+@Composable
+private fun IOSSwitch(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    interactionSource: MutableInteractionSource? = null,
+) {
+    val source = interactionSource ?: remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val colors = iosSwitchColors()
+
+    var toggle: Modifier = Modifier
+    if (onCheckedChange != null) {
+        toggle = Modifier
+            .minimumInteractiveComponentSize()
+            .toggleable(
+                value = checked,
+                interactionSource = source,
+                indication = null,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = onCheckedChange,
+            )
+    }
+
+    val thumbWidthTarget = if (pressed && enabled) IOSSwitchMetrics.pressedThumbWidth else IOSSwitchMetrics.thumbSize
+    val thumbXTarget = if (checked) {
+        IOSSwitchMetrics.trackWidth - IOSSwitchMetrics.thumbInset - thumbWidthTarget
+    } else {
+        IOSSwitchMetrics.thumbInset
+    }
+    val duration = IOSSwitchMetrics.ANIMATION_MILLIS
+    val thumbWidth by animateDpAsState(thumbWidthTarget, tween(duration), label = "switchThumbWidth")
+    val thumbX by animateDpAsState(thumbXTarget, tween(duration), label = "switchThumbX")
+    val trackColor by animateColorAsState(
+        if (checked) colors.checkedTrack else colors.uncheckedTrack,
+        tween(duration),
+        label = "switchTrack",
+    )
+    val thumbColor by animateColorAsState(
+        if (checked) colors.checkedThumb else colors.uncheckedThumb,
+        tween(duration),
+        label = "switchThumb",
+    )
+
+    val trackShape = IOSSwitchMetrics.trackShape
+    val thumbShape = IOSSwitchMetrics.thumbShape
+    var thumbEdge: Modifier = Modifier
+    if (colors.thumbEdge != Color.Transparent) {
+        thumbEdge = Modifier
+            .shadow(IOSSwitchMetrics.thumbElevation, thumbShape, clip = false, ambientColor = colors.thumbShadow, spotColor = colors.thumbShadow)
+            .border(IOSSwitchMetrics.thumbEdgeWidth, colors.thumbEdge, thumbShape)
+    }
+    Box(
+        modifier
+            .then(toggle)
+            .wrapContentSize(Alignment.Center)
+            .requiredSize(IOSSwitchMetrics.trackWidth, IOSSwitchMetrics.trackHeight)
+            .alpha(if (enabled) 1f else IOSSwitchMetrics.DISABLED_ALPHA)
+            .background(trackColor, trackShape),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Box(
+            Modifier
+                .offset { IntOffset(thumbX.roundToPx(), 0) }
+                .size(thumbWidth, IOSSwitchMetrics.thumbSize)
                 .then(thumbEdge)
                 .background(thumbColor, thumbShape),
         )
@@ -130,12 +218,12 @@ private class SwitchColors(
 )
 
 @Composable
-private fun switchColors(): SwitchColors {
+private fun desktopSwitchColors(): SwitchColors {
     val colors = OpenCodeTheme.colors
     val scheme = MaterialTheme.colorScheme
     // Off reads through its outline: the row colour mixed most of the way to the muted text
     // colour is 3:1 or more on the row in every theme (full strength under high contrast).
-    val outlineStrength = if (colors.strongBorders) 1f else SwitchMetrics.OUTLINE_STRENGTH
+    val outlineStrength = if (colors.strongBorders) 1f else DesktopSwitchMetrics.OUTLINE_STRENGTH
     val outline = if (colors.theme == AppTheme.System) {
         scheme.outline
     } else {
@@ -154,8 +242,29 @@ private fun switchColors(): SwitchColors {
     )
 }
 
+@Composable
+private fun iosSwitchColors(): SwitchColors {
+    val colors = OpenCodeTheme.colors
+    // iOS: systemGreen on (or a curated theme's own accent), systemFill-grey off, white thumb.
+    val on = if (colors.theme == AppTheme.System || colors.theme == AppTheme.OpenCode) colors.switchOn else colors.selection
+    val off = when {
+        colors.strongBorders -> colors.tertiaryText
+        colors.isDark -> Color(0xFF39393D)
+        else -> Color(0xFFE9E9EA)
+    }
+    return SwitchColors(
+        checkedTrack = on,
+        checkedThumb = Color.White,
+        uncheckedTrack = off,
+        uncheckedBorder = off,
+        uncheckedThumb = Color.White,
+        thumbEdge = Color.Black.copy(alpha = 0.04f),
+        thumbShadow = Color.Black.copy(alpha = 0.35f),
+    )
+}
+
 /**
- * A sheet's drag handle as the desktop's resize handle: a 40 × 4 dp pill over Material's
+ * A sheet's drag handle: the desktop's 40 × 4 dp resize handle (Android) or iOS's 36 × 5 dp grabber, over Material's
  * `DragHandle`, which keeps its label and actions.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -172,15 +281,15 @@ fun OpenCodeSheetHandle(modifier: Modifier = Modifier) {
 
 /** The handle pill's size and colour, for sheets that draw their own grabber band. */
 object OpenCodeSheetHandleDefaults {
-    val width: Dp = 40.dp
-    val height: Dp = 4.dp
+    val width: Dp get() = OpenCodeDesign.pick(40.dp, 36.dp)
+    val height: Dp get() = OpenCodeDesign.pick(4.dp, 5.dp)
 
     val color: Color
         @Composable @ReadOnlyComposable get() = OpenCodeTheme.colors.tertiaryText
 }
 
 /** [OpenCodeSwitch]'s geometry: the desktop switch's proportions at touch size. */
-private object SwitchMetrics {
+private object DesktopSwitchMetrics {
     val trackWidth: Dp = 40.dp
     val trackHeight: Dp = 24.dp
     val borderWidth: Dp = 1.dp
@@ -194,4 +303,20 @@ private object SwitchMetrics {
     const val ANIMATION_MILLIS = 150
     const val DISABLED_ALPHA = 0.5f
     const val OUTLINE_STRENGTH = 0.85f
+}
+
+/** [OpenCodeSwitch]'s geometry: iOS's UISwitch (51 × 31, 27 thumb, 2 inset). */
+private object IOSSwitchMetrics {
+    val trackWidth: Dp = 51.dp
+    val trackHeight: Dp = 31.dp
+    val borderWidth: Dp = 0.dp
+    val thumbInset: Dp = 2.dp
+    val thumbSize: Dp = 27.dp
+    val pressedThumbWidth: Dp = 33.dp
+    val thumbElevation: Dp = 2.dp
+    val thumbEdgeWidth: Dp = 0.5.dp
+    val trackShape = RoundedCornerShape(percent = 50)
+    val thumbShape = RoundedCornerShape(percent = 50)
+    const val ANIMATION_MILLIS = 200
+    const val DISABLED_ALPHA = 0.5f
 }

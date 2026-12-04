@@ -6,8 +6,10 @@ import ai.opencode.core.strings.localized
 import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.motion.motionPressEffect
 import ai.opencode.core.motion.rememberReduceMotion
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeTheme
+import ai.opencode.core.ui.fieldFill
 import ai.opencode.core.ui.SFSymbol
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
@@ -194,6 +196,18 @@ fun AttachmentPickerButton(
                 Modifier.offset(x = glyphX.dp),
                 contentAlignment = Alignment.Center,
             ) {
+                // At rest + sits in its own quiet well, the Send circle's size, so the row's ends match;
+                // the dictation circle takes over while recording. iOS only: the Android design's +
+                // is a bare glyph.
+                if (OpenCodeDesign.isIOS) {
+                    PlusRestWell(
+                        diameter = diameter,
+                        circleAlpha = circleAlpha,
+                        showsX = showsX,
+                        isTouching = isTouching,
+                        reduceMotion = reduceMotion,
+                    )
+                }
                 val glyphSize = (PlusButtonComposerTunables.PLUS_SCALE * 1.3f * fontScale).dp
                 if (isLoading && !isDictating) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -223,6 +237,27 @@ fun AttachmentPickerButton(
 }
 
 private val SystemRed = Color(0xFFFF3B30)
+
+/** iOS's quiet well behind the resting +, the Send circle's size. */
+@Composable
+private fun PlusRestWell(diameter: Float, circleAlpha: Float, showsX: Boolean, isTouching: Boolean, reduceMotion: Boolean) {
+    val fill by animateColorAsState(
+        if (showsX) OpenCodeTheme.colors.fieldFill.copy(alpha = OpenCodeTheme.colors.fieldFill.alpha * 1.6f) else OpenCodeTheme.colors.fieldFill,
+        Motion.microIn.animation(if (showsX) MotionPhase.Enter else MotionPhase.Exit, reduceMotion),
+        label = "plus-rest-fill",
+    )
+    Box(
+        Modifier
+            .size(diameter.dp)
+            .graphicsLayer {
+                alpha = 1f - circleAlpha
+                val pressed = if (isTouching && !showsX && !reduceMotion) 0.94f else 1f
+                scaleX = pressed
+                scaleY = pressed
+            }
+            .background(fill, CircleShape),
+    )
+}
 
 /** True on an up, false on a cancel (the gesture moved away or was consumed). */
 private suspend fun AwaitPointerEventScope.waitForUpOrCancellationCompat(): Boolean =

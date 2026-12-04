@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -23,14 +24,19 @@ enum class OpenCodeButtonRole { Normal, Destructive }
 
 object OpenCodeButtonDefaults {
     /**
-     * Every peer button's height, the 48 dp touch target. Hierarchy comes from style, never size.
+     * Every peer button's height: the 48 dp touch target (Android) or iOS's large glass button (50).
+     * Hierarchy comes from style, never size.
      */
-    val height: Dp = 48.dp
+    val height: Dp get() = OpenCodeDesign.pick(48.dp, 50.dp)
 
-    val contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+    val contentPadding: PaddingValues
+        get() = OpenCodeDesign.pick(PaddingValues(horizontal = 16.dp, vertical = 10.dp), PaddingValues(horizontal = 20.dp, vertical = 12.dp))
 }
 
-/** The primary action: Next, Send, Connect, Done. Red for [OpenCodeButtonRole.Destructive]. */
+/**
+ * The primary action (iOS `.glassProminent`, a filled capsule in the accent): Next, Send, Connect,
+ * Done. Red for [OpenCodeButtonRole.Destructive].
+ */
 @Composable
 fun OpenCodePrimaryButton(
     onClick: () -> Unit,
@@ -70,8 +76,8 @@ fun OpenCodePrimaryButton(
 ) = OpenCodePrimaryButton(onClick, modifier, enabled, role) { ButtonLabel(text) }
 
 /**
- * The neutral companion: Back, Skip, Cancel, Not Now. Destructive keeps the neutral fill with red
- * text.
+ * The neutral companion (iOS `.glass`): Back, Skip, Cancel, Not Now. Destructive keeps the glass
+ * fill with red text.
  */
 @Composable
 fun OpenCodeSecondaryButton(
@@ -81,7 +87,7 @@ fun OpenCodeSecondaryButton(
     role: OpenCodeButtonRole = OpenCodeButtonRole.Normal,
     content: @Composable RowScope.() -> Unit,
 ) {
-    // Desktop neutral button: a light neutral fill with a hairline.
+    // The desktop's neutral button (a light fill with a hairline), or iOS `.glass`.
     val container = OpenCodeSurfaces.neutralFill
     val colors = if (role == OpenCodeButtonRole.Destructive) {
         ButtonDefaults.filledTonalButtonColors(containerColor = container, contentColor = OpenCodeTheme.colors.destructive)
@@ -91,7 +97,16 @@ fun OpenCodeSecondaryButton(
     val interactions = remember { MutableInteractionSource() }
     FilledTonalButton(
         onClick = onClick,
-        modifier = modifier.heightIn(min = OpenCodeButtonDefaults.height).motionPress(interactions),
+        modifier = modifier
+            .heightIn(min = OpenCodeButtonDefaults.height)
+            .motionPress(interactions)
+            .then(
+                if (OpenCodeDesign.isIOS && enabled) {
+                    Modifier.shadow(6.dp, OpenCodeShape.capsule, clip = false, ambientColor = GlassShadow, spotColor = GlassShadow)
+                } else {
+                    Modifier
+                },
+            ),
         enabled = enabled,
         shape = OpenCodeShape.control,
         border = OpenCodeSurfaces.border,
@@ -114,5 +129,7 @@ fun OpenCodeSecondaryButton(
 
 @Composable
 private fun ButtonLabel(text: String) {
-    Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text, style = OpenCodeDesign.pick(MaterialTheme.typography.labelLarge, OpenCodeTextStyles.headline), maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
+
+private val GlassShadow = Color.Black.copy(alpha = 0.10f)

@@ -1,6 +1,7 @@
 package ai.opencode.feature.composer
 
 import ai.opencode.core.ui.OpenCodeSurfaces
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.openCodeHairline
 import ai.opencode.feature.media.DiffPreview
 import ai.opencode.feature.media.DiffPreviewLines
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import ai.opencode.core.ui.OpenCodeFonts
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -91,8 +93,8 @@ object RequestTunables {
     val scopeMaxHeight = 220.dp
     /** `requests.permission.labelHeight`: the action label's height (20…44); with the button's padding, a 48 dp target. */
     val labelHeight = 30.dp
-    /** `requests.permission.buttonRadius`: the actions' corner radius (6…24), the card's family rather than a capsule. */
-    val buttonRadius = 8.dp
+    /** `requests.permission.buttonRadius`: the actions' corner radius (6…24), the card's family rather than a capsule (8 Android, 14 iOS). */
+    val buttonRadius: Dp get() = OpenCodeDesign.pick(8.dp, 14.dp)
 }
 
 /**
@@ -126,7 +128,20 @@ internal fun RequestPermissionButton(
     val padding = PaddingValues(horizontal = 16.dp, vertical = 9.dp)
     val sized = modifier.heightIn(min = RequestTunables.labelHeight + 18.dp)
     if (primary) {
-        Button(onClick, sized, enabled, shape = shape, colors = ButtonDefaults.buttonColors(), contentPadding = padding, content = content)
+        if (OpenCodeDesign.isIOS) {
+            // iOS `openCodePrimaryButton().tint(.label)`: the label's colour under the canvas, not blue.
+            Button(
+                onClick,
+                sized,
+                enabled,
+                shape = shape,
+                colors = ButtonDefaults.buttonColors(containerColor = OpenCodeTheme.colors.text, contentColor = OpenCodeTheme.colors.canvas),
+                contentPadding = padding,
+                content = content,
+            )
+        } else {
+            Button(onClick, sized, enabled, shape = shape, colors = ButtonDefaults.buttonColors(), contentPadding = padding, content = content)
+        }
     } else {
         // The desktop's neutral button: a light neutral fill and a hairline.
         FilledTonalButton(

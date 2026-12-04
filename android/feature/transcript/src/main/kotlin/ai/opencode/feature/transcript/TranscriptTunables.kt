@@ -6,6 +6,7 @@ import ai.opencode.core.tuning.TunableChoice
 import ai.opencode.core.tuning.TuningPreset
 import ai.opencode.core.tuning.TuningPresets
 import ai.opencode.core.tuning.TuningStore
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.feature.media.AgentImageTunables
 import ai.opencode.feature.transcript.markdown.ui.SessionLinkTunables
 import ai.opencode.feature.transcript.markdown.ui.TextRevealTunables
@@ -17,10 +18,11 @@ import androidx.compose.ui.unit.dp
 
 /**
  * The transcript's layout and motion tunables (iOS `TranscriptTunables`, Developer Mode →
- * Tuning Panel → Transcript). Same keys, labels, defaults, ranges and steps as iOS; the
- * declarations live in [Knobs] and each value reads live through its getter, so call sites read
- * plain numbers. Motion parameters are captured when each motion begins, so dragging a slider
- * mid-animation never causes a jump. Points port 1:1 to dp/sp.
+ * Tuning Panel → Transcript). Same keys, labels, ranges and steps as iOS; each default is the
+ * desktop's in the Android design and iOS's in the iOS design. The declarations live in [Knobs]
+ * and each value reads live through its getter, so call sites read plain numbers. Motion
+ * parameters are captured when each motion begins, so dragging a slider mid-animation never
+ * causes a jump. Points port 1:1 to dp/sp.
  */
 object TranscriptTunables {
     /** The Tuning Panel sections it registers (the key segment after the group), in order (iOS `sectionTitles`). */
@@ -89,20 +91,20 @@ object TranscriptTunables {
     val turnHalf: Float get() = Knobs.turnHalf.value
     val sectionHalf: Float get() = Knobs.sectionHalf.value
     val contentGutter: Float get() = Knobs.contentGutter.value
-    val bubbleVertical: Float get() = Knobs.bubbleVertical.value
-    val bubbleCornerRadius: Float get() = Knobs.bubbleCornerRadius.value
-    val bubbleMaxFraction: Float get() = Knobs.bubbleMaxFraction.value
-    val cardCornerRadius: Float get() = Knobs.cardCornerRadius.value
+    val bubbleVertical: Float get() = Knobs.bubbleVertical.designValue(10f)
+    val bubbleCornerRadius: Float get() = Knobs.bubbleCornerRadius.designValue(18f)
+    val bubbleMaxFraction: Float get() = Knobs.bubbleMaxFraction.designValue(0.78f)
+    val cardCornerRadius: Float get() = Knobs.cardCornerRadius.designValue(14f)
 
     // Typography
-    val bodySize: Float get() = Knobs.bodySize.value
+    val bodySize: Float get() = Knobs.bodySize.designValue(17f)
     val bodyLeading: Float get() = Knobs.bodyLeading.value
     val bodyTone: Double get() = Knobs.bodyTone.value
-    val h1Size: Float get() = Knobs.h1Size.value
-    val h2Size: Float get() = Knobs.h2Size.value
-    val h3Size: Float get() = Knobs.h3Size.value
+    val h1Size: Float get() = Knobs.h1Size.designValue(22f)
+    val h2Size: Float get() = Knobs.h2Size.designValue(20f)
+    val h3Size: Float get() = Knobs.h3Size.designValue(18f)
     val h3Weight: FontWeight get() = Knobs.h3Weight.value.weight
-    val metaSize: Float get() = Knobs.metaSize.value
+    val metaSize: Float get() = Knobs.metaSize.designValue(17f)
     val listNumSize: Float get() = Knobs.listNumSize.value
     val codeLeading: Float get() = Knobs.codeLeading.value
 
@@ -240,6 +242,13 @@ object TranscriptTunables {
         )
     }
 }
+
+/**
+ * A knob's live value, or [ios] in the iOS design while the knob still sits at its Android
+ * default (a tuned value wins in both designs).
+ */
+private fun Tunable<Float>.designValue(ios: Float): Float =
+    if (OpenCodeDesign.isIOS && value == defaultValue) ios else value
 
 /** iOS `DrawerFontWeight` as the H3 weight tunable holds it (same raw values). */
 enum class TranscriptFontWeight(override val rawValue: String, val weight: FontWeight) : TunableChoice {

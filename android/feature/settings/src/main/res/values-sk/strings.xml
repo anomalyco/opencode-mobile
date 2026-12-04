@@ -2,6 +2,9 @@
 <resources>
     <!-- Appearance -->
     <string name="settings_appearance_title">Vzhľad</string>
+    <string name="settings_appearance_design_header">Dizajn</string>
+    <string name="settings_appearance_design_android">Android</string>
+    <string name="settings_appearance_design_ios">iOS</string>
     <string name="settings_appearance_mode_header">Režim</string>
     <string name="settings_appearance_theme">Téma</string>
 

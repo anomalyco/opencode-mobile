@@ -14,10 +14,13 @@ import ai.opencode.core.store.Reducer
 import ai.opencode.core.store.cancellable
 import ai.opencode.core.store.observe
 import ai.opencode.core.store.scope
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.ProviderIcon
 import ai.opencode.core.ui.SFSymbol
+import ai.opencode.feature.settings.ui.LocalSettingsRowLeadingWidth
+import ai.opencode.feature.settings.ui.SettingsDisclosureChevron
 import ai.opencode.server.OpenCodeClient
 import ai.opencode.server.OpenCodeClientError
 import ai.opencode.server.OpenCodeServer
@@ -35,6 +38,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -196,6 +200,7 @@ fun ModelVisibilitySettingsView(store: SettingsStore) {
     val providersHeader = stringResource(R.string.settings_models_providers_header)
     val staleHeader = stringResource(R.string.settings_models_stale_header)
 
+    CompositionLocalProvider(LocalSettingsRowLeadingWidth provides 32.dp) {
     Box(Modifier.fillMaxSize()) {
         SettingsPageScaffold(title = stringResource(R.string.settings_models_title), store = store) {
             item(key = "mode") {
@@ -228,6 +233,7 @@ fun ModelVisibilitySettingsView(store: SettingsStore) {
                             ProviderIcon(provider.id, Modifier.size(20.dp), provider.canonicalID, tint = OpenCodeTheme.colors.secondaryText)
                             Text(provider.title, style = SettingsText.title, color = OpenCodeTheme.colors.text, modifier = Modifier.weight(1f))
                             Text(state.summary(provider, visibility), style = SettingsText.summary, color = OpenCodeTheme.colors.secondaryText)
+                            if (OpenCodeDesign.isIOS) SettingsDisclosureChevron()
                         }
                     }
                 }
@@ -273,6 +279,7 @@ fun ModelVisibilitySettingsView(store: SettingsStore) {
                 onAction = { models.send(ModelVisibilityFeature.Action.Task) },
             )
         }
+    }
     }
 }
 

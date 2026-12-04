@@ -1,14 +1,16 @@
 package ai.opencode.feature.session
 
-import ai.opencode.core.ui.openCodeHairline
-import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.motion.Motion
 import ai.opencode.core.strings.localized
 import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.motion.motionBlurReveal
 import ai.opencode.core.motion.rememberReduceMotion
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeShape
+import ai.opencode.core.ui.OpenCodeSurfaces
+import ai.opencode.core.ui.openCodeGlass
+import ai.opencode.core.ui.openCodeHairline
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.RollingNumber
@@ -38,7 +40,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.indication
@@ -46,9 +47,10 @@ import androidx.compose.material3.ripple
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -57,6 +59,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
@@ -121,8 +124,8 @@ enum class ComposerTextStyle(val rawValue: String) {
  */
 object ComposerTunables {
     const val barHeight = 56f
-    /** The desktop dock's 12. */
-    const val cornerRadius = 12f
+    /** The desktop dock's 12 (Android) or iOS `composer.size.cornerRadius`, a 28 dp rounded rect. */
+    val cornerRadius: Float get() = OpenCodeDesign.pick(12f, 28f)
     val textStyle = ComposerTextStyle.body
 
     const val horizontalMargin = 20f
@@ -159,13 +162,19 @@ object ComposerTunables {
     const val queuedGlyphDrop = 1f
     const val plusScale = 17f
     const val buttonDiameter = 34f
-    /** A filled control's visible face (Send, Stop, Call); its target stays 48. */
-    const val faceDiameter = 40f
+    /**
+     * A filled control's visible face (Send, Stop, Call): the desktop's 40 dp rounded square
+     * (Android) or iOS's 34 dp disc, both inside a 48 dp target.
+     */
+    val faceDiameter: Float get() = OpenCodeDesign.pick(40f, 34f)
     const val trailingGap = 11f
     const val trailingSpacing = 4f
     const val leadingSpacing = 9f
     const val swipeUpDistance = 18f
     const val swipeUpVelocity = 260f
+
+    /** iOS `composer.send.emptyOpacity`: an empty composer's Send is the full disc, dimmed. */
+    const val emptySendOpacity = 0.3f
 
     /** The composer's mic glyph; the Call Tray's Mute wears the same one. */
     const val micSymbol = "mic"
@@ -586,7 +595,7 @@ fun ComposerControlLabel(
     foreground: Color,
     background: Color,
     modifier: Modifier = Modifier,
-    glyphSize: Dp = 18.dp,
+    glyphSize: Dp = OpenCodeDesign.pick(18.dp, 17.dp),
     visualOffsetX: Float = 0f,
     glyphRise: Float = 0f,
     faceDiameter: Float = ComposerTunables.buttonDiameter,
@@ -601,8 +610,9 @@ fun ComposerControlLabel(
         modifier
             .offset(x = visualOffsetX.dp)
             .size(diameter.dp)
-            // The desktop's submit button: a rounded square, not a circle.
-            .clip(RoundedCornerShape(8.dp))
+            // iOS's filled disc: one circle for Send, Stop, Call and the mic. The desktop's submit
+            // button is a rounded square, not a circle.
+            .clip(OpenCodeDesign.pick(RoundedCornerShape(8.dp), CircleShape))
             .background(background),
         contentAlignment = Alignment.Center,
     ) {
@@ -667,13 +677,30 @@ fun ComposerTrailingLabel(
     val reduceMotion = rememberReduceMotion()
     val colors = OpenCodeTheme.colors
     val isMic = control == ComposerTrailingControl.Mic
+    val isSend = control is ComposerTrailingControl.Send
     val dimmedSend = control == ComposerTrailingControl.Send(enabled = false)
     val blend = Motion.swap.animation<Color>(MotionPhase.Enter, reduceMotion)
-    val foreground by animateColorAsState(control.foreground(), blend, label = "trailingForeground")
+    // iOS: Send's disc is the label colour (black in light, white in dark) under a contrasting
+    // arrow, and an empty Send keeps its disc and dims whole. Android: Send is a dimmed neutral
+    // square and the arrow takes the control's own colour.
+    val foreground by animateColorAsState(
+        if (OpenCodeDesign.isIOS && isSend) colors.sendButtonForeground else control.foreground(),
+        blend,
+        label = "trailingForeground",
+    )
     val background by animateColorAsState(
-        if (dimmedSend) OpenCodeSurfaces.neutralFill else control.background(),
+        if (OpenCodeDesign.isIOS) {
+            if (isSend) colors.sendButtonBackground else control.background()
+        } else {
+            if (dimmedSend) OpenCodeSurfaces.neutralFill else control.background()
+        },
         blend,
         label = "trailingBackground",
+    )
+    val dim by animateFloatAsState(
+        if (OpenCodeDesign.isIOS && dimmedSend) ComposerTunables.emptySendOpacity else 1f,
+        Motion.swap.animation(MotionPhase.Enter, reduceMotion),
+        label = "trailingDim",
     )
     val diameter by animateFloatAsState(
         if (isMic) ComposerTunables.buttonDiameter else ComposerTunables.faceDiameter,
@@ -698,11 +725,12 @@ fun ComposerTrailingLabel(
         modifier = modifier.graphicsLayer {
             scaleX = press.value
             scaleY = press.value
+            alpha = dim
         },
         glyphSize = when (control) {
-            ComposerTrailingControl.Stop -> 24.dp
+            ComposerTrailingControl.Stop -> OpenCodeDesign.pick(24.dp, 14.dp)
             ComposerTrailingControl.Mic -> 22.dp
-            else -> 20.dp
+            else -> OpenCodeDesign.pick(20.dp, 17.dp)
         },
         visualOffsetX = visualOffsetX,
         // The mic's stand and base weigh its mass low: lifted, its optical centre sits on the end-cap's centre.
@@ -728,7 +756,7 @@ fun ComposerPillLabel(
     accessibilityLabel: String? = null,
     leading: @Composable () -> Unit,
 ) {
-    // Slim surface, full 48 dp target; the press shows on the capsule.
+    // Slim glass, full 48 dp target; the press shows on the capsule.
     val interactions = remember { MutableInteractionSource() }
     Box(
         modifier
@@ -737,19 +765,33 @@ fun ComposerPillLabel(
             .openCodeTapTarget(accessibility = false),
         contentAlignment = Alignment.Center,
     ) {
-        Surface(
-            modifier = Modifier
-                .then(if (accessibilityLabel != null) Modifier.clearAndSetSemantics {} else Modifier)
-                .padding(vertical = 5.dp)
-                .clip(OpenCodeShape.control)
-                .indication(interactions, ripple()),
-            // The desktop's floating chip: flat fill, hairline ring, a small raised shadow.
-            shape = OpenCodeShape.control,
-            color = OpenCodeSurfaces.color,
-            border = OpenCodeSurfaces.border,
-            shadowElevation = OpenCodeSurfaces.raisedShadow,
-        ) {
-            ComposerPillContent(title = title, rolls = rolls, leading = leading)
+        if (OpenCodeDesign.isIOS) {
+            // Slim glass, full 48 dp target; the press shows on the capsule.
+            Box(
+                Modifier
+                    .then(if (accessibilityLabel != null) Modifier.clearAndSetSemantics {} else Modifier)
+                    .padding(vertical = 5.dp)
+                    .openCodeGlass(OpenCodeShape.control)
+                    .clip(OpenCodeShape.control)
+                    .indication(interactions, ripple()),
+            ) {
+                ComposerPillContent(title = title, rolls = rolls, leading = leading)
+            }
+        } else {
+            Surface(
+                modifier = Modifier
+                    .then(if (accessibilityLabel != null) Modifier.clearAndSetSemantics {} else Modifier)
+                    .padding(vertical = 5.dp)
+                    .clip(OpenCodeShape.control)
+                    .indication(interactions, ripple()),
+                // The desktop's floating chip: flat fill, hairline ring, a small raised shadow.
+                shape = OpenCodeShape.control,
+                color = OpenCodeSurfaces.color,
+                border = OpenCodeSurfaces.border,
+                shadowElevation = OpenCodeSurfaces.raisedShadow,
+            ) {
+                ComposerPillContent(title = title, rolls = rolls, leading = leading)
+            }
         }
     }
 }
@@ -848,11 +890,18 @@ fun JumpToLatestPill(
                     Box(
                         Modifier
                             .size(34.dp)
-                            // The desktop's floating icon button: rounded square, hairline ring.
-                            .shadow(OpenCodeSurfaces.raisedShadow, OpenCodeShape.control)
-                            .clip(OpenCodeShape.control)
-                            .background(OpenCodeSurfaces.color)
-                            .openCodeHairline(OpenCodeShape.control)
+                            .then(
+                                if (OpenCodeDesign.isIOS) {
+                                    Modifier.openCodeGlass(OpenCodeShape.circle).clip(OpenCodeShape.circle)
+                                } else {
+                                    // The desktop's floating icon button: rounded square, hairline ring.
+                                    Modifier
+                                        .shadow(OpenCodeSurfaces.raisedShadow, OpenCodeShape.control)
+                                        .clip(OpenCodeShape.control)
+                                        .background(OpenCodeSurfaces.color)
+                                        .openCodeHairline(OpenCodeShape.control)
+                                }
+                            )
                             .indication(interactions, ripple()),
                         contentAlignment = Alignment.Center,
                     ) {

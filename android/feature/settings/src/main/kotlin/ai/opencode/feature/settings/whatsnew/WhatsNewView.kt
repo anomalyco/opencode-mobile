@@ -9,6 +9,7 @@ import ai.opencode.core.motion.AmbientTimeline
 import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.store.observe
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodePrimaryButton
 import ai.opencode.core.ui.OpenCodeTextStyles
@@ -28,6 +29,7 @@ import ai.opencode.feature.settings.SettingsText
 import ai.opencode.feature.settings.SettingsTint
 import ai.opencode.feature.settings.isAccessibilitySize
 import ai.opencode.feature.settings.settingsSection
+import ai.opencode.feature.settings.ui.LocalSettingsRowLeadingWidth
 import ai.opencode.feature.voice.VoiceSharedKeys
 import ai.opencode.server.OpenCodeServer
 import android.graphics.Bitmap
@@ -58,6 +60,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -129,6 +132,7 @@ fun WhatsNewListPage(store: SettingsStore) {
 
     LaunchedEffect(Unit) { store.send(SettingsFeature.Action.WhatsNew(WhatsNewFeature.Action.Viewed)) }
 
+    CompositionLocalProvider(LocalSettingsRowLeadingWidth provides 48.dp) {
     SettingsPageScaffold(
         title = stringResource(R.string.settings_whatsnew_title),
         store = store,
@@ -170,6 +174,7 @@ fun WhatsNewListPage(store: SettingsStore) {
                 ) { push(SettingsPage.WhatsNewSmallerChanges) }
             }
         }
+    }
     }
 }
 
@@ -309,7 +314,7 @@ fun WhatsNewDetailPage(store: SettingsStore, entryID: String) {
                     .padding(top = 8.dp)
                     .padding(horizontal = 20.dp)
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(OpenCodeRadius.panel))
+                    .clip(RoundedCornerShape(OpenCodeDesign.pick(OpenCodeRadius.panel, OpenCodeRadius.group)))
                     .background(OpenCodeTheme.colors.groupedCard)
                     .padding(6.dp),
             ) {
@@ -337,7 +342,7 @@ fun WhatsNewDetailPage(store: SettingsStore, entryID: String) {
                         .padding(horizontal = 20.dp)
                         .padding(top = 22.dp)
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(OpenCodeRadius.panel))
+                        .clip(RoundedCornerShape(OpenCodeDesign.pick(OpenCodeRadius.panel, OpenCodeRadius.group)))
                         .background(OpenCodeTheme.colors.groupedCard),
                 ) {
                     current.details.forEachIndexed { index, detail ->
@@ -442,6 +447,7 @@ private fun rememberWhatsNewVoiceAvailable(server: OpenCodeServer?): Boolean {
 fun WhatsNewSmallerListPage(store: SettingsStore) {
     val whatsNew by store.observe { it.whatsNew }
     val days = remember(whatsNew.entries) { WhatsNewDay.group(whatsNew.smallerChanges) }
+    CompositionLocalProvider(LocalSettingsRowLeadingWidth provides 48.dp) {
     SettingsPageScaffold(title = stringResource(R.string.settings_whatsnew_smaller_changes), store = store) {
         for (day in days) {
             settingsSection(key = "day-${day.id}", header = whatsNewDayTitle(day.day)) {
@@ -457,6 +463,7 @@ fun WhatsNewSmallerListPage(store: SettingsStore) {
                 }
             }
         }
+    }
     }
 }
 

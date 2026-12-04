@@ -18,6 +18,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
@@ -53,8 +54,9 @@ fun OpenCodeTheme(
     val context = LocalContext.current
     // A wallpaper change arrives as a configuration change.
     val configuration = LocalConfiguration.current
+    // System is the iOS system palette (UIKit colours), not the wallpaper's Material You scheme.
     val dynamicScheme: ColorScheme? = remember(theme, isDark, context, configuration) {
-        if (theme == AppTheme.System) DynamicSystemTheme.colorScheme(context, isDark) else null
+        if (theme == AppTheme.System && DynamicSystemTheme.enabled) DynamicSystemTheme.colorScheme(context, isDark) else null
     }
     val colors = remember(theme, isDark, highContrast, strongBorders, dynamicScheme) {
         if (dynamicScheme != null) {
@@ -82,9 +84,28 @@ fun OpenCodeTheme(
  */
 @Composable
 fun OpenCodeAppTheme(content: @Composable () -> Unit) {
+    AppDesignApplied()
     val appearance = rememberAppAppearance()
     SystemBarAppearance(isDark = appearance.colorScheme.resolveIsDark(isSystemInDarkTheme()))
     OpenCodeTheme(theme = appearance.theme, appearance = appearance.colorScheme, content = content)
+}
+
+/**
+ * Applies the persisted design before the window's content composes. The tokens read it as plain
+ * values, some of them cached outside composition, so a later change recreates the activity.
+ */
+@Composable
+private fun AppDesignApplied() {
+    val shared = remember { shared(ThemeSharedKeys.appDesign) }
+    val design by shared.flow.collectAsState()
+    // The window's first design is set here, ahead of every token read below it.
+    val applied = remember { design.also { OpenCodeDesign.current = it } }
+    val activity = LocalView.current.context.findActivity()
+    LaunchedEffect(design) {
+        if (design == applied) return@LaunchedEffect
+        OpenCodeDesign.current = design
+        activity?.recreate()
+    }
 }
 
 /**

@@ -4,8 +4,10 @@ import ai.opencode.core.testing.TestIsolationRule
 import ai.opencode.core.tuning.Tunable
 import ai.opencode.core.tuning.TuneValue
 import ai.opencode.core.tuning.TuningStore
+import ai.opencode.core.ui.AppDesign
 import ai.opencode.core.ui.AppTheme
 import ai.opencode.core.ui.OpenCodeColors
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeFonts
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.feature.media.MemoryWarningCenter
@@ -480,6 +482,27 @@ class MarkdownBlockTests {
         assertTrue(InlineMath.fontSize(style.headingSize(3)) > InlineMath.fontSize(14f))
     }
 
+    @Test fun iosDesignInlineCodeKeepsTheSurroundingSizeAndTheIOSHeadingScale() {
+        OpenCodeDesign.current = AppDesign.IOS
+        try {
+            val heading = OpenCodeMarkdownBlock.blocks("# Upgrade `rc.118` now", inlineCache = null).firstOrNull()?.kind as? Kind.Heading
+                ?: return fail("Expected a heading block")
+
+            val style = markdownStyle(standardColors)
+            // iOS keeps inline code at the surrounding size.
+            assertTrue(codeSpans(present(heading.text, style)).all { !it.style.fontSize.isSpecified })
+
+            // iOS's scale (H1 22, H2 20, H3 18, deeper at .headline 17).
+            for ((level, size) in listOf(1 to 22f, 2 to 20f, 3 to 18f, 4 to 17f)) {
+                assertEquals(size.sp, style.headingStyle(level).fontSize)
+            }
+            assertEquals(FontWeight.Bold, style.headingStyle(1).fontWeight)
+            assertEquals(18f, style.headingSize(3))
+        } finally {
+            OpenCodeDesign.current = AppDesign.Android
+        }
+    }
+
     @Test fun filePathInlineCodeKeepsItsBackgroundPillAndLink() {
         val paragraph = (OpenCodeMarkdownBlock.blocks("Check `OpenCode/SessionView.swift` alongside `ConfigPermissionV1`.", inlineCache = null)
             .firstOrNull()?.kind as? Kind.Paragraph)?.text ?: return fail("Expected a paragraph")
@@ -581,6 +604,36 @@ class MarkdownBlockTests {
         assertEquals("tnum", tuned.listNumberStyle.fontFeatureSettings)
         // Code is `.footnote` mono on Android (the desktop's 13 px), so zero leading is footnote's line.
         assertEquals(OpenCodeTextStyles.footnote.lineHeight, MarkdownStyle.codeTextStyle(tuned.tuning.codeLeading).lineHeight)
+    }
+
+    @Test fun iosDesignTypographyDefaultsFollowIOS() {
+        OpenCodeDesign.current = AppDesign.IOS
+        try {
+            // The knobs keep their Android defaults; the design picks iOS's (17 sp body, H1/H2/H3
+            // 22/20/18, 17 sp Used N, 15 sp mono code, iOS's bubble and card radii).
+            assertEquals(17f, TranscriptTunables.bodySize)
+            assertEquals(22f, TranscriptTunables.h1Size)
+            assertEquals(20f, TranscriptTunables.h2Size)
+            assertEquals(18f, TranscriptTunables.h3Size)
+            assertEquals(17f, TranscriptTunables.metaSize)
+            assertEquals(10f, TranscriptTunables.bubbleVertical)
+            assertEquals(18f, TranscriptTunables.bubbleCornerRadius)
+            assertEquals(0.78f, TranscriptTunables.bubbleMaxFraction, 0f)
+            assertEquals(14f, TranscriptTunables.cardCornerRadius)
+
+            val standard = markdownStyle(standardColors)
+            assertEquals(17.sp, standard.bodyStyle.fontSize)
+            // `.body`'s 17 sp line plus 4.5 sp leading.
+            assertEquals((22f + 4.5f).sp, standard.bodyStyle.lineHeight)
+            // Code is `.subheadline` (15/20) mono plus 3 sp leading.
+            assertEquals((20f + 3f).sp, MarkdownStyle.codeTextStyle(standard.tuning.codeLeading).lineHeight)
+            assertEquals(OpenCodeTextStyles.subheadline.lineHeight, MarkdownStyle.codeTextStyle(0f).lineHeight)
+            assertEquals(22.sp, standard.headingStyle(1).fontSize)
+            assertEquals(FontWeight.Bold, standard.headingStyle(1).fontWeight)
+            assertEquals(17.sp, standard.headingStyle(4).fontSize)
+        } finally {
+            OpenCodeDesign.current = AppDesign.Android
+        }
     }
 
     @Test fun quotesAndTablesKeepMainColourPolicyAcrossContrastModes() {

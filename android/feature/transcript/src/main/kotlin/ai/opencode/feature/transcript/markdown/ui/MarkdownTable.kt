@@ -62,7 +62,9 @@ fun MarkdownTable(
     ReportsSessionLinks((presentedHeader + presentedRows.flatten()).flatMap { it.sessionIDs }.distinct())
     val columns = header.size
     BoxWithConstraints(modifier) {
-        val viewport = maxWidth - TranscriptBandStyle.horizontalPadding * 2
+        // The desktop block pads its content inside its border; the iOS band bleeds by the content
+        // gutter and pads it back, so its viewport is the full width.
+        val viewport = maxWidth - TranscriptBandStyle.blockPadding * 2
         MarkdownBand(rules = rules, fillsWidth = maxWidth < TranscriptMetrics.wideColumnWidth) {
             Layout(
                 content = {

@@ -4,7 +4,9 @@ import ai.opencode.core.motion.Motion
 import ai.opencode.core.motion.MotionRollDirection
 import ai.opencode.core.motion.MotionTransition
 import ai.opencode.core.motion.rememberReduceMotion
+import ai.opencode.core.ui.OpenCodeDesign
 import ai.opencode.core.ui.OpenCodeIcon
+import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
@@ -19,14 +21,21 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -85,6 +94,10 @@ fun OnePickerChip(
     val level = state.currentLevel
     val value = listOfNotNull(key.shortName, levelLabel).joinToString(", ")
 
+    val interactions = remember { MutableInteractionSource() }
+    // iOS's chip is bare on the composer's glass and its press highlight is a capsule; Android's
+    // is the desktop chip with Material's ripple around the whole row.
+    val ios = OpenCodeDesign.isIOS
     Row(
         modifier
             .excludedFromDrawerPan()
@@ -102,7 +115,12 @@ fun OnePickerChip(
             // The target sits [targetDrop] below the ink: the chip's touch and TalkBack bounds move
             // down and its ink moves back up.
             .offset(y = targetDrop)
-            .clickable(enabled = isEnabled, role = Role.Button) { onOpen() }
+            .clickable(
+                interactionSource = interactions,
+                indication = if (ios) null else LocalIndication.current,
+                enabled = isEnabled,
+                role = Role.Button,
+            ) { onOpen() }
             .openCodeTapTarget()
             .heightIn(min = 48.dp)
             .animateContentSize(if (animates) Motion.layout.animation(reduceMotion = reduceMotion) else snap())
@@ -124,52 +142,68 @@ fun OnePickerChip(
             }
             .testTag("composer-model")
             .offset(y = -targetDrop),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Only the name gives way when the chip runs out of room: weighted, it's measured after
-        // them and ellipsizes into what's left.
-        OnePickerChipRoll(key, animates, reduceMotion, label = "onePickerName", modifier = Modifier.weight(1f, fill = false)) { rolled ->
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (OnePickerTunables.CHIP_SHOWS_LOGO && (state.currentModel != null || model != null)) {
-                    OnePickerProviderMark(
-                        providerID = state.currentModel?.providerID ?: "opencode",
-                        canonical = model?.canonicalProviderID,
-                        size = 15.dp,
-                        tint = OpenCodeTheme.colors.secondaryText,
-                    )
-                }
-                Text(
-                    rolled.shortName,
-                    style = ChipTextStyle,
-                    color = OpenCodeTheme.colors.text,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-            }
-        }
-        if (scale != null && !besideAgent) {
-            if (OnePickerTunables.CHIP_SHOWS_ARC) {
-                AnimatedLevelArc(scale, level, size = 14.5.dp, color = OpenCodeTheme.colors.text.copy(alpha = 0.78f))
-            }
-            if (OnePickerTunables.CHIP_SHOWS_LEVEL_WORD && levelLabel != null) {
-                // Measured last: a short row ellipsizes the quieter level word before the name, not
-                // a hard clip at the row's edge.
-                OnePickerChipRoll(levelLabel, animates, reduceMotion, label = "onePickerLevel", modifier = Modifier.weight(1f, fill = false)) { word ->
+        val ink: @Composable () -> Unit = {
+            // Only the name gives way when the chip runs out of room: weighted, it's measured after
+            // them and ellipsizes into what's left.
+            OnePickerChipRoll(key, animates, reduceMotion, label = "onePickerName", modifier = Modifier.weight(1f, fill = false)) { rolled ->
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (OnePickerTunables.CHIP_SHOWS_LOGO && (state.currentModel != null || model != null)) {
+                        OnePickerProviderMark(
+                            providerID = state.currentModel?.providerID ?: "opencode",
+                            canonical = model?.canonicalProviderID,
+                            size = 15.dp,
+                            tint = OpenCodeTheme.colors.secondaryText,
+                        )
+                    }
                     Text(
-                        word,
+                        rolled.shortName,
                         style = ChipTextStyle,
-                        color = OpenCodeTheme.colors.text.copy(alpha = OnePickerTunables.LEVEL_ALPHA.toFloat()),
+                        color = OpenCodeTheme.colors.text,
                         maxLines = 1,
-                        softWrap = false,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                 }
             }
+            if (scale != null && !besideAgent) {
+                if (OnePickerTunables.CHIP_SHOWS_ARC) {
+                    AnimatedLevelArc(scale, level, size = 14.5.dp, color = OpenCodeTheme.colors.text.copy(alpha = 0.78f))
+                }
+                if (OnePickerTunables.CHIP_SHOWS_LEVEL_WORD && levelLabel != null) {
+                    // Measured last: a short row ellipsizes the quieter level word before the name, not
+                    // a hard clip at the row's edge.
+                    OnePickerChipRoll(levelLabel, animates, reduceMotion, label = "onePickerLevel", modifier = Modifier.weight(1f, fill = false)) { word ->
+                        Text(
+                            word,
+                            style = ChipTextStyle,
+                            color = OpenCodeTheme.colors.text.copy(alpha = OnePickerTunables.LEVEL_ALPHA.toFloat()),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+            if (OnePickerTunables.CHIP_SHOWS_CHEVRON) {
+                OpenCodeIcon(SFSymbol.ChevronDown, null, size = 11.dp, tint = OpenCodeTheme.colors.secondaryText)
+            }
         }
-        if (OnePickerTunables.CHIP_SHOWS_CHEVRON) {
-            OpenCodeIcon(SFSymbol.ChevronDown, null, size = 11.dp, tint = OpenCodeTheme.colors.secondaryText)
+        if (ios) {
+            Row(
+                Modifier
+                    .clip(OpenCodeShape.control)
+                    .indication(interactions, ripple())
+                    .heightIn(min = 34.dp)
+                    .padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ink()
+            }
+        } else {
+            ink()
         }
     }
 }

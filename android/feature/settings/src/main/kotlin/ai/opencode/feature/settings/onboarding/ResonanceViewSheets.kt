@@ -7,6 +7,7 @@ import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeIconButton
 import ai.opencode.core.ui.OpenCodeIconButtonStyle
 import ai.opencode.core.ui.SFSymbol
+import ai.opencode.core.ui.fieldFill
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
@@ -24,8 +25,11 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import ai.opencode.core.ui.OpenCodeAlertDialog
+import ai.opencode.core.ui.OpenCodeDesign
+import ai.opencode.core.ui.OpenCodeRadius
 import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeSheetHandle
+import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.openCodeTapTarget
 import ai.opencode.feature.settings.R
 import ai.opencode.server.OpenCodeServer
@@ -49,6 +53,7 @@ import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -573,20 +578,24 @@ private fun ResonanceGroupHead(text: String, palette: ResonancePalette, modifier
     Text(
         text,
         style = ResonanceText.groupHead,
-        color = palette.fg3,
-        modifier = modifier.padding(horizontal = 16.dp).heightIn(min = 22.dp).semantics { heading() },
+        color = if (OpenCodeDesign.isIOS) palette.fg2 else palette.fg3,
+        modifier = modifier
+            .padding(horizontal = OpenCodeDesign.pick(16.dp, 4.dp))
+            .heightIn(min = OpenCodeDesign.pick(22.dp, 20.dp))
+            .semantics { heading() },
     )
 }
 
 @Composable
 private fun ResonanceFieldRow(palette: ResonancePalette, modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    val shape = OpenCodeDesign.pick(OpenCodeShape.card, RoundedCornerShape(OpenCodeRadius.card))
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clip(OpenCodeShape.card)
-            .background(palette.group)
-            .border(1.dp, palette.sep, OpenCodeShape.card)
+            .heightIn(min = OpenCodeDesign.pick(48.dp, 50.dp))
+            .clip(shape)
+            .background(OpenCodeDesign.pick(palette.group, OpenCodeTheme.colors.fieldFill))
+            .then(if (OpenCodeDesign.isIOS) Modifier else Modifier.border(1.dp, palette.sep, shape))
             .padding(start = 14.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
