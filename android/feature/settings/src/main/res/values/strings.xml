@@ -96,7 +96,7 @@
     <string name="settings_connections_connected_header">Connected</string>
     <string name="settings_connections_none">No providers connected yet</string>
     <string name="settings_connections_add_provider">Add Provider</string>
-    <string name="settings_connections_saved_footer">Keys and sign-ins are saved on %1$s, for every session it runs.</string>
+    <string name="settings_connections_saved_footer">Keys and sign-ins are saved on %1$s.</string>
     <string name="settings_connections_load_failed_title">Couldn’t Load Connections</string>
     <string name="settings_connections_search_placeholder">Search Providers</string>
     <string name="settings_connections_popular_header">Popular</string>

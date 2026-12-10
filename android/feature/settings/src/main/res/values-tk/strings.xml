@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Birikdirilen</string>
     <string name="settings_connections_none">Entek birikdirilen üpjün ediji ýok</string>
     <string name="settings_connections_add_provider">Üpjün ediji goşuň</string>
-    <string name="settings_connections_saved_footer">Açarlar we girişler onuň işledýän ähli sessiýalary üçin %1$s üstünde saklanýar.</string>
+    <string name="settings_connections_saved_footer">Açarlar we girişler şu ýerde saklanýar: %1$s.</string>
     <string name="settings_connections_load_failed_title">Baglanyşyklary ýükläp bolmady</string>
     <string name="settings_connections_search_placeholder">Üpjün edijileri gözläň</string>
     <string name="settings_connections_popular_header">Meşhur</string>

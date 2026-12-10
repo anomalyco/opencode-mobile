@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Συνδεδεμένοι</string>
     <string name="settings_connections_none">Δεν υπάρχουν συνδεδεμένοι πάροχοι ακόμα</string>
     <string name="settings_connections_add_provider">Προσθήκη παρόχου</string>
-    <string name="settings_connections_saved_footer">Τα κλειδιά και οι συνδέσεις αποθηκεύονται σε %1$s, για κάθε συνεδρία που εκτελεί.</string>
+    <string name="settings_connections_saved_footer">Τα κλειδιά και οι συνδέσεις αποθηκεύονται στο %1$s.</string>
     <string name="settings_connections_load_failed_title">Αδυναμία φόρτωσης συνδέσεων</string>
     <string name="settings_connections_search_placeholder">Αναζήτηση παρόχων</string>
     <string name="settings_connections_popular_header">Δημοφιλή</string>

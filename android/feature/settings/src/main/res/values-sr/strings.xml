@@ -95,7 +95,7 @@
     <string name="settings_connections_connected_header">Повезано</string>
     <string name="settings_connections_none">Још нема повезаних добављача</string>
     <string name="settings_connections_add_provider">Додај добављача</string>
-    <string name="settings_connections_saved_footer">Кључеви и пријаве се чувају на %1$s за сваку сесију коју покреће.</string>
+    <string name="settings_connections_saved_footer">Кључеви и пријаве се чувају на %1$s.</string>
     <string name="settings_connections_load_failed_title">Није могуће учитати везе</string>
     <string name="settings_connections_search_placeholder">Претражи добављаче</string>
     <string name="settings_connections_popular_header">Популарно</string>

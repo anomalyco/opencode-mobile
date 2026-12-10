@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Свързани</string>
     <string name="settings_connections_none">Все още няма свързани доставчици</string>
     <string name="settings_connections_add_provider">Добавете доставчик</string>
-    <string name="settings_connections_saved_footer">Ключовете и данните за вход се запазват на %1$s за всяка изпълнявана там сесия.</string>
+    <string name="settings_connections_saved_footer">Ключовете и данните за вход се запазват на %1$s.</string>
     <string name="settings_connections_load_failed_title">Неуспешно зареждане на връзките</string>
     <string name="settings_connections_search_placeholder">Търсене на доставчици</string>
     <string name="settings_connections_popular_header">Популярни</string>

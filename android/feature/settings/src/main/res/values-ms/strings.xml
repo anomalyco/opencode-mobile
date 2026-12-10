@@ -91,7 +91,7 @@
     <string name="settings_connections_connected_header">Disambungkan</string>
     <string name="settings_connections_none">Belum ada penyedia disambungkan</string>
     <string name="settings_connections_add_provider">Tambah penyedia</string>
-    <string name="settings_connections_saved_footer">Kunci dan log masuk disimpan pada %1$s, untuk setiap sesi yang dijalankan.</string>
+    <string name="settings_connections_saved_footer">Kunci dan log masuk disimpan pada %1$s.</string>
     <string name="settings_connections_load_failed_title">Tidak dapat memuatkan sambungan</string>
     <string name="settings_connections_search_placeholder">Cari penyedia</string>
     <string name="settings_connections_popular_header">Popular</string>

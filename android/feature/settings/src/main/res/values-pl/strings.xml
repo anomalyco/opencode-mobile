@@ -97,7 +97,7 @@
     <string name="settings_connections_connected_header">Połączono</string>
     <string name="settings_connections_none">Nie połączono jeszcze dostawców</string>
     <string name="settings_connections_add_provider">Dodaj dostawcę</string>
-    <string name="settings_connections_saved_footer">Klucze i dane logowania są zapisywane na %1$s dla każdej uruchamianej tam sesji.</string>
+    <string name="settings_connections_saved_footer">Klucze i dane logowania są zapisywane na %1$s.</string>
     <string name="settings_connections_load_failed_title">Nie udało się wczytać połączeń</string>
     <string name="settings_connections_search_placeholder">Szukaj dostawców</string>
     <string name="settings_connections_popular_header">Popularne</string>

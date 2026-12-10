@@ -97,7 +97,7 @@
     <string name="settings_connections_connected_header">Prijungta</string>
     <string name="settings_connections_none">Dar nėra prijungtų teikėjų</string>
     <string name="settings_connections_add_provider">Pridėti teikėją</string>
-    <string name="settings_connections_saved_footer">Raktai ir prisijungimai išsaugomi (%1$s) ir veikia visuose ten vykdomuose seansuose.</string>
+    <string name="settings_connections_saved_footer">Raktai ir prisijungimai saugomi serveryje %1$s.</string>
     <string name="settings_connections_load_failed_title">Nepavyko įkelti jungčių</string>
     <string name="settings_connections_search_placeholder">Ieškoti teikėjų</string>
     <string name="settings_connections_popular_header">Populiarūs</string>

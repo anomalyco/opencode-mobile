@@ -91,7 +91,7 @@
     <string name="settings_connections_connected_header">已连接</string>
     <string name="settings_connections_none">尚未连接提供商</string>
     <string name="settings_connections_add_provider">添加提供商</string>
-    <string name="settings_connections_saved_footer">密钥和登录信息保存在 %1$s 上，供其运行的每个会话使用。</string>
+    <string name="settings_connections_saved_footer">密钥和登录信息保存在 %1$s 上。</string>
     <string name="settings_connections_load_failed_title">无法加载连接</string>
     <string name="settings_connections_search_placeholder">搜索提供商</string>
     <string name="settings_connections_popular_header">热门</string>

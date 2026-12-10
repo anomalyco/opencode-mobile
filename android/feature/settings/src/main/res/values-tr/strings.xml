@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Bağlı</string>
     <string name="settings_connections_none">Henüz bağlı sağlayıcı yok</string>
     <string name="settings_connections_add_provider">Sağlayıcı ekle</string>
-    <string name="settings_connections_saved_footer">Anahtarlar ve oturum açma bilgileri, çalıştırdığı her oturum için %1$s üzerine kaydedilir.</string>
+    <string name="settings_connections_saved_footer">Anahtarlar ve oturum açma bilgileri %1$s üzerinde saklanır.</string>
     <string name="settings_connections_load_failed_title">Bağlantılar yüklenemedi</string>
     <string name="settings_connections_search_placeholder">Sağlayıcı ara</string>
     <string name="settings_connections_popular_header">Popüler</string>

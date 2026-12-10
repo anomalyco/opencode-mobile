@@ -97,7 +97,7 @@
     <string name="settings_connections_connected_header">Подключено</string>
     <string name="settings_connections_none">Провайдеры пока не подключены</string>
     <string name="settings_connections_add_provider">Добавить провайдера</string>
-    <string name="settings_connections_saved_footer">Ключи и данные входа сохраняются на %1$s для всех его сессий.</string>
+    <string name="settings_connections_saved_footer">Ключи и данные входа сохраняются на %1$s.</string>
     <string name="settings_connections_load_failed_title">Не удалось загрузить подключения</string>
     <string name="settings_connections_search_placeholder">Поиск провайдеров</string>
     <string name="settings_connections_popular_header">Популярные</string>

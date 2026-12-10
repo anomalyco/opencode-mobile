@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Միացված</string>
     <string name="settings_connections_none">Միացված մատակարարներ դեռ չկան</string>
     <string name="settings_connections_add_provider">Ավելացնել մատակարար</string>
-    <string name="settings_connections_saved_footer">Բանալիներն ու մուտքերը պահվում են %1$s-ում՝ գործարկվող ամեն նիստի համար։</string>
+    <string name="settings_connections_saved_footer">Բանալիները և մուտքերը պահվում են %1$s-ում։</string>
     <string name="settings_connections_load_failed_title">Չհաջողվեց բեռնել միացումները</string>
     <string name="settings_connections_search_placeholder">Որոնել մատակարարներ</string>
     <string name="settings_connections_popular_header">Հանրաճանաչ</string>

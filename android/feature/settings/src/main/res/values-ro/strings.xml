@@ -95,7 +95,7 @@
     <string name="settings_connections_connected_header">Conectați</string>
     <string name="settings_connections_none">Niciun furnizor conectat încă</string>
     <string name="settings_connections_add_provider">Adaugă furnizor</string>
-    <string name="settings_connections_saved_footer">Cheile și autentificările sunt salvate pe %1$s, pentru fiecare sesiune pe care o rulează.</string>
+    <string name="settings_connections_saved_footer">Cheile și autentificările sunt salvate pe %1$s.</string>
     <string name="settings_connections_load_failed_title">Nu s-au putut încărca conexiunile</string>
     <string name="settings_connections_search_placeholder">Caută furnizori</string>
     <string name="settings_connections_popular_header">Populare</string>

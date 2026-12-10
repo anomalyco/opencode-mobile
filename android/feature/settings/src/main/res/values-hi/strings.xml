@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">कनेक्टेड</string>
     <string name="settings_connections_none">अभी तक कोई प्रोवाइडर कनेक्ट नहीं है</string>
     <string name="settings_connections_add_provider">प्रोवाइडर जोड़ें</string>
-    <string name="settings_connections_saved_footer">कुंजियाँ और साइन-इन %1$s पर सहेजे जाते हैं, इस पर चलने वाले हर सेशन के लिए।</string>
+    <string name="settings_connections_saved_footer">कुंजियाँ और साइन-इन %1$s पर सहेजे जाते हैं।</string>
     <string name="settings_connections_load_failed_title">कनेक्शन लोड नहीं हो सके</string>
     <string name="settings_connections_search_placeholder">प्रोवाइडर खोजें</string>
     <string name="settings_connections_popular_header">लोकप्रिय</string>

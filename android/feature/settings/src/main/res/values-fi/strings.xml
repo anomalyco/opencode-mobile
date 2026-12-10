@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Yhdistetty</string>
     <string name="settings_connections_none">Ei vielä yhdistettyjä palveluntarjoajia</string>
     <string name="settings_connections_add_provider">Lisää palveluntarjoaja</string>
-    <string name="settings_connections_saved_footer">Avaimet ja kirjautumiset tallennetaan kohteeseen %1$s kaikkia sen suorittamia istuntoja varten.</string>
+    <string name="settings_connections_saved_footer">Avaimet ja kirjautumiset tallennetaan kohteeseen %1$s.</string>
     <string name="settings_connections_load_failed_title">Yhteyksien lataus epäonnistui</string>
     <string name="settings_connections_search_placeholder">Etsi palveluntarjoajia</string>
     <string name="settings_connections_popular_header">Suositut</string>

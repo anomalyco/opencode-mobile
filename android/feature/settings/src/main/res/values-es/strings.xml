@@ -95,7 +95,7 @@
     <string name="settings_connections_connected_header">Conectados</string>
     <string name="settings_connections_none">Aún no hay proveedores conectados</string>
     <string name="settings_connections_add_provider">Añadir proveedor</string>
-    <string name="settings_connections_saved_footer">Las claves y los inicios de sesión se guardan en %1$s para cada sesión que ejecute.</string>
+    <string name="settings_connections_saved_footer">Las claves y los inicios de sesión se guardan en %1$s.</string>
     <string name="settings_connections_load_failed_title">No se pudieron cargar las conexiones</string>
     <string name="settings_connections_search_placeholder">Buscar proveedores</string>
     <string name="settings_connections_popular_header">Populares</string>

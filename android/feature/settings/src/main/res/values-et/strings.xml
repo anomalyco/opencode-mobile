@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Ühendatud</string>
     <string name="settings_connections_none">Ühtegi pakkujat pole veel ühendatud</string>
     <string name="settings_connections_add_provider">Lisa pakkuja</string>
-    <string name="settings_connections_saved_footer">Klahvid ja sisselogimised salvestatakse seadmesse %1$s kõigi seal töötavate seansside jaoks.</string>
+    <string name="settings_connections_saved_footer">Klahvid ja sisselogimised salvestatakse serverisse %1$s.</string>
     <string name="settings_connections_load_failed_title">Ühenduste laadimine ebaõnnestus</string>
     <string name="settings_connections_search_placeholder">Otsi pakkujaid</string>
     <string name="settings_connections_popular_header">Populaarne</string>

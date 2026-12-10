@@ -95,7 +95,7 @@
     <string name="settings_connections_connected_header">Connectés</string>
     <string name="settings_connections_none">Aucun fournisseur connecté pour l’instant</string>
     <string name="settings_connections_add_provider">Ajouter un fournisseur</string>
-    <string name="settings_connections_saved_footer">Les clés et connexions sont enregistrées sur %1$s, pour chaque session qui y est exécutée.</string>
+    <string name="settings_connections_saved_footer">Les clés et connexions sont enregistrées sur %1$s.</string>
     <string name="settings_connections_load_failed_title">Impossible de charger les connexions</string>
     <string name="settings_connections_search_placeholder">Rechercher des fournisseurs</string>
     <string name="settings_connections_popular_header">Populaires</string>

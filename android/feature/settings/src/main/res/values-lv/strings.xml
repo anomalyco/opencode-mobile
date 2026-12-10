@@ -95,7 +95,7 @@
     <string name="settings_connections_connected_header">Savienotie</string>
     <string name="settings_connections_none">Vēl nav savienotu pakalpojumu sniedzēju</string>
     <string name="settings_connections_add_provider">Pievienot pakalpojumu sniedzēju</string>
-    <string name="settings_connections_saved_footer">Atslēgas un pierakstīšanās dati tiek saglabāti uz %1$s visām tā palaistajām sesijām.</string>
+    <string name="settings_connections_saved_footer">Atslēgas un pierakstīšanās dati tiek saglabāti serverī %1$s.</string>
     <string name="settings_connections_load_failed_title">Neizdevās ielādēt savienojumus</string>
     <string name="settings_connections_search_placeholder">Meklēt pakalpojumu sniedzējus</string>
     <string name="settings_connections_popular_header">Populāri</string>

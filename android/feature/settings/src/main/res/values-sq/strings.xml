@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Të lidhur</string>
     <string name="settings_connections_none">Ende nuk ka ofrues të lidhur</string>
     <string name="settings_connections_add_provider">Shto ofrues</string>
-    <string name="settings_connections_saved_footer">Tastet dhe hyrjet ruhen në %1$s, për çdo sesion që ekzekuton.</string>
+    <string name="settings_connections_saved_footer">Tastet dhe hyrjet ruhen në %1$s.</string>
     <string name="settings_connections_load_failed_title">Nuk u ngarkuan dot lidhjet</string>
     <string name="settings_connections_search_placeholder">Kërko ofruesit</string>
     <string name="settings_connections_popular_header">Popullore</string>

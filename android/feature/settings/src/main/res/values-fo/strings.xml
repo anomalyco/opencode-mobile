@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Tengt</string>
     <string name="settings_connections_none">Eingir veitarar tengdir enn</string>
     <string name="settings_connections_add_provider">Legg veitara afturat</string>
-    <string name="settings_connections_saved_footer">Lyklar og innritanir verða goymd á %1$s til hvørja setu, sum koyrir har.</string>
+    <string name="settings_connections_saved_footer">Lyklar og innritanir verða goymd á %1$s.</string>
     <string name="settings_connections_load_failed_title">Kundi ikki heinta sambond</string>
     <string name="settings_connections_search_placeholder">Leita eftir veitarum</string>
     <string name="settings_connections_popular_header">Vælumtókt</string>

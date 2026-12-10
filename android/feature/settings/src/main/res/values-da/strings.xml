@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Forbundet</string>
     <string name="settings_connections_none">Ingen udbydere forbundet endnu</string>
     <string name="settings_connections_add_provider">Tilføj udbyder</string>
-    <string name="settings_connections_saved_footer">Nøgler og logins gemmes på %1$s til alle sessioner, den kører.</string>
+    <string name="settings_connections_saved_footer">Nøgler og logins gemmes på %1$s.</string>
     <string name="settings_connections_load_failed_title">Kunne ikke indlæse forbindelser</string>
     <string name="settings_connections_search_placeholder">Søg udbydere</string>
     <string name="settings_connections_popular_header">Populære</string>

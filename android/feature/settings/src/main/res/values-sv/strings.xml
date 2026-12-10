@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Anslutna</string>
     <string name="settings_connections_none">Inga leverantörer anslutna än</string>
     <string name="settings_connections_add_provider">Lägg till leverantör</string>
-    <string name="settings_connections_saved_footer">Nycklar och inloggningar sparas på %1$s, för varje session som körs där.</string>
+    <string name="settings_connections_saved_footer">Nycklar och inloggningar sparas på %1$s.</string>
     <string name="settings_connections_load_failed_title">Kunde inte ladda anslutningar</string>
     <string name="settings_connections_search_placeholder">Sök leverantörer</string>
     <string name="settings_connections_popular_header">Populära</string>

@@ -91,7 +91,7 @@
     <string name="settings_connections_connected_header">已連線</string>
     <string name="settings_connections_none">尚未連線任何提供者</string>
     <string name="settings_connections_add_provider">新增提供者</string>
-    <string name="settings_connections_saved_footer">金鑰與登入資訊會儲存在 %1$s 上，供其執行的所有工作階段使用。</string>
+    <string name="settings_connections_saved_footer">金鑰與登入資訊會儲存在 %1$s 上。</string>
     <string name="settings_connections_load_failed_title">無法載入連線</string>
     <string name="settings_connections_search_placeholder">搜尋提供者</string>
     <string name="settings_connections_popular_header">熱門</string>

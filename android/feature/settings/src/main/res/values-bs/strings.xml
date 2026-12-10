@@ -95,7 +95,7 @@
     <string name="settings_connections_connected_header">Povezano</string>
     <string name="settings_connections_none">Još nema povezanih provajdera</string>
     <string name="settings_connections_add_provider">Dodaj provajdera</string>
-    <string name="settings_connections_saved_footer">Ključevi i prijave se čuvaju na %1$s, za svaku sesiju koju pokreće.</string>
+    <string name="settings_connections_saved_footer">Ključevi i prijave se čuvaju na %1$s.</string>
     <string name="settings_connections_load_failed_title">Nije moguće učitati veze</string>
     <string name="settings_connections_search_placeholder">Pretraži provajdere</string>
     <string name="settings_connections_popular_header">Popularno</string>

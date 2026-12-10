@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">ተገናኝቷል</string>
     <string name="settings_connections_none">እስካሁን የተገናኘ አቅራቢ የለም</string>
     <string name="settings_connections_add_provider">አቅራቢ አክል</string>
-    <string name="settings_connections_saved_footer">ቁልፎች እና የመግቢያ መረጃዎች ለሚያሄደው እያንዳንዱ ክፍለ ጊዜ በ%1$s ላይ ይቀመጣሉ።</string>
+    <string name="settings_connections_saved_footer">ቁልፎች እና የመግቢያ መረጃዎች በ%1$s ላይ ይቀመጣሉ።</string>
     <string name="settings_connections_load_failed_title">ግንኙነቶችን መጫን አልተቻለም</string>
     <string name="settings_connections_search_placeholder">አቅራቢዎችን ፈልግ</string>
     <string name="settings_connections_popular_header">ታዋቂ</string>

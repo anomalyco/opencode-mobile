@@ -91,7 +91,7 @@
     <string name="settings_connections_connected_header">ချိတ်ဆက်ထားသည်</string>
     <string name="settings_connections_none">ချိတ်ဆက်ထားသော ဝန်ဆောင်မှုပေးသူ မရှိသေးပါ</string>
     <string name="settings_connections_add_provider">ဝန်ဆောင်မှုပေးသူ ထည့်ပါ</string>
-    <string name="settings_connections_saved_footer">သော့များနှင့် အကောင့်ဝင်မှုများကို %1$s တွင် သိမ်းဆည်းထားပြီး ၎င်းလုပ်ဆောင်သည့် စက်ရှင်တိုင်းအတွက် သုံးသည်။</string>
+    <string name="settings_connections_saved_footer">သော့များနှင့် အကောင့်ဝင်မှုများကို %1$s တွင် သိမ်းဆည်းထားသည်။</string>
     <string name="settings_connections_load_failed_title">ချိတ်ဆက်မှုများကို မဖွင့်နိုင်ပါ</string>
     <string name="settings_connections_search_placeholder">ဝန်ဆောင်မှုပေးသူများကို ရှာဖွေပါ</string>
     <string name="settings_connections_popular_header">လူကြိုက်များသည်</string>

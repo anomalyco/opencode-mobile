@@ -91,7 +91,7 @@
     <string name="settings_connections_connected_header">མཐུད་ཡོདཔ།</string>
     <string name="settings_connections_none">ད་ལྟོ་བྱིན་མི་གང་ཡང་མཐུད་མེད།</string>
     <string name="settings_connections_add_provider">བྱིན་མི་ཁ་སྐོང་འབད།</string>
-    <string name="settings_connections_saved_footer">ལྡེ་མིག་དང་ནང་བསྐྱོད་ཚུ་ %1$s ནང་ དེ་གིས་གཡོག་བཀོལ་མི་ལཱ་ཡུན་རེ་རེའི་དོན་ལུ་བསྲུངས་བཞགཔ་ཨིན།</string>
+    <string name="settings_connections_saved_footer">ལྡེ་མིག་དང་ནང་བསྐྱོད་ཚུ་ %1$s གུར་བསྲུངས་ཏེ་ཡོད།</string>
     <string name="settings_connections_load_failed_title">མཐུད་ལམ་ཚུ་མངོན་གསལ་འབད་མ་ཚུགས།</string>
     <string name="settings_connections_search_placeholder">བྱིན་མི་ཚུ་འཚོལ་ཞིབ་འབད།</string>
     <string name="settings_connections_popular_header">ཡོངས་གྲགས།</string>

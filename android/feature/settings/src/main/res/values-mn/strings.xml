@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Холбогдсон</string>
     <string name="settings_connections_none">Одоогоор холбогдсон үйлчилгээ үзүүлэгч алга</string>
     <string name="settings_connections_add_provider">Үйлчилгээ үзүүлэгч нэмэх</string>
-    <string name="settings_connections_saved_footer">Түлхүүр болон нэвтрэх мэдээлэл %1$s дээр хадгалагдаж, ажиллуулах бүх сессэд ашиглагдана.</string>
+    <string name="settings_connections_saved_footer">Түлхүүр болон нэвтрэх мэдээлэл %1$s дээр хадгалагдана.</string>
     <string name="settings_connections_load_failed_title">Холболтуудыг ачаалж чадсангүй</string>
     <string name="settings_connections_search_placeholder">Үйлчилгээ үзүүлэгчдийг хайх</string>
     <string name="settings_connections_popular_header">Алдартай</string>

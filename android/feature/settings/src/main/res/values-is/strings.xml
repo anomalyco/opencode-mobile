@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Tengt</string>
     <string name="settings_connections_none">Engir veitendur tengdir enn</string>
     <string name="settings_connections_add_provider">Bæta við þjónustuveitu</string>
-    <string name="settings_connections_saved_footer">Lyklar og innskráningar vistast á %1$s, fyrir hverja setu sem þar er keyrð.</string>
+    <string name="settings_connections_saved_footer">Lyklar og innskráningar eru vistuð á %1$s.</string>
     <string name="settings_connections_load_failed_title">Ekki tókst að hlaða tengingum</string>
     <string name="settings_connections_search_placeholder">Leita að veitendum</string>
     <string name="settings_connections_popular_header">Vinsælt</string>

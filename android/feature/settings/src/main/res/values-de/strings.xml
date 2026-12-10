@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Verbunden</string>
     <string name="settings_connections_none">Noch keine Anbieter verbunden</string>
     <string name="settings_connections_add_provider">Anbieter hinzufügen</string>
-    <string name="settings_connections_saved_footer">Schlüssel und Anmeldungen werden auf %1$s gespeichert und gelten für jede Sitzung dort.</string>
+    <string name="settings_connections_saved_footer">Schlüssel und Anmeldungen werden auf %1$s gespeichert.</string>
     <string name="settings_connections_load_failed_title">Verbindungen konnten nicht geladen werden</string>
     <string name="settings_connections_search_placeholder">Anbieter durchsuchen</string>
     <string name="settings_connections_popular_header">Beliebt</string>

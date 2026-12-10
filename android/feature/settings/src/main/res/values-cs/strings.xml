@@ -97,7 +97,7 @@
     <string name="settings_connections_connected_header">Připojeno</string>
     <string name="settings_connections_none">Zatím nejsou připojeni žádní poskytovatelé</string>
     <string name="settings_connections_add_provider">Přidat poskytovatele</string>
-    <string name="settings_connections_saved_footer">Klíče a přihlášení se ukládají na %1$s pro všechny relace, které spouští.</string>
+    <string name="settings_connections_saved_footer">Klíče a přihlášení se ukládají na %1$s.</string>
     <string name="settings_connections_load_failed_title">Nepodařilo se načíst připojení</string>
     <string name="settings_connections_search_placeholder">Hledat poskytovatele</string>
     <string name="settings_connections_popular_header">Populární</string>

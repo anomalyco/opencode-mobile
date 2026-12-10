@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Csatlakoztatva</string>
     <string name="settings_connections_none">Még nincs csatlakoztatott szolgáltató</string>
     <string name="settings_connections_add_provider">Szolgáltató hozzáadása</string>
-    <string name="settings_connections_saved_footer">A kulcsok és bejelentkezések mentési helye: %1$s, minden ott futó munkamenethez.</string>
+    <string name="settings_connections_saved_footer">A kulcsok és bejelentkezések mentési helye: %1$s.</string>
     <string name="settings_connections_load_failed_title">Nem sikerült betölteni a kapcsolatokat</string>
     <string name="settings_connections_search_placeholder">Szolgáltatók keresése</string>
     <string name="settings_connections_popular_header">Népszerű</string>

@@ -91,7 +91,7 @@
     <string name="settings_connections_connected_header">ເຊື່ອມຕໍ່ແລ້ວ</string>
     <string name="settings_connections_none">ຍັງບໍ່ມີຜູ້ໃຫ້ບໍລິການທີ່ເຊື່ອມຕໍ່</string>
     <string name="settings_connections_add_provider">ເພີ່ມຜູ້ໃຫ້ບໍລິການ</string>
-    <string name="settings_connections_saved_footer">ລະຫັດ ແລະການເຂົ້າສູ່ລະບົບຈະຖືກບັນທຶກໄວ້ໃນ %1$s ສຳລັບທຸກເຊດຊັນທີ່ມັນແລ່ນ.</string>
+    <string name="settings_connections_saved_footer">ລະຫັດ ແລະ ການເຂົ້າສູ່ລະບົບຖືກບັນທຶກໄວ້ໃນ %1$s</string>
     <string name="settings_connections_load_failed_title">ໂຫຼດການເຊື່ອມຕໍ່ບໍ່ໄດ້</string>
     <string name="settings_connections_search_placeholder">ຄົ້ນຫາຜູ້ໃຫ້ບໍລິການ</string>
     <string name="settings_connections_popular_header">ນິຍົມ</string>

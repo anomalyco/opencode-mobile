@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">დაკავშირებული</string>
     <string name="settings_connections_none">პროვაიდერები ჯერ არ არის დაკავშირებული</string>
     <string name="settings_connections_add_provider">პროვაიდერის დამატება</string>
-    <string name="settings_connections_saved_footer">გასაღებები და შესვლის მონაცემები ინახება %1$s-ზე, მის მიერ გაშვებული ყველა სესიისთვის.</string>
+    <string name="settings_connections_saved_footer">გასაღებები და შესვლის მონაცემები %1$s-ზე ინახება.</string>
     <string name="settings_connections_load_failed_title">კავშირების ჩატვირთვა ვერ მოხერხდა</string>
     <string name="settings_connections_search_placeholder">პროვაიდერების ძიება</string>
     <string name="settings_connections_popular_header">პოპულარული</string>

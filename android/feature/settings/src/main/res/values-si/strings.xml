@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">සම්බන්ධයි</string>
     <string name="settings_connections_none">තවම සපයන්නන් සම්බන්ධ කර නැත</string>
     <string name="settings_connections_add_provider">සපයන්නෙකු එකතු කරන්න</string>
-    <string name="settings_connections_saved_footer">යතුරු සහ පුරනය වීම් %1$s මත සුරැකෙන අතර, එහි ධාවනය වන සෑම සැසියකටම භාවිත වේ.</string>
+    <string name="settings_connections_saved_footer">යතුරු සහ පුරනය වීම් %1$s හි සුරැකේ.</string>
     <string name="settings_connections_load_failed_title">සම්බන්ධතා පූරණය කිරීමට නොහැකි විය</string>
     <string name="settings_connections_search_placeholder">සපයන්නන් සොයන්න</string>
     <string name="settings_connections_popular_header">ජනප්‍රිය</string>

@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Пайваст</string>
     <string name="settings_connections_none">Ҳанӯз ягон таъминкунанда пайваст нашудааст</string>
     <string name="settings_connections_add_provider">Иловаи таъминкунанда</string>
-    <string name="settings_connections_saved_footer">Калидҳо ва воридшавиҳо дар %1$s барои ҳар сессияе, ки он иҷро мекунад, захира мешаванд.</string>
+    <string name="settings_connections_saved_footer">Калидҳо ва маълумоти воридшавӣ дар %1$s захира мешаванд.</string>
     <string name="settings_connections_load_failed_title">Пайвастшавиҳо бор нашуданд</string>
     <string name="settings_connections_search_placeholder">Ҷустуҷӯи таъминкунандагон</string>
     <string name="settings_connections_popular_header">Маъмул</string>

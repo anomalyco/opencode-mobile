@@ -91,7 +91,7 @@
     <string name="settings_connections_connected_header">接続済み</string>
     <string name="settings_connections_none">接続済みのプロバイダーはまだありません</string>
     <string name="settings_connections_add_provider">プロバイダーを追加</string>
-    <string name="settings_connections_saved_footer">キーとサインイン情報は%1$sに保存され、実行するすべてのセッションで使用されます。</string>
+    <string name="settings_connections_saved_footer">キーとサインイン情報は%1$sに保存されます。</string>
     <string name="settings_connections_load_failed_title">接続を読み込めませんでした</string>
     <string name="settings_connections_search_placeholder">プロバイダーを検索</string>
     <string name="settings_connections_popular_header">人気</string>

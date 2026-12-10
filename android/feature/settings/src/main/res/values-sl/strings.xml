@@ -97,7 +97,7 @@
     <string name="settings_connections_connected_header">Povezano</string>
     <string name="settings_connections_none">Še ni povezanih ponudnikov</string>
     <string name="settings_connections_add_provider">Dodaj ponudnika</string>
-    <string name="settings_connections_saved_footer">Ključi in prijave so shranjeni na %1$s za vsako sejo, ki jo izvaja.</string>
+    <string name="settings_connections_saved_footer">Ključi in prijave so shranjeni na %1$s.</string>
     <string name="settings_connections_load_failed_title">Nalaganje povezav ni uspelo</string>
     <string name="settings_connections_search_placeholder">Išči ponudnike</string>
     <string name="settings_connections_popular_header">Priljubljeno</string>

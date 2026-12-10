@@ -91,7 +91,7 @@
     <string name="settings_connections_connected_header">เชื่อมต่อแล้ว</string>
     <string name="settings_connections_none">ยังไม่ได้เชื่อมต่อผู้ให้บริการ</string>
     <string name="settings_connections_add_provider">เพิ่มผู้ให้บริการ</string>
-    <string name="settings_connections_saved_footer">คีย์และการลงชื่อเข้าใช้จะถูกบันทึกไว้บน %1$s สำหรับทุกเซสชันที่เรียกใช้</string>
+    <string name="settings_connections_saved_footer">คีย์และข้อมูลการลงชื่อเข้าใช้บันทึกไว้บน %1$s</string>
     <string name="settings_connections_load_failed_title">โหลดการเชื่อมต่อไม่ได้</string>
     <string name="settings_connections_search_placeholder">ค้นหาผู้ให้บริการ</string>
     <string name="settings_connections_popular_header">ยอดนิยม</string>

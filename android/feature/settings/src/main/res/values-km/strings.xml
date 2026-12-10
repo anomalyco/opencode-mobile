@@ -91,7 +91,7 @@
     <string name="settings_connections_connected_header">បានភ្ជាប់</string>
     <string name="settings_connections_none">មិនទាន់ភ្ជាប់អ្នកផ្តល់សេវានៅឡើយទេ</string>
     <string name="settings_connections_add_provider">បន្ថែមអ្នកផ្តល់សេវា</string>
-    <string name="settings_connections_saved_footer">សោ និងការចូលគណនីត្រូវបានរក្សាទុកនៅលើ %1$s សម្រាប់គ្រប់សម័យដែលវាដំណើរការ។</string>
+    <string name="settings_connections_saved_footer">សោ និងព័ត៌មានចូលគណនីត្រូវបានរក្សាទុកនៅលើ %1$s។</string>
     <string name="settings_connections_load_failed_title">មិនអាចផ្ទុកការតភ្ជាប់បាន</string>
     <string name="settings_connections_search_placeholder">ស្វែងរកអ្នកផ្តល់សេវា</string>
     <string name="settings_connections_popular_header">ពេញនិយម</string>

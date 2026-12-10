@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Verbonden</string>
     <string name="settings_connections_none">Nog geen aanbieders verbonden</string>
     <string name="settings_connections_add_provider">Aanbieder toevoegen</string>
-    <string name="settings_connections_saved_footer">Sleutels en aanmeldingen worden opgeslagen op %1$s, voor elke sessie die daarop draait.</string>
+    <string name="settings_connections_saved_footer">Sleutels en aanmeldingen worden opgeslagen op %1$s.</string>
     <string name="settings_connections_load_failed_title">Verbindingen laden mislukt</string>
     <string name="settings_connections_search_placeholder">Aanbieders zoeken</string>
     <string name="settings_connections_popular_header">Populair</string>

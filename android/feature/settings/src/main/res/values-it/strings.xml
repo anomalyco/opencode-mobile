@@ -95,7 +95,7 @@
     <string name="settings_connections_connected_header">Connessi</string>
     <string name="settings_connections_none">Ancora nessun provider connesso</string>
     <string name="settings_connections_add_provider">Aggiungi provider</string>
-    <string name="settings_connections_saved_footer">Le chiavi e gli accessi vengono salvati su %1$s per ogni sessione che esegue.</string>
+    <string name="settings_connections_saved_footer">Le chiavi e gli accessi sono salvati su %1$s.</string>
     <string name="settings_connections_load_failed_title">Impossibile caricare le connessioni</string>
     <string name="settings_connections_search_placeholder">Cerca provider</string>
     <string name="settings_connections_popular_header">Popolari</string>

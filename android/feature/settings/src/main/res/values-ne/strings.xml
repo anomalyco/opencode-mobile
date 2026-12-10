@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">जडान भएका</string>
     <string name="settings_connections_none">अझै कुनै प्रदायक जडान भएको छैन</string>
     <string name="settings_connections_add_provider">प्रदायक थप्नुहोस्</string>
-    <string name="settings_connections_saved_footer">कुञ्जी र साइन इनहरू यसले चलाउने हरेक सत्रका लागि %1$s मा बचत गरिन्छन्।</string>
+    <string name="settings_connections_saved_footer">कुञ्जीहरू र साइन-इनहरू %1$s मा सुरक्षित गरिन्छन्।</string>
     <string name="settings_connections_load_failed_title">जडानहरू लोड गर्न सकिएन</string>
     <string name="settings_connections_search_placeholder">प्रदायकहरू खोज्नुहोस्</string>
     <string name="settings_connections_popular_header">लोकप्रिय</string>

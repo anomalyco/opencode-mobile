@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Qoşulub</string>
     <string name="settings_connections_none">Hələ provayder qoşulmayıb</string>
     <string name="settings_connections_add_provider">Provayder əlavə et</string>
-    <string name="settings_connections_saved_footer">Açarlar və girişlər %1$s üzərində, işlətdiyi hər sessiya üçün saxlanılır.</string>
+    <string name="settings_connections_saved_footer">Açarlar və girişlər %1$s üzərində saxlanılır.</string>
     <string name="settings_connections_load_failed_title">Əlaqələri yükləmək mümkün olmadı</string>
     <string name="settings_connections_search_placeholder">Provayderləri axtar</string>
     <string name="settings_connections_popular_header">Populyar</string>

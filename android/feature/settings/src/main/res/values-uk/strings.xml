@@ -97,7 +97,7 @@
     <string name="settings_connections_connected_header">Підключено</string>
     <string name="settings_connections_none">Ще немає підключених провайдерів</string>
     <string name="settings_connections_add_provider">Додати провайдера</string>
-    <string name="settings_connections_saved_footer">Ключі та дані входу зберігаються на %1$s для кожної запущеної там сесії.</string>
+    <string name="settings_connections_saved_footer">Ключі та дані входу зберігаються на %1$s.</string>
     <string name="settings_connections_load_failed_title">Не вдалося завантажити підключення</string>
     <string name="settings_connections_search_placeholder">Пошук провайдерів</string>
     <string name="settings_connections_popular_header">Популярні</string>

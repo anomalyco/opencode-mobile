@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Поврзани</string>
     <string name="settings_connections_none">Сѐ уште нема поврзани провајдери</string>
     <string name="settings_connections_add_provider">Додај провајдер</string>
-    <string name="settings_connections_saved_footer">Клучевите и најавите се зачувуваат на %1$s, за секоја сесија што ја извршува.</string>
+    <string name="settings_connections_saved_footer">Клучевите и најавите се зачувани на %1$s.</string>
     <string name="settings_connections_load_failed_title">Не успеа вчитувањето на врските</string>
     <string name="settings_connections_search_placeholder">Пребарајте провајдери</string>
     <string name="settings_connections_popular_header">Популарни</string>

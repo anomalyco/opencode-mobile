@@ -91,7 +91,7 @@
     <string name="settings_connections_connected_header">Đã kết nối</string>
     <string name="settings_connections_none">Chưa kết nối nhà cung cấp nào</string>
     <string name="settings_connections_add_provider">Thêm nhà cung cấp</string>
-    <string name="settings_connections_saved_footer">Khóa và thông tin đăng nhập được lưu trên %1$s, dùng cho mọi phiên chạy trên đó.</string>
+    <string name="settings_connections_saved_footer">Khóa và thông tin đăng nhập được lưu trên %1$s.</string>
     <string name="settings_connections_load_failed_title">Không thể tải kết nối</string>
     <string name="settings_connections_search_placeholder">Tìm kiếm nhà cung cấp</string>
     <string name="settings_connections_popular_header">Phổ biến</string>

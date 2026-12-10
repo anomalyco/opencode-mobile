@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Tilkoblet</string>
     <string name="settings_connections_none">Ingen leverandører tilkoblet ennå</string>
     <string name="settings_connections_add_provider">Legg til leverandør</string>
-    <string name="settings_connections_saved_footer">Nøkler og pålogginger lagres på %1$s, for hver sesjon den kjører.</string>
+    <string name="settings_connections_saved_footer">Nøkler og pålogginger lagres på %1$s.</string>
     <string name="settings_connections_load_failed_title">Kunne ikke laste inn tilkoblinger</string>
     <string name="settings_connections_search_placeholder">Søk etter leverandører</string>
     <string name="settings_connections_popular_header">Populære</string>

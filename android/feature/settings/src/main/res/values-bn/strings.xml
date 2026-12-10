@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">সংযুক্ত</string>
     <string name="settings_connections_none">এখনও কোনো প্রদানকারী সংযুক্ত নেই</string>
     <string name="settings_connections_add_provider">প্রদানকারী যোগ করুন</string>
-    <string name="settings_connections_saved_footer">কী এবং সাইন-ইন %1$s-এ সংরক্ষিত থাকে, এর চালানো প্রতিটি সেশনের জন্য।</string>
+    <string name="settings_connections_saved_footer">কী ও সাইন-ইন %1$s-এ সেভ করা হয়।</string>
     <string name="settings_connections_load_failed_title">সংযোগ লোড করা যায়নি</string>
     <string name="settings_connections_search_placeholder">প্রদানকারী অনুসন্ধান করুন</string>
     <string name="settings_connections_popular_header">জনপ্রিয়</string>

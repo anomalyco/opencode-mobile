@@ -93,7 +93,7 @@
     <string name="settings_connections_connected_header">Ulangan</string>
     <string name="settings_connections_none">Hali provayderlar ulanmagan</string>
     <string name="settings_connections_add_provider">Provayder qo‘shish</string>
-    <string name="settings_connections_saved_footer">Kalitlar va kirish ma’lumotlari %1$s da saqlanadi va undagi har bir sessiyada ishlaydi.</string>
+    <string name="settings_connections_saved_footer">Kalitlar va kirish ma’lumotlari %1$s da saqlanadi.</string>
     <string name="settings_connections_load_failed_title">Ulanishlarni yuklab bo‘lmadi</string>
     <string name="settings_connections_search_placeholder">Provayderlarni qidirish</string>
     <string name="settings_connections_popular_header">Mashhur</string>

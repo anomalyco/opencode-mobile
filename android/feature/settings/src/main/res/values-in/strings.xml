@@ -91,7 +91,7 @@
     <string name="settings_connections_connected_header">Terhubung</string>
     <string name="settings_connections_none">Belum ada penyedia yang terhubung</string>
     <string name="settings_connections_add_provider">Tambah penyedia</string>
-    <string name="settings_connections_saved_footer">Kunci dan info masuk disimpan di %1$s, untuk setiap sesi yang dijalankan.</string>
+    <string name="settings_connections_saved_footer">Kunci dan info masuk disimpan di %1$s.</string>
     <string name="settings_connections_load_failed_title">Gagal memuat koneksi</string>
     <string name="settings_connections_search_placeholder">Cari penyedia</string>
     <string name="settings_connections_popular_header">Populer</string>
