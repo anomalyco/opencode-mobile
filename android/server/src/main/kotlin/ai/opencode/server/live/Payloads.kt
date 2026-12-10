@@ -649,9 +649,21 @@ internal data class MCPServerPayload(val name: String, val status: Status, val i
 }
 
 @Serializable
-internal data class IntegrationPayload(val id: String, val name: String, val connections: List<Connection>) {
+internal data class IntegrationPayload(
+    val id: String,
+    val name: String,
+    val metadata: Map<String, JsonElement>? = null,
+    val methods: List<Method> = emptyList(),
+    val connections: List<Connection>,
+) {
     @Serializable
     data class Connection(val type: String, val label: String? = null, val method: String? = null, val name: String? = null)
+
+    @Serializable
+    data class Method(val type: String, val id: String? = null, val label: String? = null, val form: List<FormField>? = null)
+
+    @Serializable
+    data class FormField(val type: String? = null, val hidden: Boolean? = null, val required: Boolean? = null)
 }
 
 @Serializable
@@ -661,7 +673,7 @@ internal data class OAuthMethodPayload(val id: String? = null, val type: String)
 internal data class IntegrationMethodsPayload(val methods: List<OAuthMethodPayload>)
 
 @Serializable
-internal data class OAuthAttemptPayload(val attemptID: String, val url: String, val instructions: String, val mode: String)
+internal data class OAuthAttemptPayload(val attemptID: String, val url: String, val instructions: String, val mode: String, val paste: Boolean? = null)
 
 @Serializable
 internal data class OAuthStatusPayload(val status: String, val message: String? = null)

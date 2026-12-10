@@ -88,6 +88,51 @@
         <item quantity="other">Бүх %1$d серверийг харуулах</item>
     </plurals>
 
+    <!-- Connections -->
+    <string name="settings_connections_title">Холболтууд</string>
+    <string name="settings_connections_connected_header">Холбогдсон</string>
+    <string name="settings_connections_none">Одоогоор холбогдсон үйлчилгээ үзүүлэгч алга</string>
+    <string name="settings_connections_add_provider">Үйлчилгээ үзүүлэгч нэмэх</string>
+    <string name="settings_connections_saved_footer">Түлхүүр болон нэвтрэх мэдээлэл %1$s дээр хадгалагдаж, ажиллуулах бүх сессэд ашиглагдана.</string>
+    <string name="settings_connections_load_failed_title">Холболтуудыг ачаалж чадсангүй</string>
+    <string name="settings_connections_search_placeholder">Үйлчилгээ үзүүлэгчдийг хайх</string>
+    <string name="settings_connections_popular_header">Алдартай</string>
+    <string name="settings_connections_all_header">Бүх үйлчилгээ үзүүлэгч</string>
+    <string name="settings_connections_no_providers">Үйлчилгээ үзүүлэгч алга</string>
+    <string name="settings_connections_no_results">Үр дүн алга</string>
+    <plurals name="settings_connections_count">
+        <item quantity="one">%1$d холболт</item>
+        <item quantity="other">%1$d холболт</item>
+    </plurals>
+    <string name="settings_connections_method_sign_in">Нэвтрэх</string>
+    <string name="settings_connections_api_key">API түлхүүр</string>
+    <string name="settings_connections_methods_sign_in_and_key">Нэвтрэх · API түлхүүр</string>
+    <string name="settings_connections_method_external">Гадаад</string>
+    <string name="settings_connections_method_environment">Орчны хувьсагч</string>
+    <string name="settings_connections_key_from">%1$s дахь түлхүүр</string>
+    <string name="settings_connections_status_connected">Холбогдсон</string>
+    <string name="settings_connections_status_not_connected">Холбогдоогүй</string>
+    <string name="settings_connections_connected_banner">%1$s холбогдлоо</string>
+    <string name="settings_connections_current_header">Одоогийн холболтууд</string>
+    <string name="settings_connections_account_default">Өгөгдмөл</string>
+    <string name="settings_connections_sign_in_footer">Хөтөч дээр %1$s нээгдэнэ. Нэвтрэх мэдээлэл %2$s дээр хадгалагдана.</string>
+    <string name="settings_connections_save_key">Түлхүүр хадгалах</string>
+    <string name="settings_connections_key_footer">Түлхүүрийг %1$s рүү илгээж тэнд хадгална, %2$s дээр хадгалахгүй.</string>
+    <string name="settings_connections_computer_only">Компьютер дээрээ холбоно уу</string>
+    <string name="settings_connections_computer_only_methods_footer">%2$s ашиглахын тулд %1$s дээр /connect ажиллуулна уу.</string>
+    <string name="settings_connections_computer_only_footer">%2$s холбохын тулд %1$s дээр /connect ажиллуулна уу.</string>
+    <string name="settings_connections_sign_in_waiting">Нэвтрэхийг хүлээж байна…</string>
+    <string name="settings_connections_sign_in_enter_code">Код оруулж нэвтрэлтийг дуусгах</string>
+    <string name="settings_connections_code_label">Зөвшөөрлийн код</string>
+    <string name="settings_connections_redirect_label">Дахин чиглүүлсэн URL буулгах</string>
+    <string name="settings_connections_submit_code">Код илгээх</string>
+    <string name="settings_connections_complete_sign_in">Нэвтрэлтийг дуусгах</string>
+    <string name="settings_connections_sign_in_active_footer">Хөтөч дээрээ %1$s нэвтрэлтийг дуусгаад энд буцаж ирнэ үү.</string>
+    <string name="settings_connections_open_sign_in">Нэвтрэх хуудас нээх</string>
+    <string name="settings_connections_cancel_sign_in">Нэвтрэхийг цуцлах</string>
+    <string name="settings_connections_sign_in_expired">%1$s нэвтрэлтийн хугацаа дууслаа. Дахин оролдоно уу.</string>
+    <string name="settings_connections_connect_failed">%1$s холбож чадсангүй</string>
+    <string name="settings_connections_code_failed">%1$s нэвтрэлтийг дуусгаж чадсангүй</string>
     <!-- Shared values -->
     <string name="settings_value_on">Асаалттай</string>
     <string name="settings_value_off">Унтраалттай</string>

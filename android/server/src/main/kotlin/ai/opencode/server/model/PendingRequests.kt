@@ -104,8 +104,31 @@ data class OpenCodeAccount(val integrationID: String, val provider: String, val 
     val id: String get() = "$integrationID|${method.rawValue}|$label"
 }
 
-/** A sign-in attempt from `POST /api/integration/{id}/connect/oauth`: open [url]. */
-data class OpenCodeOAuthAttempt(val attemptID: String, val url: URI, val instructions: String, val mode: Mode) {
+/**
+ * A provider the server can connect (`GET /api/integration`, without MCP servers' own
+ * integrations), with the ways to connect it and its current connections.
+ */
+data class OpenCodeIntegration(val id: String, val name: String, val methods: List<Method>, val accounts: List<OpenCodeAccount>) {
+    sealed interface Method {
+        /** An API key saved with `POST /api/integration/{id}/connect/key`. */
+        data class Key(val label: String?) : Method
+        /** A browser sign-in started with `POST /api/integration/{id}/connect/oauth`. */
+        data class OAuth(val id: String, val label: String) : Method
+        /** Only works on the computer: `command`, `external`, or a method whose form asks for input. */
+        data class ComputerOnly(val label: String?) : Method
+    }
+
+    val isConnected: Boolean get() = accounts.isNotEmpty()
+
+    /** Whether a method can be finished on the phone (API key or browser sign-in). */
+    val connectsHere: Boolean get() = methods.any { it !is Method.ComputerOnly }
+}
+
+/**
+ * A sign-in attempt from `POST /api/integration/{id}/connect/oauth`: open [url]. In `code` mode the
+ * page shows a code to paste back; with [paste] an `auto` attempt also takes the pasted redirect URL.
+ */
+data class OpenCodeOAuthAttempt(val attemptID: String, val url: URI, val instructions: String, val mode: Mode, val paste: Boolean = false) {
     enum class Mode(val rawValue: String) { Auto("auto"), Code("code") }
 }
 

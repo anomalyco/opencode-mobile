@@ -913,4 +913,12 @@
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Yeni eşleştirme ekranları</string>
     <string name="settings_whatsnew_entry_resonance_onboarding_summary">Yeni telefon kurulumu artık Bilgisayarınızla eşleştirin ekranıyla başlıyor: masaüstü uygulaması veya CLI için adımlar, ardından kodu tarama, bağlantıyı yapıştırma ya da sunucuyu elle ekleme; hepsi parmağınıza tepki veren bir alan üzerinde.</string>
+
+    <!-- 2026-12-10-01-connect-providers -->
+    <string name="settings_whatsnew_entry_connect_providers_title">Sağlayıcı bağla</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Ayarlar › Bağlantılar ile OpenCode sunucunuzdaki model sağlayıcılarını %1$s üzerinden bağlayabilir, mesaj yazma alanına /connect yazarak bu ekranı açabilirsiniz.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">Bağlı sağlayıcıları görün ve aranabilir listeden yenilerini ekleyin.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Tarayıcınızda oturum açın veya API anahtarını doğrudan OpenCode sunucunuza kaydedin.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">Yeni sağlayıcılar bağlandıktan hemen sonra model seçicide görünür.</string>
+    <string name="settings_whatsnew_entry_connect_providers_example">Mesaj yazma alanına /connect yazın ve bir sağlayıcı seçin</string>
 </resources>

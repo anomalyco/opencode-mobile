@@ -92,6 +92,53 @@
         <item quantity="other">Zobraziť všetkých %1$d serverov</item>
     </plurals>
 
+    <!-- Connections -->
+    <string name="settings_connections_title">Pripojenia</string>
+    <string name="settings_connections_connected_header">Pripojené</string>
+    <string name="settings_connections_none">Zatiaľ žiadni pripojení poskytovatelia</string>
+    <string name="settings_connections_add_provider">Pridať poskytovateľa</string>
+    <string name="settings_connections_saved_footer">Kľúče a prihlásenia sa ukladajú na %1$s pre každú spustenú reláciu.</string>
+    <string name="settings_connections_load_failed_title">Nepodarilo sa načítať pripojenia</string>
+    <string name="settings_connections_search_placeholder">Hľadať poskytovateľov</string>
+    <string name="settings_connections_popular_header">Populárne</string>
+    <string name="settings_connections_all_header">Všetci poskytovatelia</string>
+    <string name="settings_connections_no_providers">Žiadni poskytovatelia</string>
+    <string name="settings_connections_no_results">Žiadne výsledky</string>
+    <plurals name="settings_connections_count">
+        <item quantity="one">%1$d pripojenie</item>
+        <item quantity="few">%1$d pripojenia</item>
+        <item quantity="many">%1$d pripojenia</item>
+        <item quantity="other">%1$d pripojení</item>
+    </plurals>
+    <string name="settings_connections_method_sign_in">Prihlásenie</string>
+    <string name="settings_connections_api_key">API kľúč</string>
+    <string name="settings_connections_methods_sign_in_and_key">Prihlásenie · API kľúč</string>
+    <string name="settings_connections_method_external">Externé</string>
+    <string name="settings_connections_method_environment">Prostredie</string>
+    <string name="settings_connections_key_from">Kľúč z %1$s</string>
+    <string name="settings_connections_status_connected">Pripojené</string>
+    <string name="settings_connections_status_not_connected">Nepripojené</string>
+    <string name="settings_connections_connected_banner">Pripojené: %1$s</string>
+    <string name="settings_connections_current_header">Aktuálne pripojenia</string>
+    <string name="settings_connections_account_default">Predvolené</string>
+    <string name="settings_connections_sign_in_footer">Otvorí %1$s v prehliadači. Prihlásenie sa uloží na %2$s.</string>
+    <string name="settings_connections_save_key">Uložiť kľúč</string>
+    <string name="settings_connections_key_footer">Kľúč sa odošle na %1$s a uloží sa tam, nie na %2$s.</string>
+    <string name="settings_connections_computer_only">Pripojiť na počítači</string>
+    <string name="settings_connections_computer_only_methods_footer">Spustite /connect na %1$s, ak chcete použiť %2$s.</string>
+    <string name="settings_connections_computer_only_footer">Spustite /connect na %1$s, ak chcete pripojiť %2$s.</string>
+    <string name="settings_connections_sign_in_waiting">Čaká sa na prihlásenie…</string>
+    <string name="settings_connections_sign_in_enter_code">Zadajte kód na dokončenie prihlásenia</string>
+    <string name="settings_connections_code_label">Autorizačný kód</string>
+    <string name="settings_connections_redirect_label">Prilepiť URL presmerovania</string>
+    <string name="settings_connections_submit_code">Odoslať kód</string>
+    <string name="settings_connections_complete_sign_in">Dokončiť prihlásenie</string>
+    <string name="settings_connections_sign_in_active_footer">Dokončite prihlásenie cez %1$s v prehliadači a potom sa sem vráťte.</string>
+    <string name="settings_connections_open_sign_in">Otvoriť prihlasovaciu stránku</string>
+    <string name="settings_connections_cancel_sign_in">Zrušiť prihlásenie</string>
+    <string name="settings_connections_sign_in_expired">Platnosť prihlásenia do %1$s vypršala. Skúste to znova.</string>
+    <string name="settings_connections_connect_failed">Nepodarilo sa pripojiť %1$s</string>
+    <string name="settings_connections_code_failed">Nepodarilo sa dokončiť prihlásenie pre %1$s</string>
     <!-- Shared values -->
     <string name="settings_value_on">Zapnuté</string>
     <string name="settings_value_off">Vypnuté</string>

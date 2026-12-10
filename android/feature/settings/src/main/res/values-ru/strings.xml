@@ -92,6 +92,53 @@
         <item quantity="other">Показать все %1$d серверов</item>
     </plurals>
 
+    <!-- Connections -->
+    <string name="settings_connections_title">Подключения</string>
+    <string name="settings_connections_connected_header">Подключено</string>
+    <string name="settings_connections_none">Провайдеры пока не подключены</string>
+    <string name="settings_connections_add_provider">Добавить провайдера</string>
+    <string name="settings_connections_saved_footer">Ключи и данные входа сохраняются на %1$s для всех его сессий.</string>
+    <string name="settings_connections_load_failed_title">Не удалось загрузить подключения</string>
+    <string name="settings_connections_search_placeholder">Поиск провайдеров</string>
+    <string name="settings_connections_popular_header">Популярные</string>
+    <string name="settings_connections_all_header">Все провайдеры</string>
+    <string name="settings_connections_no_providers">Нет провайдеров</string>
+    <string name="settings_connections_no_results">Нет результатов</string>
+    <plurals name="settings_connections_count">
+        <item quantity="one">%1$d подключение</item>
+        <item quantity="few">%1$d подключения</item>
+        <item quantity="many">%1$d подключений</item>
+        <item quantity="other">%1$d подключения</item>
+    </plurals>
+    <string name="settings_connections_method_sign_in">Вход</string>
+    <string name="settings_connections_api_key">Ключ API</string>
+    <string name="settings_connections_methods_sign_in_and_key">Вход · Ключ API</string>
+    <string name="settings_connections_method_external">Внешнее</string>
+    <string name="settings_connections_method_environment">Среда</string>
+    <string name="settings_connections_key_from">Ключ из %1$s</string>
+    <string name="settings_connections_status_connected">Подключено</string>
+    <string name="settings_connections_status_not_connected">Не подключено</string>
+    <string name="settings_connections_connected_banner">Подключено: %1$s</string>
+    <string name="settings_connections_current_header">Текущие подключения</string>
+    <string name="settings_connections_account_default">По умолчанию</string>
+    <string name="settings_connections_sign_in_footer">Откроется %1$s в браузере. Данные входа сохранятся на %2$s.</string>
+    <string name="settings_connections_save_key">Сохранить ключ</string>
+    <string name="settings_connections_key_footer">Ключ отправляется на %1$s и сохраняется там, а не на %2$s.</string>
+    <string name="settings_connections_computer_only">Подключите на компьютере</string>
+    <string name="settings_connections_computer_only_methods_footer">Выполните /connect на %1$s, чтобы использовать %2$s.</string>
+    <string name="settings_connections_computer_only_footer">Выполните /connect на %1$s, чтобы подключить %2$s.</string>
+    <string name="settings_connections_sign_in_waiting">Ожидание входа…</string>
+    <string name="settings_connections_sign_in_enter_code">Введите код для завершения входа</string>
+    <string name="settings_connections_code_label">Код авторизации</string>
+    <string name="settings_connections_redirect_label">Вставьте URL перенаправления</string>
+    <string name="settings_connections_submit_code">Отправить код</string>
+    <string name="settings_connections_complete_sign_in">Завершить вход</string>
+    <string name="settings_connections_sign_in_active_footer">Завершите вход в %1$s в браузере, затем вернитесь сюда.</string>
+    <string name="settings_connections_open_sign_in">Открыть страницу входа</string>
+    <string name="settings_connections_cancel_sign_in">Отменить вход</string>
+    <string name="settings_connections_sign_in_expired">Время входа в %1$s истекло. Попробуйте снова.</string>
+    <string name="settings_connections_connect_failed">Не удалось подключить %1$s</string>
+    <string name="settings_connections_code_failed">Не удалось завершить вход в %1$s</string>
     <!-- Shared values -->
     <string name="settings_value_on">Включено</string>
     <string name="settings_value_off">Выключено</string>

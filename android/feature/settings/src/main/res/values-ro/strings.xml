@@ -90,6 +90,52 @@
         <item quantity="other">Afișează toate cele %1$d de servere</item>
     </plurals>
 
+    <!-- Connections -->
+    <string name="settings_connections_title">Conexiuni</string>
+    <string name="settings_connections_connected_header">Conectați</string>
+    <string name="settings_connections_none">Niciun furnizor conectat încă</string>
+    <string name="settings_connections_add_provider">Adaugă furnizor</string>
+    <string name="settings_connections_saved_footer">Cheile și autentificările sunt salvate pe %1$s, pentru fiecare sesiune pe care o rulează.</string>
+    <string name="settings_connections_load_failed_title">Nu s-au putut încărca conexiunile</string>
+    <string name="settings_connections_search_placeholder">Caută furnizori</string>
+    <string name="settings_connections_popular_header">Populare</string>
+    <string name="settings_connections_all_header">Toți furnizorii</string>
+    <string name="settings_connections_no_providers">Niciun furnizor</string>
+    <string name="settings_connections_no_results">Niciun rezultat</string>
+    <plurals name="settings_connections_count">
+        <item quantity="one">%1$d conexiune</item>
+        <item quantity="few">%1$d conexiuni</item>
+        <item quantity="other">%1$d de conexiuni</item>
+    </plurals>
+    <string name="settings_connections_method_sign_in">Autentificare</string>
+    <string name="settings_connections_api_key">Cheie API</string>
+    <string name="settings_connections_methods_sign_in_and_key">Autentificare · Cheie API</string>
+    <string name="settings_connections_method_external">Extern</string>
+    <string name="settings_connections_method_environment">Mediu</string>
+    <string name="settings_connections_key_from">Cheie din %1$s</string>
+    <string name="settings_connections_status_connected">Conectat</string>
+    <string name="settings_connections_status_not_connected">Neconectat</string>
+    <string name="settings_connections_connected_banner">Ai conectat %1$s</string>
+    <string name="settings_connections_current_header">Conexiuni curente</string>
+    <string name="settings_connections_account_default">Implicit</string>
+    <string name="settings_connections_sign_in_footer">Deschide %1$s în browser. Autentificarea este salvată pe %2$s.</string>
+    <string name="settings_connections_save_key">Salvează cheia</string>
+    <string name="settings_connections_key_footer">Cheia este trimisă către %1$s și salvată acolo, nu pe %2$s.</string>
+    <string name="settings_connections_computer_only">Conectează pe computerul tău</string>
+    <string name="settings_connections_computer_only_methods_footer">Rulează /connect pe %1$s pentru a folosi %2$s.</string>
+    <string name="settings_connections_computer_only_footer">Rulează /connect pe %1$s pentru a conecta %2$s.</string>
+    <string name="settings_connections_sign_in_waiting">Se așteaptă autentificarea…</string>
+    <string name="settings_connections_sign_in_enter_code">Introdu codul pentru a finaliza autentificarea</string>
+    <string name="settings_connections_code_label">Cod de autorizare</string>
+    <string name="settings_connections_redirect_label">Lipește URL-ul de redirecționare</string>
+    <string name="settings_connections_submit_code">Trimite codul</string>
+    <string name="settings_connections_complete_sign_in">Finalizează autentificarea</string>
+    <string name="settings_connections_sign_in_active_footer">Finalizează autentificarea cu %1$s în browser, apoi revino aici.</string>
+    <string name="settings_connections_open_sign_in">Deschide pagina de autentificare</string>
+    <string name="settings_connections_cancel_sign_in">Anulează autentificarea</string>
+    <string name="settings_connections_sign_in_expired">Autentificarea la %1$s a expirat. Încearcă din nou.</string>
+    <string name="settings_connections_connect_failed">Nu s-a putut conecta %1$s</string>
+    <string name="settings_connections_code_failed">Nu s-a putut finaliza autentificarea pentru %1$s</string>
     <!-- Shared values -->
     <string name="settings_value_on">Activat</string>
     <string name="settings_value_off">Dezactivat</string>

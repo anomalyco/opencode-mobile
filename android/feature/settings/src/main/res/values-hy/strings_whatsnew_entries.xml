@@ -913,4 +913,12 @@
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Զուգակցման նոր էկրաններ</string>
     <string name="settings_whatsnew_entry_resonance_onboarding_summary">Նոր հեռախոսի կարգավորումը հիմա սկսվում է «Զուգակցել ձեր համակարգչի հետ» էկրանից՝ դեսքթոփ հավելվածի կամ CLI-ի քայլերով, ապա կարող եք սկանավորել կոդը, տեղադրել հղումը կամ ձեռքով ավելացնել սերվերը՝ ձեր մատին արձագանքող դաշտի վրա։</string>
+
+    <!-- 2026-12-10-01-connect-providers -->
+    <string name="settings_whatsnew_entry_connect_providers_title">Միացնել մատակարարներ</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">«Կարգավորումներ › Միացումներ» բաժնում կարող եք %1$s-ից մոդելների մատակարարներ միացնել ձեր OpenCode սերվերին, իսկ հաղորդագրության խմբագրիչում /connect հրամանը բացում է այն։</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">Դիտեք կապված մատակարարները և ավելացրեք նորերը որոնման հնարավորությամբ ցուցակից։</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Մուտք գործեք ձեր բրաուզերում կամ պահեք API բանալին անմիջապես ձեր OpenCode սերվերում։</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">Նոր մատակարարները միացնելուց անմիջապես հետո հայտնվում են մոդելների ընտրիչում։</string>
+    <string name="settings_whatsnew_entry_connect_providers_example">Հաղորդագրության խմբագրիչում գրեք /connect և ընտրեք մատակարար</string>
 </resources>

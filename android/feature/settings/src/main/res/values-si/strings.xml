@@ -88,6 +88,51 @@
         <item quantity="other">සේවාදායකයන් %1$d ම පෙන්වන්න</item>
     </plurals>
 
+    <!-- Connections -->
+    <string name="settings_connections_title">සම්බන්ධතා</string>
+    <string name="settings_connections_connected_header">සම්බන්ධයි</string>
+    <string name="settings_connections_none">තවම සපයන්නන් සම්බන්ධ කර නැත</string>
+    <string name="settings_connections_add_provider">සපයන්නෙකු එකතු කරන්න</string>
+    <string name="settings_connections_saved_footer">යතුරු සහ පුරනය වීම් %1$s මත සුරැකෙන අතර, එහි ධාවනය වන සෑම සැසියකටම භාවිත වේ.</string>
+    <string name="settings_connections_load_failed_title">සම්බන්ධතා පූරණය කිරීමට නොහැකි විය</string>
+    <string name="settings_connections_search_placeholder">සපයන්නන් සොයන්න</string>
+    <string name="settings_connections_popular_header">ජනප්‍රිය</string>
+    <string name="settings_connections_all_header">සියලු සපයන්නන්</string>
+    <string name="settings_connections_no_providers">සපයන්නන් නැත</string>
+    <string name="settings_connections_no_results">ප්‍රතිඵල නැත</string>
+    <plurals name="settings_connections_count">
+        <item quantity="one">සම්බන්ධතාව %1$d</item>
+        <item quantity="other">සම්බන්ධතා %1$d</item>
+    </plurals>
+    <string name="settings_connections_method_sign_in">පුරනය වීම</string>
+    <string name="settings_connections_api_key">API යතුර</string>
+    <string name="settings_connections_methods_sign_in_and_key">පුරනය වීම · API යතුර</string>
+    <string name="settings_connections_method_external">බාහිර</string>
+    <string name="settings_connections_method_environment">පරිසරය</string>
+    <string name="settings_connections_key_from">%1$s වෙතින් යතුර</string>
+    <string name="settings_connections_status_connected">සම්බන්ධයි</string>
+    <string name="settings_connections_status_not_connected">සම්බන්ධ නැත</string>
+    <string name="settings_connections_connected_banner">%1$s සම්බන්ධ කළා</string>
+    <string name="settings_connections_current_header">වත්මන් සම්බන්ධතා</string>
+    <string name="settings_connections_account_default">පෙරනිමිය</string>
+    <string name="settings_connections_sign_in_footer">ඔබේ බ්‍රවුසරයේ %1$s විවෘත වේ. පුරනය වීම %2$s මත සුරැකේ.</string>
+    <string name="settings_connections_save_key">යතුර සුරකින්න</string>
+    <string name="settings_connections_key_footer">යතුර %1$s වෙත යවා එහි සුරැකේ; %2$s මත සුරැකෙන්නේ නැත.</string>
+    <string name="settings_connections_computer_only">ඔබේ පරිගණකයෙන් සම්බන්ධ කරන්න</string>
+    <string name="settings_connections_computer_only_methods_footer">%2$s භාවිත කිරීමට %1$s මත /connect ධාවනය කරන්න.</string>
+    <string name="settings_connections_computer_only_footer">%2$s සම්බන්ධ කිරීමට %1$s මත /connect ධාවනය කරන්න.</string>
+    <string name="settings_connections_sign_in_waiting">පුරනය වන තෙක් රැඳී සිටිමින්…</string>
+    <string name="settings_connections_sign_in_enter_code">පුරනය වීම අවසන් කිරීමට කේතය ඇතුළත් කරන්න</string>
+    <string name="settings_connections_code_label">අවසර කේතය</string>
+    <string name="settings_connections_redirect_label">යළි-යොමු URL අලවන්න</string>
+    <string name="settings_connections_submit_code">කේතය ඉදිරිපත් කරන්න</string>
+    <string name="settings_connections_complete_sign_in">පුරනය වීම සම්පූර්ණ කරන්න</string>
+    <string name="settings_connections_sign_in_active_footer">ඔබේ බ්‍රවුසරයේ %1$s සමඟ පුරනය වීම අවසන් කර, පසුව මෙහි ආපසු එන්න.</string>
+    <string name="settings_connections_open_sign_in">පුරනය වීමේ පිටුව විවෘත කරන්න</string>
+    <string name="settings_connections_cancel_sign_in">පුරනය වීම අවලංගු කරන්න</string>
+    <string name="settings_connections_sign_in_expired">%1$s වෙත පුරනය වීම කල් ඉකුත් විය. නැවත උත්සාහ කරන්න.</string>
+    <string name="settings_connections_connect_failed">%1$s සම්බන්ධ කිරීමට නොහැකි විය</string>
+    <string name="settings_connections_code_failed">%1$s සඳහා පුරනය වීම සම්පූර්ණ කිරීමට නොහැකි විය</string>
     <!-- Shared values -->
     <string name="settings_value_on">සක්‍රියයි</string>
     <string name="settings_value_off">අක්‍රියයි</string>

@@ -913,4 +913,12 @@
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Хослуулах шинэ дэлгэцүүд</string>
     <string name="settings_whatsnew_entry_resonance_onboarding_summary">Шинэ утас тохируулах нь одоо “Компьютертэйгээ хослуулах” дэлгэцээс эхэлнэ: десктоп апп эсвэл CLI-д зориулсан алхмууд, дараа нь код сканнердах, холбоос буулгах эсвэл сервер гараар нэмэх — бүгд хурууны хүрэлтэд хариу өгөх дэвсгэр дээр.</string>
+
+    <!-- 2026-12-10-01-connect-providers -->
+    <string name="settings_whatsnew_entry_connect_providers_title">Үйлчилгээ үзүүлэгч холбох</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Тохиргоо › Холболтууд хэсэгт %1$s дээрээс OpenCode сервертээ загварын үйлчилгээ үзүүлэгч холбох боломжтой бөгөөд мессеж бичих хэсэгт /connect гэж бичээд нээж болно.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">Холбогдсон үйлчилгээ үзүүлэгчдийг харж, хайлттай жагсаалтаас шинийг нэмж болно.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Хөтчөөрөө нэвтэрч, эсвэл API түлхүүрийг OpenCode сервертээ шууд хадгалж болно.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">Шинэ үйлчилгээ үзүүлэгчид холбогдмогц загвар сонгох хэсэгт шууд шинэчлэгдэнэ.</string>
+    <string name="settings_whatsnew_entry_connect_providers_example">Мессеж бичих хэсэгт /connect гэж бичээд үйлчилгээ үзүүлэгч сонгоорой</string>
 </resources>

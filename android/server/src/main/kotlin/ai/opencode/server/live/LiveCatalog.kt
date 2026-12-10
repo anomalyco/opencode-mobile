@@ -16,6 +16,7 @@ import ai.opencode.server.model.OpenCodeAutocompleteFile
 import ai.opencode.server.model.OpenCodeAutocompleteMentions
 import ai.opencode.server.model.OpenCodeAutocompleteSkill
 import ai.opencode.server.model.OpenCodeDelivery
+import ai.opencode.server.model.OpenCodeIntegration
 import ai.opencode.server.model.OpenCodeMCPServer
 import ai.opencode.server.model.OpenCodeModelCatalog
 import ai.opencode.server.model.OpenCodeModelRef
@@ -30,6 +31,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import java.net.URI
 import java.text.Collator
 import java.util.Locale
@@ -145,6 +147,56 @@ internal fun pathComponent(value: String): String = percentEncodePath(value, kee
 
 @Serializable private data class MethodBody(val methodID: String)
 @Serializable private data class CodeBody(val code: String)
+@Serializable private data class KeyBody(val key: String)
+
+/**
+ * The providers the server can connect (`GET /api/integration`). MCP servers' own integrations are
+ * left out: Server Details has those. No `location`, so this never fans out across directories.
+ */
+internal suspend fun requestIntegrations(server: OpenCodeServer): List<OpenCodeIntegration> {
+    val payload = request<LocatedPayload<List<IntegrationPayload>>>("/api/integration", timeout = 20.seconds, server = server)
+    val integrations = mutableListOf<OpenCodeIntegration>()
+    for (integration in payload.data) {
+        if (integration.metadata?.get("source") == JsonPrimitive("mcp")) continue
+        integrations += integration.integration()
+    }
+    val collator = standardCollator()
+    return integrations.sortedWith { a, b -> naturalCompare(a.name, b.name, collator) }
+}
+
+/** Sign-ins first, then API keys, then what needs the computer. An `env` method isn't a way to connect. */
+internal fun IntegrationPayload.integration(): OpenCodeIntegration {
+    val oauths = mutableListOf<OpenCodeIntegration.Method>()
+    val keys = mutableListOf<OpenCodeIntegration.Method>()
+    val computerOnly = mutableListOf<OpenCodeIntegration.Method>()
+    for (method in methods) {
+        // The app sends no form answers, and the server doesn't fill in a visible field's default.
+        val needsFormInput = method.form.orEmpty().any { it.hidden != true && (it.required == true || it.type == "external") }
+        when (method.type) {
+            "oauth" -> {
+                val methodID = method.id ?: continue
+                val label = method.label ?: continue
+                if (needsFormInput) computerOnly += OpenCodeIntegration.Method.ComputerOnly(label) else oauths += OpenCodeIntegration.Method.OAuth(methodID, label)
+            }
+            "key" -> if (needsFormInput) computerOnly += OpenCodeIntegration.Method.ComputerOnly(method.label) else keys += OpenCodeIntegration.Method.Key(method.label)
+            "command", "external" -> computerOnly += OpenCodeIntegration.Method.ComputerOnly(method.label)
+        }
+    }
+    return OpenCodeIntegration(id, name, oauths + keys + computerOnly, accounts())
+}
+
+/** Saves an API key (`POST /api/integration/{id}/connect/key`). Never repeated once sent, so a lost response can't save it twice. */
+internal suspend fun requestConnectIntegrationKey(server: OpenCodeServer, integrationID: String, key: String) {
+    perform(
+        "/api/integration/${pathComponent(integrationID)}/connect/key",
+        method = "POST",
+        body = encodedBody(KeyBody(key)),
+        timeout = 30.seconds,
+        idempotency = RequestIdempotency.Unsafe,
+        server = server,
+    )
+    OpenCodeReadCache.shared.forgetModelCatalogs(server.persistenceID)
+}
 
 /** Starts the integration's first OAuth method (`GET /api/integration/{id}`, then `POST …/connect/oauth`). */
 internal suspend fun requestStartIntegrationOAuth(server: OpenCodeServer, integrationID: String): OpenCodeOAuthAttempt {
@@ -152,8 +204,13 @@ internal suspend fun requestStartIntegrationOAuth(server: OpenCodeServer, integr
     val info = request<DataPayload<IntegrationMethodsPayload>>("/api/integration/$id", timeout = 20.seconds, server = server)
     val methodID = info.data.methods.firstOrNull { it.type == "oauth" }?.id
         ?: throw OpenCodeClientError(localized(R.string.server_error_integration_no_sign_in))
+    return requestStartIntegrationOAuthMethod(server, integrationID, methodID)
+}
+
+/** Starts one OAuth method (`POST /api/integration/{id}/connect/oauth`). */
+internal suspend fun requestStartIntegrationOAuthMethod(server: OpenCodeServer, integrationID: String, methodID: String): OpenCodeOAuthAttempt {
     val payload = request<DataPayload<OAuthAttemptPayload>>(
-        "/api/integration/$id/connect/oauth",
+        "/api/integration/${pathComponent(integrationID)}/connect/oauth",
         method = "POST",
         body = encodedBody(MethodBody(methodID)),
         timeout = 30.seconds,
@@ -167,6 +224,7 @@ internal suspend fun requestStartIntegrationOAuth(server: OpenCodeServer, integr
         url = url,
         instructions = payload.data.instructions,
         mode = OpenCodeOAuthAttempt.Mode.entries.firstOrNull { it.rawValue == payload.data.mode } ?: OpenCodeOAuthAttempt.Mode.Auto,
+        paste = payload.data.paste == true,
     )
 }
 
@@ -176,12 +234,14 @@ internal suspend fun requestIntegrationOAuthStatus(server: OpenCodeServer, integ
         timeout = 15.seconds,
         server = server,
     )
-    return when (payload.data.status) {
+    val status = when (payload.data.status) {
         "complete" -> OpenCodeOAuthStatus.Complete
         "expired" -> OpenCodeOAuthStatus.Expired
         "failed" -> OpenCodeOAuthStatus.Failed(payload.data.message ?: "")
         else -> OpenCodeOAuthStatus.Pending
     }
+    if (status == OpenCodeOAuthStatus.Complete) OpenCodeReadCache.shared.forgetModelCatalogs(server.persistenceID)
+    return status
 }
 
 internal suspend fun requestCompleteIntegrationOAuth(server: OpenCodeServer, integrationID: String, attemptID: String, code: String) {
@@ -193,6 +253,7 @@ internal suspend fun requestCompleteIntegrationOAuth(server: OpenCodeServer, int
         idempotency = RequestIdempotency.Unsafe,
         server = server,
     )
+    OpenCodeReadCache.shared.forgetModelCatalogs(server.persistenceID)
 }
 
 internal suspend fun requestCancelIntegrationOAuth(server: OpenCodeServer, integrationID: String, attemptID: String) {

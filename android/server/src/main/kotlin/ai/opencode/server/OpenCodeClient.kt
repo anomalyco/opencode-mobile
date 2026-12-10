@@ -18,6 +18,7 @@ import ai.opencode.server.live.requestClearRevert
 import ai.opencode.server.live.requestCommands
 import ai.opencode.server.live.requestCompactSession
 import ai.opencode.server.live.requestCompleteIntegrationOAuth
+import ai.opencode.server.live.requestConnectIntegrationKey
 import ai.opencode.server.live.requestContextUsage
 import ai.opencode.server.live.requestCreateSession
 import ai.opencode.server.live.requestDeleteSession
@@ -31,6 +32,7 @@ import ai.opencode.server.live.requestHistoryPage
 import ai.opencode.server.live.requestHomeAttentionSharingWindows
 import ai.opencode.server.live.requestHomeSnapshotSharingWindows
 import ai.opencode.server.live.requestIntegrationOAuthStatus
+import ai.opencode.server.live.requestIntegrations
 import ai.opencode.server.live.requestInterrupt
 import ai.opencode.server.live.requestIsSessionActive
 import ai.opencode.server.live.requestListDirectory
@@ -69,6 +71,7 @@ import ai.opencode.server.live.requestShellOutput
 import ai.opencode.server.live.requestSkills
 import ai.opencode.server.live.requestStageRevert
 import ai.opencode.server.live.requestStartIntegrationOAuth
+import ai.opencode.server.live.requestStartIntegrationOAuthMethod
 import ai.opencode.server.live.requestStopShell
 import ai.opencode.server.live.requestRunningJobs
 import ai.opencode.server.live.requestCancelJob
@@ -94,6 +97,7 @@ import ai.opencode.server.model.OpenCodeDirectoryListing
 import ai.opencode.server.model.OpenCodeFileReference
 import ai.opencode.server.model.OpenCodeFormValue
 import ai.opencode.server.model.OpenCodeHomeSnapshot
+import ai.opencode.server.model.OpenCodeIntegration
 import ai.opencode.server.model.OpenCodeModelCatalog
 import ai.opencode.server.model.OpenCodeModelRef
 import ai.opencode.server.model.OpenCodeOAuthAttempt
@@ -241,6 +245,10 @@ data class OpenCodeClient(
     val integrationOAuthStatus: suspend (server: OpenCodeServer, integrationID: String, attemptID: String) -> OpenCodeOAuthStatus,
     val completeIntegrationOAuth: suspend (server: OpenCodeServer, integrationID: String, attemptID: String, code: String) -> Unit,
     val cancelIntegrationOAuth: suspend (server: OpenCodeServer, integrationID: String, attemptID: String) -> Unit,
+    /** Settings › Connections: the providers the server can connect (`GET /api/integration`). */
+    val integrations: suspend (server: OpenCodeServer) -> List<OpenCodeIntegration>,
+    val connectIntegrationKey: suspend (server: OpenCodeServer, integrationID: String, key: String) -> Unit,
+    val startIntegrationOAuthMethod: suspend (server: OpenCodeServer, integrationID: String, methodID: String) -> OpenCodeOAuthAttempt,
     /** Skills available in `directory` (`GET /api/skill`). */
     val skills: suspend (server: OpenCodeServer, directory: String?) -> List<OpenCodeAutocompleteSkill>,
     /** Subagents available in `directory` (`GET /api/agent`). */
@@ -375,6 +383,9 @@ data class OpenCodeClient(
             integrationOAuthStatus = ::requestIntegrationOAuthStatus,
             completeIntegrationOAuth = ::requestCompleteIntegrationOAuth,
             cancelIntegrationOAuth = ::requestCancelIntegrationOAuth,
+            integrations = ::requestIntegrations,
+            connectIntegrationKey = ::requestConnectIntegrationKey,
+            startIntegrationOAuthMethod = ::requestStartIntegrationOAuthMethod,
             skills = ::requestSkills,
             agents = ::requestAgents,
             primaryAgents = ::requestPrimaryAgents,
@@ -463,6 +474,9 @@ data class OpenCodeClient(
                     integrationOAuthStatus = { _, _, _ -> OpenCodeOAuthStatus.Pending },
                     completeIntegrationOAuth = { _, _, _, _ -> },
                     cancelIntegrationOAuth = { _, _, _ -> },
+                    integrations = { emptyList() },
+                    connectIntegrationKey = { _, _, _ -> },
+                    startIntegrationOAuthMethod = { _, _, _ -> throw OpenCodeClientError("Unstubbed") },
                     skills = { _, _ -> emptyList() },
                     agents = { _, _ -> emptyList() },
                     primaryAgents = { _, _ -> emptyList() },

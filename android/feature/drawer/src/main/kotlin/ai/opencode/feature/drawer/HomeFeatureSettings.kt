@@ -159,6 +159,7 @@ internal fun HomeFeature.reduceSettingsScreen(state: State, action: Presentation
             is SettingsDelegate.NotifyAboutPicked -> Reduced(state, Effect.send(Action.Notifications(HomeNotificationsFeature.Action.LevelPicked(delegate.level))))
             SettingsDelegate.AndroidNotificationSettingsTapped ->
                 Reduced(state, Effect.send(Action.Notifications(HomeNotificationsFeature.Action.AndroidSettingsTapped)))
+            SettingsDelegate.ConnectionsChanged -> Reduced(state, forwardToScreens(state, SessionFeature.Action.ModelsChanged))
             is SettingsDelegate.TryWhatsNew -> tryWhatsNew(delegate.destination, delegate.entryID, state)
         }
         else -> Reduced(state)

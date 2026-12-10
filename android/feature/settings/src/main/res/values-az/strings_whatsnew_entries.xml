@@ -913,4 +913,12 @@
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Yeni cütləşdirmə ekranları</string>
     <string name="settings_whatsnew_entry_resonance_onboarding_summary">Yeni telefon quraşdırmaq indi “Kompüterinizlə cütləşdirin” ilə başlayır: masaüstü tətbiq və ya CLI üçün addımlar, sonra kodu skan edin, linki yapışdırın və ya serveri əl ilə əlavə edin — hamısı barmağınıza cavab verən sahə üzərində.</string>
+
+    <!-- 2026-12-10-01-connect-providers -->
+    <string name="settings_whatsnew_entry_connect_providers_title">Provayderləri qoş</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Tənzimləmələr › Əlaqələr bölməsi %1$s üzərindən OpenCode serverinizdə model provayderlərini qoşmağa imkan verir, mesaj yazma sahəsindəki /connect əmri də onu açır.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">Qoşulmuş provayderlərə baxın və axtarış edilə bilən siyahıdan yenilərini əlavə edin.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Brauzerinizdə daxil olun və ya API açarını birbaşa OpenCode serverinizdə saxlayın.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">Yeni provayderlər qoşulduqdan dərhal sonra yenilənərək model seçicisində görünür.</string>
+    <string name="settings_whatsnew_entry_connect_providers_example">Mesaj yazma sahəsində /connect yazın və provayder seçin</string>
 </resources>

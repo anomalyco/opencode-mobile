@@ -913,4 +913,12 @@
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Új párosítási képernyők</string>
     <string name="settings_whatsnew_entry_resonance_onboarding_summary">Új telefon beállítása mostantól a „Párosítás a számítógéppel” képernyővel indul: lépések az asztali alkalmazáshoz vagy a CLI-hez, majd a kód beolvasása, a link beillesztése vagy a szerver kézi hozzáadása, egy olyan mező felett, amely reagál az ujjára.</string>
+
+    <!-- 2026-12-10-01-connect-providers -->
+    <string name="settings_whatsnew_entry_connect_providers_title">Szolgáltatók csatlakoztatása</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">A Beállítások › Kapcsolatok menüben %1$s használatával csatlakoztathat modellszolgáltatókat az OpenCode-szerveréhez, az üzenetszerkesztőben pedig a /connect paranccsal nyithatja meg.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">Tekintse meg a csatlakoztatott szolgáltatókat, és adjon hozzá újakat egy kereshető listából.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Jelentkezzen be a böngészőben, vagy mentsen el egy API kulcsot közvetlenül az OpenCode-szerverére.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">Az új szolgáltatók a csatlakoztatás után azonnal megjelennek a modellválasztóban.</string>
+    <string name="settings_whatsnew_entry_connect_providers_example">Írja be a /connect parancsot az üzenetszerkesztőbe, és válasszon szolgáltatót</string>
 </resources>

@@ -92,6 +92,53 @@
         <item quantity="other">Показувати всі %1$d серверів</item>
     </plurals>
 
+    <!-- Connections -->
+    <string name="settings_connections_title">Підключення</string>
+    <string name="settings_connections_connected_header">Підключено</string>
+    <string name="settings_connections_none">Ще немає підключених провайдерів</string>
+    <string name="settings_connections_add_provider">Додати провайдера</string>
+    <string name="settings_connections_saved_footer">Ключі та дані входу зберігаються на %1$s для кожної запущеної там сесії.</string>
+    <string name="settings_connections_load_failed_title">Не вдалося завантажити підключення</string>
+    <string name="settings_connections_search_placeholder">Пошук провайдерів</string>
+    <string name="settings_connections_popular_header">Популярні</string>
+    <string name="settings_connections_all_header">Усі провайдери</string>
+    <string name="settings_connections_no_providers">Немає провайдерів</string>
+    <string name="settings_connections_no_results">Немає результатів</string>
+    <plurals name="settings_connections_count">
+        <item quantity="one">%1$d підключення</item>
+        <item quantity="few">%1$d підключення</item>
+        <item quantity="many">%1$d підключень</item>
+        <item quantity="other">%1$d підключення</item>
+    </plurals>
+    <string name="settings_connections_method_sign_in">Вхід</string>
+    <string name="settings_connections_api_key">Ключ API</string>
+    <string name="settings_connections_methods_sign_in_and_key">Вхід · Ключ API</string>
+    <string name="settings_connections_method_external">Зовнішнє</string>
+    <string name="settings_connections_method_environment">Середовище</string>
+    <string name="settings_connections_key_from">Ключ із %1$s</string>
+    <string name="settings_connections_status_connected">Підключено</string>
+    <string name="settings_connections_status_not_connected">Не підключено</string>
+    <string name="settings_connections_connected_banner">Підключено %1$s</string>
+    <string name="settings_connections_current_header">Поточні підключення</string>
+    <string name="settings_connections_account_default">За замовчуванням</string>
+    <string name="settings_connections_sign_in_footer">Відкриє %1$s у вашому браузері. Дані входу збережуться на %2$s.</string>
+    <string name="settings_connections_save_key">Зберегти ключ</string>
+    <string name="settings_connections_key_footer">Ключ надсилається на %1$s і зберігається там, а не на %2$s.</string>
+    <string name="settings_connections_computer_only">Підключіть на комп’ютері</string>
+    <string name="settings_connections_computer_only_methods_footer">Виконайте /connect на %1$s, щоб використовувати %2$s.</string>
+    <string name="settings_connections_computer_only_footer">Виконайте /connect на %1$s, щоб підключити %2$s.</string>
+    <string name="settings_connections_sign_in_waiting">Очікування входу…</string>
+    <string name="settings_connections_sign_in_enter_code">Введіть код, щоб завершити вхід</string>
+    <string name="settings_connections_code_label">Код авторизації</string>
+    <string name="settings_connections_redirect_label">Вставте URL перенаправлення</string>
+    <string name="settings_connections_submit_code">Надіслати код</string>
+    <string name="settings_connections_complete_sign_in">Завершити вхід</string>
+    <string name="settings_connections_sign_in_active_footer">Завершіть вхід до %1$s у браузері, а потім поверніться сюди.</string>
+    <string name="settings_connections_open_sign_in">Відкрити сторінку входу</string>
+    <string name="settings_connections_cancel_sign_in">Скасувати вхід</string>
+    <string name="settings_connections_sign_in_expired">Час входу до %1$s минув. Спробуйте ще раз.</string>
+    <string name="settings_connections_connect_failed">Не вдалося підключити %1$s</string>
+    <string name="settings_connections_code_failed">Не вдалося завершити вхід до %1$s</string>
     <!-- Shared values -->
     <string name="settings_value_on">Увімкнено</string>
     <string name="settings_value_off">Вимкнено</string>

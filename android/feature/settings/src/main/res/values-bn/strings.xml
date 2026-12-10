@@ -88,6 +88,51 @@
         <item quantity="other">সব %1$dটি সার্ভার দেখান</item>
     </plurals>
 
+    <!-- Connections -->
+    <string name="settings_connections_title">সংযোগ</string>
+    <string name="settings_connections_connected_header">সংযুক্ত</string>
+    <string name="settings_connections_none">এখনও কোনো প্রদানকারী সংযুক্ত নেই</string>
+    <string name="settings_connections_add_provider">প্রদানকারী যোগ করুন</string>
+    <string name="settings_connections_saved_footer">কী এবং সাইন-ইন %1$s-এ সংরক্ষিত থাকে, এর চালানো প্রতিটি সেশনের জন্য।</string>
+    <string name="settings_connections_load_failed_title">সংযোগ লোড করা যায়নি</string>
+    <string name="settings_connections_search_placeholder">প্রদানকারী অনুসন্ধান করুন</string>
+    <string name="settings_connections_popular_header">জনপ্রিয়</string>
+    <string name="settings_connections_all_header">সব প্রদানকারী</string>
+    <string name="settings_connections_no_providers">কোনো প্রদানকারী নেই</string>
+    <string name="settings_connections_no_results">কোন ফলাফল নেই</string>
+    <plurals name="settings_connections_count">
+        <item quantity="one">%1$dটি সংযোগ</item>
+        <item quantity="other">%1$dটি সংযোগ</item>
+    </plurals>
+    <string name="settings_connections_method_sign_in">সাইন-ইন</string>
+    <string name="settings_connections_api_key">API কী</string>
+    <string name="settings_connections_methods_sign_in_and_key">সাইন-ইন · API কী</string>
+    <string name="settings_connections_method_external">বাহ্যিক</string>
+    <string name="settings_connections_method_environment">পরিবেশ</string>
+    <string name="settings_connections_key_from">%1$s থেকে কী</string>
+    <string name="settings_connections_status_connected">সংযুক্ত</string>
+    <string name="settings_connections_status_not_connected">সংযুক্ত নয়</string>
+    <string name="settings_connections_connected_banner">%1$s সংযুক্ত হয়েছে</string>
+    <string name="settings_connections_current_header">বর্তমান সংযোগ</string>
+    <string name="settings_connections_account_default">ডিফল্ট</string>
+    <string name="settings_connections_sign_in_footer">আপনার ব্রাউজারে %1$s খোলে। সাইন-ইন %2$s-এ সংরক্ষণ করা হয়।</string>
+    <string name="settings_connections_save_key">কী সংরক্ষণ করুন</string>
+    <string name="settings_connections_key_footer">কীটি %1$s-এ পাঠানো হয় এবং সেখানেই সংরক্ষণ করা হয়, %2$s-এ নয়।</string>
+    <string name="settings_connections_computer_only">আপনার কম্পিউটারে সংযোগ করুন</string>
+    <string name="settings_connections_computer_only_methods_footer">%2$s ব্যবহার করতে %1$s-এ /connect চালান।</string>
+    <string name="settings_connections_computer_only_footer">%2$s সংযুক্ত করতে %1$s-এ /connect চালান।</string>
+    <string name="settings_connections_sign_in_waiting">সাইন-ইনের জন্য অপেক্ষা করা হচ্ছে…</string>
+    <string name="settings_connections_sign_in_enter_code">সাইন-ইন শেষ করতে কোড লিখুন</string>
+    <string name="settings_connections_code_label">অনুমোদন কোড</string>
+    <string name="settings_connections_redirect_label">রিডাইরেক্ট URL পেস্ট করুন</string>
+    <string name="settings_connections_submit_code">কোড জমা দিন</string>
+    <string name="settings_connections_complete_sign_in">সাইন-ইন সম্পন্ন করুন</string>
+    <string name="settings_connections_sign_in_active_footer">আপনার ব্রাউজারে %1$s দিয়ে সাইন-ইন শেষ করুন, তারপর এখানে ফিরে আসুন।</string>
+    <string name="settings_connections_open_sign_in">সাইন-ইন পেজ খুলুন</string>
+    <string name="settings_connections_cancel_sign_in">সাইন-ইন বাতিল করুন</string>
+    <string name="settings_connections_sign_in_expired">%1$s-এ সাইন-ইনের মেয়াদ শেষ হয়ে গেছে। আবার চেষ্টা করুন।</string>
+    <string name="settings_connections_connect_failed">%1$s সংযুক্ত করা যায়নি</string>
+    <string name="settings_connections_code_failed">%1$s-এর সাইন-ইন সম্পন্ন করা যায়নি</string>
     <!-- Shared values -->
     <string name="settings_value_on">চালু</string>
     <string name="settings_value_off">বন্ধ</string>

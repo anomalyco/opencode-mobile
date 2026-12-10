@@ -88,6 +88,51 @@
         <item quantity="other">Покажи всички %1$d сървъра</item>
     </plurals>
 
+    <!-- Connections -->
+    <string name="settings_connections_title">Връзки</string>
+    <string name="settings_connections_connected_header">Свързани</string>
+    <string name="settings_connections_none">Все още няма свързани доставчици</string>
+    <string name="settings_connections_add_provider">Добавете доставчик</string>
+    <string name="settings_connections_saved_footer">Ключовете и данните за вход се запазват на %1$s за всяка изпълнявана там сесия.</string>
+    <string name="settings_connections_load_failed_title">Неуспешно зареждане на връзките</string>
+    <string name="settings_connections_search_placeholder">Търсене на доставчици</string>
+    <string name="settings_connections_popular_header">Популярни</string>
+    <string name="settings_connections_all_header">Всички доставчици</string>
+    <string name="settings_connections_no_providers">Няма доставчици</string>
+    <string name="settings_connections_no_results">Няма резултати</string>
+    <plurals name="settings_connections_count">
+        <item quantity="one">%1$d връзка</item>
+        <item quantity="other">%1$d връзки</item>
+    </plurals>
+    <string name="settings_connections_method_sign_in">Вход</string>
+    <string name="settings_connections_api_key">API ключ</string>
+    <string name="settings_connections_methods_sign_in_and_key">Вход · API ключ</string>
+    <string name="settings_connections_method_external">Външен</string>
+    <string name="settings_connections_method_environment">Околна среда</string>
+    <string name="settings_connections_key_from">Ключ от %1$s</string>
+    <string name="settings_connections_status_connected">Свързан</string>
+    <string name="settings_connections_status_not_connected">Не е свързан</string>
+    <string name="settings_connections_connected_banner">%1$s е свързан</string>
+    <string name="settings_connections_current_header">Текущи връзки</string>
+    <string name="settings_connections_account_default">По подразбиране</string>
+    <string name="settings_connections_sign_in_footer">Отваря %1$s в браузъра ви. Данните за вход се запазват на %2$s.</string>
+    <string name="settings_connections_save_key">Запазване на ключа</string>
+    <string name="settings_connections_key_footer">Ключът се изпраща до %1$s и се запазва там, а не на %2$s.</string>
+    <string name="settings_connections_computer_only">Свържете на компютъра си</string>
+    <string name="settings_connections_computer_only_methods_footer">Изпълнете /connect на %1$s, за да използвате %2$s.</string>
+    <string name="settings_connections_computer_only_footer">Изпълнете /connect на %1$s, за да свържете %2$s.</string>
+    <string name="settings_connections_sign_in_waiting">Изчакване на вход…</string>
+    <string name="settings_connections_sign_in_enter_code">Въведете код, за да завършите входа</string>
+    <string name="settings_connections_code_label">Код за оторизация</string>
+    <string name="settings_connections_redirect_label">Поставете URL адрес за пренасочване</string>
+    <string name="settings_connections_submit_code">Изпратете кода</string>
+    <string name="settings_connections_complete_sign_in">Завършете входа</string>
+    <string name="settings_connections_sign_in_active_footer">Завършете влизането с %1$s в браузъра си, след което се върнете тук.</string>
+    <string name="settings_connections_open_sign_in">Отворете страницата за вход</string>
+    <string name="settings_connections_cancel_sign_in">Отказ от входа</string>
+    <string name="settings_connections_sign_in_expired">Входът в %1$s изтече. Опитайте отново.</string>
+    <string name="settings_connections_connect_failed">Неуспешно свързване с %1$s</string>
+    <string name="settings_connections_code_failed">Неуспешно завършване на входа за %1$s</string>
     <!-- Shared values -->
     <string name="settings_value_on">Включено</string>
     <string name="settings_value_off">Изключено</string>

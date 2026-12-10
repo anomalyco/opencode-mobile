@@ -88,6 +88,51 @@
         <item quantity="other">Näytä kaikki %1$d palvelinta</item>
     </plurals>
 
+    <!-- Connections -->
+    <string name="settings_connections_title">Yhteydet</string>
+    <string name="settings_connections_connected_header">Yhdistetty</string>
+    <string name="settings_connections_none">Ei vielä yhdistettyjä palveluntarjoajia</string>
+    <string name="settings_connections_add_provider">Lisää palveluntarjoaja</string>
+    <string name="settings_connections_saved_footer">Avaimet ja kirjautumiset tallennetaan kohteeseen %1$s kaikkia sen suorittamia istuntoja varten.</string>
+    <string name="settings_connections_load_failed_title">Yhteyksien lataus epäonnistui</string>
+    <string name="settings_connections_search_placeholder">Etsi palveluntarjoajia</string>
+    <string name="settings_connections_popular_header">Suositut</string>
+    <string name="settings_connections_all_header">Kaikki palveluntarjoajat</string>
+    <string name="settings_connections_no_providers">Ei palveluntarjoajia</string>
+    <string name="settings_connections_no_results">Ei tuloksia</string>
+    <plurals name="settings_connections_count">
+        <item quantity="one">%1$d yhteys</item>
+        <item quantity="other">%1$d yhteyttä</item>
+    </plurals>
+    <string name="settings_connections_method_sign_in">Kirjautuminen</string>
+    <string name="settings_connections_api_key">API-avain</string>
+    <string name="settings_connections_methods_sign_in_and_key">Kirjautuminen · API-avain</string>
+    <string name="settings_connections_method_external">Ulkoinen</string>
+    <string name="settings_connections_method_environment">Ympäristö</string>
+    <string name="settings_connections_key_from">Avain lähteestä %1$s</string>
+    <string name="settings_connections_status_connected">Yhdistetty</string>
+    <string name="settings_connections_status_not_connected">Ei yhdistetty</string>
+    <string name="settings_connections_connected_banner">%1$s yhdistetty</string>
+    <string name="settings_connections_current_header">Nykyiset yhteydet</string>
+    <string name="settings_connections_account_default">Oletus</string>
+    <string name="settings_connections_sign_in_footer">%1$s avataan selaimessa. Kirjautuminen tallennetaan kohteeseen %2$s.</string>
+    <string name="settings_connections_save_key">Tallenna avain</string>
+    <string name="settings_connections_key_footer">Avain lähetetään kohteeseen %1$s ja tallennetaan sinne, ei kohteeseen %2$s.</string>
+    <string name="settings_connections_computer_only">Yhdistä tietokoneella</string>
+    <string name="settings_connections_computer_only_methods_footer">Ota %2$s käyttöön suorittamalla /connect kohteessa %1$s.</string>
+    <string name="settings_connections_computer_only_footer">Yhdistä %2$s suorittamalla /connect kohteessa %1$s.</string>
+    <string name="settings_connections_sign_in_waiting">Odotetaan kirjautumista…</string>
+    <string name="settings_connections_sign_in_enter_code">Viimeistele kirjautuminen antamalla koodi</string>
+    <string name="settings_connections_code_label">Valtuutuskoodi</string>
+    <string name="settings_connections_redirect_label">Liitä uudelleenohjauksen URL</string>
+    <string name="settings_connections_submit_code">Lähetä koodi</string>
+    <string name="settings_connections_complete_sign_in">Viimeistele kirjautuminen</string>
+    <string name="settings_connections_sign_in_active_footer">Viimeistele kirjautuminen palveluun %1$s selaimessa ja palaa sitten tänne.</string>
+    <string name="settings_connections_open_sign_in">Avaa kirjautumissivu</string>
+    <string name="settings_connections_cancel_sign_in">Peruuta kirjautuminen</string>
+    <string name="settings_connections_sign_in_expired">Kirjautuminen palveluun %1$s vanheni. Yritä uudelleen.</string>
+    <string name="settings_connections_connect_failed">Yhdistäminen palveluun %1$s epäonnistui</string>
+    <string name="settings_connections_code_failed">Kirjautumista palveluun %1$s ei voitu viimeistellä</string>
     <!-- Shared values -->
     <string name="settings_value_on">Käytössä</string>
     <string name="settings_value_off">Pois käytöstä</string>

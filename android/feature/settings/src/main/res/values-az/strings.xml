@@ -88,6 +88,51 @@
         <item quantity="other">Bütün %1$d serveri göstər</item>
     </plurals>
 
+    <!-- Connections -->
+    <string name="settings_connections_title">Əlaqələr</string>
+    <string name="settings_connections_connected_header">Qoşulub</string>
+    <string name="settings_connections_none">Hələ provayder qoşulmayıb</string>
+    <string name="settings_connections_add_provider">Provayder əlavə et</string>
+    <string name="settings_connections_saved_footer">Açarlar və girişlər %1$s üzərində, işlətdiyi hər sessiya üçün saxlanılır.</string>
+    <string name="settings_connections_load_failed_title">Əlaqələri yükləmək mümkün olmadı</string>
+    <string name="settings_connections_search_placeholder">Provayderləri axtar</string>
+    <string name="settings_connections_popular_header">Populyar</string>
+    <string name="settings_connections_all_header">Bütün provayderlər</string>
+    <string name="settings_connections_no_providers">Provayder yoxdur</string>
+    <string name="settings_connections_no_results">Nəticə yoxdur</string>
+    <plurals name="settings_connections_count">
+        <item quantity="one">%1$d əlaqə</item>
+        <item quantity="other">%1$d əlaqə</item>
+    </plurals>
+    <string name="settings_connections_method_sign_in">Giriş</string>
+    <string name="settings_connections_api_key">API açarı</string>
+    <string name="settings_connections_methods_sign_in_and_key">Giriş · API açarı</string>
+    <string name="settings_connections_method_external">Xarici</string>
+    <string name="settings_connections_method_environment">Mühit</string>
+    <string name="settings_connections_key_from">Açar mənbəyi: %1$s</string>
+    <string name="settings_connections_status_connected">Qoşulub</string>
+    <string name="settings_connections_status_not_connected">Qoşulmayıb</string>
+    <string name="settings_connections_connected_banner">%1$s qoşuldu</string>
+    <string name="settings_connections_current_header">Mövcud əlaqələr</string>
+    <string name="settings_connections_account_default">Standart</string>
+    <string name="settings_connections_sign_in_footer">%1$s brauzerinizdə açılır. Giriş %2$s üzərində saxlanılır.</string>
+    <string name="settings_connections_save_key">Açarı saxla</string>
+    <string name="settings_connections_key_footer">Açar %1$s üçün göndərilir və orada saxlanılır, %2$s üzərində deyil.</string>
+    <string name="settings_connections_computer_only">Kompüterinizdə qoşun</string>
+    <string name="settings_connections_computer_only_methods_footer">%2$s istifadə etmək üçün %1$s üzərində /connect əmrini işə salın.</string>
+    <string name="settings_connections_computer_only_footer">%2$s qoşmaq üçün %1$s üzərində /connect əmrini işə salın.</string>
+    <string name="settings_connections_sign_in_waiting">Giriş gözlənilir…</string>
+    <string name="settings_connections_sign_in_enter_code">Girişi tamamlamaq üçün kodu daxil edin</string>
+    <string name="settings_connections_code_label">Avtorizasiya kodu</string>
+    <string name="settings_connections_redirect_label">Yönləndirmə URL-ini yapışdır</string>
+    <string name="settings_connections_submit_code">Kodu göndər</string>
+    <string name="settings_connections_complete_sign_in">Girişi tamamla</string>
+    <string name="settings_connections_sign_in_active_footer">Brauzerinizdə %1$s ilə girişi tamamlayın, sonra buraya qayıdın.</string>
+    <string name="settings_connections_open_sign_in">Giriş səhifəsini aç</string>
+    <string name="settings_connections_cancel_sign_in">Girişi ləğv et</string>
+    <string name="settings_connections_sign_in_expired">%1$s üçün giriş vaxtı bitdi. Yenidən cəhd edin.</string>
+    <string name="settings_connections_connect_failed">%1$s qoşula bilmədi</string>
+    <string name="settings_connections_code_failed">%1$s üçün girişi tamamlamaq mümkün olmadı</string>
     <!-- Shared values -->
     <string name="settings_value_on">Aktivdir</string>
     <string name="settings_value_off">Söndürülüb</string>

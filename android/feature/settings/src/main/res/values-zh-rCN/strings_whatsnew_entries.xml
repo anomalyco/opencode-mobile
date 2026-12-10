@@ -913,4 +913,12 @@
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">新版配对界面</string>
     <string name="settings_whatsnew_entry_resonance_onboarding_summary">设置新手机现在从“与你的电脑配对”开始：先看桌面端应用或 CLI 的步骤，再扫码、粘贴链接或手动添加服务器，背景还会随你的指尖实时响应。</string>
+
+    <!-- 2026-12-10-01-connect-providers -->
+    <string name="settings_whatsnew_entry_connect_providers_title">连接提供商</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">在“设置 › 连接”中，你可以通过 %1$s 为你的 OpenCode 服务器连接模型提供商，也可以在输入框中输入 /connect 打开。</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">查看已连接的提供商，并从可搜索列表中添加新提供商。</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">在浏览器中登录，或直接将 API 密钥保存到你的 OpenCode 服务器。</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">连接后，新提供商会立即刷新到模型选择器中。</string>
+    <string name="settings_whatsnew_entry_connect_providers_example">在输入框中输入 /connect 并选择提供商</string>
 </resources>

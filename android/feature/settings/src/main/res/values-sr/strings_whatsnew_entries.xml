@@ -913,4 +913,12 @@
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Нови екрани за упаривање</string>
     <string name="settings_whatsnew_entry_resonance_onboarding_summary">Подешавање новог телефона сада почиње са „Упари са рачунаром“: кораци за десктоп апликацију или CLI, затим скенирање кода, лепљење везе или ручно додавање сервера, преко поља које реагује на додир прста.</string>
+
+    <!-- 2026-12-10-01-connect-providers -->
+    <string name="settings_whatsnew_entry_connect_providers_title">Повежи добављаче</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">У одељку Подешавања › Везе можете да повежете добављаче модела на свом OpenCode серверу преко %1$s, а /connect у уносу поруке отвара тај одељак.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">Погледајте повезане добављаче и додајте нове из листе са претрагом.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Пријавите се у прегледнику или сачувајте API кључ директно на свој OpenCode сервер.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">Нови добављачи се одмах након повезивања појављују у избору модела.</string>
+    <string name="settings_whatsnew_entry_connect_providers_example">Укуцајте /connect у унос поруке и изаберите добављача</string>
 </resources>

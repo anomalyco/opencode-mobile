@@ -88,6 +88,51 @@
         <item quantity="other">सबै %1$d सर्भरहरू देखाउनुहोस्</item>
     </plurals>
 
+    <!-- Connections -->
+    <string name="settings_connections_title">जडानहरू</string>
+    <string name="settings_connections_connected_header">जडान भएका</string>
+    <string name="settings_connections_none">अझै कुनै प्रदायक जडान भएको छैन</string>
+    <string name="settings_connections_add_provider">प्रदायक थप्नुहोस्</string>
+    <string name="settings_connections_saved_footer">कुञ्जी र साइन इनहरू यसले चलाउने हरेक सत्रका लागि %1$s मा बचत गरिन्छन्।</string>
+    <string name="settings_connections_load_failed_title">जडानहरू लोड गर्न सकिएन</string>
+    <string name="settings_connections_search_placeholder">प्रदायकहरू खोज्नुहोस्</string>
+    <string name="settings_connections_popular_header">लोकप्रिय</string>
+    <string name="settings_connections_all_header">सबै प्रदायकहरू</string>
+    <string name="settings_connections_no_providers">कुनै प्रदायक छैन</string>
+    <string name="settings_connections_no_results">कुनै परिणाम छैन</string>
+    <plurals name="settings_connections_count">
+        <item quantity="one">%1$d जडान</item>
+        <item quantity="other">%1$d जडानहरू</item>
+    </plurals>
+    <string name="settings_connections_method_sign_in">साइन इन</string>
+    <string name="settings_connections_api_key">API कुञ्जी</string>
+    <string name="settings_connections_methods_sign_in_and_key">साइन इन · API कुञ्जी</string>
+    <string name="settings_connections_method_external">बाह्य</string>
+    <string name="settings_connections_method_environment">वातावरण</string>
+    <string name="settings_connections_key_from">%1$s बाट प्राप्त कुञ्जी</string>
+    <string name="settings_connections_status_connected">जडान भएको</string>
+    <string name="settings_connections_status_not_connected">जडान नभएको</string>
+    <string name="settings_connections_connected_banner">%1$s जडान भयो</string>
+    <string name="settings_connections_current_header">हालका जडानहरू</string>
+    <string name="settings_connections_account_default">पूर्वनिर्धारित</string>
+    <string name="settings_connections_sign_in_footer">तपाईंको ब्राउजरमा %1$s खुल्छ। साइन इन %2$s मा बचत हुन्छ।</string>
+    <string name="settings_connections_save_key">कुञ्जी बचत गर्नुहोस्</string>
+    <string name="settings_connections_key_footer">कुञ्जी %1$s मा पठाइन्छ र त्यहीँ बचत हुन्छ, %2$s मा होइन।</string>
+    <string name="settings_connections_computer_only">आफ्नो कम्प्युटरमा जडान गर्नुहोस्</string>
+    <string name="settings_connections_computer_only_methods_footer">%2$s प्रयोग गर्न %1$s मा /connect चलाउनुहोस्।</string>
+    <string name="settings_connections_computer_only_footer">%2$s जडान गर्न %1$s मा /connect चलाउनुहोस्।</string>
+    <string name="settings_connections_sign_in_waiting">साइन इनको प्रतीक्षा गर्दै…</string>
+    <string name="settings_connections_sign_in_enter_code">साइन इन पूरा गर्न कोड लेख्नुहोस्</string>
+    <string name="settings_connections_code_label">प्रमाणीकरण कोड</string>
+    <string name="settings_connections_redirect_label">रिडाइरेक्ट URL टाँस्नुहोस्</string>
+    <string name="settings_connections_submit_code">कोड पेश गर्नुहोस्</string>
+    <string name="settings_connections_complete_sign_in">साइन इन पूरा गर्नुहोस्</string>
+    <string name="settings_connections_sign_in_active_footer">आफ्नो ब्राउजरमा %1$s बाट साइन इन पूरा गर्नुहोस्, अनि यहाँ फर्कनुहोस्।</string>
+    <string name="settings_connections_open_sign_in">साइन इन पृष्ठ खोल्नुहोस्</string>
+    <string name="settings_connections_cancel_sign_in">साइन इन रद्द गर्नुहोस्</string>
+    <string name="settings_connections_sign_in_expired">%1$s मा साइन इनको समय सकियो। फेरि प्रयास गर्नुहोस्।</string>
+    <string name="settings_connections_connect_failed">%1$s जडान गर्न सकिएन</string>
+    <string name="settings_connections_code_failed">%1$s को साइन इन पूरा गर्न सकिएन</string>
     <!-- Shared values -->
     <string name="settings_value_on">चालु</string>
     <string name="settings_value_off">बन्द</string>

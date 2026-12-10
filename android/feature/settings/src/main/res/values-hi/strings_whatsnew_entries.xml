@@ -913,4 +913,12 @@
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">नई पेयरिंग स्क्रीन</string>
     <string name="settings_whatsnew_entry_resonance_onboarding_summary">नए फ़ोन का सेटअप अब “अपने कंप्यूटर से पेयर करें” से शुरू होता है: डेस्कटॉप ऐप या CLI के चरण, फिर कोड स्कैन करें, लिंक पेस्ट करें या सर्वर खुद जोड़ें — एक ऐसे बैकग्राउंड पर जो आपकी उंगली के स्पर्श पर प्रतिक्रिया देता है।</string>
+
+    <!-- 2026-12-10-01-connect-providers -->
+    <string name="settings_whatsnew_entry_connect_providers_title">प्रोवाइडर कनेक्ट करें</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">सेटिंग्स › कनेक्शन में आप %1$s से अपने OpenCode सर्वर पर मॉडल प्रोवाइडर कनेक्ट कर सकते हैं, और संदेश लेखन में /connect इसे खोलता है।</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">कनेक्टेड प्रोवाइडर देखें और सूची में खोजकर नए प्रोवाइडर जोड़ें।</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">अपने ब्राउज़र में साइन इन करें या सीधे अपने OpenCode सर्वर पर API कुंजी सहेजें।</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">कनेक्ट होते ही नए प्रोवाइडर तुरंत मॉडल पिकर में रीफ़्रेश हो जाते हैं।</string>
+    <string name="settings_whatsnew_entry_connect_providers_example">संदेश लेखन में /connect लिखें और प्रोवाइडर चुनें</string>
 </resources>

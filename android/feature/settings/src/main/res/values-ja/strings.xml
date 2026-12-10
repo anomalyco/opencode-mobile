@@ -86,6 +86,50 @@
         <item quantity="other">%1$d台のサーバーをすべて表示</item>
     </plurals>
 
+    <!-- Connections -->
+    <string name="settings_connections_title">接続</string>
+    <string name="settings_connections_connected_header">接続済み</string>
+    <string name="settings_connections_none">接続済みのプロバイダーはまだありません</string>
+    <string name="settings_connections_add_provider">プロバイダーを追加</string>
+    <string name="settings_connections_saved_footer">キーとサインイン情報は%1$sに保存され、実行するすべてのセッションで使用されます。</string>
+    <string name="settings_connections_load_failed_title">接続を読み込めませんでした</string>
+    <string name="settings_connections_search_placeholder">プロバイダーを検索</string>
+    <string name="settings_connections_popular_header">人気</string>
+    <string name="settings_connections_all_header">すべてのプロバイダー</string>
+    <string name="settings_connections_no_providers">プロバイダーがありません</string>
+    <string name="settings_connections_no_results">結果なし</string>
+    <plurals name="settings_connections_count">
+        <item quantity="other">%1$d件の接続</item>
+    </plurals>
+    <string name="settings_connections_method_sign_in">サインイン</string>
+    <string name="settings_connections_api_key">APIキー</string>
+    <string name="settings_connections_methods_sign_in_and_key">サインイン・APIキー</string>
+    <string name="settings_connections_method_external">外部</string>
+    <string name="settings_connections_method_environment">環境</string>
+    <string name="settings_connections_key_from">%1$sからのキー</string>
+    <string name="settings_connections_status_connected">接続済み</string>
+    <string name="settings_connections_status_not_connected">未接続</string>
+    <string name="settings_connections_connected_banner">%1$sを接続しました</string>
+    <string name="settings_connections_current_header">現在の接続</string>
+    <string name="settings_connections_account_default">デフォルト</string>
+    <string name="settings_connections_sign_in_footer">ブラウザーで%1$sを開きます。サインイン情報は%2$sに保存されます。</string>
+    <string name="settings_connections_save_key">キーを保存</string>
+    <string name="settings_connections_key_footer">キーは%1$sに送信して保存され、%2$sには保存されません。</string>
+    <string name="settings_connections_computer_only">コンピューターで接続</string>
+    <string name="settings_connections_computer_only_methods_footer">%2$sを使用するには、%1$sで /connect を実行してください。</string>
+    <string name="settings_connections_computer_only_footer">%2$sを接続するには、%1$sで /connect を実行してください。</string>
+    <string name="settings_connections_sign_in_waiting">サインインを待機中…</string>
+    <string name="settings_connections_sign_in_enter_code">コードを入力してサインインを完了</string>
+    <string name="settings_connections_code_label">認証コード</string>
+    <string name="settings_connections_redirect_label">リダイレクトURLを貼り付け</string>
+    <string name="settings_connections_submit_code">コードを送信</string>
+    <string name="settings_connections_complete_sign_in">サインインを完了</string>
+    <string name="settings_connections_sign_in_active_footer">ブラウザーで%1$sのサインインを完了してから、この画面に戻ってください。</string>
+    <string name="settings_connections_open_sign_in">サインインページを開く</string>
+    <string name="settings_connections_cancel_sign_in">サインインをキャンセル</string>
+    <string name="settings_connections_sign_in_expired">%1$sへのサインインの有効期限が切れました。もう一度お試しください。</string>
+    <string name="settings_connections_connect_failed">%1$sを接続できませんでした</string>
+    <string name="settings_connections_code_failed">%1$sのサインインを完了できませんでした</string>
     <!-- Shared values -->
     <string name="settings_value_on">オン</string>
     <string name="settings_value_off">オフ</string>

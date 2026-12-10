@@ -913,4 +913,12 @@
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Skrin pemasangan baharu</string>
     <string name="settings_whatsnew_entry_resonance_onboarding_summary">Menyediakan telefon baharu kini bermula dengan Pasangkan dengan komputer anda: langkah untuk aplikasi desktop atau CLI, kemudian imbas kod, tampal pautan atau tambah pelayan secara manual, di atas medan yang bertindak balas terhadap jari anda.</string>
+
+    <!-- 2026-12-10-01-connect-providers -->
+    <string name="settings_whatsnew_entry_connect_providers_title">Sambung penyedia</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Tetapan › Sambungan membolehkan anda menyambung penyedia model pada pelayan OpenCode anda dari %1$s, dan /connect dalam ruang karang membukanya.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">Lihat penyedia yang disambungkan dan tambah yang baharu daripada senarai yang boleh dicari.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Log masuk dalam pelayar anda atau simpan kunci API terus ke pelayan OpenCode anda.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">Penyedia baharu dimuat semula ke pemilih model sebaik sahaja disambungkan.</string>
+    <string name="settings_whatsnew_entry_connect_providers_example">Taip /connect dalam ruang karang dan pilih penyedia</string>
 </resources>

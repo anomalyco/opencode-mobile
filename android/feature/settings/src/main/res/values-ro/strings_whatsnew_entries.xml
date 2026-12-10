@@ -913,4 +913,12 @@
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Ecrane noi de asociere</string>
     <string name="settings_whatsnew_entry_resonance_onboarding_summary">Configurarea unui telefon nou începe acum cu Asociază cu computerul tău: pași pentru aplicația desktop sau CLI, apoi scanezi codul, lipești linkul sau adaugi serverul manual, peste un câmp care reacționează la atingere.</string>
+
+    <!-- 2026-12-10-01-connect-providers -->
+    <string name="settings_whatsnew_entry_connect_providers_title">Conectează furnizori</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">În Setări › Conexiuni poți conecta furnizori de modele pe serverul tău OpenCode de pe %1$s, iar /connect în editorul de mesaje te duce direct acolo.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">Vezi furnizorii conectați și adaugă alții noi dintr-o listă cu căutare.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Autentifică-te în browser sau salvează o cheie API direct pe serverul tău OpenCode.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">Furnizorii noi apar în selectorul de modele imediat după conectare.</string>
+    <string name="settings_whatsnew_entry_connect_providers_example">Scrie /connect în editorul de mesaje și alege un furnizor</string>
 </resources>

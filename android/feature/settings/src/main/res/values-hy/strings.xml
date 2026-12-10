@@ -88,6 +88,51 @@
         <item quantity="other">Ցույց տալ բոլոր %1$d սերվերները</item>
     </plurals>
 
+    <!-- Connections -->
+    <string name="settings_connections_title">Միացումներ</string>
+    <string name="settings_connections_connected_header">Միացված</string>
+    <string name="settings_connections_none">Միացված մատակարարներ դեռ չկան</string>
+    <string name="settings_connections_add_provider">Ավելացնել մատակարար</string>
+    <string name="settings_connections_saved_footer">Բանալիներն ու մուտքերը պահվում են %1$s-ում՝ գործարկվող ամեն նիստի համար։</string>
+    <string name="settings_connections_load_failed_title">Չհաջողվեց բեռնել միացումները</string>
+    <string name="settings_connections_search_placeholder">Որոնել մատակարարներ</string>
+    <string name="settings_connections_popular_header">Հանրաճանաչ</string>
+    <string name="settings_connections_all_header">Բոլոր մատակարարները</string>
+    <string name="settings_connections_no_providers">Մատակարարներ չկան</string>
+    <string name="settings_connections_no_results">Արդյունք չկա</string>
+    <plurals name="settings_connections_count">
+        <item quantity="one">%1$d միացում</item>
+        <item quantity="other">%1$d միացում</item>
+    </plurals>
+    <string name="settings_connections_method_sign_in">Մուտք</string>
+    <string name="settings_connections_api_key">API բանալի</string>
+    <string name="settings_connections_methods_sign_in_and_key">Մուտք · API բանալի</string>
+    <string name="settings_connections_method_external">Արտաքին</string>
+    <string name="settings_connections_method_environment">Միջավայր</string>
+    <string name="settings_connections_key_from">Բանալի՝ %1$s-ից</string>
+    <string name="settings_connections_status_connected">Միացված է</string>
+    <string name="settings_connections_status_not_connected">Միացված չէ</string>
+    <string name="settings_connections_connected_banner">Միացվեց՝ %1$s</string>
+    <string name="settings_connections_current_header">Ընթացիկ միացումներ</string>
+    <string name="settings_connections_account_default">Լռելյայն</string>
+    <string name="settings_connections_sign_in_footer">Բացում է %1$s ձեր բրաուզերում։ Մուտքը պահվում է %2$s-ում։</string>
+    <string name="settings_connections_save_key">Պահել բանալին</string>
+    <string name="settings_connections_key_footer">Բանալին ուղարկվում է %1$s-ին և պահվում այնտեղ, ոչ թե %2$s-ում։</string>
+    <string name="settings_connections_computer_only">Միացրեք ձեր համակարգչում</string>
+    <string name="settings_connections_computer_only_methods_footer">Գործարկեք /connect հրամանը %1$s-ում՝ %2$s օգտագործելու համար։</string>
+    <string name="settings_connections_computer_only_footer">Գործարկեք /connect հրամանը %1$s-ում՝ %2$s միացնելու համար։</string>
+    <string name="settings_connections_sign_in_waiting">Սպասում է մուտքին…</string>
+    <string name="settings_connections_sign_in_enter_code">Մուտքագրեք կոդը՝ մուտքն ավարտելու համար</string>
+    <string name="settings_connections_code_label">Լիազորման կոդ</string>
+    <string name="settings_connections_redirect_label">Տեղադրել վերահղման URL-ը</string>
+    <string name="settings_connections_submit_code">Ուղարկել կոդը</string>
+    <string name="settings_connections_complete_sign_in">Ավարտել մուտքը</string>
+    <string name="settings_connections_sign_in_active_footer">Ավարտեք %1$s-ով մուտքը ձեր բրաուզերում, ապա վերադարձեք այստեղ։</string>
+    <string name="settings_connections_open_sign_in">Բացել մուտքի էջը</string>
+    <string name="settings_connections_cancel_sign_in">Չեղարկել մուտքը</string>
+    <string name="settings_connections_sign_in_expired">%1$s-ի մուտքի ժամկետն ավարտվել է։ Կրկին փորձեք։</string>
+    <string name="settings_connections_connect_failed">Չհաջողվեց միացնել %1$s</string>
+    <string name="settings_connections_code_failed">Չհաջողվեց ավարտել %1$s-ի մուտքը</string>
     <!-- Shared values -->
     <string name="settings_value_on">Միացված</string>
     <string name="settings_value_off">Անջատված</string>

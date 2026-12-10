@@ -913,4 +913,12 @@
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">ໜ້າຈໍຈັບຄູ່ໃໝ່</string>
     <string name="settings_whatsnew_entry_resonance_onboarding_summary">ຕອນນີ້ການຕັ້ງຄ່າໂທລະສັບໃໝ່ເລີ່ມດ້ວຍ “ຈັບຄູ່ກັບຄອມພິວເຕີຂອງເຈົ້າ”: ມີຂັ້ນຕອນສຳລັບແອັບເດັສທັອບ ຫຼື CLI, ຈາກນັ້ນສະແກນລະຫັດ, ວາງລິ້ງ ຫຼື ເພີ່ມເຊີບເວີດ້ວຍຕົນເອງ ເທິງພື້ນຫຼັງທີ່ຕອບສະໜອງຕໍ່ນິ້ວມືຂອງເຈົ້າ.</string>
+
+    <!-- 2026-12-10-01-connect-providers -->
+    <string name="settings_whatsnew_entry_connect_providers_title">ເຊື່ອມຕໍ່ຜູ້ໃຫ້ບໍລິການ</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">ການຕັ້ງຄ່າ › ການເຊື່ອມຕໍ່ ຊ່ວຍໃຫ້ເຈົ້າເຊື່ອມຕໍ່ຜູ້ໃຫ້ບໍລິການຕົວແບບໃນເຊີບເວີ OpenCode ຂອງເຈົ້າຈາກ %1$s, ແລະ /connect ໃນຊ່ອງຂຽນຂໍ້ຄວາມກໍເປີດໜ້ານີ້ໄດ້.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">ເບິ່ງຜູ້ໃຫ້ບໍລິການທີ່ເຊື່ອມຕໍ່ແລ້ວ ແລະເພີ່ມຜູ້ໃຫ້ບໍລິການໃໝ່ຈາກລາຍການທີ່ຄົ້ນຫາໄດ້.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">ເຂົ້າສູ່ລະບົບໃນເບຣາວເຊີ ຫຼືບັນທຶກລະຫັດ API ໃສ່ເຊີບເວີ OpenCode ຂອງເຈົ້າໂດຍກົງ.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">ຜູ້ໃຫ້ບໍລິການໃໝ່ຈະໂຫຼດເຂົ້າໃນລາຍການເລືອກຕົວແບບທັນທີຫຼັງຈາກເຊື່ອມຕໍ່.</string>
+    <string name="settings_whatsnew_entry_connect_providers_example">ພິມ /connect ໃນຊ່ອງຂຽນຂໍ້ຄວາມ ແລ້ວເລືອກຜູ້ໃຫ້ບໍລິການ</string>
 </resources>

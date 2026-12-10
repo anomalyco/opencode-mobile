@@ -86,6 +86,50 @@
         <item quantity="other">显示全部 %1$d 台服务器</item>
     </plurals>
 
+    <!-- Connections -->
+    <string name="settings_connections_title">连接</string>
+    <string name="settings_connections_connected_header">已连接</string>
+    <string name="settings_connections_none">尚未连接提供商</string>
+    <string name="settings_connections_add_provider">添加提供商</string>
+    <string name="settings_connections_saved_footer">密钥和登录信息保存在 %1$s 上，供其运行的每个会话使用。</string>
+    <string name="settings_connections_load_failed_title">无法加载连接</string>
+    <string name="settings_connections_search_placeholder">搜索提供商</string>
+    <string name="settings_connections_popular_header">热门</string>
+    <string name="settings_connections_all_header">所有提供商</string>
+    <string name="settings_connections_no_providers">暂无提供商</string>
+    <string name="settings_connections_no_results">无结果</string>
+    <plurals name="settings_connections_count">
+        <item quantity="other">%1$d 个连接</item>
+    </plurals>
+    <string name="settings_connections_method_sign_in">登录</string>
+    <string name="settings_connections_api_key">API 密钥</string>
+    <string name="settings_connections_methods_sign_in_and_key">登录 · API 密钥</string>
+    <string name="settings_connections_method_external">外部</string>
+    <string name="settings_connections_method_environment">环境</string>
+    <string name="settings_connections_key_from">来自 %1$s 的密钥</string>
+    <string name="settings_connections_status_connected">已连接</string>
+    <string name="settings_connections_status_not_connected">未连接</string>
+    <string name="settings_connections_connected_banner">已连接 %1$s</string>
+    <string name="settings_connections_current_header">当前连接</string>
+    <string name="settings_connections_account_default">默认</string>
+    <string name="settings_connections_sign_in_footer">将在浏览器中打开 %1$s。登录信息会保存在 %2$s 上。</string>
+    <string name="settings_connections_save_key">保存密钥</string>
+    <string name="settings_connections_key_footer">密钥将发送到 %1$s 并保存在那里，不会保存在 %2$s 上。</string>
+    <string name="settings_connections_computer_only">在电脑上连接</string>
+    <string name="settings_connections_computer_only_methods_footer">在 %1$s 上运行 /connect 以使用 %2$s。</string>
+    <string name="settings_connections_computer_only_footer">在 %1$s 上运行 /connect 以连接 %2$s。</string>
+    <string name="settings_connections_sign_in_waiting">等待登录…</string>
+    <string name="settings_connections_sign_in_enter_code">输入授权码完成登录</string>
+    <string name="settings_connections_code_label">授权码</string>
+    <string name="settings_connections_redirect_label">粘贴重定向 URL</string>
+    <string name="settings_connections_submit_code">提交授权码</string>
+    <string name="settings_connections_complete_sign_in">完成登录</string>
+    <string name="settings_connections_sign_in_active_footer">请在浏览器中完成 %1$s 登录，然后返回此处。</string>
+    <string name="settings_connections_open_sign_in">打开登录页面</string>
+    <string name="settings_connections_cancel_sign_in">取消登录</string>
+    <string name="settings_connections_sign_in_expired">%1$s 的登录已过期，请再试一次。</string>
+    <string name="settings_connections_connect_failed">无法连接 %1$s</string>
+    <string name="settings_connections_code_failed">无法完成 %1$s 的登录</string>
     <!-- Shared values -->
     <string name="settings_value_on">开启</string>
     <string name="settings_value_off">关闭</string>

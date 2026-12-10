@@ -88,6 +88,51 @@
         <item quantity="other">Ҳамаи %1$d серверро нишон диҳед</item>
     </plurals>
 
+    <!-- Connections -->
+    <string name="settings_connections_title">Пайвастшавиҳо</string>
+    <string name="settings_connections_connected_header">Пайваст</string>
+    <string name="settings_connections_none">Ҳанӯз ягон таъминкунанда пайваст нашудааст</string>
+    <string name="settings_connections_add_provider">Иловаи таъминкунанда</string>
+    <string name="settings_connections_saved_footer">Калидҳо ва воридшавиҳо дар %1$s барои ҳар сессияе, ки он иҷро мекунад, захира мешаванд.</string>
+    <string name="settings_connections_load_failed_title">Пайвастшавиҳо бор нашуданд</string>
+    <string name="settings_connections_search_placeholder">Ҷустуҷӯи таъминкунандагон</string>
+    <string name="settings_connections_popular_header">Маъмул</string>
+    <string name="settings_connections_all_header">Ҳамаи таъминкунандагон</string>
+    <string name="settings_connections_no_providers">Таъминкунандагон нестанд</string>
+    <string name="settings_connections_no_results">Ҳеҷ натиҷае нест</string>
+    <plurals name="settings_connections_count">
+        <item quantity="one">%1$d пайвастшавӣ</item>
+        <item quantity="other">%1$d пайвастшавӣ</item>
+    </plurals>
+    <string name="settings_connections_method_sign_in">Воридшавӣ</string>
+    <string name="settings_connections_api_key">API калид</string>
+    <string name="settings_connections_methods_sign_in_and_key">Воридшавӣ · API калид</string>
+    <string name="settings_connections_method_external">Берунӣ</string>
+    <string name="settings_connections_method_environment">Муҳит</string>
+    <string name="settings_connections_key_from">Калид аз %1$s</string>
+    <string name="settings_connections_status_connected">Пайваст</string>
+    <string name="settings_connections_status_not_connected">Пайваст нест</string>
+    <string name="settings_connections_connected_banner">%1$s пайваст шуд</string>
+    <string name="settings_connections_current_header">Пайвастшавиҳои ҷорӣ</string>
+    <string name="settings_connections_account_default">Пешфарз</string>
+    <string name="settings_connections_sign_in_footer">%1$s-ро дар браузери шумо мекушояд. Воридшавӣ дар %2$s захира мешавад.</string>
+    <string name="settings_connections_save_key">Калидро захира кунед</string>
+    <string name="settings_connections_key_footer">Калид ба %1$s фиристода ва дар он ҷо захира мешавад, на дар %2$s.</string>
+    <string name="settings_connections_computer_only">Дар компютери худ пайваст кунед</string>
+    <string name="settings_connections_computer_only_methods_footer">Барои истифодаи %2$s, дар %1$s фармони /connect иҷро кунед.</string>
+    <string name="settings_connections_computer_only_footer">Барои пайваст кардани %2$s, дар %1$s фармони /connect иҷро кунед.</string>
+    <string name="settings_connections_sign_in_waiting">Интизори воридшавӣ…</string>
+    <string name="settings_connections_sign_in_enter_code">Барои анҷоми воридшавӣ рамзро ворид кунед</string>
+    <string name="settings_connections_code_label">Рамзи авторизатсия</string>
+    <string name="settings_connections_redirect_label">URL-и равонакуниро часбонед</string>
+    <string name="settings_connections_submit_code">Рамзро фиристед</string>
+    <string name="settings_connections_complete_sign_in">Воридшавиро анҷом диҳед</string>
+    <string name="settings_connections_sign_in_active_footer">Воридшавиро бо %1$s дар браузери худ анҷом диҳед, сипас ба ин ҷо баргардед.</string>
+    <string name="settings_connections_open_sign_in">Саҳифаи воридшавиро кушоед</string>
+    <string name="settings_connections_cancel_sign_in">Воридшавиро бекор кунед</string>
+    <string name="settings_connections_sign_in_expired">Муҳлати воридшавӣ ба %1$s гузашт. Аз нав кӯшиш кунед.</string>
+    <string name="settings_connections_connect_failed">%1$s пайваст нашуд</string>
+    <string name="settings_connections_code_failed">Воридшавӣ барои %1$s анҷом наёфт</string>
     <!-- Shared values -->
     <string name="settings_value_on">Фаъол</string>
     <string name="settings_value_off">Хомӯш</string>
