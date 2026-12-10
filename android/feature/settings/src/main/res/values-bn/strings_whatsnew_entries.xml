@@ -917,8 +917,8 @@
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">প্রদানকারী সংযুক্ত করুন</string>
     <string name="settings_whatsnew_entry_connect_providers_summary">সেটিংস › সংযোগ থেকে আপনার %1$s দিয়ে আপনার OpenCode সার্ভারে মডেল প্রদানকারী সংযুক্ত করতে পারবেন, আর কম্পোজারে /connect লিখলে এটি খুলবে।</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_1">সংযুক্ত প্রদানকারী দেখুন এবং অনুসন্ধানযোগ্য তালিকা থেকে নতুন প্রদানকারী যোগ করুন।</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">ব্রাউজারে সাইন ইন করুন অথবা সরাসরি আপনার OpenCode সার্ভারে API কী সংরক্ষণ করুন।</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_3">সংযুক্ত করার পরপরই নতুন প্রদানকারী রিফ্রেশ হয়ে মডেল নির্বাচনের তালিকায় চলে আসে।</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">অনুসন্ধানযোগ্য তালিকা থেকে ধাপে ধাপে একটি প্রদানকারী যোগ করুন।</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">ব্রাউজারে সাইন ইন করুন, API কী সংরক্ষণ করুন, অথবা আপনার OpenCode সার্ভারে আগে থেকে থাকা লগইন ব্যবহার করুন।</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">সংযোগ করার পরপরই নতুন মডেলগুলোর একটি বেছে নিতে /connect থেকে শুরু করুন। যেকোনো সময় অ্যাকাউন্ট বদলান, নাম পরিবর্তন করুন বা সরান।</string>
     <string name="settings_whatsnew_entry_connect_providers_example">কম্পোজারে /connect লিখুন এবং একটি প্রদানকারী বেছে নিন</string>
 </resources>

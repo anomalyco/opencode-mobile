@@ -917,8 +917,8 @@
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">ເຊື່ອມຕໍ່ຜູ້ໃຫ້ບໍລິການ</string>
     <string name="settings_whatsnew_entry_connect_providers_summary">ການຕັ້ງຄ່າ › ການເຊື່ອມຕໍ່ ຊ່ວຍໃຫ້ເຈົ້າເຊື່ອມຕໍ່ຜູ້ໃຫ້ບໍລິການຕົວແບບໃນເຊີບເວີ OpenCode ຂອງເຈົ້າຈາກ %1$s ຂອງເຈົ້າ, ແລະ /connect ໃນຊ່ອງຂຽນຂໍ້ຄວາມກໍເປີດໜ້ານີ້ໄດ້.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_1">ເບິ່ງຜູ້ໃຫ້ບໍລິການທີ່ເຊື່ອມຕໍ່ແລ້ວ ແລະເພີ່ມຜູ້ໃຫ້ບໍລິການໃໝ່ຈາກລາຍການທີ່ຄົ້ນຫາໄດ້.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">ເຂົ້າສູ່ລະບົບໃນເບຣາວເຊີ ຫຼືບັນທຶກລະຫັດ API ໃສ່ເຊີບເວີ OpenCode ຂອງເຈົ້າໂດຍກົງ.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_3">ຜູ້ໃຫ້ບໍລິການໃໝ່ຈະໂຫຼດເຂົ້າໃນລາຍການເລືອກຕົວແບບທັນທີຫຼັງຈາກເຊື່ອມຕໍ່.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">ເພີ່ມຜູ້ໃຫ້ບໍລິການຈາກລາຍການທີ່ຄົ້ນຫາໄດ້ ເທື່ອລະຂັ້ນຕອນ.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">ເຂົ້າສູ່ລະບົບໃນເບຣາວເຊີ, ບັນທຶກລະຫັດ API ຫຼື ໃຊ້ຂໍ້ມູນເຂົ້າສູ່ລະບົບທີ່ມີຢູ່ແລ້ວໃນເຊີບເວີ OpenCode ຂອງເຈົ້າ.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">ເລີ່ມຈາກ /connect ເພື່ອເລືອກຕົວແບບໃໝ່ໄດ້ທັນທີຫຼັງຈາກເຊື່ອມຕໍ່. ສະຫຼັບ, ປ່ຽນຊື່ ຫຼື ເອົາບັນຊີອອກໄດ້ທຸກເວລາ.</string>
     <string name="settings_whatsnew_entry_connect_providers_example">ພິມ /connect ໃນຊ່ອງຂຽນຂໍ້ຄວາມ ແລ້ວເລືອກຜູ້ໃຫ້ບໍລິການ</string>
 </resources>

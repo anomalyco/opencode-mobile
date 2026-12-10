@@ -917,8 +917,8 @@
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">प्रदायकहरू जडान गर्नुहोस्</string>
     <string name="settings_whatsnew_entry_connect_providers_summary">सेटिङहरू › जडानहरू मार्फत आफ्नो %1$s बाट तपाईंको OpenCode सर्भरमा मोडेल प्रदायकहरू जडान गर्न सक्नुहुन्छ, र सन्देश लेखनमा /connect लेख्दा यो खुल्छ।</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_1">जडान गरिएका प्रदायकहरू हेर्नुहोस् र खोज्न मिल्ने सूचीबाट नयाँ थप्नुहोस्।</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">आफ्नो ब्राउजरमा साइन इन गर्नुहोस् वा API कुञ्जी सिधै आफ्नो OpenCode सर्भरमा बचत गर्नुहोस्।</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_3">जडान गरेलगत्तै नयाँ प्रदायकहरू मोडेल छान्ने सूचीमा रिफ्रेस हुन्छन्।</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">खोज्न मिल्ने सूचीबाट एक-एक चरण गर्दै प्रदायक थप्नुहोस्।</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">आफ्नो ब्राउजरमा साइन इन गर्नुहोस्, API कुञ्जी बचत गर्नुहोस् वा तपाईंको OpenCode सर्भरमा पहिले नै रहेको लगइन प्रयोग गर्नुहोस्।</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">जडान गरेलगत्तै नयाँ मोडेलहरूमध्ये एउटा छान्न /connect बाट सुरु गर्नुहोस्। खाताहरू जुनसुकै बेला बदल्नुहोस्, पुन: नामाकरण गर्नुहोस् वा हटाउनुहोस्।</string>
     <string name="settings_whatsnew_entry_connect_providers_example">सन्देश लेखनमा /connect टाइप गर्नुहोस् र प्रदायक छान्नुहोस्</string>
 </resources>

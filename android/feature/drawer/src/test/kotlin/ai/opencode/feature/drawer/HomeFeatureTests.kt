@@ -202,8 +202,14 @@ class HomeFeatureTests {
 
         store.send(Action.SettingsScreen(PresentationAction.Presented(SettingsFeature.Action.Delegate(SettingsDelegate.ConnectionsChanged))))
         store.receiveDetail(SessionFeature.Action.ModelsChanged::class)
-        h.skipInFlightEffects()
-    }
+
+        // A model picked after connecting goes to the session, which is shown again.
+        assertEquals(true, store.state.settings?.connections?.picksModel)
+        val model = OpenCodeModel(modelID = "fake-model", providerID = "fake", name = "Fake Model")
+        store.send(Action.SettingsScreen(PresentationAction.Presented(SettingsFeature.Action.Delegate(SettingsDelegate.ModelChosen(model)))))
+        assertEquals(null, store.state.settings)
+        store.receiveDetail(SessionFeature.Action.ModelPicked::class)
+        h.skipInFlightEffects()    }
 
     @Test
     fun homePausesTheTimersOfCoveredScreens() = homeTest { h ->

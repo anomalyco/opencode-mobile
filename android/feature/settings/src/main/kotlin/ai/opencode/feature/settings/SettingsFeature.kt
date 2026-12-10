@@ -19,6 +19,7 @@ import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.ServerSharedKeys
 import ai.opencode.server.model.OpenCodeOAuthStatus
 import ai.opencode.server.friendlyName
+import ai.opencode.server.model.OpenCodeModel
 
 /**
  * Home's connection, as Settings shows it. Home owns the stream and passes the status in
@@ -117,7 +118,7 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
 
             /** Opened by the composer's `/connect`: Settings arrives showing Connections. */
             fun connections(server: OpenCodeServer) =
-                State(server = server, path = listOf(SettingsPage.Connections), connections = ConnectionsFeature.State(server))
+                State(server = server, path = listOf(SettingsPage.Connections), connections = ConnectionsFeature.State(server, picksModel = true))
 
             /** What's New opened from the drawer's row, pushed the same way as Settings. */
             fun whatsNew(server: OpenCodeServer?) = State(server = server, root = Root.whatsNew)
@@ -180,6 +181,8 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
         data object AndroidNotificationSettingsTapped : SettingsDelegate
         /** A provider connected: the server's models changed. */
         data object ConnectionsChanged : SettingsDelegate
+        /** A model picked in Connections after `/connect`: Home gives it to the session and closes Settings. */
+        data class ModelChosen(val model: OpenCodeModel) : SettingsDelegate
         /** What's New's action that leaves Settings for a session (`HomeFeature.tryWhatsNew`). */
         data class TryWhatsNew(val destination: WhatsNewEntry.Destination, val entryID: String) : SettingsDelegate
     }
@@ -288,11 +291,13 @@ class SettingsFeature : Reducer<SettingsFeature.State, SettingsFeature.Action> {
         is Action.WhatsNew -> whatsNew(state, action.action)
         is Action.ServerDetails, is Action.ModelVisibility, is Action.Voice -> Reduced(state)
         is Action.Connections -> {
-            val finished = action.action as? ConnectionsFeature.Action.ConnectFinished
-            if (finished?.status == OpenCodeOAuthStatus.Complete) {
-                Reduced(state, Effect.send(Action.Delegate(SettingsDelegate.ConnectionsChanged)))
-            } else {
-                Reduced(state)
+            val child = action.action
+            val connected = child is ConnectionsFeature.Action.ConnectFinished && child.status == OpenCodeOAuthStatus.Complete
+            val accountChanged = child is ConnectionsFeature.Action.AccountChanged && child.error == null
+            when {
+                child is ConnectionsFeature.Action.ModelPicked -> Reduced(state, Effect.send(Action.Delegate(SettingsDelegate.ModelChosen(child.model))))
+                connected || accountChanged -> Reduced(state, Effect.send(Action.Delegate(SettingsDelegate.ConnectionsChanged)))
+                else -> Reduced(state)
             }
         }
         is Action.Delegate -> when (action.action) {

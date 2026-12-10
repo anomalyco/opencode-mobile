@@ -917,8 +917,8 @@
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Připojit poskytovatele</string>
     <string name="settings_whatsnew_entry_connect_providers_summary">V Nastavení › Připojení můžete přes %1$s připojit poskytovatele modelů na svém serveru OpenCode a příkaz /connect v editoru zpráv tuto sekci otevře.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_1">Prohlédněte si připojené poskytovatele a přidejte nové ze seznamu s vyhledáváním.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">Přihlaste se v prohlížeči nebo uložte API klíč přímo na svůj server OpenCode.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_3">Noví poskytovatelé se hned po připojení načtou do výběru modelu.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">Přidejte poskytovatele ze seznamu s vyhledáváním, krok za krokem.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Přihlaste se v prohlížeči, uložte API klíč nebo použijte přihlášení, které už je na vašem serveru OpenCode.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">Začněte příkazem /connect a hned po připojení si vyberte jeden z nových modelů. Účty můžete kdykoli přepnout, přejmenovat nebo odebrat.</string>
     <string name="settings_whatsnew_entry_connect_providers_example">Napište /connect do editoru zpráv a vyberte poskytovatele</string>
 </resources>

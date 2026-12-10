@@ -1,5 +1,6 @@
 package ai.opencode.server.live
 
+import ai.opencode.server.model.OpenCodeFormField
 import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.strings.localized
@@ -657,13 +658,30 @@ internal data class IntegrationPayload(
     val connections: List<Connection>,
 ) {
     @Serializable
-    data class Connection(val type: String, val label: String? = null, val method: String? = null, val name: String? = null)
+    data class Connection(
+        val type: String,
+        val id: String? = null,
+        val label: String? = null,
+        val method: String? = null,
+        val name: String? = null,
+        val status: Status? = null,
+        val experimental: Experimental? = null,
+    )
 
     @Serializable
-    data class Method(val type: String, val id: String? = null, val label: String? = null, val form: List<FormField>? = null)
+    data class Status(val message: String? = null)
 
     @Serializable
-    data class FormField(val type: String? = null, val hidden: Boolean? = null, val required: Boolean? = null)
+    data class Experimental(val identity: String? = null)
+
+    @Serializable
+    data class Method(
+        val type: String,
+        val id: String? = null,
+        val label: String? = null,
+        val form: List<OpenCodeFormField>? = null,
+        val command: List<String>? = null,
+    )
 }
 
 @Serializable
@@ -673,7 +691,10 @@ internal data class OAuthMethodPayload(val id: String? = null, val type: String)
 internal data class IntegrationMethodsPayload(val methods: List<OAuthMethodPayload>)
 
 @Serializable
-internal data class OAuthAttemptPayload(val attemptID: String, val url: String, val instructions: String, val mode: String, val paste: Boolean? = null)
+internal data class OAuthAttemptPayload(val attemptID: String, val url: String, val instructions: String, val mode: String, val paste: Boolean? = null, val notice: String? = null)
+
+@Serializable
+internal data class CommandAttemptPayload(val attemptID: String)
 
 @Serializable
 internal data class OAuthStatusPayload(val status: String, val message: String? = null)

@@ -917,8 +917,8 @@
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Tengja veitendur</string>
     <string name="settings_whatsnew_entry_connect_providers_summary">Undir Stillingar › Tengingar geturðu tengt líkanaveitendur á OpenCode-netþjóninum þínum frá %1$s og /connect í innslættinum opnar síðuna.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_1">Sjáðu tengda veitendur og bættu við nýjum af lista með leit.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">Skráðu þig inn í vafranum eða vistaðu API lykil beint á OpenCode-netþjóninn þinn.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_3">Nýir veitendur birtast í líkanavalinu strax eftir tengingu.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">Bættu við þjónustuveitu úr lista með leit, eitt skref í einu.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Skráðu þig inn í vafranum, vistaðu API lykil eða notaðu innskráningu sem er þegar á OpenCode-netþjóninum þínum.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">Byrjaðu á /connect til að velja eitt af nýju líkönunum strax eftir tengingu. Skiptu um reikninga, endurnefndu þá eða fjarlægðu hvenær sem er.</string>
     <string name="settings_whatsnew_entry_connect_providers_example">Sláðu inn /connect í innslættinum og veldu þjónustuveitu</string>
 </resources>

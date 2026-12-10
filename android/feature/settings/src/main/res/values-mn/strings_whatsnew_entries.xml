@@ -917,8 +917,8 @@
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Үйлчилгээ үзүүлэгч холбох</string>
     <string name="settings_whatsnew_entry_connect_providers_summary">Тохиргоо › Холболтууд цэсээр %1$s дээрээсээ OpenCode сервертээ загварын үйлчилгээ үзүүлэгчдийг холбох боломжтой, мөн мессеж бичих хэсэгт /connect гэж бичээд нээж болно.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_1">Холбогдсон үйлчилгээ үзүүлэгчдийг харж, хайлттай жагсаалтаас шинийг нэмж болно.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">Хөтчөөрөө нэвтэрч, эсвэл API түлхүүрийг OpenCode сервертээ шууд хадгалж болно.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_3">Шинэ үйлчилгээ үзүүлэгчид холбогдмогц загвар сонгох хэсэгт шууд шинэчлэгдэнэ.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">Хайх боломжтой жагсаалтаас үйлчилгээ үзүүлэгчийг алхам алхмаар нэмээрэй.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Хөтөч дээрээ нэвтэрч, API түлхүүр хадгалж эсвэл OpenCode сервер дээрээ аль хэдийн байгаа нэвтрэх мэдээллийг ашиглаж болно.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">/connect командаар эхэлж, холбосны дараа шинэ загваруудаас шууд сонгоорой. Бүртгэлүүдээ хүссэн үедээ сольж, нэрийг нь өөрчилж эсвэл арилгаж болно.</string>
     <string name="settings_whatsnew_entry_connect_providers_example">Мессеж бичих хэсэгт /connect гэж бичээд үйлчилгээ үзүүлэгч сонгоорой</string>
 </resources>

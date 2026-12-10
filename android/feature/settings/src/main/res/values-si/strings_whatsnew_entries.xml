@@ -917,8 +917,8 @@
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">සපයන්නන් සම්බන්ධ කරන්න</string>
     <string name="settings_whatsnew_entry_connect_providers_summary">සැකසීම් › සම්බන්ධතා හරහා ඔබේ %1$s වෙතින් ඔබේ OpenCode සේවාදායකයේ ආකෘති සපයන්නන් සම්බන්ධ කළ හැකි අතර, පණිවිඩ සකසනයේ /connect මගින් එය විවෘත වේ.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_1">සම්බන්ධිත සපයන්නන් බලා, සෙවිය හැකි ලැයිස්තුවකින් නව සපයන්නන් එකතු කරන්න.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">ඔබේ බ්‍රවුසරයේ පුරනය වන්න, නැතහොත් API යතුරක් කෙළින්ම ඔබේ OpenCode සේවාදායකයට සුරකින්න.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_3">සම්බන්ධ කළ වහාම ආකෘති තේරීමේ ලැයිස්තුව නව සපයන්නන් සමඟ නැවුම් වේ.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">සෙවිය හැකි ලැයිස්තුවකින් පියවරෙන් පියවර සපයන්නෙකු එකතු කරන්න.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">ඔබේ බ්‍රවුසරයෙන් පුරනය වන්න, API යතුරක් සුරකින්න, නැතහොත් ඔබේ OpenCode සේවාදායකයේ දැනටමත් ඇති පිවිසුමක් භාවිත කරන්න.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">සම්බන්ධ කළ වහාම නව ආකෘතිවලින් එකක් තෝරා ගැනීමට /connect වෙතින් අරඹන්න. ඕනෑම වේලාවක ගිණුම් මාරු කරන්න, නැවත නම් කරන්න හෝ ඉවත් කරන්න.</string>
     <string name="settings_whatsnew_entry_connect_providers_example">පණිවිඩ සකසනයේ /connect ටයිප් කර සපයන්නෙකු තෝරන්න</string>
 </resources>

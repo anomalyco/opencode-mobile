@@ -917,8 +917,8 @@
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Միացնել մատակարարներ</string>
     <string name="settings_whatsnew_entry_connect_providers_summary">«Կարգավորումներ › Միացումներ» բաժինը թույլ է տալիս ձեր %1$s-ից միացնել մոդելների մատակարարներ ձեր OpenCode սերվերում, իսկ հաղորդագրության խմբագրիչում /connect հրամանը բացում է այն։</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_1">Դիտեք կապված մատակարարները և ավելացրեք նորերը որոնման հնարավորությամբ ցուցակից։</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">Մուտք գործեք ձեր բրաուզերում կամ պահեք API բանալին անմիջապես ձեր OpenCode սերվերում։</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_3">Նոր մատակարարները միացնելուց անմիջապես հետո հայտնվում են մոդելների ընտրիչում։</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">Ավելացրեք մատակարար որոնման հնարավորությամբ ցուցակից՝ քայլ առ քայլ։</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Մուտք գործեք բրաուզերում, պահեք API բանալի կամ օգտագործեք ձեր OpenCode սերվերում արդեն առկա մուտքի տվյալները։</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">Սկսեք /connect հրամանից՝ միանալուց անմիջապես հետո նոր մոդելներից մեկն ընտրելու համար։ Փոխեք, վերանվանեք կամ հեռացրեք հաշիվները ցանկացած պահի։</string>
     <string name="settings_whatsnew_entry_connect_providers_example">Հաղորդագրության խմբագրիչում գրեք /connect և ընտրեք մատակարար</string>
 </resources>

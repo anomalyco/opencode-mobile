@@ -917,8 +917,8 @@
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">ភ្ជាប់អ្នកផ្តល់សេវា</string>
     <string name="settings_whatsnew_entry_connect_providers_summary">ការកំណត់ › ការតភ្ជាប់ អនុញ្ញាតឱ្យអ្នកភ្ជាប់អ្នកផ្តល់សេវាម៉ូដែលលើម៉ាស៊ីនមេ OpenCode របស់អ្នក ពី %1$s របស់អ្នក ហើយ /connect ក្នុងប្រអប់សរសេរនឹងបើកទំព័រនេះ។</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_1">មើលអ្នកផ្តល់សេវាដែលបានភ្ជាប់ និងបន្ថែមអ្នកផ្តល់សេវាថ្មីពីបញ្ជីដែលអាចស្វែងរកបាន។</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">ចូលគណនីក្នុងកម្មវិធីរុករករបស់អ្នក ឬរក្សាទុកសោ API ដោយផ្ទាល់ទៅម៉ាស៊ីនមេ OpenCode របស់អ្នក។</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_3">អ្នកផ្តល់សេវាថ្មីនឹងផ្ទុកឡើងវិញក្នុងប្រអប់ជ្រើសរើសម៉ូដែលភ្លាមៗបន្ទាប់ពីភ្ជាប់។</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">បន្ថែមអ្នកផ្តល់សេវាពីបញ្ជីដែលអាចស្វែងរកបាន ម្តងមួយជំហាន។</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">ចូលគណនីក្នុងកម្មវិធីរុករករបស់អ្នក រក្សាទុកសោ API ឬប្រើការចូលគណនីដែលមានស្រាប់នៅលើម៉ាស៊ីនមេ OpenCode របស់អ្នក។</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">ចាប់ផ្ដើមពី /connect ដើម្បីជ្រើសរើសម៉ូដែលថ្មីណាមួយភ្លាមៗបន្ទាប់ពីភ្ជាប់។ ប្តូរ ប្តូរឈ្មោះ ឬដកគណនីចេញបានគ្រប់ពេល។</string>
     <string name="settings_whatsnew_entry_connect_providers_example">វាយ /connect ក្នុងប្រអប់សរសេរ ហើយជ្រើសរើសអ្នកផ្តល់សេវា</string>
 </resources>

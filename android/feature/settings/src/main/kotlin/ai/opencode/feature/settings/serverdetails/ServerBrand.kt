@@ -85,10 +85,6 @@ data class ServerBrand(
             "google" to (0xFFFFFFL to 0x1A73E8L),
             "xai" to (0x111111L to 0xFFFFFFL),
             "openrouter" to (0x6467F2L to 0xFFFFFFL),
-            "vercel" to (0x111111L to 0xFFFFFFL),
-            "deepseek" to (0x4D6BFEL to 0xFFFFFFL),
-            "groq" to (0xF55036L to 0xFFFFFFL),
-            "mistral" to (0xF2A73BL to 0x1A1200L),
         )
 
         /** Muted tile colours for monograms, picked by a stable hash of the name. */
@@ -106,15 +102,11 @@ data class ServerBrand(
             return monogramBrand(name)
         }
 
-        fun account(account: OpenCodeAccount, assetExists: (String) -> Boolean = bundledAssets): ServerBrand =
-            provider(account.integrationID, account.provider, assetExists)
-
-        /** A provider's bundled mark on its tile colours, or its monogram. */
-        fun provider(id: String, name: String, assetExists: (String) -> Boolean = bundledAssets): ServerBrand {
-            val asset = "provider-$id"
-            if (!assetExists(asset)) return monogramBrand(name)
-            val (fill, glyph) = providerFills[id] ?: (0x3A3A3CL to 0xFFFFFFL)
-            return ServerBrand(name, asset, fill, glyph, monogram(name))
+        fun account(account: OpenCodeAccount, assetExists: (String) -> Boolean = bundledAssets): ServerBrand {
+            val asset = "provider-${account.integrationID}"
+            if (!assetExists(asset)) return monogramBrand(account.provider)
+            val (fill, glyph) = providerFills[account.integrationID] ?: (0x3A3A3CL to 0xFFFFFFL)
+            return ServerBrand(account.provider, asset, fill, glyph, monogram(account.provider))
         }
 
         fun monogramBrand(name: String): ServerBrand {

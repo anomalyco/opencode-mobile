@@ -917,8 +917,8 @@
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">連線提供者</string>
     <string name="settings_whatsnew_entry_connect_providers_summary">在「設定 › 連線」中，你可以透過 %1$s 連線 OpenCode 伺服器上的模型提供者，在輸入區輸入 /connect 也能直接開啟。</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_1">查看已連線的提供者，並從可搜尋的清單中新增提供者。</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">在瀏覽器中登入，或直接將 API 金鑰儲存至你的 OpenCode 伺服器。</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_3">連線後，新提供者會立即更新至模型選擇器。</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">從可搜尋的清單中一步步新增提供者。</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">在瀏覽器中登入、儲存 API 金鑰，或使用 OpenCode 伺服器上現有的登入資訊。</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">從 /connect 開始，連線後就能立即選擇新模型。隨時都能切換、重新命名或移除帳戶。</string>
     <string name="settings_whatsnew_entry_connect_providers_example">在輸入區輸入 /connect 並選擇提供者</string>
 </resources>

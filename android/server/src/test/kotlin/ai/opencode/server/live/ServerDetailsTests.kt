@@ -2,6 +2,10 @@ package ai.opencode.server.live
 
 import ai.opencode.core.testing.TestIsolationRule
 import ai.opencode.server.model.OpenCodeAccount
+import ai.opencode.server.model.OpenCodeFormField
+import ai.opencode.server.model.OpenCodeFormFieldType
+import ai.opencode.server.model.OpenCodeFormOption
+import ai.opencode.server.model.OpenCodeFormValue
 import ai.opencode.server.model.OpenCodeIntegration.Method
 import ai.opencode.server.model.OpenCodeMCPServer
 import ai.opencode.server.retry.RequestIdempotency
@@ -75,13 +79,16 @@ class ServerDetailsTests {
           ],"connections":[]},
           {"id":"github-copilot","name":"GitHub Copilot","methods":[
             {"id":"device","type":"oauth","label":"Login with GitHub Copilot","form":[
-              {"key":"deploymentType","required":true,"type":"string"}
+              {"key":"deploymentType","required":true,"type":"string","options":[{"value":"github.com","label":"GitHub.com","description":"Public"}]}
             ]}
           ],"connections":[]},
           {"id":"bedrock","name":"Amazon Bedrock","methods":[
             {"type":"key","label":"Bedrock API key"},
             {"id":"aws-profile","type":"external","label":"AWS profile"}
-          ],"connections":[]},
+          ],"connections":[
+            {"type":"credential","id":"cred_work","label":"Work","method":"key","status":{"status":"needs_auth","message":"Token expired"}},
+            {"type":"env","name":"AWS_PROFILE"}
+          ]},
           {"id":"cli-only","name":"CLI Provider","methods":[
             {"id":"run","type":"command","label":"Run login","command":["cli","login"]}
           ],"connections":[]},
@@ -96,23 +103,52 @@ class ServerDetailsTests {
         val byID = integrations.associateBy { it.id }
         assertEquals(listOf("Amazon Bedrock", "CLI Provider", "GitHub Copilot", "OpenCode Console"), integrations.map { it.name })
 
-        // A hidden field keeps its default, so the sign-in still works here; sign-ins come before keys.
+        // Sign-ins come before keys, and a method keeps the questions it asks first.
+        val serverField = OpenCodeFormField(
+            key = "server",
+            type = OpenCodeFormFieldType.String,
+            hidden = true,
+            defaultValue = OpenCodeFormValue.Str("https://opencode.ai/console"),
+        )
         assertEquals(
-            listOf(Method.OAuth(id = "device", label = "OpenCode Console account"), Method.Key(label = "API key (service account)")),
+            listOf(Method.OAuth(id = "device", label = "OpenCode Console account", form = listOf(serverField)), Method.Key(label = "API key (service account)")),
             byID["opencode"]?.methods,
         )
-        assertEquals(true, byID["opencode"]?.connectsHere)
+        val deploymentType = OpenCodeFormField(
+            key = "deploymentType",
+            type = OpenCodeFormFieldType.String,
+            required = true,
+            options = listOf(OpenCodeFormOption("github.com", "GitHub.com", "Public")),
+        )
+        assertEquals(listOf<Method>(Method.OAuth(id = "device", label = "Login with GitHub Copilot", form = listOf(deploymentType))), byID["github-copilot"]?.methods)
+        assertEquals(listOf(Method.External(id = "aws-profile", label = "AWS profile"), Method.Key(label = "Bedrock API key")), byID["bedrock"]?.methods)
+        assertEquals(listOf<Method>(Method.Command(id = "run", label = "Run login", command = listOf("cli", "login"))), byID["cli-only"]?.methods)
 
-        // A required visible field needs an answer the app can't give.
-        assertEquals(listOf<Method>(Method.ComputerOnly(label = "Login with GitHub Copilot")), byID["github-copilot"]?.methods)
-        assertEquals(false, byID["github-copilot"]?.connectsHere)
-
-        assertEquals(listOf(Method.Key(label = "Bedrock API key"), Method.ComputerOnly(label = "AWS profile")), byID["bedrock"]?.methods)
-        assertEquals(true, byID["bedrock"]?.connectsHere)
-        assertEquals(listOf<Method>(Method.ComputerOnly(label = "Run login")), byID["cli-only"]?.methods)
-        assertEquals(false, byID["cli-only"]?.connectsHere)
+        // The first saved credential is the one in use; an environment variable has none.
+        assertEquals(listOf("cred_work" to "Work", null to "AWS_PROFILE"), byID["bedrock"]?.accounts?.map { it.credentialID to it.label })
+        assertEquals("cred_work", byID["bedrock"]?.activeCredentialID)
+        assertEquals("Token expired", byID["bedrock"]?.accounts?.first()?.problem)
     }
 
+    @Test
+    fun connectRequestsSendTheAnswersOnlyWhenTheMethodAsked() = runTest {
+        val fixture = WireFixture { Reply.status(204) }
+        try {
+            requestConnectIntegrationKey(fixture.server, "azure", "sk-1", mapOf("resourceName" to OpenCodeFormValue.Str("my-models")))
+            requestConnectIntegrationExternal(fixture.server, "claude-agent", "claude-code", emptyMap())
+            requestRenameCredential(fixture.server, "cred_1", "Work")
+        } finally {
+            fixture.close()
+        }
+        assertEquals(
+            listOf("POST /api/integration/azure/connect/key", "POST /api/integration/claude-agent/connect/external", "PATCH /api/credential/cred_1"),
+            fixture.requests.map { it.route },
+        )
+        assertEquals(
+            listOf("""{"key":"sk-1","answer":{"resourceName":"my-models"}}""", """{"methodID":"claude-code"}""", """{"label":"Work"}"""),
+            fixture.requests.map { String(it.body) },
+        )
+    }
     @Test
     fun onlyMCPConnectIsRetriedWhenUnsent() {
         assertEquals(RequestIdempotency.Unsafe, mcpConnectionIdempotency(connected = true))

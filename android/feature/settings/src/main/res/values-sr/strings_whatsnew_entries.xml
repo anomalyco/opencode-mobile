@@ -917,8 +917,8 @@
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Повежи добављаче</string>
     <string name="settings_whatsnew_entry_connect_providers_summary">У одељку Подешавања › Везе можете да повежете добављаче модела на свом OpenCode серверу са уређаја (%1$s), а /connect у уносу поруке отвара Везе.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_1">Погледајте повезане добављаче и додајте нове из листе са претрагом.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">Пријавите се у прегледнику или сачувајте API кључ директно на свој OpenCode сервер.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_3">Нови добављачи се одмах након повезивања појављују у избору модела.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">Додајте добављача са листе са претрагом, корак по корак.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Пријавите се у прегледачу, сачувајте API кључ или користите пријаву која је већ на вашем OpenCode серверу.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">Почните од /connect да бисте одмах након повезивања изабрали један од нових модела. Промените, преименујте или уклоните налоге у било ком тренутку.</string>
     <string name="settings_whatsnew_entry_connect_providers_example">Укуцајте /connect у унос поруке и изаберите добављача</string>
 </resources>

@@ -917,8 +917,8 @@
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Provayderləri qoş</string>
     <string name="settings_whatsnew_entry_connect_providers_summary">Tənzimləmələr › Əlaqələr bölməsində %1$s vasitəsilə OpenCode serverinizdə model provayderləri qoşa bilərsiniz, mesaj yazma sahəsindəki /connect isə bu bölməni açır.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_1">Qoşulmuş provayderlərə baxın və axtarış edilə bilən siyahıdan yenilərini əlavə edin.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">Brauzerinizdə daxil olun və ya API açarını birbaşa OpenCode serverinizdə saxlayın.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_3">Yeni provayderlər qoşulduqdan dərhal sonra yenilənərək model seçicisində görünür.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">Axtarıla bilən siyahıdan addım-addım provayder əlavə edin.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Brauzerinizdə daxil olun, API açarı saxlayın və ya OpenCode serverinizdə artıq olan girişdən istifadə edin.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">Qoşulduqdan dərhal sonra yeni modellərdən birini seçmək üçün /connect ilə başlayın. İstənilən vaxt başqa hesaba keçin, hesabın adını dəyişin və ya onu silin.</string>
     <string name="settings_whatsnew_entry_connect_providers_example">Mesaj yazma sahəsində /connect yazın və provayder seçin</string>
 </resources>

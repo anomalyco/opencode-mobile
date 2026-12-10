@@ -122,6 +122,15 @@ import ai.opencode.server.model.OpenCodeUploadEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonObject
 import java.io.File
+import ai.opencode.server.live.requestActivateCredential
+import ai.opencode.server.live.requestCancelIntegrationCommand
+import ai.opencode.server.live.requestConnectIntegrationExternal
+import ai.opencode.server.live.requestIntegrationCommandStatus
+import ai.opencode.server.live.requestRemoveCredential
+import ai.opencode.server.live.requestRenameCredential
+import ai.opencode.server.live.requestStartIntegrationCommand
+import ai.opencode.server.model.OpenCodeCommandStatus
+import ai.opencode.server.model.OpenCodeFormAnswer
 
 /**
  * The V2 OpenCode server client: a value of suspend functions, read with
@@ -247,8 +256,18 @@ data class OpenCodeClient(
     val cancelIntegrationOAuth: suspend (server: OpenCodeServer, integrationID: String, attemptID: String) -> Unit,
     /** Settings › Connections: the providers the server can connect (`GET /api/integration`). */
     val integrations: suspend (server: OpenCodeServer) -> List<OpenCodeIntegration>,
-    val connectIntegrationKey: suspend (server: OpenCodeServer, integrationID: String, key: String) -> Unit,
-    val startIntegrationOAuthMethod: suspend (server: OpenCodeServer, integrationID: String, methodID: String) -> OpenCodeOAuthAttempt,
+    val connectIntegrationKey: suspend (server: OpenCodeServer, integrationID: String, key: String, answer: OpenCodeFormAnswer) -> Unit,
+    val startIntegrationOAuthMethod: suspend (server: OpenCodeServer, integrationID: String, methodID: String, answer: OpenCodeFormAnswer) -> OpenCodeOAuthAttempt,
+    /** Connects with a login already on the server's machine (`POST /api/integration/{id}/connect/external`). */
+    val connectIntegrationExternal: suspend (server: OpenCodeServer, integrationID: String, methodID: String, answer: OpenCodeFormAnswer) -> Unit,
+    /** Has the server run a method's login command (`POST /api/integration/{id}/connect/command`): the attempt's ID. */
+    val startIntegrationCommand: suspend (server: OpenCodeServer, integrationID: String, methodID: String) -> String,
+    val integrationCommandStatus: suspend (server: OpenCodeServer, integrationID: String, attemptID: String) -> OpenCodeCommandStatus,
+    val cancelIntegrationCommand: suspend (server: OpenCodeServer, integrationID: String, attemptID: String) -> Unit,
+    /** Makes a saved credential the one its provider uses (`POST /api/credential/{id}/activate`). */
+    val activateCredential: suspend (server: OpenCodeServer, credentialID: String) -> Unit,
+    val renameCredential: suspend (server: OpenCodeServer, credentialID: String, label: String) -> Unit,
+    val removeCredential: suspend (server: OpenCodeServer, credentialID: String) -> Unit,
     /** Skills available in `directory` (`GET /api/skill`). */
     val skills: suspend (server: OpenCodeServer, directory: String?) -> List<OpenCodeAutocompleteSkill>,
     /** Subagents available in `directory` (`GET /api/agent`). */
@@ -386,6 +405,13 @@ data class OpenCodeClient(
             integrations = ::requestIntegrations,
             connectIntegrationKey = ::requestConnectIntegrationKey,
             startIntegrationOAuthMethod = ::requestStartIntegrationOAuthMethod,
+            connectIntegrationExternal = ::requestConnectIntegrationExternal,
+            startIntegrationCommand = ::requestStartIntegrationCommand,
+            integrationCommandStatus = ::requestIntegrationCommandStatus,
+            cancelIntegrationCommand = ::requestCancelIntegrationCommand,
+            activateCredential = ::requestActivateCredential,
+            renameCredential = ::requestRenameCredential,
+            removeCredential = ::requestRemoveCredential,
             skills = ::requestSkills,
             agents = ::requestAgents,
             primaryAgents = ::requestPrimaryAgents,
@@ -475,8 +501,15 @@ data class OpenCodeClient(
                     completeIntegrationOAuth = { _, _, _, _ -> },
                     cancelIntegrationOAuth = { _, _, _ -> },
                     integrations = { emptyList() },
-                    connectIntegrationKey = { _, _, _ -> },
-                    startIntegrationOAuthMethod = { _, _, _ -> throw OpenCodeClientError("Unstubbed") },
+                    connectIntegrationKey = { _, _, _, _ -> },
+                    startIntegrationOAuthMethod = { _, _, _, _ -> throw OpenCodeClientError("Unstubbed") },
+                    connectIntegrationExternal = { _, _, _, _ -> },
+                    startIntegrationCommand = { _, _, _ -> throw OpenCodeClientError("Unstubbed") },
+                    integrationCommandStatus = { _, _, _ -> OpenCodeCommandStatus(OpenCodeOAuthStatus.Pending, "") },
+                    cancelIntegrationCommand = { _, _, _ -> },
+                    activateCredential = { _, _ -> },
+                    renameCredential = { _, _, _ -> },
+                    removeCredential = { _, _ -> },
                     skills = { _, _ -> emptyList() },
                     agents = { _, _ -> emptyList() },
                     primaryAgents = { _, _ -> emptyList() },

@@ -917,8 +917,8 @@
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Szolgáltatók csatlakoztatása</string>
     <string name="settings_whatsnew_entry_connect_providers_summary">A Beállítások › Kapcsolatok menüben a saját %1$s használatával csatlakoztathat modellszolgáltatókat az OpenCode-kiszolgálóján, és az üzenetszerkesztőben a /connect is megnyitja.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_1">Tekintse meg a csatlakoztatott szolgáltatókat, és adjon hozzá újakat egy kereshető listából.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">Jelentkezzen be a böngészőben, vagy mentsen el egy API kulcsot közvetlenül az OpenCode-szerverére.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_3">Az új szolgáltatók a csatlakoztatás után azonnal megjelennek a modellválasztóban.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">Adjon hozzá szolgáltatót egy kereshető listából, lépésről lépésre.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Jelentkezzen be a böngészőben, mentsen el egy API kulcsot, vagy használjon az OpenCode-szerverén már meglévő bejelentkezést.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">Kezdje a /connect paranccsal, hogy csatlakozás után rögtön választhasson az új modellek közül. Bármikor válthat a fiókok között, átnevezheti vagy eltávolíthatja őket.</string>
     <string name="settings_whatsnew_entry_connect_providers_example">Írja be a /connect parancsot az üzenetszerkesztőbe, és válasszon szolgáltatót</string>
 </resources>

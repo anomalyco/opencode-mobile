@@ -917,8 +917,8 @@
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Üpjün edijileri birikdiriň</string>
     <string name="settings_whatsnew_entry_connect_providers_summary">Sazlamalar › Baglanyşyklar bölüminde %1$s arkaly OpenCode serweriňizde model üpjün edijilerini birikdirip bilersiňiz, habar ýazmak meýdançasyndaky /connect bolsa ony açýar.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_1">Birikdirilen üpjün edijileri görüň we gözläp bolýan sanawdan täzelerini goşuň.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_2">Brauzeriňiz arkaly giriň ýa-da API açaryny göni OpenCode serweriňizde saklaň.</string>
-    <string name="settings_whatsnew_entry_connect_providers_detail_3">Täze üpjün edijiler birikdirilen badyna model saýlaýjyda täzelenip peýda bolýar.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_1">Gözlegli sanawdan ädimme-ädim üpjün ediji goşuň.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_2">Brauzeriňiz arkaly giriň, API açaryny saklaň ýa-da OpenCode serweriňizde eýýäm bar bolan giriş maglumatyny ulanyň.</string>
+    <string name="settings_whatsnew_entry_connect_providers_detail_3">Birikdireniňizden soň derrew täze modelleriň birini saýlamak üçin /connect arkaly başlaň. Hasaplary islendik wagt çalyşyň, adyny üýtgediň ýa-da aýyryň.</string>
     <string name="settings_whatsnew_entry_connect_providers_example">Habar ýazmak meýdanynda /connect ýazyň we üpjün ediji saýlaň</string>
 </resources>
