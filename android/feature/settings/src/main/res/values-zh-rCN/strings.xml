@@ -114,7 +114,7 @@
     <string name="settings_connections_account_default">默认</string>
     <string name="settings_connections_sign_in_footer">将在浏览器中打开 %1$s。登录信息会保存在 %2$s 上。</string>
     <string name="settings_connections_save_key">保存密钥</string>
-    <string name="settings_connections_key_footer">密钥将发送到 %1$s 并保存在那里，不会保存在 %2$s 上。</string>
+    <string name="settings_connections_key_footer">密钥会发送至 %1$s 并保存在那里，不会保存在此%2$s上。</string>
     <string name="settings_connections_computer_only">在电脑上连接</string>
     <string name="settings_connections_computer_only_methods_footer">在 %1$s 上运行 /connect 以使用 %2$s。</string>
     <string name="settings_connections_computer_only_footer">在 %1$s 上运行 /connect 以连接 %2$s。</string>

@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Connecta proveïdors</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">A Configuració › Connexions pots connectar proveïdors de models al teu servidor OpenCode des de %1$s, i /connect al redactor ho obre.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">A Configuració › Connexions pots connectar proveïdors de models al teu servidor d\'OpenCode des del teu %1$s, i /connect al redactor ho obre.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Consulta els proveïdors connectats i afegeix-ne de nous des d\'una llista amb cerca.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Inicia la sessió al navegador o desa una clau API directament al teu servidor OpenCode.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Els proveïdors nous apareixen al selector de models just després de connectar-los.</string>

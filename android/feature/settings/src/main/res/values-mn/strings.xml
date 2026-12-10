@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Өгөгдмөл</string>
     <string name="settings_connections_sign_in_footer">Хөтөч дээр %1$s нээгдэнэ. Нэвтрэх мэдээлэл %2$s дээр хадгалагдана.</string>
     <string name="settings_connections_save_key">Түлхүүр хадгалах</string>
-    <string name="settings_connections_key_footer">Түлхүүрийг %1$s рүү илгээж тэнд хадгална, %2$s дээр хадгалахгүй.</string>
+    <string name="settings_connections_key_footer">Түлхүүрийг %1$s рүү илгээж тэнд нь хадгална. Энэ %2$s дээр хадгалахгүй.</string>
     <string name="settings_connections_computer_only">Компьютер дээрээ холбоно уу</string>
     <string name="settings_connections_computer_only_methods_footer">%2$s ашиглахын тулд %1$s дээр /connect ажиллуулна уу.</string>
     <string name="settings_connections_computer_only_footer">%2$s холбохын тулд %1$s дээр /connect ажиллуулна уу.</string>

@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Alapértelmezett</string>
     <string name="settings_connections_sign_in_footer">Megnyitja a böngészőben: %1$s. A bejelentkezés mentési helye: %2$s.</string>
     <string name="settings_connections_save_key">Kulcs mentése</string>
-    <string name="settings_connections_key_footer">A kulcsot ide küldjük és ott mentjük el: %1$s, nem itt: %2$s.</string>
+    <string name="settings_connections_key_footer">A kulcsot ide küldjük, és itt mentjük el: %1$s. Ez a %2$s nem tárolja.</string>
     <string name="settings_connections_computer_only">Csatlakozás a számítógépen</string>
     <string name="settings_connections_computer_only_methods_footer">%2$s használatához futtassa a /connect parancsot itt: %1$s.</string>
     <string name="settings_connections_computer_only_footer">%2$s csatlakoztatásához futtassa a /connect parancsot itt: %1$s.</string>

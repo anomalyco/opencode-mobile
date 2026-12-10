@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Поврзи провајдери</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">Во Поставки › Врски можеш да поврзеш провајдери на модели на твојот OpenCode сервер од %1$s, а /connect во полето за пораки веднаш ги отвора.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Во Поставки › Врски можеш да поврзеш провајдери на модели на твојот OpenCode сервер од твојот %1$s, а /connect во полето за пораки го отвора тој екран.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Прегледај ги поврзаните провајдери и додај нови од список со пребарување.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Најави се во прелистувачот или зачувај клуч API директно на твојот OpenCode сервер.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">По поврзувањето, новите провајдери веднаш се појавуваат во избирачот на модели.</string>

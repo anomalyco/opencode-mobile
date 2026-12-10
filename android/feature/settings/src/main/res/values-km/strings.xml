@@ -114,7 +114,7 @@
     <string name="settings_connections_account_default">លំនាំដើម</string>
     <string name="settings_connections_sign_in_footer">បើក %1$s ក្នុងកម្មវិធីរុករករបស់អ្នក។ ការចូលគណនីត្រូវបានរក្សាទុកនៅលើ %2$s។</string>
     <string name="settings_connections_save_key">រក្សាទុកសោ</string>
-    <string name="settings_connections_key_footer">សោត្រូវបានផ្ញើទៅ %1$s ហើយរក្សាទុកនៅទីនោះ មិនមែននៅលើ %2$s ទេ។</string>
+    <string name="settings_connections_key_footer">សោនេះត្រូវបានផ្ញើទៅ %1$s ហើយរក្សាទុកនៅទីនោះ មិនមែននៅលើ%2$sនេះទេ។</string>
     <string name="settings_connections_computer_only">ភ្ជាប់នៅលើកុំព្យូទ័ររបស់អ្នក</string>
     <string name="settings_connections_computer_only_methods_footer">ដំណើរការ /connect នៅលើ %1$s ដើម្បីប្រើ %2$s។</string>
     <string name="settings_connections_computer_only_footer">ដំណើរការ /connect នៅលើ %1$s ដើម្បីភ្ជាប់ %2$s។</string>

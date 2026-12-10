@@ -114,7 +114,7 @@
     <string name="settings_connections_account_default">預設</string>
     <string name="settings_connections_sign_in_footer">將在瀏覽器中開啟 %1$s。登入資訊會儲存在 %2$s 上。</string>
     <string name="settings_connections_save_key">儲存金鑰</string>
-    <string name="settings_connections_key_footer">金鑰會傳送並儲存在 %1$s 上，不會儲存在 %2$s 上。</string>
+    <string name="settings_connections_key_footer">金鑰會傳送至 %1$s 並儲存在那裡，不會儲存在這台%2$s上。</string>
     <string name="settings_connections_computer_only">在電腦上連線</string>
     <string name="settings_connections_computer_only_methods_footer">請在 %1$s 上執行 /connect 以使用 %2$s。</string>
     <string name="settings_connections_computer_only_footer">請在 %1$s 上執行 /connect 以連線 %2$s。</string>

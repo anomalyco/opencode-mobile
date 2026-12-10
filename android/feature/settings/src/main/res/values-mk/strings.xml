@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Стандардно</string>
     <string name="settings_connections_sign_in_footer">Се отвора %1$s во твојот прелистувач. Најавата се зачувува на %2$s.</string>
     <string name="settings_connections_save_key">Зачувај клуч</string>
-    <string name="settings_connections_key_footer">Клучот се испраќа на %1$s и се зачувува таму, а не на %2$s.</string>
+    <string name="settings_connections_key_footer">Клучот се испраќа до %1$s и се зачувува таму, а не на овој %2$s.</string>
     <string name="settings_connections_computer_only">Поврзи на твојот компјутер</string>
     <string name="settings_connections_computer_only_methods_footer">Изврши /connect на %1$s за да користиш %2$s.</string>
     <string name="settings_connections_computer_only_footer">Изврши /connect на %1$s за поврзување со %2$s.</string>

@@ -61,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -375,7 +376,13 @@ private fun KeyMethod(
 ) {
     // The key is a credential: it is never saved with the page's state, and screenshots leave it out.
     var key by remember { mutableStateOf("") }
-    LaunchedEffect(state.connected) { if (state.connected == integration.id) key = "" }
+    val focus = LocalFocusManager.current
+    LaunchedEffect(state.connected) {
+        if (state.connected == integration.id) {
+            key = ""
+            focus.clearFocus()
+        }
+    }
     HidesFromScreenshots()
     val save = { send(ConnectionsFeature.Action.KeySubmitted(integration.id, key)) }
     val enabled = key.isNotBlank() && state.connecting == null

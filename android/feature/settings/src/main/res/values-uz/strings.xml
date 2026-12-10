@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Standart</string>
     <string name="settings_connections_sign_in_footer">%1$s brauzeringizda ochiladi. Kirish ma’lumotlari %2$s da saqlanadi.</string>
     <string name="settings_connections_save_key">Kalitni saqlash</string>
-    <string name="settings_connections_key_footer">Kalit %1$s ga yuboriladi va %2$s da emas, o‘sha yerda saqlanadi.</string>
+    <string name="settings_connections_key_footer">Kalit %1$s’ga yuboriladi va o‘sha yerda saqlanadi, bu %2$sda emas.</string>
     <string name="settings_connections_computer_only">Kompyuteringizda ulang</string>
     <string name="settings_connections_computer_only_methods_footer">%2$s dan foydalanish uchun %1$s da /connect buyrug‘ini ishga tushiring.</string>
     <string name="settings_connections_computer_only_footer">%2$s ni ulash uchun %1$s da /connect buyrug‘ini ishga tushiring.</string>

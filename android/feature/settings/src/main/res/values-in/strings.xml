@@ -114,7 +114,7 @@
     <string name="settings_connections_account_default">Bawaan</string>
     <string name="settings_connections_sign_in_footer">Membuka %1$s di peramban Anda. Info masuk disimpan di %2$s.</string>
     <string name="settings_connections_save_key">Simpan kunci</string>
-    <string name="settings_connections_key_footer">Kunci dikirim ke %1$s dan disimpan di sana, bukan di %2$s.</string>
+    <string name="settings_connections_key_footer">Kunci dikirim ke %1$s dan disimpan di sana, bukan di %2$s ini.</string>
     <string name="settings_connections_computer_only">Hubungkan di komputer Anda</string>
     <string name="settings_connections_computer_only_methods_footer">Jalankan /connect di %1$s untuk menggunakan %2$s.</string>
     <string name="settings_connections_computer_only_footer">Jalankan /connect di %1$s untuk menghubungkan %2$s.</string>

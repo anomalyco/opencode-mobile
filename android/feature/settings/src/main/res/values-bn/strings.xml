@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">ডিফল্ট</string>
     <string name="settings_connections_sign_in_footer">আপনার ব্রাউজারে %1$s খোলে। সাইন-ইন %2$s-এ সংরক্ষণ করা হয়।</string>
     <string name="settings_connections_save_key">কী সংরক্ষণ করুন</string>
-    <string name="settings_connections_key_footer">কীটি %1$s-এ পাঠানো হয় এবং সেখানেই সংরক্ষণ করা হয়, %2$s-এ নয়।</string>
+    <string name="settings_connections_key_footer">কীটি %1$s-এ পাঠানো হয় এবং সেখানেই সংরক্ষণ করা হয়, এই %2$s-এ নয়।</string>
     <string name="settings_connections_computer_only">আপনার কম্পিউটারে সংযোগ করুন</string>
     <string name="settings_connections_computer_only_methods_footer">%2$s ব্যবহার করতে %1$s-এ /connect চালান।</string>
     <string name="settings_connections_computer_only_footer">%2$s সংযুক্ত করতে %1$s-এ /connect চালান।</string>

@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Sambung penyedia</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">Tetapan › Sambungan membolehkan anda menyambung penyedia model pada pelayan OpenCode anda dari %1$s, dan /connect dalam ruang karang membukanya.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Tetapan › Sambungan membolehkan anda menyambungkan penyedia model pada pelayan OpenCode anda dari %1$s anda, dan /connect dalam ruang karang membukanya.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Lihat penyedia yang disambungkan dan tambah yang baharu daripada senarai yang boleh dicari.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Log masuk dalam pelayar anda atau simpan kunci API terus ke pelayan OpenCode anda.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Penyedia baharu dimuat semula ke pemilih model sebaik sahaja disambungkan.</string>

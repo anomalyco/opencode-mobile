@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">पूर्वनिर्धारित</string>
     <string name="settings_connections_sign_in_footer">तपाईंको ब्राउजरमा %1$s खुल्छ। साइन इन %2$s मा बचत हुन्छ।</string>
     <string name="settings_connections_save_key">कुञ्जी बचत गर्नुहोस्</string>
-    <string name="settings_connections_key_footer">कुञ्जी %1$s मा पठाइन्छ र त्यहीँ बचत हुन्छ, %2$s मा होइन।</string>
+    <string name="settings_connections_key_footer">कुञ्जी %1$s मा पठाइन्छ र त्यहीँ सुरक्षित गरिन्छ, यो %2$s मा होइन।</string>
     <string name="settings_connections_computer_only">आफ्नो कम्प्युटरमा जडान गर्नुहोस्</string>
     <string name="settings_connections_computer_only_methods_footer">%2$s प्रयोग गर्न %1$s मा /connect चलाउनुहोस्।</string>
     <string name="settings_connections_computer_only_footer">%2$s जडान गर्न %1$s मा /connect चलाउनुहोस्।</string>

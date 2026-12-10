@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Anslut leverantörer</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">I Inställningar › Anslutningar kan du ansluta modell-leverantörer på din OpenCode-server från %1$s, och /connect i meddelandefältet öppnar sidan.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Under Inställningar › Anslutningar kan du ansluta modelleverantörer på din OpenCode-server från din %1$s, och /connect i meddelandefältet öppnar sidan.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Se anslutna leverantörer och lägg till nya från en sökbar lista.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Logga in i webbläsaren eller spara en API-nyckel direkt på din OpenCode-server.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Nya leverantörer visas i modellväljaren direkt efter anslutning.</string>

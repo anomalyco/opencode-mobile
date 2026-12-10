@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Sjálfgefið</string>
     <string name="settings_connections_sign_in_footer">Opnar %1$s í vafranum þínum. Innskráningin vistast á %2$s.</string>
     <string name="settings_connections_save_key">Vista lykil</string>
-    <string name="settings_connections_key_footer">Lykillinn er sendur á %1$s og vistaður þar, ekki á %2$s.</string>
+    <string name="settings_connections_key_footer">Lykillinn er sendur til %1$s og vistaður þar, ekki hér (%2$s).</string>
     <string name="settings_connections_computer_only">Tengdu í tölvunni þinni</string>
     <string name="settings_connections_computer_only_methods_footer">Keyrðu /connect á %1$s til að nota %2$s.</string>
     <string name="settings_connections_computer_only_footer">Keyrðu /connect á %1$s til að tengja %2$s.</string>

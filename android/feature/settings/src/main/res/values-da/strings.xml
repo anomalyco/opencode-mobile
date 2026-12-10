@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Standard</string>
     <string name="settings_connections_sign_in_footer">Åbner %1$s i din browser. Dit login gemmes på %2$s.</string>
     <string name="settings_connections_save_key">Gem nøgle</string>
-    <string name="settings_connections_key_footer">Nøglen sendes til %1$s og gemmes der, ikke på %2$s.</string>
+    <string name="settings_connections_key_footer">Nøglen sendes til %1$s og gemmes der, ikke på denne %2$s.</string>
     <string name="settings_connections_computer_only">Forbind på din computer</string>
     <string name="settings_connections_computer_only_methods_footer">Kør /connect på %1$s for at bruge %2$s.</string>
     <string name="settings_connections_computer_only_footer">Kør /connect på %1$s for at forbinde %2$s.</string>

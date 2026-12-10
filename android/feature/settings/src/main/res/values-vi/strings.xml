@@ -114,7 +114,7 @@
     <string name="settings_connections_account_default">Mặc định</string>
     <string name="settings_connections_sign_in_footer">Mở %1$s trong trình duyệt của bạn. Thông tin đăng nhập được lưu trên %2$s.</string>
     <string name="settings_connections_save_key">Lưu khóa</string>
-    <string name="settings_connections_key_footer">Khóa được gửi đến %1$s và lưu tại đó, không lưu trên %2$s.</string>
+    <string name="settings_connections_key_footer">Khóa được gửi đến %1$s và lưu tại đó, không lưu trên %2$s này.</string>
     <string name="settings_connections_computer_only">Kết nối trên máy tính của bạn</string>
     <string name="settings_connections_computer_only_methods_footer">Chạy /connect trên %1$s để dùng %2$s.</string>
     <string name="settings_connections_computer_only_footer">Chạy /connect trên %1$s để kết nối %2$s.</string>

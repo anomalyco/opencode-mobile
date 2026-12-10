@@ -123,7 +123,7 @@
     <string name="settings_connections_account_default">За замовчуванням</string>
     <string name="settings_connections_sign_in_footer">Відкриє %1$s у вашому браузері. Дані входу збережуться на %2$s.</string>
     <string name="settings_connections_save_key">Зберегти ключ</string>
-    <string name="settings_connections_key_footer">Ключ надсилається на %1$s і зберігається там, а не на %2$s.</string>
+    <string name="settings_connections_key_footer">Ключ надсилається до %1$s і зберігається там, а не записується на цей %2$s.</string>
     <string name="settings_connections_computer_only">Підключіть на комп’ютері</string>
     <string name="settings_connections_computer_only_methods_footer">Виконайте /connect на %1$s, щоб використовувати %2$s.</string>
     <string name="settings_connections_computer_only_footer">Виконайте /connect на %1$s, щоб підключити %2$s.</string>

@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Bellenen</string>
     <string name="settings_connections_sign_in_footer">Brauzeriňizde %1$s açylýar. Giriş %2$s üstünde saklanýar.</string>
     <string name="settings_connections_save_key">Açary saklaň</string>
-    <string name="settings_connections_key_footer">Açar %1$s üçin iberilýär we %2$s üstünde däl-de, şol ýerde saklanýar.</string>
+    <string name="settings_connections_key_footer">Açar %1$s üçin iberilýär we şol ýerde saklanýar, bu %2$s bolsa ony saklamaýar.</string>
     <string name="settings_connections_computer_only">Kompýuteriňizde birikdiriň</string>
     <string name="settings_connections_computer_only_methods_footer">%2$s ulanmak üçin %1$s üstünde /connect işlediň.</string>
     <string name="settings_connections_computer_only_footer">%2$s birikdirmek üçin %1$s üstünde /connect işlediň.</string>

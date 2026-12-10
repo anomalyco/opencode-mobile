@@ -120,7 +120,7 @@
     <string name="settings_connections_account_default">Default</string>
     <string name="settings_connections_sign_in_footer">Opens %1$s in your browser. The sign-in is saved on %2$s.</string>
     <string name="settings_connections_save_key">Save Key</string>
-    <string name="settings_connections_key_footer">The key is sent to %1$s and saved there, not on %2$s.</string>
+    <string name="settings_connections_key_footer">The key is sent to %1$s and saved there, not on this %2$s.</string>
     <string name="settings_connections_computer_only">Connect on your computer</string>
     <string name="settings_connections_computer_only_methods_footer">Run /connect on %1$s to use %2$s.</string>
     <string name="settings_connections_computer_only_footer">Run /connect on %1$s to connect %2$s.</string>

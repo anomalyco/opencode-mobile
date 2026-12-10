@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Yhdistä palveluntarjoajia</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">Kohdassa Asetukset › Yhteydet voit yhdistää mallien palveluntarjoajia OpenCode-palvelimeesi sovelluksesta %1$s, ja viestikentän /connect avaa näkymän.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Kohdassa Asetukset › Yhteydet voit yhdistää mallien palveluntarjoajia OpenCode-palvelimellesi laitteeltasi (%1$s), ja /connect viestikentässä avaa näkymän.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Katso yhdistetyt palveluntarjoajat ja lisää uusia luettelosta haun avulla.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Kirjaudu selaimessa tai tallenna API-avain suoraan OpenCode-palvelimellesi.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Uudet palveluntarjoajat päivittyvät mallivalitsimeen heti yhdistämisen jälkeen.</string>

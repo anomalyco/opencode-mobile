@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">පෙරනිමිය</string>
     <string name="settings_connections_sign_in_footer">ඔබේ බ්‍රවුසරයේ %1$s විවෘත වේ. පුරනය වීම %2$s මත සුරැකේ.</string>
     <string name="settings_connections_save_key">යතුර සුරකින්න</string>
-    <string name="settings_connections_key_footer">යතුර %1$s වෙත යවා එහි සුරැකේ; %2$s මත සුරැකෙන්නේ නැත.</string>
+    <string name="settings_connections_key_footer">යතුර %1$s වෙත යවා එහි සුරකිනු ලැබේ, මෙම %2$s තුළ නොවේ.</string>
     <string name="settings_connections_computer_only">ඔබේ පරිගණකයෙන් සම්බන්ධ කරන්න</string>
     <string name="settings_connections_computer_only_methods_footer">%2$s භාවිත කිරීමට %1$s මත /connect ධාවනය කරන්න.</string>
     <string name="settings_connections_computer_only_footer">%2$s සම්බන්ධ කිරීමට %1$s මත /connect ධාවනය කරන්න.</string>

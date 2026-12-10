@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Varsayılan</string>
     <string name="settings_connections_sign_in_footer">Tarayıcınızda %1$s açılır. Oturum açma bilgisi %2$s üzerine kaydedilir.</string>
     <string name="settings_connections_save_key">Anahtarı kaydet</string>
-    <string name="settings_connections_key_footer">Anahtar %1$s üzerine aktarılıp orada kaydedilir, %2$s üzerinde saklanmaz.</string>
+    <string name="settings_connections_key_footer">Anahtar %1$s sunucusuna gönderilir ve orada saklanır, bu %2$s üzerinde değil.</string>
     <string name="settings_connections_computer_only">Bilgisayarınızdan bağlanın</string>
     <string name="settings_connections_computer_only_methods_footer">%2$s kullanmak için %1$s üzerinde /connect komutunu çalıştırın.</string>
     <string name="settings_connections_computer_only_footer">%2$s bağlantısı için %1$s üzerinde /connect komutunu çalıştırın.</string>

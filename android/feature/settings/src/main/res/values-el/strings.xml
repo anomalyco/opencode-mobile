@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Προεπιλογή</string>
     <string name="settings_connections_sign_in_footer">Ανοίγει το %1$s στο πρόγραμμα περιήγησής σας. Η σύνδεση αποθηκεύεται σε %2$s.</string>
     <string name="settings_connections_save_key">Αποθήκευση κλειδιού</string>
-    <string name="settings_connections_key_footer">Το κλειδί στέλνεται σε %1$s και αποθηκεύεται εκεί, όχι σε %2$s.</string>
+    <string name="settings_connections_key_footer">Το κλειδί στέλνεται σε %1$s και αποθηκεύεται εκεί, όχι σε αυτό το %2$s.</string>
     <string name="settings_connections_computer_only">Σύνδεση στον υπολογιστή σας</string>
     <string name="settings_connections_computer_only_methods_footer">Εκτελέστε /connect σε %1$s για να χρησιμοποιήσετε το %2$s.</string>
     <string name="settings_connections_computer_only_footer">Εκτελέστε /connect σε %1$s για σύνδεση με %2$s.</string>

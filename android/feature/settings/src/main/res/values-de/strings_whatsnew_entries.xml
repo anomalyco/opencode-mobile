@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Anbieter verbinden</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">Unter Einstellungen › Verbindungen kannst du Modellanbieter auf deinem OpenCode-Server über %1$s verbinden, und /connect in der Nachrichteneingabe öffnet die Ansicht.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Unter Einstellungen › Verbindungen kannst du Modellanbieter auf deinem OpenCode-Server von deinem %1$s aus verbinden, und /connect in der Nachrichteneingabe öffnet diese Ansicht.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Sieh dir verbundene Anbieter an und füge neue aus einer durchsuchbaren Liste hinzu.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Melde dich im Browser an oder speichere einen API-Schlüssel direkt auf deinem OpenCode-Server.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Neue Anbieter erscheinen direkt nach dem Verbinden in der Modellauswahl.</string>

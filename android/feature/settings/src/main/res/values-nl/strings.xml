@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Standaard</string>
     <string name="settings_connections_sign_in_footer">Opent %1$s in je browser. De aanmelding wordt opgeslagen op %2$s.</string>
     <string name="settings_connections_save_key">Sleutel opslaan</string>
-    <string name="settings_connections_key_footer">De sleutel wordt naar %1$s verzonden en daar opgeslagen, niet op %2$s.</string>
+    <string name="settings_connections_key_footer">De sleutel wordt naar %1$s verzonden en daar opgeslagen, niet op deze %2$s.</string>
     <string name="settings_connections_computer_only">Verbinden op je computer</string>
     <string name="settings_connections_computer_only_methods_footer">Voer /connect uit op %1$s om %2$s te gebruiken.</string>
     <string name="settings_connections_computer_only_footer">Voer /connect uit op %1$s om %2$s te verbinden.</string>

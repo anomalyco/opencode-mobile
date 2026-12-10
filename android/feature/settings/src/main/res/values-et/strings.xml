@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Vaikimisi</string>
     <string name="settings_connections_sign_in_footer">Avab %1$s sinu brauseris. Sisselogimine salvestatakse seadmesse %2$s.</string>
     <string name="settings_connections_save_key">Salvesta klahv</string>
-    <string name="settings_connections_key_footer">Klahv saadetakse seadmesse %1$s ja salvestatakse sinna, mitte seadmesse %2$s.</string>
+    <string name="settings_connections_key_footer">Klahv saadetakse serverisse %1$s ja salvestatakse seal, mitte selles seadmes (%2$s).</string>
     <string name="settings_connections_computer_only">Ühenda oma arvutis</string>
     <string name="settings_connections_computer_only_methods_footer">Käivita seadmes %1$s käsk /connect, et kasutada %2$s.</string>
     <string name="settings_connections_computer_only_footer">Käivita seadmes %1$s käsk /connect, et ühendada %2$s.</string>

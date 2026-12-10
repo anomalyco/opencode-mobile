@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Poveži pružatelje usluga</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">Postavke › Veze omogućuju povezivanje pružatelja modela na vašem OpenCode poslužitelju iz %1$s, a /connect u unosu poruke otvara taj zaslon.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Postavke › Veze omogućuju vam povezivanje pružatelja modela na vašem OpenCode poslužitelju koristeći vaš %1$s, a otvara ih /connect u unosu poruke.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Pregledajte povezane pružatelje usluga i dodajte nove s pretraživog popisa.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Prijavite se u pregledniku ili spremite ključ API izravno na svoj OpenCode poslužitelj.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Novi pružatelji usluga pojavljuju se u izborniku modela odmah nakon povezivanja.</string>

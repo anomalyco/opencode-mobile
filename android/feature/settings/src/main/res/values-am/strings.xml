@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">ነባሪ</string>
     <string name="settings_connections_sign_in_footer">%1$s በአሳሽዎ ውስጥ ይከፈታል። የመግቢያ መረጃው በ%2$s ላይ ይቀመጣል።</string>
     <string name="settings_connections_save_key">ቁልፉን አስቀምጥ</string>
-    <string name="settings_connections_key_footer">ቁልፉ ወደ %1$s ተልኮ እዚያው ይቀመጣል፣ በ%2$s ላይ አይቀመጥም።</string>
+    <string name="settings_connections_key_footer">ቁልፉ ወደ %1$s ተልኮ እዚያው ይቀመጣል እንጂ በዚህ %2$s ላይ አይቀመጥም።</string>
     <string name="settings_connections_computer_only">በኮምፒውተርዎ ላይ ያገናኙ</string>
     <string name="settings_connections_computer_only_methods_footer">%2$s ለመጠቀም በ%1$s ላይ /connect ያሂዱ።</string>
     <string name="settings_connections_computer_only_footer">%2$s ለማገናኘት በ%1$s ላይ /connect ያሂዱ።</string>

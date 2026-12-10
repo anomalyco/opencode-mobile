@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">ნაგულისხმევი</string>
     <string name="settings_connections_sign_in_footer">ბრაუზერში გაიხსნება %1$s. შესვლის მონაცემები ინახება %2$s-ზე.</string>
     <string name="settings_connections_save_key">გასაღების შენახვა</string>
-    <string name="settings_connections_key_footer">გასაღები იგზავნება %1$s-ზე და იქ ინახება, და არა %2$s-ზე.</string>
+    <string name="settings_connections_key_footer">გასაღები %1$s-ზე იგზავნება და იქ ინახება, ეს %2$s კი მას არ ინახავს.</string>
     <string name="settings_connections_computer_only">დააკავშირეთ კომპიუტერზე</string>
     <string name="settings_connections_computer_only_methods_footer">გაუშვით /connect %1$s-ზე, რომ გამოიყენოთ %2$s.</string>
     <string name="settings_connections_computer_only_footer">გაუშვით /connect %1$s-ზე, რომ დააკავშიროთ %2$s.</string>

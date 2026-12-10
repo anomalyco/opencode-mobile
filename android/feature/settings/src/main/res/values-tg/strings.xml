@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Пешфарз</string>
     <string name="settings_connections_sign_in_footer">%1$s-ро дар браузери шумо мекушояд. Воридшавӣ дар %2$s захира мешавад.</string>
     <string name="settings_connections_save_key">Калидро захира кунед</string>
-    <string name="settings_connections_key_footer">Калид ба %1$s фиристода ва дар он ҷо захира мешавад, на дар %2$s.</string>
+    <string name="settings_connections_key_footer">Калид ба %1$s фиристода шуда, дар он ҷо захира мешавад, на дар ин %2$s.</string>
     <string name="settings_connections_computer_only">Дар компютери худ пайваст кунед</string>
     <string name="settings_connections_computer_only_methods_footer">Барои истифодаи %2$s, дар %1$s фармони /connect иҷро кунед.</string>
     <string name="settings_connections_computer_only_footer">Барои пайваст кардани %2$s, дар %1$s фармони /connect иҷро кунед.</string>

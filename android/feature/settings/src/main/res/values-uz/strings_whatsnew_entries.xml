@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Provayderlarni ulash</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">Sozlamalar › Ulanishlar orqali %1$s dan OpenCode serveringizdagi model provayderlarini ulashingiz mumkin, xabar yozish maydonidagi /connect esa uni ochadi.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Sozlamalar › Ulanishlar bo‘limida %1$s orqali OpenCode serveringizga model provayderlarini ulashingiz mumkin, xabar yozish maydonidagi /connect esa uni ochadi.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Ulangan provayderlarni ko‘ring va qidiruvli ro‘yxatdan yangilarini qo‘shing.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Brauzeringiz orqali kiring yoki API kalitini to‘g‘ridan-to‘g‘ri OpenCode serveringizga saqlang.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Yangi provayderlar ulangach, model tanlash ro‘yxati darhol yangilanadi.</string>

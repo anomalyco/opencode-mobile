@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Connect Providers</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">Settings › Connections lets you connect model providers on your OpenCode server from %1$s, and /connect in the composer opens it.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Settings › Connections lets you connect model providers on your OpenCode server from your %1$s, and /connect in the composer opens it.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">See connected providers and add new ones from a searchable list.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Sign in in your browser or save an API key directly to your OpenCode server.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">New providers refresh into the model picker right after connecting.</string>

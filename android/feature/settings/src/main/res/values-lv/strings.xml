@@ -120,7 +120,7 @@
     <string name="settings_connections_account_default">Noklusējums</string>
     <string name="settings_connections_sign_in_footer">Atver %1$s pārlūkprogrammā. Pierakstīšanās tiek saglabāta uz %2$s.</string>
     <string name="settings_connections_save_key">Saglabāt atslēgu</string>
-    <string name="settings_connections_key_footer">Atslēga tiek nosūtīta uz %1$s un saglabāta tur, nevis uz %2$s.</string>
+    <string name="settings_connections_key_footer">Atslēga tiek nosūtīta uz %1$s un saglabāta tur, nevis šajā ierīcē (%2$s).</string>
     <string name="settings_connections_computer_only">Savieno savā datorā</string>
     <string name="settings_connections_computer_only_methods_footer">Palaid /connect uz %1$s, lai izmantotu %2$s.</string>
     <string name="settings_connections_computer_only_footer">Palaid /connect uz %1$s, lai savienotu %2$s.</string>

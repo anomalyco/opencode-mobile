@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Prijungti teikėjus</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">Skiltyje „Nustatymai › Jungtys“ galite prijungti modelių teikėjus savo OpenCode serveryje iš %1$s, o /connect rašymo lauke ją atidaro.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Skiltyje „Nustatymai › Jungtys“ galite iš įrenginio (%1$s) prijungti modelių teikėjus savo OpenCode serveryje, o rašymo lauke ją atidaro /connect.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Peržiūrėkite prijungtus teikėjus ir pridėkite naujų iš sąrašo su paieška.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Prisijunkite naršyklėje arba išsaugokite API raktą tiesiogiai savo OpenCode serveryje.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Nauji teikėjai iškart atsinaujina modelių pasirinkime juos prijungus.</string>

@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Conectar proveedores</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">Ajustes › Conexiones te permite conectar proveedores de modelos en tu servidor de OpenCode desde %1$s, y /connect en el redactor abre esta pantalla.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">En Ajustes › Conexiones puedes conectar proveedores de modelos en tu servidor de OpenCode desde tu %1$s, y /connect en el redactor abre esa sección.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Consulta los proveedores conectados y añade nuevos desde una lista con búsqueda.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Inicia sesión en tu navegador o guarda una clave API directamente en tu servidor de OpenCode.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Los nuevos proveedores aparecen en el selector de modelos justo después de conectarlos.</string>

@@ -120,7 +120,7 @@
     <string name="settings_connections_account_default">Per defecte</string>
     <string name="settings_connections_sign_in_footer">Obre %1$s al navegador. L\'inici de sessió es desa a %2$s.</string>
     <string name="settings_connections_save_key">Desa la clau</string>
-    <string name="settings_connections_key_footer">La clau s\'envia a %1$s i es desa allà, no a %2$s.</string>
+    <string name="settings_connections_key_footer">La clau s\'envia a %1$s i es desa allà, no en aquest %2$s.</string>
     <string name="settings_connections_computer_only">Connecta des de l\'ordinador</string>
     <string name="settings_connections_computer_only_methods_footer">Executa /connect a %1$s per fer servir %2$s.</string>
     <string name="settings_connections_computer_only_footer">Executa /connect a %1$s per connectar %2$s.</string>

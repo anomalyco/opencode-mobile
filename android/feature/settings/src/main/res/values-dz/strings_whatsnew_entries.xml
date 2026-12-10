@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">བྱིན་མི་ཚུ་མཐུད།</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">སྒྲིག་སྟངས་ཚུ་ › མཐུད་ལམ་ཚུ་ནང་ ཁྱོད་ཀྱིས་ %1$s ལས་ ཁྱོད་ཀྱི་ OpenCode སར་བར་གུ་ དཔེ་ཚད་བྱིན་མི་ཚུ་མཐུད་ཚུགས་ དེ་ལས་ འཕྲིན་དོན་འབྲི་ས་ནང་ /connect གིས་ འདི་ཁ་ཕྱེཝ་ཨིན།</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">སྒྲིག་སྟངས་ཚུ་ › མཐུད་ལམ་ཚུ་ནང་ ཁྱོད་ཀྱི་ %1$s ལས་ ཁྱོད་ཀྱི་ OpenCode སར་བར་གུ་ དཔེ་ཚད་བྱིན་མི་ཚུ་མཐུད་ཚུགསཔ་མ་ཚད་ འཕྲིན་དོན་འབྲི་ས་ནང་ /connect གིས་འདི་ཁ་ཕྱེཝ་ཨིན།</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">མཐུད་ཡོད་པའི་བྱིན་མི་ཚུ་བལྟ་ཞིནམ་ལས་ འཚོལ་ཞིབ་འབད་བཏུབ་པའི་ཐོ་ཡིག་ནང་ལས་ གསརཔ་ཚུ་ཁ་སྐོང་འབད།</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">ཁྱོད་ཀྱི་བརའུ་ཟར་ནང་ ནང་བསྐྱོད་འབད་ ཡང་ན་ ཁྱོད་ཀྱི་ OpenCode སར་བར་ནང་ ཐད་ཀར་དུ་ APIལྡེ་མིག་ཅིག་སྲུང་སྐྱོབས་འབད།</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">བྱིན་མི་གསརཔ་ཚུ་ མཐུད་ཚརཝ་ཅིག་ དཔེ་ཚད་གདམ་ས་ནང་ ཡང་སེལ་འབད་དེ་ཐོནམ་ཨིན།</string>

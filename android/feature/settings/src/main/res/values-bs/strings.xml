@@ -120,7 +120,7 @@
     <string name="settings_connections_account_default">Podrazumijevano</string>
     <string name="settings_connections_sign_in_footer">Otvara %1$s u tvom pregledniku. Prijava se čuva na %2$s.</string>
     <string name="settings_connections_save_key">Sačuvaj ključ</string>
-    <string name="settings_connections_key_footer">Ključ se šalje na %1$s i tamo se čuva, a ne na %2$s.</string>
+    <string name="settings_connections_key_footer">Ključ se šalje na %1$s i tamo sprema, a ne na ovaj %2$s.</string>
     <string name="settings_connections_computer_only">Poveži na svom računaru</string>
     <string name="settings_connections_computer_only_methods_footer">Pokreni /connect na %1$s da koristiš %2$s.</string>
     <string name="settings_connections_computer_only_footer">Pokreni /connect na %1$s da povežeš %2$s.</string>

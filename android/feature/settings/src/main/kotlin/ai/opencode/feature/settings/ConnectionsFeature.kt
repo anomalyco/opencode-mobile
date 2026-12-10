@@ -251,12 +251,8 @@ class ConnectionsFeature : Reducer<ConnectionsFeature.State, ConnectionsFeature.
                     try {
                         val client = dependency(OpenCodeClient)
                         client.completeIntegrationOAuth(server, signIn.integrationID, signIn.attempt.attemptID, code)
-                        // A pasted redirect URL finishes an `auto` sign-in on the server; its status says how it went.
-                        val status = if (isAuto) {
-                            NetworkRetry.policy.withValue(RetryPolicy.once) { poll(server, signIn, checksFirst = true) }
-                        } else {
-                            OpenCodeOAuthStatus.Complete
-                        }
+                        // The server takes a code even for a sign-in that already failed; its status says how it went.
+                        val status = NetworkRetry.policy.withValue(RetryPolicy.once) { poll(server, signIn, checksFirst = true) }
                         send(Action.ConnectFinished(signIn.integrationID, status))
                     } catch (error: OpenCodeClientError) {
                         send(Action.CodeSubmitFailed(signIn.integrationID, error.message))

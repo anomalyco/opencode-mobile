@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Pievienot pakalpojumu sniedzējus</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">Sadaļā Iestatījumi › Savienojumi vari pievienot modeļu pakalpojumu sniedzējus savā OpenCode serverī no %1$s, un ziņas ievadē to atver /connect.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Sadaļā Iestatījumi › Savienojumi vari pievienot modeļu pakalpojumu sniedzējus savā OpenCode serverī no %1$s, un /connect ziņas ievadē atver šo sadaļu.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Apskati pievienotos pakalpojumu sniedzējus un pievieno jaunus no saraksta ar meklēšanu.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Pieraksties pārlūkprogrammā vai saglabā API atslēgu tieši savā OpenCode serverī.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Jaunie pakalpojumu sniedzēji parādās modeļu izvēlnē uzreiz pēc pievienošanas.</string>

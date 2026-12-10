@@ -123,7 +123,7 @@
     <string name="settings_connections_account_default">Domyślny</string>
     <string name="settings_connections_sign_in_footer">Otwiera %1$s w przeglądarce. Dane logowania są zapisywane na %2$s.</string>
     <string name="settings_connections_save_key">Zapisz klucz</string>
-    <string name="settings_connections_key_footer">Klucz jest wysyłany do %1$s i tam zapisywany, a nie na %2$s.</string>
+    <string name="settings_connections_key_footer">Klucz jest wysyłany do %1$s i tam zapisywany. Ten %2$s go nie przechowuje.</string>
     <string name="settings_connections_computer_only">Połącz na komputerze</string>
     <string name="settings_connections_computer_only_methods_footer">Uruchom /connect na %1$s, aby korzystać z %2$s.</string>
     <string name="settings_connections_computer_only_footer">Uruchom /connect na %1$s, aby połączyć się z %2$s.</string>

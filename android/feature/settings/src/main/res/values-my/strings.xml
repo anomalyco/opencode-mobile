@@ -114,7 +114,7 @@
     <string name="settings_connections_account_default">မူရင်း</string>
     <string name="settings_connections_sign_in_footer">သင့်ဘရောက်ဇာတွင် %1$s ကို ဖွင့်ပါမည်။ အကောင့်ဝင်မှုကို %2$s တွင် သိမ်းဆည်းပါမည်။</string>
     <string name="settings_connections_save_key">သော့ သိမ်းဆည်းပါ</string>
-    <string name="settings_connections_key_footer">သော့ကို %1$s သို့ ပို့ပြီး ထိုနေရာတွင် သိမ်းဆည်းပါမည်။ %2$s တွင် မသိမ်းဆည်းပါ။</string>
+    <string name="settings_connections_key_footer">သော့ကို %1$s သို့ ပို့ပြီး ထိုနေရာတွင် သိမ်းဆည်းပါသည်။ ဤ%2$sတွင် မသိမ်းပါ။</string>
     <string name="settings_connections_computer_only">သင့်ကွန်ပျူတာတွင် ချိတ်ဆက်ပါ</string>
     <string name="settings_connections_computer_only_methods_footer">%2$s ကို သုံးရန် %1$s တွင် /connect ကို လုပ်ဆောင်ပါ။</string>
     <string name="settings_connections_computer_only_footer">%2$s ကို ချိတ်ဆက်ရန် %1$s တွင် /connect ကို လုပ်ဆောင်ပါ။</string>

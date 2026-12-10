@@ -114,7 +114,7 @@
     <string name="settings_connections_account_default">ค่าเริ่มต้น</string>
     <string name="settings_connections_sign_in_footer">เปิด %1$s ในเบราว์เซอร์ของคุณ การลงชื่อเข้าใช้จะถูกบันทึกไว้บน %2$s</string>
     <string name="settings_connections_save_key">บันทึกคีย์</string>
-    <string name="settings_connections_key_footer">คีย์จะถูกส่งและบันทึกไว้บน %1$s ไม่ใช่บน %2$s</string>
+    <string name="settings_connections_key_footer">คีย์จะถูกส่งไปยัง %1$s และบันทึกไว้ที่นั่น ไม่ใช่บน%2$sเครื่องนี้</string>
     <string name="settings_connections_computer_only">เชื่อมต่อบนคอมพิวเตอร์ของคุณ</string>
     <string name="settings_connections_computer_only_methods_footer">เรียกใช้ /connect บน %1$s เพื่อใช้ %2$s</string>
     <string name="settings_connections_computer_only_footer">เรียกใช้ /connect บน %1$s เพื่อเชื่อมต่อ %2$s</string>

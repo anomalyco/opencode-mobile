@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Połącz dostawców</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">Ustawienia › Połączenia pozwalają łączyć dostawców modeli na serwerze OpenCode z %1$s, a /connect w polu wiadomości otwiera tę sekcję.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">W sekcji Ustawienia › Połączenia możesz połączyć dostawców modeli na swoim serwerze OpenCode przez %1$s, a /connect w polu wiadomości otwiera ten ekran.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Zobacz połączonych dostawców i dodaj nowych z listy z wyszukiwaniem.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Zaloguj się w przeglądarce lub zapisz klucz API bezpośrednio na serwerze OpenCode.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Nowi dostawcy pojawiają się na liście wyboru modeli od razu po połączeniu.</string>

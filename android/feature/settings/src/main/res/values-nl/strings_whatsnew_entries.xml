@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Aanbieders verbinden</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">In Instellingen › Verbindingen verbind je vanuit %1$s modelaanbieders op je OpenCode-server, en met /connect in de berichtinvoer open je dit scherm.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Via Instellingen › Verbindingen verbind je vanaf je %1$s modelaanbieders op je OpenCode-server, en met /connect in de berichtinvoer open je dit scherm.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Bekijk verbonden aanbieders en voeg nieuwe toe uit een doorzoekbare lijst.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Meld je aan in je browser of sla een API-sleutel direct op je OpenCode-server op.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Nieuwe aanbieders verschijnen direct na het verbinden in de modelkiezer.</string>

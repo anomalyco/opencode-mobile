@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Pripojenie poskytovateľov</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">V časti Nastavenia › Pripojenia môžete z %1$s pripojiť poskytovateľov modelov na svojom serveri OpenCode a /connect v editore správ ju otvorí.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">V časti Nastavenia › Pripojenia môžete cez %1$s pripojiť poskytovateľov modelov na svojom serveri OpenCode a príkaz /connect v editore správ ju otvorí.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Pozrite si pripojených poskytovateľov a pridajte nových zo zoznamu s vyhľadávaním.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Prihláste sa v prehliadači alebo uložte API kľúč priamo na svoj server OpenCode.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Noví poskytovatelia sa do výberu modelu načítajú hneď po pripojení.</string>

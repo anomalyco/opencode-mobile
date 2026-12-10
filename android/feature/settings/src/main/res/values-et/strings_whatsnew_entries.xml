@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Ühenda pakkujaid</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">Jaotises Seaded › Ühendused saad ühendada oma OpenCode\'i serveri mudelipakkujaid %1$s kaudu ja sõnumiredaktoris avab selle /connect.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Jaotises Seaded › Ühendused saad oma OpenCode\'i serveris mudelipakkujaid ühendada otse seadmest (%1$s) ning sõnumiredaktoris avab selle /connect.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Vaata ühendatud pakkujaid ja lisa uusi otsinguga nimekirjast.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Logi brauseris sisse või salvesta API klahv otse oma OpenCode\'i serverisse.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Uued pakkujad ilmuvad mudelivalijasse kohe pärast ühendamist.</string>

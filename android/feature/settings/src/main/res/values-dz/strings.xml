@@ -114,7 +114,7 @@
     <string name="settings_connections_account_default">འཐུས་ཤོར</string>
     <string name="settings_connections_sign_in_footer">ཁྱོད་ཀྱི་བརའུ་ཟར་ནང་ %1$s ཁ་ཕྱེཝ་ཨིན། ནང་བསྐྱོད་འདི་ %2$s ནང་བསྲུངས་བཞགཔ་ཨིན།</string>
     <string name="settings_connections_save_key">ལྡེ་མིག་སྲུང་སྐྱོབས་འབད།</string>
-    <string name="settings_connections_key_footer">ལྡེ་མིག་འདི་ %1$s ལུ་བཏང་སྟེ་དེ་ནང་བསྲུངས་བཞགཔ་ཨིནམ་དང་ %2$s ནང་མེན།</string>
+    <string name="settings_connections_key_footer">ལྡེ་མིག་འདི་ %1$s ལུ་བཏང་སྟེ་དེ་ཁར་བསྲུང་བཞགཔ་ཨིན། %2$s འདི་གུ་མེན།</string>
     <string name="settings_connections_computer_only">ཁྱོད་ཀྱི་གློག་རིག་གུར་མཐུད།</string>
     <string name="settings_connections_computer_only_methods_footer">%2$s ལག་ལེན་འཐབ་ནིའི་དོན་ལུ་ %1$s གུར་ /connect གཡོག་བཀོལ།</string>
     <string name="settings_connections_computer_only_footer">%2$s མཐུད་ནིའི་དོན་ལུ་ %1$s གུར་ /connect གཡོག་བཀོལ།</string>

@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Пайваст кардани таъминкунандагон</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">Дар Танзимотҳо › Пайвастшавиҳо метавонед таъминкунандагони моделро дар сервери OpenCode-и худ аз %1$s пайваст кунед ва /connect дар майдони паём онро мекушояд.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Танзимотҳо › Пайвастшавиҳо имкон медиҳад, ки аз %1$s-и худ таъминкунандагони моделро дар сервери OpenCode-и шумо пайваст кунед, ва /connect дар майдони паём онро мекушояд.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Таъминкунандагони пайвастшударо бинед ва аз рӯйхати дорои ҷустуҷӯ таъминкунандагони навро илова кунед.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Дар браузер ворид шавед ё API калидро мустақиман дар сервери OpenCode-и худ захира кунед.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Таъминкунандагони нав фавран пас аз пайвастшавӣ дар рӯйхати интихоби модел пайдо мешаванд.</string>

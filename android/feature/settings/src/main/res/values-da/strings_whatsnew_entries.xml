@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Forbind udbydere</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">Under Indstillinger › Forbindelser kan du forbinde modeludbydere på din OpenCode-server fra %1$s, og /connect i skrivefeltet åbner siden.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Under Indstillinger › Forbindelser kan du forbinde modeludbydere på din OpenCode-server fra din %1$s, og /connect i skrivefeltet åbner siden.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Se forbundne udbydere og tilføj nye fra en søgbar liste.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Log ind i din browser eller gem en API-nøgle direkte på din OpenCode-server.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Nye udbydere vises i modelvælgeren, lige så snart de er forbundet.</string>

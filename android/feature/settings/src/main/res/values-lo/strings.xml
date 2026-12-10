@@ -114,7 +114,7 @@
     <string name="settings_connections_account_default">ຄ່າເລີ່ມຕົ້ນ</string>
     <string name="settings_connections_sign_in_footer">ເປີດ %1$s ໃນເບຣາວເຊີຂອງເຈົ້າ. ການເຂົ້າສູ່ລະບົບຈະຖືກບັນທຶກໄວ້ໃນ %2$s.</string>
     <string name="settings_connections_save_key">ບັນທຶກລະຫັດ</string>
-    <string name="settings_connections_key_footer">ລະຫັດຈະຖືກສົ່ງໄປຫາ %1$s ແລະບັນທຶກໄວ້ທີ່ນັ້ນ, ບໍ່ແມ່ນໃນ %2$s.</string>
+    <string name="settings_connections_key_footer">ລະຫັດຈະຖືກສົ່ງໄປຫາ %1$s ແລະບັນທຶກໄວ້ທີ່ນັ້ນ, ບໍ່ແມ່ນໃນ %2$s ນີ້.</string>
     <string name="settings_connections_computer_only">ເຊື່ອມຕໍ່ໃນຄອມພິວເຕີຂອງເຈົ້າ</string>
     <string name="settings_connections_computer_only_methods_footer">ແລ່ນ /connect ໃນ %1$s ເພື່ອໃຊ້ %2$s.</string>
     <string name="settings_connections_computer_only_footer">ແລ່ນ /connect ໃນ %1$s ເພື່ອເຊື່ອມຕໍ່ %2$s.</string>

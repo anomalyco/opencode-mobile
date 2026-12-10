@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Standard</string>
     <string name="settings_connections_sign_in_footer">Åpner %1$s i nettleseren din. Påloggingen lagres på %2$s.</string>
     <string name="settings_connections_save_key">Lagre nøkkel</string>
-    <string name="settings_connections_key_footer">Nøkkelen sendes til %1$s og lagres der, ikke på %2$s.</string>
+    <string name="settings_connections_key_footer">Nøkkelen sendes til %1$s og lagres der, ikke lokalt på %2$s.</string>
     <string name="settings_connections_computer_only">Koble til på datamaskinen din</string>
     <string name="settings_connections_computer_only_methods_footer">Kjør /connect på %1$s for å bruke %2$s.</string>
     <string name="settings_connections_computer_only_footer">Kjør /connect på %1$s for å koble til %2$s.</string>

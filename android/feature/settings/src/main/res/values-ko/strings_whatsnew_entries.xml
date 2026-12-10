@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">프로바이더 연결</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">설정 › 연결을 통해 %1$s에서 OpenCode 서버의 모델 프로바이더를 연결할 수 있고, 입력창에 /connect를 입력하면 바로 열려요.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">설정 › 연결을 통해 %1$s에서 OpenCode 서버의 모델 프로바이더를 연결할 수 있고, 입력창에 /connect를 입력해도 바로 열려요.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">연결된 프로바이더를 확인하고 검색 가능한 목록에서 새로 추가할 수 있어요.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">브라우저에서 로그인하거나 API 키를 OpenCode 서버에 바로 저장할 수 있어요.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">새 프로바이더를 연결하면 모델 선택 목록에 바로 반영돼요.</string>

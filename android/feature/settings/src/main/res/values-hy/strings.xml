@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Լռելյայն</string>
     <string name="settings_connections_sign_in_footer">Բացում է %1$s ձեր բրաուզերում։ Մուտքը պահվում է %2$s-ում։</string>
     <string name="settings_connections_save_key">Պահել բանալին</string>
-    <string name="settings_connections_key_footer">Բանալին ուղարկվում է %1$s-ին և պահվում այնտեղ, ոչ թե %2$s-ում։</string>
+    <string name="settings_connections_key_footer">Բանալին ուղարկվում է %1$s-ին և պահվում այնտեղ, ոչ թե այս %2$sում։</string>
     <string name="settings_connections_computer_only">Միացրեք ձեր համակարգչում</string>
     <string name="settings_connections_computer_only_methods_footer">Գործարկեք /connect հրամանը %1$s-ում՝ %2$s օգտագործելու համար։</string>
     <string name="settings_connections_computer_only_footer">Գործարկեք /connect հրամանը %1$s-ում՝ %2$s միացնելու համար։</string>

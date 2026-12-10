@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Σύνδεση παρόχων</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">Στις Ρυθμίσεις › Συνδέσεις μπορείτε να συνδέσετε παρόχους μοντέλων στον διακομιστή OpenCode σας από %1$s, ενώ το /connect στο πεδίο σύνταξης τις ανοίγει.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Στις Ρυθμίσεις › Συνδέσεις μπορείτε να συνδέσετε παρόχους μοντέλων στον διακομιστή σας του OpenCode από το %1$s σας, και το /connect στο πεδίο σύνταξης τις ανοίγει.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Δείτε τους συνδεδεμένους παρόχους και προσθέστε νέους από μια λίστα με αναζήτηση.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Συνδεθείτε μέσω του προγράμματος περιήγησής σας ή αποθηκεύστε ένα API κλειδί απευθείας στον διακομιστή OpenCode σας.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Οι νέοι πάροχοι εμφανίζονται στον επιλογέα μοντέλων αμέσως μετά τη σύνδεση.</string>

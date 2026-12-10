@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Standart</string>
     <string name="settings_connections_sign_in_footer">%1$s brauzerinizdə açılır. Giriş %2$s üzərində saxlanılır.</string>
     <string name="settings_connections_save_key">Açarı saxla</string>
-    <string name="settings_connections_key_footer">Açar %1$s üçün göndərilir və orada saxlanılır, %2$s üzərində deyil.</string>
+    <string name="settings_connections_key_footer">Açar %1$s üçün göndərilir və orada saxlanılır, bu %2$s üzərində deyil.</string>
     <string name="settings_connections_computer_only">Kompüterinizdə qoşun</string>
     <string name="settings_connections_computer_only_methods_footer">%2$s istifadə etmək üçün %1$s üzərində /connect əmrini işə salın.</string>
     <string name="settings_connections_computer_only_footer">%2$s qoşmaq üçün %1$s üzərində /connect əmrini işə salın.</string>

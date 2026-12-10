@@ -114,7 +114,7 @@
     <string name="settings_connections_account_default">기본값</string>
     <string name="settings_connections_sign_in_footer">브라우저에서 %1$s 페이지를 열어요. 로그인 정보는 %2$s에 저장돼요.</string>
     <string name="settings_connections_save_key">키 저장</string>
-    <string name="settings_connections_key_footer">키는 %1$s에 전송되어 저장되며, %2$s에는 저장되지 않아요.</string>
+    <string name="settings_connections_key_footer">키는 %1$s에 전송되어 저장되고, 이 %2$s에는 저장되지 않아요.</string>
     <string name="settings_connections_computer_only">컴퓨터에서 연결하세요</string>
     <string name="settings_connections_computer_only_methods_footer">%2$s 사용을 위해 %1$s에서 /connect를 실행하세요.</string>
     <string name="settings_connections_computer_only_footer">%2$s에 연결하려면 %1$s에서 /connect를 실행하세요.</string>

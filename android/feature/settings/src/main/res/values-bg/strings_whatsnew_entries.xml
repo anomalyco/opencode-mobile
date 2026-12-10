@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Свързване на доставчици</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">В Настройки › Връзки можете да свързвате доставчици на модели на вашия OpenCode сървър от %1$s, а /connect в редактора на съобщения отваря този екран.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">В Настройки › Връзки можете да свързвате доставчици на модели на вашия OpenCode сървър от %1$s, а /connect в редактора на съобщения отваря раздела.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Вижте свързаните доставчици и добавете нови от списък с търсене.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Влезте през браузъра си или запазете API ключ директно на вашия OpenCode сървър.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Новите доставчици се появяват в менюто за избор на модел веднага след свързване.</string>

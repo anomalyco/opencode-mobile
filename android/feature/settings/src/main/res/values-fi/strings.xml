@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Oletus</string>
     <string name="settings_connections_sign_in_footer">%1$s avataan selaimessa. Kirjautuminen tallennetaan kohteeseen %2$s.</string>
     <string name="settings_connections_save_key">Tallenna avain</string>
-    <string name="settings_connections_key_footer">Avain lähetetään kohteeseen %1$s ja tallennetaan sinne, ei kohteeseen %2$s.</string>
+    <string name="settings_connections_key_footer">Avain lähetetään kohteeseen %1$s ja tallennetaan sinne, eikä tämä %2$s tallenna sitä.</string>
     <string name="settings_connections_computer_only">Yhdistä tietokoneella</string>
     <string name="settings_connections_computer_only_methods_footer">Ota %2$s käyttöön suorittamalla /connect kohteessa %1$s.</string>
     <string name="settings_connections_computer_only_footer">Yhdistä %2$s suorittamalla /connect kohteessa %1$s.</string>

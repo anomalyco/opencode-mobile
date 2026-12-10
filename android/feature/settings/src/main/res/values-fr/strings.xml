@@ -120,7 +120,7 @@
     <string name="settings_connections_account_default">Par défaut</string>
     <string name="settings_connections_sign_in_footer">Ouvre %1$s dans votre navigateur. La connexion est enregistrée sur %2$s.</string>
     <string name="settings_connections_save_key">Enregistrer la clé</string>
-    <string name="settings_connections_key_footer">La clé est envoyée à %1$s et y est enregistrée, pas sur %2$s.</string>
+    <string name="settings_connections_key_footer">La clé est envoyée à %1$s et y est enregistrée, pas sur votre %2$s.</string>
     <string name="settings_connections_computer_only">Connecter sur votre ordinateur</string>
     <string name="settings_connections_computer_only_methods_footer">Exécutez /connect sur %1$s pour utiliser %2$s.</string>
     <string name="settings_connections_computer_only_footer">Exécutez /connect sur %1$s pour connecter %2$s.</string>

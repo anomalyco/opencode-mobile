@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Standard</string>
     <string name="settings_connections_sign_in_footer">Öffnet %1$s in deinem Browser. Die Anmeldung wird auf %2$s gespeichert.</string>
     <string name="settings_connections_save_key">Schlüssel speichern</string>
-    <string name="settings_connections_key_footer">Der Schlüssel wird an %1$s gesendet und dort gespeichert, nicht auf %2$s.</string>
+    <string name="settings_connections_key_footer">Der Schlüssel wird an %1$s gesendet und dort gespeichert, nicht auf diesem %2$s.</string>
     <string name="settings_connections_computer_only">Auf deinem Computer verbinden</string>
     <string name="settings_connections_computer_only_methods_footer">Führe /connect auf %1$s aus, um %2$s zu verwenden.</string>
     <string name="settings_connections_computer_only_footer">Führe /connect auf %1$s aus, um %2$s zu verbinden.</string>

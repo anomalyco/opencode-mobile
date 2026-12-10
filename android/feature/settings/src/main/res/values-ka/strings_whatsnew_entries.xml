@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">პროვაიდერების დაკავშირება</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">პარამეტრები › კავშირები საშუალებას გაძლევთ, %1$s-დან დააკავშიროთ მოდელის პროვაიდერები თქვენს OpenCode სერვერზე, ხოლო შეტყობინების რედაქტორში /connect მას ხსნის.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">პარამეტრები › კავშირები საშუალებას გაძლევთ, თქვენს OpenCode სერვერზე მოდელის პროვაიდერები თქვენი %1$s-დან დააკავშიროთ, ხოლო შეტყობინების რედაქტორში /connect მას ხსნის.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">ნახეთ დაკავშირებული პროვაიდერები და დაამატეთ ახლები საძიებო სიიდან.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">შედით ბრაუზერში ან შეინახეთ API გასაღები პირდაპირ თქვენს OpenCode სერვერზე.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">ახალი პროვაიდერები დაკავშირებისთანავე აისახება მოდელის ამრჩევში.</string>

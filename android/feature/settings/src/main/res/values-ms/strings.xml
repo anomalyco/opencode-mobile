@@ -114,7 +114,7 @@
     <string name="settings_connections_account_default">Lalai</string>
     <string name="settings_connections_sign_in_footer">Membuka %1$s dalam pelayar anda. Log masuk disimpan pada %2$s.</string>
     <string name="settings_connections_save_key">Simpan kunci</string>
-    <string name="settings_connections_key_footer">Kunci dihantar ke %1$s dan disimpan di sana, bukan pada %2$s.</string>
+    <string name="settings_connections_key_footer">Kunci dihantar ke %1$s dan disimpan di sana, bukan pada %2$s ini.</string>
     <string name="settings_connections_computer_only">Sambung pada komputer anda</string>
     <string name="settings_connections_computer_only_methods_footer">Jalankan /connect pada %1$s untuk menggunakan %2$s.</string>
     <string name="settings_connections_computer_only_footer">Jalankan /connect pada %1$s untuk menyambungkan %2$s.</string>

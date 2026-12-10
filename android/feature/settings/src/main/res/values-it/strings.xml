@@ -120,7 +120,7 @@
     <string name="settings_connections_account_default">Predefinito</string>
     <string name="settings_connections_sign_in_footer">Apre %1$s nel browser. L\'accesso viene salvato su %2$s.</string>
     <string name="settings_connections_save_key">Salva chiave</string>
-    <string name="settings_connections_key_footer">La chiave viene inviata a %1$s e salvata lì, non su %2$s.</string>
+    <string name="settings_connections_key_footer">La chiave viene inviata a %1$s e salvata lì, non su questo %2$s.</string>
     <string name="settings_connections_computer_only">Connetti sul computer</string>
     <string name="settings_connections_computer_only_methods_footer">Esegui /connect su %1$s per usare %2$s.</string>
     <string name="settings_connections_computer_only_footer">Esegui /connect su %1$s per connettere %2$s.</string>

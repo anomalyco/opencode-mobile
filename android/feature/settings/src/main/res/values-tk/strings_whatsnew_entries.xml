@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Üpjün edijileri birikdiriň</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">Sazlamalar › Baglanyşyklar bölüminde %1$s arkaly OpenCode serweriňizdäki model üpjün edijilerini birikdirip bilersiňiz, habar ýazmak meýdanyndaky /connect bolsa ony açýar.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">Sazlamalar › Baglanyşyklar bölüminde %1$s arkaly OpenCode serweriňizde model üpjün edijilerini birikdirip bilersiňiz, habar ýazmak meýdançasyndaky /connect bolsa ony açýar.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Birikdirilen üpjün edijileri görüň we gözläp bolýan sanawdan täzelerini goşuň.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Brauzeriňiz arkaly giriň ýa-da API açaryny göni OpenCode serweriňizde saklaň.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Täze üpjün edijiler birikdirilen badyna model saýlaýjyda täzelenip peýda bolýar.</string>

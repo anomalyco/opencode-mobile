@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">Подключение провайдеров</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">В «Настройки › Подключения» можно подключать провайдеров моделей на вашем сервере OpenCode через %1$s, а /connect в поле ввода открывает этот раздел.</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">В разделе «Настройки › Подключения» можно подключать провайдеров моделей на вашем сервере OpenCode через %1$s, а команда /connect в поле ввода открывает этот раздел.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">Просматривайте подключённых провайдеров и добавляйте новых из списка с поиском.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">Входите через браузер или сохраняйте ключ API напрямую на ваш сервер OpenCode.</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">Новые провайдеры появляются при выборе модели сразу после подключения.</string>

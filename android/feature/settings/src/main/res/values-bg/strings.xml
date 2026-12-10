@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">По подразбиране</string>
     <string name="settings_connections_sign_in_footer">Отваря %1$s в браузъра ви. Данните за вход се запазват на %2$s.</string>
     <string name="settings_connections_save_key">Запазване на ключа</string>
-    <string name="settings_connections_key_footer">Ключът се изпраща до %1$s и се запазва там, а не на %2$s.</string>
+    <string name="settings_connections_key_footer">Ключът се изпраща до %1$s и се запазва там, а не на този %2$s.</string>
     <string name="settings_connections_computer_only">Свържете на компютъра си</string>
     <string name="settings_connections_computer_only_methods_footer">Изпълнете /connect на %1$s, за да използвате %2$s.</string>
     <string name="settings_connections_computer_only_footer">Изпълнете /connect на %1$s, за да свържете %2$s.</string>

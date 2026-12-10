@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">เชื่อมต่อผู้ให้บริการ</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">การตั้งค่า › การเชื่อมต่อ ช่วยให้คุณเชื่อมต่อผู้ให้บริการโมเดลบนเซิร์ฟเวอร์ OpenCode ได้จาก %1$s และเปิดได้ด้วย /connect ในช่องเขียนข้อความ</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">การตั้งค่า › การเชื่อมต่อ ให้คุณเชื่อมต่อผู้ให้บริการโมเดลบนเซิร์ฟเวอร์ OpenCode ได้จาก %1$s ของคุณ และใช้ /connect ในช่องเขียนข้อความเพื่อเปิดหน้านี้ได้</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">ดูผู้ให้บริการที่เชื่อมต่อแล้วและเพิ่มผู้ให้บริการใหม่จากรายการที่ค้นหาได้</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">ลงชื่อเข้าใช้ในเบราว์เซอร์ หรือบันทึกคีย์ API ไปยังเซิร์ฟเวอร์ OpenCode โดยตรง</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">ผู้ให้บริการใหม่จะรีเฟรชแสดงในตัวเลือกโมเดลทันทีหลังเชื่อมต่อ</string>

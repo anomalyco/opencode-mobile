@@ -123,7 +123,7 @@
     <string name="settings_connections_account_default">Predvolené</string>
     <string name="settings_connections_sign_in_footer">Otvorí %1$s v prehliadači. Prihlásenie sa uloží na %2$s.</string>
     <string name="settings_connections_save_key">Uložiť kľúč</string>
-    <string name="settings_connections_key_footer">Kľúč sa odošle na %1$s a uloží sa tam, nie na %2$s.</string>
+    <string name="settings_connections_key_footer">Kľúč sa odošle na %1$s a uloží sa tam, nie na tento %2$s.</string>
     <string name="settings_connections_computer_only">Pripojiť na počítači</string>
     <string name="settings_connections_computer_only_methods_footer">Spustite /connect na %1$s, ak chcete použiť %2$s.</string>
     <string name="settings_connections_computer_only_footer">Spustite /connect na %1$s, ak chcete pripojiť %2$s.</string>

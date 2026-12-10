@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">E paracaktuar</string>
     <string name="settings_connections_sign_in_footer">Hap %1$s në shfletuesin tënd. Hyrja ruhet në %2$s.</string>
     <string name="settings_connections_save_key">Ruaj tastin</string>
-    <string name="settings_connections_key_footer">Tasti dërgohet te %1$s dhe ruhet atje, jo në %2$s.</string>
+    <string name="settings_connections_key_footer">Tasti dërgohet te %1$s dhe ruhet atje, jo në këtë %2$s.</string>
     <string name="settings_connections_computer_only">Lidhu në kompjuterin tënd</string>
     <string name="settings_connections_computer_only_methods_footer">Ekzekuto /connect në %1$s për të përdorur %2$s.</string>
     <string name="settings_connections_computer_only_footer">Ekzekuto /connect në %1$s për të lidhur %2$s.</string>

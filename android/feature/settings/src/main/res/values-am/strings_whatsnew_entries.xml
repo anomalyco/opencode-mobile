@@ -916,7 +916,7 @@
 
     <!-- 2026-12-10-01-connect-providers -->
     <string name="settings_whatsnew_entry_connect_providers_title">አቅራቢዎችን አገናኝ</string>
-    <string name="settings_whatsnew_entry_connect_providers_summary">ቅንብሮች › ግንኙነቶች በOpenCode አገልጋይዎ ላይ የሞዴል አቅራቢዎችን ከ%1$s እንዲያገናኙ ያስችልዎታል፤ በመልዕክት መጻፊያው ውስጥ /connect መጻፍም ይከፍተዋል።</string>
+    <string name="settings_whatsnew_entry_connect_providers_summary">ቅንብሮች › ግንኙነቶች ከእርስዎ %1$s ሆነው በOpenCode አገልጋይዎ ላይ የሞዴል አቅራቢዎችን እንዲያገናኙ ያስችልዎታል፤ በመልዕክት መጻፊያው ውስጥ /connect መጻፍም ይከፍተዋል።</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_1">የተገናኙ አቅራቢዎችን ይመልከቱ እና ፍለጋ ካለው ዝርዝር ውስጥ አዲሶችን ያክሉ።</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_2">በአሳሽዎ ውስጥ ይግቡ ወይም API ቁልፍን በቀጥታ በOpenCode አገልጋይዎ ላይ ያስቀምጡ።</string>
     <string name="settings_whatsnew_entry_connect_providers_detail_3">አዲስ አቅራቢዎች እንደተገናኙ ወዲያውኑ በሞዴል መምረጫው ውስጥ ታድሰው ይታያሉ።</string>

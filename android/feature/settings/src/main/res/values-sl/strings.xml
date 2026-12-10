@@ -123,7 +123,7 @@
     <string name="settings_connections_account_default">Privzeto</string>
     <string name="settings_connections_sign_in_footer">Odpre %1$s v brskalniku. Prijava se shrani na %2$s.</string>
     <string name="settings_connections_save_key">Shrani ključ</string>
-    <string name="settings_connections_key_footer">Ključ se pošlje na %1$s in shrani tam, ne na %2$s.</string>
+    <string name="settings_connections_key_footer">Ključ se pošlje na %1$s in tam shrani, ta %2$s pa ga ne hrani.</string>
     <string name="settings_connections_computer_only">Povežite na svojem računalniku</string>
     <string name="settings_connections_computer_only_methods_footer">Zaženite /connect na %1$s, da uporabite %2$s.</string>
     <string name="settings_connections_computer_only_footer">Zaženite /connect na %1$s, da povežete %2$s.</string>

@@ -114,7 +114,7 @@
     <string name="settings_connections_account_default">デフォルト</string>
     <string name="settings_connections_sign_in_footer">ブラウザーで%1$sを開きます。サインイン情報は%2$sに保存されます。</string>
     <string name="settings_connections_save_key">キーを保存</string>
-    <string name="settings_connections_key_footer">キーは%1$sに送信して保存され、%2$sには保存されません。</string>
+    <string name="settings_connections_key_footer">キーは%1$sに送信されて保存されます。この%2$sには保存されません。</string>
     <string name="settings_connections_computer_only">コンピューターで接続</string>
     <string name="settings_connections_computer_only_methods_footer">%2$sを使用するには、%1$sで /connect を実行してください。</string>
     <string name="settings_connections_computer_only_footer">%2$sを接続するには、%1$sで /connect を実行してください。</string>

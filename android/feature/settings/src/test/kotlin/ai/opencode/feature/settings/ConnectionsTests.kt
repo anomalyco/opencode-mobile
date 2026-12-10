@@ -215,10 +215,12 @@ class ConnectionsTests {
         )
         val signIn = SignIn(integrationID = "openai", methodID = "chatgpt-token-sharing", attempt = attempt)
         val initial = State(server, integrations = listOf(openAI), selectedProviderID = "openai", connecting = chatGPT, signIn = signIn)
+        var rejects = true
         val store = TestStore(initial, ConnectionsFeature(), this) {
             this[HapticsClient] = HapticsRecorder().client
             this[OpenCodeClient] = OpenCodeClient.testValue.copy(
-                completeIntegrationOAuth = { _, _, _, _ -> throw OpenCodeClientError("Invalid code") },
+                completeIntegrationOAuth = { _, _, _, _ -> if (rejects) throw OpenCodeClientError("Invalid code") },
+                integrationOAuthStatus = { _, _, _ -> OpenCodeOAuthStatus.Failed("Invalid code") },
             )
         }
 
@@ -226,7 +228,13 @@ class ConnectionsTests {
         store.receive(Action.CodeSubmitFailed(integrationID = "openai", message = "Invalid code")) {
             it.copy(isSubmittingCode = false, failure = Failure(integrationID = "openai", message = "Invalid code"))
         }
-        store.finish()
         assertEquals(signIn, store.state.signIn)
+
+        rejects = false
+        store.send(Action.CodeSubmitted("good-code")) { it.copy(isSubmittingCode = true, failure = null) }
+        store.receive(Action.ConnectFinished(integrationID = "openai", status = OpenCodeOAuthStatus.Failed("Invalid code"))) {
+            it.copy(connecting = null, signIn = null, isSubmittingCode = false, failure = Failure(integrationID = "openai", message = "Invalid code"))
+        }
+        store.finish()
     }
 }

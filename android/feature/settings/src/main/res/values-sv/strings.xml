@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Standard</string>
     <string name="settings_connections_sign_in_footer">Öppnar %1$s i din webbläsare. Inloggningen sparas på %2$s.</string>
     <string name="settings_connections_save_key">Spara nyckel</string>
-    <string name="settings_connections_key_footer">Nyckeln skickas till %1$s och sparas där, inte på %2$s.</string>
+    <string name="settings_connections_key_footer">Nyckeln skickas till %1$s och sparas där, inte på denna %2$s.</string>
     <string name="settings_connections_computer_only">Anslut på din dator</string>
     <string name="settings_connections_computer_only_methods_footer">Kör /connect på %1$s för att använda %2$s.</string>
     <string name="settings_connections_computer_only_footer">Kör /connect på %1$s för att ansluta %2$s.</string>

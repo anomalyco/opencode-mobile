@@ -117,7 +117,7 @@
     <string name="settings_connections_account_default">Forsett</string>
     <string name="settings_connections_sign_in_footer">Opnar %1$s í kaganum. Innritanin verður goymd á %2$s.</string>
     <string name="settings_connections_save_key">Goym lykil</string>
-    <string name="settings_connections_key_footer">Lykilin verður sendur til %1$s og goymdur har, ikki á %2$s.</string>
+    <string name="settings_connections_key_footer">Lykilin verður sendur til %1$s og goymdur har, ikki á hesi %2$s.</string>
     <string name="settings_connections_computer_only">Set samband á telduni hjá tær</string>
     <string name="settings_connections_computer_only_methods_footer">Koyr /connect á %1$s fyri at brúka %2$s.</string>
     <string name="settings_connections_computer_only_footer">Koyr /connect á %1$s fyri at tengja %2$s.</string>
