@@ -434,6 +434,9 @@ data class DrawerListModel(
                     for (row in history) {
                         groups[row.groupID]?.add(row)
                     }
+                    if (groups.values.any { it.isNotEmpty() }) {
+                        recentItems += header(DrawerSectionHeaderKind.Recents, follows = true)
+                    }
                     for ((groupID, group) in groups) {
                         if (group.isEmpty()) continue
                         recentItems += DrawerListItem.ProjectHeader(groupID)

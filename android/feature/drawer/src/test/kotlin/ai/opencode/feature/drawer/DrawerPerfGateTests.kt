@@ -256,7 +256,7 @@ class DrawerPerfGateTests {
         val grouped = flat.copy(grouping = SessionListGrouping.Project)
         assertEquals(
             "A project two servers share is a group on each",
-            listOf("project-$otherID|pa", "session-r4", "session-r2", "project-pa", "session-a3", "session-a1"),
+            listOf("header-Recents", "project-$otherID|pa", "session-r4", "session-r2", "project-pa", "session-a3", "session-a1"),
             sessionKeys(build(state, grouped)),
         )
         assertEquals(
@@ -281,12 +281,12 @@ class DrawerPerfGateTests {
         val grouped = build(state, options)
         assertEquals(
             "Projects by their newest session, three sessions each; with older pages unread, each offers its own list",
-            listOf("header-Pinned", "session-a2", "project-pb", "session-b1", "session-b0", "show-all-pb", "project-pa", "session-a5", "session-a4", "session-a3", "show-all-pa"),
+            listOf("header-Pinned", "session-a2", "header-Recents", "project-pb", "session-b1", "session-b0", "show-all-pb", "project-pa", "session-a5", "session-a4", "session-a3", "show-all-pa"),
             sessionKeys(grouped),
         )
         assertEquals(
             "Opening a project's newest session leaves the project where it was",
-            listOf("header-Pinned", "session-a2", "header-Open", "session-b1", "project-pb", "session-b0", "show-all-pb", "project-pa", "session-a5", "session-a4", "session-a3", "show-all-pa"),
+            listOf("header-Pinned", "session-a2", "header-Open", "session-b1", "header-Recents", "project-pb", "session-b0", "show-all-pb", "project-pa", "session-a5", "session-a4", "session-a3", "show-all-pa"),
             sessionKeys(build(state.copy(openSessionKeys = keys("b1")), options)),
         )
         assertTrue(grouped.rows.getValue("a5").grouped)
