@@ -219,6 +219,7 @@ class MarkdownStreamTests {
             "**Bold heading:** details" to "**Bold heading:** details",
             "***both" to "***both***",
             "~~gone" to "~~gone~~",
+            "the most recent ~20 transcripts and more" to "the most recent ~20 transcripts and more",
             "snake_case_name" to "snake_case_name",
             "costs \$5 and **x" to "costs \$5 and **x**",
             "`a` and `b" to "`a` and `b`",

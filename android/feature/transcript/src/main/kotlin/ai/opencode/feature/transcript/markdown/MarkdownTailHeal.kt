@@ -204,7 +204,7 @@ object MarkdownTailHeal {
                     !(isSingleStar && isAlnum(prev) && !wordHadEm)
                 val canClose = !isSpace(prev) && !(isUnderscore && isAlnum(next))
                 if (c == '*' && (run >= 2 || canOpen)) wordHadEm = true
-                if (c == '~' && run > 2) {
+                if (c == '~' && run != 2) {
                     i += run
                     continue
                 }

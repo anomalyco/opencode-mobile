@@ -207,7 +207,7 @@ nonisolated enum MarkdownTailHeal {
           && !(isSingleStar && isAlnum(prev) && !wordHadEm)
         let canClose = !isSpace(prev) && !(isUnderscore && isAlnum(next))
         if c == 0x2A, run >= 2 || canOpen { wordHadEm = true }
-        if c == 0x7E, run > 2 {
+        if c == 0x7E, run != 2 {
           i += run
           continue
         }

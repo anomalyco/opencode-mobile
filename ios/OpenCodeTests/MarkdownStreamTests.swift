@@ -215,6 +215,7 @@ struct MarkdownStreamTests {
     ("**Bold heading:** details", "**Bold heading:** details"),
     ("***both", "***both***"),
     ("~~gone", "~~gone~~"),
+    ("the most recent ~20 transcripts and more", "the most recent ~20 transcripts and more"),
     ("snake_case_name", "snake_case_name"),
     ("costs $5 and **x", "costs $5 and **x**"),
     ("`a` and `b", "`a` and `b`"),

@@ -136,6 +136,20 @@ class MarkdownBlockTests {
         assertEquals(listOf(InlineRun(source)), text.runs)
     }
 
+    @Test fun loneTildesStayLiteralWhileDoubleTildesStrike() {
+        for (source in listOf("~102.9M XRP (~€135M), ~31,890 ETH", "3~5 or 30~60%")) {
+            val parsed = InlineMarkdownParser.parse(source)
+            assertEquals(source, parsed.text)
+            assertTrue(parsed.runs.none { it.strikethrough })
+        }
+        val mixed = InlineMarkdownParser.parse("~hi~ and ~~bye~~")
+        assertEquals("~hi~ and bye", mixed.text)
+        assertEquals(
+            listOf(InlineRun("~hi~ and "), InlineRun("bye", strikethrough = true)),
+            mixed.runs,
+        )
+    }
+
     @Test fun inlineReuseMatchesFreshParsingAtEveryStreamingBoundary() {
         val cache = OpenCodeMarkdownBlock.InlineCache()
         var previous = emptyList<OpenCodeMarkdownBlock>()
