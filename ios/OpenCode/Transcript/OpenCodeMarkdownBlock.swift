@@ -281,7 +281,9 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
     from text: String,
     inlineCache: InlineCache? = InlineCache.shared,
     reusing previous: [OpenCodeMarkdownBlock] = [],
-    nativeMermaid: Bool? = nil
+    nativeMermaid: Bool? = nil,
+    filePreview: FilePreviewBudget? = nil,
+    isCancelled: () -> Bool = { false }
   ) -> [OpenCodeMarkdownBlock] {
     var resolvedNativeMermaid = nativeMermaid
     // The previous row already owns these values. No growing code cache or
@@ -297,14 +299,17 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
     var seenFiles = Set<String>()
     let segments = codeFenceSegments(in: text)
     for (index, segment) in segments.enumerated() {
+      if isCancelled() { return [] }
       if index.isMultiple(of: 2) {
-        let items: [InlineCache.SegmentItem] = if index + 1 < segments.count, let inlineCache {
+        let items: [InlineCache.SegmentItem] = if filePreview == nil, index + 1 < segments.count, let inlineCache {
           inlineCache.parseCompletedSegment(segment)
         } else {
-          parseTextSegment(from: segment, cache: inlineCache)
+          parseTextSegment(from: segment, cache: inlineCache, filePreview: filePreview, isCancelled: isCancelled)
         }
+        if filePreview?.exceeded == true { return [] }
         appendSegmentItems(items, into: &blocks, seenFiles: &seenFiles)
       } else {
+        if filePreview?.allowsBlock(segment) == false { return [] }
         let (language, code) = fence(segment)
         guard !code.isEmpty else { continue }
         if language?.lowercased() == "mermaid" {
@@ -433,7 +438,9 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
 
   static func parseTextSegment(
     from segment: String,
-    cache: InlineCache?
+    cache: InlineCache?,
+    filePreview: FilePreviewBudget? = nil,
+    isCancelled: () -> Bool = { false }
   ) -> [InlineCache.SegmentItem] {
     var items: [InlineCache.SegmentItem] = []
     var paragraph: [String] = []
@@ -447,7 +454,7 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
       var text = paragraph.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
       paragraph.removeAll()
       defer { listMarker = nil }
-      guard !text.isEmpty else { return }
+      guard !text.isEmpty, filePreview?.allowsBlock(text) != false else { return }
       // A task item (`- [ ] ...`, `- [~] ...`, `- [x] ...`) takes its box as the marker.
       if listMarker == "•", let box = OpenCodeMarkdownBlock.taskMarkers.first(where: { text.lowercased().hasPrefix($0 + " ") }) {
         listMarker = box
@@ -467,6 +474,7 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
     let lines = segment.split(separator: "\n", omittingEmptySubsequences: false)
     var index = 0
     while index < lines.count {
+      if isCancelled() || filePreview?.exceeded == true { return [] }
       let trimmed = lines[index].trimmingCharacters(in: .whitespaces)
 
       // Blank lines end the current paragraph so real paragraph gaps render.
@@ -479,6 +487,7 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
       if trimmed.hasPrefix("$$") || trimmed.hasPrefix("\\["),
          let math = MathSyntax.display(in: lines, at: index) {
         flushParagraph()
+        if filePreview?.allowsBlock(math.raw) == false { return [] }
         items.append(.block(.math(MathBlock(source: math.source, raw: math.raw)), cardFiles: []))
         index = math.end
         continue
@@ -506,7 +515,9 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
           quote.append(String(content))
           index += 1
         }
-        let parsed = inlineEntry(quote.joined(separator: "\n"), cache: cache)
+        let text = quote.joined(separator: "\n")
+        if filePreview?.allowsBlock(text) == false { return [] }
+        let parsed = inlineEntry(text, cache: cache)
         items.append(.block(.blockquote(parsed.attributed), cardFiles: parsed.cardFiles))
         continue
       }
@@ -539,17 +550,20 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
       // Anything but an item or its indented continuation ends the list.
       if lines[index].first != " ", lines[index].first != "\t" { listIndents.removeAll() }
 
-      if trimmed.hasPrefix("|"),
+      if (filePreview != nil ? trimmed.contains("|") : trimmed.hasPrefix("|")),
          index + 1 < lines.count,
-         isTableSeparator(lines[index + 1].trimmingCharacters(in: .whitespaces)) {
+         isTableSeparator(lines[index + 1].trimmingCharacters(in: .whitespaces),
+                          fileHeader: filePreview == nil ? nil : trimmed) {
         flushParagraph()
+        if filePreview?.exceeded == true { return [] }
         var tableCardFiles: [AgentFileReference] = []
         let header = tableCells(trimmed, cache: cache, cardFiles: &tableCardFiles)
         var rows: [[AttributedString]] = []
         var next = index + 2
         while next < lines.count {
+          if isCancelled() { return [] }
           let rowLine = lines[next].trimmingCharacters(in: .whitespaces)
-          guard rowLine.hasPrefix("|") else { break }
+          guard filePreview != nil ? rowLine.contains("|") : rowLine.hasPrefix("|") else { break }
           rows.append(tableCells(rowLine, cache: cache, cardFiles: &tableCardFiles))
           next += 1
         }
@@ -587,7 +601,17 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
     return marks.count >= 3 && marks.allSatisfy { $0 == mark }
   }
 
-  private static func isTableSeparator(_ line: String) -> Bool {
+  private static func isTableSeparator(_ line: String, fileHeader: String?) -> Bool {
+    if let fileHeader {
+      guard line.contains("|"), line.allSatisfy({ "|-: \t".contains($0) }) else { return false }
+      let delimiters = splitTableCells(line)
+      return delimiters.count == splitTableCells(fileHeader).count && delimiters.allSatisfy { cell in
+        var marks = cell[...]
+        if marks.first == ":" { marks = marks.dropFirst() }
+        if marks.last == ":" { marks = marks.dropLast() }
+        return !marks.isEmpty && marks.allSatisfy { $0 == "-" }
+      }
+    }
     guard line.hasPrefix("|"), line.contains("-") else { return false }
     return line.allSatisfy { "|-: ".contains($0) }
   }

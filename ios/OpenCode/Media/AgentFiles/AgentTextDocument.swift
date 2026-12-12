@@ -15,10 +15,16 @@ nonisolated struct AgentTextDocument: Equatable, Sendable {
   /// The line a `path:42` reference pointed at, when it exists.
   let focusLine: Int?
   let focusUTF16Range: NSRange?
+  private let isMarkdown: Bool
   private let attributedBox: AttributedBox?
 
   var attributedText: NSAttributedString? { attributedBox?.value }
   var usesLazyTextView: Bool { lines.isEmpty }
+
+  var scrollFocusRange: NSRange? {
+    guard let focusUTF16Range, isMarkdown || focusUTF16Range.location <= Self.maxHighlightedCharacters else { return nil }
+    return focusUTF16Range
+  }
 
   static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
 
@@ -41,8 +47,26 @@ nonisolated struct AgentTextDocument: Equatable, Sendable {
 
   init(source: String, fileName: String, focusLine: Int?) {
     let language = AttachmentFileType.fileExtension(fileName)
+    let isMarkdown = Self.markdownExtensions.contains(language)
+    self.isMarkdown = isMarkdown
+    // Markdown source needs no highlighting. Split plain rows directly so a
+    // report can keep its gutter and jump to any line without TextKit layout.
+    if isMarkdown, source.utf8.count <= AgentFileLoader.maxHighlightedBytes {
+      let scan = PastedTextSummary.scan(source.utf8)
+      if scan.lineCount <= 20_000, scan.longestLineBytes <= Self.maxParagraphBytes {
+        var rows = source.split(separator: "\n", omittingEmptySubsequences: false)
+        if rows.count > 1, rows.last?.isEmpty == true { rows.removeLast() }
+        lines = rows.map { AttributedString(String($0)) }
+        lineCount = rows.count
+        self.focusLine = focusLine.flatMap { $0 > 0 && $0 <= rows.count ? $0 : nil }
+        text = ""
+        focusUTF16Range = nil
+        attributedBox = nil
+        return
+      }
+    }
     let formatted = Self.formatSource(source, language: language)
-    let scan = PastedTextSummary.scan(formatted.utf8)
+    let scan = PastedTextSummary.scan(isMarkdown ? source.utf8 : formatted.utf8)
     let clampedFocus = focusLine.flatMap { (1...max(scan.lineCount, 1)).contains($0) ? $0 : nil }
     self.lineCount = scan.lineCount
     self.focusLine = clampedFocus
@@ -59,7 +83,16 @@ nonisolated struct AgentTextDocument: Equatable, Sendable {
       self.attributedBox = nil
     } else {
       self.lines = []
-      let focusRange = clampedFocus.flatMap { Self.focusRange(in: formatted, line: $0) }
+      let focusRange = clampedFocus.flatMap { line -> NSRange? in
+        // A soft fold inserted for TextKit must not advance the source line number.
+        guard isMarkdown, formatted.utf8.count != source.utf8.count else {
+          return Self.focusRange(in: formatted, line: line)
+        }
+        guard let original = Self.focusRange(in: source, line: line), let range = Range(original, in: source) else { return nil }
+        let prefix = Self.foldLongLines(String(source[..<range.lowerBound]), maxLineBytes: Self.maxParagraphBytes)
+        let target = Self.foldLongLines(String(source[range]), maxLineBytes: Self.maxParagraphBytes)
+        return NSRange(location: prefix.utf16.count, length: target.utf16.count)
+      }
       self.focusUTF16Range = focusRange
       let needsHighlighting = !Self.proseExtensions.contains(language)
       if needsHighlighting || focusRange != nil {
@@ -90,6 +123,7 @@ nonisolated struct AgentTextDocument: Equatable, Sendable {
   /// Plain lines, never highlighted, split from the string itself when small
   /// or backed by lazy TextKit 2 storage when large.
   init(plainText source: String) {
+    isMarkdown = false
     let formatted = Self.foldLongLines(source, maxLineBytes: Self.maxParagraphBytes)
     let scan = PastedTextSummary.scan(formatted.utf8)
     self.lineCount = scan.lineCount

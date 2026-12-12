@@ -156,7 +156,9 @@ nonisolated struct ViewerFile: Equatable, Sendable {
     // shown, a changed file replaces it, a 404 says Not found, and an offline
     // failure keeps the copy.
     if confirmedSize == nil, let copy = activeFile.cachedCopy(server: server) {
-      update(.ready(await activeFile.content(at: copy), localURL: copy))
+      let cached = await activeFile.content(at: copy, update: update)
+      try Task.checkCancellation()
+      update(.ready(cached, localURL: copy))
       let before = Self.modified(copy)
       let url: URL
       do {
@@ -170,7 +172,11 @@ nonisolated struct ViewerFile: Equatable, Sendable {
         return
       }
       try Task.checkCancellation()
-      if Self.modified(url) != before { update(.ready(await activeFile.content(at: url), localURL: url)) }
+      if Self.modified(url) != before {
+        let refreshed = await activeFile.content(at: url, update: update)
+        try Task.checkCancellation()
+        update(.ready(refreshed, localURL: url))
+      }
       return
     }
     let expectedSize: Int64?
@@ -205,7 +211,10 @@ nonisolated struct ViewerFile: Equatable, Sendable {
       update(.downloading(received: received, expected: expected ?? expectedSize))
     }
     try Task.checkCancellation()
-    let content = await activeFile.content(at: url)
+    if reference.kind == .text, AgentTextDocument.markdownExtensions.contains(AttachmentFileType.fileExtension(reference.name)) {
+      update(.opening)
+    }
+    let content = await activeFile.content(at: url, update: update)
     try Task.checkCancellation()
     update(.ready(content, localURL: url))
   }
@@ -255,15 +264,14 @@ nonisolated struct ViewerFile: Equatable, Sendable {
     }
   }
 
-  private func content(at url: URL) async -> Content {
+  private func content(at url: URL, update: @Sendable (Phase) -> Void) async -> Content {
     switch reference.kind {
     case .video, .audio:
       return await .player(FilePlayback(player: AVPlayer(url: url)))
     case .image:
       return await Self.loadImage(at: url).map(Content.image) ?? .quickLook(url)
     case .text:
-      let markdown = AgentTextDocument.markdownExtensions.contains(AttachmentFileType.fileExtension(reference.name)) && reference.line == nil
-      return await Self.loadTextContent(at: url, fileName: reference.name, focusLine: reference.line, isMarkdown: markdown) ?? .quickLook(url)
+      return await Self.loadTextContent(at: url, fileName: reference.name, focusLine: reference.line, update: update) ?? .quickLook(url)
     case .pdf, .document:
       return .quickLook(url)
     }
@@ -286,11 +294,12 @@ nonisolated struct ViewerFile: Equatable, Sendable {
     case quickLook(URL)
     case text(AgentTextDocument)
     /// Rendered like a reply, with the source a toggle away.
-    case markdown([OpenCodeMarkdownBlock], source: AgentTextDocument)
+    case markdown(AgentMarkdownDocument, source: AgentTextDocument)
   }
 
   nonisolated enum Phase: Equatable, Sendable {
     case opening
+    case preparingPreview(AgentTextDocument)
     case resolved(AgentFileReference.Target)
     case downloading(received: Int64, expected: Int64?)
     case confirmLarge(size: Int64)
@@ -312,13 +321,22 @@ nonisolated struct ViewerFile: Equatable, Sendable {
     at url: URL,
     fileName: String,
     focusLine: Int?,
-    isMarkdown: Bool
+    update: @Sendable (Phase) -> Void = { _ in }
   ) async -> Content? {
     autoreleasepool {
-      guard let source = AgentFileLoader.readText(at: url) else { return nil }
+      guard !Task.isCancelled, var source = AgentFileLoader.readText(at: url) else { return nil }
+      let markdown = AgentTextDocument.markdownExtensions.contains(AttachmentFileType.fileExtension(fileName))
+      if markdown, source.utf8.contains(13) {
+        source = source.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+      }
       let document = AgentTextDocument(source: source, fileName: fileName, focusLine: focusLine)
-      let renderMarkdown = isMarkdown && !document.usesLazyTextView
-      return renderMarkdown ? .markdown(OpenCodeMarkdownBlock.blocks(from: source), source: document) : .text(document)
+      guard markdown else { return .text(document) }
+      guard !Task.isCancelled else { return nil }
+      if focusLine != nil { update(.preparingPreview(document)) }
+      guard let preview = AgentMarkdownDocument(source: source) else {
+        return Task.isCancelled ? nil : .text(document)
+      }
+      return .markdown(preview, source: document)
     }
   }
 }

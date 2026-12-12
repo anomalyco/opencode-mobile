@@ -89,7 +89,16 @@ struct TranscriptImagePreview: Identifiable {
     let id: String
     var file: ViewerFile?
     var phase: ViewerFile.Phase = .opening
-    var showsSource = false
+    private var markdownSource: Bool?
+    nonisolated var showsSource: Bool {
+      get {
+        if case .ready(.text, _) = phase { return true }
+        if case .preparingPreview = phase { return true }
+        guard case .ready(.markdown, _) = phase else { return false }
+        return markdownSource ?? (file?.reference.line != nil)
+      }
+      set { markdownSource = newValue }
+    }
     var image: UIImage?
     let label: String
     /// A line under the title, such as dimensions and size.
@@ -139,7 +148,6 @@ struct TranscriptImagePreview: Identifiable {
       if case let .ready(_, url) = phase { file != nil || url != nil || playback != nil && videoAssetID != nil } else { false }
     }
 
-    var isText: Bool { if case .ready(.text, _) = phase { true } else { false } }
     var isReady: Bool { if case .ready = phase { true } else { false } }
     var kind: AgentFileReference.Kind { isVideo ? .video : file?.reference.kind ?? .image }
 
@@ -410,11 +418,12 @@ struct FullscreenViewerFeature {
         let target = ViewerFile(reference: reference, directory: file.fileDirectory, serverHome: file.serverHome, fallbackPaths: file.fallbackPaths)
         let page = TranscriptImagePreview.Page(file: target)
         let next = sessionMedia?.preview(file: target) ?? .init(id: page.id, pages: [page], server: state.preview.server)
+        let leaving = leavePage(in: &state)
         state.documents.append(document)
         state.preview = next
         state.selectedID = next.id
         state.isShowingControls = true
-        return loadSelected(in: &state)
+        return .merge(leaving, loadSelected(in: &state))
 
       case .popToDepth(let depth):
         guard state.documents.indices.contains(depth) else { return .none }
@@ -451,6 +460,8 @@ struct FullscreenViewerFeature {
           default: break
           }
         } else {
+          // Keep a cached Preview visible if the reader switched to it before revalidation.
+          if case .preparingPreview = phase, case .ready(.markdown, _) = page.phase, !page.showsSource { return .none }
           if page.file?.reference.movieBlob != nil, phase == .failed(.notFound) { state.selectedPage?.isUnavailable = true }
           if case .failed = phase { state.isShowingControls = true }
           state.selectedPage?.phase = phase
@@ -469,7 +480,9 @@ struct FullscreenViewerFeature {
         return .none
 
       case .toggleSource:
+        guard case .ready(.markdown, _) = state.selectedPage?.phase else { return .none }
         state.selectedPage?.showsSource.toggle()
+        haptics.play(.selection)
         return .none
       case .toggleWrap:
         state.$wrapsLines.withLock { $0.toggle() }
@@ -484,6 +497,7 @@ struct FullscreenViewerFeature {
         // original alive until the editor returns.
         guard state.drawing == nil, let id = state.selectedPage?.id else { return .none }
         if case .ready(.player, _) = state.selectedPage?.phase { state.selectedPage?.phase = .opening }
+        if case .preparingPreview = state.selectedPage?.phase { state.selectedPage?.phase = .opening }
         return .merge(.cancel(id: CancelID.file(id)), .cancel(id: CancelID.export), .cancel(id: CancelID.frame))
 
       case .task:
@@ -1034,10 +1048,12 @@ struct FullscreenViewer: View {
   @ViewBuilder private func actions(_ page: Page) -> some View {
     let file = page.file != nil
     if case .ready(.markdown, _) = page.phase {
-      button(page.showsSource ? "Show Preview" : "Show Source", page.showsSource ? "doc.richtext" : "chevron.left.forwardslash.chevron.right", .toggleSource)
+      Button(page.showsSource ? "Preview" : "Source") { store.send(.toggleSource) }
+        .accessibilityLabel(page.showsSource ? "Show Preview" : "Show Source")
+        .accessibilityValue(page.showsSource ? "Source" : "Preview")
         .accessibilityIdentifier("agent-file-source-toggle")
     }
-    if page.showsSource || page.isText {
+    if page.showsSource {
       button(store.wrapsLines ? "Don’t Wrap Lines" : "Wrap Lines", store.wrapsLines ? "arrow.left.and.right.text.vertical" : "text.word.spacing", .toggleWrap)
     }
     if store.allowsDrawing, (page.kind == .image && (!file || page.image != nil)) || page.playback != nil && page.isVideo {

@@ -458,7 +458,7 @@ struct AgentFileLoadingTests {
       let beforeMemKB = LabMarks.physicalFootprintKB()
       var loaded: ViewerFile.Content?
       let buildElapsed = await clock.measure {
-        loaded = await ViewerFile.loadTextContent(at: url, fileName: name, focusLine: focusLine, isMarkdown: false)
+        loaded = await ViewerFile.loadTextContent(at: url, fileName: name, focusLine: focusLine)
       }
       guard case let .text(document) = loaded else {
         Issue.record("Expected .text document for \(name)")
@@ -920,8 +920,9 @@ struct AgentFileFallbackAndStreamingTests {
       phases.append(phase)
     }
     #expect(phases.first == .resolved(.init(location: "/Users/u", relativePath: "sub/todo.md", absolutePath: "/Users/u/sub/todo.md")))
-    if case let .ready(.text(doc), _) = phases.last {
+    if case let .ready(.markdown(_, doc), _) = phases.last {
       #expect(doc.focusLine == 2)
+      #expect(phases.dropLast().last == .preparingPreview(doc))
     } else {
       Issue.record("Expected text document focused at line 2, got \(phases)")
     }

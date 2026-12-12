@@ -71,35 +71,20 @@ struct FileContent: View {
       QuickLookPreview(url: url)
         .ignoresSafeArea(edges: .bottom)
         .accessibilityIdentifier("agent-file-quick-look")
-    case let .ready(.text(document), _):
-      AgentCodeView(document: document, wrapsLines: wrapsLines)
-    case let .ready(.markdown(blocks, source), _):
-      if showsSource {
-        AgentCodeView(document: source, wrapsLines: wrapsLines)
-      } else {
-        ScrollView {
-          MarkdownBlocksView(
-            blocks: blocks,
-            server: server,
-            directory: file.fileDirectory,
-            onOpenFile: open
-          )
-          .frame(maxWidth: 720, alignment: .leading)
-          .padding(.horizontal, TranscriptMetrics.contentGutter)
-          .padding(.vertical, TranscriptMetrics.turn)
-          .frame(maxWidth: .infinity)
-        }
-        // File paths in the document carry a private link; web links open
-        // in the browser.
-        .environment(\.openURL, OpenURLAction { url in
-          guard let file = AgentFileReference(linkURL: url) else {
-            return BrowserLinkPolicy.isInstallLink(url) ? .discarded : .systemAction
+    case let .ready(.markdown(document, source), _) where !showsSource:
+      AgentMarkdownPreview(document: document, server: server, directory: file.fileDirectory, open: open)
+        .id(source.id)
+    case let .preparingPreview(source), let .ready(.markdown(_, source), _), let .ready(.text(source), _):
+      AgentCodeView(document: source, wrapsLines: wrapsLines)
+        .safeAreaInset(edge: .top) {
+          if case .ready(.text, _) = phase,
+             AgentTextDocument.markdownExtensions.contains(AttachmentFileType.fileExtension(reference.name)) {
+            Text("Showing Source—this file is too large or complex to preview")
+              .font(.footnote)
+              .foregroundStyle(.secondary)
+              .padding(.horizontal)
           }
-          open(file)
-          return .handled
-        })
-        .accessibilityIdentifier("agent-file-markdown")
-      }
+        }
     }
   }
 
@@ -255,9 +240,11 @@ struct AgentCodeView: View {
             .frame(minHeight: geometry.size.height, alignment: .top)
           }
           .scrollIndicators(.automatic)
-          .onAppear {
+          .task(id: document.id) {
             guard let line = document.focusLine else { return }
-            DispatchQueue.main.async { proxy.scrollTo(line, anchor: .center) }
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            proxy.scrollTo(line, anchor: .leading)
           }
         }
       }
@@ -325,7 +312,7 @@ private struct AgentLazyCodeView: UIViewRepresentable {
         view.text = document.text
       }
     }
-    view.focusRange = document.focusUTF16Range
+    view.focusRange = document.scrollFocusRange
     view.setWrapsLines(wrapsLines)
   }
 
@@ -367,7 +354,7 @@ private struct AgentLazyCodeView: UIViewRepresentable {
       }
       if !didScrollToFocus, bounds.height > 0 {
         didScrollToFocus = true
-        if let focusRange, focusRange.location <= AgentTextDocument.maxHighlightedCharacters {
+        if let focusRange {
           scrollRangeToVisible(focusRange)
         }
       }

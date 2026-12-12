@@ -90,6 +90,32 @@ native renderers supply content, not another viewer or set of actions.
   can't decode); everything else opens in Quick Look. Media plays in a dark room
   (`isMedia == true`); code, Markdown, and document sheets follow the live window
   appearance and the app's Appearance mode setting.
+- Markdown files (`.md`, `.markdown`, `.mdx`, case-insensitive) open in **Preview**.
+  A line link like `report.md#L42` or `report.md:42` opens **Source** at that
+  line immediately, before Preview finishes parsing. Numbered Source refocuses
+  when a refreshed copy arrives, keeping the gutter visible on wide lines.
+  The toolbar switches between the two without another read or parse. The page
+  remembers the choice through cache revalidation and Back.
+  Markdown needs no source highlighting: up to 2 MB, 20,000 lines and 4 KB per
+  line it keeps numbered rows; larger files use TextKit. Share uses the original file.
+- `ViewerFile.loadTextContent` builds both representations off the main actor.
+  Files beyond Preview's budget open in full in Source with an explanation.
+  Before parsing, cap input at 768 KiB, 4,096 lines, 4 KiB per line, 12,288
+  potential cells (count every pipe plus one per pipe-bearing line), 31 pipes
+  per line and 12,288 backticks. Multiline blocks are capped at 16 KiB before
+  inline parsing, highlighting or diagram preparation.
+  `AgentMarkdownDocument` uses the settled transcript parser with cancellation
+  checks between segments, lines and table rows and no shared streaming cache.
+  `AgentMarkdownPreview` lays out blocks lazily, using `MarkdownBlockView` for
+  prose, fences and other non-table blocks. File tables accept optional outer
+  pipes with a matching delimiter row. Tables are flattened into four-row
+  bands and derived file cards into groups of four in the same vertical lazy
+  stack. Mounted bands share a native horizontal
+  scroll offset per table and a width per column computed from bounded cell lengths.
+  Prose stays within 720 pt; tables can use the iPad width. Local links resolve
+  against the document folder; HTTP(S) without credentials and mail links go to
+  the system. Pairing endpoints (even malformed ones) are discarded on tap and
+  never mounted as remote images. Other schemes are discarded.
 - A file opened again never waits on the network for what's already here: a file
   already downloaded (not video or audio, which stream, nor a media blob) shows from
   its copy in Caches without the range probe (`ViewerFile.cachedCopy`, `open`), then
