@@ -64,8 +64,12 @@ usage() { sed -n '2,42p' $SELF | sed 's/^# \{0,1\}//'; exit 64 }
 
 check_worker_host() {
   local host_s=$(/bin/hostname -s 2>/dev/null || true)
-  if [[ -z $host_s || $host_s == kits-Mac-Studio || $host_s == Kits-Shiny-Computer ]]; then
-    echo "lab-compare: refuses to run xcodebuild/simctl on ${host_s:-unknown}" >&2
+  if [[ -z $host_s ]]; then
+    echo "lab-compare: refuses to run xcodebuild/simctl on unknown" >&2
+    exit 78
+  fi
+  if [[ -n ${OPENCODE_DISALLOWED_HOSTS:-} && ",${OPENCODE_DISALLOWED_HOSTS}," == *",$host_s,"* ]]; then
+    echo "lab-compare: refuses to run xcodebuild/simctl on ${host_s}" >&2
     exit 78
   fi
 }

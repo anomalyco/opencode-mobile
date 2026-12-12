@@ -70,12 +70,12 @@ class ComposerPersistenceTests {
 
     private val server = OpenCodeServer(url = "http://localhost:9", username = "opencode", password = "pw")
     private val otherServer = OpenCodeServer(url = "http://localhost:10", username = "opencode", password = "pw")
-    private val project = OpenCodeProject(id = "proj_1", name = "OpenCode", directory = "/Users/kit/code/opencode")
+    private val project = OpenCodeProject(id = "proj_1", name = "OpenCode", directory = "/Users/dev/code/opencode")
     private val session = OpenCodeSession(
         id = "ses_1",
         serverTitle = "Durable drafts",
         projectID = "proj_1",
-        directory = "/Users/kit/code/opencode",
+        directory = "/Users/dev/code/opencode",
         updatedAt = Instant.ofEpochSecond(1_000),
     )
     private val secondID = "msg_00000000000200000000000000"

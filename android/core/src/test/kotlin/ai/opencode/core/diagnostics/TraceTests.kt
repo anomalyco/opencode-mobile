@@ -277,7 +277,7 @@ class DiagnosticsPrivacyTests {
     @Test
     fun pairingCodesAndFilePathsNeverReachTheTimeline() {
         assertEquals("/auth/connect/<redacted>", DiagnosticsRecorder.redactedPath("/auth/connect/abc123-secret"))
-        assertEquals("/api/fs/read/<redacted>", DiagnosticsRecorder.redactedPath("/api/fs/read/Users/kit/notes.md"))
+        assertEquals("/api/fs/read/<redacted>", DiagnosticsRecorder.redactedPath("/api/fs/read/Users/dev/notes.md"))
         assertEquals("/api/session/ses_1/message", DiagnosticsRecorder.redactedPath("/api/session/ses_1/message"))
         val recorder = DiagnosticsRecorder(enabled = true)
         val url = "https://box.example/auth/connect/abc123-secret"

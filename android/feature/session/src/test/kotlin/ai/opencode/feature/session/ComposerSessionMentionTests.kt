@@ -72,7 +72,7 @@ class ComposerSessionMentionTests {
             id = mentionID(seed), serverTitle = title, projectID = projectID, directory = directory, updatedAt = Instant.ofEpochSecond(updated),
         )
         val polish = payload("DrawerPolish", "Drawer Polish", "proj_1", session.directory, 1_900)
-        val voice = payload("Voice", "Voice Call Retries", "proj_2", "/Users/kit/code/opencode", 1_800)
+        val voice = payload("Voice", "Voice Call Retries", "proj_2", "/Users/dev/code/opencode", 1_800)
         val gestures = payload("Gestures", "Drawer Gestures", "proj_1", session.directory, 1_700)
         val malformed = OpenCodeSession(
             id = "ses_short", serverTitle = "Drawer Broken", projectID = "proj_1", directory = session.directory,
@@ -267,7 +267,7 @@ class ComposerSessionMentionTests {
             val persistenceServer = OpenCodeServer(url = "http://localhost:9", username = "opencode", password = "pw")
             val persistenceSession = OpenCodeSession(
                 id = "ses_1", serverTitle = "Durable drafts", projectID = "proj_1",
-                directory = "/Users/kit/code/opencode", updatedAt = Instant.ofEpochSecond(1_000),
+                directory = "/Users/dev/code/opencode", updatedAt = Instant.ofEpochSecond(1_000),
             )
             val firstID = "msg_00000000000100000000000000"
             val mentioned = OpenCodeAutocompleteSession(id = "ses_DrawerPolish00000000000000", title = "Drawer Polish", project = "OpenCode", updatedAt = Instant.ofEpochSecond(900))

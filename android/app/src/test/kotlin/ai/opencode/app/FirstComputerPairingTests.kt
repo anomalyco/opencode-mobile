@@ -65,11 +65,11 @@ class FirstComputerPairingTests {
     /** The home folder holds the newest session. */
     private val snapshot: OpenCodeHomeSnapshot
         get() = OpenCodeHomeSnapshot(
-            projects = listOf(project("/Users/kit"), project("/Users/kit/code/api", name = "api"), project("/Users/kit/code/web", name = "web")),
+            projects = listOf(project("/Users/dev"), project("/Users/dev/code/api", name = "api"), project("/Users/dev/code/web", name = "web")),
             sessions = listOf(
-                session("home", directory = "/Users/kit", updated = 30),
-                session("web", directory = "/Users/kit/code/web", updated = 20),
-                session("api", directory = "/Users/kit/code/api", updated = 10),
+                session("home", directory = "/Users/dev", updated = 30),
+                session("web", directory = "/Users/dev/code/web", updated = 20),
+                session("api", directory = "/Users/dev/code/api", updated = 10),
             ),
             activeSessionIDs = emptySet(),
         )
@@ -196,8 +196,8 @@ class FirstComputerPairingTests {
     @Test
     fun aFirstComputerWithOnlyItsHomeFolderOpensTheDrawer() = runTest {
         val snapshot = OpenCodeHomeSnapshot(
-            projects = listOf(project("/Users/kit")),
-            sessions = listOf(session("home", directory = "/Users/kit", updated = 30)),
+            projects = listOf(project("/Users/dev")),
+            sessions = listOf(session("home", directory = "/Users/dev", updated = 30)),
             activeSessionIDs = emptySet(),
         )
         val gates = Gates()

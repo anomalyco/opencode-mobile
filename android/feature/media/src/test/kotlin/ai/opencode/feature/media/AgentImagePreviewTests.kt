@@ -114,7 +114,7 @@ class AgentImagePreviewTests {
 
     // The plan
 
-    private val directory = "/Users/kit/game"
+    private val directory = "/Users/dev/game"
 
     private fun plan(
         paths: List<String>,
@@ -129,8 +129,8 @@ class AgentImagePreviewTests {
 
     @Test
     fun imagesInTheSessionFolderPreviewInOrder() {
-        val result = plan(listOf("concept/hero.png", "docs/brief.pdf", "/Users/kit/game/shots/s003.jpg"))
-        assertEquals(listOf("concept/hero.png", "/Users/kit/game/shots/s003.jpg"), result.previews.map { it.path })
+        val result = plan(listOf("concept/hero.png", "docs/brief.pdf", "/Users/dev/game/shots/s003.jpg"))
+        assertEquals(listOf("concept/hero.png", "/Users/dev/game/shots/s003.jpg"), result.previews.map { it.path })
         assertEquals("other files keep today's card", listOf("docs/brief.pdf"), result.cards.map { it.path })
         assertTrue(result.notFound.isEmpty() && result.outside.isEmpty())
     }
@@ -140,7 +140,7 @@ class AgentImagePreviewTests {
         val outside = "~/Desktop/refs/mood.jpg"
         assertEquals("never read on its own", listOf(outside), plan(listOf(outside)).outside.map { it.path })
         assertEquals(1, plan(listOf("/tmp/x/mood.png")).outside.size)
-        assertEquals(listOf(outside), plan(listOf(outside), allowed = setOf("/Users/kit/Desktop/refs/mood.jpg")).previews.map { it.path })
+        assertEquals(listOf(outside), plan(listOf(outside), allowed = setOf("/Users/dev/Desktop/refs/mood.jpg")).previews.map { it.path })
     }
 
     @Test
@@ -175,7 +175,7 @@ class AgentImagePreviewTests {
     @Test
     fun shapesReadBeforeAreRemembered() {
         val cache = AgentImageSizeCache.inMemory
-        val key = AgentImageKey(server = "s", path = "/Users/kit/game/a.png")
+        val key = AgentImageKey(server = "s", path = "/Users/dev/game/a.png")
         assertNull(cache.size(key))
         cache.store(AgentImageSize(640.0, 360.0), key)
         assertEquals(AgentImageSize(640.0, 360.0), cache.size(key))
@@ -189,7 +189,7 @@ class AgentImagePreviewTests {
     fun aRememberedShapeIsReadOnceOffTheMainActor() = runBlocking {
         val file = File(Files.createTempDirectory("agent-image-sizes").toFile(), "AgentImageSizes.json")
         try {
-            val key = AgentImageKey(server = "s", path = "/Users/kit/game/a.png")
+            val key = AgentImageKey(server = "s", path = "/Users/dev/game/a.png")
             val cache = AgentImageSizeCache(file)
             cache.warm()?.join()
             assertNull(cache.size(key))
@@ -258,7 +258,7 @@ class AgentImagePreviewTests {
     @Test
     fun aNewEntryStartsAtARememberedShape() {
         val cache = AgentImageSizeCache.inMemory
-        val key = AgentImageKey(server = "s", path = "/Users/kit/game/a.png")
+        val key = AgentImageKey(server = "s", path = "/Users/dev/game/a.png")
         cache.store(AgentImageSize(300.0, 400.0), key)
         val previews = AgentImagePreviews(sizes = cache, pathUpdates = { emptyFlow() }, dispatcher = Dispatchers.Unconfined)
         assertEquals(AgentImagePreviews.Entry(phase = AgentImagePreviews.Phase.Waiting, size = AgentImageSize(300.0, 400.0)), previews.entry(key))

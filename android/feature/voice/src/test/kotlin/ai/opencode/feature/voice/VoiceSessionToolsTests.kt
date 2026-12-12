@@ -44,10 +44,10 @@ private val distantPast: Instant = Instant.parse("0001-01-01T00:00:00Z")
  */
 class VoiceSessionToolsTests {
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
-    private val earpiece = OpenCodeSession(id = "ses_ear", serverTitle = "Fix the earpiece routing", projectID = "ios", directory = "/Users/kit/opencode-ios", updatedAt = Instant.ofEpochSecond(400))
-    private val upload = OpenCodeSession(id = "ses_upload", serverTitle = "Upload retries", projectID = "ios", directory = "/Users/kit/opencode-ios", updatedAt = Instant.ofEpochSecond(300))
-    private val docs = OpenCodeSession(id = "ses_docs", serverTitle = "Docs refresh", projectID = "web", directory = "/Users/kit/website", updatedAt = Instant.ofEpochSecond(200))
-    private val math = OpenCodeSession(id = "ses_math", serverTitle = "Math bug", projectID = "math", directory = "/Users/kit/math", updatedAt = Instant.ofEpochSecond(100))
+    private val earpiece = OpenCodeSession(id = "ses_ear", serverTitle = "Fix the earpiece routing", projectID = "ios", directory = "/Users/dev/opencode-ios", updatedAt = Instant.ofEpochSecond(400))
+    private val upload = OpenCodeSession(id = "ses_upload", serverTitle = "Upload retries", projectID = "ios", directory = "/Users/dev/opencode-ios", updatedAt = Instant.ofEpochSecond(300))
+    private val docs = OpenCodeSession(id = "ses_docs", serverTitle = "Docs refresh", projectID = "web", directory = "/Users/dev/website", updatedAt = Instant.ofEpochSecond(200))
+    private val math = OpenCodeSession(id = "ses_math", serverTitle = "Math bug", projectID = "math", directory = "/Users/dev/math", updatedAt = Instant.ofEpochSecond(100))
 
     private val sessions: List<OpenCodeSession> get() = listOf(earpiece, upload, docs, math)
 
@@ -55,7 +55,7 @@ class VoiceSessionToolsTests {
      * Earpiece and upload run; upload waits on a permission; docs is unread; math and earpiece are
      * pinned, math first. Only the iOS folder is in Home's attention set.
      */
-    private fun board(attentionKnown: Boolean = true, isLive: Boolean = true, directories: Set<String> = setOf("/Users/kit/opencode-ios")) = VoiceSessionBoard(
+    private fun board(attentionKnown: Boolean = true, isLive: Boolean = true, directories: Set<String> = setOf("/Users/dev/opencode-ios")) = VoiceSessionBoard(
         serverID = server.persistenceID,
         sessions = sessions,
         busyIDs = setOf(earpiece.id, upload.id),
@@ -111,7 +111,7 @@ class VoiceSessionToolsTests {
         start = VoiceDelegatorWorkspace.Start(
             server = server,
             viewing = viewing,
-            draftDirectory = "/Users/kit/opencode-ios",
+            draftDirectory = "/Users/dev/opencode-ios",
             draftModel = null,
             transcriptDelta = emptyList(),
             explained = emptySet(),
@@ -298,7 +298,7 @@ class VoiceSessionToolsTests {
 
     @Test fun searchSessionsMergesServerAndDrawerMatchesWithStatus() = runBlocking {
         val reads = Reads()
-        val older = OpenCodeSession(id = "ses_old", serverTitle = "Earpiece audio route (old)", projectID = "ios", directory = "/Users/kit/opencode-ios", updatedAt = Instant.ofEpochSecond(1))
+        val older = OpenCodeSession(id = "ses_old", serverTitle = "Earpiece audio route (old)", projectID = "ios", directory = "/Users/dev/opencode-ios", updatedAt = Instant.ofEpochSecond(1))
         val tools = workspace(client(reads) { query -> if (query == "earpiece") listOf(older) else emptyList() }, board = board())
         val rows = rows(tools, "search_sessions", """{"query":"the earpiece session"}""")
         assertEquals(listOf(earpiece.id, older.id), rows.map { it["id"].string() })
@@ -375,7 +375,7 @@ class VoiceSessionToolsTests {
         start = VoiceDelegatorWorkspace.Start(
             server = server,
             viewing = viewing,
-            draftDirectory = "/Users/kit/opencode-ios",
+            draftDirectory = "/Users/dev/opencode-ios",
             draftModel = null,
             transcriptDelta = emptyList(),
             explained = emptySet(),
@@ -457,10 +457,10 @@ class VoiceSessionToolsTests {
 class VoiceModelToolsTests {
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
     private val fable = OpenCodeSession(
-        id = "ses_fable", serverTitle = "Fable refactor", projectID = "ios", directory = "/Users/kit/opencode-ios", updatedAt = distantPast,
+        id = "ses_fable", serverTitle = "Fable refactor", projectID = "ios", directory = "/Users/dev/opencode-ios", updatedAt = distantPast,
         model = OpenCodeModelRef(id = "gpt-5.4", providerID = "openai", variant = "high"),
     )
-    private val docs = OpenCodeSession(id = "ses_docs", serverTitle = "Docs refresh", projectID = "web", directory = "/Users/kit/website", updatedAt = distantPast)
+    private val docs = OpenCodeSession(id = "ses_docs", serverTitle = "Docs refresh", projectID = "web", directory = "/Users/dev/website", updatedAt = distantPast)
 
     private val catalog = OpenCodeModelCatalog(
         models = listOf(
@@ -512,7 +512,7 @@ class VoiceModelToolsTests {
                 server = server,
                 // The call names the session on screen without its model.
                 viewing = viewing?.let { OpenCodeSession(id = it.id, serverTitle = it.title, projectID = "", directory = it.directory, updatedAt = distantPast) },
-                draftDirectory = "/Users/kit/opencode-ios",
+                draftDirectory = "/Users/dev/opencode-ios",
                 draftModel = draftModel,
                 viewingModel = viewingModel,
                 transcriptDelta = emptyList(),
@@ -672,7 +672,7 @@ class VoiceModelToolsTests {
         assertTrue("A draft has no session to switch yet", calls.switched.value.isEmpty())
         assertEquals(listOf("draft openai/gpt-5.5 low"), calls.screen.value)
 
-        obj(tools, "create_session", """{"directory":"/Users/kit/opencode-ios"}""")
+        obj(tools, "create_session", """{"directory":"/Users/dev/opencode-ios"}""")
         assertEquals(listOf("ses_new openai/gpt-5.5 low"), calls.switched.value)
     }
 
@@ -681,7 +681,7 @@ class VoiceModelToolsTests {
         // default, at the level last picked for it.
         val calls = Calls()
         val opus = catalog.models[2]
-        val create = """{"directory":"/Users/kit/website"}"""
+        val create = """{"directory":"/Users/dev/website"}"""
         obj(workspace(calls, viewing = docs, defaultModel = opus, levels = mapOf(opus.id to "max")), "create_session", create)
         assertEquals(listOf("ses_new anthropic/claude-opus-4-6 max"), calls.switched.value)
 
@@ -702,7 +702,7 @@ class VoiceModelToolsTests {
     @Test fun aDraftWhoseModelHasntLoadedStartsOnTheServersDefault() = runBlocking {
         val calls = Calls()
         val opus = catalog.models[2]
-        obj(workspace(calls, viewing = null, defaultModel = opus, levels = mapOf(opus.id to "max")), "create_session", """{"directory":"/Users/kit/opencode-ios"}""")
+        obj(workspace(calls, viewing = null, defaultModel = opus, levels = mapOf(opus.id to "max")), "create_session", """{"directory":"/Users/dev/opencode-ios"}""")
         assertEquals(listOf("ses_new anthropic/claude-opus-4-6 max"), calls.switched.value)
     }
 }

@@ -35,7 +35,7 @@ class VoiceProviderTests {
         id = "ses_voice",
         serverTitle = "Voice Provider",
         projectID = "proj_1",
-        directory = "/Users/kit/code/open-source/opencode-ios",
+        directory = "/Users/dev/code/open-source/opencode-ios",
         updatedAt = Instant.ofEpochSecond(1_700_000_000),
     )
     private val gptLive = ServerVoiceModel(model = "gpt-live-1", provider = "openai", available = true)

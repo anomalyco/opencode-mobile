@@ -8,7 +8,7 @@ import Testing
 @MainActor
 struct CallTriggerTests {
   let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
-  let session = OpenCodeSession(id: "ses_grip", title: "Grip", projectID: "p", directory: "/Users/kit/project", updatedAt: .distantPast)
+  let session = OpenCodeSession(id: "ses_grip", title: "Grip", projectID: "p", directory: "/Users/dev/project", updatedAt: .distantPast)
 
   private func voiceReady() -> SessionFeature.State {
     let state = SessionFeature.State(server: server, session: session, cachedItems: [])

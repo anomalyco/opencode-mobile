@@ -5,7 +5,7 @@ import Testing
 
 struct ScreenAwakeTests {
   private let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
-  private let session = OpenCodeSession(id: "ses_voice", title: "Fix flaky upload test", projectID: "p", directory: "/Users/kit/project", updatedAt: .distantPast)
+  private let session = OpenCodeSession(id: "ses_voice", title: "Fix flaky upload test", projectID: "p", directory: "/Users/dev/project", updatedAt: .distantPast)
 
   private func makeStore(_ calls: LockIsolated<[Bool]>, clock: TestClock<Duration>) -> TestStoreOf<AppFeature> {
     var home = HomeFeature.State(server: server, snapshot: OpenCodeHomeSnapshot(projects: [], sessions: [session], activeSessionIDs: []))

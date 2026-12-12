@@ -282,7 +282,7 @@ extension HomeFeatureTests {
     }
 
     // Real workload recording benchmark (651 sessions: 57 roots, 594 subagents, 236 projects, 45 message histories).
-    let workloadURL = URL(fileURLWithPath: "/Users/kit/code/home/artifacts/workload-recordings/workload-2026-10-13-20m.json")
+    let workloadURL = URL(fileURLWithPath: "/Users/dev/code/home/artifacts/workload-recordings/workload-2026-10-13-20m.json")
     if let rawData = try? Data(contentsOf: workloadURL),
        let rootObj = try? JSONSerialization.jsonObject(with: rawData) as? [String: Any],
        let initial = rootObj["initial"] as? [String: Any],

@@ -268,8 +268,8 @@ class ComposerAutocompleteTests {
 
     @Test fun fileMentionOnAWindowsServerUsesADriveLetterURI() {
         assertEquals(
-            "file:///C:/Users/kit/my%20code/src/main.ts",
-            ComposerAutocompleteDraftResolution.fileURI("C:\\Users\\kit\\my code/src\\main.ts"),
+            "file:///C:/Users/dev/my%20code/src/main.ts",
+            ComposerAutocompleteDraftResolution.fileURI("C:\\Users\\dev\\my code/src\\main.ts"),
         )
     }
 
@@ -294,7 +294,7 @@ class ComposerAutocompleteTests {
         assertEquals(
             listOf(
                 OpenCodeFileMention(
-                    uri = "file:///Users/kit/code/opencode-ios/OpenCode/SessionView.swift",
+                    uri = "file:///Users/dev/code/opencode-ios/OpenCode/SessionView.swift",
                     name = "SessionView.swift",
                     description = "OpenCode/SessionView.swift",
                     mention = OpenCodeMention(text = "@SessionView.swift", start = 19, end = 37),

@@ -42,7 +42,7 @@ extension VoiceFeatureTests {
   }
 
   @Test func delegatorSendsToOffScreenSessionAndSSEExecutionEndedAnnouncesReplyWhileViewingAnotherSession() async throws {
-    let blog = OpenCodeSession(id: "ses_blog", title: "Blog game", projectID: "p", directory: "/Users/kit/blog-game", updatedAt: .distantPast)
+    let blog = OpenCodeSession(id: "ses_blog", title: "Blog game", projectID: "p", directory: "/Users/dev/blog-game", updatedAt: .distantPast)
     var home = HomeFeature.State(
       server: server,
       snapshot: OpenCodeHomeSnapshot(projects: [], sessions: [session, blog], activeSessionIDs: [])
@@ -125,7 +125,7 @@ extension VoiceFeatureTests {
   }
 
   @Test func reconnectSnapshotCatchesUpWatchedSessionThatFinishedWhileOffline() async {
-    let blog = OpenCodeSession(id: "ses_blog", title: "Blog game", projectID: "p", directory: "/Users/kit/blog-game", updatedAt: .distantPast)
+    let blog = OpenCodeSession(id: "ses_blog", title: "Blog game", projectID: "p", directory: "/Users/dev/blog-game", updatedAt: .distantPast)
     var home = HomeFeature.State(
       server: server,
       snapshot: OpenCodeHomeSnapshot(projects: [], sessions: [session, blog], activeSessionIDs: [blog.id])
@@ -171,7 +171,7 @@ extension VoiceFeatureTests {
   }
 
   @Test func voiceReconnectRefreshesActiveSessionsAndSettlesFinishedWatch() async {
-    let blog = OpenCodeSession(id: "ses_blog", title: "Blog game", projectID: "p", directory: "/Users/kit/blog-game", updatedAt: .distantPast)
+    let blog = OpenCodeSession(id: "ses_blog", title: "Blog game", projectID: "p", directory: "/Users/dev/blog-game", updatedAt: .distantPast)
     var voice = VoiceFeature.State(server: server, session: session)
     voice.phase = .live
     voice.usesDelegator = true
@@ -323,7 +323,7 @@ extension VoiceFeatureTests {
   }
 
   @Test func delegatorRequestContextReflectsLiveSessionRunStateAndSeparatesInFlightDelegatorWork() async throws {
-    let blog = OpenCodeSession(id: "ses_blog", title: "Blog game", projectID: "p", directory: "/Users/kit/blog-game", updatedAt: .distantPast)
+    let blog = OpenCodeSession(id: "ses_blog", title: "Blog game", projectID: "p", directory: "/Users/dev/blog-game", updatedAt: .distantPast)
     var voice = VoiceFeature.State(server: server, session: session)
     voice.phase = .live
     voice.usesDelegator = true
@@ -522,7 +522,7 @@ extension VoiceFeatureTests {
   }
 
   @Test func unrelatedDelegationDoesNotCancelHeldNoticesAndReadSessionReconcilesToolOnlyTurn() async throws {
-    let blog = OpenCodeSession(id: "ses_blog", title: "Blog game", projectID: "p", directory: "/Users/kit/blog-game", updatedAt: .distantPast)
+    let blog = OpenCodeSession(id: "ses_blog", title: "Blog game", projectID: "p", directory: "/Users/dev/blog-game", updatedAt: .distantPast)
     var voice = VoiceFeature.State(server: server, session: session)
     voice.phase = .live
     voice.usesDelegator = true
@@ -610,7 +610,7 @@ extension VoiceFeatureTests {
   }
 
   @Test func switchingSessionsInHomeKeepsAnActiveCallAndRetargetsIt() async {
-    let other = OpenCodeSession(id: "ses_other", title: "iOS UI", projectID: "p", directory: "/Users/kit/opencode-ios", updatedAt: .distantPast)
+    let other = OpenCodeSession(id: "ses_other", title: "iOS UI", projectID: "p", directory: "/Users/dev/opencode-ios", updatedAt: .distantPast)
     var home = HomeFeature.State(
       server: server,
       snapshot: OpenCodeHomeSnapshot(projects: [], sessions: [session, other], activeSessionIDs: [other.id])
@@ -644,7 +644,7 @@ extension VoiceFeatureTests {
   }
 
   @Test func newSessionKeepsTheCallAndMovesItToTheDraft() async {
-    let project = OpenCodeProject(id: "p", name: "opencode-ios", directory: "/Users/kit/opencode-ios")
+    let project = OpenCodeProject(id: "p", name: "opencode-ios", directory: "/Users/dev/opencode-ios")
     var home = HomeFeature.State(
       server: server,
       snapshot: OpenCodeHomeSnapshot(projects: [project], sessions: [session], activeSessionIDs: [])

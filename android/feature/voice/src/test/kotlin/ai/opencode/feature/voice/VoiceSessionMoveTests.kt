@@ -26,8 +26,8 @@ import java.time.Instant
  */
 class VoiceSessionMoveTests {
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
-    private val home = OpenCodeSession(id = "ses_move_home", serverTitle = "HOME", projectID = "p", directory = "/Users/kit/home", updatedAt = VoiceFeatureTestSupport.distantPast)
-    private val seer = OpenCodeSession(id = "ses_move_seer", serverTitle = "SEER", projectID = "p", directory = "/Users/kit/seer", updatedAt = VoiceFeatureTestSupport.distantPast)
+    private val home = OpenCodeSession(id = "ses_move_home", serverTitle = "HOME", projectID = "p", directory = "/Users/dev/home", updatedAt = VoiceFeatureTestSupport.distantPast)
+    private val seer = OpenCodeSession(id = "ses_move_seer", serverTitle = "SEER", projectID = "p", directory = "/Users/dev/seer", updatedAt = VoiceFeatureTestSupport.distantPast)
 
     private fun movedCall(h: Harness, reason: String): VoiceFeature.State = h.state {
         VoiceFeature.State(server, home).live().retarget(seer, reason = reason, endedAt = Instant.ofEpochSecond(10))

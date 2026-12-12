@@ -23,9 +23,9 @@ extension VoiceFeatureTests {
     #expect(hidden.contains("\nThe user can't see the screen right now (the phone is locked or the app is in the background): refer to sessions by name and describe results in words (what changed, the key lines, counts), never \"as you can see\""))
     #expect(!hidden.contains("is viewing"))
 
-    let draft = watch.statusSummary(viewing: nil, draftDirectory: "/Users/kit/game")
-    #expect(draft.hasPrefix("The call is on a new, empty session draft in the project folder /Users/kit/game.\nAssume the user isn't looking at the screen"))
-    #expect(watch.statusSummary(viewing: nil, draftDirectory: "/Users/kit/game", screen: .visible) == "The user is on a new, empty session draft in the project folder /Users/kit/game.")
+    let draft = watch.statusSummary(viewing: nil, draftDirectory: "/Users/dev/game")
+    #expect(draft.hasPrefix("The call is on a new, empty session draft in the project folder /Users/dev/game.\nAssume the user isn't looking at the screen"))
+    #expect(watch.statusSummary(viewing: nil, draftDirectory: "/Users/dev/game", screen: .visible) == "The user is on a new, empty session draft in the project folder /Users/dev/game.")
   }
 
   @Test func theSessionDelegatorsContextLineAssumesTheUserIsntLooking() {
@@ -35,7 +35,7 @@ extension VoiceFeatureTests {
       == "[iPhone context] Viewing session \"Voice lab\" (ses_voice) · needs input")
     let hidden = VoiceSessionDelegator.formatContextLine(viewing: session, needsInput: false, draftDirectory: session.directory, screen: .appHidden)
     #expect(hidden.hasPrefix("[iPhone context] Call on session \"Voice lab\" (ses_voice) · The user can't see the screen right now (the phone is locked"))
-    let draft = VoiceSessionDelegator.formatContextLine(viewing: nil, needsInput: false, draftDirectory: "/Users/kit/game")
+    let draft = VoiceSessionDelegator.formatContextLine(viewing: nil, needsInput: false, draftDirectory: "/Users/dev/game")
     #expect(draft.hasPrefix("[iPhone context] Call on new session draft in game · Assume the user isn't looking"))
     #expect(VoiceSessionDelegator.activeCallBlock.contains("Assume the user isn't looking at the screen"))
     #expect(VoiceSessionDelegator.activeCallBlock.contains("unless the [iPhone context] line says \"Viewing\""))

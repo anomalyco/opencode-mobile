@@ -10,12 +10,12 @@ import Testing
 struct ComposerPersistenceTests {
   let server = OpenCodeServer(url: "http://localhost:9", username: "opencode", password: "pw")
   private let otherServer = OpenCodeServer(url: "http://localhost:10", username: "opencode", password: "pw")
-  private let project = OpenCodeProject(id: "proj_1", name: "OpenCode", directory: "/Users/kit/code/opencode")
+  private let project = OpenCodeProject(id: "proj_1", name: "OpenCode", directory: "/Users/dev/code/opencode")
   let session = OpenCodeSession(
     id: "ses_1",
     title: "Durable drafts",
     projectID: "proj_1",
-    directory: "/Users/kit/code/opencode",
+    directory: "/Users/dev/code/opencode",
     updatedAt: Date(timeIntervalSince1970: 1_000)
   )
   let firstID = "msg_00000000000100000000000000"
@@ -787,7 +787,7 @@ struct ComposerPersistenceTests {
     let tempDir = try makeTempDirectory()
     defer { try? FileManager.default.removeItem(at: tempDir) }
 
-    let secondProject = OpenCodeProject(id: "proj_2", name: "Second", directory: "/Users/kit/code/second")
+    let secondProject = OpenCodeProject(id: "proj_2", name: "Second", directory: "/Users/dev/code/second")
     let createdSession = OpenCodeSession(
       id: "ses_new_2",
       title: "New Session",
@@ -1020,7 +1020,7 @@ struct ComposerPersistenceTests {
     let tempDir = try makeTempDirectory()
     defer { try? FileManager.default.removeItem(at: tempDir) }
 
-    let secondProject = OpenCodeProject(id: "proj_2", name: "Second", directory: "/Users/kit/code/second")
+    let secondProject = OpenCodeProject(id: "proj_2", name: "Second", directory: "/Users/dev/code/second")
     let createdSession = OpenCodeSession(
       id: "ses_created_after_post",
       title: "New Session",

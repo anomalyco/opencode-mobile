@@ -750,10 +750,10 @@ class SessionSheetTests {
 
     @Test fun homeDirectoriesReadAsTilde() {
         for ((directory, shown) in listOf(
-            "/Users/kit/code/opencode-ios" to "~/code/opencode-ios",
+            "/Users/dev/code/opencode-ios" to "~/code/opencode-ios",
             "/home/dev/app" to "~/app",
             "/root/work" to "~/work",
-            "/Users/kit" to "~",
+            "/Users/dev" to "~",
             "/fixture/approval-playground" to "/fixture/approval-playground",
             "/Users" to "/Users",
         )) {

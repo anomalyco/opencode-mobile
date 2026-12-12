@@ -32,8 +32,8 @@ struct LinkMenuTests {
     #expect(played.value == [.selection, .tap, .selection])
 
     // Pairing URLs never offer Safari or the in-app browser, and copy/share the custom-scheme deep link.
-    let pairingURL = URL(string: "https://mini-trial.taila8e7c7.ts.net:4196/auth/connect/Ab3_x-9Q")!
-    let expectedShareURL = URL(string: "opencode-ios://pair?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196")!
+    let pairingURL = URL(string: "https://mini.example.ts.net:4196/auth/connect/Ab3_x-9Q")!
+    let expectedShareURL = URL(string: "opencode-ios://pair?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196")!
     let browserOn = ExperimentalFeatures.enabling([.inAppBrowser])
     #expect(LinkMenuAction.offers(pairingURL))
     #expect(LinkMenuAction.offers(expectedShareURL))
@@ -41,7 +41,7 @@ struct LinkMenuTests {
     #expect(LinkMenuAction.actions(for: expectedShareURL, experimental: browserOn) == [.copy, .share])
     #expect(OpenCodePairingLink.shareableURL(for: pairingURL) == expectedShareURL)
 
-    let malformedPairingURL = URL(string: "https://mini-trial.taila8e7c7.ts.net:4196/auth/connect/Ab3_x-9Q?extra=1")!
+    let malformedPairingURL = URL(string: "https://mini.example.ts.net:4196/auth/connect/Ab3_x-9Q?extra=1")!
     #expect(!LinkMenuAction.offers(malformedPairingURL))
     #expect(LinkMenuAction.actions(for: malformedPairingURL, experimental: browserOn).isEmpty)
 
@@ -175,7 +175,7 @@ struct OpenLinksInAppsTests {
     let probed = LockIsolated<[URL]>([]), opened = LockIsolated<[URL]>([])
     let store = store(experiments: [.inAppBrowser], probed: probed, opened: opened, appClaims: true)
     let excluded = [
-      "http://localhost:4096/", "http://192.168.1.20/admin", "https://box.taila8e7c7.ts.net/",
+      "http://localhost:4096/", "http://192.168.1.20/admin", "https://box.example.ts.net/",
       "https://user:secret@example.com/", "https://bucket.s3.amazonaws.com/file?X-Amz-Signature=abc",
       "https://example.com/download?token=abc", "mailto:kit@example.com",
     ].map { URL(string: $0)! }

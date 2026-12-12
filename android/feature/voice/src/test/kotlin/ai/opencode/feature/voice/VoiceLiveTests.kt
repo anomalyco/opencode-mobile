@@ -562,7 +562,7 @@ class VoiceDelegatorRoundTests {
 
 class VoiceEnginePersistenceTests {
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
-    private val session = OpenCodeSession(id = "ses_voice", serverTitle = "Voice lab", projectID = "p", directory = "/Users/kit/project", updatedAt = Instant.EPOCH)
+    private val session = OpenCodeSession(id = "ses_voice", serverTitle = "Voice lab", projectID = "p", directory = "/Users/dev/project", updatedAt = Instant.EPOCH)
 
     @Test fun defaultsToGPTLiveAndPersistsSelectionAcrossCalls() = runTest {
         val shared = VoiceTestShared()

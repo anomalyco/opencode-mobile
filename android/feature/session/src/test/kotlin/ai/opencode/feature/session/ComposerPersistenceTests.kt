@@ -66,12 +66,12 @@ import kotlin.time.Duration.Companion.seconds
  */
 class ComposerPersistenceTests {
     private val server = OpenCodeServer(url = "http://localhost:9", username = "opencode", password = "pw")
-    private val project = OpenCodeProject(id = "proj_1", name = "OpenCode", directory = "/Users/kit/code/opencode")
+    private val project = OpenCodeProject(id = "proj_1", name = "OpenCode", directory = "/Users/dev/code/opencode")
     private val session = OpenCodeSession(
         id = "ses_1",
         serverTitle = "Durable drafts",
         projectID = "proj_1",
-        directory = "/Users/kit/code/opencode",
+        directory = "/Users/dev/code/opencode",
         updatedAt = Instant.ofEpochSecond(1_000),
     )
     private val firstID = "msg_00000000000100000000000000"
@@ -513,7 +513,7 @@ class ComposerPersistenceTests {
     }
 
     @Test fun newSessionDraftSendPreservesDirectoryRestoresInProcessLaneAndReconcilesAfterCreateSession() = persistenceTest { h ->
-        val secondProject = OpenCodeProject(id = "proj_2", name = "Second", directory = "/Users/kit/code/second")
+        val secondProject = OpenCodeProject(id = "proj_2", name = "Second", directory = "/Users/dev/code/second")
         val createdSession = OpenCodeSession(
             id = "ses_new_2", serverTitle = "New Session", projectID = secondProject.id,
             directory = secondProject.directory, updatedAt = Instant.ofEpochSecond(2_000),
@@ -688,7 +688,7 @@ class ComposerPersistenceTests {
     }
 
     @Test fun newSessionDraftKilledBetweenCreateSessionAndSettlementResumesCreatedSessionOnRelaunch() = persistenceTest { h ->
-        val secondProject = OpenCodeProject(id = "proj_2", name = "Second", directory = "/Users/kit/code/second")
+        val secondProject = OpenCodeProject(id = "proj_2", name = "Second", directory = "/Users/dev/code/second")
         val createdSession = OpenCodeSession(
             id = "ses_created_after_post", serverTitle = "New Session", projectID = secondProject.id,
             directory = secondProject.directory, updatedAt = Instant.ofEpochSecond(2_500),

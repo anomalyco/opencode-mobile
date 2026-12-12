@@ -63,8 +63,8 @@ import kotlin.time.TimeSource
  */
 class VoiceLatencyBudgetTests {
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
-    private val ear = OpenCodeSession(id = "ses_ear", serverTitle = "Fix the earpiece routing", projectID = "ios", directory = "/Users/kit/opencode-ios", updatedAt = date(400))
-    private val docs = OpenCodeSession(id = "ses_docs", serverTitle = "Docs refresh", projectID = "web", directory = "/Users/kit/website", updatedAt = date(200))
+    private val ear = OpenCodeSession(id = "ses_ear", serverTitle = "Fix the earpiece routing", projectID = "ios", directory = "/Users/dev/opencode-ios", updatedAt = date(400))
+    private val docs = OpenCodeSession(id = "ses_docs", serverTitle = "Docs refresh", projectID = "web", directory = "/Users/dev/website", updatedAt = date(200))
 
     /** Short slices so a test that hits one finishes quickly. */
     private val quick = VoiceDelegatorWorkspace.Latency(total = 30.seconds, optional = 200.milliseconds, upload = 200.milliseconds)
@@ -86,7 +86,7 @@ class VoiceLatencyBudgetTests {
         start = VoiceDelegatorWorkspace.Start(
             server = server ?: this.server,
             viewing = viewing,
-            draftDirectory = "/Users/kit/opencode-ios",
+            draftDirectory = "/Users/dev/opencode-ios",
             draftModel = draftModel,
             viewingModel = viewingModel,
             transcriptDelta = emptyList(),
@@ -185,7 +185,7 @@ class VoiceLatencyBudgetTests {
             getSession = { _, _ -> throw OpenCodeClientError(message = "unused") },
         )
         val opus = OpenCodeModelRef(id = "claude-opus-4-6", providerID = "anthropic", variant = "max")
-        val result = real { obj(workspace(client, draftModel = opus), "create_session", """{"directory":"/Users/kit/opencode-ios"}""") }
+        val result = real { obj(workspace(client, draftModel = opus), "create_session", """{"directory":"/Users/dev/opencode-ios"}""") }
         assertEquals("ses_new", result.string("created"))
         assertEquals(true, result.string("model_error")?.contains("model couldn’t be set"))
     }
@@ -201,7 +201,7 @@ class VoiceLatencyBudgetTests {
             getSession = { _, _ -> hang() },
         )
         var result = JsonObject(emptyMap())
-        val took = real { elapsed { result = obj(workspace(client, viewing = docs), "create_session", """{"directory":"/Users/kit/website"}""") } }
+        val took = real { elapsed { result = obj(workspace(client, viewing = docs), "create_session", """{"directory":"/Users/dev/website"}""") } }
         assertEquals("ses_new", result.string("created"))
         assertNull(result["model_error"])
         assertEquals("No model was known in time; the server's default stands", 0, switched.value)
@@ -277,7 +277,7 @@ class VoiceLatencyBudgetTests {
             note = { },
         )
         val tools = workspace(client, draftModel = opus, effects = effects)
-        val result = real { obj(tools, "create_session", """{"directory":"/Users/kit/opencode-ios","text":"Fix the earpiece"}""") }
+        val result = real { obj(tools, "create_session", """{"directory":"/Users/dev/opencode-ios","text":"Fix the earpiece"}""") }
         assertEquals("ses_new", result.string("created"))
         assertEquals(true, result.string("model_error")?.contains("nothing was sent"))
         assertEquals(listOf("ses_new"), opened.value.map { it.id })
@@ -293,7 +293,7 @@ class VoiceLatencyBudgetTests {
         )
         val opus = OpenCodeModelRef(id = "claude-opus-4-6", providerID = "anthropic", variant = "max")
         val effects = VoiceDelegatorWorkspace.Effects(open = { session -> opened.append(session) }, explained = { }, note = { })
-        real { obj(workspace(client, draftModel = opus, effects = effects), "create_session", """{"directory":"/Users/kit/opencode-ios"}""") }
+        real { obj(workspace(client, draftModel = opus, effects = effects), "create_session", """{"directory":"/Users/dev/opencode-ios"}""") }
         assertEquals(opus, opened.value.firstOrNull()?.model)
     }
 
@@ -512,7 +512,7 @@ class VoiceLatencyBudgetTests {
             getSession = { _, _ -> throw OpenCodeClientError(message = "Offline") },
             sendDeliveredPrompt = { _, _, _, _ -> throw OpenCodeClientError(message = "The server returned HTTP 500.", statusCode = 500) },
         )
-        val result = real { obj(workspace(client, viewing = docs), "create_session", """{"directory":"/Users/kit/opencode-ios","text":"Fix the earpiece"}""") }
+        val result = real { obj(workspace(client, viewing = docs), "create_session", """{"directory":"/Users/dev/opencode-ios","text":"Fix the earpiece"}""") }
         assertEquals("The delegator must not create it again", "ses_new", result.string("created"))
         assertEquals("The server returned HTTP 500.", result.string("send_error"))
     }

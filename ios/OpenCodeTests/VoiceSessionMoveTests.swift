@@ -9,8 +9,8 @@ import Testing
 @MainActor
 struct VoiceSessionMoveTests {
   private let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
-  private let home = OpenCodeSession(id: "ses_move_home", title: "HOME", projectID: "p", directory: "/Users/kit/home", updatedAt: .distantPast)
-  private let seer = OpenCodeSession(id: "ses_move_seer", title: "SEER", projectID: "p", directory: "/Users/kit/seer", updatedAt: .distantPast)
+  private let home = OpenCodeSession(id: "ses_move_home", title: "HOME", projectID: "p", directory: "/Users/dev/home", updatedAt: .distantPast)
+  private let seer = OpenCodeSession(id: "ses_move_seer", title: "SEER", projectID: "p", directory: "/Users/dev/seer", updatedAt: .distantPast)
 
   private func movedCall(reason: String) -> VoiceFeature.State {
     var voice = VoiceFeature.State(server: server, session: home)

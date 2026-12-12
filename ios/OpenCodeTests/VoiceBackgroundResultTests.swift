@@ -17,7 +17,7 @@ struct VoiceBackgroundResultTests {
   private let report = "macOS has no eye tracking; a webcam tracker is the realistic option."
 
   private var homeSession: OpenCodeSession {
-    OpenCodeSession(id: home, title: "HOME", projectID: "p", directory: "/Users/kit/home", updatedAt: .distantPast)
+    OpenCodeSession(id: home, title: "HOME", projectID: "p", directory: "/Users/dev/home", updatedAt: .distantPast)
   }
 
   @Test func backgroundWorkIsSpokenOnceWhenItLands() async {
@@ -106,7 +106,7 @@ struct VoiceBackgroundResultTests {
     #expect(spoken.first?.text.contains(report) == true)
     #expect(announced.value.count == 5, "The started reply, three results, the research")
     #expect(store.state.replyWatch.watched.isEmpty)
-    #expect(store.state.replyWatch.statusSummary(viewing: homeSession, draftDirectory: "/Users/kit/home")
+    #expect(store.state.replyWatch.statusSummary(viewing: homeSession, draftDirectory: "/Users/dev/home")
       .contains("Background work “Eye tracking research” that \"HOME\" started (subagent session id \(child)): finished"))
     finished.continuation.finish()
   }

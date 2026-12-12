@@ -302,7 +302,7 @@ nonisolated struct ReplyWatchCoreTests {
   }
 
   @Test func statusSummaryReflectsLiveSessionRunStateTrackedWorkAndInFlightRequests() {
-    let viewing = OpenCodeSession(id: "ses_ios", title: "OPENCODE IOS", projectID: "p", directory: "/Users/kit/opencode-ios", updatedAt: .distantPast)
+    let viewing = OpenCodeSession(id: "ses_ios", title: "OPENCODE IOS", projectID: "p", directory: "/Users/dev/opencode-ios", updatedAt: .distantPast)
     var watch = ReplyWatch(activeSessionIDs: ["ses_blog"], callPhase: .live)
     _ = watch.step(.sent([.init(promptID: "msg_blog", sessionID: "ses_blog", title: "Blog game")]))
 

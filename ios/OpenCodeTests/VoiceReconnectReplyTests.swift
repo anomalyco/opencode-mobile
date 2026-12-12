@@ -163,7 +163,7 @@ struct VoiceReconnectReplyTests {
   /// output never reached it, so the next request chains onto the response
   /// before it, and the Responses API (stood in for here) takes it.
   @Test func theNextDelegationAfterARecoveredSendHasNoDanglingFunctionCalls() async throws {
-    let session = OpenCodeSession(id: ios, title: "OPENCODE IOS", projectID: "p", directory: "/Users/kit/ios", updatedAt: .distantPast)
+    let session = OpenCodeSession(id: ios, title: "OPENCODE IOS", projectID: "p", directory: "/Users/dev/ios", updatedAt: .distantPast)
     var voice = VoiceFeature.State(server: server, session: session)
     voice.phase = .live
     voice.usesDelegator = true
@@ -223,7 +223,7 @@ struct VoiceReconnectReplyTests {
   /// connection is replaced. The voice agent hears the message went through,
   /// never "could not take that request", and the reply stays watched.
   @Test func theCallKeepsWatchingARequestSentBeforeTheConnectionWasReplaced() async throws {
-    let session = OpenCodeSession(id: ios, title: "OPENCODE IOS", projectID: "p", directory: "/Users/kit/ios", updatedAt: .distantPast)
+    let session = OpenCodeSession(id: ios, title: "OPENCODE IOS", projectID: "p", directory: "/Users/dev/ios", updatedAt: .distantPast)
     var voice = VoiceFeature.State(server: server, session: session)
     voice.phase = .live
     voice.usesDelegator = true

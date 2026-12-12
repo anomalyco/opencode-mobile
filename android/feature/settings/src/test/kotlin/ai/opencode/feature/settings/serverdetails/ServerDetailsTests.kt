@@ -33,7 +33,7 @@ class ServerDetailsTests {
     private val server = OpenCodeServer(url = "http://127.0.0.1:4096", username = "opencode", password = "secret")
 
     private val capabilities = OpenCodeServerCapabilities(
-        location = "/Users/kit",
+        location = "/Users/dev",
         mcpServers = listOf(
             OpenCodeMCPServer(name = "github", status = Status.Connected, integrationID = null),
             OpenCodeMCPServer(name = "playwright", status = Status.Disabled, integrationID = null),

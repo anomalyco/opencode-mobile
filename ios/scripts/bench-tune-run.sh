@@ -27,6 +27,6 @@ read -r ready < "$fifo"
   mkdir -p .lab-output/browser
   bun add --cwd .lab-output/browser playwright
   bun .lab-output/browser/node_modules/playwright/cli.js install chromium
-  if [[ \$(hostname) == kits-Mac-Studio* ]]; then export BENCH_URL=http://127.0.0.1:4881; else export BENCH_URL=http://127.0.0.1:4882; fi
+  if [[ -n ${BENCH_URL:-} ]]; then export BENCH_URL; elif [[ -n ${OPENCODE_BENCH_HOST:-} && \$(hostname) == ${OPENCODE_BENCH_HOST}* ]]; then export BENCH_URL=http://127.0.0.1:4881; else export BENCH_URL=http://127.0.0.1:4882; fi
   BENCH_VERIFY_ECHO=${BENCH_VERIFY_ECHO:-0} BENCH_OUT=.lab-output/tune-perf/$label bun scripts/bench-tune-browser.ts
 "

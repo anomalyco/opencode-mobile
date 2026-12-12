@@ -8,7 +8,7 @@ import Testing
 @Suite(.serialized)
 struct CallVoiceTests {
   private let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
-  private let session = OpenCodeSession(id: "ses_voice", title: "Voice lab", projectID: "p", directory: "/Users/kit/project", updatedAt: .distantPast)
+  private let session = OpenCodeSession(id: "ses_voice", title: "Voice lab", projectID: "p", directory: "/Users/dev/project", updatedAt: .distantPast)
 
   @Test func defaultsToMarinAndPersists() {
     @Shared(.callVoice) var callVoice

@@ -185,7 +185,7 @@ bun scripts/xray.ts diff focus-before focus-after
 bun scripts/xray.ts serve --port 4895
 ```
 
-### Interactive 3D viewer (`http://127.0.0.1:4895/` · `https://studio.taila8e7c7.ts.net:4895/`)
+### Interactive 3D viewer (`http://127.0.0.1:4895/` · `https://studio.example.ts.net:4895/`)
 
 - **3D Isometric Stack / Side Z-Profile / Flat 2D:** Orbit (`drag`), pan (`Shift+drag`), zoom (`scroll`), adjust Z-explosion (`Explode Z`), and inspect N-frame motion trails (`Trails`).
 - **Solo Layer (`S`):** Isolate the selected layer in the 3D stack to inspect its trajectory and bounds without surrounding chrome.

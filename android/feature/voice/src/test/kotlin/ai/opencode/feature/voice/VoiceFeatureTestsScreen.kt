@@ -236,11 +236,11 @@ class VoiceFeatureTestsScreen {
         assertTrue(hidden, hidden.contains("\nThe user can't see the screen right now (the phone is locked or the app is in the background): refer to sessions by name and describe results in words (what changed, the key lines, counts), never \"as you can see\""))
         assertFalse(hidden.contains("is viewing"))
 
-        val draft = watch.statusSummary(viewing = null, draftDirectory = "/Users/kit/game")
-        assertTrue(draft, draft.startsWith("The call is on a new, empty session draft in the project folder /Users/kit/game.\nAssume the user isn't looking at the screen"))
+        val draft = watch.statusSummary(viewing = null, draftDirectory = "/Users/dev/game")
+        assertTrue(draft, draft.startsWith("The call is on a new, empty session draft in the project folder /Users/dev/game.\nAssume the user isn't looking at the screen"))
         assertEquals(
-            "The user is on a new, empty session draft in the project folder /Users/kit/game.",
-            watch.statusSummary(viewing = null, draftDirectory = "/Users/kit/game", screen = VoiceScreenVisibility.visible),
+            "The user is on a new, empty session draft in the project folder /Users/dev/game.",
+            watch.statusSummary(viewing = null, draftDirectory = "/Users/dev/game", screen = VoiceScreenVisibility.visible),
         )
     }
 
@@ -253,7 +253,7 @@ class VoiceFeatureTestsScreen {
         )
         val hidden = VoiceSessionDelegator.formatContextLine(viewing = session, needsInput = false, draftDirectory = session.directory, screen = VoiceScreenVisibility.appHidden)
         assertTrue(hidden, hidden.startsWith("[Phone context] Call on session \"Voice lab\" (ses_voice) · The user can't see the screen right now (the phone is locked"))
-        val draft = VoiceSessionDelegator.formatContextLine(viewing = null, needsInput = false, draftDirectory = "/Users/kit/game")
+        val draft = VoiceSessionDelegator.formatContextLine(viewing = null, needsInput = false, draftDirectory = "/Users/dev/game")
         assertTrue(draft, draft.startsWith("[Phone context] Call on new session draft in game · Assume the user isn't looking"))
         assertTrue(VoiceSessionDelegator.activeCallBlock.contains("Assume the user isn't looking at the screen"))
         assertTrue(VoiceSessionDelegator.activeCallBlock.contains("unless the [Phone context] line says \"Viewing\""))

@@ -1,7 +1,7 @@
 import Foundation
 
 /// A folder path on the connected server's disk. A Windows server answers
-/// with drive (`C:\Users\kit`) or UNC (`\\host\share`) paths, which the
+/// with drive (`C:\Users\dev`) or UNC (`\\host\share`) paths, which the
 /// POSIX path APIs read as one relative component under `/`. Those keep
 /// their own root and backslashes here; every other path goes through
 /// `URL` as before.

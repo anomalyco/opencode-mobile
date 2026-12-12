@@ -131,7 +131,7 @@ class ComposerSessionMentionTests {
         fun payload(seed: String, title: String, projectID: String, directory: String, updated: Long) =
             OpenCodeSession(id = mentionID(seed), serverTitle = title, projectID = projectID, directory = directory, updatedAt = Instant.ofEpochSecond(updated))
         val polish = payload("DrawerPolish", "Drawer Polish", "proj_1", session.directory, 1_900)
-        val voice = payload("Voice", "Voice Call Retries", "proj_2", "/Users/kit/code/opencode", 1_800)
+        val voice = payload("Voice", "Voice Call Retries", "proj_2", "/Users/dev/code/opencode", 1_800)
         val gestures = payload("Gestures", "Drawer Gestures", "proj_1", session.directory, 1_700)
         val malformed = OpenCodeSession(
             id = "ses_short", serverTitle = "Drawer Broken", projectID = "proj_1", directory = session.directory,

@@ -14,7 +14,7 @@ struct VoiceColdStartTests {
     id: "ses_voice",
     title: "Voice cold start",
     projectID: "proj_1",
-    directory: "/Users/kit/code/open-source/opencode-ios",
+    directory: "/Users/dev/code/open-source/opencode-ios",
     updatedAt: Date(timeIntervalSince1970: 1_700_000_000)
   )
   /// GPT-Live on the server's OpenCode Console connection.

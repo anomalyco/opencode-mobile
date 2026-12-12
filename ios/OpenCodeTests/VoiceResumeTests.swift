@@ -551,7 +551,7 @@ struct VoiceResumeTests {
 @MainActor
 struct VoiceResumeFeatureTests {
   let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
-  let session = OpenCodeSession(id: "ses_voice", title: "Voice lab", projectID: "p", directory: "/Users/kit/project", updatedAt: .distantPast)
+  let session = OpenCodeSession(id: "ses_voice", title: "Voice lab", projectID: "p", directory: "/Users/dev/project", updatedAt: .distantPast)
 
   @Test func reconnectingShowsOnlyWhenTheSwapIsSlow() async {
     let clock = TestClock()

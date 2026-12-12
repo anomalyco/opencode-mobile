@@ -264,7 +264,7 @@ class ComposerAutocompleteTests {
         assertEquals(
             listOf(
                 OpenCodeFileMention(
-                    uri = "file:///Users/kit/code/opencode-ios/OpenCode/SessionView.swift",
+                    uri = "file:///Users/dev/code/opencode-ios/OpenCode/SessionView.swift",
                     name = "SessionView.swift",
                     description = "OpenCode/SessionView.swift",
                     mention = OpenCodeMention(text = "@SessionView.swift", start = 21, end = 39),

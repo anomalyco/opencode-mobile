@@ -10,7 +10,7 @@ import Testing
 @MainActor
 struct VoiceRequestDockTests {
   private let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
-  private let session = OpenCodeSession(id: "ses_home", title: "HOME", projectID: "p", directory: "/Users/kit/home", updatedAt: .distantPast)
+  private let session = OpenCodeSession(id: "ses_home", title: "HOME", projectID: "p", directory: "/Users/dev/home", updatedAt: .distantPast)
   private var cleanup: OpenCodeFormRequest {
     try! JSONDecoder().decode(OpenCodeFormRequest.self, from: Data(#"""
       {"id":"frm_cleanup","sessionID":"ses_home","title":"Seer cleanup","metadata":{"kind":"question"},"fields":[

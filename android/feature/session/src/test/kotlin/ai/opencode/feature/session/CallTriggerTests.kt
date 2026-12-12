@@ -23,7 +23,7 @@ import org.junit.Test
  */
 class CallTriggerTests {
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
-    private val session = OpenCodeSession(id = "ses_grip", serverTitle = "Grip", projectID = "p", directory = "/Users/kit/project", updatedAt = SessionTestSupport.distantPast)
+    private val session = OpenCodeSession(id = "ses_grip", serverTitle = "Grip", projectID = "p", directory = "/Users/dev/project", updatedAt = SessionTestSupport.distantPast)
 
     private fun Harness.voiceReady(): SessionFeature.State {
         sharedStore.reference(SharedKeys.voiceModeEnabled).set(true)

@@ -10,7 +10,7 @@ struct ServerDetailsTests {
   private let server = OpenCodeServer(url: "http://127.0.0.1:4096", username: "opencode", password: "secret")
 
   nonisolated private static let capabilities = OpenCodeServerCapabilities(
-    location: "/Users/kit",
+    location: "/Users/dev",
     mcpServers: [
       OpenCodeMCPServer(name: "github", status: .connected),
       OpenCodeMCPServer(name: "playwright", status: .disabled),
@@ -21,7 +21,7 @@ struct ServerDetailsTests {
 
   @Test func decodesEveryMCPStatus() throws {
     let json = Data("""
-    {"location":{"directory":"/Users/kit"},"data":[
+    {"location":{"directory":"/Users/dev"},"data":[
       {"name":"a","status":{"status":"connected"}},
       {"name":"b","status":{"status":"pending"}},
       {"name":"c","status":{"status":"disabled"}},
@@ -31,7 +31,7 @@ struct ServerDetailsTests {
     ]}
     """.utf8)
     let payload = try OpenCodeClient.decoded(OpenCodeClient.LocatedPayload<[OpenCodeClient.MCPServerPayload]>.self, from: json)
-    #expect(payload.location?.directory == "/Users/kit")
+    #expect(payload.location?.directory == "/Users/dev")
     #expect(payload.data.map(\.server.status) == [
       .connected, .pending, .disabled, .failed("exited"), .needsAuth("Sign in"), .unknown("later"),
     ])
@@ -40,7 +40,7 @@ struct ServerDetailsTests {
 
   @Test func decodesCredentialAndEnvironmentAccounts() throws {
     let json = Data("""
-    {"location":{"directory":"/Users/kit"},"data":[
+    {"location":{"directory":"/Users/dev"},"data":[
       {"id":"opencode","name":"OpenCode Console","methods":[],"connections":[
         {"type":"credential","id":"cred_1","label":"Anomaly","method":"oauth"}]},
       {"id":"openai","name":"OpenAI","methods":[],"connections":[

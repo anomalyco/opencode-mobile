@@ -57,7 +57,7 @@ struct AgentImagePreviewTests {
 
   // MARK: The plan
 
-  private let directory = "/Users/kit/game"
+  private let directory = "/Users/dev/game"
 
   private func plan(
     _ paths: [String],
@@ -73,8 +73,8 @@ struct AgentImagePreviewTests {
   }
 
   @Test func imagesInTheSessionFolderPreviewInOrder() {
-    let result = plan(["concept/hero.png", "docs/brief.pdf", "/Users/kit/game/shots/s003.jpg"])
-    #expect(result.previews.map(\.path) == ["concept/hero.png", "/Users/kit/game/shots/s003.jpg"])
+    let result = plan(["concept/hero.png", "docs/brief.pdf", "/Users/dev/game/shots/s003.jpg"])
+    #expect(result.previews.map(\.path) == ["concept/hero.png", "/Users/dev/game/shots/s003.jpg"])
     #expect(result.cards.map(\.path) == ["docs/brief.pdf"], "other files keep today's card")
     #expect(result.notFound.isEmpty && result.outside.isEmpty)
   }
@@ -83,7 +83,7 @@ struct AgentImagePreviewTests {
     let outside = "~/Desktop/refs/mood.jpg"
     #expect(plan([outside]).outside.map(\.path) == [outside], "never read on its own")
     #expect(plan(["/tmp/x/mood.png"]).outside.count == 1)
-    #expect(plan([outside], allowed: ["/Users/kit/Desktop/refs/mood.jpg"]).previews.map(\.path) == [outside])
+    #expect(plan([outside], allowed: ["/Users/dev/Desktop/refs/mood.jpg"]).previews.map(\.path) == [outside])
   }
 
   @Test func aMissingFileSaysSoAndAnUnreadableOneKeepsItsCard() {
@@ -118,7 +118,7 @@ struct AgentImagePreviewTests {
 
   @Test func shapesReadBeforeAreRemembered() {
     let cache = AgentImageSizeCache.inMemory
-    let key = AgentImagePreviews.Key(server: "s", path: "/Users/kit/game/a.png")
+    let key = AgentImagePreviews.Key(server: "s", path: "/Users/dev/game/a.png")
     #expect(cache.size(for: key) == nil)
     cache.store(CGSize(width: 640, height: 360), for: key)
     #expect(cache.size(for: key) == CGSize(width: 640, height: 360))
@@ -131,7 +131,7 @@ struct AgentImagePreviewTests {
   @Test func aRememberedShapeIsReadOnceOffTheMainActor() async throws {
     let url = FileManager.default.temporaryDirectory.appending(component: "agent-image-sizes-\(UUID().uuidString).json")
     defer { try? FileManager.default.removeItem(at: url) }
-    let key = AgentImagePreviews.Key(server: "s", path: "/Users/kit/game/a.png")
+    let key = AgentImagePreviews.Key(server: "s", path: "/Users/dev/game/a.png")
     let cache = AgentImageSizeCache(url: url)
     await cache.warm()?.value
     #expect(cache.size(for: key) == nil)
@@ -185,7 +185,7 @@ struct AgentImagePreviewTests {
 
   @MainActor @Test func aNewEntryStartsAtARememberedShape() {
     let cache = AgentImageSizeCache.inMemory
-    let key = AgentImagePreviews.Key(server: "s", path: "/Users/kit/game/a.png")
+    let key = AgentImagePreviews.Key(server: "s", path: "/Users/dev/game/a.png")
     cache.store(CGSize(width: 300, height: 400), for: key)
     let previews = AgentImagePreviews(sizes: cache)
     #expect(previews.entry(key) == .init(phase: .waiting, size: CGSize(width: 300, height: 400)))

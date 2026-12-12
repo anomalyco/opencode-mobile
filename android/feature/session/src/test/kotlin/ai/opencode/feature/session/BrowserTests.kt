@@ -205,8 +205,8 @@ class LinkMenuTests {
         assertEquals(listOf(Haptic.selection, Haptic.tap, Haptic.selection), played.value)
 
         // Pairing URLs never offer Safari or the in-app browser, and copy/share the custom-scheme deep link.
-        val pairingURL = "https://mini-trial.taila8e7c7.ts.net:4196/auth/connect/Ab3_x-9Q"
-        val expectedShareURL = "opencode-ios://pair?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196"
+        val pairingURL = "https://mini.example.ts.net:4196/auth/connect/Ab3_x-9Q"
+        val expectedShareURL = "opencode-ios://pair?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196"
         val browserOn = ExperimentalFeatures.enabling(setOf(ExperimentalFeature.inAppBrowser))
         assertTrue(LinkMenuAction.offers(pairingURL))
         assertTrue(LinkMenuAction.offers(expectedShareURL))
@@ -214,7 +214,7 @@ class LinkMenuTests {
         assertEquals(listOf(LinkMenuAction.Copy, LinkMenuAction.Share), LinkMenuAction.actions(expectedShareURL, browserOn))
         assertEquals(expectedShareURL, OpenCodePairingLink.shareableURL(pairingURL))
 
-        val malformedPairingURL = "https://mini-trial.taila8e7c7.ts.net:4196/auth/connect/Ab3_x-9Q?extra=1"
+        val malformedPairingURL = "https://mini.example.ts.net:4196/auth/connect/Ab3_x-9Q?extra=1"
         assertFalse(LinkMenuAction.offers(malformedPairingURL))
         assertTrue(LinkMenuAction.actions(malformedPairingURL, browserOn).isEmpty())
 
@@ -317,7 +317,7 @@ class OpenLinksInAppsTests {
         val opened = LockIsolated(listOf<String>())
         val store = h.store(setOf(ExperimentalFeature.inAppBrowser), probed, opened, appClaims = true)
         val excluded = listOf(
-            "http://localhost:4096/", "http://192.168.1.20/admin", "https://box.taila8e7c7.ts.net/",
+            "http://localhost:4096/", "http://192.168.1.20/admin", "https://box.example.ts.net/",
             "https://user:secret@example.com/", "https://bucket.s3.amazonaws.com/file?X-Amz-Signature=abc",
             "https://example.com/download?token=abc", "mailto:kit@example.com",
         )

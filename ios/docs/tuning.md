@@ -425,7 +425,7 @@ After coordinating with the owner of the running preview, switch it deliberately
 
 ```sh
 nexus stop opencode-ios-tune
-nexus run opencode-ios-tune --replace --cwd /Users/kit/code/open-source/opencode-ios-pg-remote -- bun scripts/tune-server.ts
+nexus run opencode-ios-tune --replace --cwd /path/to/opencode-mobile/ios -- bun scripts/tune-server.ts
 nexus status opencode-ios-tune --json
 ```
 

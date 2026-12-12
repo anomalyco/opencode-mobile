@@ -552,7 +552,7 @@ extension TranscriptCPUBenchmarkTests {
     let session500Items = makeSession500Items(blocks: OpenCodeMarkdownBlock.blocks(from: section))
     let baseTime = benchBaseTime
     let server = OpenCodeServer(url: "http://127.0.0.1:4096", username: "opencode", password: "")
-    let session = OpenCodeSession(id: "ses_bench_500", title: "Bench 500", projectID: "proj_bench", directory: "/Users/kit/code/app", updatedAt: baseTime)
+    let session = OpenCodeSession(id: "ses_bench_500", title: "Bench 500", projectID: "proj_bench", directory: "/Users/dev/code/app", updatedAt: baseTime)
     let streamMessageID = openCodeID(Double(125 * 900 + 30), counter: 3)
 
     guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }

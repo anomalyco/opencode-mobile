@@ -97,8 +97,8 @@ struct TranscriptBenchmarkTests {
   func backgroundStreamingIsolationAndScrollFastPathRegression() async {
     let baseTime = Date(timeIntervalSince1970: 1_760_000_000)
     let server = OpenCodeServer(url: "http://127.0.0.1:4096", username: "opencode", password: "")
-    let openProject = OpenCodeProject(id: "proj_0", name: "Proj 0", directory: "/Users/kit/code/proj_0")
-    let bgProject = OpenCodeProject(id: "proj_1", name: "Proj 1", directory: "/Users/kit/code/proj_1")
+    let openProject = OpenCodeProject(id: "proj_0", name: "Proj 0", directory: "/Users/dev/code/proj_0")
+    let bgProject = OpenCodeProject(id: "proj_1", name: "Proj 1", directory: "/Users/dev/code/proj_1")
     let openSession = OpenCodeSession(id: "ses_open", title: "Open", projectID: openProject.id, directory: openProject.directory, updatedAt: baseTime)
     let bgSession = OpenCodeSession(id: "ses_bg", title: "Background", projectID: bgProject.id, directory: bgProject.directory, updatedAt: baseTime.addingTimeInterval(-10))
     let initialItems: [OpenCodeTranscriptItem] = [
@@ -273,7 +273,7 @@ struct TranscriptBenchmarkTests {
   func appFeatureStoreBuildsReducerBodiesOncePerInstance() {
     let baseTime = Date(timeIntervalSince1970: 1_760_000_000)
     let server = OpenCodeServer(url: "http://127.0.0.1:4096", username: "opencode", password: "")
-    let project = OpenCodeProject(id: "proj_0", name: "Proj 0", directory: "/Users/kit/code/proj_0")
+    let project = OpenCodeProject(id: "proj_0", name: "Proj 0", directory: "/Users/dev/code/proj_0")
     let openSession = OpenCodeSession(id: "ses_open", title: "Open", projectID: project.id, directory: project.directory, updatedAt: baseTime)
     let initialItems: [OpenCodeTranscriptItem] = [
       .userText(id: "msg_u1", text: "Hello"),
@@ -347,7 +347,7 @@ struct TranscriptBenchmarkTests {
   func contentBatchStepStartedForInactiveSessionRunsOnChangeHooks() async {
     let baseTime = Date(timeIntervalSince1970: 1_760_000_000)
     let server = OpenCodeServer(url: "http://127.0.0.1:4096", username: "opencode", password: "")
-    let project = OpenCodeProject(id: "proj_0", name: "Proj 0", directory: "/Users/kit/code/proj_0")
+    let project = OpenCodeProject(id: "proj_0", name: "Proj 0", directory: "/Users/dev/code/proj_0")
     let openSession = OpenCodeSession(id: "ses_open", title: "Open", projectID: project.id, directory: project.directory, updatedAt: baseTime)
     let inactiveSession = OpenCodeSession(id: "ses_inactive", title: "Inactive", projectID: project.id, directory: project.directory, updatedAt: baseTime.addingTimeInterval(-10))
 
@@ -410,7 +410,7 @@ struct TranscriptBenchmarkTests {
   func sameCountWindowAndMessageReplacementSyncsEarlierShellAndSubagentTools() async {
     let baseTime = Date(timeIntervalSince1970: 1_760_000_000)
     let server = OpenCodeServer(url: "http://127.0.0.1:4096", username: "opencode", password: "")
-    let session = OpenCodeSession(id: "ses_open", title: "Open", projectID: "proj_0", directory: "/Users/kit/code/proj_0", updatedAt: baseTime)
+    let session = OpenCodeSession(id: "ses_open", title: "Open", projectID: "proj_0", directory: "/Users/dev/code/proj_0", updatedAt: baseTime)
 
     let runningShellTool = OpenCodeTranscriptItem.tool(
       id: "msg_1-tool-call_sh",
@@ -515,7 +515,7 @@ struct TranscriptBenchmarkTests {
   func networkReroutedClearsStreamLiveAndRefreshesAttentionOnNextSnapshot() async {
     let baseTime = Date(timeIntervalSince1970: 1_760_000_000)
     let server = OpenCodeServer(url: "http://127.0.0.1:4096", username: "opencode", password: "")
-    let project = OpenCodeProject(id: "proj_0", name: "Proj 0", directory: "/Users/kit/code/proj_0")
+    let project = OpenCodeProject(id: "proj_0", name: "Proj 0", directory: "/Users/dev/code/proj_0")
     let openSession = OpenCodeSession(id: "ses_open", title: "Open", projectID: project.id, directory: project.directory, updatedAt: baseTime)
 
     let attentionCalls = LockIsolated(0)
@@ -1036,7 +1036,7 @@ nonisolated final class TranscriptCPUBenchmarkTests: XCTestCase {
       }
     }
 
-    let workloadURL = URL(fileURLWithPath: "/Users/kit/code/home/artifacts/workload-recordings/workload-2026-10-13-20m.json")
+    let workloadURL = URL(fileURLWithPath: "/Users/dev/code/home/artifacts/workload-recordings/workload-2026-10-13-20m.json")
     if let workloadData = try? Data(contentsOf: workloadURL),
        let root = try? JSONSerialization.jsonObject(with: workloadData) as? [String: Any],
        let rawEvents = root["events"] as? [[String: Any]] {
@@ -1191,7 +1191,7 @@ nonisolated final class TranscriptCPUBenchmarkTests: XCTestCase {
     let streamMessageID = openCodeID(Double(125 * 900 + 30), counter: 3)
     let streamDeltas = makeOpenCodeStreamDeltas()
     let server = OpenCodeServer(url: "http://127.0.0.1:4096", username: "opencode", password: "")
-    let session = OpenCodeSession(id: "ses_bench_500", title: "Bench 500", projectID: "proj_bench", directory: "/Users/kit/code/app", updatedAt: baseTime)
+    let session = OpenCodeSession(id: "ses_bench_500", title: "Bench 500", projectID: "proj_bench", directory: "/Users/dev/code/app", updatedAt: baseTime)
 
     await benchmarkMainActor("reducer_stream_64_flushes_500_items_ms") {
       OpenCodeMarkdownBlock.InlineCache.shared.clear()

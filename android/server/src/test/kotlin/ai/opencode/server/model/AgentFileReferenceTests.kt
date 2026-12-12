@@ -60,7 +60,7 @@ class AgentFileReferenceTests {
     fun localLinksAreFilesAndWebLinksAreNot() {
         assertEquals("docs/spec.pdf", AgentFileReference.fromLink("docs/spec.pdf")?.path)
         assertEquals("/tmp/demo clip.mov", AgentFileReference.fromLink("/tmp/demo%20clip.mov")?.path)
-        assertEquals("/Users/kit/a.mp4", AgentFileReference.fromLink("file:///Users/kit/a.mp4")?.path)
+        assertEquals("/Users/dev/a.mp4", AgentFileReference.fromLink("file:///Users/dev/a.mp4")?.path)
         assertNull(AgentFileReference.fromLink("file://other-host/a.mp4"))
         assertNull(AgentFileReference.fromLink("https://example.com/a.mp4"))
         assertNull(AgentFileReference.fromLink("mailto:kit@example.com"))
@@ -83,23 +83,23 @@ class AgentFileReferenceTests {
 
     @Test
     fun targetsReadInsideTheSessionOrFromTheFilesOwnFolder() {
-        val directory = "/Users/kit/code/app"
+        val directory = "/Users/dev/code/app"
         assertEquals(
-            target(directory, "OpenCode/A.swift", "/Users/kit/code/app/OpenCode/A.swift"),
+            target(directory, "OpenCode/A.swift", "/Users/dev/code/app/OpenCode/A.swift"),
             AgentFileReference("OpenCode/A.swift").target(directory),
         )
-        assertEquals("docs/spec.pdf", AgentFileReference("/Users/kit/code/app/docs/./spec.pdf").target(directory)?.relativePath)
+        assertEquals("docs/spec.pdf", AgentFileReference("/Users/dev/code/app/docs/./spec.pdf").target(directory)?.relativePath)
         // Outside the session: the file's folder becomes the location.
         assertEquals(target("/tmp", "demo.mp4", "/tmp/demo.mp4"), AgentFileReference("/tmp/demo.mp4").target(directory))
         assertEquals(
-            target("/Users/kit/code/other", "x.md", "/Users/kit/code/other/x.md"),
+            target("/Users/dev/code/other", "x.md", "/Users/dev/code/other/x.md"),
             AgentFileReference("../other/x.md").target(directory),
         )
-        assertEquals("/Users/kit/Downloads/a.pdf", AgentFileReference("~/Downloads/a.pdf").target(directory)?.absolutePath)
+        assertEquals("/Users/dev/Downloads/a.pdf", AgentFileReference("~/Downloads/a.pdf").target(directory)?.absolutePath)
         assertNull("No home to expand", AgentFileReference("~/a.pdf").target("/srv/app"))
         assertNull(AgentFileReference("a.pdf").target(null))
         // A prefix that isn't a folder boundary is outside.
-        assertEquals("/Users/kit/code/app2", AgentFileReference("/Users/kit/code/app2/a.md").target(directory)?.location)
+        assertEquals("/Users/dev/code/app2", AgentFileReference("/Users/dev/code/app2/a.md").target(directory)?.location)
     }
 
     /**
@@ -108,9 +108,9 @@ class AgentFileReferenceTests {
      */
     @Test
     fun windowsServersResolveDriveAndBackslashPaths() {
-        val directory = """C:\Users\kit\Desktop\bbb"""
+        val directory = """C:\Users\dev\Desktop\bbb"""
         assertEquals(
-            target(directory, "Dashboard.html", "C:/Users/kit/Desktop/bbb/Dashboard.html"),
+            target(directory, "Dashboard.html", "C:/Users/dev/Desktop/bbb/Dashboard.html"),
             AgentFileReference("Dashboard.html").target(directory),
         )
         assertEquals("src/app.ts", AgentFileReference("""src\app.ts""").target(directory)?.relativePath)
@@ -118,7 +118,7 @@ class AgentFileReferenceTests {
             target(directory, "README.md", "C:/users/kit/desktop/bbb/README.md"),
             AgentFileReference("""c:\users\kit\desktop\bbb\docs\..\README.md""").target(directory),
         )
-        assertEquals(directory, AgentFileReference("C:/Users/kit/Desktop/bbb/a.pdf").target(directory)?.location)
+        assertEquals(directory, AgentFileReference("C:/Users/dev/Desktop/bbb/a.pdf").target(directory)?.location)
         // Outside the session: the file's folder, in the server's own spelling.
         assertEquals(
             target("""D:\media""", "clip.mp4", "D:/media/clip.mp4"),
@@ -126,15 +126,15 @@ class AgentFileReferenceTests {
         )
         assertEquals("""C:\""", AgentFileReference("""C:\a.log""").target(directory)?.location)
         assertEquals("C:/temp/a.log", AgentFileReference("""\temp\a.log""").target(directory)?.absolutePath)
-        assertEquals("C:/Users/kit/Downloads/a.pdf", AgentFileReference("~/Downloads/a.pdf").target(directory)?.absolutePath)
-        assertEquals("""C:\Users\kit\Desktop\bbb2""", AgentFileReference("../bbb2/x.md").target(directory)?.location)
-        assertEquals("Dashboard.html", AgentFileReference("""C:\Users\kit\Desktop\bbb\Dashboard.html""").name)
+        assertEquals("C:/Users/dev/Downloads/a.pdf", AgentFileReference("~/Downloads/a.pdf").target(directory)?.absolutePath)
+        assertEquals("""C:\Users\dev\Desktop\bbb2""", AgentFileReference("../bbb2/x.md").target(directory)?.location)
+        assertEquals("Dashboard.html", AgentFileReference("""C:\Users\dev\Desktop\bbb\Dashboard.html""").name)
         assertNull(AgentFileReference("""C:\""").target(directory))
         // Links and inline code name Windows files too.
-        assertEquals("C:/Users/kit/a.pdf", AgentFileReference.fromLink("C:/Users/kit/a.pdf")?.path)
-        assertEquals("C:/Users/kit/a.pdf", AgentFileReference.fromLink("""C:\Users\kit\a.pdf""")?.path)
-        assertEquals("C:/Users/kit/a.pdf", AgentFileReference.fromLink("file:///C:/Users/kit/a.pdf")?.path)
-        assertEquals("Dashboard.html", AgentFileReference.fromInlineCode("""C:\Users\kit\Desktop\bbb\Dashboard.html""")?.name)
+        assertEquals("C:/Users/dev/a.pdf", AgentFileReference.fromLink("C:/Users/dev/a.pdf")?.path)
+        assertEquals("C:/Users/dev/a.pdf", AgentFileReference.fromLink("""C:\Users\dev\a.pdf""")?.path)
+        assertEquals("C:/Users/dev/a.pdf", AgentFileReference.fromLink("file:///C:/Users/dev/a.pdf")?.path)
+        assertEquals("Dashboard.html", AgentFileReference.fromInlineCode("""C:\Users\dev\Desktop\bbb\Dashboard.html""")?.name)
     }
 
     @Test
@@ -184,21 +184,21 @@ class AgentFileReferenceTests {
 
     @Test
     fun machinePathsAreFilesWhereverTheSessionIs() {
-        val directory = "/Users/kit/code/app"
+        val directory = "/Users/dev/code/app"
         val video = MachinePath("lnx", "/home/kmdr/out/video.mp4")
         assertEquals(
             AgentFileReference.Target("lnx:/home/kmdr/out", "video.mp4", "lnx:/home/kmdr/out/video.mp4", video),
             AgentFileReference("lnx:/home/kmdr/out/video.mp4").target(directory),
         )
         assertEquals(video, AgentFileReference("lnx:/home/kmdr/out/video.mp4").target(null)?.machinePath)
-        assertEquals("win:C:/", AgentFileReference("""win:C:\a.png""").target("""C:\Users\kit\app""")?.location)
+        assertEquals("win:C:/", AgentFileReference("""win:C:\a.png""").target("""C:\Users\dev\app""")?.location)
         assertEquals("win:C:/Users/x/a.png", AgentFileReference("""win:C:\Users\x\a.png""").target(directory)?.absolutePath)
         assertEquals("mac:~", AgentFileReference("mac:~/a.png").target(directory)?.location)
         assertEquals("lnx:/", AgentFileReference("lnx:/a.png").target(directory)?.location)
         assertNull(AgentFileReference("mac:~").target(directory))
         assertNull(AgentFileReference("lnx:/tmp/").target(directory))
         // A Windows drive stays a local path.
-        assertNull(AgentFileReference("C:/Users/kit/a.png").target(directory)?.machinePath)
+        assertNull(AgentFileReference("C:/Users/dev/a.png").target(directory)?.machinePath)
 
         assertEquals("lnx:/home/kmdr/out/video.mp4", AgentFileReference.fromLink("lnx:/home/kmdr/out/video.mp4")?.path)
         assertEquals("lnx:/tmp/a b.png", AgentFileReference.fromLink("lnx:/tmp/a%20b.png")?.path)

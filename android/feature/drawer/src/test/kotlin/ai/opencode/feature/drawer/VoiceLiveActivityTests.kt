@@ -49,7 +49,7 @@ class VoiceLiveActivityTests {
     @get:Rule val isolation = TestIsolationRule()
 
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
-    private val session = OpenCodeSession(id = "ses_voice", serverTitle = "Fix flaky upload test", projectID = "p", directory = "/Users/kit/project", updatedAt = HomeFeatureTestSupport.distantPast)
+    private val session = OpenCodeSession(id = "ses_voice", serverTitle = "Fix flaky upload test", projectID = "p", directory = "/Users/dev/project", updatedAt = HomeFeatureTestSupport.distantPast)
     private val t0: Instant = Instant.ofEpochSecond(1_000)
 
     private fun content(phase: VoiceCallActivityAttributes.ContentState.Phase, isMuted: Boolean = false, startedAt: Instant? = null) =

@@ -8,7 +8,7 @@ import Testing
 @MainActor
 struct VoiceFeatureTests {
   let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
-  let session = OpenCodeSession(id: "ses_voice", title: "Voice lab", projectID: "p", directory: "/Users/kit/project", updatedAt: .distantPast)
+  let session = OpenCodeSession(id: "ses_voice", title: "Voice lab", projectID: "p", directory: "/Users/dev/project", updatedAt: .distantPast)
 
   /// Voice needs its switch, and on This iPhone the phone's key; chosen
   /// automatically, the connected server can take the call without one.
@@ -40,7 +40,7 @@ struct VoiceFeatureTests {
   /// sends a Voice message into the session it opened, and answers; the
   /// session's later reply is spoken too. The call follows the screen.
   @Test func delegatorMovesTheScreenSendsAVoiceMessageAndReportsTheReply() async throws {
-    let other = OpenCodeSession(id: "ses_math", title: "Math bug", projectID: "p", directory: "/Users/kit/math", updatedAt: .distantPast)
+    let other = OpenCodeSession(id: "ses_math", title: "Math bug", projectID: "p", directory: "/Users/dev/math", updatedAt: .distantPast)
     var home = HomeFeature.State(
       server: server,
       snapshot: OpenCodeHomeSnapshot(projects: [], sessions: [session, other], activeSessionIDs: [])
@@ -133,9 +133,9 @@ struct VoiceFeatureTests {
   /// project": the drawer's pins change (a session outside Recents too), the
   /// screen moves to a draft in that project, and the call follows.
   @Test func delegatorPinsUnpinsAndOpensADraft() async throws {
-    let math = OpenCodeSession(id: "ses_math", title: "Math bug", projectID: "p", directory: "/Users/kit/math", updatedAt: .distantPast)
-    let ios = OpenCodeProject(id: "ios", name: "opencode-ios", directory: "/Users/kit/opencode-ios")
-    let other = OpenCodeProject(id: "p", name: "project", directory: "/Users/kit/project")
+    let math = OpenCodeSession(id: "ses_math", title: "Math bug", projectID: "p", directory: "/Users/dev/math", updatedAt: .distantPast)
+    let ios = OpenCodeProject(id: "ios", name: "opencode-ios", directory: "/Users/dev/opencode-ios")
+    let other = OpenCodeProject(id: "p", name: "project", directory: "/Users/dev/project")
     var home = HomeFeature.State(
       server: server,
       snapshot: OpenCodeHomeSnapshot(projects: [other, ios], sessions: [session], activeSessionIDs: [])
@@ -164,7 +164,7 @@ struct VoiceFeatureTests {
           ], text: "")
         case let .toolOutput(callID, output) where callID == "t1":
           listed.setValue(output)
-          return .init(id: "r2", calls: [.init(callID: "t4", name: "new_session_draft", arguments: #"{"directory":"/Users/kit/opencode-ios"}"#)], text: "")
+          return .init(id: "r2", calls: [.init(callID: "t4", name: "new_session_draft", arguments: #"{"directory":"/Users/dev/opencode-ios"}"#)], text: "")
         default:
           return .init(id: "r3", calls: [], text: "Pinned this one, unpinned Math bug, and opened a new session in opencode-ios.")
         }
@@ -380,8 +380,8 @@ struct VoiceFeatureTests {
   /// "not a new request" because the move swapped the call's conversation
   /// for the new session's old one. The conversation is the call's now.
   @Test func wordsSpokenBeforeASwitchDelegateAfterIt() async {
-    let ios = OpenCodeSession(id: "ses_switch_ios", title: "OpenCode iOS", projectID: "p", directory: "/Users/kit/ios", updatedAt: .distantPast)
-    let home = OpenCodeSession(id: "ses_switch_home", title: "Home", projectID: "p", directory: "/Users/kit/home", updatedAt: .distantPast)
+    let ios = OpenCodeSession(id: "ses_switch_ios", title: "OpenCode iOS", projectID: "p", directory: "/Users/dev/ios", updatedAt: .distantPast)
+    let home = OpenCodeSession(id: "ses_switch_home", title: "Home", projectID: "p", directory: "/Users/dev/home", updatedAt: .distantPast)
     defer { forgetTranscripts([ios.id, home.id]) }
     var voice = delegatorCall(on: ios)
     voice.tail.record(.user, "Research multimodal models for the app", id: "u1")
@@ -401,11 +401,11 @@ struct VoiceFeatureTests {
   }
 
   @Test func wordsSpokenBeforeMovingToADraftDelegateAfterIt() async {
-    let ios = OpenCodeSession(id: "ses_switch_draft", title: "OpenCode iOS", projectID: "p", directory: "/Users/kit/ios", updatedAt: .distantPast)
+    let ios = OpenCodeSession(id: "ses_switch_draft", title: "OpenCode iOS", projectID: "p", directory: "/Users/dev/ios", updatedAt: .distantPast)
     defer { forgetTranscripts([ios.id]) }
     var voice = delegatorCall(on: ios)
     voice.tail.record(.user, "Start a session that profiles the scroll view", id: "u1")
-    voice.retargetToDraft(directory: "/Users/kit/ios", model: nil, reason: "you started a new session")
+    voice.retargetToDraft(directory: "/Users/dev/ios", model: nil, reason: "you started a new session")
     #expect(voice.isOnDraft)
     let requests = LockIsolated<[String]>([]), completed = LockIsolated<[String]>([])
     let store = delegatorStore(voice, requests: requests, completed: completed)
@@ -419,8 +419,8 @@ struct VoiceFeatureTests {
   /// The voice agent delegating again on its own, with nothing new from the
   /// user, is still refused after a move.
   @Test func aSelfInitiatedDelegationAfterASwitchIsRefused() async {
-    let a = OpenCodeSession(id: "ses_self_a", title: "Upload", projectID: "p", directory: "/Users/kit/a", updatedAt: .distantPast)
-    let b = OpenCodeSession(id: "ses_self_b", title: "Docs", projectID: "p", directory: "/Users/kit/b", updatedAt: .distantPast)
+    let a = OpenCodeSession(id: "ses_self_a", title: "Upload", projectID: "p", directory: "/Users/dev/a", updatedAt: .distantPast)
+    let b = OpenCodeSession(id: "ses_self_b", title: "Docs", projectID: "p", directory: "/Users/dev/b", updatedAt: .distantPast)
     defer { forgetTranscripts([a.id, b.id]) }
     var voice = delegatorCall(on: a)
     voice.tail.record(.user, "Check the build", id: "u1")
@@ -458,8 +458,8 @@ struct VoiceFeatureTests {
   /// A switch keeps the call's conversation, and the voice model is told
   /// only about the new session: never this call's own lines as "previous".
   @Test func aSwitchKeepsTheConversationWithoutReplayingIt() async {
-    let a = OpenCodeSession(id: "ses_keep_a", title: "Upload", projectID: "p", directory: "/Users/kit/a", updatedAt: .distantPast)
-    let b = OpenCodeSession(id: "ses_keep_b", title: "Docs", projectID: "p", directory: "/Users/kit/b", updatedAt: .distantPast)
+    let a = OpenCodeSession(id: "ses_keep_a", title: "Upload", projectID: "p", directory: "/Users/dev/a", updatedAt: .distantPast)
+    let b = OpenCodeSession(id: "ses_keep_b", title: "Docs", projectID: "p", directory: "/Users/dev/b", updatedAt: .distantPast)
     defer { forgetTranscripts([a.id, b.id]) }
     // An earlier call on B.
     @Shared(.voiceTranscripts) var transcripts: [String: VoiceTranscriptRecord]
@@ -499,8 +499,8 @@ struct VoiceFeatureTests {
   /// after moving to another session ("I've lost the thread"), and came back
   /// only on returning to Home. The topic now follows the call.
   @Test func aTopicFromOneSessionFollowsTheCallAndIsNeverReplayed() async {
-    let home = OpenCodeSession(id: "ses_topic_home", title: "Home", projectID: "p", directory: "/Users/kit/home", updatedAt: .distantPast)
-    let ios = OpenCodeSession(id: "ses_topic_ios", title: "OpenCode iOS", projectID: "p", directory: "/Users/kit/ios", updatedAt: .distantPast)
+    let home = OpenCodeSession(id: "ses_topic_home", title: "Home", projectID: "p", directory: "/Users/dev/home", updatedAt: .distantPast)
+    let ios = OpenCodeSession(id: "ses_topic_ios", title: "OpenCode iOS", projectID: "p", directory: "/Users/dev/ios", updatedAt: .distantPast)
     defer { forgetTranscripts([home.id, ios.id]) }
     var voice = delegatorCall(on: home)
     voice.tail.record(.user, "Which 1Password item has the Mac rental checkout password?", id: "u1")
@@ -531,10 +531,10 @@ struct VoiceFeatureTests {
   /// A request spoken on A and still on its way when the user switches to B
   /// is delivered to A, and its result is still spoken.
   @Test func aSwitchMidDelegationStillDeliversToTheOriginalSession() async {
-    let a = OpenCodeSession(id: "ses_mid_a", title: "Upload", projectID: "p", directory: "/Users/kit/a", updatedAt: .distantPast)
-    let b = OpenCodeSession(id: "ses_mid_b", title: "Docs", projectID: "p", directory: "/Users/kit/b", updatedAt: .distantPast)
+    let a = OpenCodeSession(id: "ses_mid_a", title: "Upload", projectID: "p", directory: "/Users/dev/a", updatedAt: .distantPast)
+    let b = OpenCodeSession(id: "ses_mid_b", title: "Docs", projectID: "p", directory: "/Users/dev/b", updatedAt: .distantPast)
     defer { forgetTranscripts([a.id, b.id]) }
-    let project = OpenCodeProject(id: "p", name: "project", directory: "/Users/kit/a")
+    let project = OpenCodeProject(id: "p", name: "project", directory: "/Users/dev/a")
     var home = HomeFeature.State(server: server, snapshot: OpenCodeHomeSnapshot(projects: [project], sessions: [a, b], activeSessionIDs: []))
     home.sessionDetail = home.makeDetail(for: a)
     var voice = VoiceFeature.State(server: server, session: a)

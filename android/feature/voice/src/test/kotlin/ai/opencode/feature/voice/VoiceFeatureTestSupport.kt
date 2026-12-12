@@ -34,7 +34,7 @@ internal object VoiceFeatureTestSupport {
     val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
 
     val distantPast: Instant = Instant.parse("0001-01-01T00:00:00Z")
-    val session = OpenCodeSession(id = "ses_voice", serverTitle = "Voice lab", projectID = "p", directory = "/Users/kit/project", updatedAt = distantPast)
+    val session = OpenCodeSession(id = "ses_voice", serverTitle = "Voice lab", projectID = "p", directory = "/Users/dev/project", updatedAt = distantPast)
 
     fun session(id: String, title: String, directory: String) =
         OpenCodeSession(id = id, serverTitle = title, projectID = "p", directory = directory, updatedAt = distantPast)

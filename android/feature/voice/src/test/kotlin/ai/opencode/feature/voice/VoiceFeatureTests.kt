@@ -208,8 +208,8 @@ class VoiceFeatureTests {
     /** The conversation is the call's, so moving to another session doesn't swap it. */
     @Test fun wordsSpokenBeforeASwitchDelegateAfterIt() = voiceTest { harness ->
         h = harness
-        val ios = VoiceFeatureTestSupport.session("ses_switch_ios", "OpenCode iOS", "/Users/kit/ios")
-        val home = VoiceFeatureTestSupport.session("ses_switch_home", "Home", "/Users/kit/home")
+        val ios = VoiceFeatureTestSupport.session("ses_switch_ios", "OpenCode iOS", "/Users/dev/ios")
+        val home = VoiceFeatureTestSupport.session("ses_switch_home", "Home", "/Users/dev/home")
         var voice = delegatorCall(on = ios)
         voice = record(voice, VoiceTranscriptTail.Role.user, "Research multimodal models for the app", id = "u1")
         voice = h.state { voice.retarget(home, reason = "you opened it", endedAt = date(95)) }
@@ -231,10 +231,10 @@ class VoiceFeatureTests {
 
     @Test fun wordsSpokenBeforeMovingToADraftDelegateAfterIt() = voiceTest { harness ->
         h = harness
-        val ios = VoiceFeatureTestSupport.session("ses_switch_draft", "OpenCode iOS", "/Users/kit/ios")
+        val ios = VoiceFeatureTestSupport.session("ses_switch_draft", "OpenCode iOS", "/Users/dev/ios")
         var voice = delegatorCall(on = ios)
         voice = record(voice, VoiceTranscriptTail.Role.user, "Start a session that profiles the scroll view", id = "u1")
-        voice = h.state { voice.retargetToDraft(directory = "/Users/kit/ios", model = null, reason = "you started a new session") }
+        voice = h.state { voice.retargetToDraft(directory = "/Users/dev/ios", model = null, reason = "you started a new session") }
         assertTrue(voice.isOnDraft)
         val requests = LockIsolated(listOf<String>())
         val completed = LockIsolated(listOf<String>())
@@ -252,8 +252,8 @@ class VoiceFeatureTests {
      */
     @Test fun aSelfInitiatedDelegationAfterASwitchIsRefused() = voiceTest { harness ->
         h = harness
-        val a = VoiceFeatureTestSupport.session("ses_self_a", "Upload", "/Users/kit/a")
-        val b = VoiceFeatureTestSupport.session("ses_self_b", "Docs", "/Users/kit/b")
+        val a = VoiceFeatureTestSupport.session("ses_self_a", "Upload", "/Users/dev/a")
+        val b = VoiceFeatureTestSupport.session("ses_self_b", "Docs", "/Users/dev/b")
         var voice = delegatorCall(on = a)
         voice = record(voice, VoiceTranscriptTail.Role.user, "Check the build", id = "u1")
         val captured = voice.tail.capture()
@@ -298,8 +298,8 @@ class VoiceFeatureTests {
      */
     @Test fun aSwitchKeepsTheConversationWithoutReplayingIt() = voiceTest { harness ->
         h = harness
-        val a = VoiceFeatureTestSupport.session("ses_keep_a", "Upload", "/Users/kit/a")
-        val b = VoiceFeatureTestSupport.session("ses_keep_b", "Docs", "/Users/kit/b")
+        val a = VoiceFeatureTestSupport.session("ses_keep_a", "Upload", "/Users/dev/a")
+        val b = VoiceFeatureTestSupport.session("ses_keep_b", "Docs", "/Users/dev/b")
         // An earlier call on B.
         h.state {
             shared(VoiceSharedKeys.voiceTranscripts).update {
@@ -339,8 +339,8 @@ class VoiceFeatureTests {
 
     @Test fun aTopicFromOneSessionFollowsTheCallAndIsNeverReplayed() = voiceTest { harness ->
         h = harness
-        val home = VoiceFeatureTestSupport.session("ses_topic_home", "Home", "/Users/kit/home")
-        val ios = VoiceFeatureTestSupport.session("ses_topic_ios", "OpenCode iOS", "/Users/kit/ios")
+        val home = VoiceFeatureTestSupport.session("ses_topic_home", "Home", "/Users/dev/home")
+        val ios = VoiceFeatureTestSupport.session("ses_topic_ios", "OpenCode iOS", "/Users/dev/ios")
         var voice = delegatorCall(on = home)
         voice = record(voice, VoiceTranscriptTail.Role.user, "Which 1Password item has the Mac rental checkout password?", id = "u1")
         voice = record(voice, VoiceTranscriptTail.Role.assistant, "The rental login is in the Personal vault.")

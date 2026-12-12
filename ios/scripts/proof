@@ -72,9 +72,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _ensure_not_macbook_pro() -> None:
     host = socket.gethostname().split(".")[0]
-    if host == "Kits-Shiny-Computer" and os.environ.get("HIVEMIND_WORKER") is None and os.environ.get("LAB_COMPARE_FORCE_PRO") != "1":
+    disallowed = os.environ.get("OPENCODE_DISALLOWED_COMPUTE_HOST")
+    if disallowed and host == disallowed and os.environ.get("HIVEMIND_WORKER") is None and os.environ.get("LAB_COMPARE_FORCE_PRO") != "1":
         raise SystemExit(
-            "proof: refusing to run compute on Kit's MacBook Pro (Kits-Shiny-Computer); route through ~/bin/hivemind run"
+            f"proof: refusing to run compute on {disallowed}; route through ~/bin/hivemind run"
         )
 
 

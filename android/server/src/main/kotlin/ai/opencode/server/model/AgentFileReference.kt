@@ -214,11 +214,11 @@ data class AgentFileReference(
                 val parsed = parseFileURL(value) ?: return null
                 if (parsed.first != null && parsed.first != "" && parsed.first != "localhost") return null
                 value = parsed.second
-                // `file:///C:/Users/kit/a.pdf` names a Windows path.
+                // `file:///C:/Users/dev/a.pdf` names a Windows path.
                 if (windowsDriveInFileURL.containsMatchIn(value)) value = value.drop(1)
             } else if (!isWindowsAbsolute(value) && schemePrefix.containsMatchIn(value) && MachinePath.parse(value) == null) {
                 // A scheme, but not `SessionView.swift:42` (a dot is legal in schemes), a Windows
-                // drive (`C:/Users/kit/a.pdf`) or a machine path (`lnx:/home/kit/a.mp4`).
+                // drive (`C:/Users/dev/a.pdf`) or a machine path (`lnx:/home/dev/a.mp4`).
                 return null
             } else {
                 // Keep a GitHub-style `#L42` for `withLocation`; drop other fragments.
@@ -275,14 +275,14 @@ data class AgentFileReference(
             AttachmentFileType.fileExtension(name) in setOf("json", "map", "log", "lock", "env")
 
         /**
-         * `/Users/kit`, `/home/kit`, or (on Windows) `C:/Users/kit` from a session directory;
+         * `/Users/dev`, `/home/dev`, or (on Windows) `C:/Users/dev` from a session directory;
          * the server's info doesn't report a home folder.
          */
         fun home(directory: String?): String? {
             if (directory == null) return null
             val windows = normalizedWindows(directory)
             if (windows != null) {
-                // `C:/Users/kit` from `C:\Users\kit\Desktop\app`.
+                // `C:/Users/dev` from `C:\Users\dev\Desktop\app`.
                 val parts = windows.split('/').filter { it.isNotEmpty() }
                 if (parts.size < 3 || parts[1].lowercase() != "users") return null
                 return "${parts[0]}/${parts[1]}/${parts[2]}"
@@ -294,10 +294,10 @@ data class AgentFileReference(
 
         // MARK: Windows servers
 
-        /** A Windows server reports its directories as `C:\Users\kit\app`; agents there write `C:\…` or `C:/…`. */
+        /** A Windows server reports its directories as `C:\Users\dev\app`; agents there write `C:\…` or `C:/…`. */
         fun isWindowsAbsolute(path: String): Boolean = windowsAbsolute.containsMatchIn(path)
 
-        /** `C:\Users\kit\app\..\x` → `C:/Users/kit/x`: forward slashes, an upper-case drive, and `C:/` for the drive's root. */
+        /** `C:\Users\dev\app\..\x` → `C:/Users/dev/x`: forward slashes, an upper-case drive, and `C:/` for the drive's root. */
         fun normalizedWindows(path: String): String? {
             val slashed = path.replace('\\', '/')
             if (!isWindowsAbsolute(slashed)) return null

@@ -17,8 +17,8 @@ nonisolated struct OpenCodeProject: Equatable, Codable, Identifiable, Sendable {
     return Self(id: "folder:" + directory, name: name.isEmpty ? directory : name, directory: directory)
   }
 
-  /// The computer's root or a person's home folder (`/Users/kit`,
-  /// `/home/kit`, `/root`, `C:\Users\kit`): where sessions land when no
+  /// The computer's root or a person's home folder (`/Users/dev`,
+  /// `/home/dev`, `/root`, `C:\Users\dev`): where sessions land when no
   /// project was chosen, not a project someone works in.
   var isHomeFolder: Bool {
     var parts = directory.replacingOccurrences(of: "\\", with: "/").split(separator: "/").map { $0.lowercased() }

@@ -15,7 +15,7 @@ struct ServerVoiceTests {
     id: "ses_voice",
     title: "Server Voice",
     projectID: "proj_1",
-    directory: "/Users/kit/code/open-source/opencode-ios",
+    directory: "/Users/dev/code/open-source/opencode-ios",
     updatedAt: Date(timeIntervalSince1970: 1_700_000_000)
   )
 
@@ -881,7 +881,7 @@ struct ServerVoiceTests {
   @Test func serverVoiceRunsTheDelegatorOnTheServerAndItsToolsOnThePhone() async {
     resetSharedVoiceState()
     knowReady()
-    let project = OpenCodeProject(id: "ios", name: "opencode-ios", directory: "/Users/kit/code/open-source/opencode-ios")
+    let project = OpenCodeProject(id: "ios", name: "opencode-ios", directory: "/Users/dev/code/open-source/opencode-ios")
     let configs = LockIsolated<[RealtimeSessionConfig]>([])
     let submitted = LockIsolated<[[VoiceDelegator.InputItem]]>([])
     let completed = LockIsolated<[[String]]>([])
@@ -1050,7 +1050,7 @@ struct ServerVoiceTests {
   /// `/v1/responses` with the phone's key, and never asks the call for rounds.
   @Test func phoneKeyDelegationRunsThePhoneDelegator() async {
     resetSharedVoiceState()
-    let project = OpenCodeProject(id: "ios", name: "opencode-ios", directory: "/Users/kit/code/open-source/opencode-ios")
+    let project = OpenCodeProject(id: "ios", name: "opencode-ios", directory: "/Users/dev/code/open-source/opencode-ios")
     let requests = LockIsolated<[[VoiceDelegator.InputItem]]>([])
     let completed = LockIsolated<[[String]]>([])
     var state = VoiceFeature.State(server: server, session: session)

@@ -612,7 +612,7 @@ class AppFeatureTests {
 
     @Test
     fun credentialBearingPairingDeepLinkFailsInPairPhaseWithoutProbingOrSaving() = runTest {
-        val badLink = "opencode-ios://connect?url=https://mini-trial.taila8e7c7.ts.net:4196&username=opencode&password=synthetic-pw"
+        val badLink = "opencode-ios://connect?url=https://mini.example.ts.net:4196&username=opencode&password=synthetic-pw"
         assertTrue(OpenCodePairingLink.shouldHandleOpenURL(badLink))
 
         val store = store(shared.appState())
@@ -633,8 +633,8 @@ class AppFeatureTests {
         val httpsPairing = "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q"
         val httpsWithFragment = "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q#frag"
         val httpsWithQuery = "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q?utm_source=x"
-        val tailnetPairing = "https://mini-trial.taila8e7c7.ts.net:4196/auth/connect/Ab3_x-9Q"
-        val deepLinkPairing = "opencode-ios://pair?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196"
+        val tailnetPairing = "https://mini.example.ts.net:4196/auth/connect/Ab3_x-9Q"
+        val deepLinkPairing = "opencode-ios://pair?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196"
         val competingPairing = "https://intruder.example.com:4096/auth/connect/Other_99"
         val multiOriginPairing = "opencode-ios://pair?code=Multi_12&url=http://127.0.0.1:4096&url=http://100.64.0.3:4096&url=http://192.168.1.10:4096"
 
@@ -644,8 +644,8 @@ class AppFeatureTests {
             assertTrue(url, OpenCodePairingLink.shouldHandleOpenURL(url))
         }
 
-        val studio = OpenCodeServer(url = "https://studio.taila8e7c7.ts.net:4096", username = "opencode", password = "pw", name = "Studio")
-        var savedMini = OpenCodeServer(url = "https://mini-trial.taila8e7c7.ts.net:4196", username = "opencode", password = "1780000000.old_sig", name = "Mini Trial")
+        val studio = OpenCodeServer(url = "https://studio.example.ts.net:4096", username = "opencode", password = "pw", name = "Studio")
+        var savedMini = OpenCodeServer(url = "https://mini.example.ts.net:4196", username = "opencode", password = "1780000000.old_sig", name = "Mini Trial")
         val savedTailnet = OpenCodeServer(url = "http://100.64.0.3:4096", username = "opencode", password = "pw1", name = "Box Tailnet")
         val savedLAN = OpenCodeServer(url = "http://192.168.1.10:4096", username = "opencode", password = "pw2", name = "Box LAN")
         val session = OpenCodeSession(id = "ses_1", serverTitle = "Pair mini-trial", projectID = "p", directory = "/project", updatedAt = Instant.ofEpochSecond(1))
@@ -657,7 +657,7 @@ class AppFeatureTests {
 
         val openedExternally = Locked<List<String>>(emptyList())
         val redeemedLinks = Locked<List<OpenCodePairingLink>>(emptyList())
-        val paired = OpenCodeServer(url = "https://mini-trial.taila8e7c7.ts.net:4196", username = "opencode", password = "1790000000.new_sig")
+        val paired = OpenCodeServer(url = "https://mini.example.ts.net:4196", username = "opencode", password = "1790000000.new_sig")
 
         val store = store(
             initial,
@@ -676,11 +676,11 @@ class AppFeatureTests {
         store.exhaustive = false
 
         fun id(n: Long) = UUID(0, n).toString()
-        val expectedLink = OpenCodePairingLink(origin = "https://mini-trial.taila8e7c7.ts.net:4196", code = "Ab3_x-9Q")
+        val expectedLink = OpenCodePairingLink(origin = "https://mini.example.ts.net:4196", code = "Ab3_x-9Q")
         val firstPending = AppFeature.PendingPairing(id = id(0), link = expectedLink, replacedServerNames = listOf("Mini Trial"))
-        assertEquals("Pair with mini-trial.taila8e7c7.ts.net:4196?", firstPending.title)
+        assertEquals("Pair with mini.example.ts.net:4196?", firstPending.title)
         assertEquals(
-            "OpenCode will pair with mini-trial.taila8e7c7.ts.net:4196 and switch to it. Saved credentials for Mini Trial may be replaced.",
+            "OpenCode will pair with mini.example.ts.net:4196 and switch to it. Saved credentials for Mini Trial may be replaced.",
             firstPending.message,
         )
 
@@ -773,8 +773,8 @@ class AppFeatureTests {
 
     @Test
     fun invalidOrLoopbackPairingLinksPreserveHomeInFlightSwitchAndEditorState() = runTest {
-        val studio = OpenCodeServer(url = "https://studio.taila8e7c7.ts.net:4096", username = "opencode", password = "pw", name = "Studio")
-        val targetServer = OpenCodeServer(url = "https://mini-trial.taila8e7c7.ts.net:4196", username = "opencode", password = "pw2", name = "Mini Trial")
+        val studio = OpenCodeServer(url = "https://studio.example.ts.net:4096", username = "opencode", password = "pw", name = "Studio")
+        val targetServer = OpenCodeServer(url = "https://mini.example.ts.net:4196", username = "opencode", password = "pw2", name = "Mini Trial")
         val draftServer = OpenCodeServer(url = "https://draft.example.com:4096", username = "opencode", password = "draft-pw", name = "Draft")
         val session = OpenCodeSession(id = "ses_1", serverTitle = "Live call", projectID = "p", directory = "/project", updatedAt = Instant.ofEpochSecond(1))
         val snapshot = OpenCodeHomeSnapshot(projects = emptyList(), sessions = listOf(session), activeSessionIDs = emptySet())
@@ -818,7 +818,7 @@ class AppFeatureTests {
 
         // 1. Active voice call and dictation on Home are untouched by invalid or loopback unsolicited pairing links.
         val malformedLinks = listOf(
-            "opencode-ios://connect?url=https://mini-trial.taila8e7c7.ts.net:4196&username=opencode&password=synthetic-pw",
+            "opencode-ios://connect?url=https://mini.example.ts.net:4196&username=opencode&password=synthetic-pw",
             "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q?extra=1#frag",
             "http://127.0.0.1:4096/auth/connect/Ab3_x-9Q",
         )

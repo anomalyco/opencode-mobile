@@ -579,7 +579,7 @@ struct ModelLevelBars: View {
 
 /// How the sheet writes what it shows.
 enum SessionSheetFormat {
-  /// A home directory reads as `~`: `/Users/kit/code/app` is `~/code/app`.
+  /// A home directory reads as `~`: `/Users/dev/code/app` is `~/code/app`.
   static func displayPath(_ directory: String) -> String {
     let parts = directory.split(separator: "/", omittingEmptySubsequences: false)
     let homeDepth: Int? = switch (parts.count > 1 ? parts[1] : "") {

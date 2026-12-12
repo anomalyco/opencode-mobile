@@ -562,8 +562,9 @@ function detectSyncFlashOffsetSec(videoPath: string): number {
 }
 
 async function runCaptureCommand(positional: string[], flags: Record<string, string | boolean>) {
-  if (hostname().split('.')[0] === 'Kits-Shiny-Computer' && !process.env.HIVEMIND_WORKER) {
-    throw new Error("xray: refusing simulator capture on Kit's MacBook Pro; run on a leased simulator worker.")
+  const disallowedHost = process.env.OPENCODE_DISALLOWED_CAPTURE_HOST
+  if (disallowedHost && hostname().split('.')[0] === disallowedHost && !process.env.HIVEMIND_WORKER) {
+    throw new Error(`xray: refusing simulator capture on ${disallowedHost}; run on a leased simulator worker.`)
   }
   const action = positional[0] || 'plusPhotos'
   const scale = Number(flags.scale ?? 0.25)

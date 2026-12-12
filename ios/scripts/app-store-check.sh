@@ -23,7 +23,7 @@ build=1
 forbidden=(
   UIRemoteKeyboardWindow allWindowsIncluding variableBlur inputNormalizeEdges '(^|[^k])CAFilter'
   private_api private-apis-disabled disable-private-apis
-  kitlangton scrawl Scrawl voice-logs 'workers\.dev' itms- capture_app_screenshot /Users/kit
+  kitlangton scrawl Scrawl voice-logs 'workers\.dev' itms- capture_app_screenshot '/Users/[k]it'
 )
 
 # The earlier keychain item's name, read once to carry a TestFlight install's servers

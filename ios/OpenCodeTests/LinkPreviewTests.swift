@@ -39,7 +39,7 @@ struct LinkPreviewTests {
       "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q#frag",
       "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q?utm_source=x",
       "https://opencode.abc123.opentunnel.xyz/auth/connect/bad!code",
-      "opencode-ios://pair?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196",
+      "opencode-ios://pair?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196",
       "file:///etc/hosts", "ftp://example.com/file",
     ] {
       #expect(target(url) == nil, "\(url)")

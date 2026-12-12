@@ -10,7 +10,7 @@ import UIKit
 @MainActor
 struct VoiceScreenshotToolTests {
   private let server = OpenCodeServer(url: "https://kit:hunter2@studio.example.ts.net:4096", username: "kit", password: "hunter2", name: "Studio")
-  private let session = OpenCodeSession(id: "ses_voice", title: "OpenCode iOS", projectID: "p", directory: "/Users/kit/opencode-ios", updatedAt: .distantPast)
+  private let session = OpenCodeSession(id: "ses_voice", title: "OpenCode iOS", projectID: "p", directory: "/Users/dev/opencode-ios", updatedAt: .distantPast)
   private let jpeg = Data([0xFF, 0xD8, 0xFF, 0xE0, 0x01, 0x02, 0xFF, 0xD9])
 
   private struct Sent: Sendable {

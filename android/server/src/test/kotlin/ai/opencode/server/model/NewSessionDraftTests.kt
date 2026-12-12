@@ -21,15 +21,15 @@ class NewSessionDraftTests {
 
     @Test
     fun listedEntriesResolveAgainstTheServersLocation() {
-        // What V2 answered for `?path=/Users` from a server whose default location is /Users/kit.
+        // What V2 answered for `?path=/Users` from a server whose default location is /Users/dev.
         val listing = directoryListing(
-            location = "/Users/kit", path = "/Users",
+            location = "/Users/dev", path = "/Users",
             entries = listOf("../Shared/" to "directory", "./" to "directory", "../.localized" to "file", "../.hidden/" to "directory"),
         )
         assertEquals("/Users", listing.directory)
-        assertEquals("By name, hidden folders last, no files", listOf("/Users/kit", "/Users/Shared", "/Users/.hidden"), listing.folders)
-        val home = directoryListing(location = "/Users/kit", path = null, entries = listOf("code/" to "directory", "Desktop/" to "directory"))
-        assertEquals("/Users/kit", home.directory)
-        assertEquals(listOf("/Users/kit/code", "/Users/kit/Desktop"), home.folders)
+        assertEquals("By name, hidden folders last, no files", listOf("/Users/dev", "/Users/Shared", "/Users/.hidden"), listing.folders)
+        val home = directoryListing(location = "/Users/dev", path = null, entries = listOf("code/" to "directory", "Desktop/" to "directory"))
+        assertEquals("/Users/dev", home.directory)
+        assertEquals(listOf("/Users/dev/code", "/Users/dev/Desktop"), home.folders)
     }
 }

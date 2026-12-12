@@ -24,8 +24,8 @@ data class OpenCodeProject(
     val avatarSource: String? get() = ProjectMark.avatarSource(id, icon)
 
     /**
-     * The computer's root or a person's home folder (`/Users/kit`, `/home/kit`, `/root`,
-     * `C:\Users\kit`): where sessions land when no project was chosen, not a project someone
+     * The computer's root or a person's home folder (`/Users/dev`, `/home/dev`, `/root`,
+     * `C:\Users\dev`): where sessions land when no project was chosen, not a project someone
      * works in.
      */
     val isHomeFolder: Boolean

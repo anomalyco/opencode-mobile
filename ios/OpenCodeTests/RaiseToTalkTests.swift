@@ -8,7 +8,7 @@ import Testing
 @MainActor
 struct RaiseToTalkTests {
   let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
-  let session = OpenCodeSession(id: "ses_ear", title: "Ear", projectID: "p", directory: "/Users/kit/project", updatedAt: .distantPast)
+  let session = OpenCodeSession(id: "ses_ear", title: "Ear", projectID: "p", directory: "/Users/dev/project", updatedAt: .distantPast)
 
   @Test func raisingStartsACallAtTheEarAndNeverEndsOne() async {
     var state = SessionFeature.State(server: server, session: session, cachedItems: [])

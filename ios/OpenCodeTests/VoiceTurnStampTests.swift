@@ -12,8 +12,8 @@ import Testing
 @MainActor
 struct VoiceTurnStampTests {
   private let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
-  private let ios = OpenCodeSession(id: "ses_ios", title: "OPENCODE IOS", projectID: "ios", directory: "/Users/kit/opencode-ios", updatedAt: Date(timeIntervalSince1970: 300))
-  private let home = OpenCodeSession(id: "ses_home", title: "HOME", projectID: "home", directory: "/Users/kit/code/home", updatedAt: Date(timeIntervalSince1970: 400))
+  private let ios = OpenCodeSession(id: "ses_ios", title: "OPENCODE IOS", projectID: "ios", directory: "/Users/dev/opencode-ios", updatedAt: Date(timeIntervalSince1970: 300))
+  private let home = OpenCodeSession(id: "ses_home", title: "HOME", projectID: "home", directory: "/Users/dev/code/home", updatedAt: Date(timeIntervalSince1970: 400))
   private let saveTurn = "Ask the OpenCode iOS session to save this call as another example of the missed reply bug. Don't wait for it."
   private let slackTurn = "Okay. What's in Slack from Bob?"
   private let saveTopic = "Save this call as another example of the missed reply bug."
