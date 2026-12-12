@@ -1,6 +1,6 @@
 #!/bin/sh
 # Prints the app version for a commit (default HEAD), derived from git history
-# so every commit on main has its own version without a committed version file.
+# so every commit on dev that changes ios/ has its own version without a committed version file.
 #
 # From the baseline (BASE_COMMIT is BASE_VERSION), each first-parent commit:
 #   - bumps major when its message marks a breaking change ("type!:" or
@@ -11,8 +11,9 @@
 # Commits before the baseline keep BASE_VERSION.
 set -eu
 
-BASE_COMMIT=6b2a21d
-BASE_VERSION=0.528.0
+# Last mobile dev before the iOS cutover; carry forward opencode-ios main at 529f5059.
+BASE_COMMIT=3c420950b9b28861463ed0ef167e1c3c009b727b
+BASE_VERSION=0.557.0
 MINOR_LINES=400
 
 target=${1:-HEAD}

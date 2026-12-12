@@ -12,7 +12,7 @@ edit the same file.
   scripts/test-plans.py --list PLAN   print PLAN's OpenCodeUITests identifiers, one per line
   scripts/test-plans.py --changed [BASE]
                                       areas the diff from BASE (default: merge-base with
-                                      anomaly/main, plus uncommitted changes) touches, one per
+                                      origin/dev, plus uncommitted changes) touches, one per
                                       line: area names, then `motion` and/or `full` when
                                       motion or shared plumbing changed
 
@@ -237,9 +237,9 @@ def changed(base):
     def git(*a):
         return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.split()
     if not base:
-        mb = git("merge-base", "HEAD", "anomaly/main")
+        mb = git("merge-base", "HEAD", "origin/dev")
         base = mb[0] if mb else "HEAD"
-    files = set(git("diff", "--name-only", base)) | set(git("ls-files", "--others", "--exclude-standard"))
+    files = set(git("diff", "--relative", "--name-only", base)) | set(git("ls-files", "--others", "--exclude-standard"))
     match = lambda paths: any(fnmatch.fnmatch(f, p) or fnmatch.fnmatch(f, p.replace("/**", "/*")) for f in files for p in paths)
     out = [a for a, v in TIERS["areas"].items() if match(v["paths"])]
     if match(TIERS["motion"]["paths"]):

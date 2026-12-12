@@ -4,7 +4,7 @@
  *
  * Usage:
  *   bun scripts/motion-check.ts                    # Report-only summary (exits 0)
- *   bun scripts/motion-check.ts --changed [base]   # Scan only lines changed since <base> (default: anomaly/main or HEAD)
+ *   bun scripts/motion-check.ts --changed [base]   # Scan only lines changed since <base> (default: origin/dev or HEAD)
  *   bun scripts/motion-check.ts --report           # Print full surface coverage + findings markdown
  *   bun scripts/motion-check.ts --json             # Print structured JSON report
  *   bun scripts/motion-check.ts --strict           # Exit 1 when non-allowlisted findings remain
@@ -694,11 +694,11 @@ function runSelfTests(): void {
 }
 
 function defaultBaseRef(): string {
-  const check = spawnSync("git", ["rev-parse", "--verify", "--quiet", "anomaly/main"], {
+  const check = spawnSync("git", ["rev-parse", "--verify", "--quiet", "origin/dev"], {
     cwd: ROOT,
     encoding: "utf8",
   })
-  return check.status === 0 ? "anomaly/main" : "HEAD"
+  return check.status === 0 ? "origin/dev" : "HEAD"
 }
 
 function changedLineMap(baseRef: string): Map<string, Set<number>> {
@@ -710,12 +710,13 @@ function changedLineMap(baseRef: string): Map<string, Set<number>> {
     })
     if (mb.status === 0 && mb.stdout.trim()) diffBase = mb.stdout.trim()
   }
-  const res = spawnSync("git", ["diff", "--unified=0", diffBase, "--", ...SCAN_DIRS], {
+  const res = spawnSync("git", ["diff", "--relative", "--unified=0", diffBase, "--", ...SCAN_DIRS], {
+    maxBuffer: 16 * 1024 * 1024,
     cwd: ROOT,
     encoding: "utf8",
   })
   const map = new Map<string, Set<number>>()
-  if (res.status !== 0 || !res.stdout) return map
+  if (res.status !== 0) throw res.error ?? new Error(res.stderr || "git diff failed")
   let currentFile = ""
   for (const line of res.stdout.split("\n")) {
     if (line.startsWith("+++ b/")) {
