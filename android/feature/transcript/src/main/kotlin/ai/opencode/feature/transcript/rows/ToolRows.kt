@@ -395,7 +395,27 @@ private fun InlineRowDisclosure(
             } else {
                 Column(Modifier.padding(top = TranscriptMetrics.compact), verticalArrangement = Arrangement.spacedBy(TranscriptMetrics.clustered)) {
                     val headerDetail = if (bodies.size == 1 && detailFits) row.detail else null
+                    // The output belongs to the script, not the last tool it called.
+                    val items = (entry as? TranscriptEntry.ToolGroup)?.tools.orEmpty()
                     for ((id, call) in bodies) ToolBody(entry, id, call, headerDetail)
+                    for (source in items) {
+                        if (source !is OpenCodeTranscriptItem.Tool || source.call.name != "execute") continue
+                        if (bodies.none { it.first.startsWith(source.id + ":") }) continue
+                        val script = source.call
+                        val key = "${row.id}:script:${source.id}"
+                        val open = disclosure.isOpen(Kind, key)
+                        val state = if (open) expandedLabel else collapsedLabel
+                        Text(
+                            script.displayName,
+                            Modifier
+                                .heightIn(min = TranscriptMetrics.minimumHitSide)
+                                .rowHitTarget(target = Modifier.rowClickable(role = Role.Button) { disclosure.toggle(Kind, key, entry.id) })
+                                .semantics { stateDescription = state },
+                            style = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.Medium),
+                            color = OpenCodeTheme.colors.secondaryText,
+                        )
+                        if (open) ToolBody(entry, key, script.copy(metadata = emptyMap()))
+                    }
                 }
             }
         }

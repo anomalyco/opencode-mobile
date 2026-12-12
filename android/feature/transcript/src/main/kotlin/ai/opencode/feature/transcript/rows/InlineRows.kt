@@ -33,7 +33,7 @@ data class InlineToolRow(
 
     val name: String
         get() = when (kind) {
-            is Kind.Tool -> kind.call.displayName
+            is Kind.Tool -> if (kind.call.name == "llm") OpenCodeToolCall.displayName("model") else kind.call.displayName
             is Kind.Reads -> localized(R.string.transcript_tool_read)
             is Kind.Notice -> TranscriptNoticeKind.headingOfNotice(kind.text)
             is Kind.Thought -> localized(if (kind.inProgress) R.string.transcript_thinking else R.string.transcript_thought)
@@ -52,7 +52,7 @@ data class InlineToolRow(
 
     val isFailed: Boolean
         get() = when (kind) {
-            is Kind.Tool -> kind.call.status == OpenCodeToolCall.Status.Error && kind.call.decline == null
+            is Kind.Tool -> kind.call.status == OpenCodeToolCall.Status.Error && kind.call.errorType != "aborted" && kind.call.decline == null
             is Kind.Reads, is Kind.Thought -> false
             is Kind.Notice -> kind.isError
         }
@@ -101,13 +101,13 @@ data class InlineToolRow(
             for (item in items) {
                 val script = (item as? OpenCodeTranscriptItem.Tool)?.call
                 val calls = if (script == null) emptyList() else scriptCalls(script)
-                if (script == null || calls.isEmpty() || calls.size > FLATTEN_LIMIT) {
+                if (script == null || calls.isEmpty()) {
                     result += item
                     continue
                 }
                 val failed = script.status == OpenCodeToolCall.Status.Error || script.metadata["error"] == OpenCodeJSONValue.Bool(true)
-                val error = if (failed) script.error ?: script.output.joinToString("\n").trim().nonEmpty else null
-                val lastFailed = calls.last().status == OpenCodeToolCall.Status.Error
+                val error = if (failed && script.errorType != "aborted") (script.error ?: script.output.joinToString("\n")).trim().nonEmpty else null
+                val owner = calls.indexOfLast { it.errorType != "aborted" }.takeIf { calls.getOrNull(it)?.status == OpenCodeToolCall.Status.Error }
                 val files = script.fileChanges
                 val placed = BooleanArray(files.size)
                 for ((index, call) in calls.withIndex()) {
@@ -118,13 +118,13 @@ data class InlineToolRow(
                         result += OpenCodeTranscriptItem.Tool(id, script.change(files[match]))
                         continue
                     }
-                    val shown = if (index == calls.lastIndex && lastFailed) call.copy(error = error) else call
+                    val shown = if (index == owner && error != null) call.copy(error = error) else call
                     result += OpenCodeTranscriptItem.Tool(id, shown)
                 }
                 for ((index, file) in files.withIndex()) {
                     if (!placed[index]) result += OpenCodeTranscriptItem.Tool("${item.id}:file:$index", script.change(file))
                 }
-                if (error != null && !lastFailed) {
+                if (error != null && owner == null) {
                     val thrown = script.inner("execute", OpenCodeToolCall.Status.Error, OpenCodeJSONValue.Object(emptyMap())).copy(error = error)
                     result += OpenCodeTranscriptItem.Tool("${item.id}:error", thrown)
                 }
@@ -147,26 +147,64 @@ data class InlineToolRow(
             input != null && (file == input || file.endsWith("/$input") || input.endsWith("/$file"))
 
         private fun scriptCalls(script: OpenCodeToolCall): List<OpenCodeToolCall> {
-            if (script.name != "execute" || script.status == OpenCodeToolCall.Status.Streaming) return emptyList()
+            if (script.name != "execute" || script.status == OpenCodeToolCall.Status.Streaming || script.decline != null) return emptyList()
             val values = (script.metadata["toolCalls"] as? OpenCodeJSONValue.Array)?.values ?: return emptyList()
             val calls = mutableListOf<OpenCodeToolCall>()
             var repeats = 1
             for (value in values) {
-                val name = value.obj?.get("tool")?.string ?: continue
-                val status = OpenCodeToolCall.Status.tool(value.obj?.get("status")?.string)
-                val input = value.obj?.get("input") as? OpenCodeJSONValue.Object ?: OpenCodeJSONValue.Object(emptyMap())
+                val row = value.obj ?: continue
+                val tool = row["tool"]?.string?.nonEmpty ?: continue
+                val raw = row["status"]?.string
+                val status = when (raw) {
+                    "completed" -> OpenCodeToolCall.Status.Completed
+                    "running" -> OpenCodeToolCall.Status.Running
+                    "error", "interrupted" -> OpenCodeToolCall.Status.Error
+                    else -> continue
+                }
+                val (name, args) = normalized(tool, row["input"]?.obj.orEmpty())
+                val input = OpenCodeJSONValue.Object(args)
+                val metadata = row["metadata"]?.obj
                 val last = calls.lastOrNull()
+                val interrupted = raw == "interrupted"
+                var call = script.inner(name, status, input, metadata.orEmpty())
+                if (interrupted) {
+                    call = call.copy(errorType = "aborted", error = localized(ai.opencode.server.R.string.server_run_error_aborted))
+                } else if (status == OpenCodeToolCall.Status.Error) {
+                    call = call.copy(error = localized(R.string.transcript_tool_failed))
+                }
                 if (last != null && last.name == name && last.input == input) {
                     repeats += 1
-                    val merged = if (last.status == OpenCodeToolCall.Status.Running) last.status else status
-                    calls[calls.lastIndex] = last.copy(status = merged, metadata = mapOf(REPEAT_COUNT to OpenCodeJSONValue.Number(repeats.toDouble())))
+                    if (last.status == OpenCodeToolCall.Status.Running || interrupted) call = last
+                    calls[calls.lastIndex] = call.copy(metadata = (metadata ?: last.metadata) + (REPEAT_COUNT to OpenCodeJSONValue.Number(repeats.toDouble())))
                     continue
                 }
+                if (calls.size == FLATTEN_LIMIT) return emptyList()
                 repeats = 1
-                calls += script.inner(name, status, input)
+                calls += call
             }
             return calls
         }
+
+        /** Normalize before comparing repeats, as in Rune's opencode-kit model/tool/codemode.rs. */
+        private fun normalized(tool: String, input: Map<String, OpenCodeJSONValue>): Pair<String, Map<String, OpenCodeJSONValue>> =
+            when (tool) {
+                "Bun" -> when (val method = input["method"]?.string) {
+                    "file" -> "read" to input.filterKeys { it == "path" }
+                    "write" -> "write" to input.filterKeys { it == "path" }
+                    "Glob", "glob" -> "glob" to (input["pattern"] ?: input["path"])?.let { mapOf("pattern" to it) }.orEmpty()
+                    null -> tool to input
+                    else -> "Bun.$method" to input
+                }
+                "fetch" -> "webfetch" to input.filterKeys { it == "url" || it == "method" }
+                "agent" -> {
+                    val title = input["label"]?.string?.trim()?.nonEmpty ?: input["prompt"]?.string?.trim()?.nonEmpty?.lineSequence()?.first()
+                    "subagent" to if (title == null) input else input + ("description" to OpenCodeJSONValue.Str(title))
+                }
+                "bash" -> "shell" to input
+                "task" -> "subagent" to input
+                "apply_patch", "multiedit" -> "patch" to input
+                else -> tool to input
+            }
 
         private fun OpenCodeToolCall.inner(
             name: String,
@@ -227,7 +265,7 @@ data class InlineToolRow(
         }
 
         private fun isMergeableRead(call: OpenCodeToolCall): Boolean =
-            call.name == "read" && call.status != OpenCodeToolCall.Status.Error
+            call.name == "read" && REPEAT_COUNT !in call.metadata && call.status != OpenCodeToolCall.Status.Error
 
         /**
          * A row's one-line detail. Code Mode's `execute` names the tools its script called (or the
@@ -238,14 +276,33 @@ data class InlineToolRow(
             fun string(key: String): String? = input?.get(key)?.string?.trim()?.nonEmpty
             return when (call.name) {
                 "execute" -> {
+                    val calls = (call.metadata["toolCalls"] as? OpenCodeJSONValue.Array)?.values
+                    if (calls != null) {
+                        val counts = calls.mapNotNull { value ->
+                            val row = value.obj ?: return@mapNotNull null
+                            val tool = row["tool"]?.string?.nonEmpty ?: return@mapNotNull null
+                            normalized(tool, row["input"]?.obj.orEmpty()).first
+                        }.groupingBy { it }.eachCount()
+                        return counts.entries.joinToString(", ") { (name, n) -> if (n > 1) "$name ×$n" else name }.nonEmpty
+                    }
                     val code = string("code") ?: return null
                     val tools = OpenCodeToolCall.calledTools(code)
                     if (tools.isNotEmpty()) return tools.joinToString(", ")
                     val lookup = catalogSearch(code) ?: return null
                     if (lookup.contains(" ")) localized(R.string.transcript_tool_search_quoted, lookup) else localized(R.string.transcript_tool_search, lookup)
                 }
+                "search" -> string("namespace") ?: string("query")
+                "llm" -> string("label") ?: string("model") ?: string("prompt")?.lineSequence()?.first()
                 "skill" -> string("id") ?: string("name") ?: call.metadata["name"]?.string?.nonEmpty
-                else -> call.subtitle
+                else -> {
+                    if ('.' !in call.name || input.isNullOrEmpty()) return call.subtitle
+                    input.keys.sorted().joinToString(", ", limit = 3, truncated = "…") { key ->
+                        when (val value = input.getValue(key)) {
+                            is OpenCodeJSONValue.Object, is OpenCodeJSONValue.Array -> "$key: …"
+                            else -> "$key: ${value.displayText.lineSequence().first().take(60)}"
+                        }
+                    }
+                }
             }
         }
 
@@ -295,7 +352,7 @@ data class InlineToolGroupHeader(
             val (label, cue) = ToolGroupLabel.of(items)
             val failed = items.count { item ->
                 val call = (item as? OpenCodeTranscriptItem.Tool)?.call ?: return@count false
-                call.status == OpenCodeToolCall.Status.Error && call.decline == null
+                call.status == OpenCodeToolCall.Status.Error && call.errorType != "aborted" && call.decline == null
             }
             return InlineToolGroupHeader(label, failed, cue)
         }
