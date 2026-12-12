@@ -18,6 +18,7 @@ nonisolated extension OpenCodeClient {
     guard info.identifies(server) else {
       throw OpenCodeClientError(message: "A different OpenCode server answered at this address.")
     }
+    await OpenCodeReadCache.shared.storeServerVersion(info.version, for: server.persistenceID)
   }
 
   private struct DefaultLocationPayload: Decodable, Sendable { var directory: String }

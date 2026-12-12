@@ -37,6 +37,8 @@ fun SessionsSettingsView(store: SettingsStore) {
     val returnKeySends by remember { shared(SharedKeys.returnKeySends).flow }.collectAsState()
     val agentSelection by remember { shared(SharedKeys.agentSelection).flow }.collectAsState()
     val dictation by remember { shared(SharedKeys.dictation).flow }.collectAsState()
+    val sendVoiceAsAudio by remember { shared(SharedKeys.sendVoiceAsAudio).flow }.collectAsState()
+    val audioFooter = stringResource(R.string.settings_sessions_audio_footer)
     val showThinking by remember { shared(SharedKeys.showThinking).flow }.collectAsState()
     val verbosity by remember { shared(SharedKeys.transcriptVerbosity).flow }.collectAsState()
     val defaultAgent by remember { shared(SharedKeys.defaultAgentID).flow }.collectAsState()
@@ -74,6 +76,14 @@ fun SessionsSettingsView(store: SettingsStore) {
                 stringResource(R.string.settings_sessions_dictation),
                 checked = dictation,
                 onCheckedChange = { send(HomeSettingsFeature.Action.DictationChanged(it)) },
+            )
+        }
+        settingsSection(key = "send-voice-as-audio", footer = footerText(audioFooter)) {
+            SettingsToggleRow(
+                stringResource(R.string.settings_sessions_send_voice_as_audio),
+                checked = sendVoiceAsAudio,
+                onCheckedChange = { send(HomeSettingsFeature.Action.SendVoiceAsAudioChanged(it)) },
+                enabled = dictation,
             )
         }
         settingsSection(key = "transcript", header = transcriptHeader) {

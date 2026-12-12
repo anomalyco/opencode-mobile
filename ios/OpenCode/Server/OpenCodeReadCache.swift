@@ -8,6 +8,16 @@ actor OpenCodeReadCache {
   private static let modelCatalogLifetime: Duration = .seconds(30)
   private var modelCatalogs: [String: (catalog: OpenCodeModelCatalog, storedAt: ContinuousClock.Instant)] = [:]
 
+  private var versions: [String: String] = [:]
+
+  func serverVersion(_ serverID: String) -> String? { versions[serverID] }
+
+  func storeServerVersion(_ version: String, for serverID: String) {
+    if let previous = versions.updateValue(version, forKey: serverID), previous != version {
+      forgetModelCatalogs(serverID: serverID)
+    }
+  }
+
   func modelCatalog(for key: String) -> OpenCodeModelCatalog? {
     guard let entry = modelCatalogs[key], entry.storedAt.duration(to: .now) < Self.modelCatalogLifetime else { return nil }
     return entry.catalog

@@ -19,7 +19,7 @@ nonisolated struct DictationClient: Sendable {
   /// actor, behind whatever the press redraws). Returns the press's token,
   /// which `start`, `stop` and `cancel` name, so a late call for one press
   /// never reaches another.
-  var begin: @Sendable () -> Int = { 0 }
+  var begin: @Sendable (DictationInput) -> Int = { _ in 0 }
   /// Adopts `press`'s recording and streams the transcript so far: finalized
   /// text plus the current volatile tail. Each element replaces the previous.
   /// Cancelling the stream's reader stops capture, like `stop`.
@@ -82,7 +82,7 @@ nonisolated extension DictationClient: DependencyKey {
       return Self(
         prepare: {},
         // The scripted mic is live from the touch, as the live client's is.
-        begin: {
+        begin: { _ in
           DictationLatency.mark("client_start")
           DictationLatency.mark("mic_live")
           return 0
@@ -137,7 +137,7 @@ nonisolated extension DictationClient: DependencyKey {
     let live = LiveDictation(engine: .live(audio: audio))
     return Self(
       prepare: { await live.prepare() },
-      begin: { live.begin() },
+      begin: { live.begin(input: $0) },
       start: { try await live.start($0) },
       stop: { await live.stop($0) },
       cancel: { await live.cancel($0) },
@@ -530,7 +530,13 @@ private actor SpeechSetup {
 nonisolated final class DictationInput: Sendable {
   /// About two minutes of 48 kHz mono Float32 bounds what waits for a model that never loads.
   private static let maxPendingBytes = 48_000 * 120 * MemoryLayout<Float>.size
-  private let stream = ShareAudioStreamBuffer(capacity: maxPendingBytes)
+  private let stream: ShareAudioStreamBuffer
+
+  init(capturesAudio: Bool = false) {
+    stream = ShareAudioStreamBuffer(capacity: Self.maxPendingBytes, capturesAudio: capturesAudio)
+  }
+
+  func takeAudio() -> Data? { stream.takeAudio() }
 
   func append(_ buffer: AVAudioPCMBuffer) {
     stream.append(buffer, ownsMemory: false)
@@ -771,7 +777,7 @@ struct DictationFeature {
     case stopRequested
     case ready
     case updated(String, recording: Int = 0)
-    case stopped(errorMessage: String?, recording: Int = 0)
+    case stopped(errorMessage: String?, recording: Int = 0, audio: Data? = nil)
   }
 
   nonisolated enum CancelID: Hashable, Sendable {
@@ -849,6 +855,7 @@ struct DictationFeature {
   static func start(
     _ state: inout State,
     draft: String,
+    capturesAudio: Bool = false,
     dictation: DictationClient
   ) -> Effect<Action> {
     state.error = nil
@@ -860,7 +867,8 @@ struct DictationFeature {
     let recording = state.recording
     // The mic starts now, from the touch: the effect below runs on the main
     // actor, after the press's redraw, and only adopts the press's recording.
-    let press = dictation.begin()
+    let input = DictationInput(capturesAudio: capturesAudio)
+    let press = dictation.begin(input)
     state.press = press
     return .run { send in
       DictationLatency.mark("effect_start")
@@ -872,7 +880,7 @@ struct DictationFeature {
         for try await transcript in transcripts {
           await send(.updated(transcript, recording: recording))
         }
-        await send(.stopped(errorMessage: nil, recording: recording))
+        await send(.stopped(errorMessage: nil, recording: recording, audio: input.takeAudio()))
       } catch is CancellationError {
         // Stopped before it reached the mic, or yielded the session to a call:
         // over, with no words. (A cancelled effect sends nothing.)

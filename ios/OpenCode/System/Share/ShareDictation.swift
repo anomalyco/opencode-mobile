@@ -321,6 +321,45 @@ nonisolated struct SharePendingAudio: @unchecked Sendable {
   }
 }
 
+/// The analyzer already receives mono PCM16. Reserve the WAV header up front
+/// so finishing a long press never copies its entire recording on the UI thread.
+nonisolated private struct VoicePromptAudio {
+  var bytes = Data(count: 44)
+  var rate: UInt32 = 0
+
+  mutating func append(_ pcm: AVAudioPCMBuffer) -> Bool {
+    let size = Int(pcm.frameLength) * 2
+    guard let samples = pcm.int16ChannelData?[0], pcm.format.channelCount == 1,
+          let hz = UInt32(exactly: pcm.format.sampleRate), hz > 0, hz <= UInt32.max / 2,
+          rate == 0 || rate == hz, bytes.count + size <= AttachmentFileType.maxInlineBytes else { return false }
+    rate = hz
+    bytes.append(UnsafeRawBufferPointer(start: samples, count: size).bindMemory(to: UInt8.self))
+    return true
+  }
+
+  mutating func finish() -> Data? {
+    guard bytes.count > 44 else { return nil }
+    let size = UInt32(bytes.count - 44)
+    var header = Data("RIFF".utf8)
+    func write<T: FixedWidthInteger>(_ value: T) {
+      withUnsafeBytes(of: value.littleEndian) { header.append(contentsOf: $0) }
+    }
+    write(size + 36)
+    header.append(contentsOf: "WAVEfmt ".utf8)
+    write(UInt32(16))
+    write(UInt16(1)) // PCM
+    write(UInt16(1)) // mono
+    write(rate)
+    write(rate * 2)
+    write(UInt16(2))
+    write(UInt16(16))
+    header.append(contentsOf: "data".utf8)
+    write(size)
+    bytes.replaceSubrange(0..<44, with: header)
+    return bytes
+  }
+}
+
 /// Thread-safe bridge from an audio render tap (or WebKit PCM callback) to a speech
 /// analyzer: holds pre-warmup buffers in `SharePendingAudio` until `connect`, then
 /// converts and delivers mono Int16 buffers in order.
@@ -332,24 +371,43 @@ nonisolated final class ShareAudioStreamBuffer: Sendable {
     var finish: (@Sendable () -> Void)?
     var ended = false
     var discarded = false
+    var audio: VoicePromptAudio?
+
+    mutating func feed(_ buffer: AVAudioPCMBuffer?, to deliver: @Sendable (AVAudioPCMBuffer) -> Void) {
+      guard let buffer else {
+        audio = nil
+        return
+      }
+      if audio?.append(buffer) == false { audio = nil }
+      deliver(buffer)
+    }
   }
 
   private let state: Mutex<State>
 
-  init(capacity: Int = SharePendingAudio.defaultCapacity) {
-    state = Mutex(State(pending: SharePendingAudio(capacity: capacity)))
+  init(capacity: Int = SharePendingAudio.defaultCapacity, capturesAudio: Bool = false) {
+    state = Mutex(State(
+      pending: SharePendingAudio(capacity: capacity),
+      audio: capturesAudio ? VoicePromptAudio() : nil
+    ))
+  }
+
+  /// Only a complete recording may replace the transcript in a voice prompt.
+  func takeAudio() -> Data? {
+    state.withLock { state in
+      defer { state.audio = nil }
+      guard state.ended, !state.discarded else { return nil }
+      return state.audio?.finish()
+    }
   }
 
   func append(_ buffer: AVAudioPCMBuffer, ownsMemory: Bool = false) {
     state.withLock { state in
       guard !state.ended, !state.discarded else { return }
       if let converter = state.converter, let deliver = state.deliver {
-        if let converted = converter.convert(buffer, ownsMemory: ownsMemory) {
-          deliver(converted)
-        }
-      } else {
-        // Held until SpeechAnalyzer is ready, so the first word is never lost.
-        state.pending.append(buffer, ownsMemory: ownsMemory)
+        state.feed(converter.convert(buffer, ownsMemory: ownsMemory), to: deliver)
+      } else if !state.pending.append(buffer, ownsMemory: ownsMemory) {
+        state.audio = nil
       }
     }
   }
@@ -363,13 +421,12 @@ nonisolated final class ShareAudioStreamBuffer: Sendable {
     state.withLock { state in
       guard !state.discarded, let converter else {
         state.pending.removeAll()
+        state.audio = nil
         finish()
         return false
       }
       for buffered in state.pending.drain() {
-        if let converted = converter.convert(buffered, ownsMemory: true) {
-          deliver(converted)
-        }
+        state.feed(converter.convert(buffered, ownsMemory: true), to: deliver)
       }
       state.converter = converter
       state.deliver = deliver
@@ -390,6 +447,7 @@ nonisolated final class ShareAudioStreamBuffer: Sendable {
     state.withLock { state in
       state.pending.removeAll()
       state.discarded = true
+      state.audio = nil
       state.ended = true
       state.finish?()
     }

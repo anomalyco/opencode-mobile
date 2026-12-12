@@ -51,7 +51,7 @@ struct LiveDictationAudioSessionTests {
   private let dictation = DictationClient.liveValue
 
   @Test func recordingAllowsHaptics() async throws {
-    let press = dictation.begin()
+    let press = dictation.begin(DictationInput())
     let transcripts = try await dictation.start(press)
     #expect(DictationAudioSession.isRecording)
     #expect(AVAudioSession.sharedInstance().category == .playAndRecord)
@@ -64,7 +64,7 @@ struct LiveDictationAudioSessionTests {
   /// A drawer switch mid-dictation cancels the reducer's effect, which ends
   /// the stream and never calls stop().
   @Test func cancellingTheTranscriptStreamStopsTheMicrophone() async throws {
-    let transcripts = try await dictation.start(dictation.begin())
+    let transcripts = try await dictation.start(dictation.begin(DictationInput()))
     #expect(DictationAudioSession.isRecording)
     let reader = Task {
       for try await _ in transcripts {}
@@ -79,9 +79,9 @@ struct LiveDictationAudioSessionTests {
 
   /// After a cancelled stream, a newer dictation is never stopped by the old one's teardown.
   @Test func aCancelledStreamLeavesANewerDictationRunning() async throws {
-    let first = try await dictation.start(dictation.begin())
+    let first = try await dictation.start(dictation.begin(DictationInput()))
     let reader = Task { for try await _ in first {} }
-    let secondPress = dictation.begin()
+    let secondPress = dictation.begin(DictationInput())
     let second = try await dictation.start(secondPress)
     reader.cancel()
     _ = await reader.result
@@ -95,10 +95,10 @@ struct LiveDictationAudioSessionTests {
   /// Stop finalizes for up to a second; a press meanwhile starts a newer
   /// recording, and the old stop must not deactivate its session after.
   @Test func aFinishingStopNeverReleasesANewerRecording() async throws {
-    let firstPress = dictation.begin()
+    let firstPress = dictation.begin(DictationInput())
     _ = try await dictation.start(firstPress)
     let stopping = Task { await dictation.stop(firstPress) }
-    let secondPress = dictation.begin()
+    let secondPress = dictation.begin(DictationInput())
     let second = try await dictation.start(secondPress)
     let ended = LockIsolated(false)
     let reader = Task {
@@ -118,7 +118,7 @@ struct LiveDictationAudioSessionTests {
   /// A cancel releases the mic and the session at once, without waiting for
   /// the model, and leaves nothing recording.
   @Test func cancellingReleasesTheMicAtOnce() async throws {
-    let press = dictation.begin()
+    let press = dictation.begin(DictationInput())
     _ = try await dictation.start(press)
     let clock = ContinuousClock()
     let elapsed = await clock.measure { await dictation.cancel(press) }
@@ -132,7 +132,7 @@ struct LiveDictationAudioSessionTests {
     await dictation.prepare()
     for attempt in 1...3 {
       DictationLatency.touchDown()
-      let press = dictation.begin()
+      let press = dictation.begin(DictationInput())
       let transcripts = try await dictation.start(press)
       for _ in 0..<300 where DictationLatency.marks["first_audio"] == nil {
         try await Task.sleep(for: .milliseconds(5))

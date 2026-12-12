@@ -11,6 +11,7 @@ struct SessionsSettingsView: View {
   var openAtLaunchTitle: String?
   var send: (HomeFeature.SettingsAction) -> Void = { _ in }
   @Shared(.returnKeySends) private var returnKeySends = false
+  @Shared(.sendVoiceAsAudio) private var sendVoiceAsAudio = false
   @Shared(.newSessionStart) private var newSessionStart = .defaultDirectory
 
   var body: some View {
@@ -44,6 +45,12 @@ struct SessionsSettingsView: View {
         Text("Composer")
       } footer: {
         Text("⌘↩\u{FE0E} always sends.")
+      }
+      Section {
+        Toggle("Send Voice as Audio", isOn: Binding(get: { sendVoiceAsAudio }, set: { send(.sendVoiceAsAudioChanged($0)) }))
+          .accessibilityIdentifier("settings-send-voice-as-audio")
+      } footer: {
+        Text("Compatible models hear your recording. Stop before sending to edit the text instead.")
       }
       DefaultAgentSection { send(.defaultAgentChanged($0)) }
     }

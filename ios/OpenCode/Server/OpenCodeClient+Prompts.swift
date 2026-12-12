@@ -70,6 +70,11 @@ nonisolated extension OpenCodeClient {
     mentions: OpenCodeAutocompleteMentions? = nil
   ) -> PromptBody {
     let page = page?.bounded
+    let transcript = attachments.first { $0.voiceTranscript != nil }?.voiceTranscript
+    var modelText = text
+    if let transcript, !transcript.isEmpty, text.hasSuffix(transcript) {
+      modelText = String(text.dropLast(transcript.count)).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
     let attachmentFiles = attachments.map { PromptBody.File(uri: $0.promptURI, name: $0.name) }
     let mentionFiles = (mentions?.files ?? []).map {
       PromptBody.File(uri: $0.uri, name: $0.name, description: $0.description, mention: $0.mention)
@@ -79,12 +84,12 @@ nonisolated extension OpenCodeClient {
     let skills = mentions?.skills.isEmpty == false ? mentions?.skills : nil
     return PromptBody(
       id: messageID,
-      text: OpenCodePromptPresentation.modelText(text, files: files, page: page),
+      text: OpenCodePromptPresentation.modelText(modelText, files: files, page: page),
       files: combinedFiles.isEmpty ? nil : combinedFiles,
       agents: agents,
       skills: skills,
       delivery: delivery?.rawValue,
-      metadata: .init(text: text, files: files, page: page, callbackURL: callbackURL)
+      metadata: .init(text: text, files: files, page: page, callbackURL: callbackURL, hasVoice: transcript != nil)
     )
   }
 
@@ -112,6 +117,7 @@ nonisolated extension OpenCodeClient {
         var scroll: Double?
       }
       var displayText: String?
+      var voice: Bool?
       /// Desktop only reads `displayText` when `comments` is an array.
       var comments: [String]?
       var attachments: [OpenCodeFileReference]?
@@ -120,9 +126,10 @@ nonisolated extension OpenCodeClient {
       var page: Page?
 
       /// Nil when there is nothing to say, so plain prompts carry no metadata.
-      init?(text: String, files: [OpenCodeFileReference], page: OpenCodePageContext? = nil, callbackURL: URL?) {
-        guard !files.isEmpty || page != nil || callbackURL != nil else { return nil }
-        if !files.isEmpty || page != nil {
+      init?(text: String, files: [OpenCodeFileReference], page: OpenCodePageContext? = nil, callbackURL: URL?, hasVoice: Bool = false) {
+        guard !files.isEmpty || page != nil || callbackURL != nil || hasVoice else { return nil }
+        if hasVoice { voice = true }
+        if !files.isEmpty || page != nil || hasVoice {
           displayText = text
           comments = []
         }

@@ -68,6 +68,7 @@ nonisolated struct PersistedComposerState: Codable, Equatable, Sendable {
     var hasPastedText: Bool, pasted: PastedTextSummary?, videoDuration: TimeInterval?
 
     var localVideoAssetIdentifier: String?
+    var voiceTranscript: String?
 
     init(_ attachment: OpenCodeOutgoingAttachment) {
       id = attachment.id; mime = attachment.mime; name = attachment.name
@@ -75,6 +76,7 @@ nonisolated struct PersistedComposerState: Codable, Equatable, Sendable {
       hasPastedText = attachment.pastedText != nil; pasted = attachment.pasted
       videoDuration = attachment.videoDuration
       localVideoAssetIdentifier = attachment.localVideoAssetIdentifier
+      voiceTranscript = attachment.voiceTranscript
     }
   }
 

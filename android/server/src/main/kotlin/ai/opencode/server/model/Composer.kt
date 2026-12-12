@@ -102,8 +102,9 @@ object OpenCodePromptPresentation {
 
     /** No reference lines, and no page block when the message says it carries one (`metadata.page`). */
     fun displayText(text: String, files: List<OpenCodeFileReference>, metadata: Map<String, OpenCodeJSONValue>?): String {
-        // The quote blocks are the model's; `displayText` is what was typed.
-        if (quotes(metadata).isNotEmpty()) metadata?.get("displayText")?.string?.let { return it.trimmedWhitespace() }
+        if (metadata?.get("voice") == OpenCodeJSONValue.Bool(true) || quotes(metadata).isNotEmpty()) {
+            metadata?.get("displayText")?.string?.let { return it.trimmedWhitespace() }
+        }
         val stripped = if (metadata?.get("page") == null) text else removingPageBlock(text)
         return displayText(stripped, files)
     }

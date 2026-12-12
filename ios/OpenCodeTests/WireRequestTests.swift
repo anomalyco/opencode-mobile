@@ -7,6 +7,18 @@ import Testing
 /// captured below URLSession.
 struct WireRequestTests {
 
+  @Test func voicePromptsRequireBothAnAudioRouteAndServerSupport() throws {
+    let payload = #"{"modelID":"m","providerID":"p","name":"Voice","enabled":true,"status":"active","package":"@opencode/ai/providers/openai/responses","capabilities":{"input":["text","audio"]}}"#
+    var model = try JSONDecoder().decode(OpenCodeClient.ModelInfoPayload.self, from: Data(payload.utf8))
+    #expect(model.model(on: "0.0.0-dev-1437").inputs.contains("audio"))
+    #expect(!model.model(on: "2.5.1").inputs.contains("audio"))
+    #expect(!model.model(on: nil).inputs.contains("audio"))
+    model.package = "@opencode/ai/providers/openai-compatible"
+    #expect(!model.model(on: "0.0.0-dev-1437").inputs.contains("audio"))
+    model.package = "@opencode/ai/providers/google/interactions"
+    #expect(model.model(on: "2.5.1").inputs.contains("audio"))
+  }
+
   @Test func previewEnrollmentExchangesOnlyPublicKeysOnTheSavedHTTPSOrigin() async throws {
     let fixture = WireFixture { _ in .json(status: 200, body: #"{"output":{"publicKey":"server-public"}}"#) }
     defer { fixture.close() }
