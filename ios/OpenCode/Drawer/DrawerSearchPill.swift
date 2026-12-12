@@ -64,27 +64,52 @@ struct DrawerSearchPill: View {
     .onChange(of: state.isSearching) { _, searching in
       DrawerKeyboardHold.setDrawerSearching(searching)
       if searching {
-        if !isFocused { isFocused = true }
-        if !state.isFocused { state.isFocused = true }
+        focusSearch()
       } else {
         if isFocused { isFocused = false }
         if state.isFocused { state.isFocused = false }
       }
     }
+    .onAppear {
+      if state.isSearching {
+        focusSearch()
+      }
+    }
+    .task(id: state.focusRequest) {
+      guard state.focusRequest > 0, state.isSearching else { return }
+      focusSearch()
+      // Opening from a hidden iPad sidebar or closed slide-over drawer unhides
+      // and lays out the drawer host on this runloop turn; wait for the next
+      // runloop turn before re-asserting focus if UIKit dropped the request.
+      await Self.nextRunLoopTurn()
+      guard !Task.isCancelled, state.isSearching, !isFocused else { return }
+      focusSearch()
+    }
+  }
+
+  private static func nextRunLoopTurn() async {
+    await withCheckedContinuation { continuation in
+      DispatchQueue.main.async {
+        continuation.resume()
+      }
+    }
+  }
+
+  private func focusSearch() {
+    guard state.isSearching else { return }
+    DrawerKeyboardHold.setDrawerSearching(true)
+    if !isFocused { isFocused = true }
   }
 
   private func begin() {
     guard !state.isSearching else {
-      DrawerKeyboardHold.setDrawerSearching(true)
-      isFocused = true
-      state.isFocused = true
+      focusSearch()
       return
     }
     withAnimation(Self.morph(opening: true, reduceMotion: reducedMotion)) {
       state.isSearching = true
     }
     isFocused = true
-    state.isFocused = true
   }
 
   private func end(playHaptic: Bool) {
@@ -181,6 +206,9 @@ private struct DrawerSearchField: View {
       .dynamicTypeSize(...DynamicTypeSize.accessibility1)
       .focused(isFocused)
       .submitLabel(.search)
+      .onAppear {
+        if !isFocused.wrappedValue { isFocused.wrappedValue = true }
+      }
       .onKeyPress(.escape) {
         onEscape()
         return .handled
@@ -197,6 +225,13 @@ final class DrawerSearchState {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   var isSearching = false
   var isFocused = false
+  /// Incremented by programmatic focus requests (such as ⌘F) so an already-open
+  /// or freshly mounted search pill reliably focuses the field.
+  var focusRequest = 0
+
+  func requestFocus() {
+    focusRequest &+= 1
+  }
 }
 
 /// The drawer's title fades out beneath the opening search glass (`swap`'s

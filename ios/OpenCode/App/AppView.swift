@@ -200,7 +200,10 @@ struct AppView: View {
     if store.resonance.landing == .none, let homeStore = store.scope(\.home, action: \.home) {
       // While the onboarding's Connected beat holds, Home waits: parts of it
       // live in windows of their own, which would show over the onboarding.
-      HomeView(store: homeStore)
+      HomeView(
+        store: homeStore,
+        isBlockedByAppOverlay: store.presentsOverApp || showsResonance
+      )
     } else if !showsResonance {
       connectionView
     }

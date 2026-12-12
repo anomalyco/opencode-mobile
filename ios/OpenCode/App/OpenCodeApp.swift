@@ -181,6 +181,9 @@ struct OpenCodeApp: App {
       .transformEnvironment(\._accessibilityReduceMotion) { if labReducesMotion { $0 = true } }
 #endif
     }
+    .commands {
+      SessionNavigationCommands()
+    }
     .onChange(of: scenePhase) { _, phase in
       guard phase == .background else { return }
       let voiceCallLog = voiceCallLog

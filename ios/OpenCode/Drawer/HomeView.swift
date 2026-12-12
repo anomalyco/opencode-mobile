@@ -18,10 +18,17 @@ struct HomeView: View {
   @Dependency(\.haptics) var haptics
   @Dependency(\.sessionNotifications) private var sessionNotifications
   @State var isSessionDrawerPresented: Bool
+  /// True when an app-level sheet, alert, or onboarding covers Home in this window.
+  let isBlockedByAppOverlay: Bool
 
-  init(store: StoreOf<HomeFeature>, initiallyOpenDrawer: Bool = false) {
+  init(
+    store: StoreOf<HomeFeature>,
+    initiallyOpenDrawer: Bool = false,
+    isBlockedByAppOverlay: Bool = false
+  ) {
     self.store = store
     _isSessionDrawerPresented = State(initialValue: initiallyOpenDrawer)
+    self.isBlockedByAppOverlay = isBlockedByAppOverlay
   }
   /// The session last chosen in the drawer, until it's the one shown.
   @State var chosenSessionID: String?
@@ -131,6 +138,7 @@ struct HomeView: View {
             if !$0, store.inboxSidebarStatus.archived.isShown { store.send(.inboxSidebar(.archived(.pageShown(false)))) }
             // So does a selection.
             if !$0, store.inboxSidebarStatus.selection != nil { store.send(.inboxSidebar(.selection(.ended))) }
+            if $0, search.isSearching, !search.isFocused { search.requestFocus() }
             store.send(.sessionDrawerArrived(isOpen: $0))
           },
           onCommitted: { [haptics] in haptics.play(.snap) },
@@ -240,6 +248,11 @@ struct HomeView: View {
         shortcutMotion.drawerDidHide()
       }
     }
+    .onChange(of: store.isSidebarShown) { _, shown in
+      if !shown {
+        endSearch()
+      }
+    }
     .onChange(of: selectedSessionID) { _, shown in
       if shown == chosenSessionID { chosenSessionID = nil }
     }
@@ -267,6 +280,14 @@ struct HomeView: View {
     .traceUploads(store.scope(\.traces, action: \.traces))
 #endif
     .feedbackForm(store.scope(\.feedback, action: \.feedback))
+    .modifier(SessionKeyboardShortcutsModifier(
+      store: store,
+      search: search,
+      isBlockedByAppOverlay: isBlockedByAppOverlay,
+      onSelectSession: { selectSessionFromShortcut($0) },
+      onFocusSearch: { focusDrawerSearchFromShortcut() },
+      onStartNewSession: { startNewSessionFromDrawer() }
+    ))
   }
 
   var body: some View {

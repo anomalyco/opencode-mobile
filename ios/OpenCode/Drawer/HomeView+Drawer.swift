@@ -238,8 +238,10 @@ extension HomeView {
     .accessibilityHidden(true)
   }
 
-  private func startNewSessionFromDrawer() {
+  func startNewSessionFromDrawer() {
+    guard store.connectionStatus != .disconnected else { return }
     DrawerKeyboardHold.cardWillChange()
+    endSearch()
     closeSessionDrawer()
     store.send(.newSessionTapped)
   }
@@ -373,6 +375,39 @@ extension HomeView {
     if selectedSessionID != sessionID { store.send(.sessionTapped(sessionID)) }
     endSearch()
     closeSessionDrawer()
+  }
+
+  /// Opens a session from a hardware keyboard shortcut (⌘1–⌘9, ⌥⌘↑/⌥⌘↓).
+  /// Unlike `selectSession`, checks `topDetail?.session?.id` so pressing a
+  /// root session’s shortcut while viewing a pushed subagent sends
+  /// `.sessionTapped` and pops back to the root, while already viewing that
+  /// session on top is a quiet no-op.
+  func selectSessionFromShortcut(_ sessionID: String) {
+    guard store.topDetail?.session?.id != sessionID else { return }
+    DrawerKeyboardHold.cardWillChange()
+    if selectedSessionID != sessionID { chosenSessionID = sessionID }
+    store.send(.sessionTapped(sessionID))
+    endSearch()
+    closeSessionDrawer()
+  }
+
+  /// Opens the sidebar or slide-over drawer if hidden and focuses search (⌘F).
+  func focusDrawerSearchFromShortcut() {
+    let usesSidebar = !store.showsDrawerLabel
+    if usesSidebar {
+      if !store.isSidebarShown {
+        store.send(.settings(.sidebarToggled))
+      }
+    } else if !isSessionDrawerPresented {
+      setSessionDrawerPresented(true)
+    }
+    if !search.isSearching {
+      withAnimation(DrawerSearchPill.morph(opening: true, reduceMotion: reducedMotion)) {
+        search.isSearching = true
+      }
+    }
+    DrawerKeyboardHold.setDrawerSearching(true)
+    search.requestFocus()
   }
 
   /// The drawer's own spring (`Motion.release`, `SessionDrawerContainer`)

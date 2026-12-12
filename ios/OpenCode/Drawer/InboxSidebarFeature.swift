@@ -147,11 +147,32 @@ extension HomeFeature.State {
     set { inboxSidebarStatus = newValue.status }
   }
 
+  /// Every listed session except archived ones, in Inbox Sidebar order:
+  /// Needs your input first, then unread, then most recent.
+  /// Lightweight — avoids reading cached transcripts or resolving projects.
+  func inboxSidebarOrderedSessions(status: StatusSnapshot? = nil) -> [OpenCodeSession] {
+    let status = status ?? statusSnapshot()
+    return inboxSidebarSessions()
+      .map { session in
+        (
+          session: session,
+          needsInput: status.indicator(for: session) == .attention,
+          unread: status.isUnread(session) && !status.isMuted(session.id)
+        )
+      }
+      .sorted { a, b in
+        if a.needsInput != b.needsInput { return a.needsInput }
+        if a.unread != b.unread { return a.unread }
+        return a.session.updatedAt > b.session.updatedAt
+      }
+      .map(\.session)
+  }
+
   /// Every listed session except archived ones: Needs your input first, then
   /// unread, then most recent.
   func inboxSidebarRows() -> [InboxSidebarRow] {
     let status = statusSnapshot()
-    let rows = inboxSidebarSessions().map { session -> InboxSidebarRow in
+    return inboxSidebarOrderedSessions(status: status).map { session -> InboxSidebarRow in
       let indicator = status.indicator(for: session)
       let line: InboxSidebarRow.Line = switch indicator {
       case .attention: .needsInput
@@ -169,12 +190,6 @@ extension HomeFeature.State {
         unread: status.isUnread(session) && !status.isMuted(session.id),
         updatedAt: session.updatedAt
       )
-    }
-    return rows.sorted { a, b in
-      let aInput = a.line == .needsInput, bInput = b.line == .needsInput
-      if aInput != bInput { return aInput }
-      if a.unread != b.unread { return a.unread }
-      return a.updatedAt > b.updatedAt
     }
   }
 }

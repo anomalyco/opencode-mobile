@@ -956,6 +956,39 @@ window and every path below is off there (`SceneWindows.isSupported`,
   after the same event join one request started within 150 ms (`SharedReads`).
 - **Lab.** `OPENCODE_LAB_DISCONNECT_ON_BACKGROUND=1` (DEBUG) disconnects a scene when it
   backgrounds while keeping its window state alive.
+- **Hardware keyboard shortcuts (`Drawer/SessionKeyboardShortcuts.swift`).** `OpenCodeApp`
+  attaches `SessionNavigationCommands` (`CommandMenu("Sessions")`) to the `WindowGroup`,
+  driven exclusively by a per-window `.focusedSceneValue(\.sessionKeyboardShortcuts, …)` (read via `@FocusedValue`)
+  published by `SessionKeyboardShortcutsModifier` on `HomeView` (in its own observation
+  scope so `HomeView.body` and drawer chrome are never invalidated by search keystrokes).
+  Each iPad window’s shortcuts and hold-⌘ HUD reflect and act on the focused window alone:
+  - `⌘1`–`⌘9`: jump directly to the top nine sessions in the sidebar’s visible order —
+    Pinned (pin order) then Recents (newest first) matching `drawerSessions` in the default
+    sidebar, or `inboxSidebarOrderedSessions()` (Needs Input → Unread → Newest, ignoring
+    pins and avoiding cached transcript / project reads) when Inbox Sidebar is on; empty
+    while switching servers (ghost state). Slots past the session count are omitted from
+    the hold-⌘ HUD. Already viewing the target on top (`topDetail?.session?.id == targetID`)
+    is a quiet no-op; when a subagent is pushed over that root, selecting the root sends
+    `.sessionTapped` to pop back to it.
+  - `⌥⌘↑` / `⌥⌘↓`: step to the previous or next session in the same ordered list, clamped at
+    both ends without wrapping. Anchors on the root session (`sessionDetail?.session?.id`)
+    when a subagent is pushed; on a draft or unlisted (e.g. archived) session, Next opens
+    the first session and Previous is a no-op.
+  - `⌘F`: shows a hidden iPad sidebar (`.settings(.sidebarToggled)`) or closed slide-over
+    drawer (`setSessionDrawerPresented(true)`), and begins and focuses `DrawerSearchPill`
+    (including deferred mounts via `onAppear`, next-runloop retry on
+    `DrawerSearchState.focusRequest`, and slide-over arrival retry).
+  - `⇧⌘N`: starts a new session (avoiding `⌘N`, which opens a new iPadOS window), disabled
+    while disconnected.
+  - **Guards:** all session shortcuts block while Settings, What’s New, Catch Up, Inbox
+    multi-select, the Archived page, delete/rename prompts, feedback/trace sheets,
+    session-level overlays on the root or any pushed subagent (pickers/sheets, folder
+    browser, shell output, in-app browser, App Store voice AI consent), UIKit modal
+    presentations over the window (media viewer, camera, queued messages), app-level
+    pairing/server overlays, onboarding, or a server switch are active. An active floating
+    voice call stays unblocked so sessions can still be switched mid-call. While drawer
+    search is active, `⌘F` re-focuses search while `⌘1`–`⌘9` and `⌥⌘↑`/`⌥⌘↓` stay
+    disabled. `⌃⌘S` (toggle sidebar) and `⌘[` (back) remain on their header buttons.
 - **Simulator `backboardd` restarts.** The iPad simulator’s `backboardd` aborts in Core
   Animation (`FlattenNode::retain_surface` → `MTLTextureDescriptor` validation) in Windowed
   Apps mode, mostly on a minute boundary, with OpenCode uninstalled too: a simulator bug.
