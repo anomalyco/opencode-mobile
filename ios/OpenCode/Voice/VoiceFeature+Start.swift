@@ -50,8 +50,13 @@ extension VoiceFeature {
     let asksModels = serverVoiceEnabled && selectedEngine != .grok
       && [nil, .noAnswer].contains(state.voiceModelsByServer[modelsServer.persistenceID])
     let modelsEpoch = VoiceModelsCache.epoch(of: modelsServer.persistenceID)
-    let resolve: @Sendable (VoiceBroker, ServerVoiceSupport) -> VoiceRoute = { broker, support in
-      broker.route(engine: selectedEngine, support: support, hasOpenAIKey: !openAIKey.isEmpty, hasXAIKey: !xaiKey.isEmpty)
+    let resolve: @Sendable (VoiceBroker, ServerVoiceSupport, VoiceReadiness) -> VoiceRoute = {
+      broker, support, readiness in
+      // A server that can't run the picked model runs its own OpenAI one.
+      let engine = broker.server.map { readiness.engine(on: $0) } ?? selectedEngine
+      return broker.route(
+        engine: engine, support: support, hasOpenAIKey: !openAIKey.isEmpty, hasXAIKey: !xaiKey.isEmpty
+      )
     }
     /// Automatic, once `server` turns out to have no voice routes: the next
     /// provider that can place the call. A pick never moves.
@@ -71,7 +76,7 @@ extension VoiceFeature {
       guard let server = broker.server, selectedEngine != .grok else { return nil }
       return VoiceCallPlace(name: server.friendlyName, brand: readiness.brand(of: server, provider: broker.provider))
     }
-    let route = resolve(broker, initialSupport)
+    let route = resolve(broker, initialSupport, readiness)
     state.diagnosesFailure = selectedEngine != .grok
     state.callPlace = nil
     let shouldProbe = serverVoiceEnabled && selectedEngine != .grok && initialSupport != .supported
@@ -142,9 +147,9 @@ extension VoiceFeature {
     // phone runs client delegation.
     state.delegatorResponseID = nil
     let context = state.instructionsContext
-    let responsesDelegation: LiveDelegation? = selectedEngine == .gptLive && key != "lab"
-      ? .responses(VoiceDelegator.responsesDelegation(context: delegatorContext(state, otherRequests: 0)))
-      : nil
+    let responsesDelegation: LiveDelegation? = key == "lab"
+      ? nil
+      : .responses(VoiceDelegator.responsesDelegation(context: delegatorContext(state, otherRequests: 0)))
     state.atEarBox.current = state.isAtEar
     let atEarBox = state.atEarBox
     // A key Settings already verified for this model skips the preflight
@@ -165,7 +170,7 @@ extension VoiceFeature {
       /// Moves the call to `next`, another ready server.
       func follow(_ next: VoiceBroker, to nextServer: OpenCodeServer) async {
         brokerServer = nextServer
-        route = resolve(next, readiness.support[nextServer.persistenceID] ?? .unknown)
+        route = resolve(next, readiness.support[nextServer.persistenceID] ?? .unknown, readiness)
         await send(.callBrokerMoved(nextServer.persistenceID == target.server.persistenceID ? nil : nextServer, place(next, readiness)))
       }
       /// Automatic moves on from a server without the voice routes: to the
@@ -175,7 +180,7 @@ extension VoiceFeature {
           nextServer.persistenceID != server.persistenceID
         else {
           // This iPhone's key, else nothing can: the server's own failure says why.
-          route = resolve(broker, .unsupported)
+          route = resolve(broker, .unsupported, readiness)
           if case .phoneKey = route {
             await send(.callPlaceChanged(nil))
           } else {
@@ -201,7 +206,7 @@ extension VoiceFeature {
            (previousSupport != probed || previousCached != probed) {
           await send(.serverVoiceSupportUpdated(probed))
         }
-        route = resolve(broker, probed)
+        route = resolve(broker, probed, readiness)
         if probed == .unsupported, broker.isAutomatic { await moveOn(from: brokerServer) }
         let useBuiltIn = usesBuiltInDelegatorForRoute(route)
         let useSession = usesSessionDelegatorForRoute(route)
@@ -232,7 +237,7 @@ extension VoiceFeature {
           if let nextServer = next.server {
             await follow(next, to: nextServer)
           } else {
-            route = next.route(engine: selectedEngine, support: .unknown, hasOpenAIKey: !openAIKey.isEmpty, hasXAIKey: !xaiKey.isEmpty)
+            route = resolve(next, .unknown, readiness)
             await send(.callPlaceChanged(nil))
           }
           let useBuiltIn = usesBuiltInDelegatorForRoute(route)
@@ -245,6 +250,16 @@ extension VoiceFeature {
           // own failure, if any, says why.
           AppLog.voice.notice("Server voice models: no answer; trying the session")
         case .ready, .unknown, .needsUpdate:
+          // The answer may name a different model than the pick (a server
+          // that runs GPT-Live only): the call moves to the one it runs.
+          let answered = resolve(broker, readiness.support[modelsServer.persistenceID] ?? initialSupport, readiness)
+          if answered != route {
+            route = answered
+            let useBuiltIn = usesBuiltInDelegatorForRoute(route)
+            let useSession = usesSessionDelegatorForRoute(route)
+            await send(.callRouteResolved(route, usesDelegator: useBuiltIn, usesSessionDelegator: useSession))
+            context.managesSessions = useBuiltIn || useSession
+          }
           // Now that its models are known, the tile shows who runs the call.
           let knownPlace = place(broker, readiness)
           if knownPlace != initialPlace { await send(.callPlaceChanged(knownPlace)) }

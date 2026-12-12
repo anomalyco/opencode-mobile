@@ -114,6 +114,23 @@ struct VoiceRouteTests {
     #expect(SessionFeature.State(server: server, session: session).isVoiceAvailable)
   }
 
+  /// A server picked with Realtime, which runs it through its OpenCode
+  /// Console connection, can't run Realtime: calls use its GPT-Live instead.
+  @Test func aPickedServerRunsTheModelItHolds() {
+    let restore = preserveSettings(); defer { restore() }
+    let preferences = VoiceRoutePreferences()
+    preferences.$engine.withLock { $0 = .realtime }
+    preferences.$voiceServer.withLock { $0 = .connected }
+    @Shared(.voiceModelsByServer) var voiceModels: [String: ServerVoiceModelsAnswer]
+    $voiceModels.withLock {
+      $0[server.persistenceID] = .listed([
+        ServerVoiceModel(model: "gpt-live-1.1", provider: "opencode", available: true)
+      ])
+    }
+    #expect(preferences.route(server: server) == .server(.openAI(.gptLive)))
+    #expect(VoiceSettingsFeature.State(server: server).keySource == .openCode)
+  }
+
   @Test(arguments: [VoiceEngine.grok, .gptLive, .realtime])
   func serverEnabledStartupUsesResolvedModelAndCredentials(engine: VoiceEngine) async throws {
     let restore = preserveSettings(); defer { restore() }

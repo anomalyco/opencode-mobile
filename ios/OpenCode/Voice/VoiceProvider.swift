@@ -116,21 +116,35 @@ nonisolated struct VoiceReadiness: Equatable, Sendable {
   var hasPhoneKey = false
   var engine: VoiceEngine = .gptLive
 
-  /// The server call a provider on a server would start.
-  func call(_ provider: ServerVoiceProvider) -> VoiceRoute.Server {
-    provider == .geminiLive ? .geminiLive : .openAI(engine == .gptLive ? .gptLive : .realtime)
+  /// The server call a provider on `server` would start: the model picked,
+  /// or the server's other OpenAI model when it can't run that one (an
+  /// OpenCode Console connection hosts GPT-Live only).
+  func call(_ provider: ServerVoiceProvider, on server: OpenCodeServer? = nil) -> VoiceRoute.Server {
+    if provider == .geminiLive { return .geminiLive }
+    return .openAI(ServerVoiceModels.brokered(engine, in: models(server)))
+  }
+
+  /// The engine a call through `server` would use: the picked one while the
+  /// server runs it, else its other OpenAI model.
+  func engine(on server: OpenCodeServer) -> VoiceEngine {
+    guard engine != .grok else { return engine }
+    return ServerVoiceModels.brokered(engine, in: models(server)).engine
+  }
+
+  /// What `server` last said it holds, if anything.
+  func models(_ server: OpenCodeServer?) -> [ServerVoiceModel] {
+    server.flatMap { answers[$0.persistenceID]?.models } ?? []
   }
 
   func state(of server: OpenCodeServer, provider: ServerVoiceProvider = .openAI) -> VoiceProviderState {
-    .server(answers[server.persistenceID], support: support[server.persistenceID], call: call(provider))
+    .server(answers[server.persistenceID], support: support[server.persistenceID], call: call(provider, on: server))
   }
 
   /// Who'd run `provider`'s calls on `server`: OpenCode when its Console
   /// connection hosts them there.
   func brand(of server: OpenCodeServer, provider: ServerVoiceProvider) -> VoiceProviderOption.Brand {
     if provider == .geminiLive { return .gemini }
-    let models = answers[server.persistenceID]?.models ?? []
-    return ServerVoiceModels.hostedByOpenCode(call(.openAI), in: models) ? .openCode : .openAI
+    return ServerVoiceModels.hostedByOpenCode(call(.openAI, on: server), in: models(server)) ? .openCode : .openAI
   }
 }
 

@@ -44,6 +44,13 @@ extension VoiceSettingsFeature.State {
     else { return route.keySource }
     return .openCode
   }
+
+  /// The model a call would actually use: the server's own when it can't run
+  /// the picked one (an OpenCode Console connection hosts GPT-Live only).
+  var callEngine: VoiceEngine {
+    guard let server = broker.server else { return voiceEngine }
+    return readiness.engine(on: server)
+  }
 }
 
 extension VoiceSettingsFeature {

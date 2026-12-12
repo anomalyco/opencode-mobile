@@ -32,6 +32,28 @@ struct ModelPickerTests {
     #expect(sections.flatMap(\.models).map(\.name) == ["Cirrus 4", "Cirrus 4"])
   }
 
+  /// Uncensored (abliterated) models gather in one section above the
+  /// providers, in both pickers, and stay in their provider's section too.
+  @Test func uncensoredModelsAreGatheredAboveTheProviders() {
+    let deepseek = OpenCodeModel(
+      modelID: "deepseek-v4.1-flash-1017-uncensored", providerID: "openuncensored",
+      name: "DeepSeek V4.1 Flash 1017 (uncensored)"
+    )
+    let abliterated = OpenCodeModel(
+      modelID: "abliteration-abliterated-model-large-v2", providerID: "venice",
+      name: "Abliterated Large V2 (Venice)"
+    )
+    let models = [deepseek, abliterated, basalt]
+    let sections = ModelPickerSection.sections(models: models, favorites: [])
+    #expect(sections.map(\.title) == ["Uncensored", "Openuncensored", "Venice", "Halcyon"])
+    #expect(sections[0].models == [deepseek, abliterated])
+    let onePicker = OnePickerCatalog.sections(
+      models: models, favorites: [], recents: [], currentModelID: nil, filter: ""
+    )
+    #expect(onePicker.map(\.title) == ["Uncensored", "Openuncensored", "Venice", "Halcyon"])
+    #expect(ModelPickerSection.sections(models: models, favorites: [], filter: "uncensored").map(\.title) == ["Openuncensored"])
+  }
+
   @Test func searchDropsFavoritesAndMatchesNamesAndProviders() {
     let models = [cirrusZen, cirrusRouter, mini, basalt]
     let byName = ModelPickerSection.sections(models: models, favorites: [basalt.id], filter: "basalt")

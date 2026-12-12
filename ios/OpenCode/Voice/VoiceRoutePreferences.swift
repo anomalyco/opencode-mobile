@@ -14,13 +14,15 @@ struct VoiceRoutePreferences: Equatable {
 
   func route(server: OpenCodeServer) -> VoiceRoute {
     let hasOpenAIKey = !(openAIKey ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    let (broker, _) = VoiceBroker.resolve(
+    let (broker, readiness) = VoiceBroker.resolve(
       choice: voiceServer, provider: provider,
       connected: server, saved: VoiceFeature.savedServers,
       answers: voiceModels, support: support, hasOpenAIKey: hasOpenAIKey, engine: engine
     )
+    // A server runs its own OpenAI model when it can't run the picked one.
+    let callEngine = broker.server.map { readiness.engine(on: $0) } ?? engine
     return broker.route(
-      engine: engine, support: broker.support(in: support), hasOpenAIKey: hasOpenAIKey,
+      engine: callEngine, support: broker.support(in: support), hasOpenAIKey: hasOpenAIKey,
       hasXAIKey: !(xaiKey ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     )
   }

@@ -147,6 +147,19 @@ nonisolated enum ServerVoiceModels {
     models.contains { $0.available && brokered($0.model) == call }
   }
 
+  /// What to start for `engine` on a server listing `models`: `engine` while
+  /// the server holds it, else its other OpenAI engine when it holds that.
+  /// An OpenCode Console connection hosts GPT-Live only, so a Realtime pick
+  /// on such a server runs GPT-Live there instead of failing for a key.
+  static func brokered(_ engine: VoiceEngine, in models: [ServerVoiceModel]) -> VoiceRoute.OpenAI {
+    let picked: VoiceRoute.OpenAI = engine == .realtime ? .realtime : .gptLive
+    guard engine != .grok, models.contains(where: \.available), !offers(.openAI(picked), in: models) else {
+      return picked
+    }
+    let other: VoiceRoute.OpenAI = picked == .realtime ? .gptLive : .realtime
+    return offers(.openAI(other), in: models) ? other : picked
+  }
+
   /// The call a server's model brokers, by family, as the server resolves a
   /// model it's asked for: any `gpt-live-…` (`gpt-live-1`, `gpt-live-1.1`) for GPT-Live.
   private static func brokered(_ model: String) -> VoiceRoute.Server? {

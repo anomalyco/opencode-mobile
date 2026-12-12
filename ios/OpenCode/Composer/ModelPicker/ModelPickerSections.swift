@@ -9,6 +9,7 @@ import Foundation
 nonisolated struct ModelPickerSection: Equatable, Identifiable, Sendable {
   enum Kind: Equatable, Sendable {
     case favorites
+    case uncensored
     case recent
     case allModels
     case searchResults
@@ -21,6 +22,7 @@ nonisolated struct ModelPickerSection: Equatable, Identifiable, Sendable {
   var id: String {
     switch kind {
     case .favorites: "favorites"
+    case .uncensored: "uncensored"
     case .recent: "recent"
     case .allModels: "all"
     case .searchResults: "search"
@@ -31,6 +33,7 @@ nonisolated struct ModelPickerSection: Equatable, Identifiable, Sendable {
   var title: String {
     switch kind {
     case .favorites: "Favorites"
+    case .uncensored: "Uncensored"
     case .recent: "Recent"
     case .allModels: "All Models"
     case .searchResults: ""
@@ -55,6 +58,9 @@ nonisolated struct ModelPickerSection: Equatable, Identifiable, Sendable {
     if needle.isEmpty {
       let favored = shown.filter { favorites.contains($0.id) }
       if !favored.isEmpty { sections.append(ModelPickerSection(kind: .favorites, models: favored)) }
+      // The models that refuse least, gathered once above the providers.
+      let uncensored = shown.filter(Self.isUncensored)
+      if !uncensored.isEmpty { sections.append(ModelPickerSection(kind: .uncensored, models: uncensored)) }
       let byID = Dictionary(models.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
       let recent = recents.lazy
         .filter { !favorites.contains($0) }
@@ -71,6 +77,13 @@ nonisolated struct ModelPickerSection: Equatable, Identifiable, Sendable {
     }
     sections += order.map { ModelPickerSection(kind: .provider($0), models: byProvider[$0] ?? []) }
     return sections
+  }
+
+  /// A model whose name or id says it is uncensored (an abliterated build):
+  /// `deepseek-v4.1-flash-uncensored`, `abliteration-abliterated-large-v2`.
+  static func isUncensored(_ model: OpenCodeModel) -> Bool {
+    let said = "\(model.name) \(model.key)".lowercased()
+    return said.contains("uncensored") || said.contains("abliterat")
   }
 }
 

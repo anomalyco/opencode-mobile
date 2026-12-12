@@ -10,7 +10,8 @@ nonisolated enum OnePickerCatalog {
   /// Builds truthful One Picker sections:
   /// - Searching: flat ranked `searchResults` across `models` (words in any
   ///   order, provider matching, and optional trailing level words such as `"opus high"`).
-  /// - Idle: `Favorites`, then `Recent` (frozen at open, excluding favorites,
+  /// - Idle: `Favorites`, then `Uncensored` (models whose name or id says
+  ///   uncensored), then `Recent` (frozen at open, excluding favorites,
   ///   always keeping `currentModelID` visible at the top if not already in
   ///   Favorites or Recent), then per-provider sections in the server's order
   ///   (unless `showsAllModels` is off and Favorites + Recent already offer >= 2 picks).
@@ -63,6 +64,10 @@ nonisolated enum OnePickerCatalog {
     var out: [ModelPickerSection] = []
     if !favModels.isEmpty {
       out.append(ModelPickerSection(kind: .favorites, models: favModels))
+    }
+    let uncensoredModels = models.filter(ModelPickerSection.isUncensored)
+    if !uncensoredModels.isEmpty {
+      out.append(ModelPickerSection(kind: .uncensored, models: uncensoredModels))
     }
     if !recentModels.isEmpty {
       out.append(ModelPickerSection(kind: .recent, models: recentModels))

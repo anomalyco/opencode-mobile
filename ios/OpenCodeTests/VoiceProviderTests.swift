@@ -96,6 +96,48 @@ struct VoiceProviderTests {
     #expect(VoiceProviderState.unknown.label == nil && VoiceProviderState.unknown.symbol == nil)
   }
 
+  // MARK: Models on a server
+
+  /// A server that hosts voice through its OpenCode Console connection holds
+  /// GPT-Live only: a Realtime pick runs GPT-Live there instead of reading as
+  /// no key, and the tile names OpenCode as who runs it.
+  @Test func aRealtimePickRunsTheServersGPTLive() {
+    let hosted = ServerVoiceModel(model: "gpt-live-1.1", provider: "opencode", available: true)
+    var readiness = VoiceReadiness(
+      answers: [server.persistenceID: .listed([hosted])], hasPhoneKey: true, engine: .realtime
+    )
+    #expect(readiness.engine(on: server) == .gptLive)
+    #expect(readiness.state(of: server) == .ready)
+    #expect(readiness.call(.openAI, on: server) == .openAI(.gptLive))
+    #expect(readiness.brand(of: server, provider: .openAI) == .openCode)
+
+    // A server holding both keeps the pick.
+    readiness.answers[server.persistenceID] = .listed([
+      hosted, ServerVoiceModel(model: "gpt-realtime-2.1", provider: "openai", available: true),
+    ])
+    #expect(readiness.engine(on: server) == .realtime)
+    #expect(readiness.state(of: server) == .ready)
+    #expect(readiness.brand(of: server, provider: .openAI) == .openAI)
+
+    // Holding neither leaves the pick alone: No key.
+    readiness.answers[server.persistenceID] = .listed([keyless])
+    #expect(readiness.engine(on: server) == .realtime)
+    #expect(readiness.state(of: server) == .noKey)
+  }
+
+  /// The other way round: a server with an OpenAI key only, picked for
+  /// GPT-Live, runs its Realtime model.
+  @Test func aGPTLivePickRunsTheServersRealtime() {
+    let readiness = VoiceReadiness(
+      answers: [server.persistenceID: .listed([
+        ServerVoiceModel(model: "gpt-realtime-2.1", provider: "openai", available: true)
+      ])],
+      engine: .gptLive
+    )
+    #expect(readiness.engine(on: server) == .realtime)
+    #expect(readiness.call(.openAI, on: server) == .openAI(.realtime))
+  }
+
   // MARK: Automatic
 
   /// Automatic takes the connected server while it can (or can't be known

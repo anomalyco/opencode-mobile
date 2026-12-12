@@ -283,7 +283,7 @@ struct VoiceSettingsFeature {
 
     /// The model alone while Voice Provider names who runs it.
     var modelRowValue: String {
-      showsProviderRow ? voiceEngine.title : voiceEngine.providerModelTitle
+      showsProviderRow ? callEngine.title : voiceEngine.providerModelTitle
     }
 
     /// The Voice Provider row stands in for the key row. Grok always uses
@@ -296,7 +296,7 @@ struct VoiceSettingsFeature {
 
     var route: VoiceRoute {
       broker.route(
-        engine: voiceEngine, support: serverVoiceSupport, hasOpenAIKey: hasOpenAIKey,
+        engine: callEngine, support: serverVoiceSupport, hasOpenAIKey: hasOpenAIKey,
         hasXAIKey: !(xaiAPIKey ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       )
     }
@@ -970,7 +970,7 @@ struct AdvancedSettingsView: View {
     NavigationLink {
       CallVoicePicker(store: store, send: send)
     } label: {
-      LabeledContent("Voice", value: CallVoicePicker.rowValue(store.callVoice, engine: store.voiceEngine))
+      LabeledContent("Voice", value: CallVoicePicker.rowValue(store.callVoice, engine: store.callEngine))
     }
     .accessibilityIdentifier("voice-picker-row")
   }
@@ -1004,7 +1004,7 @@ struct CallVoicePicker: View {
   }
 
   var body: some View {
-    let engine = store.voiceEngine
+    let engine = store.callEngine
     let selected = store.callVoice.resolved(for: engine)
     List {
       if let previewError = store.previewError {

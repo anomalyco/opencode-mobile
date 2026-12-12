@@ -470,7 +470,7 @@ final class OnePickerCatalogCache {
 
     return sections.map { section in
       let mixesProviders = switch section.kind {
-      case .favorites, .recent, .allModels, .searchResults: true
+      case .favorites, .uncensored, .recent, .allModels, .searchResults: true
       case .provider: false
       }
       let prefix = switch section.kind {
