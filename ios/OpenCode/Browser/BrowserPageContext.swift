@@ -73,6 +73,7 @@ nonisolated extension OpenCodePromptPresentation {
   /// The text a client shows: no reference lines, and no page block when the
   /// message says it carries one (`metadata.page`).
   static func displayText(_ text: String, files: [OpenCodeFileReference], metadata: [String: OpenCodeJSONValue]?) -> String {
+    if metadata?["voice"] == .bool(true), let displayed = metadata?["displayText"]?.string { return displayed }
     let stripped = metadata?["page"] == nil ? text : removingPageBlock(text)
     return displayText(stripped, files: files)
   }

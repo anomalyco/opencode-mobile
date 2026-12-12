@@ -64,6 +64,8 @@
     <string name="settings_sessions_composer_header">Soạn thảo</string>
     <string name="settings_sessions_return_key_sends">Nhấn Enter để gửi</string>
     <string name="settings_sessions_dictation">Nhập bằng giọng nói</string>
+    <string name="settings_sessions_send_voice_as_audio">Gửi giọng nói dưới dạng âm thanh</string>
+    <string name="settings_sessions_audio_footer">Các mô hình tương thích sẽ nghe bản ghi âm của bạn. Để chỉnh sửa văn bản, hãy dừng ghi âm trước khi gửi.</string>
     <string name="settings_sessions_transcript_header">Bản chép lời</string>
     <string name="settings_sessions_verbosity">Mức độ chi tiết</string>
     <string name="settings_sessions_verbosity_low">Thấp</string>

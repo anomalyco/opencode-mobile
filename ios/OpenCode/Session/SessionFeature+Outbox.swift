@@ -226,8 +226,11 @@ extension SessionFeature {
     // The same ID and delivery: the server admits an ID once, so a send
     // that landed after all can't arrive twice.
     let pending = failed.pending
+    let attachments = pending.attachments.filter {
+      $0.voiceTranscript == nil || (state.sendVoiceAsAudio && state.currentModelReads("audio"))
+    }
     return submit(
-      messageID: failed.id, text: pending.text, attachments: pending.attachments, files: pending.files,
+      messageID: failed.id, text: pending.text, attachments: attachments, files: pending.files,
       delivery: pending.delivery, page: pending.page, mentions: pending.mentions, chips: pending.chips,
       isRetry: true, in: &state
     )

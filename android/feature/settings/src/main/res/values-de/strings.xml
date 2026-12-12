@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Nachrichteneingabe</string>
     <string name="settings_sessions_return_key_sends">Mit Eingabetaste senden</string>
     <string name="settings_sessions_dictation">Diktieren</string>
+    <string name="settings_sessions_send_voice_as_audio">Sprache als Audio senden</string>
+    <string name="settings_sessions_audio_footer">Kompatible Modelle hören deine Aufnahme. Um stattdessen den Text zu bearbeiten, stoppe die Aufnahme vor dem Senden.</string>
     <string name="settings_sessions_transcript_header">Transkript</string>
     <string name="settings_sessions_verbosity">Detailgrad</string>
     <string name="settings_sessions_verbosity_low">Niedrig</string>

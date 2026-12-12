@@ -66,6 +66,8 @@
     <string name="settings_sessions_composer_header">Editor de mesaje</string>
     <string name="settings_sessions_return_key_sends">Trimite cu tasta Enter</string>
     <string name="settings_sessions_dictation">Dictare</string>
+    <string name="settings_sessions_send_voice_as_audio">Trimite vocea ca înregistrare audio</string>
+    <string name="settings_sessions_audio_footer">Modelele compatibile îți aud înregistrarea. Pentru a edita textul, oprește înregistrarea înainte de trimitere.</string>
     <string name="settings_sessions_transcript_header">Transcriere</string>
     <string name="settings_sessions_verbosity">Nivel de detalii</string>
     <string name="settings_sessions_verbosity_low">Scăzut</string>

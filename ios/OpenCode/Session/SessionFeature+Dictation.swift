@@ -111,7 +111,7 @@ extension SessionFeature {
     case .dictation(let .updated(_, recording)) where recording != state.dictationRecording:
       return .none
 
-    case .dictation(let .stopped(errorMessage, recording)) where recording != state.dictationRecording:
+    case .dictation(let .stopped(errorMessage, recording, audio)) where recording != state.dictationRecording:
       guard let sending = state.sendingDictation, sending.recording == recording else { return .none }
       state.sendingDictation = nil
       if state.isVoiceAvailable { state.dictationEndedAt = date.now }
@@ -130,7 +130,8 @@ extension SessionFeature {
       // composer set aside and left running.
       let composer = state.draftState
       state.draftState = sending.draft
-      let send = sendComposer(delivery: sending.delivery, isDeferred: true, keepsDictation: true, in: &state)
+      let voice = voiceAttachment(audio, base: sending.base, in: state)
+      let send = sendComposer(delivery: sending.delivery, isDeferred: true, keepsDictation: true, voice: voice, in: &state)
       state.draftState = composer
       return send
 
@@ -142,7 +143,7 @@ extension SessionFeature {
       if state.dictationHold == nil { state.applyBarEdit() }
       return .none
 
-    case .dictation(let .stopped(errorMessage, _)):
+    case .dictation(let .stopped(errorMessage, _, audio)):
       guard state.isDictating || state.isFinishingDictation else { return .none }
       let delivery: OpenCodeDelivery? = if case let .finishing(send) = state.dictationPhase { send } else { nil }
       state.dictationError = errorMessage
@@ -155,19 +156,20 @@ extension SessionFeature {
       }
       state.applyBarEdit()
       let stop = stopDictation(&state)
-      let hasPrompt = state.hasPromptContent || state.isAnsweringRequest
       // Never sent from the background: the words wait in the draft.
-      guard let delivery, errorMessage == nil, hasPrompt, state.isSceneActive else { return stop }
+      guard let delivery, errorMessage == nil, state.isSceneActive else { return stop }
       // Bound to the request it answered: if that one's gone by then,
       // nothing is sent (never a message draft that came back meanwhile).
       if state.isAnsweringRequest, let id = state.dockRequestID {
         return .merge(stop, .send(.requestBarSent(requestID: id)))
       }
+      let voice = voiceAttachment(audio, base: state.dictationBase, in: state)
+      guard state.hasPromptContent || voice != nil else { return stop }
       state.dictationSendPending = true
-      return .merge(stop, .send(.deferredSendReady(delivery)))
+      return .merge(stop, .send(.deferredSendReady(delivery, voice: voice)))
 
-    case let .deferredSendReady(delivery):
-      return sendComposer(delivery: delivery, isDeferred: true, in: &state)
+    case let .deferredSendReady(delivery, voice):
+      return sendComposer(delivery: delivery, isDeferred: true, voice: voice, in: &state)
 
     default:
       passes = true
@@ -175,8 +177,18 @@ extension SessionFeature {
     }
   }
 
+  private func voiceAttachment(_ audio: Data?, base: String, in state: State) -> OpenCodeOutgoingAttachment? {
+    guard let audio, !state.isAnsweringRequest else { return nil }
+    let suffix = state.draft.hasPrefix(base) ? String(state.draft.dropFirst(base.count)) : ""
+    return OpenCodeOutgoingAttachment(
+      data: audio, mime: "audio/wav", name: "voice.wav",
+      voiceTranscript: suffix.trimmingCharacters(in: .whitespacesAndNewlines)
+    )
+  }
+
   private func startDictation(_ state: inout State) -> Effect<Action> {
-    DictationFeature.start(&state.dictation, draft: state.draft, dictation: dictation)
+    let capture = state.sendVoiceAsAudio && !state.isAnsweringRequest && state.currentModelReads("audio")
+    return DictationFeature.start(&state.dictation, draft: state.draft, capturesAudio: capture, dictation: dictation)
       .map(Action.dictation)
   }
 

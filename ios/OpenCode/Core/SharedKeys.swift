@@ -631,6 +631,10 @@ extension SharedKey where Self == AppStorageKey<Bool>.Default {
   nonisolated static var returnKeySends: Self {
     Self[.appStorage("return-key-sends"), default: false]
   }
+
+  nonisolated static var sendVoiceAsAudio: Self {
+    Self[.appStorage("send-voice-as-audio"), default: false]
+  }
 }
 
 extension SharedKey where Self == AppStorageKey<Bool>.Default {

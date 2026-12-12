@@ -205,13 +205,47 @@ nonisolated extension OpenCodeClient {
     var name: String
     var enabled: Bool
     var status: String
+    var `package`: String?
     var capabilities: Capabilities?
     var limit: Limit?
     var variants: [Variant]?
 
-    var model: OpenCodeModel {
-      OpenCodeModel(
-        modelID: modelID, providerID: providerID, name: name, inputs: Set(capabilities?.input ?? []),
+    // An audio-capable model behind a Chat Completions route still receives
+    // an unsupported-file error. Mirror the server's audio protocol gate.
+    func acceptsAudio(on version: String?) -> Bool {
+      guard let version, capabilities?.input?.contains("audio") == true else { return false }
+      let responses: Bool
+      switch `package` {
+      case "@opencode/ai/providers/google",
+           "@opencode/ai/providers/google/interactions",
+           "@opencode/ai/providers/google-vertex",
+           "@opencode/ai/providers/google-vertex/gemini",
+           "@opencode/ai/providers/google-vertex/interactions":
+        responses = false
+      case "@opencode/ai/providers/openai",
+           "@opencode/ai/providers/openai/responses",
+           "@opencode/ai/providers/openai-compatible/responses",
+           "@opencode/ai/providers/azure",
+           "@opencode/ai/providers/azure/responses",
+           "@opencode/ai/providers/google-vertex/responses":
+        responses = true
+      default: return false
+      }
+      // 2.5.1 supported Gemini; Responses landed afterwards (#70188).
+      // 1437 is a verified dev build. Unknown builds fall back to text.
+      if version.hasPrefix("0.0.0-dev-") {
+        return (Int(version.dropFirst("0.0.0-dev-".count)) ?? 0) >= 1437
+      }
+      let parts = version.split(separator: ".", omittingEmptySubsequences: false)
+      guard parts.count == 3, let major = Int(parts[0]), let minor = Int(parts[1]), let patch = Int(parts[2]) else { return false }
+      return (major, minor, patch) >= (2, 5, responses ? 2 : 1)
+    }
+
+    func model(on version: String?) -> OpenCodeModel {
+      var inputs = Set(capabilities?.input ?? [])
+      if !acceptsAudio(on: version) { inputs.remove("audio") }
+      return OpenCodeModel(
+        modelID: modelID, providerID: providerID, name: name, inputs: inputs,
         contextLimit: limit?.context.flatMap { $0 > 0 ? $0 : nil },
         catalogID: id.flatMap { $0 == modelID ? nil : $0 },
         variants: (variants ?? []).map(\.id).filter { $0 != "default" },

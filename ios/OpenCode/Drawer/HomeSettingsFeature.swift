@@ -56,6 +56,7 @@ struct HomeSettingsFeature {
     case appThemeChanged(AppTheme)
     case appearanceColorSchemeChanged(AppearanceColorScheme)
     case returnKeySendsChanged(Bool)
+    case sendVoiceAsAudioChanged(Bool)
     /// Settings › Sessions › Start In.
     case newSessionStartChanged(NewSessionStart)
     /// Settings › Sessions › Open at Launch, for this server.
@@ -252,6 +253,10 @@ struct HomeSettingsFeature {
 
       case let .returnKeySendsChanged(on):
         setShared(.returnKeySends, to: on)
+        return .none
+
+      case let .sendVoiceAsAudioChanged(on):
+        setShared(.sendVoiceAsAudio, to: on)
         return .none
 
       case let .newSessionStartChanged(start):

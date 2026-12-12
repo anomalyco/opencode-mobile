@@ -64,6 +64,8 @@
     <string name="settings_sessions_composer_header">ប្រអប់សរសេរ</string>
     <string name="settings_sessions_return_key_sends">ចុចបញ្ចូលដើម្បីផ្ញើ</string>
     <string name="settings_sessions_dictation">ការបញ្ចូលដោយសំឡេង</string>
+    <string name="settings_sessions_send_voice_as_audio">ផ្ញើសំឡេងជាឯកសារអូឌីយ៉ូ</string>
+    <string name="settings_sessions_audio_footer">ម៉ូដែលដែលគាំទ្រអាចស្ដាប់សំឡេងដែលអ្នកបានថត។ ដើម្បីកែអត្ថបទ សូមបញ្ឈប់ការថតមុនពេលផ្ញើ។</string>
     <string name="settings_sessions_transcript_header">កំណត់ត្រាសន្ទនា</string>
     <string name="settings_sessions_verbosity">កម្រិតលម្អិត</string>
     <string name="settings_sessions_verbosity_low">ទាប</string>

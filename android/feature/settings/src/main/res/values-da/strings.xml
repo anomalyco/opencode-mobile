@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Skrivefelt</string>
     <string name="settings_sessions_return_key_sends">Send med Enter</string>
     <string name="settings_sessions_dictation">Diktering</string>
+    <string name="settings_sessions_send_voice_as_audio">Send stemme som lyd</string>
+    <string name="settings_sessions_audio_footer">Kompatible modeller hører din optagelse. Stop optagelsen, før du sender, hvis du vil redigere teksten i stedet.</string>
     <string name="settings_sessions_transcript_header">Transskription</string>
     <string name="settings_sessions_verbosity">Detaljeniveau</string>
     <string name="settings_sessions_verbosity_low">Lavt</string>

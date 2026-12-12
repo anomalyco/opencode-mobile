@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Σύνταξη</string>
     <string name="settings_sessions_return_key_sends">Αποστολή με Enter</string>
     <string name="settings_sessions_dictation">Υπαγόρευση</string>
+    <string name="settings_sessions_send_voice_as_audio">Αποστολή φωνής ως ήχου</string>
+    <string name="settings_sessions_audio_footer">Τα συμβατά μοντέλα ακούν την ηχογράφησή σας. Για να επεξεργαστείτε το κείμενο, σταματήστε την ηχογράφηση πριν από την αποστολή.</string>
     <string name="settings_sessions_transcript_header">Καταγραφή συνομιλίας</string>
     <string name="settings_sessions_verbosity">Επίπεδο λεπτομέρειας</string>
     <string name="settings_sessions_verbosity_low">Χαμηλό</string>

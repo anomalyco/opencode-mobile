@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Xabar yozish</string>
     <string name="settings_sessions_return_key_sends">Enter bilan yuborish</string>
     <string name="settings_sessions_dictation">Ovozli kiritish</string>
+    <string name="settings_sessions_send_voice_as_audio">Ovozni audio sifatida yuborish</string>
+    <string name="settings_sessions_audio_footer">Mos modellar yozuvingizni eshitadi. Matnni tahrirlash uchun yuborishdan oldin yozishni toʻxtating.</string>
     <string name="settings_sessions_transcript_header">Suhbat matni</string>
     <string name="settings_sessions_verbosity">Batafsillik</string>
     <string name="settings_sessions_verbosity_low">Past</string>

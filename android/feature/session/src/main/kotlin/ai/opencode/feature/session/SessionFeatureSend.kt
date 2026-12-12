@@ -304,6 +304,7 @@ internal fun SessionFeature.sendComposer(
     state: State,
     isDeferred: Boolean = false,
     keepsDictation: Boolean = false,
+    voice: OpenCodeOutgoingAttachment? = null,
 ): Reduced<State, Action> {
     var next = state.withDictationSendPending(false)
     // The bar is a pending request's answer: Send answers it.
@@ -333,7 +334,15 @@ internal fun SessionFeature.sendComposer(
     // A shared location rides at the top of the text, where the agent reads it and the transcript
     // turns it into a card.
     val text = next.pendingLocation?.prompt(typed) ?: typed
-    val attachments = next.pendingAttachments
+    // Recheck the model and draft after finalization or waiting for uploads.
+    val recording = voice ?: next.pendingAttachments.firstOrNull { it.voiceTranscript != null }
+    val attachments = if (recording == null) next.pendingAttachments else {
+        val other = next.pendingAttachments.filterNot { it.voiceTranscript != null }
+        val suffix = recording.voiceTranscript
+        if (isDeferred && next.sendVoiceAsAudio.value && next.currentModelReads("audio") && suffix != null && typed.endsWith(suffix)) {
+            other + recording
+        } else other
+    }
     val files = next.pendingFiles
     val quotes = next.pendingQuotes
     val sentChips = next.autocomplete.chips
@@ -356,7 +365,7 @@ internal fun SessionFeature.sendComposer(
     }
     val sideQuestion = (autocompleteResolution as? ComposerAutocompleteDraftResolution.Command)?.execution
         ?.takeIf { it.name == sideQuestionCommand }?.argumentsText?.trim()
-    if (!next.hasPromptContent) return Reduced(forgetSharedSend(next))
+    if (text.isEmpty() && attachments.isEmpty() && files.isEmpty() && quotes.isEmpty()) return Reduced(forgetSharedSend(next))
     if (next.session == null && next.draftProject == null) return Reduced(forgetSharedSend(next).openProjectPicker())
     val sideQuestionSession = next.session?.id
     if (sideQuestion != null && (sideQuestion.isEmpty() || sideQuestionSession == null)) {
@@ -371,6 +380,7 @@ internal fun SessionFeature.sendComposer(
     if (files.any { it.isUploading }) {
         // The message goes as soon as the last upload lands.
         if (!isDeferred) haptics.play(Haptic.tap)
+        if (attachments != next.pendingAttachments) next = next.withPendingAttachments(attachments)
         return Reduced(next.withSendAfterUploads(delivery))
     }
     next = next.withSendAfterUploads(null)

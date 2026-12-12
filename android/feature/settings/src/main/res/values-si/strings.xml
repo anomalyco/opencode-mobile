@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">පණිවිඩ සකසනය</string>
     <string name="settings_sessions_return_key_sends">Return යතුරෙන් යවන්න</string>
     <string name="settings_sessions_dictation">හඬින් ලිවීම</string>
+    <string name="settings_sessions_send_voice_as_audio">කටහඬ ශ්‍රව්‍ය ලෙස යවන්න</string>
+    <string name="settings_sessions_audio_footer">ගැළපෙන මාදිලිවලට ඔබේ පටිගත කිරීම ඇසේ. පෙළ සංස්කරණය කිරීමට යැවීමට පෙර පටිගත කිරීම නවත්වන්න.</string>
     <string name="settings_sessions_transcript_header">සංවාද පිටපත</string>
     <string name="settings_sessions_verbosity">විස්තර මට්ටම</string>
     <string name="settings_sessions_verbosity_low">අඩු</string>

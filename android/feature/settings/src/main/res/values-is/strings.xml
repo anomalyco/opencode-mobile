@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Innsláttur</string>
     <string name="settings_sessions_return_key_sends">Enter-takki sendir</string>
     <string name="settings_sessions_dictation">Raddinnsláttur</string>
+    <string name="settings_sessions_send_voice_as_audio">Senda rödd sem hljóð</string>
+    <string name="settings_sessions_audio_footer">Samhæf líkön heyra upptökuna þína. Stöðvaðu upptökuna fyrir sendingu ef þú vilt frekar breyta textanum.</string>
     <string name="settings_sessions_transcript_header">Samtalsskrá</string>
     <string name="settings_sessions_verbosity">Ítarleiki</string>
     <string name="settings_sessions_verbosity_low">Lítill</string>

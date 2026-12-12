@@ -66,6 +66,8 @@
     <string name="settings_sessions_composer_header">Унос поруке</string>
     <string name="settings_sessions_return_key_sends">Тастер Enter шаље поруку</string>
     <string name="settings_sessions_dictation">Диктирање</string>
+    <string name="settings_sessions_send_voice_as_audio">Пошаљи глас као аудио-снимак</string>
+    <string name="settings_sessions_audio_footer">Компатибилни модели чују ваш снимак. Да бисте уредили текст, зауставите снимање пре слања.</string>
     <string name="settings_sessions_transcript_header">Транскрипт</string>
     <string name="settings_sessions_verbosity">Детаљност</string>
     <string name="settings_sessions_verbosity_low">Ниска</string>

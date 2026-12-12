@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Üzenetszerkesztő</string>
     <string name="settings_sessions_return_key_sends">Küldés az Enter billentyűvel</string>
     <string name="settings_sessions_dictation">Diktálás</string>
+    <string name="settings_sessions_send_voice_as_audio">Beszéd küldése hangként</string>
+    <string name="settings_sessions_audio_footer">A kompatibilis modellek hallják a felvételt. A szöveg szerkesztéséhez küldés előtt állítsd le a felvételt.</string>
     <string name="settings_sessions_transcript_header">Átirat</string>
     <string name="settings_sessions_verbosity">Részletesség</string>
     <string name="settings_sessions_verbosity_low">Alacsony</string>

@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">შეტყობინების რედაქტორი</string>
     <string name="settings_sessions_return_key_sends">Return კლავიშით გაგზავნა</string>
     <string name="settings_sessions_dictation">კარნახი</string>
+    <string name="settings_sessions_send_voice_as_audio">ხმის აუდიოდ გაგზავნა</string>
+    <string name="settings_sessions_audio_footer">თავსებად მოდელებს ესმით თქვენი ჩანაწერი. ტექსტის შესასწორებლად გაგზავნამდე შეაჩერეთ ჩაწერა.</string>
     <string name="settings_sessions_transcript_header">ტრანსკრიპტი</string>
     <string name="settings_sessions_verbosity">დეტალურობა</string>
     <string name="settings_sessions_verbosity_low">დაბალი</string>

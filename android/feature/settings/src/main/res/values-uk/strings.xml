@@ -67,6 +67,8 @@
     <string name="settings_sessions_composer_header">Редактор повідомлень</string>
     <string name="settings_sessions_return_key_sends">Надсилати клавішею Enter</string>
     <string name="settings_sessions_dictation">Диктування</string>
+    <string name="settings_sessions_send_voice_as_audio">Надсилати голос як аудіо</string>
+    <string name="settings_sessions_audio_footer">Сумісні моделі чують ваш запис. Щоб відредагувати текст, зупиніть запис перед надсиланням.</string>
     <string name="settings_sessions_transcript_header">Розшифровка</string>
     <string name="settings_sessions_verbosity">Детальність</string>
     <string name="settings_sessions_verbosity_low">Низька</string>

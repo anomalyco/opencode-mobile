@@ -224,7 +224,7 @@ final class PlaygroundSessionHost {
     let nextPress = LockIsolated(0)
     values.dictation = DictationClient(
       prepare: {},
-      begin: {
+      begin: { _ in
         nextPress.withValue {
           $0 += 1
           return $0

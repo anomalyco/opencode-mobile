@@ -964,7 +964,7 @@ struct RequestAnswerTests {
       $0.openCodeClient.modelCatalog = { _, _ in .init(models: []) }
       $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [shell], forms: []) }
       $0.dictation.prepare = {}
-      $0.dictation.begin = { 0 }
+      $0.dictation.begin = { _ in 0 }
       $0.dictation.start = { _ in AsyncThrowingStream { _ in } }
       $0.dictation.stop = { _ in }
       $0.dictation.cancel = { _ in }

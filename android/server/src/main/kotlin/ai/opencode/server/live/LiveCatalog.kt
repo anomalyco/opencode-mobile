@@ -129,8 +129,15 @@ internal suspend fun requestModelCatalog(server: OpenCodeServer, directory: Stri
             } catch (_: OpenCodeClientError) { null }
         }
         val payload = request<DataPayload<List<ModelInfoPayload>>>("/api/model", query = query, timeout = LOCATION_BOOT_TIMEOUT, server = server)
-        val models = payload.data.filter { it.enabled && it.status == "active" }.map { it.model }
-        OpenCodeModelCatalog(models, defaultPayload.await()?.data?.model)
+        val active = payload.data.filter { it.enabled && it.status == "active" }
+        var version = OpenCodeReadCache.shared.serverVersion(server.persistenceID)
+        if (version == null && active.any { it.capabilities?.input?.contains("audio") == true }) {
+            try {
+                version = request<ServerInfoPayload>("/api/info", timeout = 3.seconds, retry = RetryPolicy.once, server = server).version
+                OpenCodeReadCache.shared.storeServerVersion(version, server.persistenceID)
+            } catch (_: OpenCodeClientError) { /* Unknown server: use text. */ }
+        }
+        OpenCodeModelCatalog(active.map { it.model(version) }, defaultPayload.await()?.data?.model(version))
     }
     OpenCodeReadCache.shared.storeModelCatalog(catalog, key)
     return catalog

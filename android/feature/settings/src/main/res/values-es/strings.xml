@@ -66,6 +66,8 @@
     <string name="settings_sessions_composer_header">Redactor</string>
     <string name="settings_sessions_return_key_sends">Enviar con Intro</string>
     <string name="settings_sessions_dictation">Dictado</string>
+    <string name="settings_sessions_send_voice_as_audio">Enviar voz como audio</string>
+    <string name="settings_sessions_audio_footer">Los modelos compatibles escuchan tu grabación. Para editar el texto, detén la grabación antes de enviar.</string>
     <string name="settings_sessions_transcript_header">Transcripción</string>
     <string name="settings_sessions_verbosity">Nivel de detalle</string>
     <string name="settings_sessions_verbosity_low">Bajo</string>

@@ -322,6 +322,7 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
         val voiceModelsByServer: Shared<Map<String, ServerVoiceModelsAnswer>> = shared(VoiceSharedKeys.voiceModelsByServer),
         val uploadUnsupportedServerIDs: Shared<Set<String>> = shared(SharedKeys.uploadUnsupportedServerIDs),
         val returnKeySends: Shared<Boolean> = shared(SharedKeys.returnKeySends),
+        val sendVoiceAsAudio: Shared<Boolean> = shared(SharedKeys.sendVoiceAsAudio),
         /**
          * Plain optional, not `@Presents`: the Session sheet's state outlives the sheet so the
          * header's `…` menu can run its actions without opening it, and in-flight fork/export work
@@ -615,7 +616,7 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
         /** Home: what's on screen changed; a link tap still waiting here opens nothing. */
         data object VisibleScreenChanged : Action
         /** A send asked for earlier, once its last words or uploads landed. */
-        data class DeferredSendReady(val delivery: OpenCodeDelivery) : Action
+        data class DeferredSendReady(val delivery: OpenCodeDelivery, val voice: OpenCodeOutgoingAttachment? = null) : Action
         data object InterruptTapped : Action
         /** The server took Stop: [interrupted] is false when nothing was running. */
         data class InterruptAcknowledged(val sessionID: String, val generation: Int, val interrupted: Boolean) : Action

@@ -48,6 +48,65 @@ extension SessionFeatureTests {
     }
   }
 
+  @Test(arguments: ["off", "text", "audio"])
+  func voicePromptSendsOnlyTheRecordingAndTypedContext(mode: String) async throws {
+    let session = testSession()
+    var state = makeState(session: session, draft: "Listen:")
+    let model = OpenCodeModel(modelID: "voice", providerID: "example", name: "Voice", inputs: mode == "text" ? [] : ["audio"])
+    state.models = [model]
+    state.currentModel = model.ref
+    state.$sendVoiceAsAudio.withLock { $0 = mode != "off" }
+    defer { state.$sendVoiceAsAudio.withLock { $0 = false } }
+    let (transcripts, feed) = AsyncThrowingStream<String, Error>.makeStream()
+    let sent = LockIsolated<OpenCodeClient.PromptBody?>(nil)
+    let store = TestStore(initialState: state) {
+      SessionFeature()
+    } withDependencies: {
+      $0.dictation.begin = { input in
+        let format = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true)!
+        let pcm = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 2)!
+        pcm.frameLength = 2
+        pcm.int16ChannelData![0][0] = 123
+        pcm.int16ChannelData![0][1] = -2
+        input.append(pcm)
+        let (_, sink) = AsyncStream<AnalyzerInput>.makeStream()
+        input.connect(converter: BufferConverter(from: format, to: format), builder: sink)
+        input.end()
+        return 1
+      }
+      $0.dictation.start = { _ in transcripts }
+      $0.dictation.stop = { _ in feed.yield("a guess"); feed.finish() }
+      $0.openCodeClient.sendPrompt = { _, _, text, attachments, files, id, delivery in
+        sent.setValue(OpenCodeClient.promptBody(messageID: id, text: text, attachments: attachments, files: files, delivery: delivery))
+      }
+      $0.openCodeClient.waitForIdle = { _, _ in }
+      $0.openCodeClient.getSession = { _, _ in session }
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: []) }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.micPressBegan)
+    await store.receive(.dictationReady)
+    await store.send(.micPressReleased)
+    await store.receive(\.deferredSendReady)
+    await store.finish()
+    let body = try #require(sent.value)
+    if mode == "audio" {
+      #expect(body.text == "Listen:")
+      #expect(body.metadata?.displayText == "Listen: a guess")
+      let uri = try #require(body.files?.first?.uri)
+      #expect(uri.hasPrefix("data:audio/wav;base64,"))
+      let wav = try #require(Data(base64Encoded: String(uri.dropFirst("data:audio/wav;base64,".count))))
+      #expect(wav.count == 48)
+      #expect(wav.prefix(4) == Data("RIFF".utf8))
+      #expect(wav.suffix(4) == Data([123, 0, 254, 255]))
+    } else {
+      #expect(body.text == "Listen: a guess")
+      #expect(body.files == nil)
+    }
+  }
+
   @Test
   func heldMicKeepsWordsOffTheDraftAndSendsOnRelease() async {
     let (transcripts, feed) = AsyncThrowingStream<String, Error>.makeStream()
@@ -169,7 +228,7 @@ extension SessionFeatureTests {
       ))
       return DictationClient(
         prepare: { await live.prepare() },
-        begin: { live.begin() },
+        begin: { live.begin(input: $0) },
         start: { try await live.start($0) },
         stop: { await live.stop($0) },
         cancel: { await live.cancel($0) }

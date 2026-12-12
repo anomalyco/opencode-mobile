@@ -33,6 +33,7 @@ import ai.opencode.server.model.ProjectMark
 import ai.opencode.server.model.instantFromMillis
 import ai.opencode.server.model.trimmedWhitespace
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -228,6 +229,7 @@ internal data class ModelInfoPayload(
     val name: String,
     val enabled: Boolean,
     val status: String,
+    @SerialName("package") val providerPackage: String? = null,
     val capabilities: Capabilities? = null,
     val limit: Limit? = null,
     val variants: List<Variant>? = null,
@@ -236,12 +238,38 @@ internal data class ModelInfoPayload(
     @Serializable data class Limit(val context: Int? = null)
     @Serializable data class Variant(val id: String)
 
-    val model: OpenCodeModel
-        get() = OpenCodeModel(
+    // Match the server's protocol gate: Chat Completions can't carry audio.
+    fun acceptsAudio(version: String?): Boolean {
+        if (version == null || capabilities?.input?.contains("audio") != true) return false
+        val responses = when (providerPackage) {
+            "@opencode/ai/providers/google",
+            "@opencode/ai/providers/google/interactions",
+            "@opencode/ai/providers/google-vertex",
+            "@opencode/ai/providers/google-vertex/gemini",
+            "@opencode/ai/providers/google-vertex/interactions" -> false
+            "@opencode/ai/providers/openai",
+            "@opencode/ai/providers/openai/responses",
+            "@opencode/ai/providers/openai-compatible/responses",
+            "@opencode/ai/providers/azure",
+            "@opencode/ai/providers/azure/responses",
+            "@opencode/ai/providers/google-vertex/responses" -> true
+            else -> return false
+        }
+        // 2.5.1 supported Gemini; Responses landed afterwards (#70188).
+        // 1437 is a verified dev build. Unknown builds fall back to text.
+        if (version.startsWith("0.0.0-dev-")) return (version.removePrefix("0.0.0-dev-").toIntOrNull() ?: 0) >= 1437
+        val parts = version.split('.')
+        if (parts.size != 3) return false
+        val (major, minor, patch) = parts.map { it.toIntOrNull() ?: return false }
+        return major > 2 || major == 2 && (minor > 5 || minor == 5 && patch >= (if (responses) 2 else 1))
+    }
+
+    fun model(version: String?): OpenCodeModel =
+        OpenCodeModel(
             modelID = modelID,
             providerID = providerID,
             name = name,
-            inputs = capabilities?.input?.toSet() ?: emptySet(),
+            inputs = capabilities?.input.orEmpty().filterTo(mutableSetOf()) { it != "audio" || acceptsAudio(version) },
             contextLimit = limit?.context?.takeIf { it > 0 },
             catalogID = id?.takeIf { it != modelID },
             variants = (variants ?: emptyList()).map { it.id }.filter { it != "default" },

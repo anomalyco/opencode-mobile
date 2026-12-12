@@ -67,6 +67,8 @@
     <string name="settings_sessions_composer_header">Composer</string>
     <string name="settings_sessions_return_key_sends">Return Key Sends</string>
     <string name="settings_sessions_dictation">Dictation</string>
+    <string name="settings_sessions_send_voice_as_audio">Send Voice as Audio</string>
+    <string name="settings_sessions_audio_footer">Compatible models hear your recording. Stop before sending to edit the text instead.</string>
     <string name="settings_sessions_transcript_header">Transcript</string>
     <string name="settings_sessions_verbosity">Verbosity</string>
     <string name="settings_sessions_verbosity_low">Low</string>

@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Habar ýazmak</string>
     <string name="settings_sessions_return_key_sends">Enter düwmesi iberýär</string>
     <string name="settings_sessions_dictation">Ses bilen ýazmak</string>
+    <string name="settings_sessions_send_voice_as_audio">Sesi audio görnüşinde iber</string>
+    <string name="settings_sessions_audio_footer">Gabat gelýän modeller ses ýazgyňyzy eşidýär. Teksti üýtgetmek üçin ibermezden öň ýazgyny durzuň.</string>
     <string name="settings_sessions_transcript_header">Ýazgy</string>
     <string name="settings_sessions_verbosity">Jikme-jiklik derejesi</string>
     <string name="settings_sessions_verbosity_low">Pes</string>

@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Mesaj yazma alanı</string>
     <string name="settings_sessions_return_key_sends">Enter tuşuyla gönder</string>
     <string name="settings_sessions_dictation">Dikte</string>
+    <string name="settings_sessions_send_voice_as_audio">Sesi ses kaydı olarak gönder</string>
+    <string name="settings_sessions_audio_footer">Uyumlu modeller kaydınızı duyar. Metni düzenlemek için göndermeden önce kaydı durdurun.</string>
     <string name="settings_sessions_transcript_header">Konuşma dökümü</string>
     <string name="settings_sessions_verbosity">Ayrıntı düzeyi</string>
     <string name="settings_sessions_verbosity_low">Düşük</string>

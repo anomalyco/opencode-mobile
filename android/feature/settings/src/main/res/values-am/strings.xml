@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">የመልዕክት መጻፊያ</string>
     <string name="settings_sessions_return_key_sends">የመመለሻ ቁልፍ ይልካል</string>
     <string name="settings_sessions_dictation">በድምፅ መጻፍ</string>
+    <string name="settings_sessions_send_voice_as_audio">ድምፅን እንደ ድምፅ ፋይል ላክ</string>
+    <string name="settings_sessions_audio_footer">የሚደግፉ ሞዴሎች ቅጂዎን ይሰማሉ። በምትኩ ጽሑፉን ለማርትዕ ከመላክዎ በፊት ቀረጻውን ያቁሙ።</string>
     <string name="settings_sessions_transcript_header">የውይይት ጽሑፍ</string>
     <string name="settings_sessions_verbosity">የዝርዝር መጠን</string>
     <string name="settings_sessions_verbosity_low">ዝቅተኛ</string>

@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Редактор на съобщения</string>
     <string name="settings_sessions_return_key_sends">Изпращане с Enter</string>
     <string name="settings_sessions_dictation">Диктуване</string>
+    <string name="settings_sessions_send_voice_as_audio">Изпращане на гласа като аудио</string>
+    <string name="settings_sessions_audio_footer">Съвместимите модели чуват записа ви. За да редактирате текста, спрете записа преди изпращане.</string>
     <string name="settings_sessions_transcript_header">Препис</string>
     <string name="settings_sessions_verbosity">Подробност</string>
     <string name="settings_sessions_verbosity_low">Ниска</string>

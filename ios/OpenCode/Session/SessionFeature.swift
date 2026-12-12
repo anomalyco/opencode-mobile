@@ -343,6 +343,7 @@ struct SessionFeature {
     @Shared(.voiceModelsByServer) var voiceModelsByServer: [String: ServerVoiceModelsAnswer]
     @Shared(.uploadUnsupportedServerIDs) var uploadUnsupportedServerIDs: Set<String>
     @Shared(.returnKeySends) var returnKeySends = false
+    @Shared(.sendVoiceAsAudio) var sendVoiceAsAudio = false
 
     /// Plain optional, not `@Presents`: the Session sheet's state outlives the sheet
     /// (`activePicker == .session`) so the header's `…` menu (`sessionMenu`) can
@@ -654,7 +655,7 @@ struct SessionFeature {
     /// waiting here opens nothing.
     case visibleScreenChanged
     /// A send asked for earlier, once its last words or uploads landed.
-    case deferredSendReady(OpenCodeDelivery)
+    case deferredSendReady(OpenCodeDelivery, voice: OpenCodeOutgoingAttachment? = nil)
     case interruptTapped
     /// The server took Stop: `interrupted` is false when nothing was running.
     case interruptAcknowledged(sessionID: String, generation: Int, interrupted: Bool)

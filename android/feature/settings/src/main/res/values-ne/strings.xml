@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">सन्देश लेखन</string>
     <string name="settings_sessions_return_key_sends">रिटर्न कुञ्जीले पठाउने</string>
     <string name="settings_sessions_dictation">बोलेर लेख्ने</string>
+    <string name="settings_sessions_send_voice_as_audio">आवाजलाई अडियोका रूपमा पठाउनुहोस्</string>
+    <string name="settings_sessions_audio_footer">समर्थित मोडेलहरूले तपाईंको रेकर्डिङ सुन्छन्। पाठ सम्पादन गर्न पठाउनुअघि रेकर्डिङ रोक्नुहोस्।</string>
     <string name="settings_sessions_transcript_header">वार्तालापको पाठ</string>
     <string name="settings_sessions_verbosity">विवरण स्तर</string>
     <string name="settings_sessions_verbosity_low">कम</string>

@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Skriviteigur</string>
     <string name="settings_sessions_return_key_sends">Enter sendir</string>
     <string name="settings_sessions_dictation">Taluinnsláttur</string>
+    <string name="settings_sessions_send_voice_as_audio">Send rødd sum ljóð</string>
+    <string name="settings_sessions_audio_footer">Samsvarandi myndlar hoyra upptøkuna hjá tær. Steðga upptøkuni, áðrenn tú sendir, um tú heldur vilt rætta tekstin.</string>
     <string name="settings_sessions_transcript_header">Samrøðutekstur</string>
     <string name="settings_sessions_verbosity">Smálutastig</string>
     <string name="settings_sessions_verbosity_low">Lágt</string>

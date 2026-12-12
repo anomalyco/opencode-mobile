@@ -64,6 +64,8 @@
     <string name="settings_sessions_composer_header">འཕྲིན་དོན་འབྲི་ས།</string>
     <string name="settings_sessions_return_key_sends">ལོག་ལྡེ་ཨེབ་ད་གཏང་།</string>
     <string name="settings_sessions_dictation">སྐད་ལས་ཡིག་འབེབས</string>
+    <string name="settings_sessions_send_voice_as_audio">སྐད་འདི་སྒྲ་སྦེ་གཏང་།</string>
+    <string name="settings_sessions_audio_footer">མཐུན་སྒྲིག་ཡོད་པའི་མ་དཔེ་ཚུ་གིས་ ཁྱོད་ཀྱི་སྒྲ་བཟུང་མི་འདི་གོཝ་ཨིན། ཡིག་འབྲུ་ཞུན་དག་འབད་ནི་ཨིན་པ་ཅིན་ མ་གཏང་པའི་ཧེ་མ་སྒྲ་བཟུང་ནི་བཀག་གནང་།</string>
     <string name="settings_sessions_transcript_header">ཁ་སླབ་ཡིག་འབེབས།</string>
     <string name="settings_sessions_verbosity">ཁ་གསལ་ཚད།</string>
     <string name="settings_sessions_verbosity_low">དམའ་བ།</string>

@@ -658,6 +658,18 @@ extra attempts; the identity is observational only (network-resilience.md).
 
 ## Dictation
 
+- **Send Voice as Audio** in Settings › Sessions is off by default. With it on, a
+  direct send (release, Send or Queue) gives a compatible model the recording as
+  `voice.wav` and any text typed before it. The full transcript stays in
+  `metadata.displayText` for the conversation. Stop to edit, request answers and
+  incompatible models use text. Cancel discards the audio.
+- The press keeps only the recognizer’s mono PCM16, including its buffered start.
+  An incomplete recording or one over the 20 MiB inline limit falls back to text.
+  `capabilities.input` must list audio and the provider route and server version
+  must support it (Gemini from 2.5.1, Responses after 2.5.1; verified dev builds
+  from 1437). Unknown routes or builds use text.
+
+
 - Recording folds the composer to its control row: × · scope · ■ · ↑
   (`ComposerFoldLayout`). The field stays mounted, so draft, attachments, and focus
   return on Cancel or Stop. The × is the composer's own + (labelled “Cancel

@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">संदेश लेखन</string>
     <string name="settings_sessions_return_key_sends">रिटर्न कुंजी से भेजें</string>
     <string name="settings_sessions_dictation">बोलकर लिखना</string>
+    <string name="settings_sessions_send_voice_as_audio">आवाज़ को ऑडियो के रूप में भेजें</string>
+    <string name="settings_sessions_audio_footer">संगत मॉडल आपकी रिकॉर्डिंग सुनते हैं। टेक्स्ट में बदलाव करने के लिए भेजने से पहले रिकॉर्डिंग रोकें।</string>
     <string name="settings_sessions_transcript_header">बातचीत का टेक्स्ट</string>
     <string name="settings_sessions_verbosity">विवरण स्तर</string>
     <string name="settings_sessions_verbosity_low">कम</string>
