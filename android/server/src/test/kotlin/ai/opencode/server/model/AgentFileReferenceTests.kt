@@ -115,8 +115,8 @@ class AgentFileReferenceTests {
         )
         assertEquals("src/app.ts", AgentFileReference("""src\app.ts""").target(directory)?.relativePath)
         assertEquals(
-            target(directory, "README.md", "C:/users/kit/desktop/bbb/README.md"),
-            AgentFileReference("""c:\users\kit\desktop\bbb\docs\..\README.md""").target(directory),
+            target(directory, "README.md", "C:/users/dev/desktop/bbb/README.md"),
+            AgentFileReference("""c:\users\dev\desktop\bbb\docs\..\README.md""").target(directory),
         )
         assertEquals(directory, AgentFileReference("C:/Users/dev/Desktop/bbb/a.pdf").target(directory)?.location)
         // Outside the session: the file's folder, in the server's own spelling.

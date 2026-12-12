@@ -139,8 +139,8 @@ struct AgentFileReferenceTests {
     #expect(AgentFileReference(path: "Dashboard.html").target(in: directory)
       == .init(location: directory, relativePath: "Dashboard.html", absolutePath: "C:/Users/dev/Desktop/bbb/Dashboard.html"))
     #expect(AgentFileReference(path: #"src\app.ts"#).target(in: directory)?.relativePath == "src/app.ts")
-    #expect(AgentFileReference(path: #"c:\users\kit\desktop\bbb\docs\..\README.md"#).target(in: directory)
-      == .init(location: directory, relativePath: "README.md", absolutePath: "C:/users/kit/desktop/bbb/README.md"))
+    #expect(AgentFileReference(path: #"c:\users\dev\desktop\bbb\docs\..\README.md"#).target(in: directory)
+      == .init(location: directory, relativePath: "README.md", absolutePath: "C:/users/dev/desktop/bbb/README.md"))
     #expect(AgentFileReference(path: "C:/Users/dev/Desktop/bbb/a.pdf").target(in: directory)?.location == directory)
     // Outside the session: the file's folder, in the server's own spelling.
     #expect(AgentFileReference(path: #"D:\media\clip.mp4"#).target(in: directory)
