@@ -27,7 +27,7 @@ internal object ComposerAutocompleteTestSupport {
         id = "ses_autocomplete",
         serverTitle = "Composer Autocomplete",
         projectID = "proj_1",
-        directory = "/Users/kit/code/opencode-ios",
+        directory = "/Users/dev/code/opencode-ios",
         updatedAt = Instant.ofEpochSecond(1_000),
     )
 
@@ -52,13 +52,13 @@ internal object ComposerAutocompleteTestSupport {
     val sampleFiles = listOf(
         OpenCodeAutocompleteFile(
             relativePath = "OpenCode/SessionView.swift",
-            absolutePath = "/Users/kit/code/opencode-ios/OpenCode/SessionView.swift",
-            directory = "/Users/kit/code/opencode-ios",
+            absolutePath = "/Users/dev/code/opencode-ios/OpenCode/SessionView.swift",
+            directory = "/Users/dev/code/opencode-ios",
         ),
         OpenCodeAutocompleteFile(
             relativePath = "OpenCode/SessionFeature.swift",
-            absolutePath = "/Users/kit/code/opencode-ios/OpenCode/SessionFeature.swift",
-            directory = "/Users/kit/code/opencode-ios",
+            absolutePath = "/Users/dev/code/opencode-ios/OpenCode/SessionFeature.swift",
+            directory = "/Users/dev/code/opencode-ios",
         ),
     )
 

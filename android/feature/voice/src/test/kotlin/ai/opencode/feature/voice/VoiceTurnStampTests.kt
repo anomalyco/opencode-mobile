@@ -32,8 +32,8 @@ import kotlin.time.Duration.Companion.seconds
  */
 class VoiceTurnStampTests {
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
-    private val ios = OpenCodeSession(id = "ses_ios", serverTitle = "OPENCODE IOS", projectID = "ios", directory = "/Users/kit/opencode-ios", updatedAt = Instant.ofEpochSecond(300))
-    private val home = OpenCodeSession(id = "ses_home", serverTitle = "HOME", projectID = "home", directory = "/Users/kit/code/home", updatedAt = Instant.ofEpochSecond(400))
+    private val ios = OpenCodeSession(id = "ses_ios", serverTitle = "OPENCODE IOS", projectID = "ios", directory = "/Users/dev/opencode-ios", updatedAt = Instant.ofEpochSecond(300))
+    private val home = OpenCodeSession(id = "ses_home", serverTitle = "HOME", projectID = "home", directory = "/Users/dev/code/home", updatedAt = Instant.ofEpochSecond(400))
     private val saveTurn = "Ask the OpenCode iOS session to save this call as another example of the missed reply bug. Don't wait for it."
     private val slackTurn = "Okay. What's in Slack from Bob?"
     private val saveTopic = "Save this call as another example of the missed reply bug."

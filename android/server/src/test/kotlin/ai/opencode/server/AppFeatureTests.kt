@@ -142,24 +142,24 @@ class AppFeatureTests {
 
     @Test
     fun customSchemePairingDeepLinksDecodeEveryReachableAddress() {
-        val single = OpenCodePairingLink.decode("opencode://pair?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196")
-        assertEquals(OpenCodePairingLink(origin = "https://mini-trial.taila8e7c7.ts.net:4196", code = "Ab3_x-9Q"), single)
+        val single = OpenCodePairingLink.decode("opencode://pair?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196")
+        assertEquals(OpenCodePairingLink(origin = "https://mini.example.ts.net:4196", code = "Ab3_x-9Q"), single)
 
         val multiple = OpenCodePairingLink.decode(
-            "opencode-ios://pair?code=Ab3_x-9Q&url=http://192.168.1.10:4196&url=https://mini-trial.taila8e7c7.ts.net:4196/",
+            "opencode-ios://pair?code=Ab3_x-9Q&url=http://192.168.1.10:4196&url=https://mini.example.ts.net:4196/",
         )
         assertEquals(
             OpenCodePairingLink(
                 origin = "http://192.168.1.10:4196", code = "Ab3_x-9Q",
-                alternateOrigins = listOf("https://mini-trial.taila8e7c7.ts.net:4196"),
+                alternateOrigins = listOf("https://mini.example.ts.net:4196"),
             ),
             multiple,
         )
 
         val pathForm = OpenCodePairingLink.decode(
-            "opencode-ios://connect/Ab3_x-9Q?urls=%5B%22https%3A%2F%2Fmini-trial.taila8e7c7.ts.net%3A4196%22%5D",
+            "opencode-ios://connect/Ab3_x-9Q?urls=%5B%22https%3A%2F%2Fmini.example.ts.net%3A4196%22%5D",
         )
-        assertEquals(OpenCodePairingLink(origin = "https://mini-trial.taila8e7c7.ts.net:4196", code = "Ab3_x-9Q"), pathForm)
+        assertEquals(OpenCodePairingLink(origin = "https://mini.example.ts.net:4196", code = "Ab3_x-9Q"), pathForm)
 
         val roundTrip = multiple!!.deepLinkURL
         assertEquals("opencode-ios", URI(roundTrip).scheme)
@@ -170,14 +170,14 @@ class AppFeatureTests {
     @Test
     fun rejectsCredentialBearingOrMalformedPairingLinksButStillInterceptsEndpoint() {
         for (link in listOf(
-            "opencode-ios://connect?url=https://mini-trial.taila8e7c7.ts.net:4196&username=opencode&password=synthetic-pw",
-            "opencode://pair?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196&password=synthetic-pw",
-            "opencode://pair?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196&token=synthetic-token",
-            "opencode://user:pass@pair?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196",
-            "opencode://pair:4196?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196",
-            "opencode://pair/other?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196",
-            "opencode://pair?code=Ab3_x-9Q&url=ftp://mini-trial.taila8e7c7.ts.net:4196",
-            "opencode://pair?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196#frag",
+            "opencode-ios://connect?url=https://mini.example.ts.net:4196&username=opencode&password=synthetic-pw",
+            "opencode://pair?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196&password=synthetic-pw",
+            "opencode://pair?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196&token=synthetic-token",
+            "opencode://user:pass@pair?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196",
+            "opencode://pair:4196?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196",
+            "opencode://pair/other?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196",
+            "opencode://pair?code=Ab3_x-9Q&url=ftp://mini.example.ts.net:4196",
+            "opencode://pair?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196#frag",
             "opencode://pair?code=Ab3_x-9Q",
             "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q#frag",
             "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q?extra=1",

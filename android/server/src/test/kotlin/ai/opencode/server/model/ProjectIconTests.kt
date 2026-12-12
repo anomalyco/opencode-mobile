@@ -20,14 +20,14 @@ class ProjectIconTests {
         assertEquals("team-board", ProjectMark.displayName(name = null, repository = "team-board", canonical = "/src/rewrite"))
         assertEquals(
             "hex",
-            ProjectMark.displayName(name = null, repository = "git@github.com:anomalyco/hex.git", canonical = "/Users/kit/code/open-source/voice-control"),
+            ProjectMark.displayName(name = null, repository = "git@github.com:anomalyco/hex.git", canonical = "/Users/dev/code/open-source/voice-control"),
         )
         assertEquals(
             "team-board",
             ProjectMark.displayName(
                 name = null,
                 repository = "https://github.com/kitlangton/team-board.git",
-                canonical = "/Users/kit/code/worktrees/team-board/rewrite",
+                canonical = "/Users/dev/code/worktrees/team-board/rewrite",
             ),
         )
         assertEquals("tool", ProjectMark.displayName(name = null, repository = "ssh://git@gitlab.com/group/sub/tool.git/", canonical = "/src/checkout"))
@@ -35,7 +35,7 @@ class ProjectIconTests {
         assertEquals("rewrite", ProjectMark.displayName(name = null, repository = "file:///tmp/repo.git", canonical = "/src/rewrite/"))
         assertEquals("rewrite", ProjectMark.displayName(name = null, repository = "github.com:acme/team-board.git", canonical = "/src/rewrite/"))
         assertEquals("rewrite", ProjectMark.displayName(name = null, repository = null, canonical = "/src/rewrite/"))
-        assertEquals("scrawl", ProjectMark.displayName(name = null, repository = null, canonical = "/Users/kit/code/open-source/scrawl"))
+        assertEquals("scrawl", ProjectMark.displayName(name = null, repository = null, canonical = "/Users/dev/code/open-source/scrawl"))
 
         // Org prefixes (`opencode-`, `anomaly-`) strip only when followed by a disambiguating suffix.
         assertEquals("O", ProjectMark.initial("opencode"))
@@ -103,14 +103,14 @@ class ProjectIconTests {
     @Test
     fun decodesProjectUpdatedStreamFrame() {
         val frame =
-            """{"type":"project.updated","data":{"id":"prj_hex","canonical":"/Users/kit/code/open-source/voice-control","vcs":"git","repository":"hex","icon":{"url":"data:image/svg+xml;base64,PHN2Zy8+"},"time":{"created":1,"updated":2,"active":3},"sandboxes":[]}}"""
+            """{"type":"project.updated","data":{"id":"prj_hex","canonical":"/Users/dev/code/open-source/voice-control","vcs":"git","repository":"hex","icon":{"url":"data:image/svg+xml;base64,PHN2Zy8+"},"time":{"created":1,"updated":2,"active":3},"sandboxes":[]}}"""
         val event = decodeStreamFrame(frame)
         assertEquals(
             OpenCodeServerEvent.ProjectUpdated(
                 OpenCodeProject(
                     id = "prj_hex",
                     name = "hex",
-                    directory = "/Users/kit/code/open-source/voice-control",
+                    directory = "/Users/dev/code/open-source/voice-control",
                     repository = "hex",
                     icon = OpenCodeProjectIcon(url = "data:image/svg+xml;base64,PHN2Zy8+"),
                 ),

@@ -516,7 +516,7 @@ From an XCUITest or script, post to `/lab/replay`:
 ```sh
 curl -s http://127.0.0.1:4110/lab/replay \
   -H 'Content-Type: application/json' \
-  -d '{"file":"/Users/kit/code/home/artifacts/workload-recordings/workload-2026-10-13-20m.json","speed":2.0,"loop":true,"action":"start"}'
+  -d '{"file":"/path/to/workload-recordings/workload-2026-10-13-20m.json","speed":2.0,"loop":true,"action":"start"}'
 ```
 
 `/lab/state` reports `replay` (`active`, `file`, `speed`, `loop`, `durationMs`,

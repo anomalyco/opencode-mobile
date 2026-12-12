@@ -28,11 +28,11 @@ struct FirstComputerPairingTests {
   /// Kit's own computer: the home folder holds the newest session.
   private var snapshot: OpenCodeHomeSnapshot {
     OpenCodeHomeSnapshot(
-      projects: [project("/Users/kit"), project("/Users/kit/code/api", name: "api"), project("/Users/kit/code/web", name: "web")],
+      projects: [project("/Users/dev"), project("/Users/dev/code/api", name: "api"), project("/Users/dev/code/web", name: "web")],
       sessions: [
-        session("home", directory: "/Users/kit", updated: 30),
-        session("web", directory: "/Users/kit/code/web", updated: 20),
-        session("api", directory: "/Users/kit/code/api", updated: 10),
+        session("home", directory: "/Users/dev", updated: 30),
+        session("web", directory: "/Users/dev/code/web", updated: 20),
+        session("api", directory: "/Users/dev/code/api", updated: 10),
       ],
       activeSessionIDs: []
     )
@@ -111,7 +111,7 @@ struct FirstComputerPairingTests {
     let store = pairingStore(snapshot: snapshot, gates: gates, haptics: haptics, announcements: announcements)
     await pairAndLand(store, gates, snapshot: snapshot, arrival: .firstComputer)
     await store.receive(\.home.firstComputerPaired) {
-      let draft = $0.home?.makeDraft(directory: "/Users/kit/code/web", reason: "you paired your first computer")
+      let draft = $0.home?.makeDraft(directory: "/Users/dev/code/web", reason: "you paired your first computer")
       $0.home?.sessionDetail = draft
       $0.home?.sessionDetail?.starterPrompts = SessionFeature.State.firstSessionStarters
     }
@@ -143,8 +143,8 @@ struct FirstComputerPairingTests {
   @Test
   func aFirstComputerWithOnlyItsHomeFolderOpensTheDrawer() async {
     let snapshot = OpenCodeHomeSnapshot(
-      projects: [project("/Users/kit")],
-      sessions: [session("home", directory: "/Users/kit", updated: 30)],
+      projects: [project("/Users/dev")],
+      sessions: [session("home", directory: "/Users/dev", updated: 30)],
       activeSessionIDs: []
     )
     let gates = Gates()
@@ -177,10 +177,10 @@ struct FirstComputerPairingTests {
 
   @Test
   func homeFoldersAreNotProjects() {
-    for directory in ["/", "/Users/kit", "/home/kit", "/root", "/var/root", "C:\\Users\\kit", "/Users/kit/"] {
+    for directory in ["/", "/Users/dev", "/home/dev", "/root", "/var/root", "C:\\Users\\dev", "/Users/dev/"] {
       #expect(project(directory).isHomeFolder, "\(directory)")
     }
-    for directory in ["/Users/kit/code", "/srv/web", "/home/kit/app", "/Volumes/SSD", "/tmp"] {
+    for directory in ["/Users/dev/code", "/srv/web", "/home/dev/app", "/Volumes/SSD", "/tmp"] {
       #expect(!project(directory).isHomeFolder, "\(directory)")
     }
   }

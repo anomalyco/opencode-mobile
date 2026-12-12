@@ -7,7 +7,7 @@ import Testing
 @MainActor
 struct LiveDelegationFeatureTests {
   let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
-  let session = OpenCodeSession(id: "ses_voice", title: "Voice lab", projectID: "p", directory: "/Users/kit/project", updatedAt: .distantPast)
+  let session = OpenCodeSession(id: "ses_voice", title: "Voice lab", projectID: "p", directory: "/Users/dev/project", updatedAt: .distantPast)
 
   @Test func clientDelegationBuildsPromptFromAccumulatedUserTranscriptsWithoutBlockingConversation() async {
     let (events, continuation) = AsyncThrowingStream<VoiceCallEvent, any Error>.makeStream()
@@ -373,7 +373,7 @@ struct LiveDelegationFeatureTests {
   /// A request on its way when the call moves still goes to its session,
   /// header and all, so coming back doesn't explain the call again.
   @Test func movingAwayBeforeAHeaderIsAdmittedKeepsItsRequest() {
-    let other = OpenCodeSession(id: "ses_other", title: "Other", projectID: "p", directory: "/Users/kit/project", updatedAt: .distantPast)
+    let other = OpenCodeSession(id: "ses_other", title: "Other", projectID: "p", directory: "/Users/dev/project", updatedAt: .distantPast)
     var tail = VoiceTranscriptTail()
     let capture = tail.capture()
     var voice = VoiceFeature.State(server: server, session: session)
@@ -390,8 +390,8 @@ struct LiveDelegationFeatureTests {
   /// A compaction that happened while the call was elsewhere is seen when
   /// the call arrives, not only when a later one lands.
   @Test func aCallArrivingInASessionKnowsItsLatestCompaction() async {
-    let other = OpenCodeSession(id: "ses_other", title: "Other", projectID: "p", directory: "/Users/kit/project", updatedAt: .distantPast)
-    let project = OpenCodeProject(id: "p", name: "project", directory: "/Users/kit/project")
+    let other = OpenCodeSession(id: "ses_other", title: "Other", projectID: "p", directory: "/Users/dev/project", updatedAt: .distantPast)
+    let project = OpenCodeProject(id: "p", name: "project", directory: "/Users/dev/project")
     let compacted: [OpenCodeTranscriptItem] = [
       .userText(id: "msg_1", text: "Hello"),
       .compaction(id: "cmp_1", info: OpenCodeCompaction(status: .completed)),
@@ -518,9 +518,9 @@ struct LiveDelegationFeatureTests {
   }
 
   @Test func draftAdoptingCreatedSessionDoesNotRetargetAndRealRetargetSendsConciseDeltaAndSilentAbandon() async {
-    let created = OpenCodeSession(id: "ses_created", title: "Untitled session", projectID: "p", directory: "/Users/kit/project", updatedAt: .distantPast)
-    let other = OpenCodeSession(id: "ses_other", title: "Other session", projectID: "p", directory: "/Users/kit/project", updatedAt: .distantPast)
-    let project = OpenCodeProject(id: "p", name: "project", directory: "/Users/kit/project")
+    let created = OpenCodeSession(id: "ses_created", title: "Untitled session", projectID: "p", directory: "/Users/dev/project", updatedAt: .distantPast)
+    let other = OpenCodeSession(id: "ses_other", title: "Other session", projectID: "p", directory: "/Users/dev/project", updatedAt: .distantPast)
+    let project = OpenCodeProject(id: "p", name: "project", directory: "/Users/dev/project")
     var home = HomeFeature.State(
       server: server,
       snapshot: OpenCodeHomeSnapshot(projects: [project], sessions: [other], activeSessionIDs: [])

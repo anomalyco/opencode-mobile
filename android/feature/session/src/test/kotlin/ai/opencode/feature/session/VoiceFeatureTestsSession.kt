@@ -13,7 +13,7 @@ import org.junit.Test
 /** The shared keys live in the test's own in-memory store. */
 class VoiceFeatureTestsSession {
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
-    private val session = OpenCodeSession(id = "ses_voice", serverTitle = "Voice lab", projectID = "p", directory = "/Users/kit/project", updatedAt = distantPast)
+    private val session = OpenCodeSession(id = "ses_voice", serverTitle = "Voice lab", projectID = "p", directory = "/Users/dev/project", updatedAt = distantPast)
 
     /**
      * Voice needs its switch, and on This Phone the phone's key; chosen

@@ -918,16 +918,16 @@ struct NewSessionDraftTests {
   // MARK: Listings
 
   @Test func listedEntriesResolveAgainstTheServersLocation() {
-    // What V2 answered for `?path=/Users` from a server whose default location is /Users/kit.
+    // What V2 answered for `?path=/Users` from a server whose default location is /Users/dev.
     let listing = OpenCodeClient.directoryListing(
-      location: "/Users/kit", path: "/Users",
+      location: "/Users/dev", path: "/Users",
       entries: [("../Shared/", "directory"), ("./", "directory"), ("../.localized", "file"), ("../.hidden/", "directory")]
     )
     #expect(listing.directory == "/Users")
-    #expect(listing.folders == ["/Users/kit", "/Users/Shared", "/Users/.hidden"], "By name, hidden folders last, no files")
-    let home = OpenCodeClient.directoryListing(location: "/Users/kit", path: nil, entries: [("code/", "directory"), ("Desktop/", "directory")])
-    #expect(home.directory == "/Users/kit")
-    #expect(home.folders == ["/Users/kit/code", "/Users/kit/Desktop"])
+    #expect(listing.folders == ["/Users/dev", "/Users/Shared", "/Users/.hidden"], "By name, hidden folders last, no files")
+    let home = OpenCodeClient.directoryListing(location: "/Users/dev", path: nil, entries: [("code/", "directory"), ("Desktop/", "directory")])
+    #expect(home.directory == "/Users/dev")
+    #expect(home.folders == ["/Users/dev/code", "/Users/dev/Desktop"])
   }
 
   @Test func listedEntriesFromAWindowsServerKeepTheirDrive() {

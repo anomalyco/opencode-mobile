@@ -335,7 +335,7 @@ async function main() {
     const file = args[1]
     if (!file || !existsSync(file)) throw new Error('usage: motion-probe.ts import <motion-probe.jsonl>')
     const server = flag('server') ?? 'http://127.0.0.1:4890'
-    const publicBase = flag('public') ?? 'https://studio.taila8e7c7.ts.net:4890'
+    const publicBase = flag('public') ?? process.env.OPENCODE_MOTION_PUBLIC_BASE ?? 'https://studio.example.ts.net:4890'
     const results = importProbe(readFileSync(file, 'utf8'), flag('label') ?? 'phone', flag('who'))
     const report = []
     for (const { capture, summary } of results) {

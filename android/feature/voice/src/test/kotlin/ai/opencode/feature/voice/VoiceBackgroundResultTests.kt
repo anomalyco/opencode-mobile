@@ -39,7 +39,7 @@ class VoiceBackgroundResultTests {
     private val report = "macOS has no eye tracking; a webcam tracker is the realistic option."
 
     private val homeSession: OpenCodeSession
-        get() = OpenCodeSession(id = home, serverTitle = "HOME", projectID = "p", directory = "/Users/kit/home", updatedAt = distantPast)
+        get() = OpenCodeSession(id = home, serverTitle = "HOME", projectID = "p", directory = "/Users/dev/home", updatedAt = distantPast)
 
     private data class Announcement(val promptIDs: List<String>, val text: String)
 
@@ -146,7 +146,7 @@ class VoiceBackgroundResultTests {
         assertTrue(spoken.firstOrNull()?.text?.contains(report) == true)
         assertEquals("The started reply, three results, the research", 5, announced.value.size)
         assertTrue(store.state.replyWatch.watched.isEmpty())
-        val summary = store.state.replyWatch.statusSummary(viewing = homeSession, draftDirectory = "/Users/kit/home")
+        val summary = store.state.replyWatch.statusSummary(viewing = homeSession, draftDirectory = "/Users/dev/home")
         assertTrue(summary, summary.contains("Background work “Eye tracking research” that \"HOME\" started (subagent session id $child): finished"))
         finished.close()
     }

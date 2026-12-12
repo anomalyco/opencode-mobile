@@ -7,7 +7,7 @@ import Testing
 /// steered two more messages into it, each stuck behind the form.
 struct VoicePendingRequestTests {
   private let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
-  private let abattoir = OpenCodeSession(id: "ses_abattoir", title: "ABATTOIR", projectID: "p", directory: "/Users/kit/abattoir", updatedAt: .distantPast)
+  private let abattoir = OpenCodeSession(id: "ses_abattoir", title: "ABATTOIR", projectID: "p", directory: "/Users/dev/abattoir", updatedAt: .distantPast)
   private var iconForm: OpenCodeFormRequest {
     OpenCodeFormRequest(
       id: "form_icon", sessionID: abattoir.id, title: "Banshee icon",

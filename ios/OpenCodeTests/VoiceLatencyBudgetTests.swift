@@ -10,8 +10,8 @@ import Testing
 @MainActor
 struct VoiceLatencyBudgetTests {
   private let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
-  private let ear = OpenCodeSession(id: "ses_ear", title: "Fix the earpiece routing", projectID: "ios", directory: "/Users/kit/opencode-ios", updatedAt: Date(timeIntervalSince1970: 400))
-  private let docs = OpenCodeSession(id: "ses_docs", title: "Docs refresh", projectID: "web", directory: "/Users/kit/website", updatedAt: Date(timeIntervalSince1970: 200))
+  private let ear = OpenCodeSession(id: "ses_ear", title: "Fix the earpiece routing", projectID: "ios", directory: "/Users/dev/opencode-ios", updatedAt: Date(timeIntervalSince1970: 400))
+  private let docs = OpenCodeSession(id: "ses_docs", title: "Docs refresh", projectID: "web", directory: "/Users/dev/website", updatedAt: Date(timeIntervalSince1970: 200))
   /// Short slices so a test that hits one finishes quickly.
   private let quick = VoiceDelegatorWorkspace.Latency(total: .seconds(30), optional: .milliseconds(200), upload: .milliseconds(200))
 
@@ -33,7 +33,7 @@ struct VoiceLatencyBudgetTests {
       start: .init(
         server: server ?? self.server,
         viewing: viewing,
-        draftDirectory: "/Users/kit/opencode-ios",
+        draftDirectory: "/Users/dev/opencode-ios",
         draftModel: draftModel,
         viewingModel: viewingModel,
         transcriptDelta: [],
@@ -107,7 +107,7 @@ struct VoiceLatencyBudgetTests {
     client.switchModel = { _, _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "The server returned HTTP 500.", statusCode: 500) }
     client.getSession = { _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "unused") }
     let opus = OpenCodeModelRef(id: "claude-opus-4-6", providerID: "anthropic", variant: "max")
-    let result = try await object(workspace(client, draftModel: opus), "create_session", #"{"directory":"/Users/kit/opencode-ios"}"#)
+    let result = try await object(workspace(client, draftModel: opus), "create_session", #"{"directory":"/Users/dev/opencode-ios"}"#)
     #expect(result["created"] as? String == "ses_new")
     #expect((result["model_error"] as? String)?.contains("model couldn’t be set") == true)
   }
@@ -123,7 +123,7 @@ struct VoiceLatencyBudgetTests {
     client.getSession = { _, _ throws(OpenCodeClientError) in await Self.hang(); throw OpenCodeClientError(message: "hung") }
     var result: [String: Any] = [:]
     let took = try await elapsed {
-      result = try await object(workspace(client, viewing: docs), "create_session", #"{"directory":"/Users/kit/website"}"#)
+      result = try await object(workspace(client, viewing: docs), "create_session", #"{"directory":"/Users/dev/website"}"#)
     }
     #expect(result["created"] as? String == "ses_new")
     #expect(result["model_error"] == nil)
@@ -186,7 +186,7 @@ struct VoiceLatencyBudgetTests {
       note: { _ in }
     )
     let tools = workspace(client, draftModel: opus, effects: effects)
-    let result = try await object(tools, "create_session", #"{"directory":"/Users/kit/opencode-ios","text":"Fix the earpiece"}"#)
+    let result = try await object(tools, "create_session", #"{"directory":"/Users/dev/opencode-ios","text":"Fix the earpiece"}"#)
     #expect(result["created"] as? String == "ses_new")
     #expect((result["model_error"] as? String)?.contains("nothing was sent") == true)
     #expect(opened.value.map(\.id) == ["ses_new"])
@@ -201,7 +201,7 @@ struct VoiceLatencyBudgetTests {
     client.getSession = { _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Offline") }
     let opus = OpenCodeModelRef(id: "claude-opus-4-6", providerID: "anthropic", variant: "max")
     let effects = VoiceDelegatorWorkspace.Effects(open: { session in opened.withValue { $0.append(session) } }, explained: { _ in }, note: { _ in })
-    _ = try await object(workspace(client, draftModel: opus, effects: effects), "create_session", #"{"directory":"/Users/kit/opencode-ios"}"#)
+    _ = try await object(workspace(client, draftModel: opus, effects: effects), "create_session", #"{"directory":"/Users/dev/opencode-ios"}"#)
     #expect(opened.value.first?.model == opus)
   }
 
@@ -420,7 +420,7 @@ struct VoiceLatencyBudgetTests {
     client.modelCatalog = { _, _ in OpenCodeModelCatalog(models: [], defaultModel: nil) }
     client.getSession = { _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Offline") }
     client.sendDeliveredPrompt = { _, _, _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "The server returned HTTP 500.", statusCode: 500) }
-    let result = try await object(workspace(client, viewing: docs), "create_session", #"{"directory":"/Users/kit/opencode-ios","text":"Fix the earpiece"}"#)
+    let result = try await object(workspace(client, viewing: docs), "create_session", #"{"directory":"/Users/dev/opencode-ios","text":"Fix the earpiece"}"#)
     #expect(result["created"] as? String == "ses_new", "The delegator must not create it again")
     #expect(result["send_error"] as? String == "The server returned HTTP 500.")
   }

@@ -156,7 +156,7 @@ enum class DrawerBadge { Attention, Unread }
 
 /** How the sheet writes what it shows. */
 object SessionSheetFormat {
-    /** A home directory reads as `~`: `/Users/kit/code/app` is `~/code/app`. */
+    /** A home directory reads as `~`: `/Users/dev/code/app` is `~/code/app`. */
     fun displayPath(directory: String): String {
         val parts = directory.split("/")
         val homeDepth = when (if (parts.size > 1) parts[1] else "") {

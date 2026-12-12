@@ -8,17 +8,17 @@ import Testing
 /// unread, waiting and running state, and `search_sessions`.
 struct VoiceSessionToolsTests {
   private let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
-  private let earpiece = OpenCodeSession(id: "ses_ear", title: "Fix the earpiece routing", projectID: "ios", directory: "/Users/kit/opencode-ios", updatedAt: Date(timeIntervalSince1970: 400))
-  private let upload = OpenCodeSession(id: "ses_upload", title: "Upload retries", projectID: "ios", directory: "/Users/kit/opencode-ios", updatedAt: Date(timeIntervalSince1970: 300))
-  private let docs = OpenCodeSession(id: "ses_docs", title: "Docs refresh", projectID: "web", directory: "/Users/kit/website", updatedAt: Date(timeIntervalSince1970: 200))
-  private let math = OpenCodeSession(id: "ses_math", title: "Math bug", projectID: "math", directory: "/Users/kit/math", updatedAt: Date(timeIntervalSince1970: 100))
+  private let earpiece = OpenCodeSession(id: "ses_ear", title: "Fix the earpiece routing", projectID: "ios", directory: "/Users/dev/opencode-ios", updatedAt: Date(timeIntervalSince1970: 400))
+  private let upload = OpenCodeSession(id: "ses_upload", title: "Upload retries", projectID: "ios", directory: "/Users/dev/opencode-ios", updatedAt: Date(timeIntervalSince1970: 300))
+  private let docs = OpenCodeSession(id: "ses_docs", title: "Docs refresh", projectID: "web", directory: "/Users/dev/website", updatedAt: Date(timeIntervalSince1970: 200))
+  private let math = OpenCodeSession(id: "ses_math", title: "Math bug", projectID: "math", directory: "/Users/dev/math", updatedAt: Date(timeIntervalSince1970: 100))
 
   private var sessions: [OpenCodeSession] { [earpiece, upload, docs, math] }
 
   /// Earpiece and upload run; upload waits on a permission; docs is
   /// unread; math and earpiece are pinned, math first. Only the iOS folder
   /// is in Home's attention set.
-  private func board(attentionKnown: Bool = true, isLive: Bool = true, directories: Set<String> = ["/Users/kit/opencode-ios"]) -> VoiceSessionBoard {
+  private func board(attentionKnown: Bool = true, isLive: Bool = true, directories: Set<String> = ["/Users/dev/opencode-ios"]) -> VoiceSessionBoard {
     VoiceSessionBoard(
       serverID: server.persistenceID,
       sessions: sessions,
@@ -75,7 +75,7 @@ struct VoiceSessionToolsTests {
       start: .init(
         server: server,
         viewing: viewing,
-        draftDirectory: "/Users/kit/opencode-ios",
+        draftDirectory: "/Users/dev/opencode-ios",
         draftModel: nil,
         transcriptDelta: [],
         explained: [],
@@ -266,7 +266,7 @@ struct VoiceSessionToolsTests {
 
   @Test func searchSessionsMergesServerAndDrawerMatchesWithStatus() async throws {
     let reads = Reads()
-    let older = OpenCodeSession(id: "ses_old", title: "Earpiece audio route (old)", projectID: "ios", directory: "/Users/kit/opencode-ios", updatedAt: Date(timeIntervalSince1970: 1))
+    let older = OpenCodeSession(id: "ses_old", title: "Earpiece audio route (old)", projectID: "ios", directory: "/Users/dev/opencode-ios", updatedAt: Date(timeIntervalSince1970: 1))
     let tools = workspace(client(reads) { query in query == "earpiece" ? [older] : [] }, board: board())
     let rows = try await rows(tools, "search_sessions", #"{"query":"the earpiece session"}"#)
     #expect(rows.map { $0["id"] as? String } == [earpiece.id, older.id])
@@ -305,7 +305,7 @@ struct VoiceSessionToolsTests {
   // MARK: Home's board
 
   @Test func homePublishesTheDrawerStateOnlyDuringACall() async throws {
-    let waiting = OpenCodeSession(id: "ses_wait", title: "Waiting", projectID: "p", directory: "/Users/kit/project", updatedAt: Date(timeIntervalSince1970: 50))
+    let waiting = OpenCodeSession(id: "ses_wait", title: "Waiting", projectID: "p", directory: "/Users/dev/project", updatedAt: Date(timeIntervalSince1970: 50))
     var home = HomeFeature.State(
       server: server,
       snapshot: OpenCodeHomeSnapshot(projects: [], sessions: [waiting, math], activeSessionIDs: [waiting.id])
@@ -349,7 +349,7 @@ struct VoiceSessionToolsTests {
   /// built once per publish): the voice agent's caption deltas, 20–30 a
   /// second while it speaks, never rebuild the drawer's status.
   @Test func captionDeltasNeverRebuildTheBoard() async throws {
-    let waiting = OpenCodeSession(id: "ses_wait", title: "Waiting", projectID: "p", directory: "/Users/kit/project", updatedAt: Date(timeIntervalSince1970: 50))
+    let waiting = OpenCodeSession(id: "ses_wait", title: "Waiting", projectID: "p", directory: "/Users/dev/project", updatedAt: Date(timeIntervalSince1970: 50))
     var home = HomeFeature.State(
       server: server,
       snapshot: OpenCodeHomeSnapshot(projects: [], sessions: [waiting, math, docs], activeSessionIDs: [waiting.id])
@@ -417,7 +417,7 @@ struct VoiceSessionToolsTests {
       start: .init(
         server: server,
         viewing: viewing,
-        draftDirectory: "/Users/kit/opencode-ios",
+        draftDirectory: "/Users/dev/opencode-ios",
         draftModel: nil,
         transcriptDelta: [],
         explained: [],
@@ -499,10 +499,10 @@ struct VoiceSessionToolsTests {
 struct VoiceModelToolsTests {
   private let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
   private let fable = OpenCodeSession(
-    id: "ses_fable", title: "Fable refactor", projectID: "ios", directory: "/Users/kit/opencode-ios", updatedAt: .distantPast,
+    id: "ses_fable", title: "Fable refactor", projectID: "ios", directory: "/Users/dev/opencode-ios", updatedAt: .distantPast,
     model: OpenCodeModelRef(id: "gpt-5.4", providerID: "openai", variant: "high")
   )
-  private let docs = OpenCodeSession(id: "ses_docs", title: "Docs refresh", projectID: "web", directory: "/Users/kit/website", updatedAt: .distantPast)
+  private let docs = OpenCodeSession(id: "ses_docs", title: "Docs refresh", projectID: "web", directory: "/Users/dev/website", updatedAt: .distantPast)
 
   private let catalog = OpenCodeModelCatalog(models: [
     OpenCodeModel(modelID: "gpt-5.4", providerID: "openai", name: "GPT-5.4", variants: ["low", "high"]),
@@ -559,7 +559,7 @@ struct VoiceModelToolsTests {
         server: server,
         // The call names the session on screen without its model.
         viewing: viewing.map { OpenCodeSession(id: $0.id, title: $0.title, projectID: "", directory: $0.directory, updatedAt: .distantPast) },
-        draftDirectory: "/Users/kit/opencode-ios",
+        draftDirectory: "/Users/dev/opencode-ios",
         draftModel: draftModel,
         viewingModel: viewingModel,
         transcriptDelta: [],
@@ -720,7 +720,7 @@ struct VoiceModelToolsTests {
     #expect(calls.switched.value.isEmpty, "A draft has no session to switch yet")
     #expect(calls.screen.value == ["draft openai/gpt-5.5 low"])
 
-    _ = try await object(tools, "create_session", #"{"directory":"/Users/kit/opencode-ios"}"#)
+    _ = try await object(tools, "create_session", #"{"directory":"/Users/dev/opencode-ios"}"#)
     #expect(calls.switched.value == ["ses_new openai/gpt-5.5 low"])
   }
 
@@ -730,7 +730,7 @@ struct VoiceModelToolsTests {
     // last picked for it.
     let calls = Calls()
     let opus = catalog.models[2]
-    let create = #"{"directory":"/Users/kit/website"}"#
+    let create = #"{"directory":"/Users/dev/website"}"#
     _ = try await object(workspace(calls, viewing: docs, defaultModel: opus, levels: [opus.id: "max"]), "create_session", create)
     #expect(calls.switched.value == ["ses_new anthropic/claude-opus-4-6 max"])
 
@@ -754,7 +754,7 @@ struct VoiceModelToolsTests {
 
     // No pick on the phone: the last session's model beats the server's newest.
     let last = OpenCodeSession(
-      id: "ses_last", title: "Last", projectID: "ios", directory: "/Users/kit/opencode-ios", updatedAt: .now,
+      id: "ses_last", title: "Last", projectID: "ios", directory: "/Users/dev/opencode-ios", updatedAt: .now,
       model: sonnet.ref
     )
     _ = try await object(workspace(calls, viewing: docs, defaultModel: opus, homeSessions: [last]), "create_session", create)
@@ -764,14 +764,14 @@ struct VoiceModelToolsTests {
   @Test func aDraftWhoseModelHasntLoadedStartsOnTheServersDefault() async throws {
     let calls = Calls()
     let opus = catalog.models[2]
-    _ = try await object(workspace(calls, viewing: nil, defaultModel: opus, levels: [opus.id: "max"]), "create_session", #"{"directory":"/Users/kit/opencode-ios"}"#)
+    _ = try await object(workspace(calls, viewing: nil, defaultModel: opus, levels: [opus.id: "max"]), "create_session", #"{"directory":"/Users/dev/opencode-ios"}"#)
     #expect(calls.switched.value == ["ses_new anthropic/claude-opus-4-6 max"])
   }
 
   @Test func theScreenFollowsOnlyItsOwnSessionsSwitch() async {
     @Shared(.recentModelIDs) var recents
     defer { $recents.withLock { $0 = [] } }
-    let session = OpenCodeSession(id: "ses_fable", title: "Fable refactor", projectID: "ios", directory: "/Users/kit/opencode-ios", updatedAt: .distantPast)
+    let session = OpenCodeSession(id: "ses_fable", title: "Fable refactor", projectID: "ios", directory: "/Users/dev/opencode-ios", updatedAt: .distantPast)
     var state = SessionFeature.State(server: server, session: session, cachedItems: [])
     var voice = VoiceFeature.State(server: server, session: session)
     voice.phase = .live

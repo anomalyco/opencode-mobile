@@ -88,7 +88,7 @@ extension TranscriptCPUBenchmarkTests {
         OpenCodeProject(
           id: "proj_\(idx)",
           name: "worktree-\(idx)",
-          directory: "/Users/kit/code/worktree-\(idx)"
+          directory: "/Users/dev/code/worktree-\(idx)"
         )
       }
       let allSessions: [OpenCodeSession] = (0..<24).map { idx in
@@ -96,7 +96,7 @@ extension TranscriptCPUBenchmarkTests {
           id: "ses_\(idx)",
           title: "Session \(idx) streaming work",
           projectID: "proj_\(idx % allProjects.count)",
-          directory: "/Users/kit/code/worktree-\(idx % allProjects.count)",
+          directory: "/Users/dev/code/worktree-\(idx % allProjects.count)",
           updatedAt: baseTime.addingTimeInterval(Double(-idx * 30))
         )
       }
@@ -715,7 +715,7 @@ extension TranscriptCPUBenchmarkTests {
       OpenCodeProject(
         id: "proj_\(idx)",
         name: "project-\(idx)",
-        directory: "/Users/kit/code/project-\(idx)"
+        directory: "/Users/dev/code/project-\(idx)"
       )
     }
     let sessions: [OpenCodeSession] = (0..<60).map { idx in
@@ -1075,7 +1075,7 @@ extension TranscriptCPUBenchmarkTests {
     let server = OpenCodeServer(url: "http://127.0.0.1:4096", username: "opencode", password: "")
     let baseTime = Date(timeIntervalSince1970: 1_760_000_000)
     let projects: [OpenCodeProject] = (0..<8).map { idx in
-      OpenCodeProject(id: "proj_\(idx)", name: "proj-\(idx)", directory: "/Users/kit/code/proj-\(idx)")
+      OpenCodeProject(id: "proj_\(idx)", name: "proj-\(idx)", directory: "/Users/dev/code/proj-\(idx)")
     }
     let sessions: [OpenCodeSession] = (0..<60).map { idx in
       let proj = projects[idx % projects.count]

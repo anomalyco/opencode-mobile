@@ -66,7 +66,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 class VoiceFeatureTestsScreenSession {
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
-    private val session = OpenCodeSession(id = "ses_voice", serverTitle = "Voice lab", projectID = "p", directory = "/Users/kit/project", updatedAt = distantPast)
+    private val session = OpenCodeSession(id = "ses_voice", serverTitle = "Voice lab", projectID = "p", directory = "/Users/dev/project", updatedAt = distantPast)
 
     private fun DependencyValues.Builder.recordInto(outbox: PromptOutbox) {
         this[PromptOutbox] = outbox

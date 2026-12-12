@@ -52,14 +52,14 @@ struct ProjectIconTests {
       ProjectMark.displayName(
         name: nil,
         repository: "git@github.com:anomalyco/hex.git",
-        canonical: "/Users/kit/code/open-source/voice-control"
+        canonical: "/Users/dev/code/open-source/voice-control"
       ) == "hex"
     )
     #expect(
       ProjectMark.displayName(
         name: nil,
         repository: "https://github.com/kitlangton/team-board.git",
-        canonical: "/Users/kit/code/worktrees/team-board/rewrite"
+        canonical: "/Users/dev/code/worktrees/team-board/rewrite"
       ) == "team-board"
     )
     #expect(
@@ -95,7 +95,7 @@ struct ProjectIconTests {
       ProjectMark.displayName(
         name: nil,
         repository: nil,
-        canonical: "/Users/kit/code/open-source/scrawl"
+        canonical: "/Users/dev/code/open-source/scrawl"
       ) == "scrawl"
     )
 
@@ -167,7 +167,7 @@ struct ProjectIconTests {
 
   @Test func decodesProjectUpdatedStreamFrame() throws {
     let frame = Data(#"""
-    {"type":"project.updated","data":{"id":"prj_hex","canonical":"/Users/kit/code/open-source/voice-control","vcs":"git","repository":"hex","icon":{"url":"data:image/svg+xml;base64,PHN2Zy8+"},"time":{"created":1,"updated":2,"active":3},"sandboxes":[]}}
+    {"type":"project.updated","data":{"id":"prj_hex","canonical":"/Users/dev/code/open-source/voice-control","vcs":"git","repository":"hex","icon":{"url":"data:image/svg+xml;base64,PHN2Zy8+"},"time":{"created":1,"updated":2,"active":3},"sandboxes":[]}}
     """#.utf8)
     let event = try OpenCodeClient.decodeStreamFrame(frame, decoder: JSONDecoder())
     #expect(
@@ -175,7 +175,7 @@ struct ProjectIconTests {
         OpenCodeProject(
           id: "prj_hex",
           name: "hex",
-          directory: "/Users/kit/code/open-source/voice-control",
+          directory: "/Users/dev/code/open-source/voice-control",
           repository: "hex",
           icon: OpenCodeProjectIcon(
             url: "data:image/svg+xml;base64,PHN2Zy8+"

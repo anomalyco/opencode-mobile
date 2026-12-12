@@ -7,8 +7,8 @@ import Testing
 extension LiveDelegationFeatureTests {
   @Test(.timeLimit(.minutes(1)))
   func aDelegationKeepsRunningAcrossASessionSwitchAndAReconnect() async throws {
-    let other = OpenCodeSession(id: "ses_other", title: "Other session", projectID: "p", directory: "/Users/kit/project", updatedAt: .distantPast)
-    let project = OpenCodeProject(id: "p", name: "project", directory: "/Users/kit/project")
+    let other = OpenCodeSession(id: "ses_other", title: "Other session", projectID: "p", directory: "/Users/dev/project", updatedAt: .distantPast)
+    let project = OpenCodeProject(id: "p", name: "project", directory: "/Users/dev/project")
     var home = HomeFeature.State(
       server: server,
       snapshot: OpenCodeHomeSnapshot(projects: [project], sessions: [session, other], activeSessionIDs: [])

@@ -8,7 +8,7 @@ struct VoiceLiveActivityTests {
   typealias Content = VoiceCallActivityAttributes.ContentState
 
   private let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
-  private let session = OpenCodeSession(id: "ses_voice", title: "Fix flaky upload test", projectID: "p", directory: "/Users/kit/project", updatedAt: .distantPast)
+  private let session = OpenCodeSession(id: "ses_voice", title: "Fix flaky upload test", projectID: "p", directory: "/Users/dev/project", updatedAt: .distantPast)
   private let t0 = Date(timeIntervalSince1970: 1_000)
   private let t1 = Date(timeIntervalSince1970: 1_060)
 

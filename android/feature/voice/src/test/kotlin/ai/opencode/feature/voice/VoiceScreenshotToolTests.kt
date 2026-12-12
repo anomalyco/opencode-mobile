@@ -48,7 +48,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 class VoiceScreenshotToolTests {
     private val server = OpenCodeServer(url = "https://kit:hunter2@studio.example.ts.net:4096", username = "kit", password = "hunter2", name = "Studio")
-    private val session = OpenCodeSession(id = "ses_voice", serverTitle = "OpenCode iOS", projectID = "p", directory = "/Users/kit/opencode-ios", updatedAt = Instant.parse("0001-01-01T00:00:00Z"))
+    private val session = OpenCodeSession(id = "ses_voice", serverTitle = "OpenCode iOS", projectID = "p", directory = "/Users/dev/opencode-ios", updatedAt = Instant.parse("0001-01-01T00:00:00Z"))
     private val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte(), 0x01, 0x02, 0xFF.toByte(), 0xD9.toByte())
     private val device = ProblemReportDevice(appVersion = "1.0", build = "1", distribution = "Debug", system = "Android 16 (API 36)", model = "Google Pixel 8")
 

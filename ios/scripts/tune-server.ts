@@ -380,8 +380,8 @@ export function loadBoardConfig(): BoardConfig | undefined {
       } catch {}
     }
   }
-  const devVars = '/Users/kit/code/open-source/team-board/.dev.vars'
-  if (existsSync(devVars)) {
+  const devVars = process.env.TEAM_BOARD_DEV_VARS
+  if (devVars && existsSync(devVars)) {
     try {
       const text = readFileSync(devVars, 'utf8')
       const match = text.match(/TEAM_TOKENS='(.*)'/)

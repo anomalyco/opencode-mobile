@@ -930,10 +930,10 @@ struct SessionSheetTests {
   // MARK: What the sheet shows
 
   @Test(arguments: [
-    ("/Users/kit/code/opencode-ios", "~/code/opencode-ios"),
+    ("/Users/dev/code/opencode-ios", "~/code/opencode-ios"),
     ("/home/dev/app", "~/app"),
     ("/root/work", "~/work"),
-    ("/Users/kit", "~"),
+    ("/Users/dev", "~"),
     ("/fixture/approval-playground", "/fixture/approval-playground"),
     ("/Users", "/Users"),
   ])

@@ -1,7 +1,7 @@
 // Speech clips for scenario runs, in Kit's voice: ElevenLabs (his Professional
 // Voice Clone) when ELEVENLABS_API_KEY is set, else Fish Audio (his clone)
 // with FISH_AUDIO_API_KEY. Cached as 24 kHz mono PCM16 WAV in .clips/.
-//   bun --env-file=/Users/kit/code/open-source/psychopomp/.env scripts/scenarios/clips.ts
+//   bun --env-file=/path/to/.env scripts/scenarios/clips.ts
 import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { SCENARIOS } from "./scenarios.ts"

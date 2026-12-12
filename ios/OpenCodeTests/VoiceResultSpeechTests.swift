@@ -74,7 +74,7 @@ struct VoiceLateResultTests {
   /// In the call: "Is it done yet?", the status read, then the result lands
   /// and is announced, not silenced.
   @Test func theCallAnnouncesAResultAfterAStatusCheck() async {
-    var voice = VoiceFeature.State(server: server, session: OpenCodeSession(id: "ses_ios", title: "OpenCode iOS", projectID: "p", directory: "/Users/kit/ios", updatedAt: .distantPast))
+    var voice = VoiceFeature.State(server: server, session: OpenCodeSession(id: "ses_ios", title: "OpenCode iOS", projectID: "p", directory: "/Users/dev/ios", updatedAt: .distantPast))
     voice.phase = .live
     _ = voice.replyWatch.step(.sent([prompt]))
     let announced = LockIsolated<[String]>([])
@@ -230,7 +230,7 @@ struct VoiceSuppressionTests {
   /// A read of the idle session covers every prompt the call tracks there,
   /// resolved ones whose results may still be held included.
   @Test func aReadCancelsHeldResultsForEveryPromptInTheSession() async throws {
-    let session = OpenCodeSession(id: home, title: "HOME", projectID: "p", directory: "/Users/kit/home", updatedAt: .distantPast)
+    let session = OpenCodeSession(id: home, title: "HOME", projectID: "p", directory: "/Users/dev/home", updatedAt: .distantPast)
     var voice = VoiceFeature.State(server: server, session: session)
     voice.phase = .live
     voice.usesDelegator = true
@@ -275,7 +275,7 @@ struct VoiceSuppressionTests {
   // MARK: Through the call
 
   private var homeSession: OpenCodeSession {
-    OpenCodeSession(id: home, title: "HOME", projectID: "p", directory: "/Users/kit/home", updatedAt: .distantPast)
+    OpenCodeSession(id: home, title: "HOME", projectID: "p", directory: "/Users/dev/home", updatedAt: .distantPast)
   }
 
   private func delegatorCall() -> VoiceFeature.State {
@@ -596,7 +596,7 @@ struct VoiceSuppressionTests {
   /// The delegator's read reports only the prompt it read after, and the
   /// whole reply.
   @Test func readSessionReportsItsOwnPromptAndTheWholeReply() async throws {
-    let session = OpenCodeSession(id: home, title: "HOME", projectID: "p", directory: "/Users/kit/home", updatedAt: .distantPast)
+    let session = OpenCodeSession(id: home, title: "HOME", projectID: "p", directory: "/Users/dev/home", updatedAt: .distantPast)
     let short = (1...40).map { "- Item \($0): Olive at 4:23 asked about dinner plans" }.joined(separator: "\n")
     var client = OpenCodeClient.testValue
     client.getSession = { _, _ in session }
@@ -607,7 +607,7 @@ struct VoiceSuppressionTests {
     let answered = LockIsolated<[(String?, [String])]>([])
     let workspace = VoiceDelegatorWorkspace(
       client: client,
-      start: .init(server: server, viewing: session, draftDirectory: "/Users/kit/home", draftModel: nil, transcriptDelta: [], explained: [], watchedPromptIDs: [home: ["msg_narrow"]]),
+      start: .init(server: server, viewing: session, draftDirectory: "/Users/dev/home", draftModel: nil, transcriptDelta: [], explained: [], watchedPromptIDs: [home: ["msg_narrow"]]),
       effects: .init(open: { _ in }, explained: { _ in }, answered: { _, reply, ids in answered.withValue { $0.append((reply, ids)) } }, note: { _ in })
     )
     let output = await workspace.run(.init(callID: "c", name: "read_session", arguments: "{}"))
@@ -621,7 +621,7 @@ struct VoiceSuppressionTests {
   // design cut at 400 characters ("| The 1…") and told him the reply it
   // could see was cut off, so it didn't want to invent the rules.
 
-  private let gameEngine = OpenCodeSession(id: "ses_game", title: "GAME ENGINE", projectID: "p", directory: "/Users/kit/game", updatedAt: .distantPast)
+  private let gameEngine = OpenCodeSession(id: "ses_game", title: "GAME ENGINE", projectID: "p", directory: "/Users/dev/game", updatedAt: .distantPast)
 
   /// The design reply from the call, with the rules past the 400th character.
   nonisolated private static let designReply = """
@@ -838,7 +838,7 @@ struct VoiceSuppressionTests {
       completed: [ReplyWatch.Completed(promptID: "msg_rules", sessionID: "ses_game", title: "GAME ENGINE", outcome: .replied(Self.designReply))],
       callPhase: .live
     )
-    let summary = watch.statusSummary(viewing: nil, draftDirectory: "/Users/kit/game")
+    let summary = watch.statusSummary(viewing: nil, draftDirectory: "/Users/dev/game")
     #expect(summary.contains("finished — replied: Here's the game design"))
     #expect(summary.contains("… (excerpt; read_session of that session has the whole reply)"))
   }

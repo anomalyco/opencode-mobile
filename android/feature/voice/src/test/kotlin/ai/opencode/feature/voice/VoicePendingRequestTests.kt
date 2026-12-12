@@ -26,7 +26,7 @@ import java.time.Instant
 /** A session waiting on a question form takes no steered messages. */
 class VoicePendingRequestTests {
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
-    private val workshop = OpenCodeSession(id = "ses_workshop", serverTitle = "WORKSHOP", projectID = "p", directory = "/Users/kit/workshop", updatedAt = Instant.parse("0001-01-01T00:00:00Z"))
+    private val workshop = OpenCodeSession(id = "ses_workshop", serverTitle = "WORKSHOP", projectID = "p", directory = "/Users/dev/workshop", updatedAt = Instant.parse("0001-01-01T00:00:00Z"))
     private val iconForm: OpenCodeFormRequest
         get() = OpenCodeFormRequest(
             id = "form_icon", sessionID = workshop.id, title = "Banshee icon",

@@ -115,7 +115,7 @@ class VoiceFeatureTestsCallLog {
 
     @Test fun voiceReconnectRefreshesActiveSessionsAndSettlesFinishedWatch() = voiceTest { harness ->
         h = harness
-        val blog = VoiceFeatureTestSupport.session("ses_blog", "Blog game", "/Users/kit/blog-game")
+        val blog = VoiceFeatureTestSupport.session("ses_blog", "Blog game", "/Users/dev/blog-game")
         val voice = h.state { State(server, session) }.live().copy(usesDelegator = true)
             .stepping(ReplyWatch.Event.Sent(listOf(ReplyWatch.Prompt(promptID = "msg_blog", sessionID = blog.id, title = blog.title))))
 
@@ -269,7 +269,7 @@ class VoiceFeatureTestsCallLog {
 
     @Test fun delegatorRequestContextReflectsLiveSessionRunStateAndSeparatesInFlightDelegatorWork() = voiceTest { harness ->
         h = harness
-        val blog = VoiceFeatureTestSupport.session("ses_blog", "Blog game", "/Users/kit/blog-game")
+        val blog = VoiceFeatureTestSupport.session("ses_blog", "Blog game", "/Users/dev/blog-game")
         var voice = h.state { State(server, session) }.live().copy(usesDelegator = true)
         voice = voice.copy(replyWatch = voice.replyWatch.copy(activeSessionIDs = setOf(session.id)))
         voice = voice.stepping(ReplyWatch.Event.Sent(listOf(ReplyWatch.Prompt(promptID = "msg_blog", sessionID = blog.id, title = blog.title))))
@@ -464,7 +464,7 @@ class VoiceFeatureTestsCallLog {
 
     @Test fun unrelatedDelegationDoesNotCancelHeldNoticesAndReadSessionReconcilesToolOnlyTurn() = voiceTest { harness ->
         h = harness
-        val blog = VoiceFeatureTestSupport.session("ses_blog", "Blog game", "/Users/kit/blog-game")
+        val blog = VoiceFeatureTestSupport.session("ses_blog", "Blog game", "/Users/dev/blog-game")
         var voice = h.state { State(server, session) }.live().copy(usesDelegator = true)
         voice = voice.stepping(
             ReplyWatch.Event.Sent(

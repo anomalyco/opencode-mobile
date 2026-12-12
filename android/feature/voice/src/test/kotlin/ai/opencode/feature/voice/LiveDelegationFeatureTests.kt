@@ -22,7 +22,7 @@ import org.junit.Test
 
 class LiveDelegationFeatureTests {
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
-    private val session = OpenCodeSession(id = "ses_voice", serverTitle = "Voice lab", projectID = "p", directory = "/Users/kit/project", updatedAt = Instant.EPOCH)
+    private val session = OpenCodeSession(id = "ses_voice", serverTitle = "Voice lab", projectID = "p", directory = "/Users/dev/project", updatedAt = Instant.EPOCH)
     private val emptyArgs = RealtimeJSONs.obj()
 
     private fun callEvent(event: VoiceCallEvent) = VoiceFeature.Action.CallEvent(event)
@@ -375,7 +375,7 @@ class LiveDelegationFeatureTests {
             this[DateClient] = DateClient.constant(Instant.EPOCH)
         }
         DependencyValues.withValues(values) {
-            val other = OpenCodeSession(id = "ses_other", serverTitle = "Other", projectID = "p", directory = "/Users/kit/project", updatedAt = Instant.EPOCH)
+            val other = OpenCodeSession(id = "ses_other", serverTitle = "Other", projectID = "p", directory = "/Users/dev/project", updatedAt = Instant.EPOCH)
             val tail = VoiceTranscriptTail()
             val capture = tail.capture().capture
             var voice = VoiceFeature.State(server, session)

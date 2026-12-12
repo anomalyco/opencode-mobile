@@ -65,7 +65,7 @@ class LiveDelegationFeatureTestsSession {
     @get:Rule val isolation = TestIsolationRule()
 
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
-    private val session = OpenCodeSession(id = "ses_voice", serverTitle = "Voice lab", projectID = "p", directory = "/Users/kit/project", updatedAt = HomeFeatureTestSupport.distantPast)
+    private val session = OpenCodeSession(id = "ses_voice", serverTitle = "Voice lab", projectID = "p", directory = "/Users/dev/project", updatedAt = HomeFeatureTestSupport.distantPast)
 
     private class NetworkConnectionLost : IOException("The network connection was lost.")
 
@@ -144,8 +144,8 @@ class LiveDelegationFeatureTestsSession {
 
     @Test
     fun aDelegationKeepsRunningAcrossASessionSwitchAndAReconnect() = homeTest { h ->
-        val other = OpenCodeSession(id = "ses_other", serverTitle = "Other session", projectID = "p", directory = "/Users/kit/project", updatedAt = HomeFeatureTestSupport.distantPast)
-        val project = OpenCodeProject(id = "p", name = "project", directory = "/Users/kit/project")
+        val other = OpenCodeSession(id = "ses_other", serverTitle = "Other session", projectID = "p", directory = "/Users/dev/project", updatedAt = HomeFeatureTestSupport.distantPast)
+        val project = OpenCodeProject(id = "p", name = "project", directory = "/Users/dev/project")
         h.setShared(SharedKeys.openAIAPIKey, "sk-test")
         h.setShared(VoiceSharedKeys.voiceEngine, VoiceEngine.gptLive)
         val home = h.state {

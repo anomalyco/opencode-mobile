@@ -193,7 +193,7 @@ struct ProblemReportBundleTests {
 @MainActor
 struct VoiceTimelineTests {
   let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
-  let session = OpenCodeSession(id: "ses_voice", title: "Voice lab", projectID: "p", directory: "/Users/kit/project", updatedAt: .distantPast)
+  let session = OpenCodeSession(id: "ses_voice", title: "Voice lab", projectID: "p", directory: "/Users/dev/project", updatedAt: .distantPast)
 
   @Test func marksEachTurnOfACall() async {
     let marks = LockIsolated<[String]>([])
@@ -279,7 +279,7 @@ struct DiagnosticsPrivacyTests {
 
   @Test func pairingCodesAndFilePathsNeverReachTheTimeline() throws {
     #expect(DiagnosticsRecorder.redactedPath("/auth/connect/abc123-secret") == "/auth/connect/<redacted>")
-    #expect(DiagnosticsRecorder.redactedPath("/api/fs/read/Users/kit/notes.md") == "/api/fs/read/<redacted>")
+    #expect(DiagnosticsRecorder.redactedPath("/api/fs/read/Users/dev/notes.md") == "/api/fs/read/<redacted>")
     #expect(DiagnosticsRecorder.redactedPath("/api/session/ses_1/message") == "/api/session/ses_1/message")
     let recorder = DiagnosticsRecorder(enabled: true, defaults: nil)
     let url = try #require(URL(string: "https://box.example/auth/connect/abc123-secret"))
@@ -1237,12 +1237,12 @@ struct TeamFeedbackTests {
       "app": "OpenCode",
       "device": "Alex’s Personal iPhone",
       "context": [
-        "server": "secret-box.taila8e7c7.ts.net",
+        "server": "secret-box.example.ts.net",
         "session": "ses_team_1",
         "developerMode": "on",
       ],
       "contextChanges": [
-        ["t": 0.3, "key": "server", "value": "secret-box.taila8e7c7.ts.net"],
+        ["t": 0.3, "key": "server", "value": "secret-box.example.ts.net"],
         ["t": 0.7, "key": "session", "value": "ses_team_2"],
       ],
       "screens": [

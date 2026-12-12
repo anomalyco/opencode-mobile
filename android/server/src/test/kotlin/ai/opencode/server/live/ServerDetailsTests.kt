@@ -22,7 +22,7 @@ class ServerDetailsTests {
     @Test
     fun decodesEveryMCPStatus() {
         val json = """
-        {"location":{"directory":"/Users/kit"},"data":[
+        {"location":{"directory":"/Users/dev"},"data":[
           {"name":"a","status":{"status":"connected"}},
           {"name":"b","status":{"status":"pending"}},
           {"name":"c","status":{"status":"disabled"}},
@@ -32,7 +32,7 @@ class ServerDetailsTests {
         ]}
         """.trimIndent()
         val payload = decodedAs<LocatedPayload<List<MCPServerPayload>>>(json.toByteArray())
-        assertEquals("/Users/kit", payload.location?.directory)
+        assertEquals("/Users/dev", payload.location?.directory)
         assertEquals(
             listOf(
                 OpenCodeMCPServer.Status.Connected, OpenCodeMCPServer.Status.Pending, OpenCodeMCPServer.Status.Disabled,
@@ -47,7 +47,7 @@ class ServerDetailsTests {
     @Test
     fun decodesCredentialAndEnvironmentAccounts() {
         val json = """
-        {"location":{"directory":"/Users/kit"},"data":[
+        {"location":{"directory":"/Users/dev"},"data":[
           {"id":"opencode","name":"OpenCode Console","methods":[],"connections":[
             {"type":"credential","id":"cred_1","label":"Anomaly","method":"oauth"}]},
           {"id":"openai","name":"OpenAI","methods":[],"connections":[
@@ -69,7 +69,7 @@ class ServerDetailsTests {
     @Test
     fun decodesIntegrationsMethodsAndFiltersMCP() = runTest {
         val json = """
-        {"location":{"directory":"/Users/kit"},"data":[
+        {"location":{"directory":"/Users/dev"},"data":[
           {"id":"opencode","name":"OpenCode Console","methods":[
             {"type":"key","label":"API key (service account)"},
             {"type":"env","names":["OPENCODE_API_KEY"]},

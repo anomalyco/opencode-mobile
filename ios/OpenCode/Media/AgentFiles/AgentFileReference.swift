@@ -115,12 +115,12 @@ nonisolated struct AgentFileReference: Equatable, Hashable, Codable, Identifiabl
     if value.lowercased().hasPrefix("file:") {
       guard let url = URL(string: value), url.host == nil || url.host == "" || url.host == "localhost" else { return nil }
       value = url.path
-      // `file:///C:/Users/kit/a.pdf` names a Windows path.
+      // `file:///C:/Users/dev/a.pdf` names a Windows path.
       if value.range(of: #"^/[A-Za-z]:/"#, options: .regularExpression) != nil { value.removeFirst() }
     } else if !Self.isWindowsAbsolute(value),
               value.range(of: #"^[A-Za-z][A-Za-z0-9+.-]*:(?!\d+(?::\d+)?$)"#, options: .regularExpression) != nil {
       // A scheme, but not `SessionView.swift:42` (a dot is legal in schemes)
-      // or a Windows drive (`C:/Users/kit/a.pdf`).
+      // or a Windows drive (`C:/Users/dev/a.pdf`).
       return nil
     } else {
       // Keep a GitHub-style `#L42` for `withLocation`; drop other fragments.
@@ -215,12 +215,12 @@ nonisolated struct AgentFileReference: Equatable, Hashable, Codable, Identifiabl
     return Target(location: parent, relativePath: String(last), absolutePath: absolute)
   }
 
-  /// `/Users/kit`, `/home/kit`, or (on Windows) `C:/Users/kit` from a
+  /// `/Users/dev`, `/home/dev`, or (on Windows) `C:/Users/dev` from a
   /// session directory; the server's info doesn't report a home folder.
   static func home(from directory: String?) -> String? {
     guard let directory else { return nil }
     if let windows = normalizedWindows(directory) {
-      // `C:/Users/kit` from `C:\Users\kit\Desktop\app`.
+      // `C:/Users/dev` from `C:\Users\dev\Desktop\app`.
       let parts = windows.split(separator: "/", omittingEmptySubsequences: true)
       guard parts.count >= 3, parts[1].lowercased() == "users" else { return nil }
       return "\(parts[0])/\(parts[1])/\(parts[2])"
@@ -232,13 +232,13 @@ nonisolated struct AgentFileReference: Equatable, Hashable, Codable, Identifiabl
 
   // MARK: Windows servers
 
-  /// A Windows server reports its directories as `C:\Users\kit\app`; agents
+  /// A Windows server reports its directories as `C:\Users\dev\app`; agents
   /// there write `C:\…` or `C:/…`.
   static func isWindowsAbsolute(_ path: String) -> Bool {
     path.range(of: #"^[A-Za-z]:[\\/]"#, options: .regularExpression) != nil
   }
 
-  /// `C:\Users\kit\app\..\x` → `C:/Users/kit/x`: forward slashes, an
+  /// `C:\Users\dev\app\..\x` → `C:/Users/dev/x`: forward slashes, an
   /// upper-case drive, and `C:/` for the drive's root.
   static func normalizedWindows(_ path: String) -> String? {
     let slashed = path.replacingOccurrences(of: "\\", with: "/")

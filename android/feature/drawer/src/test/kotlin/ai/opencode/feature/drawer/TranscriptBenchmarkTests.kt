@@ -61,7 +61,7 @@ class TranscriptBenchmarkTests {
     private val baseTime: Instant = Instant.ofEpochSecond(1_760_000_000)
     private val server = OpenCodeServer(url = "http://127.0.0.1:4096", username = "opencode", password = "")
 
-    private fun project(id: String, name: String) = OpenCodeProject(id = id, name = name, directory = "/Users/kit/code/$id")
+    private fun project(id: String, name: String) = OpenCodeProject(id = id, name = name, directory = "/Users/dev/code/$id")
 
     private fun session(id: String, title: String, project: OpenCodeProject, updatedAt: Instant = baseTime) = OpenCodeSession(
         id = id, serverTitle = title, projectID = project.id, directory = project.directory, updatedAt = updatedAt,
@@ -267,7 +267,7 @@ class TranscriptBenchmarkTests {
 
     @Test
     fun sameCountWindowAndMessageReplacementSyncsEarlierShellAndSubagentTools() = homeTest { harness ->
-        val session = session("ses_open", "Open", projectID = "proj_0", directory = "/Users/kit/code/proj_0")
+        val session = session("ses_open", "Open", projectID = "proj_0", directory = "/Users/dev/code/proj_0")
         val runningShellTool = tool("msg_1-tool-call_sh", "call_sh", "shell", OpenCodeToolCall.Status.Running, mapOf("shellID" to OpenCodeJSONValue.Str("sh_1")))
         val placeholderTool = tool("msg_1-tool-call_sub", "call_sub", "read", OpenCodeToolCall.Status.Completed)
         val tailMarkdown = OpenCodeTranscriptItem.AssistantMarkdown(id = "msg_1-text-0", text = "Tail text unchanged")

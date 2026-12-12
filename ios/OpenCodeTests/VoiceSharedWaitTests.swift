@@ -10,7 +10,7 @@ import Testing
 struct VoiceSharedWaitTests {
   private let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
   private let otherServer = OpenCodeServer(url: "http://studio:4096", username: "", password: "")
-  private let home = OpenCodeSession(id: "ses_home", title: "HOME", projectID: "home", directory: "/Users/kit/code/home", updatedAt: Date(timeIntervalSince1970: 400))
+  private let home = OpenCodeSession(id: "ses_home", title: "HOME", projectID: "home", directory: "/Users/dev/code/home", updatedAt: Date(timeIntervalSince1970: 400))
 
   /// A `/wait` stub that runs until its session's outcome is set or it's cancelled.
   private final class Poll: Sendable {

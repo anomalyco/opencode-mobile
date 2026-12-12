@@ -11,7 +11,7 @@ import Testing
 @MainActor
 struct IdleVoiceSensorsTests {
   let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
-  let session = OpenCodeSession(id: "ses_idle", title: "Idle", projectID: "p", directory: "/Users/kit/project", updatedAt: .distantPast)
+  let session = OpenCodeSession(id: "ses_idle", title: "Idle", projectID: "p", directory: "/Users/dev/project", updatedAt: .distantPast)
 
   final class Probe {
     var motion: [Bool] = []

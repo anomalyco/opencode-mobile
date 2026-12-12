@@ -50,7 +50,7 @@ class ServerVoiceTests {
         id = "ses_voice",
         serverTitle = "Server Voice",
         projectID = "proj_1",
-        directory = "/Users/kit/code/open-source/opencode-ios",
+        directory = "/Users/dev/code/open-source/opencode-ios",
         updatedAt = Instant.ofEpochSecond(1_700_000_000),
     )
 
@@ -791,7 +791,7 @@ class ServerVoiceTests {
      */
     @Test fun serverVoiceRunsTheDelegatorOnTheServerAndItsToolsOnThePhone() = runBlocking {
         val shared = resetSharedVoiceState()
-        val project = OpenCodeProject(id = "ios", name = "opencode-ios", directory = "/Users/kit/code/open-source/opencode-ios")
+        val project = OpenCodeProject(id = "ios", name = "opencode-ios", directory = "/Users/dev/code/open-source/opencode-ios")
         val configs = Locked(listOf<RealtimeSessionConfig>())
         val submitted = Locked(listOf<List<VoiceDelegator.InputItem>>())
         val completed = Locked(listOf<List<String>>())
@@ -966,7 +966,7 @@ class ServerVoiceTests {
      */
     @Test fun phoneKeyDelegationRunsThePhoneDelegator() = runBlocking {
         val shared = resetSharedVoiceState()
-        val project = OpenCodeProject(id = "ios", name = "opencode-ios", directory = "/Users/kit/code/open-source/opencode-ios")
+        val project = OpenCodeProject(id = "ios", name = "opencode-ios", directory = "/Users/dev/code/open-source/opencode-ios")
         val requests = Locked(listOf<List<VoiceDelegator.InputItem>>())
         val completed = Locked(listOf<List<String>>())
         val callRoundAsked = Locked(false)

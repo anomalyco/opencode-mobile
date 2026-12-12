@@ -61,11 +61,11 @@ class ProofLibTests(unittest.TestCase):
     def test_check_safe_path_rejects_private_and_scrawl_files(self):
         pl.check_safe_path("/tmp/opencode/proof/drawer-search.mp4")
         for forbidden in (
-            "/Users/kit/scrawl/bundle-123/frame.png",
+            "/Users/dev/scrawl/bundle-123/frame.png",
             "/tmp/ScreenRecording_10-18-2026.mp4",
             "/repo/.board.local.json",
             "/tmp/opencode/relay.json",
-            "/Users/kit/Pictures/Photos Library.photoslibrary/x.mov",
+            "/Users/dev/Pictures/Photos Library.photoslibrary/x.mov",
         ):
             with self.assertRaises(ValueError, msg=forbidden):
                 pl.check_safe_path(forbidden)

@@ -2,7 +2,7 @@ package ai.opencode.server.model
 
 /**
  * A file on one of the machines paired with the server, or in one of its workspaces, as the agent names it:
- * `lnx:/home/kit/a.mp4`, `win:C:\Users\kit\a.png`, `mac:~/a.png`, `wrk_01JQ7Z:/workspace/a.txt`. Same rules as
+ * `lnx:/home/dev/a.mp4`, `win:C:\Users\dev\a.png`, `mac:~/a.png`, `wrk_01JQ7Z:/workspace/a.txt`. Same rules as
  * opencode's `parseMachinePath`.
  */
 data class MachinePath(val machine: String, val path: String) {

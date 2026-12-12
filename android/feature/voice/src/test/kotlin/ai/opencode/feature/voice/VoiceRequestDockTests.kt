@@ -20,7 +20,7 @@ import kotlin.time.Duration.Companion.seconds
 /** The voice half. */
 class VoiceRequestDockTests {
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
-    private val session = OpenCodeSession(id = "ses_home", serverTitle = "HOME", projectID = "p", directory = "/Users/kit/home", updatedAt = VoiceFeatureTestSupport.distantPast)
+    private val session = OpenCodeSession(id = "ses_home", serverTitle = "HOME", projectID = "p", directory = "/Users/dev/home", updatedAt = VoiceFeatureTestSupport.distantPast)
 
     @Test fun theDelegatorsAnswerRereadsTheRequests() = runBlocking<Unit> {
         val shared = SpeechTestShared()

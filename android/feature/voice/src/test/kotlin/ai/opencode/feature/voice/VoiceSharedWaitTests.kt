@@ -34,7 +34,7 @@ import kotlin.time.Duration.Companion.seconds
 class VoiceSharedWaitTests {
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
     private val otherServer = OpenCodeServer(url = "http://studio:4096", username = "", password = "")
-    private val home = OpenCodeSession(id = "ses_home", serverTitle = "HOME", projectID = "home", directory = "/Users/kit/code/home", updatedAt = Instant.ofEpochSecond(400))
+    private val home = OpenCodeSession(id = "ses_home", serverTitle = "HOME", projectID = "home", directory = "/Users/dev/code/home", updatedAt = Instant.ofEpochSecond(400))
 
     /** A `/wait` stub that runs until its session's outcome is set or it's cancelled. */
     private class Poll {

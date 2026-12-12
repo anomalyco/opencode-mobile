@@ -47,7 +47,7 @@ Ported by hand (`src/core/`): the delegator loop and every tool's behavior (`Voi
 `scripts/scenarios/` scripts calls in Kit's own voice (his ElevenLabs Professional Voice Clone, or Fish Audio's clone without an ElevenLabs key) through the call's scripted microphone, on scratch sessions only, and judges each run: results lost or spoken twice, appends sent over the user or the agent, and how long each result was held.
 
 ```sh
-bun --env-file=/Users/kit/code/open-source/psychopomp/.env scripts/scenarios/clips.ts   # once; cached in .clips/
+bun --env-file=/path/to/.env scripts/scenarios/clips.ts   # once; cached in .clips/
 bun scripts/scenarios/run.ts --policy main,prefix[,branch] [--only long-chat,steer] [--silent] [--keep]
 ```
 

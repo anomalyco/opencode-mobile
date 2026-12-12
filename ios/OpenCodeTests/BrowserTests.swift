@@ -27,7 +27,7 @@ struct BrowserLinkPolicyTests {
       "mailto:kit@example.com", "tel:+15551234567", "file:///etc/hosts", "itms-apps://apps.apple.com/app/id1",
       "http://localhost:4096", "http://127.0.0.1:4110/lab/page", "http://192.168.1.20/admin", "http://10.0.0.5",
       "http://172.20.1.1", "http://100.101.102.103", "http://169.254.1.1", "http://[::1]:8080", "http://[fd00::1]/",
-      "https://kits-shiny-computer.taila8e7c7.ts.net:4790/", "http://printer.local/", "http://intranet/",
+      "https://mac.example.ts.net:4790/", "http://printer.local/", "http://intranet/",
       "https://user:secret@example.com/", "https://bucket.s3.amazonaws.com/file?X-Amz-Signature=abc",
       "https://example.com/download?token=abc", "https://storage.example.com/blob?sv=2024&sig=abc",
       "http://localhost./", "http://127.1/", "http://2130706433/", "http://[::ffff:127.0.0.1]/", "http://[::ffff:7f00:1]/",
@@ -66,7 +66,7 @@ struct BrowserLinkPolicyTests {
     for raw in [
       "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q",
       "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q#frag",
-      "opencode-ios://pair?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196",
+      "opencode-ios://pair?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196",
     ] {
       let pairing = url(raw)
       #expect(Policy.decide(pairing, isMainFrame: true, isUserTap: true, allowsLoopback: false) == .pair(pairing))
@@ -273,7 +273,7 @@ struct BrowserFeatureTests {
     }
     let download = URL(string: "https://example.com/archive.zip")!
     let delayed = URL(string: "https://example.com/report.pdf")!
-    let pairing = URL(string: "https://mini-trial.taila8e7c7.ts.net:4196/auth/connect/Ab3_x-9Q")!
+    let pairing = URL(string: "https://mini.example.ts.net:4196/auth/connect/Ab3_x-9Q")!
 
     // Closed: every bar and delegate side effect is a no-op.
     await store.send(.addressTapped)

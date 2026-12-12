@@ -11,7 +11,7 @@ harness 3, smooth harness 2, and both are in
 The trend compares with the Oct 16 runs in the same partition: `7763a2f7` for
 load times and `a2a58da0` for smoothness. Values are medians unless noted. Ranges
 mean run 1–run 2. The dashboard has every metric:
-https://studio.taila8e7c7.ts.net:4369/.
+https://studio.example.ts.net:4369/.
 
 **Read the trends with care.** Both runs shared the mini with up to five other
 build jobs. Run 2 recorded a load average of 105 → 86 on 14 cores, and its

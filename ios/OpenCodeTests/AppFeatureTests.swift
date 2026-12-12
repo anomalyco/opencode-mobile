@@ -615,23 +615,23 @@ struct AppFeatureTests {
   @Test
   func customSchemePairingDeepLinksDecodeEveryReachableAddress() throws {
     let single = OpenCodePairingLink.decode(
-      "opencode://pair?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196"
+      "opencode://pair?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196"
     )
-    #expect(single == .init(origin: "https://mini-trial.taila8e7c7.ts.net:4196", code: "Ab3_x-9Q"))
+    #expect(single == .init(origin: "https://mini.example.ts.net:4196", code: "Ab3_x-9Q"))
 
     let multiple = OpenCodePairingLink.decode(
-      "opencode-ios://pair?code=Ab3_x-9Q&url=http://192.168.1.10:4196&url=https://mini-trial.taila8e7c7.ts.net:4196/"
+      "opencode-ios://pair?code=Ab3_x-9Q&url=http://192.168.1.10:4196&url=https://mini.example.ts.net:4196/"
     )
     #expect(multiple == .init(
       origin: "http://192.168.1.10:4196",
       code: "Ab3_x-9Q",
-      alternateOrigins: ["https://mini-trial.taila8e7c7.ts.net:4196"]
+      alternateOrigins: ["https://mini.example.ts.net:4196"]
     ))
 
     let pathForm = OpenCodePairingLink.decode(
-      "opencode-ios://connect/Ab3_x-9Q?urls=%5B%22https%3A%2F%2Fmini-trial.taila8e7c7.ts.net%3A4196%22%5D"
+      "opencode-ios://connect/Ab3_x-9Q?urls=%5B%22https%3A%2F%2Fmini.example.ts.net%3A4196%22%5D"
     )
-    #expect(pathForm == .init(origin: "https://mini-trial.taila8e7c7.ts.net:4196", code: "Ab3_x-9Q"))
+    #expect(pathForm == .init(origin: "https://mini.example.ts.net:4196", code: "Ab3_x-9Q"))
 
     let roundTrip = try #require(multiple?.deepLinkURL)
     #expect(roundTrip.scheme == "opencode-ios")
@@ -640,14 +640,14 @@ struct AppFeatureTests {
   }
 
   @Test(arguments: [
-    "opencode-ios://connect?url=https://mini-trial.taila8e7c7.ts.net:4196&username=opencode&password=synthetic-pw",
-    "opencode://pair?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196&password=synthetic-pw",
-    "opencode://pair?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196&token=synthetic-token",
-    "opencode://user:pass@pair?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196",
-    "opencode://pair:4196?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196",
-    "opencode://pair/other?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196",
-    "opencode://pair?code=Ab3_x-9Q&url=ftp://mini-trial.taila8e7c7.ts.net:4196",
-    "opencode://pair?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196#frag",
+    "opencode-ios://connect?url=https://mini.example.ts.net:4196&username=opencode&password=synthetic-pw",
+    "opencode://pair?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196&password=synthetic-pw",
+    "opencode://pair?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196&token=synthetic-token",
+    "opencode://user:pass@pair?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196",
+    "opencode://pair:4196?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196",
+    "opencode://pair/other?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196",
+    "opencode://pair?code=Ab3_x-9Q&url=ftp://mini.example.ts.net:4196",
+    "opencode://pair?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196#frag",
     "opencode://pair?code=Ab3_x-9Q",
     "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q#frag",
     "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q?extra=1",
@@ -664,7 +664,7 @@ struct AppFeatureTests {
 
   @Test
   func credentialBearingPairingDeepLinkFailsInPairPhaseWithoutProbingOrSaving() async {
-    let badLink = "opencode-ios://connect?url=https://mini-trial.taila8e7c7.ts.net:4196&username=opencode&password=synthetic-pw"
+    let badLink = "opencode-ios://connect?url=https://mini.example.ts.net:4196&username=opencode&password=synthetic-pw"
     #expect(OpenCodePairingLink.shouldHandleOpenURL(URL(string: badLink)!))
 
     let store = TestStore(initialState: AppFeature.State()) { AppFeature() }
@@ -776,8 +776,8 @@ struct AppFeatureTests {
     let httpsPairing = try #require(URL(string: "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q"))
     let httpsWithFragment = try #require(URL(string: "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q#frag"))
     let httpsWithQuery = try #require(URL(string: "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q?utm_source=x"))
-    let tailnetPairing = try #require(URL(string: "https://mini-trial.taila8e7c7.ts.net:4196/auth/connect/Ab3_x-9Q"))
-    let deepLinkPairing = try #require(URL(string: "opencode-ios://pair?code=Ab3_x-9Q&url=https://mini-trial.taila8e7c7.ts.net:4196"))
+    let tailnetPairing = try #require(URL(string: "https://mini.example.ts.net:4196/auth/connect/Ab3_x-9Q"))
+    let deepLinkPairing = try #require(URL(string: "opencode-ios://pair?code=Ab3_x-9Q&url=https://mini.example.ts.net:4196"))
     let competingPairing = try #require(URL(string: "https://intruder.example.com:4096/auth/connect/Other_99"))
     let multiOriginPairing = try #require(
       URL(string: "opencode-ios://pair?code=Multi_12&url=http://127.0.0.1:4096&url=http://100.64.0.3:4096&url=http://192.168.1.10:4096")
@@ -789,8 +789,8 @@ struct AppFeatureTests {
       #expect(OpenCodePairingLink.shouldHandleOpenURL(url))
     }
 
-    let studio = OpenCodeServer(url: "https://studio.taila8e7c7.ts.net:4096", username: "opencode", password: "pw", name: "Studio")
-    var savedMini = OpenCodeServer(url: "https://mini-trial.taila8e7c7.ts.net:4196", username: "opencode", password: "1780000000.old_sig", name: "Mini Trial")
+    let studio = OpenCodeServer(url: "https://studio.example.ts.net:4096", username: "opencode", password: "pw", name: "Studio")
+    var savedMini = OpenCodeServer(url: "https://mini.example.ts.net:4196", username: "opencode", password: "1780000000.old_sig", name: "Mini Trial")
     let savedTailnet = OpenCodeServer(url: "http://100.64.0.3:4096", username: "opencode", password: "pw1", name: "Box Tailnet")
     let savedLAN = OpenCodeServer(url: "http://192.168.1.10:4096", username: "opencode", password: "pw2", name: "Box LAN")
     let session = OpenCodeSession(id: "ses_1", title: "Pair mini-trial", projectID: "p", directory: "/project", updatedAt: Date(timeIntervalSince1970: 1))
@@ -805,7 +805,7 @@ struct AppFeatureTests {
 
     let openedExternally = LockIsolated<[URL]>([])
     let redeemedLinks = LockIsolated<[OpenCodePairingLink]>([])
-    let paired = OpenCodeServer(url: "https://mini-trial.taila8e7c7.ts.net:4196", username: "opencode", password: "1790000000.new_sig")
+    let paired = OpenCodeServer(url: "https://mini.example.ts.net:4196", username: "opencode", password: "1790000000.new_sig")
 
     let store = TestStore(initialState: initial) { AppFeature() } withDependencies: {
       $0.uuid = .incrementing
@@ -824,16 +824,16 @@ struct AppFeatureTests {
     }
     store.exhaustivity = .off
 
-    let expectedLink = OpenCodePairingLink(origin: "https://mini-trial.taila8e7c7.ts.net:4196", code: "Ab3_x-9Q")
+    let expectedLink = OpenCodePairingLink(origin: "https://mini.example.ts.net:4196", code: "Ab3_x-9Q")
     let firstPending = AppFeature.State.PendingPairing(
       id: UUID(0),
       link: expectedLink,
       replacedServerNames: ["Mini Trial"]
     )
-    #expect(firstPending.title == "Pair with mini-trial.taila8e7c7.ts.net:4196?")
+    #expect(firstPending.title == "Pair with mini.example.ts.net:4196?")
     #expect(
       firstPending.message
-        == "OpenCode will pair with mini-trial.taila8e7c7.ts.net:4196 and switch to it. Saved credentials for Mini Trial may be replaced."
+        == "OpenCode will pair with mini.example.ts.net:4196 and switch to it. Saved credentials for Mini Trial may be replaced."
     )
 
     let freshPending = AppFeature.State.PendingPairing(
@@ -957,8 +957,8 @@ struct AppFeatureTests {
 
   @Test
   func invalidOrLoopbackPairingLinksPreserveHomeInFlightSwitchAndEditorState() async throws {
-    let studio = OpenCodeServer(url: "https://studio.taila8e7c7.ts.net:4096", username: "opencode", password: "pw", name: "Studio")
-    let targetServer = OpenCodeServer(url: "https://mini-trial.taila8e7c7.ts.net:4196", username: "opencode", password: "pw2", name: "Mini Trial")
+    let studio = OpenCodeServer(url: "https://studio.example.ts.net:4096", username: "opencode", password: "pw", name: "Studio")
+    let targetServer = OpenCodeServer(url: "https://mini.example.ts.net:4196", username: "opencode", password: "pw2", name: "Mini Trial")
     let draftServer = OpenCodeServer(url: "https://draft.example.com:4096", username: "opencode", password: "draft-pw", name: "Draft")
     let session = OpenCodeSession(id: "ses_1", title: "Live call", projectID: "p", directory: "/project", updatedAt: Date(timeIntervalSince1970: 1))
     let snapshot = OpenCodeHomeSnapshot(projects: [], sessions: [session], activeSessionIDs: [])
@@ -1002,7 +1002,7 @@ struct AppFeatureTests {
 
     // 1. Active voice call and dictation on Home are untouched by invalid or loopback unsolicited pairing links.
     let malformedLinks = [
-      "opencode-ios://connect?url=https://mini-trial.taila8e7c7.ts.net:4196&username=opencode&password=synthetic-pw",
+      "opencode-ios://connect?url=https://mini.example.ts.net:4196&username=opencode&password=synthetic-pw",
       "https://opencode.abc123.opentunnel.xyz/auth/connect/Ab3_x-9Q?extra=1#frag",
       "http://127.0.0.1:4096/auth/connect/Ab3_x-9Q",
     ]

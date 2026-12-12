@@ -95,7 +95,7 @@ struct AgentFileReferenceTests {
   @Test func localLinksAreFilesAndWebLinksAreNot() {
     #expect(AgentFileReference.fromLink("docs/spec.pdf")?.path == "docs/spec.pdf")
     #expect(AgentFileReference.fromLink("/tmp/demo%20clip.mov")?.path == "/tmp/demo clip.mov")
-    #expect(AgentFileReference.fromLink("file:///Users/kit/a.mp4")?.path == "/Users/kit/a.mp4")
+    #expect(AgentFileReference.fromLink("file:///Users/dev/a.mp4")?.path == "/Users/dev/a.mp4")
     #expect(AgentFileReference.fromLink("file://other-host/a.mp4") == nil)
     #expect(AgentFileReference.fromLink("https://example.com/a.mp4") == nil)
     #expect(AgentFileReference.fromLink("mailto:kit@example.com") == nil)
@@ -116,46 +116,46 @@ struct AgentFileReferenceTests {
   }
 
   @Test func targetsReadInsideTheSessionOrFromTheFilesOwnFolder() {
-    let directory = "/Users/kit/code/app"
+    let directory = "/Users/dev/code/app"
     #expect(AgentFileReference(path: "OpenCode/A.swift").target(in: directory)
-      == .init(location: directory, relativePath: "OpenCode/A.swift", absolutePath: "/Users/kit/code/app/OpenCode/A.swift"))
-    #expect(AgentFileReference(path: "/Users/kit/code/app/docs/./spec.pdf").target(in: directory)?.relativePath == "docs/spec.pdf")
+      == .init(location: directory, relativePath: "OpenCode/A.swift", absolutePath: "/Users/dev/code/app/OpenCode/A.swift"))
+    #expect(AgentFileReference(path: "/Users/dev/code/app/docs/./spec.pdf").target(in: directory)?.relativePath == "docs/spec.pdf")
     // Outside the session: the file's folder becomes the location.
     #expect(AgentFileReference(path: "/tmp/demo.mp4").target(in: directory)
       == .init(location: "/tmp", relativePath: "demo.mp4", absolutePath: "/tmp/demo.mp4"))
     #expect(AgentFileReference(path: "../other/x.md").target(in: directory)
-      == .init(location: "/Users/kit/code/other", relativePath: "x.md", absolutePath: "/Users/kit/code/other/x.md"))
-    #expect(AgentFileReference(path: "~/Downloads/a.pdf").target(in: directory)?.absolutePath == "/Users/kit/Downloads/a.pdf")
+      == .init(location: "/Users/dev/code/other", relativePath: "x.md", absolutePath: "/Users/dev/code/other/x.md"))
+    #expect(AgentFileReference(path: "~/Downloads/a.pdf").target(in: directory)?.absolutePath == "/Users/dev/Downloads/a.pdf")
     #expect(AgentFileReference(path: "~/a.pdf").target(in: "/srv/app") == nil, "No home to expand")
     #expect(AgentFileReference(path: "a.pdf").target(in: nil) == nil)
     // A prefix that isn't a folder boundary is outside.
-    #expect(AgentFileReference(path: "/Users/kit/code/app2/a.md").target(in: directory)?.location == "/Users/kit/code/app2")
+    #expect(AgentFileReference(path: "/Users/dev/code/app2/a.md").target(in: directory)?.location == "/Users/dev/code/app2")
   }
 
   /// A Windows server reports `C:\…` directories (opencode-ios #62): files
   /// inside the session read from its location as the server spelled it.
   @Test func windowsServersResolveDriveAndBackslashPaths() {
-    let directory = #"C:\Users\kit\Desktop\bbb"#
+    let directory = #"C:\Users\dev\Desktop\bbb"#
     #expect(AgentFileReference(path: "Dashboard.html").target(in: directory)
-      == .init(location: directory, relativePath: "Dashboard.html", absolutePath: "C:/Users/kit/Desktop/bbb/Dashboard.html"))
+      == .init(location: directory, relativePath: "Dashboard.html", absolutePath: "C:/Users/dev/Desktop/bbb/Dashboard.html"))
     #expect(AgentFileReference(path: #"src\app.ts"#).target(in: directory)?.relativePath == "src/app.ts")
-    #expect(AgentFileReference(path: #"c:\users\kit\desktop\bbb\docs\..\README.md"#).target(in: directory)
-      == .init(location: directory, relativePath: "README.md", absolutePath: "C:/users/kit/desktop/bbb/README.md"))
-    #expect(AgentFileReference(path: "C:/Users/kit/Desktop/bbb/a.pdf").target(in: directory)?.location == directory)
+    #expect(AgentFileReference(path: #"c:\users\dev\desktop\bbb\docs\..\README.md"#).target(in: directory)
+      == .init(location: directory, relativePath: "README.md", absolutePath: "C:/users/dev/desktop/bbb/README.md"))
+    #expect(AgentFileReference(path: "C:/Users/dev/Desktop/bbb/a.pdf").target(in: directory)?.location == directory)
     // Outside the session: the file's folder, in the server's own spelling.
     #expect(AgentFileReference(path: #"D:\media\clip.mp4"#).target(in: directory)
       == .init(location: #"D:\media"#, relativePath: "clip.mp4", absolutePath: "D:/media/clip.mp4"))
     #expect(AgentFileReference(path: #"C:\a.log"#).target(in: directory)?.location == #"C:\"#)
     #expect(AgentFileReference(path: #"\temp\a.log"#).target(in: directory)?.absolutePath == "C:/temp/a.log")
-    #expect(AgentFileReference(path: "~/Downloads/a.pdf").target(in: directory)?.absolutePath == "C:/Users/kit/Downloads/a.pdf")
-    #expect(AgentFileReference(path: "../bbb2/x.md").target(in: directory)?.location == #"C:\Users\kit\Desktop\bbb2"#)
-    #expect(AgentFileReference(path: #"C:\Users\kit\Desktop\bbb\Dashboard.html"#).name == "Dashboard.html")
+    #expect(AgentFileReference(path: "~/Downloads/a.pdf").target(in: directory)?.absolutePath == "C:/Users/dev/Downloads/a.pdf")
+    #expect(AgentFileReference(path: "../bbb2/x.md").target(in: directory)?.location == #"C:\Users\dev\Desktop\bbb2"#)
+    #expect(AgentFileReference(path: #"C:\Users\dev\Desktop\bbb\Dashboard.html"#).name == "Dashboard.html")
     #expect(AgentFileReference(path: #"C:\"#).target(in: directory) == nil)
     // Links and inline code name Windows files too.
-    #expect(AgentFileReference.fromLink("C:/Users/kit/a.pdf")?.path == "C:/Users/kit/a.pdf")
-    #expect(AgentFileReference.fromLink(#"C:\Users\kit\a.pdf"#)?.path == "C:/Users/kit/a.pdf")
-    #expect(AgentFileReference.fromLink("file:///C:/Users/kit/a.pdf")?.path == "C:/Users/kit/a.pdf")
-    #expect(AgentFileReference.fromInlineCode(#"C:\Users\kit\Desktop\bbb\Dashboard.html"#)?.name == "Dashboard.html")
+    #expect(AgentFileReference.fromLink("C:/Users/dev/a.pdf")?.path == "C:/Users/dev/a.pdf")
+    #expect(AgentFileReference.fromLink(#"C:\Users\dev\a.pdf"#)?.path == "C:/Users/dev/a.pdf")
+    #expect(AgentFileReference.fromLink("file:///C:/Users/dev/a.pdf")?.path == "C:/Users/dev/a.pdf")
+    #expect(AgentFileReference.fromInlineCode(#"C:\Users\dev\Desktop\bbb\Dashboard.html"#)?.name == "Dashboard.html")
   }
 
   @Test func linkURLsRoundTrip() {

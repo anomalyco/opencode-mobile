@@ -108,7 +108,7 @@ extension ComposerAutocompleteTests {
       )
     }
     let polish = payload("DrawerPolish", "Drawer Polish", "proj_1", session.directory, 1_900)
-    let voice = payload("Voice", "Voice Call Retries", "proj_2", "/Users/kit/code/opencode", 1_800)
+    let voice = payload("Voice", "Voice Call Retries", "proj_2", "/Users/dev/code/opencode", 1_800)
     let gestures = payload("Gestures", "Drawer Gestures", "proj_1", session.directory, 1_700)
     let malformed = OpenCodeSession(
       id: "ses_short", title: "Drawer Broken", projectID: "proj_1", directory: session.directory,

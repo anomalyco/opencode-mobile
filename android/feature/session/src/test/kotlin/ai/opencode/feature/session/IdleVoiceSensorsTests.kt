@@ -17,7 +17,7 @@ import java.util.Collections
 
 class IdleVoiceSensorsTests {
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
-    private val session = OpenCodeSession(id = "ses_idle", serverTitle = "Idle", projectID = "p", directory = "/Users/kit/project", updatedAt = Instant.EPOCH)
+    private val session = OpenCodeSession(id = "ses_idle", serverTitle = "Idle", projectID = "p", directory = "/Users/dev/project", updatedAt = Instant.EPOCH)
 
     @Test fun aCoveredScreenStartsNoCallFromTheEar() = sessionTest { h ->
         h.sharedStore.reference(SharedKeys.voiceModeEnabled).set(true)

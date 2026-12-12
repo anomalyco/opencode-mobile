@@ -30,7 +30,7 @@ class VoiceRequestDockTests {
     @get:Rule val isolation = TestIsolationRule()
 
     private val server = OpenCodeServer(url = "http://localhost:4096", username = "", password = "")
-    private val session = OpenCodeSession(id = "ses_home", serverTitle = "HOME", projectID = "p", directory = "/Users/kit/home", updatedAt = Instant.EPOCH)
+    private val session = OpenCodeSession(id = "ses_home", serverTitle = "HOME", projectID = "p", directory = "/Users/dev/home", updatedAt = Instant.EPOCH)
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
     private val cleanup: OpenCodeFormRequest
         get() = json.decodeFromString(

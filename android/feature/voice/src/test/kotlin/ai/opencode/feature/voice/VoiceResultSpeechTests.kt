@@ -157,7 +157,7 @@ class VoiceLateResultTests {
     @Test fun theCallAnnouncesAResultAfterAStatusCheck() = runTest {
         val shared = SpeechTestShared()
         val voice = shared.run {
-            VoiceFeature.State(server, OpenCodeSession(id = "ses_ios", serverTitle = "OpenCode iOS", projectID = "p", directory = "/Users/kit/ios", updatedAt = distantPast))
+            VoiceFeature.State(server, OpenCodeSession(id = "ses_ios", serverTitle = "OpenCode iOS", projectID = "p", directory = "/Users/dev/ios", updatedAt = distantPast))
                 .withPhase(VoiceFeature.State.Phase.Live)
                 .stepping(ReplyWatch.Event.Sent(listOf(prompt)))
         }
@@ -325,7 +325,7 @@ class VoiceSuppressionTests {
      */
     @Test fun aReadCancelsHeldResultsForEveryPromptInTheSession() = runBlocking {
         val shared = SpeechTestShared()
-        val session = OpenCodeSession(id = home, serverTitle = "HOME", projectID = "p", directory = "/Users/kit/home", updatedAt = distantPast)
+        val session = OpenCodeSession(id = home, serverTitle = "HOME", projectID = "p", directory = "/Users/dev/home", updatedAt = distantPast)
         val voice = shared.run {
             shared(SharedKeys.openAIAPIKey).set("sk-test")
             VoiceFeature.State(server, session)
@@ -379,7 +379,7 @@ class VoiceSuppressionTests {
     // MARK: Through the call
 
     private val homeSession: OpenCodeSession
-        get() = OpenCodeSession(id = home, serverTitle = "HOME", projectID = "p", directory = "/Users/kit/home", updatedAt = distantPast)
+        get() = OpenCodeSession(id = home, serverTitle = "HOME", projectID = "p", directory = "/Users/dev/home", updatedAt = distantPast)
 
     private fun delegatorCall(shared: SpeechTestShared): VoiceFeature.State = shared.run {
         shared(SharedKeys.openAIAPIKey).set("sk-test")
@@ -767,7 +767,7 @@ class VoiceSuppressionTests {
      * whole reply.
      */
     @Test fun readSessionReportsItsOwnPromptAndTheWholeReply() = runBlocking {
-        val session = OpenCodeSession(id = home, serverTitle = "HOME", projectID = "p", directory = "/Users/kit/home", updatedAt = distantPast)
+        val session = OpenCodeSession(id = home, serverTitle = "HOME", projectID = "p", directory = "/Users/dev/home", updatedAt = distantPast)
         val short = (1..40).joinToString("\n") { "- Item $it: Olive at 4:23 asked about dinner plans" }
         val client = OpenCodeClient.testValue.copy(
             getSession = { _, _ -> session },
@@ -778,7 +778,7 @@ class VoiceSuppressionTests {
         val workspace = VoiceDelegatorWorkspace(
             client = client,
             start = VoiceDelegatorWorkspace.Start(
-                server = server, viewing = session, draftDirectory = "/Users/kit/home", draftModel = null, transcriptDelta = emptyList(),
+                server = server, viewing = session, draftDirectory = "/Users/dev/home", draftModel = null, transcriptDelta = emptyList(),
                 explained = emptySet(), watchedPromptIDs = mapOf(home to listOf("msg_narrow")),
             ),
             effects = VoiceDelegatorWorkspace.Effects(
@@ -795,7 +795,7 @@ class VoiceSuppressionTests {
     // MARK: The delegator read a design cut at 400 characters ("| The 1…") and said the reply it
     // could see was cut off, so it wouldn't invent the rules.
 
-    private val gameEngine = OpenCodeSession(id = "ses_game", serverTitle = "GAME ENGINE", projectID = "p", directory = "/Users/kit/game", updatedAt = distantPast)
+    private val gameEngine = OpenCodeSession(id = "ses_game", serverTitle = "GAME ENGINE", projectID = "p", directory = "/Users/dev/game", updatedAt = distantPast)
 
     private fun gameWorkspace(client: OpenCodeClient): VoiceDelegatorWorkspace = VoiceDelegatorWorkspace(
         client = client,
@@ -992,7 +992,7 @@ class VoiceSuppressionTests {
             completed = listOf(ReplyWatch.Completed(promptID = "msg_rules", sessionID = "ses_game", title = "GAME ENGINE", outcome = ReplyWatch.Outcome.Replied(designReply))),
             callPhase = ReplyWatch.CallPhase.live,
         )
-        val summary = watch.statusSummary(viewing = null, draftDirectory = "/Users/kit/game")
+        val summary = watch.statusSummary(viewing = null, draftDirectory = "/Users/dev/game")
         assertTrue(summary.contains("finished — replied: Here's the game design"))
         assertTrue(summary.contains("… (excerpt; read_session of that session has the whole reply)"))
     }

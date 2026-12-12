@@ -628,7 +628,7 @@ class FloatingCallTranscriptTests {
 
     /** A path or link longer than the line wraps within its own row instead of crashing. */
     @Test fun aWordWiderThanTheLineWrapsInItsOwnRow() {
-        val word = "/Users/kit/project/packages/opencode/src/session/" + "deeply/nested/".repeat(20) + "upload.test.ts"
+        val word = "/Users/dev/project/packages/opencode/src/session/" + "deeply/nested/".repeat(20) + "upload.test.ts"
         val store = CaptionStore(
             VoiceFeature.State(VoiceFeatureTestSupport.server, VoiceFeatureTestSupport.session).copy(liveAssistantText = "Open $word please "),
         )

@@ -14,7 +14,7 @@ struct ComposerAutocompleteTests {
     id: "ses_autocomplete",
     title: "Composer Autocomplete",
     projectID: "proj_1",
-    directory: "/Users/kit/code/opencode-ios",
+    directory: "/Users/dev/code/opencode-ios",
     updatedAt: Date(timeIntervalSince1970: 1_000)
   )
 
@@ -39,13 +39,13 @@ struct ComposerAutocompleteTests {
   let sampleFiles: [OpenCodeAutocompleteFile] = [
     OpenCodeAutocompleteFile(
       relativePath: "OpenCode/SessionView.swift",
-      absolutePath: "/Users/kit/code/opencode-ios/OpenCode/SessionView.swift",
-      directory: "/Users/kit/code/opencode-ios"
+      absolutePath: "/Users/dev/code/opencode-ios/OpenCode/SessionView.swift",
+      directory: "/Users/dev/code/opencode-ios"
     ),
     OpenCodeAutocompleteFile(
       relativePath: "OpenCode/SessionFeature.swift",
-      absolutePath: "/Users/kit/code/opencode-ios/OpenCode/SessionFeature.swift",
-      directory: "/Users/kit/code/opencode-ios"
+      absolutePath: "/Users/dev/code/opencode-ios/OpenCode/SessionFeature.swift",
+      directory: "/Users/dev/code/opencode-ios"
     ),
   ]
 
@@ -319,8 +319,8 @@ struct ComposerAutocompleteTests {
 
   @Test
   func fileMentionOnAWindowsServerUsesADriveLetterURI() {
-    let url = ComposerAutocompleteDraftResolution.fileURL(serverPath: #"C:\Users\kit\my code/src\main.ts"#)
-    #expect(url.absoluteString == "file:///C:/Users/kit/my%20code/src/main.ts")
+    let url = ComposerAutocompleteDraftResolution.fileURL(serverPath: #"C:\Users\dev\my code/src\main.ts"#)
+    #expect(url.absoluteString == "file:///C:/Users/dev/my%20code/src/main.ts")
   }
 
   @Test
@@ -352,7 +352,7 @@ struct ComposerAutocompleteTests {
     #expect(
       augmentation.mentions.files == [
         OpenCodeFileMention(
-          uri: "file:///Users/kit/code/opencode-ios/OpenCode/SessionView.swift",
+          uri: "file:///Users/dev/code/opencode-ios/OpenCode/SessionView.swift",
           name: "SessionView.swift",
           description: "OpenCode/SessionView.swift",
           mention: OpenCodeMention(text: "@SessionView.swift", start: 19, end: 37)
@@ -432,7 +432,7 @@ struct ComposerAutocompleteTests {
     #expect(
       mentions?.files == [
         OpenCodeFileMention(
-          uri: "file:///Users/kit/code/opencode-ios/OpenCode/SessionView.swift",
+          uri: "file:///Users/dev/code/opencode-ios/OpenCode/SessionView.swift",
           name: "SessionView.swift",
           description: "OpenCode/SessionView.swift",
           mention: OpenCodeMention(text: "@SessionView.swift", start: 21, end: 39)
@@ -449,7 +449,7 @@ struct ComposerAutocompleteTests {
       mentions: mentions
     )
     #expect(body.files?.count == 1)
-    #expect(body.files?.first?.uri == "file:///Users/kit/code/opencode-ios/OpenCode/SessionView.swift")
+    #expect(body.files?.first?.uri == "file:///Users/dev/code/opencode-ios/OpenCode/SessionView.swift")
     #expect(body.metadata == nil)
   }
 

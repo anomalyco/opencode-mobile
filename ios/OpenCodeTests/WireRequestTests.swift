@@ -489,8 +489,8 @@ struct WireRequestTests {
 
     let explicit = try await catalog(config: .json(status: 200, body: #"""
     [{"type":"document","info":{"model":"openai/gpt-4.1"}},
-     {"type":"directory","path":"/home/kit/.opencode"},
-     {"type":"document","path":"/home/kit/.config/opencode/opencode.json","info":{"model":{"providerID":"anthropic","model":"claude-opus-5-5","variant":"max"}}},
+     {"type":"directory","path":"/home/dev/.opencode"},
+     {"type":"document","path":"/home/dev/.config/opencode/opencode.json","info":{"model":{"providerID":"anthropic","model":"claude-opus-5-5","variant":"max"}}},
      {"type":"document","info":{}}]
     """#))
     #expect(explicit.configuredModel == OpenCodeModelRef(id: "claude-opus-5-5", providerID: "anthropic", variant: "max"))

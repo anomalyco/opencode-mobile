@@ -363,7 +363,7 @@ smoothness suite. It schedules nothing itself: the 9 AM perf pass calls it.
 `scripts/perf-report.py html --history <history.jsonl> --out <file>` writes
 one static page from the history; `scripts/perf-dashboard-serve.sh` serves
 `~/code/home/loops/opencode-ios-perf/dashboard/` tailnet-only at
-https://studio.taila8e7c7.ts.net:4369/ (a loopback file server behind
+https://studio.example.ts.net:4369/ (a loopback file server behind
 Tailscale Serve; `--stop` takes it down). The nightly pass does both.
 
 How to read it:
