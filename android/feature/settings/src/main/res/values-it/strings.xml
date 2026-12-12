@@ -66,6 +66,8 @@
     <string name="settings_sessions_composer_header">Composizione</string>
     <string name="settings_sessions_return_key_sends">Invia con il tasto Invio</string>
     <string name="settings_sessions_dictation">Dettatura</string>
+    <string name="settings_sessions_send_voice_as_audio">Invia la voce come audio</string>
+    <string name="settings_sessions_audio_footer">I modelli compatibili ascoltano la registrazione. Per modificare il testo, interrompi la registrazione prima dell’invio.</string>
     <string name="settings_sessions_transcript_header">Trascrizione</string>
     <string name="settings_sessions_verbosity">Livello di dettaglio</string>
     <string name="settings_sessions_verbosity_low">Basso</string>

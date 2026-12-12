@@ -66,6 +66,8 @@
     <string name="settings_sessions_composer_header">Unos poruke</string>
     <string name="settings_sessions_return_key_sends">Tipka Enter šalje poruku</string>
     <string name="settings_sessions_dictation">Diktiranje</string>
+    <string name="settings_sessions_send_voice_as_audio">Pošalji glas kao zvučni zapis</string>
+    <string name="settings_sessions_audio_footer">Kompatibilni modeli čuju vašu snimku. Za uređivanje teksta zaustavite snimanje prije slanja.</string>
     <string name="settings_sessions_transcript_header">Transkript</string>
     <string name="settings_sessions_verbosity">Detaljnost</string>
     <string name="settings_sessions_verbosity_low">Niska</string>

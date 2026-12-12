@@ -66,6 +66,8 @@
     <string name="settings_sessions_composer_header">Editor de mensagens</string>
     <string name="settings_sessions_return_key_sends">Enviar com a tecla Enter</string>
     <string name="settings_sessions_dictation">Ditado</string>
+    <string name="settings_sessions_send_voice_as_audio">Enviar voz como áudio</string>
+    <string name="settings_sessions_audio_footer">Os modelos compatíveis ouvem sua gravação. Para editar o texto, pare a gravação antes de enviar.</string>
     <string name="settings_sessions_transcript_header">Transcrição</string>
     <string name="settings_sessions_verbosity">Detalhamento</string>
     <string name="settings_sessions_verbosity_low">Baixo</string>

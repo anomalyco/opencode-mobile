@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Мессеж бичих хэсэг</string>
     <string name="settings_sessions_return_key_sends">Return товчоор илгээх</string>
     <string name="settings_sessions_dictation">Дуугаар бичих</string>
+    <string name="settings_sessions_send_voice_as_audio">Яриаг аудио хэлбэрээр илгээх</string>
+    <string name="settings_sessions_audio_footer">Дэмждэг загварууд таны бичлэгийг сонсоно. Текстийг засахын тулд илгээхээсээ өмнө бичлэгээ зогсооно уу.</string>
     <string name="settings_sessions_transcript_header">Ярианы бичвэр</string>
     <string name="settings_sessions_verbosity">Дэлгэрэнгүйн түвшин</string>
     <string name="settings_sessions_verbosity_low">Бага</string>

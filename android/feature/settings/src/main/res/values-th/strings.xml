@@ -64,6 +64,8 @@
     <string name="settings_sessions_composer_header">ช่องเขียนข้อความ</string>
     <string name="settings_sessions_return_key_sends">กด Enter เพื่อส่ง</string>
     <string name="settings_sessions_dictation">การพิมพ์ด้วยเสียง</string>
+    <string name="settings_sessions_send_voice_as_audio">ส่งเสียงพูดเป็นไฟล์เสียง</string>
+    <string name="settings_sessions_audio_footer">โมเดลที่รองรับจะได้ยินเสียงที่คุณบันทึก หากต้องการแก้ไขข้อความ ให้หยุดบันทึกก่อนส่ง</string>
     <string name="settings_sessions_transcript_header">บันทึกการสนทนา</string>
     <string name="settings_sessions_verbosity">ระดับรายละเอียด</string>
     <string name="settings_sessions_verbosity_low">ต่ำ</string>

@@ -125,6 +125,9 @@ nonisolated struct OpenCodeOutgoingAttachment: Equatable, Identifiable, Sendable
   var videoDuration: TimeInterval? = nil
   /// Local playback source for a library video's poster. Never part of its prompt URI.
   var localVideoAssetIdentifier: String? = nil
+  /// The dictated suffix of the displayed message. Only typed text goes
+  /// alongside its recording to the model. Nil for ordinary attachments.
+  var voiceTranscript: String? = nil
 
   var isImage: Bool { mime.hasPrefix("image/") }
 

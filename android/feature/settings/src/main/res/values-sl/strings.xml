@@ -67,6 +67,8 @@
     <string name="settings_sessions_composer_header">Urejevalnik sporočil</string>
     <string name="settings_sessions_return_key_sends">Pošlji s tipko Enter</string>
     <string name="settings_sessions_dictation">Narekovanje</string>
+    <string name="settings_sessions_send_voice_as_audio">Pošlji glas kot zvočni posnetek</string>
+    <string name="settings_sessions_audio_footer">Združljivi modeli slišijo vaš posnetek. Za urejanje besedila pred pošiljanjem ustavite snemanje.</string>
     <string name="settings_sessions_transcript_header">Prepis</string>
     <string name="settings_sessions_verbosity">Podrobnost</string>
     <string name="settings_sessions_verbosity_low">Nizka</string>

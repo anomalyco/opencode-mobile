@@ -190,10 +190,15 @@ nonisolated extension OpenCodeClient {
       server: server
     )
     let payload: DataPayload<[ModelInfoPayload]> = try await request(path: "/api/model", query: query, timeout: timeout, server: server)
-    let models = payload.data
-      .filter { $0.enabled && $0.status == "active" }
-      .map(\.model)
-    let defaultModel = await defaultPayload?.data.map(\.model)
+    let active = payload.data.filter { $0.enabled && $0.status == "active" }
+    var version = await OpenCodeReadCache.shared.serverVersion(server.persistenceID)
+    if version == nil, active.contains(where: { $0.capabilities?.input?.contains("audio") == true }),
+       let info: ServerInfoPayload = try? await request(path: "/api/info", timeout: 3, retry: .once, server: server) {
+      version = info.version
+      await OpenCodeReadCache.shared.storeServerVersion(info.version, for: server.persistenceID)
+    }
+    let models = active.map { $0.model(on: version) }
+    let defaultModel = await defaultPayload?.data?.model(on: version)
     // An unread config (a cold location's boot timing out) names no model:
     // taking the server's default for it would put its newest model ahead
     // of the person's own picks. A configured model is still that default.

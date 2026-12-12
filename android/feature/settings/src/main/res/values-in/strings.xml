@@ -64,6 +64,8 @@
     <string name="settings_sessions_composer_header">Kolom pesan</string>
     <string name="settings_sessions_return_key_sends">Tombol Enter untuk mengirim</string>
     <string name="settings_sessions_dictation">Dikte</string>
+    <string name="settings_sessions_send_voice_as_audio">Kirim Suara sebagai Audio</string>
+    <string name="settings_sessions_audio_footer">Model yang kompatibel mendengar rekaman Anda. Untuk mengedit teks, hentikan rekaman sebelum mengirim.</string>
     <string name="settings_sessions_transcript_header">Transkrip</string>
     <string name="settings_sessions_verbosity">Tingkat detail</string>
     <string name="settings_sessions_verbosity_low">Rendah</string>

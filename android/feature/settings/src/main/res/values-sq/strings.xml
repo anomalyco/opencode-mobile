@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Shkrimi i mesazheve</string>
     <string name="settings_sessions_return_key_sends">Tasti Enter dërgon</string>
     <string name="settings_sessions_dictation">Diktimi</string>
+    <string name="settings_sessions_send_voice_as_audio">Dërgo zërin si audio</string>
+    <string name="settings_sessions_audio_footer">Modelet e përputhshme e dëgjojnë regjistrimin tuaj. Për të redaktuar tekstin, ndaloni regjistrimin para dërgimit.</string>
     <string name="settings_sessions_transcript_header">Transkripti</string>
     <string name="settings_sessions_verbosity">Niveli i detajeve</string>
     <string name="settings_sessions_verbosity_low">I ulët</string>

@@ -1102,7 +1102,7 @@ private nonisolated final class ComposerPersistenceWriter: Sendable {
       id: record.id, data: data, mime: record.mime, name: record.name,
       mediaHash: record.mediaHash, byteCount: record.byteCount,
       pastedText: pastedText, pasted: record.pasted, videoDuration: record.videoDuration,
-      localVideoAssetIdentifier: record.localVideoAssetIdentifier
+      localVideoAssetIdentifier: record.localVideoAssetIdentifier, voiceTranscript: record.voiceTranscript
     )
   }
 

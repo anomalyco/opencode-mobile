@@ -66,6 +66,8 @@
     <string name="settings_sessions_composer_header">Zone de saisie</string>
     <string name="settings_sessions_return_key_sends">Envoyer avec la touche Entrée</string>
     <string name="settings_sessions_dictation">Dictée</string>
+    <string name="settings_sessions_send_voice_as_audio">Envoyer la voix en audio</string>
+    <string name="settings_sessions_audio_footer">Les modèles compatibles entendent votre enregistrement. Pour modifier le texte, arrêtez l’enregistrement avant l’envoi.</string>
     <string name="settings_sessions_transcript_header">Transcription</string>
     <string name="settings_sessions_verbosity">Niveau de détail</string>
     <string name="settings_sessions_verbosity_low">Faible</string>

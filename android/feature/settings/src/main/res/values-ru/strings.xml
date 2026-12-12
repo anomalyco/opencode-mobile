@@ -67,6 +67,8 @@
     <string name="settings_sessions_composer_header">Поле ввода</string>
     <string name="settings_sessions_return_key_sends">Отправка клавишей Enter</string>
     <string name="settings_sessions_dictation">Диктовка</string>
+    <string name="settings_sessions_send_voice_as_audio">Отправлять голос как аудио</string>
+    <string name="settings_sessions_audio_footer">Совместимые модели слышат вашу запись. Чтобы отредактировать текст, остановите запись перед отправкой.</string>
     <string name="settings_sessions_transcript_header">Переписка</string>
     <string name="settings_sessions_verbosity">Подробность</string>
     <string name="settings_sessions_verbosity_low">Низкая</string>

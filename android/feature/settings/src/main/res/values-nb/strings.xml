@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Skrivefelt</string>
     <string name="settings_sessions_return_key_sends">Enter-tasten sender</string>
     <string name="settings_sessions_dictation">Diktering</string>
+    <string name="settings_sessions_send_voice_as_audio">Send tale som lyd</string>
+    <string name="settings_sessions_audio_footer">Kompatible modeller hører opptaket ditt. Stopp opptaket før du sender hvis du heller vil redigere teksten.</string>
     <string name="settings_sessions_transcript_header">Samtalelogg</string>
     <string name="settings_sessions_verbosity">Detaljnivå</string>
     <string name="settings_sessions_verbosity_low">Lavt</string>

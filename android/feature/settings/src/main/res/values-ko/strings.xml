@@ -64,6 +64,8 @@
     <string name="settings_sessions_composer_header">입력창</string>
     <string name="settings_sessions_return_key_sends">엔터 키로 보내기</string>
     <string name="settings_sessions_dictation">음성 입력</string>
+    <string name="settings_sessions_send_voice_as_audio">목소리를 오디오로 보내기</string>
+    <string name="settings_sessions_audio_footer">지원하는 모델은 녹음한 음성을 듣습니다. 텍스트를 편집하려면 보내기 전에 녹음을 중지하세요.</string>
     <string name="settings_sessions_transcript_header">대화 기록</string>
     <string name="settings_sessions_verbosity">상세 수준</string>
     <string name="settings_sessions_verbosity_low">낮음</string>

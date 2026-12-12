@@ -66,6 +66,8 @@
     <string name="settings_sessions_composer_header">Redactor</string>
     <string name="settings_sessions_return_key_sends">Envia amb la tecla de retorn</string>
     <string name="settings_sessions_dictation">Dictat</string>
+    <string name="settings_sessions_send_voice_as_audio">Envia la veu com a àudio</string>
+    <string name="settings_sessions_audio_footer">Els models compatibles senten la gravació. Per editar el text, atura la gravació abans d’enviar-la.</string>
     <string name="settings_sessions_transcript_header">Transcripció</string>
     <string name="settings_sessions_verbosity">Nivell de detall</string>
     <string name="settings_sessions_verbosity_low">Baix</string>

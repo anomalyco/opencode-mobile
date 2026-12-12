@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Meddelandefält</string>
     <string name="settings_sessions_return_key_sends">Skicka med returtangenten</string>
     <string name="settings_sessions_dictation">Diktering</string>
+    <string name="settings_sessions_send_voice_as_audio">Skicka tal som ljud</string>
+    <string name="settings_sessions_audio_footer">Kompatibla modeller hör din inspelning. Stoppa inspelningen innan du skickar om du vill redigera texten i stället.</string>
     <string name="settings_sessions_transcript_header">Transkription</string>
     <string name="settings_sessions_verbosity">Detaljnivå</string>
     <string name="settings_sessions_verbosity_low">Låg</string>

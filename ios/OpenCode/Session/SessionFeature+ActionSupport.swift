@@ -38,7 +38,7 @@ extension SessionFeature.Action.AllCasePaths {
   var dictationUpdated: AnyCasePath<SessionFeature.Action, (String, recording: Int)> {
     dictation.updated
   }
-  var dictationStopped: AnyCasePath<SessionFeature.Action, (errorMessage: String?, recording: Int)> {
+  var dictationStopped: AnyCasePath<SessionFeature.Action, (errorMessage: String?, recording: Int, audio: Data?)> {
     dictation.stopped
   }
   var requestsAutoRetry: AnyCasePath<SessionFeature.Action, Void> {

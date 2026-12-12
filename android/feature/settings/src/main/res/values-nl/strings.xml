@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Berichtinvoer</string>
     <string name="settings_sessions_return_key_sends">Verzenden met Enter</string>
     <string name="settings_sessions_dictation">Dicteren</string>
+    <string name="settings_sessions_send_voice_as_audio">Spraak als audio versturen</string>
+    <string name="settings_sessions_audio_footer">Compatibele modellen horen je opname. Stop de opname vóór het versturen om de tekst te bewerken.</string>
     <string name="settings_sessions_transcript_header">Transcriptie</string>
     <string name="settings_sessions_verbosity">Detailniveau</string>
     <string name="settings_sessions_verbosity_low">Laag</string>

@@ -18,7 +18,7 @@ nonisolated struct DictationClient: Sendable {
   /// actor, behind whatever the press redraws). Returns the press's token,
   /// which `start`, `stop` and `cancel` name, so a late call for one press
   /// never reaches another.
-  var begin: @Sendable () -> Int = { 0 }
+  var begin: @Sendable (DictationInput) -> Int = { _ in 0 }
   /// Adopts `press`'s recording and streams the transcript so far: finalized
   /// text plus the current volatile tail. Each element replaces the previous.
   /// Cancelling the stream's reader stops capture, like `stop`.
@@ -81,7 +81,7 @@ nonisolated extension DictationClient: DependencyKey {
       return Self(
         prepare: {},
         // The scripted mic is live from the touch, as the live client's is.
-        begin: {
+        begin: { _ in
           DictationLatency.mark("client_start")
           DictationLatency.mark("mic_live")
           return 0
@@ -136,7 +136,7 @@ nonisolated extension DictationClient: DependencyKey {
     let live = LiveDictation(engine: .live(audio: audio))
     return Self(
       prepare: { await live.prepare() },
-      begin: { live.begin() },
+      begin: { live.begin(input: $0) },
       start: { try await live.start($0) },
       stop: { await live.stop($0) },
       cancel: { await live.cancel($0) },
@@ -455,6 +455,45 @@ private actor SpeechSetup {
   }
 }
 
+/// The analyzer already receives mono PCM16. Reserve the WAV header up front
+/// so finishing a long press never copies its entire recording on the UI thread.
+nonisolated private struct VoicePromptAudio {
+  var bytes = Data(count: 44)
+  var rate: UInt32 = 0
+
+  mutating func append(_ pcm: AVAudioPCMBuffer) -> Bool {
+    let size = Int(pcm.frameLength) * 2
+    guard let samples = pcm.int16ChannelData?[0], pcm.format.channelCount == 1,
+          let hz = UInt32(exactly: pcm.format.sampleRate), hz > 0, hz <= UInt32.max / 2,
+          rate == 0 || rate == hz, bytes.count + size <= AttachmentFileType.maxInlineBytes else { return false }
+    rate = hz
+    bytes.append(UnsafeRawBufferPointer(start: samples, count: size).bindMemory(to: UInt8.self))
+    return true
+  }
+
+  mutating func finish() -> Data? {
+    guard bytes.count > 44 else { return nil }
+    let size = UInt32(bytes.count - 44)
+    var header = Data("RIFF".utf8)
+    func write<T: FixedWidthInteger>(_ value: T) {
+      withUnsafeBytes(of: value.littleEndian) { header.append(contentsOf: $0) }
+    }
+    write(size + 36)
+    header.append(contentsOf: "WAVEfmt ".utf8)
+    write(UInt32(16))
+    write(UInt16(1)) // PCM
+    write(UInt16(1)) // mono
+    write(rate)
+    write(rate * 2)
+    write(UInt16(2))
+    write(UInt16(16))
+    header.append(contentsOf: "data".utf8)
+    write(size)
+    bytes.replaceSubrange(0..<44, with: header)
+    return bytes
+  }
+}
+
 /// Microphone audio on its way to the speech analyzer. The mic starts before
 /// the model is ready, so buffers wait here (copied, bounded) until
 /// `connect`; from then on each is converted and handed straight on. Used
@@ -467,20 +506,44 @@ nonisolated final class DictationInput: Sendable {
     var builder: AsyncStream<AnalyzerInput>.Continuation?
     var ended = false
     var discarded = false
+    var audio: VoicePromptAudio?
+
+    mutating func feed(_ buffer: AVAudioPCMBuffer, converter: BufferConverter, builder: AsyncStream<AnalyzerInput>.Continuation) {
+      guard let converted = converter.convert(buffer) else {
+        audio = nil
+        return
+      }
+      if audio?.append(converted) == false { audio = nil }
+      builder.yield(AnalyzerInput(buffer: converted))
+    }
   }
 
   /// About two minutes at 48 kHz bounds what waits for a model that never loads.
   private static let maxPendingFrames: AVAudioFramePosition = 48_000 * 120
-  private let state = Mutex(State())
+  private let state: Mutex<State>
+
+  init(capturesAudio: Bool = false) {
+    state = Mutex(State(audio: capturesAudio ? VoicePromptAudio() : nil))
+  }
+
+  func takeAudio() -> Data? {
+    state.withLock { state in
+      defer { state.audio = nil }
+      guard state.ended, !state.discarded else { return nil }
+      return state.audio?.finish()
+    }
+  }
 
   func append(_ buffer: AVAudioPCMBuffer) {
     state.withLock { state in
       guard !state.ended else { return }
       if let converter = state.converter, let builder = state.builder {
-        if let converted = converter.convert(buffer) { builder.yield(AnalyzerInput(buffer: converted)) }
+        state.feed(buffer, converter: converter, builder: builder)
       } else if state.pendingFrames < Self.maxPendingFrames, let copy = buffer.copied() {
         state.pending.append(copy)
         state.pendingFrames += AVAudioFramePosition(buffer.frameLength)
+      } else {
+        state.audio = nil
       }
     }
   }
@@ -490,7 +553,7 @@ nonisolated final class DictationInput: Sendable {
     state.withLock { state in
       guard !state.discarded else { return builder.finish() }
       for buffer in state.pending {
-        if let converted = converter.convert(buffer) { builder.yield(AnalyzerInput(buffer: converted)) }
+        state.feed(buffer, converter: converter, builder: builder)
       }
       state.pending = []
       state.pendingFrames = 0
@@ -514,6 +577,7 @@ nonisolated final class DictationInput: Sendable {
       state.pending = []
       state.pendingFrames = 0
       state.discarded = true
+      state.audio = nil
       state.ended = true
       state.builder?.finish()
     }
@@ -801,7 +865,7 @@ struct DictationFeature {
     case stopRequested
     case ready
     case updated(String, recording: Int = 0)
-    case stopped(errorMessage: String?, recording: Int = 0)
+    case stopped(errorMessage: String?, recording: Int = 0, audio: Data? = nil)
   }
 
   nonisolated enum CancelID: Hashable, Sendable {
@@ -879,6 +943,7 @@ struct DictationFeature {
   static func start(
     _ state: inout State,
     draft: String,
+    capturesAudio: Bool = false,
     dictation: DictationClient
   ) -> Effect<Action> {
     state.error = nil
@@ -890,7 +955,8 @@ struct DictationFeature {
     let recording = state.recording
     // The mic starts now, from the touch: the effect below runs on the main
     // actor, after the press's redraw, and only adopts the press's recording.
-    let press = dictation.begin()
+    let input = DictationInput(capturesAudio: capturesAudio)
+    let press = dictation.begin(input)
     state.press = press
     return .run { send in
       DictationLatency.mark("effect_start")
@@ -907,7 +973,7 @@ struct DictationFeature {
       for try await transcript in transcripts {
         await send(.updated(transcript, recording: recording))
       }
-      await send(.stopped(errorMessage: nil, recording: recording))
+      await send(.stopped(errorMessage: nil, recording: recording, audio: input.takeAudio()))
     } catch: { error, send in
       await send(.stopped(errorMessage: error is CancellationError ? nil : error.localizedDescription, recording: recording))
     }

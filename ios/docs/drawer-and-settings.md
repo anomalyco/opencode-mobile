@@ -945,7 +945,9 @@ window and every path below is off there (`SceneWindows.isSupported`,
     computer paired) or a restored unsent draft's folder still wins. The footer names the
     folder once known.
   - **Composer:** **Return Key Sends** (`@Shared(.returnKeySends)`, off by default, footer
-    `“⌘↩︎ always sends.”`). Return inserts a new line unless enabled. **Default Agent**
+    `“⌘↩︎ always sends.”`). Return inserts a new line unless enabled. **Send Voice as Audio**
+    (`@Shared(.sendVoiceAsAudio)`, off by default per device) sends the recording to
+    compatible models on a direct [dictation](composer.md#dictation) send. **Default Agent**
     follows while Agent Selection is on.
   - Graduated experiments join the section for where they act; a new area gets a section
     here before it gets its own page.

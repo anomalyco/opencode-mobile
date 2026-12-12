@@ -36,6 +36,7 @@ object SharedKeys {
      * On a hardware keyboard, Ctrl/Cmd-Enter always sends and Shift-Enter always inserts a new line.
      */
     val returnKeySends = SharedKey.appStorage("return-key-sends", false)
+    val sendVoiceAsAudio = SharedKey.appStorage("send-voice-as-audio", false)
 
     /** Settings › Sessions › Show Thinking: the transcript shows the model's thoughts. Off by default. */
     val showThinking = SharedKey.appStorage("show-thinking", false)

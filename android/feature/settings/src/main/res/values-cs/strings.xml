@@ -67,6 +67,8 @@
     <string name="settings_sessions_composer_header">Editor zpráv</string>
     <string name="settings_sessions_return_key_sends">Odesílat klávesou Enter</string>
     <string name="settings_sessions_dictation">Diktování</string>
+    <string name="settings_sessions_send_voice_as_audio">Posílat hlas jako zvuk</string>
+    <string name="settings_sessions_audio_footer">Kompatibilní modely uslyší vaši nahrávku. Chcete-li upravit text, zastavte nahrávání před odesláním.</string>
     <string name="settings_sessions_transcript_header">Přepis</string>
     <string name="settings_sessions_verbosity">Podrobnost</string>
     <string name="settings_sessions_verbosity_low">Nízká</string>

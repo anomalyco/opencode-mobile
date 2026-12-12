@@ -66,6 +66,8 @@
     <string name="settings_sessions_composer_header">Ziņas ievade</string>
     <string name="settings_sessions_return_key_sends">Sūtīt ar Enter</string>
     <string name="settings_sessions_dictation">Diktēšana</string>
+    <string name="settings_sessions_send_voice_as_audio">Sūtīt balsi kā audioierakstu</string>
+    <string name="settings_sessions_audio_footer">Saderīgie modeļi dzird jūsu ierakstu. Lai rediģētu tekstu, pirms sūtīšanas apturiet ierakstīšanu.</string>
     <string name="settings_sessions_transcript_header">Sarunas pieraksts</string>
     <string name="settings_sessions_verbosity">Detalizācija</string>
     <string name="settings_sessions_verbosity_low">Zema</string>

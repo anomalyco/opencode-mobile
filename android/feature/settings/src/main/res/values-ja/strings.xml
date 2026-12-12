@@ -64,6 +64,8 @@
     <string name="settings_sessions_composer_header">入力欄</string>
     <string name="settings_sessions_return_key_sends">改行キーで送信</string>
     <string name="settings_sessions_dictation">音声入力</string>
+    <string name="settings_sessions_send_voice_as_audio">音声を音声データとして送信</string>
+    <string name="settings_sessions_audio_footer">対応モデルには録音した音声が届きます。テキストを編集するには、送信前に録音を停止してください。</string>
     <string name="settings_sessions_transcript_header">会話履歴</string>
     <string name="settings_sessions_verbosity">詳細度</string>
     <string name="settings_sessions_verbosity_low">低</string>

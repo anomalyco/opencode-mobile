@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">কম্পোজার</string>
     <string name="settings_sessions_return_key_sends">রিটার্ন কী দিয়ে পাঠান</string>
     <string name="settings_sessions_dictation">শ্রুতিলিখন</string>
+    <string name="settings_sessions_send_voice_as_audio">কণ্ঠস্বর অডিও হিসেবে পাঠান</string>
+    <string name="settings_sessions_audio_footer">সমর্থিত মডেলগুলো আপনার রেকর্ডিং শোনে। লেখা সম্পাদনা করতে পাঠানোর আগে রেকর্ডিং থামান।</string>
     <string name="settings_sessions_transcript_header">ট্রান্সক্রিপ্ট</string>
     <string name="settings_sessions_verbosity">বিবরণের মাত্রা</string>
     <string name="settings_sessions_verbosity_low">কম</string>

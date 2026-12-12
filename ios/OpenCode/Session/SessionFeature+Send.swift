@@ -261,6 +261,7 @@ extension SessionFeature {
     delivery: OpenCodeDelivery,
     isDeferred: Bool = false,
     keepsDictation: Bool = false,
+    voice: OpenCodeOutgoingAttachment? = nil,
     in state: inout State
   ) -> Effect<Action> {
     state.dictationSendPending = false
@@ -280,9 +281,19 @@ extension SessionFeature {
     // A shared location rides at the top of the text, where the agent
     // reads it and the transcript turns it into a card.
     let text = state.pendingLocation?.prompt(with: typed) ?? typed
-    let attachments = state.pendingAttachments
+    // Check again after finalization or waiting for an upload. A model
+    // switch or an edit while waiting falls back to the displayed words.
+    var attachments = state.pendingAttachments
+    if voice != nil || attachments.contains(where: { $0.voiceTranscript != nil }) {
+      let recording = voice ?? attachments.first { $0.voiceTranscript != nil }
+      attachments.removeAll { $0.voiceTranscript != nil }
+      if isDeferred, state.sendVoiceAsAudio, state.currentModelReads("audio"),
+         let recording, let suffix = recording.voiceTranscript, suffix.isEmpty || typed.hasSuffix(suffix) {
+        attachments.append(recording)
+      }
+    }
     let files = state.pendingFiles
-    guard state.hasPromptContent else {
+    guard !text.isEmpty || !attachments.isEmpty || !files.isEmpty else {
       forgetSharedSend(&state)
       return .none
     }
@@ -300,6 +311,7 @@ extension SessionFeature {
     if files.contains(where: \.isUploading) {
       // The message goes as soon as the last upload lands.
       if !isDeferred { haptics.play(.tap) }
+      if attachments != state.pendingAttachments { state.pendingAttachments = attachments }
       state.sendAfterUploads = delivery
       return .none
     }

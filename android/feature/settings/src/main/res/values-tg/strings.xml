@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Майдони паём</string>
     <string name="settings_sessions_return_key_sends">Фиристодан бо тугмаи Return</string>
     <string name="settings_sessions_dictation">Дикта</string>
+    <string name="settings_sessions_send_voice_as_audio">Фиристодани овоз ҳамчун аудио</string>
+    <string name="settings_sessions_audio_footer">Моделҳои мувофиқ сабти шуморо мешунаванд. Барои таҳрири матн сабтро пеш аз фиристодан қатъ кунед.</string>
     <string name="settings_sessions_transcript_header">Матни суҳбат</string>
     <string name="settings_sessions_verbosity">Сатҳи тафсилот</string>
     <string name="settings_sessions_verbosity_low">Паст</string>

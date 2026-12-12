@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Հաղորդագրության խմբագրիչ</string>
     <string name="settings_sessions_return_key_sends">Ուղարկել Return ստեղնով</string>
     <string name="settings_sessions_dictation">Թելադրում</string>
+    <string name="settings_sessions_send_voice_as_audio">Ուղարկել ձայնը որպես աուդիո</string>
+    <string name="settings_sessions_audio_footer">Համատեղելի մոդելները լսում են ձեր ձայնագրությունը։ Տեքստը խմբագրելու համար ուղարկելուց առաջ դադարեցրեք ձայնագրումը։</string>
     <string name="settings_sessions_transcript_header">Սղագրություն</string>
     <string name="settings_sessions_verbosity">Մանրամասնություն</string>
     <string name="settings_sessions_verbosity_low">Ցածր</string>

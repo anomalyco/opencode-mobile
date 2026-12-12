@@ -65,6 +65,8 @@
     <string name="settings_sessions_composer_header">Поле за пораки</string>
     <string name="settings_sessions_return_key_sends">Испраќај со Enter</string>
     <string name="settings_sessions_dictation">Диктирање</string>
+    <string name="settings_sessions_send_voice_as_audio">Испрати го гласот како аудио</string>
+    <string name="settings_sessions_audio_footer">Компатибилните модели ја слушаат вашата снимка. За да го уредите текстот, запрете го снимањето пред испраќање.</string>
     <string name="settings_sessions_transcript_header">Транскрипт</string>
     <string name="settings_sessions_verbosity">Деталност</string>
     <string name="settings_sessions_verbosity_low">Ниска</string>

@@ -11,7 +11,7 @@ actor LiveDictation {
   /// recording; a newer press has a new one. Touched only on the actor.
   private final class Recording: @unchecked Sendable {
     let press: Int
-    let input = DictationInput()
+    let input: DictationInput
     let output: AsyncThrowingStream<String, Error>.Continuation
     let sessionToken: Int
     var capture: DictationCapture?
@@ -26,8 +26,9 @@ actor LiveDictation {
     /// Its stream has finished: nothing left to discard.
     var delivered = false
 
-    init(press: Int, output: AsyncThrowingStream<String, Error>.Continuation, sessionToken: Int) {
+    init(press: Int, input: DictationInput, output: AsyncThrowingStream<String, Error>.Continuation, sessionToken: Int) {
       self.press = press
+      self.input = input
       self.output = output
       self.sessionToken = sessionToken
     }
@@ -115,14 +116,14 @@ actor LiveDictation {
 
   /// A new press: its recording starts now, off the main actor, and
   /// `start` adopts it. Returns the press's token.
-  nonisolated func begin() -> Int {
+  nonisolated func begin(input: DictationInput = DictationInput()) -> Int {
     let owner = engine.sessionOwner()
     return presses.withLock { presses in
       presses.last += 1
       let press = presses.last
       presses.newest = press
       presses.sessionOwner[press] = owner
-      presses.begun[press] = Task { try await self.record(press) }
+      presses.begun[press] = Task { try await self.record(press, input: input) }
       presses.prune()
       return press
     }
@@ -161,7 +162,7 @@ actor LiveDictation {
     isLive(press) && presses.withLock { $0.sessionOwner[press] } == engine.sessionOwner()
   }
 
-  private func record(_ press: Int) async throws -> AsyncThrowingStream<String, Error> {
+  private func record(_ press: Int, input: DictationInput) async throws -> AsyncThrowingStream<String, Error> {
     DictationLatency.mark("client_start")
     guard isLive(press) else { throw CancellationError() }
     // A recording still running finishes on its own; the press doesn't wait.
@@ -178,7 +179,7 @@ actor LiveDictation {
     guard mayClaimSession(press) else { throw CancellationError() }
 
     let (transcripts, output) = AsyncThrowingStream<String, Error>.makeStream()
-    let recording = Recording(press: press, output: output, sessionToken: engine.claimSession())
+    let recording = Recording(press: press, input: input, output: output, sessionToken: engine.claimSession())
     guard isLive(press) else {
       // Releases the session only while this press still owns it.
       release(recording)

@@ -64,6 +64,8 @@
     <string name="settings_sessions_composer_header">輸入區</string>
     <string name="settings_sessions_return_key_sends">按換行鍵傳送</string>
     <string name="settings_sessions_dictation">聽寫</string>
+    <string name="settings_sessions_send_voice_as_audio">以音訊形式傳送語音</string>
+    <string name="settings_sessions_audio_footer">支援音訊的模型會聽到你的錄音。若要編輯文字，請在傳送前停止錄音。</string>
     <string name="settings_sessions_transcript_header">對話紀錄</string>
     <string name="settings_sessions_verbosity">詳細程度</string>
     <string name="settings_sessions_verbosity_low">低</string>

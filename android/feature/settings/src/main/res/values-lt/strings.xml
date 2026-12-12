@@ -67,6 +67,8 @@
     <string name="settings_sessions_composer_header">Rašymo laukas</string>
     <string name="settings_sessions_return_key_sends">Siųsti įvesties klavišu</string>
     <string name="settings_sessions_dictation">Diktavimas</string>
+    <string name="settings_sessions_send_voice_as_audio">Siųsti balsą kaip garso įrašą</string>
+    <string name="settings_sessions_audio_footer">Suderinami modeliai girdi jūsų įrašą. Jei norite redaguoti tekstą, prieš siųsdami sustabdykite įrašymą.</string>
     <string name="settings_sessions_transcript_header">Pokalbio išrašas</string>
     <string name="settings_sessions_verbosity">Išsamumas</string>
     <string name="settings_sessions_verbosity_low">Žemas</string>
