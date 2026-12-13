@@ -203,7 +203,57 @@ extension SessionView {
     )
   }
 
+  @ViewBuilder
   private func pendingFileChip(_ file: ComposerFileAttachment) -> some View {
+    if let poster = file.poster, ComposerPhotoViewer.isVisualFile(file), !file.isFailed {
+      pendingVideoTile(file, poster: poster)
+    } else {
+      pendingFileCard(file)
+    }
+  }
+
+  /// A Photos video, drawn like a photo tile with its duration badge (as a
+  /// grid video's still was) while its movie uploads. A failed upload falls
+  /// back to the file card, which says why and retries.
+  private func pendingVideoTile(_ file: ComposerFileAttachment, poster: Data) -> some View {
+    let mediaID = ComposerPhotoViewer.mediaID(file.id)
+    let viewing = ComposerPhotoViewer.isShowing(file.id)
+    let duration = file.videoDuration.map(LibraryPhoto.formatDuration)
+    return removableAttachment(
+      label: file.isUploading ? "Cancel upload of \(file.name)" : "Remove \(file.name)",
+      identifier: "remove-pending-file-\(file.name)",
+      viewing: viewing,
+      onRemove: { _ = store.send(.fileRemoved(file.id)) }
+    ) {
+      Button {
+        presentComposerPhoto(file.id)
+      } label: {
+        GrowingAttachmentImage(id: file.id.uuidString, data: poster, height: attachmentRowHeight)
+          .overlay(alignment: .bottomLeading) {
+            if let duration { VideoDurationBadge(duration: duration) }
+          }
+          .overlay {
+            if file.isUploading {
+              ProgressView(value: file.progress)
+                .progressViewStyle(.circular)
+                .tint(.white)
+                .accessibilityHidden(true)
+            }
+          }
+          .clipShape(.rect(cornerRadius: attachmentRadius, style: .continuous))
+          .mediaZoomSource(id: mediaID, cornerRadius: attachmentRadius)
+          .contentShape(.rect)
+      }
+      .buttonStyle(ComposerPhotoViewer.TileButtonStyle())
+      .opacity(viewing ? 0 : 1) // tap-target: ok shows full screen meanwhile; its remove button hides from VoiceOver too
+      .accessibilityLabel("Video attachment \(file.name)")
+      .accessibilityValue(file.isUploading ? "\(duration ?? ""), uploading, \(ComposerFileChip.percent(file.progress))" : duration ?? "")
+      .accessibilityHint("Opens the video full screen")
+      .accessibilityIdentifier("pending-file-\(file.name)")
+    }
+  }
+
+  private func pendingFileCard(_ file: ComposerFileAttachment) -> some View {
     removableAttachment(
       label: file.isUploading ? "Cancel upload of \(file.name)" : "Remove \(file.name)",
       identifier: "remove-pending-file-\(file.name)",
@@ -327,7 +377,7 @@ extension SessionView {
       viewerStore,
       reducesMotion: reducedMotion,
       flightAccessories: { [store] mediaID in
-        ComposerPhotoViewer.flightAccessories(mediaID: mediaID, attachments: store.pendingAttachments)
+        ComposerPhotoViewer.flightAccessories(mediaID: mediaID, attachments: store.pendingAttachments, files: store.pendingFiles)
       },
       onDismiss: {
         guard restoresFocus, sameComposer(since: identity), !store.hasPendingRequests else { return }

@@ -7,6 +7,10 @@ nonisolated struct ComposerStagedFile: Equatable, Identifiable, Sendable {
   var mime: String
   var size: Int64
   var url: URL
+  /// A video picked from Photos: a frame (JPEG) and its length, so its
+  /// composer tile shows the clip like a photo (`ComposerMoviePoster`).
+  var poster: Data? = nil
+  var videoDuration: TimeInterval? = nil
 
   init(id: UUID, name: String, mime: String? = nil, size: Int64, url: URL) {
     self.id = id

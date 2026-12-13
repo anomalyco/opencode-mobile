@@ -1,3 +1,4 @@
+import AVFoundation
 import CoreTransferable
 import PhotosUI
 import SwiftUI
@@ -26,6 +27,30 @@ struct ComposerMovieFile: Transferable {
     FileRepresentation(importedContentType: .movie) { received in
       Self(staged: try ComposerFileStaging.stage(received.file))
     }
+  }
+}
+
+/// A Photos video's tile: its first frame, as Photos shows it, and its
+/// length, read from the staged movie, so a video from the grid, the hold's
+/// strip or All Photos looks like a photo with a duration badge while the
+/// movie itself uploads.
+nonisolated enum ComposerMoviePoster {
+  /// Room to aspect-fill the 76 pt tile at 3×.
+  static let maxPixels: CGFloat = 480
+
+  @concurrent
+  static func adding(to file: ComposerStagedFile) async -> ComposerStagedFile {
+    let asset = AVURLAsset(url: file.url)
+    let generator = AVAssetImageGenerator(asset: asset)
+    generator.appliesPreferredTrackTransform = true
+    generator.maximumSize = CGSize(width: maxPixels, height: maxPixels)
+    var file = file
+    let frame = try? await generator.image(at: .zero).image
+    file.poster = frame.flatMap { UIImage(cgImage: $0).jpegData(compressionQuality: 0.8) }
+    let seconds = (try? await asset.load(.duration)).map(CMTimeGetSeconds)
+    file.videoDuration = seconds.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
+    if file.poster == nil { file.videoDuration = nil }
+    return file
   }
 }
 
@@ -75,9 +100,10 @@ final class ComposerFileImporter {
     case let .photosPickerItem(item, id):
       guard var staged = try? await item.loadTransferable(type: ComposerMovieFile.self)?.staged else { return nil }
       staged.id = id
-      return staged
+      return await ComposerMoviePoster.adding(to: staged)
     case let .libraryVideo(export, id):
-      return await stage(libraryVideo: export, id: id)
+      guard let staged = await stage(libraryVideo: export, id: id) else { return nil }
+      return await ComposerMoviePoster.adding(to: staged)
     }
   }
 

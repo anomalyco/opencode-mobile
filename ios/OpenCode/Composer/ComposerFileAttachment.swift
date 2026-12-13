@@ -134,6 +134,10 @@ nonisolated struct ComposerFileAttachment: Equatable, Identifiable, Sendable {
   var size: Int64
   var localURL: URL
   var status: Status
+  /// A Photos video's frame and length: it shows as a photo tile with a
+  /// duration badge rather than a file card (`ComposerMoviePoster`).
+  var poster: Data?
+  var videoDuration: TimeInterval?
 
   init(_ file: ComposerStagedFile, status: Status = .uploading(sent: 0)) {
     id = file.id
@@ -142,6 +146,8 @@ nonisolated struct ComposerFileAttachment: Equatable, Identifiable, Sendable {
     size = file.size
     localURL = file.url
     self.status = status
+    poster = file.poster
+    videoDuration = file.videoDuration
   }
 
   /// A file already on the server, as a sent message references it.

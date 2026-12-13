@@ -504,7 +504,13 @@ extra attempts; the identity is observational only (network-resilience.md).
   a frame of it (#496): `PlusPhotoLibrary.imports` routes it to `ComposerFileSource.libraryVideo`,
   `PhotoLibraryClient.videoFile` writes the movie as stored (`PHAssetResourceManager`, the edited
   cut if there is one, named after the original, downloaded from iCloud if need be) and it is
-  staged and lands as a file chip (+ shows the importer's spinner meanwhile; it doesn't fly).
+  staged (+ shows the importer's spinner meanwhile; it doesn't fly). It lands as a photo tile, not
+  a file card: its first frame and a `VideoDurationBadge`, read from the staged movie
+  (`ComposerMoviePoster`, `ComposerFileAttachment.poster`/`videoDuration`), with the system
+  spinner over it while it uploads; a tap opens it in `ComposerPhotoViewer` on that frame and
+  plays the staged movie. All Photos videos (`ComposerMovieFile`) get the same tile. A movie
+  with no readable frame, a failed upload, and a draft restored after relaunch keep the file
+  card.
   A server that can't take files (`supportsFileUploads`) is offered no videos in the grid or the
   hold's strip (`PlusPhotoLibrary.showsVideos`), as All Photos offers it only images. Drafts saved
   before this keep their poster thumbnail with its `VideoDurationBadge`

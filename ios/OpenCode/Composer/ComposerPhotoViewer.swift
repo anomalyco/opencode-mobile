@@ -40,8 +40,19 @@ enum ComposerPhotoViewer {
   /// their own size: they fade out as the photo flies up and back in as it
   /// flies home, while the tile itself stands aside.
   @MainActor
-  static func flightAccessories(mediaID: String, attachments: [OpenCodeOutgoingAttachment]) -> [MediaFlightAccessory] {
-    guard let id = attachmentID(mediaID: mediaID), let attachment = attachments.first(where: { $0.id == id }) else { return [] }
+  static func flightAccessories(
+    mediaID: String, attachments: [OpenCodeOutgoingAttachment], files: [ComposerFileAttachment] = []
+  ) -> [MediaFlightAccessory] {
+    guard let id = attachmentID(mediaID: mediaID) else { return [] }
+    // A Photos video's tile (`poster`) carries them as a photo's does.
+    let videoDuration: TimeInterval?
+    if let attachment = attachments.first(where: { $0.id == id }) {
+      videoDuration = attachment.videoDuration
+    } else if let file = files.first(where: { $0.id == id }), file.poster != nil {
+      videoDuration = file.videoDuration
+    } else {
+      return []
+    }
     let traits = UITraitCollection.current
     let typeSize = DynamicTypeSize(traits.preferredContentSizeCategory) ?? .large
     func render(_ view: some View) -> UIImage? {
@@ -53,7 +64,7 @@ enum ComposerPhotoViewer {
     if let image = render(RemoveBadge().frame(minWidth: 44, minHeight: 44)) {
       accessories.append(MediaFlightAccessory(image: image, corner: .topTrailing, offset: removeBadgeOffset))
     }
-    if let duration = attachment.videoDuration,
+    if let duration = videoDuration,
        let image = render(VideoDurationBadge(duration: LibraryPhoto.formatDuration(duration))) {
       accessories.append(MediaFlightAccessory(image: image, corner: .bottomLeading))
     }
@@ -98,7 +109,8 @@ enum ComposerPhotoViewer {
         page = .init(file: .init(reference: .init(path: ref.path), directory: directory), id: id)
       } else {
         guard let lease = ComposerMovieLease(file.localURL) else { continue }
-        page = .init(id: id, image: nil, label: file.name, name: file.name)
+        // A Photos video's frame shows until its movie is ready to play.
+        page = .init(id: id, image: file.poster.flatMap(UIImage.init(data:)), label: file.name, name: file.name)
         page.movieLease = lease
         page.videoURL = lease.url
       }
