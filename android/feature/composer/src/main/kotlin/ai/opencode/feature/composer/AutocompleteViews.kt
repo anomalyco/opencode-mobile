@@ -62,6 +62,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -229,6 +230,8 @@ private suspend fun revealRow(listState: LazyListState, index: Int) {
     }
 }
 
+private val descriptionWhitespace = Regex("""\s+""")
+
 @Composable
 private fun AutocompleteRow(
     item: AutocompleteItem,
@@ -239,14 +242,23 @@ private fun AutocompleteRow(
     val colors = OpenCodeTheme.colors
     val highlight = if (colors.isDark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.05f)
     val activatable = item.isSelectable && isActive
-    val label = item.accessibilityLabel
+    val description = remember(item.payload) {
+        val text = when (val payload = item.payload) {
+            is AutocompleteItem.Payload.Skill -> payload.skill.description
+            is AutocompleteItem.Payload.Agent -> payload.agent.description
+            else -> null
+        }
+        text?.trim()?.replace(descriptionWhitespace, " ")?.ifEmpty { null }
+    }
+    val label = description ?: item.label
+    val accessibilityLabel = item.accessibilityLabel
     Box(
         Modifier
             .fillMaxWidth()
             .height(ComposerAutocompleteTunables.rowHeight.dp)
             .background(if (isHighlighted) highlight else Color.Transparent, MaterialTheme.shapes.small)
             .clearAndSetSemantics {
-                contentDescription = label
+                this[SemanticsProperties.ContentDescription] = listOfNotNull(accessibilityLabel, description)
                 if (activatable) {
                     role = Role.Button
                     selected = isHighlighted
@@ -272,9 +284,9 @@ private fun AutocompleteRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             },
-            label = if (item.label.isEmpty()) null else ({
+            label = if (label.isEmpty()) null else ({
                 Text(
-                    item.label,
+                    label,
                     style = OpenCodeTextStyles.subheadline,
                     color = colors.secondaryText,
                     maxLines = 1,
