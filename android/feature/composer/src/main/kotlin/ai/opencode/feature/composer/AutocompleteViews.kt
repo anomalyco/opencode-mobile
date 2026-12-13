@@ -5,9 +5,11 @@ import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.motion.MotionTransition
 import ai.opencode.core.motion.MotionTunables
 import ai.opencode.core.motion.rememberReduceMotion
+import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeColors
 import ai.opencode.core.ui.OpenCodeTheme
+import ai.opencode.server.model.AgentFileReference
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
@@ -15,7 +17,9 @@ import androidx.compose.animation.core.snap
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,6 +32,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,6 +65,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -230,6 +236,25 @@ private suspend fun revealRow(listState: LazyListState, index: Int) {
     }
 }
 
+@Composable
+private fun MentionIcon(item: AutocompleteItem) {
+    val colors = OpenCodeTheme.colors
+    when (item.kind) {
+        AutocompleteItem.Kind.Skill -> Icon(painterResource(R.drawable.composer_mention_skill), null, tint = colors.text)
+        AutocompleteItem.Kind.Agent -> Icon(painterResource(R.drawable.composer_mention_agent), null, tint = colors.syntaxType)
+        AutocompleteItem.Kind.Session -> Icon(painterResource(R.drawable.composer_mention_session), null, tint = colors.text)
+        AutocompleteItem.Kind.File -> {
+            if (item.title.endsWith(".md", ignoreCase = true)) {
+                Icon(painterResource(R.drawable.composer_mention_markdown), null, tint = Color.Unspecified)
+            } else {
+                val symbol = remember(item.title) { AgentFileReference(item.title).symbolName }
+                OpenCodeIcon(symbol, contentDescription = null, size = 16.dp, tint = colors.syntaxNumber)
+            }
+        }
+        AutocompleteItem.Kind.Command, AutocompleteItem.Kind.Empty -> Unit
+    }
+}
+
 private val descriptionWhitespace = Regex("""\s+""")
 
 @Composable
@@ -252,7 +277,7 @@ private fun AutocompleteRow(
     }
     val label = description ?: item.label
     val accessibilityLabel = item.accessibilityLabel
-    Box(
+    Row(
         Modifier
             .fillMaxWidth()
             .height(ComposerAutocompleteTunables.rowHeight.dp)
@@ -266,9 +291,12 @@ private fun AutocompleteRow(
                 }
             }
             .clickable(enabled = activatable, interactionSource = null, indication = null, onClick = onSelect)
-            .testTag("autocomplete-row-${item.id}"),
-        contentAlignment = Alignment.CenterStart,
+            .testTag("autocomplete-row-${item.id}")
+            .padding(horizontal = ComposerAutocompleteTunables.rowInset.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        MentionIcon(item)
         val title = when (item.kind) {
             AutocompleteItem.Kind.Skill, AutocompleteItem.Kind.Agent -> item.draftToken
             else -> item.title
@@ -295,7 +323,6 @@ private fun AutocompleteRow(
                 )
             }),
             gap = 8.dp,
-            modifier = Modifier.padding(horizontal = ComposerAutocompleteTunables.rowInset.dp),
         )
     }
 }
@@ -310,11 +337,9 @@ private fun TitleAndLabel(
     title: @Composable () -> Unit,
     label: (@Composable () -> Unit)?,
     gap: androidx.compose.ui.unit.Dp,
-    modifier: Modifier = Modifier,
 ) {
     androidx.compose.ui.layout.Layout(
         contents = listOf(title, label ?: {}),
-        modifier = modifier,
     ) { (titles, labels), constraints ->
         val width = constraints.maxWidth
         val t = titles.first()
