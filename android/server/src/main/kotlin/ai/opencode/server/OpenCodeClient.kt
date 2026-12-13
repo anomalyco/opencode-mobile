@@ -4,6 +4,11 @@ import ai.opencode.core.dependencies.Clock
 import ai.opencode.core.dependencies.DependencyKey
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.server.live.MarkdownImageCache
+import ai.opencode.server.live.requestCreateTerminal
+import ai.opencode.server.live.requestListTerminals
+import ai.opencode.server.live.requestPersistentPty
+import ai.opencode.server.live.requestRemoveTerminal
+import ai.opencode.server.live.subscribeTerminal
 import ai.opencode.server.live.markdownImageCacheKey
 import ai.opencode.server.live.requestActiveSessionParents
 import ai.opencode.server.live.requestAgents
@@ -136,6 +141,7 @@ import ai.opencode.server.model.TranscriptionModel
 import ai.opencode.server.model.TranscriptionRequest
 import ai.opencode.server.model.TranscriptionSupport
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.serialization.json.JsonObject
 import java.io.File
 import ai.opencode.server.live.requestActivateCredential
@@ -351,6 +357,12 @@ data class OpenCodeClient(
      * (`PUT` or `DELETE /api/experimental/push/device/:deviceID/session/:sessionID`).
      */
     val setPushSessionMuted: suspend (server: OpenCodeServer, deviceID: String, sessionID: String, muted: Boolean) -> Unit,
+    val persistentPty: suspend (server: OpenCodeServer) -> Boolean,
+    val listTerminals: suspend (server: OpenCodeServer, sessionID: String) -> List<SessionTerminal>,
+    val createTerminal: suspend (server: OpenCodeServer, sessionID: String, directory: String, existing: List<SessionTerminal>) -> SessionTerminal,
+    val removeTerminal: suspend (server: OpenCodeServer, ptyID: String) -> Unit,
+    /** Snapshot and live output as an observer. Cancelling detaches without ending the shell. */
+    val connectTerminal: (server: OpenCodeServer, ptyID: String) -> Flow<TerminalEvent>,
     /** [homeAttention] split into approvals and questions; null reads [homeAttention] instead. */
     val homeAttentionBreakdown: (suspend (server: OpenCodeServer, roots: List<OpenCodeSession>, directories: List<String>) -> OpenCodeAttention)? = null,
     /** Every running background job on the server; null skips the read. */
@@ -468,12 +480,17 @@ data class OpenCodeClient(
             offersPush = ::requestOffersPush,
             mutedPushSessions = ::requestMutedPushSessions,
             setPushSessionMuted = ::requestSetPushSessionMuted,
+            persistentPty = ::requestPersistentPty,
+            listTerminals = ::requestListTerminals,
+            createTerminal = ::requestCreateTerminal,
+            removeTerminal = ::requestRemoveTerminal,
+            connectTerminal = ::subscribeTerminal,
         )
 
         /**
          * Inert: endpoints a test doesn't override throw `AssertionError`, except routine reads
-         * (context, capabilities, autocomplete, background moves, Markdown images), which default
-         * to inert values.
+         * (context, capabilities, autocomplete, background moves, Markdown images, terminals), which
+         * default to inert values.
          */
         override val testValue: OpenCodeClient
             get() {
@@ -574,6 +591,11 @@ data class OpenCodeClient(
                     offersPush = { unimplemented("offersPush") },
                     mutedPushSessions = { _, _ -> unimplemented("mutedPushSessions") },
                     setPushSessionMuted = { _, _, _, _ -> unimplemented("setPushSessionMuted") },
+                    persistentPty = { false },
+                    listTerminals = { _, _ -> emptyList() },
+                    createTerminal = { _, _, _, _ -> unimplemented("createTerminal") },
+                    removeTerminal = { _, _ -> },
+                    connectTerminal = { _, _ -> emptyFlow() },
                 )
             }
 

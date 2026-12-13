@@ -354,4 +354,27 @@
     <string name="session_permission_undo_failed">Неуспешно премахване на запазеното разрешение</string>
     <string name="session_permission_deny_placeholder">Кажете на OpenCode какво да направи по друг начин…</string>
     <string name="session_permission_deny_and_send">Откажи и изпрати</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Терминали</string>
+    <string name="session_terminal_new">Нов терминал</string>
+    <string name="session_terminal_end">Край на терминала</string>
+    <string name="session_terminal_confirm">Край на %1$s?</string>
+    <string name="session_terminal_warning">Това спира черупката и всички изпълняващи се команди.</string>
+    <string name="session_terminal_keyboard">Показване на клавиатурата</string>
+    <string name="session_terminal_hide_keyboard">Скриване на клавиатурата</string>
+    <string name="session_terminal_left">Стрелка наляво</string>
+    <string name="session_terminal_right">Стрелка надясно</string>
+    <string name="session_terminal_up">Стрелка нагоре</string>
+    <string name="session_terminal_down">Стрелка надолу</string>
+    <string name="session_terminal_expand">Разгъване на терминала</string>
+    <string name="session_terminal_hide">Скриване на терминала</string>
+    <string name="session_terminal_watching">Наблюдение</string>
+    <string name="session_terminal_control">Поемане на управлението</string>
+    <string name="session_terminal_lost">Връзката е прекъсната</string>
+    <string name="session_terminal_connecting">Свързване…</string>
+    <string name="session_terminal_unsupported">Този сървър не поддържа терминали.</string>
+    <string name="session_terminal_empty">Няма терминали в тази сесия</string>
+    <string name="session_terminal_failed">Неуспешно зареждане на терминалите</string>
+    <string name="session_terminal_end_failed">Неуспешно прекратяване на терминала</string>
+    <string name="session_terminal_create_failed">Неуспешно стартиране на терминала</string>
 </resources>

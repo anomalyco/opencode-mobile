@@ -354,4 +354,27 @@
     <string name="session_permission_undo_failed">Tallennetun luvan poistaminen epäonnistui</string>
     <string name="session_permission_deny_placeholder">Kerro OpenCodelle, mitä tehdä toisin…</string>
     <string name="session_permission_deny_and_send">Kiellä ja lähetä</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Päätteet</string>
+    <string name="session_terminal_new">Uusi pääte</string>
+    <string name="session_terminal_end">Lopeta pääte</string>
+    <string name="session_terminal_confirm">Lopetetaanko %1$s?</string>
+    <string name="session_terminal_warning">Tämä pysäyttää komentotulkin ja kaikki käynnissä olevat komennot.</string>
+    <string name="session_terminal_keyboard">Näytä näppäimistö</string>
+    <string name="session_terminal_hide_keyboard">Piilota näppäimistö</string>
+    <string name="session_terminal_left">Nuoli vasemmalle</string>
+    <string name="session_terminal_right">Nuoli oikealle</string>
+    <string name="session_terminal_up">Nuoli ylös</string>
+    <string name="session_terminal_down">Nuoli alas</string>
+    <string name="session_terminal_expand">Laajenna pääte</string>
+    <string name="session_terminal_hide">Piilota pääte</string>
+    <string name="session_terminal_watching">Seurataan</string>
+    <string name="session_terminal_control">Ota hallintaan</string>
+    <string name="session_terminal_lost">Yhteys katkesi</string>
+    <string name="session_terminal_connecting">Yhdistetään…</string>
+    <string name="session_terminal_unsupported">Tämä palvelin ei tue päätteitä.</string>
+    <string name="session_terminal_empty">Tässä istunnossa ei ole päätteitä</string>
+    <string name="session_terminal_failed">Päätteitä ei voitu ladata</string>
+    <string name="session_terminal_end_failed">Päätettä ei voitu lopettaa</string>
+    <string name="session_terminal_create_failed">Päätettä ei voitu käynnistää</string>
 </resources>

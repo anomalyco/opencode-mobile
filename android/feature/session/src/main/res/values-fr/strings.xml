@@ -365,4 +365,27 @@
     <string name="session_permission_undo_failed">Impossible de supprimer la permission enregistrée</string>
     <string name="session_permission_deny_placeholder">Dites à OpenCode quoi faire différemment…</string>
     <string name="session_permission_deny_and_send">Refuser et envoyer</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminaux</string>
+    <string name="session_terminal_new">Nouveau terminal</string>
+    <string name="session_terminal_end">Arrêter le terminal</string>
+    <string name="session_terminal_confirm">Arrêter %1$s ?</string>
+    <string name="session_terminal_warning">Cela arrête le shell et toutes les commandes en cours.</string>
+    <string name="session_terminal_keyboard">Afficher le clavier</string>
+    <string name="session_terminal_hide_keyboard">Masquer le clavier</string>
+    <string name="session_terminal_left">Flèche gauche</string>
+    <string name="session_terminal_right">Flèche droite</string>
+    <string name="session_terminal_up">Flèche haut</string>
+    <string name="session_terminal_down">Flèche bas</string>
+    <string name="session_terminal_expand">Développer le terminal</string>
+    <string name="session_terminal_hide">Masquer le terminal</string>
+    <string name="session_terminal_watching">Observation</string>
+    <string name="session_terminal_control">Prendre le contrôle</string>
+    <string name="session_terminal_lost">Connexion perdue</string>
+    <string name="session_terminal_connecting">Connexion en cours…</string>
+    <string name="session_terminal_unsupported">Ce serveur ne prend pas en charge les terminaux.</string>
+    <string name="session_terminal_empty">Aucun terminal dans cette session</string>
+    <string name="session_terminal_failed">Impossible de charger les terminaux</string>
+    <string name="session_terminal_end_failed">Impossible d’arrêter le terminal</string>
+    <string name="session_terminal_create_failed">Impossible de démarrer le terminal</string>
 </resources>

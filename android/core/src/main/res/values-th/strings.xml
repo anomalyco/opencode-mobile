@@ -26,6 +26,7 @@
     <string name="core_experiment_session_live_activity_title">อัปเดตเซสชันแบบสด</string>
     <string name="core_experiment_sound_effects_title">เสียงเอฟเฟกต์</string>
     <string name="core_experiment_server_address_links_title">เปิดลิงก์ตาม URL เซิร์ฟเวอร์</string>
+    <string name="core_experiment_terminal_title">เทอร์มินัล</string>
     <string name="core_experiment_in_app_browser_title">เบราว์เซอร์ในแอป</string>
     <string name="core_experiment_media_carousel_title">แถบเลื่อนสื่อ</string>
     <string name="core_experiment_since_you_left_title">ตั้งแต่คุณออกไป</string>

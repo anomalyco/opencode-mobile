@@ -354,4 +354,27 @@
     <string name="session_permission_undo_failed">Ekki tókst að fjarlægja vistaða heimild</string>
     <string name="session_permission_deny_placeholder">Segðu OpenCode hvað á að gera öðruvísi…</string>
     <string name="session_permission_deny_and_send">Neita og senda</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Útstöðvar</string>
+    <string name="session_terminal_new">Ný útstöð</string>
+    <string name="session_terminal_end">Ljúka útstöð</string>
+    <string name="session_terminal_confirm">Ljúka %1$s?</string>
+    <string name="session_terminal_warning">Þetta stöðvar skelina og allar skipanir í gangi.</string>
+    <string name="session_terminal_keyboard">Sýna lyklaborð</string>
+    <string name="session_terminal_hide_keyboard">Fela lyklaborð</string>
+    <string name="session_terminal_left">Ör til vinstri</string>
+    <string name="session_terminal_right">Ör til hægri</string>
+    <string name="session_terminal_up">Ör upp</string>
+    <string name="session_terminal_down">Ör niður</string>
+    <string name="session_terminal_expand">Stækka útstöð</string>
+    <string name="session_terminal_hide">Fela útstöð</string>
+    <string name="session_terminal_watching">Fylgist með</string>
+    <string name="session_terminal_control">Taka stjórn</string>
+    <string name="session_terminal_lost">Tenging rofnaði</string>
+    <string name="session_terminal_connecting">Tengist…</string>
+    <string name="session_terminal_unsupported">Þessi netþjónn styður ekki útstöðvar.</string>
+    <string name="session_terminal_empty">Engar útstöðvar í þessari setu</string>
+    <string name="session_terminal_failed">Ekki tókst að hlaða útstöðvum</string>
+    <string name="session_terminal_end_failed">Ekki tókst að ljúka útstöð</string>
+    <string name="session_terminal_create_failed">Ekki tókst að ræsa útstöð</string>
 </resources>

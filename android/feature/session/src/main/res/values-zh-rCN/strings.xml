@@ -343,4 +343,27 @@
     <string name="session_permission_undo_failed">无法移除已保存的权限</string>
     <string name="session_permission_deny_placeholder">告诉 OpenCode 改做什么…</string>
     <string name="session_permission_deny_and_send">拒绝并发送</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">终端</string>
+    <string name="session_terminal_new">新建终端</string>
+    <string name="session_terminal_end">结束终端</string>
+    <string name="session_terminal_confirm">结束 %1$s？</string>
+    <string name="session_terminal_warning">这将停止 Shell 以及所有正在运行的命令。</string>
+    <string name="session_terminal_keyboard">显示键盘</string>
+    <string name="session_terminal_hide_keyboard">隐藏键盘</string>
+    <string name="session_terminal_left">左方向键</string>
+    <string name="session_terminal_right">右方向键</string>
+    <string name="session_terminal_up">上方向键</string>
+    <string name="session_terminal_down">下方向键</string>
+    <string name="session_terminal_expand">展开终端</string>
+    <string name="session_terminal_hide">隐藏终端</string>
+    <string name="session_terminal_watching">查看中</string>
+    <string name="session_terminal_control">接管控制</string>
+    <string name="session_terminal_lost">连接已断开</string>
+    <string name="session_terminal_connecting">正在连接…</string>
+    <string name="session_terminal_unsupported">此服务器不支持终端。</string>
+    <string name="session_terminal_empty">此会话中暂无终端</string>
+    <string name="session_terminal_failed">无法加载终端</string>
+    <string name="session_terminal_end_failed">无法结束终端</string>
+    <string name="session_terminal_create_failed">无法启动终端</string>
 </resources>

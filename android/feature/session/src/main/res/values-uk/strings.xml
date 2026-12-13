@@ -376,4 +376,27 @@
     <string name="session_permission_undo_failed">Не вдалося видалити збережений дозвіл</string>
     <string name="session_permission_deny_placeholder">Скажіть OpenCode, що зробити інакше…</string>
     <string name="session_permission_deny_and_send">Заборонити й надіслати</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Термінали</string>
+    <string name="session_terminal_new">Новий термінал</string>
+    <string name="session_terminal_end">Завершити термінал</string>
+    <string name="session_terminal_confirm">Завершити %1$s?</string>
+    <string name="session_terminal_warning">Це зупинить оболонку та всі запущені команди.</string>
+    <string name="session_terminal_keyboard">Показати клавіатуру</string>
+    <string name="session_terminal_hide_keyboard">Приховати клавіатуру</string>
+    <string name="session_terminal_left">Стрілка вліво</string>
+    <string name="session_terminal_right">Стрілка вправо</string>
+    <string name="session_terminal_up">Стрілка вгору</string>
+    <string name="session_terminal_down">Стрілка вниз</string>
+    <string name="session_terminal_expand">Розгорнути термінал</string>
+    <string name="session_terminal_hide">Приховати термінал</string>
+    <string name="session_terminal_watching">Перегляд</string>
+    <string name="session_terminal_control">Взяти керування</string>
+    <string name="session_terminal_lost">Підключення втрачено</string>
+    <string name="session_terminal_connecting">Підключення…</string>
+    <string name="session_terminal_unsupported">Цей сервер не підтримує термінали.</string>
+    <string name="session_terminal_empty">У цій сесії немає терміналів</string>
+    <string name="session_terminal_failed">Не вдалося завантажити термінали</string>
+    <string name="session_terminal_end_failed">Не вдалося завершити термінал</string>
+    <string name="session_terminal_create_failed">Не вдалося запустити термінал</string>
 </resources>

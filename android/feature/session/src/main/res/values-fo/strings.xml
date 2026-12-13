@@ -354,4 +354,27 @@
     <string name="session_permission_undo_failed">Kundi ikki taka goymda loyvið burtur</string>
     <string name="session_permission_deny_placeholder">Sig OpenCode, hvat tað skal gera øðrvísi…</string>
     <string name="session_permission_deny_and_send">Neita og send</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminalar</string>
+    <string name="session_terminal_new">Nýggjur terminalur</string>
+    <string name="session_terminal_end">Enda terminal</string>
+    <string name="session_terminal_confirm">Enda %1$s?</string>
+    <string name="session_terminal_warning">Hetta steðgar shellinum og øllum skipanum, sum koyra.</string>
+    <string name="session_terminal_keyboard">Vís knappaborð</string>
+    <string name="session_terminal_hide_keyboard">Goym knappaborð</string>
+    <string name="session_terminal_left">Pílur til vinstru</string>
+    <string name="session_terminal_right">Pílur til høgru</string>
+    <string name="session_terminal_up">Pílur upp</string>
+    <string name="session_terminal_down">Pílur niður</string>
+    <string name="session_terminal_expand">Víðka terminal</string>
+    <string name="session_terminal_hide">Goym terminal</string>
+    <string name="session_terminal_watching">Hyggur at</string>
+    <string name="session_terminal_control">Tak ræðið</string>
+    <string name="session_terminal_lost">Sambandið slitnaði</string>
+    <string name="session_terminal_connecting">Fær samband…</string>
+    <string name="session_terminal_unsupported">Hesin ambætarin stuðlar ikki terminalum.</string>
+    <string name="session_terminal_empty">Ongir terminalar í hesi setuni</string>
+    <string name="session_terminal_failed">Kundi ikki heinta terminalar</string>
+    <string name="session_terminal_end_failed">Kundi ikki enda terminalin</string>
+    <string name="session_terminal_create_failed">Kundi ikki byrja terminal</string>
 </resources>

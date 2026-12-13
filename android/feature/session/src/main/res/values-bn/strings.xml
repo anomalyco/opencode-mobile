@@ -354,4 +354,27 @@
     <string name="session_permission_undo_failed">সংরক্ষিত অনুমতি সরানো যায়নি</string>
     <string name="session_permission_deny_placeholder">OpenCode-কে বলুন অন্যভাবে কী করবে…</string>
     <string name="session_permission_deny_and_send">অস্বীকার করুন ও পাঠান</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">টার্মিনাল</string>
+    <string name="session_terminal_new">নতুন টার্মিনাল</string>
+    <string name="session_terminal_end">টার্মিনাল শেষ করুন</string>
+    <string name="session_terminal_confirm">%1$s শেষ করবেন?</string>
+    <string name="session_terminal_warning">এতে শেল ও চলমান সব কমান্ড বন্ধ হয়ে যাবে।</string>
+    <string name="session_terminal_keyboard">কীবোর্ড দেখান</string>
+    <string name="session_terminal_hide_keyboard">কীবোর্ড লুকান</string>
+    <string name="session_terminal_left">বাম তীর</string>
+    <string name="session_terminal_right">ডান তীর</string>
+    <string name="session_terminal_up">উপরের তীর</string>
+    <string name="session_terminal_down">নিচের তীর</string>
+    <string name="session_terminal_expand">টার্মিনাল প্রসারিত করুন</string>
+    <string name="session_terminal_hide">টার্মিনাল লুকান</string>
+    <string name="session_terminal_watching">দেখা হচ্ছে</string>
+    <string name="session_terminal_control">নিয়ন্ত্রণ নিন</string>
+    <string name="session_terminal_lost">সংযোগ বিচ্ছিন্ন হয়েছে</string>
+    <string name="session_terminal_connecting">সংযোগ করা হচ্ছে…</string>
+    <string name="session_terminal_unsupported">এই সার্ভার টার্মিনাল সমর্থন করে না।</string>
+    <string name="session_terminal_empty">এই সেশনে কোনো টার্মিনাল নেই</string>
+    <string name="session_terminal_failed">টার্মিনাল লোড করা যায়নি</string>
+    <string name="session_terminal_end_failed">টার্মিনাল শেষ করা যায়নি</string>
+    <string name="session_terminal_create_failed">টার্মিনাল শুরু করা যায়নি</string>
 </resources>

@@ -354,4 +354,27 @@
     <string name="session_permission_undo_failed">Nem sikerült eltávolítani a mentett engedélyt</string>
     <string name="session_permission_deny_placeholder">Mondja meg az OpenCode-nak, mit csináljon másképp…</string>
     <string name="session_permission_deny_and_send">Megtagadás és küldés</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminálok</string>
+    <string name="session_terminal_new">Új terminál</string>
+    <string name="session_terminal_end">Terminál befejezése</string>
+    <string name="session_terminal_confirm">%1$s befejezése?</string>
+    <string name="session_terminal_warning">Ez leállítja a shellt és minden futó parancsot.</string>
+    <string name="session_terminal_keyboard">Billentyűzet megjelenítése</string>
+    <string name="session_terminal_hide_keyboard">Billentyűzet elrejtése</string>
+    <string name="session_terminal_left">Balra nyíl</string>
+    <string name="session_terminal_right">Jobbra nyíl</string>
+    <string name="session_terminal_up">Felfelé nyíl</string>
+    <string name="session_terminal_down">Lefelé nyíl</string>
+    <string name="session_terminal_expand">Terminál kibontása</string>
+    <string name="session_terminal_hide">Terminál elrejtése</string>
+    <string name="session_terminal_watching">Megtekintés</string>
+    <string name="session_terminal_control">Irányítás átvétele</string>
+    <string name="session_terminal_lost">Megszakadt a kapcsolat</string>
+    <string name="session_terminal_connecting">Csatlakozás…</string>
+    <string name="session_terminal_unsupported">Ez a kiszolgáló nem támogatja a terminálokat.</string>
+    <string name="session_terminal_empty">Nincsenek terminálok ebben a munkamenetben</string>
+    <string name="session_terminal_failed">Nem sikerült betölteni a terminálokat</string>
+    <string name="session_terminal_end_failed">Nem sikerült befejezni a terminált</string>
+    <string name="session_terminal_create_failed">Nem sikerült elindítani a terminált</string>
 </resources>

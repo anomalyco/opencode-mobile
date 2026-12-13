@@ -343,4 +343,27 @@
     <string name="session_permission_undo_failed">བསྲུངས་ཡོད་པའི་གནང་བ་རྩ་བསྐྲད་གཏང་མ་ཚུགས།</string>
     <string name="session_permission_deny_placeholder">OpenCode ལུ་སོ་སོ་སྦེ་ག་ཅི་འབད་དགོཔ་ཨིན་ན་སླབ…</string>
     <string name="session_permission_deny_and_send">ཁས་མི་ལེན་དང་གཏང་།</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">ཊར་མི་ནལ་ཚུ།</string>
+    <string name="session_terminal_new">ཊར་མི་ནལ་གསརཔ།</string>
+    <string name="session_terminal_end">ཊར་མི་ནལ་མཇུག་བསྡུ།</string>
+    <string name="session_terminal_confirm">%1$s མཇུག་བསྡུ་ནི་ཨིན་ན?</string>
+    <string name="session_terminal_warning">འདི་གིས་ཤལ་དང་གཡོག་བཀོལ་དོ་ཡོད་པའི་བརྡ་བཀོད་ག་ར་བཀགཔ་ཨིན།</string>
+    <string name="session_terminal_keyboard">ལྡེ་སྒྲོམ་སྟོན།</string>
+    <string name="session_terminal_hide_keyboard">ལྡེ་སྒྲོམ་སྦ་བཞག</string>
+    <string name="session_terminal_left">གཡོན་གྱི་མདའ་རྟགས།</string>
+    <string name="session_terminal_right">གཡས་ཀྱི་མདའ་རྟགས།</string>
+    <string name="session_terminal_up">ཡར་གྱི་མདའ་རྟགས།</string>
+    <string name="session_terminal_down">མར་གྱི་མདའ་རྟགས།</string>
+    <string name="session_terminal_expand">ཊར་མི་ནལ་རྒྱ་བསྐྱེད།</string>
+    <string name="session_terminal_hide">ཊར་མི་ནལ་སྦ་བཞག</string>
+    <string name="session_terminal_watching">བལྟ་དོ།</string>
+    <string name="session_terminal_control">ཚད་འཛིན་ལེན།</string>
+    <string name="session_terminal_lost">མཐུད་ལམ་ཆད་སོང་།</string>
+    <string name="session_terminal_connecting">མཐུད་དོ…</string>
+    <string name="session_terminal_unsupported">སར་བར་འདི་གིས་ཊར་མི་ནལ་ཚུ་ལུ་རྒྱབ་སྐྱོར་མི་འབད།</string>
+    <string name="session_terminal_empty">ལཱ་ཡུན་འདི་ནང་ཊར་མི་ནལ་མེད།</string>
+    <string name="session_terminal_failed">ཊར་མི་ནལ་ཚུ་མངོན་གསལ་འབད་མ་ཚུགས།</string>
+    <string name="session_terminal_end_failed">ཊར་མི་ནལ་མཇུག་བསྡུ་མ་ཚུགས།</string>
+    <string name="session_terminal_create_failed">ཊར་མི་ནལ་འགོ་བཙུགས་མ་ཚུགས།</string>
 </resources>

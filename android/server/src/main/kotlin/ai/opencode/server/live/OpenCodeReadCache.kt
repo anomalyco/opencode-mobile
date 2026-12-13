@@ -45,6 +45,14 @@ internal class OpenCodeReadCache {
         if (previous != null && previous != version) forgetModelCatalogs(server)
     }
 
+    private val terminalSupport = HashMap<String, Boolean>()
+
+    fun terminalSupport(server: String): Boolean? = synchronized(lock) { terminalSupport[server] }
+
+    fun storeTerminalSupport(supported: Boolean, server: String) {
+        synchronized(lock) { terminalSupport[server] = supported }
+    }
+
     fun modelCatalog(key: String): OpenCodeModelCatalog? = synchronized(lock) {
         val entry = modelCatalogs[key] ?: return null
         if (now() - entry.storedAt >= MODEL_CATALOG_LIFETIME) return null

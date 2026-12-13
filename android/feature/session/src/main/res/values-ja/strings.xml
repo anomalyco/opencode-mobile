@@ -343,4 +343,27 @@
     <string name="session_permission_undo_failed">保存済みの権限を削除できませんでした</string>
     <string name="session_permission_deny_placeholder">OpenCodeに別の方法を伝える…</string>
     <string name="session_permission_deny_and_send">拒否して送信</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">ターミナル</string>
+    <string name="session_terminal_new">新しいターミナル</string>
+    <string name="session_terminal_end">ターミナルを終了</string>
+    <string name="session_terminal_confirm">%1$sを終了しますか？</string>
+    <string name="session_terminal_warning">シェルと実行中のコマンドを停止します。</string>
+    <string name="session_terminal_keyboard">キーボードを表示</string>
+    <string name="session_terminal_hide_keyboard">キーボードを非表示</string>
+    <string name="session_terminal_left">左矢印</string>
+    <string name="session_terminal_right">右矢印</string>
+    <string name="session_terminal_up">上矢印</string>
+    <string name="session_terminal_down">下矢印</string>
+    <string name="session_terminal_expand">ターミナルを展開</string>
+    <string name="session_terminal_hide">ターミナルを非表示</string>
+    <string name="session_terminal_watching">閲覧中</string>
+    <string name="session_terminal_control">操作する</string>
+    <string name="session_terminal_lost">接続が切れました</string>
+    <string name="session_terminal_connecting">接続中…</string>
+    <string name="session_terminal_unsupported">このサーバーはターミナルに対応していません。</string>
+    <string name="session_terminal_empty">このセッションにターミナルはありません</string>
+    <string name="session_terminal_failed">ターミナルを読み込めませんでした</string>
+    <string name="session_terminal_end_failed">ターミナルを終了できませんでした</string>
+    <string name="session_terminal_create_failed">ターミナルを起動できませんでした</string>
 </resources>

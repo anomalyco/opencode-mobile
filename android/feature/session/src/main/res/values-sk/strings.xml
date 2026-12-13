@@ -376,4 +376,27 @@
     <string name="session_permission_undo_failed">Nepodarilo sa odstrániť uložené povolenie</string>
     <string name="session_permission_deny_placeholder">Povedzte OpenCode, čo má urobiť inak…</string>
     <string name="session_permission_deny_and_send">Odmietnuť a odoslať</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminály</string>
+    <string name="session_terminal_new">Nový terminál</string>
+    <string name="session_terminal_end">Ukončiť terminál</string>
+    <string name="session_terminal_confirm">Ukončiť %1$s?</string>
+    <string name="session_terminal_warning">Týmto sa zastaví shell a všetky spustené príkazy.</string>
+    <string name="session_terminal_keyboard">Zobraziť klávesnicu</string>
+    <string name="session_terminal_hide_keyboard">Skryť klávesnicu</string>
+    <string name="session_terminal_left">Šípka doľava</string>
+    <string name="session_terminal_right">Šípka doprava</string>
+    <string name="session_terminal_up">Šípka nahor</string>
+    <string name="session_terminal_down">Šípka nadol</string>
+    <string name="session_terminal_expand">Rozbaliť terminál</string>
+    <string name="session_terminal_hide">Skryť terminál</string>
+    <string name="session_terminal_watching">Sledovanie</string>
+    <string name="session_terminal_control">Prevziať ovládanie</string>
+    <string name="session_terminal_lost">Pripojenie sa prerušilo</string>
+    <string name="session_terminal_connecting">Pripájanie…</string>
+    <string name="session_terminal_unsupported">Tento server nepodporuje terminály.</string>
+    <string name="session_terminal_empty">V tejto relácii nie sú žiadne terminály</string>
+    <string name="session_terminal_failed">Nepodarilo sa načítať terminály</string>
+    <string name="session_terminal_end_failed">Nepodarilo sa ukončiť terminál</string>
+    <string name="session_terminal_create_failed">Nepodarilo sa spustiť terminál</string>
 </resources>

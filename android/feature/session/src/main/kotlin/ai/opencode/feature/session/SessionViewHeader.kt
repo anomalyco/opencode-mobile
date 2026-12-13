@@ -6,7 +6,9 @@ import ai.opencode.core.R as CoreR
 import ai.opencode.core.motion.Motion
 import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.motion.rememberReduceMotion
+import ai.opencode.core.sharing.ExperimentalFeature
 import ai.opencode.core.sharing.SharedKeys
+import ai.opencode.core.sharing.experimental
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.store.StoreOf
 import ai.opencode.core.store.observe
@@ -29,6 +31,7 @@ import ai.opencode.feature.session.header.BreathingTitleHold
 import ai.opencode.feature.session.header.HeaderBlurTunables
 import ai.opencode.feature.session.header.SessionContextGauge
 import ai.opencode.feature.session.header.SessionContextText
+import ai.opencode.server.supportsTerminal
 import ai.opencode.server.model.OpenCodeExportFormat
 import ai.opencode.server.model.isUntitled
 import androidx.activity.compose.BackHandler
@@ -231,6 +234,14 @@ internal fun SessionHeaderControls(
             HeaderTitle(store, model, listContext, onCatchUpOpen, reducedMotion)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
+            val terminal by remember { shared(experimental(ExperimentalFeature.terminal)).flow }.collectAsState()
+            if (showsSessionMenu && terminal && store.observe { it.server.supportsTerminal() != false }.value) {
+                val composer = LocalSessionComposerHost.current
+                FloatingControl(SFSymbol.Terminal, stringResource(CoreR.string.core_experiment_terminal_title)) {
+                    composer?.dismissComposerKeyboard()
+                    store.send(Action.ShowTerminal(!store.state.terminalVisible))
+                }
+            }
             model.backToRootID?.let { rootID ->
                 FloatingControl(SFSymbol.ArrowUturnBackward, stringResource(R.string.session_back_to_main_description)) { store.send(Action.FamilyPicked(rootID)) }
             }

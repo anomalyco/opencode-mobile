@@ -343,4 +343,27 @@
     <string name="session_permission_undo_failed">មិនអាចដកការអនុញ្ញាតដែលបានរក្សាទុកចេញបាន</string>
     <string name="session_permission_deny_placeholder">ប្រាប់ OpenCode ថាត្រូវធ្វើអ្វីផ្សេង…</string>
     <string name="session_permission_deny_and_send">បដិសេធ និងផ្ញើ</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">ធ័រមីណាល់</string>
+    <string name="session_terminal_new">ធ័រមីណាល់ថ្មី</string>
+    <string name="session_terminal_end">បញ្ចប់ធ័រមីណាល់</string>
+    <string name="session_terminal_confirm">បញ្ចប់ %1$s ឬ?</string>
+    <string name="session_terminal_warning">វានឹងបញ្ឈប់សែល និងពាក្យបញ្ជាដែលកំពុងដំណើរការទាំងអស់។</string>
+    <string name="session_terminal_keyboard">បង្ហាញក្តារចុច</string>
+    <string name="session_terminal_hide_keyboard">លាក់ក្តារចុច</string>
+    <string name="session_terminal_left">ព្រួញឆ្វេង</string>
+    <string name="session_terminal_right">ព្រួញស្តាំ</string>
+    <string name="session_terminal_up">ព្រួញឡើងលើ</string>
+    <string name="session_terminal_down">ព្រួញចុះក្រោម</string>
+    <string name="session_terminal_expand">ពង្រីកធ័រមីណាល់</string>
+    <string name="session_terminal_hide">លាក់ធ័រមីណាល់</string>
+    <string name="session_terminal_watching">កំពុងមើល</string>
+    <string name="session_terminal_control">ចូលគ្រប់គ្រង</string>
+    <string name="session_terminal_lost">បាត់ការតភ្ជាប់</string>
+    <string name="session_terminal_connecting">កំពុងភ្ជាប់…</string>
+    <string name="session_terminal_unsupported">ម៉ាស៊ីនមេនេះមិនគាំទ្រធ័រមីណាល់ទេ។</string>
+    <string name="session_terminal_empty">គ្មានធ័រមីណាល់ក្នុងសម័យនេះ</string>
+    <string name="session_terminal_failed">មិនអាចផ្ទុកធ័រមីណាល់បាន</string>
+    <string name="session_terminal_end_failed">មិនអាចបញ្ចប់ធ័រមីណាល់បាន</string>
+    <string name="session_terminal_create_failed">មិនអាចចាប់ផ្ដើមធ័រមីណាល់បាន</string>
 </resources>
