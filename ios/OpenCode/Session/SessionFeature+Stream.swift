@@ -192,6 +192,7 @@ extension SessionFeature {
   func leaveScreen(_ state: inout State) -> Effect<Action> {
     if !state.initialTranscriptRequestIsExternal { state.isLoading = false }
     state.familyRead.cancel()
+    state.openWorkRead.cancel()
     return .merge(
       .cancel(id: CancelID.viewReceipt),
       .cancel(id: CancelID.familyRefresh),
@@ -569,6 +570,10 @@ extension SessionFeature {
         }
         return .merge(
           models,
+          // Leaving before the first frame cancelled the visit's reads. (A
+          // carried call's screen starts them from its `task`, after the
+          // last session's are stopped.)
+          state.inheritsLiveWork ? .none : readBackgroundWorkOnOpen(&state),
           state.session != nil && state.cacheableItems.isEmpty && !state.initialTranscriptIsFresh
             && !state.initialTranscriptRequestIsExternal && !state.inheritsLiveWork && state.refresh == nil && state.loadError == nil
             ? .send(.refreshRequested(.open)) : .none
@@ -664,15 +669,19 @@ extension SessionFeature {
       }
       if state.loadError != nil, state.items.isEmpty { state.isLoading = true }
       state.loadError = nil
-      guard !state.initialTranscriptRequestIsExternal, !state.initialTranscriptIsFresh else {
-        return .merge(discard, cancelCarriedWork, outbox)
-      }
       // Navigation activation owns freshness; cached paint does not wait for
-      // visibility, the first UIKit frame, or dictation hold release.
-      let openRefresh: Effect<Action> = inheritedLiveWork
-        ? .concatenate(cancelCarriedWork, .send(.refreshRequested(.open)))
-        : .send(.refreshRequested(.open))
-      return .merge(discard, openRefresh, outbox)
+      // visibility, the first UIKit frame, or dictation hold release. The
+      // pill's reads start here too, whoever reads the transcript. Carried
+      // work's own are stopped first, so they start over after that.
+      if inheritedLiveWork {
+        state.familyRead.cancel()
+        state.openWorkRead.cancel()
+      }
+      let backgroundWork = readBackgroundWorkOnOpen(&state)
+      let opens: Effect<Action> = state.initialTranscriptRequestIsExternal || state.initialTranscriptIsFresh
+        ? backgroundWork
+        : .merge(.send(.refreshRequested(.open)), backgroundWork)
+      return .merge(discard, inheritedLiveWork ? .concatenate(cancelCarriedWork, opens) : opens, outbox)
 
     case let .workingRunElapsed(id):
       state.workingRun.elapsed(id)
@@ -692,12 +701,22 @@ extension SessionFeature {
       // record the attempt so a failure there counts as the initial one.
       state.requestLoadAttempt = .initial
       state.requestLoadError = nil
+      // The visit's reads are usually out already (`readBackgroundWorkOnOpen`):
+      // a family read on its way polls when it answers, and isn't started
+      // over. A draft that became its session reads for the first time here.
+      let family: Effect<Action> = if state.familyRead.isInFlight {
+        .none
+      } else if familyIsFresh(state) {
+        pollPendingWork(&state)
+      } else {
+        refreshFamily(&state)
+      }
+      let shellsAndJobs: Effect<Action> = state.openWorkRead.start()
+        ? .merge(refreshShells(&state), refreshJobs(&state)) : .none
       return .merge(
         .run { _ in await dictation.prepare() },
-        state.familyReadAt.map { date.now.timeIntervalSince($0) < 5 } == true
-          ? pollPendingWork(&state) : refreshFamily(&state),
-        refreshShells(&state),
-        refreshJobs(&state),
+        family,
+        shellsAndJobs,
         loadModels,
         state.initialTranscriptIsFresh || state.loadError != nil ? .none : .send(.refreshRequested(.open))
       )

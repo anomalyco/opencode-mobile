@@ -289,6 +289,8 @@ struct SessionFeature {
     var familyReadAt: Date?
     /// The family read in flight, and whether another waits behind it.
     @ObservationStateIgnored var familyRead = CoalescedRead()
+    /// The visit's family, shell and job reads (`readBackgroundWorkOnOpen`).
+    @ObservationStateIgnored var openWorkRead = VisitRead()
     var familyRootID: String?
     var activeFamilySessionIDs: Set<String> = []
     /// Runs that started or ended since the latest family read began,

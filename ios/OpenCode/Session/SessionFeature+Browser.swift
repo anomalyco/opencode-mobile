@@ -296,6 +296,28 @@ extension SessionFeature {
     }
   }
 
+  /// The visit's first family, shell and job reads, once: they start with
+  /// navigation (`task`), as the transcript's read does, never with the
+  /// list's first frame. That frame can come long after (an uncached
+  /// transcript still on its way, a layout pass the list reports late), and
+  /// a session whose subagents or scripts run must not look idle until then.
+  /// Leaving cancels them (`leaveScreen`), and the return starts them again.
+  /// A family read fresh from the last visit stands; pending work still
+  /// polls from the first frame.
+  func readBackgroundWorkOnOpen(_ state: inout State) -> Effect<Action> {
+    guard state.session != nil, state.openWorkRead.start() else { return .none }
+    return .merge(
+      familyIsFresh(state) ? .none : refreshFamily(&state),
+      refreshShells(&state),
+      refreshJobs(&state)
+    )
+  }
+
+  /// Read moments ago (the last visit's, restored with its snapshot).
+  func familyIsFresh(_ state: State) -> Bool {
+    state.familyReadAt.map { date.now.timeIntervalSince($0) < 5 } == true
+  }
+
   /// A family read's answer for this screen's family. `isLatest`: no read is
   /// queued behind it, so the family counts as fresh from now.
   private func applyFamily(_ state: inout State, _ family: OpenCodeSessionFamily, isLatest: Bool) -> Effect<Action> {
@@ -448,6 +470,26 @@ nonisolated struct CoalescedRead: Equatable, Sendable {
     isInFlight = false
     isQueued = false
   }
+
+  static func == (lhs: Self, rhs: Self) -> Bool { true }
+}
+
+/// Reads a visit starts once, however many of its moments ask (`task`, the
+/// return before the first frame, that frame): asking again starts nothing
+/// until leaving cancels them. Effect bookkeeping like `CoalescedRead`, so
+/// it's never compared: tests assert the reads themselves.
+nonisolated struct VisitRead: Equatable, Sendable {
+  private(set) var isStarted = false
+
+  /// Whether to start the reads now.
+  mutating func start() -> Bool {
+    guard !isStarted else { return false }
+    isStarted = true
+    return true
+  }
+
+  /// The reads were cancelled before they answered: the next ask starts them.
+  mutating func cancel() { isStarted = false }
 
   static func == (lhs: Self, rhs: Self) -> Bool { true }
 }

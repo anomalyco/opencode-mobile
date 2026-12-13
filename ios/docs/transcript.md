@@ -442,7 +442,13 @@ change must keep, and the tests that pin them.
   notice, counts one kind (“2 subagents finished”), else says Updates
   (`toolGroupLabel`, `TranscriptNoticeKind`). A failed background shell or subagent
   adds a grey cue (“· Shell failed”). Inbox `synthetic.payload.text` is model-facing:
-  render a human notice from its description, never the payload. Foreground resume (once)
+  render a human notice from its description, never the payload. Opening a session reads
+  its subagent family, running shells and running jobs with the visit (`task`,
+  `readBackgroundWorkOnOpen`), in step with the transcript's read and never waiting on
+  `firstContentFrameRendered`, so the background work capsule shows while an uncached
+  transcript is still on its way or the list reports its first frame late; that frame
+  starts none of them over (a draft that became its session reads there for the first
+  time), and leaving before it cancels them for the return to start again. Foreground resume (once)
   and visible watchdog reconciliation when active or background work is present re-read
   the open session's subagent family (`refreshFamily`) and running shells (`refreshShells`)
   alongside the transcript so external active runs, subagents, or shells that finished
