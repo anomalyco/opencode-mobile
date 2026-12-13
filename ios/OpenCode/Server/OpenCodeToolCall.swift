@@ -143,6 +143,14 @@ nonisolated enum OpenCodeToolBounds {
 
   static func metadata(_ metadata: [String: OpenCodeJSONValue]) -> [String: OpenCodeJSONValue] {
     guard !metadata.isEmpty else { return metadata }
+    var metadata = metadata
+    // A Code Mode script's calls arrive with their whole inputs (file bodies,
+    // prompts). The timeline shows one line per call, so keep only that. Live
+    // events don't name their tool, so this goes by the key: only `execute`
+    // reports `toolCalls`, and nothing else reads it.
+    if let calls = OpenCodeScriptCalls(metadata[OpenCodeScriptCalls.metadataKey]) {
+      metadata[OpenCodeScriptCalls.metadataKey] = calls.compact
+    }
     var checkBudget = metadataByteLimit
     var needsBound = metadata.count > collectionLimit
     if !needsBound {
@@ -156,11 +164,12 @@ nonisolated enum OpenCodeToolBounds {
     }
     guard needsBound else { return metadata }
     // Deterministic ordering shared by REST and SSE: copy essential identity/scalar
-    // keys whole first (outside the shared budget), then prioritize `answers`, then
-    // remaining keys alphabetically within `metadataByteLimit`.
+    // keys whole first (outside the shared budget), then prioritize `answers` and a
+    // script's `error` flag and compact `toolCalls` (so a large `diff` can't hide
+    // that it threw), then remaining keys alphabetically within `metadataByteLimit`.
     func tier(of key: String) -> Int {
       if essentialIdentityKeys.contains(key) { return 0 }
-      if key == "answers" { return 1 }
+      if key == "answers" || key == "error" || key == OpenCodeScriptCalls.metadataKey { return 1 }
       return 2
     }
     let orderedKeys = metadata.keys.sorted { a, b in
@@ -502,15 +511,19 @@ nonisolated struct OpenCodeToolCall: Equatable, Codable, Sendable {
   /// The tools a Code Mode script calls, in order: `slack.search` for
   /// `tools.slack.search(` or `tools["slack"].search(`.
   static func calledTools(in code: String) -> [String] {
-    let pattern = /\btools(?:\.([A-Za-z_][\w]*)|\[\s*["']([^"']+)["']\s*\])(?:\.([A-Za-z_][\w]*)|\[\s*["']([^"']+)["']\s*\])?\s*\(/
     var seen: [String] = []
-    for match in code.matches(of: pattern) {
+    for match in code.matches(of: toolCallPattern) {
       guard let namespace = match.output.1 ?? match.output.2 else { continue }
       let name = [String(namespace), (match.output.3 ?? match.output.4).map(String.init)].compactMap { $0 }.joined(separator: ".")
       if !seen.contains(name) { seen.append(name) }
     }
     return seen
   }
+
+  // Built once: rows ask this of every `execute` call they draw. A `Regex`
+  // built from a literal is only ever read, so sharing it is safe.
+  private nonisolated(unsafe) static let toolCallPattern =
+    /\btools(?:\.([A-Za-z_][\w]*)|\[\s*["']([^"']+)["']\s*\])(?:\.([A-Za-z_][\w]*)|\[\s*["']([^"']+)["']\s*\])?\s*\(/
 
   /// Readable arguments for the expanded row: scalars as text, anything
   /// structured as compact JSON. The shell command has its own block.

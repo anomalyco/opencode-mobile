@@ -425,9 +425,22 @@ change must keep, and the tests that pin them.
   “· 1 failed” when a call failed, flush with the prose edge, no caret. Opened, rows
   sit on the code band (`TranscriptBand`, 28 pt pitch): regular names, muted details,
   mono only for commands, failed rows red, running names pulse calmly, Denied in
-  secondary. Settled reads merge; Execute names the tools it called; Skill its skill.
+  secondary. Settled reads merge; Skill names its skill.
   Tool rows never show raw JSON: a display name, the command or file as detail, and
   an expanded console block with readable arguments over wrapped output.
+- **Code Mode scripts** (`OpenCodeScriptCalls`, `InlineScriptLine`): an `execute` call
+  that reports its calls (`metadata.toolCalls`) opens into them, as the desktop app
+  does: “Shell cargo test”, “Read main.swift”, “Loaded browse tools”, “Subagent Review
+  the diff”, “Model classify”, “Browse click e12”, never “Execute shell”. Back-to-back
+  repeats share a row with a tertiary “×3”, across scripts too, and a script's reads
+  join (“Read a.md, b.md”). More than ten distinct calls are one Script row with a
+  tally (“Script 24 calls · Shell ×18, Read ×6”). A failed call's row is red, a script
+  that threw adds a red Script row after its calls, and either counts in the header's
+  “· 1 failed”. Any of a script's rows opens the script: its code and output.
+  `OpenCodeToolBounds.metadata` keeps the calls as one short line each, so a script's
+  inputs never reach the transcript. An `execute` that reports no calls (an older
+  server, or plain JavaScript) stays an Execute row naming the tools its code
+  mentions, and identical neighbours share a row (“Execute shell ×25”).
 - The band grows with the row's edge on the same spring (`BandClock`, `BandMotion`),
   and a closing band is drawn outside the layout while the edge closes over it.
   `testBandGrowsAndShrinksWithItsRow`; `inline-rows*` checkpoints, `InlineRowsLabTests`.

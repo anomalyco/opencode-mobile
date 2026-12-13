@@ -8,7 +8,7 @@ Specs: [docs/transcript.md](../../docs/transcript.md), [docs/transcript-flicker.
 - **Scroll physics & anchors:** `TranscriptScrollBehavior.swift` (`TranscriptScrollGeometry`), `NewMessagesMark.swift`, `HorizontalOverflowFade.swift`.
 - **Markdown, math & inline links:** `MarkdownBlockView.swift`, `MathRendering.swift`, `MathSyntax.swift`, `InlineLinkIcons.swift`, `LinkPreviewViews.swift`.
 - **Reply text selection:** `TranscriptReplySelectionView.swift` (the reply's one `UITextInput`, handles, loupe, menu), `TranscriptSelectionAnchor.swift` (leaves reporting SwiftUI's `Text.Layout`), `TranscriptSelectionText.swift` (leaves and the reply document: copy and quote text), `TranscriptSelectionAutoscroller.swift`, `TranscriptListViewController+TextSelection.swift` (gestures, autoscroll, follow/browse).
-- **Messages, tools & notices:** `TranscriptUserMessage.swift`, `UserMessageRun.swift`, `InlineRows.swift`, `TranscriptNoticeKind.swift`, `ModelSwitchRule.swift`, `TranscriptTimeStamps.swift`, `AgentMessageReveal.swift`, `RunError.swift`, `RunErrorRow.swift`, `RunErrorState.swift`.
+- **Messages, tools & notices:** `TranscriptUserMessage.swift`, `UserMessageRun.swift`, `InlineRows.swift`, `InlineScriptLine.swift` (a Code Mode script's calls as rows), `TranscriptNoticeKind.swift`, `ModelSwitchRule.swift`, `TranscriptTimeStamps.swift`, `AgentMessageReveal.swift`, `RunError.swift`, `RunErrorRow.swift`, `RunErrorState.swift`.
 - **Motion probes:** `MotionAudit.swift` (also compiled into `OpenCodeUITests`), `TranscriptMotionTrace.swift`, `TranscriptLayoutProbe.swift`.
 - **Does not belong here:** Full-screen image/file viewers or Mermaid web renderer (`Media/`), session header/page stack (`Session/`), or composer input (`Composer/`).
 
@@ -30,5 +30,5 @@ Specs: [docs/transcript.md](../../docs/transcript.md), [docs/transcript-flicker.
 
 ## Verification
 
-- Unit: `TranscriptSelectionTests`, `TranscriptEntryTests`, `TranscriptScrollBehaviorTests`, `TranscriptLayoutTests`, `TranscriptBenchmarkTests`, `MarkdownBlockTests`, `MathAndMermaidTests`, `InlineRowsTests`, `InlineLinkIconsTests`, `UserMessageRunTests`, `PromotionMorphTests`, `AgentRevealAndOrbModelTests`, `RunErrorTests`, `ModelSwitchRuleTests`, `TranscriptTimeStampsTests`, `NewMessagesTests`, `NewMessagesListTests`.
+- Unit: `TranscriptSelectionTests`, `TranscriptEntryTests`, `TranscriptScrollBehaviorTests`, `TranscriptLayoutTests`, `TranscriptBenchmarkTests`, `MarkdownBlockTests`, `MathAndMermaidTests`, `InlineRowsTests`, `InlineScriptRowsTests`, `InlineLinkIconsTests`, `UserMessageRunTests`, `PromotionMorphTests`, `AgentRevealAndOrbModelTests`, `RunErrorTests`, `ModelSwitchRuleTests`, `TranscriptTimeStampsTests`, `NewMessagesTests`, `NewMessagesListTests`.
 - UI: `~/bin/mac-sim-lease -- scripts/test-tier.sh area transcript` (selection: `TranscriptSelectionLabTests`, and `DrawerTextSelectionLabTests` in the drawer tier).

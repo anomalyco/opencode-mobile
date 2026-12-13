@@ -219,4 +219,28 @@ struct InlineRowsTests {
       #expect(abs(reached - target) < 1e-4, "bounce=\(bounce)")
     }
   }
+
+  /// A closed row builds no band: only a close in flight draws one, so a
+  /// collapsed group never pays for rows nobody sees.
+  @MainActor @Test func onlyACloseInFlightBuildsItsBand() {
+    let state = TranscriptDisclosureState()
+    var built = 0
+    func draw(isOpen: Bool) {
+      _ = Color.clear.closingBand(state, id: "group", isOpen: isOpen) {
+        let _ = built += 1
+        Text(verbatim: "band")
+      }
+    }
+    draw(isOpen: false)
+    #expect(built == 0, "Never opened")
+    state.toggle(\.toolGroups, "group", in: "entry")
+    draw(isOpen: true)
+    #expect(built == 0, "Open: the row draws its own band")
+    state.toggle(\.toolGroups, "group", in: "entry")
+    draw(isOpen: false)
+    #expect(built == 1, "Closing: drawn while the edge closes over it")
+    state.motions["group"]?.start = AnimationTimeScale.shared.now() - 5
+    draw(isOpen: false)
+    #expect(built == 1, "Settled: gone again")
+  }
 }

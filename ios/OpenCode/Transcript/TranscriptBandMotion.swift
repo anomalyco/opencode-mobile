@@ -282,16 +282,16 @@ extension View {
   /// While `id` closes a band that has already left the layout, draws it
   /// below this view, outside the layout, so the row's edge closes over it.
   /// Reduce Motion lands the height at once, so the band just goes.
+  /// `band` is built only while that close runs, so a closed row pays nothing for it.
   func closingBand(_ disclosure: TranscriptDisclosureState, id: String, isOpen: Bool, @ViewBuilder band: () -> some View) -> some View {
-    let band = band()
-    return overlay(alignment: .bottomLeading) {
+    overlay(alignment: .bottomLeading) {
       if !isOpen, let motion = disclosure.motion(id), !motion.opening, !motion.isSettled(at: AnimationTimeScale.shared.now()) {
         // Shown whole from the first frame: a default fade-in would hide it
         // while it closes. `ClosingBand` owns a settling task that unmounts
         // the view and stops `BandClock`'s timeline as soon as virtual time
         // reaches completion. It is only a picture of what closed: VoiceOver
         // never reaches it.
-        ClosingBand(disclosure: disclosure, id: id, band: band)
+        ClosingBand(disclosure: disclosure, id: id, band: band())
           .accessibilityElement(children: .ignore)
           .accessibilityHidden(true)
           .transition(.identity)

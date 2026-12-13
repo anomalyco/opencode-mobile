@@ -1,17 +1,22 @@
 import Foundation
 
 /// What a Used N group shows: one row per tool in a band, with consecutive
-/// reads merged into one row and notices kept where they arrived. Pure, so
-/// the merging and labels are unit-tested apart from the views.
+/// reads merged into one row, a Code Mode script opened into the calls it
+/// made, and notices kept where they arrived. Pure, so the merging and labels
+/// are unit-tested apart from the views.
 nonisolated struct InlineToolRow: Equatable, Identifiable, Sendable {
   enum Kind: Equatable, Sendable {
     case tool(OpenCodeToolCall)
     /// Consecutive settled reads: “Read .config, README.md, …”.
     case reads([OpenCodeToolCall])
+    /// What a Code Mode script did (`InlineScriptLine`), and the `execute`
+    /// calls behind the row, which it opens to.
+    case script(InlineScriptLine, scripts: [OpenCodeToolCall])
     case notice(text: String, isError: Bool)
   }
 
-  /// The first member's transcript item ID: it keys the row's disclosure.
+  /// The first member's transcript item ID, or that ID and the line's place
+  /// in its script (“id#2”): it keys the row's disclosure.
   var id: String
   var memberIDs: [String]
   var kind: Kind
@@ -20,6 +25,7 @@ nonisolated struct InlineToolRow: Equatable, Identifiable, Sendable {
     switch kind {
     case let .tool(call): call.displayName
     case .reads: "Read"
+    case let .script(line, _): line.name
     case let .notice(text, _): TranscriptNoticeKind.heading(ofNotice: text)
     }
   }
@@ -28,6 +34,7 @@ nonisolated struct InlineToolRow: Equatable, Identifiable, Sendable {
     switch kind {
     case let .tool(call): Self.detail(for: call)
     case let .reads(calls): calls.compactMap(Self.detail(for:)).joined(separator: ", ").nonEmpty
+    case let .script(line, _): line.detail
     case let .notice(text, _):
       text.components(separatedBy: " · ").dropFirst().joined(separator: " · ").nonEmpty
     }
@@ -35,19 +42,33 @@ nonisolated struct InlineToolRow: Equatable, Identifiable, Sendable {
 
   /// Only commands are mono.
   var detailIsCommand: Bool {
-    if case let .tool(call) = kind { call.isShell } else { false }
+    switch kind {
+    case let .tool(call): call.isShell
+    case let .script(line, _): line.detailIsCommand
+    case .reads, .notice: false
+    }
+  }
+
+  /// How many times a script's call ran, past one: the row's “×3”.
+  var repeatCount: Int? {
+    if case let .script(line, _) = kind, line.count > 1 { line.count } else { nil }
   }
 
   var isFailed: Bool {
     switch kind {
-    case let .tool(call): call.status == .error && call.decline == nil
+    case let .tool(call): (call.status == .error || call.scriptFailed) && call.decline == nil
     case .reads: false
+    case let .script(line, _): line.isFailed
     case let .notice(_, isError): isError
     }
   }
 
   var isRunning: Bool {
-    if case let .tool(call) = kind { call.status == .running || call.status == .streaming } else { false }
+    switch kind {
+    case let .tool(call): call.status == .running || call.status == .streaming
+    case let .script(line, _): line.isRunning
+    case .reads, .notice: false
+    }
   }
 
   var isDenied: Bool {
@@ -56,11 +77,31 @@ nonisolated struct InlineToolRow: Equatable, Identifiable, Sendable {
 
   /// The group's rows in order. Reads merge only while they run back to
   /// back and settled cleanly, so a failed or running read keeps its own row.
+  /// A script's calls are rows of their own, and settled neighbours that read
+  /// the same share one with a count, across scripts too.
   static func rows(_ items: [OpenCodeTranscriptItem]) -> [InlineToolRow] {
     var rows: [InlineToolRow] = []
+    // The last row's line while that row is a plain `execute`, so the script
+    // after it folds in without its code being read a second time.
+    var plain: InlineScriptLine?
     for item in items {
       switch item {
       case let .tool(id, call):
+        if let lines = InlineScriptLine.lines(for: call) {
+          for (index, line) in lines.enumerated() {
+            let merged = merge(line, above: plain, of: call, id: id, into: &rows)
+            plain = nil
+            if merged { continue }
+            rows.append(.init(id: index == 0 ? id : "\(id)#\(index)", memberIDs: [id], kind: .script(line, scripts: [call])))
+          }
+          continue
+        }
+        let line = repeatableLine(call)
+        if let line, merge(line, above: plain, of: call, id: id, into: &rows) {
+          plain = nil
+          continue
+        }
+        plain = line
         if isMergeableRead(call), let last = rows.last {
           switch last.kind {
           case let .reads(calls):
@@ -77,6 +118,7 @@ nonisolated struct InlineToolRow: Equatable, Identifiable, Sendable {
         }
         rows.append(.init(id: id, memberIDs: [id], kind: .tool(call)))
       case let .notice(id, text, isError, _):
+        plain = nil
         rows.append(.init(id: id, memberIDs: [id], kind: .notice(text: text, isError: isError)))
       default:
         continue
@@ -89,9 +131,49 @@ nonisolated struct InlineToolRow: Equatable, Identifiable, Sendable {
     call.name == "read" && call.status == .completed && call.decline == nil
   }
 
-  /// A row's one-line detail. Code Mode's `execute` names the tools its
-  /// script called (or the catalog search it ran), never its code; a skill
-  /// names the skill.
+  /// A settled `execute` that reports no calls, as a line: back-to-back
+  /// scripts that read the same share one row, “Execute  shell  ×25”.
+  private static func repeatableLine(_ call: OpenCodeToolCall) -> InlineScriptLine? {
+    guard call.name == "execute", call.status == .completed, !call.scriptFailed else { return nil }
+    return InlineScriptLine(name: call.displayName, detail: detail(for: call))
+  }
+
+  /// Folds a script's line into the row above when the two read the same.
+  /// `plain` is the row above's line when that row is a plain `execute`
+  /// (`repeatableLine`), which `rows` already worked out.
+  private static func merge(
+    _ line: InlineScriptLine,
+    above plain: InlineScriptLine?,
+    of call: OpenCodeToolCall,
+    id: String,
+    into rows: inout [InlineToolRow]
+  ) -> Bool {
+    guard let last = rows.indices.last else { return false }
+    let above: InlineScriptLine
+    var scripts: [OpenCodeToolCall]
+    switch rows[last].kind {
+    case let .script(shown, calls):
+      (above, scripts) = (shown, calls)
+    case let .tool(previous):
+      guard let plain else { return false }
+      (above, scripts) = (plain, [previous])
+    case .reads, .notice:
+      return false
+    }
+    guard let merged = above.merging(line) else { return false }
+    // One script can fold several of its lines into the row: it opens once.
+    if rows[last].memberIDs.last != id {
+      rows[last].memberIDs.append(id)
+      scripts.append(call)
+    }
+    rows[last].kind = .script(merged, scripts: scripts)
+    return true
+  }
+
+  /// A row's one-line detail. A Code Mode `execute` that reports its calls
+  /// becomes those calls' rows (`InlineScriptLine`); one that doesn't names
+  /// the tools its script mentions (or the catalog search it ran), never its
+  /// code. A skill names the skill.
   static func detail(for call: OpenCodeToolCall) -> String? {
     let input = call.input.object
     func string(_ key: String) -> String? {
@@ -116,16 +198,20 @@ nonisolated struct InlineToolRow: Equatable, Identifiable, Sendable {
   /// What a Code Mode `search({ namespace, query })` looked up: the
   /// namespace when it names one, else the query.
   static func catalogSearch(in code: String) -> String? {
-    guard let match = code.firstMatch(of: /\bsearch\s*\(\s*\{([^}]*)\}/) else { return nil }
-    let arguments = String(match.output.1)
-    func value(_ key: String) -> String? {
-      let pattern = try? Regex("\\b\(key)\\s*:\\s*[\"'`]([^\"'`]+)[\"'`]")
-      guard let pattern, let found = arguments.firstMatch(of: pattern),
-            let captured = found.output[1].substring else { return nil }
-      return String(captured).trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
+    guard let match = code.firstMatch(of: searchCall) else { return nil }
+    let arguments = match.output.1
+    func value(_ pattern: Regex<(Substring, Substring)>) -> String? {
+      guard let found = arguments.firstMatch(of: pattern) else { return nil }
+      return String(found.output.1).trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
     }
-    return value("namespace") ?? value("query")
+    return value(searchNamespace) ?? value(searchQuery)
   }
+
+  // Built once: a band asks this of every plain `execute` row it draws. A
+  // `Regex` built from a literal is only ever read, so sharing it is safe.
+  private nonisolated(unsafe) static let searchCall = /\bsearch\s*\(\s*\{([^}]*)\}/
+  private nonisolated(unsafe) static let searchNamespace = /\bnamespace\s*:\s*["'`]([^"'`]+)["'`]/
+  private nonisolated(unsafe) static let searchQuery = /\bquery\s*:\s*["'`]([^"'`]+)["'`]/
 }
 
 /// The collapsed Used N header: “Used 12 tools”, or “Used 12 tools · 1 failed”
@@ -142,7 +228,7 @@ nonisolated struct InlineToolGroupHeader: Equatable, Sendable {
     self.cue = cue
     failed = items.count { item in
       guard case let .tool(_, call) = item else { return false }
-      return call.status == .error && call.decline == nil
+      return call.countsAsFailed
     }
   }
 
