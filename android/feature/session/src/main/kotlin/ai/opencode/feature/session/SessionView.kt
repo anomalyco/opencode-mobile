@@ -261,6 +261,9 @@ fun SessionView(
     val errorMessage by store.observe { it.errorMessage }
     val identity by store.observe { it.transcriptIdentity }
     val terminalVisible by store.observe { it.terminalVisible }
+    LaunchedEffect(terminalVisible) {
+        if (terminalVisible) composerHost.dismissComposerKeyboard()
+    }
     val showsSessionMedia by store.observe { it.sessionMediaFilter != null }
     // Read in composition, not in the SideEffect: SideEffect reads aren't observed, so an import
     // finishing would leave the host's copy stale.

@@ -60,12 +60,16 @@ internal fun TerminalPanel(
     covered: Boolean,
     visible: Boolean,
     lastTerminal: String?,
+    createIfEmpty: Boolean,
     onSelected: (String) -> Unit,
     onClose: () -> Unit,
 ) {
     val display = rememberTerminalDisplay()
     val io = remember { TerminalIO() }
-    val store = remember { Store(State(busy = true), TerminalFeature(server, session, display, io, lastTerminal)) }
+    val store = remember {
+        val initial = State(busy = true, createIfEmpty = createIfEmpty)
+        Store(initial, TerminalFeature(server, session, display, io, lastTerminal))
+    }
     val state by store.collectState()
     LaunchedEffect(state.selected?.id) { state.selected?.let { onSelected(it.id) } }
     // Resizing returns a full screen checkpoint. Skip intermediate IME and drag sizes.

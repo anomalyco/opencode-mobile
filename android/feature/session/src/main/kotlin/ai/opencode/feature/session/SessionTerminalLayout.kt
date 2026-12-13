@@ -98,11 +98,17 @@ internal fun SessionTerminalLayout(
             val server by store.observe { it.server }
             val covered by store.observe { it.isCovered }
             val current = session ?: return@AnimatedVisibility
+            // A restored panel must not restart a shell that the user already ended.
+            var firstOpen by rememberSaveable { mutableStateOf(true) }
             key(server, current.id, current.directory) {
                 TerminalPanel(
                     server, current, docked, covered, visible,
                     lastTerminal = lastTerminal,
-                    onSelected = { lastTerminal = it },
+                    createIfEmpty = firstOpen,
+                    onSelected = {
+                        firstOpen = false
+                        lastTerminal = it
+                    },
                     onClose = { store.send(Action.ShowTerminal(false)) },
                 )
             }

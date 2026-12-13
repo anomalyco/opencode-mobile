@@ -22,6 +22,7 @@ internal class TerminalFeature(
     private val lastTerminal: String?,
 ) : Reducer<TerminalFeature.State, TerminalFeature.Action> {
     data class State(
+        val createIfEmpty: Boolean = false,
         val terminals: List<SessionTerminal> = emptyList(),
         val selected: SessionTerminal? = null,
         val picker: Boolean = false,
@@ -61,8 +62,9 @@ internal class TerminalFeature(
         is Action.Pick -> if (action.show) list(state.copy(picker = true)) else Reduced(state.copy(picker = false))
         is Action.Listed -> {
             val selected = action.items.firstOrNull { it.id == (state.selected?.id ?: lastTerminal) }
-            val next = state.copy(terminals = action.items, busy = false, error = null)
+            val next = state.copy(createIfEmpty = false, terminals = action.items, busy = false, error = null)
             when {
+                state.createIfEmpty && action.items.isEmpty() -> create(next)
                 state.picker -> Reduced(next.copy(selected = selected ?: state.selected, error = state.error))
                 selected != null && state.connected -> Reduced(next.copy(selected = selected))
                 action.items.isEmpty() -> Reduced(next.copy(selected = null, connected = false, controlling = false), Effect.cancel(Request.Stream))
@@ -74,10 +76,7 @@ internal class TerminalFeature(
         } else {
             attach(state, action.terminal, false)
         }
-        Action.New -> {
-            val client = dependency(OpenCodeClient)
-            change(state, R.string.session_terminal_create_failed) { Action.Created(client.createTerminal(server, session.id, session.directory, state.terminals)) }
-        }
+        Action.New -> create(state)
         is Action.Created -> attach(state.copy(terminals = state.terminals + action.terminal, expanded = true), action.terminal, true)
         is Action.End -> {
             val client = dependency(OpenCodeClient)
@@ -115,6 +114,13 @@ internal class TerminalFeature(
             }
         }
         return Reduced(state.copy(busy = true), effect.cancellable(Request.List, cancelInFlight = true))
+    }
+
+    private fun create(state: State): Reduced<State, Action> {
+        val client = dependency(OpenCodeClient)
+        return change(state, R.string.session_terminal_create_failed) {
+            Action.Created(client.createTerminal(server, session.id, session.directory, state.terminals))
+        }
     }
 
     private fun change(state: State, error: Int, operation: suspend () -> Action): Reduced<State, Action> {
