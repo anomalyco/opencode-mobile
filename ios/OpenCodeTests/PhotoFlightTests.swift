@@ -757,9 +757,9 @@ nonisolated private func kinds(_ samples: [PhotoFlightSample]) -> [MotionFinding
     #expect(recent[7].isVideo)
     #expect(recent[7].formattedDuration == "0:31")
 
-    let videoData = await fixture.imageData("lab-photo-1")
-    #expect(videoData != nil)
-    #expect(UIImage(data: videoData!) != nil)
+    #expect(await fixture.imageData("lab-photo-1") == nil, "A video attaches as its movie, never a frame")
+    let photoData = await fixture.imageData("lab-photo-0")
+    #expect(photoData.flatMap(UIImage.init(data:)) != nil)
 
     let cameraCapture = PhotoLibraryClient.renderLabCameraCapture()
     #expect(cameraCapture != nil)

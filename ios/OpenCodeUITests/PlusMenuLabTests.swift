@@ -197,7 +197,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
 
       tap(photo(0))
       tap(photo(2))
-      tap(photo(4))
+      tap(photo(3))
       tap(app.buttons["plus-photo-add"])
       if reduceMotion {
         XCTAssertTrue(attachment(2).waitForExistence(timeout: 5), "Attached (\(label))")
@@ -213,8 +213,8 @@ final class PlusMenuLabTests: SessionLabUITestCase {
       // Opening the menu mid-flight: the flight carries on to its thumbnail.
       try await openMenu()
       tap(app.buttons["Photos"])
-      XCTAssertTrue(photo(1).waitForExistence(timeout: 3))
-      tap(photo(1))
+      XCTAssertTrue(photo(5).waitForExistence(timeout: 3))
+      tap(photo(5))
       tap(app.buttons["plus-photo-add"])
       tap(plus)
       let reopened = try await flightBatch(2)
@@ -276,7 +276,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     try await waitUntilStill([grid])
     try await Task.sleep(for: .milliseconds(300))
     try await markSyncPoint()
-    for index in [0, 2, 4] {
+    for index in [0, 2, 3] {
       tap(photo(index))
     }
     try await Task.sleep(for: .milliseconds(400))
@@ -689,7 +689,8 @@ final class PlusMenuLabTests: SessionLabUITestCase {
 
   /// Dark-mode showcase of D-85 Option 2 (Floating All Photos):
   /// 1. Floating All Photos pill at bottom-centre + video duration badges in grid.
-  /// 2. Selecting a photo and a video (0:14) and flying both into the composer.
+  /// 2. Selecting a photo and a video (0:14): the photo flies into the
+  ///    composer and the video lands as its movie's file chip.
   /// 3. Expanding the camera tile and tapping the shutter to fly the captured
   ///    photo straight into the composer with no Retake / Use Photo review.
   func testPlusPhotoControlsShowcase() async throws {
@@ -723,7 +724,9 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     try await Task.sleep(for: .milliseconds(450))
 
     tap(add)
-    XCTAssertTrue(attachment(1).waitForExistence(timeout: 5))
+    XCTAssertTrue(attachment(0).waitForExistence(timeout: 5))
+    XCTAssertTrue(app.descendants(matching: .any)["pending-file-Lab Video 2.mov"].waitForExistence(timeout: 5), "The video uploads as a file")
+    XCTAssertFalse(attachment(1).exists, "Not a frame of it as an image")
     try await waitUntilStill([composer], timeout: 6)
     try await Task.sleep(for: .milliseconds(500))
 
@@ -742,14 +745,14 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     try await Task.sleep(for: .milliseconds(550))
 
     tap(shutter)
-    XCTAssertTrue(attachment(2).waitForExistence(timeout: 5))
+    XCTAssertTrue(attachment(1).waitForExistence(timeout: 5))
     try await waitUntilStill([composer], timeout: 6)
     try await Task.sleep(for: .milliseconds(500))
 
-    let remove = app.buttons["remove-pending-attachment-2"]
+    let remove = app.buttons["remove-pending-attachment-1"]
     XCTAssertTrue(remove.waitForExistence(timeout: 2))
     tap(remove)
-    try await waitUntil(timeout: 3) { !self.attachment(2).exists }
+    try await waitUntil(timeout: 3) { !self.attachment(1).exists }
     try await Task.sleep(for: .milliseconds(450))
   }
 

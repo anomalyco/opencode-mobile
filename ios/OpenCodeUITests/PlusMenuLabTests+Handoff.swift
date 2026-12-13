@@ -11,7 +11,8 @@ extension PlusMenuLabTests {
     tap(app.buttons["Photos"])
     XCTAssertTrue(photo(4).waitForExistence(timeout: 3))
     try await waitUntilStill([grid])
-    tap(photo(1))
+    // Two photos: the fixture's 2nd and 5th tiles are videos, which upload as files.
+    tap(photo(2))
     tap(photo(3))
     let add = app.buttons["plus-photo-add"]
     XCTAssertTrue(add.waitForExistence(timeout: 2))
@@ -39,7 +40,7 @@ extension PlusMenuLabTests {
     XCTAssertTrue(app.buttons["plus-photo-all-photos"].exists)
     capture("stop")
     try await Task.sleep(for: .milliseconds(300))
-    photo(4).tapDrawn()
+    photo(3).tapDrawn()
     try await settle()
     capture("add-existing")
     try await markSyncPoint()

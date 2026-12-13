@@ -213,7 +213,7 @@ extension PlusMenuLabTests {
         XCTAssertEqual(grid.frame.minY, compactMinY, accuracy: 8, "Dragging down collapses back to compact (\(label))")
         XCTAssertTrue(allPhotos.waitForExistence(timeout: 2), "All Photos returns in compact mode (\(label))")
       }
-      tap(photo(4))
+      tap(photo(3))
       XCTAssertEqual(add.label, "Add 1 Photo")
       tap(add)
       try await waitUntil(timeout: 3) { !self.grid.exists && !self.menu.exists }

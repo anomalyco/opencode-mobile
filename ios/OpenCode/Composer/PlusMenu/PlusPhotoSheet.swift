@@ -46,6 +46,9 @@ final class PlusPhotoLibrary {
   @ObservationIgnored private var contentGeneration: UInt64 = 0
   @ObservationIgnored private var reloadGeneration: UInt64 = 0
   private var photosByID: [String: LibraryPhoto] = [:]
+  /// The newest photos as read, videos included; `photos` is what's shown.
+  @ObservationIgnored private var fetched: [LibraryPhoto] = []
+  @ObservationIgnored private var includesVideos = true
   @ObservationIgnored private var thumbnails: [ThumbnailCacheKey: UIImage] = [:]
   @ObservationIgnored private var thumbnailOrder: [ThumbnailCacheKey] = []
 
@@ -264,6 +267,39 @@ final class PlusPhotoLibrary {
     await client.imageData(id)
   }
 
+  /// Videos upload their movie as a file, so a server that can't take files
+  /// isn't offered them, as All Photos offers it only images (#496).
+  func showsVideos(_ shows: Bool) {
+    guard shows != includesVideos else { return }
+    includesVideos = shows
+    show(fetched)
+  }
+
+  /// What Add attaches, in pick order: photos as inline images, videos as
+  /// their movie, uploaded like an All Photos video (never a frame of it).
+  /// A video that can't be sent (`showsVideos(false)`) attaches nothing.
+  func imports(for picks: [(photo: String, attachment: UUID)]) -> (images: [ComposerImageSource], videos: [ComposerFileSource]) {
+    var images: [ComposerImageSource] = []
+    var videos: [ComposerFileSource] = []
+    for pick in picks {
+      if isVideo(pick.photo) {
+        if includesVideos { videos.append(videoSource(pick.photo, attachmentID: pick.attachment)) }
+      } else {
+        images.append(.loader({ [self] in await imageData(pick.photo) }, attachmentID: pick.attachment))
+      }
+    }
+    return (images, videos)
+  }
+
+  func isVideo(_ id: String) -> Bool {
+    (photosByID[id] ?? fetched.first { $0.id == id })?.isVideo == true
+  }
+
+  func videoSource(_ photo: String, attachmentID: UUID = UUID()) -> ComposerFileSource {
+    let client = client
+    return .libraryVideo(export: { folder in await client.videoFile(photo, folder) }, id: attachmentID)
+  }
+
   func manageLimitedSelection() {
     client.manageLimitedSelection()
   }
@@ -281,6 +317,7 @@ final class PlusPhotoLibrary {
     warmupTask?.cancel()
     warmupTask = nil
     guard access.canRead else {
+      fetched = []
       if !photos.isEmpty { photos = [] }
       if !photosByID.isEmpty { photosByID.removeAll() }
       clearCache()
@@ -294,19 +331,9 @@ final class PlusPhotoLibrary {
           contentGeneration == expectedContentGeneration,
           reloadGeneration == expectedReloadGeneration,
           access.canRead else { return }
-    if newest != photos { photos = newest }
-    var byID: [String: LibraryPhoto] = [:]
-    byID.reserveCapacity(newest.count)
-    for photo in newest { byID[photo.id] = photo }
-    if byID != photosByID { photosByID = byID }
-    thumbnails = thumbnails.filter { key, _ in
-      guard let current = byID[key.id] else { return false }
-      return current.modified == key.modified
-    }
-    thumbnailOrder.removeAll { thumbnails[$0] == nil }
-    if picks.contains(where: { byID[$0] == nil }) { picks.removeAll { byID[$0] == nil } }
+    let shown = show(newest)
     let scale = Self.defaultDisplayScale
-    let warmPhotos = Array(newest.prefix(18))
+    let warmPhotos = Array(shown.prefix(18))
     warmupTask = Task { [weak self] in
       for photo in warmPhotos {
         guard !Task.isCancelled,
@@ -320,6 +347,26 @@ final class PlusPhotoLibrary {
         _ = await self.thumbnail(photo.id, side: Self.gridThumbnailSide, scale: scale)
       }
     }
+  }
+
+  /// Shows what was fetched (without its videos when they can't be sent)
+  /// and drops thumbnails and picks of photos no longer shown.
+  @discardableResult
+  private func show(_ newest: [LibraryPhoto]) -> [LibraryPhoto] {
+    fetched = newest
+    let shown = includesVideos ? newest : newest.filter { !$0.isVideo }
+    if shown != photos { photos = shown }
+    var byID: [String: LibraryPhoto] = [:]
+    byID.reserveCapacity(shown.count)
+    for photo in shown { byID[photo.id] = photo }
+    if byID != photosByID { photosByID = byID }
+    thumbnails = thumbnails.filter { key, _ in
+      guard let current = byID[key.id] else { return false }
+      return current.modified == key.modified
+    }
+    thumbnailOrder.removeAll { thumbnails[$0] == nil }
+    if picks.contains(where: { byID[$0] == nil }) { picks.removeAll { byID[$0] == nil } }
+    return shown
   }
 
   private func startWatching(expectedGeneration: UInt64) {

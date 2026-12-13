@@ -122,6 +122,7 @@ extension SessionView {
     .onAppear { plusPhotos.useClient(playgroundPhotoLibrary) }
 #endif
     .onDisappear { plusPhotos.stop() }
+    .onChange(of: store.supportsFileUploads, initial: true) { _, supports in plusPhotos.showsVideos(supports) }
     .onGeometryChange(for: CGSize.self) { $0.size } action: { oldSize, newSize in
       guard photoSheet.isOpening, oldSize != .zero, oldSize != newSize else { return }
       let compactTop = photoSheetCompactTop(composer: attachmentMenuAnchors.composer)
@@ -289,20 +290,28 @@ extension SessionView {
     showsAllPhotos = false
     let library = plusPhotos
     let seeds = allPhotosSeedIDs
-    let images = items.filter { !InlinePhotoSelection.isVideo($0) }
-    let sources: [ComposerImageSource] = images.map { item in
-      // Preselected identifiers have no representation. Load those through
-      // PhotoKit; newly granted picker items must use their transferable so
-      // limited-library access never blocks a user-authorized selection.
-      if let id = item.itemIdentifier, seeds.contains(id), item.supportedContentTypes.isEmpty {
+    // Preselected identifiers have no representation. Load those through
+    // PhotoKit; newly granted picker items must use their transferable so
+    // limited-library access never blocks a user-authorized selection.
+    func seed(_ item: PhotosPickerItem) -> String? {
+      guard let id = item.itemIdentifier, seeds.contains(id), item.supportedContentTypes.isEmpty else { return nil }
+      return id
+    }
+    let isVideo = { (item: PhotosPickerItem) in
+      seed(item).map(library.isVideo) ?? InlinePhotoSelection.isVideo(item)
+    }
+    let sources: [ComposerImageSource] = items.filter { !isVideo($0) }.map { item in
+      if let id = seed(item) {
         return .loader({ await library.imageData(id) }, attachmentID: UUID())
       }
       return .photosPickerItem(item, attachmentID: UUID())
     }
+    let videos: [ComposerFileSource] = items.filter(isVideo).map { item in
+      seed(item).map { library.videoSource($0) } ?? .photosPickerItem(item, id: UUID())
+    }
     closePhotoSheet()
     if !sources.isEmpty { startImageImport(sources) }
-    let videos = items.filter(InlinePhotoSelection.isVideo)
-    if !videos.isEmpty { startFileImport(videos.map { .photosPickerItem($0, id: UUID()) }) }
+    if !videos.isEmpty { startFileImport(videos) }
     allPhotosSelection = []
     allPhotosSeedIDs = []
   }
@@ -738,12 +747,17 @@ extension SessionView {
   /// Photos from the library, attached as images. Each flies from its tile
   /// into its thumbnail as the sheet folds away (a cross-fade under Reduce
   /// Motion); its attachment's ID is chosen now so the flight knows it.
+  /// Videos upload their movie and land as file chips, as All Photos's do.
   func addLibraryPhotos(_ ids: [String]) {
     let batchID = UUID()
-    let picks = Array(ids.prefix(AttachmentPickerButton.maxPhotoSelection)).map { (photo: $0, attachment: UUID()) }
+    let library = plusPhotos
+    let all = Array(ids.prefix(AttachmentPickerButton.maxPhotoSelection)).map { (photo: $0, attachment: UUID()) }
+    let imports = library.imports(for: all)
+    let picks = all.filter { !library.isVideo($0.photo) }
     let flies = !reducedMotion && !picks.isEmpty
     let rest = photoSheet.isOpening && photoSheetRestoresFocus ? photoSheetRestingComposer : nil
     let arrival: Animation = flies ? PhotoFlightTunables.rowAnimation : Motion.layout.animation(reduceMotion: reducedMotion)
+    if !imports.videos.isEmpty { startFileImport(imports.videos) }
     guard !picks.isEmpty else {
       if photoSheet.isOpening { closePhotoSheet() }
       return
@@ -776,20 +790,7 @@ extension SessionView {
     // The overlay is above the keyboard: there is no need to wait for the
     // photos to clear it. Start the fold and focus handoff with the flights,
     // rather than interrupting their travel with a delayed keyboard stall.
-    let library = plusPhotos
-    var libraryVideos: [UUID: LibraryPhoto] = [:]
-    for pick in picks {
-      if let photo = library.photos.first(where: { $0.id == pick.photo }), photo.isVideo {
-        libraryVideos[pick.attachment] = photo
-      }
-    }
-    startImageImport(
-      picks.map { pick in .loader({ await library.imageData(pick.photo) }, attachmentID: pick.attachment) },
-      batch: batchID,
-      arrival: arrival,
-      quiet: true,
-      libraryVideos: libraryVideos
-    )
+    startImageImport(imports.images, batch: batchID, arrival: arrival, quiet: true)
   }
 
   func pasteAttachments(_ providers: [NSItemProvider]) {

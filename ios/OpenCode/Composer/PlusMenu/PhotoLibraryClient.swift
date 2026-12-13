@@ -46,8 +46,12 @@ nonisolated struct PhotoLibraryClient: Sendable {
   var thumbnail: @Sendable (_ id: String, _ side: CGFloat, _ scale: CGFloat, _ onDegraded: (@Sendable (UIImage) -> Void)?) async -> UIImage?
   /// Stops any active PhotoKit thumbnail preheating and drops cached assets.
   var stopCaching: @Sendable () -> Void = {}
-  /// The image's data, as stored (HEIC or JPEG), for an attachment.
+  /// The image's data, as stored (HEIC or JPEG), for an attachment. Nil for
+  /// a video: videos go up as their movie (`videoFile`).
   var imageData: @Sendable (_ id: String) async -> Data?
+  /// Writes a video's movie as stored (its edited cut if it has one) into
+  /// `folder`, downloading it from iCloud if need be, and returns the file.
+  var videoFile: @Sendable (_ id: String, _ folder: URL) async -> URL? = { _, _ in nil }
   /// Resolves a selected video's original for local playback; unavailable assets keep their poster.
   var playerItem: @MainActor @Sendable (_ id: String) async -> AVPlayerItem? = { _ in nil }
   /// Ticks whenever the library changes (a limited selection edited too).
@@ -294,36 +298,41 @@ nonisolated private final class LivePhotoLibrary: @unchecked Sendable {
   /// without touching its playback state; only the main-actor consumer uses it.
   nonisolated private struct PlaybackResult: @unchecked Sendable { let item: AVPlayerItem }
 
+  /// The movie as Photos keeps it, written by `PHAssetResourceManager` (no
+  /// re-encode): the edited cut (`.fullSizeVideo`) when there is one, else
+  /// the original, named after the original (`IMG_0001.MOV`).
+  @concurrent func writeVideo(id: String, into folder: URL) async -> URL? {
+    guard !Task.isCancelled, let asset = await resolveAsset(id), asset.mediaType == .video else { return nil }
+    let resources = PHAssetResource.assetResources(for: asset)
+    let original = resources.first { $0.type == .video }
+    guard let resource = resources.first(where: { $0.type == .fullSizeVideo }) ?? original else { return nil }
+    let name = PhotoLibraryClient.movieName(
+      original: original?.originalFilename ?? resource.originalFilename,
+      written: resource.originalFilename
+    )
+    let destination = folder.appending(component: name)
+    let options = PHAssetResourceRequestOptions()
+    options.isNetworkAccessAllowed = true
+    let failure: String? = await withCheckedContinuation { continuation in
+      PHAssetResourceManager.default().writeData(for: resource, toFile: destination, options: options) { error in
+        continuation.resume(returning: error.map { "\(($0 as NSError).domain) \(($0 as NSError).code)" })
+      }
+    }
+    if let failure {
+      AppLog.app.error("Couldn’t write a library video: \(failure)")
+      return nil
+    }
+    return destination
+  }
+
   @concurrent func loadImageData(id: String) async -> Data? {
-    guard !Task.isCancelled, let asset = await resolveAsset(id), !Task.isCancelled else { return nil }
+    // A video's frame is never sent as the video (#496): it uploads its movie.
+    guard !Task.isCancelled, let asset = await resolveAsset(id), asset.mediaType == .image, !Task.isCancelled else { return nil }
     let options = PHImageRequestOptions()
     options.isNetworkAccessAllowed = true
     options.deliveryMode = .highQualityFormat
     options.version = .current
     let gate = OneShotRequestGate<Data>()
-    if asset.mediaType == .video {
-      options.resizeMode = .exact
-      return await withTaskCancellationHandler {
-        await withCheckedContinuation { continuation in
-          guard gate.arm(continuation) else { return }
-          let reqID = PHImageManager.default().requestImage(
-            for: asset,
-            targetSize: CGSize(width: 1600, height: 1600),
-            contentMode: .aspectFit,
-            options: options
-          ) { image, info in
-            let cancelled = (info?[PHImageCancelledKey] as? Bool) ?? false
-            let hasError = info?[PHImageErrorKey] != nil
-            let degraded = (info?[PHImageResultIsDegradedKey] as? Bool) ?? false
-            if degraded, !cancelled, !hasError { return }
-            gate.finish(image?.jpegData(compressionQuality: 0.85), failed: cancelled || hasError)
-          }
-          gate.started { PHImageManager.default().cancelImageRequest(reqID) }
-        }
-      } onCancel: {
-        gate.cancel()
-      }
-    }
     return await withTaskCancellationHandler {
       await withCheckedContinuation { continuation in
         guard gate.arm(continuation) else { return }
@@ -387,6 +396,9 @@ nonisolated extension PhotoLibraryClient: DependencyKey {
       imageData: { id in
         await live.loadImageData(id: id)
       },
+      videoFile: { id, folder in
+        await live.writeVideo(id: id, into: folder)
+      },
       playerItem: { id in await live.loadPlayerItem(id: id) },
       changes: {
         AsyncStream { continuation in
@@ -440,6 +452,15 @@ nonisolated extension PhotoLibraryClient: DependencyKey {
 }
 
 nonisolated extension PhotoLibraryClient {
+  /// An edited video is written as `FullSizeRender.mov`: it keeps its
+  /// original's name with the written file's extension.
+  static func movieName(original: String, written: String) -> String {
+    let base = (original as NSString).deletingPathExtension
+    let ext = (written as NSString).pathExtension
+    guard !base.isEmpty else { return written }
+    return ext.isEmpty ? base : "\(base).\(ext)"
+  }
+
   static func labVideoDuration(forIndex index: Int) -> TimeInterval? {
     switch index {
     case 1: 14
@@ -484,7 +505,22 @@ nonisolated extension PhotoLibraryClient {
       render(id, side: side)
     }
     @Sendable @concurrent func imageData(_ id: String) async -> Data? {
-      render(id, side: 600).jpegData(compressionQuality: 0.8)
+      guard Self.labVideoDuration(forIndex: index(id)) == nil else { return nil }
+      return render(id, side: 600).jpegData(compressionQuality: 0.8)
+    }
+    // A QuickTime `ftyp` box and padding: enough for a MOV chip and its upload.
+    @Sendable @concurrent func videoFile(_ id: String, folder: URL) async -> URL? {
+      guard Self.labVideoDuration(forIndex: index(id)) != nil else { return nil }
+      let url = folder.appending(component: "Lab Video \(index(id) + 1).mov")
+      var movie = Data([0, 0, 0, 0x14]) + Data("ftypqt  ".utf8) + Data([0, 0, 0, 0]) + Data("qt  ".utf8)
+      movie.append(Data(count: 64 * 1024))
+      do {
+        try movie.write(to: url)
+        return url
+      } catch {
+        AppLog.app.error("Couldn’t write a lab video: \((error as NSError).code)")
+        return nil
+      }
     }
     return Self(
       access: { limited ? .limited : .full },
@@ -493,6 +529,7 @@ nonisolated extension PhotoLibraryClient {
       thumbnail: { id, side, scale, _ in await thumbnail(id, side: side * scale) },
       stopCaching: {},
       imageData: { id in await imageData(id) },
+      videoFile: { id, folder in await videoFile(id, folder: folder) },
       changes: { AsyncStream { _ in } },
       manageLimitedSelection: {}
     )

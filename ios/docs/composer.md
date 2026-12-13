@@ -499,10 +499,16 @@ extra attempts; the identity is observational only (network-resilience.md).
    destination is ignored when the next menu opens, so its rows use the full measured
     menu frame rather than appearing as a stray icon at +. Video
   tiles carry a bottom-leading duration pill (`LibraryPhoto.videoDuration`,
-  `formatDuration`, `composer.plusMenu.videoBadge*`) and attach like photos through the
-  same flight and inline-image pipeline: a frame of the video is sent as an image, and its
-  composer thumbnail carries the same `VideoDurationBadge` (`OpenCodeOutgoingAttachment.videoDuration`,
-  kept with the draft; VoiceOver says “Video attachment”). `PhotoLibraryClient` pre-caches the newest
+  `formatDuration`, `composer.plusMenu.videoBadge*`). A picked video (Add, the hold's strip, or a
+  grid pick carried into All Photos) uploads its movie as a file, like an All Photos video, never
+  a frame of it (#496): `PlusPhotoLibrary.imports` routes it to `ComposerFileSource.libraryVideo`,
+  `PhotoLibraryClient.videoFile` writes the movie as stored (`PHAssetResourceManager`, the edited
+  cut if there is one, named after the original, downloaded from iCloud if need be) and it is
+  staged and lands as a file chip (+ shows the importer's spinner meanwhile; it doesn't fly).
+  A server that can't take files (`supportsFileUploads`) is offered no videos in the grid or the
+  hold's strip (`PlusPhotoLibrary.showsVideos`), as All Photos offers it only images. Drafts saved
+  before this keep their poster thumbnail with its `VideoDurationBadge`
+  (`OpenCodeOutgoingAttachment.videoDuration`; VoiceOver says “Video attachment”). `PhotoLibraryClient` pre-caches the newest
   thumbnails off the main actor and delivers an opportunistic preview followed by the
   full thumbnail, and `PlusPhotoLibrary` keeps a bounded cache keyed by pixel size and
   modification date (using the active window scene's screen scale so background-warmed

@@ -390,13 +390,11 @@ extension SessionView {
 
   /// `arrival`: each attachment lands on it (the composer grows to take it).
   /// `quiet`: the press that started it already played its haptic.
-  /// `videoDurations`: attachments that are a library video's frame.
   func startImageImport(
     _ sources: [ComposerImageSource],
     batch batchID: UUID = UUID(),
     arrival: Animation? = nil,
     quiet: Bool = false,
-    libraryVideos: [UUID: LibraryPhoto] = [:],
     onAdded: (() -> Void)? = nil
   ) {
     let identity = store.taskIdentity
@@ -405,11 +403,6 @@ extension SessionView {
       sources,
       onAttachment: { attachment in
         guard sameComposer(since: identity) else { return }
-        var attachment = attachment
-        if let video = libraryVideos[attachment.id] {
-          attachment.videoDuration = video.videoDuration
-          attachment.localVideoAssetIdentifier = video.id
-        }
         withAnimation(arrival) {
           _ = store.send(quiet ? .composerAttachments(.attachmentLanded(attachment)) : .attachmentAdded(attachment))
           photoFlights.attachmentsChanged(store.pendingAttachments.map(\.id))
