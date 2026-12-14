@@ -214,12 +214,16 @@ const val sideQuestionCommand = "btw"
 /** `/connect`: the app opens Settings › Connections itself, so it is never sent. */
 const val connectCommand = "connect"
 
-/** The app's own `/btw` and `/connect`, then the server's commands. */
+/** `/compact` uses the session's Compact action. */
+const val compactCommand = "compact"
+
+/** The app's own `/btw`, `/connect` and `/compact`, then the server's commands. */
 fun List<OpenCodeAutocompleteCommand>.withAppCommands(): List<OpenCodeAutocompleteCommand> =
     listOf(
         OpenCodeAutocompleteCommand(sideQuestionCommand, localized(R.string.composer_autocomplete_btw)),
         OpenCodeAutocompleteCommand(connectCommand, localized(R.string.composer_autocomplete_connect)),
-    ) + filter { it.name != sideQuestionCommand && !it.name.equals(connectCommand, ignoreCase = true) }
+        firstOrNull { it.name == compactCommand } ?: OpenCodeAutocompleteCommand(compactCommand),
+    ) + filter { it.name != sideQuestionCommand && !it.name.equals(connectCommand, ignoreCase = true) && it.name != compactCommand }
 
 /** Whether [text] starts with `/connect`: alone, or followed by whitespace. */
 fun isConnectText(text: String): Boolean =
