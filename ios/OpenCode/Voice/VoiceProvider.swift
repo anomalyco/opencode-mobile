@@ -127,17 +127,20 @@ nonisolated struct VoiceReadiness: Equatable, Sendable {
   }
 
   /// Who'd run `provider`'s calls on `server`: OpenCode when its Console
-  /// connection hosts them there.
+  /// connection hosts them there, else the name the server gives its models
+  /// when it renamed them all under one, else OpenAI.
   func brand(of server: OpenCodeServer, provider: ServerVoiceProvider) -> VoiceProviderOption.Brand {
     if provider == .geminiLive { return .gemini }
     let models = answers[server.persistenceID]?.models ?? []
-    return ServerVoiceModels.hostedByOpenCode(call(.openAI), in: models) ? .openCode : .openAI
+    if ServerVoiceModels.hostedByOpenCode(call(.openAI), in: models) { return .openCode }
+    if provider == .openAI, let name = ServerVoiceModels.sharedListedName(.openAI, in: models) { return .renamed(name) }
+    return .openAI
   }
 }
 
 /// A provider calls can use, and where it runs.
 nonisolated struct VoiceProviderOption: Equatable, Identifiable, Sendable {
-  enum Brand: Equatable, Sendable { case openAI, openCode, gemini, openAIAccount }
+  enum Brand: Equatable, Sendable { case openAI, openCode, gemini, openAIAccount, renamed(String) }
   enum Place: Equatable, Sendable {
     case server(OpenCodeServer)
     case phone
@@ -171,6 +174,7 @@ nonisolated struct VoiceProviderOption: Equatable, Identifiable, Sendable {
     case .openCode: "OpenCode"
     case .gemini: "Gemini Live"
     case .openAIAccount: "Your OpenAI Account"
+    case .renamed(let name): name
     case nil: placeName
     }
   }

@@ -36,7 +36,7 @@ struct VoiceProviderTile: View {
 
   init(brand: VoiceProviderOption.Brand?, size: CGFloat = 36) {
     switch brand {
-    case .openAI: kind = .openAI
+    case .openAI, .renamed: kind = .openAI
     case .openAIAccount: kind = .openAIAccount
     case .openCode: kind = .openCode
     case .gemini: kind = .gemini

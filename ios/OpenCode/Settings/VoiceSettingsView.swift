@@ -42,9 +42,21 @@ struct VoiceSettingsFeature {
       voiceEngine.provider
     }
 
-    /// The model alone while Voice Provider names who runs it.
+    /// The voice models the server that would broker calls lists, as it last
+    /// answered. Empty while no server brokers.
+    var brokeredModels: [ServerVoiceModel] {
+      guard let server = broker.server else { return [] }
+      return voiceModelsByServer[server.persistenceID]?.models ?? []
+    }
+
+    /// The model alone while Voice Provider names who runs it: the name the
+    /// server gives it when it renamed it ("Local Voice (live)"), else the
+    /// engine's own title.
     var modelRowValue: String {
-      showsProviderRow ? voiceEngine.title : voiceEngine.providerModelTitle
+      guard let name = ServerVoiceModels.listedName(for: voiceEngine, in: brokeredModels) else {
+        return showsProviderRow ? voiceEngine.title : voiceEngine.providerModelTitle
+      }
+      return showsProviderRow ? name : "\(activeProvider.name) · \(name)"
     }
 
     /// The Voice Provider row stands in for the key row. Grok always uses
@@ -599,9 +611,9 @@ struct AdvancedSettingsView: View {
   private var modelRow: some View {
     Menu {
       ForEach(VoiceProvider.callable) { provider in
-        Section(provider.name) {
+        Section(modelSectionTitle(provider)) {
           Picker(
-            provider.name,
+            modelSectionTitle(provider),
             selection: Binding(
               get: { store.voiceEngine },
               set: {
@@ -611,7 +623,7 @@ struct AdvancedSettingsView: View {
             )
           ) {
             ForEach(provider.engines) { engine in
-              Text(engine.title).tag(engine)
+              Text(catalogTitle(for: engine) ?? engine.title).tag(engine)
             }
           }
         }
@@ -654,6 +666,19 @@ struct AdvancedSettingsView: View {
     .accessibilityLabel("Voice Model")
     .accessibilityValue(store.modelRowValue)
     .accessibilityIdentifier("voice-model-picker")
+  }
+
+  /// The picker's section for `provider`: the name the server gives its
+  /// models in common when it renamed them all under one name, else the
+  /// provider's own name.
+  private func modelSectionTitle(_ provider: VoiceProvider) -> String {
+    ServerVoiceModels.sharedListedName(provider, in: store.brokeredModels) ?? provider.name
+  }
+
+  /// The name the server gives `engine`'s model when it renamed it, else the
+  /// engine's own title.
+  private func catalogTitle(for engine: VoiceEngine) -> String {
+    ServerVoiceModels.listedName(for: engine, in: store.brokeredModels) ?? engine.title
   }
 
   @ViewBuilder

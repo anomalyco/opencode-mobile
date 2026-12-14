@@ -117,9 +117,11 @@ nonisolated struct ServerVoiceSessionEnvelope: Equatable, Sendable, Decodable {
 
 /// One model `GET /api/experimental/voice/models` lists. `available` means
 /// the server holds a key for it; `provider` is who runs it ("openai",
-/// "opencode" for OpenCode-hosted, "xai", "google").
+/// "opencode" for OpenCode-hosted, "xai", "google"); `name` is the name the
+/// server gives it, when it renamed it ("Local Voice (live)").
 nonisolated struct ServerVoiceModel: Equatable, Sendable, Decodable {
   var model: String
+  var name: String?
   var provider: String?
   var available: Bool
 }
@@ -149,11 +151,45 @@ nonisolated enum ServerVoiceModels {
 
   /// The call a server's model brokers, by family, as the server resolves a
   /// model it's asked for: any `gpt-live-…` (`gpt-live-1`, `gpt-live-1.1`) for GPT-Live.
-  private static func brokered(_ model: String) -> VoiceRoute.Server? {
+  static func brokered(_ model: String) -> VoiceRoute.Server? {
     if model.hasPrefix("gpt-live") { return .openAI(.gptLive) }
     if model.hasPrefix("gpt-realtime") { return .openAI(.realtime) }
     if model.hasPrefix("gemini-"), model.contains("live") { return .geminiLive }
     return nil
+  }
+
+  /// A model's listed name, trimmed, or nil when the server listed none.
+  private static func listed(_ model: ServerVoiceModel) -> String? {
+    guard let name = model.name?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else { return nil }
+    return name
+  }
+
+  /// The name a server's catalog gives an engine's model, when it renamed it
+  /// ("Local Voice (live)" for `gpt-live-1.1`). The exact model id first, then
+  /// the same family `brokered(_:)` resolves, so a server listing `gpt-live-1`
+  /// still labels the GPT-Live engine. Nil when the server listed no name.
+  static func listedName(for engine: VoiceEngine, in models: [ServerVoiceModel]) -> String? {
+    let modelID = engine.modelID
+    if let name = models.first(where: { $0.model == modelID }).flatMap(listed) { return name }
+    let family = brokered(modelID)
+    guard family != nil else { return nil }
+    return models.first { brokered($0.model) == family }.flatMap(listed)
+  }
+
+  /// The name a server's catalog gives a provider's models in common, when it
+  /// renamed them all under one name ("Local Voice" from "Local Voice (live)"
+  /// and "Local Voice (realtime)"). At least two of its renamed models must
+  /// share the leading words; nil otherwise, so the provider keeps its name.
+  static func sharedListedName(_ provider: VoiceProvider, in models: [ServerVoiceModel]) -> String? {
+    let names = models.filter { $0.provider == provider.catalogID }.compactMap(listed)
+    guard names.count >= 2 else { return nil }
+    let wordLists = names.map { $0.split(separator: " ") }
+    var shared: [Substring] = []
+    for word in wordLists[0] {
+      guard wordLists.allSatisfy({ $0.count > shared.count && $0[shared.count] == word }) else { break }
+      shared.append(word)
+    }
+    return shared.isEmpty ? nil : shared.joined(separator: " ")
   }
 }
 

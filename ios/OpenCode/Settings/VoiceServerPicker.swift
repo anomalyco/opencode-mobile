@@ -37,12 +37,16 @@ extension VoiceSettingsFeature.State {
   }
 
   /// Where calls' credentials live. A broker that lists the call's model as
-  /// OpenCode's starts it through its OpenCode Console connection.
+  /// OpenCode's starts it through its OpenCode Console connection. A broker
+  /// that renamed its OpenAI models under one name names the key after them.
   var keySource: VoiceKeySource {
-    guard case let .server(call) = route, let broker = broker.server,
-      ServerVoiceModels.hostedByOpenCode(call, in: voiceModelsByServer[broker.persistenceID]?.models ?? [])
-    else { return route.keySource }
-    return .openCode
+    guard case let .server(call) = route, let broker = broker.server else { return route.keySource }
+    let models = voiceModelsByServer[broker.persistenceID]?.models ?? []
+    if ServerVoiceModels.hostedByOpenCode(call, in: models) { return .openCode }
+    if route.provider == .openAI, let name = ServerVoiceModels.sharedListedName(.openAI, in: models) {
+      return .server(providerName: name)
+    }
+    return route.keySource
   }
 }
 

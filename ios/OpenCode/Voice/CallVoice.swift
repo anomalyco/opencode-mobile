@@ -100,6 +100,15 @@ nonisolated extension VoiceProvider: CaseIterable, Codable, Hashable, Identifiab
   var engines: [VoiceEngine] {
     VoiceEngine.allCases.filter { $0.provider == self }
   }
+
+  /// The provider id a server's voice catalog uses ("openai", "xai"), as
+  /// `GET /api/experimental/voice/models` names them.
+  var catalogID: String {
+    switch self {
+    case .openAI: "openai"
+    case .xAI: "xai"
+    }
+  }
 }
 
 nonisolated extension VoiceEngine {
