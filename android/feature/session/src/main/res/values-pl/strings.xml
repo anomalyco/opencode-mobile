@@ -390,8 +390,6 @@
     <string name="session_terminal_down">Strzałka w dół</string>
     <string name="session_terminal_expand">Rozwiń terminal</string>
     <string name="session_terminal_hide">Ukryj terminal</string>
-    <string name="session_terminal_watching">Podgląd</string>
-    <string name="session_terminal_control">Przejmij kontrolę</string>
     <string name="session_terminal_lost">Utracono połączenie</string>
     <string name="session_terminal_connecting">Łączenie…</string>
     <string name="session_terminal_unsupported">Ten serwer nie obsługuje terminali.</string>

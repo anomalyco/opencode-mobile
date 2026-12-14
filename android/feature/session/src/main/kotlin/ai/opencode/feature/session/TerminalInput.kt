@@ -15,19 +15,19 @@ import android.webkit.WebView
 // The native input connection handles the IME instead of xterm’s hidden textarea.
 @SuppressLint("ViewConstructor")
 internal class TerminalWebView(context: Context, private val display: TerminalDisplay) : WebView(context) {
-    var inControl = false
+    var inputEnabled = false
 
     private val taps = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
         override fun onSingleTapUp(e: MotionEvent): Boolean {
-            if (inControl) display.showKeyboard()
+            if (inputEnabled) display.onTap()
             return false
         }
     })
 
-    override fun onCheckIsTextEditor(): Boolean = inControl
+    override fun onCheckIsTextEditor(): Boolean = inputEnabled
 
     override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection? {
-        if (!inControl) return null
+        if (!inputEnabled) return null
         outAttrs.inputType = InputType.TYPE_CLASS_TEXT or
             InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or
             InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
@@ -42,7 +42,7 @@ internal class TerminalWebView(context: Context, private val display: TerminalDi
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (inControl && handleKey(event)) return true
+        if (inputEnabled && handleKey(event)) return true
         return super.dispatchKeyEvent(event)
     }
 

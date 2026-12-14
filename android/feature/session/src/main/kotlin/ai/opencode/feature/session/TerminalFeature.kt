@@ -28,7 +28,6 @@ internal class TerminalFeature(
         val picker: Boolean = false,
         val busy: Boolean = false,
         val connected: Boolean = false,
-        val controlling: Boolean = false,
         val expanded: Boolean = false,
         val error: Int? = null,
     )
@@ -45,8 +44,6 @@ internal class TerminalFeature(
         data class Removed(val id: String) : Action
         data class Failed(val message: Int) : Action
         data object Expand : Action
-        data object Control : Action
-        data class Controller(val ours: Boolean) : Action
         data object Connected : Action
         data object Disconnected : Action
     }
@@ -56,7 +53,7 @@ internal class TerminalFeature(
     override fun reduce(state: State, action: Action): Reduced<State, Action> = when (action) {
         Action.Start -> list(state.copy(error = null))
         Action.Pause -> Reduced(
-            state.copy(connected = false, controlling = false, picker = false, busy = false),
+            state.copy(connected = false, picker = false, busy = false),
             Effect.cancel(listOf(Request.Stream, Request.List, Request.Change)),
         )
         is Action.Pick -> if (action.show) list(state.copy(picker = true)) else Reduced(state.copy(picker = false))
@@ -67,17 +64,17 @@ internal class TerminalFeature(
                 state.createIfEmpty && action.items.isEmpty() -> create(next)
                 state.picker -> Reduced(next.copy(selected = selected ?: state.selected, error = state.error))
                 selected != null && state.connected -> Reduced(next.copy(selected = selected))
-                action.items.isEmpty() -> Reduced(next.copy(selected = null, connected = false, controlling = false), Effect.cancel(Request.Stream))
-                else -> attach(next, selected ?: action.items.first(), false)
+                action.items.isEmpty() -> Reduced(next.copy(selected = null, connected = false), Effect.cancel(Request.Stream))
+                else -> attach(next, selected ?: action.items.first())
             }
         }
         is Action.Choose -> if (action.terminal.id == state.selected?.id && state.connected) {
             Reduced(state.copy(picker = false))
         } else {
-            attach(state, action.terminal, false)
+            attach(state, action.terminal)
         }
         Action.New -> create(state)
-        is Action.Created -> attach(state.copy(terminals = state.terminals + action.terminal, expanded = true), action.terminal, true)
+        is Action.Created -> attach(state.copy(terminals = state.terminals + action.terminal), action.terminal)
         is Action.End -> {
             val client = dependency(OpenCodeClient)
             change(state, R.string.session_terminal_end_failed) {
@@ -91,16 +88,14 @@ internal class TerminalFeature(
             when {
                 action.id != state.selected?.id -> Reduced(next)
                 other == null -> Reduced(State(expanded = state.expanded), Effect.cancel(Request.Stream))
-                else -> attach(next, other, false)
+                else -> attach(next, other)
             }
         }
         is Action.Failed -> Reduced(state.copy(error = action.message, busy = false, picker = false))
         Action.Expand -> Reduced(state.copy(expanded = true))
-        Action.Control -> Reduced(state.copy(expanded = true), Effect.run { io.takeControl() })
-        is Action.Controller -> Reduced(state.copy(controlling = action.ours))
         Action.Connected -> Reduced(state.copy(connected = true, busy = false))
         Action.Disconnected -> Reduced(
-            state.copy(connected = false, controlling = false, busy = false, error = R.string.session_terminal_lost),
+            state.copy(connected = false, busy = false, error = R.string.session_terminal_lost),
         )
     }
 
@@ -129,13 +124,14 @@ internal class TerminalFeature(
         return Reduced(state.copy(busy = true, picker = false), Effect.merge(Effect.cancel(Request.List), effect.cancellable(Request.Change)))
     }
 
-    private fun attach(state: State, item: SessionTerminal, takeControl: Boolean): Reduced<State, Action> {
+    private fun attach(state: State, item: SessionTerminal): Reduced<State, Action> {
         val client = dependency(OpenCodeClient)
-        val next = state.copy(selected = item, connected = false, controlling = false, busy = true, picker = false, error = null)
+        val next = state.copy(selected = item, connected = false, busy = true, picker = false, error = null)
         val stream = Effect.run<Action>(onError = { _, send -> send(Action.Disconnected) }) { send ->
             val attachment = Any()
             io.begin(attachment)
-            if (state.selected?.id != item.id) display.resize(80, 24, reset = true)
+            val switching = state.selected?.id != item.id
+            if (switching) display.resize(80, 24, reset = true)
             try {
                 client.connectTerminal(server, item.id).collect { event ->
                     when (event) {
@@ -146,13 +142,11 @@ internal class TerminalFeature(
                             display.resize(event.cols, event.rows)
                         }
                         TerminalEvent.Ready -> {
+                            // Resuming the same shell must not resize another device’s terminal.
+                            if (switching) io.takeControl()
                             send(Action.Connected)
-                            if (takeControl) io.takeControl()
                         }
-                        is TerminalEvent.ControlChanged -> {
-                            io.controlling = event.controller
-                            send(Action.Controller(event.controller))
-                        }
+                        is TerminalEvent.ControlChanged -> io.controlling = event.controller
                         TerminalEvent.Ended -> send(Action.Removed(item.id))
                         is TerminalEvent.Failed -> when (event.failure) {
                             TerminalFailure.Unavailable -> send(Action.Removed(item.id))

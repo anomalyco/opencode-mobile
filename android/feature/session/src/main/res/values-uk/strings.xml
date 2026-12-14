@@ -390,8 +390,6 @@
     <string name="session_terminal_down">Стрілка вниз</string>
     <string name="session_terminal_expand">Розгорнути термінал</string>
     <string name="session_terminal_hide">Приховати термінал</string>
-    <string name="session_terminal_watching">Перегляд</string>
-    <string name="session_terminal_control">Взяти керування</string>
     <string name="session_terminal_lost">Підключення втрачено</string>
     <string name="session_terminal_connecting">Підключення…</string>
     <string name="session_terminal_unsupported">Цей сервер не підтримує термінали.</string>

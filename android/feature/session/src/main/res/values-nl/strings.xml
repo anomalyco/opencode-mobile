@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Pijl omlaag</string>
     <string name="session_terminal_expand">Terminal uitvouwen</string>
     <string name="session_terminal_hide">Terminal verbergen</string>
-    <string name="session_terminal_watching">Meekijken</string>
-    <string name="session_terminal_control">Besturing overnemen</string>
     <string name="session_terminal_lost">Verbinding verbroken</string>
     <string name="session_terminal_connecting">Verbinding maken…</string>
     <string name="session_terminal_unsupported">Deze server ondersteunt geen terminals.</string>

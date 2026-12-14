@@ -379,8 +379,6 @@
     <string name="session_terminal_down">Стрелица надоле</string>
     <string name="session_terminal_expand">Прошири терминал</string>
     <string name="session_terminal_hide">Сакриј терминал</string>
-    <string name="session_terminal_watching">Посматрање</string>
-    <string name="session_terminal_control">Преузми контролу</string>
     <string name="session_terminal_lost">Веза је изгубљена</string>
     <string name="session_terminal_connecting">Повезивање…</string>
     <string name="session_terminal_unsupported">Овај сервер не подржава терминале.</string>

@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Nool alla</string>
     <string name="session_terminal_expand">Laienda terminal</string>
     <string name="session_terminal_hide">Peida terminal</string>
-    <string name="session_terminal_watching">Jälgimine</string>
-    <string name="session_terminal_control">Võta juhtimine üle</string>
     <string name="session_terminal_lost">Ühendus katkes</string>
     <string name="session_terminal_connecting">Ühendamine…</string>
     <string name="session_terminal_unsupported">See server ei toeta terminale.</string>

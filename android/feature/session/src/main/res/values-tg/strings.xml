@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Тирчаи поён</string>
     <string name="session_terminal_expand">Терминалро васеъ кунед</string>
     <string name="session_terminal_hide">Терминалро пинҳон кунед</string>
-    <string name="session_terminal_watching">Мушоҳида</string>
-    <string name="session_terminal_control">Идораро ба даст гиред</string>
     <string name="session_terminal_lost">Пайвастшавӣ қатъ шуд</string>
     <string name="session_terminal_connecting">Пайваст шуда истодааст…</string>
     <string name="session_terminal_unsupported">Ин сервер терминалҳоро дастгирӣ намекунад.</string>

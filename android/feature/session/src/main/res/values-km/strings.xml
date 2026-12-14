@@ -357,8 +357,6 @@
     <string name="session_terminal_down">ព្រួញចុះក្រោម</string>
     <string name="session_terminal_expand">ពង្រីកធ័រមីណាល់</string>
     <string name="session_terminal_hide">លាក់ធ័រមីណាល់</string>
-    <string name="session_terminal_watching">កំពុងមើល</string>
-    <string name="session_terminal_control">ចូលគ្រប់គ្រង</string>
     <string name="session_terminal_lost">បាត់ការតភ្ជាប់</string>
     <string name="session_terminal_connecting">កំពុងភ្ជាប់…</string>
     <string name="session_terminal_unsupported">ម៉ាស៊ីនមេនេះមិនគាំទ្រធ័រមីណាល់ទេ។</string>

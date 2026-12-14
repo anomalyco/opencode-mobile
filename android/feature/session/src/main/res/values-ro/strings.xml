@@ -379,8 +379,6 @@
     <string name="session_terminal_down">Săgeată jos</string>
     <string name="session_terminal_expand">Extinde terminalul</string>
     <string name="session_terminal_hide">Ascunde terminalul</string>
-    <string name="session_terminal_watching">Urmărești</string>
-    <string name="session_terminal_control">Preia controlul</string>
     <string name="session_terminal_lost">Conexiune pierdută</string>
     <string name="session_terminal_connecting">Se conectează…</string>
     <string name="session_terminal_unsupported">Acest server nu acceptă terminale.</string>

@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Pfeil nach unten</string>
     <string name="session_terminal_expand">Terminal ausklappen</string>
     <string name="session_terminal_hide">Terminal ausblenden</string>
-    <string name="session_terminal_watching">Beobachten</string>
-    <string name="session_terminal_control">Steuerung übernehmen</string>
     <string name="session_terminal_lost">Verbindung verloren</string>
     <string name="session_terminal_connecting">Verbindung wird hergestellt…</string>
     <string name="session_terminal_unsupported">Dieser Server unterstützt keine Terminals.</string>

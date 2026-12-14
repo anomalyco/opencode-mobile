@@ -390,8 +390,6 @@
     <string name="session_terminal_down">Стрелка вниз</string>
     <string name="session_terminal_expand">Развернуть терминал</string>
     <string name="session_terminal_hide">Скрыть терминал</string>
-    <string name="session_terminal_watching">Просмотр</string>
-    <string name="session_terminal_control">Взять управление</string>
     <string name="session_terminal_lost">Соединение потеряно</string>
     <string name="session_terminal_connecting">Подключение…</string>
     <string name="session_terminal_unsupported">Этот сервер не поддерживает терминалы.</string>

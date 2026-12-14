@@ -357,8 +357,6 @@
     <string name="session_terminal_down">ລູກສອນລົງ</string>
     <string name="session_terminal_expand">ຂະຫຍາຍເທີມິນັນ</string>
     <string name="session_terminal_hide">ຫລົບຊ່ອນເທີມິນັນ</string>
-    <string name="session_terminal_watching">ກຳລັງເບິ່ງ</string>
-    <string name="session_terminal_control">ເຂົ້າຄວບຄຸມ</string>
     <string name="session_terminal_lost">ຂາດການເຊື່ອມຕໍ່</string>
     <string name="session_terminal_connecting">ກຳລັງເຊື່ອມຕໍ່…</string>
     <string name="session_terminal_unsupported">ເຊີບເວີນີ້ບໍ່ຮອງຮັບເທີມິນັນ.</string>

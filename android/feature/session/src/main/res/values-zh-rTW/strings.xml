@@ -357,8 +357,6 @@
     <string name="session_terminal_down">向下鍵</string>
     <string name="session_terminal_expand">展開終端機</string>
     <string name="session_terminal_hide">隱藏終端機</string>
-    <string name="session_terminal_watching">檢視中</string>
-    <string name="session_terminal_control">取得控制權</string>
     <string name="session_terminal_lost">連線中斷</string>
     <string name="session_terminal_connecting">連線中…</string>
     <string name="session_terminal_unsupported">此伺服器不支援終端機。</string>

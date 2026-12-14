@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Pílur niður</string>
     <string name="session_terminal_expand">Víðka terminal</string>
     <string name="session_terminal_hide">Goym terminal</string>
-    <string name="session_terminal_watching">Hyggur at</string>
-    <string name="session_terminal_control">Tak ræðið</string>
     <string name="session_terminal_lost">Sambandið slitnaði</string>
     <string name="session_terminal_connecting">Fær samband…</string>
     <string name="session_terminal_unsupported">Hesin ambætarin stuðlar ikki terminalum.</string>

@@ -368,8 +368,6 @@
     <string name="session_terminal_down">নিচের তীর</string>
     <string name="session_terminal_expand">টার্মিনাল প্রসারিত করুন</string>
     <string name="session_terminal_hide">টার্মিনাল লুকান</string>
-    <string name="session_terminal_watching">দেখা হচ্ছে</string>
-    <string name="session_terminal_control">নিয়ন্ত্রণ নিন</string>
     <string name="session_terminal_lost">সংযোগ বিচ্ছিন্ন হয়েছে</string>
     <string name="session_terminal_connecting">সংযোগ করা হচ্ছে…</string>
     <string name="session_terminal_unsupported">এই সার্ভার টার্মিনাল সমর্থন করে না।</string>

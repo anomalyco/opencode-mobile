@@ -44,6 +44,7 @@ internal class TerminalIO {
 
     fun input(text: String) {
         val size = localGrid ?: return
-        if (controlling) connection?.send(size.cols, size.rows, text)
+        // Input frames also reclaim control if another device was used last.
+        connection?.send(size.cols, size.rows, text)
     }
 }

@@ -357,8 +357,6 @@
     <string name="session_terminal_down">ลูกศรลง</string>
     <string name="session_terminal_expand">ขยายเทอร์มินัล</string>
     <string name="session_terminal_hide">ซ่อนเทอร์มินัล</string>
-    <string name="session_terminal_watching">กำลังดู</string>
-    <string name="session_terminal_control">เข้าควบคุม</string>
     <string name="session_terminal_lost">ขาดการเชื่อมต่อ</string>
     <string name="session_terminal_connecting">กำลังเชื่อมต่อ…</string>
     <string name="session_terminal_unsupported">เซิร์ฟเวอร์นี้ไม่รองรับเทอร์มินัล</string>

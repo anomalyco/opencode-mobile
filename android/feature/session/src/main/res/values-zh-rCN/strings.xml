@@ -357,8 +357,6 @@
     <string name="session_terminal_down">下方向键</string>
     <string name="session_terminal_expand">展开终端</string>
     <string name="session_terminal_hide">隐藏终端</string>
-    <string name="session_terminal_watching">查看中</string>
-    <string name="session_terminal_control">接管控制</string>
     <string name="session_terminal_lost">连接已断开</string>
     <string name="session_terminal_connecting">正在连接…</string>
     <string name="session_terminal_unsupported">此服务器不支持终端。</string>

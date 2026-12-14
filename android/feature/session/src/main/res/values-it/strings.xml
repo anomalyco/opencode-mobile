@@ -379,8 +379,6 @@
     <string name="session_terminal_down">Freccia giù</string>
     <string name="session_terminal_expand">Espandi terminale</string>
     <string name="session_terminal_hide">Nascondi terminale</string>
-    <string name="session_terminal_watching">In visualizzazione</string>
-    <string name="session_terminal_control">Prendi il controllo</string>
     <string name="session_terminal_lost">Connessione persa</string>
     <string name="session_terminal_connecting">Connessione in corso…</string>
     <string name="session_terminal_unsupported">Questo server non supporta i terminali.</string>

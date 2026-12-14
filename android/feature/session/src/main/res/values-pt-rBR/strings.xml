@@ -379,8 +379,6 @@
     <string name="session_terminal_down">Seta para baixo</string>
     <string name="session_terminal_expand">Expandir terminal</string>
     <string name="session_terminal_hide">Esconder terminal</string>
-    <string name="session_terminal_watching">Acompanhando</string>
-    <string name="session_terminal_control">Assumir controle</string>
     <string name="session_terminal_lost">Conexão perdida</string>
     <string name="session_terminal_connecting">Conectando…</string>
     <string name="session_terminal_unsupported">Este servidor não tem suporte a terminais.</string>

@@ -368,8 +368,6 @@
     <string name="session_terminal_down">ქვედა ისარი</string>
     <string name="session_terminal_expand">ტერმინალის გაფართოება</string>
     <string name="session_terminal_hide">ტერმინალის დამალვა</string>
-    <string name="session_terminal_watching">დაკვირვება</string>
-    <string name="session_terminal_control">მართვის აღება</string>
     <string name="session_terminal_lost">კავშირი გაწყდა</string>
     <string name="session_terminal_connecting">მიმდინარეობს დაკავშირება…</string>
     <string name="session_terminal_unsupported">ამ სერვერს ტერმინალების მხარდაჭერა არ აქვს.</string>

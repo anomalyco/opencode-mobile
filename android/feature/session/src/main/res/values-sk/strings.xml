@@ -390,8 +390,6 @@
     <string name="session_terminal_down">Šípka nadol</string>
     <string name="session_terminal_expand">Rozbaliť terminál</string>
     <string name="session_terminal_hide">Skryť terminál</string>
-    <string name="session_terminal_watching">Sledovanie</string>
-    <string name="session_terminal_control">Prevziať ovládanie</string>
     <string name="session_terminal_lost">Pripojenie sa prerušilo</string>
     <string name="session_terminal_connecting">Pripájanie…</string>
     <string name="session_terminal_unsupported">Tento server nepodporuje terminály.</string>

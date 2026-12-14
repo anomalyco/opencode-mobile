@@ -357,8 +357,6 @@
     <string name="session_terminal_down">མར་གྱི་མདའ་རྟགས།</string>
     <string name="session_terminal_expand">ཊར་མི་ནལ་རྒྱ་བསྐྱེད།</string>
     <string name="session_terminal_hide">ཊར་མི་ནལ་སྦ་བཞག</string>
-    <string name="session_terminal_watching">བལྟ་དོ།</string>
-    <string name="session_terminal_control">ཚད་འཛིན་ལེན།</string>
     <string name="session_terminal_lost">མཐུད་ལམ་ཆད་སོང་།</string>
     <string name="session_terminal_connecting">མཐུད་དོ…</string>
     <string name="session_terminal_unsupported">སར་བར་འདི་གིས་ཊར་མི་ནལ་ཚུ་ལུ་རྒྱབ་སྐྱོར་མི་འབད།</string>

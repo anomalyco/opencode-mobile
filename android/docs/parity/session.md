@@ -77,7 +77,7 @@ Session Media (`SessionMedia.kt`, `SessionMediaView.kt`; iOS `OpenCode/Media/Ses
 
 Also here from other iOS folders: `SessionFeatureShares.kt` is `SessionFeature.State.absorb` (iOS `System/Share/ShareInbox.swift`, which `system.md` lists as moving to the session area).
 
-Android ahead of iOS (Settings → Experimental → Terminal): `/terminal` opens the session terminal from the composer, creating a shell if none exists. `TerminalPanel.kt` uses the desktop session terminal API. Phones peek or expand; tablets dock beside chat. Existing terminals attach as observers, including after reconnect. Only taking control or creating a terminal hands input and sizing to Android. Closing detaches; ending a shell requires confirmation.
+Android ahead of iOS (Settings → Experimental → Terminal): `/terminal` opens the session terminal from the composer, creating a shell if none exists. `TerminalPanel.kt` uses the desktop session terminal API. Phones peek or expand; tablets dock beside chat. New and existing shells are interactive immediately. Tapping the terminal expands it and opens the keyboard. Closing detaches; ending a shell requires confirmation.
 
 ## Tests
 

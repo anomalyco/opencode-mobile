@@ -368,8 +368,6 @@
     <string name="session_terminal_down">የታች ቀስት</string>
     <string name="session_terminal_expand">ተርሚናሉን ዘርጋ</string>
     <string name="session_terminal_hide">ተርሚናሉን ደብቅ</string>
-    <string name="session_terminal_watching">በመመልከት ላይ</string>
-    <string name="session_terminal_control">ቁጥጥሩን ያዝ</string>
     <string name="session_terminal_lost">ግንኙነት ተቋርጧል</string>
     <string name="session_terminal_connecting">በመገናኘት ላይ…</string>
     <string name="session_terminal_unsupported">ይህ አገልጋይ ተርሚናሎችን አይደግፍም።</string>

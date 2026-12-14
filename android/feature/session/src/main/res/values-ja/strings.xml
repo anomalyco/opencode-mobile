@@ -357,8 +357,6 @@
     <string name="session_terminal_down">下矢印</string>
     <string name="session_terminal_expand">ターミナルを展開</string>
     <string name="session_terminal_hide">ターミナルを非表示</string>
-    <string name="session_terminal_watching">閲覧中</string>
-    <string name="session_terminal_control">操作する</string>
     <string name="session_terminal_lost">接続が切れました</string>
     <string name="session_terminal_connecting">接続中…</string>
     <string name="session_terminal_unsupported">このサーバーはターミナルに対応していません。</string>

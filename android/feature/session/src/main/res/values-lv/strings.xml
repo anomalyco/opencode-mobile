@@ -379,8 +379,6 @@
     <string name="session_terminal_down">Bultiņa uz leju</string>
     <string name="session_terminal_expand">Izvērst termināli</string>
     <string name="session_terminal_hide">Slēpt termināli</string>
-    <string name="session_terminal_watching">Skatīšanās</string>
-    <string name="session_terminal_control">Pārņemt vadību</string>
     <string name="session_terminal_lost">Savienojums zudis</string>
     <string name="session_terminal_connecting">Veido savienojumu…</string>
     <string name="session_terminal_unsupported">Šis serveris neatbalsta termināļus.</string>

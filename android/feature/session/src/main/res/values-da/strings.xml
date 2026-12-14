@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Pil ned</string>
     <string name="session_terminal_expand">Udvid terminal</string>
     <string name="session_terminal_hide">Skjul terminal</string>
-    <string name="session_terminal_watching">Ser med</string>
-    <string name="session_terminal_control">Tag kontrollen</string>
     <string name="session_terminal_lost">Forbindelse afbrudt</string>
     <string name="session_terminal_connecting">Opretter forbindelse…</string>
     <string name="session_terminal_unsupported">Denne server understøtter ikke terminaler.</string>

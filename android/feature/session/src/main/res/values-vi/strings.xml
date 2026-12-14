@@ -357,8 +357,6 @@
     <string name="session_terminal_down">Mũi tên xuống</string>
     <string name="session_terminal_expand">Mở rộng terminal</string>
     <string name="session_terminal_hide">Ẩn terminal</string>
-    <string name="session_terminal_watching">Đang xem</string>
-    <string name="session_terminal_control">Lấy quyền điều khiển</string>
     <string name="session_terminal_lost">Mất kết nối</string>
     <string name="session_terminal_connecting">Đang kết nối…</string>
     <string name="session_terminal_unsupported">Máy chủ này không hỗ trợ terminal.</string>

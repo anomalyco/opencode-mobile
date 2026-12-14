@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Shigjeta poshtë</string>
     <string name="session_terminal_expand">Zgjero terminalin</string>
     <string name="session_terminal_hide">Fshih terminalin</string>
-    <string name="session_terminal_watching">Duke parë</string>
-    <string name="session_terminal_control">Merr kontrollin</string>
     <string name="session_terminal_lost">Lidhja u humb</string>
     <string name="session_terminal_connecting">Po lidhet…</string>
     <string name="session_terminal_unsupported">Ky server nuk mbështet terminale.</string>

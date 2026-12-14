@@ -379,8 +379,6 @@
     <string name="session_terminal_down">Flecha abajo</string>
     <string name="session_terminal_expand">Expandir terminal</string>
     <string name="session_terminal_hide">Ocultar terminal</string>
-    <string name="session_terminal_watching">Observando</string>
-    <string name="session_terminal_control">Tomar el control</string>
     <string name="session_terminal_lost">Conexión perdida</string>
     <string name="session_terminal_connecting">Conectando…</string>
     <string name="session_terminal_unsupported">Este servidor no admite terminales.</string>

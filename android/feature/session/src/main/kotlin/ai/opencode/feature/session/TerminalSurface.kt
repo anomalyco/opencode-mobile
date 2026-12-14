@@ -25,7 +25,8 @@ internal fun rememberTerminalDisplay(): TerminalDisplay {
 internal fun TerminalSurface(
     display: TerminalDisplay,
     modifier: Modifier,
-    inControl: Boolean,
+    inputEnabled: Boolean,
+    onTap: () -> Unit,
     onInput: (String) -> Unit,
     onNeedsReplay: () -> Unit,
 ) {
@@ -39,7 +40,8 @@ internal fun TerminalSurface(
         display.configure(fontPx, theme, background)
         display.onInput = onInput
         display.onNeedsReplay = onNeedsReplay
-        display.setControl(inControl)
+        display.onTap = onTap
+        display.enableInput(inputEnabled)
     }
     AndroidView(
         factory = { context ->

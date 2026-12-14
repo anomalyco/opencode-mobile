@@ -390,8 +390,6 @@
     <string name="session_terminal_down">Rodyklė žemyn</string>
     <string name="session_terminal_expand">Išskleisti terminalą</string>
     <string name="session_terminal_hide">Slėpti terminalą</string>
-    <string name="session_terminal_watching">Stebima</string>
-    <string name="session_terminal_control">Perimti valdymą</string>
     <string name="session_terminal_lost">Ryšys nutrūko</string>
     <string name="session_terminal_connecting">Jungiamasi…</string>
     <string name="session_terminal_unsupported">Šis serveris nepalaiko terminalų.</string>

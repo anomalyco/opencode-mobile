@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Доош сум</string>
     <string name="session_terminal_expand">Терминалыг дэлгэх</string>
     <string name="session_terminal_hide">Терминалыг нуух</string>
-    <string name="session_terminal_watching">Харж байна</string>
-    <string name="session_terminal_control">Удирдлага авах</string>
     <string name="session_terminal_lost">Холболт тасарлаа</string>
     <string name="session_terminal_connecting">Холбож байна…</string>
     <string name="session_terminal_unsupported">Энэ сервер терминал дэмждэггүй.</string>

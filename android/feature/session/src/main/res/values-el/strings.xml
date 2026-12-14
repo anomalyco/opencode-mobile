@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Κάτω βέλος</string>
     <string name="session_terminal_expand">Ανάπτυξη τερματικού</string>
     <string name="session_terminal_hide">Απόκρυψη τερματικού</string>
-    <string name="session_terminal_watching">Παρακολούθηση</string>
-    <string name="session_terminal_control">Ανάληψη ελέγχου</string>
     <string name="session_terminal_lost">Απώλεια σύνδεσης</string>
     <string name="session_terminal_connecting">Σύνδεση…</string>
     <string name="session_terminal_unsupported">Αυτός ο διακομιστής δεν υποστηρίζει τερματικά.</string>

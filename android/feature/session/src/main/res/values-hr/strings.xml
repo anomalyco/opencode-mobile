@@ -379,8 +379,6 @@
     <string name="session_terminal_down">Strelica dolje</string>
     <string name="session_terminal_expand">Proširi terminal</string>
     <string name="session_terminal_hide">Sakrij terminal</string>
-    <string name="session_terminal_watching">Gledanje</string>
-    <string name="session_terminal_control">Preuzmi kontrolu</string>
     <string name="session_terminal_lost">Veza je prekinuta</string>
     <string name="session_terminal_connecting">Povezivanje…</string>
     <string name="session_terminal_unsupported">Ovaj poslužitelj ne podržava terminale.</string>

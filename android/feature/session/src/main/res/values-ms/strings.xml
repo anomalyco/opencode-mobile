@@ -357,8 +357,6 @@
     <string name="session_terminal_down">Anak panah bawah</string>
     <string name="session_terminal_expand">Kembangkan terminal</string>
     <string name="session_terminal_hide">Sembunyi terminal</string>
-    <string name="session_terminal_watching">Memerhati</string>
-    <string name="session_terminal_control">Ambil kawalan</string>
     <string name="session_terminal_lost">Sambungan terputus</string>
     <string name="session_terminal_connecting">Menyambung…</string>
     <string name="session_terminal_unsupported">Pelayan ini tidak menyokong terminal.</string>

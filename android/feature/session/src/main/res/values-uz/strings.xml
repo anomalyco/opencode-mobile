@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Pastga o‘q</string>
     <string name="session_terminal_expand">Terminalni kengaytirish</string>
     <string name="session_terminal_hide">Terminalni yashirish</string>
-    <string name="session_terminal_watching">Kuzatilmoqda</string>
-    <string name="session_terminal_control">Boshqaruvni olish</string>
     <string name="session_terminal_lost">Ulanish uzildi</string>
     <string name="session_terminal_connecting">Ulanmoqda…</string>
     <string name="session_terminal_unsupported">Bu server terminallarni qo‘llab-quvvatlamaydi.</string>

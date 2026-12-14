@@ -50,7 +50,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class SessionFeatureTests {
-    @Test fun observingATerminalNeverResizesTheOtherDeviceOrStealsControlBack() {
+    @Test fun terminalResizesOnlyWhileActiveAndSendsTheFirstKeyAfterHandoff() {
         val sent = mutableListOf<String>()
         val terminal = TerminalIO()
         val socket = object : TerminalConnection {
@@ -61,18 +61,19 @@ class SessionFeatureTests {
         terminal.begin(attachment)
         terminal.attach(socket)
         terminal.resize(TerminalGrid(42, 24))
-        terminal.input("watching")
         assertTrue(sent.isEmpty())
 
         terminal.takeControl()
-        terminal.input("still waiting for the server")
         terminal.controlling = true
         terminal.resize(TerminalGrid(42, 18))
         terminal.input("pwd")
         terminal.controlling = false
         terminal.resize(TerminalGrid(42, 24))
-        terminal.input("lost control")
         assertEquals(listOf("42x24 resize", "42x18 resize", "42x18 pwd"), sent)
+        terminal.input("x")
+        terminal.detach(attachment)
+        terminal.input("detached")
+        assertEquals(listOf("42x24 resize", "42x18 resize", "42x18 pwd", "42x24 x"), sent)
     }
 
     private fun markdown(id: String, text: String) = OpenCodeTranscriptItem.AssistantMarkdown(id = id, text = text)

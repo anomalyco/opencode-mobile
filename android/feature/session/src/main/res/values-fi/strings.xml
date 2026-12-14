@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Nuoli alas</string>
     <string name="session_terminal_expand">Laajenna pääte</string>
     <string name="session_terminal_hide">Piilota pääte</string>
-    <string name="session_terminal_watching">Seurataan</string>
-    <string name="session_terminal_control">Ota hallintaan</string>
     <string name="session_terminal_lost">Yhteys katkesi</string>
     <string name="session_terminal_connecting">Yhdistetään…</string>
     <string name="session_terminal_unsupported">Tämä palvelin ei tue päätteitä.</string>

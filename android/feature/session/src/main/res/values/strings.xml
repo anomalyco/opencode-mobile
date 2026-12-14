@@ -371,8 +371,6 @@
     <string name="session_terminal_tab" translatable="false">Tab</string>
     <string name="session_terminal_expand">Expand terminal</string>
     <string name="session_terminal_hide">Hide terminal</string>
-    <string name="session_terminal_watching">Watching</string>
-    <string name="session_terminal_control">Take control</string>
     <string name="session_terminal_lost">Connection lost</string>
     <string name="session_terminal_connecting">Connecting…</string>
     <string name="session_terminal_unsupported">This server doesn’t support terminals.</string>

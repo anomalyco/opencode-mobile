@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Ներքևի սլաք</string>
     <string name="session_terminal_expand">Ընդարձակել տերմինալը</string>
     <string name="session_terminal_hide">Թաքցնել տերմինալը</string>
-    <string name="session_terminal_watching">Դիտում</string>
-    <string name="session_terminal_control">Ստանձնել կառավարումը</string>
     <string name="session_terminal_lost">Միացումն ընդհատվեց</string>
     <string name="session_terminal_connecting">Կապ է հաստատվում…</string>
     <string name="session_terminal_unsupported">Այս սերվերը չի աջակցում տերմինալներին։</string>

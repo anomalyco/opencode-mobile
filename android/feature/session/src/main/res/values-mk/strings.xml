@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Стрелка надолу</string>
     <string name="session_terminal_expand">Прошири го терминалот</string>
     <string name="session_terminal_hide">Сокриј го терминалот</string>
-    <string name="session_terminal_watching">Гледање</string>
-    <string name="session_terminal_control">Преземи контрола</string>
     <string name="session_terminal_lost">Врската е прекината</string>
     <string name="session_terminal_connecting">Се поврзува…</string>
     <string name="session_terminal_unsupported">Овој сервер не поддржува терминали.</string>

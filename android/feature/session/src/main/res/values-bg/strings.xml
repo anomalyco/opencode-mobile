@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Стрелка надолу</string>
     <string name="session_terminal_expand">Разгъване на терминала</string>
     <string name="session_terminal_hide">Скриване на терминала</string>
-    <string name="session_terminal_watching">Наблюдение</string>
-    <string name="session_terminal_control">Поемане на управлението</string>
     <string name="session_terminal_lost">Връзката е прекъсната</string>
     <string name="session_terminal_connecting">Свързване…</string>
     <string name="session_terminal_unsupported">Този сървър не поддържа терминали.</string>

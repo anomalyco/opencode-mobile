@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Lefelé nyíl</string>
     <string name="session_terminal_expand">Terminál kibontása</string>
     <string name="session_terminal_hide">Terminál elrejtése</string>
-    <string name="session_terminal_watching">Megtekintés</string>
-    <string name="session_terminal_control">Irányítás átvétele</string>
     <string name="session_terminal_lost">Megszakadt a kapcsolat</string>
     <string name="session_terminal_connecting">Csatlakozás…</string>
     <string name="session_terminal_unsupported">Ez a kiszolgáló nem támogatja a terminálokat.</string>

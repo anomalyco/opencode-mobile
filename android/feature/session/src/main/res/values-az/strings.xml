@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Aşağı ox</string>
     <string name="session_terminal_expand">Terminalı genişlət</string>
     <string name="session_terminal_hide">Terminalı gizlət</string>
-    <string name="session_terminal_watching">İzləyirsiniz</string>
-    <string name="session_terminal_control">İdarəni ələ al</string>
     <string name="session_terminal_lost">Əlaqə kəsildi</string>
     <string name="session_terminal_connecting">Qoşulur…</string>
     <string name="session_terminal_unsupported">Bu server terminalları dəstəkləmir.</string>

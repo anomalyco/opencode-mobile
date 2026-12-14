@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Ör niður</string>
     <string name="session_terminal_expand">Stækka útstöð</string>
     <string name="session_terminal_hide">Fela útstöð</string>
-    <string name="session_terminal_watching">Fylgist með</string>
-    <string name="session_terminal_control">Taka stjórn</string>
     <string name="session_terminal_lost">Tenging rofnaði</string>
     <string name="session_terminal_connecting">Tengist…</string>
     <string name="session_terminal_unsupported">Þessi netþjónn styður ekki útstöðvar.</string>

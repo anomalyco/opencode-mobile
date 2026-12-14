@@ -379,8 +379,6 @@
     <string name="session_terminal_down">Flèche bas</string>
     <string name="session_terminal_expand">Développer le terminal</string>
     <string name="session_terminal_hide">Masquer le terminal</string>
-    <string name="session_terminal_watching">Observation</string>
-    <string name="session_terminal_control">Prendre le contrôle</string>
     <string name="session_terminal_lost">Connexion perdue</string>
     <string name="session_terminal_connecting">Connexion en cours…</string>
     <string name="session_terminal_unsupported">Ce serveur ne prend pas en charge les terminaux.</string>

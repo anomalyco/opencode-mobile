@@ -87,16 +87,23 @@ internal fun TerminalPanel(
         onDispose { if (active) store.send(Action.Pause) }
     }
 
+    fun startTyping() {
+        store.send(Action.Expand)
+        if (!io.controlling) io.takeControl()
+        display.showKeyboard()
+    }
+
     val colors = OpenCodeTheme.colors
     TerminalFrame(docked, visible && !covered && !state.picker, state.expanded, { store.send(Action.Expand) }, onClose) { drag, full ->
-        Header(state, full, docked, server.displayName, drag, onClose, store::send)
+        Header(state, full, drag, onClose, store::send)
         HorizontalDivider(color = colors.border)
         Box(Modifier.weight(1f).fillMaxWidth().background(colors.canvas), contentAlignment = Alignment.Center) {
             if (state.selected != null) {
                 TerminalSurface(
                     display,
                     Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp),
-                    inControl = state.controlling && !state.picker && visible,
+                    inputEnabled = state.connected && !state.picker && visible,
+                    onTap = ::startTyping,
                     onInput = io::input,
                     onNeedsReplay = { if (active) { store.send(Action.Pause); store.send(Action.Start) } },
                 )
@@ -105,7 +112,7 @@ internal fun TerminalPanel(
             }
         }
         if (state.selected != null) {
-            if (state.controlling && state.error == null) {
+            if (state.connected && state.error == null) {
                 val ime = WindowInsets.ime
                 val density = LocalDensity.current
                 val shown by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
@@ -114,10 +121,10 @@ internal fun TerminalPanel(
                     keyboardVisible = shown,
                     onCtrl = { display.ctrlLatched = !display.ctrlLatched },
                     onKey = display::sendKey,
-                    onKeyboard = { if (shown) display.hideKeyboard() else display.showKeyboard() },
+                    onKeyboard = { if (shown) display.hideKeyboard() else startTyping() },
                 )
             } else {
-                WatchBar(state, store::send)
+                ConnectionStatus(state, store::send)
             }
         }
     }
@@ -134,7 +141,7 @@ internal fun TerminalPanel(
 }
 
 @Composable
-private fun Header(state: State, full: Boolean, docked: Boolean, server: String, modifier: Modifier, onClose: () -> Unit, send: (Action) -> Unit) {
+private fun Header(state: State, full: Boolean, modifier: Modifier, onClose: () -> Unit, send: (Action) -> Unit) {
     val colors = OpenCodeTheme.colors
     Box(modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
         if (!full) Spacer(Modifier.align(Alignment.TopCenter).padding(top = 5.dp).size(32.dp, 4.dp).background(colors.border, OpenCodeShape.capsule))
@@ -147,13 +154,11 @@ private fun Header(state: State, full: Boolean, docked: Boolean, server: String,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 OpenCodeIcon(SFSymbol.Terminal, null, size = 20.dp, tint = colors.text)
-                Column(Modifier.weight(1f, fill = false)) {
-                    Text(
-                        state.selected?.title ?: stringResource(CoreR.string.core_experiment_terminal_title),
-                        style = OpenCodeTextStyles.headline, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                    if (full) Text(server, style = OpenCodeTextStyles.caption1, color = colors.secondaryText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+                Text(
+                    state.selected?.title ?: stringResource(CoreR.string.core_experiment_terminal_title),
+                    modifier = Modifier.weight(1f, fill = false),
+                    style = OpenCodeTextStyles.headline, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
                 if (state.selected != null) OpenCodeIcon(SFSymbol.ChevronDown, null, size = 16.dp, tint = colors.secondaryText)
             }
             if (!full) {
@@ -163,7 +168,7 @@ private fun Header(state: State, full: Boolean, docked: Boolean, server: String,
                 )
             }
             OpenCodeIconButton(
-                if (full || docked) SFSymbol.Xmark else SFSymbol.ChevronDown, stringResource(R.string.session_terminal_hide),
+                if (full) SFSymbol.Xmark else SFSymbol.ChevronDown, stringResource(R.string.session_terminal_hide),
                 onClick = onClose, style = OpenCodeIconButtonStyle.Standard,
             )
         }
@@ -186,7 +191,7 @@ private fun EmptyTerminal(state: State, send: (Action) -> Unit) {
 }
 
 @Composable
-private fun WatchBar(state: State, send: (Action) -> Unit) {
+private fun ConnectionStatus(state: State, send: (Action) -> Unit) {
     val colors = OpenCodeTheme.colors
     HorizontalDivider(color = colors.border)
     Row(
@@ -194,16 +199,10 @@ private fun WatchBar(state: State, send: (Action) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        val label = state.error ?: if (state.connected) R.string.session_terminal_watching else R.string.session_terminal_connecting
-        if (state.connected && state.error == null) Spacer(Modifier.size(7.dp).background(colors.diffAddedText, OpenCodeShape.circle))
+        val label = state.error ?: R.string.session_terminal_connecting
         Text(stringResource(label), Modifier.weight(1f), style = OpenCodeTextStyles.footnote, color = colors.secondaryText)
         if (state.error != null) {
             OpenCodePrimaryButton(stringResource(CoreR.string.common_retry), { send(Action.Start) })
-        } else {
-            OpenCodePrimaryButton(onClick = { send(Action.Control) }, enabled = state.connected) {
-                OpenCodeIcon(SFSymbol.Keyboard, null, size = 18.dp)
-                Text(stringResource(R.string.session_terminal_control), Modifier.padding(start = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
         }
     }
 }

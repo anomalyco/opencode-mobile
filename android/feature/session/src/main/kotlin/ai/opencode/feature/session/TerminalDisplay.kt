@@ -41,6 +41,7 @@ internal class TerminalDisplay {
 
     var ctrlLatched: Boolean by mutableStateOf(false)
 
+    internal var onTap: () -> Unit = {}
     internal var onInput: (String) -> Unit = {}
     internal var onNeedsReplay: () -> Unit = {}
 
@@ -66,7 +67,7 @@ internal class TerminalDisplay {
     private var fontSize = 12f
     private var theme = JSONObject()
     private var background = 0
-    private var inControl = false
+    private var inputEnabled = false
 
     internal var applicationCursor = false
         private set
@@ -101,7 +102,7 @@ internal class TerminalDisplay {
 
     fun showKeyboard() {
         val view = view ?: return
-        if (!inControl) return
+        if (!inputEnabled) return
         view.isFocusable = true
         view.isFocusableInTouchMode = true
         view.requestFocus()
@@ -138,7 +139,7 @@ internal class TerminalDisplay {
     }
 
     internal fun input(text: String) {
-        if (!inControl || text.isEmpty()) return
+        if (!inputEnabled || text.isEmpty()) return
         onInput(text)
     }
 
@@ -160,18 +161,17 @@ internal class TerminalDisplay {
         }
     }
 
-    internal fun setControl(control: Boolean) {
-        if (control == inControl) return
-        inControl = control
-        if (!control) ctrlLatched = false
+    internal fun enableInput(enabled: Boolean) {
+        if (enabled == inputEnabled) return
+        inputEnabled = enabled
+        if (!enabled) ctrlLatched = false
         val view = view ?: return
-        view.inControl = inControl
-        view.isFocusable = inControl
-        view.isFocusableInTouchMode = inControl
+        view.inputEnabled = inputEnabled
+        view.isFocusable = inputEnabled
+        view.isFocusableInTouchMode = inputEnabled
         if (pageReady) view.evaluateJavascript("T.options(${pageConfig()})", null)
-        if (inControl) {
+        if (inputEnabled) {
             view.context.getSystemService(InputMethodManager::class.java)?.restartInput(view)
-            showKeyboard()
         } else if (view.hasFocus()) {
             hideKeyboard()
             view.clearFocus()
@@ -185,7 +185,6 @@ internal class TerminalDisplay {
         if (view.parent !== frame) {
             (view.parent as? ViewGroup)?.removeView(view)
             frame.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            if (inControl) showKeyboard()
         }
     }
 
@@ -281,7 +280,7 @@ internal class TerminalDisplay {
         val config = JSONObject()
         config.put("fontSize", fontSize.toDouble())
         config.put("theme", theme)
-        config.put("cursor", if (inControl) "block" else "outline")
+        config.put("cursor", if (inputEnabled) "block" else "outline")
         return config.toString()
     }
 
@@ -337,9 +336,9 @@ internal class TerminalDisplay {
         view.overScrollMode = View.OVER_SCROLL_NEVER
         view.isVerticalScrollBarEnabled = false
         view.isHorizontalScrollBarEnabled = false
-        view.inControl = inControl
-        view.isFocusable = inControl
-        view.isFocusableInTouchMode = inControl
+        view.inputEnabled = inputEnabled
+        view.isFocusable = inputEnabled
+        view.isFocusableInTouchMode = inputEnabled
         view.webViewClient = Client(context.applicationContext)
         this.view = view
         pageReady = false

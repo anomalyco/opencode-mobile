@@ -379,8 +379,6 @@
     <string name="session_terminal_down">Fletxa avall</string>
     <string name="session_terminal_expand">Amplia el terminal</string>
     <string name="session_terminal_hide">Amaga el terminal</string>
-    <string name="session_terminal_watching">Observant</string>
-    <string name="session_terminal_control">Pren el control</string>
     <string name="session_terminal_lost">Connexió perduda</string>
     <string name="session_terminal_connecting">S\'està connectant…</string>
     <string name="session_terminal_unsupported">Aquest servidor no admet terminals.</string>

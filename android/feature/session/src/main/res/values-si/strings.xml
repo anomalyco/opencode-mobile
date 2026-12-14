@@ -368,8 +368,6 @@
     <string name="session_terminal_down">පහළ ඊතලය</string>
     <string name="session_terminal_expand">ටර්මිනලය පුළුල් කරන්න</string>
     <string name="session_terminal_hide">ටර්මිනලය සඟවන්න</string>
-    <string name="session_terminal_watching">නරඹමින්</string>
-    <string name="session_terminal_control">පාලනය ගන්න</string>
     <string name="session_terminal_lost">සම්බන්ධතාවය බිඳ වැටුණි</string>
     <string name="session_terminal_connecting">සම්බන්ධ වෙමින්…</string>
     <string name="session_terminal_unsupported">මෙම සේවාදායකය ටර්මිනල් සඳහා සහාය නොදක්වයි.</string>

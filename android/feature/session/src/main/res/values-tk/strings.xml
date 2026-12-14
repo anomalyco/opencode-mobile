@@ -368,8 +368,6 @@
     <string name="session_terminal_down">Aşak ok</string>
     <string name="session_terminal_expand">Terminaly giňelt</string>
     <string name="session_terminal_hide">Terminaly gizle</string>
-    <string name="session_terminal_watching">Synlanýar</string>
-    <string name="session_terminal_control">Dolandyryşy al</string>
     <string name="session_terminal_lost">Baglanyşyk kesildi</string>
     <string name="session_terminal_connecting">Birikdirilýär…</string>
     <string name="session_terminal_unsupported">Bu serwer terminallary goldamaýar.</string>
