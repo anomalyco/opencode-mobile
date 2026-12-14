@@ -488,7 +488,7 @@ final class OnePickerCatalogCache {
         let scale = ModelLevelScale(variants: model.variants)
         let parsed = OnePickerCatalog.parsedSearchLevel(query: query, for: model)
         let shown = parsed.matched ? parsed.level : store.rememberedLevel(for: model)
-        let providerTitle = ModelProviderGroup.title(for: model.providerID)
+        let providerTitle = model.providerTitle
         let needsSubtitle = mixesProviders || sectionDuplicateShortNames.contains(model.shortName)
         let isPrimaryCurrent: Bool = if model.id == currentID, !highlightedCurrentYet {
           { highlightedCurrentYet = true; return true }()

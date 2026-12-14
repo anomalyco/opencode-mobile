@@ -191,6 +191,17 @@ nonisolated extension OpenCodeClient {
     }
   }
 
+  struct ProviderInfoPayload: Decodable, Sendable {
+    var id: String
+    var name: String?
+
+    var displayName: String? {
+      guard let name = name?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !name.isEmpty, name != id, !(id == "opencode" && name == "OpenCode Zen") else { return nil }
+      return name
+    }
+  }
+
   struct ModelInfoPayload: Decodable, Sendable {
     struct Capabilities: Decodable, Sendable { var input: [String]? }
     struct Limit: Decodable, Sendable { var context: Int? }
@@ -238,7 +249,7 @@ nonisolated extension OpenCodeClient {
       return (major, minor, patch) >= (2, 5, responses ? 2 : 1)
     }
 
-    func model(on version: String?) -> OpenCodeModel {
+    func model(on version: String?, providerNames: [String: String] = [:]) -> OpenCodeModel {
       var inputs = Set(capabilities?.input ?? [])
       if !acceptsAudio(on: version) { inputs.remove("audio") }
       return OpenCodeModel(
@@ -246,7 +257,8 @@ nonisolated extension OpenCodeClient {
         contextLimit: limit?.context.flatMap { $0 > 0 ? $0 : nil },
         catalogID: id.flatMap { $0 == modelID ? nil : $0 },
         variants: (variants ?? []).map(\.id).filter { $0 != "default" },
-        canonicalProviderID: canonical
+        canonicalProviderID: canonical,
+        providerName: providerNames[providerID]
       )
     }
   }

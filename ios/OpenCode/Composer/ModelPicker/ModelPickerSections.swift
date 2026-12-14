@@ -34,7 +34,7 @@ nonisolated struct ModelPickerSection: Equatable, Identifiable, Sendable {
     case .recent: "Recent"
     case .allModels: "All Models"
     case .searchResults: ""
-    case let .provider(id): ModelProviderGroup.title(for: id)
+    case let .provider(id): models.first?.providerTitle ?? ModelProviderGroup.title(for: id)
     }
   }
 }
@@ -189,7 +189,7 @@ nonisolated enum ModelSearch {
   static func score(_ model: OpenCodeModel, terms: [String]) -> Double? {
     let fields: [(text: String, weight: Double, fuzzy: Bool)] = [
       (normalize(model.name), 1, true),
-      (normalize(ModelProviderGroup.title(for: model.providerID)), 0.95, false),
+      (normalize(model.providerTitle), 0.95, false),
       (normalize(model.providerID), 0.95, false),
       (normalize(model.key), 0.8, false),
       (normalize(model.modelID), 0.8, false),

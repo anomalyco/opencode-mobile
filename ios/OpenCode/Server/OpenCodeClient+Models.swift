@@ -100,6 +100,9 @@ nonisolated struct OpenCodeModel: Equatable, Identifiable, Sendable {
   /// `canonical`: the provider this one stands for (a Console connection's
   /// `console-…` names its upstream), for its icon.
   var canonicalProviderID: String? = nil
+  var providerName: String? = nil
+
+  var providerTitle: String { providerName ?? ModelProviderGroup.title(for: providerID) }
 
   /// The catalog key: unique per provider, unlike `modelID`, which entries
   /// such as a model and its Fast mode share.

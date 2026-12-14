@@ -55,7 +55,7 @@ struct ModelVisibilitySettingsFeature {
   nonisolated struct Provider: Equatable, Identifiable, Sendable {
     var id: String
     var models: [OpenCodeModel]
-    var title: String { ModelProviderGroup.title(for: id) }
+    var title: String { models.first?.providerTitle ?? ModelProviderGroup.title(for: id) }
     var canonicalID: String? { models.first?.canonicalProviderID }
   }
 

@@ -416,6 +416,25 @@ struct WireRequestTests {
     #expect(activeChecks.value == 1)
   }
 
+  @Test func modelCatalogUsesServerProviderNames() async throws {
+    let model = #"{"modelID":"gemini-4-neon","providerID":"opencode","name":"Gemini 4 Neon","enabled":true,"status":"active"}"#
+    for (name, expected) in [("Anomaly / OpenCode", "Anomaly / OpenCode"), ("OpenCode Zen", "OpenCode"), ("opencode", "OpenCode")] {
+      let fixture = WireFixture { request in
+        switch request.route {
+        case "GET /api/model": .json(status: 200, body: #"{"data":["# + model + "]}")
+        case "GET /api/model/default": .json(status: 200, body: #"{"data":"# + model + "}")
+        case "GET /api/provider": .json(status: 200, body: #"{"data":[{"id":"google","name":"Google"},{"id":"opencode","name":"\#(name)"}]}"#)
+        default: .status(404)
+        }
+      }
+      defer { fixture.close() }
+      let catalog = try await OpenCodeClient.liveValue.modelCatalog(fixture.server, "/work/app")
+      #expect(catalog.models.map(\.providerTitle) == [expected])
+      #expect(catalog.defaultModel?.providerTitle == expected)
+      #expect(catalog.models.first?.id == "opencode/gemini-4-neon")
+    }
+  }
+
   @Test func modelCatalogUsesLocationBootTimeout() async throws {
     let fixture = WireFixture { request in
       switch (request.method, request.path) {
@@ -439,7 +458,7 @@ struct WireRequestTests {
     #expect(catalog.models.map(\.modelID) == ["gpt-5.4"])
     #expect(catalog.defaultModel?.modelID == "gpt-5.4")
     #expect(catalog.configuredModel == nil, "No config sets `model`: the default is the server's fallback")
-    #expect(fixture.requests.map(\.route).sorted() == ["GET /api/config", "GET /api/model", "GET /api/model/default"])
+    #expect(fixture.requests.map(\.route).sorted() == ["GET /api/config", "GET /api/model", "GET /api/model/default", "GET /api/provider"])
     #expect(fixture.requests.allSatisfy { $0.queryValue("location[directory]") == "/work/cold-boot" })
     #expect(fixture.requests.allSatisfy { $0.timeoutInterval == OpenCodeClient.locationBootTimeout })
   }
@@ -454,8 +473,8 @@ struct WireRequestTests {
     defer { fixture.close() }
     let held = Task { try await OpenCodeClient.liveValue.modelCatalog(fixture.server, "/work/held") }
     defer { held.cancel() }
-    for _ in 0..<500 where fixture.requests.count < 3 { try await Task.sleep(for: .milliseconds(10)) }
-    #expect(Set(fixture.requests.map(\.route)) == ["GET /api/config", "GET /api/model", "GET /api/model/default"])
+    for _ in 0..<500 where fixture.requests.count < 4 { try await Task.sleep(for: .milliseconds(10)) }
+    #expect(Set(fixture.requests.map(\.route)) == ["GET /api/config", "GET /api/model", "GET /api/model/default", "GET /api/provider"])
 
     let failing = WireFixture { request in
       request.route == "GET /api/model"
@@ -465,6 +484,7 @@ struct WireRequestTests {
     defer { failing.close() }
     let catalog = try await OpenCodeClient.liveValue.modelCatalog(failing.server, "/work/no-default")
     #expect(catalog.models.map(\.modelID) == ["gpt-5.4"])
+    #expect(catalog.models.first?.providerTitle == "OpenAI")
     #expect(catalog.defaultModel == nil)
     #expect(catalog.configuredModel == nil)
   }

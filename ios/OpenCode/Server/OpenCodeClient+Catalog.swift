@@ -172,7 +172,7 @@ nonisolated extension OpenCodeClient {
     // directory. One catalog per opened session keeps the location set bounded.
     let query = locationQuery(directory)
     let timeout = Self.locationBootTimeout
-    // All three reads at once, one round trip. Older V2 servers do not expose
+    // All reads at once, one round trip. Older V2 servers do not expose
     // the default-model route; the catalog stays usable there so explicit
     // session selections still get names. A failed list cancels the others.
     // The config read tells a `model` someone set from the server's own
@@ -189,6 +189,13 @@ nonisolated extension OpenCodeClient {
       timeout: timeout,
       server: server
     )
+    async let providers: DataPayload<[ProviderInfoPayload]>? = try? request(
+      path: "/api/provider",
+      query: query,
+      timeout: timeout,
+      retry: .once,
+      server: server
+    )
     let payload: DataPayload<[ModelInfoPayload]> = try await request(path: "/api/model", query: query, timeout: timeout, server: server)
     let active = payload.data.filter { $0.enabled && $0.status == "active" }
     var version = await OpenCodeReadCache.shared.serverVersion(server.persistenceID)
@@ -197,8 +204,10 @@ nonisolated extension OpenCodeClient {
       version = info.version
       await OpenCodeReadCache.shared.storeServerVersion(info.version, for: server.persistenceID)
     }
-    let models = active.map { $0.model(on: version) }
-    let defaultModel = await defaultPayload?.data?.model(on: version)
+    var names: [String: String] = [:]
+    for provider in await providers?.data ?? [] { names[provider.id] = provider.displayName }
+    let models = active.map { $0.model(on: version, providerNames: names) }
+    let defaultModel = await defaultPayload?.data?.model(on: version, providerNames: names)
     // An unread config (a cold location's boot timing out) names no model:
     // taking the server's default for it would put its newest model ahead
     // of the person's own picks. A configured model is still that default.

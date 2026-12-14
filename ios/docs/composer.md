@@ -796,6 +796,12 @@ extra attempts; the identity is observational only (network-resilience.md).
 
 ## Model picker
 
+- Provider labels in the picker and Settings, including search, come from
+  `/api/provider` for the same directory as `/api/model`. Preserve workspace
+  names such as “Anomaly / OpenCode”. If the read fails or a name is missing,
+  use the local provider title; the old “OpenCode Zen” label for `opencode`
+  falls back to “OpenCode”. Favorites and recents still identify models by ID.
+
 - Model labels survive catalogue loading and failure. Successful reads persist
   names by server, provider and catalogue key; missing entries keep their last
   known name without becoming selectable. An absent provider can borrow an

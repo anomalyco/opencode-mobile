@@ -44,6 +44,14 @@ struct ModelPickerTests {
     #expect(sections.flatMap(\.models).map(\.name) == ["Cirrus 4", "Cirrus 4"])
   }
 
+  @Test func workspaceProviderNamesLabelSectionsAndMatchSearches() {
+    var model = cirrusZen
+    model.providerName = "Anomaly / OpenCode"
+    let section = ModelPickerSection(kind: .provider(model.providerID), models: [model])
+    #expect(section.title == "Anomaly / OpenCode")
+    #expect(ModelSearch.rank([model, cirrusRouter], query: "anomaly cirrus", favorites: []) == [model])
+  }
+
   @Test func searchDropsFavoritesAndMatchesNamesAndProviders() {
     let models = [cirrusZen, cirrusRouter, mini, basalt]
     let byName = OnePickerCatalog.sections(models: models, favorites: [basalt.id], recents: [], currentModelID: nil, filter: "basalt")
