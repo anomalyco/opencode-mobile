@@ -344,4 +344,25 @@
     <string name="session_media_loading_earlier">Cargando…</string>
     <string name="session_media_earlier_failed">No se pudieron cargar los mensajes anteriores. Comprueba tu conexión y vuelve a intentarlo.</string>
     <string name="session_media_earlier_nothing_new">No hay nada nuevo en los mensajes recién cargados. Puede que los anteriores tengan más.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminales</string>
+    <string name="session_terminal_new">Nueva terminal</string>
+    <string name="session_terminal_end">Finalizar terminal</string>
+    <string name="session_terminal_confirm">¿Finalizar %1$s?</string>
+    <string name="session_terminal_warning">Esto detiene el shell y cualquier comando en ejecución.</string>
+    <string name="session_terminal_keyboard">Mostrar teclado</string>
+    <string name="session_terminal_hide_keyboard">Ocultar teclado</string>
+    <string name="session_terminal_left">Flecha izquierda</string>
+    <string name="session_terminal_right">Flecha derecha</string>
+    <string name="session_terminal_up">Flecha arriba</string>
+    <string name="session_terminal_down">Flecha abajo</string>
+    <string name="session_terminal_expand">Expandir terminal</string>
+    <string name="session_terminal_hide">Ocultar terminal</string>
+    <string name="session_terminal_lost">Conexión perdida</string>
+    <string name="session_terminal_connecting">Conectando…</string>
+    <string name="session_terminal_unsupported">Este servidor no admite terminales.</string>
+    <string name="session_terminal_empty">No hay terminales en esta sesión</string>
+    <string name="session_terminal_failed">No se pudieron cargar las terminales</string>
+    <string name="session_terminal_end_failed">No se pudo finalizar la terminal</string>
+    <string name="session_terminal_create_failed">No se pudo iniciar la terminal</string>
 </resources>

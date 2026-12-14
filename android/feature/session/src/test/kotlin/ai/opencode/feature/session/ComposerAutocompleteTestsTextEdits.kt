@@ -4,6 +4,8 @@ import ai.opencode.core.dependencies.Clock
 import ai.opencode.core.dependencies.TestClock
 import ai.opencode.core.haptics.Haptic
 import ai.opencode.core.haptics.HapticsClient
+import ai.opencode.core.sharing.ExperimentalFeature
+import ai.opencode.core.sharing.ExperimentalFeatures
 import ai.opencode.feature.composer.AutocompleteFuzzy
 import ai.opencode.feature.composer.AutocompleteTrigger
 import ai.opencode.feature.composer.ComposerAutocompleteAction
@@ -149,6 +151,36 @@ class ComposerAutocompleteTestsTextEdits {
         assertTrue(sent.value.isEmpty())
         assertTrue(isConnectText("/connect\nmore"))
         assertFalse(isConnectText("/connected"))
+    }
+
+    @Test fun terminalOpensLocallyFromThePickerOrSendEvenWithNoServerCommands() = sessionTest { h ->
+        val store = h.makeStore(
+            exhaustive = false,
+            configureState = {
+                it.copy(autocomplete = it.autocomplete.copy(loadedCommandsDirectoryKey = session.directory))
+            },
+            configureDependencies = {
+                this[ExperimentalFeatures] = ExperimentalFeatures.enabling(setOf(ExperimentalFeature.terminal))
+                this[OpenCodeClient] = this[OpenCodeClient].copy(
+                    sendPrompt = { _, _, _, _, _, _, _ -> error("terminal sent as a prompt") },
+                    sendCommand = { _, _, _, _, _, _ -> error("terminal sent as a server command") },
+                )
+            },
+        )
+        store.send(Action.Binding(BindingAction.Draft("/ter")))
+        assertEquals(listOf("command:terminal"), store.state.autocomplete.rows.map { it.id })
+        store.send(Action.Autocomplete(ComposerAutocompleteAction.ConfirmSelection))
+        store.receive(Action.ShowTerminal(true))
+        assertTrue(store.state.terminalVisible)
+        assertEquals("", store.state.draft)
+        assertFalse(store.state.autocomplete.isOpen)
+
+        store.send(Action.Binding(BindingAction.Draft("/terminal")))
+        store.send(Action.SendTapped)
+        store.receive(Action.ShowTerminal(false))
+        assertFalse(store.state.terminalVisible)
+        assertEquals("", store.state.draft)
+        store.finish()
     }
 
     @Test fun bareSlashIncludesConnectEvenWithMoreThanEightServerCommands() {

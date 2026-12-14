@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Ladataan…</string>
     <string name="session_media_earlier_failed">Aiempien viestien lataus epäonnistui. Tarkista yhteytesi ja yritä uudelleen.</string>
     <string name="session_media_earlier_nothing_new">Juuri ladatuissa viesteissä ei ole mitään uutta. Aiemmissa voi olla lisää.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Päätteet</string>
+    <string name="session_terminal_new">Uusi pääte</string>
+    <string name="session_terminal_end">Lopeta pääte</string>
+    <string name="session_terminal_confirm">Lopetetaanko %1$s?</string>
+    <string name="session_terminal_warning">Tämä pysäyttää komentotulkin ja kaikki käynnissä olevat komennot.</string>
+    <string name="session_terminal_keyboard">Näytä näppäimistö</string>
+    <string name="session_terminal_hide_keyboard">Piilota näppäimistö</string>
+    <string name="session_terminal_left">Nuoli vasemmalle</string>
+    <string name="session_terminal_right">Nuoli oikealle</string>
+    <string name="session_terminal_up">Nuoli ylös</string>
+    <string name="session_terminal_down">Nuoli alas</string>
+    <string name="session_terminal_expand">Laajenna pääte</string>
+    <string name="session_terminal_hide">Piilota pääte</string>
+    <string name="session_terminal_lost">Yhteys katkesi</string>
+    <string name="session_terminal_connecting">Yhdistetään…</string>
+    <string name="session_terminal_unsupported">Tämä palvelin ei tue päätteitä.</string>
+    <string name="session_terminal_empty">Tässä istunnossa ei ole päätteitä</string>
+    <string name="session_terminal_failed">Päätteitä ei voitu ladata</string>
+    <string name="session_terminal_end_failed">Päätettä ei voitu lopettaa</string>
+    <string name="session_terminal_create_failed">Päätettä ei voitu käynnistää</string>
 </resources>

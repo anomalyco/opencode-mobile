@@ -324,4 +324,25 @@
     <string name="session_media_loading_earlier">Memuatkan…</string>
     <string name="session_media_earlier_failed">Tidak dapat memuatkan mesej terdahulu. Semak sambungan anda dan cuba lagi.</string>
     <string name="session_media_earlier_nothing_new">Tiada yang baharu dalam mesej yang baru dimuatkan. Mesej terdahulu mungkin ada lebih banyak.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminal</string>
+    <string name="session_terminal_new">Terminal baharu</string>
+    <string name="session_terminal_end">Tamatkan terminal</string>
+    <string name="session_terminal_confirm">Tamatkan %1$s?</string>
+    <string name="session_terminal_warning">Ini menghentikan shell dan sebarang arahan yang sedang berjalan.</string>
+    <string name="session_terminal_keyboard">Tunjukkan papan kekunci</string>
+    <string name="session_terminal_hide_keyboard">Sembunyi papan kekunci</string>
+    <string name="session_terminal_left">Anak panah kiri</string>
+    <string name="session_terminal_right">Anak panah kanan</string>
+    <string name="session_terminal_up">Anak panah atas</string>
+    <string name="session_terminal_down">Anak panah bawah</string>
+    <string name="session_terminal_expand">Kembangkan terminal</string>
+    <string name="session_terminal_hide">Sembunyi terminal</string>
+    <string name="session_terminal_lost">Sambungan terputus</string>
+    <string name="session_terminal_connecting">Menyambung…</string>
+    <string name="session_terminal_unsupported">Pelayan ini tidak menyokong terminal.</string>
+    <string name="session_terminal_empty">Tiada terminal dalam sesi ini</string>
+    <string name="session_terminal_failed">Tidak dapat memuatkan terminal</string>
+    <string name="session_terminal_end_failed">Tidak dapat menamatkan terminal</string>
+    <string name="session_terminal_create_failed">Tidak dapat memulakan terminal</string>
 </resources>

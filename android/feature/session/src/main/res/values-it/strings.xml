@@ -344,4 +344,25 @@
     <string name="session_media_loading_earlier">Caricamento…</string>
     <string name="session_media_earlier_failed">Impossibile caricare i messaggi precedenti. Controlla la connessione e riprova.</string>
     <string name="session_media_earlier_nothing_new">Nessuna novità nei messaggi appena caricati. Quelli precedenti potrebbero avere altro.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminali</string>
+    <string name="session_terminal_new">Nuovo terminale</string>
+    <string name="session_terminal_end">Chiudi terminale</string>
+    <string name="session_terminal_confirm">Chiudere %1$s?</string>
+    <string name="session_terminal_warning">Interrompe la shell e i comandi in esecuzione.</string>
+    <string name="session_terminal_keyboard">Mostra tastiera</string>
+    <string name="session_terminal_hide_keyboard">Nascondi tastiera</string>
+    <string name="session_terminal_left">Freccia sinistra</string>
+    <string name="session_terminal_right">Freccia destra</string>
+    <string name="session_terminal_up">Freccia su</string>
+    <string name="session_terminal_down">Freccia giù</string>
+    <string name="session_terminal_expand">Espandi terminale</string>
+    <string name="session_terminal_hide">Nascondi terminale</string>
+    <string name="session_terminal_lost">Connessione persa</string>
+    <string name="session_terminal_connecting">Connessione in corso…</string>
+    <string name="session_terminal_unsupported">Questo server non supporta i terminali.</string>
+    <string name="session_terminal_empty">Nessun terminale in questa sessione</string>
+    <string name="session_terminal_failed">Impossibile caricare i terminali</string>
+    <string name="session_terminal_end_failed">Impossibile chiudere il terminale</string>
+    <string name="session_terminal_create_failed">Impossibile avviare il terminale</string>
 </resources>

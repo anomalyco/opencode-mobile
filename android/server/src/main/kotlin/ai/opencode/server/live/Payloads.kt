@@ -126,7 +126,12 @@ internal data class GoalInfo(val objective: String, val status: String, val reas
  * fields only OpenCode reports make decoding reject other servers.
  */
 @Serializable
-internal data class ServerInfoPayload(val version: String, val pid: Int, val urls: List<String>? = null) {
+internal data class ServerInfoPayload(
+    val version: String,
+    val pid: Int,
+    val urls: List<String>? = null,
+    val capabilities: ServerCapabilitiesPayload? = null,
+) {
     /**
      * See [requestHealth]; `server.url` is the address that answered. A password, or a server
      * with one address, needs nothing more. Without a password, an answer on a local network could
@@ -147,6 +152,10 @@ internal data class ServerInfoPayload(val version: String, val pid: Int, val url
     }
 
 }
+
+/** `/api/info` `capabilities`; absent on servers that predate it. */
+@Serializable
+internal data class ServerCapabilitiesPayload(val persistentPty: Boolean? = null)
 
 private fun isLocal(url: String): Boolean {
     val route = ConnectionRoute.of(url)

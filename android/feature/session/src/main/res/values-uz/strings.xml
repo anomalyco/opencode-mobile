@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Yuklanmoqda…</string>
     <string name="session_media_earlier_failed">Oldingi xabarlarni yuklab bo‘lmadi. Ulanishni tekshirib, qayta urinib ko‘ring.</string>
     <string name="session_media_earlier_nothing_new">Hozir yuklangan xabarlarda yangilik yo‘q. Oldingilarida bo‘lishi mumkin.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminallar</string>
+    <string name="session_terminal_new">Yangi terminal</string>
+    <string name="session_terminal_end">Terminalni tugatish</string>
+    <string name="session_terminal_confirm">%1$s tugatilsinmi?</string>
+    <string name="session_terminal_warning">Bu shellni va ishlayotgan barcha buyruqlarni to‘xtatadi.</string>
+    <string name="session_terminal_keyboard">Klaviaturani ko‘rsatish</string>
+    <string name="session_terminal_hide_keyboard">Klaviaturani yashirish</string>
+    <string name="session_terminal_left">Chapga o‘q</string>
+    <string name="session_terminal_right">O‘ngga o‘q</string>
+    <string name="session_terminal_up">Yuqoriga o‘q</string>
+    <string name="session_terminal_down">Pastga o‘q</string>
+    <string name="session_terminal_expand">Terminalni kengaytirish</string>
+    <string name="session_terminal_hide">Terminalni yashirish</string>
+    <string name="session_terminal_lost">Ulanish uzildi</string>
+    <string name="session_terminal_connecting">Ulanmoqda…</string>
+    <string name="session_terminal_unsupported">Bu server terminallarni qo‘llab-quvvatlamaydi.</string>
+    <string name="session_terminal_empty">Bu sessiyada terminallar yo‘q</string>
+    <string name="session_terminal_failed">Terminallarni yuklab bo‘lmadi</string>
+    <string name="session_terminal_end_failed">Terminalni tugatib bo‘lmadi</string>
+    <string name="session_terminal_create_failed">Terminalni ishga tushirib bo‘lmadi</string>
 </resources>

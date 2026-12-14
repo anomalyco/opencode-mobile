@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Wird geladen…</string>
     <string name="session_media_earlier_failed">Frühere Nachrichten konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="session_media_earlier_nothing_new">Unter den gerade geladenen Nachrichten ist nichts Neues. Frühere enthalten vielleicht mehr.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminals</string>
+    <string name="session_terminal_new">Neues Terminal</string>
+    <string name="session_terminal_end">Terminal beenden</string>
+    <string name="session_terminal_confirm">%1$s beenden?</string>
+    <string name="session_terminal_warning">Dadurch werden die Shell und alle laufenden Befehle gestoppt.</string>
+    <string name="session_terminal_keyboard">Tastatur anzeigen</string>
+    <string name="session_terminal_hide_keyboard">Tastatur verstecken</string>
+    <string name="session_terminal_left">Pfeil nach links</string>
+    <string name="session_terminal_right">Pfeil nach rechts</string>
+    <string name="session_terminal_up">Pfeil nach oben</string>
+    <string name="session_terminal_down">Pfeil nach unten</string>
+    <string name="session_terminal_expand">Terminal ausklappen</string>
+    <string name="session_terminal_hide">Terminal ausblenden</string>
+    <string name="session_terminal_lost">Verbindung verloren</string>
+    <string name="session_terminal_connecting">Verbindung wird hergestellt…</string>
+    <string name="session_terminal_unsupported">Dieser Server unterstützt keine Terminals.</string>
+    <string name="session_terminal_empty">Keine Terminals in dieser Sitzung</string>
+    <string name="session_terminal_failed">Terminals konnten nicht geladen werden</string>
+    <string name="session_terminal_end_failed">Terminal konnte nicht beendet werden</string>
+    <string name="session_terminal_create_failed">Terminal konnte nicht gestartet werden</string>
 </resources>

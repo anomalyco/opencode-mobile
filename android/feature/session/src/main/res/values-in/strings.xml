@@ -324,4 +324,25 @@
     <string name="session_media_loading_earlier">Memuat…</string>
     <string name="session_media_earlier_failed">Gagal memuat pesan sebelumnya. Periksa koneksi Anda lalu coba lagi.</string>
     <string name="session_media_earlier_nothing_new">Tidak ada yang baru di pesan yang baru dimuat. Pesan sebelumnya mungkin masih ada isinya.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminal</string>
+    <string name="session_terminal_new">Terminal baru</string>
+    <string name="session_terminal_end">Akhiri terminal</string>
+    <string name="session_terminal_confirm">Akhiri %1$s?</string>
+    <string name="session_terminal_warning">Ini akan menghentikan shell dan perintah yang sedang berjalan.</string>
+    <string name="session_terminal_keyboard">Tampilkan keyboard</string>
+    <string name="session_terminal_hide_keyboard">Sembunyikan keyboard</string>
+    <string name="session_terminal_left">Panah kiri</string>
+    <string name="session_terminal_right">Panah kanan</string>
+    <string name="session_terminal_up">Panah atas</string>
+    <string name="session_terminal_down">Panah bawah</string>
+    <string name="session_terminal_expand">Bentangkan terminal</string>
+    <string name="session_terminal_hide">Sembunyikan terminal</string>
+    <string name="session_terminal_lost">Koneksi terputus</string>
+    <string name="session_terminal_connecting">Menghubungkan…</string>
+    <string name="session_terminal_unsupported">Server ini tidak mendukung terminal.</string>
+    <string name="session_terminal_empty">Tidak ada terminal di sesi ini</string>
+    <string name="session_terminal_failed">Gagal memuat terminal</string>
+    <string name="session_terminal_end_failed">Gagal mengakhiri terminal</string>
+    <string name="session_terminal_create_failed">Gagal memulai terminal</string>
 </resources>

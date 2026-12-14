@@ -7,6 +7,11 @@ import ai.opencode.core.testing.TestIsolationRule
 import ai.opencode.server.live.LOCATION_BOOT_TIMEOUT
 import ai.opencode.server.live.WAIT_POLL_TIMEOUT
 import ai.opencode.server.live.awaitResponse
+import ai.opencode.server.live.decodeTerminalMessage
+import ai.opencode.server.live.terminalClosed
+import ai.opencode.server.live.terminalFailure
+import ai.opencode.server.live.terminalFrame
+import ai.opencode.server.live.terminalSocketRequest
 import ai.opencode.server.model.FileReadTarget
 import ai.opencode.server.model.OpenCodeAutocompleteMentions
 import ai.opencode.server.model.OpenCodeDelivery
@@ -19,6 +24,7 @@ import ai.opencode.server.testing.WireFixture
 import ai.opencode.server.testing.WireFixture.Reply
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -678,5 +684,131 @@ class WireRequestTests {
         val streamed = okio.Buffer().write(ByteArray(17)).asResponseBody(contentLength = -1)
         assertEquals(tooLarge, expectClientError { call(streamed).awaitResponse(maxBytes = 16) }.message)
         assertEquals(16, call(ByteArray(16).toResponseBody()).awaitResponse(maxBytes = 16).body.size)
+    }
+
+    @Test
+    fun terminalsListAndANewOneTakesTheLowestFreeNumberInTheSessionsFolder() = runTest {
+        val info = """{"id":"pty_9","title":"Terminal 2","cwd":"/a b","foregroundProcess":null,"size":{"cols":80,"rows":24},"output":{"head":0,"tail":0},"status":"running"}"""
+        val fixture = WireFixture { request ->
+            when (request.method) {
+                "GET" -> Reply.Json(
+                    200,
+                    """{"data":[{"id":"pty_1","title":"Terminal 1","cwd":"/a b","foregroundProcess":"vim","size":{"cols":80,"rows":24},"output":{"head":0,"tail":12}},{"id":"pty_3","title":"Terminal 3","cwd":"/","size":{"cols":80,"rows":24},"output":{"head":0,"tail":0}}]}""",
+                )
+                else -> Reply.Json(200, """{"data":$info}""")
+            }
+        }
+        withFixture(fixture) {
+            val terminals = OpenCodeClient.liveValue.listTerminals(fixture.server, "ses_1")
+            assertEquals(
+                listOf(SessionTerminal("pty_1", "Terminal 1", "vim", "/a b"), SessionTerminal("pty_3", "Terminal 3", null, "/")),
+                terminals,
+            )
+            val created = OpenCodeClient.liveValue.createTerminal(fixture.server, "ses_1", "/a b", terminals)
+            assertEquals(SessionTerminal("pty_9", "Terminal 2", null, "/a b"), created)
+
+            val requests = fixture.requests
+            assertEquals("/api/experimental/session/ses_1/terminal", requests[0].path)
+            assertEquals(listOf("GET", "POST"), requests.map { it.method })
+            assertEquals(json("""{"args":[],"cwd":"/a b","title":"Terminal 2","env":{}}"""), requests[1].json())
+            assertEquals("Basic dXNlcjpzZWNyZXQ=", requests[1].header("Authorization"))
+        }
+    }
+
+    @Test
+    fun removingATerminalThatIsAlreadyGoneSucceeds() = runTest {
+        val fixture = WireFixture { request -> if (request.path.endsWith("pty_1")) Reply.status(204) else Reply.Json(404, "") }
+        withFixture(fixture) {
+            OpenCodeClient.liveValue.removeTerminal(fixture.server, "pty_1")
+            OpenCodeClient.liveValue.removeTerminal(fixture.server, "pty_2")
+            assertEquals(
+                listOf("DELETE /api/experimental/persistent-pty/pty_1", "DELETE /api/experimental/persistent-pty/pty_2"),
+                fixture.requests.map { it.route },
+            )
+        }
+    }
+
+    @Test
+    fun terminalSupportIsUnknownUntilTheHealthCheckReadsTheCapability() = runTest {
+        val fixture = WireFixture { Reply.Json(200, """{"version":"2","pid":1,"capabilities":{"persistentPty":true}}""") }
+        withFixture(fixture) {
+            assertNull(fixture.server.supportsTerminal())
+            OpenCodeClient.liveValue.health(fixture.server)
+            assertEquals(true, fixture.server.supportsTerminal())
+            assertTrue(OpenCodeClient.liveValue.persistentPty(fixture.server))
+        }
+        val older = WireFixture { Reply.Json(200, """{"version":"1","pid":1}""") }
+        withFixture(older) {
+            assertFalse(OpenCodeClient.liveValue.persistentPty(older.server))
+            assertEquals(false, older.server.supportsTerminal())
+        }
+        val down = WireFixture { Reply.Json(500, "") }
+        withFixture(down) {
+            expectClientError { OpenCodeClient.liveValue.persistentPty(down.server) }
+        }
+    }
+
+    @Test
+    fun aTerminalWhoseSnapshotIsGoneFailsWithoutOpeningASocket() = runTest {
+        val fixture = WireFixture { Reply.Json(404, "") }
+        withFixture(fixture) {
+            val events = OpenCodeClient.liveValue.connectTerminal(fixture.server, "pty_1").toList()
+            assertEquals(listOf<TerminalEvent>(TerminalEvent.Failed(TerminalFailure.Unavailable)), events)
+            assertEquals(listOf("GET /api/experimental/persistent-pty/pty_1/snapshot"), fixture.requests.map { it.route })
+        }
+    }
+
+    @Test
+    fun terminalSocketAttachesAsAnAuthorizedObserverFromTheCursor() {
+        val server = OpenCodeServer(url = "https://box.example", username = "user", password = "secret")
+        val request = terminalSocketRequest(server, "pty_1", cursor = 42, attachmentID = "att")!!
+        assertEquals("/api/experimental/persistent-pty/pty_1/connect", request.url.encodedPath)
+        assertEquals("42", request.url.queryParameter("cursor"))
+        assertEquals("observer", request.url.queryParameter("role"))
+        assertEquals("1", request.url.queryParameter("input_protocol"))
+        assertEquals("att", request.url.queryParameter("attachment_id"))
+        assertNull(request.url.queryParameter("takeover"))
+        assertEquals("Basic dXNlcjpzZWNyZXQ=", request.header("Authorization"))
+    }
+
+    @Test
+    fun terminalFramesCarryTypeSizeAndUtf8Input() {
+        assertEquals(listOf(0, 0, 80, 0, 24), terminalFrame(80, 24, null)!!.map { it.toInt() and 0xff })
+        assertEquals(listOf(1, 1, 44, 0x01, 0x00, 'l'.code, 0xc3, 0xa9), terminalFrame(300, 256, "lé")!!.map { it.toInt() and 0xff })
+        assertNull(terminalFrame(0, 24, null))
+        assertNull(terminalFrame(80, 65536, "x"))
+    }
+
+    @Test
+    fun terminalMessagesDecodeToEvents() {
+        val connection = object : TerminalConnection {
+            override fun send(cols: Int, rows: Int, input: String?) = true
+        }
+        fun decode(text: String) = decodeTerminalMessage(text, "me", connection)
+
+        assertEquals(
+            TerminalEvent.Attached(connection, 120, 40),
+            decode("""{"type":"attached","attachmentID":"me","inputProtocol":1,"role":"observer","generation":3,"info":{"size":{"cols":120,"rows":40}},"replay":{}}"""),
+        )
+        assertEquals(
+            TerminalEvent.Failed(TerminalFailure.Disconnected),
+            decode("""{"type":"attached","attachmentID":"me","inputProtocol":0,"role":"observer","info":{"size":{"cols":1,"rows":1}}}"""),
+        )
+        assertEquals(TerminalEvent.Ready, decode("""{"type":"replay_complete","endOffset":9}"""))
+        val resized = decode("""{"type":"resized","cols":100,"rows":30,"generation":4,"checkpoint":"${Base64.getEncoder().encodeToString("hi".toByteArray())}"}""")
+        assertTrue(resized is TerminalEvent.Checkpoint)
+        resized as TerminalEvent.Checkpoint
+        assertEquals(listOf(100, 30), listOf(resized.cols, resized.rows))
+        assertEquals("hi", resized.data.decodeToString())
+        assertEquals(TerminalEvent.ControlChanged(true), decode("""{"type":"controller_changed","attachmentID":"me","generation":5}"""))
+        assertEquals(TerminalEvent.ControlChanged(false), decode("""{"type":"controller_changed","generation":6}"""))
+        assertEquals(TerminalEvent.Ended, decode("""{"type":"exited","exitCode":2,"finalOffset":10}"""))
+        assertNull(decode("""{"type":"keepalive"}"""))
+        assertNull(decode("not json"))
+        assertEquals(TerminalEvent.Failed(TerminalFailure.Disconnected), terminalClosed(1000))
+        assertEquals(TerminalEvent.Failed(TerminalFailure.Unavailable), terminalClosed(4404))
+        assertEquals(TerminalEvent.Failed(TerminalFailure.Disconnected), terminalClosed(1006))
+        assertEquals(TerminalFailure.Disconnected, terminalFailure(401))
+        assertEquals(TerminalFailure.Disconnected, terminalFailure(503))
     }
 }

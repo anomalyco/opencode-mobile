@@ -7,6 +7,9 @@ import ai.opencode.feature.composer.ComposerAutocompleteOutcome
 import ai.opencode.feature.composer.ComposerAutocompleteEnvironment
 import ai.opencode.feature.composer.ComposerAutocompleteHost
 import ai.opencode.core.haptics.Haptic
+import ai.opencode.core.sharing.ExperimentalFeature
+import ai.opencode.core.strings.localized
+import ai.opencode.feature.composer.R as ComposerR
 import ai.opencode.core.log.CallTrigger
 import ai.opencode.core.store.Effect
 import ai.opencode.core.store.PresentationAction
@@ -22,6 +25,7 @@ import ai.opencode.feature.voice.DotScopeSimulation
 import ai.opencode.feature.transcript.markdown.MarkdownQuote
 import ai.opencode.feature.voice.VoiceFeature
 import ai.opencode.server.OpenCodeClientError
+import ai.opencode.server.supportsTerminal
 import ai.opencode.server.model.OpenCodeProject
 import kotlin.time.Duration.Companion.seconds
 
@@ -393,8 +397,14 @@ internal val State.autocompleteHost: ComposerAutocompleteHost
         projects = projects,
     )
 
+internal fun SessionFeature.terminalAction(state: State): Action.ShowTerminal? {
+    if (state.session == null || !experimentalFeatures(ExperimentalFeature.terminal)) return null
+    if (state.server.supportsTerminal() == false) return null
+    return Action.ShowTerminal(!state.terminalVisible)
+}
+
 /** The clients, cancel IDs and session actions every autocomplete reducer call takes. */
-internal fun SessionFeature.autocompleteEnvironment(): ComposerAutocompleteEnvironment<Action> = ComposerAutocompleteEnvironment(
+internal fun SessionFeature.autocompleteEnvironment(state: State): ComposerAutocompleteEnvironment<Action> = ComposerAutocompleteEnvironment(
     client = openCodeClient,
     clock = clock,
     uuid = uuid,
@@ -410,6 +420,10 @@ internal fun SessionFeature.autocompleteEnvironment(): ComposerAutocompleteEnvir
     refreshRequestedOpen = { Action.RefreshRequested(RefreshReason.Open) },
     replyCompleted = { Action.ReplyCompleted(it) },
     openConnections = { Action.Delegate(SessionFeature.Delegate.OpenConnections) },
+    terminal = if (state.draft.startsWith("/")) terminalAction(state)?.let { action ->
+        val label = if (action.visible) ComposerR.string.composer_autocomplete_terminal else R.string.session_terminal_hide
+        ComposerAutocompleteEnvironment.TerminalCommand<Action>(localized(label), action)
+    } else null,
 )
 
 /**
@@ -445,14 +459,14 @@ private fun SessionFeature.draftEdited(state: State): Reduced<State, Action> {
     val stop = stopDictation(next)
     val autocomplete = applyAutocomplete(
         stop.state,
-        ComposerAutocompleteReducer.draftChanged(stop.state.autocomplete, stop.state.autocompleteHost, autocompleteEnvironment()),
+        ComposerAutocompleteReducer.draftChanged(stop.state.autocomplete, stop.state.autocompleteHost, autocompleteEnvironment(stop.state)),
     )
     return Reduced(autocomplete.state, Effect.merge(stop.effect, autocomplete.effect))
 }
 
 /** A command typed by hand is only known once the list is here, so it is read when the screen opens. */
 internal fun SessionFeature.loadCommands(state: State): Reduced<State, Action> =
-    applyAutocomplete(state, ComposerAutocompleteReducer.loadCommands(state.autocomplete, state.autocompleteHost, autocompleteEnvironment()))
+    applyAutocomplete(state, ComposerAutocompleteReducer.loadCommands(state.autocomplete, state.autocompleteHost, autocompleteEnvironment(state)))
 
 private fun SessionFeature.reduceAutocomplete(action: ComposerAutocompleteAction, state: State): Reduced<State, Action> =
-    applyAutocomplete(state, ComposerAutocompleteReducer.reduce(action, state.autocomplete, state.autocompleteHost, autocompleteEnvironment()))
+    applyAutocomplete(state, ComposerAutocompleteReducer.reduce(action, state.autocomplete, state.autocompleteHost, autocompleteEnvironment(state)))

@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Се вчитува…</string>
     <string name="session_media_earlier_failed">Претходните пораки не се вчитаа. Провери ја врската и обиди се повторно.</string>
     <string name="session_media_earlier_nothing_new">Нема ништо ново во штотуку вчитаните пораки. Претходните може да имаат повеќе.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Терминали</string>
+    <string name="session_terminal_new">Нов терминал</string>
+    <string name="session_terminal_end">Заврши го терминалот</string>
+    <string name="session_terminal_confirm">Да се заврши %1$s?</string>
+    <string name="session_terminal_warning">Ова ја запира школката и сите наредби во тек.</string>
+    <string name="session_terminal_keyboard">Прикажи ја тастатурата</string>
+    <string name="session_terminal_hide_keyboard">Сокриј ја тастатурата</string>
+    <string name="session_terminal_left">Стрелка налево</string>
+    <string name="session_terminal_right">Стрелка надесно</string>
+    <string name="session_terminal_up">Стрелка нагоре</string>
+    <string name="session_terminal_down">Стрелка надолу</string>
+    <string name="session_terminal_expand">Прошири го терминалот</string>
+    <string name="session_terminal_hide">Сокриј го терминалот</string>
+    <string name="session_terminal_lost">Врската е прекината</string>
+    <string name="session_terminal_connecting">Се поврзува…</string>
+    <string name="session_terminal_unsupported">Овој сервер не поддржува терминали.</string>
+    <string name="session_terminal_empty">Нема терминали во оваа сесија</string>
+    <string name="session_terminal_failed">Не успеа вчитувањето на терминалите</string>
+    <string name="session_terminal_end_failed">Не успеа завршувањето на терминалот</string>
+    <string name="session_terminal_create_failed">Не успеа покренувањето на терминалот</string>
 </resources>

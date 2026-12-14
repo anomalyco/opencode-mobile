@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Laden…</string>
     <string name="session_media_earlier_failed">Eerdere uitvoer laden mislukt. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="session_media_earlier_nothing_new">Niets nieuws in de zojuist geladen uitvoer. Eerdere uitvoer bevat mogelijk meer.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminals</string>
+    <string name="session_terminal_new">Nieuwe terminal</string>
+    <string name="session_terminal_end">Terminal beëindigen</string>
+    <string name="session_terminal_confirm">%1$s beëindigen?</string>
+    <string name="session_terminal_warning">Hiermee stop je de shell en alle lopende opdrachten.</string>
+    <string name="session_terminal_keyboard">Toetsenbord tonen</string>
+    <string name="session_terminal_hide_keyboard">Toetsenbord verbergen</string>
+    <string name="session_terminal_left">Pijl naar links</string>
+    <string name="session_terminal_right">Pijl naar rechts</string>
+    <string name="session_terminal_up">Pijl omhoog</string>
+    <string name="session_terminal_down">Pijl omlaag</string>
+    <string name="session_terminal_expand">Terminal uitvouwen</string>
+    <string name="session_terminal_hide">Terminal verbergen</string>
+    <string name="session_terminal_lost">Verbinding verbroken</string>
+    <string name="session_terminal_connecting">Verbinding maken…</string>
+    <string name="session_terminal_unsupported">Deze server ondersteunt geen terminals.</string>
+    <string name="session_terminal_empty">Geen terminals in deze sessie</string>
+    <string name="session_terminal_failed">Kan terminals niet laden</string>
+    <string name="session_terminal_end_failed">Kan terminal niet beëindigen</string>
+    <string name="session_terminal_create_failed">Kan terminal niet starten</string>
 </resources>

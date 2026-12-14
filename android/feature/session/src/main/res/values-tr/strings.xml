@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Yükleniyor…</string>
     <string name="session_media_earlier_failed">Önceki mesajlar yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="session_media_earlier_nothing_new">Yeni yüklenen mesajlarda yeni bir şey yok. Daha eskilerde olabilir.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminaller</string>
+    <string name="session_terminal_new">Yeni terminal</string>
+    <string name="session_terminal_end">Terminali bitir</string>
+    <string name="session_terminal_confirm">%1$s bitirilsin mi?</string>
+    <string name="session_terminal_warning">Bu işlem kabuğu ve çalışan komutları durdurur.</string>
+    <string name="session_terminal_keyboard">Klavyeyi göster</string>
+    <string name="session_terminal_hide_keyboard">Klavyeyi gizle</string>
+    <string name="session_terminal_left">Sol ok</string>
+    <string name="session_terminal_right">Sağ ok</string>
+    <string name="session_terminal_up">Yukarı ok</string>
+    <string name="session_terminal_down">Aşağı ok</string>
+    <string name="session_terminal_expand">Terminali genişlet</string>
+    <string name="session_terminal_hide">Terminali gizle</string>
+    <string name="session_terminal_lost">Bağlantı kesildi</string>
+    <string name="session_terminal_connecting">Bağlanılıyor…</string>
+    <string name="session_terminal_unsupported">Bu sunucu terminalleri desteklemiyor.</string>
+    <string name="session_terminal_empty">Bu oturumda terminal yok</string>
+    <string name="session_terminal_failed">Terminaller yüklenemedi</string>
+    <string name="session_terminal_end_failed">Terminal bitirilemedi</string>
+    <string name="session_terminal_create_failed">Terminal başlatılamadı</string>
 </resources>

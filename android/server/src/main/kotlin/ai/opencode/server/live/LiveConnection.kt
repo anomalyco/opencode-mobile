@@ -30,6 +30,7 @@ internal suspend fun requestHealth(server: OpenCodeServer) {
     )
     if (!info.identifies(server)) throw OpenCodeClientError("A different OpenCode server answered at this address.")
     OpenCodeReadCache.shared.storeServerVersion(info.version, server.persistenceID)
+    OpenCodeReadCache.shared.storeTerminalSupport(info.capabilities?.persistentPty == true, server.persistenceID)
 }
 
 internal suspend fun requestRedeemPairing(link: OpenCodePairingLink): OpenCodeServer {

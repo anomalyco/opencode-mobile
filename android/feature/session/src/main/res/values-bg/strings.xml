@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Зареждане…</string>
     <string name="session_media_earlier_failed">По-ранните съобщения не можаха да бъдат заредени. Проверете връзката си и опитайте отново.</string>
     <string name="session_media_earlier_nothing_new">В току-що заредените съобщения няма нищо ново. По-ранните може да съдържат още.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Терминали</string>
+    <string name="session_terminal_new">Нов терминал</string>
+    <string name="session_terminal_end">Край на терминала</string>
+    <string name="session_terminal_confirm">Край на %1$s?</string>
+    <string name="session_terminal_warning">Това спира черупката и всички изпълняващи се команди.</string>
+    <string name="session_terminal_keyboard">Показване на клавиатурата</string>
+    <string name="session_terminal_hide_keyboard">Скриване на клавиатурата</string>
+    <string name="session_terminal_left">Стрелка наляво</string>
+    <string name="session_terminal_right">Стрелка надясно</string>
+    <string name="session_terminal_up">Стрелка нагоре</string>
+    <string name="session_terminal_down">Стрелка надолу</string>
+    <string name="session_terminal_expand">Разгъване на терминала</string>
+    <string name="session_terminal_hide">Скриване на терминала</string>
+    <string name="session_terminal_lost">Връзката е прекъсната</string>
+    <string name="session_terminal_connecting">Свързване…</string>
+    <string name="session_terminal_unsupported">Този сървър не поддържа терминали.</string>
+    <string name="session_terminal_empty">Няма терминали в тази сесия</string>
+    <string name="session_terminal_failed">Неуспешно зареждане на терминалите</string>
+    <string name="session_terminal_end_failed">Неуспешно прекратяване на терминала</string>
+    <string name="session_terminal_create_failed">Неуспешно стартиране на терминала</string>
 </resources>

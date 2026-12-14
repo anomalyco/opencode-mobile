@@ -213,6 +213,7 @@ const val sideQuestionCommand = "btw"
 
 /** `/connect`: the app opens Settings › Connections itself, so it is never sent. */
 const val connectCommand = "connect"
+const val terminalCommand = "terminal"
 
 /** `/compact` uses the session's Compact action. */
 const val compactCommand = "compact"

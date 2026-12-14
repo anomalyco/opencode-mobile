@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Ачааж байна…</string>
     <string name="session_media_earlier_failed">Өмнөх мессежүүдийг ачаалж чадсангүй. Холболтоо шалгаад дахин оролдоно уу.</string>
     <string name="session_media_earlier_nothing_new">Дөнгөж ачаалсан мессежүүдэд шинэ зүйл алга. Үүнээс өмнөх мессежүүдэд байж магадгүй.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Терминалууд</string>
+    <string name="session_terminal_new">Шинэ терминал</string>
+    <string name="session_terminal_end">Терминалыг дуусгах</string>
+    <string name="session_terminal_confirm">%1$s-г дуусгах уу?</string>
+    <string name="session_terminal_warning">Энэ нь shell болон ажиллаж буй бүх тушаалыг зогсооно.</string>
+    <string name="session_terminal_keyboard">Гарыг харуулах</string>
+    <string name="session_terminal_hide_keyboard">Гарыг нуух</string>
+    <string name="session_terminal_left">Зүүн сум</string>
+    <string name="session_terminal_right">Баруун сум</string>
+    <string name="session_terminal_up">Дээш сум</string>
+    <string name="session_terminal_down">Доош сум</string>
+    <string name="session_terminal_expand">Терминалыг дэлгэх</string>
+    <string name="session_terminal_hide">Терминалыг нуух</string>
+    <string name="session_terminal_lost">Холболт тасарлаа</string>
+    <string name="session_terminal_connecting">Холбож байна…</string>
+    <string name="session_terminal_unsupported">Энэ сервер терминал дэмждэггүй.</string>
+    <string name="session_terminal_empty">Энэ сессэд терминал алга</string>
+    <string name="session_terminal_failed">Терминалуудыг ачаалж чадсангүй</string>
+    <string name="session_terminal_end_failed">Терминалыг дуусгаж чадсангүй</string>
+    <string name="session_terminal_create_failed">Терминалыг эхлүүлж чадсангүй</string>
 </resources>

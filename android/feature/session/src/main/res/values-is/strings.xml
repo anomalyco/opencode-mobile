@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Hleður…</string>
     <string name="session_media_earlier_failed">Ekki tókst að hlaða eldri skilaboðum. Athugaðu tenginguna og reyndu aftur.</string>
     <string name="session_media_earlier_nothing_new">Ekkert nýtt hér í skilaboðunum sem voru að hlaðast. Eldri skilaboð gætu haft meira.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Útstöðvar</string>
+    <string name="session_terminal_new">Ný útstöð</string>
+    <string name="session_terminal_end">Ljúka útstöð</string>
+    <string name="session_terminal_confirm">Ljúka %1$s?</string>
+    <string name="session_terminal_warning">Þetta stöðvar skelina og allar skipanir í gangi.</string>
+    <string name="session_terminal_keyboard">Sýna lyklaborð</string>
+    <string name="session_terminal_hide_keyboard">Fela lyklaborð</string>
+    <string name="session_terminal_left">Ör til vinstri</string>
+    <string name="session_terminal_right">Ör til hægri</string>
+    <string name="session_terminal_up">Ör upp</string>
+    <string name="session_terminal_down">Ör niður</string>
+    <string name="session_terminal_expand">Stækka útstöð</string>
+    <string name="session_terminal_hide">Fela útstöð</string>
+    <string name="session_terminal_lost">Tenging rofnaði</string>
+    <string name="session_terminal_connecting">Tengist…</string>
+    <string name="session_terminal_unsupported">Þessi netþjónn styður ekki útstöðvar.</string>
+    <string name="session_terminal_empty">Engar útstöðvar í þessari setu</string>
+    <string name="session_terminal_failed">Ekki tókst að hlaða útstöðvum</string>
+    <string name="session_terminal_end_failed">Ekki tókst að ljúka útstöð</string>
+    <string name="session_terminal_create_failed">Ekki tókst að ræsa útstöð</string>
 </resources>

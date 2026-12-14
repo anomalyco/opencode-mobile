@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Φόρτωση…</string>
     <string name="session_media_earlier_failed">Αδυναμία φόρτωσης προηγούμενων μηνυμάτων. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
     <string name="session_media_earlier_nothing_new">Δεν υπάρχει κάτι νέο στα μηνύματα που μόλις φορτώθηκαν. Τα προηγούμενα μπορεί να έχουν περισσότερα.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Τερματικά</string>
+    <string name="session_terminal_new">Νέο τερματικό</string>
+    <string name="session_terminal_end">Τερματισμός τερματικού</string>
+    <string name="session_terminal_confirm">Τερματισμός του %1$s;</string>
+    <string name="session_terminal_warning">Αυτό διακόπτει το κέλυφος και τυχόν εντολές που εκτελούνται.</string>
+    <string name="session_terminal_keyboard">Εμφάνιση πληκτρολογίου</string>
+    <string name="session_terminal_hide_keyboard">Απόκρυψη πληκτρολογίου</string>
+    <string name="session_terminal_left">Αριστερό βέλος</string>
+    <string name="session_terminal_right">Δεξί βέλος</string>
+    <string name="session_terminal_up">Πάνω βέλος</string>
+    <string name="session_terminal_down">Κάτω βέλος</string>
+    <string name="session_terminal_expand">Ανάπτυξη τερματικού</string>
+    <string name="session_terminal_hide">Απόκρυψη τερματικού</string>
+    <string name="session_terminal_lost">Απώλεια σύνδεσης</string>
+    <string name="session_terminal_connecting">Σύνδεση…</string>
+    <string name="session_terminal_unsupported">Αυτός ο διακομιστής δεν υποστηρίζει τερματικά.</string>
+    <string name="session_terminal_empty">Δεν υπάρχουν τερματικά σε αυτή τη συνεδρία</string>
+    <string name="session_terminal_failed">Αδυναμία φόρτωσης τερματικών</string>
+    <string name="session_terminal_end_failed">Αδυναμία τερματισμού τερματικού</string>
+    <string name="session_terminal_create_failed">Αδυναμία εκκίνησης τερματικού</string>
 </resources>

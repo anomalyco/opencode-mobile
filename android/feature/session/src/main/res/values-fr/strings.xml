@@ -344,4 +344,25 @@
     <string name="session_media_loading_earlier">Chargement…</string>
     <string name="session_media_earlier_failed">Impossible de charger les messages précédents. Vérifiez votre connexion et réessayez.</string>
     <string name="session_media_earlier_nothing_new">Rien de nouveau dans les messages qui viennent d’être chargés. Les messages précédents en contiennent peut-être davantage.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminaux</string>
+    <string name="session_terminal_new">Nouveau terminal</string>
+    <string name="session_terminal_end">Arrêter le terminal</string>
+    <string name="session_terminal_confirm">Arrêter %1$s ?</string>
+    <string name="session_terminal_warning">Cela arrête le shell et toutes les commandes en cours.</string>
+    <string name="session_terminal_keyboard">Afficher le clavier</string>
+    <string name="session_terminal_hide_keyboard">Masquer le clavier</string>
+    <string name="session_terminal_left">Flèche gauche</string>
+    <string name="session_terminal_right">Flèche droite</string>
+    <string name="session_terminal_up">Flèche haut</string>
+    <string name="session_terminal_down">Flèche bas</string>
+    <string name="session_terminal_expand">Développer le terminal</string>
+    <string name="session_terminal_hide">Masquer le terminal</string>
+    <string name="session_terminal_lost">Connexion perdue</string>
+    <string name="session_terminal_connecting">Connexion en cours…</string>
+    <string name="session_terminal_unsupported">Ce serveur ne prend pas en charge les terminaux.</string>
+    <string name="session_terminal_empty">Aucun terminal dans cette session</string>
+    <string name="session_terminal_failed">Impossible de charger les terminaux</string>
+    <string name="session_terminal_end_failed">Impossible d’arrêter le terminal</string>
+    <string name="session_terminal_create_failed">Impossible de démarrer le terminal</string>
 </resources>

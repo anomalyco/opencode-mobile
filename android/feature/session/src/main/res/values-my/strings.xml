@@ -324,4 +324,25 @@
     <string name="session_media_loading_earlier">တင်နေသည်…</string>
     <string name="session_media_earlier_failed">အစောပိုင်း မက်ဆေ့ဂျ်များကို မဖွင့်နိုင်ပါ။ သင့်ချိတ်ဆက်မှုကို စစ်ပြီး ပြန်ကြိုးစားပါ။</string>
     <string name="session_media_earlier_nothing_new">ယခုလေးတင် ဖွင့်ထားသော မက်ဆေ့ဂျ်များတွင် အသစ်ဘာမှ မရှိပါ။ ပိုစောသော မက်ဆေ့ဂျ်များတွင် ရှိနိုင်ပါသည်။</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">တာမီနယ်များ</string>
+    <string name="session_terminal_new">တာမီနယ်အသစ်</string>
+    <string name="session_terminal_end">တာမီနယ်ကို အဆုံးသတ်ပါ</string>
+    <string name="session_terminal_confirm">%1$s ကို အဆုံးသတ်မလား?</string>
+    <string name="session_terminal_warning">၎င်းသည် shell နှင့် လုပ်ဆောင်နေသော အမိန့်အားလုံးကို ရပ်တန့်ပါမည်။</string>
+    <string name="session_terminal_keyboard">ကီးဘုတ်ကို ပြပါ</string>
+    <string name="session_terminal_hide_keyboard">ကီးဘုတ်ကို ဖျောက်ပါ</string>
+    <string name="session_terminal_left">ဘယ်ဘက်မြား</string>
+    <string name="session_terminal_right">ညာဘက်မြား</string>
+    <string name="session_terminal_up">အပေါ်မြား</string>
+    <string name="session_terminal_down">အောက်မြား</string>
+    <string name="session_terminal_expand">တာမီနယ်ကို ချဲ့ပါ</string>
+    <string name="session_terminal_hide">တာမီနယ်ကို ဖျောက်ပါ</string>
+    <string name="session_terminal_lost">ချိတ်ဆက်မှု ပြတ်တောက်သွားသည်</string>
+    <string name="session_terminal_connecting">ချိတ်ဆက်နေသည်…</string>
+    <string name="session_terminal_unsupported">ဤဆာဗာသည် တာမီနယ်များကို မပံ့ပိုးပါ။</string>
+    <string name="session_terminal_empty">ဤစက်ရှင်တွင် တာမီနယ် မရှိပါ</string>
+    <string name="session_terminal_failed">တာမီနယ်များကို မဖွင့်နိုင်ပါ</string>
+    <string name="session_terminal_end_failed">တာမီနယ်ကို အဆုံးမသတ်နိုင်ပါ</string>
+    <string name="session_terminal_create_failed">တာမီနယ်ကို မစတင်နိုင်ပါ</string>
 </resources>

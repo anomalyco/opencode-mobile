@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Po ngarkohet…</string>
     <string name="session_media_earlier_failed">Mesazhet e mëparshme nuk u ngarkuan dot. Kontrollo lidhjen dhe provo sërish.</string>
     <string name="session_media_earlier_nothing_new">Asgjë e re te mesazhet që sapo u ngarkuan. Të mëparshmet mund të kenë më shumë.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminalet</string>
+    <string name="session_terminal_new">Terminal i ri</string>
+    <string name="session_terminal_end">Mbyll terminalin</string>
+    <string name="session_terminal_confirm">Të mbyllet %1$s?</string>
+    <string name="session_terminal_warning">Kjo ndalon shell-in dhe çdo komandë në ekzekutim.</string>
+    <string name="session_terminal_keyboard">Trego tastierën</string>
+    <string name="session_terminal_hide_keyboard">Fshih tastierën</string>
+    <string name="session_terminal_left">Shigjeta majtas</string>
+    <string name="session_terminal_right">Shigjeta djathtas</string>
+    <string name="session_terminal_up">Shigjeta lart</string>
+    <string name="session_terminal_down">Shigjeta poshtë</string>
+    <string name="session_terminal_expand">Zgjero terminalin</string>
+    <string name="session_terminal_hide">Fshih terminalin</string>
+    <string name="session_terminal_lost">Lidhja u humb</string>
+    <string name="session_terminal_connecting">Po lidhet…</string>
+    <string name="session_terminal_unsupported">Ky server nuk mbështet terminale.</string>
+    <string name="session_terminal_empty">Nuk ka terminale në këtë sesion</string>
+    <string name="session_terminal_failed">Nuk u ngarkuan dot terminalet</string>
+    <string name="session_terminal_end_failed">Nuk u mbyll dot terminali</string>
+    <string name="session_terminal_create_failed">Nuk u nis dot terminali</string>
 </resources>

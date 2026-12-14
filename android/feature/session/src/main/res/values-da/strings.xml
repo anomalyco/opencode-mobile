@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Indlæser…</string>
     <string name="session_media_earlier_failed">Kunne ikke indlæse tidligere beskeder. Tjek din forbindelse, og prøv igen.</string>
     <string name="session_media_earlier_nothing_new">Intet nyt her i de netop indlæste beskeder. Tidligere beskeder kan have mere.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminaler</string>
+    <string name="session_terminal_new">Ny terminal</string>
+    <string name="session_terminal_end">Afslut terminal</string>
+    <string name="session_terminal_confirm">Afslut %1$s?</string>
+    <string name="session_terminal_warning">Dette stopper shellen og eventuelle kørende kommandoer.</string>
+    <string name="session_terminal_keyboard">Vis tastatur</string>
+    <string name="session_terminal_hide_keyboard">Skjul tastatur</string>
+    <string name="session_terminal_left">Pil til venstre</string>
+    <string name="session_terminal_right">Pil til højre</string>
+    <string name="session_terminal_up">Pil op</string>
+    <string name="session_terminal_down">Pil ned</string>
+    <string name="session_terminal_expand">Udvid terminal</string>
+    <string name="session_terminal_hide">Skjul terminal</string>
+    <string name="session_terminal_lost">Forbindelse afbrudt</string>
+    <string name="session_terminal_connecting">Opretter forbindelse…</string>
+    <string name="session_terminal_unsupported">Denne server understøtter ikke terminaler.</string>
+    <string name="session_terminal_empty">Ingen terminaler i denne session</string>
+    <string name="session_terminal_failed">Kunne ikke indlæse terminaler</string>
+    <string name="session_terminal_end_failed">Kunne ikke afslutte terminalen</string>
+    <string name="session_terminal_create_failed">Kunne ikke starte terminal</string>
 </resources>

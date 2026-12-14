@@ -324,4 +324,25 @@
     <string name="session_media_loading_earlier">載入中…</string>
     <string name="session_media_earlier_failed">無法載入較早的訊息。請檢查連線後再試一次。</string>
     <string name="session_media_earlier_nothing_new">剛載入的訊息中沒有新內容，更早的訊息可能還有。</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">終端機</string>
+    <string name="session_terminal_new">新增終端機</string>
+    <string name="session_terminal_end">結束終端機</string>
+    <string name="session_terminal_confirm">要結束 %1$s 嗎？</string>
+    <string name="session_terminal_warning">這會停止 Shell 以及所有執行中的命令。</string>
+    <string name="session_terminal_keyboard">顯示鍵盤</string>
+    <string name="session_terminal_hide_keyboard">隱藏鍵盤</string>
+    <string name="session_terminal_left">向左鍵</string>
+    <string name="session_terminal_right">向右鍵</string>
+    <string name="session_terminal_up">向上鍵</string>
+    <string name="session_terminal_down">向下鍵</string>
+    <string name="session_terminal_expand">展開終端機</string>
+    <string name="session_terminal_hide">隱藏終端機</string>
+    <string name="session_terminal_lost">連線中斷</string>
+    <string name="session_terminal_connecting">連線中…</string>
+    <string name="session_terminal_unsupported">此伺服器不支援終端機。</string>
+    <string name="session_terminal_empty">此工作階段中沒有終端機</string>
+    <string name="session_terminal_failed">無法載入終端機</string>
+    <string name="session_terminal_end_failed">無法結束終端機</string>
+    <string name="session_terminal_create_failed">無法啟動終端機</string>
 </resources>

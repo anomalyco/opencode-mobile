@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Ýüklenýär…</string>
     <string name="session_media_earlier_failed">Öňki habarlary ýükläp bolmady. Baglanyşygyňyzy barlap, täzeden synanyşyň.</string>
     <string name="session_media_earlier_nothing_new">Täze ýüklenen habarlarda bu ýerde täzelik ýok. Has öňkülerde has köp zat bolmagy mümkin.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminallar</string>
+    <string name="session_terminal_new">Täze terminal</string>
+    <string name="session_terminal_end">Terminaly tamamla</string>
+    <string name="session_terminal_confirm">%1$s tamamlansynmy?</string>
+    <string name="session_terminal_warning">Bu shell-i we işleýän ähli buýruklary duruzýar.</string>
+    <string name="session_terminal_keyboard">Klawiaturany görkez</string>
+    <string name="session_terminal_hide_keyboard">Klawiaturany gizle</string>
+    <string name="session_terminal_left">Çep ok</string>
+    <string name="session_terminal_right">Sag ok</string>
+    <string name="session_terminal_up">Ýokary ok</string>
+    <string name="session_terminal_down">Aşak ok</string>
+    <string name="session_terminal_expand">Terminaly giňelt</string>
+    <string name="session_terminal_hide">Terminaly gizle</string>
+    <string name="session_terminal_lost">Baglanyşyk kesildi</string>
+    <string name="session_terminal_connecting">Birikdirilýär…</string>
+    <string name="session_terminal_unsupported">Bu serwer terminallary goldamaýar.</string>
+    <string name="session_terminal_empty">Bu sessiýada terminal ýok</string>
+    <string name="session_terminal_failed">Terminallary ýükläp bolmady</string>
+    <string name="session_terminal_end_failed">Terminaly tamamlap bolmady</string>
+    <string name="session_terminal_create_failed">Terminaly başladyp bolmady</string>
 </resources>

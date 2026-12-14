@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">लोड गर्दै…</string>
     <string name="session_media_earlier_failed">अघिल्ला सन्देशहरू लोड गर्न सकिएन। आफ्नो जडान जाँच गरेर फेरि प्रयास गर्नुहोस्।</string>
     <string name="session_media_earlier_nothing_new">भर्खरै लोड भएका सन्देशहरूमा यहाँ केही नयाँ छैन। अघिल्ला सन्देशहरूमा थप हुन सक्छ।</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">टर्मिनलहरू</string>
+    <string name="session_terminal_new">नयाँ टर्मिनल</string>
+    <string name="session_terminal_end">टर्मिनल अन्त्य गर्नुहोस्</string>
+    <string name="session_terminal_confirm">%1$s अन्त्य गर्ने?</string>
+    <string name="session_terminal_warning">यसले शेल र चलिरहेका सबै आदेशहरू रोक्छ।</string>
+    <string name="session_terminal_keyboard">किबोर्ड देखाउनुहोस्</string>
+    <string name="session_terminal_hide_keyboard">किबोर्ड लुकाउनुहोस्</string>
+    <string name="session_terminal_left">बायाँ तीर</string>
+    <string name="session_terminal_right">दायाँ तीर</string>
+    <string name="session_terminal_up">माथि तीर</string>
+    <string name="session_terminal_down">तल तीर</string>
+    <string name="session_terminal_expand">टर्मिनल विस्तार गर्नुहोस्</string>
+    <string name="session_terminal_hide">टर्मिनल लुकाउनुहोस्</string>
+    <string name="session_terminal_lost">जडान टुट्यो</string>
+    <string name="session_terminal_connecting">जडान गर्दै…</string>
+    <string name="session_terminal_unsupported">यो सर्भरले टर्मिनल समर्थन गर्दैन।</string>
+    <string name="session_terminal_empty">यो सत्रमा कुनै टर्मिनल छैन</string>
+    <string name="session_terminal_failed">टर्मिनलहरू लोड गर्न सकिएन</string>
+    <string name="session_terminal_end_failed">टर्मिनल अन्त्य गर्न सकिएन</string>
+    <string name="session_terminal_create_failed">टर्मिनल सुरु गर्न सकिएन</string>
 </resources>

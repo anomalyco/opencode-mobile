@@ -354,4 +354,25 @@
     <string name="session_media_loading_earlier">Įkeliama…</string>
     <string name="session_media_earlier_failed">Nepavyko įkelti ankstesnių žinučių. Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="session_media_earlier_nothing_new">Ką tik įkeltose žinutėse nieko naujo. Ankstesnėse gali būti daugiau.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminalai</string>
+    <string name="session_terminal_new">Naujas terminalas</string>
+    <string name="session_terminal_end">Baigti terminalą</string>
+    <string name="session_terminal_confirm">Baigti %1$s?</string>
+    <string name="session_terminal_warning">Tai sustabdys apvalkalą ir visas vykdomas komandas.</string>
+    <string name="session_terminal_keyboard">Rodyti klaviatūrą</string>
+    <string name="session_terminal_hide_keyboard">Slėpti klaviatūrą</string>
+    <string name="session_terminal_left">Rodyklė kairėn</string>
+    <string name="session_terminal_right">Rodyklė dešinėn</string>
+    <string name="session_terminal_up">Rodyklė aukštyn</string>
+    <string name="session_terminal_down">Rodyklė žemyn</string>
+    <string name="session_terminal_expand">Išskleisti terminalą</string>
+    <string name="session_terminal_hide">Slėpti terminalą</string>
+    <string name="session_terminal_lost">Ryšys nutrūko</string>
+    <string name="session_terminal_connecting">Jungiamasi…</string>
+    <string name="session_terminal_unsupported">Šis serveris nepalaiko terminalų.</string>
+    <string name="session_terminal_empty">Šiame seanse nėra terminalų</string>
+    <string name="session_terminal_failed">Nepavyko įkelti terminalų</string>
+    <string name="session_terminal_end_failed">Nepavyko baigti terminalo</string>
+    <string name="session_terminal_create_failed">Nepavyko paleisti terminalo</string>
 </resources>

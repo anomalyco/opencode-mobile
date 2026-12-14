@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Бор карда мешавад…</string>
     <string name="session_media_earlier_failed">Паёмҳои қаблӣ бор нашуданд. Пайвастшавиро санҷед ва аз нав кӯшиш кунед.</string>
     <string name="session_media_earlier_nothing_new">Дар паёмҳои навбор чизи нав нест. Дар паёмҳои қаблӣ шояд бештар бошад.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Терминалҳо</string>
+    <string name="session_terminal_new">Терминали нав</string>
+    <string name="session_terminal_end">Терминалро анҷом диҳед</string>
+    <string name="session_terminal_confirm">%1$s-ро анҷом диҳед?</string>
+    <string name="session_terminal_warning">Ин shell ва ҳамаи фармонҳои иҷрошавандаро қатъ мекунад.</string>
+    <string name="session_terminal_keyboard">Клавиатураро нишон диҳед</string>
+    <string name="session_terminal_hide_keyboard">Клавиатураро пинҳон кунед</string>
+    <string name="session_terminal_left">Тирчаи чап</string>
+    <string name="session_terminal_right">Тирчаи рост</string>
+    <string name="session_terminal_up">Тирчаи боло</string>
+    <string name="session_terminal_down">Тирчаи поён</string>
+    <string name="session_terminal_expand">Терминалро васеъ кунед</string>
+    <string name="session_terminal_hide">Терминалро пинҳон кунед</string>
+    <string name="session_terminal_lost">Пайвастшавӣ қатъ шуд</string>
+    <string name="session_terminal_connecting">Пайваст шуда истодааст…</string>
+    <string name="session_terminal_unsupported">Ин сервер терминалҳоро дастгирӣ намекунад.</string>
+    <string name="session_terminal_empty">Дар ин сессия терминалҳо нестанд</string>
+    <string name="session_terminal_failed">Терминалҳо бор нашуданд</string>
+    <string name="session_terminal_end_failed">Терминал анҷом дода нашуд</string>
+    <string name="session_terminal_create_failed">Терминал оғоз нашуд</string>
 </resources>

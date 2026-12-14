@@ -324,4 +324,25 @@
     <string name="session_media_loading_earlier">กำลังโหลด…</string>
     <string name="session_media_earlier_failed">โหลดข้อความก่อนหน้าไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
     <string name="session_media_earlier_nothing_new">ข้อความที่เพิ่งโหลดไม่มีอะไรใหม่ ข้อความก่อนหน้าอาจมีเพิ่มเติม</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">เทอร์มินัล</string>
+    <string name="session_terminal_new">เทอร์มินัลใหม่</string>
+    <string name="session_terminal_end">ปิดเทอร์มินัล</string>
+    <string name="session_terminal_confirm">ปิด %1$s หรือไม่</string>
+    <string name="session_terminal_warning">การดำเนินการนี้จะหยุดเชลล์และคำสั่งที่กำลังทำงานอยู่</string>
+    <string name="session_terminal_keyboard">แสดงแป้นพิมพ์</string>
+    <string name="session_terminal_hide_keyboard">ซ่อนแป้นพิมพ์</string>
+    <string name="session_terminal_left">ลูกศรซ้าย</string>
+    <string name="session_terminal_right">ลูกศรขวา</string>
+    <string name="session_terminal_up">ลูกศรขึ้น</string>
+    <string name="session_terminal_down">ลูกศรลง</string>
+    <string name="session_terminal_expand">ขยายเทอร์มินัล</string>
+    <string name="session_terminal_hide">ซ่อนเทอร์มินัล</string>
+    <string name="session_terminal_lost">ขาดการเชื่อมต่อ</string>
+    <string name="session_terminal_connecting">กำลังเชื่อมต่อ…</string>
+    <string name="session_terminal_unsupported">เซิร์ฟเวอร์นี้ไม่รองรับเทอร์มินัล</string>
+    <string name="session_terminal_empty">ไม่มีเทอร์มินัลในเซสชันนี้</string>
+    <string name="session_terminal_failed">โหลดเทอร์มินัลไม่ได้</string>
+    <string name="session_terminal_end_failed">ปิดเทอร์มินัลไม่ได้</string>
+    <string name="session_terminal_create_failed">เปิดเทอร์มินัลไม่ได้</string>
 </resources>

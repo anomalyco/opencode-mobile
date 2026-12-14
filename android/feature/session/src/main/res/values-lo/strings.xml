@@ -324,4 +324,25 @@
     <string name="session_media_loading_earlier">ກຳລັງໂຫຼດ…</string>
     <string name="session_media_earlier_failed">ໂຫຼດຂໍ້ຄວາມກ່ອນໜ້າບໍ່ໄດ້. ກວດການເຊື່ອມຕໍ່ຂອງເຈົ້າແລ້ວລອງໃໝ່.</string>
     <string name="session_media_earlier_nothing_new">ຂໍ້ຄວາມທີ່ຫາກໍໂຫຼດບໍ່ມີຫຍັງໃໝ່. ຂໍ້ຄວາມກ່ອນໜ້າອາດມີເພີ່ມ.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">ເທີມິນັນ</string>
+    <string name="session_terminal_new">ເທີມິນັນໃໝ່</string>
+    <string name="session_terminal_end">ສິ້ນສຸດເທີມິນັນ</string>
+    <string name="session_terminal_confirm">ສິ້ນສຸດ %1$s ບໍ?</string>
+    <string name="session_terminal_warning">ນີ້ຈະຢຸດ shell ແລະ ຄຳສັ່ງທີ່ກຳລັງເຮັດວຽກຢູ່ທັງໝົດ.</string>
+    <string name="session_terminal_keyboard">ສະແດງແປ້ນພິມ</string>
+    <string name="session_terminal_hide_keyboard">ຫລົບຊ່ອນແປ້ນພິມ</string>
+    <string name="session_terminal_left">ລູກສອນຊ້າຍ</string>
+    <string name="session_terminal_right">ລູກສອນຂວາ</string>
+    <string name="session_terminal_up">ລູກສອນຂຶ້ນ</string>
+    <string name="session_terminal_down">ລູກສອນລົງ</string>
+    <string name="session_terminal_expand">ຂະຫຍາຍເທີມິນັນ</string>
+    <string name="session_terminal_hide">ຫລົບຊ່ອນເທີມິນັນ</string>
+    <string name="session_terminal_lost">ຂາດການເຊື່ອມຕໍ່</string>
+    <string name="session_terminal_connecting">ກຳລັງເຊື່ອມຕໍ່…</string>
+    <string name="session_terminal_unsupported">ເຊີບເວີນີ້ບໍ່ຮອງຮັບເທີມິນັນ.</string>
+    <string name="session_terminal_empty">ບໍ່ມີເທີມິນັນໃນເຊດຊັນນີ້</string>
+    <string name="session_terminal_failed">ໂຫຼດເທີມິນັນບໍ່ໄດ້</string>
+    <string name="session_terminal_end_failed">ສິ້ນສຸດເທີມິນັນບໍ່ໄດ້</string>
+    <string name="session_terminal_create_failed">ເລີ່ມເທີມິນັນບໍ່ໄດ້</string>
 </resources>

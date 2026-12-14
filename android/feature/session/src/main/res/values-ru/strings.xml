@@ -354,4 +354,25 @@
     <string name="session_media_loading_earlier">Загрузка…</string>
     <string name="session_media_earlier_failed">Не удалось загрузить предыдущий вывод. Проверьте подключение и попробуйте снова.</string>
     <string name="session_media_earlier_nothing_new">В только что загруженном выводе ничего нового. Возможно, что-то есть в более раннем.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Терминалы</string>
+    <string name="session_terminal_new">Новый терминал</string>
+    <string name="session_terminal_end">Завершить терминал</string>
+    <string name="session_terminal_confirm">Завершить %1$s?</string>
+    <string name="session_terminal_warning">Это остановит оболочку и все выполняющиеся команды.</string>
+    <string name="session_terminal_keyboard">Показать клавиатуру</string>
+    <string name="session_terminal_hide_keyboard">Скрыть клавиатуру</string>
+    <string name="session_terminal_left">Стрелка влево</string>
+    <string name="session_terminal_right">Стрелка вправо</string>
+    <string name="session_terminal_up">Стрелка вверх</string>
+    <string name="session_terminal_down">Стрелка вниз</string>
+    <string name="session_terminal_expand">Развернуть терминал</string>
+    <string name="session_terminal_hide">Скрыть терминал</string>
+    <string name="session_terminal_lost">Соединение потеряно</string>
+    <string name="session_terminal_connecting">Подключение…</string>
+    <string name="session_terminal_unsupported">Этот сервер не поддерживает терминалы.</string>
+    <string name="session_terminal_empty">В этой сессии нет терминалов</string>
+    <string name="session_terminal_failed">Не удалось загрузить терминалы</string>
+    <string name="session_terminal_end_failed">Не удалось завершить терминал</string>
+    <string name="session_terminal_create_failed">Не удалось запустить терминал</string>
 </resources>

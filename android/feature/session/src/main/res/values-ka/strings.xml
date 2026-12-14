@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">იტვირთება…</string>
     <string name="session_media_earlier_failed">წინა შეტყობინებების ჩატვირთვა ვერ მოხერხდა. შეამოწმეთ კავშირი და სცადეთ ხელახლა.</string>
     <string name="session_media_earlier_nothing_new">ახლახან ჩატვირთულ შეტყობინებებში ახალი არაფერია. შესაძლოა, უფრო ძველებში მეტი იყოს.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">ტერმინალები</string>
+    <string name="session_terminal_new">ახალი ტერმინალი</string>
+    <string name="session_terminal_end">ტერმინალის დასრულება</string>
+    <string name="session_terminal_confirm">დასრულდეს %1$s?</string>
+    <string name="session_terminal_warning">ეს შეაჩერებს გარსს და ყველა მიმდინარე ბრძანებას.</string>
+    <string name="session_terminal_keyboard">კლავიატურის ჩვენება</string>
+    <string name="session_terminal_hide_keyboard">კლავიატურის დამალვა</string>
+    <string name="session_terminal_left">მარცხენა ისარი</string>
+    <string name="session_terminal_right">მარჯვენა ისარი</string>
+    <string name="session_terminal_up">ზედა ისარი</string>
+    <string name="session_terminal_down">ქვედა ისარი</string>
+    <string name="session_terminal_expand">ტერმინალის გაფართოება</string>
+    <string name="session_terminal_hide">ტერმინალის დამალვა</string>
+    <string name="session_terminal_lost">კავშირი გაწყდა</string>
+    <string name="session_terminal_connecting">მიმდინარეობს დაკავშირება…</string>
+    <string name="session_terminal_unsupported">ამ სერვერს ტერმინალების მხარდაჭერა არ აქვს.</string>
+    <string name="session_terminal_empty">ამ სესიაში ტერმინალები არ არის</string>
+    <string name="session_terminal_failed">ტერმინალების ჩატვირთვა ვერ მოხერხდა</string>
+    <string name="session_terminal_end_failed">ტერმინალის დასრულება ვერ მოხერხდა</string>
+    <string name="session_terminal_create_failed">ტერმინალის გაშვება ვერ მოხერხდა</string>
 </resources>

@@ -79,15 +79,21 @@ data class ComposerAutocompleteState(
 ) {
     val isOpen: Boolean get() = activeTrigger != null && rows.isNotEmpty()
 
-    fun recomputeRows(): ComposerAutocompleteState {
+    fun recomputeRows(terminalLabel: String? = null): ComposerAutocompleteState {
         val trigger = activeTrigger ?: return copy(rows = emptyList(), selectedRowID = null, userMovedSelection = false)
+        val available = if (terminalLabel != null && trigger.mode == AutocompleteTrigger.Mode.Command &&
+            (loadedCommandsDirectoryKey != null || commands.isNotEmpty())
+        ) {
+            val terminal = OpenCodeAutocompleteCommand(terminalCommand, terminalLabel)
+            listOf(terminal) + commands.filterNot { it.name.equals(terminalCommand, ignoreCase = true) }
+        } else commands
         val nextRows = AutocompleteFuzzy.displayRows(
             mode = trigger.mode,
             query = trigger.query,
             skills = skills,
             agents = agents,
             files = files,
-            commands = commands,
+            commands = available,
             sessions = matchingSessions(trigger),
         )
         val current = selectedRowID
@@ -293,7 +299,10 @@ class ComposerAutocompleteEnvironment<A>(
     val refreshRequestedOpen: () -> A,
     val replyCompleted: (sessionID: String) -> A,
     val openConnections: () -> A,
-)
+    val terminal: TerminalCommand<A>? = null,
+) {
+    class TerminalCommand<A>(val description: String, val action: A)
+}
 
 /** Pure reducer helpers for Composer Autocomplete, called from `SessionFeature`. */
 object ComposerAutocompleteReducer {
@@ -352,7 +361,7 @@ object ComposerAutocompleteReducer {
         if (previousTrigger?.mode != trigger.mode || previousTrigger?.key != trigger.key) {
             state = state.copy(userMovedSelection = false)
         }
-        state = state.recomputeRows()
+        state = state.recomputeRows(env.terminal?.description)
 
         val server = host.server
         val directory = host.effectiveDirectory
@@ -526,7 +535,7 @@ object ComposerAutocompleteReducer {
                     loadedCatalogDirectoryKey = action.directoryKey,
                     skills = action.skills,
                     agents = action.agents.filter { !it.hidden && it.mode != "primary" },
-                ).recomputeRows()
+                ).recomputeRows(env.terminal?.description)
                 outcome(next, draft, Effect.none())
             }
 
@@ -536,7 +545,8 @@ object ComposerAutocompleteReducer {
             is ComposerAutocompleteAction.CommandsLoaded -> {
                 val finished = state.finishCommandsLoading(action.directoryKey)
                 if (directoryKey(host.effectiveDirectory) != action.directoryKey) return outcome(finished, draft, Effect.none())
-                val next = finished.copy(loadedCommandsDirectoryKey = action.directoryKey, commands = action.commands).recomputeRows()
+                val next = finished.copy(loadedCommandsDirectoryKey = action.directoryKey, commands = action.commands)
+                    .recomputeRows(env.terminal?.description)
                 outcome(next, draft, Effect.none())
             }
 
@@ -689,14 +699,20 @@ object ComposerAutocompleteReducer {
             if (wasSearchingSessions) Effect.cancel(env.cancelSessionsID) else Effect.none(),
         )
 
-        if ((item.payload as? AutocompleteItem.Payload.Command)?.command?.name.equals(connectCommand, ignoreCase = true)) {
+        val command = (item.payload as? AutocompleteItem.Payload.Command)?.command?.name
+        val local = when {
+            command.equals(connectCommand, ignoreCase = true) -> env.openConnections()
+            command.equals(terminalCommand, ignoreCase = true) -> env.terminal?.action
+            else -> null
+        }
+        if (local != null) {
             val removeEnd = if (draft.getOrNull(end) == ' ') end + 1 else end
             val nextDraft = draft.removeRange(start, removeEnd)
             env.haptics.play(Haptic.tap)
             return outcome(
                 autocomplete.setCaret(start, nextDraft.length).closePopover(dismissed = false),
                 nextDraft,
-                Effect.merge(cancelEffect, Effect.send(env.openConnections())),
+                Effect.merge(cancelEffect, Effect.send(local)),
             )
         }
 

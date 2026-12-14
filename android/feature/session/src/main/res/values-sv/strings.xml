@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Laddar…</string>
     <string name="session_media_earlier_failed">Kunde inte ladda tidigare meddelanden. Kontrollera anslutningen och försök igen.</string>
     <string name="session_media_earlier_nothing_new">Inget nytt bland de meddelanden som just laddades. Tidigare meddelanden kan innehålla mer.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminaler</string>
+    <string name="session_terminal_new">Ny terminal</string>
+    <string name="session_terminal_end">Avsluta terminal</string>
+    <string name="session_terminal_confirm">Avsluta %1$s?</string>
+    <string name="session_terminal_warning">Detta stoppar skalet och alla kommandon som körs.</string>
+    <string name="session_terminal_keyboard">Visa tangentbord</string>
+    <string name="session_terminal_hide_keyboard">Göm tangentbord</string>
+    <string name="session_terminal_left">Vänsterpil</string>
+    <string name="session_terminal_right">Högerpil</string>
+    <string name="session_terminal_up">Uppåtpil</string>
+    <string name="session_terminal_down">Nedåtpil</string>
+    <string name="session_terminal_expand">Fäll ut terminal</string>
+    <string name="session_terminal_hide">Göm terminal</string>
+    <string name="session_terminal_lost">Anslutningen bröts</string>
+    <string name="session_terminal_connecting">Ansluter…</string>
+    <string name="session_terminal_unsupported">Den här servern stöder inte terminaler.</string>
+    <string name="session_terminal_empty">Inga terminaler i den här sessionen</string>
+    <string name="session_terminal_failed">Kunde inte ladda terminaler</string>
+    <string name="session_terminal_end_failed">Kunde inte avsluta terminalen</string>
+    <string name="session_terminal_create_failed">Kunde inte starta terminal</string>
 </resources>

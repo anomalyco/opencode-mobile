@@ -36,6 +36,7 @@ import ai.opencode.feature.transcript.SessionLinkTarget
 import ai.opencode.feature.composer.SharedComposerDraft
 import ai.opencode.feature.composer.compactCommand
 import ai.opencode.feature.composer.isConnectText
+import ai.opencode.feature.composer.terminalCommand
 import ai.opencode.feature.composer.sideQuestionCommand
 import ai.opencode.feature.composer.withAppCommands
 import ai.opencode.feature.composer.SharedDraftTarget
@@ -315,7 +316,12 @@ internal fun SessionFeature.sendComposer(
     // A recorded message finalizing on its own (`sendingDictation`) was sent before the request
     // arrived: it goes as the message it was.
     if (next.hasPendingRequests && !keepsDictation) return Reduced(next)
-    if (isConnectText(next.draft)) {
+    val local = when {
+        isConnectText(next.draft) -> Action.Delegate(SessionFeature.Delegate.OpenConnections)
+        next.draft.trim().equals("/$terminalCommand", ignoreCase = true) -> terminalAction(next)
+        else -> null
+    }
+    if (local != null) {
         next = forgetSharedSend(next).withSendAfterUploads(null).withDictationError(null)
         next = next.copy(autocomplete = next.autocomplete.clearForSend()).withDraft("")
         if (!isDeferred) haptics.play(Haptic.tap)
@@ -325,7 +331,7 @@ internal fun SessionFeature.sendComposer(
             next = stopped.state
             stopDictating = stopped.effect
         }
-        return Reduced(next, Effect.merge(stopDictating, Effect.send(Action.Delegate(SessionFeature.Delegate.OpenConnections))))
+        return Reduced(next, Effect.merge(stopDictating, Effect.send(local)))
     }
     LabMarks.mark("send_tap", sessionID = next.session?.id)
     // Both delivery modes are admitted to the inbox. Steering promotes at the next step; an explicit

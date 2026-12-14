@@ -266,6 +266,10 @@ fun SessionView(
     val agentScope by store.observe { "${it.server.persistenceID}|${it.session?.id ?: "draft"}" }
     val errorMessage by store.observe { it.errorMessage }
     val identity by store.observe { it.transcriptIdentity }
+    val terminalVisible by store.observe { it.terminalVisible }
+    LaunchedEffect(terminalVisible) {
+        if (terminalVisible) composerHost.dismissComposerKeyboard()
+    }
     val showsSessionMedia by store.observe { it.sessionMediaFilter != null }
     // Read in composition, not in the SideEffect: SideEffect reads aren't observed, so an import
     // finishing would leave the host's copy stale.
@@ -302,7 +306,11 @@ fun SessionView(
         // The + menu draws above the background-work capsule (iOS: the menu's glass covers it).
         // iOS `ComposerWindowTouchObserver` on the window: the screen's latest touch-down, for the
         // model chip's double-tap check.
-        Box(modifier.composerWindowTouches(composerHost.fieldLink.windowTouches)) {
+        SessionTerminalLayout(
+            modifier = modifier.composerWindowTouches(composerHost.fieldLink.windowTouches),
+            store = store,
+            visible = terminalVisible && !isInertPreview,
+        ) {
         BackgroundWorkPresentation(
             anchor = backgroundWorkAnchor,
             sessionID = work.sessionID,

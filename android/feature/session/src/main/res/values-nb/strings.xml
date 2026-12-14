@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Laster…</string>
     <string name="session_media_earlier_failed">Kunne ikke laste inn tidligere meldinger. Sjekk tilkoblingen og prøv igjen.</string>
     <string name="session_media_earlier_nothing_new">Ingenting nytt her i meldingene som nettopp ble lastet inn. Tidligere meldinger kan ha mer.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminaler</string>
+    <string name="session_terminal_new">Ny terminal</string>
+    <string name="session_terminal_end">Avslutt terminal</string>
+    <string name="session_terminal_confirm">Avslutte %1$s?</string>
+    <string name="session_terminal_warning">Dette stopper skallet og alle kommandoer som kjører.</string>
+    <string name="session_terminal_keyboard">Vis tastatur</string>
+    <string name="session_terminal_hide_keyboard">Skjul tastatur</string>
+    <string name="session_terminal_left">Pil venstre</string>
+    <string name="session_terminal_right">Pil høyre</string>
+    <string name="session_terminal_up">Pil opp</string>
+    <string name="session_terminal_down">Pil ned</string>
+    <string name="session_terminal_expand">Utvid terminal</string>
+    <string name="session_terminal_hide">Skjul terminal</string>
+    <string name="session_terminal_lost">Mistet tilkoblingen</string>
+    <string name="session_terminal_connecting">Kobler til…</string>
+    <string name="session_terminal_unsupported">Denne serveren støtter ikke terminaler.</string>
+    <string name="session_terminal_empty">Ingen terminaler i denne sesjonen</string>
+    <string name="session_terminal_failed">Kunne ikke laste inn terminaler</string>
+    <string name="session_terminal_end_failed">Kunne ikke avslutte terminalen</string>
+    <string name="session_terminal_create_failed">Kunne ikke starte terminal</string>
 </resources>

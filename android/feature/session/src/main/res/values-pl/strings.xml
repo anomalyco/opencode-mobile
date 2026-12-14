@@ -354,4 +354,25 @@
     <string name="session_media_loading_earlier">Ładowanie…</string>
     <string name="session_media_earlier_failed">Nie udało się wczytać wcześniejszych wiadomości. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="session_media_earlier_nothing_new">W właśnie wczytanych wiadomościach nie ma nic nowego. Wcześniejsze mogą zawierać więcej.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminale</string>
+    <string name="session_terminal_new">Nowy terminal</string>
+    <string name="session_terminal_end">Zakończ terminal</string>
+    <string name="session_terminal_confirm">Zakończyć %1$s?</string>
+    <string name="session_terminal_warning">Zatrzyma to powłokę i wszystkie uruchomione polecenia.</string>
+    <string name="session_terminal_keyboard">Pokaż klawiaturę</string>
+    <string name="session_terminal_hide_keyboard">Ukryj klawiaturę</string>
+    <string name="session_terminal_left">Strzałka w lewo</string>
+    <string name="session_terminal_right">Strzałka w prawo</string>
+    <string name="session_terminal_up">Strzałka w górę</string>
+    <string name="session_terminal_down">Strzałka w dół</string>
+    <string name="session_terminal_expand">Rozwiń terminal</string>
+    <string name="session_terminal_hide">Ukryj terminal</string>
+    <string name="session_terminal_lost">Utracono połączenie</string>
+    <string name="session_terminal_connecting">Łączenie…</string>
+    <string name="session_terminal_unsupported">Ten serwer nie obsługuje terminali.</string>
+    <string name="session_terminal_empty">Brak terminali w tej sesji</string>
+    <string name="session_terminal_failed">Nie udało się wczytać terminali</string>
+    <string name="session_terminal_end_failed">Nie udało się zakończyć terminala</string>
+    <string name="session_terminal_create_failed">Nie udało się uruchomić terminala</string>
 </resources>

@@ -334,4 +334,28 @@
     <string name="session_media_loading_earlier">Loading…</string>
     <string name="session_media_earlier_failed">Couldn’t load earlier messages. Check your connection and try again.</string>
     <string name="session_media_earlier_nothing_new">Nothing new here in the messages just loaded. Earlier ones may have more.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminals</string>
+    <string name="session_terminal_new">New terminal</string>
+    <string name="session_terminal_end">End terminal</string>
+    <string name="session_terminal_confirm">End %1$s?</string>
+    <string name="session_terminal_warning">This stops the shell and any running commands.</string>
+    <string name="session_terminal_keyboard">Show keyboard</string>
+    <string name="session_terminal_hide_keyboard">Hide keyboard</string>
+    <string name="session_terminal_left">Left arrow</string>
+    <string name="session_terminal_right">Right arrow</string>
+    <string name="session_terminal_up">Up arrow</string>
+    <string name="session_terminal_down">Down arrow</string>
+    <string name="session_terminal_esc" translatable="false">Esc</string>
+    <string name="session_terminal_ctrl" translatable="false">Ctrl</string>
+    <string name="session_terminal_tab" translatable="false">Tab</string>
+    <string name="session_terminal_expand">Expand terminal</string>
+    <string name="session_terminal_hide">Hide terminal</string>
+    <string name="session_terminal_lost">Connection lost</string>
+    <string name="session_terminal_connecting">Connecting…</string>
+    <string name="session_terminal_unsupported">This server doesn’t support terminals.</string>
+    <string name="session_terminal_empty">No terminals in this session</string>
+    <string name="session_terminal_failed">Couldn’t load terminals</string>
+    <string name="session_terminal_end_failed">Couldn’t end terminal</string>
+    <string name="session_terminal_create_failed">Couldn’t start terminal</string>
 </resources>

@@ -354,4 +354,25 @@
     <string name="session_media_loading_earlier">Nalaganje…</string>
     <string name="session_media_earlier_failed">Prejšnjih sporočil ni bilo mogoče naložiti. Preverite povezavo in poskusite znova.</string>
     <string name="session_media_earlier_nothing_new">V pravkar naloženih sporočilih ni nič novega. Morda je več v prejšnjih.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminali</string>
+    <string name="session_terminal_new">Nov terminal</string>
+    <string name="session_terminal_end">Končaj terminal</string>
+    <string name="session_terminal_confirm">Želite končati %1$s?</string>
+    <string name="session_terminal_warning">To ustavi lupino in vse ukaze v teku.</string>
+    <string name="session_terminal_keyboard">Pokaži tipkovnico</string>
+    <string name="session_terminal_hide_keyboard">Skrij tipkovnico</string>
+    <string name="session_terminal_left">Puščica levo</string>
+    <string name="session_terminal_right">Puščica desno</string>
+    <string name="session_terminal_up">Puščica gor</string>
+    <string name="session_terminal_down">Puščica dol</string>
+    <string name="session_terminal_expand">Razširi terminal</string>
+    <string name="session_terminal_hide">Skrij terminal</string>
+    <string name="session_terminal_lost">Povezava prekinjena</string>
+    <string name="session_terminal_connecting">Povezovanje…</string>
+    <string name="session_terminal_unsupported">Ta strežnik ne podpira terminalov.</string>
+    <string name="session_terminal_empty">V tej seji ni terminalov</string>
+    <string name="session_terminal_failed">Nalaganje terminalov ni uspelo</string>
+    <string name="session_terminal_end_failed">Terminala ni bilo mogoče končati</string>
+    <string name="session_terminal_create_failed">Zagon terminala ni uspel</string>
 </resources>

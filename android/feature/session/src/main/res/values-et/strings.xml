@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Laadimine…</string>
     <string name="session_media_earlier_failed">Varasemate sõnumite laadimine ebaõnnestus. Kontrolli ühendust ja proovi uuesti.</string>
     <string name="session_media_earlier_nothing_new">Äsja laaditud sõnumites pole siin midagi uut. Varasemates võib veel olla.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminalid</string>
+    <string name="session_terminal_new">Uus terminal</string>
+    <string name="session_terminal_end">Lõpeta terminal</string>
+    <string name="session_terminal_confirm">Kas lõpetada %1$s?</string>
+    <string name="session_terminal_warning">See peatab shelli ja kõik käimasolevad käsud.</string>
+    <string name="session_terminal_keyboard">Näita klaviatuuri</string>
+    <string name="session_terminal_hide_keyboard">Peida klaviatuur</string>
+    <string name="session_terminal_left">Nool vasakule</string>
+    <string name="session_terminal_right">Nool paremale</string>
+    <string name="session_terminal_up">Nool üles</string>
+    <string name="session_terminal_down">Nool alla</string>
+    <string name="session_terminal_expand">Laienda terminal</string>
+    <string name="session_terminal_hide">Peida terminal</string>
+    <string name="session_terminal_lost">Ühendus katkes</string>
+    <string name="session_terminal_connecting">Ühendamine…</string>
+    <string name="session_terminal_unsupported">See server ei toeta terminale.</string>
+    <string name="session_terminal_empty">Selles seansis pole terminale</string>
+    <string name="session_terminal_failed">Terminalide laadimine ebaõnnestus</string>
+    <string name="session_terminal_end_failed">Terminali lõpetamine ebaõnnestus</string>
+    <string name="session_terminal_create_failed">Terminali käivitamine ebaõnnestus</string>
 </resources>

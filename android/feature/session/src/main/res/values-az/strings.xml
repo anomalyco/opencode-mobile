@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Yüklənir…</string>
     <string name="session_media_earlier_failed">Əvvəlki mesajları yükləmək mümkün olmadı. Əlaqənizi yoxlayın və yenidən cəhd edin.</string>
     <string name="session_media_earlier_nothing_new">İndicə yüklənən mesajlarda yeni heç nə yoxdur. Əvvəlkilərdə daha çox ola bilər.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminallar</string>
+    <string name="session_terminal_new">Yeni terminal</string>
+    <string name="session_terminal_end">Terminalı sonlandır</string>
+    <string name="session_terminal_confirm">%1$s sonlandırılsın?</string>
+    <string name="session_terminal_warning">Bu, shell-i və işləyən bütün əmrləri dayandırır.</string>
+    <string name="session_terminal_keyboard">Klaviaturanı göstər</string>
+    <string name="session_terminal_hide_keyboard">Klaviaturanı gizlət</string>
+    <string name="session_terminal_left">Sol ox</string>
+    <string name="session_terminal_right">Sağ ox</string>
+    <string name="session_terminal_up">Yuxarı ox</string>
+    <string name="session_terminal_down">Aşağı ox</string>
+    <string name="session_terminal_expand">Terminalı genişlət</string>
+    <string name="session_terminal_hide">Terminalı gizlət</string>
+    <string name="session_terminal_lost">Əlaqə kəsildi</string>
+    <string name="session_terminal_connecting">Qoşulur…</string>
+    <string name="session_terminal_unsupported">Bu server terminalları dəstəkləmir.</string>
+    <string name="session_terminal_empty">Bu sessiyada terminal yoxdur</string>
+    <string name="session_terminal_failed">Terminalları yükləmək mümkün olmadı</string>
+    <string name="session_terminal_end_failed">Terminalı sonlandırmaq mümkün olmadı</string>
+    <string name="session_terminal_create_failed">Terminalı başlatmaq mümkün olmadı</string>
 </resources>

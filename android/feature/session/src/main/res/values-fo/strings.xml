@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Heintar…</string>
     <string name="session_media_earlier_failed">Kundi ikki heinta eldri boð. Kanna sambandið og royn aftur.</string>
     <string name="session_media_earlier_nothing_new">Einki nýtt her í boðunum, sum júst vórðu heintað. Eldri boð kunnu hava meira.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminalar</string>
+    <string name="session_terminal_new">Nýggjur terminalur</string>
+    <string name="session_terminal_end">Enda terminal</string>
+    <string name="session_terminal_confirm">Enda %1$s?</string>
+    <string name="session_terminal_warning">Hetta steðgar shellinum og øllum skipanum, sum koyra.</string>
+    <string name="session_terminal_keyboard">Vís knappaborð</string>
+    <string name="session_terminal_hide_keyboard">Goym knappaborð</string>
+    <string name="session_terminal_left">Pílur til vinstru</string>
+    <string name="session_terminal_right">Pílur til høgru</string>
+    <string name="session_terminal_up">Pílur upp</string>
+    <string name="session_terminal_down">Pílur niður</string>
+    <string name="session_terminal_expand">Víðka terminal</string>
+    <string name="session_terminal_hide">Goym terminal</string>
+    <string name="session_terminal_lost">Sambandið slitnaði</string>
+    <string name="session_terminal_connecting">Fær samband…</string>
+    <string name="session_terminal_unsupported">Hesin ambætarin stuðlar ikki terminalum.</string>
+    <string name="session_terminal_empty">Ongir terminalar í hesi setuni</string>
+    <string name="session_terminal_failed">Kundi ikki heinta terminalar</string>
+    <string name="session_terminal_end_failed">Kundi ikki enda terminalin</string>
+    <string name="session_terminal_create_failed">Kundi ikki byrja terminal</string>
 </resources>

@@ -183,6 +183,8 @@ internal fun SessionFeature.reduceModelsAndFamily(state: State, action: Action):
 
     Action.ReportProblemTapped -> Reduced(state, Effect.send(Action.Delegate(SessionFeature.Delegate.ReportProblem)))
 
+    is Action.ShowTerminal -> Reduced(state.copy(terminalVisible = action.visible && state.session != null))
+
     Action.SessionMediaTapped -> {
         if (state.session == null) {
             Reduced(state)
@@ -326,7 +328,7 @@ private fun SessionFeature.familyPicked(id: String, state: State): Reduced<State
     val callEnded = next.voice?.phase?.isTerminal == true
     val endedCall: Effect<Action> = if (callEnded) Effect.cancel(CancelID.VoiceExit) else Effect.none()
     if (callEnded) next = next.copy(voice = null)
-    next = next.copy(sessionSheet = null, session = selected)
+    next = next.copy(sessionSheet = null, terminalVisible = false, session = selected)
     val idle = selected.idleMilliseconds
     if (next.readsOnView && idle != null) {
         next = next.copy(session = next.session?.copy(viewedMilliseconds = maxOf(selected.viewedMilliseconds ?: 0, idle)))

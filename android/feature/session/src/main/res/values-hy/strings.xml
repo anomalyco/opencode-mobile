@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">Բեռնվում է…</string>
     <string name="session_media_earlier_failed">Չհաջողվեց բեռնել նախորդ հաղորդագրությունները։ Ստուգեք կապը և կրկին փորձեք։</string>
     <string name="session_media_earlier_nothing_new">Հենց բեռնված հաղորդագրություններում նոր ոչինչ չկա։ Նախորդներում կարող է ավելին լինել։</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Տերմինալներ</string>
+    <string name="session_terminal_new">Նոր տերմինալ</string>
+    <string name="session_terminal_end">Ավարտել տերմինալը</string>
+    <string name="session_terminal_confirm">Ավարտե՞լ %1$s</string>
+    <string name="session_terminal_warning">Սա կկանգնեցնի Shell-ը և աշխատող բոլոր հրամանները։</string>
+    <string name="session_terminal_keyboard">Ցույց տալ ստեղնաշարը</string>
+    <string name="session_terminal_hide_keyboard">Թաքցնել ստեղնաշարը</string>
+    <string name="session_terminal_left">Ձախ սլաք</string>
+    <string name="session_terminal_right">Աջ սլաք</string>
+    <string name="session_terminal_up">Վերևի սլաք</string>
+    <string name="session_terminal_down">Ներքևի սլաք</string>
+    <string name="session_terminal_expand">Ընդարձակել տերմինալը</string>
+    <string name="session_terminal_hide">Թաքցնել տերմինալը</string>
+    <string name="session_terminal_lost">Միացումն ընդհատվեց</string>
+    <string name="session_terminal_connecting">Կապ է հաստատվում…</string>
+    <string name="session_terminal_unsupported">Այս սերվերը չի աջակցում տերմինալներին։</string>
+    <string name="session_terminal_empty">Այս նիստում տերմինալներ չկան</string>
+    <string name="session_terminal_failed">Չհաջողվեց բեռնել տերմինալները</string>
+    <string name="session_terminal_end_failed">Չհաջողվեց ավարտել տերմինալը</string>
+    <string name="session_terminal_create_failed">Չհաջողվեց գործարկել տերմինալը</string>
 </resources>

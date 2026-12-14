@@ -324,4 +324,25 @@
     <string name="session_media_loading_earlier">Đang tải…</string>
     <string name="session_media_earlier_failed">Không thể tải các tin nhắn trước đó. Hãy kiểm tra kết nối và thử lại.</string>
     <string name="session_media_earlier_nothing_new">Không có gì mới trong các tin nhắn vừa tải. Các tin nhắn trước đó có thể còn nhiều nội dung hơn.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminal</string>
+    <string name="session_terminal_new">Terminal mới</string>
+    <string name="session_terminal_end">Kết thúc terminal</string>
+    <string name="session_terminal_confirm">Kết thúc %1$s?</string>
+    <string name="session_terminal_warning">Thao tác này sẽ dừng shell và mọi lệnh đang chạy.</string>
+    <string name="session_terminal_keyboard">Hiện bàn phím</string>
+    <string name="session_terminal_hide_keyboard">Ẩn bàn phím</string>
+    <string name="session_terminal_left">Mũi tên trái</string>
+    <string name="session_terminal_right">Mũi tên phải</string>
+    <string name="session_terminal_up">Mũi tên lên</string>
+    <string name="session_terminal_down">Mũi tên xuống</string>
+    <string name="session_terminal_expand">Mở rộng terminal</string>
+    <string name="session_terminal_hide">Ẩn terminal</string>
+    <string name="session_terminal_lost">Mất kết nối</string>
+    <string name="session_terminal_connecting">Đang kết nối…</string>
+    <string name="session_terminal_unsupported">Máy chủ này không hỗ trợ terminal.</string>
+    <string name="session_terminal_empty">Chưa có terminal nào trong phiên này</string>
+    <string name="session_terminal_failed">Không thể tải terminal</string>
+    <string name="session_terminal_end_failed">Không thể kết thúc terminal</string>
+    <string name="session_terminal_create_failed">Không thể khởi chạy terminal</string>
 </resources>

@@ -344,4 +344,25 @@
     <string name="session_media_loading_earlier">Учитавање…</string>
     <string name="session_media_earlier_failed">Учитавање ранијих порука није успело. Проверите везу и покушајте поново.</string>
     <string name="session_media_earlier_nothing_new">У управо учитаним порукама нема ничег новог. Раније можда имају више.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Терминали</string>
+    <string name="session_terminal_new">Нови терминал</string>
+    <string name="session_terminal_end">Заврши терминал</string>
+    <string name="session_terminal_confirm">Завршити %1$s?</string>
+    <string name="session_terminal_warning">Ово зауставља shell и све покренуте команде.</string>
+    <string name="session_terminal_keyboard">Прикажи тастатуру</string>
+    <string name="session_terminal_hide_keyboard">Сакриј тастатуру</string>
+    <string name="session_terminal_left">Стрелица налево</string>
+    <string name="session_terminal_right">Стрелица надесно</string>
+    <string name="session_terminal_up">Стрелица нагоре</string>
+    <string name="session_terminal_down">Стрелица надоле</string>
+    <string name="session_terminal_expand">Прошири терминал</string>
+    <string name="session_terminal_hide">Сакриј терминал</string>
+    <string name="session_terminal_lost">Веза је изгубљена</string>
+    <string name="session_terminal_connecting">Повезивање…</string>
+    <string name="session_terminal_unsupported">Овај сервер не подржава терминале.</string>
+    <string name="session_terminal_empty">Нема терминала у овој сесији</string>
+    <string name="session_terminal_failed">Није могуће учитати терминале</string>
+    <string name="session_terminal_end_failed">Није могуће завршити терминал</string>
+    <string name="session_terminal_create_failed">Није могуће покренути терминал</string>
 </resources>

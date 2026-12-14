@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">በመጫን ላይ…</string>
     <string name="session_media_earlier_failed">የቀደሙ መልእክቶችን መጫን አልተቻለም። ግንኙነትዎን ይፈትሹና እንደገና ይሞክሩ።</string>
     <string name="session_media_earlier_nothing_new">አሁን በተጫኑት መልእክቶች ውስጥ አዲስ ነገር የለም። የቀደሙት ተጨማሪ ሊኖራቸው ይችላል።</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">ተርሚናሎች</string>
+    <string name="session_terminal_new">አዲስ ተርሚናል</string>
+    <string name="session_terminal_end">ተርሚናሉን ጨርስ</string>
+    <string name="session_terminal_confirm">%1$s ይጨረስ?</string>
+    <string name="session_terminal_warning">ይህ ሼሉን እና እየሠሩ ያሉ ማናቸውንም ትዕዛዞች ያቆማል።</string>
+    <string name="session_terminal_keyboard">የቁልፍ ሰሌዳውን አሳይ</string>
+    <string name="session_terminal_hide_keyboard">የቁልፍ ሰሌዳውን ደብቅ</string>
+    <string name="session_terminal_left">የግራ ቀስት</string>
+    <string name="session_terminal_right">የቀኝ ቀስት</string>
+    <string name="session_terminal_up">የላይ ቀስት</string>
+    <string name="session_terminal_down">የታች ቀስት</string>
+    <string name="session_terminal_expand">ተርሚናሉን ዘርጋ</string>
+    <string name="session_terminal_hide">ተርሚናሉን ደብቅ</string>
+    <string name="session_terminal_lost">ግንኙነት ተቋርጧል</string>
+    <string name="session_terminal_connecting">በመገናኘት ላይ…</string>
+    <string name="session_terminal_unsupported">ይህ አገልጋይ ተርሚናሎችን አይደግፍም።</string>
+    <string name="session_terminal_empty">በዚህ ክፍለ ጊዜ ውስጥ ተርሚናሎች የሉም</string>
+    <string name="session_terminal_failed">ተርሚናሎችን መጫን አልተቻለም</string>
+    <string name="session_terminal_end_failed">ተርሚናሉን መጨረስ አልተቻለም</string>
+    <string name="session_terminal_create_failed">ተርሚናል መጀመር አልተቻለም</string>
 </resources>

@@ -334,4 +334,25 @@
     <string name="session_media_loading_earlier">පූරණය වෙමින්…</string>
     <string name="session_media_earlier_failed">පෙර පණිවිඩ පූරණය කිරීමට නොහැකි විය. ඔබේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
     <string name="session_media_earlier_nothing_new">දැන් පූරණය වූ පණිවිඩවල අලුත් දෙයක් නැත. පෙර පණිවිඩවල තවත් තිබිය හැක.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">ටර්මිනල්</string>
+    <string name="session_terminal_new">නව ටර්මිනලය</string>
+    <string name="session_terminal_end">ටර්මිනලය අවසන් කරන්න</string>
+    <string name="session_terminal_confirm">%1$s අවසන් කරන්නද?</string>
+    <string name="session_terminal_warning">මෙය ෂෙල් සහ ක්‍රියාත්මක වන ඕනෑම විධානයක් නවත්වයි.</string>
+    <string name="session_terminal_keyboard">යතුරුපුවරුව පෙන්වන්න</string>
+    <string name="session_terminal_hide_keyboard">යතුරුපුවරුව සඟවන්න</string>
+    <string name="session_terminal_left">වම් ඊතලය</string>
+    <string name="session_terminal_right">දකුණු ඊතලය</string>
+    <string name="session_terminal_up">ඉහළ ඊතලය</string>
+    <string name="session_terminal_down">පහළ ඊතලය</string>
+    <string name="session_terminal_expand">ටර්මිනලය පුළුල් කරන්න</string>
+    <string name="session_terminal_hide">ටර්මිනලය සඟවන්න</string>
+    <string name="session_terminal_lost">සම්බන්ධතාවය බිඳ වැටුණි</string>
+    <string name="session_terminal_connecting">සම්බන්ධ වෙමින්…</string>
+    <string name="session_terminal_unsupported">මෙම සේවාදායකය ටර්මිනල් සඳහා සහාය නොදක්වයි.</string>
+    <string name="session_terminal_empty">මෙම සැසියේ ටර්මිනල් නැත</string>
+    <string name="session_terminal_failed">ටර්මිනල් පූරණය කිරීමට නොහැකි විය</string>
+    <string name="session_terminal_end_failed">ටර්මිනලය අවසන් කිරීමට නොහැකි විය</string>
+    <string name="session_terminal_create_failed">ටර්මිනලය ආරම්භ කිරීමට නොහැකි විය</string>
 </resources>

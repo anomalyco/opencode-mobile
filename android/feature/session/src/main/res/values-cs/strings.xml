@@ -354,4 +354,25 @@
     <string name="session_media_loading_earlier">Načítání…</string>
     <string name="session_media_earlier_failed">Starší zprávy se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.</string>
     <string name="session_media_earlier_nothing_new">Mezi právě načtenými zprávami není nic nového. Starší zprávy mohou obsahovat více.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminály</string>
+    <string name="session_terminal_new">Nový terminál</string>
+    <string name="session_terminal_end">Ukončit terminál</string>
+    <string name="session_terminal_confirm">Ukončit %1$s?</string>
+    <string name="session_terminal_warning">Tím se zastaví shell a všechny běžící příkazy.</string>
+    <string name="session_terminal_keyboard">Zobrazit klávesnici</string>
+    <string name="session_terminal_hide_keyboard">Skrýt klávesnici</string>
+    <string name="session_terminal_left">Šipka vlevo</string>
+    <string name="session_terminal_right">Šipka vpravo</string>
+    <string name="session_terminal_up">Šipka nahoru</string>
+    <string name="session_terminal_down">Šipka dolů</string>
+    <string name="session_terminal_expand">Rozbalit terminál</string>
+    <string name="session_terminal_hide">Skrýt terminál</string>
+    <string name="session_terminal_lost">Připojení přerušeno</string>
+    <string name="session_terminal_connecting">Připojování…</string>
+    <string name="session_terminal_unsupported">Tento server nepodporuje terminály.</string>
+    <string name="session_terminal_empty">V této relaci nejsou žádné terminály</string>
+    <string name="session_terminal_failed">Nepodařilo se načíst terminály</string>
+    <string name="session_terminal_end_failed">Nepodařilo se ukončit terminál</string>
+    <string name="session_terminal_create_failed">Nepodařilo se spustit terminál</string>
 </resources>

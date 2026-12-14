@@ -344,4 +344,25 @@
     <string name="session_media_loading_earlier">Učitavanje…</string>
     <string name="session_media_earlier_failed">Nije moguće učitati ranije poruke. Provjeri vezu i pokušaj ponovo.</string>
     <string name="session_media_earlier_nothing_new">U upravo učitanim porukama nema ničeg novog. Ranije poruke možda imaju više.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminali</string>
+    <string name="session_terminal_new">Novi terminal</string>
+    <string name="session_terminal_end">Završi terminal</string>
+    <string name="session_terminal_confirm">Završiti %1$s?</string>
+    <string name="session_terminal_warning">Ovo zaustavlja ljusku i sve pokrenute komande.</string>
+    <string name="session_terminal_keyboard">Prikaži tastaturu</string>
+    <string name="session_terminal_hide_keyboard">Sakrij tastaturu</string>
+    <string name="session_terminal_left">Strelica lijevo</string>
+    <string name="session_terminal_right">Strelica desno</string>
+    <string name="session_terminal_up">Strelica gore</string>
+    <string name="session_terminal_down">Strelica dolje</string>
+    <string name="session_terminal_expand">Proširi terminal</string>
+    <string name="session_terminal_hide">Sakrij terminal</string>
+    <string name="session_terminal_lost">Veza je prekinuta</string>
+    <string name="session_terminal_connecting">Povezivanje…</string>
+    <string name="session_terminal_unsupported">Ovaj server ne podržava terminale.</string>
+    <string name="session_terminal_empty">Nema terminala u ovoj sesiji</string>
+    <string name="session_terminal_failed">Nije moguće učitati terminale</string>
+    <string name="session_terminal_end_failed">Nije moguće završiti terminal</string>
+    <string name="session_terminal_create_failed">Nije moguće pokrenuti terminal</string>
 </resources>

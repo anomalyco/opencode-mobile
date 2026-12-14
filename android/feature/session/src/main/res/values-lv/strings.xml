@@ -344,4 +344,25 @@
     <string name="session_media_loading_earlier">Notiek ielāde…</string>
     <string name="session_media_earlier_failed">Neizdevās ielādēt iepriekšējās ziņas. Pārbaudi savienojumu un mēģini vēlreiz.</string>
     <string name="session_media_earlier_nothing_new">Tikko ielādētajās ziņās nekā jauna nav. Iepriekšējās var saturēt vairāk.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Termināļi</string>
+    <string name="session_terminal_new">Jauns terminālis</string>
+    <string name="session_terminal_end">Izbeigt termināli</string>
+    <string name="session_terminal_confirm">Izbeigt %1$s?</string>
+    <string name="session_terminal_warning">Tas apturēs čaulu un visas aktīvās komandas.</string>
+    <string name="session_terminal_keyboard">Rādīt tastatūru</string>
+    <string name="session_terminal_hide_keyboard">Slēpt tastatūru</string>
+    <string name="session_terminal_left">Bultiņa pa kreisi</string>
+    <string name="session_terminal_right">Bultiņa pa labi</string>
+    <string name="session_terminal_up">Bultiņa uz augšu</string>
+    <string name="session_terminal_down">Bultiņa uz leju</string>
+    <string name="session_terminal_expand">Izvērst termināli</string>
+    <string name="session_terminal_hide">Slēpt termināli</string>
+    <string name="session_terminal_lost">Savienojums zudis</string>
+    <string name="session_terminal_connecting">Veido savienojumu…</string>
+    <string name="session_terminal_unsupported">Šis serveris neatbalsta termināļus.</string>
+    <string name="session_terminal_empty">Šajā sesijā nav termināļu</string>
+    <string name="session_terminal_failed">Neizdevās ielādēt termināļus</string>
+    <string name="session_terminal_end_failed">Neizdevās izbeigt termināli</string>
+    <string name="session_terminal_create_failed">Neizdevās palaist termināli</string>
 </resources>

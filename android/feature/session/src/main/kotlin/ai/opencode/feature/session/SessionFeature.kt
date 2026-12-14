@@ -329,6 +329,7 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
          * survives dismissal.
          */
         val sessionSheet: SessionSheetFeature.State? = null,
+        val terminalVisible: Boolean = false,
         /** Session Media's page over the session, on its filter; null while it's closed. */
         val sessionMediaFilter: SessionMedia.Filter? = null,
         /** Media as tiles or a list; kept while the screen lives, across the viewer, tabs and reopening. */
@@ -804,6 +805,7 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
         data object ReportProblemTapped : Action
         /** The header menu's Session Media: what the session shared, opening on Media. */
         data object SessionMediaTapped : Action
+        data class ShowTerminal(val visible: Boolean) : Action
         data class SessionMediaFilterPicked(val filter: SessionMedia.Filter) : Action
         /** Session Media's Load Earlier Messages: always an older page, never just the transcript's window. */
         data object SessionMediaLoadEarlierTapped : Action

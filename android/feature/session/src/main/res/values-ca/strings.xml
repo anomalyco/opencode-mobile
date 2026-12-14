@@ -344,4 +344,25 @@
     <string name="session_media_loading_earlier">Carregant…</string>
     <string name="session_media_earlier_failed">No s\'han pogut carregar els missatges anteriors. Comprova la connexió i torna-ho a provar.</string>
     <string name="session_media_earlier_nothing_new">Als missatges que s\'acaben de carregar no hi ha res de nou. Els anteriors potser en tenen més.</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">Terminals</string>
+    <string name="session_terminal_new">Nou terminal</string>
+    <string name="session_terminal_end">Finalitza el terminal</string>
+    <string name="session_terminal_confirm">Vols finalitzar %1$s?</string>
+    <string name="session_terminal_warning">Això atura l\'intèrpret d\'ordres i qualsevol ordre en execució.</string>
+    <string name="session_terminal_keyboard">Mostra el teclat</string>
+    <string name="session_terminal_hide_keyboard">Amaga el teclat</string>
+    <string name="session_terminal_left">Fletxa esquerra</string>
+    <string name="session_terminal_right">Fletxa dreta</string>
+    <string name="session_terminal_up">Fletxa amunt</string>
+    <string name="session_terminal_down">Fletxa avall</string>
+    <string name="session_terminal_expand">Amplia el terminal</string>
+    <string name="session_terminal_hide">Amaga el terminal</string>
+    <string name="session_terminal_lost">Connexió perduda</string>
+    <string name="session_terminal_connecting">S\'està connectant…</string>
+    <string name="session_terminal_unsupported">Aquest servidor no admet terminals.</string>
+    <string name="session_terminal_empty">No hi ha terminals en aquesta sessió</string>
+    <string name="session_terminal_failed">No s\'han pogut carregar els terminals</string>
+    <string name="session_terminal_end_failed">No s\'ha pogut finalitzar el terminal</string>
+    <string name="session_terminal_create_failed">No s\'ha pogut iniciar el terminal</string>
 </resources>
