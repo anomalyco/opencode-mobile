@@ -9,6 +9,7 @@ import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeColors
 import ai.opencode.core.ui.OpenCodeTheme
+import ai.opencode.core.ui.SFSymbol
 import ai.opencode.server.model.AgentFileReference
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -244,7 +245,9 @@ private fun MentionIcon(item: AutocompleteItem) {
         AutocompleteItem.Kind.Agent -> Icon(painterResource(R.drawable.composer_mention_agent), null, tint = colors.syntaxType)
         AutocompleteItem.Kind.Session -> Icon(painterResource(R.drawable.composer_mention_session), null, tint = colors.text)
         AutocompleteItem.Kind.File -> {
-            if (item.title.endsWith(".md", ignoreCase = true)) {
+            if (item.isFolder) {
+                OpenCodeIcon(SFSymbol.Folder, contentDescription = null, size = 16.dp, tint = colors.syntaxNumber)
+            } else if (item.title.endsWith(".md", ignoreCase = true)) {
                 Icon(painterResource(R.drawable.composer_mention_markdown), null, tint = Color.Unspecified)
             } else {
                 val symbol = remember(item.title) { AgentFileReference(item.title).symbolName }
