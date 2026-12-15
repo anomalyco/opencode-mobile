@@ -529,4 +529,202 @@ struct ResonanceOnboardingTests {
     // Unchanged foreground return makes no state mutation.
     await store.send(.sceneBecameActive)
   }
+
+  @Test
+  func addServerWithExistingServersOpensDismissibleResonanceAndPreservesHomeOnCancel() async {
+    let laptop = OpenCodeServer(url: "http://192.168.1.20:4096", username: "opencode", password: "a", name: "Laptop")
+    let emptySnapshot = OpenCodeHomeSnapshot(projects: [], sessions: [], activeSessionIDs: [])
+    var initial = AppFeature.State()
+    initial.connection = .connected
+    initial.home = HomeFeature.State(server: laptop, snapshot: emptySnapshot)
+    initial.home?.isSettingsShown = true
+    initial.$savedServer.withLock { $0 = laptop }
+    initial.$savedServers.withLock { $0 = [laptop] }
+    initial.load(laptop)
+
+    let store = TestStore(initialState: initial) { AppFeature() } withDependencies: {
+      $0.pairingCamera.access = { .denied }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.home(.addServerRequested))
+    await store.send(.resonance(.appeared))
+    #expect(store.state.showsResonance)
+    #expect(store.state.resonanceScreen.canDismiss)
+    #expect(store.state.home?.server == laptop)
+    #expect(store.state.connection == .connected)
+
+    // Opening and cancelling Scan keeps Home and Connected intact.
+    await store.send(.resonance(.scanTapped))
+    await store.receive(.resonance(.delegate(.scan)))
+    #expect(store.state.resonanceScreen.page == .scan)
+    #expect(store.state.home?.server == laptop)
+    #expect(store.state.connection == .connected)
+    await store.send(.resonance(.cancelScanTapped))
+    await store.receive(.resonance(.delegate(.cancelScan)))
+    #expect(store.state.resonanceScreen.page == .onboarding)
+
+    // Dismissing returns to Home, Settings and saved servers untouched.
+    await store.send(.resonance(.dismissTapped))
+    await store.receive(.resonance(.delegate(.dismiss)))
+    #expect(!store.state.showsResonance)
+    #expect(store.state.home?.server == laptop)
+    #expect(store.state.home?.isSettingsShown == true)
+    #expect(store.state.connection == .connected)
+    #expect(store.state.savedServers == [laptop])
+  }
+
+  @Test
+  func addServerFailureAndCancelPreserveExistingServerAndConnection() async {
+    let laptop = OpenCodeServer(url: "http://192.168.1.20:4096", username: "opencode", password: "a", name: "Laptop")
+    let emptySnapshot = OpenCodeHomeSnapshot(projects: [], sessions: [], activeSessionIDs: [])
+    var initial = AppFeature.State()
+    initial.connection = .connected
+    initial.home = HomeFeature.State(server: laptop, snapshot: emptySnapshot)
+    initial.$savedServer.withLock { $0 = laptop }
+    initial.$savedServers.withLock { $0 = [laptop] }
+    initial.load(laptop)
+
+    let clock = TestClock()
+    let store = TestStore(initialState: initial) { AppFeature() } withDependencies: {
+      $0.continuousClock = clock
+      $0.openCodeClient.redeemPairing = { _ throws(OpenCodeClientError) in
+        throw OpenCodeClientError(message: "Expired")
+      }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.home(.addServerRequested))
+    await store.send(.resonance(.appeared))
+    await store.send(.resonance(.delegate(.scanned("http://10.0.10.26:4196/auth/connect/abc"))))
+    await store.receive(\.pairingRedeemed)
+    #expect(store.state.resonanceScreen.page == .failure)
+    #expect(store.state.home?.server == laptop)
+
+    await store.send(.resonance(.failureCancelTapped))
+    await store.receive(.resonance(.delegate(.backToOnboarding)))
+    #expect(store.state.resonanceScreen.page == .onboarding)
+    #expect(store.state.connection == .connected)
+    await store.send(.resonance(.dismissTapped))
+    await store.receive(.resonance(.delegate(.dismiss)))
+    #expect(!store.state.showsResonance)
+    #expect(store.state.home?.server == laptop)
+    #expect(store.state.connection == .connected)
+    #expect(store.state.savedServers == [laptop])
+    await store.skipInFlightEffects()
+  }
+
+  @Test
+  func addServerSuccessfulPairingLandsNewComputerAndDismissesResonance() async {
+    let laptop = OpenCodeServer(url: "http://192.168.1.20:4096", username: "opencode", password: "a", name: "Laptop")
+    let studio = OpenCodeServer(url: "http://10.0.10.26:4196", username: "opencode", password: "new", name: "Studio")
+    let emptySnapshot = OpenCodeHomeSnapshot(projects: [], sessions: [], activeSessionIDs: [])
+    var initial = AppFeature.State()
+    initial.connection = .connected
+    initial.home = HomeFeature.State(server: laptop, snapshot: emptySnapshot)
+    initial.$savedServer.withLock { $0 = laptop }
+    initial.$savedServers.withLock { $0 = [laptop] }
+    initial.load(laptop)
+
+    let clock = TestClock()
+    let store = TestStore(initialState: initial) { AppFeature() } withDependencies: {
+      $0.continuousClock = clock
+      $0.openCodeClient.redeemPairing = { _ throws(OpenCodeClientError) in studio }
+      $0.openCodeClient.health = { _ in }
+      $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in emptySnapshot }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.home(.addServerRequested))
+    await store.send(.resonance(.appeared))
+    await store.send(.resonance(.codeFound("http://10.0.10.26:4196/auth/connect/abc")))
+    await clock.advance(by: .seconds(ResonanceTunables.lockHold.value))
+    await store.receive(\.resonance.pairingBegan)
+    await store.receive(\.resonance.homeLanded)
+    #expect(store.state.home?.server.persistenceID == studio.persistenceID)
+    #expect(store.state.showsResonance)
+
+    await clock.advance(by: .seconds(ResonanceTunables.pairingMinimum.value))
+    await store.receive(\.resonance.pairingMinimumElapsed)
+    #expect(store.state.resonanceScreen.page == .connected)
+    #expect(store.state.resonanceScreen.computerName == "Studio")
+
+    await clock.advance(by: .seconds(ResonanceTunables.connectedHold.value))
+    await store.receive(\.resonance.landingFinished)
+    #expect(!store.state.showsResonance)
+    #expect(store.state.home?.server.persistenceID == studio.persistenceID)
+    #expect(store.state.connection == .connected)
+    #expect(store.state.savedServers.contains { $0.persistenceID == laptop.persistenceID })
+    #expect(store.state.savedServers.contains { $0.persistenceID == studio.persistenceID })
+    await store.skipInFlightEffects()
+  }
+
+  @Test
+  func connectionViewAddServerFlowOpensDismissibleResonanceOverPicker() async {
+    let laptop = OpenCodeServer(url: "http://192.168.1.20:4096", username: "opencode", password: "a", name: "Laptop")
+    var initial = AppFeature.State()
+    initial.connection = .picking
+    initial.$savedServers.withLock { $0 = [laptop] }
+
+    let store = TestStore(initialState: initial) { AppFeature() }
+    store.exhaustivity = .off
+
+    #expect(!store.state.showsResonance)
+    await store.send(.addServerFlowTapped)
+    #expect(store.state.showsResonance)
+    #expect(store.state.resonanceScreen.canDismiss)
+    await store.send(.resonance(.dismissTapped))
+    await store.receive(.resonance(.delegate(.dismiss)))
+    #expect(!store.state.showsResonance)
+    #expect(store.state.savedServers == [laptop])
+  }
+
+  @Test
+  func cancelPairingAfterNewHomeArrivedDuringBeatRestoresPreviousHomeAndSettings() async {
+    let laptop = OpenCodeServer(url: "http://192.168.1.20:4096", username: "opencode", password: "a", name: "Laptop")
+    let studio = OpenCodeServer(url: "http://10.0.10.26:4196", username: "opencode", password: "new", name: "Studio")
+    let emptySnapshot = OpenCodeHomeSnapshot(projects: [], sessions: [], activeSessionIDs: [])
+    var initial = AppFeature.State()
+    initial.connection = .connected
+    initial.home = HomeFeature.State(server: laptop, snapshot: emptySnapshot)
+    initial.home?.isSettingsShown = true
+    initial.$savedServer.withLock { $0 = laptop }
+    initial.$savedServers.withLock { $0 = [laptop] }
+    initial.load(laptop)
+
+    let clock = TestClock()
+    let store = TestStore(initialState: initial) { AppFeature() } withDependencies: {
+      $0.continuousClock = clock
+      $0.openCodeClient.redeemPairing = { _ throws(OpenCodeClientError) in studio }
+      $0.openCodeClient.health = { _ in }
+      $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in emptySnapshot }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.home(.addServerRequested))
+    await store.send(.resonance(.appeared))
+    await store.send(.resonance(.codeFound("http://10.0.10.26:4196/auth/connect/abc")))
+    await clock.advance(by: .seconds(ResonanceTunables.lockHold.value))
+    await store.receive(\.resonance.pairingBegan)
+    // The new server's Home loads before Pairing's minimum beat finishes.
+    await store.receive(\.resonance.homeLanded)
+    #expect(store.state.resonanceScreen.page == .pairing(.loadingSessions))
+
+    // Cancel before Connected arrives: restores the prior server's Home, Settings and savedServer.
+    await store.send(.resonance(.cancelPairingTapped))
+    await store.receive(\.resonance.pairingEnded)
+    #expect(store.state.resonance.landing == .none)
+    #expect(store.state.resonanceScreen.page == .onboarding)
+    #expect(store.state.home?.server == laptop)
+    #expect(store.state.home?.isSettingsShown == true)
+    #expect(store.state.connection == .connected)
+    #expect(store.state.savedServer == laptop)
+
+    await store.send(.resonance(.dismissTapped))
+    #expect(!store.state.showsResonance)
+    #expect(store.state.home?.server == laptop)
+    #expect(store.state.home?.isSettingsShown == true)
+    #expect(store.state.connection == .connected)
+    await store.skipInFlightEffects()
+  }
 }

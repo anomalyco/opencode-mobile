@@ -372,53 +372,57 @@ final class SettingsCompareTests: SessionLabUITestCase {
     try await Task.sleep(for: .seconds(2.0))
     capture("audit-server-page-dark")
 
+    // Tap Add Server -> shared Resonance pairing flow (dismissible with Cancel).
     point(CGPoint(x: addServer.frame.minX + 60, y: addServer.frame.midY)).tap()
-    let scanItem = app.buttons["Scan Pairing Code"]
-    XCTAssertTrue(scanItem.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(400))
-    let scanFrame = scanItem.frame
-    // Mark 2: tap Scan Pairing Code -> Scanner fallback ("No Camera Available").
+    let scanBtn = app.buttons["Scan Code"]
+    XCTAssertTrue(scanBtn.waitForExistence(timeout: 5))
+    try await Task.sleep(for: .milliseconds(600))
+    let scanFrame = scanBtn.frame
+    // Mark 2: tap Scan Code -> Scanner fallback ("No Camera Available").
     try await markSyncPoint()
     point(CGPoint(x: scanFrame.midX, y: scanFrame.midY)).tap()
-    let scannerBar = app.navigationBars["Scan Pairing Code"]
-    XCTAssertTrue(scannerBar.waitForExistence(timeout: 5))
+    XCTAssertTrue(app.staticTexts["No Camera Available"].waitForExistence(timeout: 5))
     try await Task.sleep(for: .seconds(2.0))
     capture("audit-scanner-fallback-dark")
 
-    let cancelBtn = scannerBar.buttons["Cancel"]
-    point(CGPoint(x: cancelBtn.frame.midX, y: cancelBtn.frame.midY)).tap()
-    XCTAssertTrue(addServer.waitForExistence(timeout: 5))
+    let scanCancel = app.buttons["Cancel"].firstMatch
+    XCTAssertTrue(scanCancel.waitForExistence(timeout: 5))
+    point(CGPoint(x: scanCancel.frame.midX, y: scanCancel.frame.midY)).tap()
+    let addManualBtn = app.buttons["Add Server Manually"]
+    XCTAssertTrue(addManualBtn.waitForExistence(timeout: 5))
     try await Task.sleep(for: .milliseconds(600))
+    let manualFrame = addManualBtn.frame
 
-    point(CGPoint(x: addServer.frame.minX + 60, y: addServer.frame.midY)).tap()
-    let enterAddress = app.buttons["Enter Address"]
-    XCTAssertTrue(enterAddress.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(400))
-    let enterFrame = enterAddress.frame
-    // Mark 3: tap Enter Address -> manual form ("My Mac" Name prompt).
+    // Mark 3: tap Add Server Manually -> Resonance Add Server sheet.
     try await markSyncPoint()
-    point(CGPoint(x: enterFrame.midX, y: enterFrame.midY)).tap()
-    let addrField = app.textFields["Server address"]
-    XCTAssertTrue(addrField.waitForExistence(timeout: 5))
-    point(CGPoint(x: addrField.frame.midX, y: addrField.frame.midY)).tap()
-    addrField.typeText("http://127.0.0.1:1")
+    point(CGPoint(x: manualFrame.midX, y: manualFrame.midY)).tap()
+    let linkField = app.textFields["Pairing link"]
+    XCTAssertTrue(linkField.waitForExistence(timeout: 5))
+    point(CGPoint(x: linkField.frame.midX, y: linkField.frame.midY)).tap()
+    linkField.typeText("http://127.0.0.1:1")
     try await Task.sleep(for: .seconds(1.2))
     capture("audit-manual-form-dark")
-
-    // Scroll up above the keyboard so Connect is directly tappable while focused.
-    point(CGPoint(x: app.frame.midX, y: 440))
-      .press(forDuration: 0.05, thenDragTo: point(CGPoint(x: app.frame.midX, y: 220)))
-    try await Task.sleep(for: .milliseconds(800))
 
     let connectBtn = app.buttons["Connect"]
     XCTAssertTrue(connectBtn.waitForExistence(timeout: 5))
     let connectFrame = connectBtn.frame
-    // Mark 4: tap Connect -> keyboard dismisses on after as error card appears.
+    // Mark 4: tap Connect -> failed address opens full server form with error card.
     try await markSyncPoint()
     point(CGPoint(x: connectFrame.midX, y: connectFrame.midY)).tap()
     XCTAssertTrue(text(containing: "Phase:").waitForExistence(timeout: 8))
     try await Task.sleep(for: .seconds(2.0))
     capture("audit-connect-keyboard-dismissed-dark")
+
+    // Dismiss the full form and then dismiss Resonance back to Settings › Servers.
+    let formCancel = app.navigationBars.buttons["Cancel"]
+    if formCancel.waitForExistence(timeout: 3) {
+      point(CGPoint(x: formCancel.frame.midX, y: formCancel.frame.midY)).tap()
+    }
+    let resonanceCancel = app.buttons["Cancel"].firstMatch
+    if resonanceCancel.waitForExistence(timeout: 5) {
+      point(CGPoint(x: resonanceCancel.frame.midX, y: resonanceCancel.frame.midY)).tap()
+    }
+    XCTAssertTrue(addServer.waitForExistence(timeout: 5))
 
     if let invalidURL = URL(string: "opencode://pair?invalid=1") {
       app.open(invalidURL)

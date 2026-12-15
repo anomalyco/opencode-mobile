@@ -63,12 +63,12 @@ extension AppFeature {
     guard let text = pasteboard.string(), !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
       haptics.play(.error)
       state.pasteError = emptyClipboardMessage
-      return cancelConnection(&state)
+      return state.resonance.isPresented && state.home != nil ? cancelResonanceAttempt(&state) : cancelConnection(&state)
     }
     if case let .failure(error) = validatePairing(text) {
       haptics.play(.error)
       state.pasteError = pairingProblem(for: error.message)
-      return cancelConnection(&state)
+      return state.resonance.isPresented && state.home != nil ? cancelResonanceAttempt(&state) : cancelConnection(&state)
     }
     return .send(.pairingCodeScanned(text))
   }

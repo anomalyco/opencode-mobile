@@ -327,34 +327,22 @@ struct AppView: View {
   }
 
   private var pairingActionsButtons: some View {
-    VStack(spacing: 12) {
-      Button {
-        store.send(.addServerTapped)
-      } label: {
-        Text("Enter a Server Manually")
-          .pairingActionLabel(prominent: false)
-      }
-      .buttonStyle(.plain)
-
-      Button {
-        store.send(.scanPairingCodeTapped)
-      } label: {
-        HStack(spacing: 10) {
-          if let progress = store.connectionProgressLabel {
-            ProgressView()
-              .tint(Color(.systemBackground))
-            Text(progress)
-          } else {
-            Image(systemName: "qrcode.viewfinder")
-              .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            Text("Scan Pairing Code")
-          }
+    Button {
+      store.send(.addServerFlowTapped)
+    } label: {
+      HStack(spacing: 10) {
+        if let progress = store.connectionProgressLabel {
+          ProgressView()
+            .tint(Color(.systemBackground))
+          Text(progress)
+        } else {
+          Text("Add Server")
         }
-        .pairingActionLabel(prominent: true)
       }
-      .buttonStyle(.plain)
-      .disabled(store.connectionProgressLabel != nil)
+      .pairingActionLabel(prominent: true)
     }
+    .buttonStyle(.plain)
+    .disabled(store.connectionProgressLabel != nil)
   }
 
   private var pairingActions: some View {

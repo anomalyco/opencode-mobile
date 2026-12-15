@@ -13,16 +13,21 @@ extension AppFeature {
         // It leads until this pairing lands, though the server is saved before its sessions load.
         state.resonance.isFirstRun = true
       }
+      if case .resonance(.landingFinished) = action {
+        state.resonancePreviousHome = nil
+        return .none
+      }
       guard case let .resonance(.delegate(request)) = action else { return .none }
       switch request {
       case .scan:
         state.pasteError = nil
         let opening = beginScanningPairingCode(&state)
-        return .merge(opening, cancelConnection(&state))
+        return .merge(opening, cancelResonanceAttempt(&state))
 
       case .cancelScan:
         state.isScanningPairingCode = false
-        return cancelConnection(&state)
+        state.pasteError = nil
+        return cancelResonanceAttempt(&state)
 
       case let .scanned(text):
         return pair(withCode: text, tap: false, &state)
@@ -32,7 +37,7 @@ extension AppFeature {
         beginNewServer(&state)
         state.isEditingServer = false
         state.resonance.retryArrival = nil
-        return cancelConnection(&state)
+        return cancelResonanceAttempt(&state)
 
       case let .pasteLink(text):
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -71,9 +76,18 @@ extension AppFeature {
         state.resonance.manualAttempt = false
         state.resonance.retryLink = nil
         state.resonance.retryArrival = nil
-        // The sessions may have loaded inside Pairing's minimum beat; Cancel still wins.
-        state.home = nil
-        return .merge(cancelConnection(&state), .send(.resonance(.pairingEnded)))
+        // When adding over an existing server, restore the Home we came from (including Settings)
+        // even if a new Home already loaded inside Pairing's minimum beat. On first run, Cancel drops Home.
+        if !state.resonance.isPresented {
+          state.home = nil
+          return .merge(cancelConnection(&state), .send(.resonance(.pairingEnded)))
+        }
+        if let previous = state.resonancePreviousHome,
+           state.home?.server.persistenceID != previous.server.persistenceID {
+          state.home = previous
+          state.load(previous.server)
+        }
+        return .merge(cancelResonanceAttempt(&state), .send(.resonance(.pairingEnded)))
 
       case .tryAgain:
         if state.pairingError != nil {
@@ -92,17 +106,31 @@ extension AppFeature {
           }
           return redeem(link, &state)
         case .connect, .loadSessions:
-          return selectServer(state.server, &state, pairing: state.resonance.retryArrival)
+          return selectServer(
+            state.server,
+            &state,
+            keepingHome: state.resonance.isPresented && state.home != nil,
+            pairing: state.resonance.retryArrival
+          )
         case nil:
           return .none
         }
 
       case .backToOnboarding:
         state.pairingError = nil
+        state.pasteError = nil
         state.resonance.manualAttempt = false
         state.resonance.retryLink = nil
         state.resonance.retryArrival = nil
-        return cancelConnection(&state)
+        return cancelResonanceAttempt(&state)
+
+      case .dismiss:
+        state.isScanningPairingCode = false
+        state.pasteError = nil
+        state.pairingError = nil
+        state.pendingPairing = nil
+        state.resonancePreviousHome = nil
+        return cancelResonanceAttempt(&state)
       }
     }
   }
@@ -116,19 +144,42 @@ extension AppFeature {
     }
   }
 
+  /// Opens the shared Resonance pairing flow to add another server without disturbing the active connection.
+  func openAddServerResonance(_ state: inout State) {
+    state.resonance = ResonanceFeature.State(isPresented: true, mode: state.resonance.mode)
+    state.resonancePreviousHome = state.home
+    state.pasteError = nil
+    state.pairingError = nil
+  }
+
+  /// Cancels any in-flight pairing or connection started from Resonance. When Resonance is covering
+  /// an existing Home, preserves Home and restores `.connected` instead of dropping into `.picking`.
+  func cancelResonanceAttempt(_ state: inout State) -> Effect<Action> {
+    if let home = state.home {
+      if state.savedServer?.persistenceID != home.server.persistenceID {
+        state.$savedServer.withLock { $0 = home.server }
+      }
+      state.home?.switchingTo = nil
+      state.returnServer = nil
+      return cancelConnection(&state, connection: .connected)
+    }
+    return cancelConnection(&state)
+  }
+
   /// Mirrors the pairing flow into the onboarding while it shows: a pairing
   /// or connection starting, failing or being cancelled, and the computer's
   /// sessions loading under it.
   func mirrorResonance(from old: State.ResonanceFlow?, _ state: inout State) -> Effect<Action> {
     guard let old, let new = state.resonanceFlow, old != new else { return .none }
-    if new.hasHome, !old.hasHome, let server = state.home?.server {
+    let landedNewHome = new.hasHome && (!old.hasHome || new.homeLoadCount != old.homeLoadCount)
+    if landedNewHome, let server = state.home?.server {
       state.resonance.manualAttempt = false
       return .send(.resonance(.homeLanded(name: server.friendlyName)))
     }
     if new.isInProgress, !old.isInProgress {
       return state.resonance.landing == .none ? .send(.resonance(.pairingBegan)) : .none
     }
-    if old.isInProgress, !new.isInProgress, !new.hasHome {
+    if old.isInProgress, !new.isInProgress, !landedNewHome {
       if new.isFailed, state.resonance.manualAttempt {
         // The sheet's address didn't connect: the full form, with its values and the error.
         state.resonance.manualAttempt = false
@@ -159,10 +210,11 @@ extension AppFeature {
 }
 
 extension AppFeature.State {
-  /// The onboarding leads the app: no server yet, or this launch's first
-  /// pairing is still on its way in (its Pairing and Connected beats).
+  /// The onboarding leads the app: no server yet, opened explicitly to add a
+  /// server, or a pairing started in it is still on its way in (its Pairing
+  /// and Connected beats).
   var showsResonance: Bool {
-    resonance.landing != .none || (home == nil && (savedServers.isEmpty || resonance.isFirstRun))
+    resonance.landing != .none || resonance.isPresented || (home == nil && (savedServers.isEmpty || resonance.isFirstRun))
   }
 
   /// What the pairing flow is doing, as the onboarding mirrors it; nil while it isn't showing.
@@ -170,6 +222,7 @@ extension AppFeature.State {
     var isInProgress: Bool
     var isFailed: Bool
     var hasHome: Bool
+    var homeLoadCount: Int
   }
 
   var resonanceFlow: ResonanceFlow? {
@@ -178,12 +231,18 @@ extension AppFeature.State {
     case .pairing, .connecting, .loadingHome: true
     default: false
     }
-    return ResonanceFlow(isInProgress: inProgress, isFailed: errorMessage != nil, hasHome: home != nil)
+    return ResonanceFlow(
+      isInProgress: inProgress,
+      isFailed: errorMessage != nil,
+      hasHome: home != nil,
+      homeLoadCount: homeLoadCount
+    )
   }
 
   /// What the onboarding shows, from the real flow.
   var resonanceScreen: ResonanceScreen {
     var screen = ResonanceScreen()
+    screen.canDismiss = resonance.isPresented && !savedServers.isEmpty
     screen.mode = resonance.mode
     screen.camera = resonance.camera
     screen.isLocked = resonance.lockedCode != nil

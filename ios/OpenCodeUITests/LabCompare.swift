@@ -1091,10 +1091,10 @@ final class LabCompareTests: SessionLabUITestCase {
     XCTAssertTrue(deadServer.waitForExistence(timeout: 5))
     tap(deadServer)
 
-    let manualButton = app.buttons["Enter a Server Manually"]
-    XCTAssertTrue(manualButton.waitForExistence(timeout: 10))
-    tap(manualButton)
-    let cancelButton = app.navigationBars.buttons["Cancel"]
+    let addServerButton = app.buttons["Add Server"]
+    XCTAssertTrue(addServerButton.waitForExistence(timeout: 10))
+    tap(addServerButton)
+    let cancelButton = app.buttons["Cancel"].firstMatch
     XCTAssertTrue(cancelButton.waitForExistence(timeout: 5))
     tap(cancelButton)
     try await waitUntil(timeout: 5) { !cancelButton.exists }

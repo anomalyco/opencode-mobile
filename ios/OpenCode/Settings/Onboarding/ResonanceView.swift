@@ -162,13 +162,15 @@ struct ResonanceView: View {
     case .onboarding:
       ResonanceOnboardingPage(
         mode: screen.mode,
+        canDismiss: screen.canDismiss,
         geometry: geometry,
         palette: palette,
         measuredTitleTop: $titleTop,
         onMode: { store.send(.resonance(.modeTapped($0))) },
         onScan: { store.send(.resonance(.scanTapped)) },
         onAddManually: { store.send(.resonance(.addManuallyTapped)) },
-        onCopyCommand: { store.send(.copyTextTapped("opencode pair --remote")) }
+        onCopyCommand: { store.send(.copyTextTapped("opencode pair --remote")) },
+        onDismiss: { store.send(.resonance(.dismissTapped)) }
       )
     case .scan:
       ResonanceScanPage(
@@ -268,6 +270,7 @@ struct ResonanceView: View {
 /// larger Dynamic Type raises the title, which the field then clears.
 private struct ResonanceOnboardingPage: View {
   let mode: ResonanceFeature.Mode
+  let canDismiss: Bool
   let geometry: ResonanceGeometry
   let palette: ResonancePalette
   @Binding var measuredTitleTop: CGFloat?
@@ -275,6 +278,7 @@ private struct ResonanceOnboardingPage: View {
   let onScan: () -> Void
   let onAddManually: () -> Void
   let onCopyCommand: () -> Void
+  let onDismiss: () -> Void
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -286,18 +290,32 @@ private struct ResonanceOnboardingPage: View {
   var body: some View {
     if dynamicTypeSize.isAccessibilitySize {
       ResonanceAccessibleFlow(geometry: geometry) {
-        EmptyView()
+        if canDismiss {
+          HStack(spacing: 0) {
+            ResonanceGlassButton("Cancel", height: 34, palette: palette, action: onDismiss)
+            Spacer(minLength: 0)
+          }
+        }
       } content: {
         column
       } actions: {
         actions
       }
     } else {
-      ZStack(alignment: .bottom) {
+      ZStack(alignment: .top) {
         column
           .frame(maxHeight: .infinity, alignment: .bottom)
           .padding(.bottom, Self.stepsBottom)
         ResonanceActions(bottom: 28) { actions }
+        if canDismiss {
+          HStack(spacing: 0) {
+            ResonanceGlassButton("Cancel", height: 34, palette: palette, action: onDismiss)
+            Spacer(minLength: 0)
+          }
+          .padding(.horizontal, 16)
+          .frame(height: 44)
+          .offset(y: geometry.top)
+        }
       }
       .frame(maxWidth: 390)
       .frame(maxWidth: .infinity)

@@ -370,7 +370,7 @@ struct ServerSwitchingTests {
   }
 
   @Test
-  func addingFromTheDrawerOpensTheFormOrScannerOverHome() async {
+  func addingFromTheDrawerOpensTheResonanceFlowOrScannerOverHome() async {
     let laptop = OpenCodeServer(url: "http://192.168.1.20:4096", username: "opencode", password: "a")
     var state = AppFeature.State()
     state.connection = .connected
@@ -386,10 +386,11 @@ struct ServerSwitchingTests {
       $0.isScanningPairingCode = false
     }
     await store.send(.home(.addServerRequested)) {
-      $0.isEditingServer = true
-      $0.serverURL = ""
-      $0.password = ""
+      $0.resonance.isPresented = true
+      $0.resonancePreviousHome = $0.home
     }
+    #expect(store.state.showsResonance)
+    #expect(store.state.resonanceScreen.canDismiss)
     #expect(store.state.connection == .connected)
     #expect(store.state.home != nil)
   }

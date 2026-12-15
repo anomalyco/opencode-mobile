@@ -17,6 +17,8 @@ struct ResonanceFeature {
     /// The onboarding appeared with no saved server: it leads until its first
     /// pairing lands and the connected beat has shown over the app.
     var isFirstRun = false
+    /// Opened explicitly to add another server when saved servers already exist.
+    var isPresented = false
     /// The view is on screen.
     var isShowing = false
     var mode = Mode.desktop
@@ -75,6 +77,8 @@ struct ResonanceFeature {
     case tryAgain
     /// The failure's Cancel: back to the onboarding.
     case backToOnboarding
+    /// Dismisses the Add Server flow back to existing servers or Home.
+    case dismiss
   }
 
   enum Action: Equatable {
@@ -101,6 +105,7 @@ struct ResonanceFeature {
     case cancelPairingTapped
     case tryAgainTapped
     case failureCancelTapped
+    case dismissTapped
     /// From `AppFeature`: a pairing or connection started while the onboarding shows.
     case pairingBegan
     case pairingMinimumElapsed
@@ -132,6 +137,7 @@ struct ResonanceFeature {
         // Nothing it held carries on unseen: a lock can't pair, a landing can't withhold the app.
         state.isShowing = false
         state.isFirstRun = false
+        state.isPresented = false
         state.lockedCode = nil
         state.isManualOpen = false
         state.landing = .none
@@ -249,6 +255,22 @@ struct ResonanceFeature {
       case .failureCancelTapped:
         return .send(.delegate(.backToOnboarding))
 
+      case .dismissTapped:
+        state.isPresented = false
+        state.isManualOpen = false
+        state.manualProblem = nil
+        state.manualAttempt = false
+        state.lockedCode = nil
+        state.retryLink = nil
+        state.retryArrival = nil
+        state.landing = .none
+        state.landedName = nil
+        return .merge(
+          .cancel(id: CancelID.lock), .cancel(id: CancelID.pasted),
+          .cancel(id: CancelID.camera), .cancel(id: CancelID.landing),
+          .send(.delegate(.dismiss))
+        )
+
       case .pairingBegan:
         // A deep link can start it over the sheet or a code's lock: Pairing replaces both.
         state.landing = .pairing(minimumMet: false, homeReady: false)
@@ -286,6 +308,7 @@ struct ResonanceFeature {
         state.landing = .none
         state.landedName = nil
         state.isFirstRun = false
+        state.isPresented = false
         state.retryLink = nil
         state.retryArrival = nil
         state.manualAttempt = false

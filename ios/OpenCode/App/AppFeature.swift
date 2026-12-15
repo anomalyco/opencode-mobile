@@ -20,8 +20,12 @@ struct AppFeature {
     var returnServer: OpenCodeServer?
     /// Why the welcome's Paste didn't pair, shown beside it.
     var pasteError: String?
-    /// The first-run Resonance onboarding (`ResonanceFeature`).
+    /// The first-run and Add Server Resonance pairing flow (`ResonanceFeature`).
     var resonance = ResonanceFeature.State()
+    /// The Home that was open when Add Server opened Resonance, so Cancel restores it (including Settings) if a new Home loaded during Pairing's beat.
+    var resonancePreviousHome: HomeFeature.State?
+    /// Monotonic counter incremented when a Home snapshot loads, so Resonance detects a new server even over an existing Home.
+    var homeLoadCount = 0
     /// Share Screen with Agents' socket (experimental).
     var clientTools = ClientToolsFeature.State()
     /// Its second socket, for a call's delegator session in another directory.
@@ -340,6 +344,7 @@ struct AppFeature {
     case sharesReceived([ReceivedShare])
     case connectButtonTapped
     case addServerTapped
+    case addServerFlowTapped
     case editServerTapped(OpenCodeServer)
     case cancelEditingTapped
     case serverTapped(OpenCodeServer)
@@ -742,12 +747,19 @@ struct AppFeature {
         // A server added from the drawer is switched to like a saved one; an
         // edit of the server in use reconnects it, which ends its Home first.
         let target = state.server
+        if state.resonance.isPresented, state.home != nil {
+          return connect(&state, keepingHome: true)
+        }
         let keepsHome = state.keepsHome(switchingTo: target)
         return connect(&state, keepingHome: keepsHome)
 
       case .addServerTapped:
         beginNewServer(&state)
         return cancelConnection(&state)
+
+      case .addServerFlowTapped:
+        openAddServerResonance(&state)
+        return .none
 
       case let .editServerTapped(server):
         let cancellation = cancelConnection(&state)
@@ -798,7 +810,12 @@ struct AppFeature {
       case .cancelEditingTapped:
         state.isEditingServer = false
         state.editingSavedServer = nil
-        guard state.home == nil else { return .none }
+        if state.home != nil {
+          if case .failed = state.connection {
+            return cancelResonanceAttempt(&state)
+          }
+          return .none
+        }
         return cancelConnection(&state)
 
       case .returnToServerTapped:
@@ -858,7 +875,7 @@ struct AppFeature {
         return beginScanningPairingCode(&state)
 
       case .home(.addServerRequested):
-        beginNewServer(&state)
+        openAddServerResonance(&state)
         return .none
 
       case .home(.openIOSSettingsRequested):
@@ -887,7 +904,8 @@ struct AppFeature {
         let arrival = PairingArrival(server, among: state.knownServers, history: history)
         if state.resonance.isShowing { state.resonance.retryArrival = arrival }
         state.load(server.keepingLocalSettings(of: state.knownServers))
-        return connect(&state, pairing: arrival)
+        let keepsHome = state.resonance.isPresented && state.home != nil
+        return connect(&state, keepingHome: keepsHome, pairing: arrival)
 
       case let .pairingRedeemed(attemptID, .failure(error)):
         guard let attempt = state.connectionAttempt,
@@ -941,8 +959,11 @@ struct AppFeature {
               attempt.id == attemptID, state.connection == .connecting else { return .none }
         if attempt.switchesBack { return switchBack(&state, after: error) }
         state.connectionAttempt = nil
-        // A switch kept Home up while it tried; the error needs the picker.
-        state.home = nil
+        // A switch kept Home up while it tried; the error needs the picker,
+        // unless Resonance is presenting the failure over the kept Home.
+        if !(state.resonance.isPresented && state.home != nil) {
+          state.home = nil
+        }
         state.connection = .failed(
           message: error.message,
           context: .init(server: attempt.server, phase: .connect, attempt: attemptID, details: error.connectionFailures)
@@ -979,6 +1000,7 @@ struct AppFeature {
         state.isDiagnosingConnection = false
         state.manualEntryDraft = nil
         state.returnServer = nil
+        if state.resonance.isShowing { state.homeLoadCount += 1 }
         // Anything the person asked for on the way in wins over the drawer.
         let asked = !state.pendingShares.isEmpty || state.pendingSystemAction != nil || state.pendingNotification != nil
         let shares = deliverPendingShares(&state)
@@ -999,7 +1021,9 @@ struct AppFeature {
         if state.connectionAttempt?.switchesBack == true { return switchBack(&state, after: error) }
         state.connectionAttempt = nil
         state.editingSavedServer = nil
-        state.home = nil
+        if !(state.resonance.isPresented && state.home != nil) {
+          state.home = nil
+        }
         state.connection = .failed(
           message: error.message,
           context: .init(server: server, phase: .loadSessions, attempt: attemptID)

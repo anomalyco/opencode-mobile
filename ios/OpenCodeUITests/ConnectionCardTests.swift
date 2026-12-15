@@ -117,40 +117,23 @@ final class ConnectionCardTests: SessionLabUITestCase {
     app.coordinate(withNormalizedOffset: .zero)
       .withOffset(CGVector(dx: addServer.frame.minX + 60, dy: addServer.frame.midY))
       .tap()
-    let enterAddress = app.buttons["Enter Address"]
-    XCTAssertTrue(enterAddress.waitForExistence(timeout: 5))
-    try await waitUntilStill([enterAddress])
-    let addrField = app.textFields["Server address"]
-    // The open menu now and then drops a tap on its settled row (nightly
-    // 10-26): tap again while the menu is still up.
-    for _ in 0..<3 where !addrField.exists {
-      if enterAddress.exists {
-        app.coordinate(withNormalizedOffset: .zero)
-          .withOffset(CGVector(dx: enterAddress.frame.midX, dy: enterAddress.frame.midY))
-          .tap()
-      }
-      _ = addrField.waitForExistence(timeout: 2)
-    }
-    XCTAssertTrue(addrField.waitForExistence(timeout: 5))
-    addrField.tap()
-    addrField.typeText(serverURL)
+    let addManual = app.buttons["Add Server Manually"]
+    XCTAssertTrue(addManual.waitForExistence(timeout: 5))
+    try await waitUntilStill([addManual])
+    addManual.tap()
+    let linkField = app.textFields["Pairing link"]
+    XCTAssertTrue(linkField.waitForExistence(timeout: 5))
+    linkField.tap()
+    linkField.typeText(serverURL)
     _ = try await fixture(path: "/lab/latency", body: ["ms": 2500])
     defer { Task { _ = try? await self.fixture(path: "/lab/latency", body: ["ms": 0]) } }
-
-    app.coordinate(withNormalizedOffset: .zero)
-      .withOffset(CGVector(dx: app.frame.midX, dy: 440))
-      .press(
-        forDuration: 0.05,
-        thenDragTo: app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.midX, dy: 220))
-      )
-    try await Task.sleep(for: .milliseconds(600))
 
     let connectBtn = app.buttons["Connect"]
     XCTAssertTrue(connectBtn.waitForExistence(timeout: 5))
     app.coordinate(withNormalizedOffset: .zero)
       .withOffset(CGVector(dx: connectBtn.frame.midX, dy: connectBtn.frame.midY))
       .tap()
-    XCTAssertTrue(app.buttons["Connecting"].waitForExistence(timeout: 3))
+    XCTAssertTrue(app.staticTexts["Pairing…"].waitForExistence(timeout: 3))
     try await Task.sleep(for: .milliseconds(500))
     capture("manual-server-connecting-light")
     _ = try await fixture(path: "/lab/latency", body: ["ms": 0])

@@ -40,9 +40,8 @@ struct SettingsServersSection: View {
         }
         .accessibilityIdentifier("settings-edit-current-server")
       }
-      Menu {
-        Button("Scan Pairing Code", systemImage: "qrcode.viewfinder") { send(.pairServerRequested) }
-        Button("Enter Address", systemImage: "keyboard") { send(.addServerRequested) }
+      Button {
+        send(.addServerRequested)
       } label: {
         Text("Add Server")
       }

@@ -36,6 +36,8 @@ nonisolated struct ResonanceScreen: Equatable, Sendable {
   }
 
   var page: Page = .onboarding
+  /// Shown when adding another server with existing saved servers: offers Cancel.
+  var canDismiss = false
   /// The Add Server sheet, over the onboarding page.
   var isManualOpen = false
   var deepLink: DeepLink?

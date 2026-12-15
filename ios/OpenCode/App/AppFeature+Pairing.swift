@@ -55,7 +55,12 @@ extension AppFeature {
     state.isEditingServer = false
     state.editingSavedServer = nil
     state.manualEntryDraft = nil
-    leaveHome(&state)
+    // Adding a server through Resonance keeps the open Home alive underneath so Cancel or failure never loses it.
+    if state.resonance.isPresented, let current = state.home?.server {
+      state.returnServer = current
+    } else {
+      leaveHome(&state)
+    }
     switch validatePairing(text) {
     case var .success(link):
       // The code was read; `.success` waits for the pairing to land.
@@ -128,7 +133,11 @@ extension AppFeature {
     state.isEditingServer = false
     state.editingSavedServer = nil
     state.manualEntryDraft = nil
-    leaveHome(&state)
+    if state.resonance.isPresented, let current = state.home?.server {
+      state.returnServer = current
+    } else {
+      leaveHome(&state)
+    }
     haptics.play(.tap)
     return redeem(link, &state)
   }
