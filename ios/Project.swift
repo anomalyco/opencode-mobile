@@ -394,8 +394,25 @@ let openCodeApprovalsScheme = Scheme(
     ]
 )
 
+// Keep the development viewer separate from signed-in users and the shipping schemes.
+let liveSurface = AppTarget(
+    "LiveSurface",
+    platform: platform,
+    bundleID: "ai.opencode.prototype.livesurface",
+    infoPlist: .generated([
+        "CFBundleDisplayName": "Live Surface",
+        "NSLocalNetworkUsageDescription": "Watch and control a surface you offered from your Mac.",
+        "UILaunchScreen": .dict([:]),
+        "UISupportedInterfaceOrientations": .array(["UIInterfaceOrientationPortrait", "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight", "UIInterfaceOrientationPortraitUpsideDown"]),
+        "UIApplicationSceneManifest": .dict(["UIApplicationSupportsMultipleScenes": .bool(false)]),
+    ]),
+    settings: signing <> versioning <> swift6Main
+)
+
 keelExport(
-    Project(
+    Env.flag("LIVE_SURFACE")
+    ? Project("OpenCode", bundleIDPrefix: "ai.opencode", defaultPlatform: platform, targets: [liveSurface])
+    : Project(
         "OpenCode",
         bundleIDPrefix: "ai.opencode",
         defaultPlatform: platform,
