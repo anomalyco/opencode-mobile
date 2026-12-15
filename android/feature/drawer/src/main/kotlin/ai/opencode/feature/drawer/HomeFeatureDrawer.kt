@@ -17,6 +17,8 @@ import ai.opencode.core.store.Effect
 import ai.opencode.core.store.Reduced
 import ai.opencode.core.store.cancellable
 import ai.opencode.feature.composer.ComposerPersistence
+import ai.opencode.feature.composer.DictationClient
+import ai.opencode.feature.composer.DictationHoldRelease
 import ai.opencode.feature.composer.PromptOutbox
 import ai.opencode.feature.composer.UndeliveredPrompts
 import ai.opencode.feature.composer.unsentDrafts
@@ -47,6 +49,17 @@ import kotlinx.coroutines.coroutineScope
  * the transcript reads around a tap.
  */
 
+/** Ends a live recording on the screen that owns it when the drawer opens. */
+private fun HomeFeature.stopDictationOnLeaving(state: State): Effect<Action> {
+    val child = state.subagentStack.lastOrNull { it.hasLiveDictation }
+    val stop = when {
+        child != null -> Effect.send(Action.SubagentStack(child.navigationID, SessionFeature.Action.dictationStopRequested))
+        state.sessionDetail?.hasLiveDictation == true -> Effect.send(Action.detail(SessionFeature.Action.dictationStopRequested))
+        else -> Effect.none()
+    }
+    val dictation = dependency(DictationClient)
+    return Effect.merge(stop, Effect.run { dictation.releaseHold(DictationHoldRelease.Left) })
+}
 
 internal fun HomeFeature.reduceDrawer(state: State, action: Action): HomeReduced {
     val haptics = dependency(HapticsClient)
@@ -76,9 +89,13 @@ internal fun HomeFeature.reduceDrawer(state: State, action: Action): HomeReduced
             return Reduced(if (state.settings != null) state else state.presentingSettings(SettingsFeature.State.focusingServers(state.server)))
 
         is Action.SessionDrawerArrived -> {
+            val wasOpen = state.isDrawerOpen
             var s = state.copy(isDrawerOpen = action.isOpen)
             // Server Flow: a switch-back note is seen once, with the drawer.
             if (!action.isOpen) return Reduced(s.copy(serverSwitchNote = null))
+            // Opening the list leaves the chat: a live recording on the top screen finishes into
+            // its draft (never sends), and its audio hold ends as it does on leaving the session.
+            val stopDictation = if (wasOpen) Effect.none() else stopDictationOnLeaving(state)
             // The reader is about to choose a session: read the likeliest ones again now, so the
             // one they open already has what's new (ahead of any read still waiting out its delay).
             val likely = s.sessionsByPriority().take(HomeFeature.prefetchCount).map { it.id }
@@ -87,7 +104,7 @@ internal fun HomeFeature.reduceDrawer(state: State, action: Action): HomeReduced
                 s = reduced.state
                 reduced.effect
             }
-            return Reduced(s, Effect.merge(effects))
+            return Reduced(s, Effect.merge(listOf(stopDictation) + effects))
         }
 
         // The tap usually follows within a few hundred milliseconds.

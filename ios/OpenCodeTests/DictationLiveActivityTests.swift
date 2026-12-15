@@ -69,6 +69,52 @@ struct DictationLiveActivityTests {
     await store.skipInFlightEffects()
   }
 
+  /// Opening the session list leaves the chat: a live recording ends into
+  /// that session's draft, unsent, and its audio hold is released.
+  @Test
+  func openingTheDrawerStopsTheRecordingIntoTheDraft() async {
+    let (transcripts, feed) = AsyncThrowingStream<String, Error>.makeStream()
+    let releases = LockIsolated<[DictationHoldRelease]>([])
+    let stops = LockIsolated(0)
+    let store = TestStore(initialState: home()) { HomeFeature() } withDependencies: {
+      $0.continuousClock = ImmediateClock()
+      $0.date.now = t0
+      $0.openCodeClient.homeAttention = { _, _, _ in [] }
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+      $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in
+        Issue.record("Leaving the chat must not send a recording")
+      }
+      $0.dictation.start = { _ in transcripts }
+      $0.dictation.stop = { _ in
+        stops.withValue { $0 += 1 }
+        feed.yield("the words")
+        feed.finish()
+      }
+      $0.dictation.releaseHold = { reason in
+        releases.withValue { $0.append(reason) }
+      }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.sessionDetail(.presented(.micPressBegan)))
+    await store.receive(.sessionDetail(.presented(.dictationReady)))
+    await store.send(.sessionDetail(.presented(.micPressLocked)))
+    feed.yield("the")
+    await store.receive(\.sessionDetail.presented.dictationUpdated)
+
+    await store.send(.sessionDrawerArrived(isOpen: true))
+    await store.receive(.sessionDetail(.presented(.dictationStopRequested)))
+    await store.receive(\.sessionDetail.presented.dictationStopped)
+    for _ in 0..<100 where releases.value.isEmpty { await Task.yield() }
+
+    #expect(stops.value == 1)
+    #expect(releases.value == [.left])
+    #expect(store.state.isDrawerOpen)
+    #expect(store.state.sessionDetail?.dictationPhase == .idle)
+    #expect(store.state.sessionDetail?.draft == "the words")
+    await store.skipInFlightEffects()
+  }
+
   /// A Stop that no recording receives (the app relaunched) ends the activity.
   @Test
   func aStopWithNoRecordingEndsTheActivity() async {

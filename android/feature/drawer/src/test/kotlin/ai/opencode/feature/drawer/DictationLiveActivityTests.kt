@@ -7,6 +7,7 @@ import ai.opencode.core.store.PresentationAction
 import ai.opencode.core.testing.TestIsolationRule
 import ai.opencode.feature.composer.DictationClient
 import ai.opencode.feature.composer.DictationFeature
+import ai.opencode.feature.composer.DictationHoldRelease
 import ai.opencode.feature.composer.SharedDraftTarget
 import ai.opencode.feature.drawer.HomeFeatureTestSupport.LockIsolated
 import ai.opencode.feature.drawer.HomeFeatureTestSupport.append
@@ -110,6 +111,56 @@ class DictationLiveActivityTests {
         assertEquals("the words", store.state.sessionDetail?.draft)
         assertEquals(true, store.state.sessionDetail?.items?.isEmpty())
         assertTrue("Stop on the activity must not send", sent.value.isEmpty())
+        h.skipInFlightEffects()
+    }
+
+    /**
+     * Opening the session list leaves the chat: a live recording ends into
+     * that session's draft, unsent, and its audio hold is released.
+     */
+    @Test
+    fun openingTheDrawerStopsTheRecordingIntoTheDraft() = homeTest { h ->
+        val feed = Channel<String>(Channel.UNLIMITED)
+        val releases = LockIsolated(listOf<DictationHoldRelease>())
+        val stops = LockIsolated(0)
+        val sent = LockIsolated(listOf<String>())
+        val store = h.store(h.state { home() }) {
+            this[Clock] = ImmediateClock()
+            this[DateClient] = DateClient.constant(t0)
+            this[OpenCodeClient] = OpenCodeClient.testValue.copy(
+                homeAttention = { _, _, _ -> emptySet() },
+                transcript = { _, _, _ -> emptyList() },
+                sendPrompt = { _, sessionID, _, _, _, _, _ -> sent.append(sessionID) },
+            )
+            this[DictationClient] = DictationClient(
+                start = { feed },
+                stop = {
+                    stops.update { it + 1 }
+                    feed.trySend("the words")
+                    feed.close()
+                },
+                releaseHold = { reason -> releases.append(reason) },
+            )
+        }
+        store.exhaustive = false
+
+        store.send(detail(SessionFeature.Action.micPressBegan))
+        store.receive(detail(SessionFeature.Action.dictationReady))
+        store.send(detail(SessionFeature.Action.micPressLocked))
+        feed.trySend("the")
+        store.receiveBounded(dictation { it is DictationFeature.Action.Updated }, "dictationUpdated")
+
+        store.send(HomeFeature.Action.SessionDrawerArrived(isOpen = true))
+        store.receive(detail(SessionFeature.Action.dictationStopRequested))
+        store.receiveBounded(dictation { it is DictationFeature.Action.Stopped }, "dictationStopped")
+        repeat(100) { if (releases.value.isEmpty()) settle(1) }
+
+        assertEquals(1, stops.value)
+        assertEquals(listOf(DictationHoldRelease.Left), releases.value)
+        assertTrue(store.state.isDrawerOpen)
+        assertEquals(false, store.state.sessionDetail?.isDictating)
+        assertEquals("the words", store.state.sessionDetail?.draft)
+        assertTrue("Leaving the chat must not send a recording", sent.value.isEmpty())
         h.skipInFlightEffects()
     }
 

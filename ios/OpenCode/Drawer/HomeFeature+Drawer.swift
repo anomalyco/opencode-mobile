@@ -9,17 +9,24 @@ extension HomeFeature {
       return .none
 
     case let .sessionDrawerArrived(isOpen):
+      let wasOpen = state.isDrawerOpen
       state.isDrawerOpen = isOpen
       // Server Flow: a switch-back note is seen once, with the drawer.
       guard isOpen else {
         state.serverSwitchNote = nil
         return .none
       }
+      // Opening the list leaves the chat: a live recording on the top
+      // screen finishes into its draft (never sends), and its audio hold
+      // ends as it does on leaving the session.
+      let stopDictation = wasOpen ? Effect<Action>.none : stopDictationOnLeaving(&state)
       // The reader is about to choose a session: read the likeliest ones
       // again now, so the one they open already has what's new.
       let likely = state.sessionsByPriority().prefix(Self.prefetchCount).map(\.id)
       // Ahead of any read still waiting out its delay.
-      return .merge(likely.map { refreshCachedTranscript(&state, $0, freshFor: 5, force: true) })
+      return .merge(
+        [stopDictation] + likely.map { refreshCachedTranscript(&state, $0, freshFor: 5, force: true) }
+      )
 
     case let .drawerRowPressed(sessionID):
       // The tap usually follows within a few hundred milliseconds.
@@ -464,6 +471,22 @@ extension HomeFeature {
     default:
       return .none
     }
+  }
+
+  /// Ends a live recording on the screen that owns it when the drawer opens:
+  /// its words finish into that session's draft, never send, and the audio
+  /// session hold ends as it does on leaving the session.
+  private func stopDictationOnLeaving(_ state: inout State) -> Effect<Action> {
+    let stop: Effect<Action>
+    if let child = state.subagentStack.last(where: \.hasLiveDictation) {
+      stop = .send(.subagentStack(.element(id: child.id, action: .dictationStopRequested)))
+    } else if state.sessionDetail?.hasLiveDictation == true {
+      stop = .send(.sessionDetail(.presented(.dictationStopRequested)))
+    } else {
+      stop = .none
+    }
+    let dictation = dictation
+    return .merge(stop, .run { _ in await dictation.releaseHold(.left) })
   }
 
   /// Marks `session` as the last-viewed, locally read session and, when

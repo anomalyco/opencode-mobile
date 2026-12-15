@@ -785,11 +785,14 @@ extra attempts; the identity is observational only (network-resilience.md).
   `AppLog.voice` (`DictationError.diagnosticSummary`) and mapped to plain-English copy
   (`DictationError.userMessage`); typing clears any stale composer error.
   `DictationAudioTests`, `DictationHoldReportingTests`, `LiveDictationTests`.
-- A recording survives backgrounding and session switches but never sends on its own:
-  a pending send lands in the draft; a held touch ending while inactive locks instead.
-  An audio interruption finalizes into the draft, unsent. On a switch the new detail
-  adopts the recording locked (`HomeFeature.State.carryDictation`); what was typed
-  beside it returns to its own session (`sharedDrafts`).
+- A recording never sends on its own: a pending send lands in the draft; a held
+  touch ending while inactive locks instead. An audio interruption finalizes into
+  the draft, unsent. Opening the session list (the drawer) leaves the chat and ends
+  a live recording into that session's draft, unsent, and releases the audio hold
+  (`DictationClient.releaseHold(.left)`). A recording still survives backgrounding,
+  and a switch that doesn't open the drawer (a link or a subagent pick) carries it
+  locked (`HomeFeature.State.carryDictation`); what was typed beside it returns to
+  its own session (`sharedDrafts`).
 - Hands-free recording shows a Live Activity (`DictationLiveActivity`: mic, session
   title or “New session”, timer, Stop). Its Stop (`StopDictationIntent`) finishes into
   the draft and never sends.
