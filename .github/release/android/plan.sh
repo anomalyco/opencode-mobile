@@ -53,7 +53,6 @@ if [ -n "$latest" ]; then
   [ -n "$changed" ] || refuse "Nothing under android/ changed since $latest."
   from=${latest#android/v}
 else
-  latest="the baseline $BASELINE"
   from=$BASELINE
 fi
 
@@ -75,6 +74,7 @@ code=$((GITHUB_RUN_NUMBER + OFFSET))
   echo "skip=false"
   echo "version=$version"
   echo "tag=android/v$version"
+  echo "previous=$latest"
   echo "code=$code"
 } >> "$GITHUB_OUTPUT"
-echo "Releasing $version (version code $code) from $GITHUB_SHA, after $latest." >> "$GITHUB_STEP_SUMMARY"
+echo "Releasing $version (version code $code) from $GITHUB_SHA, after ${latest:-the baseline $BASELINE}." >> "$GITHUB_STEP_SUMMARY"

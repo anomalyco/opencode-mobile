@@ -21,7 +21,8 @@ fi
 
 # The README links to the latest release's APK, so the release stays a draft until the APK is on it.
 if ! gh release view "$tag" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-  gh release create "$tag" -R "$GITHUB_REPOSITORY" --draft --verify-tag --title "Android ${tag#android/}" --generate-notes
+  gh release create "$tag" -R "$GITHUB_REPOSITORY" --draft --verify-tag --title "Android ${tag#android/}" \
+    --notes-file "$RUNNER_TEMP/in/bundle/notes.md"
 fi
 gh release upload "$tag" "$1" -R "$GITHUB_REPOSITORY" --clobber
 gh release edit "$tag" -R "$GITHUB_REPOSITORY" --draft=false --latest

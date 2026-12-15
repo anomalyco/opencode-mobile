@@ -46,6 +46,7 @@ jobs:
       skip: ${{ steps.plan.outputs.skip }}
       version: ${{ steps.plan.outputs.version }}
       tag: ${{ steps.plan.outputs.tag }}
+      previous: ${{ steps.plan.outputs.previous }}
       code: ${{ steps.plan.outputs.code }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -69,6 +70,7 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+      pull-requests: read
     outputs:
       digest: ${{ steps.upload.outputs.digest }}
     env:
@@ -78,6 +80,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
@@ -108,6 +111,12 @@ jobs:
           cp app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/out/opencode-android.apk"
           # R8 renames classes in release; Play needs the mapping to show readable crash traces.
           cp app/build/outputs/mapping/release/mapping.txt "$RUNNER_TEMP/out/mapping.txt"
+
+      - name: Write release notes
+        env:
+          PREVIOUS: ${{ needs.plan.outputs.previous }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release/notes.sh android "$PREVIOUS" "$GITHUB_SHA" > "$RUNNER_TEMP/out/notes.md"
 
       - id: upload
         uses: ./.github/release/android/upload
