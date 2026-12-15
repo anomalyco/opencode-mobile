@@ -63,9 +63,9 @@ private suspend fun postPrompt(
     )
 }
 
-/** The prompt admission body (see [PromptBody]). */
+/** Transient generations have no message ID or transcript display metadata. */
 internal fun promptBody(
-    messageID: String,
+    messageID: String?,
     text: String,
     attachments: List<OpenCodeOutgoingAttachment>,
     files: List<OpenCodeFileReference>,
@@ -87,7 +87,7 @@ internal fun promptBody(
         agents = mentions?.agents?.ifEmpty { null },
         skills = mentions?.skills?.ifEmpty { null },
         delivery = delivery?.rawValue,
-        metadata = PromptBody.Metadata.of(text, files, bounded, quotes, hasVoice = transcript != null),
+        metadata = if (messageID == null) null else PromptBody.Metadata.of(text, files, bounded, quotes, hasVoice = transcript != null),
     )
 }
 
@@ -98,7 +98,7 @@ internal fun promptBody(
  */
 @Serializable
 internal data class PromptBody(
-    val id: String,
+    val id: String? = null,
     val text: String,
     val files: List<File>? = null,
     val agents: List<OpenCodeAgentMention>? = null,
