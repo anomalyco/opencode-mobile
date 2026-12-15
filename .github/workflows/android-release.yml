@@ -70,7 +70,6 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-      pull-requests: read
     outputs:
       digest: ${{ steps.upload.outputs.digest }}
     env:
@@ -115,7 +114,6 @@ jobs:
       - name: Write release notes
         env:
           PREVIOUS: ${{ needs.plan.outputs.previous }}
-          GH_TOKEN: ${{ github.token }}
         run: bash .github/release/notes.sh android "$PREVIOUS" "$GITHUB_SHA" > "$RUNNER_TEMP/out/notes.md"
 
       - id: upload
