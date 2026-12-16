@@ -324,4 +324,15 @@
     <string name="settings_pairing_point_camera">Apunta la cámara al código QR</string>
     <string name="settings_pairing_paste_link">Pegar enlace de emparejamiento</string>
     <string name="settings_pairing_computer_hint">En tu ordenador, abre Ajustes → Emparejamiento en OpenCode o ejecuta %1$s en un terminal.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Diagnóstico de conexión</string>
+    <string name="settings_diagnosis_footer">Comprueba la red, el DNS y el puerto de tu %1$s para ver qué impide la conexión.</string>
+    <string name="settings_diagnosis_test_connection">Probar conexión</string>
+    <string name="settings_diagnosis_testing">Probando conexión…</string>
+    <string name="settings_diagnosis_test_again">Volver a probar</string>
+    <string name="settings_diagnosis_scan_new_code">Escanear nuevo código QR</string>
+    <string name="settings_diagnosis_retry">Reintentar conexión</string>
+    <string name="settings_diagnosis_check_passed">Correcto</string>
+    <string name="settings_diagnosis_check_warning">Advertencia</string>
+    <string name="settings_diagnosis_check_failed">Falló</string>
 </resources>

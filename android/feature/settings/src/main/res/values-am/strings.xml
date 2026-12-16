@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">ካሜራዎን ወደ QR ኮዱ ያነጣጥሩ</string>
     <string name="settings_pairing_paste_link">የማጣመሪያ አገናኝ ለጥፍ</string>
     <string name="settings_pairing_computer_hint">በኮምፒውተርዎ ላይ የOpenCode ቅንብሮች → ማጣመር ይክፈቱ፣ ወይም በተርሚናል ውስጥ %1$s ያሂዱ።</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">የግንኙነት ምርመራ</string>
+    <string name="settings_diagnosis_footer">ግንኙነቱን ምን እያገደው እንደሆነ ለማወቅ የዚህን %1$s አውታረ መረብ፣ DNS እና ወደብ ይፈትሻል።</string>
+    <string name="settings_diagnosis_test_connection">ግንኙነት ፈትሽ</string>
+    <string name="settings_diagnosis_testing">ግንኙነት በመፈተሽ ላይ…</string>
+    <string name="settings_diagnosis_test_again">ፍተሻውን እንደገና አሂድ</string>
+    <string name="settings_diagnosis_scan_new_code">አዲስ QR ኮድ ቃኝ</string>
+    <string name="settings_diagnosis_retry">ግንኙነቱን እንደገና ሞክር</string>
+    <string name="settings_diagnosis_check_passed">አልፏል</string>
+    <string name="settings_diagnosis_check_warning">ማስጠንቀቂያ</string>
+    <string name="settings_diagnosis_check_failed">አልተሳካም</string>
 </resources>

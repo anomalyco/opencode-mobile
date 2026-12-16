@@ -26,6 +26,7 @@
     <string name="app_error_phase">အဆင့်: %1$s</string>
     <string name="app_error_server">ဆာဗာ: %1$s</string>
     <string name="app_error_attempt">ကြိုးစားမှု: %1$d</string>
+    <string name="app_error_technical_details">နည်းပညာဆိုင်ရာ အသေးစိတ်</string>
     <string name="app_error_copy_report">အမှားအစီရင်ခံစာကို ကူးယူပါ</string>
 
     <!-- New Server / Edit Server sheet -->

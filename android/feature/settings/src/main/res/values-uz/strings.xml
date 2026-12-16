@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">Kamerani QR kodiga qarating</string>
     <string name="settings_pairing_paste_link">Juftlash havolasini joylashtirish</string>
     <string name="settings_pairing_computer_hint">Kompyuteringizda OpenCode ichida Sozlamalar → Juftlash bo‘limini oching yoki terminalda %1$s buyrug‘ini bajaring.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Ulanish diagnostikasi</string>
+    <string name="settings_diagnosis_footer">Ulanishga nima to‘sqinlik qilayotganini aniqlash uchun bu %1$sning tarmog‘i, DNS va portini tekshiradi.</string>
+    <string name="settings_diagnosis_test_connection">Ulanishni tekshirish</string>
+    <string name="settings_diagnosis_testing">Ulanish tekshirilmoqda…</string>
+    <string name="settings_diagnosis_test_again">Qayta tekshirish</string>
+    <string name="settings_diagnosis_scan_new_code">Yangi QR kodni skanerlash</string>
+    <string name="settings_diagnosis_retry">Ulanishga qayta urinish</string>
+    <string name="settings_diagnosis_check_passed">Muvaffaqiyatli</string>
+    <string name="settings_diagnosis_check_warning">Ogohlantirish</string>
+    <string name="settings_diagnosis_check_failed">Muvaffaqiyatsiz</string>
 </resources>

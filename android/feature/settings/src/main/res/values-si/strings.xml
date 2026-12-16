@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">කැමරාව QR කේතය වෙත යොමු කරන්න</string>
     <string name="settings_pairing_paste_link">යුගල කිරීමේ සබැඳිය අලවන්න</string>
     <string name="settings_pairing_computer_hint">ඔබේ පරිගණකයේ OpenCode හි සැකසීම් → යුගල කිරීම විවෘත කරන්න, නැතහොත් පර්යන්තයක %1$s ධාවනය කරන්න.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">සම්බන්ධතා විනිශ්චය</string>
+    <string name="settings_diagnosis_footer">සම්බන්ධතාවයට බාධා කරන්නේ කුමක්දැයි සොයාගැනීමට මෙම %1$s හි ජාලය, DNS සහ පෝට් පරීක්ෂා කරයි.</string>
+    <string name="settings_diagnosis_test_connection">සම්බන්ධතාවය පරීක්ෂා කරන්න</string>
+    <string name="settings_diagnosis_testing">සම්බන්ධතාවය පරීක්ෂා කරමින්…</string>
+    <string name="settings_diagnosis_test_again">නැවත පරීක්ෂා කරන්න</string>
+    <string name="settings_diagnosis_scan_new_code">නව QR කේතයක් පරිලෝකනය කරන්න</string>
+    <string name="settings_diagnosis_retry">සම්බන්ධ වීමට නැවත උත්සාහ කරන්න</string>
+    <string name="settings_diagnosis_check_passed">සමත්</string>
+    <string name="settings_diagnosis_check_warning">අවවාදයයි</string>
+    <string name="settings_diagnosis_check_failed">අසාර්ථකයි</string>
 </resources>

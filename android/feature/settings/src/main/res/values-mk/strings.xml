@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">Насочи ја камерата кон QR кодот</string>
     <string name="settings_pairing_paste_link">Залепи врска за спарување</string>
     <string name="settings_pairing_computer_hint">На компјутерот, отвори Поставки → Спарување во OpenCode или изврши %1$s во терминал.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Дијагностика на врската</string>
+    <string name="settings_diagnosis_footer">Ги проверува мрежата, DNS и портот на овој %1$s за да открие што го спречува поврзувањето.</string>
+    <string name="settings_diagnosis_test_connection">Тестирај ја врската</string>
+    <string name="settings_diagnosis_testing">Се тестира врската…</string>
+    <string name="settings_diagnosis_test_again">Тестирај повторно</string>
+    <string name="settings_diagnosis_scan_new_code">Скенирај нов QR код</string>
+    <string name="settings_diagnosis_retry">Поврзи се повторно</string>
+    <string name="settings_diagnosis_check_passed">Успешно</string>
+    <string name="settings_diagnosis_check_warning">Предупредување</string>
+    <string name="settings_diagnosis_check_failed">Не успеа</string>
 </resources>

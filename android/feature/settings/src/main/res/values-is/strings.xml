@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">Beindu myndavélinni að QR kóðanum</string>
     <string name="settings_pairing_paste_link">Líma pörunartengil</string>
     <string name="settings_pairing_computer_hint">Opnaðu Stillingar → Pörun í OpenCode á tölvunni þinni eða keyrðu %1$s í skel.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Greining tengingar</string>
+    <string name="settings_diagnosis_footer">Athugar netkerfi, DNS og gátt (%1$s) til að finna út hvað hindrar tenginguna.</string>
+    <string name="settings_diagnosis_test_connection">Prófa tengingu</string>
+    <string name="settings_diagnosis_testing">Prófar tengingu…</string>
+    <string name="settings_diagnosis_test_again">Prófa aftur</string>
+    <string name="settings_diagnosis_scan_new_code">Skanna nýjan QR-kóða</string>
+    <string name="settings_diagnosis_retry">Reyna tengingu aftur</string>
+    <string name="settings_diagnosis_check_passed">Tókst</string>
+    <string name="settings_diagnosis_check_warning">Viðvörun</string>
+    <string name="settings_diagnosis_check_failed">Mistókst</string>
 </resources>

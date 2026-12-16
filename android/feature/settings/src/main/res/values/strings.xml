@@ -329,4 +329,14 @@
     <string name="settings_pairing_point_camera">Point your camera at the QR code</string>
     <string name="settings_pairing_paste_link">Paste Pairing Link</string>
     <string name="settings_pairing_computer_hint">On your computer, open OpenCode’s Settings → Pairing, or run %1$s in a terminal.</string>
-</resources>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Connection Diagnostics</string>
+    <string name="settings_diagnosis_footer">Checks this %1$s’s network, DNS, and port to find what’s stopping the connection.</string>
+    <string name="settings_diagnosis_test_connection">Test Connection</string>
+    <string name="settings_diagnosis_testing">Testing Connection…</string>
+    <string name="settings_diagnosis_test_again">Run Test Again</string>
+    <string name="settings_diagnosis_scan_new_code">Scan a New QR Code</string>
+    <string name="settings_diagnosis_retry">Retry Connection</string>
+    <string name="settings_diagnosis_check_passed">Passed</string>
+    <string name="settings_diagnosis_check_warning">Warning</string>
+    <string name="settings_diagnosis_check_failed">Failed</string></resources>

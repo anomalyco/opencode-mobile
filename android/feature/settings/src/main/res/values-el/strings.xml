@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">Στρέψτε την κάμερα στον κωδικό QR</string>
     <string name="settings_pairing_paste_link">Επικόλληση συνδέσμου ζευγοποίησης</string>
     <string name="settings_pairing_computer_hint">Στον υπολογιστή σας, ανοίξτε τις Ρυθμίσεις → Ζευγοποίηση του OpenCode ή εκτελέστε %1$s σε ένα τερματικό.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Διαγνωστικά σύνδεσης</string>
+    <string name="settings_diagnosis_footer">Ελέγχει το δίκτυο σε αυτό το %1$s, το DNS και τη θύρα για να βρει τι εμποδίζει τη σύνδεση.</string>
+    <string name="settings_diagnosis_test_connection">Δοκιμή σύνδεσης</string>
+    <string name="settings_diagnosis_testing">Γίνεται δοκιμή σύνδεσης…</string>
+    <string name="settings_diagnosis_test_again">Επανάληψη δοκιμής</string>
+    <string name="settings_diagnosis_scan_new_code">Σάρωση νέου κωδικού QR</string>
+    <string name="settings_diagnosis_retry">Επανάληψη σύνδεσης</string>
+    <string name="settings_diagnosis_check_passed">Επιτυχία</string>
+    <string name="settings_diagnosis_check_warning">Προειδοποίηση</string>
+    <string name="settings_diagnosis_check_failed">Απέτυχε</string>
 </resources>

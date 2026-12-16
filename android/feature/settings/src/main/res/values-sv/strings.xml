@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">Rikta kameran mot QR-koden</string>
     <string name="settings_pairing_paste_link">Klistra in parkopplingslänk</string>
     <string name="settings_pairing_computer_hint">Öppna Inställningar → Parkoppling i OpenCode på datorn, eller kör %1$s i en terminal.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Anslutningsdiagnostik</string>
+    <string name="settings_diagnosis_footer">Kontrollerar nätverk, DNS och port för denna %1$s för att se vad som stoppar anslutningen.</string>
+    <string name="settings_diagnosis_test_connection">Testa anslutningen</string>
+    <string name="settings_diagnosis_testing">Testar anslutningen…</string>
+    <string name="settings_diagnosis_test_again">Kör testet igen</string>
+    <string name="settings_diagnosis_scan_new_code">Skanna en ny QR-kod</string>
+    <string name="settings_diagnosis_retry">Försök ansluta igen</string>
+    <string name="settings_diagnosis_check_passed">Godkänd</string>
+    <string name="settings_diagnosis_check_warning">Varning</string>
+    <string name="settings_diagnosis_check_failed">Misslyckades</string>
 </resources>

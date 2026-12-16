@@ -329,4 +329,15 @@
     <string name="settings_pairing_point_camera">Наведіть камеру на QR-код</string>
     <string name="settings_pairing_paste_link">Вставити посилання для сполучення</string>
     <string name="settings_pairing_computer_hint">На комп’ютері відкрийте в OpenCode Налаштування → Сполучення або виконайте %1$s у терміналі.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Діагностика підключення</string>
+    <string name="settings_diagnosis_footer">Перевіряє цей %1$s (мережу, DNS і порт), щоб з’ясувати, що заважає підключенню.</string>
+    <string name="settings_diagnosis_test_connection">Перевірити підключення</string>
+    <string name="settings_diagnosis_testing">Перевірка підключення…</string>
+    <string name="settings_diagnosis_test_again">Перевірити ще раз</string>
+    <string name="settings_diagnosis_scan_new_code">Сканувати новий QR-код</string>
+    <string name="settings_diagnosis_retry">Повторити підключення</string>
+    <string name="settings_diagnosis_check_passed">Пройдено</string>
+    <string name="settings_diagnosis_check_warning">Попередження</string>
+    <string name="settings_diagnosis_check_failed">Помилка</string>
 </resources>

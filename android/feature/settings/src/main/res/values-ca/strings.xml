@@ -324,4 +324,15 @@
     <string name="settings_pairing_point_camera">Apunta la càmera al codi QR</string>
     <string name="settings_pairing_paste_link">Enganxa l\'enllaç d\'aparellament</string>
     <string name="settings_pairing_computer_hint">A l\'ordinador, obre Configuració → Aparellament d\'OpenCode, o executa %1$s en un terminal.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Diagnòstic de connexió</string>
+    <string name="settings_diagnosis_footer">Comprova la xarxa, el DNS i el port d\'aquest %1$s per veure què impedeix la connexió.</string>
+    <string name="settings_diagnosis_test_connection">Prova la connexió</string>
+    <string name="settings_diagnosis_testing">S\'està provant la connexió…</string>
+    <string name="settings_diagnosis_test_again">Torna a fer la prova</string>
+    <string name="settings_diagnosis_scan_new_code">Escaneja un codi QR nou</string>
+    <string name="settings_diagnosis_retry">Torna a provar de connectar</string>
+    <string name="settings_diagnosis_check_passed">Correcte</string>
+    <string name="settings_diagnosis_check_warning">Avís</string>
+    <string name="settings_diagnosis_check_failed">Ha fallat</string>
 </resources>

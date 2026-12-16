@@ -329,4 +329,15 @@
     <string name="settings_pairing_point_camera">Namierte fotoaparát na QR kód</string>
     <string name="settings_pairing_paste_link">Prilepiť odkaz na párovanie</string>
     <string name="settings_pairing_computer_hint">Na počítači otvorte v OpenCode Nastavenia → Párovanie alebo spustite %1$s v termináli.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Diagnostika pripojenia</string>
+    <string name="settings_diagnosis_footer">Skontroluje sieť, DNS a port pre %1$s a zistí, čo bráni pripojeniu.</string>
+    <string name="settings_diagnosis_test_connection">Otestovať pripojenie</string>
+    <string name="settings_diagnosis_testing">Testuje sa pripojenie…</string>
+    <string name="settings_diagnosis_test_again">Spustiť test znova</string>
+    <string name="settings_diagnosis_scan_new_code">Naskenovať nový QR kód</string>
+    <string name="settings_diagnosis_retry">Skúsiť pripojenie znova</string>
+    <string name="settings_diagnosis_check_passed">Prešlo</string>
+    <string name="settings_diagnosis_check_warning">Upozornenie</string>
+    <string name="settings_diagnosis_check_failed">Zlyhalo</string>
 </resources>

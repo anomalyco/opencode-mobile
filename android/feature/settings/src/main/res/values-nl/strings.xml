@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">Richt je camera op de QR-code</string>
     <string name="settings_pairing_paste_link">Koppellink plakken</string>
     <string name="settings_pairing_computer_hint">Open op je computer Instellingen → Koppelen in OpenCode, of voer %1$s uit in een terminal.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Verbindingsdiagnose</string>
+    <string name="settings_diagnosis_footer">Controleert netwerk, DNS en poort van deze %1$s om te zien wat de verbinding blokkeert.</string>
+    <string name="settings_diagnosis_test_connection">Verbinding testen</string>
+    <string name="settings_diagnosis_testing">Verbinding wordt getest…</string>
+    <string name="settings_diagnosis_test_again">Opnieuw testen</string>
+    <string name="settings_diagnosis_scan_new_code">Nieuwe QR-code scannen</string>
+    <string name="settings_diagnosis_retry">Opnieuw verbinden</string>
+    <string name="settings_diagnosis_check_passed">Geslaagd</string>
+    <string name="settings_diagnosis_check_warning">Waarschuwing</string>
+    <string name="settings_diagnosis_check_failed">Mislukt</string>
 </resources>

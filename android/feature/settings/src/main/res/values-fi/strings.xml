@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">Suuntaa kamera QR-koodiin</string>
     <string name="settings_pairing_paste_link">Liitä pariliitoslinkki</string>
     <string name="settings_pairing_computer_hint">Avaa tietokoneella OpenCode ja valitse Asetukset → Laiteparin muodostus tai suorita %1$s terminaalissa.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Yhteyden vianmääritys</string>
+    <string name="settings_diagnosis_footer">Tarkistaa verkon, DNS:n ja portin selvittääkseen, miksi tämä %1$s ei saa yhteyttä.</string>
+    <string name="settings_diagnosis_test_connection">Testaa yhteys</string>
+    <string name="settings_diagnosis_testing">Testataan yhteyttä…</string>
+    <string name="settings_diagnosis_test_again">Testaa uudelleen</string>
+    <string name="settings_diagnosis_scan_new_code">Skannaa uusi QR-koodi</string>
+    <string name="settings_diagnosis_retry">Yritä yhdistää uudelleen</string>
+    <string name="settings_diagnosis_check_passed">Onnistui</string>
+    <string name="settings_diagnosis_check_warning">Varoitus</string>
+    <string name="settings_diagnosis_check_failed">Epäonnistui</string>
 </resources>
