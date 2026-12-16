@@ -173,6 +173,7 @@
     <string name="system_share_new_session_in_project_description">%1$s에 새 세션 만들기</string>
     <string name="system_share_choose_project_description">프로젝트 선택</string>
     <string name="system_share_message_placeholder">메시지</string>
+    <string name="system_share_dictation_failed">지금은 음성 입력을 시작할 수 없어요</string>
     <string name="system_share_sent_to">%1$s에 보냈습니다</string>
     <string name="system_share_sending_description">보내는 중</string>
     <string name="system_share_sent_description">전송됨</string>

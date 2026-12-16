@@ -212,6 +212,7 @@
     <string name="system_share_new_session_in_project_description">Нова сесія в %1$s</string>
     <string name="system_share_choose_project_description">Вибрати проєкт для сесії</string>
     <string name="system_share_message_placeholder">Повідомлення</string>
+    <string name="system_share_dictation_failed">Не вдалося почати диктування зараз</string>
     <string name="system_share_sent_to">Надіслано до %1$s</string>
     <string name="system_share_sending_description">Надсилання</string>
     <string name="system_share_sent_description">Надіслано</string>

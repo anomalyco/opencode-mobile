@@ -186,6 +186,7 @@
     <string name="system_share_new_session_in_project_description">%1$s дотор шинэ сесс</string>
     <string name="system_share_choose_project_description">Төслийг нь сонгох</string>
     <string name="system_share_message_placeholder">Мессеж</string>
+    <string name="system_share_dictation_failed">Яг одоо дуугаар бичихийг эхлүүлж чадсангүй</string>
     <string name="system_share_sent_to">%1$s рүү илгээлээ</string>
     <string name="system_share_sending_description">Илгээж байна</string>
     <string name="system_share_sent_description">Илгээсэн</string>

@@ -171,7 +171,12 @@ class ShareActions(
  * in `OpenCodeAppTheme {}`.
  */
 @Composable
-fun ShareView(state: ShareModel.State, actions: ShareActions) {
+fun ShareView(
+    state: ShareModel.State,
+    actions: ShareActions,
+    dictation: ShareDictationController? = null,
+    dictationViews: ShareDictationViews? = null,
+) {
     val reduceMotion = rememberReduceMotion()
     var showsSessionSearch by rememberSaveable { mutableStateOf(false) }
     val colors = OpenCodeTheme.colors
@@ -215,7 +220,7 @@ fun ShareView(state: ShareModel.State, actions: ShareActions) {
                 if (state.targets == null) {
                     EmptyState(Modifier.weight(1f))
                 } else {
-                    Composer(state, actions, reduceMotion, wide, Modifier.weight(1f, fill = !wide)) {
+                    Composer(state, actions, dictation, dictationViews, reduceMotion, wide, Modifier.weight(1f, fill = !wide)) {
                         if (!state.isBusy) showsSessionSearch = true
                     }
                 }
@@ -361,6 +366,8 @@ private fun EmptyState(modifier: Modifier) {
 private fun Composer(
     state: ShareModel.State,
     actions: ShareActions,
+    dictation: ShareDictationController?,
+    dictationViews: ShareDictationViews?,
     reduceMotion: Boolean,
     wide: Boolean,
     modifier: Modifier,
@@ -379,7 +386,14 @@ private fun Composer(
             onSearch = onSearch,
             modifier = Modifier.padding(bottom = 10.dp).sendingStage(state.phase, reduceMotion, rest = 0.5f),
         )
-        MessageBar(state, actions, reduceMotion, Modifier.padding(horizontal = 12.dp).padding(bottom = 8.dp))
+        val barModifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 8.dp)
+        if (dictation != null && dictationViews != null) {
+            dictationViews.Dock(dictation, isEnabled = state.canDictate, modifier = barModifier) { mic ->
+                MessageBar(state, actions, reduceMotion, Modifier, mic)
+            }
+        } else {
+            MessageBar(state, actions, reduceMotion, barModifier, mic = null)
+        }
     }
 }
 
@@ -768,7 +782,13 @@ private fun Chip(
  * pops, while the words give way to where they went.
  */
 @Composable
-private fun MessageBar(state: ShareModel.State, actions: ShareActions, reduceMotion: Boolean, modifier: Modifier) {
+private fun MessageBar(
+    state: ShareModel.State,
+    actions: ShareActions,
+    reduceMotion: Boolean,
+    modifier: Modifier,
+    mic: (@Composable () -> Unit)?,
+) {
     val colors = OpenCodeTheme.colors
     val phase = state.phase
     val focus = remember { FocusRequester() }
@@ -862,6 +882,7 @@ private fun MessageBar(state: ShareModel.State, actions: ShareActions, reduceMot
                     )
                 }
             }
+            if (mic != null) Box(Modifier.padding(vertical = 2.dp)) { mic() }
             SendButton(state, actions.onSend, reduceMotion, Modifier.padding(2.dp))
         }
     }
