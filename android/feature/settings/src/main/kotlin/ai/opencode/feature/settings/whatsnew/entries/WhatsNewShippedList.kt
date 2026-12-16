@@ -26,6 +26,7 @@ private var builtEntries: List<WhatsNewEntry> = emptyList()
 
 private fun buildEntries(): List<WhatsNewEntry> =
     listOf(
+        WhatsNewShipped.openAtLaunch,
         WhatsNewShipped.sendVoiceAsAudio,
         WhatsNewShipped.connectProviders,
         WhatsNewShipped.resonanceOnboarding,
