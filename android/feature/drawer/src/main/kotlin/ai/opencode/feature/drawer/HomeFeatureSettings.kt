@@ -135,6 +135,8 @@ internal fun HomeFeature.reduceSettingsScreen(state: State, action: Presentation
                 presented.action.switchesOffSessionLiveActivity -> stopSessionActivity(state)
                 presented.action is HomeSettingsFeature.Action.ShowThinkingChanged -> Reduced(state, rereadTranscripts(state))
                 presented.action is HomeSettingsFeature.Action.SessionListGroupingChanged -> Reduced(state.copy(drawerProject = null, drawerProjectServer = null))
+                presented.action is HomeSettingsFeature.Action.OpenAtLaunchChanged ->
+                    Reduced(state.copy(openAtLaunchChoices = shared(SharedKeys.openAtLaunchChoices).value))
                 else -> Reduced(state)
             }
         is SettingsFeature.Action.Delegate -> when (val delegate = presented.action) {
