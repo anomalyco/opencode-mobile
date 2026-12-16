@@ -732,12 +732,10 @@ object VoiceInstructions {
         VoiceEngine.realtime, VoiceEngine.grok -> build(context.copy(previousTail = emptyList(), previousEndedAt = null), engine)
         VoiceEngine.gptLive -> {
             val status = context.status?.let { " It is $it." } ?: ""
+            // A switch the user made needs no word whether or not they said
+            // they're looking: they picked the session.
             val move = context.unpromptedMoveReason?.let { "The call moved because $it; unless you already said so, mention in a few words where you are now." }
-                ?: if (context.userSeesScreen) {
-                    "The user switched screens themselves and is looking at the screen: don't announce or mention the move."
-                } else {
-                    "The user switched screens themselves but may not be looking now: name the session you're on now in a few words, once, without explaining the move."
-                }
+                ?: "The user switched screens themselves and knows where they are: don't announce or mention the move."
             val sections = mutableListOf(
                 "$retargetPrefix ${attachment(context)}$status $move Otherwise nothing changes: the call and conversation continue, and earlier requests keep going in their own sessions.",
             )
@@ -828,11 +826,11 @@ $personalMessagesSection"""
     const val managedTools = """- OpenCode workspace: list, open, switch to, create, read, message, wait on, or stop any session, pin or unpin sessions in the drawer, start a new session draft, answer a session's permission requests and questions on the user's word, queue messages or turn queued ones into steering, and end the call, plus everything a session can do (inspect or change code, run commands or tests, research, external tools) by messaging it. You can message, read, or check any session in place without moving the user's screen; only open a session or draft when the user asks to view or switch to it.
 - When the screen moves, you receive that session's recent messages; answer questions about them directly. Results of work you started are spoken to you when they land, but if the user asks whether work finished or how a session is doing, always delegate to check live status."""
 
-    const val screenAwayPolicy = "Screen policy: Assume the user is NOT looking at the screen: they may be walking, driving, cooking, or juggling several things at once. Speak so they never need to look: name the session, say results in words (what changed, the key facts, counts), short and clear, and never say \"as you can see\", \"on screen\", or \"take a look\". Only once you're told the user is looking at the screen (an instruction update says so, or they say so) may you refer to what it shows."
+    const val screenAwayPolicy = "Screen policy: Assume the user is NOT looking at the screen: they may be walking, driving, cooking, or juggling several things at once. Speak so they never need to look: name the session a result comes from, say results in words (what changed, the key facts, counts), short and clear, and never say \"as you can see\", \"on screen\", or \"take a look\". Only once you're told the user is looking at the screen (an instruction update says so, or they say so) may you refer to what it shows."
 
     const val screenLookingPolicy = "Screen policy: The user said they're looking at the screen, and it shows the session you're attached to: you may refer to what's on it, but still say results in words. If they stop looking or the phone goes away, you'll be told; then assume they can't see it again."
 
-    const val multitaskPolicy = "The user may run several things at once across sessions: keep track of which session each request and result belongs to, and name that session when you relay a result."
+    const val multitaskPolicy = "The user may run several things at once across sessions: keep track of which session each request and result belongs to, and name that session when you relay a result. A switch the user makes themselves needs no mention: they picked the session and know where they are."
 
     const val lookingDelegation = "\n- The user says they're looking at the screen now, or have stopped: delegate it, so the work knows whether to describe results in words."
 
