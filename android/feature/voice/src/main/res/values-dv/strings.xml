@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">ކޯލް ނިމިއްޖެ</string>
     <string name="voice_notification_end">ނިންމާ</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">%1$s މެދުވެރިކޮށް ގުޅުވަމުން…</string>
     <string name="voice_status_weak_connection">ގުޅުން ބަލިކަށި</string>
     <string name="voice_status_paused">ޕޯޒްކޮށްފައި</string>
     <string name="voice_status_needs_input">ތިބާގެ އިންޕުޓް ބޭނުން</string>

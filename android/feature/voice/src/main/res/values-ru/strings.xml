@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Звонок завершён</string>
     <string name="voice_notification_end">Завершить</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">Подключение через %1$s…</string>
     <string name="voice_status_weak_connection">Слабое соединение</string>
     <string name="voice_status_paused">На паузе</string>
     <string name="voice_status_needs_input">Нужен ваш ответ</string>

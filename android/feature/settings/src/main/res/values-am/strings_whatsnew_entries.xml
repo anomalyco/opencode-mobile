@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">አዲሱ መምረጫ የቀድሞውን የሞዴል ፓነል ተክቷል። የአንድ መምረጫ ማብሪያም ከቅንብሮች › ሙከራዊ ተወግዷል።</string>
     <string name="settings_whatsnew_entry_one_picker_example">በመልእክት ሳጥኑ ውስጥ ሞዴሉን ይንኩ፣ ከዚያ ወደ ተወዳጆች ለማከል ረድፉን ያንሸራትቱ</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">በቀላሉ የሚነበብ «በ… በኩል በመገናኘት ላይ»</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">ጥሪ በአገልጋይ በኩል ሲገናኝ፣ «በ… በኩል በመገናኘት ላይ» የሚለው ጽሑፍ አሁን በመስታወት መሰል ዳራ ላይ ስለሚታይ፣ ከኋላው ካሉ መልእክቶች ጋር አይደባለቅም።</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">አዲስ ክፍለ ጊዜዎች ነባሪ ሞዴልዎን ይጠቀማሉ</string>
     <string name="settings_whatsnew_entry_default_model_summary">አዲስ ክፍለ ጊዜዎች ባለፈው ክፍለ ጊዜ ሞዴል ፈንታ፣ በOpenCode ነባሪ ባደረጉት ሞዴልና ለዚያ ሞዴል ለመጨረሻ ጊዜ በመረጡት የማሰብ ደረጃ ይጀምራሉ።</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">በበስተጀርባ ሥራ ውስጥ ስክሪፕቶች</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">ወኪሉ ወደ በስተጀርባ የሚያዛውራቸው ስክሪፕቶች ከንዑስ ወኪሎችና ሼሎች ጋር ይታያሉ። የንዑስ ወኪል ምስሎች፣ ቪዲዮዎች ወይም ስክሪፕቶች እየተሠሩ እስካሉ ድረስ ወኪሉ በዝርዝሩ ይቆያል። ሁለቱንም ከዝርዝሩ ማቆም ይችላሉ።</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">ረጋ ያለ የጥሪ ጅማሬ</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">በመገናኘት ላይ ያለ ጥሪ ከእንግዲህ ከመልእክት ሳጥኑ በላይ «በ… በኩል በመገናኘት ላይ…» የሚል መለያ አያሳይም፤ የጥሪው የራሱ አኒሜሽን በሂደት ላይ መሆኑን ያሳያል።</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">አዲስ የማጣመሪያ ማያዎች</string>

@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">انتخابگر جدید جایگزین برگه قدیمی مدل شده و کلید «انتخابگر یکپارچه» از تنظیمات › آزمایشی حذف شده است.</string>
     <string name="settings_whatsnew_entry_one_picker_example">روی مدل در کادر پیام بزنید، سپس ردیفی را بکشید تا به برگزیده‌ها اضافه شود</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">خواناتر شدن «در حال اتصال از طریق…»</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">هنگام اتصال تماس از طریق سرور، عبارت «در حال اتصال از طریق…» روی پس‌زمینه شیشه‌ای قرار می‌گیرد تا با پیام‌های پشت آن تداخل نداشته باشد.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">شروع جلسات جدید با مدل پیش‌فرض</string>
     <string name="settings_whatsnew_entry_default_model_summary">جلسات جدید به جای مدل آخرین جلسه، با مدل پیش‌فرض شما در OpenCode و با آخرین سطح تفکری که برای آن انتخاب کرده‌اید شروع می‌شوند.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">اسکریپت‌ها در کارهای پس‌زمینه</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">اسکریپت‌هایی که عامل به پس‌زمینه می‌فرستد در کنار عامل‌های فرعی و پوسته‌ها نمایش داده می‌شوند، و هر عامل فرعی تا زمانی که تصاویر، ویدئوها یا اسکریپت‌هایش هنوز در حال اجرا باشند در فهرست باقی می‌ماند. هرکدام را می‌توانید از همان فهرست متوقف کنید.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">شروع آرام‌تر تماس</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">هنگام اتصال تماس، دیگر برچسب «در حال اتصال از طریق…» بالای کادر پیام نمایش داده نمی‌شود؛ انیمیشن خود تماس نشان می‌دهد که در حال برقراری است.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">صفحه‌های جدید جفت‌سازی</string>

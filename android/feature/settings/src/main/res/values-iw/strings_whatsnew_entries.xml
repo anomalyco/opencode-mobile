@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">הבורר החדש מחליף את גיליון המודל הישן, והמתג \"בורר אחד\" הוסר מהגדרות › ניסיוני.</string>
     <string name="settings_whatsnew_entry_one_picker_example">הקש על המודל בתיבת ההודעה, ואז החלק שורה כדי להוסיף למועדפים</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">\"מתחבר דרך…\" קריא יותר</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">בזמן ששיחה מתחברת דרך שרת, השורה \"מתחבר דרך…\" יושבת על רקע זכוכית, כך שהיא כבר לא מתנגשת עם ההודעות שמאחוריה.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">הפעלות חדשות משתמשות במודל ברירת המחדל</string>
     <string name="settings_whatsnew_entry_default_model_summary">הפעלות חדשות נפתחות במודל שמוגדר כברירת המחדל שלך ב-OpenCode, ברמת החשיבה האחרונה שבחרת עבורו, במקום במודל של ההפעלה הקודמת.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">סקריפטים בעבודה ברקע</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">סקריפטים שהסוכן מעביר לרקע מופיעים ליד סוכני משנה ומעטפות, וסוכן משנה נשאר ברשימה כל עוד התמונות, הסרטונים או הסקריפטים שלו עדיין רצים. אפשר לעצור כל אחד מהם מהרשימה.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">התחלת שיחה שקטה יותר</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">שיחה שמתחברת כבר לא מציגה תגית \"מתחבר דרך…\" מעל תיבת ההודעה; האנימציה של השיחה עצמה מראה שהיא בדרך.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">מסכי צימוד חדשים</string>

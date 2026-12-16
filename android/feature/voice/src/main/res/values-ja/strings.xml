@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">通話が終了しました</string>
     <string name="voice_notification_end">終了</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">%1$s経由で接続中…</string>
     <string name="voice_status_weak_connection">接続が不安定</string>
     <string name="voice_status_paused">一時停止中</string>
     <string name="voice_status_needs_input">確認が必要</string>

@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Az új választó felváltja a régi Modell panelt, az Egységes választó kapcsoló pedig kikerült a Beállítások › Kísérleti menüből.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Koppintson a modellre az üzenetmezőben, majd csúsztasson el egy sort a kedvencekhez adáshoz</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Olvasható „Csatlakozás ezen keresztül…”</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Amíg a hívás egy kiszolgálón keresztül kapcsolódik, a „Csatlakozás ezen keresztül…” sor üveghatású hátteret kap, így nem olvad össze a mögötte lévő üzenetekkel.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Új munkamenetek az alapértelmezett modellel</string>
     <string name="settings_whatsnew_entry_default_model_summary">Az új munkamenetek az OpenCode-ban alapértelmezettként beállított modellel indulnak, a hozzá legutóbb választott gondolkodási szinten, nem pedig az előző munkamenet modelljével.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Szkriptek a háttérmunkák között</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Az ügynök által háttérbe helyezett szkriptek az alügynökök és shellek mellett jelennek meg. Az alügynök a listán marad, amíg a képei, videói vagy szkriptjei futnak. Mindkettő leállítható a listából.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Nyugodtabb hívásindítás</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Hívás csatlakozásakor már nem jelenik meg „Csatlakozás ezen keresztül…” felirat az üzenetmező felett; a hívás saját animációja jelzi, hogy folyamatban van.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Új párosítási képernyők</string>
