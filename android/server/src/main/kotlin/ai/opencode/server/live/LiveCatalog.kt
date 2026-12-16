@@ -68,6 +68,16 @@ internal suspend fun requestSwitchAgent(server: OpenCodeServer, sessionID: Strin
 internal suspend fun requestCommands(server: OpenCodeServer, directory: String?): List<OpenCodeAutocompleteCommand> =
     request<DataPayload<List<OpenCodeAutocompleteCommand>>>("/api/command", query = locationQuery(directory), timeout = 20.seconds, server = server).data
 
+@Serializable
+private data class DefaultLocationPayload(val directory: String = "")
+
+/** The folder the server opens when none is chosen (`GET /api/location`), or null when it can't say. */
+internal suspend fun requestDefaultDirectory(server: OpenCodeServer): String? = try {
+    request<DefaultLocationPayload>("/api/location", retry = RetryPolicy.once, server = server).directory.ifEmpty { null }
+} catch (error: OpenCodeClientError) {
+    null
+}
+
 internal suspend fun requestFindFiles(
     server: OpenCodeServer,
     directory: String,

@@ -24,6 +24,7 @@ import ai.opencode.server.live.requestCreateSession
 import ai.opencode.server.live.requestDeleteSession
 import ai.opencode.server.live.requestExportSession
 import ai.opencode.server.live.requestFamilyPendingRequests
+import ai.opencode.server.live.requestDefaultDirectory
 import ai.opencode.server.live.requestFindFiles
 import ai.opencode.server.live.requestForkSession
 import ai.opencode.server.live.requestGetSession
@@ -283,6 +284,8 @@ data class OpenCodeClient(
     val findMentionPaths: suspend (server: OpenCodeServer, directory: String, query: String, limit: Int) -> List<OpenCodeAutocompleteFile>,
     /** Files matching `query` in `directory` (`GET /api/fs/find`). */
     val findFiles: suspend (server: OpenCodeServer, directory: String, query: String, limit: Int) -> List<OpenCodeAutocompleteFile>,
+    /** The folder the server opens when none is chosen (`GET /api/location`), or null. */
+    val defaultDirectory: suspend (server: OpenCodeServer) -> String?,
     /** Root, unarchived sessions to @-mention, newest first. */
     val mentionSessions: suspend (server: OpenCodeServer, search: String, limit: Int) -> List<OpenCodeSession>,
     /** Runs a slash command in `sessionID` (`POST /api/session/{id}/command`). */
@@ -422,6 +425,7 @@ data class OpenCodeClient(
             commands = ::requestCommands,
             findMentionPaths = { server, directory, query, limit -> requestFindFiles(server, directory, query, limit, filesOnly = false) },
             findFiles = { server, directory, query, limit -> requestFindFiles(server, directory, query, limit, filesOnly = true) },
+            defaultDirectory = ::requestDefaultDirectory,
             mentionSessions = ::requestMentionSessions,
             sendCommand = ::requestSendCommand,
             cachedMarkdownImage = { dependency(MarkdownImageCache).image("markdown:$it") },
@@ -521,6 +525,7 @@ data class OpenCodeClient(
                     commands = { _, _ -> emptyList() },
                     findMentionPaths = { _, _, _, _ -> emptyList() },
                     findFiles = { _, _, _, _ -> emptyList() },
+                    defaultDirectory = { null },
                     mentionSessions = { _, _, _ -> emptyList() },
                     sendCommand = { _, _, _, _, _, _ -> },
                     cachedMarkdownImage = { images.image("markdown:$it") },
