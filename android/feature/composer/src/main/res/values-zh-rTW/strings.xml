@@ -180,7 +180,7 @@
     <string name="composer_dictation_microphone_denied">OpenCode 的麥克風存取權已關閉。請到設定中開啟。</string>
     <string name="composer_dictation_locale_unsupported">聽寫尚不支援你的語言。</string>
     <string name="composer_dictation_audio_unavailable">聽寫無法啟動音訊工作階段。</string>
-    <string name="composer_dictation_recognizer_failed">無法將聽寫轉為文字（錯誤 %1$d）</string>
+    <string name="composer_dictation_recognizer_failed">無法將聽寫轉為文字</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">正在上傳，%1$s</string>

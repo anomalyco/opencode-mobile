@@ -180,7 +180,7 @@
     <string name="composer_dictation_microphone_denied">OpenCode의 마이크 접근이 꺼져 있어요. 설정에서 켜 주세요.</string>
     <string name="composer_dictation_locale_unsupported">사용 중인 언어는 아직 음성 입력을 지원하지 않아요.</string>
     <string name="composer_dictation_audio_unavailable">음성 입력을 위한 오디오 세션을 시작할 수 없어요.</string>
-    <string name="composer_dictation_recognizer_failed">음성을 텍스트로 변환할 수 없어요 (오류 %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">음성을 텍스트로 변환할 수 없어요</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">업로드 중, %1$s</string>

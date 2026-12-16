@@ -183,7 +183,7 @@
     <string name="composer_dictation_microphone_denied">Дастрасӣ ба микрофон барои OpenCode хомӯш аст. Онро дар танзимот фаъол кунед.</string>
     <string name="composer_dictation_locale_unsupported">Дикта ҳанӯз барои забони шумо дастрас нест.</string>
     <string name="composer_dictation_audio_unavailable">Дикта сессияи аудиоиро оғоз карда натавонист.</string>
-    <string name="composer_dictation_recognizer_failed">Ба матн табдил додани дикта нашуд (хатогии %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">Ба матн табдил додани дикта нашуд</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Бор карда мешавад, %1$s</string>

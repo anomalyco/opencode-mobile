@@ -186,7 +186,7 @@
     <string name="composer_dictation_microphone_denied">Pristup mikrofonu za OpenCode je isključen. Omogućite ga u postavkama.</string>
     <string name="composer_dictation_locale_unsupported">Diktiranje još nije dostupno za vaš jezik.</string>
     <string name="composer_dictation_audio_unavailable">Nije moguće pokrenuti audiosesiju za diktiranje.</string>
-    <string name="composer_dictation_recognizer_failed">Nije moguće prepisati diktirani tekst (greška %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">Nije moguće prepisati diktirani tekst</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Prijenos, %1$s</string>

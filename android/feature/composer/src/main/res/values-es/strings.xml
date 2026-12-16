@@ -186,7 +186,7 @@
     <string name="composer_dictation_microphone_denied">El acceso al micrófono está desactivado para OpenCode. Actívalo en Ajustes.</string>
     <string name="composer_dictation_locale_unsupported">El dictado aún no está disponible en tu idioma.</string>
     <string name="composer_dictation_audio_unavailable">El dictado no pudo iniciar una sesión de audio.</string>
-    <string name="composer_dictation_recognizer_failed">No se pudo transcribir el dictado (error %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">No se pudo transcribir el dictado</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Cargando, %1$s</string>

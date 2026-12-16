@@ -183,7 +183,7 @@
     <string name="composer_dictation_microphone_denied">ለOpenCode የማይክሮፎን መዳረሻ ጠፍቷል። በቅንብሮች ውስጥ አንቃው።</string>
     <string name="composer_dictation_locale_unsupported">በቋንቋዎ በድምፅ መጻፍ እስካሁን አይገኝም።</string>
     <string name="composer_dictation_audio_unavailable">በድምፅ ለመጻፍ የድምጽ ክፍለ ጊዜ መጀመር አልተቻለም።</string>
-    <string name="composer_dictation_recognizer_failed">ድምፁን ወደ ጽሑፍ መቀየር አልተቻለም (ስህተት %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">ድምፁን ወደ ጽሑፍ መቀየር አልተቻለም</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">በመስቀል ላይ፣ %1$s</string>

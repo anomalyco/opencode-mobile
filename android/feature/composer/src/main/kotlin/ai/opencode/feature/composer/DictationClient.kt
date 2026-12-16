@@ -214,8 +214,8 @@ sealed class DictationError(val errorDescription: String) : Exception(errorDescr
     class LocaleUnsupported : DictationError(localized(R.string.composer_dictation_locale_unsupported))
     class AudioFormatUnavailable : DictationError(localized(R.string.composer_dictation_audio_unavailable))
 
-    /** The recognizer failed. */
-    class Recognizer(val code: Int) : DictationError(localized(R.string.composer_dictation_recognizer_failed, code))
+    /** The recognizer failed. Its error code is logged, never shown. */
+    class Recognizer : DictationError(localized(R.string.composer_dictation_recognizer_failed))
 }
 
 /** A warm-up load found the on-device language not installed: the first press installs it. */
@@ -717,7 +717,7 @@ private class LoadedSpeech(
                     end(DictationError.LocaleUnsupported())
                 else -> {
                     AppLog.voice.error("Dictation recognizer failed ($error, onDevice=${if (onDevice) 1 else 0})")
-                    end(DictationError.Recognizer(error))
+                    end(DictationError.Recognizer())
                 }
             }
         }

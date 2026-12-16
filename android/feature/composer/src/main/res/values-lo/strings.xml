@@ -180,7 +180,7 @@
     <string name="composer_dictation_microphone_denied">ປິດການເຂົ້າເຖິງໄມໂຄຣໂຟນສຳລັບ OpenCode ຢູ່. ເປີດໃຊ້ໃນການຕັ້ງຄ່າ.</string>
     <string name="composer_dictation_locale_unsupported">ຍັງບໍ່ຮອງຮັບການປ້ອນດ້ວຍສຽງໃນພາສາຂອງເຈົ້າ.</string>
     <string name="composer_dictation_audio_unavailable">ການປ້ອນດ້ວຍສຽງເລີ່ມເຊດຊັນສຽງບໍ່ໄດ້.</string>
-    <string name="composer_dictation_recognizer_failed">ປ່ຽນສຽງເປັນຂໍ້ຄວາມບໍ່ໄດ້ (ຜິດພາດ %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">ປ່ຽນສຽງເປັນຂໍ້ຄວາມບໍ່ໄດ້</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">ກຳລັງອັບໂຫຼດ, %1$s</string>
