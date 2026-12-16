@@ -22,6 +22,7 @@
     <string name="drawer_delete_session_message">פעולה זו תסיר את ההפעלה מהשרת עבור כל הלקוחות.</string>
     <string name="drawer_new_session">הפעלה חדשה</string>
     <string name="drawer_start_voice_call_description">התחל שיחה קולית</string>
+    <string name="drawer_show_call_description">הצג שיחה</string>
 
     <!-- Keyboard shortcuts -->
     <string name="drawer_shortcuts_title">הפעלות</string>

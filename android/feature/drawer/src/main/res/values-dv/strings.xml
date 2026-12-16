@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">މިކަމުން ހުރިހާ ކްލައިންޓްތަކަށް ވެސް ސަރވަރއިން މި ސެޝަން ނައްތާލެވޭނެ.</string>
     <string name="drawer_new_session">އައު ސެޝަން</string>
     <string name="drawer_start_voice_call_description">އަޑު ކޯލް ފަށާ</string>
+    <string name="drawer_show_call_description">ކޯލް ދައްކާ</string>
 
     <!-- Keyboard shortcuts -->
     <string name="drawer_shortcuts_title">ސެޝަންތައް</string>

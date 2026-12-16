@@ -643,9 +643,9 @@ private fun Modifier.swallowingTouches(): Modifier = pointerInput(Unit) {
 
 /**
  * The footer's trailing controls: the call button and Settings in one tonal capsule, the New
- * Session pill's colour and height, each a `footerHeight` square. Without the call button (during a
- * call, or Voice not set up) the capsule is Settings' circle alone: Settings keeps its place, and
- * the call's half folds into it.
+ * Session pill's colour and height, each a `footerHeight` square. Without the call button (Voice not
+ * set up) the capsule is Settings' circle alone: Settings keeps its place, and the call's half
+ * folds into it.
  */
 @Composable
 private fun DrawerFooterTrailing(
@@ -656,8 +656,8 @@ private fun DrawerFooterTrailing(
 ) {
     val center = remember { FloatingCallCenter.shared }
     val isDrawerOpen by store.observe { it.isDrawerOpen }
-    val offersCall by store.observe { it.drawerOffersCall }
     val showsCall by store.observe { it.drawerShowsCallButton }
+    val callIsLive by store.observe { it.hasLiveCall }
     SideEffect { center.isDrawerOpen = isDrawerOpen }
     DisposableEffect(center) {
         onDispose {
@@ -667,7 +667,7 @@ private fun DrawerFooterTrailing(
     }
     val square = DrawerTunables.footerHeight
     Box(contentAlignment = Alignment.CenterEnd) {
-        if (offersCall) {
+        if (showsCall) {
             // The call's half stands left of Settings, shown or not, so a call ending with the
             // drawer open lands back there. The circle a floating call breaks out of and lands in,
             // as the composer's call button's.
@@ -687,7 +687,7 @@ private fun DrawerFooterTrailing(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AnimatedVisibility(
-                    visible = offersCall && showsCall,
+                    visible = showsCall,
                     // The call button comes on layout and goes on collapse.
                     enter = if (reducedMotion) {
                         fadeIn(MotionRole.Layout.animation(reduceMotion = true))
@@ -703,16 +703,18 @@ private fun DrawerFooterTrailing(
                     },
                 ) {
                     OpenCodeIconButton(
-                        symbol = SFSymbol.PhoneFill,
-                        contentDescription = stringResource(R.string.drawer_start_voice_call_description),
+                        symbol = if (callIsLive) SFSymbol.PhoneAndWaveformFill else SFSymbol.PhoneFill,
+                        contentDescription = stringResource(
+                            if (callIsLive) R.string.drawer_show_call_description else R.string.drawer_start_voice_call_description,
+                        ),
                         onClick = {
                             // The orb breaks out of this button, not the composer's under the drawer.
-                            center.breakoutFrom = center.drawerCallButton
+                            if (!callIsLive) center.breakoutFrom = center.drawerCallButton
                             store.send(HomeFeature.Action.DrawerCallTapped)
                         },
                         style = OpenCodeIconButtonStyle.Standard,
                         size = square,
-                        enabled = !disconnected,
+                        enabled = callIsLive || !disconnected,
                         modifier = Modifier.testTag("drawer-call"),
                     )
                 }

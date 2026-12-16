@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">این کار جلسه را برای همه کلاینت‌ها از سرور حذف می‌کند.</string>
     <string name="drawer_new_session">جلسه جدید</string>
     <string name="drawer_start_voice_call_description">شروع تماس صوتی</string>
+    <string name="drawer_show_call_description">نمایش تماس</string>
 
     <!-- Keyboard shortcuts -->
     <string name="drawer_shortcuts_title">جلسات</string>

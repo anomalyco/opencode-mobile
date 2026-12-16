@@ -25,6 +25,7 @@
     <string name="drawer_delete_session_message">سيزيل هذا الجلسة من الخادم لجميع العملاء.</string>
     <string name="drawer_new_session">جلسة جديدة</string>
     <string name="drawer_start_voice_call_description">بدء مكالمة صوتية</string>
+    <string name="drawer_show_call_description">إظهار المكالمة</string>
 
     <!-- Keyboard shortcuts -->
     <string name="drawer_shortcuts_title">الجلسات</string>

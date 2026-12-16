@@ -9,9 +9,12 @@ import ai.opencode.core.haptics.Haptic
 import ai.opencode.core.haptics.HapticsClient
 import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.shared
+import ai.opencode.core.store.PresentationAction
 import ai.opencode.core.store.TestStore
 import ai.opencode.core.testing.TestIsolationRule
 import ai.opencode.feature.session.SessionFeature
+import ai.opencode.feature.voice.FloatingCallStage
+import ai.opencode.feature.voice.FloatingCallStageFeature
 import ai.opencode.feature.voice.VoiceFeature
 import ai.opencode.server.OpenCodeClient
 import ai.opencode.server.OpenCodeServer
@@ -32,8 +35,8 @@ import org.junit.Test
 
 /**
  * The drawer's call button ([HomeFeature.Action.DrawerCallTapped]): a call on it calls the screen
- * behind the drawer through its own call button, else Start Voice Call's Last Viewed path, and it's
- * gone during a call.
+ * behind the drawer through its own call button, else Start Voice Call's Last Viewed path, and
+ * during a call it shows the call.
  *
  * Voice set-up is written into the test's own shared store.
  */
@@ -170,23 +173,40 @@ class DrawerCallTests {
     }
 
     @Test
-    fun theButtonIsGoneDuringACallAndBackWhenItEnds() = runTest {
+    fun theButtonShowsTheLiveCallAndATapBringsItForward() = runTest {
         voiceSetUp(true)
         var state = context.read { home().showing(newer) }
         assertTrue(context.read { state.drawerShowsCallButton })
+        assertFalse(state.hasLiveCall)
         val voice = context.read { VoiceFeature.State(server, newer).withPhase(VoiceFeature.State.Phase.Live) }
         state = state.copy(sessionDetail = state.sessionDetail?.copy(voice = voice))
-        assertFalse(context.read { state.drawerShowsCallButton })
+        assertTrue(context.read { state.drawerShowsCallButton })
+        assertTrue(state.hasLiveCall)
 
-        // A stale tap while the call is live does nothing, haptic included.
+        // A tap grows the orb into the call's card: the same call, with the orb's own haptic.
         val haptics = Collections.synchronizedList(ArrayList<Haptic>())
         val live = state
         val store = store(backgroundScope, haptics) { live }
         store.send(HomeFeature.Action.DrawerCallTapped)
+        val orbTapped = VoiceFeature.Action.FloatingStage(FloatingCallStageFeature.Action.OrbTapped)
+        store.receive(HomeFeature.Action.detail(SessionFeature.Action.Voice(PresentationAction.Presented(orbTapped))))
         assertEquals(VoiceFeature.State.Phase.Live, store.state.sessionDetail?.voice?.phase)
-        assertTrue(haptics.isEmpty())
+        assertEquals(FloatingCallStage.card, store.state.sessionDetail?.voice?.floatingStage?.stage)
+        assertEquals(listOf(Haptic.tap), haptics.toList())
 
+        // Ended, it offers a call again.
         state = state.copy(sessionDetail = state.sessionDetail?.copy(voice = voice.withPhase(VoiceFeature.State.Phase.Ended)))
+        assertTrue(context.read { state.drawerShowsCallButton })
+        assertFalse(state.hasLiveCall)
+    }
+
+    @Test
+    fun aLiveCallShowsWithVoiceOff() = runTest {
+        voiceSetUp(false)
+        var state = context.read { home().showing(newer) }
+        assertFalse(context.read { state.drawerShowsCallButton })
+        val voice = context.read { VoiceFeature.State(server, newer).withPhase(VoiceFeature.State.Phase.Live) }
+        state = state.copy(sessionDetail = state.sessionDetail?.copy(voice = voice))
         assertTrue(context.read { state.drawerShowsCallButton })
     }
 

@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">اس سے یہ سیشن تمام کلائنٹس کے لیے سرور سے ہٹ جائے گا۔</string>
     <string name="drawer_new_session">نیا سیشن</string>
     <string name="drawer_start_voice_call_description">وائس کال شروع کریں</string>
+    <string name="drawer_show_call_description">کال دکھائیں</string>
 
     <!-- Keyboard shortcuts -->
     <string name="drawer_shortcuts_title">سیشنز</string>
