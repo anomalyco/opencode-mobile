@@ -109,17 +109,60 @@ fun FileAttachmentDetail(text: String, modifier: Modifier = Modifier, color: Col
     )
 }
 
+/** A run of file cards in a sideways strip, or one audio file playing in place. */
+internal sealed interface AgentFileSegment {
+    data class Audio(val file: AgentFileReference) : AgentFileSegment
+    data class Strip(val files: List<AgentFileReference>) : AgentFileSegment
+}
+
+/** Each audio file gets its own row, in the order they were named; the files between share a strip. */
+internal fun agentFileSegments(files: List<AgentFileReference>, inlineAudioEnabled: Boolean): List<AgentFileSegment> {
+    if (!inlineAudioEnabled || files.none { it.kind == AgentFileReference.Kind.Audio }) {
+        return if (files.isEmpty()) emptyList() else listOf(AgentFileSegment.Strip(files))
+    }
+    val result = mutableListOf<AgentFileSegment>()
+    val pending = mutableListOf<AgentFileReference>()
+    for (file in files) {
+        if (file.kind == AgentFileReference.Kind.Audio) {
+            if (pending.isNotEmpty()) {
+                result += AgentFileSegment.Strip(pending.toList())
+                pending.clear()
+            }
+            result += AgentFileSegment.Audio(file)
+        } else {
+            pending += file
+        }
+    }
+    if (pending.isNotEmpty()) result += AgentFileSegment.Strip(pending.toList())
+    return result
+}
+
 /**
- * Media and documents the agent pointed at, beneath the paragraph that names them. Each opens in
- * the viewer, which flies from its card, and drags the file out to other apps with
- * [LocalMediaDragContext]'s server.
+ * Media and documents the agent pointed at, beneath the paragraph that names them. Audio plays in
+ * place ([InlineAudioCard]) when [LocalMediaDragContext] has a server; every other file is a card
+ * that opens in the viewer, which flies from its card, and drags the file out to other apps.
  */
 @Composable
 fun AgentFileCards(files: List<AgentFileReference>, onOpen: (AgentFileReference) -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalMediaDragContext.current
+    val server = context.server
+    val segments = agentFileSegments(files, inlineAudioEnabled = server != null)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(TranscriptMetrics.clustered)) {
+        for (segment in segments) {
+            when (segment) {
+                is AgentFileSegment.Audio -> if (server != null) InlineAudioCard(segment.file, server, context.directory, onOpen)
+                is AgentFileSegment.Strip -> AgentFileStrip(segment.files, onOpen)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AgentFileStrip(files: List<AgentFileReference>, onOpen: (AgentFileReference) -> Unit) {
     val shape = RoundedCornerShape(TranscriptMetrics.cardCornerRadius)
     val listState = rememberLazyListState()
     LazyRow(
-        modifier.fillMaxWidth().drawerPanHorizontalScroller({ listState.canScrollBackward }, { listState.canScrollForward }),
+        Modifier.fillMaxWidth().drawerPanHorizontalScroller({ listState.canScrollBackward }, { listState.canScrollForward }),
         state = listState,
         horizontalArrangement = Arrangement.spacedBy(TranscriptMetrics.clustered),
     ) {

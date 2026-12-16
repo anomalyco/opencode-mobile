@@ -107,6 +107,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">%1$s විවෘත කරන්න</string>
+    <string name="media_inline_audio_error">ශ්‍රව්‍ය වාදනය කිරීමට නොහැකි විය</string>
+    <string name="media_inline_audio_format">ශ්‍රව්‍ය</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">සැසිය වෙත ආපසු</string>

@@ -107,6 +107,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">%1$s — გახსნა</string>
+    <string name="media_inline_audio_error">აუდიოს დაკვრა ვერ მოხერხდა</string>
+    <string name="media_inline_audio_format">აუდიო</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">სესიაზე დაბრუნება</string>
