@@ -851,7 +851,7 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
         const val transcriptMemoryLimit = 8
 
         /** How long the app stays in the background before coming back opens a new session instead of the last one viewed. */
-        val newSessionAfterAway: java.time.Duration = java.time.Duration.ofMinutes(30)
+        val newSessionAfterAway: java.time.Duration = java.time.Duration.ofMinutes(60)
 
         /** Bound of [State.dirtyCachedTranscriptIDs]. */
         const val dirtyCachedTranscriptLimit = 16
