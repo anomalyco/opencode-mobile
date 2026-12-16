@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">Kurzbefehl für Hintergrundanrufe</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode-Sitzungsdelegator</string>
     <string name="core_experiment_share_screen_with_agents_title">Bildschirm mit Agenten teilen</string>
+    <string name="core_experiment_voice_call_memory_title">Anrufgedächtnis</string>
     <string name="core_experiment_inbox_sidebar_title">Posteingang-Seitenleiste</string>
     <string name="core_experiment_session_list_title">Sitzungslistenoptionen</string>
     <string name="core_experiment_session_live_activity_title">Live-Updates zur Sitzung</string>

@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">Ярлик фонового дзвінка</string>
     <string name="core_experiment_voice_session_delegator_title">Делегування сесій OpenCode</string>
     <string name="core_experiment_share_screen_with_agents_title">Показувати екран агентам</string>
+    <string name="core_experiment_voice_call_memory_title">Пам’ять дзвінків</string>
     <string name="core_experiment_inbox_sidebar_title">Бічна панель вхідних</string>
     <string name="core_experiment_session_list_title">Параметри списку сесій</string>
     <string name="core_experiment_session_live_activity_title">Оновлення сесії наживо</string>

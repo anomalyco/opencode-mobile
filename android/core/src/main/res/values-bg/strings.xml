@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">Пряк път за фоново обаждане</string>
     <string name="core_experiment_voice_session_delegator_title">Възлагане на сесии в OpenCode</string>
     <string name="core_experiment_share_screen_with_agents_title">Споделяне на екрана с агенти</string>
+    <string name="core_experiment_voice_call_memory_title">Памет за обажданията</string>
     <string name="core_experiment_inbox_sidebar_title">Странична лента за входящи</string>
     <string name="core_experiment_session_list_title">Опции за списъка със сесии</string>
     <string name="core_experiment_session_live_activity_title">Актуализации на сесията на живо</string>

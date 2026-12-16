@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">Συντόμευση κλήσης στο παρασκήνιο</string>
     <string name="core_experiment_voice_session_delegator_title">Ανάθεση συνεδριών OpenCode</string>
     <string name="core_experiment_share_screen_with_agents_title">Κοινοποίηση οθόνης σε πράκτορες</string>
+    <string name="core_experiment_voice_call_memory_title">Μνήμη κλήσεων</string>
     <string name="core_experiment_inbox_sidebar_title">Πλαϊνή στήλη εισερχομένων</string>
     <string name="core_experiment_session_list_title">Επιλογές λίστας συνεδριών</string>
     <string name="core_experiment_session_live_activity_title">Ζωντανές ενημερώσεις συνεδρίας</string>

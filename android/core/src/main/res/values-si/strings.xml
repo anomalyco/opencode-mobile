@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">පසුබිම් ඇමතුම් කෙටිමඟ</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode සැසි පවරන්නා</string>
     <string name="core_experiment_share_screen_with_agents_title">නියෝජිතයන් සමඟ තිරය බෙදාගන්න</string>
+    <string name="core_experiment_voice_call_memory_title">ඇමතුම් මතකය</string>
     <string name="core_experiment_inbox_sidebar_title">එන ලිපි පැති පැනලය</string>
     <string name="core_experiment_session_list_title">සැසි ලැයිස්තු විකල්ප</string>
     <string name="core_experiment_session_live_activity_title">සැසියේ සජීවී යාවත්කාලීන</string>

@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">Snelkoppeling voor achtergrondoproep</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode-sessiedelegatie</string>
     <string name="core_experiment_share_screen_with_agents_title">Scherm delen met agenten</string>
+    <string name="core_experiment_voice_call_memory_title">Oproepgeheugen</string>
     <string name="core_experiment_inbox_sidebar_title">Inbox in zijbalk</string>
     <string name="core_experiment_session_list_title">Sessielijstopties</string>
     <string name="core_experiment_session_live_activity_title">Live sessie-updates</string>

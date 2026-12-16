@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">बैकग्राउंड कॉल शॉर्टकट</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode सेशन डेलीगेटर</string>
     <string name="core_experiment_share_screen_with_agents_title">एजेंट के साथ स्क्रीन शेयर करें</string>
+    <string name="core_experiment_voice_call_memory_title">कॉल मेमोरी</string>
     <string name="core_experiment_inbox_sidebar_title">इनबॉक्स साइडबार</string>
     <string name="core_experiment_session_list_title">सेशन सूची के विकल्प</string>
     <string name="core_experiment_session_live_activity_title">सेशन के लाइव अपडेट</string>

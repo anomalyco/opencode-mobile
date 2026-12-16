@@ -563,11 +563,13 @@ data class VoiceTranscriptRecord(
     val tail: List<String>,
     /** Everything said on this phone about this session, newest last, bounded. */
     val log: List<String>,
+    /** The session's title when last called, kept only with Call Memory on. */
+    val title: String? = null,
 ) {
     /** The updated record. */
-    fun appending(tail: List<String>, log: List<String>, endedAt: Instant): VoiceTranscriptRecord {
+    fun appending(tail: List<String>, log: List<String>, endedAt: Instant, title: String? = null): VoiceTranscriptRecord {
         val combined = this.log + log
-        return VoiceTranscriptRecord(endedAt, continuityLines(tail), combined.takeLast(maxLogLines))
+        return VoiceTranscriptRecord(endedAt, continuityLines(tail), combined.takeLast(maxLogLines), title ?: this.title)
     }
 
     companion object {
@@ -627,6 +629,8 @@ object VoiceInstructions {
         val userSeesScreen: Boolean = false,
         /** The built-in delegator can record the user saying they're looking (`set_user_looking`). */
         val recordsLooking: Boolean = false,
+        /** Call Memory: what the call knows of earlier calls, in place of [previousTail]; null with the experiment off. */
+        val memory: VoiceCallMemory.Recall? = null,
     )
 
     val delegateTool = RealtimeFunctionTool(
@@ -931,7 +935,9 @@ $personalMessagesSection
                 context.recentMessages.joinToString("\n")
         }
 
-        if (context.previousTail.isNotEmpty()) {
+        if (context.memory != null) {
+            sections += VoiceCallMemory.section(context.memory, managesSessions = context.managesSessions)
+        } else if (context.previousTail.isNotEmpty()) {
             // Whole seconds, UTC.
             val ended = context.previousEndedAt?.truncatedTo(ChronoUnit.SECONDS)?.toString() ?: "earlier"
             sections += "# Previous Voice Call\n\n" +

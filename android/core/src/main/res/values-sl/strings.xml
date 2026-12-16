@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">Bližnjica za klic v ozadju</string>
     <string name="core_experiment_voice_session_delegator_title">Predajanje sej OpenCode</string>
     <string name="core_experiment_share_screen_with_agents_title">Deli zaslon z agenti</string>
+    <string name="core_experiment_voice_call_memory_title">Spomin klicev</string>
     <string name="core_experiment_inbox_sidebar_title">Stranska vrstica nabiralnika</string>
     <string name="core_experiment_session_list_title">Možnosti seznama sej</string>
     <string name="core_experiment_session_live_activity_title">Sprotne posodobitve sej</string>

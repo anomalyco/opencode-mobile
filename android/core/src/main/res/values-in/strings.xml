@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">Pintasan panggilan latar belakang</string>
     <string name="core_experiment_voice_session_delegator_title">Pendelegasi sesi OpenCode</string>
     <string name="core_experiment_share_screen_with_agents_title">Bagikan layar dengan agen</string>
+    <string name="core_experiment_voice_call_memory_title">Memori panggilan</string>
     <string name="core_experiment_inbox_sidebar_title">Panel samping kotak masuk</string>
     <string name="core_experiment_session_list_title">Opsi daftar sesi</string>
     <string name="core_experiment_session_live_activity_title">Pembaruan sesi langsung</string>

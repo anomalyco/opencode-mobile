@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">Snarvei til bakgrunnssamtale</string>
     <string name="core_experiment_voice_session_delegator_title">Sesjonsdelegering i OpenCode</string>
     <string name="core_experiment_share_screen_with_agents_title">Del skjerm med agenter</string>
+    <string name="core_experiment_voice_call_memory_title">Samtaleminne</string>
     <string name="core_experiment_inbox_sidebar_title">Sidepanel for innboks</string>
     <string name="core_experiment_session_list_title">Alternativer for sesjonsliste</string>
     <string name="core_experiment_session_live_activity_title">Sesjonsoppdateringer i sanntid</string>

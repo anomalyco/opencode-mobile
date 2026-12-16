@@ -59,6 +59,7 @@ enum class ExperimentalFeature(
         // Sends a picture of the app to the agent.
         joinsAll = false,
     ),
+    voiceCallMemory("voice-call-memory", R.string.core_experiment_voice_call_memory_title, ExperimentalGroup.calls, "clock.arrow.circlepath"),
 
     // Drawer
     inboxSidebar("inbox-sidebar", R.string.core_experiment_inbox_sidebar_title, ExperimentalGroup.drawer, "tray"),

@@ -2,6 +2,8 @@ package ai.opencode.feature.voice
 
 import ai.opencode.core.dependencies.DependencyKey
 import ai.opencode.core.dependencies.dependency
+import ai.opencode.core.sharing.ExperimentalFeature
+import ai.opencode.core.sharing.ExperimentalFeatures
 import ai.opencode.core.tuning.DeveloperMode
 import ai.opencode.server.OpenCodeClientError
 import ai.opencode.server.OpenCodeTransport
@@ -236,7 +238,18 @@ The voice agent has already acknowledged the request out loud, so lead with the 
                 "variant" to prop("type" to s("string"), "description" to s("One of the model's variants from list_models; omit to keep the current one")),
                 "session_id" to stringProperty,
             ), required = listOf("model")),
-        ) + (if (DeveloperMode.isEnabled) developerTools else emptyList())
+        ) + (if (DeveloperMode.isEnabled) developerTools else emptyList()) + (if (callMemoryEnabled) callMemoryTools else emptyList())
+
+    /** Call Memory (experimental): only then is `recall_calls` in the schema. */
+    val callMemoryEnabled: Boolean get() = dependency(ExperimentalFeatures)(ExperimentalFeature.voiceCallMemory)
+
+    val callMemoryTools: List<JsonObject>
+        get() = listOf(
+            function("recall_calls", "Search what was said on the user's earlier voice calls, kept on this phone, across every session on this server. Use it when the user refers to an earlier call (\"what we talked about yesterday\", \"that idea from before\") or to a topic or session you can't place. Returns matching lines, best first, each with its session, when that session's last call ended, and the lines around it. A line starting \"assistant:\" is what the voice agent said then, not a verified result.", linkedMapOf(
+                "query" to prop("type" to s("string"), "description" to s("A few key words from what the user remembers (names, topics), not a whole sentence")),
+                "limit" to prop("type" to s("integer"), "description" to s("Max lines, default 8")),
+            ), required = listOf("query")),
+        )
 
     /** Tools only Developer Mode offers: never in the schema otherwise. */
     val developerTools: List<JsonObject>

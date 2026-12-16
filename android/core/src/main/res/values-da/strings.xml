@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">Genvej til baggrundsopkald</string>
     <string name="core_experiment_voice_session_delegator_title">Delegering af OpenCode-sessioner</string>
     <string name="core_experiment_share_screen_with_agents_title">Del skærm med agenter</string>
+    <string name="core_experiment_voice_call_memory_title">Opkaldshukommelse</string>
     <string name="core_experiment_inbox_sidebar_title">Sidepanel med indbakke</string>
     <string name="core_experiment_session_list_title">Muligheder for sessionslisten</string>
     <string name="core_experiment_session_live_activity_title">Liveopdateringer fra sessioner</string>
