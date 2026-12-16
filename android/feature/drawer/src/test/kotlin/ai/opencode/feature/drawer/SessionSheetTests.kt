@@ -1,6 +1,7 @@
 package ai.opencode.feature.drawer
 
 import ai.opencode.core.dependencies.Clock
+import ai.opencode.core.dependencies.DateClient
 import ai.opencode.core.dependencies.ImmediateClock
 import ai.opencode.core.store.TestStore
 import ai.opencode.core.testing.TestIsolationRule
@@ -67,5 +68,29 @@ class SessionSheetTests {
         assertEquals(listOf(forked.id), deleted.toList())
         assertEquals(listOf(open.id), store.state.sessions.map { it.id })
         assertEquals(true, store.state.sessionDetail?.isDraft)
+    }
+
+    @Test
+    fun archiveFromTheSheetArchivesThroughTheDrawerAndKeepsTheSessionOpen() = runTest {
+        val open = session()
+        var state = HomeFeature.State(server, OpenCodeHomeSnapshot(projects = emptyList(), sessions = listOf(open), activeSessionIDs = emptySet()))
+        state = state.copy(sessionDetail = SessionFeature.State.session(server = server, session = open, cachedItems = emptyList()))
+        val archived = Collections.synchronizedList(mutableListOf<String>())
+        val store = TestStore(state, HomeFeature(), backgroundScope) {
+            this[Clock] = ImmediateClock()
+            this[DateClient] = DateClient.constant(Instant.ofEpochSecond(200))
+            this[OpenCodeClient] = OpenCodeClient.testValue.copy(
+                viewSession = { _, _, _ -> },
+                archiveSession = { _, id -> archived += id },
+            )
+        }
+        store.exhaustive = false
+
+        store.send(delegate(SessionFeature.Delegate.ArchiveSession(open.id)))
+        store.receive({ it is HomeFeature.Action.InboxSidebar }, "archiveTapped")
+        store.receive({ it is HomeFeature.Action.InboxSidebar }, "archiveResponse")
+        assertEquals(listOf(open.id), archived.toList())
+        assertTrue(store.state.sessions.first { it.id == open.id }.archivedMilliseconds != null)
+        assertEquals(open.id, store.state.sessionDetail?.session?.id)
     }
 }
