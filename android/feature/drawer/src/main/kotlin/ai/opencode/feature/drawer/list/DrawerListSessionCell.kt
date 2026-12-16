@@ -107,6 +107,7 @@ class DrawerListRowActions(
     val dismantled: () -> Unit,
     val lifted: (String?) -> Unit,
     val togglePin: () -> Unit,
+    val rename: () -> Unit,
     val toggleRead: () -> Unit,
     val toggleMute: () -> Unit,
     val toggleHidden: () -> Unit,
@@ -157,6 +158,7 @@ fun DrawerListSessionCell(
     val pinLabel = if (row.isPinnedSection) stringResource(R.string.drawer_unpin) else stringResource(R.string.drawer_pin)
     val readLabel = if (row.unread) stringResource(R.string.drawer_mark_as_read) else stringResource(R.string.drawer_mark_as_unread)
     val muteLabel = if (row.muted) stringResource(R.string.drawer_unmute) else stringResource(R.string.drawer_mute)
+    val renameLabel = stringResource(CoreR.string.common_rename)
     val hideLabel = if (row.hidden) stringResource(R.string.drawer_unhide) else stringResource(R.string.drawer_hide)
     val deleteLabel = stringResource(CoreR.string.common_delete)
     val moveUpLabel = stringResource(R.string.drawer_move_up)
@@ -357,6 +359,7 @@ fun DrawerListSessionCell(
                     customActions = buildList {
                         if (row.unsent == null && !row.remote) {
                             add(CustomAccessibilityAction(pinLabel) { currentActions.togglePin(); true })
+                            add(CustomAccessibilityAction(renameLabel) { currentActions.rename(); true })
                             add(CustomAccessibilityAction(readLabel) { currentActions.toggleRead(); true })
                             add(CustomAccessibilityAction(muteLabel) { currentActions.toggleMute(); true })
                             add(CustomAccessibilityAction(hideLabel) { currentActions.toggleHidden(); true })
