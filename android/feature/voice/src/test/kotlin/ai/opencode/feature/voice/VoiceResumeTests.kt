@@ -846,4 +846,17 @@ class VoiceResumeFeatureTests {
         state = state.copy(isReconnecting = true)
         assertEquals("Reconnecting…", state.statusText)
     }
+
+    /** Only a reconnecting call has the pill; connecting stays the orb's and a lost call keeps its card. */
+    @Test fun thePillShowsOnlyWhileReconnecting() = voiceTest { h ->
+        fun call(phase: State.Phase, reconnecting: Boolean = false) =
+            h.state { State(server, session) }.withPhase(phase).copy(isReconnecting = reconnecting)
+        assertTrue(call(State.Phase.Live, reconnecting = true).showsReconnecting)
+        assertTrue(call(State.Phase.EndingAfterGoodbye(spoken = false), reconnecting = true).showsReconnecting)
+        assertFalse(call(State.Phase.Live).showsReconnecting)
+        assertFalse(call(State.Phase.Connecting).showsReconnecting)
+        assertFalse(call(State.Phase.Dropped).showsReconnecting)
+        assertFalse(call(State.Phase.Ended).showsReconnecting)
+        assertFalse(call(State.Phase.Failed("No key")).showsReconnecting)
+    }
 }
