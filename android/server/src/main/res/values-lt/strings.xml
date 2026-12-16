@@ -226,8 +226,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">Išjungta</string>
+    <string name="server_model_variant_minimal">Minimalus</string>
+    <string name="server_model_variant_low">Žemas</string>
+    <string name="server_model_variant_medium">Vidutinis</string>
+    <string name="server_model_variant_high">Aukštas</string>
     <string name="server_model_variant_extra_high">Ypač aukštas</string>
     <string name="server_model_variant_max">Maksimalus</string>
+    <string name="server_model_variant_ultra">Itin aukštas</string>
+    <string name="server_model_variant_thinking">Mąstymas</string>
     <string name="server_delivery_steering">Nukreipimas</string>
     <string name="server_delivery_queued">Eilėje</string>
 </resources>

@@ -200,8 +200,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">Անջատված</string>
+    <string name="server_model_variant_minimal">Նվազագույն</string>
+    <string name="server_model_variant_low">Ցածր</string>
+    <string name="server_model_variant_medium">Միջին</string>
+    <string name="server_model_variant_high">Բարձր</string>
     <string name="server_model_variant_extra_high">Շատ բարձր</string>
     <string name="server_model_variant_max">Առավելագույն</string>
+    <string name="server_model_variant_ultra">Գերբարձր</string>
+    <string name="server_model_variant_thinking">Մտածում</string>
     <string name="server_delivery_steering">Ուղղորդում</string>
     <string name="server_delivery_queued">Հերթում</string>
 </resources>

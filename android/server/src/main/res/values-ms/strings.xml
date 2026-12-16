@@ -187,8 +187,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">Dimatikan</string>
+    <string name="server_model_variant_minimal">Minimal</string>
+    <string name="server_model_variant_low">Rendah</string>
+    <string name="server_model_variant_medium">Sederhana</string>
+    <string name="server_model_variant_high">Tinggi</string>
     <string name="server_model_variant_extra_high">Sangat tinggi</string>
     <string name="server_model_variant_max">Maksimum</string>
+    <string name="server_model_variant_ultra">Ultra</string>
+    <string name="server_model_variant_thinking">Berfikir</string>
     <string name="server_delivery_steering">Mengarah</string>
     <string name="server_delivery_queued">Dalam giliran</string>
 </resources>

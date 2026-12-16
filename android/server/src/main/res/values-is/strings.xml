@@ -200,8 +200,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">Slökkt</string>
+    <string name="server_model_variant_minimal">Lágmarks</string>
+    <string name="server_model_variant_low">Lágt</string>
+    <string name="server_model_variant_medium">Miðlungs</string>
+    <string name="server_model_variant_high">Hátt</string>
     <string name="server_model_variant_extra_high">Sérlega hátt</string>
     <string name="server_model_variant_max">Hámark</string>
+    <string name="server_model_variant_ultra">Ofurhátt</string>
+    <string name="server_model_variant_thinking">Hugsun</string>
     <string name="server_delivery_steering">Stýring</string>
     <string name="server_delivery_queued">Í biðröð</string>
 </resources>

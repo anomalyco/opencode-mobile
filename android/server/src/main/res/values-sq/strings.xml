@@ -200,8 +200,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">Çaktivizuar</string>
+    <string name="server_model_variant_minimal">Minimal</string>
+    <string name="server_model_variant_low">I ulët</string>
+    <string name="server_model_variant_medium">Mesatar</string>
+    <string name="server_model_variant_high">I lartë</string>
     <string name="server_model_variant_extra_high">Tepër i lartë</string>
     <string name="server_model_variant_max">Maksimal</string>
+    <string name="server_model_variant_ultra">Ultra</string>
+    <string name="server_model_variant_thinking">Të menduarit</string>
     <string name="server_delivery_steering">Udhëzim</string>
     <string name="server_delivery_queued">Në radhë</string>
 </resources>

@@ -226,8 +226,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">Vypnuté</string>
+    <string name="server_model_variant_minimal">Minimálne</string>
+    <string name="server_model_variant_low">Nízke</string>
+    <string name="server_model_variant_medium">Stredné</string>
+    <string name="server_model_variant_high">Vysoké</string>
     <string name="server_model_variant_extra_high">Mimoriadne vysoké</string>
     <string name="server_model_variant_max">Maximum</string>
+    <string name="server_model_variant_ultra">Ultra</string>
+    <string name="server_model_variant_thinking">Premýšľanie</string>
     <string name="server_delivery_steering">Usmerňovanie</string>
     <string name="server_delivery_queued">Zaradené do fronty</string>
 </resources>

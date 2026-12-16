@@ -200,8 +200,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">Исклучено</string>
+    <string name="server_model_variant_minimal">Минимално</string>
+    <string name="server_model_variant_low">Ниско</string>
+    <string name="server_model_variant_medium">Средно</string>
+    <string name="server_model_variant_high">Високо</string>
     <string name="server_model_variant_extra_high">Многу високо</string>
     <string name="server_model_variant_max">Максимално</string>
+    <string name="server_model_variant_ultra">Ултра</string>
+    <string name="server_model_variant_thinking">Размислување</string>
     <string name="server_delivery_steering">Насочување</string>
     <string name="server_delivery_queued">Во редица</string>
 </resources>

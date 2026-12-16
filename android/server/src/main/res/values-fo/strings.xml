@@ -200,8 +200,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">Sløkt</string>
+    <string name="server_model_variant_minimal">Minimalt</string>
+    <string name="server_model_variant_low">Lágt</string>
+    <string name="server_model_variant_medium">Miðal</string>
+    <string name="server_model_variant_high">Høgt</string>
     <string name="server_model_variant_extra_high">Eyka høgt</string>
     <string name="server_model_variant_max">Mest</string>
+    <string name="server_model_variant_ultra">Ultra</string>
+    <string name="server_model_variant_thinking">Hugsan</string>
     <string name="server_delivery_steering">Stýring</string>
     <string name="server_delivery_queued">Bíðirøð</string>
 </resources>

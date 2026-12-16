@@ -200,8 +200,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">Kapalı</string>
+    <string name="server_model_variant_minimal">Minimal</string>
+    <string name="server_model_variant_low">Düşük</string>
+    <string name="server_model_variant_medium">Orta</string>
+    <string name="server_model_variant_high">Yüksek</string>
     <string name="server_model_variant_extra_high">Çok yüksek</string>
     <string name="server_model_variant_max">En yüksek</string>
+    <string name="server_model_variant_ultra">Ultra</string>
+    <string name="server_model_variant_thinking">Düşünme</string>
     <string name="server_delivery_steering">Yönlendirme</string>
     <string name="server_delivery_queued">Sırada</string>
 </resources>

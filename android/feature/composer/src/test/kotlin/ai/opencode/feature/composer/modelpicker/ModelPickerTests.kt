@@ -147,7 +147,16 @@ class ModelPickerTests {
         assertEquals("max", scale.stepped(from = "max", by = 1))
         assertNull(scale.stepped(from = null, by = -1))
         assertEquals("Default", ModelLevelScale.label(null))
+        assertEquals("Off", ModelLevelScale.label("none"))
+        assertEquals("Minimal", ModelLevelScale.label("minimal"))
+        assertEquals("Low", ModelLevelScale.label("low"))
+        assertEquals("Medium", ModelLevelScale.label("medium"))
+        assertEquals("High", ModelLevelScale.label("high"))
         assertEquals("Extra High", ModelLevelScale.label("xhigh"))
+        assertEquals("Max", ModelLevelScale.label("max"))
+        assertEquals("Ultra", ModelLevelScale.label("ultra"))
+        assertEquals("Thinking", ModelLevelScale.label("thinking"))
+        assertEquals("Think", ModelLevelScale.label("think"))
     }
 
     @Test fun scrubbingStepsOneLevelPerThirtyPointsFromWhereTheHoldBegan() {

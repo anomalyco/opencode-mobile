@@ -200,8 +200,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">Fra</string>
+    <string name="server_model_variant_minimal">Minimalt</string>
+    <string name="server_model_variant_low">Lavt</string>
+    <string name="server_model_variant_medium">Mellem</string>
+    <string name="server_model_variant_high">Højt</string>
     <string name="server_model_variant_extra_high">Ekstra høj</string>
     <string name="server_model_variant_max">Maks.</string>
+    <string name="server_model_variant_ultra">Ultra</string>
+    <string name="server_model_variant_thinking">Tænkning</string>
     <string name="server_delivery_steering">Styring</string>
     <string name="server_delivery_queued">I kø</string>
 </resources>

@@ -226,8 +226,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">Izklopljeno</string>
+    <string name="server_model_variant_minimal">Minimalno</string>
+    <string name="server_model_variant_low">Nizko</string>
+    <string name="server_model_variant_medium">Srednje</string>
+    <string name="server_model_variant_high">Visoko</string>
     <string name="server_model_variant_extra_high">Izjemno visoko</string>
     <string name="server_model_variant_max">Največ</string>
+    <string name="server_model_variant_ultra">Ultra</string>
+    <string name="server_model_variant_thinking">Razmišljanje</string>
     <string name="server_delivery_steering">Usmerjanje</string>
     <string name="server_delivery_queued">V čakalni vrsti</string>
 </resources>

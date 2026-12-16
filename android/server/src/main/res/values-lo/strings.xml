@@ -187,8 +187,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">ປິດ</string>
+    <string name="server_model_variant_minimal">ໜ້ອຍສຸດ</string>
+    <string name="server_model_variant_low">ຕ່ຳ</string>
+    <string name="server_model_variant_medium">ປານກາງ</string>
+    <string name="server_model_variant_high">ສູງ</string>
     <string name="server_model_variant_extra_high">ສູງພິເສດ</string>
     <string name="server_model_variant_max">ສູງສຸດ</string>
+    <string name="server_model_variant_ultra">ອັນຕຣາ</string>
+    <string name="server_model_variant_thinking">ຄິດ</string>
     <string name="server_delivery_steering">ປັບທິດທາງ</string>
     <string name="server_delivery_queued">ຄິວ</string>
 </resources>

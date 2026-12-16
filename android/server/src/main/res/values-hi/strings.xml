@@ -200,8 +200,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">बंद</string>
+    <string name="server_model_variant_minimal">न्यूनतम</string>
+    <string name="server_model_variant_low">कम</string>
+    <string name="server_model_variant_medium">मध्यम</string>
+    <string name="server_model_variant_high">उच्च</string>
     <string name="server_model_variant_extra_high">बहुत उच्च</string>
     <string name="server_model_variant_max">अधिकतम</string>
+    <string name="server_model_variant_ultra">अल्ट्रा</string>
+    <string name="server_model_variant_thinking">सोचना</string>
     <string name="server_delivery_steering">दिशा देना</string>
     <string name="server_delivery_queued">कतारबद्ध</string>
 </resources>

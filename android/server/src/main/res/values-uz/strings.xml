@@ -200,8 +200,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">O‘chirilgan</string>
+    <string name="server_model_variant_minimal">Minimal</string>
+    <string name="server_model_variant_low">Past</string>
+    <string name="server_model_variant_medium">O‘rtacha</string>
+    <string name="server_model_variant_high">Yuqori</string>
     <string name="server_model_variant_extra_high">Juda yuqori</string>
     <string name="server_model_variant_max">Maksimal</string>
+    <string name="server_model_variant_ultra">Ultra</string>
+    <string name="server_model_variant_thinking">Fikrlash</string>
     <string name="server_delivery_steering">Yo‘naltirish</string>
     <string name="server_delivery_queued">Navbatda</string>
 </resources>

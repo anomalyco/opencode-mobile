@@ -187,8 +187,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">ပိတ်</string>
+    <string name="server_model_variant_minimal">အနည်းဆုံး</string>
+    <string name="server_model_variant_low">နိမ့်</string>
+    <string name="server_model_variant_medium">အလယ်အလတ်</string>
+    <string name="server_model_variant_high">မြင့်</string>
     <string name="server_model_variant_extra_high">အလွန်မြင့်</string>
     <string name="server_model_variant_max">အမြင့်ဆုံး</string>
+    <string name="server_model_variant_ultra">အထူးမြင့်</string>
+    <string name="server_model_variant_thinking">စဉ်းစားမှု</string>
     <string name="server_delivery_steering">လမ်းညွှန်ခြင်း</string>
     <string name="server_delivery_queued">တန်းစီထားသည်။</string>
 </resources>

@@ -213,8 +213,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">Izslēgts</string>
+    <string name="server_model_variant_minimal">Minimāls</string>
+    <string name="server_model_variant_low">Zems</string>
+    <string name="server_model_variant_medium">Vidējs</string>
+    <string name="server_model_variant_high">Augsts</string>
     <string name="server_model_variant_extra_high">Īpaši augsts</string>
     <string name="server_model_variant_max">Maksimāls</string>
+    <string name="server_model_variant_ultra">Ultra</string>
+    <string name="server_model_variant_thinking">Domāšana</string>
     <string name="server_delivery_steering">Virzīšana</string>
     <string name="server_delivery_queued">Rindā</string>
 </resources>

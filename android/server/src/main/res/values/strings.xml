@@ -200,8 +200,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">Off</string>
+    <string name="server_model_variant_minimal">Minimal</string>
+    <string name="server_model_variant_low">Low</string>
+    <string name="server_model_variant_medium">Medium</string>
+    <string name="server_model_variant_high">High</string>
     <string name="server_model_variant_extra_high">Extra High</string>
     <string name="server_model_variant_max">Max</string>
+    <string name="server_model_variant_ultra">Ultra</string>
+    <string name="server_model_variant_thinking">Thinking</string>
     <string name="server_delivery_steering">Steering</string>
     <string name="server_delivery_queued">Queued</string>
 </resources>

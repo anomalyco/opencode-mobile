@@ -213,8 +213,14 @@
 
     <!-- Models.kt -->
     <string name="server_model_variant_off">Desactivado</string>
+    <string name="server_model_variant_minimal">Mínimo</string>
+    <string name="server_model_variant_low">Bajo</string>
+    <string name="server_model_variant_medium">Medio</string>
+    <string name="server_model_variant_high">Alto</string>
     <string name="server_model_variant_extra_high">Muy alto</string>
     <string name="server_model_variant_max">Máximo</string>
+    <string name="server_model_variant_ultra">Ultra</string>
+    <string name="server_model_variant_thinking">Razonamiento</string>
     <string name="server_delivery_steering">Orientación</string>
     <string name="server_delivery_queued">En cola</string>
 </resources>
