@@ -147,6 +147,7 @@ private fun SettingsPageContent(store: SettingsStore, page: SettingsPage) {
         is SettingsPage.CallReplay -> CallReplayView(store, page.log)
         SettingsPage.Notifications -> NotificationSettingsView(store)
         SettingsPage.WhatsNew -> WhatsNewListPage(store)
+        SettingsPage.ControlsAndShortcuts -> ControlsAndShortcutsView(store)
         is SettingsPage.WhatsNewDetail -> WhatsNewDetailPage(store, page.entryID)
         SettingsPage.WhatsNewSmallerChanges -> WhatsNewSmallerListPage(store)
         SettingsPage.ServerDetails -> ServerDetailsPage(store)
@@ -297,6 +298,10 @@ private fun SettingsRootPage(store: SettingsStore) {
             }
             settingsSection(key = "whats-new") {
                 SettingsRow(stringResource(R.string.settings_whats_new_title), "sparkles", SettingsTint.Orange, modifier = returnFocus.on(SettingsPage.WhatsNew)) { push(SettingsPage.WhatsNew) }
+                SettingsDivider(inset = true)
+                SettingsRow(stringResource(R.string.settings_controls_title), "switch.2", SettingsTint.Gray, modifier = returnFocus.on(SettingsPage.ControlsAndShortcuts)) {
+                    push(SettingsPage.ControlsAndShortcuts)
+                }
             }
             settingsSection(
                 key = "experimental",

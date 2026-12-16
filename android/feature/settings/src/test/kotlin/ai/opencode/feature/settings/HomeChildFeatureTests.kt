@@ -44,4 +44,19 @@ class HomeChildFeatureTests {
         assertEquals(ServerVoiceModelsAnswer.Listed(listOf(gptLive)), shared.get(VoiceSharedKeys.voiceModelsByServer)[server.persistenceID])
         store.finish()
     }
+
+    /** Settings › Controls & Shortcuts asks Android to add the tile or widget that was tapped. */
+    @Test fun controlsAndShortcutsAddsTheTappedTileAndWidget() = runTest {
+        val added = Locked(listOf<String>())
+        val store = TestStore(HomeSettingsFeature.State(server = server), HomeSettingsFeature(), this) {
+            this[ControlsAndShortcutsClient] = ControlsAndShortcutsClient(
+                addTile = { tile -> added.update { it + "tile.${tile.name}" } },
+                addWidget = { widget -> added.update { it + "widget.${widget.name}" } },
+            )
+        }
+        store.send(HomeSettingsFeature.Action.AddTileTapped(ControlTile.StartCall))
+        store.send(HomeSettingsFeature.Action.AddWidgetTapped(HomeWidget.NeedsYou))
+        store.finish()
+        assertEquals(listOf("tile.StartCall", "widget.NeedsYou"), added.value)
+    }
 }
