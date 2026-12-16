@@ -23,6 +23,7 @@
     <string name="drawer_delete_session_message">Relácia sa odstráni zo servera pre všetkých klientov.</string>
     <string name="drawer_new_session">Nová relácia</string>
     <string name="drawer_start_voice_call_description">Začať hlasový hovor</string>
+    <string name="drawer_show_call_description">Zobraziť hovor</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Archivované</string>

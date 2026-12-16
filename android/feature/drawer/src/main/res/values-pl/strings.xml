@@ -23,6 +23,7 @@
     <string name="drawer_delete_session_message">Sesja zostanie usunięta z serwera dla wszystkich klientów.</string>
     <string name="drawer_new_session">Nowa sesja</string>
     <string name="drawer_start_voice_call_description">Rozpocznij rozmowę głosową</string>
+    <string name="drawer_show_call_description">Pokaż rozmowę</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Zarchiwizowane</string>

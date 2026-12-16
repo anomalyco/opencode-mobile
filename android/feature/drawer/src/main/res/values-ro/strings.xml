@@ -22,6 +22,7 @@
     <string name="drawer_delete_session_message">Sesiunea va fi ștearsă de pe server pentru toți clienții.</string>
     <string name="drawer_new_session">Sesiune nouă</string>
     <string name="drawer_start_voice_call_description">Pornește un apel vocal</string>
+    <string name="drawer_show_call_description">Arată apelul</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Arhivate</string>

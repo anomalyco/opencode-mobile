@@ -20,6 +20,7 @@
     <string name="drawer_delete_session_message">서버에서 세션이 삭제되어 모든 클라이언트에서 사라져요.</string>
     <string name="drawer_new_session">새 세션</string>
     <string name="drawer_start_voice_call_description">음성 통화 시작</string>
+    <string name="drawer_show_call_description">통화 보기</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">보관됨</string>

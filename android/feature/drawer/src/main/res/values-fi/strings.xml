@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">Istunto poistetaan palvelimelta kaikilta asiakkailta.</string>
     <string name="drawer_new_session">Uusi istunto</string>
     <string name="drawer_start_voice_call_description">Aloita äänipuhelu</string>
+    <string name="drawer_show_call_description">Näytä puhelu</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Arkistoidut</string>

@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">This removes the session from the server for all clients.</string>
     <string name="drawer_new_session">New Session</string>
     <string name="drawer_start_voice_call_description">Start Voice Call</string>
+    <string name="drawer_show_call_description">Show Call</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Archived</string>

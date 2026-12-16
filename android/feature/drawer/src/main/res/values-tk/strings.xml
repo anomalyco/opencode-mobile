@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">Bu sessiýany ähli müşderiler üçin serwerden aýyrýar.</string>
     <string name="drawer_new_session">Täze sessiýa</string>
     <string name="drawer_start_voice_call_description">Sesli jaňy başlat</string>
+    <string name="drawer_show_call_description">Jaňy görkez</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Arhiwlenen</string>

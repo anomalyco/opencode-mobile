@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">Η συνεδρία θα αφαιρεθεί από τον διακομιστή για όλες τις εφαρμογές-πελάτες.</string>
     <string name="drawer_new_session">Νέα συνεδρία</string>
     <string name="drawer_start_voice_call_description">Έναρξη φωνητικής κλήσης</string>
+    <string name="drawer_show_call_description">Εμφάνιση κλήσης</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Αρχειοθετημένες</string>

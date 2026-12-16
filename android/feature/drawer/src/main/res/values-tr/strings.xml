@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">Bu işlem oturumu tüm istemciler için sunucudan kaldırır.</string>
     <string name="drawer_new_session">Yeni oturum</string>
     <string name="drawer_start_voice_call_description">Sesli arama başlat</string>
+    <string name="drawer_show_call_description">Aramayı göster</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Arşivlenenler</string>

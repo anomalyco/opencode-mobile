@@ -20,6 +20,7 @@
     <string name="drawer_delete_session_message">འདི་གིས་ལག་ལེན་པ་ཆ་མཉམ་གྱི་དོན་ལུ་ ལཱ་ཡུན་འདི་སར་བར་ལས་བཏོན་གཏངམ་ཨིན།</string>
     <string name="drawer_new_session">ལཱ་ཡུན་གསརཔ།</string>
     <string name="drawer_start_voice_call_description">སྐད་ཀྱི་འབོད་བརྡ་འགོ་བཙུགས།</string>
+    <string name="drawer_show_call_description">བོད་བརྡ་སྟོན།</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">གཏན་མཛོད་ནང་བཞག་ཡོདཔ།</string>

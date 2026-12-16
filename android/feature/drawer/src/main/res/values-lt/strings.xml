@@ -23,6 +23,7 @@
     <string name="drawer_delete_session_message">Seansas bus pašalintas iš serverio visoms kliento programoms.</string>
     <string name="drawer_new_session">Naujas seansas</string>
     <string name="drawer_start_voice_call_description">Pradėti balso skambutį</string>
+    <string name="drawer_show_call_description">Rodyti skambutį</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Suarchyvuoti</string>

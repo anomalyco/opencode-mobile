@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">Dette fjerner sesjonen fra serveren for alle klienter.</string>
     <string name="drawer_new_session">Ny sesjon</string>
     <string name="drawer_start_voice_call_description">Start talesamtale</string>
+    <string name="drawer_show_call_description">Vis samtale</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Arkivert</string>

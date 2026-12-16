@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">Ин сессияро аз сервер барои ҳамаи муштариён хориҷ мекунад.</string>
     <string name="drawer_new_session">Сеанси нав</string>
     <string name="drawer_start_voice_call_description">Занги овозиро оғоз кунед</string>
+    <string name="drawer_show_call_description">Зангро нишон диҳед</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Архившуда</string>

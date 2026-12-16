@@ -20,6 +20,7 @@
     <string name="drawer_delete_session_message">Phiên này sẽ bị xóa khỏi máy chủ trên mọi ứng dụng kết nối.</string>
     <string name="drawer_new_session">Phiên mới</string>
     <string name="drawer_start_voice_call_description">Bắt đầu cuộc gọi thoại</string>
+    <string name="drawer_show_call_description">Hiện cuộc gọi</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Đã lưu trữ</string>

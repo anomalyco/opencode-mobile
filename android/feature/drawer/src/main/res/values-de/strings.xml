@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">Die Sitzung wird für alle Clients vom Server entfernt.</string>
     <string name="drawer_new_session">Neue Sitzung</string>
     <string name="drawer_start_voice_call_description">Sprachanruf starten</string>
+    <string name="drawer_show_call_description">Anruf anzeigen</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Archiviert</string>

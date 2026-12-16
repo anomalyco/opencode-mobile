@@ -20,6 +20,7 @@
     <string name="drawer_delete_session_message">វានឹងលុបសម័យនេះចេញពីម៉ាស៊ីនមេសម្រាប់កម្មវិធីភ្ជាប់ទាំងអស់។</string>
     <string name="drawer_new_session">សម័យថ្មី។</string>
     <string name="drawer_start_voice_call_description">ចាប់ផ្តើមការហៅជាសំឡេង</string>
+    <string name="drawer_show_call_description">បង្ហាញការហៅ</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">បានដាក់ក្នុងបណ្ណសារ</string>

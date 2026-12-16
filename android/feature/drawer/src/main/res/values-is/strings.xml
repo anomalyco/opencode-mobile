@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">Þetta fjarlægir setuna af netþjóninum fyrir öll biðlaraforrit.</string>
     <string name="drawer_new_session">Ný seta</string>
     <string name="drawer_start_voice_call_description">Hefja símtal</string>
+    <string name="drawer_show_call_description">Sýna símtal</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Í skjalasafni</string>

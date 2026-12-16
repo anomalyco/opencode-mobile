@@ -23,6 +23,7 @@
     <string name="drawer_delete_session_message">S tem bo seja odstranjena s strežnika za vse odjemalce.</string>
     <string name="drawer_new_session">Nova seja</string>
     <string name="drawer_start_voice_call_description">Začni glasovni klic</string>
+    <string name="drawer_show_call_description">Pokaži klic</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Arhivirano</string>

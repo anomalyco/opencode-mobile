@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">यसले सबै क्लाइन्टका लागि सर्भरबाट यो सत्र हटाउँछ।</string>
     <string name="drawer_new_session">नयाँ सत्र</string>
     <string name="drawer_start_voice_call_description">भ्वाइस कल सुरु गर्नुहोस्</string>
+    <string name="drawer_show_call_description">कल देखाउनुहोस्</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">अभिलेखमा राखिएका</string>

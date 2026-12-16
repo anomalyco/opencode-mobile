@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">Dit verwijdert de sessie van de server voor alle clients.</string>
     <string name="drawer_new_session">Nieuwe sessie</string>
     <string name="drawer_start_voice_call_description">Spraakoproep starten</string>
+    <string name="drawer_show_call_description">Oproep tonen</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Gearchiveerd</string>

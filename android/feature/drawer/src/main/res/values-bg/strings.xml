@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">Сесията ще бъде премахната от сървъра за всички клиенти.</string>
     <string name="drawer_new_session">Нова сесия</string>
     <string name="drawer_start_voice_call_description">Започване на гласово обаждане</string>
+    <string name="drawer_show_call_description">Показване на обаждането</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Архивирани</string>

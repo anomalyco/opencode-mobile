@@ -20,6 +20,7 @@
     <string name="drawer_delete_session_message">此会话将从服务器删除，所有客户端都将无法访问。</string>
     <string name="drawer_new_session">新建会话</string>
     <string name="drawer_start_voice_call_description">开始语音通话</string>
+    <string name="drawer_show_call_description">显示通话</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">已归档</string>

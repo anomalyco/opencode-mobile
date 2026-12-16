@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">Энэ сессийг серверээс устгаж, бүх клиентээс арилгана.</string>
     <string name="drawer_new_session">Шинэ сесс</string>
     <string name="drawer_start_voice_call_description">Дуут дуудлага эхлүүлэх</string>
+    <string name="drawer_show_call_description">Дуудлагыг харуулах</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Архивласан</string>

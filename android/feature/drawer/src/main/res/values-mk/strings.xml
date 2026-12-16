@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">Сесијата ќе се отстрани од серверот за сите клиенти.</string>
     <string name="drawer_new_session">Нова сесија</string>
     <string name="drawer_start_voice_call_description">Започни гласовен повик</string>
+    <string name="drawer_show_call_description">Прикажи повик</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Архивирани</string>

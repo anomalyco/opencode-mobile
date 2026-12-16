@@ -20,6 +20,7 @@
     <string name="drawer_delete_session_message">เซสชันนี้จะถูกลบจากเซิร์ฟเวอร์และหายไปจากทุกแอปที่เชื่อมต่อ</string>
     <string name="drawer_new_session">เซสชันใหม่</string>
     <string name="drawer_start_voice_call_description">เริ่มโทรด้วยเสียง</string>
+    <string name="drawer_show_call_description">แสดงการโทร</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">จัดเก็บแล้ว</string>

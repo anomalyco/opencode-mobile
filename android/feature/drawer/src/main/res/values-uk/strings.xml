@@ -23,6 +23,7 @@
     <string name="drawer_delete_session_message">Сесію буде видалено із сервера для всіх клієнтів.</string>
     <string name="drawer_new_session">Нова сесія</string>
     <string name="drawer_start_voice_call_description">Почати голосовий дзвінок</string>
+    <string name="drawer_show_call_description">Показати дзвінок</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Архів</string>

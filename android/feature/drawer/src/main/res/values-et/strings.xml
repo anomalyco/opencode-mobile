@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">See eemaldab seansi serverist kõigi klientide jaoks.</string>
     <string name="drawer_new_session">Uus seanss</string>
     <string name="drawer_start_voice_call_description">Alusta häälkõnet</string>
+    <string name="drawer_show_call_description">Näita kõnet</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Arhiveeritud</string>

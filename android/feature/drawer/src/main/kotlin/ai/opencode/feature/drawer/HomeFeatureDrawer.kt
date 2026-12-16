@@ -14,6 +14,7 @@ import ai.opencode.core.log.AppLog
 import ai.opencode.core.sharing.ExperimentalFeature
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.store.Effect
+import ai.opencode.core.store.PresentationAction
 import ai.opencode.core.store.Reduced
 import ai.opencode.core.store.cancellable
 import ai.opencode.feature.composer.ComposerPersistence
@@ -30,6 +31,8 @@ import ai.opencode.feature.settings.SettingsFeature
 import ai.opencode.feature.system.SystemAction
 import ai.opencode.feature.system.notifications.SessionNotificationsClient
 import ai.opencode.feature.system.share.ShareInboxClient
+import ai.opencode.feature.voice.FloatingCallStageFeature
+import ai.opencode.feature.voice.VoiceFeature
 import ai.opencode.server.OpenCodeClient
 import ai.opencode.server.CachedHomeSnapshot
 import ai.opencode.server.OpenCodeClientError
@@ -55,6 +58,11 @@ internal fun HomeFeature.reduceDrawer(state: State, action: Action): HomeReduced
 
         Action.DrawerCallTapped -> {
             if (!state.drawerShowsCallButton) return Reduced(state)
+            // A live call: its orb grows into the call's card, with the orb's own haptic.
+            if (state.hasLiveCall) {
+                val orbTapped = VoiceFeature.Action.FloatingStage(FloatingCallStageFeature.Action.OrbTapped)
+                return Reduced(state, Effect.send(Action.detail(SessionFeature.Action.Voice(PresentationAction.Presented(orbTapped)))))
+            }
             if (state.connectionStatus == HomeConnectionFeature.State.ConnectionStatus.disconnected) return Reduced(state)
             // The screen on top's own call button: dictation yields first, and a pushed subagent
             // asks the root, which owns the call. No haptic here: the call's start plays it. The
@@ -638,9 +646,9 @@ val HomeFeature.State.drawerOffersCall: Boolean
         return detail.session != null || detail.draftProject != null || lastViewedOrNewestSession != null
     }
 
-/** The drawer's call button: offered, and never while a call is live (the orb is the call then). */
+/** The drawer's call button: offered, or showing the live call. */
 val HomeFeature.State.drawerShowsCallButton: Boolean
-    get() = drawerOffersCall && (sessionDetail?.voice?.phase?.isTerminal ?: true)
+    get() = drawerOffersCall || hasLiveCall
 
 /** The session Start Voice Call's Last Viewed path opens: the last one viewed on this server, else the newest unarchived root session. */
 val HomeFeature.State.lastViewedOrNewestSession: OpenCodeSession?

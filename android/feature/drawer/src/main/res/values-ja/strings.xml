@@ -20,6 +20,7 @@
     <string name="drawer_delete_session_message">サーバーからセッションが削除され、すべてのクライアントで利用できなくなります。</string>
     <string name="drawer_new_session">新しいセッション</string>
     <string name="drawer_start_voice_call_description">音声通話を開始</string>
+    <string name="drawer_show_call_description">通話を表示</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">アーカイブ済み</string>

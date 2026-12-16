@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">Bu sessiyani barcha mijozlar uchun serverdan o‘chiradi.</string>
     <string name="drawer_new_session">Yangi sessiya</string>
     <string name="drawer_start_voice_call_description">Ovozli qo‘ng‘iroqni boshlash</string>
+    <string name="drawer_show_call_description">Qo‘ng‘iroqni ko‘rsatish</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Arxivlangan</string>

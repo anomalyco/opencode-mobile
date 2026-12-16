@@ -22,6 +22,7 @@
     <string name="drawer_delete_session_message">La sessione verrà rimossa dal server per tutti i client.</string>
     <string name="drawer_new_session">Nuova sessione</string>
     <string name="drawer_start_voice_call_description">Avvia chiamata vocale</string>
+    <string name="drawer_show_call_description">Mostra chiamata</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">Archiviate</string>

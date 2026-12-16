@@ -21,6 +21,7 @@
     <string name="drawer_delete_session_message">इससे सेशन सभी क्लाइंट के लिए सर्वर से हट जाएगा।</string>
     <string name="drawer_new_session">नया सेशन</string>
     <string name="drawer_start_voice_call_description">वॉइस कॉल शुरू करें</string>
+    <string name="drawer_show_call_description">कॉल दिखाएँ</string>
 
     <!-- Archived page -->
     <string name="drawer_archived">संग्रहित</string>
