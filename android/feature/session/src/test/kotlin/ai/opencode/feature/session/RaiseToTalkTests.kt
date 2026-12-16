@@ -232,26 +232,19 @@ class RaiseToTalkTests {
         store.finish()
     }
 
-    /**
-     * Stop's slot is the call button's: holding it mid-run starts a call
-     * without stopping the run.
-     */
-    @Test fun holdingStopStartsACallWithoutStoppingTheRun() = sessionTest { h ->
+    /** A call started mid-run (the drawer's Call button sends [Action.VoiceTapped]) leaves the run going. */
+    @Test fun aCallMidRunDoesNotStopTheRun() = sessionTest { h ->
         val interrupts = LockIsolated(0)
         val store = h.store(h.earState().copy(isExternallyActive = true)) {
             this[OpenCodeClient] = this[OpenCodeClient].copy(interrupt = { _, _ -> interrupts.increment(); true })
         }
         store.exhaustive = false
 
-        store.send(Action.StopLongPressed)
-        store.receive(Action.VoiceTapped::class)
+        store.send(Action.VoiceTapped)
         assertEquals("ses_ear", store.state.voice?.target?.sessionID)
         assertEquals("The call knows the session is working", true, store.state.voice?.replyWatch?.activeSessionIDs?.contains("ses_ear"))
         assertTrue(store.state.isRunning)
         assertFalse(store.state.isInterrupting)
-        // Held again mid-call: Stop's hold only ever starts one.
-        store.send(Action.StopLongPressed)
-        assertNotNull(store.state.voice)
         h.skipInFlightEffects()
         assertEquals(0, interrupts.value)
     }
@@ -269,25 +262,6 @@ class RaiseToTalkTests {
         assertEquals(1, interrupts.value)
         assertNull(store.state.voice)
         h.skipInFlightEffects()
-    }
-
-    @Test fun holdingStopWithoutVoiceDoesNothing() = sessionTest { h ->
-        val store = h.store(h.earState(voice = false, apiKey = null).copy(isExternallyActive = true))
-        store.send(Action.StopLongPressed)
-        assertNull(store.state.voice)
-        assertFalse(store.state.isInterrupting)
-        store.finish()
-
-        // Nor when Send holds the place, or nothing is running.
-        val typed = h.earState().copy(isExternallyActive = true).withDraft("steer this")
-        val typing = h.store(typed)
-        typing.send(Action.StopLongPressed)
-        assertNull(typing.state.voice)
-        typing.finish()
-        val idle = h.store(h.earState())
-        idle.send(Action.StopLongPressed)
-        assertNull(idle.state.voice)
-        idle.finish()
     }
 
     // region +Routing

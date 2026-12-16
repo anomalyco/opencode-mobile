@@ -126,7 +126,6 @@
     <string name="session_send_waiting_for_uploads_description">שולח לאחר סיום ההעלאות</string>
     <string name="session_steer_message_description">הודעת הכוונה</string>
     <string name="session_stopping_description">עוצר</string>
-    <string name="session_start_voice_call">התחל שיחה קולית</string>
     <string name="session_dictation_stop_description">עצור הכתבה</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">לא ניתן לטעון בקשות</string>
@@ -251,7 +250,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">שלח הודעה</string>
     <string name="session_stop_description">עצור</string>
-    <string name="session_start_voice_call_description">התחל שיחה קולית</string>
     <string name="session_model_level_default">ברירת מחדל</string>
 
     <!-- Server connection pill -->

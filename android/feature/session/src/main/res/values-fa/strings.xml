@@ -126,7 +126,6 @@
     <string name="session_send_waiting_for_uploads_description">ارسال پس از پایان بارگذاری‌ها</string>
     <string name="session_steer_message_description">ارسال پیام هدایت</string>
     <string name="session_stopping_description">در حال توقف</string>
-    <string name="session_start_voice_call">شروع تماس صوتی</string>
     <string name="session_dictation_stop_description">توقف تایپ صوتی</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">بارگیری درخواست‌ها ممکن نشد</string>
@@ -242,7 +241,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">ارسال پیام</string>
     <string name="session_stop_description">توقف</string>
-    <string name="session_start_voice_call_description">شروع تماس صوتی</string>
     <string name="session_model_level_default">پیش‌فرض</string>
 
     <!-- Server connection pill -->

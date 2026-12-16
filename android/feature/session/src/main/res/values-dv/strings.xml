@@ -126,7 +126,6 @@
     <string name="session_send_waiting_for_uploads_description">އަޕްލޯޑްތައް ނިމުމުން ފޮނުވާނެ</string>
     <string name="session_steer_message_description">މަގުދައްކާ މެސެޖް</string>
     <string name="session_stopping_description">ހުއްޓާލަމުން</string>
-    <string name="session_start_voice_call">އަޑު ކޯލް ފަށާ</string>
     <string name="session_dictation_stop_description">އަޑުން ލިޔުން ހުއްޓާލާ</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">ރިކުއެސްޓްތައް ލޯޑް ނުކުރެވުނު</string>
@@ -242,7 +241,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">މެސެޖް ފޮނުވާ</string>
     <string name="session_stop_description">ހުއްޓާލާ</string>
-    <string name="session_start_voice_call_description">އަޑު ކޯލް ފަށާ</string>
     <string name="session_model_level_default">ޑީފޯލްޓް</string>
 
     <!-- Server connection pill -->

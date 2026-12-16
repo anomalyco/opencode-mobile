@@ -126,7 +126,6 @@
     <string name="session_send_waiting_for_uploads_description">اپ لوڈز مکمل ہونے کے بعد بھیجا جائے گا</string>
     <string name="session_steer_message_description">پیغام سے رہنمائی کریں</string>
     <string name="session_stopping_description">روکا جا رہا ہے</string>
-    <string name="session_start_voice_call">وائس کال شروع کریں</string>
     <string name="session_dictation_stop_description">بول کر لکھنا روکیں</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">درخواستیں لوڈ نہیں کی جا سکیں</string>
@@ -242,7 +241,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">پیغام بھیجیں</string>
     <string name="session_stop_description">روکیں</string>
-    <string name="session_start_voice_call_description">وائس کال شروع کریں</string>
     <string name="session_model_level_default">طے شدہ</string>
 
     <!-- Server connection pill -->

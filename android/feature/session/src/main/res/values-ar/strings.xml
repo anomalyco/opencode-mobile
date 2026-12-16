@@ -126,7 +126,6 @@
     <string name="session_send_waiting_for_uploads_description">سيتم الإرسال بعد انتهاء الرفع</string>
     <string name="session_steer_message_description">توجيه برسالة</string>
     <string name="session_stopping_description">جارٍ الإيقاف</string>
-    <string name="session_start_voice_call">بدء مكالمة صوتية</string>
     <string name="session_dictation_stop_description">إيقاف الإملاء</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">تعذّر تحميل الطلبات</string>
@@ -278,7 +277,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">إرسال رسالة</string>
     <string name="session_stop_description">إيقاف</string>
-    <string name="session_start_voice_call_description">بدء مكالمة صوتية</string>
     <string name="session_model_level_default">افتراضي</string>
 
     <!-- Server connection pill -->

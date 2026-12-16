@@ -70,19 +70,6 @@ internal fun SessionFeature.reduceCallAndBindings(state: State, action: Action):
         }
     }
 
-    Action.StopLongPressed ->
-        if (state.voice != null || !state.isVoiceAvailable || !state.isRunning || state.hasPromptContent) {
-            Reduced(state)
-        } else {
-            CallTrigger.StopHeld.log()
-            Reduced(state, Effect.send(Action.VoiceTapped))
-        }
-
-    Action.CallButtonTapped -> {
-        CallTrigger.CallButton.log()
-        Reduced(state, Effect.send(Action.VoiceTapped))
-    }
-
     is Action.AtEarChanged ->
         if (state.voice == null) Reduced(state)
         else Reduced(state, Effect.send(Action.voicePresented(VoiceFeature.Action.AtEarChanged(action.atEar))))
