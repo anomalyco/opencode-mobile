@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Chi phí</string>
     <string name="session_sheet_media">Đa phương tiện</string>
     <string name="session_sheet_media_value">Tệp và liên kết</string>
+    <string name="session_archive">Lưu trữ</string>
     <string name="session_delete_session">Xóa phiên</string>
     <string name="session_rename_placeholder">Tiêu đề</string>
     <string name="session_auto_rename">Tự động đổi tên</string>

@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Цена</string>
     <string name="session_sheet_media">Медия</string>
     <string name="session_sheet_media_value">Файлове и връзки</string>
+    <string name="session_archive">Архивиране</string>
     <string name="session_delete_session">Изтриване на сесия</string>
     <string name="session_rename_placeholder">Заглавие</string>
     <string name="session_auto_rename">Автоматично преименуване</string>

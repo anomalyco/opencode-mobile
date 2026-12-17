@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">ຄ່າໃຊ້ຈ່າຍ</string>
     <string name="session_sheet_media">ສື່</string>
     <string name="session_sheet_media_value">ໄຟລ໌ ແລະລິ້ງ</string>
+    <string name="session_archive">ຮວບຮວມ</string>
     <string name="session_delete_session">ລຶບເຊດຊັນ</string>
     <string name="session_rename_placeholder">ຊື່</string>
     <string name="session_auto_rename">ປ່ຽນຊື່ອັດຕະໂນມັດ</string>

@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Náklady</string>
     <string name="session_sheet_media">Médiá</string>
     <string name="session_sheet_media_value">Súbory a odkazy</string>
+    <string name="session_archive">Archivovať</string>
     <string name="session_delete_session">Odstrániť reláciu</string>
     <string name="session_rename_placeholder">Názov</string>
     <string name="session_auto_rename">Automaticky premenovať</string>

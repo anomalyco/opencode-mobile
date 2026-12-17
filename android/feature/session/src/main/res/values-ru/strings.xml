@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Стоимость</string>
     <string name="session_sheet_media">Медиа</string>
     <string name="session_sheet_media_value">Файлы и ссылки</string>
+    <string name="session_archive">Архивировать</string>
     <string name="session_delete_session">Удалить сессию</string>
     <string name="session_rename_placeholder">Название</string>
     <string name="session_auto_rename">Назвать автоматически</string>

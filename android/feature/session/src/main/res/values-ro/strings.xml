@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Cost</string>
     <string name="session_sheet_media">Media</string>
     <string name="session_sheet_media_value">Fișiere și linkuri</string>
+    <string name="session_archive">Arhivează</string>
     <string name="session_delete_session">Șterge sesiunea</string>
     <string name="session_rename_placeholder">Titlu</string>
     <string name="session_auto_rename">Redenumește automat</string>

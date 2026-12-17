@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">費用</string>
     <string name="session_sheet_media">媒體</string>
     <string name="session_sheet_media_value">檔案與連結</string>
+    <string name="session_archive">封存</string>
     <string name="session_delete_session">刪除工作階段</string>
     <string name="session_rename_placeholder">標題</string>
     <string name="session_auto_rename">自動重新命名</string>

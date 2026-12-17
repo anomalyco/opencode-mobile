@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Költség</string>
     <string name="session_sheet_media">Média</string>
     <string name="session_sheet_media_value">Fájlok és linkek</string>
+    <string name="session_archive">Archiválás</string>
     <string name="session_delete_session">Delete munkamenet</string>
     <string name="session_rename_placeholder">Cím</string>
     <string name="session_auto_rename">Automatikus átnevezés</string>

@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Արժեք</string>
     <string name="session_sheet_media">Մեդիա</string>
     <string name="session_sheet_media_value">Ֆայլեր և հղումներ</string>
+    <string name="session_archive">Արխիվացնել</string>
     <string name="session_delete_session">Ջնջել նիստը</string>
     <string name="session_rename_placeholder">Վերնագիր</string>
     <string name="session_auto_rename">Ավտոմատ վերանվանել</string>

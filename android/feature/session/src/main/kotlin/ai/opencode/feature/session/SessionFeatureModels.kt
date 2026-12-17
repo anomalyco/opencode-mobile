@@ -286,6 +286,11 @@ private fun SessionFeature.sessionSheetDelegate(delegate: SessionSheetFeature.De
         SessionSheetFeature.Delegate.ToggleRead -> Reduced(state, Effect.send(Action.Delegate(SessionFeature.Delegate.ToggleRead(sessionID))))
         SessionSheetFeature.Delegate.ToggleMute -> Reduced(state, Effect.send(Action.Delegate(SessionFeature.Delegate.ToggleMute(sessionID))))
 
+        SessionSheetFeature.Delegate.ArchiveSession -> {
+            val next = if (state.activePicker == State.ActivePicker.session) state.copy(activePicker = null) else state
+            Reduced(next, Effect.send(Action.Delegate(SessionFeature.Delegate.ArchiveSession(sessionID))))
+        }
+
         SessionSheetFeature.Delegate.DeleteSession -> {
             val next = if (state.activePicker == State.ActivePicker.session) state.copy(activePicker = null) else state
             Reduced(next, Effect.send(Action.Delegate(SessionFeature.Delegate.DeleteSession(sessionID))))

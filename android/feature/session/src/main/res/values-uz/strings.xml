@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Xarajat</string>
     <string name="session_sheet_media">Media</string>
     <string name="session_sheet_media_value">Fayllar va havolalar</string>
+    <string name="session_archive">Arxivlash</string>
     <string name="session_delete_session">Seansni o\'chirish</string>
     <string name="session_rename_placeholder">Sarlavha</string>
     <string name="session_auto_rename">Avtomatik nomlash</string>

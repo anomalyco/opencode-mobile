@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">비용</string>
     <string name="session_sheet_media">미디어</string>
     <string name="session_sheet_media_value">파일 및 링크</string>
+    <string name="session_archive">보관</string>
     <string name="session_delete_session">세션 삭제</string>
     <string name="session_rename_placeholder">제목</string>
     <string name="session_auto_rename">자동 이름 바꾸기</string>

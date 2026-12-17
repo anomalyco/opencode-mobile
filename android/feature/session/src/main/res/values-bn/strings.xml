@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">খরচ</string>
     <string name="session_sheet_media">মিডিয়া</string>
     <string name="session_sheet_media_value">ফাইল ও লিঙ্ক</string>
+    <string name="session_archive">সংরক্ষণাগারে রাখুন</string>
     <string name="session_delete_session">সেশন মুছুন</string>
     <string name="session_rename_placeholder">শিরোনাম</string>
     <string name="session_auto_rename">স্বয়ংক্রিয় নাম পরিবর্তন</string>

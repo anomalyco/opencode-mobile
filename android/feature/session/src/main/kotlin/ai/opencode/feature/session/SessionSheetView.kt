@@ -276,6 +276,7 @@ private fun SessionSheetContent(
         DetailsCard(details, onModelTapped, providerIcon)
         MediaCard(onMediaTapped)
         if (isListRow) {
+            ArchiveRow(enabled = state.operation == null) { sheet.send(SessionSheetFeature.Action.ArchiveTapped) }
             DeleteRow(enabled = state.operation == null) { sheet.send(SessionSheetFeature.Action.DeleteTapped) }
         }
     }
@@ -357,6 +358,7 @@ fun SessionSheetPrewarm(
                 3 -> DetailsCard(warm.details, onModelTapped = { }, providerIcon)
                 else -> {
                     MediaCard { }
+                    ArchiveRow(enabled = true) { }
                     DeleteRow(enabled = true) { }
                     rememberModalBottomSheetState(skipPartiallyExpanded = true)
                     OpenCodeSheetHandle()
@@ -846,7 +848,28 @@ private fun MediaCard(onClick: () -> Unit) {
     }
 }
 
-// MARK: Delete
+// MARK: Archive and Delete
+
+@Composable
+private fun ArchiveRow(enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .testTag("session-sheet-archive")
+            .background(cardFill(), cardShape)
+            .clip(cardShape)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = if (isAccessibilitySize) 10.dp else 0.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            stringResource(R.string.session_archive),
+            style = OpenCodeTextStyles.callout,
+            color = OpenCodeTheme.colors.text.copy(alpha = if (enabled) 1f else 0.4f),
+        )
+    }
+}
 
 @Composable
 private fun DeleteRow(enabled: Boolean, onClick: () -> Unit) {

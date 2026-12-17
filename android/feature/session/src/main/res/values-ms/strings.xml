@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Kos</string>
     <string name="session_sheet_media">Media</string>
     <string name="session_sheet_media_value">Fail dan pautan</string>
+    <string name="session_archive">Arkib</string>
     <string name="session_delete_session">Padam sesi</string>
     <string name="session_rename_placeholder">Tajuk</string>
     <string name="session_auto_rename">Tukar nama automatik</string>

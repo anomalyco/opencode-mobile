@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Kostnaður</string>
     <string name="session_sheet_media">Miðlar</string>
     <string name="session_sheet_media_value">Fílur og leinkjur</string>
+    <string name="session_archive">Legg í arkiv</string>
     <string name="session_delete_session">Strika setu</string>
     <string name="session_rename_placeholder">Heiti</string>
     <string name="session_auto_rename">Umnevna sjálvvirkandi</string>

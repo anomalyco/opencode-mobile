@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">费用</string>
     <string name="session_sheet_media">媒体</string>
     <string name="session_sheet_media_value">文件和链接</string>
+    <string name="session_archive">归档</string>
     <string name="session_delete_session">删除会话</string>
     <string name="session_rename_placeholder">标题</string>
     <string name="session_auto_rename">自动重命名</string>

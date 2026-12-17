@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">ကုန်ကျစရိတ်</string>
     <string name="session_sheet_media">မီဒီယာ</string>
     <string name="session_sheet_media_value">ဖိုင်များနှင့် လင့်ခ်များ</string>
+    <string name="session_archive">မှတ်တမ်းတင်မည်</string>
     <string name="session_delete_session">စက်ရှင်ကို ဖျက်ပါ။</string>
     <string name="session_rename_placeholder">ခေါင်းစဉ်</string>
     <string name="session_auto_rename">အလိုအလျောက် အမည်ပြောင်း</string>
