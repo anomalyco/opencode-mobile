@@ -112,8 +112,8 @@
     <string name="server_error_load_server_details">Kunde inte ladda serverdetaljer</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Parkopplingskoden har gått ut eller har redan använts. Kör `opencode pair --remote` igen.</string>
-    <string name="server_error_pairing_unsupported">Servern stöder inte parkopplingslänkar. Uppdatera OpenCode på datorn eller ange servern manuellt.</string>
+    <string name="server_error_pairing_expired">Kunde inte para ihop eftersom koden har gått ut eller redan använts. Parningslänkar fungerar en gång och går ut snabbt – länkförhandsvisningar i Meddelanden eller Slack kan förbruka dem. Öppna Inställningar › Parning i OpenCode-datorappen eller kör opencode pair --remote för att skapa en ny kod.</string>
+    <string name="server_error_pairing_unsupported">Kunde inte para ihop eftersom den här servern inte stöder parningslänkar. Uppdatera OpenCode-datorappen eller CLI på din dator, eller ange servern manuellt.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Ange en giltig server-URL med HTTP eller HTTPS.</string>

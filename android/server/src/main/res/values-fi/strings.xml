@@ -112,8 +112,8 @@
     <string name="server_error_load_server_details">Palvelimen tietojen lataus epäonnistui</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Tämä pariliitoskoodi on vanhentunut tai jo käytetty. Suorita `opencode pair --remote` uudelleen.</string>
-    <string name="server_error_pairing_unsupported">Tämä palvelin ei tue pariliitoslinkkejä. Päivitä OpenCode tietokoneellasi tai lisää palvelin käsin.</string>
+    <string name="server_error_pairing_expired">Laiteparin muodostus epäonnistui, koska tämä koodi on vanhentunut tai jo käytetty. Pariliitoslinkit toimivat kerran ja vanhenevat nopeasti – linkkien esikatselu Viestit-sovelluksessa tai Slackissa voi käyttää linkin. Avaa OpenCode Desktopissa Asetukset › Pariliitos tai luo uusi koodi suorittamalla opencode pair --remote.</string>
+    <string name="server_error_pairing_unsupported">Laiteparin muodostus epäonnistui, koska tämä palvelin ei tue pariliitoslinkkejä. Päivitä tietokoneesi OpenCode Desktop tai CLI, tai lisää palvelin käsin.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Anna kelvollinen palvelimen HTTP- tai HTTPS-URL-osoite.</string>

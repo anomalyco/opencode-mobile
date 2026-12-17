@@ -118,8 +118,8 @@
     <string name="server_error_load_server_details">No s\'han pogut carregar els detalls del servidor</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Aquest codi d\'aparellament ha caducat o ja s\'ha fet servir. Torna a executar `opencode pair --remote`.</string>
-    <string name="server_error_pairing_unsupported">Aquest servidor no admet enllaços d\'aparellament. Actualitza OpenCode a l\'ordinador o afegeix el servidor manualment.</string>
+    <string name="server_error_pairing_expired">No s\'ha pogut aparellar perquè aquest codi ha caducat o ja s\'ha fet servir. Els enllaços d\'aparellament només funcionen una vegada i caduquen de seguida: les vistes prèvies d\'enllaços a Missatges o Slack els poden consumir. Obre Configuració › Aparellament a OpenCode Desktop o executa opencode pair --remote per generar un codi nou.</string>
+    <string name="server_error_pairing_unsupported">No s\'ha pogut aparellar perquè aquest servidor no admet enllaços d\'aparellament. Actualitza OpenCode Desktop o la CLI al teu ordinador, o introdueix el servidor manualment.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Introdueix un URL de servidor HTTP o HTTPS vàlid.</string>
