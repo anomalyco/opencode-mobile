@@ -248,6 +248,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Reconnexion à %1$s…</string>
+    <string name="session_call_reconnecting">Reconnexion en cours…</string>
     <string name="session_server_connect_failed">Impossible de se connecter à %1$s</string>
     <string name="session_server_sign_in_failed">Impossible de s’authentifier auprès de %1$s</string>
     <string name="session_server_pair_again">Refaire le couplage</string>

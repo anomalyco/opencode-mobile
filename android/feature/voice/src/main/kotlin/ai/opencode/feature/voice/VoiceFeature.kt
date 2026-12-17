@@ -571,6 +571,10 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
                 is Phase.Failed -> voiceFailureDisplayText(phase.message)
             }
 
+        /** The session screen says “Reconnecting…” above the composer; a lost call keeps its card. */
+        val showsReconnecting: Boolean
+            get() = isReconnecting && (phase == Phase.Live || phase is Phase.EndingAfterGoodbye)
+
         companion object {
             /** The title a call names an untitled session by; it also goes to the voice agent, so it stays English. */
             const val newSessionTitle = "New session"

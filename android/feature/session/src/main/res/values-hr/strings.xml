@@ -248,6 +248,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Ponovno povezivanje s %1$s…</string>
+    <string name="session_call_reconnecting">Ponovno povezivanje…</string>
     <string name="session_server_connect_failed">Nije moguće povezati se s %1$s</string>
     <string name="session_server_sign_in_failed">Nije moguće prijaviti se na %1$s</string>
     <string name="session_server_pair_again">Ponovno uparivanje</string>

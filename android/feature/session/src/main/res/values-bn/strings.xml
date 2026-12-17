@@ -240,6 +240,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s-এর সাথে আবার সংযোগ করা হচ্ছে…</string>
+    <string name="session_call_reconnecting">আবার সংযোগ করা হচ্ছে…</string>
     <string name="session_server_connect_failed">%1$s-এর সাথে সংযোগ করা যায়নি</string>
     <string name="session_server_sign_in_failed">%1$s-এ সাইন-ইন করা যায়নি</string>
     <string name="session_server_pair_again">আবার পেয়ার করুন</string>

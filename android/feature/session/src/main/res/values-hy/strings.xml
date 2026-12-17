@@ -240,6 +240,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s-ի հետ կապը վերահաստատվում է…</string>
+    <string name="session_call_reconnecting">Կապը վերահաստատվում է…</string>
     <string name="session_server_connect_failed">Չհաջողվեց կապվել %1$s-ի հետ</string>
     <string name="session_server_sign_in_failed">Չհաջողվեց մուտք գործել %1$s</string>
     <string name="session_server_pair_again">Կրկին զուգակցել</string>

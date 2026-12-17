@@ -240,6 +240,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s ilə yenidən bağlantı qurulur…</string>
+    <string name="session_call_reconnecting">Yenidən qoşulur…</string>
     <string name="session_server_connect_failed">%1$s ilə bağlantı qurmaq mümkün olmadı</string>
     <string name="session_server_sign_in_failed">%1$s serverinə giriş alınmadı</string>
     <string name="session_server_pair_again">Yenidən cütləşdir</string>

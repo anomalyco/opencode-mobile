@@ -240,6 +240,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Kobler til %1$s på nytt…</string>
+    <string name="session_call_reconnecting">Kobler til på nytt…</string>
     <string name="session_server_connect_failed">Kunne ikke koble til %1$s</string>
     <string name="session_server_sign_in_failed">Kunne ikke logge inn på %1$s</string>
     <string name="session_server_pair_again">Koble sammen på nytt</string>

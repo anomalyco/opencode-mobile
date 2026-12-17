@@ -232,6 +232,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">正在重新连接到 %1$s…</string>
+    <string name="session_call_reconnecting">正在重新连接…</string>
     <string name="session_server_connect_failed">无法连接到 %1$s</string>
     <string name="session_server_sign_in_failed">无法登录 %1$s</string>
     <string name="session_server_pair_again">重新配对</string>

@@ -240,6 +240,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Återansluter till %1$s…</string>
+    <string name="session_call_reconnecting">Återansluter…</string>
     <string name="session_server_connect_failed">Kunde inte ansluta till %1$s</string>
     <string name="session_server_sign_in_failed">Kunde inte logga in på %1$s</string>
     <string name="session_server_pair_again">Para ihop igen</string>

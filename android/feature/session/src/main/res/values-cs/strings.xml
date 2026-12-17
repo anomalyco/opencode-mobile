@@ -256,6 +256,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Opětovné připojování k %1$s…</string>
+    <string name="session_call_reconnecting">Opětovné připojování…</string>
     <string name="session_server_connect_failed">Nepodařilo se připojit k %1$s</string>
     <string name="session_server_sign_in_failed">Nepodařilo se přihlásit k %1$s</string>
     <string name="session_server_pair_again">Znovu spárovat</string>

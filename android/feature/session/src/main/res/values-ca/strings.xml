@@ -248,6 +248,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">S\'està reconnectant a %1$s…</string>
+    <string name="session_call_reconnecting">S\'està reconnectant…</string>
     <string name="session_server_connect_failed">No s\'ha pogut connectar a %1$s</string>
     <string name="session_server_sign_in_failed">No s\'ha pogut iniciar sessió a %1$s</string>
     <string name="session_server_pair_again">Torna a aparellar</string>

@@ -232,6 +232,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s에 다시 연결 중…</string>
+    <string name="session_call_reconnecting">다시 연결 중…</string>
     <string name="session_server_connect_failed">%1$s에 연결할 수 없어요</string>
     <string name="session_server_sign_in_failed">%1$s에 로그인할 수 없어요</string>
     <string name="session_server_pair_again">다시 페어링</string>

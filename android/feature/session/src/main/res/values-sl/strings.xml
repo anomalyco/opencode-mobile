@@ -256,6 +256,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Ponovno povezovanje s strežnikom %1$s…</string>
+    <string name="session_call_reconnecting">Ponovno povezovanje…</string>
     <string name="session_server_connect_failed">Povezava s strežnikom %1$s ni uspela</string>
     <string name="session_server_sign_in_failed">Prijava v strežnik %1$s ni uspela</string>
     <string name="session_server_pair_again">Ponovno seznanjanje</string>

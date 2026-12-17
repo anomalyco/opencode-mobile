@@ -232,6 +232,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s ལུ་ལོག་མཐུད་དོ…</string>
+    <string name="session_call_reconnecting">ལོག་མཐུད་དོ…</string>
     <string name="session_server_connect_failed">%1$s ལུ་མཐུད་མ་ཚུགས།</string>
     <string name="session_server_sign_in_failed">%1$s ནང་ནང་བསྐྱོད་འབད་མ་ཚུགས།</string>
     <string name="session_server_pair_again">ལོག་ཆ་སྒྲིག་འབད།</string>

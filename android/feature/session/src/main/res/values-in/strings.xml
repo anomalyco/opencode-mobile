@@ -232,6 +232,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Menghubungkan kembali ke %1$s…</string>
+    <string name="session_call_reconnecting">Menghubungkan kembali…</string>
     <string name="session_server_connect_failed">Gagal terhubung ke %1$s</string>
     <string name="session_server_sign_in_failed">Gagal masuk ke %1$s</string>
     <string name="session_server_pair_again">Pasangkan lagi</string>

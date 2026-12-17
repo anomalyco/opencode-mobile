@@ -232,6 +232,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$sに再接続中…</string>
+    <string name="session_call_reconnecting">再接続中…</string>
     <string name="session_server_connect_failed">%1$sに接続できませんでした</string>
     <string name="session_server_sign_in_failed">%1$sにサインインできませんでした</string>
     <string name="session_server_pair_again">再ペアリング</string>

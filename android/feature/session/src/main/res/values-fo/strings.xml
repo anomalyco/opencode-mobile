@@ -240,6 +240,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Fær samband við %1$s aftur…</string>
+    <string name="session_call_reconnecting">Fær samband aftur…</string>
     <string name="session_server_connect_failed">Kundi ikki fáa samband við %1$s</string>
     <string name="session_server_sign_in_failed">Kundi ikki rita inn á %1$s</string>
     <string name="session_server_pair_again">Para aftur</string>
