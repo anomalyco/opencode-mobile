@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">རྒྱབ་ཁའི་བོད་བརྡའི་མགྱོགས་ཐབས།</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode ལཱ་ཡུན་གྱི་ལཱ་འགན་སྤྲོད་མི།</string>
     <string name="core_experiment_share_screen_with_agents_title">ལས་ཚབ་ཚུ་ལུ་གསལ་གཞི་བགོ་བཤའ་རྐྱབས།</string>
+    <string name="core_experiment_voice_call_memory_title">བོད་བརྡའི་དྲན་ཤེས།</string>
     <string name="core_experiment_inbox_sidebar_title">འབྱོར་སྒྲོམ་གྱི་ཟུར་ཐོ།</string>
     <string name="core_experiment_session_list_title">ལཱ་ཡུན་ཐོའི་གདམ་ཁ་ཚུ།</string>
     <string name="core_experiment_session_live_activity_title">ལཱ་ཡུན་གྱི་འཕྲལ་མགྱོགས་དུས་མཐུན་ཚུ།</string>

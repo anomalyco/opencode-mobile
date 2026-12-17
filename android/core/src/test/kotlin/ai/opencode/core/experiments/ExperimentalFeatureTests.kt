@@ -91,7 +91,7 @@ class ExperimentalFeatureTests {
         assertEquals(
             listOf(
                 ExperimentalFeature.backgroundCallIntent, ExperimentalFeature.voiceSessionDelegator,
-                ExperimentalFeature.shareScreenWithAgents,
+                ExperimentalFeature.shareScreenWithAgents, ExperimentalFeature.voiceCallMemory,
             ),
             ExperimentalGroup.calls.features,
         )

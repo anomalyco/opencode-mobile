@@ -1,5 +1,6 @@
 package ai.opencode.feature.voice
 
+import ai.opencode.core.dependencies.DateClient
 import ai.opencode.core.dependencies.UuidClient
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.log.AppLog
@@ -125,6 +126,14 @@ internal fun VoiceFeature.startCall(state: VoiceFeature.State): Reduced<VoiceFea
     )
     val delegatorEnabled = voiceDelegator.isEnabled && key != "lab"
     val experimentalFeatures = dependency(ExperimentalFeatures)
+    // Call Memory: what this call knows of earlier ones, fixed for the call.
+    next = next.copy(
+        callMemory = if (experimentalFeatures(ExperimentalFeature.voiceCallMemory)) {
+            VoiceCallMemory.recall(next.transcripts, serverID = target.server.id, key = next.transcriptKey, now = dependency(DateClient).now())
+        } else {
+            null
+        },
+    )
     val sessionDelegatorEligible = experimentalFeatures(ExperimentalFeature.voiceSessionDelegator) &&
         next.voiceDelegatorChoice.usesOpenCodeSession &&
         key != "lab"
@@ -377,6 +386,17 @@ internal fun VoiceFeature.startCall(state: VoiceFeature.State): Reduced<VoiceFea
         }
     }.cancellable(VoiceFeature.CancelID.Call, cancelInFlight = true)
     return Reduced(next, effect)
+}
+
+/**
+ * Call Memory: a GPT-Live call back soon after the last call opens by saying where it left off.
+ * Only on the first connect, never a reconnect.
+ */
+internal fun callMemoryOpening(state: VoiceFeature.State): Effect<VoiceFeature.Action> {
+    if (state.activeEngine != VoiceEngine.gptLive) return Effect.none()
+    val notice = VoiceCallMemory.openingNotice(state.callMemory) ?: return Effect.none()
+    val voiceCall = dependency(VoiceCallClient)
+    return Effect.run { voiceCall.announce(notice) }
 }
 
 /**

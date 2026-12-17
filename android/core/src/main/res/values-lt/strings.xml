@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">Foninio skambučio nuoroda</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode seansų delegavimas</string>
     <string name="core_experiment_share_screen_with_agents_title">Bendrinti ekraną su agentais</string>
+    <string name="core_experiment_voice_call_memory_title">Skambučių atmintis</string>
     <string name="core_experiment_inbox_sidebar_title">Gautųjų šoninė juosta</string>
     <string name="core_experiment_session_list_title">Seansų sąrašo parinktys</string>
     <string name="core_experiment_session_live_activity_title">Seanso atnaujinimai realiuoju laiku</string>

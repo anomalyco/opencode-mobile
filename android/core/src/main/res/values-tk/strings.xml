@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">Fonda jaň salgylanmasy</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode sessiýa tabşyryjysy</string>
     <string name="core_experiment_share_screen_with_agents_title">Ekrany agentler bilen paýlaş</string>
+    <string name="core_experiment_voice_call_memory_title">Jaň ýady</string>
     <string name="core_experiment_inbox_sidebar_title">Gelýänler gapdal paneli</string>
     <string name="core_experiment_session_list_title">Sessiýa sanawynyň sazlamalary</string>
     <string name="core_experiment_session_live_activity_title">Sessiýanyň janly täzelenmeleri</string>
