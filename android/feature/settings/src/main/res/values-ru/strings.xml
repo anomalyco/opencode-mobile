@@ -264,6 +264,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Что нового</string>
+    <string name="settings_controls_title">Управление и ярлыки</string>
+    <string name="settings_controls_add">Добавить</string>
+    <string name="settings_controls_quick_settings_header">Быстрые настройки</string>
+    <string name="settings_controls_quick_settings_footer">Нажмите на плитку, чтобы добавить её в быстрые настройки.</string>
+    <string name="settings_controls_new_session_summary">Начинает новую сессию.</string>
+    <string name="settings_controls_open_session_summary">Открывает последнюю просмотренную сессию.</string>
+    <string name="settings_controls_start_call_summary">Начинает звонок в последней просмотренной сессии.</string>
+    <string name="settings_controls_widgets_header">Виджеты</string>
+    <string name="settings_controls_widgets_footer">Нажмите на виджет, чтобы добавить его на главный экран.</string>
+    <string name="settings_controls_shortcuts_header">Ярлыки</string>
+    <string name="settings_controls_app_shortcuts_title">Ярлыки приложения</string>
+    <string name="settings_controls_app_shortcuts_summary">Нажмите и удерживайте значок OpenCode для доступа к новой и недавним сессиям.</string>
+    <string name="settings_controls_share_title">Поделиться</string>
+    <string name="settings_controls_share_summary">Поделитесь из «Фото», Chrome или «Файлов» и выберите OpenCode, чтобы отправить это в сессию.</string>
+    <string name="settings_controls_notification_settings">Настройки уведомлений</string>
+    <string name="settings_controls_notifications_footer">Открывает уведомления OpenCode в настройках Android.</string>
     <string name="settings_developer_title">Для разработчиков</string>
     <string name="settings_app_version">Версия %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Версия %1$s (%2$s) · %3$s</string>

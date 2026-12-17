@@ -252,6 +252,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Yang baru</string>
+    <string name="settings_controls_title">Kontrol &amp; pintasan</string>
+    <string name="settings_controls_add">Tambah</string>
+    <string name="settings_controls_quick_settings_header">Pengaturan cepat</string>
+    <string name="settings_controls_quick_settings_footer">Ketuk ubin untuk menambahkannya ke Pengaturan cepat.</string>
+    <string name="settings_controls_new_session_summary">Memulai sesi baru.</string>
+    <string name="settings_controls_open_session_summary">Membuka sesi yang terakhir Anda lihat.</string>
+    <string name="settings_controls_start_call_summary">Memulai panggilan di sesi yang terakhir Anda lihat.</string>
+    <string name="settings_controls_widgets_header">Widget</string>
+    <string name="settings_controls_widgets_footer">Ketuk widget untuk menambahkannya ke layar utama.</string>
+    <string name="settings_controls_shortcuts_header">Pintasan</string>
+    <string name="settings_controls_app_shortcuts_title">Pintasan aplikasi</string>
+    <string name="settings_controls_app_shortcuts_summary">Sentuh dan tahan ikon OpenCode untuk Sesi baru dan sesi terbaru.</string>
+    <string name="settings_controls_share_title">Bagikan</string>
+    <string name="settings_controls_share_summary">Bagikan dari Foto, Chrome, atau Berkas, lalu pilih OpenCode untuk mengirimnya ke sesi.</string>
+    <string name="settings_controls_notification_settings">Pengaturan notifikasi</string>
+    <string name="settings_controls_notifications_footer">Membuka notifikasi OpenCode di Pengaturan Android.</string>
     <string name="settings_developer_title">Pengembang</string>
     <string name="settings_app_version">Versi %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versi %1$s (%2$s) · %3$s</string>

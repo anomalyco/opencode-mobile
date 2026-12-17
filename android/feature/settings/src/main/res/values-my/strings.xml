@@ -252,6 +252,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">ဘာတွေ အသစ်ပါလဲ</string>
+    <string name="settings_controls_title">ထိန်းချုပ်မှုများနှင့် ဖြတ်လမ်းများ</string>
+    <string name="settings_controls_add">ထည့်ပါ။</string>
+    <string name="settings_controls_quick_settings_header">အမြန်ဆက်တင်များ</string>
+    <string name="settings_controls_quick_settings_footer">အမြန်ဆက်တင်များထဲ ထည့်ရန် အမြန်ခလုတ်တစ်ခုကို နှိပ်ပါ။</string>
+    <string name="settings_controls_new_session_summary">စက်ရှင်အသစ်တစ်ခု စတင်သည်။</string>
+    <string name="settings_controls_open_session_summary">သင် နောက်ဆုံးကြည့်ခဲ့သော စက်ရှင်ကို ဖွင့်သည်။</string>
+    <string name="settings_controls_start_call_summary">သင် နောက်ဆုံးကြည့်ခဲ့သော စက်ရှင်တွင် ခေါ်ဆိုမှု စတင်သည်။</string>
+    <string name="settings_controls_widgets_header">ဝစ်ဂျက်များ</string>
+    <string name="settings_controls_widgets_footer">သင့်ပင်မမျက်နှာပြင်တွင် ထည့်ရန် ဝစ်ဂျက်တစ်ခုကို နှိပ်ပါ။</string>
+    <string name="settings_controls_shortcuts_header">ဖြတ်လမ်းများ</string>
+    <string name="settings_controls_app_shortcuts_title">အက်ပ်ဖြတ်လမ်းများ</string>
+    <string name="settings_controls_app_shortcuts_summary">စက်ရှင်အသစ်နှင့် လတ်တလော စက်ရှင်များအတွက် OpenCode အိုင်ကွန်ကို ဖိထားပါ။</string>
+    <string name="settings_controls_share_title">မျှဝေပါ</string>
+    <string name="settings_controls_share_summary">ဓာတ်ပုံများ၊ Chrome သို့မဟုတ် ဖိုင်များမှ မျှဝေပြီး စက်ရှင်တစ်ခုသို့ ပို့ရန် OpenCode ကို ရွေးပါ။</string>
+    <string name="settings_controls_notification_settings">အကြောင်းကြားချက် ဆက်တင်များ</string>
+    <string name="settings_controls_notifications_footer">Android ဆက်တင်များတွင် OpenCode ၏ အကြောင်းကြားချက်များကို ဖွင့်သည်။</string>
     <string name="settings_developer_title">ဆော့ဖ်ဝဲရေးသားသူ</string>
     <string name="settings_app_version">ဗားရှင်း %1$s (%2$s)</string>
     <string name="settings_app_version_commit">ဗားရှင်း %1$s (%2$s) · %3$s</string>

@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Was ist neu</string>
+    <string name="settings_controls_title">Steuerung &amp; Verknüpfungen</string>
+    <string name="settings_controls_add">Hinzufügen</string>
+    <string name="settings_controls_quick_settings_header">Schnelleinstellungen</string>
+    <string name="settings_controls_quick_settings_footer">Tippe auf eine Kachel, um sie zu den Schnelleinstellungen hinzuzufügen.</string>
+    <string name="settings_controls_new_session_summary">Startet eine neue Sitzung.</string>
+    <string name="settings_controls_open_session_summary">Öffnet die zuletzt angezeigte Sitzung.</string>
+    <string name="settings_controls_start_call_summary">Startet einen Anruf in der zuletzt angezeigten Sitzung.</string>
+    <string name="settings_controls_widgets_header">Widgets</string>
+    <string name="settings_controls_widgets_footer">Tippe auf ein Widget, um es zu deinem Startbildschirm hinzuzufügen.</string>
+    <string name="settings_controls_shortcuts_header">Verknüpfungen</string>
+    <string name="settings_controls_app_shortcuts_title">App-Verknüpfungen</string>
+    <string name="settings_controls_app_shortcuts_summary">Halte das OpenCode-Symbol für „Neue Sitzung“ und letzte Sitzungen gedrückt.</string>
+    <string name="settings_controls_share_title">Teilen</string>
+    <string name="settings_controls_share_summary">Teile etwas aus Fotos, Chrome oder Dateien und wähle OpenCode, um es an eine Sitzung zu senden.</string>
+    <string name="settings_controls_notification_settings">Benachrichtigungseinstellungen</string>
+    <string name="settings_controls_notifications_footer">Öffnet die Benachrichtigungen von OpenCode in den Android-Einstellungen.</string>
     <string name="settings_developer_title">Entwickler</string>
     <string name="settings_app_version">Version %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Version %1$s (%2$s) · %3$s</string>

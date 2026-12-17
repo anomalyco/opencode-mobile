@@ -252,6 +252,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">ມີຫຍັງໃໝ່</string>
+    <string name="settings_controls_title">ການຄວບຄຸມ ແລະ ທາງລັດ</string>
+    <string name="settings_controls_add">ເພີ່ມ</string>
+    <string name="settings_controls_quick_settings_header">ການຕັ້ງຄ່າດ່ວນ</string>
+    <string name="settings_controls_quick_settings_footer">ແຕະປຸ່ມລັດເພື່ອເພີ່ມໃສ່ການຕັ້ງຄ່າດ່ວນ</string>
+    <string name="settings_controls_new_session_summary">ເລີ່ມເຊດຊັນໃໝ່</string>
+    <string name="settings_controls_open_session_summary">ເປີດເຊດຊັນທີ່ເຈົ້າເບິ່ງຫຼ້າສຸດ</string>
+    <string name="settings_controls_start_call_summary">ເລີ່ມການໂທໃນເຊດຊັນທີ່ເຈົ້າເບິ່ງຫຼ້າສຸດ</string>
+    <string name="settings_controls_widgets_header">ວິດເຈັດ</string>
+    <string name="settings_controls_widgets_footer">ແຕະວິດເຈັດເພື່ອເພີ່ມໃສ່ໜ້າຈໍຫຼັກຂອງເຈົ້າ</string>
+    <string name="settings_controls_shortcuts_header">ທາງລັດ</string>
+    <string name="settings_controls_app_shortcuts_title">ທາງລັດແອັບ</string>
+    <string name="settings_controls_app_shortcuts_summary">ແຕະໄອຄອນ OpenCode ຄ້າງໄວ້ສຳລັບເຊດຊັນໃໝ່ ແລະ ເຊດຊັນຫຼ້າສຸດ</string>
+    <string name="settings_controls_share_title">ແບ່ງປັນ</string>
+    <string name="settings_controls_share_summary">ແບ່ງປັນຈາກຮູບຖ່າຍ, Chrome ຫຼື ໄຟລ໌ ແລ້ວເລືອກ OpenCode ເພື່ອສົ່ງໄປຍັງເຊດຊັນ</string>
+    <string name="settings_controls_notification_settings">ການຕັ້ງຄ່າການແຈ້ງເຕືອນ</string>
+    <string name="settings_controls_notifications_footer">ເປີດການແຈ້ງເຕືອນຂອງ OpenCode ໃນການຕັ້ງຄ່າ Android</string>
     <string name="settings_developer_title">ນັກພັດທະນາ</string>
     <string name="settings_app_version">ເວີຊັນ %1$s (%2$s)</string>
     <string name="settings_app_version_commit">ເວີຊັນ %1$s (%2$s) · %3$s</string>

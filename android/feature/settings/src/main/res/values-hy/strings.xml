@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Ի՞նչ նորություն կա</string>
+    <string name="settings_controls_title">Կառավարում և դյուրանցումներ</string>
+    <string name="settings_controls_add">Ավելացնել</string>
+    <string name="settings_controls_quick_settings_header">Արագ կարգավորումներ</string>
+    <string name="settings_controls_quick_settings_footer">Հպեք սալիկին՝ այն Արագ կարգավորումներում ավելացնելու համար։</string>
+    <string name="settings_controls_new_session_summary">Սկսում է նոր նիստ։</string>
+    <string name="settings_controls_open_session_summary">Բացում է ձեր վերջին դիտած նիստը։</string>
+    <string name="settings_controls_start_call_summary">Սկսում է զանգ ձեր վերջին դիտած նիստում։</string>
+    <string name="settings_controls_widgets_header">Վիջեթներ</string>
+    <string name="settings_controls_widgets_footer">Հպեք վիջեթին՝ այն հիմնական էկրանին ավելացնելու համար։</string>
+    <string name="settings_controls_shortcuts_header">Դյուրանցումներ</string>
+    <string name="settings_controls_app_shortcuts_title">Հավելվածի դյուրանցումներ</string>
+    <string name="settings_controls_app_shortcuts_summary">Հպեք և պահեք OpenCode-ի պատկերակը՝ «Նոր նիստ»-ը և վերջին նիստերը բացելու համար։</string>
+    <string name="settings_controls_share_title">Կիսվել</string>
+    <string name="settings_controls_share_summary">Կիսվեք «Լուսանկարներ»-ից, Chrome-ից կամ «Ֆայլեր»-ից, ապա ընտրեք OpenCode-ը՝ նիստ ուղարկելու համար։</string>
+    <string name="settings_controls_notification_settings">Ծանուցումների կարգավորումներ</string>
+    <string name="settings_controls_notifications_footer">Բացում է OpenCode-ի ծանուցումները Android-ի կարգավորումներում։</string>
     <string name="settings_developer_title">Մշակող</string>
     <string name="settings_app_version">Տարբերակ %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Տարբերակ %1$s (%2$s) · %3$s</string>

@@ -252,6 +252,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">最新动态</string>
+    <string name="settings_controls_title">控制与快捷方式</string>
+    <string name="settings_controls_add">添加</string>
+    <string name="settings_controls_quick_settings_header">快捷设置</string>
+    <string name="settings_controls_quick_settings_footer">点击图块即可添加到快捷设置。</string>
+    <string name="settings_controls_new_session_summary">开始新会话。</string>
+    <string name="settings_controls_open_session_summary">打开你上次查看的会话。</string>
+    <string name="settings_controls_start_call_summary">在你上次查看的会话中发起通话。</string>
+    <string name="settings_controls_widgets_header">小组件</string>
+    <string name="settings_controls_widgets_footer">点击小组件即可添加到主屏幕。</string>
+    <string name="settings_controls_shortcuts_header">快捷方式</string>
+    <string name="settings_controls_app_shortcuts_title">应用快捷方式</string>
+    <string name="settings_controls_app_shortcuts_summary">长按 OpenCode 图标，快速访问“新建会话”和最近会话。</string>
+    <string name="settings_controls_share_title">分享</string>
+    <string name="settings_controls_share_summary">从“照片”、Chrome 或“文件”中分享内容，然后选择 OpenCode 发送到会话。</string>
+    <string name="settings_controls_notification_settings">通知设置</string>
+    <string name="settings_controls_notifications_footer">在 Android 设置中打开 OpenCode 通知。</string>
     <string name="settings_developer_title">开发者</string>
     <string name="settings_app_version">版本 %1$s (%2$s)</string>
     <string name="settings_app_version_commit">版本 %1$s (%2$s) · %3$s</string>

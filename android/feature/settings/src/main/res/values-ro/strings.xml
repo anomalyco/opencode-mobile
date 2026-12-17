@@ -260,6 +260,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Noutăți</string>
+    <string name="settings_controls_title">Comenzi și scurtături</string>
+    <string name="settings_controls_add">Adaugă</string>
+    <string name="settings_controls_quick_settings_header">Setări rapide</string>
+    <string name="settings_controls_quick_settings_footer">Atinge un buton rapid pentru a-l adăuga în Setări rapide.</string>
+    <string name="settings_controls_new_session_summary">Pornește o sesiune nouă.</string>
+    <string name="settings_controls_open_session_summary">Deschide ultima sesiune vizualizată.</string>
+    <string name="settings_controls_start_call_summary">Pornește un apel în ultima sesiune vizualizată.</string>
+    <string name="settings_controls_widgets_header">Widgeturi</string>
+    <string name="settings_controls_widgets_footer">Atinge un widget pentru a-l adăuga pe ecranul de pornire.</string>
+    <string name="settings_controls_shortcuts_header">Scurtături</string>
+    <string name="settings_controls_app_shortcuts_title">Scurtături ale aplicației</string>
+    <string name="settings_controls_app_shortcuts_summary">Atinge lung pictograma OpenCode pentru Sesiune nouă și sesiunile recente.</string>
+    <string name="settings_controls_share_title">Distribuie</string>
+    <string name="settings_controls_share_summary">Distribuie din Fotografii, Chrome sau Fișiere, apoi alege OpenCode pentru a trimite într-o sesiune.</string>
+    <string name="settings_controls_notification_settings">Setări de notificări</string>
+    <string name="settings_controls_notifications_footer">Deschide notificările OpenCode în setările Android.</string>
     <string name="settings_developer_title">Dezvoltator</string>
     <string name="settings_app_version">Versiunea %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versiunea %1$s (%2$s) · %3$s</string>

@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Nyheter</string>
+    <string name="settings_controls_title">Kontroller og snarveier</string>
+    <string name="settings_controls_add">Legg til</string>
+    <string name="settings_controls_quick_settings_header">Hurtiginnstillinger</string>
+    <string name="settings_controls_quick_settings_footer">Trykk på en flis for å legge den til i hurtiginnstillingene.</string>
+    <string name="settings_controls_new_session_summary">Starter en ny sesjon.</string>
+    <string name="settings_controls_open_session_summary">Åpner sesjonen du så sist.</string>
+    <string name="settings_controls_start_call_summary">Starter en samtale i sesjonen du så sist.</string>
+    <string name="settings_controls_widgets_header">Widgeter</string>
+    <string name="settings_controls_widgets_footer">Trykk på en widget for å legge den til på startskjermen.</string>
+    <string name="settings_controls_shortcuts_header">Snarveier</string>
+    <string name="settings_controls_app_shortcuts_title">Appsnarveier</string>
+    <string name="settings_controls_app_shortcuts_summary">Trykk og hold på OpenCode-ikonet for Ny sesjon og nylige sesjoner.</string>
+    <string name="settings_controls_share_title">Del</string>
+    <string name="settings_controls_share_summary">Del fra Bilder, Chrome eller Filer, og velg OpenCode for å sende det til en sesjon.</string>
+    <string name="settings_controls_notification_settings">Varselinnstillinger</string>
+    <string name="settings_controls_notifications_footer">Åpner varsler for OpenCode i Android-innstillingene.</string>
     <string name="settings_developer_title">Utvikler</string>
     <string name="settings_app_version">Versjon %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versjon %1$s (%2$s) · %3$s</string>

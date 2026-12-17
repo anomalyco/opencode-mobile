@@ -260,6 +260,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Novità</string>
+    <string name="settings_controls_title">Controlli e scorciatoie</string>
+    <string name="settings_controls_add">Aggiungi</string>
+    <string name="settings_controls_quick_settings_header">Impostazioni rapide</string>
+    <string name="settings_controls_quick_settings_footer">Tocca un riquadro per aggiungerlo alle Impostazioni rapide.</string>
+    <string name="settings_controls_new_session_summary">Avvia una nuova sessione.</string>
+    <string name="settings_controls_open_session_summary">Apre l\'ultima sessione visualizzata.</string>
+    <string name="settings_controls_start_call_summary">Avvia una chiamata nell\'ultima sessione visualizzata.</string>
+    <string name="settings_controls_widgets_header">Widget</string>
+    <string name="settings_controls_widgets_footer">Tocca un widget per aggiungerlo alla schermata Home.</string>
+    <string name="settings_controls_shortcuts_header">Scorciatoie</string>
+    <string name="settings_controls_app_shortcuts_title">Scorciatoie app</string>
+    <string name="settings_controls_app_shortcuts_summary">Tocca e tieni premuta l\'icona di OpenCode per Nuova sessione e le sessioni recenti.</string>
+    <string name="settings_controls_share_title">Condividi</string>
+    <string name="settings_controls_share_summary">Condividi da Foto, Chrome o File, poi scegli OpenCode per inviarlo a una sessione.</string>
+    <string name="settings_controls_notification_settings">Impostazioni notifiche</string>
+    <string name="settings_controls_notifications_footer">Apre le notifiche di OpenCode nelle Impostazioni di Android.</string>
     <string name="settings_developer_title">Sviluppatore</string>
     <string name="settings_app_version">Versione %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versione %1$s (%2$s) · %3$s</string>

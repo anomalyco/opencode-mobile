@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">नयाँ के छ</string>
+    <string name="settings_controls_title">नियन्त्रण र सर्टकटहरू</string>
+    <string name="settings_controls_add">थप्नुहोस्</string>
+    <string name="settings_controls_quick_settings_header">द्रुत सेटिङहरू</string>
+    <string name="settings_controls_quick_settings_footer">द्रुत सेटिङहरूमा थप्न कुनै टाइलमा ट्याप गर्नुहोस्।</string>
+    <string name="settings_controls_new_session_summary">नयाँ सत्र सुरु गर्छ।</string>
+    <string name="settings_controls_open_session_summary">तपाईंले पछिल्लो पटक हेर्नुभएको सत्र खोल्छ।</string>
+    <string name="settings_controls_start_call_summary">तपाईंले पछिल्लो पटक हेर्नुभएको सत्रमा कल सुरु गर्छ।</string>
+    <string name="settings_controls_widgets_header">विजेटहरू</string>
+    <string name="settings_controls_widgets_footer">होम स्क्रिनमा थप्न कुनै विजेटमा ट्याप गर्नुहोस्।</string>
+    <string name="settings_controls_shortcuts_header">सर्टकटहरू</string>
+    <string name="settings_controls_app_shortcuts_title">एप सर्टकटहरू</string>
+    <string name="settings_controls_app_shortcuts_summary">नयाँ सत्र र भर्खरका सत्रहरूका लागि OpenCode आइकन थिचिराख्नुहोस्।</string>
+    <string name="settings_controls_share_title">साझा गर्नुहोस्</string>
+    <string name="settings_controls_share_summary">फोटोहरू, Chrome वा फाइलहरूबाट साझा गर्नुहोस्, अनि सत्रमा पठाउन OpenCode छान्नुहोस्।</string>
+    <string name="settings_controls_notification_settings">सूचना सेटिङहरू</string>
+    <string name="settings_controls_notifications_footer">Android सेटिङहरूमा OpenCode का सूचनाहरू खोल्छ।</string>
     <string name="settings_developer_title">विकासकर्ता</string>
     <string name="settings_app_version">संस्करण %1$s (%2$s)</string>
     <string name="settings_app_version_commit">संस्करण %1$s (%2$s) · %3$s</string>

@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Újdonságok</string>
+    <string name="settings_controls_title">Vezérlők és parancsikonok</string>
+    <string name="settings_controls_add">Hozzáadás</string>
+    <string name="settings_controls_quick_settings_header">Gyorsbeállítások</string>
+    <string name="settings_controls_quick_settings_footer">Koppintson egy csempére, hogy hozzáadja a Gyorsbeállításokhoz.</string>
+    <string name="settings_controls_new_session_summary">Új munkamenetet indít.</string>
+    <string name="settings_controls_open_session_summary">Megnyitja a legutóbb megtekintett munkamenetet.</string>
+    <string name="settings_controls_start_call_summary">Hívást indít a legutóbb megtekintett munkamenetben.</string>
+    <string name="settings_controls_widgets_header">Widgetek</string>
+    <string name="settings_controls_widgets_footer">Koppintson egy widgetre, hogy hozzáadja a kezdőképernyőhöz.</string>
+    <string name="settings_controls_shortcuts_header">Parancsikonok</string>
+    <string name="settings_controls_app_shortcuts_title">Alkalmazás-parancsikonok</string>
+    <string name="settings_controls_app_shortcuts_summary">Tartsa lenyomva az OpenCode ikont az Új munkamenet és a legutóbbi munkamenetek eléréséhez.</string>
+    <string name="settings_controls_share_title">Megosztás</string>
+    <string name="settings_controls_share_summary">Osszon meg tartalmat a Fotók, a Chrome vagy a Fájlok alkalmazásból, majd válassza az OpenCode-ot, hogy elküldje egy munkamenetbe.</string>
+    <string name="settings_controls_notification_settings">Értesítési beállítások</string>
+    <string name="settings_controls_notifications_footer">Megnyitja az OpenCode értesítéseit az Android-beállításokban.</string>
     <string name="settings_developer_title">Fejlesztő</string>
     <string name="settings_app_version">%1$s verzió (%2$s)</string>
     <string name="settings_app_version_commit">%1$s verzió (%2$s) · %3$s</string>

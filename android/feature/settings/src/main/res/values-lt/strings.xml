@@ -264,6 +264,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Kas naujo</string>
+    <string name="settings_controls_title">Valdymas ir spartieji veiksmai</string>
+    <string name="settings_controls_add">Pridėti</string>
+    <string name="settings_controls_quick_settings_header">Spartieji nustatymai</string>
+    <string name="settings_controls_quick_settings_footer">Palieskite plytelę, kad pridėtumėte ją prie sparčiųjų nustatymų.</string>
+    <string name="settings_controls_new_session_summary">Pradeda naują seansą.</string>
+    <string name="settings_controls_open_session_summary">Atidaro paskutinį peržiūrėtą seansą.</string>
+    <string name="settings_controls_start_call_summary">Pradeda skambutį paskutiniame peržiūrėtame seanse.</string>
+    <string name="settings_controls_widgets_header">Valdikliai</string>
+    <string name="settings_controls_widgets_footer">Palieskite valdiklį, kad pridėtumėte jį prie pagrindinio ekrano.</string>
+    <string name="settings_controls_shortcuts_header">Spartieji veiksmai</string>
+    <string name="settings_controls_app_shortcuts_title">Programos spartieji veiksmai</string>
+    <string name="settings_controls_app_shortcuts_summary">Palieskite ir palaikykite OpenCode piktogramą, kad pradėtumėte naują seansą ar atidarytumėte naujausius.</string>
+    <string name="settings_controls_share_title">Bendrinti</string>
+    <string name="settings_controls_share_summary">Bendrinkite iš Nuotraukų, Chrome ar Failų, tada pasirinkite OpenCode, kad nusiųstumėte į seansą.</string>
+    <string name="settings_controls_notification_settings">Pranešimų nustatymai</string>
+    <string name="settings_controls_notifications_footer">Atidaro OpenCode pranešimus Android nustatymuose.</string>
     <string name="settings_developer_title">Kūrėjams</string>
     <string name="settings_app_version">Versija %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versija %1$s (%2$s) · %3$s</string>

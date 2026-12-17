@@ -264,6 +264,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Čo je nové</string>
+    <string name="settings_controls_title">Ovládanie a skratky</string>
+    <string name="settings_controls_add">Pridať</string>
+    <string name="settings_controls_quick_settings_header">Rýchle nastavenia</string>
+    <string name="settings_controls_quick_settings_footer">Ťuknutím na dlaždicu ju pridáte do Rýchlych nastavení.</string>
+    <string name="settings_controls_new_session_summary">Spustí novú reláciu.</string>
+    <string name="settings_controls_open_session_summary">Otvorí naposledy zobrazenú reláciu.</string>
+    <string name="settings_controls_start_call_summary">Začne hovor v naposledy zobrazenej relácii.</string>
+    <string name="settings_controls_widgets_header">Widgety</string>
+    <string name="settings_controls_widgets_footer">Ťuknutím na widget ho pridáte na domovskú obrazovku.</string>
+    <string name="settings_controls_shortcuts_header">Skratky</string>
+    <string name="settings_controls_app_shortcuts_title">Skratky aplikácie</string>
+    <string name="settings_controls_app_shortcuts_summary">Podržaním ikony OpenCode zobrazíte Novú reláciu a nedávne relácie.</string>
+    <string name="settings_controls_share_title">Zdieľať</string>
+    <string name="settings_controls_share_summary">Zdieľajte z aplikácií Fotografie, Chrome alebo Súbory a potom vyberte OpenCode na odoslanie do relácie.</string>
+    <string name="settings_controls_notification_settings">Nastavenia upozornení</string>
+    <string name="settings_controls_notifications_footer">Otvorí upozornenia OpenCode v nastaveniach systému Android.</string>
     <string name="settings_developer_title">Vývojár</string>
     <string name="settings_app_version">Verzia %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Verzia %1$s (%2$s) · %3$s</string>

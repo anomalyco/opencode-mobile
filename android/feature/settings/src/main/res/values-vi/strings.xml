@@ -252,6 +252,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Có gì mới</string>
+    <string name="settings_controls_title">Điều khiển &amp; lối tắt</string>
+    <string name="settings_controls_add">Thêm</string>
+    <string name="settings_controls_quick_settings_header">Cài đặt nhanh</string>
+    <string name="settings_controls_quick_settings_footer">Chạm vào một ô để thêm vào Cài đặt nhanh.</string>
+    <string name="settings_controls_new_session_summary">Bắt đầu phiên mới.</string>
+    <string name="settings_controls_open_session_summary">Mở phiên bạn xem gần nhất.</string>
+    <string name="settings_controls_start_call_summary">Bắt đầu cuộc gọi trong phiên bạn xem gần nhất.</string>
+    <string name="settings_controls_widgets_header">Tiện ích</string>
+    <string name="settings_controls_widgets_footer">Chạm vào một tiện ích để thêm vào màn hình chính.</string>
+    <string name="settings_controls_shortcuts_header">Lối tắt</string>
+    <string name="settings_controls_app_shortcuts_title">Lối tắt ứng dụng</string>
+    <string name="settings_controls_app_shortcuts_summary">Chạm và giữ biểu tượng OpenCode để mở Phiên mới và các phiên gần đây.</string>
+    <string name="settings_controls_share_title">Chia sẻ</string>
+    <string name="settings_controls_share_summary">Chia sẻ từ Ảnh, Chrome hoặc Tệp, sau đó chọn OpenCode để gửi vào một phiên.</string>
+    <string name="settings_controls_notification_settings">Cài đặt thông báo</string>
+    <string name="settings_controls_notifications_footer">Mở thông báo của OpenCode trong Cài đặt Android.</string>
     <string name="settings_developer_title">Nhà phát triển</string>
     <string name="settings_app_version">Phiên bản %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Phiên bản %1$s (%2$s) · %3$s</string>

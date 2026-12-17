@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">ምን አዲስ ነገር አለ</string>
+    <string name="settings_controls_title">መቆጣጠሪያዎች እና አቋራጮች</string>
+    <string name="settings_controls_add">አክል</string>
+    <string name="settings_controls_quick_settings_header">ፈጣን ቅንብሮች</string>
+    <string name="settings_controls_quick_settings_footer">ወደ ፈጣን ቅንብሮች ለማከል አቋራጭ መታ ያድርጉ።</string>
+    <string name="settings_controls_new_session_summary">አዲስ ክፍለ ጊዜ ይጀምራል።</string>
+    <string name="settings_controls_open_session_summary">ለመጨረሻ ጊዜ የተመለከቱትን ክፍለ ጊዜ ይከፍታል።</string>
+    <string name="settings_controls_start_call_summary">ለመጨረሻ ጊዜ በተመለከቱት ክፍለ ጊዜ ውስጥ ጥሪ ይጀምራል።</string>
+    <string name="settings_controls_widgets_header">መግብሮች</string>
+    <string name="settings_controls_widgets_footer">ወደ መነሻ ማያ ገጽዎ ለማከል መግብር መታ ያድርጉ።</string>
+    <string name="settings_controls_shortcuts_header">አቋራጮች</string>
+    <string name="settings_controls_app_shortcuts_title">የመተግበሪያ አቋራጮች</string>
+    <string name="settings_controls_app_shortcuts_summary">ለአዲስ ክፍለ ጊዜ እና ለቅርብ ጊዜ ክፍለ ጊዜዎች የOpenCode አዶን ነክተው ይያዙ።</string>
+    <string name="settings_controls_share_title">አጋራ</string>
+    <string name="settings_controls_share_summary">ከፎቶዎች፣ ከChrome ወይም ከፋይሎች ያጋሩ፣ ከዚያ ወደ ክፍለ ጊዜ ለመላክ OpenCodeን ይምረጡ።</string>
+    <string name="settings_controls_notification_settings">የማሳወቂያ ቅንብሮች</string>
+    <string name="settings_controls_notifications_footer">በAndroid ቅንብሮች ውስጥ የOpenCode ማሳወቂያዎችን ይከፍታል።</string>
     <string name="settings_developer_title">ገንቢ</string>
     <string name="settings_app_version">ስሪት %1$s (%2$s)</string>
     <string name="settings_app_version_commit">ስሪት %1$s (%2$s) · %3$s</string>

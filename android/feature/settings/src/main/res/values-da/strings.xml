@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Nyheder</string>
+    <string name="settings_controls_title">Betjening og genveje</string>
+    <string name="settings_controls_add">Tilføj</string>
+    <string name="settings_controls_quick_settings_header">Kvikindstillinger</string>
+    <string name="settings_controls_quick_settings_footer">Tryk på et felt for at føje det til Kvikindstillinger.</string>
+    <string name="settings_controls_new_session_summary">Starter en ny session.</string>
+    <string name="settings_controls_open_session_summary">Åbner den session, du sidst så.</string>
+    <string name="settings_controls_start_call_summary">Starter et opkald i den session, du sidst så.</string>
+    <string name="settings_controls_widgets_header">Widgets</string>
+    <string name="settings_controls_widgets_footer">Tryk på en widget for at føje den til din startskærm.</string>
+    <string name="settings_controls_shortcuts_header">Genveje</string>
+    <string name="settings_controls_app_shortcuts_title">Appgenveje</string>
+    <string name="settings_controls_app_shortcuts_summary">Tryk og hold på OpenCode-ikonet for Ny session og seneste sessioner.</string>
+    <string name="settings_controls_share_title">Del</string>
+    <string name="settings_controls_share_summary">Del fra Fotos, Chrome eller Filer, og vælg derefter OpenCode for at sende det til en session.</string>
+    <string name="settings_controls_notification_settings">Meddelelsesindstillinger</string>
+    <string name="settings_controls_notifications_footer">Åbner OpenCodes meddelelser i Android-indstillinger.</string>
     <string name="settings_developer_title">Udvikler</string>
     <string name="settings_app_version">Version %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Version %1$s (%2$s) · %3$s</string>

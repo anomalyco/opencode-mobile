@@ -260,6 +260,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Kas jauns</string>
+    <string name="settings_controls_title">Vadīklas un saīsnes</string>
+    <string name="settings_controls_add">Pievienot</string>
+    <string name="settings_controls_quick_settings_header">Ātrie iestatījumi</string>
+    <string name="settings_controls_quick_settings_footer">Pieskaries elementam, lai pievienotu to ātrajiem iestatījumiem.</string>
+    <string name="settings_controls_new_session_summary">Sāk jaunu sesiju.</string>
+    <string name="settings_controls_open_session_summary">Atver pēdējo skatīto sesiju.</string>
+    <string name="settings_controls_start_call_summary">Sāk zvanu pēdējā skatītajā sesijā.</string>
+    <string name="settings_controls_widgets_header">Logrīki</string>
+    <string name="settings_controls_widgets_footer">Pieskaries logrīkam, lai pievienotu to sākuma ekrānam.</string>
+    <string name="settings_controls_shortcuts_header">Saīsnes</string>
+    <string name="settings_controls_app_shortcuts_title">Lietotnes saīsnes</string>
+    <string name="settings_controls_app_shortcuts_summary">Pieskaries un turi OpenCode ikonu, lai atvērtu jaunu sesiju un nesenās sesijas.</string>
+    <string name="settings_controls_share_title">Kopīgot</string>
+    <string name="settings_controls_share_summary">Kopīgo no Fotoattēliem, Chrome vai Failiem, pēc tam izvēlies OpenCode, lai nosūtītu to uz sesiju.</string>
+    <string name="settings_controls_notification_settings">Paziņojumu iestatījumi</string>
+    <string name="settings_controls_notifications_footer">Atver OpenCode paziņojumus Android iestatījumos.</string>
     <string name="settings_developer_title">Izstrādātājiem</string>
     <string name="settings_app_version">Versija %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versija %1$s (%2$s) · %3$s</string>

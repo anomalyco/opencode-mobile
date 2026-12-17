@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Yeniliklər</string>
+    <string name="settings_controls_title">İdarəetmə və qısayollar</string>
+    <string name="settings_controls_add">Əlavə et</string>
+    <string name="settings_controls_quick_settings_header">Sürətli tənzimləmələr</string>
+    <string name="settings_controls_quick_settings_footer">Sürətli tənzimləmələrə əlavə etmək üçün qısayola toxunun.</string>
+    <string name="settings_controls_new_session_summary">Yeni sessiya başladır.</string>
+    <string name="settings_controls_open_session_summary">Son baxdığınız sessiyanı açır.</string>
+    <string name="settings_controls_start_call_summary">Son baxdığınız sessiyada zəng başladır.</string>
+    <string name="settings_controls_widgets_header">Vidcetlər</string>
+    <string name="settings_controls_widgets_footer">Əsas ekrana əlavə etmək üçün vidcetə toxunun.</string>
+    <string name="settings_controls_shortcuts_header">Qısayollar</string>
+    <string name="settings_controls_app_shortcuts_title">Tətbiq qısayolları</string>
+    <string name="settings_controls_app_shortcuts_summary">Yeni sessiya və son sessiyalar üçün OpenCode ikonasını basıb saxlayın.</string>
+    <string name="settings_controls_share_title">Paylaş</string>
+    <string name="settings_controls_share_summary">Şəkillər, Chrome və ya Fayllardan paylaşın, sonra sessiyaya göndərmək üçün OpenCode-u seçin.</string>
+    <string name="settings_controls_notification_settings">Bildiriş tənzimləmələri</string>
+    <string name="settings_controls_notifications_footer">Android tənzimləmələrində OpenCode bildirişlərini açır.</string>
     <string name="settings_developer_title">Tərtibatçı</string>
     <string name="settings_app_version">Versiya %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versiya %1$s (%2$s) · %3$s</string>

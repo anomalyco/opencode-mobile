@@ -252,6 +252,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">มีอะไรใหม่</string>
+    <string name="settings_controls_title">การควบคุมและทางลัด</string>
+    <string name="settings_controls_add">เพิ่ม</string>
+    <string name="settings_controls_quick_settings_header">การตั้งค่าด่วน</string>
+    <string name="settings_controls_quick_settings_footer">แตะไทล์เพื่อเพิ่มลงในการตั้งค่าด่วน</string>
+    <string name="settings_controls_new_session_summary">เริ่มเซสชันใหม่</string>
+    <string name="settings_controls_open_session_summary">เปิดเซสชันที่คุณดูล่าสุด</string>
+    <string name="settings_controls_start_call_summary">เริ่มโทรในเซสชันที่คุณดูล่าสุด</string>
+    <string name="settings_controls_widgets_header">วิดเจ็ต</string>
+    <string name="settings_controls_widgets_footer">แตะวิดเจ็ตเพื่อเพิ่มลงในหน้าจอหลัก</string>
+    <string name="settings_controls_shortcuts_header">ทางลัด</string>
+    <string name="settings_controls_app_shortcuts_title">ทางลัดแอป</string>
+    <string name="settings_controls_app_shortcuts_summary">แตะไอคอน OpenCode ค้างไว้เพื่อเข้าถึงเซสชันใหม่และเซสชันล่าสุด</string>
+    <string name="settings_controls_share_title">แชร์</string>
+    <string name="settings_controls_share_summary">แชร์จากรูปถ่าย Chrome หรือไฟล์ แล้วเลือก OpenCode เพื่อส่งไปยังเซสชัน</string>
+    <string name="settings_controls_notification_settings">การตั้งค่าการแจ้งเตือน</string>
+    <string name="settings_controls_notifications_footer">เปิดการแจ้งเตือนของ OpenCode ในการตั้งค่าของ Android</string>
     <string name="settings_developer_title">นักพัฒนา</string>
     <string name="settings_app_version">เวอร์ชัน %1$s (%2$s)</string>
     <string name="settings_app_version_commit">เวอร์ชัน %1$s (%2$s) · %3$s</string>

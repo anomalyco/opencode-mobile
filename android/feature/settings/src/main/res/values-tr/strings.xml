@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Yenilikler</string>
+    <string name="settings_controls_title">Kontroller ve kısayollar</string>
+    <string name="settings_controls_add">Ekle</string>
+    <string name="settings_controls_quick_settings_header">Hızlı Ayarlar</string>
+    <string name="settings_controls_quick_settings_footer">Hızlı Ayarlar\'a eklemek için bir kutucuğa dokunun.</string>
+    <string name="settings_controls_new_session_summary">Yeni bir oturum başlatır.</string>
+    <string name="settings_controls_open_session_summary">Son görüntülediğiniz oturumu açar.</string>
+    <string name="settings_controls_start_call_summary">Son görüntülediğiniz oturumda arama başlatır.</string>
+    <string name="settings_controls_widgets_header">Widget\'lar</string>
+    <string name="settings_controls_widgets_footer">Ana ekranınıza eklemek için bir widget\'a dokunun.</string>
+    <string name="settings_controls_shortcuts_header">Kısayollar</string>
+    <string name="settings_controls_app_shortcuts_title">Uygulama kısayolları</string>
+    <string name="settings_controls_app_shortcuts_summary">Yeni oturum ve son oturumlar için OpenCode simgesine basılı tutun.</string>
+    <string name="settings_controls_share_title">Paylaş</string>
+    <string name="settings_controls_share_summary">Fotoğraflar, Chrome veya Dosyalar\'dan paylaşın, ardından bir oturuma göndermek için OpenCode\'u seçin.</string>
+    <string name="settings_controls_notification_settings">Bildirim ayarları</string>
+    <string name="settings_controls_notifications_footer">OpenCode bildirimlerini Android Ayarları\'nda açar.</string>
     <string name="settings_developer_title">Geliştirici</string>
     <string name="settings_app_version">Sürüm %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Sürüm %1$s (%2$s) · %3$s</string>

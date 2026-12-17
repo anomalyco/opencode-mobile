@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Täzelikler</string>
+    <string name="settings_controls_title">Dolandyryş we gysga ýollar</string>
+    <string name="settings_controls_add">Goş</string>
+    <string name="settings_controls_quick_settings_header">Çalt sazlamalar</string>
+    <string name="settings_controls_quick_settings_footer">Çalt sazlamalara goşmak üçin düwmä basyň.</string>
+    <string name="settings_controls_new_session_summary">Täze sessiýa başladýar.</string>
+    <string name="settings_controls_open_session_summary">Soňky gören sessiýaňyzy açýar.</string>
+    <string name="settings_controls_start_call_summary">Soňky gören sessiýaňyzda jaň başladýar.</string>
+    <string name="settings_controls_widgets_header">Wijetler</string>
+    <string name="settings_controls_widgets_footer">Baş ekranyňyza goşmak üçin wijete basyň.</string>
+    <string name="settings_controls_shortcuts_header">Gysga ýollar</string>
+    <string name="settings_controls_app_shortcuts_title">Programma gysga ýollary</string>
+    <string name="settings_controls_app_shortcuts_summary">Täze sessiýa we soňky sessiýalar üçin OpenCode nyşanyny basyp saklaň.</string>
+    <string name="settings_controls_share_title">Paýlaş</string>
+    <string name="settings_controls_share_summary">Suratlar, Chrome ýa-da Faýllardan paýlaşyň, soňra sessiýa ibermek üçin OpenCode-y saýlaň.</string>
+    <string name="settings_controls_notification_settings">Bildiriş sazlamalary</string>
+    <string name="settings_controls_notifications_footer">Android sazlamalarynda OpenCode-yň bildirişlerini açýar.</string>
     <string name="settings_developer_title">Işläp düzüji</string>
     <string name="settings_app_version">Wersiýa %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Wersiýa %1$s (%2$s) · %3$s</string>
