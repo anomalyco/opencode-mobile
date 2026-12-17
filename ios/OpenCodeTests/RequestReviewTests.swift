@@ -294,6 +294,11 @@ struct RequestReviewTests {
       ) == nil
     )
 
+    // The message shows above the prompt, unless it only repeats it.
+    #expect(RequestDockAnswer.message(for: mcpForm.fields[0], in: mcpForm) == nil)
+    let sshForm = decodeForm(#"{"id":"frm_ssh","sessionID":"global","title":"ssh-mcp is requesting input","metadata":{"kind":"mcp-elicitation","server":"ssh-mcp","message":"Confirm command:\n\nrm -rf build"},"fields":[{"key":"confirm","type":"boolean","title":"Approve this command?"}]}"#)
+    #expect(RequestDockAnswer.message(for: sshForm.fields[0], in: sshForm) == "Confirm command:\n\nrm -rf build")
+
     var initial = dockState
     initial.formRequests = [mcpForm, plainGlobal]
     initial.formAnswers = [mcpForm.id: ["mode": .string("anon")], plainGlobal.id: ["token": .string("secret")]]

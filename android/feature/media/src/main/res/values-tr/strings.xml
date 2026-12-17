@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Önizlemeyi göster</string>
     <string name="media_file_show_source_description">Kaynağı göster</string>
+    <string name="media_file_markdown_too_large">Kaynak gösteriliyor — bu dosya önizleme için çok büyük veya karmaşık</string>
     <string name="media_file_unwrap_lines_description">Satırları kaydırma</string>
     <string name="media_file_wrap_lines_description">Satırları kaydır</string>
     <string name="media_file_start_pip_description">Resim içinde resmi başlat</string>

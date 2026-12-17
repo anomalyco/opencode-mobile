@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Voorbeeld tonen</string>
     <string name="media_file_show_source_description">Bron tonen</string>
+    <string name="media_file_markdown_too_large">Bron wordt getoond: dit bestand is te groot of te complex voor een voorbeeld</string>
     <string name="media_file_unwrap_lines_description">Regels niet afbreken</string>
     <string name="media_file_wrap_lines_description">Regels afbreken</string>
     <string name="media_file_start_pip_description">Beeld-in-beeld starten</string>

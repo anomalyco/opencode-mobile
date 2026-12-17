@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Pokaži predogled</string>
     <string name="media_file_show_source_description">Pokaži izvorno kodo</string>
+    <string name="media_file_markdown_too_large">Prikazana je izvorna koda – ta datoteka je prevelika ali preveč zapletena za predogled</string>
     <string name="media_file_unwrap_lines_description">Ne prelomi vrstic</string>
     <string name="media_file_wrap_lines_description">Prelomi vrstice</string>
     <string name="media_file_start_pip_description">Zaženi sliko v sliki</string>

@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Show Preview</string>
     <string name="media_file_show_source_description">Show Source</string>
+    <string name="media_file_markdown_too_large">Showing Source—this file is too large or complex to preview</string>
     <string name="media_file_unwrap_lines_description">Don’t Wrap Lines</string>
     <string name="media_file_wrap_lines_description">Wrap Lines</string>
     <string name="media_file_start_pip_description">Start Picture in Picture</string>

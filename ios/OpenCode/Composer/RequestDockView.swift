@@ -542,14 +542,21 @@ struct RequestDockView: View {
         cap: isKeyboardUp ? questionCap / 2 : questionCap, floor: Self.questionFloor,
         priority: RequestPanelFit.Priority.question, identifier: "request-question"
       ) {
-        Text(RequestDockAnswer.prompt(for: field, in: form))
-          .font(.body)
-          .foregroundStyle(.primary)
-          .fixedSize(horizontal: false, vertical: true)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .padding(.bottom, options.isEmpty ? 10 : 4)
-          .padding(.horizontal, RequestDockView.edge)
-          .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 12) {
+          if let message = RequestDockAnswer.message(for: field, in: form) {
+            Text(verbatim: message)
+              .fixedSize(horizontal: false, vertical: true)
+              .accessibilityIdentifier("request-message")
+          }
+          Text(RequestDockAnswer.prompt(for: field, in: form))
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+        }
+        .font(.body)
+        .foregroundStyle(.primary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, options.isEmpty ? 10 : 4)
+        .padding(.horizontal, RequestDockView.edge)
       }
       if !options.isEmpty {
         FadingScroll(

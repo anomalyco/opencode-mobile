@@ -16,6 +16,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.time.Duration
 import java.time.Instant
 
 /** Coming back after `HomeFeature.newSessionAfterAway` opens a new session; a shorter absence returns to the session that was open. */
@@ -46,6 +47,13 @@ class HomeFeatureTestsNewSessionAfterAway {
         assertTrue(state.sessionDetail?.isDraft == true)
         assertNull(h.shared(SharedKeys.appLeftAt))
         assertEquals("Last Viewed still names it", session.id, state.lastViewedSessionIDs[state.server.persistenceID])
+    }
+
+    @Test
+    fun comingBackWithinAnHourReturnsToTheSession() = homeTest { h ->
+        var (state, session) = homeShowingSession(h)
+        state = h.state { state.appLeft(leftAt).returnedToApp(leftAt + Duration.ofMinutes(45)) }
+        assertEquals(session, state.sessionDetail?.session)
     }
 
     @Test
