@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">Se trimite după finalizarea încărcărilor</string>
     <string name="session_steer_message_description">Ghidează prin mesaj</string>
     <string name="session_stopping_description">Se oprește</string>
-    <string name="session_start_voice_call">Pornește un apel vocal</string>
     <string name="session_dictation_stop_description">Oprește dictarea</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">Solicitările nu au putut fi încărcate</string>
@@ -243,7 +242,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">Trimite mesajul</string>
     <string name="session_stop_description">Oprește</string>
-    <string name="session_start_voice_call_description">Pornește un apel vocal</string>
     <string name="session_model_level_default">Implicit</string>
 
     <!-- Server connection pill -->

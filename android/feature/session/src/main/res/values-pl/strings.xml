@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">Wysyłanie po przesłaniu załączników</string>
     <string name="session_steer_message_description">Steruj wiadomością</string>
     <string name="session_stopping_description">Zatrzymywanie</string>
-    <string name="session_start_voice_call">Rozpocznij rozmowę głosową</string>
     <string name="session_dictation_stop_description">Zatrzymaj dyktowanie</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">Nie udało się wczytać próśb</string>
@@ -251,7 +250,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">Wyślij wiadomość</string>
     <string name="session_stop_description">Zatrzymaj</string>
-    <string name="session_start_voice_call_description">Rozpocznij rozmowę głosową</string>
     <string name="session_model_level_default">Domyślny</string>
 
     <!-- Server connection pill -->

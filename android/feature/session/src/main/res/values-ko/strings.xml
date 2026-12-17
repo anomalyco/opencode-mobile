@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">업로드가 끝나면 보내요</string>
     <string name="session_steer_message_description">메시지로 방향 지시</string>
     <string name="session_stopping_description">중지 중</string>
-    <string name="session_start_voice_call">음성 통화 시작</string>
     <string name="session_dictation_stop_description">음성 입력 중지</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">요청을 불러올 수 없어요</string>
@@ -227,7 +226,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">메시지 보내기</string>
     <string name="session_stop_description">중지</string>
-    <string name="session_start_voice_call_description">음성 통화 시작</string>
     <string name="session_model_level_default">기본값</string>
 
     <!-- Server connection pill -->

@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">Odešle se po dokončení nahrávání</string>
     <string name="session_steer_message_description">Usměrnit zprávou</string>
     <string name="session_stopping_description">Zastavování</string>
-    <string name="session_start_voice_call">Zahájit hlasový hovor</string>
     <string name="session_dictation_stop_description">Zastavit diktování</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">Požadavky se nepodařilo načíst</string>
@@ -251,7 +250,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">Odeslat zprávu</string>
     <string name="session_stop_description">Zastavit</string>
-    <string name="session_start_voice_call_description">Zahájit hlasový hovor</string>
     <string name="session_model_level_default">Výchozí</string>
 
     <!-- Server connection pill -->

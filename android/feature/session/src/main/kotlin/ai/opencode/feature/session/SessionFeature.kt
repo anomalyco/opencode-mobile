@@ -588,13 +588,9 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
         /** The scene went to the background (not merely inactive). */
         data object SceneEnteredBackground : Action
         data class PollingPauseChanged(val paused: Boolean) : Action
-        /** The empty composer's call button: logs its trigger, then [VoiceTapped]. */
-        data object CallButtonTapped : Action
         data object VoiceTapped : Action
         /** Dictation let go of the audio session: the call it waited for starts. */
         data class CallAudioYielded(val atEar: Boolean) : Action
-        /** Held Stop mid-run: starts a call on the working session without stopping it. */
-        data object StopLongPressed : Action
         /** Raise to Talk: the phone came up to the user's ear. */
         data object RaisedToEar : Action
         /** Raise to Talk: the phone is at the ear, or left it. */

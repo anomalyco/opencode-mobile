@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">Sender når opplastingene er ferdige</string>
     <string name="session_steer_message_description">Styr melding</string>
     <string name="session_stopping_description">Stopper</string>
-    <string name="session_start_voice_call">Start talesamtale</string>
     <string name="session_dictation_stop_description">Stopp diktering</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">Kunne ikke laste inn forespørsler</string>
@@ -235,7 +234,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">Send melding</string>
     <string name="session_stop_description">Stopp</string>
-    <string name="session_start_voice_call_description">Start talesamtale</string>
     <string name="session_model_level_default">Standard</string>
 
     <!-- Server connection pill -->

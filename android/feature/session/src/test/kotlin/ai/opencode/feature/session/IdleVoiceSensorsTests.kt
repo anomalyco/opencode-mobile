@@ -40,8 +40,7 @@ class IdleVoiceSensorsTests {
             this[LiveSocketWarmerClient] = LiveSocketWarmerClient(warm = { warms += it }, cool = {})
         }
         store.exhaustive = false
-        store.send(Action.CallButtonTapped)
-        store.receive(Action.VoiceTapped)
+        store.send(Action.VoiceTapped)
         store.finish()
         assertEquals(listOf("sk-test"), warms.toList())
     }

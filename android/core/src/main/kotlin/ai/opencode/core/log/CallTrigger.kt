@@ -5,10 +5,6 @@ package ai.opencode.core.log
  * with `:feature:system`.
  */
 sealed interface CallTrigger {
-    /** The composer's call button. */
-    data object CallButton : CallTrigger
-    /** Stop held mid-run (`StopLongPressed`). */
-    data object StopHeld : CallTrigger
     /** Raise to Talk's proximity sensor. */
     data object RaiseToTalk : CallTrigger
     /** The drawer's call button. */
@@ -24,8 +20,6 @@ sealed interface CallTrigger {
 
     val logName: String
         get() = when (this) {
-            CallButton -> "call button"
-            StopHeld -> "Stop held"
             RaiseToTalk -> "Raise to Talk"
             Drawer -> "drawer call button"
             WhatsNew -> "What’s New Try It"

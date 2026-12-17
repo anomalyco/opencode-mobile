@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">Do të dërgohet pasi të mbarojnë ngarkimet</string>
     <string name="session_steer_message_description">Drejto mesazhin</string>
     <string name="session_stopping_description">Po ndalet</string>
-    <string name="session_start_voice_call">Nis thirrje zanore</string>
     <string name="session_dictation_stop_description">Ndalo diktimin</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">Kërkesat nuk u ngarkuan dot</string>
@@ -235,7 +234,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">Dërgo mesazhin</string>
     <string name="session_stop_description">Ndalo</string>
-    <string name="session_start_voice_call_description">Nis thirrje zanore</string>
     <string name="session_model_level_default">E paracaktuar</string>
 
     <!-- Server connection pill -->

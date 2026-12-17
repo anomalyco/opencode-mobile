@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">උඩුගත කිරීම් අවසන් වූ පසු යවයි</string>
     <string name="session_steer_message_description">පණිවිඩයෙන් මඟ පෙන්වන්න</string>
     <string name="session_stopping_description">නවත්වමින්</string>
-    <string name="session_start_voice_call">හඬ ඇමතුමක් අරඹන්න</string>
     <string name="session_dictation_stop_description">හඬින් ලිවීම නවත්වන්න</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">ඉල්ලීම් පූරණය කිරීමට නොහැකි විය</string>
@@ -235,7 +234,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">පණිවිඩය යවන්න</string>
     <string name="session_stop_description">නවත්වන්න</string>
-    <string name="session_start_voice_call_description">හඬ ඇමතුමක් අරඹන්න</string>
     <string name="session_model_level_default">පෙරනිමිය</string>
 
     <!-- Server connection pill -->

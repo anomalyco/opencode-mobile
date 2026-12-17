@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">Tiks nosūtīts pēc augšupielāžu pabeigšanas</string>
     <string name="session_steer_message_description">Virzīt ziņu</string>
     <string name="session_stopping_description">Notiek apturēšana</string>
-    <string name="session_start_voice_call">Sākt balss zvanu</string>
     <string name="session_dictation_stop_description">Apturēt diktēšanu</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">Neizdevās ielādēt pieprasījumus</string>
@@ -243,7 +242,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">Sūtīt ziņu</string>
     <string name="session_stop_description">Apturēt</string>
-    <string name="session_start_voice_call_description">Sākt balss zvanu</string>
     <string name="session_model_level_default">Noklusējums</string>
 
     <!-- Server connection pill -->

@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">ຈະສົ່ງຫຼັງຈາກອັບໂຫຼດແລ້ວ</string>
     <string name="session_steer_message_description">ຂໍ້ຄວາມຊີ້ນຳ</string>
     <string name="session_stopping_description">ກຳລັງຢຸດ</string>
-    <string name="session_start_voice_call">ເລີ່ມການໂທດ້ວຍສຽງ</string>
     <string name="session_dictation_stop_description">ຢຸດປ້ອນຂໍ້ຄວາມດ້ວຍສຽງ</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">ໂຫຼດຄຳຂໍບໍ່ໄດ້</string>
@@ -227,7 +226,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">ສົ່ງຂໍ້ຄວາມ</string>
     <string name="session_stop_description">ຢຸດ</string>
-    <string name="session_start_voice_call_description">ເລີ່ມການໂທດ້ວຍສຽງ</string>
     <string name="session_model_level_default">ຄ່າເລີ່ມຕົ້ນ</string>
 
     <!-- Server connection pill -->

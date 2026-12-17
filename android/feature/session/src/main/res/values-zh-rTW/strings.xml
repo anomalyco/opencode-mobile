@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">上傳完成後傳送</string>
     <string name="session_steer_message_description">引導訊息</string>
     <string name="session_stopping_description">停止中</string>
-    <string name="session_start_voice_call">開始語音通話</string>
     <string name="session_dictation_stop_description">停止口述輸入</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">無法載入要求</string>
@@ -227,7 +226,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">傳送訊息</string>
     <string name="session_stop_description">停止</string>
-    <string name="session_start_voice_call_description">開始語音通話</string>
     <string name="session_model_level_default">預設</string>
 
     <!-- Server connection pill -->

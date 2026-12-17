@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">Küldés a feltöltések befejezése után</string>
     <string name="session_steer_message_description">Irányítás az üzenettel</string>
     <string name="session_stopping_description">Leállítás</string>
-    <string name="session_start_voice_call">Hanghívás indítása</string>
     <string name="session_dictation_stop_description">Diktálás leállítása</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">Nem sikerült betölteni a kéréseket</string>
@@ -235,7 +234,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">Üzenet küldése</string>
     <string name="session_stop_description">Leállítás</string>
-    <string name="session_start_voice_call_description">Hanghívás indítása</string>
     <string name="session_model_level_default">Alapértelmezett</string>
 
     <!-- Server connection pill -->

@@ -15,14 +15,22 @@ class ComposerItemProviderLoaderTests {
         val expected: ComposerControls,
     )
 
+    /**
+     * The composer never offers a call; calls start from the drawer's Call button. With a dimmed
+     * Send kept in place, empty and idle shows it with dictation beside it, typing lights it, and a
+     * run puts Stop there.
+     */
     @Test
-    fun composerOffersACallWhenVoiceIsSetUp() {
-        // Voice set up: empty and idle shows the call with dictation beside it; text or a run replaces it.
+    fun composerKeepsDictationAndNeverACall() {
         val cases = listOf(
-            Case(false, false, false, false, false, ComposerControls(ComposerTrailingControl.Call, MicPlacement.trailing, null)),
-            Case(false, false, false, false, true, ComposerControls(ComposerTrailingControl.Call, MicPlacement.leading, null)),
+            Case(false, false, false, false, false, ComposerControls(ComposerTrailingControl.Send(enabled = false), MicPlacement.trailing, null)),
+            Case(false, false, false, false, true, ComposerControls(ComposerTrailingControl.Send(enabled = false), MicPlacement.leading, null)),
             Case(false, false, false, true, true, ComposerControls(ComposerTrailingControl.Send(enabled = true), MicPlacement.leading, null)),
+            // Mid-run and empty: mic · Stop, nothing between them.
             Case(false, false, true, false, false, ComposerControls(ComposerTrailingControl.Stop, MicPlacement.trailing, null)),
+            Case(false, false, true, false, true, ComposerControls(ComposerTrailingControl.Stop, MicPlacement.leading, null)),
+            // Mid-run and typing: Send replaces Stop.
+            Case(false, false, true, true, true, ComposerControls(ComposerTrailingControl.Send(enabled = true), MicPlacement.leading, null)),
             Case(true, false, false, false, true, ComposerControls(ComposerTrailingControl.Mic, MicPlacement.none, DictationControls(isFinishing = false))),
         )
         for (case in cases) {
@@ -32,30 +40,9 @@ class ComposerItemProviderLoaderTests {
                 isRunning = case.isRunning,
                 canSend = case.canSend,
                 expanded = case.expanded,
-                canCall = true,
+                keepsSendVisible = true,
             )
             assertEquals(case.toString(), case.expected, controls)
-        }
-    }
-
-    @Test
-    fun activeCallKeepsSendInsteadOfHiddenCall() {
-        for (expanded in listOf(false, true)) {
-            for (ready in listOf(false, true)) {
-                val controls = ComposerControls.make(
-                    isDictating = false, isFinishing = false, isRunning = false,
-                    canSend = ready, expanded = expanded, canCall = true,
-                    keepsSendVisible = true, isInCall = true,
-                )
-                assertEquals(ComposerTrailingControl.Send(enabled = ready), controls.trailing)
-                assertEquals(if (expanded) MicPlacement.leading else MicPlacement.trailing, controls.secondaryMic)
-            }
-            val running = ComposerControls.make(
-                isDictating = false, isFinishing = false, isRunning = true,
-                canSend = false, expanded = expanded, canCall = true,
-                keepsSendVisible = true, isInCall = true,
-            )
-            assertEquals(ComposerTrailingControl.Stop, running.trailing)
         }
     }
 

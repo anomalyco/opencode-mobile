@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">अपलोड सकिएपछि पठाउँदै</string>
     <string name="session_steer_message_description">सन्देशबाट दिशा दिनुहोस्</string>
     <string name="session_stopping_description">रोक्दै</string>
-    <string name="session_start_voice_call">भ्वाइस कल सुरु गर्नुहोस्</string>
     <string name="session_dictation_stop_description">बोलेर लेख्न रोक्नुहोस्</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">अनुरोधहरू लोड गर्न सकिएन</string>
@@ -235,7 +234,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">सन्देश पठाउनुहोस्</string>
     <string name="session_stop_description">रोक्नुहोस्</string>
-    <string name="session_start_voice_call_description">भ्वाइस कल सुरु गर्नुहोस्</string>
     <string name="session_model_level_default">पूर्वनिर्धारित</string>
 
     <!-- Server connection pill -->

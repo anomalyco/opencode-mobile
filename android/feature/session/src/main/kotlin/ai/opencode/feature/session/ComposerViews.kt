@@ -443,15 +443,12 @@ sealed interface ComposerTrailingControl {
     data class Send(val enabled: Boolean) : ComposerTrailingControl
     data object Stop : ComposerTrailingControl
     data object Mic : ComposerTrailingControl
-    /** Starts a voice call; holds Send's place while the field is empty. */
-    data object Call : ComposerTrailingControl
 
     val symbolName: String
         get() = when (this) {
             is Send -> "arrow.up"
             Stop -> "stop.fill"
             Mic -> "mic"
-            Call -> "phone.fill"
         }
 
     val accessibilityLabel: String
@@ -459,20 +456,19 @@ sealed interface ComposerTrailingControl {
             is Send -> localized(R.string.session_send_message_description)
             Stop -> localized(R.string.session_stop_description)
             Mic -> localized(R.string.session_dictate_message_description)
-            Call -> localized(R.string.session_start_voice_call_description)
         }
 
     @Composable
     fun foreground(): Color = when (this) {
         Mic -> OpenCodeTheme.colors.secondaryText
         is Send -> if (enabled) OpenCodeTheme.colors.sendButtonForeground else OpenCodeTheme.colors.secondaryText
-        Stop, Call -> OpenCodeTheme.colors.canvas
+        Stop -> OpenCodeTheme.colors.canvas
     }
 
     @Composable
     fun background(): Color = when (this) {
         is Send -> if (enabled) OpenCodeTheme.colors.sendButtonBackground else Color.Transparent
-        Stop, Call -> OpenCodeTheme.colors.text
+        Stop -> OpenCodeTheme.colors.text
         Mic -> Color.Transparent
     }
 }
@@ -493,22 +489,13 @@ data class ComposerControls(
             isRunning: Boolean,
             canSend: Boolean,
             expanded: Boolean,
-            canCall: Boolean = false,
             /** New Plus Menu: an empty composer keeps a dimmed Send in its place instead of the mic. */
             keepsSendVisible: Boolean = false,
-            /** New Plus Menu: a call owns the audio, so the tray has the call controls. */
-            isInCall: Boolean = false,
         ): ComposerControls {
             val dictation = if (isDictating || isFinishing) DictationControls(isFinishing) else null
-            // Empty and idle: the call button holds Send's place and dictation sits beside it.
-            // During a run Stop takes the place and the call waits.
             val trailing: ComposerTrailingControl = when {
                 canSend -> ComposerTrailingControl.Send(enabled = true)
                 isRunning -> ComposerTrailingControl.Stop
-                // The tray owns call controls. Keep the composer's Send slot available for typing
-                // instead of choosing a Call button the tray then hides.
-                isInCall && dictation == null -> ComposerTrailingControl.Send(enabled = false)
-                canCall && dictation == null -> ComposerTrailingControl.Call
                 keepsSendVisible && dictation == null -> ComposerTrailingControl.Send(enabled = false)
                 else -> ComposerTrailingControl.Mic
             }

@@ -236,19 +236,16 @@ sealed interface FloatingCallTouchArea {
 }
 
 /**
- * Where the floating call starts and rests. The session screen reports its call button and
- * composer, in window coordinates in dp ([floatingCallButton], [floatingCallComposer]); the overlay
+ * Where the floating call starts and rests. The session screen reports its composer and the drawer
+ * its call button, in window coordinates in dp ([floatingCallComposer], [floatingCallDrawerButton]); the overlay
  * reads them. One per process, behind its dependency key; main thread only.
  */
 class FloatingCallCenter {
     /** A panel request: open or shut, and a counter bumped on each request. */
     data class Request(val open: Boolean, val count: Int)
 
-    /** The composer's call button circle, as last laid out. */
-    var callButton: Rect? = null
-
     /**
-     * Where the call button was when it was tapped (the composer's or the drawer's): the
+     * Where the drawer's call button was when it was tapped: the
      * break-out starts there. Taken once; a call started any other way starts at
      * [landingButton] while it's fresh, else at its rest.
      */
@@ -260,13 +257,9 @@ class FloatingCallCenter {
     /** The phone's drawer is open over the session: its composer is out of sight. */
     var isDrawerOpen: Boolean = false
 
-    /**
-     * Where a call ending now lands: with the drawer open its call button (or nowhere, so the
-     * call fades where it rests), never the composer's button hidden under the drawer; otherwise
-     * the composer's.
-     */
+    /** Where a call ending now lands: the drawer's call button while the drawer is open; otherwise nowhere, so the call fades where it rests. */
     val landingButton: Rect?
-        get() = (if (isDrawerOpen) drawerCallButton else callButton)?.takeIf { it.width > 0f }
+        get() = (if (isDrawerOpen) drawerCallButton else null)?.takeIf { it.width > 0f }
 
     /** The floating call's screen, safe area and resting size while its overlay shows one, for [restingOrb]. */
     var orbLayout by mutableStateOf<FloatingCallOrbLayout?>(null)
@@ -356,9 +349,6 @@ class FloatingCallCenter {
 /** Reports this element (the session's composer and what stands above it) to [FloatingCallCenter.noteComposer]. */
 fun Modifier.floatingCallComposer(): Modifier = this then FloatingCallFrameElement(FloatingCallFrameKind.composer)
 
-/** Reports this element (the composer's call button circle) as [FloatingCallCenter.callButton]. */
-fun Modifier.floatingCallButton(): Modifier = this then FloatingCallFrameElement(FloatingCallFrameKind.callButton)
-
 /**
  * Reports this element (the drawer's call button circle) as [FloatingCallCenter.drawerCallButton],
  * cleared when it leaves. Apply it only while the drawer offers a call.
@@ -373,7 +363,7 @@ fun Modifier.floatingCallDrawerButton(): Modifier = this then FloatingCallFrameE
 fun Modifier.floatingCallComposerColumn(): Modifier = this then FloatingCallFrameElement(FloatingCallFrameKind.composerColumn)
 
 @Suppress("EnumEntryName")
-private enum class FloatingCallFrameKind { composer, callButton, composerColumn, drawerCallButton }
+private enum class FloatingCallFrameKind { composer, composerColumn, drawerCallButton }
 
 private data class FloatingCallFrameElement(val kind: FloatingCallFrameKind) : ModifierNodeElement<FloatingCallFrameNode>() {
     override fun create() = FloatingCallFrameNode(kind)
@@ -390,7 +380,6 @@ private class FloatingCallFrameNode(var kind: FloatingCallFrameKind) : Modifier.
         val center = FloatingCallCenter.shared
         when (kind) {
             FloatingCallFrameKind.composer -> center.noteComposer(frame)
-            FloatingCallFrameKind.callButton -> center.callButton = frame
             FloatingCallFrameKind.composerColumn -> center.noteComposerColumn(frame)
             FloatingCallFrameKind.drawerCallButton -> center.drawerCallButton = frame
         }
@@ -427,7 +416,7 @@ val LocalFloatingCallWindow = staticCompositionLocalOf<FloatingCallWindowContent
 
 /**
  * The floating call's host, mounted once at the app's root over everything else, full window (its
- * coordinates are the window's, in dp, as [floatingCallButton] and [floatingCallComposer] report
+ * coordinates are the window's, in dp, as [floatingCallComposer] and [floatingCallDrawerButton] report
  * them), drawn edge to edge: it reads the system bars and cutout itself.
  *
  * The host passes the call to float (null when there's none or the experiment is off,

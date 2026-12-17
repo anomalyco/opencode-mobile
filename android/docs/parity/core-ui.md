@@ -330,7 +330,7 @@ and `ellipsis` (every overflow menu) is the vertical `more_vert`, as on other An
 | `phone.circle.fill` | `call` (fill) | `ms_call_fill` | `SFSymbol.PhoneCircleFill` | ExperimentalFeatures |
 | `phone.connection` | `phone_in_talk` | `ms_phone_in_talk` | `SFSymbol.PhoneConnection` | WhatsNew/Entries |
 | `phone.down.fill` | `call_end` (fill) | `ms_call_end_fill` | `SFSymbol.PhoneDownFill` | FloatingCall, VoiceCallLiveActivity, VoiceView |
-| `phone.fill` | `call` (fill) | `ms_call_fill` | `SFSymbol.PhoneFill` | ExperimentalSettingsView, FloatingCall, SessionView+ComposerControls |
+| `phone.fill` | `call` (fill) | `ms_call_fill` | `SFSymbol.PhoneFill` | ExperimentalSettingsView, FloatingCall |
 | `photo` | `image` | `ms_image` | `SFSymbol.Photo` | AgentFileReference, AttachmentFileType, ExperimentalFeatures, TranscriptImageViewer, WhatsNewList |
 | `photo.badge.exclamationmark` | `broken_image` | `ms_broken_image` | `SFSymbol.PhotoBadgeExclamationmark` | AgentImageGallery, TranscriptEntryView |
 | `photo.badge.plus` | `add_photo_alternate` | `ms_add_photo_alternate` | `SFSymbol.PhotoBadgePlus` | — |

@@ -797,9 +797,6 @@ internal class SessionComposerEnv(
     /** iOS `showsVoiceControl`: Voice is set up and no call is running. */
     val showsVoiceControl: Boolean get() = s.isVoiceAvailable && !hasCall
 
-    /** iOS `holdingStopStartsCall`: mid-run, holding Stop starts the call the empty composer would offer. */
-    val holdingStopStartsCall: Boolean get() = showsVoiceControl && !s.hasPromptContent && s.isRunning
-
     /** iOS `composerPresentation`. */
     val composerPresentation: ComposerPresentation
         get() {
@@ -821,9 +818,7 @@ internal class SessionComposerEnv(
                 isRunning = s.isRunning,
                 canSend = canSend,
                 expanded = expanded,
-                canCall = showsVoiceControl && !s.hasPromptContent,
                 keepsSendVisible = attachmentMenu != null,
-                isInCall = attachmentMenu != null && callOwnsAudio,
             )
             // Dictation is off, or a floating call holds the mic: the composer offers only typing.
             val holdsMic = !showsMic || callOwnsAudio || callLanding

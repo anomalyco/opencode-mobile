@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">སྐྱེལ་བཙུགས་ཚར་ཞིནམ་ལས་གཏང་ནི།</string>
     <string name="session_steer_message_description">འཕྲིན་དོན་གྱིས་ཁ་སྒྱུར།</string>
     <string name="session_stopping_description">བཀག་དོ།</string>
-    <string name="session_start_voice_call">སྐད་ཀྱི་བོད་བརྡ་འགོ་བཙུགས།</string>
     <string name="session_dictation_stop_description">ཁ་ལས་སླབ་སྟེ་འབྲི་ནི་བཀག</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">ཞུ་བ་ཚུ་མངོན་གསལ་འབད་མ་ཚུགས།</string>
@@ -227,7 +226,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">འཕྲིན་དོན་གཏང་།</string>
     <string name="session_stop_description">བཀག་པ</string>
-    <string name="session_start_voice_call_description">སྐད་ཀྱི་འབོད་བརྡ་འགོ་བཙུགས།</string>
     <string name="session_model_level_default">འཐུས་ཤོར</string>
 
     <!-- Server connection pill -->

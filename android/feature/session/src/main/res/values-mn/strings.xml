@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">Байршуулж дууссаны дараа илгээнэ</string>
     <string name="session_steer_message_description">Мессежээр чиглүүлэх</string>
     <string name="session_stopping_description">Зогсоож байна</string>
-    <string name="session_start_voice_call">Дуут дуудлага эхлүүлэх</string>
     <string name="session_dictation_stop_description">Хэлж бичүүлэхийг зогсоох</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">Хүсэлтүүдийг ачаалж чадсангүй</string>
@@ -235,7 +234,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">Мессеж илгээх</string>
     <string name="session_stop_description">Зогс</string>
-    <string name="session_start_voice_call_description">Дуут дуудлага эхлүүлэх</string>
     <string name="session_model_level_default">Өгөгдмөл</string>
 
     <!-- Server connection pill -->

@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">Sẽ gửi khi tải lên xong</string>
     <string name="session_steer_message_description">Điều hướng tin nhắn</string>
     <string name="session_stopping_description">Đang dừng</string>
-    <string name="session_start_voice_call">Bắt đầu cuộc gọi thoại</string>
     <string name="session_dictation_stop_description">Dừng nhập bằng giọng nói</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">Không thể tải yêu cầu</string>
@@ -227,7 +226,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">Gửi tin nhắn</string>
     <string name="session_stop_description">Dừng</string>
-    <string name="session_start_voice_call_description">Bắt đầu cuộc gọi thoại</string>
     <string name="session_model_level_default">Mặc định</string>
 
     <!-- Server connection pill -->

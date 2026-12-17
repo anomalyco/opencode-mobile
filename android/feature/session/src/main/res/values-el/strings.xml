@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">Αποστολή μόλις ολοκληρωθούν οι μεταφορτώσεις</string>
     <string name="session_steer_message_description">Καθοδήγηση με μήνυμα</string>
     <string name="session_stopping_description">Γίνεται διακοπή</string>
-    <string name="session_start_voice_call">Έναρξη φωνητικής κλήσης</string>
     <string name="session_dictation_stop_description">Διακοπή υπαγόρευσης</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">Αδυναμία φόρτωσης αιτημάτων</string>
@@ -235,7 +234,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">Αποστολή μηνύματος</string>
     <string name="session_stop_description">Διακοπή</string>
-    <string name="session_start_voice_call_description">Έναρξη φωνητικής κλήσης</string>
     <string name="session_model_level_default">Προεπιλογή</string>
 
     <!-- Server connection pill -->

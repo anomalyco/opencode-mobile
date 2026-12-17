@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">အပ်လုဒ်များ ပြီးလျှင် ပို့ပါမည်</string>
     <string name="session_steer_message_description">မက်ဆေ့ဂျ်ဖြင့် လမ်းညွှန်ပါ</string>
     <string name="session_stopping_description">ရပ်တန့်နေသည်</string>
-    <string name="session_start_voice_call">အသံခေါ်ဆိုမှု စတင်ပါ</string>
     <string name="session_dictation_stop_description">အသံဖြင့် စာရေးခြင်းကို ရပ်ပါ</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">တောင်းဆိုမှုများကို မဖွင့်နိုင်ပါ</string>
@@ -227,7 +226,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">မက်ဆေ့ဂျ် ပို့ပါ</string>
     <string name="session_stop_description">ရပ်ပါ။</string>
-    <string name="session_start_voice_call_description">အသံခေါ်ဆိုမှု စတင်ပါ</string>
     <string name="session_model_level_default">မူရင်း</string>
 
     <!-- Server connection pill -->

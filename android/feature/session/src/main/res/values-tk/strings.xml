@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">Ýüklemeler gutaransoň iberiler</string>
     <string name="session_steer_message_description">Habary ugrukdyr</string>
     <string name="session_stopping_description">Duruzylýar</string>
-    <string name="session_start_voice_call">Sesli jaň başlat</string>
     <string name="session_dictation_stop_description">Aýdyp ýazdyrmagy duruz</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">Talaplary ýükläp bolmady</string>
@@ -235,7 +234,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">Habar iber</string>
     <string name="session_stop_description">Dur</string>
-    <string name="session_start_voice_call_description">Sesli jaň başlat</string>
     <string name="session_model_level_default">Bellenen</string>
 
     <!-- Server connection pill -->

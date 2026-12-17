@@ -2,9 +2,6 @@ package ai.opencode.feature.session
 
 import ai.opencode.core.ui.accessibilityFocusTarget
 import ai.opencode.core.R as CoreR
-import ai.opencode.core.dependencies.dependency
-import ai.opencode.feature.voice.FloatingCallCenter
-import ai.opencode.feature.voice.floatingCallButton
 import ai.opencode.feature.composer.ComposerKeyboardReveal
 import ai.opencode.feature.composer.LocalComposerKeyboardMorph
 import ai.opencode.feature.composer.MicPressCallbacks
@@ -72,11 +69,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -449,8 +444,8 @@ private fun SessionComposerEnv.HoldToDictate(label: String, content: @Composable
 }
 
 /**
- * iOS `trailingButton(_:)`: Send (or, mid-run, Steer with a hold for Queue), Stop (held: a call),
- * the mic, or Call. Each control is its own composable, so a press can't change meaning when a
+ * iOS `trailingButton(_:)`: Send (or, mid-run, Steer with a hold for Queue), Stop, or the mic.
+ * Each control is its own composable, so a press can't change meaning when a
  * run starts or ends under the finger.
  */
 @Composable
@@ -488,7 +483,6 @@ internal fun SessionComposerEnv.TrailingButton(control: ComposerTrailingControl)
     }
     val followFocus = rememberAccessibilityFocusRequest(follows.takeIf { following })
     val stoppingState = stringResource(R.string.session_stopping_description)
-    val startVoiceCallLabel = stringResource(R.string.session_start_voice_call)
     val showsProgress = s.isWaitingForUploads || (control == ComposerTrailingControl.Stop && s.isInterrupting)
     // One face for the slot: it moves with whichever control owns the touch, so its motion carries across.
     val face = remember {
@@ -502,9 +496,6 @@ internal fun SessionComposerEnv.TrailingButton(control: ComposerTrailingControl)
         testTag = control.accessibilityLabel
         if (control == ComposerTrailingControl.Stop && s.isInterrupting) stateDescription = stoppingState
         if (disabled) disabled()
-        if (control == ComposerTrailingControl.Stop && holdingStopStartsCall) {
-            customActions = listOf(CustomAccessibilityAction(startVoiceCallLabel) { store.send(Action.StopLongPressed); true })
-        }
     }
     val hidden = if (control == ComposerTrailingControl.Mic) foldsHeldMic else foldsComposerControls
     ComposerHidden(hidden) {
@@ -520,23 +511,11 @@ internal fun SessionComposerEnv.TrailingButton(control: ComposerTrailingControl)
             }
             control == ComposerTrailingControl.Mic -> HoldToDictate(label = stringResource(R.string.session_dictate_message_description)) { label() }
             control == ComposerTrailingControl.Stop -> ComposerStopButton(
-                holdStartsCall = holdingStopStartsCall,
                 onStop = {
                     host.trailingPress = true to System.nanoTime()
                     store.send(Action.InterruptTapped)
                 },
-                onHold = { store.send(Action.StopLongPressed) },
                 modifier = semantics,
-            ) { label() }
-            control == ComposerTrailingControl.Call -> ComposerCallButton(
-                onCall = {
-                    // Only ever starts a call; End is the floating call's.
-                    val center = dependency(FloatingCallCenter)
-                    center.breakoutFrom = center.callButton
-                    if (!hasCall) store.send(Action.CallButtonTapped)
-                },
-                // Where a floating call breaks out of: the circle, in window space.
-                modifier = Modifier.floatingCallButton().then(semantics),
             ) { label() }
             else -> Box(
                 Modifier

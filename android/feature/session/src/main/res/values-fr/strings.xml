@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">Envoi une fois les téléversements terminés</string>
     <string name="session_steer_message_description">Orienter le message</string>
     <string name="session_stopping_description">Arrêt en cours</string>
-    <string name="session_start_voice_call">Démarrer un appel vocal</string>
     <string name="session_dictation_stop_description">Arrêter la dictée</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">Impossible de charger les demandes</string>
@@ -243,7 +242,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">Envoyer le message</string>
     <string name="session_stop_description">Arrêter</string>
-    <string name="session_start_voice_call_description">Démarrer un appel vocal</string>
     <string name="session_model_level_default">Par défaut</string>
 
     <!-- Server connection pill -->

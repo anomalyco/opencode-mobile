@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">Se enviará cuando terminen las cargas</string>
     <string name="session_steer_message_description">Orientar mensaje</string>
     <string name="session_stopping_description">Deteniendo</string>
-    <string name="session_start_voice_call">Iniciar llamada de voz</string>
     <string name="session_dictation_stop_description">Detener dictado</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">No se pudieron cargar las solicitudes</string>
@@ -243,7 +242,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">Enviar mensaje</string>
     <string name="session_stop_description">Detener</string>
-    <string name="session_start_voice_call_description">Iniciar llamada de voz</string>
     <string name="session_model_level_default">Predeterminado</string>
 
     <!-- Server connection pill -->

@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">Слање након завршетка отпремања</string>
     <string name="session_steer_message_description">Усмери поруку</string>
     <string name="session_stopping_description">Заустављање</string>
-    <string name="session_start_voice_call">Покрени гласовни позив</string>
     <string name="session_dictation_stop_description">Заустави диктирање</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">Није могуће учитати захтеве</string>
@@ -243,7 +242,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">Пошаљи поруку</string>
     <string name="session_stop_description">Стоп</string>
-    <string name="session_start_voice_call_description">Покрени гласовни позив</string>
     <string name="session_model_level_default">Подразумевано</string>
 
     <!-- Server connection pill -->

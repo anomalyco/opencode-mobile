@@ -123,7 +123,6 @@
     <string name="session_send_waiting_for_uploads_description">Verzenden zodra de uploads klaar zijn</string>
     <string name="session_steer_message_description">Bericht bijsturen</string>
     <string name="session_stopping_description">Bezig met stoppen</string>
-    <string name="session_start_voice_call">Spraakoproep starten</string>
     <string name="session_dictation_stop_description">Dicteren stoppen</string>
     <!-- Composer -->
     <string name="session_requests_load_failed_title">Verzoeken laden mislukt</string>
@@ -235,7 +234,6 @@
     <!-- Composer buttons -->
     <string name="session_send_message_description">Bericht verzenden</string>
     <string name="session_stop_description">Stoppen</string>
-    <string name="session_start_voice_call_description">Spraakoproep starten</string>
     <string name="session_model_level_default">Standaard</string>
 
     <!-- Server connection pill -->
