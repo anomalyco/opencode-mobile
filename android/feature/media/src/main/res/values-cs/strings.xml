@@ -106,6 +106,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">Otevřít %1$s</string>
+    <string name="media_inline_audio_error">Zvuk se nepodařilo přehrát</string>
+    <string name="media_inline_audio_format">Zvuk</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">Zpět k relaci</string>

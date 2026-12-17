@@ -104,6 +104,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">%1$s-ро кушоед</string>
+    <string name="media_inline_audio_error">Аудио пахш нашуд</string>
+    <string name="media_inline_audio_format">Аудио</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">Бозгашт ба сессия</string>

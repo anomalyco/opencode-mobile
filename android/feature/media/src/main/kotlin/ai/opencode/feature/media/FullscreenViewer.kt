@@ -915,7 +915,9 @@ private fun rememberSelectedFile(state: FullscreenViewerFeature.State): AgentFil
         }
     }
     val selected = models.lastOrNull()?.takeIf { state.selectedPage?.file != null } ?: return null
+    val inlineAudio = remember { dependency(InlineAudioPlayer) }
     DisposableEffect(selected) {
+        if (selected.reference.kind.isTimeBased) inlineAudio.pause()
         selected.open()
         onDispose { selected.stop() }
     }

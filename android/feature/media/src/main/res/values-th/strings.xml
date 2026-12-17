@@ -103,6 +103,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">เปิด %1$s</string>
+    <string name="media_inline_audio_error">เล่นเสียงไม่ได้</string>
+    <string name="media_inline_audio_format">เสียง</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">กลับไปที่เซสชัน</string>

@@ -105,6 +105,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">Otvori %1$s</string>
+    <string name="media_inline_audio_error">Nije moguće reproducirati zvuk</string>
+    <string name="media_inline_audio_format">Zvuk</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">Nazad na sesiju</string>

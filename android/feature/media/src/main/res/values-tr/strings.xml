@@ -104,6 +104,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">%1$s dosyasını aç</string>
+    <string name="media_inline_audio_error">Ses oynatılamadı</string>
+    <string name="media_inline_audio_format">Ses</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">Oturuma dön</string>
