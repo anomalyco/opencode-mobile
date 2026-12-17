@@ -5,7 +5,6 @@ import ai.opencode.core.tuning.Tunable
 import ai.opencode.core.tuning.TuningStore
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodePrimaryButton
-import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
@@ -45,7 +44,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /** Voice Provider's sizes (Settings › Voice, and a failed call's card). */
@@ -60,12 +58,11 @@ object VoiceProviderTunables {
     val failureBadge = Tunable("voice.failure.badge", "Failure badge", default = 18.0, range = 12.0..26.0, step = 1.0)
     val failureBadgeOffset = Tunable("voice.failure.badgeOffset", "Failure badge offset", default = 5.0, range = 0.0..10.0, step = 0.5)
     val failureCorner = Tunable("voice.failure.corner", "Failure card corner", default = 22.0, range = 12.0..32.0, step = 1.0)
-    val connectingTile = Tunable("voice.connecting.tile", "Connecting tile", default = 18.0, range = 12.0..28.0, step = 1.0)
 
     fun register(store: TuningStore = TuningStore.shared) {
         store.register(rowTile, headerTile, listTile, cornerRatio, symbolRatio)
         store.register(unavailableOpacity)
-        store.register(failureTile, failureBadge, failureBadgeOffset, failureCorner, connectingTile)
+        store.register(failureTile, failureBadge, failureBadgeOffset, failureCorner)
     }
 }
 
@@ -169,42 +166,6 @@ fun VoiceProviderStatus(state: VoiceProviderState, modifier: Modifier = Modifier
         Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             OpenCodeIcon(symbol, null, size = 14.dp, tint = color)
             Text(label, color = OpenCodeTheme.colors.secondaryText)
-        }
-    }
-}
-
-/**
- * Above the call bar while a call connects through a server: who runs it and where, “Connecting via
- * My Mac…”. A small control-shaped panel on the call's surface with its hairline, like the failure
- * and ended cards in the same slot: it floats over the transcript, where bare text ran into the
- * messages behind it.
- */
-@Composable
-fun VoiceConnectingCaption(place: VoiceCallPlace, text: String, modifier: Modifier = Modifier) {
-    SideEffect { VoiceProviderTunables.register() }
-    Box(
-        modifier
-            .fillMaxWidth()
-            .padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(
-            Modifier
-                .callSurface(OpenCodeShape.control, VoiceCallSurfaceDefaults.color, VoiceCallSurfaceDefaults.border)
-                .padding(start = 6.dp, end = 12.dp, top = 6.dp, bottom = 6.dp)
-                .semantics(mergeDescendants = true) {}
-                .testTag("voice-connecting-caption"),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            VoiceProviderTile(place.brand, size = VoiceProviderTunables.connectingTile.value)
-            Text(
-                text,
-                style = OpenCodeTextStyles.footnote,
-                color = OpenCodeTheme.colors.secondaryText,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }

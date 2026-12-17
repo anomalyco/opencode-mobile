@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">ຕົວເລືອກໃໝ່ແທນທີ່ແຜງຕົວແບບເກົ່າ ແລະ ສະວິດ One Picker ຖືກເອົາອອກຈາກ ການຕັ້ງຄ່າ › ທົດລອງ ແລ້ວ.</string>
     <string name="settings_whatsnew_entry_one_picker_example">ແຕະຕົວແບບໃນຊ່ອງຂໍ້ຄວາມ ແລ້ວປັດແຖວເພື່ອເພີ່ມໃສ່ລາຍການທີ່ມັກ</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“ກຳລັງເຊື່ອມຕໍ່ຜ່ານ…” ອ່ານງ່າຍຂຶ້ນ</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">ຂະນະທີ່ການໂທກຳລັງເຊື່ອມຕໍ່ຜ່ານເຊີບເວີ ຂໍ້ຄວາມ “ກຳລັງເຊື່ອມຕໍ່ຜ່ານ…” ຈະມີພື້ນຫຼັງແບບແກ້ວ ຈຶ່ງບໍ່ປົນກັບຂໍ້ຄວາມທີ່ຢູ່ດ້ານຫຼັງອີກ.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">ເຊດຊັນໃໝ່ໃຊ້ຕົວແບບເລີ່ມຕົ້ນຂອງເຈົ້າ</string>
     <string name="settings_whatsnew_entry_default_model_summary">ເຊດຊັນໃໝ່ຈະໃຊ້ຕົວແບບທີ່ເຈົ້າຕັ້ງເປັນຄ່າເລີ່ມຕົ້ນໃນ OpenCode ພ້ອມລະດັບການຄິດທີ່ເລືອກໄວ້ຫຼ້າສຸດສຳລັບຕົວແບບນັ້ນ ແທນທີ່ຈະໃຊ້ຕົວແບບຈາກເຊດຊັນຫຼ້າສຸດ.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">ສະຄຣິບໃນວຽກເບື້ອງຫຼັງ</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">ສະຄຣິບທີ່ຕົວແທນຍ້າຍໄປເຮັດວຽກເບື້ອງຫຼັງຈະສະແດງຂ້າງຕົວແທນຍ່ອຍແລະ shell. ຕົວແທນຍ່ອຍຈະຍັງຢູ່ໃນລາຍການ ຕາບໃດທີ່ວຽກຮູບພາບ, ວິດີໂອ ຫຼືສະຄຣິບຂອງມັນຍັງແລ່ນຢູ່. ຢຸດໄດ້ທັງສອງຈາກລາຍການ.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">ເລີ່ມການໂທແບບລຽບງ່າຍ</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">ການໂທທີ່ກຳລັງເຊື່ອມຕໍ່ຈະບໍ່ສະແດງປ້າຍ “ກຳລັງເຊື່ອມຕໍ່ຜ່ານ…” ຢູ່ເໜືອຊ່ອງຂໍ້ຄວາມອີກຕໍ່ໄປ ເພາະພາບເຄື່ອນໄຫວຂອງການໂທເອງກໍສະແດງໃຫ້ເຫັນແລ້ວວ່າກຳລັງດຳເນີນຢູ່.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">ໜ້າຈໍຈັບຄູ່ໃໝ່</string>

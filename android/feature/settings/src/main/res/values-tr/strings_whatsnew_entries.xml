@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Yeni seçici eski Model panelinin yerini aldı. Ayarlar › Deneysel bölümündeki Tek seçici anahtarı da kaldırıldı.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Mesaj kutusundaki modele dokunun, ardından favorilere eklemek için bir satırı kaydırın</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Daha okunaklı “üzerinden bağlanıyor…”</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Arama bir sunucu üzerinden bağlanırken “üzerinden bağlanıyor…” satırı artık cam görünümlü bir zeminde yer alıyor ve arkadaki mesajlarla karışmıyor.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Yeni oturumlar varsayılan modelinizi kullanır</string>
     <string name="settings_whatsnew_entry_default_model_summary">Yeni oturumlar, son oturumun modeli yerine OpenCode\'da varsayılan olarak ayarladığınız modelle ve o model için son seçtiğiniz düşünme düzeyiyle başlar.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Arka plan işlerinde betikler</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Ajanın arka plana aldığı betikler, alt temsilciler ve kabukların yanında görünür. Bir alt temsilcinin görsel, video veya betik işlemleri sürüyorsa kendisi de listede kalır. İkisini de listeden durdurabilirsiniz.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Daha sade arama başlangıcı</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Arama bağlanırken mesaj kutusunun üzerinde artık “… üzerinden bağlanılıyor” etiketi görünmüyor; bağlanmakta olduğunu aramanın kendi animasyonu gösteriyor.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Yeni eşleştirme ekranları</string>

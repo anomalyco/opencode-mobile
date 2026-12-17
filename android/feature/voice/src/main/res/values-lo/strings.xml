@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">ການໂທສິ້ນສຸດແລ້ວ</string>
     <string name="voice_notification_end">ວາງສາຍ</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">ກຳລັງເຊື່ອມຕໍ່ຜ່ານ %1$s…</string>
     <string name="voice_status_weak_connection">ສັນຍານອ່ອນ</string>
     <string name="voice_status_paused">ຢຸດຊົ່ວຄາວແລ້ວ</string>
     <string name="voice_status_needs_input">ຕ້ອງການຄຳຕອບຈາກເຈົ້າ</string>

@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Новый список заменил прежнюю панель «Модель», а переключатель «Единый выбор» убран из раздела «Настройки › Экспериментальный».</string>
     <string name="settings_whatsnew_entry_one_picker_example">Нажмите на модель в поле сообщения, затем смахните строку, чтобы добавить её в избранное</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Чёткая надпись «Подключение через…»</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">При подключении звонка через сервер надпись «Подключение через…» теперь показана на полупрозрачной подложке и не сливается с сообщениями под ней.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Новые сессии с моделью по умолчанию</string>
     <string name="settings_whatsnew_entry_default_model_summary">Новые сессии используют модель по умолчанию из настроек OpenCode с последним выбранным для неё уровнем размышления, а не модель из предыдущей сессии.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Скрипты в фоновых задачах</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Скрипты, которые агент перевёл в фон, отображаются рядом с субагентами и оболочками. Субагент остаётся в списке, пока продолжается работа с его изображениями, видео или скриптами. Остановить скрипт или субагента можно прямо из списка.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Спокойнее начало звонка</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">При подключении звонка над полем сообщения больше не появляется плашка «Подключение через…» — о соединении говорит сама анимация звонка.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Новые экраны сопряжения</string>

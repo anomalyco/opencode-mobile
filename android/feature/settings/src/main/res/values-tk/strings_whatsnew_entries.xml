@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Täze saýlaýjy öňki Model paneliniň ornuny tutýar. One Picker açary Sazlamalar › Synag bölüminden aýryldy.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Habar meýdançasyndaky modele basyň, soň halanlara goşmak üçin setirini süýşüriň</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“... arkaly birikdirilýär” has aýdyň</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Jaň serwer arkaly birikdirilýän wagty “... arkaly birikdirilýär” ýazgysy aýna görnüşli fonda görkezilýär. Indi ol yzky habarlar bilen garyşmaýar.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Täze sessiýalar bellenen modeliňizi ulanýar</string>
     <string name="settings_whatsnew_entry_default_model_summary">Täze sessiýalar öňki sessiýanyň modelinde däl-de, OpenCode-da bellenen modeliňizde, onuň üçin soňky saýlan pikirleniş derejäňizde başlanýar.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Yzky fonda işleýän skriptler</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Agentiň yzky fona geçiren skriptleri kiçi agentleriň we shell-leriň ýanynda görkezilýär. Kiçi agentiň suratlary, wideolary ýa-da skriptleri henizem işlenýän bolsa, ol sanawda galýar. Bularyň islendigini sanawdan durzup bilersiňiz.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Jaňy asuda başlatmak</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Jaň birikdirilýärkä habar meýdançasynyň ýokarsynda indi “… arkaly birikdirilýär” belgisi görkezilmeýär; jaňyň öz animasiýasy onuň başlanýandygyny görkezýär.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Täze jübütleşdiriş ekranlary</string>

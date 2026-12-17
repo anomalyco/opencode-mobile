@@ -555,7 +555,7 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
 
         val statusText: String
             get() = when (val phase = phase) {
-                Phase.Connecting -> callPlace?.let { localized(R.string.voice_status_connecting_via, it.name) } ?: localized(R.string.voice_notification_connecting)
+                Phase.Connecting -> localized(R.string.voice_notification_connecting)
                 Phase.Live -> when {
                     isReconnecting -> localized(R.string.voice_notification_reconnecting)
                     isConnectionPoor -> localized(R.string.voice_status_weak_connection)

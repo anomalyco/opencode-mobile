@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Samrøðan er endað</string>
     <string name="voice_notification_end">Enda</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">Fær samband umvegis %1$s…</string>
     <string name="voice_status_weak_connection">Veikt samband</string>
     <string name="voice_status_paused">Steðgað fyribils</string>
     <string name="voice_status_needs_input">Bíðar eftir tær</string>

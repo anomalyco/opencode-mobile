@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Naujasis parinkiklis pakeičia senąjį modelio skydelį, o bendro parinkiklio jungiklio nebėra skiltyje Nustatymai › Eksperimentinis.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Palieskite modelį žinutės lauke, tada perbraukite eilutę, kad pridėtumėte jį prie mėgstamiausių</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Aiškiai matomas užrašas „Jungiamasi per…“</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Kai skambutis jungiamas per serverį, eilutė „Jungiamasi per…“ rodoma stiklo efekto fone, todėl nebesusilieja su už jos esančiomis žinutėmis.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nauji seansai naudoja jūsų numatytąjį modelį</string>
     <string name="settings_whatsnew_entry_default_model_summary">Nauji seansai pradedami su OpenCode numatytuoju modeliu ir paskutiniu jam pasirinktu mąstymo lygiu, o ne su ankstesnio seanso modeliu.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Scenarijai tarp foninių užduočių</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Agento į foną perkelti scenarijai rodomi šalia subagentų ir apvalkalų. Subagentas lieka sąraše, kol dar vykdomos jo vaizdų, vaizdo įrašų ar scenarijų užduotys. Tiek scenarijų, tiek subagentą galite sustabdyti sąraše.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Ramesnė skambučio pradžia</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Jungiamas skambutis virš žinutės lauko neberodo „Jungiamasi per…“ ženkliuko – kad ryšys mezgamas, rodo pati jo animacija.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Nauji susiejimo ekranai</string>

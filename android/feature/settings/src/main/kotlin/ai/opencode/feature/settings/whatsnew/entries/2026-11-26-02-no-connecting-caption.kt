@@ -6,11 +6,11 @@ import ai.opencode.feature.settings.whatsnew.WhatsNewEntry
 import ai.opencode.feature.settings.whatsnew.WhatsNewEntry.Companion.smaller
 import ai.opencode.feature.settings.whatsnew.WhatsNewShipped
 
-internal val WhatsNewShipped.connectingCaptionGlass: WhatsNewEntry
+internal val WhatsNewShipped.noConnectingCaption: WhatsNewEntry
     get() = smaller(
-        id = "connecting-caption-glass",
-        day = "2026-11-08",
-        title = localized(R.string.settings_whatsnew_entry_connecting_caption_glass_title),
+        id = "no-connecting-caption",
+        day = "2026-11-26",
+        title = localized(R.string.settings_whatsnew_entry_no_connecting_caption_title),
         symbol = "waveform",
-        summary = localized(R.string.settings_whatsnew_entry_connecting_caption_glass_summary),
+        summary = localized(R.string.settings_whatsnew_entry_no_connecting_caption_summary),
     )

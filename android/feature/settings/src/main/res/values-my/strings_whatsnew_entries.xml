@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">ရွေးချယ်မှုအကွက်အသစ်က မော်ဒယ်အကွက်အဟောင်းကို အစားထိုးထားပြီး ဆက်တင်များ › သမ္ဘာ ရှိ One Picker ခလုတ်ကို ဖယ်ထားပါသည်။</string>
     <string name="settings_whatsnew_entry_one_picker_example">မက်ဆေ့ဂျ်အကွက်ရှိ မော်ဒယ်ကို နှိပ်ပြီး အကြိုက်ဆုံးအဖြစ် မှတ်ရန် အတန်းကို ပွတ်ဆွဲပါ</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“မှတစ်ဆင့် ချိတ်ဆက်နေသည်…” ကို ဖတ်ရလွယ်ပြီ</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">ဆာဗာမှတစ်ဆင့် ခေါ်ဆိုမှု ချိတ်ဆက်နေစဉ် “မှတစ်ဆင့် ချိတ်ဆက်နေသည်…” စာသားကို မှန်သားနောက်ခံပေါ်တွင် ပြထား၍ နောက်က မက်ဆေ့ဂျ်များနှင့် ရောမနေတော့ပါ။</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">စက်ရှင်အသစ်များက သင့်မူရင်းမော်ဒယ်ကို သုံးမည်</string>
     <string name="settings_whatsnew_entry_default_model_summary">စက်ရှင်အသစ်များက ယခင်စက်ရှင်၏ မော်ဒယ်အစား OpenCode တွင် မူရင်းအဖြစ် သတ်မှတ်ထားသော မော်ဒယ်ကို သုံးပြီး ထိုမော်ဒယ်အတွက် နောက်ဆုံးရွေးခဲ့သည့် စဉ်းစားမှုအဆင့်ဖြင့် စတင်ပါမည်။</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">နောက်ကွယ်လုပ်ဆောင်မှုထဲရှိ script များ</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">အေးဂျင့်က နောက်ကွယ်သို့ ရွှေ့ထားသည့် script များကို အေးဂျင့်ခွဲများ၊ shell များနှင့်အတူ ပြပါမည်။ အေးဂျင့်ခွဲ၏ ပုံ၊ ဗီဒီယို သို့မဟုတ် script များ လုပ်ဆောင်နေသေးလျှင် ထိုအေးဂျင့်ခွဲကို စာရင်းတွင် ဆက်ပြထားပါမည်။ နှစ်မျိုးလုံးကို စာရင်းမှ ရပ်နိုင်ပါသည်။</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">ခေါ်ဆိုမှု စတင်ချိန် ပိုငြိမ်လာသည်</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">ခေါ်ဆိုမှု ချိတ်ဆက်နေစဉ် မက်ဆေ့ဂျ်အကွက်အပေါ်တွင် “…မှတစ်ဆင့် ချိတ်ဆက်နေသည်” စာတန်းငယ်ကို မပြတော့ပါ။ ခေါ်ဆိုမှု၏ လှုပ်ရှားမှုကပင် ချိတ်ဆက်နေကြောင်း ပြသပေးသည်။</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">တွဲချိတ်မှု မျက်နှာပြင်အသစ်များ</string>

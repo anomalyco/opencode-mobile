@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">পুরোনো মডেল শিটের বদলে এখন নতুন নির্বাচক এসেছে। সেটিংস › পরীক্ষামূলক থেকে একক নির্বাচকের সুইচ সরানো হয়েছে।</string>
     <string name="settings_whatsnew_entry_one_picker_example">বার্তার ঘরে মডেলে ট্যাপ করুন, তারপর পছন্দের তালিকায় যোগ করতে একটি সারি সোয়াইপ করুন</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“এর মাধ্যমে সংযোগ হচ্ছে…” এখন স্পষ্ট</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">সার্ভারের মাধ্যমে কল সংযুক্ত হওয়ার সময় “এর মাধ্যমে সংযোগ হচ্ছে…” লেখাটি এখন কাচের মতো পটভূমিতে দেখা যায়, তাই পেছনের বার্তার সঙ্গে আর মিশে যায় না।</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">নতুন সেশনে আপনার ডিফল্ট মডেল</string>
     <string name="settings_whatsnew_entry_default_model_summary">নতুন সেশন এখন আগের সেশনের মডেলের বদলে OpenCode-এ নির্ধারিত আপনার ডিফল্ট মডেল দিয়ে শুরু হয়। সেই মডেলের জন্য আপনার শেষ বেছে নেওয়া চিন্তার মাত্রা ব্যবহার করা হয়।</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">ব্যাকগ্রাউন্ডের কাজে স্ক্রিপ্ট</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">এজেন্ট যে স্ক্রিপ্টগুলো ব্যাকগ্রাউন্ডে চালায়, সেগুলো সাবএজেন্ট ও শেলের পাশে দেখা যায়। সাবএজেন্টের ছবি, ভিডিও বা স্ক্রিপ্টের কাজ চললে সেটিও তালিকায় থাকে। তালিকা থেকেই স্ক্রিপ্ট বা সাবএজেন্ট থামাতে পারেন।</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">কল শুরুতে কম ব্যস্ততা</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">কল সংযোগ হওয়ার সময় বার্তা বক্সের উপরে আর “…-এর মাধ্যমে সংযোগ করা হচ্ছে” পিল দেখানো হয় না; কলের নিজস্ব অ্যানিমেশনই জানিয়ে দেয় যে সংযোগ চলছে।</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">নতুন পেয়ারিং স্ক্রিন</string>

@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Chiamata terminata</string>
     <string name="voice_notification_end">Fine</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">Connessione tramite %1$s…</string>
     <string name="voice_status_weak_connection">Connessione debole</string>
     <string name="voice_status_paused">In pausa</string>
     <string name="voice_status_needs_input">Serve il tuo intervento</string>

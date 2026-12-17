@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Zvans beidzies</string>
     <string name="voice_notification_end">Beigt</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">Veido savienojumu, izmantojot %1$s…</string>
     <string name="voice_status_weak_connection">Vājš savienojums</string>
     <string name="voice_status_paused">Pauzēts</string>
     <string name="voice_status_needs_input">Vajadzīga tava atbilde</string>

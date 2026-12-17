@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Pemilih baharu menggantikan panel Model lama, dan suis Pemilih tunggal telah dialih keluar daripada Tetapan › Eksperimen.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Ketik model dalam kotak mesej, kemudian leret baris untuk menjadikannya kegemaran</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“Menyambung melalui…” lebih jelas</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Semasa panggilan disambungkan melalui pelayan, baris “Menyambung melalui…” kini berlatar kaca supaya tidak lagi bertindih dengan mesej di belakangnya.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Sesi baharu menggunakan model lalai anda</string>
     <string name="settings_whatsnew_entry_default_model_summary">Sesi baharu bermula dengan model lalai yang anda tetapkan dalam OpenCode, pada tahap berfikir terakhir yang anda pilih untuknya, bukan model sesi sebelumnya.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skrip dalam kerja latar belakang</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skrip yang dialihkan oleh ejen ke latar belakang dipaparkan bersama subagen dan shell. Subagen kekal disenaraikan selagi imej, video atau skripnya masih berjalan. Hentikan skrip atau subagen terus daripada senarai.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Permulaan panggilan lebih tenang</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Panggilan yang sedang menyambung tidak lagi memaparkan label “Menyambung melalui…” di atas kotak mesej; animasi panggilan itu sendiri menunjukkan ia sedang disambungkan.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Skrin pemasangan baharu</string>

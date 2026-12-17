@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">通话已结束</string>
     <string name="voice_notification_end">结束</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">正在通过 %1$s 连接…</string>
     <string name="voice_status_weak_connection">连接不稳定</string>
     <string name="voice_status_paused">已暂停</string>
     <string name="voice_status_needs_input">需要你回应</string>

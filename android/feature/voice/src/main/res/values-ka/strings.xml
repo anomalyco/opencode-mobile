@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">ზარი დასრულდა</string>
     <string name="voice_notification_end">დასრულება</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">დაკავშირება %1$s-ის მეშვეობით…</string>
     <string name="voice_status_weak_connection">სუსტი კავშირი</string>
     <string name="voice_status_paused">შეჩერებულია</string>
     <string name="voice_status_needs_input">საჭიროა თქვენი პასუხი</string>

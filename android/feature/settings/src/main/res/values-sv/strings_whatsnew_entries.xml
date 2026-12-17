@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Den nya väljaren ersätter den gamla modellpanelen, och reglaget One Picker har tagits bort från Inställningar › Experimentell.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Tryck på modellen i meddelanderutan och svep sedan en rad för att markera den som favorit</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Tydligare ”Ansluter via…”</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">När ett samtal ansluts via en server visas raden ”Ansluter via…” på en glasbakgrund, så att den inte längre flyter ihop med meddelandena bakom.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nya sessioner använder din standardmodell</string>
     <string name="settings_whatsnew_entry_default_model_summary">Nya sessioner startar med din standardmodell i OpenCode och den resonemangsnivå du senast valde för den, i stället för den senaste sessionens modell.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skript i bakgrundsarbete</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skript som agenten flyttar till bakgrunden visas bredvid underagenter och skal. En underagent står kvar i listan så länge dess bild-, video- eller skriptjobb körs. Stoppa skript eller underagenter direkt från listan.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Lugnare samtalsstart</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">När ett samtal ansluter visas inte längre etiketten ”Ansluter via…” ovanför meddelanderutan; samtalets egen animering visar att det är på gång.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Nya parkopplingsskärmar</string>

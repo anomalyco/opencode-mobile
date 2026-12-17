@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">新选择器取代了旧版模型面板，设置 › 实验中的“统一选择器”开关也已移除。</string>
     <string name="settings_whatsnew_entry_one_picker_example">点击消息框中的模型，再滑动某一行即可收藏</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“正在通过…连接”更清晰</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">通话通过服务器连接时，“正在通过…连接”提示现在有了毛玻璃背景，不再与后方的消息混在一起。</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">新会话使用你的默认模型</string>
     <string name="settings_whatsnew_entry_default_model_summary">新会话会使用你在 OpenCode 中设置的默认模型，并沿用你上次为它选择的思考强度，不再使用上个会话的模型。</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">后台任务中显示脚本</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">智能体移至后台的脚本会与子代理和 Shell 一起显示。只要子代理的图片、视频或脚本任务仍在运行，它就会留在列表中。脚本和子代理都可以从列表中停止。</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">发起通话更安静</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">通话连接时，消息框上方不再显示“正在通过…连接”提示标签；通话自身的动画就能表明正在接通。</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">新版配对界面</string>

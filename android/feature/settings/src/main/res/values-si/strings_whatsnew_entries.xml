@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">පැරණි ආකෘති පැනලය වෙනුවට නව තේරීම් පැනලය ඇත. සැකසීම් › පර්යේෂණාත්මක යටතේ තිබූ එකම තේරීම් පැනලය සඳහා වූ ස්විචයත් ඉවත් කර ඇත.</string>
     <string name="settings_whatsnew_entry_one_picker_example">පණිවිඩ කොටුවේ ආකෘතියට තට්ටු කර, පේළියක් ස්වයිප් කර ප්‍රියතමයන්ට එකතු කරන්න</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">පැහැදිලිව කියවිය හැකි “හරහා සම්බන්ධ වෙමින්…”</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">සේවාදායකයක් හරහා ඇමතුමක් සම්බන්ධ වෙද්දී, “හරහා සම්බන්ධ වෙමින්…” පේළිය දැන් වීදුරු වැනි පසුබිමක පෙන්වයි. ඒ නිසා එය පිටුපස ඇති පණිවිඩ සමඟ මිශ්‍ර නොවේ.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">නව සැසි ඔබේ පෙරනිමි ආකෘතිය භාවිත කරයි</string>
     <string name="settings_whatsnew_entry_default_model_summary">නව සැසි දැන් ඇරඹෙන්නේ අවසන් සැසියේ ආකෘතියෙන් නොව, OpenCode හි ඔබ පෙරනිමිය ලෙස සැකසූ ආකෘතියෙන් සහ ඒ සඳහා අවසන් වරට තේරූ සිතීමේ මට්ටමෙනි.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">පසුබිම් කාර්යයන් තුළ ස්ක්‍රිප්ට්</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">නියෝජිතයා පසුබිමට යවන ස්ක්‍රිප්ට් උප නියෝජිතයින් හා ෂෙල් අසල පෙන්වයි. උප නියෝජිතයෙකුගේ රූප, වීඩියෝ හෝ ස්ක්‍රිප්ට් තවමත් ක්‍රියාත්මක නම් එය ලැයිස්තුවේ රැඳේ. දෙවර්ගයම ලැයිස්තුවෙන් නවත්වන්න පුළුවන්.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">සරල ඇමතුම් ඇරඹුම</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">ඇමතුමක් සම්බන්ධ වන විට පණිවිඩ කොටුවට ඉහළින් “… හරහා සම්බන්ධ වෙමින්” ලේබලය තවදුරටත් නොපෙන්වයි; ඇමතුමේම සජීවීකරණයෙන් එය සම්බන්ධ වෙමින් පවතින බව පෙන්වයි.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">නව යුගල කිරීමේ තිර</string>

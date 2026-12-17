@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Novi odabir zamjenjuje staru ploču Model, a prekidač Jedinstveni odabir uklonjen je iz Postavke › Eksperimentalno.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Dodirnite model u polju za poruku, zatim prijeđite prstom preko retka da biste ga dodali u omiljene</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Čitljiviji tekst „Povezivanje putem…”</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Dok se poziv povezuje putem poslužitelja, tekst „Povezivanje putem…” ima staklastu podlogu pa se više ne miješa s porukama u pozadini.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nove sesije koriste vaš zadani model</string>
     <string name="settings_whatsnew_entry_default_model_summary">Nove sesije počinju s modelom postavljenim kao zadanim u OpenCode, na razini razmišljanja koju ste zadnju odabrali za njega, umjesto s modelom iz zadnje sesije.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skripte u pozadinskom radu</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skripte koje agent premjesti u pozadinu prikazuju se uz subagente i ljuske, a subagent ostaje na popisu dok su njegove slike, videozapisi ili skripte još aktivni. I skripte i subagente možete zaustaviti s popisa.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Mirniji početak poziva</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Dok se poziv povezuje, iznad polja za poruku više se ne prikazuje oznaka „Povezivanje putem…”; sama animacija poziva pokazuje da se uspostavlja.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Novi zasloni za uparivanje</string>

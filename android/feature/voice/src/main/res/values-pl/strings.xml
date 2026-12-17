@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Rozmowa zakończona</string>
     <string name="voice_notification_end">Zakończ</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">Łączenie przez %1$s…</string>
     <string name="voice_status_weak_connection">Słabe połączenie</string>
     <string name="voice_status_paused">Wstrzymane</string>
     <string name="voice_status_needs_input">Czeka na twoją odpowiedź</string>

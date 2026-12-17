@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">新的選擇器取代了舊的模型面板，「設定 › 實驗性」中的「整合選擇器」開關也已移除。</string>
     <string name="settings_whatsnew_entry_one_picker_example">點一下訊息輸入框中的模型，再滑動模型列將它加入收藏</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">「正在透過…連線」更清楚易讀</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">通話透過伺服器連線時，「正在透過…連線」這行文字會加上玻璃質感背景，不再與後方訊息混在一起。</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">新工作階段使用你的預設模型</string>
     <string name="settings_whatsnew_entry_default_model_summary">新工作階段會使用你在 OpenCode 設定的預設模型，並沿用你上次為該模型選擇的思考強度，不再使用上一個工作階段的模型。</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">背景工作中顯示腳本</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">代理程式移到背景執行的腳本，會與子代理和 Shell 一起顯示。子代理只要仍在處理圖片、影片或執行腳本，就會留在清單中。兩者都能直接從清單停止。</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">更低調的通話啟動</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">通話連線時，訊息框上方不再顯示「透過…連線中」提示標籤；通話本身的動畫就能表示正在連線。</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">全新配對畫面</string>

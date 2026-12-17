@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Klic končan</string>
     <string name="voice_notification_end">Končaj</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">Povezovanje prek %1$s…</string>
     <string name="voice_status_weak_connection">Šibka povezava</string>
     <string name="voice_status_paused">Začasno ustavljeno</string>
     <string name="voice_status_needs_input">Potreben je vaš odziv</string>

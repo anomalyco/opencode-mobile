@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">El nou selector substitueix l’antic panell de models, i l’opció Selector únic ja no és a Configuració › Experimental.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Toca el model al quadre de missatge i llisca una fila per marcar-lo com a preferit</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">«S’està connectant a través de…» més llegible</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Mentre una trucada es connecta a través d’un servidor, el text «S’està connectant a través de…» té un fons translúcid perquè no es confongui amb els missatges del darrere.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Les noves sessions fan servir el teu model per defecte</string>
     <string name="settings_whatsnew_entry_default_model_summary">Les noves sessions comencen amb el model que has definit per defecte a OpenCode i l’últim nivell de pensament que hi has triat, en lloc del model de l’última sessió.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Scripts a les tasques en segon pla</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Els scripts que l\'agent passa a segon pla apareixen al costat dels subagents i els intèrprets d\'ordres. Els subagents continuen a la llista mentre les seves imatges, vídeos o scripts segueixen en curs. Pots aturar tant els scripts com els subagents des de la llista.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Inici de trucada més discret</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Quan una trucada s\'està connectant, ja no es mostra l\'indicador «S\'està connectant via…» sobre el quadre de missatge; l\'animació de la trucada ja indica que està en marxa.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Noves pantalles d\'aparellament</string>

@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Il nuovo selettore sostituisce il vecchio pannello Modello. L’opzione Selettore unico non è più in Impostazioni › Sperimentale.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Tocca il modello nel campo del messaggio, poi scorri su una riga per aggiungerlo ai preferiti</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“Connessione tramite…” più leggibile</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Durante la connessione di una chiamata tramite un server, la riga “Connessione tramite…” ha uno sfondo traslucido e non si confonde più con i messaggi sottostanti.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nuove sessioni con il modello predefinito</string>
     <string name="settings_whatsnew_entry_default_model_summary">Le nuove sessioni usano il modello predefinito impostato in OpenCode, con l’ultimo livello di ragionamento scelto per quel modello, anziché il modello dell’ultima sessione.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Script nelle attività in background</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Gli script che l\'agente sposta in background compaiono accanto a subagenti e shell. Un subagente resta nell\'elenco finché le sue immagini, i suoi video o i suoi script sono ancora in elaborazione. Puoi interrompere sia gli script sia i subagenti dall\'elenco.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Avvio chiamata più discreto</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Mentre una chiamata si connette non appare più l\'etichetta “Connessione tramite…” sopra la casella del messaggio; basta l\'animazione della chiamata a mostrarlo.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Nuove schermate di associazione</string>

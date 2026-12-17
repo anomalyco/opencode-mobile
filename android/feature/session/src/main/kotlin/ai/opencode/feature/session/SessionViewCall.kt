@@ -14,13 +14,9 @@ import ai.opencode.feature.voice.LiveSocketWarmerClient
 import ai.opencode.feature.voice.RaiseToEarClient
 import ai.opencode.feature.voice.VoiceCallEnded
 import ai.opencode.feature.voice.VoiceCallFailure
-import ai.opencode.feature.voice.VoiceConnectingCaption
 import ai.opencode.feature.voice.VoiceFeature
 import ai.opencode.feature.voice.VoiceLabDemo
 import ai.opencode.feature.voice.VoiceStoreOf
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -105,9 +101,7 @@ internal fun SessionCallTasks(store: StoreOf<State, Action>, callStore: VoiceSto
 
 /**
  * A call that couldn't connect ([VoiceCallFailure]: the provider's failure card, or Check API
- * Key/Open Settings and Try Again), whose connection was lost ([VoiceCallEnded]: Close and Rejoin),
- * or that is connecting through a server ([VoiceConnectingCaption]: “Connecting via My Mac…”,
- * fading in and out).
+ * Key/Open Settings and Try Again), or whose connection was lost ([VoiceCallEnded]: Close and Rejoin).
  */
 @Composable
 internal fun SessionCallCards(callStore: VoiceStoreOf?) {
@@ -115,8 +109,6 @@ internal fun SessionCallCards(callStore: VoiceStoreOf?) {
     if (callStore != null) shownCall = callStore
     val call = shownCall ?: return
     val phase by call.observe { it.phase }
-    val place by call.observe { it.callPlace }
-    val statusText by call.observe { it.statusText }
     val card = phase.takeIf { callStore != null && (it is VoiceFeature.State.Phase.Failed || it == VoiceFeature.State.Phase.Dropped) }
     OpenCodeNoticePresence(card) { current ->
         when (current) {
@@ -128,12 +120,5 @@ internal fun SessionCallCards(callStore: VoiceStoreOf?) {
             VoiceFeature.State.Phase.Dropped -> VoiceCallEnded(call, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 6.dp))
             else -> Unit
         }
-    }
-    val connecting = place?.takeIf { callStore != null && phase == VoiceFeature.State.Phase.Connecting }?.let { it to statusText }
-    // The caption fades out as it last read, not as the next phase.
-    var shown by remember { mutableStateOf(connecting) }
-    if (connecting != null && connecting != shown) shown = connecting
-    AnimatedVisibility(visible = connecting != null, enter = fadeIn(), exit = fadeOut()) {
-        shown?.let { (place, text) -> VoiceConnectingCaption(place, text) }
     }
 }

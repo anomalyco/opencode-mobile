@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Η κλήση τερματίστηκε</string>
     <string name="voice_notification_end">Τερματισμός</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">Σύνδεση μέσω %1$s…</string>
     <string name="voice_status_weak_connection">Αδύναμη σύνδεση</string>
     <string name="voice_status_paused">Σε παύση</string>
     <string name="voice_status_needs_input">Χρειάζεται η συμβολή σας</string>

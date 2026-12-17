@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">བོད་བརྡ་མཇུག་བསྡུ་ཡོདཔ།</string>
     <string name="voice_notification_end">མཇུག་བསྡུ།</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">%1$s བརྒྱུད་དེ་མཐུད་དོ…</string>
     <string name="voice_status_weak_connection">མཐུད་ལམ་ཞན་པས།</string>
     <string name="voice_status_paused">ཐེངས་ཅིག་བཀག་ཡོདཔ།</string>
     <string name="voice_status_needs_input">ཁྱོད་ཀྱི་ལན་དགོཔ་འདུག</string>

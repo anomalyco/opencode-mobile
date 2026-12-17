@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Den nye vælger erstatter det gamle modelpanel, og kontakten Én vælger er fjernet fra Indstillinger › Eksperimentel.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Tryk på modellen i beskedfeltet, og stryg på en række for at gøre den til favorit</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Tydelig “Forbinder via…”</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Mens et opkald forbindes via en server, vises linjen “Forbinder via…” på en glasbaggrund, så den ikke længere flyder sammen med beskederne bagved.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nye sessioner bruger din standardmodel</string>
     <string name="settings_whatsnew_entry_default_model_summary">Nye sessioner starter med din standardmodel fra OpenCode og den tænkeindsats, du sidst valgte til den, i stedet for modellen fra sidste session.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Scripts i baggrundsarbejde</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Scripts, som agenten flytter til baggrunden, vises sammen med underagenter og shells. En underagent bliver på listen, mens dens billeder, videoer eller scripts stadig kører. Stop scripts eller underagenter direkte fra listen.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Roligere opkaldsstart</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Når et opkald opretter forbindelse, vises der ikke længere et “Opretter forbindelse via…”-mærke over beskedfeltet; opkaldets egen animation viser, at det er på vej.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Nye parringsskærme</string>

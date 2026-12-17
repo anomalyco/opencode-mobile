@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Занг анҷом ёфт</string>
     <string name="voice_notification_end">Анҷом диҳед</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">Тавассути %1$s пайваст шуда истодааст…</string>
     <string name="voice_status_weak_connection">Пайвастшавии заиф</string>
     <string name="voice_status_paused">Таваққуф шудааст</string>
     <string name="voice_status_needs_input">Посухи шумо лозим аст</string>

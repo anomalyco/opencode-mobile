@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Përzgjedhësi i ri zëvendëson panelin e vjetër të modelit dhe çelësi i Përzgjedhësit të vetëm është hequr nga Cilësimet › Eksperimentale.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Prek modelin në kutinë e mesazhit, pastaj rrëshqit një rresht për ta shtuar te të preferuarat</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“Po lidhet përmes…” më i lexueshëm</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Kur një thirrje lidhet përmes një serveri, rreshti “Po lidhet përmes…” shfaqet mbi një sfond si xham, që të mos përzihet më me mesazhet pas tij.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Sesionet e reja përdorin modelin tënd të paracaktuar</string>
     <string name="settings_whatsnew_entry_default_model_summary">Sesionet e reja nisin me modelin e paracaktuar në OpenCode dhe nivelin e fundit të arsyetimit që zgjodhe për të, jo me modelin e sesionit të fundit.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skriptet në punën në sfond</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skriptet që agjenti kalon në sfond shfaqen pranë nënagjentëve dhe shell-eve. Një nënagjent mbetet në listë ndërsa imazhet, videot ose skriptet e tij janë ende në punë. Ndalo cilindo nga lista.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Nisje më e qetë e thirrjes</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Një thirrje që po lidhet nuk shfaq më një etiketë “Po lidhet përmes…” mbi kutinë e mesazhit; vetë animacioni i thirrjes tregon se po nis.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Ekrane të reja çiftimi</string>

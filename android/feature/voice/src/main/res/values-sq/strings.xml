@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Thirrja përfundoi</string>
     <string name="voice_notification_end">Mbyll</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">Po lidhet përmes %1$s…</string>
     <string name="voice_status_weak_connection">Lidhje e dobët</string>
     <string name="voice_status_paused">Në pauzë</string>
     <string name="voice_status_needs_input">Pret përgjigjen tënde</string>

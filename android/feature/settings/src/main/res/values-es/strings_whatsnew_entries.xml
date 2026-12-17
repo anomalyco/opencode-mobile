@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">El nuevo selector sustituye al antiguo panel de modelos, y el interruptor «Selector único» ya no aparece en Ajustes › Experimental.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Toca el modelo en el cuadro de mensaje y desliza una fila para añadirlo a favoritos</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">«Conectando a través de…» más legible</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Al conectar una llamada a través de un servidor, el texto «Conectando a través de…» aparece sobre un fondo translúcido para que no se mezcle con los mensajes de detrás.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nuevas sesiones con tu modelo predeterminado</string>
     <string name="settings_whatsnew_entry_default_model_summary">Las nuevas sesiones usan el modelo predeterminado de OpenCode, con el último nivel de razonamiento que elegiste para él, en lugar del modelo de la sesión anterior.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Scripts en segundo plano</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Los scripts que el agente pasa a segundo plano aparecen junto a los subagentes y las shells. Los subagentes siguen en la lista mientras sus imágenes, vídeos o scripts estén en curso. Puedes detener tanto scripts como subagentes desde la lista.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Inicio de llamada más discreto</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Al conectar una llamada, ya no aparece la etiqueta «Conectando mediante…» sobre el cuadro de mensaje; la propia animación de la llamada indica que está en marcha.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Nuevas pantallas de emparejamiento</string>

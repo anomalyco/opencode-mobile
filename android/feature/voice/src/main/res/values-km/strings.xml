@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">ការហៅបានបញ្ចប់</string>
     <string name="voice_notification_end">បញ្ចប់</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">កំពុងភ្ជាប់តាម %1$s…</string>
     <string name="voice_status_weak_connection">ការតភ្ជាប់ខ្សោយ</string>
     <string name="voice_status_paused">បានផ្អាក</string>
     <string name="voice_status_needs_input">ត្រូវការចម្លើយរបស់អ្នក</string>

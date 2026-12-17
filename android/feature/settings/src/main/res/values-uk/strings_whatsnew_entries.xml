@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Новий список вибору замінює стару панель «Модель», а перемикача «Єдиний список вибору» більше немає в розділі «Налаштування › Експериментальний».</string>
     <string name="settings_whatsnew_entry_one_picker_example">Торкніться моделі в полі повідомлення, а потім проведіть по рядку, щоб додати її до обраного</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Чіткий напис «Підключення через…»</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Під час підключення дзвінка через сервер рядок «Підключення через…» має напівпрозоре тло й більше не зливається з повідомленнями позаду.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Нові сесії — з моделлю за замовчуванням</string>
     <string name="settings_whatsnew_entry_default_model_summary">Нові сесії починаються з моделі, заданої в OpenCode за замовчуванням, з останнім вибраним для неї рівнем міркування, а не з моделі попередньої сесії.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Скрипти у фоновій роботі</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Скрипти, які агент переводить у фоновий режим, показуються поруч із субагентами й командами. Субагент залишається у списку, поки триває робота з його зображеннями, відео чи скриптами. І скрипт, і субагента можна зупинити зі списку.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Непомітніший початок дзвінка</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Під час підключення дзвінка над полем повідомлення більше не показується плашка «Підключення через…»; власна анімація дзвінка показує, що з’єднання встановлюється.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Нові екрани сполучення</string>

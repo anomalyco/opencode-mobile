@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Nový výber nahrádza pôvodný panel Model a prepínač One Picker už v časti Nastavenia › Experimentálne nenájdete.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Ťuknite na model v poli správy a potiahnutím riadka ho pridajte k obľúbeným</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Čitateľné „Pripájanie cez…“</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Pri pripájaní hovoru cez server má riadok „Pripájanie cez…“ sklenené pozadie, takže už nesplýva so správami pod ním.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nové relácie používajú váš predvolený model</string>
     <string name="settings_whatsnew_entry_default_model_summary">Nové relácie sa spúšťajú s predvoleným modelom z OpenCode a jeho naposledy zvolenou úrovňou premýšľania, nie s modelom z poslednej relácie.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skripty medzi úlohami na pozadí</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skripty, ktoré agent presunie na pozadie, sa zobrazia vedľa subagentov a shellov. Subagent zostane v zozname, kým sa spracúvajú jeho obrázky či videá alebo bežia jeho skripty. Skript aj subagenta môžete zastaviť priamo zo zoznamu.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Nenápadnejší začiatok hovoru</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Pri pripájaní hovoru sa už nad poľom na správu nezobrazuje štítok „Pripájanie cez…“; vlastná animácia hovoru ukazuje, že sa spája.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Nové obrazovky párovania</string>

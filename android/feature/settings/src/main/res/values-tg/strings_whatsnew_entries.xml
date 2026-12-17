@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Интихобгари нав ҷойи панели пешинаи моделро гирифт ва калиди «Интихобгари ягона» аз Танзимотҳо › Озмоишӣ хориҷ шуд.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Моделро дар майдони паём ламс кунед, сипас сатрашро лағжонед, то ба баргузидаҳо илова шавад</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">«Пайвастшавӣ тавассути…» хонотар шуд</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Ҳангоми пайваст шудани занг тавассути сервер, сатри «Пайвастшавӣ тавассути…» рӯи заминаи шишамонанд аст ва дигар бо паёмҳои паси он омехта намешавад.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Сессияҳои нав модели пешфарзи шуморо истифода мебаранд</string>
     <string name="settings_whatsnew_entry_default_model_summary">Сессияҳои нав ба ҷойи модели сессияи охирин бо модели пешфарзи дар OpenCode таъиншуда оғоз мешаванд ва сатҳи андешаронии охирин интихобкардаи шуморо барои он истифода мебаранд.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Скриптҳо дар корҳои пасзамина</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Скриптҳое, ки агент ба пасзамина мегузаронад, дар паҳлуи зер-агентҳо ва Shell-ҳо нишон дода мешаванд. Зер-агент то анҷоми коркарди тасвирҳо, видеоҳо ё иҷрои скриптҳояш дар рӯйхат мемонад. Ҳар кадомро аз рӯйхат қатъ кунед.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Оғози оромтари занг</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Ҳангоми пайвастшавии занг дар болои майдони паём дигар барчаспи «Пайвастшавӣ тавассути…» пайдо намешавад; худи аниматсияи занг нишон медиҳад, ки он пайваст шуда истодааст.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Экранҳои нави ҷуфткунӣ</string>

@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Bộ chọn mới thay cho bảng Mô hình cũ, và công tắc Bộ chọn hợp nhất đã được bỏ khỏi Cài đặt › Thực nghiệm.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Chạm vào mô hình trong ô tin nhắn, rồi vuốt một dòng để thêm vào Yêu thích</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Dòng “Đang kết nối qua…” dễ đọc hơn</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Khi cuộc gọi đang kết nối qua máy chủ, dòng “Đang kết nối qua…” có nền kính, không còn lẫn với tin nhắn phía sau.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Phiên mới dùng mô hình mặc định của bạn</string>
     <string name="settings_whatsnew_entry_default_model_summary">Phiên mới dùng mô hình mặc định bạn đã đặt trong OpenCode, với mức độ suy nghĩ bạn chọn gần nhất cho mô hình đó, thay vì mô hình của phiên trước.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Script trong tác vụ nền</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Script được tác nhân chuyển sang chạy nền sẽ hiện cạnh tác nhân phụ và shell. Tác nhân phụ vẫn nằm trong danh sách khi hình ảnh, video hoặc script của nó còn đang chạy. Bạn có thể dừng script hoặc tác nhân phụ ngay từ danh sách.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Bắt đầu cuộc gọi nhẹ nhàng hơn</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Cuộc gọi đang kết nối không còn hiện nhãn “Đang kết nối qua…” phía trên ô tin nhắn; hiệu ứng riêng của cuộc gọi cho thấy kết nối đang được thiết lập.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Màn hình ghép cặp mới</string>

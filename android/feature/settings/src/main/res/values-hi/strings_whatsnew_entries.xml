@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">नए पिकर ने पुरानी मॉडल शीट की जगह ले ली है। सेटिंग्स › प्रायोगिक से वन पिकर का स्विच भी हटा दिया गया है।</string>
     <string name="settings_whatsnew_entry_one_picker_example">संदेश बॉक्स में मॉडल पर टैप करें, फिर उसे पसंदीदा बनाने के लिए पंक्ति पर स्वाइप करें</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“के ज़रिए कनेक्ट हो रहा है…” अब साफ़ दिखता है</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">सर्वर के ज़रिए कॉल कनेक्ट होते समय “के ज़रिए कनेक्ट हो रहा है…” वाली पंक्ति अब काँच जैसी पृष्ठभूमि पर दिखती है, ताकि पीछे के संदेशों में घुले नहीं।</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">नए सेशन में आपका डिफ़ॉल्ट मॉडल</string>
     <string name="settings_whatsnew_entry_default_model_summary">नए सेशन अब पिछले सेशन के मॉडल के बजाय OpenCode में तय आपके डिफ़ॉल्ट मॉडल से शुरू होते हैं। सोचने का स्तर वही रहता है जो आपने उस मॉडल के लिए पिछली बार चुना था।</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">बैकग्राउंड में चलती स्क्रिप्ट</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">एजेंट जिन स्क्रिप्ट को बैकग्राउंड में चलाता है, वे सबएजेंट और शेल के साथ दिखती हैं। सबएजेंट की छवियों, वीडियो या स्क्रिप्ट पर काम जारी रहने तक वह सूची में दिखता रहता है। स्क्रिप्ट या सबएजेंट को सूची से ही रोकें।</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">कॉल की शुरुआत अब शांत</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">कॉल कनेक्ट होते समय अब संदेश बॉक्स के ऊपर “… के ज़रिए कनेक्ट हो रहा है” लेबल नहीं दिखता; कॉल का अपना एनीमेशन ही दिखाता है कि यह शुरू हो रही है।</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">नई पेयरिंग स्क्रीन</string>
