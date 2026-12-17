@@ -32,6 +32,17 @@ import kotlin.math.roundToInt
  *   one-pixel rule on whole pixels, so Android has no offset to compute)
  */
 class JustifiedImageRowsTests {
+    @Test
+    fun toolImageMosaicCapsOversizedGridsAndPreservesSmallOnes() {
+        assertEquals(0, ToolImageMosaic.visibleCount(0))
+        assertEquals(1, ToolImageMosaic.visibleCount(1))
+        assertEquals(4, ToolImageMosaic.visibleCount(4))
+        assertEquals(12, ToolImageMosaic.visibleCount(12))
+        assertEquals(12, ToolImageMosaic.visibleCount(13))
+        assertEquals(12, ToolImageMosaic.visibleCount(30))
+        assertEquals(3, ToolImageMosaic.visibleCount(8, limit = 3))
+    }
+
     private val width = 402f
 
     @Test

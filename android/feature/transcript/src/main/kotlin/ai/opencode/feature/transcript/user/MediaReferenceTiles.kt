@@ -1,5 +1,7 @@
 package ai.opencode.feature.transcript.user
 
+import ai.opencode.core.ui.OpenCodeShape
+import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.feature.media.CachedImage
 import ai.opencode.feature.media.FileAttachmentCard
@@ -30,9 +32,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,9 +46,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -53,6 +59,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -74,8 +81,8 @@ private fun TileSpinner() {
 }
 
 /** The image a tile loads (iOS `MediaReferenceResolver.loadImage`), decoded off the main thread. */
-private suspend fun loadImage(server: OpenCodeServer?, attachment: OpenCodeImageAttachment): MediaImageResult =
-    withContext(Dispatchers.Default) { MediaReferenceResolver.loadImage(server, attachment) }
+private suspend fun loadImage(server: OpenCodeServer?, attachment: OpenCodeImageAttachment, mosaic: Boolean = false): MediaImageResult =
+    withContext(Dispatchers.Default) { MediaReferenceResolver.loadImage(server, attachment, mosaic) }
 
 /**
  * One image of a user message's strip (iOS `UserImageAttachmentTile`): inline bytes, a
@@ -168,8 +175,9 @@ object ToolImageMosaicTile {
 
 /**
  * One tile of the tool image mosaic (iOS `ToolImageMosaicTile`): inline bytes, a `media:<hash>`
- * reference, or an unavailable placeholder. [onLoad] reports a loaded image's size, for the
- * mosaic to lay out its shape.
+ * reference, or an unavailable placeholder. A [mosaic] tile loads the smaller thumbnail, and one
+ * with a [hiddenCount] shows +N for the images after it. [onLoad] reports a loaded image's size,
+ * for the mosaic to lay out its shape.
  */
 @Composable
 internal fun ToolImageMosaicTile(
@@ -178,6 +186,9 @@ internal fun ToolImageMosaicTile(
     index: Int,
     total: Int,
     onPreview: (String) -> Unit,
+    mosaic: Boolean = false,
+    hiddenCount: Int = 0,
+    mediaIDs: List<String> = listOf(attachment.id),
     onLoad: (IntSize) -> Unit = {},
 ) {
     val server = LocalTranscriptRowContext.current.server
@@ -198,7 +209,11 @@ internal fun ToolImageMosaicTile(
             MediaAttachmentUnavailableView(attachment.name, framed, onRetry = { retryState = retryState.retry() }, isTransientFailure = true)
         else -> {
             val dragData = MediaReferenceResolver.resolvedData(attachment)
-            val openDescription = stringResource(R.string.transcript_tool_image_open_numbered_description, index + 1, total)
+            val openDescription = if (hiddenCount > 0) {
+                pluralStringResource(R.plurals.transcript_tool_image_show_more, hiddenCount, hiddenCount)
+            } else {
+                stringResource(R.string.transcript_tool_image_open_numbered_description, index + 1, total)
+            }
             Box(
                 Modifier
                     .transcriptDragSource(
@@ -216,9 +231,23 @@ internal fun ToolImageMosaicTile(
                 contentAlignment = Alignment.Center,
             ) {
                 if (resolved != null) {
-                    MediaThumbnail(resolved, listOf(attachment.id), Modifier.fillMaxSize(), fits = true, cornerRadius = radius)
+                    MediaThumbnail(resolved, mediaIDs, Modifier.fillMaxSize(), fits = true, cornerRadius = radius)
                 } else if (attachment.mediaHash != null) {
                     TileSpinner()
+                }
+                if (hiddenCount > 0) {
+                    Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.42f)), contentAlignment = Alignment.Center) {
+                        Text(
+                            "+$hiddenCount",
+                            color = Color.White,
+                            style = OpenCodeTextStyles.headline.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
+                            maxLines = 1,
+                            modifier = Modifier
+                                .background(Color.Black.copy(alpha = 0.6f), OpenCodeShape.control)
+                                .border(0.5.dp, Color.White.copy(alpha = 0.22f), OpenCodeShape.control)
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                        )
+                    }
                 }
             }
             LaunchedEffect(ToolImageMosaicTile.loadKey(server, attachment.mediaHash, retryState.attempt, resolved != null)) {
@@ -229,7 +258,7 @@ internal fun ToolImageMosaicTile(
                     return@LaunchedEffect
                 }
                 retryState = retryState.beginLoad()
-                when (val result = loadImage(server, attachment)) {
+                when (val result = loadImage(server, attachment, mosaic)) {
                     is MediaImageResult.Success -> {
                         loadedImage = result.image
                         onLoad(IntSize(result.image.width, result.image.height))
