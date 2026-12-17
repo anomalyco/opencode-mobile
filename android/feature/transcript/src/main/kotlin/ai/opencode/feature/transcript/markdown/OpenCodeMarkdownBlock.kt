@@ -12,7 +12,7 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind) {
     sealed interface Kind {
         data class Paragraph(val text: InlineText) : Kind
         data class NumberedItem(val marker: String, val text: InlineText) : Kind
-        /** A bullet (`•`), a task box (`[ ]`, `[x]`) or a nested numbered item; `level` 0 is top level. */
+        /** A bullet (`•`), a task box (`[ ]`, `[~]`, `[x]`) or a nested numbered item; `level` 0 is top level. */
         data class ListItem(val marker: String, val level: Int, val text: InlineText) : Kind
         data class Blockquote(val text: InlineText) : Kind
         data class Heading(val level: Int, val text: InlineText) : Kind
@@ -194,10 +194,11 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind) {
     }
 
     companion object {
-        /** List markers of open and done task items. */
+        /** List markers of open, in-progress and done task items. */
         const val openTask = "[ ]"
+        const val activeTask = "[~]"
         const val doneTask = "[x]"
-        val taskMarkers: List<String> = listOf(openTask, doneTask)
+        val taskMarkers: List<String> = listOf(openTask, activeTask, doneTask)
 
         /** The blocks back as Markdown, for copying a reply. */
         fun markdown(blocks: List<OpenCodeMarkdownBlock>): String {
@@ -401,7 +402,7 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind) {
                 paragraph.clear()
                 try {
                     if (text.isEmpty()) return
-                    // A task item (`- [ ] ...`, `- [x] ...`) takes its box as the marker.
+                    // A task item (`- [ ] ...`, `- [~] ...`, `- [x] ...`) takes its box as the marker.
                     if (listMarker == "•") {
                         val lowered = text.lowercase()
                         val box = taskMarkers.firstOrNull { lowered.startsWith("$it ") }

@@ -270,6 +270,9 @@ class VoiceSessionDelegatorTests {
 
         val codeOnly = VoiceSessionDelegator.spokenReply("```swift\nlet x = 42\n```")
         assertEquals("The session returned a code block in the transcript.", codeOnly)
+
+        val tasks = VoiceSessionDelegator.spokenReply("- [ ] Open task\n- [~] Active task\n- [x] Done task")
+        assertEquals("Open task\nActive task\nDone task", tasks)
     }
 
     // MARK: - Point 1 & 2: Automatic Session, Watermarked Deltas, Context Deduplication & ReplyWatch
