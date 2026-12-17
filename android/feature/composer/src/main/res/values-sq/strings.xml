@@ -183,7 +183,7 @@
     <string name="composer_dictation_microphone_denied">Qasja te mikrofoni është çaktivizuar për OpenCode. Aktivizoje te Cilësimet.</string>
     <string name="composer_dictation_locale_unsupported">Diktimi nuk është ende i disponueshëm për gjuhën tënde.</string>
     <string name="composer_dictation_audio_unavailable">Diktimi nuk nisi dot një sesion audio.</string>
-    <string name="composer_dictation_recognizer_failed">Nuk u transkriptua dot diktimi (gabim %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">Nuk u transkriptua dot diktimi</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Po ngarkohet, %1$s</string>

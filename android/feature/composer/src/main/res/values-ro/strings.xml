@@ -186,7 +186,7 @@
     <string name="composer_dictation_microphone_denied">Accesul la microfon este dezactivat pentru OpenCode. Activează-l în Setări.</string>
     <string name="composer_dictation_locale_unsupported">Dictarea nu este încă disponibilă în limba ta.</string>
     <string name="composer_dictation_audio_unavailable">Dictarea nu a putut porni o sesiune audio.</string>
-    <string name="composer_dictation_recognizer_failed">Nu s-a putut transcrie dictarea (eroare %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">Nu s-a putut transcrie dictarea</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Se încarcă, %1$s</string>

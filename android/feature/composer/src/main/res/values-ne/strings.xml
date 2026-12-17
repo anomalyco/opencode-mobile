@@ -183,7 +183,7 @@
     <string name="composer_dictation_microphone_denied">OpenCode का लागि माइक्रोफोनको पहुँच बन्द छ। सेटिङहरूमा सक्षम गर्नुहोस्।</string>
     <string name="composer_dictation_locale_unsupported">तपाईंको भाषामा बोलेर लेख्ने सुविधा अझै उपलब्ध छैन।</string>
     <string name="composer_dictation_audio_unavailable">बोलेर लेख्न अडियो सत्र सुरु गर्न सकिएन।</string>
-    <string name="composer_dictation_recognizer_failed">बोलेको कुरा लेख्न सकिएन (त्रुटि %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">बोलेको कुरा लेख्न सकिएन</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">अपलोड गर्दै, %1$s</string>

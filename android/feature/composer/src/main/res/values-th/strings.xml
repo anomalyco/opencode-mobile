@@ -180,7 +180,7 @@
     <string name="composer_dictation_microphone_denied">ปิดการเข้าถึงไมโครโฟนของ OpenCode อยู่ เปิดได้ในการตั้งค่า</string>
     <string name="composer_dictation_locale_unsupported">ยังไม่รองรับการพิมพ์ด้วยเสียงในภาษาของคุณ</string>
     <string name="composer_dictation_audio_unavailable">การพิมพ์ด้วยเสียงเริ่มเซสชันเสียงไม่ได้</string>
-    <string name="composer_dictation_recognizer_failed">ถอดเสียงเป็นข้อความไม่ได้ (ข้อผิดพลาด %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">ถอดเสียงเป็นข้อความไม่ได้</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">กำลังอัปโหลด, %1$s</string>

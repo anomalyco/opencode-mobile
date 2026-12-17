@@ -183,7 +183,7 @@
     <string name="composer_dictation_microphone_denied">Mikrofonadgang er slået fra for OpenCode. Slå den til i indstillinger.</string>
     <string name="composer_dictation_locale_unsupported">Diktering er endnu ikke tilgængelig på dit sprog.</string>
     <string name="composer_dictation_audio_unavailable">Diktering kunne ikke starte en lydsession.</string>
-    <string name="composer_dictation_recognizer_failed">Kunne ikke transskribere dikteringen (fejl %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">Kunne ikke transskribere dikteringen</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Uploader, %1$s</string>

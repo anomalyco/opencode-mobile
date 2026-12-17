@@ -183,7 +183,7 @@
     <string name="composer_dictation_microphone_denied">OpenCode-এর মাইক্রোফোন ব্যবহারের অনুমতি বন্ধ। সেটিংসে চালু করুন।</string>
     <string name="composer_dictation_locale_unsupported">আপনার ভাষায় শ্রুতিলিখন এখনও উপলব্ধ নয়।</string>
     <string name="composer_dictation_audio_unavailable">শ্রুতিলিখনের জন্য অডিও সেশন শুরু করা যায়নি।</string>
-    <string name="composer_dictation_recognizer_failed">শ্রুতিলিখনকে লেখায় রূপান্তর করা যায়নি (ত্রুটি %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">শ্রুতিলিখনকে লেখায় রূপান্তর করা যায়নি</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">আপলোড হচ্ছে, %1$s</string>

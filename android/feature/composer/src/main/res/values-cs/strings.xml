@@ -189,7 +189,7 @@
     <string name="composer_dictation_microphone_denied">OpenCode nemá přístup k mikrofonu. Povolte ho v nastavení.</string>
     <string name="composer_dictation_locale_unsupported">Diktování zatím není dostupné pro váš jazyk.</string>
     <string name="composer_dictation_audio_unavailable">Nepodařilo se spustit nahrávání pro diktování.</string>
-    <string name="composer_dictation_recognizer_failed">Nepodařilo se přepsat diktování (chyba %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">Nepodařilo se přepsat diktování</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Nahrávání, %1$s</string>

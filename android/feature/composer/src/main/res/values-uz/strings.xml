@@ -183,7 +183,7 @@
     <string name="composer_dictation_microphone_denied">OpenCode uchun mikrofonga ruxsat berilmagan. Sozlamalarda ruxsat bering.</string>
     <string name="composer_dictation_locale_unsupported">Tilingiz uchun ovozli kiritish hali mavjud emas.</string>
     <string name="composer_dictation_audio_unavailable">Ovozli kiritish audio sessiyani boshlay olmadi.</string>
-    <string name="composer_dictation_recognizer_failed">Ovozni matnga aylantirib bo‘lmadi (xato %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">Ovozni matnga aylantirib bo‘lmadi</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Yuklanmoqda, %1$s</string>

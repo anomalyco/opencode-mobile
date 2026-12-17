@@ -183,7 +183,7 @@
     <string name="composer_dictation_microphone_denied">OpenCode के लिए माइक्रोफ़ोन का ऐक्सेस बंद है। सेटिंग्स में इसे सक्षम करें।</string>
     <string name="composer_dictation_locale_unsupported">आपकी भाषा में डिक्टेशन अभी उपलब्ध नहीं है।</string>
     <string name="composer_dictation_audio_unavailable">डिक्टेशन के लिए ऑडियो सेशन शुरू नहीं हो सका।</string>
-    <string name="composer_dictation_recognizer_failed">डिक्टेशन को टेक्स्ट में नहीं बदला जा सका (त्रुटि %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">डिक्टेशन को टेक्स्ट में नहीं बदला जा सका</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">अपलोड हो रहा है, %1$s</string>

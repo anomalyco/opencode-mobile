@@ -186,7 +186,7 @@
     <string name="composer_dictation_microphone_denied">OpenCode piekļuve mikrofonam ir izslēgta. Iespējo to iestatījumos.</string>
     <string name="composer_dictation_locale_unsupported">Diktēšana tavā valodā vēl nav pieejama.</string>
     <string name="composer_dictation_audio_unavailable">Neizdevās sākt audio sesiju diktēšanai.</string>
-    <string name="composer_dictation_recognizer_failed">Neizdevās pārvērst diktēto tekstā (kļūda %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">Neizdevās pārvērst diktēto tekstā</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Augšupielādē, %1$s</string>
