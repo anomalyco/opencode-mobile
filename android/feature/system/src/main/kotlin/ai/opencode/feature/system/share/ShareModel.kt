@@ -77,6 +77,8 @@ class ShareModel(
 
         val canContinue: Boolean get() = !isLoading && destination != null && hasStore && !isBusy && !isSaved
 
+        val canDictate: Boolean get() = targets != null && !isBusy && !isSaved
+
         /** Chips: New Session, then pinned and recent sessions. */
         val sessions: List<ShareTargets.Session> get() = targets?.sessions ?: emptyList()
         val projects: List<ShareTargets.Project> get() = targets?.newSessionProjects ?: emptyList()
@@ -113,6 +115,9 @@ class ShareModel(
         if (current.isBusy) return
         mutableState.update { it.copy(message = text) }
     }
+
+    /** A recording's words, after what was typed. */
+    fun landDictation(words: String) = setMessage(ShareDictationText.combined(current.message, words))
 
     fun dismissSaveError() = mutableState.update { it.copy(saveError = null) }
 

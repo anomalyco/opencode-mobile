@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">Agent saýlamak</string>
     <string name="core_experiment_hide_models_title">Ulanylmaýan modelleri gizle</string>
+    <string name="core_experiment_share_sheet_dictation_title">Paýlaşma panelinde ses bilen ýazmak</string>
     <string name="core_experiment_auto_accept_permissions_title">Rugsatlary awtomatiki kabul etmek</string>
     <string name="core_experiment_background_call_intent_title">Fonda jaň salgylanmasy</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode sessiýa tabşyryjysy</string>

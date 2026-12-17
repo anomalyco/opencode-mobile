@@ -186,6 +186,7 @@
     <string name="system_share_new_session_in_project_description">Sesion i ri në %1$s</string>
     <string name="system_share_choose_project_description">Zgjidh projektin e tij</string>
     <string name="system_share_message_placeholder">Mesazh</string>
+    <string name="system_share_dictation_failed">Nuk u nis dot diktimi tani</string>
     <string name="system_share_sent_to">U dërgua te %1$s</string>
     <string name="system_share_sending_description">Po dërgohet</string>
     <string name="system_share_sent_description">U dërgua</string>

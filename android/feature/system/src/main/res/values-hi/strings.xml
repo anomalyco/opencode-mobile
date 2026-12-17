@@ -186,6 +186,7 @@
     <string name="system_share_new_session_in_project_description">%1$s में नया सेशन</string>
     <string name="system_share_choose_project_description">इसका प्रोजेक्ट चुनें</string>
     <string name="system_share_message_placeholder">संदेश</string>
+    <string name="system_share_dictation_failed">अभी बोलकर लिखना शुरू नहीं हो सका</string>
     <string name="system_share_sent_to">%1$s को भेजा</string>
     <string name="system_share_sending_description">भेजा जा रहा है</string>
     <string name="system_share_sent_description">भेज दिया</string>

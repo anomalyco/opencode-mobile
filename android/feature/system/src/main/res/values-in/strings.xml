@@ -173,6 +173,7 @@
     <string name="system_share_new_session_in_project_description">Sesi baru di %1$s</string>
     <string name="system_share_choose_project_description">Pilih proyeknya</string>
     <string name="system_share_message_placeholder">Pesan</string>
+    <string name="system_share_dictation_failed">Gagal memulai dikte saat ini</string>
     <string name="system_share_sent_to">Terkirim ke %1$s</string>
     <string name="system_share_sending_description">Mengirim</string>
     <string name="system_share_sent_description">Terkirim</string>

@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">Գործակալի ընտրություն</string>
     <string name="core_experiment_hide_models_title">Թաքցնել չօգտագործվող մոդելները</string>
+    <string name="core_experiment_share_sheet_dictation_title">Թելադրում կիսվելու վահանակում</string>
     <string name="core_experiment_auto_accept_permissions_title">Ավտոմատ ընդունել թույլտվությունները</string>
     <string name="core_experiment_background_call_intent_title">Ֆոնային զանգի դյուրանցում</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode նիստերի պատվիրակում</string>

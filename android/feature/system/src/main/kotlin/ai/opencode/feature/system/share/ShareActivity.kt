@@ -3,15 +3,21 @@ package ai.opencode.feature.system.share
 import ai.opencode.feature.system.LeftToRight
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.haptics.HapticsClient
+import ai.opencode.core.sharing.ExperimentalFeature
+import ai.opencode.core.sharing.ExperimentalFeatures
 import ai.opencode.core.ui.OpenCodeAppTheme
 import ai.opencode.feature.system.intents.SystemActionActivity
+import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Application
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
@@ -27,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -47,6 +54,17 @@ import kotlinx.coroutines.withTimeoutOrNull
 class ShareActivity : ComponentActivity() {
     private val holder: ShareHolder by viewModels()
 
+    private var microphoneRequest: CompletableDeferred<Boolean>? = null
+
+    // No fragments here, and the app ships a newer Fragment than the 1.1.0 this module's
+    // classpath alone resolves.
+    @SuppressLint("InvalidFragmentVersionForActivityResult")
+    private val microphoneLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        microphoneRequest?.complete(granted)
+        microphoneRequest = null
+    }
+    private var removePermissionRequester: (() -> Unit)? = null
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
         applyOverrideConfiguration(LeftToRight.configuration())
@@ -56,6 +74,12 @@ class ShareActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val model = holder.model ?: createModel()
+        val dictation = holder.dictation
+        val dictationViews = dependency(ShareDictationViews)
+        dictation?.onLanded = { words, send ->
+            model.landDictation(words)
+            if (send) sendOnceLoaded()
+        }
 
         setContent {
             val ime = WindowInsets.ime
@@ -90,6 +114,8 @@ class ShareActivity : ComponentActivity() {
                         onDone = holder::finishShare,
                         onDismissSaveError = model::dismissSaveError,
                     ),
+                    dictation = dictation,
+                    dictationViews = dictationViews,
                 )
             }
         }
@@ -106,16 +132,62 @@ class ShareActivity : ComponentActivity() {
             haptics = dependency(HapticsClient),
         )
         holder.model = model
+        if (dependency(ShareDictationViews) != null && dependency(ExperimentalFeatures)(ExperimentalFeature.shareSheetDictation)) {
+            holder.dictation = ShareDictationController(holder.viewModelScope, dependency(ShareDictationClient), dependency(HapticsClient))
+        }
         val providers = SharedItemLoader.providers(intent)
         val context = applicationContext
         holder.loading = holder.viewModelScope.launch { model.load(context, providers) }
         return model
     }
 
+    override fun onStart() {
+        super.onStart()
+        holder.dictation?.isHostActive = true
+    }
+
+    override fun onStop() {
+        super.onStop()
+        holder.dictation?.isHostActive = false
+    }
+
+    // Dictation asks for the microphone from here while the sheet is in front, as the app's
+    // window does while it is.
+    override fun onResume() {
+        super.onResume()
+        if (holder.dictation == null) return
+        removePermissionRequester?.invoke()
+        removePermissionRequester = dependency(ShareDictationClient).registerPermission { requestMicrophone() }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        removePermissionRequester?.invoke()
+        removePermissionRequester = null
+    }
+
+    private suspend fun requestMicrophone(): Boolean {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) return true
+        val pending = microphoneRequest ?: CompletableDeferred<Boolean>().also {
+            microphoneRequest = it
+            microphoneLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+        return pending.await()
+    }
+
+    /** Dictation's Send: goes once what was shared has loaded. */
+    private fun sendOnceLoaded() {
+        holder.viewModelScope.launch {
+            holder.loading?.join()
+            send()
+        }
+    }
+
     /** From Send until it closes, the sheet is the send's to end. */
     private fun cancel() {
         val model = holder.model ?: return
         if (model.current.isBusy || holder.completed) return
+        holder.dictation?.teardown()
         model.discardFiles()
         setResult(RESULT_CANCELED)
         holder.finishShare()
@@ -186,6 +258,7 @@ class ShareActivity : ComponentActivity() {
  */
 class ShareHolder(application: Application) : AndroidViewModel(application) {
     var model: ShareModel? = null
+    var dictation: ShareDictationController? = null
     var loading: Job? = null
 
     /** The request completes or cancels once. */
@@ -200,6 +273,7 @@ class ShareHolder(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         loading?.cancel()
+        dictation?.teardown()
         model?.discardFiles()
     }
 }

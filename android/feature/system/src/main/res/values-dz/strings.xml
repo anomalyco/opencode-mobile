@@ -173,6 +173,7 @@
     <string name="system_share_new_session_in_project_description">%1$s ནང་ལཱ་ཡུན་གསརཔ།</string>
     <string name="system_share_choose_project_description">དེའི་ལས་འགུལ་གདམ་ཁ་རྐྱབས།</string>
     <string name="system_share_message_placeholder">འཕྲིན་དོན།</string>
+    <string name="system_share_dictation_failed">ད་ལྟོ་སྐད་ལས་ཡིག་འབེབས་འགོ་བཙུགས་མ་ཚུགས།</string>
     <string name="system_share_sent_to">%1$s ལུ་བཏང་ཡོདཔ།</string>
     <string name="system_share_sending_description">གཏང་དོ།</string>
     <string name="system_share_sent_description">བཏང་ཡོདཔ།</string>
