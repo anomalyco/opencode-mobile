@@ -112,7 +112,7 @@
     <string name="server_error_load_server_details">Server məlumatları yüklənə bilmədi</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Bu cütləşdirmə kodunun vaxtı bitib və ya artıq istifadə olunub. `opencode pair --remote` əmrini yenidən işlədin.</string>
+    <string name="server_error_pairing_expired">Bu cütləşdirmə kodunun vaxtı bitib və ya artıq istifadə olunub. Cütləşdirmə linkləri bir dəfə işləyir və vaxtı tez bitir — Messages və ya Slack-dəki link önbaxışları onları istifadə edib bitirə bilər. `opencode pair --remote` əmrini yenidən işə salın.</string>
     <string name="server_error_pairing_unsupported">Bu server cütləşdirmə linklərini dəstəkləmir. Kompüterinizdə OpenCode-u yeniləyin və ya serveri əl ilə daxil edin.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->

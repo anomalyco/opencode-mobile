@@ -124,7 +124,7 @@
     <string name="server_error_load_server_details">Не удалось загрузить сведения о сервере</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Этот код сопряжения истёк или уже использован. Снова выполните `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Срок действия этого кода сопряжения истёк, или он уже использовался. Ссылки сопряжения одноразовые и быстро устаревают — предпросмотр ссылок в «Сообщениях» или Slack может их использовать. Выполните `opencode pair --remote` снова.</string>
     <string name="server_error_pairing_unsupported">Этот сервер не поддерживает ссылки для сопряжения. Обновите OpenCode на компьютере или добавьте сервер вручную.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->

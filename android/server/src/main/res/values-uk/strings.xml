@@ -124,7 +124,7 @@
     <string name="server_error_load_server_details">Не вдалося завантажити дані сервера</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Цей код сполучення прострочений або вже використаний. Запустіть `opencode pair --remote` ще раз.</string>
+    <string name="server_error_pairing_expired">Термін дії цього коду сполучення минув, або його вже використано. Посилання для сполучення одноразові й швидко втрачають чинність — попередній перегляд у «Повідомленнях» чи Slack може їх використати. Виконайте `opencode pair --remote` ще раз.</string>
     <string name="server_error_pairing_unsupported">Цей сервер не підтримує посилання для сполучення. Оновіть OpenCode на комп’ютері або додайте сервер вручну.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->

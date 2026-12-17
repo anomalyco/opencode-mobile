@@ -112,7 +112,7 @@
     <string name="server_error_load_server_details">Palvelimen tietojen lataus epäonnistui</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Tämä pariliitoskoodi on vanhentunut tai jo käytetty. Suorita `opencode pair --remote` uudelleen.</string>
+    <string name="server_error_pairing_expired">Tämä pariliitoskoodi on vanhentunut tai jo käytetty. Pariliitoslinkit ovat kertakäyttöisiä ja vanhenevat nopeasti – Viestit-sovelluksen tai Slackin linkkiesikatselut voivat käyttää ne. Suorita `opencode pair --remote` uudelleen.</string>
     <string name="server_error_pairing_unsupported">Tämä palvelin ei tue pariliitoslinkkejä. Päivitä OpenCode tietokoneellasi tai lisää palvelin käsin.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->

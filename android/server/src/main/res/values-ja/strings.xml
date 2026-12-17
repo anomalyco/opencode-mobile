@@ -106,7 +106,7 @@
     <string name="server_error_load_server_details">サーバーの詳細を読み込めませんでした</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">このペアリングコードは期限切れか、使用済みです。`opencode pair --remote`をもう一度実行してください。</string>
+    <string name="server_error_pairing_expired">このペアリングコードは期限切れか、すでに使用済みです。ペアリングリンクは1回限りで有効期限も短いため、メッセージやSlackのリンクプレビューで使われてしまうことがあります。`opencode pair --remote`をもう一度実行してください。</string>
     <string name="server_error_pairing_unsupported">このサーバーはペアリングリンクに対応していません。パソコンのOpenCodeを更新するか、サーバーを手動で入力してください。</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->

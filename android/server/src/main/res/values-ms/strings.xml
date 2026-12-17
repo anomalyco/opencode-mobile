@@ -106,7 +106,7 @@
     <string name="server_error_load_server_details">Tidak dapat memuatkan butiran pelayan</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Kod pemasangan ini telah tamat tempoh atau sudah digunakan. Jalankan `opencode pair --remote` sekali lagi.</string>
+    <string name="server_error_pairing_expired">Kod pemasangan ini telah tamat tempoh atau sudah digunakan. Pautan pasangan hanya sah sekali dan cepat tamat tempoh—pratonton pautan dalam Messages atau Slack boleh menggunakannya terlebih dahulu. Jalankan `opencode pair --remote` semula.</string>
     <string name="server_error_pairing_unsupported">Pelayan ini tidak menyokong pautan pemasangan. Kemas kini OpenCode pada komputer anda, atau masukkan pelayan secara manual.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->

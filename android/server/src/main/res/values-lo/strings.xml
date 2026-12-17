@@ -106,7 +106,7 @@
     <string name="server_error_load_server_details">ໂຫຼດລາຍລະອຽດເຊີບເວີບໍ່ໄດ້</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">ລະຫັດຈັບຄູ່ນີ້ໝົດອາຍຸ ຫຼືຖືກໃຊ້ແລ້ວ. ແລ່ນ `opencode pair --remote` ອີກຄັ້ງ.</string>
+    <string name="server_error_pairing_expired">ລະຫັດຈັບຄູ່ນີ້ໝົດອາຍຸ ຫຼື ຖືກໃຊ້ໄປແລ້ວ. ລິ້ງຈັບຄູ່ໃຊ້ໄດ້ຄັ້ງດຽວ ແລະ ໝົດອາຍຸໄວ—ຕົວຢ່າງລິ້ງໃນ Messages ຫຼື Slack ອາດໃຊ້ລິ້ງໄປກ່ອນໄດ້. ແລ່ນ `opencode pair --remote` ອີກຄັ້ງ.</string>
     <string name="server_error_pairing_unsupported">ເຊີບເວີນີ້ບໍ່ຮອງຮັບລິ້ງຈັບຄູ່. ອັບເດດ OpenCode ໃນຄອມພິວເຕີ ຫຼືປ້ອນເຊີບເວີເອງ.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->

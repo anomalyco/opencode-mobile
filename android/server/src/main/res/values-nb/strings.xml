@@ -112,7 +112,7 @@
     <string name="server_error_load_server_details">Kunne ikke laste inn serverdetaljer</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Denne sammenkoblingskoden er utløpt eller allerede brukt. Kjør `opencode pair --remote` på nytt.</string>
+    <string name="server_error_pairing_expired">Denne sammenkoblingskoden er utløpt eller allerede brukt. Paringslenker fungerer én gang og utløper raskt – lenkeforhåndsvisninger i Meldinger eller Slack kan bruke dem opp. Kjør `opencode pair --remote` på nytt.</string>
     <string name="server_error_pairing_unsupported">Denne serveren støtter ikke sammenkoblingslenker. Oppdater OpenCode på datamaskinen, eller legg til serveren manuelt.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->

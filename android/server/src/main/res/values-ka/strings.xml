@@ -112,7 +112,7 @@
     <string name="server_error_load_server_details">სერვერის დეტალები ვერ ჩაიტვირთა</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">დაწყვილების კოდს ვადა გაუვიდა ან უკვე გამოყენებულია. ხელახლა გაუშვით `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">დაწყვილების ამ კოდს ვადა გაუვიდა ან უკვე გამოყენებულია. დაწყვილების ბმულები ერთჯერადია და ვადა მალე გასდის — Messages-ში ან Slack-ში ბმულების გადახედვამ შეიძლება ისინი გამოიყენოს. ხელახლა გაუშვით `opencode pair --remote`.</string>
     <string name="server_error_pairing_unsupported">ამ სერვერს დაწყვილების ბმულების მხარდაჭერა არ აქვს. განაახლეთ OpenCode კომპიუტერზე ან ხელით დაამატეთ სერვერი.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->

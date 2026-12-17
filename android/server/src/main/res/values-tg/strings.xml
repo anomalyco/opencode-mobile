@@ -112,7 +112,7 @@
     <string name="server_error_load_server_details">Бор кардани тафсилоти сервер нашуд</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Муҳлати ин рамзи ҷуфткунӣ гузаштааст ё он аллакай истифода шудааст. `opencode pair --remote`-ро аз нав иҷро кунед.</string>
+    <string name="server_error_pairing_expired">Муҳлати ин рамзи ҷуфткунӣ гузаштааст ё он аллакай истифода шудааст. Пайвандҳои ҷуфткунӣ танҳо як бор кор мекунанд ва муҳлаташон зуд мегузарад — пешнамоиши истинод дар Messages ё Slack метавонад онҳоро истифода барад. `opencode pair --remote`-ро аз нав иҷро кунед.</string>
     <string name="server_error_pairing_unsupported">Ин сервер истинодҳои ҷуфткуниро дастгирӣ намекунад. OpenCode-ро дар компютери худ навсозӣ кунед ё серверро дастӣ ворид кунед.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->

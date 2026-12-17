@@ -118,7 +118,7 @@
     <string name="server_error_load_server_details">Nu s-au putut încărca detaliile serverului</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Acest cod de asociere a expirat sau a fost deja folosit. Rulează din nou `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Acest cod de asociere a expirat sau a fost deja folosit. Linkurile de asociere funcționează o singură dată și expiră repede — previzualizările de linkuri din Mesaje sau Slack le pot consuma. Rulează din nou `opencode pair --remote`.</string>
     <string name="server_error_pairing_unsupported">Acest server nu acceptă linkuri de asociere. Actualizează OpenCode pe computer sau adaugă serverul manual.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->

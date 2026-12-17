@@ -118,7 +118,7 @@
     <string name="server_error_load_server_details">Neizdevās ielādēt servera informāciju</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Šis savienošanas kods ir beidzies vai jau izmantots. Palaid `opencode pair --remote` vēlreiz.</string>
+    <string name="server_error_pairing_expired">Šim savienošanas kodam ir beidzies termiņš vai tas jau ir izmantots. Savienošanas saites darbojas vienreiz un ātri zaudē derīgumu — saišu priekšskatījumi lietotnē Messages vai Slack var tās izlietot. Palaid `opencode pair --remote` vēlreiz.</string>
     <string name="server_error_pairing_unsupported">Šis serveris neatbalsta savienošanas saites. Atjaunini OpenCode datorā vai ievadi serveri manuāli.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->

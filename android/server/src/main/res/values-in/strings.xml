@@ -106,7 +106,7 @@
     <string name="server_error_load_server_details">Gagal memuat detail server</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Kode pemasangan ini sudah kedaluwarsa atau sudah digunakan. Jalankan `opencode pair --remote` lagi.</string>
+    <string name="server_error_pairing_expired">Kode pemasangan ini kedaluwarsa atau sudah digunakan. Tautan pemasangan hanya berlaku sekali dan cepat kedaluwarsa—pratinjau tautan di Messages atau Slack bisa langsung menggunakannya. Jalankan `opencode pair --remote` lagi.</string>
     <string name="server_error_pairing_unsupported">Server ini tidak mendukung tautan pemasangan. Perbarui OpenCode di komputer Anda, atau masukkan server secara manual.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->

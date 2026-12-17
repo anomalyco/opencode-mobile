@@ -112,7 +112,7 @@
     <string name="server_error_load_server_details">Server tafsilotlarini yuklab bo‘lmadi</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Bu ulash kodining muddati tugagan yoki u allaqachon ishlatilgan. `opencode pair --remote` buyrug‘ini qayta ishga tushiring.</string>
+    <string name="server_error_pairing_expired">Bu juftlash kodining muddati tugagan yoki u allaqachon ishlatilgan. Juftlash havolalari bir marta ishlaydi va muddati tez tugaydi — Messages yoki Slack’da havolani oldindan ko‘rish ularni ishlatib qo‘yishi mumkin. `opencode pair --remote` buyrug‘ini qayta ishga tushiring.</string>
     <string name="server_error_pairing_unsupported">Bu server ulash havolalarini qo‘llamaydi. Kompyuteringizdagi OpenCode ilovasini yangilang yoki serverni qo‘lda kiriting.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->

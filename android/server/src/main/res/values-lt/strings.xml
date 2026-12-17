@@ -124,7 +124,7 @@
     <string name="server_error_load_server_details">Nepavyko įkelti serverio informacijos</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Šis susiejimo kodas nebegalioja arba jau panaudotas. Dar kartą paleiskite `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Šis susiejimo kodas nebegalioja arba jau panaudotas. Susiejimo nuorodos veikia vieną kartą ir greitai nustoja galioti – jas gali išnaudoti nuorodų peržiūros „Messages“ ar „Slack“ programėlėse. Dar kartą paleiskite `opencode pair --remote`.</string>
     <string name="server_error_pairing_unsupported">Šis serveris nepalaiko susiejimo nuorodų. Atnaujinkite OpenCode kompiuteryje arba įveskite serverį rankiniu būdu.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->

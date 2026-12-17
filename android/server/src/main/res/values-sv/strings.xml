@@ -112,7 +112,7 @@
     <string name="server_error_load_server_details">Kunde inte ladda serverdetaljer</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Parkopplingskoden har gått ut eller har redan använts. Kör `opencode pair --remote` igen.</string>
+    <string name="server_error_pairing_expired">Den här parkopplingskoden har gått ut eller redan använts. Parkopplingslänkar fungerar bara en gång och går snabbt ut – länkförhandsvisningar i Meddelanden eller Slack kan förbruka dem. Kör `opencode pair --remote` igen.</string>
     <string name="server_error_pairing_unsupported">Servern stöder inte parkopplingslänkar. Uppdatera OpenCode på datorn eller ange servern manuellt.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
