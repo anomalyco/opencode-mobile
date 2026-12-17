@@ -113,7 +113,7 @@ class VoiceTimeline : Reducer<VoiceFeature.State, VoiceFeature.Action> {
             is VoiceFeature.Action.SessionDelegatorTools, VoiceFeature.Action.SessionDelegatorStreamReconnected,
             is VoiceFeature.Action.SessionDelegatorReconciledTools, is VoiceFeature.Action.SessionDelegatorSessionDeleted,
             is VoiceFeature.Action.AtEarChanged, is VoiceFeature.Action.ServerVoiceSupportUpdated,
-            is VoiceFeature.Action.CallPlaceChanged, is VoiceFeature.Action.CallBrokerMoved, is VoiceFeature.Action.FailureFixTapped,
+            is VoiceFeature.Action.CallPlaceChanged, is VoiceFeature.Action.CallModelsLoaded, is VoiceFeature.Action.CallBrokerMoved, is VoiceFeature.Action.FailureFixTapped,
             is VoiceFeature.Action.CallCommand, is VoiceFeature.Action.Delegate,
             -> Unit
         }

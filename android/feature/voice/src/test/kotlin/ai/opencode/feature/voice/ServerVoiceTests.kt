@@ -213,6 +213,7 @@ class ServerVoiceTests {
         val capturedConfigs = Locked(listOf<RealtimeSessionConfig>())
 
         val shared = resetSharedVoiceState()
+        shared.knowVoiceModels(server)
         val openAIStream = Channel<VoiceCallEvent>(Channel.UNLIMITED)
         val openAIState = shared.run {
             shared(VoiceSharedKeys.serverVoiceProvider).set(ServerVoiceProvider.openAI)
@@ -258,6 +259,7 @@ class ServerVoiceTests {
         assertEquals("gpt-live-1.1", capturedConfigs.value[0].model)
 
         val geminiShared = resetSharedVoiceState()
+        geminiShared.knowVoiceModels(server)
         val geminiStream = Channel<VoiceCallEvent>(Channel.UNLIMITED)
         val geminiState = geminiShared.run {
             shared(VoiceSharedKeys.serverVoiceProvider).set(ServerVoiceProvider.geminiLive)
@@ -306,6 +308,7 @@ class ServerVoiceTests {
 
     @Test fun serverVoiceFallsBackToPhoneKeyWhenServerDoesNotSupportEndpoint() = runBlocking {
         val shared = resetSharedVoiceState()
+        shared.knowVoiceModels(server)
         val capturedStarts = Locked(listOf<Pair<String, OpenCodeServer?>>())
         val fallbackStream = Channel<VoiceCallEvent>(Channel.UNLIMITED)
         // Holds the call until the probe's actions are received, so the order below is fixed.
@@ -373,6 +376,7 @@ class ServerVoiceTests {
 
     @Test fun serverVoiceReprobesOnceWhenUnsupportedAndClearsCacheOnReconnect() = runBlocking {
         val shared = resetSharedVoiceState()
+        shared.knowVoiceModels(server)
         val probeCount = Locked(0)
         val callStream = Channel<VoiceCallEvent>(Channel.UNLIMITED)
         // Holds the call until the probe's actions are received, so the order below is fixed.
@@ -440,6 +444,7 @@ class ServerVoiceTests {
 
     @Test fun serverVoiceSurfacesReadableMissingServerKeyError() = runBlocking {
         val shared = resetSharedVoiceState()
+        shared.knowVoiceModels(server)
         val state = shared.run {
             shared(VoiceSharedKeys.serverVoiceProvider).set(ServerVoiceProvider.openAI)
             VoiceFeature.State(server, session).copy(serverVoiceSupport = ServerVoiceSupport.supported)
@@ -791,6 +796,7 @@ class ServerVoiceTests {
      */
     @Test fun serverVoiceRunsTheDelegatorOnTheServerAndItsToolsOnThePhone() = runBlocking {
         val shared = resetSharedVoiceState()
+        shared.knowVoiceModels(server)
         val project = OpenCodeProject(id = "ios", name = "opencode-ios", directory = "/Users/kit/code/open-source/opencode-ios")
         val configs = Locked(listOf<RealtimeSessionConfig>())
         val submitted = Locked(listOf<List<VoiceDelegator.InputItem>>())

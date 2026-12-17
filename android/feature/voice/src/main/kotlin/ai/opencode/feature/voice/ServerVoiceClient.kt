@@ -135,6 +135,9 @@ data class ServerVoiceModel(
 object ServerVoiceModels {
     const val routePath = "/api/experimental/voice/models"
 
+    /** One ask with no retry: a call that waits on it waits at most this long. */
+    const val timeoutSeconds = 5L
+
     @Serializable
     data class Envelope(val data: Payload) {
         @Serializable
@@ -259,6 +262,9 @@ sealed class ServerVoiceError(message: String) : Exception(message) {
 
     companion object {
         const val unsupportedServerNotice = "This server needs a newer OpenCode for voice calls"
+
+        /** A call's broker listed its voice models without a key for the call. */
+        const val missingKeyNotice = "This server doesn’t have a key for voice calls"
 
         fun fromHTTPResponse(statusCode: Int, data: ByteArray): ServerVoiceError {
             if (statusCode == 404) return UnsupportedRoute
@@ -385,7 +391,7 @@ class ServerVoiceClient(
             models = models@{ server ->
                 val request = makeRequest(server, ServerVoiceModels.routePath) ?: return@models null
                 val response = try {
-                    send(request, 10)
+                    send(request, ServerVoiceModels.timeoutSeconds)
                 } catch (error: CancellationException) {
                     throw error
                 } catch (_: Exception) {

@@ -124,6 +124,7 @@ class VoiceSessionDelegatorTests {
 
     @Test fun startSupportsSessionDelegatorOnServerVoiceAndPhoneKeyGPTLive() = runTest {
         val shared = preserveSettings()
+        shared.set(VoiceSharedKeys.voiceModelsByServer, mapOf(server.persistenceID to voiceModelsWithKeys))
         val logDir = Files.createTempDirectory("voice-sdel-").toFile()
         val recorder = DependencyValues.withValues(DependencyValues.testing().update { this[DateClient] = DateClient.constant(Instant.ofEpochSecond(100)) }) {
             VoiceCallLogRecorder(directory = logDir)

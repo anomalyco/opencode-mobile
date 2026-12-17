@@ -158,6 +158,7 @@ class VoiceSessionDelegatorServerVoiceTests {
 
     @Test fun fourRouteByDelegatorCombinationsConfigurePayloadAndDispatchDelegationsExhaustively() = runBlocking {
         val shared = preserveSettings()
+        shared.set(VoiceSharedKeys.voiceModelsByServer, mapOf(server.persistenceID to voiceModelsWithKeys))
         val at = 9_000L
         val now = Instant.ofEpochSecond(at)
 
@@ -544,6 +545,7 @@ class VoiceSessionDelegatorServerVoiceTests {
 
     @Test fun serverVoiceMoveOnToPhoneKeyPreservesOpenCodeSessionDelegatorExhaustively() = runBlocking {
         val shared = preserveSettings()
+        shared.set(VoiceSharedKeys.voiceModelsByServer, mapOf(server.persistenceID to voiceModelsWithKeys))
         val at = 9_800L
         val now = Instant.ofEpochSecond(at)
 
