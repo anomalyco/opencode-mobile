@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Oldindan ko‘rish</string>
     <string name="media_file_show_source_description">Manbani ko‘rsatish</string>
+    <string name="media_file_markdown_too_large">Manba ko‘rsatilmoqda — bu fayl oldindan ko‘rish uchun juda katta yoki murakkab</string>
     <string name="media_file_unwrap_lines_description">Qatorlarni bo\'lmaslik</string>
     <string name="media_file_wrap_lines_description">Qatorlarni bo\'lish</string>
     <string name="media_file_start_pip_description">Rasm ichida rasmni yoqish</string>

@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">ເປີດຮູບຖ່າຍເຕັມຈໍ</string>
     <string name="session_attachment_image_description">ຮູບພາບແນບ %1$d</string>
     <string name="session_attachment_video_description">ວິດີໂອແນບ %1$d</string>
+    <string name="session_attachment_video_file_description">ວິດີໂອແນບ %1$s</string>
+    <string name="session_attachment_open_video_label">ຫຼິ້ນວິດີໂອເຕັມຈໍ</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">ຄຳຕອບຂອງເຈົ້າເອງ</string>
     <string name="session_answer_own_type_label">ພິມ ຫຼື ເວົ້າຄຳຕອບຂອງເຈົ້າ</string>
@@ -164,9 +166,8 @@
     <string name="session_shell_load_earlier">ໂຫຼດກ່ອນໜ້າ</string>
     <string name="session_shell_output_unavailable_title">ບໍ່ມີຜົນລັບ</string>
     <string name="session_shell_output_unavailable_message">ເຊີບເວີບໍ່ມີຜົນລັບຂອງ shell ນີ້ແລ້ວ.</string>
-    <string name="session_shell_no_output_yet_title">ຍັງບໍ່ມີຜົນລັບ</string>
     <string name="session_shell_no_output_title">ບໍ່ມີຜົນລັບ</string>
-    <string name="session_shell_no_output_yet_message">ຜົນລັບຈະປາກົດຢູ່ນີ້ເມື່ອຄຳສັ່ງສົ່ງອອກມາ.</string>
+    <string name="session_shell_waiting_for_output">ກຳລັງລໍຖ້າຜົນລັບ…</string>
     <string name="session_shell_status_stopping">ກຳລັງຢຸດ…</string>
     <string name="session_shell_status_unavailable">ບໍ່ພ້ອມໃຊ້ງານ</string>
     <string name="session_shell_status_interrupted">ຂັດຂວາງ</string>

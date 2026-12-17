@@ -283,10 +283,20 @@ private fun Content(state: ShellOutputFeature.State, isFollowing: Boolean, jumpR
         state.output.isNotEmpty() -> ShellOutputTextView(state.output, state.startCursor, isFollowing, jumpRequest, onFollowingChanged)
         state.isUnavailable -> EmptyState(stringResource(R.string.session_shell_output_unavailable_title), stringResource(R.string.session_shell_output_unavailable_message))
         !state.isLoaded -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        else -> EmptyState(
-            if (state.isRunning) stringResource(R.string.session_shell_no_output_yet_title) else stringResource(R.string.session_shell_no_output_title),
-            if (state.isRunning) stringResource(R.string.session_shell_no_output_yet_message) else null,
-        )
+        state.isRunning -> Row(
+            Modifier.fillMaxSize().padding(horizontal = 16.dp).semantics(mergeDescendants = true) {},
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+            Text(
+                if (state.isStopping) stringResource(R.string.session_shell_status_stopping) else stringResource(R.string.session_shell_waiting_for_output),
+                style = OpenCodeTextStyles.subheadline,
+                color = OpenCodeTheme.colors.secondaryText,
+                textAlign = TextAlign.Center,
+            )
+        }
+        else -> EmptyState(stringResource(R.string.session_shell_no_output_title), null)
     }
 }
 

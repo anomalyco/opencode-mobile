@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Hiện bản xem trước</string>
     <string name="media_file_show_source_description">Hiện mã nguồn</string>
+    <string name="media_file_markdown_too_large">Đang hiện mã nguồn — tệp này quá lớn hoặc phức tạp để xem trước</string>
     <string name="media_file_unwrap_lines_description">Không tự động xuống dòng</string>
     <string name="media_file_wrap_lines_description">Tự động xuống dòng</string>
     <string name="media_file_start_pip_description">Bật chế độ hình trong hình</string>

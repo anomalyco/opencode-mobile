@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">写真を全画面で開く</string>
     <string name="session_attachment_image_description">添付画像%1$d</string>
     <string name="session_attachment_video_description">添付動画%1$d</string>
+    <string name="session_attachment_video_file_description">添付動画 %1$s</string>
+    <string name="session_attachment_open_video_label">動画を全画面で再生</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">自分の言葉での回答</string>
     <string name="session_answer_own_type_label">自分の回答を入力または音声入力</string>
@@ -164,9 +166,8 @@
     <string name="session_shell_load_earlier">以前の出力を読み込む</string>
     <string name="session_shell_output_unavailable_title">出力を取得できません</string>
     <string name="session_shell_output_unavailable_message">このシェルの出力はサーバーに残っていません。</string>
-    <string name="session_shell_no_output_yet_title">まだ出力がありません</string>
     <string name="session_shell_no_output_title">出力がありません</string>
-    <string name="session_shell_no_output_yet_message">コマンドの出力がここに順次表示されます。</string>
+    <string name="session_shell_waiting_for_output">出力を待っています…</string>
     <string name="session_shell_status_stopping">停止中…</string>
     <string name="session_shell_status_unavailable">利用できません</string>
     <string name="session_shell_status_interrupted">中断</string>

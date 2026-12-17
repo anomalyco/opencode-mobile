@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Abrir la foto a pantalla completa</string>
     <string name="session_attachment_image_description">Imagen adjunta %1$d</string>
     <string name="session_attachment_video_description">Vídeo adjunto %1$d</string>
+    <string name="session_attachment_video_file_description">Vídeo adjunto %1$s</string>
+    <string name="session_attachment_open_video_label">Reproducir el vídeo a pantalla completa</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Tu propia respuesta</string>
     <string name="session_answer_own_type_label">Escribe o dicta tu propia respuesta</string>
@@ -168,9 +170,8 @@
     <string name="session_shell_load_earlier">Cargar salida anterior</string>
     <string name="session_shell_output_unavailable_title">Salida no disponible</string>
     <string name="session_shell_output_unavailable_message">El servidor ya no tiene la salida de este shell.</string>
-    <string name="session_shell_no_output_yet_title">Aún no hay salida</string>
     <string name="session_shell_no_output_title">Sin salida</string>
-    <string name="session_shell_no_output_yet_message">La salida aparece aquí a medida que el comando la genera.</string>
+    <string name="session_shell_waiting_for_output">Esperando salida…</string>
     <string name="session_shell_status_stopping">Deteniendo…</string>
     <string name="session_shell_status_unavailable">No disponible</string>
     <string name="session_shell_status_interrupted">Interrumpido</string>

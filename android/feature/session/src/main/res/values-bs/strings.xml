@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Otvori fotografiju preko cijelog ekrana</string>
     <string name="session_attachment_image_description">Priložena slika %1$d</string>
     <string name="session_attachment_video_description">Priloženi video %1$d</string>
+    <string name="session_attachment_video_file_description">Priloženi video %1$s</string>
+    <string name="session_attachment_open_video_label">Reproduciraj video preko cijelog ekrana</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Tvoj vlastiti odgovor</string>
     <string name="session_answer_own_type_label">Upiši ili izdiktiraj svoj odgovor</string>
@@ -168,9 +170,8 @@
     <string name="session_shell_load_earlier">Učitaj ranije</string>
     <string name="session_shell_output_unavailable_title">Izlaz nije dostupan</string>
     <string name="session_shell_output_unavailable_message">Server više nema izlaz ove ljuske.</string>
-    <string name="session_shell_no_output_yet_title">Još nema izlaza</string>
     <string name="session_shell_no_output_title">Nema izlaza</string>
-    <string name="session_shell_no_output_yet_message">Izlaz se prikazuje ovdje dok ga komanda ispisuje.</string>
+    <string name="session_shell_waiting_for_output">Čekanje na izlaz…</string>
     <string name="session_shell_status_stopping">Zaustavljanje…</string>
     <string name="session_shell_status_unavailable">Nedostupno</string>
     <string name="session_shell_status_interrupted">Prekinuto</string>

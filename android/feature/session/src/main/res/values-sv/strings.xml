@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Öppna fotot i helskärm</string>
     <string name="session_attachment_image_description">Bildbilaga %1$d</string>
     <string name="session_attachment_video_description">Videobilaga %1$d</string>
+    <string name="session_attachment_video_file_description">Videobilaga %1$s</string>
+    <string name="session_attachment_open_video_label">Spela upp videon i helskärm</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Ditt eget svar</string>
     <string name="session_answer_own_type_label">Skriv eller diktera ditt eget svar</string>
@@ -166,9 +168,8 @@
     <string name="session_shell_load_earlier">Ladda tidigare</string>
     <string name="session_shell_output_unavailable_title">Utdata saknas</string>
     <string name="session_shell_output_unavailable_message">Servern har inte längre kvar skalets utdata.</string>
-    <string name="session_shell_no_output_yet_title">Inga utdata än</string>
     <string name="session_shell_no_output_title">Inga utdata</string>
-    <string name="session_shell_no_output_yet_message">Utdata visas här när kommandot skriver dem.</string>
+    <string name="session_shell_waiting_for_output">Väntar på utdata…</string>
     <string name="session_shell_status_stopping">Stoppar…</string>
     <string name="session_shell_status_unavailable">Inte tillgänglig</string>
     <string name="session_shell_status_interrupted">Avbruten</string>

@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Άνοιγμα φωτογραφίας σε πλήρη οθόνη</string>
     <string name="session_attachment_image_description">Συνημμένη εικόνα %1$d</string>
     <string name="session_attachment_video_description">Συνημμένο βίντεο %1$d</string>
+    <string name="session_attachment_video_file_description">Συνημμένο βίντεο %1$s</string>
+    <string name="session_attachment_open_video_label">Αναπαραγωγή βίντεο σε πλήρη οθόνη</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Η δική σας απάντηση</string>
     <string name="session_answer_own_type_label">Γράψτε ή υπαγορεύστε τη δική σας απάντηση</string>
@@ -166,9 +168,8 @@
     <string name="session_shell_load_earlier">Φόρτωση προηγούμενων</string>
     <string name="session_shell_output_unavailable_title">Η έξοδος δεν είναι διαθέσιμη</string>
     <string name="session_shell_output_unavailable_message">Ο διακομιστής δεν έχει πλέον την έξοδο αυτού του κελύφους.</string>
-    <string name="session_shell_no_output_yet_title">Δεν υπάρχει έξοδος ακόμη</string>
     <string name="session_shell_no_output_title">Δεν υπάρχει έξοδος</string>
-    <string name="session_shell_no_output_yet_message">Η έξοδος εμφανίζεται εδώ καθώς την παράγει η εντολή.</string>
+    <string name="session_shell_waiting_for_output">Αναμονή για έξοδο…</string>
     <string name="session_shell_status_stopping">Γίνεται διακοπή…</string>
     <string name="session_shell_status_unavailable">Μη διαθέσιμο</string>
     <string name="session_shell_status_interrupted">Διακοπή</string>

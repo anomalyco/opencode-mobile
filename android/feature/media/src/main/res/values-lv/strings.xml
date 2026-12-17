@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Rādīt priekšskatījumu</string>
     <string name="media_file_show_source_description">Rādīt pirmkodu</string>
+    <string name="media_file_markdown_too_large">Tiek rādīts pirmkods — šis fails ir pārāk liels vai sarežģīts priekšskatījumam</string>
     <string name="media_file_unwrap_lines_description">Nelauzt rindas</string>
     <string name="media_file_wrap_lines_description">Lauzt rindas</string>
     <string name="media_file_start_pip_description">Ieslēgt attēlu attēlā</string>

@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Foto im Vollbild öffnen</string>
     <string name="session_attachment_image_description">Bildanhang %1$d</string>
     <string name="session_attachment_video_description">Videoanhang %1$d</string>
+    <string name="session_attachment_video_file_description">Videoanhang %1$s</string>
+    <string name="session_attachment_open_video_label">Video im Vollbild abspielen</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Deine eigene Antwort</string>
     <string name="session_answer_own_type_label">Eigene Antwort eingeben oder diktieren</string>
@@ -166,9 +168,8 @@
     <string name="session_shell_load_earlier">Frühere Ausgabe laden</string>
     <string name="session_shell_output_unavailable_title">Ausgabe nicht verfügbar</string>
     <string name="session_shell_output_unavailable_message">Die Ausgabe dieser Shell ist auf dem Server nicht mehr verfügbar.</string>
-    <string name="session_shell_no_output_yet_title">Noch keine Ausgabe</string>
     <string name="session_shell_no_output_title">Keine Ausgabe</string>
-    <string name="session_shell_no_output_yet_message">Die Ausgabe erscheint hier, sobald der Befehl sie erzeugt.</string>
+    <string name="session_shell_waiting_for_output">Warten auf Ausgabe…</string>
     <string name="session_shell_status_stopping">Wird gestoppt…</string>
     <string name="session_shell_status_unavailable">Nicht verfügbar</string>
     <string name="session_shell_status_interrupted">Unterbrochen</string>

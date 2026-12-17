@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Открыть фото на весь экран</string>
     <string name="session_attachment_image_description">Вложенное изображение %1$d</string>
     <string name="session_attachment_video_description">Вложенное видео %1$d</string>
+    <string name="session_attachment_video_file_description">Вложенное видео %1$s</string>
+    <string name="session_attachment_open_video_label">Воспроизвести видео на весь экран</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Свой ответ</string>
     <string name="session_answer_own_type_label">Введите или продиктуйте свой ответ</string>
@@ -170,9 +172,8 @@
     <string name="session_shell_load_earlier">Загрузить предыдущий вывод</string>
     <string name="session_shell_output_unavailable_title">Вывод недоступен</string>
     <string name="session_shell_output_unavailable_message">На сервере больше нет вывода этой оболочки.</string>
-    <string name="session_shell_no_output_yet_title">Вывода пока нет</string>
     <string name="session_shell_no_output_title">Нет вывода</string>
-    <string name="session_shell_no_output_yet_message">Вывод команды появляется здесь по мере выполнения.</string>
+    <string name="session_shell_waiting_for_output">Ожидание вывода…</string>
     <string name="session_shell_status_stopping">Остановка…</string>
     <string name="session_shell_status_unavailable">Недоступно</string>
     <string name="session_shell_status_interrupted">Прервано</string>

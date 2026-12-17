@@ -79,7 +79,8 @@ class AgentFileViewerModel(
          */
         class QuickLook(val file: File, val pdf: AgentPdfDocument?) : Content
 
-        class Text(val document: AgentTextDocument) : Content
+        /** [previewTooLarge]: a Markdown file over [markdownPreviewFits]'s budget, shown as source. */
+        class Text(val document: AgentTextDocument, val previewTooLarge: Boolean = false) : Content
 
         /**
          * Rendered like a reply, with the source a toggle away. The Markdown renderer lives in
@@ -342,7 +343,7 @@ class AgentFileViewerModel(
             AgentFileReference.Kind.Text -> {
                 val name = reference.name
                 val line = reference.line
-                val isMarkdown = AttachmentFileType.fileExtension(name) in AgentTextDocument.markdownExtensions && line == null
+                val isMarkdown = AttachmentFileType.fileExtension(name) in AgentTextDocument.markdownExtensions
                 val content = loadTextContent(file, name, line, isMarkdown)
                 phase = Phase.Ready(content ?: quickLook(file), file)
             }
@@ -437,9 +438,58 @@ class AgentFileViewerModel(
             withContext(Dispatchers.Default) {
                 val source = AgentFileLoader.readText(file) ?: return@withContext null
                 val document = AgentTextDocument.of(source, fileName, focusLine)
-                val renderMarkdown = isMarkdown && !document.usesLazyTextView
-                if (renderMarkdown) Content.Markdown(source, document) else Content.Text(document)
+                if (!isMarkdown) return@withContext Content.Text(document)
+                if (markdownPreviewFits(source)) Content.Markdown(source, document) else Content.Text(document, previewTooLarge = true)
             }
+
+        /**
+         * Whether a Markdown file is small and plain enough to preview: the preview lays out block
+         * by block, but each table and paragraph lays out whole. Counts bytes, lines, line length,
+         * table cells (pipes) and backticks without parsing.
+         */
+        internal fun markdownPreviewFits(source: String): Boolean {
+            val bytes = source.encodeToByteArray()
+            if (bytes.size > MARKDOWN_PREVIEW_MAX_BYTES) return false
+            var lines = 1
+            var lineBytes = 0
+            var pipes = 0
+            var cells = 0
+            var tableCells = 0
+            var ticks = 0
+            for (byte in bytes) {
+                if (byte == NEWLINE) {
+                    lines += 1
+                    if (lines > MARKDOWN_PREVIEW_MAX_LINES) return false
+                    // A line without a pipe ends the table.
+                    if (pipes == 0) tableCells = 0
+                    lineBytes = 0
+                    pipes = 0
+                    continue
+                }
+                lineBytes += 1
+                if (lineBytes > AgentTextDocument.maxParagraphBytes) return false
+                if (byte == PIPE) {
+                    val added = if (pipes == 0) 2 else 1
+                    cells += added
+                    tableCells += added
+                    pipes += 1
+                    if (cells > MARKDOWN_PREVIEW_MAX_CELLS || tableCells > MARKDOWN_PREVIEW_MAX_TABLE_CELLS || pipes >= MARKDOWN_PREVIEW_MAX_COLUMNS) return false
+                } else if (byte == BACKTICK) {
+                    ticks += 1
+                    if (ticks > MARKDOWN_PREVIEW_MAX_CELLS) return false
+                }
+            }
+            return true
+        }
+
+        private const val MARKDOWN_PREVIEW_MAX_BYTES = 768 * 1024
+        private const val MARKDOWN_PREVIEW_MAX_LINES = 4_096
+        private const val MARKDOWN_PREVIEW_MAX_CELLS = 12_288
+        private const val MARKDOWN_PREVIEW_MAX_TABLE_CELLS = 2_000
+        private const val MARKDOWN_PREVIEW_MAX_COLUMNS = 32
+        private const val NEWLINE: Byte = 0x0A
+        private const val PIPE: Byte = 0x7C
+        private const val BACKTICK: Byte = 0x60
 
         /** NSString `deletingLastPathComponent`. */
         internal fun deletingLastPathComponent(path: String): String {

@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Pokaż podgląd</string>
     <string name="media_file_show_source_description">Pokaż źródło</string>
+    <string name="media_file_markdown_too_large">Wyświetlono źródło – ten plik jest za duży lub zbyt złożony do podglądu</string>
     <string name="media_file_unwrap_lines_description">Nie zawijaj wierszy</string>
     <string name="media_file_wrap_lines_description">Zawijaj wiersze</string>
     <string name="media_file_start_pip_description">Włącz obraz w obrazie</string>

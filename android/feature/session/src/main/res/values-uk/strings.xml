@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Відкрити фото на весь екран</string>
     <string name="session_attachment_image_description">Вкладене зображення %1$d</string>
     <string name="session_attachment_video_description">Вкладене відео %1$d</string>
+    <string name="session_attachment_video_file_description">Вкладене відео %1$s</string>
+    <string name="session_attachment_open_video_label">Відтворити відео на весь екран</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Ваша власна відповідь</string>
     <string name="session_answer_own_type_label">Введіть або продиктуйте власну відповідь</string>
@@ -170,9 +172,8 @@
     <string name="session_shell_load_earlier">Завантажити попередній вивід</string>
     <string name="session_shell_output_unavailable_title">Вивід недоступний</string>
     <string name="session_shell_output_unavailable_message">На сервері більше немає виводу цієї команди.</string>
-    <string name="session_shell_no_output_yet_title">Виводу ще немає</string>
     <string name="session_shell_no_output_title">Немає виводу</string>
-    <string name="session_shell_no_output_yet_message">Вивід з’являтиметься тут під час виконання команди.</string>
+    <string name="session_shell_waiting_for_output">Очікування виводу…</string>
     <string name="session_shell_status_stopping">Зупинення…</string>
     <string name="session_shell_status_unavailable">Недоступно</string>
     <string name="session_shell_status_interrupted">Перервано</string>
