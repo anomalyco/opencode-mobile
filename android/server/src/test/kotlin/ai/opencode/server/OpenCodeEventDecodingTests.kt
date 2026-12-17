@@ -244,6 +244,39 @@ class OpenCodeEventDecodingTests {
     }
 
     @Test
+    fun toolOutputAndMetadataAreBoundedByTotalSize() {
+        val output = OpenCodeToolBounds.output(List(5) { "x".repeat(8_000) })
+        assertTrue(output.sumOf { it.toByteArray().size } < 21_000)
+        assertTrue(output.last().endsWith("… output truncated"))
+        assertEquals(33, OpenCodeToolBounds.output(List(40) { "line" }).size)
+
+        val huge = OpenCodeJSONValue.Str("a".repeat(19_000))
+        fun nested(depth: Int): OpenCodeJSONValue =
+            if (depth == 0) OpenCodeJSONValue.Str("leaf") else OpenCodeJSONValue.Object(mapOf("l$depth" to nested(depth - 1)))
+        val metadata = OpenCodeToolBounds.metadata(
+            mapOf(
+                "answers" to OpenCodeJSONValue.Array(List(4) { OpenCodeJSONValue.Str("r".repeat(15_000)) }),
+                "a_blob" to huge,
+                "b_blob" to huge,
+                "sessionID" to OpenCodeJSONValue.Str("ses_keep"),
+                "title" to OpenCodeJSONValue.Str("kept title"),
+                "exit" to OpenCodeJSONValue.Number(0.0),
+                "deep" to nested(5),
+            ),
+        )
+        assertEquals(OpenCodeJSONValue.Str("ses_keep"), metadata["sessionID"])
+        assertEquals(OpenCodeJSONValue.Str("kept title"), metadata["title"])
+        assertEquals(OpenCodeJSONValue.Number(0.0), metadata["exit"])
+        assertEquals(3, (metadata["answers"] as OpenCodeJSONValue.Array).values.size)
+        assertNull(metadata["a_blob"])
+        assertTrue(metadata.values.sumOf { it.compactText.toByteArray().size } < 34_000)
+
+        fun obj(key: String, value: OpenCodeJSONValue) = OpenCodeJSONValue.Object(mapOf(key to value))
+        val cut = obj("l5", obj("l4", obj("l3", obj("l2", OpenCodeJSONValue.Str("… output truncated")))))
+        assertEquals(cut, OpenCodeToolBounds.metadata(mapOf("deep" to nested(5)))["deep"])
+    }
+
+    @Test
     fun aCodeModeScriptShowsItsCallsMCPApps() {
         val content = OpenCodeJSONValue.Array(List(150) { OpenCodeJSONValue.Number(it.toDouble()) })
         val app = OpenCodeJSONValue.Object(
