@@ -26,6 +26,7 @@
     <string name="app_error_phase">ขั้นตอน: %1$s</string>
     <string name="app_error_server">เซิร์ฟเวอร์: %1$s</string>
     <string name="app_error_attempt">ครั้งที่: %1$d</string>
+    <string name="app_error_technical_details">รายละเอียดทางเทคนิค</string>
     <string name="app_error_copy_report">คัดลอกรายงานข้อผิดพลาด</string>
 
     <!-- New Server / Edit Server sheet -->

@@ -314,4 +314,15 @@
     <string name="settings_pairing_point_camera">តម្រង់កាមេរ៉ាទៅកូដ QR</string>
     <string name="settings_pairing_paste_link">បិទភ្ជាប់តំណផ្គូផ្គង</string>
     <string name="settings_pairing_computer_hint">នៅលើកុំព្យូទ័រ បើកការកំណត់ → កំពុងផ្គូផ្គង របស់ OpenCode ឬដំណើរការ %1$s ក្នុងស្ថានីយ។</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">ការវិនិច្ឆ័យការតភ្ជាប់</string>
+    <string name="settings_diagnosis_footer">ពិនិត្យបណ្តាញ, DNS និងច្រករបស់%1$sនេះ ដើម្បីរកមើលអ្វីដែលកំពុងរារាំងការតភ្ជាប់។</string>
+    <string name="settings_diagnosis_test_connection">សាកល្បងការតភ្ជាប់</string>
+    <string name="settings_diagnosis_testing">កំពុងសាកល្បងការតភ្ជាប់…</string>
+    <string name="settings_diagnosis_test_again">សាកល្បងម្តងទៀត</string>
+    <string name="settings_diagnosis_scan_new_code">ស្កេនកូដ QR ថ្មី</string>
+    <string name="settings_diagnosis_retry">ព្យាយាមតភ្ជាប់ម្តងទៀត</string>
+    <string name="settings_diagnosis_check_passed">បានឆ្លងកាត់</string>
+    <string name="settings_diagnosis_check_warning">ការព្រមាន</string>
+    <string name="settings_diagnosis_check_failed">បរាជ័យ</string>
 </resources>

@@ -314,4 +314,15 @@
     <string name="settings_pairing_point_camera">ເລັງກ້ອງໄປທີ່ QR code</string>
     <string name="settings_pairing_paste_link">ວາງລິ້ງຈັບຄູ່</string>
     <string name="settings_pairing_computer_hint">ໃນຄອມພິວເຕີ ເປີດການຕັ້ງຄ່າຂອງ OpenCode → ການຈັບຄູ່ ຫຼື ແລ່ນ %1$s ໃນສະຖານີ.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">ການວິນິດໄສການເຊື່ອມຕໍ່</string>
+    <string name="settings_diagnosis_footer">ກວດສອບເຄືອຂ່າຍ, DNS ແລະພອດຂອງ%1$sນີ້ ເພື່ອຊອກຫາສິ່ງທີ່ຂັດຂວາງການເຊື່ອມຕໍ່.</string>
+    <string name="settings_diagnosis_test_connection">ທົດສອບການເຊື່ອມຕໍ່</string>
+    <string name="settings_diagnosis_testing">ກຳລັງທົດສອບການເຊື່ອມຕໍ່…</string>
+    <string name="settings_diagnosis_test_again">ທົດສອບອີກຄັ້ງ</string>
+    <string name="settings_diagnosis_scan_new_code">ສະແກນລະຫັດ QR ໃໝ່</string>
+    <string name="settings_diagnosis_retry">ລອງເຊື່ອມຕໍ່ໃໝ່</string>
+    <string name="settings_diagnosis_check_passed">ຜ່ານ</string>
+    <string name="settings_diagnosis_check_warning">ຄຳເຕືອນ</string>
+    <string name="settings_diagnosis_check_failed">ລົ້ມເຫລວ</string>
 </resources>

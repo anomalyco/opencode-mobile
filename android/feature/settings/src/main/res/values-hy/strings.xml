@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">Տեսախցիկն ուղղեք դեպի QR կոդը</string>
     <string name="settings_pairing_paste_link">Տեղադրել զուգակցման հղումը</string>
     <string name="settings_pairing_computer_hint">Համակարգչում բացեք OpenCode-ի Կարգավորումներ → Զուգակցում բաժինը կամ տերմինալում գործարկեք %1$s։</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Միացման ախտորոշում</string>
+    <string name="settings_diagnosis_footer">Ստուգում է այս %1$sի ցանցը, DNS-ը և պորտը՝ պարզելու, թե ինչն է խանգարում միացմանը։</string>
+    <string name="settings_diagnosis_test_connection">Ստուգել միացումը</string>
+    <string name="settings_diagnosis_testing">Միացումը ստուգվում է…</string>
+    <string name="settings_diagnosis_test_again">Կրկին ստուգել</string>
+    <string name="settings_diagnosis_scan_new_code">Սկանավորել նոր QR կոդ</string>
+    <string name="settings_diagnosis_retry">Կրկին փորձել միանալ</string>
+    <string name="settings_diagnosis_check_passed">Անցել է</string>
+    <string name="settings_diagnosis_check_warning">Զգուշացում</string>
+    <string name="settings_diagnosis_check_failed">Չհաջողվեց</string>
 </resources>

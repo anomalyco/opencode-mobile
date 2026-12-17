@@ -26,6 +26,7 @@
     <string name="app_error_phase">අදියර: %1$s</string>
     <string name="app_error_server">සේවාදායකය: %1$s</string>
     <string name="app_error_attempt">උත්සාහය: %1$d</string>
+    <string name="app_error_technical_details">තාක්ෂණික විස්තර</string>
     <string name="app_error_copy_report">දෝෂ වාර්තාව පිටපත් කරන්න</string>
 
     <!-- New Server / Edit Server sheet -->

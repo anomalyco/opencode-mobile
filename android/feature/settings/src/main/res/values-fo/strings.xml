@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">Vend myndatólinum móti QR-kotuni</string>
     <string name="settings_pairing_paste_link">Set paringarleinkju inn</string>
     <string name="settings_pairing_computer_hint">Opna innstillingarnar í OpenCode → Paring á telduni, ella koyr %1$s í eini farstøð.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Sambandsgreining</string>
+    <string name="settings_diagnosis_footer">Kannar netverk, DNS og portur hjá %1$s fyri at finna út av, hvat forðar fyri sambandinum.</string>
+    <string name="settings_diagnosis_test_connection">Kanna samband</string>
+    <string name="settings_diagnosis_testing">Kannar samband…</string>
+    <string name="settings_diagnosis_test_again">Koyr kanning aftur</string>
+    <string name="settings_diagnosis_scan_new_code">Skanna nýggja QR-kotu</string>
+    <string name="settings_diagnosis_retry">Royn samband aftur</string>
+    <string name="settings_diagnosis_check_passed">Eydnaðist</string>
+    <string name="settings_diagnosis_check_warning">Ávaring</string>
+    <string name="settings_diagnosis_check_failed">Mistókst</string>
 </resources>

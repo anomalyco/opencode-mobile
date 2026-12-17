@@ -26,6 +26,7 @@
     <string name="app_error_phase">Fas: %1$s</string>
     <string name="app_error_server">Server: %1$s</string>
     <string name="app_error_attempt">Försök: %1$d</string>
+    <string name="app_error_technical_details">Tekniska detaljer</string>
     <string name="app_error_copy_report">Kopiera felrapport</string>
 
     <!-- New Server / Edit Server sheet -->

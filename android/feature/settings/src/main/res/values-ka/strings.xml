@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">მიმართეთ კამერა QR კოდისკენ</string>
     <string name="settings_pairing_paste_link">დაწყვილების ბმულის ჩასმა</string>
     <string name="settings_pairing_computer_hint">კომპიუტერზე გახსენით OpenCode-ის პარამეტრები → დაწყვილება, ან ტერმინალში გაუშვით %1$s.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">კავშირის დიაგნოსტიკა</string>
+    <string name="settings_diagnosis_footer">ამოწმებს ამ %1$sს ქსელს, DNS-სა და პორტს, რათა გაარკვიოს, რა უშლის ხელს კავშირს.</string>
+    <string name="settings_diagnosis_test_connection">კავშირის შემოწმება</string>
+    <string name="settings_diagnosis_testing">კავშირი მოწმდება…</string>
+    <string name="settings_diagnosis_test_again">ხელახლა შემოწმება</string>
+    <string name="settings_diagnosis_scan_new_code">ახალი QR კოდის სკანირება</string>
+    <string name="settings_diagnosis_retry">ხელახლა დაკავშირება</string>
+    <string name="settings_diagnosis_check_passed">წარმატებულია</string>
+    <string name="settings_diagnosis_check_warning">გაფრთხილება</string>
+    <string name="settings_diagnosis_check_failed">ვერ შედგა</string>
 </resources>

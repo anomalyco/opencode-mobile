@@ -314,4 +314,15 @@
     <string name="settings_pairing_point_camera">པར་ཆས་ QR གསང་གྲངས་ལུ་གཏད།</string>
     <string name="settings_pairing_paste_link">ཆ་སྒྲིག་འབྲེལ་མཐུད་སྦྱར།</string>
     <string name="settings_pairing_computer_hint">ཁྱོད་ཀྱི་གློག་རིག་གུ་ OpenCode གི་སྒྲིག་སྟངས་ → ཆ་སྒྲིག་ ཁ་ཕྱེ། ཡང་ན་ ཊར་མི་ནཱལ་ནང་ %1$s གཡོག་བཀོལ།</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">མཐུད་ལམ་བརྟག་དཔྱད།</string>
+    <string name="settings_diagnosis_footer">མཐུད་ལམ་ག་ཅི་གིས་བཀག་དོ་ག་འཚོལ་ནིའི་དོན་ལུ་ %1$s འདིའི་ཡོངས་འབྲེལ་དང་ DNS དེ་ལས་ པོརཊ་ཞིབ་དཔྱད་འབདཝ་ཨིན།</string>
+    <string name="settings_diagnosis_test_connection">མཐུད་ལམ་ཚོད་ལྟ་འབད།</string>
+    <string name="settings_diagnosis_testing">མཐུད་ལམ་ཚོད་ལྟ་འབད་དོ…</string>
+    <string name="settings_diagnosis_test_again">ཚོད་ལྟ་ལོག་འབད།</string>
+    <string name="settings_diagnosis_scan_new_code">QR ཨང་རྟགས་གསརཔ་པར་བཤུས།</string>
+    <string name="settings_diagnosis_retry">མཐུད་ལམ་བསྐྱར་དུ་ཚོད་ལྟ་འབད།</string>
+    <string name="settings_diagnosis_check_passed">མཐར་འཁྱོལ་བ</string>
+    <string name="settings_diagnosis_check_warning">ཉེན་བརྡ</string>
+    <string name="settings_diagnosis_check_failed">མཐར་མ་འཁྱོལ་བ</string>
 </resources>

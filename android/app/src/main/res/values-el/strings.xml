@@ -26,6 +26,7 @@
     <string name="app_error_phase">Στάδιο: %1$s</string>
     <string name="app_error_server">Διακομιστής: %1$s</string>
     <string name="app_error_attempt">Προσπάθεια: %1$d</string>
+    <string name="app_error_technical_details">Τεχνικές λεπτομέρειες</string>
     <string name="app_error_copy_report">Αντιγραφή αναφοράς σφάλματος</string>
 
     <!-- New Server / Edit Server sheet -->

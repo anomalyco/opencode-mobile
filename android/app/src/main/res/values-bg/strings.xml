@@ -26,6 +26,7 @@
     <string name="app_error_phase">Етап: %1$s</string>
     <string name="app_error_server">Сървър: %1$s</string>
     <string name="app_error_attempt">Опит: %1$d</string>
+    <string name="app_error_technical_details">Технически подробности</string>
     <string name="app_error_copy_report">Копиране на доклада за грешката</string>
 
     <!-- New Server / Edit Server sheet -->

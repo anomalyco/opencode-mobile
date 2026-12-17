@@ -324,4 +324,15 @@
     <string name="settings_pairing_point_camera">Usmjerite kameru prema QR kodu</string>
     <string name="settings_pairing_paste_link">Zalijepi vezu za uparivanje</string>
     <string name="settings_pairing_computer_hint">Na računalu otvorite OpenCode → Postavke → Uparivanje ili pokrenite %1$s u terminalu.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Dijagnostika veze</string>
+    <string name="settings_diagnosis_footer">Provjerava mrežu, DNS i port za ovaj %1$s kako bi se otkrilo što sprječava povezivanje.</string>
+    <string name="settings_diagnosis_test_connection">Testiraj vezu</string>
+    <string name="settings_diagnosis_testing">Testiranje veze…</string>
+    <string name="settings_diagnosis_test_again">Pokreni test ponovno</string>
+    <string name="settings_diagnosis_scan_new_code">Skeniraj novi QR kod</string>
+    <string name="settings_diagnosis_retry">Ponovi povezivanje</string>
+    <string name="settings_diagnosis_check_passed">Uspješno</string>
+    <string name="settings_diagnosis_check_warning">Upozorenje</string>
+    <string name="settings_diagnosis_check_failed">Neuspješno</string>
 </resources>

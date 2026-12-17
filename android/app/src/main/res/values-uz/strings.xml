@@ -26,6 +26,7 @@
     <string name="app_error_phase">Bosqich: %1$s</string>
     <string name="app_error_server">Server: %1$s</string>
     <string name="app_error_attempt">Urinish: %1$d</string>
+    <string name="app_error_technical_details">Texnik tafsilotlar</string>
     <string name="app_error_copy_report">Xato hisobotini nusxalash</string>
 
     <!-- New Server / Edit Server sheet -->

@@ -314,4 +314,15 @@
     <string name="settings_pairing_point_camera">Hướng camera vào mã QR</string>
     <string name="settings_pairing_paste_link">Dán liên kết ghép cặp</string>
     <string name="settings_pairing_computer_hint">Trên máy tính, mở Cài đặt → Ghép cặp trong OpenCode, hoặc chạy %1$s trong terminal.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Chẩn đoán kết nối</string>
+    <string name="settings_diagnosis_footer">Kiểm tra mạng, DNS và cổng của %1$s này để tìm nguyên nhân cản trở kết nối.</string>
+    <string name="settings_diagnosis_test_connection">Kiểm tra kết nối</string>
+    <string name="settings_diagnosis_testing">Đang kiểm tra kết nối…</string>
+    <string name="settings_diagnosis_test_again">Kiểm tra lại</string>
+    <string name="settings_diagnosis_scan_new_code">Quét mã QR mới</string>
+    <string name="settings_diagnosis_retry">Thử kết nối lại</string>
+    <string name="settings_diagnosis_check_passed">Đạt</string>
+    <string name="settings_diagnosis_check_warning">Cảnh báo</string>
+    <string name="settings_diagnosis_check_failed">Thất bại</string>
 </resources>

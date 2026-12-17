@@ -314,4 +314,15 @@
     <string name="settings_pairing_point_camera">카메라로 QR 코드를 비추세요</string>
     <string name="settings_pairing_paste_link">페어링 링크 붙여넣기</string>
     <string name="settings_pairing_computer_hint">컴퓨터에서 OpenCode의 설정 → 페어링을 열거나 터미널에서 %1$s 명령을 실행하세요.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">연결 진단</string>
+    <string name="settings_diagnosis_footer">이 %1$s의 네트워크, DNS, 포트를 확인해 연결을 막는 원인을 찾아요.</string>
+    <string name="settings_diagnosis_test_connection">연결 테스트</string>
+    <string name="settings_diagnosis_testing">연결 테스트 중…</string>
+    <string name="settings_diagnosis_test_again">다시 테스트</string>
+    <string name="settings_diagnosis_scan_new_code">새 QR 코드 스캔</string>
+    <string name="settings_diagnosis_retry">연결 다시 시도</string>
+    <string name="settings_diagnosis_check_passed">통과</string>
+    <string name="settings_diagnosis_check_warning">경고</string>
+    <string name="settings_diagnosis_check_failed">실패</string>
 </resources>

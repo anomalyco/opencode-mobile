@@ -26,6 +26,7 @@
     <string name="app_error_phase">Aşama: %1$s</string>
     <string name="app_error_server">Sunucu: %1$s</string>
     <string name="app_error_attempt">Deneme: %1$d</string>
+    <string name="app_error_technical_details">Teknik ayrıntılar</string>
     <string name="app_error_copy_report">Hata raporunu kopyala</string>
 
     <!-- New Server / Edit Server sheet -->

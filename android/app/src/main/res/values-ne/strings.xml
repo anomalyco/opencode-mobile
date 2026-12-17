@@ -26,6 +26,7 @@
     <string name="app_error_phase">चरण: %1$s</string>
     <string name="app_error_server">सर्भर: %1$s</string>
     <string name="app_error_attempt">प्रयास: %1$d</string>
+    <string name="app_error_technical_details">प्राविधिक विवरण</string>
     <string name="app_error_copy_report">त्रुटि रिपोर्ट प्रतिलिपि गर्नुहोस्</string>
 
     <!-- New Server / Edit Server sheet -->

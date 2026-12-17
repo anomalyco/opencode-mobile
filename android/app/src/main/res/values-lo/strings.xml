@@ -26,6 +26,7 @@
     <string name="app_error_phase">ຂັ້ນຕອນ: %1$s</string>
     <string name="app_error_server">ເຊີບເວີ: %1$s</string>
     <string name="app_error_attempt">ຄັ້ງທີ່ລອງ: %1$d</string>
+    <string name="app_error_technical_details">ລາຍລະອຽດທາງເຕັກນິກ</string>
     <string name="app_error_copy_report">ສຳເນົາລາຍງານຄວາມຜິດພາດ</string>
 
     <!-- New Server / Edit Server sheet -->

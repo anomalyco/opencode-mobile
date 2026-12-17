@@ -26,6 +26,7 @@
     <string name="app_error_phase">ეტაპი: %1$s</string>
     <string name="app_error_server">სერვერი: %1$s</string>
     <string name="app_error_attempt">მცდელობა: %1$d</string>
+    <string name="app_error_technical_details">ტექნიკური დეტალები</string>
     <string name="app_error_copy_report">შეცდომის ანგარიშის კოპირება</string>
 
     <!-- New Server / Edit Server sheet -->

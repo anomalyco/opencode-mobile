@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">Drejto kamerën nga kodi QR</string>
     <string name="settings_pairing_paste_link">Ngjit lidhjen e çiftimit</string>
     <string name="settings_pairing_computer_hint">Në kompjuterin tënd, hap Cilësimet → Çiftimi në OpenCode, ose ekzekuto %1$s në një terminal.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Diagnostika e lidhjes</string>
+    <string name="settings_diagnosis_footer">Kontrollon rrjetin, DNS-në dhe portën për këtë %1$s për të gjetur çfarë po e pengon lidhjen.</string>
+    <string name="settings_diagnosis_test_connection">Testo lidhjen</string>
+    <string name="settings_diagnosis_testing">Po testohet lidhja…</string>
+    <string name="settings_diagnosis_test_again">Testo sërish</string>
+    <string name="settings_diagnosis_scan_new_code">Skano një kod të ri QR</string>
+    <string name="settings_diagnosis_retry">Provo sërish lidhjen</string>
+    <string name="settings_diagnosis_check_passed">Kaloi</string>
+    <string name="settings_diagnosis_check_warning">Paralajmërim</string>
+    <string name="settings_diagnosis_check_failed">Dështoi</string>
 </resources>

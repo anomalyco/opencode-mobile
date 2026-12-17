@@ -314,4 +314,15 @@
     <string name="settings_pairing_point_camera">Halakan kamera anda ke kod QR</string>
     <string name="settings_pairing_paste_link">Tampal pautan pemasangan</string>
     <string name="settings_pairing_computer_hint">Pada komputer anda, buka Tetapan → Memasangkan dalam OpenCode, atau jalankan %1$s dalam terminal.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Diagnostik sambungan</string>
+    <string name="settings_diagnosis_footer">Menyemak rangkaian, DNS dan port %1$s ini untuk mencari apa yang menghalang sambungan.</string>
+    <string name="settings_diagnosis_test_connection">Uji sambungan</string>
+    <string name="settings_diagnosis_testing">Menguji sambungan…</string>
+    <string name="settings_diagnosis_test_again">Jalankan ujian semula</string>
+    <string name="settings_diagnosis_scan_new_code">Imbas kod QR baharu</string>
+    <string name="settings_diagnosis_retry">Cuba sambung semula</string>
+    <string name="settings_diagnosis_check_passed">Lulus</string>
+    <string name="settings_diagnosis_check_warning">Amaran</string>
+    <string name="settings_diagnosis_check_failed">Gagal</string>
 </resources>

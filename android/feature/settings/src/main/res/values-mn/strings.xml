@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">Камераа QR код руу чиглүүлнэ үү</string>
     <string name="settings_pairing_paste_link">Хослуулах холбоосыг буулгах</string>
     <string name="settings_pairing_computer_hint">Компьютер дээрээ OpenCode-ийн Тохиргоо → Хослуулах хэсгийг нээх эсвэл терминалд %1$s ажиллуулна уу.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Холболтын оношилгоо</string>
+    <string name="settings_diagnosis_footer">Холболтод юу саад болж байгааг олохын тулд энэ %1$s дээрх сүлжээ, DNS болон портыг шалгана.</string>
+    <string name="settings_diagnosis_test_connection">Холболтыг шалгах</string>
+    <string name="settings_diagnosis_testing">Холболтыг шалгаж байна…</string>
+    <string name="settings_diagnosis_test_again">Дахин шалгах</string>
+    <string name="settings_diagnosis_scan_new_code">Шинэ QR код сканнердах</string>
+    <string name="settings_diagnosis_retry">Дахин холбогдох</string>
+    <string name="settings_diagnosis_check_passed">Амжилттай</string>
+    <string name="settings_diagnosis_check_warning">Анхааруулга</string>
+    <string name="settings_diagnosis_check_failed">Амжилтгүй</string>
 </resources>

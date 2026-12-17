@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">ক্যামেরা QR কোডের দিকে ধরুন</string>
     <string name="settings_pairing_paste_link">পেয়ারিং লিঙ্ক পেস্ট করুন</string>
     <string name="settings_pairing_computer_hint">কম্পিউটারে OpenCode-এর সেটিংস → পেয়ারিং খুলুন, অথবা টার্মিনালে %1$s চালান।</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">সংযোগ ডায়াগনস্টিকস</string>
+    <string name="settings_diagnosis_footer">সংযোগে কী বাধা দিচ্ছে তা জানতে এই %1$s-এর নেটওয়ার্ক, DNS ও পোর্ট পরীক্ষা করে।</string>
+    <string name="settings_diagnosis_test_connection">সংযোগ পরীক্ষা করুন</string>
+    <string name="settings_diagnosis_testing">সংযোগ পরীক্ষা করা হচ্ছে…</string>
+    <string name="settings_diagnosis_test_again">আবার পরীক্ষা করুন</string>
+    <string name="settings_diagnosis_scan_new_code">নতুন QR কোড স্ক্যান করুন</string>
+    <string name="settings_diagnosis_retry">আবার সংযোগের চেষ্টা করুন</string>
+    <string name="settings_diagnosis_check_passed">সফল হয়েছে</string>
+    <string name="settings_diagnosis_check_warning">সতর্কতা</string>
+    <string name="settings_diagnosis_check_failed">ব্যর্থ হয়েছে</string>
 </resources>

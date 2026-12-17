@@ -26,6 +26,7 @@
     <string name="app_error_phase">Fase: %1$s</string>
     <string name="app_error_server">Server: %1$s</string>
     <string name="app_error_attempt">Tentativo: %1$d</string>
+    <string name="app_error_technical_details">Dettagli tecnici</string>
     <string name="app_error_copy_report">Copia rapporto di errore</string>
 
     <!-- New Server / Edit Server sheet -->

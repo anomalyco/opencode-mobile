@@ -26,6 +26,7 @@
     <string name="app_error_phase">Tapgyr: %1$s</string>
     <string name="app_error_server">Serwer: %1$s</string>
     <string name="app_error_attempt">Synanyşyk: %1$d</string>
+    <string name="app_error_technical_details">Tehniki jikme-jiklikler</string>
     <string name="app_error_copy_report">Ýalňyşlyk hasabatyny göçüriň</string>
 
     <!-- New Server / Edit Server sheet -->

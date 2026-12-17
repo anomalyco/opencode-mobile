@@ -26,6 +26,7 @@
     <string name="app_error_phase">ដំណាក់កាល៖ %1$s</string>
     <string name="app_error_server">ម៉ាស៊ីនមេ៖ %1$s</string>
     <string name="app_error_attempt">ការព្យាយាម៖ %1$d</string>
+    <string name="app_error_technical_details">ព័ត៌មានលម្អិតបច្ចេកទេស</string>
     <string name="app_error_copy_report">ចម្លងរបាយការណ៍កំហុស</string>
 
     <!-- New Server / Edit Server sheet -->

@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">Камераро ба рамзи QR равона кунед</string>
     <string name="settings_pairing_paste_link">Истиноди ҷуфткуниро часбонед</string>
     <string name="settings_pairing_computer_hint">Дар компютер Танзимотҳо → Ҷуфткунӣ-и OpenCode-ро кушоед ё %1$s-ро дар терминал иҷро кунед.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Ташхиси пайвастшавӣ</string>
+    <string name="settings_diagnosis_footer">Шабака, DNS ва порти ин %1$s санҷида мешавад, то бифаҳмед, ки чӣ ба пайвастшавӣ халал мерасонад.</string>
+    <string name="settings_diagnosis_test_connection">Пайвастшавиро санҷед</string>
+    <string name="settings_diagnosis_testing">Пайвастшавӣ санҷида мешавад…</string>
+    <string name="settings_diagnosis_test_again">Санҷишро такрор кунед</string>
+    <string name="settings_diagnosis_scan_new_code">Рамзи нави QR-ро скан кунед</string>
+    <string name="settings_diagnosis_retry">Аз нав пайваст шавед</string>
+    <string name="settings_diagnosis_check_passed">Гузашт</string>
+    <string name="settings_diagnosis_check_warning">Огоҳӣ</string>
+    <string name="settings_diagnosis_check_failed">Ноком шуд</string>
 </resources>

@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">Irányítsa a kamerát a QR-kódra</string>
     <string name="settings_pairing_paste_link">Párosítási link beillesztése</string>
     <string name="settings_pairing_computer_hint">A számítógépen nyissa meg az OpenCode Beállítások → Párosítás menüjét, vagy futtassa a terminálban: %1$s.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Kapcsolatdiagnosztika</string>
+    <string name="settings_diagnosis_footer">Ellenőrzi ezen %1$s hálózatát, DNS-ét és portját, hogy kiderüljön, mi akadályozza a csatlakozást.</string>
+    <string name="settings_diagnosis_test_connection">Kapcsolat tesztelése</string>
+    <string name="settings_diagnosis_testing">Kapcsolat tesztelése…</string>
+    <string name="settings_diagnosis_test_again">Teszt újrafuttatása</string>
+    <string name="settings_diagnosis_scan_new_code">Új QR-kód beolvasása</string>
+    <string name="settings_diagnosis_retry">Csatlakozás újrapróbálása</string>
+    <string name="settings_diagnosis_check_passed">Sikeres</string>
+    <string name="settings_diagnosis_check_warning">Figyelmeztetés</string>
+    <string name="settings_diagnosis_check_failed">Sikertelen</string>
 </resources>

@@ -31,6 +31,8 @@ import ai.opencode.core.ui.OpenCodeSecondaryButton
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.SFSymbol
+import ai.opencode.feature.settings.connection.ConnectionDiagnosisContent
+import ai.opencode.server.ConnectionDiagnosis
 import ai.opencode.core.ui.ThisDevice
 import ai.opencode.core.ui.accessibilityFocusRequest
 import ai.opencode.core.ui.accessibilityFocusTarget
@@ -555,8 +557,14 @@ private fun ConnectionErrorCard(store: StoreOf<AppFeature.State, AppFeature.Acti
     val phase by store.observe { it.errorPhase }
     val context by store.observe { it.errorContext }
     val needsLocalNetwork by store.observe { it.errorNeedsLocalNetwork }
+    val diagnosis by store.observe { it.errorDiagnosis }
+    val isDiagnosing by store.observe { it.isDiagnosingConnection }
     var didCopy by remember(message) { mutableStateOf(false) }
-    val title = errorTitle(phase, context)
+    val title = diagnosis?.headline ?: errorTitle(phase, context)
+    val isReachable = diagnosis?.cause == ConnectionDiagnosis.Cause.serverReachableNow
+    val titleColor = if (isReachable) OpenCodeTheme.colors.text else OpenCodeTheme.colors.warning
+    // Once per attempt (the card is keyed by it in the connection view).
+    LaunchedEffect(context?.attempt) { store.send(AppFeature.Action.ConnectionDiagnosisRequested) }
     val secondary = OpenCodeTheme.colors.secondaryText
     val readsOut = Modifier.semantics { if (announces) liveRegion = LiveRegionMode.Polite }
     Surface(
@@ -571,8 +579,25 @@ private fun ConnectionErrorCard(store: StoreOf<AppFeature.State, AppFeature.Acti
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.semantics(mergeDescendants = true) { heading() }.then(readsOut),
             ) {
-                OpenCodeIcon(SFSymbol.ExclamationmarkTriangleFill, contentDescription = null, tint = OpenCodeTheme.colors.warning, size = 20.dp)
-                Text(title, style = OpenCodeTextStyles.headline, color = OpenCodeTheme.colors.warning)
+                OpenCodeIcon(
+                    if (isReachable) SFSymbol.CheckmarkCircleFill else SFSymbol.ExclamationmarkTriangleFill,
+                    contentDescription = null,
+                    tint = titleColor,
+                    size = 20.dp,
+                )
+                Text(title, style = OpenCodeTextStyles.headline, color = titleColor)
+            }
+            diagnosis?.let {
+                ConnectionDiagnosisContent(
+                    diagnosis = it,
+                    isDiagnosing = isDiagnosing,
+                    // In the server form, Edit Server is the screen already open.
+                    offersFix = announces || it.action != ConnectionDiagnosis.Action.editServer,
+                    onFix = { action -> store.send(AppFeature.Action.ConnectionFixTapped(action)) },
+                )
+            }
+            if (diagnosis != null) {
+                Text(stringResource(R.string.app_error_technical_details), style = OpenCodeTextStyles.footnote, color = secondary, modifier = Modifier.semantics { heading() })
             }
             SelectionContainer {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {

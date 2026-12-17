@@ -324,4 +324,15 @@
     <string name="settings_pairing_point_camera">Îndreaptă camera spre codul QR</string>
     <string name="settings_pairing_paste_link">Lipește linkul de asociere</string>
     <string name="settings_pairing_computer_hint">Pe computer, deschide Setări → Asociere în OpenCode sau rulează %1$s într-un terminal.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Diagnosticare conexiune</string>
+    <string name="settings_diagnosis_footer">Verifică rețeaua, DNS-ul și portul pentru %1$s ca să afle ce blochează conexiunea.</string>
+    <string name="settings_diagnosis_test_connection">Testează conexiunea</string>
+    <string name="settings_diagnosis_testing">Se testează conexiunea…</string>
+    <string name="settings_diagnosis_test_again">Rulează testul din nou</string>
+    <string name="settings_diagnosis_scan_new_code">Scanează un cod QR nou</string>
+    <string name="settings_diagnosis_retry">Reîncearcă conexiunea</string>
+    <string name="settings_diagnosis_check_passed">Reușit</string>
+    <string name="settings_diagnosis_check_warning">Avertisment</string>
+    <string name="settings_diagnosis_check_failed">Eroare</string>
 </resources>

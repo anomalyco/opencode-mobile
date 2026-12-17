@@ -319,4 +319,15 @@
     <string name="settings_pairing_point_camera">Kameranı QR koda yönəldin</string>
     <string name="settings_pairing_paste_link">Cütləşdirmə linkini yapışdır</string>
     <string name="settings_pairing_computer_hint">Kompüterinizdə OpenCode tətbiqində Tənzimləmələr → Cütləşdirmə bölməsini açın və ya terminalda %1$s əmrini işlədin.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Əlaqə diaqnostikası</string>
+    <string name="settings_diagnosis_footer">Bu %1$s üçün şəbəkə, DNS və portu yoxlayaraq əlaqəyə nəyin mane olduğunu tapır.</string>
+    <string name="settings_diagnosis_test_connection">Əlaqəni yoxla</string>
+    <string name="settings_diagnosis_testing">Əlaqə yoxlanılır…</string>
+    <string name="settings_diagnosis_test_again">Yenidən yoxla</string>
+    <string name="settings_diagnosis_scan_new_code">Yeni QR kod skan et</string>
+    <string name="settings_diagnosis_retry">Yenidən qoşul</string>
+    <string name="settings_diagnosis_check_passed">Uğurlu</string>
+    <string name="settings_diagnosis_check_warning">Xəbərdarlıq</string>
+    <string name="settings_diagnosis_check_failed">Uğursuz</string>
 </resources>

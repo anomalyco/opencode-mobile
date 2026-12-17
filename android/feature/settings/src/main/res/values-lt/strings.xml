@@ -329,4 +329,15 @@
     <string name="settings_pairing_point_camera">Nukreipkite kamerą į QR kodą</string>
     <string name="settings_pairing_paste_link">Įklijuoti susiejimo nuorodą</string>
     <string name="settings_pairing_computer_hint">Kompiuteryje atidarykite OpenCode nustatymus → Susiejimas arba terminale paleiskite %1$s.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Ryšio diagnostika</string>
+    <string name="settings_diagnosis_footer">Tikrina tinklą, DNS ir prievadą (%1$s), kad nustatytų, kas trukdo ryšiui.</string>
+    <string name="settings_diagnosis_test_connection">Patikrinti ryšį</string>
+    <string name="settings_diagnosis_testing">Tikrinamas ryšys…</string>
+    <string name="settings_diagnosis_test_again">Tikrinti dar kartą</string>
+    <string name="settings_diagnosis_scan_new_code">Nuskaityti naują QR kodą</string>
+    <string name="settings_diagnosis_retry">Jungtis dar kartą</string>
+    <string name="settings_diagnosis_check_passed">Pavyko</string>
+    <string name="settings_diagnosis_check_warning">Įspėjimas</string>
+    <string name="settings_diagnosis_check_failed">Nepavyko</string>
 </resources>

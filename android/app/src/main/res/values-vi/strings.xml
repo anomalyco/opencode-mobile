@@ -26,6 +26,7 @@
     <string name="app_error_phase">Giai đoạn: %1$s</string>
     <string name="app_error_server">Máy chủ: %1$s</string>
     <string name="app_error_attempt">Lần thử: %1$d</string>
+    <string name="app_error_technical_details">Chi tiết kỹ thuật</string>
     <string name="app_error_copy_report">Sao chép báo cáo lỗi</string>
 
     <!-- New Server / Edit Server sheet -->

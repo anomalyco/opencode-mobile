@@ -26,6 +26,7 @@
     <string name="app_error_phase">Faza: %1$s</string>
     <string name="app_error_server">Strežnik: %1$s</string>
     <string name="app_error_attempt">Poskus: %1$d</string>
+    <string name="app_error_technical_details">Tehnične podrobnosti</string>
     <string name="app_error_copy_report">Kopiraj poročilo o napaki</string>
 
     <!-- New Server / Edit Server sheet -->

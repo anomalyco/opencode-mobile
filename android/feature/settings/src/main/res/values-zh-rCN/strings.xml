@@ -314,4 +314,15 @@
     <string name="settings_pairing_point_camera">将相机对准二维码</string>
     <string name="settings_pairing_paste_link">粘贴配对链接</string>
     <string name="settings_pairing_computer_hint">在电脑上打开 OpenCode 的设置 → 配对，或在终端中运行 %1$s。</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">连接诊断</string>
+    <string name="settings_diagnosis_footer">检查此%1$s的网络、DNS 和端口，找出无法连接的原因。</string>
+    <string name="settings_diagnosis_test_connection">测试连接</string>
+    <string name="settings_diagnosis_testing">正在测试连接…</string>
+    <string name="settings_diagnosis_test_again">重新测试</string>
+    <string name="settings_diagnosis_scan_new_code">扫描新的 QR 码</string>
+    <string name="settings_diagnosis_retry">重试连接</string>
+    <string name="settings_diagnosis_check_passed">通过</string>
+    <string name="settings_diagnosis_check_warning">警告</string>
+    <string name="settings_diagnosis_check_failed">失败</string>
 </resources>

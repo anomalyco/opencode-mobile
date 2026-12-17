@@ -26,6 +26,7 @@
     <string name="app_error_phase">Etapp: %1$s</string>
     <string name="app_error_server">Server: %1$s</string>
     <string name="app_error_attempt">Katse: %1$d</string>
+    <string name="app_error_technical_details">Tehnilised üksikasjad</string>
     <string name="app_error_copy_report">Kopeeri veaaruanne</string>
 
     <!-- New Server / Edit Server sheet -->

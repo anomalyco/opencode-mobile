@@ -26,6 +26,7 @@
     <string name="app_error_phase">Szakasz: %1$s</string>
     <string name="app_error_server">Kiszolgáló: %1$s</string>
     <string name="app_error_attempt">Próbálkozás: %1$d</string>
+    <string name="app_error_technical_details">Technikai részletek</string>
     <string name="app_error_copy_report">Hibajelentés másolása</string>
 
     <!-- New Server / Edit Server sheet -->
