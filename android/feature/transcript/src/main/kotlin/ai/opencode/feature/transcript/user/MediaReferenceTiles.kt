@@ -4,6 +4,7 @@ import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.feature.media.CachedImage
 import ai.opencode.feature.media.FileAttachmentCard
 import ai.opencode.feature.media.FileAttachmentDetail
+import ai.opencode.feature.media.MediaCarouselLayout
 import ai.opencode.feature.media.MediaAttachmentFailure
 import ai.opencode.feature.media.MediaAttachmentRetryState
 import ai.opencode.feature.media.MediaAttachmentUnavailableView
@@ -179,6 +180,7 @@ internal fun ToolImageMosaicTile(
     total: Int,
     onPreview: (String) -> Unit,
     onLoad: (IntSize) -> Unit = {},
+    fillsCard: Boolean = false,
 ) {
     val server = LocalTranscriptRowContext.current.server
     var loadedImage by remember(attachment.id) { mutableStateOf<Bitmap?>(null) }
@@ -187,7 +189,8 @@ internal fun ToolImageMosaicTile(
     val isUnavailable = attachment.isUnavailable ||
         retryState.failure == MediaAttachmentFailure.Unavailable ||
         MediaReferenceResolver.isUnavailable(attachment, server)
-    val radius = JustifiedImageRows.cornerRadius.dp
+    // A carousel card is cropped to fill, with the carousel's rounder corners.
+    val radius = if (fillsCard) MediaCarouselLayout.CORNER_RADIUS.dp else JustifiedImageRows.cornerRadius.dp
     val shape = RoundedCornerShape(radius)
     // Keeps a white image's edge visible on a white transcript.
     val separator = OpenCodeTheme.colors.border.let { it.copy(alpha = it.alpha * 0.6f) }
@@ -216,7 +219,7 @@ internal fun ToolImageMosaicTile(
                 contentAlignment = Alignment.Center,
             ) {
                 if (resolved != null) {
-                    MediaThumbnail(resolved, listOf(attachment.id), Modifier.fillMaxSize(), fits = true, cornerRadius = radius)
+                    MediaThumbnail(resolved, listOf(attachment.id), Modifier.fillMaxSize(), fits = !fillsCard, cornerRadius = radius)
                 } else if (attachment.mediaHash != null) {
                     TileSpinner()
                 }
