@@ -27,8 +27,6 @@ import ai.opencode.feature.session.SessionFeature.Action
 import ai.opencode.feature.session.SessionFeature.State
 import ai.opencode.feature.session.header.BreathingTitleHold
 import ai.opencode.feature.session.header.HeaderBlurTunables
-import ai.opencode.feature.session.header.SessionContextGauge
-import ai.opencode.feature.session.header.SessionContextText
 import ai.opencode.server.model.OpenCodeExportFormat
 import ai.opencode.server.model.isUntitled
 import androidx.activity.compose.BackHandler
@@ -48,7 +46,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -120,9 +117,6 @@ internal data class SessionHeaderModel(
     val sessionID: String?,
     val sessionTitle: String?,
     val familyRootID: String?,
-    val contextFraction: Double?,
-    val contextTokens: Int?,
-    val contextLimit: Int?,
     /** What Rename starts from: the server's title, or nothing while the session reads as its first prompt. */
     val renameTitle: String = "",
 ) {
@@ -152,9 +146,6 @@ internal data class SessionHeaderModel(
                 sessionID = state.session?.id,
                 sessionTitle = state.session?.title,
                 familyRootID = state.familyRootID,
-                contextFraction = state.contextFraction,
-                contextTokens = state.contextUsage?.tokens,
-                contextLimit = state.contextLimit,
                 renameTitle = state.session?.let { if (it.isUntitled) "" else it.title }.orEmpty(),
             )
         }
@@ -394,11 +385,10 @@ private fun HeaderTitle(
     }
 }
 
-/** Session actions; the rim doubles as the context gauge. */
+/** Session actions. */
 @Composable
 private fun SessionMenuButton(store: StoreOf<State, Action>, model: SessionHeaderModel, listContext: SessionListContext) {
     var expanded by remember { mutableStateOf(false) }
-    val value = model.contextTokens?.let { SessionContextText.accessibilityValue(it, model.contextLimit) } ?: ""
     var anchorBottom by remember { mutableIntStateOf(0) }
     val view = LocalView.current
     // TalkBack goes back to More once Session Info, opened from the menu, closes (as VoiceOver
@@ -429,16 +419,8 @@ private fun SessionMenuButton(store: StoreOf<State, Action>, model: SessionHeade
             style = OpenCodeIconButtonStyle.Standard,
             modifier = Modifier
                 .testTag("session-menu")
-                .accessibilityFocusTarget(more)
-                .semantics { if (value.isNotEmpty()) stateDescription = value },
+                .accessibilityFocusTarget(more),
         )
-        val fraction = model.contextFraction
-        AnimatedVisibility(visible = fraction != null, modifier = Modifier.matchParentSize(), enter = fadeIn(), exit = fadeOut()) {
-            SessionContextGauge(
-                fraction = fraction ?: 0.0,
-                modifier = Modifier.fillMaxSize().padding(6.dp),
-            )
-        }
         SessionMenu(
             expanded = expanded,
             anchorBottom = { anchorBottom },
