@@ -60,6 +60,11 @@ enum RequestDockAnswer {
     return field.title?.nonEmpty ?? field.description?.nonEmpty ?? form.title
   }
 
+  /// The form's message, unless it only repeats the prompt under it.
+  static func message(for field: OpenCodeFormField, in form: OpenCodeFormRequest) -> String? {
+    form.message == prompt(for: field, in: form) ? nil : form.message
+  }
+
   static func values(_ value: OpenCodeFormValue?) -> [String] {
     if case let .strings(values) = value { return values }
     return []

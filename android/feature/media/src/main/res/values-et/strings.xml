@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Näita eelvaadet</string>
     <string name="media_file_show_source_description">Näita lähtekoodi</string>
+    <string name="media_file_markdown_too_large">Näidatakse lähtekoodi – see fail on eelvaate jaoks liiga suur või keerukas</string>
     <string name="media_file_unwrap_lines_description">Ära murra ridu</string>
     <string name="media_file_wrap_lines_description">Murra ridu</string>
     <string name="media_file_start_pip_description">Käivita pilt-pildis-režiim</string>

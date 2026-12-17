@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Отвори фотографију преко целог екрана</string>
     <string name="session_attachment_image_description">Приложена слика %1$d</string>
     <string name="session_attachment_video_description">Приложени видео %1$d</string>
+    <string name="session_attachment_video_file_description">Приложени видео %1$s</string>
+    <string name="session_attachment_open_video_label">Пусти видео преко целог екрана</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Ваш одговор</string>
     <string name="session_answer_own_type_label">Упишите или издиктирајте свој одговор</string>
@@ -168,9 +170,8 @@
     <string name="session_shell_load_earlier">Учитај раније</string>
     <string name="session_shell_output_unavailable_title">Излаз није доступан</string>
     <string name="session_shell_output_unavailable_message">Сервер више нема излаз овог shell-а.</string>
-    <string name="session_shell_no_output_yet_title">Још нема излаза</string>
     <string name="session_shell_no_output_title">Нема излаза</string>
-    <string name="session_shell_no_output_yet_message">Излаз се појављује овде док га команда исписује.</string>
+    <string name="session_shell_waiting_for_output">Чека се излаз…</string>
     <string name="session_shell_status_stopping">Заустављање…</string>
     <string name="session_shell_status_unavailable">Недоступно</string>
     <string name="session_shell_status_interrupted">Прекинут</string>

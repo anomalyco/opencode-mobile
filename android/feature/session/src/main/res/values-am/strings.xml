@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">ፎቶውን በሙሉ ማያ ገጽ ክፈት</string>
     <string name="session_attachment_image_description">የምስል አባሪ %1$d</string>
     <string name="session_attachment_video_description">የቪዲዮ አባሪ %1$d</string>
+    <string name="session_attachment_video_file_description">የቪዲዮ አባሪ %1$s</string>
+    <string name="session_attachment_open_video_label">ቪዲዮውን በሙሉ ማያ ገጽ አጫውት</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">የራስዎ መልስ</string>
     <string name="session_answer_own_type_label">የራስዎን መልስ ይጻፉ ወይም በድምፅ ያስገቡ</string>
@@ -166,9 +168,8 @@
     <string name="session_shell_load_earlier">የቀደመውን ጫን</string>
     <string name="session_shell_output_unavailable_title">ውጤቱ አይገኝም</string>
     <string name="session_shell_output_unavailable_message">የዚህ ሼል ውጤት ከእንግዲህ በአገልጋዩ ላይ የለም።</string>
-    <string name="session_shell_no_output_yet_title">ገና ውጤት የለም</string>
     <string name="session_shell_no_output_title">ውጤት የለም</string>
-    <string name="session_shell_no_output_yet_message">ትዕዛዙ ውጤት ሲያወጣ እዚህ ይታያል።</string>
+    <string name="session_shell_waiting_for_output">ውጤት በመጠበቅ ላይ…</string>
     <string name="session_shell_status_stopping">በማቆም ላይ…</string>
     <string name="session_shell_status_unavailable">አይገኝም</string>
     <string name="session_shell_status_interrupted">የተቋረጠ</string>

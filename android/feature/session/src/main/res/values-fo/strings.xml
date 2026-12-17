@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Opna myndina á fullum skíggja</string>
     <string name="session_attachment_image_description">Viðheft mynd %1$d</string>
     <string name="session_attachment_video_description">Viðheft sjónband %1$d</string>
+    <string name="session_attachment_video_file_description">Viðheft sjónband %1$s</string>
+    <string name="session_attachment_open_video_label">Spæl sjónbandið á heilum skíggja</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Títt egna svar</string>
     <string name="session_answer_own_type_label">Skriva ella tala títt egna svar inn</string>
@@ -166,9 +168,8 @@
     <string name="session_shell_load_earlier">Heinta eldra</string>
     <string name="session_shell_output_unavailable_title">Úttak er ikki tøkt</string>
     <string name="session_shell_output_unavailable_message">Ambætarin hevur ikki longur úttakið frá hesum shellinum.</string>
-    <string name="session_shell_no_output_yet_title">Einki úttak enn</string>
     <string name="session_shell_no_output_title">Einki úttak</string>
-    <string name="session_shell_no_output_yet_message">Úttakið sæst her, so hvørt sum skipanin skrivar tað.</string>
+    <string name="session_shell_waiting_for_output">Bíðar eftir úttaki…</string>
     <string name="session_shell_status_stopping">Steðgar…</string>
     <string name="session_shell_status_unavailable">Ikki tøkt</string>
     <string name="session_shell_status_interrupted">Avbrotið</string>

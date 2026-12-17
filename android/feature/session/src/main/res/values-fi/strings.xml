@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Avaa valokuva koko näytölle</string>
     <string name="session_attachment_image_description">Kuvaliite %1$d</string>
     <string name="session_attachment_video_description">Videoliite %1$d</string>
+    <string name="session_attachment_video_file_description">Videoliite %1$s</string>
+    <string name="session_attachment_open_video_label">Toista video koko näytössä</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Oma vastauksesi</string>
     <string name="session_answer_own_type_label">Kirjoita tai sanele oma vastauksesi</string>
@@ -166,9 +168,8 @@
     <string name="session_shell_load_earlier">Lataa aiemmat</string>
     <string name="session_shell_output_unavailable_title">Tuloste ei ole saatavilla</string>
     <string name="session_shell_output_unavailable_message">Palvelimella ei enää ole tämän komentotulkin tulostetta.</string>
-    <string name="session_shell_no_output_yet_title">Ei vielä tulostetta</string>
     <string name="session_shell_no_output_title">Ei tulostetta</string>
-    <string name="session_shell_no_output_yet_message">Tuloste näkyy tässä sitä mukaa kuin komento tuottaa sitä.</string>
+    <string name="session_shell_waiting_for_output">Odotetaan tulostetta…</string>
     <string name="session_shell_status_stopping">Pysäytetään…</string>
     <string name="session_shell_status_unavailable">Ei saatavilla</string>
     <string name="session_shell_status_interrupted">Keskeytetty</string>

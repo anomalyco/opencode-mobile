@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Vís forskoðan</string>
     <string name="media_file_show_source_description">Vís keldu</string>
+    <string name="media_file_markdown_too_large">Vísir keldu – henda skráin er ov stór ella fløkt at forskoða</string>
     <string name="media_file_unwrap_lines_description">Ikki umbróta linjur</string>
     <string name="media_file_wrap_lines_description">Umbrót linjur</string>
     <string name="media_file_start_pip_description">Byrja mynd í mynd</string>

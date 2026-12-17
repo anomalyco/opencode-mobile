@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Otvoriť fotografiu na celú obrazovku</string>
     <string name="session_attachment_image_description">Obrázková príloha %1$d</string>
     <string name="session_attachment_video_description">Videopríloha %1$d</string>
+    <string name="session_attachment_video_file_description">Videopríloha %1$s</string>
+    <string name="session_attachment_open_video_label">Prehrať video na celú obrazovku</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Vaša vlastná odpoveď</string>
     <string name="session_answer_own_type_label">Napíšte alebo nadiktujte vlastnú odpoveď</string>
@@ -170,9 +172,8 @@
     <string name="session_shell_load_earlier">Načítať starší výstup</string>
     <string name="session_shell_output_unavailable_title">Výstup nie je dostupný</string>
     <string name="session_shell_output_unavailable_message">Server už nemá výstup tohto shellu.</string>
-    <string name="session_shell_no_output_yet_title">Zatiaľ žiadny výstup</string>
     <string name="session_shell_no_output_title">Žiadny výstup</string>
-    <string name="session_shell_no_output_yet_message">Výstup sa tu zobrazuje priebežne počas behu príkazu.</string>
+    <string name="session_shell_waiting_for_output">Čaká sa na výstup…</string>
     <string name="session_shell_status_stopping">Zastavuje sa…</string>
     <string name="session_shell_status_unavailable">Nedostupné</string>
     <string name="session_shell_status_interrupted">Prerušené</string>

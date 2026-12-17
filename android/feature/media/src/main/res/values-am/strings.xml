@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">ቅድመ እይታ አሳይ</string>
     <string name="media_file_show_source_description">ምንጩን አሳይ</string>
+    <string name="media_file_markdown_too_large">ምንጩ እየታየ ነው—ይህ ፋይል ለቅድመ እይታ በጣም ትልቅ ወይም ውስብስብ ነው</string>
     <string name="media_file_unwrap_lines_description">መስመሮችን አታጥፍ</string>
     <string name="media_file_wrap_lines_description">መስመሮችን አጥፍ</string>
     <string name="media_file_start_pip_description">ምስል በምስል ውስጥ ጀምር</string>

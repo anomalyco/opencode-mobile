@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Önbaxışı göstər</string>
     <string name="media_file_show_source_description">Mənbəni göstər</string>
+    <string name="media_file_markdown_too_large">Mənbə göstərilir — bu fayl önbaxış üçün çox böyük və ya mürəkkəbdir</string>
     <string name="media_file_unwrap_lines_description">Sətirləri bölmə</string>
     <string name="media_file_wrap_lines_description">Sətirləri böl</string>
     <string name="media_file_start_pip_description">Şəkil içində şəkil rejimini başlat</string>

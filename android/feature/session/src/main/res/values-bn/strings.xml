@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">ছবিটি পুরো পর্দায় খুলুন</string>
     <string name="session_attachment_image_description">ছবির সংযুক্তি %1$d</string>
     <string name="session_attachment_video_description">ভিডিও সংযুক্তি %1$d</string>
+    <string name="session_attachment_video_file_description">ভিডিও সংযুক্তি %1$s</string>
+    <string name="session_attachment_open_video_label">ভিডিওটি পুরো স্ক্রিনে চালান</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">আপনার নিজের উত্তর</string>
     <string name="session_answer_own_type_label">নিজের উত্তর লিখুন বা মুখে বলুন</string>
@@ -166,9 +168,8 @@
     <string name="session_shell_load_earlier">আগের আউটপুট লোড করুন</string>
     <string name="session_shell_output_unavailable_title">আউটপুট পাওয়া যাচ্ছে না</string>
     <string name="session_shell_output_unavailable_message">এই শেলের আউটপুট সার্ভারে আর নেই।</string>
-    <string name="session_shell_no_output_yet_title">এখনও আউটপুট নেই</string>
     <string name="session_shell_no_output_title">আউটপুট নেই</string>
-    <string name="session_shell_no_output_yet_message">কমান্ড আউটপুট লিখলে তা এখানে দেখা যাবে।</string>
+    <string name="session_shell_waiting_for_output">আউটপুটের অপেক্ষায়…</string>
     <string name="session_shell_status_stopping">থামানো হচ্ছে…</string>
     <string name="session_shell_status_unavailable">উপলব্ধ নয়</string>
     <string name="session_shell_status_interrupted">বাধাপ্রাপ্ত</string>

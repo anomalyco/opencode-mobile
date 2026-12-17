@@ -155,6 +155,10 @@ nonisolated struct OpenCodeFormRequest: Equatable, Identifiable, Decodable, Send
   var mcpServer: String? {
     metadata?["server"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
   }
+  /// What an MCP server says it is asking for, such as the command to approve.
+  var message: String? {
+    metadata?["message"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
+  }
 
   var defaultAnswers: [String: OpenCodeFormValue] {
     Dictionary(uniqueKeysWithValues: fields.compactMap { field in

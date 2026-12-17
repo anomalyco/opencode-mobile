@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Ava foto täisekraanil</string>
     <string name="session_attachment_image_description">Pildimanus %1$d</string>
     <string name="session_attachment_video_description">Videomanus %1$d</string>
+    <string name="session_attachment_video_file_description">Videomanus %1$s</string>
+    <string name="session_attachment_open_video_label">Esita video täisekraanil</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Sinu enda vastus</string>
     <string name="session_answer_own_type_label">Kirjuta või dikteeri oma vastus</string>
@@ -166,9 +168,8 @@
     <string name="session_shell_load_earlier">Laadi varasem</string>
     <string name="session_shell_output_unavailable_title">Väljund pole saadaval</string>
     <string name="session_shell_output_unavailable_message">Serveris pole enam selle shelli väljundit.</string>
-    <string name="session_shell_no_output_yet_title">Väljundit veel pole</string>
     <string name="session_shell_no_output_title">Väljund puudub</string>
-    <string name="session_shell_no_output_yet_message">Väljund ilmub siia käsu töötamise ajal.</string>
+    <string name="session_shell_waiting_for_output">Väljundi ootel…</string>
     <string name="session_shell_status_stopping">Peatamine…</string>
     <string name="session_shell_status_unavailable">Pole saadaval</string>
     <string name="session_shell_status_interrupted">Katkestatud</string>

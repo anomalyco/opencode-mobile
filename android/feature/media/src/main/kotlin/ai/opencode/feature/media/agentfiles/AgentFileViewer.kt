@@ -42,8 +42,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Slider
@@ -92,7 +90,7 @@ data class AgentFileDestination(val reference: AgentFileReference, val directory
 /**
  * Renders a Markdown document the way a reply renders (`:feature:transcript` provides it; media
  * sits below the transcript). [onOpenFile] pushes a file the document links to; web links are
- * the renderer's own. Laid out in a vertically scrolling column, so it must not scroll itself.
+ * the renderer's own. Fills the page and scrolls itself, laying out only the blocks on screen.
  */
 typealias AgentFileMarkdown = @Composable (source: String, server: OpenCodeServer, directory: String?, onOpenFile: (AgentFileReference) -> Unit) -> Unit
 
@@ -141,29 +139,27 @@ internal fun AgentFilePage(
                     ExternalDocumentView(reference, noAppOpens, { onExternalOpen(content.file) }, Modifier.testTag("agent-file-quick-look"))
                 }
             }
-            is AgentFileViewerModel.Content.Text -> AgentCodeView(content.document, wrapsLines)
+            is AgentFileViewerModel.Content.Text -> if (content.previewTooLarge) {
+                Column(Modifier.fillMaxSize()) {
+                    Text(
+                        stringResource(R.string.media_file_markdown_too_large),
+                        style = OpenCodeTextStyles.footnote,
+                        color = OpenCodeTheme.colors.secondaryText,
+                        modifier = Modifier
+                            .padding(horizontal = TranscriptMetrics.standard, vertical = TranscriptMetrics.compact)
+                            .testTag("agent-file-markdown-too-large"),
+                    )
+                    AgentCodeView(content.document, wrapsLines, Modifier.weight(1f))
+                }
+            } else {
+                AgentCodeView(content.document, wrapsLines)
+            }
             is AgentFileViewerModel.Content.Markdown -> {
                 if (showsSource || markdown == null) {
                     AgentCodeView(content.document, wrapsLines)
                 } else {
                     val fileDirectory = model.fileDirectory
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .testTag("agent-file-markdown"),
-                        contentAlignment = Alignment.TopCenter,
-                    ) {
-                        Box(
-                            Modifier
-                                .widthIn(max = TranscriptMetrics.readableColumnWidth)
-                                .fillMaxWidth()
-                                .padding(horizontal = TranscriptMetrics.contentGutter, vertical = TranscriptMetrics.turn)
-                                .navigationBarsPadding(),
-                        ) {
-                            markdown(content.source, model.server, fileDirectory) { file -> onOpen(AgentFileDestination(file, fileDirectory)) }
-                        }
-                    }
+                    markdown(content.source, model.server, fileDirectory) { file -> onOpen(AgentFileDestination(file, fileDirectory)) }
                 }
             }
         }

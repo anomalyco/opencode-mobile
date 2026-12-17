@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Mostra la vista prèvia</string>
     <string name="media_file_show_source_description">Mostra el codi font</string>
+    <string name="media_file_markdown_too_large">Es mostra el codi font: aquest fitxer és massa gran o complex per previsualitzar-lo</string>
     <string name="media_file_unwrap_lines_description">No ajustis les línies</string>
     <string name="media_file_wrap_lines_description">Ajusta les línies</string>
     <string name="media_file_start_pip_description">Activa la imatge sobre imatge</string>
