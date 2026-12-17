@@ -145,7 +145,7 @@
     </plurals>
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">स्क्रिप्ट</string>
-    <string name="transcript_tool_view_code">स्क्रिप्ट हेर्नुहोस्</string>
+    <string name="transcript_tool_view_script">स्क्रिप्ट हेर्नुहोस्</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d कल</item>
         <item quantity="other">%1$d कलहरू</item>

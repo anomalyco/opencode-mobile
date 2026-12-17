@@ -145,7 +145,7 @@
     </plurals>
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Szkript</string>
-    <string name="transcript_tool_view_code">Szkript megjelenítése</string>
+    <string name="transcript_tool_view_script">Szkript megjelenítése</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d hívás</item>
         <item quantity="other">%1$d hívás</item>

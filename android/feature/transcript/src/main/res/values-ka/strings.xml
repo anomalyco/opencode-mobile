@@ -145,7 +145,7 @@
     </plurals>
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">სკრიპტი</string>
-    <string name="transcript_tool_view_code">კოდის ნახვა</string>
+    <string name="transcript_tool_view_script">კოდის ნახვა</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d გამოძახება</item>
         <item quantity="other">%1$d გამოძახება</item>

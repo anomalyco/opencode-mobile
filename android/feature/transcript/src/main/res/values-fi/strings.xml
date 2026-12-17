@@ -145,7 +145,7 @@
     </plurals>
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Skripti</string>
-    <string name="transcript_tool_view_code">Näytä skripti</string>
+    <string name="transcript_tool_view_script">Näytä skripti</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d kutsu</item>
         <item quantity="other">%1$d kutsua</item>

@@ -153,7 +153,7 @@
     </plurals>
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Scenarijus</string>
-    <string name="transcript_tool_view_code">Rodyti scenarijų</string>
+    <string name="transcript_tool_view_script">Rodyti scenarijų</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d iškvietimas</item>
         <item quantity="few">%1$d iškvietimai</item>

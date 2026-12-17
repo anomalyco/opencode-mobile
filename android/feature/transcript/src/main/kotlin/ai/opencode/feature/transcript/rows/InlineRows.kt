@@ -347,6 +347,7 @@ data class InlineToolRow(
             if (parts.isEmpty()) return localizedPlural(R.plurals.transcript_tool_script_calls, total, total)
             return parts.joinToString(", ")
         }
+
         private val SEARCH_CALL = Regex("""\bsearch\s*\(\s*\{([^}]*)\}""")
 
         /** What a Code Mode `search({ namespace, query })` looked up: the namespace when it names one, else the query. */
@@ -402,7 +403,7 @@ data class InlineToolGroupHeader(
 
 object ToolGroupLabel {
     /**
-     * The collapsed row's label and quiet cue. With tools, “Used 12 tools”; a lone notice says
+     * The collapsed row's label and quiet cue. With tools, what they did ([activity]); a lone notice says
      * what it was (“Shell finished”), several of one kind are counted (“2 subagents finished”),
      * and any other notices are Updates.
      */
@@ -511,7 +512,9 @@ object ToolGroupLabel {
         part(R.string.transcript_activity_used, usedClauses)
         part(if (reads.isEmpty()) R.string.transcript_activity_explored else R.string.transcript_tool_read, explored)
         return parts.joinToString(" · ").nonEmpty
-    }    /**
+    }
+
+    /**
      * The collapsed row's quiet cue: what failed among the group's background shell and subagent
      * notices (“Shell failed”), which the TUI and desktop keep in view.
      */

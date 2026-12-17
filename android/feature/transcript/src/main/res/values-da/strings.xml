@@ -145,7 +145,7 @@
     </plurals>
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Script</string>
-    <string name="transcript_tool_view_code">Vis script</string>
+    <string name="transcript_tool_view_script">Vis script</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d kald</item>
         <item quantity="other">%1$d kald</item>

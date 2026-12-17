@@ -1,13 +1,11 @@
 package ai.opencode.feature.transcript.rows
 
-import ai.opencode.feature.transcript.markdown.OpenCodeMarkdownBlock
-import ai.opencode.feature.transcript.markdown.ui.MarkdownPresentation
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.foundation.layout.BoxWithConstraints
 import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.sharing.TranscriptVerbosity
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeIconSize
+import ai.opencode.core.ui.OpenCodeShape
+import ai.opencode.core.ui.OpenCodeSheetHandle
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.RollingNumber
@@ -24,12 +22,14 @@ import ai.opencode.feature.transcript.TranscriptAction
 import ai.opencode.feature.transcript.TranscriptDisclosureState
 import ai.opencode.feature.transcript.TranscriptEntry
 import ai.opencode.feature.transcript.TranscriptSubagent
+import ai.opencode.feature.transcript.markdown.OpenCodeMarkdownBlock
 import ai.opencode.feature.transcript.markdown.rememberMarkdownBlocks
 import ai.opencode.feature.transcript.markdown.ui.BandClock
 import ai.opencode.feature.transcript.markdown.ui.DisclosedContent
 import ai.opencode.feature.transcript.markdown.ui.DisclosedTransition
 import ai.opencode.feature.transcript.markdown.ui.LocalMarkdownSecondary
 import ai.opencode.feature.transcript.markdown.ui.MarkdownBlocksView
+import ai.opencode.feature.transcript.markdown.ui.MarkdownPresentation
 import ai.opencode.feature.transcript.markdown.ui.TranscriptBand
 import ai.opencode.feature.transcript.user.TranscriptDragPayload
 import ai.opencode.feature.transcript.user.transcriptDragSource
@@ -51,29 +51,25 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.Text
-import ai.opencode.core.ui.OpenCodeShape
-import ai.opencode.core.ui.OpenCodeSheetHandle
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.heading
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -86,12 +82,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -100,6 +97,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntSize
@@ -377,7 +375,7 @@ private fun ScriptLinks(entry: TranscriptEntry, row: InlineToolRow) {
         val key = "${row.id}:script:${source.id}"
         var open by remember(key) { mutableStateOf(false) }
         Text(
-            stringResource(R.string.transcript_tool_view_code),
+            stringResource(R.string.transcript_tool_view_script),
             // A 48 dp target that takes only the label's own line, so no gap opens under it.
             Modifier.minimumHitTarget(target = Modifier.rowClickable(role = Role.Button) { open = true }),
             style = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.Medium),
@@ -455,40 +453,39 @@ private fun InlineRowDisclosure(
             exit = ExitTransition.None,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-            InlineRowLabel(
-                row,
-                Modifier
-                    .weight(1f)
-                    .rowHitTarget(
-                        top = 0.dp,
-                        bottom = 0.dp,
-                        target = Modifier.rowClickable(
-                            role = Role.Button,
-                            onClickLabel = if (expanded) stringResource(R.string.transcript_tool_hide_click_label) else stringResource(R.string.transcript_tool_show_click_label),
-                            onClick = toggle,
-                        ),
-                    )
-                    .semantics(mergeDescendants = true) {
-                        stateDescription = listOfNotNull(
-                            if (row.isFailed) failedLabel else if (row.isRunning) runningLabel else null,
-                            if (expanded) expandedLabel else collapsedLabel,
-                        ).joinToString(", ")
-                    },
-                onDetailFits = { detailFits = it },
-            )
-            // Desktop shows this on hover; a phone shows it once the row is open.
-            if (expanded && script != null) {
-                val viewCode = stringResource(R.string.transcript_tool_view_code)
-                Text(
-                    viewCode,
+                InlineRowLabel(
+                    row,
                     Modifier
-                        .padding(start = TranscriptMetrics.compact, end = TranscriptMetrics.compact)
-                        .minimumHitTarget(target = Modifier.rowClickable(role = Role.Button) { scriptOpen = true }),
-                    style = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.Medium),
-                    color = OpenCodeTheme.colors.secondaryText,
-                    maxLines = 1,
+                        .weight(1f)
+                        .rowHitTarget(
+                            top = 0.dp,
+                            bottom = 0.dp,
+                            target = Modifier.rowClickable(
+                                role = Role.Button,
+                                onClickLabel = if (expanded) stringResource(R.string.transcript_tool_hide_click_label) else stringResource(R.string.transcript_tool_show_click_label),
+                                onClick = toggle,
+                            ),
+                        )
+                        .semantics(mergeDescendants = true) {
+                            stateDescription = listOfNotNull(
+                                if (row.isFailed) failedLabel else if (row.isRunning) runningLabel else null,
+                                if (expanded) expandedLabel else collapsedLabel,
+                            ).joinToString(", ")
+                        },
+                    onDetailFits = { detailFits = it },
                 )
-            }
+                // Desktop shows this on hover; a phone shows it once the row is open.
+                if (expanded && script != null) {
+                    Text(
+                        stringResource(R.string.transcript_tool_view_script),
+                        Modifier
+                            .padding(start = TranscriptMetrics.compact, end = TranscriptMetrics.compact)
+                            .minimumHitTarget(target = Modifier.rowClickable(role = Role.Button) { scriptOpen = true }),
+                        style = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.Medium),
+                        color = OpenCodeTheme.colors.secondaryText,
+                        maxLines = 1,
+                    )
+                }
             }
         }
         if (scriptOpen && script != null) ScriptSheet(entry, "${row.id}:script:${script.id}", script.call) { scriptOpen = false }

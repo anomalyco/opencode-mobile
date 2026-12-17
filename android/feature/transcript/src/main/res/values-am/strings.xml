@@ -145,7 +145,7 @@
     </plurals>
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">ስክሪፕት</string>
-    <string name="transcript_tool_view_code">ስክሪፕቱን አሳይ</string>
+    <string name="transcript_tool_view_script">ስክሪፕቱን አሳይ</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d ጥሪ</item>
         <item quantity="other">%1$d ጥሪዎች</item>

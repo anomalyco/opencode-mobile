@@ -145,7 +145,7 @@
     </plurals>
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Skript</string>
-    <string name="transcript_tool_view_code">Skripti görkez</string>
+    <string name="transcript_tool_view_script">Skripti görkez</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d çagyryş</item>
         <item quantity="other">%1$d çagyryş</item>

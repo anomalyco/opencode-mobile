@@ -143,9 +143,10 @@
         <item quantity="one">Used %1$d tool</item>
         <item quantity="other">Used %1$d tools</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Script</string>
-    <string name="transcript_tool_view_code">View script</string>
+    <string name="transcript_tool_view_script">View script</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d call</item>
         <item quantity="other">%1$d calls</item>
@@ -196,6 +197,7 @@
         <item quantity="one">%1$d edited file</item>
         <item quantity="other">%1$d edited files</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Question</string>
     <string name="transcript_question_no_answer">No answer</string>

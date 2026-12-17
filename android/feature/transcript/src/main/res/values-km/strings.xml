@@ -141,7 +141,7 @@
     </plurals>
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">ស្គ្រីប</string>
-    <string name="transcript_tool_view_code">មើលកូដ</string>
+    <string name="transcript_tool_view_script">មើលកូដ</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="other">ការហៅ %1$d ដង</item>
     </plurals>

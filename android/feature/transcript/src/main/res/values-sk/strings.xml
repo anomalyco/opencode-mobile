@@ -153,7 +153,7 @@
     </plurals>
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Skript</string>
-    <string name="transcript_tool_view_code">Zobraziť skript</string>
+    <string name="transcript_tool_view_script">Zobraziť skript</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d volanie</item>
         <item quantity="few">%1$d volania</item>

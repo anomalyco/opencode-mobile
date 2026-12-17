@@ -145,7 +145,7 @@
     </plurals>
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Скрипт</string>
-    <string name="transcript_tool_view_code">Преглед на скрипта</string>
+    <string name="transcript_tool_view_script">Преглед на скрипта</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d извикване</item>
         <item quantity="other">%1$d извиквания</item>

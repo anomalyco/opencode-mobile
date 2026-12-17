@@ -141,7 +141,7 @@
     </plurals>
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">脚本</string>
-    <string name="transcript_tool_view_code">查看脚本</string>
+    <string name="transcript_tool_view_script">查看脚本</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="other">%1$d 次调用</item>
     </plurals>

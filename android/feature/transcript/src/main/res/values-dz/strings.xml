@@ -141,7 +141,7 @@
     </plurals>
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">ཡིག་ཚུགས།</string>
-    <string name="transcript_tool_view_code">ཡིག་ཚུགས་ལྟ།</string>
+    <string name="transcript_tool_view_script">ཡིག་ཚུགས་ལྟ།</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="other">འབོད་ཐེངས་ %1$d</item>
     </plurals>
