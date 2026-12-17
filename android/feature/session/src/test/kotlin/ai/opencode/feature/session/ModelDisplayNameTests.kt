@@ -1,5 +1,6 @@
 package ai.opencode.feature.session
 
+import ai.opencode.core.ui.ProviderIcon
 import ai.opencode.feature.composer.modelpicker.ModelDisplayNames
 import ai.opencode.feature.composer.modelpicker.OnePickerChip
 import ai.opencode.feature.composer.modelpicker.OnePickerProviderMark
@@ -24,7 +25,9 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ModelDisplayNameTests {
@@ -139,6 +142,14 @@ class ModelDisplayNameTests {
         val other = named.copy(providerID = "anthropic", name = "Different Name")
         initial = initial.copy(models = initial.models + other)
         h.state { assertEquals("Claude Opus 4.1", initial.currentModelName) }
+    }
+
+    @Test
+    fun nativeOpenCodeOmitsInlineProviderMark() {
+        assertFalse(ProviderIcon.showsInlineMark("opencode"))
+        assertTrue(ProviderIcon.showsInlineMark("opencode-go"))
+        assertTrue(ProviderIcon.showsInlineMark("anthropic"))
+        assertTrue(ProviderIcon.showsInlineMark("console-anthropic"))
     }
 
     @Test
