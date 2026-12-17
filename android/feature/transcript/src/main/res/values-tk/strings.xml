@@ -143,7 +143,59 @@
         <item quantity="one">%1$d gural ulanyldy</item>
         <item quantity="other">%1$d gural ulanyldy</item>
     </plurals>
-
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Skript</string>
+    <string name="transcript_tool_view_code">Skripti görkez</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d çagyryş</item>
+        <item quantity="other">%1$d çagyryş</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Redaktirlendi</string>
+    <string name="transcript_activity_ran">Işledildi</string>
+    <string name="transcript_activity_used">Ulanyldy</string>
+    <string name="transcript_activity_explored">Öwrenildi</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d faýl</item>
+        <item quantity="other">%1$d faýl</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d okama</item>
+        <item quantity="other">%1$d okama</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d gözleg</item>
+        <item quantity="other">%1$d gözleg</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d web gözlegi</item>
+        <item quantity="other">%1$d web gözlegi</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d sahypa</item>
+        <item quantity="other">%1$d sahypa</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d ussatlyk</item>
+        <item quantity="other">%1$d ussatlyk</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d buýruk</item>
+        <item quantity="other">%1$d buýruk</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d model çagyryşy</item>
+        <item quantity="other">%1$d model çagyryşy</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d kiçi agent</item>
+        <item quantity="other">%1$d kiçi agent</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d redaktirlenen faýl</item>
+        <item quantity="other">%1$d redaktirlenen faýl</item>
+    </plurals>
     <!-- Question rows -->
     <string name="transcript_question">Sorag</string>
     <string name="transcript_question_no_answer">Jogap ýok</string>

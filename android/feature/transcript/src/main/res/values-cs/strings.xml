@@ -151,7 +151,81 @@
         <item quantity="many">Použito %1$d nástroje</item>
         <item quantity="other">Použito %1$d nástrojů</item>
     </plurals>
-
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Skript</string>
+    <string name="transcript_tool_view_code">Zobrazit skript</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d volání</item>
+        <item quantity="few">%1$d volání</item>
+        <item quantity="many">%1$d volání</item>
+        <item quantity="other">%1$d volání</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Upraveno</string>
+    <string name="transcript_activity_ran">Spuštěno</string>
+    <string name="transcript_activity_used">Použito</string>
+    <string name="transcript_activity_explored">Průzkum</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d soubor</item>
+        <item quantity="few">%1$d soubory</item>
+        <item quantity="many">%1$d souboru</item>
+        <item quantity="other">%1$d souborů</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d čtení</item>
+        <item quantity="few">%1$d čtení</item>
+        <item quantity="many">%1$d čtení</item>
+        <item quantity="other">%1$d čtení</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d hledání</item>
+        <item quantity="few">%1$d hledání</item>
+        <item quantity="many">%1$d hledání</item>
+        <item quantity="other">%1$d hledání</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d hledání na webu</item>
+        <item quantity="few">%1$d hledání na webu</item>
+        <item quantity="many">%1$d hledání na webu</item>
+        <item quantity="other">%1$d hledání na webu</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d stránka</item>
+        <item quantity="few">%1$d stránky</item>
+        <item quantity="many">%1$d stránky</item>
+        <item quantity="other">%1$d stránek</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d dovednost</item>
+        <item quantity="few">%1$d dovednosti</item>
+        <item quantity="many">%1$d dovednosti</item>
+        <item quantity="other">%1$d dovedností</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d příkaz</item>
+        <item quantity="few">%1$d příkazy</item>
+        <item quantity="many">%1$d příkazu</item>
+        <item quantity="other">%1$d příkazů</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d volání modelu</item>
+        <item quantity="few">%1$d volání modelu</item>
+        <item quantity="many">%1$d volání modelu</item>
+        <item quantity="other">%1$d volání modelu</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d subagent</item>
+        <item quantity="few">%1$d subagenti</item>
+        <item quantity="many">%1$d subagenta</item>
+        <item quantity="other">%1$d subagentů</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d upravený soubor</item>
+        <item quantity="few">%1$d upravené soubory</item>
+        <item quantity="many">%1$d upraveného souboru</item>
+        <item quantity="other">%1$d upravených souborů</item>
+    </plurals>
     <!-- Question rows -->
     <string name="transcript_question">Otázka</string>
     <string name="transcript_question_no_answer">Bez odpovědi</string>

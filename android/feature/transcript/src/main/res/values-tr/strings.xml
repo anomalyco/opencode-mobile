@@ -143,7 +143,59 @@
         <item quantity="one">%1$d araç kullanıldı</item>
         <item quantity="other">%1$d araç kullanıldı</item>
     </plurals>
-
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Betik</string>
+    <string name="transcript_tool_view_code">Betiği göster</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d çağrı</item>
+        <item quantity="other">%1$d çağrı</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Düzenlendi</string>
+    <string name="transcript_activity_ran">Çalıştırıldı</string>
+    <string name="transcript_activity_used">Kullanıldı</string>
+    <string name="transcript_activity_explored">İncelendi</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d dosya</item>
+        <item quantity="other">%1$d dosya</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d okuma</item>
+        <item quantity="other">%1$d okuma</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d arama</item>
+        <item quantity="other">%1$d arama</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d web araması</item>
+        <item quantity="other">%1$d web araması</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d sayfa</item>
+        <item quantity="other">%1$d sayfa</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d beceri</item>
+        <item quantity="other">%1$d beceri</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d komut</item>
+        <item quantity="other">%1$d komut</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d model çağrısı</item>
+        <item quantity="other">%1$d model çağrısı</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d alt temsilci</item>
+        <item quantity="other">%1$d alt temsilci</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d düzenlenmiş dosya</item>
+        <item quantity="other">%1$d düzenlenmiş dosya</item>
+    </plurals>
     <!-- Question rows -->
     <string name="transcript_question">Soru</string>
     <string name="transcript_question_no_answer">Yanıt yok</string>

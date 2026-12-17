@@ -143,7 +143,59 @@
         <item quantity="one">Χρησιμοποιήθηκε %1$d εργαλείο</item>
         <item quantity="other">Χρησιμοποιήθηκαν %1$d εργαλεία</item>
     </plurals>
-
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Σενάριο</string>
+    <string name="transcript_tool_view_code">Προβολή κώδικα</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d κλήση</item>
+        <item quantity="other">%1$d κλήσεις</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">Επεξεργάστηκε</string>
+    <string name="transcript_activity_ran">Εκτέλεσε</string>
+    <string name="transcript_activity_used">Χρησιμοποίησε</string>
+    <string name="transcript_activity_explored">Εξερεύνησε</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d αρχείο</item>
+        <item quantity="other">%1$d αρχεία</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d ανάγνωση</item>
+        <item quantity="other">%1$d αναγνώσεις</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d αναζήτηση</item>
+        <item quantity="other">%1$d αναζητήσεις</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d αναζήτηση ιστού</item>
+        <item quantity="other">%1$d αναζητήσεις ιστού</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d σελίδα</item>
+        <item quantity="other">%1$d σελίδες</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d ικανότητα</item>
+        <item quantity="other">%1$d ικανότητες</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d εντολή</item>
+        <item quantity="other">%1$d εντολές</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d κλήση μοντέλου</item>
+        <item quantity="other">%1$d κλήσεις μοντέλου</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d υποπράκτορα</item>
+        <item quantity="other">%1$d υποπράκτορες</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d τροποποιημένο αρχείο</item>
+        <item quantity="other">%1$d τροποποιημένα αρχεία</item>
+    </plurals>
     <!-- Question rows -->
     <string name="transcript_question">Ερώτηση</string>
     <string name="transcript_question_no_answer">Καμία απάντηση</string>

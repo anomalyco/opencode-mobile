@@ -172,7 +172,7 @@ class SessionFeatureTestsInbox {
             assertEquals("A lone notice says what it was", "General finished", ToolGroupLabel.of(listOf(pendingNotice)).first)
         } else {
             assertEquals(TranscriptEntry.ToolGroup(groupID = "msg_0-tool-1", tools = listOf(noticeTool("1"), pendingNotice)), entries.last())
-            assertEquals("Notices don't inflate the count", "Used 1 tool", ToolGroupLabel.of(listOf(noticeTool("1"), pendingNotice)).first)
+            assertEquals("Notices don't inflate the count", "Ran 1 command", ToolGroupLabel.of(listOf(noticeTool("1"), pendingNotice)).first)
         }
     }
 
@@ -310,7 +310,7 @@ class SessionFeatureTestsInbox {
         val entries = TranscriptEntry.build(store.state.visibleItems, isRunning = true)
         assertEquals("No Updates row of its own", listOf("msg_0-text-0", "group-msg_1-tool-read", "msg_1-text-0"), entries.map { it.id })
         assertEquals(TranscriptEntry.ToolGroup(groupID = "msg_1-tool-read", tools = listOf(read, pendingNotice)), entries[1])
-        assertEquals("Notices don't inflate the count", "Used 1 tool", ToolGroupLabel.of(listOf(read, pendingNotice)).first)
+        assertEquals("Notices don't inflate the count", "Ran 1 command", ToolGroupLabel.of(listOf(read, pendingNotice)).first)
     }
 
     @Test fun cancelledPendingNoticeLeavesTheTranscript() = sessionTest { h ->

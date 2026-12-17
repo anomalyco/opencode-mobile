@@ -151,7 +151,81 @@
         <item quantity="many">Naudota %1$d įrankio</item>
         <item quantity="other">Naudota %1$d įrankių</item>
     </plurals>
-
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Scenarijus</string>
+    <string name="transcript_tool_view_code">Rodyti scenarijų</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d iškvietimas</item>
+        <item quantity="few">%1$d iškvietimai</item>
+        <item quantity="many">%1$d iškvietimo</item>
+        <item quantity="other">%1$d iškvietimų</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Redaguota</string>
+    <string name="transcript_activity_ran">Įvykdyta</string>
+    <string name="transcript_activity_used">Panaudota</string>
+    <string name="transcript_activity_explored">Ištirta</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d failas</item>
+        <item quantity="few">%1$d failai</item>
+        <item quantity="many">%1$d failo</item>
+        <item quantity="other">%1$d failų</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d skaitymas</item>
+        <item quantity="few">%1$d skaitymai</item>
+        <item quantity="many">%1$d skaitymo</item>
+        <item quantity="other">%1$d skaitymų</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d paieška</item>
+        <item quantity="few">%1$d paieškos</item>
+        <item quantity="many">%1$d paieškos</item>
+        <item quantity="other">%1$d paieškų</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d paieška internete</item>
+        <item quantity="few">%1$d paieškos internete</item>
+        <item quantity="many">%1$d paieškos internete</item>
+        <item quantity="other">%1$d paieškų internete</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d puslapis</item>
+        <item quantity="few">%1$d puslapiai</item>
+        <item quantity="many">%1$d puslapio</item>
+        <item quantity="other">%1$d puslapių</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d įgūdis</item>
+        <item quantity="few">%1$d įgūdžiai</item>
+        <item quantity="many">%1$d įgūdžio</item>
+        <item quantity="other">%1$d įgūdžių</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d komanda</item>
+        <item quantity="few">%1$d komandos</item>
+        <item quantity="many">%1$d komandos</item>
+        <item quantity="other">%1$d komandų</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d modelio iškvietimas</item>
+        <item quantity="few">%1$d modelio iškvietimai</item>
+        <item quantity="many">%1$d modelio iškvietimo</item>
+        <item quantity="other">%1$d modelio iškvietimų</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d subagentas</item>
+        <item quantity="few">%1$d subagentai</item>
+        <item quantity="many">%1$d subagento</item>
+        <item quantity="other">%1$d subagentų</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d redaguotas failas</item>
+        <item quantity="few">%1$d redaguoti failai</item>
+        <item quantity="many">%1$d redaguoto failo</item>
+        <item quantity="other">%1$d redaguotų failų</item>
+    </plurals>
     <!-- Question rows -->
     <string name="transcript_question">Klausimas</string>
     <string name="transcript_question_no_answer">Nėra atsakymo</string>

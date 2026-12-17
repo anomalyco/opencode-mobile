@@ -147,7 +147,70 @@
         <item quantity="one">Izmantots %1$d instruments</item>
         <item quantity="other">Izmantoti %1$d instrumenti</item>
     </plurals>
-
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Skripts</string>
+    <string name="transcript_tool_view_code">Skatīt skriptu</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="zero">%1$d izsaukumu</item>
+        <item quantity="one">%1$d izsaukums</item>
+        <item quantity="other">%1$d izsaukumi</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Rediģēts</string>
+    <string name="transcript_activity_ran">Izpildīts</string>
+    <string name="transcript_activity_used">Izmantots</string>
+    <string name="transcript_activity_explored">Izpētīts</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="zero">%1$d failu</item>
+        <item quantity="one">%1$d fails</item>
+        <item quantity="other">%1$d faili</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="zero">%1$d lasīšanu</item>
+        <item quantity="one">%1$d lasīšana</item>
+        <item quantity="other">%1$d lasīšanas</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="zero">%1$d meklēšanu</item>
+        <item quantity="one">%1$d meklēšana</item>
+        <item quantity="other">%1$d meklēšanas</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="zero">%1$d tīmekļa meklēšanu</item>
+        <item quantity="one">%1$d tīmekļa meklēšana</item>
+        <item quantity="other">%1$d tīmekļa meklēšanas</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="zero">%1$d lapu</item>
+        <item quantity="one">%1$d lapa</item>
+        <item quantity="other">%1$d lapas</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="zero">%1$d prasmju</item>
+        <item quantity="one">%1$d prasme</item>
+        <item quantity="other">%1$d prasmes</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="zero">%1$d komandu</item>
+        <item quantity="one">%1$d komanda</item>
+        <item quantity="other">%1$d komandas</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="zero">%1$d modeļa izsaukumu</item>
+        <item quantity="one">%1$d modeļa izsaukums</item>
+        <item quantity="other">%1$d modeļa izsaukumi</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="zero">%1$d apakšaģentu</item>
+        <item quantity="one">%1$d apakšaģents</item>
+        <item quantity="other">%1$d apakšaģenti</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="zero">%1$d rediģētu failu</item>
+        <item quantity="one">%1$d rediģēts fails</item>
+        <item quantity="other">%1$d rediģēti faili</item>
+    </plurals>
     <!-- Question rows -->
     <string name="transcript_question">Jautājums</string>
     <string name="transcript_question_no_answer">Nav atbildes</string>

@@ -143,7 +143,59 @@
         <item quantity="one">%1$d उपकरण प्रयोग गरियो</item>
         <item quantity="other">%1$d उपकरणहरू प्रयोग गरियो</item>
     </plurals>
-
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">स्क्रिप्ट</string>
+    <string name="transcript_tool_view_code">स्क्रिप्ट हेर्नुहोस्</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d कल</item>
+        <item quantity="other">%1$d कलहरू</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%2$s %1$s</string>
+    <string name="transcript_activity_edited">सम्पादन गरियो</string>
+    <string name="transcript_activity_ran">चलाइयो</string>
+    <string name="transcript_activity_used">प्रयोग गरियो</string>
+    <string name="transcript_activity_explored">अन्वेषण गरियो</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d फाइल</item>
+        <item quantity="other">%1$d फाइलहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d पठन</item>
+        <item quantity="other">%1$d पठनहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d खोज</item>
+        <item quantity="other">%1$d खोजहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d वेब खोज</item>
+        <item quantity="other">%1$d वेब खोजहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d पृष्ठ</item>
+        <item quantity="other">%1$d पृष्ठहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d सीप</item>
+        <item quantity="other">%1$d सीपहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d आदेश</item>
+        <item quantity="other">%1$d आदेशहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d मोडेल कल</item>
+        <item quantity="other">%1$d मोडेल कलहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d उप-एजेन्ट</item>
+        <item quantity="other">%1$d उप-एजेन्टहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d सम्पादित फाइल</item>
+        <item quantity="other">%1$d सम्पादित फाइलहरू</item>
+    </plurals>
     <!-- Question rows -->
     <string name="transcript_question">प्रश्न</string>
     <string name="transcript_question_no_answer">कुनै जवाफ छैन</string>

@@ -147,7 +147,70 @@
         <item quantity="many">Usou %1$d ferramentas</item>
         <item quantity="other">Usou %1$d ferramentas</item>
     </plurals>
-
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Script</string>
+    <string name="transcript_tool_view_code">Ver código</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d chamada</item>
+        <item quantity="many">%1$d chamadas</item>
+        <item quantity="other">%1$d chamadas</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">Editou</string>
+    <string name="transcript_activity_ran">Executou</string>
+    <string name="transcript_activity_used">Usou</string>
+    <string name="transcript_activity_explored">Explorou</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d arquivo</item>
+        <item quantity="many">%1$d arquivos</item>
+        <item quantity="other">%1$d arquivos</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d leitura</item>
+        <item quantity="many">%1$d leituras</item>
+        <item quantity="other">%1$d leituras</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d busca</item>
+        <item quantity="many">%1$d buscas</item>
+        <item quantity="other">%1$d buscas</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d busca na web</item>
+        <item quantity="many">%1$d buscas na web</item>
+        <item quantity="other">%1$d buscas na web</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d página</item>
+        <item quantity="many">%1$d páginas</item>
+        <item quantity="other">%1$d páginas</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d habilidade</item>
+        <item quantity="many">%1$d habilidades</item>
+        <item quantity="other">%1$d habilidades</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d comando</item>
+        <item quantity="many">%1$d comandos</item>
+        <item quantity="other">%1$d comandos</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d chamada de modelo</item>
+        <item quantity="many">%1$d chamadas de modelo</item>
+        <item quantity="other">%1$d chamadas de modelo</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d subagente</item>
+        <item quantity="many">%1$d subagentes</item>
+        <item quantity="other">%1$d subagentes</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d arquivo editado</item>
+        <item quantity="many">%1$d arquivos editados</item>
+        <item quantity="other">%1$d arquivos editados</item>
+    </plurals>
     <!-- Question rows -->
     <string name="transcript_question">Pergunta</string>
     <string name="transcript_question_no_answer">Sem resposta</string>

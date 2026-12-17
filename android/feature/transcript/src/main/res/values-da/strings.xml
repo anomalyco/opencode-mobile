@@ -143,7 +143,59 @@
         <item quantity="one">Brugte %1$d værktøj</item>
         <item quantity="other">Brugte %1$d værktøjer</item>
     </plurals>
-
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Script</string>
+    <string name="transcript_tool_view_code">Vis script</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d kald</item>
+        <item quantity="other">%1$d kald</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">Redigerede</string>
+    <string name="transcript_activity_ran">Kørte</string>
+    <string name="transcript_activity_used">Brugte</string>
+    <string name="transcript_activity_explored">Udforskede</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d fil</item>
+        <item quantity="other">%1$d filer</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d læsning</item>
+        <item quantity="other">%1$d læsninger</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d søgning</item>
+        <item quantity="other">%1$d søgninger</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d websøgning</item>
+        <item quantity="other">%1$d websøgninger</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d side</item>
+        <item quantity="other">%1$d sider</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d færdighed</item>
+        <item quantity="other">%1$d færdigheder</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d kommando</item>
+        <item quantity="other">%1$d kommandoer</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d modelkald</item>
+        <item quantity="other">%1$d modelkald</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d underagent</item>
+        <item quantity="other">%1$d underagenter</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d redigeret fil</item>
+        <item quantity="other">%1$d redigerede filer</item>
+    </plurals>
     <!-- Question rows -->
     <string name="transcript_question">Spørgsmål</string>
     <string name="transcript_question_no_answer">Intet svar</string>

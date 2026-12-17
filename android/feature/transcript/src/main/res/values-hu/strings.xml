@@ -143,7 +143,59 @@
         <item quantity="one">%1$d eszköz használva</item>
         <item quantity="other">%1$d eszköz használva</item>
     </plurals>
-
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Szkript</string>
+    <string name="transcript_tool_view_code">Szkript megjelenítése</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d hívás</item>
+        <item quantity="other">%1$d hívás</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Szerkesztve</string>
+    <string name="transcript_activity_ran">Futtatva</string>
+    <string name="transcript_activity_used">Használva</string>
+    <string name="transcript_activity_explored">Felderítve</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d fájl</item>
+        <item quantity="other">%1$d fájl</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d olvasás</item>
+        <item quantity="other">%1$d olvasás</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d keresés</item>
+        <item quantity="other">%1$d keresés</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d webes keresés</item>
+        <item quantity="other">%1$d webes keresés</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d oldal</item>
+        <item quantity="other">%1$d oldal</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d képesség</item>
+        <item quantity="other">%1$d képesség</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d parancs</item>
+        <item quantity="other">%1$d parancs</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d modellhívás</item>
+        <item quantity="other">%1$d modellhívás</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d alügynök</item>
+        <item quantity="other">%1$d alügynök</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d szerkesztett fájl</item>
+        <item quantity="other">%1$d szerkesztett fájl</item>
+    </plurals>
     <!-- Question rows -->
     <string name="transcript_question">Kérdés</string>
     <string name="transcript_question_no_answer">Nincs válasz</string>

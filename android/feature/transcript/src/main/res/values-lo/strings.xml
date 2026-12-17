@@ -139,7 +139,48 @@
     <plurals name="transcript_tool_group_used">
         <item quantity="other">ໃຊ້ເຄື່ອງມື %1$d ຢ່າງ</item>
     </plurals>
-
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">ສະຄຣິບ</string>
+    <string name="transcript_tool_view_code">ເບິ່ງສະຄຣິບ</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="other">%1$d ການເອີ້ນໃຊ້</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">ແກ້ໄຂ</string>
+    <string name="transcript_activity_ran">ແລ່ນ</string>
+    <string name="transcript_activity_used">ໃຊ້</string>
+    <string name="transcript_activity_explored">ສຳຫຼວດ</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="other">%1$d ໄຟລ໌</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="other">%1$d ການອ່ານ</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="other">%1$d ການຄົ້ນຫາ</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="other">%1$d ການຄົ້ນຫາເວັບ</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="other">%1$d ໜ້າ</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="other">%1$d ທັກສະ</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="other">%1$d ຄຳສັ່ງ</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="other">%1$d ການເອີ້ນໃຊ້ຕົວແບບ</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="other">%1$d ຕົວແທນຍ່ອຍ</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="other">%1$d ໄຟລ໌ທີ່ແກ້ໄຂ</item>
+    </plurals>
     <!-- Question rows -->
     <string name="transcript_question">ຄຳຖາມ</string>
     <string name="transcript_question_no_answer">ບໍ່ມີຄຳຕອບ</string>

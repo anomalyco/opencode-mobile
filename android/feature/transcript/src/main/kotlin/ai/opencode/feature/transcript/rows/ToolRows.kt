@@ -1,5 +1,9 @@
 package ai.opencode.feature.transcript.rows
 
+import ai.opencode.feature.transcript.markdown.OpenCodeMarkdownBlock
+import ai.opencode.feature.transcript.markdown.ui.MarkdownPresentation
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.foundation.layout.BoxWithConstraints
 import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.sharing.TranscriptVerbosity
 import ai.opencode.core.ui.OpenCodeIcon
@@ -61,6 +65,15 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
+import ai.opencode.core.ui.OpenCodeShape
+import ai.opencode.core.ui.OpenCodeSheetHandle
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -197,8 +210,24 @@ private fun InlineToolGroupHeaderLabel(header: InlineToolGroupHeader, expanded: 
         // 1.12.1 with "LayoutNode N not found in RectList" (b/549552303, fixed in 1.13.0-beta01;
         // found against a live server). Restore alignByBaseline once Compose is on 1.13.
         Row(modifier) {
-            // RollingNumber falls back to plain text when it doesn't fit (iOS `ViewThatFits`).
-            RollingNumber(header.title, Modifier.inlineRowPulse(header.isRunning), style = style, color = colors.secondaryText)
+            // The title gives way first, so the failed count and the chevron always show.
+            val measurer = rememberTextMeasurer()
+            BoxWithConstraints(Modifier.weight(1f, fill = false)) {
+                val fits = measurer.measure(header.title, style, maxLines = 1).size.width <= constraints.maxWidth
+                if (fits) {
+                    // RollingNumber falls back to plain text when it doesn't fit (iOS `ViewThatFits`).
+                    RollingNumber(header.title, Modifier.inlineRowPulse(header.isRunning), style = style, color = colors.secondaryText)
+                } else {
+                    Text(
+                        header.title,
+                        Modifier.inlineRowPulse(header.isRunning),
+                        style = style,
+                        color = colors.secondaryText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
             header.detail?.let {
                 Text(
                     it,
@@ -306,7 +335,7 @@ internal fun InlineToolGroupView(entry: TranscriptEntry, key: String, items: Lis
         if (videos.isNotEmpty()) AgentFileCards(videos, onOpen = { context.send(TranscriptAction.OpenFile(it)) })
         val kind = thought?.kind as? InlineToolRow.Kind.Thought
         val hasBody = kind == null || InlineToolRow.thoughtBody(kind.text, kind.inProgress).isNotEmpty()
-        DisclosedBand(isExpanded && hasBody) {
+        DisclosedBand(isExpanded && hasBody, ruled = true) {
             Column {
                 for (row in rows) InlineToolRowView(entry, row, subagents, isAlone = thought != null)
             }
@@ -329,28 +358,62 @@ private fun InlineToolRowView(entry: TranscriptEntry, row: InlineToolRow, subage
     }
 }
 
-@Composable
-private fun ScriptLinks(entry: TranscriptEntry, row: InlineToolRow) {
-    val disclosure = LocalTranscriptRowContext.current.disclosure
-    // The output belongs to the script, not the last tool it called.
+/** The scripts whose flattened calls [row] shows. The output belongs to the script, not a call. */
+private fun scriptsOf(entry: TranscriptEntry, row: InlineToolRow): List<OpenCodeTranscriptItem.Tool> {
+    val found = mutableListOf<OpenCodeTranscriptItem.Tool>()
     val items = (entry as? TranscriptEntry.ToolGroup)?.tools.orEmpty()
     for (source in items) {
         if (source !is OpenCodeTranscriptItem.Tool || source.call.name != "execute") continue
         if (row.memberIDs.none { it.startsWith(source.id + ":") }) continue
+        found.add(source)
+    }
+    return found
+}
+
+@Composable
+private fun ScriptLinks(entry: TranscriptEntry, row: InlineToolRow) {
+    for (source in scriptsOf(entry, row)) {
         val script = source.call
         val key = "${row.id}:script:${source.id}"
-        val open = disclosure.isOpen(Kind, key)
-        val state = stringResource(if (open) R.string.transcript_expanded else R.string.transcript_collapsed)
+        var open by remember(key) { mutableStateOf(false) }
         Text(
-            script.displayName,
-            Modifier
-                .heightIn(min = TranscriptMetrics.minimumHitSide)
-                .rowHitTarget(target = Modifier.rowClickable(role = Role.Button) { disclosure.toggle(Kind, key, entry.id) })
-                .semantics { stateDescription = state },
+            stringResource(R.string.transcript_tool_view_code),
+            // A 48 dp target that takes only the label's own line, so no gap opens under it.
+            Modifier.minimumHitTarget(target = Modifier.rowClickable(role = Role.Button) { open = true }),
             style = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.Medium),
             color = OpenCodeTheme.colors.secondaryText,
         )
-        if (open) ToolBody(entry, key, script.copy(metadata = emptyMap()))
+        if (open) ScriptSheet(entry, key, script) { open = false }
+    }
+}
+
+/** The script behind a flattened row, with its output: desktop's Execute dialog as a sheet. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ScriptSheet(entry: TranscriptEntry, key: String, script: OpenCodeToolCall, onClose: () -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = onClose,
+        modifier = Modifier.testTag("script-sheet"),
+        sheetState = rememberModalBottomSheetState(),
+        shape = OpenCodeShape.sheetTop,
+        dragHandle = { OpenCodeSheetHandle() },
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = TranscriptMetrics.standard)
+                .padding(bottom = TranscriptMetrics.standard),
+            verticalArrangement = Arrangement.spacedBy(TranscriptMetrics.clustered),
+        ) {
+            Text(
+                stringResource(R.string.transcript_tool_script),
+                Modifier.semantics { heading() },
+                style = OpenCodeTextStyles.headline,
+                color = OpenCodeTheme.colors.text,
+            )
+            ToolBody(entry, key, script.copy(metadata = emptyMap()))
+        }
     }
 }
 
@@ -381,6 +444,8 @@ private fun InlineRowDisclosure(
     val expandedLabel = stringResource(R.string.transcript_expanded)
     val collapsedLabel = stringResource(R.string.transcript_collapsed)
     var detailFits by remember(row.id) { mutableStateOf(true) }
+    val script = if (thought == null) scriptsOf(entry, row).firstOrNull() else null
+    var scriptOpen by remember(row.id) { mutableStateOf(false) }
     val labelHeight: FiniteAnimationSpec<IntSize> = if (rememberReduceMotion()) snap() else DisclosureMotion.spring(opening = true).spec(IntSize.VisibilityThreshold)
     Column {
         // A lone thought's group header is its label; its own label arrives when a tool joins it.
@@ -389,9 +454,11 @@ private fun InlineRowDisclosure(
             enter = DisclosedTransition.enter + expandVertically(labelHeight, expandFrom = Alignment.Top),
             exit = ExitTransition.None,
         ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
             InlineRowLabel(
                 row,
                 Modifier
+                    .weight(1f)
                     .rowHitTarget(
                         top = 0.dp,
                         bottom = 0.dp,
@@ -409,7 +476,22 @@ private fun InlineRowDisclosure(
                     },
                 onDetailFits = { detailFits = it },
             )
+            // Desktop shows this on hover; a phone shows it once the row is open.
+            if (expanded && script != null) {
+                val viewCode = stringResource(R.string.transcript_tool_view_code)
+                Text(
+                    viewCode,
+                    Modifier
+                        .padding(start = TranscriptMetrics.compact, end = TranscriptMetrics.compact)
+                        .minimumHitTarget(target = Modifier.rowClickable(role = Role.Button) { scriptOpen = true }),
+                    style = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.Medium),
+                    color = OpenCodeTheme.colors.secondaryText,
+                    maxLines = 1,
+                )
+            }
+            }
         }
+        if (scriptOpen && script != null) ScriptSheet(entry, "${row.id}:script:${script.id}", script.call) { scriptOpen = false }
         DisclosedContent(expanded) {
             if (thought != null) {
                 val shape = RoundedCornerShape(TranscriptMetrics.controlCornerRadius)
@@ -427,7 +509,6 @@ private fun InlineRowDisclosure(
                 Column(Modifier.padding(top = TranscriptMetrics.compact), verticalArrangement = Arrangement.spacedBy(TranscriptMetrics.clustered)) {
                     val headerDetail = if (bodies.size == 1 && detailFits) row.detail else null
                     for ((id, call) in bodies) ToolBody(entry, id, call, headerDetail)
-                    ScriptLinks(entry, row)
                 }
             }
         }
@@ -435,8 +516,8 @@ private fun InlineRowDisclosure(
 }
 
 /**
- * The desktop's tool row (`basic-tool.css`): a faint tool glyph, a medium-weight name and a muted
- * detail; only commands are mono, and only failures are marked, in red.
+ * The desktop's tool row: a muted name and a darker detail, no glyph; only commands are mono,
+ * and only failures are marked, in red.
  */
 @Composable
 private fun InlineRowLabel(row: InlineToolRow, modifier: Modifier = Modifier, onDetailFits: (Boolean) -> Unit = {}) {
@@ -444,37 +525,9 @@ private fun InlineRowLabel(row: InlineToolRow, modifier: Modifier = Modifier, on
     val style = OpenCodeTextStyles.subheadline
     Row(
         modifier.fillMaxWidth().padding(vertical = InlineRowMetrics.rowPadding),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(Modifier.height(with(LocalDensity.current) { style.lineHeight.toDp() }), contentAlignment = Alignment.Center) {
-            OpenCodeIcon(
-                toolGlyph(row),
-                contentDescription = null,
-                size = 16.dp,
-                tint = if (row.isFailed) colors.danger else colors.tertiaryText,
-            )
-        }
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            InlineRowText(row, style, onDetailFits)
-        }
-    }
-}
-
-/** The tool's glyph, by name (the desktop shows one per tool kind). */
-private fun toolGlyph(row: InlineToolRow): String {
-    if (row.detailIsCommand) return "terminal"
-    if (row.kind is InlineToolRow.Kind.Reads) return "doc.text"
-    if (row.kind is InlineToolRow.Kind.Thought) return "text.bubble"
-    val name = row.name.lowercase()
-    return when {
-        // Before "write": todowrite.
-        "todo" in name -> "checklist"
-        "read" in name -> "doc.text"
-        "write" in name -> "doc"
-        "edit" in name || "patch" in name -> "pencil"
-        "grep" in name || "glob" in name || "search" in name || "find" in name || "list" in name -> "magnifyingglass"
-        "fetch" in name || "web" in name -> "globe"
-        else -> "hammer.fill"
+        InlineRowText(row, style, onDetailFits)
     }
 }
 
@@ -485,8 +538,8 @@ private fun RowScope.InlineRowText(row: InlineToolRow, style: TextStyle, onDetai
         Text(
             row.name,
             Modifier.alignByBaseline().inlineRowPulse(row.isRunning),
-            style = style.copy(fontWeight = FontWeight.Medium),
-            color = if (row.isFailed) colors.danger else colors.text,
+            style = style,
+            color = if (row.isFailed) colors.danger else colors.secondaryText,
         )
         val detail = row.detail
         if (detail != null) {
@@ -495,7 +548,7 @@ private fun RowScope.InlineRowText(row: InlineToolRow, style: TextStyle, onDetai
                 detail,
                 Modifier.alignByBaseline().weight(1f, fill = false),
                 style = if (row.detailIsCommand) TranscriptFonts.toolFont else style,
-                color = if (row.isFailed) colors.danger else colors.secondaryText,
+                color = if (row.isFailed) colors.danger else colors.text,
                 maxLines = if (unlimited) Int.MAX_VALUE else 1,
                 overflow = TextOverflow.Ellipsis,
                 onTextLayout = { onDetailFits(!it.hasVisualOverflow) },
@@ -560,9 +613,11 @@ private fun ToolBody(entry: TranscriptEntry, id: String, call: OpenCodeToolCall,
     val showsError = call.error != null && (call.decline == null || call.declineReason != null)
     val hasResult = output.isNotEmpty() || showsError
     val command = if (shellCommand == headerDetail && hasResult) null else shellCommand
-    val arguments = if (showsChange) emptyList() else call.arguments.filter { (_, value) -> value != headerDetail }
+    // A script's code reads as code, not as a "code" argument.
+    val script = if (call.name == "execute") call.input.obj?.get("code")?.string?.nonEmpty else null
+    val arguments = if (showsChange) emptyList() else call.arguments.filter { (key, value) -> value != headerDetail && !(script != null && key == "code") }
     val shape = RoundedCornerShape(TranscriptMetrics.controlCornerRadius)
-    val hasInput = command != null || arguments.isNotEmpty() || showsChange
+    val hasInput = command != null || arguments.isNotEmpty() || showsChange || script != null
     Column(
         Modifier
             .padding(end = TranscriptMetrics.compact, bottom = TranscriptMetrics.clustered)
@@ -590,6 +645,10 @@ private fun ToolBody(entry: TranscriptEntry, id: String, call: OpenCodeToolCall,
         }
         if (written != null) {
             Column(Modifier.fillMaxWidth().padding(TranscriptMetrics.standard)) { FoldedCode(entry, "$id-content", written, colors.text) }
+        }
+        if (script != null) {
+            val code = remember(script, colors) { MarkdownPresentation.code(OpenCodeMarkdownBlock.HighlightedCode(script, "typescript"), colors) }
+            SelectionContainer { Text(code, Modifier.fillMaxWidth().padding(TranscriptMetrics.standard), style = TranscriptFonts.toolFont) }
         }
         if (command != null || arguments.isNotEmpty()) {
             SelectionContainer {
@@ -759,8 +818,8 @@ private fun InlineQuestionLine(line: InlineQuestion.Line) {
  * row's own disclosure spring ([BandClock]), drawn below the row while it closes.
  */
 @Composable
-private fun DisclosedBand(isOpen: Boolean, content: @Composable () -> Unit) {
+private fun DisclosedBand(isOpen: Boolean, ruled: Boolean = false, content: @Composable () -> Unit) {
     BandClock(isOpen, Modifier.fillMaxWidth()) {
-        TranscriptBand(verticalPadding = InlineRowMetrics.bandPadding) { Column { content() } }
+        TranscriptBand(verticalPadding = InlineRowMetrics.bandPadding, ruled = ruled) { Column { content() } }
     }
 }
