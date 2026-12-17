@@ -143,8 +143,11 @@
         <item quantity="one">Օգտագործվել է %1$d գործիք</item>
         <item quantity="other">Օգտագործվել է %1$d գործիք</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Սկրիպտ</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Կանչվեց</string>
     <string name="transcript_tool_view_script">Դիտել սկրիպտը</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d կանչ</item>
@@ -196,6 +199,7 @@
         <item quantity="one">%1$d խմբագրված ֆայլ</item>
         <item quantity="other">%1$d խմբագրված ֆայլ</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Հարց</string>
     <string name="transcript_question_no_answer">Պատասխան չկա</string>

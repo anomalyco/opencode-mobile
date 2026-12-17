@@ -151,8 +151,11 @@
         <item quantity="many">Naudota %1$d įrankio</item>
         <item quantity="other">Naudota %1$d įrankių</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Scenarijus</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Iškviesta</string>
     <string name="transcript_tool_view_script">Rodyti scenarijų</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d iškvietimas</item>
@@ -226,6 +229,7 @@
         <item quantity="many">%1$d redaguoto failo</item>
         <item quantity="other">%1$d redaguotų failų</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Klausimas</string>
     <string name="transcript_question_no_answer">Nėra atsakymo</string>

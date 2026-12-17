@@ -139,8 +139,11 @@
     <plurals name="transcript_tool_group_used">
         <item quantity="other">ใช้เครื่องมือ %1$d รายการ</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">สคริปต์</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">เรียกใช้</string>
     <string name="transcript_tool_view_script">ดูสคริปต์</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="other">เรียกใช้ %1$d ครั้ง</item>
@@ -181,6 +184,7 @@
     <plurals name="transcript_activity_edited_files">
         <item quantity="other">แก้ไข %1$d ไฟล์</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">คำถาม</string>
     <string name="transcript_question_no_answer">ไม่มีคำตอบ</string>

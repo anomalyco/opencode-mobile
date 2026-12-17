@@ -139,8 +139,11 @@
     <plurals name="transcript_tool_group_used">
         <item quantity="other">도구 %1$d개 사용</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">스크립트</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">호출됨</string>
     <string name="transcript_tool_view_script">스크립트 보기</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="other">호출 %1$d회</item>
@@ -181,6 +184,7 @@
     <plurals name="transcript_activity_edited_files">
         <item quantity="other">편집된 파일 %1$d개</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">질문</string>
     <string name="transcript_question_no_answer">답변 없음</string>

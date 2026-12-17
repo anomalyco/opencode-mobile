@@ -143,8 +143,11 @@
         <item quantity="one">%1$dটি টুল ব্যবহার করা হয়েছে</item>
         <item quantity="other">%1$dটি টুল ব্যবহার করা হয়েছে</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">স্ক্রিপ্ট</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">কল করা হয়েছে</string>
     <string name="transcript_tool_view_script">স্ক্রিপ্ট দেখুন</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$dটি কল</item>
@@ -196,6 +199,7 @@
         <item quantity="one">%1$dটি সম্পাদিত ফাইল</item>
         <item quantity="other">%1$dটি সম্পাদিত ফাইল</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">প্রশ্ন</string>
     <string name="transcript_question_no_answer">কোনো উত্তর নেই</string>

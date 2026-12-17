@@ -143,8 +143,11 @@
         <item quantity="one">Notaði %1$d verkfæri</item>
         <item quantity="other">Notaði %1$d verkfæri</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Skrifta</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Kallað á</string>
     <string name="transcript_tool_view_script">Skoða kóða</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d kall</item>
@@ -196,6 +199,7 @@
         <item quantity="one">%1$d breytt skrá</item>
         <item quantity="other">%1$d breyttar skrár</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Spurning</string>
     <string name="transcript_question_no_answer">Ekkert svar</string>

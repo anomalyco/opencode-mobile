@@ -143,8 +143,11 @@
         <item quantity="one">මෙවලම් %1$dක් භාවිත කළා</item>
         <item quantity="other">මෙවලම් %1$dක් භාවිත කළා</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">ස්ක්‍රිප්ටය</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">කැඳවූ</string>
     <string name="transcript_tool_view_script">ස්ක්‍රිප්ටය බලන්න</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">කැඳවීම් %1$dක්</item>
@@ -196,6 +199,7 @@
         <item quantity="one">සංස්කරණය කළ ගොනු %1$dක්</item>
         <item quantity="other">සංස්කරණය කළ ගොනු %1$dක්</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">ප්රශ්නය</string>
     <string name="transcript_question_no_answer">පිළිතුරක් නැත</string>

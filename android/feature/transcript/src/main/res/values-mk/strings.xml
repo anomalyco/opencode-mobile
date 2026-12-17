@@ -143,8 +143,11 @@
         <item quantity="one">Користена е %1$d алатка</item>
         <item quantity="other">Користени се %1$d алатки</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Скрипта</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Повикано</string>
     <string name="transcript_tool_view_script">Прикажи скрипта</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d повик</item>
@@ -196,6 +199,7 @@
         <item quantity="one">%1$d уредена датотека</item>
         <item quantity="other">%1$d уредени датотеки</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Прашање</string>
     <string name="transcript_question_no_answer">Без одговор</string>

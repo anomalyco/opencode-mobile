@@ -143,8 +143,11 @@
         <item quantity="one">%1$d hulpmiddel gebruikt</item>
         <item quantity="other">%1$d hulpmiddelen gebruikt</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Script</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Aangeroepen</string>
     <string name="transcript_tool_view_script">Script bekijken</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d aanroep</item>
@@ -196,6 +199,7 @@
         <item quantity="one">%1$d bewerkt bestand</item>
         <item quantity="other">%1$d bewerkte bestanden</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Vraag</string>
     <string name="transcript_question_no_answer">Geen antwoord</string>

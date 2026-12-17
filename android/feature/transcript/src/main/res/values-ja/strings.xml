@@ -139,8 +139,11 @@
     <plurals name="transcript_tool_group_used">
         <item quantity="other">%1$d個のツールを使用</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">スクリプト</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">呼び出し</string>
     <string name="transcript_tool_view_script">スクリプトを表示</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="other">呼び出し%1$d回</item>
@@ -181,6 +184,7 @@
     <plurals name="transcript_activity_edited_files">
         <item quantity="other">編集済みファイル%1$d件</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">質問</string>
     <string name="transcript_question_no_answer">回答なし</string>

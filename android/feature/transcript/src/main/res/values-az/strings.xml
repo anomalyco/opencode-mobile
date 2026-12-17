@@ -143,8 +143,11 @@
         <item quantity="one">%1$d alət istifadə edildi</item>
         <item quantity="other">%1$d alət istifadə edildi</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Skript</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Çağırıldı</string>
     <string name="transcript_tool_view_script">Skriptə bax</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d çağırış</item>
@@ -196,6 +199,7 @@
         <item quantity="one">%1$d redaktə edilmiş fayl</item>
         <item quantity="other">%1$d redaktə edilmiş fayl</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Sual</string>
     <string name="transcript_question_no_answer">Cavab yoxdur</string>

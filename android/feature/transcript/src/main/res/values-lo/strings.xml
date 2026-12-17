@@ -139,8 +139,11 @@
     <plurals name="transcript_tool_group_used">
         <item quantity="other">ໃຊ້ເຄື່ອງມື %1$d ຢ່າງ</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">ສະຄຣິບ</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">ເອີ້ນໃຊ້</string>
     <string name="transcript_tool_view_script">ເບິ່ງສະຄຣິບ</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="other">%1$d ການເອີ້ນໃຊ້</item>
@@ -181,6 +184,7 @@
     <plurals name="transcript_activity_edited_files">
         <item quantity="other">%1$d ໄຟລ໌ທີ່ແກ້ໄຂ</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">ຄຳຖາມ</string>
     <string name="transcript_question_no_answer">ບໍ່ມີຄຳຕອບ</string>

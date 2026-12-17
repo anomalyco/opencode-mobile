@@ -143,8 +143,11 @@
         <item quantity="one">%1$d eszköz használva</item>
         <item quantity="other">%1$d eszköz használva</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Szkript</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Meghívva</string>
     <string name="transcript_tool_view_script">Szkript megjelenítése</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d hívás</item>
@@ -196,6 +199,7 @@
         <item quantity="one">%1$d szerkesztett fájl</item>
         <item quantity="other">%1$d szerkesztett fájl</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Kérdés</string>
     <string name="transcript_question_no_answer">Nincs válasz</string>

@@ -139,8 +139,11 @@
     <plurals name="transcript_tool_group_used">
         <item quantity="other">បានប្រើឧបករណ៍ %1$d</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">ស្គ្រីប</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">បានហៅ</string>
     <string name="transcript_tool_view_script">មើលកូដ</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="other">ការហៅ %1$d ដង</item>
@@ -181,6 +184,7 @@
     <plurals name="transcript_activity_edited_files">
         <item quantity="other">ឯកសារដែលបានកែសម្រួលចំនួន %1$d</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">សំណួរ</string>
     <string name="transcript_question_no_answer">គ្មានចម្លើយ</string>

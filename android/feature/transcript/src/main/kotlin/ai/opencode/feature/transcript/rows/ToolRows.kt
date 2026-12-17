@@ -1,6 +1,10 @@
 package ai.opencode.feature.transcript.rows
 
 import ai.opencode.core.motion.rememberReduceMotion
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
 import ai.opencode.core.sharing.TranscriptVerbosity
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeIconSize
@@ -210,8 +214,17 @@ private fun InlineToolGroupHeaderLabel(header: InlineToolGroupHeader, expanded: 
         Row(modifier) {
             // The title gives way first, so the failed count and the chevron always show.
             val measurer = rememberTextMeasurer()
+            val chipFill = colors.inlineCodeFill
             BoxWithConstraints(Modifier.weight(1f, fill = false)) {
-                val fits = measurer.measure(header.title, style, maxLines = 1).size.width <= constraints.maxWidth
+                val layout = measurer.measure(header.title, style, maxLines = 1)
+                val fits = layout.size.width <= constraints.maxWidth
+                val chips = chipRects(header.title, layout)
+                Box(
+                    Modifier.matchParentSize().drawBehind {
+                        // A chip the ellipsis cut off isn't drawn.
+                        for (chip in chips) if (chip.right <= size.width) drawRoundRect(chipFill, chip.topLeft, chip.size, CornerRadius(4.dp.toPx()))
+                    },
+                )
                 if (fits) {
                     // RollingNumber falls back to plain text when it doesn't fit (iOS `ViewThatFits`).
                     RollingNumber(header.title, Modifier.inlineRowPulse(header.isRunning), style = style, color = colors.secondaryText)
@@ -512,6 +525,21 @@ private fun InlineRowDisclosure(
     }
 }
 
+/** Where the header's chips go: each name between two [ToolGroupLabel.CHIP_EDGE]s, edges included. */
+private fun chipRects(title: String, layout: TextLayoutResult): List<Rect> {
+    val rects = mutableListOf<Rect>()
+    var from = 0
+    while (true) {
+        val start = title.indexOf(ToolGroupLabel.CHIP_EDGE, from)
+        val end = if (start < 0) -1 else title.indexOf(ToolGroupLabel.CHIP_EDGE, start + 1)
+        if (end < 0) return rects
+        val first = layout.getBoundingBox(start)
+        val last = layout.getBoundingBox(end)
+        rects += Rect(first.left, first.top, last.right, last.bottom)
+        from = end + 1
+    }
+}
+
 /**
  * The desktop's tool row: a muted name and a darker detail, no glyph; only commands are mono,
  * and only failures are marked, in red.
@@ -538,6 +566,10 @@ private fun RowScope.InlineRowText(row: InlineToolRow, style: TextStyle, onDetai
             style = style,
             color = if (row.isFailed) colors.danger else colors.secondaryText,
         )
+        val chip = Modifier.background(colors.inlineCodeFill, RoundedCornerShape(4.dp)).padding(horizontal = 4.dp)
+        row.calledTool?.let {
+            Text(it, Modifier.alignByBaseline().then(chip), style = TranscriptFonts.toolFont, color = if (row.isFailed) colors.danger else colors.text, maxLines = 1)
+        }
         val detail = row.detail
         if (detail != null) {
             val unlimited = isAccessibilityTextSize()
@@ -551,7 +583,7 @@ private fun RowScope.InlineRowText(row: InlineToolRow, style: TextStyle, onDetai
                 onTextLayout = { onDetailFits(!it.hasVisualOverflow) },
             )
         }
-        row.repeatCount?.let { Text("×$it", Modifier.alignByBaseline(), style = style, color = colors.tertiaryText) }
+        row.repeatCount?.let { Text("×$it", Modifier.alignByBaseline().then(chip), style = OpenCodeTextStyles.footnote, color = colors.secondaryText) }
         // Denying is an answer, not a failure.
         if (row.isDenied) Text(stringResource(R.string.transcript_tool_denied), Modifier.alignByBaseline(), style = style, color = colors.secondaryText)
     }

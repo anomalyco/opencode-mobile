@@ -139,8 +139,11 @@
     <plurals name="transcript_tool_group_used">
         <item quantity="other">Menggunakan %1$d alat</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Skrip</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Memanggil</string>
     <string name="transcript_tool_view_script">Lihat skrip</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="other">%1$d pemanggilan</item>
@@ -181,6 +184,7 @@
     <plurals name="transcript_activity_edited_files">
         <item quantity="other">%1$d berkas diedit</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Pertanyaan</string>
     <string name="transcript_question_no_answer">Tidak ada jawaban</string>

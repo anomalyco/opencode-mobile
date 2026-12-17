@@ -139,8 +139,11 @@
     <plurals name="transcript_tool_group_used">
         <item quantity="other">已使用 %1$d 个工具</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">脚本</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">已调用</string>
     <string name="transcript_tool_view_script">查看脚本</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="other">%1$d 次调用</item>
@@ -181,6 +184,7 @@
     <plurals name="transcript_activity_edited_files">
         <item quantity="other">%1$d 个已编辑文件</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">问题</string>
     <string name="transcript_question_no_answer">无答案</string>

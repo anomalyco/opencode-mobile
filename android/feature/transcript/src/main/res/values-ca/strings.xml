@@ -147,8 +147,11 @@
         <item quantity="many">S\'han fet servir %1$d eines</item>
         <item quantity="other">S\'han fet servir %1$d eines</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Script</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">S\'ha cridat</string>
     <string name="transcript_tool_view_script">Veure el codi</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d crida</item>
@@ -211,6 +214,7 @@
         <item quantity="many">%1$d fitxers editats</item>
         <item quantity="other">%1$d fitxers editats</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Pregunta</string>
     <string name="transcript_question_no_answer">Sense resposta</string>

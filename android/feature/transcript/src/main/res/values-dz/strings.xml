@@ -139,8 +139,11 @@
     <plurals name="transcript_tool_group_used">
         <item quantity="other">ལག་ཆ་ %1$d ལག་ལེན་འཐབ་ཡོདཔ།</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">ཡིག་ཚུགས།</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">འབོད་བཀུག་འབད་ཡོད</string>
     <string name="transcript_tool_view_script">ཡིག་ཚུགས་ལྟ།</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="other">འབོད་ཐེངས་ %1$d</item>
@@ -181,6 +184,7 @@
     <plurals name="transcript_activity_edited_files">
         <item quantity="other">ཞུན་དག་འབད་ཡོད་པའི་ཡིག་སྣོད་ %1$d</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">དྲི་བ།</string>
     <string name="transcript_question_no_answer">ལན་མེད།</string>

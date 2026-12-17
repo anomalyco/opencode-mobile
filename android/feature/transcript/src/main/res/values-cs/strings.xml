@@ -151,8 +151,11 @@
         <item quantity="many">Použito %1$d nástroje</item>
         <item quantity="other">Použito %1$d nástrojů</item>
     </plurals>
+
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Skript</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Zavoláno</string>
     <string name="transcript_tool_view_script">Zobrazit skript</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d volání</item>
@@ -226,6 +229,7 @@
         <item quantity="many">%1$d upraveného souboru</item>
         <item quantity="other">%1$d upravených souborů</item>
     </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Otázka</string>
     <string name="transcript_question_no_answer">Bez odpovědi</string>

@@ -37,13 +37,17 @@ data class InlineToolRow(
                 "llm" -> OpenCodeToolCall.displayName("model")
                 // The desktop's name for a script it shows as one row.
                 "execute" -> localized(R.string.transcript_tool_script)
-                // A connected tool keeps the name the script called it by ("browse.wait_for"), as on the desktop.
-                else -> if ('.' in kind.call.name) kind.call.name else kind.call.displayName
+                // The desktop's "Called browse.wait_for": the tool's own name follows, in [calledTool].
+                else -> if ('.' in kind.call.name) localized(R.string.transcript_tool_called) else kind.call.displayName
             }
             is Kind.Reads -> localized(R.string.transcript_tool_read)
             is Kind.Notice -> TranscriptNoticeKind.headingOfNotice(kind.text)
             is Kind.Thought -> localized(if (kind.inProgress) R.string.transcript_thinking else R.string.transcript_thought)
         }
+
+    /** A connected tool's name as the script called it ("browse.wait_for"), shown as a chip. */
+    val calledTool: String?
+        get() = (kind as? Kind.Tool)?.call?.name?.takeIf { '.' in it }
 
     val detail: String?
         get() = when (kind) {
@@ -402,6 +406,9 @@ data class InlineToolGroupHeader(
 }
 
 object ToolGroupLabel {
+    /** A narrow space on each side of a name the header draws as a chip. */
+    const val CHIP_EDGE = '\u202F'
+
     /**
      * The collapsed row's label and quiet cue. With tools, what they did ([activity]); a lone notice says
      * what it was (“Shell finished”), several of one kind are counted (“2 subagents finished”),
@@ -501,7 +508,9 @@ object ToolGroupLabel {
             count(R.plurals.transcript_activity_pages, pages),
             count(R.plurals.transcript_activity_skills, skills),
         )
-        val usedClauses = namespaces.toList() +
+        // The connected tools' names go between chip edges, side by side: the header draws them as chips.
+        val chips = namespaces.joinToString(" ") { "$CHIP_EDGE$it$CHIP_EDGE" }
+        val usedClauses = listOfNotNull(chips.nonEmpty) +
             listOfNotNull(count(R.plurals.transcript_activity_model_calls, modelCalls), count(R.plurals.transcript_activity_subagents, subagents)) +
             used
         // A script that recorded no calls is still something that ran, when nothing else says so.

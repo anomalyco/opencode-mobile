@@ -146,6 +146,8 @@
 
     <!-- A Code Mode script's row, and what its calls did -->
     <string name="transcript_tool_script">Script</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Called</string>
     <string name="transcript_tool_view_script">View script</string>
     <plurals name="transcript_tool_script_calls">
         <item quantity="one">%1$d call</item>
