@@ -35,7 +35,11 @@ enum ShareNotifier {
   private static func post(_ content: UNMutableNotificationContent) async -> Bool {
     guard await isAllowed() else { return false }
     let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
-    try? await UNUserNotificationCenter.current().add(request)
-    return true
+    do {
+      try await UNUserNotificationCenter.current().add(request)
+      return true
+    } catch {
+      return false
+    }
   }
 }

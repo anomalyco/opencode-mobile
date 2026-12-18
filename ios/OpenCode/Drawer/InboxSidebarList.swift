@@ -90,11 +90,6 @@ struct InboxSidebarList: View {
     .accessibilityAction(.escape) {
       if selecting { store.send(.inboxSidebar(.selection(.cancelTapped))) }
     }
-    // Each visit reads the archived list again, so the row's count follows
-    // archiving on other clients.
-    .onChange(of: isVisible, initial: true) { _, visible in
-      if visible { store.send(.inboxSidebar(.archived(.listRequested))) }
-    }
     .onScrollGeometryChange(for: CGFloat.self) { geometry in
       geometry.contentOffset.y + geometry.contentInsets.top
     } action: { _, scrolled in

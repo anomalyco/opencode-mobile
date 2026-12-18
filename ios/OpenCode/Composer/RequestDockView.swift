@@ -153,15 +153,23 @@ struct RequestDockView: View {
     .onChange(of: live == nil) { _, gone in
       if gone { leave() }
     }
-    .onChange(of: store.dockRequestID, initial: true) { _, id in
+    .onChange(of: store.dockRequestID, initial: true) { _, _ in
       sentAction = nil
       expandedPermissionID = nil
+    }
+    .task(id: store.dockRequestID) {
+      let id = store.dockRequestID
+      let sessionID = store.session?.id
       // Only the live screen, never an inert Catch Up preview.
-      guard id != nil, store.isVisible, UIAccessibility.isVoiceOverRunning else { return }
-      Task { @MainActor in
-        try? await Task.sleep(for: .milliseconds(400))
-        arrivalFocused = true
+      guard let id, store.isVisible, store.isAnsweringRequest, UIAccessibility.isVoiceOverRunning else { return }
+      do {
+        try await Task.sleep(for: .milliseconds(400))
+      } catch {
+        return
       }
+      guard !Task.isCancelled, store.dockRequestID == id, store.session?.id == sessionID,
+            store.isVisible, store.isAnsweringRequest, UIAccessibility.isVoiceOverRunning else { return }
+      arrivalFocused = true
     }
     .onChange(of: store.respondingRequestIDs.isEmpty) { _, idle in
       if idle, let id = store.dockRequestID, store.requestDock.requestFailures[id] == .reply { sentAction = nil }

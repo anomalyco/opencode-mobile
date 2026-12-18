@@ -12,6 +12,8 @@ enum DrawerListPerfProbe {
   @MainActor private static var mountTime: CFTimeInterval?
   @MainActor private static var mountFootprint = 0
   @MainActor private static var marked = false
+  private static let timeout: CFTimeInterval = 20
+  @MainActor fileprivate static var hasExpired: Bool { mountTime.map { CACurrentMediaTime() - $0 > timeout } ?? false }
 
   @MainActor static func mountStarted() {
     guard isEnabled, mountTime == nil else { return }
@@ -20,6 +22,7 @@ enum DrawerListPerfProbe {
   }
 
   @MainActor fileprivate static func frame(_ root: UIView?) -> Bool {
+    guard !hasExpired else { return true }
     guard !marked, let mountTime, let root else { return marked }
     guard let list = collectionView(in: root), list.visibleCells.count >= 4 else { return false }
     marked = true
@@ -78,21 +81,42 @@ enum DrawerListPerfProbe {
 
     override func didMoveToWindow() {
       super.didMoveToWindow()
-      guard window != nil, link == nil, !DrawerListPerfProbe.marked else { return }
-      let link = CADisplayLink(target: self, selector: #selector(tick))
-      link.add(to: .main, forMode: .common)
-      self.link = link
+      guard window != nil, !DrawerListPerfProbe.marked, !DrawerListPerfProbe.hasExpired else {
+        stopLink()
+        return
+      }
+      guard link == nil else { return }
+      link = DisplayLinkTarget.link { [weak self] link in
+        guard let self else {
+          link.invalidate()
+          return
+        }
+        self.tick()
+      }
     }
 
-    @objc private func tick() {
+    private func stopLink() {
+      link?.invalidate()
+      link = nil
+    }
+
+    private func tick() {
+      if window == nil || DrawerListPerfProbe.hasExpired {
+        stopLink()
+        return
+      }
+      var ancestor = superview
+      while let current = ancestor {
+        if current.isHidden { return }
+        ancestor = current.superview
+      }
       // The drawer's own host: the nearest ancestor holding a collection view.
       var root: UIView? = superview
       while let candidate = root, DrawerListPerfProbe.collectionView(in: candidate) == nil {
         root = candidate.superview
       }
       if DrawerListPerfProbe.frame(root) || window == nil {
-        link?.invalidate()
-        link = nil
+        stopLink()
       }
     }
   }

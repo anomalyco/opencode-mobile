@@ -24,7 +24,7 @@ extension SessionFeature {
         // Let go to send and pressed again before its last words landed:
         // that message finalizes and goes out on its own, with its draft,
         // and this press records the next one into an empty composer.
-        guard let send, let hold = state.dictationHold, state.sendingDictation == nil,
+        guard let send, let hold = state.dictationHold, !hold.isLocked, state.sendingDictation == nil,
               !state.isAnsweringRequest,
               !state.pendingFiles.contains(where: \.isUploading) else { return .none }
         var draft = state.draftState
@@ -117,20 +117,28 @@ extension SessionFeature {
       if state.isVoiceAvailable { state.dictationEndedAt = date.now }
       guard errorMessage == nil else {
         haptics.play(.error)
-        return .none
+        return sending.draft == .init() ? .none : keepUnsent(sending, in: &state)
       }
+      let transcript = sending.draft.text.hasPrefix(sending.base)
+        ? String(sending.draft.text.dropFirst(sending.base.count))
+        : ""
+      let spokeNewWords = !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       // Sent only into the session it was sent in, while the user is here
-      // to see it; otherwise its words wait as a draft in that session.
-      // A request holding the composer can't take a message: it waits as one.
+      // to see it and the unlocked hold actually captured new words or audio;
+      // otherwise its words wait as a draft in that session. A request holding
+      // the composer can't take a message: it waits as one.
       guard sending.sessionID == state.session?.id, state.isSceneActive, !sending.keepsAsDraft,
             !state.isAnsweringRequest else {
+        return keepUnsent(sending, in: &state)
+      }
+      let voice = voiceAttachment(audio, base: sending.base, draft: sending.draft.text, in: state)
+      guard spokeNewWords || voice != nil else {
         return keepUnsent(sending, in: &state)
       }
       // Sent through the composer's own path, with the newer recording's
       // composer set aside and left running.
       let composer = state.draftState
       state.draftState = sending.draft
-      let voice = voiceAttachment(audio, base: sending.base, in: state)
       let send = sendComposer(delivery: sending.delivery, isDeferred: true, keepsDictation: true, voice: voice, in: &state)
       state.draftState = composer
       return send
@@ -150,20 +158,23 @@ extension SessionFeature {
       if errorMessage != nil { haptics.play(.error) }
       // A held mic's words reach the draft only now: sent on success, kept
       // for editing if the engine failed.
+      let wasUnlockedHold = state.dictationHold?.isLocked == false
+      let spokeNewWords = !state.dictation.transcript(in: state.draft).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       if let hold = state.dictationHold {
         state.dictationHold = nil
         state.draft = hold.text
       }
       state.applyBarEdit()
       let stop = stopDictation(&state)
-      // Never sent from the background: the words wait in the draft.
+      // Never sent from the background, or on an unlocked hold with no new words or audio.
       guard let delivery, errorMessage == nil, state.isSceneActive else { return stop }
+      let voice = voiceAttachment(audio, base: state.dictationBase, draft: state.draft, in: state)
+      guard !wasUnlockedHold || spokeNewWords || voice != nil else { return stop }
       // Bound to the request it answered: if that one's gone by then,
       // nothing is sent (never a message draft that came back meanwhile).
       if state.isAnsweringRequest, let id = state.dockRequestID {
         return .merge(stop, .send(.requestBarSent(requestID: id)))
       }
-      let voice = voiceAttachment(audio, base: state.dictationBase, in: state)
       guard state.hasPromptContent || voice != nil else { return stop }
       state.dictationSendPending = true
       return .merge(stop, .send(.deferredSendReady(delivery, voice: voice)))
@@ -177,9 +188,15 @@ extension SessionFeature {
     }
   }
 
-  private func voiceAttachment(_ audio: Data?, base: String, in state: State) -> OpenCodeOutgoingAttachment? {
-    guard let audio, !state.isAnsweringRequest else { return nil }
-    let suffix = state.draft.hasPrefix(base) ? String(state.draft.dropFirst(base.count)) : ""
+  private func voiceAttachment(
+    _ audio: Data?,
+    base: String,
+    draft: String,
+    in state: State
+  ) -> OpenCodeOutgoingAttachment? {
+    guard let audio, !audio.isEmpty, !state.isAnsweringRequest,
+          state.sendVoiceAsAudio, state.currentModelReads("audio") else { return nil }
+    let suffix = draft.hasPrefix(base) ? String(draft.dropFirst(base.count)) : ""
     return OpenCodeOutgoingAttachment(
       data: audio, mime: "audio/wav", name: "voice.wav",
       voiceTranscript: suffix.trimmingCharacters(in: .whitespacesAndNewlines)

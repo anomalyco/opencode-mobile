@@ -28,7 +28,7 @@ nonisolated struct SessionWindowTarget: Codable, Hashable, Sendable {
   var userActivity: NSUserActivity {
     let activity = NSUserActivity(activityType: Self.activityType)
     activity.userInfo = ["serverID": serverID, "sessionID": sessionID]
-    activity.targetContentIdentifier = "session-window/\(sessionID)"
+    activity.targetContentIdentifier = "session-window/\(serverID)/\(sessionID)"
     activity.isEligibleForHandoff = false
     activity.isEligibleForSearch = false
     return activity
@@ -428,7 +428,9 @@ private struct SessionWindowFollow: ViewModifier {
           store.send(.home(.sessionTapped(pending.sessionID)))
         }
         .onContinueUserActivity(SessionWindowTarget.activityType) { activity in
-          guard let next = SessionWindowTarget(activity: activity), next != shown else { return }
+          guard let next = SessionWindowTarget(activity: activity),
+                store.home?.server.persistenceID == next.serverID,
+                next != shown else { return }
           store.send(.home(.sessionTapped(next.sessionID)))
         }
     } else {

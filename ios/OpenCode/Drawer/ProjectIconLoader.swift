@@ -165,7 +165,7 @@ actor ProjectIconLoader: CoalescedLoaderActor {
       )
       return entry.result
     }
-    if source.lowercased().hasPrefix("data:image/") {
+    if source.prefix(11).lowercased() == "data:image/" {
       let icon = await Self.decodeDataURI(source)
       let lifetime = icon == nil ? Self.missingLifetime : Self.immutableLifetime
       let entry = Entry(icon: icon, expires: cache.now() + lifetime)

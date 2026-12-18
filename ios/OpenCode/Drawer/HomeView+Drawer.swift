@@ -2,7 +2,7 @@ import ComposableArchitecture
 import SwiftUI
 import UIKit
 
-private struct DrawerArchivedTrigger: Equatable {
+struct DrawerArchivedTrigger: Equatable {
   var visible: Bool
   var connected: Bool
   var serverID: String
@@ -37,6 +37,18 @@ extension HomeView {
         inboxSidebarList
       } else {
         sessionList(width: width, insets: insets, footerBottom: footerBottom, customBottom: customBottom)
+      }
+    }
+    .onChange(
+      of: DrawerArchivedTrigger(
+        visible: isDrawerVisible,
+        connected: store.hasConnected,
+        serverID: store.server.persistenceID
+      ),
+      initial: true
+    ) { _, trigger in
+      if trigger.visible, trigger.connected {
+        store.send(.inboxSidebar(.archived(.listRequested)))
       }
     }
     .modifier(DrawerListPerfProbe.Marker())
@@ -172,18 +184,6 @@ extension HomeView {
       if DrawerTimeReveal.isTraced { DrawerRevealTrace(reveal: timeReveal) }
       if DrawerPinDrag.isTraced { DrawerPinDragTraceView(pinDrag: pinDrag) }
       #endif
-    }
-    .onChange(
-      of: DrawerArchivedTrigger(
-        visible: isDrawerVisible,
-        connected: store.hasConnected,
-        serverID: store.server.persistenceID
-      ),
-      initial: true
-    ) { _, trigger in
-      if trigger.visible, trigger.connected {
-        store.send(.inboxSidebar(.archived(.listRequested)))
-      }
     }
   }
 
@@ -366,13 +366,22 @@ extension HomeView {
     SessionRowMenu(store: store, session: session, isPinned: isPinned).uiMenu
   }
 
+  /// Whether selecting `sessionID` changes what sits on screen (another
+  /// session, a pushed subagent, or the root session’s open in-app browser).
+  static func selectionChangesScreen(_ sessionID: String, in state: HomeFeature.State) -> Bool {
+    state.sessionDetail?.session?.id != sessionID
+      || !state.subagentStack.isEmpty
+      || state.sessionDetail?.browser.isOpen == true
+  }
+
   private func selectSession(_ sessionID: String) {
+    let changesScreen = Self.selectionChangesScreen(sessionID, in: store.state)
     // Another session opens with the keyboard down from its first frame.
-    if sessionID != selectedSessionID { DrawerKeyboardHold.cardWillChange() }
+    if changesScreen { DrawerKeyboardHold.cardWillChange() }
     // An uncached session keeps the old one's card until it loads; the
     // drawer closes onto the one chosen, in the same update.
     chosenSessionID = sessionID
-    if selectedSessionID != sessionID { store.send(.sessionTapped(sessionID)) }
+    if changesScreen { store.send(.sessionTapped(sessionID)) }
     endSearch()
     closeSessionDrawer()
   }

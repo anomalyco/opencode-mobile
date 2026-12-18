@@ -46,6 +46,7 @@ final class AppIconBadge {
   private var savedLedger: AppBadgeLedger?
   /// The server the badge last counted, for builds without an App Group.
   private var countedKey: String?
+  private nonisolated(unsafe) var observers: [any NSObjectProtocol] = []
 
   /// Without an App Group (an unsigned simulator build, nil `defaults`)
   /// nothing reads the ledger, so it isn't written; the icon still shows
@@ -58,11 +59,19 @@ final class AppIconBadge {
     self.setBadgeCount = setBadgeCount
     // The notification service extension badges pushes and updates the
     // ledger, so leaving and coming back write both again, as they always
-    // did. The app's one instance keeps its observers for good.
-    for name in [UIScene.willDeactivateNotification, UIScene.didActivateNotification] {
-      _ = NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+    // did. Keep the tokens so transient instances release their observers.
+    observers = [UIScene.willDeactivateNotification, UIScene.didActivateNotification].map { name in
+      NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
         MainActor.assumeIsolated { self?.resync() }
       }
+    }
+  }
+
+  // `observers` is never mutated after `init`, and `removeObserver` is thread-safe
+  // (swiftlang/swift#88036; see ConnectionMonitor).
+  nonisolated deinit {
+    for observer in observers {
+      NotificationCenter.default.removeObserver(observer)
     }
   }
 

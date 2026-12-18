@@ -8,12 +8,47 @@ import Foundation
 /// process-wide and shared; navigation, the drawer, the sidebar, the composer
 /// and the transcript are the window's own.
 extension AppFeature.State {
-  /// A further window's state: the saved server's Home, restored on `target`
-  /// (or, without one, the session the first window would restore). Its
-  /// last-viewed session and sidebar live in memory, so switching sessions
-  /// or hiding the sidebar here never changes the first window's.
+  /// A further window's state: `target`'s server when known (otherwise the saved
+  /// server's Home), restored on `target` (or, without one, the session the first
+  /// window would restore). Its last-viewed session and sidebar live in memory,
+  /// so switching sessions or hiding the sidebar here never changes the first
+  /// window's.
   init(window target: SessionWindowTarget?) {
+    @Shared(.lastViewedSessionIDs) var sharedLastViewed
+    @Shared(.sessionReadDates) var sharedReadDates
+    @Shared(.manuallyUnreadSessionKeys) var sharedManuallyUnread
+    let originalLastViewed = sharedLastViewed
+    let originalReadDates = sharedReadDates
+    let originalManuallyUnread = sharedManuallyUnread
+    if let target {
+      let targeted = [target.serverID: target.sessionID]
+      if sharedLastViewed != targeted {
+        $sharedLastViewed.withLock { $0 = targeted }
+      }
+    }
+    defer {
+      if target != nil, sharedLastViewed != originalLastViewed {
+        $sharedLastViewed.withLock { $0 = originalLastViewed }
+      }
+    }
     self.init()
+    if let target, home?.server.persistenceID != target.serverID,
+       let server = knownServers.first(where: { $0.persistenceID == target.serverID }) {
+      // Discard any read-state mutation `self.init()` wrote while restoring the
+      // default server we are immediately replacing (e.g. Open at Launch).
+      if sharedReadDates != originalReadDates {
+        $sharedReadDates.withLock { $0 = originalReadDates }
+      }
+      if sharedManuallyUnread != originalManuallyUnread {
+        $sharedManuallyUnread.withLock { $0 = originalManuallyUnread }
+      }
+      let targeted = [target.serverID: target.sessionID]
+      if sharedLastViewed != targeted {
+        $sharedLastViewed.withLock { $0 = targeted }
+      }
+      @Dependency(\.homeSnapshotDate) var snapshotDate
+      restoreCachedHome(for: server, status: .reconnecting, now: snapshotDate.now)
+    }
     guard var home else { return }
     let serverID = home.server.persistenceID
     let remembered = if let target {
@@ -23,7 +58,9 @@ extension AppFeature.State {
     }
     home.$lastViewedSessionIDs = Shared(value: remembered)
     home.$isSidebarShown = Shared(value: home.isSidebarShown)
-    home.restoreInitialSession()
+    if target == nil {
+      home.restoreInitialSession()
+    }
     self.home = home
   }
 

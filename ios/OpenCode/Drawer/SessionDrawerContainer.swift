@@ -105,6 +105,8 @@ struct SessionDrawerContainer<Content: View, Drawer: View, Chrome: View, Behind:
   ) {
     controller.notifyDrawerWillHide()
     controller.pageStack?.finishTransition()
+    controller.keyboardHold.release()
+    controller.stopSpring()
     controller.finishModeTransition()
     controller.stack.cancelPendingAnimations()
   }
@@ -709,6 +711,7 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
 
   func setPresented(_ presented: Bool, animated: Bool) {
     guard presented != isPresented, sidebarShown == nil || !presented else { return }
+    if catchUp == nil { cancelPanInFlight() }
     isPresented = presented
     // The drawer button opens it; a programmatic close is a session row,
     // New Session, Catch Up or What’s New taking the card back, and those
@@ -1044,7 +1047,7 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
     view.endEditing(true)
   }
 
-  private func stopSpring() {
+  func stopSpring() {
     springLink?.stop()
     springLink = nil
     spring = nil

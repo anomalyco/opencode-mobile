@@ -62,6 +62,7 @@ struct CatchUpChrome: View {
             }
           }
           .padding(.horizontal, CatchUpMetrics.sideInset)
+          .windowControlsClearance()
         }
       }
       .frame(height: CatchUpMetrics.headerHeight)
