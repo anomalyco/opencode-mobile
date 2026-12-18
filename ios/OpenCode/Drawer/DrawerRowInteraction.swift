@@ -140,8 +140,27 @@ struct DrawerRowInteraction {
     init(row: DrawerRowInteraction) { self.row = row }
     @objc func selectRow() { row.select() }
 
-    isolated deinit {
-      releaseHeld()
+    // swiftlang/swift#88036; see ConnectionMonitor
+    nonisolated deinit {
+      pendingRelease?.cancel()
+      pendingFold?.cancel()
+      let liftView = self.liftView
+      let proxy = self.proxy
+      let cover = self.cover
+      let pinDrag = isHoldingList ? heldPinDrag : nil
+      let heldList = isHoldingList ? self.heldList : nil
+      guard liftView != nil || proxy != nil || cover != nil || pinDrag != nil || heldList != nil else { return }
+      if Thread.isMainThread {
+        MainActor.assumeIsolated {
+          Self.cleanUpHeld(liftView: liftView, proxy: proxy, cover: cover, pinDrag: pinDrag, heldList: heldList)
+        }
+      } else {
+        DispatchQueue.main.async {
+          MainActor.assumeIsolated {
+            Self.cleanUpHeld(liftView: liftView, proxy: proxy, cover: cover, pinDrag: pinDrag, heldList: heldList)
+          }
+        }
+      }
     }
 
     /// The observer watches alongside every other recognizer on the row.
@@ -211,14 +230,14 @@ struct DrawerRowInteraction {
     /// hold ends: the menu closing, a drag ending, a lift cancelled before
     /// either, the row leaving its window or changing size, and this
     /// coordinator going away.
-    private var liftView: DrawerLiftView?
+    private nonisolated(unsafe) var liftView: DrawerLiftView?
     /// What UIKit lifts for the menu instead: an empty view over the row
     /// with no background or shadow, so the system's platter never shows
     /// and the menu still opens beside the row.
-    private var proxy: UIView?
+    private nonisolated(unsafe) var proxy: UIView?
     /// Hides the row's own place while it's held. Inside the row's own
     /// view, so it goes wherever the row goes.
-    private var cover: UIView?
+    private nonisolated(unsafe) var cover: UIView?
     /// A drag grew out of the hold; it releases the bitmap when it ends.
     private var isDragActive = false
     /// The menu is on screen.
@@ -226,16 +245,17 @@ struct DrawerRowInteraction {
     /// A menu Pin or Unpin is carrying the held row to its new place.
     private var isTravelling = false
     /// This row's open menu keeps the list as it is (`DrawerPinDrag.holdsList`).
-    private var isHoldingList = false
-    private weak var heldList: UICollectionView?
+    private nonisolated(unsafe) var isHoldingList = false
+    private nonisolated(unsafe) weak var heldPinDrag: DrawerPinDrag?
+    private nonisolated(unsafe) weak var heldList: UICollectionView?
     /// The menu's fold, after which the list and the row move.
-    private var pendingFold: DispatchWorkItem?
+    private nonisolated(unsafe) var pendingFold: DispatchWorkItem?
     /// How many items the open menu has, to tell whether it fits beside the row.
     private var menuItems = 0
     /// The held row sits above the menu's dim (`menuFits`).
     private var liftsAboveMenu = false
     /// The release a lifted finger schedules; a new touch or hold cancels it.
-    private var pendingRelease: DispatchWorkItem?
+    private nonisolated(unsafe) var pendingRelease: DispatchWorkItem?
 
     /// Every row's frozen bitmap still in a window. A drop can finish on a
     /// row other than the one lifted (and a reordered row's coordinator can
@@ -298,12 +318,34 @@ struct DrawerRowInteraction {
       resumeList()
     }
 
+    private static func cleanUpHeld(
+      liftView: DrawerLiftView?,
+      proxy: UIView?,
+      cover: UIView?,
+      pinDrag: DrawerPinDrag?,
+      heldList: UICollectionView?
+    ) {
+      liftView?.removeFromSuperview()
+      proxy?.removeFromSuperview()
+      if let cover {
+        (cover.superview as? DrawerRowView)?.onHeld?(false)
+        cover.removeFromSuperview()
+      }
+      pinDrag?.holdsList = false
+      if let host = heldList?.superview {
+        host.setNeedsLayout()
+        host.layoutIfNeeded()
+      }
+    }
+
     /// The list applies what changed while this row's menu was open, with
     /// its own move, now.
     private func resumeList() {
       guard isHoldingList else { return }
       isHoldingList = false
-      row.pinDrag?.holdsList = false
+      let pinDrag = heldPinDrag ?? row.pinDrag
+      heldPinDrag = nil
+      pinDrag?.holdsList = false
       let host = heldList?.superview
       heldList = nil
       host?.setNeedsLayout()
@@ -658,6 +700,7 @@ struct DrawerRowInteraction {
       if let pinDrag = row.pinDrag, let list = Self.cell(containing: interaction.view)?.superview as? UICollectionView {
         pinDrag.holdsList = true
         isHoldingList = true
+        heldPinDrag = pinDrag
         heldList = list
       }
       // Above the menu's dim, which UIKit adds as the menu appears: the held

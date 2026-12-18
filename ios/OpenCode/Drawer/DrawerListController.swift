@@ -73,7 +73,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
 
   private var revealOffset: CGFloat = 0
   private var revealProgress: CGFloat = 0
-  private var release: (link: MotionDisplayLink, spring: SpringSolver, progress: CGFloat, offset: CGFloat)?
+  private nonisolated(unsafe) var release: (link: MotionDisplayLink, spring: SpringSolver, progress: CGFloat, offset: CGFloat)?
   /// Server Flow: pictures of the rows of servers the drawer left, by server,
   /// leaving with their names.
   private var leavingRows: [String: [UIView]] = [:]
@@ -106,8 +106,14 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
 
   @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
 
-  isolated deinit {
-    release?.link.stop()
+  // swiftlang/swift#88036; see ConnectionMonitor
+  nonisolated deinit {
+    guard let link = release?.link else { return }
+    if Thread.isMainThread {
+      MainActor.assumeIsolated { link.stop() }
+    } else {
+      DispatchQueue.main.async { MainActor.assumeIsolated { link.stop() } }
+    }
   }
 
   override func viewDidLoad() {
@@ -905,8 +911,10 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
     // the walk linear (twice per level is exponential in a hosted tree).
     var seen = Set<ObjectIdentifier>()
     var queue: [NSObject] = [root]
-    while !queue.isEmpty {
-      let node = queue.removeFirst()
+    var index = 0
+    while index < queue.count {
+      let node = queue[index]
+      index += 1
       guard seen.insert(ObjectIdentifier(node)).inserted else { continue }
       if node.isAccessibilityElement, accessibilityIdentifier(of: node) == identifier { return node }
       // `accessibilityElementCount()` is `NSNotFound` for a non-container.
