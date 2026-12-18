@@ -658,13 +658,23 @@ Working, Speaking, Both Speaking and Needs Your Input, silently.
   while a call is live; otherwise refused at once. Unlike a screen request they work in
   the background and under a sheet: nothing waits on the person, and music on a call
   with the phone locked is normal.
-- Each call gets exactly one reply. A play's download, start and reply run as one
-  effect: a newer play refuses the one still downloading, and the call ending refuses
-  it, both in the same pass; the cancelled effect's own refusal then finds it answered,
-  and is the backstop if nothing answered. A play whose reply finds its call gone (the
-  socket closed and refused it) stops its own track (`stopTrack`, never a newer one),
-  so nothing plays that the agent was told didn't. A download that finishes after it
-  was cancelled never starts: the player checks under its lock.
+- Each call gets at most one reply, owned by a single-use latch (`ReplyClaim`) shared
+  by the download, start and reply inside one effect. A newer play or the call ending
+  claims the latch synchronously in the same pass before cancelling and sends its own
+  refusal; if the in-flight load already claimed it, no duplicate refusal goes out,
+  and the cancelled effect's backstop replies only when nobody claimed it. A play that
+  loses the latch, finds its socket closed, or is cancelled while its reply is in
+  flight (before `.started` reaches the reducer) stops only its own track
+  (`stopTrack`, never a newer one), so an unowned clip cannot keep playing if a
+  replacement fails. A download that finishes after it was cancelled never starts: the
+  player checks under its lock.
+- The event listener starts on request and stays open if the currently playing track
+  finishes or is stopped while a replacement is still loading (stopping the outgoing
+  track via `stopTrack` so the replacement is untouched). Tracks that finish while a
+  load's reply is still in flight are recorded in `finishedBeforeStarted` (capped, and
+  cleared when `.started` lands, a replacement begins, or the call ends) so `.started`
+  clears the state instead of resurrecting a short clip that already ended, and
+  cancels the listener.
 - The phone downloads the https URL (30 s timeout, at most 200 MB; MP3, M4A/AAC, WAV,
   AIFF, CAF) to a temporary file and answers once it's playing, with its title and
   length. A plain http URL, a failed download or an unreadable file is refused with the
