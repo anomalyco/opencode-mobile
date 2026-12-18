@@ -10,9 +10,7 @@ nonisolated struct NotificationDestination: Equatable, Sendable {
   var sessionID: String
 
   var isValid: Bool {
-    !serverKey.isEmpty && serverKey.utf8.count <= 512
-      && sessionID.hasPrefix("ses") && sessionID.utf8.count <= 200
-      && sessionID.utf8.allSatisfy { (48...57).contains($0) || (65...90).contains($0) || (97...122).contains($0) || $0 == 95 }
+    !serverKey.isEmpty && serverKey.utf8.count <= 512 && NotificationCrypto.isValid(sessionID: sessionID)
   }
 }
 
