@@ -34,8 +34,42 @@ wt=${PERF_NIGHTLY_WORKTREE:-$HOME/code/open-source/opencode-ios-perf-nightly}
 git -C "$repo" fetch -q anomaly main || { print -u2 "perf-nightly: couldn't fetch anomaly"; exit 2; }
 sha=$(git -C "$repo" rev-parse --verify "$ref^{commit}") || { print -u2 "perf-nightly: unknown ref $ref"; exit 2; }
 if [[ -d $wt ]]; then
-  git -C "$wt" checkout -q --detach "$sha" || exit 2
-  git -C "$wt" clean -qfd -e .lab-output
+  wt_real=${wt:A}
+  repo_real=${repo:A}
+  if [[ $wt_real == "$repo_real" ]]; then
+    print -u2 "perf-nightly: refusing to reset $wt_real (same as repository $repo_real)"
+    exit 2
+  fi
+  if [[ ! -f $wt/.git ]]; then
+    print -u2 "perf-nightly: refusing to reset $wt_real ($wt/.git is not a regular file)"
+    exit 2
+  fi
+  wt_list=$(git -C "$repo" worktree list --porcelain) \
+    || { print -u2 "perf-nightly: couldn't list worktrees for $repo_real"; exit 2; }
+  wt_detached=0 in_wt=0 cur_detached=0 cur_branch=0
+  while IFS= read -r line || [[ -n $line ]]; do
+    if [[ -z $line ]]; then
+      (( in_wt && cur_detached && !cur_branch )) && wt_detached=1
+      in_wt=0 cur_detached=0 cur_branch=0
+    elif [[ $line == "worktree "* ]]; then
+      in_wt=0 cur_detached=0 cur_branch=0
+      entry=${line#worktree }
+      [[ ${entry:A} == "$wt_real" ]] && in_wt=1
+    elif [[ $line == "detached" ]]; then
+      cur_detached=1
+    elif [[ $line == "branch "* ]]; then
+      cur_branch=1
+    fi
+  done <<< "$wt_list"
+  (( in_wt && cur_detached && !cur_branch )) && wt_detached=1
+  if (( ! wt_detached )); then
+    print -u2 "perf-nightly: refusing to reset $wt_real (not a registered detached worktree of $repo_real)"
+    exit 2
+  fi
+  git -C "$wt_real" checkout -qf --detach "$sha" || exit 2
+  git -C "$wt_real" clean -qfd -e .lab-output || exit 2
+  rm -rf "$wt_real/OpenCode.xcodeproj"
+  find "$wt_real" -name '*.generated.swift' -delete
 else
   git -C "$repo" worktree add -q --detach "$wt" "$sha" || exit 2
 fi

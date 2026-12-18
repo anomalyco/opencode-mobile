@@ -22,7 +22,7 @@ fi
 mkdir -p "$dir"
 [[ -f $dir/index.html ]] || print '<!doctype html><title>OpenCode iOS performance</title><p>No runs yet.</p>' > "$dir/index.html"
 if ! lsof -nP -iTCP:$port -sTCP:LISTEN >/dev/null 2>&1; then
-  nohup python3 -m http.server $port --bind 127.0.0.1 --directory "$dir" >> "$log" 2>&1 &!
+  python3 -c 'import subprocess, sys; port, d, log = sys.argv[1:4]; f = open(log, "ab"); subprocess.Popen([sys.executable, "-m", "http.server", port, "--bind", "127.0.0.1", "--directory", d], stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT, close_fds=True, start_new_session=True)' "$port" "$dir" "$log"
   for _ in {1..50}; do lsof -nP -iTCP:$port -sTCP:LISTEN >/dev/null 2>&1 && break; sleep 0.1; done
 fi
 if ! $tailscale serve status 2>/dev/null | grep -q ":$port "; then

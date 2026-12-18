@@ -1843,6 +1843,12 @@ def main() -> int:
     for lint in (lab_switch_check, doc_path_check, restructure):
         lint.check(errors)
     expect_check.check(errors)
+    test_plans = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "test-plans.py"), "--check"],
+        capture_output=True, text=True,
+    )
+    if test_plans.returncode != 0:
+        errors.append((test_plans.stderr or test_plans.stdout).strip())
     if (ROOT / "docs/code-health/passes").exists():
         errors.append(
             "docs/code-health/passes:1: [code-health] Pass records live on the code-health branch, not main: "
