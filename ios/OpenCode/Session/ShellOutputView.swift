@@ -352,10 +352,16 @@ struct ShellOutputTextView: UIViewRepresentable {
       } else {
         // Loaded earlier, or a first render: keep the reader's place.
         let anchor = isFollowing || renderedStart == nil ? nil : firstVisibleCharacter(in: view)
-        let shift = (renderedStart ?? startCursor) - startCursor
+        let byteShift = (renderedStart ?? startCursor) - startCursor
+        let droppedUTF16 = anchor != nil && byteShift < 0
+          ? Self.utf16Length(ofUTF8Prefix: -byteShift, in: storage.mutableString)
+          : 0
         storage.setAttributedString(NSAttributedString(string: text, attributes: attributes))
         rebuilds += 1
-        if let anchor {
+        if let anchor, storage.length > 0 {
+          let shift = byteShift > 0
+            ? Self.utf16Length(ofUTF8Prefix: byteShift, in: storage.mutableString)
+            : -droppedUTF16
           scroll(view, toCharacter: min(max(0, anchor + shift), storage.length - 1))
         }
       }
