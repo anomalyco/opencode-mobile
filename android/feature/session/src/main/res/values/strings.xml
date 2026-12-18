@@ -2,6 +2,7 @@
 <resources>
     <!-- Agent activity glyph -->
     <string name="session_activity_running_description">Running</string>
+    <string name="session_subagent_main_session">Main session</string>
     <!-- Background work panel -->
     <string name="session_background_work_show_label">Show running subagents, scripts and shells</string>
     <string name="session_background_work_collapsed_description">Collapsed</string>
