@@ -75,4 +75,21 @@ nonisolated enum NotificationContent {
     content.threadIdentifier = "\(verified.ref):\(verified.payload.sessionID)"
     return content
   }
+
+  /// The push with the badge the app left for its session, when it counts
+  /// one (`AppBadgeLedger`). Returns `content` unchanged when unverified, when
+  /// no ledger exists, or when the push is suppressed or carries another ref.
+  static func badged(
+    _ content: UNNotificationContent,
+    verified: Verified?,
+    defaults: UserDefaults? = AppBadgeLedger.groupDefaults
+  ) -> UNNotificationContent {
+    guard let verified,
+          var ledger = AppBadgeLedger.load(from: defaults),
+          let badge = ledger.badge(afterPushFor: verified.payload.sessionID, ref: verified.ref),
+          let mutable = content.mutableCopy() as? UNMutableNotificationContent else { return content }
+    ledger.save(to: defaults)
+    mutable.badge = NSNumber(value: badge)
+    return mutable
+  }
 }

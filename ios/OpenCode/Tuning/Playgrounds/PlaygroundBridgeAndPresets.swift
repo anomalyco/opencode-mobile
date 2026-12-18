@@ -12,6 +12,7 @@ import UIKit
 @MainActor
 @Observable
 final class ComposerPlaygroundBridge {
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   enum Command: Equatable {
     case setFocus(Bool)
     case setAttachmentMenu(AttachmentMenuPhase)
