@@ -172,11 +172,11 @@ nonisolated extension OpenCodeToolCall {
   }
 
   /// The call failed, or it is a script that threw or had a call fail: what
-  /// the Used N header counts as failed.
+  /// the Used N header counts as failed. Reads the typed calls parsed with
+  /// the model; the header never decodes metadata while drawing.
   var countsAsFailed: Bool {
     guard decline == nil else { return false }
     if status == .error || scriptFailed { return true }
-    // The header asks every time a collapsed group is drawn: scan, don't decode.
-    return name == "execute" && OpenCodeScriptCalls.reportsFailure(metadata[OpenCodeScriptCalls.metadataKey])
+    return scriptCalls?.failed ?? 0 > 0
   }
 }

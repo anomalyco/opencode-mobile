@@ -497,3 +497,136 @@ struct InlineScriptRowsTests {
     #expect(OpenCodeScriptCalls(script.compact) == script, "Already one line: it reads back unchanged")
   }
 }
+
+struct ScriptCallsModelTests {
+  @Test func scriptCallsAreParsedWithTheModelAndFollowItsChanges() throws {
+    var call = execute([shell("swift test")])
+    let first = try #require(call.scriptCalls)
+    #expect(first.total == 1)
+    #expect(call.scriptCalls == first, "Reads the stored typed value, not a lazy cache")
+
+    call.metadata["toolCalls"] = .array([shell("swift test"), shell("swift test")])
+    let updated = try #require(call.scriptCalls)
+    #expect(updated.calls.count == 1)
+    #expect(updated.calls.first?.count == 2, "A metadata write updates the stored calls with the model")
+
+    let encoded = try JSONEncoder().encode(call)
+    let decoded = try JSONDecoder().decode(OpenCodeToolCall.self, from: encoded)
+    #expect(decoded == call)
+    #expect(decoded.scriptCalls == updated, "Decoding derives the calls once at model construction")
+
+    var notExecute = call
+    notExecute.name = "shell"
+    #expect(notExecute.scriptCalls == nil, "Only execute calls have script calls")
+  }
+
+  @Test func decodingTranscriptParsesScriptCallsOnceIntoTheModel() throws {
+    let payload: [String: Any] = ["data": [[
+      "id": "msg_script", "type": "assistant", "content": [[
+        "type": "tool", "id": "call_exec", "name": "execute", "state": [
+          "status": "completed",
+          "input": ["code": "await tools.shell({ command: 'swift test' })"],
+          "metadata": ["toolCalls": [[
+            "tool": "shell", "status": "completed", "input": ["command": "swift test"],
+          ] as [String: Any]]],
+        ],
+      ]],
+    ]]]
+    let items = try OpenCodeClient.decodeTranscript(JSONSerialization.data(withJSONObject: payload))
+    let call = try #require(items.compactMap { item -> OpenCodeToolCall? in
+      guard case let .tool(_, call) = item else { return nil }
+      return call
+    }.first)
+    let script = try #require(call.scriptCalls)
+    #expect(script.calls.map(\.tool) == ["shell"])
+    #expect(script.calls.first?.detail == "swift test")
+  }
+
+  @Test func liveToolEventsCarryParsedScriptCallsIntoTheReducerModel() throws {
+    func live(_ type: String) throws -> OpenCodeLiveContentEvent {
+      let payload: [String: Any] = [
+        "type": type,
+        "data": [
+          "sessionID": "ses_script", "assistantMessageID": "msg_script", "id": "call_exec",
+          "content": [["type": "text", "text": "done"]],
+          "metadata": ["toolCalls": [[
+            "tool": "shell", "status": "completed", "input": ["command": "swift test"],
+          ] as [String: Any]]],
+        ],
+      ]
+      let frame = try JSONSerialization.data(withJSONObject: payload)
+      guard case let .contentBatch(_, events)? = try OpenCodeClient.decodeStreamFrame(frame, decoder: JSONDecoder()),
+            let event = events.first else {
+        throw NSError(domain: "test", code: 1)
+      }
+      return event
+    }
+    let expected = try #require(OpenCodeScriptCalls(.array([shell("swift test")])))
+    guard case let .toolProgress(_, _, progressMetadata, progressCalls) = try live("session.tool.progress"),
+          case let .toolSucceeded(_, _, _, successMetadata, successCalls) = try live("session.tool.success") else {
+      Issue.record("Expected live progress and success events")
+      return
+    }
+    #expect(progressCalls == expected)
+    #expect(successCalls == expected)
+    #expect(progressMetadata == successMetadata)
+    var call = execute(nil)
+    call.installMetadata(successMetadata, resolvedScriptCalls: successCalls)
+    #expect(call.scriptCalls == expected, "Installing a live event's calls does not reparse metadata")
+    let decoded = try JSONDecoder().decode(OpenCodeToolCall.self, from: JSONEncoder().encode(call))
+    #expect(decoded.scriptCalls == expected)
+  }
+
+  @Test func missingToolPartIDsDecodeToDistinctItemsAndRows() throws {
+    let payload: [String: Any] = ["data": [[
+      "id": "msg_dup", "type": "assistant", "content": [
+        ["type": "tool", "name": "shell", "state": ["status": "completed", "input": ["command": "ls"], "metadata": [:]]],
+        ["type": "tool", "name": "shell", "state": ["status": "completed", "input": ["command": "pwd"], "metadata": [:]]],
+      ],
+    ]]]
+    let items = try OpenCodeClient.decodeTranscript(JSONSerialization.data(withJSONObject: payload))
+    let ids = items.compactMap { item -> String? in
+      if case let .tool(id, _) = item { return id }
+      return nil
+    }
+    #expect(ids.count == 2 && Set(ids).count == 2, "Missing part ids still get unique item identities")
+    let rowIDs = InlineToolRow.rows(items).map(\.id)
+    #expect(rowIDs.count == 2 && Set(rowIDs).count == 2, "Duplicate tool parts never collapse into one row id")
+  }
+
+  @Test func hugeToolNamesStayOneBoundedLine() throws {
+    let long = inner(String(repeating: "t", count: 5_000), ["command": .string("make")])
+    let script = try #require(OpenCodeScriptCalls(.array([long])))
+    #expect(script.calls[0].tool.count == OpenCodeScriptCalls.toolLimit + 1)
+    #expect(OpenCodeScriptCalls(script.compact) == script)
+    #expect(OpenCodeScriptCalls(script.compact)?.compact == script.compact)
+  }
+
+  @Test func crowdedMetadataKeepsTypedScriptCallsConsistentWithStoredCalls() throws {
+    let calls: [OpenCodeJSONValue] = [shell("swift test"), readFile("a.md")]
+    let blob = String(repeating: "a", count: 5_000)
+    let raw: [String: OpenCodeJSONValue] = [
+      "answers": .array((0..<30).map { _ in .string(blob) }),
+      "files": .array((0..<50).map { _ in .object(["patch": .string(blob)]) }),
+      "toolCalls": .array(calls),
+    ]
+    let bounded = OpenCodeToolBounds.boundedMetadata(raw)
+    let keptCalls = try #require(OpenCodeScriptCalls(bounded.metadata["toolCalls"]))
+    #expect(bounded.scriptCalls == keptCalls)
+    #expect(keptCalls.calls.map(\.tool) == ["shell", "read"], "Crowded metadata keeps the compact calls whole")
+    let call = OpenCodeToolCall(
+      callID: "c", name: "execute", status: .completed, input: .null, output: [], error: nil,
+      metadata: bounded.metadata, resolvedScriptCalls: bounded.scriptCalls
+    )
+    let decoded = try JSONDecoder().decode(OpenCodeToolCall.self, from: JSONEncoder().encode(call))
+    #expect(decoded.scriptCalls == bounded.scriptCalls)
+    #expect(decoded.metadata == call.metadata)
+
+    let hugeCalls = OpenCodeJSONValue.array((1...40).map {
+      inner(String(repeating: "t", count: 1_000) + "\($0)")
+    })
+    let truncated = OpenCodeToolBounds.boundedMetadata(["toolCalls": hugeCalls])
+    #expect(truncated.scriptCalls == OpenCodeScriptCalls(truncated.metadata["toolCalls"]),
+            "If compact calls are ever bounded, the typed value matches what was stored")
+  }
+}

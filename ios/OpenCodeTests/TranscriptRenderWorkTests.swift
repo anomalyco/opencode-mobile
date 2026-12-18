@@ -242,8 +242,12 @@ struct TranscriptRenderWorkTests {
     }
     let reloaded = try #require(controller.repaintReloadsForTesting.last)
     let near = scroll.bounds.insetBy(dx: 0, dy: -scroll.bounds.height)
+    let expectedReloaded = controller.dataSource.snapshot().itemIdentifiers.filter { item in
+      guard case .message = item else { return false }
+      return controller.layoutFrame(for: item)?.intersects(near) == true
+    }
     #expect(!reloaded.isEmpty, "The rows on screen repaint")
-    #expect(reloaded.count < count / 2, "Reloaded \(reloaded.count) of \(count) rows")
+    #expect(Set(reloaded) == Set(expectedReloaded), "Reloaded exactly the rows near the screen (\(reloaded.count) of \(count))")
     #expect(reloaded.allSatisfy { controller.layoutFrame(for: $0)?.intersects(near) == true })
 
     // The first row, far above, is configured with its new text when it's

@@ -780,25 +780,25 @@ extension SessionFeature {
         call.status = .running
         call.input = input
       }
-    case let .toolProgress(messageID, toolID, metadata):
+    case let .toolProgress(messageID, toolID, metadata, scriptCalls):
       return upsertLiveTool(messageID: messageID, toolID: toolID, in: &state) { call in
         guard call.status == .streaming || call.status == .running else { return }
         call.status = .running
-        call.metadata = metadata
+        call.installMetadata(metadata, resolvedScriptCalls: scriptCalls)
       }
-    case let .toolSucceeded(messageID, toolID, output, metadata):
+    case let .toolSucceeded(messageID, toolID, output, metadata, scriptCalls):
       return upsertLiveTool(messageID: messageID, toolID: toolID, in: &state) { call in
         call.status = .completed
         call.output = output
-        call.metadata = metadata
+        call.installMetadata(metadata, resolvedScriptCalls: scriptCalls)
       }
-    case let .toolFailed(messageID, toolID, error, errorType, output, metadata):
+    case let .toolFailed(messageID, toolID, error, errorType, output, metadata, scriptCalls):
       return upsertLiveTool(messageID: messageID, toolID: toolID, in: &state) { call in
         call.status = .error
         call.error = error
         call.errorType = errorType
         call.output = output
-        call.metadata = metadata
+        call.installMetadata(metadata, resolvedScriptCalls: scriptCalls)
       }
     case .stepStarted, .stepStreamed, .stepEnded, .reasoningStarted, .reasoningDelta, .reasoningEnded:
       return nil

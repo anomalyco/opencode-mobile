@@ -170,7 +170,7 @@ extension TranscriptListViewController {
         switch visit.messageRowsByStableID[stableID] {
         case let .entry(entry, _, _)?: key = entry.userMessageID
         case let .queued(input, _)?: key = input.id
-        case nil: break
+        case .toolRow?, nil: break
         }
       }
       return TranscriptMotionTrace.Row(id: Self.traceID(item), kind: rowKind(of: item, in: visit.messageRowsByStableID), key: key, cell: cell)

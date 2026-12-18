@@ -59,7 +59,7 @@ extension TranscriptListViewController {
       ? collectionView.indexPathsForVisibleItems.sorted().compactMap { indexPath in
         guard case let .message(stableID)? = dataSource.itemIdentifier(for: indexPath),
               stableID != firstID,
-              case .entry? = visit.messageRowsByStableID[stableID],
+              Self.isReadingRow(visit.messageRowsByStableID[stableID]),
               let frame = layoutFrame(for: .message(stableID)) else { return nil }
         return (stableID, frame.minY, frame.maxY > readingTop)
       }
@@ -70,9 +70,9 @@ extension TranscriptListViewController {
       ? collectionView.indexPathsForVisibleItems.sorted().reversed().compactMap { indexPath in
         guard case let .message(stableID)? = dataSource.itemIdentifier(for: indexPath),
               !reloading.contains(.message(stableID)),
-              case let .entry(entry, _, _)? = visit.messageRowsByStableID[stableID],
+              Self.isReadingRow(visit.messageRowsByStableID[stableID]),
+              !Self.isReplyEndRow(visit.messageRowsByStableID[stableID]),
               let frame = layoutFrame(for: .message(stableID)) else { return nil }
-        if case .replyEnd = entry { return nil }
         return (stableID, frame.minY)
       }
       : []
@@ -95,7 +95,8 @@ extension TranscriptListViewController {
     appended: Bool,
     oldOrder: [ItemID]? = nil,
     isRepaint: Bool = false,
-    reloadsAll: Bool = false
+    reloadsAll: Bool = false,
+    disclosure: Bool = false
   ) {
     let hasViewportGeometry = collectionView.bounds.width > 0 && collectionView.bounds.height > 0
     // `anchor` compensates this apply's layout pass; the previous layout
@@ -112,7 +113,7 @@ extension TranscriptListViewController {
     }
     let tailGrew = appended || hasVisibleToolImageReload
       || isTailEntry(in: snapshot.reconfiguredItemIdentifiers + snapshot.reloadedItemIdentifiers)
-    let prefersTailAnchor = visit.behavior.mode == .following && !visit.isStartingReveal && visit.revealGlide == nil && !isUserScrolling && !isPromoting && !tailGrew
+    let prefersTailAnchor = !disclosure && visit.behavior.mode == .following && !visit.isStartingReveal && visit.revealGlide == nil && !isUserScrolling && !isPromoting && !tailGrew
     applyingPrefersTailAnchor = prefersTailAnchor
     isApplyingSnapshot = true
     isApplyingAnimatedDifferences = animatingDifferences
@@ -212,6 +213,42 @@ extension TranscriptListViewController {
 #endif
 
     let becameLayoutReady = establishContentLayoutIfNeeded()
+
+    if disclosure {
+      // A disclosure holds its tapped row fixed itself (the caller reports
+      // it and decides following/browsing): retain any anchor compensation
+      // as self-sizing rows above remeasure, instead of resetting the view.
+      if anchor.layoutReady, hasViewportGeometry {
+        UIView.performWithoutAnimation {
+          for _ in 0..<16 {
+            let resolved = anchor.resolved(using: layoutMinY(forStableID:))
+            let delta = resolved.map { $0.currentMinY - $0.minY } ?? 0
+            let bounds = contentOffsetBounds
+            let held = min(max(bounds.lowerBound, offsetBefore + delta), bounds.upperBound)
+            if abs(collectionView.contentOffset.y - held) > 0.01 {
+              scrollTrace?.expectOffsetChange("hold")
+              moveOffset(to: held)
+            }
+            let heightBefore = collectionView.contentSize.height
+            let minYBefore = resolved?.currentMinY
+            collectionView.layoutIfNeeded()
+            let minYAfter = anchor.stableID.flatMap(layoutMinY(forStableID:))
+            if abs(collectionView.contentSize.height - heightBefore) <= 0.5,
+               let minYBefore, let minYAfter, abs(minYAfter - minYBefore) <= 0.5 {
+              break
+            }
+          }
+          let bottom = contentOffsetBounds.upperBound
+          if collectionView.contentOffset.y > bottom + 0.5 { moveOffset(to: bottom) }
+        }
+      } else {
+        let bottom = contentOffsetBounds.upperBound
+        if collectionView.contentOffset.y > bottom + 0.5 { moveOffset(to: bottom) }
+      }
+      visit.appliedGrowth = 0
+      visit.lastLayoutViewport = viewport
+      return
+    }
 
     var anchorDelta: CGFloat
     let anchorMeasured: Bool

@@ -313,6 +313,7 @@ nonisolated extension OpenCodeClient {
 
     case "assistant":
       var textOrdinal = 0
+      var missingToolOrdinal = 0
       var parts: [OpenCodeTranscriptItem] = (message.content ?? []).compactMap { part in
         switch part.type {
         case "text":
@@ -321,8 +322,18 @@ nonisolated extension OpenCodeClient {
           guard let text = part.text?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty else { return nil }
           return .assistantMarkdown(id: partID, blocks: OpenCodeMarkdownBlock.blocks(from: text))
         case "tool":
-          let partID = "\(message.id)-tool-\(part.id ?? "unknown")"
+          // A wire part without an id still needs a stable unique item
+          // identity: two of them must never share one tool row/cell.
+          let toolKey: String
+          if let id = part.id {
+            toolKey = id
+          } else {
+            missingToolOrdinal += 1
+            toolKey = missingToolOrdinal == 1 ? "unknown" : "unknown-\(missingToolOrdinal)"
+          }
+          let partID = "\(message.id)-tool-\(toolKey)"
           let state = part.state
+          let bounded = OpenCodeToolBounds.boundedMetadata(state?.metadata ?? [:])
           return .tool(id: partID, call: OpenCodeToolCall(
             callID: part.id ?? partID,
             messageID: message.id,
@@ -332,7 +343,8 @@ nonisolated extension OpenCodeClient {
             output: OpenCodeToolBounds.output(state?.content?.compactMap { $0.type == "text" ? $0.text : nil } ?? []),
             error: state?.error?.message,
             errorType: state?.error?.type,
-            metadata: state?.metadata.map(OpenCodeToolBounds.metadata) ?? [:],
+            metadata: bounded.metadata,
+            resolvedScriptCalls: bounded.scriptCalls,
             images: toolImages(in: state?.content, idPrefix: partID),
             movies: toolMovies(in: state?.content, idPrefix: partID),
             startedAt: (part.time?.ran ?? part.time?.created).map { Date(timeIntervalSince1970: $0 / 1_000) },

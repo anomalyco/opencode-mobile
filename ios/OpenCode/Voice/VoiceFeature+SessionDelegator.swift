@@ -659,14 +659,14 @@ extension VoiceFeature {
           effects.append(applyPhoneToolEffect(&state, phoneEffect, allowInterimSpeech: true))
         }
 
-      case let .toolSucceeded(_, toolID, _, _):
+      case let .toolSucceeded(_, toolID, _, _, _):
         state.sessionDelegator.runningTools.removeAll { $0.id == toolID }
         state.sessionDelegator.toolNames.removeValue(forKey: toolID)
         if let recorder, let log {
           recorder.span(log, track: .tool, spanID: toolID, end: true)
         }
 
-      case let .toolFailed(_, toolID, _, _, _, _):
+      case let .toolFailed(_, toolID, _, _, _, _, _):
         state.sessionDelegator.runningTools.removeAll { $0.id == toolID }
         state.sessionDelegator.toolNames.removeValue(forKey: toolID)
         if let recorder, let log {

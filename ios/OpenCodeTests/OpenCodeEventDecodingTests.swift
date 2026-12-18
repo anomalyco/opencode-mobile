@@ -152,7 +152,7 @@ struct OpenCodeEventDecodingTests {
       "id": "m", "type": "assistant", "content": [["type": "tool", "id": "t", "name": "shell", "state": state]],
     ]]]))
     guard case let .tool(_, settled)? = page.items.first,
-          case let .toolSucceeded(_, _, output, metadata)? = try live("session.tool.success", ["content": state["content"]!, "metadata": state["metadata"]!]),
+          case let .toolSucceeded(_, _, output, metadata, _)? = try live("session.tool.success", ["content": state["content"]!, "metadata": state["metadata"]!]),
           case let .toolCalled(_, _, input)? = try live("session.tool.called", ["input": state["input"]!]),
           case let .toolInputEnded(_, _, text)? = try live("session.tool.input.ended", ["text": big])
     else {

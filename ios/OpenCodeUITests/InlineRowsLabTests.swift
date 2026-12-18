@@ -91,7 +91,10 @@ final class InlineRowsLabTests: SessionLabUITestCase {
       return Double(value[range.upperBound...].prefix { $0 == "." || $0 == "-" || $0.isNumber })
     }
     let bands = try XCTUnwrap(number("bands"), "No band trace in \(value)")
-    XCTAssertGreaterThanOrEqual(bands, 6, "Every toggle is measured")
+    // The answered question's band still draws in one cell with BandClock
+    // (two toggles = two measured bands). Used N groups now flatten every row
+    // into its own list cell, so the list's structural update is their motion.
+    XCTAssertGreaterThanOrEqual(bands, 2, "The question band's toggles are measured")
     XCTAssertLessThanOrEqual(try XCTUnwrap(number("bandover")), 1, "The band was drawn below the row's edge: \(value)")
     XCTAssertLessThanOrEqual(try XCTUnwrap(number("edgefit")), 2, "The row's edge left its spring: \(value)")
     XCTAssertLessThanOrEqual(try XCTUnwrap(number("nextfit")), 2, "The next row left its spring: \(value)")
