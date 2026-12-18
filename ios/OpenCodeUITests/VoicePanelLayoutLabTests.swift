@@ -116,12 +116,12 @@ final class VoicePanelLayoutLabTests: SessionLabUITestCase {
 
   /// A call left live outlasts the app, and the next launch (the other side
   /// of a lab-compare) loses its server, so every run ends it, failed or not.
-  override func tearDown() async throws {
+  override func tearDown() {
     endCall()
-    try await super.tearDown()
+    super.tearDown()
   }
 
-  private func endCall() {
+  nonisolated private func endCall() {
     CFNotificationCenterPostNotification(
       CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName("ai.opencode.lab.voice-end" as CFString), nil, nil, true
     )
