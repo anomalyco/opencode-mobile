@@ -105,10 +105,10 @@ extension InboxSidebarFeature {
       for failure in failures { state.status.archivedIDs.remove(failure.sessionID) }
       guard let first = failures.first else { return .none }
       AppLog.network.notice("Bulk archive failed count=\(failures.count) of=\(archived.count + failures.count): \(first.error.logSummary)")
-      let message = failures.count == 1
-        ? "Couldn’t archive “\(first.title)”. \(first.error.message)"
-        : "Couldn’t archive \(failures.count) sessions. \(first.error.message)"
-      return failed(&state, message)
+      let summary = failures.count == 1
+        ? "Couldn’t archive “\(first.title)”"
+        : "Couldn’t archive \(failures.count) sessions"
+      return failed(&state, Self.errorMessage(summary, for: first.error))
 
     case .selectAllTapped, .readTapped, .muteTapped, .archiveTapped, .deleteTapped, .deleteConfirmed, .deleteFinished:
       return .none
@@ -254,9 +254,10 @@ extension HomeFeature {
         state.recentlyDeletedIDs.remove(failure.backup.session.id)
         restoreSession(&state, from: failure.backup)
       }
-      state.deletionError = failures.count == 1
-        ? "Couldn’t delete “\(first.backup.session.title)”. \(first.error.message)"
-        : "Couldn’t delete \(failures.count) sessions. \(first.error.message)"
+      let summary = failures.count == 1
+        ? "Couldn’t delete “\(first.backup.session.title)”"
+        : "Couldn’t delete \(failures.count) sessions"
+      state.deletionError = InboxSidebarFeature.errorMessage(summary, for: first.error)
       haptics.play(.error)
       return .run { send in
         try await clock.sleep(for: .seconds(3))

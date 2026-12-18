@@ -99,7 +99,12 @@ final class TranscriptReplySelectionView: UIView, UITextInput, UITextSelectionDi
   /// The end a drag last moved, where the menu goes when the selection fills the screen.
   private var movedEnd: End = .end
   private var loupe: UITextLoupeSession?
-  private var bandObservations: [ObjectIdentifier: NSKeyValueObservation] = [:]
+  private struct BandObservation {
+    weak var band: UIScrollView?
+    let token: NSKeyValueObservation
+  }
+
+  private var bandObservations: [ObjectIdentifier: BandObservation] = [:]
   private lazy var display = UITextSelectionDisplayInteraction(textInput: self, delegate: self)
   private lazy var editMenu = UIEditMenuInteraction(delegate: self)
   private lazy var handleRecognizer: UILongPressGestureRecognizer = {
@@ -133,6 +138,7 @@ final class TranscriptReplySelectionView: UIView, UITextInput, UITextSelectionDi
 
   var hasSelection: Bool { selectedRange.map { $0.length > 0 } ?? false }
   var isDragging: Bool { drag != nil }
+  var observedBandCount: Int { bandObservations.count }
 
   /// The selection as offsets into the current document.
   var selectedRange: NSRange? {
@@ -164,6 +170,9 @@ final class TranscriptReplySelectionView: UIView, UITextInput, UITextSelectionDi
         return
       }
     }
+    if !bandObservations.isEmpty {
+      pruneBandObservations(keeping: selectedRange.map(activeBandIDs(for:)) ?? [])
+    }
     selectionChanged()
   }
 
@@ -176,6 +185,9 @@ final class TranscriptReplySelectionView: UIView, UITextInput, UITextSelectionDi
       (document.leaves[start.leaf].key, start.local),
       (document.leaves[end.leaf].key, end.local)
     )
+    if !bandObservations.isEmpty {
+      pruneBandObservations(keeping: selectedRange.map(activeBandIDs(for:)) ?? [])
+    }
     selectionChanged()
     if wasActive != hasSelection { activeChanged() }
   }
@@ -187,7 +199,7 @@ final class TranscriptReplySelectionView: UIView, UITextInput, UITextSelectionDi
     dragPoint = nil
     selection = nil
     editMenu.dismissMenu()
-    bandObservations.values.forEach { $0.invalidate() }
+    bandObservations.values.forEach { $0.token.invalidate() }
     bandObservations = [:]
     selectionChanged()
     if wasActive { activeChanged() }
@@ -459,16 +471,35 @@ final class TranscriptReplySelectionView: UIView, UITextInput, UITextSelectionDi
   /// One rect per drawn line of `range`, clipped to the bands they scroll
   /// in. Only an endpoint that shows carries its handle.
   func selectionRects(_ range: NSRange) -> [TranscriptSelectionRect] {
-    guard let document, range.length > 0 else { return [] }
+    guard let document, range.length > 0 else {
+      if !hasSelection { pruneBandObservations(keeping: []) }
+      return []
+    }
+    let current = selectedRange.flatMap { $0.length > 0 ? $0 : nil }
+    let matchesSelection = current == range
+    var selectedBands: Set<ObjectIdentifier>? = current == nil ? [] : nil
+    func currentSelectionBands() -> Set<ObjectIdentifier> {
+      if let selectedBands { return selectedBands }
+      let ids = current.map(activeBandIDs(for:)) ?? []
+      selectedBands = ids
+      return ids
+    }
     let pieces = document.pieces(in: range)
     var result: [TranscriptSelectionRect] = []
+    var activeBands: Set<ObjectIdentifier> = []
     for (position, piece) in pieces.enumerated() {
       guard let anchor = anchor(piece.leaf) else { continue }
       let leaf = document.leaves[piece.leaf]
       let drawn = leaf.drawnOffset(forText: piece.range.location)..<leaf.drawnOffset(forText: NSMaxRange(piece.range))
       var rects = anchor.lineRects(drawn: drawn).map { anchor.convert($0, to: self) }
       if let band = anchor.clippingScrollView {
-        observe(band)
+        let id = ObjectIdentifier(band)
+        if matchesSelection {
+          activeBands.insert(id)
+          observe(band)
+        } else if currentSelectionBands().contains(id) {
+          observe(band)
+        }
         let visible = band.convert(band.bounds, to: self)
         let startShows = rects.first.map { visible.insetBy(dx: -1, dy: -1).contains(CGPoint(x: $0.minX, y: $0.midY)) } ?? false
         let endShows = rects.last.map { visible.insetBy(dx: -1, dy: -1).contains(CGPoint(x: $0.maxX, y: $0.midY)) } ?? false
@@ -486,15 +517,39 @@ final class TranscriptReplySelectionView: UIView, UITextInput, UITextSelectionDi
         }
       }
     }
+    if !bandObservations.isEmpty {
+      pruneBandObservations(keeping: matchesSelection ? activeBands : currentSelectionBands())
+    }
     return result
   }
 
   /// A band scrolling sideways moves the highlight inside it.
   private func observe(_ band: UIScrollView) {
     let id = ObjectIdentifier(band)
-    guard bandObservations[id] == nil else { return }
-    bandObservations[id] = band.observe(\.contentOffset, options: [.new]) { [weak self] _, _ in
+    if bandObservations[id]?.band === band { return }
+    bandObservations.removeValue(forKey: id)?.token.invalidate()
+    let token = band.observe(\.contentOffset, options: [.new]) { [weak self] _, _ in
       MainActor.assumeIsolated { self?.setNeedsSelectionUpdate() }
+    }
+    bandObservations[id] = BandObservation(band: band, token: token)
+  }
+
+  private func activeBandIDs(for range: NSRange) -> Set<ObjectIdentifier> {
+    guard let document, let listView, range.length > 0 else { return [] }
+    var ids: Set<ObjectIdentifier> = []
+    for piece in document.pieces(in: range) {
+      let key = document.leaves[piece.leaf].key
+      if let band = registry?.anchor(for: key, in: listView)?.clippingScrollView {
+        ids.insert(ObjectIdentifier(band))
+      }
+    }
+    return ids
+  }
+
+  private func pruneBandObservations(keeping activeIDs: Set<ObjectIdentifier>) {
+    for (id, observation) in bandObservations where observation.band == nil || !activeIDs.contains(id) {
+      observation.token.invalidate()
+      bandObservations.removeValue(forKey: id)
     }
   }
 

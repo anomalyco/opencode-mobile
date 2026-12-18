@@ -247,7 +247,7 @@ struct ModelVisibilityTests {
     await store.send(.task) { $0.isLoading = true }
     await store.receive(\.modelsLoaded) {
       $0.isLoading = false
-      $0.loadError = failure.message
+      $0.loadError = ModelVisibilitySettingsFeature.fallbackLoadError
     }
     #expect(store.state.loadError?.contains("OpenCodeClientError") == false)
     #expect(store.state.staleEntries.isEmpty)

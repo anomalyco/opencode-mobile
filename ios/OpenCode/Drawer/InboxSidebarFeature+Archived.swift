@@ -191,7 +191,7 @@ extension InboxSidebarFeature {
         return .none
       }
       AppLog.network.notice("Unarchive failed: \(error.logSummary)")
-      return failed(&state, "Couldn’t unarchive “\(session.title)”. \(error.message)")
+      return failed(&state, Self.errorMessage("Couldn’t unarchive “\(session.title)”", for: error))
     }
   }
 

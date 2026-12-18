@@ -82,7 +82,9 @@ struct FolderBrowserFeature {
         return .none
 
       case let .listed(route, .failure(error)):
-        state.listings[route] = .failed(error.message)
+        state.listings[route] = .failed(
+          ServerConnectionNotice.sanitizedDetail(error.message) ?? ""
+        )
         return .none
 
       case let .ancestorTapped(path):
