@@ -65,6 +65,7 @@ nonisolated enum OpenCodeJSONValue: Hashable, Codable, Sendable {
     switch self {
     case .null, .bool, .number: return false
     case let .string(value):
+      guard stringLimit > 0 else { return !value.isEmpty }
       guard value.utf8.count > stringLimit,
             let end = value.index(value.startIndex, offsetBy: stringLimit, limitedBy: value.endIndex)
       else { return false }
@@ -106,7 +107,7 @@ nonisolated enum OpenCodeToolBounds {
   static let metadataDepthLimit = 4
   /// Total byte budget across keys and strings in tool `metadata`.
   static let metadataByteLimit = 32_768
-  private static let truncationMarker = "\n… output truncated"
+  fileprivate static let truncationMarker = "\n… output truncated"
   /// Small UI-read keys preserved whole (up to `textLimit`) outside the shared
   /// byte budget so large values such as `answers` or diffs can never starve them.
   private static let essentialIdentityKeys: Set<String> = [
@@ -116,8 +117,9 @@ nonisolated enum OpenCodeToolBounds {
   static func output(_ texts: [String]) -> [String] {
     guard !texts.isEmpty else { return texts }
     if texts.count == 1 {
-      let bounded = texts[0].bounded(to: textLimit)
-      return bounded.utf8.count == texts[0].utf8.count ? texts : [bounded]
+      let limit = min(textLimit, totalOutputLimit)
+      guard texts[0].utf8.count > limit else { return texts }
+      return [texts[0].boundedUTF8(to: limit)]
     }
     var remaining = totalOutputLimit
     var result: [String] = []
@@ -132,11 +134,11 @@ nonisolated enum OpenCodeToolBounds {
         break
       }
       let limit = min(textLimit, remaining)
-      let bounded = text.bounded(to: limit)
-      let wasTruncated = bounded.utf8.count != text.utf8.count
+      let wasTruncated = text.utf8.count > limit
+      let bounded = wasTruncated ? text.boundedUTF8(to: limit) : text
       if wasTruncated { changed = true }
       result.append(bounded)
-      remaining = wasTruncated ? 0 : max(0, remaining - text.utf8.count)
+      remaining = wasTruncated ? 0 : remaining - text.utf8.count
     }
     return changed ? result : texts
   }
@@ -188,7 +190,7 @@ nonisolated enum OpenCodeToolBounds {
         case .null, .bool, .number:
           bounded[key] = value
         case let .string(text):
-          bounded[key] = .string(text.bounded(to: textLimit))
+          bounded[key] = .string(text.boundedUTF8(to: textLimit))
         case .array, .object:
           var dedicatedBudget = textLimit
           bounded[key] = boundJSON(value, depthRemaining: metadataDepthLimit, bytesRemaining: &dedicatedBudget)
@@ -196,7 +198,9 @@ nonisolated enum OpenCodeToolBounds {
         continue
       }
       guard remaining > 0 else { break }
-      remaining = max(0, remaining - key.utf8.count)
+      let keyBytes = key.utf8.count
+      guard keyBytes <= remaining else { continue }
+      remaining -= keyBytes
       bounded[key] = boundJSON(value, depthRemaining: metadataDepthLimit, bytesRemaining: &remaining)
     }
     return bounded
@@ -213,11 +217,7 @@ nonisolated enum OpenCodeToolBounds {
       return bytesRemaining < 0
     case let .string(text):
       bytesRemaining -= text.utf8.count
-      if bytesRemaining < 0 { return true }
-      guard text.utf8.count > textLimit,
-            let end = text.index(text.startIndex, offsetBy: textLimit, limitedBy: text.endIndex)
-      else { return false }
-      return end < text.endIndex
+      return bytesRemaining < 0 || text.utf8.count > textLimit
     case let .array(values):
       if depthRemaining <= 0 || values.count > collectionLimit { return true }
       for item in values {
@@ -250,9 +250,9 @@ nonisolated enum OpenCodeToolBounds {
       return value
     case let .string(text):
       let limit = min(textLimit, max(0, bytesRemaining))
-      let cut = text.bounded(to: limit)
-      let consumed = cut.hasSuffix(truncationMarker) ? limit : cut.utf8.count
-      bytesRemaining = max(0, bytesRemaining - consumed)
+      let wasTruncated = text.utf8.count > limit
+      let cut = wasTruncated ? text.boundedUTF8(to: limit) : text
+      bytesRemaining = max(0, bytesRemaining - (wasTruncated ? limit : text.utf8.count))
       return .string(cut)
     case let .array(values):
       guard depthRemaining > 0 else { return .string("… output truncated") }
@@ -268,8 +268,10 @@ nonisolated enum OpenCodeToolBounds {
       var dict: [String: OpenCodeJSONValue] = [:]
       dict.reserveCapacity(min(values.count, collectionLimit))
       for key in values.keys.sorted().prefix(collectionLimit) {
-        guard bytesRemaining > 0, let item = values[key] else { break }
-        bytesRemaining = max(0, bytesRemaining - key.utf8.count)
+        guard bytesRemaining > 0 else { break }
+        let keyBytes = key.utf8.count
+        guard keyBytes <= bytesRemaining, let item = values[key] else { continue }
+        bytesRemaining -= keyBytes
         dict[key] = boundJSON(item, depthRemaining: depthRemaining - 1, bytesRemaining: &bytesRemaining)
       }
       return .object(dict)
@@ -625,11 +627,23 @@ nonisolated extension String {
   var firstLine: String { split(whereSeparator: \.isNewline).first.map(String.init) ?? self }
 
   func bounded(to limit: Int) -> String {
+    guard limit > 0 else { return isEmpty ? self : OpenCodeToolBounds.truncationMarker }
     // UTF-8 length is O(1) for native strings and never below the character count.
     guard utf8.count > limit,
           let end = index(startIndex, offsetBy: limit, limitedBy: endIndex),
           end < endIndex
     else { return self }
-    return String(self[..<end]) + "\n… output truncated"
+    return String(self[..<end]) + OpenCodeToolBounds.truncationMarker
+  }
+
+  /// Bounds by UTF-8 byte count without splitting a multi-byte scalar or
+  /// extended grapheme cluster. Used where budgets are measured in UTF-8 bytes;
+  /// `bounded(to:)` stays character-counted for `OpenCodeJSONValue`.
+  func boundedUTF8(to byteLimit: Int) -> String {
+    guard byteLimit > 0 else { return isEmpty ? self : OpenCodeToolBounds.truncationMarker }
+    guard utf8.count > byteLimit else { return self }
+    let raw = utf8.index(utf8.startIndex, offsetBy: byteLimit)
+    let end = String.Index(raw, within: self) ?? index(before: index(after: raw))
+    return String(self[..<end]) + OpenCodeToolBounds.truncationMarker
   }
 }
