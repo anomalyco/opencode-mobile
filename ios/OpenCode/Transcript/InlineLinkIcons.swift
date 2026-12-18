@@ -255,11 +255,15 @@ enum InlineLinkIconImages {
     case clear
   }
 
-  private static let cache = NSCache<NSString, UIImage>()
+  private static let cache: NSCache<NSString, UIImage> = {
+    let cache = NSCache<NSString, UIImage>()
+    cache.countLimit = 400
+    return cache
+  }()
 
   static func image(_ mark: Mark, metrics: InlineLinkIconMetrics, scale: CGFloat, dark: Bool) -> Image {
     let key: String = switch mark {
-    case let .site(domain, icon): "site|\(domain)|\(icon.png.count)"
+    case let .site(domain, icon): "site|\(domain)|\(icon.pngDigest)"
     case .globe: "globe"
     case .neutral: "neutral"
     case .clear: "clear"

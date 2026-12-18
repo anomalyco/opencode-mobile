@@ -111,6 +111,7 @@ final class ConnectionMonitor {
   @ObservationIgnored private var wake: Task<Void, Never>?
   @ObservationIgnored private var checks: [Int: Task<Void, Never>] = [:]
   @ObservationIgnored private var diagnosisTask: Task<Void, Never>?
+  @ObservationIgnored private var diagnosisGeneration = 0
   /// Views running checks: the card, and the server page pushed from it.
   @ObservationIgnored private var runners = 0
   private var isRunning: Bool { runners > 0 }
@@ -172,8 +173,10 @@ final class ConnectionMonitor {
 
   /// Runs opt-in active DNS/TCP/HTTP probes against the current server's candidate addresses.
   func runDiagnosis(error: String?) async {
-    guard !isDiagnosing else { return }
+    guard !Task.isCancelled, !isDiagnosing else { return }
     let target = server
+    diagnosisGeneration &+= 1
+    let generation = diagnosisGeneration
     isDiagnosing = true
     let result = await doctor.runActiveTest(.init(
       phase: "Connect",
@@ -183,12 +186,11 @@ final class ConnectionMonitor {
       server: target,
       deviceName: ThisDevice.name
     ))
-    guard !Task.isCancelled, target.persistenceID == server.persistenceID else {
-      isDiagnosing = false
-      return
-    }
-    diagnosis = result
+    guard generation == diagnosisGeneration else { return }
+    diagnosisTask = nil
     isDiagnosing = false
+    guard !Task.isCancelled, target.persistenceID == server.persistenceID else { return }
+    diagnosis = result
   }
 
   private static func displayName(_ server: OpenCodeServer) -> String {
@@ -222,10 +224,8 @@ final class ConnectionMonitor {
     let current = arrivedServer ?? self.server
     if server.persistenceID != current.persistenceID {
       cancelChecks()
-      diagnosisTask?.cancel()
-      diagnosisTask = nil
+      cancelDiagnosis()
       diagnosis = nil
-      isDiagnosing = false
       if health.display.status == .switching {
         // A switch landed: the same trace carries on with the new server's
         // checks, and the card names it on their first beat.
@@ -261,9 +261,7 @@ final class ConnectionMonitor {
     guard runners == 0 else { return }
     wake?.cancel()
     wake = nil
-    diagnosisTask?.cancel()
-    diagnosisTask = nil
-    isDiagnosing = false
+    cancelDiagnosis()
     cancelChecks()
   }
 
@@ -282,6 +280,13 @@ final class ConnectionMonitor {
   private func cancelChecks() {
     checks.values.forEach { $0.cancel() }
     checks = [:]
+  }
+
+  private func cancelDiagnosis() {
+    diagnosisGeneration &+= 1
+    diagnosisTask?.cancel()
+    diagnosisTask = nil
+    isDiagnosing = false
   }
 
   private func tick() {

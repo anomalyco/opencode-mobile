@@ -200,29 +200,80 @@ nonisolated extension DeferredRetries where Payload == Void {
 /// names, what is known about them, and which rows to reload when an
 /// answer arrives. Not observed: a row redraws by being reloaded, as a
 /// reconfigured hosting cell can keep painting its old surface.
+nonisolated private struct BoundedCache<Value> {
+  let limit: Int
+  private(set) var values: [String: Value] = [:]
+  private var order: [String] = []
+
+  var count: Int { values.count }
+
+  func contains(_ key: String) -> Bool { values.index(forKey: key) != nil }
+
+  func peek(_ key: String) -> Value? { values[key] }
+
+  mutating func value(for key: String) -> Value? {
+    guard let value = values[key] else { return nil }
+    touch(key)
+    return value
+  }
+
+  @discardableResult
+  mutating func set(_ value: Value, for key: String) -> String? {
+    let existed = contains(key)
+    values.updateValue(value, forKey: key)
+    if existed {
+      touch(key)
+      return nil
+    }
+    order.append(key)
+    guard order.count > limit else { return nil }
+    let evicted = order.removeFirst()
+    values.removeValue(forKey: evicted)
+    return evicted
+  }
+
+  mutating func remove(_ key: String) {
+    guard case .some = values.removeValue(forKey: key) else { return }
+    if let index = order.firstIndex(of: key) { order.remove(at: index) }
+  }
+
+  mutating func removeAll() {
+    values.removeAll()
+    order.removeAll()
+  }
+
+  private mutating func touch(_ key: String) {
+    guard order.last != key else { return }
+    if let index = order.firstIndex(of: key) { order.remove(at: index) }
+    order.append(key)
+  }
+}
+
 @MainActor
 final class LinkPreviewStore {
   static let maximumDeferredEntries = 64
   static let maximumPathRetries = 3
   /// Replies whose links are remembered; past it, they're found again.
   static let maximumRememberedReplies = 256
+  static let maximumCachedEntries = 256
+  static let maximumRowEntries = 512
 
   /// Reloads rows (their list identities) once their metadata arrives.
   var onArrival: (([String]) -> Void)?
 
   private let client: LinkPreviewClient
   private let now: @Sendable () -> Date
-  private var results: [String: LinkPreviewResult] = [:]
+  private var results = BoundedCache<LinkPreviewResult>(limit: LinkPreviewStore.maximumCachedEntries)
   private var resultExpires: [String: Date] = [:]
   /// Pictures by link, each decoded only once a card draws it.
-  private var bitmaps: [String: LinkPreviewBitmap?] = [:]
+  private var bitmaps = BoundedCache<LinkPreviewBitmap?>(limit: LinkPreviewStore.maximumCachedEntries)
   /// Metadata the server supplied with a reply (not sent yet: the seam).
-  private var supplied: [String: LinkPreviewMetadata] = [:]
+  private var supplied = BoundedCache<LinkPreviewMetadata>(limit: LinkPreviewStore.maximumCachedEntries)
   /// Icons that came with supplied metadata, decoded once.
-  private var suppliedIcons: [String: SiteIcon] = [:]
+  private var suppliedIcons = BoundedCache<SiteIcon>(limit: LinkPreviewStore.maximumCachedEntries)
   private var waiting: [String: Set<String>] = [:]
   /// Site icons by registrable domain, and the rows waiting for each.
-  private var icons: [String: SiteIconResult] = [:]
+  private var icons = BoundedCache<SiteIconResult>(limit: LinkPreviewStore.maximumCachedEntries)
   private var waitingIcons: [String: Set<String>] = [:]
   /// Links and icons set aside by the network path, each with the rows waiting on it.
   private var deferredLinks = DeferredRetries<LinkPreviewTarget>(
@@ -236,9 +287,10 @@ final class LinkPreviewStore {
   /// Bumped for a row when its metadata arrives. A reloaded row's view
   /// values are otherwise unchanged, so SwiftUI would keep its old body.
   private var generation = 0
-  private var revisions: [String: Int] = [:]
+  private var nextRevision = 0
+  private var revisions = BoundedCache<Int>(limit: LinkPreviewStore.maximumRowEntries)
   private var targetsByEntry: [String: (blocks: [OpenCodeMarkdownBlock], targets: [LinkPreviewTarget])] = [:]
-  private var presentations: [String: LinkPreviewRowPresentation] = [:]
+  private var presentations = BoundedCache<LinkPreviewRowPresentation>(limit: LinkPreviewStore.maximumRowEntries)
   private let memoryWarning = MemoryWarningObserver()
 
   func reset() {
@@ -260,10 +312,17 @@ final class LinkPreviewStore {
   }
 
   func presentation(for row: String) -> LinkPreviewRowPresentation {
-    if let existing = presentations[row] { return existing }
+    if let existing = presentations.value(for: row) { return existing }
     let presentation = LinkPreviewRowPresentation()
-    presentations[row] = presentation
+    presentations.set(presentation, for: row)
     return presentation
+  }
+
+  private func storeResult(_ result: LinkPreviewResult, for key: String) {
+    if let evicted = results.set(result, for: key) {
+      resultExpires.removeValue(forKey: evicted)
+      bitmaps.remove(evicted)
+    }
   }
 
   init(
@@ -275,7 +334,7 @@ final class LinkPreviewStore {
     @Dependency(\.linkPreviewClient) var live
     self.client = client ?? live
     self.now = now
-    memoryWarning.start(center: notificationCenter) { [weak self] in
+    memoryWarning.start(center: notificationCenter, queue: .main) { [weak self] in
       MainActor.assumeIsolated { self?.purgeMemory() }
     }
     self.pathTask = Task { @MainActor [weak self] in
@@ -313,28 +372,41 @@ final class LinkPreviewStore {
   func purgeMemory() {
     bitmaps.removeAll()
     targetsByEntry.removeAll()
+    presentations.values.values.forEach { $0.purgeDecodedImages() }
+    let cutoff = now()
+    resultExpires = resultExpires.filter { $0.value > cutoff }
+    iconRetryExpires = iconRetryExpires.filter { $0.value > cutoff }
   }
 
 #if DEBUG
   var retainedCounts: (bitmaps: Int, replies: Int) { (bitmaps.count, targetsByEntry.count) }
+  var cacheCounts: (
+    results: Int, resultExpires: Int, bitmaps: Int, icons: Int, iconRetryExpires: Int,
+    supplied: Int, suppliedIcons: Int, presentations: Int, revisions: Int
+  ) {
+    (
+      results.count, resultExpires.count, bitmaps.count, icons.count, iconRetryExpires.count,
+      supplied.count, suppliedIcons.count, presentations.count, revisions.count
+    )
+  }
 #endif
 
   func preview(for target: LinkPreviewTarget) -> LinkPreview {
-    if let metadata = supplied[target.key] {
-      return render(target, result: .loaded(metadata), icon: suppliedIcons[target.key] ?? icon(for: target))
+    if let metadata = supplied.value(for: target.key) {
+      return render(target, result: .loaded(metadata), icon: suppliedIcons.value(for: target.key) ?? icon(for: target))
     }
     let key = target.key
     let result: LinkPreviewResult?
     if target.loadsMetadata {
       if let cached = client.cached(target) {
-        if results[key] != cached { bitmaps[key] = nil }
-        results[key] = cached
+        if results.peek(key) != cached { bitmaps.remove(key) }
+        storeResult(cached, for: key)
         result = cached
-      } else if let existing = results[key] {
+      } else if let existing = results.value(for: key) {
         result = existing
       } else if let stale = client.stale(target) {
         let loaded = LinkPreviewResult.loaded(stale)
-        results[key] = loaded
+        storeResult(loaded, for: key)
         result = loaded
       } else {
         result = nil
@@ -346,12 +418,12 @@ final class LinkPreviewStore {
   }
 
   private func render(_ target: LinkPreviewTarget, result: LinkPreviewResult?, icon: SiteIcon?) -> LinkPreview {
-    if bitmaps[target.key] == nil, case let .loaded(metadata) = result {
-      bitmaps[target.key] = .some(metadata.image.flatMap(LinkPreviewBitmap.init))
+    if !bitmaps.contains(target.key), case let .loaded(metadata) = result {
+      bitmaps.set(metadata.image.flatMap(LinkPreviewBitmap.init), for: target.key)
     }
     var preview = LinkPreview(target: target, result: result, icon: icon)
     if case .loaded = result {
-      preview.image = bitmaps[target.key] ?? nil
+      preview.image = bitmaps.value(for: target.key) ?? nil
     }
     return preview
   }
@@ -364,10 +436,16 @@ final class LinkPreviewStore {
   }
 
   private func icon(domain: String) -> SiteIcon? {
-    if icons[domain] == nil, let cached = client.cachedIcon(domain), cached != .deferred {
-      icons[domain] = cached
+    let resolved: SiteIconResult?
+    if let existing = icons.value(for: domain) {
+      resolved = existing
+    } else if let cached = client.cachedIcon(domain), cached != .deferred {
+      icons.set(cached, for: domain)
+      resolved = cached
+    } else {
+      resolved = nil
     }
-    guard case let .icon(icon)? = icons[domain] else { return nil }
+    guard case let .icon(icon)? = resolved else { return nil }
     return icon
   }
 
@@ -375,7 +453,7 @@ final class LinkPreviewStore {
   /// the cards: nil for a link `LinkPreviewPolicy` refuses, and until it arrives.
   func inlineIcon(for url: URL) -> SiteIcon? {
     guard let target = LinkPreviewTarget(url) else { return nil }
-    if let supplied = suppliedIcons[target.key] { return supplied }
+    if let supplied = suppliedIcons.value(for: target.key) { return supplied }
     guard let domain = SiteIconDomain.registrable(for: target.url) else { return nil }
     return icon(domain: domain)
   }
@@ -399,21 +477,21 @@ final class LinkPreviewStore {
     if case .web = target {
       appearedIcon(for: target, row: row)
     }
-    guard target.loadsMetadata, supplied[key] == nil else { return }
+    guard target.loadsMetadata, !supplied.contains(key) else { return }
     if let cached = client.cached(target) {
-      let changed = results[key] != cached
-      results[key] = cached
+      let changed = results.peek(key) != cached
+      storeResult(cached, for: key)
       // Another row loaded it after this one was drawn: redraw this one.
-      if changed { bitmaps[key] = nil; arrived([row]) }
+      if changed { bitmaps.remove(key); arrived([row]) }
       // Keep the loader's expiry authoritative rather than pinning this
       // cached value for the lifetime of an open transcript.
       return
     }
-    if results[key] == nil, let stale = client.stale(target) {
-      results[key] = .loaded(stale)
+    if !results.contains(key), let stale = client.stale(target) {
+      storeResult(.loaded(stale), for: key)
     }
-    if results[key] != nil, let expiry = resultExpires[key], expiry > currentTime {
-      if results[key] == .deferred || deferredLinks.contains(key) {
+    if let expiry = resultExpires[key], expiry > currentTime, let existing = results.value(for: key) {
+      if existing == .deferred || deferredLinks.contains(key) {
         deferredLinks.record(key, payload: target, rows: [row])
       }
       return
@@ -433,20 +511,20 @@ final class LinkPreviewStore {
       }
       // A record kept on disk reaches memory inside the load: show it while it
       // revalidates, rather than dropping a rich card back to a plain link.
-      if self.results[key] == nil, let stale = client.stale(target) {
-        self.results[key] = .loaded(stale)
-        self.bitmaps[key] = nil
+      if !self.results.contains(key), let stale = client.stale(target) {
+        self.storeResult(.loaded(stale), for: key)
+        self.bitmaps.remove(key)
         self.arrived(rows)
       }
-      if result == .deferred, self.isLoaded(self.results[key]) {
+      if result == .deferred, self.isLoaded(self.results.value(for: key)) {
         // Stale-while-revalidate: keep the last good rich metadata when a
         // refresh fails while offline, rate-limited, or on a 5xx response.
         self.resultExpires[key] = now() + 30
         return
       }
-      let changed = self.results[key] != result
-      self.results[key] = result
-      if changed { self.bitmaps[key] = nil }
+      let changed = self.results.peek(key) != result
+      self.storeResult(result, for: key)
+      if changed { self.bitmaps.remove(key) }
       // A new appearance may retry a transient failure. Never schedule a
       // retry from the arrival reload itself or poll an offscreen card.
       let lifetime: TimeInterval = result == .deferred
@@ -460,18 +538,22 @@ final class LinkPreviewStore {
 
   /// Reloads rows whose links changed; the bumped revision redraws them.
   private func arrived(_ rows: Set<String>) {
-    for row in rows { revisions[row, default: 0] += 1 }
+    if !rows.isEmpty {
+      nextRevision &+= 1
+      if nextRevision == 0 { nextRevision = 1 }
+      for row in rows { revisions.set(nextRevision, for: row) }
+    }
     onArrival?(rows.sorted())
   }
 
   /// One request per domain however many cards show it. Only an icon that
   /// arrives reloads its rows; a missing one leaves the globe in place.
   private func appearedIcon(for target: LinkPreviewTarget, row: String) {
-    guard suppliedIcons[target.key] == nil, let domain = SiteIconDomain.registrable(for: target.url),
-          icons[domain] == nil
+    guard !suppliedIcons.contains(target.key), let domain = SiteIconDomain.registrable(for: target.url),
+          icons.value(for: domain) == nil
     else { return }
     if let cached = client.cachedIcon(domain), cached != .deferred {
-      icons[domain] = cached
+      icons.set(cached, for: domain)
       deferredIcons.clear(domain)
       iconRetryExpires.removeValue(forKey: domain)
       // Cached since this row was drawn: show it.
@@ -501,7 +583,7 @@ final class LinkPreviewStore {
       }
       self.deferredIcons.clear(domain)
       self.iconRetryExpires.removeValue(forKey: domain)
-      self.icons[domain] = result
+      self.icons.set(result, for: domain)
       guard case .icon = result else { return }
       self.arrived(waitingRows)
     }
@@ -525,16 +607,20 @@ final class LinkPreviewStore {
     }
   }
 
-  func revision(of row: String) -> Int { revisions[row] ?? 0 }
+  func revision(of row: String) -> Int { revisions.value(for: row) ?? 0 }
 
   /// Metadata the server sent with a reply (`metadata.links`, proposed):
   /// shown without any fetch from the phone. Its icon, if usable, is the
   /// card's, and the icon service isn't asked.
   func supply(_ metadata: LinkPreviewMetadata, for url: URL) {
     guard let target = LinkPreviewTarget(url) else { return }
-    supplied[target.key] = metadata
-    bitmaps[target.key] = nil
-    suppliedIcons[target.key] = metadata.icon.flatMap(SiteIcon.init(dataURL:))
+    supplied.set(metadata, for: target.key)
+    bitmaps.remove(target.key)
+    if let icon = metadata.icon.flatMap(SiteIcon.init(dataURL:)) {
+      suppliedIcons.set(icon, for: target.key)
+    } else {
+      suppliedIcons.remove(target.key)
+    }
   }
 }
 

@@ -1,3 +1,4 @@
+import ComposableArchitecture
 import Foundation
 import Testing
 @testable import OpenCode
@@ -462,5 +463,82 @@ struct ConnectionHealthTests {
     #expect(answer.version == "2.1.0")
     #expect(answer.milliseconds >= 1)
     #expect(contact.hasAnsweredHTTPOrigin(URL(string: "http://100.101.102.103:4096/api/info")!))
+  }
+
+  @MainActor
+  @Test func cancelledDiagnosisResumingDuringNewerDiagnosisIsIgnored() async {
+    let firstServer = OpenCodeServer(url: "http://192.168.1.40:4096", username: "opencode", password: "", name: "First")
+    let secondServer = OpenCodeServer(url: "http://192.168.1.41:4096", username: "opencode", password: "", name: "Second")
+    let device = DeviceNetworkStatus(
+      isOffline: false, isWiFi: true, isCellular: false, isConstrained: false,
+      hasTunnel: false, wifiIPv4: "192.168.1.50", wifiNetmask: "255.255.255.0", tailnetIPv4: nil
+    )
+    let stale = ConnectionDiagnosis(
+      cause: .dnsFailed, headline: "Stale", explanation: "Stale", steps: [],
+      suggestedCommand: nil, primaryAction: .retry, checks: [], isActiveTestResult: true, device: device
+    )
+    let fresh = ConnectionDiagnosis(
+      cause: .portNotListening, headline: "Fresh", explanation: "Fresh", steps: [],
+      suggestedCommand: nil, primaryAction: .retry, checks: [], isActiveTestResult: true, device: device
+    )
+    let started = AsyncStream.makeStream(of: Int.self)
+    let startedContinuation = started.continuation
+    defer { startedContinuation.finish() }
+    let continuations = LockIsolated<[CheckedContinuation<ConnectionDiagnosis, Never>]>([])
+    let cancelledCount = LockIsolated(0)
+
+    await withDependencies {
+      $0.connectionDoctor.runActiveTest = { _ in
+        await withTaskCancellationHandler {
+          await withCheckedContinuation { continuation in
+            let index = continuations.withValue { list in
+              list.append(continuation)
+              return list.count
+            }
+            startedContinuation.yield(index)
+          }
+        } onCancel: {
+          cancelledCount.withValue { $0 += 1 }
+        }
+      }
+    } operation: {
+      let monitor = ConnectionMonitor(server: firstServer, link: .offline)
+      var iterator = started.stream.makeAsyncIterator()
+
+      // Verify startDiagnosis's owned task is cancelled on server switch while suspended.
+      monitor.startDiagnosis(error: "First")
+      #expect(await iterator.next() == 1)
+      #expect(monitor.isDiagnosing)
+      monitor.update(server: secondServer, link: .offline)
+      #expect(!monitor.isDiagnosing)
+      #expect(cancelledCount.value == 1)
+      monitor.update(server: firstServer, link: .offline)
+
+      // Also hold an awaitable cancelled runDiagnosis so its return is observed deterministically.
+      let staleTask = Task { await monitor.runDiagnosis(error: "Stale") }
+      #expect(await iterator.next() == 2)
+      monitor.update(server: secondServer, link: .offline)
+      staleTask.cancel()
+      monitor.update(server: firstServer, link: .offline)
+
+      // Start the newer diagnosis against the same server before either cancelled probe resumes.
+      let freshTask = Task { await monitor.runDiagnosis(error: "Fresh") }
+      #expect(await iterator.next() == 3)
+      #expect(monitor.isDiagnosing)
+
+      let pending = continuations.withValue { $0 }
+      pending[0].resume(returning: stale)
+      pending[1].resume(returning: stale)
+      await staleTask.value
+      for _ in 0..<5 { await Task.yield() }
+
+      #expect(monitor.isDiagnosing)
+      #expect(monitor.diagnosis == nil)
+
+      pending[2].resume(returning: fresh)
+      await freshTask.value
+      #expect(!monitor.isDiagnosing)
+      #expect(monitor.diagnosis == fresh)
+    }
   }
 }

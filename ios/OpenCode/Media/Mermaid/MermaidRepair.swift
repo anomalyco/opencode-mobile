@@ -623,9 +623,11 @@ nonisolated enum MermaidRepair {
         } else if ch == "}" && braceDepth > 0 {
           braceDepth -= 1
         } else if braceDepth == 0 {
-          let currentSoFar = String(chars[start..<i]).trimmingCharacters(in: .whitespaces)
-          if !seenColon && !seenAs && restOfLineHeaderPrefixLength(currentSoFar) == nil,
-             i + 1 < chars.count && ch == "%" && chars[i + 1] == "%" {
+          func currentSegment() -> String {
+            String(chars[start..<i]).trimmingCharacters(in: .whitespaces)
+          }
+          if ch == "%" && i + 1 < chars.count && chars[i + 1] == "%",
+             !seenColon && !seenAs && restOfLineHeaderPrefixLength(currentSegment()) == nil {
             break
           }
           if ch == ":" {
@@ -633,14 +635,14 @@ nonisolated enum MermaidRepair {
           } else if !seenColon && matchesWordAs(chars, at: i) {
             seenAs = true
           } else if ch == ";" && !isEntitySemicolon(chars, at: i) {
-            let current = currentSoFar
-            let remainder = String(chars[(i + 1)...]).trimmingCharacters(in: .whitespaces)
+            let current = currentSegment()
             let shouldSplit: Bool
             if isHeader && segments.isEmpty {
               shouldSplit = true
             } else if !seenColon && !seenAs && restOfLineHeaderPrefixLength(current) == nil {
               shouldSplit = true
             } else {
+              let remainder = String(chars[(i + 1)...]).trimmingCharacters(in: .whitespaces)
               var probeStack = blockStack
               updateSequenceBlockStack(for: current, blockStack: &probeStack)
               shouldSplit = startsWithSequenceStatement(remainder, blockStack: probeStack, spareEnds: spareEnds)

@@ -110,6 +110,39 @@ struct FeedbackTests {
     }
   }
 
+  @Test func retryAfterIgnoresInvalidValuesAndFailsFastOnLongWaits() async {
+    let request = URLRequest(url: FeedbackConfiguration.endpoint)
+    let created = response(201, #"{"number": 12, "received_at": "2026-11-23T18:04:11.532Z", "email": "none"}"#)
+    for header in ["nan", "inf", "-inf", "-5"] {
+      let calls = LockIsolated(0)
+      let waits = LockIsolated<[Double]>([])
+      let limited = response(429, #"{"error": {"code": "rate_limited", "message": "Slow down"}}"#, retryAfter: header)
+      let result = await FeedbackSender.send(request) { _ in
+        let count = calls.withValue { $0 += 1; return $0 }
+        return count == 1 ? limited : created
+      } sleep: { seconds in
+        waits.withValue { $0.append(seconds) }
+      }
+      #expect(result == .success(FeedbackReceipt(number: 12, email: "none")), "\(header)")
+      #expect(calls.value == 2, "\(header)")
+      #expect(waits.value == [1], "\(header)")
+    }
+    for header in ["1e300", "60"] {
+      let calls = LockIsolated(0)
+      let waits = LockIsolated<[Double]>([])
+      let limited = response(429, #"{"error": {"code": "rate_limited", "message": "Slow down"}}"#, retryAfter: header)
+      let result = await FeedbackSender.send(request) { _ in
+        calls.withValue { $0 += 1 }
+        return limited
+      } sleep: { seconds in
+        waits.withValue { $0.append(seconds) }
+      }
+      #expect(result == .failure(.rateLimited), "\(header)")
+      #expect(calls.value == 1, "\(header)")
+      #expect(waits.value.isEmpty, "\(header)")
+    }
+  }
+
   @Test func theFormOpensWithTheWindowSendsAndSaysWhatHappensNext() async {
     let screenshot = Data([0xFF, 0xD8, 0xFF, 0xD9])
     let sent = LockIsolated<[FeedbackRequest]>([])
@@ -207,5 +240,27 @@ struct FeedbackTests {
   @Test func withoutAReportKeyThereIsNoForm() async {
     let store = TestStore(initialState: FeedbackFeature.State()) { FeedbackFeature() }
     await store.send(.requested(context))
+  }
+
+  @Test func staleOrUnexpectedPhotoBatchesAreIgnored() async {
+    let jpeg = Data([0xFF, 0xD8, 0xFF, 0xD9])
+    var form = FeedbackFeature.Form(context: context)
+    form.isAddingImages = true
+    var state = FeedbackFeature.State()
+    state.form = form
+    state.photoBatch = 2
+    let store = TestStore(initialState: state) {
+      FeedbackFeature()
+    } withDependencies: {
+      $0.uuid = .incrementing
+    }
+
+    await store.send(.photosPrepared(batch: 1, [jpeg]))
+    await store.send(.photosPrepared(batch: 3, [jpeg]))
+    await store.send(.photosPrepared(batch: 2, [jpeg])) {
+      $0.form?.isAddingImages = false
+      $0.form?.images = [.init(id: UUID(0), jpeg: jpeg)]
+    }
+    await store.send(.photosPrepared(batch: 2, [jpeg]))
   }
 }
