@@ -37,8 +37,8 @@ final class VoicePanelLayoutLabTests: SessionLabUITestCase {
     try await markSyncPoint()
     orbAt.tap()
     try await Task.sleep(for: .seconds(1.6))
-    let status = app.descendants(matching: .any)["floating-call-status"]
-    XCTAssertTrue(status.waitForExistence(timeout: 3))
+    let header = app.descendants(matching: .any)["floating-call-header"]
+    XCTAssertTrue(header.waitForExistence(timeout: 3))
     capture("card-subagents-\(appearance)")
 
     // The message field, where it still shows with the card open: the
@@ -85,8 +85,8 @@ final class VoicePanelLayoutLabTests: SessionLabUITestCase {
     try await waitUntilStill([orb])
     let rest = orb.frame
     point(rest).tap()
-    let status = app.descendants(matching: .any)["floating-call-status"]
-    XCTAssertTrue(status.waitForExistence(timeout: 3))
+    let header = app.descendants(matching: .any)["floating-call-header"]
+    XCTAssertTrue(header.waitForExistence(timeout: 3))
     try await Task.sleep(for: .seconds(1.2))
 
     tap(button("Open sessions"))

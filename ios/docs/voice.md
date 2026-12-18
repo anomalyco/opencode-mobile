@@ -195,9 +195,15 @@ field beside the card, a sheet's search) shrinks the card or sheet to the orb
 (`FloatingCallStageFeature.keyboardRose`). `call.stage.covers`
 off puts it back above the composer (416 × `cardHeight` 440, 12 pt above). A drag up from the
 card grows it into a
-full-height sheet 70 pt from the top, with the orb at the top, the call's details and
-status below it, the live transcript (`FloatingCallTranscript`, you and the agent, words
-arriving as they stream) and the controls. A drag down steps back one stage; past the
+full-height sheet 70 pt from the top, with the orb at the top, the call's details below
+it, the live transcript (`FloatingCallTranscript`, you and the agent, words arriving as
+they stream) and the controls. Card and sheet show no status line under the orb (Kit,
+2026-11-29: the bloom shows it, and the header's duration reads the status until the call
+connects; VoiceOver reads it as the header's value). The controls are two equal capsules
+across the foot (`FloatingCallControl`, Concentric Capsules): Mute/Unmute
+(`mic.fill`/`mic.slash.fill`, filled `label` while muted, dimmed until live) and a red
+End, 52 pt tall in the card and 56 in the sheet, inset so their ends are concentric with the
+card's 36 pt corners. UI tests drag the card by its header (`floating-call-header`). A drag down steps back one stage; past the
 top it rubber-bands (0.55). The finger holds the top edge; on release the stage comes
 from where the top would be 0.18 s on, a flick past 450 pt/s moves one stage, and the
 release velocity carries into `Motion.release` (`FloatingCallStageGeometry.settle`). The dot
