@@ -263,6 +263,8 @@ struct SessionKeyboardShortcutsModifier: ViewModifier {
     var onSelectSession: (String) -> Void = { _ in }
     var onFocusSearch: () -> Void = {}
     var onStartNewSession: () -> Void = {}
+
+    nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   }
 
   let store: StoreOf<HomeFeature>

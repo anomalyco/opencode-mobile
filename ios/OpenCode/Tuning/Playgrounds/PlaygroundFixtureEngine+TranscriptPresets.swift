@@ -7,10 +7,17 @@ import UIKit
 extension PlaygroundFixtureEngine {
   // MARK: - Generated Self-Contained Images
 
-  nonisolated static let imageCache = Mutex<[Int: Data]>([:])
+  nonisolated struct CacheKey: Hashable, Sendable {
+    let index: Int
+    let width: CGFloat
+    let height: CGFloat
+  }
+
+  nonisolated static let imageCache = Mutex<[CacheKey: Data]>([:])
 
   nonisolated static func fixturePNG(index: Int, width: CGFloat = 360, height: CGFloat = 240) -> Data {
-    if let cached = imageCache.withLock({ $0[index] }) { return cached }
+    let key = CacheKey(index: index, width: width, height: height)
+    if let cached = imageCache.withLock({ $0[key] }) { return cached }
     let palettes: [(UIColor, UIColor)] = [
       (UIColor(red: 0.16, green: 0.34, blue: 0.68, alpha: 1), UIColor(red: 0.28, green: 0.62, blue: 0.88, alpha: 1)),
       (UIColor(red: 0.78, green: 0.44, blue: 0.18, alpha: 1), UIColor(red: 0.94, green: 0.68, blue: 0.28, alpha: 1)),
@@ -32,7 +39,7 @@ extension PlaygroundFixtureEngine {
         UIBezierPath(roundedRect: barRect, cornerRadius: 6).fill()
       }
     }
-    imageCache.withLock { $0[index] = data }
+    imageCache.withLock { $0[key] = data }
     return data
   }
 
