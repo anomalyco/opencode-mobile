@@ -185,8 +185,19 @@ nonisolated struct VoicePreviewCache: Sendable {
   func save(_ data: Data, voice: CallVoice, provider: VoiceProvider) {
     guard !data.isEmpty else { return }
     let url = fileURL(for: voice, provider: provider)
-    try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-    try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    do {
+      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    } catch {
+      let ns = error as NSError
+      AppLog.voice.debug("Voice preview cache couldn’t create directory: \(ns.domain) \(ns.code)")
+      return
+    }
+    do {
+      try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    } catch {
+      let ns = error as NSError
+      AppLog.voice.debug("Voice preview cache couldn’t write clip: \(ns.domain) \(ns.code)")
+    }
   }
 }
 
