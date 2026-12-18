@@ -240,13 +240,13 @@ final class ShareWebAudioCapture: NSObject, WKNavigationDelegate, WKUIDelegate, 
   private var stopWaiter: CheckedContinuation<Void, Never>?
 
   init(host: UIView) {
+    super.init()
     let configuration = WKWebViewConfiguration()
     configuration.allowsInlineMediaPlayback = true
     configuration.mediaTypesRequiringUserActionForPlayback = []
+    configuration.userContentController.add(WeakScriptMessageHandler(self), name: Self.handlerName)
     let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 2, height: 2), configuration: configuration)
     webView = view
-    super.init()
-    configuration.userContentController.add(WeakScriptMessageHandler(self), name: Self.handlerName)
     view.navigationDelegate = self
     view.uiDelegate = self
     view.isUserInteractionEnabled = false
