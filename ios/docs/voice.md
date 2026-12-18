@@ -323,8 +323,10 @@ Working, Speaking, Both Speaking and Needs Your Input, silently.
   count. A live call moves to the receiver on the looser `isHeldUp`. Proximity is the
   trigger; device motion runs only from the sensor covered until the raise is decided,
   and at the ear, so an idle session reads none. The posture as it's covered comes from
-  motion's first samples (`motionPoll`, 0.1 s, in; covered in a pocket is no raise), and
-  is checked again as the dwell ends. Only the screen in front listens (not one under a
+  motion's first fresh sample (`motionPoll`, 0.1 s steps across the dwell; covered in a
+  pocket is no raise), and is checked again as the dwell ends. When motion hardware is
+  available and no call is live, a missing sample fails closed instead of starting a call;
+  a live call or a device without motion still trusts proximity. Only the screen in front listens (not one under a
   subagent, nor a Catch Up card, and `.raisedToEar` ignores a covered screen), except
   that the call's own screen keeps listening under a subagent so the ear still moves its
   audio. `ProximityMonitoring` counts who holds the sensor, so a popped screen never

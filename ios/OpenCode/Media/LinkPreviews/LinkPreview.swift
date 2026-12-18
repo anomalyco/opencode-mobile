@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 /// A normalised public link. First-party metadata sources are selected by
@@ -114,7 +115,10 @@ nonisolated enum LinkPreviewPolicy {
 
   private static func isIPLiteral(_ host: String) -> Bool {
     if host.contains(":") || host.hasPrefix("[") { return true }
-    let labels = host.split(separator: ".")
+    let trimmed = host.trimmingCharacters(in: CharacterSet(charactersIn: "."))
+    var address = in_addr()
+    if !trimmed.isEmpty, inet_aton(trimmed, &address) != 0 { return true }
+    let labels = trimmed.split(separator: ".")
     return !labels.isEmpty && labels.allSatisfy { $0.allSatisfy(\.isNumber) }
   }
 

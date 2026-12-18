@@ -489,7 +489,9 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   failure card closed: `drawerCallIsLive` is `sessionDetail.voice != nil`, as the
   composer's call button used to wait), it shows a green `phone.badge.waveform.fill` (VoiceOver
   “Show Call”, value “Call in progress”) and a tap grows the orb, floating above the
-  open drawer, into the call's card (`floatingStage(.orbTapped)`, the orb's own `.tap`).
+  open drawer, into the call's card (`floatingStage(.orbTapped)`, the orb's own `.tap`),
+  or closes the drawer (`drawerCloseRequests`) while a failure card or AI consent sheet
+  hides the floating orb behind it.
   It never ends the call: End is on the card, a tap away, so a tap aimed at a call that
   just ended can't hang up the next.
   A hung-up call's shape landing in it (`FloatingCallCenter.isLanding`) keeps it reading
