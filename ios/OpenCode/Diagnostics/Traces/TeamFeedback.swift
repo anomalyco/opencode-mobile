@@ -411,6 +411,9 @@ nonisolated final class TeamFeedbackRuntime: Sendable {
       connection: "Connected",
       call: nil
     )
+    var redacted = diagnostics
+    redacted.timeline = { DiagnosticsRecorder.withoutExcerpts(diagnostics.timeline()) }
+    redacted.previousRunEvents = { DiagnosticsRecorder.withoutExcerpts(diagnostics.previousRunEvents()) }
     let bundle = await ProblemReportsBuild.make(
       id: reportID,
       note: "",
@@ -419,7 +422,7 @@ nonisolated final class TeamFeedbackRuntime: Sendable {
       device: device,
       now: now,
       screenshot: nil,
-      diagnostics: diagnostics
+      diagnostics: redacted
     )
     let reportBody = makeProblemReportPayload(bundle)
 

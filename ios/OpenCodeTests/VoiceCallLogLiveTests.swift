@@ -334,6 +334,7 @@ struct VoiceCallLogLiveTests {
     #expect(liveFiles(directory).isEmpty)
 
     recorder.deleteAll()
+    recorder.waitForLiveWrites()
     #expect(recorder.list().isEmpty)
   }
 
