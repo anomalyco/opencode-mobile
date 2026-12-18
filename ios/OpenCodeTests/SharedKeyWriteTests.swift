@@ -134,6 +134,67 @@ struct SharedKeyWriteTests {
     #expect(state.pinnedSessionKeys.isEmpty && state.mutedSessionKeys.isEmpty && state.hiddenSessionKeys.isEmpty)
   }
 
+  // MARK: CachedTranscriptSnapshots
+
+  @Test func cachedTranscriptTouchClearsEmptyPriorityAndIgnoresEqualMetadata() {
+    let t0 = Date(timeIntervalSince1970: 1_000)
+    let pinned = CachedTranscriptSnapshots.Priority(isPinned: true)
+    let entry = CachedTranscriptSnapshots.Entry(
+      serverID: "srv",
+      sessionID: "s1",
+      updatedAt: t0,
+      items: [],
+      lastAccessedAt: t0,
+      priority: pinned
+    )
+    var cache = CachedTranscriptSnapshots()
+    cache.upsertEntries(for: "srv", with: [entry], now: t0)
+
+    let didTouchSamePriority = cache.touch(serverID: "srv", sessionID: "s1", priority: pinned, at: t0)
+    #expect(!didTouchSamePriority)
+    #expect(cache.entries.first?.priority == pinned)
+
+    let didTouchNilWhilePinned = cache.touch(serverID: "srv", sessionID: "s1", priority: nil, at: t0)
+    #expect(!didTouchNilWhilePinned)
+    #expect(cache.entries.first?.priority == pinned)
+
+    let didClearPriority = cache.touch(serverID: "srv", sessionID: "s1", priority: CachedTranscriptSnapshots.Priority(), at: t0)
+    #expect(didClearPriority)
+    #expect(cache.entries.first?.priority == nil)
+    #expect(cache.entries.first?.lastAccessedAt == t0)
+
+    let didTouchEmptyAgain = cache.touch(serverID: "srv", sessionID: "s1", priority: CachedTranscriptSnapshots.Priority(), at: t0)
+    #expect(!didTouchEmptyAgain)
+    let didTouchNilWhenCleared = cache.touch(serverID: "srv", sessionID: "s1", priority: nil, at: t0)
+    #expect(!didTouchNilWhenCleared)
+    #expect(cache.entries.first?.priority == nil)
+  }
+
+  @Test func cachedTranscriptUpsertAndReplaceResetOnVersionMismatch() {
+    let t0 = Date(timeIntervalSince1970: 1_000)
+    let mismatchVersion = CachedTranscriptSnapshots.currentVersion + 1
+    let staleSame = CachedTranscriptSnapshots.Entry(serverID: "srv-a", sessionID: "stale-a", updatedAt: t0, items: [])
+    let staleOther = CachedTranscriptSnapshots.Entry(serverID: "srv-b", sessionID: "stale-b", updatedAt: t0, items: [])
+    let fresh = CachedTranscriptSnapshots.Entry(serverID: "srv-a", sessionID: "fresh-a", updatedAt: t0, items: [])
+
+    var upserted = CachedTranscriptSnapshots(version: mismatchVersion, entries: [staleSame, staleOther])
+    let didUpsert = upserted.upsertEntries(for: "srv-a", with: [fresh], now: t0)
+    #expect(didUpsert)
+    #expect(upserted.version == CachedTranscriptSnapshots.currentVersion)
+    #expect(upserted.entries == [fresh])
+
+    var upsertedEmpty = CachedTranscriptSnapshots(version: mismatchVersion, entries: [staleSame])
+    let didResetEmpty = upsertedEmpty.upsertEntries(for: "srv-a", with: [], now: t0)
+    #expect(didResetEmpty)
+    #expect(upsertedEmpty.version == CachedTranscriptSnapshots.currentVersion)
+    #expect(upsertedEmpty.entries.isEmpty)
+
+    var replaced = CachedTranscriptSnapshots(version: mismatchVersion, entries: [staleSame, staleOther])
+    replaced.replaceEntries(for: "srv-a", with: [fresh], now: t0)
+    #expect(replaced.version == CachedTranscriptSnapshots.currentVersion)
+    #expect(replaced.entries == [fresh])
+  }
+
   /// Whether anything `read` touches changed while `body` ran.
   private func notifies(_ read: @escaping () -> Void, during body: () async -> Void) async -> Bool {
     let changed = Mutex(false)

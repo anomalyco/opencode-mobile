@@ -7,6 +7,12 @@ import UIKit
 /// Every shared value, window, and responder the guard checks between tests,
 /// with how to read and reset each.
 extension TestIsolationGuard {
+#if APP_STORE
+  nonisolated private static let developerModeDefaultsKey = "app-store-developer-mode"
+#else
+  nonisolated private static let developerModeDefaultsKey = "voice-call-uploads"
+#endif
+
   // MARK: - Probes
 
   static let probes: [Probe] = [
@@ -216,7 +222,7 @@ extension TestIsolationGuard {
     sharedProbe(
       "Shared.appTheme",
       key: .appTheme,
-      storageKind: .userDefaults,
+      storageKind: .userDefaults(key: "appearance-theme"),
       expected: "system",
       initial: .system,
       snapshot: \.rawValue
@@ -224,30 +230,30 @@ extension TestIsolationGuard {
     sharedProbe(
       "Shared.appearanceColorScheme",
       key: .appearanceColorScheme,
-      storageKind: .userDefaults,
+      storageKind: .userDefaults(key: "appearance-color-scheme"),
       expected: "system",
       initial: .system,
       snapshot: \.rawValue
     ),
-    sharedBoolProbe("Shared.touchProbe", key: .touchProbe),
-    sharedBoolProbe("Shared.returnKeySends", key: .returnKeySends),
+    sharedBoolProbe("Shared.touchProbe", key: .touchProbe, defaultsKey: "diagnostics-touch-probe"),
+    sharedBoolProbe("Shared.returnKeySends", key: .returnKeySends, defaultsKey: "return-key-sends"),
     sharedProbe(
       "Shared.newSessionStart",
       key: .newSessionStart,
-      storageKind: .userDefaults,
+      storageKind: .userDefaults(key: "new-session-start"),
       expected: "default-directory",
       initial: .defaultDirectory,
       snapshot: \.rawValue
     ),
-    sharedBoolProbe("Shared.developerMode", key: .developerMode),
-    sharedBoolProbe("Shared.motionWatch", key: .motionWatch),
-    sharedBoolProbe("Shared.voiceDemoMode", key: .voiceDemoMode),
-    sharedBoolProbe("Shared.voiceModeEnabled", key: .voiceModeEnabled),
-    sharedBoolProbe("Shared.raiseToTalk", key: .raiseToTalk),
+    sharedBoolProbe("Shared.developerMode", key: .developerMode, defaultsKey: developerModeDefaultsKey),
+    sharedBoolProbe("Shared.motionWatch", key: .motionWatch, defaultsKey: "developer-motion-watch"),
+    sharedBoolProbe("Shared.voiceDemoMode", key: .voiceDemoMode, defaultsKey: "voice-demo-mode"),
+    sharedBoolProbe("Shared.voiceModeEnabled", key: .voiceModeEnabled, defaultsKey: "voice-mode-enabled"),
+    sharedBoolProbe("Shared.raiseToTalk", key: .raiseToTalk, defaultsKey: "raise-to-talk"),
     sharedProbe(
       "Shared.voiceDelegatorChoice",
       key: .voiceDelegatorChoice,
-      storageKind: .userDefaults,
+      storageKind: .userDefaults(key: "voice-delegator-choice"),
       expected: "",
       initial: .builtIn,
       snapshot: \.rawValue
@@ -297,8 +303,8 @@ extension TestIsolationGuard {
   nonisolated static func sharedBoolProbe<K: SharedKey>(
     _ name: String,
     key: @autoclosure @escaping @MainActor @Sendable () -> K.Default,
-    storageKind: StorageKind = .userDefaults
+    defaultsKey: String
   ) -> Probe where K.Value == Bool {
-    sharedProbe(name, key: key(), storageKind: storageKind, expected: "false", initial: false) { String($0) }
+    sharedProbe(name, key: key(), storageKind: .userDefaults(key: defaultsKey), expected: "false", initial: false) { String($0) }
   }
 }
