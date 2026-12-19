@@ -631,16 +631,18 @@ nonisolated enum AutocompleteFuzzy {
         + files.map(AutocompleteItem.file)
     }
 
+    // `/` lists every command the server offers so the list can scroll through
+    // all of them; `@` keeps desktop's shortlist of the best eight matches.
     let matched: [AutocompleteItem]
     if query.isEmpty {
-      matched = Array(pool.prefix(limit))
+      matched = mode == .command ? pool : Array(pool.prefix(limit))
     } else {
       let filtered = results(pool, query: query)
       if filtered.isEmpty {
         matched = [.empty(query: query)]
       } else {
         let fileMatches = mode == .mention ? files.map(AutocompleteItem.file) : []
-        var combined = Array(filtered.prefix(limit))
+        var combined = mode == .command ? filtered : Array(filtered.prefix(limit))
         // If `findFiles` returned server-matched files that already match the query
         // by path/name, ensure they are included in the pool; if a file came back from
         // `/api/fs/find` whose path matched on the server, keep it even if fuzzy score is low.

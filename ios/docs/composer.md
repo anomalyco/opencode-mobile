@@ -987,11 +987,12 @@ extra attempts; the identity is observational only (network-resilience.md).
   start opens skills (`GET /api/skill`), files (`GET /api/fs/find`, debounced 100 ms and
   scoped to the session's directory, with stale searches cancelled), and subagents
   (`GET /api/agent`, non-hidden and non-primary); typing `/` at the start of the message
-  opens commands (`GET /api/command`).
+  opens commands (`GET /api/command`). Every command the server returns is listed (no
+  shortlist cap), and scrolling reaches all of them; `@` keeps the eight-row shortlist.
 - The composer's own glass capsule (`composerSurface`) grows upward above the input
   (`AutocompleteMotionController.glassExtent`, `ComposerAutocompletePanel`) without moving
   `composerArea` or transcript insets. Glass height equals the visible rows (`40 pt` rows,
-  `4.5` max visible rows, `12 pt` padding, `16 pt` concentric highlight corner radius).
+  `5.5` max visible rows, `12 pt` padding, `16 pt` concentric highlight corner radius).
 - Rows are ordered bottom-up (`composer.autocomplete.order = bottom`) so the best match sits
   nearest the composer text; leaving rows collapse inside their own slot (`exitMode = collapse`)
   with FLIP reflow and no overlap. Top and bottom `24 pt` edge fades (`edgeFadeMask`) appear

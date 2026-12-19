@@ -205,6 +205,11 @@ LAB_COMMANDS = [
     {"name": "undo", "description": "Revert the last assistant turn"},
     {"name": "share", "description": "Create a shareable session link"},
     {"name": "init", "description": "Generate or update AGENTS.md"},
+    {"name": "goal", "description": "Set a goal for this session"},
+    {"name": "models", "description": "List available models"},
+    {"name": "export", "description": "Export this session"},
+    {"name": "status", "description": "Show session status"},
+    {"name": "help", "description": "Show help for commands"},
 ]
 LAB_AUTOCOMPLETE_FILES = [
     "OpenCode/Views/Composer/ComposerView.swift",

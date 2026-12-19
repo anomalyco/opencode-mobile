@@ -136,6 +136,47 @@ struct ComposerAutocompleteMotionTests {
     #expect(simulation.overscroll.x == 0 && simulation.scrollOffset == 0)
   }
 
+  @Test
+  func scrollingReachesTheLastCommandBeyondTheVisibleRows() {
+    var simulation = AutocompleteSimulation(params: AutocompleteParameters())
+    let commands = (0..<14).map { index in
+      AutocompleteItem.command(OpenCodeAutocompleteCommand(name: String(format: "cmd-%02d", index), description: nil))
+    }
+    simulation.sync(
+      isOpen: true,
+      mode: .command,
+      query: "",
+      key: "slash:0",
+      items: commands,
+      selectedRowID: commands[0].id,
+      userMoved: false,
+      composerWidth: width
+    )
+    settle(&simulation, seconds: 1)
+
+    let listWidth = width - 2 * simulation.params.padding
+    let restFrame = simulation.frame(composerWidth: width)
+    #expect(abs(restFrame.listHeight - simulation.maxListHeight) < 0.5, "A long command list stops growing at maxRows")
+    let lastID = commands[commands.count - 1].id
+    let before = restFrame.rows.first { $0.id == lastID }
+    #expect(before != nil)
+    #expect(before!.rect.minY < 0, "The last command starts above the clipped list window")
+
+    // In bottom order, dragging down pulls the rows above into the window.
+    simulation.scroll(by: 1_000, listWidth: listWidth)
+    simulation.endScroll()
+    settle(&simulation, seconds: 1)
+    let scrolled = simulation.frame(composerWidth: width)
+    let expectedMaxScroll = CGFloat(commands.count) * simulation.params.rowHeight - simulation.maxListHeight
+    #expect(abs(simulation.scrollOffset - expectedMaxScroll) < 0.01, "Scrolling clamps at the end of the full command list")
+    let last = scrolled.rows.first { $0.id == lastID }
+    #expect(last != nil)
+    #expect(
+      last!.rect.minY >= -0.01 && last!.rect.maxY <= scrolled.listHeight + 0.01,
+      "The last command is fully inside the list window once scrolled: \(String(describing: last?.rect))"
+    )
+  }
+
   // MARK: - Scroll vs select
 
   @Test

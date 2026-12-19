@@ -129,6 +129,32 @@ struct ComposerAutocompleteTests {
   }
 
   @Test
+  func slashCommandsListEveryServerCommandWhileMentionsKeepTheEightRowShortlist() {
+    let commands = (0..<14).map { index in
+      OpenCodeAutocompleteCommand(name: String(format: "cmd-%02d", index), description: "Command \(index)")
+    }
+    let all = AutocompleteFuzzy.displayRows(
+      mode: .command, query: "", skills: [], agents: [], files: [], commands: commands
+    )
+    #expect(all.map(\.id) == commands.map { "command:\($0.name)" }, "Every / command is listed, not only the first 8")
+    #expect(all.count == 14)
+
+    let deploy = (0..<12).map { index in
+      OpenCodeAutocompleteCommand(name: String(format: "deploy-%02d", index), description: nil)
+    }
+    let filtered = AutocompleteFuzzy.displayRows(
+      mode: .command, query: "deploy", skills: [], agents: [], files: [], commands: deploy
+    )
+    #expect(filtered.map(\.id) == deploy.map { "command:\($0.name)" }, "Filtered / commands are not capped at 8 either")
+
+    let skills = (0..<12).map { OpenCodeAutocompleteSkill(id: "skill-\($0)", name: "skill-\($0)", description: nil) }
+    let mentions = AutocompleteFuzzy.displayRows(
+      mode: .mention, query: "", skills: skills, agents: [], files: [], commands: []
+    )
+    #expect(mentions.count == 8, "Mentions keep desktop's eight-row shortlist")
+  }
+
+  @Test
   func typingAtLoadsCatalogFiltersAndCancelsStaleFileSearches() async {
     let clock = TestClock()
     let findQueries = Mutex<[String]>([])

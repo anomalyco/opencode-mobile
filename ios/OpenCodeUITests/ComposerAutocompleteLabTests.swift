@@ -165,6 +165,37 @@ final class ComposerAutocompleteLabTests: SessionLabUITestCase {
     XCTAssertEqual(lastCommand["text"] as? String, "check composer")
   }
 
+  func testSlashListIncludesEveryCommandAndDragScrollingRevealsTheLast() async throws {
+    try await start(appearance: "dark")
+    let message = answerField(named: "Message")
+    tap(message)
+    XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+    try await waitUntilStill([composer])
+
+    message.typeText("/")
+    XCTAssertTrue(row("command:review").waitForExistence(timeout: 5), "Command list opened")
+    XCTAssertTrue(row("command:export").exists, "Commands past the old eight-row cap are listed")
+    XCTAssertTrue(row("command:help").exists, "The last command is listed")
+    try await waitUntilStill([list])
+
+    // In bottom order the later commands sit above the window: dragging down brings them in.
+    let listFrame = list.frame
+    let root = app.coordinate(withNormalizedOffset: .zero)
+    for _ in 0..<3 {
+      let start = root.withOffset(CGVector(dx: listFrame.midX, dy: listFrame.minY + 30))
+      start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 150)), withVelocity: .slow, thenHoldForDuration: 0.05)
+      try await Task.sleep(for: .milliseconds(450))
+    }
+    let help = row("command:help")
+    let helpFrame = help.frame
+    let window = list.frame.insetBy(dx: 0, dy: -1)
+    XCTAssertTrue(
+      window.contains(CGPoint(x: helpFrame.midX, y: helpFrame.midY)),
+      "Dragging down scrolls the last command into the list window: \(helpFrame) in \(list.frame)"
+    )
+    save("slash-all-commands-scrolled-dark")
+  }
+
   /// OC-564: `@` lists recent root sessions between skills and files, a
   /// spaced query searches titles, and picking one sends desktop's
   /// `@session:<id>` while the bubble shows the title.
