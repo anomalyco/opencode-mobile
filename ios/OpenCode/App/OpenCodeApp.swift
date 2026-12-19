@@ -48,6 +48,7 @@ struct OpenCodeApp: App {
     // The transcript cache (up to 16 sessions, 4 MB) decodes off the main
     // thread while UIKit connects the scene; the store's first read takes it.
     if !isTesting {
+      HomeSnapshotCache.startPrefetch()
       @Dependency(\.transcriptCachePersistence) var transcriptCache
       transcriptCache.prefetch()
     }

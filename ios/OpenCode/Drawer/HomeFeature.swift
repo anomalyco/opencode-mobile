@@ -242,6 +242,7 @@ struct HomeFeature {
     /// out a coalescing delay or already on the wire with an optional preflight
     /// handle that an uncached tap can adopt.
     @ObservationStateIgnored var backgroundTranscriptReads: [String: BackgroundTranscriptRead] = [:]
+    @ObservationStateIgnored var snapshotRefreshGate = HomeFeature.SnapshotRefreshGate()
     static let dirtyCachedTranscriptLimit = 16
     /// Cached sessions whose background refresh was cancelled or skipped while
     /// a foreground transcript read had the connection, oldest first and

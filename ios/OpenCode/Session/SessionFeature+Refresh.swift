@@ -358,9 +358,30 @@ extension SessionFeature {
         pageCursor = outcome.pageCursor
         read = outcome.observedSession
       } else {
-        async let sessionRead: OpenCodeSession? = try? await client.getSession(server, session.id)
-        let loaded = try await client.transcriptWithContextUsageAndCursor(server, session.id, Self.initialFetchLimit)
-        read = await sessionRead
+        let sessionTask = Task<OpenCodeSession?, Never> { try? await client.getSession(server, session.id) }
+        defer { sessionTask.cancel() }
+        typealias LoadedPage = (
+          items: [OpenCodeTranscriptItem],
+          context: OpenCodeContextReading,
+          pageCursor: SessionFeature.AuthoritativeRefresh.PageCursor?
+        )
+        let loadedResult: Result<LoadedPage, OpenCodeClientError> = await withTaskCancellationHandler {
+          do throws(OpenCodeClientError) {
+            return .success(try await client.transcriptWithContextUsageAndCursor(server, session.id, Self.initialFetchLimit))
+          } catch {
+            return .failure(error)
+          }
+        } onCancel: {
+          sessionTask.cancel()
+        }
+        let loaded = try loadedResult.get()
+        read = await RetryBudget.bounded(.seconds(2)) {
+          await withTaskCancellationHandler {
+            await sessionTask.value
+          } onCancel: {
+            sessionTask.cancel()
+          }
+        } ?? nil
         items = loaded.items
         context = loaded.context
         pageCursor = loaded.pageCursor

@@ -324,7 +324,7 @@ nonisolated extension TranscriptCachePersistence: DependencyKey, TestDependencyK
 
   static func make(storage: ProtectedFileStorage, notifications: NotificationCenter = .default) -> Self {
     let writer = TranscriptCacheWriter(storage: storage, notifications: notifications)
-    let prefetched = TranscriptCachePrefetch()
+    let prefetched = EarlyCachePrefetch<CachedTranscriptSnapshots>()
     let read: @Sendable () -> CachedTranscriptSnapshots? = {
       storage.data().flatMap { try? JSONDecoder().decode(CachedTranscriptSnapshots.self, from: $0) }
     }
@@ -342,63 +342,6 @@ nonisolated extension TranscriptCachePersistence: DependencyKey, TestDependencyK
         storage.remove()
       }
     )
-  }
-}
-
-/// One early read of the transcript cache, taken by the first `load`. A write
-/// or removal first discards it, and a read that found nothing (a missing or
-/// still-protected file) isn't used, so `load` reads the file itself then:
-/// a prefetch never hands the store an older or emptier cache than a direct
-/// read would (the cold-storage invariant in docs/performance.md).
-nonisolated private final class TranscriptCachePrefetch: Sendable {
-  private struct State {
-    var started = false
-    var spent = false
-    var value: CachedTranscriptSnapshots?
-  }
-
-  private let state = Mutex(State())
-  private let done = DispatchGroup()
-
-  func start(_ read: @escaping @Sendable () -> CachedTranscriptSnapshots?) {
-    let begins = state.withLock { state -> Bool in
-      guard !state.started, !state.spent else { return false }
-      state.started = true
-      return true
-    }
-    guard begins else { return }
-    done.enter()
-    // The main thread may wait for it in `take`.
-    DispatchQueue.global(qos: .userInteractive).async {
-      let value = read()
-      self.state.withLock { state in
-        if !state.spent { state.value = value }
-      }
-      self.done.leave()
-    }
-  }
-
-  func take() -> CachedTranscriptSnapshots? {
-    let waits = state.withLock { state -> Bool in
-      defer { if !state.started { state.spent = true } }
-      return state.started && !state.spent
-    }
-    guard waits else { return nil }
-    done.wait()
-    return state.withLock { state in
-      defer {
-        state.spent = true
-        state.value = nil
-      }
-      return state.value
-    }
-  }
-
-  func discard() {
-    state.withLock { state in
-      state.spent = true
-      state.value = nil
-    }
   }
 }
 
@@ -848,9 +791,10 @@ extension SharedKey where Self == BackgroundFileStorageKey<[String: VoiceTranscr
 
 extension SharedKey where Self == BackgroundFileStorageKey<[String: CachedHomeSnapshot]>.Default {
   /// Each saved server's last Home snapshot, keyed by its persistence ID.
-  /// Written off the main actor: every refresh and run start or end saves it.
+  /// Prefetched and written off the main actor so large icon-bearing snapshots
+  /// don't block cold launch.
   static var cachedHomeSnapshots: Self {
-    Self[BackgroundFileStorageKey(.cachesDirectory.appending(component: "home-snapshots.json")), default: [:]]
+    Self[BackgroundFileStorageKey(HomeSnapshotCache.url, prefetch: HomeSnapshotCache.prefetch), default: [:]]
   }
 }
 
@@ -869,16 +813,27 @@ nonisolated struct BackgroundFileStorageKey<Value: Codable & Sendable>: SharedKe
   }
 
   private let file: FileStorageKey<Value>
+  private let prefetch: EarlyCachePrefetch<Value>?
+
+  fileprivate init(_ url: URL, prefetch: EarlyCachePrefetch<Value>? = nil) {
+    file = .fileStorage(url)
+    self.prefetch = prefetch
+  }
 
   init(_ url: URL) {
-    file = .fileStorage(url)
+    self.init(url, prefetch: nil)
   }
 
   var id: ID { ID(file: file.id) }
 
   func load(context: LoadContext<Value>, continuation: LoadContinuation<Value>) {
     if let waiting: Value = BackgroundFileWriter.shared.waiting(for: id) {
+      prefetch?.discard()
       continuation.resume(returning: waiting)
+      return
+    }
+    if let prefetched = prefetch?.take() {
+      continuation.resume(returning: prefetched)
       return
     }
     file.load(context: context, continuation: continuation)
@@ -889,6 +844,7 @@ nonisolated struct BackgroundFileStorageKey<Value: Codable & Sendable>: SharedKe
   }
 
   func save(_ value: Value, context _: SaveContext, continuation: SaveContinuation) {
+    prefetch?.discard()
     let file = file
     BackgroundFileWriter.shared.schedule(value, for: id) {
       // `.userInitiated` encodes and writes now, on this (the writer's) queue.

@@ -72,8 +72,8 @@ struct HomeWriteAmplificationTests {
     }
   }
 
-  /// An idle, unchanged list re-stamps its snapshot at most every
-  /// `snapshotStampInterval`; a change, or anything running, stamps at once.
+  /// An unchanged list re-stamps at most every `snapshotStampInterval` when
+  /// idle or `activeSnapshotStampInterval` when active; any change stamps at once.
   @Test func unchangedIdleSnapshotRestampsOnlyNowAndThen() {
     withDependencies {
       $0.defaultFileStorage = .inMemory
@@ -101,19 +101,26 @@ struct HomeWriteAmplificationTests {
       #expect(writes.value == 2, "Past the interval, the stamp is renewed")
       #expect(state.cachedHomeSnapshot?.capturedAt == later)
 
-      // A run keeps its relaunch window exact: every persist stamps.
+      // A change to active sessions writes immediately; unchanged active calls
+      // throttle to `activeSnapshotStampInterval` (well inside the 120 s lifetime).
       state.activeSessionIDs = [listed.id]
-      state.persistSnapshot(at: later.addingTimeInterval(1))
-      state.persistSnapshot(at: later.addingTimeInterval(2))
+      let activeStart = later.addingTimeInterval(1)
+      state.persistSnapshot(at: activeStart)
+      state.persistSnapshot(at: activeStart.addingTimeInterval(1))
+      state.persistSnapshot(at: activeStart.addingTimeInterval(HomeFeature.activeSnapshotStampInterval - 1))
+      #expect(writes.value == 3)
+      #expect(state.cachedHomeSnapshot?.capturedAt == activeStart)
+      let activeRenewed = activeStart.addingTimeInterval(HomeFeature.activeSnapshotStampInterval)
+      state.persistSnapshot(at: activeRenewed)
       #expect(writes.value == 4)
-      #expect(state.cachedHomeSnapshot?.capturedAt == later.addingTimeInterval(2))
+      #expect(state.cachedHomeSnapshot?.capturedAt == activeRenewed)
 
       // Offline, the last live stamp stays.
       state.activeSessionIDs = []
       state.connectionStatus = .reconnecting
       state.persistSnapshot(at: later.addingTimeInterval(100))
       #expect(writes.value == 5)
-      #expect(state.cachedHomeSnapshot?.capturedAt == later.addingTimeInterval(2))
+      #expect(state.cachedHomeSnapshot?.capturedAt == activeRenewed)
     }
   }
 
@@ -153,5 +160,202 @@ struct HomeWriteAmplificationTests {
     await store.send(.snapshotRefreshed(.init(projects: changed, sessions: [listed], activeSessionIDs: [])))
     #expect(store.state.projects == changed, "A new icon still lands")
     await store.skipInFlightEffects()
+  }
+
+  /// An in-flight snapshot refresh is not cancelled by subsequent SSE events;
+  /// it finishes first and is followed by one coalesced trailing refresh.
+  @Test func refreshSnapshotCoalescesWithoutCancellingInFlight() async {
+    let clock = TestClock()
+    let calls = LockIsolated(0)
+    let cancelled = LockIsolated(0)
+    let firstStarted = AsyncStream<Void>.makeStream()
+    let releaseFirst = AsyncStream<Void>.makeStream()
+    let listed = session("s")
+    var initial = withDependencies {
+      $0.defaultFileStorage = .inMemory
+    } operation: {
+      HomeFeature.State(server: server, snapshot: .init(projects: [], sessions: [listed], activeSessionIDs: [listed.id]))
+    }
+    initial.connectionStatus = .disconnected
+    let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
+      $0.continuousClock = clock
+      $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in
+        let n = calls.withValue { $0 += 1; return $0 }
+        if n == 1 {
+          firstStarted.continuation.yield()
+          await withTaskCancellationHandler {
+            var it = releaseFirst.stream.makeAsyncIterator()
+            _ = await it.next()
+          } onCancel: {
+            cancelled.withValue { $0 += 1 }
+            releaseFirst.continuation.finish()
+          }
+          if Task.isCancelled { throw OpenCodeClientError(message: "Cancelled") }
+        }
+        return .init(projects: [], sessions: [listed], activeSessionIDs: [])
+      }
+      $0.openCodeClient.events = { _ in AsyncThrowingStream { _ in } }
+      $0.openCodeClient.defaultDirectory = { _ in nil }
+      $0.openCodeClient.homeAttention = { _, _, _ in [] }
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    // Cold unconnected task starts immediately without waiting 250 ms.
+    let task = await store.send(.task)
+    let started = await RetryBudget.bounded(.seconds(5)) {
+      var startedIt = firstStarted.stream.makeAsyncIterator()
+      return await startedIt.next() != nil
+    } ?? false
+    #expect(started)
+    #expect(calls.value == 1)
+
+    // Multiple events arriving mid-flight must not cancel the active read.
+    await store.send(.serverEvent(.executionEnded(sessionID: listed.id)))
+    await store.send(.serverEvent(.connected))
+    await store.send(.serverEvent(.executionEnded(sessionID: listed.id)))
+    #expect(cancelled.value == 0)
+    #expect(calls.value == 1)
+
+    // Release the first read: it delivers, then exactly one trailing read runs after 250 ms.
+    releaseFirst.continuation.yield()
+    releaseFirst.continuation.finish()
+    await store.receive(\.snapshotRefreshed)
+    #expect(calls.value == 1)
+    await clock.advance(by: .milliseconds(250))
+    await store.receive(\.snapshotRefreshed)
+    #expect(calls.value == 2)
+    #expect(cancelled.value == 0)
+    await task.cancel()
+    await store.finish()
+  }
+
+  /// Archiving a pinned session supersedes an in-flight snapshot started earlier
+  /// so the stale response cannot temporarily carry the archived row forward.
+  @Test func sessionArchiveChangedCancelsInFlightSnapshot() async {
+    let clock = TestClock()
+    let calls = LockIsolated(0)
+    let cancelled = LockIsolated(0)
+    let firstStarted = AsyncStream<Void>.makeStream()
+    let releaseFirst = AsyncStream<Void>.makeStream()
+    let pinned = session("pinned")
+    var initial = withDependencies {
+      $0.defaultFileStorage = .inMemory
+    } operation: {
+      HomeFeature.State(server: server, snapshot: .init(projects: [], sessions: [pinned], activeSessionIDs: []))
+    }
+    initial.connectionStatus = .disconnected
+    initial.$pinnedSessionKeys.withLock { $0 = [initial.sessionKey(pinned.id)] }
+    defer { initial.$pinnedSessionKeys.withLock { $0 = [] } }
+    let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
+      $0.continuousClock = clock
+      $0.date = .constant(start)
+      $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in
+        let n = calls.withValue { $0 += 1; return $0 }
+        if n == 1 {
+          firstStarted.continuation.yield()
+          await withTaskCancellationHandler {
+            var it = releaseFirst.stream.makeAsyncIterator()
+            _ = await it.next()
+          } onCancel: {
+            cancelled.withValue { $0 += 1 }
+            releaseFirst.continuation.finish()
+          }
+          throw OpenCodeClientError(message: "Cancelled")
+        }
+        return .init(projects: [], sessions: [], activeSessionIDs: [])
+      }
+      $0.openCodeClient.events = { _ in AsyncThrowingStream { _ in } }
+      $0.openCodeClient.defaultDirectory = { _ in nil }
+      $0.openCodeClient.homeAttention = { _, _, _ in [] }
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    let task = await store.send(.task)
+    let started = await RetryBudget.bounded(.seconds(5)) {
+      var it = firstStarted.stream.makeAsyncIterator()
+      return await it.next() != nil
+    } ?? false
+    #expect(started)
+    await store.send(.serverEvent(.sessionArchiveChanged(sessionID: pinned.id, isArchived: true)))
+    await clock.advance(by: .milliseconds(250))
+    await store.receive(\.snapshotRefreshed)
+    #expect(cancelled.value == 1)
+    #expect(calls.value == 2)
+    #expect(store.state.sessions.allSatisfy { $0.isArchived })
+    await task.cancel()
+    await store.finish()
+  }
+
+  /// An immediate refresh queued while a fetch is failing (e.g. foreground
+  /// activation) still runs once after the failure instead of being dropped.
+  @Test func immediatePendingRefreshRunsAfterFailure() async {
+    let clock = TestClock()
+    let calls = LockIsolated(0)
+    let firstStarted = AsyncStream<Void>.makeStream()
+    let failFirst = AsyncStream<Void>.makeStream()
+    let listed = session("s")
+    var initial = withDependencies {
+      $0.defaultFileStorage = .inMemory
+    } operation: {
+      HomeFeature.State(server: server, snapshot: .init(projects: [], sessions: [listed], activeSessionIDs: []))
+    }
+    initial.connectionStatus = .disconnected
+    let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
+      $0.continuousClock = clock
+      $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in
+        let n = calls.withValue { $0 += 1; return $0 }
+        if n == 1 {
+          firstStarted.continuation.yield()
+          var it = failFirst.stream.makeAsyncIterator()
+          _ = await it.next()
+          throw OpenCodeClientError(message: "Couldn’t load projects and sessions")
+        }
+        return .init(projects: [], sessions: [listed], activeSessionIDs: [])
+      }
+      $0.openCodeClient.events = { _ in AsyncThrowingStream { _ in } }
+      $0.openCodeClient.defaultDirectory = { _ in nil }
+      $0.openCodeClient.homeAttention = { _, _, _ in [] }
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    let task = await store.send(.task)
+    let started = await RetryBudget.bounded(.seconds(5)) {
+      var it = firstStarted.stream.makeAsyncIterator()
+      return await it.next() != nil
+    } ?? false
+    #expect(started)
+    _ = store.state.snapshotRefreshGate.schedule(server: server, immediate: true, cancelsInFlight: false)
+    failFirst.continuation.yield()
+    failFirst.continuation.finish()
+    await store.receive(\.snapshotFailed)
+    await store.receive(\.snapshotRefreshed)
+    #expect(calls.value == 2)
+    await task.cancel()
+    await store.finish()
+  }
+
+  @Test func snapshotRefreshGateCancelsInFlightOnlyWhenRequested() {
+    let gate = HomeFeature.SnapshotRefreshGate()
+    guard case let .start(gen1, delay1) = gate.schedule(server: server, immediate: true, cancelsInFlight: false) else {
+      Issue.record("expected immediate start")
+      return
+    }
+    #expect(delay1 == .zero)
+    guard case .coalesced = gate.schedule(server: server, immediate: false, cancelsInFlight: false) else {
+      Issue.record("expected coalesced while in flight")
+      return
+    }
+    guard case let .start(gen2, delay2) = gate.schedule(server: server, immediate: false, cancelsInFlight: true) else {
+      Issue.record("expected restart on cancelsInFlight")
+      return
+    }
+    #expect(gen2 != gen1)
+    #expect(delay2 == .milliseconds(250))
+    gate.finish(generation: gen1) // stale finish must not clear gen2
+    #expect(gate.beginFetch(generation: gen2))
+    gate.reset()
   }
 }

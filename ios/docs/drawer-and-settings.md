@@ -338,10 +338,22 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   before the write reads the value waiting, so a fresh
   reference never sees an older file, and leaving the foreground flushes them
   (`.transcriptCacheFlushRequested`, `BackgroundFileWrites.flush`): once as the scene stops
-  being active and again on reaching the background, never on the way back. An unchanged
-  idle list re-stamps `capturedAt` at most every 30 s (`snapshotStampInterval`), so routine
-  refreshes and scene changes don't rewrite the file; a change or a running session stamps
-  every time. A refresh that brings the same projects keeps Home's array, so later
+  being active and again on reaching the background, never on the way back.
+  `HomeSnapshotCache.startPrefetch()` decodes `home-snapshots.json` off the main actor
+  at launch (sharing `EarlyCachePrefetch` with the transcript cache). An unchanged
+  list re-stamps `capturedAt` at most every 30 s when idle (`snapshotStampInterval`) or
+  15 s while sessions are active (`activeSnapshotStampInterval`, well inside
+  `lastKnownActivityLifetime`'s 120 s), so routine refreshes and scene changes don't
+  rewrite the file; any real state change stamps immediately. `refreshSnapshot` runs
+  through `SnapshotRefreshGate`: cold launch, manual retry, and foreground resync start
+  without the 250 ms debounce; triggers arriving while a request is already on the wire
+  coalesce into one trailing refresh instead of cancelling it (only route changes,
+  manual retry, archive changes, and connection loss supersede an active fetch).
+  `OpenCodeReadCache` keeps non-empty `GET /api/project` lists and `modelCatalog` reads
+  for 5 minutes (updated live on `project.updated`, refetched immediately on an unknown
+  session `projectID`, invalidated on server-version changes, `model.updated`, or stream
+  reconnects older than 30 s, and deduplicated across concurrent model-catalog reads by
+  `(key, generation)`). A refresh that brings the same projects keeps Home's array, so later
   comparisons (the open screen's, the share sheet's, the saved snapshot's) stop at its
   identity instead of walking every icon. A failed snapshot with a live
   stream retries with backoff instead of marking Home disconnected.

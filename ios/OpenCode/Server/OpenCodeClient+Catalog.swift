@@ -155,15 +155,42 @@ nonisolated extension OpenCodeClient {
     )
   }
 
+  private static let modelCatalogReads = SharedReads<OpenCodeModelCatalog>(joinWindow: .seconds(5))
+
   @concurrent
   static func requestModelCatalog(
     _ server: OpenCodeServer,
     directory: String?
   ) async throws(OpenCodeClientError) -> OpenCodeModelCatalog {
-    // Catalogs are directory-sensitive and large, so share decoded results
-    // between session features in the same server/directory context.
+    // Catalogs are directory-sensitive and large, so share decoded results and
+    // coalesce concurrent reads between session features for the same location.
+    // The generation read atomically with the cache lookup isolates flights
+    // across model.updated, reconnect, and server-version invalidations.
     let key = "\(server.persistenceID)|\(directory ?? "")"
-    if let cached = await OpenCodeReadCache.shared.modelCatalog(for: key) {
+    let (cached, generation) = await OpenCodeReadCache.shared.modelCatalogOrGeneration(
+      for: key,
+      serverID: server.persistenceID
+    )
+    if let cached {
+      LabMarks.mark("model_catalog_cache_hit")
+      return cached
+    }
+    return try await modelCatalogReads.run("\(key)#\(generation)") { () throws(OpenCodeClientError) in
+      try await fetchModelCatalog(server, directory: directory, key: key)
+    }
+  }
+
+  @concurrent
+  private static func fetchModelCatalog(
+    _ server: OpenCodeServer,
+    directory: String?,
+    key: String
+  ) async throws(OpenCodeClientError) -> OpenCodeModelCatalog {
+    let (cached, generation) = await OpenCodeReadCache.shared.modelCatalogOrGeneration(
+      for: key,
+      serverID: server.persistenceID
+    )
+    if let cached {
       LabMarks.mark("model_catalog_cache_hit")
       return cached
     }
@@ -273,7 +300,12 @@ nonisolated extension OpenCodeClient {
     guard !Task.isCancelled else {
       throw OpenCodeClientError(message: OpenCodeClientError.unreachableMessage)
     }
-    await OpenCodeReadCache.shared.storeModelCatalog(catalog, for: key)
+    await OpenCodeReadCache.shared.storeModelCatalog(
+      catalog,
+      for: key,
+      serverID: server.persistenceID,
+      generation: generation
+    )
     return catalog
   }
 

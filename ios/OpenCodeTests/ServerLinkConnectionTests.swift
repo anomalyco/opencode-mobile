@@ -380,7 +380,6 @@ struct ServerLinkConnectionTests {
       $0.connection.isRecovering = true
     }
     #expect(store.state.sessions == [oldSession])
-    await clock.advance(by: .milliseconds(250))
     await store.receive(.snapshotRefreshed(refreshed)) {
       $0.connection.showsRecovery = false
       $0.connection.isRecovering = false
@@ -470,7 +469,6 @@ struct ServerLinkConnectionTests {
       $0.connection.offlineGraceElapsed = false
       $0.connection.recoveryFailures = 0
     }
-    await clock.advance(by: .milliseconds(250))
     await store.receive(.snapshotFailed) { $0.connection.recoveryFailures = 1 }
     await store.receive(.sessionDetail(.presented(.requestsConnectionChanged(false))))
     await clock.advance(by: .seconds(12))

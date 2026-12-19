@@ -462,6 +462,7 @@ struct ModelPickerTests {
     var initial = state(model: cirrusZen.ref)
     initial.models = [cirrusZen]
     let store = TestStore(initialState: initial) { SessionFeature() } withDependencies: {
+      $0.continuousClock = ImmediateClock()
       $0.openCodeClient.modelCatalog = { _, _ throws(OpenCodeClientError) in
         let attempt = attempts.withValue {
           $0 += 1
@@ -488,6 +489,34 @@ struct ModelPickerTests {
     #expect(attempts.value == 2)
   }
 
+  /// Rapid `model.updated` bursts within the 250 ms debounce window coalesce
+  /// into a single catalog fetch instead of starting and cancelling per event.
+  @Test func aCatalogChangeBurstCoalescesWithinDebounceWindow() async {
+    let clock = TestClock()
+    let attempts = LockIsolated(0)
+    var initial = state(model: cirrusZen.ref)
+    initial.models = [cirrusZen]
+    let store = TestStore(initialState: initial) { SessionFeature() } withDependencies: {
+      $0.continuousClock = clock
+      $0.openCodeClient.modelCatalog = { _, _ in
+        attempts.withValue { $0 += 1 }
+        return OpenCodeModelCatalog(models: [self.cirrusZen, self.basalt], defaultModel: nil)
+      }
+    }
+    await store.send(.catalogChanged(.models))
+    await clock.advance(by: .milliseconds(100))
+    await store.send(.catalogChanged(.models))
+    await clock.advance(by: .milliseconds(100))
+    await store.send(.catalogChanged(.models))
+    #expect(attempts.value == 0)
+    await clock.advance(by: .milliseconds(250))
+    await store.receive(\.modelsResponse.success) {
+      $0.models = [self.cirrusZen, self.basalt]
+      $0.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [self.cirrusZen, self.basalt]) }
+    }
+    #expect(attempts.value == 1)
+  }
+
   /// An empty first answer (a cold server's plugins still loading) leaves
   /// the list empty; the change that follows fills it.
   @Test func aCatalogChangeFillsAListThatCameBackEmpty() async {
@@ -495,6 +524,7 @@ struct ModelPickerTests {
     var initial = state(model: cirrusZen.ref)
     initial.models = []
     let store = TestStore(initialState: initial) { SessionFeature() } withDependencies: {
+      $0.continuousClock = ImmediateClock()
       $0.openCodeClient.modelCatalog = { _, _ in OpenCodeModelCatalog(models: models.value, defaultModel: nil) }
     }
     await store.send(.modelListOpened) { $0.isLoadingModels = true }
