@@ -9,7 +9,15 @@ extension TranscriptListViewController {
     var transcriptIdentity: TranscriptIdentity? = nil
     var directory: String? = nil
     var historyGeneration: Int
-    var entries: [TranscriptEntry]
+    var entries: [TranscriptEntry] {
+      didSet { entriesPrefixRevision = nil }
+    }
+    /// App-wide unique token (from `TranscriptItemsRevision`) naming
+    /// `entries[..<(entries.count - 1)]` when produced by
+    /// `SessionTranscriptView.ProjectionCache`, preserved only when the tail
+    /// entry alone updates in place. Cleared on any direct mutation of
+    /// `entries`; `nil` or differing tokens fall back to elementwise equality.
+    var entriesPrefixRevision: UInt64? = nil
     var hasEarlierItems: Bool
     var isLoadingEarlier: Bool
     var earlierHistoryError: String?
@@ -80,7 +88,12 @@ extension TranscriptListViewController {
             lhs.server == rhs.server,
             lhs.directory == rhs.directory
       else { return false }
-      return lhs.entries == rhs.entries
+      let count = lhs.entries.count
+      guard count > 1 else { return true }
+      if let lRev = lhs.entriesPrefixRevision, lRev == rhs.entriesPrefixRevision {
+        return true
+      }
+      return lhs.entries[..<(count - 1)] == rhs.entries[..<(count - 1)]
     }
 
     /// The one entry that changed, when it is the tail assistant reply and
@@ -96,7 +109,10 @@ extension TranscriptListViewController {
       mine.snapshotRevision = theirs.snapshotRevision
       guard mine == theirs else { return nil }
       let lastIndex = entries.count - 1
-      guard entries[..<lastIndex] == other.entries[..<lastIndex] else { return nil }
+      if lastIndex > 0,
+         entriesPrefixRevision == nil || entriesPrefixRevision != other.entriesPrefixRevision {
+        guard entries[..<lastIndex] == other.entries[..<lastIndex] else { return nil }
+      }
       let newLast = entries[lastIndex]
       let oldLast = other.entries[lastIndex]
       guard newLast != oldLast,

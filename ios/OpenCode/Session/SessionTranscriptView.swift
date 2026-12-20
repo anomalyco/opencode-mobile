@@ -66,21 +66,39 @@ struct SessionTranscriptView: View {
       var models: [OpenCodeModel]
       var visibleItems: [OpenCodeTranscriptItem]
 
+      /// Whether `visibleItems[..<(count - 1)]` matches `other` without scanning
+      /// earlier rows when `TranscriptItemsRevision` names the same prefix.
+      func prefixMatches(
+        itemsRevision otherRevision: UInt64?,
+        allItemsCount otherCount: Int,
+        visibleItems otherVisible: [OpenCodeTranscriptItem]
+      ) -> Bool {
+        guard visibleItems.count == otherVisible.count else { return false }
+        guard visibleItems.count > 1 else { return true }
+        if let rev = itemsRevision,
+           rev == otherRevision,
+           allItemsCount == otherCount,
+           visibleItems.first?.id == otherVisible.first?.id,
+           visibleItems.last?.id == otherVisible.last?.id {
+          return true
+        }
+        let lastIndex = visibleItems.count - 1
+        return visibleItems[..<lastIndex] == otherVisible[..<lastIndex]
+      }
+
       static func == (lhs: Self, rhs: Self) -> Bool {
         guard lhs.showsWorking == rhs.showsWorking,
               lhs.failedFinale == rhs.failedFinale,
               lhs.visibleItems.count == rhs.visibleItems.count,
               lhs.sessionStartModels == rhs.sessionStartModels,
-              lhs.models == rhs.models
+              lhs.models == rhs.models,
+              lhs.visibleItems.last == rhs.visibleItems.last
         else { return false }
-        if let lRev = lhs.itemsRevision,
-           lRev == rhs.itemsRevision,
-           lhs.allItemsCount == rhs.allItemsCount,
-           lhs.visibleItems.first?.id == rhs.visibleItems.first?.id,
-           lhs.visibleItems.last == rhs.visibleItems.last {
-          return true
-        }
-        return lhs.visibleItems == rhs.visibleItems
+        return lhs.prefixMatches(
+          itemsRevision: rhs.itemsRevision,
+          allItemsCount: rhs.allItemsCount,
+          visibleItems: rhs.visibleItems
+        )
       }
     }
 
@@ -126,6 +144,7 @@ struct SessionTranscriptView: View {
     private var stamps: [String: String] = [:]
     private var finalInputs: FinalInputs?
     private var entries: [TranscriptEntry] = []
+    private var entriesPrefixRevision = TranscriptItemsRevision()
     private var newMessages: NewMessagesPlacement?
 #if DEBUG
     /// How often each stage rebuilt, for tests that count the work.
@@ -133,6 +152,8 @@ struct SessionTranscriptView: View {
     private(set) var entryBuilds = 0
     private(set) var stampBuilds = 0
 #endif
+
+    var currentEntriesPrefixRevision: UInt64 { entriesPrefixRevision.value }
 
     func resolveVisibleItems(
       items: [OpenCodeTranscriptItem],
@@ -243,7 +264,7 @@ struct SessionTranscriptView: View {
            sID == newID,
            case let .single(.assistantMarkdown(eID, _, _)) = entries[entries.count - 1],
            eID == newID,
-           visibleItems[..<vLast] == prevStructural.visibleItems[..<vLast] {
+           prevStructural.prefixMatches(itemsRevision: revision, allItemsCount: allItems.count, visibleItems: visibleItems) {
           stampRows = rows
           if visibleItems[vLast] != prevStructural.visibleItems[vLast] {
             let updatedEntry = TranscriptEntry.single(visibleItems[vLast])
@@ -324,6 +345,7 @@ struct SessionTranscriptView: View {
               entries.append(.single(.info(id: TranscriptTimeStamps.prefix + newPromptID, text: stampText)))
             }
             entries.append(appendedEntry)
+            entriesPrefixRevision = TranscriptItemsRevision()
             finalInputs = FinalInputs(
               structuralGeneration: structuralGeneration,
               stamps: stamps,
@@ -338,6 +360,7 @@ struct SessionTranscriptView: View {
           )
           let built = TranscriptTimeStamps.inserting(stamps, into: structuralEntries)
           entries = built
+          entriesPrefixRevision = TranscriptItemsRevision()
           newMessages = NewMessagesPlacement.resolve(mark, items: visibleItems, entries: built)
           return (entries, newMessages)
         }
@@ -388,6 +411,7 @@ struct SessionTranscriptView: View {
         finalInputs = finalKey
         let built = TranscriptTimeStamps.inserting(stamps, into: structuralEntries)
         entries = built
+        entriesPrefixRevision = TranscriptItemsRevision()
         newMessages = NewMessagesPlacement.resolve(mark, items: visibleItems, entries: built)
       }
       return (entries, newMessages)
@@ -438,6 +462,7 @@ struct SessionTranscriptView: View {
       directory: store.session?.directory,
       historyGeneration: store.historyGeneration,
       entries: entries,
+      entriesPrefixRevision: cache.currentEntriesPrefixRevision,
       hasEarlierItems: store.hasEarlierItems,
       isLoadingEarlier: store.isLoadingEarlier,
       earlierHistoryError: store.earlierHistoryError,
