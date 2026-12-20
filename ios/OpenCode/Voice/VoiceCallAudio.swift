@@ -119,6 +119,10 @@ nonisolated final class CallAudioPlayer: @unchecked Sendable {
   /// Called by the engine while it builds the graph: the mixer joins the
   /// main mixer, so everything it plays is in voice processing's echo reference.
   static func attach(to engine: AVAudioEngine) throws {
+    try shared.attach(to: engine)
+  }
+
+  func attach(to engine: AVAudioEngine) throws {
     let node = AVAudioPlayerNode()
     let mixer = AVAudioMixerNode()
     engine.attach(node)
@@ -127,8 +131,8 @@ nonisolated final class CallAudioPlayer: @unchecked Sendable {
       engine.connect(node, to: mixer, format: nil)
       engine.connect(mixer, to: engine.mainMixerNode, format: nil)
     }
-    shared.stopPlayback(keepGraph: false)
-    shared.withLock {
+    stopPlayback(keepGraph: false)
+    withLock {
       $0.graph = Graph(engine: engine, node: node, mixer: mixer)
       $0.leak = CallAudioLeakWindow()
     }
@@ -137,15 +141,24 @@ nonisolated final class CallAudioPlayer: @unchecked Sendable {
   /// The engine (re)started, after an interruption or a route change: a
   /// track that was playing carries on.
   static func engineStarted(for engine: AVAudioEngine) {
-    shared.withLock { player in
-      guard player.graph?.engine === engine, player.track != nil, !player.isPaused else { return }
-      player.graph?.node.play()
+    shared.engineStarted(for: engine)
+  }
+
+  func engineStarted(for engine: AVAudioEngine) {
+    withLock { player in
+      guard let graph = player.graph, graph.engine === engine, player.track != nil, !player.isPaused else { return }
+      _ = try? AudioEngineGuard.perform("Starting call audio") { graph.node.play() }
+      if player.ticker == nil { player.startTicker() }
     }
   }
 
   /// The call stopped: the music stops with it.
   static func detach(from engine: AVAudioEngine) {
-    shared.stopPlayback(keepGraph: false, engine: engine)
+    shared.detach(from: engine)
+  }
+
+  func detach(from engine: AVAudioEngine) {
+    stopPlayback(keepGraph: false, engine: engine)
   }
 
   /// The microphone while music plays, for the call log; nil without music.
@@ -187,12 +200,12 @@ nonisolated final class CallAudioPlayer: @unchecked Sendable {
       duration: format.sampleRate > 0 ? Double(audio.length) / format.sampleRate : nil
     )
     // Checked under the lock, so a request torn down mid-download never starts.
-    let started: Bool? = withLock { player in
-      guard !Task.isCancelled else { return nil }
-      guard let graph = player.graph else { return false }
+    let (started, replaced): (Bool?, URL?) = withLock { player in
+      guard !Task.isCancelled else { return (nil, nil) }
+      guard let graph = player.graph else { return (false, nil) }
       player.generation += 1
       let generation = player.generation
-      graph.node.stop()
+      _ = try? AudioEngineGuard.perform("Stopping call audio") { graph.node.stop() }
       do {
         try AudioEngineGuard.perform("Playing call audio") {
           graph.engine.disconnectNodeOutput(graph.node)
@@ -204,16 +217,17 @@ nonisolated final class CallAudioPlayer: @unchecked Sendable {
           graph.node.play()
         }
       } catch {
-        return false
+        return (false, nil)
       }
-      if let old = player.file { Self.discard(old) }
+      let old = player.file
       player.file = downloaded
       player.track = track
       player.isPaused = false
       player.ducker = CallAudioDucker()
       player.startTicker()
-      return true
+      return (true, old)
     }
+    if let replaced { Self.discardInBackground(replaced) }
     guard let started else {
       Self.discard(downloaded)
       return .failure(.download("cancelled"))
@@ -230,7 +244,9 @@ nonisolated final class CallAudioPlayer: @unchecked Sendable {
     withLock { player in
       guard player.track != nil, !player.isPaused else { return }
       player.isPaused = true
-      player.graph?.node.pause()
+      if let node = player.graph?.node {
+        _ = try? AudioEngineGuard.perform("Pausing call audio") { node.pause() }
+      }
       player.ticker?.cancel()
       player.ticker = nil
     }
@@ -240,8 +256,10 @@ nonisolated final class CallAudioPlayer: @unchecked Sendable {
     withLock { player in
       guard player.track != nil, player.isPaused, let graph = player.graph else { return }
       player.isPaused = false
-      graph.node.play()
-      player.startTicker()
+      if graph.engine.isRunning {
+        _ = try? AudioEngineGuard.perform("Resuming call audio") { graph.node.play() }
+        player.startTicker()
+      }
     }
   }
 
@@ -261,31 +279,36 @@ nonisolated final class CallAudioPlayer: @unchecked Sendable {
   }
 
   private func stopPlayback(keepGraph: Bool, only id: UUID? = nil, engine: AVAudioEngine? = nil) {
-    withLock { player in
-      if let engine, player.graph?.engine !== engine { return }
-      if let id, player.track?.id != id { return }
+    let file: URL? = withLock { player in
+      if let engine, player.graph?.engine !== engine { return nil }
+      if let id, player.track?.id != id { return nil }
       player.generation += 1
-      player.graph?.node.stop()
+      if let node = player.graph?.node {
+        _ = try? AudioEngineGuard.perform("Stopping call audio") { node.stop() }
+      }
       if !keepGraph { player.graph = nil }
       player.ticker?.cancel()
       player.ticker = nil
-      if let file = player.file { Self.discard(file) }
+      let file = player.file
       player.file = nil
       player.track = nil
       player.isPaused = false
+      return file
     }
+    if let file { Self.discardInBackground(file) }
   }
 
   private func finished(generation: Int) {
-    let id: UUID? = withLock { player in
-      guard player.generation == generation, let track = player.track else { return nil }
+    let (id, file): (UUID?, URL?) = withLock { player in
+      guard player.generation == generation, let track = player.track else { return (nil, nil) }
       player.ticker?.cancel()
       player.ticker = nil
-      if let file = player.file { Self.discard(file) }
+      let file = player.file
       player.file = nil
       player.track = nil
-      return track.id
+      return (track.id, file)
     }
+    if let file { Self.discardInBackground(file) }
     if let id { yield(.finished(id)) }
   }
 
@@ -350,6 +373,10 @@ nonisolated final class CallAudioPlayer: @unchecked Sendable {
       .appendingPathExtension(ext)
     try FileManager.default.moveItem(at: temporary, to: destination)
     return destination
+  }
+
+  private static func discardInBackground(_ file: URL) {
+    DispatchQueue.global(qos: .utility).async { Self.discard(file) }
   }
 
   /// Deletes a downloaded file; a failure only logs (the temp folder is the OS's).

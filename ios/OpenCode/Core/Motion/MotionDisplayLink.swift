@@ -11,6 +11,7 @@ import UIKit
 /// wall-clock `CACurrentMediaTime()`.
 @MainActor
 final class MotionDisplayLink {
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   nonisolated static let proMotionRange = CAFrameRateRange(minimum: 80, maximum: 120, preferred: 120)
 
   enum Action: Equatable, Sendable {
@@ -74,6 +75,7 @@ final class MotionDisplayLink {
 }
 
 private final class Target: NSObject {
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   weak var owner: MotionDisplayLink?
 
   init(_ owner: MotionDisplayLink) {

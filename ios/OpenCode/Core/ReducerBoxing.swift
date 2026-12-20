@@ -1,5 +1,29 @@
 import ComposableArchitecture
 
+/// Immutable heap box that keeps optional or rarely-mutated value state at a
+/// single 8-byte pointer inside an `@ObservableState` struct (so `-Onone`
+/// Debug frames stay within a phone's 1 MB main-thread stack), with O(1)
+/// identity equality when unchanged.
+/// Inherits the target's default MainActor isolation, like `BoxedReducer`, so it
+/// can wrap `@ObservableState` structs whose `Equatable` conformance is main-actor isolated.
+struct HeapBox<Value: Equatable>: Equatable {
+  private final class Storage {
+    nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
+    let value: Value
+    init(_ value: Value) { self.value = value }
+  }
+
+  private let storage: Storage
+
+  init(_ value: Value) { storage = Storage(value) }
+
+  var value: Value { storage.value }
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.storage === rhs.storage || lhs.storage.value == rhs.storage.value
+  }
+}
+
 /// Reference box so a post-reduce watch pass holds a single 8-byte pointer on
 /// the reducer stack while child reducers execute.
 nonisolated final class ReducerWatchBox<Value> {

@@ -26,7 +26,7 @@ final class DrawerEdgesTests: GauntletUITestCase {
   private func pinForThisTest(_ sessions: [String]) async throws {
     let unpinned = sessions.filter { !status($0).contains("Pinned") }
     guard !unpinned.isEmpty else { return }
-    addTeardownBlock { @MainActor in try await self.unpinAfterTest(unpinned) }
+    addSyncTeardown { self.unpinAfterTestSync(unpinned) }
     for session in unpinned {
       holdForMenu(drawerRow(session), duration: 0.8)
       try withoutSettling { tap(app.buttons["Pin"]) }
@@ -34,18 +34,49 @@ final class DrawerEdgesTests: GauntletUITestCase {
     }
   }
 
-  /// From a fresh launch, whatever state the test left the drawer in, and
-  /// through the Session sheet's Pin tile: a pinned row's hold menu keeps
-  /// XCTest waiting a minute for the app to idle.
-  private func unpinAfterTest(_ sessions: [String]) async throws {
+  /// Runs synchronously in `tearDown()` (never `async`, so an
+  /// `XCTAssert` interruption under `continueAfterFailure = false` cannot
+  /// deadlock teardown) through the Session sheet's Pin tile.
+  private func unpinAfterTestSync(_ sessions: [String]) {
+    continueAfterFailure = true
     for session in sessions {
-      try await connect(mode: "scenario", waitFor: "Investigate slow startup")
+      app.terminate()
+      _ = fixtureSync(path: "/lab/act", body: ["action": "reset"])
+      launch()
+      let openSessions = button("Open sessions")
+      guard openSessions.waitForExistence(timeout: 15) else { return }
+      let openDrawer = {
+        if !openSessions.isHittable, self.app.frame.contains(openSessions.frame) {
+          openSessions.tapDrawn()
+        } else {
+          self.tap(openSessions)
+        }
+      }
+      openDrawer()
+      let firstRow = app.buttons.matching(NSPredicate(
+        format: "(identifier BEGINSWITH %@ OR identifier BEGINSWITH %@) AND label BEGINSWITH %@",
+        "drawer-session-row-", "inbox-row-", "Investigate slow startup"
+      )).firstMatch
+      if !firstRow.waitForExistence(timeout: 3), !app.buttons["New Session"].exists, openSessions.exists {
+        openDrawer()
+      }
+      guard firstRow.waitForExistence(timeout: 10) else { continue }
       guard status(session).contains("Pinned") else { continue }
       tap(drawerRow(session))
-      tap(app.buttons["session-title"])
+      let title = app.buttons["session-title"]
+      guard title.waitForExistence(timeout: 5) else { continue }
+      tap(title)
       let pin = app.buttons["session-sheet-pin"]
+      guard pin.waitForExistence(timeout: 5) else { continue }
       tap(pin)
-      try await waitUntil(timeout: 3) { pin.value as? String == "Off" }
+      let deadline = Date().addingTimeInterval(3)
+      while pin.value as? String != "Off", Date() < deadline {
+        RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+      }
+      if pin.value as? String == "Off" {
+        // Wait past BackgroundFileStorageKey's 500 ms coalesced write before app.terminate().
+        RunLoop.current.run(until: Date().addingTimeInterval(0.6))
+      }
     }
   }
 

@@ -144,6 +144,62 @@
         <item quantity="other">%1$d መሳሪያዎች ተጠቅሟል</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">ስክሪፕት</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">የተጠራ</string>
+    <string name="transcript_tool_view_script">ስክሪፕቱን አሳይ</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d ጥሪ</item>
+        <item quantity="other">%1$d ጥሪዎች</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%2$s %1$s</string>
+    <string name="transcript_activity_edited">አርትዕ አድርጓል</string>
+    <string name="transcript_activity_ran">አሂዷል</string>
+    <string name="transcript_activity_used">ተጠቅሟል</string>
+    <string name="transcript_activity_explored">ዳስሷል</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d ፋይል</item>
+        <item quantity="other">%1$d ፋይሎች</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d ንባብ</item>
+        <item quantity="other">%1$d ንባቦች</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d ፍለጋ</item>
+        <item quantity="other">%1$d ፍለጋዎች</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d የድር ፍለጋ</item>
+        <item quantity="other">%1$d የድር ፍለጋዎች</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d ገጽ</item>
+        <item quantity="other">%1$d ገጾች</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d ክህሎት</item>
+        <item quantity="other">%1$d ክህሎቶች</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d ትዕዛዝ</item>
+        <item quantity="other">%1$d ትዕዛዞች</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d የሞዴል ጥሪ</item>
+        <item quantity="other">%1$d የሞዴል ጥሪዎች</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d ንዑስ ወኪል</item>
+        <item quantity="other">%1$d ንዑስ ወኪሎች</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d አርትዕ የተደረገ ፋይል</item>
+        <item quantity="other">%1$d አርትዕ የተደረጉ ፋይሎች</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">ጥያቄ</string>
     <string name="transcript_question_no_answer">መልስ የለም</string>

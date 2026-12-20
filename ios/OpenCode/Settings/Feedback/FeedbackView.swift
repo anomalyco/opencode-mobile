@@ -118,7 +118,7 @@ struct FeedbackSheet: View {
           .accessibilityIdentifier("feedback-email")
       } footer: {
         Text(form.draft.isAnonymous
-          ? "Without an email, this is sent anonymously and the team can’t reply. Your message, images, app version and device model are still sent."
+          ? "Without an email, this is sent anonymously and the team can’t reply. Your category, subject, message and attached images are still sent, along with the app version and build, your iOS version, device model and locale, the screen you were on, and—when available—the app commit, active AI model and agent. Your email, install ID and server’s name aren’t sent in the metadata, though attached images can still show identifying details."
           : "The team can reply to this address. Your app version, device model, the screen you were on and your server’s name are sent with it.")
           .accessibilityIdentifier("feedback-email-footer")
       }

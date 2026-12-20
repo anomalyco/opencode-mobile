@@ -80,6 +80,89 @@ struct TestIsolationGuardTests {
   }
 
   @Test
+  func catchesAndResetsAmbientVoiceDelegatorChoiceMutation() async throws {
+    let violations = await TestIsolationGuard.capturingViolations(in: "leakingVoiceDelegatorChoiceTest()") {
+      @Shared(.voiceDelegatorChoice) var choice
+      $choice.withLock { $0 = .automaticSession }
+    }
+    #expect(violations.count == 1)
+    let message = try #require(violations.first)
+    #expect(message.contains("Shared.voiceDelegatorChoice"))
+    #expect(message.contains("leakingVoiceDelegatorChoiceTest()"))
+    #expect(message.contains("automatic"))
+    @Shared(.voiceDelegatorChoice) var afterChoice
+    #expect(afterChoice == .builtIn)
+  }
+
+  @Test
+  func catchesAndResetsAmbientDefaultAgentIDMutation() async throws {
+    let violations = await TestIsolationGuard.capturingViolations(in: "leakingDefaultAgentIDTest()") {
+      @Shared(.defaultAgentID) var defaultAgentID
+      $defaultAgentID.withLock { $0 = "plan" }
+    }
+    #expect(violations.count == 1)
+    let message = try #require(violations.first)
+    #expect(message.contains("Shared.defaultAgentID"))
+    #expect(message.contains("leakingDefaultAgentIDTest()"))
+    #expect(message.contains("plan"))
+    @Shared(.defaultAgentID) var afterDefaultAgentID
+    #expect(afterDefaultAgentID.isEmpty)
+  }
+
+  @Test
+  func catchesAndResetsAmbientDefaultAgentIDMutationAfterSeparateSuiteWrite() async throws {
+    let suiteName = "mixed-suite-isolation-\(UUID().uuidString)"
+    let suite = try #require(UserDefaults(suiteName: suiteName))
+    defer { suite.removePersistentDomain(forName: suiteName) }
+
+    let violations = await TestIsolationGuard.capturingViolations(in: "mixedSuiteDefaultAgentIDTest()") {
+      @Shared(.defaultAgentID) var defaultAgentID
+      $defaultAgentID.withLock { $0 = "plan" }
+      suite.set(true, forKey: "return-key-sends")
+    }
+    #expect(violations.count == 1)
+    let message = try #require(violations.first)
+    #expect(message.contains("Shared.defaultAgentID"))
+    #expect(message.contains("mixedSuiteDefaultAgentIDTest()"))
+    #expect(message.contains("plan"))
+    @Shared(.defaultAgentID) var afterDefaultAgentID
+    #expect(afterDefaultAgentID.isEmpty)
+    #expect(suite.bool(forKey: "return-key-sends"))
+  }
+
+  @Test
+  func trackedAppStorageKeysIncludeAllRegisteredProbesAndBuildDeveloperModeKey() throws {
+#if APP_STORE
+    let expectedDeveloperModeKey = "app-store-developer-mode"
+    let inactiveDeveloperModeKey = "voice-call-uploads"
+#else
+    let expectedDeveloperModeKey = "voice-call-uploads"
+    let inactiveDeveloperModeKey = "app-store-developer-mode"
+#endif
+    let keys = TestIsolationGuard.trackedAppStorageKeys
+    let registeredCount = TestIsolationGuard.probes.count { probe in
+      if case .userDefaults = probe.storageKind { return true }
+      return false
+    }
+    #expect(keys.count == registeredCount)
+    #expect(keys.contains("voice-delegator-choice"))
+    #expect(keys.contains("default-agent"))
+    #expect(keys.contains(expectedDeveloperModeKey))
+    #expect(!keys.contains(inactiveDeveloperModeKey))
+
+    let suiteName = "developer-mode-key-\(UUID().uuidString)"
+    let suite = try #require(UserDefaults(suiteName: suiteName))
+    defer { suite.removePersistentDomain(forName: suiteName) }
+    withDependencies {
+      $0.defaultAppStorage = suite
+    } operation: {
+      @Shared(.developerMode) var devMode
+      $devMode.withLock { $0 = true }
+    }
+    #expect(suite.bool(forKey: expectedDeveloperModeKey))
+  }
+
+  @Test
   func blocksUnmockedNetworkRequestsWithHostOnlyAndAllowsWireFixtures() async throws {
     let violations = await TestIsolationGuard.capturingViolations(in: "unmockedNetworkTest()") {
       let url = URL(string: "https://secret-host.example.com:8443/api/session?token=super-secret-value")!

@@ -86,16 +86,41 @@ struct MicPressCallbacks {
 /// since UIKit then reports nothing more.
 @MainActor
 final class MicPress {
-  var callbacks: MicPressCallbacks
+  private nonisolated(unsafe) var _callbacks: MicPressCallbacks
   private var tracker = DictationHoldTracker()
-  private(set) var isPressing = false
+  private nonisolated(unsafe) var _isPressing = false
 
-  init(callbacks: MicPressCallbacks) {
-    self.callbacks = callbacks
+  var callbacks: MicPressCallbacks {
+    get { _callbacks }
+    set { _callbacks = newValue }
   }
 
-  isolated deinit {
-    if isPressing { end(.interrupted) }
+  private(set) var isPressing: Bool {
+    get { _isPressing }
+    set { _isPressing = newValue }
+  }
+
+  init(callbacks: MicPressCallbacks) {
+    self._callbacks = callbacks
+  }
+
+  // swiftlang/swift#88036; see ConnectionMonitor
+  nonisolated deinit {
+    guard _isPressing else { return }
+    let callbacks = _callbacks
+    if Thread.isMainThread {
+      MainActor.assumeIsolated {
+        callbacks.onDrag(DictationDrag())
+        callbacks.onInterrupted()
+      }
+    } else {
+      DispatchQueue.main.async {
+        MainActor.assumeIsolated {
+          callbacks.onDrag(DictationDrag())
+          callbacks.onInterrupted()
+        }
+      }
+    }
   }
 
   func began(at uptime: TimeInterval) {

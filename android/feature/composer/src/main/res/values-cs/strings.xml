@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Zalamovat řádky</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Příště se už neptat na</string>
     <string name="composer_request_always_allow">Vždy povolit</string>
 
     <!-- Queued messages -->
@@ -84,7 +83,6 @@
     <string name="composer_request_summary_hide_action">Skrýt podrobnosti</string>
     <string name="composer_request_summary_show_command_action">Zobrazit celý příkaz</string>
     <string name="composer_request_summary_show_details_action">Zobrazit všechny podrobnosti</string>
-    <string name="composer_request_show_scope_action">Zobrazit, na co se už nebude ptát</string>
     <string name="composer_request_allow_once">Povolit jednou</string>
     <string name="composer_request_sending_description">Odesílání</string>
 

@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">เปิดรูปถ่ายเต็มจอ</string>
     <string name="session_attachment_image_description">รูปภาพแนบ %1$d</string>
     <string name="session_attachment_video_description">วิดีโอแนบ %1$d</string>
+    <string name="session_attachment_video_file_description">วิดีโอแนบ %1$s</string>
+    <string name="session_attachment_open_video_label">เล่นวิดีโอแบบเต็มจอ</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">คำตอบของคุณเอง</string>
     <string name="session_answer_own_type_label">พิมพ์หรือพูดคำตอบของคุณ</string>
@@ -136,6 +138,7 @@
     <string name="session_message_placeholder">ข้อความ</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">กลับไปยังเซสชันหลัก</string>
+    <string name="session_subagent_main_session">เซสชันหลัก</string>
     <string name="session_header_open_from_catch_up_label">เปิดเซสชันและออกจากการติดตามอัปเดต</string>
     <string name="session_header_show_details_label">แสดงรายละเอียดเซสชัน</string>
     <string name="session_header_idle_description">ว่าง</string>
@@ -164,9 +167,8 @@
     <string name="session_shell_load_earlier">โหลดก่อนหน้า</string>
     <string name="session_shell_output_unavailable_title">ผลลัพธ์ไม่พร้อมใช้งาน</string>
     <string name="session_shell_output_unavailable_message">เซิร์ฟเวอร์ไม่มีผลลัพธ์ของเชลล์นี้แล้ว</string>
-    <string name="session_shell_no_output_yet_title">ยังไม่มีผลลัพธ์</string>
     <string name="session_shell_no_output_title">ไม่มีผลลัพธ์</string>
-    <string name="session_shell_no_output_yet_message">ผลลัพธ์จะแสดงที่นี่เมื่อคำสั่งส่งออกมา</string>
+    <string name="session_shell_waiting_for_output">กำลังรอผลลัพธ์…</string>
     <string name="session_shell_status_stopping">กำลังหยุด…</string>
     <string name="session_shell_status_unavailable">ไม่พร้อมใช้งาน</string>
     <string name="session_shell_status_interrupted">ถูกขัดจังหวะ</string>

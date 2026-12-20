@@ -104,10 +104,26 @@ nonisolated struct SessionDirectory: Codable, Equatable, Sendable {
     load(from: url) ?? Self()
   }
 
-  func write(to url: URL = fileURL) {
-    guard let data = try? JSONEncoder().encode(self) else { return }
-    try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-    try? data.write(to: url, options: [.atomic, .completeFileProtection])
+  @discardableResult func write(to url: URL = fileURL) -> Bool {  // false on failure: mirrors ShareTargets (shared file has no AppLog)
+    do {
+      let data = try JSONEncoder().encode(self)
+      let fileManager = FileManager.default
+      let parent = url.deletingLastPathComponent()
+      let createdParent = !fileManager.fileExists(atPath: parent.path)
+      try fileManager.createDirectory(at: parent, withIntermediateDirectories: true)
+      if createdParent {
+        let resolvedParent = parent.resolvingSymlinksInPath().standardizedFileURL
+        let appGroup = AppGroup.containerURL?.resolvingSymlinksInPath().standardizedFileURL
+        let caches = URL.cachesDirectory.resolvingSymlinksInPath().standardizedFileURL
+        if resolvedParent != appGroup, resolvedParent != caches {
+          try ProtectedFile.excludeFromBackup(parent)
+        }
+      }
+      try ProtectedFile.write(data, to: url)
+      return true
+    } catch {
+      return false
+    }
   }
   #endif
 }

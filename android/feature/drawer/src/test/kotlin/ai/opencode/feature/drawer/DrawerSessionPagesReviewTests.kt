@@ -182,6 +182,33 @@ class DrawerSessionPagesReviewTests {
     }
 
     @Test
+    fun theSelectionOffersUnhideOnlyWhenEveryChosenSessionIsHidden() = homeTest { h ->
+        val found = session("old", "Alpha", updated = 2)
+        val initial = h.state(listOf(session("new", "Alpha new", updated = 30)))
+        val searched = initial.copy(
+            search = "Alpha",
+            sessionPages = initial.sessionPages.copy(search = SessionSearch("Alpha", results = listOf(found))),
+            hiddenSessionKeys = setOf(initial.sessionKey(found.id)),
+        )
+        val store = h.store(searched)
+        val view = object : StoreOf<HomeFeature.State, Action> {
+            override val state: HomeFeature.State get() = store.state
+            override val states = flowOf(store.state)
+            override fun send(action: Action) {}
+        }
+        val selection = DrawerSelection()
+        selection.toggle("new")
+        val visibleTitles = selectionActions(view, selection, pins = true).second.map { it.title }
+        assertFalse(visibleTitles.contains("Hide"))
+        assertFalse(visibleTitles.contains("Unhide"))
+        assertTrue(visibleTitles.contains("Mute"))
+        selection.toggle(found.id)
+        assertFalse(selectionActions(view, selection, pins = true).second.any { it.title == "Unhide" })
+        selection.toggle("new")
+        assertTrue(selectionActions(view, selection, pins = true).second.any { it.title == "Unhide" })
+    }
+
+    @Test
     fun aSearchResultMarkedUnreadSurvivesARefresh() = homeTest { h ->
         val newest = session("new", updated = 30)
         val found = session("old", "Alpha", updated = 2)

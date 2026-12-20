@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">行を折り返す</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">今後確認しない対象</string>
     <string name="composer_request_always_allow">常に許可</string>
 
     <!-- Queued messages -->
@@ -78,7 +77,6 @@
     <string name="composer_request_summary_hide_action">詳細を非表示</string>
     <string name="composer_request_summary_show_command_action">コマンド全体を表示</string>
     <string name="composer_request_summary_show_details_action">詳細をすべて表示</string>
-    <string name="composer_request_show_scope_action">今後確認しない対象を表示</string>
     <string name="composer_request_allow_once">今回のみ許可</string>
     <string name="composer_request_sending_description">送信中</string>
 

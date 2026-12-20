@@ -24,8 +24,6 @@ nonisolated extension OpenCodeClient {
   ) async -> UIImage? {
     let cacheKey = "markdown:\(server.persistenceID)|\(directory ?? "")|\(source)"
     if let cached = cache.image(forKey: cacheKey) { return cached }
-    @Dependency(\.serverLink) var link
-    let server = link.resolve(server)
     if source.hasPrefix("data:image/"), let comma = source.firstIndex(of: ",") {
       let encoded = source[source.index(after: comma)...]
       guard source[..<comma].contains(";base64"),
@@ -38,15 +36,21 @@ nonisolated extension OpenCodeClient {
       cache.insert(image, forKey: cacheKey)
       return image
     }
-    let outside = fallback.flatMap { server.fileReadRequest($0) }
-    // A machine path never names a file in `directory`.
-    let machine = MachinePath(source).flatMap { server.machineFileReadRequest(path: $0.query) }
-    guard let request = machine ?? server.imageRequest(for: source, in: directory) ?? outside,
+    @Dependency(\.serverLink) var link
+    let initial = link.resolve(server)
+    let machinePath = MachinePath(source)
+    func buildRequest(for candidate: OpenCodeServer) -> URLRequest? {
+      let outside = fallback.flatMap { candidate.fileReadRequest($0) }
+      // A machine path never names a file in `directory`.
+      let machine = machinePath.flatMap { candidate.machineFileReadRequest(path: $0.query) }
+      return machine ?? candidate.imageRequest(for: source, in: directory) ?? outside
+    }
+    guard let request = buildRequest(for: initial),
           let requestURL = request.url
     else { return nil }
     let isExternalURL = URL(string: source).map { ["http", "https"].contains($0.scheme?.lowercased() ?? "") } ?? false
     let isMachineRead = requestURL.path == OpenCodeServer.machineFileReadPath
-    let isServerRead = !isExternalURL && (requestURL.path.hasPrefix("/api/fs/read/") || isMachineRead) && server.matchesOrigin(of: requestURL)
+    let isServerRead = !isExternalURL && (requestURL.path.hasPrefix("/api/fs/read/") || isMachineRead) && initial.matchesOrigin(of: requestURL)
     let contact = server.persistenceID
     @Dependency(\.openCodeTransport) var transport
     guard let data = try? await NetworkRetry.run(
@@ -54,14 +58,34 @@ nonisolated extension OpenCodeClient {
       label: isServerRead ? (isMachineRead ? "GET " + OpenCodeServer.machineFileReadPath : "GET /api/fs/read") : "GET image",
       reachable: isServerRead ? { @Sendable in await ServerContact.shared.next(from: contact) } : nil,
       operation: { _ throws(OpenCodeClientError) in
+        let route: (epoch: ServerLinkEpoch, target: OpenCodeServer, sentAt: ContinuousClock.Instant)?
+        var attemptRequest: URLRequest
+        if isServerRead {
+          let epoch = link.epoch()
+          let target = await link.route(server)
+          attemptRequest = buildRequest(for: target) ?? request
+          route = (epoch, target, ContinuousClock.now)
+        } else {
+          attemptRequest = request
+          route = nil
+        }
+        attemptRequest.timeoutInterval = 20
+        let attemptURL = attemptRequest.url ?? requestURL
         let observation = NetworkObservation(
-          request: request,
+          request: attemptRequest,
           diagnosticPath: isServerRead ? (isMachineRead ? OpenCodeServer.machineFileReadPath : "/api/fs/read/<redacted>") : "/external/image",
           sendsCorrelation: isServerRead
         )
         defer { observation.end() }
         do {
-          let (data, response) = try await transport.measuredRequest.data(for: observation.request, delegate: observation.delegate)
+          let send: @Sendable () async throws -> (Data, URLResponse) = { [attempt = observation.request, delegate = observation.delegate] in
+            try await transport.measuredRequest.data(for: attempt, delegate: delegate)
+          }
+          let (data, response): (Data, URLResponse) = if let route {
+            try await untilLinkChanges(since: route.epoch, server: route.target, link: link, send)
+          } else {
+            try await send()
+          }
           observation.received(data, response: response)
           if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw OpenCodeClientError(
@@ -71,15 +95,22 @@ nonisolated extension OpenCodeClient {
             )
           }
           if isServerRead {
-            ServerContact.shared.heard(from: contact, at: requestURL)
+            ServerContact.shared.heard(from: contact, at: attemptURL)
           }
           return data
         } catch let error as OpenCodeClientError {
           throw error
         } catch {
           observation.failed(error)
-          let transport = isServerRead ? TransportFailure(error, requestURL: requestURL, contact: .shared) : TransportFailure(error)
-          throw transport.map(OpenCodeClientError.unreachable)
+          let interrupted = isServerRead && error is LinkChanged && !Task.isCancelled
+          let failure: TransportFailure? = interrupted
+            ? .interrupted
+            : (isServerRead ? TransportFailure(error, requestURL: attemptURL, contact: .shared) : TransportFailure(error))
+          if let route, let failure {
+            if failure == .notSent { link.invalidate(server, route.target.url) }
+            else { link.requestFailed(server, route.target.url, route.sentAt) }
+          }
+          throw failure.map(OpenCodeClientError.unreachable)
             ?? OpenCodeClientError(message: OpenCodeClientError.unreachableMessage)
         }
       }

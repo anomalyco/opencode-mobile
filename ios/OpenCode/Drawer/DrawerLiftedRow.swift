@@ -47,6 +47,8 @@ final class DrawerLiftedRow {
     view.apply(lift: lift.value)
   }
 
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
+
   /// The finger moved: the row goes exactly there, no spring.
   func follow(_ finger: CGPoint, at time: CFTimeInterval) {
     guard !isLanding, finger.x.isFinite, finger.y.isFinite else { return }

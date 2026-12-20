@@ -144,6 +144,62 @@
         <item quantity="other">გამოყენებულია %1$d ხელსაწყო</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">სკრიპტი</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">გამოიძახა</string>
+    <string name="transcript_tool_view_script">კოდის ნახვა</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d გამოძახება</item>
+        <item quantity="other">%1$d გამოძახება</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">ჩაასწორა</string>
+    <string name="transcript_activity_ran">გაუშვა</string>
+    <string name="transcript_activity_used">გამოიყენა</string>
+    <string name="transcript_activity_explored">გამოიკვლია</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d ფაილი</item>
+        <item quantity="other">%1$d ფაილი</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d წაკითხვა</item>
+        <item quantity="other">%1$d წაკითხვა</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d ძიება</item>
+        <item quantity="other">%1$d ძიება</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d ვებძიება</item>
+        <item quantity="other">%1$d ვებძიება</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d გვერდი</item>
+        <item quantity="other">%1$d გვერდი</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d უნარი</item>
+        <item quantity="other">%1$d უნარი</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d ბრძანება</item>
+        <item quantity="other">%1$d ბრძანება</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">მოდელის %1$d გამოძახება</item>
+        <item quantity="other">მოდელის %1$d გამოძახება</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d ქვეაგენტი</item>
+        <item quantity="other">%1$d ქვეაგენტი</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d ჩასწორებული ფაილი</item>
+        <item quantity="other">%1$d ჩასწორებული ფაილი</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">კითხვა</string>
     <string name="transcript_question_no_answer">პასუხი არ არის</string>

@@ -232,7 +232,7 @@ nonisolated extension OpenCodeProject {
   /// The request to load this project's icon on `server`, or nil when the
   /// project uses its fallback initial tile.
   func iconRequest(on server: OpenCodeServer) -> ProjectIconRequest? {
-    guard let source = avatarSource else { return nil }
+    guard let source = avatarSource, source.utf8.count <= ProjectIcon.maxDataURLUTF8Bytes else { return nil }
     return ProjectIconRequest(
       server: server,
       projectID: id,
@@ -398,7 +398,7 @@ nonisolated struct ProjectIconRequest: Equatable, Sendable {
   var isVersioned: Bool {
     let trimmed = source.trimmingCharacters(in: .whitespacesAndNewlines)
     if trimmed.hasPrefix("//") { return false }
-    if trimmed.lowercased().hasPrefix("data:") || trimmed == ProjectMark.openCodeFaviconURL {
+    if trimmed.prefix(5).lowercased() == "data:" || trimmed == ProjectMark.openCodeFaviconURL {
       return true
     }
     if let components = URLComponents(string: trimmed),
@@ -440,6 +440,8 @@ nonisolated struct ProjectIcon: Equatable, @unchecked Sendable {
   static let maximumPixels = 120
   static let maximumSourceDimension = 4096
   static let maxInputBytes = 2 * 1024 * 1024
+  static let maxDataURLUTF8Bytes = maxInputBytes * 3 + 256
+  static let maxBase64BodyUTF8Bytes = maxInputBytes * 2
 
   private static let displayP3Space: CGColorSpace =
     CGColorSpace(name: CGColorSpace.displayP3) ?? CGColorSpaceCreateDeviceRGB()
@@ -616,19 +618,24 @@ nonisolated struct ProjectIcon: Equatable, @unchecked Sendable {
   }
 
   static func decodeDataURL(_ raw: String) -> Data? {
+    guard raw.utf8.count <= Self.maxDataURLUTF8Bytes else { return nil }
     let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard trimmed.lowercased().hasPrefix("data:image/"),
+    guard trimmed.prefix(11).lowercased() == "data:image/",
           let comma = trimmed.firstIndex(of: ",")
     else { return nil }
     let header = trimmed[..<comma].lowercased()
-    let body = String(trimmed[trimmed.index(after: comma)...])
+    let body = trimmed[trimmed.index(after: comma)...]
+    let decoded: Data?
     if header.contains(";base64") {
-      return Data(base64Encoded: body, options: .ignoreUnknownCharacters)
+      guard body.utf8.count <= Self.maxBase64BodyUTF8Bytes else { return nil }
+      decoded = Data(base64Encoded: String(body), options: .ignoreUnknownCharacters)
+    } else if let unescaped = body.removingPercentEncoding {
+      decoded = Data(unescaped.utf8)
+    } else {
+      decoded = Data(body.utf8)
     }
-    if let unescaped = body.removingPercentEncoding {
-      return Data(unescaped.utf8)
-    }
-    return Data(body.utf8)
+    guard let decoded, decoded.count <= Self.maxInputBytes else { return nil }
+    return decoded
   }
 
   static func looksLikeSVG(_ data: Data) -> Bool {

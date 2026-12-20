@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">መስመሮችን አጥፍ</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">ለእነዚህ ዳግም አይጠይቅም</string>
     <string name="composer_request_always_allow">ሁልጊዜ ፍቀድ</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">ዝርዝሮቹን ደብቅ</string>
     <string name="composer_request_summary_show_command_action">ሙሉ ትዕዛዙን አሳይ</string>
     <string name="composer_request_summary_show_details_action">ሙሉ ዝርዝሮቹን አሳይ</string>
-    <string name="composer_request_show_scope_action">ዳግም የማይጠይቅባቸውን አሳይ</string>
     <string name="composer_request_allow_once">አንድ ጊዜ ፍቀድ</string>
     <string name="composer_request_sending_description">በመላክ ላይ</string>
 

@@ -1,3 +1,4 @@
+import AVFoundation
 import ComposableArchitecture
 import Foundation
 import Testing
@@ -405,5 +406,44 @@ struct VoiceCallAudioTests {
     for level in [Float(0.05), 0.1, 0.2, 0.6] { window.add(user: level, assistant: 0, ducked: level > 0.35, agentLevel: 0.2) }
     window.add(user: 0.9, assistant: 0.5, ducked: true, agentLevel: 0.2)
     #expect(window.summary == "Music: ducked 40% of window · mic while agent quiet p50 0.20 p90 0.60")
+  }
+
+  @Test func resumeWhileEngineIsStoppedDefersUntilEngineStarts() async throws {
+    let source = FileManager.default.temporaryDirectory
+      .appendingPathComponent("call-audio-test-\(UUID().uuidString).wav")
+    try VoiceCallSoundBank.wavData(from: [Float](repeating: 0, count: 4_800)).write(to: source)
+    defer { try? FileManager.default.removeItem(at: source) }
+
+    let engine = AVAudioEngine()
+    try engine.enableManualRenderingMode(.offline, format: PCM.playbackFormat, maximumFrameCount: 4_096)
+    let player = CallAudioPlayer()
+    try player.attach(to: engine)
+    defer {
+      player.detach(from: engine)
+      engine.stop()
+    }
+    try engine.start()
+
+    let track = try await player.play(source, title: "Tone").get()
+    #expect(track.title == "Tone")
+    let node = try #require(engine.attachedNodes.compactMap { $0 as? AVAudioPlayerNode }.first)
+    #expect(node.isPlaying)
+
+    player.pause()
+    #expect(!node.isPlaying)
+    engine.pause()
+    #expect(!engine.isRunning)
+
+    // Resuming while the engine is stopped must not raise or call play() on the node.
+    player.resume()
+    #expect(!node.isPlaying)
+
+    // Once the engine starts again, playback resumes.
+    try engine.start()
+    player.engineStarted(for: engine)
+    #expect(node.isPlaying)
+
+    player.stop()
+    #expect(!node.isPlaying)
   }
 }

@@ -152,6 +152,84 @@
         <item quantity="other">Використано %1$d інструмента</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Скрипт</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Викликано</string>
+    <string name="transcript_tool_view_script">Показати код</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d виклик</item>
+        <item quantity="few">%1$d виклики</item>
+        <item quantity="many">%1$d викликів</item>
+        <item quantity="other">%1$d викликів</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Змінено</string>
+    <string name="transcript_activity_ran">Запущено</string>
+    <string name="transcript_activity_used">Використано</string>
+    <string name="transcript_activity_explored">Досліджено</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d файл</item>
+        <item quantity="few">%1$d файли</item>
+        <item quantity="many">%1$d файлів</item>
+        <item quantity="other">%1$d файлів</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d читання</item>
+        <item quantity="few">%1$d читання</item>
+        <item quantity="many">%1$d читань</item>
+        <item quantity="other">%1$d читань</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d пошук</item>
+        <item quantity="few">%1$d пошуки</item>
+        <item quantity="many">%1$d пошуків</item>
+        <item quantity="other">%1$d пошуків</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d вебпошук</item>
+        <item quantity="few">%1$d вебпошуки</item>
+        <item quantity="many">%1$d вебпошуків</item>
+        <item quantity="other">%1$d вебпошуків</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d сторінка</item>
+        <item quantity="few">%1$d сторінки</item>
+        <item quantity="many">%1$d сторінок</item>
+        <item quantity="other">%1$d сторінок</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d навичка</item>
+        <item quantity="few">%1$d навички</item>
+        <item quantity="many">%1$d навичок</item>
+        <item quantity="other">%1$d навичок</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d команда</item>
+        <item quantity="few">%1$d команди</item>
+        <item quantity="many">%1$d команд</item>
+        <item quantity="other">%1$d команд</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d виклик моделі</item>
+        <item quantity="few">%1$d виклики моделі</item>
+        <item quantity="many">%1$d викликів моделі</item>
+        <item quantity="other">%1$d викликів моделі</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d субагент</item>
+        <item quantity="few">%1$d субагенти</item>
+        <item quantity="many">%1$d субагентів</item>
+        <item quantity="other">%1$d субагентів</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d змінений файл</item>
+        <item quantity="few">%1$d змінені файли</item>
+        <item quantity="many">%1$d змінених файлів</item>
+        <item quantity="other">%1$d змінених файлів</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Запитання</string>
     <string name="transcript_question_no_answer">Немає відповіді</string>

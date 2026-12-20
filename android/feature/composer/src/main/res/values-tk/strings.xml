@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Setirleri böl</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Şular üçin gaýtadan soralmaz</string>
     <string name="composer_request_always_allow">Elmydama rugsat beriň</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">Jikme-jiklikleri gizle</string>
     <string name="composer_request_summary_show_command_action">Buýrugy doly görkez</string>
     <string name="composer_request_summary_show_details_action">Ähli jikme-jiklikleri görkez</string>
-    <string name="composer_request_show_scope_action">Näme üçin gaýtadan soralmajakdygyny görkez</string>
     <string name="composer_request_allow_once">Bir gezek rugsat beriň</string>
     <string name="composer_request_sending_description">Iberilýär</string>
 

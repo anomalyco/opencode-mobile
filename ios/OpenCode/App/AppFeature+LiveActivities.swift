@@ -3,14 +3,14 @@ import Foundation
 
 extension AppFeature {
   private struct LiveActivityWatchedValues {
-    var hadVoiceCallActivity: Bool
-    var hadDictationActivity: Bool
+    var voiceCallActivityHomeID: String?
+    var dictationActivityHomeID: String?
     var sessionActivityHomeID: String?
     var callLogID: UUID?
 
     init(_ state: inout State) {
-      hadVoiceCallActivity = state.home?.voiceCallActivity != nil
-      hadDictationActivity = state.home?.dictationActivity != nil
+      voiceCallActivityHomeID = state.home?.voiceCallActivity == nil ? nil : state.home?.id
+      dictationActivityHomeID = state.home?.dictationActivity == nil ? nil : state.home?.id
       sessionActivityHomeID = state.home?.sessionActivity == nil ? nil : state.home?.id
       callLogID = state.home?.sessionDetail?.voice?.callLogID
     }
@@ -38,15 +38,19 @@ extension AppFeature {
   ) -> Effect<Action> {
     let old = oldBox.value
     var effects: [Effect<Action>] = []
-    // Leaving Home cancels a call without Home seeing it end.
-    let hasVoiceCallActivity = state.home?.voiceCallActivity != nil
-    if old.hadVoiceCallActivity != hasVoiceCallActivity, old.hadVoiceCallActivity, state.home == nil {
+    // Leaving Home (or replacing it with another server's) cancels a call without Home seeing it end.
+    let currentVoiceCallActivityHomeID = state.home?.voiceCallActivity == nil ? nil : state.home?.id
+    if old.voiceCallActivityHomeID != currentVoiceCallActivityHomeID,
+       let oldHomeID = old.voiceCallActivityHomeID,
+       state.home?.id != oldHomeID {
       let voiceLiveActivity = voiceLiveActivity
       effects.append(.run { _ in await voiceLiveActivity.update(nil, nil) })
     }
     // So does a recording's.
-    let hasDictationActivity = state.home?.dictationActivity != nil
-    if old.hadDictationActivity != hasDictationActivity, old.hadDictationActivity, state.home == nil {
+    let currentDictationActivityHomeID = state.home?.dictationActivity == nil ? nil : state.home?.id
+    if old.dictationActivityHomeID != currentDictationActivityHomeID,
+       let oldHomeID = old.dictationActivityHomeID,
+       state.home?.id != oldHomeID {
       let dictationLiveActivity = dictationLiveActivity
       effects.append(.run { _ in await dictationLiveActivity.update(nil, nil) })
     }

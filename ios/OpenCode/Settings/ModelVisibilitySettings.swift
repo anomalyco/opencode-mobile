@@ -72,6 +72,8 @@ struct ModelVisibilitySettingsFeature {
   @Dependency(\.openCodeClient) var openCodeClient
   @Dependency(\.haptics) var haptics
 
+  nonisolated static let fallbackLoadError = "Couldn’t load models"
+
   nonisolated private enum CancelID { case load }
 
   var body: some Reducer<State, Action> {
@@ -97,7 +99,9 @@ struct ModelVisibilitySettingsFeature {
 
       case let .modelsLoaded(.failure(error)):
         state.isLoading = false
-        if state.models.isEmpty { state.loadError = error.message }
+        if state.models.isEmpty {
+          state.loadError = ServerConnectionNotice.sanitizedDetail(error.message) ?? Self.fallbackLoadError
+        }
         return .none
 
       case let .modeChanged(mode):
@@ -216,7 +220,9 @@ struct ModelVisibilitySettingsView: View {
         ContentUnavailableView {
           Label("Couldn’t Load Models", systemImage: "exclamationmark.triangle")
         } description: {
-          Text(error)
+          if error != ModelVisibilitySettingsFeature.fallbackLoadError {
+            Text(error)
+          }
         } actions: {
           Button("Try Again") { store.send(.task) }
         }

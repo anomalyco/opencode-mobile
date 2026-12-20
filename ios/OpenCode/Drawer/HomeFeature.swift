@@ -242,6 +242,7 @@ struct HomeFeature {
     /// out a coalescing delay or already on the wire with an optional preflight
     /// handle that an uncached tap can adopt.
     @ObservationStateIgnored var backgroundTranscriptReads: [String: BackgroundTranscriptRead] = [:]
+    @ObservationStateIgnored var snapshotRefreshGate = HomeFeature.SnapshotRefreshGate()
     static let dirtyCachedTranscriptLimit = 16
     /// Cached sessions whose background refresh was cancelled or skipped while
     /// a foreground transcript read had the connection, oldest first and
@@ -850,8 +851,8 @@ struct HomeFeature {
     /// beside an iPad's sidebar).
     case drawerLabelAvailabilityChanged(Bool)
     /// Used by the in-app tuning playgrounds to swap fixture states in place.
-    case playgroundSetSessionDetail(SessionFeature.State)
-    case playgroundReplaceState(State)
+    indirect case playgroundSetSessionDetail(SessionFeature.State)
+    indirect case playgroundReplaceState(State)
 
     static var catchUpTapped: Self { .catchUp(.tapped) }
     static func catchUpCardDismissed(sessionID: String, _ disposition: CatchUpDisposition) -> Self {

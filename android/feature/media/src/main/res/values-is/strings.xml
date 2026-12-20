@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Sýna forskoðun</string>
     <string name="media_file_show_source_description">Sýna frumkóða</string>
+    <string name="media_file_markdown_too_large">Sýnir frumkóða – þessi skrá er of stór eða flókin til að forskoða</string>
     <string name="media_file_unwrap_lines_description">Ekki skipta línum</string>
     <string name="media_file_wrap_lines_description">Skipta línum</string>
     <string name="media_file_start_pip_description">Opna mynd í mynd</string>

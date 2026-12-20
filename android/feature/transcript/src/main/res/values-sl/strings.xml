@@ -152,6 +152,84 @@
         <item quantity="other">Uporabljenih %1$d orodij</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Skripta</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Poklicano</string>
+    <string name="transcript_tool_view_script">Pokaži kodo</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d klic</item>
+        <item quantity="two">%1$d klica</item>
+        <item quantity="few">%1$d klici</item>
+        <item quantity="other">%1$d klicev</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Urejeno</string>
+    <string name="transcript_activity_ran">Zagnano</string>
+    <string name="transcript_activity_used">Uporabljeno</string>
+    <string name="transcript_activity_explored">Raziskano</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d datoteka</item>
+        <item quantity="two">%1$d datoteki</item>
+        <item quantity="few">%1$d datoteke</item>
+        <item quantity="other">%1$d datotek</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d branje</item>
+        <item quantity="two">%1$d branji</item>
+        <item quantity="few">%1$d branja</item>
+        <item quantity="other">%1$d branj</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d iskanje</item>
+        <item quantity="two">%1$d iskanji</item>
+        <item quantity="few">%1$d iskanja</item>
+        <item quantity="other">%1$d iskanj</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d spletno iskanje</item>
+        <item quantity="two">%1$d spletni iskanji</item>
+        <item quantity="few">%1$d spletna iskanja</item>
+        <item quantity="other">%1$d spletnih iskanj</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d stran</item>
+        <item quantity="two">%1$d strani</item>
+        <item quantity="few">%1$d strani</item>
+        <item quantity="other">%1$d strani</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d spretnost</item>
+        <item quantity="two">%1$d spretnosti</item>
+        <item quantity="few">%1$d spretnosti</item>
+        <item quantity="other">%1$d spretnosti</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d ukaz</item>
+        <item quantity="two">%1$d ukaza</item>
+        <item quantity="few">%1$d ukazi</item>
+        <item quantity="other">%1$d ukazov</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d klic modela</item>
+        <item quantity="two">%1$d klica modela</item>
+        <item quantity="few">%1$d klici modela</item>
+        <item quantity="other">%1$d klicev modela</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d subagent</item>
+        <item quantity="two">%1$d subagenta</item>
+        <item quantity="few">%1$d subagenti</item>
+        <item quantity="other">%1$d subagentov</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d urejena datoteka</item>
+        <item quantity="two">%1$d urejeni datoteki</item>
+        <item quantity="few">%1$d urejene datoteke</item>
+        <item quantity="other">%1$d urejenih datotek</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Vprašanje</string>
     <string name="transcript_question_no_answer">Ni odgovora</string>

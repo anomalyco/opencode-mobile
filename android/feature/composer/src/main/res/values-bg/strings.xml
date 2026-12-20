@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Пренасяне на редовете</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Няма да пита отново за</string>
     <string name="composer_request_always_allow">Разрешавайте винаги</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">Скриване на подробностите</string>
     <string name="composer_request_summary_show_command_action">Показване на цялата команда</string>
     <string name="composer_request_summary_show_details_action">Показване на всички подробности</string>
-    <string name="composer_request_show_scope_action">Показване за какво няма да пита отново</string>
     <string name="composer_request_allow_once">Разрешете веднъж</string>
     <string name="composer_request_sending_description">Изпращане</string>
 

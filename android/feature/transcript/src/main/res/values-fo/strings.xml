@@ -144,6 +144,62 @@
         <item quantity="other">Brúkti %1$d tól</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Skript</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Kallaði á</string>
+    <string name="transcript_tool_view_script">Vís skript</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d kall</item>
+        <item quantity="other">%1$d køll</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">Rættaði</string>
+    <string name="transcript_activity_ran">Koyrdi</string>
+    <string name="transcript_activity_used">Brúkti</string>
+    <string name="transcript_activity_explored">Kannaði</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d skrá</item>
+        <item quantity="other">%1$d skrár</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d lesing</item>
+        <item quantity="other">%1$d lesingar</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d leiting</item>
+        <item quantity="other">%1$d leitingar</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d vevleiting</item>
+        <item quantity="other">%1$d vevleitingar</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d síðu</item>
+        <item quantity="other">%1$d síður</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d dugnaskap</item>
+        <item quantity="other">%1$d dugnaskapir</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d skipan</item>
+        <item quantity="other">%1$d skipanir</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d modellkall</item>
+        <item quantity="other">%1$d modellkøll</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d undirumboð</item>
+        <item quantity="other">%1$d undirumboð</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d rættað skrá</item>
+        <item quantity="other">%1$d rættaðar skrár</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Spurningur</string>
     <string name="transcript_question_no_answer">Einki svar</string>

@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import Foundation
 import Testing
+import UIKit
 @testable import OpenCode
 
 nonisolated private let server = OpenCodeServer(url: "https://saved.example", username: "kit", password: "test")
@@ -1020,5 +1021,147 @@ struct SystemCallTests {
     }
     #expect(unresolved.isEmpty)
     await store.skipInFlightEffects()
+  }
+}
+
+@MainActor
+struct SystemIntegrationRemovalTests {
+  @MainActor
+  private final class QuickActionBox {
+    var items: [UIApplicationShortcutItem]?
+    var writes = 0
+    init(_ items: [UIApplicationShortcutItem]?) { self.items = items }
+  }
+
+  private func shortcut(for key: String?, sessionID: String = "ses_1") -> UIApplicationShortcutItem {
+    if let key {
+      let action = SystemQuickAction(
+        kind: .openSession, title: "Session", subtitle: nil,
+        systemImage: "bubble.left", serverKey: key, sessionID: sessionID
+      )
+      return UIApplicationShortcutItem(action)
+    }
+    return UIApplicationShortcutItem(type: SystemQuickAction.Kind.newSession.rawValue, localizedTitle: "New Session")
+  }
+
+  @Test
+  func removingAServerWithMissingDirectoryCleansControlsSpotlightAndMatchingQuickActions() async {
+    let otherKey = SessionDirectory.serverKey(for: otherServer.persistenceID)
+    let otherEntry = SessionDirectory.Server(
+      key: otherKey, name: "other", pinnedIDs: [],
+      sessions: [.init(id: "ses_other", title: "Other", projectID: "p", projectName: nil)],
+      projects: []
+    )
+    var initial = SessionDirectory()
+    initial.publish(otherEntry)
+    initial.publish(directoryServer())
+    let controlsStore = ControlDirectoryStore.inMemory()
+    controlsStore.save(initial.forControls)
+
+    let writtenDirectories = LockIsolated<[SessionDirectory]>([])
+    let reloaded = LockIsolated<[String]>([])
+    let deletedDomains = LockIsolated<[String]>([])
+    let cleared = LockIsolated(false)
+    let otherShortcut = shortcut(for: otherKey, sessionID: "ses_other")
+    let staticShortcut = shortcut(for: nil)
+    let box = QuickActionBox([shortcut(for: serverKey), otherShortcut, staticShortcut])
+
+    await SystemIntegrationEffects.remove(
+      serverKey,
+      loadDirectory: { nil },
+      writeDirectory: { written in writtenDirectories.withValue { $0.append(written) } },
+      controlsStore: controlsStore,
+      reloadControl: { kind in reloaded.withValue { $0.append(kind) } },
+      deleteSearchableDomain: { domain in deletedDomains.withValue { $0.append(domain) } },
+      clearQuickActions: { cleared.setValue(true) },
+      removeQuickActions: { key in
+        SystemIntegrationEffects.removeQuickActions(
+          for: key,
+          read: { box.items },
+          write: {
+            box.writes += 1
+            box.items = $0
+          }
+        )
+      }
+    )
+
+    #expect(writtenDirectories.value.isEmpty)
+    #expect(deletedDomains.value == [serverKey])
+    #expect(reloaded.value == OpenCodeControlKind.sessionControls)
+    #expect(controlsStore.load()?.currentServerKey == nil)
+    #expect(controlsStore.load()?.servers[serverKey] == nil)
+    #expect(controlsStore.load()?.servers[otherKey] == initial.forControls.servers[otherKey])
+    #expect(!cleared.value)
+    #expect(box.writes == 1)
+    #expect(box.items == [otherShortcut, staticShortcut])
+
+    // Removing again when neither controls nor quick actions mention the key writes nothing.
+    await SystemIntegrationEffects.remove(
+      serverKey,
+      loadDirectory: { nil },
+      writeDirectory: { written in writtenDirectories.withValue { $0.append(written) } },
+      controlsStore: controlsStore,
+      reloadControl: { kind in reloaded.withValue { $0.append(kind) } },
+      deleteSearchableDomain: { domain in deletedDomains.withValue { $0.append(domain) } },
+      clearQuickActions: { cleared.setValue(true) },
+      removeQuickActions: { key in
+        SystemIntegrationEffects.removeQuickActions(
+          for: key,
+          read: { box.items },
+          write: {
+            box.writes += 1
+            box.items = $0
+          }
+        )
+      }
+    )
+    #expect(reloaded.value == OpenCodeControlKind.sessionControls)
+    #expect(deletedDomains.value == [serverKey, serverKey])
+    #expect(box.writes == 1)
+  }
+
+  @Test
+  func removingNonCurrentServerPreservesOtherQuickActionsWhileCurrentClearsAll() async {
+    let otherKey = SessionDirectory.serverKey(for: otherServer.persistenceID)
+    let otherEntry = SessionDirectory.Server(
+      key: otherKey, name: "other", pinnedIDs: [],
+      sessions: [.init(id: "ses_other", title: "Other", projectID: "p", projectName: nil)],
+      projects: []
+    )
+    var mutable = SessionDirectory()
+    mutable.publish(otherEntry)
+    mutable.publish(directoryServer())
+    let initial = mutable
+    let controlsStore = ControlDirectoryStore.inMemory()
+    controlsStore.save(initial.forControls)
+
+    let cleared = LockIsolated(0)
+    let removedKeys = LockIsolated<[String]>([])
+    await SystemIntegrationEffects.remove(
+      otherKey,
+      loadDirectory: { initial },
+      writeDirectory: { _ in },
+      controlsStore: controlsStore,
+      reloadControl: { _ in },
+      deleteSearchableDomain: { _ in },
+      clearQuickActions: { cleared.withValue { $0 += 1 } },
+      removeQuickActions: { key in removedKeys.withValue { $0.append(key) } }
+    )
+    #expect(cleared.value == 0)
+    #expect(removedKeys.value == [otherKey])
+
+    await SystemIntegrationEffects.remove(
+      serverKey,
+      loadDirectory: { initial },
+      writeDirectory: { _ in },
+      controlsStore: controlsStore,
+      reloadControl: { _ in },
+      deleteSearchableDomain: { _ in },
+      clearQuickActions: { cleared.withValue { $0 += 1 } },
+      removeQuickActions: { key in removedKeys.withValue { $0.append(key) } }
+    )
+    #expect(cleared.value == 1)
+    #expect(removedKeys.value == [otherKey])
   }
 }

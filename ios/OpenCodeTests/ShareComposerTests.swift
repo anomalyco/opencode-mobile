@@ -67,9 +67,17 @@ struct ShareCredentialsTests {
   }
 
   @Test func removingAServerForgetsItsCredentialsOnly() {
+    let directory = FileManager.default.temporaryDirectory.appending(component: "share-targets-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: directory) }
     let store = ShareCredentialStore.inMemory()
     let queue = DispatchQueue(label: "share-test")
-    let inbox = ShareInboxClient.live(credentials: store, queue: queue)
+    let inbox = ShareInboxClient.live(
+      credentials: store,
+      queue: queue,
+      targetsURL: directory.appending(component: "share-targets.json"),
+      removeAllSuggestions: { true },
+      removeServerSuggestions: { _, _ in }
+    )
     inbox.publishCredentials(ShareCredentials(server: server), true)
     inbox.removeTargets("someone-else")
     queue.sync {}

@@ -539,7 +539,7 @@ private struct BackgroundWorkPresentation: ViewModifier {
     } label: {
       BackgroundWorkCapsuleLabel(agents: agents.count, shells: shells.count, scripts: scripts.count) {
         BackgroundWorkGlyph(
-          agents: agents, shells: shells, hasScripts: !scripts.isEmpty, waiting: store.waitingSessionIDs, probe: store.shellGlyphProbe, isPaused: !isDrawn
+          agents: agents, shells: shells, hasScripts: !scripts.isEmpty, waiting: store.waitingSessionIDs, probe: store.shellGlyphProbe, isPaused: !isDrawn || isCovered
         )
           #if DEBUG
           .environment(\.glyphStepTrace, GlassMorphTrace.isEnabled ? "capsule" : nil)

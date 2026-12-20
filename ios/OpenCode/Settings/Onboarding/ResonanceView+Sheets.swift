@@ -19,10 +19,14 @@ struct ResonanceManualSheet: View {
   /// The hint's bold and code runs, scaled with its footnote text style.
   @ScaledMetric(relativeTo: .footnote) private var hintStrongSize: CGFloat = 12.5
   @ScaledMetric(relativeTo: .footnote) private var hintCodeSize: CGFloat = 11.5
+  /// The keyboard's last reported frame in screen coordinates, nil when hidden.
+  @State private var keyboardFrame: CGRect?
   /// How far the keyboard lifts the sheet, never past `geometry.top`.
   @State private var keyboardRise: CGFloat = 0
-  /// How far the keyboard covers a flowing sheet, which stays and lifts Connect instead.
-  @State private var keyboardInset: CGFloat = 0
+  /// Bottom padding under Connect: 44 pt at rest, rising to clear any overlap past `keyboardRise`.
+  @State private var connectBottomPadding: CGFloat = 44
+  /// Weak reference to the hosting window for screen-to-window keyboard overlap.
+  @State private var windowBox = SheetWindowBox()
   /// The grab's drag, following the finger down and springing back.
   @State private var dragOffset: CGFloat = 0
 
@@ -49,41 +53,114 @@ struct ResonanceManualSheet: View {
         .offset(y: dragOffset - keyboardRise)
     }
     .ignoresSafeArea()
+    .background {
+      SheetWindowProbe { window in
+        guard let window else {
+          windowBox.window = nil
+          windowBox.refresh = {}
+          return
+        }
+        windowBox.refresh = { liftSheet(animated: false) }
+        guard windowBox.window !== window else { return }
+        windowBox.window = window
+        Task { @MainActor in
+          windowBox.refresh()
+        }
+      }
+      .frame(width: 0, height: 0)
+      .allowsHitTesting(false)
+      .accessibilityHidden(true)
+    }
     .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
-      liftSheet(over: (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect)?.minY)
+      keyboardFrame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+      liftSheet(animated: true)
     }
     .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-      liftSheet(over: nil)
+      keyboardFrame = nil
+      liftSheet(animated: true)
+    }
+    .onChange(of: geometry) { _, _ in
+      liftSheet(animated: false)
+    }
+    .onChange(of: dynamicTypeSize) { _, _ in
+      liftSheet(animated: false)
     }
   }
 
-  /// Under accessibility text sizes the sheet flows: it opens under the
-  /// mark's band and its fields scroll above Connect.
-  private var isFlowing: Bool { dynamicTypeSize.isAccessibilitySize }
+  /// Under accessibility text sizes the nav stacks and the sheet opens under
+  /// the mark's band instead of lifting toward `geometry.top`.
+  private var isAccessibilitySize: Bool { dynamicTypeSize.isAccessibilitySize }
 
-  /// The sheet's top edge in the design, or under the mark's band while it flows.
+  /// The sheet's top edge in the design (clamped to `geometry.top`), or under
+  /// the mark's band at accessibility text sizes.
+  nonisolated static func sheetTop(for geometry: ResonanceGeometry, isAccessibilitySize: Bool) -> CGFloat {
+    isAccessibilitySize
+      ? geometry.top + ResonanceGeometry.accessibleBand
+      : max(geometry.top, geometry.bottomAnchored(372))
+  }
+
+  /// How much of `windowFrame` a docked keyboard covers, all in screen points.
+  /// Floating or undocked keyboards (not resting on `screenMaxY`) yield 0.
+  nonisolated static func dockedKeyboardOverlap(
+    keyboardFrame: CGRect?,
+    windowFrame: CGRect,
+    screenMaxY: CGFloat
+  ) -> CGFloat {
+    guard let end = keyboardFrame, !end.isNull, end.width > 0, end.height > 0,
+          end.maxY >= screenMaxY - 1 else { return 0 }
+    let overlap = end.intersection(windowFrame)
+    return overlap.isNull ? 0 : overlap.height
+  }
+
+  /// Computes the sheet lift and Connect's bottom padding for a docked keyboard overlap.
+  nonisolated static func keyboardLayout(
+    overlap: CGFloat,
+    sheetTop: CGFloat,
+    geometryTop: CGFloat,
+    isAccessibilitySize: Bool
+  ) -> (rise: CGFloat, connectBottomPadding: CGFloat) {
+    let rise = isAccessibilitySize ? 0 : min(overlap, max(0, sheetTop - geometryTop))
+    let bottomPadding: CGFloat = isAccessibilitySize
+      ? (overlap > 0 ? overlap + 12 : 44)
+      : (overlap > rise ? max(44, (overlap - rise) + 12) : 44)
+    return (rise, bottomPadding)
+  }
+
   private var sheetTop: CGFloat {
-    isFlowing ? geometry.top + ResonanceGeometry.accessibleBand : geometry.bottomAnchored(372)
+    Self.sheetTop(for: geometry, isAccessibilitySize: isAccessibilitySize)
   }
 
-  /// Rises by the keyboard's overlap so the fields and Connect stay above it,
-  /// stopping at `geometry.top`; a flowing sheet keeps its place and lifts Connect.
-  private func liftSheet(over keyboardTop: CGFloat?) {
-    let overlap = keyboardTop.map { max(0, geometry.size.height - $0) } ?? 0
-    let rise = isFlowing ? 0 : min(overlap, max(0, sheetTop - geometry.top))
-    let inset = isFlowing ? overlap : 0
-    guard rise != keyboardRise || inset != keyboardInset else { return }
-    withAnimation(Motion.keyboard.animation(reduceMotion: reduceMotion)) {
-      keyboardRise = rise
-      keyboardInset = inset
+  /// Rises by the docked keyboard's overlap so the fields and Connect stay above
+  /// it, stopping at `geometry.top` and padding Connect for any remaining overlap.
+  private func liftSheet(animated: Bool) {
+    let overlap: CGFloat = if let window = windowBox.window {
+      Self.dockedKeyboardOverlap(
+        keyboardFrame: keyboardFrame,
+        windowFrame: window.convert(window.bounds, to: window.screen.coordinateSpace),
+        screenMaxY: window.screen.coordinateSpace.bounds.maxY
+      )
+    } else {
+      0
+    }
+    let layout = Self.keyboardLayout(
+      overlap: overlap,
+      sheetTop: sheetTop,
+      geometryTop: geometry.top,
+      isAccessibilitySize: isAccessibilitySize
+    )
+    guard layout.rise != keyboardRise || layout.connectBottomPadding != connectBottomPadding else { return }
+    if animated {
+      withAnimation(Motion.keyboard.animation(reduceMotion: reduceMotion)) {
+        keyboardRise = layout.rise
+        connectBottomPadding = layout.connectBottomPadding
+      }
+    } else {
+      keyboardRise = layout.rise
+      connectBottomPadding = layout.connectBottomPadding
     }
   }
 
-  @ViewBuilder private var sheet: some View {
-    if isFlowing { flowingSheet } else { fixedSheet }
-  }
-
-  private var flowingSheet: some View {
+  private var sheet: some View {
     VStack(spacing: 0) {
       grabAndNav
       ScrollView {
@@ -102,42 +179,15 @@ struct ResonanceManualSheet: View {
         .padding(.bottom, 12)
       }
       .scrollBounceBehavior(.basedOnSize)
+      .scrollDismissesKeyboard(.interactively)
       ResonancePrimaryButton("Connect", palette: palette, isEnabled: screen.isConnectEnabled, action: onConnect)
         .padding(.horizontal, 4)
         .padding(.top, 12)
-        .padding(.bottom, keyboardInset > 0 ? keyboardInset + 12 : 44)
+        .padding(.bottom, connectBottomPadding)
     }
     .padding(.horizontal, 20)
     .frame(maxWidth: .infinity, alignment: .top)
     .frame(height: max(0, geometry.size.height - sheetTop))
-    .background { sheetFill }
-    .overlay(alignment: .top) { sheetHairline }
-    .hidesFromScreenshots()
-  }
-
-  private var fixedSheet: some View {
-    VStack(spacing: 0) {
-      grabAndNav
-      head("Pairing link")
-        .padding(.top, 8)
-      linkRow
-        .padding(.top, 8)
-      hint
-        .padding(.top, 9)
-      head("Server name (optional)")
-        .padding(.top, 24)
-      nameRow
-        .padding(.top, 8)
-      Spacer(minLength: 0)
-    }
-    .padding(.horizontal, 20)
-    .frame(maxWidth: .infinity, alignment: .top)
-    .frame(height: max(0, geometry.size.height - sheetTop))
-    .overlay(alignment: .bottom) {
-      ResonancePrimaryButton("Connect", palette: palette, isEnabled: screen.isConnectEnabled, action: onConnect)
-        .padding(.horizontal, 24)
-        .padding(.bottom, 44)
-    }
     .background { sheetFill }
     .overlay(alignment: .top) { sheetHairline }
     .hidesFromScreenshots()
@@ -180,7 +230,7 @@ struct ResonanceManualSheet: View {
   }
 
   @ViewBuilder private var nav: some View {
-    if isFlowing {
+    if isAccessibilitySize {
       VStack(alignment: .leading, spacing: 4) {
         cancelButton
         Text("Add Server")
@@ -302,6 +352,8 @@ struct ResonanceManualSheet: View {
     .resonanceText(.field)
     .foregroundStyle(palette.fg)
     .textInputAutocapitalization(.words)
+    .submitLabel(.go)
+    .onSubmit { onConnect() }
     .accessibilityLabel("Server name")
     .frame(minHeight: 40)
     .padding(.leading, 14)
@@ -325,6 +377,40 @@ struct ResonanceManualSheet: View {
           }
         }
       }
+  }
+}
+
+private final class SheetWindowBox {
+  weak var window: UIWindow?
+  var refresh: () -> Void = {}
+  nonisolated deinit {}
+}
+
+/// Captures the enclosing `UIWindow` so docked keyboard overlap is computed in
+/// the window's screen coordinate space (handling Stage Manager and floating keyboards).
+private struct SheetWindowProbe: UIViewRepresentable {
+  let onWindow: (UIWindow?) -> Void
+
+  func makeUIView(context: Context) -> ProbeView {
+    let view = ProbeView()
+    view.isUserInteractionEnabled = false
+    view.isHidden = true
+    view.onWindow = onWindow
+    return view
+  }
+
+  func updateUIView(_ uiView: ProbeView, context: Context) {
+    uiView.onWindow = onWindow
+    onWindow(uiView.window)
+  }
+
+  final class ProbeView: UIView {
+    var onWindow: ((UIWindow?) -> Void)?
+
+    override func didMoveToWindow() {
+      super.didMoveToWindow()
+      onWindow?(window)
+    }
   }
 }
 

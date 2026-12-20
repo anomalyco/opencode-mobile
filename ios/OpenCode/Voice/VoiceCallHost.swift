@@ -66,6 +66,8 @@ actor VoiceCallHost {
 
   /// The coordinator's own tasks hold it weakly; this is its owner.
   private var current: Active?
+  /// The `start` attempt that installed `current`, if it came from `start`.
+  private var currentAttemptID: UUID?
   /// Identifies the in-flight `start` call while tearing down a previous coordinator.
   private var startingAttemptID: UUID?
   /// Monotonically increasing counter ordering concurrent `setAtEar` calls across suspension points.
@@ -77,6 +79,7 @@ actor VoiceCallHost {
   #if DEBUG
   func installForTesting(_ coordinator: any VoiceCallTestingCoordinator) {
     current = .testing(coordinator)
+    currentAttemptID = nil
   }
   #endif
 
@@ -96,12 +99,13 @@ actor VoiceCallHost {
     var config = config
     if let pendingAtEar, pendingAtEar.attemptID == attemptID {
       config.isAtEar = pendingAtEar.value
+      latestAppliedAtEarSequence = max(latestAppliedAtEarSequence, pendingAtEar.sequence)
     }
     pendingAtEar = nil
     startingAttemptID = nil
     if config.provider == .geminiLive {
       let coordinator = GeminiCallCoordinator()
-      return try await launch(.gemini(coordinator)) {
+      return try await launch(.gemini(coordinator), attemptID: attemptID) {
         try await coordinator.start(
           apiKey: apiKey,
           config: GeminiLiveSessionConfig(from: config),
@@ -117,7 +121,7 @@ actor VoiceCallHost {
         timing.liveUnbackedClaimWait = VoiceCallTiming.sessionDelegatorUnbackedClaimWait
       }
       let coordinator = LiveCallCoordinator(timing: timing)
-      return try await launch(.live(coordinator)) {
+      return try await launch(.live(coordinator), attemptID: attemptID) {
         try await coordinator.start(
           apiKey: apiKey,
           config: config.liveSessionConfig(),
@@ -127,7 +131,7 @@ actor VoiceCallHost {
       }
     case .realtime, .grok:
       let coordinator = VoiceCallCoordinator()
-      return try await launch(.realtime(coordinator)) {
+      return try await launch(.realtime(coordinator), attemptID: attemptID) {
         try await coordinator.start(apiKey: apiKey, config: config, realtime: realtime, audio: audio)
       }
     case nil:
@@ -137,14 +141,18 @@ actor VoiceCallHost {
 
   private func launch(
     _ active: Active,
+    attemptID: UUID,
     _ start: () async throws -> AsyncThrowingStream<VoiceCallEvent, any Error>
   ) async throws -> AsyncThrowingStream<VoiceCallEvent, any Error> {
     current = active
+    currentAttemptID = attemptID
     do {
       return try await start()
     } catch {
-      if current?.object === active.object { current = nil }
-      pendingAtEar = nil
+      clearCurrentIfMatching(active)
+      if startingAttemptID == attemptID {
+        pendingAtEar = nil
+      }
       throw error
     }
   }
@@ -202,10 +210,10 @@ actor VoiceCallHost {
 
     if let entryActive {
       if await entryActive.isFinished() {
-        if current?.object === entryActive.object { current = nil }
-      } else {
+        clearCurrentIfMatching(entryActive)
+      } else if entryAttemptID == nil {
         guard sequence > latestAppliedAtEarSequence,
-               current?.object === entryActive.object
+              current?.object === entryActive.object
         else { return }
         latestAppliedAtEarSequence = sequence
         await entryActive.setAtEar(atEar)
@@ -213,10 +221,26 @@ actor VoiceCallHost {
       }
     }
 
-    if let entryAttemptID,
-       startingAttemptID == entryAttemptID,
-       sequence > (pendingAtEar?.sequence ?? 0) {
-      pendingAtEar = (entryAttemptID, sequence, atEar)
+    guard let entryAttemptID else { return }
+    if startingAttemptID == entryAttemptID {
+      if sequence > max(pendingAtEar?.sequence ?? 0, latestAppliedAtEarSequence) {
+        pendingAtEar = (entryAttemptID, sequence, atEar)
+      }
+    } else if startingAttemptID == nil,
+              currentAttemptID == entryAttemptID,
+              let active = current,
+              sequence > latestAppliedAtEarSequence {
+      if await active.isFinished() {
+        clearCurrentIfMatching(active)
+        return
+      }
+      guard startingAttemptID == nil,
+            currentAttemptID == entryAttemptID,
+            current?.object === active.object,
+            sequence > latestAppliedAtEarSequence
+      else { return }
+      latestAppliedAtEarSequence = sequence
+      await active.setAtEar(atEar)
     }
   }
 
@@ -264,6 +288,13 @@ actor VoiceCallHost {
   private func endCurrent() async {
     guard let active = current else { return }
     await active.end()
-    if current?.object === active.object { current = nil }
+    clearCurrentIfMatching(active)
+  }
+
+  private func clearCurrentIfMatching(_ active: Active) {
+    if current?.object === active.object {
+      current = nil
+      currentAttemptID = nil
+    }
   }
 }

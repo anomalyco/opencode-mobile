@@ -123,5 +123,54 @@ nonisolated extension OpenCodeClient {
   static let idleNotUnderTest: @Sendable (OpenCodeServer, String) async throws(OpenCodeClientError) -> Void = { _, _ throws(OpenCodeClientError) in
     throw OpenCodeClientError(message: "Idle wait not under test")
   }
+
+  /// Suspends visit-time background reads (and optionally pending-work polls)
+  /// until cancelled, for tests focused on unrelated session behavior. Callers
+  /// must cancel them or call `skipInFlightEffects()` before the test ends.
+  mutating func holdBackgroundWorkReads(includePendingWork: Bool = true) {
+    sessionFamily = { _, root in
+      try? await Task.never()
+      return .init(sessions: [root], activeSessionIDs: [])
+    }
+    runningShells = { _, _ in
+      try? await Task.never()
+      return []
+    }
+    runningJobs = { _, _ in
+      try? await Task.never()
+      return []
+    }
+    guard includePendingWork else { return }
+    familyPendingRequests = { _, _, _ in
+      try? await Task.never()
+      return .init(permissions: [], forms: [])
+    }
+    pendingInputs = { _, _ in
+      try? await Task.never()
+      return []
+    }
+  }
 }
+
+#if DEBUG
+/// Serializes tests across suites that share the process-global `OnePickerPerfProbe`.
+nonisolated struct OnePickerPerfProbeExclusiveTrait: TestTrait, SuiteTrait, TestScoping, Sendable {
+  private static let gate = TestIsolationGuard.ScopeGate()
+
+  @concurrent
+  func provideScope(
+    for test: Testing.Test,
+    testCase: Testing.Test.Case?,
+    performing function: @concurrent @Sendable () async throws -> Void
+  ) async throws {
+    await Self.gate.acquire()
+    defer { Self.gate.release() }
+    try await function()
+  }
+}
+
+extension Trait where Self == OnePickerPerfProbeExclusiveTrait {
+  static var onePickerPerfProbeExclusive: Self { Self() }
+}
+#endif
 

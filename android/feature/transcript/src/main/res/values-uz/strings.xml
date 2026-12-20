@@ -144,6 +144,62 @@
         <item quantity="other">%1$d ta vosita ishlatildi</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Skript</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Chaqirildi</string>
+    <string name="transcript_tool_view_script">Skriptni ko‘rish</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d chaqiruv</item>
+        <item quantity="other">%1$d chaqiruv</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Tahrirlandi</string>
+    <string name="transcript_activity_ran">Ishga tushirildi</string>
+    <string name="transcript_activity_used">Ishlatildi</string>
+    <string name="transcript_activity_explored">O‘rganildi</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d fayl</item>
+        <item quantity="other">%1$d fayl</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d o‘qish</item>
+        <item quantity="other">%1$d o‘qish</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d qidiruv</item>
+        <item quantity="other">%1$d qidiruv</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d veb-qidiruv</item>
+        <item quantity="other">%1$d veb-qidiruv</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d sahifa</item>
+        <item quantity="other">%1$d sahifa</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d malaka</item>
+        <item quantity="other">%1$d malaka</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d buyruq</item>
+        <item quantity="other">%1$d buyruq</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d model chaqiruvi</item>
+        <item quantity="other">%1$d model chaqiruvi</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d subagent</item>
+        <item quantity="other">%1$d subagent</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d tahrirlangan fayl</item>
+        <item quantity="other">%1$d tahrirlangan fayl</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Savol</string>
     <string name="transcript_question_no_answer">Javob yo‘q</string>

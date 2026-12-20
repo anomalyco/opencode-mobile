@@ -48,7 +48,7 @@ struct AudioSessionHapticsTests {
 /// granted to the host app (`simctl privacy <udid> grant microphone ai.opencode.mobilecode`).
 @Suite(.serialized, .enabled(if: ProcessInfo.processInfo.environment["OPENCODE_LIVE_DICTATION"] == "1"))
 struct LiveDictationAudioSessionTests {
-  private let dictation = DictationClient.liveValue
+  private let dictation = withDependencies { $0.context = .live } operation: { DictationClient.liveValue }
 
   @Test func recordingAllowsHaptics() async throws {
     let press = dictation.begin(DictationInput())

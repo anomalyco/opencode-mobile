@@ -85,6 +85,7 @@ nonisolated enum FloatingCallConnectTunables {
 @MainActor
 @Observable
 final class FloatingCallConnectMotion {
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   /// The shape while it lifts out of the call button or swells on connect;
   /// nil while it rests.
   private(set) var frame: CGRect?

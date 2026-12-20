@@ -22,7 +22,7 @@ struct DotScopeSimulationTests {
     try await Task.sleep(for: .seconds(1))
     let visible = counter.draws
     ancestor.isHidden = true
-    #expect(scope.isPaused)
+    #expect(await eventually { scope.isPaused })
     counter.draws = 0
     try await Task.sleep(for: .seconds(1))
     let covered = counter.draws
@@ -34,7 +34,7 @@ struct DotScopeSimulationTests {
     #expect(covered == 0)
     #expect(settled == 0)
     ancestor.isHidden = false
-    #expect(!scope.isPaused)
+    #expect(await eventually { !scope.isPaused })
     counter.draws = 0
     try await Task.sleep(for: .milliseconds(250))
     #expect(counter.draws > 0)
@@ -204,26 +204,26 @@ struct DotScopeSimulationTests {
     // with iOS 26.5): wait for the landing.
     controller.pageStack.update([SessionStackPage(id: BrowserPage.stackID(UUID()), view: AnyView(Color.white))])
     #expect(await eventually { !scope.isEffectivelyVisible })
-    #expect(scope.isPaused)
+    #expect(await eventually { scope.isPaused })
     let beforeBrowser = counter.draws
     try await Task.sleep(for: .milliseconds(250))
     #expect(counter.draws == beforeBrowser)
     controller.pageStack.update([])
     #expect(await eventually { scope.isEffectivelyVisible })
-    #expect(scope.isPaused == still)
+    #expect(await eventually { scope.isPaused == still })
     #expect(await eventually { counter.draws > beforeBrowser }, "Reduce Motion must redraw after the ancestor unhides")
 
     // Catch Up's empty stage hides the live root card with alpha, not isHidden.
     controller.updateCatchUp(.init(queue: [], undoDirection: nil, onDismiss: { _ in }, onUndo: {}, onExit: {}), animated: false)
     #expect(!scope.isEffectivelyVisible)
-    #expect(scope.isPaused)
+    #expect(await eventually { scope.isPaused })
     let beforeCatchUp = counter.draws
     try await Task.sleep(for: .milliseconds(250))
     #expect(counter.draws == beforeCatchUp)
     controller.updateCatchUp(nil, animated: false)
     try await Task.sleep(for: .milliseconds(300))
     #expect(scope.isEffectivelyVisible)
-    #expect(scope.isPaused == still)
+    #expect(await eventually { scope.isPaused == still })
     #expect(counter.draws > beforeCatchUp)
   }
 

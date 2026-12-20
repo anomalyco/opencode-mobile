@@ -859,11 +859,8 @@ struct HomeFeatureTests {
         for await _ in gate.stream { break }
         return items
       }
-      $0.openCodeClient.familyPendingRequests = { _, _, _ in OpenCodePendingRequests(permissions: []) }
-      $0.openCodeClient.pendingInputs = { _, _ in [] }
+      $0.openCodeClient.holdBackgroundWorkReads()
       $0.openCodeClient.getSession = { _, _ in session }
-      $0.openCodeClient.sessionFamily = { _, root in .init(sessions: [root], activeSessionIDs: []) }
-      $0.openCodeClient.runningShells = { _, _ in [] }
       $0.openCodeClient.modelCatalog = { _, _ in .init(models: [], defaultModel: nil) }
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
     }
@@ -889,6 +886,7 @@ struct HomeFeatureTests {
       $0.transcriptCache["ses_1"] = items
     }
     #expect(requests.value == 1, "Session task must join the tap-time load instead of issuing a duplicate")
+    await store.skipInFlightEffects()
   }
 
   @Test

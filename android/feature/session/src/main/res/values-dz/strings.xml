@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">པར་གསལ་གཞི་གངམ་སྦེ་ཁ་ཕྱེ།</string>
     <string name="session_attachment_image_description">པར་མཉམ་སྦྲགས་ %1$d</string>
     <string name="session_attachment_video_description">གློག་བརྙན་མཉམ་སྦྲགས་ %1$d</string>
+    <string name="session_attachment_video_file_description">གློག་བརྙན་མཉམ་སྦྲགས་ %1$s</string>
+    <string name="session_attachment_open_video_label">གློག་བརྙན་གསལ་གཞི་གང་སྦེ་གཏང་།</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">ཁྱོད་རང་གི་ལན།</string>
     <string name="session_answer_own_type_label">རང་གི་ལན་ཡིག་གུ་བརྐྱབ་ཡང་ན་ཁ་ལས་སླབ།</string>
@@ -136,6 +138,7 @@
     <string name="session_message_placeholder">འཕྲིན་དོན།</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">ལཱ་ཡུན་ངོ་མ་ལུ་ལོག་འགྱོ།</string>
+    <string name="session_subagent_main_session">ལཱ་ཡུན་ངོ་མ།</string>
     <string name="session_header_open_from_catch_up_label">ལཱ་ཡུན་ཁ་ཕྱེ་སྟེ་དུས་མཐུན་བལྟ་ནི་ལས་འཐོན།</string>
     <string name="session_header_show_details_label">ལཱ་ཡུན་གྱི་ཁ་གསལ་སྟོན།</string>
     <string name="session_header_idle_description">ལཱ་མེདཔ།</string>
@@ -164,9 +167,8 @@
     <string name="session_shell_load_earlier">ཧེ་མའི་ཚུ་མངོན་གསལ་འབད།</string>
     <string name="session_shell_output_unavailable_title">ཐོན་འབྲས་མི་འཐོབ་པས།</string>
     <string name="session_shell_output_unavailable_message">སར་བར་ནང་ཤལ་འདིའི་ཐོན་འབྲས་ད་མེད།</string>
-    <string name="session_shell_no_output_yet_title">ད་ལྟོ་ཐོན་འབྲས་མེད།</string>
     <string name="session_shell_no_output_title">ཐོན་འབྲས་མེད།</string>
-    <string name="session_shell_no_output_yet_message">བརྡ་བཀོད་ཀྱིས་ཐོན་འབྲས་འབྲིཝ་ད་ ནཱ་ལུ་འཆར་འོང་།</string>
+    <string name="session_shell_waiting_for_output">ཐོན་འབྲས་ལུ་བསྒུག་དོ…</string>
     <string name="session_shell_status_stopping">བཀག་དོ…</string>
     <string name="session_shell_status_unavailable">འཐོབ་མི་ཚུགས།</string>
     <string name="session_shell_status_interrupted">བར་ཆད་ཅན།</string>

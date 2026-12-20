@@ -34,8 +34,9 @@ extension SessionFeature {
 
     case .catalogChanged(.models):
       // The first read can land before a cold server's plugins have loaded
-      // theirs. A burst of these restarts one read (`cancelInFlight`).
-      return reloadModels(&state)
+      // theirs. Debounce bursts (e.g. rapid plugin/provider registration) so we
+      // don't fire and cancel redundant `/api/model` reads.
+      return reloadModels(&state, debounce: .milliseconds(250))
 
     case .catalogChanged(.agents):
       // Only a list already shown is stale; one never listed is asked for
@@ -525,16 +526,19 @@ extension SessionFeature {
 
   /// Starts or restarts a model catalog read for the picker, cancelling any
   /// earlier in-flight read so a retry while loading is never dropped.
-  func reloadModels(_ state: inout State) -> Effect<Action> {
+  func reloadModels(_ state: inout State, debounce: Duration = .zero) -> Effect<Action> {
     if state.models.isEmpty { state.isLoadingModels = true }
     if state.modelsLoadError != nil { state.modelsLoadError = nil }
-    return fetchModels(state)
+    return fetchModels(state, debounce: debounce)
   }
 
-  private func fetchModels(_ state: State) -> Effect<Action> {
+  private func fetchModels(_ state: State, debounce: Duration = .zero) -> Effect<Action> {
     let server = state.server
     let directory = state.session?.directory ?? state.draftProject?.directory
-    return .run { send in
+    return .run { [clock] send in
+      if debounce > .zero {
+        do { try await clock.sleep(for: debounce) } catch { return }
+      }
       do throws(OpenCodeClientError) {
         let catalog = try await openCodeClient.modelCatalog(server, directory)
         guard !Task.isCancelled else { return }

@@ -195,9 +195,15 @@ field beside the card, a sheet's search) shrinks the card or sheet to the orb
 (`FloatingCallStageFeature.keyboardRose`). `call.stage.covers`
 off puts it back above the composer (416 × `cardHeight` 440, 12 pt above). A drag up from the
 card grows it into a
-full-height sheet 70 pt from the top, with the orb at the top, the call's details and
-status below it, the live transcript (`FloatingCallTranscript`, you and the agent, words
-arriving as they stream) and the controls. A drag down steps back one stage; past the
+full-height sheet 70 pt from the top, with the orb at the top, the call's details below
+it, the live transcript (`FloatingCallTranscript`, you and the agent, words arriving as
+they stream) and the controls. Card and sheet show no status line under the orb (Kit,
+2026-11-29: the bloom shows it, and the header's duration reads the status until the call
+connects; VoiceOver reads it as the header's value). The controls are two equal capsules
+across the foot (`FloatingCallControl`, Concentric Capsules): Mute/Unmute
+(`mic.fill`/`mic.slash.fill`, filled `label` while muted, dimmed until live) and a red
+End, 52 pt tall in the card and 56 in the sheet, inset so their ends are concentric with the
+card's 36 pt corners. UI tests drag the card by its header (`floating-call-header`). A drag down steps back one stage; past the
 top it rubber-bands (0.55). The finger holds the top edge; on release the stage comes
 from where the top would be 0.18 s on, a flick past 450 pt/s moves one stage, and the
 release velocity carries into `Motion.release` (`FloatingCallStageGeometry.settle`). The dot
@@ -323,8 +329,10 @@ Working, Speaking, Both Speaking and Needs Your Input, silently.
   count. A live call moves to the receiver on the looser `isHeldUp`. Proximity is the
   trigger; device motion runs only from the sensor covered until the raise is decided,
   and at the ear, so an idle session reads none. The posture as it's covered comes from
-  motion's first samples (`motionPoll`, 0.1 s, in; covered in a pocket is no raise), and
-  is checked again as the dwell ends. Only the screen in front listens (not one under a
+  motion's first fresh sample (`motionPoll`, 0.1 s steps across the dwell; covered in a
+  pocket is no raise), and is checked again as the dwell ends. When motion hardware is
+  available and no call is live, a missing sample fails closed instead of starting a call;
+  a live call or a device without motion still trusts proximity. Only the screen in front listens (not one under a
   subagent, nor a Catch Up card, and `.raisedToEar` ignores a covered screen), except
   that the call's own screen keeps listening under a subagent so the ear still moves its
   audio. `ProximityMonitoring` counts who holds the sensor, so a popped screen never
@@ -405,8 +413,11 @@ Working, Speaking, Both Speaking and Needs Your Input, silently.
   Nothing draws it.
 - The call starts only once (`startIfNeeded`); only Try Again and the status pill’s Retry (`rejoinTapped`)
   start it again.
-- The screen stays awake while connecting or connected in the foreground
-  (`keepsScreenAwake` → `ScreenAwakeClient`, which re-enables only what it disabled).
+- The screen stays awake while a call or dictation is active in the foreground
+  (`keepsScreenAwake` → `ScreenAwakeClient`, scoped per window via `ScreenAwakeClient.forWindow(_:)`
+  so iPad windows cannot clear each other’s hold, re-enabling only what it disabled, and
+  re-asserting on `UIScene.didActivateNotification` / `UIApplication.didBecomeActiveNotification`
+  so a hold acquired while inactive still prevents Auto-Lock once the scene activates).
 - The call follows the screen: the drawer retargets it, New Session moves it to the
   draft, and every move sends the voice model new instructions. A call on a draft is
   covered in [composer.md](composer.md#new-session-draft).
@@ -658,13 +669,23 @@ Working, Speaking, Both Speaking and Needs Your Input, silently.
   while a call is live; otherwise refused at once. Unlike a screen request they work in
   the background and under a sheet: nothing waits on the person, and music on a call
   with the phone locked is normal.
-- Each call gets exactly one reply. A play's download, start and reply run as one
-  effect: a newer play refuses the one still downloading, and the call ending refuses
-  it, both in the same pass; the cancelled effect's own refusal then finds it answered,
-  and is the backstop if nothing answered. A play whose reply finds its call gone (the
-  socket closed and refused it) stops its own track (`stopTrack`, never a newer one),
-  so nothing plays that the agent was told didn't. A download that finishes after it
-  was cancelled never starts: the player checks under its lock.
+- Each call gets at most one reply, owned by a single-use latch (`ReplyClaim`) shared
+  by the download, start and reply inside one effect. A newer play or the call ending
+  claims the latch synchronously in the same pass before cancelling and sends its own
+  refusal; if the in-flight load already claimed it, no duplicate refusal goes out,
+  and the cancelled effect's backstop replies only when nobody claimed it. A play that
+  loses the latch, finds its socket closed, or is cancelled while its reply is in
+  flight (before `.started` reaches the reducer) stops only its own track
+  (`stopTrack`, never a newer one), so an unowned clip cannot keep playing if a
+  replacement fails. A download that finishes after it was cancelled never starts: the
+  player checks under its lock.
+- The event listener starts on request and stays open if the currently playing track
+  finishes or is stopped while a replacement is still loading (stopping the outgoing
+  track via `stopTrack` so the replacement is untouched). Tracks that finish while a
+  load's reply is still in flight are recorded in `finishedBeforeStarted` (capped, and
+  cleared when `.started` lands, a replacement begins, or the call ends) so `.started`
+  clears the state instead of resurrecting a short clip that already ended, and
+  cancels the listener.
 - The phone downloads the https URL (30 s timeout, at most 200 MB; MP3, M4A/AAC, WAV,
   AIFF, CAF) to a temporary file and answers once it's playing, with its title and
   length. A plain http URL, a failed download or an unreadable file is refused with the

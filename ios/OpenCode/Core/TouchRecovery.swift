@@ -17,6 +17,7 @@ import UIKit
 /// (`TranscriptTouchSafety`) `expedite`s a fault that was already there.
 @MainActor
 final class TouchRecovery {
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   enum Owner: String { case transcript, drawer, catchUp = "catch_up", callOrb = "call_orb", sheet, keyboardComposer = "keyboard_composer", zoom, browser, plusMenu = "plus_menu" }
   enum Reason: String { case disabled, closed, detached, invisible, migrated, transition, stranded }
   struct Fault: Equatable {
@@ -209,6 +210,7 @@ extension DependencyValues {
 
 @MainActor
 final class TouchRecoverySampler {
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   fileprivate static let shared = TouchRecoverySampler(observesApp: true)
   static let interval: TimeInterval = 0.25
   /// Long enough for any animation-graced fault armed by a transition to be

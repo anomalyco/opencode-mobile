@@ -22,6 +22,12 @@
     <string name="drawer_new_session">Neue Sitzung</string>
     <string name="drawer_start_voice_call_description">Sprachanruf starten</string>
 
+    <!-- Keyboard shortcuts -->
+    <string name="drawer_shortcuts_title">Sitzungen</string>
+    <string name="drawer_shortcut_search">Sitzungen durchsuchen</string>
+    <string name="drawer_shortcut_previous">Vorherige Sitzung</string>
+    <string name="drawer_shortcut_next">Nächste Sitzung</string>
+
     <!-- Archived page -->
     <string name="drawer_archived">Archiviert</string>
     <string name="drawer_archived_search_placeholder">Archiv durchsuchen</string>
@@ -38,7 +44,6 @@
     <string name="drawer_mark_as_unread">Als ungelesen markieren</string>
     <string name="drawer_mute">Stummschalten</string>
     <string name="drawer_unmute">Stummschaltung aufheben</string>
-    <string name="drawer_hide">Verstecken</string>
     <string name="drawer_unhide">Einblenden</string>
     <string name="drawer_move_up">Nach oben</string>
     <string name="drawer_move_down">Nach unten</string>

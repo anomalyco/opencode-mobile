@@ -6,6 +6,7 @@ import UIKit
 @MainActor
 @Observable
 final class FloatingCallWindowContent {
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   var call: StoreOf<VoiceFeature>? {
     didSet { if let call { last = call } }
   }

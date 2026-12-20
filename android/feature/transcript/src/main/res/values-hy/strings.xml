@@ -144,6 +144,62 @@
         <item quantity="other">Օգտագործվել է %1$d գործիք</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Սկրիպտ</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Կանչվեց</string>
+    <string name="transcript_tool_view_script">Դիտել սկրիպտը</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d կանչ</item>
+        <item quantity="other">%1$d կանչ</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">Խմբագրել է</string>
+    <string name="transcript_activity_ran">Գործարկել է</string>
+    <string name="transcript_activity_used">Օգտագործել է</string>
+    <string name="transcript_activity_explored">Ուսումնասիրել է</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d ֆայլ</item>
+        <item quantity="other">%1$d ֆայլ</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d ընթերցում</item>
+        <item quantity="other">%1$d ընթերցում</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d որոնում</item>
+        <item quantity="other">%1$d որոնում</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d վեբ որոնում</item>
+        <item quantity="other">%1$d վեբ որոնում</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d էջ</item>
+        <item quantity="other">%1$d էջ</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d հմտություն</item>
+        <item quantity="other">%1$d հմտություն</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d հրաման</item>
+        <item quantity="other">%1$d հրաման</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">մոդելի %1$d կանչ</item>
+        <item quantity="other">մոդելի %1$d կանչ</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d ենթագործակալ</item>
+        <item quantity="other">%1$d ենթագործակալ</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d խմբագրված ֆայլ</item>
+        <item quantity="other">%1$d խմբագրված ֆայլ</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Հարց</string>
     <string name="transcript_question_no_answer">Պատասխան չկա</string>

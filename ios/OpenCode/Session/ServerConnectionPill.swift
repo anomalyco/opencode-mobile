@@ -63,7 +63,7 @@ struct ServerConnectionPill: View {
     .accessibilityElement(children: .combine)
     .accessibilityLabel(notice.title)
     .accessibilityValue(notice.detail ?? "")
-    .accessibilityHint(notice.action.map { "Double-tap to \($0.lowercased())" } ?? "")
+    .accessibilityHint(notice.action ?? "")
     .accessibilityActions {
       if notice.kind == .signInFailed {
         Button("Edit Server…") { onAction(.editServer) }

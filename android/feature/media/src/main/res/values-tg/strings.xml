@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Пешнамоишро нишон диҳед</string>
     <string name="media_file_show_source_description">Матни аслиро нишон диҳед</string>
+    <string name="media_file_markdown_too_large">Намоиши матни аслӣ — ин файл барои пешнамоиш хеле калон ё мураккаб аст</string>
     <string name="media_file_unwrap_lines_description">Сатрҳоро нашиканед</string>
     <string name="media_file_wrap_lines_description">Сатрҳоро шиканед</string>
     <string name="media_file_start_pip_description">Тасвир дар тасвирро оғоз кунед</string>

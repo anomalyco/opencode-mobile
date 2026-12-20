@@ -688,12 +688,11 @@ extension SessionFeatureTests {
     state.initialTranscriptRequestIsExternal = true
     state.inheritsLiveWork = true
     let familyCancelled = LockIsolated(false)
-    let (gate, open) = AsyncStream<Void>.makeStream()
-    defer { open.finish() }
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.openCodeClient.holdBackgroundWorkReads()
       $0.openCodeClient.sessionFamily = { _, _ throws(OpenCodeClientError) in
         await withTaskCancellationHandler {
-          for await _ in gate {}
+          try? await Task.never()
         } onCancel: {
           familyCancelled.setValue(true)
         }
@@ -712,8 +711,9 @@ extension SessionFeatureTests {
     await store.send(.familyResponse(.success(.init(sessions: [previous], activeSessionIDs: [previous.id]))))
     #expect(store.state.familySessions == [current])
     #expect(store.state.activeFamilySessionIDs.isEmpty)
-    // Nothing of the previous session's is left running.
-    await store.finish()
+    // This screen's own background reads are still in flight; cancel them to settle the test.
+    #expect(store.state.familyRead.isInFlight)
+    await store.skipInFlightEffects()
   }
 
   /// Try Again on a failed call takes the mic: the words heard so far wait

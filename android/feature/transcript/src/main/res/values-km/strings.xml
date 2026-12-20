@@ -140,6 +140,51 @@
         <item quantity="other">បានប្រើឧបករណ៍ %1$d</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">ស្គ្រីប</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">បានហៅ</string>
+    <string name="transcript_tool_view_script">មើលកូដ</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="other">ការហៅ %1$d ដង</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">បានកែសម្រួល</string>
+    <string name="transcript_activity_ran">បានដំណើរការ</string>
+    <string name="transcript_activity_used">បានប្រើ</string>
+    <string name="transcript_activity_explored">បានរុករក</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="other">ឯកសារចំនួន %1$d</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="other">ការអាន %1$d ដង</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="other">ការស្វែងរក %1$d ដង</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="other">ការស្វែងរកលើគេហទំព័រ %1$d ដង</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="other">ទំព័រចំនួន %1$d</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="other">ជំនាញចំនួន %1$d</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="other">ពាក្យបញ្ជាចំនួន %1$d</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="other">ការហៅម៉ូដែល %1$d ដង</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="other">ភ្នាក់ងាររងចំនួន %1$d</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="other">ឯកសារដែលបានកែសម្រួលចំនួន %1$d</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">សំណួរ</string>
     <string name="transcript_question_no_answer">គ្មានចម្លើយ</string>

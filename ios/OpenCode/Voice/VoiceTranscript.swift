@@ -165,17 +165,35 @@ nonisolated struct VoiceTranscriptTail: Equatable, Sendable {
   /// newest that fit `maxLines` and `maxCharacters`, always including the
   /// newest line and the newest user line, their starts elided when too long.
   var lines: [String] {
+    let newestUserIndex = entries.lastIndex(where: { $0.role == .user })
+    let reservedUserIndex = newestUserIndex.flatMap { $0 < entries.count - 1 ? $0 : nil }
+    let reservedCharacters: Int
+    if let reservedUserIndex {
+      let user = entries[reservedUserIndex]
+      let userLineLength = user.role.rawValue.count + 2 + user.text.count
+      reservedCharacters = 1 + min(userLineLength, (Self.maxCharacters - 1) / 2)
+    } else {
+      reservedCharacters = 0
+    }
+
     var kept: [String] = []
     var characters = 0
     var keptUser = false
-    for entry in entries.reversed() {
+    for index in entries.indices.reversed() {
+      let entry = entries[index]
+      let reserving = reservedUserIndex.map { index > $0 } ?? false
+      let reserveChars = reserving ? reservedCharacters : 0
+      let lineLimit = Self.maxLines - (reserving ? 1 : 0)
       let line = "\(entry.role.rawValue): \(entry.text)"
       let separator = kept.isEmpty ? 0 : 1
-      guard kept.count < Self.maxLines, characters + separator + line.count <= Self.maxCharacters else {
+      guard kept.count < lineLimit, characters + separator + line.count + reserveChars <= Self.maxCharacters else {
         let prefix = "\(entry.role.rawValue): …"
-        let room = Self.maxCharacters - characters - separator - prefix.count
-        if kept.count < Self.maxLines, kept.isEmpty || (entry.role == .user && !keptUser), room > 0 {
-          kept.append(prefix + String(entry.text.suffix(room)))
+        let room = Self.maxCharacters - reserveChars - characters - separator - prefix.count
+        if kept.count < lineLimit, kept.isEmpty || (entry.role == .user && !keptUser), room > 0 {
+          let elided = prefix + String(entry.text.suffix(room))
+          kept.append(elided)
+          characters += separator + elided.count
+          keptUser = keptUser || entry.role == .user
         }
         break
       }
@@ -183,17 +201,33 @@ nonisolated struct VoiceTranscriptTail: Equatable, Sendable {
       characters += separator + line.count
       keptUser = keptUser || entry.role == .user
     }
+    if !keptUser, let reservedUserIndex, kept.count < Self.maxLines {
+      let entry = entries[reservedUserIndex]
+      let line = "\(entry.role.rawValue): \(entry.text)"
+      let separator = kept.isEmpty ? 0 : 1
+      if characters + separator + line.count <= Self.maxCharacters {
+        kept.append(line)
+      } else {
+        let prefix = "\(entry.role.rawValue): …"
+        let room = Self.maxCharacters - characters - separator - prefix.count
+        if room > 0 {
+          kept.append(prefix + String(entry.text.suffix(room)))
+        }
+      }
+    }
     return kept.reversed()
   }
 
   /// Drops the oldest delivered lines past the bounds, except the newest
-  /// user line, which a revision may still extend. Undelivered words are the
-  /// next delegation's request, so only their own, larger bound drops them,
-  /// oldest first and never the newest user turn or what followed it.
+  /// line (matching `lines`) and the newest user line (which a revision may
+  /// still extend). Undelivered words are the next delegation's request, so
+  /// only their own, larger bound drops them, oldest first and never the
+  /// newest user turn or what followed it.
   private mutating func evict() {
     let newestUser = entries.last(where: { $0.role == .user })?.key
+    let newestLine = entries.last?.key
     while entries.count > Self.maxLines || characterCount > Self.maxCharacters,
-          let index = entries.firstIndex(where: { $0.isDelivered && $0.key != newestUser }) {
+          let index = entries.firstIndex(where: { $0.isDelivered && $0.key != newestUser && $0.key != newestLine }) {
       remove(at: index)
     }
     while true {

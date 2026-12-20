@@ -107,10 +107,7 @@ final class ResonanceFieldInput {
   init() {
     @Dependency(\.haptics) var haptics
     fieldHaptic = haptics.field
-    texture = ResonanceTouchHaptics(
-      crossGap: ResonanceTunables.crossGap.value,
-      textureSpeed: ResonanceTunables.textureSpeed.value
-    )
+    texture = ResonanceTouchHaptics(crossGap: ResonanceTunables.crossGap.value)
   }
 
   /// The field is on screen: wake the haptics now, since waking them on the
@@ -206,9 +203,9 @@ nonisolated struct ResonanceTouchHaptics {
   private var crest: Int?
   private var lastCrossed: Double = -.infinity
 
-  /// `textureSpeed` is the speed where the haptics client's texture is full;
-  /// the client maps it, so the drag's speed is reported raw (pt/s).
-  init(crossGap: Double, textureSpeed: Double) {
+  /// The haptics client maps drag speed using `ResonanceTunables.textureSpeed`,
+  /// so the drag's speed is reported raw (pt/s).
+  init(crossGap: Double) {
     self.crossGap = crossGap
   }
 

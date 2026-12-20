@@ -24,7 +24,7 @@ struct VoiceTimeline: Reducer {
     case .callDropped:
       if !state.phase.isTerminal { mark("voice_dropped", in: state) }
     case let .callEnded(errorMessage):
-      if !state.phase.isTerminal { mark("voice_call_ended", in: state, errorMessage.map { "error=\($0)" }) }
+      if !state.phase.isTerminal { mark("voice_call_ended", in: state, errorMessage == nil ? nil : "error=failed") }
     case let .workAdmitted(callID, promptID):
       mark("voice_work_admitted", in: state, "callID=\(callID) promptID=\(promptID)")
     case let .sessionStarted(callID, session):
@@ -44,8 +44,8 @@ struct VoiceTimeline: Reducer {
       if looking != state.userLooking { mark("voice_user_looking", in: state, looking ? "looking=yes" : "looking=no") }
     case let .workReplied(callID, reply):
       mark("voice_reply_received", in: state, "callID=\(callID)", excerpt: reply)
-    case let .workFailed(callID, message):
-      mark("voice_work_failed", in: state, "callID=\(callID) error=\(message)")
+    case let .workFailed(callID, _):
+      mark("voice_work_failed", in: state, "callID=\(callID)")
     case .muteTapped:
       mark(state.isMuted ? "voice_unmuted" : "voice_muted", in: state)
     case .endTapped:
@@ -61,7 +61,7 @@ struct VoiceTimeline: Reducer {
       case let .success(outcome):
         mark("voice_delegator_done", in: state, "callID=\(callID) watching=\(outcome.unanswered.count)", excerpt: outcome.reply)
       case let .failure(error):
-        mark("voice_delegator_failed", in: state, "callID=\(callID) error=\(error.message)")
+        mark("voice_delegator_failed", in: state, "callID=\(callID) error=\(error.logSummary)")
       }
     case let .replyWatch(.waitSucceeded(promptID, reply)):
       mark("voice_delegated_reply", in: state, "promptID=\(promptID)", excerpt: reply)
@@ -70,7 +70,7 @@ struct VoiceTimeline: Reducer {
     case let .sessionDelegatorAdmitted(callID, admission):
       mark("voice_session_delegator_admitted", in: state, "callID=\(callID) session=\(admission.sessionID) promptID=\(admission.promptID)")
     case let .sessionDelegatorAdmissionFailed(callID, error):
-      mark("voice_session_delegator_failed", in: state, "callID=\(callID) error=\(error.message)")
+      mark("voice_session_delegator_failed", in: state, "callID=\(callID) error=\(error.logSummary)")
     case .screenRequest(.requested):
       mark("voice_screen_requested", in: state)
     case .screenRequest(.shareTapped):
@@ -150,8 +150,8 @@ struct VoiceTimeline: Reducer {
       mark("voice_reconnected", in: state)
     case let .connectionPoor(poor):
       mark(poor ? "voice_connection_poor" : "voice_connection_recovered", in: state)
-    case let .serviceError(message):
-      mark("voice_service_error", in: state, "error=\(message)")
+    case .serviceError:
+      mark("voice_service_error", in: state)
     }
   }
 }

@@ -305,6 +305,22 @@ nonisolated struct ReplyWatch: Equatable, Sendable {
     self.callPhase = callPhase
   }
 
+  /// Clears per-call tracking and history before a new call starts (including
+  /// Rejoin and Try Again), keeping `activeSessionIDs` synced by the host.
+  mutating func resetForCallStart() {
+    watched = []
+    completed = []
+    resolvedPromptIDs = []
+    connectingNotices = []
+    delegatorReplies = [:]
+    deferredNotices = []
+    delegatorsInFlight = []
+    pendingAnswers = [:]
+    delegatorWaits = [:]
+    userTurns = 0
+    callPhase = .connecting
+  }
+
   /// The user finished a turn or a delegation started: results for earlier
   /// requests name what they were about.
   mutating func noteUserActed() {

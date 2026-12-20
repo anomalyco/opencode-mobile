@@ -140,6 +140,51 @@
         <item quantity="other">ใช้เครื่องมือ %1$d รายการ</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">สคริปต์</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">เรียกใช้</string>
+    <string name="transcript_tool_view_script">ดูสคริปต์</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="other">เรียกใช้ %1$d ครั้ง</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">แก้ไข</string>
+    <string name="transcript_activity_ran">เรียกใช้</string>
+    <string name="transcript_activity_used">ใช้</string>
+    <string name="transcript_activity_explored">สำรวจ</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="other">%1$d ไฟล์</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="other">อ่าน %1$d ครั้ง</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="other">ค้นหา %1$d ครั้ง</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="other">ค้นหาเว็บ %1$d ครั้ง</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="other">%1$d หน้า</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="other">%1$d ทักษะ</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="other">%1$d คำสั่ง</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="other">เรียกโมเดล %1$d ครั้ง</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="other">%1$d ตัวแทนย่อย</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="other">แก้ไข %1$d ไฟล์</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">คำถาม</string>
     <string name="transcript_question_no_answer">ไม่มีคำตอบ</string>

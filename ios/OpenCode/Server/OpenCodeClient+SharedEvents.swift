@@ -107,10 +107,27 @@ nonisolated final class SharedEventStreams: @unchecked Sendable {
 /// Home's cancel-in-flight refresh expects.
 nonisolated final class SharedReads<Value: Sendable>: @unchecked Sendable {
   typealias Read = @Sendable () async throws(OpenCodeClientError) -> Value
-  private typealias Flight = (started: ContinuousClock.Instant, task: Task<Result<Value, OpenCodeClientError>, Never>)
+  private typealias Waiter = CheckedContinuation<Result<Value, OpenCodeClientError>, Never>
+
+  private nonisolated final class Flight: @unchecked Sendable {
+    let key: String
+    let started: ContinuousClock.Instant
+    var waiters: [UUID: Waiter] = [:]
+    var task: Task<Void, Never>?
+
+    init(key: String, started: ContinuousClock.Instant) {
+      self.key = key
+      self.started = started
+    }
+  }
+
+  private static var cancelledError: OpenCodeClientError {
+    OpenCodeClientError(message: OpenCodeClientError.unreachableMessage)
+  }
 
   private let lock = NSLock()
   private var flights: [String: Flight] = [:]
+  private var flightsByWaiter: [UUID: Flight] = [:]
   private let joinWindow: Duration
 
   init(joinWindow: Duration = .milliseconds(150)) {
@@ -122,23 +139,76 @@ nonisolated final class SharedReads<Value: Sendable>: @unchecked Sendable {
   var sent: Int { lock.withLock { requests } }
 
   func run(_ key: String, _ read: @escaping Read) async throws(OpenCodeClientError) -> Value {
+    guard !Task.isCancelled else { throw Self.cancelledError }
+    let waiterID = UUID()
     let now = ContinuousClock.now
-    let task = lock.withLock {
-      if let flight = flights[key], now - flight.started < joinWindow { return flight.task }
-      // Inherits the first caller's task locals (dependencies, retry policy),
-      // as its own request would.
-      let task = Task { () -> Result<Value, OpenCodeClientError> in
-        do throws(OpenCodeClientError) { return .success(try await read()) } catch { return .failure(error) }
+    let result: Result<Value, OpenCodeClientError> = await withTaskCancellationHandler {
+      await withCheckedContinuation { continuation in
+        let cancelled = lock.withLock { () -> Bool in
+          if Task.isCancelled { return true }
+          let flight: Flight
+          let isNew: Bool
+          if let existing = flights[key], now - existing.started < joinWindow {
+            flight = existing
+            isNew = false
+          } else {
+            flight = Flight(key: key, started: now)
+            flights[key] = flight
+            requests += 1
+            isNew = true
+          }
+          flight.waiters[waiterID] = continuation
+          flightsByWaiter[waiterID] = flight
+          if isNew {
+            // Inherits the first caller's task locals (dependencies, retry policy),
+            // as its own request would.
+            flight.task = Task { [weak self] in
+              let result: Result<Value, OpenCodeClientError>
+              do throws(OpenCodeClientError) {
+                result = .success(try await read())
+              } catch {
+                result = .failure(error)
+              }
+              self?.finish(flight, result: result)
+            }
+          }
+          return false
+        }
+        if cancelled { continuation.resume(returning: .failure(Self.cancelledError)) }
       }
-      flights[key] = (now, task)
-      requests += 1
-      return task
-    }
-    let result = await task.value
-    lock.withLock {
-      if let flight = flights[key], flight.task == task { flights[key] = nil }
+    } onCancel: {
+      self.cancelWaiter(waiterID)
     }
     return try result.get()
+  }
+
+  private func cancelWaiter(_ waiterID: UUID) {
+    let cancelled: (Waiter, Task<Void, Never>?)? = lock.withLock {
+      guard let flight = flightsByWaiter.removeValue(forKey: waiterID),
+            let continuation = flight.waiters.removeValue(forKey: waiterID)
+      else { return nil }
+      var task: Task<Void, Never>?
+      if flight.waiters.isEmpty {
+        if flights[flight.key] === flight { flights[flight.key] = nil }
+        task = flight.task
+        flight.task = nil
+      }
+      return (continuation, task)
+    }
+    cancelled?.1?.cancel()
+    cancelled?.0.resume(returning: .failure(Self.cancelledError))
+  }
+
+  private func finish(_ flight: Flight, result: Result<Value, OpenCodeClientError>) {
+    let waiters: [Waiter] = lock.withLock {
+      if flights[flight.key] === flight { flights[flight.key] = nil }
+      let pending = Array(flight.waiters.values)
+      for waiterID in flight.waiters.keys { flightsByWaiter.removeValue(forKey: waiterID) }
+      flight.waiters.removeAll()
+      flight.task = nil
+      return pending
+    }
+    for continuation in waiters { continuation.resume(returning: result) }
   }
 }
 

@@ -605,7 +605,7 @@ nonisolated extension VoiceWorkClient: DependencyKey {
     var reply: String?
     for item in items[startIndex...] {
       switch item {
-      case .userText:
+      case _ where isPrompt(item):
         // Prompts steered in before any text joined this run: its reply is
         // the run's, after them. Once there is text, the next prompt ends it.
         if reply != nil { return reply }

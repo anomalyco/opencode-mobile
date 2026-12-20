@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">ສະແດງຕົວຢ່າງ</string>
     <string name="media_file_show_source_description">ສະແດງລະຫັດຕົ້ນສະບັບ</string>
+    <string name="media_file_markdown_too_large">ກຳລັງສະແດງລະຫັດຕົ້ນສະບັບ — ໄຟລ໌ນີ້ໃຫຍ່ ຫຼືຊັບຊ້ອນເກີນໄປທີ່ຈະສະແດງຕົວຢ່າງ</string>
     <string name="media_file_unwrap_lines_description">ບໍ່ຕັດແຖວ</string>
     <string name="media_file_wrap_lines_description">ຕັດແຖວ</string>
     <string name="media_file_start_pip_description">ເລີ່ມຮູບຊ້ອນຮູບ</string>

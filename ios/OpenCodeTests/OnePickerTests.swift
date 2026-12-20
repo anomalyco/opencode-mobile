@@ -8,6 +8,7 @@ import UIKit
 /// Exhaustive reducer, catalog, provider-mark, and 120 Hz motion-audit tests
 /// for One Picker (`t785`).
 @MainActor
+@Suite(.serialized)
 struct OnePickerTests {
   private let server = OpenCodeServer(url: "http://localhost:9", username: "", password: "")
 
@@ -949,9 +950,11 @@ struct OnePickerTests {
   /// handful of times per open or close, not per frame.
 #if !APP_STORE
   @MainActor
-  @Test func openAndCloseRedrawOnlyLeavesNotSessionComposerOrCatalogPerFrame() async throws {
+  @Test(.onePickerPerfProbeExclusive)
+  func openAndCloseRedrawOnlyLeavesNotSessionComposerOrCatalogPerFrame() async throws {
     defer {
       OnePickerPerfProbe.isEnabled = false
+      OnePickerPerfProbe.controller = nil
       OnePickerPerfProbe.reset()
       OnePickerTunables.unregister()
     }

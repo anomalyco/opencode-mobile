@@ -166,6 +166,7 @@ struct WorkingOrderTests {
     let store = TestStore(initialState: SessionFeature.State(
       server: server, session: session, cachedItems: earlier, initialTranscriptRequestIsExternal: true, isRunning: true
     )) { SessionFeature() } withDependencies: {
+      $0.openCodeClient.holdBackgroundWorkReads()
       $0.promptOutbox = outbox
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
@@ -176,7 +177,7 @@ struct WorkingOrderTests {
     #expect(!store.state.hasPendingLocalPrompt, "A voice row restored on entry must not own the composer run")
     #expect(!store.state.hasMovingLocalPrompt)
     #expect(!store.state.hasSteerOnItsWay)
-    await store.finish()
+    await store.skipInFlightEffects()
   }
 
   /// Off screen: it was delivered (the server said so) before the session was
@@ -194,13 +195,14 @@ struct WorkingOrderTests {
     let store = TestStore(initialState: SessionFeature.State(
       server: server, session: session, cachedItems: earlier, initialTranscriptRequestIsExternal: true, isRunning: true
     )) { SessionFeature() } withDependencies: {
+      $0.openCodeClient.holdBackgroundWorkReads()
       $0.promptOutbox = outbox
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.task)
     #expect(store.state.queuedInputs.isEmpty)
     #expect(promptIndex("msg_VOICE", in: store.state.items) == [earlier.count])
-    await store.finish()
+    await store.skipInFlightEffects()
   }
 
   @Test func mountedVoiceAdmissionIgnoresOtherSessions() async {
