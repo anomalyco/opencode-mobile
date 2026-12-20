@@ -98,6 +98,7 @@ struct WindowAppFeature<Base: Reducer>: Reducer where Base.State == AppFeature.S
 
   @Dependency(\.sceneWindow) var window
   @Dependency(\.haptics) var haptics
+  @Dependency(\.screenAwake) var screenAwake
 
   // Deprecated itself so it may run the base reducer, as a store does:
   // a root wrapper, never called directly.
@@ -121,7 +122,9 @@ struct WindowAppFeature<Base: Reducer>: Reducer where Base.State == AppFeature.S
     let before = state
     let effect = base.reduce(into: &state, action: action)
     guard state.hasLiveCall else { return effect }
+    let restoreAwake = state.keepsScreenAwake != before.keepsScreenAwake
     state = before
+    if restoreAwake { screenAwake.set(before.keepsScreenAwake) }
     haptics.play(.warning)
     AppLog.voice.notice("Call refused: another window has one")
     return .none

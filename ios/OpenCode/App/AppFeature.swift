@@ -67,10 +67,10 @@ struct AppFeature {
     @Shared(.cachedTranscriptSnapshots) var cachedTranscriptSnapshots: CachedTranscriptSnapshots
     @Shared(.lastViewedSessionIDs) var lastViewedSessionIDs: [String: String]
 
-    /// A call that is connecting or connected keeps the screen on, but only
-    /// while the app is in the foreground.
+    /// A live call or dictation keeps the screen on, but only while the app is
+    /// in the foreground.
     var keepsScreenAwake: Bool {
-      isInForeground && home?.sessionDetail?.voice?.phase.isTerminal == false
+      isInForeground && (hasLiveCall || home?.recordingDetail?.hasLiveDictation == true)
     }
 
     /// A call is on while the app is in the background, where nobody sees it.

@@ -282,6 +282,7 @@ final class WindowStore: WindowRosterMember {
       WindowAppFeature()
     } withDependencies: {
       $0.sceneWindow = window
+      $0.screenAwake = .forWindow(window.id)
       $0.openURL = .activeScene
     }
   }
@@ -331,6 +332,7 @@ final class WindowStore: WindowRosterMember {
     }
     if before !== sceneWindow, before !== SceneWindow.liveValue {
       SceneWindows.noteCall(before, active: false)
+      ScreenAwakeClient.releaseWindow(before.id)
     }
     if let scene { sceneWindow.scene = scene }
     // The owner may show another store now.
@@ -342,7 +344,10 @@ final class WindowStore: WindowRosterMember {
   }
 
   isolated deinit {
-    if sceneWindow !== SceneWindow.liveValue { SceneWindows.noteCall(sceneWindow, active: false) }
+    if sceneWindow !== SceneWindow.liveValue {
+      SceneWindows.noteCall(sceneWindow, active: false)
+      ScreenAwakeClient.releaseWindow(sceneWindow.id)
+    }
     roster.left()
   }
 }

@@ -413,8 +413,11 @@ Working, Speaking, Both Speaking and Needs Your Input, silently.
   Nothing draws it.
 - The call starts only once (`startIfNeeded`); only Try Again and the status pill’s Retry (`rejoinTapped`)
   start it again.
-- The screen stays awake while connecting or connected in the foreground
-  (`keepsScreenAwake` → `ScreenAwakeClient`, which re-enables only what it disabled).
+- The screen stays awake while a call or dictation is active in the foreground
+  (`keepsScreenAwake` → `ScreenAwakeClient`, scoped per window via `ScreenAwakeClient.forWindow(_:)`
+  so iPad windows cannot clear each other’s hold, re-enabling only what it disabled, and
+  re-asserting on `UIScene.didActivateNotification` / `UIApplication.didBecomeActiveNotification`
+  so a hold acquired while inactive still prevents Auto-Lock once the scene activates).
 - The call follows the screen: the drawer retargets it, New Session moves it to the
   draft, and every move sends the voice model new instructions. A call on a draft is
   covered in [composer.md](composer.md#new-session-draft).
