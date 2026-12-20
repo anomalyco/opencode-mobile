@@ -123,5 +123,32 @@ nonisolated extension OpenCodeClient {
   static let idleNotUnderTest: @Sendable (OpenCodeServer, String) async throws(OpenCodeClientError) -> Void = { _, _ throws(OpenCodeClientError) in
     throw OpenCodeClientError(message: "Idle wait not under test")
   }
+
+  /// Suspends visit-time background reads (and optionally pending-work polls)
+  /// until cancelled, for tests focused on unrelated session behavior. Callers
+  /// must cancel them or call `skipInFlightEffects()` before the test ends.
+  mutating func holdBackgroundWorkReads(includePendingWork: Bool = true) {
+    sessionFamily = { _, root in
+      try? await Task.never()
+      return .init(sessions: [root], activeSessionIDs: [])
+    }
+    runningShells = { _, _ in
+      try? await Task.never()
+      return []
+    }
+    runningJobs = { _, _ in
+      try? await Task.never()
+      return []
+    }
+    guard includePendingWork else { return }
+    familyPendingRequests = { _, _, _ in
+      try? await Task.never()
+      return .init(permissions: [], forms: [])
+    }
+    pendingInputs = { _, _ in
+      try? await Task.never()
+      return []
+    }
+  }
 }
 

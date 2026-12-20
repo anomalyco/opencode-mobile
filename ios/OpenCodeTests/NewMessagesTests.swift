@@ -194,6 +194,7 @@ struct NewMessagesTests {
     state.noteOpening(seen: ["m1", "m2"])
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.continuousClock = ImmediateClock()
+      $0.openCodeClient.holdBackgroundWorkReads()
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.newMessagesFit(generation: store.state.newMessages?.generation ?? 0))
@@ -213,6 +214,7 @@ struct NewMessagesTests {
     await store.send(.visibilityChanged(true))
     #expect(store.state.newMessagesBaseline == ["m1", "m2", "m3"])
     #expect(store.state.newMessagesFitThrough == nil)
+    await store.skipInFlightEffects()
   }
 
   /// A mark placed early (the drawer's copy, or the stream while away) is
@@ -822,7 +824,10 @@ struct NewMessagesTests {
     do {
       var home = HomeFeature.State(server: server, snapshot: .init(projects: [], sessions: [current, unread], activeSessionIDs: []))
       home.markReadLocally(unread)
-      let detailStore = TestStore(initialState: home.makeDetail(for: unread, externalTranscript: true)) { SessionFeature() } withDependencies: { stub(&$0) { items } }
+      let detailStore = TestStore(initialState: home.makeDetail(for: unread, externalTranscript: true)) { SessionFeature() } withDependencies: {
+        stub(&$0) { items }
+        $0.openCodeClient.holdBackgroundWorkReads(includePendingWork: false)
+      }
       await detailStore.send(.transcriptResponse(sessionID: unread.id, .success(items), pageCursor: nil)) {
         $0.initialTranscriptRequestIsExternal = false; $0.initialTranscriptIsFresh = true; $0.isLoading = false
         $0.items = items; $0.newMessagesGeneration = 1
@@ -832,6 +837,7 @@ struct NewMessagesTests {
       await detailStore.send(.visibilityChanged(true)) {
         $0.isVisible = true; $0.newMessagesBaseline = nil; $0.newMessagesBaselineTimestamp = nil; $0.newMessagesUnread = false
       }
+      await detailStore.skipInFlightEffects()
     }
   }
 

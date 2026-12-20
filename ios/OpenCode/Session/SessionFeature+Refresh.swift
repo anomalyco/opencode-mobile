@@ -146,6 +146,19 @@ extension SessionFeature {
   /// reconnect during a call) or under a cover it reads once, and the return
   /// or the uncover starts the timer. Each loop waits for its own read
   /// before the next tick, so a slow server isn't asked again over it.
+  /// Whether a repeating pending-work poll is already running for the current
+  /// session with the same cadence, family IDs, and active child directories.
+  func pendingWorkPollMatches(_ state: State) -> Bool {
+    guard let session = state.session,
+          state.requestsConnectionIsAvailable,
+          state.pollsServer else { return false }
+    return state.pendingWorkPollTarget.matches(
+      seconds: state.pendingWorkPollCadence,
+      family: state.familySessions.map(\.id),
+      extraDirectories: Self.activeChildDirectories(in: state, rootDirectory: session.directory)
+    )
+  }
+
   func pollPendingWork(_ state: inout State) -> Effect<Action> {
     guard let session = state.session, state.requestsConnectionIsAvailable else {
       state.pendingWorkPollSeconds = nil
@@ -153,10 +166,13 @@ extension SessionFeature {
     }
     let seconds = state.pendingWorkPollCadence
     let repeats = state.pollsServer
-    state.pendingWorkPollSeconds = repeats ? seconds : nil
     let server = state.server
     let family = state.familySessions.map(\.id)
     let extraDirectories = Self.activeChildDirectories(in: state, rootDirectory: session.directory)
+    state.pendingWorkPollSeconds = repeats ? seconds : nil
+    if repeats {
+      state.pendingWorkPollTarget.set(seconds: seconds, family: family, extraDirectories: extraDirectories)
+    }
     // Tests that drive the watchdog's TestClock drive these sleeps too.
     let clock = watchdogClock ?? AnyClock(ContinuousClock())
     let requests = Effect<Action>.run { send in
@@ -266,8 +282,10 @@ extension SessionFeature {
           requests.forms.append(form)
         }
       }
+      guard !Task.isCancelled else { return }
       await send(.pendingRequestsResponse(sessionID: session.id, .success(requests)))
     } catch {
+      guard !Task.isCancelled else { return }
       await send(.pendingRequestsResponse(sessionID: session.id, .failure(error)))
     }
   }
@@ -608,4 +626,30 @@ extension SessionFeature {
     state.retainRenderedWindowStart(previousFirstID: previousFirstID)
     state.pinBrowsingWindowIfNeeded()
   }
+}
+
+/// Captures the inputs of the running repeating pending-work poll so
+/// `firstContentFrameRendered` avoids restarting an identical poll already
+/// started by `applyFamily`. Effect bookkeeping like `CoalescedRead`, so
+/// equality always returns `true`.
+nonisolated struct PendingWorkPollTarget: Equatable, Sendable {
+  private struct Snapshot: Equatable, Sendable {
+    var seconds: Int
+    var family: [String]
+    var extraDirectories: [String]
+  }
+
+  private var active: Snapshot?
+
+  mutating func set(seconds: Int, family: [String], extraDirectories: [String]) {
+    active = Snapshot(seconds: seconds, family: family, extraDirectories: extraDirectories)
+  }
+
+  mutating func clear() { active = nil }
+
+  func matches(seconds: Int, family: [String], extraDirectories: [String]) -> Bool {
+    active == Snapshot(seconds: seconds, family: family, extraDirectories: extraDirectories)
+  }
+
+  static func == (_: Self, _: Self) -> Bool { true }
 }

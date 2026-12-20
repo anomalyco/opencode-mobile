@@ -1,6 +1,6 @@
 file-length OpenCodeTests/AppFeatureTests.swift 1718
-file-length OpenCodeTests/ComposerPersistenceTests.swift 1900
-file-length OpenCodeTests/HomeFeatureTests.swift 1496
+file-length OpenCodeTests/ComposerPersistenceTests.swift 1896
+file-length OpenCodeTests/HomeFeatureTests.swift 1494
 file-length OpenCodeTests/LiveCallCoordinatorTests.swift 1285
 file-length OpenCodeTests/MarkdownBlockTests.swift 1339
 file-length OpenCodeTests/PhotoFlightTests.swift 1480

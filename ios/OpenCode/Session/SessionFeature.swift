@@ -94,7 +94,11 @@ struct SessionFeature {
     var refresh: Refresh?
     var streamIsHealthy = false
     /// The cadence of the running pending-work poll; nil while it is stopped.
-    var pendingWorkPollSeconds: Int?
+    var pendingWorkPollSeconds: Int? {
+      didSet { if pendingWorkPollSeconds == nil { pendingWorkPollTarget.clear() } }
+    }
+    /// Cadence, family IDs, and extra directories captured by the active pending-work poll.
+    @ObservationStateIgnored var pendingWorkPollTarget = PendingWorkPollTarget()
     var watchdogSchedule: WatchdogSchedule?
     /// When the watchdog would have read had a cover not paused it (nil: none
     /// was armed); the uncover reads the transcript only once that's passed
