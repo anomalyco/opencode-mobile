@@ -1005,6 +1005,15 @@ window and every path below is off there (`SceneWindows.isSupported`,
     voice call stays unblocked so sessions can still be switched mid-call. While drawer
     search is active, `⌘F` re-focuses search while `⌘1`–`⌘9` and `⌥⌘↑`/`⌥⌘↓` stay
     disabled. `⌃⌘S` (toggle sidebar) and `⌘[` (back) remain on their header buttons.
+  - **Hold-to-dictate (`Composer/DictationShortcut.swift`):** defaults to either Option key (`⌥`),
+    configurable in **Settings › Sessions › Dictation Key** (`DictationShortcutSettingsView`, stored
+    in `@Shared(.dictationShortcut)`, with presets, `Off`, and a live modifier recorder). Uses
+    `GCKeyboard.coalesced` through a shared `DictationKeyClient` (because UIKit/SwiftUI
+    `keyboardShortcut` cannot bind bare modifier keys or report key-up). After a 200 ms arm delay
+    (so stray taps and chords such as `⌥⌫`, `⌥←`, `⌥e`, and `⌥⌘↑` never open the mic), holding
+    starts a locked hold bar and releasing inserts the transcript into the draft; pressing another
+    key or `Esc` mid-hold cancels without touching the draft. Modifier-only shortcuts avoid stray
+    typed characters because `GCKeyboard` is passive.
 - **Simulator `backboardd` restarts.** The iPad simulator’s `backboardd` aborts in Core
   Animation (`FlattenNode::retain_surface` → `MTLTextureDescriptor` validation) in Windowed
   Apps mode, mostly on a minute boundary, with OpenCode uninstalled too: a simulator bug.

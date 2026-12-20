@@ -419,6 +419,48 @@ extension HomeView {
     search.requestFocus()
   }
 
+  /// Starts composer dictation when the hardware-keyboard shortcut is held.
+  /// Locks the hold immediately so the waveform bar shows without finger-drag
+  /// guides, while keeping the draft untouched until release or cancel.
+  func startDictationFromShortcut(in window: UIWindow?) -> Int? {
+    guard !SessionKeyboardShortcuts.isBlockedByOverlay(
+      state: store.state,
+      isBlockedByAppOverlay: isBlockedByAppOverlay,
+      hasPresentedModal: SessionKeyboardShortcuts.hasPresentedModalController(in: window)
+    ) else { return nil }
+    guard !search.isSearching, store.search.isEmpty else { return nil }
+    guard !(store.showsDrawerLabel && isSessionDrawerPresented) else { return nil }
+    guard store.sessionDetail?.callOwnsAudio != true else { return nil }
+    guard let top = store.topDetail, !top.isDictating, !top.isFinishingDictation else { return nil }
+    if let topID = store.subagentStack.ids.last {
+      store.send(.subagentStack(.element(id: topID, action: .micPressBegan)))
+      store.send(.subagentStack(.element(id: topID, action: .micPressInterrupted)))
+    } else {
+      store.send(.sessionDetail(.presented(.micPressBegan)))
+      store.send(.sessionDetail(.presented(.micPressInterrupted)))
+    }
+    guard let started = store.topDetail, started.isDictating else { return nil }
+    return started.dictationRecording
+  }
+
+  /// Finishes the keyboard-held dictation matching `recording` and inserts its words into the draft.
+  func finishDictationFromShortcut(recording: Int) {
+    if let child = store.subagentStack.last(where: { $0.isDictating && $0.dictationRecording == recording }) {
+      store.send(.subagentStack(.element(id: child.id, action: .dictationInsertTapped)))
+    } else if let detail = store.sessionDetail, detail.isDictating, detail.dictationRecording == recording {
+      store.send(.sessionDetail(.presented(.dictationInsertTapped)))
+    }
+  }
+
+  /// Discards the keyboard-held dictation matching `recording` without touching the draft.
+  func cancelDictationFromShortcut(recording: Int) {
+    if let child = store.subagentStack.last(where: { $0.isDictating && $0.dictationRecording == recording }) {
+      store.send(.subagentStack(.element(id: child.id, action: .micPressCancelled)))
+    } else if let detail = store.sessionDetail, detail.isDictating, detail.dictationRecording == recording {
+      store.send(.sessionDetail(.presented(.micPressCancelled)))
+    }
+  }
+
   /// The drawer's own spring (`Motion.release`, `SessionDrawerContainer`)
   /// is the one curve: no SwiftUI animation wraps the change.
   func setSessionDrawerPresented(_ presented: Bool) {

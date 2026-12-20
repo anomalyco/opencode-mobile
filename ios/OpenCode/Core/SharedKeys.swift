@@ -638,6 +638,13 @@ extension SharedKey where Self == AppStorageKey<Bool>.Default {
   }
 }
 
+extension SharedKey where Self == AppStorageKey<DictationShortcut>.Default {
+  /// Settings › Sessions › Dictation Key. Defaults to either Option key (`⌥`).
+  nonisolated static var dictationShortcut: Self {
+    Self[.appStorage("dictation-shortcut"), default: .default]
+  }
+}
+
 extension SharedKey where Self == AppStorageKey<Bool>.Default {
   /// The file viewer's Wrap Lines choice, kept across files and launches.
   /// Off by default.

@@ -238,6 +238,14 @@ extension TestIsolationGuard {
     sharedBoolProbe("Shared.touchProbe", key: .touchProbe, defaultsKey: "diagnostics-touch-probe"),
     sharedBoolProbe("Shared.returnKeySends", key: .returnKeySends, defaultsKey: "return-key-sends"),
     sharedProbe(
+      "Shared.dictationShortcut",
+      key: .dictationShortcut,
+      storageKind: .userDefaults(key: "dictation-shortcut"),
+      expected: "option",
+      initial: .default,
+      snapshot: \.rawValue
+    ),
+    sharedProbe(
       "Shared.newSessionStart",
       key: .newSessionStart,
       storageKind: .userDefaults(key: "new-session-start"),
