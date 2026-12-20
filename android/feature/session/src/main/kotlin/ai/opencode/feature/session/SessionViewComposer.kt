@@ -60,7 +60,6 @@ import ai.opencode.feature.voice.ComposerSurface as VoiceComposerSurface
 import ai.opencode.feature.voice.VoiceStoreOf
 import ai.opencode.feature.voice.hiddenUnderFloatingCall
 import ai.opencode.feature.voice.holdsClientToolCard
-import ai.opencode.server.model.AgentDisplayName
 import ai.opencode.server.model.OpenCodeGoal
 import ai.opencode.server.model.OpenCodeImageAttachment
 import ai.opencode.server.model.OpenCodeProject
@@ -478,8 +477,7 @@ internal data class ComposerSnapshot(
     val dockResponding: Boolean,
     val composerFocusRequest: Int,
     /** A subagent's session: it takes no prompts, so the composer reads what it's running. */
-    val isSubagent: Boolean = false,
-    val subagentAgentName: String? = null,
+    val subagent: SubagentStatus? = null,
 ) {
     val hasBackgroundWork: Boolean get() = backgroundAgents > 0 || backgroundShells > 0 || backgroundScripts > 0
 
@@ -536,8 +534,9 @@ internal data class ComposerSnapshot(
                 draftProject = state.draftProject,
                 dockResponding = dock != null && dock in state.respondingRequestIDs,
                 composerFocusRequest = state.composerFocusRequest,
-                isSubagent = state.isSubagentSession,
-                subagentAgentName = state.session?.agent?.let { AgentDisplayName.of(it) },
+                subagent = state.session?.takeIf { state.isSubagentSession }?.let {
+                    SubagentStatus(it.agent, it.busyMilliseconds, it.idleMilliseconds)
+                },
             )
         }
     }
@@ -803,9 +802,6 @@ internal class SessionComposerEnv(
 
     /** iOS `docksRequest`: answering a request, its panel grows out of the composer. */
     val docksRequest: Boolean get() = s.isAnsweringRequest
-
-    /** A subagent takes no prompts; a request it asks still docks and is answered in the composer. */
-    val showsSubagentBar: Boolean get() = s.isSubagent && !docksRequest
 
     /** iOS `showsVoiceControl`: Voice is set up and no call is running. */
     val showsVoiceControl: Boolean get() = s.isVoiceAvailable && !hasCall
@@ -1459,7 +1455,7 @@ private fun SessionComposerEnv.ComposerCapsule() {
     RequestPanelPresence()
     val showsRequestPanel = holdsRequestPanelRoom || lingersRequestPanel
     // With no panel, Composer Autocomplete's suggestions grow there instead.
-    val showsAutocomplete = !showsRequestPanel
+    val showsAutocomplete = !showsRequestPanel && s.subagent == null
     SideEffect { if (host.showsAutocomplete != showsAutocomplete) host.showsAutocomplete = showsAutocomplete }
     // Read where it's used (layout, or the panel's own scope), never here: the room under the
     // header changes on every frame of the keyboard's animation.
@@ -1492,6 +1488,18 @@ private fun SessionComposerEnv.ComposerCapsule() {
                 }
             },
     ) {
+        val subagent = s.subagent
+        if (subagent != null && !showsRequestPanel) {
+            SubagentComposerBar(
+                session = subagent,
+                isRunning = s.isRunning,
+                isPaused = host.connection != null,
+                modelLabel = s.modelShortName.ifEmpty { s.modelLabel },
+                onMainSession = onMainSession,
+                modifier = Modifier.hiddenUnderFloatingCall(host.floatingCallCovers),
+            )
+            return@Box
+        }
         // iOS `composerSurfacePanel`: the request's panel, else the suggestions, on the surface.
         val autocompleteHeight = rememberAutocompletePanelHeight(autocomplete)
         // Whole rows up to the header's bottom, else the status bar's, else the window's top.
@@ -1687,12 +1695,12 @@ private fun SessionComposerEnv.ComposerSurface(
                 // Under the Living Orb's card it hides, out of reach and out of TalkBack.
                 .hiddenUnderFloatingCall(host.floatingCallCovers)
                 // iOS `.onDrop(of: TranscriptComposerDrop.acceptedTypes, isTargeted:)`: anywhere on the composer.
-                .dragAndDropTarget(shouldStartDragAndDrop = { !showsSubagentBar }, target = dropTarget)
+                .dragAndDropTarget(shouldStartDragAndDrop = { true }, target = dropTarget)
                 .onGloballyPositioned {
                     view.surfaceBounds = it.boundsInRoot()
                     host.attachmentAnchors.composer = view.surfaceBounds
                 }
-                .then(if (showsSubagentBar) Modifier else Modifier.composerSwipes({ current }, density.density))
+                .composerSwipes({ current }, density.density)
                 .semantics { testTag = "session-composer" },
             panel = panel,
             panelExtent = panelExtent,
@@ -1701,18 +1709,7 @@ private fun SessionComposerEnv.ComposerSurface(
             controlsTakeTouches = composerPresentation.expanded,
             panelHidden = host.floatingCallCovers,
         ) {
-            Box(Modifier.fillMaxWidth()) {
-                if (showsSubagentBar) {
-                    SubagentComposerBar(
-                        isRunning = s.isRunning,
-                        agentName = s.subagentAgentName,
-                        modelLabel = s.modelShortName.ifEmpty { s.modelLabel },
-                        onMainSession = onMainSession,
-                    )
-                } else {
-                    Composer()
-                }
-            }
+            Box(Modifier.fillMaxWidth()) { Composer() }
         }
         // The drop highlight: decoration, taking no touches (iOS accent stroke, 2 pt, on swap).
         val dropAlpha by animateFloatAsState(
