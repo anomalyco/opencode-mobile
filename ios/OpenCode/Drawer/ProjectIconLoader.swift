@@ -99,7 +99,7 @@ actor ProjectIconLoader: CoalescedLoaderActor {
     notificationCenter: NotificationCenter = .default
   ) {
     self.fetch = fetch
-    self.cache = CoalescedDiskCache(directory: directory, memoryLimit: 128, now: now, notificationCenter: notificationCenter)
+    self.cache = CoalescedDiskCache(directory: directory, memoryLimit: 256, now: now, notificationCenter: notificationCenter)
     self.isConstrained = isConstrained
   }
 

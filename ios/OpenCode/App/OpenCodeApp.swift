@@ -51,6 +51,8 @@ struct OpenCodeApp: App {
       HomeSnapshotCache.startPrefetch()
       @Dependency(\.transcriptCachePersistence) var transcriptCache
       transcriptCache.prefetch()
+      @Dependency(\.composerPersistence) var composerPersistence
+      composerPersistence.prefetch()
     }
     if !isTesting {
       let device = ProblemReportDevice.current

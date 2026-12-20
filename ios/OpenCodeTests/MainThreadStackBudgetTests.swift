@@ -140,6 +140,7 @@ struct MainThreadStackBudgetTests {
       window.rootViewController = nil
       window.isHidden = true
       window.windowScene = nil
+      RunLoop.main.run(until: Date().addingTimeInterval(0.005))
     }
 
     let caretClosedBytes = StackHighWater.measure {

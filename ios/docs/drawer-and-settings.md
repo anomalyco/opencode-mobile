@@ -958,8 +958,10 @@ window and every path below is off there (`SceneWindows.isSupported`,
   `OpenURLEffect.activeScene`; links, the browser and Notification Settings open from the
   window that asked) and keyboard dismissal. In-App Notice and request-dock haptics,
   sounds (Sound Effects, [experiments.md](experiments.md#sound-effects-oc-588-d-142)) and
-  announcements play only in the window in use (`SceneWindow.isFront`). Untracked (iPhone),
-  every lookup is the old one.
+  announcements play only in the window in use (`SceneWindow.isFront`). Before any iPad
+  scene is touched or after the touched scene closes, `SceneWindow.fallbackIsFront`
+  prefers a foreground-active scene with a key window and otherwise picks the lowest
+  persistent identifier among active scenes (none if none are active). Untracked (iPhone), every lookup is the old one.
 - **Notification taps** go to the connected window showing that session, else the connected
   window in use on that server, else the store doing the app-wide work. A closed window’s
   kept state never gets one.

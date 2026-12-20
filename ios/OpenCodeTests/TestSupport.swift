@@ -152,3 +152,25 @@ nonisolated extension OpenCodeClient {
   }
 }
 
+#if DEBUG
+/// Serializes tests across suites that share the process-global `OnePickerPerfProbe`.
+nonisolated struct OnePickerPerfProbeExclusiveTrait: TestTrait, SuiteTrait, TestScoping, Sendable {
+  private static let gate = TestIsolationGuard.ScopeGate()
+
+  @concurrent
+  func provideScope(
+    for test: Testing.Test,
+    testCase: Testing.Test.Case?,
+    performing function: @concurrent @Sendable () async throws -> Void
+  ) async throws {
+    await Self.gate.acquire()
+    defer { Self.gate.release() }
+    try await function()
+  }
+}
+
+extension Trait where Self == OnePickerPerfProbeExclusiveTrait {
+  static var onePickerPerfProbeExclusive: Self { Self() }
+}
+#endif
+
