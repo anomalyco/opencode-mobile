@@ -508,7 +508,8 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
   /// - Pin changes outside an active drag animate via `Motion.layout` (or
   ///   `Motion.reduced` cross-dissolve under Reduce Motion).
   /// - Recents session reorders, inserts, and deletes animate the same way
-  ///   while the drawer is visible (and not on the opening reveal pass),
+  ///   while the drawer is visible, idle (not actively scrolling), and not on
+  ///   the opening reveal pass,
   ///   excluding initial empty-to-populated loads, pure pagination tail appends,
   ///   search query changes, ghost placeholder swaps, and non-session changes
   ///   (headers, footers, shortcut rows).
@@ -521,6 +522,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
     hasServerSwap: Bool = false,
     reducedMotion: Bool = false,
     pinDragActive: Bool = false,
+    isScrolling: Bool = false,
     windowAttached: Bool = true,
     animationsEnabled: Bool = true
   ) -> DrawerListTransition {
@@ -544,6 +546,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
           previous.search == next.search,
           !hadGhosts, !hasGhosts,
           !pinDragActive,
+          !isScrolling,
           windowAttached, animationsEnabled
     else {
       return .none
@@ -627,6 +630,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
       hasServerSwap: inputs.serverSwap != nil,
       reducedMotion: inputs.reducedMotion,
       pinDragActive: pinDrag.activeSessionID != nil || pinDrag.isDisplayLinkRunning,
+      isScrolling: collectionView.isTracking || collectionView.isDragging || collectionView.isDecelerating,
       windowAttached: view.window != nil,
       animationsEnabled: UIView.areAnimationsEnabled
     ) {

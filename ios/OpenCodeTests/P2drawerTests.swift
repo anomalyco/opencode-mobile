@@ -470,5 +470,64 @@ struct P2drawerTests {
     }
     #expect(weakProbe == nil)
   }
+
+  @MainActor
+  @Test func drawerListPerfProbeDefersWhileHiddenAndStartsWhenShown() {
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+    window.isHidden = false
+    let container = UIView(frame: window.bounds)
+    container.isHidden = true
+    let unrelated = UIView(frame: window.bounds)
+    window.addSubview(container)
+    window.addSubview(unrelated)
+    defer {
+      container.removeFromSuperview()
+      unrelated.removeFromSuperview()
+      window.isHidden = true
+    }
+
+    weak var weakProbe: DrawerListPerfProbe.ProbeView?
+    autoreleasepool {
+      let probe = DrawerListPerfProbe.ProbeView()
+      weakProbe = probe
+      container.addSubview(probe)
+      #expect(probe.isWaitingToShow)
+      #expect(!probe.isMeasuring)
+
+      NotificationCenter.default.post(name: DrawerListController.drawerWillShow, object: unrelated)
+      #expect(probe.isWaitingToShow)
+      #expect(!probe.isMeasuring)
+
+      container.isHidden = false
+      NotificationCenter.default.post(name: DrawerListController.drawerWillShow, object: container)
+      #expect(!probe.isWaitingToShow)
+      #expect(probe.isMeasuring)
+
+      probe.removeFromSuperview()
+      #expect(!probe.isMeasuring)
+    }
+    #expect(weakProbe == nil)
+
+    // Initially visible sidebar in a hidden window waits until the window becomes visible.
+    let hiddenWindow = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+    hiddenWindow.isHidden = true
+    defer { hiddenWindow.isHidden = true }
+    weak var weakSidebarProbe: DrawerListPerfProbe.ProbeView?
+    autoreleasepool {
+      let probe = DrawerListPerfProbe.ProbeView()
+      weakSidebarProbe = probe
+      hiddenWindow.addSubview(probe)
+      #expect(probe.isWaitingToShow)
+      #expect(!probe.isMeasuring)
+
+      hiddenWindow.isHidden = false
+      NotificationCenter.default.post(name: UIWindow.didBecomeVisibleNotification, object: hiddenWindow)
+      #expect(!probe.isWaitingToShow)
+      #expect(probe.isMeasuring)
+
+      probe.removeFromSuperview()
+    }
+    #expect(weakSidebarProbe == nil)
+  }
   #endif
 }

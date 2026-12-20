@@ -362,11 +362,12 @@ extension HomeFeature.State {
 
   private func archivedRows(_ listed: [OpenCodeSession]) -> [InboxSidebarRow] {
     let live = liveSessionIDs
+    let projectLookup = OpenCodeProject.Lookup(projects)
     var seen = Set<String>()
     return listed.compactMap { session in
       guard isVisibleArchivedSession(session, liveIDs: live),
             seen.insert(session.id).inserted else { return nil }
-      let resolved = OpenCodeProject.resolved(for: session, in: projects)
+      let resolved = projectLookup.resolved(for: session)
       let project = resolved.name
       return InboxSidebarRow(
         id: session.id,
