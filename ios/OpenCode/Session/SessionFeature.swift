@@ -578,7 +578,8 @@ struct SessionFeature {
     case binding(BindingAction<State>)
     case task
     case firstContentFrameRendered
-    case previewStateReplaced(State)
+    /// Indirect so a preview-only full-state swap does not pad every `Action` to `MemoryLayout<State>.size`.
+    indirect case previewStateReplaced(State)
     /// The Working line drew a run's Starting Up or finale for as long as it lasts.
     case workingRunElapsed(Int)
     case visibilityChanged(Bool)
