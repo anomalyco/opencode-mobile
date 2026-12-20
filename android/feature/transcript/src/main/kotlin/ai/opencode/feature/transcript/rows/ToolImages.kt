@@ -1,12 +1,17 @@
 package ai.opencode.feature.transcript.rows
 
+import ai.opencode.core.sharing.ExperimentalFeature
+import ai.opencode.core.sharing.experimental
+import ai.opencode.core.sharing.shared
 import ai.opencode.feature.media.AgentImageRowAnchor
 import ai.opencode.feature.media.CachedImage
+import ai.opencode.feature.media.MediaCarouselStrip
 import ai.opencode.feature.media.MediaReferenceResolver
 import ai.opencode.feature.transcript.user.ToolImageMosaicTile
 import ai.opencode.server.model.OpenCodeImageAttachment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
@@ -45,21 +50,30 @@ fun ToolImageMosaic(images: List<OpenCodeImageAttachment>, modifier: Modifier = 
     }
     val aspects = ToolImageMosaic.aspects(images, decoded.map { it?.let { image -> IntSize(image.width, image.height) } }, loadedAspects)
     AgentImageRowAnchor.Placement(row)
-    JustifiedImagesLayout(aspects, modifier.semantics { testTag = "tool-image-mosaic" }) {
-        images.forEachIndexed { index, attachment ->
-            key(attachment.id) {
-                ToolImageMosaicTile(
-                    attachment, decoded.getOrNull(index), index, images.size, onPreview,
-                    onLoad = { size ->
-                        val change = ToolImageMosaic.change(size, loadedAspects[attachment.id], aspects.getOrElse(index) { 1f })
-                        // A new shape marks the row revised first, so the list eases it, or lands
-                        // it with the offset compensated above the reader.
-                        if (change.revisesRow) row.revised()
-                        change.record?.let { loadedAspects[attachment.id] = it }
-                    },
-                )
-            }
+    val carouselStored by remember { shared(experimental(ExperimentalFeature.mediaCarousel)) }.flow.collectAsState()
+    val carousel = images.size > 1 && ExperimentalFeature.mediaCarousel.isActive(carouselStored)
+    val tile: @Composable (Int) -> Unit = { index ->
+        val attachment = images[index]
+        key(attachment.id) {
+            ToolImageMosaicTile(
+                attachment, decoded.getOrNull(index), index, images.size, onPreview,
+                onLoad = { size ->
+                    val change = ToolImageMosaic.change(size, loadedAspects[attachment.id], aspects.getOrElse(index) { 1f })
+                    // A new shape marks the row revised first, so the list eases it, or lands
+                    // it with the offset compensated above the reader.
+                    if (change.revisesRow && !carousel) row.revised()
+                    change.record?.let { loadedAspects[attachment.id] = it }
+                },
+                fillsCard = carousel,
+            )
         }
+    }
+    if (carousel) {
+        MediaCarouselStrip(aspects, images.map { it.id }, modifier.semantics { testTag = "tool-image-mosaic" }) { index -> tile(index) }
+        return
+    }
+    JustifiedImagesLayout(aspects, modifier.semantics { testTag = "tool-image-mosaic" }) {
+        for (index in images.indices) tile(index)
     }
 }
 
