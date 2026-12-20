@@ -167,7 +167,8 @@ internal fun HomeKeyboardShortcuts(store: StoreOf<HomeFeature.State, HomeFeature
             }
 
             override fun onKeyEvent(event: KeyEvent): Boolean {
-                if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount != 0 || !event.isCtrlPressed || event.isMetaPressed) return false
+                if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount != 0) return false
+                if (event.isCtrlPressed == event.isMetaPressed) return false
                 val snapshot = snapshot()
                 val code = event.keyCode
                 if (code in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 && !event.isShiftPressed && !event.isAltPressed) {
