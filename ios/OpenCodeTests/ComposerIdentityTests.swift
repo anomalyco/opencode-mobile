@@ -117,6 +117,9 @@ struct TestWindowHost<Content: View> {
   }
 
   func close() {
+    window.rootViewController = nil
     window.isHidden = true
+    window.windowScene = nil
+    RunLoop.main.run(until: Date().addingTimeInterval(0.005))
   }
 }

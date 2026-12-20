@@ -146,7 +146,10 @@ final class TranscriptScrollTrace {
     guard displayLink == nil, let scrollView else { return }
     lastOffset = scrollView.contentOffset.y
     lastSize = scrollView.contentSize.height
-    displayLink = DisplayLinkTarget.link { [weak self] link in self?.tick(link) }
+    displayLink = DisplayLinkTarget.link { [weak self] link in
+      guard let self else { link.invalidate(); return }
+      self.tick(link)
+    }
 #if DEBUG
     NSLog("[ScrollTrace] started")
 #endif

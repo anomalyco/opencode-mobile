@@ -40,7 +40,6 @@
     <string name="drawer_mark_as_unread">Označit jako nepřečtené</string>
     <string name="drawer_mute">Ztlumit</string>
     <string name="drawer_unmute">Zrušit ztlumení</string>
-    <string name="drawer_hide">Skrýt</string>
     <string name="drawer_unhide">Zobrazit</string>
     <string name="drawer_move_up">Posunout nahoru</string>
     <string name="drawer_move_down">Posunout dolů</string>

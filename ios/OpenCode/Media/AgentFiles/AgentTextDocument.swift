@@ -37,8 +37,6 @@ nonisolated struct AgentTextDocument: Equatable, Sendable {
   /// Maximum bytes per paragraph so TextKit 2 never lays out a multi-megabyte single line.
   static let maxParagraphBytes = 4_096
   static let jsonExtensions: Set<String> = ["json", "jsonc", "jsonl"]
-  /// Prose, not code: keyword colouring would mark ordinary words.
-  static let proseExtensions: Set<String> = ["md", "markdown", "mdx", "txt", "log", "csv", "tsv", "rtf"]
   static let markdownExtensions: Set<String> = ["md", "markdown", "mdx"]
 
   static var codeUIFont: UIFont {
@@ -74,9 +72,10 @@ nonisolated struct AgentTextDocument: Equatable, Sendable {
     if formatted.utf8.count <= Self.maxNumberedBytes,
        scan.lineCount <= Self.maxNumberedLines,
        scan.longestLineBytes <= Self.maxNumberedLineBytes {
-      let highlighted = !Self.proseExtensions.contains(language)
-        ? SyntaxHighlighter.highlight(formatted, language: language.isEmpty ? nil : language)
-        : AttributedString(formatted)
+      let hint = language.isEmpty ? nil : language
+      let highlighted = SyntaxHighlighter.isPlainText(language: hint)
+        ? AttributedString(formatted)
+        : SyntaxHighlighter.highlight(formatted, language: hint)
       self.lines = Self.lines(of: highlighted)
       self.text = ""
       self.focusUTF16Range = nil
@@ -94,7 +93,7 @@ nonisolated struct AgentTextDocument: Equatable, Sendable {
         return NSRange(location: prefix.utf16.count, length: target.utf16.count)
       }
       self.focusUTF16Range = focusRange
-      let needsHighlighting = !Self.proseExtensions.contains(language)
+      let needsHighlighting = !SyntaxHighlighter.isPlainText(language: language.isEmpty ? nil : language)
       if needsHighlighting || focusRange != nil {
         let attributed = NSMutableAttributedString(
           string: formatted,

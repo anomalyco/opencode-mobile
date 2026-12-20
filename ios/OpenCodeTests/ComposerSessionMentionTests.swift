@@ -408,6 +408,7 @@ extension ComposerPersistenceTests {
       $0.promptOutbox = PromptOutbox()
       $0.undeliveredPrompts = UndeliveredPrompts()
       $0.sessionNotifications.callbackURL = { _ in nil }
+      $0.openCodeClient.holdBackgroundWorkReads()
       $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in await firstGate.wait() }
       $0.openCodeClient.waitForIdle = OpenCodeClient.idleNotUnderTest
     }
@@ -425,7 +426,7 @@ extension ComposerPersistenceTests {
 
     firstGate.open()
     await firstStore.receive(\.promptAdmitted)
-    await firstStore.finish()
+    await firstStore.skipInFlightEffects()
     try frozenSnapshotData.write(to: stateFileURL, options: .atomic)
 
     // Relaunch: the resumed send carries the same token.
@@ -447,6 +448,7 @@ extension ComposerPersistenceTests {
       $0.promptOutbox = PromptOutbox()
       $0.undeliveredPrompts = UndeliveredPrompts()
       $0.sessionNotifications.callbackURL = { _ in nil }
+      $0.openCodeClient.holdBackgroundWorkReads()
       $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in
         throw OpenCodeClientError(message: "Missing", statusCode: 404)
       }
@@ -460,7 +462,7 @@ extension ComposerPersistenceTests {
 
     await secondStore.send(.task)
     await secondStore.receive(\.promptAdmitted)
-    await secondStore.finish()
+    await secondStore.skipInFlightEffects()
 
     #expect(relaunchedTexts.value == [sentText])
     #expect(secondStore.state.items.contains(.userText(id: firstID, text: sentText)))

@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Ցույց տալ նախադիտումը</string>
     <string name="media_file_show_source_description">Ցույց տալ սկզբնաղբյուրը</string>
+    <string name="media_file_markdown_too_large">Ցուցադրվում է սկզբնաղբյուրը — այս ֆայլը չափազանց մեծ կամ բարդ է նախադիտելու համար</string>
     <string name="media_file_unwrap_lines_description">Չտողադարձել</string>
     <string name="media_file_wrap_lines_description">Տողադարձել</string>
     <string name="media_file_start_pip_description">Միացնել «պատկեր՝ պատկերի մեջ» ռեժիմը</string>

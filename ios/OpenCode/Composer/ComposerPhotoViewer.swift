@@ -133,7 +133,7 @@ enum ComposerPhotoViewer {
       CGSize(width: $0.size.width * $0.scale, height: $0.size.height * $0.scale)
     }) else { return nil }
     let format = attachment.mime.split(separator: "/").last.map { $0.uppercased() } ?? "Image"
-    let size = ByteCountFormatter.string(fromByteCount: attachment.byteCount ?? Int64(attachment.data.count), countStyle: .file)
+    let size = ByteCountFormatter.string(fromByteCount: attachment.byteCount ?? Int64(data?.count ?? 0), countStyle: .file)
     return "\(format) · \(Int(pixels.width)) × \(Int(pixels.height)) · \(size)"
   }
 

@@ -144,6 +144,62 @@
         <item quantity="other">U përdorën %1$d mjete</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Skripti</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">U thirr</string>
+    <string name="transcript_tool_view_script">Shiko kodin</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d thirrje</item>
+        <item quantity="other">%1$d thirrje</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">Redaktoi</string>
+    <string name="transcript_activity_ran">Ekzekutoi</string>
+    <string name="transcript_activity_used">Përdori</string>
+    <string name="transcript_activity_explored">Eksploroi</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d skedar</item>
+        <item quantity="other">%1$d skedarë</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d lexim</item>
+        <item quantity="other">%1$d lexime</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d kërkim</item>
+        <item quantity="other">%1$d kërkime</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d kërkim në ueb</item>
+        <item quantity="other">%1$d kërkime në ueb</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d faqe</item>
+        <item quantity="other">%1$d faqe</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d shkathtësi</item>
+        <item quantity="other">%1$d shkathtësi</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d komandë</item>
+        <item quantity="other">%1$d komanda</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d thirrje modeli</item>
+        <item quantity="other">%1$d thirrje modeli</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d nënagjent</item>
+        <item quantity="other">%1$d nënagjentë</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d skedar i redaktuar</item>
+        <item quantity="other">%1$d skedarë të redaktuar</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Pyetje</string>
     <string name="transcript_question_no_answer">Pa përgjigje</string>

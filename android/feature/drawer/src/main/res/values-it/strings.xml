@@ -39,7 +39,6 @@
     <string name="drawer_mark_as_unread">Segna come da leggere</string>
     <string name="drawer_mute">Silenzia</string>
     <string name="drawer_unmute">Riattiva notifiche</string>
-    <string name="drawer_hide">Nascondi</string>
     <string name="drawer_unhide">Mostra</string>
     <string name="drawer_move_up">Sposta su</string>
     <string name="drawer_move_down">Sposta giù</string>

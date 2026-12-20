@@ -68,9 +68,11 @@ struct DrawerSpacingTests {
     #expect(DrawerRowEmphasis(selected: false, muted: false, indicator: .running) == .active)
     #expect(DrawerRowEmphasis(selected: false, muted: false, indicator: .none) == .read)
     guard !TuningStore.shared.isEnabled else { return }
-    #expect(DrawerRowEmphasis.selected.weight == .semibold)
-    #expect(DrawerRowEmphasis.active.weight == .medium)
-    #expect(DrawerRowEmphasis.read.weight == .regular)
+    let unread = DrawerTunables.unreadWeight.value
+    let read = DrawerTunables.readWeight.value
+    #expect(DrawerRowEmphasis.selected.weight(unread: unread, read: read) == .semibold)
+    #expect(DrawerRowEmphasis.active.weight(unread: unread, read: read) == .medium)
+    #expect(DrawerRowEmphasis.read.weight(unread: unread, read: read) == .regular)
     #expect(DrawerRowEmphasis.read.opacity(increasedContrast: false) == 0.86)
     // Increase Contrast keeps read rows at full strength.
     #expect(DrawerRowEmphasis.read.opacity(increasedContrast: true) == 1)

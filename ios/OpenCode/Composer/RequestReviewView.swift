@@ -22,6 +22,7 @@ struct RequestReviewView: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 16) {
           if let form {
+            if let message = form.message { Text(verbatim: message) }
             ForEach(fields) { field in formField(field, form: form) }
             if let origin = RequestDockAnswer.origin(for: form, currentSessionID: store.session?.id, familySessions: store.familySessions) {
               Text("Requested by \(origin)")

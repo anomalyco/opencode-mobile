@@ -104,7 +104,12 @@ extension SessionFeature {
   func reconcilePersistedSession(from old: PersistedSessionWatch, in state: inout State) -> Effect<Action> {
     let current = state.persistedSessionWatch
     guard current.readsOnView, let sessionID = current.sessionID,
-          old.serverID == current.serverID, old.sessionID == sessionID else { return .none }
+          old.serverID == current.serverID else { return .none }
+    if old.sessionID == nil {
+      guard current.update.pendingModel != nil || current.update.requests?.isEmpty == false else { return .none }
+    } else if old.sessionID != sessionID {
+      return .none
+    }
     composerPersistence.scheduleSessionState(current.serverID, sessionID, current.update)
     return .none
   }

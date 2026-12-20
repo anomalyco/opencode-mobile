@@ -221,7 +221,12 @@ if [[ $unit == 1 ]]; then
   fi
   # Serial, as remote workers' wrappers run it: in parallel the timing and
   # window tests interleave on the main actor and dozens fail.
+  unit_log="$out/unit-$$.log"
+  if [[ -n ${LEASE_OUT:-} && -d $LEASE_OUT ]]; then
+    print -r -- "$unit_log" >> "$LEASE_OUT/.progress-logs"
+  fi
   xcodebuild test "${xcb[@]}" -scheme OpenCode -testPlan Unit -skip-testing:OpenCodeUITests -parallel-testing-enabled NO -resultBundlePath "$out/unit-$$.xcresult" 2>&1 \
+    | tee "$unit_log" \
     | grep --line-buffered -E "error:|failed|Test run with|\*\* TEST" | grep --line-buffered -v "^$"
   rc=${pipestatus[1]}; (( rc )) && status_all=$rc
   print "test-tier: unit exit $rc"  # scripts/quarantine.py: unit failures always block

@@ -384,10 +384,10 @@ struct TraceUploadsFeature {
       let text: String
       var files: [OpenCodeFileReference] = []
       if snapshot.deliveredToSession {
-        guard ok else { return }
-        text = ProblemReportBuilder.sessionTraceFollowUp(bundle.report, traceURL: await uploader.traceURL(snapshot.id))
+        guard ok, let traceURL = await uploader.traceURL(snapshot.id) else { return }
+        text = ProblemReportBuilder.sessionTraceFollowUp(bundle.report, traceURL: traceURL)
       } else {
-        let traceURL = ok ? await uploader.traceURL(snapshot.id) : nil
+        let traceURL: URL? = ok ? await uploader.traceURL(snapshot.id) : nil
         // The full report goes as a file, through the composer's upload, so
         // the agent reads it with its tools; inline when the server can't.
         let attached = attaches ? await Self.uploadAttachment(bundle, to: destination, client: openCodeClient) : .failed
@@ -501,7 +501,7 @@ nonisolated struct TraceUploader: Sendable {
   var isEnabled: @Sendable () -> Bool
   var upload: @Sendable (ProblemReportBundle) async -> Bool
   /// The uploaded trace's page (owner key included: never log it).
-  var traceURL: @Sendable (UUID) async -> URL = { id in DeveloperMode.base.appending(path: "t/\(id.uuidString)") }
+  var traceURL: @Sendable (UUID) async -> URL? = { id in DeveloperMode.base.appending(path: "t/\(id.uuidString)") }
 }
 
 nonisolated extension TraceUploader: DependencyKey {

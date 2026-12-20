@@ -46,6 +46,32 @@ struct DrawerListTransitionTests {
     #expect(reduced == .reducedCrossDissolve)
   }
 
+  @Test func recentsAndPinnedReordersWhileScrollingSkipAnimation() {
+    let beforeRecents = structure(recents: [.header(.recents), .session("a"), .session("b")])
+    let afterRecents = structure(recents: [.header(.recents), .session("b"), .session("a")])
+    #expect(
+      DrawerListController.transition(
+        previous: beforeRecents,
+        next: afterRecents,
+        hasApplied: true,
+        isDrawerVisible: true,
+        isScrolling: true
+      ) == .none
+    )
+
+    let beforePins = structure(pinned: [.header(.pinned), .session("p1"), .session("p2")])
+    let afterPins = structure(pinned: [.header(.pinned), .session("p2"), .session("p1")])
+    #expect(
+      DrawerListController.transition(
+        previous: beforePins,
+        next: afterPins,
+        hasApplied: true,
+        isDrawerVisible: true,
+        isScrolling: true
+      ) == .none
+    )
+  }
+
   @Test func recentsInsertAtTopWhileOpenAnimatesEvenWithLoadingFooter() {
     let before = structure(
       recents: [.header(.recents), .session("a"), .session("b"), .footer],

@@ -38,7 +38,6 @@
     <string name="drawer_mark_as_unread">Markeren als ongelezen</string>
     <string name="drawer_mute">Dempen</string>
     <string name="drawer_unmute">Dempen opheffen</string>
-    <string name="drawer_hide">Verbergen</string>
     <string name="drawer_unhide">Zichtbaar maken</string>
     <string name="drawer_move_up">Omhoog verplaatsen</string>
     <string name="drawer_move_down">Omlaag verplaatsen</string>

@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import Foundation
+import JavaScriptCore
 import Testing
 import UIKit
 import WebKit
@@ -741,5 +742,191 @@ struct BrowserPeekEndTests {
 
     current.browser.close()
     #expect(current.browserReplyStatus == nil)
+  }
+}
+
+@MainActor
+struct BrowserReaderTests {
+  @Test func awaitWithTimeoutResolvesAndIgnoresLateCallbacks() async {
+    let sync = await BrowserWebViews.awaitWithTimeout(timeout: .seconds(5)) { (finish: @escaping @MainActor @Sendable (String?) -> Void) in
+      finish("immediate")
+      finish("duplicate")
+    }
+    #expect(sync == "immediate")
+
+    let captured = LockIsolated<(@MainActor @Sendable (String?) -> Void)?>(nil)
+    let resolved = await BrowserWebViews.awaitWithTimeout(timeout: .seconds(5)) { (finish: @escaping @MainActor @Sendable (String?) -> Void) in
+      captured.setValue(finish)
+      Task { @MainActor in finish("ok") }
+    }
+    #expect(resolved == "ok")
+    captured.value?("late")
+  }
+
+  @Test func awaitWithTimeoutReturnsNilOnTimeoutAndIgnoresLateCallback() async {
+    let captured = LockIsolated<(@MainActor @Sendable (String?) -> Void)?>(nil)
+    let result = await BrowserWebViews.awaitWithTimeout(timeout: .milliseconds(20)) { (finish: @escaping @MainActor @Sendable (String?) -> Void) in
+      captured.setValue(finish)
+    }
+    #expect(result == nil)
+    captured.value?("late")
+  }
+
+  @Test func awaitWithTimeoutReturnsNilOnCancellationAndIgnoresLateCallback() async {
+    let (started, startedCont) = AsyncStream.makeStream(of: Void.self)
+    let captured = LockIsolated<(@MainActor @Sendable (String?) -> Void)?>(nil)
+    let task = Task { @MainActor in
+      await BrowserWebViews.awaitWithTimeout(timeout: .seconds(60)) { (finish: @escaping @MainActor @Sendable (String?) -> Void) in
+        captured.setValue(finish)
+        startedCont.yield()
+      }
+    }
+    var iterator = started.makeAsyncIterator()
+    _ = await iterator.next()
+    task.cancel()
+    #expect(await task.value == nil)
+    captured.value?("late")
+
+    let didStart = LockIsolated(false)
+    let preCancelled = Task { @MainActor in
+      withUnsafeCurrentTask { $0?.cancel() }
+      return await BrowserWebViews.awaitWithTimeout(timeout: .seconds(60)) { (_: @escaping @MainActor @Sendable (String?) -> Void) in
+        didStart.setValue(true)
+      }
+    }
+    #expect(await preCancelled.value == nil)
+    #expect(!didStart.value)
+  }
+
+  private func runReaderScript(
+    title: String,
+    selection: String,
+    nodes: [String],
+    href: String = "https://example.com/page"
+  ) throws -> [String: Any] {
+    let context = try #require(JSContext())
+    let harness = """
+    (function(body, limit, titleLimit, selectionLimit, title, selection, nodes, href) {
+      const NodeFilter = { SHOW_TEXT: 4, FILTER_ACCEPT: 1, FILTER_REJECT: 2 };
+      const textNodes = nodes.map((text, index) => ({
+        textContent: text,
+        parentElement: {
+          closest(sel) { return sel.includes('input') ? null : 'p' + index; },
+          matches() { return false; }
+        }
+      }));
+      const win = {
+        innerHeight: 800,
+        scrollY: 0,
+        getSelection() {
+          if (!selection) return null;
+          return {
+            rangeCount: 1,
+            isCollapsed: false,
+            anchorNode: { nodeType: 1, closest() { return null; } },
+            toString() { return selection; }
+          };
+        }
+      };
+      const doc = {
+        title,
+        body: {},
+        documentElement: { scrollHeight: 1600 },
+        activeElement: null,
+        createTreeWalker(_root, _what, filter) {
+          let i = -1;
+          return {
+            currentNode: null,
+            nextNode() {
+              while (++i < textNodes.length) {
+                if (filter.acceptNode(textNodes[i]) === NodeFilter.FILTER_ACCEPT) {
+                  this.currentNode = textNodes[i];
+                  return true;
+                }
+              }
+              return false;
+            }
+          };
+        },
+        createRange() {
+          return {
+            selectNodeContents() {},
+            getBoundingClientRect() { return { width: 100, height: 20, top: 0, bottom: 20 }; }
+          };
+        }
+      };
+      const getComputedStyle = () => ({ visibility: 'visible', display: 'block', opacity: '1' });
+      const fn = new Function('limit', 'titleLimit', 'selectionLimit', 'window', 'document', 'location', 'NodeFilter', 'getComputedStyle', body);
+      return fn(limit, titleLimit, selectionLimit, win, doc, { href }, NodeFilter, getComputedStyle);
+    })
+    """
+    let runner = try #require(context.evaluateScript(harness))
+    #expect(context.exception == nil)
+    let value = runner.call(withArguments: [
+      BrowserWebViews.readerScript,
+      OpenCodePageContext.visibleTextLimit,
+      OpenCodePageContext.titleLimit,
+      OpenCodePageContext.selectionLimit,
+      title,
+      selection,
+      nodes,
+      href,
+    ])
+    #expect(context.exception == nil, "\(context.exception?.toString() ?? "")")
+    return try #require(value?.toDictionary() as? [String: Any])
+  }
+
+  private func hasLoneSurrogate(_ text: String) -> Bool {
+    let units = Array(text.utf16)
+    var i = 0
+    while i < units.count {
+      let c = units[i]
+      if (0xD800...0xDBFF).contains(c) {
+        guard i + 1 < units.count, (0xDC00...0xDFFF).contains(units[i + 1]) else { return true }
+        i += 2
+      } else if (0xDC00...0xDFFF).contains(c) {
+        return true
+      } else {
+        i += 1
+      }
+    }
+    return false
+  }
+
+  @Test func readerScriptCapsOversizedTitleSelectionAndTextNodes() throws {
+    let maxTitle = OpenCodePageContext.titleLimit * 2
+    let maxSelection = OpenCodePageContext.selectionLimit * 2
+    let maxVisible = OpenCodePageContext.visibleTextLimit * 2
+
+    let huge = try runReaderScript(
+      title: "   " + String(repeating: "T", count: 50_000) + "   ",
+      selection: String(repeating: "S", count: 50_000),
+      nodes: [String(repeating: "V", count: 200_000)],
+      href: "https://example.com/" + String(repeating: "u", count: 10_000)
+    )
+    #expect((huge["title"] as? String)?.utf16.count == maxTitle)
+    #expect((huge["selection"] as? String)?.utf16.count == maxSelection)
+    #expect((huge["visible"] as? String)?.utf16.count == maxVisible)
+    #expect(huge["url"] as? String == "")
+
+    let boundary = try runReaderScript(
+      title: String(repeating: "a", count: maxTitle - 1) + "😀b",
+      selection: String(repeating: "c", count: maxSelection - 1) + "😀d",
+      nodes: [String(repeating: "e", count: maxVisible - 1) + "😀f"]
+    )
+    let title = try #require(boundary["title"] as? String)
+    let selection = try #require(boundary["selection"] as? String)
+    let visible = try #require(boundary["visible"] as? String)
+    #expect(title.utf16.count == maxTitle - 1 && !hasLoneSurrogate(title))
+    #expect(selection.utf16.count == maxSelection - 1 && !hasLoneSurrogate(selection))
+    #expect(visible.utf16.count == maxVisible - 1 && !hasLoneSurrogate(visible))
+    #expect(boundary["url"] as? String == "https://example.com/page")
+
+    let multiNode = try runReaderScript(
+      title: "ok",
+      selection: "",
+      nodes: [String(repeating: "x", count: 5_000), String(repeating: "y", count: 5_000)]
+    )
+    #expect(((multiNode["visible"] as? String)?.utf16.count ?? Int.max) <= maxVisible)
   }
 }

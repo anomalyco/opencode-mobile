@@ -157,15 +157,67 @@ struct AgentMarkdownPreviewTests {
     #expect(strips.flatMap { $0.map(\.path) } == paths)
   }
 
+  @Test func unwrappedLongParagraphsAndCodeSpanPipesRenderInPreview() async throws {
+    // A 5.5 KiB unwrapped Markdown paragraph (over AgentTextDocument.maxParagraphBytes
+    // but well within FilePreviewBudget.maxBlockBytes) renders in Preview.
+    let longParagraph = String(
+      repeating: "Review [audit report](audit/report.md) and `check --strict` carefully. ",
+      count: 85
+    )
+    #expect(longParagraph.utf8.count > AgentTextDocument.maxParagraphBytes)
+    #expect(longParagraph.utf8.count < OpenCodeMarkdownBlock.FilePreviewBudget.maxBlockBytes)
+
+    // Inline regexes and fenced code pipelines with 32+ pipes do not trip the
+    // table column cap because pipes inside closed backtick spans and fences are code.
+    let regexAlternation = (1...36).map { "mod\($0)" }.joined(separator: "|")
+    let fencedPipes = (1...40).map { "stage_\($0)" }.joined(separator: " | ")
+    let source = """
+    # Launch Checklist
+
+    \(longParagraph)
+
+    - Denylist: `^std\\.(\(regexAlternation))\\.` and `(\(regexAlternation))`
+
+    ```sh
+    \(fencedPipes)
+    ```
+    """
+    let content = try await load(source, as: AgentFileReference(path: "checklist.md"))
+    guard case let .markdown(document, fallbackSource) = content else {
+      Issue.record("Expected Markdown preview for unwrapped prose and code-span pipes")
+      return
+    }
+    #expect(document.blocks.count >= 4)
+    #expect(document.tables.isEmpty)
+    #expect(fallbackSource.usesLazyTextView)
+
+    // A 32-column GFM table with outer pipes (33 pipe characters) fits within maxTableColumns.
+    let header32 = "| " + (1...32).map { "c\($0)" }.joined(separator: " | ") + " |"
+    let sep32 = "| " + (1...32).map { _ in "---" }.joined(separator: " | ") + " |"
+    let row32 = "| " + (1...32).map { "v\($0)" }.joined(separator: " | ") + " |"
+    let table32 = try #require(AgentMarkdownDocument(source: "\(header32)\n\(sep32)\n\(row32)"))
+    #expect(table32.tables[0]?.header.count == 32)
+  }
+
   @Test func complexFilesFallBackToCompleteSource() async throws {
     let paragraph = String(repeating: String(repeating: "x", count: 512) + "\n", count: 40)
     let denseRow = String(repeating: "a|", count: 16) + "\n"
     let wide = String(repeating: "| x ", count: 80)
+    let wide33 = (1...33).map { "c\($0)" }.joined(separator: " | ")
+    let raggedWide = "| " + String(repeating: "a | ", count: 40)
     for body in [
       paragraph, "```swift\n\(paragraph)```", String(repeating: "> \(paragraph.prefix(512))\n", count: 40),
       "A|B\n---|---\n" + String(repeating: "a|b\n", count: 5_000),
       denseRow + denseRow.replacingOccurrences(of: "a", with: "---") + String(repeating: denseRow, count: 900),
       wide + "\n" + wide.replacingOccurrences(of: "x", with: "---"),
+      "| " + wide33 + " |\n| " + (1...33).map { _ in "---" }.joined(separator: " | ") + " |",
+      wide33 + "\n" + (1...33).map { _ in "---" }.joined(separator: " | "),
+      // Combining accent / U+1FEF / escaped backtick / inline-math backtick cannot bypass table row caps.
+      "```\u{301}\n" + wide + "\n" + wide.replacingOccurrences(of: "x", with: "---"),
+      "\u{1FEF}\u{1FEF}\u{1FEF}\n```\n" + wide + "\n" + wide.replacingOccurrences(of: "x", with: "---"),
+      "A | B\n--- | ---\n\\` " + raggedWide + "`",
+      "A | B\n--- | ---\n$x`$ " + raggedWide + "`",
+      String(repeating: String(repeating: "\u{1FEF}", count: 200) + "\n", count: 62),
     ] {
       let source = body + "\n\nEnd"
       let content = try await load(source, as: AgentFileReference(path: "dense.md", line: 2))
@@ -173,6 +225,15 @@ struct AgentMarkdownPreviewTests {
       #expect(document.focusLine == 2)
       #expect(document.lines.map { String($0.characters) }.joined(separator: "\n") == source)
     }
+
+    let oversizedLine = String(repeating: "x", count: OpenCodeMarkdownBlock.FilePreviewBudget.maxBlockBytes + 1) + "\nEnd"
+    let oversizedContent = try await load(oversizedLine, as: AgentFileReference(path: "dense.md", line: 2))
+    guard case let .text(oversizedDoc) = oversizedContent else {
+      Issue.record("Expected Source fallback for >16 KiB single line")
+      return
+    }
+    #expect(oversizedDoc.focusLine == 2)
+    #expect(oversizedDoc.usesLazyTextView)
   }
 
   /// Sample this operation, since the process high-water mark also includes

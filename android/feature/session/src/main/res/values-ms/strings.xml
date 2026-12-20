@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Buka foto dalam skrin penuh</string>
     <string name="session_attachment_image_description">Lampiran imej %1$d</string>
     <string name="session_attachment_video_description">Lampiran video %1$d</string>
+    <string name="session_attachment_video_file_description">Lampiran video %1$s</string>
+    <string name="session_attachment_open_video_label">Mainkan video dalam skrin penuh</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Jawapan sendiri</string>
     <string name="session_answer_own_type_label">Taip atau imlakkan jawapan sendiri</string>
@@ -136,6 +138,7 @@
     <string name="session_message_placeholder">Mesej</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Kembali ke sesi utama</string>
+    <string name="session_subagent_main_session">Sesi utama</string>
     <string name="session_header_open_from_catch_up_label">Buka sesi dan keluar daripada ikuti perkembangan</string>
     <string name="session_header_show_details_label">Tunjukkan butiran sesi</string>
     <string name="session_header_idle_description">Melahu</string>
@@ -164,9 +167,8 @@
     <string name="session_shell_load_earlier">Muatkan yang terdahulu</string>
     <string name="session_shell_output_unavailable_title">Output tidak tersedia</string>
     <string name="session_shell_output_unavailable_message">Pelayan tidak lagi menyimpan output shell ini.</string>
-    <string name="session_shell_no_output_yet_title">Belum ada output</string>
     <string name="session_shell_no_output_title">Tiada output</string>
-    <string name="session_shell_no_output_yet_message">Output muncul di sini apabila arahan menghasilkannya.</string>
+    <string name="session_shell_waiting_for_output">Menunggu output…</string>
     <string name="session_shell_status_stopping">Menghentikan…</string>
     <string name="session_shell_status_unavailable">Tidak tersedia</string>
     <string name="session_shell_status_interrupted">Terganggu</string>

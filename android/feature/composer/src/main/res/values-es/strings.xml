@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Ajustar líneas</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">No volverá a preguntar por</string>
     <string name="composer_request_always_allow">Permitir siempre</string>
 
     <!-- Queued messages -->
@@ -82,7 +81,6 @@
     <string name="composer_request_summary_hide_action">Ocultar los detalles</string>
     <string name="composer_request_summary_show_command_action">Mostrar el comando completo</string>
     <string name="composer_request_summary_show_details_action">Mostrar todos los detalles</string>
-    <string name="composer_request_show_scope_action">Mostrar por qué no volverá a preguntar</string>
     <string name="composer_request_allow_once">Permitir una vez</string>
     <string name="composer_request_sending_description">Enviando</string>
 

@@ -39,7 +39,6 @@
     <string name="drawer_mark_as_unread">Marcar como não lida</string>
     <string name="drawer_mute">Silenciar</string>
     <string name="drawer_unmute">Reativar notificações</string>
-    <string name="drawer_hide">Esconder</string>
     <string name="drawer_unhide">Mostrar</string>
     <string name="drawer_move_up">Mover para cima</string>
     <string name="drawer_move_down">Mover para baixo</string>

@@ -140,6 +140,51 @@
         <item quantity="other">Đã dùng %1$d công cụ</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Script</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Đã gọi</string>
+    <string name="transcript_tool_view_script">Xem mã</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="other">%1$d lần gọi</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">Đã sửa</string>
+    <string name="transcript_activity_ran">Đã chạy</string>
+    <string name="transcript_activity_used">Đã dùng</string>
+    <string name="transcript_activity_explored">Đã khám phá</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="other">%1$d tệp</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="other">%1$d lần đọc</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="other">%1$d lần tìm kiếm</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="other">%1$d lần tìm kiếm web</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="other">%1$d trang</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="other">%1$d kỹ năng</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="other">%1$d lệnh</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="other">%1$d lần gọi mô hình</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="other">%1$d tác nhân phụ</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="other">%1$d tệp đã sửa</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Câu hỏi</string>
     <string name="transcript_question_no_answer">Không có câu trả lời</string>

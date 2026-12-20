@@ -409,6 +409,7 @@ struct ResonanceCommandButton: View {
   private let onCopy: () -> Void
 
   @State private var copied = false
+  @State private var copyGeneration = 0
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   init(command: String, palette: ResonancePalette, onCopy: @escaping () -> Void) {
@@ -421,10 +422,7 @@ struct ResonanceCommandButton: View {
     Button {
       onCopy()
       withAnimation(ResonanceTunables.thumb.animation(reduceMotion: reduceMotion)) { copied = true }
-      Task {
-        try? await Task.sleep(for: .seconds(ResonanceTunables.copiedHold.value)) // motion-allow: sleep-visual-timer -- the Copied check's dwell
-        withAnimation(ResonanceTunables.thumb.animation(reduceMotion: reduceMotion)) { copied = false }
-      }
+      copyGeneration &+= 1
     } label: {
       HStack(spacing: 8) {
         Text("$")
@@ -461,6 +459,15 @@ struct ResonanceCommandButton: View {
     .openCodePressStyle()
     .accessibilityLabel("Copy \(command)")
     .accessibilityValue(copied ? "Copied" : "")
+    .task(id: copyGeneration) {
+      guard copied else { return }
+      do {
+        try await Task.sleep(for: .seconds(ResonanceTunables.copiedHold.value)) // motion-allow: sleep-visual-timer -- the Copied check's dwell
+      } catch {
+        return
+      }
+      withAnimation(ResonanceTunables.thumb.animation(reduceMotion: reduceMotion)) { copied = false }
+    }
   }
 }
 

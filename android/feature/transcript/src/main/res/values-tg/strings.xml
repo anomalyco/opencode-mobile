@@ -144,6 +144,62 @@
         <item quantity="other">%1$d абзор истифода шуд</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Скрипт</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Фаро хонда шуд</string>
+    <string name="transcript_tool_view_script">Скриптро бинед</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d даъват</item>
+        <item quantity="other">%1$d даъват</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Таҳрир шуд</string>
+    <string name="transcript_activity_ran">Иҷро шуд</string>
+    <string name="transcript_activity_used">Истифода шуд</string>
+    <string name="transcript_activity_explored">Баррасӣ шуд</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d файл</item>
+        <item quantity="other">%1$d файл</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d хониш</item>
+        <item quantity="other">%1$d хониш</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d ҷустуҷӯ</item>
+        <item quantity="other">%1$d ҷустуҷӯ</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d ҷустуҷӯи веб</item>
+        <item quantity="other">%1$d ҷустуҷӯи веб</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d саҳифа</item>
+        <item quantity="other">%1$d саҳифа</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d маҳорат</item>
+        <item quantity="other">%1$d маҳорат</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d фармон</item>
+        <item quantity="other">%1$d фармон</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d даъвати модел</item>
+        <item quantity="other">%1$d даъвати модел</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d зер-агент</item>
+        <item quantity="other">%1$d зер-агент</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d файли таҳриршуда</item>
+        <item quantity="other">%1$d файли таҳриршуда</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Савол</string>
     <string name="transcript_question_no_answer">Ҷавоб нест</string>

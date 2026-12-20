@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Мөр шилжүүлэх</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Дахин асуухгүй зүйлс</string>
     <string name="composer_request_always_allow">Үргэлж зөвшөөрөх</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">Дэлгэрэнгүйг нуух</string>
     <string name="composer_request_summary_show_command_action">Тушаалыг бүтнээр нь харуулах</string>
     <string name="composer_request_summary_show_details_action">Дэлгэрэнгүйг бүрэн харуулах</string>
-    <string name="composer_request_show_scope_action">Юуг дахин асуухгүйг харуулах</string>
     <string name="composer_request_allow_once">Нэг удаа зөвшөөрнө үү</string>
     <string name="composer_request_sending_description">Илгээж байна</string>
 

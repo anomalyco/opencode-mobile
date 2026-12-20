@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Balut baris</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Tidak akan tanya lagi untuk</string>
     <string name="composer_request_always_allow">Benarkan sentiasa</string>
 
     <!-- Queued messages -->
@@ -78,7 +77,6 @@
     <string name="composer_request_summary_hide_action">Sembunyi butiran</string>
     <string name="composer_request_summary_show_command_action">Tunjukkan arahan penuh</string>
     <string name="composer_request_summary_show_details_action">Tunjukkan butiran penuh</string>
-    <string name="composer_request_show_scope_action">Tunjukkan perkara yang tidak akan ditanya lagi</string>
     <string name="composer_request_allow_once">Benarkan sekali</string>
     <string name="composer_request_sending_description">Menghantar</string>
 

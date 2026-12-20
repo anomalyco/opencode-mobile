@@ -37,8 +37,8 @@ final class VoicePanelLayoutLabTests: SessionLabUITestCase {
     try await markSyncPoint()
     orbAt.tap()
     try await Task.sleep(for: .seconds(1.6))
-    let status = app.descendants(matching: .any)["floating-call-status"]
-    XCTAssertTrue(status.waitForExistence(timeout: 3))
+    let header = app.descendants(matching: .any)["floating-call-header"]
+    XCTAssertTrue(header.waitForExistence(timeout: 3))
     capture("card-subagents-\(appearance)")
 
     // The message field, where it still shows with the card open: the
@@ -85,8 +85,8 @@ final class VoicePanelLayoutLabTests: SessionLabUITestCase {
     try await waitUntilStill([orb])
     let rest = orb.frame
     point(rest).tap()
-    let status = app.descendants(matching: .any)["floating-call-status"]
-    XCTAssertTrue(status.waitForExistence(timeout: 3))
+    let header = app.descendants(matching: .any)["floating-call-header"]
+    XCTAssertTrue(header.waitForExistence(timeout: 3))
     try await Task.sleep(for: .seconds(1.2))
 
     tap(button("Open sessions"))
@@ -116,12 +116,12 @@ final class VoicePanelLayoutLabTests: SessionLabUITestCase {
 
   /// A call left live outlasts the app, and the next launch (the other side
   /// of a lab-compare) loses its server, so every run ends it, failed or not.
-  override func tearDown() async throws {
+  override func tearDown() {
     endCall()
-    try await super.tearDown()
+    super.tearDown()
   }
 
-  private func endCall() {
+  nonisolated private func endCall() {
     CFNotificationCenterPostNotification(
       CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName("ai.opencode.lab.voice-end" as CFString), nil, nil, true
     )

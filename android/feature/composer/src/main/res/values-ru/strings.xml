@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Переносить строки</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Больше не спрашивать для</string>
     <string name="composer_request_always_allow">Разрешить всегда</string>
 
     <!-- Queued messages -->
@@ -84,7 +83,6 @@
     <string name="composer_request_summary_hide_action">Скрыть подробности</string>
     <string name="composer_request_summary_show_command_action">Показать команду целиком</string>
     <string name="composer_request_summary_show_details_action">Показать все подробности</string>
-    <string name="composer_request_show_scope_action">Показать, для чего больше не спрашивать</string>
     <string name="composer_request_allow_once">Разрешить один раз</string>
     <string name="composer_request_sending_description">Отправка</string>
 

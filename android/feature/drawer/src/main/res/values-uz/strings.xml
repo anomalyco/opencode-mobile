@@ -38,7 +38,6 @@
     <string name="drawer_mark_as_unread">O‘qilmagan deb belgilash</string>
     <string name="drawer_mute">Bildirishnomalarni o‘chirish</string>
     <string name="drawer_unmute">Bildirishnomalarni yoqish</string>
-    <string name="drawer_hide">Yashirish</string>
     <string name="drawer_unhide">Ko‘rsatish</string>
     <string name="drawer_move_up">Yuqoriga ko‘chirish</string>
     <string name="drawer_move_down">Pastga ko‘chirish</string>

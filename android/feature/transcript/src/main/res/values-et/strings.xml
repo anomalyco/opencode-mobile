@@ -144,6 +144,62 @@
         <item quantity="other">Kasutatud %1$d tööriista</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Skript</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Kutsuti välja</string>
+    <string name="transcript_tool_view_script">Vaata skripti</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d päring</item>
+        <item quantity="other">%1$d päringut</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">Muudetud</string>
+    <string name="transcript_activity_ran">Käivitatud</string>
+    <string name="transcript_activity_used">Kasutatud</string>
+    <string name="transcript_activity_explored">Uuritud</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d fail</item>
+        <item quantity="other">%1$d faili</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d lugemine</item>
+        <item quantity="other">%1$d lugemist</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d otsing</item>
+        <item quantity="other">%1$d otsingut</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d veebiotsing</item>
+        <item quantity="other">%1$d veebiotsingut</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d leht</item>
+        <item quantity="other">%1$d lehte</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d oskus</item>
+        <item quantity="other">%1$d oskust</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d käsk</item>
+        <item quantity="other">%1$d käsku</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d mudelipäring</item>
+        <item quantity="other">%1$d mudelipäringut</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d alamagent</item>
+        <item quantity="other">%1$d alamagenti</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d muudetud fail</item>
+        <item quantity="other">%1$d muudetud faili</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Küsimus</string>
     <string name="transcript_question_no_answer">Pole vastust</string>

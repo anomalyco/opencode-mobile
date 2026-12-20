@@ -7,9 +7,11 @@ import ai.opencode.core.store.PresentationAction
 import ai.opencode.core.store.TestStore
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.testing.TestIsolationRule
+import ai.opencode.feature.composer.DictationClient
 import ai.opencode.feature.drawer.HomeFeature
 import ai.opencode.feature.drawer.makeDetail
 import ai.opencode.feature.session.SessionFeature
+import ai.opencode.feature.session.hasLiveDictation
 import ai.opencode.feature.voice.DotScopeSimulation
 import ai.opencode.feature.voice.ScreenAwakeClient
 import ai.opencode.feature.voice.VoiceCallEvent
@@ -19,6 +21,7 @@ import ai.opencode.feature.voice.VoiceSharedKeys
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.model.OpenCodeHomeSnapshot
 import ai.opencode.server.model.OpenCodeSession
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
@@ -52,6 +55,7 @@ class ScreenAwakeTests {
             this[DateClient] = DateClient.constant(Instant.ofEpochSecond(1_000))
             this[Clock] = clock
             this[ScreenAwakeClient] = ScreenAwakeClient { awake -> calls.update { it + awake } }
+            this[DictationClient] = DictationClient(start = { Channel(Channel.UNLIMITED) })
         }
         store.exhaustive = false
         return store
@@ -172,6 +176,27 @@ class ScreenAwakeTests {
         store.send(AppFeature.Action.PairingCodeScanned("not a pairing code"))
         assertNull(store.state.home)
         assertEquals(listOf(true, false), settled(store, calls))
+        effects.skipInFlightEffects()
+    }
+
+    @Test
+    fun dictationKeepsTheScreenAwakeUntilStopped() = runTest {
+        val calls = Locked<List<Boolean>>(emptyList())
+        val store = makeStore(calls, TestClock())
+
+        store.send(AppFeature.Action.Home(HomeFeature.Action.detail(SessionFeature.Action.micPressBegan)))
+        assertEquals(true, store.state.home?.sessionDetail?.hasLiveDictation)
+        assertEquals(listOf(true), settled(store, calls))
+
+        store.send(AppFeature.Action.ForegroundChanged(false))
+        assertEquals(listOf(true, false), settled(store, calls))
+
+        store.send(AppFeature.Action.ForegroundChanged(true))
+        assertEquals(listOf(true, false, true), settled(store, calls))
+
+        store.send(AppFeature.Action.Home(HomeFeature.Action.detail(SessionFeature.Action.micPressCancelled)))
+        assertEquals(false, store.state.home?.sessionDetail?.hasLiveDictation)
+        assertEquals(listOf(true, false, true, false), settled(store, calls))
         effects.skipInFlightEffects()
     }
 }

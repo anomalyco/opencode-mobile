@@ -22,8 +22,13 @@ struct AppFeature {
     var pasteError: String?
     /// The first-run and Add Server Resonance pairing flow (`ResonanceFeature`).
     var resonance = ResonanceFeature.State()
+    // Heap-boxed so a second inline `HomeFeature.State` does not inflate `AppFeature.State` on the main-thread stack.
+    @ObservationStateIgnored private var resonancePreviousHomeBox: HeapBox<HomeFeature.State>?
     /// The Home that was open when Add Server opened Resonance, so Cancel restores it (including Settings) if a new Home loaded during Pairing's beat.
-    var resonancePreviousHome: HomeFeature.State?
+    var resonancePreviousHome: HomeFeature.State? {
+      get { resonancePreviousHomeBox?.value }
+      set { resonancePreviousHomeBox = newValue.map(HeapBox.init) }
+    }
     /// Monotonic counter incremented when a Home snapshot loads, so Resonance detects a new server even over an existing Home.
     var homeLoadCount = 0
     /// Share Screen with Agents' socket (experimental).
@@ -62,10 +67,10 @@ struct AppFeature {
     @Shared(.cachedTranscriptSnapshots) var cachedTranscriptSnapshots: CachedTranscriptSnapshots
     @Shared(.lastViewedSessionIDs) var lastViewedSessionIDs: [String: String]
 
-    /// A call that is connecting or connected keeps the screen on, but only
-    /// while the app is in the foreground.
+    /// A live call or dictation keeps the screen on, but only while the app is
+    /// in the foreground.
     var keepsScreenAwake: Bool {
-      isInForeground && home?.sessionDetail?.voice?.phase.isTerminal == false
+      isInForeground && (hasLiveCall || home?.recordingDetail?.hasLiveDictation == true)
     }
 
     /// A call is on while the app is in the background, where nobody sees it.

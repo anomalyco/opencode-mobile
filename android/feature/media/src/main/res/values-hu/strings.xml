@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Előnézet megjelenítése</string>
     <string name="media_file_show_source_description">Forrás megjelenítése</string>
+    <string name="media_file_markdown_too_large">Forrás megjelenítése – ez a fájl túl nagy vagy összetett az előnézethez</string>
     <string name="media_file_unwrap_lines_description">Sortördelés kikapcsolása</string>
     <string name="media_file_wrap_lines_description">Sortördelés</string>
     <string name="media_file_start_pip_description">Kép a képben indítása</string>

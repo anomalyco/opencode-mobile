@@ -23,6 +23,7 @@ const MAX_BYTES = 2_000_000
 const MAX_TRACE_BYTES = 6_000_000
 const owner = /^[0-9a-f]{64}$/
 const callID = /^[0-9A-Fa-f-]{36}$/
+const tracks = new Set(["user", "voice", "delegator", "tool"])
 
 type Meta = { title: string; startedAt: string; duration: number; engine: string }
 type TraceMeta = { title: string; createdAt: string; trigger: string; screen: string }
@@ -59,7 +60,7 @@ export default {
         } catch {
           return json(400, { error: "invalid_json" })
         }
-        if (typeof log !== "object" || !Array.isArray(log?.spans) || typeof log?.startedAt !== "string") {
+        if (!validLog(log)) {
           return json(400, { error: "invalid_log" })
         }
         const meta: Meta = {
@@ -143,6 +144,22 @@ export default {
     if (request.method === "GET" && url.pathname === "/") return new Response("ok")
     return new Response("Not found", { status: 404 })
   },
+}
+
+function validLog(log: any): boolean {
+  if (typeof log !== "object" || log === null || Array.isArray(log)) return false
+  if (typeof log.startedAt !== "string" || !Array.isArray(log.spans)) return false
+  if (log.notes !== undefined && !Array.isArray(log.notes)) return false
+  return log.spans.every(
+    (s: any) =>
+      typeof s === "object" &&
+      s !== null &&
+      !Array.isArray(s) &&
+      typeof s.track === "string" &&
+      tracks.has(s.track) &&
+      typeof s.start === "number" &&
+      Number.isFinite(s.start),
+  )
 }
 
 function duration(log: any): number {

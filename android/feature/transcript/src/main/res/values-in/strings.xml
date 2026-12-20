@@ -140,6 +140,51 @@
         <item quantity="other">Menggunakan %1$d alat</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Skrip</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Memanggil</string>
+    <string name="transcript_tool_view_script">Lihat skrip</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="other">%1$d pemanggilan</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">Mengedit</string>
+    <string name="transcript_activity_ran">Menjalankan</string>
+    <string name="transcript_activity_used">Menggunakan</string>
+    <string name="transcript_activity_explored">Menjelajahi</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="other">%1$d berkas</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="other">%1$d pembacaan</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="other">%1$d pencarian</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="other">%1$d pencarian web</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="other">%1$d halaman</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="other">%1$d keahlian</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="other">%1$d perintah</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="other">%1$d pemanggilan model</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="other">%1$d subagen</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="other">%1$d berkas diedit</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Pertanyaan</string>
     <string name="transcript_question_no_answer">Tidak ada jawaban</string>

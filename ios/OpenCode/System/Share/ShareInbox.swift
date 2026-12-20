@@ -1,6 +1,5 @@
 import ComposableArchitecture
 import Foundation
-import Intents
 
 /// The app's side of the share extension handoff (see ShareHandoff.swift).
 nonisolated struct ShareInboxClient: Sendable {
@@ -30,13 +29,27 @@ nonisolated private let targetsQueue = DispatchQueue(label: "ai.opencode.share-t
 nonisolated extension ShareInboxClient: DependencyKey {
   static let liveValue = Self.live(credentials: .live)
 
+  /// Written next to `ShareTargets.fileURL` once legacy pre-groupIdentifier
+  /// suggestions have been cleared, so later removals stay scoped to one server.
+  static let legacySuggestionsMarkerName = "share-suggestions-v2"
+
   /// One serial `queue` for every write and removal, so they land in order,
   /// and keychain reads stay off the main thread.
-  static func live(credentials store: ShareCredentialStore, queue: DispatchQueue? = nil, targetsURL: URL? = nil) -> Self {
+  static func live(
+    credentials store: ShareCredentialStore,
+    queue: DispatchQueue? = nil,
+    targetsURL: URL? = nil,
+    removeAllSuggestions: @escaping @Sendable () async -> Bool = { await ShareSuggestion.removeAll() },
+    removeServerSuggestions: @escaping @Sendable (_ serverKey: String, _ sessionIDs: [String]) async -> Void = { serverKey, sessionIDs in
+      await ShareSuggestion.removeServer(serverKey: serverKey)
+      await ShareSuggestion.remove(serverKey: serverKey, sessionIDs: sessionIDs)
+    }
+  ) -> Self {
     let queue = queue ?? targetsQueue
     // Only this client writes the file: leaving the app republishes
     // targets that are usually the ones already there.
     let written = LockIsolated<ShareTargets?>(nil)
+    let legacyWipeInFlight = LockIsolated(false)
     return Self(
       consume: {
         ShareHandoffStore.live?.consumeAll(now: Date(), filesDirectory: ComposerFileStaging.directory) ?? []
@@ -54,15 +67,42 @@ nonisolated extension ShareInboxClient: DependencyKey {
         queue.async { ShareCredentials.publish(credentials, to: store, keepsCallback: keepsCallback) }
       },
       removeTargets: { serverID in
+        let serverKey = ShareConversation.serverKey(for: serverID)
         queue.async {
           if store.load()?.serverID == serverID { store.remove() }
           let url = targetsURL ?? ShareTargets.fileURL
-          guard ShareTargets.load(from: url)?.serverID == serverID else { return }
-          ShareTargets.remove(at: url)
-          written.setValue(nil)
+          let legacySessionIDs: [String]
+          if let existing = ShareTargets.load(from: url), existing.serverID == serverID {
+            legacySessionIDs = existing.sessions.map(\.id)
+            ShareTargets.remove(at: url)
+            written.setValue(nil)
+          } else {
+            legacySessionIDs = []
+          }
+          let markerURL = url.deletingLastPathComponent().appending(component: Self.legacySuggestionsMarkerName)
+          let shouldWipeLegacy: Bool
+          if !legacyWipeInFlight.value, !FileManager.default.fileExists(atPath: markerURL.path) {
+            legacyWipeInFlight.setValue(true)
+            shouldWipeLegacy = true
+          } else {
+            shouldWipeLegacy = false
+          }
+          Task.detached(priority: .utility) {
+            guard shouldWipeLegacy else {
+              await removeServerSuggestions(serverKey, legacySessionIDs)
+              return
+            }
+            if await removeAllSuggestions() {
+              queue.async {
+                Self.writeLegacySuggestionsMarker(at: markerURL)
+                legacyWipeInFlight.setValue(false)
+              }
+            } else {
+              queue.async { legacyWipeInFlight.setValue(false) }
+              await removeServerSuggestions(serverKey, legacySessionIDs)
+            }
+          }
         }
-        // Suggestions can't be found by server; they come back as sessions open.
-        Task.detached(priority: .utility) { try? await INInteraction.deleteAll() }
       },
       donateSuggestion: { serverID, sessionID, title in
         Task.detached(priority: .utility) {
@@ -85,6 +125,15 @@ nonisolated extension ShareInboxClient: DependencyKey {
     )
   }
 
+  private static func writeLegacySuggestionsMarker(at url: URL) {
+    guard FileManager.default.fileExists(atPath: url.deletingLastPathComponent().path) else { return }
+    do {
+      try ProtectedFile.write(Data(), to: url)
+    } catch {
+      AppLog.app.error("Couldn’t write share suggestions marker")
+    }
+  }
+
   static let testValue = Self(
     consume: { [] },
     publishTargets: { _ in },
@@ -102,7 +151,7 @@ nonisolated extension ShareCredentials {
     if keepsCallback, credentials.callbackURL == nil, let stored, stored.serverID == credentials.serverID {
       credentials.callbackURL = stored.callbackURL
     }
-    guard stored != credentials else { return }
+    guard stored != credentials || store.needsMigration(credentials.serverID) else { return }
     store.save(credentials)
   }
 }

@@ -26,17 +26,45 @@ nonisolated enum ShareSuggestion {
     return intent
   }
 
-  static func donate(serverKey: String, sessionID: String, title: String) async {
+  static func makeInteraction(serverKey: String, sessionID: String, title: String) -> INInteraction {
+    let conversationID = ShareConversation.identifier(serverKey: serverKey, sessionID: sessionID)
     let interaction = INInteraction(intent: intent(serverKey: serverKey, sessionID: sessionID, title: title), response: nil)
     interaction.direction = .outgoing
-    interaction.groupIdentifier = ShareConversation.identifier(serverKey: serverKey, sessionID: sessionID)
+    interaction.identifier = conversationID
+    interaction.groupIdentifier = serverKey
+    return interaction
+  }
+
+  static func donate(serverKey: String, sessionID: String, title: String) async {
+    let interaction = makeInteraction(serverKey: serverKey, sessionID: sessionID, title: title)
     try? await interaction.donate()
   }
 
   /// Takes deleted sessions out of the suggestions.
   static func remove(serverKey: String, sessionIDs: [String]) async {
     guard !sessionIDs.isEmpty else { return }
-    try? await INInteraction.delete(with: sessionIDs.map { ShareConversation.identifier(serverKey: serverKey, sessionID: $0) })
+    let ids = sessionIDs.map { ShareConversation.identifier(serverKey: serverKey, sessionID: $0) }
+    try? await INInteraction.delete(with: ids)
+    // Legacy donations keyed `groupIdentifier` by conversation ID rather than `identifier`.
+    for id in ids {
+      try? await INInteraction.delete(with: id)
+    }
+  }
+
+  /// Takes every suggestion donated for `serverKey` out of the suggestions.
+  static func removeServer(serverKey: String) async {
+    try? await INInteraction.delete(with: serverKey)
+  }
+
+  /// Takes every donated suggestion out of the suggestions. Returns whether the
+  /// deletion succeeded (used once to clear legacy pre-groupIdentifier items).
+  static func removeAll() async -> Bool {
+    do {
+      try await INInteraction.deleteAll()
+      return true
+    } catch {
+      return false
+    }
   }
 
   /// The session's initials on a quiet circle; the system badges it with the

@@ -967,7 +967,7 @@ struct VoiceFeature {
         return .send(.delegate(.setPinned(session, pinned)))
 
       case .delegatorRequestedEnd:
-        state.endsAfterDelegation = true
+        if !state.phase.isTerminal { state.endsAfterDelegation = true }
         return .none
 
       case let .appVisibilityChanged(visible):
@@ -1020,7 +1020,7 @@ struct VoiceFeature {
           // What it read counts as told only now its answer is spoken (never
           // when `interrupted`), and results held for it go out after it.
           let watchEffects = state.replyWatch.step(.sent(prompts))
-            + state.replyWatch.step(.delegatorFinished(requestID: callID, spoken: outcome.interrupted == nil ? (isVerify ? "VERIFIED" : outcome.reply) : nil))
+            + state.replyWatch.step(.delegatorFinished(requestID: callID, spoken: outcome.interrupted == nil ? (isVerify && !VoiceActionClaim.correctsVoice(outcome.reply) ? "" : outcome.reply) : nil))
           var ending: Effect<Action> = .none
           if state.endsAfterDelegation, state.phase == .live {
             // Like Realtime's end_voice_session: end once the goodbye has
@@ -1038,6 +1038,7 @@ struct VoiceFeature {
             ending
           )
         case let .failure(error):
+          if state.delegatorWork.isEmpty { state.endsAfterDelegation = false }
           return answerThenRelease(
             callID: callID,
             output: isVerify ? "" : VoiceHandoff.failure(error.message),
@@ -1160,6 +1161,7 @@ struct VoiceFeature {
       state.tail.release(capture)
     }
     state.persistTranscript(endedAt: now)
+    state.endsAfterDelegation = false
     state.isAssistantSpeaking = false
     state.isReconnecting = false
     state.isAudioInterrupted = false

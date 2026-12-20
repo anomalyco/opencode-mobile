@@ -144,6 +144,62 @@
         <item quantity="other">Користени се %1$d алатки</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Скрипта</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Повикано</string>
+    <string name="transcript_tool_view_script">Прикажи скрипта</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d повик</item>
+        <item quantity="other">%1$d повици</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Уредено</string>
+    <string name="transcript_activity_ran">Извршено</string>
+    <string name="transcript_activity_used">Користено</string>
+    <string name="transcript_activity_explored">Истражено</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d датотека</item>
+        <item quantity="other">%1$d датотеки</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d читање</item>
+        <item quantity="other">%1$d читања</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d пребарување</item>
+        <item quantity="other">%1$d пребарувања</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d веб-пребарување</item>
+        <item quantity="other">%1$d веб-пребарувања</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d страница</item>
+        <item quantity="other">%1$d страници</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d вештина</item>
+        <item quantity="other">%1$d вештини</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d наредба</item>
+        <item quantity="other">%1$d наредби</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d повик кон модел</item>
+        <item quantity="other">%1$d повици кон модел</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d субагенс</item>
+        <item quantity="other">%1$d субагенси</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d уредена датотека</item>
+        <item quantity="other">%1$d уредени датотеки</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Прашање</string>
     <string name="transcript_question_no_answer">Без одговор</string>

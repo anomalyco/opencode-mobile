@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">སྔོན་ལྟ་སྟོན།</string>
     <string name="media_file_show_source_description">འབྱུང་ཁུངས་སྟོན།</string>
+    <string name="media_file_markdown_too_large">འབྱུང་ཁུངས་སྟོན་དོ། ཡིག་སྣོད་འདི་སྔོན་ལྟ་འབད་ནི་ལུ་སྦོམ་དྲགས་ཡང་ན་རྙོག་འཛིང་ཆེ་དྲགས་པས།</string>
     <string name="media_file_unwrap_lines_description">གྲལ་ཐིག་མ་བལྟབ།</string>
     <string name="media_file_wrap_lines_description">གྲལ་ཐིག་བལྟབ།</string>
     <string name="media_file_start_pip_description">པར་ནང་པར་འགོ་བཙུགས།</string>

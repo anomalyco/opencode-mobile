@@ -152,6 +152,84 @@
         <item quantity="other">Použitých %1$d nástrojov</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Skript</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Zavolané</string>
+    <string name="transcript_tool_view_script">Zobraziť skript</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d volanie</item>
+        <item quantity="few">%1$d volania</item>
+        <item quantity="many">%1$d volania</item>
+        <item quantity="other">%1$d volaní</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Upravené</string>
+    <string name="transcript_activity_ran">Spustené</string>
+    <string name="transcript_activity_used">Použité</string>
+    <string name="transcript_activity_explored">Preskúmané</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d súbor</item>
+        <item quantity="few">%1$d súbory</item>
+        <item quantity="many">%1$d súboru</item>
+        <item quantity="other">%1$d súborov</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d čítanie</item>
+        <item quantity="few">%1$d čítania</item>
+        <item quantity="many">%1$d čítania</item>
+        <item quantity="other">%1$d čítaní</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d hľadanie</item>
+        <item quantity="few">%1$d hľadania</item>
+        <item quantity="many">%1$d hľadania</item>
+        <item quantity="other">%1$d hľadaní</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d hľadanie na webe</item>
+        <item quantity="few">%1$d hľadania na webe</item>
+        <item quantity="many">%1$d hľadania na webe</item>
+        <item quantity="other">%1$d hľadaní na webe</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d stránka</item>
+        <item quantity="few">%1$d stránky</item>
+        <item quantity="many">%1$d stránky</item>
+        <item quantity="other">%1$d stránok</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d zručnosť</item>
+        <item quantity="few">%1$d zručnosti</item>
+        <item quantity="many">%1$d zručnosti</item>
+        <item quantity="other">%1$d zručností</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d príkaz</item>
+        <item quantity="few">%1$d príkazy</item>
+        <item quantity="many">%1$d príkazu</item>
+        <item quantity="other">%1$d príkazov</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d volanie modelu</item>
+        <item quantity="few">%1$d volania modelu</item>
+        <item quantity="many">%1$d volania modelu</item>
+        <item quantity="other">%1$d volaní modelu</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d subagent</item>
+        <item quantity="few">%1$d subagenty</item>
+        <item quantity="many">%1$d subagenta</item>
+        <item quantity="other">%1$d subagentov</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d upravený súbor</item>
+        <item quantity="few">%1$d upravené súbory</item>
+        <item quantity="many">%1$d upraveného súboru</item>
+        <item quantity="other">%1$d upravených súborov</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">Otázka</string>
     <string name="transcript_question_no_answer">Bez odpovede</string>

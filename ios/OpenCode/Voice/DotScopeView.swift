@@ -151,7 +151,10 @@ final class DotScopeMTKView: MTKView {
   #endif
   private var still = false
   private var covered = false
-  private var visibilityObservations: [NSKeyValueObservation] = []
+  private lazy var visibilityObserver = ViewVisibilityObserver { [weak self] in
+    self?.updatePause(redraw: true)
+    self?.scheduleVisibilityRefresh()
+  }
   private var wasVisible = false
   /// Still or not drawn: `makeDotScope` starts it paused.
   private var wasHalted = true
@@ -288,28 +291,11 @@ final class DotScopeMTKView: MTKView {
     }
   }
 
+  /// UIKit's page stack hides hosting ancestors without updating SwiftUI.
+  /// Observe the backing layers via `ViewVisibilityObserver` so updates arrive
+  /// coalesced on the main actor's next turn, outside Core Animation's lock.
   private func observeVisibility() {
-    visibilityObservations.removeAll()
-    guard window != nil else { return }
-    // UIKit's page stack hides hosting ancestors without updating SwiftUI.
-    // Observe the backing layers so browser pushes and Catch Up also stop the
-    // display link, and an unhide wakes even a Reduce Motion still frame.
-    var ancestor: UIView? = self
-    while let view = ancestor {
-      visibilityObservations.append(view.layer.observe(\.isHidden) { [weak self] _, _ in
-        MainActor.assumeIsolated {
-          self?.updatePause(redraw: true)
-          self?.scheduleVisibilityRefresh()
-        }
-      })
-      visibilityObservations.append(view.layer.observe(\.opacity) { [weak self] _, _ in
-        MainActor.assumeIsolated {
-          self?.updatePause(redraw: true)
-          self?.scheduleVisibilityRefresh()
-        }
-      })
-      ancestor = view.superview
-    }
+    visibilityObserver.observe(self)
   }
 
   /// SwiftUI can update the representable before it restores the surrounding

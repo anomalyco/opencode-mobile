@@ -37,7 +37,6 @@
     <string name="drawer_mark_as_unread">མ་ལྷགཔ་སྦེ་རྟགས་བཀལ།</string>
     <string name="drawer_mute">བརྡ་བསྐུལ་བཀག</string>
     <string name="drawer_unmute">བརྡ་བསྐུལ་ལོག་སྤྲོད།</string>
-    <string name="drawer_hide">སྦ་བཞག</string>
     <string name="drawer_unhide">སྦ་བཞག་མ་འབད།</string>
     <string name="drawer_move_up">ཡར་སྤོ།</string>
     <string name="drawer_move_down">མར་སྤོ།</string>

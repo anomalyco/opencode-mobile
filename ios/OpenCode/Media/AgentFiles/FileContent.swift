@@ -28,7 +28,10 @@ struct FileContent: View {
         fileGlyph
         VStack(spacing: TranscriptMetrics.compact) {
           Text(reference.name).font(.headline).multilineTextAlignment(.center)
-          Text("This file is \(ByteCountFormatter.string(fromByteCount: size, countStyle: .file)). Download it to view it on this device?")
+          Text(
+            size.map { "This file is \(ByteCountFormatter.string(fromByteCount: $0, countStyle: .file)). Download it to view it on this device?" }
+              ?? "This file is larger than \(ByteCountFormatter.string(fromByteCount: AgentFileLoader.confirmationBytes, countStyle: .file)). Download it to view it on this device?"
+          )
             .font(.subheadline)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)

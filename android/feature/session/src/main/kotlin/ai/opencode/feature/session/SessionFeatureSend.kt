@@ -317,6 +317,7 @@ internal fun SessionFeature.sendComposer(
     // A recorded message finalizing on its own (`sendingDictation`) was sent before the request
     // arrived: it goes as the message it was.
     if (next.hasPendingRequests && !keepsDictation) return Reduced(next)
+    if (next.isSubagentSession) return Reduced(next)
     if (isConnectText(next.draft)) {
         next = forgetSharedSend(next).withSendAfterUploads(null).withDictationError(null)
         next = next.copy(autocomplete = next.autocomplete.clearForSend()).withDraft("")

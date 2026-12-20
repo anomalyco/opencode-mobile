@@ -294,4 +294,87 @@ struct MathAndMermaidTests {
     renderer.purge()
     #expect(!renderer.hasWebView)
   }
+
+  @Test(.timeLimit(.minutes(1))) func mermaidDeadlineInterruptsHungStepAndUnblocksQueue() async throws {
+    @MainActor final class Probe {
+      var timeoutCount = 0
+      var lateFinish: (@MainActor (Result<Int, Error>) -> Void)?
+    }
+    let probe = Probe()
+
+    let first = Task {
+      try await MermaidRenderer.withDeadline(.now + .milliseconds(80), onTimeout: {
+        probe.timeoutCount += 1
+      }) { (finish: @escaping @MainActor (Result<Int, Error>) -> Void) in
+        probe.lateFinish = finish
+      }
+    }
+    let second = Task {
+      _ = await first.result
+      return try await MermaidRenderer.withDeadline(.now + .seconds(5), onTimeout: {
+        Issue.record("Completed step must not time out")
+      }) { finish in
+        finish(.success(42))
+      }
+    }
+
+    await #expect(throws: MermaidRenderError.interrupted) {
+      try await first.value
+    }
+    #expect(probe.timeoutCount == 1)
+    #expect(probe.lateFinish != nil)
+    #expect(try await second.value == 42)
+
+    // Late completions after timeout are ignored without re-running onTimeout.
+    probe.lateFinish?(.success(99))
+    probe.lateFinish?(.failure(MermaidRenderError.invalidDiagram))
+    #expect(probe.timeoutCount == 1)
+  }
+
+  @Test(.timeLimit(.minutes(1))) func mermaidDeadlineHandlesReentrancyAndCancelsTimerOnCompletion() async throws {
+    @MainActor final class Probe {
+      var timeoutCount = 0
+      var finish: (@MainActor (Result<Int, Error>) -> Void)?
+    }
+    let reentrant = Probe()
+    await #expect(throws: MermaidRenderError.interrupted) {
+      try await MermaidRenderer.withDeadline(.now + .milliseconds(80), onTimeout: {
+        reentrant.timeoutCount += 1
+        reentrant.finish?(.failure(MermaidRenderError.invalidResult))
+      }) { (finish: @escaping @MainActor (Result<Int, Error>) -> Void) in
+        reentrant.finish = finish
+      }
+    }
+    #expect(reentrant.timeoutCount == 1)
+
+    let completed = Probe()
+    let value = try await MermaidRenderer.withDeadline(.now + .milliseconds(50), onTimeout: {
+      completed.timeoutCount += 1
+    }) { finish in
+      Task { @MainActor in
+        finish(.success(7))
+      }
+    }
+    #expect(value == 7)
+    try await Task.sleep(for: .milliseconds(80))
+    #expect(completed.timeoutCount == 0)
+  }
+
+  @Test(.timeLimit(.minutes(1))) func expiredRenderTimeoutResetsWebViewAndAllowsNextRender() async throws {
+    let renderer = MermaidRenderer()
+    defer { renderer.purge() }
+    #expect(renderer.renderTimeout == .seconds(15))
+
+    let source = uniqueDiagram()
+    renderer.renderTimeout = .zero
+    await #expect(throws: MermaidRenderError.interrupted) {
+      try await renderer.diagram(source: source, theme: .light)
+    }
+    #expect(!renderer.hasWebView)
+    #expect(!renderer.cachedFailure(source: source, theme: .light))
+
+    renderer.renderTimeout = .seconds(15)
+    let diagram = try await renderer.diagram(source: source, theme: .light)
+    #expect(diagram.size.width > 0 && diagram.size.height > 0)
+  }
 }

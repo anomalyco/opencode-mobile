@@ -38,7 +38,6 @@
     <string name="drawer_mark_as_unread">Merk som ulest</string>
     <string name="drawer_mute">Demp</string>
     <string name="drawer_unmute">Opphev demping</string>
-    <string name="drawer_hide">Skjul</string>
     <string name="drawer_unhide">Vis igjen</string>
     <string name="drawer_move_up">Flytt opp</string>
     <string name="drawer_move_down">Flytt ned</string>

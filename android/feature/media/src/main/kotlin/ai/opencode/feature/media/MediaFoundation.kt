@@ -105,6 +105,8 @@ data class TranscriptImagePreview(val id: String, val pages: List<Page>, val ser
             name = file.reference.name,
             isVideo = file.reference.kind == AgentFileReference.Kind.Video,
             file = file,
+            // A link to a line opens a Markdown file's source at that line.
+            showsSource = file.reference.line != null,
         )
 
         val usesFileViewer: Boolean get() = file != null || videoURL != null

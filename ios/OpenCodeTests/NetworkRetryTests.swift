@@ -133,6 +133,33 @@ enum RetryScopeProbe: Equatable {
     #expect(OpenCodeClientError(message: "", statusCode: 429, retryAfter: 2.5).retryVerdict(.unsafe) == .transient(retryAfter: .milliseconds(2500)))
   }
 
+  @Test func retryAfterRejectsNonFiniteAndClampsOutOfRangeValues() {
+    let cap = OpenCodeClientError.maxRetryAfterSeconds
+    let capDuration = Duration.seconds(Int(cap))
+    let now = Date(timeIntervalSince1970: 1_000_000)
+
+    for invalid in ["inf", "-inf", "+inf", "Infinity", "NaN", "nan", "1e999", "-1e999", "", "   ", "garbage"] {
+      #expect(OpenCodeClientError.retryAfter(invalid, now: now) == nil, "\(invalid)")
+    }
+    #expect(OpenCodeClientError.retryAfter("-5", now: now) == 0)
+    #expect(OpenCodeClientError.retryAfter("0", now: now) == 0)
+    #expect(OpenCodeClientError.retryAfter("1e20", now: now) == cap)
+    #expect(OpenCodeClientError.retryAfter("Mon, 12 Jan 1970 13:46:00 GMT", now: now) == 0)
+    #expect(OpenCodeClientError.retryAfter("Fri, 31 Dec 9999 23:59:59 GMT", now: now) == cap)
+    #expect(OpenCodeClientError.retryAfter("Mon, 12 Jan 1970 13:47:00 GMT", now: Date(timeIntervalSinceReferenceDate: -.infinity)) == nil)
+
+    for nonFinite in [TimeInterval.infinity, -.infinity, .nan] {
+      #expect(OpenCodeClientError(message: "", statusCode: 429, retryAfter: nonFinite).retryVerdict(.idempotent) == .transient(retryAfter: nil))
+    }
+    #expect(OpenCodeClientError(message: "", statusCode: 429, retryAfter: -5).retryVerdict(.idempotent) == .transient(retryAfter: .zero))
+    #expect(OpenCodeClientError(message: "", statusCode: 429, retryAfter: 1e20).retryVerdict(.idempotent) == .transient(retryAfter: capDuration))
+    #expect(OpenCodeClientError(message: "", statusCode: 503, retryAfter: .greatestFiniteMagnitude).retryVerdict(.unsafe) == .transient(retryAfter: capDuration))
+    #expect(OpenCodeClientError(message: "", statusCode: 400, retryAfter: .infinity).retryVerdict(.idempotent) == .permanent)
+
+    var backoff = RetryBackoff(.request)
+    #expect(backoff.decide(OpenCodeClientError(message: "", statusCode: 429, retryAfter: 1e20).retryVerdict(.idempotent), elapsed: .zero, offline: false, unit: 0) == .giveUp)
+  }
+
   @Test func mapsURLErrorsByWhetherTheRequestCouldHaveArrived() {
     #expect(TransportFailure(URLError(.notConnectedToInternet)) == .notSent)
     #expect(TransportFailure(URLError(.cannotConnectToHost)) == .notSent)

@@ -40,7 +40,6 @@
     <string name="drawer_mark_as_unread">Oznacz jako nieprzeczytane</string>
     <string name="drawer_mute">Wycisz</string>
     <string name="drawer_unmute">Wyłącz wyciszenie</string>
-    <string name="drawer_hide">Ukryj</string>
     <string name="drawer_unhide">Odkryj</string>
     <string name="drawer_move_up">Przenieś w górę</string>
     <string name="drawer_move_down">Przenieś w dół</string>

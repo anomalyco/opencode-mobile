@@ -435,6 +435,12 @@ nonisolated extension OpenCodeClient {
 
   struct ShellOutputPayload: Decodable, Hashable, Sendable { var output: String }
 
+  nonisolated enum InlineImageLimits {
+    static let maxImages = 16
+    static let maxImageBytes = 20_000_000
+    static let maxTotalBytes = 32_000_000
+  }
+
   struct FilePayload: Decodable, Hashable, Sendable {
     var data: String?
     var uri: String?
@@ -479,41 +485,67 @@ nonisolated extension OpenCodeClient {
     }
 
     static func attachedImages(_ files: [FilePayload], messageID: String) -> [OpenCodeImageAttachment] {
-      files.enumerated().compactMap { index, file in
+      let maxImages = OpenCodeClient.InlineImageLimits.maxImages
+      let maxImageBytes = OpenCodeClient.InlineImageLimits.maxImageBytes
+      let maxTotalBytes = OpenCodeClient.InlineImageLimits.maxTotalBytes
+      var inlineCount = 0
+      var totalBytes = 0
+      var images: [OpenCodeImageAttachment] = []
+      for (index, file) in files.enumerated() {
         let cleanName = (file.name ?? "").split(separator: "/").last.map(String.init).flatMap { $0.isEmpty ? nil : $0 }
         if let placeholder = file.unavailablePlaceholder, placeholder.mime.lowercased().hasPrefix("image/") {
           let placeholderName = (placeholder.name ?? "").split(separator: "/").last.map(String.init).flatMap { $0.isEmpty ? nil : $0 } ?? cleanName
-          return OpenCodeImageAttachment(
-            id: "\(messageID)-img-\(index)",
-            data: Data(),
-            name: placeholderName,
-            mime: placeholder.mime,
-            isUnavailable: true
+          images.append(
+            OpenCodeImageAttachment(
+              id: "\(messageID)-img-\(index)",
+              data: Data(),
+              name: placeholderName,
+              mime: placeholder.mime,
+              isUnavailable: true
+            )
           )
+          continue
         }
-        guard let mime = file.mime, mime.lowercased().hasPrefix("image/") else { return nil }
+        guard let mime = file.mime, mime.lowercased().hasPrefix("image/") else { continue }
         if let hash = file.mediaHash {
-          return OpenCodeImageAttachment(
+          images.append(
+            OpenCodeImageAttachment(
+              id: "\(messageID)-img-\(index)",
+              data: Data(),
+              mediaHash: hash,
+              name: cleanName,
+              mime: mime,
+              byteCount: file.bytes,
+              pixelWidth: file.width,
+              pixelHeight: file.height
+            )
+          )
+          continue
+        }
+        guard inlineCount < maxImages,
+              let encoded = file.data
+        else { continue }
+        let remaining = maxTotalBytes - totalBytes
+        let limit = min(maxImageBytes, remaining)
+        guard encoded.utf8.count <= (limit * 4 / 3) + 4,
+              let data = Data(base64Encoded: encoded),
+              data.count <= maxImageBytes,
+              data.count <= remaining
+        else { continue }
+        inlineCount += 1
+        totalBytes += data.count
+        images.append(
+          OpenCodeImageAttachment(
             id: "\(messageID)-img-\(index)",
-            data: Data(),
-            mediaHash: hash,
+            data: data,
             name: cleanName,
-            mime: mime,
             byteCount: file.bytes,
             pixelWidth: file.width,
             pixelHeight: file.height
           )
-        }
-        guard let encoded = file.data, let data = Data(base64Encoded: encoded) else { return nil }
-        return OpenCodeImageAttachment(
-          id: "\(messageID)-img-\(index)",
-          data: data,
-          name: cleanName,
-          byteCount: file.bytes,
-          pixelWidth: file.width,
-          pixelHeight: file.height
         )
       }
+      return images
     }
 
     /// Desktop's `attached()`: inline files that aren't images or

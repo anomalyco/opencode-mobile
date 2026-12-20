@@ -467,7 +467,7 @@ nonisolated extension OpenCodeClient {
     }
   }
 
-  private struct LinkChanged: Error {}
+  struct LinkChanged: Error {}
 
   /// `work`, unless the connection pools are reset or `server` moves to
   /// another address after `start` (read before the address was chosen):

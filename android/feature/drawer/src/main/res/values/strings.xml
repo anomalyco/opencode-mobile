@@ -38,7 +38,6 @@
     <string name="drawer_mark_as_unread">Mark as Unread</string>
     <string name="drawer_mute">Mute</string>
     <string name="drawer_unmute">Unmute</string>
-    <string name="drawer_hide">Hide</string>
     <string name="drawer_unhide">Unhide</string>
     <string name="drawer_move_up">Move Up</string>
     <string name="drawer_move_down">Move Down</string>

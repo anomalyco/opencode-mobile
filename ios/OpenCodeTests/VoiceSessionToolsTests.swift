@@ -492,6 +492,42 @@ struct VoiceSessionToolsTests {
     #expect(seen.value.isEmpty)
   }
 
+  @Test(arguments: [-1, 0])
+  func nonPositiveLimitsClampToOneWithoutTrapping(limit: Int) async throws {
+    let reads = Reads()
+    let earpiece = earpiece
+    let upload = upload
+    var api = client(reads, search: { _ in [earpiece, upload] })
+    api.getSession = { _, _ in earpiece }
+    api.transcript = { _, _, _ in
+      [
+        .userText(id: "m1", text: "First"),
+        .assistantMarkdown(id: "m2-text-0", blocks: OpenCodeMarkdownBlock.blocks(from: "Second")),
+      ]
+    }
+    api.modelCatalog = { _, _ in
+      OpenCodeModelCatalog(models: [
+        OpenCodeModel(modelID: "gpt-5.4", providerID: "openai", name: "GPT-5.4"),
+        OpenCodeModel(modelID: "gpt-5.5", providerID: "openai", name: "GPT-5.5"),
+      ])
+    }
+    let tools = workspace(api, board: board(), viewing: earpiece)
+
+    let listed = try await rows(tools, "list_sessions", #"{"limit":\#(limit)}"#)
+    #expect(listed.count == 1)
+
+    let searched = try await rows(tools, "search_sessions", #"{"query":"zzzz","limit":\#(limit)}"#)
+    #expect(searched.count == 1)
+
+    let read = try await object(tools, "read_session", #"{"limit":\#(limit)}"#)
+    let messages = try #require(read["messages"] as? [String])
+    #expect(messages.count == 1)
+
+    let models = try await object(tools, "list_models", #"{"limit":\#(limit)}"#)
+    let modelRows = try #require(models["models"] as? [[String: Any]])
+    #expect(modelRows.count == 1)
+  }
+
 }
 
 /// The delegator's model tools: `list_models` and `switch_model`, for the

@@ -493,7 +493,12 @@ nonisolated final class VoiceCallSounds: Sendable {
     let snap = snapshot()
     ioQueue.async {
       if let data = try? JSONEncoder().encode(snap) {
-        try? data.write(to: URL(fileURLWithPath: path), options: .atomic)
+        do {
+          try data.write(to: URL(fileURLWithPath: path), options: .atomic)
+        } catch {
+          let ns = error as NSError
+          AppLog.voice.debug("Voice call sounds couldn’t write debug log: \(ns.domain) \(ns.code)")
+        }
       }
     }
 #endif

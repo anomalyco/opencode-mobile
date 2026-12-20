@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Vai a capo</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Non verrà più chiesto per</string>
     <string name="composer_request_always_allow">Consenti sempre</string>
 
     <!-- Queued messages -->
@@ -82,7 +81,6 @@
     <string name="composer_request_summary_hide_action">Nascondi i dettagli</string>
     <string name="composer_request_summary_show_command_action">Mostra il comando completo</string>
     <string name="composer_request_summary_show_details_action">Mostra tutti i dettagli</string>
-    <string name="composer_request_show_scope_action">Mostra per cosa non verrà più chiesto</string>
     <string name="composer_request_allow_once">Consenti una volta</string>
     <string name="composer_request_sending_description">Invio</string>
 

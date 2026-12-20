@@ -37,7 +37,6 @@
     <string name="drawer_mark_as_unread">标为未读</string>
     <string name="drawer_mute">静音</string>
     <string name="drawer_unmute">取消静音</string>
-    <string name="drawer_hide">隐藏</string>
     <string name="drawer_unhide">取消隐藏</string>
     <string name="drawer_move_up">上移</string>
     <string name="drawer_move_down">下移</string>

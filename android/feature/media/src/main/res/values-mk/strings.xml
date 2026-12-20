@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Прикажи преглед</string>
     <string name="media_file_show_source_description">Прикажи изворен код</string>
+    <string name="media_file_markdown_too_large">Се прикажува изворниот код — оваа датотека е преголема или пресложена за преглед</string>
     <string name="media_file_unwrap_lines_description">Не преломувај редови</string>
     <string name="media_file_wrap_lines_description">Преломи редови</string>
     <string name="media_file_start_pip_description">Вклучи слика во слика</string>

@@ -476,6 +476,8 @@ internal data class ComposerSnapshot(
     val draftProject: OpenCodeProject?,
     val dockResponding: Boolean,
     val composerFocusRequest: Int,
+    /** A subagent's session: it takes no prompts, so the composer reads what it's running. */
+    val subagent: SubagentStatus? = null,
 ) {
     val hasBackgroundWork: Boolean get() = backgroundAgents > 0 || backgroundShells > 0 || backgroundScripts > 0
 
@@ -532,6 +534,9 @@ internal data class ComposerSnapshot(
                 draftProject = state.draftProject,
                 dockResponding = dock != null && dock in state.respondingRequestIDs,
                 composerFocusRequest = state.composerFocusRequest,
+                subagent = state.session?.takeIf { state.isSubagentSession }?.let {
+                    SubagentStatus(it.agent, it.busyMilliseconds, it.idleMilliseconds)
+                },
             )
         }
     }
@@ -552,6 +557,8 @@ fun SessionComposer(
     store: StoreOf<SessionFeature.State, SessionFeature.Action>,
     modifier: Modifier = Modifier,
     callStore: VoiceStoreOf? = null,
+    /** A pushed subagent's way back to its parent, offered where its composer would be. */
+    onMainSession: (() -> Unit)? = null,
 ) {
     val host = LocalSessionComposerHost.current ?: remember { SessionComposerHost() }
     val view = remember { SessionComposerViewState() }
@@ -595,6 +602,7 @@ fun SessionComposer(
         callOwnsAudio = callStore != null && !callShowsCard,
         attachmentMenu = LocalSessionAttachmentMenu.current,
         windowSize = LocalWindowInfo.current.containerSize,
+        onMainSession = onMainSession,
     )
 
     SyncComposerAutocomplete(
@@ -762,6 +770,7 @@ internal class SessionComposerEnv(
     val attachmentMenu: SessionAttachmentMenuState? = null,
     /** The window's size (px): a sent photo's copy flies only from a thumbnail on screen. */
     val windowSize: IntSize = IntSize.Zero,
+    val onMainSession: (() -> Unit)? = null,
 ) {
     /** iOS `hasCall`: the screen's own call or its root's. */
     val hasCall: Boolean get() = s.hasCall || callStore != null
@@ -1446,7 +1455,7 @@ private fun SessionComposerEnv.ComposerCapsule() {
     RequestPanelPresence()
     val showsRequestPanel = holdsRequestPanelRoom || lingersRequestPanel
     // With no panel, Composer Autocomplete's suggestions grow there instead.
-    val showsAutocomplete = !showsRequestPanel
+    val showsAutocomplete = !showsRequestPanel && s.subagent == null
     SideEffect { if (host.showsAutocomplete != showsAutocomplete) host.showsAutocomplete = showsAutocomplete }
     // Read where it's used (layout, or the panel's own scope), never here: the room under the
     // header changes on every frame of the keyboard's animation.
@@ -1479,6 +1488,18 @@ private fun SessionComposerEnv.ComposerCapsule() {
                 }
             },
     ) {
+        val subagent = s.subagent
+        if (subagent != null && !showsRequestPanel) {
+            SubagentComposerBar(
+                session = subagent,
+                isRunning = s.isRunning,
+                isPaused = host.connection != null,
+                modelLabel = s.modelShortName.ifEmpty { s.modelLabel },
+                onMainSession = onMainSession,
+                modifier = Modifier.hiddenUnderFloatingCall(host.floatingCallCovers),
+            )
+            return@Box
+        }
         // iOS `composerSurfacePanel`: the request's panel, else the suggestions, on the surface.
         val autocompleteHeight = rememberAutocompletePanelHeight(autocomplete)
         // Whole rows up to the header's bottom, else the status bar's, else the window's top.

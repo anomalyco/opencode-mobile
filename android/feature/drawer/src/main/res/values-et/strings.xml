@@ -38,7 +38,6 @@
     <string name="drawer_mark_as_unread">Märgi lugematuks</string>
     <string name="drawer_mute">Vaigista</string>
     <string name="drawer_unmute">Tühista vaigistus</string>
-    <string name="drawer_hide">Peida</string>
     <string name="drawer_unhide">Näita</string>
     <string name="drawer_move_up">Liiguta üles</string>
     <string name="drawer_move_down">Liiguta alla</string>

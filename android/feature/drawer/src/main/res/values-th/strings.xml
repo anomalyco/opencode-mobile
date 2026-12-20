@@ -37,7 +37,6 @@
     <string name="drawer_mark_as_unread">ทำเครื่องหมายว่ายังไม่อ่าน</string>
     <string name="drawer_mute">ปิดการแจ้งเตือน</string>
     <string name="drawer_unmute">เปิดการแจ้งเตือน</string>
-    <string name="drawer_hide">ซ่อน</string>
     <string name="drawer_unhide">เลิกซ่อน</string>
     <string name="drawer_move_up">เลื่อนขึ้น</string>
     <string name="drawer_move_down">เลื่อนลง</string>

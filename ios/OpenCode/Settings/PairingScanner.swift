@@ -14,6 +14,7 @@ struct PairingScannerView: View {
 
   @Dependency(\.pasteboard) private var pasteboard
   @Environment(\.openURL) private var openURL
+  @Environment(\.scenePhase) private var scenePhase
   @State private var cameraAccess = AVCaptureDevice.authorizationStatus(for: .video)
   @State private var pasteFailed = false
 
@@ -74,9 +75,16 @@ struct PairingScannerView: View {
         Text("Your clipboard doesn’t have a pairing link. Copy the link that opencode pair --remote prints, then try again.")
       }
       .task {
+        let status = AVCaptureDevice.authorizationStatus(for: .video)
+        if cameraAccess != status { cameraAccess = status }
         guard cameraAccess == .notDetermined, PairingScannerView.isCameraAvailable else { return }
         _ = await AVCaptureDevice.requestAccess(for: .video)
         cameraAccess = AVCaptureDevice.authorizationStatus(for: .video)
+      }
+      .onChange(of: scenePhase) { _, phase in
+        guard phase == .active else { return }
+        let status = AVCaptureDevice.authorizationStatus(for: .video)
+        if cameraAccess != status { cameraAccess = status }
       }
     }
     .environment(\.colorScheme, .dark)

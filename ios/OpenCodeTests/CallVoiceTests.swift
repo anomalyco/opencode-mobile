@@ -161,6 +161,7 @@ struct CallVoiceTests {
     let client = VoiceCallLogClient(recorder: recorder)
     #expect(client.list().map(\.id) == [id])
     client.delete(id)
+    recorder.waitForLiveWrites()
     #expect(client.list().isEmpty)
 
     $callVoice.withLock { $0 = .default }

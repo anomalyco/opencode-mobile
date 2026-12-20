@@ -171,7 +171,7 @@ nonisolated final class ShellPromptGlyph {
       lapAge += dt
       let start = x
       // The push reservoir drains into speed; friction takes it away.
-      let v0 = v, dR = reservoir * (1 - exp(-dt / C.push))
+      let dR = reservoir * (1 - exp(-dt / C.push))
       reservoir -= dR
       v += dR
       // Lapping, friction only takes the speed above the cruise floor; coasting, all of it.
@@ -196,7 +196,7 @@ nonisolated final class ShellPromptGlyph {
           if H - x < 0.006 || v < 0.03 { land() }
         } else {
           // No home in friction's reach yet: it carries on at no less than the cruise speed until one is.
-          v = max(v, v0)
+          v = max(v, C.cruise)
           x += v * dt
           travelled += x - start
         }

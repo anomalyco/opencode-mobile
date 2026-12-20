@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">ตัดบรรทัด</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">จะไม่ถามอีกสำหรับ</string>
     <string name="composer_request_always_allow">อนุญาตเสมอ</string>
 
     <!-- Queued messages -->
@@ -78,7 +77,6 @@
     <string name="composer_request_summary_hide_action">ซ่อนรายละเอียด</string>
     <string name="composer_request_summary_show_command_action">แสดงคำสั่งเต็ม</string>
     <string name="composer_request_summary_show_details_action">แสดงรายละเอียดทั้งหมด</string>
-    <string name="composer_request_show_scope_action">แสดงสิ่งที่จะไม่ถามอีก</string>
     <string name="composer_request_allow_once">อนุญาตครั้งเดียว</string>
     <string name="composer_request_sending_description">กำลังส่ง</string>
 

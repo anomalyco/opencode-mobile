@@ -37,7 +37,6 @@
     <string name="drawer_mark_as_unread">未読にする</string>
     <string name="drawer_mute">ミュート</string>
     <string name="drawer_unmute">ミュートを解除</string>
-    <string name="drawer_hide">非表示</string>
     <string name="drawer_unhide">再表示</string>
     <string name="drawer_move_up">上に移動</string>
     <string name="drawer_move_down">下に移動</string>

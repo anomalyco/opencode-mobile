@@ -37,7 +37,6 @@
     <string name="drawer_mark_as_unread">မဖတ်ရသေးဟု မှတ်ပါ</string>
     <string name="drawer_mute">အသိပေးချက် ပိတ်ပါ</string>
     <string name="drawer_unmute">အသိပေးချက် ပြန်ဖွင့်ပါ</string>
-    <string name="drawer_hide">ဖျောက်ရန်</string>
     <string name="drawer_unhide">ပြန်ပြရန်</string>
     <string name="drawer_move_up">အပေါ်သို့ ရွှေ့ပါ</string>
     <string name="drawer_move_down">အောက်သို့ ရွှေ့ပါ</string>

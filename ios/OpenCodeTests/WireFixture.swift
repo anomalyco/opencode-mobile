@@ -11,7 +11,7 @@ nonisolated final class WireFixture: @unchecked Sendable {
     case failure(URLError.Code)
     /// Sends `status` and `body`, then holds the connection open without
     /// another byte: a stream stranded on a route that went away.
-    case open(status: Int, body: String)
+    case open(status: Int, body: String, headers: [String: String] = [:])
     /// Never answers at all: a blackholed address.
     case silent
 
@@ -22,7 +22,7 @@ nonisolated final class WireFixture: @unchecked Sendable {
       switch self {
       case let .json(status, body, _): "\(status) \(body)"
       case let .failure(code): "URLError \(code.rawValue)"
-      case let .open(status, body): "\(status) \(body) (held open)"
+      case let .open(status, body, _): "\(status) \(body) (held open)"
       case .silent: "no answer"
       }
     }
@@ -93,8 +93,8 @@ nonisolated final class WireFixture: @unchecked Sendable {
       connection.finish(url: responseURL ?? url, status: status, headers: headers.merging(["Content-Type": "application/json"]) { a, _ in a }, body: Data(body.utf8))
     case let .failure(code):
       connection.fail(URLError(code))
-    case let .open(status, body):
-      connection.hold(url: url, status: status, body: Data(body.utf8))
+    case let .open(status, body, headers):
+      connection.hold(url: url, status: status, headers: headers, body: Data(body.utf8))
     case .silent:
       break
     }
@@ -142,8 +142,13 @@ nonisolated final class WireURLProtocol: URLProtocol, @unchecked Sendable {
   override func startLoading() { Self.fixture(for: request)?.respond(to: request, via: self) }
   override func stopLoading() { stateLock.withLock { stopped = true } }
 
-  func hold(url: URL, status: Int, body: Data) {
-    let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "text/event-stream"])!
+  func hold(url: URL, status: Int, headers: [String: String] = [:], body: Data) {
+    let response = HTTPURLResponse(
+      url: url,
+      statusCode: status,
+      httpVersion: "HTTP/1.1",
+      headerFields: headers.merging(["Content-Type": "text/event-stream"]) { a, _ in a }
+    )!
     client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
     if !body.isEmpty { client?.urlProtocol(self, didLoad: body) }
   }

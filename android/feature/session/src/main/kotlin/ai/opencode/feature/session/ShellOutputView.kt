@@ -283,10 +283,20 @@ private fun Content(state: ShellOutputFeature.State, isFollowing: Boolean, jumpR
         state.output.isNotEmpty() -> ShellOutputTextView(state.output, state.startCursor, isFollowing, jumpRequest, onFollowingChanged)
         state.isUnavailable -> EmptyState(stringResource(R.string.session_shell_output_unavailable_title), stringResource(R.string.session_shell_output_unavailable_message))
         !state.isLoaded -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        else -> EmptyState(
-            if (state.isRunning) stringResource(R.string.session_shell_no_output_yet_title) else stringResource(R.string.session_shell_no_output_title),
-            if (state.isRunning) stringResource(R.string.session_shell_no_output_yet_message) else null,
-        )
+        state.isRunning -> Row(
+            Modifier.fillMaxSize().padding(horizontal = 16.dp).semantics(mergeDescendants = true) {},
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+            Text(
+                if (state.isStopping) stringResource(R.string.session_shell_status_stopping) else stringResource(R.string.session_shell_waiting_for_output),
+                style = OpenCodeTextStyles.subheadline,
+                color = OpenCodeTheme.colors.secondaryText,
+                textAlign = TextAlign.Center,
+            )
+        }
+        else -> EmptyState(stringResource(R.string.session_shell_no_output_title), null)
     }
 }
 
@@ -295,15 +305,16 @@ private fun EmptyState(title: String, description: String?) {
     OpenCodeContentUnavailable(SFSymbol.Terminal, title, Modifier.fillMaxSize(), description = description)
 }
 
-/** One output line and its absolute byte offset, its stable key: trimming or loading earlier keeps the reader's place. */
-private data class OutputLine(val offset: Long, val text: String)
+/** One output row and its absolute byte offset, its stable key: trimming or loading earlier keeps the reader's place. */
+internal data class OutputLine(val offset: Long, val text: String)
 
 /**
- * The output's lines, kept across polls: output that only grew re-reads from its last line on,
+ * The output's rows, kept across polls: output that only grew re-reads from its last row on,
  * so a long capture isn't split again on every append. Anything else (trimmed, loaded earlier)
- * is read whole.
+ * is read whole. A row is a line, or [rowCharacters] of a longer one (a progress bar, minified
+ * output), so no row takes long to lay out.
  */
-private class OutputLines {
+internal class OutputLines {
     private var text = ""
     private var startCursor = -1
     private var lines: List<OutputLine> = emptyList()
@@ -336,16 +347,30 @@ private class OutputLines {
         var lastStart = from
         while (lineStart <= text.length) {
             val newline = text.indexOf('\n', lineStart)
-            val end = if (newline < 0) text.length else newline
+            var end = if (newline < 0) text.length else newline
+            val isPiece = end - lineStart > rowCharacters
+            if (isPiece) {
+                end = lineStart + rowCharacters
+                if (Character.isHighSurrogate(text[end - 1])) end--
+            }
             val line = text.substring(lineStart, end)
             if (newline < 0 && line.isEmpty() && into.isNotEmpty()) break
             into += OutputLine(offset, line)
             lastStart = lineStart
+            if (isPiece) {
+                offset += ShellOutputFeature.utf8Count(line)
+                lineStart = end
+                continue
+            }
             offset += ShellOutputFeature.utf8Count(line) + 1
             if (newline < 0) break
             lineStart = newline + 1
         }
         return lastStart
+    }
+
+    companion object {
+        const val rowCharacters = 4_096
     }
 }
 

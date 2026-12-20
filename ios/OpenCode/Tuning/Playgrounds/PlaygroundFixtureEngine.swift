@@ -12,6 +12,7 @@ import UIKit
 @MainActor
 @Observable
 final class PlaygroundFixtureEngine {
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   nonisolated static let server = OpenCodeServer(
     url: "https://playground.opencode.invalid",
     username: "opencode",

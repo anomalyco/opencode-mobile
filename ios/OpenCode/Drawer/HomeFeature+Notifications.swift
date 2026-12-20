@@ -74,7 +74,7 @@ extension HomeFeature {
       )
       var signals: [String: InAppNoticeSignal.Session] = [:]
       signals.reserveCapacity(sessions.count)
-      for session in sessions where session.parentID == nil && !status.isMuted(session.id) {
+      for session in sessions where session.parentID == nil && !session.isArchived && !status.isMuted(session.id) {
         let indicator = status.indicator(for: session)
         signals[session.id] = .init(
           title: session.title,

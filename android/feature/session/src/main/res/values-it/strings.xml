@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Apri la foto a schermo intero</string>
     <string name="session_attachment_image_description">Immagine allegata %1$d</string>
     <string name="session_attachment_video_description">Video allegato %1$d</string>
+    <string name="session_attachment_video_file_description">Video allegato %1$s</string>
+    <string name="session_attachment_open_video_label">Riproduci il video a schermo intero</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">La tua risposta</string>
     <string name="session_answer_own_type_label">Scrivi o detta la tua risposta</string>
@@ -140,6 +142,7 @@
     <string name="session_message_placeholder">Messaggio</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Torna alla sessione principale</string>
+    <string name="session_subagent_main_session">Sessione principale</string>
     <string name="session_header_open_from_catch_up_label">Apri la sessione ed esci da Mettiti in pari</string>
     <string name="session_header_show_details_label">Mostra dettagli della sessione</string>
     <string name="session_header_idle_description">In attesa</string>
@@ -168,9 +171,8 @@
     <string name="session_shell_load_earlier">Carica precedenti</string>
     <string name="session_shell_output_unavailable_title">Output non disponibile</string>
     <string name="session_shell_output_unavailable_message">Il server non ha più l\'output di questa shell.</string>
-    <string name="session_shell_no_output_yet_title">Ancora nessun output</string>
     <string name="session_shell_no_output_title">Nessun output</string>
-    <string name="session_shell_no_output_yet_message">L\'output appare qui man mano che il comando lo genera.</string>
+    <string name="session_shell_waiting_for_output">In attesa di output…</string>
     <string name="session_shell_status_stopping">Interruzione in corso…</string>
     <string name="session_shell_status_unavailable">Non disponibile</string>
     <string name="session_shell_status_interrupted">Interrotto</string>

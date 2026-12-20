@@ -38,7 +38,6 @@
     <string name="drawer_mark_as_unread">Markera som oläst</string>
     <string name="drawer_mute">Tysta</string>
     <string name="drawer_unmute">Slå på aviseringar</string>
-    <string name="drawer_hide">Göm</string>
     <string name="drawer_unhide">Visa</string>
     <string name="drawer_move_up">Flytta upp</string>
     <string name="drawer_move_down">Flytta ner</string>

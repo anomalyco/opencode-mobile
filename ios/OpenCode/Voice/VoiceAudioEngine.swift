@@ -46,94 +46,6 @@ nonisolated enum VoiceAudioRoute {
   }
 }
 
-/// Abstracts `AVAudioSession` and playback lifecycle so `VoiceAudioEngine`'s
-/// routing and gain-ramp state machine can be unit-tested deterministically
-/// without hardware audio I/O.
-nonisolated protocol VoiceAudioSessionControlling: Sendable {
-  var category: AVAudioSession.Category { get }
-  var mode: AVAudioSession.Mode { get }
-  var categoryOptions: AVAudioSession.CategoryOptions { get }
-  var outputPorts: [AVAudioSession.Port] { get }
-  var isInputAvailable: Bool { get }
-  var outputLatency: TimeInterval { get }
-  var ioBufferDuration: TimeInterval { get }
-  var routeDescription: String { get }
-
-  func requestRecordPermission() async -> Bool
-  func setPreferredInputNil() throws
-  func setCategory(
-    _ category: AVAudioSession.Category,
-    mode: AVAudioSession.Mode,
-    options: AVAudioSession.CategoryOptions
-  ) throws
-  func setPrefersNoInterruptionsFromSystemAlerts(_ value: Bool) throws
-  func setAllowHapticsAndSystemSoundsDuringRecording(_ value: Bool) throws
-  func setActive(_ active: Bool) throws
-  /// `setActive(false, options: .notifyOthersOnDeactivation)`.
-  func deactivate() throws
-  func overrideOutputAudioPort(_ portOverride: AVAudioSession.PortOverride) throws
-  func notePlaybackStarted()
-  func notePlaybackEnqueued(bytes: Int)
-  func notePlaybackVolume(_ volume: Float)
-  func noteStopped()
-}
-
-nonisolated extension VoiceAudioSessionControlling {
-  func notePlaybackStarted() {}
-  func notePlaybackEnqueued(bytes: Int) {}
-  func notePlaybackVolume(_ volume: Float) {}
-  func noteStopped() {}
-}
-
-nonisolated struct LiveVoiceAudioSession: VoiceAudioSessionControlling {
-  private var session: AVAudioSession { .sharedInstance() }
-
-  var category: AVAudioSession.Category { session.category }
-  var mode: AVAudioSession.Mode { session.mode }
-  var categoryOptions: AVAudioSession.CategoryOptions { session.categoryOptions }
-  var outputPorts: [AVAudioSession.Port] { session.currentRoute.outputs.map(\.portType) }
-  var isInputAvailable: Bool { session.isInputAvailable }
-  var outputLatency: TimeInterval { session.outputLatency }
-  var ioBufferDuration: TimeInterval { session.ioBufferDuration }
-  var routeDescription: String { VoiceAudioQuality.route() }
-
-  func requestRecordPermission() async -> Bool {
-    await AVAudioApplication.requestRecordPermission()
-  }
-
-  func setPreferredInputNil() throws {
-    try session.setPreferredInput(nil)
-  }
-
-  func setCategory(
-    _ category: AVAudioSession.Category,
-    mode: AVAudioSession.Mode,
-    options: AVAudioSession.CategoryOptions
-  ) throws {
-    try session.setCategory(category, mode: mode, options: options)
-  }
-
-  func setPrefersNoInterruptionsFromSystemAlerts(_ value: Bool) throws {
-    try session.setPrefersNoInterruptionsFromSystemAlerts(value)
-  }
-
-  func setAllowHapticsAndSystemSoundsDuringRecording(_ value: Bool) throws {
-    try session.setAllowHapticsAndSystemSoundsDuringRecording(value)
-  }
-
-  func setActive(_ active: Bool) throws {
-    try session.setActive(active)
-  }
-
-  func deactivate() throws {
-    try session.setActive(false, options: .notifyOthersOnDeactivation)
-  }
-
-  func overrideOutputAudioPort(_ portOverride: AVAudioSession.PortOverride) throws {
-    try session.overrideOutputAudioPort(portOverride)
-  }
-}
-
 actor VoiceAudioEngine {
   /// Stable category options for voice calls: `.defaultToSpeaker` is omitted so
   /// a raise-started call begins on the receiver from the first sample, and
@@ -155,6 +67,8 @@ actor VoiceAudioEngine {
   /// Initial playback gain at the start of a receiver → speaker transition.
   nonisolated static let speakerRampStartVolume: Float = 0.15
   nonisolated static let speakerRampSteps = 7
+  /// Backoff delays before retrying failed interruption or configuration recovery.
+  nonisolated static let recoveryRetryDelays: [Duration] = [.milliseconds(200), .milliseconds(500), .seconds(1), .seconds(2)]
 
   /// Raise to Talk: the phone is at the user's ear. Stored even before
   /// `running` so a pre-start `setAtEar(true)` is applied at engine start.
@@ -230,6 +144,7 @@ actor VoiceAudioEngine {
   private var qualityTask: Task<Void, Never>?
   private var labInputTask: Task<Void, Never>?
   private var rampTask: Task<Void, Never>?
+  private var recoveryTask: Task<Void, Never>?
   private(set) var rampGeneration = 0
   private(set) var playbackVolume: Float = 1.0
   /// Bumps `AudioSessionGeneration`; injected so tests needn't share it.
@@ -542,14 +457,12 @@ actor VoiceAudioEngine {
     finishStreams()
     guard customSession == nil else { return }
     CallAudioPlayer.detach(from: engine)
-    engine.stop()
-    _ = OCCatchException {
-      engine.inputNode.removeTap(onBus: 0)
-      player.removeTap(onBus: 0)
-    }
+    guarded("Stopping call audio engine") { engine.stop() }
+    guarded("Removing input tap") { engine.inputNode.removeTap(onBus: 0) }
+    guarded("Removing playback tap") { player.removeTap(onBus: 0) }
     if hasCueTap {
-      cueMixer.removeTap(onBus: 0)
       hasCueTap = false
+      guarded("Removing cue tap") { cueMixer.removeTap(onBus: 0) }
     }
     if !demo, engine.inputNode.isVoiceProcessingEnabled {
       try? AudioEngineGuard.perform("Disabling voice processing") {
@@ -647,13 +560,17 @@ actor VoiceAudioEngine {
     loopPlayer.volume = 1
   }
 
+  private func guarded(_ operation: String, _ body: () -> Void) {
+    _ = try? AudioEngineGuard.perform(operation, body)
+  }
+
   private func stopCues() {
     cueCommands?.finish()
     cueCommands = nil
     cueTask?.cancel()
     cueTask = nil
     loopSamples = nil
-    loopPlayer.stop()
+    guarded("Stopping cue loop") { loopPlayer.stop() }
     loopPlayer.volume = 1
   }
 
@@ -838,6 +755,7 @@ actor VoiceAudioEngine {
 
   func stop() {
     cancelSpeakerRamp()
+    cancelRecoveryRetry()
     labInputTask?.cancel()
     labInputTask = nil
     guard running else { return }
@@ -871,20 +789,20 @@ actor VoiceAudioEngine {
     let endSamples = VoiceCallSounds.shared.endCallClock(id: id, playEndCue: shouldPlayEnd)
     // Stop capture and disable VPIO immediately so the microphone and capture
     // engine are released at once.
-    engine.inputNode.removeTap(onBus: 0)
-    player.removeTap(onBus: 0)
+    guarded("Removing input tap") { engine.inputNode.removeTap(onBus: 0) }
+    guarded("Removing playback tap") { player.removeTap(onBus: 0) }
     if hasCueTap {
-      cueMixer.removeTap(onBus: 0)
       hasCueTap = false
+      guarded("Removing cue tap") { cueMixer.removeTap(onBus: 0) }
     }
-    player.stop()
+    guarded("Stopping playback") { player.stop() }
     CallAudioPlayer.detach(from: engine)
-    for cuePlayer in cuePlayers { cuePlayer.stop() }
+    for cuePlayer in cuePlayers { guarded("Stopping cue playback") { cuePlayer.stop() } }
     stopCues()
     try? AudioEngineGuard.perform("Disabling voice processing") {
       try engine.inputNode.setVoiceProcessingEnabled(false)
     }
-    engine.stop()
+    guarded("Stopping call audio engine") { engine.stop() }
     finishStreams()
 
     guard let endSamples,
@@ -1032,20 +950,21 @@ actor VoiceAudioEngine {
       }
       interruptionInProgress = true
       recoveryPending = true
+      cancelRecoveryRetry()
       audioHolder.invalidateActivation()
       cancelSpeakerRamp()
       if customSession == nil {
-        engine.pause()
+        guarded("Pausing call audio engine") { engine.pause() }
       }
       // What was queued won't play: drop it, so nothing waits on a drain.
       resetPlaybackQueue()
       if customSession == nil {
-        player.stop()
-        for cuePlayer in cuePlayers { cuePlayer.stop() }
-        loopPlayer.stop()
+        guarded("Stopping playback") { player.stop() }
+        for cuePlayer in cuePlayers { guarded("Stopping cue playback") { cuePlayer.stop() } }
+        guarded("Stopping cue loop") { loopPlayer.stop() }
       }
       note(.audio, "⚠︎ Audio interrupted (another app or call took it)")
-      VoiceAudioLevels.shared.reset()
+      VoiceAudioLevels.shared.reset(keepingMuted: true)
       eventContinuation?.yield(.interrupted)
     case .ended:
       guard running else { return }
@@ -1057,7 +976,37 @@ actor VoiceAudioEngine {
     }
   }
 
-  private func recoverFromInterruption() {
+  private func cancelRecoveryRetry() {
+    recoveryTask?.cancel()
+    recoveryTask = nil
+  }
+
+  private func scheduleRecoveryRetry(attempt: Int = 0) {
+    cancelRecoveryRetry()
+    guard attempt < Self.recoveryRetryDelays.count else { return }
+    let delay = Self.recoveryRetryDelays[attempt]
+    let clock = clock
+    recoveryTask = Task { [weak self] in
+      do { try await clock.sleep(for: delay) } catch { return }
+      await self?.runScheduledRecovery(attempt: attempt + 1)
+    }
+  }
+
+  private func runScheduledRecovery(attempt: Int) {
+    guard !Task.isCancelled else { return }
+    recoveryTask = nil
+    guard running, !interruptionInProgress, recoveryPending else { return }
+    recoverFromInterruption(attempt: attempt)
+  }
+
+  private func enterRecovery() {
+    recoveryPending = true
+    eventContinuation?.yield(.interrupted)
+    scheduleRecoveryRetry()
+  }
+
+  private func recoverFromInterruption(attempt: Int = 0) {
+    cancelRecoveryRetry()
     do {
       try audioHolder.activate {
         if session.category != .playAndRecord || session.mode != mode || session.categoryOptions != sessionCategoryOptions {
@@ -1075,16 +1024,22 @@ actor VoiceAudioEngine {
       // call): rebuild the tap for the format the engine has now.
       if customSession == nil {
         let hardwareFormat = engine.inputNode.outputFormat(forBus: 0)
-        guard hardwareFormat.sampleRate > 0, hardwareFormat.channelCount > 0 else { return }
-        engine.inputNode.removeTap(onBus: 0)
+        guard hardwareFormat.sampleRate > 0, hardwareFormat.channelCount > 0 else {
+          scheduleRecoveryRetry(attempt: attempt)
+          return
+        }
+        guarded("Removing input tap") { engine.inputNode.removeTap(onBus: 0) }
         try installTap(format: hardwareFormat)
       }
       try startPlayback()
       if customSession == nil, let loopSamples { startLoop(loopSamples) }
       recoveryPending = false
       eventContinuation?.yield(.resumed)
+    } catch is CancellationError {
+      return
     } catch {
       AppLog.voice.error("Couldn’t resume call audio (\((error as NSError).code))")
+      scheduleRecoveryRetry(attempt: attempt)
     }
   }
 
@@ -1125,12 +1080,27 @@ actor VoiceAudioEngine {
     // Keep the old tap until there's a usable format to replace it with.
     let hardwareFormat = engine.inputNode.outputFormat(forBus: 0)
     guard hardwareFormat.sampleRate > 0, hardwareFormat.channelCount > 0 else { return }
-    engine.inputNode.removeTap(onBus: 0)
-    try? installTap(format: hardwareFormat)
+    guarded("Removing input tap") { engine.inputNode.removeTap(onBus: 0) }
+    do {
+      try installTap(format: hardwareFormat)
+    } catch {
+      AppLog.voice.error("Couldn’t reinstall microphone tap (\((error as NSError).code))")
+      enterRecovery()
+      return
+    }
     note(.audio, "Route changed · " + session.routeDescription)
     if !engine.isRunning {
       scheduler.stop()
-      do { try startPlayback() } catch { return }
+      do {
+        try startPlayback()
+      } catch is CancellationError {
+        return
+      } catch {
+        guard running else { return }
+        AppLog.voice.error("Couldn’t restart call audio (\((error as NSError).code))")
+        enterRecovery()
+        return
+      }
     }
     eventContinuation?.yield(.routeChanged)
   }

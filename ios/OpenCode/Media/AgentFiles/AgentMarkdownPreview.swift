@@ -1,41 +1,66 @@
 import SwiftUI
 
 extension OpenCodeMarkdownBlock {
-  /// Per-parse, never shared with the streaming parser. Reject dense input
-  /// before splitting fences or allocating attributed cells. Counting even
-  /// escaped and outer pipes gives a conservative upper bound on cell work.
+  /// Per-parse, never shared with the streaming parser. Preflights total
+  /// bytes, lines, single-line length, and backtick density in one
+  /// zero-allocation UTF-8 pass, then enforces exact table column and cell caps
+  /// inside the parser right after `splitTableCells` and before inline cell
+  /// attribution so non-table pipes in prose, regexes, and code fences never
+  /// trigger false fallbacks and ragged/Unicode tables cannot bypass the cap.
   nonisolated final class FilePreviewBudget {
+    static let maxBlockBytes = 16 * 1024
+    static let maxTableColumns = 32
+    static let maxTableCells = 12_288
+
     private(set) var exceeded = false
+    private var tableCells = 0
 
     init?(_ source: String) {
       guard source.utf8.count <= 768 * 1024 else { return nil }
-      var lines = 1, lineBytes = 0, pipes = 0, cells = 0, ticks = 0
+      var lines = 1, lineBytes = 0, ticks = 0
+      var prev2: UInt8 = 0, prev1: UInt8 = 0
       for byte in source.utf8 {
         if byte == 10 {
           lines += 1
           guard lines <= 4_096, !Task.isCancelled else { return nil }
           lineBytes = 0
-          pipes = 0
+          prev2 = 0
+          prev1 = 0
           continue
         }
         lineBytes += 1
-        guard lineBytes <= AgentTextDocument.maxParagraphBytes else { return nil }
-        if byte == 124 {
-          cells += pipes == 0 ? 2 : 1
-          pipes += 1
-          guard cells <= 12_288, pipes < 32 else { return nil }
-        } else if byte == 96 {
+        guard lineBytes <= Self.maxBlockBytes else { return nil }
+        // Count both ASCII backtick (0x60) and U+1FEF GREEK VARIA (0xE1 0xBF 0xAF),
+        // which is canonically equivalent to "`" in Swift String.
+        if byte == 96 || (prev2 == 0xE1 && prev1 == 0xBF && byte == 0xAF) {
           ticks += 1
           guard ticks <= 12_288 else { return nil }
         }
+        prev2 = prev1
+        prev1 = byte
       }
     }
 
     /// Only the parser knows where a multiline paragraph, quote, formula or
     /// fence ends. Check it before inline parsing, highlighting or warming.
     func allowsBlock(_ text: String) -> Bool {
-      if text.utf8.count > 16 * 1024 { exceeded = true }
+      if text.utf8.count > Self.maxBlockBytes { exceeded = true }
       return !exceeded
+    }
+
+    /// Enforced per parsed GFM table row (header and every body row) right
+    /// after `splitTableCells` and before any cell's inline Markdown runs.
+    func allowsTableRow(columnCount: Int) -> Bool {
+      guard columnCount <= Self.maxTableColumns else {
+        exceeded = true
+        return false
+      }
+      tableCells += columnCount
+      if tableCells > Self.maxTableCells {
+        exceeded = true
+        return false
+      }
+      return true
     }
   }
 }
@@ -112,6 +137,7 @@ nonisolated final class AgentMarkdownDocument: Equatable, Sendable {
       for index in 0...rows.count {
         guard !Task.isCancelled else { return nil }
         let row = index == 0 ? header : rows[index - 1]
+        guard row.count <= OpenCodeMarkdownBlock.FilePreviewBudget.maxTableColumns else { return nil }
         for (column, cell) in row.enumerated() {
           if column == lengths.count { lengths.append(0) }
           if lengths[column] < 50 {

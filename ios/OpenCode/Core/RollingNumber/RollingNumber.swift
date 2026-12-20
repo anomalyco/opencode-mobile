@@ -349,6 +349,7 @@ struct RollingNumber: View {
 // MARK: - Font Metrics
 
 final class RollingNumberMetrics {
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   let lineHeight: CGFloat
   let ascender: CGFloat
   private let font: UIFont

@@ -388,7 +388,7 @@ struct AppView: View {
               }
               Spacer(minLength: 8)
             }
-            .contentShape(.rect)
+            .openCodeTapTarget()
           }
           .buttonStyle(.plain)
 
@@ -531,7 +531,7 @@ struct AppView: View {
         }
       }
 
-      headerFields
+      HeaderFieldsEditor(headers: $store.headers, problem: store.headerProblem)
 
       Button {
         focusedCredentialField = nil
@@ -603,66 +603,37 @@ struct AppView: View {
       || store.headerProblem != nil
   }
 
-  /// Custom headers: rows of name and value, sent with every request.
-  private var headerFields: some View {
+  private func placeholder(_ text: String) -> Text {
+    Text(text).foregroundStyle(Color(.placeholderText))
+  }
+}
+
+/// Custom headers: rows of name and value, sent with every request.
+/// Keeps a stable identity per row so deleting a non-last row never shifts
+/// another row's text-field focus, selection, or IME state onto it.
+private struct HeaderFieldsEditor: View {
+  @Binding var headers: [OpenCodeServer.Header]
+  let problem: String?
+  @State private var rowIDs: [UUID]
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  init(headers: Binding<[OpenCodeServer.Header]>, problem: String?) {
+    _headers = headers
+    self.problem = problem
+    _rowIDs = State(initialValue: headers.wrappedValue.map { _ in UUID() })
+  }
+
+  var body: some View {
+    let rows = Array(rowIDs.prefix(headers.count).enumerated())
     VStack(alignment: .leading, spacing: 7) {
       Text("Headers")
         .font(.caption.weight(.semibold))
         .foregroundStyle(.secondary)
-      ForEach(store.headers.indices, id: \.self) { index in
-        let nameField = TextField("Header name", text: headerBinding(index, \.name), prompt: placeholder("Name"))
-          .textInputAutocapitalization(.never)
-          .autocorrectionDisabled()
-          .padding(.horizontal, 14)
-          .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 6 : 0)
-          .frame(minHeight: 50)
-          .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: 14))
-          .accessibilityLabel("Header \(index + 1) name")
-        let valueField = TextField("Header value", text: headerBinding(index, \.value), prompt: placeholder("Value"))
-          .textInputAutocapitalization(.never)
-          .autocorrectionDisabled()
-          .privacySensitive()
-          .padding(.horizontal, 14)
-          .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 6 : 0)
-          .frame(minHeight: 50)
-          .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: 14))
-          .accessibilityLabel("Header \(index + 1) value")
-        let removeButton = Button {
-          var headers = store.headers
-          guard headers.indices.contains(index) else { return }
-          headers.remove(at: index)
-          $store.headers.wrappedValue = headers
-        } label: {
-          Image(systemName: "minus.circle.fill")
-            .font(.body)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .foregroundStyle(.red)
-            .frame(width: 44, height: 44)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Remove Header \(index + 1)")
-        .accessibilityShowsLargeContentViewer {
-          Label("Remove Header \(index + 1)", systemImage: "minus.circle.fill")
-        }
-        if dynamicTypeSize.isAccessibilitySize {
-          VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-              nameField
-              removeButton
-            }
-            valueField
-          }
-        } else {
-          HStack(spacing: 8) {
-            nameField
-            valueField
-            removeButton
-          }
-        }
+      ForEach(rows, id: \.element) { index, id in
+        headerRow(index: index, id: id)
       }
       Button {
-        $store.headers.wrappedValue = store.headers + [.init(name: "", value: "")]
+        addRow()
       } label: {
         Label("Add Header", systemImage: "plus")
           .font(.subheadline.weight(.medium))
@@ -670,22 +641,103 @@ struct AppView: View {
       }
       .buttonStyle(.plain)
       .foregroundStyle(.secondary)
-      Text(store.headerProblem ?? "Sent with every request, for a proxy in front of the server such as Cloudflare Access.")
+      Text(problem ?? "Sent with every request, for a proxy in front of the server such as Cloudflare Access.")
         .font(.footnote)
-        .foregroundStyle(store.headerProblem == nil ? Color.secondary : Color.red)
+        .foregroundStyle(problem == nil ? Color.secondary : Color.red)
         .fixedSize(horizontal: false, vertical: true)
+    }
+    .onChange(of: headers.count) { _, count in
+      reconcileRowIDs(to: count)
+    }
+  }
+
+  @ViewBuilder
+  private func headerRow(index: Int, id: UUID) -> some View {
+    let nameField = TextField("Header name", text: headerBinding(id, \.name), prompt: placeholder("Name"))
+      .textInputAutocapitalization(.never)
+      .autocorrectionDisabled()
+      .padding(.horizontal, 14)
+      .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 6 : 0)
+      .frame(minHeight: 50)
+      .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: 14))
+      .accessibilityLabel("Header \(index + 1) name")
+    let valueField = TextField("Header value", text: headerBinding(id, \.value), prompt: placeholder("Value"))
+      .textInputAutocapitalization(.never)
+      .autocorrectionDisabled()
+      .privacySensitive()
+      .padding(.horizontal, 14)
+      .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 6 : 0)
+      .frame(minHeight: 50)
+      .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: 14))
+      .accessibilityLabel("Header \(index + 1) value")
+    let removeButton = Button {
+      removeRow(id)
+    } label: {
+      Image(systemName: "minus.circle.fill")
+        .font(.body)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .foregroundStyle(.red)
+        .frame(width: 44, height: 44)
+        .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel("Remove Header \(index + 1)")
+    .accessibilityShowsLargeContentViewer {
+      Label("Remove Header \(index + 1)", systemImage: "minus.circle.fill")
+    }
+    if dynamicTypeSize.isAccessibilitySize {
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) {
+          nameField
+          removeButton
+        }
+        valueField
+      }
+    } else {
+      HStack(spacing: 8) {
+        nameField
+        valueField
+        removeButton
+      }
+    }
+  }
+
+  private func addRow() {
+    reconcileRowIDs(to: headers.count)
+    rowIDs.append(UUID())
+    var updated = headers
+    updated.append(.init(name: "", value: ""))
+    headers = updated
+  }
+
+  private func removeRow(_ id: UUID) {
+    guard let index = rowIDs.firstIndex(of: id), headers.indices.contains(index) else { return }
+    rowIDs.remove(at: index)
+    var updated = headers
+    updated.remove(at: index)
+    headers = updated
+  }
+
+  private func reconcileRowIDs(to count: Int) {
+    if rowIDs.count < count {
+      rowIDs.append(contentsOf: (0..<(count - rowIDs.count)).map { _ in UUID() })
+    } else if rowIDs.count > count {
+      rowIDs.removeLast(rowIDs.count - count)
     }
   }
 
   /// A row edit that can't land on a row just removed.
-  private func headerBinding(_ index: Int, _ field: WritableKeyPath<OpenCodeServer.Header, String>) -> Binding<String> {
+  private func headerBinding(_ id: UUID, _ field: WritableKeyPath<OpenCodeServer.Header, String>) -> Binding<String> {
     Binding(
-      get: { store.headers.indices.contains(index) ? store.headers[index][keyPath: field] : "" },
+      get: {
+        guard let index = rowIDs.firstIndex(of: id), headers.indices.contains(index) else { return "" }
+        return headers[index][keyPath: field]
+      },
       set: { value in
-        var headers = store.headers
-        guard headers.indices.contains(index) else { return }
-        headers[index][keyPath: field] = value
-        $store.headers.wrappedValue = headers
+        guard let index = rowIDs.firstIndex(of: id), headers.indices.contains(index) else { return }
+        var updated = headers
+        updated[index][keyPath: field] = value
+        headers = updated
       }
     )
   }

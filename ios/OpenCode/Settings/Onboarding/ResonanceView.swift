@@ -96,11 +96,10 @@ struct ResonanceView: View {
             onPaste: { store.send(.resonance(.manualPasteTapped)) },
             onConnect: { store.send(.resonance(.connectTapped)) }
           )
-          .transition(sheetTransition(height: geometry.size.height - (
-            dynamicTypeSize.isAccessibilitySize
-              ? geometry.top + ResonanceGeometry.accessibleBand
-              : geometry.bottomAnchored(372)
-          )))
+          .transition(sheetTransition(height: max(0, geometry.size.height - ResonanceManualSheet.sheetTop(
+            for: geometry,
+            isAccessibilitySize: dynamicTypeSize.isAccessibilitySize
+          ))))
         }
 
         if let deepLink = screen.deepLink {
@@ -367,7 +366,7 @@ private struct ResonanceOnboardingPage: View {
       desktopSteps(shown: mode == .desktop)
       cliSteps(shown: mode == .cli)
     }
-    .modifier(StepsBlock(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize))
+    .modifier(StepsBlock(allowsExpansion: dynamicTypeSize > .large))
     .animation(ResonanceTunables.steps.animation(reduceMotion: reduceMotion), value: mode)
   }
 
@@ -440,13 +439,13 @@ private struct ResonanceOnboardingPage: View {
   }
 }
 
-/// The 100 pt steps block, centred at the lists' own width; under accessibility
-/// text sizes the lists wrap to the column instead and the block grows.
+/// The 100 pt steps block, centred at the lists' own width; at Dynamic Type
+/// sizes above `.large` the lists wrap to the column instead and the block grows.
 private struct StepsBlock: ViewModifier {
-  let isAccessibilitySize: Bool
+  let allowsExpansion: Bool
 
   func body(content: Content) -> some View {
-    if isAccessibilitySize {
+    if allowsExpansion {
       content
         .frame(maxWidth: .infinity, minHeight: 100, alignment: .leading)
     } else {

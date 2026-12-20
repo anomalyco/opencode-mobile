@@ -44,9 +44,10 @@ final class UserBubbleSelectionTextView: UITextView, UITextViewDelegate {
   private var hasUserAdjustedSelection = false
   private var isEndingSelection = false
   private var activatedAt: CFTimeInterval = 0
-  private weak var outsideTapRecognizer: OutsideSelectionTapRecognizer?
-  private var scrollOffsetObservation: NSKeyValueObservation?
-  private var disabledMenuRecognizers: [WeakGestureRecognizer] = []
+  private nonisolated(unsafe) weak var outsideTapRecognizer: OutsideSelectionTapRecognizer?
+  private nonisolated(unsafe) var scrollOffsetObservation: NSKeyValueObservation?
+  private nonisolated(unsafe) var disabledMenuRecognizers: [WeakGestureRecognizer] = []
+  private nonisolated(unsafe) var hasExclusionFrame = false
   private let drawerExclusionSpace = DrawerPanExclusionSpace()
   private let drawerExclusionID = UUID()
 
@@ -76,8 +77,24 @@ final class UserBubbleSelectionTextView: UITextView, UITextViewDelegate {
   @available(*, unavailable)
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-  isolated deinit {
-    tearDownAttachments()
+  // swiftlang/swift#88036; see ConnectionMonitor
+  nonisolated deinit {
+    let exclusionSpace = hasExclusionFrame ? drawerExclusionSpace : nil
+    let observation = scrollOffsetObservation
+    let outsideTap = outsideTapRecognizer
+    let disabled = disabledMenuRecognizers
+    guard exclusionSpace != nil || observation != nil || outsideTap != nil || !disabled.isEmpty else { return }
+    if Thread.isMainThread {
+      MainActor.assumeIsolated {
+        Self.tearDown(exclusionSpace: exclusionSpace, observation: observation, outsideTap: outsideTap, disabled: disabled)
+      }
+    } else {
+      DispatchQueue.main.async {
+        MainActor.assumeIsolated {
+          Self.tearDown(exclusionSpace: exclusionSpace, observation: observation, outsideTap: outsideTap, disabled: disabled)
+        }
+      }
+    }
   }
 
   override func copy(_ sender: Any?) {
@@ -148,6 +165,7 @@ final class UserBubbleSelectionTextView: UITextView, UITextViewDelegate {
       }
       drawerExclusionSpace.frame = bounds
       drawerExclusionSpace.frames[drawerExclusionID] = bounds.insetBy(dx: -36, dy: -44)
+      hasExclusionFrame = true
     }
     if window != nil, bounds.width > 0, !hasActivatedInitialSelection {
       hasActivatedInitialSelection = true
@@ -262,17 +280,35 @@ final class UserBubbleSelectionTextView: UITextView, UITextViewDelegate {
   }
 
   private func tearDownAttachments() {
-    drawerExclusionSpace.frames.removeAll()
-    scrollOffsetObservation?.invalidate()
+    hasExclusionFrame = false
+    let observation = scrollOffsetObservation
     scrollOffsetObservation = nil
-    if let recognizer = outsideTapRecognizer {
-      recognizer.view?.removeGestureRecognizer(recognizer)
-      outsideTapRecognizer = nil
+    let outsideTap = outsideTapRecognizer
+    outsideTapRecognizer = nil
+    let disabled = disabledMenuRecognizers
+    disabledMenuRecognizers.removeAll()
+    Self.tearDown(
+      exclusionSpace: drawerExclusionSpace,
+      observation: observation,
+      outsideTap: outsideTap,
+      disabled: disabled
+    )
+  }
+
+  private static func tearDown(
+    exclusionSpace: DrawerPanExclusionSpace?,
+    observation: NSKeyValueObservation?,
+    outsideTap: OutsideSelectionTapRecognizer?,
+    disabled: [WeakGestureRecognizer]
+  ) {
+    exclusionSpace?.frames.removeAll()
+    observation?.invalidate()
+    if let outsideTap {
+      outsideTap.view?.removeGestureRecognizer(outsideTap)
     }
-    for entry in disabledMenuRecognizers {
+    for entry in disabled {
       entry.recognizer?.isEnabled = true
     }
-    disabledMenuRecognizers.removeAll()
   }
 
   private func disableAncestorContextMenuRecognizersIfIdle() {

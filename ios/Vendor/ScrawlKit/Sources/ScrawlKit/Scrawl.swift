@@ -1304,56 +1304,96 @@
 
     // MARK: - Mac / Agent Delivery
 
+    private nonisolated static func writeFramedPayload(timeline: Data, movie: URL, to destination: URL) throws {
+      let input = try FileHandle(forReadingFrom: movie)
+      defer { try? input.close() }
+      guard FileManager.default.createFile(atPath: destination.path, contents: nil) else {
+        throw CocoaError(.fileWriteUnknown)
+      }
+      do {
+        let output = try FileHandle(forWritingTo: destination)
+        defer { try? output.close() }
+        var length = UInt32(timeline.count).bigEndian
+        try output.write(contentsOf: Data(bytes: &length, count: 4))
+        try output.write(contentsOf: timeline)
+        while let chunk = try input.read(upToCount: 1 << 20), !chunk.isEmpty {
+          try output.write(contentsOf: chunk)
+        }
+      } catch {
+        try? FileManager.default.removeItem(at: destination)
+        throw error
+      }
+    }
+
     private func deliverToMacOrShare(_ finished: FinishedRecording) async {
       let recording = finished.recording
       let timelineData = finished.timelineData
       let readyMarker = finished.readyMarker
       let sentMarker = finished.sentMarker
-      let movieData = (try? Data(contentsOf: recording.movie)) ?? Data()
-      var framed = Data()
-      var len = UInt32(timelineData.count).bigEndian
-      withUnsafeBytes(of: &len) { framed.append(contentsOf: $0) }
-      framed.append(timelineData)
-      framed.append(movieData)
 
       // The address that answered when recording started goes alone, and gets longer to answer;
       // otherwise try them all.
       let urls = reachableURL.map { [$0] } ?? serverURLs
       let replyWait = reachableURL == nil ? 15 : 45
       let bearerToken = token?.trimmingCharacters(in: .whitespacesAndNewlines)
+      let framedURL: URL?
+      if let bearerToken, !bearerToken.isEmpty, !urls.isEmpty {
+        let candidate = URL.temporaryDirectory.appending(
+          path: "scrawl-ingest-\(UUID().uuidString).bin",
+          directoryHint: .notDirectory
+        )
+        let movie = recording.movie
+        do {
+          try await Task.detached(priority: .userInitiated) {
+            try Self.writeFramedPayload(timeline: timelineData, movie: movie, to: candidate)
+          }.value
+          framedURL = candidate
+        } catch {
+          print("Scrawl: failed to prepare HTTP payload, falling back to USB: \(error.localizedDescription)")
+          framedURL = nil
+        }
+      } else {
+        framedURL = nil
+      }
       let deliveryMarker = Self.deliveryMarker(for: sentMarker)
-      let deliveredReply: IngestReply? = await withTaskGroup(of: IngestReply?.self) { group in
-        // 1. Direct HTTP POST to Scrawl on the Mac (LAN + Tailscale in parallel). The Mac
-        // answers once it has built the bundle and tried to send it on (or after `replyWait`).
-        if let bearerToken, !bearerToken.isEmpty {
-          for base in urls {
-            group.addTask {
-              await Self.postIngest(base: base, payload: framed, token: bearerToken, replyWait: replyWait)
+      let deliveredReply: IngestReply?
+      do {
+        defer {
+          if let framedURL { try? FileManager.default.removeItem(at: framedURL) }
+        }
+        deliveredReply = await withTaskGroup(of: IngestReply?.self) { group in
+          // 1. Direct HTTP POST to Scrawl on the Mac (LAN + Tailscale in parallel). The Mac
+          // answers once it has built the bundle and tried to send it on (or after `replyWait`).
+          if let bearerToken, !bearerToken.isEmpty, let framedURL {
+            for base in urls {
+              group.addTask {
+                await Self.postIngest(base: base, payloadFile: framedURL, token: bearerToken, replyWait: replyWait)
+              }
             }
           }
-        }
-        // 2. USB / CoreDevice fallback: Scrawl.app copies the files with `devicectl`, builds the
-        // bundle, and writes `<stamp>.delivery` (its reply) and then `<stamp>.sent` back.
-        group.addTask {
-          for _ in 0 ..< 75 {
-            try? await Task.sleep(for: .milliseconds(400))
-            if let data = try? Data(contentsOf: sentMarker),
-               let text = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines),
-               !text.isEmpty
-            {
-              return IngestReply(sentMarker: text, delivery: try? Data(contentsOf: deliveryMarker))
+          // 2. USB / CoreDevice fallback: Scrawl.app copies the files with `devicectl`, builds the
+          // bundle, and writes `<stamp>.delivery` (its reply) and then `<stamp>.sent` back.
+          group.addTask {
+            for _ in 0 ..< 75 {
+              try? await Task.sleep(for: .milliseconds(400))
+              if let data = try? Data(contentsOf: sentMarker),
+                 let text = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines),
+                 !text.isEmpty
+              {
+                return IngestReply(sentMarker: text, delivery: try? Data(contentsOf: deliveryMarker))
+              }
+            }
+            return nil
+          }
+
+          for await result in group {
+            if let target = result {
+              group.cancelAll()
+              return target
             }
           }
           return nil
         }
-
-        for await result in group {
-          if let target = result {
-            group.cancelAll()
-            return target
-          }
-        }
-        return nil
       }
 
       if let reply = deliveredReply {
@@ -1531,7 +1571,7 @@
 
     /// Uploads to a Mac, which answers within `replyWait` seconds (`X-Scrawl-Wait`) of the upload
     /// landing; the request's idle timeout leaves room for that.
-    private nonisolated static func postIngest(base: URL, payload: Data, token: String, replyWait: Int) async -> IngestReply? {
+    private nonisolated static func postIngest(base: URL, payloadFile: URL, token: String, replyWait: Int) async -> IngestReply? {
       let endpoint = base.appending(path: "ingest")
       var request = URLRequest(url: endpoint)
       request.httpMethod = "POST"
@@ -1540,7 +1580,7 @@
       request.setValue(String(replyWait), forHTTPHeaderField: "X-Scrawl-Wait")
       request.timeoutInterval = TimeInterval(replyWait + 15)
       do {
-        let (data, response) = try await URLSession.shared.upload(for: request, from: payload)
+        let (data, response) = try await URLSession.shared.upload(for: request, fromFile: payloadFile)
         guard let http = response as? HTTPURLResponse, (200 ..< 300).contains(http.statusCode) else {
           return nil
         }

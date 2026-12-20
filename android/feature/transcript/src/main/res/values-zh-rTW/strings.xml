@@ -140,6 +140,51 @@
         <item quantity="other">已使用 %1$d 個工具</item>
     </plurals>
 
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">腳本</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">已呼叫</string>
+    <string name="transcript_tool_view_script">檢視腳本</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="other">%1$d 次呼叫</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">已編輯</string>
+    <string name="transcript_activity_ran">已執行</string>
+    <string name="transcript_activity_used">已使用</string>
+    <string name="transcript_activity_explored">已探索</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="other">%1$d 個檔案</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="other">%1$d 次讀取</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="other">%1$d 次搜尋</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="other">%1$d 次網頁搜尋</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="other">%1$d 個頁面</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="other">%1$d 個技能</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="other">%1$d 個命令</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="other">%1$d 次模型呼叫</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="other">%1$d 個子代理</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="other">%1$d 個已編輯檔案</item>
+    </plurals>
+
     <!-- Question rows -->
     <string name="transcript_question">問題</string>
     <string name="transcript_question_no_answer">無答案</string>

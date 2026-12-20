@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">लाइनहरू बेर्नुहोस्</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">यिनका लागि फेरि सोधिने छैन</string>
     <string name="composer_request_always_allow">सधैं अनुमति दिनुहोस्</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">विवरण लुकाउनुहोस्</string>
     <string name="composer_request_summary_show_command_action">पूरा आदेश देखाउनुहोस्</string>
     <string name="composer_request_summary_show_details_action">पूरा विवरण देखाउनुहोस्</string>
-    <string name="composer_request_show_scope_action">केका लागि फेरि सोधिने छैन देखाउनुहोस्</string>
     <string name="composer_request_allow_once">एक पटक अनुमति दिनुहोस्</string>
     <string name="composer_request_sending_description">पठाउँदै</string>
 

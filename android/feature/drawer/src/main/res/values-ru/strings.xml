@@ -40,7 +40,6 @@
     <string name="drawer_mark_as_unread">Отметить непрочитанной</string>
     <string name="drawer_mute">Отключить уведомления</string>
     <string name="drawer_unmute">Включить уведомления</string>
-    <string name="drawer_hide">Скрыть</string>
     <string name="drawer_unhide">Показать</string>
     <string name="drawer_move_up">Переместить выше</string>
     <string name="drawer_move_down">Переместить ниже</string>

@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Deschide fotografia pe tot ecranul</string>
     <string name="session_attachment_image_description">Imagine atașată %1$d</string>
     <string name="session_attachment_video_description">Video atașat %1$d</string>
+    <string name="session_attachment_video_file_description">Video atașat %1$s</string>
+    <string name="session_attachment_open_video_label">Redă videoclipul pe tot ecranul</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Răspunsul tău propriu</string>
     <string name="session_answer_own_type_label">Scrie sau dictează propriul răspuns</string>
@@ -140,6 +142,7 @@
     <string name="session_message_placeholder">Mesaj</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Înapoi la sesiunea principală</string>
+    <string name="session_subagent_main_session">Sesiunea principală</string>
     <string name="session_header_open_from_catch_up_label">Deschide sesiunea și închide „La zi”</string>
     <string name="session_header_show_details_label">Arată detaliile sesiunii</string>
     <string name="session_header_idle_description">Inactivă</string>
@@ -168,9 +171,8 @@
     <string name="session_shell_load_earlier">Încarcă rezultate anterioare</string>
     <string name="session_shell_output_unavailable_title">Rezultat indisponibil</string>
     <string name="session_shell_output_unavailable_message">Serverul nu mai are rezultatul acestui shell.</string>
-    <string name="session_shell_no_output_yet_title">Încă niciun rezultat</string>
     <string name="session_shell_no_output_title">Niciun rezultat</string>
-    <string name="session_shell_no_output_yet_message">Rezultatul apare aici pe măsură ce comanda îl scrie.</string>
+    <string name="session_shell_waiting_for_output">Se așteaptă rezultatul…</string>
     <string name="session_shell_status_stopping">Se oprește…</string>
     <string name="session_shell_status_unavailable">Indisponibil</string>
     <string name="session_shell_status_interrupted">Întrerupt</string>

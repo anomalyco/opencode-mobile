@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Բացել լուսանկարն ամբողջ էկրանով</string>
     <string name="session_attachment_image_description">Կցված պատկեր %1$d</string>
     <string name="session_attachment_video_description">Կցված տեսանյութ %1$d</string>
+    <string name="session_attachment_video_file_description">Կցված տեսանյութ՝ %1$s</string>
+    <string name="session_attachment_open_video_label">Նվագարկել տեսանյութն ամբողջ էկրանով</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Ձեր սեփական պատասխանը</string>
     <string name="session_answer_own_type_label">Գրեք կամ թելադրեք ձեր պատասխանը</string>
@@ -138,6 +140,7 @@
     <string name="session_message_placeholder">Հաղորդագրություն</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Վերադառնալ հիմնական նիստին</string>
+    <string name="session_subagent_main_session">Հիմնական նիստ</string>
     <string name="session_header_open_from_catch_up_label">Բացել նիստը և դուրս գալ նորի դիտումից</string>
     <string name="session_header_show_details_label">Ցույց տալ նիստի մանրամասները</string>
     <string name="session_header_idle_description">Պարապ է</string>
@@ -166,9 +169,8 @@
     <string name="session_shell_load_earlier">Բեռնել նախորդը</string>
     <string name="session_shell_output_unavailable_title">Արտածումն անհասանելի է</string>
     <string name="session_shell_output_unavailable_message">Սերվերում այլևս չկա այս Shell-ի արտածումը։</string>
-    <string name="session_shell_no_output_yet_title">Դեռ արտածում չկա</string>
     <string name="session_shell_no_output_title">Արտածում չկա</string>
-    <string name="session_shell_no_output_yet_message">Արտածումն այստեղ հայտնվում է հրամանի աշխատանքի ընթացքում։</string>
+    <string name="session_shell_waiting_for_output">Սպասում է արտածման…</string>
     <string name="session_shell_status_stopping">Կանգնեցվում է…</string>
     <string name="session_shell_status_unavailable">Հասանելի չէ</string>
     <string name="session_shell_status_interrupted">Ընդհատված</string>

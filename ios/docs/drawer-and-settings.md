@@ -338,10 +338,22 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   before the write reads the value waiting, so a fresh
   reference never sees an older file, and leaving the foreground flushes them
   (`.transcriptCacheFlushRequested`, `BackgroundFileWrites.flush`): once as the scene stops
-  being active and again on reaching the background, never on the way back. An unchanged
-  idle list re-stamps `capturedAt` at most every 30 s (`snapshotStampInterval`), so routine
-  refreshes and scene changes don't rewrite the file; a change or a running session stamps
-  every time. A refresh that brings the same projects keeps Home's array, so later
+  being active and again on reaching the background, never on the way back.
+  `HomeSnapshotCache.startPrefetch()` decodes `home-snapshots.json` off the main actor
+  at launch (sharing `EarlyCachePrefetch` with the transcript cache). An unchanged
+  list re-stamps `capturedAt` at most every 30 s when idle (`snapshotStampInterval`) or
+  15 s while sessions are active (`activeSnapshotStampInterval`, well inside
+  `lastKnownActivityLifetime`'s 120 s), so routine refreshes and scene changes don't
+  rewrite the file; any real state change stamps immediately. `refreshSnapshot` runs
+  through `SnapshotRefreshGate`: cold launch, manual retry, and foreground resync start
+  without the 250 ms debounce; triggers arriving while a request is already on the wire
+  coalesce into one trailing refresh instead of cancelling it (only route changes,
+  manual retry, archive changes, and connection loss supersede an active fetch).
+  `OpenCodeReadCache` keeps non-empty `GET /api/project` lists and `modelCatalog` reads
+  for 5 minutes (updated live on `project.updated`, refetched immediately on an unknown
+  session `projectID`, invalidated on server-version changes, `model.updated`, or stream
+  reconnects older than 30 s, and deduplicated across concurrent model-catalog reads by
+  `(key, generation)`). A refresh that brings the same projects keeps Home's array, so later
   comparisons (the open screen's, the share sheet's, the saved snapshot's) stop at its
   identity instead of walking every icon. A failed snapshot with a live
   stream retries with backoff instead of marking Home disconnected.
@@ -489,7 +501,9 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   failure card closed: `drawerCallIsLive` is `sessionDetail.voice != nil`, as the
   composer's call button used to wait), it shows a green `phone.badge.waveform.fill` (VoiceOver
   “Show Call”, value “Call in progress”) and a tap grows the orb, floating above the
-  open drawer, into the call's card (`floatingStage(.orbTapped)`, the orb's own `.tap`).
+  open drawer, into the call's card (`floatingStage(.orbTapped)`, the orb's own `.tap`),
+  or closes the drawer (`drawerCloseRequests`) while a failure card or AI consent sheet
+  hides the floating orb behind it.
   It never ends the call: End is on the card, a tap away, so a tap aimed at a call that
   just ended can't hang up the next.
   A hung-up call's shape landing in it (`FloatingCallCenter.isLanding`) keeps it reading
@@ -944,8 +958,10 @@ window and every path below is off there (`SceneWindows.isSupported`,
   `OpenURLEffect.activeScene`; links, the browser and Notification Settings open from the
   window that asked) and keyboard dismissal. In-App Notice and request-dock haptics,
   sounds (Sound Effects, [experiments.md](experiments.md#sound-effects-oc-588-d-142)) and
-  announcements play only in the window in use (`SceneWindow.isFront`). Untracked (iPhone),
-  every lookup is the old one.
+  announcements play only in the window in use (`SceneWindow.isFront`). Before any iPad
+  scene is touched or after the touched scene closes, `SceneWindow.fallbackIsFront`
+  prefers a foreground-active scene with a key window and otherwise picks the lowest
+  persistent identifier among active scenes (none if none are active). Untracked (iPhone), every lookup is the old one.
 - **Notification taps** go to the connected window showing that session, else the connected
   window in use on that server, else the store doing the app-wide work. A closed window’s
   kept state never gets one.
@@ -989,6 +1005,15 @@ window and every path below is off there (`SceneWindows.isSupported`,
     voice call stays unblocked so sessions can still be switched mid-call. While drawer
     search is active, `⌘F` re-focuses search while `⌘1`–`⌘9` and `⌥⌘↑`/`⌥⌘↓` stay
     disabled. `⌃⌘S` (toggle sidebar) and `⌘[` (back) remain on their header buttons.
+  - **Hold-to-dictate (`Composer/DictationShortcut.swift`):** defaults to either Option key (`⌥`),
+    configurable in **Settings › Sessions › Dictation Key** (`DictationShortcutSettingsView`, stored
+    in `@Shared(.dictationShortcut)`, with presets, `Off`, and a live modifier recorder). Uses
+    `GCKeyboard.coalesced` through a shared `DictationKeyClient` (because UIKit/SwiftUI
+    `keyboardShortcut` cannot bind bare modifier keys or report key-up). After a 200 ms arm delay
+    (so stray taps and chords such as `⌥⌫`, `⌥←`, `⌥e`, and `⌥⌘↑` never open the mic), holding
+    starts a locked hold bar and releasing inserts the transcript into the draft; pressing another
+    key or `Esc` mid-hold cancels without touching the draft. Modifier-only shortcuts avoid stray
+    typed characters because `GCKeyboard` is passive.
 - **Simulator `backboardd` restarts.** The iPad simulator’s `backboardd` aborts in Core
   Animation (`FlattenNode::retain_surface` → `MTLTextureDescriptor` validation) in Windowed
   Apps mode, mostly on a minute boundary, with OpenCode uninstalled too: a simulator bug.

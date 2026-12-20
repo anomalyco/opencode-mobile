@@ -32,6 +32,7 @@ import ai.opencode.feature.drawer.keepingSettings
 import ai.opencode.feature.drawer.persistingSnapshot
 import ai.opencode.feature.media.BrowserFeature
 import ai.opencode.feature.session.SessionFeature
+import ai.opencode.feature.session.hasLiveDictation
 import ai.opencode.feature.settings.onboarding.ResonanceFeature
 import ai.opencode.feature.system.NotificationDestination
 import ai.opencode.feature.system.SessionDirectory
@@ -249,8 +250,9 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
             get() = isEditingServer || isScanningPairingCode || pendingPairing != null || pairingError != null ||
                 shareError != null || notificationError != null || systemActionError != null
 
-        /** A call that is connecting or connected keeps the screen on, but only in the foreground. */
-        val keepsScreenAwake: Boolean get() = isInForeground && home?.hasLiveCall == true
+        /** A live call or dictation keeps the screen on, but only in the foreground. */
+        val keepsScreenAwake: Boolean
+            get() = isInForeground && (home?.hasLiveCall == true || home?.recordingDetail?.hasLiveDictation == true)
 
         /** A call is on while the app is in the background, where nobody sees it. */
         val callIsOutOfSight: Boolean get() = !isInForeground && home?.sessionDetail?.voice != null

@@ -190,12 +190,16 @@ nonisolated final class LiveRTCLocked<Value>: @unchecked Sendable {
 }
 
 nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
+  private static let setupFailed = "Couldn’t set up the voice connection"
+
   private struct State {
     var peer: RTCPeerConnection?
     var channel: RTCDataChannel?
     var finished = false
     var closing = false
     var remoteClosed = false
+    var isGathered = false
+    var isChannelOpen = false
     var connectedAt: ContinuousClock.Instant?
     var startedAt = ContinuousClock.now
     var gathered: CheckedContinuation<Void, Never>?
@@ -280,7 +284,7 @@ nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
     rtcConfig.tcpCandidatePolicy = .enabled
     let constraints = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)
     guard let peer = factory.peerConnection(with: rtcConfig, constraints: constraints, delegate: self) else {
-      throw RealtimeClientError.closed("The voice connection couldn't be set up.")
+      throw RealtimeClientError.closed(Self.setupFailed)
     }
     guard state.store(peer, at: \.peer, unless: \.finished) else {
       Self.close(peer: peer, channel: nil)
@@ -306,7 +310,7 @@ nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
     channelConfig.channelId = LiveRTC.dataChannelID
     channelConfig.isOrdered = true
     guard let channel = peer.dataChannel(forLabel: "oai-events", configuration: channelConfig) else {
-      throw RealtimeClientError.closed("The voice connection couldn't be set up.")
+      throw RealtimeClientError.closed(Self.setupFailed)
     }
     channel.delegate = self
     guard state.store(channel, at: \.channel, unless: \.finished) else {
@@ -321,9 +325,9 @@ nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
     ))
     try await peer.setLocalDescription(offer)
     try Task.checkCancellation()
-    await waitForGathering()
+    try await waitForGathering()
     guard let sdp = peer.localDescription?.sdp else {
-      throw RealtimeClientError.closed("The voice connection couldn't be set up.")
+      throw RealtimeClientError.closed(Self.setupFailed)
     }
 
     var answerSDP: String
@@ -350,15 +354,13 @@ nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
     try await waitForOpen()
   }
 
-  private func waitForGathering() async {
+  private func waitForGathering() async throws {
     await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-      let done: Bool = state.withLock {
-        guard $0.peer?.iceGatheringState != .complete else { return true }
-        $0.gathered = continuation
-        return false
+      if state.register(continuation, at: \.gathered, unlessClosed: \.finished, whenReady: \.isGathered) {
+        continuation.resume()
       }
-      if done { continuation.resume() }
     }
+    if let error: any Error = state.withLock({ state -> (any Error)? in state.finished ? (state.failure ?? CancellationError()) : nil }) { throw error }
   }
 
   private func waitForOpen() async throws {
@@ -371,28 +373,17 @@ nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
     }
     defer { limit.cancel() }
     try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
-      let open: Bool = state.withLock {
-        if $0.channel?.readyState == .open { return true }
-        $0.opened = continuation
-        return false
+      if let outcome = state.register(continuation, at: \.opened, unlessClosed: \.finished, failure: \.failure, whenReady: \.isChannelOpen) {
+        continuation.resume(with: outcome)
       }
-      if open { continuation.resume() }
     }
   }
 
-  private func resumeOpened(throwing error: (any Error)? = nil) {
-    let waiter = state.withLock { state -> CheckedContinuation<Void, any Error>? in
+  private func resumeOpened(throwing error: any Error) {
+    state.withLock { state -> CheckedContinuation<Void, any Error>? in
       defer { state.opened = nil }
       return state.opened
-    }
-    if let error { waiter?.resume(throwing: error) } else { waiter?.resume() }
-  }
-
-  private func resumeGathered() {
-    state.withLock { state -> CheckedContinuation<Void, Never>? in
-      defer { state.gathered = nil }
-      return state.gathered
-    }?.resume()
+    }?.resume(throwing: error)
   }
 
   // MARK: Send & close
@@ -456,30 +447,28 @@ nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
   /// Ends the session from underneath: the call reconnects (or, before it
   /// started, fails).
   func fail(_ error: any Error) {
-    resumeOpened(throwing: error)
-    resumeGathered()
     shutDown(error: error)
   }
 
   private func shutDown(error: (any Error)?) {
-    let taken = state.withLock { state -> (RTCPeerConnection?, RTCDataChannel?)? in
+    typealias Taken = (peer: RTCPeerConnection?, channel: RTCDataChannel?, opened: CheckedContinuation<Void, any Error>?, gathered: CheckedContinuation<Void, Never>?, closed: CheckedContinuation<Void, Never>?)
+    let taken = state.withLock { state -> Taken? in
       guard !state.finished else { return nil }
       state.finished = true
       state.failure = error
       state.disconnectTask?.cancel()
       state.statsTask?.cancel()
       state.pathMonitor?.cancel()
-      defer {
-        state.peer = nil
-        state.channel = nil
-      }
-      return (state.peer, state.channel)
+      defer { (state.peer, state.channel, state.opened, state.gathered, state.closedByServer) = (nil, nil, nil, nil, nil) }
+      return (state.peer, state.channel, state.opened, state.gathered, state.closedByServer)
     }
     guard let taken else { return }
-    resumeClosedByServer()
+    taken.opened?.resume(throwing: error ?? CancellationError())
+    taken.gathered?.resume()
+    taken.closed?.resume()
     if let error { continuation.finish(throwing: error) } else { continuation.finish() }
     device.shutDown()
-    Self.close(peer: taken.0, channel: taken.1)
+    Self.close(peer: taken.peer, channel: taken.channel)
   }
 
   /// Off WebRTC's signaling thread: closing blocks on it.
@@ -612,7 +601,7 @@ nonisolated extension VoiceRTCSession: RTCPeerConnectionDelegate {
   }
 
   func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCIceGatheringState) {
-    if newState == .complete { resumeGathered() }
+    if newState == .complete { state.markReady(\.isGathered, taking: \.gathered)?.resume() }
   }
 
   func peerConnection(_ peerConnection: RTCPeerConnection, didChange stateChanged: RTCSignalingState) {}
@@ -632,8 +621,9 @@ nonisolated extension VoiceRTCSession: RTCDataChannelDelegate {
     switch dataChannel.readyState {
     case .open:
       let since = state.withLock { ContinuousClock.now - $0.startedAt }
+      let waiter = state.markReady(\.isChannelOpen, taking: \.opened)
       voiceCallLog.noteCurrent(.audio, String(format: "WebRTC event channel open at %.2f s", since.seconds))
-      resumeOpened()
+      waiter?.resume()
     case .closed:
       if !state.withLock({ $0.closing || $0.finished }) {
         fail(RealtimeClientError.transportLost(

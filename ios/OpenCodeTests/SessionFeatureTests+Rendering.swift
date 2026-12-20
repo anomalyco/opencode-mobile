@@ -206,6 +206,9 @@ extension SessionFeatureTests {
 
     let familyRequests = LockIsolated<[String]>([])
     let shellDirectories = LockIsolated<[String]>([])
+    let familyGate = AsyncStream<Void>.makeStream()
+    let shellsGate = AsyncStream<Void>.makeStream()
+    let jobsGate = AsyncStream<Void>.makeStream()
 
     let store = TestStore(initialState: initial) {
       SessionFeature()
@@ -216,10 +219,16 @@ extension SessionFeatureTests {
       $0.openCodeClient.transcript = { _, _, _ in initialItems }
       $0.openCodeClient.sessionFamily = { _, observedRoot in
         familyRequests.withValue { $0.append(observedRoot.id) }
+        for await _ in familyGate.stream { break }
         return OpenCodeSessionFamily(sessions: [root, child], activeSessionIDs: [])
       }
       $0.openCodeClient.runningShells = { _, directory in
         shellDirectories.withValue { $0.append(directory) }
+        for await _ in shellsGate.stream { break }
+        return []
+      }
+      $0.openCodeClient.runningJobs = { _, _ in
+        for await _ in jobsGate.stream { break }
         return []
       }
     }
@@ -236,42 +245,30 @@ extension SessionFeatureTests {
       }
       $0.restoredShellIDs = [staleShell.id]
     }
-    if reason == .resume {
-      await store.receive(.refreshResponse(
-        sessionID: root.id,
-        requestID: 1,
-        .success(.init(observed: root, items: initialItems, scope: .page, context: .inconclusive, observedIsRead: true))
-      )) {
-        $0.refresh = nil
+    await store.receive(.refreshResponse(
+      sessionID: root.id,
+      requestID: 1,
+      .success(.init(observed: root, items: initialItems, scope: .page, context: .inconclusive, observedIsRead: true))
+    )) {
+      $0.refresh = nil
+      if reason == .resume {
         $0.resync = nil
       }
-      await store.receive(.acceptedTranscriptUpdated(sessionID: root.id, items: initialItems))
+    }
+    await store.receive(.acceptedTranscriptUpdated(sessionID: root.id, items: initialItems))
+    if reason == .resume {
+      jobsGate.continuation.yield()
       await store.receive(.jobsResponse(sessionID: root.id, .success([])))
-      await store.receive(.familyResponse(.success(.init(sessions: [root, child], activeSessionIDs: [])))) {
-        $0.familyReadAt = now
-        $0.activeFamilySessionIDs = []
-      }
-      await store.receive(.shellsResponse(sessionID: root.id, .success([]))) {
-        $0.shells = []
-        $0.restoredShellIDs = []
-      }
-    } else {
-      await store.receive(.familyResponse(.success(.init(sessions: [root, child], activeSessionIDs: [])))) {
-        $0.familyReadAt = now
-        $0.activeFamilySessionIDs = []
-      }
-      await store.receive(.shellsResponse(sessionID: root.id, .success([]))) {
-        $0.shells = []
-        $0.restoredShellIDs = []
-      }
-      await store.receive(.refreshResponse(
-        sessionID: root.id,
-        requestID: 1,
-        .success(.init(observed: root, items: initialItems, scope: .page, context: .inconclusive, observedIsRead: true))
-      )) {
-        $0.refresh = nil
-      }
-      await store.receive(.acceptedTranscriptUpdated(sessionID: root.id, items: initialItems))
+    }
+    familyGate.continuation.yield()
+    await store.receive(.familyResponse(.success(.init(sessions: [root, child], activeSessionIDs: [])))) {
+      $0.familyReadAt = now
+      $0.activeFamilySessionIDs = []
+    }
+    shellsGate.continuation.yield()
+    await store.receive(.shellsResponse(sessionID: root.id, .success([]))) {
+      $0.shells = []
+      $0.restoredShellIDs = []
     }
 
     #expect(store.state.activeSubagents.isEmpty)
