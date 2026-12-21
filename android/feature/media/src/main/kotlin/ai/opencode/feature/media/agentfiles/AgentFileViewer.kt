@@ -105,7 +105,7 @@ internal fun AgentFilePage(
     model: AgentFileViewerModel,
     wrapsLines: Boolean,
     showsSource: Boolean,
-    noAppOpens: Boolean,
+    status: DocumentStatus?,
     isClear: Boolean,
     pip: AgentFilePictureInPicture?,
     onOpen: (AgentFileDestination) -> Unit,
@@ -136,7 +136,7 @@ internal fun AgentFilePage(
                 if (pdf != null) {
                     AgentPdfView(pdf, Modifier.testTag("agent-file-quick-look"))
                 } else {
-                    ExternalDocumentView(reference, noAppOpens, { onExternalOpen(content.file) }, Modifier.testTag("agent-file-quick-look"))
+                    ExternalDocumentView(reference, status, { onExternalOpen(content.file) }, Modifier.testTag("agent-file-quick-look"))
                 }
             }
             is AgentFileViewerModel.Content.Text -> if (content.previewTooLarge) {
@@ -233,9 +233,12 @@ private fun FailedView(error: AgentFileError, onRetry: () -> Unit) {
     )
 }
 
-/** A document Android can't preview here: another app opens it. */
+internal val AgentFileReference.isApk: Boolean
+    get() = mime == AgentFileReference.mimeForExtension("apk")
+
+/** Android requires install permission to open an APK directly. */
 @Composable
-private fun ExternalDocumentView(reference: AgentFileReference, noAppOpens: Boolean, onOpen: () -> Unit, modifier: Modifier) {
+private fun ExternalDocumentView(reference: AgentFileReference, status: DocumentStatus?, onOpen: () -> Unit, modifier: Modifier) {
     Column(
         modifier.padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -246,18 +249,24 @@ private fun ExternalDocumentView(reference: AgentFileReference, noAppOpens: Bool
             Text(reference.name, style = OpenCodeTextStyles.headline, color = OpenCodeTheme.colors.text, textAlign = TextAlign.Center)
             Text(reference.typeLabel, style = OpenCodeTextStyles.subheadline, color = OpenCodeTheme.colors.secondaryText)
         }
-        OpenCodePrimaryButton(text = stringResource(R.string.media_file_open_in_another_app), onClick = onOpen)
-        if (noAppOpens) {
-            // Android only: nothing installed opens this type (Share still saves it to Files).
+        val label = if (reference.isApk) R.string.media_file_save_to_downloads else R.string.media_file_open_in_another_app
+        OpenCodePrimaryButton(text = stringResource(label), onClick = onOpen, enabled = status != DocumentStatus.Saving)
+        val message = when (status) {
+            DocumentStatus.NoApp -> R.string.media_file_no_app_message
+            DocumentStatus.Saved -> R.string.media_file_saved_to_downloads
+            DocumentStatus.SaveFailed -> R.string.media_file_save_failed
+            DocumentStatus.Saving, null -> null
+        }
+        if (message != null) {
             Text(
-                stringResource(R.string.media_file_no_app_message),
+                stringResource(message),
                 style = OpenCodeTextStyles.footnote,
                 color = OpenCodeTheme.colors.secondaryText,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .widthIn(max = 280.dp)
                     .semantics { liveRegion = LiveRegionMode.Polite }
-                    .testTag("agent-file-no-app"),
+                    .testTag(if (status == DocumentStatus.NoApp) "agent-file-no-app" else "agent-file-save-status"),
             )
         }
     }
