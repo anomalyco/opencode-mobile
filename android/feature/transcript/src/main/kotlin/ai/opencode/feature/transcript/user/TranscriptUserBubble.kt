@@ -1,6 +1,8 @@
 package ai.opencode.feature.transcript.user
 
 import ai.opencode.core.R as CoreR
+import ai.opencode.core.ui.ProseDirection
+import ai.opencode.core.ui.toTextDirection
 import ai.opencode.feature.transcript.rows.LocalRowHeightMotion
 import ai.opencode.feature.transcript.rows.DisclosureMotion
 import androidx.compose.animation.core.Animatable
@@ -37,6 +39,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.platform.TextToolbar
 import androidx.compose.ui.platform.TextToolbarStatus
@@ -443,8 +446,11 @@ private fun UserBubbleText(text: String, maxLines: Int, modifier: Modifier) {
     val marked = remember(shown) { SessionLink.marked(shown) }
     // Android lays out every line past maxLines unless it ellipsizes; the ellipsis sits under the fold.
     val overflow = if (maxLines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis
+    val ambient = LocalLayoutDirection.current
+    val textDirection = (remember(shown) { ProseDirection.detect(shown) } ?: ambient).toTextDirection()
+    val bubbleStyle = UserBubbleTextStyle.copy(textDirection = textDirection)
     if (marked == null) {
-        Text(shown, style = UserBubbleTextStyle, color = colors.text, overflow = overflow, maxLines = maxLines, modifier = modifier)
+        Text(shown, style = bubbleStyle, color = colors.text, overflow = overflow, maxLines = maxLines, modifier = modifier)
         return
     }
     val style = currentMarkdownStyle()
@@ -458,7 +464,7 @@ private fun UserBubbleText(text: String, maxLines: Int, modifier: Modifier) {
             style, targets, density, listener, siteIcon = null,
         )
     }
-    ArrivingText(presented, emptyList(), UserBubbleTextStyle, colors.text, modifier, overflow = overflow, maxLines = maxLines)
+    ArrivingText(presented, emptyList(), bubbleStyle, colors.text, modifier, overflow = overflow, maxLines = maxLines)
     ReportsSessionLinks(presented.sessionIDs)
 }
 
@@ -540,7 +546,10 @@ private fun UserBubbleSelectableText(text: String, isPending: Boolean, onCopy: (
         BasicTextField(
             state = state,
             readOnly = true,
-            textStyle = UserBubbleTextStyle.copy(color = OpenCodeTheme.colors.text.copy(alpha = if (isPending) 0.6f else 1f)),
+            textStyle = UserBubbleTextStyle.copy(
+                color = OpenCodeTheme.colors.text.copy(alpha = if (isPending) 0.6f else 1f),
+                textDirection = (remember(text) { ProseDirection.detect(text) } ?: LocalLayoutDirection.current).toTextDirection(),
+            ),
             modifier = modifier
                 .focusRequester(focus)
                 .onFocusChanged {

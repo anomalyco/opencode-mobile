@@ -185,6 +185,22 @@ object MarkdownPresentation {
         var hasMath = false
         val atomics = mutableListOf<AtomicRun>()
         val totalLength = shaped.text.length
+        val isolateCode = shaped.containsRtl()
+
+        fun AnnotatedString.Builder.appendRunIsolated(run: InlineRun, offset: Int, linked: Boolean) {
+            val wrap = isolateCode && run.code && run.text.isNotEmpty()
+            if (wrap) {
+                atomics += AtomicRun(length, length + 1, "")
+                append('\u2066')
+                edits += TextEdit(offset, 0, 1)
+            }
+            appendRun(run, options, style, linked)
+            if (wrap) {
+                atomics += AtomicRun(length, length + 1, "")
+                append('\u2069')
+                edits += TextEdit(offset + run.text.length, 0, 1)
+            }
+        }
 
         val text = buildAnnotatedString {
             for ((groupIndex, group) in groups.withIndex()) {
@@ -236,32 +252,45 @@ object MarkdownPresentation {
                                     appendRun(group.runs.first().copy(text = shown), options, style, linked = true)
                                     edits += TextEdit(originalOffset, groupLength, shown.length)
                                 } else {
-                                    group.runs.forEach { appendRun(it, options, style, linked = true) }
+                                    var runOffset = originalOffset
+                                    for (run in group.runs) {
+                                        appendRunIsolated(run, runOffset, linked = true)
+                                        runOffset += run.text.length
+                                    }
                                 }
                             } else {
-                                group.runs.forEach { appendRun(it, options, style, linked = true) }
+                                var runOffset = originalOffset
+                                for (run in group.runs) {
+                                    appendRunIsolated(run, runOffset, linked = true)
+                                    runOffset += run.text.length
+                                }
                             }
                         }
                         if (MarkdownLinks.offersMenu(url) && url !in menuLinks) menuLinks += url
                     }
-                    else -> for ((runIndex, run) in group.runs.withIndex()) {
-                        val delimiter = MathSyntax.Delimiter.from(run.languageIdentifier)
-                        if (delimiter == null) {
-                            appendRun(run, options, style, linked = false)
-                            continue
-                        }
-                        val sizePx = InlineMath.fontSizePx(options.textSize, density)
-                        val rendered = MathRenderer.render(run.text, sizePx, delimiter == MathSyntax.Delimiter.DoubleDollar)
-                        if (rendered == null) {
-                            // Source jlatexmath can't typeset reads as code, as written.
-                            appendRun(run.copy(text = delimiter.open + run.text + delimiter.close), options, style, linked = false)
-                        } else {
-                            hasMath = true
-                            val id = "math:$groupIndex:$runIndex"
-                            atomics += AtomicRun(length, length + run.text.length, delimiter.open + run.text + delimiter.close)
-                            appendInlineContent(id, run.text)
-                            val tint = if (run.secondary) colors.secondaryText else options.foreground
-                            inlineContent[id] = mathContent(rendered, tint, density)
+                    else -> {
+                        var runOffset = originalOffset
+                        for ((runIndex, run) in group.runs.withIndex()) {
+                            val delimiter = MathSyntax.Delimiter.from(run.languageIdentifier)
+                            if (delimiter == null) {
+                                appendRunIsolated(run, runOffset, linked = false)
+                                runOffset += run.text.length
+                                continue
+                            }
+                            val sizePx = InlineMath.fontSizePx(options.textSize, density)
+                            val rendered = MathRenderer.render(run.text, sizePx, delimiter == MathSyntax.Delimiter.DoubleDollar)
+                            if (rendered == null) {
+                                // Source jlatexmath can't typeset reads as code, as written.
+                                appendRun(run.copy(text = delimiter.open + run.text + delimiter.close), options, style, linked = false)
+                            } else {
+                                hasMath = true
+                                val id = "math:$groupIndex:$runIndex"
+                                atomics += AtomicRun(length, length + run.text.length, delimiter.open + run.text + delimiter.close)
+                                appendInlineContent(id, run.text)
+                                val tint = if (run.secondary) colors.secondaryText else options.foreground
+                                inlineContent[id] = mathContent(rendered, tint, density)
+                            }
+                            runOffset += run.text.length
                         }
                     }
                 }

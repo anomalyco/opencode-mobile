@@ -83,6 +83,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.ui.unit.sp
@@ -484,8 +485,13 @@ internal fun tertiarySystemFill(): Color =
 internal fun Modifier.trailingFade(): Modifier = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
     .drawWithContent {
         drawContent()
+        val rtl = layoutDirection == LayoutDirection.Rtl
         drawRect(
-            Brush.horizontalGradient(0f to Color.Black, 0.82f to Color.Black, 1f to Color.Transparent),
+            Brush.horizontalGradient(
+                0f to Color.Black, 0.82f to Color.Black, 1f to Color.Transparent,
+                startX = if (rtl) size.width else 0f,
+                endX = if (rtl) 0f else size.width,
+            ),
             blendMode = BlendMode.DstIn,
         )
     }

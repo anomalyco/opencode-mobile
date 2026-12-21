@@ -8,6 +8,7 @@ import ai.opencode.core.ui.AppTheme
 import ai.opencode.core.ui.OpenCodeColors
 import ai.opencode.core.ui.OpenCodeFonts
 import ai.opencode.core.ui.OpenCodeTextStyles
+import ai.opencode.core.ui.ProseDirection
 import ai.opencode.feature.media.MemoryWarningCenter
 import ai.opencode.feature.media.SyntaxHighlighter
 import ai.opencode.feature.transcript.TranscriptFontWeight
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -372,11 +374,103 @@ class MarkdownBlockTests {
         val blocks = OpenCodeMarkdownBlock.blocks("$table extra |")
         val kind = blocks.single().kind as? Kind.Table ?: return fail("expected table")
         assertEquals(
-            listOf(OpenCodeMarkdownBlock.TableAlignment.Left, OpenCodeMarkdownBlock.TableAlignment.Center, OpenCodeMarkdownBlock.TableAlignment.Right),
+            listOf(OpenCodeMarkdownBlock.TableAlignment.Default, OpenCodeMarkdownBlock.TableAlignment.Center, OpenCodeMarkdownBlock.TableAlignment.Right),
             kind.alignments,
         )
         assertEquals(listOf("a", "1", "2"), kind.rows[0].map { it.text })
         assertEquals(table, OpenCodeMarkdownBlock.markdown(blocks))
+    }
+
+    @Test fun tableExplicitLeftAndDirectionFollowCells() {
+        val blocks = OpenCodeMarkdownBlock.blocks(
+            "| نام | وضعیت | کد |\n| :--- | :---: | ---: |\n| سرور | فعال | 8080 |",
+        )
+        val kind = blocks.single().kind as? Kind.Table ?: return fail("expected table")
+        assertEquals(
+            listOf(OpenCodeMarkdownBlock.TableAlignment.Left, OpenCodeMarkdownBlock.TableAlignment.Center, OpenCodeMarkdownBlock.TableAlignment.Right),
+            kind.alignments,
+        )
+        assertEquals(LayoutDirection.Rtl, tableDirection(kind.header, kind.rows))
+
+        val english = OpenCodeMarkdownBlock.blocks("| Name | Value |\n| --- | --- |\n| api | 8080 |").single().kind as Kind.Table
+        assertEquals(LayoutDirection.Ltr, tableDirection(english.header, english.rows))
+    }
+
+    @Test fun proseDirectionHandlesRtlLatinFirstMarksAndInlineCode() {
+        assertEquals(LayoutDirection.Rtl, ProseDirection.detect("سلام دنیا"))
+        assertEquals(LayoutDirection.Rtl, ProseDirection.detect("مرحبا بالعالم"))
+        assertEquals(LayoutDirection.Rtl, ProseDirection.detect("שלום עולם"))
+        assertEquals(LayoutDirection.Rtl, ProseDirection.detect("ist1.pbs: این سرویس بدون خطا است."))
+        assertEquals(LayoutDirection.Rtl, ProseDirection.detect("Dallas: زمان پاسخ ۴۲ میلی‌ثانیه"))
+        assertEquals(LayoutDirection.Rtl, ProseDirection.detect("Claude API رد بالعربية مع مثال قصير."))
+        assertEquals(LayoutDirection.Ltr, ProseDirection.detect("The word مرحبا means hello in Arabic."))
+        assertEquals(LayoutDirection.Ltr, ProseDirection.detect("API: fix bug in سلام"))
+        assertEquals(LayoutDirection.Rtl, ProseDirection.detect("\u200Fhello"))
+        assertEquals(LayoutDirection.Rtl, ProseDirection.detect("\u202Bمتن فارسی با embedding\u202C"))
+        assertEquals(LayoutDirection.Ltr, ProseDirection.detect("\u200Eسلام"))
+        assertEquals(null, ProseDirection.detect("12345 ..."))
+
+        val codeFirst = OpenCodeMarkdownBlock.blocks("`veryLongIdentifierName` را باز کن").single().kind as Kind.Paragraph
+        assertEquals(LayoutDirection.Rtl, codeFirst.text.proseDirection())
+    }
+
+    @Test fun htmlDirWrappersSetDirectionWithoutRenderingRawTags() {
+        val blocks = OpenCodeMarkdownBlock.blocks(
+            """
+            <div dir="rtl">
+            Hello world inside RTL
+            </div>
+            <p dir="ltr">سلام داخل LTR</p>
+            """.trimIndent(),
+            inlineCache = null,
+        )
+        assertEquals(2, blocks.size)
+        assertEquals(LayoutDirection.Rtl, blocks[0].direction)
+        assertEquals("Hello world inside RTL", (blocks[0].kind as Kind.Paragraph).text.text)
+        assertEquals(LayoutDirection.Ltr, blocks[1].direction)
+        assertEquals("سلام داخل LTR", (blocks[1].kind as Kind.Paragraph).text.text)
+
+        val autoNested = OpenCodeMarkdownBlock.blocks(
+            "<div dir=\"rtl\">\n<div dir=\"auto\">\nEnglish\n</div>\n</div>",
+            inlineCache = null,
+        )
+        assertEquals(1, autoNested.size)
+        assertEquals(null, autoNested[0].direction)
+
+        val unmatched = OpenCodeMarkdownBlock.blocks("</div>", inlineCache = null)
+        assertEquals(1, unmatched.size)
+        assertEquals("</div>", (unmatched[0].kind as Kind.Paragraph).text.text)
+
+        val plainHtml = OpenCodeMarkdownBlock.blocks("<div align=\"center\">\ntext\n</div>", inlineCache = null)
+        assertEquals(1, plainHtml.size)
+        assertEquals("<div align=\"center\">\ntext\n</div>", (plainHtml[0].kind as Kind.Paragraph).text.text)
+
+        val streamingOpen = OpenCodeMarkdownBlock.blocks("<p dir=\"rtl\">partial", inlineCache = null)
+        assertEquals(1, streamingOpen.size)
+        assertEquals(LayoutDirection.Rtl, streamingOpen[0].direction)
+        assertEquals("partial", (streamingOpen[0].kind as Kind.Paragraph).text.text)
+    }
+
+    @Test fun inlineCodeInRtlIsIsolatedAndStrippedOnSelectionCopy() {
+        val paragraph = OpenCodeMarkdownBlock.blocks("مسیر `HOME=/root` است").single().kind as Kind.Paragraph
+        val presented = MarkdownPresentation.present(
+            paragraph.text,
+            PresentationOptions(foreground = Color.Black, textSize = OpenCodeTextStyles.body.fontSize),
+            markdownStyle(standardColors),
+            targets = emptyMap(),
+            density = Density(1f),
+            links = null,
+            siteIcon = null,
+        )
+        assertTrue(presented.text.text.contains("\u2066HOME=/root\u2069"))
+        val lriIndex = presented.text.text.indexOf('\u2066')
+        val pdiIndex = presented.text.text.indexOf('\u2069')
+        assertTrue(presented.atomics.any { it.start == lriIndex && it.end == lriIndex + 1 && it.text.isEmpty() })
+        assertTrue(presented.atomics.any { it.start == pdiIndex && it.end == pdiIndex + 1 && it.text.isEmpty() })
+        // Pure LTR inline code is untouched.
+        val ltr = OpenCodeMarkdownBlock.blocks("Run `npm test` now").single().kind as Kind.Paragraph
+        val ltrPresented = present(ltr.text, markdownStyle(standardColors)).text
+        assertEquals("Run npm test now", ltrPresented)
     }
 
     // Android breaks the line there.

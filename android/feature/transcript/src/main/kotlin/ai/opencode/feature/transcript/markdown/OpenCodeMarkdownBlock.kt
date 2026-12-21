@@ -5,10 +5,11 @@ import ai.opencode.feature.media.SyntaxHighlighter
 import ai.opencode.server.model.AgentFileReference
 import ai.opencode.server.model.SessionLink
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.unit.LayoutDirection
 
 /** One rendered Markdown block. Inline text is [InlineText], parsed by [InlineMarkdownParser]. */
 @Immutable
-data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind) {
+data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: LayoutDirection? = null) {
     sealed interface Kind {
         data class Paragraph(val text: InlineText) : Kind
         data class NumberedItem(val marker: String, val text: InlineText) : Kind
@@ -31,7 +32,7 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind) {
         data class Mermaid(val source: String) : Kind
     }
 
-    enum class TableAlignment(val separator: String) { Left("---"), Center(":---:"), Right("---:") }
+    enum class TableAlignment(val separator: String) { Default("---"), Left(":---"), Center(":---:"), Right("---:") }
 
     @Immutable
     data class MathBlock(val source: String, /** The lines as written, delimiters included, for copying. */ val raw: String)
@@ -109,6 +110,8 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind) {
         sealed interface SegmentItem {
             data class Block(val kind: Kind, val cardFiles: List<AgentFileReference>) : SegmentItem
             data class CardFiles(val files: List<AgentFileReference>) : SegmentItem
+            data class PushDirection(val tag: String, val direction: LayoutDirection?) : SegmentItem
+            data class PopDirection(val tag: String, val raw: String, val afterParagraph: Boolean = false) : SegmentItem
         }
 
         data class TableRowEntry(val cells: List<InlineText>, val cardFiles: List<AgentFileReference>)
@@ -294,6 +297,7 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind) {
             var codeOrdinal = 0
             val blocks = ArrayList<OpenCodeMarkdownBlock>()
             val seenFiles = HashSet<String>()
+            val directions = ArrayDeque<Pair<String, LayoutDirection?>>()
             val segments = codeFenceSegments(text)
             for ((index, segment) in segments.withIndex()) {
                 if (index % 2 == 0) {
@@ -302,7 +306,7 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind) {
                     } else {
                         parseTextSegment(segment, inlineCache)
                     }
-                    appendSegmentItems(items, blocks, seenFiles)
+                    appendSegmentItems(items, blocks, seenFiles, directions)
                 } else {
                     val (language, code) = fence(segment)
                     if (code.isEmpty()) continue
@@ -372,14 +376,41 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind) {
             return segments
         }
 
-        fun appendSegmentItems(items: List<InlineCache.SegmentItem>, blocks: MutableList<OpenCodeMarkdownBlock>, seenFiles: MutableSet<String>) {
+        fun appendSegmentItems(
+            items: List<InlineCache.SegmentItem>,
+            blocks: MutableList<OpenCodeMarkdownBlock>,
+            seenFiles: MutableSet<String>,
+            directions: ArrayDeque<Pair<String, LayoutDirection?>> = ArrayDeque(),
+        ) {
             for (item in items) {
                 val cardFiles = when (item) {
                     is InlineCache.SegmentItem.Block -> {
-                        blocks.add(OpenCodeMarkdownBlock(blocks.size, item.kind))
+                        val direction = when (item.kind) {
+                            is Kind.Code, is Kind.Mermaid, is Kind.Math -> null
+                            else -> directions.lastOrNull()?.second
+                        }
+                        blocks.add(OpenCodeMarkdownBlock(blocks.size, item.kind, direction))
                         item.cardFiles
                     }
                     is InlineCache.SegmentItem.CardFiles -> item.files
+                    is InlineCache.SegmentItem.PushDirection -> {
+                        directions.addLast(item.tag to item.direction)
+                        continue
+                    }
+                    is InlineCache.SegmentItem.PopDirection -> {
+                        if (directions.isNotEmpty() && directions.last().first.equals(item.tag, ignoreCase = true)) {
+                            directions.removeLast()
+                        } else {
+                            val previous = if (item.afterParagraph) blocks.lastOrNull() else null
+                            if (previous != null && previous.kind is Kind.Paragraph) {
+                                val merged = InlineText(previous.kind.text.runs + InlineRun("\n" + item.raw))
+                                blocks[blocks.lastIndex] = previous.copy(kind = Kind.Paragraph(merged))
+                            } else {
+                                blocks.add(OpenCodeMarkdownBlock(blocks.size, Kind.Paragraph(InlineText.plain(item.raw)), directions.lastOrNull()?.second))
+                            }
+                        }
+                        continue
+                    }
                 }
                 if (cardFiles.isEmpty()) continue
                 val unseen = cardFiles.filter { seenFiles.add(it.path) }
@@ -434,6 +465,41 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind) {
                     flushParagraph()
                     index++
                     continue
+                }
+
+                if (trimmed.startsWith("<")) {
+                    val inlineDir = htmlDirInline(trimmed)
+                    if (inlineDir != null) {
+                        flushParagraph()
+                        listIndents.clear()
+                        items.add(InlineCache.SegmentItem.PushDirection(inlineDir.tag, inlineDir.direction))
+                        if (inlineDir.inner.isNotEmpty()) {
+                            items.addAll(parseTextSegment(inlineDir.inner, cache))
+                        }
+                        items.add(InlineCache.SegmentItem.PopDirection(inlineDir.tag, "</${inlineDir.tag}>"))
+                        index++
+                        continue
+                    }
+                    val openDir = htmlDirOpen(trimmed)
+                    if (openDir != null) {
+                        flushParagraph()
+                        listIndents.clear()
+                        items.add(InlineCache.SegmentItem.PushDirection(openDir.tag, openDir.direction))
+                        if (openDir.inner.isNotEmpty()) {
+                            items.addAll(parseTextSegment(openDir.inner, cache))
+                        }
+                        index++
+                        continue
+                    }
+                    val closeTag = htmlDirClose(trimmed)
+                    if (closeTag != null) {
+                        val hadParagraph = paragraph.isNotEmpty() && listMarker == null
+                        flushParagraph()
+                        listIndents.clear()
+                        items.add(InlineCache.SegmentItem.PopDirection(closeTag, trimmed, afterParagraph = hadParagraph))
+                        index++
+                        continue
+                    }
                 }
 
                 if (trimmed.startsWith("$$") || trimmed.startsWith("\\[")) {
@@ -562,6 +628,43 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind) {
             return line.all { it == '|' || it == '-' || it == ':' || it == ' ' }
         }
 
+        private data class HtmlDirInline(val tag: String, val direction: LayoutDirection?, val inner: String)
+
+        private val htmlDirOpenRegex = Regex("^<\\s*(div|p|section|article|blockquote)\\b([^>]*)>(.*)$", RegexOption.IGNORE_CASE)
+        private val htmlDirCloseRegex = Regex("^<\\s*/\\s*(div|p|section|article|blockquote)\\s*>\\s*$", RegexOption.IGNORE_CASE)
+        private val htmlDirInlineRegex = Regex("^<\\s*(div|p|section|article|blockquote)\\b([^>]*)>(.*)<\\s*/\\s*\\1\\s*>\\s*$", RegexOption.IGNORE_CASE)
+        private val htmlDirAttrRegex = Regex("\\bdir\\s*=\\s*(?:\"(rtl|ltr|auto)\"|'(rtl|ltr|auto)'|(rtl|ltr|auto))", RegexOption.IGNORE_CASE)
+
+        private fun parseDirAttr(attrs: String): Pair<Boolean, LayoutDirection?> {
+            val match = htmlDirAttrRegex.find(attrs) ?: return false to null
+            val value = (match.groupValues[1].ifEmpty { match.groupValues[2].ifEmpty { match.groupValues[3] } }).lowercase()
+            return when (value) {
+                "rtl" -> true to LayoutDirection.Rtl
+                "ltr" -> true to LayoutDirection.Ltr
+                "auto" -> true to null
+                else -> false to null
+            }
+        }
+
+        private fun htmlDirOpen(trimmed: String): HtmlDirInline? {
+            val match = htmlDirOpenRegex.matchEntire(trimmed) ?: return null
+            val (found, dir) = parseDirAttr(match.groupValues[2])
+            if (!found) return null
+            val tag = match.groupValues[1]
+            val inner = match.groupValues[3].trim()
+            if (inner.contains("</$tag", ignoreCase = true)) return null
+            return HtmlDirInline(tag, dir, inner)
+        }
+
+        private fun htmlDirClose(trimmed: String): String? =
+            htmlDirCloseRegex.matchEntire(trimmed)?.groupValues?.get(1)
+
+        private fun htmlDirInline(trimmed: String): HtmlDirInline? {
+            val match = htmlDirInlineRegex.matchEntire(trimmed) ?: return null
+            val (found, dir) = parseDirAttr(match.groupValues[2])
+            return if (found) HtmlDirInline(match.groupValues[1], dir, match.groupValues[3].trim()) else null
+        }
+
         private fun tableAlignments(separator: String, columns: Int): List<TableAlignment> {
             val cells = separator.removePrefix("|").split('|').map(SwiftText::trimWhitespace)
             val alignments = ArrayList<TableAlignment>()
@@ -569,9 +672,10 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind) {
                 val cell = cells.getOrNull(column) ?: ""
                 alignments.add(
                     when {
-                        !cell.endsWith(":") -> TableAlignment.Left
-                        cell.startsWith(":") -> TableAlignment.Center
-                        else -> TableAlignment.Right
+                        cell.startsWith(":") && cell.endsWith(":") -> TableAlignment.Center
+                        cell.endsWith(":") -> TableAlignment.Right
+                        cell.startsWith(":") -> TableAlignment.Left
+                        else -> TableAlignment.Default
                     },
                 )
             }

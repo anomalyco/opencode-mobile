@@ -985,8 +985,9 @@ private fun WorkingLine(
                             indicatorLayer.alpha = alpha
                             indicatorLayer.scaleX = scale
                             indicatorLayer.scaleY = scale
-                            indicatorLayer.pivotOffset = Offset(0f, size.height / 2f)
-                            indicatorLayer.translationX = (COPY_CENTRE * (1 - scale)).toPx()
+                            val rtl = layoutDirection == LayoutDirection.Rtl
+                            indicatorLayer.pivotOffset = Offset(if (rtl) size.width else 0f, size.height / 2f)
+                            indicatorLayer.translationX = (if (rtl) -1f else 1f) * (COPY_CENTRE * (1 - scale)).toPx()
                             indicatorLayer.renderEffect = transitionBlurEffect(pose.indicatorBlur.toFloat() * density)
                             indicatorLayer.record { this@drawWithContent.drawContent() }
                             drawLayer(indicatorLayer)

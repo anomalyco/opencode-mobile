@@ -56,6 +56,7 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.LinkInteractionListener
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpSize
@@ -400,7 +401,8 @@ private fun DrawScope.drawChipGlyph(layout: TextLayoutResult, chip: SessionChip,
         else -> glyphs.session
     }
     val side = em * 0.6f
-    val centre = Offset(box.left + box.height / 2, box.center.y)
+    val isRtl = layout.getParagraphDirection(chip.start.coerceIn(0, (layout.layoutInput.text.length - 1).coerceAtLeast(0))) == ResolvedTextDirection.Rtl
+    val centre = Offset(if (isRtl) box.right - box.height / 2 else box.left + box.height / 2, box.center.y)
     val tint = style.glyph.copy(alpha = style.glyph.alpha * (if (chip.muted) 0.7f else 1f))
     translate(centre.x - side / 2, centre.y - side / 2) {
         with(painter) { draw(Size(side, side), colorFilter = ColorFilter.tint(tint)) }

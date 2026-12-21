@@ -59,6 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Constraints
 import kotlin.math.abs
 import androidx.compose.ui.layout.positionInWindow
@@ -427,7 +428,7 @@ private fun ShellOutputTextView(text: String, startCursor: Int, isFollowing: Boo
             else listState.animateScrollToItem(lines.size - 1, Int.MAX_VALUE / 2)
         }
     }
-    val style = OpenCodeTextStyles.footnote.copy(fontFamily = OpenCodeFonts.monospace, fontSize = 13.sp, color = OpenCodeTheme.colors.text)
+    val style = OpenCodeTextStyles.footnote.copy(fontFamily = OpenCodeFonts.monospace, fontSize = 13.sp, color = OpenCodeTheme.colors.text, textDirection = TextDirection.Ltr)
     SelectionContainer {
         LazyColumn(
             state = listState,

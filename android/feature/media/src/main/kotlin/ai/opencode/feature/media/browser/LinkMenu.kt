@@ -42,6 +42,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,7 +62,9 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -76,6 +79,7 @@ import ai.opencode.core.ui.OpenCodeFonts
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
@@ -831,15 +835,18 @@ fun LinkMenuPopup(
     onDismiss: () -> Unit,
     offset: DpOffset = DpOffset(0.dp, 4.dp),
 ) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, offset = offset) {
-        LinkPreviewCardContent(url, Modifier.clickable(onClick = onOpen))
-        if (actions.isNotEmpty()) HorizontalDivider()
-        for (action in actions) {
-            DropdownMenuItem(
-                text = { Text(action.title) },
-                leadingIcon = { OpenCodeIcon(action.systemImage, contentDescription = null) },
-                onClick = { onAction(action) },
-            )
+    val appDirection = if (LocalConfiguration.current.layoutDirection == View.LAYOUT_DIRECTION_RTL) LayoutDirection.Rtl else LayoutDirection.Ltr
+    CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
+        DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, offset = offset) {
+            LinkPreviewCardContent(url, Modifier.clickable(onClick = onOpen))
+            if (actions.isNotEmpty()) HorizontalDivider()
+            for (action in actions) {
+                DropdownMenuItem(
+                    text = { Text(action.title) },
+                    leadingIcon = { OpenCodeIcon(action.systemImage, contentDescription = null) },
+                    onClick = { onAction(action) },
+                )
+            }
         }
     }
 }

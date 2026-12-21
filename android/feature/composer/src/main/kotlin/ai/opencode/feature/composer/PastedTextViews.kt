@@ -65,6 +65,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -278,7 +279,7 @@ private class PastedTextDocument(val lines: List<String>, val chunks: List<Strin
 
 @Composable
 private fun NumberedTextContent(document: PastedTextDocument, wrapsLines: Boolean) {
-    val codeStyle = OpenCodeTextStyles.footnote.copy(fontFamily = OpenCodeFonts.monospace)
+    val codeStyle = OpenCodeTextStyles.footnote.copy(fontFamily = OpenCodeFonts.monospace, textDirection = TextDirection.Ltr)
     val numberWidth = (document.lines.size.toString().length * 8 + 8).dp
     val horizontal = rememberScrollState()
     val list = rememberLazyListState()
@@ -315,7 +316,7 @@ private fun NumberedTextContent(document: PastedTextDocument, wrapsLines: Boolea
 
 @Composable
 private fun PlainTextContent(document: PastedTextDocument) {
-    val codeStyle = OpenCodeTextStyles.footnote.copy(fontFamily = OpenCodeFonts.monospace)
+    val codeStyle = OpenCodeTextStyles.footnote.copy(fontFamily = OpenCodeFonts.monospace, textDirection = TextDirection.Ltr)
     val list = rememberLazyListState()
     SelectionContainer {
         LazyColumn(
