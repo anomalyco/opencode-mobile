@@ -23,6 +23,18 @@ nonisolated enum SessionExport {
     }
   }
 
+  @concurrent
+  static func writeFile(_ body: Data, format: OpenCodeExportFormat, title: String, id: UUID) async throws -> URL {
+    let content = try SessionExport.content(body, format: format)
+    let directory = FileManager.default.temporaryDirectory
+      .appending(path: "Exports", directoryHint: .isDirectory)
+      .appending(path: id.uuidString, directoryHint: .isDirectory)
+    let url = directory.appending(path: SessionExport.fileName(title: title, format: format))
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    try content.write(to: url, options: .atomic)
+    return url
+  }
+
   /// A file name for the share sheet: the title without path separators.
   static func fileName(title: String, format: OpenCodeExportFormat) -> String {
     let cleaned = title
@@ -93,21 +105,14 @@ nonisolated enum SessionExport {
 }
 
 nonisolated struct SessionExportClient: Sendable {
-  var write: @Sendable (_ body: Data, _ format: OpenCodeExportFormat, _ title: String, _ id: UUID) throws -> URL
+  var write: @Sendable (_ body: Data, _ format: OpenCodeExportFormat, _ title: String, _ id: UUID) async throws -> URL
   var remove: @Sendable (_ fileURL: URL) -> Void
 }
 
 nonisolated extension SessionExportClient: DependencyKey {
   static let liveValue = Self(
     write: { body, format, title, id in
-      let content = try SessionExport.content(body, format: format)
-      let directory = FileManager.default.temporaryDirectory
-        .appending(path: "Exports", directoryHint: .isDirectory)
-        .appending(path: id.uuidString, directoryHint: .isDirectory)
-      let url = directory.appending(path: SessionExport.fileName(title: title, format: format))
-      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-      try content.write(to: url, options: .atomic)
-      return url
+      try await SessionExport.writeFile(body, format: format, title: title, id: id)
     },
     remove: { url in
       try? FileManager.default.removeItem(at: url.deletingLastPathComponent())

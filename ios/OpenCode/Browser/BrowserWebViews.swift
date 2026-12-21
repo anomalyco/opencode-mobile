@@ -122,19 +122,94 @@ final class BrowserWebViews {
     tearDown(entry)
   }
 
-  func read(_ request: PageShareRequest) async -> OpenCodePageContext {
+  nonisolated private struct RawPageRead: Sendable {
+    var url: String?
+    var title: String?
+    var visible: String?
+    var selection: String?
+    var scroll: Double?
+  }
+
+  @MainActor
+  private final class TimeoutGate<Value: Sendable> {
+    var continuation: CheckedContinuation<Value?, Never>?
+    var timeoutTask: Task<Void, Never>?
+    var finished = false
+
+    func finish(_ value: Value?) {
+      guard !finished else { return }
+      finished = true
+      let continuation = self.continuation
+      self.continuation = nil
+      timeoutTask?.cancel()
+      timeoutTask = nil
+      continuation?.resume(returning: value)
+    }
+  }
+
+  /// Runs a callback-based `@MainActor` operation, resuming once with `nil`
+  /// if `timeout` elapses or the caller's task is cancelled first.
+  /// Uses a single-shot continuation instead of `withTaskGroup` because
+  /// `WKWebView.callAsyncJavaScript` ignores Swift task cancellation.
+  static func awaitWithTimeout<T: Sendable>(
+    timeout: Duration,
+    start: (@escaping @MainActor @Sendable (T?) -> Void) -> Void
+  ) async -> T? {
+    guard !Task.isCancelled else { return nil }
+    let gate = TimeoutGate<T>()
+    let finish: @MainActor @Sendable (T?) -> Void = { gate.finish($0) }
+    return await withTaskCancellationHandler {
+      await withCheckedContinuation { continuation in
+        guard !Task.isCancelled, !gate.finished else {
+          gate.finished = true
+          continuation.resume(returning: nil)
+          return
+        }
+        gate.continuation = continuation
+        gate.timeoutTask = Task { @MainActor in
+          try? await Task.sleep(for: timeout)
+          gate.finish(nil)
+        }
+        start(finish)
+      }
+    } onCancel: {
+      Task { @MainActor in gate.finish(nil) }
+    }
+  }
+
+  func read(_ request: PageShareRequest, timeout: Duration = .seconds(2)) async -> OpenCodePageContext {
     var context = OpenCodePageContext(url: request.url, title: request.title)
     guard let webView = entries[request.pageID]?.webView else { return context }
-    if let result = try? await webView.callAsyncJavaScript(
-      Self.readerScript,
-      arguments: ["limit": OpenCodePageContext.visibleTextLimit],
-      contentWorld: Self.readerWorld
-    ) as? [String: Any] {
-      if let href = result["url"] as? String, let url = URL(string: href), BrowserLinkPolicy.isPublicWebPage(url) { context.url = url }
-      if let title = (result["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty { context.title = title }
-      context.visibleText = result["visible"] as? String
-      context.selection = (result["selection"] as? String)?.nonEmpty
-      context.scroll = (result["scroll"] as? NSNumber)?.doubleValue
+    let raw: RawPageRead? = await Self.awaitWithTimeout(timeout: timeout) { finish in
+      webView.callAsyncJavaScript(
+        Self.readerScript,
+        arguments: [
+          "limit": OpenCodePageContext.visibleTextLimit,
+          "titleLimit": OpenCodePageContext.titleLimit,
+          "selectionLimit": OpenCodePageContext.selectionLimit,
+        ],
+        in: nil,
+        in: Self.readerWorld
+      ) { result in
+        guard case let .success(value) = result, let dictionary = value as? [String: Any] else {
+          finish(nil)
+          return
+        }
+        finish(RawPageRead(
+          url: dictionary["url"] as? String,
+          title: dictionary["title"] as? String,
+          visible: dictionary["visible"] as? String,
+          selection: dictionary["selection"] as? String,
+          scroll: (dictionary["scroll"] as? NSNumber)?.doubleValue
+        ))
+      }
+    }
+    if let raw {
+      if let href = raw.url, let url = URL(string: href), BrowserLinkPolicy.isPublicWebPage(url) { context.url = url }
+      if let title = raw.title?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty { context.title = title }
+      context.visibleText = raw.visible
+      context.selection = raw.selection?.nonEmpty
+      context.scroll = raw.scroll
     }
     return context.bounded
   }
@@ -291,6 +366,14 @@ final class BrowserWebViews {
   /// selection unless it's in a form field, and the scroll position.
   static let readerScript = """
   const skip = 'input,textarea,select,option,button,script,style,noscript,template,svg,canvas,iframe,[contenteditable=""],[contenteditable="true"],[aria-hidden="true"],[type="password"]';
+  const clip = (s, n) => {
+    if (n <= 0) return '';
+    const t = String(s ?? '').trim();
+    if (t.length <= n) return t;
+    const c = t.charCodeAt(n - 1);
+    return t.slice(0, c >= 0xD800 && c <= 0xDBFF ? n - 1 : n);
+  };
+  const maxVisible = limit * 2;
   const top = 0, bottom = window.innerHeight;
   const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
@@ -303,6 +386,8 @@ final class BrowserWebViews {
   const parts = [];
   let lastBlock = null, length = 0;
   while (walker.nextNode()) {
+    const remaining = maxVisible - length - (parts.length ? 1 : 0);
+    if (remaining <= 0) break;
     const node = walker.currentNode;
     range.selectNodeContents(node);
     const rect = range.getBoundingClientRect();
@@ -311,11 +396,17 @@ final class BrowserWebViews {
     if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) continue;
     const block = node.parentElement.closest('p,li,h1,h2,h3,h4,h5,h6,pre,blockquote,td,th,dd,dt,figcaption,caption,label,div,section,article,main');
     const text = node.textContent.replace(/\\s+/g, ' ').trim();
-    if (parts.length) parts.push(block === lastBlock ? ' ' : '\\n');
-    parts.push(text);
+    if (!text) continue;
+    const chunk = clip(text, remaining);
+    if (!chunk) break;
+    if (parts.length) {
+      parts.push(block === lastBlock ? ' ' : '\\n');
+      length += 1;
+    }
+    parts.push(chunk);
     lastBlock = block;
-    length += text.length;
-    if (length > limit * 2) break;
+    length += chunk.length;
+    if (length >= maxVisible) break;
   }
   let selection = '';
   const picked = window.getSelection();
@@ -325,6 +416,6 @@ final class BrowserWebViews {
     if (!(anchor && anchor.closest(skip)) && !(active && active.matches('input,textarea,[contenteditable]'))) selection = picked.toString();
   }
   const scrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  return { url: location.href, title: document.title, visible: parts.join(''), selection, scroll: Math.min(1, Math.max(0, window.scrollY / scrollable)) };
+  return { url: location.href.length <= 8192 ? location.href : '', title: clip(document.title, titleLimit * 2), visible: parts.join(''), selection: clip(selection, selectionLimit * 2), scroll: Math.min(1, Math.max(0, window.scrollY / scrollable)) };
   """
 }

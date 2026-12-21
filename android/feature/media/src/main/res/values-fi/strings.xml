@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Näytä esikatselu</string>
     <string name="media_file_show_source_description">Näytä lähde</string>
+    <string name="media_file_markdown_too_large">Näytetään lähde – tiedosto on liian suuri tai monimutkainen esikatseltavaksi</string>
     <string name="media_file_unwrap_lines_description">Älä rivitä</string>
     <string name="media_file_wrap_lines_description">Rivitä</string>
     <string name="media_file_start_pip_description">Aloita kuva kuvassa</string>

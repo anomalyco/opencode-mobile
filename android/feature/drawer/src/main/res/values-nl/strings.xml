@@ -22,6 +22,12 @@
     <string name="drawer_new_session">Nieuwe sessie</string>
     <string name="drawer_start_voice_call_description">Spraakoproep starten</string>
 
+    <!-- Keyboard shortcuts -->
+    <string name="drawer_shortcuts_title">Sessies</string>
+    <string name="drawer_shortcut_search">Zoek sessies</string>
+    <string name="drawer_shortcut_previous">Vorige sessie</string>
+    <string name="drawer_shortcut_next">Volgende sessie</string>
+
     <!-- Archived page -->
     <string name="drawer_archived">Gearchiveerd</string>
     <string name="drawer_archived_search_placeholder">Zoek in archief</string>
@@ -38,7 +44,6 @@
     <string name="drawer_mark_as_unread">Markeren als ongelezen</string>
     <string name="drawer_mute">Dempen</string>
     <string name="drawer_unmute">Dempen opheffen</string>
-    <string name="drawer_hide">Verbergen</string>
     <string name="drawer_unhide">Zichtbaar maken</string>
     <string name="drawer_move_up">Omhoog verplaatsen</string>
     <string name="drawer_move_down">Omlaag verplaatsen</string>

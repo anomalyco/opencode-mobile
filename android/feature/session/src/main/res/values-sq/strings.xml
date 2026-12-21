@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Hap foton në ekran të plotë</string>
     <string name="session_attachment_image_description">Imazhi i bashkëngjitur %1$d</string>
     <string name="session_attachment_video_description">Videoja e bashkëngjitur %1$d</string>
+    <string name="session_attachment_video_file_description">Videoja e bashkëngjitur %1$s</string>
+    <string name="session_attachment_open_video_label">Luaj videon në ekran të plotë</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Përgjigjja jote</string>
     <string name="session_answer_own_type_label">Shkruaj ose dikto përgjigjen tënde</string>
@@ -138,6 +140,7 @@
     <string name="session_message_placeholder">Mesazh</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Kthehu në sesionin kryesor</string>
+    <string name="session_subagent_main_session">Sesioni kryesor</string>
     <string name="session_header_open_from_catch_up_label">Hap sesionin dhe dil nga shikimi i të rejave</string>
     <string name="session_header_show_details_label">Trego detajet e sesionit</string>
     <string name="session_header_idle_description">Në pritje</string>
@@ -166,9 +169,8 @@
     <string name="session_shell_load_earlier">Ngarko të mëparshmet</string>
     <string name="session_shell_output_unavailable_title">Rezultati nuk është i disponueshëm</string>
     <string name="session_shell_output_unavailable_message">Serveri nuk e ka më rezultatin e kësaj guaske.</string>
-    <string name="session_shell_no_output_yet_title">Ende pa rezultat</string>
     <string name="session_shell_no_output_title">Pa rezultat</string>
-    <string name="session_shell_no_output_yet_message">Rezultati shfaqet këtu ndërsa komanda e shkruan.</string>
+    <string name="session_shell_waiting_for_output">Në pritje të rezultatit…</string>
     <string name="session_shell_status_stopping">Po ndalet…</string>
     <string name="session_shell_status_unavailable">Nuk disponohet</string>
     <string name="session_shell_status_interrupted">E ndërprerë</string>

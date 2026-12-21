@@ -102,11 +102,46 @@ nonisolated final class SceneWindow: @unchecked Sendable {
     scene?.session.persistentIdentifier
   }
 
+  struct SceneCandidate: Equatable, Sendable {
+    var id: String
+    var isForegroundActive: Bool
+    var hasKeyWindow: Bool
+  }
+
+  /// Picks one deterministic foreground-active scene when `ActiveScene.current`
+  /// is nil (before any touch or after the touched scene closed), preferring a
+  /// scene with a key window and breaking ties by lowest persistent identifier.
+  static func fallbackIsFront(
+    sceneID: String,
+    supportsMultipleScenes: Bool,
+    candidates: [SceneCandidate]
+  ) -> Bool {
+    guard supportsMultipleScenes, candidates.count > 1 else { return true }
+    let active = candidates.filter(\.isForegroundActive)
+    let pool = active.contains(where: \.hasKeyWindow) ? active.filter(\.hasKeyWindow) : active
+    guard let winner = pool.min(by: { $0.id < $1.id }) else { return false }
+    return winner.id == sceneID
+  }
+
   /// Attention haptics and announcements play only in the window in use, so
   /// two windows never buzz twice for one event.
   @MainActor var isFront: Bool {
-    guard let current = ActiveScene.current, let scene else { return true }
-    return current === scene
+    guard let scene else { return true }
+    if let current = ActiveScene.current { return current === scene }
+    guard UIApplication.shared.supportsMultipleScenes else { return true }
+    let connected = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    guard connected.count > 1 else { return true }
+    return Self.fallbackIsFront(
+      sceneID: scene.session.persistentIdentifier,
+      supportsMultipleScenes: true,
+      candidates: connected.map {
+        SceneCandidate(
+          id: $0.session.persistentIdentifier,
+          isForegroundActive: $0.activationState == .foregroundActive,
+          hasKeyWindow: $0.keyWindow != nil
+        )
+      }
+    )
   }
 }
 

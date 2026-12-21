@@ -1,7 +1,6 @@
 package ai.opencode.feature.composer
 
 import ai.opencode.core.R as CoreR
-import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.haptics.Haptic
 import ai.opencode.core.haptics.HapticsClient
@@ -54,7 +53,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -113,14 +111,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntRect
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupPositionProvider
-import androidx.compose.ui.window.PopupProperties
 import kotlin.math.max
 import kotlin.math.min
 import kotlinx.coroutines.CoroutineScope
@@ -253,7 +244,6 @@ fun RequestDockView(
     LaunchedEffect(dock.dockRequestID) {
         state.sentAction = null
         state.expandedPermissionID = null
-        state.scopeShownForID = null
         if (dock.dockRequestID == null || !context.isVisible || !screenReaderOn()) return@LaunchedEffect
         delay(400)
         runCatching { focus.requestFocus() }
@@ -456,8 +446,6 @@ private class DockViewState {
     var sentAction by mutableStateOf<DockAction?>(null)
     /** The permission whose full command or diff is shown (folded by default). */
     var expandedPermissionID by mutableStateOf<String?>(null)
-    /** The permission whose Always Allow scope is showing, to confirm. */
-    var scopeShownForID by mutableStateOf<String?>(null)
 }
 
 private class DockScope(
@@ -1076,7 +1064,6 @@ private class DockScope(
         val busy = responding(permission.id)
         val actionsEnabled = enabled && !busy
         val save = permission.save?.takeIf { it.isNotEmpty() }
-        val showScopeText = stringResource(R.string.composer_request_show_scope_action)
         // Side by side, one size, while the titles fit; stacked at larger sizes.
         SideBySideOrStacked(spacing = 8.dp) {
             RequestPermissionButton(
@@ -1090,45 +1077,17 @@ private class DockScope(
             ) { ButtonLabel(stringResource(R.string.composer_request_allow_once), sending = busy && state.sentAction == DockAction.Once) }
             if (save != null) {
                 val scope = save.joinToString(", ")
-                Box {
-                    // A tap shows what it covers; the popover's Always Allow gives it.
-                    RequestPermissionButton(
-                        primary = true,
-                        enabled = actionsEnabled,
-                        onClick = { state.scopeShownForID = permission.id },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .semantics {
-                                stateDescription = scope
-                                // Hint: “Shows what won’t ask again”.
-                                onClick(label = showScopeText) {
-                                    if (actionsEnabled) state.scopeShownForID = permission.id
-                                    actionsEnabled
-                                }
-                            }
-                            .testTag("request-always"),
-                    ) { ButtonLabel(stringResource(R.string.composer_request_always_allow), sending = busy && state.sentAction == DockAction.Always) }
-                    if (state.scopeShownForID == permission.id) {
-                        Popup(
-                            popupPositionProvider = with(LocalDensity.current) { remember(density) { AbovePositionProvider(16.dp.roundToPx()) } },
-                            onDismissRequest = { state.scopeShownForID = null },
-                            properties = PopupProperties(focusable = true),
-                        ) {
-                            Surface(
-                                shape = OpenCodeSurfaces.popoverShape,
-                                color = OpenCodeSurfaces.color,
-                                border = OpenCodeSurfaces.border,
-                                shadowElevation = OpenCodeSurfaces.popoverShadow,
-                            ) {
-                                PermissionScopeConfirm(save, confirm = {
-                                    state.scopeShownForID = null
-                                    state.sentAction = DockAction.Always
-                                    send(RequestDockFeature.Action.PermissionReplyTapped(permission.id, OpenCodePermissionReply.Always))
-                                })
-                            }
-                        }
-                    }
-                }
+                RequestPermissionButton(
+                    primary = true,
+                    enabled = actionsEnabled,
+                    onClick = {
+                        state.sentAction = DockAction.Always
+                        send(RequestDockFeature.Action.PermissionReplyTapped(permission.id, OpenCodePermissionReply.Always))
+                    },
+                    modifier = Modifier
+                        .semantics { stateDescription = scope }
+                        .testTag("request-always"),
+                ) { ButtonLabel(stringResource(R.string.composer_request_always_allow), sending = busy && state.sentAction == DockAction.Always) }
             }
         }
     }
@@ -1302,13 +1261,3 @@ private fun Modifier.outset(start: Dp = 0.dp, end: Dp = 0.dp): Modifier = layout
     layout(width, placeable.height) { placeable.place(-start.roundToPx(), 0) }
 }
 
-/** Places the Always Allow scope popover above its button (below when there's no room), inside the window. */
-/** Above the anchor, centred on it, kept [margin] px inside the window (like a popover inside the safe area). */
-private class AbovePositionProvider(private val margin: Int) : PopupPositionProvider {
-    override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
-        val x = (anchorBounds.center.x - popupContentSize.width / 2).coerceIn(margin, max(margin, windowSize.width - popupContentSize.width - margin))
-        val above = anchorBounds.top - popupContentSize.height - margin
-        val y = if (above >= margin) above else min(anchorBounds.bottom + margin, max(margin, windowSize.height - popupContentSize.height - margin))
-        return IntOffset(x, y)
-    }
-}

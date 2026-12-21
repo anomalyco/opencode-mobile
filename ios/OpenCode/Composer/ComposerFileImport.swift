@@ -19,13 +19,31 @@ enum ComposerFileSource {
   case libraryVideo(export: @Sendable (_ folder: URL) async -> URL?, id: UUID = UUID())
 }
 
+nonisolated private enum ComposerFileImportError: Error {
+  case rejected
+  case unavailable
+}
+
 /// Photos hands over movies as a temporary file; copy it before it goes away.
 struct ComposerMovieFile: Transferable {
   let staged: ComposerStagedFile
 
   static var transferRepresentation: some TransferRepresentation {
     FileRepresentation(importedContentType: .movie) { received in
-      Self(staged: try ComposerFileStaging.stage(received.file))
+      switch ComposerFileStaging.stageBoundedRegularFile(
+        received.file,
+        maximumBytes: .max,
+        isCancelled: { Task.isCancelled }
+      ) {
+      case let .staged(file):
+        Self(staged: file)
+      case .cancelled:
+        throw CancellationError()
+      case .rejected:
+        throw ComposerFileImportError.rejected
+      case .unavailable:
+        throw ComposerFileImportError.unavailable
+      }
     }
   }
 }
@@ -123,9 +141,21 @@ final class ComposerFileImporter {
     return try? ComposerFileStaging.stage(movie, id: id)
   }
 
+  nonisolated static func stageRegularFile(_ url: URL, name: String? = nil) -> ComposerStagedFile? {
+    guard case let .staged(file) = ComposerFileStaging.stageBoundedRegularFile(
+      url,
+      name: name,
+      maximumBytes: .max,
+      isCancelled: { Task.isCancelled }
+    ) else {
+      return nil
+    }
+    return file
+  }
+
   @concurrent
   private static func stage(url: URL) async -> ComposerStagedFile? {
-    try? ComposerFileStaging.stage(url)
+    stageRegularFile(url)
   }
 
   private static func stage(provider: NSItemProvider) async -> ComposerStagedFile? {
@@ -151,7 +181,7 @@ final class ComposerFileImporter {
           } else {
             name = suggestedName
           }
-          let staged = try? ComposerFileStaging.stage(url, name: name)
+          let staged = Self.stageRegularFile(url, name: name)
           continuation.resume(returning: staged)
         }
       }

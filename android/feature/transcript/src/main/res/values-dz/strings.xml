@@ -95,6 +95,9 @@
     <string name="transcript_attached_image_open_numbered_description">མཉམ་སྦྲགས་པར་ %2$d ལས་ %1$d ཁ་ཕྱེ།</string>
     <string name="transcript_attached_image">མཉམ་སྦྲགས་པར།</string>
     <string name="transcript_tool_image_open_numbered_description">ལག་ཆའི་པར་ %2$d ལས་ %1$d ཁ་ཕྱེ།</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="other">ད་རུང་པར་ %1$d སྟོན།</item>
+    </plurals>
     <string name="transcript_media_unavailable">བརྡ་བརྒྱུད་འཐོབ་མི་ཚུགས།</string>
     <string name="transcript_attached_file_description">མཉམ་སྦྲགས་ཡིག་སྣོད་ %1$s</string>
 
@@ -138,6 +141,51 @@
     </plurals>
     <plurals name="transcript_tool_group_used">
         <item quantity="other">ལག་ཆ་ %1$d ལག་ལེན་འཐབ་ཡོདཔ།</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">ཡིག་ཚུགས།</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">འབོད་བཀུག་འབད་ཡོད</string>
+    <string name="transcript_tool_view_script">ཡིག་ཚུགས་ལྟ།</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="other">འབོད་ཐེངས་ %1$d</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%2$s %1$s</string>
+    <string name="transcript_activity_edited">ཞུན་དག་འབད་ཡོདཔ</string>
+    <string name="transcript_activity_ran">གཡོག་བཀོལ་ཡོདཔ</string>
+    <string name="transcript_activity_used">ལག་ལེན་འཐབ་ཡོདཔ</string>
+    <string name="transcript_activity_explored">ཞིབ་འཚོལ་འབད་ཡོདཔ</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="other">ཡིག་སྣོད་ %1$d</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="other">ལྷག་ཐེངས་ %1$d</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="other">འཚོལ་ཞིབ་ %1$d</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="other">ཝེབ་འཚོལ་ཞིབ་ %1$d</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="other">ཤོག་ངོས་ %1$d</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="other">རིག་རྩལ་ %1$d</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="other">བརྡ་བཀོད་ %1$d</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="other">དཔེ་ཚད་འབོད་ཐེངས་ %1$d</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="other">ཡན་ལག་ལས་ཚབ་ %1$d</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="other">ཞུན་དག་འབད་ཡོད་པའི་ཡིག་སྣོད་ %1$d</item>
     </plurals>
 
     <!-- Question rows -->

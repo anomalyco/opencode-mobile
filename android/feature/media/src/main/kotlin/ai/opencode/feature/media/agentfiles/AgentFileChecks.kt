@@ -84,7 +84,7 @@ class AgentFileChecks(
         if (target != null && AgentImageKey(server.persistenceID, target.absolutePath) in missingTargets) return Status.Missing
         if (directory == null || !checks(reference, directory)) return Status.Found(reference)
         return when (val result = results[key(server, directory, reference, folders)]?.result) {
-            is Result.Found -> Status.Found(result.reference)
+            is Result.Found -> Status.Found(result.reference.copy(line = reference.line))
             Result.Missing -> Status.Missing
             null -> Status.Pending
         }

@@ -62,9 +62,14 @@ nonisolated struct ShareTargets: Codable, Equatable, Sendable {
   }
 
   @discardableResult func write(to url: URL = fileURL) -> Bool {  // false on failure: the extension has no AppLog
-    guard let data = try? JSONEncoder().encode(self) else { return false }
-    try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-    return (try? data.write(to: url, options: [.atomic, .completeFileProtection])) != nil
+    do {
+      let data = try JSONEncoder().encode(self)
+      try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+      try ProtectedFile.write(data, to: url)
+      return true
+    } catch {
+      return false
+    }
   }
 
   static func remove(at url: URL = fileURL) {
@@ -169,15 +174,23 @@ nonisolated struct ShareHandoffStore: Sendable {
     precondition((handoff.files ?? []).count == files.count)
     let fileManager = FileManager.default
     try fileManager.createDirectory(at: root, withIntermediateDirectories: true)
+    try ProtectedFile.excludeFromBackup(root)
     let staging = root.appending(component: Self.stagingPrefix + handoff.id.uuidString, directoryHint: .isDirectory)
     try? fileManager.removeItem(at: staging)
-    try fileManager.createDirectory(at: staging, withIntermediateDirectories: true)
+    try fileManager.createDirectory(
+      at: staging,
+      withIntermediateDirectories: true,
+      attributes: [.protectionKey: FileProtectionType.complete]
+    )
     do {
+      try ProtectedFile.excludeFromBackup(staging)
       for (image, data) in zip(handoff.images, images) {
         try data.write(to: staging.appending(component: image.fileName), options: [.completeFileProtection])
       }
       for (file, source) in zip(handoff.files ?? [], files) {
-        try fileManager.copyItem(at: source, to: staging.appending(component: file.fileName))
+        let destination = staging.appending(component: file.fileName)
+        try fileManager.copyItem(at: source, to: destination)
+        try fileManager.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: destination.path)
       }
       try JSONEncoder().encode(handoff)
         .write(to: staging.appending(component: Self.manifestName), options: [.completeFileProtection])
@@ -211,18 +224,18 @@ nonisolated struct ShareHandoffStore: Sendable {
       let claimed = root.appending(component: Self.claimedPrefix + name, directoryHint: .isDirectory)
       guard (try? fileManager.moveItem(at: entry, to: claimed)) != nil else { continue }
       defer { try? fileManager.removeItem(at: claimed) }
-      guard let share = Self.read(claimed, filesDirectory: filesDirectory),
-            share.handoff.id.uuidString == name,
-            now.timeIntervalSince(share.handoff.createdAt) <= Self.maximumAge else { continue }
+      guard let share = Self.read(claimed, expectedID: name, now: now, filesDirectory: filesDirectory) else { continue }
       shares.append(share)
     }
     return shares.sorted { $0.handoff.createdAt < $1.handoff.createdAt }
   }
 
-  private static func read(_ directory: URL, filesDirectory: URL?) -> ReceivedShare? {
+  private static func read(_ directory: URL, expectedID: String, now: Date, filesDirectory: URL?) -> ReceivedShare? {
     guard let data = try? Data(contentsOf: directory.appending(component: manifestName)),
           let handoff = try? JSONDecoder().decode(ShareHandoff.self, from: data),
           handoff.version == ShareHandoff.currentVersion,
+          handoff.id.uuidString == expectedID,
+          now.timeIntervalSince(handoff.createdAt) <= Self.maximumAge,
           handoff.images.count <= ShareHandoff.maximumImages,
           (handoff.files ?? []).count <= ShareHandoff.maximumFiles else { return nil }
     var images: [ReceivedShare.Image] = []
@@ -256,5 +269,35 @@ nonisolated struct ShareHandoffStore: Sendable {
 
   private static func isPlainName(_ name: String) -> Bool {
     !name.isEmpty && !name.contains("/") && !name.hasPrefix(".")
+  }
+}
+
+/// Writes a file with `.completeFileProtection` and backup exclusion applied to
+/// a sibling temp file before atomically replacing the destination, so a
+/// backup-eligible file is never published when `setResourceValues` fails.
+nonisolated enum ProtectedFile {
+  static func excludeFromBackup(_ url: URL) throws {
+    var values = URLResourceValues()
+    values.isExcludedFromBackup = true
+    var target = url
+    try target.setResourceValues(values)
+  }
+
+  static func write(
+    _ data: Data,
+    to url: URL,
+    exclude: (URL) throws -> Void = excludeFromBackup
+  ) throws {
+    let fileManager = FileManager.default
+    let temp = url.deletingLastPathComponent()
+      .appending(component: ".\(url.lastPathComponent).tmp-\(UUID().uuidString)")
+    do {
+      try data.write(to: temp, options: [.withoutOverwriting, .completeFileProtection])
+      try exclude(temp)
+      _ = try fileManager.replaceItemAt(url, withItemAt: temp, options: .usingNewMetadataOnly)
+    } catch {
+      try? fileManager.removeItem(at: temp)
+      throw error
+    }
   }
 }

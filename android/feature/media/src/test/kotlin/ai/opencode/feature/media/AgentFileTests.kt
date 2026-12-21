@@ -248,6 +248,30 @@ class AgentFileLoadingTests {
         assertTrue(postCapResult.safePrefixUTF8Count <= SyntaxHighlighter.maxHighlightedUTF8Bytes)
     }
 
+    @Test
+    fun largeMarkdownPreviewsWithinBudgetAndLineLinksOpenSource() = runTest {
+        val directory = temporaryDirectory("markdown-preview-test").apply { mkdirs() }
+        try {
+            val report = File(directory, "report.md")
+            val section = "## Section\n\n" + "A paragraph of findings with `code` and a [link](https://example.com). ".repeat(4) + "\n\n| Name | Value |\n| --- | --- |\n| a | 1 |\n\n"
+            report.writeText(section.repeat(300))
+            assertTrue(report.length() > AgentTextDocument.maxNumberedBytes)
+            val large = AgentFileViewerModel.loadTextContent(report, fileName = "report.md", focusLine = null, isMarkdown = true)
+            assertTrue(large is AgentFileViewerModel.Content.Markdown)
+
+            val dense = File(directory, "dense.md")
+            dense.writeText("line\n".repeat(5_000))
+            val tooLarge = AgentFileViewerModel.loadTextContent(dense, fileName = "dense.md", focusLine = null, isMarkdown = true)
+            assertTrue((tooLarge as AgentFileViewerModel.Content.Text).previewTooLarge)
+
+            val atLine = TranscriptImagePreview.Page(AgentFileDestination(AgentFileReference("report.md", line = 42), "/work"))
+            assertTrue(atLine.showsSource)
+            assertFalse(TranscriptImagePreview.Page(AgentFileDestination(AgentFileReference("report.md"), "/work")).showsSource)
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
     /**
      * Its paint, wrap-toggle and memory-footprint probes drive `UIHostingController` and
      * `drawHierarchy`.
@@ -625,6 +649,7 @@ class AgentFileCheckTests {
         assertEquals(listOf("a.mp4", "b.mp4", "c.mp4", "d.mp4", "e.mp4", "f.mp4"), started)
         assertEquals(AgentFileChecks.Status.Found(file("clips/a.mp4")), checks.status(server, directory, files[0]))
         assertEquals(file("clips/a.mp4"), checks.shown(server, directory, files[0]))
+        assertEquals(file("clips/a.mp4").copy(line = 42), checks.shown(server, directory, files[0].copy(line = 42)))
         assertEquals(AgentFileChecks.Status.Missing, checks.status(server, directory, files[1]))
         assertNull(checks.shown(server, directory, files[1]))
 

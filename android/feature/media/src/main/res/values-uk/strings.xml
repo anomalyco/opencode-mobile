@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Показати попередній перегляд</string>
     <string name="media_file_show_source_description">Показати вихідний код</string>
+    <string name="media_file_markdown_too_large">Показано вихідний код — файл завеликий або надто складний для попереднього перегляду</string>
     <string name="media_file_unwrap_lines_description">Не переносити рядки</string>
     <string name="media_file_wrap_lines_description">Переносити рядки</string>
     <string name="media_file_start_pip_description">Увімкнути «Картинка в картинці»</string>

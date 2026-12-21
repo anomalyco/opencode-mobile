@@ -104,22 +104,25 @@ final class FloatingCallTests: SessionLabUITestCase {
       XCTAssertTrue(end.waitForExistence(timeout: 3))
       try await waitUntilStill([end])
       XCTAssertTrue(app.staticTexts["Talking in"].exists, "The panel names the session it's talking to")
-      // The controls are one row of equal circles on one line.
-      let controls = ["Mute", "Pause", "Camera", "Add", "End voice call"].map { button($0) }
+      // Mute and End are two equal capsules across one row.
+      let controls = ["Mute", "End voice call"].map { button($0) }
       for control in controls { XCTAssertTrue(control.exists, control.label) }
       let rows = Set(controls.map { Int($0.frame.midY.rounded()) })
       XCTAssertLessThanOrEqual((rows.max() ?? 0) - (rows.min() ?? 0), 1, "The panel's controls share one baseline")
       let widths = Set(controls.map { Int($0.frame.width.rounded()) })
       XCTAssertLessThanOrEqual((widths.max() ?? 0) - (widths.min() ?? 0), 1, "The panel's controls are the same size")
       for control in controls { XCTAssertGreaterThanOrEqual(control.frame.height, 44) }
-      XCTAssertFalse(app.staticTexts["Camera"].exists, "The controls carry no text labels")
+      XCTAssertGreaterThan(controls[1].frame.minX, controls[0].frame.maxX, "Mute leads, End trails")
+      XCTAssertGreaterThan(controls[0].frame.width + controls[1].frame.width, app.frame.width * 0.75, "The capsules span the card")
+      XCTAssertFalse(button("Pause").exists, "Only Mute and End")
       capture("floating-call-panel-\(appearance)")
-      // Dragged up by its status, the card grows into the sheet.
-      let status = app.descendants(matching: .any)["floating-call-status"]
-      let from = point(status.frame)
+      // Dragged up by its header, the card grows into the sheet.
+      let header = app.descendants(matching: .any)["floating-call-header"]
+      let cardHeaderY = header.frame.minY
+      let from = point(header.frame)
       from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -360)), withVelocity: .fast, thenHoldForDuration: 0)
       try await Task.sleep(for: .seconds(3))
-      XCTAssertLessThan(status.frame.minY, app.frame.height * 0.45, "Dragged up, the card becomes the sheet")
+      XCTAssertLessThan(header.frame.minY, cardHeaderY - 200, "Dragged up, the card becomes the sheet")
       capture("floating-call-sheet-\(appearance)")
       tap(button("Minimize"))
       try await waitUntilStill([orb])
@@ -217,15 +220,15 @@ final class FloatingCallTests: SessionLabUITestCase {
     try await markSyncPoint()
     point(orbFrame).tap()
     try await Task.sleep(for: .seconds(1.5))
-    let status = app.descendants(matching: .any)["floating-call-status"]
-    XCTAssertTrue(status.waitForExistence(timeout: 3))
-    let statusAt = point(status.frame)
+    let header = app.descendants(matching: .any)["floating-call-header"]
+    XCTAssertTrue(header.waitForExistence(timeout: 3))
+    let headerAt = point(header.frame)
     try await markSyncPoint()
-    statusAt.press(forDuration: 0.05, thenDragTo: statusAt.withOffset(CGVector(dx: 0, dy: -360)), withVelocity: .fast, thenHoldForDuration: 0)
+    headerAt.press(forDuration: 0.05, thenDragTo: headerAt.withOffset(CGVector(dx: 0, dy: -360)), withVelocity: .fast, thenHoldForDuration: 0)
     try await Task.sleep(for: .seconds(1.6))
-    let raisedStatus = point(status.frame)
+    let raisedHeader = point(header.frame)
     try await markSyncPoint()
-    raisedStatus.press(forDuration: 0.05, thenDragTo: raisedStatus.withOffset(CGVector(dx: 0, dy: 300)), withVelocity: .fast, thenHoldForDuration: 0)
+    raisedHeader.press(forDuration: 0.05, thenDragTo: raisedHeader.withOffset(CGVector(dx: 0, dy: 300)), withVelocity: .fast, thenHoldForDuration: 0)
     try await Task.sleep(for: .seconds(1.4))
     let minimizeAt = point(button("Minimize").frame)
     try await markSyncPoint()
@@ -300,12 +303,12 @@ final class FloatingCallTests: SessionLabUITestCase {
     try await waitUntilStill([orb])
     let rested = orb.frame
     let composerTop = app.descendants(matching: .any)["session-composer"].frame.minY
-    let status = app.descendants(matching: .any)["floating-call-status"]
+    let header = app.descendants(matching: .any)["floating-call-header"]
 
     // Straight up and quick, like the drag that used to grow the card.
     point(rested).press(forDuration: 0.05, thenDragTo: point(rested).withOffset(CGVector(dx: 0, dy: -220)), withVelocity: .fast, thenHoldForDuration: 0)
     try await Task.sleep(for: .seconds(2.5))
-    XCTAssertFalse(status.exists, "A drag up moves the orb, it doesn't open the card")
+    XCTAssertFalse(header.exists, "A drag up moves the orb, it doesn't open the card")
     XCTAssertFalse(button("End voice call").exists)
     let moved = orb.frame
     XCTAssertLessThan(moved.midY, rested.midY - 150, "The orb went where it was dragged")
@@ -314,7 +317,7 @@ final class FloatingCallTests: SessionLabUITestCase {
     // the edge and the header.
     point(moved).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 30, dy: 40)), withVelocity: .fast, thenHoldForDuration: 0)
     try await Task.sleep(for: .seconds(3))
-    XCTAssertFalse(status.exists, "A throw doesn't open the card")
+    XCTAssertFalse(header.exists, "A throw doesn't open the card")
     let thrown = orb.frame
     XCTAssertEqual(thrown.minX, 16, accuracy: 3, "It rests clear of the leading edge")
     XCTAssertEqual(thrown.minY, 124, accuracy: 3, "It rests below the header")

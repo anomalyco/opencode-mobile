@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Foto op volledig scherm openen</string>
     <string name="session_attachment_image_description">Afbeeldingsbijlage %1$d</string>
     <string name="session_attachment_video_description">Videobijlage %1$d</string>
+    <string name="session_attachment_video_file_description">Videobijlage %1$s</string>
+    <string name="session_attachment_open_video_label">Video op volledig scherm afspelen</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Je eigen antwoord</string>
     <string name="session_answer_own_type_label">Typ of dicteer je eigen antwoord</string>
@@ -138,6 +140,7 @@
     <string name="session_message_placeholder">Bericht</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Terug naar de hoofdsessie</string>
+    <string name="session_subagent_main_session">Hoofdsessie</string>
     <string name="session_header_open_from_catch_up_label">Sessie openen en Bijlezen verlaten</string>
     <string name="session_header_show_details_label">Sessiedetails tonen</string>
     <string name="session_header_idle_description">Inactief</string>
@@ -166,9 +169,8 @@
     <string name="session_shell_load_earlier">Eerdere uitvoer laden</string>
     <string name="session_shell_output_unavailable_title">Uitvoer niet beschikbaar</string>
     <string name="session_shell_output_unavailable_message">De server heeft de uitvoer van deze shell niet meer.</string>
-    <string name="session_shell_no_output_yet_title">Nog geen uitvoer</string>
     <string name="session_shell_no_output_title">Geen uitvoer</string>
-    <string name="session_shell_no_output_yet_message">Uitvoer verschijnt hier zodra de opdracht die schrijft.</string>
+    <string name="session_shell_waiting_for_output">Wachten op uitvoer…</string>
     <string name="session_shell_status_stopping">Bezig met stoppen…</string>
     <string name="session_shell_status_unavailable">Niet beschikbaar</string>
     <string name="session_shell_status_interrupted">Onderbroken</string>

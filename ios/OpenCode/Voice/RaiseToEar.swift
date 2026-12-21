@@ -148,10 +148,29 @@ final class RaiseToEarDetector {
       // from its first samples: covered in a pocket is no raise, even if the
       // phone turns upright before the dwell ends. The dwell's end checks again.
       let clock = clock
+      let waitForGravity = heldUp == nil && expectsMotion
       pending = Task { [weak self] in
-        try? await clock.sleep(for: Self.motionPoll)
-        guard !Task.isCancelled, self?.coveredHeldUp() == true else { return }
-        try? await clock.sleep(for: Self.dwell - Self.motionPoll)
+        var elapsed: Duration = .zero
+        if waitForGravity {
+          while elapsed < Self.dwell {
+            let step = min(Self.motionPoll, Self.dwell - elapsed)
+            try? await clock.sleep(for: step)
+            elapsed += step
+            guard !Task.isCancelled, let self else { return }
+            guard self.isNear, !self.isAtEar else { return }
+            if self.gravity != nil {
+              guard self.coveredHeldUp() else { return }
+              break
+            }
+          }
+        } else {
+          try? await clock.sleep(for: Self.motionPoll)
+          elapsed = Self.motionPoll
+          guard !Task.isCancelled, self?.coveredHeldUp() == true else { return }
+        }
+        if elapsed < Self.dwell {
+          try? await clock.sleep(for: Self.dwell - elapsed)
+        }
         guard !Task.isCancelled else { return }
         self?.completeRaise()
       }
@@ -214,13 +233,16 @@ final class RaiseToEarDetector {
     onNear?(false)
   }
 
+  private var expectsMotion: Bool { gravitySource != nil || motion.isDeviceMotionAvailable }
+
   /// To start a call: held up with the screen near vertical
   /// (`isAtEarPosture`), not tipped back to read. A live call keeps the
-  /// looser `isHeldUp` for moving to the receiver. No motion data: trust
-  /// proximity.
+  /// looser `isHeldUp` for moving to the receiver. Without a fresh sample,
+  /// starting a call fails closed when motion hardware is available; a live
+  /// call or hardware without motion trusts proximity.
   private var isHeldUpForRaise: Bool {
     if let heldUp { return heldUp() }
-    guard let gravity else { return true }
+    guard let gravity else { return callIsLive() || !expectsMotion }
     return callIsLive() ? Self.isHeldUp(gravity: gravity) : Self.isAtEarPosture(gravity: gravity)
   }
 

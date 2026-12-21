@@ -263,9 +263,9 @@ nonisolated final class NetworkBlockURLProtocol: URLProtocol, @unchecked Sendabl
 // MARK: - Leak Guard & Probe Registry
 
 nonisolated enum TestIsolationGuard {
-  enum StorageKind: Sendable {
+  enum StorageKind: Sendable, Equatable {
     case none
-    case userDefaults
+    case userDefaults(key: String)
     case fileStorage
     case inMemoryStorage
   }
@@ -641,18 +641,22 @@ nonisolated enum TestIsolationGuard {
       }
       return []
     }
-    let userDefaultsChanged = wroteUserDefaults && (
-      (lastDefaultsBox.map { hasTrackedAppStorageKey(in: $0.wrappedValue) } ?? false)
-        || hasTrackedAppStorageKey(in: .standard)
-    )
     let (hasFileStorage, hasInMemoryStorage) = activeStorageKinds()
+    let ambientDefaults: UserDefaults? = wroteUserDefaults ? DependencyValues._current.defaultAppStorage : nil
+    let checkStandardDefaults = ambientDefaults.map { $0 !== UserDefaults.standard } ?? false
+    let lastDefaults = wroteUserDefaults ? lastDefaultsBox?.wrappedValue : nil
+    let extraDefaults = (lastDefaults !== ambientDefaults && lastDefaults !== UserDefaults.standard) ? lastDefaults : nil
     var violations = context.drainNetworkViolations()
     for probe in probes {
       switch probe.storageKind {
       case .none:
         break
-      case .userDefaults:
-        if !userDefaultsChanged { continue }
+      case let .userDefaults(key):
+        guard let ambientDefaults else { continue }
+        let hasTrackedKey = hasTrackedAppStorageKey(key, expected: probe.expected, in: ambientDefaults)
+          || (checkStandardDefaults && hasTrackedAppStorageKey(key, expected: probe.expected, in: .standard))
+          || (extraDefaults.map { hasTrackedAppStorageKey(key, expected: probe.expected, in: $0) } ?? false)
+        if !hasTrackedKey { continue }
       case .fileStorage:
         if !hasFileStorage { continue }
       case .inMemoryStorage:
@@ -749,31 +753,25 @@ nonisolated enum TestIsolationGuard {
     }
   }
 
-  private static let trackedAppStorageKeys = [
-    "appearance-theme",
-    "appearance-color-scheme",
-    "return-key-sends",
-    "new-session-start",
-    "voice-call-uploads",
-    "developer-motion-watch",
-    "diagnostics-touch-probe",
-    "voice-demo-mode",
-    "voice-mode-enabled",
-    "raise-to-talk",
-  ]
+  @MainActor
+  static let trackedAppStorageKeys: [String] = probes.compactMap { probe in
+    guard case let .userDefaults(key) = probe.storageKind else { return nil }
+    return key
+  }
 
-  private static func hasTrackedAppStorageKey(in defaults: UserDefaults) -> Bool {
-    if let v = defaults.string(forKey: "appearance-theme"), v != "system" { return true }
-    if let v = defaults.string(forKey: "appearance-color-scheme"), v != "system" { return true }
-    if defaults.bool(forKey: "return-key-sends") { return true }
-    if let v = defaults.string(forKey: "new-session-start"), v != "default-directory" { return true }
-    if defaults.bool(forKey: "voice-call-uploads") { return true }
-    if defaults.bool(forKey: "developer-motion-watch") { return true }
-    if defaults.bool(forKey: "diagnostics-touch-probe") { return true }
-    if defaults.bool(forKey: "voice-demo-mode") { return true }
-    if defaults.bool(forKey: "voice-mode-enabled") { return true }
-    if defaults.bool(forKey: "raise-to-talk") { return true }
-    return false
+  private static func hasTrackedAppStorageKey(
+    _ key: String,
+    expected: String,
+    in defaults: UserDefaults
+  ) -> Bool {
+    guard let value = defaults.object(forKey: key) else { return false }
+    if let string = value as? String {
+      return string != expected
+    }
+    if let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() {
+      return String(number.boolValue) != expected
+    }
+    return true
   }
 
   @MainActor

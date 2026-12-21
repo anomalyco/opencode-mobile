@@ -58,11 +58,11 @@ struct SessionSheetFeature {
     case renameFinished(title: String, OpenCodeClientError?, sessionID: String)
     case autoRenameFailureCleared
     case compactTapped
-    case compactFinished(OpenCodeClientError?, model: OpenCodeModelRef?)
+    case compactFinished(OpenCodeClientError?, model: OpenCodeModelRef?, sessionID: String)
     case forkTapped
-    case forkFinished(Result<OpenCodeSession, OpenCodeClientError>)
+    case forkFinished(Result<OpenCodeSession, OpenCodeClientError>, sessionID: String)
     case exportTapped(OpenCodeExportFormat, title: String)
-    case exportFinished(Result<URL, OpenCodeClientError>)
+    case exportFinished(Result<URL, OpenCodeClientError>, sessionID: String)
     case exportDismissed
     case copySessionIDTapped
     case pinTapped
@@ -70,7 +70,7 @@ struct SessionSheetFeature {
     case muteTapped
     case openAtLaunchTapped
     case alwaysNotifyToggled(Bool)
-    case alwaysNotifyFinished(Bool, OpenCodeClientError?)
+    case alwaysNotifyFinished(Bool, OpenCodeClientError?, sessionID: String)
     case archiveTapped
     case deleteTapped
     case deleteConfirmed
@@ -185,13 +185,14 @@ struct SessionSheetFeature {
           do throws(OpenCodeClientError) {
             if let model { try await openCodeClient.switchModel(server, sessionID, model) }
             try await openCodeClient.compactSession(server, sessionID)
-            await send(.compactFinished(nil, model: model))
+            await send(.compactFinished(nil, model: model, sessionID: sessionID))
           } catch {
-            await send(.compactFinished(error, model: nil))
+            await send(.compactFinished(error, model: nil, sessionID: sessionID))
           }
         }
 
-      case let .compactFinished(error, model):
+      case let .compactFinished(error, model, sessionID):
+        guard sessionID == state.sessionID else { return .none }
         state.operation = nil
         if let error { return fail(&state, title: "Couldn’t Compact Session", error) }
         haptics.play(.success)
@@ -203,17 +204,19 @@ struct SessionSheetFeature {
         let (server, sessionID) = (state.server, state.sessionID)
         return .run { send in
           do throws(OpenCodeClientError) {
-            await send(.forkFinished(.success(try await openCodeClient.forkSession(server, sessionID))))
+            await send(.forkFinished(.success(try await openCodeClient.forkSession(server, sessionID)), sessionID: sessionID))
           } catch {
-            await send(.forkFinished(.failure(error)))
+            await send(.forkFinished(.failure(error), sessionID: sessionID))
           }
         }
 
-      case let .forkFinished(.success(session)):
+      case let .forkFinished(.success(session), sessionID):
+        guard sessionID == state.sessionID else { return .none }
         state.operation = nil
         return .send(.delegate(.forked(session)))
 
-      case let .forkFinished(.failure(error)):
+      case let .forkFinished(.failure(error), sessionID):
+        guard sessionID == state.sessionID else { return .none }
         return fail(&state, title: "Couldn’t Fork Session", error)
 
       case let .exportTapped(format, title):
@@ -225,24 +228,35 @@ struct SessionSheetFeature {
         return .run { send in
           do throws(OpenCodeClientError) {
             let body = try await openCodeClient.exportSession(server, sessionID)
+            guard !Task.isCancelled else { return }
             let url: URL
             do {
-              url = try sessionExport.write(body, format, title, exportID)
+              url = try await sessionExport.write(body, format, title, exportID)
             } catch {
               throw OpenCodeClientError(message: "Couldn’t save export")
             }
-            await send(.exportFinished(.success(url)))
+            if Task.isCancelled {
+              sessionExport.remove(url)
+              return
+            }
+            await send(.exportFinished(.success(url), sessionID: sessionID))
           } catch {
-            await send(.exportFinished(.failure(error)))
+            guard !Task.isCancelled else { return }
+            await send(.exportFinished(.failure(error), sessionID: sessionID))
           }
         }
 
-      case let .exportFinished(.success(url)):
+      case let .exportFinished(.success(url), sessionID):
+        guard sessionID == state.sessionID else {
+          let sessionExport = sessionExport
+          return .run { _ in sessionExport.remove(url) }
+        }
         state.operation = nil
         state.exportedFile = ExportedFile(url: url)
         return .none
 
-      case let .exportFinished(.failure(error)):
+      case let .exportFinished(.failure(error), sessionID):
+        guard sessionID == state.sessionID else { return .none }
         return fail(&state, title: "Couldn’t Export Session", error)
 
       case .exportDismissed:
@@ -293,13 +307,14 @@ struct SessionSheetFeature {
               }
             }
             try await openCodeClient.setAlwaysNotify(server, sessionID, callbackURL)
-            await send(.alwaysNotifyFinished(isOn, nil))
+            await send(.alwaysNotifyFinished(isOn, nil, sessionID: sessionID))
           } catch {
-            await send(.alwaysNotifyFinished(isOn, error))
+            await send(.alwaysNotifyFinished(isOn, error, sessionID: sessionID))
           }
         }
 
-      case let .alwaysNotifyFinished(isOn, error):
+      case let .alwaysNotifyFinished(isOn, error, sessionID):
+        guard sessionID == state.sessionID else { return .none }
         state.alwaysNotifyPending = nil
         if let error {
           state.failure = Failure(title: isOn ? "Couldn’t Turn On Always Notify" : "Couldn’t Turn Off Always Notify", message: error.message)

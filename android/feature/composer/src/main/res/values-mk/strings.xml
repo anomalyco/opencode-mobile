@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Преломи редови</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Нема повторно да прашува за</string>
     <string name="composer_request_always_allow">Дозволете секогаш</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">Сокриј ги деталите</string>
     <string name="composer_request_summary_show_command_action">Прикажи ја целата наредба</string>
     <string name="composer_request_summary_show_details_action">Прикажи ги сите детали</string>
-    <string name="composer_request_show_scope_action">Прикажи за што нема повторно да прашува</string>
     <string name="composer_request_allow_once">Дозволете еднаш</string>
     <string name="composer_request_sending_description">Се испраќа</string>
 

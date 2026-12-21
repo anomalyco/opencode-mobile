@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Otwórz zdjęcie na pełnym ekranie</string>
     <string name="session_attachment_image_description">Załączony obraz %1$d</string>
     <string name="session_attachment_video_description">Załączone wideo %1$d</string>
+    <string name="session_attachment_video_file_description">Załączone wideo %1$s</string>
+    <string name="session_attachment_open_video_label">Odtwórz wideo na pełnym ekranie</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Twoja własna odpowiedź</string>
     <string name="session_answer_own_type_label">Wpisz lub podyktuj własną odpowiedź</string>
@@ -142,6 +144,7 @@
     <string name="session_message_placeholder">Wiadomość</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Wróć do głównej sesji</string>
+    <string name="session_subagent_main_session">Główna sesja</string>
     <string name="session_header_open_from_catch_up_label">Otwórz sesję i wyjdź z nadrabiania zaległości</string>
     <string name="session_header_show_details_label">Pokaż szczegóły sesji</string>
     <string name="session_header_idle_description">Bezczynny</string>
@@ -170,9 +173,8 @@
     <string name="session_shell_load_earlier">Wczytaj wcześniejsze</string>
     <string name="session_shell_output_unavailable_title">Wynik niedostępny</string>
     <string name="session_shell_output_unavailable_message">Serwer nie ma już wyniku tego terminala.</string>
-    <string name="session_shell_no_output_yet_title">Jeszcze brak wyniku</string>
     <string name="session_shell_no_output_title">Brak wyniku</string>
-    <string name="session_shell_no_output_yet_message">Wynik pojawia się tutaj w miarę wykonywania polecenia.</string>
+    <string name="session_shell_waiting_for_output">Oczekiwanie na wynik…</string>
     <string name="session_shell_status_stopping">Zatrzymywanie…</string>
     <string name="session_shell_status_unavailable">Niedostępny</string>
     <string name="session_shell_status_interrupted">Przerwano</string>

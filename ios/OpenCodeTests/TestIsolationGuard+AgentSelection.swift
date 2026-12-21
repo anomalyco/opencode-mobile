@@ -11,6 +11,6 @@ nonisolated extension TestIsolationGuard {
     sharedProbe("Shared.knownPrimaryAgents", key: .knownPrimaryAgents, storageKind: .fileStorage, expected: "[]", initial: []) { value in
       value.isEmpty ? "[]" : value.map(\.id).joined(separator: ",")
     },
-    sharedProbe("Shared.defaultAgentID", key: .defaultAgentID, storageKind: .userDefaults, expected: "", initial: "") { $0 },
+    sharedProbe("Shared.defaultAgentID", key: .defaultAgentID, storageKind: .userDefaults(key: "default-agent"), expected: "", initial: "") { $0 },
   ]
 }

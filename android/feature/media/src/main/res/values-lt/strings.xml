@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Rodyti peržiūrą</string>
     <string name="media_file_show_source_description">Rodyti šaltinį</string>
+    <string name="media_file_markdown_too_large">Rodomas šaltinis – šis failas per didelis arba per sudėtingas peržiūrai</string>
     <string name="media_file_unwrap_lines_description">Nelaužyti eilučių</string>
     <string name="media_file_wrap_lines_description">Laužyti eilutes</string>
     <string name="media_file_start_pip_description">Įjungti vaizdą vaizde</string>

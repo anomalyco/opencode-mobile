@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Avaa valokuva koko näytölle</string>
     <string name="session_attachment_image_description">Kuvaliite %1$d</string>
     <string name="session_attachment_video_description">Videoliite %1$d</string>
+    <string name="session_attachment_video_file_description">Videoliite %1$s</string>
+    <string name="session_attachment_open_video_label">Toista video koko näytössä</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Oma vastauksesi</string>
     <string name="session_answer_own_type_label">Kirjoita tai sanele oma vastauksesi</string>
@@ -138,6 +140,7 @@
     <string name="session_message_placeholder">Viesti</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Takaisin pääistuntoon</string>
+    <string name="session_subagent_main_session">Pääistunto</string>
     <string name="session_header_open_from_catch_up_label">Avaa istunto ja lopeta läpikäynti</string>
     <string name="session_header_show_details_label">Näytä istunnon tiedot</string>
     <string name="session_header_idle_description">Toimeton</string>
@@ -166,9 +169,8 @@
     <string name="session_shell_load_earlier">Lataa aiemmat</string>
     <string name="session_shell_output_unavailable_title">Tuloste ei ole saatavilla</string>
     <string name="session_shell_output_unavailable_message">Palvelimella ei enää ole tämän komentotulkin tulostetta.</string>
-    <string name="session_shell_no_output_yet_title">Ei vielä tulostetta</string>
     <string name="session_shell_no_output_title">Ei tulostetta</string>
-    <string name="session_shell_no_output_yet_message">Tuloste näkyy tässä sitä mukaa kuin komento tuottaa sitä.</string>
+    <string name="session_shell_waiting_for_output">Odotetaan tulostetta…</string>
     <string name="session_shell_status_stopping">Pysäytetään…</string>
     <string name="session_shell_status_unavailable">Ei saatavilla</string>
     <string name="session_shell_status_interrupted">Keskeytetty</string>

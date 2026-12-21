@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Показване на визуализация</string>
     <string name="media_file_show_source_description">Показване на изходния код</string>
+    <string name="media_file_markdown_too_large">Показва се изходният код – този файл е твърде голям или сложен за визуализация</string>
     <string name="media_file_unwrap_lines_description">Без пренасяне на редовете</string>
     <string name="media_file_wrap_lines_description">Пренасяне на редовете</string>
     <string name="media_file_start_pip_description">Включване на картина в картината</string>

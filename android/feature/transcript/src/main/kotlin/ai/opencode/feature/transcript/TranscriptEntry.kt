@@ -5,6 +5,7 @@ import ai.opencode.feature.media.TranscriptMetrics
 import ai.opencode.feature.transcript.rows.TranscriptTimeStamps
 import ai.opencode.server.model.AgentFileReference
 import ai.opencode.server.model.OpenCodeImageAttachment
+import ai.opencode.server.model.OpenCodeJSONValue
 import ai.opencode.server.model.OpenCodeModel
 import ai.opencode.server.model.OpenCodeQueuedInput
 import ai.opencode.server.model.OpenCodeToolCall
@@ -106,10 +107,23 @@ sealed interface TranscriptEntry {
                     emptyList()
                 }
             }
-            is ToolGroup -> tools.mapNotNull { item ->
-                val call = (item as? OpenCodeTranscriptItem.Tool)?.call ?: return@mapNotNull null
-                if (call.name != "subagent" && call.name != "task") return@mapNotNull null
-                call.metadata["sessionID"]?.string
+            // Snapshot construction only needs IDs, not every script's arguments and file rows.
+            is ToolGroup -> buildList {
+                for (item in tools) {
+                    val call = (item as? OpenCodeTranscriptItem.Tool)?.call ?: continue
+                    when (call.name) {
+                        "task", "subagent" -> call.metadata["sessionID"]?.string?.let { add(it) }
+                        "execute" -> {
+                            val nested = (call.metadata["toolCalls"] as? OpenCodeJSONValue.Array)?.values ?: continue
+                            for (value in nested) {
+                                val row = value.obj ?: continue
+                                when (row["tool"]?.string) {
+                                    "agent", "task", "subagent" -> row["metadata"]?.obj?.get("sessionID")?.string?.let { add(it) }
+                                }
+                            }
+                        }
+                    }
+                }
             }
             else -> emptyList()
         }

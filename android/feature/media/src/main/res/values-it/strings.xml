@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Mostra anteprima</string>
     <string name="media_file_show_source_description">Mostra sorgente</string>
+    <string name="media_file_markdown_too_large">Visualizzazione sorgente: questo file è troppo grande o complesso per l\'anteprima</string>
     <string name="media_file_unwrap_lines_description">Non andare a capo</string>
     <string name="media_file_wrap_lines_description">Vai a capo</string>
     <string name="media_file_start_pip_description">Avvia Picture in Picture</string>

@@ -110,12 +110,21 @@ nonisolated final class DiagnosticsJournal: @unchecked Sendable {
     let hadEvents = [older, current].contains { manager.fileExists(atPath: $0.path) }
     queue.async { [self] in
       let manager = FileManager.default
-      try? manager.createDirectory(at: directory, withIntermediateDirectories: true)
-      try? manager.removeItem(at: marker)
+      do {
+        try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+      } catch {
+        Self.logFileError("create directory", error: error)
+      }
+      Self.removeItem(marker, label: "foreground marker")
       if hadEvents {
         for (source, destination) in zip([older, current], previous) {
-          try? manager.removeItem(at: destination)
-          try? manager.moveItem(at: source, to: destination)
+          Self.removeItem(destination, label: "previous segment")
+          guard manager.fileExists(atPath: source.path) else { continue }
+          do {
+            try manager.moveItem(at: source, to: destination)
+          } catch {
+            Self.logFileError("archive segment", error: error)
+          }
         }
       }
       isRecording = recording
@@ -171,7 +180,7 @@ nonisolated final class DiagnosticsJournal: @unchecked Sendable {
       bytes = 0
       pending = Data()
       isRecording = false
-      for url in [current, older] + previous { try? FileManager.default.removeItem(at: url) }
+      for url in [current, older] + previous { Self.removeItem(url, label: "segment") }
     }
   }
 
@@ -191,7 +200,11 @@ nonisolated final class DiagnosticsJournal: @unchecked Sendable {
           data.append(line)
           data.append(UInt8(ascii: "\n"))
         }
-        try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        do {
+          try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        } catch {
+          Self.logFileError("rewrite segment", error: error)
+        }
       }
       bytes = 0
     }
@@ -234,7 +247,7 @@ nonisolated final class DiagnosticsJournal: @unchecked Sendable {
     let leave: @Sendable () -> Void = { [self] in
       // The next event may never come: what's waiting goes now.
       write()
-      _ = try? FileManager.default.removeItem(at: marker)
+      Self.removeItem(marker, label: "foreground marker")
     }
     if waits { queue.sync(execute: leave) } else { queue.async(execute: leave) }
   }
@@ -256,13 +269,21 @@ nonisolated final class DiagnosticsJournal: @unchecked Sendable {
     try? handle?.close()
     handle = nil
     bytes = 0
-    try? FileManager.default.removeItem(at: older)
-    try? FileManager.default.moveItem(at: current, to: older)
+    Self.removeItem(older, label: "older segment")
+    do {
+      try FileManager.default.moveItem(at: current, to: older)
+    } catch {
+      Self.logFileError("rotate current segment", error: error)
+    }
   }
 
   private func openCurrent() -> FileHandle? {
     let manager = FileManager.default
-    try? manager.createDirectory(at: directory, withIntermediateDirectories: true)
+    do {
+      try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+    } catch {
+      Self.logFileError("create directory", error: error)
+    }
     if !manager.fileExists(atPath: current.path) {
       // Readable in the background, where a voice call keeps recording.
       manager.createFile(atPath: current.path, contents: nil, attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
@@ -278,6 +299,22 @@ nonisolated final class DiagnosticsJournal: @unchecked Sendable {
     encoder.dateEncodingStrategy = .iso8601
     return encoder
   }()
+
+  private static func removeItem(_ url: URL, label: String) {
+    do {
+      try FileManager.default.removeItem(at: url)
+    } catch {
+      logFileError("remove \(label)", error: error, ignoreMissing: true)
+    }
+  }
+
+  private static func logFileError(_ operation: String, error: Error, ignoreMissing: Bool = false) {
+    let ns = error as NSError
+    if ignoreMissing, ns.domain == NSCocoaErrorDomain, ns.code == NSFileNoSuchFileError {
+      return
+    }
+    AppLog.app.debug("Diagnostics journal couldn’t \(operation): \(ns.domain) \(ns.code)")
+  }
 
   private static func events(in url: URL) -> [DiagnosticsEvent] {
     guard let data = try? Data(contentsOf: url) else { return [] }

@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Տողադարձել</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Այլևս չի հարցնի հետևյալի համար</string>
     <string name="composer_request_always_allow">Թույլատրել միշտ</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">Թաքցնել մանրամասները</string>
     <string name="composer_request_summary_show_command_action">Ցույց տալ ամբողջ հրամանը</string>
     <string name="composer_request_summary_show_details_action">Ցույց տալ բոլոր մանրամասները</string>
-    <string name="composer_request_show_scope_action">Ցույց տալ՝ ինչի համար այլևս չի հարցնի</string>
     <string name="composer_request_allow_once">Թույլատրել մեկ անգամ</string>
     <string name="composer_request_sending_description">Ուղարկվում է</string>
 

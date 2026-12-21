@@ -625,6 +625,8 @@ nonisolated extension OpenCodeClient {
           }
           ServerContact.shared.heard(from: server.persistenceID)
           selfViewReceipts.streamConnected(serverID: server.persistenceID)
+          await OpenCodeReadCache.shared.forgetProjects(serverID: server.persistenceID, onlyOlderThan: .seconds(30))
+          await OpenCodeReadCache.shared.forgetModelCatalogs(serverID: server.persistenceID, onlyOlderThan: .seconds(30))
           progress.connectedAt = DiagnosticsRecorder.processElapsedSeconds()
           DiagnosticsRecorder.shared.stream(.connected, requestID: measured.id, correlation: measured.correlation,
                                             statusCode: http.statusCode, progress: progress)
@@ -651,6 +653,9 @@ nonisolated extension OpenCodeClient {
             // from the catalog it replaces.
             if case .catalogChanged(.models, _) = event {
               await OpenCodeReadCache.shared.forgetModelCatalogs(serverID: server.persistenceID)
+            }
+            if case let .projectUpdated(project) = event {
+              await OpenCodeReadCache.shared.upsertProject(project, for: server.persistenceID)
             }
             if case let .sessionViewChanged(sessionID, idle) = event,
                selfViewReceipts.consumeEcho(serverID: server.persistenceID, sessionID: sessionID, idle: idle) {

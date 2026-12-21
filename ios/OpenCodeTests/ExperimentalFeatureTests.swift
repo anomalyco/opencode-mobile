@@ -14,7 +14,11 @@ struct ExperimentalFeatureTests {
       @Shared(.experimental(.inAppBrowser)) var inAppBrowser
       #expect(inAppBrowser == false)
       $inAppBrowser.withLock { $0 = true }
-      #expect(ExperimentalFeatures.liveValue(.inAppBrowser))
+      #if APP_STORE
+      #expect(ExperimentalFeatures.liveValue(.inAppBrowser) == false)
+      #else
+      #expect(ExperimentalFeatures.liveValue(.inAppBrowser) == true)
+      #endif
       #expect(defaults.bool(forKey: "experimental-in-app-browser"), "The key is the phone's saved choice: never rename it")
     }
     #expect(ExperimentalFeatures.testValue(.inAppBrowser) == false)
@@ -102,12 +106,21 @@ struct ExperimentalFeatureTests {
       $demoMode.withLock { $0 = true }
       $developerMode.withLock { $0 = false }
 
+      #if APP_STORE
+      #expect(ExperimentalFeature.inAppBrowser.isActive(true) == false)
+      #expect(ExperimentalFeatures.liveValue(.inAppBrowser) == false)
+      #else
       #expect(ExperimentalFeature.inAppBrowser.isActive(true) == true)
       #expect(ExperimentalFeatures.liveValue(.inAppBrowser) == true)
+      #endif
       #expect(VoiceAudioDemoMode.isEnabled == false)
 
       $developerMode.withLock { $0 = true }
+      #if APP_STORE
+      #expect(VoiceAudioDemoMode.isEnabled == false)
+      #else
       #expect(VoiceAudioDemoMode.isEnabled == true)
+      #endif
     }
   }
 }

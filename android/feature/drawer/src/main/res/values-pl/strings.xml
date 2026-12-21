@@ -24,6 +24,12 @@
     <string name="drawer_new_session">Nowa sesja</string>
     <string name="drawer_start_voice_call_description">Rozpocznij rozmowę głosową</string>
 
+    <!-- Keyboard shortcuts -->
+    <string name="drawer_shortcuts_title">Sesje</string>
+    <string name="drawer_shortcut_search">Szukaj sesji</string>
+    <string name="drawer_shortcut_previous">Poprzednia sesja</string>
+    <string name="drawer_shortcut_next">Następna sesja</string>
+
     <!-- Archived page -->
     <string name="drawer_archived">Zarchiwizowane</string>
     <string name="drawer_archived_search_placeholder">Szukaj w archiwum</string>
@@ -40,7 +46,6 @@
     <string name="drawer_mark_as_unread">Oznacz jako nieprzeczytane</string>
     <string name="drawer_mute">Wycisz</string>
     <string name="drawer_unmute">Wyłącz wyciszenie</string>
-    <string name="drawer_hide">Ukryj</string>
     <string name="drawer_unhide">Odkryj</string>
     <string name="drawer_move_up">Przenieś w górę</string>
     <string name="drawer_move_down">Przenieś w dół</string>

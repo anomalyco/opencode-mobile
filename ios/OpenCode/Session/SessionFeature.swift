@@ -94,7 +94,11 @@ struct SessionFeature {
     var refresh: Refresh?
     var streamIsHealthy = false
     /// The cadence of the running pending-work poll; nil while it is stopped.
-    var pendingWorkPollSeconds: Int?
+    var pendingWorkPollSeconds: Int? {
+      didSet { if pendingWorkPollSeconds == nil { pendingWorkPollTarget.clear() } }
+    }
+    /// Cadence, family IDs, and extra directories captured by the active pending-work poll.
+    @ObservationStateIgnored var pendingWorkPollTarget = PendingWorkPollTarget()
     var watchdogSchedule: WatchdogSchedule?
     /// When the watchdog would have read had a cover not paused it (nil: none
     /// was armed); the uncover reads the transcript only once that's passed
@@ -578,7 +582,8 @@ struct SessionFeature {
     case binding(BindingAction<State>)
     case task
     case firstContentFrameRendered
-    case previewStateReplaced(State)
+    /// Indirect so a preview-only full-state swap does not pad every `Action` to `MemoryLayout<State>.size`.
+    indirect case previewStateReplaced(State)
     /// The Working line drew a run's Starting Up or finale for as long as it lasts.
     case workingRunElapsed(Int)
     case visibilityChanged(Bool)

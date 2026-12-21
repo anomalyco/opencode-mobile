@@ -122,8 +122,12 @@ struct PlaygroundHostView: View {
   @State private var motionFrameCount = 0
   @State private var detectedJumps: [MotionWatchEvent] = []
   @State private var scenarioTask: Task<Void, Never>?
+  @State private var deferredReplayTask: Task<Void, Never>?
   @State private var floatingCallTask: Task<Void, Never>?
   @State private var loopTask: Task<Void, Never>?
+  #if DEBUG
+  @State private var ownedXRayToken: UInt64?
+  #endif
   @State private var loopingAction: String?
 
   var body: some View {
@@ -178,12 +182,16 @@ struct PlaygroundHostView: View {
     .onDisappear {
       scenarioTask?.cancel()
       scenarioTask = nil
+      deferredReplayTask?.cancel()
+      deferredReplayTask = nil
       loopTask?.cancel()
       loopTask = nil
       loopingAction = nil
       floatingCallTask?.cancel()
       #if DEBUG
-      _ = MotionXRay.shared.stop(emitToServer: false)
+      if let token = ownedXRayToken {
+        stopOwnedXRay(matching: token, emitToServer: false)
+      }
       #endif
       FloatingCallCenter.shared.scene = nil
       host.shutdown()
@@ -363,10 +371,7 @@ struct PlaygroundHostView: View {
     case "plusMenu", "plusPhotos", "modelSheet":
       guard playground == .composer else {
         onSelectPlayground(.composer)
-        Task { @MainActor in
-          try? await Task.sleep(for: .milliseconds(400))
-          playgroundCommands.enqueue(PlaygroundCommand(action: "replay", value: action))
-        }
+        scheduleDeferredReplay(action)
         return
       }
       composerCategory = .panels
@@ -424,10 +429,7 @@ struct PlaygroundHostView: View {
       guard playground == .composer else {
         // Played once the Composer playground is up.
         onSelectPlayground(.composer)
-        Task { @MainActor in
-          try? await Task.sleep(for: .milliseconds(400))
-          playgroundCommands.enqueue(PlaygroundCommand(action: "replay", value: action))
-        }
+        scheduleDeferredReplay(action)
         return
       }
       composerCategory = .panels
@@ -443,10 +445,7 @@ struct PlaygroundHostView: View {
     case "autocomplete":
       guard playground == .composer else {
         onSelectPlayground(.composer)
-        Task { @MainActor in
-          try? await Task.sleep(for: .milliseconds(400))
-          playgroundCommands.enqueue(PlaygroundCommand(action: "replay", value: action))
-        }
+        scheduleDeferredReplay(action)
         return
       }
       composerCategory = .composer
@@ -643,11 +642,14 @@ struct PlaygroundHostView: View {
     case "stopScenario":
       scenarioTask?.cancel()
       scenarioTask = nil
+      deferredReplayTask?.cancel()
+      deferredReplayTask = nil
       setLooping(action: nil, enabled: false)
       host.engine.cancelTasks()
       _ = TranscriptMotionTrace.shared.endCapture()
       #if DEBUG
       _ = MotionXRay.shared.stop(emitToServer: true)
+      ownedXRayToken = nil
       #endif
       syncPlaygroundStatus()
     case "startXRay":
@@ -657,11 +659,14 @@ struct PlaygroundHostView: View {
       }
       let actionName = command.value ?? lastReplay ?? "manual"
       let title = command.key ?? "Motion X-Ray: \(actionName)"
-      MotionXRay.shared.start(title: title, action: actionName, playground: playground.rawValue)
+      let xray = MotionXRay.shared
+      xray.start(title: title, action: actionName, playground: playground.rawValue)
+      ownedXRayToken = xray.captureToken
       #endif
     case "stopXRay":
       #if DEBUG
       _ = MotionXRay.shared.stop(emitToServer: true)
+      ownedXRayToken = nil
       #endif
     case "runXRay":
       #if DEBUG
@@ -683,20 +688,47 @@ struct PlaygroundHostView: View {
           try? await Task.sleep(for: .milliseconds(350))
         }
         guard !Task.isCancelled else { return }
-        MotionXRay.shared.start(title: title, action: actionName, playground: playground.rawValue)
-        runReplayAction(actionName)
-        try? await Task.sleep(for: .milliseconds(120))
-        while !Task.isCancelled, host.engine.isReplaying {
-          try? await Task.sleep(for: .milliseconds(40))
+        do {
+          let xray = MotionXRay.shared
+          xray.start(title: title, action: actionName, playground: playground.rawValue)
+          let runToken = xray.captureToken
+          ownedXRayToken = runToken
+          defer { stopOwnedXRay(matching: runToken, emitToServer: !Task.isCancelled) }
+          runReplayAction(actionName)
+          try? await Task.sleep(for: .milliseconds(120))
+          while !Task.isCancelled, host.engine.isReplaying {
+            try? await Task.sleep(for: .milliseconds(40))
+          }
+          guard !Task.isCancelled else { return }
+          let settleMs = 650.0 / max(0.1, min(1.0, timeScale))
+          try? await Task.sleep(for: .milliseconds(settleMs))
+          guard !Task.isCancelled else { return }
         }
-        let settleMs = 650.0 / max(0.1, min(1.0, timeScale))
-        try? await Task.sleep(for: .milliseconds(settleMs))
-        _ = MotionXRay.shared.stop(emitToServer: true)
         syncPlaygroundStatus()
       }
       #endif
     default:
       break
+    }
+  }
+
+  #if DEBUG
+  private func stopOwnedXRay(matching token: UInt64, emitToServer: Bool) {
+    guard ownedXRayToken == token else { return }
+    let current = MotionXRay.shared
+    if current.captureToken == token {
+      _ = current.stop(emitToServer: emitToServer)
+    }
+    ownedXRayToken = nil
+  }
+  #endif
+
+  private func scheduleDeferredReplay(_ action: String) {
+    deferredReplayTask?.cancel()
+    deferredReplayTask = Task { @MainActor in
+      try? await Task.sleep(for: .milliseconds(400))
+      guard !Task.isCancelled else { return }
+      playgroundCommands.enqueue(PlaygroundCommand(action: "replay", value: action))
     }
   }
 

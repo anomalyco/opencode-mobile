@@ -19,8 +19,8 @@ final class SessionLoadingCompareTests: SessionLabUITestCase {
   /// A cold 2.5 s read (long enough to show the pulse), then an immediate cached return
   /// and a cold 500 ms read.
   func testDelayedFadeAndCachedSwitch() async throws {
-    addTeardownBlock { @MainActor in
-      _ = try? await self.fixture(path: "/lab/latency", body: ["ms": 0])
+    addSyncTeardown {
+      self.fixtureSync(path: "/lab/latency", body: ["ms": 0])
     }
     try await start(mode: "intro", launchArguments: ["-lab-mark-handoff-trace"])
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))

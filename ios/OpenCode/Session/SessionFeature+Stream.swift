@@ -697,14 +697,16 @@ extension SessionFeature {
       state.hasRenderedFirstContentFrame = true
       state.initialTranscriptRequestIsExternal = false
       let loadModels = loadModelsIfNeeded(&state)
-      // Pending work polls once the family is known (see familyResponse);
-      // record the attempt so a failure there counts as the initial one.
-      state.requestLoadAttempt = .initial
-      state.requestLoadError = nil
       // The visit's reads are usually out already (`readBackgroundWorkOnOpen`):
-      // a family read on its way polls when it answers, and isn't started
-      // over. A draft that became its session reads for the first time here.
-      let family: Effect<Action> = if state.familyRead.isInFlight {
+      // a family read on its way polls when it answers, and an identical poll
+      // already started before this frame is kept without clobbering its
+      // attempt/error state. A draft that became its session reads here first.
+      let reusingPoll = !state.familyRead.isInFlight && familyIsFresh(state) && pendingWorkPollMatches(state)
+      if !reusingPoll {
+        state.requestLoadAttempt = .initial
+        state.requestLoadError = nil
+      }
+      let family: Effect<Action> = if state.familyRead.isInFlight || reusingPoll {
         .none
       } else if familyIsFresh(state) {
         pollPendingWork(&state)

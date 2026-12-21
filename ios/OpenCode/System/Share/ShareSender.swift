@@ -282,10 +282,15 @@ nonisolated struct ShareSender: Sendable {
     .milliseconds(min(4000, 500 * (1 << min(attempt - 1, 3))))
   }
 
+  /// Finite ceiling for `Retry-After` so huge headers cannot overflow `Duration.milliseconds`,
+  /// while staying above `budget + uploadAllowance` so `perform` gives up instead of retrying early.
+  static let maximumRetryAfter: TimeInterval = 86_400
+
   static func retryAfter(_ response: HTTPURLResponse) -> Duration? {
     guard let value = response.value(forHTTPHeaderField: "Retry-After"),
-          let seconds = Double(value.trimmingCharacters(in: .whitespaces)), seconds >= 0 else { return nil }
-    return .milliseconds(Int(seconds * 1000))
+          let seconds = Double(value.trimmingCharacters(in: .whitespaces)),
+          seconds.isFinite, seconds >= 0 else { return nil }
+    return .milliseconds(Int64(min(seconds, Self.maximumRetryAfter) * 1000))
   }
 
   /// A failure to reach the server at all, worth another try or address.

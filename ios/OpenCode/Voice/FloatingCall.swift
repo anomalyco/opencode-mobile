@@ -968,41 +968,53 @@ private struct FloatingCallTag: View {
   }
 }
 
-/// One of the card's controls: an equal circle, centred in an equal share
-/// of the row, so every glyph sits on one line.
+/// One of the card's two controls: a capsule taking an equal share of the
+/// row, its glyph and name side by side.
 struct FloatingCallControl: View {
   let name: String
   let systemImage: String
-  let diameter: CGFloat
+  let height: CGFloat
+  /// What VoiceOver calls it, when that says more than its name.
+  var accessibilityName: String?
   var isOn = false
   var isEnabled = true
   var isDestructive = false
-  /// Shown so the layout can be judged; needs plumbing that isn't built yet.
-  var isPlaceholder = false
   let action: () -> Void
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
-    Button(action: action) {
-      Image(systemName: systemImage)
-        .font(.system(size: diameter * 0.38, weight: .semibold))
-        .symbolRenderingMode(.monochrome)
-        .foregroundStyle(isDestructive ? Color.white : isOn ? Color(.systemBackground) : Color.primary)
-        .frame(width: diameter, height: diameter)
-        .background(isDestructive ? AnyShapeStyle(Color.red) : isOn ? AnyShapeStyle(Color(.label)) : AnyShapeStyle(Color(.tertiarySystemFill)), in: .circle)
-        .frame(maxWidth: .infinity, minHeight: max(44, diameter))
-        .contentShape(.rect)
-        .opacity(isPlaceholder || !isEnabled ? 0.35 : 1)
-        // Mute turning on, or every control dimming as the call ends, eases
-        // rather than flipping.
-        .contentTransition(.symbolEffect(.replace))
-        .animation(Motion.swap.animation(reduceMotion: reduceMotion), value: isOn)
-        .animation(Motion.swap.animation(reduceMotion: reduceMotion), value: isEnabled)
+    Button(role: isDestructive ? .destructive : nil, action: action) {
+      HStack(spacing: 6) {
+        Image(systemName: systemImage)
+          .symbolRenderingMode(.monochrome)
+          .contentTransition(.symbolEffect(.replace))
+        Text(name)
+      }
+      .font(.body.weight(.semibold))
+      .lineLimit(1)
+      .minimumScaleFactor(0.8)
+      .foregroundStyle(foreground)
+      .padding(.horizontal, 12)
+      .frame(maxWidth: .infinity, minHeight: max(44, height))
+      .background(fill, in: .capsule)
+      .openCodeTapTarget()
+      .opacity(isEnabled ? 1 : 0.35)
+      // Mute turning on, or Mute dimming as the call ends, eases rather
+      // than flipping.
+      .animation(Motion.swap.animation(reduceMotion: reduceMotion), value: isOn)
+      .animation(Motion.swap.animation(reduceMotion: reduceMotion), value: isEnabled)
     }
     .buttonStyle(.plain)
-    .disabled(isPlaceholder || !isEnabled)
-    .accessibilityLabel(name)
-    .accessibilityHint(isPlaceholder ? "Not available in this prototype" : "")
+    .disabled(!isEnabled)
+    .accessibilityLabel(accessibilityName ?? name)
+  }
+
+  private var foreground: Color {
+    isDestructive ? .white : isOn ? Color(.systemBackground) : .primary
+  }
+
+  private var fill: Color {
+    isDestructive ? .red : isOn ? Color(.label) : Color(.tertiarySystemFill)
   }
 }
 

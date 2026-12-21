@@ -28,7 +28,7 @@ nonisolated struct SessionWindowTarget: Codable, Hashable, Sendable {
   var userActivity: NSUserActivity {
     let activity = NSUserActivity(activityType: Self.activityType)
     activity.userInfo = ["serverID": serverID, "sessionID": sessionID]
-    activity.targetContentIdentifier = "session-window/\(sessionID)"
+    activity.targetContentIdentifier = "session-window/\(serverID)/\(sessionID)"
     activity.isEligibleForHandoff = false
     activity.isEligibleForSearch = false
     return activity
@@ -282,6 +282,7 @@ final class WindowStore: WindowRosterMember {
       WindowAppFeature()
     } withDependencies: {
       $0.sceneWindow = window
+      $0.screenAwake = .forWindow(window.id)
       $0.openURL = .activeScene
     }
   }
@@ -331,6 +332,7 @@ final class WindowStore: WindowRosterMember {
     }
     if before !== sceneWindow, before !== SceneWindow.liveValue {
       SceneWindows.noteCall(before, active: false)
+      ScreenAwakeClient.releaseWindow(before.id)
     }
     if let scene { sceneWindow.scene = scene }
     // The owner may show another store now.
@@ -342,7 +344,10 @@ final class WindowStore: WindowRosterMember {
   }
 
   isolated deinit {
-    if sceneWindow !== SceneWindow.liveValue { SceneWindows.noteCall(sceneWindow, active: false) }
+    if sceneWindow !== SceneWindow.liveValue {
+      SceneWindows.noteCall(sceneWindow, active: false)
+      ScreenAwakeClient.releaseWindow(sceneWindow.id)
+    }
     roster.left()
   }
 }
@@ -428,7 +433,9 @@ private struct SessionWindowFollow: ViewModifier {
           store.send(.home(.sessionTapped(pending.sessionID)))
         }
         .onContinueUserActivity(SessionWindowTarget.activityType) { activity in
-          guard let next = SessionWindowTarget(activity: activity), next != shown else { return }
+          guard let next = SessionWindowTarget(activity: activity),
+                store.home?.server.persistenceID == next.serverID,
+                next != shown else { return }
           store.send(.home(.sessionTapped(next.sessionID)))
         }
     } else {

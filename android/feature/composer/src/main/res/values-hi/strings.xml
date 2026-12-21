@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">पंक्तियाँ रैप करें</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">इनके लिए दोबारा नहीं पूछा जाएगा</string>
     <string name="composer_request_always_allow">हमेशा अनुमति दें</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">विवरण छिपाएँ</string>
     <string name="composer_request_summary_show_command_action">पूरी कमांड दिखाएँ</string>
     <string name="composer_request_summary_show_details_action">पूरा विवरण दिखाएँ</string>
-    <string name="composer_request_show_scope_action">दिखाएँ कि किनके लिए दोबारा नहीं पूछा जाएगा</string>
     <string name="composer_request_allow_once">एक बार की अनुमति दें</string>
     <string name="composer_request_sending_description">भेजा जा रहा है</string>
 

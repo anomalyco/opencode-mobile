@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Activer le retour à la ligne</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Ne plus demander pour</string>
     <string name="composer_request_always_allow">Toujours autoriser</string>
 
     <!-- Queued messages -->
@@ -82,7 +81,6 @@
     <string name="composer_request_summary_hide_action">Masquer les détails</string>
     <string name="composer_request_summary_show_command_action">Afficher la commande complète</string>
     <string name="composer_request_summary_show_details_action">Afficher tous les détails</string>
-    <string name="composer_request_show_scope_action">Afficher ce qui ne sera plus demandé</string>
     <string name="composer_request_allow_once">Autoriser une fois</string>
     <string name="composer_request_sending_description">Envoi en cours</string>
 

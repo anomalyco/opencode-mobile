@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Laužyti eilutes</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Daugiau neklaus dėl</string>
     <string name="composer_request_always_allow">Leiskite visada</string>
 
     <!-- Queued messages -->
@@ -84,7 +83,6 @@
     <string name="composer_request_summary_hide_action">Slėpti išsamią informaciją</string>
     <string name="composer_request_summary_show_command_action">Rodyti visą komandą</string>
     <string name="composer_request_summary_show_details_action">Rodyti visą informaciją</string>
-    <string name="composer_request_show_scope_action">Rodyti, dėl ko daugiau neklaus</string>
     <string name="composer_request_allow_once">Leisti vieną kartą</string>
     <string name="composer_request_sending_description">Siunčiama</string>
 

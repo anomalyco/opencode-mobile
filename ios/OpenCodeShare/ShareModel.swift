@@ -37,11 +37,13 @@ final class ShareModel {
 
   typealias Destination = ShareComposition.Destination
 
-  let targets: ShareTargets?
+  private(set) var targets: ShareTargets?
   let dictation: ShareDictationController
-  private let credentials: ShareCredentials?
-  private let store: ShareHandoffStore?
+  private var credentials: ShareCredentials?
+  private var store: ShareHandoffStore?
   private let sender: (OpenCodeServer) -> ShareSender
+  private(set) var hasLoadedTargets: Bool
+  private(set) var isSaving = false
   @ObservationIgnored var onDictationSendReady: (() -> Void)?
   var images: [SharedImage] = []
   var files: [ComposerStagedFile] = []
@@ -79,6 +81,7 @@ final class ShareModel {
     credentials: ShareCredentials?,
     store: ShareHandoffStore?,
     conversation: String? = nil,
+    hasLoadedTargets: Bool = true,
     isDictationEnabled: Bool = ShareDictationSettings.isEnabled(),
     dictationClient: ShareDictationClient = .noop,
     sender: @escaping (OpenCodeServer) -> ShareSender = { ShareSender(server: $0) }
@@ -87,18 +90,35 @@ final class ShareModel {
       isEnabled: isDictationEnabled,
       client: dictationClient
     )
-    self.targets = targets
     self.dictation = dictation
-    // Credentials for another server than the sessions offered never send.
-    self.credentials = credentials.flatMap { $0.serverID == targets?.serverID ? $0 : nil }
-    self.store = store
     self.sender = sender
-    destination = targets.flatMap { ShareComposition.initialDestination($0, conversation: conversation) }
+    self.hasLoadedTargets = hasLoadedTargets
+    if hasLoadedTargets {
+      self.targets = targets
+      // Credentials for another server than the sessions offered never send.
+      self.credentials = credentials.flatMap { $0.serverID == targets?.serverID ? $0 : nil }
+      self.store = store
+      destination = targets.flatMap { ShareComposition.initialDestination($0, conversation: conversation) }
+    }
     dictation.bind(
       readDraft: { [weak self] in self?.message ?? "" },
       writeDraft: { [weak self] text in self?.message = text },
       onSendReady: { [weak self] in self?.dictationSendReady() }
     )
+  }
+
+  func configure(
+    targets: ShareTargets?,
+    credentials: ShareCredentials?,
+    store: ShareHandoffStore?,
+    conversation: String? = nil
+  ) {
+    self.targets = targets
+    // Credentials for another server than the sessions offered never send.
+    self.credentials = credentials.flatMap { $0.serverID == targets?.serverID ? $0 : nil }
+    self.store = store
+    destination = targets.flatMap { ShareComposition.initialDestination($0, conversation: conversation) }
+    hasLoadedTargets = true
   }
 
   var serverName: String { targets?.serverName ?? "your server" }
@@ -110,9 +130,10 @@ final class ShareModel {
   /// True once an HTTP send or app handoff has actually begun (toolbar Cancel locks here,
   /// whereas `dictation.isFinishingToSend` still allows cancelling before any send starts).
   var isSendingOrSaving: Bool {
+    if isSaving { return true }
     switch phase {
-    case .sending, .sent, .continuing: true
-    default: false
+    case .sending, .sent, .continuing: return true
+    default: return false
     }
   }
 
@@ -294,19 +315,20 @@ final class ShareModel {
   // MARK: Hand to the app
 
   /// Send Later: the app sends it on its next return to the foreground.
-  func sendLater() -> Bool {
+  func sendLater() async -> Bool {
+    guard !isSendingOrSaving else { return false }
     dictation.teardown()
-    return save(.send)
+    return await save(.send)
   }
 
   /// Continue in OpenCode: the session's draft, opened in the app.
-  func saveToContinue() -> Bool {
-    guard canContinue, save(.openInComposer) else { return false }
+  func saveToContinue() async -> Bool {
+    guard canContinue, await save(.openInComposer) else { return false }
     phase = .continuing
     return true
   }
 
-  private func save(_ delivery: ShareHandoff.Delivery) -> Bool {
+  private func save(_ delivery: ShareHandoff.Delivery) async -> Bool {
     guard let targets, let store, let destination else { return false }
     let handoff = ShareComposition.handoff(
       targets: targets, destination: destination, text: composedText,
@@ -314,8 +336,14 @@ final class ShareModel {
       messageID: delivery == .send && mayHaveReachedServer ? messageID : nil,
       newSessionID: delivery == .send && mayHaveReachedServer ? newSessionID : nil
     )
+    let imageData = images.map(\.jpeg)
+    let fileURLs = files.map(\.url)
+    isSaving = true
+    defer { isSaving = false }
     do {
-      try store.save(handoff, images: images.map(\.jpeg), files: files.map(\.url))
+      try await Task.detached(priority: .userInitiated) {
+        try store.save(handoff, images: imageData, files: fileURLs)
+      }.value
       discardFiles()
       return true
     } catch {

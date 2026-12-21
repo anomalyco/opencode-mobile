@@ -22,6 +22,12 @@
     <string name="drawer_new_session">Sesion i ri</string>
     <string name="drawer_start_voice_call_description">Nis thirrje zanore</string>
 
+    <!-- Keyboard shortcuts -->
+    <string name="drawer_shortcuts_title">Sesionet</string>
+    <string name="drawer_shortcut_search">Kërko sesionet</string>
+    <string name="drawer_shortcut_previous">Sesioni i mëparshëm</string>
+    <string name="drawer_shortcut_next">Sesioni tjetër</string>
+
     <!-- Archived page -->
     <string name="drawer_archived">Të arkivuara</string>
     <string name="drawer_archived_search_placeholder">Kërko të arkivuarat</string>
@@ -38,7 +44,6 @@
     <string name="drawer_mark_as_unread">Shëno si të palexuar</string>
     <string name="drawer_mute">Hesht</string>
     <string name="drawer_unmute">Hiq heshtjen</string>
-    <string name="drawer_hide">Fshih</string>
     <string name="drawer_unhide">Shfaq</string>
     <string name="drawer_move_up">Zhvendos lart</string>
     <string name="drawer_move_down">Zhvendos poshtë</string>

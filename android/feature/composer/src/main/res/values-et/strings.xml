@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Murra ridu</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Enam ei küsi järgmise kohta</string>
     <string name="composer_request_always_allow">Luba alati</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">Peida üksikasjad</string>
     <string name="composer_request_summary_show_command_action">Näita kogu käsku</string>
     <string name="composer_request_summary_show_details_action">Näita kõiki üksikasju</string>
-    <string name="composer_request_show_scope_action">Näita, mille kohta enam ei küsita</string>
     <string name="composer_request_allow_once">Luba üks kord</string>
     <string name="composer_request_sending_description">Saatmine</string>
 

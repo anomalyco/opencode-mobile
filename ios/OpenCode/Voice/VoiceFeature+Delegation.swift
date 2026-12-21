@@ -337,12 +337,21 @@ extension VoiceFeature {
           .cancellable(id: CancelID.replyActiveRefresh, cancelInFlight: true)
         )
       case let .announce(sessionID, promptIDs, text):
-        tcaEffects.append(.run { _ in
-          guard !Task.isCancelled else { return }
-          await voiceCall.announce(sessionID: sessionID, promptIDs: promptIDs, text)
-        })
+        tcaEffects.append(
+          .run { _ in
+            guard !Task.isCancelled else { return }
+            await voiceCall.announce(sessionID: sessionID, promptIDs: promptIDs, text)
+          }
+          .cancellable(id: CancelID.callScope)
+        )
       case let .cancelWireAnnouncements(promptIDs):
-        tcaEffects.append(.run { _ in await voiceCall.cancelPendingAnnouncements(promptIDs) })
+        tcaEffects.append(
+          .run { _ in
+            guard !Task.isCancelled else { return }
+            await voiceCall.cancelPendingAnnouncements(promptIDs)
+          }
+          .cancellable(id: CancelID.callScope)
+        )
       case let .expireDeferral(key, after):
         tcaEffects.append(
           .run { send in

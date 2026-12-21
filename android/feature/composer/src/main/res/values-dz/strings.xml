@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">གྲལ་ཐིག་བལྟབ།</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">འདི་ཚུ་གི་དོན་ལུ་ལོག་མི་འདྲི།</string>
     <string name="composer_request_always_allow">ཨ་རྟག་ར་གནང་བཅུག།</string>
 
     <!-- Queued messages -->
@@ -78,7 +77,6 @@
     <string name="composer_request_summary_hide_action">ཁ་གསལ་སྦ་བཞག</string>
     <string name="composer_request_summary_show_command_action">བརྡ་བཀོད་ཆ་ཚང་སྟོན།</string>
     <string name="composer_request_summary_show_details_action">ཁ་གསལ་ཆ་ཚང་སྟོན།</string>
-    <string name="composer_request_show_scope_action">ལོག་མི་འདྲི་མི་ཚུ་སྟོན།</string>
     <string name="composer_request_allow_once">ཚར་གཅིག་འབད་བཅུག།</string>
     <string name="composer_request_sending_description">གཏང་དོ།</string>
 

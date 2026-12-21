@@ -308,7 +308,7 @@ struct MarkdownBlockTests {
   @Test
   func highlightingHandlesStringsAndUnknownLanguage() {
     let source = "print(\"hi there\") # note"
-    let highlighted = SyntaxHighlighter.highlight(source, language: nil)
+    let highlighted = SyntaxHighlighter.highlight(source, language: "ruby")
 
     #expect(String(highlighted.characters) == source)
     let coloredWords = highlighted.runs.compactMap { run -> String? in

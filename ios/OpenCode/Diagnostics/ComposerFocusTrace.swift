@@ -60,16 +60,45 @@ final class ComposerFocusTrace {
   }
 
   private struct WeakView { weak var view: UIView? }
+  private let isEnabled: Bool
   private var views: [Role: [WeakView]] = [:]
   private var frames: [Frame] = []
   private var segment = "rest"
   private var started: CFTimeInterval = 0
-  private var link: CADisplayLink?
+  private nonisolated(unsafe) var link: CADisplayLink?
+  private nonisolated(unsafe) var commitObserver: CFRunLoopObserver?
   private var window = LabTraceWindow(identifier: "composer-focus-trace", label: "Composer morph trace")
-  private var marker: UIView?
+  private nonisolated(unsafe) var marker: UIView?
+  private var darwinObserverInstalled = false
+
+  var isRunning: Bool {
+    link != nil || commitObserver != nil || marker != nil
+  }
+
+  init(isEnabled: Bool = ComposerFocusTrace.isEnabled) {
+    self.isEnabled = isEnabled
+  }
+
+  nonisolated deinit {  // swiftlang/swift#88036; see ConnectionMonitor
+    nonisolated(unsafe) let link = self.link
+    nonisolated(unsafe) let commitObserver = self.commitObserver
+    let marker = self.marker
+    guard link != nil || commitObserver != nil || marker != nil else { return }
+    if Thread.isMainThread {
+      MainActor.assumeIsolated {
+        Self.tearDown(link: link, commitObserver: commitObserver, marker: marker)
+      }
+    } else {
+      DispatchQueue.main.async {
+        MainActor.assumeIsolated {
+          Self.tearDown(link: link, commitObserver: commitObserver, marker: marker)
+        }
+      }
+    }
+  }
 
   func attach(_ view: UIView, role: Role) {
-    guard Self.isEnabled else { return }
+    guard isEnabled else { return }
     views[role, default: []].removeAll { $0.view == nil || $0.view === view }
     views[role, default: []].append(WeakView(view: view))
     guard link == nil, let window = view.window else { return }
@@ -77,27 +106,83 @@ final class ComposerFocusTrace {
   }
 
   func detach(_ view: UIView, role: Role) {
-    views[role]?.removeAll { $0.view == nil || $0.view === view }
+    views[role]?.removeAll { $0.view === view }
+    pruneDeadViews()
+    if !hasLiveViews { stop() }
+  }
+
+  func stop() {
+    let link = self.link
+    let commitObserver = self.commitObserver
+    let marker = self.marker
+    self.link = nil
+    self.commitObserver = nil
+    self.marker = nil
+    pendingFrame = nil
+    Self.tearDown(link: link, commitObserver: commitObserver, marker: marker)
+  }
+
+  private static func tearDown(
+    link: CADisplayLink?,
+    commitObserver: CFRunLoopObserver?,
+    marker: UIView?
+  ) {
+    link?.invalidate()
+    if let commitObserver {
+      CFRunLoopRemoveObserver(CFRunLoopGetMain(), commitObserver, .commonModes)
+      CFRunLoopObserverInvalidate(commitObserver)
+    }
+    marker?.removeFromSuperview()
+  }
+
+  private func pruneDeadViews() {
+    for role in Array(views.keys) {
+      views[role]?.removeAll { $0.view == nil }
+      if views[role]?.isEmpty == true { views.removeValue(forKey: role) }
+    }
+  }
+
+  private var hasLiveViews: Bool {
+    views.values.contains { !$0.isEmpty }
   }
 
   private func start(in appWindow: UIWindow) {
-    window.install(in: appWindow, initialValue: "")
     installKeyboardMarker(in: appWindow)
-    LabDarwinNotifications.observe((Self.segments + ["dump"]).map { "ai.opencode.lab.focus." + $0 }) { raw in
-      ComposerFocusTrace.shared.mark(String(raw.dropFirst("ai.opencode.lab.focus.".count)))
+    if self === Self.shared {
+      window.install(in: appWindow, initialValue: "")
+      if !darwinObserverInstalled {
+        darwinObserverInstalled = true
+        LabDarwinNotifications.observe((Self.segments + ["dump"]).map { "ai.opencode.lab.focus." + $0 }) { raw in
+          ComposerFocusTrace.shared.mark(String(raw.dropFirst("ai.opencode.lab.focus.".count)))
+        }
+      }
     }
-    started = CACurrentMediaTime()
+    if started == 0 { started = CACurrentMediaTime() }
     link = DisplayLinkTarget.link(
       preferredFrameRateRange: CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
-    ) { link in
-      ComposerFocusTrace.shared.frameBegan(displayingAt: link.targetTimestamp)
+    ) { [weak self] link in
+      guard let self else { return link.invalidate() }
+      self.frameBegan(displayingAt: link.targetTimestamp)
     }
     // Sampled after the frame's Core Animation commit (order 2_000_000), so
     // whatever SwiftUI updated this frame is in, whichever ran first.
-    let committed = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.beforeWaiting.rawValue, true, 2_000_001) { _, _ in
-      MainActor.assumeIsolated { ComposerFocusTrace.shared.sampleCommittedFrame() }
+    if commitObserver == nil {
+      let committed = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.beforeWaiting.rawValue, true, 2_000_001) { [weak self] observer, _ in
+        let handled = MainActor.assumeIsolated { () -> Bool in
+          guard let self else { return false }
+          self.sampleCommittedFrame()
+          return true
+        }
+        if !handled, let observer {
+          CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes)
+          CFRunLoopObserverInvalidate(observer)
+        }
+      }
+      commitObserver = committed
+      if let committed {
+        CFRunLoopAddObserver(CFRunLoopGetMain(), committed, .commonModes)
+      }
     }
-    CFRunLoopAddObserver(CFRunLoopGetMain(), committed, .commonModes)
   }
 
   /// The display time of the frame the link last announced, not yet sampled.
@@ -143,6 +228,11 @@ final class ComposerFocusTrace {
   }
 
   private func tick(at timestamp: CFTimeInterval) {
+    pruneDeadViews()
+    guard hasLiveViews else {
+      stop()
+      return
+    }
     guard let window = hostWindow(), let root = Optional(window.layer.presentation() ?? window.layer) else { return }
     var items: [Item] = []
     for role in Role.allCases {

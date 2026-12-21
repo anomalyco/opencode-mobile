@@ -53,14 +53,24 @@ final class CatchUpMotionStart {
   /// frame is paid for while the pose holds.
   static let prerenderAlpha: CGFloat = 0.02
 
-  private var held: [UIViewPropertyAnimator] = []
-  private var fades: [(view: UIView, key: String)] = []
+  private nonisolated(unsafe) var held: [UIViewPropertyAnimator] = []
+  private nonisolated(unsafe) var fades: [(view: UIView, key: String)] = []
   private var isCurrent: (@MainActor () -> Bool)?
   private var generation = 0
   private let probe = CALayer()
 
-  isolated deinit {
-    finish()
+  // swiftlang/swift#88036; see ConnectionMonitor
+  nonisolated deinit {
+    let animators = held
+    let fadeIns = fades
+    guard !animators.isEmpty || !fadeIns.isEmpty else { return }
+    if Thread.isMainThread {
+      MainActor.assumeIsolated { Self.landHeld(animators: animators, fadeIns: fadeIns) }
+    } else {
+      DispatchQueue.main.async {
+        MainActor.assumeIsolated { Self.landHeld(animators: animators, fadeIns: fadeIns) }
+      }
+    }
   }
 
   /// Shows `animator`'s first pose now and keeps it there until `start`.
@@ -117,23 +127,29 @@ final class CatchUpMotionStart {
     let fadeIns = fades
     held = []
     fades = []
+    guard starting else {
+      Self.landHeld(animators: animators, fadeIns: fadeIns)
+      return
+    }
     for animator in animators where animator.state == .active && !animator.isRunning {
-      if starting {
-        animator.startAnimation()
-      } else {
-        // Never released paused: UIKit raises for that.
-        animator.stopAnimation(false)
-        animator.finishAnimation(at: .end)
-      }
+      animator.startAnimation()
     }
     // A fade its owner already removed (the transition landed) stays gone.
     for fade in fadeIns where fade.view.layer.animation(forKey: fade.key) != nil {
-      if starting {
-        let now = fade.view.layer.convertTime(CACurrentMediaTime(), from: nil)
-        fade.view.layer.add(Self.fade(beginTime: now), forKey: fade.key)
-      } else {
-        fade.view.layer.removeAnimation(forKey: fade.key)
-      }
+      let now = fade.view.layer.convertTime(CACurrentMediaTime(), from: nil)
+      fade.view.layer.add(Self.fade(beginTime: now), forKey: fade.key)
+    }
+  }
+
+  private static func landHeld(animators: [UIViewPropertyAnimator], fadeIns: [(view: UIView, key: String)]) {
+    for animator in animators where animator.state == .active && !animator.isRunning {
+      // Never released paused: UIKit raises for that.
+      animator.stopAnimation(false)
+      animator.finishAnimation(at: .end)
+    }
+    // A fade its owner already removed (the transition landed) stays gone.
+    for fade in fadeIns where fade.view.layer.animation(forKey: fade.key) != nil {
+      fade.view.layer.removeAnimation(forKey: fade.key)
     }
   }
 
@@ -149,12 +165,19 @@ final class CatchUpMotionStart {
 @MainActor
 final class CatchUpNextFrame {
   private var body: (() -> Void)?
-  private var link: CADisplayLink?
+  private nonisolated(unsafe) var link: CADisplayLink?
 
   var isPending: Bool { body != nil }
 
-  isolated deinit {
-    link?.invalidate()
+  // swiftlang/swift#88036; see ConnectionMonitor
+  nonisolated deinit {
+    guard let link else { return }
+    if Thread.isMainThread {
+      link.invalidate()
+    } else {
+      nonisolated(unsafe) let link = link
+      DispatchQueue.main.async { link.invalidate() }
+    }
   }
 
   /// Replaces any work still waiting, which runs first.

@@ -26,7 +26,8 @@ nonisolated enum OpenCodeFormValue: Equatable, Codable, Sendable {
     if let decimal = locale.decimalSeparator, decimal != "." {
       text = text.replacingOccurrences(of: decimal, with: ".")
     }
-    return Double(text).map(Self.number)
+    guard let value = Double(text), value.isFinite else { return nil }
+    return .number(value)
   }
 
   func encode(to encoder: any Encoder) throws {
@@ -121,6 +122,7 @@ nonisolated struct OpenCodeFormField: Equatable, Identifiable, Decodable, Sendab
       }
       if format == "date-time", Self.isoDateTimeFormatter.withLock({ $0.date(from: text) }) == nil { return "Enter a valid date and time" }
     case (.number, let .number(number)), (.integer, let .number(number)):
+      guard number.isFinite else { return "Enter a valid number" }
       if let minimum, number < minimum { return "Must be at least \(minimum.formatted())" }
       if let maximum, number > maximum { return "Must be at most \(maximum.formatted())" }
       if type == .integer, number.rounded() != number { return "Enter a whole number" }
@@ -155,11 +157,18 @@ nonisolated struct OpenCodeFormRequest: Equatable, Identifiable, Decodable, Send
   var mcpServer: String? {
     metadata?["server"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
   }
+  /// What an MCP server says it is asking for, such as the command to approve.
+  var message: String? {
+    metadata?["message"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
+  }
 
   var defaultAnswers: [String: OpenCodeFormValue] {
-    Dictionary(uniqueKeysWithValues: fields.compactMap { field in
-      field.defaultValue.map { (field.key, $0) } ?? (field.type == .external ? (field.key, .boolean(false)) : nil)
-    })
+    Dictionary(
+      fields.compactMap { field in
+        field.defaultValue.map { (field.key, $0) } ?? (field.type == .external ? (field.key, .boolean(false)) : nil)
+      },
+      uniquingKeysWith: { first, _ in first }
+    )
   }
 
   func activeFields(answers: [String: OpenCodeFormValue]) -> [OpenCodeFormField] {
@@ -185,8 +194,11 @@ nonisolated struct OpenCodeFormRequest: Equatable, Identifiable, Decodable, Send
         return .failure(.init(message: error, fieldIndex: index))
       }
     }
-    return .success(Dictionary(uniqueKeysWithValues: active.compactMap { field in
-      answers[field.key].map { (field.key, $0) }
-    }))
+    return .success(Dictionary(
+      active.compactMap { field in
+        answers[field.key].map { (field.key, $0) }
+      },
+      uniquingKeysWith: { first, _ in first }
+    ))
   }
 }

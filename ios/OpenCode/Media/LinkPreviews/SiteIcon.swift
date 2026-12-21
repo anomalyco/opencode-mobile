@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import ImageIO
 import UIKit
@@ -118,6 +119,7 @@ nonisolated struct SiteIcon: Equatable, @unchecked Sendable {
   let image: UIImage
   /// What the disk cache keeps.
   let png: Data
+  let pngDigest: String
   let tone: Tone?
 
   static func == (lhs: Self, rhs: Self) -> Bool { lhs.png == rhs.png }
@@ -141,6 +143,7 @@ nonisolated struct SiteIcon: Equatable, @unchecked Sendable {
     else { return nil }
     self.image = UIImage(cgImage: square)
     self.png = png
+    self.pngDigest = SHA256.hash(data: png).prefix(8).map { String(format: "%02x", $0) }.joined()
     self.tone = tone
   }
 

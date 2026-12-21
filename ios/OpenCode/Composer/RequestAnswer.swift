@@ -1,6 +1,43 @@
 import ComposableArchitecture
 import Foundation
 
+/// Bounded FIFO set of completed request IDs so older polls cannot resurrect a
+/// settled reply without letting the set grow without bound.
+nonisolated struct CompletedRequestIDs: Equatable, Sendable {
+  static let limit = 512
+  var ids: Set<String> = []
+  var order: [String] = []
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.ids == rhs.ids
+  }
+
+  mutating func insert(_ id: String) {
+    guard ids.insert(id).inserted else { return }
+    order.append(id)
+    evictOverflow()
+  }
+
+  mutating func replace(with newIDs: Set<String>) {
+    order.removeAll { !newIDs.contains($0) }
+    var seen = Set(order)
+    for id in newIDs where seen.insert(id).inserted {
+      order.append(id)
+    }
+    ids = newIDs
+    evictOverflow()
+  }
+
+  private mutating func evictOverflow() {
+    let overflow = order.count - Self.limit
+    guard overflow > 0 else { return }
+    for evicted in order.prefix(overflow) {
+      ids.remove(evicted)
+    }
+    order.removeFirst(overflow)
+  }
+}
+
 @Reducer
 struct RequestDockFeature {
   @ObservableState
@@ -55,7 +92,16 @@ struct RequestDockFeature {
     /// How each request's last reply ended, when its dock has to say so.
     var requestFailures: [String: RequestFailure] = [:]
     // A successful reply must not become actionable again through an older poll.
-    var completedRequestIDs: Set<String> = []
+    var completedRequestStorage = CompletedRequestIDs()
+
+    var completedRequestIDs: Set<String> {
+      get { completedRequestStorage.ids }
+      set { completedRequestStorage.replace(with: newValue) }
+    }
+
+    mutating func markCompleted(_ id: String) {
+      completedRequestStorage.insert(id)
+    }
 
     var isAnswering: Bool { parkedComposer != nil }
 

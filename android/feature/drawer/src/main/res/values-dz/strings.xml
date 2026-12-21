@@ -21,6 +21,12 @@
     <string name="drawer_new_session">ལཱ་ཡུན་གསརཔ།</string>
     <string name="drawer_start_voice_call_description">སྐད་ཀྱི་འབོད་བརྡ་འགོ་བཙུགས།</string>
 
+    <!-- Keyboard shortcuts -->
+    <string name="drawer_shortcuts_title">ལཱ་ཡུན་ཚུ།</string>
+    <string name="drawer_shortcut_search">ལཱ་ཡུན་ཚུ་འཚོལ་ཞིབ་འབད།</string>
+    <string name="drawer_shortcut_previous">ཧེ་མའི་ལཱ་ཡུན།</string>
+    <string name="drawer_shortcut_next">ཤུལ་མའི་ལཱ་ཡུན།</string>
+
     <!-- Archived page -->
     <string name="drawer_archived">གཏན་མཛོད་ནང་བཞག་ཡོདཔ།</string>
     <string name="drawer_archived_search_placeholder">གཏན་མཛོད་ནང་འཚོལ།</string>
@@ -37,7 +43,6 @@
     <string name="drawer_mark_as_unread">མ་ལྷགཔ་སྦེ་རྟགས་བཀལ།</string>
     <string name="drawer_mute">བརྡ་བསྐུལ་བཀག</string>
     <string name="drawer_unmute">བརྡ་བསྐུལ་ལོག་སྤྲོད།</string>
-    <string name="drawer_hide">སྦ་བཞག</string>
     <string name="drawer_unhide">སྦ་བཞག་མ་འབད།</string>
     <string name="drawer_move_up">ཡར་སྤོ།</string>
     <string name="drawer_move_down">མར་སྤོ།</string>

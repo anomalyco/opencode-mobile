@@ -192,7 +192,7 @@ extension SessionFeature {
         // A folded question opens to show what went wrong.
         state.requestDock.collapsedRequestIDs.remove(id)
       } else {
-        state.completedRequestIDs.insert(id)
+        state.requestDock.markCompleted(id)
         state.pruneRequests(removing: { $0.id == id }, keepingSelection: state.respondingRequestIDs)
       }
       return refreshRequests(state)
@@ -218,7 +218,7 @@ extension SessionFeature {
           reply != .always || request.save?.isEmpty == false else { return .none }
     if state.requestDock.requestFailures[id]?.isSettled == true {
       guard reply == .reject else { return .none }
-      state.completedRequestIDs.insert(id)
+      state.requestDock.markCompleted(id)
       state.pruneRequests(removing: { $0.id == id }, keepingSelection: state.respondingRequestIDs)
       return .none
     }
@@ -254,7 +254,7 @@ extension SessionFeature {
           canRespond(to: id, in: state) else { return .none }
     // Settled or gone on the server: × only clears it here.
     if state.requestDock.requestFailures[id]?.isSettled == true {
-      state.completedRequestIDs.insert(id)
+      state.requestDock.markCompleted(id)
       state.pruneRequests(removing: { $0.id == id }, keepingSelection: state.respondingRequestIDs)
       return .none
     }

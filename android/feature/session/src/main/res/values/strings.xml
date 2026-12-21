@@ -2,6 +2,7 @@
 <resources>
     <!-- Agent activity glyph -->
     <string name="session_activity_running_description">Running</string>
+    <string name="session_subagent_main_session">Main session</string>
     <!-- Background work panel -->
     <string name="session_background_work_show_label">Show running subagents, scripts and shells</string>
     <string name="session_background_work_collapsed_description">Collapsed</string>
@@ -109,6 +110,8 @@
     <string name="session_attachment_open_photo_label">Open the photo full screen</string>
     <string name="session_attachment_image_description">Image attachment %1$d</string>
     <string name="session_attachment_video_description">Video attachment %1$d</string>
+    <string name="session_attachment_video_file_description">Video attachment %1$s</string>
+    <string name="session_attachment_open_video_label">Play the video full screen</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Your own answer</string>
     <string name="session_answer_own_type_label">Type or dictate your own answer</string>
@@ -166,9 +169,8 @@
     <string name="session_shell_load_earlier">Load Earlier</string>
     <string name="session_shell_output_unavailable_title">Output Unavailable</string>
     <string name="session_shell_output_unavailable_message">The server no longer has this shell’s output.</string>
-    <string name="session_shell_no_output_yet_title">No Output Yet</string>
     <string name="session_shell_no_output_title">No Output</string>
-    <string name="session_shell_no_output_yet_message">Output appears here as the command writes it.</string>
+    <string name="session_shell_waiting_for_output">Waiting for output…</string>
     <string name="session_shell_status_stopping">Stopping…</string>
     <string name="session_shell_status_unavailable">Unavailable</string>
     <string name="session_shell_status_interrupted">Interrupted</string>

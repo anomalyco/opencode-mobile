@@ -36,6 +36,8 @@ actor VoiceCallCoordinator: VoiceSessionCoordinator {
   private var orphanCalls: Set<String> = []
   /// Context to deliver once a session is attached again.
   private var undelivered: [String] = []
+  private var undeliveredHead = 0
+  private var drainingUndeliveredSocketID: Int?
   /// Ended turns whose transcript hasn't arrived yet.
   private var transcriptsOwed = 0
   /// `delegate` calls waiting for those transcripts, so the request carries the user's words.
@@ -173,17 +175,7 @@ actor VoiceCallCoordinator: VoiceSessionCoordinator {
       guard await socket.connection.sendControlIfPossible(.systemMessage(catchUp.text), named: "realtime.catch_up") else { return }
       history.noteSeeded(at: catchUp.mark)
     }
-    while !undelivered.isEmpty {
-      guard active?.id == socket.id else { return }
-      let text = undelivered.removeFirst()
-      do {
-        try await socket.connection.sendControl(.systemMessage(text), named: "realtime.queued_context")
-      } catch {
-        // The session is going away; the next one gets it.
-        undelivered.insert(text, at: 0)
-        return
-      }
-    }
+    guard await drainUndelivered(on: socket) else { return }
     guard active?.id == socket.id else { return }
     if awaitingAnswer { floor.owe() }
     awaitingAnswer = false
@@ -191,6 +183,40 @@ actor VoiceCallCoordinator: VoiceSessionCoordinator {
       await socket.connection.sendControlIfPossible(.responseCreate, named: "realtime.response_create")
     }
     scheduleRotation(for: socket)
+  }
+
+  private func drainUndelivered(on socket: Socket) async -> Bool {
+    guard drainingUndeliveredSocketID != socket.id else { return false }
+    drainingUndeliveredSocketID = socket.id
+    defer {
+      if drainingUndeliveredSocketID == socket.id {
+        compactUndelivered()
+        drainingUndeliveredSocketID = nil
+      }
+    }
+    while undeliveredHead < undelivered.count {
+      guard !finished, active?.id == socket.id, drainingUndeliveredSocketID == socket.id else { return false }
+      let text = undelivered[undeliveredHead]
+      do {
+        try await socket.connection.sendControl(.systemMessage(text), named: "realtime.queued_context")
+      } catch {
+        // The session is going away; the next one gets it.
+        return false
+      }
+      guard !finished, active?.id == socket.id, drainingUndeliveredSocketID == socket.id else { return false }
+      undeliveredHead += 1
+    }
+    return !finished && active?.id == socket.id && drainingUndeliveredSocketID == socket.id
+  }
+
+  private func compactUndelivered() {
+    guard undeliveredHead > 0 else { return }
+    if undeliveredHead >= undelivered.count {
+      undelivered.removeAll(keepingCapacity: false)
+    } else {
+      undelivered.removeFirst(undeliveredHead)
+    }
+    undeliveredHead = 0
   }
 
   // MARK: Events
@@ -236,7 +262,7 @@ actor VoiceCallCoordinator: VoiceSessionCoordinator {
   }
 
   private func deliver(_ text: String) async {
-    guard let socket = active, socket.ready else {
+    guard let socket = active, socket.ready, drainingUndeliveredSocketID != socket.id else {
       undelivered.append(text)
       floor.owe()
       return

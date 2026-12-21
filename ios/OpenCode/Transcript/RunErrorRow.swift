@@ -40,9 +40,17 @@ struct RunErrorRow: View {
     .contextMenu { menu }
   }
 
+  @ViewBuilder
   private var line: some View {
-    let shown = error.displayLine()
-    return HStack(alignment: .firstTextBaseline, spacing: spacing) {
+    if !error.isStop, error.resetAt != nil, error.remainingResetText(at: .now) != nil {
+      LiveResetErrorLine(error: error) { lineContent($0) }
+    } else {
+      lineContent(error.displayLine())
+    }
+  }
+
+  private func lineContent(_ shown: String) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: spacing) {
       glyph
         .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
         .accessibilityHidden(true)
@@ -102,6 +110,34 @@ struct RunErrorRow: View {
 
   private func menuTitle(_ action: OpenCodeRunError.Action) -> String {
     action == .edit ? "Edit Last Message" : action.title
+  }
+}
+
+/// Drives `RunErrorRow`'s countdown only while a reset window is active, so
+/// rows without a countdown never observe `transcriptTimelineGate`.
+private struct LiveResetErrorLine<Content: View>: View {
+  let error: OpenCodeRunError
+  @ViewBuilder let content: (String) -> Content
+  @Environment(\.transcriptTimelineGate) private var timelineGate
+
+  var body: some View {
+    TimelineView(ResetCountdownSchedule(error: error, paused: timelineGate?.isPaused == true)) { context in
+      content(error.displayLine(at: context.date))
+    }
+  }
+}
+
+/// Yields `startDate`, then each instant the countdown text changes until expiry (0 Hz while paused or expired).
+nonisolated struct ResetCountdownSchedule: TimelineSchedule, Equatable {
+  let error: OpenCodeRunError
+  let paused: Bool
+
+  func entries(from startDate: Date, mode: TimelineScheduleMode) -> UnfoldFirstSequence<Date> {
+    let error = error
+    let paused = paused
+    return sequence(first: startDate) { date in
+      paused ? nil : error.nextResetUpdateDate(after: date)
+    }
   }
 }
 

@@ -11,7 +11,16 @@ struct VoiceCallLogList: View {
   @State private var loaded = false
   @State private var confirmingDeleteAll = false
 
+  private var developerWebURL: URL? {
+#if !APP_STORE
+    developerMode ? DeveloperMode.webURL : nil
+#else
+    nil
+#endif
+  }
+
   var body: some View {
+    let webURL = developerWebURL
     List {
       if loaded, logs.isEmpty {
         ContentUnavailableView(
@@ -43,19 +52,17 @@ struct VoiceCallLogList: View {
     .screenName("Settings › Voice › History")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
-      if developerMode || !logs.isEmpty {
+      if webURL != nil || !logs.isEmpty {
         ToolbarItem(placement: .topBarTrailing) {
           Menu("History options", systemImage: "ellipsis") {
-#if !APP_STORE
-            if developerMode {
-              Link(destination: DeveloperMode.webURL) {
+            if let webURL {
+              Link(destination: webURL) {
                 Label("Open on the Web", systemImage: "safari")
               }
-              ShareLink(item: DeveloperMode.webURL) {
+              ShareLink(item: webURL) {
                 Label("Share Link", systemImage: "square.and.arrow.up")
               }
             }
-#endif
             if !logs.isEmpty {
               Button("Delete All", systemImage: "trash", role: .destructive) { confirmingDeleteAll = true }
             }

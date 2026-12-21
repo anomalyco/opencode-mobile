@@ -126,6 +126,8 @@ struct AgentMessageRevealLight: View {
 final class TranscriptAgentMessageReveal {
   private var arrivals: [String: TimeInterval] = [:]
 
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
+
   /// Records `messageID` arriving now; false if it was already seen.
   func arrive(_ messageID: String, at time: TimeInterval) -> Bool {
     guard arrivals[messageID] == nil else { return false }

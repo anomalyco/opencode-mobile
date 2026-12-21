@@ -21,6 +21,12 @@
     <string name="drawer_new_session">새 세션</string>
     <string name="drawer_start_voice_call_description">음성 통화 시작</string>
 
+    <!-- Keyboard shortcuts -->
+    <string name="drawer_shortcuts_title">세션</string>
+    <string name="drawer_shortcut_search">세션 검색</string>
+    <string name="drawer_shortcut_previous">이전 세션</string>
+    <string name="drawer_shortcut_next">다음 세션</string>
+
     <!-- Archived page -->
     <string name="drawer_archived">보관됨</string>
     <string name="drawer_archived_search_placeholder">보관된 세션 검색</string>
@@ -37,7 +43,6 @@
     <string name="drawer_mark_as_unread">읽지 않음으로 표시</string>
     <string name="drawer_mute">알림 끄기</string>
     <string name="drawer_unmute">알림 켜기</string>
-    <string name="drawer_hide">숨기기</string>
     <string name="drawer_unhide">숨기기 해제</string>
     <string name="drawer_move_up">위로 이동</string>
     <string name="drawer_move_down">아래로 이동</string>

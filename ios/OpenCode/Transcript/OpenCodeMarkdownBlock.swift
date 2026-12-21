@@ -557,14 +557,16 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
         flushParagraph()
         if filePreview?.exceeded == true { return [] }
         var tableCardFiles: [AgentFileReference] = []
-        let header = tableCells(trimmed, cache: cache, cardFiles: &tableCardFiles)
+        let header = tableCells(trimmed, cache: cache, cardFiles: &tableCardFiles, filePreview: filePreview)
+        if filePreview?.exceeded == true { return [] }
         var rows: [[AttributedString]] = []
         var next = index + 2
         while next < lines.count {
-          if isCancelled() { return [] }
+          if isCancelled() || filePreview?.exceeded == true { return [] }
           let rowLine = lines[next].trimmingCharacters(in: .whitespaces)
           guard filePreview != nil ? rowLine.contains("|") : rowLine.hasPrefix("|") else { break }
-          rows.append(tableCells(rowLine, cache: cache, cardFiles: &tableCardFiles))
+          rows.append(tableCells(rowLine, cache: cache, cardFiles: &tableCardFiles, filePreview: filePreview))
+          if filePreview?.exceeded == true { return [] }
           next += 1
         }
         items.append(.block(.table(header: header, rows: rows), cardFiles: tableCardFiles))
@@ -619,16 +621,27 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
   private static func tableCells(
     _ line: String,
     cache: InlineCache?,
-    cardFiles: inout [AgentFileReference]
+    cardFiles: inout [AgentFileReference],
+    filePreview: FilePreviewBudget? = nil
   ) -> [AttributedString] {
-    let row = cache?.parseTableRow(line) ?? uncachedTableRow(line, cache: nil)
+    let row = filePreview == nil
+      ? (cache?.parseTableRow(line) ?? uncachedTableRow(line, cache: nil))
+      : uncachedTableRow(line, cache: nil, filePreview: filePreview)
     if !row.cardFiles.isEmpty { cardFiles.append(contentsOf: row.cardFiles) }
     return row.cells
   }
 
-  static func uncachedTableRow(_ line: String, cache: InlineCache?) -> InlineCache.TableRowEntry {
+  static func uncachedTableRow(
+    _ line: String,
+    cache: InlineCache?,
+    filePreview: FilePreviewBudget? = nil
+  ) -> InlineCache.TableRowEntry {
+    let rawCells = splitTableCells(line)
+    guard filePreview?.allowsTableRow(columnCount: rawCells.count) != false else {
+      return InlineCache.TableRowEntry(cells: [], cardFiles: [])
+    }
     var cardFiles: [AgentFileReference] = []
-    let cells = splitTableCells(line).map { cell in
+    let cells = rawCells.map { cell in
       let parsed = inlineEntry(cell, cache: cache)
       if !parsed.cardFiles.isEmpty { cardFiles.append(contentsOf: parsed.cardFiles) }
       return parsed.attributed

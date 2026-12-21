@@ -83,7 +83,10 @@ nonisolated extension OpenCodeClient {
     // changes networks. The server's own list is optional: an older server
     // without it still pairs.
     var reported: [String] = []
-    if let info: ServerInfoPayload = try? await request(path: "/api/info", server: server) {
+    if let info: ServerInfoPayload = try? await request(
+      path: "/api/info", timeout: ServerLinkStore.probeTimeout, retry: .once,
+      followsRedirects: false, server: server
+    ) {
       if let urls = info.urls { reported = urls }
       server.reportedHostname = info.hostname.flatMap(OpenCodeServer.displayName(fromHostname:))
     }

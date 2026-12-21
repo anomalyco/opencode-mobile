@@ -402,7 +402,10 @@ extension VoiceFeature {
       }
     }
 
-    if let createdDraft = admission.createdViewedDraft, state.isOnDraft, !state.phase.isTerminal {
+    if let createdDraft = admission.createdViewedDraft,
+       state.isOnDraft,
+       state.target.directory == createdDraft.directory,
+       !state.phase.isTerminal {
       state.adoptDraftSession(createdDraft)
       effects.append(.send(.delegate(.sessionCreated(createdDraft))))
       effects.append(updateAttachedInstructions(state))
@@ -459,6 +462,7 @@ extension VoiceFeature {
     if !state.sessionDelegator.hasActiveTurns {
       state.sessionDelegator.activeSessionID = nil
       state.sessionDelegator.clearRunningTools()
+      state.endsAfterDelegation = false
     }
     if let recorder = voiceCallLog.recorder, let log = state.callLogID {
       recorder.span(log, track: .delegator, spanID: "sdel-\(callID)", detail: error.message, end: true, failed: true)
@@ -570,7 +574,8 @@ extension VoiceFeature {
       if turn.callID.hasPrefix("client_verify_"), rawReply == nil || !VoiceActionClaim.correctsVoice(output) {
         output = ""
         rawReply = nil
-        suppressionSpoken = "VERIFIED"
+        // Non-nil to suppress the verify prompt, empty so it isn't recorded as spoken text.
+        suppressionSpoken = ""
         abandonOnly = false
         state.replyWatch.removeCompleted(promptIDs: [promptID])
         remainingWatchEffects.removeAll { if case let .findBackgroundWork(_, id, _, _, _) = $0 { id == promptID } else { false } }
@@ -784,6 +789,9 @@ extension VoiceFeature {
       effects.insert(runReplyWatch(watchEffects, state: state), at: 0)
     }
     effects.append(startPendingSessionDelegatorAdmissions(&state))
+    if !state.sessionDelegator.hasActiveTurns {
+      state.endsAfterDelegation = false
+    }
     return .merge(effects)
   }
 

@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Satırları kaydır</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Şunlar için tekrar sorulmaz</string>
     <string name="composer_request_always_allow">Her zaman izin ver</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">Ayrıntıları gizle</string>
     <string name="composer_request_summary_show_command_action">Komutun tamamını göster</string>
     <string name="composer_request_summary_show_details_action">Tüm ayrıntıları göster</string>
-    <string name="composer_request_show_scope_action">Tekrar sorulmayacakları göster</string>
     <string name="composer_request_allow_once">Bir kez izin ver</string>
     <string name="composer_request_sending_description">Gönderiliyor</string>
 

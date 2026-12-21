@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Atvērt fotoattēlu pilnekrānā</string>
     <string name="session_attachment_image_description">Attēla pielikums %1$d</string>
     <string name="session_attachment_video_description">Video pielikums %1$d</string>
+    <string name="session_attachment_video_file_description">Video pielikums %1$s</string>
+    <string name="session_attachment_open_video_label">Atskaņot video pilnekrānā</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Tava atbilde</string>
     <string name="session_answer_own_type_label">Ieraksti vai diktē savu atbildi</string>
@@ -140,6 +142,7 @@
     <string name="session_message_placeholder">Ziņa</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Atpakaļ uz galveno sesiju</string>
+    <string name="session_subagent_main_session">Galvenā sesija</string>
     <string name="session_header_open_from_catch_up_label">Atvērt sesiju un aizvērt jaunumu pārskatu</string>
     <string name="session_header_show_details_label">Rādīt sesijas informāciju</string>
     <string name="session_header_idle_description">Dīkstāvē</string>
@@ -168,9 +171,8 @@
     <string name="session_shell_load_earlier">Ielādēt iepriekšējo</string>
     <string name="session_shell_output_unavailable_title">Izvade nav pieejama</string>
     <string name="session_shell_output_unavailable_message">Serverī vairs nav šīs čaulas izvades.</string>
-    <string name="session_shell_no_output_yet_title">Izvades vēl nav</string>
     <string name="session_shell_no_output_title">Nav izvades</string>
-    <string name="session_shell_no_output_yet_message">Izvade parādās šeit, kad komanda to rada.</string>
+    <string name="session_shell_waiting_for_output">Gaida izvadi…</string>
     <string name="session_shell_status_stopping">Notiek apturēšana…</string>
     <string name="session_shell_status_unavailable">Nav pieejams</string>
     <string name="session_shell_status_interrupted">Pārtraukts</string>

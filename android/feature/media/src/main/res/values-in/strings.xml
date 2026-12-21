@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Tampilkan pratinjau</string>
     <string name="media_file_show_source_description">Tampilkan sumber</string>
+    <string name="media_file_markdown_too_large">Menampilkan sumber—berkas ini terlalu besar atau rumit untuk dipratinjau</string>
     <string name="media_file_unwrap_lines_description">Jangan lipat baris</string>
     <string name="media_file_wrap_lines_description">Lipat baris</string>
     <string name="media_file_start_pip_description">Mulai gambar dalam gambar</string>

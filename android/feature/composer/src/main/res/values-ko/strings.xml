@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">자동 줄바꿈</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">다시 묻지 않을 항목</string>
     <string name="composer_request_always_allow">항상 허용</string>
 
     <!-- Queued messages -->
@@ -78,7 +77,6 @@
     <string name="composer_request_summary_hide_action">세부 정보 숨기기</string>
     <string name="composer_request_summary_show_command_action">전체 명령어 보기</string>
     <string name="composer_request_summary_show_details_action">전체 세부 정보 보기</string>
-    <string name="composer_request_show_scope_action">다시 묻지 않을 항목 보기</string>
     <string name="composer_request_allow_once">한 번만 허용</string>
     <string name="composer_request_sending_description">보내는 중</string>
 
