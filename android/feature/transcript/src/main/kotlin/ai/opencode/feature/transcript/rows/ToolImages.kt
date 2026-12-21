@@ -126,7 +126,7 @@ fun JustifiedImagesLayout(
         }
         val height = (rows.height * density).roundToInt()
         layout(width.roundToInt(), height.coerceIn(constraints.minHeight, max(constraints.minHeight, constraints.maxHeight))) {
-            for ((placeable, frame) in placeables) placeable.place((frame.left * density).roundToInt(), (frame.top * density).roundToInt())
+            for ((placeable, frame) in placeables) placeable.placeRelative((frame.left * density).roundToInt(), (frame.top * density).roundToInt())
         }
     }
 }

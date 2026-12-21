@@ -45,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,6 +60,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Constraints
 import kotlin.math.abs
 import androidx.compose.ui.layout.positionInWindow
@@ -79,6 +82,7 @@ import ai.opencode.core.ui.OpenCodeFonts
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -427,7 +431,8 @@ private fun ShellOutputTextView(text: String, startCursor: Int, isFollowing: Boo
             else listState.animateScrollToItem(lines.size - 1, Int.MAX_VALUE / 2)
         }
     }
-    val style = OpenCodeTextStyles.footnote.copy(fontFamily = OpenCodeFonts.monospace, fontSize = 13.sp, color = OpenCodeTheme.colors.text)
+    val style = OpenCodeTextStyles.footnote.copy(fontFamily = OpenCodeFonts.monospace, fontSize = 13.sp, color = OpenCodeTheme.colors.text, textDirection = TextDirection.Ltr)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     SelectionContainer {
         LazyColumn(
             state = listState,
@@ -450,9 +455,10 @@ private fun ShellOutputTextView(text: String, startCursor: Int, isFollowing: Boo
                 .testTag("shell-output-text").semantics { contentDescription = "Shell output" },
         ) {
             itemsIndexed(lines, key = { _, line -> line.offset }, contentType = { _, _ -> 0 }) { _, line ->
-                Text(line.text, style = style, softWrap = true)
+                Text(line.text, style = style, softWrap = true, modifier = Modifier.fillMaxWidth())
             }
         }
+    }
     }
 }
 

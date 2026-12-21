@@ -66,6 +66,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -79,6 +80,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -250,11 +252,12 @@ fun QueuedMessageRow(
             }
         }
         val content: @Composable () -> Unit = {
+            val dragSign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
             Box(
                 Modifier
                     .offset { IntOffset(offset.value.roundToInt(), 0) }
                     .background(OpenCodeTheme.colors.groupedCanvas)
-                    .pointerInput(width) {
+                    .pointerInput(width, dragSign) {
                         detectHorizontalDragGestures(
                             onDragEnd = {
                                 val value = offset.value
@@ -274,7 +277,7 @@ fun QueuedMessageRow(
                         ) { change, dragAmount ->
                             change.consume()
                             // Right only reveals Send Now: it never travels past its action.
-                            val next = (offset.value + dragAmount).coerceIn(-width.toFloat(), revealPx * 1.15f)
+                            val next = (offset.value + dragAmount * dragSign).coerceIn(-width.toFloat(), revealPx * 1.15f)
                             scope.launch { offset.snapTo(next) }
                         }
                     }

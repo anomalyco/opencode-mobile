@@ -19,6 +19,7 @@ import ai.opencode.server.model.OpenCodeTranscriptItem
 import android.icu.text.BreakIterator
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 
 /**
  * One selectable text in an assistant reply: a paragraph, heading, quote, list item, code block,
@@ -464,6 +465,7 @@ class TranscriptSelectionDocument(val leaves: List<TranscriptSelectionLeaf>) {
                             textSize = style.bodySize,
                             linkStyle = context.linkStyle,
                             isGrowing = tail,
+                            isRtl = block.direction == LayoutDirection.Rtl,
                         )
                         // Only whether there's a store matters to the text (the icon draws in its slot).
                         var siteIcon: ((String) -> SiteIcon?)? = null
@@ -505,6 +507,7 @@ class TranscriptSelectionDocument(val leaves: List<TranscriptSelectionLeaf>) {
                                         foreground = style.colors.text,
                                         textSize = OpenCodeTextStyles.subheadline.fontSize,
                                         tonesBody = false,
+                                        isRtl = block.direction == LayoutDirection.Rtl,
                                     )
                                     val presented = MarkdownPresentation.present(cell, options, style, context.sessionTargets, context.density, null, null)
                                     leaves += TranscriptSelectionText.leaf(cellKey, TranscriptSelectionLeaf.Role.TableCell(rowIndex, column), blockIndex, presented)
