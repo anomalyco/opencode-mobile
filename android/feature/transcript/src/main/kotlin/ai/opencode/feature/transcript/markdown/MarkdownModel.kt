@@ -1,6 +1,7 @@
 package ai.opencode.feature.transcript.markdown
 
 import ai.opencode.core.ui.ProseDirection
+import ai.opencode.server.model.SessionLink
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.LayoutDirection
 
@@ -14,18 +15,24 @@ data class InlineText(val runs: List<InlineRun>) {
 
     val isEmpty: Boolean get() = runs.all { it.text.isEmpty() }
 
+    private val cachedDirection: LayoutDirection? by lazy(LazyThreadSafetyMode.PUBLICATION) { proseScore().direction }
+
     fun proseScore(): ProseDirection.Score {
         val scorer = ProseDirection.Scorer()
         for (run in runs) {
-            if (run.code || run.codeAutolink || run.sessionChip != null) continue
-            if (run.languageIdentifier != null) continue
-            if (run.link != null && run.text == run.link) continue
+            val skipped = run.code || run.codeAutolink || run.sessionChip != null ||
+                run.languageIdentifier != null ||
+                (run.link != null && (run.text == run.link || SessionLink.id(run.link) != null))
+            if (skipped) {
+                scorer.flushBreak()
+                continue
+            }
             scorer.add(run.text)
         }
         return scorer.finish()
     }
 
-    fun proseDirection(): LayoutDirection? = proseScore().direction
+    fun proseDirection(): LayoutDirection? = cachedDirection
 
     fun containsRtl(): Boolean {
         for (run in runs) {

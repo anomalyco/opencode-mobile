@@ -109,6 +109,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -920,13 +921,14 @@ fun WorkingLineRow(
     ) {
         WorkingLine(activity, { now.doubleValue }, reduceMotion, offersMove, onMoveToBackground)
         // An overlay, so offering it never changes the row's height.
+        val moveSlide = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -8 else 8
         AnimatedVisibility(
             visible = offersMove,
             modifier = Modifier.align(Alignment.CenterEnd),
             enter = if (reduceMotion) fadeIn(Motion.microIn.animation(MotionPhase.Enter, reduceMotion = true))
-            else fadeIn(Motion.microIn.animation(MotionPhase.Enter)) + slideInHorizontally(Motion.microIn.animation(MotionPhase.Enter)) { 8 },
+            else fadeIn(Motion.microIn.animation(MotionPhase.Enter)) + slideInHorizontally(Motion.microIn.animation(MotionPhase.Enter)) { moveSlide },
             exit = if (reduceMotion) fadeOut(Motion.microIn.animation(MotionPhase.Exit, reduceMotion = true))
-            else fadeOut(Motion.microIn.animation(MotionPhase.Exit)) + slideOutHorizontally(Motion.microIn.animation(MotionPhase.Exit)) { 8 },
+            else fadeOut(Motion.microIn.animation(MotionPhase.Exit)) + slideOutHorizontally(Motion.microIn.animation(MotionPhase.Exit)) { moveSlide },
         ) {
             MoveToBackgroundAction(activity, onMoveToBackground)
         }

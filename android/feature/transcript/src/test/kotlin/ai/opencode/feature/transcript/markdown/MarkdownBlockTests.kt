@@ -17,6 +17,8 @@ import ai.opencode.feature.transcript.TranscriptTunables
 import ai.opencode.feature.transcript.markdown.OpenCodeMarkdownBlock.Kind
 import ai.opencode.feature.transcript.markdown.ui.InlineMath
 import ai.opencode.feature.transcript.markdown.ui.MarkdownPresentation
+import ai.opencode.feature.transcript.markdown.ui.stripSyntheticIsolates
+import ai.opencode.feature.transcript.markdown.ui.syntheticIsolateOffsets
 import ai.opencode.feature.transcript.markdown.ui.MarkdownStyle
 import ai.opencode.feature.transcript.markdown.ui.PresentationOptions
 import ai.opencode.feature.transcript.markdown.ui.TranscriptTextReveal
@@ -449,6 +451,68 @@ class MarkdownBlockTests {
         assertEquals(1, streamingOpen.size)
         assertEquals(LayoutDirection.Rtl, streamingOpen[0].direction)
         assertEquals("partial", (streamingOpen[0].kind as Kind.Paragraph).text.text)
+
+        val deep = "<div dir=\"rtl\">".repeat(200) + "ok" + "</div>".repeat(200)
+        val deepBlocks = OpenCodeMarkdownBlock.blocks(deep, inlineCache = null)
+        assertTrue(deepBlocks.isNotEmpty())
+
+        val dataDir = OpenCodeMarkdownBlock.blocks("<div data-dir=\"rtl\">stay</div>", inlineCache = null)
+        assertEquals(null, dataDir.single().direction)
+        assertEquals("<div data-dir=\"rtl\">stay</div>", (dataDir.single().kind as Kind.Paragraph).text.text)
+
+        val quotedGt = OpenCodeMarkdownBlock.blocks("<div title=\"a > b\" dir=\"rtl\">inside</div>", inlineCache = null)
+        assertEquals(LayoutDirection.Rtl, quotedGt.single().direction)
+        assertEquals("inside", (quotedGt.single().kind as Kind.Paragraph).text.text)
+
+        val selfClosing = OpenCodeMarkdownBlock.blocks("<div dir=\"rtl\"/>\nEnglish", inlineCache = null)
+        assertEquals(null, selfClosing.single().direction)
+        assertEquals("English", (selfClosing.single().kind as Kind.Paragraph).text.text)
+
+        val nestedPlain = OpenCodeMarkdownBlock.blocks("<div dir=\"rtl\">\n<div>\ninner\n</div>\nstill rtl\n</div>\nafter", inlineCache = null)
+        assertEquals(3, nestedPlain.size)
+        assertEquals(LayoutDirection.Rtl, nestedPlain[0].direction)
+        assertEquals(LayoutDirection.Rtl, nestedPlain[1].direction)
+        assertEquals(null, nestedPlain[2].direction)
+
+        val trailingClose = OpenCodeMarkdownBlock.blocks("<div dir=\"rtl\">\nhello</div>\nafter", inlineCache = null)
+        assertEquals(2, trailingClose.size)
+        assertEquals(LayoutDirection.Rtl, trailingClose[0].direction)
+        assertEquals("hello", (trailingClose[0].kind as Kind.Paragraph).text.text)
+        assertEquals(null, trailingClose[1].direction)
+
+        val inQuoteAndList = OpenCodeMarkdownBlock.blocks("> <div dir=\"rtl\">q</div>\n\n- <p dir=\"rtl\">item</p>", inlineCache = null)
+        assertEquals(LayoutDirection.Rtl, inQuoteAndList[0].direction)
+        assertEquals("q", (inQuoteAndList[0].kind as Kind.Blockquote).text.text)
+        assertEquals(LayoutDirection.Rtl, inQuoteAndList[1].direction)
+        assertEquals("item", (inQuoteAndList[1].kind as Kind.ListItem).text.text)
+
+        val marked = OpenCodeMarkdownBlock.blocks("\u200F### Title\n\u200F- one\n\u200F1. two\n\u200F> quote", inlineCache = null)
+        assertTrue(marked[0].kind is Kind.Heading)
+        assertEquals(LayoutDirection.Rtl, (marked[0].kind as Kind.Heading).text.proseDirection())
+        assertTrue(marked[1].kind is Kind.ListItem)
+        assertTrue(marked[2].kind is Kind.NumberedItem)
+        assertTrue(marked[3].kind is Kind.Blockquote)
+
+        assertEquals("", OpenCodeMarkdownBlock.holdingPendingMarker("<div dir=\"rt"))
+        assertEquals("", OpenCodeMarkdownBlock.holdingPendingMarker("</div"))
+        assertEquals("<notatag", OpenCodeMarkdownBlock.holdingPendingMarker("<notatag"))
+
+        val unquotedSlash = OpenCodeMarkdownBlock.blocks("<div dir=rtl data-url=https://example.com>hello</div>", inlineCache = null)
+        assertEquals(1, unquotedSlash.size)
+        assertEquals(LayoutDirection.Rtl, unquotedSlash[0].direction)
+        assertEquals("hello", (unquotedSlash[0].kind as Kind.Paragraph).text.text)
+
+        val straySlash = OpenCodeMarkdownBlock.blocks("<div/", inlineCache = null)
+        assertEquals(1, straySlash.size)
+        assertEquals("<div/", (straySlash[0].kind as Kind.Paragraph).text.text)
+
+        val wrappedImage = OpenCodeMarkdownBlock.blocks("<div dir=\"rtl\">![x](https://example.com/a.png)</div>\nafter", inlineCache = null)
+        assertEquals(2, wrappedImage.size)
+        assertEquals(null, wrappedImage[1].direction)
+
+        val wrappedDivider = OpenCodeMarkdownBlock.blocks("<div dir=\"rtl\">---</div>\nafter", inlineCache = null)
+        assertEquals(2, wrappedDivider.size)
+        assertEquals(null, wrappedDivider[1].direction)
     }
 
     @Test fun inlineCodeInRtlIsIsolatedAndStrippedOnSelectionCopy() {
@@ -467,6 +531,43 @@ class MarkdownBlockTests {
         val pdiIndex = presented.text.text.indexOf('\u2069')
         assertTrue(presented.atomics.any { it.start == lriIndex && it.end == lriIndex + 1 && it.text.isEmpty() })
         assertTrue(presented.atomics.any { it.start == pdiIndex && it.end == pdiIndex + 1 && it.text.isEmpty() })
+        val offsets = presented.syntheticIsolateOffsets()
+        assertEquals("HOME=/root", stripSyntheticIsolates("\u2066HOME=/root\u2069", presented.text.text, offsets))
+        val authorDrawn = "a \u2067rtl\u2069 \u2066code\u2069"
+        assertEquals(
+            "a \u2067rtl\u2069 code",
+            stripSyntheticIsolates(authorDrawn, authorDrawn, intArrayOf(8, 13)),
+        )
+        // Explicit RTL option isolates Latin-only inline code, and contiguous code+URL runs share one pair.
+        val forced = OpenCodeMarkdownBlock.blocks("See `https://example.com/a` ok").single().kind as Kind.Paragraph
+        val forcedPresented = MarkdownPresentation.present(
+            forced.text,
+            PresentationOptions(foreground = Color.Black, textSize = OpenCodeTextStyles.body.fontSize, isRtl = true),
+            markdownStyle(standardColors),
+            targets = emptyMap(),
+            density = Density(1f),
+            links = null,
+            siteIcon = null,
+        )
+        assertEquals(1, forcedPresented.text.text.count { it == '\u2066' })
+        assertEquals(1, forcedPresented.text.text.count { it == '\u2069' })
+
+        val splitCode = OpenCodeMarkdownBlock.blocks("لینک `curl https://example.com/a` است").single().kind as Kind.Paragraph
+        val splitPresented = MarkdownPresentation.present(
+            splitCode.text,
+            PresentationOptions(foreground = Color.Black, textSize = OpenCodeTextStyles.body.fontSize),
+            markdownStyle(standardColors),
+            targets = emptyMap(),
+            density = Density(1f),
+            links = null,
+            siteIcon = null,
+        )
+        assertEquals(1, splitPresented.text.text.count { it == '\u2066' })
+        assertEquals(1, splitPresented.text.text.count { it == '\u2069' })
+
+        // File path prefixes count as one label word; skipped inline code separates adjacent words.
+        assertEquals(LayoutDirection.Rtl, OpenCodeMarkdownBlock.blocks("/home/user/project/src/main: سلام").single().let { (it.kind as Kind.Paragraph).text.proseDirection() })
+
         // Pure LTR inline code is untouched.
         val ltr = OpenCodeMarkdownBlock.blocks("Run `npm test` now").single().kind as Kind.Paragraph
         val ltrPresented = present(ltr.text, markdownStyle(standardColors)).text

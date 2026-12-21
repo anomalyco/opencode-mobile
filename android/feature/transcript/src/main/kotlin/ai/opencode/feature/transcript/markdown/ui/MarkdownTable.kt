@@ -62,6 +62,7 @@ fun MarkdownTable(
             foreground = if (isHeader) colors.secondaryText else colors.text,
             textSize = cellStyle.fontSize,
             tonesBody = false,
+            isRtl = direction == LayoutDirection.Rtl,
         ),
         style, targets, density, listener, siteIcon = null,
     )
@@ -89,7 +90,7 @@ fun MarkdownTable(
                                 } else {
                                     val key = selection?.copy(part = TranscriptSelectionLeafKey.tablePart(rowIndex, column))
                                     val textAlign = when (alignments[column]) {
-                                        TableAlignment.Default -> TextAlign.Start
+                                        TableAlignment.Default -> if (resolvedDirection == LayoutDirection.Rtl) TextAlign.Right else TextAlign.Left
                                         TableAlignment.Left -> TextAlign.Left
                                         TableAlignment.Center -> TextAlign.Center
                                         TableAlignment.Right -> TextAlign.Right

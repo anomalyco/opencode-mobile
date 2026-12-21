@@ -4,8 +4,8 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 
 /**
- * Resolves the dominant writing direction of prose blocks, matching OpenCode desktop's
- * bidi scoring so Latin-first RTL sentences and explicit direction marks lay out right-to-left.
+ * Resolves the dominant writing direction of prose, honoring explicit leading marks and
+ * letting short leading Latin labels before a separator stay right-to-left.
  */
 object ProseDirection {
     data class Score(
@@ -90,8 +90,9 @@ object ProseDirection {
                     }
                 }
             }
-            flushWord()
         }
+
+        fun flushBreak() = flushWord()
 
         private fun flushWord() {
             if (wordRtl) {
@@ -142,7 +143,7 @@ object ProseDirection {
     }
 
     private fun isWordSeparator(cp: Int): Boolean = when (cp) {
-        ':'.code, 0x2014, 0x2013, '-'.code, '/'.code, ','.code, ';'.code,
+        ':'.code, 0x2014, 0x2013, '-'.code, ','.code, ';'.code,
         0x061B, 0x060C, '('.code, ')'.code, '['.code, ']'.code, '{'.code, '}'.code,
         '"'.code, '\''.code, 0x00AB, 0x00BB -> true
         else -> false

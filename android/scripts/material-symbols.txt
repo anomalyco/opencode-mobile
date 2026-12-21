@@ -55,7 +55,7 @@ check_box fill                      # checkmark.square.fill
 check_box_outline_blank             # square
 check_circle                        # checkmark.circle
 check_circle fill                   # checkmark.circle.fill
-checklist mirror                    # checklist
+checklist                           # checklist
 chevron_left mirror                 # chevron.compact.left, chevron.left
 chevron_right mirror                # chevron.compact.right, chevron.right
 circle fill                         # circle.fill
@@ -98,7 +98,7 @@ folder_off                          # questionmark.folder
 folder_zip                          # doc.zipper
 format_align_left mirror            # text.alignleft
 format_list_bulleted mirror         # list.bullet
-format_quote mirror                 # text.quote
+format_quote                        # text.quote
 format_size                         # textformat.size
 forum                               # bubble.left.and.bubble.right
 function                            # function

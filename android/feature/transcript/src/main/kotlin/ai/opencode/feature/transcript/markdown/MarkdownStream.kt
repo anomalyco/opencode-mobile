@@ -263,7 +263,7 @@ class MarkdownStream(
             if (first == ' ' || first == '\t') return false
             // Cheap rejection of prose lines: only a heading or item can start here.
             if (!afterBlank && first.code < 0x80 && first != '#' && first != '-' && first != '*' && first !in '0'..'9') return false
-            val trimmed = SwiftText.trimWhitespace(s.substring(start, end))
+            val trimmed = OpenCodeMarkdownBlock.stripLeadingBidiMarks(SwiftText.trimWhitespace(s.substring(start, end))).second
             if (trimmed.isEmpty() || OpenCodeMarkdownBlock.isThematicBreak(trimmed)) return false
             if (OpenCodeMarkdownBlock.isListItem(trimmed)) return true
             if (afterBlank) {

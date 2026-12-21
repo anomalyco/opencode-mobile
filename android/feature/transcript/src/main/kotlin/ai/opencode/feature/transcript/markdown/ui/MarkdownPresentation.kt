@@ -5,6 +5,7 @@ import ai.opencode.core.ui.OpenCodeColors
 import ai.opencode.core.ui.OpenCodeFonts
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeTextStyles
+import ai.opencode.core.ui.ProseDirection
 import ai.opencode.core.ui.SFSymbol
 import ai.opencode.feature.media.SiteIcon
 import ai.opencode.feature.transcript.R
@@ -140,6 +141,8 @@ data class PresentationOptions(
     val linkStyle: InlineLinkStyle = InlineLinkStyle.Today,
     /** The reply's growing tail: a link still streaming in at the end keeps the globe. */
     val isGrowing: Boolean = false,
+    /** True when an explicit RTL block wrapper forces isolation even on Latin-only spans. */
+    val isRtl: Boolean = false,
 )
 
 /** Builds [PresentedText]. */
@@ -185,21 +188,31 @@ object MarkdownPresentation {
         var hasMath = false
         val atomics = mutableListOf<AtomicRun>()
         val totalLength = shaped.text.length
-        val isolateCode = shaped.containsRtl()
+        val isolateCode = options.isRtl || shaped.containsRtl()
+        var inCodeIsolate = false
+
+        fun AnnotatedString.Builder.emitIsolate(mark: Char, offset: Int) {
+            atomics += AtomicRun(length, length + 1, "")
+            append(mark)
+            edits += TextEdit(offset, 0, 1)
+        }
+
+        fun AnnotatedString.Builder.endCodeIsolate(offset: Int) {
+            if (!inCodeIsolate) return
+            emitIsolate('\u2069', offset)
+            inCodeIsolate = false
+        }
 
         fun AnnotatedString.Builder.appendRunIsolated(run: InlineRun, offset: Int, linked: Boolean) {
-            val wrap = isolateCode && run.code && run.text.isNotEmpty()
-            if (wrap) {
-                atomics += AtomicRun(length, length + 1, "")
-                append('\u2066')
-                edits += TextEdit(offset, 0, 1)
+            if (isolateCode && run.code && run.text.isNotEmpty()) {
+                if (!inCodeIsolate) {
+                    emitIsolate('\u2066', offset)
+                    inCodeIsolate = true
+                }
+            } else {
+                endCodeIsolate(offset)
             }
             appendRun(run, options, style, linked)
-            if (wrap) {
-                atomics += AtomicRun(length, length + 1, "")
-                append('\u2069')
-                edits += TextEdit(offset + run.text.length, 0, 1)
-            }
         }
 
         val text = buildAnnotatedString {
@@ -209,8 +222,11 @@ object MarkdownPresentation {
                 val sessionID = url?.let(MarkdownLinks::sessionID)
                 when {
                     url != null && sessionID != null -> {
+                        endCodeIsolate(originalOffset)
                         val target = targets[sessionID] ?: SessionLinkTarget.Resolving
                         val chipURL = MarkdownLinks.sessionURL(sessionID, target.resolvedTitle)
+                        val isolateChip = isolateCode || (target.resolvedTitle?.let(ProseDirection::containsRtl) == true)
+                        if (isolateChip) emitIsolate('\u2068', originalOffset)
                         val start = length
                         // Empty, not null: Material's Text gives a link without styles its default
                         // underline; the chip draws its own fill and press.
@@ -218,13 +234,14 @@ object MarkdownPresentation {
                             appendChip(sessionID, target, group.runs.first(), options, style)
                         }
                         val end = length
+                        edits += TextEdit(originalOffset, groupLength, end - start)
+                        if (isolateChip) emitIsolate('\u2069', originalOffset + groupLength)
                         chips += SessionChip(
                             id = sessionID,
                             muted = target !is SessionLinkTarget.Session,
                             isSubagent = (target as? SessionLinkTarget.Session)?.parentID != null,
                             start = start, end = end, url = chipURL,
                         )
-                        edits += TextEdit(originalOffset, groupLength, end - start)
                         if (sessionID !in sessionIDs) sessionIDs += sessionID
                         if (chipURL !in menuLinks) menuLinks += chipURL
                     }
@@ -238,6 +255,7 @@ object MarkdownPresentation {
                         }
                         withLink(clickable(url, linkStyles, links)) {
                             if (decoratesLinks && slotted) {
+                                endCodeIsolate(originalOffset)
                                 val isOpen = options.isGrowing && originalOffset + groupLength >= totalLength
                                 val domain = MarkdownLinks.iconDomain(url)
                                 val id = "icon:$groupIndex"
@@ -277,6 +295,7 @@ object MarkdownPresentation {
                                 runOffset += run.text.length
                                 continue
                             }
+                            endCodeIsolate(runOffset)
                             val sizePx = InlineMath.fontSizePx(options.textSize, density)
                             val rendered = MathRenderer.render(run.text, sizePx, delimiter == MathSyntax.Delimiter.DoubleDollar)
                             if (rendered == null) {
@@ -296,6 +315,7 @@ object MarkdownPresentation {
                 }
                 originalOffset += groupLength
             }
+            endCodeIsolate(originalOffset)
         }
         return PresentedText(
             text = text,

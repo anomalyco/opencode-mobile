@@ -18,7 +18,6 @@ import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.semantics.Role
 import ai.opencode.core.ui.LocalOpenCodeColors
-import androidx.compose.ui.text.style.TextDirection
 import kotlinx.coroutines.launch
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.feature.media.TranscriptMetrics
@@ -52,10 +51,10 @@ import kotlin.math.roundToInt
 /** iOS `TranscriptMetrics` fonts (`codeFont`, `toolFont`, `metaFont`). */
 object TranscriptFonts {
     /** Markdown code blocks and request commands: one mono family, sized to sit beside 17 pt body text. */
-    val codeFont: TextStyle = OpenCodeTextStyles.subheadline.copy(fontFamily = OpenCodeFonts.monospace, textDirection = TextDirection.Ltr)
+    val codeFont: TextStyle = OpenCodeTextStyles.subheadline.copy(fontFamily = OpenCodeFonts.monospace)
 
     /** Denser tool commands, arguments, and output (the desktop app's 13 pt). */
-    val toolFont: TextStyle = OpenCodeTextStyles.footnote.copy(fontFamily = OpenCodeFonts.monospace, textDirection = TextDirection.Ltr)
+    val toolFont: TextStyle = OpenCodeTextStyles.footnote.copy(fontFamily = OpenCodeFonts.monospace)
 
     /** Used N, answered question rows, and Working (`metaSize`; 17 pt body by default). */
     @Composable
@@ -100,14 +99,14 @@ private fun Modifier.expandedTarget(left: Dp, top: Dp, right: Dp, bottom: Dp, ta
         val placeable = measurable.measure(constraints.offset(h, v))
         val width = (placeable.width - h).coerceIn(constraints.minWidth, max(constraints.minWidth, constraints.maxWidth))
         val height = (placeable.height - v).coerceIn(constraints.minHeight, max(constraints.minHeight, constraints.maxHeight))
-        layout(width, height) { placeable.place(-left.roundToPx(), -top.roundToPx()) }
+        layout(width, height) { placeable.placeRelative(-left.roundToPx(), -top.roundToPx()) }
     }.then(target).layout { measurable, constraints ->
         val l = left.roundToPx()
         val t = top.roundToPx()
         val h = l + right.roundToPx()
         val v = t + bottom.roundToPx()
         val placeable = measurable.measure(constraints.offset(-h, -v))
-        layout(placeable.width + h, placeable.height + v) { placeable.place(l, t) }
+        layout(placeable.width + h, placeable.height + v) { placeable.placeRelative(l, t) }
     }
 
 /**

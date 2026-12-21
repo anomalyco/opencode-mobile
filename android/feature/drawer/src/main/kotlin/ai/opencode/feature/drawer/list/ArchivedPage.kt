@@ -183,7 +183,7 @@ private val ArchivedSlide = 30.dp
 private fun part(value: Float, from: Float, to: Float): Float = ((value - from) / (to - from)).coerceIn(0f, 1f)
 
 /** The list and its title band: they slide a little left and fade out; a back drag shows them again. */
-internal fun Modifier.archivedBeneath(transition: ArchivedTransition, reduceMotion: Boolean, rtl: Boolean = false): Modifier = graphicsLayer {
+internal fun Modifier.archivedBeneath(transition: ArchivedTransition, reduceMotion: Boolean, rtl: Boolean): Modifier = graphicsLayer {
     val p = transition.progress.value
     if (p == 0f) return@graphicsLayer
     val back = part(transition.back.value, 0f, 0.3f)
@@ -193,7 +193,7 @@ internal fun Modifier.archivedBeneath(transition: ArchivedTransition, reduceMoti
 }
 
 /** The page: it slides in from the trailing side; a back drag shrinks it toward 90% and rounds its corners. */
-internal fun Modifier.archivedPage(transition: ArchivedTransition, reduceMotion: Boolean, rtl: Boolean = false): Modifier = graphicsLayer {
+internal fun Modifier.archivedPage(transition: ArchivedTransition, reduceMotion: Boolean, rtl: Boolean): Modifier = graphicsLayer {
     val p = transition.progress.value
     alpha = part(p, 0.35f, 1f)
     if (reduceMotion) return@graphicsLayer

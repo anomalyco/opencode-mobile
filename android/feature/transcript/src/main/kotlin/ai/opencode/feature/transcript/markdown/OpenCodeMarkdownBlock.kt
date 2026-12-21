@@ -110,8 +110,8 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
         sealed interface SegmentItem {
             data class Block(val kind: Kind, val cardFiles: List<AgentFileReference>) : SegmentItem
             data class CardFiles(val files: List<AgentFileReference>) : SegmentItem
-            data class PushDirection(val tag: String, val direction: LayoutDirection?) : SegmentItem
-            data class PopDirection(val tag: String, val raw: String, val afterParagraph: Boolean = false) : SegmentItem
+            data class PushDirection(val tag: String, val direction: LayoutDirection?, val inherit: Boolean = false, val raw: String? = null) : SegmentItem
+            data class PopDirection(val tag: String, val raw: String, val afterParagraph: Boolean = false, val inline: Boolean = false) : SegmentItem
         }
 
         data class TableRowEntry(val cells: List<InlineText>, val cardFiles: List<AgentFileReference>)
@@ -394,7 +394,15 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
                     }
                     is InlineCache.SegmentItem.CardFiles -> item.files
                     is InlineCache.SegmentItem.PushDirection -> {
-                        directions.addLast(item.tag to item.direction)
+                        if (item.inherit) {
+                            if (directions.isNotEmpty() && directions.size < MAX_HTML_DIR_DEPTH) {
+                                directions.addLast(item.tag to directions.last().second)
+                            } else if (item.raw != null) {
+                                blocks.add(OpenCodeMarkdownBlock(blocks.size, Kind.Paragraph(InlineText.plain(item.raw)), null))
+                            }
+                        } else if (directions.size < MAX_HTML_DIR_DEPTH) {
+                            directions.addLast(item.tag to item.direction)
+                        }
                         continue
                     }
                     is InlineCache.SegmentItem.PopDirection -> {
@@ -403,7 +411,8 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
                         } else {
                             val previous = if (item.afterParagraph) blocks.lastOrNull() else null
                             if (previous != null && previous.kind is Kind.Paragraph) {
-                                val merged = InlineText(previous.kind.text.runs + InlineRun("\n" + item.raw))
+                                val sep = if (item.inline) "" else "\n"
+                                val merged = InlineText(previous.kind.text.runs + InlineRun(sep + item.raw))
                                 blocks[blocks.lastIndex] = previous.copy(kind = Kind.Paragraph(merged))
                             } else {
                                 blocks.add(OpenCodeMarkdownBlock(blocks.size, Kind.Paragraph(InlineText.plain(item.raw)), directions.lastOrNull()?.second))
@@ -441,15 +450,19 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
                             text = SwiftText.trimWhitespace(text.substring(box.length))
                         }
                     }
-                    val parsed = inlineEntry(text, cache)
                     val marker = listMarker
+                    val wrapped = if (marker != null) unwrapSingleDirTag(text) else null
+                    val body = wrapped?.second ?: text
+                    if (wrapped != null) items.add(InlineCache.SegmentItem.PushDirection(wrapped.first.first, wrapped.first.second))
+                    val parsed = inlineEntry(body, cache)
                     val kind: Kind = when {
                         marker != null && marker != "•" && marker !in taskMarkers && listLevel == 0 -> Kind.NumberedItem(marker, parsed.attributed)
                         marker != null -> Kind.ListItem(marker, listLevel, parsed.attributed)
                         else -> Kind.Paragraph(parsed.attributed)
                     }
                     items.add(InlineCache.SegmentItem.Block(kind, parsed.cardFiles))
-                    appendPullRequests(text, items)
+                    if (wrapped != null) items.add(InlineCache.SegmentItem.PopDirection(wrapped.first.first, "</${wrapped.first.first}>"))
+                    appendPullRequests(body, items)
                 } finally {
                     listMarker = null
                 }
@@ -458,7 +471,9 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
             val lines = SwiftText.lines(segment)
             var index = 0
             while (index < lines.size) {
-                val trimmed = SwiftText.trimWhitespace(lines[index])
+                var rawLine = lines[index]
+                var trimmed = SwiftText.trimWhitespace(rawLine)
+                val deferredCloses = ArrayList<Pair<String, String>>()
 
                 // Blank lines end the current paragraph so real paragraph gaps render.
                 if (trimmed.isEmpty()) {
@@ -467,39 +482,67 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
                     continue
                 }
 
-                if (trimmed.startsWith("<")) {
-                    val inlineDir = htmlDirInline(trimmed)
-                    if (inlineDir != null) {
-                        flushParagraph()
-                        listIndents.clear()
-                        items.add(InlineCache.SegmentItem.PushDirection(inlineDir.tag, inlineDir.direction))
-                        if (inlineDir.inner.isNotEmpty()) {
-                            items.addAll(parseTextSegment(inlineDir.inner, cache))
-                        }
-                        items.add(InlineCache.SegmentItem.PopDirection(inlineDir.tag, "</${inlineDir.tag}>"))
-                        index++
-                        continue
-                    }
-                    val openDir = htmlDirOpen(trimmed)
-                    if (openDir != null) {
-                        flushParagraph()
-                        listIndents.clear()
-                        items.add(InlineCache.SegmentItem.PushDirection(openDir.tag, openDir.direction))
-                        if (openDir.inner.isNotEmpty()) {
-                            items.addAll(parseTextSegment(openDir.inner, cache))
-                        }
-                        index++
-                        continue
-                    }
+                var unwrapped = 0
+                var skippedSelfClosing = false
+                while (trimmed.startsWith("<") && unwrapped < MAX_HTML_DIR_DEPTH) {
                     val closeTag = htmlDirClose(trimmed)
                     if (closeTag != null) {
                         val hadParagraph = paragraph.isNotEmpty() && listMarker == null
                         flushParagraph()
                         listIndents.clear()
                         items.add(InlineCache.SegmentItem.PopDirection(closeTag, trimmed, afterParagraph = hadParagraph))
+                        trimmed = ""
+                        break
+                    }
+                    val open = scanHtmlOpenTag(trimmed) ?: break
+                    if (!open.hasDir) {
+                        if (!open.selfClosing && open.rest.isEmpty() && open.rawTag == "<${open.tag}>") {
+                            flushParagraph()
+                            listIndents.clear()
+                            items.add(InlineCache.SegmentItem.PushDirection(open.tag, null, inherit = true, raw = open.rawTag))
+                            trimmed = ""
+                        }
+                        break
+                    }
+                    flushParagraph()
+                    listIndents.clear()
+                    if (!open.selfClosing) {
+                        items.add(InlineCache.SegmentItem.PushDirection(open.tag, open.direction))
+                    } else {
+                        skippedSelfClosing = true
+                    }
+                    trimmed = SwiftText.trimWhitespace(open.rest)
+                    rawLine = trimmed
+                    unwrapped++
+                }
+                if (trimmed.isEmpty()) {
+                    if (skippedSelfClosing || unwrapped > 0 || deferredCloses.isNotEmpty() || htmlDirClose(SwiftText.trimWhitespace(lines[index])) != null || scanHtmlOpenTag(SwiftText.trimWhitespace(lines[index]))?.let { !it.hasDir && it.rest.isEmpty() } == true) {
                         index++
                         continue
                     }
+                }
+                while (trimmed.endsWith(">") && deferredCloses.size < MAX_HTML_DIR_DEPTH) {
+                    val match = htmlDirTrailingCloseRegex.find(trimmed) ?: break
+                    val tag = match.groupValues[1]
+                    val before = SwiftText.trimWhitespace(trimmed.substring(0, match.range.first))
+                    if (before.isEmpty() || before.contains("<$tag", ignoreCase = true)) break
+                    deferredCloses.add(match.groupValues[1] to match.value.trim())
+                    trimmed = before
+                    rawLine = if (rawLine.endsWith(match.value)) rawLine.dropLast(match.value.length).trimEnd() else before
+                }
+                fun emitDeferredCloses() {
+                    if (deferredCloses.isEmpty()) return
+                    val hadParagraph = paragraph.isNotEmpty() && listMarker == null
+                    flushParagraph()
+                    listIndents.clear()
+                    for (i in deferredCloses.lastIndex downTo 0) {
+                        val (tag, raw) = deferredCloses[i]
+                        items.add(InlineCache.SegmentItem.PopDirection(tag, raw, afterParagraph = hadParagraph || items.lastOrNull() is InlineCache.SegmentItem.Block, inline = true))
+                    }
+                }
+                val (bidiMarks, unmarked) = stripLeadingBidiMarks(trimmed)
+                if (bidiMarks.isNotEmpty() && (unmarked.startsWith(">") || unmarked.startsWith("#") || isListItem(unmarked))) {
+                    trimmed = unmarked
                 }
 
                 if (trimmed.startsWith("$$") || trimmed.startsWith("\\[")) {
@@ -507,6 +550,7 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
                     if (math != null) {
                         flushParagraph()
                         items.add(InlineCache.SegmentItem.Block(Kind.Math(MathBlock(math.source, math.raw)), emptyList()))
+                        emitDeferredCloses()
                         index = math.end
                         continue
                     }
@@ -517,6 +561,7 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
                     flushParagraph()
                     if (image is Kind.Files) items.add(InlineCache.SegmentItem.CardFiles(image.files))
                     else items.add(InlineCache.SegmentItem.Block(image, emptyList()))
+                    emitDeferredCloses()
                     index++
                     continue
                 }
@@ -525,15 +570,21 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
                     flushParagraph()
                     val quote = ArrayList<String>()
                     while (index < lines.size) {
-                        val line = SwiftText.trimWhitespace(lines[index])
+                        val line = if (quote.isEmpty()) trimmed else stripLeadingBidiMarks(SwiftText.trimWhitespace(lines[index])).second
                         if (!line.startsWith(">")) break
                         var content = line.substring(1)
                         if (content.startsWith(" ")) content = content.substring(1)
                         quote.add(content)
                         index++
                     }
-                    val parsed = inlineEntry(quote.joinToString("\n"), cache)
+                    val joined = bidiMarks + quote.joinToString("\n")
+                    val wrapped = unwrapSingleDirTag(joined.trim())
+                    val body = wrapped?.second ?: joined
+                    if (wrapped != null) items.add(InlineCache.SegmentItem.PushDirection(wrapped.first.first, wrapped.first.second))
+                    val parsed = inlineEntry(body, cache)
                     items.add(InlineCache.SegmentItem.Block(Kind.Blockquote(parsed.attributed), parsed.cardFiles))
+                    if (wrapped != null) items.add(InlineCache.SegmentItem.PopDirection(wrapped.first.first, "</${wrapped.first.first}>"))
+                    emitDeferredCloses()
                     continue
                 }
 
@@ -541,6 +592,7 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
                 if (isThematicBreak(trimmed)) {
                     flushParagraph()
                     items.add(InlineCache.SegmentItem.Block(Kind.Divider, emptyList()))
+                    emitDeferredCloses()
                     index++
                     continue
                 }
@@ -556,13 +608,15 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
                     if (listIndents.lastOrNull() != indent) listIndents.add(indent)
                     listLevel = minOf(listIndents.size - 1, 3)
                     val space = trimmed.indexOf(' ')
-                    if (SwiftText.isNumber(trimmed[0]) && space >= 0) {
+                    val itemBody = if (SwiftText.isNumber(trimmed[0]) && space >= 0) {
                         listMarker = trimmed.substring(0, space)
-                        paragraph.add(trimmed.substring(space + 1))
+                        trimmed.substring(space + 1)
                     } else {
                         listMarker = "•"
-                        paragraph.add(trimmed.substring(2))
+                        trimmed.substring(2)
                     }
+                    paragraph.add(if (bidiMarks.isNotEmpty()) bidiMarks + itemBody else itemBody)
+                    emitDeferredCloses()
                     index++
                     continue
                 }
@@ -584,6 +638,7 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
                     }
                     val alignments = tableAlignments(SwiftText.trimWhitespace(lines[index + 1]), header.size)
                     items.add(InlineCache.SegmentItem.Block(Kind.Table(header, rows, alignments), tableCardFiles))
+                    emitDeferredCloses()
                     index = next
                     continue
                 }
@@ -596,14 +651,16 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
                     // stays prose rather than a title (CommonMark ATX).
                     if (heading.isNotEmpty() && level <= 6 && (rest.startsWith(" ") || rest.startsWith("\t"))) {
                         flushParagraph()
-                        val parsed = inlineEntry(heading, cache)
+                        val parsed = inlineEntry(if (bidiMarks.isNotEmpty()) bidiMarks + heading else heading, cache)
                         items.add(InlineCache.SegmentItem.Block(Kind.Heading(level, parsed.attributed), parsed.cardFiles))
+                        emitDeferredCloses()
                         index++
                         continue
                     }
                 }
 
-                paragraph.add(lines[index])
+                paragraph.add(rawLine)
+                emitDeferredCloses()
                 index++
             }
             flushParagraph()
@@ -628,41 +685,90 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
             return line.all { it == '|' || it == '-' || it == ':' || it == ' ' }
         }
 
-        private data class HtmlDirInline(val tag: String, val direction: LayoutDirection?, val inner: String)
-
-        private val htmlDirOpenRegex = Regex("^<\\s*(div|p|section|article|blockquote)\\b([^>]*)>(.*)$", RegexOption.IGNORE_CASE)
+        private const val MAX_HTML_DIR_DEPTH = 16
+        private val htmlContainerTags = setOf("div", "p", "section", "article", "blockquote")
         private val htmlDirCloseRegex = Regex("^<\\s*/\\s*(div|p|section|article|blockquote)\\s*>\\s*$", RegexOption.IGNORE_CASE)
-        private val htmlDirInlineRegex = Regex("^<\\s*(div|p|section|article|blockquote)\\b([^>]*)>(.*)<\\s*/\\s*\\1\\s*>\\s*$", RegexOption.IGNORE_CASE)
-        private val htmlDirAttrRegex = Regex("\\bdir\\s*=\\s*(?:\"(rtl|ltr|auto)\"|'(rtl|ltr|auto)'|(rtl|ltr|auto))", RegexOption.IGNORE_CASE)
+        private val htmlDirTrailingCloseRegex = Regex("<\\s*/\\s*(div|p|section|article|blockquote)\\s*>\\s*$", RegexOption.IGNORE_CASE)
 
-        private fun parseDirAttr(attrs: String): Pair<Boolean, LayoutDirection?> {
-            val match = htmlDirAttrRegex.find(attrs) ?: return false to null
-            val value = (match.groupValues[1].ifEmpty { match.groupValues[2].ifEmpty { match.groupValues[3] } }).lowercase()
-            return when (value) {
-                "rtl" -> true to LayoutDirection.Rtl
-                "ltr" -> true to LayoutDirection.Ltr
-                "auto" -> true to null
-                else -> false to null
+        private data class HtmlOpenTag(
+            val tag: String,
+            val hasDir: Boolean,
+            val direction: LayoutDirection?,
+            val selfClosing: Boolean,
+            val rawTag: String,
+            val rest: String,
+        )
+
+        private fun scanHtmlOpenTag(line: String): HtmlOpenTag? {
+            if (!line.startsWith("<")) return null
+            var i = 1
+            val n = line.length
+            while (i < n && line[i].isWhitespace()) i++
+            val nameStart = i
+            while (i < n && line[i].isLetter()) i++
+            val tag = line.substring(nameStart, i).lowercase()
+            if (tag !in htmlContainerTags) return null
+            if (i < n && line[i] != '>' && line[i] != '/' && !line[i].isWhitespace()) return null
+            var hasDir = false
+            var dir: LayoutDirection? = null
+            while (i < n) {
+                while (i < n && line[i].isWhitespace()) i++
+                if (i >= n) return null
+                if (line[i] == '>') {
+                    return HtmlOpenTag(tag, hasDir, dir, selfClosing = false, rawTag = line.substring(0, i + 1), rest = line.substring(i + 1))
+                }
+                if (line[i] == '/' && i + 1 < n && line[i + 1] == '>') {
+                    return HtmlOpenTag(tag, hasDir, dir, selfClosing = true, rawTag = line.substring(0, i + 2), rest = line.substring(i + 2))
+                }
+                val attrStart = i
+                while (i < n && !line[i].isWhitespace() && line[i] != '=' && line[i] != '>' && line[i] != '/') i++
+                if (i == attrStart) return null
+                val attr = line.substring(attrStart, i).lowercase()
+                while (i < n && line[i].isWhitespace()) i++
+                if (i >= n) return null
+                if (line[i] != '=') continue
+                i++
+                while (i < n && line[i].isWhitespace()) i++
+                if (i >= n) return null
+                val value = if (line[i] == '"' || line[i] == '\'') {
+                    val quote = line[i++]
+                    val valStart = i
+                    while (i < n && line[i] != quote) i++
+                    if (i >= n) return null
+                    val v = line.substring(valStart, i)
+                    i++
+                    v
+                } else {
+                    val valStart = i
+                    while (i < n && !line[i].isWhitespace() && line[i] != '>' && !(line[i] == '/' && i + 1 < n && line[i + 1] == '>')) i++
+                    line.substring(valStart, i)
+                }
+                if (attr == "dir") {
+                    when (value.trim().lowercase()) {
+                        "rtl" -> { hasDir = true; dir = LayoutDirection.Rtl }
+                        "ltr" -> { hasDir = true; dir = LayoutDirection.Ltr }
+                        "auto" -> { hasDir = true; dir = null }
+                    }
+                }
             }
-        }
-
-        private fun htmlDirOpen(trimmed: String): HtmlDirInline? {
-            val match = htmlDirOpenRegex.matchEntire(trimmed) ?: return null
-            val (found, dir) = parseDirAttr(match.groupValues[2])
-            if (!found) return null
-            val tag = match.groupValues[1]
-            val inner = match.groupValues[3].trim()
-            if (inner.contains("</$tag", ignoreCase = true)) return null
-            return HtmlDirInline(tag, dir, inner)
+            return null
         }
 
         private fun htmlDirClose(trimmed: String): String? =
             htmlDirCloseRegex.matchEntire(trimmed)?.groupValues?.get(1)
 
-        private fun htmlDirInline(trimmed: String): HtmlDirInline? {
-            val match = htmlDirInlineRegex.matchEntire(trimmed) ?: return null
-            val (found, dir) = parseDirAttr(match.groupValues[2])
-            return if (found) HtmlDirInline(match.groupValues[1], dir, match.groupValues[3].trim()) else null
+        private fun unwrapSingleDirTag(text: String): Pair<Pair<String, LayoutDirection?>, String>? {
+            val open = scanHtmlOpenTag(text) ?: return null
+            if (!open.hasDir || open.selfClosing) return null
+            val close = htmlDirTrailingCloseRegex.find(open.rest) ?: return null
+            if (!close.groupValues[1].equals(open.tag, ignoreCase = true)) return null
+            return (open.tag to open.direction) to SwiftText.trimWhitespace(open.rest.substring(0, close.range.first))
+        }
+
+        fun stripLeadingBidiMarks(text: String): Pair<String, String> {
+            var i = 0
+            while (i < text.length && (text[i] == '\u200E' || text[i] == '\u200F' || text[i] == '\u061C')) i++
+            return if (i == 0) "" to text else text.substring(0, i) to text.substring(i)
         }
 
         private fun tableAlignments(separator: String, columns: Int): List<TableAlignment> {
@@ -893,6 +999,14 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
 
         private fun isPendingMarker(line: String): Boolean {
             val first = line.firstOrNull() ?: return false
+            if (first == '<' && '>' !in line && line.length <= 40) {
+                val lowered = line.lowercase()
+                val body = if (lowered.startsWith("</")) lowered.substring(2) else lowered.substring(1)
+                val name = body.takeWhile { it.isLetter() }
+                if (body.isEmpty() || htmlContainerTags.any { it.startsWith(name) && (name == body || name == it && body[name.length].isWhitespace()) }) {
+                    return true
+                }
+            }
             if (line.codePointCount(0, line.length) > 10) return false
             if (first in "#`~" || first in "-*_") {
                 return line.all { it == first } && line.length <= (if (first == '#') 6 else 2)

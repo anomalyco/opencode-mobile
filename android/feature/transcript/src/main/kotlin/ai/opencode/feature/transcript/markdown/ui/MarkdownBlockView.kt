@@ -95,6 +95,7 @@ fun MarkdownBlockView(
     arrivals: List<TranscriptTextReveal.Arrival> = emptyList(),
     isGrowingTail: Boolean = false,
     selectionItemID: String? = null,
+    fallbackDirection: LayoutDirection? = null,
 ) {
     val reveal = LocalTranscriptTextReveal.current ?: remember { TranscriptTextReveal() }
     val whole = arrivals.firstOrNull { it.offset == 0 }
@@ -104,20 +105,22 @@ fun MarkdownBlockView(
     // File cards carry their own gap: none shows for a file that isn't there.
     val spaced = if (block.kind is Kind.Files) modifier else modifier.padding(top = gap)
     Column(spaced.fillMaxWidth().arrivalFade(whole, reveal)) {
-        BlockContent(block.kind, block.direction, grown, isGrowingTail, selection, gap)
+        BlockContent(block.kind, block.direction, fallbackDirection, grown, isGrowingTail, selection, gap)
     }
 }
 
 @Composable
-private fun BlockContent(kind: Kind, explicitDirection: LayoutDirection?, grown: List<TranscriptTextReveal.Arrival>, isGrowingTail: Boolean, selection: TranscriptSelectionLeafKey?, gap: Dp) {
+private fun BlockContent(kind: Kind, explicitDirection: LayoutDirection?, fallbackDirection: LayoutDirection?, grown: List<TranscriptTextReveal.Arrival>, isGrowingTail: Boolean, selection: TranscriptSelectionLeafKey?, gap: Dp) {
     val style = currentMarkdownStyle()
     val colors = style.colors
     val context = LocalTranscriptRowContext.current
     val send = context.send
     val ambient = LocalLayoutDirection.current
+    val listFallback = fallbackDirection ?: ambient
+    val forceRtl = explicitDirection == LayoutDirection.Rtl
     when (kind) {
-        is Kind.NumberedItem -> ListItem(kind, kind.marker, 0, kind.text, explicitDirection ?: remember(kind.text) { kind.text.proseDirection() } ?: ambient, grown, isGrowingTail, selection)
-        is Kind.ListItem -> ListItem(kind, kind.marker, kind.level, kind.text, explicitDirection ?: remember(kind.text) { kind.text.proseDirection() } ?: ambient, grown, isGrowingTail, selection)
+        is Kind.NumberedItem -> ListItem(kind, kind.marker, 0, kind.text, explicitDirection ?: remember(kind.text) { kind.text.proseDirection() } ?: listFallback, forceRtl, grown, isGrowingTail, selection)
+        is Kind.ListItem -> ListItem(kind, kind.marker, kind.level, kind.text, explicitDirection ?: remember(kind.text) { kind.text.proseDirection() } ?: listFallback, forceRtl, grown, isGrowingTail, selection)
         is Kind.Blockquote -> {
             val dir = explicitDirection ?: remember(kind.text) { kind.text.proseDirection() } ?: ambient
             CompositionLocalProvider(LocalLayoutDirection provides dir) {
@@ -134,14 +137,14 @@ private fun BlockContent(kind: Kind, explicitDirection: LayoutDirection?, grown:
                         }
                         .padding(start = TranscriptMetrics.standard, top = TranscriptMetrics.compact, bottom = TranscriptMetrics.compact),
                 ) {
-                    BlockText(kind, kind.text, style.bodyStyle.copy(textDirection = dir.toTextDirection()), colors.secondaryText, grown, isGrowingTail, selection, modifier = Modifier.fillMaxWidth(), tonesBody = false)
+                    BlockText(kind, kind.text, style.bodyStyle.copy(textDirection = dir.toTextDirection()), colors.secondaryText, grown, isGrowingTail, selection, modifier = Modifier.fillMaxWidth(), tonesBody = false, isRtl = forceRtl)
                 }
             }
         }
         is Kind.Paragraph -> {
             val dir = explicitDirection ?: remember(kind.text) { kind.text.proseDirection() } ?: ambient
             CompositionLocalProvider(LocalLayoutDirection provides dir) {
-                BlockText(kind, kind.text, style.bodyStyle.copy(textDirection = dir.toTextDirection()), style.bodyColor, grown, isGrowingTail, selection, modifier = Modifier.fillMaxWidth())
+                BlockText(kind, kind.text, style.bodyStyle.copy(textDirection = dir.toTextDirection()), style.bodyColor, grown, isGrowingTail, selection, modifier = Modifier.fillMaxWidth(), isRtl = forceRtl)
             }
         }
         Kind.Divider ->
@@ -155,7 +158,7 @@ private fun BlockContent(kind: Kind, explicitDirection: LayoutDirection?, grown:
             CompositionLocalProvider(LocalLayoutDirection provides dir) {
                 BlockText(
                     kind, kind.text, style.headingStyle(kind.level).copy(textDirection = dir.toTextDirection()), colors.strongText, grown, isGrowingTail, selection,
-                    headingLevel = kind.level, modifier = Modifier.fillMaxWidth().semantics { heading() },
+                    headingLevel = kind.level, modifier = Modifier.fillMaxWidth().semantics { heading() }, isRtl = forceRtl,
                 )
             }
         }
@@ -206,7 +209,6 @@ private fun BlockContent(kind: Kind, explicitDirection: LayoutDirection?, grown:
         }
         // The diagram drags out as `diagram.png`.
         is Kind.Mermaid -> CompositionLocalProvider(
-            LocalLayoutDirection provides LayoutDirection.Ltr,
             ai.opencode.feature.media.LocalTranscriptImageDragSource provides MermaidImageDragSource,
         ) {
             MermaidDiagramCard(kind.source) { send(TranscriptAction.PreviewImage(it)) }
@@ -231,6 +233,7 @@ private fun BlockText(
     secondary: Boolean = false,
     headingLevel: Int? = null,
     tonesBody: Boolean = true,
+    isRtl: Boolean = false,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
 ) {
     val style = currentMarkdownStyle()
@@ -253,13 +256,14 @@ private fun BlockText(
         tonesBody = tonesBody,
         linkStyle = linkStyle,
         isGrowing = isGrowingTail,
+        isRtl = isRtl,
     )
     val shownInline = checkedFileLinks(inline)
     val presented = remember(shownInline, options, sessionLinks.targets, style.colors, density, siteIcon, linkRevision) {
         MarkdownPresentation.present(shownInline, options, style, sessionLinks.targets, density, listener, siteIcon)
     }
-    QuoteSelectionContainer(kind, inReply = selection != null, modifier) {
-        ArrivingText(presented, presented.mapArrivals(grown), textStyle, tint, modifier = Modifier.fillMaxWidth(), selectionKey = selection, onTextLayout = onTextLayout)
+    QuoteSelectionContainer(kind, inReply = selection != null, modifier, presented) {
+        ArrivingText(presented, presented.mapArrivals(grown), textStyle, tint, fillWidth = true, selectionKey = selection, onTextLayout = onTextLayout)
     }
     ReportsSessionLinks(presented.sessionIDs)
     val fetchable = presented.fetchableLinks
@@ -325,6 +329,7 @@ private fun ListItem(
     level: Int,
     text: InlineText,
     direction: LayoutDirection,
+    isRtl: Boolean,
     grown: List<TranscriptTextReveal.Arrival>,
     isGrowingTail: Boolean,
     selection: TranscriptSelectionLeafKey?,
@@ -364,6 +369,7 @@ private fun ListItem(
                     kind, text, bodyStyle, if (done) colors.secondaryText else style.bodyColor, grown, isGrowingTail, selection,
                     modifier = Modifier.fillMaxWidth(),
                     secondary = done,
+                    isRtl = isRtl,
                     onTextLayout = { bodyBaseline.intValue = it.firstBaseline.roundToInt() },
                 )
             }

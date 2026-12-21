@@ -383,7 +383,7 @@ fun ComposerFoldLayout(
         val height = (upper - lower).roundToInt().coerceAtLeast(0)
         layout(width, height) {
             placeables.forEachIndexed { index, placeable ->
-                placeable.place(0, (result.frames[index] + reaches[index] - lower).roundToInt())
+                placeable.placeRelative(0, (result.frames[index] + reaches[index] - lower).roundToInt())
             }
         }
     }
