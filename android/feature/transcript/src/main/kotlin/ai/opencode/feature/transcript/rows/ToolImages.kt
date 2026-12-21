@@ -44,7 +44,6 @@ fun ToolImageMosaic(images: List<OpenCodeImageAttachment>, modifier: Modifier = 
     // Several images decode as smaller tiles, so a long run of screenshots fits the cache.
     val mosaic = images.size > 1
     val visible = images.take(ToolImageMosaic.visibleCount(images.size))
-    val hiddenCount = images.size - visible.size
     val decoded by produceState(visible.map { CachedImage.cachedThumbnail(it.id, it.mediaHash, mosaic) }, images) {
         value = withContext(Dispatchers.Default) { visible.map { MediaReferenceResolver.thumbnail(it, mosaic) } }
     }
@@ -57,7 +56,6 @@ fun ToolImageMosaic(images: List<OpenCodeImageAttachment>, modifier: Modifier = 
                 ToolImageMosaicTile(
                     attachment, decoded.getOrNull(index), index, images.size, onPreview,
                     mosaic = mosaic,
-                    hiddenCount = if (isLast) hiddenCount else 0,
                     // The badged tile stands in for the hidden images when the viewer closes on one.
                     mediaIDs = if (isLast) images.drop(index).map { it.id } else listOf(attachment.id),
                     onLoad = { size ->

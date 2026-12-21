@@ -164,6 +164,9 @@ internal fun UserImageAttachmentTile(
 
 /** iOS `ToolImageMosaicTile`'s statics. */
 object ToolImageMosaicTile {
+    fun previewID(mediaIDs: List<String>, failed: Boolean): String? =
+        if (failed) mediaIDs.getOrNull(1) else mediaIDs.first()
+
     /**
      * The load task's identity. It includes whether the image is shown, so the task runs again
      * when a memory warning empties the caches under a tile shown warm, not only for a new hash
@@ -176,7 +179,7 @@ object ToolImageMosaicTile {
 /**
  * One tile of the tool image mosaic (iOS `ToolImageMosaicTile`): inline bytes, a `media:<hash>`
  * reference, or an unavailable placeholder. A [mosaic] tile loads the smaller thumbnail, and one
- * with a [hiddenCount] shows +N for the images after it. [onLoad] reports a loaded image's size,
+ * with extra [mediaIDs] shows +N for the images after it. [onLoad] reports a loaded image's size,
  * for the mosaic to lay out its shape.
  */
 @Composable
@@ -187,7 +190,6 @@ internal fun ToolImageMosaicTile(
     total: Int,
     onPreview: (String) -> Unit,
     mosaic: Boolean = false,
-    hiddenCount: Int = 0,
     mediaIDs: List<String> = listOf(attachment.id),
     onLoad: (IntSize) -> Unit = {},
 ) {
@@ -203,12 +205,15 @@ internal fun ToolImageMosaicTile(
     // Keeps a white image's edge visible on a white transcript.
     val separator = OpenCodeTheme.colors.border.let { it.copy(alpha = it.alpha * 0.6f) }
     val framed = Modifier.fillMaxSize().clip(shape).border(0.5.dp, separator, shape)
+    val failed = isUnavailable || (retryState.isTransientFailure && resolved == null)
+    val previewID = ToolImageMosaicTile.previewID(mediaIDs, failed)
+    val hiddenCount = mediaIDs.size - 1
     when {
-        isUnavailable -> MediaAttachmentUnavailableView(attachment.name, framed)
-        retryState.isTransientFailure && resolved == null ->
+        previewID == null && isUnavailable -> MediaAttachmentUnavailableView(attachment.name, framed)
+        previewID == null ->
             MediaAttachmentUnavailableView(attachment.name, framed, onRetry = { retryState = retryState.retry() }, isTransientFailure = true)
         else -> {
-            val dragData = MediaReferenceResolver.resolvedData(attachment)
+            val dragData = if (hiddenCount > 0) null else MediaReferenceResolver.resolvedData(attachment)
             val openDescription = if (hiddenCount > 0) {
                 pluralStringResource(R.plurals.transcript_tool_image_show_more, hiddenCount, hiddenCount)
             } else {
@@ -223,7 +228,7 @@ internal fun ToolImageMosaicTile(
                     .then(framed)
                     // Behind transparent images, and while one loads.
                     .background(cardFill())
-                    .clickable { onPreview(attachment.id) }
+                    .clickable { onPreview(previewID) }
                     .clearAndSetSemantics {
                         contentDescription = openDescription
                         role = Role.Button
@@ -232,7 +237,7 @@ internal fun ToolImageMosaicTile(
             ) {
                 if (resolved != null) {
                     MediaThumbnail(resolved, mediaIDs, Modifier.fillMaxSize(), fits = true, cornerRadius = radius)
-                } else if (attachment.mediaHash != null) {
+                } else if (!failed && attachment.mediaHash != null) {
                     TileSpinner()
                 }
                 if (hiddenCount > 0) {
@@ -250,6 +255,7 @@ internal fun ToolImageMosaicTile(
                     }
                 }
             }
+            if (failed) return
             LaunchedEffect(ToolImageMosaicTile.loadKey(server, attachment.mediaHash, retryState.attempt, resolved != null)) {
                 if (attachment.mediaHash == null) return@LaunchedEffect
                 // Shown warm: the mosaic keeps the shape for when the caches are emptied.
