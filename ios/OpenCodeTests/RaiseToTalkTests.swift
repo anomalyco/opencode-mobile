@@ -263,6 +263,89 @@ struct RaiseToTalkTests {
     }
   }
 
+  @Test func missingGravityStaysClosedBeforeALiveCall() async {
+    for live in [false, true] {
+      let clock = TestClock()
+      let events = LockIsolated<[EarRoute]>([])
+      let motion = LockIsolated<[Bool]>([])
+      let detector = RaiseToEarDetector(
+        clock: clock,
+        gravity: { nil },
+        onMotion: { on in motion.withValue { $0.append(on) } },
+        onNote: { _ in }
+      )
+      detector.start(
+        onRaise: { events.withValue { $0.append(.raise) }; return live },
+        onNear: { near in events.withValue { $0.append(.near(near)) } },
+        callIsLive: { live }
+      )
+      detector.proximityChanged(near: true)
+      await clock.advance(by: RaiseToEarDetector.dwell)
+      if live {
+        #expect(events.value == [.near(true), .raise])
+        #expect(motion.value == [true])
+      } else {
+        #expect(events.value.isEmpty, "Missing gravity fails closed before a call starts")
+        #expect(!detector.isAtEar)
+        #expect(motion.value == [true, false], "Motion turns off once the dwell finishes without a sample")
+      }
+      detector.stop()
+    }
+  }
+
+  @Test func delayedGravitySampleArrivingMidDwell() async {
+    let ear: RaiseToEarDetector.Gravity = (x: -0.2, y: -0.9, z: -0.3)
+    let flat: RaiseToEarDetector.Gravity = (x: 0.05, y: -0.1, z: -0.99)
+
+    // Delayed valid sample arrives after initial polls: waits out the rest of dwell and raises.
+    do {
+      let clock = TestClock()
+      let events = LockIsolated<[EarRoute]>([])
+      let gravity = LockIsolated<RaiseToEarDetector.Gravity?>(nil)
+      let detector = RaiseToEarDetector(clock: clock, gravity: { gravity.value }, onNote: { _ in })
+      detector.start(
+        onRaise: { events.withValue { $0.append(.raise) }; return true },
+        onNear: { near in events.withValue { $0.append(.near(near)) } }
+      )
+      detector.proximityChanged(near: true)
+      await clock.advance(by: .milliseconds(250))
+      #expect(events.value.isEmpty)
+      gravity.setValue(ear)
+      await clock.advance(by: RaiseToEarDetector.dwell - .milliseconds(251))
+      #expect(events.value.isEmpty)
+      await clock.advance(by: .milliseconds(1))
+      #expect(events.value == [.near(true), .raise])
+      detector.stop()
+    }
+
+    // Delayed failing posture aborts early once received, even if raised upright before dwell ends.
+    do {
+      let clock = TestClock()
+      let events = LockIsolated<[EarRoute]>([])
+      let motion = LockIsolated<[Bool]>([])
+      let gravity = LockIsolated<RaiseToEarDetector.Gravity?>(nil)
+      let detector = RaiseToEarDetector(
+        clock: clock,
+        gravity: { gravity.value },
+        onMotion: { on in motion.withValue { $0.append(on) } },
+        onNote: { _ in }
+      )
+      detector.start(
+        onRaise: { events.withValue { $0.append(.raise) }; return true },
+        onNear: { near in events.withValue { $0.append(.near(near)) } }
+      )
+      detector.proximityChanged(near: true)
+      await clock.advance(by: .milliseconds(150))
+      gravity.setValue(flat)
+      await clock.advance(by: .milliseconds(100))
+      #expect(motion.value == [true, false], "Failing first sample cancels early and stops motion")
+      gravity.setValue(ear)
+      await clock.advance(by: RaiseToEarDetector.dwell)
+      #expect(events.value.isEmpty)
+      detector.stop()
+    }
+  }
+
   @Test func aBriefCoverIsNoRaise() async {
     // A finger crossing the sensor for 400 ms (over the old 350 ms dwell).
     let (detector, events, clock) = listen(heldUp: true)

@@ -15,6 +15,7 @@ nonisolated enum AgentFileError: Error, Equatable, Sendable {
   case unreadable
   case notFound
   case unauthorized
+  case exceededLimit(bytes: Int64?)
   case server(Int)
   case network(String)
 
@@ -24,6 +25,7 @@ nonisolated enum AgentFileError: Error, Equatable, Sendable {
   var title: String {
     switch self {
     case .notFound: "File Not Found"
+    case .exceededLimit: "File Too Large"
     default: "Couldn’t Open File"
     }
   }
@@ -33,6 +35,12 @@ nonisolated enum AgentFileError: Error, Equatable, Sendable {
     case .unreadable: "This path can’t be read from the server."
     case .notFound: "It may have been moved or deleted."
     case .unauthorized: "The server didn’t accept this device’s password."
+    case let .exceededLimit(bytes):
+      if let bytes, bytes > 0 {
+        "This file is \(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)) and exceeds the automatic download limit."
+      } else {
+        "This file exceeds the automatic download limit."
+      }
     case let .server(status): "The server couldn’t read it (HTTP \(status)). It may be a folder."
     case let .network(message): message
     }
@@ -98,6 +106,19 @@ nonisolated enum AgentFileLoader {
   static let maxHighlightedBytes = 2 * 1024 * 1024
   /// Text above this opens in Quick Look rather than the lazy text viewer.
   static let maxTextBytes = 16 * 1024 * 1024
+  /// Disk cache cap across downloaded agent files and `.validators` sidecars.
+  static let maxDiskBytes: Int64 = 512 * 1024 * 1024
+
+  private struct CacheState {
+    var protectedFolders: [String: Int] = [:]
+  }
+
+  private static let cacheWriteLock = Mutex(CacheState())
+
+  static var cacheDirectory: URL {
+    FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+      .appending(path: "AgentFiles", directoryHint: .isDirectory)
+  }
 
   static func authorizedRequest(_ request: URLRequest, server: OpenCodeServer?) -> URLRequest {
     var request = request
@@ -159,10 +180,113 @@ nonisolated enum AgentFileLoader {
   static func cacheURL(server: OpenCodeServer, absolutePath: String, name: String) -> URL {
     let digest = SHA256.hash(data: Data("\(server.persistenceID)|\(absolutePath)".utf8))
     let key = digest.prefix(12).map { String(format: "%02x", $0) }.joined()
-    let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-    return base.appending(path: "AgentFiles", directoryHint: .isDirectory)
+    return cacheDirectory
       .appending(path: key, directoryHint: .isDirectory)
       .appending(path: AttachmentFileType.sanitizedName(name), directoryHint: .notDirectory)
+  }
+
+  /// Canonicalizes a path even when its trailing folder does not exist yet so
+  /// `/var/...` and `/private/var/...` share the same protection key.
+  private static func folderKey(_ url: URL) -> String {
+    var current = url.standardizedFileURL
+    var tail: [String] = []
+    let fm = FileManager.default
+    while !fm.fileExists(atPath: current.path) {
+      let parent = current.deletingLastPathComponent()
+      guard parent.path != current.path else { break }
+      tail.append(current.lastPathComponent)
+      current = parent
+    }
+    var resolved = current.resolvingSymlinksInPath()
+    for component in tail.reversed() {
+      resolved.append(path: component)
+    }
+    return resolved.standardizedFileURL.path
+  }
+
+  private static func acquireFolderProtection(_ folder: URL) -> String {
+    let key = folderKey(folder)
+    cacheWriteLock.withLock { $0.protectedFolders[key, default: 0] += 1 }
+    return key
+  }
+
+  private static func releaseFolderProtection(_ key: String) {
+    cacheWriteLock.withLock { state in
+      guard let count = state.protectedFolders[key] else { return }
+      if count <= 1 {
+        state.protectedFolders.removeValue(forKey: key)
+      } else {
+        state.protectedFolders[key] = count - 1
+      }
+    }
+  }
+
+  /// Removes the oldest `<key>` subdirectories (by newest member access or modification
+  /// date) until regular-file bytes across `directory` are at most `limit`, skipping
+  /// `keptFolder` and any currently protected in-flight folders. Returns the bytes left.
+  @discardableResult
+  static func trim(_ directory: URL = cacheDirectory, to limit: Int64 = maxDiskBytes, keeping keptFolder: String? = nil) -> Int64 {
+    cacheWriteLock.withLock { state in
+      trimLocked(directory, above: limit, to: limit, keeping: keptFolder, protectedFolders: state.protectedFolders)
+    }
+  }
+
+  @discardableResult
+  static func trimIfNeeded(
+    _ directory: URL = cacheDirectory,
+    above trigger: Int64 = maxDiskBytes,
+    to target: Int64 = maxDiskBytes / 4 * 3,
+    keeping keptFolder: String? = nil
+  ) -> Int64 {
+    cacheWriteLock.withLock { state in
+      trimLocked(directory, above: trigger, to: target, keeping: keptFolder, protectedFolders: state.protectedFolders)
+    }
+  }
+
+  private static func trimLocked(
+    _ directory: URL,
+    above trigger: Int64,
+    to target: Int64,
+    keeping keptFolder: String?,
+    protectedFolders: [String: Int]
+  ) -> Int64 {
+    let folderKeys: Set<URLResourceKey> = [.isDirectoryKey]
+    let fileKeys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey, .contentAccessDateKey, .contentModificationDateKey]
+    let fm = FileManager.default
+    let entries = (try? fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(folderKeys))) ?? []
+    var folders: [(url: URL, bytes: Int64, used: Date)] = []
+    for entry in entries {
+      guard (try? entry.resourceValues(forKeys: folderKeys))?.isDirectory == true else { continue }
+      let members = (try? fm.contentsOfDirectory(at: entry, includingPropertiesForKeys: Array(fileKeys))) ?? []
+      var bytes: Int64 = 0
+      var newest: Date = .distantPast
+      for member in members {
+        guard let values = try? member.resourceValues(forKeys: fileKeys), values.isRegularFile == true else { continue }
+        bytes += Int64(values.fileSize ?? 0)
+        if let date = values.contentAccessDate ?? values.contentModificationDate, date > newest {
+          newest = date
+        }
+      }
+      folders.append((entry, bytes, newest))
+    }
+    let initialTotal = folders.reduce(Int64(0)) { $0 + $1.bytes }
+    guard initialTotal > trigger else { return initialTotal }
+    var total = initialTotal
+    for folder in folders.sorted(by: { $0.used < $1.used }) where total > target {
+      guard folder.url.lastPathComponent != keptFolder,
+            (protectedFolders[folderKey(folder.url)] ?? 0) == 0
+      else { continue }
+      do {
+        try fm.removeItem(at: folder.url)
+        total -= folder.bytes
+      } catch {
+        AppLog.network.error("Agent files: couldn’t trim cache folder (\((error as NSError).code))")
+      }
+    }
+    if total < initialTotal {
+      AppLog.network.info("Agent files: trimmed disk cache to \(total) bytes")
+    }
+    return total
   }
 
   /// Downloads `request` to `destination`, reporting `(received, expected)`.
@@ -171,55 +295,121 @@ nonisolated enum AgentFileLoader {
     _ request: URLRequest,
     to destination: URL,
     server: OpenCodeServer? = nil,
+    maxBytes: Int64? = nil,
     contact: ServerContact = .shared,
-    transfer: @Sendable (URLRequest, @escaping @Sendable (Int64, Int64?) -> Void) async throws -> (URL, URLResponse) = { request, progress in
-      try await DownloadProgressDelegate.download(request, progress: progress)
-    },
+    transfer: (@Sendable (URLRequest, @escaping @Sendable (Int64, Int64?) -> Void) async throws -> (URL, URLResponse))? = nil,
     progress: @escaping @Sendable (Int64, Int64?) -> Void
   ) async throws -> URL {
+    let folder = destination.deletingLastPathComponent()
     let sidecar = destination.appendingPathExtension("validators")
-    var request = authorizedRequest(request, server: server)
-    if FileManager.default.fileExists(atPath: destination.path),
-       let data = try? Data(contentsOf: sidecar),
-       let validators = try? JSONDecoder().decode(Validators.self, from: data) {
-      if let tag = validators.entityTag { request.setValue(tag, forHTTPHeaderField: "If-None-Match") }
-      if let date = validators.lastModified { request.setValue(date, forHTTPHeaderField: "If-Modified-Since") }
-    }
-    let temporary: URL
-    let response: URLResponse
-    do {
-      (temporary, response) = try await NetworkRetry.$policy.withValue(.once) {
-        try await transfer(request, progress)
+    let baseRequest = authorizedRequest(request, server: server)
+    let protectedKey = acquireFolderProtection(folder)
+    defer { releaseFolderProtection(protectedKey) }
+
+    for attempt in 0..<2 {
+      var attemptRequest = baseRequest
+      if attempt == 0 {
+        let validators: Validators? = cacheWriteLock.withLock { _ -> Validators? in
+          guard FileManager.default.fileExists(atPath: destination.path),
+                let data = try? Data(contentsOf: sidecar)
+          else { return nil }
+          return try? JSONDecoder().decode(Validators.self, from: data)
+        }
+        if let tag = validators?.entityTag { attemptRequest.setValue(tag, forHTTPHeaderField: "If-None-Match") }
+        if let date = validators?.lastModified { attemptRequest.setValue(date, forHTTPHeaderField: "If-Modified-Since") }
+      } else {
+        attemptRequest.setValue(nil, forHTTPHeaderField: "If-None-Match")
+        attemptRequest.setValue(nil, forHTTPHeaderField: "If-Modified-Since")
       }
-    } catch {
-      if Task.isCancelled && (error is CancellationError || (error as? URLError)?.code == .cancelled) { throw CancellationError() }
-      AppLog.network.error("File download failed: \(OpenCodeClient.logDescription(error))")
-      throw AgentFileError.network(AgentFileError.downloadFailedMessage)
-    }
-    // Moved into the cache on success; removed on every other path.
-    defer { try? FileManager.default.removeItem(at: temporary) }
-    guard let http = response as? HTTPURLResponse else { throw AgentFileError.network("The server sent an unexpected response.") }
-    if http.statusCode == 304, FileManager.default.fileExists(atPath: destination.path) {
-      noteContact(contact, server: server, requestURL: request.url, responseURL: http.url)
+      let sentValidators = attemptRequest.value(forHTTPHeaderField: "If-None-Match") != nil
+        || attemptRequest.value(forHTTPHeaderField: "If-Modified-Since") != nil
+      let requestForAttempt = attemptRequest
+      let temporary: URL
+      let response: URLResponse
+      do {
+        (temporary, response) = try await NetworkRetry.$policy.withValue(.once) {
+          if let transfer {
+            return try await transfer(requestForAttempt, progress)
+          }
+          return try await DownloadProgressDelegate.download(requestForAttempt, maxBytes: maxBytes, progress: progress)
+        }
+      } catch let error as AgentFileError {
+        throw error
+      } catch let error as URLError where error.code == .dataLengthExceedsMaximum {
+        let bytes = (error.userInfo[DownloadProgressDelegate.exceededBytesUserInfoKey] as? NSNumber)?.int64Value
+        AppLog.network.notice("File download exceeded limit: bytes=\(bytes ?? -1) max=\(maxBytes ?? -1)")
+        throw AgentFileError.exceededLimit(bytes: bytes)
+      } catch {
+        if Task.isCancelled && (error is CancellationError || (error as? URLError)?.code == .cancelled) { throw CancellationError() }
+        AppLog.network.error("File download failed: \(OpenCodeClient.logDescription(error))")
+        throw AgentFileError.network(AgentFileError.downloadFailedMessage)
+      }
+      // Moved into the cache on success; removed on every other path.
+      defer { try? FileManager.default.removeItem(at: temporary) }
+      guard let http = response as? HTTPURLResponse else { throw AgentFileError.network("The server sent an unexpected response.") }
+      if http.statusCode == 304 {
+        let reused = cacheWriteLock.withLock { _ -> Bool in
+          guard FileManager.default.fileExists(atPath: destination.path) else { return false }
+          var refreshed = destination
+          var values = URLResourceValues()
+          values.contentAccessDate = Date()
+          do {
+            try refreshed.setResourceValues(values)
+          } catch {
+            AppLog.network.error("Agent files: couldn’t update access date (\((error as NSError).code))")
+          }
+          return true
+        }
+        if reused {
+          noteContact(contact, server: server, requestURL: requestForAttempt.url, responseURL: http.url)
+          return destination
+        }
+        if attempt == 0 && sentValidators {
+          AppLog.network.notice("File download got 304 after cached copy disappeared; retrying unconditionally")
+          continue
+        }
+        AppLog.network.notice("File download got 304 without a cached copy")
+        throw AgentFileError.server(304)
+      }
+      if let error = AgentFileError.from(status: http.statusCode) {
+        AppLog.network.notice("File download failed: status=\(http.statusCode)")
+        throw error
+      }
+      if let maxBytes,
+         let fileSize = (try? temporary.resourceValues(forKeys: [.fileSizeKey]))?.fileSize,
+         Int64(fileSize) > maxBytes {
+        AppLog.network.notice("File download exceeded limit: bytes=\(fileSize) max=\(maxBytes)")
+        throw AgentFileError.exceededLimit(bytes: Int64(fileSize))
+      }
+      noteContact(contact, server: server, requestURL: requestForAttempt.url, responseURL: http.url)
+      let probe = AgentFileProbe(response: http)
+      let validators = Validators(entityTag: probe.entityTag, lastModified: probe.lastModified)
+      try cacheWriteLock.withLock { _ in
+        let fm = FileManager.default
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        if fm.fileExists(atPath: destination.path) {
+          _ = try fm.replaceItemAt(destination, withItemAt: temporary, backupItemName: nil, options: [])
+        } else {
+          try fm.moveItem(at: temporary, to: destination)
+        }
+        if validators.entityTag != nil || validators.lastModified != nil, let data = try? JSONEncoder().encode(validators) {
+          try? data.write(to: sidecar, options: .atomic)
+        } else {
+          try? fm.removeItem(at: sidecar)
+        }
+      }
+      let cacheRoot = cacheDirectory
+      if protectedKey.hasPrefix(folderKey(cacheRoot) + "/") {
+        let keptFolder = folder.lastPathComponent
+        let trimProtection = acquireFolderProtection(folder)
+        Task.detached(priority: .background) {
+          defer { Self.releaseFolderProtection(trimProtection) }
+          Self.trimIfNeeded(cacheRoot, above: Self.maxDiskBytes, to: Self.maxDiskBytes / 4 * 3, keeping: keptFolder)
+        }
+      }
       return destination
     }
-    if let error = AgentFileError.from(status: http.statusCode) {
-      AppLog.network.notice("File download failed: status=\(http.statusCode)")
-      throw error
-    }
-    noteContact(contact, server: server, requestURL: request.url, responseURL: http.url)
-    let folder = destination.deletingLastPathComponent()
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    try? FileManager.default.removeItem(at: destination)
-    try FileManager.default.moveItem(at: temporary, to: destination)
-    let probe = AgentFileProbe(response: http)
-    let validators = Validators(entityTag: probe.entityTag, lastModified: probe.lastModified)
-    if validators.entityTag != nil || validators.lastModified != nil, let data = try? JSONEncoder().encode(validators) {
-      try? data.write(to: sidecar)
-    } else {
-      try? FileManager.default.removeItem(at: sidecar)
-    }
-    return destination
+    throw AgentFileError.server(304)
   }
 
   /// UTF-8 text for the viewer, or nil for binary or oversized files.
@@ -236,19 +426,24 @@ nonisolated enum AgentFileLoader {
 /// One download on its own session: the async `download(for:delegate:)`
 /// doesn't deliver write progress to a task delegate, a session delegate does.
 nonisolated final class DownloadProgressDelegate: NSObject, URLSessionDownloadDelegate, Sendable {
+  static let exceededBytesUserInfoKey = "AgentFileExceededBytes"
+
+  private let maxBytes: Int64?
   private let report: @Sendable (Int64, Int64?) -> Void
   private let lastReported = Mutex<Int64>(-1)
   private let continuation = Mutex<CheckedContinuation<(URL, URLResponse), Error>?>(nil)
 
-  init(report: @escaping @Sendable (Int64, Int64?) -> Void) {
+  init(maxBytes: Int64? = nil, report: @escaping @Sendable (Int64, Int64?) -> Void) {
+    self.maxBytes = maxBytes
     self.report = report
   }
 
   static func download(
     _ request: URLRequest,
+    maxBytes: Int64? = nil,
     progress: @escaping @Sendable (Int64, Int64?) -> Void
   ) async throws -> (URL, URLResponse) {
-    let delegate = DownloadProgressDelegate(report: progress)
+    let delegate = DownloadProgressDelegate(maxBytes: maxBytes, report: progress)
     let session = URLSession(configuration: .default, delegate: delegate, delegateQueue: nil)
     defer { session.finishTasksAndInvalidate() }
     let task = session.downloadTask(with: request)
@@ -264,6 +459,11 @@ nonisolated final class DownloadProgressDelegate: NSObject, URLSessionDownloadDe
     } onCancel: {
       task.cancel()
     }
+  }
+
+  private static func exceededLimitError(bytes: Int64?) -> URLError {
+    let userInfo: [String: Any] = bytes.map { [exceededBytesUserInfoKey: NSNumber(value: $0)] } ?? [:]
+    return URLError(.dataLengthExceedsMaximum, userInfo: userInfo)
   }
 
   private func resume(with result: Result<(URL, URLResponse), Error>) {
@@ -285,6 +485,12 @@ nonisolated final class DownloadProgressDelegate: NSObject, URLSessionDownloadDe
     totalBytesWritten: Int64,
     totalBytesExpectedToWrite: Int64
   ) {
+    if let maxBytes, totalBytesExpectedToWrite > maxBytes || totalBytesWritten > maxBytes {
+      let knownBytes = totalBytesExpectedToWrite > maxBytes ? totalBytesExpectedToWrite : nil
+      resume(with: .failure(Self.exceededLimitError(bytes: knownBytes)))
+      downloadTask.cancel()
+      return
+    }
     let expected = totalBytesExpectedToWrite > 0 ? totalBytesExpectedToWrite : nil
     let step = max((expected ?? 0) / 200, 128 * 1024)
     let shouldReport = lastReported.withLock { last in
@@ -299,6 +505,12 @@ nonisolated final class DownloadProgressDelegate: NSObject, URLSessionDownloadDe
   func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
     guard let response = downloadTask.response else {
       resume(with: .failure(URLError(.badServerResponse)))
+      return
+    }
+    if let maxBytes,
+       let fileSize = (try? location.resourceValues(forKeys: [.fileSizeKey]))?.fileSize,
+       Int64(fileSize) > maxBytes {
+      resume(with: .failure(Self.exceededLimitError(bytes: Int64(fileSize))))
       return
     }
     let kept = FileManager.default.temporaryDirectory.appending(path: "agent-file-\(UUID().uuidString)")

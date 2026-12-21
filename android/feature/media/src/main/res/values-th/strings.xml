@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">แสดงตัวอย่าง</string>
     <string name="media_file_show_source_description">แสดงต้นฉบับ</string>
+    <string name="media_file_markdown_too_large">กำลังแสดงต้นฉบับ — ไฟล์นี้ใหญ่หรือซับซ้อนเกินกว่าจะแสดงตัวอย่างได้</string>
     <string name="media_file_unwrap_lines_description">ไม่ตัดบรรทัด</string>
     <string name="media_file_wrap_lines_description">ตัดบรรทัด</string>
     <string name="media_file_start_pip_description">เริ่มแสดงภาพซ้อนภาพ</string>

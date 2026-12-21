@@ -97,6 +97,10 @@
     <string name="transcript_attached_image_open_numbered_description">Хавсаргасан %2$d зургийн %1$d-р зургийг нээх</string>
     <string name="transcript_attached_image">Хавсаргасан зураг</string>
     <string name="transcript_tool_image_open_numbered_description">Хэрэгслийн %2$d зургийн %1$d-р зургийг нээх</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="one">Нэмж %1$d зураг харуулах</item>
+        <item quantity="other">Нэмж %1$d зураг харуулах</item>
+    </plurals>
     <string name="transcript_media_unavailable">Медиа ашиглах боломжгүй</string>
     <string name="transcript_attached_file_description">Хавсаргасан файл %1$s</string>
 
@@ -142,6 +146,62 @@
     <plurals name="transcript_tool_group_used">
         <item quantity="one">%1$d хэрэгсэл ашигласан</item>
         <item quantity="other">%1$d хэрэгсэл ашигласан</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Скрипт</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Дуудсан</string>
+    <string name="transcript_tool_view_script">Скриптийг харах</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d дуудлага</item>
+        <item quantity="other">%1$d дуудлага</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Зассан</string>
+    <string name="transcript_activity_ran">Ажиллуулсан</string>
+    <string name="transcript_activity_used">Ашигласан</string>
+    <string name="transcript_activity_explored">Судалсан</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d файл</item>
+        <item quantity="other">%1$d файл</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d уншилт</item>
+        <item quantity="other">%1$d уншилт</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d хайлт</item>
+        <item quantity="other">%1$d хайлт</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d вэб хайлт</item>
+        <item quantity="other">%1$d вэб хайлт</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d хуудас</item>
+        <item quantity="other">%1$d хуудас</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d ур чадвар</item>
+        <item quantity="other">%1$d ур чадвар</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d тушаал</item>
+        <item quantity="other">%1$d тушаал</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">загварын %1$d дуудлага</item>
+        <item quantity="other">загварын %1$d дуудлага</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d дэд агент</item>
+        <item quantity="other">%1$d дэд агент</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d зассан файл</item>
+        <item quantity="other">%1$d зассан файл</item>
     </plurals>
 
     <!-- Question rows -->

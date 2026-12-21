@@ -139,12 +139,16 @@ struct BrowserPage: View {
     Button(action: close) {
       Image(systemName: "chevron.backward")
         .font(.body.weight(.semibold))
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .foregroundStyle(.primary)
         .openCodeGlassCircle(BrowserMetrics.controlSize)
     }
     .buttonStyle(.plain)
     .keyboardShortcut("[", modifiers: .command)
     .accessibilityLabel("Back to Session")
+    .accessibilityShowsLargeContentViewer {
+      Label("Back to Session", systemImage: "chevron.backward")
+    }
     .accessibilityIdentifier("browser-pop")
   }
 
@@ -164,11 +168,15 @@ struct BrowserPage: View {
           ShareLink(item: url) {
             Image(systemName: "square.and.arrow.up")
               .font(.body.weight(.medium))
+              .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
               .frame(width: BrowserMetrics.controlSize, height: BrowserMetrics.controlSize)
               .contentShape(.rect)
           }
           .tint(.primary)
           .accessibilityLabel("Share")
+          .accessibilityShowsLargeContentViewer {
+            Label("Share", systemImage: "square.and.arrow.up")
+          }
           .accessibilityIdentifier("browser-share")
           barButton("safari", label: "Open in Safari", identifier: "browser-safari", enabled: true) {
             store.send(.safariTapped)
@@ -176,21 +184,29 @@ struct BrowserPage: View {
         }
       }
       .padding(.horizontal, 4)
-      .frame(height: BrowserMetrics.barHeight)
+      .padding(.vertical, 2)
+      .frame(minHeight: BrowserMetrics.barHeight)
+      .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
       .openCodeGlass(in: .capsule)
       let isAsking = page?.isAsking == true
+      let askLabel = isAsking ? "Cancel" : "Ask About This Page"
+      let askSymbol = isAsking ? "xmark" : "text.bubble"
       Button {
         guard store.isOpen else { return }
         store.send(store.isAsking ? .askDismissed : .askTapped)
       } label: {
-        Image(systemName: isAsking ? "xmark" : "text.bubble")
+        Image(systemName: askSymbol)
           .font(.body.weight(.semibold))
+          .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
           .foregroundStyle(.primary)
           .contentTransition(.symbolEffect(.replace))
           .openCodeGlassCircle(BrowserMetrics.barHeight)
       }
       .buttonStyle(.plain)
-      .accessibilityLabel(isAsking ? "Cancel" : "Ask About This Page")
+      .accessibilityLabel(askLabel)
+      .accessibilityShowsLargeContentViewer {
+        Label(askLabel, systemImage: askSymbol)
+      }
       .accessibilityIdentifier("browser-ask")
     }
   }
@@ -201,6 +217,7 @@ struct BrowserPage: View {
     Button(action: action) {
       Image(systemName: systemImage)
         .font(.body.weight(.medium))
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .foregroundStyle(enabled ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
         .frame(width: BrowserMetrics.controlSize, height: BrowserMetrics.controlSize)
         .contentShape(.rect)
@@ -208,6 +225,9 @@ struct BrowserPage: View {
     .buttonStyle(.plain)
     .disabled(!enabled)
     .accessibilityLabel(label)
+    .accessibilityShowsLargeContentViewer {
+      Label(label, systemImage: systemImage)
+    }
     .accessibilityIdentifier(identifier)
   }
 
@@ -240,6 +260,16 @@ struct BrowserPage: View {
     .accessibilityLabel(page?.displayTitle ?? "")
     .accessibilityValue(page?.url.absoluteString ?? "")
     .accessibilityHint("Scrolls to the top of the page")
+    .accessibilityShowsLargeContentViewer {
+      VStack {
+        if let title = page?.displayTitle.nonEmpty {
+          Text(title)
+        }
+        if let host = page?.host.nonEmpty, host != page?.displayTitle {
+          Text(host)
+        }
+      }
+    }
     .accessibilityAddTraits(.isButton)
     .accessibilityIdentifier("browser-address")
   }

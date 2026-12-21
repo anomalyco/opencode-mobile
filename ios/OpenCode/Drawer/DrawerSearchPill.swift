@@ -28,7 +28,7 @@ struct DrawerSearchPill: View {
   /// and separates from the search capsule during the morph.
   private static let glassSpacing: CGFloat = 12
 
-  @Dependency(\.haptics) private var haptics
+  @State private var cancelHapticCount = 0
   @Namespace private var glassNamespace
   @FocusState private var isFocused: Bool
   let state: DrawerSearchState
@@ -85,6 +85,7 @@ struct DrawerSearchPill: View {
       guard !Task.isCancelled, state.isSearching, !isFocused else { return }
       focusSearch()
     }
+    .haptic(.cancel, trigger: cancelHapticCount)
   }
 
   private static func nextRunLoopTurn() async {
@@ -114,7 +115,7 @@ struct DrawerSearchPill: View {
 
   private func end(playHaptic: Bool) {
     if playHaptic {
-      haptics.play(.cancel)
+      cancelHapticCount &+= 1
     }
     isFocused = false
     state.isFocused = false

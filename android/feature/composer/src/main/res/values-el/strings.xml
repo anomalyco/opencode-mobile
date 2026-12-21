@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Αναδίπλωση γραμμών</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Δεν θα ζητηθεί ξανά άδεια για</string>
     <string name="composer_request_always_allow">Να επιτρέπεται πάντα</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">Απόκρυψη λεπτομερειών</string>
     <string name="composer_request_summary_show_command_action">Εμφάνιση ολόκληρης της εντολής</string>
     <string name="composer_request_summary_show_details_action">Εμφάνιση όλων των λεπτομερειών</string>
-    <string name="composer_request_show_scope_action">Εμφάνιση όσων δεν θα ζητήσουν ξανά άδεια</string>
     <string name="composer_request_allow_once">Να επιτρέπεται μία φορά</string>
     <string name="composer_request_sending_description">Αποστολή</string>
 

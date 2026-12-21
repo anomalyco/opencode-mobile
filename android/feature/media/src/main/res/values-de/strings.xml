@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Vorschau anzeigen</string>
     <string name="media_file_show_source_description">Quelltext anzeigen</string>
+    <string name="media_file_markdown_too_large">Quelltext wird angezeigt – diese Datei ist für die Vorschau zu groß oder zu komplex</string>
     <string name="media_file_unwrap_lines_description">Zeilen nicht umbrechen</string>
     <string name="media_file_wrap_lines_description">Zeilen umbrechen</string>
     <string name="media_file_start_pip_description">Bild-in-Bild starten</string>

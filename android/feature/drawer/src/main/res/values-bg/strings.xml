@@ -22,6 +22,12 @@
     <string name="drawer_new_session">Нова сесия</string>
     <string name="drawer_start_voice_call_description">Започване на гласово обаждане</string>
 
+    <!-- Keyboard shortcuts -->
+    <string name="drawer_shortcuts_title">Сесии</string>
+    <string name="drawer_shortcut_search">Търсене на сесии</string>
+    <string name="drawer_shortcut_previous">Предишна сесия</string>
+    <string name="drawer_shortcut_next">Следваща сесия</string>
+
     <!-- Archived page -->
     <string name="drawer_archived">Архивирани</string>
     <string name="drawer_archived_search_placeholder">Търсене в архива</string>
@@ -38,7 +44,6 @@
     <string name="drawer_mark_as_unread">Маркиране като непрочетено</string>
     <string name="drawer_mute">Заглушаване</string>
     <string name="drawer_unmute">Отмяна на заглушаването</string>
-    <string name="drawer_hide">Скриване</string>
     <string name="drawer_unhide">Показване</string>
     <string name="drawer_move_up">Преместване нагоре</string>
     <string name="drawer_move_down">Преместване надолу</string>

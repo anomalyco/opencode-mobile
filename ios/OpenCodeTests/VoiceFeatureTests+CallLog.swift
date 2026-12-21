@@ -595,6 +595,27 @@ extension VoiceFeatureTests {
     #expect(redacted.contains("wss://<redacted>@host.example:4096"))
     #expect(redacted.contains("/auth/connect/<redacted>?key=<redacted>"))
 
+    let providerRaw = #"""
+    xai=xai-AbCdEfGh12345678 and xai-StandaloneKey99
+    gemini=AIzaSyA1234567890abcdefghijk
+    api_key="quoted_api_secret" secret: 'quoted_secret_val' api-key=dash_secret
+    {"password": "json_pw_val", "token": "json_tok_val"} authorization: custom_auth_val
+    https://host.example/api?token=url_tok_99&api_key=url_key_99
+    """#
+    let providerRedacted = VoiceCallLog.redactText(providerRaw)
+    for secret in [
+      "AbCdEfGh12345678", "StandaloneKey99", "SyA1234567890abcdefghijk",
+      "quoted_api_secret", "quoted_secret_val", "dash_secret",
+      "json_pw_val", "json_tok_val", "custom_auth_val", "url_tok_99", "url_key_99",
+    ] {
+      #expect(!providerRedacted.contains(secret))
+    }
+    #expect(providerRedacted.contains("xai-<redacted>"))
+    #expect(providerRedacted.contains("AIza<redacted>"))
+    #expect(providerRedacted.contains("api_key=<redacted>"))
+    #expect(providerRedacted.contains("secret=<redacted>"))
+    #expect(providerRedacted.contains("?token=<redacted>&api_key=<redacted>"))
+
     var log = VoiceCallLog(id: UUID(), startedAt: Date(timeIntervalSince1970: 1_000), title: "Voice lab", engine: "gptLive")
     for index in 0..<40 {
       log.spans.append(.init(id: "s-\(index)", track: .tool, start: Double(index), end: Double(index) + 0.5, label: "tool", detail: String(repeating: "x", count: 600)))

@@ -340,6 +340,7 @@ let appStoreExcludedTests = [
     "PlaygroundFixtureTests.swift", "SlowMotionTests.swift", "TuningMotionGroupTests.swift",
     "OnboardingPlaygroundFeatureTests.swift", "SignalFieldTests.swift", "SessionViewInvalidationTests.swift",
     "ClientToolsTests.swift", "VoiceOpenLinkTests.swift", "VoiceScreenRequestTests.swift", "VoiceCallRowsTests.swift",
+    "VoiceScreenshotToolTests.swift",
 ]
 
 let openCodeTests = UnitTestTarget(
@@ -402,7 +403,7 @@ keelExport(
         fileGroups: ["TestPlans"],
         projectSettings: Settings.set("ENABLE_DEBUG_DYLIB", false, in: .debug)
             <> .set("ENABLE_PREVIEWS", false, in: .debug)
-            <> .set("EXCLUDED_ARCHS[sdk=iphonesimulator*]", "x86_64", in: .debug)
+            <> .set("EXCLUDED_ARCHS[sdk=iphonesimulator*]", "x86_64")
             <> .set("SWIFT_OBJC_INTERFACE_HEADER_NAME", "", in: .debug)
             <> .set("SWIFT_INSTALL_OBJC_HEADER", false, in: .debug)
             <> .set("ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS", false, in: .debug)

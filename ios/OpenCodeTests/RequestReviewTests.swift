@@ -294,6 +294,11 @@ struct RequestReviewTests {
       ) == nil
     )
 
+    // The message shows above the prompt, unless it only repeats it.
+    #expect(RequestDockAnswer.message(for: mcpForm.fields[0], in: mcpForm) == nil)
+    let sshForm = decodeForm(#"{"id":"frm_ssh","sessionID":"global","title":"ssh-mcp is requesting input","metadata":{"kind":"mcp-elicitation","server":"ssh-mcp","message":"Confirm command:\n\nrm -rf build"},"fields":[{"key":"confirm","type":"boolean","title":"Approve this command?"}]}"#)
+    #expect(RequestDockAnswer.message(for: sshForm.fields[0], in: sshForm) == "Confirm command:\n\nrm -rf build")
+
     var initial = dockState
     initial.formRequests = [mcpForm, plainGlobal]
     initial.formAnswers = [mcpForm.id: ["mode": .string("anon")], plainGlobal.id: ["token": .string("secret")]]
@@ -706,5 +711,57 @@ struct RequestReviewTests {
     let pending = try call(#"{"type":"tool","id":"c3","name":"question","state":{"status":"running","input":{"questions":[\#(question)]}}}"#)
     let entries = TranscriptEntry.build(from: [.tool(id: "t3", call: pending), .tool(id: "t1", call: answered)])
     #expect(entries.map(\.id) == ["t1"])
+  }
+
+  @Test func completedRequestIDsEvictOldestEntriesAtLimit() {
+    var dock = RequestDockFeature.State()
+    let total = CompletedRequestIDs.limit + 5
+    for index in 0..<total {
+      dock.markCompleted("req_\(index)")
+    }
+    #expect(dock.completedRequestIDs.count == CompletedRequestIDs.limit)
+    for index in 0..<5 {
+      #expect(!dock.completedRequestIDs.contains("req_\(index)"))
+    }
+    for index in 5..<total {
+      #expect(dock.completedRequestIDs.contains("req_\(index)"))
+    }
+
+    // Re-inserting an already completed ID does not evict anything.
+    dock.markCompleted("req_5")
+    #expect(dock.completedRequestIDs.count == CompletedRequestIDs.limit)
+    #expect(dock.completedRequestIDs.contains("req_6"))
+
+    // Replacing with more than the limit also caps the set, and equality checks only IDs.
+    dock.completedRequestIDs = Set((0..<(CompletedRequestIDs.limit + 10)).map { "bulk_\($0)" })
+    #expect(dock.completedRequestIDs.count == CompletedRequestIDs.limit)
+
+    let first = CompletedRequestIDs(ids: ["a", "b"], order: ["a", "b"])
+    let second = CompletedRequestIDs(ids: ["a", "b"], order: ["b", "a"])
+    #expect(first == second)
+  }
+
+  @Test func switchSnapshotPreservesCompletedRequestFIFOOrderAtCapacity() throws {
+    var source = state
+    for index in 0..<CompletedRequestIDs.limit {
+      source.requestDock.markCompleted("req_\(index)")
+    }
+    let snapshot = try #require(SessionFeature.SwitchSnapshot(source))
+    var restored = state
+    snapshot.restore(into: &restored)
+
+    for index in 0..<3 {
+      restored.requestDock.markCompleted("extra_\(index)")
+    }
+    #expect(restored.completedRequestIDs.count == CompletedRequestIDs.limit)
+    for index in 0..<3 {
+      #expect(!restored.completedRequestIDs.contains("req_\(index)"))
+      #expect(restored.completedRequestIDs.contains("extra_\(index)"))
+    }
+    for index in 3..<CompletedRequestIDs.limit {
+      #expect(restored.completedRequestIDs.contains("req_\(index)"))
+    }
+    #expect(Array(restored.requestDock.completedRequestStorage.order.prefix(2)) == ["req_3", "req_4"])
+    #expect(Array(restored.requestDock.completedRequestStorage.order.suffix(3)) == ["extra_0", "extra_1", "extra_2"])
   }
 }

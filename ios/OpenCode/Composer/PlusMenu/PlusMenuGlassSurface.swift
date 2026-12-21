@@ -350,7 +350,7 @@ struct PlusMenuWindowBridge: UIViewRepresentable {
     /// The photo sheet took the menu's glass; Back lands it on the menu again.
     private var handedOff = false
     private var hostResumes = false
-    private var keyboardHides: NSObjectProtocol?
+    private nonisolated(unsafe) var keyboardHides: NSObjectProtocol?
     private weak var source: Anchor?
     private weak var sourceScene: UIWindowScene?
     private let lifetime: KeyboardBandLifetime
@@ -383,7 +383,8 @@ struct PlusMenuWindowBridge: UIViewRepresentable {
       }
     }
 
-    isolated deinit {
+    // swiftlang/swift#88036; see ConnectionMonitor
+    nonisolated deinit {
       if let keyboardHides { center.removeObserver(keyboardHides) }
     }
 

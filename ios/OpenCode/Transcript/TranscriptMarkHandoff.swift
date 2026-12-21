@@ -62,6 +62,8 @@ final class TranscriptMarkHandoff {
     MarkHandoffTrace.record("begin fade holdMs\(Int(hold * 1000)) fadeMs\(Int(duration * 1000))", in: collectionView.window)
   }
 
+  nonisolated deinit { deadline?.cancel() }  // swiftlang/swift#88036; see ConnectionMonitor
+
   /// The longest a hand-off can take: its longest supported hold and fade.
   nonisolated static var maximumDuration: TimeInterval {
     (MarkLoadingTunables.minimumTime.range?.upperBound ?? 1) + (Motion.swapInDuration.range?.upperBound ?? 0.5)

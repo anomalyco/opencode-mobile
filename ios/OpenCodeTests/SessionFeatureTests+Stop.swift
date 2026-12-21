@@ -627,6 +627,7 @@ extension SessionFeatureTests {
     state.inheritsLiveWork = true
     let session = testSession()
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.openCodeClient.holdBackgroundWorkReads(includePendingWork: false)
       $0.openCodeClient.transcript = { _, _, _ in [] }
       $0.openCodeClient.getSession = { _, _ in session }
     }

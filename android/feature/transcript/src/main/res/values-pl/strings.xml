@@ -101,6 +101,12 @@
     <string name="transcript_attached_image_open_numbered_description">Otwórz załączony obraz %1$d z %2$d</string>
     <string name="transcript_attached_image">Załączony obraz</string>
     <string name="transcript_tool_image_open_numbered_description">Otwórz obraz z narzędzia %1$d z %2$d</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="one">Pokaż jeszcze %1$d obraz</item>
+        <item quantity="few">Pokaż jeszcze %1$d obrazy</item>
+        <item quantity="many">Pokaż jeszcze %1$d obrazów</item>
+        <item quantity="other">Pokaż jeszcze %1$d obrazów</item>
+    </plurals>
     <string name="transcript_media_unavailable">Multimedia niedostępne</string>
     <string name="transcript_attached_file_description">Załączony plik %1$s</string>
 
@@ -150,6 +156,84 @@
         <item quantity="few">Użyto %1$d narzędzi</item>
         <item quantity="many">Użyto %1$d narzędzi</item>
         <item quantity="other">Użyto %1$d narzędzia</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Skrypt</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Wywołano</string>
+    <string name="transcript_tool_view_script">Pokaż skrypt</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d wywołanie</item>
+        <item quantity="few">%1$d wywołania</item>
+        <item quantity="many">%1$d wywołań</item>
+        <item quantity="other">%1$d wywołania</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Edytowano</string>
+    <string name="transcript_activity_ran">Uruchomiono</string>
+    <string name="transcript_activity_used">Użyto</string>
+    <string name="transcript_activity_explored">Sprawdzono</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d plik</item>
+        <item quantity="few">%1$d pliki</item>
+        <item quantity="many">%1$d plików</item>
+        <item quantity="other">%1$d pliku</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d odczyt</item>
+        <item quantity="few">%1$d odczyty</item>
+        <item quantity="many">%1$d odczytów</item>
+        <item quantity="other">%1$d odczytu</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d wyszukiwanie</item>
+        <item quantity="few">%1$d wyszukiwania</item>
+        <item quantity="many">%1$d wyszukiwań</item>
+        <item quantity="other">%1$d wyszukiwania</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d wyszukiwanie w sieci</item>
+        <item quantity="few">%1$d wyszukiwania w sieci</item>
+        <item quantity="many">%1$d wyszukiwań w sieci</item>
+        <item quantity="other">%1$d wyszukiwania w sieci</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d strona</item>
+        <item quantity="few">%1$d strony</item>
+        <item quantity="many">%1$d stron</item>
+        <item quantity="other">%1$d strony</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d umiejętność</item>
+        <item quantity="few">%1$d umiejętności</item>
+        <item quantity="many">%1$d umiejętności</item>
+        <item quantity="other">%1$d umiejętności</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d polecenie</item>
+        <item quantity="few">%1$d polecenia</item>
+        <item quantity="many">%1$d poleceń</item>
+        <item quantity="other">%1$d polecenia</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d wywołanie modelu</item>
+        <item quantity="few">%1$d wywołania modelu</item>
+        <item quantity="many">%1$d wywołań modelu</item>
+        <item quantity="other">%1$d wywołania modelu</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d podagent</item>
+        <item quantity="few">%1$d podagentów</item>
+        <item quantity="many">%1$d podagentów</item>
+        <item quantity="other">%1$d podagenta</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d edytowany plik</item>
+        <item quantity="few">%1$d edytowane pliki</item>
+        <item quantity="many">%1$d edytowanych plików</item>
+        <item quantity="other">%1$d edytowanego pliku</item>
     </plurals>
 
     <!-- Question rows -->

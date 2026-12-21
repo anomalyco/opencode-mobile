@@ -22,6 +22,12 @@
     <string name="drawer_new_session">Ny session</string>
     <string name="drawer_start_voice_call_description">Starta röstsamtal</string>
 
+    <!-- Keyboard shortcuts -->
+    <string name="drawer_shortcuts_title">Sessioner</string>
+    <string name="drawer_shortcut_search">Sök sessioner</string>
+    <string name="drawer_shortcut_previous">Föregående session</string>
+    <string name="drawer_shortcut_next">Nästa session</string>
+
     <!-- Archived page -->
     <string name="drawer_archived">Arkiverade</string>
     <string name="drawer_archived_search_placeholder">Sök bland arkiverade</string>
@@ -38,7 +44,6 @@
     <string name="drawer_mark_as_unread">Markera som oläst</string>
     <string name="drawer_mute">Tysta</string>
     <string name="drawer_unmute">Slå på aviseringar</string>
-    <string name="drawer_hide">Göm</string>
     <string name="drawer_unhide">Visa</string>
     <string name="drawer_move_up">Flytta upp</string>
     <string name="drawer_move_down">Flytta ner</string>

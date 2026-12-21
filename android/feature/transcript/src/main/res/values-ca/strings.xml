@@ -99,6 +99,11 @@
     <string name="transcript_attached_image_open_numbered_description">Obre la imatge adjunta %1$d de %2$d</string>
     <string name="transcript_attached_image">Imatge adjunta</string>
     <string name="transcript_tool_image_open_numbered_description">Obre la imatge de l\'eina %1$d de %2$d</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="one">Mostra %1$d imatge més</item>
+        <item quantity="many">Mostra %1$d d\'imatges més</item>
+        <item quantity="other">Mostra %1$d imatges més</item>
+    </plurals>
     <string name="transcript_media_unavailable">Contingut multimèdia no disponible</string>
     <string name="transcript_attached_file_description">Fitxer adjunt %1$s</string>
 
@@ -146,6 +151,73 @@
         <item quantity="one">S\'ha fet servir %1$d eina</item>
         <item quantity="many">S\'han fet servir %1$d eines</item>
         <item quantity="other">S\'han fet servir %1$d eines</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Script</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">S\'ha cridat</string>
+    <string name="transcript_tool_view_script">Veure el codi</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d crida</item>
+        <item quantity="many">%1$d crides</item>
+        <item quantity="other">%1$d crides</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">Ha editat</string>
+    <string name="transcript_activity_ran">Ha executat</string>
+    <string name="transcript_activity_used">Ha utilitzat</string>
+    <string name="transcript_activity_explored">Ha explorat</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d fitxer</item>
+        <item quantity="many">%1$d fitxers</item>
+        <item quantity="other">%1$d fitxers</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d lectura</item>
+        <item quantity="many">%1$d lectures</item>
+        <item quantity="other">%1$d lectures</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d cerca</item>
+        <item quantity="many">%1$d cerques</item>
+        <item quantity="other">%1$d cerques</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d cerca web</item>
+        <item quantity="many">%1$d cerques web</item>
+        <item quantity="other">%1$d cerques web</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d pàgina</item>
+        <item quantity="many">%1$d pàgines</item>
+        <item quantity="other">%1$d pàgines</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d habilitat</item>
+        <item quantity="many">%1$d habilitats</item>
+        <item quantity="other">%1$d habilitats</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d ordre</item>
+        <item quantity="many">%1$d ordres</item>
+        <item quantity="other">%1$d ordres</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d crida al model</item>
+        <item quantity="many">%1$d crides al model</item>
+        <item quantity="other">%1$d crides al model</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d subagent</item>
+        <item quantity="many">%1$d subagents</item>
+        <item quantity="other">%1$d subagents</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d fitxer editat</item>
+        <item quantity="many">%1$d fitxers editats</item>
+        <item quantity="other">%1$d fitxers editats</item>
     </plurals>
 
     <!-- Question rows -->

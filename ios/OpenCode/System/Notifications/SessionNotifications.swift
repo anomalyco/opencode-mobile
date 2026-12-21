@@ -10,9 +10,7 @@ nonisolated struct NotificationDestination: Equatable, Sendable {
   var sessionID: String
 
   var isValid: Bool {
-    !serverKey.isEmpty && serverKey.utf8.count <= 512
-      && sessionID.hasPrefix("ses") && sessionID.utf8.count <= 200
-      && sessionID.utf8.allSatisfy { (48...57).contains($0) || (65...90).contains($0) || (97...122).contains($0) || $0 == 95 }
+    !serverKey.isEmpty && serverKey.utf8.count <= 512 && NotificationCrypto.isValid(sessionID: sessionID)
   }
 }
 
@@ -201,7 +199,13 @@ final class SessionNotifications {
   private var preparations: [String: Task<URL?, Never>] = [:]
   /// Retry transient enrollment failures without holding up every send. Reconfirm
   /// successful enrollment periodically and on each app launch (server storage can reset).
-  private var pairChecks: [String: (callback: URL, retryAt: Date)] = [:]
+  private var pairChecks: [String: (callback: URL, retryAt: Date, failures: Int)] = [:]
+
+  nonisolated static func pairRetryDelay(paired: Bool, failures: Int) -> TimeInterval {
+    guard !paired else { return 86_400 }
+    let shift = min(max(failures - 1, 0), 6)
+    return min(3_600, 60 * TimeInterval(1 << shift))
+  }
   private var tokenWaiters: [UUID: CheckedContinuation<String?, Never>] = [:]
   @Shared(.keychain("session-notification-callbacks")) private var saved = Saved()
 
@@ -356,7 +360,9 @@ final class SessionNotifications {
       paired = (try? await keys.establish(ref, serverKey)) != nil
     }
     guard !Task.isCancelled, confirmedToken == token, saved.refs[key] == ref else { return nil }
-    pairChecks[key] = (callback.url, Date().addingTimeInterval(paired ? 86_400 : 60))
+    let previousFailures = pairChecks[key]?.callback == callback.url ? (pairChecks[key]?.failures ?? 0) : 0
+    let failures = paired ? 0 : previousFailures + 1
+    pairChecks[key] = (callback.url, Date().addingTimeInterval(Self.pairRetryDelay(paired: paired, failures: failures)), failures)
     return callback.url
   }
 

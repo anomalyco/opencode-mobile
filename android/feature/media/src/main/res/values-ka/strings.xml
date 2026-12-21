@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">გადახედვის ჩვენება</string>
     <string name="media_file_show_source_description">წყაროს ჩვენება</string>
+    <string name="media_file_markdown_too_large">ნაჩვენებია წყარო — ეს ფაილი ზედმეტად დიდი ან რთულია გადახედვისთვის</string>
     <string name="media_file_unwrap_lines_description">სტრიქონების გადატანის გამორთვა</string>
     <string name="media_file_wrap_lines_description">სტრიქონების გადატანა</string>
     <string name="media_file_start_pip_description">სურათი სურათში რეჟიმის ჩართვა</string>

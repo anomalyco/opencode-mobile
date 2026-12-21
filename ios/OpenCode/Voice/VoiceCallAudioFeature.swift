@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import Foundation
+import Synchronization
 
 /// Audio in Calls (experimental): an agent plays music or a clip on the live
 /// call (`ios_voice_play_audio`) and pauses, resumes or stops it
@@ -8,6 +9,22 @@ import Foundation
 /// `CallAudioPlayer`; this holds what the row shows and answers the tools.
 @Reducer
 struct VoiceCallAudioFeature {
+  /// Single-use latch ensuring each play call receives at most one reply even
+  /// when replacement or call teardown cancels an in-flight download.
+  nonisolated final class ReplyClaim: Equatable, Sendable {
+    private let claimed = Mutex(false)
+
+    func claim() -> Bool {
+      claimed.withLock { already in
+        guard !already else { return false }
+        already = true
+        return true
+      }
+    }
+
+    static func == (lhs: ReplyClaim, rhs: ReplyClaim) -> Bool { true }
+  }
+
   @ObservableState
   struct State: Equatable {
     var track: CallAudioTrack?
@@ -16,7 +33,13 @@ struct VoiceCallAudioFeature {
     var isDucked = false
     /// The play call whose audio is downloading.
     var loading: ClientToolCall?
+    /// Owns the one reply for `loading`; excluded from observation and equality.
+    @ObservationStateIgnored var loadingReply = ReplyClaim()
+    /// Tracks that finished before `.started` arrived for `loading`.
+    @ObservationStateIgnored var finishedBeforeStarted: Set<UUID> = []
   }
+
+  private static let maxFinishedBeforeStarted = 16
 
   enum Action: Equatable {
     case playRequested(ClientToolCall)
@@ -64,18 +87,37 @@ struct VoiceCallAudioFeature {
         guard let raw = call.url, let url = URL(string: raw), url.scheme?.lowercased() == "https", url.host() != nil else {
           return reply(call, .failure(Reply.badURL))
         }
-        // Refused in this pass, before the newer load cancels its download.
-        let replaced = state.loading.map { reply($0, .failure(Reply.replaced)) } ?? .none
+        // Claim and refuse the prior download in this pass, before cancelling it.
+        let replaced = claimLoadingReply(&state, .failure(Reply.replaced))
+        let claim = ReplyClaim()
         state.loading = call
+        state.loadingReply = claim
+        state.finishedBeforeStarted.removeAll()
         AppLog.voice.info("Call audio requested")
         // Listening from the request, so a short clip's end isn't missed.
-        return .merge(replaced, listen(), load(call, url))
+        return .merge(replaced, listen(), load(call, url, claim: claim))
 
       case let .started(call, result, replied):
-        guard state.loading == call else { return .none }
+        guard state.loading == call else {
+          if replied, case let .success(track) = result {
+            let callAudio = callAudio
+            return .run { _ in await callAudio.stopTrack(track.id) }
+          }
+          return .none
+        }
+        let finishedBeforeStarted = state.finishedBeforeStarted
         state.loading = nil
+        state.loadingReply = ReplyClaim()
+        state.finishedBeforeStarted.removeAll()
         switch result {
         case let .success(track) where replied:
+          if finishedBeforeStarted.contains(track.id) {
+            // The clip finished while its reply was suspended; it already
+            // replaced any earlier track in the player.
+            clear(&state)
+            AppLog.voice.info("Call audio finished")
+            return .cancel(id: CancelID.events)
+          }
           state.track = track
           state.isPaused = false
           state.isDucked = false
@@ -126,10 +168,19 @@ struct VoiceCallAudioFeature {
         return .none
 
       case let .player(.finished(id)):
-        guard let track = state.track, track.id == id else { return .none }
-        clear(&state)
-        AppLog.voice.info("Call audio finished")
-        return .cancel(id: CancelID.events)
+        if let track = state.track, track.id == id {
+          clear(&state)
+          AppLog.voice.info("Call audio finished")
+          return state.loading == nil ? .cancel(id: CancelID.events) : .none
+        }
+        if state.loading != nil {
+          if !state.finishedBeforeStarted.contains(id),
+             state.finishedBeforeStarted.count >= Self.maxFinishedBeforeStarted {
+            state.finishedBeforeStarted.removeFirst()
+          }
+          state.finishedBeforeStarted.insert(id)
+        }
+        return .none
 
       case .callEnded:
         return endCall(&state)
@@ -140,9 +191,9 @@ struct VoiceCallAudioFeature {
   /// The call is over: a play still downloading is refused now, in the same
   /// pass, so the reply leaves before the socket does; the audio stops.
   func endCall(_ state: inout State) -> Effect<Action> {
+    state.finishedBeforeStarted.removeAll()
     guard state.track != nil || state.loading != nil else { return .none }
-    let loading = state.loading.map { reply($0, .failure(Reply.callEnded)) } ?? .none
-    state.loading = nil
+    let loading = claimLoadingReply(&state, .failure(Reply.callEnded))
     clear(&state)
     let callAudio = callAudio
     return .merge(
@@ -153,30 +204,49 @@ struct VoiceCallAudioFeature {
     )
   }
 
-  /// The download, the start and the reply as one piece, so the call gets
-  /// exactly one reply whatever tears it down. Cancelled (replaced, the call
-  /// ended), whoever cancelled it already replied and this one finds the call
-  /// answered; it's the backstop if nobody did. A reply that finds its call
-  /// gone (the socket closed and refused it) stops the track, so nothing
-  /// plays that the agent was told didn't.
-  private func load(_ call: ClientToolCall, _ url: URL) -> Effect<Action> {
+  /// The download, the start and the reply share `claim`, so the call gets at
+  /// most one reply whatever tears it down. Replacement and call teardown claim
+  /// the latch synchronously before cancelling and send their own reason; the
+  /// cancelled backstop replies only when nobody claimed it. A reply that loses
+  /// the latch, finds its socket closed, or is cancelled before `.started` is
+  /// delivered stops its own track, so nothing plays that the reducer doesn't own.
+  private func load(_ call: ClientToolCall, _ url: URL, claim: ReplyClaim) -> Effect<Action> {
     let callAudio = callAudio, clientTools = clientTools
     return .run { send in
       let result = await callAudio.play(url, call.title)
       guard !Task.isCancelled else {
         if case let .success(track) = result { await callAudio.stopTrack(track.id) }
-        _ = await clientTools.reply(call, .failure(Reply.cancelled))
+        if claim.claim() { _ = await clientTools.reply(call, .failure(Reply.cancelled)) }
         return
       }
       let answer = switch result {
       case let .success(track): ClientToolResult(content: [.text(Reply.playing(track))])
       case let .failure(failure): ClientToolResult.failure(failure.message)
       }
-      let replied = await clientTools.reply(call, answer)
-      if !replied, case let .success(track) = result { await callAudio.stopTrack(track.id) }
-      await send(.started(call, result, replied: replied))
+      let replied = claim.claim() ? await clientTools.reply(call, answer) : false
+      if !replied || Task.isCancelled {
+        if case let .success(track) = result { await callAudio.stopTrack(track.id) }
+        if Task.isCancelled { return }
+      }
+      let delivered = await MainActor.run {
+        guard !Task.isCancelled else { return false }
+        send(.started(call, result, replied: replied))
+        return true
+      }
+      if !delivered, replied, case let .success(track) = result {
+        await callAudio.stopTrack(track.id)
+      }
     }
     .cancellable(id: CancelID.load, cancelInFlight: true)
+  }
+
+  private func claimLoadingReply(_ state: inout State, _ result: ClientToolResult) -> Effect<Action> {
+    guard let call = state.loading else { return .none }
+    state.loading = nil
+    let shouldReply = state.loadingReply.claim()
+    state.loadingReply = ReplyClaim()
+    state.finishedBeforeStarted.removeAll()
+    return shouldReply ? reply(call, result) : .none
   }
 
   private func pause(_ state: inout State) -> Effect<Action> {
@@ -194,13 +264,20 @@ struct VoiceCallAudioFeature {
   }
 
   private func stop(_ state: inout State) -> Effect<Action> {
-    guard state.track != nil else { return .none }
+    guard let track = state.track else { return .none }
     clear(&state)
     AppLog.voice.info("Call audio stopped")
     let callAudio = callAudio
+    let isLoading = state.loading != nil
     return .merge(
-      .cancel(id: CancelID.events),
-      .run { _ in await callAudio.stop() }
+      isLoading ? .none : .cancel(id: CancelID.events),
+      .run { _ in
+        if isLoading {
+          await callAudio.stopTrack(track.id)
+        } else {
+          await callAudio.stop()
+        }
+      }
     )
   }
 

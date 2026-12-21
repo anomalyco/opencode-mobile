@@ -300,6 +300,19 @@ nonisolated enum VoiceSessionDelegator {
       return "Watching session"
     case "ios_voice_end_call":
       return "Ending call"
+    case "ios_voice_open_url":
+      return "Opening link"
+    case "ios_voice_request_screen":
+      return "Requesting screen"
+    case "ios_voice_play_audio":
+      return "Playing audio"
+    case "ios_voice_audio_control":
+      switch args?["action"]?.string?.lowercased() {
+      case "pause": return "Pausing audio"
+      case "resume": return "Resuming audio"
+      case "stop": return "Stopping audio"
+      default: return "Controlling audio"
+      }
     case "read":
       return fileName("path").map { "Reading \($0)" } ?? "Reading file"
     case "edit":

@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Sətirləri böl</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Bunlar üçün bir daha soruşulmayacaq</string>
     <string name="composer_request_always_allow">Həmişə icazə ver</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">Təfərrüatları gizlət</string>
     <string name="composer_request_summary_show_command_action">Əmri tam göstər</string>
     <string name="composer_request_summary_show_details_action">Bütün təfərrüatları göstər</string>
-    <string name="composer_request_show_scope_action">Bir daha soruşulmayacaqları göstər</string>
     <string name="composer_request_allow_once">Bir dəfə icazə ver</string>
     <string name="composer_request_sending_description">Göndərilir</string>
 

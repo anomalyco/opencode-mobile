@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Tự động xuống dòng</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Sẽ không hỏi lại với</string>
     <string name="composer_request_always_allow">Cho phép luôn</string>
 
     <!-- Queued messages -->
@@ -78,7 +77,6 @@
     <string name="composer_request_summary_hide_action">Ẩn chi tiết</string>
     <string name="composer_request_summary_show_command_action">Hiện toàn bộ lệnh</string>
     <string name="composer_request_summary_show_details_action">Hiện đầy đủ chi tiết</string>
-    <string name="composer_request_show_scope_action">Hiện những mục sẽ không hỏi lại</string>
     <string name="composer_request_allow_once">Cho phép một lần</string>
     <string name="composer_request_sending_description">Đang gửi</string>
 

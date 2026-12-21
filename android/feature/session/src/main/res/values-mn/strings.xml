@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Зургийг бүтэн дэлгэцээр нээх</string>
     <string name="session_attachment_image_description">Зургийн хавсралт %1$d</string>
     <string name="session_attachment_video_description">Видео хавсралт %1$d</string>
+    <string name="session_attachment_video_file_description">Видео хавсралт %1$s</string>
+    <string name="session_attachment_open_video_label">Видеог бүтэн дэлгэцээр тоглуулах</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Таны өөрийн хариулт</string>
     <string name="session_answer_own_type_label">Өөрийн хариултыг бичих эсвэл хэлж бичүүлэх</string>
@@ -138,6 +140,7 @@
     <string name="session_message_placeholder">Мессеж</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Үндсэн сесс рүү буцах</string>
+    <string name="session_subagent_main_session">Үндсэн сесс</string>
     <string name="session_header_open_from_catch_up_label">Сессийг нээж, шинэ зүйлсийг үзэхээс гарах</string>
     <string name="session_header_show_details_label">Сессийн дэлгэрэнгүйг харуулах</string>
     <string name="session_header_idle_description">Сул байна</string>
@@ -166,9 +169,8 @@
     <string name="session_shell_load_earlier">Өмнөхийг ачаалах</string>
     <string name="session_shell_output_unavailable_title">Гаралт боломжгүй байна</string>
     <string name="session_shell_output_unavailable_message">Энэ Shell-ийн гаралт сервер дээр байхгүй болсон.</string>
-    <string name="session_shell_no_output_yet_title">Одоогоор гаралт алга</string>
     <string name="session_shell_no_output_title">Гаралт алга</string>
-    <string name="session_shell_no_output_yet_message">Тушаалын гаралт энд гарна.</string>
+    <string name="session_shell_waiting_for_output">Гаралт хүлээж байна…</string>
     <string name="session_shell_status_stopping">Зогсоож байна…</string>
     <string name="session_shell_status_unavailable">Ашиглах боломжгүй</string>
     <string name="session_shell_status_interrupted">Тасалдсан</string>

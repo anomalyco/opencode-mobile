@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">အစမ်းကြည့်ရန်</string>
     <string name="media_file_show_source_description">မူရင်းကို ပြပါ</string>
+    <string name="media_file_markdown_too_large">မူရင်းကို ပြထားသည်—ဤဖိုင်သည် အစမ်းကြည့်ရန် ကြီးလွန်း သို့မဟုတ် ရှုပ်ထွေးလွန်းသည်</string>
     <string name="media_file_unwrap_lines_description">စာကြောင်း မချိုးပါနှင့်</string>
     <string name="media_file_wrap_lines_description">စာကြောင်း ချိုးပါ</string>
     <string name="media_file_start_pip_description">ဝင်းဒိုးငယ်ဖြင့် ဖွင့်ပါ</string>

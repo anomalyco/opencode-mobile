@@ -17,6 +17,8 @@ struct ComposerKeyboardDismissal: UIViewRepresentable {
   static func dismantleUIView(_ view: Padding, coordinator: ()) { view.detach() }
 
   final class Padding: UIView {
+    private static let activeByOwner = NSMapTable<UIView, Padding>.weakToWeakObjects()
+
     var input: () -> UIView? = { nil }
     private weak var owner: UIView?
 
@@ -33,12 +35,20 @@ struct ComposerKeyboardDismissal: UIViewRepresentable {
     }
     override func layoutSubviews() {
       super.layoutSubviews()
-      if (input() as? ImagePasteTextView)?.isReachable(ignoringFade: false) == true {
-        owner?.keyboardLayoutGuide.keyboardDismissPadding = bounds.height
+      guard let owner else { return }
+      if (input() as? ImagePasteTextView)?.isReachable(ignoringFade: true) == true {
+        Self.activeByOwner.setObject(self, forKey: owner)
+        owner.keyboardLayoutGuide.keyboardDismissPadding = bounds.height
+      } else if Self.activeByOwner.object(forKey: owner) === self {
+        owner.keyboardLayoutGuide.keyboardDismissPadding = 0
+        Self.activeByOwner.removeObject(forKey: owner)
       }
     }
     func detach() {
-      owner?.keyboardLayoutGuide.keyboardDismissPadding = 0
+      if let owner, Self.activeByOwner.object(forKey: owner) === self {
+        owner.keyboardLayoutGuide.keyboardDismissPadding = 0
+        Self.activeByOwner.removeObject(forKey: owner)
+      }
       owner = nil
     }
   }

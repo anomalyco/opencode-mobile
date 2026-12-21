@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Fotó megnyitása teljes képernyőn</string>
     <string name="session_attachment_image_description">%1$d. képmelléklet</string>
     <string name="session_attachment_video_description">%1$d. videómelléklet</string>
+    <string name="session_attachment_video_file_description">Videómelléklet: %1$s</string>
+    <string name="session_attachment_open_video_label">Videó lejátszása teljes képernyőn</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Saját válasz</string>
     <string name="session_answer_own_type_label">Írja be vagy diktálja le saját válaszát</string>
@@ -138,6 +140,7 @@
     <string name="session_message_placeholder">Üzenet</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Vissza a fő munkamenethez</string>
+    <string name="session_subagent_main_session">Fő munkamenet</string>
     <string name="session_header_open_from_catch_up_label">Munkamenet megnyitása és az áttekintés bezárása</string>
     <string name="session_header_show_details_label">Munkamenet részleteinek megjelenítése</string>
     <string name="session_header_idle_description">Tétlen</string>
@@ -166,9 +169,8 @@
     <string name="session_shell_load_earlier">Korábbiak betöltése</string>
     <string name="session_shell_output_unavailable_title">A kimenet nem érhető el</string>
     <string name="session_shell_output_unavailable_message">A kiszolgálón már nincs meg ennek a shellnek a kimenete.</string>
-    <string name="session_shell_no_output_yet_title">Még nincs kimenet</string>
     <string name="session_shell_no_output_title">Nincs kimenet</string>
-    <string name="session_shell_no_output_yet_message">A parancs kimenete itt jelenik meg, amint elkészül.</string>
+    <string name="session_shell_waiting_for_output">Várakozás a kimenetre…</string>
     <string name="session_shell_status_stopping">Leállítás…</string>
     <string name="session_shell_status_unavailable">Nem érhető el</string>
     <string name="session_shell_status_interrupted">Megszakított</string>

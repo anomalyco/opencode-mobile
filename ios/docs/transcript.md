@@ -85,9 +85,11 @@ change must keep, and the tests that pin them.
 
 - Code blocks, tables, and `---` dividers are full-width bands, not cards: a faint
   fill between hairlines, content starting at the prose edge, scrolling to the screen
-  edges with `horizontalOverflowFade`. `SyntaxHighlighter` renders lines over 1,000
-  UTF-8 bytes (`maxHighlightedLineUTF8Bytes`) plain and caps each highlight pass at
-  128 KB (`maxHighlightedUTF8Bytes`), shared with `AgentFileViewer`.
+  edges with `horizontalOverflowFade`. `SyntaxHighlighter` skips coloring for
+  unlabelled fences and plain-text/prose tags (`SyntaxHighlighter.plainTextLanguages`,
+  matching OpenCode desktop), renders lines over 1,000 UTF-8 bytes
+  (`maxHighlightedLineUTF8Bytes`) plain, and caps each highlight pass at 128 KB
+  (`maxHighlightedUTF8Bytes`), shared with `AgentFileViewer`.
 - `HairlineRule` snaps to one device pixel; an unsnapped hairline doubles or vanishes.
 - Table columns size to content up to 220 pt; header and row rules span the band and
   stay put while columns scroll.

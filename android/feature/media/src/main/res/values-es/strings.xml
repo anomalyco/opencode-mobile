@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Mostrar vista previa</string>
     <string name="media_file_show_source_description">Mostrar código fuente</string>
+    <string name="media_file_markdown_too_large">Mostrando código fuente: este archivo es demasiado grande o complejo para previsualizarlo</string>
     <string name="media_file_unwrap_lines_description">No ajustar líneas</string>
     <string name="media_file_wrap_lines_description">Ajustar líneas</string>
     <string name="media_file_start_pip_description">Iniciar imagen en imagen</string>

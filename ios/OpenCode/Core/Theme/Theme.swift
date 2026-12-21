@@ -258,8 +258,6 @@ nonisolated struct ThemeVariant: Equatable, Hashable, Sendable {
   var syntaxNumber: ThemeRGBA
   var syntaxComment: ThemeRGBA
   var syntaxType: ThemeRGBA
-  var diffAddedFill: ThemeRGBA
-  var diffRemovedFill: ThemeRGBA
   var glassDiffAddedFill: ThemeRGBA
   var glassDiffRemovedFill: ThemeRGBA
   var diffAddedText: ThemeRGBA
@@ -348,8 +346,6 @@ nonisolated enum ThemePalette {
       syntaxNumber: ThemeRGBA(r: 200.0 / 255, g: 61.0 / 255, b: 139.0 / 255),
       syntaxComment: ThemeRGBA(r: 0.38, g: 0.40, b: 0.43),
       syntaxType: ThemeRGBA(r: 82.0 / 255, g: 48.0 / 255, b: 194.0 / 255),
-      diffAddedFill: ThemeRGBA(r: 0.2039, g: 0.7804, b: 0.349, a: 0.16),
-      diffRemovedFill: ThemeRGBA(r: 1, g: 0.2314, b: 0.1882, a: 0.14),
       glassDiffAddedFill: ThemeRGBA(r: 0.2039, g: 0.7804, b: 0.349, a: 0.16),
       glassDiffRemovedFill: ThemeRGBA(r: 1, g: 0.2314, b: 0.1882, a: 0.14),
       diffAddedText: ThemeRGBA(r: 0, g: 0, b: 0),
@@ -378,8 +374,6 @@ nonisolated enum ThemePalette {
       syntaxNumber: ThemeRGBA(r: 247.0 / 255, g: 153.0 / 255, b: 198.0 / 255),
       syntaxComment: ThemeRGBA(r: 0.55, g: 0.58, b: 0.62),
       syntaxType: ThemeRGBA(r: 158.0 / 255, g: 153.0 / 255, b: 247.0 / 255),
-      diffAddedFill: ThemeRGBA(r: 0.1882, g: 0.8196, b: 0.3451, a: 0.16),
-      diffRemovedFill: ThemeRGBA(r: 1, g: 0.2706, b: 0.2275, a: 0.14),
       glassDiffAddedFill: ThemeRGBA(r: 0.1882, g: 0.8196, b: 0.3451, a: 0.16),
       glassDiffRemovedFill: ThemeRGBA(r: 1, g: 0.2706, b: 0.2275, a: 0.14),
       diffAddedText: ThemeRGBA(r: 1, g: 1, b: 1),

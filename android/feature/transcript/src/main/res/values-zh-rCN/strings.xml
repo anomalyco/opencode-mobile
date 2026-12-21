@@ -95,6 +95,9 @@
     <string name="transcript_attached_image_open_numbered_description">打开第 %1$d 张附加图片，共 %2$d 张</string>
     <string name="transcript_attached_image">附加图片</string>
     <string name="transcript_tool_image_open_numbered_description">打开第 %1$d 张工具图片，共 %2$d 张</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="other">再显示 %1$d 张图片</item>
+    </plurals>
     <string name="transcript_media_unavailable">媒体不可用</string>
     <string name="transcript_attached_file_description">附加文件 %1$s</string>
 
@@ -138,6 +141,51 @@
     </plurals>
     <plurals name="transcript_tool_group_used">
         <item quantity="other">已使用 %1$d 个工具</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">脚本</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">已调用</string>
+    <string name="transcript_tool_view_script">查看脚本</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="other">%1$d 次调用</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">已编辑</string>
+    <string name="transcript_activity_ran">已运行</string>
+    <string name="transcript_activity_used">已使用</string>
+    <string name="transcript_activity_explored">已探索</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="other">%1$d 个文件</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="other">%1$d 次读取</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="other">%1$d 次搜索</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="other">%1$d 次网页搜索</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="other">%1$d 个页面</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="other">%1$d 项技能</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="other">%1$d 条命令</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="other">%1$d 次模型调用</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="other">%1$d 个子代理</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="other">%1$d 个已编辑文件</item>
     </plurals>
 
     <!-- Question rows -->

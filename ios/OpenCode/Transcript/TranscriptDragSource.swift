@@ -154,10 +154,11 @@ nonisolated enum TranscriptDragPayload: Equatable, Sendable {
       if let resolvedServer, let target = file.target(in: resolvedDirectory), let request = resolvedServer.fileReadRequest(target) {
         let customTransfer = Self.fileTransfer
         let destination = AgentFileLoader.cacheURL(server: resolvedServer, absolutePath: target.absolutePath, name: fileName)
+        let coalesced = CoalescedAgentDownload(request: request, destination: destination, server: resolvedServer, transfer: customTransfer)
         provider.registerFileRepresentation(forTypeIdentifier: utType.identifier, fileOptions: [], visibility: .all) { completion in
           Self.runDetachedProgress { progress in
             do {
-              let url = try await Self.downloadAgentFile(request, to: destination, server: resolvedServer, transfer: customTransfer) { received, expected in
+              let url = try await coalesced.fetch { received, expected in
                 if let expected, expected > 0 {
                   progress.totalUnitCount = expected
                   progress.completedUnitCount = received
@@ -181,7 +182,7 @@ nonisolated enum TranscriptDragPayload: Equatable, Sendable {
           provider.registerDataRepresentation(forTypeIdentifier: UTType.utf8PlainText.identifier, visibility: .all) { completion in
             Self.runDetachedProgress { progress in
               do {
-                let url = try await Self.downloadAgentFile(request, to: destination, server: resolvedServer, transfer: customTransfer)
+                let url = try await coalesced.fetch()
                 let data = try Data(contentsOf: url, options: .mappedIfSafe)
                 progress.completedUnitCount = 100
                 completion(data, nil)
@@ -195,7 +196,7 @@ nonisolated enum TranscriptDragPayload: Equatable, Sendable {
           provider.registerDataRepresentation(forTypeIdentifier: UTType.fileURL.identifier, visibility: .ownProcess) { completion in
             Self.runDetachedProgress { progress in
               do {
-                let url = try await Self.downloadAgentFile(request, to: destination, server: resolvedServer, transfer: customTransfer)
+                let url = try await coalesced.fetch()
                 progress.completedUnitCount = 100
                 completion(url.dataRepresentation, nil)
               } catch {
@@ -318,7 +319,7 @@ nonisolated enum TranscriptDragPayload: Equatable, Sendable {
     }
   }
 
-  private static func downloadAgentFile(
+  static func downloadAgentFile(
     _ request: URLRequest,
     to destination: URL,
     server: OpenCodeServer,
@@ -619,8 +620,8 @@ private struct TranscriptDragAnchor: UIViewRepresentable {
     uiView.surfaceStyle = surfaceStyle
     uiView.dragContext = self.context
     uiView.attachHostIfNeeded()
-    DispatchQueue.main.async { [weak uiView] in
-      uiView?.attachHostIfNeeded()
+    if uiView.window == nil || uiView.coordinator == nil {
+      uiView.scheduleAttachIfNeeded()
     }
   }
 
@@ -644,6 +645,12 @@ final class TranscriptDragAnchorView: UIView {
   var dragContext = TranscriptDragContext()
   private var linkLayout: LinkHitLayout?
   private(set) var coordinator: TranscriptCellDragCoordinator?
+  private weak var attachedRootHost: UIView?
+  private weak var attachedImmediateHost: UIView?
+  private var needsReattach = true
+  private var needsNestedScan = false
+  private var pendingNestedScan = false
+  private var pendingAttach = false
 
   override init(frame: CGRect) {
     super.init(frame: frame)
@@ -671,10 +678,10 @@ final class TranscriptDragAnchorView: UIView {
   override func didMoveToSuperview() {
     super.didMoveToSuperview()
     if superview != nil {
+      needsReattach = true
       attachHostIfNeeded()
-      DispatchQueue.main.async { [weak self] in
-        self?.attachHostIfNeeded()
-      }
+      needsNestedScan = true
+      scheduleNestedScan()
     } else {
       detachFromHost()
     }
@@ -683,10 +690,10 @@ final class TranscriptDragAnchorView: UIView {
   override func didMoveToWindow() {
     super.didMoveToWindow()
     if window != nil {
+      needsReattach = true
       attachHostIfNeeded()
-      DispatchQueue.main.async { [weak self] in
-        self?.attachHostIfNeeded()
-      }
+      needsNestedScan = true
+      scheduleNestedScan()
     } else if superview == nil {
       detachFromHost()
     }
@@ -699,20 +706,70 @@ final class TranscriptDragAnchorView: UIView {
     }
   }
 
-  func attachHostIfNeeded() {
-    guard superview != nil, let rootHost = Self.findRootHost(from: self) else { return }
-    let hostCoordinator = TranscriptCellDragCoordinator.install(on: rootHost)
-    hostCoordinator.register(self)
-    if let immediateHost = Self.findImmediateInteractiveAncestor(from: self), immediateHost !== rootHost {
-      _ = TranscriptCellDragCoordinator.install(on: immediateHost, root: hostCoordinator)
+  func scheduleAttachIfNeeded() {
+    guard !pendingAttach else { return }
+    pendingAttach = true
+    DispatchQueue.main.async { [weak self] in
+      guard let self else { return }
+      self.pendingAttach = false
+      self.attachHostIfNeeded()
     }
-    hostCoordinator.installOnNestedScrollHosts()
+  }
+
+  private func scheduleNestedScan() {
+    guard needsNestedScan, !pendingNestedScan else { return }
+    pendingNestedScan = true
+    DispatchQueue.main.async { [weak self] in
+      guard let self else { return }
+      self.pendingNestedScan = false
+      guard self.needsNestedScan, self.superview != nil, self.payload != nil else { return }
+      self.needsNestedScan = false
+      if let coordinator = self.coordinator, !self.needsReattach, self.attachedRootHost != nil {
+        coordinator.installOnNestedScrollHosts()
+      } else {
+        self.attachHostIfNeeded()
+      }
+    }
+  }
+
+  func attachHostIfNeeded() {
+    guard superview != nil, payload != nil else { return }
+    guard needsReattach || coordinator == nil || attachedRootHost == nil else { return }
+    guard let rootHost = Self.findRootHost(from: self) else { return }
+    let immediateHost = Self.findImmediateInteractiveAncestor(from: self)
+    let hostCoordinator = TranscriptCellDragCoordinator.install(on: rootHost)
+    let initialAttach = coordinator !== hostCoordinator
+    let hostChanged = initialAttach || attachedRootHost !== rootHost || attachedImmediateHost !== immediateHost
+    if let existing = coordinator, existing !== hostCoordinator {
+      existing.unregister(self)
+    }
+    if hostChanged {
+      hostCoordinator.register(self)
+      if let immediateHost, immediateHost !== rootHost {
+        _ = TranscriptCellDragCoordinator.install(on: immediateHost, root: hostCoordinator)
+      }
+    }
     coordinator = hostCoordinator
+    attachedRootHost = rootHost
+    attachedImmediateHost = immediateHost
+    if initialAttach {
+      needsNestedScan = false
+      hostCoordinator.installOnNestedScrollHosts()
+    } else if needsNestedScan {
+      scheduleNestedScan()
+    }
+    needsReattach = (window == nil)
   }
 
   func detachFromHost() {
     coordinator?.unregister(self)
     coordinator = nil
+    attachedRootHost = nil
+    attachedImmediateHost = nil
+    needsReattach = true
+    needsNestedScan = false
+    pendingNestedScan = false
+    pendingAttach = false
   }
 
   func resolveDrag(at point: CGPoint) -> ResolvedTranscriptDrag? {
@@ -812,12 +869,13 @@ final class TranscriptCellDragCoordinator: NSObject, UIDragInteractionDelegate {
   }
 
   static func install(on view: UIView, root: TranscriptCellDragCoordinator? = nil) -> TranscriptCellDragCoordinator {
-    if let existing = view.interactions.compactMap({ ($0 as? UIDragInteraction)?.delegate as? TranscriptCellDragCoordinator }).first {
-      for case let drag as UIDragInteraction in view.interactions where drag.delegate === existing && !drag.isEnabled {
-        drag.isEnabled = true
-      }
-      return existing
+    var existing: TranscriptCellDragCoordinator?
+    for case let drag as UIDragInteraction in view.interactions {
+      guard let coordinator = drag.delegate as? TranscriptCellDragCoordinator else { continue }
+      if existing == nil { existing = coordinator }
+      if coordinator === existing, !drag.isEnabled { drag.isEnabled = true }
     }
+    if let existing { return existing }
     let coordinator = root ?? (objc_getAssociatedObject(view, &associatedCoordinatorKey) as? TranscriptCellDragCoordinator) ?? TranscriptCellDragCoordinator(rootView: view)
     objc_setAssociatedObject(view, &associatedCoordinatorKey, coordinator, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
     let drag = UIDragInteraction(delegate: coordinator)

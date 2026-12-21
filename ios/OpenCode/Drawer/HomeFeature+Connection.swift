@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import Foundation
+import Synchronization
 
 extension HomeFeature {
   func reduceConnection(into state: inout State, action: Action) -> Effect<Action> {
@@ -26,6 +27,7 @@ extension HomeFeature {
 
     case .connectionLost:
       state.unsettleNotices()
+      state.snapshotRefreshGate.reset()
       // Speculative reads would only retry against a server that's gone;
       // the reconnect's snapshot reads what they were for again.
       return .merge(
@@ -50,12 +52,12 @@ extension HomeFeature {
     case .networkRerouted:
       guard state.isStreaming, !state.credentialsRejected, !state.connection.isInBackground else { return .none }
       state.unsettleNotices()
-      return refreshSnapshot(&state)
+      return refreshSnapshot(&state, cancelsInFlight: true)
 
     case .retryConnectionTapped:
       guard !state.credentialsRejected else { return .none }
       state.unsettleNotices()
-      return refreshSnapshot(&state)
+      return refreshSnapshot(&state, immediate: true, cancelsInFlight: true)
 
     case .sceneWillEnterForeground:
       return returnToApp(&state)
@@ -67,7 +69,7 @@ extension HomeFeature {
       // Decided on the connection's state before it settles this action.
       guard state.connection.resyncsWhenActive(silence: serverLink.streamSilence(state.server.persistenceID)) else { return returned }
       state.unsettleNotices()
-      return .merge(returned, refreshSnapshot(&state))
+      return .merge(returned, refreshSnapshot(&state, immediate: true))
 
     case .reconnectingGraceElapsed, .offlineGraceElapsed:
       return .none
@@ -117,7 +119,7 @@ extension HomeFeature {
     return .merge(
       state.isConnected
         ? .merge(refreshAttention(state), resolveActiveAncestry(state))
-        : refreshSnapshot(&state),
+        : refreshSnapshot(&state, immediate: true),
       .run { send in
         for await command in voiceLiveActivity.commands() {
           await send(.voiceCallCommand(command))
@@ -212,7 +214,8 @@ extension HomeFeature {
           snapshot.sessions[index].viewedMilliseconds = local
         }
       }
-      // Every run's end reads the projects again, icons and all. Keeping the
+      // When a snapshot reloads projects (every 5 min, on reconnect, or for an
+      // unknown project), icons come along with them. Keeping the
       // same array when nothing changed lets every later comparison of it
       // (the open screen's, the share sheet's, the saved snapshot's) stop at
       // its identity instead of walking each icon.
@@ -426,19 +429,133 @@ extension HomeFeature {
   /// coalesce into one fetch, and cancel-in-flight guarantees an older
   /// response can never land after a newer one and resurrect stale state.
   /// Execution events from here until the response are re-applied over it.
-  func refreshSnapshot(_ state: inout State) -> Effect<Action> {
-    let server = state.server
+  /// Coalesces `refreshSnapshot` without aborting a snapshot already on the wire:
+  /// triggers during the 250 ms debounce window restart the sleep, while triggers
+  /// arriving mid-request record one trailing refresh instead of causing `499`
+  /// starvation on busy servers. Only `cancelsInFlight: true` (route change) or
+  /// `reset()` (connection lost), retry, or archive change supersedes an active request. Ignored by `==`
+  /// so exhaustive `TestStore` assertions remain focused on user-visible state.
+  nonisolated final class SnapshotRefreshGate: Equatable, Sendable {
+    struct Pending: Sendable {
+      var server: OpenCodeServer
+      var immediate: Bool
+    }
+    enum Schedule: Sendable {
+      case coalesced
+      case start(generation: Int, delay: Duration)
+    }
+    private enum Phase: Sendable {
+      case idle
+      case debouncing(Int)
+      case inFlight(Int, Pending?)
+    }
+    private struct Storage: Sendable {
+      var generation = 0
+      var phase: Phase = .idle
+    }
+    private let storage = Mutex(Storage())
+
+    static func == (_: SnapshotRefreshGate, _: SnapshotRefreshGate) -> Bool { true }
+
+    func schedule(server: OpenCodeServer, immediate: Bool, cancelsInFlight: Bool) -> Schedule {
+      storage.withLock { s in
+        if case let .inFlight(gen, pending) = s.phase, !cancelsInFlight {
+          s.phase = .inFlight(gen, Pending(server: server, immediate: (pending?.immediate ?? false) || immediate))
+          return .coalesced
+        }
+        s.generation &+= 1
+        let gen = s.generation
+        s.phase = immediate ? .inFlight(gen, nil) : .debouncing(gen)
+        return .start(generation: gen, delay: immediate ? .zero : .milliseconds(250))
+      }
+    }
+
+    func beginFetch(generation: Int) -> Bool {
+      storage.withLock { s in
+        switch s.phase {
+        case .debouncing(generation):
+          s.phase = .inFlight(generation, nil)
+          return true
+        case .inFlight(generation, _):
+          return true
+        default:
+          return false
+        }
+      }
+    }
+
+    func takePending(generation: Int) -> Pending? {
+      storage.withLock { s in
+        guard case .inFlight(generation, let pending) = s.phase else { return nil }
+        guard let pending else {
+          s.phase = .idle
+          return nil
+        }
+        s.phase = pending.immediate ? .inFlight(generation, nil) : .debouncing(generation)
+        return pending
+      }
+    }
+
+    func finish(generation: Int) {
+      storage.withLock { s in
+        switch s.phase {
+        case .debouncing(generation), .inFlight(generation, _):
+          s.phase = .idle
+        default:
+          break
+        }
+      }
+    }
+
+    func reset() {
+      storage.withLock { s in
+        s.generation &+= 1
+        s.phase = .idle
+      }
+    }
+  }
+
+  func refreshSnapshot(
+    _ state: inout State,
+    immediate: Bool = false,
+    cancelsInFlight: Bool = false
+  ) -> Effect<Action> {
+    let gate = state.snapshotRefreshGate
+    let initialServer = state.server
+    guard case let .start(generation, initialDelay) = gate.schedule(
+      server: initialServer,
+      immediate: immediate,
+      cancelsInFlight: cancelsInFlight
+    ) else { return .none }
     return .run { send in
-      try await clock.sleep(for: .milliseconds(250))
-      do {
-        LabMarks.mark("home_snapshot_request")
-        let snapshot = try await openCodeClient.homeSnapshot(server)
-        LabMarks.mark("home_snapshot_response")
-        guard !Task.isCancelled else { return }
-        await send(.snapshotRefreshed(snapshot))
-      } catch {
-        guard !Task.isCancelled else { return }
-        await send(.snapshotFailed)
+      defer { gate.finish(generation: generation) }
+      var currentServer = initialServer
+      var currentDelay = initialDelay
+      while true {
+        if currentDelay > .zero {
+          do { try await clock.sleep(for: currentDelay) } catch { return }
+        }
+        guard gate.beginFetch(generation: generation) else { return }
+        do {
+          LabMarks.mark("home_snapshot_request")
+          let snapshot = try await openCodeClient.homeSnapshot(currentServer)
+          LabMarks.mark("home_snapshot_response")
+          guard !Task.isCancelled else { return }
+          await send(.snapshotRefreshed(snapshot))
+        } catch {
+          guard !Task.isCancelled else { return }
+          await send(.snapshotFailed)
+          // Preserve an immediate trigger (e.g. foreground activation) that arrived
+          // while the failing request was on the wire; non-immediate triggers wait
+          // for the connection feature's normal retry backoff.
+          guard let next = gate.takePending(generation: generation), next.immediate else { return }
+          currentServer = next.server
+          currentDelay = .zero
+          continue
+        }
+        guard let next = gate.takePending(generation: generation) else { return }
+        currentServer = next.server
+        currentDelay = next.immediate ? .zero : .milliseconds(250)
       }
     }
     .cancellable(id: CancelID.refresh, cancelInFlight: true)

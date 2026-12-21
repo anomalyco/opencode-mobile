@@ -51,6 +51,17 @@ nonisolated final class RotatingPools: Sendable {
   /// Long enough for a task made from a pool read just before the swap to
   /// be created on it before it's invalidated.
   static let retireDelay: Duration = .seconds(2)
+  /// Sized above Apple's ~5% single-entry `URLCache` disk threshold so large
+  /// authenticated catalog responses (such as `/api/project` with inline SVG
+  /// icons, up to the server's 2 MiB ETag ceiling) stay cacheable for
+  /// `If-None-Match` / `304` revalidation across pool rotations.
+  static let responseCacheMemoryCapacity = 16 * 1024 * 1024
+  static let responseCacheDiskCapacity = 64 * 1024 * 1024
+  static let responseCache = URLCache(
+    memoryCapacity: responseCacheMemoryCapacity,
+    diskCapacity: responseCacheDiskCapacity,
+    directory: URL.cachesDirectory.appending(component: "http-cache", directoryHint: .isDirectory)
+  )
 
   private let pools: Mutex<OpenCodeTransport.Pools>
 
@@ -77,6 +88,7 @@ nonisolated final class RotatingPools: Sendable {
     let request = URLSessionConfiguration.default
     request.httpMaximumConnectionsPerHost = connectionsPerHost
     request.waitsForConnectivity = false
+    request.urlCache = Self.responseCache
     let stream = URLSessionConfiguration.default
     // Server heartbeats reset the idle interval, not a total stream deadline.
     stream.timeoutIntervalForRequest = 90

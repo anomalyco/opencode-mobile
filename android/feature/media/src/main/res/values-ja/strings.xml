@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">プレビューを表示</string>
     <string name="media_file_show_source_description">ソースを表示</string>
+    <string name="media_file_markdown_too_large">ソースを表示中：このファイルは大きすぎるか複雑なためプレビューできません</string>
     <string name="media_file_unwrap_lines_description">行を折り返さない</string>
     <string name="media_file_wrap_lines_description">行を折り返す</string>
     <string name="media_file_start_pip_description">ピクチャーインピクチャーを開始</string>

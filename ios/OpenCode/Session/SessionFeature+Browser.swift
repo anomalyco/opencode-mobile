@@ -220,12 +220,14 @@ extension SessionFeature {
       return .merge(refreshShells(&state), refreshJobs(&state))
 
     case let .familyResponse(.success(family)):
-      let queued = state.familyRead.finish()
       // A previous session's response, still in flight when a live call
-      // or recording carried this screen to another session.
+      // or recording carried this screen to another session. Drop it before
+      // finishing `familyRead` so it cannot clear the new screen's bookkeeping
+      // (`requestSessionFamily` always includes the root session first).
       if let rootID = state.familyRootID, !family.sessions.contains(where: { $0.id == rootID }) {
-        return queued ? refreshFamily(&state) : .none
+        return .none
       }
+      let queued = state.familyRead.finish()
       // A read queued behind this one may find more: only the last answer
       // makes the family fresh, so leaving and coming back still reads it.
       let applied = applyFamily(&state, family, isLatest: !queued)
@@ -372,8 +374,11 @@ extension SessionFeature {
     let server = state.server
     return .run { send in
       do throws(OpenCodeClientError) {
-        await send(.familyResponse(.success(try await openCodeClient.sessionFamily(server, root))))
+        let family = try await openCodeClient.sessionFamily(server, root)
+        guard !Task.isCancelled else { return }
+        await send(.familyResponse(.success(family)))
       } catch {
+        guard !Task.isCancelled else { return }
         await send(.familyResponse(.failure(error)))
       }
     }
@@ -389,8 +394,10 @@ extension SessionFeature {
     return .run { send in
       do throws(OpenCodeClientError) {
         let shells = try await openCodeClient.runningShells(server, session.directory)
+        guard !Task.isCancelled else { return }
         await send(.shellsResponse(sessionID: session.id, .success(shells)))
       } catch {
+        guard !Task.isCancelled else { return }
         await send(.shellsResponse(sessionID: session.id, .failure(error)))
       }
     }
@@ -408,8 +415,10 @@ extension SessionFeature {
     return .run { send in
       do throws(OpenCodeClientError) {
         let jobs = try await openCodeClient.runningJobs(server, session.id)
+        guard !Task.isCancelled else { return }
         await send(.jobsResponse(sessionID: session.id, .success(jobs)))
       } catch {
+        guard !Task.isCancelled else { return }
         await send(.jobsResponse(sessionID: session.id, .failure(error)))
       }
     }

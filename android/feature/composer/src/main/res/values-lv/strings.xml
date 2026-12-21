@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Lauzt rindas</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Vairs nejautāt par</string>
     <string name="composer_request_always_allow">Atļaut vienmēr</string>
 
     <!-- Queued messages -->
@@ -82,7 +81,6 @@
     <string name="composer_request_summary_hide_action">Slēpt detaļas</string>
     <string name="composer_request_summary_show_command_action">Rādīt pilnu komandu</string>
     <string name="composer_request_summary_show_details_action">Rādīt visas detaļas</string>
-    <string name="composer_request_show_scope_action">Rādīt, par ko vairs nejautās</string>
     <string name="composer_request_allow_once">Atļaut vienreiz</string>
     <string name="composer_request_sending_description">Notiek sūtīšana</string>
 

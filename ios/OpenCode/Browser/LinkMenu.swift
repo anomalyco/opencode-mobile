@@ -317,6 +317,7 @@ nonisolated enum LinkMenuText {
 /// Text's typesetter) to find which link, if any, is under a point.
 @MainActor
 final class LinkHitLayout {
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   private let storage = NSTextStorage()
   private let layoutManager = NSLayoutManager()
   private let container = NSTextContainer()

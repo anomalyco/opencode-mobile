@@ -10,6 +10,26 @@ nonisolated enum SyntaxHighlighter {
   static let maxHighlightedLineUTF8Bytes = 1_000
   /// Overall byte budget per highlight call, shared by code blocks and the file viewer.
   static let maxHighlightedUTF8Bytes = 128 * 1024
+  /// Fence info-string tags and file extensions representing plain text or prose
+  /// rather than code: keywords, capitalized words, and apostrophes stay uncolored.
+  static let plainTextLanguages: Set<String> = [
+    "text", "txt", "plaintext", "plain", "none", "nohighlight", "no-highlight",
+    "raw", "ascii", "output", "log", "md", "markdown", "mdx", "csv", "tsv", "rtf",
+  ]
+
+  /// True when a fence or file carries plain text (unlabelled, whitespace-only,
+  /// or an explicit plain-text/prose tag), matching OpenCode desktop.
+  static func isPlainText(language: String?) -> Bool {
+    guard let name = normalizedLanguage(language) else { return true }
+    return plainTextLanguages.contains(name)
+  }
+
+  private static func normalizedLanguage(_ hint: String?) -> String? {
+    guard let hint,
+          let token = hint.split(maxSplits: 1, omittingEmptySubsequences: true, whereSeparator: \.isWhitespace).first
+    else { return nil }
+    return token.lowercased()
+  }
 
   struct Result: Sendable {
     var text: AttributedString
@@ -37,13 +57,13 @@ nonisolated enum SyntaxHighlighter {
     maxUTF8Bytes: Int = maxHighlightedUTF8Bytes,
     language: String?
   ) {
-    guard !source.isEmpty, maxUTF8Bytes > 0 else { return }
+    guard !source.isEmpty, maxUTF8Bytes > 0, let parsedLanguage = Language(hint: language) else { return }
     let endIndex = highlightEndIndex(in: source, maxUTF8Bytes: maxUTF8Bytes)
     guard endIndex > source.startIndex else { return }
     var cursor = source.startIndex
     var utf16Cursor = 0
     attributed.beginEditing()
-    scanTokens(in: source, upTo: endIndex, language: Language(hint: language)) { range, kind in
+    scanTokens(in: source, upTo: endIndex, language: parsedLanguage) { range, kind in
       if cursor < range.lowerBound {
         utf16Cursor += source[cursor..<range.lowerBound].utf16.count
       }
@@ -67,6 +87,9 @@ nonisolated enum SyntaxHighlighter {
     maxUTF8Bytes: Int = maxHighlightedUTF8Bytes,
     reusing previous: (source: String, safePrefixUTF8Count: Int, safePrefixText: AttributedString)?
   ) -> Result {
+    guard !isPlainText(language: language) else {
+      return Result(text: AttributedString(code), safePrefixUTF8Count: 0, safePrefixText: AttributedString())
+    }
     if let previous,
        previous.safePrefixUTF8Count > 0,
        code.utf8.count >= previous.safePrefixUTF8Count,
@@ -101,13 +124,12 @@ nonisolated enum SyntaxHighlighter {
     maxUTF8Bytes: Int = maxHighlightedUTF8Bytes,
     computeSafePrefix: Bool = true
   ) -> Result {
-    guard !code.isEmpty, maxUTF8Bytes > 0 else {
+    guard !code.isEmpty, maxUTF8Bytes > 0, let language = Language(hint: language) else {
       return Result(text: AttributedString(code), safePrefixUTF8Count: 0, safePrefixText: AttributedString())
     }
     var code = code
     code.makeContiguousUTF8()
     let endLimit = highlightEndIndex(in: code, maxUTF8Bytes: maxUTF8Bytes)
-    let language = Language(hint: language)
     var result = AttributedString(code)
     var lastSafeNewlineEnd: String.Index?
 
@@ -327,8 +349,11 @@ nonisolated enum SyntaxHighlighter {
     var hashComments: Bool
     var singleQuoteStrings: Bool
 
-    init(hint: String?) {
-      switch hint.map({ $0.lowercased() }) {
+    init?(hint: String?) {
+      guard let name = SyntaxHighlighter.normalizedLanguage(hint),
+            !SyntaxHighlighter.plainTextLanguages.contains(name)
+      else { return nil }
+      switch name {
       case "swift":
         keywords = Language.swiftKeywords
         slashComments = true
@@ -380,7 +405,7 @@ nonisolated enum SyntaxHighlighter {
       "async", "await", "self",
     ]
 
-    /// Unlabelled fences get every general-purpose language's keywords.
+    /// Explicit code languages without a dedicated keyword list share general-purpose keywords.
     static let allKeywords = swiftKeywords.union(jsKeywords).union(pythonKeywords)
 
     static let shellKeywords: Set<String> = [

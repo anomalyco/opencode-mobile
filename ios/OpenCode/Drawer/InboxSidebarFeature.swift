@@ -76,7 +76,7 @@ struct InboxSidebarFeature {
         state.status.archivedIDs.remove(sessionID)
         guard let error else { return .none }
         AppLog.network.notice("Archive failed: \(error.logSummary)")
-        return failed(&state, "Couldn’t archive “\(title)”. \(error.message)")
+        return failed(&state, Self.errorMessage("Couldn’t archive “\(title)”", for: error))
 
       case .archiveErrorCleared:
         state.status.archiveError = nil
@@ -89,6 +89,12 @@ struct InboxSidebarFeature {
         return reduceSelection(into: &state, action: action)
       }
     }
+  }
+
+  /// Combines a “Couldn’t …” summary with `error`'s detail when safe to show.
+  nonisolated static func errorMessage(_ summary: String, for error: OpenCodeClientError) -> String {
+    guard let detail = ServerConnectionNotice.sanitizedDetail(error.message) else { return summary }
+    return "\(summary). \(detail)"
   }
 
   /// Shows `message` over the list for a few seconds.
@@ -172,6 +178,7 @@ extension HomeFeature.State {
   /// unread, then most recent.
   func inboxSidebarRows() -> [InboxSidebarRow] {
     let status = statusSnapshot()
+    let projectLookup = OpenCodeProject.Lookup(projects)
     return inboxSidebarOrderedSessions(status: status).map { session -> InboxSidebarRow in
       let indicator = status.indicator(for: session)
       let line: InboxSidebarRow.Line = switch indicator {
@@ -180,7 +187,7 @@ extension HomeFeature.State {
       case .unread, .none:
         cachedTranscriptItems(for: session).flatMap(InboxSidebarRow.replySnippet).map { .reply($0) } ?? .none
       }
-      let resolved = OpenCodeProject.resolved(for: session, in: projects)
+      let resolved = projectLookup.resolved(for: session)
       let project = resolved.name
       return InboxSidebarRow(
         id: session.id,

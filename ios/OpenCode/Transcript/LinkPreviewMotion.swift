@@ -51,6 +51,15 @@ final class LinkPreviewRowPresentation {
     let previous = heights.updateValue(height, forKey: preview.id)
     return previous.map { height - $0 } ?? (arrives ? height : 0)
   }
+
+  func purgeDecodedImages() {
+    for change in changes.values {
+      change.preview.image?.purgeDecoded()
+      for layer in change.previous {
+        layer.preview.image?.purgeDecoded()
+      }
+    }
+  }
 }
 
 /// One clock for the pixels only. Layout takes its final size immediately;

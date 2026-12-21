@@ -9,6 +9,62 @@ import XCTest
 @MainActor
 class FixtureUITestCase: XCTestCase {
   let app = XCUIApplication()
+  private var syncTeardowns: [@MainActor () -> Void] = []
+
+  /// Runs synchronously in LIFO order inside Objective-C `tearDown()`.
+  /// When a Swift `async throws` test fails an `XCTAssert` under
+  /// `continueAfterFailure = false`, XCTest unwinds the async task with
+  /// `_XCTestCaseInterruptionException`, which leaves Swift Concurrency's
+  /// `@MainActor` executor wedged; any `async` `tearDown()` or
+  /// `addTeardownBlock { @MainActor in … }` then deadlocks forever.
+  func addSyncTeardown(_ block: @escaping @MainActor () -> Void) {
+    syncTeardowns.append(block)
+  }
+
+  override func tearDown() {
+    nonisolated(unsafe) let test = self
+    MainActor.assumeIsolated {
+      test.runSyncTeardowns()
+    }
+    super.tearDown()
+  }
+
+  private func runSyncTeardowns() {
+    let blocks = syncTeardowns.reversed()
+    syncTeardowns.removeAll()
+    for block in blocks {
+      block()
+    }
+  }
+
+  /// Synchronous loopback fixture POST for `tearDown()` blocks that must not
+  /// touch Swift Concurrency's executor.
+  @discardableResult
+  func fixtureSync(path: String, body: [String: Any]? = nil) -> Bool {
+    guard var components = URLComponents(string: serverURL) else { return false }
+    components.path = path
+    components.query = nil
+    guard let url = components.url else { return false }
+    var request = URLRequest(url: url)
+    request.timeoutInterval = 5
+    if let body, let data = try? JSONSerialization.data(withJSONObject: body) {
+      request.httpMethod = "POST"
+      request.httpBody = data
+      request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    }
+    let semaphore = DispatchSemaphore(value: 0)
+    nonisolated(unsafe) var ok = false
+    let task = URLSession.shared.dataTask(with: request) { _, response, _ in
+      ok = (response as? HTTPURLResponse)?.statusCode == 200
+      semaphore.signal()
+    }
+    task.resume()
+    if semaphore.wait(timeout: .now() + .seconds(6)) == .timedOut {
+      task.cancel()
+      return false
+    }
+    return ok
+  }
 
   var serverURL: String {
     ProcessInfo.processInfo.environment["APPROVAL_FIXTURE_URL"] ?? "http://127.0.0.1:4105"

@@ -97,6 +97,10 @@
     <string name="transcript_attached_image_open_numbered_description">Åpne vedlagt bilde %1$d av %2$d</string>
     <string name="transcript_attached_image">Vedlagt bilde</string>
     <string name="transcript_tool_image_open_numbered_description">Åpne verktøybilde %1$d av %2$d</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="one">Vis %1$d bilde til</item>
+        <item quantity="other">Vis %1$d bilder til</item>
+    </plurals>
     <string name="transcript_media_unavailable">Medier ikke tilgjengelige</string>
     <string name="transcript_attached_file_description">Vedlagt fil %1$s</string>
 
@@ -142,6 +146,62 @@
     <plurals name="transcript_tool_group_used">
         <item quantity="one">Brukte %1$d verktøy</item>
         <item quantity="other">Brukte %1$d verktøy</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Skript</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Kalte</string>
+    <string name="transcript_tool_view_script">Vis skript</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d kall</item>
+        <item quantity="other">%1$d kall</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">Redigerte</string>
+    <string name="transcript_activity_ran">Kjørte</string>
+    <string name="transcript_activity_used">Brukte</string>
+    <string name="transcript_activity_explored">Utforsket</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d fil</item>
+        <item quantity="other">%1$d filer</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d lesing</item>
+        <item quantity="other">%1$d lesinger</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d søk</item>
+        <item quantity="other">%1$d søk</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d nettsøk</item>
+        <item quantity="other">%1$d nettsøk</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d side</item>
+        <item quantity="other">%1$d sider</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d ferdighet</item>
+        <item quantity="other">%1$d ferdigheter</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d kommando</item>
+        <item quantity="other">%1$d kommandoer</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d modellkall</item>
+        <item quantity="other">%1$d modellkall</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d underagent</item>
+        <item quantity="other">%1$d underagenter</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d redigert fil</item>
+        <item quantity="other">%1$d redigerte filer</item>
     </plurals>
 
     <!-- Question rows -->

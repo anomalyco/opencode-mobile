@@ -73,10 +73,12 @@ struct SettingsMenuRow<Selection: Hashable, Options: View>: View {
           }
         }
       }
-      .frame(minHeight: 28)
+      .padding(.vertical, 6)
+      .frame(minHeight: 44)
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
+    .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 4, trailing: 20))
     .accessibilityLabel(title)
     .accessibilityValue(value)
   }

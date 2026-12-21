@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">បង្ហាញការមើលជាមុន</string>
     <string name="media_file_show_source_description">បង្ហាញប្រភព</string>
+    <string name="media_file_markdown_too_large">កំពុងបង្ហាញប្រភព — ឯកសារនេះធំ ឬស្មុគស្មាញពេកសម្រាប់មើលជាមុន</string>
     <string name="media_file_unwrap_lines_description">កុំបំបែកបន្ទាត់ស្វ័យប្រវត្តិ</string>
     <string name="media_file_wrap_lines_description">បំបែកបន្ទាត់ស្វ័យប្រវត្តិ</string>
     <string name="media_file_start_pip_description">ចាប់ផ្តើមរូបភាពក្នុងរូបភាព</string>

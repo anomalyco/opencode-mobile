@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Vis forhåndsvisning</string>
     <string name="media_file_show_source_description">Vis kilde</string>
+    <string name="media_file_markdown_too_large">Viser kilde – denne filen er for stor eller kompleks til å forhåndsvises</string>
     <string name="media_file_unwrap_lines_description">Ikke bryt linjer</string>
     <string name="media_file_wrap_lines_description">Bryt linjer</string>
     <string name="media_file_start_pip_description">Start bilde-i-bilde</string>

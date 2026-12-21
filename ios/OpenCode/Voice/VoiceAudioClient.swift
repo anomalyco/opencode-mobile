@@ -87,8 +87,12 @@ nonisolated final class VoiceAudioLevels: Sendable {
     state.withLock { $0.assistant = 0 }
   }
 
-  func reset() {
-    state.withLock { $0 = State() }
+  func reset(keepingMuted: Bool = false) {
+    state.withLock {
+      var next = State()
+      next.isMuted = keepingMuted ? $0.isMuted : false
+      $0 = next
+    }
   }
 
   static func rmsLevel(pcm16: Data) -> Float {

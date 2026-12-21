@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">បើករូបថតពេញអេក្រង់</string>
     <string name="session_attachment_image_description">រូបភាពភ្ជាប់ %1$d</string>
     <string name="session_attachment_video_description">វីដេអូភ្ជាប់ %1$d</string>
+    <string name="session_attachment_video_file_description">វីដេអូភ្ជាប់ %1$s</string>
+    <string name="session_attachment_open_video_label">ចាក់វីដេអូពេញអេក្រង់</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">ចម្លើយផ្ទាល់ខ្លួនរបស់អ្នក</string>
     <string name="session_answer_own_type_label">វាយ ឬនិយាយបញ្ចូលចម្លើយផ្ទាល់ខ្លួន</string>
@@ -136,6 +138,7 @@
     <string name="session_message_placeholder">សារ</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">ត្រឡប់ទៅសម័យមេ។</string>
+    <string name="session_subagent_main_session">សម័យមេ</string>
     <string name="session_header_open_from_catch_up_label">បើកសម័យ ហើយចាកចេញពីការមើលព័ត៌មានថ្មីៗ</string>
     <string name="session_header_show_details_label">បង្ហាញព័ត៌មានលម្អិតសម័យ</string>
     <string name="session_header_idle_description">ទំនេរ</string>
@@ -164,9 +167,8 @@
     <string name="session_shell_load_earlier">ផ្ទុកលទ្ធផលមុន</string>
     <string name="session_shell_output_unavailable_title">មិនមានលទ្ធផល</string>
     <string name="session_shell_output_unavailable_message">ម៉ាស៊ីនមេលែងមានលទ្ធផលរបស់សែលនេះហើយ។</string>
-    <string name="session_shell_no_output_yet_title">មិនទាន់មានលទ្ធផល</string>
     <string name="session_shell_no_output_title">គ្មានលទ្ធផល</string>
-    <string name="session_shell_no_output_yet_message">លទ្ធផលបង្ហាញនៅទីនេះ ពេលពាក្យបញ្ជាបញ្ចេញវា។</string>
+    <string name="session_shell_waiting_for_output">កំពុងរង់ចាំលទ្ធផល…</string>
     <string name="session_shell_status_stopping">កំពុងឈប់…</string>
     <string name="session_shell_status_unavailable">មិនមាន</string>
     <string name="session_shell_status_interrupted">រំខាន</string>

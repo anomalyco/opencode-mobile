@@ -91,27 +91,43 @@ nonisolated extension OpenCodeClient {
     PreflightTranscript {
       let capture = TranscriptContextCapture()
       return await TranscriptContextCapture.$current.withValue(capture) {
-        do throws(OpenCodeClientError) {
-          async let sessionRead: OpenCodeSession? = includeSession
-            ? (try? await requestGetSession(server, sessionID: sessionID))
-            : nil
-          let items = try await requestTranscript(server, sessionID: sessionID, limit: limit)
-          let observedSession = await sessionRead
-          let captured = capture.take()
-          return PreflightTranscript.Outcome(
-            result: .success(items),
-            context: captured?.reading ?? .inconclusive,
-            pageCursor: captured?.pageCursor,
-            observedSession: observedSession
-          )
-        } catch {
-          let captured = capture.take()
-          return PreflightTranscript.Outcome(
-            result: .failure(error),
-            context: captured?.reading ?? .inconclusive,
-            pageCursor: captured?.pageCursor,
-            observedSession: nil
-          )
+        let sessionTask: Task<OpenCodeSession?, Never>? = includeSession
+          ? Task { try? await requestGetSession(server, sessionID: sessionID) }
+          : nil
+        defer { sessionTask?.cancel() }
+        return await withTaskCancellationHandler {
+          do throws(OpenCodeClientError) {
+            let items = try await requestTranscript(server, sessionID: sessionID, limit: limit)
+            let observedSession: OpenCodeSession?
+            if let sessionTask {
+              observedSession = await RetryBudget.bounded(.seconds(2)) {
+                await withTaskCancellationHandler {
+                  await sessionTask.value
+                } onCancel: {
+                  sessionTask.cancel()
+                }
+              } ?? nil
+            } else {
+              observedSession = nil
+            }
+            let captured = capture.take()
+            return PreflightTranscript.Outcome(
+              result: .success(items),
+              context: captured?.reading ?? .inconclusive,
+              pageCursor: captured?.pageCursor,
+              observedSession: observedSession
+            )
+          } catch {
+            let captured = capture.take()
+            return PreflightTranscript.Outcome(
+              result: .failure(error),
+              context: captured?.reading ?? .inconclusive,
+              pageCursor: captured?.pageCursor,
+              observedSession: nil
+            )
+          }
+        } onCancel: {
+          sessionTask?.cancel()
         }
       }
     }
@@ -399,9 +415,9 @@ nonisolated extension OpenCodeClient {
   private static func toolImages(
     in content: [ToolContentPayload]?, idPrefix: String
   ) -> [OpenCodeImageAttachment] {
-    let maxImages = 16
-    let maxImageBytes = 20_000_000
-    let maxTotalBytes = 32_000_000
+    let maxImages = InlineImageLimits.maxImages
+    let maxImageBytes = InlineImageLimits.maxImageBytes
+    let maxTotalBytes = InlineImageLimits.maxTotalBytes
     var totalBytes = 0
     var images: [OpenCodeImageAttachment] = []
     for (index, part) in (content ?? []).enumerated() {

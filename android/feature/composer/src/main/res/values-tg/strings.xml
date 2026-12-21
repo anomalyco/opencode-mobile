@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Сатрҳоро шиканед</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Барои инҳо дигар намепурсад</string>
     <string name="composer_request_always_allow">Ҳамеша иҷозат диҳед</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">Тафсилотро пинҳон кунед</string>
     <string name="composer_request_summary_show_command_action">Фармони пурраро нишон диҳед</string>
     <string name="composer_request_summary_show_details_action">Тафсилоти пурраро нишон диҳед</string>
-    <string name="composer_request_show_scope_action">Нишон диҳед, ки барои чӣ дигар намепурсад</string>
     <string name="composer_request_allow_once">Як бор иҷозат диҳед</string>
     <string name="composer_request_sending_description">Фиристода мешавад</string>
 

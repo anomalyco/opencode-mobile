@@ -263,6 +263,8 @@ struct SessionKeyboardShortcutsModifier: ViewModifier {
     var onSelectSession: (String) -> Void = { _ in }
     var onFocusSearch: () -> Void = {}
     var onStartNewSession: () -> Void = {}
+
+    nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   }
 
   let store: StoreOf<HomeFeature>
@@ -339,7 +341,7 @@ struct SessionKeyboardShortcutsModifier: ViewModifier {
 /// Captures the enclosing `UIWindow` so shortcut execution can guard against
 /// UIKit/view-local modal presentations (`MediaViewerController`, Camera,
 /// Queued Messages) scoped to this window alone.
-private struct ShortcutWindowProbe: UIViewRepresentable {
+struct ShortcutWindowProbe: UIViewRepresentable {
   let onWindow: (UIWindow?) -> Void
 
   func makeUIView(context: Context) -> ProbeView {

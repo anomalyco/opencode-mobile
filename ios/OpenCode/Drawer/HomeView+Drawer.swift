@@ -2,7 +2,7 @@ import ComposableArchitecture
 import SwiftUI
 import UIKit
 
-private struct DrawerArchivedTrigger: Equatable {
+struct DrawerArchivedTrigger: Equatable {
   var visible: Bool
   var connected: Bool
   var serverID: String
@@ -37,6 +37,18 @@ extension HomeView {
         inboxSidebarList
       } else {
         sessionList(width: width, insets: insets, footerBottom: footerBottom, customBottom: customBottom)
+      }
+    }
+    .onChange(
+      of: DrawerArchivedTrigger(
+        visible: isDrawerVisible,
+        connected: store.hasConnected,
+        serverID: store.server.persistenceID
+      ),
+      initial: true
+    ) { _, trigger in
+      if trigger.visible, trigger.connected {
+        store.send(.inboxSidebar(.archived(.listRequested)))
       }
     }
     .modifier(DrawerListPerfProbe.Marker())
@@ -172,18 +184,6 @@ extension HomeView {
       if DrawerTimeReveal.isTraced { DrawerRevealTrace(reveal: timeReveal) }
       if DrawerPinDrag.isTraced { DrawerPinDragTraceView(pinDrag: pinDrag) }
       #endif
-    }
-    .onChange(
-      of: DrawerArchivedTrigger(
-        visible: isDrawerVisible,
-        connected: store.hasConnected,
-        serverID: store.server.persistenceID
-      ),
-      initial: true
-    ) { _, trigger in
-      if trigger.visible, trigger.connected {
-        store.send(.inboxSidebar(.archived(.listRequested)))
-      }
     }
   }
 
@@ -366,13 +366,22 @@ extension HomeView {
     SessionRowMenu(store: store, session: session, isPinned: isPinned).uiMenu
   }
 
+  /// Whether selecting `sessionID` changes what sits on screen (another
+  /// session, a pushed subagent, or the root session’s open in-app browser).
+  static func selectionChangesScreen(_ sessionID: String, in state: HomeFeature.State) -> Bool {
+    state.sessionDetail?.session?.id != sessionID
+      || !state.subagentStack.isEmpty
+      || state.sessionDetail?.browser.isOpen == true
+  }
+
   private func selectSession(_ sessionID: String) {
+    let changesScreen = Self.selectionChangesScreen(sessionID, in: store.state)
     // Another session opens with the keyboard down from its first frame.
-    if sessionID != selectedSessionID { DrawerKeyboardHold.cardWillChange() }
+    if changesScreen { DrawerKeyboardHold.cardWillChange() }
     // An uncached session keeps the old one's card until it loads; the
     // drawer closes onto the one chosen, in the same update.
     chosenSessionID = sessionID
-    if selectedSessionID != sessionID { store.send(.sessionTapped(sessionID)) }
+    if changesScreen { store.send(.sessionTapped(sessionID)) }
     endSearch()
     closeSessionDrawer()
   }
@@ -408,6 +417,48 @@ extension HomeView {
     }
     DrawerKeyboardHold.setDrawerSearching(true)
     search.requestFocus()
+  }
+
+  /// Starts composer dictation when the hardware-keyboard shortcut is held.
+  /// Locks the hold immediately so the waveform bar shows without finger-drag
+  /// guides, while keeping the draft untouched until release or cancel.
+  func startDictationFromShortcut(in window: UIWindow?) -> Int? {
+    guard !SessionKeyboardShortcuts.isBlockedByOverlay(
+      state: store.state,
+      isBlockedByAppOverlay: isBlockedByAppOverlay,
+      hasPresentedModal: SessionKeyboardShortcuts.hasPresentedModalController(in: window)
+    ) else { return nil }
+    guard !search.isSearching, store.search.isEmpty else { return nil }
+    guard !(store.showsDrawerLabel && isSessionDrawerPresented) else { return nil }
+    guard store.sessionDetail?.callOwnsAudio != true else { return nil }
+    guard let top = store.topDetail, !top.isDictating, !top.isFinishingDictation else { return nil }
+    if let topID = store.subagentStack.ids.last {
+      store.send(.subagentStack(.element(id: topID, action: .micPressBegan)))
+      store.send(.subagentStack(.element(id: topID, action: .micPressInterrupted)))
+    } else {
+      store.send(.sessionDetail(.presented(.micPressBegan)))
+      store.send(.sessionDetail(.presented(.micPressInterrupted)))
+    }
+    guard let started = store.topDetail, started.isDictating else { return nil }
+    return started.dictationRecording
+  }
+
+  /// Finishes the keyboard-held dictation matching `recording` and inserts its words into the draft.
+  func finishDictationFromShortcut(recording: Int) {
+    if let child = store.subagentStack.last(where: { $0.isDictating && $0.dictationRecording == recording }) {
+      store.send(.subagentStack(.element(id: child.id, action: .dictationInsertTapped)))
+    } else if let detail = store.sessionDetail, detail.isDictating, detail.dictationRecording == recording {
+      store.send(.sessionDetail(.presented(.dictationInsertTapped)))
+    }
+  }
+
+  /// Discards the keyboard-held dictation matching `recording` without touching the draft.
+  func cancelDictationFromShortcut(recording: Int) {
+    if let child = store.subagentStack.last(where: { $0.isDictating && $0.dictationRecording == recording }) {
+      store.send(.subagentStack(.element(id: child.id, action: .micPressCancelled)))
+    } else if let detail = store.sessionDetail, detail.isDictating, detail.dictationRecording == recording {
+      store.send(.sessionDetail(.presented(.micPressCancelled)))
+    }
   }
 
   /// The drawer's own spring (`Motion.release`, `SessionDrawerContainer`)

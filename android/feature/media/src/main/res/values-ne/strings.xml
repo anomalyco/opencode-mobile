@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">पूर्वावलोकन देखाउनुहोस्</string>
     <string name="media_file_show_source_description">स्रोत देखाउनुहोस्</string>
+    <string name="media_file_markdown_too_large">स्रोत देखाइँदैछ—यो फाइल पूर्वावलोकन गर्न धेरै ठूलो वा जटिल छ</string>
     <string name="media_file_unwrap_lines_description">लाइनहरू नबेर्नुहोस्</string>
     <string name="media_file_wrap_lines_description">लाइनहरू बेर्नुहोस्</string>
     <string name="media_file_start_pip_description">पिक्चर इन पिक्चर सुरु गर्नुहोस्</string>

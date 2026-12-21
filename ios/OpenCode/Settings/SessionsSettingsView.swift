@@ -12,6 +12,7 @@ struct SessionsSettingsView: View {
   var send: (HomeFeature.SettingsAction) -> Void = { _ in }
   @Shared(.returnKeySends) private var returnKeySends = false
   @Shared(.sendVoiceAsAudio) private var sendVoiceAsAudio = false
+  @Shared(.dictationShortcut) private var dictationShortcut = .default
   @Shared(.newSessionStart) private var newSessionStart = .defaultDirectory
 
   var body: some View {
@@ -51,6 +52,16 @@ struct SessionsSettingsView: View {
           .accessibilityIdentifier("settings-send-voice-as-audio")
       } footer: {
         Text("Compatible models hear your recording. Stop before sending to edit the text instead.")
+      }
+      Section {
+        NavigationLink {
+          DictationShortcutSettingsView(shortcut: dictationShortcut) { send(.dictationShortcutChanged($0)) }
+        } label: {
+          LabeledContent("Dictation Key", value: dictationShortcut.compactLabel)
+        }
+        .accessibilityIdentifier("settings-dictation-shortcut")
+      } footer: {
+        Text("Hold on a hardware keyboard to dictate into your message.")
       }
       DefaultAgentSection { send(.defaultAgentChanged($0)) }
     }

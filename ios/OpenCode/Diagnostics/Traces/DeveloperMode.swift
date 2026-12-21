@@ -1,4 +1,5 @@
 import Foundation
+import Security
 import Sharing
 
 /// Developer Mode: finished voice calls and explicit problem reports
@@ -23,28 +24,45 @@ nonisolated enum DeveloperMode {
     return enabled
   }
 
-  /// This iPhone's owner key, made once.
-  @MainActor static func owner() -> String {
+  /// This iPhone's owner key, made once. Returns `nil` without persisting if
+  /// the system random generator fails.
+  @MainActor static func owner(
+    randomBytes: (UnsafeMutableRawBufferPointer) -> OSStatus = { buffer in
+      guard let baseAddress = buffer.baseAddress else { return errSecParam }
+      return SecRandomCopyBytes(kSecRandomDefault, buffer.count, baseAddress)
+    }
+  ) -> String? {
     @Shared(.developerModeOwner) var owner
     if let owner, owner.count == 64 { return owner }
     var bytes = [UInt8](repeating: 0, count: 32)
-    _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
+    let status = bytes.withUnsafeMutableBytes(randomBytes)
+    guard status == errSecSuccess else {
+      AppLog.app.error("Couldn’t create the Developer Mode owner key (OSStatus \(status))")
+      return nil
+    }
     let made = bytes.map { String(format: "%02x", $0) }.joined()
     $owner.withLock { $0 = made }
     return made
   }
 
-  @MainActor static var webURL: URL { base.appending(path: "c/\(owner())") }
+  @MainActor static var webURL: URL? {
+    owner().map { base.appending(path: "c/\($0)") }
+  }
 
   /// One trace's page. Carries the owner key: never log it.
-  @MainActor static func traceURL(_ id: UUID) -> URL { webURL.appending(path: "t/\(id.uuidString)") }
+  @MainActor static func traceURL(_ id: UUID) -> URL? {
+    webURL?.appending(path: "t/\(id.uuidString)")
+  }
 
   @discardableResult
-  static func upload(_ log: VoiceCallLog) async -> Bool {
+  static func upload(
+    _ log: VoiceCallLog,
+    perform: (@Sendable (URLRequest) async throws -> (Data, URLResponse))? = nil
+  ) async -> Bool {
     let encoder = JSONEncoder()
     encoder.dateEncodingStrategy = .iso8601
-    guard let body = try? encoder.encode(log) else { return false }
-    return await put("v1/logs", id: log.id, body: body, policy: .request)
+    guard let body = try? encoder.encode(log.redacted()) else { return false }
+    return await put("v1/logs", id: log.id, body: body, policy: .request, perform: perform)
   }
 
   @discardableResult
@@ -95,6 +113,7 @@ nonisolated enum DeveloperMode {
     perform: (@Sendable (URLRequest) async throws -> (Data, URLResponse))? = nil
   ) async -> Bool {
     let owner = await MainActor.run { Self.owner() }
+    guard let owner else { return false }
     var request = URLRequest(url: base.appending(path: "\(path)/\(owner)/\(id.uuidString)"), timeoutInterval: 30)
     request.httpMethod = "PUT"
     request.httpBody = body

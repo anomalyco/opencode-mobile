@@ -74,6 +74,13 @@ extension HomeFeature {
       // the call's card (the orb's own tap, with its haptic). Never an End:
       // that's on the card.
       if state.drawerCallIsLive {
+        // While a failure/dropped card or AI consent sheet is up on the session
+        // behind the drawer, HomeView hides the floating orb window; close the
+        // drawer to bring it forward instead of tapping an unmounted orb.
+        if let voice = state.sessionDetail?.voice, voice.phase.showsCard || voice.pendingAIConsent != nil {
+          state.drawerCloseRequests += 1
+          return .none
+        }
         return .send(.sessionDetail(.presented(.voice(.presented(.floatingStage(.orbTapped))))))
       }
       guard state.connectionStatus != .disconnected else { return .none }

@@ -288,6 +288,12 @@ struct HomeView: View {
       onFocusSearch: { focusDrawerSearchFromShortcut() },
       onStartNewSession: { startNewSessionFromDrawer() }
     ))
+    .modifier(DictationShortcutMonitorModifier(
+      isActive: !store.isSettingsShown && !isBlockedByAppOverlay,
+      onStart: { startDictationFromShortcut(in: $0) },
+      onFinish: { finishDictationFromShortcut(recording: $0) },
+      onCancel: { cancelDictationFromShortcut(recording: $0) }
+    ))
   }
 
   var body: some View {

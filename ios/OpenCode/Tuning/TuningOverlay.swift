@@ -8,6 +8,7 @@ import UIKit
 /// no window, no socket, and every tunable reads its default.
 @MainActor
 final class TuningOverlay {
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   static let shared = TuningOverlay()
 
   let store: StoreOf<TuningFeature> = Store(initialState: TuningFeature.State()) { TuningFeature() }

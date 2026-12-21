@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Trego pamjen paraprake</string>
     <string name="media_file_show_source_description">Trego kodin burimor</string>
+    <string name="media_file_markdown_too_large">Po shfaqet kodi burimor — ky skedar është tepër i madh ose i ndërlikuar për pamje paraprake</string>
     <string name="media_file_unwrap_lines_description">Mos i mbështill rreshtat</string>
     <string name="media_file_wrap_lines_description">Mbështill rreshtat</string>
     <string name="media_file_start_pip_description">Nis figurën brenda figurës</string>

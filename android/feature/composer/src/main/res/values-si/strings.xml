@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">පේළි නවන්න</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">මේවා සඳහා නැවත අසන්නේ නැහැ</string>
     <string name="composer_request_always_allow">සෑම විටම ඉඩ දෙන්න</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">විස්තර සඟවන්න</string>
     <string name="composer_request_summary_show_command_action">සම්පූර්ණ විධානය පෙන්වන්න</string>
     <string name="composer_request_summary_show_details_action">සම්පූර්ණ විස්තර පෙන්වන්න</string>
-    <string name="composer_request_show_scope_action">නැවත නොඅසන දේ පෙන්වන්න</string>
     <string name="composer_request_allow_once">වරක් ඉඩ දෙන්න</string>
     <string name="composer_request_sending_description">යවමින්</string>
 

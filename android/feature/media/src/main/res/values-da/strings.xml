@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Vis forhåndsvisning</string>
     <string name="media_file_show_source_description">Vis kildekode</string>
+    <string name="media_file_markdown_too_large">Viser kildekode – denne fil er for stor eller kompleks til forhåndsvisning</string>
     <string name="media_file_unwrap_lines_description">Ombryd ikke linjer</string>
     <string name="media_file_wrap_lines_description">Ombryd linjer</string>
     <string name="media_file_start_pip_description">Start billede i billede</string>

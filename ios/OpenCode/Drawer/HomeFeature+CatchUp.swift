@@ -104,7 +104,10 @@ extension HomeFeature {
       // Waiting sessions keep their unread state as well as their request:
       // what led up to the question is still unseen.
       let status = state.statusSnapshot()
-      let unread = state.sessions.filter { status.indicator(for: $0) == .unread }
+      let archiving = state.inboxSidebarStatus.archivedIDs
+      let unread = state.sessions.filter {
+        !archiving.contains($0.id) && status.needsCatchUp($0) && status.indicator(for: $0) == .unread
+      }
       guard !unread.isEmpty else { return .none }
       haptics.play(.selection)
       return markReadTogether(unread, &state)

@@ -99,6 +99,11 @@
     <string name="transcript_attached_image_open_numbered_description">Отвори приложену слику %1$d од %2$d</string>
     <string name="transcript_attached_image">Приложена слика</string>
     <string name="transcript_tool_image_open_numbered_description">Отвори слику алата %1$d од %2$d</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="one">Прикажи још %1$d слику</item>
+        <item quantity="few">Прикажи још %1$d слике</item>
+        <item quantity="other">Прикажи још %1$d слика</item>
+    </plurals>
     <string name="transcript_media_unavailable">Медији нису доступни</string>
     <string name="transcript_attached_file_description">Приложена датотека %1$s</string>
 
@@ -146,6 +151,73 @@
         <item quantity="one">Коришћен %1$d алат</item>
         <item quantity="few">Коришћена %1$d алата</item>
         <item quantity="other">Коришћено %1$d алата</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Скрипта</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Позвано</string>
+    <string name="transcript_tool_view_script">Прикажи скрипту</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d позив</item>
+        <item quantity="few">%1$d позива</item>
+        <item quantity="other">%1$d позива</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Измењено</string>
+    <string name="transcript_activity_ran">Покренуто</string>
+    <string name="transcript_activity_used">Коришћено</string>
+    <string name="transcript_activity_explored">Истражено</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d датотека</item>
+        <item quantity="few">%1$d датотеке</item>
+        <item quantity="other">%1$d датотека</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d читање</item>
+        <item quantity="few">%1$d читања</item>
+        <item quantity="other">%1$d читања</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d претрага</item>
+        <item quantity="few">%1$d претраге</item>
+        <item quantity="other">%1$d претрага</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d веб претрага</item>
+        <item quantity="few">%1$d веб претраге</item>
+        <item quantity="other">%1$d веб претрага</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d страница</item>
+        <item quantity="few">%1$d странице</item>
+        <item quantity="other">%1$d страница</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d вештина</item>
+        <item quantity="few">%1$d вештине</item>
+        <item quantity="other">%1$d вештина</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d команда</item>
+        <item quantity="few">%1$d команде</item>
+        <item quantity="other">%1$d команди</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d позив модела</item>
+        <item quantity="few">%1$d позива модела</item>
+        <item quantity="other">%1$d позива модела</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d субагент</item>
+        <item quantity="few">%1$d субагента</item>
+        <item quantity="other">%1$d субагената</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d измењена датотека</item>
+        <item quantity="few">%1$d измењене датотеке</item>
+        <item quantity="other">%1$d измењених датотека</item>
     </plurals>
 
     <!-- Question rows -->
