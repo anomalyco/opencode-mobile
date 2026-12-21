@@ -383,6 +383,42 @@ class SendOutboxTests {
         h.skipInFlightEffects()
     }
 
+    @Test fun retryingHeldSendFromStaleLaneMigratesToResolvedSessionLane() = outboxTest { h ->
+        val posts = Posts()
+        val slow = Gate()
+        val attempts = LockIsolated(0)
+        val draft = h.draftState("Check the layout")
+        val state = draft.copy(autocomplete = draft.autocomplete.copy(commands = ComposerAutocompleteTestSupport.sampleCommands))
+        val store = h.store(state, posts, post = { id, _ -> if (id != first) slow.wait() }, dependencies = {
+            this[OpenCodeClient] = this[OpenCodeClient].copy(
+                createSession = { _, _, _ ->
+                    if (attempts.increment() == 1) throw OpenCodeClientError(message = "Bad request", statusCode = 400)
+                    session
+                },
+                sendCommand = { _, _, _, _, _, _ -> },
+            )
+        })
+
+        store.send(Action.SendTapped)
+        store.receive(requestFailed)
+        // The command creates the session outside the draft's outbox.
+        type("/review check main", store)
+        store.send(Action.SendTapped)
+        store.receive(Action.SessionCreated::class)
+        type("Run the tests", store)
+        store.send(Action.SendTapped)
+        settle()
+        val inFlight = posts.ids.single()
+
+        store.send(Action.FailedSendRetryTapped(first))
+        settle()
+        assertEquals(listOf(inFlight), posts.ids)
+        slow.open()
+        waitForAdmission(listOf(inFlight, first), store)
+        assertEquals(listOf(inFlight, first), posts.ids)
+        h.skipInFlightEffects()
+    }
+
     @Test fun aDraftsSecondSendGoesToTheSessionItsFirstCreates() = outboxTest { h ->
         val created = OpenCodeSession(id = "ses_new", serverTitle = "New session", projectID = "p", directory = "/project", updatedAt = SessionTestSupport.distantPast)
         val posts = Posts()

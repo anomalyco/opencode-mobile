@@ -298,23 +298,21 @@ class PromptOutbox(
             storage.generation += 1
             val explicitSessionID = (lane as? Lane.Session)?.id
             val explicitDraftID = (lane as? Lane.Draft)?.id
-            val key: String
+            var key = resolve(lane, serverKey)
+            var retry: NetworkRetry.ManualOperation? = null
             val located = locate(id)
             if (located != null) {
-                key = located.first
-                val index = located.second
-                val laneState = storage.lanes.getValue(key)
-                if (laneState.items[index].phase == Phase.Held) {
-                    val operation = laneState.items[index].networkOperation
-                    operation.retried()
-                    laneState.items.removeAt(index)
-                    laneState.items += Item(
-                        pending = pending, job = job, phase = Phase.Waiting,
-                        backgroundKey = backgroundKey, generation = storage.generation, networkOperation = operation,
-                    )
+                val (oldKey, index) = located
+                val items = storage.lanes.getValue(oldKey).items
+                if (items[index].phase == Phase.Held) {
+                    retry = items.removeAt(index).networkOperation
+                    retry.retried()
+                    if (oldKey != key) prune(oldKey)
+                } else {
+                    key = oldKey
                 }
-            } else {
-                key = resolve(lane, serverKey)
+            }
+            if (located == null || retry != null) {
                 if (storage.lanes[key] == null) {
                     // A draft lane creates its session under this ID; one the share sheet may
                     // already have made (`newSessionID`) is found, not made twice.
@@ -328,8 +326,10 @@ class PromptOutbox(
                     if (lane is Lane.Draft) state.isDraft = true
                     storage.lanes[key] = state
                 }
-                storage.lanes[key]?.items?.add(
-                    Item(pending = pending, job = job, phase = Phase.Waiting, backgroundKey = backgroundKey, generation = storage.generation),
+                storage.lanes.getValue(key).items += Item(
+                    pending = pending, job = job, phase = Phase.Waiting,
+                    backgroundKey = backgroundKey, generation = storage.generation,
+                    networkOperation = retry ?: NetworkRetry.ManualOperation(),
                 )
             }
             val state = storage.lanes[key]
