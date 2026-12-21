@@ -51,7 +51,11 @@ from translations import (
 TRANSLATE_MODEL = "opencode/gemini-4-neon#high"
 REVIEW_MODEL = "opencode/gemini-4-neon#high"
 DESKTOP_URL = "https://raw.githubusercontent.com/anomalyco/opencode/dev"
-DESKTOP_FOLDERS = ["packages/app/src/runtime/i18n", "packages/ui/src/i18n"]
+DESKTOP_FOLDERS = [
+    ("packages/desktop/crates/opencode-i18n/locales/official", "json"),
+    ("packages/desktop/crates/opencode-i18n/locales/intl", "json"),
+    ("packages/ui/src/i18n", "ts"),
+]
 CHUNK_SIZE = 60
 ATTEMPTS = 3
 
@@ -244,9 +248,9 @@ def desktop_terms(code):
     """Returns English -> the desktop's translations of its short UI text (up to three words)."""
     english = {}
     translated = {}
-    for folder in DESKTOP_FOLDERS:
-        english.update(read_desktop(f"{folder}/en.ts"))
-        translated.update(read_desktop(f"{folder}/{code}.ts"))
+    for folder, ext in DESKTOP_FOLDERS:
+        english.update(read_desktop(f"{folder}/en.{ext}"))
+        translated.update(read_desktop(f"{folder}/{code}.{ext}"))
     terms = {}
     for key, text in english.items():
         if key not in translated or "{{" in text or len(text.split()) > 3:
@@ -470,8 +474,8 @@ def translate_file(language, english_path, terms, guidance, model, workdir, revi
 
 
 def has_desktop():
-    for folder in DESKTOP_FOLDERS:
-        if not fetch_desktop(f"{folder}/en.ts"):
+    for folder, ext in DESKTOP_FOLDERS:
+        if not fetch_desktop(f"{folder}/en.{ext}"):
             return False
     return True
 
