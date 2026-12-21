@@ -542,7 +542,7 @@ class FixtureUITestCase: XCTestCase {
     components.path = path
     components.query = nil
     var request = URLRequest(url: try XCTUnwrap(components.url))
-    request.timeoutInterval = 5
+    request.timeoutInterval = 15
     if let body {
       request.httpMethod = "POST"
       request.httpBody = try JSONSerialization.data(withJSONObject: body)

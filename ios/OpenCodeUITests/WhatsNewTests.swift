@@ -290,7 +290,7 @@ final class WhatsNewTests: SessionLabUITestCase {
     try await startLab(appearance: "light")
     XCTAssertTrue(whatsNewButton.waitForExistence(timeout: 5))
 
-    whatsNewButton.press(forDuration: 1.0)
+    holdForMenu(whatsNewButton, duration: 1.0)
     let hide = app.buttons["Hide"]
     XCTAssertTrue(hide.waitForExistence(timeout: 5))
     capture("drawer-rows-menu-light")

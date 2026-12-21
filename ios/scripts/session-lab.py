@@ -4288,8 +4288,8 @@ Check `OpenCode/SessionView.swift` alongside `ConfigPermissionV1` — **bold lea
     def start_live_tool(self, duration_ms=7000, with_image=False, settle_sibling=False):
         """A live-only tool that REST cannot project until its durable end.
         A mid-run queued send forces a page read across that gap."""
-        if self.checkpoint != "long" or not 1000 <= duration_ms <= 15000:
-            raise ValueError("live-tool requires long and a 1000...15000ms duration")
+        if self.checkpoint != "long" or not 1000 <= duration_ms <= 30000:
+            raise ValueError("live-tool requires long and a 1000...30000ms duration")
         with self.condition:
             if self.window_stream_active:
                 raise ValueError("a stream is already active")

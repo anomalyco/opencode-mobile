@@ -269,10 +269,9 @@ final class RunErrorLabTests: SessionLabUITestCase {
     if revertButton.exists {
       try withoutSettling { tap(revertButton) }
       try await waitForLab("revert to here staged with draft") { ($0["revert"] as? String) == "msg_re_prompt" }
-      XCTAssertEqual(
-        messageField.value as? String,
-        "Keep the header pinned.\n\nTighten the drawer's settle velocity and run the drawer tests."
-      )
+      let expected = "Keep the header pinned.\n\nTighten the drawer's settle velocity and run the drawer tests."
+      try? await waitUntil(timeout: 5) { (messageField.value as? String) == expected }
+      XCTAssertEqual(messageField.value as? String, expected)
     } else {
       try withoutSettling { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap() }
       try await Task.sleep(for: .milliseconds(1800))

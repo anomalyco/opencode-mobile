@@ -117,7 +117,10 @@ final class TitleLoadingTests: SessionLabUITestCase {
   /// reads again at once: one continuous cue, not two.
   func testBackToBackReadsBreatheAsOne() async throws {
     try await openLab()
-    let samples = try await resume(ms: 300, eventMs: 800, watch: 3.5)
+    // Stay above resyncCueDelay (350 ms) so the first read reliably shows the
+    // cue, while keeping the stream handshake inside resyncCueMinimum (900 ms)
+    // so the reconnect read continues the same cue instead of starting a second.
+    let samples = try await resume(ms: 500, eventMs: 800, watch: 4.0)
     XCTAssertEqual(cues(samples), 1, "Back-to-back reads keep one cue: \(samples)")
   }
 

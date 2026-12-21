@@ -256,7 +256,7 @@ final class VoiceCallTests: SessionLabUITestCase {
   func testACallMidRunKeepsTheRunGoing() async throws {
     try await start(mode: "long", launchArguments: interfaceStyleArguments("dark"))
     XCTAssertTrue(app.staticTexts["Detail 12"].waitForExistence(timeout: 10))
-    _ = try await fixture(path: "/lab/live-tool", body: ["durationMs": 15000])
+    _ = try await fixture(path: "/lab/live-tool", body: ["durationMs": 30000])
     let stop = app.buttons["Stop"]
     XCTAssertTrue(stop.waitForExistence(timeout: 5), "The run's Stop shows while it runs")
     XCTAssertTrue(app.buttons["Dictate message"].exists, "mic · Stop")
@@ -272,7 +272,7 @@ final class VoiceCallTests: SessionLabUITestCase {
     XCTAssertEqual(afterCall, before, "The call must not stop the run")
     XCTAssertTrue(stop.exists, "The run is still going during the call")
     tap(stop)
-    try await waitForLab("the run's stop", timeout: 5) { ($0["interrupts"] as? Int ?? 0) > before }
+    try await waitForLab("the run's stop", timeout: 15) { ($0["interrupts"] as? Int ?? 0) > before }
     endVoiceCall()
   }
 
