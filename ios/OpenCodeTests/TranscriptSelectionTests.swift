@@ -444,6 +444,39 @@ struct TranscriptSelectionTests {
     #expect(!selection.hasSelection && selection.isHidden)
   }
 
+  @Test func refreshReplySelectionKeepsSurvivingSuffixAndClearsRemovedReply() throws {
+    let first = OpenCodeMarkdownBlock.blocks(from: "First part.", inlineCache: nil)
+    let second = OpenCodeMarkdownBlock.blocks(from: "Second part.", inlineCache: nil)
+    let user = TranscriptEntry.userGroup(id: "u1", items: [.userText(id: "u1", text: "Go")], startsTurn: true)
+    let a1 = TranscriptEntry.single(.assistantMarkdown(id: "a1", blocks: first))
+    let a2 = TranscriptEntry.single(.assistantMarkdown(id: "a2", blocks: second))
+    let entries = [user, a1, a2]
+    let (window, controller) = try Self.hostList(entries: entries)
+    defer { window.isHidden = true }
+
+    let selection = controller.replySelection
+    let document = try #require(TranscriptSelectionDocument.make(
+      rows: TranscriptSelectionDocument.replyRows(containing: "a1", in: entries), context: TranscriptSelectionContext()
+    ) as TranscriptSelectionDocument?)
+    selection.setDocument(document)
+    let secondRange = document.string.range(of: "Second")
+    #expect(secondRange.location != NSNotFound)
+    selection.select(secondRange)
+    #expect(selection.hasSelection)
+
+    // Dropping the prefix row exercises the fallback set scan while keeping `a2`.
+    var trimmed = controller.configuration
+    trimmed.entries = [user, a2]
+    controller.update(configuration: trimmed, composerHeight: 80, top: .init(), reduceMotion: true, jumpRequest: 0)
+    #expect(selection.hasSelection)
+    #expect(selection.itemIDs == ["a2"])
+
+    // Dropping the entire reply clears the selection.
+    var cleared = controller.configuration
+    cleared.entries = [user]
+    controller.update(configuration: cleared, composerHeight: 80, top: .init(), reduceMotion: true, jumpRequest: 0)
+    #expect(!selection.hasSelection && selection.isHidden)
+  }
   /// Nothing selection-related runs while nothing is selected: a reply's
   /// leaves mount no anchor views until a finger lands on its turn, and let
   /// them go once that touch becomes a scroll.

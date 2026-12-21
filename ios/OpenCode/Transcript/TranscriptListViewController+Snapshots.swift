@@ -67,7 +67,6 @@ extension TranscriptListViewController {
     }
 #endif
     let previousEntries = previousConfiguration?.entries ?? []
-    let oldItemIDs = Set(previousEntries.flatMap(\.itemIDs))
     let oldMessageRowsByStableID = visit.messageRowsByStableID
     let oldRowPropsByStableID = visit.rowPropsByStableID
     let oldUserRunsByStableID = visit.userRunsByStableID
@@ -80,7 +79,6 @@ extension TranscriptListViewController {
       return (oldUserRunsByStableID[stableID] ?? .alone).joinsAbove == (visit.userRunsByStableID[stableID] ?? .alone).joinsAbove
     }
     let oldOrder = dataSource.snapshot().itemIdentifiers
-    let oldItems = Set(oldOrder)
     let anchor = capturePositionAnchor()
     let identityPlan = TranscriptRowIdentityPlan.make(
       previousEntries: previousEntries,
@@ -112,7 +110,12 @@ extension TranscriptListViewController {
     var reconfiguredItems: [ItemID] = []
     var runResizedItems: Set<ItemID> = []
     var idleRepaintItems: [ItemID] = []
-    for item in items where oldItems.contains(item) {
+    // Skip Set<ItemID> hashing and set-difference allocations when the ordered
+    // diffable IDs are unchanged (e.g. tool output deltas, working updates).
+    let sameOrder = items == oldOrder
+    let oldItems: Set<ItemID> = sameOrder ? [] : Set(oldOrder)
+    let newItems: Set<ItemID> = sameOrder ? [] : Set(items)
+    for item in items where sameOrder || oldItems.contains(item) {
       switch item {
       case let .message(stableID):
         let oldRow = oldMessageRowsByStableID[stableID]
@@ -171,9 +174,8 @@ extension TranscriptListViewController {
     snapshot.reloadItems(reloadedItems)
     snapshot.reconfigureItems(reconfiguredItems)
     scheduleIdleRepaint(of: idleRepaintItems)
-    let newItems = Set(items)
-    let insertedRows = newItems.subtracting(oldItems)
-    let removedRows = oldItems.subtracting(newItems)
+    let insertedRows: Set<ItemID> = sameOrder ? [] : newItems.subtracting(oldItems)
+    let removedRows: Set<ItemID> = sameOrder ? [] : oldItems.subtracting(newItems)
     // A flight lands at once when its row leaves or becomes another kind of
     // row (accepted, moved to the queue, deleted): it flies into the row as
     // it was, and the row's own change must not draw under it.
@@ -189,10 +191,8 @@ extension TranscriptListViewController {
       "removed": removedRows.count,
     ])
 
-    let appendedEntry = TranscriptEntry.tail(of: configuration.entries).contains { entry in
-      entry.itemIDs.contains { !oldItemIDs.contains($0) }
-    }
-    let appendedQueued = queuedItems.contains { !oldItems.contains($0) }
+    let appendedEntry = TranscriptEntry.hasAppendedTailItem(from: previousEntries, to: configuration.entries)
+    let appendedQueued = !sameOrder && queuedItems.contains { !oldItems.contains($0) }
     let agentArrivals = recordAgentArrivals(
       items: items,
       inserted: insertedRows,
@@ -210,7 +210,9 @@ extension TranscriptListViewController {
     // there. A browsing reader stays where they are.
     let landsOnNewMessages = configuration.newMessages.map { $0.generation != visit.landedNewMessages } == true
       && newMessagesAnchor.map(items.contains) == true
-    let keepsAnchor = anchor.stableID.map { newItems.contains(.message($0)) } ?? false
+    let keepsAnchor = anchor.stableID.map { id in
+      sameOrder ? items.contains(.message(id)) : newItems.contains(.message(id))
+    } ?? false
     // New in this update (inserted, or moved from an older mark), with the
     // reader watching.
     let reveals = landsOnNewMessages && !isInitial && hasLaidOutContent && keepsAnchor
@@ -265,7 +267,7 @@ extension TranscriptListViewController {
     // A pending row arriving without a flight (another client's steer, one
     // read from the stream) grows in like any arrival for a following reader;
     // UIKit's insertion animation would land its height at once.
-    let animatesQueued = !growsRows
+    let animatesQueued = !growsRows && !sameOrder
       && queuedItems.contains { !oldItems.contains($0) && !agentArrivals.contains($0) && $0 != sentQueuedItem }
     // A steering message moved to the queue or deleted leaves with motion:
     // the rows after it close up, and one moved to the queue flies down
@@ -311,7 +313,7 @@ extension TranscriptListViewController {
       }
     }()
     let tailArrivals: [ItemID] = {
-      guard !isInitial, !reveals, !reduceMotion, !animatingDifferences, hasLaidOutContent,
+      guard !isInitial, !insertedRows.isEmpty, !reveals, !reduceMotion, !animatingDifferences, hasLaidOutContent,
             CACurrentMediaTime() >= visit.arrivalsGlideAfter,
             let previousConfiguration, previousConfiguration.sendGeneration == configuration.sendGeneration,
             let lastKept = lastKeptEntryIndex(in: items, oldItems: oldItems) else { return [] }
@@ -331,15 +333,16 @@ extension TranscriptListViewController {
     // compaction leaving the inbox, the earlier-history row once the first
     // window turns out to be the whole session) fade out where they were,
     // rather than vanishing in one frame; the rows around them close up.
+    let hadEmpty = { sameOrder ? oldOrder.contains(.empty) : oldItems.contains(.empty) }
     let leavingEmpty = !isInitial && previousConfiguration != nil
-      && (removedRows.contains(.empty) || endedLoading && oldItems.contains(.empty))
+      && (removedRows.contains(.empty) || endedLoading && hadEmpty())
       ? captureLeavingEmptySnapshot(wasLoading: previousConfiguration?.isLoading == true)
       : nil
     if previousConfiguration == nil || previousConfiguration?.isLoading != configuration.isLoading || removedRows.contains(.empty) {
       MarkHandoffTrace.record(
         "apply:init\(isInitial ? 1 : 0)prev\(previousConfiguration == nil ? 0 : 1)"
           + "load\(previousConfiguration?.isLoading == true ? 1 : 0)\(configuration.isLoading ? 1 : 0)"
-          + "empty\(removedRows.contains(.empty) ? "-" : oldItems.contains(.empty) ? "=" : "0")rows\(items.count)cap\(leavingEmpty == nil ? 0 : 1)",
+          + "empty\(removedRows.contains(.empty) ? "-" : hadEmpty() ? "=" : "0")rows\(items.count)cap\(leavingEmpty == nil ? 0 : 1)",
         in: view.window
       )
     }
@@ -380,7 +383,7 @@ extension TranscriptListViewController {
       if tailChanged || joinOnScreen(insertedRows, in: items) {
         visit.enteringItems = insertedRows
       }
-      visit.removedHeights = closingHeights(oldOrder: oldOrder, newItems: items)
+      visit.removedHeights = removedRows.isEmpty ? [:] : closingHeights(oldOrder: oldOrder, newItems: items, kept: newItems)
     }
     // The copy handoff is already drawn, but its links are genuinely new.
     // Give them the same spring/height ownership as asynchronously loaded images.
@@ -435,11 +438,13 @@ extension TranscriptListViewController {
       let runsChange = !runChanged.isEmpty
       // Rows this update removes keep their content until the move.
       let rows = visit.messageRowsByStableID
-      visit.messageRowsByStableID = rows.merging(oldMessageRowsByStableID.filter { removedRows.contains(.message($0.key)) }) { new, _ in new }
       let props = visit.rowPropsByStableID
-      visit.rowPropsByStableID = props.merging(oldRowPropsByStableID.filter { removedRows.contains(.message($0.key)) }) { new, _ in new }
       let runs = visit.userRunsByStableID
-      visit.userRunsByStableID = runs.merging(oldUserRunsByStableID.filter { removedRows.contains(.message($0.key)) }) { new, _ in new }
+      if !removedRows.isEmpty {
+        visit.messageRowsByStableID = rows.merging(oldMessageRowsByStableID.filter { removedRows.contains(.message($0.key)) }) { new, _ in new }
+        visit.rowPropsByStableID = props.merging(oldRowPropsByStableID.filter { removedRows.contains(.message($0.key)) }) { new, _ in new }
+        visit.userRunsByStableID = runs.merging(oldUserRunsByStableID.filter { removedRows.contains(.message($0.key)) }) { new, _ in new }
+      }
       // Pictures first, of the rows as drawn: a promotion overtaking one
       // still morphing starts from where its rows are on screen. Then the
       // running morphs land, except those that run on.
@@ -517,7 +522,7 @@ extension TranscriptListViewController {
       // A row closing over a removed one is measured now (its height
       // changes), so it never waits.
       visit.enteringItems = insertedRows
-      let closings = removedRows.isEmpty ? [:] : closingHeights(oldOrder: oldOrder, newItems: items)
+      let closings = removedRows.isEmpty ? [:] : closingHeights(oldOrder: oldOrder, newItems: items, kept: newItems)
       visit.enteringItems = []
       // Changed rows whose morph runs on (only their place in a run moved)
       // apply now with it.
@@ -645,8 +650,7 @@ extension TranscriptListViewController {
 
   /// The on-screen height of each row this update removes, given to the
   /// neighbour that closes it (see `removedHeights`).
-  private func closingHeights(oldOrder: [ItemID], newItems: [ItemID]) -> [ItemID: CGFloat] {
-    let kept = Set(newItems)
+  private func closingHeights(oldOrder: [ItemID], newItems: [ItemID], kept: Set<ItemID>) -> [ItemID: CGFloat] {
     let visible = CGRect(x: 0, y: collectionView.contentOffset.y, width: collectionView.bounds.width, height: collectionView.bounds.height)
     var heights: [ItemID: CGFloat] = [:]
     for (index, item) in oldOrder.enumerated() where !kept.contains(item) {

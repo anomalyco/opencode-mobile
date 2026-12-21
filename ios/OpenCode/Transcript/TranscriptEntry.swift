@@ -53,6 +53,65 @@ nonisolated enum TranscriptEntry: Identifiable, Equatable, Sendable {
     }
   }
 
+  /// First transcript item ID in this entry, without allocating an array.
+  var firstItemID: String? {
+    switch self {
+    case let .single(item): item.id
+    case let .userGroup(_, items, _): items.first?.id
+    case let .toolGroup(_, tools): tools.first?.id
+    case .replyEnd: nil
+    }
+  }
+
+  /// True when this entry represents `itemID`, without allocating an array.
+  func contains(itemID: String) -> Bool {
+    switch self {
+    case let .single(item): item.id == itemID
+    case let .userGroup(_, items, _): items.contains { $0.id == itemID }
+    case let .toolGroup(_, tools): tools.contains { $0.id == itemID }
+    case .replyEnd: false
+    }
+  }
+
+  /// Visits each transcript item ID in display order without allocating an array.
+  func forEachItemID(_ body: (String) -> Void) {
+    switch self {
+    case let .single(item): body(item.id)
+    case let .userGroup(_, items, _), let .toolGroup(_, items):
+      for item in items { body(item.id) }
+    case .replyEnd: break
+    }
+  }
+
+  /// True when two entries carry the exact same item IDs in the same order.
+  func hasSameItemIDs(as other: Self) -> Bool {
+    switch (self, other) {
+    case let (.single(lhs), .single(rhs)):
+      lhs.id == rhs.id
+    case let (.userGroup(_, lhs, _), .userGroup(_, rhs, _)),
+         let (.toolGroup(_, lhs), .toolGroup(_, rhs)),
+         let (.userGroup(_, lhs, _), .toolGroup(_, rhs)),
+         let (.toolGroup(_, lhs), .userGroup(_, rhs, _)):
+      Self.sameItemIDs(lhs, rhs)
+    case let (.single(lhs), .userGroup(_, rhs, _)),
+         let (.single(lhs), .toolGroup(_, rhs)):
+      rhs.count == 1 && rhs[0].id == lhs.id
+    case let (.userGroup(_, lhs, _), .single(rhs)),
+         let (.toolGroup(_, lhs), .single(rhs)):
+      lhs.count == 1 && lhs[0].id == rhs.id
+    case (.replyEnd, .replyEnd):
+      true
+    case (.replyEnd, _), (_, .replyEnd):
+      firstItemID == nil && other.firstItemID == nil
+    }
+  }
+
+  static func sameItemIDs(_ lhs: [OpenCodeTranscriptItem], _ rhs: [OpenCodeTranscriptItem]) -> Bool {
+    guard lhs.count == rhs.count else { return false }
+    for index in lhs.indices where lhs[index].id != rhs[index].id { return false }
+    return true
+  }
+
   /// Images produced by the tool calls this entry renders, in display order.
   var toolImageAttachments: [OpenCodeImageAttachment] {
     let tools: [OpenCodeTranscriptItem]
@@ -280,10 +339,61 @@ nonisolated enum TranscriptEntry: Identifiable, Equatable, Sendable {
     return [last, content]
   }
 
+  /// Collects every raw transcript item ID in `entries` without intermediate per-entry arrays.
+  static func itemIDSet(in entries: [Self]) -> Set<String> {
+    var ids = Set<String>()
+    ids.reserveCapacity(entries.count)
+    for entry in entries { entry.forEachItemID { ids.insert($0) } }
+    return ids
+  }
+
   /// Finds the list entry that contains a raw transcript item ID.
   /// Searches from the tail because sent and streaming rows sit at the end.
   static func entryID(containing itemID: String, in entries: [TranscriptEntry]) -> String? {
-    entries.last { $0.itemIDs.contains(itemID) }?.id
+    entries.last { $0.contains(itemID: itemID) }?.id
+  }
+
+  /// True when any item ID in `tail(of: current)` did not appear in `previous`.
+  /// Equivalent to checking against `Set(previous.flatMap(\.itemIDs))`, while
+  /// skipping full-transcript set and array allocations for unchanged tails and
+  /// single-item appends, and keeping O(N + M) worst-case time via a lazy set.
+  static func hasAppendedTailItem(from previous: [Self], to current: [Self]) -> Bool {
+    let tailEntries = tail(of: current)
+    guard !tailEntries.isEmpty else { return false }
+    if previous.isEmpty {
+      return tailEntries.contains { $0.firstItemID != nil }
+    }
+    let previousTail = previous.suffix(4)
+    var previousIDs: Set<String>?
+    var usedLinearScan = false
+    func previouslyContained(_ itemID: String) -> Bool {
+      if let previousIDs { return previousIDs.contains(itemID) }
+      if !usedLinearScan {
+        usedLinearScan = true
+        return previous.reversed().contains { $0.contains(itemID: itemID) }
+      }
+      let built = Self.itemIDSet(in: previous)
+      previousIDs = built
+      return built.contains(itemID)
+    }
+    for entry in tailEntries {
+      guard entry.firstItemID != nil else { continue }
+      if let matching = previousTail.reversed().first(where: { $0.id == entry.id }),
+         matching.hasSameItemIDs(as: entry) {
+        continue
+      }
+      switch entry {
+      case let .single(item):
+        if !previouslyContained(item.id) { return true }
+      case let .userGroup(_, items, _), let .toolGroup(_, items):
+        for item in items.reversed() {
+          if !previouslyContained(item.id) { return true }
+        }
+      case .replyEnd:
+        continue
+      }
+    }
+    return false
   }
 }
 
@@ -324,14 +434,9 @@ nonisolated struct TranscriptRowIdentityPlan: Equatable, Sendable {
 
     func sameMemberIDs(_ lhs: [OpenCodeTranscriptItem]?, _ rhs: [OpenCodeTranscriptItem]?) -> Bool {
       switch (lhs, rhs) {
-      case (.none, .none):
-        return true
-      case let (.some(a), .some(b)):
-        guard a.count == b.count else { return false }
-        for index in a.indices where a[index].id != b[index].id { return false }
-        return true
-      default:
-        return false
+      case (.none, .none): true
+      case let (.some(a), .some(b)): TranscriptEntry.sameItemIDs(a, b)
+      default: false
       }
     }
 

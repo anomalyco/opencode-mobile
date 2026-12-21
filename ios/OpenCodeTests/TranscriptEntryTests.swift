@@ -343,6 +343,94 @@ import Testing
     #expect(plan.entryStableIDs["user-msg_second"] == "msg_second")
   }
 
+  @Test func itemIDHelpersAvoidChangingLookupSemantics() {
+    let a = OpenCodeTranscriptItem.userText(id: "u1", text: "Hi")
+    let b = tool("t1")
+    let c = tool("t2")
+    let single = TranscriptEntry.single(a)
+    let userGroup = TranscriptEntry.userGroup(id: "ug", items: [a, .userText(id: "u2", text: "More")], startsTurn: true)
+    let toolGroup = TranscriptEntry.toolGroup(id: "tg", tools: [b, c])
+    let replyEnd = TranscriptEntry.replyEnd(id: "end", blocks: [])
+
+    #expect(single.firstItemID == "u1")
+    #expect(userGroup.firstItemID == "u1")
+    #expect(toolGroup.firstItemID == "t1")
+    #expect(replyEnd.firstItemID == nil)
+
+    #expect(single.contains(itemID: "u1"))
+    #expect(!single.contains(itemID: "u2"))
+    #expect(toolGroup.contains(itemID: "t2"))
+    #expect(!toolGroup.contains(itemID: "u1"))
+    #expect(!replyEnd.contains(itemID: "end"))
+
+    #expect(single.hasSameItemIDs(as: .toolGroup(id: "x", tools: [a])))
+    #expect(!toolGroup.hasSameItemIDs(as: .toolGroup(id: "tg", tools: [c, b])))
+    #expect(replyEnd.hasSameItemIDs(as: .replyEnd(id: "other", blocks: [])))
+    #expect(!replyEnd.hasSameItemIDs(as: single))
+    #expect(TranscriptEntry.entryID(containing: "t2", in: [single, toolGroup, replyEnd]) == "group-tg")
+    #expect(TranscriptEntry.entryID(containing: "missing", in: [single, toolGroup]) == nil)
+  }
+
+  @Test func hasAppendedTailItemMatchesSetReferenceAcrossEdgeCases() {
+    func reference(from previous: [TranscriptEntry], to current: [TranscriptEntry]) -> Bool {
+      let oldIDs = Set(previous.flatMap(\.itemIDs))
+      return TranscriptEntry.tail(of: current).contains { entry in
+        entry.itemIDs.contains { !oldIDs.contains($0) }
+      }
+    }
+
+    let items = (0..<10).map { tool("m\($0)") }
+    let base = items.map { TranscriptEntry.single($0) }
+    let replyEnd = TranscriptEntry.replyEnd(id: "end", blocks: [])
+    let updatedLast = TranscriptEntry.single(.assistantMarkdown(id: "m9", blocks: OpenCodeMarkdownBlock.blocks(from: "edited")))
+    let brandNew = TranscriptEntry.single(tool("m10"))
+    let groupBase = Array(base.dropLast()) + [.toolGroup(id: "m9", tools: [items[8], items[9]])]
+    let groupGrown = Array(base.dropLast()) + [.toolGroup(id: "m9", tools: [items[8], items[9], tool("m10")])]
+    // Mixes two earlier items (triggering the lazy-set fallback when iterated in reverse)
+    // followed by a tail item (items[9]) to ensure the lazy set includes the previous tail.
+    let groupMixedFromFrontAndTail = [TranscriptEntry.toolGroup(id: "mix", tools: [items[9], items[1], items[0]])]
+    let groupMixedWithNew = [TranscriptEntry.toolGroup(id: "mix", tools: [tool("fresh"), items[1], items[0]])]
+    let regroupedTailOnly = Array(base.dropLast(2)) + [.toolGroup(id: "rg", tools: [items[9], items[8]])]
+    let emptyGroup = TranscriptEntry.toolGroup(id: "empty", tools: [])
+    let largeTools = (0..<200).map { tool("bulk-\($0)") }
+    let largeGroup = [TranscriptEntry.toolGroup(id: "bulk", tools: largeTools)]
+    let largeReversed = [TranscriptEntry.toolGroup(id: "bulk", tools: Array(largeTools.reversed()))]
+    let largeTruncated = [TranscriptEntry.toolGroup(id: "bulk", tools: Array(largeTools.dropLast(10)))]
+    let largeWithNewFirst = [TranscriptEntry.toolGroup(id: "bulk", tools: [tool("bulk-new")] + largeTools)]
+
+    let cases: [([TranscriptEntry], [TranscriptEntry])] = [
+      ([], []),
+      ([], [replyEnd]),
+      ([], [emptyGroup]),
+      ([], [brandNew]),
+      (base, []),
+      (base, base),
+      (base, Array(base.dropLast())),
+      (base, Array(base.dropLast()) + [updatedLast]),
+      (base, base + [replyEnd]),
+      (base, base + [brandNew]),
+      (base, base + [brandNew, replyEnd]),
+      (groupBase, groupBase),
+      (groupBase, groupGrown),
+      (groupBase, groupGrown + [replyEnd]),
+      (base, regroupedTailOnly),
+      (base, groupMixedFromFrontAndTail),
+      (base, groupMixedFromFrontAndTail + [replyEnd]),
+      (base, groupMixedWithNew),
+      (base, base + [emptyGroup]),
+      ([.single(items[0])], [.toolGroup(id: "m0", tools: [items[0]])]),
+      (largeGroup, largeReversed),
+      (largeGroup, largeTruncated),
+      (largeGroup, largeWithNewFirst),
+    ]
+    #expect(TranscriptEntry.itemIDSet(in: largeGroup).count == 200)
+    #expect(TranscriptEntry.itemIDSet(in: [replyEnd, emptyGroup]).isEmpty)
+    for (previous, current) in cases {
+      #expect(
+        TranscriptEntry.hasAppendedTailItem(from: previous, to: current) == reference(from: previous, to: current)
+      )
+    }
+  }
   private func tool(_ id: String, name: String = "read") -> OpenCodeTranscriptItem {
     .tool(id: id, call: .test(callID: "call-\(id)", name: name))
   }

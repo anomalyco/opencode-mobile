@@ -142,7 +142,7 @@ nonisolated struct NewMessagesPlacement: Equatable, Sendable {
     let newIDs = Set(items[start...].map(\.id))
     // An entry that starts with something new: a group the reader already
     // had on screen stays above the divider.
-    guard var index = entries.firstIndex(where: { $0.itemIDs.first.map(newIDs.contains) ?? false }) else { return nil }
+    guard var index = entries.firstIndex(where: { $0.firstItemID.map(newIDs.contains) ?? false }) else { return nil }
     // A message dated with a time just above it: the divider goes above both.
     if index > 0, case let .single(.info(id, _)) = entries[index - 1], id.hasPrefix(TranscriptTimeStamps.prefix) { index -= 1 }
     return .init(entryID: entries[index].id, generation: mark.generation)
@@ -327,7 +327,7 @@ extension SessionFeature.State {
     let turn = items[..<index].lastIndex { TranscriptEntry.promptID(for: $0) != nil } ?? items.startIndex
     NewMessagesMark.recordSpan(items.count - turn)
     let ids = Set(items[index...].map(\.id))
-    return TranscriptEntry.build(from: Array(items[turn...])).contains { $0.itemIDs.first.map(ids.contains) ?? false }
+    return TranscriptEntry.build(from: Array(items[turn...])).contains { $0.firstItemID.map(ids.contains) ?? false }
   }
 
   /// Rows that streamed in while the reader watched, before the read after

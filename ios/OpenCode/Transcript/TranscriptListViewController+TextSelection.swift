@@ -92,8 +92,17 @@ extension TranscriptListViewController {
   /// streaming), keeping the selection where its leaves still are.
   func refreshReplySelection() {
     guard replySelection.hasSelection else { return }
-    let ids = Set(configuration.entries.flatMap(\.itemIDs))
-    guard let itemID = replySelection.itemIDs.first(where: ids.contains), let document = replyDocument(containing: itemID) else {
+    let selectedIDs = replySelection.itemIDs
+    let survivingID: String?
+    if let first = selectedIDs.first, TranscriptEntry.entryID(containing: first, in: configuration.entries) != nil {
+      survivingID = first
+    } else if selectedIDs.count > 1 {
+      let ids = TranscriptEntry.itemIDSet(in: configuration.entries)
+      survivingID = selectedIDs.dropFirst().first(where: ids.contains)
+    } else {
+      survivingID = nil
+    }
+    guard let itemID = survivingID, let document = replyDocument(containing: itemID) else {
       replySelection.clearSelection()
       syncSelectionArming()
       return
