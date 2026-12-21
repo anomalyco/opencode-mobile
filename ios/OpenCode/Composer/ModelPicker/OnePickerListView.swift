@@ -481,8 +481,39 @@ private final class OnePickerRowCell: UICollectionViewCell, UIGestureRecognizerD
   private var onStepAccessible: ((Int) -> Void)?
   private var onFavoriteAccessible: (() -> Void)?
 
+  private struct LevelMenuState {
+    var scale: ModelLevelScale
+    var currentIndex: Int
+    var displayScale: CGFloat
+    var increasedContrast: Bool
+  }
+
   private var isCurrentRow = false
   private var rowHoldFired = false
+  private var levelMenuState: LevelMenuState?
+
+  private lazy var levelAccessibilityActions: [UIAccessibilityCustomAction] = [
+    UIAccessibilityCustomAction(name: "Higher Thinking Level") { [weak self] _ in
+      self?.onStepAccessible?(1)
+      return true
+    },
+    UIAccessibilityCustomAction(name: "Lower Thinking Level") { [weak self] _ in
+      self?.onStepAccessible?(-1)
+      return true
+    },
+  ]
+  private lazy var addFavoriteAccessibilityActions: [UIAccessibilityCustomAction] = [
+    UIAccessibilityCustomAction(name: "Add to Favorites") { [weak self] _ in
+      self?.onFavoriteAccessible?()
+      return true
+    },
+  ]
+  private lazy var removeFavoriteAccessibilityActions: [UIAccessibilityCustomAction] = [
+    UIAccessibilityCustomAction(name: "Remove from Favorites") { [weak self] _ in
+      self?.onFavoriteAccessible?()
+      return true
+    },
+  ]
 
   override init(frame: CGRect) {
     super.init(frame: frame)
@@ -690,44 +721,32 @@ private final class OnePickerRowCell: UICollectionViewCell, UIGestureRecognizerD
         levelButton.layoutIfNeeded()
       }
 
-      let actions = (0..<levelScale.count).reversed().map { idx -> UIAction in
-        let option = levelScale.level(at: idx)
-        let label = ModelLevelScale.label(option)
-        let arcImage = AnimatedLevelArc.templateImage(
-          scale: levelScale,
-          level: option,
-          size: 15,
-          displayScale: scale,
-          increasedContrast: highContrast
+      levelMenuState = LevelMenuState(
+        scale: levelScale,
+        currentIndex: currentIdx,
+        displayScale: scale,
+        increasedContrast: highContrast
+      )
+      if levelButton.menu == nil {
+        levelButton.menu = UIMenu(
+          title: "",
+          options: [.singleSelection],
+          children: [
+            UIDeferredMenuElement.uncached { [weak self] completion in
+              completion(self?.makeLevelMenuActions() ?? [])
+            },
+          ]
         )
-        let action = UIAction(
-          title: label,
-          image: arcImage,
-          identifier: UIAction.Identifier("model-stack-level-\(option ?? "default")"),
-          state: idx == currentIdx ? .on : .off
-        ) { [weak self] _ in
-          self?.onPickLevel?(option)
-        }
-        action.accessibilityIdentifier = "model-stack-level-\(option ?? "default")"
-        return action
       }
-      levelButton.menu = UIMenu(title: "", options: [.singleSelection], children: actions)
-      levelButton.showsMenuAsPrimaryAction = true
 
       levelButton.accessibilityIdentifier = "\(item.idPrefix)-level-\(item.model.id)"
       levelButton.accessibilityLabel = "\(item.shortName) thinking level"
       levelButton.accessibilityValue = item.levelLabel
-      levelButton.accessibilityCustomActions = [
-        UIAccessibilityCustomAction(name: "Higher Thinking Level") { [weak self] _ in
-          self?.onStepAccessible?(1)
-          return true
-        },
-        UIAccessibilityCustomAction(name: "Lower Thinking Level") { [weak self] _ in
-          self?.onStepAccessible?(-1)
-          return true
-        },
-      ]
+      if levelButton.accessibilityCustomActions == nil {
+        levelButton.accessibilityCustomActions = levelAccessibilityActions
+      }
     } else {
+      levelMenuState = nil
       levelButton.isHidden = true
       levelButton.menu = nil
       levelButton.accessibilityCustomActions = nil
@@ -743,23 +762,45 @@ private final class OnePickerRowCell: UICollectionViewCell, UIGestureRecognizerD
     starTrailingToEdge?.isActive = showsStar && !item.isAdjustable
     starTrailingToLevel?.isActive = showsStar && item.isAdjustable
 
-    let favActionName = item.isFavorite ? "Remove from Favorites" : "Add to Favorites"
     rowTapButton.accessibilityIdentifier = "\(item.idPrefix)-\(item.model.id)"
     rowTapButton.accessibilityLabel = item.model.name
     rowTapButton.accessibilityValue = item.accessibilityValue
     rowTapButton.accessibilityTraits = item.isCurrent ? [.button, .selected] : .button
-    rowTapButton.accessibilityCustomActions = [
-      UIAccessibilityCustomAction(name: favActionName) { [weak self] _ in
-        self?.onFavoriteAccessible?()
-        return true
-      },
-    ]
+    rowTapButton.accessibilityCustomActions = item.isFavorite
+      ? removeFavoriteAccessibilityActions
+      : addFavoriteAccessibilityActions
 
     updateHighlightAppearance(pressed: false)
   }
 
+  private func makeLevelMenuActions() -> [UIMenuElement] {
+    guard let menuState = levelMenuState else { return [] }
+    return (0..<menuState.scale.count).reversed().map { idx in
+      let option = menuState.scale.level(at: idx)
+      let label = ModelLevelScale.label(option)
+      let arcImage = AnimatedLevelArc.templateImage(
+        scale: menuState.scale,
+        level: option,
+        size: 15,
+        displayScale: menuState.displayScale,
+        increasedContrast: menuState.increasedContrast
+      )
+      let action = UIAction(
+        title: label,
+        image: arcImage,
+        identifier: UIAction.Identifier("model-stack-level-\(option ?? "default")"),
+        state: idx == menuState.currentIndex ? .on : .off
+      ) { [weak self] _ in
+        self?.onPickLevel?(option)
+      }
+      action.accessibilityIdentifier = "model-stack-level-\(option ?? "default")"
+      return action
+    }
+  }
+
   override func prepareForReuse() {
     super.prepareForReuse()
+    levelMenuState = nil
     levelButton.menu = nil
     contentView.transform = .identity
   }
