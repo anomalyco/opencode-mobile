@@ -5,6 +5,8 @@ import ai.opencode.core.strings.localized
 import ai.opencode.server.R
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import java.nio.ByteBuffer
+import java.nio.CharBuffer
 import java.time.Instant
 
 @Serializable
@@ -229,8 +231,15 @@ object OpenCodeToolBounds {
     /** Small keys the UI reads, kept whole outside the shared budget so a large value can't push them out. */
     private val ESSENTIAL_KEYS = setOf("shellID", "sessionID", "jobID", "title", "name", "exit", "status")
 
+    // A diff or command output can contain multibyte text. Stop at the last complete code point that fits.
+    private fun boundedText(text: String, limit: Int): String {
+        if (text.length <= limit && utf8Length(text) <= limit) return text
+        val input = CharBuffer.wrap(text)
+        Charsets.UTF_8.newEncoder().encode(input, ByteBuffer.allocate(limit), true)
+        return text.substring(0, input.position()) + "\n$TRUNCATED"
+    }
+
     fun output(texts: List<String>): List<String> {
-        if (texts.size <= 1) return texts.map { it.bounded(TEXT_LIMIT) }
         var remaining = TOTAL_OUTPUT_LIMIT
         val result = mutableListOf<String>()
         for ((index, text) in texts.withIndex()) {
@@ -238,7 +247,7 @@ object OpenCodeToolBounds {
                 if (!result.last().endsWith(TRUNCATED)) result += TRUNCATED
                 break
             }
-            val bounded = text.bounded(minOf(TEXT_LIMIT, remaining))
+            val bounded = boundedText(text, remaining)
             result += bounded
             remaining = if (bounded == text) remaining - utf8Length(text) else 0
         }
@@ -276,7 +285,11 @@ object OpenCodeToolBounds {
             } else {
                 if (shared.bytes <= 0) break
                 shared.bytes = maxOf(0, shared.bytes - utf8Length(key))
-                result[key] = shared.bound(value, METADATA_DEPTH_LIMIT)
+                result[key] = if (key == "files" && value is OpenCodeJSONValue.Array) {
+                    shared.boundFiles(value)
+                } else {
+                    shared.bound(value, METADATA_DEPTH_LIMIT)
+                }
             }
         }
         return result
@@ -290,6 +303,37 @@ object OpenCodeToolBounds {
 
     /** UTF-8 bytes left to spend; scalars count as 8. */
     private class Budget(var bytes: Int) {
+        // Reserve the file list first: the transcript uses it to build a row for each edit.
+        fun boundFiles(value: OpenCodeJSONValue.Array): OpenCodeJSONValue.Array {
+            val files = mutableListOf<OpenCodeJSONValue>()
+            val patches = mutableMapOf<Int, String>()
+            for ((index, item) in value.values.take(COLLECTION_LIMIT).withIndex()) {
+                if (bytes <= 0) break
+                val fields = item.obj
+                val patch = fields?.get("patch")?.string
+                if (patch == null) {
+                    files += bound(item, METADATA_DEPTH_LIMIT - 1)
+                    continue
+                }
+                patches[index] = patch
+                files += bound(OpenCodeJSONValue.Object(fields - "patch"), METADATA_DEPTH_LIMIT - 1)
+            }
+
+            // Keep small patches whole and share the rest among the larger previews.
+            var remaining = patches.size
+            for ((index, patch) in patches.entries.sortedBy { it.value.length }) {
+                val fields = files[index].obj ?: continue
+                val share = bytes / remaining - "patch".length
+                val limit = minOf(share - utf8Length("\n$TRUNCATED"), TEXT_LIMIT)
+                if (limit <= 0) break
+                val preview = boundedText(patch, limit)
+                files[index] = OpenCodeJSONValue.Object(fields + ("patch" to OpenCodeJSONValue.Str(preview)))
+                bytes = maxOf(0, bytes - "patch".length - utf8Length(preview))
+                remaining--
+            }
+            return OpenCodeJSONValue.Array(files)
+        }
+
         /** Whether [value] runs past the budget, a string or collection limit, or the depth limit. */
         fun exceeds(value: OpenCodeJSONValue, depth: Int): Boolean {
             when (value) {
@@ -298,8 +342,9 @@ object OpenCodeToolBounds {
                     return bytes < 0
                 }
                 is OpenCodeJSONValue.Str -> {
-                    bytes -= utf8Length(value.value)
-                    return bytes < 0 || value.needsBounding(TEXT_LIMIT, COLLECTION_LIMIT)
+                    val size = utf8Length(value.value)
+                    bytes -= size
+                    return bytes < 0 || size > TEXT_LIMIT
                 }
                 is OpenCodeJSONValue.Array -> {
                     if (depth <= 0 || value.values.size > COLLECTION_LIMIT) return true
@@ -327,7 +372,7 @@ object OpenCodeToolBounds {
                     return value
                 }
                 is OpenCodeJSONValue.Str -> {
-                    val cut = value.value.bounded(minOf(TEXT_LIMIT, bytes))
+                    val cut = boundedText(value.value, minOf(TEXT_LIMIT, bytes))
                     bytes = maxOf(0, bytes - utf8Length(cut))
                     return OpenCodeJSONValue.Str(cut)
                 }

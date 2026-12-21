@@ -245,7 +245,7 @@ class OpenCodeEventDecodingTests {
 
     @Test
     fun toolOutputAndMetadataAreBoundedByTotalSize() {
-        val output = OpenCodeToolBounds.output(List(5) { "x".repeat(8_000) })
+        val output = OpenCodeToolBounds.output(List(5) { "日本語".repeat(1_500) })
         assertTrue(output.sumOf { it.toByteArray().size } < 21_000)
         assertTrue(output.last().endsWith("… output truncated"))
         assertEquals(33, OpenCodeToolBounds.output(List(40) { "line" }).size)
@@ -274,6 +274,26 @@ class OpenCodeEventDecodingTests {
         fun obj(key: String, value: OpenCodeJSONValue) = OpenCodeJSONValue.Object(mapOf(key to value))
         val cut = obj("l5", obj("l4", obj("l3", obj("l2", OpenCodeJSONValue.Str("… output truncated")))))
         assertEquals(cut, OpenCodeToolBounds.metadata(mapOf("deep" to nested(5)))["deep"])
+    }
+
+    @Test
+    fun largePatchesKeepEveryChangedFile() {
+        val paths = listOf("Sheet.kt", "Feature.kt", "Settings.kt", "Tests.kt")
+        val patch = JsonPrimitive("+val enabled = true // 有効\n".repeat(1_200))
+        val files = paths.joinToString(",") { """{"file":"$it","patch":$patch,"status":"added"}""" }
+        val metadata = """{"files":[$files]}"""
+        val state = """{"status":"completed","input":{},"content":[],"metadata":$metadata}"""
+        val page = decodeTranscriptPage(
+            """{"data":[{"id":"m","type":"assistant","content":[{"type":"tool","id":"t","name":"execute","state":$state}]}]}""".toByteArray(),
+            null,
+        )
+        val call = (page.items.first() as OpenCodeTranscriptItem.Tool).call
+        assertEquals(paths, call.fileChanges.map { it.path })
+        for (change in call.fileChanges) {
+            assertTrue(change.patch.orEmpty().startsWith("+val enabled"))
+            assertTrue(change.patch.orEmpty().endsWith("… output truncated"))
+        }
+        assertTrue(call.fileChanges.sumOf { it.patch.orEmpty().toByteArray().size } <= 32_768)
     }
 
     @Test
