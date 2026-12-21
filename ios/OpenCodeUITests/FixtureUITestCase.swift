@@ -402,22 +402,23 @@ class FixtureUITestCase: XCTestCase {
   /// each wait out XCTest's 60 s idle timeout otherwise (the SwiftUI list
   /// too). Private (`-[XCUIApplication _performWithInteractionOptions:block:]`,
   /// skip pre- and post-event quiescence); plain `body` if it goes away.
-  func withoutSettling<T>(_ body: () throws -> T) throws -> T {
+  func withoutSettling<T>(on target: XCUIApplication? = nil, _ body: () throws -> T) throws -> T {
+    let application = target ?? app
     let selector = NSSelectorFromString("_performWithInteractionOptions:block:")
-    guard app.responds(to: selector) else { return try body() }
+    guard application.responds(to: selector) else { return try body() }
     typealias Perform = @convention(c) (AnyObject, Selector, UInt, @convention(block) () -> Void) -> Void
-    let perform = unsafeBitCast(app.method(for: selector), to: Perform.self)
+    let perform = unsafeBitCast(application.method(for: selector), to: Perform.self)
     return try withoutActuallyEscaping(body) { body in
       var result: Result<T, Error>?
-      perform(app, selector, 0b11) { result = Result { try body() } }
+      perform(application, selector, 0b11) { result = Result { try body() } }
       guard let result else { return try body() }
       return try result.get()
     }
   }
 
   /// Holds `element` until its context menu opens (`withoutSettling`).
-  func holdForMenu(_ element: XCUIElement, duration: TimeInterval = 1.0) {
-    _ = try? withoutSettling { element.press(forDuration: duration) }
+  func holdForMenu(_ element: XCUIElement, on target: XCUIApplication? = nil, duration: TimeInterval = 1.0) {
+    _ = try? withoutSettling(on: target) { element.press(forDuration: duration) }
   }
 
   /// Closes an open context menu by tapping clear of it (`withoutSettling`).

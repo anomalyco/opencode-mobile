@@ -136,7 +136,7 @@ final class TapTargetAuditTests: SessionLabUITestCase {
     audit(app.buttons["request-always"], "Always", .action("permissionReplyTapped"))
     audit(app.buttons["request-allow-once"], "Allow", .action("permissionReplyTapped"))
     audit(app.buttons["request-deny"], "Deny", .action("sendTapped"))
-    composerField.tap()
+    try withoutSettling { composerField.tap() }
     try await waitUntil(timeout: 3) { self.app.keyboards.firstMatch.exists }
     try await settle()
     sweep("permission, keyboard up")
@@ -152,9 +152,9 @@ final class TapTargetAuditTests: SessionLabUITestCase {
     // Typing an answer sets the form's value.
     release()
     let field = composerField
-    field.tap()
-    field.typeText("My own answer")
+    try withoutSettling { field.tap() }
     try await waitUntil(timeout: 3) { self.app.keyboards.firstMatch.exists }
+    try withoutSettling { field.typeText("My own answer") }
     try await settle()
     // With no words yet it only raises the keyboard.
     audit(app.buttons["request-custom"], "own answer (keyboard up)", .action("customMarkTapped"))
@@ -225,9 +225,9 @@ final class TapTargetAuditTests: SessionLabUITestCase {
   }
 
   private func swipeKeyboardAway() async throws {
-    transcriptList.swipeDown(velocity: .fast)
+    try withoutSettling { transcriptList.swipeDown(velocity: .fast) }
     // A short transcript can miss the interactive dismissal; swipe once more.
-    if !poll(timeout: 3, { !self.app.keyboards.firstMatch.exists }) { transcriptList.swipeDown(velocity: .slow) }
+    if !poll(timeout: 3, { !self.app.keyboards.firstMatch.exists }) { try withoutSettling { transcriptList.swipeDown(velocity: .slow) } }
     try await waitUntil(timeout: 3) { !self.app.keyboards.firstMatch.exists }
   }
 
@@ -250,7 +250,9 @@ final class TapTargetAuditTests: SessionLabUITestCase {
   }
 
   private func tap(at point: CGPoint) {
-    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y)).tap()
+    // Callers wait via stillFrame/poll/waitForQuietLog; skip XCTest's 60 s idle
+    // timeout (iOS 27 can keep animations open indefinitely after re-focusing).
+    _ = try? withoutSettling { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y)).tap() }
   }
 
   private func describe(_ frame: CGRect) -> String {
@@ -345,19 +347,19 @@ final class TapTargetAuditTests: SessionLabUITestCase {
     case .dismissMenu:
       let region = app.otherElements["PopoverDismissRegion"]
       // Clear of the menu, which hangs from the trailing edge.
-      if region.exists { region.tap() } else { tap(at: CGPoint(x: app.frame.maxX * 0.08, y: app.frame.maxY * 0.45)) }
+      if region.exists { _ = try? withoutSettling { region.tap() } } else { tap(at: CGPoint(x: app.frame.maxX * 0.08, y: app.frame.maxY * 0.45)) }
       // The menu's fade-out still takes the next touch.
       Thread.sleep(forTimeInterval: 0.5)
     case let .tap(target):
-      if target.waitForExistence(timeout: 2) { target.tapDrawn(at: .centre) }
+      if target.waitForExistence(timeout: 2) { _ = try? withoutSettling { target.tapDrawn(at: .centre) } }
     case .tapTop:
       tap(at: CGPoint(x: app.frame.midX, y: app.frame.maxY * 0.2))
     case .closeDrawer:
       tap(at: CGPoint(x: app.frame.maxX - 16, y: app.frame.midY))
     case .openDrawer:
-      if !app.buttons["New Session"].exists { button("Open sessions").tapDrawn(at: .centre) }
+      if !app.buttons["New Session"].exists { _ = try? withoutSettling { button("Open sessions").tapDrawn(at: .centre) } }
     case let .focus(field):
-      if !app.keyboards.firstMatch.exists { field.tapDrawn(at: .centre) }
+      if !app.keyboards.firstMatch.exists { _ = try? withoutSettling { field.tapDrawn(at: .centre) } }
       _ = poll(timeout: 3) { self.app.keyboards.firstMatch.exists }
     }
     _ = poll(timeout: 3, done)

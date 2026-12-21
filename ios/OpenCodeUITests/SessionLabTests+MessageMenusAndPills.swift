@@ -181,10 +181,10 @@ extension SessionLabTests {
     let selection = app.textViews["user-bubble-selection"]
 
     try await markSyncPoint()
-    multiLine.press(forDuration: 1.0)
+    holdForMenu(multiLine, duration: 1.0)
     if LabCompare.side == "before" {
       try await Task.sleep(for: .milliseconds(3200))
-      app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
+      try withoutSettling { app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap() }
       try await Task.sleep(for: .milliseconds(600))
       try await markSyncEnd()
       return
@@ -193,7 +193,7 @@ extension SessionLabTests {
     XCTAssertTrue(copy.waitForExistence(timeout: 3), "Holding a sent user message shows Copy")
     XCTAssertTrue(select.waitForExistence(timeout: 3), "Holding a sent user message shows Select")
     capture("user-message-menu-select-item")
-    tap(select)
+    try withoutSettling { tap(select) }
 
     XCTAssertTrue(selection.waitForExistence(timeout: 3), "Select enters bubble selection mode")
     try await waitUntil(timeout: 3) { selection.label == multiLinePrompt }

@@ -274,7 +274,9 @@ if (( ${#ui_plans} )); then
       (( ${#flags} )) || continue
       heartbeat $plan & beat=$!
       xcodebuild test-without-building "${xcb[@]}" -scheme OpenCodeApprovals -testPlan $plan \
-        -parallel-testing-enabled NO -resultBundlePath "$out/${plan:l}-$group-$$.xcresult" \
+        -parallel-testing-enabled NO -test-timeouts-enabled YES \
+        -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 900 \
+        -resultBundlePath "$out/${plan:l}-$group-$$.xcresult" \
         ${iterations[@]} $flags 2>&1 | summarize
       rc=${pipestatus[1]}; (( rc )) && status_all=$rc
       stop_heartbeat

@@ -9,8 +9,8 @@ extension GauntletTests {
       appearanceOverride = appearance
       try await connectDrawer()
       for session in [id(6), id(7)] where !status(session).contains("Pinned") {
-        drawerRow(session).press(forDuration: 0.8)
-        tap(app.buttons["Pin"])
+        holdForMenu(drawerRow(session), duration: 0.8)
+        try withoutSettling { tap(app.buttons["Pin"]) }
         try await waitUntil(timeout: 2) { self.status(session).contains("Pinned") }
       }
       try await act("ask", ["sessionID": id(7)])
@@ -236,8 +236,8 @@ extension GauntletTests {
       appearanceOverride = appearance
       try await connectDrawer()
       if !status(id(6)).contains("Pinned") {
-        drawerRow(id(6)).press(forDuration: 0.8)
-        tap(app.buttons["Pin"])
+        holdForMenu(drawerRow(id(6)), duration: 0.8)
+        try withoutSettling { tap(app.buttons["Pin"]) }
         try await waitUntil(timeout: 2) { self.status(self.id(6)).contains("Pinned") }
       }
       try await Task.sleep(for: .milliseconds(600))
@@ -263,14 +263,14 @@ extension GauntletTests {
       }
       let catchUp = app.buttons["drawer-catch-up"]
       if catchUp.waitForExistence(timeout: 2) {
-        catchUp.press(forDuration: 1.0)
-        tap(app.buttons["Mark All as Read"])
+        holdForMenu(catchUp, duration: 1.0)
+        try withoutSettling { tap(app.buttons["Mark All as Read"]) }
       }
       // Anything the fixture's clock finished meanwhile is read too.
       try await Task.sleep(for: .milliseconds(800))
       for index in 1...8 where status(id(index)).contains("Unread") {
-        drawerRow(id(index)).press(forDuration: 1.0)
-        if app.buttons["Mark as Read"].waitForExistence(timeout: 3) { tap(app.buttons["Mark as Read"]) }
+        holdForMenu(drawerRow(id(index)), duration: 1.0)
+        if app.buttons["Mark as Read"].waitForExistence(timeout: 3) { try withoutSettling { tap(app.buttons["Mark as Read"]) } }
         try await Task.sleep(for: .milliseconds(500))
       }
       let quiet = (1...8).allSatisfy { index in
@@ -295,8 +295,8 @@ extension GauntletTests {
   func testDrawerRowHoldLeavesNothingBehind() async throws {
     try await connectDrawer()
     if !status(id(6)).contains("Pinned") {
-      drawerRow(id(6)).press(forDuration: 0.8)
-      tap(app.buttons["Pin"])
+      holdForMenu(drawerRow(id(6)), duration: 0.8)
+      try withoutSettling { tap(app.buttons["Pin"]) }
       try await waitUntil(timeout: 2) { self.status(self.id(6)).contains("Pinned") }
     }
     let lift = app.descendants(matching: .any)["drawer-lift-view"]
@@ -331,17 +331,17 @@ extension GauntletTests {
       thenHoldForDuration: 0
     )
     if app.buttons["Unpin"].exists {
-      app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.96)).tap()
+      dismissMenu()
       try await waitUntil(timeout: 3) { !self.app.buttons["Unpin"].exists }
     }
     let card = row.frame.insetBy(dx: -24, dy: -24)
-    row.press(forDuration: 1.0)
+    holdForMenu(row, duration: 1.0)
     XCTAssertTrue(app.buttons["Unpin"].waitForExistence(timeout: 3))
     // Past the first hold's release: the lifted row still shows on its card.
     try await Task.sleep(for: .milliseconds(1_200))
     XCTAssertGreaterThan(try app.inkFraction(in: card), 0.005, "The second hold's lifted row stays on its card")
     capture("hold-second-within-a-second")
-    tap(app.buttons["Unpin"])
+    try withoutSettling { tap(app.buttons["Unpin"]) }
     try await waitUntil(timeout: 3) { !self.status(self.id(6)).contains("Pinned") }
     try await Task.sleep(for: .milliseconds(1_500))
     XCTAssertFalse(lift.exists, "Unpin leaves no lifted row behind")
@@ -574,10 +574,10 @@ extension GauntletTests {
     // Delete, from the hold menu, still asks first.
     try await openDrawer()
     let target = drawerRow(id(8))
-    target.press(forDuration: 0.8)
+    holdForMenu(target, duration: 0.8)
     let delete = app.buttons["Delete"]
     XCTAssertTrue(delete.waitForExistence(timeout: 3))
-    tap(delete)
+    try withoutSettling { tap(delete) }
     XCTAssertTrue(text(containing: "removes the session from the server for all clients").waitForExistence(timeout: 3))
     capture("drawer-delete-confirmation-\(appearance)")
     tap(app.buttons.matching(identifier: "Delete").allElementsBoundByIndex.last ?? app.buttons["Delete"])

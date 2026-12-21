@@ -79,7 +79,7 @@ final class SystemIntegrationTests: SessionLabUITestCase {
       try await Task.sleep(for: .seconds(0.6))
     }
     XCTAssertTrue(icon.isHittable, "The OpenCode icon is on a Home Screen page")
-    icon.press(forDuration: 1.2)
+    holdForMenu(icon, on: springboard, duration: 1.2)
     // Labelled with the title and project.
     let item = springboard.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", sessionTitle)).firstMatch
     guard item.waitForExistence(timeout: 8) else {
@@ -96,7 +96,7 @@ final class SystemIntegrationTests: SessionLabUITestCase {
 
     let warm = try await openQuickActions()
     captureScreen("quick-actions")
-    warm.tap()
+    try withoutSettling(on: springboard) { warm.tap() }
     try await assertShowsTheSession()
     capture("quick-action-warm")
 
@@ -104,7 +104,7 @@ final class SystemIntegrationTests: SessionLabUITestCase {
     try await launchOnADraft()
     app.terminate()
     let cold = try await openQuickActions()
-    cold.tap()
+    try withoutSettling(on: springboard) { cold.tap() }
     try await assertShowsTheSession()
     capture("quick-action-cold")
   }

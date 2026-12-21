@@ -145,12 +145,12 @@ final class BrowserLabTests: SessionLabUITestCase {
   func testHoldingALinkOffersSafariCopyAndShare() async throws {
     try await startBrowserLab("dark")
     XCTAssertTrue(link.waitForExistence(timeout: 10))
-    link.press(forDuration: 1.2)
+    holdForMenu(link, duration: 1.2)
     for title in ["Open in Safari", "Copy Link", "Share…"] {
       XCTAssertTrue(app.buttons[title].waitForExistence(timeout: 5), "\(title) is offered")
     }
     capture("browser-link-menu")
-    tap(app.buttons["Copy Link"])
+    try withoutSettling { tap(app.buttons["Copy Link"]) }
     try await waitUntil(timeout: 5) { !self.app.buttons["Copy Link"].exists }
     XCTAssertFalse(pop.exists, "Copying never opens the page")
     // A tap still opens it.
@@ -204,7 +204,7 @@ final class OpenLinksInAppsLabTests: SessionLabUITestCase {
     XCTAssertTrue(link.isHittable)
 
     try await markSyncPoint()
-    link.press(forDuration: 1.2)
+    holdForMenu(link, duration: 1.2)
     let appBrowser = app.buttons["Open in App Browser"]
     XCTAssertTrue(appBrowser.waitForExistence(timeout: 5), "Holding offers the in-app browser")
     for title in ["Open in Safari", "Open in App", "Copy Link", "Share…"] {
@@ -213,7 +213,7 @@ final class OpenLinksInAppsLabTests: SessionLabUITestCase {
     XCTAssertLessThan(appBrowser.frame.minY, app.buttons["Open in Safari"].frame.minY, "It leads the menu")
     try await Task.sleep(for: .seconds(0.6))
     capture("open-links-menu")
-    tap(appBrowser)
+    try withoutSettling { tap(appBrowser) }
     XCTAssertTrue(heading.waitForExistence(timeout: 10), "It opens in the app even though an app claims it")
     try await Task.sleep(for: .seconds(1))
     capture("open-links-app-browser")

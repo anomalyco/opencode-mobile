@@ -366,8 +366,8 @@ final class GauntletTests: GauntletUITestCase {
     let row = drawerRow(id(8))
     XCTAssertTrue(row.waitForExistence(timeout: 5))
     XCTAssertTrue(status(id(8)).contains("Unread"))
-    row.press(forDuration: 0.8)
-    tap(app.buttons["Mark as Read"])
+    holdForMenu(row, duration: 0.8)
+    try withoutSettling { tap(app.buttons["Mark as Read"]) }
     try await waitUntil(timeout: 1) { !self.status(self.id(8)).contains("Unread") }
   }
 
@@ -585,11 +585,11 @@ final class GauntletTests: GauntletUITestCase {
     try await waitUntil(timeout: 5) { (row.value as? String)?.hasSuffix("sessions") == true }
     XCTAssertTrue(status(id(8)).contains("Unread"))
 
-    row.press(forDuration: 0.8)
+    holdForMenu(row, duration: 0.8)
     let markAll = app.buttons["Mark All as Read"]
     XCTAssertTrue(markAll.waitForExistence(timeout: 3))
     capture("catch-up-row-menu")
-    tap(markAll)
+    try withoutSettling { tap(markAll) }
 
     // The waiting session keeps its request, and with it the row.
     try await waitUntil(timeout: 5) { row.value as? String == "1 session" }
@@ -625,8 +625,8 @@ final class GauntletTests: GauntletUITestCase {
       try await unpin(session)
     }
     for session in [id(5), id(6), id(7)] {
-      drawerRow(session).press(forDuration: 0.8)
-      tap(app.buttons["Pin"])
+      holdForMenu(drawerRow(session), duration: 0.8)
+      try withoutSettling { tap(app.buttons["Pin"]) }
       try await waitUntil(timeout: 2) { self.status(session).contains("Pinned") }
     }
     let first = drawerRow(id(5)), second = drawerRow(id(6)), third = drawerRow(id(7))
@@ -672,12 +672,12 @@ final class GauntletTests: GauntletUITestCase {
 
     // Both sections use the same hold-to-open menu; no trailing dots.
     XCTAssertFalse(app.buttons["drawer-session-actions-\(id(6))"].exists)
-    second.press(forDuration: 0.8)
+    holdForMenu(second, duration: 0.8)
     XCTAssertTrue(app.buttons["Unpin"].waitForExistence(timeout: 3))
     XCTAssertFalse(app.buttons["Move Down"].exists)
     XCTAssertFalse(app.buttons["Move Up"].exists)
     capture("pin-long-press-menu-\(appearance)")
-    tap(app.buttons["Unpin"])
+    try withoutSettling { tap(app.buttons["Unpin"]) }
     try await waitUntil(timeout: 2) { !self.status(self.id(6)).contains("Pinned") }
   }
 
@@ -1043,8 +1043,8 @@ final class GauntletTests: GauntletUITestCase {
     attachment.lifetime = .keepAlways
     add(attachment)
     if !baseline {
-      drawerRow(id(8)).press(forDuration: 0.8)
-      tap(app.buttons["Mark as Unread"])
+      holdForMenu(drawerRow(id(8)), duration: 0.8)
+      try withoutSettling { tap(app.buttons["Mark as Unread"]) }
       tap(app.buttons["drawer-catch-up"])
       // The same boundary for the card: its header shows once the drawer closes.
       XCTAssertTrue(app.staticTexts["catch-up-remaining"].waitForExistence(timeout: 2))
@@ -1649,9 +1649,9 @@ final class GauntletTests: GauntletUITestCase {
       // context menu for an already-pinned row (that makes XCTest wait for a
       // context-menu animation that no longer has any work to do).
       if !status(id(index)).contains("Pinned") {
-        drawerRow(id(index)).press(forDuration: 0.8)
+        holdForMenu(drawerRow(id(index)), duration: 0.8)
         XCTAssertTrue(app.buttons["Pin"].waitForExistence(timeout: 2))
-        tap(app.buttons["Pin"])
+        try withoutSettling { tap(app.buttons["Pin"]) }
       }
     }
     XCTAssertTrue(app.staticTexts["Pinned"].exists)
