@@ -82,6 +82,10 @@
     <string name="system_channel_push_attention">需要你处理</string>
     <string name="system_channel_push_finished">已完成</string>
     <string name="system_channel_push_failed">失败</string>
+    <string name="system_channel_notification_stream">通知连接</string>
+    <string name="system_notification_stream_title">OpenCode 通知</string>
+    <string name="system_notification_stream_connecting">正在连接通知中继…</string>
+    <string name="system_notification_stream_connected">正在接收通知</string>
 
     <!-- Push notifications -->
     <plurals name="system_push_permission_shell">

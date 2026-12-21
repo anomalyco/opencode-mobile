@@ -82,6 +82,10 @@
     <string name="system_channel_push_attention">Needs You</string>
     <string name="system_channel_push_finished">Finished</string>
     <string name="system_channel_push_failed">Failed</string>
+    <string name="system_channel_notification_stream">Notification connection</string>
+    <string name="system_notification_stream_title">OpenCode notifications</string>
+    <string name="system_notification_stream_connecting">Connecting to the notification relay…</string>
+    <string name="system_notification_stream_connected">Receiving notifications</string>
 
     <!-- Push notifications -->
     <plurals name="system_push_permission_shell">

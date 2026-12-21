@@ -1,0 +1,29 @@
+[Unit]
+Description=OpenCode self-hosted notification stream relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=agent
+Group=agent
+WorkingDirectory=/opt/notify-relay
+EnvironmentFile=/etc/notify-relay/env
+ExecStart=/usr/bin/node /opt/notify-relay/server.mjs
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6
+LockPersonality=true
+StateDirectory=notify-relay
+StateDirectoryMode=0700
+ReadWritePaths=/var/lib/notify-relay
+
+[Install]
+WantedBy=multi-user.target

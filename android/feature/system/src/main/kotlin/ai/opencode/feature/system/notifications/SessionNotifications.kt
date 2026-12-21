@@ -1,5 +1,6 @@
 package ai.opencode.feature.system.notifications
 
+import ai.opencode.feature.system.BuildConfig
 import ai.opencode.feature.system.NotificationDestination
 import ai.opencode.core.dependencies.AppContext
 import ai.opencode.core.dependencies.DependencyKey
@@ -40,6 +41,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import java.security.SecureRandom
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.util.UUID
@@ -189,6 +191,8 @@ class SessionNotifications internal constructor(private val tokens: PushTokenPro
         val callbacks: Map<String, Callback> = emptyMap(),
         /** Server persistence ID → this phone's choice, where it isn't the default. */
         val settings: Map<String, PushSetting> = emptyMap(),
+        /** The long-connection credential for a stream relay, made the first time it's needed. */
+        val streamToken: String? = null,
     )
 
     @Serializable
@@ -309,10 +313,11 @@ class SessionNotifications internal constructor(private val tokens: PushTokenPro
         val environment = environment ?: return false
         if (permissionStatus() != NotificationPermission.Enabled) return false
         val token = token() ?: return false
+        if (isStreamTransport) NotificationStreamService.start(dependency(AppContext))
         val ref = ref(key)
         val publicKey = keys.prepare(ref)
         var callback = saved.value.callbacks[key]
-        if (callback == null || !callback.isReusable(token, environment, publicKey, RELAY_URL.toHttpUrlOrNull(), Instant.now())) {
+        if (callback == null || !callback.isReusable(token, environment, publicKey, relayUrl(), Instant.now())) {
             val minted = mint(token, environment, ref) ?: return false
             val made = Callback(minted.url, minted.expiresAt, token, environment, publicKey)
             saved.update { it.copy(callbacks = it.callbacks + (key to made)) }
@@ -367,11 +372,12 @@ class SessionNotifications internal constructor(private val tokens: PushTokenPro
                 runCatching { keys.remove(ref) }
                 SessionPushNotifications.removeServer(dependency(AppContext), ref)
             }
+            if (isStreamTransport && saved.value.refs.isEmpty()) NotificationStreamService.stop(dependency(AppContext))
         }
     }
 
     fun didRegister(token: String) {
-        if (token.isNotEmpty()) confirmedToken = token
+        if (!isStreamTransport && token.isNotEmpty()) confirmedToken = token
     }
 
     /** The saved server a tapped notification's `ref` belongs to, with its session; null when unknown or invalid. */
@@ -388,6 +394,7 @@ class SessionNotifications internal constructor(private val tokens: PushTokenPro
     }
 
     private suspend fun token(): String? {
+        if (isStreamTransport) return streamToken().also { confirmedToken = it }
         confirmedToken?.let { return it }
         val token = withTimeoutOrNull(10.seconds) {
             suspendCancellableCoroutine { continuation ->
@@ -398,23 +405,61 @@ class SessionNotifications internal constructor(private val tokens: PushTokenPro
         return token
     }
 
+    /** The stable credential the stream service authenticates with. */
+    internal fun streamToken(): String {
+        confirmedToken?.let { return it }
+        var made: String? = null
+        saved.update { current ->
+            val existing = current.streamToken
+            if (existing != null) {
+                made = existing
+                current
+            } else {
+                val bytes = ByteArray(32).also { SecureRandom().nextBytes(it) }
+                val token = bytes.joinToString("") { it.toInt().and(0xff).toString(16).padStart(2, '0') }
+                made = token
+                current.copy(streamToken = token)
+            }
+        }
+        return (made ?: saved.value.streamToken).orEmpty().also { confirmedToken = it }
+    }
+
+    internal fun streamUrl(): String? {
+        val relay = relayUrl() ?: return null
+        if (!relay.isHttps) return null
+        return relay.newBuilder().addPathSegments("v2/stream").build().toString()
+    }
+
     companion object {
-        /** The relay's origin (`NotifyRelayURL`). */
-        const val RELAY_URL = "https://opencode-notify-relay.anomalyco.workers.dev"
+        /** The relay origin (and optional path prefix), configured at build time (`NotifyRelayURL`). */
+        val RELAY_URL: String = BuildConfig.NOTIFY_RELAY_URL.trimEnd('/')
+
+        /** Whether notifications use the relay's WebSocket stream instead of FCM. */
+        val isStreamTransport: Boolean get() = BuildConfig.NOTIFY_RELAY_TRANSPORT == "stream"
 
         /** The push environment an Android registration asks the relay to seal. */
         const val FCM_ENVIRONMENT = "fcm"
 
+        /** The push environment for a self-hosted long-connection relay. */
+        const val STREAM_ENVIRONMENT = "stream"
+
         /**
-         * The push environment the relay seals: [FCM_ENVIRONMENT] when the build carries a Firebase
-         * configuration (FCM can mint tokens), else null and the build offers no notifications.
+         * The push environment the relay seals: [STREAM_ENVIRONMENT] for the stream transport,
+         * [FCM_ENVIRONMENT] when the build carries a Firebase configuration (FCM can mint tokens), else
+         * null and the build offers no notifications.
          */
         val environment: String? by lazy {
-            FCM_ENVIRONMENT.takeIf { FcmPushTokenProvider.isConfigured(dependency(AppContext).applicationContext) }
+            if (isStreamTransport) {
+                STREAM_ENVIRONMENT
+            } else {
+                FCM_ENVIRONMENT.takeIf { FcmPushTokenProvider.isConfigured(dependency(AppContext).applicationContext) }
+            }
         }
 
+        private fun relayUrl(): HttpUrl? = RELAY_URL.toHttpUrlOrNull()?.takeIf { it.isHttps }
+
         /** Whether this build can offer notifications at all. */
-        val isAvailable: Boolean get() = environment != null && RELAY_URL.toHttpUrlOrNull()?.isHttps == true
+        val isAvailable: Boolean get() = environment != null && relayUrl() != null
 
         private const val PREFERENCES = "session-notifications"
         private const val ASKED = "permission-asked"
@@ -429,13 +474,13 @@ class SessionNotifications internal constructor(private val tokens: PushTokenPro
          * Only a `/v2/notify/<token>` URL on the relay's own HTTPS origin, with no user, password,
          * query or fragment, is ever given to a server as this phone's callback.
          */
-        fun isEncryptedCallback(url: String, relay: HttpUrl? = RELAY_URL.toHttpUrlOrNull()): Boolean {
+        fun isEncryptedCallback(url: String, relay: HttpUrl? = relayUrl()): Boolean {
             relay ?: return false
             val parts = runCatching { java.net.URI(url) }.getOrNull() ?: return false
             if (parts.scheme != "https" || parts.host?.lowercase() != relay.host.lowercase()) return false
             if ((parts.port.takeIf { it != -1 } ?: 443) != relay.port) return false
             if (parts.rawUserInfo != null || parts.rawQuery != null || parts.rawFragment != null) return false
-            val prefix = "/v2/notify/"
+            val prefix = "${relay.encodedPath.trimEnd('/')}/v2/notify/"
             val path = parts.rawPath ?: return false
             if (!path.startsWith(prefix)) return false
             val token = path.removePrefix(prefix).toByteArray(Charsets.UTF_8)
@@ -449,7 +494,7 @@ class SessionNotifications internal constructor(private val tokens: PushTokenPro
          * redirect, and sends nothing but the token, environment, and ref.
          */
         internal fun mint(token: String, environment: String, ref: String): Minted? {
-            val relay = RELAY_URL.toHttpUrlOrNull() ?: return null
+            val relay = relayUrl() ?: return null
             val body = buildJsonObject {
                 put("token", token)
                 put("environment", environment)

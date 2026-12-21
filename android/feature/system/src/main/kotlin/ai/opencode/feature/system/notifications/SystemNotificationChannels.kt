@@ -26,6 +26,8 @@ object SystemNotificationChannels {
     const val PUSH_FAILED = "push-failed"
     /** The share sheet's “sent” and “continue” notices. */
     const val SHARE = "share"
+    /** The self-hosted notification stream's ongoing connection notice. */
+    const val NOTIFICATION_STREAM = "notification-stream"
 
     fun ensure(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
@@ -51,6 +53,11 @@ object SystemNotificationChannels {
                 NotificationChannel(PUSH_FINISHED, context.getString(R.string.system_channel_push_finished), NotificationManager.IMPORTANCE_DEFAULT),
                 NotificationChannel(PUSH_FAILED, context.getString(R.string.system_channel_push_failed), NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(SHARE, context.getString(R.string.system_channel_shared_items), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    setShowBadge(false)
+                },
+                NotificationChannel(NOTIFICATION_STREAM, context.getString(R.string.system_channel_notification_stream), NotificationManager.IMPORTANCE_LOW).apply {
+                    setSound(null, null)
+                    enableVibration(false)
                     setShowBadge(false)
                 },
             ),

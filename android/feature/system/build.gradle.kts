@@ -2,8 +2,24 @@ plugins {
     id("opencode.android.feature")
 }
 
+val notifyRelayUrl = providers.gradleProperty("opencode.notifyRelayUrl")
+    .orElse(providers.environmentVariable("OPENCODE_NOTIFY_RELAY_URL"))
+    .orElse("https://opencode-notify-relay.anomalyco.workers.dev")
+    .get()
+val notifyRelayTransport = providers.gradleProperty("opencode.notifyRelayTransport")
+    .orElse(providers.environmentVariable("OPENCODE_NOTIFY_RELAY_TRANSPORT"))
+    .orElse("fcm")
+    .get()
+
 android {
     namespace = "ai.opencode.feature.system"
+    buildFeatures {
+        buildConfig = true
+    }
+    defaultConfig {
+        buildConfigField("String", "NOTIFY_RELAY_URL", "\"$notifyRelayUrl\"")
+        buildConfigField("String", "NOTIFY_RELAY_TRANSPORT", "\"$notifyRelayTransport\"")
+    }
 }
 
 // The graph is acyclic: media, voice, system < transcript, composer, settings < session < drawer <

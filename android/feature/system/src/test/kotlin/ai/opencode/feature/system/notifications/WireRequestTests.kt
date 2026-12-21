@@ -25,6 +25,14 @@ class WireRequestTests {
     }
 
     @Test
+    fun callbacksOnAPrefixedRelayKeepItsPath() {
+        val relay = "https://relay.example/notify-relay".toHttpUrl()
+        assertTrue(SessionNotifications.isEncryptedCallback("https://relay.example/notify-relay/v2/notify/a_B-3", relay))
+        assertFalse(SessionNotifications.isEncryptedCallback("https://relay.example/v2/notify/a_B-3", relay))
+        assertFalse(SessionNotifications.isEncryptedCallback("https://relay.example/notify-relay/other/v2/notify/a_B-3", relay))
+    }
+
+    @Test
     fun oldOrForeignCallbacksAreNotReused() {
         val relay = "https://relay.example".toHttpUrl()
         assertTrue(SessionNotifications.isEncryptedCallback("https://relay.example/v2/notify/a_B-3", relay))
