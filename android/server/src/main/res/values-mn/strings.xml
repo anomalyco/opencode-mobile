@@ -113,7 +113,7 @@
     <string name="server_error_load_server_details">Серверийн дэлгэрэнгүйг ачаалж чадсангүй</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Энэ кодын хугацаа дууссан эсвэл аль хэдийн ашигласан тул хослуулж чадсангүй. Хослуулах холбоос зөвхөн нэг удаа ажиллах ба хугацаа нь хурдан дуусдаг—Messages эсвэл Slack дахь холбоосыг урьдчилан харах функц үүнийг ашиглачих боломжтой. OpenCode Десктоп дээр Тохиргоо › Хослуулах хэсгийг нээх эсвэл opencode pair --remote ажиллуулж шинэ код үүсгэнэ үү.</string>
+    <string name="server_error_pairing_expired">Энэ хослуулах кодын хугацаа дууссан эсвэл аль хэдийн ашиглагдсан байна. OpenCode Десктопын Тохиргоо › Хослуулах хэсгээс шинэ код авна уу, эсвэл `opencode pair --remote` тушаалыг ажиллуулна уу.</string>
     <string name="server_error_pairing_unsupported">Энэ сервер хослуулах холбоос дэмждэггүй тул хослуулж чадсангүй. Компьютер дээрээ OpenCode Десктоп эсвэл CLI-г шинэчлэх эсвэл серверийг гараар оруулна уу.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
