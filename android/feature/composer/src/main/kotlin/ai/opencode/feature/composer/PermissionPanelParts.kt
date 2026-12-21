@@ -16,11 +16,8 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -33,13 +30,10 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import ai.opencode.core.ui.OpenCodeFonts
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 
@@ -87,8 +81,6 @@ internal fun lastPathComponent(path: String): String {
 
 /** The permission actions' sizes. */
 object RequestTunables {
-    /** `requests.permission.scopeMaxHeight`: the scope list's maximum height (120…400). */
-    val scopeMaxHeight = 220.dp
     /** `requests.permission.labelHeight`: the action label's height (20…44); with the button's padding, a 48 dp target. */
     val labelHeight = 30.dp
     /** `requests.permission.buttonRadius`: the actions' corner radius (6…24), the card's family rather than a capsule. */
@@ -135,41 +127,6 @@ internal fun RequestPermissionButton(
             border = OpenCodeSurfaces.border,
             contentPadding = padding, content = content,
         )
-    }
-}
-
-/**
- * Always Allow's scope, shown in full before it's given: every pattern
- * wraps, selectable, and a long list scrolls above the confirm, which stays in view.
- */
-@Composable
-fun PermissionScopeConfirm(save: List<String>, confirm: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = OpenCodeTheme.colors
-    Column(modifier.width(280.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            stringResource(R.string.composer_request_scope_title),
-            style = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.Medium),
-            color = colors.secondaryText,
-        )
-        SelectionContainer(
-            Modifier
-                .heightIn(max = RequestTunables.scopeMaxHeight)
-                .verticalScroll(rememberScrollState())
-                .testTag("request-scope-list"),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                for (pattern in save) {
-                    Text(pattern, style = RequestTranscriptMetrics.toolFont, color = colors.text, modifier = Modifier.fillMaxWidth())
-                }
-            }
-        }
-        RequestPermissionButton(primary = true, onClick = confirm, modifier = Modifier.fillMaxWidth().testTag("request-always-confirm")) {
-            Text(
-                stringResource(R.string.composer_request_always_allow),
-                style = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.SemiBold),
-                maxLines = 1,
-            )
-        }
     }
 }
 

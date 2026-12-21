@@ -153,6 +153,45 @@ class MediaReferenceTests {
     }
 
     @Test
+    fun persistedMediaSizesSurviveMemoryEvictionAndRelaunch() = runTest {
+        val tempDir = tempDir()
+        try {
+            val server = OpenCodeServer(url = "https://server-one.invalid", username = "user", password = "secret")
+            val wide = png(132, 75)
+            val size = AgentImageSize(132.0, 75.0)
+            val loader = MediaReferenceLoader(
+                directory = tempDir,
+                fetch = MediaReferenceLoader.Fetch { _, _ -> MediaReferenceFetch.Response(200, wide) },
+                memoryWarnings = MemoryWarningCenter(),
+                persistsSizes = true,
+            )
+            loader.warmSizes()?.join()
+            assertEquals(MediaReferenceLoadResult.Loaded(wide), loader.load(server, hashA))
+            assertEquals(size, loader.cachedSize(hashA))
+
+            // A purge drops the bytes but keeps the shape, so the mosaic lays out at it before reloading.
+            loader.purgeMemory()
+            assertNull(loader.cachedData(hashA))
+            assertEquals(size, MediaReferenceClient(loader).cachedSize(hashA))
+
+            // A relaunch reads the shape from `sizes.json` without loading the blob.
+            assertTrue(ai.opencode.core.testing.eventually(timeout = 8.seconds, wallClock = true) { File(tempDir, "sizes.json").isFile })
+            val relaunched = MediaReferenceLoader(
+                directory = tempDir,
+                fetch = MediaReferenceLoader.Fetch { _, _ -> error("no fetch") },
+                memoryWarnings = MemoryWarningCenter(),
+                persistsSizes = true,
+            )
+            relaunched.warmSizes()?.join()
+            assertNull(relaunched.cachedData(hashA))
+            assertEquals(size, relaunched.cachedSize(hashA))
+            assertEquals("only blobs are trimmed", 1, tempDir.listFiles { file -> file.name.endsWith(".blob") }?.size)
+        } finally {
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun theDiskTierTrimsLeastRecentlyUsedBlobsPastItsBudget() = runTest {
         val tempDir = tempDir()
         try {
@@ -664,6 +703,22 @@ class MediaReferenceTests {
             // A full-size original the viewer decoded never stands in for a tile's thumbnail.
             CachedImage.decoded("viewer", data)
             assertNull(CachedImage.cachedThumbnail("viewer"))
+        }
+    }
+
+    @Test
+    fun aMosaicTileDecodesSmallerAndCachesApartFromTheRowThumbnail() {
+        val data = png(5120, 2880)
+        withDependencies({ this[DecodedImageCache] = DecodedImageCache() }) {
+            val tile = requireNotNull(CachedImage.thumbnail("shot", data, mosaic = true))
+            assertEquals(640 to 360, tile.width to tile.height)
+            assertTrue(CachedImage.cachedThumbnail("shot", mosaic = true) === tile)
+            // A lone image, and the viewer's first frame, keep the sharper thumbnail.
+            assertNull(CachedImage.cachedThumbnail("shot"))
+            assertEquals(1600 to 900, requireNotNull(CachedImage.thumbnail("shot", data)).let { it.width to it.height })
+            // A tall tile keeps a short edge a square crop can use.
+            val tall = requireNotNull(CachedImage.thumbnail("tall", png(1000, 3000), mosaic = true))
+            assertEquals(320 to 960, tall.width to tall.height)
         }
     }
 

@@ -95,6 +95,11 @@ struct VoiceSettingsFeature {
       keyStatus.badgeTitle
     }
 
+    var keyAccessibilityValue: String {
+      guard keyStatus == .invalid else { return keyBadgeTitle }
+      return keyVerificationError.map { "Saved, couldn’t verify. \($0)" } ?? "Saved, couldn’t verify"
+    }
+
     var canPreviewVoices: Bool {
       !activeAPIKey.isEmpty
     }
@@ -686,7 +691,7 @@ struct AdvancedSettingsView: View {
       .buttonStyle(.plain)
       .accessibilityElement(children: .combine)
       .accessibilityLabel(store.keyRowTitle)
-      .accessibilityValue(store.keyBadgeTitle)
+      .accessibilityValue(store.keyAccessibilityValue)
       .accessibilityHint("Tap to edit your \(store.activeProvider.name) API key")
       .accessibilityIdentifier("voice-key-row")
     } else {

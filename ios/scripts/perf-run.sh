@@ -53,7 +53,8 @@ done
 if [[ $only == cache ]]; then
   if [[ -z ${SIM_UDID:-} ]]; then
     [[ $worker_pin == mini ]] || { print -u2 "perf-run: cache measurements require mini (ios-devbox retired)"; exit 64; }
-    exec hivemind run --kind xcode-test --worker $worker_pin --pin-reason "single-worker perf baseline partition" --wait 1800 --fetch .lab-output/perf-cache -- scripts/perf-cache-tests.sh
+    rel_prefix=$(git rev-parse --show-prefix 2>/dev/null || true)
+    exec hivemind run --kind xcode-test --worker $worker_pin --pin-reason "single-worker perf baseline partition" --wait 1800 --fetch "${rel_prefix}.lab-output/perf-cache" -- scripts/perf-cache-tests.sh
   fi
   exec scripts/perf-cache-tests.sh
 fi
@@ -84,9 +85,10 @@ if [[ -z ${SIM_UDID:-} && $inner == 0 ]]; then
   (( smooth )) && args+=(--smooth --smooth-iterations $smooth_iterations)
   (( parse )) && args+=(--parse)
   [[ -n $smooth_test ]] && args+=(--smooth-test $smooth_test)
+  rel_prefix=$(git rev-parse --show-prefix 2>/dev/null || true)
   MAC_REMOTE_SHARD_UITESTS=0 hivemind run --kind xcode-test --transparent --worker $worker_pin \
     --pin-reason "single-worker perf baseline partition" --wait 7200 \
-    --fetch $out_rel -- scripts/perf-run.sh $args
+    --fetch "${rel_prefix}${out_rel}" -- scripts/perf-run.sh $args
   rc=$?
   record_run || exit $(( rc ? rc : 1 ))
   exit $rc
@@ -96,6 +98,7 @@ fi
 : "${SIM_DD:?run inside mac-sim-lease or hivemind run}"
 scripts/ensure-project.sh >/dev/null || exit $?
 mkdir -p "$out"
+register_progress_log() { if [[ -n ${LEASE_OUT:-} && -d $LEASE_OUT ]]; then print -r -- "$1" >> "$LEASE_OUT/.progress-logs"; fi }
 export MAC_REMOTE_SHARD_UITESTS=0
 started=$SECONDS
 # The worker's 1-minute load average before and after: other jobs on a busy
@@ -113,6 +116,7 @@ build_s=0
 if [[ $only != parse ]]; then
   print "perf-run: building (Release + PERF) for $SIM_UDID"
   t=$SECONDS
+  register_progress_log "$out/build.log"
   xcodebuild build-for-testing "${xcb[@]}" CODE_SIGNING_ALLOWED=NO -quiet > "$out/build.log" 2>&1 \
     || { tail -40 "$out/build.log"; print -u2 "perf-run: build failed"; exit 65; }
   build_s=$(( SECONDS - t ))
@@ -139,6 +143,7 @@ run_suite() {  # name, test ids (comma-separated), extra env assignments...
   wait_http http://127.0.0.1:$port/api/info || return 70
   print "perf-run: $name ($test_id) on fixture port $port"
   heartbeat $name & local beat=$!
+  register_progress_log "$out/$name.log"
   env TEST_RUNNER_PERF_PORT=$port TEST_RUNNER_GAUNTLET_PORT=$port "$@" \
     xcodebuild test-without-building "${xcb[@]}" -parallel-testing-enabled NO \
       -resultBundlePath "$out/$name.xcresult" $only_testing > "$out/$name.log" 2>&1
@@ -175,6 +180,7 @@ if (( parse )); then
   # "Streaming Markdown"), so a Debug build in the lease's usual DerivedData.
   t=$SECONDS
   print "perf-run: parse (MarkdownStreamCostTests)"
+  register_progress_log "$out/parse.log"
   env TEST_RUNNER_MARKDOWN_STREAM_COST=1 xcodebuild test -project OpenCode.xcodeproj -scheme OpenCode -testPlan Unit \
     -destination "id=$SIM_UDID" -derivedDataPath "$SIM_DD" -parallel-testing-enabled NO \
     -only-testing:OpenCodeTests/MarkdownStreamCostTests -resultBundlePath "$out/parse.xcresult" > "$out/parse.log" 2>&1

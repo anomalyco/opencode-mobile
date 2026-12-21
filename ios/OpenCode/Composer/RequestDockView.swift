@@ -153,15 +153,23 @@ struct RequestDockView: View {
     .onChange(of: live == nil) { _, gone in
       if gone { leave() }
     }
-    .onChange(of: store.dockRequestID, initial: true) { _, id in
+    .onChange(of: store.dockRequestID, initial: true) { _, _ in
       sentAction = nil
       expandedPermissionID = nil
+    }
+    .task(id: store.dockRequestID) {
+      let id = store.dockRequestID
+      let sessionID = store.session?.id
       // Only the live screen, never an inert Catch Up preview.
-      guard id != nil, store.isVisible, UIAccessibility.isVoiceOverRunning else { return }
-      Task { @MainActor in
-        try? await Task.sleep(for: .milliseconds(400))
-        arrivalFocused = true
+      guard let id, store.isVisible, store.isAnsweringRequest, UIAccessibility.isVoiceOverRunning else { return }
+      do {
+        try await Task.sleep(for: .milliseconds(400))
+      } catch {
+        return
       }
+      guard !Task.isCancelled, store.dockRequestID == id, store.session?.id == sessionID,
+            store.isVisible, store.isAnsweringRequest, UIAccessibility.isVoiceOverRunning else { return }
+      arrivalFocused = true
     }
     .onChange(of: store.respondingRequestIDs.isEmpty) { _, idle in
       if idle, let id = store.dockRequestID, store.requestDock.requestFailures[id] == .reply { sentAction = nil }
@@ -542,14 +550,21 @@ struct RequestDockView: View {
         cap: isKeyboardUp ? questionCap / 2 : questionCap, floor: Self.questionFloor,
         priority: RequestPanelFit.Priority.question, identifier: "request-question"
       ) {
-        Text(RequestDockAnswer.prompt(for: field, in: form))
-          .font(.body)
-          .foregroundStyle(.primary)
-          .fixedSize(horizontal: false, vertical: true)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .padding(.bottom, options.isEmpty ? 10 : 4)
-          .padding(.horizontal, RequestDockView.edge)
-          .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 12) {
+          if let message = RequestDockAnswer.message(for: field, in: form) {
+            Text(verbatim: message)
+              .fixedSize(horizontal: false, vertical: true)
+              .accessibilityIdentifier("request-message")
+          }
+          Text(RequestDockAnswer.prompt(for: field, in: form))
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+        }
+        .font(.body)
+        .foregroundStyle(.primary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, options.isEmpty ? 10 : 4)
+        .padding(.horizontal, RequestDockView.edge)
       }
       if !options.isEmpty {
         FadingScroll(

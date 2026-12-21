@@ -229,8 +229,9 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
   /// Two phases per launch: flings while four sessions stream
   /// (`drawer-fling`), then flings while ten sessions flip between Working
   /// and idle 20 times a second (`drawer-status`). The first phase also
-  /// reports the list's first render and the memory it took
-  /// (`DrawerListPerfProbe`), the second the app's footprint after it.
+  /// reports the list's first visible render and reveal-time memory delta
+  /// (`DrawerListPerfProbe`, excluding hidden launch prewarm; key stays
+  /// `mount_kb` for series continuity), the second the app's footprint after it.
   func testDrawerFling() async throws {
     let streaming = [2, 5, 9, 14].map { String(format: "ses_gauntlet_crowd_%02d", $0) }
     let flipping = (1...10).map { String(format: "ses_gauntlet_crowd_%02d", $0 * 2 + 1) }

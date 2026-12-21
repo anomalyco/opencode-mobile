@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Fotoğrafı tam ekran aç</string>
     <string name="session_attachment_image_description">Görsel eki %1$d</string>
     <string name="session_attachment_video_description">Video eki %1$d</string>
+    <string name="session_attachment_video_file_description">Video eki: %1$s</string>
+    <string name="session_attachment_open_video_label">Videoyu tam ekran oynat</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Kendi yanıtınız</string>
     <string name="session_answer_own_type_label">Kendi yanıtınızı yazın veya söyleyin</string>
@@ -138,6 +140,7 @@
     <string name="session_message_placeholder">Mesaj</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Ana oturuma dön</string>
+    <string name="session_subagent_main_session">Ana oturum</string>
     <string name="session_header_open_from_catch_up_label">Oturumu aç ve gözden geçirmeyi kapat</string>
     <string name="session_header_show_details_label">Oturum ayrıntılarını göster</string>
     <string name="session_header_idle_description">Boşta</string>
@@ -166,9 +169,8 @@
     <string name="session_shell_load_earlier">Öncekileri yükle</string>
     <string name="session_shell_output_unavailable_title">Çıktı kullanılamıyor</string>
     <string name="session_shell_output_unavailable_message">Bu kabuğun çıktısı artık sunucuda yok.</string>
-    <string name="session_shell_no_output_yet_title">Henüz çıktı yok</string>
     <string name="session_shell_no_output_title">Çıktı yok</string>
-    <string name="session_shell_no_output_yet_message">Komut çıktı ürettikçe burada görünür.</string>
+    <string name="session_shell_waiting_for_output">Çıktı bekleniyor…</string>
     <string name="session_shell_status_stopping">Durduruluyor…</string>
     <string name="session_shell_status_unavailable">Mevcut değil</string>
     <string name="session_shell_status_interrupted">Kesildi</string>
@@ -305,6 +307,9 @@
     <string name="session_starter_project_purpose">Bu proje ne işe yarıyor?</string>
     <string name="session_starter_code_tour">Kodu bana kısaca tanıt</string>
     <string name="session_starter_recent_changes">Burada son zamanlarda neler değişti?</string>
+    <string name="session_starter_get_set_up">OpenCode\'u kurmama yardım et</string>
+    <string name="session_starter_what_can_you_do">Bana nelerde yardımcı olabilirsin?</string>
+    <string name="session_starter_organize_plan">Bir liste veya plan düzenlememe yardım et</string>
 
     <!-- Shell output -->
     <string name="session_shell_refresh_failed">Çıktı yenilenemedi</string>

@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">全屏打开照片</string>
     <string name="session_attachment_image_description">图片附件 %1$d</string>
     <string name="session_attachment_video_description">视频附件 %1$d</string>
+    <string name="session_attachment_video_file_description">视频附件 %1$s</string>
+    <string name="session_attachment_open_video_label">全屏播放视频</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">你的自定义答案</string>
     <string name="session_answer_own_type_label">输入或口述你的答案</string>
@@ -136,6 +138,7 @@
     <string name="session_message_placeholder">消息</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">返回主会话</string>
+    <string name="session_subagent_main_session">主会话</string>
     <string name="session_header_open_from_catch_up_label">打开会话并退出动态浏览</string>
     <string name="session_header_show_details_label">显示会话详情</string>
     <string name="session_header_idle_description">空闲</string>
@@ -164,9 +167,8 @@
     <string name="session_shell_load_earlier">加载更早的输出</string>
     <string name="session_shell_output_unavailable_title">输出不可用</string>
     <string name="session_shell_output_unavailable_message">服务器上已无此 Shell 的输出。</string>
-    <string name="session_shell_no_output_yet_title">暂无输出</string>
     <string name="session_shell_no_output_title">无输出</string>
-    <string name="session_shell_no_output_yet_message">命令的输出会实时显示在这里。</string>
+    <string name="session_shell_waiting_for_output">等待输出…</string>
     <string name="session_shell_status_stopping">正在停止…</string>
     <string name="session_shell_status_unavailable">不可用</string>
     <string name="session_shell_status_interrupted">已中断</string>
@@ -295,6 +297,9 @@
     <string name="session_starter_project_purpose">这个项目是做什么的？</string>
     <string name="session_starter_code_tour">带我快速了解一下代码</string>
     <string name="session_starter_recent_changes">最近有哪些改动？</string>
+    <string name="session_starter_get_set_up">帮我设置 OpenCode</string>
+    <string name="session_starter_what_can_you_do">你能帮我做什么？</string>
+    <string name="session_starter_organize_plan">帮我整理一份清单或计划</string>
 
     <!-- Shell output -->
     <string name="session_shell_refresh_failed">无法刷新输出</string>

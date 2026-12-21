@@ -470,9 +470,6 @@ function resolveVariantSwift(rawVariant: any, isDark: boolean, indent: string): 
   // 7. Diffs in OKLCH:
   //    - `diffAddedText` / `diffRemovedText` keep their semantic hue `h` and sit in a
   //      legible lightness band (`L in [0.76, 0.86]` dark, `[0.32, 0.45]` light).
-  //    - `diffAddedFill` / `diffRemovedFill` are derived in OKLab/OKLCH by tinting
-  //      `codeBand` toward the diff hue with a controlled lightness lift/drop so
-  //      they never clip to muddy `#001401` / `#240200` black strips.
   //    - `glassDiffAddedFill` / `glassDiffRemovedFill` are translucent OKLCH fills
   //      (`a = 0.16` / `0.14`) for the Liquid Glass permission dock.
   const rawDiffAddText = parseColor(rv(v1["text-diff-add-base"]))
@@ -500,18 +497,6 @@ function resolveVariantSwift(rawVariant: any, isDark: boolean, indent: string): 
     4.5,
     isDark,
   )
-
-  const codeBandLch = rgbToOklch(codeBand)
-  const diffAddedFill = gamutMapOklch({
-    L: isDark ? clamp(codeBandLch.L + 0.045, 0.22, 0.31) : clamp(codeBandLch.L - 0.032, 0.89, 0.95),
-    C: isDark ? 0.048 : 0.042,
-    h: addTextLch.h,
-  })
-  const diffRemovedFill = gamutMapOklch({
-    L: isDark ? clamp(codeBandLch.L + 0.042, 0.22, 0.31) : clamp(codeBandLch.L - 0.032, 0.90, 0.955),
-    C: isDark ? 0.052 : 0.042,
-    h: delTextLch.h,
-  })
 
   const glassDiffAddedFill = gamutMapOklch(
     {
@@ -575,8 +560,6 @@ function resolveVariantSwift(rawVariant: any, isDark: boolean, indent: string): 
     `${indent}  syntaxNumber: ${swiftRGBA(syntaxNumber)},`,
     `${indent}  syntaxComment: ${swiftRGBA(syntaxComment)},`,
     `${indent}  syntaxType: ${swiftRGBA(syntaxType)},`,
-    `${indent}  diffAddedFill: ${swiftRGBA(diffAddedFill)},`,
-    `${indent}  diffRemovedFill: ${swiftRGBA(diffRemovedFill)},`,
     `${indent}  glassDiffAddedFill: ${swiftRGBA(glassDiffAddedFill)},`,
     `${indent}  glassDiffRemovedFill: ${swiftRGBA(glassDiffRemovedFill)},`,
     `${indent}  diffAddedText: ${swiftRGBA(diffAddedText)},`,

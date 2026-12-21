@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">显示预览</string>
     <string name="media_file_show_source_description">显示源文件</string>
+    <string name="media_file_markdown_too_large">正在显示源文件：此文件过大或过于复杂，无法预览</string>
     <string name="media_file_unwrap_lines_description">不自动换行</string>
     <string name="media_file_wrap_lines_description">自动换行</string>
     <string name="media_file_start_pip_description">开启画中画</string>

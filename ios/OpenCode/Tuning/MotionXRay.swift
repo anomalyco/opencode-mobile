@@ -221,6 +221,7 @@ final class MotionXRay {
 
   static let maxCapturedFrames = 3_600
   private(set) var isRecording = false
+  private(set) var captureToken: UInt64 = 0
   private var captureID = ""
   private var captureTitle = ""
   private var captureAction = ""
@@ -291,6 +292,7 @@ final class MotionXRay {
     if isRecording { _ = stop(emitToServer: false) }
     resetTelemetryAndCaches(keepingCapacity: true)
     isRecording = true
+    captureToken &+= 1
     captureID = "xray_\(Int(Date().timeIntervalSince1970 * 1000))"
     captureTitle = title
     captureAction = action

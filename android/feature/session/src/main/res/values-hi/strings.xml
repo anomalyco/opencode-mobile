@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">फ़ोटो पूरी स्क्रीन में खोलें</string>
     <string name="session_attachment_image_description">छवि अटैचमेंट %1$d</string>
     <string name="session_attachment_video_description">वीडियो अटैचमेंट %1$d</string>
+    <string name="session_attachment_video_file_description">वीडियो अटैचमेंट %1$s</string>
+    <string name="session_attachment_open_video_label">वीडियो पूरी स्क्रीन पर चलाएँ</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">आपका अपना उत्तर</string>
     <string name="session_answer_own_type_label">अपना उत्तर टाइप करें या बोलकर लिखें</string>
@@ -138,6 +140,7 @@
     <string name="session_message_placeholder">संदेश</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">मुख्य सेशन पर वापस जाएँ</string>
+    <string name="session_subagent_main_session">मुख्य सेशन</string>
     <string name="session_header_open_from_catch_up_label">सेशन खोलें और अपडेट देखना बंद करें</string>
     <string name="session_header_show_details_label">सेशन का विवरण दिखाएँ</string>
     <string name="session_header_idle_description">निष्क्रिय</string>
@@ -166,9 +169,8 @@
     <string name="session_shell_load_earlier">पहले का लोड करें</string>
     <string name="session_shell_output_unavailable_title">आउटपुट उपलब्ध नहीं है</string>
     <string name="session_shell_output_unavailable_message">सर्वर पर अब इस शेल का आउटपुट नहीं है।</string>
-    <string name="session_shell_no_output_yet_title">अभी कोई आउटपुट नहीं</string>
     <string name="session_shell_no_output_title">कोई आउटपुट नहीं</string>
-    <string name="session_shell_no_output_yet_message">कमांड का आउटपुट आते ही यहाँ दिखेगा।</string>
+    <string name="session_shell_waiting_for_output">आउटपुट की प्रतीक्षा है…</string>
     <string name="session_shell_status_stopping">रोका जा रहा है…</string>
     <string name="session_shell_status_unavailable">उपलब्ध नहीं</string>
     <string name="session_shell_status_interrupted">बाधित</string>
@@ -305,6 +307,9 @@
     <string name="session_starter_project_purpose">यह प्रोजेक्ट क्या करता है?</string>
     <string name="session_starter_code_tour">मुझे कोड के बारे में संक्षेप में बताओ</string>
     <string name="session_starter_recent_changes">हाल में यहाँ क्या बदला है?</string>
+    <string name="session_starter_get_set_up">OpenCode सेट अप करने में मेरी मदद करें</string>
+    <string name="session_starter_what_can_you_do">आप मेरी क्या मदद कर सकते हैं?</string>
+    <string name="session_starter_organize_plan">सूची या योजना व्यवस्थित करने में मेरी मदद करें</string>
 
     <!-- Shell output -->
     <string name="session_shell_refresh_failed">आउटपुट रीफ़्रेश नहीं किया जा सका</string>

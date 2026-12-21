@@ -558,6 +558,7 @@ actor GeminiCallCoordinator: VoiceSessionCoordinator {
   private var openCalls: [String: String] = [:]
   private var orphanCalls: [String: String] = [:]
   private var undelivered: [String] = []
+  private var undeliveredHead = 0
   private var currentUserItemID: String?
   private var currentUserText = ""
   private var currentAssistantItemID: String?
@@ -596,6 +597,9 @@ actor GeminiCallCoordinator: VoiceSessionCoordinator {
     let previous = active
     active = socket
     if standby?.id == socket.id { standby = nil }
+    // Before any await: a result or event arriving while the old socket
+    // closes must already see the new session.
+    retireSessionState()
     if let previous, previous.id != socket.id {
       await discard(previous)
     }
@@ -631,13 +635,17 @@ actor GeminiCallCoordinator: VoiceSessionCoordinator {
       assistantSpeaking = false
       continuation?.yield(.assistantPlaybackFinished)
       await swapToStandby()
-    case .interrupted, .mediaServicesReset:
+    case .interrupted:
       assistantSpeaking = false
       continuation?.yield(.audioInterrupted)
     case .resumed:
       continuation?.yield(.audioResumed)
     case .routeChanged:
       continuation?.yield(.routeChanged)
+    case .mediaServicesReset:
+      assistantSpeaking = false
+      continuation?.yield(.serviceError("Audio was reset by the system. Start the call again."))
+      await finish(error: nil)
     }
   }
 
@@ -666,6 +674,7 @@ actor GeminiCallCoordinator: VoiceSessionCoordinator {
     case .interrupted:
       assistantSpeaking = false
       _ = await audio?.flush()
+      guard active?.id == id else { return }
       flushAssistantTextIfNeeded()
       continuation?.yield(.userSpeechStarted)
 
@@ -676,6 +685,7 @@ actor GeminiCallCoordinator: VoiceSessionCoordinator {
         if assistantSpeaking {
           assistantSpeaking = false
           _ = await audio?.flush()
+          guard active?.id == id else { return }
         }
         continuation?.yield(.userSpeechStarted)
       }
@@ -845,6 +855,9 @@ actor GeminiCallCoordinator: VoiceSessionCoordinator {
       if attachingSocketID == socket.id { attachingSocketID = nil }
     }
     do {
+      defer {
+        if attachingSocketID == socket.id { compactUndelivered() }
+      }
       if socket.seeded {
         let mark = history.mark
         let seed = history.seedText()
@@ -856,14 +869,15 @@ actor GeminiCallCoordinator: VoiceSessionCoordinator {
         history.noteSeeded(at: mark)
       }
 
-      while let text = undelivered.first {
-        guard !finished, active?.id == socket.id else { return }
+      while undeliveredHead < undelivered.count {
+        guard !finished, active?.id == socket.id, attachingSocketID == socket.id else { return }
+        let text = undelivered[undeliveredHead]
         try await socket.connection.sendControl(
           .clientContent(turns: [GeminiLiveContentTurn(role: "user", text: text)], turnComplete: true),
           named: "gemini.queued_context"
         )
-        guard !finished, active?.id == socket.id else { return }
-        undelivered.removeFirst()
+        guard !finished, active?.id == socket.id, attachingSocketID == socket.id else { return }
+        undeliveredHead += 1
       }
     } catch {
       // Leave the seed watermark and unsent queue intact for the replacement.
@@ -873,6 +887,16 @@ actor GeminiCallCoordinator: VoiceSessionCoordinator {
     guard !finished, active?.id == socket.id else { return }
     active?.attached = true
     noteSocketAttached(resetLinkQuality: true)
+  }
+
+  private func compactUndelivered() {
+    guard undeliveredHead > 0 else { return }
+    if undeliveredHead >= undelivered.count {
+      undelivered.removeAll(keepingCapacity: false)
+    } else {
+      undelivered.removeFirst(undeliveredHead)
+    }
+    undeliveredHead = 0
   }
 
   private func deliverContext(_ text: String, turnComplete: Bool) async {

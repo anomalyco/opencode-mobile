@@ -200,7 +200,7 @@ actor VoiceDelegatorWorkspace {
     case "list_sessions":
       let board = elsewhere ? nil : start.board()
       let (sessions, running) = try await listed(board, on: server)
-      let limit = min(arguments["limit"] as? Int ?? 15, 40)
+      let limit = max(1, min(arguments["limit"] as? Int ?? 15, 40))
       let filter = (arguments["pinned_only"] as? Bool ?? false) ? "pinned" : arguments["filter"] as? String
       let pins = pinOrder(board, on: server)
       var rows = sessions.filter { $0.parentID == nil }.map { status($0, running: running.contains($0.id), board: board, pins: pins, on: server) }
@@ -222,7 +222,7 @@ actor VoiceDelegatorWorkspace {
 
     case "search_sessions":
       let query = try Self.string(arguments, "query")
-      let limit = min(arguments["limit"] as? Int ?? 8, 20)
+      let limit = max(1, min(arguments["limit"] as? Int ?? 8, 20))
       let board = elsewhere ? nil : start.board()
       let budget = RetryBudget(start.latency.total)
       let (recent, running) = try await budget.required { () throws(OpenCodeClientError) in try await listed(board, on: server, preferBoard: true) }
@@ -308,7 +308,7 @@ actor VoiceDelegatorWorkspace {
         ]
         return Self.json(elsewhere ? Self.tagged(page, server) : page)
       }
-      let limit = arguments["limit"] as? Int ?? 8
+      let limit = max(1, min(arguments["limit"] as? Int ?? 8, 40))
       // Idle first, then the transcript: a run ending in between still has its reply in it.
       let isSessionRunning = try await client.isSessionActive(server, session.id)
       let items = try await client.transcript(server, session.id, 40)
@@ -570,6 +570,7 @@ actor VoiceDelegatorWorkspace {
             try await client.waitForIdle(server, session.id)
           }
         }
+        if case let .failed(error) = end { throw error }
         let finished = end == .idle
         if end == .userSpoke {
           voiceLog.notice("Delegator wait ended early: the user spoke")
@@ -615,7 +616,7 @@ actor VoiceDelegatorWorkspace {
       }
       // Favorites first, as the picker shows them; otherwise the order stays.
       models = models.filter { favorites.contains($0.id) } + models.filter { !favorites.contains($0.id) }
-      let limit = min(arguments["limit"] as? Int ?? 20, 50)
+      let limit = max(1, min(arguments["limit"] as? Int ?? 20, 50))
       return Self.json([
         "session": session?.title ?? "new session draft",
         "matches": models.count,
@@ -882,8 +883,8 @@ actor VoiceDelegatorWorkspace {
       callLogAttached = !files.isEmpty || inlineCallLog != nil
 #if !APP_STORE
       if callLogAttached, DeveloperMode.isEnabled,
-         await RetryBudget.bounded(min(start.latency.upload, budget.remaining), { await DeveloperMode.upload(log) }) == true {
-        let owner = await MainActor.run { DeveloperMode.owner() }
+         await RetryBudget.bounded(min(start.latency.upload, budget.remaining), { await DeveloperMode.upload(log) }) == true,
+         let owner = await MainActor.run(body: { DeveloperMode.owner() }) {
         callLogURL = DeveloperMode.base.appending(path: "c/\(owner)/\(log.id.uuidString)").absoluteString
       }
 #endif
@@ -1074,7 +1075,7 @@ actor VoiceDelegatorWorkspace {
     )
   }
 
-  enum WaitEnd: Equatable, Sendable { case idle, notIdle, userSpoke }
+  enum WaitEnd: Equatable, Sendable { case idle, notIdle, userSpoke, failed(OpenCodeClientError) }
 
   /// Told to the delegator when the user's words ended its wait.
   static let userSpokeNote = "The user started talking while you waited, so the wait ended. Answer now in a few words: the work is still going and its reply is spoken when it lands. Don't wait again in this request."
@@ -1085,7 +1086,9 @@ actor VoiceDelegatorWorkspace {
     _ wait: @escaping @Sendable () async throws(OpenCodeClientError) -> Void
   ) async -> WaitEnd {
     await withTaskGroup(of: WaitEnd?.self) { group in
-      group.addTask { (try? await wait()) != nil ? .idle : .notIdle }
+      group.addTask {
+        do throws(OpenCodeClientError) { try await wait(); return .idle } catch { return .failed(error) }
+      }
       group.addTask { try? await Task.sleep(for: limit); return .notIdle }
       group.addTask { await userSpoke(); return Task.isCancelled ? nil : .userSpoke }
       var end = WaitEnd.notIdle

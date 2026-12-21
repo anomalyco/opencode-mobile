@@ -157,7 +157,7 @@ fun DrawerListSessionCell(
     val pinLabel = if (row.isPinnedSection) stringResource(R.string.drawer_unpin) else stringResource(R.string.drawer_pin)
     val readLabel = if (row.unread) stringResource(R.string.drawer_mark_as_read) else stringResource(R.string.drawer_mark_as_unread)
     val muteLabel = if (row.muted) stringResource(R.string.drawer_unmute) else stringResource(R.string.drawer_mute)
-    val hideLabel = if (row.hidden) stringResource(R.string.drawer_unhide) else stringResource(R.string.drawer_hide)
+    val unhideLabel = stringResource(R.string.drawer_unhide)
     val deleteLabel = stringResource(CoreR.string.common_delete)
     val moveUpLabel = stringResource(R.string.drawer_move_up)
     val moveDownLabel = stringResource(R.string.drawer_move_down)
@@ -359,7 +359,7 @@ fun DrawerListSessionCell(
                             add(CustomAccessibilityAction(pinLabel) { currentActions.togglePin(); true })
                             add(CustomAccessibilityAction(readLabel) { currentActions.toggleRead(); true })
                             add(CustomAccessibilityAction(muteLabel) { currentActions.toggleMute(); true })
-                            add(CustomAccessibilityAction(hideLabel) { currentActions.toggleHidden(); true })
+                            if (row.hidden) add(CustomAccessibilityAction(unhideLabel) { currentActions.toggleHidden(); true })
                         }
                         if (row.closable) add(CustomAccessibilityAction(closeLabel) { currentActions.close(); true })
                         if (!row.remote) add(CustomAccessibilityAction(deleteLabel) { currentActions.delete(); true })

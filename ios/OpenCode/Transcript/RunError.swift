@@ -97,6 +97,23 @@ nonisolated struct OpenCodeRunError: Equatable, Codable, Sendable {
     return remHours > 0 ? "\(days)d \(remHours)h" : "\(days)d"
   }
 
+  /// Next instant after `now` when `displayLine(at:)` changes or drops the countdown.
+  func nextResetUpdateDate(after now: Date) -> Date? {
+    guard !isStop, let resetAt else { return nil }
+    let delta = resetAt.timeIntervalSince(now)
+    guard delta > 0, delta <= Double(Self.maxRetryAfterMs) / 1_000 else { return nil }
+    let remainingSeconds = Int(delta.rounded(.up))
+    let offset: Double
+    if remainingSeconds <= 60 {
+      offset = Double(remainingSeconds - 1)
+    } else {
+      let totalMinutes = Int((Double(remainingSeconds) / 60).rounded(.up))
+      let hours = totalMinutes / 60
+      offset = hours < 24 ? Double((totalMinutes - 1) * 60) : Double((hours * 60 - 1) * 60)
+    }
+    return max(resetAt.addingTimeInterval(-offset), now.addingTimeInterval(0.001))
+  }
+
   /// Unwraps JSON error envelopes and extracts a clean plain-English summary
   /// for unmapped error types instead of hiding the message (#185).
   var cleanedSummary: String? {

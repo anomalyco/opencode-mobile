@@ -28,20 +28,8 @@ final class NotificationService: UNNotificationServiceExtension {
     }
     self.handler = nil
     self.fallback = nil
-    let content = decrypted.map { Self.badged($0, verified: verified) } ?? fallback
+    let content = decrypted.map { NotificationContent.badged($0, verified: verified) } ?? fallback
     lock.unlock()
     handler(content)
-  }
-
-  /// The push with the badge the app left for its session, when it counts
-  /// one (`AppBadgeLedger`).
-  private static func badged(_ content: UNNotificationContent, verified: NotificationContent.Verified?) -> UNNotificationContent {
-    guard let verified,
-          var ledger = AppBadgeLedger.load(),
-          let badge = ledger.badge(afterPushFor: verified.payload.sessionID, ref: verified.ref),
-          let mutable = content.mutableCopy() as? UNMutableNotificationContent else { return content }
-    ledger.save()
-    mutable.badge = NSNumber(value: badge)
-    return mutable
   }
 }

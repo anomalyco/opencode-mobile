@@ -12,6 +12,7 @@ struct FeedbackFeature {
   @ObservableState
   struct State: Equatable {
     var form: Form?
+    var photoBatch = 0
   }
 
   struct Form: Equatable {
@@ -46,7 +47,7 @@ struct FeedbackFeature {
     case opened(FeedbackContext, FeedbackCaptureClient.Capture)
     case draftChanged(FeedbackDraft)
     case photosPicked([PhotosPickerItem])
-    case photosPrepared([Data])
+    case photosPrepared(batch: Int, [Data])
     case imageRemoved(UUID)
     case sendTapped
     case sendFinished(Result<FeedbackReceipt, FeedbackFailure>)
@@ -89,20 +90,24 @@ struct FeedbackFeature {
         guard let form = state.form, form.phase != .sending, !items.isEmpty else { return .none }
         let items = Array(items.prefix(form.remainingImages))
         guard !items.isEmpty else { return .none }
+        state.photoBatch &+= 1
+        let batch = state.photoBatch
         state.form?.isAddingImages = true
         return .run { [capture] send in
           var prepared: [Data] = []
           for item in items {
-            guard let data = try? await item.loadTransferable(type: Data.self),
-                  let jpeg = await capture.prepare(data) else { continue }
+            guard !Task.isCancelled else { return }
+            guard let data = try? await item.loadTransferable(type: Data.self) else { continue }
+            guard !Task.isCancelled else { return }
+            guard let jpeg = await capture.prepare(data) else { continue }
             prepared.append(jpeg)
           }
-          await send(.photosPrepared(prepared))
+          await send(.photosPrepared(batch: batch, prepared))
         }
         .cancellable(id: CancelID.photos, cancelInFlight: true)
 
-      case let .photosPrepared(images):
-        guard let form = state.form else { return .none }
+      case let .photosPrepared(batch, images):
+        guard let form = state.form, form.isAddingImages, batch == state.photoBatch else { return .none }
         state.form?.isAddingImages = false
         let added = images.prefix(form.remainingImages).map { Picture(id: uuid(), jpeg: $0) }
         guard !added.isEmpty else { return .none }

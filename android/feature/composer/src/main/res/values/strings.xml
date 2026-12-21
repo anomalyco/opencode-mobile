@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Wrap Lines</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Won’t ask again for</string>
     <string name="composer_request_always_allow">Always Allow</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">Hide the details</string>
     <string name="composer_request_summary_show_command_action">Show the full command</string>
     <string name="composer_request_summary_show_details_action">Show the full details</string>
-    <string name="composer_request_show_scope_action">Show what won’t ask again</string>
     <string name="composer_request_allow_once">Allow Once</string>
     <string name="composer_request_sending_description">Sending</string>
 

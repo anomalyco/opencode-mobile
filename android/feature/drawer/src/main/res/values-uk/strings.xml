@@ -24,6 +24,12 @@
     <string name="drawer_new_session">Нова сесія</string>
     <string name="drawer_start_voice_call_description">Почати голосовий дзвінок</string>
 
+    <!-- Keyboard shortcuts -->
+    <string name="drawer_shortcuts_title">Сесії</string>
+    <string name="drawer_shortcut_search">Пошук сесій</string>
+    <string name="drawer_shortcut_previous">Попередня сесія</string>
+    <string name="drawer_shortcut_next">Наступна сесія</string>
+
     <!-- Archived page -->
     <string name="drawer_archived">Архів</string>
     <string name="drawer_archived_search_placeholder">Пошук в архіві</string>
@@ -40,7 +46,6 @@
     <string name="drawer_mark_as_unread">Позначити як непрочитану</string>
     <string name="drawer_mute">Вимкнути сповіщення</string>
     <string name="drawer_unmute">Увімкнути сповіщення</string>
-    <string name="drawer_hide">Приховати</string>
     <string name="drawer_unhide">Показати</string>
     <string name="drawer_move_up">Перемістити вгору</string>
     <string name="drawer_move_down">Перемістити вниз</string>

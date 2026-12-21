@@ -21,6 +21,11 @@ nonisolated extension OpenCodeClient {
     var data: [OpenCodeFormRequest]
   }
 
+  private enum Part: Sendable {
+    case permissions(Result<DataPayload<[OpenCodePermissionRequest]>, OpenCodeClientError>)
+    case forms(Result<LocatedFormsPayload, OpenCodeClientError>)
+  }
+
   private static func requestLocationPendingRequests(
     _ server: OpenCodeServer,
     directory: String
@@ -30,10 +35,30 @@ nonisolated extension OpenCodeClient {
     // graph (including MCP processes) on first touch, which routinely exceeds
     // the default 10 s. Treat that as slow, not unreachable.
     let timeout = Self.locationBootTimeout
-    async let permissions = capturedRequest(DataPayload<[OpenCodePermissionRequest]>.self, path: "/api/permission/request", query: query, timeout: timeout, server: server)
-    async let forms = capturedRequest(LocatedFormsPayload.self, path: "/api/form", query: query, timeout: timeout, server: server)
-    switch await (permissions, forms) {
-    case let (.success(permissions), .success(forms)):
+    typealias Outcome = Result<OpenCodePendingRequests, OpenCodeClientError>
+    let outcome = await withTaskGroup(of: Part.self, returning: Outcome.self) { group in
+      group.addTask {
+        .permissions(await capturedRequest(DataPayload<[OpenCodePermissionRequest]>.self, path: "/api/permission/request", query: query, timeout: timeout, server: server))
+      }
+      group.addTask {
+        .forms(await capturedRequest(LocatedFormsPayload.self, path: "/api/form", query: query, timeout: timeout, server: server))
+      }
+      var permissions: DataPayload<[OpenCodePermissionRequest]>?
+      var forms: LocatedFormsPayload?
+      for await part in group {
+        switch part {
+        case let .permissions(.success(value)):
+          permissions = value
+        case let .forms(.success(value)):
+          forms = value
+        case let .permissions(.failure(error)), let .forms(.failure(error)):
+          group.cancelAll()
+          return .failure(error)
+        }
+      }
+      guard let permissions, let forms else {
+        return .failure(OpenCodeClientError(message: OpenCodeClientError.unreachableMessage))
+      }
       let resolvedDir = forms.location?.directory ?? directory
       let stampedForms = forms.data.map { form -> OpenCodeFormRequest in
         guard form.isGlobal else { return form }
@@ -41,10 +66,9 @@ nonisolated extension OpenCodeClient {
         copy.locationDirectory = resolvedDir
         return copy
       }
-      return OpenCodePendingRequests(permissions: permissions.data, forms: stampedForms)
-    case let (.failure(error), _), let (_, .failure(error)):
-      throw error
+      return .success(OpenCodePendingRequests(permissions: permissions.data, forms: stampedForms))
     }
+    return try outcome.get()
   }
 
   /// Directories asked at once by one attention read. Each is two requests,
@@ -96,7 +120,7 @@ nonisolated extension OpenCodeClient {
       pendingSessionIDs.formUnion(requests.forms.map(\.sessionID).filter { $0 != "global" })
     }
     var attentionRoots: Set<String> = []
-    var knownRoots = Dictionary(uniqueKeysWithValues: roots.map { ($0.id, $0.id) })
+    var knownRoots = Dictionary(roots.map { ($0.id, $0.id) }, uniquingKeysWith: { first, _ in first })
     for sessionID in pendingSessionIDs {
       attentionRoots.insert(try await requestRootSessionID(server, sessionID: sessionID, knownRoots: &knownRoots))
     }

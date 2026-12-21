@@ -970,6 +970,7 @@ struct RunErrorTests {
       $0.promptOutbox = PromptOutbox()
       $0.undeliveredPrompts = UndeliveredPrompts()
       $0.dictation.prepare = {}
+      $0.openCodeClient.holdBackgroundWorkReads()
       $0.openCodeClient.clearRevert = { _, _ in }
     }
 
@@ -1002,6 +1003,7 @@ struct RunErrorTests {
       $0.undoSnapshot = nil
     }
     await relaunchedStore.receive(\.acceptedTranscriptUpdated)
+    await relaunchedStore.skipInFlightEffects()
   }
 
   @Test func revertAndRedoCancelInFlightEffectsAndGuardAgainstRunningSession() async {

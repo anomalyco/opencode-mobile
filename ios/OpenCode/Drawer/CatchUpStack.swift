@@ -219,13 +219,17 @@ final class CatchUpStackController {
   var flyingAnimator: UIViewPropertyAnimator?
   var activeSnapshot: UIView?
   var settleSpring: CatchUpSpring?
-  var settleLink: CADisplayLink?
+  private nonisolated(unsafe) var _settleLink: CADisplayLink?
+  var settleLink: CADisplayLink? {
+    get { _settleLink }
+    set { _settleLink = newValue }
+  }
   var settleTimestamp: CFTimeInterval?
   /// A dismissal reaching the store the frame after its flight starts.
   let dismissal = CatchUpNextFrame()
   /// Closes Catch Up `closeDelay` after another device emptied it, on the
   /// display's (scaled) clock.
-  private var finishClock: MotionDisplayLink?
+  private nonisolated(unsafe) var finishClock: MotionDisplayLink?
   var isTransitioning = false
   var isFinishingTransition = false
   var isDragging = false
@@ -268,9 +272,25 @@ final class CatchUpStackController {
     }
   }
 
-  isolated deinit {
-    settleLink?.invalidate()
-    finishClock?.stop()
+  // swiftlang/swift#88036; see ConnectionMonitor
+  nonisolated deinit {
+    let settleLink = _settleLink
+    let finishClock = self.finishClock
+    guard settleLink != nil || finishClock != nil else { return }
+    if Thread.isMainThread {
+      settleLink?.invalidate()
+      if let finishClock {
+        MainActor.assumeIsolated { finishClock.stop() }
+      }
+    } else {
+      nonisolated(unsafe) let settleLink = settleLink
+      DispatchQueue.main.async {
+        settleLink?.invalidate()
+        if let finishClock {
+          MainActor.assumeIsolated { finishClock.stop() }
+        }
+      }
+    }
   }
 
   /// Call once the hosted session views are installed: the dim covers the
@@ -353,9 +373,10 @@ final class CatchUpStackController {
     guard finishClock == nil else { return }
     var remaining = CGFloat(CatchUpFinishTunables.closeDelay.value)
     let clock = MotionDisplayLink(surface: "catch-up.finish") { [weak self] tick in
+      guard let self else { return .stop }
       remaining -= tick.dt
       guard remaining <= 0 else { return .continue }
-      self?.finishClock = nil
+      self.finishClock = nil
       finish()
       return .stop
     }

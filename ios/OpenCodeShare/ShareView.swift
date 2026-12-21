@@ -40,6 +40,7 @@ struct ShareView: View {
 
   var body: some View {
     navigation
+      .interactiveDismissDisabled(model.isSendingOrSaving)
       .modifier(ShareHaptics(sent: model.phase == .sent, dictation: model.dictation.feedback))
       // The scope and the hold circle follow this recording's mic. Foreground
       // state (`model.isHostActive`) is passed directly instead of overriding
@@ -79,7 +80,9 @@ struct ShareView: View {
 
   @ViewBuilder
   private var rootContent: some View {
-    if model.targets == nil {
+    if !model.hasLoadedTargets {
+      Color.clear
+    } else if model.targets == nil {
       ContentUnavailableView(
         "Connect to a Server First",
         systemImage: "desktopcomputer",
@@ -139,9 +142,11 @@ struct ShareView: View {
           .frame(maxWidth: .infinity, alignment: .leading)
         Button("Send Later", action: onSendLater)
           .buttonStyle(.bordered)
+          .disabled(model.isBusy)
         if problem.canRetry {
           Button("Try Again", action: onSend)
             .buttonStyle(.borderedProminent)
+            .disabled(model.isBusy)
         }
       }
       .padding(.horizontal, 20)

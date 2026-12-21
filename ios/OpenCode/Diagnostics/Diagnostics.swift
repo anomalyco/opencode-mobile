@@ -233,9 +233,11 @@ nonisolated final class DiagnosticsRecorder: Observable, @unchecked Sendable {
     defaults?.set(value, forKey: Self.transcriptsDefaultsKey)
     lock.withLock { state in
       state.includesTranscripts = value
-      if !value { state.events.removeExcerpts() }
+      if !value {
+        state.events.removeExcerpts()
+        journal?.removeExcerpts()
+      }
     }
-    if !value { journal?.removeExcerpts() }
     notifyChange()
   }
 
@@ -251,11 +253,13 @@ nonisolated final class DiagnosticsRecorder: Observable, @unchecked Sendable {
   func setEnabled(_ enabled: Bool) {
     lock.withLock {
       $0.enabled = enabled
-      if !enabled { $0.requestStarts.removeAll(keepingCapacity: true) }
+      if !enabled {
+        $0.requestStarts.removeAll(keepingCapacity: true)
+        // Turning recording off also forgets what this phone kept on disk.
+        journal?.clear()
+      }
     }
     defaults?.set(enabled, forKey: Self.defaultsKey)
-    // Turning recording off also forgets what this phone kept on disk.
-    if !enabled { journal?.clear() }
     notifyChange()
   }
 
@@ -265,8 +269,8 @@ nonisolated final class DiagnosticsRecorder: Observable, @unchecked Sendable {
       $0.requestStarts.removeAll(keepingCapacity: true)
       $0.currentNavigationEpoch = nil
       $0.currentSessionID = nil
+      journal?.clear()
     }
-    journal?.clear()
     notifyChange()
   }
 
@@ -661,14 +665,14 @@ nonisolated final class DiagnosticsRecorder: Observable, @unchecked Sendable {
     guard isEnabled else { return }
     let now = monotonicNow()
     let wall = wallNow()
-    let inserted = lock.withLock { state -> DiagnosticsEvent? in
-      guard state.enabled else { return nil }
+    let inserted = lock.withLock { state -> Bool in
+      guard state.enabled else { return false }
       let value = event(&state, now, wall)
       append(&state, event: value, now: now)
-      return value
+      journal?.append(value)
+      return true
     }
-    guard let inserted else { return }
-    journal?.append(inserted)
+    guard inserted else { return }
     notifyChange()
   }
 

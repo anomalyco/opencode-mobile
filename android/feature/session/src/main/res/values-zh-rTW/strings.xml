@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">全螢幕開啟照片</string>
     <string name="session_attachment_image_description">圖片附件 %1$d</string>
     <string name="session_attachment_video_description">影片附件 %1$d</string>
+    <string name="session_attachment_video_file_description">影片附件 %1$s</string>
+    <string name="session_attachment_open_video_label">全螢幕播放影片</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">你自己的答案</string>
     <string name="session_answer_own_type_label">輸入或口述你自己的答案</string>
@@ -136,6 +138,7 @@
     <string name="session_message_placeholder">訊息</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">返回主要工作階段</string>
+    <string name="session_subagent_main_session">主要工作階段</string>
     <string name="session_header_open_from_catch_up_label">開啟工作階段並離開補看動態</string>
     <string name="session_header_show_details_label">顯示工作階段詳細資訊</string>
     <string name="session_header_idle_description">閒置</string>
@@ -164,9 +167,8 @@
     <string name="session_shell_load_earlier">載入較早的輸出</string>
     <string name="session_shell_output_unavailable_title">無法取得輸出</string>
     <string name="session_shell_output_unavailable_message">伺服器已不再保留此 Shell 的輸出。</string>
-    <string name="session_shell_no_output_yet_title">尚無輸出</string>
     <string name="session_shell_no_output_title">沒有輸出</string>
-    <string name="session_shell_no_output_yet_message">命令產生的輸出會顯示在這裡。</string>
+    <string name="session_shell_waiting_for_output">等待輸出…</string>
     <string name="session_shell_status_stopping">停止中…</string>
     <string name="session_shell_status_unavailable">無法使用</string>
     <string name="session_shell_status_interrupted">已中斷</string>
@@ -295,6 +297,9 @@
     <string name="session_starter_project_purpose">這個專案是做什麼的？</string>
     <string name="session_starter_code_tour">帶我快速了解程式碼</string>
     <string name="session_starter_recent_changes">這裡最近有哪些變更？</string>
+    <string name="session_starter_get_set_up">幫我設定 OpenCode</string>
+    <string name="session_starter_what_can_you_do">你可以幫我做什麼？</string>
+    <string name="session_starter_organize_plan">幫我整理清單或計畫</string>
 
     <!-- Shell output -->
     <string name="session_shell_refresh_failed">無法更新輸出</string>

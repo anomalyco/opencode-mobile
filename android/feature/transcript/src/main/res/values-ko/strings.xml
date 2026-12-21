@@ -95,6 +95,9 @@
     <string name="transcript_attached_image_open_numbered_description">첨부 이미지 %2$d개 중 %1$d번째 열기</string>
     <string name="transcript_attached_image">첨부 이미지</string>
     <string name="transcript_tool_image_open_numbered_description">도구 이미지 %2$d개 중 %1$d번째 열기</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="other">이미지 %1$d개 더 보기</item>
+    </plurals>
     <string name="transcript_media_unavailable">미디어 사용 불가</string>
     <string name="transcript_attached_file_description">첨부 파일 %1$s</string>
 
@@ -138,6 +141,51 @@
     </plurals>
     <plurals name="transcript_tool_group_used">
         <item quantity="other">도구 %1$d개 사용</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">스크립트</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">호출됨</string>
+    <string name="transcript_tool_view_script">스크립트 보기</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="other">호출 %1$d회</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%2$s %1$s</string>
+    <string name="transcript_activity_edited">편집</string>
+    <string name="transcript_activity_ran">실행</string>
+    <string name="transcript_activity_used">사용</string>
+    <string name="transcript_activity_explored">탐색</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="other">파일 %1$d개</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="other">읽기 %1$d회</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="other">검색 %1$d회</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="other">웹 검색 %1$d회</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="other">페이지 %1$d개</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="other">스킬 %1$d개</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="other">명령어 %1$d개</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="other">모델 호출 %1$d회</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="other">하위 에이전트 %1$d개</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="other">편집된 파일 %1$d개</item>
     </plurals>
 
     <!-- Question rows -->

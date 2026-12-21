@@ -97,6 +97,10 @@
     <string name="transcript_attached_image_open_numbered_description">%2$d मध्ये %1$d औँ संलग्न छवि खोल्नुहोस्</string>
     <string name="transcript_attached_image">संलग्न छवि</string>
     <string name="transcript_tool_image_open_numbered_description">%2$d मध्ये उपकरणको %1$d औँ छवि खोल्नुहोस्</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="one">थप %1$d छवि देखाउनुहोस्</item>
+        <item quantity="other">थप %1$d छविहरू देखाउनुहोस्</item>
+    </plurals>
     <string name="transcript_media_unavailable">मिडिया उपलब्ध छैन</string>
     <string name="transcript_attached_file_description">संलग्न फाइल %1$s</string>
 
@@ -142,6 +146,62 @@
     <plurals name="transcript_tool_group_used">
         <item quantity="one">%1$d उपकरण प्रयोग गरियो</item>
         <item quantity="other">%1$d उपकरणहरू प्रयोग गरियो</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">स्क्रिप्ट</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">कल गरियो</string>
+    <string name="transcript_tool_view_script">स्क्रिप्ट हेर्नुहोस्</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d कल</item>
+        <item quantity="other">%1$d कलहरू</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%2$s %1$s</string>
+    <string name="transcript_activity_edited">सम्पादन गरियो</string>
+    <string name="transcript_activity_ran">चलाइयो</string>
+    <string name="transcript_activity_used">प्रयोग गरियो</string>
+    <string name="transcript_activity_explored">अन्वेषण गरियो</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d फाइल</item>
+        <item quantity="other">%1$d फाइलहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d पठन</item>
+        <item quantity="other">%1$d पठनहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d खोज</item>
+        <item quantity="other">%1$d खोजहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d वेब खोज</item>
+        <item quantity="other">%1$d वेब खोजहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d पृष्ठ</item>
+        <item quantity="other">%1$d पृष्ठहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d सीप</item>
+        <item quantity="other">%1$d सीपहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d आदेश</item>
+        <item quantity="other">%1$d आदेशहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d मोडेल कल</item>
+        <item quantity="other">%1$d मोडेल कलहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d उप-एजेन्ट</item>
+        <item quantity="other">%1$d उप-एजेन्टहरू</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d सम्पादित फाइल</item>
+        <item quantity="other">%1$d सम्पादित फाइलहरू</item>
     </plurals>
 
     <!-- Question rows -->

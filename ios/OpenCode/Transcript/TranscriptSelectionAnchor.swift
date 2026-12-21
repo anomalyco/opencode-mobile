@@ -136,6 +136,8 @@ final class TranscriptSelectionAnchorView: UIView {
   private(set) var drawnLayout: DrawnLayout?
   private var cachedLines: [Line]?
   private var cachedGlyphs: [Glyph] = []
+  private var lastNotifiedFrame: CGRect?
+  private var lastNotifiedBounds: CGRect?
   private weak var registry: TranscriptSelectionRegistry?
 
   override init(frame: CGRect) {
@@ -151,38 +153,58 @@ final class TranscriptSelectionAnchorView: UIView {
 
   func update(key: TranscriptSelectionLeafKey?, layout: DrawnLayout?) {
     let keyChanged = key != self.key
-    if layout != drawnLayout {
+    let layoutChanged = layout != drawnLayout
+    guard keyChanged || layoutChanged else { return }
+    if layoutChanged {
       drawnLayout = layout
       cachedLines = nil
     }
+    let previousKey = self.key
+    var registered = false
     if keyChanged {
-      registry?.remove(self, key: self.key)
+      registry?.remove(self, key: previousKey)
       self.key = key
-      register()
+      registered = register()
     }
-    registry?.anchorChanged(self)
+    if !registered, window != nil || (keyChanged && previousKey != nil) {
+      registry?.anchorChanged(self)
+    }
   }
 
   override func didMoveToWindow() {
     super.didMoveToWindow()
+    if window == nil {
+      lastNotifiedFrame = nil
+      lastNotifiedBounds = nil
+      return
+    }
     register()
   }
 
   override func layoutSubviews() {
     super.layoutSubviews()
+    let frameChanged = frame != lastNotifiedFrame
+    let boundsChanged = bounds != lastNotifiedBounds
+    guard frameChanged || boundsChanged else { return }
     // An image leaf's box is its bounds.
-    if drawnLayout == nil { cachedLines = nil }
-    registry?.anchorChanged(self)
+    if drawnLayout == nil, boundsChanged { cachedLines = nil }
+    guard window != nil else { return }
+    lastNotifiedFrame = frame
+    lastNotifiedBounds = bounds
+    if key != nil { registry?.anchorChanged(self) }
   }
 
-  private func register() {
-    guard let key, window != nil else { return }
+  @discardableResult
+  private func register() -> Bool {
+    guard let key, window != nil else { return false }
     if registry == nil {
       var cursor = superview
       while let view = cursor, !(view is TranscriptCollectionView) { cursor = view.superview }
       registry = (cursor as? TranscriptCollectionView)?.selectionRegistry
     }
-    registry?.add(self, key: key)
+    guard let registry else { return false }
+    registry.add(self, key: key)
+    return true
   }
 
   // MARK: Geometry (this view's coordinates)

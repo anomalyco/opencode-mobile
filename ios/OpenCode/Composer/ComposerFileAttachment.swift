@@ -228,6 +228,9 @@ struct ComposerAttachmentsFeature {
     /// (`from`). It lands like a pasted image, or not at all once that
     /// session's screen has gone.
     case drawingAdded(OpenCodeOutgoingAttachment, from: SessionFeature.State.TaskIdentity)
+    /// A staged file read inline (such as a small PDF), for the session whose
+    /// composer staged it (`from`).
+    case inlineFileLoaded(OpenCodeOutgoingAttachment, from: SessionFeature.State.TaskIdentity)
     case filesStaged([ComposerStagedFile])
     case fileUploadProgress(id: UUID, sent: Int64)
     case fileUploadFinished(id: UUID, Result<String, OpenCodeClientError>)
@@ -314,6 +317,7 @@ struct ComposerAttachmentsFeature {
       case .attachmentAdded,
            .attachmentLanded,
            .drawingAdded,
+           .inlineFileLoaded,
            .filesStaged,
            .queuedUploadsStarted,
            .fileUploadProgress,
@@ -325,10 +329,10 @@ struct ComposerAttachmentsFeature {
     }
   }
 
-  static func readInlineFile(_ file: ComposerStagedFile) -> Effect<Action> {
+  static func readInlineFile(_ file: ComposerStagedFile, from identity: SessionFeature.State.TaskIdentity) -> Effect<Action> {
     .run { send in
       if let data = await readStagedFile(file.url) {
-        await send(.attachmentAdded(OpenCodeOutgoingAttachment(id: file.id, data: data, mime: file.mime, name: file.name)))
+        await send(.inlineFileLoaded(OpenCodeOutgoingAttachment(id: file.id, data: data, mime: file.mime, name: file.name), from: identity))
       }
       ComposerFileStaging.discard(file.url)
     }

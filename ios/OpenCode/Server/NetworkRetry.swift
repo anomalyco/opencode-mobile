@@ -242,7 +242,11 @@ nonisolated extension OpenCodeClientError {
 
   func retryVerdict(_ idempotency: RequestIdempotency) -> RetryVerdict {
     if isUnsupported { return .permanent }
-    let retryAfter = retryAfter.map { Duration.milliseconds(Int(($0 * 1000).rounded())) }
+    let retryAfter: Duration? = self.retryAfter.flatMap { seconds in
+      guard seconds.isFinite else { return nil }
+      let clamped = min(max(0, seconds), Self.maxRetryAfterSeconds)
+      return .milliseconds(Int((clamped * 1000).rounded()))
+    }
     if let transport {
       return transport == .notSent || idempotency == .idempotent ? .transient(retryAfter: retryAfter) : .permanent
     }

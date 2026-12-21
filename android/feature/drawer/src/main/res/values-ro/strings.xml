@@ -23,6 +23,12 @@
     <string name="drawer_new_session">Sesiune nouă</string>
     <string name="drawer_start_voice_call_description">Pornește un apel vocal</string>
 
+    <!-- Keyboard shortcuts -->
+    <string name="drawer_shortcuts_title">Sesiuni</string>
+    <string name="drawer_shortcut_search">Caută sesiuni</string>
+    <string name="drawer_shortcut_previous">Sesiunea anterioară</string>
+    <string name="drawer_shortcut_next">Sesiunea următoare</string>
+
     <!-- Archived page -->
     <string name="drawer_archived">Arhivate</string>
     <string name="drawer_archived_search_placeholder">Caută în arhivate</string>
@@ -39,7 +45,6 @@
     <string name="drawer_mark_as_unread">Marchează ca necitită</string>
     <string name="drawer_mute">Dezactivează notificările</string>
     <string name="drawer_unmute">Activează notificările</string>
-    <string name="drawer_hide">Ascunde</string>
     <string name="drawer_unhide">Reafișează</string>
     <string name="drawer_move_up">Mută în sus</string>
     <string name="drawer_move_down">Mută în jos</string>

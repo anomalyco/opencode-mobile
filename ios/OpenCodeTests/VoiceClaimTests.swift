@@ -596,7 +596,7 @@ struct VoiceClaimTests {
       $0.sessionDelegator.activeSessionID = nil
       $0.replyWatch.removeCompleted(promptIDs: ["msg_verify"])
       _ = $0.replyWatch.step(.delegatorAnswered(sessionID: "ses_voice", reply: nil, promptIDs: ["msg_verify"], requestID: "client_verify_1"))
-      _ = $0.replyWatch.step(.delegatorFinished(requestID: "client_verify_1", spoken: "VERIFIED"))
+      _ = $0.replyWatch.step(.delegatorFinished(requestID: "client_verify_1", spoken: ""))
     }
     await store.finish()
 

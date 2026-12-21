@@ -47,6 +47,8 @@ final class DrawerDragDiagnostics {
     self.log = log
   }
 
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
+
   /// A new finger on a row; a second finger on the same hold isn't one.
   func touchBegan(_ sessionID: String, first: Bool) {
     guard isEnabled, first else { return }

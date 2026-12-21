@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Deslapky syny görkez</string>
     <string name="media_file_show_source_description">Çeşmäni görkez</string>
+    <string name="media_file_markdown_too_large">Çeşme görkezilýär — bu faýl deslapky syn üçin gaty uly ýa-da çylşyrymly</string>
     <string name="media_file_unwrap_lines_description">Setirleri bölme</string>
     <string name="media_file_wrap_lines_description">Setirleri böl</string>
     <string name="media_file_start_pip_description">Surat içinde suraty başlat</string>

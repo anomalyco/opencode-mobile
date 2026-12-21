@@ -23,6 +23,12 @@
     <string name="drawer_new_session">Нова сесија</string>
     <string name="drawer_start_voice_call_description">Започни гласовни позив</string>
 
+    <!-- Keyboard shortcuts -->
+    <string name="drawer_shortcuts_title">Сесије</string>
+    <string name="drawer_shortcut_search">Претражи сесије</string>
+    <string name="drawer_shortcut_previous">Претходна сесија</string>
+    <string name="drawer_shortcut_next">Следећа сесија</string>
+
     <!-- Archived page -->
     <string name="drawer_archived">Архивирано</string>
     <string name="drawer_archived_search_placeholder">Претражи архиву</string>
@@ -39,7 +45,6 @@
     <string name="drawer_mark_as_unread">Означи као непрочитано</string>
     <string name="drawer_mute">Утишај</string>
     <string name="drawer_unmute">Укључи звук</string>
-    <string name="drawer_hide">Сакриј</string>
     <string name="drawer_unhide">Прикажи</string>
     <string name="drawer_move_up">Помери нагоре</string>
     <string name="drawer_move_down">Помери надоле</string>

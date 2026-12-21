@@ -317,10 +317,21 @@ struct FileAttachmentFeatureTests {
     }
 
     await store.send(.filesStaged([file]))
-    await store.receive(.attachmentAdded(OpenCodeOutgoingAttachment(id: UUID(7), data: Data("%PDF-1.7".utf8), mime: "application/pdf", name: "Spec.pdf"))) {
+    await store.receive(.composerAttachments(.inlineFileLoaded(OpenCodeOutgoingAttachment(id: UUID(7), data: Data("%PDF-1.7".utf8), mime: "application/pdf", name: "Spec.pdf"), from: state.taskIdentity))) {
       $0.pendingAttachments = [OpenCodeOutgoingAttachment(id: UUID(7), data: Data("%PDF-1.7".utf8), mime: "application/pdf", name: "Spec.pdf")]
     }
     #expect(store.state.pendingFiles.isEmpty)
+  }
+
+  @Test func inlineFileForAnotherSessionIsDropped() async {
+    let state = SessionFeature.State(server: server, session: session, cachedItems: [])
+    var elsewhere = state.taskIdentity
+    elsewhere.sessionID = "ses_other"
+    let pdf = OpenCodeOutgoingAttachment(id: UUID(8), data: Data("%PDF-1.7".utf8), mime: "application/pdf", name: "Spec.pdf")
+    let store = TestStore(initialState: state) { SessionFeature() }
+
+    await store.send(.composerAttachments(.inlineFileLoaded(pdf, from: elsewhere)))
+    #expect(store.state.pendingAttachments.isEmpty)
   }
 
   @Test func sharedFilesStartUploadingOnceAbsorbed() async {

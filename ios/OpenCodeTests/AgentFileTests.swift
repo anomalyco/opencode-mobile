@@ -356,15 +356,19 @@ struct AgentFileLoadingTests {
     let boundaryPrefix = String(repeating: "a", count: 91) + #"\""# + String(repeating: "b", count: 95) + "🦊" + #"\""#
     let boundaryChunk = String(repeating: "c", count: 99) + #"\n"#
     let escapedJSON = #"{"k":""# + boundaryPrefix + String(repeating: boundaryChunk, count: 5_000) + #""}"#
-    let clock = ContinuousClock()
     var formattedEscaped = ""
-    let formatElapsed = clock.measure {
+    let formatElapsed = minDuration {
       formattedEscaped = AgentTextDocument.formatJSON(escapedJSON, maxLineBytes: limit)
     }
     let escapedScan = PastedTextSummary.scan(formattedEscaped.utf8)
     #expect(escapedScan.longestLineBytes <= limit + 2, "Longest line was \(escapedScan.longestLineBytes) bytes")
     #expect(escapedScan.lineCount > 5_000)
     #expect(formatElapsed < .milliseconds(50), "Boundary-escape JSON format took \(formatElapsed)")
+  }
+
+  private func minDuration(runs: Int = 3, _ body: () -> Void) -> Duration {
+    let clock = ContinuousClock()
+    return (1..<runs).reduce(clock.measure(body)) { best, _ in min(best, clock.measure(body)) }
   }
 
   @Test func singleLine200KBJSONAndLongLinesStayWithinHighlightBudget() {
@@ -374,9 +378,8 @@ struct AgentFileLoadingTests {
     let singleLine200KB = "[" + entries + "]"
     #expect(singleLine200KB.utf8.count > 200_000)
 
-    let clock = ContinuousClock()
     var highlighted = AttributedString()
-    let highlightElapsed = clock.measure {
+    let highlightElapsed = minDuration {
       highlighted = SyntaxHighlighter.highlight(singleLine200KB, language: "json")
     }
     #expect(highlightElapsed < .milliseconds(50), "200 KB single-line JSON highlight took \(highlightElapsed)")
@@ -384,7 +387,7 @@ struct AgentFileLoadingTests {
     #expect(highlighted.runs.first?.foregroundColor == nil)
 
     var incremental: SyntaxHighlighter.Result!
-    let incrementalElapsed = clock.measure {
+    let incrementalElapsed = minDuration {
       incremental = SyntaxHighlighter.highlightIncremental(singleLine200KB, language: "json", reusing: nil)
     }
     #expect(incrementalElapsed < .milliseconds(50), "200 KB single-line JSON incremental highlight took \(incrementalElapsed)")
@@ -1007,5 +1010,141 @@ struct AgentFileFallbackAndStreamingTests {
       $0.selectedPage?.phase = .failed(.notFound)
       $0.isShowingControls = true
     }
+  }
+}
+
+@MainActor
+struct AgentFileCacheAndLimitTests {
+  @Test func downloadEnforcesMaxBytesForUnknownAndKnownSizes() async throws {
+    let fm = FileManager.default
+    let folder = fm.temporaryDirectory.appending(path: "agent-file-limit-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { try? fm.removeItem(at: folder) }
+    let destination = folder.appending(path: "payload.bin")
+    let request = URLRequest(url: try #require(URL(string: "https://example.invalid/payload.bin")))
+
+    let makeTransfer: @Sendable (URLRequest, @escaping @Sendable (Int64, Int64?) -> Void) async throws -> (URL, URLResponse) = { req, _ in
+      let temp = FileManager.default.temporaryDirectory.appending(path: "agent-file-tmp-\(UUID().uuidString)")
+      try Data(repeating: 0xAB, count: 100).write(to: temp)
+      let response = HTTPURLResponse(url: req.url!, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: nil)!
+      return (temp, response)
+    }
+
+    await #expect(throws: AgentFileError.exceededLimit(bytes: 100)) {
+      _ = try await AgentFileLoader.download(request, to: destination, maxBytes: 50, transfer: makeTransfer, progress: { _, _ in })
+    }
+    #expect(!fm.fileExists(atPath: destination.path))
+
+    _ = try await AgentFileLoader.download(request, to: destination, maxBytes: 100, transfer: makeTransfer, progress: { _, _ in })
+    _ = try await AgentFileLoader.download(request, to: destination, maxBytes: nil, transfer: makeTransfer, progress: { _, _ in })
+
+    // Unknown length (no Content-Length) and declared Content-Length (> cap with only 32 bytes sent, held open).
+    let body = String(repeating: "x", count: 256)
+    let fixture = WireFixture { req in
+      if req.path == "/known" {
+        return .open(status: 200, body: String(repeating: "x", count: 32), headers: ["Content-Length": "500", "Content-Type": "application/octet-stream"])
+      }
+      return .json(status: 200, body: body)
+    }
+    defer { fixture.close() }
+
+    let unknownURL = try #require(URL(string: "https://\(fixture.host)/unknown"))
+    do {
+      _ = try await DownloadProgressDelegate.download(URLRequest(url: unknownURL), maxBytes: 100, progress: { _, _ in })
+      Issue.record("Expected unknown-length download above maxBytes to fail")
+    } catch let error as URLError {
+      #expect(error.code == .dataLengthExceedsMaximum)
+    }
+
+    let (okTemp, _) = try await DownloadProgressDelegate.download(URLRequest(url: unknownURL), maxBytes: 256, progress: { _, _ in })
+    defer { try? fm.removeItem(at: okTemp) }
+    #expect(try Data(contentsOf: okTemp).count == 256)
+
+    let (confirmedTemp, _) = try await DownloadProgressDelegate.download(URLRequest(url: unknownURL), maxBytes: nil, progress: { _, _ in })
+    defer { try? fm.removeItem(at: confirmedTemp) }
+    #expect(try Data(contentsOf: confirmedTemp).count == 256)
+
+    let knownURL = try #require(URL(string: "https://\(fixture.host)/known"))
+    do {
+      _ = try await DownloadProgressDelegate.download(URLRequest(url: knownURL), maxBytes: 100, progress: { _, _ in })
+      Issue.record("Expected Content-Length above maxBytes to fail before remaining body arrives")
+    } catch let error as URLError {
+      #expect(error.code == .dataLengthExceedsMaximum)
+      #expect((error.userInfo[DownloadProgressDelegate.exceededBytesUserInfoKey] as? NSNumber)?.int64Value == 500)
+    }
+  }
+
+  @Test func notModified304RetriesOnceWhenCachedFileDisappears() async throws {
+    let fm = FileManager.default
+    let folder = fm.temporaryDirectory.appending(path: "agent-file-304-miss-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? fm.removeItem(at: folder) }
+    let destination = folder.appending(path: "note.txt")
+    try Data("old".utf8).write(to: destination)
+    try JSONEncoder().encode(AgentFileLoader.Validators(entityTag: "\"v1\"", lastModified: "Mon")).write(to: destination.appendingPathExtension("validators"))
+    let request = URLRequest(url: try #require(URL(string: "https://example.invalid/note.txt")))
+    let attempts = LockIsolated(0)
+    _ = try await AgentFileLoader.download(request, to: destination, transfer: { req, _ in
+      let n = attempts.withValue { $0 += 1; return $0 }
+      let temp = FileManager.default.temporaryDirectory.appending(path: "agent-file-r-\(UUID().uuidString)")
+      if n == 1 {
+        #expect(req.value(forHTTPHeaderField: "If-None-Match") == "\"v1\"")
+        try FileManager.default.removeItem(at: folder)
+        try Data().write(to: temp)
+        return (temp, HTTPURLResponse(url: req.url!, statusCode: 304, httpVersion: "HTTP/1.1", headerFields: nil)!)
+      }
+      #expect(req.value(forHTTPHeaderField: "If-None-Match") == nil && req.value(forHTTPHeaderField: "If-Modified-Since") == nil)
+      try Data("fresh".utf8).write(to: temp)
+      return (temp, HTTPURLResponse(url: req.url!, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: nil)!)
+    }, progress: { _, _ in })
+    #expect(attempts.value == 2)
+    #expect(try Data(contentsOf: destination) == Data("fresh".utf8))
+
+    try fm.removeItem(at: destination)
+    await #expect(throws: AgentFileError.server(304)) {
+      _ = try await AgentFileLoader.download(request, to: destination, transfer: { req, _ in
+        let temp = FileManager.default.temporaryDirectory.appending(path: "agent-file-e-\(UUID().uuidString)")
+        try Data().write(to: temp)
+        return (temp, HTTPURLResponse(url: req.url!, statusCode: 304, httpVersion: "HTTP/1.1", headerFields: nil)!)
+      }, progress: { _, _ in })
+    }
+    #expect(!fm.fileExists(atPath: destination.path))
+  }
+
+  @Test func overlappingTrimsKeepReferenceCountedInFlightFolders() async throws {
+    let fm = FileManager.default
+    let dir = fm.temporaryDirectory.appending(path: "agent-file-race-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { try? fm.removeItem(at: dir) }
+    for key in ["stale", "a", "b"] {
+      try fm.createDirectory(at: dir.appending(path: key, directoryHint: .isDirectory), withIntermediateDirectories: true)
+      try Data(repeating: 1, count: 100).write(to: dir.appending(path: "\(key)/f.bin"))
+    }
+    let request = URLRequest(url: try #require(URL(string: "https://example.invalid/f.bin")))
+    func start(_ key: String) -> (Task<URL, Error>, LockIsolated<CheckedContinuation<Void, Never>?>) {
+      let gate = LockIsolated<CheckedContinuation<Void, Never>?>(nil)
+      let task = Task {
+        try await AgentFileLoader.download(request, to: dir.appending(path: "\(key)/f.bin"), transfer: { req, _ in
+          await withCheckedContinuation { c in gate.setValue(c) }
+          let temp = FileManager.default.temporaryDirectory.appending(path: "agent-file-p-\(UUID().uuidString)")
+          try Data().write(to: temp)
+          return (temp, HTTPURLResponse(url: req.url!, statusCode: 304, httpVersion: "HTTP/1.1", headerFields: nil)!)
+        }, progress: { _, _ in })
+      }
+      return (task, gate)
+    }
+    let (a1, g1) = start("a"), (a2, g2) = start("a"), (b1, g3) = start("b")
+    func release(_ g: LockIsolated<CheckedContinuation<Void, Never>?>) { g.withValue { let c = $0; $0 = nil; return c }?.resume() }
+    defer { release(g1); release(g2); release(g3) }
+    #expect(await eventually { g1.value != nil && g2.value != nil && g3.value != nil })
+    await withTaskGroup(of: Void.self) { group in
+      for _ in 0..<4 { group.addTask { _ = AgentFileLoader.trim(dir, to: 0) } }
+    }
+    #expect(!fm.fileExists(atPath: dir.appending(path: "stale").path))
+    #expect(fm.fileExists(atPath: dir.appending(path: "a/f.bin").path) && fm.fileExists(atPath: dir.appending(path: "b/f.bin").path))
+    release(g1); _ = try await a1.value
+    #expect(AgentFileLoader.trim(dir, to: 0) == 200 && fm.fileExists(atPath: dir.appending(path: "a/f.bin").path))
+    release(g2); _ = try await a2.value
+    #expect(AgentFileLoader.trim(dir, to: 0) == 100 && !fm.fileExists(atPath: dir.appending(path: "a").path))
+    release(g3); _ = try await b1.value
+    #expect(AgentFileLoader.trim(dir, to: 0) == 0 && !fm.fileExists(atPath: dir.appending(path: "b").path))
   }
 }

@@ -16,6 +16,11 @@ extension HomeFeature {
   /// How stale an unchanged idle snapshot's stamp may get before it's
   /// written again; well inside `lastKnownActivityLifetime`.
   static let snapshotStampInterval: TimeInterval = 30
+  /// How stale an unchanged active snapshot's stamp may get before re-writing
+  /// `home-snapshots.json`; keeps the relaunch activity window tight (well
+  /// inside `lastKnownActivityLifetime`'s 120 s) without rewriting ~600 KB of
+  /// project icons on every event while runs are active.
+  static let activeSnapshotStampInterval: TimeInterval = 15
 }
 
 extension HomeFeature.State {
@@ -28,13 +33,15 @@ extension HomeFeature.State {
     )
     let existing = cachedHomeSnapshots[serverID]
     let changed = existing?.snapshot != snapshot
-    // An unchanged idle list re-stamps only now and then: each stamp
-    // rewrites the whole file, icons included. Running state, shown on a
-    // relaunch only while fresh, re-stamps every time.
+    // An unchanged list re-stamps only on its interval: each stamp rewrites the
+    // whole file, icons included. Active runs stamp twice as often (15 s) while
+    // any real state change (`changed`) still writes immediately.
+    let stampInterval = activeSessionIDs.isEmpty
+      ? HomeFeature.snapshotStampInterval
+      : HomeFeature.activeSnapshotStampInterval
     let stamps = isConnected && (
       changed
-        || !activeSessionIDs.isEmpty
-        || !(0..<HomeFeature.snapshotStampInterval).contains(existing?.capturedAt.map(now.timeIntervalSince) ?? .infinity)
+        || !(0..<stampInterval).contains(existing?.capturedAt.map(now.timeIntervalSince) ?? .infinity)
     )
     let capturedAt = stamps ? now : existing?.capturedAt
     guard changed || existing?.capturedAt != capturedAt else { return }

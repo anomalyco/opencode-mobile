@@ -100,10 +100,15 @@ native renderers supply content, not another viewer or set of actions.
   line it keeps numbered rows; larger files use TextKit. Share uses the original file.
 - `ViewerFile.loadTextContent` builds both representations off the main actor.
   Files beyond Preview's budget open in full in Source with an explanation.
-  Before parsing, cap input at 768 KiB, 4,096 lines, 4 KiB per line, 12,288
-  potential cells (count every pipe plus one per pipe-bearing line), 31 pipes
-  per line and 12,288 backticks. Multiline blocks are capped at 16 KiB before
-  inline parsing, highlighting or diagram preparation.
+  Before parsing, cap input in a single zero-allocation UTF-8 pass at 768 KiB,
+  4,096 lines, 16 KiB per line (matching the 16 KiB block cap so long unwrapped
+  prose paragraphs render), and 12,288 backticks (including canonically
+  equivalent `U+1FEF`). During parsing, multiline blocks are capped at 16 KiB
+  before inline parsing, highlighting or diagram preparation, and parsed GFM
+  table rows (header and ragged body rows) are capped right after
+  `splitTableCells` and before cell inline attribution at 32 columns per row
+  and 12,288 cells total so pipes in prose, regexes, and code fences never
+  trigger false fallbacks.
   `AgentMarkdownDocument` uses the settled transcript parser with cancellation
   checks between segments, lines and table rows and no shared streaming cache.
   `AgentMarkdownPreview` lays out blocks lazily, using `MarkdownBlockView` for

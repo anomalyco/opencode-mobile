@@ -17,6 +17,7 @@ extension HomeFeatureTests {
     state.sessionDetail = state.makeDetail(for: session, cachedItems: [])
     let reads = LockIsolated(0)
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
+      $0.continuousClock = ImmediateClock()
       $0.openCodeClient.modelCatalog = { _, _ in
         reads.withValue { $0 += 1 }
         return .init(models: [], defaultModel: nil)

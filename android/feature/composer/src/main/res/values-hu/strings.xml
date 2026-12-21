@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Sortördelés</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Ezekhez nem kér újra engedélyt</string>
     <string name="composer_request_always_allow">Mindig engedje meg</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">Részletek elrejtése</string>
     <string name="composer_request_summary_show_command_action">Teljes parancs megjelenítése</string>
     <string name="composer_request_summary_show_details_action">Összes részlet megjelenítése</string>
-    <string name="composer_request_show_scope_action">Engedélykérés alóli kivételek megjelenítése</string>
     <string name="composer_request_allow_once">Engedje meg egyszer</string>
     <string name="composer_request_sending_description">Küldés</string>
 

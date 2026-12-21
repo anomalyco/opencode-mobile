@@ -57,6 +57,7 @@ struct HomeSettingsFeature {
     case appearanceColorSchemeChanged(AppearanceColorScheme)
     case returnKeySendsChanged(Bool)
     case sendVoiceAsAudioChanged(Bool)
+    case dictationShortcutChanged(DictationShortcut)
     /// Settings › Sessions › Start In.
     case newSessionStartChanged(NewSessionStart)
     /// Settings › Sessions › Open at Launch, for this server.
@@ -263,6 +264,10 @@ struct HomeSettingsFeature {
 
       case let .sendVoiceAsAudioChanged(on):
         setShared(.sendVoiceAsAudio, to: on)
+        return .none
+
+      case let .dictationShortcutChanged(shortcut):
+        setShared(.dictationShortcut, to: shortcut)
         return .none
 
       case let .newSessionStartChanged(start):

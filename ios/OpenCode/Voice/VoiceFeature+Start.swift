@@ -98,6 +98,7 @@ extension VoiceFeature {
     state.isAudioInterrupted = false
     state.isReconnecting = false
     state.isAssistantSpeaking = false
+    state.endsAfterDelegation = false
     state.connectedAt = nil
     state.callNote = nil
     state.clearLiveReply()
@@ -105,6 +106,7 @@ extension VoiceFeature {
     // A new call explains itself to each session again.
     state.handoffs = [:]
     state.sessionDelegator.resetForCallStart()
+    state.replyWatch.resetForCallStart()
     // What this conversation said so far is an earlier call's now.
     state.previousCallTail = state.tail.lines
     // Call Memory: what this call knows of earlier ones, fixed for the call.

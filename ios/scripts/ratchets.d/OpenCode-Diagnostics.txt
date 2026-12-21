@@ -1,5 +1,3 @@
-try-optional-write OpenCode/Diagnostics/DiagnosticsJournal.swift 10
-try-optional-write OpenCode/Diagnostics/MetricKitClient.swift 3
 try-optional-write OpenCode/Diagnostics/Traces/TraceUploads.swift 1
 view-dependency OpenCode/Diagnostics/DiagnosticsView.swift 2
 view-singleton OpenCode/Diagnostics/DiagnosticsView.swift 2

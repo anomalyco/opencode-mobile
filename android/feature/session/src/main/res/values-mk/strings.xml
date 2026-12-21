@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Отвори ја фотографијата на цел екран</string>
     <string name="session_attachment_image_description">Прилог со слика %1$d</string>
     <string name="session_attachment_video_description">Прилог со видео %1$d</string>
+    <string name="session_attachment_video_file_description">Прилог со видео %1$s</string>
+    <string name="session_attachment_open_video_label">Пушти го видеото на цел екран</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Твој одговор</string>
     <string name="session_answer_own_type_label">Напиши или издиктирај свој одговор</string>
@@ -138,6 +140,7 @@
     <string name="session_message_placeholder">Порака</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Назад на главната сесија</string>
+    <string name="session_subagent_main_session">Главна сесија</string>
     <string name="session_header_open_from_catch_up_label">Отвори ја сесијата и излези од „Биди во тек“</string>
     <string name="session_header_show_details_label">Прикажи детали за сесијата</string>
     <string name="session_header_idle_description">Во мирување</string>
@@ -166,9 +169,8 @@
     <string name="session_shell_load_earlier">Вчитај претходен излез</string>
     <string name="session_shell_output_unavailable_title">Излезот е недостапен</string>
     <string name="session_shell_output_unavailable_message">Серверот повеќе го нема излезот од оваа школка.</string>
-    <string name="session_shell_no_output_yet_title">Сè уште нема излез</string>
     <string name="session_shell_no_output_title">Нема излез</string>
-    <string name="session_shell_no_output_yet_message">Излезот се прикажува тука додека наредбата го испишува.</string>
+    <string name="session_shell_waiting_for_output">Се чека излез…</string>
     <string name="session_shell_status_stopping">Се запира…</string>
     <string name="session_shell_status_unavailable">Недостапно</string>
     <string name="session_shell_status_interrupted">Прекинато</string>
@@ -305,6 +307,9 @@
     <string name="session_starter_project_purpose">Што прави овој проект?</string>
     <string name="session_starter_code_tour">Накратко објасни ми го кодот</string>
     <string name="session_starter_recent_changes">Што се промени тука неодамна?</string>
+    <string name="session_starter_get_set_up">Помогни ми да го поставам OpenCode</string>
+    <string name="session_starter_what_can_you_do">Со што можеш да ми помогнеш?</string>
+    <string name="session_starter_organize_plan">Помогни ми да организирам список или план</string>
 
     <!-- Shell output -->
     <string name="session_shell_refresh_failed">Не успеа освежувањето на излезот</string>

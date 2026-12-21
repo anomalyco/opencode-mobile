@@ -64,11 +64,28 @@ struct ControlsAndShortcutsFeature {
         let content = DictationActivityAttributes.ContentState(title: Self.sampleTitle, startedAt: now)
         let liveActivity = liveActivity
         return .run { send in
-          await send(.sampleStarted(await liveActivity.showSample(content)))
+          guard !Task.isCancelled else { return }
+          let shown = await liveActivity.showSample(content)
+          guard !Task.isCancelled else {
+            // `LiveDictationActivity.showSample` runs on `LiveActivityRunner`’s
+            // unstructured task, so a start can finish after `disappeared`’s
+            // `endSample()` already ran while a cancelled `send` drops
+            // `.sampleStarted(true)`. End it in an uncancelled task so it cannot leak.
+            if shown {
+              await Task { await liveActivity.endSample() }.value
+            }
+            return
+          }
+          await send(.sampleStarted(shown))
         }
+        .cancellable(id: CancelID.sample, cancelInFlight: true)
 
       case let .sampleStarted(shown):
-        guard state.sample == .starting else { return .none }
+        guard state.sample == .starting else {
+          guard shown else { return .none }
+          let liveActivity = liveActivity
+          return .run { _ in await liveActivity.endSample() }
+        }
         guard shown else {
           state.sample = .failed
           haptics.play(.error)

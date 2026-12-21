@@ -8,6 +8,7 @@ extension EnvironmentValues {
   @Entry var floatingCallCenter: FloatingCallCenter = MainActor.assumeIsolated { FloatingCallCenter.shared }
   @Entry var tuningStore: TuningStore = MainActor.assumeIsolated { TuningStore.shared }
   @Entry var raiseToEar: RaiseToEarClient = DependencyValues._current.raiseToEar
+  @Entry var dictationKey: DictationKeyClient = DependencyValues._current.dictationKey
 #if DEBUG
   @Entry var motionXRay: MotionXRay = MainActor.assumeIsolated { MotionXRay.shared }
 #endif

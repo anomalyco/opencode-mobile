@@ -716,10 +716,16 @@ nonisolated extension MermaidRepair {
       if chars[i] == "\"" {
         inQuotes.toggle()
       } else if !inQuotes && chars[i] == "|" {
-        // Only fall back to `raw` when an unclosed inner quote leaked across a subsequent edge (`| B -->|`),
-        // never when `|` sits cleanly inside `"a | b"`.
-        if let raw = firstRawPipe, raw < i, containsFlowchartLinkToken(Array(chars[(raw + 1)..<i])) {
-          return raw
+        if let raw = firstRawPipe, raw < i {
+          let trimmed = String(chars[start..<i]).trimmingCharacters(in: .whitespaces)
+          if trimmed.count >= 2 && trimmed.first == "\"" && trimmed.last == "\"" && !trimmed.dropFirst().dropLast().contains("\"") {
+            return i
+          }
+          // Only fall back to `raw` when an unclosed inner quote leaked across a subsequent edge (`| B -->|`),
+          // never when `|` sits cleanly inside `"a | b"`.
+          if containsFlowchartLinkToken(Array(chars[(raw + 1)..<i])) {
+            return raw
+          }
         }
         return i
       }

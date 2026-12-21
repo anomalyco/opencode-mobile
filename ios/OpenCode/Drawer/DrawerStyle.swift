@@ -139,8 +139,6 @@ nonisolated enum DrawerRowEmphasis: Equatable {
     else { self = .active }
   }
 
-  var weight: UIFont.Weight { weight() }
-
   func weight(
     unread: DrawerFontWeight = DrawerTunables.unreadWeight.value,
     read: DrawerFontWeight = DrawerTunables.readWeight.value

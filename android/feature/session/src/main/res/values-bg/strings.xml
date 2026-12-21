@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Отворете снимката на цял екран</string>
     <string name="session_attachment_image_description">Прикачено изображение %1$d</string>
     <string name="session_attachment_video_description">Прикачено видео %1$d</string>
+    <string name="session_attachment_video_file_description">Прикачено видео %1$s</string>
+    <string name="session_attachment_open_video_label">Възпроизвеждане на видеото на цял екран</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Ваш собствен отговор</string>
     <string name="session_answer_own_type_label">Напишете или продиктувайте свой отговор</string>
@@ -138,6 +140,7 @@
     <string name="session_message_placeholder">Съобщение</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Назад към основната сесия</string>
+    <string name="session_subagent_main_session">Основна сесия</string>
     <string name="session_header_open_from_catch_up_label">Отворете сесията и излезте от наваксването</string>
     <string name="session_header_show_details_label">Показване на подробности за сесията</string>
     <string name="session_header_idle_description">В покой</string>
@@ -166,9 +169,8 @@
     <string name="session_shell_load_earlier">Зареждане на по-ранния изход</string>
     <string name="session_shell_output_unavailable_title">Изходът е недостъпен</string>
     <string name="session_shell_output_unavailable_message">Сървърът вече не разполага с изхода на тази черупка.</string>
-    <string name="session_shell_no_output_yet_title">Все още няма изход</string>
     <string name="session_shell_no_output_title">Няма изход</string>
-    <string name="session_shell_no_output_yet_message">Изходът се показва тук, докато командата го извежда.</string>
+    <string name="session_shell_waiting_for_output">Изчакване на изход…</string>
     <string name="session_shell_status_stopping">Спиране…</string>
     <string name="session_shell_status_unavailable">Недостъпно</string>
     <string name="session_shell_status_interrupted">Прекъснат</string>
@@ -305,6 +307,9 @@
     <string name="session_starter_project_purpose">Какво прави този проект?</string>
     <string name="session_starter_code_tour">Разкажи ми накратко за кода</string>
     <string name="session_starter_recent_changes">Какво се промени тук напоследък?</string>
+    <string name="session_starter_get_set_up">Помогни ми да настроя OpenCode</string>
+    <string name="session_starter_what_can_you_do">С какво можеш да ми помогнеш?</string>
+    <string name="session_starter_organize_plan">Помогни ми да организирам списък или план</string>
 
     <!-- Shell output -->
     <string name="session_shell_refresh_failed">Неуспешно обновяване на изхода</string>

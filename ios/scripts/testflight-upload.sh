@@ -37,8 +37,11 @@ if [[ -n ${1:-} ]]; then
     || die "no Xcode Cloud run numbered $1 in the last 30"
   number=$1
 else
-  read run number <<<$(print -r -- $runs | json "r = next(r for r in d['data'] if r['attributes'].get('completionStatus') == 'FAILED'); print(r['id'], r['attributes']['number'])") \
+  line=$(print -r -- $runs | json "r = next(r for r in d['data'] if r['attributes'].get('completionStatus') == 'FAILED'); print(r['id'], r['attributes']['number'])") \
     || die "no failed run in the last 30"
+  [[ -n $line ]] || die "no failed run in the last 30"
+  read -r run number <<<"$line"
+  [[ -n $run && -n $number ]] || die "no failed run in the last 30"
 fi
 existing=$(asc builds list --app $APP --build-number $number | json "print(len(d['data']))")
 (( existing == 0 )) || die "build $number is already in App Store Connect"

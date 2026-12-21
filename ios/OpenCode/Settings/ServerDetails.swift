@@ -202,9 +202,10 @@ struct ServerDetailsFeature {
 
       case let .codeSubmitted(code):
         guard let signIn = state.signIn, state.awaitingCode else { return .none }
+        let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return .none }
         state.awaitingCode = false
         let server = state.server
-        let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
         return .run { send in
           do throws(OpenCodeClientError) {
             try await client.completeIntegrationOAuth(server, signIn.integrationID, signIn.attempt.attemptID, trimmed)

@@ -1,5 +1,6 @@
 import Dependencies
 import Foundation
+import Security
 import Sharing
 
 // Server credentials are secrets, so they live in the keychain rather than a
@@ -26,7 +27,26 @@ nonisolated struct KeychainKey<Value: Codable & Sendable>: SharedKey {
   var id: KeychainKeyID { KeychainKeyID(key: key, store: store) }
 
   func load(context: LoadContext<Value>, continuation: LoadContinuation<Value>) {
-    let decoded = store.data(for: key).flatMap { try? JSONDecoder().decode(Value.self, from: $0) }
+    let data: Data?
+    switch store.read(for: key) {
+    case let .success(stored):
+      data = stored
+    case let .failure(.status(status)):
+      AppLog.app.error("Couldn’t read keychain item key=\(key) status=\(status)")
+      data = nil
+    }
+    let decoded: Value?
+    if let data {
+      do {
+        decoded = try JSONDecoder().decode(Value.self, from: data)
+      } catch {
+        let nsError = error as NSError
+        AppLog.app.error("Couldn’t decode keychain item key=\(key) error=\(nsError.domain) \(nsError.code)")
+        decoded = nil
+      }
+    } else {
+      decoded = nil
+    }
     continuation.resume(with: decoded, context: context)
   }
 
@@ -39,8 +59,20 @@ nonisolated struct KeychainKey<Value: Codable & Sendable>: SharedKey {
   }
 
   func save(_ value: Value, context _: SaveContext, continuation: SaveContinuation) {
-    if let data = try? JSONEncoder().encode(value) {
-      store.set(data, for: key)
+    let data: Data
+    do {
+      data = try JSONEncoder().encode(value)
+    } catch {
+      let nsError = error as NSError
+      AppLog.app.error("Couldn’t encode keychain item key=\(key) error=\(nsError.domain) \(nsError.code)")
+      continuation.resume(throwing: error)
+      return
+    }
+    let status = store.set(data, for: key)
+    guard status == errSecSuccess else {
+      AppLog.app.error("Couldn’t save keychain item key=\(key) status=\(status)")
+      continuation.resume(throwing: KeychainStorageError.status(status))
+      return
     }
     continuation.resume()
   }

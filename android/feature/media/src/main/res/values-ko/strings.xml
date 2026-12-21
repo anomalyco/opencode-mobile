@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">미리보기 표시</string>
     <string name="media_file_show_source_description">소스 보기</string>
+    <string name="media_file_markdown_too_large">소스 표시 중 — 이 파일은 너무 크거나 복잡해서 미리 볼 수 없어요</string>
     <string name="media_file_unwrap_lines_description">자동 줄바꿈 끄기</string>
     <string name="media_file_wrap_lines_description">자동 줄바꿈</string>
     <string name="media_file_start_pip_description">화면 속 화면 시작</string>

@@ -95,6 +95,9 @@
     <string name="transcript_attached_image_open_numbered_description">添付画像を開く（%2$d枚中%1$d枚目）</string>
     <string name="transcript_attached_image">添付画像</string>
     <string name="transcript_tool_image_open_numbered_description">ツールの画像を開く（%2$d枚中%1$d枚目）</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="other">ほか%1$d枚の画像を表示</item>
+    </plurals>
     <string name="transcript_media_unavailable">メディアを利用できません</string>
     <string name="transcript_attached_file_description">添付ファイル %1$s</string>
 
@@ -138,6 +141,51 @@
     </plurals>
     <plurals name="transcript_tool_group_used">
         <item quantity="other">%1$d個のツールを使用</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">スクリプト</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">呼び出し</string>
+    <string name="transcript_tool_view_script">スクリプトを表示</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="other">呼び出し%1$d回</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">編集</string>
+    <string name="transcript_activity_ran">実行</string>
+    <string name="transcript_activity_used">使用</string>
+    <string name="transcript_activity_explored">探索</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="other">ファイル%1$d件</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="other">読み込み%1$d回</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="other">検索%1$d回</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="other">ウェブ検索%1$d回</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="other">ページ%1$d件</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="other">スキル%1$d件</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="other">コマンド%1$d件</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="other">モデル呼び出し%1$d回</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="other">サブエージェント%1$d件</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="other">編集済みファイル%1$d件</item>
     </plurals>
 
     <!-- Question rows -->

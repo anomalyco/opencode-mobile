@@ -1,6 +1,7 @@
 import AVFoundation
 import ComposableArchitecture
 import Foundation
+import Speech
 import Testing
 @testable import OpenCode
 
@@ -577,4 +578,398 @@ extension SessionFeatureTests {
       ]
     )
   }
-}
+
+  @Test
+  func releasingUnlockedHoldWithoutNewWordsDoesNotSend() async throws {
+    func runUnlockedRelease(
+      _ initialState: SessionFeature.State,
+      transcript: String? = nil
+    ) async -> (state: SessionFeature.State, dispatched: [String]) {
+      let (transcripts, feed) = AsyncThrowingStream<String, Error>.makeStream()
+      let dispatched = LockIsolated<[String]>([])
+      let store = TestStore(initialState: initialState) {
+        CombineReducers {
+          Reduce<SessionFeature.State, SessionFeature.Action> { _, action in
+            switch action {
+            case .deferredSendReady: dispatched.withValue { $0.append("deferredSendReady") }
+            case .requestDock(.barSent): dispatched.withValue { $0.append("requestBarSent") }
+            default: break
+            }
+            return .none
+          }
+          SessionFeature()
+        }
+      } withDependencies: {
+        $0.dictation.start = { _ in transcripts }
+        $0.dictation.stop = { _ in feed.finish() }
+        $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in
+          Issue.record("Releasing an unlocked hold without new words must not send")
+        }
+        $0.openCodeClient.replyPermission = { _, _, _, _, _ in
+          Issue.record("Releasing an unlocked hold without new words must not reply to a permission")
+        }
+        $0.openCodeClient.replyForm = { _, _, _, _ in
+          Issue.record("Releasing an unlocked hold without new words must not submit a form")
+        }
+        $0.openCodeClient.cancelForm = { _, _, _, _ in
+          Issue.record("Releasing an unlocked hold without new words must not cancel a form")
+        }
+      }
+      store.exhaustivity = .off(showSkippedAssertions: false)
+
+      await store.send(.micPressBegan)
+      await store.receive(.dictationReady) { $0.dictationPhase = .recording }
+      if let transcript {
+        feed.yield(transcript)
+        await store.receive(.dictationUpdated(transcript))
+      }
+      await store.send(.micPressReleased) { $0.dictationPhase = .finishing(send: .steer) }
+      await store.receive(.dictationStopped(errorMessage: nil)) {
+        $0.dictationPhase = .idle
+        $0.dictationHold = nil
+      }
+      await store.finish()
+      return (store.state, dispatched.value)
+    }
+
+    let silentDraft = await runUnlockedRelease(makeState(draft: "Unfinished"))
+    #expect(silentDraft.dispatched.isEmpty)
+    #expect(silentDraft.state.draft == "Unfinished")
+
+    let whitespaceDraft = await runUnlockedRelease(makeState(draft: "Unfinished"), transcript: "   \n ")
+    #expect(whitespaceDraft.dispatched.isEmpty)
+    #expect(whitespaceDraft.state.draft == "Unfinished    \n ")
+
+    let attachment = OpenCodeOutgoingAttachment(id: UUID(1), data: Data([1, 2, 3]), mime: "image/png", name: "shot.png")
+    var withAttachment = makeState()
+    withAttachment.pendingAttachments = [attachment]
+    let silentAttachment = await runUnlockedRelease(withAttachment)
+    #expect(silentAttachment.dispatched.isEmpty)
+    #expect(silentAttachment.state.draft == "")
+    #expect(silentAttachment.state.pendingAttachments == [attachment])
+
+    let permission = try JSONDecoder().decode(OpenCodePermissionRequest.self, from: Data(#"""
+    {"id":"per_1","sessionID":"ses_1","action":"shell","resources":["git status"],
+     "source":{"type":"tool","messageID":"msg_1","id":"call_1"}}
+    """#.utf8))
+    var answering = makeState(draft: "Keep")
+    answering.permissionRequests = [permission]
+    answering.parkedComposer = .init(text: "Keep")
+    answering.answerShownTarget = permission.id
+    answering.draft = "Not yet"
+    answering.requestDock.answerBarBaseline = "Not yet"
+    let silentAnswer = await runUnlockedRelease(answering)
+    #expect(silentAnswer.dispatched.isEmpty)
+    #expect(silentAnswer.state.isAnsweringRequest)
+    #expect(silentAnswer.state.draft == "Not yet")
+  }
+
+  @Test(arguments: [false, true])
+  func failedPreviousDictationWhileNextRecordsKeepsDraftAndAttachments(switchedFamily: Bool) async {
+    let root = testSession(id: "ses_root", title: "Root")
+    let child = testSession(id: "ses_child", title: "Child", updatedAt: .distantPast, parentID: root.id)
+    let attachment = OpenCodeOutgoingAttachment(id: UUID(1), data: Data([1, 2, 3]), mime: "image/png", name: "shot.png")
+    let file = ComposerFileAttachment(id: UUID(2), uploaded: .init(name: "spec.pdf", mime: "application/pdf", path: "/server/spec.pdf"))
+    var state = makeState(session: root, draft: "Hey")
+    state.familySessions = [root, child]
+    state.pendingAttachments = [attachment]
+    state.pendingFiles = [file]
+    let (firstWords, first) = AsyncThrowingStream<String, Error>.makeStream()
+    let (secondWords, second) = AsyncThrowingStream<String, Error>.makeStream()
+    let streams = LockIsolated([firstWords, secondWords])
+    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.dictation.start = { _ in streams.withValue { $0.removeFirst() } }
+      $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in
+        Issue.record("A failed recording must not send")
+      }
+      $0.openCodeClient.getSession = { _, id in id == child.id ? child : root }
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+      $0.openCodeClient.runningShells = { _, _ in [] }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [], forms: []) }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.micPressBegan)
+    await store.receive(.dictationReady) { $0.dictationPhase = .recording }
+    first.yield("first message")
+    await store.receive(.dictationUpdated("first message"))
+    await store.send(.micPressReleased) { $0.dictationPhase = .finishing(send: .steer) }
+    await store.send(.micPressBegan)
+    await store.receive(.dictationReady) { $0.dictationPhase = .recording }
+    if switchedFamily {
+      await store.send(.familyPicked(child.id))
+    } else {
+      second.yield("second")
+      await store.receive(.dictationUpdated("second", recording: 1))
+    }
+
+    first.finish(throwing: DictationError.microphoneDenied)
+    await store.receive(.dictationStopped(errorMessage: DictationError.microphoneDenied.localizedDescription, recording: 0))
+    #expect(store.state.sendingDictation == nil)
+    if switchedFamily {
+      #expect(store.state.familyDrafts[root.id]?.text == "Hey first message")
+      #expect(store.state.familyDrafts[root.id]?.attachments == [attachment])
+      #expect(store.state.familyDrafts[root.id]?.files == [file])
+      #expect(store.state.draft == "")
+      #expect(store.state.pendingAttachments.isEmpty)
+      #expect(store.state.pendingFiles.isEmpty)
+    } else {
+      #expect(store.state.draft == "Hey first message")
+      #expect(store.state.dictationHold?.text == "Hey first message second")
+      #expect(store.state.pendingAttachments == [attachment])
+      #expect(store.state.pendingFiles == [file])
+    }
+    await store.skipInFlightEffects()
+  }
+
+  @Test(arguments: [nil, "   \n "] as [String?])
+  func silentOrWhitespacePreviousUnlockedHoldDoesNotSendWhenNextPressBegins(finalTranscript: String?) async {
+    let (firstWords, first) = AsyncThrowingStream<String, Error>.makeStream()
+    let (secondWords, second) = AsyncThrowingStream<String, Error>.makeStream()
+    let streams = LockIsolated([firstWords, secondWords])
+    let attachment = OpenCodeOutgoingAttachment(id: UUID(1), data: Data([1, 2, 3]), mime: "image/png", name: "shot.png")
+    var initial = makeState(draft: "Unfinished")
+    initial.pendingAttachments = [attachment]
+
+    let store = TestStore(initialState: initial) { SessionFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.dictation.start = { _ in streams.withValue { $0.removeFirst() } }
+      $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in
+        Issue.record("A blank previous unlocked hold must not send")
+      }
+      $0.openCodeClient.waitForIdle = OpenCodeClient.idleNow
+      $0.openCodeClient.getSession = { _, _ in testSession() }
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: []) }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.micPressBegan)
+    await store.receive(.dictationReady) { $0.dictationPhase = .recording }
+    await store.send(.micPressReleased) { $0.dictationPhase = .finishing(send: .steer) }
+    await store.send(.micPressBegan)
+    await store.receive(.dictationReady) { $0.dictationPhase = .recording }
+    second.yield("second")
+    await store.receive(.dictationUpdated("second", recording: 1))
+
+    if let finalTranscript {
+      first.yield(finalTranscript)
+      await store.receive(.dictationUpdated(finalTranscript, recording: 0))
+    }
+    first.finish()
+    await store.receive(.dictationStopped(errorMessage: nil, recording: 0))
+
+    let expectedDraft = finalTranscript.map { "Unfinished " + $0 } ?? "Unfinished"
+    #expect(store.state.sendingDictation == nil)
+    #expect(store.state.dictationPhase == .recording)
+    #expect(store.state.draft == expectedDraft)
+    #expect(store.state.pendingAttachments == [attachment])
+    await store.skipInFlightEffects()
+  }
+
+  @Test
+  func lateNonblankTranscriptOnPreviousUnlockedHoldStillSendsWhenNextPressBegins() async {
+    let (firstWords, first) = AsyncThrowingStream<String, Error>.makeStream()
+    let (secondWords, _) = AsyncThrowingStream<String, Error>.makeStream()
+    let streams = LockIsolated([firstWords, secondWords])
+    let sent = LockIsolated<[String]>([])
+    let store = TestStore(initialState: makeState(draft: "Unfinished")) { SessionFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.dictation.start = { _ in streams.withValue { $0.removeFirst() } }
+      $0.openCodeClient.sendPrompt = { _, _, text, _, _, _, _ in sent.withValue { $0.append(text) } }
+      $0.openCodeClient.waitForIdle = OpenCodeClient.idleNow
+      $0.openCodeClient.getSession = { _, _ in testSession() }
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: []) }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.micPressBegan)
+    await store.receive(.dictationReady) { $0.dictationPhase = .recording }
+    await store.send(.micPressReleased) { $0.dictationPhase = .finishing(send: .steer) }
+    await store.send(.micPressBegan)
+    await store.receive(.dictationReady) { $0.dictationPhase = .recording }
+
+    // Silent when released, then finalized with real words while the second press records.
+    first.yield("ship it")
+    await store.receive(.dictationUpdated("ship it", recording: 0))
+    first.finish()
+    await store.receive(.dictationStopped(errorMessage: nil, recording: 0))
+
+    #expect(await eventually { !sent.value.isEmpty })
+    #expect(sent.value == ["Unfinished ship it"])
+    #expect(store.state.sendingDictation == nil)
+    #expect(store.state.dictationPhase == .recording)
+    #expect(store.state.draft == "")
+    await store.skipInFlightEffects()
+  }
+
+  private nonisolated static func feedSampleVoiceAudio(into input: DictationInput) {
+    let format = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true)!
+    let pcm = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 2)!
+    pcm.frameLength = 2
+    pcm.int16ChannelData![0][0] = 123
+    pcm.int16ChannelData![0][1] = -2
+    input.append(pcm)
+    let (_, sink) = AsyncStream<AnalyzerInput>.makeStream()
+    input.connect(converter: BufferConverter(from: format, to: format), builder: sink)
+    input.end()
+  }
+
+  @Test(arguments: ["audio", "audioEmptyDraft", "text", "off", "ineligibleAudio"])
+  func unlockedHoldWithEmptyTranscriptSendsOnlyEligibleAudio(mode: String) async throws {
+    let expectsSend = mode == "audio" || mode == "audioEmptyDraft"
+    let supportsAudio = expectsSend || mode == "off"
+    let initialDraft = mode == "audioEmptyDraft" ? "" : "Listen:"
+    let session = testSession()
+    var state = makeState(session: session, draft: initialDraft)
+    let model = OpenCodeModel(
+      modelID: "voice", providerID: "example", name: "Voice",
+      inputs: supportsAudio ? ["audio"] : []
+    )
+    state.models = [model]
+    state.currentModel = model.ref
+    let originalSendVoiceAsAudio = state.sendVoiceAsAudio
+    state.$sendVoiceAsAudio.withLock { $0 = mode != "off" }
+    defer { state.$sendVoiceAsAudio.withLock { $0 = originalSendVoiceAsAudio } }
+
+    let (transcripts, feed) = AsyncThrowingStream<String, Error>.makeStream()
+    defer { feed.finish() }
+    let sent = LockIsolated<[OpenCodeClient.PromptBody]>([])
+    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.dictation.begin = { input in
+        if mode != "ineligibleAudio" { Self.feedSampleVoiceAudio(into: input) }
+        return 1
+      }
+      $0.dictation.start = { _ in transcripts }
+      $0.dictation.stop = { _ in
+        if mode != "ineligibleAudio" { feed.finish() }
+      }
+      $0.dictation.cancel = { _ in feed.finish() }
+      $0.openCodeClient.sendPrompt = { _, _, text, attachments, files, id, delivery in
+        sent.withValue {
+          $0.append(OpenCodeClient.promptBody(
+            messageID: id, text: text, attachments: attachments, files: files, delivery: delivery
+          ))
+        }
+      }
+      $0.openCodeClient.waitForIdle = OpenCodeClient.idleNow
+      $0.openCodeClient.getSession = { _, _ in session }
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: []) }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.micPressBegan)
+    await store.receive(.dictationReady)
+    await store.send(.micPressReleased)
+    if mode == "ineligibleAudio" {
+      await store.send(.dictation(.stopped(errorMessage: nil, recording: 0, audio: Data([1, 2, 3, 4]))))
+    } else if expectsSend {
+      await store.receive(\.deferredSendReady)
+    } else {
+      await store.receive(\.dictationStopped)
+    }
+    await store.finish()
+
+    if expectsSend {
+      let body = try #require(sent.value.first)
+      #expect(sent.value.count == 1)
+      #expect(body.text == initialDraft)
+      #expect(body.files?.count == 1)
+      #expect(body.files?.first?.uri.hasPrefix("data:audio/wav;base64,") == true)
+      #expect(body.metadata?.voice == true)
+      #expect(store.state.draft == "")
+    } else {
+      #expect(sent.value.isEmpty)
+      #expect(store.state.draft == initialDraft)
+    }
+  }
+
+  @Test(arguments: ["audio", "text", "off", "ineligibleAudio"])
+  func previousUnlockedHoldWithEmptyTranscriptSendsOnlyEligibleAudio(mode: String) async throws {
+    let expectsSend = mode == "audio"
+    let supportsAudio = expectsSend || mode == "off"
+    let session = testSession()
+    var state = makeState(session: session, draft: "Listen:")
+    let model = OpenCodeModel(
+      modelID: "voice", providerID: "example", name: "Voice",
+      inputs: supportsAudio ? ["audio"] : []
+    )
+    state.models = [model]
+    state.currentModel = model.ref
+    let originalSendVoiceAsAudio = state.sendVoiceAsAudio
+    state.$sendVoiceAsAudio.withLock { $0 = mode != "off" }
+    defer { state.$sendVoiceAsAudio.withLock { $0 = originalSendVoiceAsAudio } }
+
+    let (firstWords, first) = AsyncThrowingStream<String, Error>.makeStream()
+    let (secondWords, second) = AsyncThrowingStream<String, Error>.makeStream()
+    defer {
+      first.finish()
+      second.finish()
+    }
+    let streams = LockIsolated([firstWords, secondWords])
+    let presses = LockIsolated(0)
+    let sent = LockIsolated<[OpenCodeClient.PromptBody]>([])
+    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.dictation.begin = { input in
+        let press = presses.withValue { count in
+          count += 1
+          return count
+        }
+        if press == 1, mode != "ineligibleAudio" { Self.feedSampleVoiceAudio(into: input) }
+        return press
+      }
+      $0.dictation.start = { _ in streams.withValue { $0.removeFirst() } }
+      $0.dictation.stop = { _ in }
+      $0.openCodeClient.sendPrompt = { _, _, text, attachments, files, id, delivery in
+        sent.withValue {
+          $0.append(OpenCodeClient.promptBody(
+            messageID: id, text: text, attachments: attachments, files: files, delivery: delivery
+          ))
+        }
+      }
+      $0.openCodeClient.waitForIdle = OpenCodeClient.idleNow
+      $0.openCodeClient.getSession = { _, _ in session }
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: []) }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.micPressBegan)
+    await store.receive(.dictationReady)
+    await store.send(.micPressReleased)
+    await store.send(.micPressBegan)
+    await store.receive(.dictationReady)
+
+    if mode == "ineligibleAudio" {
+      await store.send(.dictation(.stopped(errorMessage: nil, recording: 0, audio: Data([1, 2, 3, 4]))))
+    } else {
+      first.finish()
+      await store.receive(\.dictationStopped)
+    }
+
+    if expectsSend {
+      #expect(await eventually { !sent.value.isEmpty })
+      let body = try #require(sent.value.first)
+      #expect(sent.value.count == 1)
+      #expect(body.text == "Listen:")
+      #expect(body.files?.count == 1)
+      #expect(body.files?.first?.uri.hasPrefix("data:audio/wav;base64,") == true)
+      #expect(body.metadata?.voice == true)
+      #expect(store.state.draft == "")
+    } else {
+      #expect(sent.value.isEmpty)
+      #expect(store.state.draft == "Listen:")
+    }
+    #expect(store.state.sendingDictation == nil)
+    #expect(store.state.dictationPhase == .recording)
+    await store.skipInFlightEffects()
+  }}

@@ -292,7 +292,9 @@ extension HomeFeature {
         state.sessionPages.searchGoneIDs.remove(sessionID)
         state.inboxSidebarStatus.archived.remove(sessionID)
       }
-      return refreshSnapshot(&state)
+      // Supersede any in-flight snapshot started before the archive event so
+      // it can't temporarily restore a pinned/open session from stale state.
+      return refreshSnapshot(&state, cancelsInFlight: true)
 
     case let .projectUpdated(project):
       // An echo of what Home has already changes nothing, and so writes nothing.

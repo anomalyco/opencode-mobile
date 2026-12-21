@@ -310,17 +310,24 @@ struct SharedLocationCard: View {
 }
 
 /// A still map of the spot, rendered once per place and size and cached.
-private struct SharedLocationMap: View {
+struct SharedLocationMap: View {
+  private struct LoadedSnapshot {
+    let key: String
+    let image: UIImage
+  }
+
   let location: SharedLocation
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.displayScale) private var displayScale
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Dependency(\.location) private var locationClient
-  @State private var image: UIImage?
+  @State private var loaded: LoadedSnapshot?
 
   var body: some View {
     GeometryReader { proxy in
-      let resolvedImage = image ?? locationClient.cachedSnapshot(
+      let key = "\(location.coordinateText)-\(Int(proxy.size.width))x\(Int(proxy.size.height))@\(displayScale)-\(colorScheme)"
+      let matchingImage = loaded?.key == key ? loaded?.image : nil
+      let resolvedImage = matchingImage ?? locationClient.cachedSnapshot(
         location, proxy.size, displayScale, colorScheme == .dark
       )
       ZStack {
@@ -338,16 +345,22 @@ private struct SharedLocationMap: View {
       }
       .frame(width: proxy.size.width, height: proxy.size.height)
       .clipped()
-      .task(id: "\(location.coordinateText)-\(Int(proxy.size.width))x\(Int(proxy.size.height))-\(colorScheme)") {
+      .task(id: key) {
         if let resolvedImage {
-          if image == nil { image = resolvedImage }
+          if loaded?.key != key {
+            loaded = LoadedSnapshot(key: key, image: resolvedImage)
+          }
           return
         }
-        let loaded = await locationClient.snapshot(
+        if loaded?.key != key {
+          loaded = nil
+        }
+        let image = await locationClient.snapshot(
           location, proxy.size, displayScale, colorScheme == .dark
         )
+        guard !Task.isCancelled, let image else { return }
         withAnimation(Motion.swap.animation(reduceMotion: reduceMotion)) {
-          image = loaded
+          loaded = LoadedSnapshot(key: key, image: image)
         }
       }
     }
@@ -611,7 +624,16 @@ nonisolated private final class SnapshotterBox: @unchecked Sendable {
 }
 
 nonisolated private final class SharedLocationSnapshots: @unchecked Sendable {
-  private let cache = NSCache<NSString, UIImage>()
+  private let cache: NSCache<NSString, UIImage> = {
+    let cache = NSCache<NSString, UIImage>()
+    cache.countLimit = 64
+    cache.totalCostLimit = 32 * 1024 * 1024
+    return cache
+  }()
+
+  private static func cost(of image: UIImage) -> Int {
+    Int(image.size.width * image.size.height * image.scale * image.scale * 4)
+  }
 
   @MainActor
   private func key(for location: SharedLocation, size: CGSize, scale: CGFloat, dark: Bool) -> NSString {
@@ -627,7 +649,7 @@ nonisolated private final class SharedLocationSnapshots: @unchecked Sendable {
   @MainActor
   func store(_ image: UIImage, for location: SharedLocation, size: CGSize, scale: CGFloat, dark: Bool) {
     guard size.width > 0, size.height > 0 else { return }
-    cache.setObject(image, forKey: key(for: location, size: size, scale: scale, dark: dark))
+    cache.setObject(image, forKey: key(for: location, size: size, scale: scale, dark: dark), cost: Self.cost(of: image))
   }
 
   @MainActor
@@ -638,7 +660,7 @@ nonisolated private final class SharedLocationSnapshots: @unchecked Sendable {
     guard let rendered = await Self.renderSnapshot(location: location, size: size, scale: scale, dark: dark) else {
       return nil
     }
-    cache.setObject(rendered, forKey: cacheKey)
+    cache.setObject(rendered, forKey: cacheKey, cost: Self.cost(of: rendered))
     return rendered
   }
 

@@ -462,7 +462,7 @@ struct HapticsAuditTests {
     await store.send(.compactTapped)
     await store.receive(\.compactFinished)
     #expect(log.value == ["success"])
-    await store.send(.forkFinished(.success(session)))
+    await store.send(.forkFinished(.success(session), sessionID: session.id))
     #expect(log.value == ["success"])
     await store.skipReceivedActions()
   }

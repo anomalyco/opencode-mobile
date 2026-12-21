@@ -97,6 +97,10 @@
     <string name="transcript_attached_image_open_numbered_description">Bijgevoegde afbeelding %1$d van %2$d openen</string>
     <string name="transcript_attached_image">Bijgevoegde afbeelding</string>
     <string name="transcript_tool_image_open_numbered_description">Afbeelding %1$d van %2$d van hulpmiddel openen</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="one">Nog %1$d afbeelding tonen</item>
+        <item quantity="other">Nog %1$d afbeeldingen tonen</item>
+    </plurals>
     <string name="transcript_media_unavailable">Media niet beschikbaar</string>
     <string name="transcript_attached_file_description">Bijgevoegd bestand %1$s</string>
 
@@ -142,6 +146,62 @@
     <plurals name="transcript_tool_group_used">
         <item quantity="one">%1$d hulpmiddel gebruikt</item>
         <item quantity="other">%1$d hulpmiddelen gebruikt</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Script</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Aangeroepen</string>
+    <string name="transcript_tool_view_script">Script bekijken</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d aanroep</item>
+        <item quantity="other">%1$d aanroepen</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Bewerkt</string>
+    <string name="transcript_activity_ran">Uitgevoerd</string>
+    <string name="transcript_activity_used">Gebruikt</string>
+    <string name="transcript_activity_explored">Verkend</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d bestand</item>
+        <item quantity="other">%1$d bestanden</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d leesactie</item>
+        <item quantity="other">%1$d leesacties</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d zoekopdracht</item>
+        <item quantity="other">%1$d zoekopdrachten</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d webzoekopdracht</item>
+        <item quantity="other">%1$d webzoekopdrachten</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d pagina</item>
+        <item quantity="other">%1$d pagina\'s</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d vaardigheid</item>
+        <item quantity="other">%1$d vaardigheden</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d opdracht</item>
+        <item quantity="other">%1$d opdrachten</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d modelaanroep</item>
+        <item quantity="other">%1$d modelaanroepen</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d subagent</item>
+        <item quantity="other">%1$d subagents</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d bewerkt bestand</item>
+        <item quantity="other">%1$d bewerkte bestanden</item>
     </plurals>
 
     <!-- Question rows -->

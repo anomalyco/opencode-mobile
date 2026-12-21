@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Tunjukkan pratonton</string>
     <string name="media_file_show_source_description">Tunjukkan sumber</string>
+    <string name="media_file_markdown_too_large">Menunjukkan sumber—fail ini terlalu besar atau rumit untuk dipratonton</string>
     <string name="media_file_unwrap_lines_description">Jangan balut baris</string>
     <string name="media_file_wrap_lines_description">Balut baris</string>
     <string name="media_file_start_pip_description">Mulakan gambar dalam gambar</string>

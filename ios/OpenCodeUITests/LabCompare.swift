@@ -721,8 +721,8 @@ final class LabCompareTests: SessionLabUITestCase {
   func testReturnToASessionWithANewMessage() async throws {
     tracesMotion = true
     defer { tracesMotion = false }
-    addTeardownBlock { @MainActor in
-      _ = try? await self.fixture(path: "/lab/latency", body: ["ms": 0])
+    addSyncTeardown {
+      self.fixtureSync(path: "/lab/latency", body: ["ms": 0])
     }
     try await openLabSession("long", launchArguments: ["-lab-motion-trace", "-lab-scroll-trace"])
     XCTAssertTrue(text(containing: "Review detail 12:").waitForExistence(timeout: 10))

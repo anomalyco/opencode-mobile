@@ -810,8 +810,11 @@ struct SessionFeatureTests {
     #expect(store.state.settledRequestLoadError == nil)
   }
 
+  /// Opening reads the visit's background work (family and the pending-work
+  /// poll) with the transcript, before the first frame; the model catalog and
+  /// session metadata wait for that frame.
   @Test
-  func initialContentOwnsTheCriticalLaneUntilItsFirstFrame() async {
+  func backgroundWorkReadsStartOnOpenAndModelsWaitForFirstFrame() async {
     let session = testSession(id: "ses_critical", title: "Critical")
     let calls = LockIsolated<[String]>([])
     let store = TestStore(initialState: SessionFeature.State(
@@ -834,10 +837,15 @@ struct SessionFeatureTests {
 
     await store.send(.task)
     await store.send(.visibilityChanged(true))
-    #expect(calls.value.isEmpty)
+    #expect(await eventually { Set(calls.value).isSuperset(of: ["family", "requests", "inbox"]) })
+    #expect(Set(calls.value) == Set(["family", "requests", "inbox"]))
+    #expect(!calls.value.contains("models"))
+    #expect(!calls.value.contains("metadata"))
 
     await store.send(.firstContentFrameRendered)
-    for _ in 0..<10 where calls.value.count < 5 { await Task.yield() }
+    for _ in 0..<20 where !Set(calls.value).isSuperset(of: ["models", "family", "requests", "inbox", "metadata"]) {
+      await Task.yield()
+    }
     #expect(Set(calls.value).isSuperset(of: ["models", "family", "requests", "inbox", "metadata"]))
     await store.skipInFlightEffects()
   }

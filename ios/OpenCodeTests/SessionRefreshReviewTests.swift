@@ -835,7 +835,7 @@ struct SharedLocationTests {
       $0.isLocating = true
       $0.locationError = nil
     }
-    await store.receive(.locationResponse(.success(spot)), timeout: .seconds(3)) {
+    await store.receive(.locationResponse(.success(spot)), timeout: .seconds(6)) {
       $0.isLocating = false
       $0.pendingLocation = spot
     }

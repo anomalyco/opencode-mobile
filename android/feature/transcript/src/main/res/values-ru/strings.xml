@@ -101,6 +101,12 @@
     <string name="transcript_attached_image_open_numbered_description">Открыть прикреплённое изображение %1$d из %2$d</string>
     <string name="transcript_attached_image">Прикреплённое изображение</string>
     <string name="transcript_tool_image_open_numbered_description">Открыть изображение инструмента %1$d из %2$d</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="one">Показать ещё %1$d изображение</item>
+        <item quantity="few">Показать ещё %1$d изображения</item>
+        <item quantity="many">Показать ещё %1$d изображений</item>
+        <item quantity="other">Показать ещё %1$d изображения</item>
+    </plurals>
     <string name="transcript_media_unavailable">Медиа недоступно</string>
     <string name="transcript_attached_file_description">Прикреплённый файл %1$s</string>
 
@@ -150,6 +156,84 @@
         <item quantity="few">Использовано %1$d инструмента</item>
         <item quantity="many">Использовано %1$d инструментов</item>
         <item quantity="other">Использовано %1$d инструмента</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Скрипт</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Вызван</string>
+    <string name="transcript_tool_view_script">Показать код</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d вызов</item>
+        <item quantity="few">%1$d вызова</item>
+        <item quantity="many">%1$d вызовов</item>
+        <item quantity="other">%1$d вызова</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Изменено</string>
+    <string name="transcript_activity_ran">Выполнено</string>
+    <string name="transcript_activity_used">Использовано</string>
+    <string name="transcript_activity_explored">Изучено</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d файл</item>
+        <item quantity="few">%1$d файла</item>
+        <item quantity="many">%1$d файлов</item>
+        <item quantity="other">%1$d файла</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d чтение</item>
+        <item quantity="few">%1$d чтения</item>
+        <item quantity="many">%1$d чтений</item>
+        <item quantity="other">%1$d чтения</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d поиск</item>
+        <item quantity="few">%1$d поиска</item>
+        <item quantity="many">%1$d поисков</item>
+        <item quantity="other">%1$d поиска</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d поиск в сети</item>
+        <item quantity="few">%1$d поиска в сети</item>
+        <item quantity="many">%1$d поисков в сети</item>
+        <item quantity="other">%1$d поиска в сети</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d страница</item>
+        <item quantity="few">%1$d страницы</item>
+        <item quantity="many">%1$d страниц</item>
+        <item quantity="other">%1$d страницы</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d навык</item>
+        <item quantity="few">%1$d навыка</item>
+        <item quantity="many">%1$d навыков</item>
+        <item quantity="other">%1$d навыка</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d команда</item>
+        <item quantity="few">%1$d команды</item>
+        <item quantity="many">%1$d команд</item>
+        <item quantity="other">%1$d команды</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d вызов модели</item>
+        <item quantity="few">%1$d вызова модели</item>
+        <item quantity="many">%1$d вызовов модели</item>
+        <item quantity="other">%1$d вызова модели</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d субагент</item>
+        <item quantity="few">%1$d субагента</item>
+        <item quantity="many">%1$d субагентов</item>
+        <item quantity="other">%1$d субагента</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d изменённый файл</item>
+        <item quantity="few">%1$d изменённых файла</item>
+        <item quantity="many">%1$d изменённых файлов</item>
+        <item quantity="other">%1$d изменённого файла</item>
     </plurals>
 
     <!-- Question rows -->

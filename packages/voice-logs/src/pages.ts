@@ -144,8 +144,9 @@ export function replayPage(owner: string, logJSON: string) {
 <script>
 const log = JSON.parse(document.getElementById("data").textContent)
 const PX = 60, $ = (id) => document.getElementById(id)
+const notes = Array.isArray(log.notes) ? log.notes : []
 const duration = Math.max(log.endedAt ? (Date.parse(log.endedAt) - Date.parse(log.startedAt)) / 1000 : 0,
-  ...log.spans.map((s) => s.end ?? s.start), ...log.notes.map((n) => n.t), 0.1)
+  ...log.spans.map((s) => s.end ?? s.start), ...notes.map((n) => n.t), 0.1)
 const fmt = (s) => { const t = Math.round(s); return t < 60 ? t + "s" : Math.floor(t / 60) + "m " + (t % 60) + "s" }
 $("title").textContent = log.title
 $("sub").textContent = new Date(log.startedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + " · " + fmt(duration) + (log.engine ? " · " + log.engine : "")
@@ -153,23 +154,35 @@ $("canvas").style.width = (duration * PX + 200) + "px"
 for (let s = 0; s <= duration + 3; s += 5) {
   const tick = document.createElement("div"); tick.className = "tick"; tick.style.left = s * PX + "px"; tick.textContent = s + "s"; $("ruler").append(tick)
 }
-const spans = log.spans.map((span) => {
+const trackEls = {
+  user: document.querySelector('.track[data-track="user"]'),
+  voice: document.querySelector('.track[data-track="voice"]'),
+  delegator: document.querySelector('.track[data-track="delegator"]'),
+  tool: document.querySelector('.track[data-track="tool"]'),
+}
+const spans = log.spans.flatMap((span) => {
+  const track = Object.hasOwn(trackEls, span.track) ? trackEls[span.track] : null
+  if (!track) return []
   const el = document.createElement("div"); el.className = "span" + (span.failed ? " failed" : "")
   const end = span.end ?? span.start
   el.style.left = span.start * PX + "px"; el.style.width = Math.max(4, (end - span.start) * PX) + "px"
   el.title = [span.label, span.detail].filter(Boolean).join("\\n")
   el.innerHTML = '<div class="ghost"></div><div class="fill"></div>'
-  el.querySelector(".fill").textContent = span.label
-  document.querySelector('.track[data-track="' + span.track + '"]').append(el)
-  return { span, end, fill: el.querySelector(".fill") }
+  const fill = el.querySelector(".fill")
+  fill.textContent = span.label
+  track.append(el)
+  return [{ span, end, fill }]
 })
-const markers = log.notes.filter((n) => n.kind === "marker" || (n.kind === "audio" && n.text.startsWith("⚠︎"))).map((n) => {
+const markers = notes.filter((n) => n.kind === "marker" || (n.kind === "audio" && n.text.startsWith("⚠︎"))).map((n) => {
   const el = document.createElement("div"); el.className = "marker"; el.style.left = n.t * PX + "px"; el.title = n.text; $("markers").append(el); return { n, el }
 })
 const names = { user: "You", voice: "Voice", delegator: "Delegator", tool: "Tool" }
 const events = [
-  ...log.spans.map((s) => ({ t: s.start, who: names[s.track], cls: s.track, text: [s.label, s.detail].filter(Boolean).join(" — "), block: false })),
-  ...log.notes.map((n) => ({ t: n.t, who: n.kind === "received" ? "→ Delegator" : n.kind === "injected" ? "→ Voice" : n.kind === "audio" ? "Audio" : "•",
+  ...log.spans.map((s) => {
+    const known = Object.hasOwn(names, s.track)
+    return { t: s.start, who: known ? names[s.track] : "Unknown", cls: known ? s.track : "marker", text: [s.label, s.detail].filter(Boolean).join(" — "), block: false }
+  }),
+  ...notes.map((n) => ({ t: n.t, who: n.kind === "received" ? "→ Delegator" : n.kind === "injected" ? "→ Voice" : n.kind === "audio" ? "Audio" : "•",
     cls: n.kind === "received" ? "delegator" : n.kind === "injected" ? "voice" : n.kind === "audio" ? (n.text.startsWith("⚠︎") ? "audio bad" : "audio") : "marker",
     text: n.text, block: n.kind === "received" || n.kind === "injected" })),
 ].sort((a, b) => a.t - b.t)
@@ -179,8 +192,10 @@ function renderEvents(t) {
   if (want < shown) { $("log").replaceChildren(); shown = 0 }
   for (; shown < want; shown++) {
     const e = events[shown], li = document.createElement("li")
-    li.innerHTML = '<time></time><span class="who ' + e.cls + '"></span>' + (e.block ? '<pre class="text ' + e.cls + '"></pre>' : '<span class="text"></span>')
-    li.querySelector("time").textContent = e.t.toFixed(1) + "s"; li.querySelector(".who").textContent = e.who; li.querySelector(".text").textContent = e.text
+    const when = document.createElement("time"); when.textContent = e.t.toFixed(1) + "s"
+    const who = document.createElement("span"); who.className = "who " + e.cls; who.textContent = e.who
+    const text = document.createElement(e.block ? "pre" : "span"); text.className = e.block ? "text " + e.cls : "text"; text.textContent = e.text
+    li.append(when, who, text)
     li.onclick = () => seek(e.t); $("log").append(li)
   }
 }

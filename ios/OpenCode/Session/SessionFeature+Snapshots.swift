@@ -21,7 +21,7 @@ extension SessionFeature {
     /// including the words on it as the reader left.
     var answerDrafts: [String: String] = [:]
     var hasLoadedRequests: Bool
-    var completedRequests: Set<String>
+    var completedRequests: CompletedRequestIDs
     /// The docked request the reader pinned (`selectedRequestID`).
     var selectedRequest: String?
     var queued: [OpenCodePendingInput]
@@ -50,7 +50,7 @@ extension SessionFeature {
       collapsedRequests = state.requestDock.collapsedRequestIDs
       answerDrafts = state.answerDraftsIncludingBar
       hasLoadedRequests = state.hasLoadedPendingRequests
-      completedRequests = state.completedRequestIDs
+      completedRequests = state.requestDock.completedRequestStorage
       selectedRequest = state.selectedRequestID
       queued = state.queuedInputs.filter { state.promptStates[$0.id]?.admission != .sent }
       let queuedIDs = Set(queued.map(\.id))
@@ -105,7 +105,7 @@ extension SessionFeature {
       state.requestDock.collapsedRequestIDs = collapsedRequests
       if !state.isAnsweringRequest { state.answerDrafts = answerDrafts }
       state.hasLoadedPendingRequests = hasLoadedRequests
-      state.completedRequestIDs = completedRequests
+      state.requestDock.completedRequestStorage = completedRequests
       // The pin comes back only while its request is still waiting.
       state.selectedRequestID = selectedRequest
       state.pruneRequests()

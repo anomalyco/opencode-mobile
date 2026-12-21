@@ -134,6 +134,9 @@ nonisolated struct VoiceCallLog: Codable, Equatable, Identifiable, Sendable {
     (#"((?:https?|wss?)://)[^/\s?#@"'`]+@"#, "$1<redacted>@"),
     (#"(/auth/connect/)[^/\s?#@"'`]+"#, "$1<redacted>"),
     (#"(?i)([?&](?:token|key|api_key|password)=)[^&\s#"'`]+"#, "$1<redacted>"),
+    (#"\bxai-[A-Za-z0-9_-]{8,}"#, "xai-<redacted>"),
+    (#"\bAIza[0-9A-Za-z_-]{20,}"#, "AIza<redacted>"),
+    (#"(?i)\b(password|passwd|token|secret|api[_-]?key|authorization)["']?\s*[=:]\s*["']?[^\s,;&"'`}\]]+"#, "$1=<redacted>"),
   ].compactMap { pattern, template in
     (try? NSRegularExpression(pattern: pattern)).map { ($0, template) }
   }
@@ -624,14 +627,16 @@ nonisolated final class VoiceCallLogRecorder: Sendable {
   func delete(_ id: UUID) {
     _ = finished.withLock { $0.removeValue(forKey: id) }
     guard let url = savedURL(id) else { return }
-    Self.removeFile(url)
+    liveQueue.async { Self.removeFile(url) }
   }
 
   /// Deletes every saved log by its file name, reading none of them.
   func deleteAll() {
     finished.withLock { $0.removeAll() }
     guard let directory else { return }
-    for file in savedFiles(in: directory) { Self.removeFile(file) }
+    liveQueue.async { [self] in
+      for file in savedFiles(in: directory) { Self.removeFile(file) }
+    }
   }
 }
 
@@ -649,7 +654,10 @@ nonisolated struct VoiceCallLogClient: Sendable {
   /// `list()`, read and decoded off the main actor.
   func savedLogs() async -> [VoiceCallLog] {
     guard let recorder else { return [] }
-    return await Task.detached(priority: .userInitiated) { recorder.list() }.value
+    return await Task.detached(priority: .userInitiated) {
+      recorder.waitForLiveWrites()
+      return recorder.list()
+    }.value
   }
 
   func finish(_ id: UUID) {

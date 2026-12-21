@@ -362,10 +362,11 @@ struct UserBubbleFoldTests {
     #expect(view.textLayoutManager != nil, "TextKit 2 stays active when no inline chips are present")
     #expect(elapsed < .milliseconds(500))
 
+    let trailingMention = hugeSingleLine + " @kit"
     let detectElapsed = clock.measure {
       #expect(AutocompleteTrigger.detect(in: hugeSingleLine) == nil)
       #expect(AutocompleteTrigger.detect(in: "/review @kit")?.query == "kit")
-      #expect(AutocompleteTrigger.detect(in: hugeSingleLine + " @kit")?.query == "kit")
+      #expect(AutocompleteTrigger.detect(in: trailingMention)?.query == "kit")
     }
     #expect(detectElapsed < .milliseconds(50))
     #expect(PastedText.normalizeLineEndings("a\r\nb\rc\n") == "a\nb\nc\n")

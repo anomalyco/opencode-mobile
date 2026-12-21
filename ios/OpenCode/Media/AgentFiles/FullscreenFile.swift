@@ -41,18 +41,29 @@ nonisolated struct ViewerFile: Equatable, Sendable {
   }
 
   /// The reducer consumes ordered transfer events; cancellation stops the transfer.
-  func phases(server: OpenCodeServer, confirmedSize: Int64?, export: Bool = false, allowStreaming: Bool = true) -> AsyncStream<Phase> {
+  func phases(
+    server: OpenCodeServer,
+    confirmedSize: Int64?,
+    export: Bool = false,
+    allowStreaming: Bool = true,
+    confirmationBytes: Int64 = AgentFileLoader.confirmationBytes
+  ) -> AsyncStream<Phase> {
     AsyncStream { continuation in
       let work = Task {
         defer { continuation.finish() }
         do {
           if export {
-            let url = try await download(server: server) { received, expected in
+            let url = try await download(server: server, maxBytes: nil) { received, expected in
               continuation.yield(.downloading(received: received, expected: expected))
             }
             continuation.yield(.ready(.quickLook(url), localURL: url))
           } else {
-            try await open(server: server, confirmedSize: confirmedSize, allowStreaming: allowStreaming) { continuation.yield($0) }
+            try await open(
+              server: server,
+              confirmedSize: confirmedSize,
+              allowStreaming: allowStreaming,
+              confirmationBytes: confirmationBytes
+            ) { continuation.yield($0) }
           }
         } catch {
           if !Task.isCancelled {
@@ -148,7 +159,13 @@ nonisolated struct ViewerFile: Equatable, Sendable {
     }
   }
 
-  private func open(server: OpenCodeServer, confirmedSize: Int64?, allowStreaming: Bool = true, update: @escaping @Sendable (Phase) -> Void) async throws {
+  private func open(
+    server: OpenCodeServer,
+    confirmedSize: Int64?,
+    allowStreaming: Bool = true,
+    confirmationBytes: Int64 = AgentFileLoader.confirmationBytes,
+    update: @escaping @Sendable (Phase) -> Void
+  ) async throws {
     @Dependency(\.openCodeClient) var client
     var (activeFile, request) = try await resolveRequest(server: server, client: client) { update(.resolved($0)) }
     // A file opened again shows its copy at once (no probe or download wait),
@@ -160,12 +177,17 @@ nonisolated struct ViewerFile: Equatable, Sendable {
       try Task.checkCancellation()
       update(.ready(cached, localURL: copy))
       let before = Self.modified(copy)
+      let cachedSize = Int64((try? copy.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
       let url: URL
       do {
-        url = try await activeFile.download(server: server) { _, _ in }
+        url = try await activeFile.download(server: server, maxBytes: max(cachedSize, confirmationBytes)) { _, _ in }
       } catch AgentFileError.notFound {
         try Task.checkCancellation()
         update(.failed(.notFound))
+        return
+      } catch let AgentFileError.exceededLimit(bytes) {
+        try Task.checkCancellation()
+        update(.confirmLarge(size: bytes))
         return
       } catch {
         try Task.checkCancellation()
@@ -181,7 +203,7 @@ nonisolated struct ViewerFile: Equatable, Sendable {
     }
     let expectedSize: Int64?
     if let confirmedSize {
-      expectedSize = confirmedSize
+      expectedSize = confirmedSize > 0 ? confirmedSize : nil
     } else {
       let probed = try await activeFile.probeWithFallback(request: request, server: server, client: client) { update(.resolved($0)) }
       activeFile = probed.file
@@ -200,15 +222,22 @@ nonisolated struct ViewerFile: Equatable, Sendable {
       }
       let size = [reference.movieBlob?.byteCount, probe.size].compactMap { $0 }.filter { $0 >= 0 }.max()
       if reference.movieBlob != nil && size == nil { throw AgentFileError.unreadable }
-      if let size, size > AgentFileLoader.confirmationBytes {
+      if let size, size > confirmationBytes {
         update(.confirmLarge(size: size))
         return
       }
       expectedSize = size
     }
     update(.downloading(received: 0, expected: expectedSize))
-    let url = try await activeFile.download(server: server) { received, expected in
-      update(.downloading(received: received, expected: expected ?? expectedSize))
+    let url: URL
+    do {
+      url = try await activeFile.download(server: server, maxBytes: confirmedSize == nil ? confirmationBytes : nil) { received, expected in
+        update(.downloading(received: received, expected: expected ?? expectedSize))
+      }
+    } catch let AgentFileError.exceededLimit(bytes) {
+      try Task.checkCancellation()
+      update(.confirmLarge(size: bytes))
+      return
     }
     try Task.checkCancellation()
     if reference.kind == .text, AgentTextDocument.markdownExtensions.contains(AttachmentFileType.fileExtension(reference.name)) {
@@ -281,10 +310,14 @@ nonisolated struct ViewerFile: Equatable, Sendable {
     try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
   }
 
-  func download(server: OpenCodeServer, progress: @escaping @Sendable (Int64, Int64?) -> Void) async throws -> URL {
+  func download(
+    server: OpenCodeServer,
+    maxBytes: Int64? = AgentFileLoader.confirmationBytes,
+    progress: @escaping @Sendable (Int64, Int64?) -> Void
+  ) async throws -> URL {
     guard let (request, key) = original(server: server) else { throw AgentFileError.unreadable }
     let url = AgentFileLoader.cacheURL(server: server, absolutePath: key, name: reference.name)
-    return try await AgentFileLoader.download(request, to: url, server: server, progress: progress)
+    return try await AgentFileLoader.download(request, to: url, server: server, maxBytes: maxBytes, progress: progress)
   }
 
   nonisolated enum Content: Equatable, Sendable {
@@ -302,7 +335,7 @@ nonisolated struct ViewerFile: Equatable, Sendable {
     case preparingPreview(AgentTextDocument)
     case resolved(AgentFileReference.Target)
     case downloading(received: Int64, expected: Int64?)
-    case confirmLarge(size: Int64)
+    case confirmLarge(size: Int64?)
     /// `localURL` is the downloaded copy, for Share; nil while streaming.
     case ready(Content, localURL: URL?)
     case failed(AgentFileError)

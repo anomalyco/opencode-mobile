@@ -481,10 +481,12 @@ struct VoiceLatencyBudgetTests {
       $0.voiceWork.recentMessages = { _, _, _ in await Self.hang(); return ["never"] }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
+    var updated = false
     let took = await elapsed {
       await store.send(.targetChanged)
-      for _ in 0..<200 where updates.value.isEmpty { try? await Task.sleep(for: .milliseconds(10)) }
+      updated = await eventually(timeout: .seconds(2), wallClock: true) { !updates.value.isEmpty }
     }
+    #expect(updated, "Expected updateInstructions to fire before timeout")
     #expect(updates.value.count == 1)
     #expect(took < .seconds(1.5), "Took \(took): context waits at most \(VoiceFeature.contextDeadline)")
     await store.skipInFlightEffects(strict: false)

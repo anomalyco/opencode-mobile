@@ -116,19 +116,34 @@ nonisolated enum ShareComposition {
     items.append(trimmed)
   }
 
+  /// Alternate X hosts folded into `x.com` (mirrors `LinkPreview.swift`, which
+  /// `OpenCodeShare` does not compile).
+  private static let xHosts: Set<String> = [
+    "twitter.com", "www.twitter.com", "mobile.twitter.com", "www.x.com", "mobile.x.com",
+  ]
+
   /// Tracking query parameters ignored when deduplicating shared URLs (mirrors
   /// `LinkPreview.swift`, which `OpenCodeShare` does not compile). `utm_*`
-  /// parameters are matched by prefix.
+  /// parameters are matched by prefix, and `s`/`t` are stripped on `x.com`.
   private static let trackingParameters: Set<String> = [
     "fbclid", "gclid", "dclid", "igshid", "mc_cid", "mc_eid", "ref_src", "ref_url", "si",
   ]
 
-  private static func isTrackingParameter(_ name: String) -> Bool {
+  private static func isTrackingParameter(_ name: String, host: String) -> Bool {
     let lower = name.lowercased()
-    return lower.hasPrefix("utm_") || trackingParameters.contains(lower)
+    if lower.hasPrefix("utm_") || trackingParameters.contains(lower) { return true }
+    // X's share links add `s` (the platform) and `t` (a per-share tracker).
+    return host == "x.com" && (lower == "s" || lower == "t")
   }
 
-  private static func canonicalWebURL(_ text: String) -> (key: String, trackingCount: Int)? {
+  /// Canonical key and stripped tracking-parameter count for `http`/`https`
+  /// share deduplication. Mirrors `LinkPreviewPolicy.normalized` for scheme/host
+  /// lowercasing, trailing host dots, X host folding, tracking params (including
+  /// `s`/`t` on `x.com`), and trailing path slashes; intentionally keeps
+  /// fragments so distinct sections stay separate when shared (pinned by
+  /// `ShareComposerTests`), strips default ports 80/443, maps empty paths to
+  /// `/`, and sorts remaining query items.
+  static func canonicalWebURL(_ text: String) -> (key: String, trackingCount: Int)? {
     guard text.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
           let url = URL(string: text),
           var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
@@ -139,6 +154,7 @@ nonisolated enum ShareComposition {
     else { return nil }
     if host.hasSuffix(".") { host.removeLast() }
     guard !host.isEmpty else { return nil }
+    if xHosts.contains(host) { host = "x.com" }
     components.scheme = scheme
     components.host = host
     if (scheme == "http" && components.port == 80) || (scheme == "https" && components.port == 443) {
@@ -152,7 +168,7 @@ nonisolated enum ShareComposition {
     var trackingCount = 0
     if let queryItems = components.queryItems {
       let kept = queryItems.filter { item in
-        if isTrackingParameter(item.name) {
+        if isTrackingParameter(item.name, host: host) {
           trackingCount += 1
           return false
         }
