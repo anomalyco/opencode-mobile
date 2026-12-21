@@ -146,6 +146,7 @@ struct VoiceProviderFailureCard: View {
     let _ = VoiceProviderTunables.register()
     let badge = VoiceProviderTunables.failureBadge.value
     let offset = VoiceProviderTunables.failureBadgeOffset.value
+    let corner = VoiceProviderTunables.failureCorner.value
     VStack(alignment: .leading, spacing: 14) {
       HStack(alignment: .top, spacing: 12) {
         tile
@@ -180,7 +181,11 @@ struct VoiceProviderFailureCard: View {
     }
     .padding(14)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .openCodeGlass(in: .rect(cornerRadius: VoiceProviderTunables.failureCorner.value))
+    .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: corner, style: .continuous))
+    .overlay {
+      RoundedRectangle(cornerRadius: corner, style: .continuous)
+        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+    }
     .accessibilityElement(children: .contain)
   }
 }

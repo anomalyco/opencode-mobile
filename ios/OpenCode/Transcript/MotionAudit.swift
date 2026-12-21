@@ -540,10 +540,10 @@ nonisolated enum MotionAuditDetector {
         }
       }
 
-      // Rows arriving and leaving.
-      let before = Set(previous.rows.map(\.id))
+      // Rows arriving and leaving (first match wins on duplicate IDs, matching `MotionFrame.row(_:)`).
+      let previousRows = Dictionary(previous.rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
       let after = Set(ids)
-      for row in frame.rows where !before.contains(row.id) {
+      for row in frame.rows where previousRows[row.id] == nil {
         guard let inserted = insertedAt[row.id], frame.wall - inserted.wall < windowMs, !shownAtOpen.contains(row.id) else { continue }
         insertedAt[row.id] = nil
         // Entering from under the composer, or already fading in, is a transition.
@@ -559,7 +559,7 @@ nonisolated enum MotionAuditDetector {
         guard let removed = removedAt[row.id], frame.wall - removed.wall < windowMs else { continue }
         removedAt[row.id] = nil
         guard seen(row), row.alpha > 0.95, !row.animated, !userMoving, row.h > 4 else { continue }
-        if frame.rows.contains(where: { !before.contains($0.id) && abs($0.y - row.y) <= 1.5 && abs($0.h - row.h) <= 1.5 }) { continue }
+        if frame.rows.contains(where: { previousRows[$0.id] == nil && abs($0.y - row.y) <= 1.5 && abs($0.h - row.h) <= 1.5 }) { continue }
         add(.popOut, [row.id], String(format: "%@ at y %.0f, h %.0f gone in one frame (phase %@)", row.kind, row.y, row.h, frame.phase), magnitudePt: row.h)
       }
 
@@ -652,7 +652,7 @@ nonisolated enum MotionAuditDetector {
       var riders: [String] = []
       for row in frame.rows {
         // Moving on screen: a row drawn off screen last frame wasn't seen there.
-        guard let old = previous.row(row.id), seen(row), seen(old) else { continue }
+        guard let old = previousRows[row.id], seen(row), seen(old) else { continue }
         let step = row.y - old.y
         let grew = row.h - old.h
         if userMoving || row.animated || old.animated { continue }
@@ -728,7 +728,7 @@ nonisolated enum MotionAuditDetector {
       }
       // Growing rows' soft edges: every pixel only ever brightens.
       for row in frame.rows {
-        guard let old = previous.row(row.id), seen(row), seen(old) else { continue }
+        guard let old = previousRows[row.id], seen(row), seen(old) else { continue }
         let fadeBefore = previous.growthFades[row.id] ?? 0, fadeAfter = frame.growthFades[row.id] ?? 0
         guard fadeBefore > 0 || fadeAfter > 0 else { continue }
         let grew = row.h - old.h
@@ -751,7 +751,7 @@ nonisolated enum MotionAuditDetector {
       // A row shrinking with nothing below it, or growing only below the
       // visible viewport with nothing moving on screen, moves nothing the reader sees.
       for (row, grew) in resized {
-        let oldBottom = previous.row(row.id)?.bottom ?? row.bottom
+        let oldBottom = previousRows[row.id]?.bottom ?? row.bottom
         let visibleEdgeMoved = oldBottom < bottom - 2 || row.bottom < bottom - 2
         if (grew > 0 && visibleEdgeMoved) || snapped.contains(where: { $0.0.y > row.y }) {
           add(.heightSnap, [row.id], String(format: "%@ %+.1f pt in one frame to %.0f (phase %@)", row.kind, grew, row.h, frame.phase), magnitudePt: abs(grew))

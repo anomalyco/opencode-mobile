@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Prelomi vrstice</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Ne bo več spraševal za</string>
     <string name="composer_request_always_allow">Dovoli vedno</string>
 
     <!-- Queued messages -->
@@ -84,7 +83,6 @@
     <string name="composer_request_summary_hide_action">Skrij podrobnosti</string>
     <string name="composer_request_summary_show_command_action">Pokaži celoten ukaz</string>
     <string name="composer_request_summary_show_details_action">Pokaži vse podrobnosti</string>
-    <string name="composer_request_show_scope_action">Pokaži, za kaj ne bo več spraševal</string>
     <string name="composer_request_allow_once">Dovolite enkrat</string>
     <string name="composer_request_sending_description">Pošiljanje</string>
 

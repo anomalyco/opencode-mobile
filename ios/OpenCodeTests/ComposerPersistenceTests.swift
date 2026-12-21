@@ -63,6 +63,7 @@ struct ComposerPersistenceTests {
         $0.dictation.prepare = {}
       }
       $0.sessionNotifications.callbackURL = { _ in nil }
+      $0.openCodeClient.holdBackgroundWorkReads()
       $0.openCodeClient.waitForIdle = OpenCodeClient.idleNotUnderTest
       configure(&$0)
     }
@@ -220,12 +221,7 @@ struct ComposerPersistenceTests {
     )
     relaunchedState.models = [claudeModel]
 
-    let secondStore = TestStore(initialState: relaunchedState) {
-      SessionFeature()
-    } withDependencies: {
-      $0.composerPersistence = secondLaunchPersistence
-      $0.promptOutbox = PromptOutbox()
-      $0.undeliveredPrompts = UndeliveredPrompts()
+    let secondStore = relaunchStore(state: relaunchedState, persistence: secondLaunchPersistence) {
       $0.dictation.prepare = {}
     }
 
@@ -246,7 +242,7 @@ struct ComposerPersistenceTests {
       ]
       $0.pendingLocation = sharedLocation
     }
-    await secondStore.finish()
+    await secondStore.skipInFlightEffects()
   }
 
   @Test
@@ -475,7 +471,7 @@ struct ComposerPersistenceTests {
     await firstStore.receive(.promptAdmitted(sessionID: session.id, messageID: firstID, requestEpoch: 1)) {
       $0.promptStates[firstID]?.admission = .admitted
     }
-    await firstStore.finish()
+    await firstStore.skipInFlightEffects()
     try frozenSnapshotData.write(to: stateFileURL, options: .atomic)
 
     // Relaunch with fresh in-memory outbox, reading persisted state from disk.
@@ -507,7 +503,7 @@ struct ComposerPersistenceTests {
     await secondStore.receive(.promptAdmitted(sessionID: session.id, messageID: firstID, requestEpoch: 1)) {
       $0.promptStates[firstID]?.admission = .admitted
     }
-    await secondStore.finish()
+    await secondStore.skipInFlightEffects()
 
     #expect(relaunchedPosts.value.count == 1)
     #expect(relaunchedPosts.value.first?.id == firstID, "Resumed send reuses the exact client-made messageID")
@@ -569,7 +565,7 @@ struct ComposerPersistenceTests {
     await store.receive(.promptAdmitted(sessionID: session.id, messageID: firstID, requestEpoch: 1)) {
       $0.promptStates[firstID]?.admission = .admitted
     }
-    await store.finish()
+    await store.skipInFlightEffects()
 
     #expect(sendPromptCalls.value == 0, "Reconciliation sees the message on the server and never posts a duplicate")
     #expect(relaunchedPersistence.loadOutbox(server.persistenceID, session.id).isEmpty)
@@ -680,7 +676,7 @@ struct ComposerPersistenceTests {
     _ = firstOutbox.withdraw(secondID)
     secondGate.continuation.yield()
     secondGate.continuation.finish()
-    await firstStore.finish()
+    await firstStore.skipInFlightEffects()
     try frozenSnapshotData.write(to: stateFileURL, options: .atomic)
 
     // Relaunch with fresh dependencies reading from disk.
@@ -747,7 +743,7 @@ struct ComposerPersistenceTests {
     }
     await secondStore.receive(.pendingInputsRequested(sessionID: session.id))
     await secondStore.receive(.pendingInputsResponse(sessionID: session.id, []))
-    await secondStore.finish()
+    await secondStore.skipInFlightEffects()
 
     #expect(relaunchedSent.value == [secondID, firstID])
     #expect(secondPersistence.loadOutbox(server.persistenceID, session.id).isEmpty)
@@ -1108,7 +1104,7 @@ struct ComposerPersistenceTests {
     await secondStore.receive(.promptAdmitted(sessionID: createdSession.id, messageID: firstID, requestEpoch: 1)) {
       $0.promptStates[firstID]?.admission = .admitted
     }
-    await secondStore.finish()
+    await secondStore.skipInFlightEffects()
 
     #expect(createSessionCalls.value == 0, "Resumed send uses the already-created session without calling createSession again")
     #expect(postedSessions.value == [createdSession.id])

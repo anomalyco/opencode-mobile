@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Prikaži pregled</string>
     <string name="media_file_show_source_description">Prikaži izvor</string>
+    <string name="media_file_markdown_too_large">Prikazuje se izvor – ova je datoteka prevelika ili presložena za pregled</string>
     <string name="media_file_unwrap_lines_description">Ne prelamaj retke</string>
     <string name="media_file_wrap_lines_description">Prelomi retke</string>
     <string name="media_file_start_pip_description">Pokreni sliku u slici</string>

@@ -202,6 +202,8 @@ nonisolated struct LinkPreviewBitmap: Equatable, Sendable {
 
   var image: UIImage { decoded.image { LinkPreviewArtwork.decode(data, pixels: 960).map(UIImage.init(cgImage:)) } }
 
+  func purgeDecoded() { decoded.clear() }
+
   static func == (lhs: Self, rhs: Self) -> Bool { lhs.data == rhs.data }
 
   private final class Decoded: Sendable {
@@ -215,6 +217,8 @@ nonisolated struct LinkPreviewBitmap: Equatable, Sendable {
         return image
       }
     }
+
+    func clear() { value.withLock { $0 = nil } }
   }
 }
 

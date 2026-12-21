@@ -24,6 +24,24 @@ struct MainThreadStackBudgetTests {
   /// observation must leave generous headroom.
   static let debugStoreSendBudget = 512 * 1024
   static let debugTranscriptMeasureBudget = 512 * 1024
+  static let actionSizeBudget = 1024
+
+  @Test func rootFeatureActionsStayCompactAndDoNotEmbedFullState() {
+    #expect(MemoryLayout<SessionFeature.Action>.size <= Self.actionSizeBudget)
+    #expect(MemoryLayout<HomeFeature.Action>.size <= Self.actionSizeBudget)
+    #expect(MemoryLayout<AppFeature.Action>.size <= Self.actionSizeBudget)
+    #expect(MemoryLayout<VoiceFeature.Action>.size <= Self.actionSizeBudget)
+    #expect(MemoryLayout<AppFeature.State>.size < MemoryLayout<HomeFeature.State>.size * 2)
+
+    let first = HeapBox([1, 2, 3])
+    let same = first
+    let equal = HeapBox([1, 2, 3])
+    let different = HeapBox([1, 2, 4])
+    #expect(first == same)
+    #expect(first == equal)
+    #expect(first != different)
+    #expect(first.value == [1, 2, 3])
+  }
 
   @Test func windowAppStoreSendCaretChangedAndReturnedToAppFitDeviceStackBudget() throws {
     let awayStart = Date(timeIntervalSince1970: 50_000)
@@ -122,6 +140,7 @@ struct MainThreadStackBudgetTests {
       window.rootViewController = nil
       window.isHidden = true
       window.windowScene = nil
+      RunLoop.main.run(until: Date().addingTimeInterval(0.005))
     }
 
     let caretClosedBytes = StackHighWater.measure {

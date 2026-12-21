@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Åbn fotoet i fuld skærm</string>
     <string name="session_attachment_image_description">Vedhæftet billede %1$d</string>
     <string name="session_attachment_video_description">Vedhæftet video %1$d</string>
+    <string name="session_attachment_video_file_description">Vedhæftet video %1$s</string>
+    <string name="session_attachment_open_video_label">Afspil videoen i fuld skærm</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Dit eget svar</string>
     <string name="session_answer_own_type_label">Skriv eller diktér dit eget svar</string>
@@ -138,6 +140,7 @@
     <string name="session_message_placeholder">Besked</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Tilbage til hovedsessionen</string>
+    <string name="session_subagent_main_session">Hovedsession</string>
     <string name="session_header_open_from_catch_up_label">Åbn sessionen, og afslut gennemgang</string>
     <string name="session_header_show_details_label">Vis sessionsdetaljer</string>
     <string name="session_header_idle_description">Inaktiv</string>
@@ -166,9 +169,8 @@
     <string name="session_shell_load_earlier">Indlæs tidligere</string>
     <string name="session_shell_output_unavailable_title">Output er ikke tilgængeligt</string>
     <string name="session_shell_output_unavailable_message">Serveren har ikke længere denne shells output.</string>
-    <string name="session_shell_no_output_yet_title">Intet output endnu</string>
     <string name="session_shell_no_output_title">Intet output</string>
-    <string name="session_shell_no_output_yet_message">Output vises her, efterhånden som kommandoen skriver det.</string>
+    <string name="session_shell_waiting_for_output">Venter på output…</string>
     <string name="session_shell_status_stopping">Stopper…</string>
     <string name="session_shell_status_unavailable">Ikke tilgængelig</string>
     <string name="session_shell_status_interrupted">Afbrudt</string>
@@ -305,6 +307,9 @@
     <string name="session_starter_project_purpose">Hvad gør dette projekt?</string>
     <string name="session_starter_code_tour">Giv mig en hurtig gennemgang af koden</string>
     <string name="session_starter_recent_changes">Hvad er ændret her for nylig?</string>
+    <string name="session_starter_get_set_up">Hjælp mig med at sætte OpenCode op</string>
+    <string name="session_starter_what_can_you_do">Hvad kan du hjælpe mig med?</string>
+    <string name="session_starter_organize_plan">Hjælp mig med at organisere en liste eller plan</string>
 
     <!-- Shell output -->
     <string name="session_shell_refresh_failed">Kunne ikke opdatere output</string>

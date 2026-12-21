@@ -113,39 +113,39 @@ nonisolated enum Motion {
 }
 
 extension TunableSpring {
-  /// Returns the spring animation, or `Motion.reduced` when `reduceMotion`
-  /// is true, optionally delayed by `delay` seconds.
+  /// Returns the spring animation, or `Motion.reduced` (no delay) when
+  /// `reduceMotion` is true; otherwise optionally delayed by `delay` seconds.
   nonisolated func animation(reduceMotion: Bool, delay: Double = 0) -> Animation {
     let base = reduceMotion ? Motion.reduced.curve().animation : animation
-    return delay > 0 ? base.delay(delay) : base
+    return delay > 0 && !reduceMotion ? base.delay(delay) : base
   }
 
-  /// Returns the spring animation, or `Motion.reduced` when `reduceMotion`
-  /// is true, delayed by `delay.value` seconds.
+  /// Returns the spring animation, or `Motion.reduced` (no delay) when
+  /// `reduceMotion` is true; otherwise delayed by `delay.value` seconds.
   nonisolated func animation(reduceMotion: Bool, delay: Tunable<Double>) -> Animation {
     animation(reduceMotion: reduceMotion, delay: delay.value)
   }
 }
 
 extension Tunable where Value == Double {
-  /// `.easeOut(duration: value)` (or `Motion.reduced` when `reduceMotion` is true).
+  /// `.easeOut(duration: value)` (or `Motion.reduced`, no delay, when `reduceMotion` is true).
   nonisolated func easeOut(delay: Double = 0, reduceMotion: Bool = false) -> Animation {
     let base: Animation = reduceMotion ? Motion.reduced.curve().animation : .easeOut(duration: value)
-    return delay > 0 ? base.delay(delay) : base
+    return delay > 0 && !reduceMotion ? base.delay(delay) : base
   }
 
-  /// `.easeOut(duration: value)` delayed by `delay.value`.
+  /// `.easeOut(duration: value)` delayed by `delay.value` (no delay under Reduce Motion).
   nonisolated func easeOut(delay: Tunable<Double>, reduceMotion: Bool = false) -> Animation {
     easeOut(delay: delay.value, reduceMotion: reduceMotion)
   }
 
-  /// `.easeInOut(duration: value)` (or `Motion.reduced` when `reduceMotion` is true).
+  /// `.easeInOut(duration: value)` (or `Motion.reduced`, no delay, when `reduceMotion` is true).
   nonisolated func easeInOut(delay: Double = 0, reduceMotion: Bool = false) -> Animation {
     let base: Animation = reduceMotion ? Motion.reduced.curve().animation : .easeInOut(duration: value)
-    return delay > 0 ? base.delay(delay) : base
+    return delay > 0 && !reduceMotion ? base.delay(delay) : base
   }
 
-  /// `.easeInOut(duration: value)` delayed by `delay.value`.
+  /// `.easeInOut(duration: value)` delayed by `delay.value` (no delay under Reduce Motion).
   nonisolated func easeInOut(delay: Tunable<Double>, reduceMotion: Bool = false) -> Animation {
     easeInOut(delay: delay.value, reduceMotion: reduceMotion)
   }

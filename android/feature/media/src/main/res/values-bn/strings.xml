@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">পূর্বরূপ দেখান</string>
     <string name="media_file_show_source_description">সোর্স দেখান</string>
+    <string name="media_file_markdown_too_large">সোর্স দেখানো হচ্ছে—এই ফাইলটি পূর্বরূপ দেখানোর জন্য খুব বড় বা জটিল</string>
     <string name="media_file_unwrap_lines_description">লাইন মোড়াবেন না</string>
     <string name="media_file_wrap_lines_description">লাইন মোড়ান</string>
     <string name="media_file_start_pip_description">পিকচার ইন পিকচার চালু করুন</string>

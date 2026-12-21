@@ -29,6 +29,9 @@ nonisolated struct ShareCredentialStore: Sendable {
   var load: @Sendable () -> ShareCredentials?
   var save: @Sendable (ShareCredentials) -> Void
   var remove: @Sendable () -> Void
+  /// True when the raw stored item for `serverID` is still on v1 and should be
+  /// rewritten as v2 from `ShareCredentials.publish` on the app's serial queue.
+  var needsMigration: @Sendable (_ serverID: String) -> Bool = { _ in false }
 
   /// The App Group ID doubles as a keychain access group on iOS, so the app
   /// and the share extension both reach this one item and nothing else does.
@@ -42,11 +45,10 @@ nonisolated struct ShareCredentialStore: Sendable {
     backed(by: .inMemory())
   }
 
-  private static func backed(by store: KeychainStorage) -> Self {
+  static func backed(by store: KeychainStorage) -> Self {
     Self(
       load: {
-        guard let data = store.data(for: "server"),
-              var credentials = try? JSONDecoder().decode(ShareCredentials.self, from: data) else { return nil }
+        guard var credentials = decodeRaw(from: store) else { return nil }
         if credentials.version == 1 {
           credentials.callbackURL = nil
           credentials.version = ShareCredentials.currentVersion
@@ -57,7 +59,16 @@ nonisolated struct ShareCredentialStore: Sendable {
         guard let data = try? JSONEncoder().encode(credentials) else { return }
         store.set(data, for: "server")
       },
-      remove: { store.remove("server") }
+      remove: { store.remove("server") },
+      needsMigration: { serverID in
+        guard let credentials = decodeRaw(from: store) else { return false }
+        return credentials.version == 1 && credentials.serverID == serverID
+      }
     )
+  }
+
+  private static func decodeRaw(from store: KeychainStorage) -> ShareCredentials? {
+    guard let data = store.data(for: "server") else { return nil }
+    return try? JSONDecoder().decode(ShareCredentials.self, from: data)
   }
 }

@@ -114,6 +114,7 @@
     <!-- OpenCodeServerFriendlyName.kt: an unnamed server -->
     <string name="server_friendly_name_fallback">Strežnik</string>
     <string name="server_friendly_name_numbered">Strežnik %1$s</string>
+    <string name="server_friendly_name_opentunnel">Strežnik OpenCode</string>
 
     <!-- OpenCodeClientOperations.kt -->
     <string name="server_error_prompt_unconfirmed">Povezava se je prekinila po pošiljanju sporočila, zato je morda prispelo.</string>
@@ -124,8 +125,8 @@
     <string name="server_error_load_server_details">Podrobnosti strežnika ni bilo mogoče naložiti</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Ta koda za seznanjanje je potekla ali je že uporabljena. Znova zaženite `opencode pair --remote`.</string>
-    <string name="server_error_pairing_unsupported">Ta strežnik ne podpira povezav za seznanjanje. Posodobite OpenCode v računalniku ali ročno vnesite strežnik.</string>
+    <string name="server_error_pairing_expired">Ta koda za seznanjanje je potekla ali je bila že uporabljena. Pridobite novo kodo v razdelku Nastavitve › Seznanjanje v OpenCode Desktop ali zaženite `opencode pair --remote`.</string>
+    <string name="server_error_pairing_unsupported">Seznanjanje ni uspelo, ker ta strežnik ne podpira povezav za seznanjanje. Posodobite OpenCode Desktop ali CLI na računalniku ali pa strežnik vnesite ročno.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Vnesite veljaven URL strežnika HTTP ali HTTPS.</string>
@@ -179,6 +180,8 @@
     <string name="server_file_size_gigabytes">%1$s GB</string>
     <string name="server_file_size_terabytes">%1$s TB</string>
     <string name="server_autocomplete_folder_project">Projekt</string>
+    <!-- The name shown for a project that is a person's home folder, instead of their user name. -->
+    <string name="server_project_home">Domov</string>
 
     <!-- Payloads.kt -->
     <string name="server_transcript_file_fallback">Datoteka</string>

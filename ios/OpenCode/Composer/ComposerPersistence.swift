@@ -6,6 +6,9 @@ import Synchronization
 @DependencyClient
 nonisolated struct ComposerPersistence: Sendable {
   var identity: String = ""
+  /// Reads and decodes persisted composer state off the main thread before the
+  /// first session switch (`OpenCodeApp.init`).
+  var prefetch: @Sendable () -> Void = {}
   var loadDraft: @Sendable (_ serverID: String, _ sessionID: String?) -> RestoredComposerDraft? = { _, _ in nil }
   var scheduleDraft: @Sendable (
     _ serverID: String,
@@ -84,7 +87,7 @@ nonisolated extension ComposerPersistence: DependencyKey, TestDependencyKey {
   static let defaultDirectory: URL = URL.applicationSupportDirectory
     .appending(component: "OpenCode", directoryHint: .isDirectory)
 
-  static var liveValue: Self {
+  static let liveValue: Self = {
 #if DEBUG || PERF
     let env = ProcessInfo.processInfo.environment
     if env["OPENCODE_LAB_SERVER_URL"] != nil, env["OPENCODE_LAB_PERSIST_COMPOSER"] != "1" { return inMemory() }
@@ -94,7 +97,7 @@ nonisolated extension ComposerPersistence: DependencyKey, TestDependencyKey {
     }
 #endif
     return make(storage: .live(defaultDirectory))
-  }
+  }()
 
   static var testValue: Self {
 #if DEBUG || PERF
@@ -119,6 +122,7 @@ nonisolated extension ComposerPersistence: DependencyKey, TestDependencyKey {
     let writer = ComposerPersistenceWriter(storage: storage, debounce: debounce, now: now)
     return Self(
       identity: storage.identity,
+      prefetch: { writer.prefetch() },
       loadDraft: { serverID, sessionID in
         writer.loadDraft(serverID: serverID, sessionID: sessionID)
       },
@@ -279,6 +283,12 @@ private nonisolated final class ComposerPersistenceWriter: Sendable {
     self.storage = storage
     self.debounce = debounce
     self.now = now
+  }
+
+  func prefetch() {
+    Task.detached(priority: .userInitiated) { [self] in
+      state.withLock { _ = ensureLoaded(&$0) }
+    }
   }
 
   func loadDraft(serverID: String, sessionID: String?) -> RestoredComposerDraft? {

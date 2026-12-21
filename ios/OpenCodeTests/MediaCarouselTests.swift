@@ -24,8 +24,13 @@ struct MediaCarouselTests {
       @Shared(.experimental(.mediaCarousel)) var enabled
       #expect(enabled == false)
       $enabled.withLock { $0 = true }
+      #if APP_STORE
+      #expect(ExperimentalFeatures.liveValue(.mediaCarousel) == false)
+      #expect(ExperimentalFeature.mediaCarousel.isActive(enabled) == false)
+      #else
       #expect(ExperimentalFeatures.liveValue(.mediaCarousel) == true)
       #expect(ExperimentalFeature.mediaCarousel.isActive(enabled) == true)
+      #endif
       #expect(defaults.bool(forKey: "experimental-media-carousel") == true)
     }
     #expect(ExperimentalFeatures.testValue(.mediaCarousel) == false)

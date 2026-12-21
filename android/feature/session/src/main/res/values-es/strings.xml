@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Abrir la foto a pantalla completa</string>
     <string name="session_attachment_image_description">Imagen adjunta %1$d</string>
     <string name="session_attachment_video_description">Vídeo adjunto %1$d</string>
+    <string name="session_attachment_video_file_description">Vídeo adjunto %1$s</string>
+    <string name="session_attachment_open_video_label">Reproducir el vídeo a pantalla completa</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Tu propia respuesta</string>
     <string name="session_answer_own_type_label">Escribe o dicta tu propia respuesta</string>
@@ -140,6 +142,7 @@
     <string name="session_message_placeholder">Mensaje</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Volver a la sesión principal</string>
+    <string name="session_subagent_main_session">Sesión principal</string>
     <string name="session_header_open_from_catch_up_label">Abrir la sesión y salir de «Ponerse al día»</string>
     <string name="session_header_show_details_label">Mostrar detalles de la sesión</string>
     <string name="session_header_idle_description">En reposo</string>
@@ -168,9 +171,8 @@
     <string name="session_shell_load_earlier">Cargar salida anterior</string>
     <string name="session_shell_output_unavailable_title">Salida no disponible</string>
     <string name="session_shell_output_unavailable_message">El servidor ya no tiene la salida de este shell.</string>
-    <string name="session_shell_no_output_yet_title">Aún no hay salida</string>
     <string name="session_shell_no_output_title">Sin salida</string>
-    <string name="session_shell_no_output_yet_message">La salida aparece aquí a medida que el comando la genera.</string>
+    <string name="session_shell_waiting_for_output">Esperando salida…</string>
     <string name="session_shell_status_stopping">Deteniendo…</string>
     <string name="session_shell_status_unavailable">No disponible</string>
     <string name="session_shell_status_interrupted">Interrumpido</string>
@@ -315,6 +317,9 @@
     <string name="session_starter_project_purpose">¿Qué hace este proyecto?</string>
     <string name="session_starter_code_tour">Explícame brevemente el código</string>
     <string name="session_starter_recent_changes">¿Qué ha cambiado aquí últimamente?</string>
+    <string name="session_starter_get_set_up">Ayúdame a configurar OpenCode</string>
+    <string name="session_starter_what_can_you_do">¿En qué me puedes ayudar?</string>
+    <string name="session_starter_organize_plan">Ayúdame a organizar una lista o un plan</string>
 
     <!-- Shell output -->
     <string name="session_shell_refresh_failed">No se pudo actualizar la salida</string>

@@ -97,6 +97,10 @@
     <string name="transcript_attached_image_open_numbered_description">Avaa liitetty kuva %1$d/%2$d</string>
     <string name="transcript_attached_image">Liitetty kuva</string>
     <string name="transcript_tool_image_open_numbered_description">Avaa työkalun kuva %1$d/%2$d</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="one">Näytä %1$d kuva lisää</item>
+        <item quantity="other">Näytä %1$d kuvaa lisää</item>
+    </plurals>
     <string name="transcript_media_unavailable">Media ei saatavilla</string>
     <string name="transcript_attached_file_description">Liitetty tiedosto %1$s</string>
 
@@ -142,6 +146,62 @@
     <plurals name="transcript_tool_group_used">
         <item quantity="one">Käytetty %1$d työkalu</item>
         <item quantity="other">Käytetty %1$d työkalua</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Skripti</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Kutsuttiin</string>
+    <string name="transcript_tool_view_script">Näytä skripti</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d kutsu</item>
+        <item quantity="other">%1$d kutsua</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Muokattu</string>
+    <string name="transcript_activity_ran">Suoritettu</string>
+    <string name="transcript_activity_used">Käytetty</string>
+    <string name="transcript_activity_explored">Tutkittu</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d tiedosto</item>
+        <item quantity="other">%1$d tiedostoa</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d lukukerta</item>
+        <item quantity="other">%1$d lukukertaa</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d haku</item>
+        <item quantity="other">%1$d hakua</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d verkkohaku</item>
+        <item quantity="other">%1$d verkkohakua</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d sivu</item>
+        <item quantity="other">%1$d sivua</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d taito</item>
+        <item quantity="other">%1$d taitoa</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d komento</item>
+        <item quantity="other">%1$d komentoa</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d mallikutsu</item>
+        <item quantity="other">%1$d mallikutsua</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d aliagentti</item>
+        <item quantity="other">%1$d aliagenttia</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d muokattu tiedosto</item>
+        <item quantity="other">%1$d muokattua tiedostoa</item>
     </plurals>
 
     <!-- Question rows -->

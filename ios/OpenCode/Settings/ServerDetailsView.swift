@@ -66,6 +66,7 @@ struct ServerDetailsView: View {
         store.send(.codeSubmitted(code))
         code = ""
       }
+      .disabled(code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     } message: {
       Text(store.signIn?.attempt.instructions ?? "")
     }
@@ -86,7 +87,7 @@ struct ServerDetailsView: View {
             .motionMicroTransition()
         }
         ForEach(store.problems) { mcp in
-          ProblemBanner(mcp: mcp) {
+          ProblemBanner(mcp: mcp, onOpen: { store.send(.trayChanged(.server(mcp.name))) }) {
             if let action = ServerDetailsFeature.Action.primaryAction(for: mcp) { store.send(action) }
           }
             .matchedTransitionSource(id: ServerDetailsFeature.Tray.server(mcp.name).id, in: zoom)
@@ -341,6 +342,7 @@ private struct AccountAvatarStrip: View {
 /// A problem on top of the page: the server, what's wrong, and its action.
 struct ProblemBanner: View {
   let mcp: OpenCodeMCPServer
+  var onOpen: (() -> Void)? = nil
   let action: () -> Void
 
   private var needsAuth: Bool { if case .needsAuth = mcp.status { true } else { false } }
@@ -367,6 +369,8 @@ struct ProblemBanner: View {
         }
       }
       .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+      .accessibilityElement(children: .combine)
+      .modifier(ProblemBannerOpenAction(onOpen: onOpen))
     } trailing: {
       Button(needsAuth ? "Sign In" : "Retry", action: action)
         .buttonStyle(CapsuleActionStyle(kind: needsAuth ? .prominent : .inverse))
@@ -382,8 +386,23 @@ struct ProblemBanner: View {
         .overlay(shape.strokeBorder(tone.opacity(0.3), lineWidth: 0.5))
     }
     .contentShape(shape)
-    .accessibilityElement(children: .combine)
+    .accessibilityElement(children: .contain)
     .accessibilityIdentifier("server-details-banner-\(mcp.name)")
+  }
+}
+
+private struct ProblemBannerOpenAction: ViewModifier {
+  let onOpen: (() -> Void)?
+
+  func body(content: Content) -> some View {
+    if let onOpen {
+      content
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Shows server details")
+        .accessibilityAction { onOpen() }
+    } else {
+      content
+    }
   }
 }
 
@@ -468,16 +487,18 @@ private struct BigCount: View {
   let value: Int
   var total: Int?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @ScaledMetric(relativeTo: .largeTitle) private var valueSize: CGFloat = 44
+  @ScaledMetric(relativeTo: .largeTitle) private var totalSize: CGFloat = 24
 
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: 1) {
       Text("\(value)")
-        .font(.system(size: 44, weight: .bold, design: .rounded))
+        .font(.system(size: valueSize, weight: .bold, design: .rounded))
         // Under Reduce Motion the digits cross-fade instead of rolling.
         .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(value)))
       if let total {
         Text("/\(total)")
-          .font(.system(size: 24, weight: .semibold, design: .rounded))
+          .font(.system(size: totalSize, weight: .semibold, design: .rounded))
           .foregroundStyle(.tertiary)
       }
     }

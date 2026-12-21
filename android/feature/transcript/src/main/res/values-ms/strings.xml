@@ -95,6 +95,9 @@
     <string name="transcript_attached_image_open_numbered_description">Buka imej dilampirkan %1$d daripada %2$d</string>
     <string name="transcript_attached_image">Imej dilampirkan</string>
     <string name="transcript_tool_image_open_numbered_description">Buka imej alat %1$d daripada %2$d</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="other">Tunjuk %1$d lagi imej</item>
+    </plurals>
     <string name="transcript_media_unavailable">Media tidak tersedia</string>
     <string name="transcript_attached_file_description">Fail dilampirkan %1$s</string>
 
@@ -138,6 +141,51 @@
     </plurals>
     <plurals name="transcript_tool_group_used">
         <item quantity="other">Menggunakan %1$d alat</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Skrip</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Memanggil</string>
+    <string name="transcript_tool_view_script">Lihat skrip</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="other">%1$d panggilan</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">Mengedit</string>
+    <string name="transcript_activity_ran">Menjalankan</string>
+    <string name="transcript_activity_used">Menggunakan</string>
+    <string name="transcript_activity_explored">Meneroka</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="other">%1$d fail</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="other">%1$d bacaan</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="other">%1$d carian</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="other">%1$d carian web</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="other">%1$d laman</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="other">%1$d kemahiran</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="other">%1$d arahan</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="other">%1$d panggilan model</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="other">%1$d subagen</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="other">%1$d fail diedit</item>
     </plurals>
 
     <!-- Question rows -->

@@ -61,7 +61,7 @@ class InlineRowsTests {
         val rows = InlineToolRow.rows(listOf(thoughts[0], read("r1", "src/main.rs"), thoughts[1]))
         assertEquals(listOf("Thought", "Read", "Thought"), rows.map { it.name })
         assertEquals(listOf("Checking the build", "main.rs", "Run it again."), rows.map { it.detail })
-        assertEquals("Tools are what a group counts", "Used 1 tool", ToolGroupLabel.of(listOf(thoughts[0], read("r1", "src/main.rs"))).first)
+        assertEquals("Tools are what a group counts", "Read 1 file", ToolGroupLabel.of(listOf(thoughts[0], read("r1", "src/main.rs"))).first)
         assertEquals("2 thoughts", ToolGroupLabel.of(thoughts).first)
         val alone = InlineToolGroupHeader(thoughts.take(1))
         assertEquals("A lone thought reads as its row", "Thought" to "Checking the build", alone.title to alone.detail)
@@ -130,6 +130,13 @@ class InlineRowsTests {
         fun calls(vararg values: OpenCodeJSONValue) = "toolCalls" to OpenCodeJSONValue.Array(values.toList())
         fun shown(item: OpenCodeTranscriptItem) = InlineToolRow.flattened(listOf(item)).map { (it as OpenCodeTranscriptItem.Tool).call }
 
+        val syntax = call("execute", mapOf("code" to str("await tools.read({")), OpenCodeToolCall.Status.Error)
+        assertEquals("read", InlineToolRow.detail(syntax.copy(metadata = mapOf(calls()))))
+        val interrupted = script(OpenCodeToolCall.Status.Running, calls(inner("agent", "interrupted")))
+        val agentRow = InlineToolRow.rows(InlineToolRow.flattened(listOf(interrupted))).single()
+        assertFalse(agentRow.isFailed)
+        assertEquals("Interrupted", shown(interrupted).single().error)
+
         val poll = inner("shell", "completed", "command" to str("gh pr checks"))
         val done = script(
             OpenCodeToolCall.Status.Completed,
@@ -142,7 +149,7 @@ class InlineRowsTests {
         assertEquals(listOf(2, null, null), rows.map(InlineToolRow::repeatCount))
         assertEquals(listOf(OpenCodeToolCall.FileChange("src/a.kt", "@@ -1 +1 @@\n-a\n+b")), shown(done).last().fileChanges)
         assertEquals(emptyList<String>(), shown(done).first().output)
-        assertEquals("Used 3 tools", InlineToolGroupHeader(InlineToolRow.flattened(listOf(done))).title)
+        assertEquals("Edited a.kt · Ran 2 commands · Read 1 file", InlineToolGroupHeader(InlineToolRow.flattened(listOf(done))).title)
 
         val change = obj("file" to str("src/a.kt"), "patch" to str("@@ -1 +1 @@\n-a\n+b"))
         val running = script(
@@ -159,12 +166,34 @@ class InlineRowsTests {
         val failedCall = shown(script(OpenCodeToolCall.Status.Error, calls(inner("shell", "error", "command" to str("npm test")))))
         assertEquals(listOf("exit 101"), failedCall.map(OpenCodeToolCall::error))
         val thrown = shown(script(OpenCodeToolCall.Status.Error, calls(inner("read", "completed", "path" to str("a.kt")))))
-        assertEquals(listOf("read" to null, "execute" to "exit 101"), thrown.map { it.name to it.error })
+        assertEquals("What the script threw leads its calls", listOf("execute" to "exit 101", "read" to null), thrown.map { it.name to it.error })
+
+        val bun = inner("Bun", "completed", "method" to str("file"), "path" to str("a.kt"))
+        val repeat = script(OpenCodeToolCall.Status.Completed, calls(bun, inner("read", "completed", "path" to str("a.kt")), inner("read", "completed", "path" to str("b.kt"))))
+        val reads = InlineToolRow.rows(InlineToolRow.flattened(listOf(repeat)))
+        assertEquals(listOf("a.kt", "b.kt"), reads.map(InlineToolRow::detail))
+        assertEquals(listOf(2, null), reads.map(InlineToolRow::repeatCount))
+        val stopped = shown(script(OpenCodeToolCall.Status.Error, calls(inner("bash", "error"), inner("fetch", "interrupted"))))
+        assertEquals(listOf("shell", "webfetch"), stopped.map { it.name })
+        assertEquals("exit 101", stopped.first().error)
+        assertEquals("aborted", stopped.last().errorType)
+        val agent = obj("tool" to str("agent"), "status" to str("completed"), "input" to obj("label" to str("Look up")), "metadata" to obj("sessionID" to str("child")))
+        val child = shown(script(OpenCodeToolCall.Status.Completed, calls(agent, agent))).single()
+        assertEquals("subagent", child.name)
+        assertEquals("Look up", child.subtitle)
+        assertEquals("child", child.metadata["sessionID"]?.string)
 
         val writing = script(OpenCodeToolCall.Status.Streaming, calls(poll))
         assertEquals(listOf(writing), InlineToolRow.flattened(listOf(writing)))
         val busy = script(OpenCodeToolCall.Status.Completed, calls(*Array(11) { inner("read", "completed", "path" to str("$it.kt")) }))
         assertEquals(listOf(busy), InlineToolRow.flattened(listOf(busy)))
+        assertEquals("11 reads", InlineToolRow.detail(shown(busy).single()))
+        assertEquals("Script", InlineToolRow.rows(listOf(busy)).single().name)
+        assertEquals("A script counts as the calls it made", "Read 11 files", InlineToolGroupHeader(listOf(busy)).title)
+        val mcp = inner("docs.find", "completed", "topic" to str("rows"), "filters" to obj())
+        assertEquals("filters: …, topic: rows", InlineToolRow.detail(shown(script(OpenCodeToolCall.Status.Completed, calls(mcp))).single()))
+        val liveRepeat = shown(script(OpenCodeToolCall.Status.Running, calls(poll, inner("bash", "running", "command" to str("gh pr checks")))))
+        assertEquals(OpenCodeToolCall.Status.Running, liveRepeat.single().status)
         val plain = script()
         assertEquals(listOf(plain), InlineToolRow.flattened(listOf(plain)))
     }
@@ -247,17 +276,17 @@ class InlineRowsTests {
             tool("t2", call("shell", status = OpenCodeToolCall.Status.Completed, startedAt = start.plusSeconds(30), completedAt = start.plusSeconds(108))),
         )
         val header = InlineToolGroupHeader(items)
-        assertEquals("Notices don't count", "Used 3 tools", header.title)
+        assertEquals("Notices don't count", "Ran 2 commands · Read 1 file", header.title)
         assertEquals(0, header.failed)
-        assertEquals("No elapsed duration in the header", "Used 3 tools", header.spoken)
+        assertEquals("No elapsed duration in the header", "Ran 2 commands · Read 1 file", header.spoken)
 
         val failed = InlineToolGroupHeader(items + tool("t3", call("shell", status = OpenCodeToolCall.Status.Error)))
-        assertEquals("Used 4 tools", failed.title)
+        assertEquals("Ran 3 commands · Read 1 file", failed.title)
         assertEquals(1, failed.failed)
-        assertEquals("Used 4 tools, 1 failed", failed.spoken)
+        assertEquals("Ran 3 commands · Read 1 file, 1 failed", failed.spoken)
 
-        assertEquals("Used 1 tool", InlineToolGroupHeader(listOf(tool("t1", call("shell", status = OpenCodeToolCall.Status.Running, startedAt = start)))).spoken)
-        assertEquals("Used 1 tool", InlineToolGroupHeader(listOf(read("r1", "a.md"))).title)
+        assertEquals("Ran 1 command", InlineToolGroupHeader(listOf(tool("t1", call("shell", status = OpenCodeToolCall.Status.Running, startedAt = start)))).spoken)
+        assertEquals("Read 1 file", InlineToolGroupHeader(listOf(read("r1", "a.md"))).title)
         assertEquals("Shell finished", InlineToolGroupHeader(listOf(shellFinished)).title)
     }
 
@@ -332,7 +361,7 @@ class InlineRowsTests {
         val header = InlineToolGroupHeader(listOf(tool("t1", denied)))
         assertEquals(0, header.failed)
         assertEquals("Denied", header.cue)
-        assertEquals("Used 1 tool, Denied", header.spoken)
+        assertEquals("Ran 1 command, Denied", header.spoken)
     }
 
     // aLostEdgeCountsFromTheRequest: dropped. It probes the CALayer edge band a reused or

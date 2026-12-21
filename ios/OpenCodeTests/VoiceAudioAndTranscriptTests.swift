@@ -523,12 +523,13 @@ struct LiveRTCSetupTests {
   }
 }
 
+@Suite(.serialized)
 struct VoiceAudioRecoveryTests {
   @Test(arguments: [false, true])
   func failedReactivationCanResumeAndDeactivate(retryOnRouteChange: Bool) async throws {
     let owner = AudioSessionOwner()
     let fake = FakeVoiceAudioSession(outputPorts: [.bluetoothHFP])
-    let engine = VoiceAudioEngine(demo: false, session: fake, owner: owner, note: { _, _ in })
+    let engine = VoiceAudioEngine(demo: false, clock: TestClock(), session: fake, owner: owner, note: { _, _ in })
     let call = try await engine.start()
     await engine.handleInterruption(.began)
     fake.clearEvents()
@@ -557,7 +558,7 @@ struct VoiceAudioRecoveryTests {
   func configurationChangeAfterFailedReactivationRequiresSuccessfulActivation(retrySucceeds: Bool) async throws {
     let owner = AudioSessionOwner()
     let fake = FakeVoiceAudioSession(outputPorts: [.bluetoothHFP])
-    let engine = VoiceAudioEngine(demo: false, session: fake, owner: owner, note: { _, _ in })
+    let engine = VoiceAudioEngine(demo: false, clock: TestClock(), session: fake, owner: owner, note: { _, _ in })
     let call = try await engine.start()
     await engine.handleInterruption(.began)
     fake.clearEvents()
@@ -583,7 +584,7 @@ struct VoiceAudioRecoveryTests {
   @Test func configurationChangeAfterCancellationCannotRestartAnUnheldSession() async throws {
     let owner = AudioSessionOwner()
     let fake = FakeVoiceAudioSession(outputPorts: [.bluetoothHFP])
-    let engine = VoiceAudioEngine(demo: false, session: fake, owner: owner, note: { _, _ in })
+    let engine = VoiceAudioEngine(demo: false, clock: TestClock(), session: fake, owner: owner, note: { _, _ in })
     let call = try await engine.start()
     call.cancel()
     fake.clearEvents()
@@ -595,6 +596,88 @@ struct VoiceAudioRecoveryTests {
     var events: [VoiceAudioEvent] = []
     for await event in call.events { events.append(event) }
     #expect(events.isEmpty)
+  }
+
+  @Test func interruptionPreservesMuteWhileClearingLevels() async throws {
+    defer { VoiceAudioLevels.shared.reset() }
+    let levels = VoiceAudioLevels()
+    levels.setLevels(user: 0.5, assistant: 0.8)
+    levels.isMuted = true
+    levels.reset(keepingMuted: true)
+    #expect(levels.isMuted)
+    #expect(levels.snapshot().user == 0)
+    #expect(levels.snapshot().assistant == 0)
+    levels.reset()
+    #expect(!levels.isMuted)
+
+    let fake = FakeVoiceAudioSession(outputPorts: [.bluetoothHFP])
+    let engine = VoiceAudioEngine(demo: false, clock: TestClock(), session: fake, owner: AudioSessionOwner(), note: { _, _ in })
+    let call = try await engine.start()
+    VoiceAudioLevels.shared.setLevels(user: 0.6, assistant: 0.7)
+    await call.setMuted(true)
+    await engine.handleInterruption(.began)
+    #expect(VoiceAudioLevels.shared.isMuted)
+    let paused = VoiceAudioLevels.shared.snapshot()
+    #expect(paused.user == 0)
+    #expect(paused.assistant == 0)
+    await engine.handleInterruption(.ended)
+    #expect(VoiceAudioLevels.shared.isMuted)
+    await call.stop()
+  }
+
+  @Test func transientActivationFailureRetriesWithBackoffUntilResumed() async throws {
+    let clock = TestClock()
+    let owner = AudioSessionOwner()
+    let fake = FakeVoiceAudioSession(outputPorts: [.bluetoothHFP])
+    let engine = VoiceAudioEngine(demo: false, clock: clock, session: fake, owner: owner, note: { _, _ in })
+    let call = try await engine.start()
+    await engine.handleInterruption(.began)
+    fake.clearEvents()
+    fake.onActivate.setValue { throw VoiceAudioError.formatUnavailable }
+    await engine.handleInterruption(.ended)
+    #expect(fake.events.filter { $0 == .setActive(true) }.count == 1)
+
+    await clock.advance(by: VoiceAudioEngine.recoveryRetryDelays[0])
+    #expect(fake.events.filter { $0 == .setActive(true) }.count == 2)
+    #expect(!fake.events.contains(.playbackStarted))
+
+    fake.onActivate.setValue(nil)
+    await clock.advance(by: VoiceAudioEngine.recoveryRetryDelays[1])
+    #expect(fake.events.filter { $0 == .setActive(true) }.count == 3)
+    #expect(fake.events.filter { $0 == .playbackStarted }.count == 1)
+
+    await clock.advance(by: .seconds(10))
+    #expect(fake.events.filter { $0 == .setActive(true) }.count == 3)
+    await call.stop()
+    var events: [VoiceAudioEvent] = []
+    for await event in call.events { events.append(event) }
+    #expect(events == [.interrupted, .resumed])
+  }
+
+  @Test func exhaustedRecoveryRetriesKeepHolderLiveAndStopCancelsPendingRetry() async throws {
+    let clock = TestClock()
+    let owner = AudioSessionOwner()
+    let fake = FakeVoiceAudioSession(outputPorts: [.bluetoothHFP])
+    let engine = VoiceAudioEngine(demo: false, clock: clock, session: fake, owner: owner, note: { _, _ in })
+    let call = try await engine.start()
+    await engine.handleInterruption(.began)
+    fake.clearEvents()
+    fake.onActivate.setValue { throw VoiceAudioError.formatUnavailable }
+    await engine.handleInterruption(.ended)
+    for delay in VoiceAudioEngine.recoveryRetryDelays {
+      await clock.advance(by: delay)
+    }
+    await clock.advance(by: .seconds(10))
+    #expect(fake.events.filter { $0 == .setActive(true) }.count == VoiceAudioEngine.recoveryRetryDelays.count + 1)
+    #expect(owner.activeCount == 1)
+
+    // A fresh interruption starts a new retry budget that stop() cancels cleanly.
+    await engine.handleInterruption(.ended)
+    let beforeStop = fake.events.filter { $0 == .setActive(true) }.count
+    await call.stop()
+    await clock.advance(by: .seconds(10))
+    #expect(fake.events.filter { $0 == .setActive(true) }.count == beforeStop)
+    #expect(owner.activeCount == 0)
   }
 }
 

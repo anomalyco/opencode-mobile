@@ -875,9 +875,51 @@ nonisolated enum LiveCapture {
   }
 }
 
+nonisolated private struct NoOpDictationAudioSession: DictationAudioSessionControlling {
+  var category: AVAudioSession.Category { .ambient }
+  var mode: AVAudioSession.Mode { .default }
+  var categoryOptions: AVAudioSession.CategoryOptions { [] }
+  var isOtherAudioPlaying: Bool { false }
+  var sampleRate: Double { 0 }
+  var ioBufferDuration: TimeInterval { 0 }
+  var preferredSampleRate: Double { 0 }
+  var preferredIOBufferDuration: TimeInterval { 0 }
+  var allowHapticsAndSystemSoundsDuringRecording: Bool { false }
+  var prefersNoInterruptionsFromSystemAlerts: Bool { false }
+  var preferredInputPortType: AVAudioSession.Port? { nil }
+  var availableInputPortTypes: [AVAudioSession.Port] { [] }
+  var outputPortTypes: [AVAudioSession.Port] { [] }
+  var inputPortTypes: [AVAudioSession.Port] { [] }
+
+  func setCategory(
+    _ category: AVAudioSession.Category,
+    mode: AVAudioSession.Mode,
+    options: AVAudioSession.CategoryOptions
+  ) throws {}
+  func setPreferredSampleRate(_ sampleRate: Double) throws {}
+  func setPreferredIOBufferDuration(_ duration: TimeInterval) throws {}
+  func setAllowHapticsAndSystemSoundsDuringRecording(_ value: Bool) throws {}
+  func setPrefersNoInterruptionsFromSystemAlerts(_ value: Bool) throws {}
+  func setPreferredInput(_ portType: AVAudioSession.Port) throws {}
+  func setActive(_ active: Bool, options: AVAudioSession.SetActiveOptions) throws {}
+}
+
 nonisolated private enum DictationAudioKey: DependencyKey {
   static let liveValue = DictationAudio(.live)
-  static let testValue = DictationAudio(.live)
+  static var testValue: DictationAudio {
+    DictationAudio(
+      DictationAudio.Environment(
+        session: NoOpDictationAudioSession(),
+        generation: { 0 },
+        uptime: { 0 },
+        sleep: { _ in },
+        notifications: NotificationCenter(),
+        queue: nil,
+        log: { _ in },
+        owner: nil
+      )
+    )
+  }
 }
 
 nonisolated extension DependencyValues {

@@ -486,8 +486,7 @@ struct SessionSwitchTests {
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.firstContentFrameRendered)
-    await store.receive(\.shellsResponse)
-    if age >= 5 { await store.receive(\.familyResponse) }
+    #expect(await eventually { families.value == (age < 5 ? 0 : 1) && shells.value == 1 })
     #expect(families.value == (age < 5 ? 0 : 1))
     #expect(shells.value == 1)
     await store.skipInFlightEffects()
@@ -598,6 +597,7 @@ struct SessionSwitchTests {
         if sessionID == target.id { transcriptCalls.withValue { $0 += 1 } }
         return items
       }
+      $0.openCodeClient.holdBackgroundWorkReads()
       $0.openCodeClient.viewSession = { _, _, _ in }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
@@ -704,6 +704,7 @@ struct SessionSwitchTests {
       $0.dictation.releaseHold = { _ in
         for await _ in releaseStream { break }
       }
+      $0.openCodeClient.holdBackgroundWorkReads()
       $0.openCodeClient.transcript = { _, _, _ in [.userText(id: "c1", text: "Cached")] }
       $0.openCodeClient.getSession = { _, _ in root }
     }

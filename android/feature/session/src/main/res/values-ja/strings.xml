@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">写真を全画面で開く</string>
     <string name="session_attachment_image_description">添付画像%1$d</string>
     <string name="session_attachment_video_description">添付動画%1$d</string>
+    <string name="session_attachment_video_file_description">添付動画 %1$s</string>
+    <string name="session_attachment_open_video_label">動画を全画面で再生</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">自分の言葉での回答</string>
     <string name="session_answer_own_type_label">自分の回答を入力または音声入力</string>
@@ -136,6 +138,7 @@
     <string name="session_message_placeholder">メッセージ</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">メインセッションに戻る</string>
+    <string name="session_subagent_main_session">メインセッション</string>
     <string name="session_header_open_from_catch_up_label">セッションを開いて未読の確認を終了</string>
     <string name="session_header_show_details_label">セッションの詳細を表示</string>
     <string name="session_header_idle_description">待機中</string>
@@ -164,9 +167,8 @@
     <string name="session_shell_load_earlier">以前の出力を読み込む</string>
     <string name="session_shell_output_unavailable_title">出力を取得できません</string>
     <string name="session_shell_output_unavailable_message">このシェルの出力はサーバーに残っていません。</string>
-    <string name="session_shell_no_output_yet_title">まだ出力がありません</string>
     <string name="session_shell_no_output_title">出力がありません</string>
-    <string name="session_shell_no_output_yet_message">コマンドの出力がここに順次表示されます。</string>
+    <string name="session_shell_waiting_for_output">出力を待っています…</string>
     <string name="session_shell_status_stopping">停止中…</string>
     <string name="session_shell_status_unavailable">利用できません</string>
     <string name="session_shell_status_interrupted">中断</string>
@@ -295,6 +297,9 @@
     <string name="session_starter_project_purpose">このプロジェクトは何をするもの？</string>
     <string name="session_starter_code_tour">コードの概要を教えて</string>
     <string name="session_starter_recent_changes">最近どんな変更があった？</string>
+    <string name="session_starter_get_set_up">OpenCodeの初期設定を手伝って</string>
+    <string name="session_starter_what_can_you_do">どんなことを手伝ってくれる？</string>
+    <string name="session_starter_organize_plan">リストや計画の整理を手伝って</string>
 
     <!-- Shell output -->
     <string name="session_shell_refresh_failed">出力を更新できませんでした</string>

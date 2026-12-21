@@ -97,6 +97,10 @@
     <string name="transcript_attached_image_open_numbered_description">Angehängtes Bild %1$d von %2$d öffnen</string>
     <string name="transcript_attached_image">Angehängtes Bild</string>
     <string name="transcript_tool_image_open_numbered_description">Tool-Bild %1$d von %2$d öffnen</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="one">%1$d weiteres Bild anzeigen</item>
+        <item quantity="other">%1$d weitere Bilder anzeigen</item>
+    </plurals>
     <string name="transcript_media_unavailable">Medien nicht verfügbar</string>
     <string name="transcript_attached_file_description">Angehängte Datei %1$s</string>
 
@@ -142,6 +146,62 @@
     <plurals name="transcript_tool_group_used">
         <item quantity="one">%1$d Tool verwendet</item>
         <item quantity="other">%1$d Tools verwendet</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Skript</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Aufgerufen</string>
+    <string name="transcript_tool_view_script">Skript anzeigen</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d Aufruf</item>
+        <item quantity="other">%1$d Aufrufe</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s: %2$s</string>
+    <string name="transcript_activity_edited">Bearbeitet</string>
+    <string name="transcript_activity_ran">Ausgeführt</string>
+    <string name="transcript_activity_used">Verwendet</string>
+    <string name="transcript_activity_explored">Erkundet</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d Datei</item>
+        <item quantity="other">%1$d Dateien</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d Lesevorgang</item>
+        <item quantity="other">%1$d Lesevorgänge</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d Suche</item>
+        <item quantity="other">%1$d Suchen</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d Websuche</item>
+        <item quantity="other">%1$d Websuchen</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d Seite</item>
+        <item quantity="other">%1$d Seiten</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d Fähigkeit</item>
+        <item quantity="other">%1$d Fähigkeiten</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d Befehl</item>
+        <item quantity="other">%1$d Befehle</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d Modellaufruf</item>
+        <item quantity="other">%1$d Modellaufrufe</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d Unteragent</item>
+        <item quantity="other">%1$d Unteragenten</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d bearbeitete Datei</item>
+        <item quantity="other">%1$d bearbeitete Dateien</item>
     </plurals>
 
     <!-- Question rows -->

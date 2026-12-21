@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Εμφάνιση προεπισκόπησης</string>
     <string name="media_file_show_source_description">Εμφάνιση πηγαίου κώδικα</string>
+    <string name="media_file_markdown_too_large">Εμφάνιση πηγαίου κώδικα — αυτό το αρχείο είναι πολύ μεγάλο ή περίπλοκο για προεπισκόπηση</string>
     <string name="media_file_unwrap_lines_description">Χωρίς αναδίπλωση γραμμών</string>
     <string name="media_file_wrap_lines_description">Αναδίπλωση γραμμών</string>
     <string name="media_file_start_pip_description">Έναρξη εικόνας σε εικόνα</string>

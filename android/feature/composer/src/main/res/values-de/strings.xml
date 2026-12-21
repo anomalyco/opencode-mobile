@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">Zeilen umbrechen</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">Nicht erneut fragen für</string>
     <string name="composer_request_always_allow">Immer erlauben</string>
 
     <!-- Queued messages -->
@@ -80,7 +79,6 @@
     <string name="composer_request_summary_hide_action">Details verstecken</string>
     <string name="composer_request_summary_show_command_action">Vollständigen Befehl anzeigen</string>
     <string name="composer_request_summary_show_details_action">Alle Details anzeigen</string>
-    <string name="composer_request_show_scope_action">Anzeigen, wofür nicht erneut gefragt wird</string>
     <string name="composer_request_allow_once">Einmal erlauben</string>
     <string name="composer_request_sending_description">Wird gesendet</string>
 

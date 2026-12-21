@@ -2,11 +2,20 @@ import Foundation
 
 actor OpenCodeReadCache {
   static let shared = OpenCodeReadCache()
-  /// Long enough for the screens that open together to share one fetch,
-  /// short enough that a provider or config change shows up the next time
-  /// the model picker opens.
-  private static let modelCatalogLifetime: Duration = .seconds(30)
+  /// `model.updated` / `provider.updated` SSE events, server-version changes,
+  /// and stream reconnects older than 30 s invalidate this cache, so a 5-minute
+  /// TTL avoids re-fetching 4 catalog endpoints on every session switch.
+  private static let modelCatalogLifetime: Duration = .seconds(300)
   private var modelCatalogs: [String: (catalog: OpenCodeModelCatalog, storedAt: ContinuousClock.Instant)] = [:]
+  private var modelCatalogGenerations: [String: UInt64] = [:]
+
+  /// `GET /api/project` embeds inline SVG icons (~600 KB+ on large servers) and
+  /// rarely changes on `executionEnded`. Kept for 5 minutes, updated live on
+  /// `projectUpdated`, invalidated on server-version changes or reconnects older
+  /// than 30 s, and refetched immediately if a session names an unknown project.
+  private static let projectsLifetime: Duration = .seconds(300)
+  private var projects: [String: (items: [OpenCodeProject], storedAt: ContinuousClock.Instant)] = [:]
+  private var projectGenerations: [String: UInt64] = [:]
 
   private var versions: [String: String] = [:]
 
@@ -15,6 +24,58 @@ actor OpenCodeReadCache {
   func storeServerVersion(_ version: String, for serverID: String) {
     if let previous = versions.updateValue(version, forKey: serverID), previous != version {
       forgetModelCatalogs(serverID: serverID)
+      forgetProjects(serverID: serverID)
+    }
+  }
+
+  func projectsOrGeneration(
+    for serverID: String,
+    now: ContinuousClock.Instant = .now
+  ) -> (items: [OpenCodeProject]?, generation: UInt64) {
+    let generation = projectGenerations[serverID, default: 0]
+    guard let entry = projects[serverID], entry.storedAt.duration(to: now) < Self.projectsLifetime else {
+      return (nil, generation)
+    }
+    return (entry.items, generation)
+  }
+
+  func projectsGeneration(for serverID: String) -> UInt64 {
+    projectGenerations[serverID, default: 0]
+  }
+
+  /// An empty list is not cached so cold servers and empty fixtures retry normally.
+  /// When `generation` is supplied, a fetch started before an invalidation or
+  /// `projectUpdated` upsert will not overwrite the newer cache state.
+  @discardableResult
+  func storeProjects(
+    _ items: [OpenCodeProject],
+    for serverID: String,
+    generation: UInt64? = nil,
+    now: ContinuousClock.Instant = .now
+  ) -> Bool {
+    if let generation, projectGenerations[serverID, default: 0] != generation { return false }
+    projects[serverID] = items.isEmpty ? nil : (items, now)
+    return true
+  }
+
+  func upsertProject(_ project: OpenCodeProject, for serverID: String) {
+    projectGenerations[serverID, default: 0] &+= 1
+    guard var entry = projects[serverID] else { return }
+    if let index = entry.items.firstIndex(where: { $0.id == project.id }) {
+      entry.items[index] = project
+    } else {
+      entry.items.append(project)
+    }
+    projects[serverID] = entry
+  }
+
+  func forgetProjects(serverID: String, onlyOlderThan minAge: Duration? = nil, now: ContinuousClock.Instant = .now) {
+    if let entry = projects[serverID] {
+      if let minAge, entry.storedAt.duration(to: now) < minAge { return }
+      projects[serverID] = nil
+      projectGenerations[serverID, default: 0] &+= 1
+    } else if minAge == nil {
+      projectGenerations[serverID, default: 0] &+= 1
     }
   }
 
@@ -22,16 +83,45 @@ actor OpenCodeReadCache {
     guard let entry = modelCatalogs[key], entry.storedAt.duration(to: .now) < Self.modelCatalogLifetime else { return nil }
     return entry.catalog
   }
+
+  func modelCatalogOrGeneration(
+    for key: String,
+    serverID: String
+  ) -> (catalog: OpenCodeModelCatalog?, generation: UInt64) {
+    (modelCatalog(for: key), modelCatalogGenerations[serverID, default: 0])
+  }
+
   /// An empty catalog is not kept, so "No Models … then try again" can
   /// succeed once a provider is connected instead of needing a relaunch.
-  func storeModelCatalog(_ catalog: OpenCodeModelCatalog, for key: String) {
+  /// When `generation` is supplied, a read predating `forgetModelCatalogs` is dropped.
+  func storeModelCatalog(
+    _ catalog: OpenCodeModelCatalog,
+    for key: String,
+    serverID: String? = nil,
+    generation: UInt64? = nil
+  ) {
+    if let serverID, let generation, modelCatalogGenerations[serverID, default: 0] != generation { return }
     modelCatalogs[key] = catalog.models.isEmpty ? nil : (catalog, .now)
   }
 
   /// The server said its models changed (`model.updated`): every folder's
   /// next read asks it again.
-  func forgetModelCatalogs(serverID: String) {
-    modelCatalogs = modelCatalogs.filter { !$0.key.hasPrefix("\(serverID)|") }
+  func forgetModelCatalogs(
+    serverID: String,
+    onlyOlderThan minAge: Duration? = nil,
+    now: ContinuousClock.Instant = .now
+  ) {
+    let prefix = "\(serverID)|"
+    var removed = false
+    modelCatalogs = modelCatalogs.filter { key, entry in
+      guard key.hasPrefix(prefix) else { return true }
+      if let minAge, entry.storedAt.duration(to: now) < minAge { return true }
+      removed = true
+      return false
+    }
+    if minAge == nil || removed {
+      modelCatalogGenerations[serverID, default: 0] &+= 1
+    }
   }
 
   /// A session's parent never changes, so each server's confirmed `childID → parentID`

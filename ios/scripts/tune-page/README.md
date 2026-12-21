@@ -16,6 +16,11 @@ revision-named dependency directory, link the page to it, and restart its
 lightweight server. No knobs build is needed on the Pro. Keep
 `~/.cache/opencode-tune/` and the server's captures directory intact.
 
-Measure with `scripts/bench-tune-run.sh` and summarize the Chrome input tasks with
+First start an isolated tune server with a paired phone or native peer (for
+example, `scripts/bench-tune-peer.ts` on a leased simulator via
+`~/bin/mac-sim-lease`): `scripts/bench-tune-browser.ts` throws when no phone is
+paired. Then set `BENCH_URL` to that reachable paired server and run
+`scripts/bench-tune-browser.ts` via `hivemind run --kind browser` (see
+`docs/tuning.md` and `docs/devbox.md`). Summarize the Chrome input tasks with
 `python3 scripts/bench-tune-analyze.py <result-directory>`. A whole observation
 window's task total includes the animations; it is not a single-frame latency.

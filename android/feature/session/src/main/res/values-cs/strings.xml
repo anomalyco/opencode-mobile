@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Otevřít fotografii na celou obrazovku</string>
     <string name="session_attachment_image_description">Obrázková příloha %1$d</string>
     <string name="session_attachment_video_description">Video příloha %1$d</string>
+    <string name="session_attachment_video_file_description">Video příloha %1$s</string>
+    <string name="session_attachment_open_video_label">Přehrát video na celou obrazovku</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Vlastní odpověď</string>
     <string name="session_answer_own_type_label">Napište nebo nadiktujte vlastní odpověď</string>
@@ -142,6 +144,7 @@
     <string name="session_message_placeholder">Zpráva</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Zpět k hlavní relaci</string>
+    <string name="session_subagent_main_session">Hlavní relace</string>
     <string name="session_header_open_from_catch_up_label">Otevřít relaci a opustit přehled novinek</string>
     <string name="session_header_show_details_label">Zobrazit podrobnosti relace</string>
     <string name="session_header_idle_description">Nečinná</string>
@@ -170,9 +173,8 @@
     <string name="session_shell_load_earlier">Načíst starší</string>
     <string name="session_shell_output_unavailable_title">Výstup není k dispozici</string>
     <string name="session_shell_output_unavailable_message">Server už nemá výstup tohoto shellu.</string>
-    <string name="session_shell_no_output_yet_title">Zatím žádný výstup</string>
     <string name="session_shell_no_output_title">Žádný výstup</string>
-    <string name="session_shell_no_output_yet_message">Výstup se tu zobrazuje průběžně při běhu příkazu.</string>
+    <string name="session_shell_waiting_for_output">Čekání na výstup…</string>
     <string name="session_shell_status_stopping">Zastavování…</string>
     <string name="session_shell_status_unavailable">Nedostupné</string>
     <string name="session_shell_status_interrupted">Přerušeno</string>
@@ -325,6 +327,9 @@
     <string name="session_starter_project_purpose">K čemu tento projekt slouží?</string>
     <string name="session_starter_code_tour">Stručně mě proveď kódem</string>
     <string name="session_starter_recent_changes">Co se tu v poslední době změnilo?</string>
+    <string name="session_starter_get_set_up">Pomoz mi s nastavením OpenCode</string>
+    <string name="session_starter_what_can_you_do">S čím mi můžeš pomoct?</string>
+    <string name="session_starter_organize_plan">Pomoz mi uspořádat seznam nebo plán</string>
 
     <!-- Shell output -->
     <string name="session_shell_refresh_failed">Nepodařilo se obnovit výstup</string>

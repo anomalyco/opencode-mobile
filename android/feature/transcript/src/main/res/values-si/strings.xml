@@ -97,6 +97,10 @@
     <string name="transcript_attached_image_open_numbered_description">අමුණා ඇති රූප %2$dන් %1$d වැනි රූපය විවෘත කරන්න</string>
     <string name="transcript_attached_image">අමුණා ඇති රූපය</string>
     <string name="transcript_tool_image_open_numbered_description">මෙවලම් රූප %2$dන් %1$d වැනි රූපය විවෘත කරන්න</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="one">තවත් රූප %1$dක් පෙන්වන්න</item>
+        <item quantity="other">තවත් රූප %1$dක් පෙන්වන්න</item>
+    </plurals>
     <string name="transcript_media_unavailable">මාධ්‍ය ලබාගත නොහැකියි</string>
     <string name="transcript_attached_file_description">අමුණා ඇති ගොනුව %1$s</string>
 
@@ -142,6 +146,62 @@
     <plurals name="transcript_tool_group_used">
         <item quantity="one">මෙවලම් %1$dක් භාවිත කළා</item>
         <item quantity="other">මෙවලම් %1$dක් භාවිත කළා</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">ස්ක්‍රිප්ටය</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">කැඳවූ</string>
+    <string name="transcript_tool_view_script">ස්ක්‍රිප්ටය බලන්න</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">කැඳවීම් %1$dක්</item>
+        <item quantity="other">කැඳවීම් %1$dක්</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%2$s %1$s</string>
+    <string name="transcript_activity_edited">සංස්කරණය කළා</string>
+    <string name="transcript_activity_ran">ධාවනය කළා</string>
+    <string name="transcript_activity_used">භාවිත කළා</string>
+    <string name="transcript_activity_explored">ගවේෂණය කළා</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">ගොනු %1$dක්</item>
+        <item quantity="other">ගොනු %1$dක්</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">කියවීම් %1$dක්</item>
+        <item quantity="other">කියවීම් %1$dක්</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">සෙවුම් %1$dක්</item>
+        <item quantity="other">සෙවුම් %1$dක්</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">වෙබ් සෙවුම් %1$dක්</item>
+        <item quantity="other">වෙබ් සෙවුම් %1$dක්</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">පිටු %1$dක්</item>
+        <item quantity="other">පිටු %1$dක්</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">දක්ෂතා %1$dක්</item>
+        <item quantity="other">දක්ෂතා %1$dක්</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">විධාන %1$dක්</item>
+        <item quantity="other">විධාන %1$dක්</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">ආකෘති කැඳවීම් %1$dක්</item>
+        <item quantity="other">ආකෘති කැඳවීම් %1$dක්</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">උප නියෝජිතයින් %1$dක්</item>
+        <item quantity="other">උප නියෝජිතයින් %1$dක්</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">සංස්කරණය කළ ගොනු %1$dක්</item>
+        <item quantity="other">සංස්කරණය කළ ගොනු %1$dක්</item>
     </plurals>
 
     <!-- Question rows -->

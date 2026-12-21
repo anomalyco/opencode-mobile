@@ -23,6 +23,12 @@
     <string name="drawer_new_session">Nuova sessione</string>
     <string name="drawer_start_voice_call_description">Avvia chiamata vocale</string>
 
+    <!-- Keyboard shortcuts -->
+    <string name="drawer_shortcuts_title">Sessioni</string>
+    <string name="drawer_shortcut_search">Cerca sessioni</string>
+    <string name="drawer_shortcut_previous">Sessione precedente</string>
+    <string name="drawer_shortcut_next">Sessione successiva</string>
+
     <!-- Archived page -->
     <string name="drawer_archived">Archiviate</string>
     <string name="drawer_archived_search_placeholder">Cerca nelle archiviate</string>
@@ -39,7 +45,6 @@
     <string name="drawer_mark_as_unread">Segna come da leggere</string>
     <string name="drawer_mute">Silenzia</string>
     <string name="drawer_unmute">Riattiva notifiche</string>
-    <string name="drawer_hide">Nascondi</string>
     <string name="drawer_unhide">Mostra</string>
     <string name="drawer_move_up">Sposta su</string>
     <string name="drawer_move_down">Sposta giù</string>

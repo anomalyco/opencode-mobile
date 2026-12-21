@@ -21,6 +21,12 @@
     <string name="drawer_new_session">新しいセッション</string>
     <string name="drawer_start_voice_call_description">音声通話を開始</string>
 
+    <!-- Keyboard shortcuts -->
+    <string name="drawer_shortcuts_title">セッション</string>
+    <string name="drawer_shortcut_search">セッションを検索</string>
+    <string name="drawer_shortcut_previous">前のセッション</string>
+    <string name="drawer_shortcut_next">次のセッション</string>
+
     <!-- Archived page -->
     <string name="drawer_archived">アーカイブ済み</string>
     <string name="drawer_archived_search_placeholder">アーカイブを検索</string>
@@ -37,7 +43,6 @@
     <string name="drawer_mark_as_unread">未読にする</string>
     <string name="drawer_mute">ミュート</string>
     <string name="drawer_unmute">ミュートを解除</string>
-    <string name="drawer_hide">非表示</string>
     <string name="drawer_unhide">再表示</string>
     <string name="drawer_move_up">上に移動</string>
     <string name="drawer_move_down">下に移動</string>

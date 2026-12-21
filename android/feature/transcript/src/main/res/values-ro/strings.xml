@@ -99,6 +99,11 @@
     <string name="transcript_attached_image_open_numbered_description">Deschide imaginea atașată %1$d din %2$d</string>
     <string name="transcript_attached_image">Imagine atașată</string>
     <string name="transcript_tool_image_open_numbered_description">Deschide imaginea de la instrument %1$d din %2$d</string>
+    <plurals name="transcript_tool_image_show_more">
+        <item quantity="one">Afișează încă %1$d imagine</item>
+        <item quantity="few">Afișează încă %1$d imagini</item>
+        <item quantity="other">Afișează încă %1$d de imagini</item>
+    </plurals>
     <string name="transcript_media_unavailable">Conținut media indisponibil</string>
     <string name="transcript_attached_file_description">Fișier atașat %1$s</string>
 
@@ -146,6 +151,73 @@
         <item quantity="one">S-a folosit %1$d instrument</item>
         <item quantity="few">S-au folosit %1$d instrumente</item>
         <item quantity="other">S-au folosit %1$d de instrumente</item>
+    </plurals>
+
+    <!-- A Code Mode script's row, and what its calls did -->
+    <string name="transcript_tool_script">Script</string>
+    <!-- Before a connected tool's name: "Called browse.wait_for" -->
+    <string name="transcript_tool_called">Apelat</string>
+    <string name="transcript_tool_view_script">Vezi scriptul</string>
+    <plurals name="transcript_tool_script_calls">
+        <item quantity="one">%1$d apel</item>
+        <item quantity="few">%1$d apeluri</item>
+        <item quantity="other">%1$d de apeluri</item>
+    </plurals>
+    <!-- The tool group's header: a verb, then what it covered ("Ran 1 command", "Read 2 files, 1 search") -->
+    <string name="transcript_activity_part">%1$s %2$s</string>
+    <string name="transcript_activity_edited">A editat</string>
+    <string name="transcript_activity_ran">A rulat</string>
+    <string name="transcript_activity_used">A folosit</string>
+    <string name="transcript_activity_explored">A explorat</string>
+    <plurals name="transcript_activity_files">
+        <item quantity="one">%1$d fișier</item>
+        <item quantity="few">%1$d fișiere</item>
+        <item quantity="other">%1$d de fișiere</item>
+    </plurals>
+    <plurals name="transcript_activity_reads">
+        <item quantity="one">%1$d citire</item>
+        <item quantity="few">%1$d citiri</item>
+        <item quantity="other">%1$d de citiri</item>
+    </plurals>
+    <plurals name="transcript_activity_searches">
+        <item quantity="one">%1$d căutare</item>
+        <item quantity="few">%1$d căutări</item>
+        <item quantity="other">%1$d de căutări</item>
+    </plurals>
+    <plurals name="transcript_activity_web_searches">
+        <item quantity="one">%1$d căutare web</item>
+        <item quantity="few">%1$d căutări web</item>
+        <item quantity="other">%1$d de căutări web</item>
+    </plurals>
+    <plurals name="transcript_activity_pages">
+        <item quantity="one">%1$d pagină</item>
+        <item quantity="few">%1$d pagini</item>
+        <item quantity="other">%1$d de pagini</item>
+    </plurals>
+    <plurals name="transcript_activity_skills">
+        <item quantity="one">%1$d abilitate</item>
+        <item quantity="few">%1$d abilități</item>
+        <item quantity="other">%1$d de abilități</item>
+    </plurals>
+    <plurals name="transcript_activity_commands">
+        <item quantity="one">%1$d comandă</item>
+        <item quantity="few">%1$d comenzi</item>
+        <item quantity="other">%1$d de comenzi</item>
+    </plurals>
+    <plurals name="transcript_activity_model_calls">
+        <item quantity="one">%1$d apel către model</item>
+        <item quantity="few">%1$d apeluri către model</item>
+        <item quantity="other">%1$d de apeluri către model</item>
+    </plurals>
+    <plurals name="transcript_activity_subagents">
+        <item quantity="one">%1$d subagent</item>
+        <item quantity="few">%1$d subagenți</item>
+        <item quantity="other">%1$d de subagenți</item>
+    </plurals>
+    <plurals name="transcript_activity_edited_files">
+        <item quantity="one">%1$d fișier editat</item>
+        <item quantity="few">%1$d fișiere editate</item>
+        <item quantity="other">%1$d de fișiere editate</item>
     </plurals>
 
     <!-- Question rows -->

@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Visa förhandsgranskning</string>
     <string name="media_file_show_source_description">Visa källkod</string>
+    <string name="media_file_markdown_too_large">Visar källkod – den här filen är för stor eller komplex för att förhandsgranska</string>
     <string name="media_file_unwrap_lines_description">Bryt inte rader</string>
     <string name="media_file_wrap_lines_description">Bryt rader</string>
     <string name="media_file_start_pip_description">Starta bild i bild</string>

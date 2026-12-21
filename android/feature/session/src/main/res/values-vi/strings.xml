@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Mở ảnh toàn màn hình</string>
     <string name="session_attachment_image_description">Hình ảnh đính kèm %1$d</string>
     <string name="session_attachment_video_description">Video đính kèm %1$d</string>
+    <string name="session_attachment_video_file_description">Video đính kèm %1$s</string>
+    <string name="session_attachment_open_video_label">Phát video toàn màn hình</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Câu trả lời riêng của bạn</string>
     <string name="session_answer_own_type_label">Nhập hoặc đọc câu trả lời riêng của bạn</string>
@@ -136,6 +138,7 @@
     <string name="session_message_placeholder">Tin nhắn</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Quay lại phiên chính</string>
+    <string name="session_subagent_main_session">Phiên chính</string>
     <string name="session_header_open_from_catch_up_label">Mở phiên và thoát xem cập nhật</string>
     <string name="session_header_show_details_label">Hiện chi tiết phiên</string>
     <string name="session_header_idle_description">Đang rảnh</string>
@@ -164,9 +167,8 @@
     <string name="session_shell_load_earlier">Tải phần trước</string>
     <string name="session_shell_output_unavailable_title">Không có kết quả</string>
     <string name="session_shell_output_unavailable_message">Máy chủ không còn lưu đầu ra của shell này.</string>
-    <string name="session_shell_no_output_yet_title">Chưa có kết quả</string>
     <string name="session_shell_no_output_title">Không có kết quả</string>
-    <string name="session_shell_no_output_yet_message">Kết quả sẽ hiện ở đây khi lệnh xuất ra.</string>
+    <string name="session_shell_waiting_for_output">Đang chờ kết quả…</string>
     <string name="session_shell_status_stopping">Đang dừng…</string>
     <string name="session_shell_status_unavailable">Không có sẵn</string>
     <string name="session_shell_status_interrupted">Bị gián đoạn</string>
@@ -295,6 +297,9 @@
     <string name="session_starter_project_purpose">Dự án này làm gì?</string>
     <string name="session_starter_code_tour">Giới thiệu sơ lược cho tôi về mã nguồn</string>
     <string name="session_starter_recent_changes">Gần đây có gì thay đổi ở đây?</string>
+    <string name="session_starter_get_set_up">Giúp tôi thiết lập OpenCode</string>
+    <string name="session_starter_what_can_you_do">Bạn có thể giúp tôi việc gì?</string>
+    <string name="session_starter_organize_plan">Giúp tôi sắp xếp danh sách hoặc kế hoạch</string>
 
     <!-- Shell output -->
     <string name="session_shell_refresh_failed">Không thể làm mới kết quả</string>

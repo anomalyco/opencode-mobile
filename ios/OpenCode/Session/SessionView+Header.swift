@@ -291,7 +291,7 @@ extension SessionView {
         }
         .accessibilityIdentifier(isDraft ? "draft-title" : "session-title")
         .accessibilityValue(
-          isDraft ? "" : [store.isBusy ? "Running" : "Idle", store.isResyncing ? "Syncing" : store.refreshFailed ? "Last known" : nil]
+          isDraft ? "" : [store.isBusy ? "Working" : "Idle", store.isResyncing ? "Syncing" : store.refreshFailed ? "Last known" : nil]
             .compactMap { $0 }.joined(separator: ", ")
         )
       }

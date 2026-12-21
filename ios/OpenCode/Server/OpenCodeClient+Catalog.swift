@@ -155,15 +155,42 @@ nonisolated extension OpenCodeClient {
     )
   }
 
+  private static let modelCatalogReads = SharedReads<OpenCodeModelCatalog>(joinWindow: .seconds(5))
+
   @concurrent
   static func requestModelCatalog(
     _ server: OpenCodeServer,
     directory: String?
   ) async throws(OpenCodeClientError) -> OpenCodeModelCatalog {
-    // Catalogs are directory-sensitive and large, so share decoded results
-    // between session features in the same server/directory context.
+    // Catalogs are directory-sensitive and large, so share decoded results and
+    // coalesce concurrent reads between session features for the same location.
+    // The generation read atomically with the cache lookup isolates flights
+    // across model.updated, reconnect, and server-version invalidations.
     let key = "\(server.persistenceID)|\(directory ?? "")"
-    if let cached = await OpenCodeReadCache.shared.modelCatalog(for: key) {
+    let (cached, generation) = await OpenCodeReadCache.shared.modelCatalogOrGeneration(
+      for: key,
+      serverID: server.persistenceID
+    )
+    if let cached {
+      LabMarks.mark("model_catalog_cache_hit")
+      return cached
+    }
+    return try await modelCatalogReads.run("\(key)#\(generation)") { () throws(OpenCodeClientError) in
+      try await fetchModelCatalog(server, directory: directory, key: key)
+    }
+  }
+
+  @concurrent
+  private static func fetchModelCatalog(
+    _ server: OpenCodeServer,
+    directory: String?,
+    key: String
+  ) async throws(OpenCodeClientError) -> OpenCodeModelCatalog {
+    let (cached, generation) = await OpenCodeReadCache.shared.modelCatalogOrGeneration(
+      for: key,
+      serverID: server.persistenceID
+    )
+    if let cached {
       LabMarks.mark("model_catalog_cache_hit")
       return cached
     }
@@ -177,43 +204,108 @@ nonisolated extension OpenCodeClient {
     // session selections still get names. A failed list cancels the others.
     // The config read tells a `model` someone set from the server's own
     // fallback (its newest model), which a new session skips for a recent pick.
-    async let defaultPayload: DataPayload<ModelInfoPayload?>? = try? request(
-      path: "/api/model/default",
-      query: query,
-      timeout: timeout,
-      server: server
-    )
-    async let configPayload: [ConfigEntryPayload]? = try? request(
-      path: "/api/config",
-      query: query,
-      timeout: timeout,
-      server: server
-    )
-    async let providers: DataPayload<[ProviderInfoPayload]>? = try? request(
-      path: "/api/provider",
-      query: query,
-      timeout: timeout,
-      retry: .once,
-      server: server
-    )
-    let payload: DataPayload<[ModelInfoPayload]> = try await request(path: "/api/model", query: query, timeout: timeout, server: server)
-    let active = payload.data.filter { $0.enabled && $0.status == "active" }
-    var version = await OpenCodeReadCache.shared.serverVersion(server.persistenceID)
-    if version == nil, active.contains(where: { $0.capabilities?.input?.contains("audio") == true }),
-       let info: ServerInfoPayload = try? await request(path: "/api/info", timeout: 3, retry: .once, server: server) {
-      version = info.version
-      await OpenCodeReadCache.shared.storeServerVersion(info.version, for: server.persistenceID)
+    let defaultTask = Task<DataPayload<ModelInfoPayload?>?, Never> {
+      try? await request(
+        path: "/api/model/default",
+        query: query,
+        timeout: timeout,
+        server: server
+      )
     }
-    var names: [String: String] = [:]
-    for provider in await providers?.data ?? [] { names[provider.id] = provider.displayName }
-    let models = active.map { $0.model(on: version, providerNames: names) }
-    let defaultModel = await defaultPayload?.data?.model(on: version, providerNames: names)
-    // An unread config (a cold location's boot timing out) names no model:
-    // taking the server's default for it would put its newest model ahead
-    // of the person's own picks. A configured model is still that default.
-    let configuredModel = await configPayload?.last { $0.model != nil }?.model
-    let catalog = OpenCodeModelCatalog(models: models, defaultModel: defaultModel, configuredModel: configuredModel)
-    await OpenCodeReadCache.shared.storeModelCatalog(catalog, for: key)
+    let configTask = Task<[ConfigEntryPayload]?, Never> {
+      try? await request(
+        path: "/api/config",
+        query: query,
+        timeout: timeout,
+        server: server
+      )
+    }
+    let providersTask = Task<DataPayload<[ProviderInfoPayload]>?, Never> {
+      try? await request(
+        path: "/api/provider",
+        query: query,
+        timeout: timeout,
+        retry: .once,
+        server: server
+      )
+    }
+    defer {
+      defaultTask.cancel()
+      configTask.cancel()
+      providersTask.cancel()
+    }
+    let outcome: Result<OpenCodeModelCatalog, OpenCodeClientError> = await withTaskCancellationHandler {
+      do throws(OpenCodeClientError) {
+        let payload: DataPayload<[ModelInfoPayload]> = try await request(path: "/api/model", query: query, timeout: timeout, server: server)
+        // Keep the full boot timeout while the list loads, then cap waiting
+        // on each optional read independently so one stall never drops the others.
+        let grace = RetryBudget(.seconds(2))
+        let active = payload.data.filter { $0.enabled && $0.status == "active" }
+        var version = await OpenCodeReadCache.shared.serverVersion(server.persistenceID)
+        let shouldProbeVersion = version == nil && active.contains {
+          $0.capabilities?.input?.contains("audio") == true
+        }
+        async let infoPayload: ServerInfoPayload? = {
+          guard shouldProbeVersion, !Task.isCancelled else { return nil }
+          let remaining = grace.remaining
+          guard remaining > .zero else { return nil }
+          return await RetryBudget.bounded(remaining) { () async -> ServerInfoPayload? in
+            guard !Task.isCancelled else { return nil }
+            return try? await request(path: "/api/info", timeout: 3, retry: .once, server: server)
+          } ?? nil
+        }()
+        async let defaultPayload: DataPayload<ModelInfoPayload?>? = RetryBudget.bounded(grace.remaining) {
+          await withTaskCancellationHandler {
+            await defaultTask.value
+          } onCancel: {
+            defaultTask.cancel()
+          }
+        } ?? nil
+        async let configPayload: [ConfigEntryPayload]? = RetryBudget.bounded(grace.remaining) {
+          await withTaskCancellationHandler {
+            await configTask.value
+          } onCancel: {
+            configTask.cancel()
+          }
+        } ?? nil
+        async let providers: DataPayload<[ProviderInfoPayload]>? = RetryBudget.bounded(grace.remaining) {
+          await withTaskCancellationHandler {
+            await providersTask.value
+          } onCancel: {
+            providersTask.cancel()
+          }
+        } ?? nil
+        if let info = await infoPayload, !Task.isCancelled {
+          version = info.version
+          await OpenCodeReadCache.shared.storeServerVersion(info.version, for: server.persistenceID)
+        }
+        var names: [String: String] = [:]
+        for provider in await providers?.data ?? [] { names[provider.id] = provider.displayName }
+        let models = active.map { $0.model(on: version, providerNames: names) }
+        let defaultModel = await defaultPayload?.data?.model(on: version, providerNames: names)
+        // An unread config (a cold location's boot timing out) names no model:
+        // taking the server's default for it would put its newest model ahead
+        // of the person's own picks. A configured model is still that default.
+        let configuredModel = await configPayload?.last { $0.model != nil }?.model
+        return .success(OpenCodeModelCatalog(models: models, defaultModel: defaultModel, configuredModel: configuredModel))
+      } catch {
+        return .failure(error)
+      }
+    } onCancel: {
+      defaultTask.cancel()
+      configTask.cancel()
+      providersTask.cancel()
+    }
+    let catalog = try outcome.get()
+    guard !Task.isCancelled else {
+      throw OpenCodeClientError(message: OpenCodeClientError.unreachableMessage)
+    }
+    await OpenCodeReadCache.shared.storeModelCatalog(
+      catalog,
+      for: key,
+      serverID: server.persistenceID,
+      generation: generation
+    )
     return catalog
   }
 

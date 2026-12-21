@@ -40,6 +40,7 @@ struct VoiceOpenLinkFeature {
     static let covered = "The user has another screen open in the OpenCode iOS app, so they can’t see the request. Text the link instead."
     static let missing = "Pass the link to open as `url`."
     static let invalid = "That isn’t a link the phone can open. Pass a full https link or an app link."
+    static let install = "Store and app install links can’t be opened from a call."
     static let failed = "The user tapped Open, but nothing on the phone could open the link. Text it instead."
 
     static func scheme(_ scheme: String) -> String {
@@ -64,7 +65,8 @@ struct VoiceOpenLinkFeature {
     guard raw.count <= 8_192, let url = URL(string: raw), let scheme = url.scheme?.lowercased(),
           scheme.range(of: #"^[a-z][a-z0-9+.\-]*$"#, options: .regularExpression) != nil
     else { return .failure(Failure(Refusal.invalid)) }
-    guard !refusedSchemes.contains(scheme), !BrowserLinkPolicy.isInstallLink(url) else { return .failure(Failure(Refusal.scheme(scheme))) }
+    guard !refusedSchemes.contains(scheme) else { return .failure(Failure(Refusal.scheme(scheme))) }
+    guard !BrowserLinkPolicy.isInstallLink(url) else { return .failure(Failure(Refusal.install)) }
     if scheme == "https", url.host()?.isEmpty != false { return .failure(Failure(Refusal.invalid)) }
     return .success(url)
   }

@@ -11,13 +11,21 @@ extension HomeFeature {
 
   func resolveSessionLinks(_ ids: [String], into state: inout State) -> Effect<Action> {
     var answers: [String: SessionLinkTarget] = [:]
+    var queued: Set<String> = []
+    var seededQueue = false
     for id in ids {
       if let session = state.linkedSession(id) {
         answers[id] = SessionLinkTarget(session)
       } else if state.missingLinkedSessionIDs.contains(id) {
         answers[id] = .missing
-      } else if !state.linkedSessionFetches.contains(id), !state.linkedSessionQueue.contains(id) {
-        state.linkedSessionQueue.append(id)
+      } else if !state.linkedSessionFetches.contains(id) {
+        if !seededQueue {
+          queued = Set(state.linkedSessionQueue)
+          seededQueue = true
+        }
+        if queued.insert(id).inserted {
+          state.linkedSessionQueue.append(id)
+        }
       }
     }
     state.applySessionLinks(answers)
@@ -29,8 +37,10 @@ extension HomeFeature {
     var effects: [Effect<Action>] = []
     let server = state.server
     let client = openCodeClient
-    while state.linkedSessionFetches.count < Self.linkedSessionFetchLimit, !state.linkedSessionQueue.isEmpty {
-      let id = state.linkedSessionQueue.removeFirst()
+    var head = 0
+    while state.linkedSessionFetches.count < Self.linkedSessionFetchLimit, head < state.linkedSessionQueue.count {
+      let id = state.linkedSessionQueue[head]
+      head += 1
       state.linkedSessionFetches.insert(id)
       effects.append(.run { send in
         do throws(OpenCodeClientError) {
@@ -39,6 +49,9 @@ extension HomeFeature {
           await send(.linkedSessionFetched(id, .failure(error)))
         }
       })
+    }
+    if head > 0 {
+      state.linkedSessionQueue.removeFirst(head)
     }
     return .merge(effects)
   }

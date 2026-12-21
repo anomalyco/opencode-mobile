@@ -176,6 +176,34 @@ struct DrawerCallTests {
     #expect(!state.drawerCallIsLive)
   }
 
+  /// When the floating orb is hidden behind the drawer (a failure/dropped card
+  /// or pending AI consent sheet), tapping the Call button closes the drawer
+  /// instead of messaging the unmounted orb.
+  @Test func tappingWhileTheFloatingOrbIsHiddenClosesTheDrawer() async {
+    let cases: [(VoiceFeature.State.Phase, ServerVoiceProvider?)] = [
+      (.failed("No key"), nil),
+      (.dropped, nil),
+      (.connecting, .openAI),
+    ]
+    for (phase, consent) in cases {
+      var state = home()
+      state.sessionDetail = SessionFeature.State(server: server, session: newer, cachedItems: [])
+      var voice = VoiceFeature.State(server: server, session: newer)
+      voice.phase = phase
+      voice.pendingAIConsent = consent
+      state.sessionDetail?.voice = voice
+      #expect(state.drawerCallIsLive)
+
+      let log = LockIsolated<[String]>([])
+      let store = store(state, haptics: log)
+      store.exhaustivity = .on
+      await store.send(.drawerCallTapped) {
+        $0.drawerCloseRequests = 1
+      }
+      #expect(log.value.isEmpty)
+    }
+  }
+
   /// A live call shows even with Voice since turned off: the button is how
   /// to find it.
   @Test func aLiveCallShowsWithVoiceOff() {

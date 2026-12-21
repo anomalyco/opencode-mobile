@@ -22,6 +22,12 @@
     <string name="drawer_new_session">Yeni sessiya</string>
     <string name="drawer_start_voice_call_description">Səsli zəng başlat</string>
 
+    <!-- Keyboard shortcuts -->
+    <string name="drawer_shortcuts_title">Sessiyalar</string>
+    <string name="drawer_shortcut_search">Sessiyaları axtar</string>
+    <string name="drawer_shortcut_previous">Əvvəlki sessiya</string>
+    <string name="drawer_shortcut_next">Növbəti sessiya</string>
+
     <!-- Archived page -->
     <string name="drawer_archived">Arxivlənmiş</string>
     <string name="drawer_archived_search_placeholder">Arxivdə axtar</string>
@@ -38,7 +44,6 @@
     <string name="drawer_mark_as_unread">Oxunmamış kimi işarələ</string>
     <string name="drawer_mute">Səssizə al</string>
     <string name="drawer_unmute">Səsi aç</string>
-    <string name="drawer_hide">Gizlət</string>
     <string name="drawer_unhide">Göstər</string>
     <string name="drawer_move_up">Yuxarı keçir</string>
     <string name="drawer_move_down">Aşağı keçir</string>

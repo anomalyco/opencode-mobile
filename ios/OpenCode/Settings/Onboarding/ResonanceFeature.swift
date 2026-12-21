@@ -43,6 +43,19 @@ struct ResonanceFeature {
     var landing = Landing.none
     /// The computer the landing is for, named in the connected announcement.
     var landedName: String?
+    /// Saved server IDs and install history before this onboarding attempt persisted
+    /// a server on health check, so cancelling before landing can undo that save.
+    var priorServerIDs: Set<String>?
+    var priorInstallHistory: InstallHistory?
+    /// Persistence IDs persisted by this onboarding flow itself, so cancelling
+    /// never deletes a server saved concurrently by another window.
+    var savedServerIDs: Set<String> = []
+    /// Last-used server persistence ID before this onboarding attempt persisted a
+    /// server, so rollback restores `savedServer` only when that entry was replaced.
+    var priorSavedServerID: String?
+    /// Prior saved servers replaced by this onboarding flow (same URL under a new
+    /// username or address set), restored on rollback unless another window took over.
+    var supersededServers: [OpenCodeServer] = []
   }
 
   /// Where OpenCode runs on the computer: which steps the page lists.
@@ -142,6 +155,11 @@ struct ResonanceFeature {
         state.isManualOpen = false
         state.landing = .none
         state.landedName = nil
+        state.priorServerIDs = nil
+        state.priorInstallHistory = nil
+        state.savedServerIDs = []
+        state.priorSavedServerID = nil
+        state.supersededServers = []
         return .merge(
           .cancel(id: CancelID.lock), .cancel(id: CancelID.pasted),
           .cancel(id: CancelID.camera), .cancel(id: CancelID.landing)
@@ -312,6 +330,11 @@ struct ResonanceFeature {
         state.retryLink = nil
         state.retryArrival = nil
         state.manualAttempt = false
+        state.priorServerIDs = nil
+        state.priorInstallHistory = nil
+        state.savedServerIDs = []
+        state.priorSavedServerID = nil
+        state.supersededServers = []
         return .none
 
       case .delegate:

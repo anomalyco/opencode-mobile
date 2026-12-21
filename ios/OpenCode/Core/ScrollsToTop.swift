@@ -6,6 +6,7 @@ import UIKit
 /// it turned off take it again once it's uncovered.
 @MainActor
 final class ScrollsToTopSuspension {
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   private struct Entry {
     weak var scrollView: UIScrollView?
   }

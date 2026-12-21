@@ -122,12 +122,9 @@ val State.foregroundWork: State.ForegroundWork?
         return null
     }
 
-/** A quiet line under a send waiting behind one that failed. */
+/** A failed send no longer holds up later ones, and a send being tried again reads as sent until it fails for good. */
 val State.deliveryNotes: Map<String, DeliveryNote>
-    get() {
-        if (failedSends.isEmpty()) return emptyMap()
-        return promptStates.filterValues { it.admission == State.PromptState.Admission.sent }.mapValues { DeliveryNote.waiting }
-    }
+    get() = emptyMap()
 
 /** The newest finished compaction in this screen's session. */
 val State.completedCompactionMark: VoiceFeature.State.CompactionMark?
@@ -664,14 +661,14 @@ val State.hasPendingLocalPrompt: Boolean
 val State.hasMovingLocalPrompt: Boolean
     get() = queuedInputs.any {
         promptStates[it.id]?.ownsRun == true && promptStates[it.id]?.admission == State.PromptState.Admission.admitted
-    } || (isSubmittingPrompt && failedSends.isEmpty())
+    } || isSubmittingPrompt
 
 /** A send from here the agent takes without waiting for a run to end well. */
 val State.hasSteerOnItsWay: Boolean
     get() = queuedInputs.any {
         it.delivery == OpenCodeDelivery.Steer && promptStates[it.id]?.ownsRun == true &&
             promptStates[it.id]?.admission == State.PromptState.Admission.admitted
-    } || (failedSends.isEmpty() && promptStates.any { (id, prompt) ->
+    } || (promptStates.any { (id, prompt) ->
         prompt.admission == State.PromptState.Admission.sent && (deliveryOverrides[id] ?: sentDeliveries[id]) != OpenCodeDelivery.Queue
     })
 
@@ -737,7 +734,10 @@ fun State.restoreDraft(saved: DraftState): State {
 
 /** A failed upload blocks sending until it is retried or removed. */
 val State.canSendPrompt: Boolean
-    get() = !isWaitingForUploads && hasPromptContent && pendingFiles.none { it.isFailed }
+    get() = !isSubagentSession && !isWaitingForUploads && hasPromptContent && pendingFiles.none { it.isFailed }
+
+/** A subagent's session: its parent prompts it, never the person. */
+val State.isSubagentSession: Boolean get() = session?.parentID != null
 
 /** Whether the selected model reads [input] ("pdf", "image") natively. */
 fun State.currentModelReads(input: String): Boolean {

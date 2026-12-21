@@ -76,25 +76,32 @@ struct QRCodeCamera: UIViewRepresentable {
       guard shouldRun != isSessionActive else { return }
       isSessionActive = shouldRun
       if shouldRun {
-        configureIfNeeded()
+        guard configureIfNeeded() else {
+          isSessionActive = false
+          return
+        }
         capture.start()
       } else {
         capture.stop()
       }
     }
 
-    private func configureIfNeeded() {
-      guard !isConfigured else { return }
-      isConfigured = true
+    private func configureIfNeeded() -> Bool {
+      guard !isConfigured else { return true }
       let session = capture.session
+      session.beginConfiguration()
+      defer { session.commitConfiguration() }
       guard let device = AVCaptureDevice.default(for: .video),
             let input = try? AVCaptureDeviceInput(device: device),
             session.canAddInput(input)
-      else { return }
+      else { return false }
       session.addInput(input)
 
       let output = AVCaptureMetadataOutput()
-      guard session.canAddOutput(output) else { return }
+      guard session.canAddOutput(output) else {
+        session.removeInput(input)
+        return false
+      }
       session.addOutput(output)
       output.setMetadataObjectsDelegate(self, queue: .main)
       output.metadataObjectTypes = [.qr]
@@ -105,6 +112,8 @@ struct QRCodeCamera: UIViewRepresentable {
       layer.matchInterfaceOrientation(of: self)
       self.layer.addSublayer(layer)
       preview = layer
+      isConfigured = true
+      return true
     }
 
     override func layoutSubviews() {

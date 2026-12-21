@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">ຕັດແຖວ</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">ຈະບໍ່ຖາມອີກສຳລັບ</string>
     <string name="composer_request_always_allow">ອະນຸຍາດສະເໝີ</string>
 
     <!-- Queued messages -->
@@ -78,7 +77,6 @@
     <string name="composer_request_summary_hide_action">ຫລົບຊ່ອນລາຍລະອຽດ</string>
     <string name="composer_request_summary_show_command_action">ສະແດງຄຳສັ່ງເຕັມ</string>
     <string name="composer_request_summary_show_details_action">ສະແດງລາຍລະອຽດທັງໝົດ</string>
-    <string name="composer_request_show_scope_action">ສະແດງສິ່ງທີ່ຈະບໍ່ຖາມອີກ</string>
     <string name="composer_request_allow_once">ອະນຸຍາດຄັ້ງດຽວ</string>
     <string name="composer_request_sending_description">ກຳລັງສົ່ງ</string>
 

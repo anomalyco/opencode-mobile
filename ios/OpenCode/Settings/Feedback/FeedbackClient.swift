@@ -64,8 +64,11 @@ nonisolated enum FeedbackSender {
           return .success(receipt)
         case 409, 429:
           failure = response.statusCode == 429 ? .rateLimited : .server
-          let wait = response.value(forHTTPHeaderField: "Retry-After").flatMap(Double.init) ?? backoff
-          AppLog.network.notice("Feedback asked to wait status=\(response.statusCode) seconds=\(Int(wait))")
+          let wait = response.value(forHTTPHeaderField: "Retry-After")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .flatMap(Double.init)
+            .flatMap { $0.isFinite && $0 >= 0 ? $0 : nil } ?? backoff
+          AppLog.network.notice("Feedback asked to wait status=\(response.statusCode) seconds=\(Int(min(wait, Double(Int32.max))))")
           guard attempt < attempts, wait <= longestWait else { return .failure(failure) }
           await sleep(max(wait, 1))
         case 500...:

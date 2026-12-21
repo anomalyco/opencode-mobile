@@ -23,6 +23,12 @@
     <string name="drawer_new_session">Jauna sesija</string>
     <string name="drawer_start_voice_call_description">Sākt balss zvanu</string>
 
+    <!-- Keyboard shortcuts -->
+    <string name="drawer_shortcuts_title">Sesijas</string>
+    <string name="drawer_shortcut_search">Meklēt sesijas</string>
+    <string name="drawer_shortcut_previous">Iepriekšējā sesija</string>
+    <string name="drawer_shortcut_next">Nākamā sesija</string>
+
     <!-- Archived page -->
     <string name="drawer_archived">Arhivētās</string>
     <string name="drawer_archived_search_placeholder">Meklēt arhivētajās</string>
@@ -39,7 +45,6 @@
     <string name="drawer_mark_as_unread">Atzīmēt kā nelasītu</string>
     <string name="drawer_mute">Apklusināt</string>
     <string name="drawer_unmute">Ieslēgt paziņojumus</string>
-    <string name="drawer_hide">Slēpt</string>
     <string name="drawer_unhide">Rādīt</string>
     <string name="drawer_move_up">Pārvietot augšup</string>
     <string name="drawer_move_down">Pārvietot lejup</string>

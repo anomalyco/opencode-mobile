@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Opna ljósmyndina á öllum skjánum</string>
     <string name="session_attachment_image_description">Myndviðhengi %1$d</string>
     <string name="session_attachment_video_description">Myndbandsviðhengi %1$d</string>
+    <string name="session_attachment_video_file_description">Myndbandsviðhengi %1$s</string>
+    <string name="session_attachment_open_video_label">Spila myndbandið á öllum skjánum</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Þitt eigið svar</string>
     <string name="session_answer_own_type_label">Skrifaðu eða lestu inn þitt eigið svar</string>
@@ -138,6 +140,7 @@
     <string name="session_message_placeholder">Skilaboð</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Til baka í aðalsetu</string>
+    <string name="session_subagent_main_session">Aðalseta</string>
     <string name="session_header_open_from_catch_up_label">Opna setuna og loka yfirferð</string>
     <string name="session_header_show_details_label">Sýna upplýsingar um setu</string>
     <string name="session_header_idle_description">Aðgerðalaus</string>
@@ -166,9 +169,8 @@
     <string name="session_shell_load_earlier">Hlaða eldra</string>
     <string name="session_shell_output_unavailable_title">Úttak ekki tiltækt</string>
     <string name="session_shell_output_unavailable_message">Úttak þessarar skeljar er ekki lengur á netþjóninum.</string>
-    <string name="session_shell_no_output_yet_title">Ekkert úttak enn</string>
     <string name="session_shell_no_output_title">Ekkert úttak</string>
-    <string name="session_shell_no_output_yet_message">Úttak birtist hér þegar skipunin skrifar það.</string>
+    <string name="session_shell_waiting_for_output">Bíður eftir úttaki…</string>
     <string name="session_shell_status_stopping">Stöðvar…</string>
     <string name="session_shell_status_unavailable">Ekki tiltækt</string>
     <string name="session_shell_status_interrupted">Truflað</string>
@@ -305,6 +307,9 @@
     <string name="session_starter_project_purpose">Hvað gerir þetta verkefni?</string>
     <string name="session_starter_code_tour">Farðu stuttlega yfir kóðann fyrir mig</string>
     <string name="session_starter_recent_changes">Hvað hefur breyst hér nýlega?</string>
+    <string name="session_starter_get_set_up">Hjálpaðu mér að setja upp OpenCode</string>
+    <string name="session_starter_what_can_you_do">Hvað geturðu hjálpað mér með?</string>
+    <string name="session_starter_organize_plan">Hjálpaðu mér að skipuleggja lista eða áætlun</string>
 
     <!-- Shell output -->
     <string name="session_shell_refresh_failed">Ekki tókst að endurhlaða úttak</string>

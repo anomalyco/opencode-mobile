@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">自動換行</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">以下項目不再詢問</string>
     <string name="composer_request_always_allow">永遠允許</string>
 
     <!-- Queued messages -->
@@ -78,7 +77,6 @@
     <string name="composer_request_summary_hide_action">隱藏詳細資訊</string>
     <string name="composer_request_summary_show_command_action">顯示完整命令</string>
     <string name="composer_request_summary_show_details_action">顯示完整詳細資訊</string>
-    <string name="composer_request_show_scope_action">顯示不再詢問的項目</string>
     <string name="composer_request_allow_once">允許一次</string>
     <string name="composer_request_sending_description">傳送中</string>
 

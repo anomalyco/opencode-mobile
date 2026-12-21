@@ -378,6 +378,7 @@ struct FullscreenViewerFeature {
     case toggleSource, toggleWrap, shareDismissed, disappeared
     case retryPageTapped(String)
     case mediaLoaded(pageID: String, MediaReferenceLoadResult)
+    case mediaDecoded(pageID: String, UIImage?)
     case originalDecoded(pageID: String, UIImage?)
     case imageTapped
     case closeTapped
@@ -399,6 +400,7 @@ struct FullscreenViewerFeature {
   @Dependency(\.photoSave) private var photoSave
   @Dependency(\.imageShare) private var imageShare
   @Dependency(\.mediaReferenceClient) private var mediaReferences
+  @Dependency(\.transcriptImageCache) private var imageCache
   @Dependency(\.haptics) private var haptics
 
   private let sessionMedia: SessionVisualMedia?
@@ -498,7 +500,7 @@ struct FullscreenViewerFeature {
         guard state.drawing == nil, let id = state.selectedPage?.id else { return .none }
         if case .ready(.player, _) = state.selectedPage?.phase { state.selectedPage?.phase = .opening }
         if case .preparingPreview = state.selectedPage?.phase { state.selectedPage?.phase = .opening }
-        return .merge(.cancel(id: CancelID.file(id)), .cancel(id: CancelID.export), .cancel(id: CancelID.frame))
+        return cancelPage(id)
 
       case .task:
         return loadSelected(in: &state)
@@ -523,17 +525,33 @@ struct FullscreenViewerFeature {
         switch result {
         case let .loaded(data):
           let hash = state.preview.pages[index].mediaHash
-          if let image = CachedImage.decoded(id: pageID, data: data, mediaHash: hash) ?? UIImage(data: data) {
+          if let image = imageCache.image(forKey: CachedImage.cacheKey(id: pageID, mediaHash: hash)) {
             state.preview.pages[index].image = image
             state.preview.pages[index].isUnavailable = false
             state.preview.pages[index].loadFailed = false
-          } else {
-            state.preview.pages[index].loadFailed = true
+            return .none
           }
+          return .run { [imageCache] send in
+            let image = await Self.decodeMedia(id: pageID, data: data, mediaHash: hash, cache: imageCache)
+            try Task.checkCancellation()
+            await send(.mediaDecoded(pageID: pageID, image))
+          }
+          .cancellable(id: CancelID.pageLoad(pageID), cancelInFlight: true)
         case .unavailable:
           state.preview.pages[index].isUnavailable = true
           state.preview.pages[index].loadFailed = false
         case .failed:
+          state.preview.pages[index].loadFailed = true
+        }
+        return .none
+
+      case let .mediaDecoded(pageID, image):
+        guard let index = state.activeImageIndex(pageID) else { return .none }
+        if let image {
+          state.preview.pages[index].image = image
+          state.preview.pages[index].isUnavailable = false
+          state.preview.pages[index].loadFailed = false
+        } else {
           state.preview.pages[index].loadFailed = true
         }
         return .none
@@ -692,8 +710,17 @@ struct FullscreenViewerFeature {
       state.selectedPage?.phase = .opening
     }
     state.shareProgress = nil
-    return .merge(.cancel(id: CancelID.file(id)), .cancel(id: CancelID.export), .cancel(id: CancelID.frame),
-                  .cancel(id: CancelID.original(id)), .cancel(id: CancelID.pageLoad(id)))
+    return cancelPage(id)
+  }
+
+  private func cancelPage(_ id: String) -> Effect<Action> {
+    .merge(
+      .cancel(id: CancelID.file(id)),
+      .cancel(id: CancelID.export),
+      .cancel(id: CancelID.frame),
+      .cancel(id: CancelID.original(id)),
+      .cancel(id: CancelID.pageLoad(id))
+    )
   }
 
   private func loadSelected(in state: inout State) -> Effect<Action> {
@@ -731,7 +758,7 @@ struct FullscreenViewerFeature {
     let confirmedSize: Int64?
     if confirmed {
       guard case let .confirmLarge(size) = page.phase else { return .none }
-      confirmedSize = size
+      confirmedSize = size ?? 0
     } else { confirmedSize = nil }
     if export { state.shareProgress = "Downloading…" } else { state.selectedPage?.phase = .opening }
     return .run { send in
@@ -768,13 +795,22 @@ struct FullscreenViewerFeature {
     }
     state.preview.pages[index].loadFailed = false
     guard let server = state.preview.server else {
-      if let data = mediaReferences.cachedData(hash),
-         let image = CachedImage.decoded(id: id, data: data, mediaHash: hash) ?? UIImage(data: data) {
+      if let image = imageCache.image(forKey: CachedImage.cacheKey(id: id, mediaHash: hash)) {
         state.preview.pages[index].image = image
-      } else {
-        state.preview.pages[index].isUnavailable = true
+        return .none
       }
-      return .none
+      return .run { [mediaReferences, imageCache] send in
+        let (found, image) = await Self.loadCachedMedia(
+          id: id, mediaHash: hash, mediaReferences: mediaReferences, cache: imageCache
+        )
+        try Task.checkCancellation()
+        if found {
+          await send(.mediaDecoded(pageID: id, image))
+        } else {
+          await send(.mediaLoaded(pageID: id, .unavailable))
+        }
+      }
+      .cancellable(id: CancelID.pageLoad(id), cancelInFlight: true)
     }
     return .run { [mediaReferences] send in
       let result = await mediaReferences.load(server, hash: hash)
@@ -782,6 +818,32 @@ struct FullscreenViewerFeature {
       await send(.mediaLoaded(pageID: id, result))
     }
     .cancellable(id: CancelID.pageLoad(id), cancelInFlight: true)
+  }
+
+  @concurrent
+  private static func loadCachedMedia(
+    id: String,
+    mediaHash: String,
+    mediaReferences: MediaReferenceClient,
+    cache: DecodedImageCache
+  ) async -> (found: Bool, image: UIImage?) {
+    guard !Task.isCancelled, let data = mediaReferences.cachedData(mediaHash) else { return (false, nil) }
+    return (true, await decodeMedia(id: id, data: data, mediaHash: mediaHash, cache: cache))
+  }
+
+  @concurrent
+  private static func decodeMedia(
+    id: String,
+    data: Data,
+    mediaHash: String?,
+    cache: DecodedImageCache
+  ) async -> UIImage? {
+    let key = CachedImage.cacheKey(id: id, mediaHash: mediaHash)
+    if let hit = cache.image(forKey: key) { return hit }
+    guard !Task.isCancelled, !data.isEmpty, let image = UIImage(data: data) else { return nil }
+    let prepared = image.preparingForDisplay() ?? image
+    cache.insert(prepared, forKey: key)
+    return prepared
   }
 }
 

@@ -517,7 +517,11 @@ struct VoiceCallFailure: View {
     }
     .padding(14)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .openCodeGlass(in: .rect(cornerRadius: 22))
+    .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22, style: .continuous))
+    .overlay {
+      RoundedRectangle(cornerRadius: 22, style: .continuous)
+        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+    }
     .accessibilityElement(children: .contain)
   }
 

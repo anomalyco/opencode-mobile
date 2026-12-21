@@ -51,6 +51,7 @@
     <!-- File viewer -->
     <string name="media_file_show_preview_description">Zobraziť náhľad</string>
     <string name="media_file_show_source_description">Zobraziť zdroj</string>
+    <string name="media_file_markdown_too_large">Zobrazuje sa zdroj – tento súbor je príliš veľký alebo zložitý na náhľad</string>
     <string name="media_file_unwrap_lines_description">Nezalamovať riadky</string>
     <string name="media_file_wrap_lines_description">Zalamovať riadky</string>
     <string name="media_file_start_pip_description">Spustiť obraz v obraze</string>

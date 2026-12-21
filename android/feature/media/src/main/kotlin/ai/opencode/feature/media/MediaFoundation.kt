@@ -105,6 +105,8 @@ data class TranscriptImagePreview(val id: String, val pages: List<Page>, val ser
             name = file.reference.name,
             isVideo = file.reference.kind == AgentFileReference.Kind.Video,
             file = file,
+            // A link to a line opens a Markdown file's source at that line.
+            showsSource = file.reference.line != null,
         )
 
         val usesFileViewer: Boolean get() = file != null || videoURL != null
@@ -148,7 +150,11 @@ data class TranscriptImagePreview(val id: String, val pages: List<Page>, val ser
                 selectedID,
                 items.mapIndexed { index, (attachment, image) ->
                     val bytes = MediaReferenceResolver.resolvedData(attachment)
-                    val thumbnail = if (image == null && bytes != null) CachedImage.cachedThumbnail(attachment.id, attachment.mediaHash) else null
+                    // A mosaic tile's smaller thumbnail still opens the viewer at once, until the original decodes.
+                    val thumbnail = if (image == null && bytes != null) {
+                        CachedImage.cachedThumbnail(attachment.id, attachment.mediaHash)
+                            ?: CachedImage.cachedThumbnail(attachment.id, attachment.mediaHash, mosaic = true)
+                    } else null
                     Page(
                         id = attachment.id,
                         image = image ?: thumbnail,

@@ -181,7 +181,7 @@ internal data class PairingSessionPayload(val token: String, val deviceName: Str
 }
 
 @Serializable
-internal data class InfoPayload(val urls: List<String>? = null, val paths: Paths? = null) {
+internal data class InfoPayload(val urls: List<String>? = null, val paths: Paths? = null, val hostname: String? = null) {
     @Serializable
     data class Paths(val tmp: String)
 }
@@ -287,6 +287,7 @@ internal data class ModelInfoPayload(
 @Serializable
 internal data class TimePayload(
     val updated: Double,
+    val busy: Long? = null,
     val idle: Long? = null,
     val viewed: Long? = null,
     /** Set (epoch milliseconds) while the session is archived. */

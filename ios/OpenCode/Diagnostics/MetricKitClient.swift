@@ -162,7 +162,14 @@ nonisolated final class MetricKitStore: @unchecked Sendable {
     }
     queue.async { [self] in
       guard state.withLock({ $0.generation == gen }) else { return }
-      try? FileManager.default.removeItem(at: fileURL)
+      do {
+        try FileManager.default.removeItem(at: fileURL)
+      } catch {
+        let ns = error as NSError
+        if ns.domain != NSCocoaErrorDomain || ns.code != NSFileNoSuchFileError {
+          AppLog.app.debug("MetricKit couldn’t remove payloads: \(ns.domain) \(ns.code)")
+        }
+      }
     }
     notifyChange()
   }
@@ -285,8 +292,19 @@ nonisolated final class MetricKitStore: @unchecked Sendable {
 
   private static func writeDataToDisk(_ data: Data, directory: URL, fileURL: URL) {
     let manager = FileManager.default
-    try? manager.createDirectory(at: directory, withIntermediateDirectories: true)
-    try? data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    do {
+      try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+    } catch {
+      let ns = error as NSError
+      AppLog.app.debug("MetricKit couldn’t create directory: \(ns.domain) \(ns.code)")
+      return
+    }
+    do {
+      try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    } catch {
+      let ns = error as NSError
+      AppLog.app.debug("MetricKit couldn’t write payloads: \(ns.domain) \(ns.code)")
+    }
   }
 }
 

@@ -36,9 +36,10 @@ import UIKit
     var frames: [[String: Any]] = []
     override init() {
       super.init()
-      let link = CADisplayLink(target: self, selector: #selector(tick))
-      self.link = link
-      link.add(to: .main, forMode: .common)
+      link = DisplayLinkTarget.link { [weak self] link in
+        guard let self else { link.invalidate(); return }
+        self.tick(link)
+      }
       sample(event: "begin")
     }
     func stop() { link?.invalidate(); link = nil }
@@ -73,6 +74,7 @@ import UIKit
             AppLog.app.error("Couldn’t write photo return trace: \((error as NSError).code)")
           }
         }
+        if PhotoReturnTrace.capture === self { PhotoReturnTrace.capture = nil }
       }
     }
 

@@ -210,6 +210,8 @@ struct ConnectionDiagnosisCard: View {
       Text("Technical Details")
         .font(.footnote.weight(.medium))
         .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .openCodeTapTarget()
     }
     .tint(.secondary)
   }

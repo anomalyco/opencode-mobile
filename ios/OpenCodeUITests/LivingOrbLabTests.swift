@@ -98,7 +98,7 @@ final class LivingOrbLabTests: SessionLabUITestCase {
     try await waitUntilStill([call])
     let callAt = point(call.frame)
     let orb = app.buttons["floating-call-orb"]
-    let status = app.descendants(matching: .any)["floating-call-status"]
+    let header = app.descendants(matching: .any)["floating-call-header"]
     callAt.tap()
     XCTAssertTrue(orb.waitForExistence(timeout: 8))
     closeSessionDrawer()
@@ -110,19 +110,19 @@ final class LivingOrbLabTests: SessionLabUITestCase {
     try await markSyncPoint(.now)
     orbAt.tap()
     try await Task.sleep(for: beat(1.6))
-    XCTAssertTrue(status.waitForExistence(timeout: 10))
-    let cardStatus = point(status.frame)
-    cardStatus.press(forDuration: 0.1, thenDragTo: cardStatus.withOffset(CGVector(dx: 0, dy: -330)), withVelocity: .slow, thenHoldForDuration: 0.15)
+    XCTAssertTrue(header.waitForExistence(timeout: 10))
+    let cardHeader = point(header.frame)
+    cardHeader.press(forDuration: 0.1, thenDragTo: cardHeader.withOffset(CGVector(dx: 0, dy: -330)), withVelocity: .slow, thenHoldForDuration: 0.15)
     try await Task.sleep(for: beat(2.4))
-    let sheetStatus = point(status.frame)
-    XCTAssertLessThan(sheetStatus.screenPoint.y, cardStatus.screenPoint.y - 200, "Dragged up, the card becomes the sheet")
-    sheetStatus.press(forDuration: 0.1, thenDragTo: sheetStatus.withOffset(CGVector(dx: 0, dy: 280)), withVelocity: .slow, thenHoldForDuration: 0.15)
+    let sheetHeader = point(header.frame)
+    XCTAssertLessThan(sheetHeader.screenPoint.y, cardHeader.screenPoint.y - 200, "Dragged up, the card becomes the sheet")
+    sheetHeader.press(forDuration: 0.1, thenDragTo: sheetHeader.withOffset(CGVector(dx: 0, dy: 280)), withVelocity: .slow, thenHoldForDuration: 0.15)
     try await Task.sleep(for: beat(1.6))
-    let backStatus = point(status.frame)
-    XCTAssertEqual(backStatus.screenPoint.y, cardStatus.screenPoint.y, accuracy: 4, "Dragged down, the sheet steps back to the card")
-    backStatus.press(forDuration: 0.05, thenDragTo: backStatus.withOffset(CGVector(dx: 0, dy: 260)), withVelocity: .fast, thenHoldForDuration: 0)
+    let backHeader = point(header.frame)
+    XCTAssertEqual(backHeader.screenPoint.y, cardHeader.screenPoint.y, accuracy: 4, "Dragged down, the sheet steps back to the card")
+    backHeader.press(forDuration: 0.05, thenDragTo: backHeader.withOffset(CGVector(dx: 0, dy: 260)), withVelocity: .fast, thenHoldForDuration: 0)
     try await Task.sleep(for: beat(1.6))
-    XCTAssertFalse(status.exists, "Dragged down again, it's the orb")
+    XCTAssertFalse(header.exists, "Dragged down again, it's the orb")
     XCTAssertEqual(orb.frame.midY, orbAt.screenPoint.y, accuracy: 2)
     // Each step of the shape's motion so far, for reading hitches and jumps.
     let stageTrace = app.descendants(matching: .any)["floating-call-stage-trace"].firstMatch
@@ -137,7 +137,7 @@ final class LivingOrbLabTests: SessionLabUITestCase {
     // Hang up from the sheet: with the drawer shut it fades where it is.
     orbAt.tap()
     try await Task.sleep(for: beat(1.4))
-    let again = point(status.frame)
+    let again = point(header.frame)
     again.press(forDuration: 0.05, thenDragTo: again.withOffset(CGVector(dx: 0, dy: -330)), withVelocity: .fast, thenHoldForDuration: 0)
     try await Task.sleep(for: beat(1.8))
     point(button("End voice call").frame).tap()
@@ -195,14 +195,15 @@ final class LivingOrbLabTests: SessionLabUITestCase {
     let mute = button("Mute")
     XCTAssertTrue(end.waitForExistence(timeout: 3))
     XCTAssertTrue(end.isHittable && mute.isHittable)
-    // The card stands at the screen's foot, its bottom margin its sides'.
-    XCTAssertLessThan(end.frame.maxY, app.frame.maxY - 24)
+    // The card stands at the screen's foot, its bottom margin its sides'
+    // (12 pt), and End's capsule is inset concentric with its corners (at least 8).
+    XCTAssertLessThan(end.frame.maxY, app.frame.maxY - 20)
 
-    let status = app.descendants(matching: .any)["floating-call-status"]
-    let cardStatus = point(status.frame)
-    cardStatus.press(forDuration: 0.05, thenDragTo: cardStatus.withOffset(CGVector(dx: 0, dy: -330)), withVelocity: .fast, thenHoldForDuration: 0)
+    let header = app.descendants(matching: .any)["floating-call-header"]
+    let cardHeader = point(header.frame)
+    cardHeader.press(forDuration: 0.05, thenDragTo: cardHeader.withOffset(CGVector(dx: 0, dy: -330)), withVelocity: .fast, thenHoldForDuration: 0)
     try await Task.sleep(for: .seconds(1.6))
-    XCTAssertLessThan(status.frame.midY, cardStatus.screenPoint.y - 200, "Dragged up, the card becomes the sheet")
+    XCTAssertLessThan(header.frame.midY, cardHeader.screenPoint.y - 200, "Dragged up, the card becomes the sheet")
     XCTAssertFalse(keyboard.exists)
     XCTAssertTrue(end.isHittable && mute.isHittable)
     XCTAssertLessThan(end.frame.maxY, app.frame.maxY)

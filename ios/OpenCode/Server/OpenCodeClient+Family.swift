@@ -5,7 +5,11 @@ nonisolated extension OpenCodeClient {
   static func requestHomeSnapshot(
     _ server: OpenCodeServer
   ) async throws(OpenCodeClientError) -> OpenCodeHomeSnapshot {
-    async let projects: [ProjectPayload] = request(path: "/api/project", server: server)
+    let (cachedProjects, projectsGeneration) = await OpenCodeReadCache.shared.projectsOrGeneration(for: server.persistenceID)
+    async let fetchedProjects: [ProjectPayload]? = { () async throws(OpenCodeClientError) -> [ProjectPayload]? in
+      guard cachedProjects == nil else { return nil }
+      return try await request(path: "/api/project", server: server)
+    }()
     async let sessions: SessionsPayload = request(
       path: "/api/session",
       query: [
@@ -19,13 +23,43 @@ nonisolated extension OpenCodeClient {
     async let active: DataPayload<[String: ActiveSessionPayload]> = request(path: "/api/session/active", server: server)
 
     do {
-      let (projectPayloads, sessionPayload, activePayload) = try await (projects, sessions, active)
+      let (projectPayloads, sessionPayload, activePayload) = try await (fetchedProjects, sessions, active)
       // A server that ignores `archived=false` still lists them.
       let roots = sessionPayload.data.map(Self.session(from:)).filter { !$0.isArchived }
+      let requiredProjectIDs = Set(roots.map(\.projectID).filter { !$0.isEmpty })
+      func coversRoots(_ list: [OpenCodeProject]) -> Bool {
+        requiredProjectIDs.isSubset(of: Set(list.map(\.id)))
+      }
+      func refetchProjects() async throws(OpenCodeClientError) -> [OpenCodeProject] {
+        let gen = await OpenCodeReadCache.shared.projectsGeneration(for: server.persistenceID)
+        let refreshed: [ProjectPayload] = try await request(path: "/api/project", server: server)
+        let mapped = refreshed.map(Self.project(from:))
+        if await OpenCodeReadCache.shared.storeProjects(mapped, for: server.persistenceID, generation: gen) {
+          return mapped
+        }
+        return await OpenCodeReadCache.shared.projectsOrGeneration(for: server.persistenceID).items ?? mapped
+      }
+      let resolvedProjects: [OpenCodeProject]
+      if let projectPayloads {
+        let mapped = projectPayloads.map(Self.project(from:))
+        if await OpenCodeReadCache.shared.storeProjects(mapped, for: server.persistenceID, generation: projectsGeneration) {
+          resolvedProjects = mapped
+        } else if let current = await OpenCodeReadCache.shared.projectsOrGeneration(for: server.persistenceID).items,
+                  coversRoots(current) {
+          resolvedProjects = current
+        } else {
+          resolvedProjects = try await refetchProjects()
+        }
+      } else if let cachedProjects {
+        let current = await OpenCodeReadCache.shared.projectsOrGeneration(for: server.persistenceID).items ?? cachedProjects
+        resolvedProjects = coversRoots(current) ? current : try await refetchProjects()
+      } else {
+        resolvedProjects = []
+      }
       let activeIDs = Set(activePayload.data.keys)
       let parents = await cachedActiveSessionParents(server, activeIDs: activeIDs, roots: roots.map(\.id))
       return OpenCodeHomeSnapshot(
-        projects: projectPayloads.map(Self.project(from:)),
+        projects: resolvedProjects,
         sessions: roots,
         activeSessionIDs: activeIDs,
         activeSessionParents: parents.isEmpty ? nil : parents,
@@ -41,7 +75,7 @@ nonisolated extension OpenCodeClient {
   /// Maximum concurrent `/api/session/{id}` metadata reads while walking
   /// unknown active ancestry, kept small so background parent discovery never
   /// floods the connection alongside foreground session loads.
-  static let activeAncestryConcurrency = 2
+  static let activeAncestryConcurrency = 6
 
   private static func cachedActiveSessionParents(
     _ server: OpenCodeServer, activeIDs: Set<String>, roots: [String]

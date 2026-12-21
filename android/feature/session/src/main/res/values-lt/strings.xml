@@ -109,6 +109,8 @@
     <string name="session_attachment_open_photo_label">Atidaryti nuotrauką visame ekrane</string>
     <string name="session_attachment_image_description">Vaizdo priedas %1$d</string>
     <string name="session_attachment_video_description">Vaizdo įrašo priedas %1$d</string>
+    <string name="session_attachment_video_file_description">Vaizdo įrašo priedas %1$s</string>
+    <string name="session_attachment_open_video_label">Leisti vaizdo įrašą per visą ekraną</string>
     <!-- Composer controls -->
     <string name="session_answer_own_description">Jūsų atsakymas</string>
     <string name="session_answer_own_type_label">Įveskite arba padiktuokite savo atsakymą</string>
@@ -142,6 +144,7 @@
     <string name="session_message_placeholder">Žinutė</string>
     <!-- Session header -->
     <string name="session_back_to_main_description">Grįžti į pagrindinį seansą</string>
+    <string name="session_subagent_main_session">Pagrindinis seansas</string>
     <string name="session_header_open_from_catch_up_label">Atidaryti seansą ir baigti naujienų peržiūrą</string>
     <string name="session_header_show_details_label">Rodyti seanso informaciją</string>
     <string name="session_header_idle_description">Neaktyvus</string>
@@ -170,9 +173,8 @@
     <string name="session_shell_load_earlier">Įkelti ankstesnę išvestį</string>
     <string name="session_shell_output_unavailable_title">Išvestis nepasiekiama</string>
     <string name="session_shell_output_unavailable_message">Serveryje šio apvalkalo išvesties nebėra.</string>
-    <string name="session_shell_no_output_yet_title">Išvesties dar nėra</string>
     <string name="session_shell_no_output_title">Išvesties nėra</string>
-    <string name="session_shell_no_output_yet_message">Čia rodoma komandos kuriama išvestis.</string>
+    <string name="session_shell_waiting_for_output">Laukiama išvesties…</string>
     <string name="session_shell_status_stopping">Stabdoma…</string>
     <string name="session_shell_status_unavailable">Nepasiekiama</string>
     <string name="session_shell_status_interrupted">Pertraukė</string>
@@ -325,6 +327,9 @@
     <string name="session_starter_project_purpose">Kam skirtas šis projektas?</string>
     <string name="session_starter_code_tour">Trumpai supažindink su kodu</string>
     <string name="session_starter_recent_changes">Kas čia neseniai pasikeitė?</string>
+    <string name="session_starter_get_set_up">Padėk man pradėti naudotis OpenCode</string>
+    <string name="session_starter_what_can_you_do">Kuo gali man padėti?</string>
+    <string name="session_starter_organize_plan">Padėk man susidėlioti sąrašą ar planą</string>
 
     <!-- Shell output -->
     <string name="session_shell_refresh_failed">Nepavyko atnaujinti išvesties</string>

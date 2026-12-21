@@ -1092,7 +1092,9 @@ extra attempts; the identity is observational only (network-resilience.md).
   or external steps (Dismiss, not Cancel). Global and MCP elicitation forms
   (`sessionID == "global"`) pass the active session's `location[directory]` when replying
   or cancelling and name their MCP server (or form title) instead of falling back to
-  “Subagent”.
+  “Subagent”. An MCP form's `metadata.message` (what the server is asking for, such as
+  the command to approve) is drawn as plain text above the prompt in the dock and above
+  the fields in the sheet, unless it only repeats the prompt.
 - Switching into a session whose snapshot was answering a request while a live standard
   call owns audio (or starting a call from a pushed subagent) ends `isAnsweringRequest` at once
   (`HomeFeature.finishDetailTransition`, `startCallOnTop`). When `SessionView` switches

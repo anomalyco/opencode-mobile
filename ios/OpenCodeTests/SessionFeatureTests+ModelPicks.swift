@@ -702,6 +702,7 @@ extension SessionFeatureTests {
       OpenCodeModelCatalog(models: [newest, opus], defaultModel: newest),
     ])
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.continuousClock = ImmediateClock()
       $0.openCodeClient.modelCatalog = { _, _ in catalogs.withValue { $0.removeFirst() } }
     }
 

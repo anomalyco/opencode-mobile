@@ -41,7 +41,6 @@
     <string name="composer_pasted_text_wrap_description">បំបែកបន្ទាត់ស្វ័យប្រវត្តិ</string>
 
     <!-- Permission request -->
-    <string name="composer_request_scope_title">នឹងមិនសួរម្តងទៀតសម្រាប់</string>
     <string name="composer_request_always_allow">អនុញ្ញាតជានិច្ច</string>
 
     <!-- Queued messages -->
@@ -78,7 +77,6 @@
     <string name="composer_request_summary_hide_action">លាក់ព័ត៌មានលម្អិត</string>
     <string name="composer_request_summary_show_command_action">បង្ហាញពាក្យបញ្ជាពេញលេញ</string>
     <string name="composer_request_summary_show_details_action">បង្ហាញព័ត៌មានលម្អិតទាំងអស់</string>
-    <string name="composer_request_show_scope_action">បង្ហាញអ្វីដែលនឹងមិនសួរម្តងទៀត</string>
     <string name="composer_request_allow_once">អនុញ្ញាតម្តង</string>
     <string name="composer_request_sending_description">កំពុងផ្ញើ</string>
 

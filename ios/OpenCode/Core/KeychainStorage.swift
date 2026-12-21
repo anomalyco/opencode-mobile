@@ -2,6 +2,10 @@ import Foundation
 import Security
 import Synchronization
 
+nonisolated enum KeychainStorageError: Error, Equatable, Sendable {
+  case status(OSStatus)
+}
+
 /// Either the real keychain (identified by its service name) or an in-memory
 /// dictionary for tests, so a test run can never read or clobber real secrets.
 nonisolated struct KeychainStorage: Hashable, Sendable {
@@ -26,29 +30,39 @@ nonisolated struct KeychainStorage: Hashable, Sendable {
     Self(identity: "in-memory-\(UUID().uuidString)", accessGroup: nil, thisDeviceOnly: false, memory: Memory())
   }
 
-  func data(for key: String) -> Data? {
-    if let memory { return memory[key] }
+  func read(for key: String) -> Result<Data?, KeychainStorageError> {
+    if let memory { return .success(memory[key]) }
     var query = baseQuery(key)
     query[kSecReturnData as String] = true
     query[kSecMatchLimit as String] = kSecMatchLimitOne
     var result: CFTypeRef?
-    guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess else { return nil }
-    return result as? Data
+    let status = SecItemCopyMatching(query as CFDictionary, &result)
+    switch status {
+    case errSecSuccess: return .success(result as? Data)
+    case errSecItemNotFound: return .success(nil)
+    default: return .failure(.status(status))
+    }
   }
 
-  func set(_ data: Data, for key: String) {
+  func data(for key: String) -> Data? {
+    try? read(for: key).get()
+  }
+
+  @discardableResult
+  func set(_ data: Data, for key: String) -> OSStatus {
     if let memory {
       memory[key] = data
-      return
+      return errSecSuccess
     }
     // Update in place so a failed write never loses the stored credential.
     let update = [kSecValueData as String: data] as CFDictionary
-    guard SecItemUpdate(baseQuery(key) as CFDictionary, update) == errSecItemNotFound else { return }
+    let updateStatus = SecItemUpdate(baseQuery(key) as CFDictionary, update)
+    guard updateStatus == errSecItemNotFound else { return updateStatus }
     var attributes = baseQuery(key)
     attributes[kSecValueData as String] = data
     attributes[kSecAttrAccessible as String] =
       thisDeviceOnly ? kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly : kSecAttrAccessibleAfterFirstUnlock
-    SecItemAdd(attributes as CFDictionary, nil)
+    return SecItemAdd(attributes as CFDictionary, nil)
   }
 
   /// The items the App Store build copies from a TestFlight install: the
@@ -58,7 +72,8 @@ nonisolated struct KeychainStorage: Hashable, Sendable {
   /// Copies each of `keys` this store lacks from `other`. What this store
   /// already holds stays, and `other` is left as it was.
   func adopt(_ keys: [String], from other: Self) {
-    for key in keys where data(for: key) == nil {
+    for key in keys {
+      guard case .success(nil) = read(for: key) else { continue }
       if let data = other.data(for: key) { set(data, for: key) }
     }
   }
@@ -81,9 +96,19 @@ nonisolated struct KeychainStorage: Hashable, Sendable {
     return query
   }
 
-  static func == (lhs: Self, rhs: Self) -> Bool { lhs.identity == rhs.identity }
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.identity == rhs.identity
+      && lhs.accessGroup == rhs.accessGroup
+      && lhs.thisDeviceOnly == rhs.thisDeviceOnly
+      && (lhs.memory != nil) == (rhs.memory != nil)
+  }
 
-  func hash(into hasher: inout Hasher) { hasher.combine(identity) }
+  func hash(into hasher: inout Hasher) {
+    hasher.combine(identity)
+    hasher.combine(accessGroup)
+    hasher.combine(thisDeviceOnly)
+    hasher.combine(memory != nil)
+  }
 
   final class Memory: Sendable {
     private let storage = Mutex<[String: Data]>([:])

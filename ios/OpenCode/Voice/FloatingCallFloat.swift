@@ -168,6 +168,7 @@ struct FloatingCallDrift: Equatable {
 @MainActor
 @Observable
 final class FloatingCallFloatMotion {
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   /// The orb's centre while it's held or drifting; nil at rest.
   private(set) var position: CGPoint?
   private(set) var isHeld = false
