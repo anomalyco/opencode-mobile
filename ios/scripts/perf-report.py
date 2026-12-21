@@ -28,8 +28,11 @@ SCHEMA = 1
 # transcript reports its revision rendered; 4 serves gzip from the gauntlet
 # fixture (URLSession always negotiates it, as the real server does) and paces
 # fixture bandwidth out of a 20 ms token bucket instead of 1 KB sleeps, which
-# used to inflate every cellular transfer by macOS timer slack.
-HARNESS = 4
+# used to inflate every cellular transfer by macOS timer slack; 5 sets
+# HIVEMIND_JOB_CLASS=perf so the remote runner drops the macOS utility QoS
+# clamp (`taskpolicy -c utility`), which coalesced fixture sleeps by ~100-150 ms
+# (inflating 180 ms cellular RTT to ~440 ms and 20 ms pacing quanta to ~160 ms).
+HARNESS = 5
 # Version for `PerformanceLabTests`' `lab.*` metrics (`cached_switch_*`,
 # `uncached_switch_*`, `cold_launch_*`, `resume_*`, `memory_9_sessions_*`), so
 # fixing `PerformanceLabTests` harness delays or cache state doesn't reset the

@@ -294,7 +294,7 @@ it whenever a harness change moves the numbers). Harness 1 had DEBUG on in
 the app; 2 used PERF with fresh inferred from the latest generation and a
 3-frame fallback; 3 waits for the transcript's rendered revision; 4 serves
 gzip from the gauntlet fixture, as the real server does for URLSession, and
-paces fixture bandwidth out of a 20 ms token bucket (below). `lab.*`
+paces fixture bandwidth out of a 20 ms token bucket (below); 5 sets `HIVEMIND_JOB_CLASS=perf` so the remote runner runs the job exclusively without the macOS `utility` QoS clamp (`taskpolicy -c utility`), eliminating ~100–150 ms timer coalescing on fixture RTT, pacing, and streaming-delta sleeps. `lab.*`
 metrics from `PerformanceLabTests` also require the same `LAB_HARNESS`
 (`labHarness` in `run.json`, currently 2: resets transcript cache before
 `testMeasureCachedAndSubagentSwitches`, polls `/lab/marks` instead of

@@ -54,7 +54,7 @@ if [[ $only == cache ]]; then
   if [[ -z ${SIM_UDID:-} ]]; then
     [[ $worker_pin == mini ]] || { print -u2 "perf-run: cache measurements require mini (ios-devbox retired)"; exit 64; }
     rel_prefix=$(git rev-parse --show-prefix 2>/dev/null || true)
-    exec hivemind run --kind xcode-test --worker $worker_pin --pin-reason "single-worker perf baseline partition" --wait 1800 --fetch "${rel_prefix}.lab-output/perf-cache" -- scripts/perf-cache-tests.sh
+    exec env HIVEMIND_JOB_CLASS=perf hivemind run --kind xcode-test --worker $worker_pin --pin-reason "single-worker perf baseline partition" --wait 1800 --fetch "${rel_prefix}.lab-output/perf-cache" -- scripts/perf-cache-tests.sh
   fi
   exec scripts/perf-cache-tests.sh
 fi
@@ -86,7 +86,7 @@ if [[ -z ${SIM_UDID:-} && $inner == 0 ]]; then
   (( parse )) && args+=(--parse)
   [[ -n $smooth_test ]] && args+=(--smooth-test $smooth_test)
   rel_prefix=$(git rev-parse --show-prefix 2>/dev/null || true)
-  MAC_REMOTE_SHARD_UITESTS=0 hivemind run --kind xcode-test --transparent --worker $worker_pin \
+  MAC_REMOTE_SHARD_UITESTS=0 HIVEMIND_JOB_CLASS=perf hivemind run --kind xcode-test --transparent --worker $worker_pin \
     --pin-reason "single-worker perf baseline partition" --wait 7200 \
     --fetch "${rel_prefix}${out_rel}" -- scripts/perf-run.sh $args
   rc=$?
