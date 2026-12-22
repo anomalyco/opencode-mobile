@@ -561,8 +561,10 @@ class Fixture:
                 pace = int(body.get("paceMs", 30))
                 if not 5 <= pace <= 1000:
                     raise ValueError("Stream needs 5 <= paceMs <= 1000")
+                self._stop_stream(session)
                 self._start(session)
-                worker = threading.Thread(target=self._stream_reply, args=(sid, self.stream_generation, pace), daemon=True)
+                session_gen = session["stream_generation"]
+                worker = threading.Thread(target=self._stream_reply, args=(sid, self.stream_generation, session_gen, pace), daemon=True)
                 worker.start()
                 self.record("stream", sid, paceMs=pace)
             elif kind == "rewrite":
@@ -625,7 +627,32 @@ class Fixture:
         session["updated"] = now_ms()
         return edited, appended
 
-    def _stream_reply(self, sid, generation, pace_ms):
+    def _stop_stream(self, session):
+        """Cancel any active `_stream_reply` on `session` and close its open step.
+
+        Called under `self.condition`. Advancing the per-session generation stops
+        only this session's worker before later messages append, keeping message
+        history append-only as on a V2 server.
+        """
+        session["stream_generation"] = session.get("stream_generation", 0) + 1
+        active = session.pop("active_stream_message", None)
+        if not active or "finish" in active:
+            return
+        error = {"type": "aborted", "message": "Interrupted"}
+        for part in active.get("content", []):
+            if part.get("type") == "tool" and part.get("state", {}).get("status") == "running":
+                state = part["state"]
+                part["state"] = {"status": "error", "input": state.get("input", {}),
+                                 "content": state.get("content", []), "error": dict(error)}
+                self.emit("session.tool.failed", {"sessionID": session["id"],
+                          "assistantMessageID": active["id"], "id": part["id"], "error": dict(error)})
+        tokens = {"input": 0, "output": 0, "reasoning": 0, "cache": {"read": 0, "write": 0}}
+        active.update(finish="stop", cost=0, tokens=tokens)
+        active.setdefault("time", {})["completed"] = now_ms()
+        self.emit("session.step.ended", {"sessionID": session["id"], "assistantMessageID": active["id"],
+                  "finish": "stop", "cost": 0, "tokens": dict(tokens)})
+
+    def _stream_reply(self, sid, generation, session_gen, pace_ms):
         """Three steps, each its own assistant message as on a V2 server:
         reasoning with a read and a grep, a short answer with a shell call,
         then the long session's longest Markdown answer with code. Two words
@@ -641,7 +668,9 @@ class Fixture:
 
         def live():
             session = self.sessions.get(sid)
-            return session is not None and session["running"] and self.stream_generation == generation
+            return (session is not None and session["running"]
+                    and self.stream_generation == generation
+                    and session.get("stream_generation") == session_gen)
 
         for index, step in enumerate(steps):
             message_id = f"msg_stream_{now_ms()}_{index}"
@@ -652,6 +681,7 @@ class Fixture:
                            "model": {"id": "gauntlet-model", "providerID": "gauntlet"},
                            "time": {"created": now_ms()}, "content": []}
                 self.sessions[sid]["messages"].append(message)
+                self.sessions[sid]["active_stream_message"] = message
                 self.emit("session.step.started", {"sessionID": sid, "assistantMessageID": message_id, "agent": "build",
                           "model": {"providerID": "gauntlet", "id": "gauntlet-model"}, "started": now_ms()})
             ordinals = {"text": 0, "reasoning": 0}
@@ -698,6 +728,8 @@ class Fixture:
                         part["text"] += delta
                         self.emit(f"session.{kind}.delta", {**base, "ordinal": ordinal, "delta": delta})
                 with self.condition:
+                    if not live():
+                        return
                     part["text"] = source
                     self.emit(f"session.{kind}.ended", {**base, "ordinal": ordinal, "text": source})
             with self.condition:
@@ -706,6 +738,7 @@ class Fixture:
                 last = index == len(steps) - 1
                 message.update(finish="stop" if last else "tool-calls", cost=0, tokens=copy.deepcopy(tokens))
                 message["time"]["completed"] = now_ms()
+                self.sessions[sid].pop("active_stream_message", None)
                 self.emit("session.step.ended", {"sessionID": sid, "assistantMessageID": message_id,
                           "finish": message["finish"], "cost": 0, "tokens": copy.deepcopy(tokens)})
         with self.condition:
@@ -899,6 +932,7 @@ class Fixture:
         self.emit("session.execution.started", {"sessionID": session["id"]})
 
     def _finish(self, session, text):
+        self._stop_stream(session)
         count = sum(1 for m in session["messages"] if m["type"] == "assistant") + 1
         session["messages"].append({"id": f"{session['id']}_reply_{count}_{now_ms()}", "type": "assistant",
                                     "content": [{"type": "text", "text": text}]})
@@ -946,6 +980,7 @@ class Fixture:
             return 422, {"error": "Expected a client-minted msg_ id"}
         if any(m["id"] == message_id for m in session["messages"]):
             return 200, {"data": {"id": message_id}}
+        self._stop_stream(session)
         session["messages"].append({"id": message_id, "type": "user", "text": text})
         self.posts.append({"path": f"/api/session/{session['id']}/prompt", "id": message_id, "text": text, "t": now_ms()})
         self.record("prompt", session["id"], messageID=message_id)
@@ -1950,6 +1985,97 @@ class GauntletContractTests(unittest.TestCase):
         self.assertTrue(all(p["state"]["status"] == "completed" for m in newest for p in m["content"] if p["type"] == "tool"))
         self.assertEqual(len(self.request("/lab/marks?name=fixture_stream_end")[1]["marks"]), 1)
         self.assertEqual(len(self.request(f"/api/session/{LONG_SESSION}/message?limit=200")[1]["data"]), min(200, before + 3))
+
+    def _read_sse_until(self, response, predicate, timeout=10.0):
+        events = []
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            raw = response.readline()
+            if not raw:
+                self.fail(f"SSE stream ended early after {len(events)} events")
+            line = raw.decode()
+            if not line.startswith("data: "):
+                continue
+            ev = json.loads(line[6:])
+            events.append(ev)
+            if predicate(ev):
+                return events
+        self.fail(f"SSE predicate timed out after {timeout}s ({len(events)} events)")
+
+    def test_prompt_stops_active_stream_without_mutating_earlier_message(self):
+        other = session_id(1)
+        self.request("/lab/act", {"action": "reply-delay", "ms": 300})
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/api/event", timeout=10) as response:
+            response.readline(), response.readline()
+            self.request("/lab/act", {"action": "stream", "sessionID": other, "paceMs": 5})
+            self.request("/lab/act", {"action": "stream", "sessionID": LONG_SESSION, "paceMs": 10})
+            before = self._read_sse_until(
+                response, lambda e: e["type"] == "session.reasoning.delta" and e["data"].get("sessionID") == LONG_SESSION
+            )
+            started_id = next(
+                e["data"]["assistantMessageID"] for e in before
+                if e["type"] == "session.step.started" and e["data"].get("sessionID") == LONG_SESSION
+            )
+            prompt_id = f"msg_019{now_ms():09x}aaaaaaaaaaaaaa"
+            code, _ = self.request(f"/api/session/{LONG_SESSION}/prompt", {"id": prompt_id, "text": "Steer mid-stream"})
+            self.assertEqual(code, 200)
+            after_events = self._read_sse_until(
+                response, lambda e: e["type"] == "session.execution.succeeded" and e["data"].get("sessionID") == LONG_SESSION
+            )
+        long_after = [e for e in after_events if e["data"].get("sessionID") == LONG_SESSION]
+        step_end_idx = next(
+            i for i, e in enumerate(long_after)
+            if e["type"] == "session.step.ended" and e["data"].get("assistantMessageID") == started_id
+        )
+        stale = [e for e in long_after[step_end_idx + 1:] if e["data"].get("assistantMessageID") == started_id]
+        self.assertEqual(stale, [], f"interrupted stream kept emitting events after step.ended: {stale}")
+        newest = self.request(f"/api/session/{LONG_SESSION}/message?limit=4")[1]["data"]
+        ids = [m["id"] for m in reversed(newest)]
+        self.assertLess(ids.index(started_id), ids.index(prompt_id))
+        interrupted = next(m for m in newest if m["id"] == started_id)
+        self.assertEqual(interrupted.get("finish"), "stop")
+        self.assertEqual([p["type"] for p in interrupted["content"]], ["reasoning"])
+        # A prompt on one session must not cancel a concurrent stream on another.
+        deadline = time.monotonic() + 10
+        while other in self.request("/api/session/active")[1]["data"]:
+            if time.monotonic() >= deadline:
+                self.fail(f"concurrent stream on {other} did not finish within 10s")
+            time.sleep(0.1)
+        other_newest = self.request(f"/api/session/{other}/message?limit=1")[1]["data"][0]
+        self.assertEqual(other_newest["content"][0]["text"], stream_parts()["answer"])
+
+    def test_prompt_mid_tool_fails_running_tool_before_ending_step(self):
+        self.request("/lab/act", {"action": "reply-delay", "ms": 200})
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/api/event", timeout=10) as response:
+            response.readline(), response.readline()
+            self.request("/lab/act", {"action": "stream", "sessionID": LONG_SESSION, "paceMs": 5})
+            called = self._read_sse_until(
+                response, lambda e: e["type"] == "session.tool.called" and e["data"].get("sessionID") == LONG_SESSION
+            )[-1]
+            step_id, tool_id = called["data"]["assistantMessageID"], called["data"]["id"]
+            prompt_id = f"msg_019{now_ms():09x}bbbbbbbbbbbbbb"
+            code, _ = self.request(f"/api/session/{LONG_SESSION}/prompt", {"id": prompt_id, "text": "Interrupt tool"})
+            self.assertEqual(code, 200)
+            after = self._read_sse_until(
+                response, lambda e: e["type"] == "session.execution.succeeded" and e["data"].get("sessionID") == LONG_SESSION
+            )
+        long_after = [e for e in after if e["data"].get("sessionID") == LONG_SESSION]
+        failed_idx = next(
+            i for i, e in enumerate(long_after)
+            if e["type"] == "session.tool.failed" and e["data"].get("id") == tool_id
+        )
+        ended_idx = next(
+            i for i, e in enumerate(long_after)
+            if e["type"] == "session.step.ended" and e["data"].get("assistantMessageID") == step_id
+        )
+        self.assertLess(failed_idx, ended_idx)
+        self.assertFalse(any(e["type"] == "session.tool.success" and e["data"].get("id") == tool_id for e in long_after[ended_idx + 1:]))
+        newest = self.request(f"/api/session/{LONG_SESSION}/message?limit=4")[1]["data"]
+        interrupted = next(m for m in newest if m["id"] == step_id)
+        self.assertEqual(interrupted.get("finish"), "stop")
+        tool = next(p for p in interrupted["content"] if p.get("id") == tool_id)
+        self.assertEqual(tool["state"]["status"], "error")
+        self.assertEqual(tool["state"]["error"]["type"], "aborted")
 
     def test_a_rewrite_edits_history_and_appends_without_events(self):
         newest = self.request(f"/api/session/{LONG_SESSION}/message?limit=40")[1]["data"]
