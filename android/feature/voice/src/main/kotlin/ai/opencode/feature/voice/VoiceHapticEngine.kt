@@ -3,6 +3,7 @@ package ai.opencode.feature.voice
 import ai.opencode.core.dependencies.*
 import ai.opencode.core.log.AppLog
 import android.content.Context
+import android.os.Build
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -35,7 +36,12 @@ class VoiceHapticEngine(private val context: Context, private val clock: Clock =
     private data class Scheduled(val kind: Kind, val anchor: Duration, val pattern: VoiceHapticPattern) {
         val end get() = anchor + (pattern.duration + 0.012).seconds
     }
-    private val vibrator: Vibrator = context.getSystemService(VibratorManager::class.java).defaultVibrator
+    // VibratorManager.getDefaultVibrator is API 31+: null on Android 11.
+    private val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+    } else {
+        null
+    }
     private val scheduled = mutableListOf<Scheduled>()
     private val lock = Any()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -43,10 +49,10 @@ class VoiceHapticEngine(private val context: Context, private val clock: Clock =
     @Volatile private var prepared = false
     init {
         scope.launch { ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onStop(owner: LifecycleOwner) { synchronized(lock) { scheduled.clear(); vibrator.cancel() } }
+            override fun onStop(owner: LifecycleOwner) { synchronized(lock) { scheduled.clear(); vibrator?.cancel() } }
         }) }
     }
-    override fun prepare() { isCallActive = true; prepared = vibrator.hasVibrator(); if (prepared) AppLog.voice.notice("Call haptics started") }
+    override fun prepare() { isCallActive = true; prepared = vibrator?.hasVibrator() ?: false; if (prepared) AppLog.voice.notice("Call haptics started") }
     @Suppress("DEPRECATION") // API 35 still exposes the user's touch-feedback preference here.
     override fun play(pattern: VoiceHapticPattern, at: Duration, kind: Kind): Boolean = synchronized(lock) {
         if (!prepared || !ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ||
@@ -59,7 +65,8 @@ class VoiceHapticEngine(private val context: Context, private val clock: Clock =
         runCatching { render(now) }.isSuccess
     }
     private fun render(now: Duration) {
-        if (scheduled.isEmpty()) { vibrator.cancel(); return }
+        val v = vibrator ?: return
+        if (scheduled.isEmpty()) { v.cancel(); return }
         val count = max(1, ceil((scheduled.maxOf { it.end } - now).inWholeNanoseconds / 1e6).toInt())
         val amplitudes = IntArray(count)
         for (i in 0 until count) {
@@ -69,12 +76,16 @@ class VoiceHapticEngine(private val context: Context, private val clock: Clock =
                 for (event in s.pattern.events) level = max(level, eventLevel(event, t))
                 for (event in s.pattern.shaped) level = max(level, eventLevel(event, t) * curve(s.pattern.intensity, t))
             }
-            amplitudes[i] = if (vibrator.hasAmplitudeControl()) (level.coerceIn(0f, 1f) * 255).roundToInt() else if (level > 0.1f) VibrationEffect.DEFAULT_AMPLITUDE else 0
+            amplitudes[i] = if (v.hasAmplitudeControl()) (level.coerceIn(0f, 1f) * 255).roundToInt() else if (level > 0.1f) VibrationEffect.DEFAULT_AMPLITUDE else 0
         }
-        if (amplitudes.all { it == 0 }) { vibrator.cancel(); return }
+        if (amplitudes.all { it == 0 }) { v.cancel(); return }
         val (timings, levels) = waveformSteps(amplitudes)
-        vibrator.vibrate(VibrationEffect.createWaveform(timings, levels, -1),
-            VibrationAttributes.Builder().setUsage(VibrationAttributes.USAGE_TOUCH).build())
+        val effect = VibrationEffect.createWaveform(timings, levels, -1)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            v.vibrate(effect, VibrationAttributes.Builder().setUsage(VibrationAttributes.USAGE_TOUCH).build())
+        } else {
+            v.vibrate(effect)
+        }
     }
     override fun cancel(kind: Kind) = synchronized(lock) {
         val now = clock.now()
@@ -86,7 +97,7 @@ class VoiceHapticEngine(private val context: Context, private val clock: Clock =
     override suspend fun finish() {
         val now = clock.now(); val end = synchronized(lock) { scheduled.maxOfOrNull { it.end } }
         if (end != null && end > now) clock.sleep(minOf(end, now + 600.milliseconds) - now + 20.milliseconds)
-        synchronized(lock) { if (!isCallActive) { scheduled.clear(); vibrator.cancel(); prepared = false } }
+        synchronized(lock) { if (!isCallActive) { scheduled.clear(); vibrator?.cancel(); prepared = false } }
     }
     companion object Key : DependencyKey<VoiceHapticPlaying> {
         /**

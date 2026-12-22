@@ -5,6 +5,7 @@ import ai.opencode.core.dependencies.Clock
 import ai.opencode.core.dependencies.dependency
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.os.Build
 import kotlin.math.roundToInt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -66,7 +67,7 @@ class VoiceAudioQuality(private val clock: Clock = dependency(Clock)) {
         private fun ms(duration: Duration) = duration.inWholeNanoseconds / 1e6
         private fun pct(values: List<Double>, p: Double): Int = if (values.isEmpty()) 0 else values.sorted()[((values.size - 1) * p).toInt()].roundToInt()
         fun route(manager: AudioManager = dependency(AppContext).getSystemService(AudioManager::class.java)): String {
-            val device = manager.communicationDevice
+            val device = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) manager.communicationDevice else null
             // Device product names can expose personal names: record only type and rates.
             return listOfNotNull("route in/out: ${device?.type ?: "none"}", "hw ${device?.sampleRates?.joinToString() ?: "unknown"} Hz",
                 "io buffer ${manager.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER) ?: "unknown"} frames", "mode ${manager.mode}",

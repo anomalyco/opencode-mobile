@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.RuntimeShader
 import android.graphics.Shader
+import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.lifecycle.Lifecycle
@@ -166,8 +168,14 @@ internal class ConnectionScopeRenderer {
     var highContrast = false
 
     private val raster = ConnectionTraceRaster()
-    private val shader = RuntimeShader(ConnectionScopeShaders.CONNECTION_SCOPE_FRAGMENT)
-    private val brush = ShaderBrush(shader)
+    // RuntimeShader (API 33): held as Any? so the class loads on Android 11-12 too.
+    private val shader: Any? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        RuntimeShader(ConnectionScopeShaders.CONNECTION_SCOPE_FRAGMENT)
+    } else {
+        null
+    }
+    @Suppress("NewApi")
+    private val brush: Brush? = (shader as? RuntimeShader)?.let { ShaderBrush(it) }
     private var grid: DotScopeGrid? = null
     /** Two fields, alternated per frame, so the render thread never reads one being written. */
     private var fields: List<Pair<Bitmap, BitmapShader>> = emptyList()
@@ -194,7 +202,8 @@ internal class ConnectionScopeRenderer {
             fields = List(2) {
                 val bitmap = Bitmap.createBitmap(next.columns, next.rows, Bitmap.Config.ARGB_8888)
                 bitmap to BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
-                    filterMode = BitmapShader.FILTER_MODE_NEAREST
+                    // setFilterMode is API 33+: on Android 11-12 keep the default.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) filterMode = BitmapShader.FILTER_MODE_NEAREST
                 }
             }
             frameIndex = 0
@@ -202,6 +211,7 @@ internal class ConnectionScopeRenderer {
         return grid
     }
 
+    @Suppress("NewApi")
     fun draw(scope: DrawScope, monitor: ConnectionMonitor) {
         val grid = prepareGrid(scope) ?: return
         if (fields.isEmpty()) return
@@ -226,18 +236,21 @@ internal class ConnectionScopeRenderer {
 
         raster.render(monitor.health, grid, now, elapsed, isStill, highContrast, pixels)
         bitmap.setPixels(pixels, 0, grid.columns, 0, 0, grid.columns, grid.rows)
-        shader.setInputShader("field", fieldShader)
+        val s = shader as? RuntimeShader ?: return
+        if (brush != null) {
+            s.setInputShader("field", fieldShader)
 
-        val (main, mainCore) = trace!!
-        shader.setFloatUniform("grid", grid.pitch, grid.columns.toFloat(), grid.rows.toFloat(), grid.scale)
-        shader.setFloatUniform("origin", grid.originX, grid.originY, grid.width, grid.height)
-        shader.setFloatUniform("state", if (isDark) 1f else 0f, if (highContrast) 1.3f else 1f, FIELD_SCALE, 0f)
-        shader.setFloatUniform("window", windowInset, windowFade, windowInset, cornerRadius)
-        shader.setFloatUniform("mainTint", main.r, main.g, main.b, main.a)
-        shader.setFloatUniform("mainCore", mainCore.r, mainCore.g, mainCore.b, mainCore.a)
-        shader.setFloatUniform("alertTint", palette.alert.r, palette.alert.g, palette.alert.b, palette.alert.a)
-        shader.setFloatUniform("alertCore", palette.alertCore.r, palette.alertCore.g, palette.alertCore.b, palette.alertCore.a)
-        scope.drawRect(brush)
+            val (main, mainCore) = trace!!
+            s.setFloatUniform("grid", grid.pitch, grid.columns.toFloat(), grid.rows.toFloat(), grid.scale)
+            s.setFloatUniform("origin", grid.originX, grid.originY, grid.width, grid.height)
+            s.setFloatUniform("state", if (isDark) 1f else 0f, if (highContrast) 1.3f else 1f, FIELD_SCALE, 0f)
+            s.setFloatUniform("window", windowInset, windowFade, windowInset, cornerRadius)
+            s.setFloatUniform("mainTint", main.r, main.g, main.b, main.a)
+            s.setFloatUniform("mainCore", mainCore.r, mainCore.g, mainCore.b, mainCore.a)
+            s.setFloatUniform("alertTint", palette.alert.r, palette.alert.g, palette.alert.b, palette.alert.a)
+            s.setFloatUniform("alertCore", palette.alertCore.r, palette.alertCore.g, palette.alertCore.b, palette.alertCore.a)
+            scope.drawRect(brush)
+        }
     }
 }
 

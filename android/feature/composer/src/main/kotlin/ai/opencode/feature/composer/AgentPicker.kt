@@ -15,6 +15,7 @@ import ai.opencode.feature.composer.modelpicker.OnePickerChipRoll
 import ai.opencode.feature.composer.plusmenu.findActivity
 import ai.opencode.server.model.AgentDisplayName
 import ai.opencode.server.model.OpenCodeAutocompleteAgent
+import android.os.Build
 import android.os.SystemClock
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
@@ -222,8 +223,10 @@ private fun AgentMenuRow(
 }
 
 // The menu's popup doesn't take focus, so back goes to the activity; overlay priority runs it before the keyboard's.
+// Predictive back (OnBackInvokedDispatcher) is API 33+: on Android 11-12 the menu can't intercept back.
 @Composable
 private fun AgentMenuBackHandler(enabled: Boolean, onBack: () -> Unit) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
     val activity = LocalContext.current.findActivity() ?: return
     val currentOnBack by rememberUpdatedState(onBack)
     DisposableEffect(activity, enabled) {

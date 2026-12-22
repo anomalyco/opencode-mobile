@@ -12,6 +12,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.Build
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import androidx.compose.runtime.getValue
@@ -173,7 +174,12 @@ object ComposerUriStaging {
             throw error
         }
         val declared = resolver.getType(source)?.takeIf { it != "application/octet-stream" }
-        val head = runCatching { destination.inputStream().use { it.readNBytes(4096) } }.getOrDefault(ByteArray(0))
+        // readNBytes is API 33+: on Android 11-12 read into a byte array instead.
+        val head = runCatching { destination.inputStream().use { stream ->
+            val buf = ByteArray(4096)
+            val n = stream.read(buf)
+            buf.copyOfRange(0, if (n < 0) 0 else n)
+        } }.getOrDefault(ByteArray(0))
         return ComposerStagedFile(
             id = id,
             name = fileName,

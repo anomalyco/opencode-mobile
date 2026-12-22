@@ -18,6 +18,7 @@ import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
 import android.media.AudioRecord
 import android.media.AudioRecordingConfiguration
+import android.os.Build
 import android.media.MediaRecorder
 import android.os.Bundle
 import android.os.Handler
@@ -802,9 +803,11 @@ private object LiveDictationAudioEvents {
                 playing = now
             }
         }, main)
-        // A call taking the audio.
-        audioManager.addOnModeChangedListener(Executor(main::post)) { mode ->
-            if (isCallMode(mode)) handler(DictationAudioEvent.InterruptionBegan)
+        // A call taking the audio. addOnModeChangedListener is API 31+: skipped on Android 11.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            audioManager.addOnModeChangedListener(Executor(main::post)) { mode ->
+                if (isCallMode(mode)) handler(DictationAudioEvent.InterruptionBegan)
+            }
         }
         // Devices coming and going.
         audioManager.registerAudioDeviceCallback(object : AudioDeviceCallback() {
@@ -899,7 +902,10 @@ object LiveCapture {
         val modes = AudioManager.OnModeChangedListener { mode ->
             if (LiveDictationAudioEvents.isCallMode(mode)) onEvent(DictationCaptureEvent.Interrupted)
         }
-        audioManager.addOnModeChangedListener(Executor(main::post), modes)
+        // addOnModeChangedListener / removeOnModeChangedListener are API 31+: skipped on Android 11.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            audioManager.addOnModeChangedListener(Executor(main::post), modes)
+        }
         val recordings = object : AudioManager.AudioRecordingCallback() {
             override fun onRecordingConfigChanged(configs: MutableList<AudioRecordingConfiguration>) {
                 val mine = configs.firstOrNull { it.clientAudioSessionId == record.audioSessionId } ?: return
@@ -916,7 +922,9 @@ object LiveCapture {
             },
             removeObservers = {
                 record.removeOnRoutingChangedListener(routing)
-                audioManager.removeOnModeChangedListener(modes)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    audioManager.removeOnModeChangedListener(modes)
+                }
                 audioManager.unregisterAudioRecordingCallback(recordings)
             },
         )

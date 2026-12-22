@@ -8,6 +8,7 @@ import ai.opencode.core.diagnostics.LabMarks
 import ai.opencode.core.log.AppLog
 import android.media.AudioManager
 import android.content.Context
+import android.os.Build
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.VibrationEffect.Composition
@@ -114,19 +115,35 @@ fun <T> HapticEffect(haptic: Haptic, trigger: T, condition: (old: T, new: T) -> 
  */
 internal class LiveHaptics(context: Context) {
     private val context = context.applicationContext
-    private val vibrator: Vibrator =
+    // VibratorManager (API 31): on Android 11 fall back to the legacy VIBRATOR_SERVICE.
+    private val vibrator: Vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
-    private val primitives = vibrator.areAllPrimitivesSupported(
-        Composition.PRIMITIVE_CLICK,
-        Composition.PRIMITIVE_TICK,
-        Composition.PRIMITIVE_LOW_TICK,
-    )
+    } else {
+        context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+    }
+    private val primitives = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        vibrator.areAllPrimitivesSupported(
+            Composition.PRIMITIVE_CLICK,
+            Composition.PRIMITIVE_TICK,
+            Composition.PRIMITIVE_LOW_TICK,
+        )
+    } else {
+        false
+    }
 
     fun play(haptic: Haptic) {
         trace(haptic.name)
         if (!isActive() || !systemHapticsEnabled() || !vibrator.hasVibrator()) return
-        runCatching { vibrator.vibrate(effect(haptic.feedback)) }
+        runCatching { vibrateEffect(effect(haptic.feedback)) }
             .onFailure { AppLog.app.error { "Haptic ${haptic.name} failed: ${it::class.java.simpleName}" } }
+    }
+
+    private fun vibrateEffect(effect: VibrationEffect) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && touch != null) {
+            vibrator.vibrate(effect, touch)
+        } else {
+            vibrator.vibrate(effect)
+        }
     }
 
     /**
@@ -146,7 +163,12 @@ internal class LiveHaptics(context: Context) {
 
     private val tracer = Executors.newSingleThreadExecutor { Thread(it, "haptics-trace").apply { isDaemon = true } }
 
-    private val touch = VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH)
+    // VibrationAttributes.createForUsage (API 33): null on Android 11-12.
+    private val touch: VibrationAttributes? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH)
+    } else {
+        null
+    }
     private val grainEffects = arrayOfNulls<VibrationEffect>(FieldGrain.Kind.entries.size * FieldGrain.LEVELS)
 
     /** One field grain: a single primitive on touch attributes, or nothing without primitive support. */
@@ -162,7 +184,7 @@ internal class LiveHaptics(context: Context) {
             effect = VibrationEffect.startComposition().addPrimitive(primitive, FieldGrain.scale(level)).compose()
             grainEffects[index] = effect
         }
-        runCatching { vibrator.vibrate(effect, touch) }
+        runCatching { vibrateEffect(effect) }
             .onFailure { AppLog.app.error { "Field haptic failed: ${it::class.java.simpleName}" } }
     }
 

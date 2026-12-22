@@ -21,6 +21,7 @@ import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.CompletableDeferred
 import android.os.Bundle
@@ -222,7 +223,10 @@ class MainActivity : ComponentActivity(), SessionKeyboardShortcutHost {
                     false -> UiModeManager.MODE_NIGHT_NO
                     null -> UiModeManager.MODE_NIGHT_AUTO
                 }
-                uiModeManager.setApplicationNightMode(mode)
+                // setApplicationNightMode is API 31+: skipped on Android 11.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    uiModeManager.setApplicationNightMode(mode)
+                }
             }
         }
     }

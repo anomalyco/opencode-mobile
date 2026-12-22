@@ -6,6 +6,7 @@ import ai.opencode.core.dependencies.dependency
 import android.app.LocaleConfig
 import android.app.LocaleManager
 import android.icu.util.ULocale
+import android.os.Build
 import android.os.LocaleList
 import java.text.Normalizer
 import java.util.Locale
@@ -27,8 +28,10 @@ class AppLanguageClient(
     companion object Key : DependencyKey<AppLanguageClient> {
         override val liveValue: AppLanguageClient by lazy {
             val context = dependency(AppContext)
-            val manager = context.getSystemService(LocaleManager::class.java)
-            AppLanguageClient(
+            // LocaleManager and per-app locales are API 33+: on Android 11-12 the app follows the system language.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val manager = context.getSystemService(LocaleManager::class.java)
+                AppLanguageClient(
                 supported = {
                     val locales = LocaleConfig(context).supportedLocales
                     val list = mutableListOf<Locale>()
@@ -52,6 +55,14 @@ class AppLanguageClient(
                     manager.applicationLocales = if (locale == null) LocaleList.getEmptyLocaleList() else LocaleList(locale)
                 },
             )
+            } else {
+                AppLanguageClient(
+                    supported = { listOf(Locale.ENGLISH) },
+                    current = { null },
+                    systemLocales = { listOf(Locale.getDefault()) },
+                    set = { },
+                )
+            }
         }
         override val testValue: AppLanguageClient = AppLanguageClient()
     }

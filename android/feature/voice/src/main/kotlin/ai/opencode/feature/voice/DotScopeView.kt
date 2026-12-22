@@ -13,6 +13,7 @@ import android.graphics.BitmapShader
 import android.graphics.ColorSpace
 import android.graphics.RuntimeShader
 import android.graphics.Shader
+import android.os.Build
 import android.util.Half
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
@@ -187,7 +188,12 @@ class DotScopeRenderer private constructor() {
     var isQuiet = false
         private set
 
-    private val shader = RuntimeShader(DotScopeShaders.dotScopeFragment)
+    // RuntimeShader (API 33): held as Any? so the class loads on Android 11-12 too.
+    private val shader: Any? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        RuntimeShader(DotScopeShaders.dotScopeFragment)
+    } else {
+        null
+    }
     private var grid: DotScopeGrid? = null
     private var field = FloatArray(0)
     private var bitmap: Bitmap? = null
@@ -221,6 +227,7 @@ class DotScopeRenderer private constructor() {
     )
 
     /** One awaited request per display frame, not a queue of work that can outlive its view. */
+    @Suppress("NewApi")
     suspend fun render(nowSeconds: Double, pixelWidth: Int, pixelHeight: Int, scale: Float): Boolean {
         // Snapshot this surface before waiting for the previous frame. No worker reads Compose
         // state, a level source, or mutable main-thread configuration.
@@ -254,12 +261,12 @@ class DotScopeRenderer private constructor() {
                 pixels?.let { bitmap?.copyPixelsFromBuffer(it) }
                 if (bitmap !== publishedBitmap) {
                     val input = BitmapShader(checkNotNull(bitmap), Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
-                        .apply { filterMode = BitmapShader.FILTER_MODE_NEAREST }
-                    shader.setInputBuffer("field", input)
+                        .apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) filterMode = BitmapShader.FILTER_MODE_NEAREST }
+                    (shader as? RuntimeShader)?.setInputBuffer("field", input)
                     publishedBitmap = bitmap
                 }
                 setUniforms(grid, mode, isDark, state)
-                if (brush == null) brush = ShaderBrush(shader)
+                if (brush == null) (shader as? RuntimeShader)?.let { brush = ShaderBrush(it) }
             }
             true
         }
@@ -328,7 +335,9 @@ class DotScopeRenderer private constructor() {
         buffer.rewind()
     }
 
+    @Suppress("NewApi")
     private fun setUniforms(grid: DotScopeGrid, mode: DotScopeMode, isDark: Boolean, state: FrameState) {
+        val s = shader as? RuntimeShader ?: return
         val palette = DotScopePalette.pearlPalette(isDark)
         val isDictation: Boolean
         val window: FloatArray
@@ -346,17 +355,17 @@ class DotScopeRenderer private constructor() {
             }
         }
         val glow = state.glow
-        shader.setFloatUniform("grid", grid.pitch, grid.columns.toFloat(), grid.rows.toFloat(), grid.scale)
-        shader.setFloatUniform("origin", grid.originX, grid.originY, grid.width, grid.height)
-        shader.setFloatUniform("state", state.live, if (isDark) 1f else 0f, 1f, 1f)
-        shader.setFloatUniform("window", window)
-        shader.setFloatUniform("glow", glow.x, glow.y, state.breath, state.live)
-        shader.setFloatUniform("you", palette.you)
-        shader.setFloatUniform("youCore", palette.youCore)
-        shader.setFloatUniform("agent", if (isDictation) palette.you else palette.agent)
-        shader.setFloatUniform("agentCore", if (isDictation) palette.youCore else palette.agentCore)
-        shader.setFloatUniform("bar", bar)
-        shader.setFloatUniform("shape", shape)
+        s.setFloatUniform("grid", grid.pitch, grid.columns.toFloat(), grid.rows.toFloat(), grid.scale)
+        s.setFloatUniform("origin", grid.originX, grid.originY, grid.width, grid.height)
+        s.setFloatUniform("state", state.live, if (isDark) 1f else 0f, 1f, 1f)
+        s.setFloatUniform("window", window)
+        s.setFloatUniform("glow", glow.x, glow.y, state.breath, state.live)
+        s.setFloatUniform("you", palette.you)
+        s.setFloatUniform("youCore", palette.youCore)
+        s.setFloatUniform("agent", if (isDictation) palette.you else palette.agent)
+        s.setFloatUniform("agentCore", if (isDictation) palette.youCore else palette.agentCore)
+        s.setFloatUniform("bar", bar)
+        s.setFloatUniform("shape", shape)
     }
 
     companion object {
@@ -365,9 +374,12 @@ class DotScopeRenderer private constructor() {
          * at once. Android compiles AGSL lazily per program; this warms the process's shader cache,
          * at most once a launch.
          */
+        @Suppress("NewApi")
         fun prepare() {
             if (prepared) return
             prepared = true
+            // RuntimeShader is API 33+: the warm-up thread is a no-op on Android 11-12.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
             Thread { runCatching { RuntimeShader(DotScopeShaders.dotScopeFragment) } }.start()
         }
 

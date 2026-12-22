@@ -17,6 +17,7 @@ import android.app.appsearch.RemoveByDocumentIdRequest
 import android.app.appsearch.SearchSpec
 import android.app.appsearch.SetSchemaRequest
 import android.content.Context
+import android.os.Build
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -56,13 +57,15 @@ internal object SystemSearchIndex {
         val changed = server.sessions.filter { it !in unchanged }
         if (removed.isEmpty() && changed.isEmpty()) return@withLock
         val session = session(context) ?: return@withLock
-        if (removed.isNotEmpty()) {
+        // RemoveByDocumentIdRequest is API 31+: skipped on Android 11.
+        if (removed.isNotEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val request = RemoveByDocumentIdRequest.Builder(server.key)
                 .addIds(removed.map { identifier(server.key, it) })
                 .build()
             batch("remove") { callback -> session.remove(request, executor, callback) }
         }
-        if (changed.isEmpty()) return@withLock
+        // PutDocumentsRequest is API 31+: skipped on Android 11.
+        if (changed.isEmpty() || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@withLock
         val request = PutDocumentsRequest.Builder()
             .addGenericDocuments(changed.map { document(it, server.key) })
             .build()
@@ -70,10 +73,16 @@ internal object SystemSearchIndex {
         AppLog.app.debug { "System search indexed changed=${changed.size} removed=${removed.size}" }
     }
 
+    @Suppress("NewApi")
     /** Removes a forgotten server's sessions. */
     suspend fun remove(context: Context, serverKey: String) = lock.withLock {
         val session = session(context) ?: return@withLock
-        val spec = SearchSpec.Builder().addFilterNamespaces(serverKey).build()
+        // addFilterNamespaces is API 31+: on Android 11 search without namespace filter.
+        val spec = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            SearchSpec.Builder().addFilterNamespaces(serverKey).build()
+        } else {
+            SearchSpec.Builder().build()
+        }
         val result = suspendCancellableCoroutine { continuation ->
             session.remove("", spec, executor) { result: AppSearchResult<Void> -> continuation.resume(result) }
         }
@@ -87,6 +96,7 @@ internal object SystemSearchIndex {
     fun url(serverKey: String, sessionID: String): String =
         "${SystemAction.URL_SCHEME}://session/${encode(sessionID)}?server=${encode(serverKey)}"
 
+    @Suppress("NewApi")
     /** Titles and project names only. */
     internal fun document(session: SessionDirectory.Session, serverKey: String): GenericDocument {
         val url = url(serverKey, session.id)
@@ -102,7 +112,10 @@ internal object SystemSearchIndex {
             .build()
     }
 
+    @Suppress("NewApi")
     private suspend fun session(context: Context): AppSearchSession? {
+        // AppSearchManager is API 31+: system search unavailable on Android 11.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
         session?.let { return it }
         val manager = context.getSystemService(AppSearchManager::class.java) ?: return null
         val created = suspendCancellableCoroutine { continuation ->
@@ -126,6 +139,7 @@ internal object SystemSearchIndex {
         return opened
     }
 
+    @Suppress("NewApi")
     private val schemaRequest: SetSchemaRequest by lazy {
         fun string(name: String, indexed: Boolean, repeated: Boolean = false) =
             AppSearchSchema.StringPropertyConfig.Builder(name)
@@ -162,6 +176,7 @@ internal object SystemSearchIndex {
         SetSchemaRequest.Builder().addSchemas(thing, action).setForceOverride(true).build()
     }
 
+    @Suppress("NewApi")
     private suspend fun batch(what: String, call: (BatchResultCallback<String, Void>) -> Unit) {
         val failures = suspendCancellableCoroutine { continuation ->
             call(object : BatchResultCallback<String, Void> {
@@ -177,5 +192,5 @@ internal object SystemSearchIndex {
         if (failures != 0) AppLog.app.debug { "System search $what failed count=$failures" }
     }
 
-    private fun encode(value: String): String = URLEncoder.encode(value, Charsets.UTF_8).replace("+", "%20")
+    private fun encode(value: String): String = URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 }

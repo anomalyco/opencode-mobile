@@ -2,6 +2,7 @@ package ai.opencode.feature.session.agentactivity
 
 import android.graphics.Paint
 import android.graphics.RuntimeShader
+import android.os.Build
 
 /**
  * Single-pass analytical fragment shader for [AgentActivityOrb] (the activity glyph and the shell
@@ -14,7 +15,8 @@ import android.graphics.RuntimeShader
  * cells in the same row-major order and skips any farther than a pitch, which composites the same
  * cells in the same order.
  *
- * minSdk is 33, so `RuntimeShader` (API 33) is always available and no Canvas fallback is needed.
+ * `RuntimeShader` (API 33): only used on Android 13+. On Android 11-12 the orb falls back to no
+ * shader draw (the glyph still shows, without the GPU glow).
  *
  * Uniforms:
  * - `header0`: originX, originY, pitch, scale
@@ -128,6 +130,13 @@ half4 main(float2 position) {
      * once; a recorded draw keeps the native shader it was recorded with, since every uniform
      * change makes a new native instance.
      */
-    val orbShader: RuntimeShader by lazy { RuntimeShader(ACTIVITY_ORB_FIELD) }
+    /** Null on Android 11-12 (API < 33) where `RuntimeShader` doesn't exist. */
+    val orbShader: RuntimeShader? by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            RuntimeShader(ACTIVITY_ORB_FIELD)
+        } else {
+            null
+        }
+    }
     val orbPaint: Paint by lazy { Paint().apply { shader = orbShader } }
 }

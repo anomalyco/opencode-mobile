@@ -1,9 +1,12 @@
 package ai.opencode.core.ui
 
 import android.content.Context
+import android.os.Build
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
@@ -20,10 +23,12 @@ import androidx.compose.ui.platform.LocalContext
 object DynamicSystemTheme {
     /** The wallpaper's Material colour scheme. */
     fun colorScheme(context: Context, isDark: Boolean): ColorScheme {
-        if (isDark) {
-            return dynamicDarkColorScheme(context)
+        // dynamicDarkColorScheme / dynamicLightColorScheme are API 31+. On Android 11 fall back
+        // to a plain dark/light scheme.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        return dynamicLightColorScheme(context)
+        return if (isDark) darkColorScheme() else lightColorScheme()
     }
 
     /** The System theme's palette built from the wallpaper, for swatches and previews. */

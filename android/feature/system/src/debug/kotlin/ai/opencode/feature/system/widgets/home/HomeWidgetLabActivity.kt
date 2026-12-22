@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -35,7 +36,8 @@ class HomeWidgetLabActivity : Activity() {
         super.onCreate(savedInstanceState)
         val name = intent.getStringExtra("widget") ?: return finish()
         HomeWidgetFixtures.named(intent.getStringExtra("fixture"))?.let { fixture -> HomeWidgetStore.update(this) { fixture } }
-        val home = HomeWidgets::class.java.packageName
+        // getPackageName is API 31+: on Android 11 derive the package from the class name.
+        val home = HomeWidgets::class.java.name.substringBeforeLast('.')
         if (intent.getBooleanExtra("pin", false)) {
             AppWidgetManager.getInstance(this).requestPinAppWidget(ComponentName(this, "$home.${name}WidgetReceiver"), null, null)
             return finish()

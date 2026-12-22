@@ -172,13 +172,13 @@ fun HomeWidgetCard(modifier: GlanceModifier = GlanceModifier, content: @Composab
         modifier = modifier.fillMaxSize()
             .appWidgetBackground()
             .background(colors.border)
-            .cornerRadius(android.R.dimen.system_app_widget_background_radius)
+            .cornerRadius(8.dp)
             .padding(1.dp),
     ) {
         Box(
             modifier = GlanceModifier.fillMaxSize()
                 .background(colors.canvas)
-                .cornerRadius(android.R.dimen.system_app_widget_background_radius),
+                .cornerRadius(8.dp),
             content = content,
         )
     }

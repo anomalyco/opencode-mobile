@@ -69,7 +69,8 @@ internal object HomeWidgetStore {
 
 /** The redesigned home-screen widgets as a group: every receiver in this package. */
 object HomeWidgets {
-    private val PACKAGE = HomeWidgets::class.java.packageName + "."
+    // getPackageName is API 31+: on Android 11 derive the package from the class name.
+    private val PACKAGE = HomeWidgets::class.java.name.substringBeforeLast('.') + "."
 
     /** Asks every placed widget to draw again, whether or not its process was alive to see the change. */
     fun redraw(context: Context) {

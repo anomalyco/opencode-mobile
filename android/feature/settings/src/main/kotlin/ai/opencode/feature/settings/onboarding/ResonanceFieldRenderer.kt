@@ -414,6 +414,7 @@ internal class ResonanceFieldRenderer {
         worker = null
     }
 
+    @Suppress("NewApi")
     private fun drawFrame(canvas: Canvas, frame: ResonanceFieldFrame, ground: RuntimeShader, mark: RuntimeShader, width: Float, height: Float) {
         val c = frame.cells
         val k = frame.density

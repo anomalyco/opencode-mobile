@@ -1,5 +1,6 @@
 package ai.opencode.feature.session.agentactivity
 
+import android.os.Build
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.nativeCanvas
@@ -202,16 +203,19 @@ object AgentActivityOrb {
         val side = box + 2 * m
         val packed = pack(field, cells, area = side, size = sizeDp, density = density, dark = dark, out = scratch)
         val shader = AgentActivityShaders.orbShader
-        shader.setFloatUniform("header0", packed.header0)
-        shader.setFloatUniform("header1", packed.header1)
-        shader.setFloatUniform("glowRGB", packed.glowRGB)
-        shader.setFloatUniform("neutral", packed.neutral)
-        shader.setFloatUniform("neutralCore", packed.neutralCore)
-        shader.setFloatUniform("accent", packed.accent)
-        shader.setFloatUniform("accentCore", packed.accentCore)
-        shader.setFloatUniform("cells", packed.cells)
-        translate((size.width - box) / 2 - m, (size.height - box) / 2 - m) {
-            drawIntoCanvas { it.nativeCanvas.drawRect(0f, 0f, side, side, AgentActivityShaders.orbPaint) }
+        // RuntimeShader (API 33): skipped on Android 11-12.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && shader != null) {
+            shader.setFloatUniform("header0", packed.header0)
+            shader.setFloatUniform("header1", packed.header1)
+            shader.setFloatUniform("glowRGB", packed.glowRGB)
+            shader.setFloatUniform("neutral", packed.neutral)
+            shader.setFloatUniform("neutralCore", packed.neutralCore)
+            shader.setFloatUniform("accent", packed.accent)
+            shader.setFloatUniform("accentCore", packed.accentCore)
+            shader.setFloatUniform("cells", packed.cells)
+            translate((size.width - box) / 2 - m, (size.height - box) / 2 - m) {
+                drawIntoCanvas { it.nativeCanvas.drawRect(0f, 0f, side, side, AgentActivityShaders.orbPaint) }
+            }
         }
     }
 }
