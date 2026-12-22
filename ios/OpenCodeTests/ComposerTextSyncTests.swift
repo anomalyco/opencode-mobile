@@ -367,4 +367,41 @@ struct ComposerTextSyncTests {
     }
     #expect(state.generation == 2)
   }
+
+  @Test
+  func sizeThatFitsCachesAlternatingWidthsUntilContentChanges() {
+    let view = ImagePasteTextView(frame: CGRect(x: 0, y: 0, width: 360, height: 40))
+    view.font = .systemFont(ofSize: 17)
+    view.text = "Can you check why the drawer stutters when four sessions stream at once?"
+    let narrow = CGSize(width: 140, height: CGFloat.greatestFiniteMagnitude)
+    let wide = CGSize(width: 520, height: CGFloat.greatestFiniteMagnitude)
+    let a1 = view.sizeThatFits(narrow)
+    let b1 = view.sizeThatFits(wide)
+    #expect(a1.height > b1.height, "Narrow width wraps taller than wide width")
+    #expect(view.sizeThatFitsMeasurementsForTesting == 2)
+
+    for _ in 0..<3 {
+      #expect(view.sizeThatFits(narrow) == a1)
+      #expect(view.sizeThatFits(wide) == b1)
+    }
+    #expect(view.sizeThatFitsMeasurementsForTesting == 2, "Alternating probe widths hit the cache")
+
+    // Filling past the 4-size LRU keeps the refreshed narrow width and evicts wide (unlike FIFO or unbounded).
+    _ = view.sizeThatFits(CGSize(width: 200, height: CGFloat.greatestFiniteMagnitude))
+    _ = view.sizeThatFits(CGSize(width: 300, height: CGFloat.greatestFiniteMagnitude))
+    #expect(view.sizeThatFits(narrow) == a1) // refresh narrow above wide
+    #expect(view.sizeThatFitsMeasurementsForTesting == 4)
+    _ = view.sizeThatFits(CGSize(width: 420, height: CGFloat.greatestFiniteMagnitude)) // evicts wide
+    #expect(view.sizeThatFitsMeasurementsForTesting == 5)
+    #expect(view.sizeThatFits(narrow) == a1)
+    #expect(view.sizeThatFitsMeasurementsForTesting == 5, "Refreshed narrow entry remains cached")
+    #expect(view.sizeThatFits(wide) == b1)
+    #expect(view.sizeThatFitsMeasurementsForTesting == 6, "Least-recently-used wide entry was evicted")
+
+    // Changing text drops resident cached sizes (narrow is still resident) and measures fresh.
+    view.text = "Short"
+    let short = view.sizeThatFits(narrow)
+    #expect(short.height < a1.height)
+    #expect(view.sizeThatFitsMeasurementsForTesting == 7)
+  }
 }

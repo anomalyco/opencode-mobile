@@ -139,8 +139,9 @@ extra attempts; the identity is observational only (network-resilience.md).
     rewrites the whole draft once.
   - `ImagePasteTextView` stays on TextKit 2 throughout styling, inline autocomplete chips
     (`NSTextLayoutManagerDelegate`), and send snapshots (`ComposerSendTransition`), never
-    touching `.layoutManager`. `sizeThatFits` keeps its answer for the text, width, insets,
-    font and styling generation, so a keystroke runs TextKit once however many callers ask
+    touching `.layoutManager`. `sizeThatFits` keeps its last four requested sizes (LRU) for the
+    same text, insets, font, padding and styling generation, so a keystroke runs TextKit once per
+    distinct proposed size while cached however many callers ask
     (line growth, the layout, the tail). `configure` invalidates the field's size only when its
     fitted height or overflow changed.
   - The composer's frame and readable column for the resting orb's room live in

@@ -802,31 +802,55 @@ final class ImagePasteTextView: UITextView, UITextDropDelegate {
       return CGSize(width: size.width, height: min(size.height, max(contentSize.height, ceil(lineHeight * 12 + insets))))
     }
     let key = FitKey(
-      text: text ?? "", size: size, insets: textContainerInset, font: font,
+      text: text ?? "", insets: textContainerInset, font: font,
       padding: textContainer.lineFragmentPadding, styling: autocompleteBridge?.stylingGeneration ?? 0
     )
-    if let fit, fit.key == key { return fit.size }
+    if let fit, fit.key == key, let index = fit.sizes.firstIndex(where: { $0.size == size }) {
+      let entry = fit.sizes[index]
+      if index + 1 < fit.sizes.count {
+        var current = fit
+        current.sizes.remove(at: index)
+        current.sizes.append(entry)
+        self.fit = current
+      }
+      return entry.fitted
+    }
     #if DEBUG
+    sizeThatFitsMeasurementsForTesting += 1
     ComposerTextPerfProbe.count(&ComposerTextPerfProbe.measurements)
     #endif
     let fitted = super.sizeThatFits(size)
     if let textLayoutManager, length <= Self.maxFullLayoutLength {
       textLayoutManager.ensureLayout(for: textLayoutManager.documentRange)
     }
-    fit = (key, fitted)
+    if !size.width.isNaN, !size.height.isNaN {
+      if var current = fit, current.key == key {
+        if current.sizes.count >= Self.maxCachedFitSizes { current.sizes.removeFirst() }
+        current.sizes.append((size, fitted))
+        fit = current
+      } else {
+        fit = (key, [(size, fitted)])
+      }
+    }
     return fitted
   }
 
   private struct FitKey: Equatable {
     var text: String
-    var size: CGSize
     var insets: UIEdgeInsets
     var font: UIFont?
     var padding: CGFloat
     var styling: Int
   }
 
-  private var fit: (key: FitKey, size: CGSize)?
+  /// SwiftUI layout passes alternate between probe widths (e.g. ideal 320 and
+  /// the resolved container width) for the same text; keeping a few widths per
+  /// content key avoids evicting and re-running TextKit 2 layout every frame.
+  private static let maxCachedFitSizes = 4
+  private var fit: (key: FitKey, sizes: [(size: CGSize, fitted: CGSize)])?
+  #if DEBUG
+  private(set) var sizeThatFitsMeasurementsForTesting = 0
+  #endif
 
   override func layoutSubviews() {
     super.layoutSubviews()
