@@ -42,11 +42,31 @@ struct TranscriptRenderWorkTests {
 
     let item = TranscriptListViewController.ItemID.message(controller.visit.entryStableIDs["reply"] ?? "reply")
     let cell = try #require(controller.visibleCell(for: item) as? TranscriptHostingCell)
+    let entriesBefore = Dictionary(uniqueKeysWithValues: next.entries.map {
+      (controller.visit.entryStableIDs[$0.id] ?? $0.id, $0)
+    })
+    let visibleMessagesBefore: [(String, TranscriptHostingCell, Int)] = controller.collectionView.indexPathsForVisibleItems.compactMap { indexPath in
+      guard let visibleID = controller.dataSource.itemIdentifier(for: indexPath),
+            case let .message(stableID) = visibleID,
+            let hosting = controller.collectionView.cellForItem(at: indexPath) as? TranscriptHostingCell else { return nil }
+      return (stableID, hosting, hosting.swiftUIMeasurementsForTesting)
+    }
     let flushStart = cell.swiftUIMeasurementsForTesting
     text += " Then it carries on across a second line, a third, and a fourth, so the row has to grow by several lines before it settles."
     flush(text)
     #expect(controller.visit.growths[item] != nil, "The flush grows the row in")
     let flushMeasurements = cell.swiftUIMeasurementsForTesting - flushStart
+    let unchangedStableIDs = Set(next.entries.compactMap { entry -> String? in
+      let stableID = controller.visit.entryStableIDs[entry.id] ?? entry.id
+      return entriesBefore[stableID] == entry ? stableID : nil
+    })
+    let untouchedBefore = visibleMessagesBefore.filter { unchangedStableIDs.contains($0.0) }
+    #expect(!untouchedBefore.isEmpty, "At least one unchanged message row is on screen")
+    let untouchedDiffs = untouchedBefore.compactMap { stableID, hosting, before -> String? in
+      let delta = hosting.swiftUIMeasurementsForTesting - before
+      return delta > 0 ? "\(stableID)=\(delta)" : nil
+    }
+    #expect(untouchedDiffs.isEmpty, "The flush re-measured unchanged visible message rows: \(untouchedDiffs)")
 
     // Six frames (100 ms) between flushes: the growth is still under way.
     // No row on screen measures SwiftUI (each used to, every frame).

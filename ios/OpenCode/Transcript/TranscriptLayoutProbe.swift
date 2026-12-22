@@ -63,9 +63,10 @@ final class TranscriptHostingCell: UICollectionViewCell {
   /// that changed size by itself (`invalidateMeasurement`). Read only while
   /// `reusesMeasurement`; every other sizing measures and refreshes it.
   private var measurement: (width: CGFloat, size: CGSize)?
-  /// Set by the list around a growth's frame (`RowGrowth`), which changes
-  /// only the height the row is given, never its content: the cell answers
-  /// from its last measurement instead of measuring SwiftUI again.
+  /// Set by the list around a growth's frame (`RowGrowth`) and for untouched
+  /// visible message rows during a non-animated incremental snapshot apply:
+  /// nothing changed their content, so the cell answers from its last
+  /// measurement instead of measuring SwiftUI again.
   var reusesMeasurement = false
   private var isMeasuring = false
 #if DEBUG

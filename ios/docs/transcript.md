@@ -666,7 +666,10 @@ change must keep, and the tests that pin them.
 - A growth's frames change only the height a row is given, never its content, so
   they never measure SwiftUI again or give a row a new content configuration: every
   row on screen answers from its last measurement (`TranscriptHostingCell.reusesMeasurement`)
-  while the frame's batch update re-sizes the growing rows. The list configuring a
+  while the frame's batch update re-sizes the growing rows. Non-animated incremental
+  snapshot applies (`apply`) do the same for untouched visible `.message` rows (excluding
+  reconfigured, reloaded, run-resized, freshly revised within `revisionWindow`, and
+  removed-neighbour rows, plus non-message rows like `.working` and `.empty`). The list configuring a
   row, reuse, a new width, a text-size change, or content changing size by itself
   (`imageContentRevised`) measures again, and so does a growth's last frame, so the
   row lands on its real height. The frames between two flushes measure none
