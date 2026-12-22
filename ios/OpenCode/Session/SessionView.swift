@@ -118,6 +118,7 @@ struct SessionView: View {
     }
   }
   @State var dictationCapsuleGeometry = ComposerMeasuredGeometry()
+  @State var composerLineGrowth = ComposerLineGrowthState()
   @State var dictationHoldVisuals = DictationHoldVisuals()
   /// The composer's controls as a press began, kept until its recording
   /// ends so the mic under the finger never changes view.
@@ -473,6 +474,7 @@ struct SessionView: View {
       .animation(composerColumnAnimation(opening: hasComposerPills), value: hasComposerPills)
       .animation(composerColumnAnimation(opening: listContext.connection != nil), value: listContext.connection != nil)
       .animation(composerColumnAnimation(opening: store.settledRequestLoadError != nil), value: store.settledRequestLoadError != nil)
+      .modifier(ComposerLineGrowthModifier(state: composerLineGrowth))
       .onGeometryChange(for: CGFloat.self, of: \.size.height) { height in
         scrollEdgeBridge.composerHeight = height
         requestPanelMeasures.inputs.composer = height

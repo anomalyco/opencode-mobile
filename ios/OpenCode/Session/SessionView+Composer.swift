@@ -285,16 +285,23 @@ extension SessionView {
     ComposerExpandTrace.shared.textInput = scrollEdgeBridge.sendTransition.input
     ComposerExpandTrace.shared.begin("send")
     #endif
+    let input = scrollEdgeBridge.sendTransition.input as? ImagePasteTextView
+    let hadDraft = !store.draft.isEmpty
+    let shrink = input?.sendShrinkAnimation(reduceMotion: reducedMotion)
     if scrollEdgeBridge.sendTransition.images.isActive {
       // The attachment row leaves under the same critical spring as its copies.
       // sendImageDuration is the 99.5% time; SwiftUI's duration is 2π / omega.
       // motion-allow: raw-spring -- signature Send: the row clears on its flying copies' own spring
       let clears: Animation = .spring(duration: TranscriptTunables.sendImageDuration.value * 2 * .pi / 7.43, bounce: 0)
-      withAnimation(reducedMotion ? Motion.reduced.animation(reduceMotion: true) : clears) { store.send(action) }
+      let animation = reducedMotion ? Motion.reduced.animation(reduceMotion: true) : clears
+      withAnimation(animation) { store.send(action) }
+      // Outside withAnimation so ComposerLineGrowthModifier upgrades the implicit
+      // layout transaction that carries invalidateIntrinsicContentSize (see ComposerTextInput).
+      if hadDraft, store.draft.isEmpty, shrink != nil { composerLineGrowth.trigger(animation) }
     } else {
       // A multiline draft's clear shrinks the composer on the flight's spring.
-      let input = scrollEdgeBridge.sendTransition.input as? ImagePasteTextView
-      withAnimation(input?.sendShrinkAnimation(reduceMotion: reducedMotion)) { store.send(action) }
+      withAnimation(shrink) { store.send(action) }
+      if hadDraft, store.draft.isEmpty, let shrink { composerLineGrowth.trigger(shrink) }
     }
     // Nothing went (a failed upload): the snapshot mustn't linger.
     if flies, store.sendGeneration == generation { scrollEdgeBridge.sendTransition.cancelPrepared() }
@@ -880,6 +887,7 @@ extension SessionView {
                     guard !recording else { return }
                     store.send(.nonSendNewlineInserted($0))
                   },
+                  onLineGrowth: recording ? nil : { composerLineGrowth.trigger($0) },
                   onDropTargetedChange: { isImageDropTargeted = $0 },
                   refusesFocus: { [onePicker, covered = floatingCallCovers] in onePicker.isOpen || covered },
                   returnKeySends: store.returnKeySends,
@@ -1127,6 +1135,27 @@ struct ComposerDraftWatch: ViewModifier {
 
   func body(content: Content) -> some View {
     content.onChange(of: store.draft, onChange)
+  }
+}
+
+/// Notifies `ComposerLineGrowthModifier` when the field's line height changes
+/// on a spring, keeping `SessionView` and `composer` unsubscribed from `store.draft`.
+@MainActor @Observable
+final class ComposerLineGrowthState {
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
+  private(set) var generation = 0
+  @ObservationIgnored private(set) var animation: Animation?
+
+  func trigger(_ animation: Animation) {
+    self.animation = animation
+    generation &+= 1
+  }
+}
+
+struct ComposerLineGrowthModifier: ViewModifier {
+  let state: ComposerLineGrowthState
+  func body(content: Content) -> some View {
+    content.animation(state.animation, value: state.generation)
   }
 }
 
