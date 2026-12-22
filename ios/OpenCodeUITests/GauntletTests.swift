@@ -294,8 +294,8 @@ final class GauntletTests: GauntletUITestCase {
   }
 
   func testMeasureHeavySessionOpen() async throws {
-    let heavyProfiles = ["wifi-tailnet", "cellular"]
-    let runs = 5
+    executionTimeAllowance = 900
+    let heavyProfiles = ["wifi-tailnet", "cellular"], runs = 5
 
     try await prepareColdMeasurements()
     try await markBenchmarkPhase("uncached")

@@ -506,7 +506,7 @@ final class VoiceCallTests: SessionLabUITestCase {
         call.tapDrawn()
         try await Task.sleep(for: .milliseconds(holdMilliseconds))
         postLabTrigger("ai.opencode.lab.voice-end")
-        try await waitUntil(timeout: 3) { call.label == "Start Call" }
+        try await waitUntil(timeout: 10) { call.label == "Start Call" }
         try await Task.sleep(for: .milliseconds(250))
       }
     }

@@ -35,7 +35,7 @@ done
 : "${SIM_UDID:?run inside mac-sim-lease}"
 : "${SIM_DD:?run inside mac-sim-lease}"
 mkdir -p .lab-output/motion-audit
-[[ -z $only ]] && rm -f .lab-output/motion-audit/*.txt .lab-output/motion-audit/*.json .lab-output/motion-audit/summary.jsonl
+[[ -z $only ]] && rm -f .lab-output/motion-audit/*.txt(N) .lab-output/motion-audit/*.json(N) .lab-output/motion-audit/summary.jsonl
 # A free port, so two audits on one Mac don't share a lab.
 port=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
 python3 scripts/session-lab.py --port $port serve > .lab-output/motion-audit/lab.log 2>&1 &
@@ -67,6 +67,7 @@ print "motion-audit: ${#selected} tests"
 started=.lab-output/motion-audit/.started
 touch $started
 
+[[ -n ${OPENCODE_MOTION_MAX_SHARDS:-} ]] && export MAC_REMOTE_MAX_SHARDS=$OPENCODE_MOTION_MAX_SHARDS
 TEST_RUNNER_SESSION_LAB_PORT=$port \
 TEST_RUNNER_MOTION_AUDIT_APPEARANCES=$appearances \
 TEST_RUNNER_MOTION_AUDIT_BASELINE=$report_only \
@@ -74,6 +75,7 @@ TEST_RUNNER_MOTION_AUDIT_REPLAY=$replay \
 TEST_RUNNER_MOTION_AUDIT_OUT_DIR="$PWD/.lab-output/motion-audit" \
 xcodebuild test-without-building -project OpenCode.xcodeproj -scheme OpenCodeApprovals -testPlan Motion \
   -destination "id=$SIM_UDID" -derivedDataPath "$SIM_DD" -parallel-testing-enabled NO \
+  -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 900 \
   $targets 2>&1 | grep -E "Test Case|error:|failed|passed|Executed|mac-remote: (shard|sharding)" | grep -v "^$"
 result=${pipestatus[1]}
 

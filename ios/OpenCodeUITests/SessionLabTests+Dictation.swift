@@ -141,7 +141,9 @@ extension SessionLabTests {
 
   /// Send in the recording bar sends the dictated words straight away.
   func testDictationBarSendSendsTheWords() async throws {
-    dictationSentences = 30
+    // Keep the scripted stream alive across slow AX queries (250 ms/sentence = 50 s),
+    // matching `testDictationFoldsTheComposerIntoACrispBar`.
+    dictationSentences = 200
     for appearance in ["light", "dark"] {
       try await startLab("intro", launchArguments: interfaceStyleArguments(appearance))
       let message = answerField(named: "Message")

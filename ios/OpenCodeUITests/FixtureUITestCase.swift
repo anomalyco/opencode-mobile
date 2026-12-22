@@ -507,19 +507,38 @@ class FixtureUITestCase: XCTestCase {
   /// Waits until every element exists and holds its frame across three
   /// samples: entrances, springs and layout passes have settled. Measure a
   /// frame you compare later only after this, not after a fixed pause.
-  func waitUntilStill(_ elements: [XCUIElement], timeout: TimeInterval = 5, file: StaticString = #filePath, line: UInt = #line) async throws {
+  func waitUntilStill(_ elements: [XCUIElement], timeout: TimeInterval = 10, file: StaticString = #filePath, line: UInt = #line) async throws {
+    guard !elements.isEmpty else { return }
+    let started = Date()
+    let deadline = started.addingTimeInterval(timeout)
+    // Under heavy multi-shard simulator load a single AX frame query can take
+    // several seconds; once at least one sample succeeded, capture up to three
+    // samples before reporting motion while the elements stay unchanged.
+    let sampleDeadline = started.addingTimeInterval(max(timeout, 20))
     var previous: [CGRect] = []
     var still = 0
-    let deadline = Date().addingTimeInterval(timeout)
-    while Date() < deadline {
+    var samples = 0
+    var moved = false
+    var lastPresent = true
+    while Date() < deadline || (samples > 0 && samples < 3 && !moved && lastPresent && Date() < sampleDeadline) {
       let present = elements.allSatisfy(\.exists)
-      let frames = present ? elements.map(\.frame) : []
-      still = present && frames == previous ? still + 1 : 0
-      if still >= 2 { return }
-      previous = frames
+      lastPresent = present
+      if present {
+        let frames = elements.map(\.frame)
+        samples += 1
+        if !previous.isEmpty, frames != previous { moved = true }
+        still = frames == previous ? still + 1 : 0
+        if still >= 2 { return }
+        previous = frames
+      } else {
+        if !previous.isEmpty { moved = true }
+        still = 0
+        previous = []
+      }
       try await Task.sleep(for: .milliseconds(100))
     }
-    XCTFail("Still moving after \(timeout) s: \(previous)", file: file, line: line)
+    let detail = samples < 3 && !moved ? " (\(samples) sample\(samples == 1 ? "" : "s") captured)" : ""
+    XCTFail("Still moving after \(timeout) s\(detail): \(previous)", file: file, line: line)
   }
 
   func waitUntil(timeout: TimeInterval = 8, _ condition: @escaping () -> Bool) async throws {

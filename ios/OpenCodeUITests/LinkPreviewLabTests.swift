@@ -226,7 +226,7 @@ final class LinkPreviewLabTests: SessionLabUITestCase {
   /// Metadata lands while the reader browses with the lone card above the
   /// screen's top: what they're reading doesn't move, and the cards fill in.
   func testLateMetadataHoldsTheReadingPosition() async throws {
-    try await open(arguments: ["-lab-link-preview-delay", "20000"], waitForPreviews: false)
+    try await open(arguments: ["-lab-link-preview-held", "YES", "-lab-link-preview-delay", "100"], waitForPreviews: false)
     app.swipeDown(); app.swipeDown(); app.swipeDown()
     let pending = card("acme/widget #1240, Pull request")
     XCTAssertTrue(pending.waitForExistence(timeout: 5), "The lone PR waits as what its URL says")
@@ -241,7 +241,11 @@ final class LinkPreviewLabTests: SessionLabUITestCase {
     XCTAssertFalse(card("acme/widget #1240, Open").exists, "Still waiting: the test reads before the arrival")
     let before = question.frame
     XCTAssertLessThan(pending.frame.minY, before.minY, "The pending card sits above what's read")
-    try await waitUntil(timeout: 30) { self.card("acme/widget #1240, Open").exists && self.card("acme/widget #1234, Open").exists }
+    CFNotificationCenterPostNotification(
+      CFNotificationCenterGetDarwinNotifyCenter(),
+      CFNotificationName("ai.opencode.lab-link-previews.release" as CFString), nil, nil, true
+    )
+    try await waitUntil(timeout: 15) { self.card("acme/widget #1240, Open").exists && self.card("acme/widget #1234, Open").exists }
     try await Task.sleep(for: .milliseconds(800))
     XCTAssertEqual(question.frame.minY, before.minY, accuracy: 1, "Arrivals above the reader never move what they read")
     capture("rich-links-arrived")
