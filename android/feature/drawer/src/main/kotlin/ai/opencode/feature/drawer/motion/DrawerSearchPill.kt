@@ -28,10 +28,13 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -120,6 +123,7 @@ class DrawerSearchState {
  *   drawer, never the peeking card.
  * @param onEnd search closes (Home clears the query).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DrawerSearchPill(
     state: DrawerSearchState,
@@ -171,6 +175,21 @@ fun DrawerSearchPill(
         }
         if (isSearching) runCatching { focusRequester.requestFocus() }
         open.animateTo(if (isSearching) 1f else 0f, DrawerSearchPillDefaults.morph(isSearching, reducedMotion))
+    }
+
+    // Dismissing the keyboard (via list drag or the IME hide button) leaves BasicTextField focused,
+    // which would keep the faded footer blocking touches over the bottom rows.
+    val imeVisible = WindowInsets.isImeVisible
+    val sawImeWhileFocused = remember { booleanArrayOf(false) }
+    LaunchedEffect(imeVisible, state.isFocused) {
+        if (!state.isFocused) {
+            sawImeWhileFocused[0] = false
+        } else if (imeVisible) {
+            sawImeWhileFocused[0] = true
+        } else if (sawImeWhileFocused[0]) {
+            sawImeWhileFocused[0] = false
+            focusManager.clearFocus()
+        }
     }
 
     val field: @Composable (Modifier) -> Unit = { fieldModifier ->
