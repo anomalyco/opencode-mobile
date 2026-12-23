@@ -257,6 +257,10 @@ if (( ${#ui_plans} )); then
     t=$SECONDS
     if [[ $tier == tests ]]; then
       tests=(${rest[@]#OpenCodeUITests/})
+    elif [[ $shard_ui == 1 ]]; then
+      # Expand whole-class entries so round-robin sharding balances individual
+      # tests across simulators instead of lumping multi-test classes together.
+      tests=(${(f)"$(plans --list $plan --expand)"}) || exit 64
     else
       tests=(${(f)"$(plans --list $plan)"}) || exit 64
     fi
@@ -264,7 +268,8 @@ if (( ${#ui_plans} )); then
     xcodebuild build-for-testing "${xcb[@]}" -scheme OpenCodeApprovals -testPlan $plan -quiet \
       || { print "test-tier: build-for-testing failed $plan"; status_all=65; continue; }
     # The approval fixture is shared, so its tests stay together on one
-    # simulator; everything else may shard (four or more -only-testing flags).
+    # simulator (even when expanded past mac-remote's 4-slice shard threshold);
+    # everything else may shard (four or more -only-testing flags).
     shared=() rest_tests=()
     for t_id in $tests; do
       if [[ $t_id == ApprovalFlowTests* ]]; then shared+=(-only-testing:OpenCodeUITests/$t_id); else rest_tests+=(-only-testing:OpenCodeUITests/$t_id); fi
@@ -273,7 +278,9 @@ if (( ${#ui_plans} )); then
       flags=(${(P)group})
       (( ${#flags} )) || continue
       heartbeat $plan & beat=$!
-      xcodebuild test-without-building "${xcb[@]}" -scheme OpenCodeApprovals -testPlan $plan \
+      group_shard=$MAC_REMOTE_SHARD_UITESTS
+      [[ $group == shared ]] && group_shard=0
+      MAC_REMOTE_SHARD_UITESTS=$group_shard xcodebuild test-without-building "${xcb[@]}" -scheme OpenCodeApprovals -testPlan $plan \
         -parallel-testing-enabled NO -test-timeouts-enabled YES \
         -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 900 \
         -resultBundlePath "$out/${plan:l}-$group-$$.xcresult" \

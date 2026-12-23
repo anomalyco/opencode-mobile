@@ -9,7 +9,9 @@ edit the same file.
   scripts/test-plans.py               regenerate TestPlans/*.xctestplan
   scripts/test-plans.py --check       fail if a plan is stale, a UI test has no tier, or
                                       TestPlans/quarantine.json is malformed (scripts/quarantine.py)
-  scripts/test-plans.py --list PLAN   print PLAN's OpenCodeUITests identifiers, one per line
+  scripts/test-plans.py --list PLAN [--expand]
+                                      print PLAN's OpenCodeUITests identifiers, one per line
+                                      (--expand resolves whole-class entries to Class/method)
   scripts/test-plans.py --changed [BASE]
                                       areas the diff from BASE (default: merge-base with
                                       origin/dev, plus uncommitted changes) touches, one per
@@ -261,12 +263,19 @@ def main(argv):
     classes = ui_tests()
     header_problems = file_unlisted(classes)
     if argv[:1] == ["--list"]:
-        plan = argv[1]
+        rest = argv[1:]
+        expand_classes = "--expand" in rest
+        rest = [a for a in rest if a != "--expand"]
+        if len(rest) != 1:
+            sys.exit("test-plans: usage: --list PLAN [--expand]")
+        plan = rest[0]
         idents = selected(plan)
         for i in idents:
-            if expand(i, classes) is None:
+            expanded = expand(i, classes)
+            if expanded is None:
                 sys.exit(f"test-plans: {i} isn't a UI test")
-            print(i)
+            for out in (expanded if expand_classes else [i]):
+                print(out)
         return 0
     if argv[:1] == ["--changed"]:
         print("\n".join(changed(argv[1] if len(argv) > 1 else None)))
