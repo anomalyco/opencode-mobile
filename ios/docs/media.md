@@ -132,8 +132,12 @@ native renderers supply content, not another viewer or set of actions.
   tapped, keeps playing meanwhile, and opens the share sheet when it lands.
 
 `VideoPage(player:)` borrows the selected player, including its existing file
-loader. Pinch or double tap switches between fit and fill; AVKit keeps its transport and PiP
-controls at their native size. `PhotoLibraryClient.playerItem` resolves library
+loader, with `AVPlayerViewController.showsPlaybackControls` off (`canStartPictureInPictureAutomaticallyFromInline`
+still on) so AVKit’s embedded controls never overlap `FullscreenViewer`’s own chrome. `FullscreenViewer`
+owns one unified set of Liquid Glass transport controls (`MediaPlayerControls.swift`, reusing
+`InlineAudioScrubber`, excluded from `dismissPan` in `MediaPresentation.swift`): centered ±10 s and
+Play/Pause for video, plus a bottom scrubber capsule with elapsed/remaining time and mute (and leading
+Play/Pause for audio). Single tap toggles controls; pinch or double tap switches between fit and fill. `PhotoLibraryClient.playerItem` resolves library
 movies without asking for broader Photos access. `VideoFrameCapture.capture(from:)`
 pauses that same player and returns an upright, uncropped image for the drawing
 editor. Draw stays disabled until the current player item is ready to play. If capture

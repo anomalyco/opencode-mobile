@@ -44,17 +44,20 @@ final class UnifiedMediaLabTests: SessionLabUITestCase {
     tap(cancel)
     XCTAssertTrue(canvas.waitForNonExistence(timeout: 5))
     try await waitUntil { draw.isHittable && draw.isEnabled }
-    // Paused, AVKit's transport stays as it is. If it shows, remove it and
-    // its dimming layer before comparing the displayed pixels to the
-    // undecorated current frame in the editor.
+    // Capture controls-visible paused state, then tap empty letterbox space to
+    // hide the unified controls before comparing frame pixels against Draw.
+    capture("unified-02-video-controls-dark")
     let play = app.buttons["Play"].firstMatch
     if play.isHittable {
-      // Tap empty letterbox space, not transport, the gallery toolbar or the scrubber.
       player.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.28)).tap()
     }
     try await waitUntil { !play.isHittable }
     let paused = try frameSamples(in: videoFrame)
     capture("unified-02-paused-video-dark")
+    if !draw.isHittable {
+      player.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.28)).tap()
+      try await waitUntil { draw.isHittable && draw.isEnabled }
+    }
     tap(draw)
 
     XCTAssertTrue(canvas.waitForExistence(timeout: 8))

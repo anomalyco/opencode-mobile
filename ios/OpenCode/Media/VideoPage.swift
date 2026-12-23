@@ -2,21 +2,29 @@ import AVFoundation
 import SwiftUI
 import UIKit
 
-/// Borrows the selected page's player. AVKit owns transport and PiP; a pinch
-/// changes the inline video's fit without scaling its playback controls.
+/// Borrows the selected page's player. `FullscreenViewer` owns the unified
+/// playback controls; a single tap toggles them, and pinch or double tap
+/// switches between fit and fill without scaling the controls.
 struct VideoPage: View {
   let player: AVPlayer
+  var onSingleTap: () -> Void = {}
   var onZoomChange: (Bool) -> Void = { _ in }
   @State private var fillsPage = false
 
   var body: some View {
     AgentFilePlayer(player: player, isAudio: false, name: "", isClear: true,
                     videoGravity: fillsPage ? .resizeAspectFill : .resizeAspect)
+      .allowsHitTesting(false)
+      .contentShape(.rect)
       .simultaneousGesture(MagnifyGesture().onChanged { pinch in
         if pinch.magnification > 1.05 { fillsPage = true }
         else if pinch.magnification < 0.95 { fillsPage = false }
       })
-      .simultaneousGesture(TapGesture(count: 2).onEnded { fillsPage.toggle() })
+      .gesture(
+        TapGesture(count: 2)
+          .onEnded { fillsPage.toggle() }
+          .exclusively(before: TapGesture(count: 1).onEnded { onSingleTap() })
+      )
       .onChange(of: fillsPage) { _, fills in onZoomChange(fills) }
       .onChange(of: player) { fillsPage = false }
       .onDisappear {

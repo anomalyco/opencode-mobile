@@ -12,6 +12,7 @@ struct FileContent: View {
   let confirm: () -> Void
   let open: (AgentFileReference) -> Void
   var onStreamFailed: (AgentFileError) -> Void = { _ in }
+  var onSingleTap: () -> Void = {}
 
   var onZoomChange: (Bool) -> Void
 
@@ -62,10 +63,10 @@ struct FileContent: View {
       EmptyView() // The common zoomable page renders decoded images.
     case let .ready(.player(playback), _):
       Group {
-        if reference.kind == .video { VideoPage(player: playback.player, onZoomChange: onZoomChange) }
-        else { AgentFilePlayer(player: playback.player, isAudio: true, name: reference.name, isClear: true) }
+        if reference.kind == .video { VideoPage(player: playback.player, onSingleTap: onSingleTap, onZoomChange: onZoomChange) }
+        else { AgentFilePlayer(player: playback.player, isAudio: true, name: reference.name, isClear: true).allowsHitTesting(false) }
       }
-        .ignoresSafeArea(edges: .bottom)
+        .ignoresSafeArea()
         .accessibilityIdentifier(playback.loader != nil ? "agent-file-player-streaming" : "agent-file-player")
         .onChange(of: playback.failure, initial: true) { _, error in
           if let error { onStreamFailed(error) }
@@ -132,9 +133,20 @@ struct AgentFilePlayer: UIViewControllerRepresentable {
   var videoGravity: AVLayerVideoGravity = .resizeAspect
 
   func makeUIViewController(context: Context) -> AVPlayerViewController {
+    Self.makesController(player: player, isAudio: isAudio, name: name, isClear: isClear)
+  }
+
+  static func makesController(player: AVPlayer, isAudio: Bool, name: String, isClear: Bool) -> AVPlayerViewController {
     let controller = AVPlayerViewController()
     controller.player = player
+    // FullscreenViewer renders unified playback controls so AVKit's embedded
+    // overlay never collides with Done, the title, Draw, or Share.
+    controller.showsPlaybackControls = false
+    // Player view has hit-testing off so taps toggle the viewer's controls;
+    // hide Live Text's button so it cannot appear as an untappable badge.
+    controller.allowsVideoFrameAnalysis = false
     controller.allowsPictureInPicturePlayback = !isAudio
+    controller.canStartPictureInPictureAutomaticallyFromInline = !isAudio
     controller.view.backgroundColor = isClear && !isAudio ? .clear : .black
     if isAudio, let overlay = controller.contentOverlayView {
       // Opaque, so it replaces AVKit's generic audio artwork beneath it.

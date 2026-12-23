@@ -700,7 +700,7 @@ struct FullscreenViewerFeature {
     let leaving = leavePage(in: &state)
     state.selectedID = id
     state.evictDistantImages()
-    if state.selectedPage?.isVideo == true { state.isShowingControls = true }
+    if state.selectedPage?.isVideo == true || state.selectedPage?.kind == .audio { state.isShowingControls = true }
     return .merge(leaving, loadSelected(in: &state))
   }
 
@@ -855,6 +855,7 @@ struct FullscreenViewer: View {
   @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Shared(.experimental(.mediaCarousel)) private var mediaCarouselExperiment
+  @State private var playbackObserver = MediaPlaybackObserver()
 
   private var showsFilmstrip: Bool {
     controlsVisible
@@ -899,7 +900,17 @@ struct FullscreenViewer: View {
       }
     }
     .task { await store.send(.task).finish() }
-    .onDisappear { store.send(.disappeared) }
+    .onChange(of: store.selectedPage?.playback.map { ObjectIdentifier($0.player) }, initial: true) { _, _ in
+      if let player = store.selectedPage?.playback?.player {
+        playbackObserver.attach(to: player)
+      } else {
+        playbackObserver.detach()
+      }
+    }
+    .onDisappear {
+      playbackObserver.detach()
+      store.send(.disappeared)
+    }
     .background(ActivitySharePresenter(file: store.shareURL) { store.send(.shareDismissed) })
     .alert("Couldn’t Share File", isPresented: Binding(
       get: { store.shareError != nil }, set: { if !$0 { store.send(.shareDismissed) } }
@@ -938,16 +949,14 @@ struct FullscreenViewer: View {
     return Group {
       if pagesVisuals {
         pager(tracksFlight: false)
+          .overlay { playbackCenterOverlay(for: store.selectedPage) }
           .overlay(alignment: .bottom) {
-            if ExperimentalFeature.mediaCarousel.isActive(mediaCarouselExperiment), store.preview.pages.count >= 2 {
-              Group {
-                if controlsVisible {
-                  filmstripScrubber
-                    .padding(.bottom, 16)
-                }
-              }
-              .animation(Motion.swap.animation(controlsVisible ? .enter : .exit, reduceMotion: reduceMotion), value: controlsVisible)
+            VStack(spacing: 12) {
+              if showsFilmstrip { filmstripScrubber }
+              playbackScrubberOverlay(for: store.selectedPage)
             }
+            .padding(.bottom, 16)
+            .animation(Motion.swap.animation(controlsVisible ? .enter : .exit, reduceMotion: reduceMotion), value: controlsVisible)
           }
       } else if page.isUnavailable {
         MediaAttachmentUnavailableView(name: page.name)
@@ -957,6 +966,11 @@ struct FullscreenViewer: View {
           .accessibilityIdentifier("agent-file-image")
       } else if let file = page.file, let server = store.preview.server {
         fileContent(page, file: file, server: server)
+          .overlay { playbackCenterOverlay(for: page) }
+          .overlay(alignment: .bottom) {
+            playbackScrubberOverlay(for: page)
+              .padding(.bottom, 16)
+          }
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -976,6 +990,7 @@ struct FullscreenViewer: View {
     FileContent(file: file, server: server, phase: page.phase, showsSource: page.showsSource, wrapsLines: store.wrapsLines,
                 retry: { store.send(.loadFile(confirmed: false)) }, confirm: { store.send(.loadFile(confirmed: true)) },
                 open: { store.send(.openFile($0)) }, onStreamFailed: { store.send(.streamFailed(page.id, $0)) },
+                onSingleTap: { store.send(.imageTapped) },
                 onZoomChange: { if store.selectedPage?.id == page.id { viewer.isZoomed = $0 } })
   }
 
@@ -988,7 +1003,7 @@ struct FullscreenViewer: View {
           if !page.isUnavailable, let file = page.file, let server = store.preview.server, page.isVideo || page.image == nil {
             fileContent(page, file: file, server: server)
           } else if let playback = page.playback {
-            VideoPage(player: playback.player, onZoomChange: { if store.selectedID == page.id { viewer.isZoomed = $0 } })
+            VideoPage(player: playback.player, onSingleTap: { store.send(.imageTapped) }, onZoomChange: { if store.selectedID == page.id { viewer.isZoomed = $0 } })
           } else if let image = page.image {
             zoom(image, page: page, tracksFlight: tracksFlight)
           } else {
@@ -1014,12 +1029,14 @@ struct FullscreenViewer: View {
   }
 
   private var gallery: some View {
-    pager(tracksFlight: true)
+    let isFile = store.selectedPage.map { !store.allowsRemove && $0.id == $0.file?.reference.zoomSourceID } ?? false
+    return pager(tracksFlight: true)
+    .overlay { playbackCenterOverlay(for: store.selectedPage) }
     .overlay(alignment: .topLeading) {
       if controlsVisible {
-        close(isFile: store.selectedPage.map { !store.allowsRemove && $0.id == $0.file?.reference.zoomSourceID } ?? false)
+        close(isFile: isFile)
           .buttonStyle(.glass)
-          .buttonBorderShape(.circle)
+          .buttonBorderShape(isFile ? .capsule : .circle)
           .controlSize(.large)
           .padding(.leading, 16)
           .padding(.top, 8)
@@ -1027,41 +1044,64 @@ struct FullscreenViewer: View {
     }
     .overlay(alignment: .top) {
       if controlsVisible, let page = store.selectedPage {
-        title(page).frame(minHeight: 44).padding(.horizontal, 76).padding(.top, 8).allowsHitTesting(false)
-      }
-    }
-    .overlay(alignment: .bottomTrailing) {
-      if controlsVisible, let page = store.selectedPage {
-        HStack(spacing: 4) { actions(page) }
-          .foregroundStyle(.white)
-          .buttonStyle(.plain)
-          .padding(.horizontal, 6)
-          .frame(height: 48)
-          .openCodeGlass(in: .capsule, interactive: true) // tap-target: ok individual 44 pt controls
-          .padding([.bottom, .trailing], 16)
-      }
-    }
-    .overlay(alignment: .bottomLeading) {
-      if controlsVisible, store.allowsRemove {
-        Button("Remove", systemImage: "trash", role: .destructive) { store.send(.removeTapped) }
-          .labelStyle(.iconOnly)
-          .foregroundStyle(.red)
-          .buttonStyle(.glass)
-          .buttonBorderShape(.circle)
-          .controlSize(.large)
-          .disabled(store.isDiscarded)
-          .accessibilityIdentifier("image-gallery-remove")
-          .padding([.bottom, .leading], 16)
+        title(page).frame(minHeight: 48).padding(.horizontal, isFile ? 96 : 76).padding(.top, 8).allowsHitTesting(false)
       }
     }
     .overlay(alignment: .bottom) {
-      if showsFilmstrip {
-        filmstripScrubber
-          .padding(.bottom, 76)
+      VStack(spacing: 12) {
+        if showsFilmstrip { filmstripScrubber }
+        playbackScrubberOverlay(for: store.selectedPage)
+        if controlsVisible, let page = store.selectedPage {
+          HStack(spacing: 12) {
+            if store.allowsRemove {
+              Button("Remove", systemImage: "trash", role: .destructive) { store.send(.removeTapped) }
+                .labelStyle(.iconOnly)
+                .foregroundStyle(.red)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.large)
+                .disabled(store.isDiscarded)
+                .accessibilityIdentifier("image-gallery-remove")
+            }
+            Spacer(minLength: 0)
+            HStack(spacing: 4) { actions(page) }
+              .foregroundStyle(.white)
+              .buttonStyle(.plain)
+              .padding(.horizontal, 6)
+              .frame(height: 48)
+              .openCodeGlass(in: .capsule, interactive: true) // tap-target: ok individual 44 pt controls
+          }
+          .padding(.horizontal, 16)
+        }
       }
+      .padding(.bottom, 16)
     }
     .animation(Motion.swap.animation(controlsVisible ? .enter : .exit, reduceMotion: reduceMotion), value: controlsVisible)
     .environment(\.colorScheme, .dark)
+  }
+
+  private func showsPlaybackControls(for page: Page?) -> Bool {
+    guard let page, page.playback != nil else { return false }
+    return page.kind == .audio ? !viewer.chromeHidden : controlsVisible
+  }
+
+  @ViewBuilder private func playbackCenterOverlay(for page: Page?) -> some View {
+    let visible = page?.kind == .video && showsPlaybackControls(for: page)
+    Group {
+      if visible { MediaPlayerCenterControls(state: playbackObserver) }
+    }
+    .animation(Motion.swap.animation(visible ? .enter : .exit, reduceMotion: reduceMotion), value: visible)
+  }
+
+  @ViewBuilder private func playbackScrubberOverlay(for page: Page?) -> some View {
+    let visible = showsPlaybackControls(for: page)
+    Group {
+      if visible, let page {
+        MediaPlayerScrubberBar(state: playbackObserver, isAudio: page.kind == .audio)
+          .padding(.horizontal, 16)
+      }
+    }
+    .animation(Motion.swap.animation(visible ? .enter : .exit, reduceMotion: reduceMotion), value: visible)
   }
 
   private var filmstripScrubber: some View {

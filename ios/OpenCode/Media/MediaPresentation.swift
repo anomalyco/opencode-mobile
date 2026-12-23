@@ -969,7 +969,7 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
     wirePagers(in: host.view)
     var current = touch.view
     while let view = current {
-      if view is MediaFilmstripTouchView { return false }
+      if view is MediaFilmstripTouchView || view is InlineAudioScrubberTouchOverlay.ScrubberTouchView { return false }
       current = view.superview
     }
     return !isLeaving

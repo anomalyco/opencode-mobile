@@ -297,7 +297,7 @@ struct InlineAudioCard: View {
 }
 
 /// Apple Music–style fluid rounded capsule scrubber (`3.5 pt` rest, `6.5 pt` dragging, no bead thumb).
-private struct InlineAudioScrubber: View {
+struct InlineAudioScrubber: View {
   let fraction: Double
   let isInteractive: Bool
   let isActive: Bool
@@ -306,6 +306,13 @@ private struct InlineAudioScrubber: View {
   let contrast: ColorSchemeContrast
   let reduceMotion: Bool
   let accessibilityValue: String
+  var height: CGFloat = 22
+  var restBarHeight: CGFloat = 3.5
+  var dragBarHeight: CGFloat = 6.5
+  var trackOpacity: Double? = nil
+  var fillOpacity: Double? = nil
+  var accessibilityLabel: String = "Audio position"
+  var accessibilityIdentifier: String = "inline-audio-scrubber"
   let onBegin: (Double) -> Void
   let onChanged: (Double) -> Void
   let onEnded: (Double) -> Void
@@ -313,28 +320,30 @@ private struct InlineAudioScrubber: View {
   let onTap: (Double) -> Void
   let onAdjust: (AccessibilityAdjustmentDirection) -> Void
 
-  private var barHeight: CGFloat { isDragging ? 6.5 : 3.5 }
+  private var barHeight: CGFloat { isDragging ? dragBarHeight : restBarHeight }
 
   private var trackColor: Color {
+    let base: Color = colorScheme == .dark ? .white : .black
+    if let trackOpacity { return base.opacity(trackOpacity) }
     if colorScheme == .dark {
       let rest = contrast == .increased ? 0.20 : 0.11
       let active = contrast == .increased ? 0.28 : 0.16
-      return Color.white.opacity(isDragging ? active : rest)
-    } else {
-      let rest = contrast == .increased ? 0.16 : 0.09
-      let active = contrast == .increased ? 0.24 : 0.14
-      return Color.black.opacity(isDragging ? active : rest)
+      return base.opacity(isDragging ? active : rest)
     }
+    let rest = contrast == .increased ? 0.16 : 0.09
+    let active = contrast == .increased ? 0.24 : 0.14
+    return base.opacity(isDragging ? active : rest)
   }
 
   private var fillColor: Color {
+    let base: Color = colorScheme == .dark ? .white : .black
+    if let fillOpacity { return base.opacity(fillOpacity) }
     if colorScheme == .dark {
       let rest = contrast == .increased ? 0.92 : 0.78
-      return Color.white.opacity(isDragging ? 0.96 : rest)
-    } else {
-      let rest = contrast == .increased ? 0.88 : 0.70
-      return Color.black.opacity(isDragging ? 0.92 : rest)
+      return base.opacity(isDragging ? 0.96 : rest)
     }
+    let rest = contrast == .increased ? 0.88 : 0.70
+    return base.opacity(isDragging ? 0.92 : rest)
   }
 
   var body: some View {
@@ -367,13 +376,13 @@ private struct InlineAudioScrubber: View {
         )
       }
     }
-    .frame(height: 22)
+    .frame(height: height)
     .animation(Motion.press.animation(isDragging ? .enter : .exit, reduceMotion: reduceMotion), value: isDragging)
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel("Audio position")
+    .accessibilityLabel(accessibilityLabel)
     .accessibilityValue(accessibilityValue)
     .audioScrubberAdjustable(enabled: isInteractive, action: onAdjust)
-    .accessibilityIdentifier("inline-audio-scrubber")
+    .accessibilityIdentifier(accessibilityIdentifier)
   }
 }
 
@@ -400,7 +409,7 @@ private extension View {
 /// - Handles `.cancelled`, `.failed`, and window detachment deterministically so scrub state
 ///   never sticks.
 /// - Uses a `UITapGestureRecognizer` (requiring pan to fail) for direct tap-to-seek.
-private struct InlineAudioScrubberTouchOverlay: UIViewRepresentable {
+struct InlineAudioScrubberTouchOverlay: UIViewRepresentable {
   let isInteractive: Bool
   let onBegin: (Double) -> Void
   let onChange: (Double) -> Void
