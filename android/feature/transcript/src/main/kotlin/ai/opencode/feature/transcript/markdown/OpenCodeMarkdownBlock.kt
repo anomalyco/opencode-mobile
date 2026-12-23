@@ -334,7 +334,7 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
             return blocks
         }
 
-        /** A fenced segment's language hint and trimmed source. */
+        /** A fenced segment's language hint and source. */
         fun fence(segment: String): Pair<String?, String> {
             var newline = -1
             for (i in segment.indices) {
@@ -345,7 +345,10 @@ data class OpenCodeMarkdownBlock(val id: Int, val kind: Kind, val direction: Lay
             }
             if (newline < 0) return null to SwiftText.trimWhitespaceAndNewlines(segment)
             val hint = SwiftText.trimWhitespace(segment.substring(0, newline))
-            return (hint.ifEmpty { null }) to SwiftText.trimWhitespaceAndNewlines(segment.substring(newline + 1))
+            val code = segment.substring(newline + 1)
+                .trimStart(SwiftText::isNewline)
+                .trimEnd(SwiftText::isWhitespaceOrNewline)
+            return hint.ifEmpty { null } to code
         }
 
         private fun isTick(c: Char): Boolean = c == '`' || c == '\u1FEF' // U+1FEF GREEK VARIA is canonically "`".

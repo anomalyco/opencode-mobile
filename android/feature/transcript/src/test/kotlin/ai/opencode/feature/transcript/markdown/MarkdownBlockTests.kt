@@ -295,6 +295,21 @@ class MarkdownBlockTests {
         assertTrue("expected paragraph", blocks[2].kind is Kind.Paragraph)
     }
 
+    @Test fun fencedCodePreservesFirstLineIndentation() {
+        val source = "  123\n-  45"
+        val markdown = "```text\n$source\n```"
+        val blocks = OpenCodeMarkdownBlock.blocks(markdown)
+        assertEquals(source, (blocks.single().kind as Kind.Code).code.source)
+        assertEquals(markdown, OpenCodeMarkdownBlock.markdown(blocks))
+
+        val stream = MarkdownStream()
+        val open = "```\r\n\tfirst\r\n\tsecond"
+        val live = stream.update(open, streaming = true)
+        assertEquals("\tfirst\n\tsecond", (live.single().kind as Kind.Code).code.source)
+        assertEquals(live, stream.update("$open\r\n```", streaming = false))
+        assertTrue(OpenCodeMarkdownBlock.blocks("```text\n  \t\n```").isEmpty())
+    }
+
     @Test fun standaloneMarkdownImagesBecomeViewableBlocks() {
         val blocks = OpenCodeMarkdownBlock.blocks("Before\n\n![Build graph](artifacts/build-graph.png)\n\nAfter")
         assertEquals(3, blocks.size)
