@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Aparença</string>
     <string name="settings_appearance_mode_header">Mode</string>
     <string name="settings_appearance_theme">Tema</string>
+    <string name="settings_appearance_widgets_header">Ginys</string>
+    <string name="settings_appearance_widgets_transparent_background">Fons de giny transparent</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Temes</string>

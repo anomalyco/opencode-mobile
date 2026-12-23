@@ -1,7 +1,9 @@
 package ai.opencode.feature.settings
 
 import ai.opencode.core.experiments.key
+import ai.opencode.core.dependencies.AppContext
 import ai.opencode.core.dependencies.Dependency
+import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.experiments.ExperimentalFeature
 import ai.opencode.core.haptics.Haptic
 import ai.opencode.core.haptics.HapticsClient
@@ -25,6 +27,7 @@ import ai.opencode.core.store.Reducer
 import ai.opencode.core.ui.AppTheme
 import ai.opencode.core.ui.AppearanceColorScheme
 import ai.opencode.core.ui.ThemeSharedKeys
+import ai.opencode.feature.system.widgets.home.HomeWidgets
 import ai.opencode.feature.voice.CallVoice
 import ai.opencode.feature.voice.ServerVoiceClient
 import ai.opencode.feature.voice.ServerVoiceProvider
@@ -84,6 +87,7 @@ class HomeSettingsFeature : Reducer<HomeSettingsFeature.State, HomeSettingsFeatu
         data class VerifiedVoiceKeyFingerprintChanged(val fingerprint: String?) : Action
         data class AppThemeChanged(val theme: AppTheme) : Action
         data class AppearanceColorSchemeChanged(val scheme: AppearanceColorScheme) : Action
+        data class WidgetTransparentBackgroundChanged(val on: Boolean) : Action
         /** Settings › Language: null follows the system. */
         data class AppLanguageChanged(val locale: Locale?) : Action
         data class ReturnKeySendsChanged(val on: Boolean) : Action
@@ -219,6 +223,12 @@ class HomeSettingsFeature : Reducer<HomeSettingsFeature.State, HomeSettingsFeatu
                 if (setShared(ThemeSharedKeys.appTheme, action.theme)) haptics.play(Haptic.selection)
             is Action.AppearanceColorSchemeChanged ->
                 if (setShared(ThemeSharedKeys.appearanceColorScheme, action.scheme)) haptics.play(Haptic.selection)
+            is Action.WidgetTransparentBackgroundChanged -> {
+                if (setShared(ThemeSharedKeys.widgetTransparentBackground, action.on)) {
+                    haptics.play(Haptic.selection)
+                    return Reduced(state, Effect.run { HomeWidgets.redraw(dependency(AppContext)) })
+                }
+            }
             is Action.AppLanguageChanged -> {
                 val client = appLanguage
                 if (client.current() == action.locale) return Reduced(state)

@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">გარეგნობა</string>
     <string name="settings_appearance_mode_header">რეჟიმი</string>
     <string name="settings_appearance_theme">თემა</string>
+    <string name="settings_appearance_widgets_header">ვიჯეტები</string>
+    <string name="settings_appearance_widgets_transparent_background">გამჭვირვალე ვიჯეტის ფონი</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">თემები</string>

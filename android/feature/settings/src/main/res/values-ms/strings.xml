@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Penampilan</string>
     <string name="settings_appearance_mode_header">Mod</string>
     <string name="settings_appearance_theme">Tema</string>
+    <string name="settings_appearance_widgets_header">Widget</string>
+    <string name="settings_appearance_widgets_transparent_background">Latar belakang widget telus</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Tema</string>

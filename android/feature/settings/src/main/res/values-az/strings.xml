@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Görünüş</string>
     <string name="settings_appearance_mode_header">Rejim</string>
     <string name="settings_appearance_theme">Mövzu</string>
+    <string name="settings_appearance_widgets_header">Vidjetlər</string>
+    <string name="settings_appearance_widgets_transparent_background">Şəffaf vidjet fonu</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Mövzular</string>

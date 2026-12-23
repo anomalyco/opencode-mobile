@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Giao diện</string>
     <string name="settings_appearance_mode_header">Chế độ</string>
     <string name="settings_appearance_theme">Chủ đề</string>
+    <string name="settings_appearance_widgets_header">Widget</string>
+    <string name="settings_appearance_widgets_transparent_background">Nền widget trong suốt</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Chủ đề</string>

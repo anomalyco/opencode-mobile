@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Намуди зоҳирӣ</string>
     <string name="settings_appearance_mode_header">Реҷа</string>
     <string name="settings_appearance_theme">Мавзӯъ</string>
+    <string name="settings_appearance_widgets_header">Виджетҳо</string>
+    <string name="settings_appearance_widgets_transparent_background">Заминаи шафмофи виджет</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Мавзӯъҳо</string>

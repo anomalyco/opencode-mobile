@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Útsjónd</string>
     <string name="settings_appearance_mode_header">Støða</string>
     <string name="settings_appearance_theme">Tema</string>
+    <string name="settings_appearance_widgets_header">Widgets</string>
+    <string name="settings_appearance_widgets_transparent_background">Gegnsæur widget-bakgrundur</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Temu</string>

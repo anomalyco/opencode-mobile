@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">รูปลักษณ์</string>
     <string name="settings_appearance_mode_header">โหมด</string>
     <string name="settings_appearance_theme">ธีม</string>
+    <string name="settings_appearance_widgets_header">วิดเจ็ต</string>
+    <string name="settings_appearance_widgets_transparent_background">พื้นหลังวิดเจ็ตแบบโปร่งใส</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">ธีม</string>

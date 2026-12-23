@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Արտաքին տեսք</string>
     <string name="settings_appearance_mode_header">Ռեժիմ</string>
     <string name="settings_appearance_theme">Թեմա</string>
+    <string name="settings_appearance_widgets_header">Ուիջեթներ</string>
+    <string name="settings_appearance_widgets_transparent_background">Թափանցիկ ուիջեթի ֆոն</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Թեմաներ</string>

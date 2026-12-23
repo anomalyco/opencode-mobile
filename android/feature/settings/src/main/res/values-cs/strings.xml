@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Vzhled</string>
     <string name="settings_appearance_mode_header">Režim</string>
     <string name="settings_appearance_theme">Téma</string>
+    <string name="settings_appearance_widgets_header">Widgety</string>
+    <string name="settings_appearance_widgets_transparent_background">Průhledné pozadí widgetů</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Témata</string>

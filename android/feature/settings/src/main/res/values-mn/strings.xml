@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Гадаад төрх</string>
     <string name="settings_appearance_mode_header">Горим</string>
     <string name="settings_appearance_theme">Сэдэв</string>
+    <string name="settings_appearance_widgets_header">Уиджетүүд</string>
+    <string name="settings_appearance_widgets_transparent_background">Тунгалаг уиджетын дэвсгэр</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Сэдвүүд</string>

@@ -12,4 +12,7 @@ object ThemeSharedKeys {
 
     /** System / Light / Dark override; [AppearanceColorScheme.System] by default. */
     val appearanceColorScheme = SharedKey.appStorage("appearance-color-scheme", AppearanceColorScheme.System)
+
+    /** Home-screen widgets draw without their card surface; off keeps the card. */
+    val widgetTransparentBackground = SharedKey.appStorage("widget-transparent-background", false)
 }

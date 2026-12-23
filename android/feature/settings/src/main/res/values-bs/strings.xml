@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Izgled</string>
     <string name="settings_appearance_mode_header">Način rada</string>
     <string name="settings_appearance_theme">Tema</string>
+    <string name="settings_appearance_widgets_header">Vidžeti</string>
+    <string name="settings_appearance_widgets_transparent_background">Prozirna pozadina vidžeta</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Teme</string>

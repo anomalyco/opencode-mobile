@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">उपस्थिति</string>
     <string name="settings_appearance_mode_header">मोड</string>
     <string name="settings_appearance_theme">थीम</string>
+    <string name="settings_appearance_widgets_header">विजेट</string>
+    <string name="settings_appearance_widgets_transparent_background">पारदर्शी विजेट बैकग्राउंड</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">थीम</string>

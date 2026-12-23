@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Útlit</string>
     <string name="settings_appearance_mode_header">Hamur</string>
     <string name="settings_appearance_theme">Þema</string>
+    <string name="settings_appearance_widgets_header">Widgets</string>
+    <string name="settings_appearance_widgets_transparent_background">Gegnsæur widget-bakgrunnur</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Þemu</string>

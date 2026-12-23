@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Megjelenés</string>
     <string name="settings_appearance_mode_header">Mód</string>
     <string name="settings_appearance_theme">Téma</string>
+    <string name="settings_appearance_widgets_header">Widgetek</string>
+    <string name="settings_appearance_widgets_transparent_background">Átlátszó widget háttér</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Témák</string>

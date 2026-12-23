@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Uiterlijk</string>
     <string name="settings_appearance_mode_header">Modus</string>
     <string name="settings_appearance_theme">Thema</string>
+    <string name="settings_appearance_widgets_header">Widgets</string>
+    <string name="settings_appearance_widgets_transparent_background">Transparente widgetachtergrond</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Thema\'s</string>

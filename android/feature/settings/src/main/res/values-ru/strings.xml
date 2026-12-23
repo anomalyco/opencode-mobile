@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Внешний вид</string>
     <string name="settings_appearance_mode_header">Режим</string>
     <string name="settings_appearance_theme">Тема</string>
+    <string name="settings_appearance_widgets_header">Виджеты</string>
+    <string name="settings_appearance_widgets_transparent_background">Прозрачный фон виджета</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Темы</string>

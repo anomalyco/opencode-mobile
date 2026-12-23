@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Wygląd</string>
     <string name="settings_appearance_mode_header">Tryb</string>
     <string name="settings_appearance_theme">Motyw</string>
+    <string name="settings_appearance_widgets_header">Widżety</string>
+    <string name="settings_appearance_widgets_transparent_background">Przezroczyste tło widżetu</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Motywy</string>

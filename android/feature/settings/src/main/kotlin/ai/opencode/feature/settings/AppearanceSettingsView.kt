@@ -112,11 +112,13 @@ import kotlin.math.min
 fun AppearanceSettingsView(store: SettingsStore) {
     val appTheme by remember { shared(ThemeSharedKeys.appTheme).flow }.collectAsState()
     val scheme by remember { shared(ThemeSharedKeys.appearanceColorScheme).flow }.collectAsState()
+    val widgetTransparentBackground by remember { shared(ThemeSharedKeys.widgetTransparentBackground).flow }.collectAsState()
     val isDark = scheme.resolveIsDark(isSystemInDarkTheme())
     val send = { action: HomeSettingsFeature.Action -> store.send(SettingsFeature.Action.Settings(action)) }
     // Back from the Theme picker puts TalkBack back on the Theme row.
     val returnFocus = rememberSettingsReturnFocus(store, page = SettingsPage.Appearance)
     val modeHeader = stringResource(R.string.settings_appearance_mode_header)
+    val widgetsHeader = stringResource(R.string.settings_appearance_widgets_header)
 
     SettingsPageScaffold(title = stringResource(R.string.settings_appearance_title), store = store) {
         settingsSection(key = "mode", header = modeHeader) {
@@ -164,6 +166,13 @@ fun AppearanceSettingsView(store: SettingsStore) {
                     }
                 }
             }
+        }
+        settingsSection(key = "widgets", header = widgetsHeader) {
+            SettingsToggleRow(
+                title = stringResource(R.string.settings_appearance_widgets_transparent_background),
+                checked = widgetTransparentBackground,
+                onCheckedChange = { send(HomeSettingsFeature.Action.WidgetTransparentBackgroundChanged(it)) },
+            )
         }
     }
 }

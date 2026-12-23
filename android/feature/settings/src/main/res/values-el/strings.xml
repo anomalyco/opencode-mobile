@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Εμφάνιση</string>
     <string name="settings_appearance_mode_header">Λειτουργία</string>
     <string name="settings_appearance_theme">Θέμα</string>
+    <string name="settings_appearance_widgets_header">Γραφικά στοιχεία</string>
+    <string name="settings_appearance_widgets_transparent_background">Διαφανές фон γραφικών στοιχείων</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Θέματα</string>

@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Utseende</string>
     <string name="settings_appearance_mode_header">Läge</string>
     <string name="settings_appearance_theme">Tema</string>
+    <string name="settings_appearance_widgets_header">Widgets</string>
+    <string name="settings_appearance_widgets_transparent_background">Genomskinlig widget-bakgrund</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Teman</string>

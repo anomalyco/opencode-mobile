@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Tashqi ko\'rinish</string>
     <string name="settings_appearance_mode_header">Rejim</string>
     <string name="settings_appearance_theme">Mavzu</string>
+    <string name="settings_appearance_widgets_header">Vidjetlar</string>
+    <string name="settings_appearance_widgets_transparent_background">Shaffof vidjet fonu</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Mavzular</string>

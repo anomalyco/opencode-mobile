@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">រូបរាង</string>
     <string name="settings_appearance_mode_header">របៀប</string>
     <string name="settings_appearance_theme">ស្បែក</string>
+    <string name="settings_appearance_widgets_header">វីជែត</string>
+    <string name="settings_appearance_widgets_transparent_background">ផ្ទៃខាងក្រោយវីជែតប៉ាសាន់</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">ស្បែក</string>

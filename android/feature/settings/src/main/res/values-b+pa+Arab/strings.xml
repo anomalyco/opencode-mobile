@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">دِکھ</string>
     <string name="settings_appearance_mode_header">موڈ</string>
     <string name="settings_appearance_theme">تھیم</string>
+    <string name="settings_appearance_widgets_header">وجیٹس</string>
+    <string name="settings_appearance_widgets_transparent_background">شفاف وجیٹ پس منظر</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">تھیمز</string>

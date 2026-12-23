@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Aspect</string>
     <string name="settings_appearance_mode_header">Mod</string>
     <string name="settings_appearance_theme">Temă</string>
+    <string name="settings_appearance_widgets_header">Widget-uri</string>
+    <string name="settings_appearance_widgets_transparent_background">Fundal de widget transparent</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Teme</string>

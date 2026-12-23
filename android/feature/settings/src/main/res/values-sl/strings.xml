@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Videz</string>
     <string name="settings_appearance_mode_header">Način</string>
     <string name="settings_appearance_theme">Tema</string>
+    <string name="settings_appearance_widgets_header">Gradniki</string>
+    <string name="settings_appearance_widgets_transparent_background">Prosojna ozadje gradnika</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Teme</string>

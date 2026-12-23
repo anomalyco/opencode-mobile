@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">පෙනුම</string>
     <string name="settings_appearance_mode_header">ප්‍රකාරය</string>
     <string name="settings_appearance_theme">තේමාව</string>
+    <string name="settings_appearance_widgets_header">විජෙට්</string>
+    <string name="settings_appearance_widgets_transparent_background">පාරදර්ශක විජෙට් පසුබිම</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">තේමා</string>

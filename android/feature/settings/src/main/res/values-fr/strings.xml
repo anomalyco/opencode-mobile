@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Apparence</string>
     <string name="settings_appearance_mode_header">Mode</string>
     <string name="settings_appearance_theme">Thème</string>
+    <string name="settings_appearance_widgets_header">Widgets</string>
+    <string name="settings_appearance_widgets_transparent_background">Arrière-plan de widget transparent</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Thèmes</string>

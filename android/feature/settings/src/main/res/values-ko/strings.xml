@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">모양</string>
     <string name="settings_appearance_mode_header">모드</string>
     <string name="settings_appearance_theme">테마</string>
+    <string name="settings_appearance_widgets_header">위젯</string>
+    <string name="settings_appearance_widgets_transparent_background">위젯 배경 투명하게</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">테마</string>

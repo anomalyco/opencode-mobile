@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">外觀</string>
     <string name="settings_appearance_mode_header">模式</string>
     <string name="settings_appearance_theme">主題</string>
+    <string name="settings_appearance_widgets_header">小工具</string>
+    <string name="settings_appearance_widgets_transparent_background">小工具背景透明</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">主題</string>

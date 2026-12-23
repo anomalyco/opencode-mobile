@@ -168,6 +168,14 @@ object HomeWidgetText {
 @Composable
 fun HomeWidgetCard(modifier: GlanceModifier = GlanceModifier, content: @Composable () -> Unit) {
     val colors = homeWidgetColors
+    if (shared(ThemeSharedKeys.widgetTransparentBackground).value) {
+        Box(
+            modifier = modifier.fillMaxSize()
+                .cornerRadius(android.R.dimen.system_app_widget_background_radius),
+            content = content,
+        )
+        return
+    }
     Box(
         modifier = modifier.fillMaxSize()
             .appWidgetBackground()

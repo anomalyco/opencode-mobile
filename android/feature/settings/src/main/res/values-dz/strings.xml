@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">བཟོ་དབྱིབས</string>
     <string name="settings_appearance_mode_header">ཐབས་ལམ།</string>
     <string name="settings_appearance_theme">བརྗོད༌དོན</string>
+    <string name="settings_appearance_widgets_header">ཝིཌྂཇிட்ட</string>
+    <string name="settings_appearance_widgets_transparent_background">གསལ་ཏོ་ཝིཌྂཇிட்ட</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">བརྗོད་དོན་ཚུ།</string>

@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Izskats</string>
     <string name="settings_appearance_mode_header">Režīms</string>
     <string name="settings_appearance_theme">Tēma</string>
+    <string name="settings_appearance_widgets_header">Sīkrīki</string>
+    <string name="settings_appearance_widgets_transparent_background">Caurspīdīgs sīkrīka fons</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Tēmas</string>

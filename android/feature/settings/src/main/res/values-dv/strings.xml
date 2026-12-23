@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">މަލަމަތި</string>
     <string name="settings_appearance_mode_header">މޯޑް</string>
     <string name="settings_appearance_theme">ތީމް</string>
+    <string name="settings_appearance_widgets_header">ވިޖެޓްސް</string>
+    <string name="settings_appearance_widgets_transparent_background">ވިޖެޓުގެ ބਾਕ්گراؤንڊު</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">ތީމްތައް</string>

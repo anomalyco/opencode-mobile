@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Daş görnüşi</string>
     <string name="settings_appearance_mode_header">Režim</string>
     <string name="settings_appearance_theme">Mowzuk</string>
+    <string name="settings_appearance_widgets_header">Widžetler</string>
+    <string name="settings_appearance_widgets_transparent_background">Üýtgeýsiz widget fony</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Mowzuklar</string>

@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">መልክ</string>
     <string name="settings_appearance_mode_header">ሁነታ</string>
     <string name="settings_appearance_theme">ገጽታ</string>
+    <string name="settings_appearance_widgets_header">ዊጄቶች</string>
+    <string name="settings_appearance_widgets_transparent_background">ግልጽ የዊጄት ዳራ</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">ገጽታዎች</string>

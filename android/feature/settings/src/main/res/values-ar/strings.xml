@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">المظهر</string>
     <string name="settings_appearance_mode_header">الوضع</string>
     <string name="settings_appearance_theme">السمة</string>
+    <string name="settings_appearance_widgets_header">الودجات</string>
+    <string name="settings_appearance_widgets_transparent_background">خلفية الودجات الشفافة</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">السمات</string>

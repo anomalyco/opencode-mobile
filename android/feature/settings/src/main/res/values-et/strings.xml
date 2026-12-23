@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Välimus</string>
     <string name="settings_appearance_mode_header">Režiim</string>
     <string name="settings_appearance_theme">Teema</string>
+    <string name="settings_appearance_widgets_header">Vidinad</string>
+    <string name="settings_appearance_widgets_transparent_background">Läbipaistev vidina taust</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Teemad</string>

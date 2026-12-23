@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">အသွင်အပြင်</string>
     <string name="settings_appearance_mode_header">မုဒ်</string>
     <string name="settings_appearance_theme">အပြင်အဆင်</string>
+    <string name="settings_appearance_widgets_header">ဝစ်ဂျက်</string>
+    <string name="settings_appearance_widgets_transparent_background">ပွင့်လင်းဝစ်ဂျက်နောက်ခံ</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">အပြင်အဆင်များ</string>

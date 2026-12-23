@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">Görünüm</string>
     <string name="settings_appearance_mode_header">Mod</string>
     <string name="settings_appearance_theme">Tema</string>
+    <string name="settings_appearance_widgets_header">Widget\'lar</string>
+    <string name="settings_appearance_widgets_transparent_background">Şeffaf widget arka planı</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">Temalar</string>

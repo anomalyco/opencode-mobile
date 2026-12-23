@@ -4,6 +4,8 @@
     <string name="settings_appearance_title">מראה</string>
     <string name="settings_appearance_mode_header">מצב</string>
     <string name="settings_appearance_theme">ערכת נושא</string>
+    <string name="settings_appearance_widgets_header">ווידג\'טים</string>
+    <string name="settings_appearance_widgets_transparent_background">רקע ווידג\'ט שקוף</string>
 
     <!-- Appearance › Themes -->
     <string name="settings_themes_title">ערכות נושא</string>
