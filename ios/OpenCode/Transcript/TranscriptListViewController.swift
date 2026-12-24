@@ -237,6 +237,7 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
   /// What an opening session shows once its next step runs (`TranscriptListViewController+Opening`).
   var heldConfiguration: Configuration?
   var openingLink: UIUpdateLink?
+  var heldActions: HeldActions?
   /// Bumped on every in-place session switch so deferred main-queue callbacks
   /// queued for an outgoing session never fire against the incoming session.
   var sessionChangeGeneration = 0
@@ -585,13 +586,7 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
     scrollEdgeBridge.onToggleSampleDisclosure = { [weak self] in self?.toggleSampleDisclosure() }
     scrollEdgeBridge.onScrollUpForJump = { [weak self] in self?.scrollUpForJump() }
     scrollEdgeBridge.onHideRows = { [weak self] hidden in self?.view.alpha = hidden ? 0 : 1 }
-    scrollEdgeBridge.onShowRows = { [weak self] configuration in
-      guard let self else { return }
-      update(
-        configuration: configuration, composerHeight: targetComposerHeight, top: top, reduceMotion: reduceMotion,
-        layoutTuning: layoutTuning, jumpRequest: lastJumpRequest
-      )
-    }
+    scrollEdgeBridge.onShowRows = { [weak self] in self?.showRows($0) }
     scrollEdgeBridge.onBorrowedDrag = { [weak self] event in self?.handleBorrowedDrag(event) }
 #if DEBUG
     TranscriptAgentMessageReveal.installLabBridge()
@@ -756,9 +751,15 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
       || newConfiguration.historyGeneration != configuration.historyGeneration
     let sendChanged = !sessionChanged && newConfiguration.sendGeneration != configuration.sendGeneration
 
+    if view.alpha != 1, !scrollEdgeBridge.holdsRows { view.alpha = 1 }
     if heldConfiguration != nil, !sessionChanged {
       if !sendChanged, jumpRequest == lastJumpRequest {
         heldConfiguration = newConfiguration
+        self.reduceMotion = reduceMotion
+        if layoutTuning != self.layoutTuning {
+          self.layoutTuning = layoutTuning
+          visit.pendingRowRedraw = true
+        }
         return
       }
       finishOpening()
@@ -766,7 +767,6 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
 
     if sessionChanged {
       MarkHandoffTrace.record("session-change", in: view.window)
-      if view.alpha != 1 { view.alpha = 1 }
       UIView.performWithoutAnimation { resetForSessionChange() }
     } else if draftBecameSession, hasLaidOutContent {
       // The draft's first content frame was drawn before there was a

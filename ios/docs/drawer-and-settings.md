@@ -771,14 +771,17 @@ another root session under a phone's open drawer is answered in steps (`SessionO
 - **The next frame.** The rows the phone has go into the list (`HomeFeature.State.openingRows`),
   those that fill the screen first and the ones above them a frame later
   (`TranscriptListViewController+Opening.swift`), which hold the text in place.
-- **Then `sessionTapped`**, as without it. A second tap drops the first one's steps, and leaving
-  the app finishes them at once.
+- **Then `sessionTapped`**, as without it. What the rows reported ahead of it
+  (`TranscriptListViewController.HeldActions`) goes to the session once its screen hands the rows
+  over, never to the old one. A second tap drops the first one's steps (on the same session it
+  does nothing), New Session, Catch Up or a shortcut takes them back (`SessionOpening.cancel`),
+  and leaving the app finishes them at once.
 
 Only the drawer moves early, and the rest comes together, while the old session has words, a
 request, an error or a call of its own on screen. Rows wait for the session when either
 composer holds more than its empty field, since its height would change under them. Catch Up, a
-pushed subagent, an open browser page and the iPad sidebar open sessions as before. So does the
-flight under Reduce Motion, with a keyboard held behind the drawer, or with slowed animations; a
+pushed subagent, an open browser page, the iPad sidebar and Reduce Motion open sessions as before.
+The drawer closes as before with a keyboard held behind it or with slowed animations; a
 finger on the card takes it over where it is drawn. The hosted session is handed over again only when
 `SessionContentInputs` change: a new value the root `SessionView` takes from Home belongs there.
 

@@ -108,21 +108,141 @@ struct SessionOpeningTests {
     #expect(controller.configuration.entries.count == next.entries.count)
   }
 
-  @Test func aSecondTapOpensOnlyItsSession() async throws {
+  @Test func theSameSessionTappedAgainIsAlreadyOnItsWay() async throws {
+    let (opening, bridge, window) = try answering()
+    defer { window.isHidden = true }
+    var hidden: [Bool] = [], opened = 0
+    bridge.onHideRows = { hidden.append($0) }
+    for _ in 0..<2 { opening.answer("a", as: arrival("a")) { nil } current: { nil } then: { opened += 1 } }
+    #expect(hidden == [true])
+    for _ in 0..<100 where opening.isAnswering { try await Task.sleep(for: .milliseconds(20)) }
+    #expect(opened == 1 && opening.sessionID == nil)
+  }
+
+  @Test func somethingElseOpeningPutsTheScreenBack() async throws {
+    let (opening, bridge, window) = try answering()
+    defer { window.isHidden = true }
+    var hidden: [Bool] = [], opened = false
+    bridge.onHideRows = { hidden.append($0) }
+    opening.answer("a", as: arrival("a")) { nil } current: { nil } then: { opened = true }
+    opening.cancel()
+    #expect(hidden == [true, false])
+    #expect(opening.arriving == nil && !bridge.holdsRows && !opening.isAnswering)
+    try await Task.sleep(for: .milliseconds(100))
+    #expect(!opened)
+    // A tap that only the drawer answers clears the last one's name.
+    opening.answer("a", as: arrival("a")) { nil } current: { nil } then: {}
+    opening.answer("b", as: nil) { nil } current: { nil } then: { opened = true }
+    #expect(opening.arriving == nil && !bridge.holdsRows && hidden == [true, false, true, false])
+    opening.finish()
+    #expect(opened)
+  }
+
+  /// Its last frame never comes once the screen is out of its window.
+  @Test func aScreenLeavingItsWindowStillOpensIt() async throws {
+    let (opening, bridge, window) = try answering()
+    defer { window.isHidden = true }
+    var opened = false
+    let session = OpenCodeSession(id: "a", title: "a", projectID: "p", directory: "/p", updatedAt: .distantPast)
+    let detail = SessionFeature.State(server: .init(url: "http://localhost:4096", username: "", password: ""), session: session, cachedItems: [])
+    let rows = SessionTranscriptView(
+      store: Store(initialState: detail) { EmptyReducer() }, scrollEdgeBridge: bridge, dismissKeyboard: {}, onPreviewImage: { _ in },
+      onOpenFile: { _ in }, top: .init(), holdsWorking: false
+    )
+    opening.answer("a", as: arrival("a")) {
+      window.rootViewController = nil
+      return rows
+    } current: { nil } then: { opened = true }
+    for _ in 0..<100 where !opened { try await Task.sleep(for: .milliseconds(20)) }
+    #expect(opened)
+  }
+  /// The store has the old session until the new one opens: what the new rows report meanwhile waits for it.
+  @Test(arguments: [true, false]) func whatRowsReportAheadGoesToTheirSession(opens: Bool) async throws {
+    let clock = TestMotionClock()
+    clock.schedulesDisplayLink = true
+    let (controller, configuration, _, window) = try withDependencies {
+      $0.transcriptMotionClock = clock.client
+    } operation: {
+      try makeTranscriptListHarness(id: "old", count: 12)
+    }
+    defer { window.isHidden = true }
+    try await Task.sleep(for: .milliseconds(200))
+    var old: [SessionFeature.Action] = [], new: [SessionFeature.Action] = []
+    controller.send = { old.append($0) }
+    let bridge = controller.scrollEdgeBridge
+    func rows(_ id: String) -> TranscriptListViewController.Configuration {
+      var next = configuration
+      next.sessionID = id
+      next.transcriptIdentity = .init(serverID: "s", visit: 1, sessionID: id)
+      next.entries = TranscriptEntry.build(from: items(id, 30))
+      return next
+    }
+    bridge.holdsRows = true
+    bridge.onHideRows?(true)
+    bridge.onShowRows?(rows("new"))
+    #expect(controller.view.alpha == 1)
+    for _ in 0..<100 where controller.heldActions?.actions.isEmpty != false { try await Task.sleep(for: .milliseconds(20)) }
+    #expect(controller.heldActions?.actions.contains { $0.is(\.firstContentFrameRendered) } == true)
+    bridge.holdsRows = false
+    controller.send = { new.append($0) }
+    controller.update(configuration: rows(opens ? "new" : "other"), composerHeight: 80, top: .init(), reduceMotion: true, jumpRequest: 0)
+    if !opens { controller.firstContentFrameLink?.invalidate() }
+    controller.releaseHeldActions()
+    #expect(controller.heldActions == nil)
+    try await Task.sleep(for: .milliseconds(100))
+    #expect(old.isEmpty)
+    #expect(new.contains { $0.is(\.firstContentFrameRendered) } == opens)
+  }
+
+  /// Hidden once more for rows that are already there, they show again.
+  @Test func hiddenRowsAlwaysComeBack() throws {
+    let (controller, next, _, window) = try opened()
+    defer { window.isHidden = true }
+    let bridge = controller.scrollEdgeBridge
+    bridge.onHideRows?(true)
+    bridge.onShowRows?(next)
+    #expect(controller.view.alpha == 1)
+    bridge.onHideRows?(true)
+    controller.update(configuration: next, composerHeight: 80, top: .init(), reduceMotion: true, jumpRequest: 0)
+    #expect(controller.view.alpha == 1)
+  }
+
+  @Test func leavingTheScreenPutsTheRestInPlace() throws {
+    let (controller, next, _, window) = try opened()
+    defer { window.isHidden = true }
+    var tuned = TranscriptLayoutTuning()
+    tuned.h1Size += 4
+    controller.update(configuration: next, composerHeight: 80, top: .init(), reduceMotion: false, layoutTuning: tuned, jumpRequest: 0)
+    #expect(controller.heldConfiguration != nil)
+    #expect(controller.layoutTuning == tuned && !controller.reduceMotion)
+    controller.landOffscreenMotion()
+    #expect(controller.heldConfiguration == nil && !controller.visit.pendingRowRedraw)
+    #expect(controller.configuration.entries == next.entries)
+  }
+
+  private func arrival(_ id: String) -> SessionOpening.Arrival {
+    .init(identity: .init(serverID: "s", visit: 0, sessionID: id), title: id)
+  }
+
+  private func answering() throws -> (SessionOpening, SessionScrollEdgeBridge, UIWindow) {
     let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
     let window = UIWindow(windowScene: scene)
     window.rootViewController = UIViewController()
     window.makeKeyAndVisible()
-    defer { window.isHidden = true }
     let bridge = SessionScrollEdgeBridge()
     let opening = SessionOpening()
     opening.view = window.rootViewController?.view
     opening.transcript = bridge
+    return (opening, bridge, window)
+  }
+
+  @Test func aSecondTapOpensOnlyItsSession() async throws {
+    let (opening, bridge, window) = try answering()
+    defer { window.isHidden = true }
     var opened: [String] = []
-    func arrival(_ id: String) -> SessionOpening.Arrival { .init(identity: .init(serverID: "s", visit: 0, sessionID: id), title: id) }
-    opening.answer(arrival("a")) { nil } then: { opened.append("a") }
+    opening.answer("a", as: arrival("a")) { nil } current: { nil } then: { opened.append("a") }
     #expect(opening.arriving?.title == "a" && bridge.holdsRows && opened.isEmpty)
-    opening.answer(arrival("b")) { nil } then: { opened.append("b") }
+    opening.answer("b", as: arrival("b")) { nil } current: { nil } then: { opened.append("b") }
     #expect(opening.arriving?.title == "b")
     for _ in 0..<100 where opened.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
     #expect(opened == ["b"])
@@ -134,7 +254,7 @@ struct SessionOpeningTests {
   @Test func withoutAScreenItOpensAtOnce() {
     let opening = SessionOpening()
     var opened = false
-    opening.answer(nil) { nil } then: { opened = true }
+    opening.answer("a", as: nil) { nil } current: { nil } then: { opened = true }
     #expect(opened)
   }
 }

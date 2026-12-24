@@ -207,6 +207,7 @@ struct TranscriptListView: UIViewControllerRepresentable {
       layoutTuning: layoutTuning,
       jumpRequest: jumpRequest
     )
+    controller.releaseHeldActions()
   }
 }
 

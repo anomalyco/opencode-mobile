@@ -3,6 +3,45 @@ import UIKit
 /// A session opened from the drawer (with Quick Session Opening) shows the rows that fill the screen first, and gets the rows above
 /// them on the next frame, which hold the text in place. Every other change is put in place at once.
 extension TranscriptListViewController {
+  /// What rows shown ahead of their session report: the store still has the old one.
+  struct HeldActions {
+    let identity: TranscriptIdentity
+    var actions: [SessionFeature.Action] = []
+    /// Where the screen sends its own.
+    let send: (SessionFeature.Action) -> Void
+  }
+
+  /// Another session's rows ahead of the screen that will hand them over (`SessionScrollEdgeBridge.holdsRows`), or the
+  /// ones the screen has again.
+  func showRows(_ next: Configuration) {
+    let screenSend = heldActions?.send ?? send
+    if scrollEdgeBridge.holdsRows, let identity = next.transcriptIdentity {
+      if heldActions?.identity != identity { heldActions = HeldActions(identity: identity, send: screenSend) }
+      send = { [weak self] in self?.heldActions?.actions.append($0) }
+    } else {
+      heldActions = nil
+      send = screenSend
+    }
+    update(
+      configuration: next, composerHeight: targetComposerHeight, top: top, reduceMotion: reduceMotion,
+      layoutTuning: layoutTuning, jumpRequest: lastJumpRequest
+    )
+    view.alpha = 1
+  }
+
+  /// The screen has handed its rows over: what they reported ahead of it goes to their session, or nowhere when another
+  /// one opened. After this update, as the first frame's work does.
+  func releaseHeldActions() {
+    guard let held = heldActions else { return }
+    heldActions = nil
+    guard held.identity == configuration.transcriptIdentity, !held.actions.isEmpty else { return }
+    let generation = sessionChangeGeneration
+    DispatchQueue.main.async { [weak self] in
+      guard let self, sessionChangeGeneration == generation else { return }
+      held.actions.forEach(send)
+    }
+  }
+
   func opensInSteps(_ next: Configuration) -> Bool {
     next.opensInSteps && next.sessionID != nil && !next.entries.isEmpty
       && view.window != nil && motionClock.schedulesDisplayLink() && !readSceneInBackground()
@@ -35,7 +74,12 @@ extension TranscriptListViewController {
     dropOpening()
     let shown = configuration
     configuration = next
+    if shown.isRunning, !next.isRunning { textReveal.settleAll() }
     applySnapshot(from: next, previousConfiguration: shown, isInitial: false)
+    if visit.pendingRowRedraw, !isAnimatingDisclosure, !isPromoting {
+      visit.pendingRowRedraw = false
+      redrawMessageRows()
+    }
   }
 
   func dropOpening() {
@@ -46,8 +90,9 @@ extension TranscriptListViewController {
 
   private func scheduleOpeningStep() {
     openingLink?.isEnabled = false
+    let generation = sessionChangeGeneration
     openingLink = .afterCommit(in: view) { [weak self] in
-      guard let self, heldConfiguration != nil else { return }
+      guard let self, sessionChangeGeneration == generation, heldConfiguration != nil else { return }
       finishOpening()
       refreshReplySelection()
       if perfRows != nil {

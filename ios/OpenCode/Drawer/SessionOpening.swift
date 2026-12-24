@@ -1,4 +1,3 @@
-import ComposableArchitecture
 import SwiftUI
 
 /// A session tapped in the drawer, with Quick Session Opening (experimental): what the screen answers with before the
@@ -26,17 +25,29 @@ final class SessionOpening {
   /// Which answer a commit belongs to: a second tap drops the first one's.
   @ObservationIgnored private var turn = 0
   @ObservationIgnored private var open: (() -> Void)?
+  /// The rows of the session still on screen, should it stay.
+  @ObservationIgnored private var current: (() -> SessionTranscriptView?)?
+  /// The session tapped, until it opens.
+  @ObservationIgnored private(set) var sessionID: String?
 
   var isAnswering: Bool { open != nil }
 
   /// `arrival` is nil while the old session's words stand elsewhere on the card too: it leaves whole, and only the drawer
-  /// answers.
-  func answer(_ arrival: Arrival?, rows: @escaping () -> SessionTranscriptView?, then open: @escaping () -> Void) {
+  /// answers. The same session tapped again is already on its way.
+  func answer(
+    _ sessionID: String, as arrival: Arrival?, rows: @escaping () -> SessionTranscriptView?,
+    current: @escaping () -> SessionTranscriptView?, then open: @escaping () -> Void
+  ) {
+    guard self.sessionID != sessionID else { return }
+    self.sessionID = sessionID
     self.open = open
+    self.current = current
     if let arrival {
       arriving = arrival
       transcript?.holdsRows = true
       transcript?.onHideRows?(true)
+    } else if arriving != nil {
+      putBack()
     }
     closeDrawer?()
     let shows = arrival != nil
@@ -44,10 +55,11 @@ final class SessionOpening {
     guard let view, view.window != nil else { return finish() }
     turn += 1
     let turn = turn
-    link = .afterCommit(in: view) { [weak self] in
+    link = .afterCommit(in: view) { [weak self, weak view] in
       guard let self, self.turn == turn else { return }
       guard shows, let transcript, let rows = rows() else { return finish() }
       transcript.onShowRows?(rows.configuration(using: .init()))
+      guard let view, view.window != nil else { return finish() }
       link = .afterCommit(in: view) { [weak self] in
         guard self?.turn == turn else { return }
         self?.finish()
@@ -57,14 +69,36 @@ final class SessionOpening {
 
   /// Opens the session now, when it waits for a frame.
   func finish() {
-    link?.isEnabled = false
-    link = nil
-    guard let open else { return }
-    turn += 1
-    self.open = nil
+    guard let open = stop() else { return }
     transcript?.holdsRows = false
     open()
+    current = nil
     if arriving != nil { arriving = nil }
+  }
+
+  /// Something else opens instead, or the session on screen stays.
+  func cancel() {
+    guard stop() != nil else { return }
+    if arriving != nil { putBack() }
+    current = nil
+  }
+
+  /// The session still on screen shows its own name and rows again, with what changed in them meanwhile.
+  func putBack() {
+    arriving = nil
+    transcript?.holdsRows = false
+    if let rows = current?() { transcript?.onShowRows?(rows.configuration(using: .init())) }
+    transcript?.onHideRows?(false)
+  }
+
+  private func stop() -> (() -> Void)? {
+    link?.isEnabled = false
+    link = nil
+    guard let open else { return nil }
+    turn += 1
+    self.open = nil
+    sessionID = nil
+    return open
   }
 }
 
@@ -94,7 +128,11 @@ private struct HiddenWhileOpening: ViewModifier {
   let opening: SessionOpening?
 
   func body(content: Content) -> some View {
-    content.opacity(opening?.arriving == nil ? 1 : 0)
+    let isHidden = opening?.arriving != nil
+    content
+      .opacity(isHidden ? 0 : 1)
+      .allowsHitTesting(!isHidden)
+      .accessibilityHidden(isHidden)
   }
 }
 
