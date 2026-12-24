@@ -13,6 +13,12 @@ extension TranscriptListViewController: AgentImageViewport {
     guard visit.imagesMayShow || !imageViewportIsSettling else { return .zero }
     visit.imagesMayShow = true
     AgentImagePreviews.shared.holdEntrances(self, false)
+    return visiblePart
+  }
+
+  var imageViewportOpeningRect: CGRect { hasLaidOutContent ? visiblePart : .zero }
+
+  private var visiblePart: CGRect {
     let insets = collectionView.adjustedContentInset
     return collectionView.bounds.inset(by: UIEdgeInsets(top: insets.top, left: 0, bottom: insets.bottom, right: 0))
   }

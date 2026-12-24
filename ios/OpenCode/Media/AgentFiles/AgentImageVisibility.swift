@@ -8,6 +8,8 @@ protocol AgentImageViewport: AnyObject {
   var imageViewportView: UIView { get }
   /// The part of `imageViewportView` the reader sees, in its coordinates.
   var imageViewportVisibleRect: CGRect { get }
+  /// The same, already while it opens, once its rows are laid out.
+  var imageViewportOpeningRect: CGRect { get }
   /// Still opening: nothing counts as on screen yet; ask again shortly.
   var imageViewportIsSettling: Bool { get }
   /// An image inside `view`'s row is about to change the row's height.
@@ -15,6 +17,8 @@ protocol AgentImageViewport: AnyObject {
 }
 
 extension AgentImageViewport {
+  var imageViewportOpeningRect: CGRect { imageViewportVisibleRect }
+
   /// Covered session roots stay mounted: hidden ancestors don't hold previews.
   var imageViewportIsVisible: Bool {
     let view = imageViewportView
@@ -127,7 +131,7 @@ final class AgentImageVisibility {
     guard marker.window != nil, let viewport = viewport(of: marker), viewport.imageViewportIsVisible else { return (false, false) }
     // A held image's marker has no height: it's where its image will be.
     let frame = marker.convert(marker.bounds, to: viewport.imageViewportView).insetBy(dx: 0, dy: -0.5)
-    let visible = viewport.imageViewportVisibleRect
+    let visible = marker.countsWhileOpening ? viewport.imageViewportOpeningRect : viewport.imageViewportVisibleRect
     return (Self.isOnScreen(frame, visible: visible), !visible.isEmpty && frame.intersects(visible))
   }
 
@@ -324,6 +328,8 @@ extension EnvironmentValues {
 final class AgentImageMarkerView: UIView {
   /// Other inline media reuse the transcript's actual viewport test.
   var onVisibilityChange: ((Bool) -> Void)?
+  /// Its media reads can start while the list still opens.
+  var countsWhileOpening = false
   private(set) var sighting: AgentImageSighting?
   private var request: URLRequest?
   private var shown: AgentImageSighting?

@@ -5,6 +5,7 @@ Specs: [docs/media.md](../../docs/media.md), [docs/link-previews.md](../../docs/
 ## What lives here
 
 - **Full-screen image viewer & experimental media carousel:** `MediaPresentation.swift`, `TranscriptImageViewer.swift`, `ZoomableImagePage.swift`, `MediaTransitionTrace.swift`, `MediaCarousel.swift` (inline peeking carousel & `MediaCarouselTunables`), `MediaFilmstripScrubber.swift` (fullscreen interactive bottom thumbnail filmstrip scrubber, gated by `ExperimentalFeature.mediaCarousel`).
+- **`media:` images:** `MediaReferenceClient.swift` (originals and the transcript's tiles), plus experimental smaller copies (`MediaPreviewLoader.swift`, `MediaLoadingPlaceholder.swift`, `BlobDownload.swift`, gated by `ExperimentalFeature.compactImagePreviews`).
 - **Syntax highlighting:** `SyntaxHighlighter.swift`.
 - **Agent files & inline image galleries (`AgentFiles/`):** `AgentFileLoader.swift`, `AgentFileReference.swift`, `AgentFileCheck.swift` (whether a named file is there, for Session Media), `FullscreenFile.swift` (file I/O and playback), `InlineAudioPlayer.swift` (single-active inline audio controller and streaming backend), `InlineAudioCard.swift` (Option B1 inline audio card and capsule scrubber), `FileContent.swift` (rendering leaves), `AgentTextDocument.swift` (the code viewer's document), `AgentImageBento.swift`, `AgentImageGallery.swift`, `AgentImagePreviews.swift` (the store), `AgentImageReads.swift` (shapes, downloads, probes), `AgentImageSizeCache.swift`, `AgentImageVisibility.swift`.
 - **Link previews (`LinkPreviews/`):** `LinkPreview.swift`, `LinkPreviewClient.swift`, `LinkPreviewStore.swift`, `LinkPreviewTransport.swift`, `RichLinkPreview.swift`, `SiteIcon.swift`.
@@ -28,5 +29,5 @@ Specs: [docs/media.md](../../docs/media.md), [docs/link-previews.md](../../docs/
 
 ## Verification
 
-- Unit: `SessionMediaTests`, `MediaCarouselTests`, `MediaDecodeTests`, `MediaZoomGeometryTests`, `MediaDismissDragTests`, `AgentFileTests`, `InlineAudioPlayerTests`, `AgentImagePreviewTests`, `LinkPreviewTests`, `RichLinkPreviewTests`, `SiteIconTests`, `MathAndMermaidTests`, `MermaidRepairTests`, `NativeMermaidTests`, `RuneMermaidEngineTests`.
+- Unit: `SessionMediaTests`, `MediaReferenceTests`, `MediaPreviewLoaderTests`, `MediaOriginalTests`, `BlobDownloadTests`, `MediaCarouselTests`, `MediaDecodeTests`, `MediaZoomGeometryTests`, `MediaDismissDragTests`, `AgentFileTests`, `InlineAudioPlayerTests`, `AgentImagePreviewTests`, `LinkPreviewTests`, `RichLinkPreviewTests`, `SiteIconTests`, `MathAndMermaidTests`, `MermaidRepairTests`, `NativeMermaidTests`, `RuneMermaidEngineTests`.
 - UI: `~/bin/mac-sim-lease -- scripts/test-tier.sh area media`.

@@ -1,3 +1,4 @@
+import Dependencies
 import Foundation
 import ImageIO
 import RuneMermaidKit
@@ -34,6 +35,8 @@ nonisolated enum TranscriptDragPayload: Equatable, Sendable {
   case code(source: String, language: String?)
   /// An image attachment with raw bytes already in memory (`OpenCodeImageAttachment`).
   case imageAttachment(id: String, data: Data, name: String)
+  /// An image shown as a smaller copy: its original is loaded when it's dropped.
+  case media(server: OpenCodeServer, hash: String, name: String, mime: String?)
   /// A decoded `UIImage` already in memory (`MarkdownImage`, `MermaidDiagramCard`),
   /// optionally backed by an `AgentFileReference` on the server.
   case image(
@@ -64,6 +67,13 @@ nonisolated enum TranscriptDragPayload: Equatable, Sendable {
   case inlineFileLinks(text: AttributedString, textStyle: UIFont.TextStyle = .body, font: UIFont? = nil, lineSpacing: CGFloat)
   /// A rendered native Mermaid scene rasterized lazily to PNG off-main when dragged (`NativeMermaidCard`).
   case nativeMermaid(scene: RuneMermaidScene, dark: Bool, scale: CGFloat, name: String)
+
+  /// An attached or tool image, by its bytes or, with Compact Image Previews, by where its original is.
+  static func attachment(_ attachment: OpenCodeImageAttachment, data: Data?, name: String, server: OpenCodeServer?) -> Self? {
+    if let data { return .imageAttachment(id: attachment.id, data: data, name: name) }
+    guard let server, let hash = attachment.mediaHash, MediaReferenceResolver.usesPreviews(hash, server: server) else { return nil }
+    return .media(server: server, hash: hash, name: name, mime: attachment.mime)
+  }
 
   typealias FileTransfer = @Sendable (URLRequest, @escaping @Sendable (Int64, Int64?) -> Void) async throws -> (URL, URLResponse)
 
@@ -98,6 +108,21 @@ nonisolated enum TranscriptDragPayload: Equatable, Sendable {
           progress.completedUnitCount = progress.totalUnitCount
           completion(data, nil)
         }
+        return progress
+      }
+
+    case let .media(server, hash, name, mime):
+      let imageType = mime.flatMap { UTType(mimeType: $0) } ?? .image
+      provider.suggestedName = Self.sanitizedSuggestedName(name, defaultName: "image", utType: imageType)
+      @Dependency(\.mediaReferenceClient) var client
+      provider.registerDataRepresentation(forTypeIdentifier: imageType.identifier, visibility: .all) { [client] completion in
+        let progress = Progress(totalUnitCount: 1)
+        let task = Task {
+          let result = await client.original(server, hash)
+          progress.completedUnitCount = 1
+          if case let .loaded(data) = result { completion(data, nil) } else { completion(nil, AgentFileError.unreadable) }
+        }
+        progress.cancellationHandler = { task.cancel() }
         return progress
       }
 
