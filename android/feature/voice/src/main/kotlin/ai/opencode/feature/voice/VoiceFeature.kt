@@ -90,6 +90,8 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
          */
         val previousCallTail: List<String> = emptyList(),
         val previousEndedAt: Instant? = null,
+        /** Call Memory (experimental): earlier calls as this one started knowing them. */
+        val callMemory: VoiceCallMemory.Recall? = null,
         /** Moves since the call started. */
         val moves: Int = 0,
         /** Sessions this call has been on, so each keeps its tail for the next call. */
@@ -392,6 +394,7 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
                 viewing = viewing,
                 userSeesScreen = screenVisibility.userSeesScreen,
                 recordsLooking = usesDelegator,
+                memory = callMemory,
             )
 
         val isWorking: Boolean
@@ -436,7 +439,7 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
                 pendingModel = null,
                 target = next.target.copy(sessionID = session.id, directory = session.directory),
             )
-            return next.copy(previousCallTail = emptyList(), previousEndedAt = null)
+            return next.copy(previousCallTail = emptyList(), previousEndedAt = null, callMemory = next.callMemory?.copy(lastCall = null))
         }
 
         /**
@@ -453,6 +456,7 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
             return next.copy(
                 previousCallTail = emptyList(),
                 previousEndedAt = null,
+                callMemory = next.callMemory?.copy(lastCall = null),
                 pendingModel = model,
                 target = next.target.copy(sessionID = null, directory = directory),
                 sessionTitle = newSessionTitle,
@@ -465,9 +469,10 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
             next.transcriptKey?.let { key ->
                 // The next call there picks up from here.
                 val lines = next.tail.lines
+                val remembered = if (callMemory == null) null else usableTitle(title)
                 shared(VoiceSharedKeys.voiceTranscripts).update { records ->
                     val record = records[key] ?: VoiceTranscriptRecord(endedAt = at, tail = emptyList(), log = emptyList())
-                    VoiceTranscriptRecord.pruned(records + (key to record.appending(tail = lines, log = emptyList(), endedAt = at)))
+                    VoiceTranscriptRecord.pruned(records + (key to record.appending(tail = lines, log = emptyList(), endedAt = at, title = remembered)))
                 }
             }
             val sessionID = next.target.sessionID
@@ -528,11 +533,14 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
             if (keys.isEmpty()) return
             val lines = captions.map { "${it.role.rawValue}: ${it.text}" }
             val tailLines = tail.lines
+            // Call Memory names sessions; only the one on screen has its title here.
+            val titled = if (callMemory == null) null else transcriptKey
+            val title = usableTitle(sessionTitle)
             shared(VoiceSharedKeys.voiceTranscripts).update { records ->
                 val updated = records.toMutableMap()
                 for (key in keys) {
                     val record = updated[key] ?: VoiceTranscriptRecord(endedAt = endedAt, tail = emptyList(), log = emptyList())
-                    updated[key] = record.appending(tail = tailLines, log = lines, endedAt = endedAt)
+                    updated[key] = record.appending(tail = tailLines, log = lines, endedAt = endedAt, title = if (key == titled) title else null)
                 }
                 VoiceTranscriptRecord.pruned(updated)
             }
@@ -1180,7 +1188,8 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
         return when (event) {
             VoiceCallEvent.Connected -> {
                 var next = state
-                if (next.phase != State.Phase.Live) AppLog.voice.notice(if (next.connectedAt == null) "Call connected" else "Call reconnected")
+                val firstConnect = next.connectedAt == null
+                if (next.phase != State.Phase.Live) AppLog.voice.notice(if (firstConnect) "Call connected" else "Call reconnected")
                 next = next.withPhase(State.Phase.Live)
                 if (next.connectedAt == null) next = next.copy(connectedAt = dependency(DateClient).now())
                 val (watch, watchEffects) = next.replyWatch.transition(ReplyWatch.Event.CallPhaseChanged(ReplyWatch.CallPhase.live))
@@ -1203,7 +1212,7 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
                 } else {
                     Effect.merge(reroute, Effect.send(Action.TargetChanged))
                 }
-                Reduced(next, Effect.merge(retarget, flush))
+                Reduced(next, Effect.merge(retarget, flush, if (firstConnect) callMemoryOpening(next) else Effect.none()))
             }
 
             VoiceCallEvent.UserSpeechStarted -> Reduced(state.copy(isAssistantSpeaking = false))

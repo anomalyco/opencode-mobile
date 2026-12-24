@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">Drecera de trucada en segon pla</string>
     <string name="core_experiment_voice_session_delegator_title">Delegador de sessions d\'OpenCode</string>
     <string name="core_experiment_share_screen_with_agents_title">Comparteix la pantalla amb els agents</string>
+    <string name="core_experiment_voice_call_memory_title">Memòria de trucades</string>
     <string name="core_experiment_inbox_sidebar_title">Safata d\'entrada lateral</string>
     <string name="core_experiment_session_list_title">Opcions de la llista de sessions</string>
     <string name="core_experiment_session_live_activity_title">Actualitzacions de sessió en directe</string>

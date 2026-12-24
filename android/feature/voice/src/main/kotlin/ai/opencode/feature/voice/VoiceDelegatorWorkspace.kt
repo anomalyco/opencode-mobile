@@ -115,6 +115,8 @@ class VoiceDelegatorWorkspace(
          * works only then.
          */
         val developerMode: Boolean = false,
+        /** Call Memory's earlier calls for `recall_calls`; null with it off. */
+        val callMemory: VoiceCallMemory.Snapshot? = null,
         /** What the call knows of the app, for a screenshot's message. */
         val appState: VoiceAppState? = null,
         /** The app's own window as a JPEG ([VoiceScreenshotClient]). */
@@ -590,6 +592,17 @@ class VoiceDelegatorWorkspace(
             "end_call" -> {
                 effects.endCall()
                 return json(mapOf("ending" to "after your reply is spoken; make it a short goodbye"))
+            }
+
+            "recall_calls" -> {
+                val memory = start.callMemory ?: throw OpenCodeClientError("Call Memory is off.")
+                val query = string(arguments, "query")
+                val limit = maxOf(1, minOf(arguments.int("limit") ?: 8, 20))
+                val hits = VoiceCallMemory.search(memory.entries, query = query, limit = limit)
+                if (hits.isEmpty()) {
+                    return json(mapOf("matches" to emptyList<Any>(), "note" to "No earlier call on this phone mentions that."))
+                }
+                return json(mapOf("matches" to hits.map { VoiceCallMemory.json(it, now = memory.at) }))
             }
 
             "set_user_looking" -> {

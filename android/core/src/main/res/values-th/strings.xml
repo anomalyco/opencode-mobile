@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">ทางลัดโทรเบื้องหลัง</string>
     <string name="core_experiment_voice_session_delegator_title">ตัวมอบหมายเซสชัน OpenCode</string>
     <string name="core_experiment_share_screen_with_agents_title">แชร์หน้าจอกับเอเจนต์</string>
+    <string name="core_experiment_voice_call_memory_title">ความจำของการโทร</string>
     <string name="core_experiment_inbox_sidebar_title">แถบด้านข้างกล่องข้อความ</string>
     <string name="core_experiment_session_list_title">ตัวเลือกรายการเซสชัน</string>
     <string name="core_experiment_session_live_activity_title">อัปเดตเซสชันแบบสด</string>

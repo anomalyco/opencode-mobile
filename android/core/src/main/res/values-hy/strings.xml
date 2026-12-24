@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">Ֆոնային զանգի դյուրանցում</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode նիստերի պատվիրակում</string>
     <string name="core_experiment_share_screen_with_agents_title">Կիսվել էկրանով գործակալների հետ</string>
+    <string name="core_experiment_voice_call_memory_title">Զանգի հիշողություն</string>
     <string name="core_experiment_inbox_sidebar_title">Մուտքայինների կողագոտի</string>
     <string name="core_experiment_session_list_title">Նիստերի ցուցակի ընտրանքներ</string>
     <string name="core_experiment_session_live_activity_title">Նիստի թարմացումներ իրական ժամանակում</string>

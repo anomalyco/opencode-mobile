@@ -209,6 +209,11 @@ internal fun VoiceFeature.delegateToDelegator(
         watchedPromptIDs = watchedPromptIDs,
         callLogSnapshot = { if (recorder != null && log != null) recorder.snapshot(log) else null },
         developerMode = developerMode,
+        callMemory = if (next.callMemory == null) {
+            null
+        } else {
+            VoiceCallMemory.Snapshot(VoiceCallMemory.entries(next.transcripts, serverID = next.target.server.id), at = dependency(DateClient).now())
+        },
         appState = if (developerMode) {
             VoiceAppState(
                 next,
