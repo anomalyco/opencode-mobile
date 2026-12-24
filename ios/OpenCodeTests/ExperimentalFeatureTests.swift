@@ -54,7 +54,7 @@ struct ExperimentalFeatureTests {
     #expect(ExperimentalGroup.composer.features == [.agentSelection, .hideModels, .shareSheetDictation])
     #expect(ExperimentalGroup.calls.features == [.backgroundCallIntent, .voiceSessionDelegator, .shareScreenWithAgents, .voiceCallMemory])
     #expect(ExperimentalGroup.drawer.features == [.inboxSidebar, .sessionLiveActivity, .soundEffects])
-    #expect(ExperimentalGroup.transcript.features == [.inAppBrowser, .nativeMermaid, .mediaCarousel])
+    #expect(ExperimentalGroup.transcript.features == [.inAppBrowser, .nativeMermaid, .mediaCarousel, .compactImagePreviews])
     #expect(ExperimentalGroup.allCases.map(\.title) == ["Composer", "Calls", "Drawer", "Transcript"])
   }
 

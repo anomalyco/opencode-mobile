@@ -1,0 +1,104 @@
+import Dependencies
+import Foundation
+import UIKit
+
+/// How a view asks for a smaller copy.
+nonisolated struct MediaPreviewRequest: Sendable {
+  /// The reader opened or tapped something to see it. Otherwise it waits on a slow link.
+  var isRequested = true
+  /// Nil: what `maxLongEdge` needs.
+  var size: MediaPreviewSize?
+  var onEvent: @Sendable (MediaPreviewLoader.Event) -> Void = { _ in }
+}
+
+nonisolated extension MediaReferenceResolver {
+  /// With Compact Image Previews (experimental) what is shown is a smaller copy, and the original comes when it's asked for.
+  static func usesPreviews(_ hash: String?, server: OpenCodeServer?) -> Bool {
+    @Dependency(\.experimentalFeatures) var experimentalFeatures
+    guard server != nil, let hash, OpenCodeMediaReference.isValidHash(hash) else { return false }
+    return experimentalFeatures(.compactImagePreviews)
+  }
+
+  /// Then a tile loads once it's near the screen, and stops when it leaves. What the reader sees goes first.
+  static func isTurn(of attachment: OpenCodeImageAttachment, at place: MediaTilePlace, server: OpenCodeServer?) async -> Bool {
+    guard usesPreviews(attachment.mediaHash, server: server) else { return true }
+    // The rest queues a moment later.
+    if place == .near { try? await Task.sleep(for: .milliseconds(50)) }
+    return place != .away && !Task.isCancelled
+  }
+
+  /// Decodes a smaller copy at the original's point size. Its scale stays under 1, which says that there is an original.
+  @concurrent
+  private static func decodePreview(
+    _ data: Data, id: String, hash: String, size: CGSize?, maxLongEdge: Int, isKept: Bool = true
+  ) async -> UIImage? {
+    @Dependency(\.transcriptImageCache) var cache
+    let clamp = thumbnailClampLongEdge(for: maxLongEdge)
+    return await cache.decodeLimiter.withSlot {
+      guard let image = ImageDownsampling.thumbnail(data, maxLongEdge: maxLongEdge, clampLongEdge: clamp), let pixels = image.cgImage
+      else { return nil }
+      let long = size.map { max($0.width, $0.height) } ?? 0
+      let scale = long > 0 ? CGFloat(max(pixels.width, pixels.height)) / long : image.scale
+      let preview = UIImage(cgImage: pixels, scale: min(scale, 0.999), orientation: .up)
+      if isKept { cache.insert(preview, forKey: thumbnailCacheKey(id: id, mediaHash: hash, maxLongEdge: maxLongEdge)) }
+      return preview
+    }
+  }
+
+  /// Nil when the original has to be loaded as without Compact Image Previews.
+  static func loadPreview(
+    server: OpenCodeServer, hash: String, attachment: OpenCodeImageAttachment, maxLongEdge: Int, request: MediaPreviewRequest
+  ) async -> Result<UIImage, MediaAttachmentFailure>? {
+    @Dependency(\.mediaReferenceClient) var client
+    @Dependency(\.mediaPreviews) var previews
+    if let width = attachment.pixelWidth, let height = attachment.pixelHeight { client.noteSize(hash, CGSize(width: width, height: height)) }
+    if let data = await client.stored(hash) {
+      return await decodeThumbnail(id: attachment.id, data: data, mediaHash: hash, maxLongEdge: maxLongEdge).map(Result.success) ?? .failure(.failed)
+    }
+    let size = client.cachedSize(hash)
+    let wanted = request.size ?? .fitting(maxLongEdge: maxLongEdge, aspect: size.map { $0.width / $0.height })
+    let answer = await previews.load(server: server, hash: hash, size: wanted, isRequested: request.isRequested, onEvent: request.onEvent)
+    switch answer {
+    case let .loaded(data):
+      return await decodePreview(data, id: attachment.id, hash: hash, size: size, maxLongEdge: maxLongEdge).map(Result.success) ?? .failure(.failed)
+    case .original: return nil
+    case .onlyOriginal:
+      // It can be of any size, so on a link that holds images back it waits for a tap.
+      if request.isRequested { return nil }
+      return await previews.holdsImages ? .failure(.needsTap) : nil
+    case .gone:
+      await client.forget(server, hash)
+      return .failure(.unavailable)
+    case .failed: return .failure(.failed)
+    }
+  }
+
+  /// What the viewer shows until the original is here: the largest copy.
+  static func viewerPreview(server: OpenCodeServer, hash: String, id: String) async -> UIImage? {
+    @Dependency(\.mediaReferenceClient) var client
+    @Dependency(\.mediaPreviews) var previews
+    guard client.cachedData(hash) == nil,
+          case let .loaded(data) = await previews.load(server: server, hash: hash, size: .large, isRequested: true) else { return nil }
+    return await decodePreview(data, id: id, hash: hash, size: client.cachedSize(hash), maxLongEdge: 5120, isKept: false)
+  }
+
+  /// What Save and Share take: the original, even before the page shows it. A smaller copy isn't what was asked for, so
+  /// then nil.
+  static func exported(data: Data?, mediaHash: String?, shown: UIImage, server: OpenCodeServer?) async -> UIImage? {
+    guard let data else { return shown }
+    if let original = await original(data: data, mediaHash: mediaHash, server: server) { return original }
+    return usesPreviews(mediaHash, server: server) ? nil : shown
+  }
+}
+
+nonisolated extension MediaReferenceLoader {
+  static func remove(_ file: URL) {
+    do {
+      try FileManager.default.removeItem(at: file)
+    } catch let error as CocoaError where error.code == .fileNoSuchFile {
+      return
+    } catch {
+      AppLog.network.error("Media refs: couldn’t remove a file (\((error as NSError).code))")
+    }
+  }
+}

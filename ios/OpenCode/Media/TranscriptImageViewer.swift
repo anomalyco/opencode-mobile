@@ -131,8 +131,9 @@ struct TranscriptImagePreview: Identifiable {
     fileprivate mutating func evictImage(server: OpenCodeServer?) {
       // A file path is not the snapshot the bento showed. Nor is a failed
       // original a replacement for the thumbnail we can still display.
-      guard image != nil, file == nil, !isVideo, !isUnavailable, !originalFailed,
-            original == nil, reloadBytes != nil || (mediaHash != nil && server != nil) || imageSource != nil else { return }
+      let isPreview = original?.isEmpty == true && MediaReferenceResolver.usesPreviews(mediaHash, server: server)
+      guard image != nil, file == nil, !isVideo, !isUnavailable, !originalFailed || isPreview,
+            original == nil || isPreview, reloadBytes != nil || (mediaHash != nil && server != nil) || imageSource != nil else { return }
       image = nil
       original = reloadBytes
     }
@@ -380,6 +381,10 @@ struct FullscreenViewerFeature {
     case mediaLoaded(pageID: String, MediaReferenceLoadResult)
     case mediaDecoded(pageID: String, UIImage?)
     case originalDecoded(pageID: String, UIImage?)
+    /// The largest of the smaller copies, before the original.
+    case previewDecoded(pageID: String, UIImage)
+    case zoomed(pageID: String)
+    case shareFinished(Bool)
     case imageTapped
     case closeTapped
     case saveTapped
@@ -400,6 +405,7 @@ struct FullscreenViewerFeature {
   @Dependency(\.photoSave) private var photoSave
   @Dependency(\.imageShare) private var imageShare
   @Dependency(\.mediaReferenceClient) private var mediaReferences
+  @Dependency(\.mediaPreviews) private var mediaPreviews
   @Dependency(\.transcriptImageCache) private var imageCache
   @Dependency(\.haptics) private var haptics
 
@@ -556,8 +562,28 @@ struct FullscreenViewerFeature {
         }
         return .none
 
+      case let .previewDecoded(pageID, image):
+        guard let index = state.activeImageIndex(pageID), state.preview.pages[index].original != nil else { return .none }
+        state.preview.pages[index].image = image
+        return .none
+
+      case let .zoomed(pageID):
+        // On a slow link the original waits until someone looks closer.
+        guard let page = state.selectedPage, page.id == pageID, page.image != nil, page.original != nil,
+              MediaReferenceResolver.usesPreviews(page.mediaHash, server: state.preview.server) else { return .none }
+        return decodeOriginal(id: pageID, isWanted: true, in: state)
+
       case let .originalDecoded(pageID, image):
         guard let index = state.activeImageIndex(pageID) else { return .none }
+        if image == nil, MediaReferenceResolver.usesPreviews(state.preview.pages[index].mediaHash, server: state.preview.server) {
+          // `original` stays, so Save, Share and the next visit ask for it again: a smaller copy never passes for it.
+          state.preview.pages[index].originalFailed = true
+          state.preview.pages[index].loadFailed = state.preview.pages[index].image == nil
+          if state.preview.pages[index].loadFailed, let hash = state.preview.pages[index].mediaHash, mediaReferences.isUnavailable(state.preview.server, hash: hash) {
+            state.preview.pages[index].isUnavailable = true
+          }
+          return .none
+        }
         // Same point size as the thumbnail it replaces, so nothing moves.
         if let image {
           state.preview.pages[index].image = image
@@ -583,7 +609,8 @@ struct FullscreenViewerFeature {
         let server = state.preview.server
         return .run { [photoSave] send in
           do {
-            try await photoSave.saveImage(await Self.exported(page, shown: shown, server: server))
+            guard let image = await MediaReferenceResolver.exported(data: page.original, mediaHash: page.mediaHash, shown: shown, server: server) else { throw URLError(.cannotLoadFromNetwork) }
+            try await photoSave.saveImage(image)
             await send(.saveFinished(true))
           } catch {
             let nsError = error as NSError
@@ -618,9 +645,23 @@ struct FullscreenViewerFeature {
         }
         guard let page = state.selectedPage, !page.isVideo, let shown = page.image else { return .none }
         let server = state.preview.server
-        return .run { [imageShare] _ in
-          await imageShare.share(await Self.exported(page, shown: shown, server: server), page.label)
+        let waitsForOriginal = page.original != nil && MediaReferenceResolver.usesPreviews(page.mediaHash, server: server)
+        if waitsForOriginal {
+          guard state.shareProgress == nil else { return .none }
+          state.shareProgress = "Downloading…"
         }
+        let share = Effect<Action>.run { [imageShare] send in
+          let image = await MediaReferenceResolver.exported(data: page.original, mediaHash: page.mediaHash, shown: shown, server: server)
+          try Task.checkCancellation()
+          if waitsForOriginal { await send(.shareFinished(image != nil)) }
+          if let image { await imageShare.share(image, page.label) }
+        }
+        return waitsForOriginal ? share.cancellable(id: CancelID.export, cancelInFlight: true) : share
+
+      case let .shareFinished(isLoaded):
+        state.shareProgress = nil
+        if !isLoaded { state.shareError = .unreadable }
+        return .none
 
       case let .movieExported(id, movie):
         guard state.selectedID == id, !state.isDiscarded else { return .none }
@@ -770,21 +811,22 @@ struct FullscreenViewerFeature {
   }
 
   /// A page opened on its row's thumbnail takes its original once decoded.
-  private func decodeOriginal(id: String, in state: State) -> Effect<Action> {
+  private func decodeOriginal(id: String, isWanted: Bool = false, in state: State) -> Effect<Action> {
     guard let page = state.preview.pages.first(where: { $0.id == id }), let data = page.original else { return .none }
     let server = state.preview.server
-    return .run { send in
+    let previewed = MediaReferenceResolver.usesPreviews(page.mediaHash, server: server) ? page.mediaHash : nil
+    return .run { [mediaPreviews] send in
+      if let previewed, let server, !isWanted {
+        let preview = await MediaReferenceResolver.viewerPreview(server: server, hash: previewed, id: id)
+        try Task.checkCancellation()
+        if let preview { await send(.previewDecoded(pageID: id, preview)) }
+        if preview != nil || page.image != nil, await mediaPreviews.holdsImages { return }
+      }
       let image = await MediaReferenceResolver.original(data: data, mediaHash: page.mediaHash, server: server)
       try Task.checkCancellation()
       await send(.originalDecoded(pageID: id, image))
     }
     .cancellable(id: CancelID.original(id), cancelInFlight: true)
-  }
-
-  /// Save and Share take the original, even before the page shows it.
-  private static func exported(_ page: TranscriptImagePreview.Page, shown: UIImage, server: OpenCodeServer?) async -> UIImage {
-    guard let data = page.original else { return shown }
-    return await MediaReferenceResolver.original(data: data, mediaHash: page.mediaHash, server: server) ?? shown
   }
 
   private func loadPageIfNeeded(id: String, in state: inout State) -> Effect<Action> {
@@ -794,6 +836,10 @@ struct FullscreenViewerFeature {
       return .none
     }
     state.preview.pages[index].loadFailed = false
+    if MediaReferenceResolver.usesPreviews(hash, server: state.preview.server) {
+      state.preview.pages[index].original = Data()
+      return decodeOriginal(id: id, in: state)
+    }
     guard let server = state.preview.server else {
       if let image = imageCache.image(forKey: CachedImage.cacheKey(id: id, mediaHash: hash)) {
         state.preview.pages[index].image = image
@@ -1080,7 +1126,11 @@ struct FullscreenViewer: View {
     return ZoomableImagePage(image: image, label: page.label, isSelected: selected,
       isHidden: selected && tracksFlight && viewer.mediaHidden,
       onSingleTap: { store.send(.imageTapped) },
-      onZoomChange: { if selected { viewer.isZoomed = $0 } },
+      onZoomChange: {
+        guard selected else { return }
+        viewer.isZoomed = $0
+        if $0, page.original != nil { store.send(.zoomed(pageID: page.id)) }
+      },
       onFrame: { if tracksFlight { viewer.mediaFrames[page.id] = $0 } })
   }
 

@@ -402,6 +402,38 @@ whether to use it, and servers without it keep sending inline base64:
   outbox, `OpenCodeOutgoingAttachment.promptURI` resends `uri: "media:<hash>"` in
   `POST /api/session/:id/prompt`.
 
+#### Compact Image Previews (experimental, `compactImagePreviews`)
+
+Off, a tile downloads its whole `media:` original as soon as its message is built. On, for
+`media:` references only (inline `data:` images are already in the message):
+
+- **Copies.** A tile asks `GET /api/experimental/media/:hash/:variant` for a WebP copy
+  (`MediaPreviewSize`: `320w`, `640w`, `1280w`; `MediaPreviewLoader`) once it's within half a
+  screen, and stops when it leaves. Copies live in `Caches/media-previews` (64 MiB). A copy's
+  image scale stays under 1, which is what tells the viewer there's an original.
+- **Turns.** What's in view goes before what's near; one at a time until the link's speed is
+  known and while a reply streams, else three. None starts while the session on screen reads
+  its messages (`SessionTextPriority`, `MediaPriority`; a read past 15 s counts as stuck).
+- **Slow links.** Below 400 kbit/s (`MediaLinkSpeed`, back above 800), or in Low Data Mode, a tile
+  shows **Load image** with its most bytes and waits for a tap. While tiles wait on a slow link, the smallest
+  copy of one is loaded every 20 s to notice that it recovered.
+- **Originals.** The viewer shows the largest copy, then the original (on a slow link only
+  once zoomed). Save, Share and drags take the original or fail; none passes on a copy.
+  `BlobDownload` resumes a cut one with `Range` and `If-Range`, starts over on a 200 (servers
+  that ignore `Range`), a 416 or another part, and checks the SHA-256.
+- **Sizes.** `width` and `height` may be missing: the tile then takes its shape from the copy.
+
+| Answer to a copy | The app |
+| --- | --- |
+| 200 | shows it |
+| 422 `original_smaller` | loads the original |
+| 422 otherwise | loads the original, on a slow link after a tap |
+| 422 `unsupported`, 404 without `FileNotFoundError`, 200 that isn't an image, 503 `disabled` or without `Retry-After` | this server makes none: originals, and no more questions for five minutes |
+| 404 `FileNotFoundError` | **Media unavailable** |
+| 503 `busy` or with `Retry-After`, 408, 429, 5xx | asks twice more (1–10 s apart), then as 422 |
+
+A server without copies costs one small request every five minutes; its originals load as with
+the experiment off, once near the screen. Tests: `MediaPreviewTests.swift`.
 - Images and video fly out of what was tapped over the session, the Photos way. Opening
   an image dismisses the keyboard; the status bar turns light over the dark room and hides
   while the photo viewer's controls are hidden.
