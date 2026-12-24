@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Pris</string>
     <string name="session_sheet_media">Medier</string>
     <string name="session_sheet_media_value">Filer og links</string>
+    <string name="session_archive">Arkivér</string>
     <string name="session_delete_session">Slet session</string>
     <string name="session_rename_placeholder">Titel</string>
     <string name="session_auto_rename">Omdøb automatisk</string>

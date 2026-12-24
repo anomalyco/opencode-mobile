@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Kaina</string>
     <string name="session_sheet_media">Medija</string>
     <string name="session_sheet_media_value">Failai ir nuorodos</string>
+    <string name="session_archive">Archyvuoti</string>
     <string name="session_delete_session">Ištrinti seansą</string>
     <string name="session_rename_placeholder">Pavadinimas</string>
     <string name="session_auto_rename">Pervardyti automatiškai</string>

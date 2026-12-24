@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">ወጪ</string>
     <string name="session_sheet_media">ሚዲያ</string>
     <string name="session_sheet_media_value">ፋይሎች እና አገናኞች</string>
+    <string name="session_archive">በማህደር አስቀምጥ</string>
     <string name="session_delete_session">ክፍለ ጊዜን ሰርዝ</string>
     <string name="session_rename_placeholder">ርዕስ</string>
     <string name="session_auto_rename">ራስ-ሰር ስም ቀይር</string>

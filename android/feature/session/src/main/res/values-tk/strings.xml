@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Çykdajy</string>
     <string name="session_sheet_media">Media</string>
     <string name="session_sheet_media_value">Faýllar we baglanyşyklar</string>
+    <string name="session_archive">Arhiwle</string>
     <string name="session_delete_session">Sessiýany poz</string>
     <string name="session_rename_placeholder">At</string>
     <string name="session_auto_rename">Adyny awtomatik üýtgetmek</string>

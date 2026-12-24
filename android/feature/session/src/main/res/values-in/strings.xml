@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Biaya</string>
     <string name="session_sheet_media">Media</string>
     <string name="session_sheet_media_value">Berkas dan tautan</string>
+    <string name="session_archive">Arsipkan</string>
     <string name="session_delete_session">Hapus sesi</string>
     <string name="session_rename_placeholder">Judul</string>
     <string name="session_auto_rename">Ganti nama otomatis</string>

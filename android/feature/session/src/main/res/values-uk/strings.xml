@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Вартість</string>
     <string name="session_sheet_media">Медіа</string>
     <string name="session_sheet_media_value">Файли й посилання</string>
+    <string name="session_archive">Архівувати</string>
     <string name="session_delete_session">Видалити сесію</string>
     <string name="session_rename_placeholder">Назва</string>
     <string name="session_auto_rename">Перейменувати автоматично</string>

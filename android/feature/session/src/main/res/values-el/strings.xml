@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Κόστος</string>
     <string name="session_sheet_media">Πολυμέσα</string>
     <string name="session_sheet_media_value">Αρχεία και σύνδεσμοι</string>
+    <string name="session_archive">Αρχειοθέτηση</string>
     <string name="session_delete_session">Διαγραφή συνεδρίας</string>
     <string name="session_rename_placeholder">Τίτλος</string>
     <string name="session_auto_rename">Αυτόματη μετονομασία</string>

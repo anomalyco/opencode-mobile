@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Арзиш</string>
     <string name="session_sheet_media">Медиа</string>
     <string name="session_sheet_media_value">Файлҳо ва истинодҳо</string>
+    <string name="session_archive">Архив кардан</string>
     <string name="session_delete_session">Сеансро нест кунед</string>
     <string name="session_rename_placeholder">Сарлавҳа</string>
     <string name="session_auto_rename">Номгузории худкор</string>

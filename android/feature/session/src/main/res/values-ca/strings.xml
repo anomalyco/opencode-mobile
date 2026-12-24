@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Cost</string>
     <string name="session_sheet_media">Multimèdia</string>
     <string name="session_sheet_media_value">Fitxers i enllaços</string>
+    <string name="session_archive">Arxiva</string>
     <string name="session_delete_session">Suprimeix la sessió</string>
     <string name="session_rename_placeholder">Títol</string>
     <string name="session_auto_rename">Canvia el nom automàticament</string>

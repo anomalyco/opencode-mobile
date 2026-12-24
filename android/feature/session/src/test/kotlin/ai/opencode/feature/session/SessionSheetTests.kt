@@ -704,6 +704,10 @@ class SessionSheetTests {
         store.send(sheet(SessionSheetFeature.Action.MuteTapped))
         store.receive(sheetDelegate(SessionSheetFeature.Delegate.ToggleMute))
         store.receive(Action.Delegate(SessionFeature.Delegate.ToggleMute("ses_sheet")))
+        store.send(sheet(SessionSheetFeature.Action.ArchiveTapped))
+        store.receive(sheetDelegate(SessionSheetFeature.Delegate.ArchiveSession)) { it.copy(activePicker = null) }
+        store.receive(Action.Delegate(SessionFeature.Delegate.ArchiveSession("ses_sheet")))
+        openSheet(store)
         store.send(sheet(SessionSheetFeature.Action.DeleteTapped)) { it.updatingSheet { copy(confirmsDeletion = true) } }
         store.send(sheet(SessionSheetFeature.Action.DeleteConfirmed)) { it.updatingSheet { copy(confirmsDeletion = false) } }
         store.receive(sheetDelegate(SessionSheetFeature.Delegate.DeleteSession)) { it.copy(activePicker = null) }

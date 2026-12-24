@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">लागत</string>
     <string name="session_sheet_media">मीडिया</string>
     <string name="session_sheet_media_value">फ़ाइलें और लिंक</string>
+    <string name="session_archive">संग्रहित करें</string>
     <string name="session_delete_session">सेशन हटाएं</string>
     <string name="session_rename_placeholder">शीर्षक</string>
     <string name="session_auto_rename">अपने आप नाम बदलें</string>

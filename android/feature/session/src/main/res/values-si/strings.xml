@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">වියදම</string>
     <string name="session_sheet_media">මාධ්‍ය</string>
     <string name="session_sheet_media_value">ගොනු සහ සබැඳි</string>
+    <string name="session_archive">සංරක්ෂණය කරන්න</string>
     <string name="session_delete_session">සැසිය මකන්න</string>
     <string name="session_rename_placeholder">මාතෘකාව</string>
     <string name="session_auto_rename">ස්වයංක්‍රීයව නැවත නම් කරන්න</string>

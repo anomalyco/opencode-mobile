@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Трошок</string>
     <string name="session_sheet_media">Медиуми</string>
     <string name="session_sheet_media_value">Датотеки и врски</string>
+    <string name="session_archive">Архивирај</string>
     <string name="session_delete_session">Избришете ја сесијата</string>
     <string name="session_rename_placeholder">Наслов</string>
     <string name="session_auto_rename">Автоматско преименување</string>

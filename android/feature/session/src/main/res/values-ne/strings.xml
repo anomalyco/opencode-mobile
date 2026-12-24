@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">खर्च</string>
     <string name="session_sheet_media">मिडिया</string>
     <string name="session_sheet_media_value">फाइलहरू र लिङ्कहरू</string>
+    <string name="session_archive">अभिलेख</string>
     <string name="session_delete_session">सत्र मेटाउनुहोस्</string>
     <string name="session_rename_placeholder">शीर्षक</string>
     <string name="session_auto_rename">स्वतः पुन: नामाकरण</string>

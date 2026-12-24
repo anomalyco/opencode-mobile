@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Izmaksas</string>
     <string name="session_sheet_media">Multivide</string>
     <string name="session_sheet_media_value">Faili un saites</string>
+    <string name="session_archive">Arhivēt</string>
     <string name="session_delete_session">Dzēst sesiju</string>
     <string name="session_rename_placeholder">Nosaukums</string>
     <string name="session_auto_rename">Automātiski pārdēvēt</string>

@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">តម្លៃ</string>
     <string name="session_sheet_media">មេឌៀ</string>
     <string name="session_sheet_media_value">ឯកសារ និងតំណ</string>
+    <string name="session_archive">ដាក់ក្នុងបណ្ណសារ</string>
     <string name="session_delete_session">លុបសម័យ</string>
     <string name="session_rename_placeholder">ចំណងជើង</string>
     <string name="session_auto_rename">ប្តូរឈ្មោះដោយស្វ័យប្រវត្តិ</string>

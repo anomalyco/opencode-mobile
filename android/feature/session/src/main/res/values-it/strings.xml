@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">Costo</string>
     <string name="session_sheet_media">Media</string>
     <string name="session_sheet_media_value">File e link</string>
+    <string name="session_archive">Archivia</string>
     <string name="session_delete_session">Elimina sessione</string>
     <string name="session_rename_placeholder">Titolo</string>
     <string name="session_auto_rename">Rinomina automaticamente</string>

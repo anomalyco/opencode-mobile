@@ -91,6 +91,7 @@
     <string name="session_sheet_cost">費用</string>
     <string name="session_sheet_media">メディア</string>
     <string name="session_sheet_media_value">ファイルとリンク</string>
+    <string name="session_archive">アーカイブ</string>
     <string name="session_delete_session">セッションを削除</string>
     <string name="session_rename_placeholder">タイトル</string>
     <string name="session_auto_rename">名前を自動設定</string>
