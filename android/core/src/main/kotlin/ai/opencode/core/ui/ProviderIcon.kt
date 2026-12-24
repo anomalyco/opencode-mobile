@@ -26,6 +26,13 @@ fun ProviderIcon(providerID: String, modifier: Modifier = Modifier, canonical: S
 
 object ProviderIcon {
     /**
+     * Whether small inline model chrome (the model-switch rule, the session sheet's Model row) shows
+     * this provider's mark. Native `opencode` leaves its logo out to feel built in; `opencode-go`
+     * and every other provider keep theirs.
+     */
+    fun showsInlineMark(providerID: String): Boolean = providerID != "opencode"
+
+    /**
      * The provider's icon, else its canonical's, else a Console connection's upstream, else the
      * placeholder. Returns `provider-<id>`.
      */

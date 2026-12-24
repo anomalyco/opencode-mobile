@@ -17,6 +17,7 @@ import ai.opencode.core.ui.AlertTextFields
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
+import ai.opencode.core.ui.ProviderIcon
 import ai.opencode.core.ui.RollingNumber
 import ai.opencode.core.ui.RollingNumberAlignment
 import ai.opencode.core.ui.SFSymbol
@@ -761,7 +762,7 @@ private fun ModelRow(details: SessionSheetDetails, onModelTapped: () -> Unit, pr
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
             val providerID = details.currentModel?.providerID
-            if (providerID != null && providerIcon != null) providerIcon(providerID, details.currentModelInfo?.canonicalProviderID, iconSize)
+            if (providerID != null && providerIcon != null && ProviderIcon.showsInlineMark(providerID)) providerIcon(providerID, details.currentModelInfo?.canonicalProviderID, iconSize)
             Text(details.currentModelName, style = OpenCodeTextStyles.callout, color = OpenCodeTheme.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             if (currentLevel != null) {
                 ModelLevelBars(currentLevel.first, currentLevel.second, Modifier.padding(start = 3.dp), color = OpenCodeTheme.colors.text)
