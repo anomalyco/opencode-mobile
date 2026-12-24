@@ -140,10 +140,10 @@ nonisolated enum OpenCodeLiveContentEvent: Equatable, Sendable {
     }
   }
 
-  /// Announces a part whose content follows.
-  var startsPart: Bool {
+  /// Shows nothing by itself, and content follows right behind.
+  var precedesContent: Bool {
     switch self {
-    case .textStarted, .reasoningStarted, .toolInputStarted:
+    case .stepStarted, .stepStreamed, .textStarted, .reasoningStarted, .reasoningEnded, .toolInputStarted:
       true
     default:
       false
@@ -354,7 +354,7 @@ actor EventBatcher {
     let wait = lastFlush.map { spacing - (elapsed() - $0) } ?? .zero
     // A part's start alone shows nothing, and its first words follow right
     // behind: sent off without them, they would wait out the spacing.
-    if wait <= .zero, !events.allSatisfy(\.startsPart) {
+    if wait <= .zero, !events.allSatisfy(\.precedesContent) {
       flush()
       return
     }
@@ -366,10 +366,14 @@ actor EventBatcher {
     }
   }
 
+#if DEBUG
+  private static let isLab = ProcessInfo.processInfo.environment["OPENCODE_LAB_SERVER_URL"] != nil
+#endif
+
   /// `flushSpacing`, stretched with the lab's slowed clock.
   private static var currentFlushSpacing: Duration {
 #if DEBUG
-    if ProcessInfo.processInfo.environment["OPENCODE_LAB_SERVER_URL"] != nil {
+    if isLab {
       return .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: flushSpacing / .seconds(1)))
     }
 #endif
@@ -398,7 +402,6 @@ actor EventBatcher {
   }
 
   private func emitBatch(sessionID: String, events: [OpenCodeLiveContentEvent]) {
-    lastFlush = elapsed()
     let events = prepareBatch(events, sessionID: sessionID)
     // Bound all unfinished IDs, including focused parts and discarded prefixes.
     guard textParts.count <= 1024 else {
@@ -408,6 +411,7 @@ actor EventBatcher {
       return
     }
     guard !events.isEmpty else { return }
+    lastFlush = elapsed()
     emit(.contentBatch(sessionID: sessionID, events: events))
   }
 

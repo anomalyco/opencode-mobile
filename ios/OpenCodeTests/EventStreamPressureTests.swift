@@ -204,7 +204,7 @@ struct EventStreamPressureTests {
 
   /// The server already spaces a part's deltas by 100 ms: waiting for more
   /// after each one only delays it.
-  @Test func deltasSpacedByTheServerAreDeliveredAtOnce() async throws {
+  @Test(.timeLimit(.minutes(1))) func deltasSpacedByTheServerAreDeliveredAtOnce() async throws {
     let clock = TestClock()
     let pair = AsyncThrowingStream<OpenCodeServerEvent, any Error>.makeStream()
     let batcher = EventBatcher(continuation: pair.continuation, markdown: .testValue, clock: clock)
@@ -244,7 +244,7 @@ struct EventStreamPressureTests {
 
   /// The server announces a part right before its first words. Sent off alone,
   /// the announcement would leave the words waiting for the next batch.
-  @Test func aPartsStartWaitsForItsFirstWords() async throws {
+  @Test(.timeLimit(.minutes(1))) func aPartsStartWaitsForItsFirstWords() async throws {
     let clock = TestClock()
     let pair = AsyncThrowingStream<OpenCodeServerEvent, any Error>.makeStream()
     let batcher = EventBatcher(continuation: pair.continuation, markdown: .testValue, clock: clock)
@@ -262,6 +262,44 @@ struct EventStreamPressureTests {
     await clock.advance(by: EventBatcher.flushSpacing)
     #expect(try await stream.next() == .contentBatch(sessionID: "s", events: [next]))
   }
+
+  /// Reasoning ending, a step starting or streaming: nothing to show either,
+  /// and the text comes right behind.
+  @Test(.timeLimit(.minutes(1)), arguments: [
+    [OpenCodeLiveContentEvent.reasoningEnded(messageID: "m", ordinal: 1)],
+    [.stepStarted(messageID: "m"), .stepStreamed(messageID: "m")],
+  ])
+  func whatOnlyPrecedesTextWaitsForIt(before: [OpenCodeLiveContentEvent]) async throws {
+    let clock = TestClock()
+    let pair = AsyncThrowingStream<OpenCodeServerEvent, any Error>.makeStream()
+    let batcher = EventBatcher(continuation: pair.continuation, markdown: .testValue, clock: clock)
+    var stream = pair.stream.makeAsyncIterator()
+    let start = OpenCodeLiveContentEvent.textStarted(messageID: "m", ordinal: 0)
+    for event in before + [start, Self.delta("One")] {
+      await batcher.receive(.contentBatch(sessionID: "s", events: [event]))
+    }
+    #expect(try await stream.next() == .contentBatch(sessionID: "s", events: before + [
+      start, .textDelta(messageID: "m", ordinal: 0, delta: "One", accumulatedText: "One"),
+    ]))
+  }
+
+  /// A batch dropped whole under pressure delivers nothing, so the next text doesn't wait for it.
+  @Test(.timeLimit(.minutes(1))) func aDroppedBatchDoesNotHoldBackTheNext() async throws {
+    let clock = TestClock()
+    let pair = AsyncThrowingStream<OpenCodeServerEvent, any Error>.makeStream(bufferingPolicy: .bufferingNewest(4))
+    let batcher = EventBatcher(continuation: pair.continuation, markdown: .testValue, capacity: 4, isFocused: { $0 == "open" }, clock: clock)
+    await batcher.receive(.connected)
+    await batcher.receive(.executionStarted(sessionID: "hidden"))
+    // Half the buffer is waiting: this one goes nowhere.
+    await batcher.receive(.contentBatch(sessionID: "hidden", events: [.textDelta(messageID: "other", ordinal: 0, delta: "a")]))
+    let shown = OpenCodeServerEvent.contentBatch(sessionID: "open", events: [Self.delta("One")])
+    await batcher.receive(shown)
+    var stream = pair.stream.makeAsyncIterator()
+    #expect(try await stream.next() == .connected)
+    #expect(try await stream.next() == .executionStarted(sessionID: "hidden"))
+    #expect(try await stream.next() == shown)
+  }
+
   @Test func focusIsTheUnionOfEveryWindowsSessions() {
     let focus = EventStreamFocusClient.inMemory()
     let first = UUID(), second = UUID()
