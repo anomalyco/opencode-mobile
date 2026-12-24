@@ -259,17 +259,19 @@ final class TranscriptHostingCell: UICollectionViewCell {
       removeGrowthMask()
       return
     }
+    // In points: a row landing far taller would stretch the edge with it.
+    let fade = min(drawnGrowthFade, height)
     CATransaction.begin()
     CATransaction.setDisableActions(true)
     mask.frame = CGRect(x: 0, y: 0, width: contentView.bounds.width, height: height)
     CATransaction.commit()
     guard !growthMaskLeaving else { return }
-    let from = (mask.presentation() ?? mask).locations
     // Reduce Motion: the height landed at once, so its edge goes with it.
-    guard drawnGrowthFade > 1, let from, !MotionReduce.isEnabled else {
+    guard fade > 1, !MotionReduce.isEnabled else {
       removeGrowthMask()
       return
     }
+    let from = [0, NSNumber(value: Double((height - fade) / height)), 1]
     growthMaskLeaving = true
     CATransaction.begin()
     CATransaction.setCompletionBlock { [weak self, weak mask] in

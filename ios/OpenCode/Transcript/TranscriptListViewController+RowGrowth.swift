@@ -102,23 +102,30 @@ extension TranscriptListViewController {
         visit.settledHeights[item] = measured
         return measured
       }
-      if let removed = visit.removedHeights.removeValue(forKey: item), removed > 0.5 {
-        growth.absorb(removed, to: measured)
-        visit.growths[item] = growth
-        // The growth changed course: image holds re-base on it, as on a retarget.
-        if case let .message(stableID) = item { imageRowGrowth[stableID]?.beginGrowth() }
-        return growth.height
-      }
+      let removed = visit.removedHeights.removeValue(forKey: item) ?? 0
+      if removed > 0.5 { growth.absorb(removed, to: measured) }
       // More than a screen behind, what has arrived is a catch-up too: it
       // lands. At the glide's speed a fast reply would go on opening long
       // after its end, laid out again on every frame.
-      if measured - growth.height > collectionView.bounds.height {
+      let behind = measured - growth.height
+      if collectionView.bounds.height > 0, behind > collectionView.bounds.height {
         traceLanding(item, from: growth.height, to: measured, frame: frame, "behind")
         visit.growths[item] = nil
         visit.growthEdges[item] = nil
         visit.settledHeights[item] = measured
         if case let .message(stableID) = item { imageRowGrowth[stableID]?.settle() }
+        if isApplyingSnapshot {
+          visit.appliedGrowth += behind
+        } else if visit.growths.isEmpty {
+          visit.ride.reset()
+        }
         return measured
+      }
+      if removed > 0.5 {
+        visit.growths[item] = growth
+        // The growth changed course: image holds re-base on it, as on a retarget.
+        if case let .message(stableID) = item { imageRowGrowth[stableID]?.beginGrowth() }
+        return growth.height
       }
       if abs(measured - growth.target) > 0.25 {
         growth.retarget(measured)
@@ -266,6 +273,16 @@ extension TranscriptListViewController {
     }
     for cell in hosted { cell.reusesMeasurement = false }
     syncImageGrowth()
+    // A row that landed mid-frame, screens taller: too far to glide.
+    if visit.ride.deficit > collectionView.bounds.height * BottomSpring.arrivalReach,
+       visit.behavior.mode == .following, !isUserScrolling, !springActive {
+      landArrivals()
+      UIView.performWithoutAnimation {
+        landOnLastItem()
+        settleAtEnd()
+      }
+      return
+    }
     guard visit.growths.isEmpty else { return }
     if visit.ride.deficit > 0.5, visit.behavior.mode == .following, !isUserScrolling, !reduceMotion, !springActive {
       // What the rows grew beyond the ride's speed: the follower takes it on

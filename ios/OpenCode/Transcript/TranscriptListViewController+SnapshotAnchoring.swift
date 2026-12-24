@@ -375,6 +375,8 @@ extension TranscriptListViewController {
     // than a screen at once lands, like any catch-up.
     if visit.appliedGrowth > collectionView.bounds.height, hasViewportGeometry { landArrivals() }
     visit.appliedGrowth = 0
+    // Rows that landed in this apply leave nothing to ride.
+    if visit.growths.isEmpty { visit.ride.reset() }
     let grew = collectionView.contentSize.height > contentHeightBefore + 0.5
     // More than a screen at once (one turn's long reply after time away)
     // lands like many rows do.

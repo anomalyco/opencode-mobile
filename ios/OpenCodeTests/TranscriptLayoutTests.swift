@@ -178,7 +178,10 @@ struct TranscriptLayoutTests {
     cell.frame = cell.preferredLayoutAttributesFitting(attributes).frame
     cell.layoutIfNeeded()
     let mask = try #require(cell.contentView.layer.mask as? CAGradientLayer)
-    #expect(mask.animation(forKey: "transcript.growth.leave") != nil)
+    // The edge keeps its size in points, however much taller the row lands.
+    let leave = try #require(mask.animation(forKey: "transcript.growth.leave") as? CABasicAnimation)
+    let from = try #require(leave.fromValue as? [NSNumber])
+    #expect(abs((1 - from[1].doubleValue) * 200 - 2) < 0.01)
   }
 
   /// Motion suite (`height-snap msg_lab_reply_7-text-0 code +190 pt`): a
