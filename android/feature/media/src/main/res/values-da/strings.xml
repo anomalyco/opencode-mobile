@@ -107,6 +107,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">Åbn %1$s</string>
+    <string name="media_inline_audio_error">Kunne ikke afspille lyden</string>
+    <string name="media_inline_audio_format">Lyd</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">Tilbage til sessionen</string>

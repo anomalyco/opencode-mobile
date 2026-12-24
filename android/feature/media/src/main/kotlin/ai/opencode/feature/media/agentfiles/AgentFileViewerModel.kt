@@ -62,6 +62,8 @@ class AgentFileViewerModel(
     private val seed: Bitmap? = null,
     private val images: AgentImageCache = dependency(AgentImageCache),
     private val previews: AgentImagePreviews = dependency(AgentImagePreviews),
+    /** Where audio or video starts playing. */
+    private val startPositionMs: Long = 0,
 ) {
     /** The file's one identity across the transcript and the viewer. */
     private val identity: String? = if (reference.kind == AgentFileReference.Kind.Image) AgentImageCache.key(server, reference, directory) else null
@@ -188,6 +190,19 @@ class AgentFileViewerModel(
         releaseAudio()
         streamLoader?.invalidate()
         streamLoader = null
+    }
+
+    /** Pauses the player and gives the audio back; [resume] takes it again. */
+    fun pause() {
+        ((phase as? Phase.Ready)?.content as? Content.Player)?.player?.pause()
+        releaseAudio()
+    }
+
+    /** Plays again from where it paused, or from the start once it ended. */
+    fun resume() {
+        val player = ((phase as? Phase.Ready)?.content as? Content.Player)?.player ?: return
+        if (player.playbackState == Player.STATE_ENDED) player.seekTo(0)
+        activate(player)
     }
 
     /** The page is gone for good: frees the player and the PDF renderer. */
@@ -371,8 +386,6 @@ class AgentFileViewerModel(
      */
     private fun play(player: ExoPlayer, localFile: File?) {
         ((phase as? Phase.Ready)?.content as? Content.Player)?.player?.takeIf { it !== player }?.release()
-        val audio = playbackAudio
-        val holder = audioHolder ?: AudioHolder().also { audioHolder = it }
         player.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) {
                 val cause = error.cause
@@ -382,8 +395,15 @@ class AgentFileViewerModel(
                 }
             }
         })
+        if (startPositionMs > 0) player.seekTo(startPositionMs)
         player.prepare()
         phase = Phase.Ready(Content.Player(player, reference.kind == AgentFileReference.Kind.Audio, localFile == null), localFile)
+        activate(player)
+    }
+
+    private fun activate(player: ExoPlayer) {
+        val audio = playbackAudio
+        val holder = audioHolder ?: AudioHolder().also { audioHolder = it }
         audio.perform {
             val active = if (holder.holder != null) {
                 true

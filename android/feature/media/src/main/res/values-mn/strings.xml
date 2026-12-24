@@ -107,6 +107,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">%1$s нээх</string>
+    <string name="media_inline_audio_error">Аудио тоглуулж чадсангүй</string>
+    <string name="media_inline_audio_format">Аудио</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">Сесс рүү буцах</string>
