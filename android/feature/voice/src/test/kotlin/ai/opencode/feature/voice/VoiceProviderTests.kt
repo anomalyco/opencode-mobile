@@ -77,13 +77,14 @@ class VoiceProviderTests {
         start: suspend (String, RealtimeSessionConfig) -> Flow<VoiceCallEvent>,
         end: suspend () -> Unit,
         preflight: RealtimePreflightClient? = null,
+        models: suspend (OpenCodeServer) -> List<ServerVoiceModel>? = { null },
     ): DependencyValues.Builder.() -> Unit = {
         this[SharedStore] = shared.store
         this[DateClient] = DateClient.constant(Instant.ofEpochSecond(at))
         // Android: the call's ongoing-notification ID and the start cue's clock.
         this[UuidClient] = UuidClient.incrementing()
         this[Clock] = TestClock()
-        this[ServerVoiceClient] = ServerVoiceClient.testValue.let { ServerVoiceClient(checkSupport = checkSupport, models = it.models, createSession = it.createSession) }
+        this[ServerVoiceClient] = ServerVoiceClient.testValue.let { ServerVoiceClient(checkSupport = checkSupport, models = models, createSession = it.createSession) }
         this[VoiceWorkClient] = VoiceWorkClient.testValue.let { work ->
             VoiceWorkClient(submit = work.submit, awaitReply = work.awaitReply, checkSessionActive = work.checkSessionActive, recentMessages = { _, _, _ -> emptyList() })
         }
@@ -292,6 +293,7 @@ class VoiceProviderTests {
      */
     @Test fun automaticMovesToThePhoneKeyWhenTheProbeFindsTheServerTooOld() = runBlocking {
         val shared = reset()
+        shared.knowVoiceModels(server)
         shared.save(listOf(server))
         shared.savePhoneKey()
         val keys = Locked(listOf<String>())
@@ -355,6 +357,7 @@ class VoiceProviderTests {
      */
     @Test fun aPickedServerThatFailsIsNeverSwappedForThePhoneKey() = runBlocking {
         val shared = reset()
+        shared.knowVoiceModels(server)
         shared.save(listOf(server), choice = VoiceServerChoice.of(server))
         shared.savePhoneKey()
         val effects = detachedScope(coroutineContext)
@@ -400,6 +403,116 @@ class VoiceProviderTests {
         )
         store.skipReceivedActions()
         effects.skipInFlightEffects()
+    }
+
+    // MARK: Right after launch
+
+    /**
+     * Right after launch nothing knows the picked server's voice models: the
+     * call asks first, and a server listing them without a key fails saying so
+     * before any session starts.
+     */
+    @Test fun aCallRightAfterLaunchAsksThePickedServersModelsFirst() = runBlocking {
+        val shared = reset()
+        shared.save(listOf(server), choice = VoiceServerChoice.of(server))
+        val effects = detachedScope(coroutineContext)
+        val store = TestStore(
+            shared.run { VoiceFeature.State(server, session) }, VoiceFeature(), effects,
+            callDependencies(
+                shared, at = 4_500,
+                checkSupport = { ServerVoiceSupport.supported },
+                models = { listOf(keyless) },
+                start = { _, _ ->
+                    fail("A server without a key starts no session")
+                    throw CancellationException()
+                },
+                end = {},
+            ),
+        )
+
+        store.send(VoiceFeature.Action.Start) {
+            it.copy(
+                diagnosesFailure = true,
+                callPlace = VoiceCallPlace("My Mac", VoiceProviderOption.Brand.openAI),
+                startedTarget = VoiceWorkTarget(server = server, sessionID = session.id, directory = session.directory),
+                activeRoute = gptLiveServerRoute,
+                activeVoice = CallVoice.marin,
+                callPresenceID = presenceID,
+            )
+        }
+        store.receive(VoiceFeature.Action.ServerVoiceSupportUpdated(ServerVoiceSupport.supported)) {
+            it.copy(serverVoiceSupport = ServerVoiceSupport.supported)
+        }
+        store.receive(VoiceFeature.Action.Delegate(VoiceFeature.DelegateAction.ServerVoiceSupportChanged(ServerVoiceSupport.supported)))
+        store.receive(VoiceFeature.Action.CallRouteResolved(gptLiveServerRoute, usesDelegator = false))
+        store.receive(VoiceFeature.Action.CallModelsLoaded(server.persistenceID, asked = 0, answer = ServerVoiceModelsAnswer.Listed(listOf(keyless))))
+        store.receive(VoiceFeature.Action.CallEnded(errorMessage = ServerVoiceError.missingKeyNotice)) {
+            it.withPhase(VoiceFeature.State.Phase.Failed(ServerVoiceError.missingKeyNotice))
+        }
+        assertEquals(
+            ServerVoiceModelsAnswer.Listed(listOf(keyless)),
+            shared.run { shared(VoiceSharedKeys.voiceModelsByServer).value[server.persistenceID] },
+        )
+        assertEquals(
+            VoiceCallDiagnosis(sentence = "My Mac doesn’t have a key for voice calls.", fix = VoiceCallFix.chooseProvider, place = "My Mac"),
+            store.state.failureDiagnosis,
+        )
+        store.skipReceivedActions()
+        effects.skipInFlightEffects()
+    }
+
+    /** Right after launch the connected server doesn't answer: Automatic moves the call to this phone's key. */
+    @Test fun automaticMovesToThePhoneKeyWhenTheServerDoesntAnswerRightAfterLaunch() = runBlocking {
+        val shared = reset()
+        shared.save(listOf(server))
+        shared.savePhoneKey()
+        val keys = Locked(listOf<String>())
+        val stream = Channel<VoiceCallEvent>(Channel.UNLIMITED)
+        val connectGate = CompletableDeferred<Unit>()
+        val effects = detachedScope(coroutineContext)
+        val store = TestStore(
+            shared.run { VoiceFeature.State(server, session) }, VoiceFeature(), effects,
+            callDependencies(
+                shared, at = 4_600,
+                checkSupport = { ServerVoiceSupport.unknown },
+                start = { key, config ->
+                    assertNull(config.serverVoice)
+                    keys.update { it + key }
+                    connectGate.await()
+                    stream.trySend(VoiceCallEvent.Connected)
+                    stream.consumeAsFlow()
+                },
+                end = { stream.close() },
+            ),
+        )
+
+        store.send(VoiceFeature.Action.Start) {
+            it.copy(
+                diagnosesFailure = true,
+                callPlace = VoiceCallPlace("My Mac", VoiceProviderOption.Brand.openAI),
+                startedTarget = VoiceWorkTarget(server = server, sessionID = session.id, directory = session.directory),
+                activeRoute = gptLiveServerRoute,
+                activeVoice = CallVoice.marin,
+                callPresenceID = presenceID,
+            )
+        }
+        store.receive(VoiceFeature.Action.CallRouteResolved(gptLiveServerRoute, usesDelegator = false))
+        store.receive(VoiceFeature.Action.CallModelsLoaded(server.persistenceID, asked = 0, answer = ServerVoiceModelsAnswer.NoAnswer))
+        store.receive(VoiceFeature.Action.CallPlaceChanged(null)) { it.copy(callPlace = null) }
+        store.receive(VoiceFeature.Action.CallRouteResolved(VoiceRoute.PhoneKey(VoiceEngine.gptLive), usesDelegator = false)) {
+            it.copy(activeRoute = VoiceRoute.PhoneKey(VoiceEngine.gptLive))
+        }
+        connectGate.complete(Unit)
+        store.receive(VoiceFeature.Action.CallEvent(VoiceCallEvent.Connected)) {
+            it.withPhase(VoiceFeature.State.Phase.Live).copy(connectedAt = Instant.ofEpochSecond(4_600))
+        }
+        stream.close()
+        store.receive(VoiceFeature.Action.CallEnded(errorMessage = null)) { it.withPhase(VoiceFeature.State.Phase.Ended) }
+        assertEquals(VoiceTranscriptRecord(endedAt = Instant.ofEpochSecond(4_600), tail = emptyList(), log = emptyList()), transcriptRecord(shared))
+        store.receive(VoiceFeature.Action.Delegate(VoiceFeature.DelegateAction.Ended))
+        store.finish()
+        effects.cancel()
+        assertEquals(listOf("sk-phone"), keys.value)
     }
 
     // MARK: Pins and reconnects

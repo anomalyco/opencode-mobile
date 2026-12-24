@@ -406,7 +406,7 @@ data class VoiceCallDiagnosis(
             if (route is VoiceRoute.Server) {
                 val lowered = message.lowercase()
                 val sentence = when {
-                    lowered.contains("api key") || lowered.contains("sign-in") ->
+                    message == ServerVoiceError.missingKeyNotice || lowered.contains("api key") || lowered.contains("sign-in") ->
                         if (place == null) localized(R.string.voice_diagnosis_your_server_no_key) else localized(R.string.voice_diagnosis_no_key, place)
                     message == RealtimePreflightError.NoConnection.message || lowered.contains("offline") ||
                         lowered.contains("could not connect") || lowered.contains("timed out") ->
