@@ -431,11 +431,30 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
   @available(*, unavailable)
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+  /// Self-sizing single-column compositional layout. Every row is a
+  /// first-class item measured only when in or near the viewport. Its
+  /// estimate matches a flattened Used N row's 26 pt pitch, so a 238-row
+  /// group has an accurate content height and scroll geometry from the
+  /// first frame instead of starting at a 44 pt list estimate.
+  static func makeTranscriptLayout() -> UICollectionViewLayout {
+    let itemSize = NSCollectionLayoutSize(
+      widthDimension: .fractionalWidth(1),
+      heightDimension: .estimated(26)
+    )
+    let item = NSCollectionLayoutItem(layoutSize: itemSize)
+    let groupSize = NSCollectionLayoutSize(
+      widthDimension: .fractionalWidth(1),
+      heightDimension: .estimated(26)
+    )
+    let group = NSCollectionLayoutGroup.vertical(layoutSize: groupSize, subitems: [item])
+    let section = NSCollectionLayoutSection(group: group)
+    section.interGroupSpacing = 0
+    section.contentInsets = .zero
+    return UICollectionViewCompositionalLayout(section: section)
+  }
+
   override func loadView() {
-    var list = UICollectionLayoutListConfiguration(appearance: .plain)
-    list.showsSeparators = false
-    list.backgroundColor = .clear
-    let layout = UICollectionViewCompositionalLayout.list(using: list)
+    let layout = Self.makeTranscriptLayout()
     let listView = TranscriptCollectionView(frame: .zero, collectionViewLayout: layout)
     listView.aroundLayoutSubviews = { [weak self] body in
       guard let self else {

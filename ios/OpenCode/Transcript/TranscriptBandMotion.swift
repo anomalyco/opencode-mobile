@@ -10,7 +10,9 @@ import SwiftUI
 final class TranscriptDisclosureState {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   var toolGroups: Set<String> = []
-  var tools: Set<String> = []
+  /// Membership for tests and non-view reads. Views observe one row's
+  /// `isToolExpanded(_:)` box instead, so a toggle invalidates only that row.
+  @ObservationIgnored var tools: Set<String> = []
   var compactions: Set<String> = []
   /// Long user messages opened past their fold (`UserBubbleFold`), by message ID.
   var userMessages: Set<String> = []
@@ -26,9 +28,14 @@ final class TranscriptDisclosureState {
   /// `TranscriptListViewController.toggleDisclosure`). Without it the
   /// change lands at once.
   @ObservationIgnored var animateToggle: ((_ entryID: String, _ opening: Bool, _ crossFades: Bool, _ toggle: () -> Void) -> Void)?
+  /// A Used N group opens by inserting its flattened rows into the list's
+  /// data source rather than by growing one cell, so the list owns its
+  /// structural update (and its rows stay individually virtualized).
+  @ObservationIgnored var animateToolGroupToggle: ((_ entryID: String, _ key: String, _ opening: Bool, _ crossFades: Bool, _ toggle: () -> Void) -> Void)?
   /// The last toggle of each id, so a band can draw itself on the same
   /// spring the list moves the row's edge on (see `BandMotion`).
   @ObservationIgnored var motions: [String: BandMotion] = [:]
+  @ObservationIgnored private var toolBoxes: [String: ToolDisclosureBox] = [:]
 
   init(haptics: HapticsClient? = nil) {
     if let haptics {
@@ -37,6 +44,30 @@ final class TranscriptDisclosureState {
       @Dependency(\.haptics) var resolved
       self.haptics = resolved
     }
+  }
+
+  /// Whether one Code Mode row (or question) is open, isolated per row so
+  /// toggling it doesn't invalidate every row in a long Used N band.
+  func isToolExpanded(_ id: String) -> Bool {
+    toolBox(id).isExpanded
+  }
+
+  /// Whether a Used N group is open, read by both the header cell and the
+  /// list's snapshot builder so expanded rows flatten into the list exactly
+  /// when the header says so.
+  func isToolGroupExpanded(_ key: String) -> Bool {
+    let expanded = toolGroups.contains(key)
+#if DEBUG
+    if Self.labExpandsTools { return !expanded }
+#endif
+    return expanded
+  }
+
+  private func toolBox(_ id: String) -> ToolDisclosureBox {
+    if let box = toolBoxes[id] { return box }
+    let box = ToolDisclosureBox(isExpanded: tools.contains(id))
+    toolBoxes[id] = box
+    return box
   }
 
   /// Opens or closes `id` in the row for `entryID`. Plays `.selection` at press
@@ -48,17 +79,33 @@ final class TranscriptDisclosureState {
     _ id: String,
     in entryID: String,
     crossFades: Bool = false,
-    playHaptic: Bool = true
+    playHaptic: Bool = true,
+    trackMotion: Bool = true
   ) {
     let opening = !self[keyPath: set].contains(id)
     if opening, playHaptic { haptics.play(.selection) }
-    let now = AnimationTimeScale.shared.now()
-    // A tap mid-motion carries on from where the band is.
-    let from = motion(id).map { $0.reveal(at: now) } ?? (opening ? 0 : 1)
-    motions[id] = BandMotion(requested: now, opening: opening, from: from)
-    let toggle = { if self[keyPath: set].remove(id) == nil { self[keyPath: set].insert(id) } }
-    if let animateToggle { animateToggle(entryID, opening, crossFades, toggle) } else { toggle() }
-    startMotions(at: AnimationTimeScale.shared.now())
+    let togglingTools = set == \.tools
+    let togglingToolGroups = set == \.toolGroups
+    // A Used N group's rows are separate list items, so their structural
+    // insertion is the motion; only single-cell bands record a `BandMotion`.
+    if trackMotion, !togglingToolGroups {
+      let now = AnimationTimeScale.shared.now()
+      // A tap mid-motion carries on from where the band is.
+      let from = motion(id).map { $0.reveal(at: now) } ?? (opening ? 0 : 1)
+      motions[id] = BandMotion(requested: now, opening: opening, from: from)
+    }
+    let toggle = {
+      if self[keyPath: set].remove(id) == nil { self[keyPath: set].insert(id) }
+      if togglingTools { self.toolBox(id).isExpanded = self.tools.contains(id) }
+    }
+    if togglingToolGroups, let animateToolGroupToggle {
+      animateToolGroupToggle(entryID, id, opening, crossFades, toggle)
+    } else if let animateToggle {
+      animateToggle(entryID, opening, crossFades, toggle)
+    } else {
+      toggle()
+    }
+    if trackMotion, !togglingToolGroups { startMotions(at: AnimationTimeScale.shared.now()) }
   }
 
   /// The list moves the row's edge with a layer animation from `from` to
@@ -77,6 +124,9 @@ final class TranscriptDisclosureState {
 
   func reset() {
     if !toolGroups.isEmpty { toolGroups.removeAll() }
+    // A session change tears down every hosted row before resetting, so no
+    // mounted observer is left behind: release the per-row boxes with it.
+    toolBoxes.removeAll()
     if !tools.isEmpty { tools.removeAll() }
     if !compactions.isEmpty { compactions.removeAll() }
     if !userMessages.isEmpty { userMessages.removeAll() }
@@ -108,6 +158,16 @@ final class TranscriptDisclosureState {
       if motion.start != nil { motions[id] = motion }
     }
     return motion
+  }
+}
+
+@MainActor @Observable
+private final class ToolDisclosureBox {
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
+  var isExpanded: Bool
+
+  init(isExpanded: Bool) {
+    self.isExpanded = isExpanded
   }
 }
 

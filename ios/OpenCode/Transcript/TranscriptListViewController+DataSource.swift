@@ -36,11 +36,91 @@ extension TranscriptListViewController {
     case newDivider
   }
 
+  /// One flattened row of an expanded Used N group. Each row is its own
+  /// virtualized collection-view item; opening the row only changes this
+  /// item's cell, never its siblings or the group header.
+  nonisolated struct TranscriptToolGroupRow: Equatable, Sendable {
+    var row: InlineToolRow
+    /// The group entry that owns this row. Toggling/removing a group uses
+    /// this explicit parent rather than guessing from row-id prefixes.
+    var groupStableID: String
+    var isFirst: Bool
+    var isLast: Bool
+  }
+
   nonisolated enum MessageRow: Equatable, Sendable {
     /// A user message carries its send failure and delivery note, so
     /// failing, retrying, and delivering reconfigure the row.
     case entry(TranscriptEntry, failure: TranscriptSendFailure? = nil, note: String? = nil)
     case queued(OpenCodeQueuedInput, note: String? = nil)
+    /// A row of an open Used N group, flattened into the list.
+    case toolRow(TranscriptToolGroupRow)
+  }
+
+  /// Stable diffable identity of a flattened Used N row, derived from its
+  /// group's identity and the row's tool-derived id so it survives live
+  /// updates, history prepends and scrolling.
+  static func toolRowStableID(group: String, row: String) -> String {
+    "\(group)#tool-row-\(row)"
+  }
+
+  nonisolated struct FlattenedToolRow: Equatable, Sendable {
+    var stableID: String
+    var row: TranscriptToolGroupRow
+    var props: RowProps?
+  }
+
+  /// One open group's flattened rows, with collision-safe diffable ids and
+  /// the subagent values a row's card needs. Shared by the toggle path and
+  /// every later snapshot rebuild. `occupiedIDs` is every id already in the
+  /// snapshot (top-level entries, queued rows and other open groups' rows);
+  /// chosen ids are added to it so no two items ever collide.
+  static func flattenedToolRows(
+    _ tools: [OpenCodeTranscriptItem],
+    groupStableID: String,
+    subagents: [String: TranscriptSubagent],
+    occupiedIDs: inout Set<String>
+  ) -> [FlattenedToolRow] {
+    let rows = InlineToolRow.rows(tools)
+    let baseIDs = rows.map { toolRowStableID(group: groupStableID, row: $0.id) }
+    let reservedBaseIDs = Set(baseIDs)
+    return rows.enumerated().map { index, row in
+      let baseID = baseIDs[index]
+      let stableID: String
+      if !occupiedIDs.contains(baseID) {
+        stableID = baseID
+      } else {
+        var suffix = 1
+        while true {
+          let candidate = "\(baseID)#duplicate-\(suffix)"
+          if !reservedBaseIDs.contains(candidate), !occupiedIDs.contains(candidate) {
+            stableID = candidate
+            break
+          }
+          suffix += 1
+        }
+      }
+      occupiedIDs.insert(stableID)
+      var props: RowProps?
+      if case let .tool(call) = row.kind,
+         call.name == "subagent" || call.name == "task",
+         let sessionID = call.metadata["sessionID"]?.string,
+         let subagent = subagents[sessionID] {
+        var value = RowProps()
+        value.subagents = [sessionID: subagent]
+        props = value
+      }
+      return FlattenedToolRow(
+        stableID: stableID,
+        row: TranscriptToolGroupRow(
+          row: row,
+          groupStableID: groupStableID,
+          isFirst: index == 0,
+          isLast: index == rows.count - 1
+        ),
+        props: props
+      )
+    }
   }
 
   nonisolated struct RowProps: Equatable, Sendable {
@@ -248,6 +328,26 @@ extension TranscriptListViewController {
       guard let row = visit.messageRowsByStableID[stableID] else { return }
       // One root view for both kinds of row, so a pending message and the
       // delivered message it promotes into keep their SwiftUI identity.
+      let props = visit.rowPropsByStableID[stableID] ?? RowProps()
+      if case let .toolRow(toolRow) = row {
+        cell.layoutProbe.rowKind = "tool-row"
+        cell.contentConfiguration = hosted(tuning: layoutTuning) {
+          TranscriptToolGroupRowView(
+            row: toolRow.row,
+            entryID: stableID,
+            isFirst: toolRow.isFirst,
+            isLast: toolRow.isLast,
+            server: configuration.server,
+            sessionID: configuration.sessionID,
+            directory: configuration.directory,
+            subagents: props.subagents,
+            onOpenFile: { [weak self] in self?.onOpenFile($0) },
+            disclosure: disclosure,
+            send: { [weak self] in self?.send($0) }
+          )
+        }
+        return
+      }
       let entry: TranscriptEntry?
       let queued: OpenCodeQueuedInput?
       let failure: TranscriptSendFailure?
@@ -259,8 +359,9 @@ extension TranscriptListViewController {
       case let .queued(value, deliveryNote):
         (entry, queued, failure, note) = (nil, value, nil, deliveryNote)
         cell.layoutProbe.rowKind = "pending"
+      case .toolRow:
+        return
       }
-      let props = visit.rowPropsByStableID[stableID] ?? RowProps()
       let rowGrowth = imageGrowth(for: stableID)
       let canEditMessage = !configuration.isRunning && configuration.sessionID != nil
       cell.contentConfiguration = hosted(tuning: layoutTuning) {
@@ -429,12 +530,34 @@ extension TranscriptListViewController {
     from configuration: Configuration,
     supersededQueuedIDs: Set<String>
   ) -> (items: [ItemID], queuedItems: [ItemID]) {
-    let entryRows = configuration.entries.map { entry in
-      (visit.entryStableIDs[entry.id] ?? entry.id, MessageRow.entry(
+    let entryStableIDs = configuration.entries.map { visit.entryStableIDs[$0.id] ?? $0.id }
+    let queuedStableIDs = configuration.queuedInputs.map { visit.queuedStableIDs[$0.id] ?? $0.id }
+    // Reserve every top-level identity before flattening any group, so a
+    // flattened row can never take another entry's or queue row's id.
+    var occupiedIDs = Set(entryStableIDs)
+    occupiedIDs.formUnion(queuedStableIDs)
+    var entryRows: [(String, MessageRow)] = []
+    entryRows.reserveCapacity(configuration.entries.count)
+    var flattenedProps: [String: RowProps] = [:]
+    for (index, entry) in configuration.entries.enumerated() {
+      let stableID = entryStableIDs[index]
+      entryRows.append((stableID, .entry(
         entry,
         failure: entry.userMessageID.flatMap { configuration.failedSends[$0] },
         note: entry.userMessageID.flatMap { configuration.deliveryNotes[$0] }
-      ))
+      )))
+      // An open Used N group flattens its rows into first-class items in
+      // this same snapshot: every row is live (no pages, no hidden rows),
+      // and the collection view only hosts the handful in its viewport.
+      guard case let .toolGroup(_, tools) = entry,
+            disclosure.isToolGroupExpanded(stableID) else { continue }
+      let flattenedRows = Self.flattenedToolRows(
+        tools, groupStableID: stableID, subagents: configuration.subagents, occupiedIDs: &occupiedIDs
+      )
+      for flattened in flattenedRows {
+        entryRows.append((flattened.stableID, .toolRow(flattened.row)))
+        if let props = flattened.props { flattenedProps[flattened.stableID] = props }
+      }
     }
     let queuedRows = configuration.queuedInputs
       .filter {
@@ -486,6 +609,8 @@ extension TranscriptListViewController {
           if !configuration.isRunning, input.delivery == .steer, !input.isCompaction, input.notice == nil {
             propsByStableID[stableID] = RowProps(canSendNow: true)
           }
+        case .toolRow:
+          if let props = flattenedProps[stableID] { propsByStableID[stableID] = props }
         }
         return .message(stableID)
       }
@@ -585,6 +710,8 @@ extension TranscriptListViewController {
       var member = UserMessageRun.Member(pending: true, endsRun: note != nil || carriesCallLog(input.files.map(\.name)))
       shape(&member, text: input.text, hasAttachments: !input.images.isEmpty || !input.files.isEmpty || !input.input.inlineFiles.isEmpty)
       return member
+    case .toolRow:
+      return nil
     }
   }
 
@@ -601,14 +728,29 @@ extension TranscriptListViewController {
     return switch rows[id] {
     case let .entry(entry, _, _)?: entry.layoutKind
     case .queued?: "pending"
+    case .toolRow?: "tool-row"
     case nil: "row"
     }
   }
 
 
+  /// A delivered transcript row a browsing reader can anchor to (an entry
+  /// or one flattened row of an open Used N group).
+  static func isReadingRow(_ row: MessageRow?) -> Bool {
+    switch row {
+    case .entry?, .toolRow?: true
+    default: false
+    }
+  }
+
+  static func isReplyEndRow(_ row: MessageRow?) -> Bool {
+    if case let .entry(entry, _, _)? = row, case .replyEnd = entry { return true }
+    return false
+  }
+
   static func sameKind(_ old: MessageRow?, _ new: MessageRow?) -> Bool {
     switch (old, new) {
-    case (.entry?, .entry?), (.queued?, .queued?): true
+    case (.entry?, .entry?), (.queued?, .queued?), (.toolRow?, .toolRow?): true
     default: false
     }
   }
@@ -617,6 +759,7 @@ extension TranscriptListViewController {
     switch row {
     case let .entry(entry, _, _): TranscriptUserMessage(entry: entry)
     case let .queued(input, _): TranscriptUserMessage(queued: input)
+    case .toolRow: nil
     }
   }
 }

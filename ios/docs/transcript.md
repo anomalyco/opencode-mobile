@@ -424,10 +424,13 @@ change must keep, and the tests that pin them.
   images synchronously on first layout and mark `imageContentRevised` before async load,
   failure, or retry height changes.
 - **Tool groups** (`InlineToolGroupHeader`, `InlineToolRow`): “Used 12 tools”, a red
-  “· 1 failed” when a call failed, flush with the prose edge, no caret. Opened, rows
-  sit on the code band (`TranscriptBand`, 28 pt pitch): regular names, muted details,
-  mono only for commands, failed rows red, running names pulse calmly, Denied in
-  secondary. Settled reads merge; Skill names its skill.
+  “· 1 failed” when a call failed, flush with the prose edge, no caret. Opened, every
+  rendered row is flattened into the transcript list as its own virtualized cell
+  (`TranscriptToolGroupRowView`), sharing full-width band slices
+  (`TranscriptToolBandSlice`) so the rows still read as one code band at the 28 pt
+  pitch: regular names, muted details, mono only for commands, failed rows red,
+  running names pulse calmly, Denied in secondary. Settled reads merge; Skill names
+  its skill.
   Tool rows never show raw JSON: a display name, the command or file as detail, and
   an expanded console block with readable arguments over wrapped output.
 - **Code Mode scripts** (`OpenCodeScriptCalls`, `InlineScriptLine`): an `execute` call
@@ -443,9 +446,32 @@ change must keep, and the tests that pin them.
   inputs never reach the transcript. An `execute` that reports no calls (an older
   server, or plain JavaScript) stays an Execute row naming the tools its code
   mentions, and identical neighbours share a row (“Execute shell ×25”).
-- The band grows with the row's edge on the same spring (`BandClock`, `BandMotion`),
-  and a closing band is drawn outside the layout while the edge closes over it.
-  `testBandGrowsAndShrinksWithItsRow`; `inline-rows*` checkpoints, `InlineRowsLabTests`.
+  The compact calls are parsed once at decode / model construction into the typed
+  `OpenCodeToolCall.scriptCalls` property (kept in step on metadata/name writes,
+  excluded from Codable and equality); row views read that stored value and never
+  parse metadata or maintain a lazy cache. Live tool events carry the bounded
+  metadata together with the calls parsed from the same payload and install both
+  atomically (`installMetadata`), so SSE does not reparse compact calls.
+  An open Used N group has no paging state: it inserts every rendered row below its
+  header as a first-class `ItemID.message("\(groupStableID)#tool-row-\(rowID)")`
+  list item (stable across live updates and history prepends), and closing removes
+  them. The transcript uses a single-column self-sizing compositional layout with a
+  26 pt estimate, so the 211-tool group's 238 live rows keep an accurate content
+  height (~7,035 pt) from the first frame while UIKit measures and hosts only the
+  viewport — no monolithic `VStack` mega-cell, no Show More pagination. Each row
+  body is its own `InlineToolDisclosureRow` observing only that row's
+  `isToolExpanded` box, and toggling it resizes only that row's cell (no
+  group-wide invalidation, no `BandMotion`); opening or closing the group anchors
+  its fixed header cell and inserts/removes rows through the list's diffable update.
+  On the simulator the 238-row band opens in ~31 ms instead of ~88 ms, one row opens
+  in ~19 ms (5,353 pt script body) and closes in ~8 ms, and collapse takes ~24 ms
+  instead of ~132 ms.
+- Self-sizing bands (answered questions, compaction summaries) still grow with the
+  row's edge on the same spring (`BandClock`, `BandMotion`), and a closing band is
+  drawn outside the layout while the edge closes over it. Flattened Used N groups
+  rely on the list's own row insert/remove motion and anchor the tapped header.
+  `testBandGrowsAndShrinksWithItsRow` (question band trace); `inline-rows*`
+  checkpoints, `InlineRowsLabTests`.
 - **Answered questions** (`InlineQuestion`): “Reply to Maya · Send it”. Opened: the
   quoted draft muted, every option, yours primary with ✓, others tertiary, a typed
   answer quoted, or Dismissed. The answer leaves the header when opened.
@@ -742,15 +768,19 @@ change must keep, and the tests that pin them.
 
 ### Disclosures
 
-- Every open/close (Used N, a tool, compaction, Show All, Show More) goes through
-  `TranscriptDisclosureState.toggle` and runs as one motion (`toggleDisclosure`): the
-  tapped row never moves; its edge grows on `TranscriptTunables.disclosureOpen` (0.26 s,
-  bounce 0) or shrinks on `TranscriptTunables.disclosureClose` (0.20 s, bounce 0) via
-  `DisclosureMotion`, tunable independently of `Motion.layout` / `Motion.collapse`; rows
-  below and `BandMotion` travel on that same curve; added content only fades, on
-  `Motion.swap` (`.disclosedTransition()`). Opening plays a light `.selection` haptic on
-  press; closing and programmatic playground toggles (`playHaptic: false`) stay quiet.
-  Reduce Motion lands the height and cross-fades on `Motion.reduced`. `-lab-scroll-trace`
+- Every open/close goes through `TranscriptDisclosureState.toggle`. Single-cell
+  disclosures (a tool row, compaction, Show All, Show More, answered questions, link
+  lists) run as one motion (`toggleDisclosure`): the tapped row never moves; its edge
+  grows on `TranscriptTunables.disclosureOpen` (0.26 s, bounce 0) or shrinks on
+  `TranscriptTunables.disclosureClose` (0.20 s, bounce 0) via `DisclosureMotion`,
+  tunable independently of `Motion.layout` / `Motion.collapse`; rows below and
+  `BandMotion` travel on that same curve; added content only fades, on `Motion.swap`
+  (`.disclosedTransition()`). A Used N group instead flattens its rows in or out of
+  the list's diffable data source (`toggleToolGroup`), holding its fixed header cell
+  in place while the list inserts or removes the rows below with the same spring.
+  Opening plays a light `.selection` haptic on press; closing and programmatic
+  playground toggles (`playHaptic: false`) stay quiet. Reduce Motion lands the
+  height/list change and cross-fades on `Motion.reduced`. `-lab-scroll-trace`
   reports anchor drift and overshoot.
 - SwiftUI lays out the new height at once, top-pinned. Never let self-sizing and a
   SwiftUI height animation both move a row.

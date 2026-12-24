@@ -153,6 +153,128 @@ extension TranscriptListViewController {
       guard let self else { return toggle() }
       toggleDisclosure(entryID: entryID, opening: opening, crossFades: crossFades, toggle)
     }
+    disclosure.animateToolGroupToggle = { [weak self] entryID, key, opening, crossFades, toggle in
+      guard let self else { return toggle() }
+      toggleToolGroup(entryID: entryID, key: key, opening: opening, crossFades: crossFades, toggle)
+    }
+  }
+
+  /// Opens or closes a Used N group by inserting or removing its flattened
+  /// rows in the list's data source. The header stays fixed; every expanded
+  /// row is a first-class virtualized item, so only the rows in the
+  /// viewport are hosted and laid out.
+  private func toggleToolGroup(entryID: String, key: String, opening: Bool, crossFades: Bool, _ toggle: () -> Void) {
+    if TranscriptMotionTrace.isActive { TranscriptMotionTrace.shared.willChange() }
+    stopReveal()
+    let headerStableID = visit.entryStableIDs[entryID] ?? key
+    let headerItem = ItemID.message(headerStableID)
+    guard isViewLoaded, let oldSnapshot = Optional(dataSource.snapshot()),
+          let headerIndex = oldSnapshot.indexOfItem(headerItem) else {
+      toggle()
+      return
+    }
+    let oldOrder = oldSnapshot.itemIdentifiers
+    let oldRows = visit.messageRowsByStableID
+    let tools: [OpenCodeTranscriptItem]? = configuration.entries.lazy.compactMap { entry -> [OpenCodeTranscriptItem]? in
+      guard entry.id == entryID, case let .toolGroup(_, tools) = entry else { return nil }
+      return tools
+    }.first
+    let headerMinY = layoutFrame(for: headerItem)?.minY
+    let anchor = PositionAnchor(
+      layoutReady: hasLaidOutContent && headerMinY != nil && collectionView.bounds.width > 0 && collectionView.bounds.height > 0,
+      followedBottom: false,
+      stableID: headerStableID,
+      minY: headerMinY
+    )
+    stopBottomSpring()
+    visit.growths[headerItem] = nil
+    collectionView.stopScrollingAndZooming()
+    releaseHeldSpace()
+    isAnimatingDisclosure = true
+    defer { isAnimatingDisclosure = false }
+    disclosureMotion += 1
+    // A row's own disclosure edge belongs to the row it moves; closing its
+    // group ends any edge still in flight rather than stranding its mask.
+    clearDisclosureMasks()
+
+    // Mutate the disclosure state without a SwiftUI animation: only the
+    // header's accessibility value changes, the list owns the motion.
+    var transaction = Transaction(animation: nil)
+    transaction.disablesAnimations = true
+    withTransaction(transaction, toggle)
+    let isExpanded = disclosure.isToolGroupExpanded(key)
+
+    // Remove only rows this group owns (explicit parent identity), never
+    // another group's rows whose ids happen to share a prefix.
+    let removedItems = oldOrder.filter { item in
+      guard case let .message(id) = item,
+            case let .toolRow(toolRow)? = oldRows[id],
+            toolRow.groupStableID == headerStableID else { return false }
+      return true
+    }
+    let removedSet = Set(removedItems)
+    var newOrder = oldOrder.filter { !removedSet.contains($0) }
+    for item in removedItems {
+      guard case let .message(id) = item else { continue }
+      visit.messageRowsByStableID[id] = nil
+      visit.rowPropsByStableID[id] = nil
+      visit.growths[item] = nil
+      visit.growthEdges[item] = nil
+      visit.settledHeights[item] = nil
+      visit.revisedRows[item] = nil
+      visit.browsingRevisedRows[item] = nil
+      visit.enteringItems.remove(item)
+      visit.removedHeights[item] = nil
+      visit.pendingEntrances[item] = nil
+      visit.heldHeights[item] = nil
+      visit.morphingItems.remove(item)
+      visit.deferredReconfigure.remove(item)
+      visit.pendingRepaintItems.remove(item)
+#if DEBUG
+      visit.morphLabelShown[item] = nil
+#endif
+      imageRowGrowth[id] = nil
+    }
+    if isExpanded, let tools {
+      // Reserve every id already in the snapshot (other entries, queued
+      // rows and other open groups' rows) so new child ids cannot collide.
+      var occupiedIDs = Set(newOrder.compactMap { item -> String? in
+        if case let .message(id) = item { return id }
+        return nil
+      })
+      occupiedIDs.formUnion(configuration.entries.map { visit.entryStableIDs[$0.id] ?? $0.id })
+      occupiedIDs.formUnion(configuration.queuedInputs.map { visit.queuedStableIDs[$0.id] ?? $0.id })
+      let flattened = Self.flattenedToolRows(
+        tools, groupStableID: headerStableID, subagents: configuration.subagents, occupiedIDs: &occupiedIDs
+      )
+      var childItems: [ItemID] = []
+      childItems.reserveCapacity(flattened.count)
+      for child in flattened {
+        childItems.append(.message(child.stableID))
+        visit.messageRowsByStableID[child.stableID] = .toolRow(child.row)
+        visit.rowPropsByStableID[child.stableID] = child.props
+      }
+      let insertionIndex = newOrder.firstIndex(of: headerItem).map { $0 + 1 }
+        ?? min(newOrder.count, headerIndex + 1)
+      newOrder.insert(contentsOf: childItems, at: insertionIndex)
+    }
+    var snapshot = NSDiffableDataSourceSnapshot<Section, ItemID>()
+    snapshot.appendSections([.transcript])
+    snapshot.appendItems(newOrder)
+
+    let animated = !reduceMotion
+    let applySnapshot = { [self] in
+      apply(snapshot, animatingDifferences: animated, anchor: anchor, appended: false, oldOrder: oldOrder, disclosure: true)
+    }
+    if animated {
+      DisclosureMotion.animate(opening: isExpanded, animations: applySnapshot)
+    } else {
+      if crossFades { crossFadeList(forKey: "transcript.disclosure") }
+      UIView.performWithoutAnimation(applySnapshot)
+    }
+    handleBehavior(.disclosureToggled(viewport))
+    captureBrowsingLayoutAnchor(stableID: visit.prependLayoutAnchor?.stableID)
+    reportLayoutChanged()
   }
 
   /// The reader opened or closed something in a row. The row stays exactly
@@ -345,7 +467,7 @@ extension TranscriptListViewController {
       switch row {
       case let .entry(entry, _, _)?: TranscriptUserMessage(entry: entry)
       case let .queued(input, _)?: TranscriptUserMessage(queued: input)
-      case nil: nil
+      case .toolRow?, nil: nil
       }
     }
     var morphs: [Morph] = []

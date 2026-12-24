@@ -228,7 +228,12 @@ struct TranscriptLayoutTests {
       try #require(controller.layoutFrame(for: .message(id))).minY - list.contentOffset.y
     }
     let anchorY = try screenY(anchorID)
-    let anchorIndex = try #require(items.firstIndex { $0.id == anchorID })
+    let anchorIndex = try #require(items.firstIndex { item in
+      if item.id == anchorID { return true }
+      return config.entries.contains { entry in
+        entry.itemIDs.contains(item.id) && (controller.visit.entryStableIDs[entry.id] ?? entry.id) == anchorID
+      }
+    })
     let visibleBottom = list.contentOffset.y + list.bounds.height - list.adjustedContentInset.bottom
     let below = try #require(items.indices.first { index in
       guard index > anchorIndex, isReply(index), let frame = controller.layoutFrame(for: .message(items[index].id)) else { return false }

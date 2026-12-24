@@ -116,9 +116,9 @@ nonisolated enum OpenCodeLiveContentEvent: Equatable, Sendable {
   case toolInputDelta(messageID: String, toolID: String, delta: String)
   case toolInputEnded(messageID: String, toolID: String, text: String)
   case toolCalled(messageID: String, toolID: String, input: OpenCodeJSONValue)
-  case toolProgress(messageID: String, toolID: String, metadata: [String: OpenCodeJSONValue])
-  case toolSucceeded(messageID: String, toolID: String, output: [String], metadata: [String: OpenCodeJSONValue])
-  case toolFailed(messageID: String, toolID: String, error: String, errorType: String?, output: [String], metadata: [String: OpenCodeJSONValue])
+  case toolProgress(messageID: String, toolID: String, metadata: [String: OpenCodeJSONValue], scriptCalls: OpenCodeScriptCalls? = nil)
+  case toolSucceeded(messageID: String, toolID: String, output: [String], metadata: [String: OpenCodeJSONValue], scriptCalls: OpenCodeScriptCalls? = nil)
+  case toolFailed(messageID: String, toolID: String, error: String, errorType: String?, output: [String], metadata: [String: OpenCodeJSONValue], scriptCalls: OpenCodeScriptCalls? = nil)
 
   var messageID: String {
     switch self {
@@ -126,8 +126,8 @@ nonisolated enum OpenCodeLiveContentEvent: Equatable, Sendable {
     case let .textStarted(id, _), let .textDelta(id, _, _, _), let .textEnded(id, _, _): id
     case let .reasoningStarted(id, _), let .reasoningDelta(id, _), let .reasoningEnded(id, _): id
     case let .toolInputStarted(id, _, _), let .toolInputDelta(id, _, _), let .toolInputEnded(id, _, _),
-         let .toolCalled(id, _, _), let .toolProgress(id, _, _), let .toolSucceeded(id, _, _, _),
-         let .toolFailed(id, _, _, _, _, _): id
+         let .toolCalled(id, _, _), let .toolProgress(id, _, _, _), let .toolSucceeded(id, _, _, _, _),
+         let .toolFailed(id, _, _, _, _, _, _): id
     }
   }
 
@@ -156,8 +156,8 @@ nonisolated enum OpenCodeLiveContentEvent: Equatable, Sendable {
       "\(id)-text-\(ordinal)"
     case let .toolInputStarted(id, toolID, _), let .toolInputDelta(id, toolID, _),
          let .toolInputEnded(id, toolID, _), let .toolCalled(id, toolID, _),
-         let .toolProgress(id, toolID, _), let .toolSucceeded(id, toolID, _, _),
-         let .toolFailed(id, toolID, _, _, _, _):
+         let .toolProgress(id, toolID, _, _), let .toolSucceeded(id, toolID, _, _, _),
+         let .toolFailed(id, toolID, _, _, _, _, _):
       "\(id)-tool-\(toolID)"
     case .stepStarted, .stepStreamed, .stepEnded,
          .reasoningStarted, .reasoningDelta, .reasoningEnded:
@@ -796,7 +796,11 @@ nonisolated extension OpenCodeClient {
       /// them (`OpenCodeToolBounds`): the transcript keeps only that much, and
       /// a megabyte of shell output mustn't cross to the main thread.
       var textOutput: [String] { OpenCodeToolBounds.output(content?.filter { $0.type == "text" }.compactMap(\.text) ?? []) }
-      var boundedMetadata: [String: OpenCodeJSONValue] { metadata.map(OpenCodeToolBounds.metadata) ?? [:] }
+      /// Bounded metadata together with the script calls parsed from the
+      /// original wire value, so the reducer installs both without reparsing.
+      var boundedToolData: OpenCodeToolBounds.BoundedMetadata {
+        OpenCodeToolBounds.boundedMetadata(metadata ?? [:])
+      }
 
       struct InboxItem: Decodable {
         var type: String
@@ -960,17 +964,20 @@ nonisolated extension OpenCodeClient {
       }
     case "session.tool.progress":
       return toolContentEvent(envelope) { messageID, toolID, payload in
-        .toolProgress(messageID: messageID, toolID: toolID, metadata: payload.boundedMetadata)
+        let bounded = payload.boundedToolData
+        return .toolProgress(messageID: messageID, toolID: toolID, metadata: bounded.metadata, scriptCalls: bounded.scriptCalls)
       }
     case "session.tool.success":
       return toolContentEvent(envelope) { messageID, toolID, payload in
-        .toolSucceeded(messageID: messageID, toolID: toolID, output: payload.textOutput, metadata: payload.boundedMetadata)
+        let bounded = payload.boundedToolData
+        return .toolSucceeded(messageID: messageID, toolID: toolID, output: payload.textOutput, metadata: bounded.metadata, scriptCalls: bounded.scriptCalls)
       }
     case "session.tool.failed":
       return toolContentEvent(envelope) { messageID, toolID, payload in
-        .toolFailed(
+        let bounded = payload.boundedToolData
+        return .toolFailed(
           messageID: messageID, toolID: toolID, error: payload.error?.message ?? "Tool failed",
-          errorType: payload.error?.type, output: payload.textOutput, metadata: payload.boundedMetadata
+          errorType: payload.error?.type, output: payload.textOutput, metadata: bounded.metadata, scriptCalls: bounded.scriptCalls
         )
       }
     case "session.message.content.updated", "session.synthetic", "session.instructions.updated",

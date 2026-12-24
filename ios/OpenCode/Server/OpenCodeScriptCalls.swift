@@ -38,6 +38,7 @@ nonisolated struct OpenCodeScriptCalls: Equatable, Sendable {
   static let metadataKey = "toolCalls"
   /// Desktop's `FLATTEN_THRESHOLD`: more distinct calls than this are tallied.
   static let flattenLimit = 10
+  static let toolLimit = 160
   static let detailLimit = 160
   static let namespaceLimit = 60
   /// A tally names this many tools; any others share one “other” entry, so
@@ -139,15 +140,6 @@ nonisolated struct OpenCodeScriptCalls: Equatable, Sendable {
   }
 }
 
-nonisolated extension OpenCodeToolCall {
-  /// The calls a Code Mode script made, when its `execute` call reports them.
-  /// Older servers and scripts that called nothing report none.
-  var scriptCalls: OpenCodeScriptCalls? {
-    guard name == "execute" else { return nil }
-    return OpenCodeScriptCalls(metadata[OpenCodeScriptCalls.metadataKey])
-  }
-}
-
 nonisolated private extension OpenCodeScriptCalls.Call {
   /// `detailed` false leaves the detail and namespace unread: a tally drops them.
   init?(_ object: [String: OpenCodeJSONValue], detailed: Bool) {
@@ -189,7 +181,7 @@ nonisolated extension OpenCodeScriptCalls {
   /// The tool a script call stands for, as the desktop app normalizes it:
   /// `Bun.file` is a read, `fetch` a web fetch, `agent` a subagent.
   static func toolName(_ raw: String, method: String? = nil) -> String {
-    switch raw {
+    let name = switch raw {
     case "Bun":
       switch method {
       case "file": "read"
@@ -204,6 +196,8 @@ nonisolated extension OpenCodeScriptCalls {
     case "apply_patch", "multiedit": "patch"
     default: raw
     }
+    // Keep the compact list small even for a pathological wire tool name.
+    return name.count > toolLimit ? String(name.prefix(toolLimit)) + "…" : name
   }
 
   /// A call's one line, and the namespace a catalog `search` loaded.

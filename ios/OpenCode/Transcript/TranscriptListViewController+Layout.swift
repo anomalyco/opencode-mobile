@@ -180,7 +180,8 @@ extension TranscriptListViewController {
     let readingTop = visibleTop + 44
     let visibleEntries = collectionView.indexPathsForVisibleItems.sorted().compactMap { indexPath -> (stableID: String, frame: CGRect)? in
       guard case let .message(stableID)? = self.dataSource.itemIdentifier(for: indexPath),
-            case .entry? = self.visit.messageRowsByStableID[stableID],
+            Self.isReadingRow(self.visit.messageRowsByStableID[stableID]),
+            !Self.isReplyEndRow(self.visit.messageRowsByStableID[stableID]),
             let frame = self.layoutFrame(for: .message(stableID)) else { return nil }
       return (stableID, frame)
     }
@@ -201,7 +202,8 @@ extension TranscriptListViewController {
   func firstVisibleStableID() -> String? {
     collectionView.indexPathsForVisibleItems.sorted().compactMap { indexPath -> String? in
       guard case let .message(stableID)? = dataSource.itemIdentifier(for: indexPath),
-            case .entry? = visit.messageRowsByStableID[stableID] else { return nil }
+            Self.isReadingRow(visit.messageRowsByStableID[stableID]),
+            !Self.isReplyEndRow(visit.messageRowsByStableID[stableID]) else { return nil }
       return stableID
     }.first
   }
