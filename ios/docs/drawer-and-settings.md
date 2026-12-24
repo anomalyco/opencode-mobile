@@ -758,6 +758,32 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   folding and returning resume its clock rather than restart it. Every number is a
   `catchUp.finish.*` Tunable.
 
+### Quick Session Opening (experimental, `quickSessionOpening`)
+
+Building a session's screen takes several frames of the main thread, and the drawer's spring
+steps there too, so a tap shows nothing until it's done. With the experiment on, a tap on
+another root session under a phone's open drawer is answered in steps (`SessionOpening`):
+
+- **The tap's own frame.** The drawer closes on the render server
+  (`SessionDrawerContainer+Flight.swift`: the same `DrawerSpring` path as keyframes on the card,
+  its scrim and the list), where that work can't hold it up. The header names the session
+  (`ArrivingTitle`) and the old rows and pills are cleared.
+- **The next frame.** The rows the phone has go into the list (`HomeFeature.State.openingRows`),
+  those that fill the screen first and the ones above them a frame later
+  (`TranscriptListViewController+Opening.swift`), which hold the text in place.
+- **Then `sessionTapped`**, as without it. A second tap drops the first one's steps, and leaving
+  the app finishes them at once.
+
+Only the drawer moves early, and the rest comes together, while the old session has words, a
+request, an error or a call of its own on screen. Rows wait for the session when either
+composer holds more than its empty field, since its height would change under them. Catch Up, a
+pushed subagent, an open browser page and the iPad sidebar open sessions as before. So does the
+flight under Reduce Motion, with a keyboard held behind the drawer, or with slowed animations; a
+finger on the card takes it over where it is drawn. The hosted session is handed over again only when
+`SessionContentInputs` change: a new value the root `SessionView` takes from Home belongs there.
+
+Tests: `SessionOpeningTests`, `SessionOpeningRowsTests`.
+
 ### Drawer gesture
 
 - Inside a session the navigation bar is hidden; the drawer button (`DrawerGlyph`)

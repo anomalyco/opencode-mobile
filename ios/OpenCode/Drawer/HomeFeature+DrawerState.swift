@@ -429,16 +429,39 @@ extension HomeFeature.State {
     $sessionReadDates.withLock { $0[sessionKey(sessionID)] = date }
   }
 
+  private func openReadState(of session: OpenCodeSession) -> PendingOpenReadState {
+    let current = sessions.first(where: { $0.id == session.id }) ?? session
+    return PendingOpenReadState(
+      viewedMilliseconds: unseenCutoffMilliseconds(for: current, wasUnread: false),
+      wasUnread: hasUnreadWatermark(current)
+    )
+  }
+
+  /// The session as a tap will open it from the rows on the phone (`makeDetail`), for its rows alone: nothing is opened,
+  /// marked or remembered. nil without rows, or when the composer holds more than its field on either side of the
+  /// switch: its height would change under them.
+  func openingRows(of session: OpenCodeSession) -> SessionFeature.State? {
+    @Dependency(\.composerPersistence) var composerPersistence
+    guard let items = cachedTranscriptItems(for: session), !items.isEmpty, sessionDetail?.keepsComposerPlain == true,
+          composerPersistence.loadDraft(server.persistenceID, session.id) == nil else { return nil }
+    var next = self
+    let visit = next.nextDetailID()
+    var detail = SessionFeature.State(
+      server: server, session: session, projects: projects, cachedItems: items,
+      isRunning: activeSessionIDs.contains(session.id), navigationID: visit, visit: visit
+    )
+    seedSessionSnapshot(into: &detail)
+    applyOpening(for: session, pending: pendingOpenReadState[session.id] ?? openReadState(of: session), to: &detail)
+    detail.requestsConnectionIsAvailable = isConnected
+    detail.reconcileInvariants()
+    detail.opensInSteps = true
+    return detail.keepsComposerPlain ? detail : nil
+  }
+
   mutating func markReadLocally(_ session: OpenCodeSession) {
     if sessionDetail?.session?.id != session.id,
        pendingOpenReadState[session.id] == nil {
-      let current = sessions.first(where: { $0.id == session.id }) ?? session
-      let wasUnread = hasUnreadWatermark(current)
-      let viewed = unseenCutoffMilliseconds(for: current, wasUnread: false)
-      pendingOpenReadState[session.id] = PendingOpenReadState(
-        viewedMilliseconds: viewed,
-        wasUnread: wasUnread
-      )
+      pendingOpenReadState[session.id] = openReadState(of: session)
     }
     let key = sessionKey(session.id)
     if markAllReceipts[session.id] != nil { markAllReceipts[session.id] = nil }

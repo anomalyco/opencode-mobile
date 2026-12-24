@@ -61,6 +61,11 @@ struct HomeView: View {
   @Shared(.savedServers) private var savedServers
   /// Inbox Sidebar (experimental): the drawer lists sessions as an inbox.
   @Shared(.experimental(.inboxSidebar)) var inboxSidebarSwitch
+  /// Quick Session Opening (experimental): a tapped session's header and
+  /// drawer answer before the session is built (`SessionOpening`).
+  @Shared(.experimental(.quickSessionOpening)) private var quickSessionOpeningSwitch
+  var opensSessionsQuickly: Bool { ExperimentalFeature.quickSessionOpening.isActive(quickSessionOpeningSwitch) }
+  @State var opening = SessionOpening()
   @State var serverSwap = ServerSwapMotion()
   /// The header shows the search field in place of the title.
   @State var search = DrawerSearchState()
@@ -87,6 +92,7 @@ struct HomeView: View {
       // a sidebar.
       let drawerWidth = usesSidebar ? SidebarMetrics.width : min(geometry.size.width * 0.75, 400)
       if let sessionStore = store.scope(\.sessionDetail, action: \.sessionDetail.presented) {
+        let listContext = openSessionContext
         SessionDrawerContainer(
           isPresented: usesSidebar ? .constant(false) : $isSessionDrawerPresented,
           width: drawerWidth,
@@ -109,10 +115,18 @@ struct HomeView: View {
               store.send(.inAppNoticeTapped)
             },
             onCatchUpOpen: store.catchUp == nil ? nil : { store.send(.catchUpOpenTapped) },
-            listContext: openSessionContext,
+            listContext: listContext,
             onConnectionAction: serverConnectionAction,
-            sidebarShown: usesSidebar ? isSidebarShown : nil
+            sidebarShown: usesSidebar ? isSidebarShown : nil,
+            opening: opensSessionsQuickly ? opening : nil
           ),
+          contentInputs: opensSessionsQuickly ? SessionContentInputs(
+            store: ObjectIdentifier(sessionStore),
+            listContext: listContext,
+            usesSidebar: usesSidebar,
+            isSidebarShown: isSidebarShown,
+            isCatchingUp: store.catchUp != nil
+          ) : nil,
           drawer: DeferredDrawerContent {
             sessionDrawer(width: drawerWidth, insets: drawerInsets(geometry.safeAreaInsets))
               // The sidebar's edge against the session.
@@ -169,7 +183,8 @@ struct HomeView: View {
             case let .web(owner): owner.send(.browser(.closeTapped))
             case let .subagent(index): store.send(.subagentsPopped(toDepth: index))
             }
-          }
+          },
+          opening: opensSessionsQuickly ? opening : nil
         )
         // The hosted drawer and card own the full screen; their own views
         // already account for the safe area with the insets passed above.
@@ -326,6 +341,8 @@ struct HomeView: View {
         store.send(.notificationSettingsRequested)
       } else {
         pinDrag.cancelDrag(immediate: true)
+        // No frame may come for it anymore.
+        opening.finish()
         if oldPhase == .background, phase == .inactive {
           // Coming back: iOS shows the app's last snapshot until its next
           // frame, so what the 30-minute rule chooses is on that frame,
@@ -429,7 +446,7 @@ struct HomeView: View {
   }
 
   /// Server Flow: what the session's pill says while the server is away.
-  private var serverConnectionNotice: ServerConnectionNotice? {
+  var serverConnectionNotice: ServerConnectionNotice? {
     ServerConnectionNotice(
       status: store.connection.displayedStatus,
       credentialsRejected: store.credentialsRejected,

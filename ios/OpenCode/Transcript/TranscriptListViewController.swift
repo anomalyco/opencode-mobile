@@ -234,6 +234,9 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
   /// One-shot display link so `.firstContentFrameRendered` fires on the next
   /// VSync after Frame 1 commits instead of extending Frame 1 past 50 ms.
   var firstContentFrameLink: CADisplayLink?
+  /// What an opening session shows once its next step runs (`TranscriptListViewController+Opening`).
+  var heldConfiguration: Configuration?
+  var openingLink: UIUpdateLink?
   /// Bumped on every in-place session switch so deferred main-queue callbacks
   /// queued for an outgoing session never fire against the incoming session.
   var sessionChangeGeneration = 0
@@ -581,6 +584,14 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
     installLinkPreviewArrivals()
     scrollEdgeBridge.onToggleSampleDisclosure = { [weak self] in self?.toggleSampleDisclosure() }
     scrollEdgeBridge.onScrollUpForJump = { [weak self] in self?.scrollUpForJump() }
+    scrollEdgeBridge.onHideRows = { [weak self] hidden in self?.view.alpha = hidden ? 0 : 1 }
+    scrollEdgeBridge.onShowRows = { [weak self] configuration in
+      guard let self else { return }
+      update(
+        configuration: configuration, composerHeight: targetComposerHeight, top: top, reduceMotion: reduceMotion,
+        layoutTuning: layoutTuning, jumpRequest: lastJumpRequest
+      )
+    }
     scrollEdgeBridge.onBorrowedDrag = { [weak self] event in self?.handleBorrowedDrag(event) }
 #if DEBUG
     TranscriptAgentMessageReveal.installLabBridge()
@@ -745,8 +756,17 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
       || newConfiguration.historyGeneration != configuration.historyGeneration
     let sendChanged = !sessionChanged && newConfiguration.sendGeneration != configuration.sendGeneration
 
+    if heldConfiguration != nil, !sessionChanged {
+      if !sendChanged, jumpRequest == lastJumpRequest {
+        heldConfiguration = newConfiguration
+        return
+      }
+      finishOpening()
+    }
+
     if sessionChanged {
       MarkHandoffTrace.record("session-change", in: view.window)
+      if view.alpha != 1 { view.alpha = 1 }
       UIView.performWithoutAnimation { resetForSessionChange() }
     } else if draftBecameSession, hasLaidOutContent {
       // The draft's first content frame was drawn before there was a
@@ -775,11 +795,15 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
       }
     }
     if oldConfiguration != newConfiguration, sessionChanged || !oldConfiguration.differsOnlyInSnapshotRevision(from: newConfiguration) {
-      applySnapshot(
-        from: newConfiguration,
-        previousConfiguration: sessionChanged ? nil : oldConfiguration,
-        isInitial: sessionChanged
-      )
+      if !hasLaidOutContent, opensInSteps(newConfiguration) {
+        showScreenful(of: newConfiguration, previousConfiguration: sessionChanged ? nil : oldConfiguration, isInitial: sessionChanged)
+      } else {
+        applySnapshot(
+          from: newConfiguration,
+          previousConfiguration: sessionChanged ? nil : oldConfiguration,
+          isInitial: sessionChanged
+        )
+      }
       refreshReplySelection()
     }
     if perfRows != nil {
@@ -822,6 +846,7 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
 
   private func resetForSessionChange() {
     sessionChangeGeneration &+= 1
+    dropOpening()
     firstContentFrameLink?.invalidate()
     firstContentFrameLink = nil
     motionLink?.invalidate()
