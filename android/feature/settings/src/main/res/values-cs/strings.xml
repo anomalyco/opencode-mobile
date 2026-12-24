@@ -264,6 +264,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Co je nového</string>
+    <string name="settings_controls_title">Ovládání a zkratky</string>
+    <string name="settings_controls_add">Přidat</string>
+    <string name="settings_controls_quick_settings_header">Rychlé nastavení</string>
+    <string name="settings_controls_quick_settings_footer">Klepnutím na dlaždici ji přidáte do rychlého nastavení.</string>
+    <string name="settings_controls_new_session_summary">Zahájí novou relaci.</string>
+    <string name="settings_controls_open_session_summary">Otevře naposledy zobrazenou relaci.</string>
+    <string name="settings_controls_start_call_summary">Zahájí hovor v naposledy zobrazené relaci.</string>
+    <string name="settings_controls_widgets_header">Widgety</string>
+    <string name="settings_controls_widgets_footer">Klepnutím na widget ho přidáte na plochu.</string>
+    <string name="settings_controls_shortcuts_header">Zkratky</string>
+    <string name="settings_controls_app_shortcuts_title">Zkratky aplikace</string>
+    <string name="settings_controls_app_shortcuts_summary">Podržením ikony OpenCode zobrazíte možnost Nová relace a nedávné relace.</string>
+    <string name="settings_controls_share_title">Sdílet</string>
+    <string name="settings_controls_share_summary">Sdílejte z aplikací Fotografie, Chrome nebo Soubory a vyberte OpenCode k odeslání do relace.</string>
+    <string name="settings_controls_notification_settings">Nastavení oznámení</string>
+    <string name="settings_controls_notifications_footer">Otevře oznámení OpenCode v nastavení Androidu.</string>
     <string name="settings_developer_title">Pro vývojáře</string>
     <string name="settings_app_version">Verze %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Verze %1$s (%2$s) · %3$s</string>

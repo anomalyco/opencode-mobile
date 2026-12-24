@@ -252,6 +252,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">새로운 소식</string>
+    <string name="settings_controls_title">제어 및 바로가기</string>
+    <string name="settings_controls_add">추가</string>
+    <string name="settings_controls_quick_settings_header">빠른 설정</string>
+    <string name="settings_controls_quick_settings_footer">타일을 탭하여 빠른 설정에 추가하세요.</string>
+    <string name="settings_controls_new_session_summary">새 세션을 시작해요.</string>
+    <string name="settings_controls_open_session_summary">마지막으로 본 세션을 열어요.</string>
+    <string name="settings_controls_start_call_summary">마지막으로 본 세션에서 통화를 시작해요.</string>
+    <string name="settings_controls_widgets_header">위젯</string>
+    <string name="settings_controls_widgets_footer">위젯을 탭하여 홈 화면에 추가하세요.</string>
+    <string name="settings_controls_shortcuts_header">바로가기</string>
+    <string name="settings_controls_app_shortcuts_title">앱 바로가기</string>
+    <string name="settings_controls_app_shortcuts_summary">OpenCode 아이콘을 길게 누르면 새 세션과 최근 세션을 열 수 있어요.</string>
+    <string name="settings_controls_share_title">공유</string>
+    <string name="settings_controls_share_summary">사진, Chrome 또는 파일에서 공유한 다음 OpenCode를 선택해 세션으로 보내세요.</string>
+    <string name="settings_controls_notification_settings">알림 설정</string>
+    <string name="settings_controls_notifications_footer">Android 설정에서 OpenCode 알림 화면을 열어요.</string>
     <string name="settings_developer_title">개발자</string>
     <string name="settings_app_version">버전 %1$s (%2$s)</string>
     <string name="settings_app_version_commit">버전 %1$s (%2$s) · %3$s</string>

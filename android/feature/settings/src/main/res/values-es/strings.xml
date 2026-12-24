@@ -260,6 +260,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Novedades</string>
+    <string name="settings_controls_title">Controles y accesos directos</string>
+    <string name="settings_controls_add">Añadir</string>
+    <string name="settings_controls_quick_settings_header">Ajustes rápidos</string>
+    <string name="settings_controls_quick_settings_footer">Toca un mosaico para añadirlo a Ajustes rápidos.</string>
+    <string name="settings_controls_new_session_summary">Inicia una nueva sesión.</string>
+    <string name="settings_controls_open_session_summary">Abre la última sesión que viste.</string>
+    <string name="settings_controls_start_call_summary">Inicia una llamada en la última sesión que viste.</string>
+    <string name="settings_controls_widgets_header">Widgets</string>
+    <string name="settings_controls_widgets_footer">Toca un widget para añadirlo a tu pantalla de inicio.</string>
+    <string name="settings_controls_shortcuts_header">Accesos directos</string>
+    <string name="settings_controls_app_shortcuts_title">Accesos directos de la aplicación</string>
+    <string name="settings_controls_app_shortcuts_summary">Mantén pulsado el icono de OpenCode para ver Nueva sesión y sesiones recientes.</string>
+    <string name="settings_controls_share_title">Compartir</string>
+    <string name="settings_controls_share_summary">Comparte desde Fotos, Chrome o Archivos y elige OpenCode para enviarlo a una sesión.</string>
+    <string name="settings_controls_notification_settings">Ajustes de notificaciones</string>
+    <string name="settings_controls_notifications_footer">Abre las notificaciones de OpenCode en los ajustes de Android.</string>
     <string name="settings_developer_title">Desarrollador</string>
     <string name="settings_app_version">Versión %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versión %1$s (%2$s) · %3$s</string>

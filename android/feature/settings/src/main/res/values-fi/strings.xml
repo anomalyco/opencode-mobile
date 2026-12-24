@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Uutta</string>
+    <string name="settings_controls_title">Säätimet ja pikakuvakkeet</string>
+    <string name="settings_controls_add">Lisää</string>
+    <string name="settings_controls_quick_settings_header">Pika-asetukset</string>
+    <string name="settings_controls_quick_settings_footer">Lisää ruutu pika-asetuksiin napauttamalla sitä.</string>
+    <string name="settings_controls_new_session_summary">Aloittaa uuden istunnon.</string>
+    <string name="settings_controls_open_session_summary">Avaa viimeksi katsomasi istunnon.</string>
+    <string name="settings_controls_start_call_summary">Aloittaa puhelun viimeksi katsomassasi istunnossa.</string>
+    <string name="settings_controls_widgets_header">Widgetit</string>
+    <string name="settings_controls_widgets_footer">Lisää widget aloitusnäytölle napauttamalla sitä.</string>
+    <string name="settings_controls_shortcuts_header">Pikakuvakkeet</string>
+    <string name="settings_controls_app_shortcuts_title">Sovelluksen pikakuvakkeet</string>
+    <string name="settings_controls_app_shortcuts_summary">Avaa uusi istunto tai viimeaikaisia istuntoja koskettamalla OpenCode-kuvaketta pitkään.</string>
+    <string name="settings_controls_share_title">Jaa</string>
+    <string name="settings_controls_share_summary">Jaa Valokuvista, Chromesta tai Tiedostoista ja lähetä sisältö istuntoon valitsemalla OpenCode.</string>
+    <string name="settings_controls_notification_settings">Ilmoitusasetukset</string>
+    <string name="settings_controls_notifications_footer">Avaa OpenCoden ilmoitukset Androidin asetuksissa.</string>
     <string name="settings_developer_title">Kehittäjä</string>
     <string name="settings_app_version">Versio %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versio %1$s (%2$s) · %3$s</string>

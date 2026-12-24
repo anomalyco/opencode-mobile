@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Wat is er nieuw</string>
+    <string name="settings_controls_title">Bediening en snelkoppelingen</string>
+    <string name="settings_controls_add">Toevoegen</string>
+    <string name="settings_controls_quick_settings_header">Snelle instellingen</string>
+    <string name="settings_controls_quick_settings_footer">Tik op een tegel om deze toe te voegen aan Snelle instellingen.</string>
+    <string name="settings_controls_new_session_summary">Start een nieuwe sessie.</string>
+    <string name="settings_controls_open_session_summary">Opent de laatst bekeken sessie.</string>
+    <string name="settings_controls_start_call_summary">Start een oproep in de laatst bekeken sessie.</string>
+    <string name="settings_controls_widgets_header">Widgets</string>
+    <string name="settings_controls_widgets_footer">Tik op een widget om deze toe te voegen aan je startscherm.</string>
+    <string name="settings_controls_shortcuts_header">Snelkoppelingen</string>
+    <string name="settings_controls_app_shortcuts_title">App-snelkoppelingen</string>
+    <string name="settings_controls_app_shortcuts_summary">Houd het OpenCode-icoon ingedrukt voor Nieuwe sessie en recente sessies.</string>
+    <string name="settings_controls_share_title">Delen</string>
+    <string name="settings_controls_share_summary">Deel vanuit Foto\'s, Chrome of Bestanden en kies OpenCode om het naar een sessie te verzenden.</string>
+    <string name="settings_controls_notification_settings">Meldingsinstellingen</string>
+    <string name="settings_controls_notifications_footer">Opent de meldingen van OpenCode in de Android-instellingen.</string>
     <string name="settings_developer_title">Ontwikkelaar</string>
     <string name="settings_app_version">Versie %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versie %1$s (%2$s) · %3$s</string>

@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Çfarë ka të re</string>
+    <string name="settings_controls_title">Kontrollet dhe shkurtoret</string>
+    <string name="settings_controls_add">Shto</string>
+    <string name="settings_controls_quick_settings_header">Cilësimet e shpejta</string>
+    <string name="settings_controls_quick_settings_footer">Prek një buton për ta shtuar te Cilësimet e shpejta.</string>
+    <string name="settings_controls_new_session_summary">Nis një sesion të ri.</string>
+    <string name="settings_controls_open_session_summary">Hap sesionin që pe së fundi.</string>
+    <string name="settings_controls_start_call_summary">Nis një thirrje në sesionin që pe së fundi.</string>
+    <string name="settings_controls_widgets_header">Miniaplikacionet</string>
+    <string name="settings_controls_widgets_footer">Prek një miniaplikacion për ta shtuar në ekranin bazë.</string>
+    <string name="settings_controls_shortcuts_header">Shkurtoret</string>
+    <string name="settings_controls_app_shortcuts_title">Shkurtoret e aplikacionit</string>
+    <string name="settings_controls_app_shortcuts_summary">Prek dhe mbaj shtypur ikonën e OpenCode për “Sesion i ri” dhe sesionet e fundit.</string>
+    <string name="settings_controls_share_title">Ndaj</string>
+    <string name="settings_controls_share_summary">Ndaj nga Fotot, Chrome ose Skedarët, pastaj zgjidh OpenCode për ta dërguar në një sesion.</string>
+    <string name="settings_controls_notification_settings">Cilësimet e njoftimeve</string>
+    <string name="settings_controls_notifications_footer">Hap njoftimet e OpenCode në Cilësimet e Android.</string>
     <string name="settings_developer_title">Zhvilluesi</string>
     <string name="settings_app_version">Versioni %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versioni %1$s (%2$s) · %3$s</string>

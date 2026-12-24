@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Nima yangilik?</string>
+    <string name="settings_controls_title">Boshqaruv va yorliqlar</string>
+    <string name="settings_controls_add">Qo\'shish</string>
+    <string name="settings_controls_quick_settings_header">Tezkor sozlamalar</string>
+    <string name="settings_controls_quick_settings_footer">Tezkor sozlamalarga qo‘shish uchun plitkani bosing.</string>
+    <string name="settings_controls_new_session_summary">Yangi sessiya boshlaydi.</string>
+    <string name="settings_controls_open_session_summary">Oxirgi ko‘rgan sessiyangizni ochadi.</string>
+    <string name="settings_controls_start_call_summary">Oxirgi ko‘rgan sessiyangizda qo‘ng‘iroq boshlaydi.</string>
+    <string name="settings_controls_widgets_header">Vidjetlar</string>
+    <string name="settings_controls_widgets_footer">Bosh ekranga qo‘shish uchun vidjetni bosing.</string>
+    <string name="settings_controls_shortcuts_header">Yorliqlar</string>
+    <string name="settings_controls_app_shortcuts_title">Ilova yorliqlari</string>
+    <string name="settings_controls_app_shortcuts_summary">Yangi sessiya va oxirgi sessiyalar uchun OpenCode belgisini bosib turing.</string>
+    <string name="settings_controls_share_title">Ulashish</string>
+    <string name="settings_controls_share_summary">Suratlar, Chrome yoki Fayllardan ulashing, so‘ng sessiyaga yuborish uchun OpenCode’ni tanlang.</string>
+    <string name="settings_controls_notification_settings">Bildirishnoma sozlamalari</string>
+    <string name="settings_controls_notifications_footer">Android sozlamalarida OpenCode bildirishnomalarini ochadi.</string>
     <string name="settings_developer_title">Dasturchi</string>
     <string name="settings_app_version">Versiya %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versiya %1$s (%2$s) · %3$s</string>

@@ -61,6 +61,8 @@ sealed interface SettingsPage {
     data class CallReplay(val log: VoiceCallLog) : SettingsPage
     data object Notifications : SettingsPage
     data object WhatsNew : SettingsPage
+    /** Settings › Controls & Shortcuts: the tiles, widgets and shortcuts the app offers. */
+    data object ControlsAndShortcuts : SettingsPage
     /** One entry's page in What's New. */
     data class WhatsNewDetail(val entryID: String) : SettingsPage
     /** What's New › Smaller Changes. */

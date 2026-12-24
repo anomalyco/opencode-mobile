@@ -264,6 +264,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Co nowego</string>
+    <string name="settings_controls_title">Sterowanie i skróty</string>
+    <string name="settings_controls_add">Dodaj</string>
+    <string name="settings_controls_quick_settings_header">Szybkie ustawienia</string>
+    <string name="settings_controls_quick_settings_footer">Dotknij kafelka, aby dodać go do Szybkich ustawień.</string>
+    <string name="settings_controls_new_session_summary">Rozpoczyna nową sesję.</string>
+    <string name="settings_controls_open_session_summary">Otwiera ostatnio wyświetlaną sesję.</string>
+    <string name="settings_controls_start_call_summary">Rozpoczyna rozmowę w ostatnio wyświetlanej sesji.</string>
+    <string name="settings_controls_widgets_header">Widżety</string>
+    <string name="settings_controls_widgets_footer">Dotknij widżetu, aby dodać go do ekranu głównego.</string>
+    <string name="settings_controls_shortcuts_header">Skróty</string>
+    <string name="settings_controls_app_shortcuts_title">Skróty aplikacji</string>
+    <string name="settings_controls_app_shortcuts_summary">Dotknij i przytrzymaj ikonę OpenCode, aby wyświetlić skrót Nowa sesja i ostatnie sesje.</string>
+    <string name="settings_controls_share_title">Udostępnianie</string>
+    <string name="settings_controls_share_summary">Udostępnij zawartość ze Zdjęć, Chrome lub Plików, a następnie wybierz OpenCode, aby wysłać ją do sesji.</string>
+    <string name="settings_controls_notification_settings">Ustawienia powiadomień</string>
+    <string name="settings_controls_notifications_footer">Otwiera powiadomienia OpenCode w ustawieniach Androida.</string>
     <string name="settings_developer_title">Dla programistów</string>
     <string name="settings_app_version">Wersja %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Wersja %1$s (%2$s) · %3$s</string>

@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Mis on uut</string>
+    <string name="settings_controls_title">Juhtnupud ja otseteed</string>
+    <string name="settings_controls_add">Lisa</string>
+    <string name="settings_controls_quick_settings_header">Kiirseaded</string>
+    <string name="settings_controls_quick_settings_footer">Puuduta paani, et lisada see kiirseadetesse.</string>
+    <string name="settings_controls_new_session_summary">Alustab uut seanssi.</string>
+    <string name="settings_controls_open_session_summary">Avab viimati vaadatud seansi.</string>
+    <string name="settings_controls_start_call_summary">Alustab kõnet viimati vaadatud seansis.</string>
+    <string name="settings_controls_widgets_header">Vidinad</string>
+    <string name="settings_controls_widgets_footer">Puuduta vidinat, et lisada see avakuvale.</string>
+    <string name="settings_controls_shortcuts_header">Otseteed</string>
+    <string name="settings_controls_app_shortcuts_title">Rakenduse otseteed</string>
+    <string name="settings_controls_app_shortcuts_summary">Puuduta ja hoia all OpenCode\'i ikooni, et avada „Uus seanss“ ja hiljutised seansid.</string>
+    <string name="settings_controls_share_title">Jaga</string>
+    <string name="settings_controls_share_summary">Jaga rakendusest Fotod, Chrome või Failid ja vali seanssi saatmiseks OpenCode.</string>
+    <string name="settings_controls_notification_settings">Teavituste seaded</string>
+    <string name="settings_controls_notifications_footer">Avab OpenCode\'i teavitused Androidi seadetes.</string>
     <string name="settings_developer_title">Arendaja</string>
     <string name="settings_app_version">Versioon %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versioon %1$s (%2$s) · %3$s</string>

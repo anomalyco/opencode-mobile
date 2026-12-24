@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">අලුත් දේ</string>
+    <string name="settings_controls_title">පාලන සහ කෙටිමං</string>
+    <string name="settings_controls_add">එකතු කරන්න</string>
+    <string name="settings_controls_quick_settings_header">ඉක්මන් සැකසීම්</string>
+    <string name="settings_controls_quick_settings_footer">ඉක්මන් සැකසීම් වෙත එකතු කිරීමට ටයිලයක් තට්ටු කරන්න.</string>
+    <string name="settings_controls_new_session_summary">නව සැසියක් අරඹයි.</string>
+    <string name="settings_controls_open_session_summary">ඔබ අවසන් වරට බැලූ සැසිය විවෘත කරයි.</string>
+    <string name="settings_controls_start_call_summary">ඔබ අවසන් වරට බැලූ සැසියේ ඇමතුමක් අරඹයි.</string>
+    <string name="settings_controls_widgets_header">විජට්</string>
+    <string name="settings_controls_widgets_footer">ඔබේ මුල් තිරයට එකතු කිරීමට විජටයක් තට්ටු කරන්න.</string>
+    <string name="settings_controls_shortcuts_header">කෙටිමං</string>
+    <string name="settings_controls_app_shortcuts_title">යෙදුම් කෙටිමං</string>
+    <string name="settings_controls_app_shortcuts_summary">නව සැසිය සහ මෑත සැසි සඳහා OpenCode අයිකනය ඔබාගෙන සිටින්න.</string>
+    <string name="settings_controls_share_title">බෙදාගන්න</string>
+    <string name="settings_controls_share_summary">ඡායාරූප, Chrome හෝ ගොනු වෙතින් බෙදාගෙන, එය සැසියකට යැවීමට OpenCode තෝරන්න.</string>
+    <string name="settings_controls_notification_settings">දැනුම්දීම් සැකසීම්</string>
+    <string name="settings_controls_notifications_footer">Android සැකසීම් තුළ OpenCode දැනුම්දීම් විවෘත කරයි.</string>
     <string name="settings_developer_title">සංවර්ධක</string>
     <string name="settings_app_version">අනුවාදය %1$s (%2$s)</string>
     <string name="settings_app_version_commit">අනුවාදය %1$s (%2$s) · %3$s</string>

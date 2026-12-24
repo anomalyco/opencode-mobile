@@ -252,6 +252,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">新着情報</string>
+    <string name="settings_controls_title">コントロールとショートカット</string>
+    <string name="settings_controls_add">追加</string>
+    <string name="settings_controls_quick_settings_header">クイック設定</string>
+    <string name="settings_controls_quick_settings_footer">タイルをタップしてクイック設定に追加します。</string>
+    <string name="settings_controls_new_session_summary">新しいセッションを開始します。</string>
+    <string name="settings_controls_open_session_summary">最後に表示したセッションを開きます。</string>
+    <string name="settings_controls_start_call_summary">最後に表示したセッションで通話を開始します。</string>
+    <string name="settings_controls_widgets_header">ウィジェット</string>
+    <string name="settings_controls_widgets_footer">ウィジェットをタップしてホーム画面に追加します。</string>
+    <string name="settings_controls_shortcuts_header">ショートカット</string>
+    <string name="settings_controls_app_shortcuts_title">アプリのショートカット</string>
+    <string name="settings_controls_app_shortcuts_summary">OpenCodeのアイコンを長押しすると、新しいセッションや最近のセッションが表示されます。</string>
+    <string name="settings_controls_share_title">共有</string>
+    <string name="settings_controls_share_summary">写真、Chrome、ファイルから共有してOpenCodeを選ぶと、セッションに送信できます。</string>
+    <string name="settings_controls_notification_settings">通知設定</string>
+    <string name="settings_controls_notifications_footer">Androidの設定でOpenCodeの通知を開きます。</string>
     <string name="settings_developer_title">開発者向け</string>
     <string name="settings_app_version">バージョン %1$s (%2$s)</string>
     <string name="settings_app_version_commit">バージョン %1$s (%2$s) · %3$s</string>

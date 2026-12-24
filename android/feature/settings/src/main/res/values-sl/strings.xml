@@ -264,6 +264,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Novosti</string>
+    <string name="settings_controls_title">Upravljanje in bližnjice</string>
+    <string name="settings_controls_add">Dodaj</string>
+    <string name="settings_controls_quick_settings_header">Hitre nastavitve</string>
+    <string name="settings_controls_quick_settings_footer">Tapnite ploščico, da jo dodate v hitre nastavitve.</string>
+    <string name="settings_controls_new_session_summary">Začne novo sejo.</string>
+    <string name="settings_controls_open_session_summary">Odpre nazadnje ogledano sejo.</string>
+    <string name="settings_controls_start_call_summary">Začne klic v nazadnje ogledani seji.</string>
+    <string name="settings_controls_widgets_header">Pripomočki</string>
+    <string name="settings_controls_widgets_footer">Tapnite pripomoček, da ga dodate na začetni zaslon.</string>
+    <string name="settings_controls_shortcuts_header">Bližnjice</string>
+    <string name="settings_controls_app_shortcuts_title">Bližnjice aplikacije</string>
+    <string name="settings_controls_app_shortcuts_summary">Pridržite ikono OpenCode za novo sejo in nedavne seje.</string>
+    <string name="settings_controls_share_title">Deljenje</string>
+    <string name="settings_controls_share_summary">Delite iz aplikacij Fotografije, Chrome ali Datoteke, nato izberite OpenCode za pošiljanje v sejo.</string>
+    <string name="settings_controls_notification_settings">Nastavitve obvestil</string>
+    <string name="settings_controls_notifications_footer">Odpre obvestila za OpenCode v nastavitvah sistema Android.</string>
     <string name="settings_developer_title">Za razvijalce</string>
     <string name="settings_app_version">Različica %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Različica %1$s (%2$s) · %3$s</string>

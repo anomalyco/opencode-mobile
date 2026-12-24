@@ -260,6 +260,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Novetats</string>
+    <string name="settings_controls_title">Controls i dreceres</string>
+    <string name="settings_controls_add">Afegeix</string>
+    <string name="settings_controls_quick_settings_header">Configuració ràpida</string>
+    <string name="settings_controls_quick_settings_footer">Toca un mosaic per afegir-lo a la configuració ràpida.</string>
+    <string name="settings_controls_new_session_summary">Inicia una nova sessió.</string>
+    <string name="settings_controls_open_session_summary">Obre l\'última sessió que has vist.</string>
+    <string name="settings_controls_start_call_summary">Inicia una trucada a l\'última sessió que has vist.</string>
+    <string name="settings_controls_widgets_header">Widgets</string>
+    <string name="settings_controls_widgets_footer">Toca un widget per afegir-lo a la pantalla d\'inici.</string>
+    <string name="settings_controls_shortcuts_header">Dreceres</string>
+    <string name="settings_controls_app_shortcuts_title">Dreceres de l\'aplicació</string>
+    <string name="settings_controls_app_shortcuts_summary">Mantén premuda la icona d\'OpenCode per accedir a Nova sessió i a les sessions recents.</string>
+    <string name="settings_controls_share_title">Comparteix</string>
+    <string name="settings_controls_share_summary">Comparteix des de Fotos, Chrome o Fitxers i tria OpenCode per enviar-ho a una sessió.</string>
+    <string name="settings_controls_notification_settings">Configuració de notificacions</string>
+    <string name="settings_controls_notifications_footer">Obre les notificacions d\'OpenCode a la configuració d\'Android.</string>
     <string name="settings_developer_title">Desenvolupador</string>
     <string name="settings_app_version">Versió %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Versió %1$s (%2$s) · %3$s</string>

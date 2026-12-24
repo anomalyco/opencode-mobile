@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Hvat er nýtt</string>
+    <string name="settings_controls_title">Stýringar og snarvegir</string>
+    <string name="settings_controls_add">Legg afturat</string>
+    <string name="settings_controls_quick_settings_header">Snarinnstillingar</string>
+    <string name="settings_controls_quick_settings_footer">Trýst á eina flís fyri at leggja hana afturat snarinnstillingunum.</string>
+    <string name="settings_controls_new_session_summary">Byrjar eina nýggja setu.</string>
+    <string name="settings_controls_open_session_summary">Opnar setuna, sum tú sást seinast.</string>
+    <string name="settings_controls_start_call_summary">Byrjar eina samrøðu í setuni, sum tú sást seinast.</string>
+    <string name="settings_controls_widgets_header">Smáforrit</string>
+    <string name="settings_controls_widgets_footer">Trýst á eitt smáforrit fyri at leggja tað á heimaskíggjan.</string>
+    <string name="settings_controls_shortcuts_header">Snarvegir</string>
+    <string name="settings_controls_app_shortcuts_title">Forritssnarvegir</string>
+    <string name="settings_controls_app_shortcuts_summary">Trýst og halt á OpenCode-ímyndini fyri Nýggj setan og nýliga brúktar setur.</string>
+    <string name="settings_controls_share_title">Deil</string>
+    <string name="settings_controls_share_summary">Deil úr Myndir, Chrome ella Fílur, og vel síðani OpenCode fyri at senda tað til eina setu.</string>
+    <string name="settings_controls_notification_settings">Innstillingar fyri fráboðanir</string>
+    <string name="settings_controls_notifications_footer">Opnar fráboðanirnar hjá OpenCode í Android-innstillingunum.</string>
     <string name="settings_developer_title">Mennari</string>
     <string name="settings_app_version">Útgáva %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Útgáva %1$s (%2$s) · %3$s</string>

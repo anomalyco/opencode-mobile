@@ -252,6 +252,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">གསརཔ་ག་ཅི་ཡོད?</string>
+    <string name="settings_controls_title">ཚད་འཛིན་དང་མགྱོགས་ལམ་ཚུ།</string>
+    <string name="settings_controls_add">ཁ་སྐོང་འབད།</string>
+    <string name="settings_controls_quick_settings_header">མགྱོགས་མྱུར་སྒྲིག་སྟངས།</string>
+    <string name="settings_controls_quick_settings_footer">མགྱོགས་མྱུར་སྒྲིག་སྟངས་ནང་ཁ་སྐོང་འབད་ནི་ལུ་མགྱོགས་ཨེབ་ཅིག་ལུ་ཨེབ།</string>
+    <string name="settings_controls_new_session_summary">ལཱ་ཡུན་གསརཔ་ཅིག་འགོ་བཙུགསཔ་ཨིན།</string>
+    <string name="settings_controls_open_session_summary">ཁྱོད་ཀྱིས་མཇུག་བལྟ་ཡོད་པའི་ལཱ་ཡུན་ཁ་ཕྱེཝ་ཨིན།</string>
+    <string name="settings_controls_start_call_summary">ཁྱོད་ཀྱིས་མཇུག་བལྟ་ཡོད་པའི་ལཱ་ཡུན་ནང་བོད་བརྡ་ཅིག་འགོ་བཙུགསཔ་ཨིན།</string>
+    <string name="settings_controls_widgets_header">ཝི་ཇེཊ་ཚུ།</string>
+    <string name="settings_controls_widgets_footer">ཁྱོད་ཀྱི་ཁྱིམ་གྱི་གསལ་གཞི་ནང་ཁ་སྐོང་འབད་ནི་ལུ་ཝི་ཇེཊ་ཅིག་ལུ་ཨེབ།</string>
+    <string name="settings_controls_shortcuts_header">མགྱོགས་ལམ་ཚུ།</string>
+    <string name="settings_controls_app_shortcuts_title">གློག་རིམ་མགྱོགས་ལམ་ཚུ།</string>
+    <string name="settings_controls_app_shortcuts_summary">ལཱ་ཡུན་གསརཔ་དང་འཕྲལ་གྱི་ལཱ་ཡུན་ཚུའི་དོན་ལུ་ OpenCode ངོས་དཔར་ལུ་ཨེབ་སྟེ་བཞག</string>
+    <string name="settings_controls_share_title">བགོ་བཤའ་རྐྱབས།</string>
+    <string name="settings_controls_share_summary">པར་ཚུ། Chrome ཡང་ན་ ཡིག་སྣོད་ཚུ་ལས་བགོ་བཤའ་རྐྱབས་ཏེ་ ལཱ་ཡུན་ཅིག་ནང་གཏང་ནི་ལུ་ OpenCode གདམ་ཁ་རྐྱབས།</string>
+    <string name="settings_controls_notification_settings">བརྡ་བསྐུལ་སྒྲིག་སྟངས་ཚུ།</string>
+    <string name="settings_controls_notifications_footer">Android སྒྲིག་སྟངས་ནང་ OpenCode གི་བརྡ་བསྐུལ་ཚུ་ཁ་ཕྱེཝ་ཨིན།</string>
     <string name="settings_developer_title">བཟོ་མི།</string>
     <string name="settings_app_version">ཐོན་རིམ་ %1$s (%2$s)</string>
     <string name="settings_app_version_commit">ཐོན་རིམ་ %1$s (%2$s) · %3$s</string>

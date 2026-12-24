@@ -260,6 +260,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Шта је ново</string>
+    <string name="settings_controls_title">Контроле и пречице</string>
+    <string name="settings_controls_add">Додај</string>
+    <string name="settings_controls_quick_settings_header">Брза подешавања</string>
+    <string name="settings_controls_quick_settings_footer">Додирните плочицу да је додате у Брза подешавања.</string>
+    <string name="settings_controls_new_session_summary">Покреће нову сесију.</string>
+    <string name="settings_controls_open_session_summary">Отвара сесију коју сте последњу прегледали.</string>
+    <string name="settings_controls_start_call_summary">Покреће позив у сесији коју сте последњу прегледали.</string>
+    <string name="settings_controls_widgets_header">Виџети</string>
+    <string name="settings_controls_widgets_footer">Додирните виџет да га додате на почетни екран.</string>
+    <string name="settings_controls_shortcuts_header">Пречице</string>
+    <string name="settings_controls_app_shortcuts_title">Пречице апликације</string>
+    <string name="settings_controls_app_shortcuts_summary">Додирните и задржите икону OpenCode за Нову сесију и недавне сесије.</string>
+    <string name="settings_controls_share_title">Подели</string>
+    <string name="settings_controls_share_summary">Поделите из апликација Фотографије, Chrome или Датотеке, па изаберите OpenCode да то пошаљете у сесију.</string>
+    <string name="settings_controls_notification_settings">Подешавања обавештења</string>
+    <string name="settings_controls_notifications_footer">Отвара обавештења за OpenCode у Android подешавањима.</string>
     <string name="settings_developer_title">За програмере</string>
     <string name="settings_app_version">Верзија %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Верзија %1$s (%2$s) · %3$s</string>

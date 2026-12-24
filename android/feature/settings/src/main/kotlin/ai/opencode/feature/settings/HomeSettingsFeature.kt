@@ -98,10 +98,14 @@ class HomeSettingsFeature : Reducer<HomeSettingsFeature.State, HomeSettingsFeatu
         data class SessionListShowsOpenChanged(val on: Boolean) : Action
         data class SessionListGroupingChanged(val grouping: SessionListGrouping) : Action
         data class SessionListServerShownChanged(val serverID: String, val on: Boolean) : Action
+        /** Settings › Controls & Shortcuts: asks Android to add the tile or widget. */
+        data class AddTileTapped(val tile: ControlTile) : Action
+        data class AddWidgetTapped(val widget: HomeWidget) : Action
     }
 
     private val haptics by Dependency(HapticsClient)
     private val appLanguage by Dependency(AppLanguageClient)
+    private val controls by Dependency(ControlsAndShortcutsClient)
     private val serverVoice by Dependency(ServerVoiceClient)
     private val soundEffects by Dependency(SoundEffectsClient)
 
@@ -240,6 +244,14 @@ class HomeSettingsFeature : Reducer<HomeSettingsFeature.State, HomeSettingsFeatu
             is Action.SessionListServerShownChanged -> {
                 val hidden = shared(SharedKeys.sessionListHiddenServerIDs).value
                 setShared(SharedKeys.sessionListHiddenServerIDs, if (action.on) hidden - action.serverID else hidden + action.serverID)
+            }
+            is Action.AddTileTapped -> {
+                val client = controls
+                return Reduced(state, Effect.run { client.addTile(action.tile) })
+            }
+            is Action.AddWidgetTapped -> {
+                val client = controls
+                return Reduced(state, Effect.run { client.addWidget(action.widget) })
             }
         }
         return Reduced(state, Effect.none())

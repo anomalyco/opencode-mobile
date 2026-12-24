@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Чӣ нав аст</string>
+    <string name="settings_controls_title">Идоракунӣ ва миёнбурҳо</string>
+    <string name="settings_controls_add">Илова</string>
+    <string name="settings_controls_quick_settings_header">Танзимоти зуд</string>
+    <string name="settings_controls_quick_settings_footer">Барои ба Танзимоти зуд илова кардан тугмаро ламс кунед.</string>
+    <string name="settings_controls_new_session_summary">Сессияи навро оғоз мекунад.</string>
+    <string name="settings_controls_open_session_summary">Охирин сессияи дидаатонро мекушояд.</string>
+    <string name="settings_controls_start_call_summary">Дар охирин сессияи дидаатон зангро оғоз мекунад.</string>
+    <string name="settings_controls_widgets_header">Виҷетҳо</string>
+    <string name="settings_controls_widgets_footer">Барои ба экрани асосӣ илова кардан виҷетро ламс кунед.</string>
+    <string name="settings_controls_shortcuts_header">Миёнбурҳо</string>
+    <string name="settings_controls_app_shortcuts_title">Миёнбурҳои барнома</string>
+    <string name="settings_controls_app_shortcuts_summary">Барои «Сеанси нав» ва сессияҳои охирин нишонаи OpenCode-ро ламс карда нигоҳ доред.</string>
+    <string name="settings_controls_share_title">Мубодила</string>
+    <string name="settings_controls_share_summary">Аз Аксҳо, Chrome ё Файлҳо мубодила кунед, сипас OpenCode-ро интихоб кунед, то ба сессия фиристед.</string>
+    <string name="settings_controls_notification_settings">Танзимоти огоҳиҳо</string>
+    <string name="settings_controls_notifications_footer">Огоҳиҳои OpenCode-ро дар Танзимоти Android мекушояд.</string>
     <string name="settings_developer_title">Таҳиягар</string>
     <string name="settings_app_version">Нусхаи %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Нусхаи %1$s (%2$s) · %3$s</string>

@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">नया क्या है</string>
+    <string name="settings_controls_title">कंट्रोल और शॉर्टकट</string>
+    <string name="settings_controls_add">जोड़ें</string>
+    <string name="settings_controls_quick_settings_header">क्विक सेटिंग्स</string>
+    <string name="settings_controls_quick_settings_footer">क्विक सेटिंग्स में जोड़ने के लिए किसी टाइल पर टैप करें।</string>
+    <string name="settings_controls_new_session_summary">नया सेशन शुरू करता है।</string>
+    <string name="settings_controls_open_session_summary">पिछली बार देखा गया सेशन खोलता है।</string>
+    <string name="settings_controls_start_call_summary">पिछली बार देखे गए सेशन में कॉल शुरू करता है।</string>
+    <string name="settings_controls_widgets_header">विजेट</string>
+    <string name="settings_controls_widgets_footer">अपनी होम स्क्रीन पर जोड़ने के लिए किसी विजेट पर टैप करें।</string>
+    <string name="settings_controls_shortcuts_header">शॉर्टकट</string>
+    <string name="settings_controls_app_shortcuts_title">ऐप शॉर्टकट</string>
+    <string name="settings_controls_app_shortcuts_summary">नया सेशन और हाल के सेशन के लिए OpenCode आइकन दबाकर रखें।</string>
+    <string name="settings_controls_share_title">शेयर करें</string>
+    <string name="settings_controls_share_summary">फ़ोटो, Chrome या फ़ाइलें से शेयर करें, फिर किसी सेशन में भेजने के लिए OpenCode चुनें।</string>
+    <string name="settings_controls_notification_settings">सूचना सेटिंग्स</string>
+    <string name="settings_controls_notifications_footer">Android सेटिंग्स में OpenCode की सूचनाएँ खोलता है।</string>
     <string name="settings_developer_title">डेवलपर</string>
     <string name="settings_app_version">संस्करण %1$s (%2$s)</string>
     <string name="settings_app_version_commit">संस्करण %1$s (%2$s) · %3$s</string>

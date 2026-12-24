@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Nyheter</string>
+    <string name="settings_controls_title">Kontroller och genvägar</string>
+    <string name="settings_controls_add">Lägg till</string>
+    <string name="settings_controls_quick_settings_header">Snabbinställningar</string>
+    <string name="settings_controls_quick_settings_footer">Tryck på en ruta för att lägga till den i Snabbinställningar.</string>
+    <string name="settings_controls_new_session_summary">Startar en ny session.</string>
+    <string name="settings_controls_open_session_summary">Öppnar sessionen du senast visade.</string>
+    <string name="settings_controls_start_call_summary">Startar ett samtal i sessionen du senast visade.</string>
+    <string name="settings_controls_widgets_header">Widgetar</string>
+    <string name="settings_controls_widgets_footer">Tryck på en widget för att lägga till den på startskärmen.</string>
+    <string name="settings_controls_shortcuts_header">Genvägar</string>
+    <string name="settings_controls_app_shortcuts_title">Appgenvägar</string>
+    <string name="settings_controls_app_shortcuts_summary">Tryck länge på OpenCode-ikonen för Ny session och senaste sessioner.</string>
+    <string name="settings_controls_share_title">Dela</string>
+    <string name="settings_controls_share_summary">Dela från Foton, Chrome eller Filer och välj sedan OpenCode för att skicka det till en session.</string>
+    <string name="settings_controls_notification_settings">Aviseringsinställningar</string>
+    <string name="settings_controls_notifications_footer">Öppnar OpenCodes aviseringar i Androids inställningar.</string>
     <string name="settings_developer_title">Utvecklare</string>
     <string name="settings_app_version">Version %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Version %1$s (%2$s) · %3$s</string>

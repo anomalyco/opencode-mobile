@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Шинэ зүйлс</string>
+    <string name="settings_controls_title">Удирдлага ба товчлол</string>
+    <string name="settings_controls_add">Нэмэх</string>
+    <string name="settings_controls_quick_settings_header">Шуурхай тохиргоо</string>
+    <string name="settings_controls_quick_settings_footer">Хавтанцар дээр товшиж Шуурхай тохиргоонд нэмнэ үү.</string>
+    <string name="settings_controls_new_session_summary">Шинэ сесс эхлүүлнэ.</string>
+    <string name="settings_controls_open_session_summary">Сүүлд харсан сессийг нээнэ.</string>
+    <string name="settings_controls_start_call_summary">Сүүлд харсан сессэд дуудлага эхлүүлнэ.</string>
+    <string name="settings_controls_widgets_header">Виджетүүд</string>
+    <string name="settings_controls_widgets_footer">Виджет дээр товшиж нүүр дэлгэцдээ нэмнэ үү.</string>
+    <string name="settings_controls_shortcuts_header">Товчлолууд</string>
+    <string name="settings_controls_app_shortcuts_title">Аппын товчлолууд</string>
+    <string name="settings_controls_app_shortcuts_summary">OpenCode дүрс дээр удаан дарж Шинэ сесс болон сүүлийн сессүүдийг нээнэ үү.</string>
+    <string name="settings_controls_share_title">Хуваалцах</string>
+    <string name="settings_controls_share_summary">Зургууд, Chrome эсвэл Файлуудаас хуваалцаад, OpenCode-ыг сонгож сесс рүү илгээнэ үү.</string>
+    <string name="settings_controls_notification_settings">Мэдэгдлийн тохиргоо</string>
+    <string name="settings_controls_notifications_footer">Android-ын тохиргоон дахь OpenCode-ын мэдэгдлийг нээнэ.</string>
     <string name="settings_developer_title">Хөгжүүлэгч</string>
     <string name="settings_app_version">Хувилбар %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Хувилбар %1$s (%2$s) · %3$s</string>

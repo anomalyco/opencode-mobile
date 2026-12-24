@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">რა არის ახალი</string>
+    <string name="settings_controls_title">მართვა და მალსახმობები</string>
+    <string name="settings_controls_add">დამატება</string>
+    <string name="settings_controls_quick_settings_header">სწრაფი პარამეტრები</string>
+    <string name="settings_controls_quick_settings_footer">შეეხეთ ფილას სწრაფ პარამეტრებში დასამატებლად.</string>
+    <string name="settings_controls_new_session_summary">იწყებს ახალ სესიას.</string>
+    <string name="settings_controls_open_session_summary">ხსნის ბოლოს ნანახ სესიას.</string>
+    <string name="settings_controls_start_call_summary">იწყებს ზარს ბოლოს ნანახ სესიაში.</string>
+    <string name="settings_controls_widgets_header">ვიჯეტები</string>
+    <string name="settings_controls_widgets_footer">შეეხეთ ვიჯეტს მთავარ ეკრანზე დასამატებლად.</string>
+    <string name="settings_controls_shortcuts_header">მალსახმობები</string>
+    <string name="settings_controls_app_shortcuts_title">აპის მალსახმობები</string>
+    <string name="settings_controls_app_shortcuts_summary">შეეხეთ და გეჭიროთ OpenCode-ის ხატულა ახალი სესიისა და ბოლო სესიებისთვის.</string>
+    <string name="settings_controls_share_title">გაზიარება</string>
+    <string name="settings_controls_share_summary">გააზიარეთ ფოტოებიდან, Chrome-დან ან ფაილებიდან, შემდეგ კი აირჩიეთ OpenCode სესიაში გასაგზავნად.</string>
+    <string name="settings_controls_notification_settings">შეტყობინებების პარამეტრები</string>
+    <string name="settings_controls_notifications_footer">ხსნის OpenCode-ის შეტყობინებებს Android-ის პარამეტრებში.</string>
     <string name="settings_developer_title">დეველოპერი</string>
     <string name="settings_app_version">ვერსია %1$s (%2$s)</string>
     <string name="settings_app_version_commit">ვერსია %1$s (%2$s) · %3$s</string>

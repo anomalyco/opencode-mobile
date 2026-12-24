@@ -256,6 +256,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">Hvað er nýtt</string>
+    <string name="settings_controls_title">Stýringar og flýtileiðir</string>
+    <string name="settings_controls_add">Bæta við</string>
+    <string name="settings_controls_quick_settings_header">Flýtistillingar</string>
+    <string name="settings_controls_quick_settings_footer">Pikkaðu á flýtihnapp til að bæta honum við flýtistillingar.</string>
+    <string name="settings_controls_new_session_summary">Hefur nýja setu.</string>
+    <string name="settings_controls_open_session_summary">Opnar setuna sem þú skoðaðir síðast.</string>
+    <string name="settings_controls_start_call_summary">Hefur símtal í setunni sem þú skoðaðir síðast.</string>
+    <string name="settings_controls_widgets_header">Græjur</string>
+    <string name="settings_controls_widgets_footer">Pikkaðu á græju til að bæta henni við heimaskjáinn.</string>
+    <string name="settings_controls_shortcuts_header">Flýtileiðir</string>
+    <string name="settings_controls_app_shortcuts_title">Flýtileiðir forrits</string>
+    <string name="settings_controls_app_shortcuts_summary">Snertu og haltu inni OpenCode-tákninu til að opna Nýja setu og nýlegar setur.</string>
+    <string name="settings_controls_share_title">Deila</string>
+    <string name="settings_controls_share_summary">Deildu úr Ljósmyndum, Chrome eða Skrám og veldu síðan OpenCode til að senda það í setu.</string>
+    <string name="settings_controls_notification_settings">Tilkynningastillingar</string>
+    <string name="settings_controls_notifications_footer">Opnar tilkynningar OpenCode í stillingum Android.</string>
     <string name="settings_developer_title">Þróun</string>
     <string name="settings_app_version">Útgáfa %1$s (%2$s)</string>
     <string name="settings_app_version_commit">Útgáfa %1$s (%2$s) · %3$s</string>
