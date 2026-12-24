@@ -173,6 +173,7 @@
     <string name="system_share_new_session_in_project_description">在 %1$s 中新建会话</string>
     <string name="system_share_choose_project_description">选择所属项目</string>
     <string name="system_share_message_placeholder">消息</string>
+    <string name="system_share_dictation_failed">暂时无法开始听写</string>
     <string name="system_share_sent_to">已发送至 %1$s</string>
     <string name="system_share_sending_description">正在发送</string>
     <string name="system_share_sent_description">已发送</string>

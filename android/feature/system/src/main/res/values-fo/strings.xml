@@ -186,6 +186,7 @@
     <string name="system_share_new_session_in_project_description">Nýggj setan í %1$s</string>
     <string name="system_share_choose_project_description">Vel verkætlan til setuna</string>
     <string name="system_share_message_placeholder">Boð</string>
+    <string name="system_share_dictation_failed">Kundi ikki byrja taluinnslátt beint nú</string>
     <string name="system_share_sent_to">Sent til %1$s</string>
     <string name="system_share_sending_description">Sendir</string>
     <string name="system_share_sent_description">Sent</string>

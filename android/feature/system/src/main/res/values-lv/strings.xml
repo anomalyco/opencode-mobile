@@ -199,6 +199,7 @@
     <string name="system_share_new_session_in_project_description">Jauna sesija projektā %1$s</string>
     <string name="system_share_choose_project_description">Izvēlies sesijas projektu</string>
     <string name="system_share_message_placeholder">Ziņa</string>
+    <string name="system_share_dictation_failed">Pašlaik neizdevās sākt diktēšanu</string>
     <string name="system_share_sent_to">Nosūtīts sesijai %1$s</string>
     <string name="system_share_sending_description">Notiek sūtīšana</string>
     <string name="system_share_sent_description">Nosūtīts</string>

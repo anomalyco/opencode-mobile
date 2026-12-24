@@ -186,6 +186,7 @@
     <string name="system_share_new_session_in_project_description">Ný seta í %1$s</string>
     <string name="system_share_choose_project_description">Veldu verkefni fyrir setuna</string>
     <string name="system_share_message_placeholder">Skilaboð</string>
+    <string name="system_share_dictation_failed">Ekki tókst að hefja raddinnslátt núna</string>
     <string name="system_share_sent_to">Sent í %1$s</string>
     <string name="system_share_sending_description">Sendir</string>
     <string name="system_share_sent_description">Sent</string>

@@ -186,6 +186,7 @@
     <string name="system_share_new_session_in_project_description">Ny session i %1$s</string>
     <string name="system_share_choose_project_description">Välj projekt för sessionen</string>
     <string name="system_share_message_placeholder">Meddelande</string>
+    <string name="system_share_dictation_failed">Kunde inte starta diktering just nu</string>
     <string name="system_share_sent_to">Skickat till %1$s</string>
     <string name="system_share_sending_description">Skickar</string>
     <string name="system_share_sent_description">Skickat</string>

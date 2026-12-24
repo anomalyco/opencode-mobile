@@ -186,6 +186,7 @@
     <string name="system_share_new_session_in_project_description">Нова сесија во %1$s</string>
     <string name="system_share_choose_project_description">Изберете проект за неа</string>
     <string name="system_share_message_placeholder">Порака</string>
+    <string name="system_share_dictation_failed">Диктирањето не може да започне во моментов</string>
     <string name="system_share_sent_to">Испратено до %1$s</string>
     <string name="system_share_sending_description">Се испраќа</string>
     <string name="system_share_sent_description">Испратено</string>

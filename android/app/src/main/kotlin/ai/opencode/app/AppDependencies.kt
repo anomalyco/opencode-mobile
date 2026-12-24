@@ -7,6 +7,10 @@ import ai.opencode.core.diagnostics.DiagnosticsRecorder
 import ai.opencode.core.diagnostics.LabMarks
 import ai.opencode.core.tuning.DeveloperMode
 import ai.opencode.feature.composer.PendingPrompt
+import ai.opencode.feature.session.ShareDictationDock
+import ai.opencode.feature.session.composerShareDictationClient
+import ai.opencode.feature.system.share.ShareDictationClient
+import ai.opencode.feature.system.share.ShareDictationViews
 import ai.opencode.feature.composer.PromptOutbox
 import ai.opencode.feature.composer.ComposerFileAttachment
 import ai.opencode.feature.voice.ShutterSystemSound
@@ -41,6 +45,9 @@ internal object AppDependencies {
     fun install(application: Application) {
         val registry = VoiceScreenActivityRegistry()
         DependencyValues.installRoot {
+            // The share sheet dictates with the composer's engine, mic and bar.
+            this[ShareDictationClient] = composerShareDictationClient()
+            this[ShareDictationViews] = ShareDictationDock
             // Sound Effects borrow the idle audio session through voice's owner: none plays while a
             // call, dictation or media holds it.
             this[AudioSessionIdleState] = object : AudioSessionIdleState {

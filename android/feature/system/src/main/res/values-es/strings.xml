@@ -199,6 +199,7 @@
     <string name="system_share_new_session_in_project_description">Nueva sesión en %1$s</string>
     <string name="system_share_choose_project_description">Elegir su proyecto</string>
     <string name="system_share_message_placeholder">Mensaje</string>
+    <string name="system_share_dictation_failed">No se pudo iniciar el dictado ahora mismo</string>
     <string name="system_share_sent_to">Enviado a %1$s</string>
     <string name="system_share_sending_description">Enviando</string>
     <string name="system_share_sent_description">Enviado</string>

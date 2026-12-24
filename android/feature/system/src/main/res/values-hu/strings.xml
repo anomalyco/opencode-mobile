@@ -186,6 +186,7 @@
     <string name="system_share_new_session_in_project_description">Új munkamenet a projektben: %1$s</string>
     <string name="system_share_choose_project_description">Válassza ki a projektjét</string>
     <string name="system_share_message_placeholder">Üzenet</string>
+    <string name="system_share_dictation_failed">Most nem sikerült elindítani a diktálást</string>
     <string name="system_share_sent_to">Elküldve: %1$s</string>
     <string name="system_share_sending_description">Küldés</string>
     <string name="system_share_sent_description">Elküldve</string>

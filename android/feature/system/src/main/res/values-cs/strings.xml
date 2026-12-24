@@ -212,6 +212,7 @@
     <string name="system_share_new_session_in_project_description">Nová relace v projektu %1$s</string>
     <string name="system_share_choose_project_description">Vyberte projekt pro relaci</string>
     <string name="system_share_message_placeholder">Zpráva</string>
+    <string name="system_share_dictation_failed">Nepodařilo se teď spustit diktování</string>
     <string name="system_share_sent_to">Odesláno do relace %1$s</string>
     <string name="system_share_sending_description">Odesílání</string>
     <string name="system_share_sent_description">Odesláno</string>

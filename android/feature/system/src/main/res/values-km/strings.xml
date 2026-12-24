@@ -173,6 +173,7 @@
     <string name="system_share_new_session_in_project_description">សម័យថ្មីក្នុង %1$s</string>
     <string name="system_share_choose_project_description">ជ្រើសរើសគម្រោងរបស់វា</string>
     <string name="system_share_message_placeholder">សារ</string>
+    <string name="system_share_dictation_failed">មិនអាចចាប់ផ្ដើមការបញ្ចូលដោយសំឡេងឥឡូវនេះបានទេ</string>
     <string name="system_share_sent_to">បានផ្ញើទៅ %1$s</string>
     <string name="system_share_sending_description">កំពុងផ្ញើ</string>
     <string name="system_share_sent_description">បានផ្ញើ</string>

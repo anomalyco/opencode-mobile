@@ -173,6 +173,7 @@
     <string name="system_share_new_session_in_project_description">เซสชันใหม่ใน %1$s</string>
     <string name="system_share_choose_project_description">เลือกโปรเจกต์ของเซสชัน</string>
     <string name="system_share_message_placeholder">ข้อความ</string>
+    <string name="system_share_dictation_failed">เริ่มพิมพ์ด้วยเสียงตอนนี้ไม่ได้</string>
     <string name="system_share_sent_to">ส่งไปยัง %1$s แล้ว</string>
     <string name="system_share_sending_description">กำลังส่ง</string>
     <string name="system_share_sent_description">ส่งแล้ว</string>

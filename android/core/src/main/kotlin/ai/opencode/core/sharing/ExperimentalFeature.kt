@@ -46,6 +46,7 @@ enum class ExperimentalFeature(
         // Approves what an agent asks to do without showing it.
         joinsAll = false,
     ),
+    shareSheetDictation("share-sheet-dictation", R.string.core_experiment_share_sheet_dictation_title, ExperimentalGroup.composer, "mic"),
 
     // Calls
     backgroundCallIntent(

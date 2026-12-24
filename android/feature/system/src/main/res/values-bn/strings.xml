@@ -186,6 +186,7 @@
     <string name="system_share_new_session_in_project_description">%1$s-এ নতুন সেশন</string>
     <string name="system_share_choose_project_description">এর প্রকল্প বেছে নিন</string>
     <string name="system_share_message_placeholder">বার্তা</string>
+    <string name="system_share_dictation_failed">এই মুহূর্তে শ্রুতিলিখন শুরু করা যায়নি</string>
     <string name="system_share_sent_to">%1$s-এ পাঠানো হয়েছে</string>
     <string name="system_share_sending_description">পাঠানো হচ্ছে</string>
     <string name="system_share_sent_description">পাঠানো হয়েছে</string>
