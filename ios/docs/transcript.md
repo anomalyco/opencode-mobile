@@ -689,14 +689,15 @@ change must keep, and the tests that pin them.
   (at once under Reduce Motion, where the height lands at once too).
   The motion audit flags either as `mask-jump` (`MotionAuditTests/testALongReplyStreamsAtTheBottom`);
   `-lab-motion-trace` notes each mask drop's reason and each growth that lands at once
-  (`land` with `unsettled`, `above`, `still`, `cut`, `run` or `revised-above`).
+  (`land` with `unsettled`, `above`, `still`, `cut`, `run`, `behind` or `revised-above`).
 - A browsing reader's row revised on screen below the reading row (new Markdown, code
   or a tool's state in a snapshot) grows on the same `RowGrowth` while the reading row
   holds (`browsingRevisedRows`); revised rows above it land under the apply's anchor,
   and rows off screen just lay out (`aBrowsingReadersRevisedRowGrowsWhileTheReadingRowHolds`).
 - Otherwise take the new height at once for: a disclosure, a browsing reader, Jump to latest, a
   new width, a catch-up (more than four rows, a row taller than the screen, or more
-  than a screen of growth), the keyboard, and Reduce Motion.
+  than a screen of growth, also when a fast reply adds it up while its row still grows:
+  `TranscriptGrowthLandingTests`), the keyboard, and Reduce Motion.
 - UIKit's own offset corrections during updates are undone for a following reader, and
   the viewport lays out at the held offset before checking whether the end shrank so
   prepends above a self-sizing tail never clamp onto 44 pt estimates. While browsing or

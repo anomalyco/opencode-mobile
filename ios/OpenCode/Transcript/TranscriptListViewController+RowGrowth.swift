@@ -109,6 +109,17 @@ extension TranscriptListViewController {
         if case let .message(stableID) = item { imageRowGrowth[stableID]?.beginGrowth() }
         return growth.height
       }
+      // More than a screen behind, what has arrived is a catch-up too: it
+      // lands. At the glide's speed a fast reply would go on opening long
+      // after its end, laid out again on every frame.
+      if measured - growth.height > collectionView.bounds.height {
+        traceLanding(item, from: growth.height, to: measured, frame: frame, "behind")
+        visit.growths[item] = nil
+        visit.growthEdges[item] = nil
+        visit.settledHeights[item] = measured
+        if case let .message(stableID) = item { imageRowGrowth[stableID]?.settle() }
+        return measured
+      }
       if abs(measured - growth.target) > 0.25 {
         growth.retarget(measured)
         visit.growths[item] = growth
