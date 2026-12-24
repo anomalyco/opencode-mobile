@@ -310,6 +310,11 @@ and its delta accumulators, so reconnect cannot join a pre-gap read or replay
 old deltas over the authoritative snapshot. Rendered SSE-only rows stay protected
 until REST echoes them or the run settles.
 
+`EventBatcher` delivers a delta that follows a pause at once and otherwise sends at most
+one batch per 75 ms (`flushSpacing`). The server already spaces a part's deltas by 100 ms,
+so an ordinary reply never waits. What only precedes content (a step or part starting,
+reasoning ending) waits for it, and a batch dropped whole under pressure starts no spacing.
+
 The batcher keeps the stream's work to what the app shows: it projects text to
 Markdown only for sessions on screen, bounds live tool output, input and metadata as
 REST windows do (`OpenCodeToolBounds`, 20,000 characters per string, 100 items per
