@@ -96,6 +96,8 @@ internal inline fun <reified T> encodedBody(value: T, name: String = "request"):
 internal fun <T> decoded(data: ByteArray, name: String = "server response", decode: (JsonElement) -> T): T =
     try { decode(WireJson.parseToJsonElement(data.decodeToString())) } catch (_: Exception) {
         throw OpenCodeClientError("The $name does not match the current OpenCode V2 contract.")
+    } catch (_: OutOfMemoryError) {
+        throw OpenCodeClientError(localized(R.string.server_error_response_too_large))
     }
 
 internal fun <T> decoded(data: ByteArray, serializer: KSerializer<T>, name: String = "server response"): T =
