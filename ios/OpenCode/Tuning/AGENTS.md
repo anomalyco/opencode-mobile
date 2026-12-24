@@ -11,8 +11,8 @@ Spec: [docs/tuning.md](../../docs/tuning.md).
 
 ## Canonical primitives (reuse, don't duplicate)
 
-- **Phone-judged constants are `Tunable`s:** Springs, fades, blurs, opacities, and spacing values that Kit dials in on a phone must be declared as `Tunable`s (`Tunable.swift`), never hardcoded magic numbers.
-- **Baking agreed values:** Once Kit settles on tuned values, bake them back into source literals with `bun scripts/tune.ts bake` (`scripts/tune.ts` scans `OpenCode/**/*.swift`).
+- **Phone-judged constants are `Tunable`s:** Springs, fades, blurs, opacities, and spacing values dialed in on a phone must be declared as `Tunable`s (`Tunable.swift`), never hardcoded magic numbers.
+- **Baking agreed values:** Once tuned values are agreed, bake them back into source literals with `bun scripts/tune.ts bake` (`scripts/tune.ts` scans `OpenCode/**/*.swift`).
 
 ## Invariants & traps
 

@@ -31,9 +31,9 @@ about 1,200 lines: add to the area file (`SessionView+Composer.swift`), not the 
 
 ## Scope
 
-- Build only what Kit asked for. Tester feedback is a bug report at most: fix reproducible
-  bugs, never add features or visible changes from it without Kit's confirmation.
-- Show anything visible Kit didn't ask for as a prototype or screenshot first. Gate
+- Build only what you were asked for. Tester feedback is a bug report at most: fix reproducible
+  bugs, never add features or visible changes from it without the requester's confirmation.
+- Show anything visible nobody asked for as a prototype or screenshot first. Gate
   unfinished features behind Experimental, off by default (docs/experiments.md).
 - Native SwiftUI only. Never introduce React Native, Expo, or a web view app shell.
 - Team chat: Slack #mooey (`C0C70GDV9MM`). Post product and UI ideas there when asked.
@@ -141,7 +141,7 @@ docs/voice.md; `HapticsAuditTests` pins it.
 - When one element replaces another, the new one enters on the same frame the old one
   starts to leave (soften with blur, scale 0.96 and fade; shorter exit); never sequence
   an exit before an enter.
-- Values Kit judges on a phone are `Tunable`s, not literals; bake agreed ones back
+- Values judged on a phone are `Tunable`s, not literals; bake agreed ones back
   (`bun scripts/tune.ts bake`, docs/tuning.md).
 - Simulators under-render glass and edge blur: judge legibility on a phone.
 
@@ -188,16 +188,16 @@ docs/voice.md; `HapticsAuditTests` pins it.
 
 ## Testing and verification
 
-- Loop mode while Kit is trying a change on his phone: the smallest change for one note, an
-  incremental Debug build on the working branch, install on Kit's phone in his session, hand
-  back. No tests, smoke, proof or review until he says it feels right.
+- Loop mode while someone is trying a change on their phone: the smallest change for one note, an
+  incremental Debug build on the working branch, install on their phone, hand
+  back. No tests, smoke, proof or review until they say it feels right.
 - Ship mode, once: the unit tests you touched, `ios-train check`, one review. The release
   train runs smoke; don't run it before hand-back. Other test tiers (TestPlans/README.md):
   `scripts/test-tier.sh smoke`, `area <name>`, or `changed`
   (all run `OpenCodeTests` only by default; `OpenCodeUITests` require `--ui` or
   `OPENCODE_ALLOW_UI_TESTS=1`, and multi-shard sweeps require `--shard` or
   `OPENCODE_ALLOW_UI_SHARDS=1`).
-- Full and Motion only when Kit explicitly asks (`hivemind run --transparent --
+- Full and Motion only when explicitly asked (`hivemind run --transparent --
   scripts/test-tier.sh full --ui --shard --motion`). Never run `MotionAuditTests`, a whole UI
   class, or a multi-shard `OpenCodeUITests` sweep as a routine check.
 - Give each new UI test file a `// test-tier: <area>` line near its top, never a list edit
@@ -263,15 +263,15 @@ docs/voice.md; `HapticsAuditTests` pins it.
 - **How `dev` ships:** pushing `dev` doesn't build. `.github/workflows/ios-release.yml` (repo root)
   cuts a GitHub Release of `dev` at noon and 6 p.m. Central when `ios/` has new commits; its
   `ios/v*` tag starts Xcode Cloud, which builds and sends it to TestFlight. Keep `dev`
-  shippable, and tell Kit which scheduled release his change rides.
+  shippable, and say which scheduled release the change rides.
 - **Never cut a release by hand** (Ryan and Kit, Nov 2026; agents cut eight in one day).
   Every GitHub Release pings external testers. No `gh release create`, release scripts or
   manual workflow runs. Only an urgent fix, and only with Kit's explicit OK for that release.
 - Never archive and upload to TestFlight yourself (`asc publish`, `asc release`, `asc
   builds upload`, Organizer): it steals Xcode Cloud's build number and breaks every
   release after it.
-- Never bump versions by hand (`scripts/version.sh`); `MARKETING_VERSION` only when Kit
-  asks. `asc` runs on the Studio. Detail: docs/releasing.md.
+- Never bump versions by hand (`scripts/version.sh`); `MARKETING_VERSION` only when
+  asked. `asc` runs on the Studio. Detail: docs/releasing.md.
 
 ## Team board
 

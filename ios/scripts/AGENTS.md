@@ -31,5 +31,5 @@ Specs: [TestPlans/README.md](../TestPlans/README.md), [scripts/SESSION_LAB.md](S
 
 ## Invariants & traps
 
-- Stop any lab server (`session-lab.py`, `live-lab.ts`, `tune-server.ts`) you started before ending your turn unless Kit asked to keep it running.
+- Stop any lab server (`session-lab.py`, `live-lab.ts`, `tune-server.ts`) you started before ending your turn unless asked to keep it running.
 - Python scripts in `scripts/` have unit tests (`test_session_lab.py`, `test_find_jumps.py`) and `tune-server.ts` has `tune-server.test.ts`.

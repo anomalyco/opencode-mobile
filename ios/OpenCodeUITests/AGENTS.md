@@ -13,7 +13,7 @@ Specs: [TestPlans/README.md](../TestPlans/README.md), [OpenCodeUITests/README.md
 - **Every UI test must have a tier:** a new file starts with `// test-tier: <area|perf|motion|lab>` (or is listed in `TestPlans/tiers.json`, which wins). After adding, renaming, or removing a `func test...()`, run `python3 scripts/test-plans.py` followed by `python3 scripts/test-plans.py --check`.
 - **Never run `MotionAuditTests`, a whole UI class, or the entire UI target as a routine check:**
   - Before hand-back: `~/bin/mac-sim-lease -- scripts/test-tier.sh smoke`, then `area <name>` or `changed` (add `--ui` when opting in to the area UI plan).
-  - `full` and `motion` run only when `scripts/test-tier.sh areas` prints them at ship time, nightly, or when Kit asks.
+  - `full` and `motion` run only when `scripts/test-tier.sh areas` prints them at ship time, nightly, or when asked.
 - **Before/after visual proof:** Visible UI changes need 1–2 dark stills (lab-compare framing is fine). Motion changes use `scripts/lab-compare.sh` with `markSyncPoint()` in `LabCompare.swift` so before and after recordings align frame-accurately.
 
 ## Verification
