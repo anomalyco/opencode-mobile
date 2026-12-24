@@ -189,7 +189,7 @@
     <string name="composer_dictation_microphone_denied">Dostęp do mikrofonu dla OpenCode jest wyłączony. Włącz go w ustawieniach.</string>
     <string name="composer_dictation_locale_unsupported">Dyktowanie nie jest jeszcze dostępne w twoim języku.</string>
     <string name="composer_dictation_audio_unavailable">Nie udało się rozpocząć sesji audio do dyktowania.</string>
-    <string name="composer_dictation_recognizer_failed">Nie udało się zapisać dyktowanego tekstu (błąd %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">Nie udało się zapisać dyktowanego tekstu</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Przesyłanie, %1$s</string>

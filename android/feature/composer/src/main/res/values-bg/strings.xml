@@ -183,7 +183,7 @@
     <string name="composer_dictation_microphone_denied">Достъпът до микрофона е изключен за OpenCode. Активирайте го в настройките.</string>
     <string name="composer_dictation_locale_unsupported">Диктуването все още не е налично за вашия език.</string>
     <string name="composer_dictation_audio_unavailable">Неуспешно стартиране на аудиосесия за диктуване.</string>
-    <string name="composer_dictation_recognizer_failed">Неуспешно разпознаване на диктувания текст (грешка %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">Неуспешно разпознаване на диктувания текст</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Качване, %1$s</string>

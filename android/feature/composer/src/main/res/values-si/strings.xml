@@ -183,7 +183,7 @@
     <string name="composer_dictation_microphone_denied">OpenCode සඳහා මයික්‍රෆෝන ප්‍රවේශය අක්‍රියයි. සැකසීම් තුළ එය සක්‍රිය කරන්න.</string>
     <string name="composer_dictation_locale_unsupported">ඔබේ භාෂාව සඳහා හඬින් ලිවීම තවම ලබාගත නොහැකියි.</string>
     <string name="composer_dictation_audio_unavailable">හඬින් ලිවීම සඳහා ශ්රව්ය සැසියක් ආරම්භ කිරීමට නොහැකි විය.</string>
-    <string name="composer_dictation_recognizer_failed">කී දේ පෙළට හැරවීමට නොහැකි විය (දෝෂය %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">කී දේ පෙළට හැරවීමට නොහැකි විය</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">උඩුගත කරමින්, %1$s</string>

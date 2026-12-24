@@ -183,7 +183,7 @@
     <string name="composer_dictation_microphone_denied">Microphone access is off for OpenCode. Enable it in Settings.</string>
     <string name="composer_dictation_locale_unsupported">Dictation isn’t available for your language yet.</string>
     <string name="composer_dictation_audio_unavailable">Dictation couldn’t start an audio session.</string>
-    <string name="composer_dictation_recognizer_failed">Couldn’t transcribe dictation (error %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">Couldn’t transcribe dictation</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Uploading, %1$s</string>

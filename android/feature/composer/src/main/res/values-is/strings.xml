@@ -183,7 +183,7 @@
     <string name="composer_dictation_microphone_denied">Slökkt er á aðgangi OpenCode að hljóðnema. Virkjaðu hann í stillingum.</string>
     <string name="composer_dictation_locale_unsupported">Talinnsláttur er ekki enn í boði á þínu tungumáli.</string>
     <string name="composer_dictation_audio_unavailable">Ekki tókst að hefja hljóðupptöku fyrir talinnslátt.</string>
-    <string name="composer_dictation_recognizer_failed">Ekki tókst að breyta tali í texta (villa %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">Ekki tókst að breyta tali í texta</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Hleður upp, %1$s</string>

@@ -183,7 +183,7 @@
     <string name="composer_dictation_microphone_denied">OpenCode-ийн микрофонд хандах эрх хаалттай байна. Тохиргооноос идэвхжүүлнэ үү.</string>
     <string name="composer_dictation_locale_unsupported">Таны хэлээр дуугаар бичих боломж хараахан алга.</string>
     <string name="composer_dictation_audio_unavailable">Дуугаар бичих аудио сессийг эхлүүлж чадсангүй.</string>
-    <string name="composer_dictation_recognizer_failed">Яриаг бичвэр болгож чадсангүй (алдаа %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">Яриаг бичвэр болгож чадсангүй</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Байршуулж байна, %1$s</string>

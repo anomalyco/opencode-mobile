@@ -3,10 +3,12 @@ package ai.opencode.feature.composer
 import ai.opencode.core.dependencies.Dependency
 import ai.opencode.core.haptics.Haptic
 import ai.opencode.core.haptics.HapticsClient
+import ai.opencode.core.log.AppLog
 import ai.opencode.core.store.Effect
 import ai.opencode.core.store.Reduced
 import ai.opencode.core.store.Reducer
 import ai.opencode.core.store.cancellable
+import ai.opencode.core.strings.localized
 import ai.opencode.server.model.OpenCodeDelivery
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -313,7 +315,15 @@ object DictationFeature : Reducer<DictationFeature.State, DictationFeature.Actio
         val next = state.copy(error = null, phase = Phase.Preparing, base = State.base(after = draft), press = press)
         val effect = Effect.run<Action>(
             onError = { error, send ->
-                val message = if (error is CancellationException) null else (error as? DictationError)?.errorDescription ?: error.message
+                val message = when (error) {
+                    is CancellationException -> null
+                    is DictationError -> error.errorDescription
+                    // Never the system's own text: it goes to the log.
+                    else -> {
+                        AppLog.voice.error("Dictation failed (${error::class.java.name})")
+                        localized(R.string.composer_dictation_recognizer_failed)
+                    }
+                }
                 send(Action.Stopped(errorMessage = message, recording = recording))
             },
         ) { send ->
