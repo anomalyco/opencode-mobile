@@ -198,6 +198,70 @@ struct EventStreamPressureTests {
     #expect(delivered == [start, .textDelta(messageID: "m", ordinal: 0, delta: "A", accumulatedText: "A"), end])
   }
 
+  private static func delta(_ text: String) -> OpenCodeLiveContentEvent {
+    .textDelta(messageID: "m", ordinal: 0, delta: text)
+  }
+
+  /// The server already spaces a part's deltas by 100 ms: waiting for more
+  /// after each one only delays it.
+  @Test func deltasSpacedByTheServerAreDeliveredAtOnce() async throws {
+    let clock = TestClock()
+    let pair = AsyncThrowingStream<OpenCodeServerEvent, any Error>.makeStream()
+    let batcher = EventBatcher(continuation: pair.continuation, markdown: .testValue, clock: clock)
+    var stream = pair.stream.makeAsyncIterator()
+    for word in ["One", " two", " three"] {
+      let event = OpenCodeServerEvent.contentBatch(sessionID: "s", events: [Self.delta(word)])
+      await batcher.receive(event)
+      // The clock hasn't moved: nothing waits on it.
+      #expect(try await stream.next() == event)
+      await clock.advance(by: .milliseconds(100))
+    }
+  }
+
+  /// Faster than that, one batch per `flushSpacing` carries what came meanwhile.
+  @Test func aBurstIsDeliveredOncePerSpacing() async throws {
+    let clock = TestClock()
+    let pair = AsyncThrowingStream<OpenCodeServerEvent, any Error>.makeStream()
+    let batcher = EventBatcher(continuation: pair.continuation, markdown: .testValue, clock: clock)
+    // A delta every 5 ms for 300 ms.
+    for _ in 0..<60 {
+      await batcher.receive(.contentBatch(sessionID: "s", events: [Self.delta("a")]))
+      await clock.advance(by: .milliseconds(5))
+    }
+    await batcher.flush()
+    pair.continuation.finish()
+    var texts: [String] = []
+    for try await event in pair.stream {
+      guard case let .contentBatch(_, events) = event, case let .textDelta(_, _, text, _)? = events.first else { continue }
+      #expect(events.count == 1, "Deltas of one part coalesce")
+      texts.append(text)
+    }
+    #expect(texts.first == "a", "The first is not held back")
+    #expect(texts.joined() == String(repeating: "a", count: 60))
+    // One at 0 ms, then at 75, 150, 225 and 300.
+    #expect(texts.count == 5)
+  }
+
+  /// The server announces a part right before its first words. Sent off alone,
+  /// the announcement would leave the words waiting for the next batch.
+  @Test func aPartsStartWaitsForItsFirstWords() async throws {
+    let clock = TestClock()
+    let pair = AsyncThrowingStream<OpenCodeServerEvent, any Error>.makeStream()
+    let batcher = EventBatcher(continuation: pair.continuation, markdown: .testValue, clock: clock)
+    var stream = pair.stream.makeAsyncIterator()
+    let start = OpenCodeLiveContentEvent.textStarted(messageID: "m", ordinal: 0)
+    await batcher.receive(.contentBatch(sessionID: "s", events: [start]))
+    await batcher.receive(.contentBatch(sessionID: "s", events: [Self.delta("One")]))
+    #expect(try await stream.next() == .contentBatch(sessionID: "s", events: [
+      start, .textDelta(messageID: "m", ordinal: 0, delta: "One", accumulatedText: "One"),
+    ]))
+    // With no words to follow it, it still goes after the spacing.
+    await clock.advance(by: .seconds(1))
+    let next = OpenCodeLiveContentEvent.reasoningStarted(messageID: "m", ordinal: 1)
+    await batcher.receive(.contentBatch(sessionID: "s", events: [next]))
+    await clock.advance(by: EventBatcher.flushSpacing)
+    #expect(try await stream.next() == .contentBatch(sessionID: "s", events: [next]))
+  }
   @Test func focusIsTheUnionOfEveryWindowsSessions() {
     let focus = EventStreamFocusClient.inMemory()
     let first = UUID(), second = UUID()
