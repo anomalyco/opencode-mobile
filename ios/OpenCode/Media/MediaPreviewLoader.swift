@@ -81,10 +81,15 @@ nonisolated final class MediaPriority: Sendable {
     var reading: [ObjectIdentifier: ContinuousClock.Instant] = [:]
     var replying: Set<ObjectIdentifier> = []
     var onChange: @Sendable () -> Void = {}
+
+    func isReading(within limit: Duration) -> Bool { reading.values.contains { $0.duration(to: .now) < limit } }
   }
   private let state = Mutex(State())
+  private let limit: Duration
 
-  var isReading: Bool { state.withLock { state in state.reading.values.contains { $0.duration(to: .now) < Self.longestRead } } }
+  init(longestRead: Duration = MediaPriority.longestRead) { limit = longestRead }
+
+  var isReading: Bool { state.withLock { $0.isReading(within: limit) } }
   var isReplying: Bool { state.withLock { !$0.replying.isEmpty } }
 
   func onChange(_ action: @escaping @Sendable () -> Void) { state.withLock { $0.onChange = action } }
@@ -92,10 +97,10 @@ nonisolated final class MediaPriority: Sendable {
   func set(_ reader: AnyObject, isReading: Bool, isReplying: Bool? = nil) {
     let id = ObjectIdentifier(reader)
     let onChange = state.withLock { state -> (@Sendable () -> Void)? in
-      let before = (state.reading.isEmpty, state.replying.isEmpty)
+      let before = (state.isReading(within: limit), state.replying.isEmpty)
       if !isReading { state.reading[id] = nil } else if state.reading[id] == nil { state.reading[id] = .now }
       if let isReplying { if isReplying { state.replying.insert(id) } else { state.replying.remove(id) } }
-      return before == (state.reading.isEmpty, state.replying.isEmpty) ? nil : state.onChange
+      return before == (state.isReading(within: limit), state.replying.isEmpty) ? nil : state.onChange
     }
     onChange?()
   }
@@ -127,8 +132,8 @@ actor MediaPreviewLoader {
     var body = Data()
     var isImage = true
     var retryAfter: TimeInterval?
-    /// From the first byte of the body to the last.
-    var seconds = 0.0
+    /// From the first byte of the body to the last, if the system said.
+    var seconds: Double?
   }
 
   typealias Fetch = @Sendable (_ server: OpenCodeServer, _ hash: String, _ size: MediaPreviewSize) async throws -> Reply
@@ -153,6 +158,8 @@ actor MediaPreviewLoader {
   static let probeInterval: Duration = .seconds(20)
   /// How often a busy or failing server is asked again before the original is what's left.
   static let maxWaits = 2
+  /// How often one that was cut off is asked for again.
+  static let maxCuts = 4
   /// The flag can be turned on while the app runs.
   static let withoutPreviewsLifetime: Duration = .seconds(300)
 
@@ -166,6 +173,8 @@ actor MediaPreviewLoader {
   private var order: [String] = []
   private var withoutPreviews: [String: ContinuousClock.Instant] = [:]
   private var probe: Task<Void, Never>?
+  /// Requests that share the link now.
+  private var transfers = 0
   private var diskBytes: Int?
   private var isWatching = false
 
@@ -210,14 +219,6 @@ actor MediaPreviewLoader {
     } onCancel: {
       Task { await self.leave(key, waiter) }
     }
-  }
-
-  /// Someone tapped an image that is held.
-  func request(server: OpenCodeServer, hash: String) {
-    for key in order where jobs[key]?.hash == hash && jobs[key]?.server.persistenceID == server.persistenceID {
-      jobs[key]?.isRequested = true
-    }
-    pump()
   }
 
   func linkChanged() {
@@ -273,7 +274,7 @@ actor MediaPreviewLoader {
       }
       guard !isHeld, active < limit, job.isRequested || !waits else { continue }
       active += 1
-      jobs[key]?.task = Task { [active] in await self.run(key, beside: active) }
+      jobs[key]?.task = Task { await self.run(key) }
     }
     if waits { recheckAfterStuckRead() }
     if speed.pace == .slow, !isConstrained(), jobs.values.contains(where: { $0.isHeld == true }) { startProbing() }
@@ -289,25 +290,35 @@ actor MediaPreviewLoader {
     }
   }
 
-  private func run(_ key: String, beside active: Int) async {
+  /// One try, and how many shared the link with it at its end, itself included.
+  private func ask(_ job: Job, _ size: MediaPreviewSize) async throws -> (reply: Reply, sharing: Int) {
+    transfers += 1
+    defer { transfers -= 1 }
+    let reply = try await NetworkRetry.$policy.withValue(.once) { try await fetch(job.server, job.hash, size) }
+    return (reply, transfers)
+  }
+
+  private func run(_ key: String) async {
     guard let job = jobs[key] else { return }
-    var failures = 0
+    var cuts = 0, waits = 0
     while !Task.isCancelled {
-      let reply: Reply
+      let reply: Reply, sharing: Int
       do {
-        reply = try await fetch(job.server, job.hash, job.size)
+        (reply, sharing) = try await ask(job, job.size)
       } catch {
         guard !Task.isCancelled else { return }
+        cuts += 1
+        guard cuts <= Self.maxCuts, Self.mayPass(error) else { return finish(key, .failed) }
         // Cut off: it goes on by itself once the server answers something again.
-        failures += 1
-        await waitForServer(job.server, atMost: .seconds(min(15, 1 << min(failures, 4))))
+        await waitForServer(job.server, atMost: .seconds(min(15, 1 << cuts)))
         continue
       }
       guard !Task.isCancelled else { return }
       switch reply.status {
       case 200..<300 where reply.isImage && !reply.body.isEmpty:
-        // Those beside it had their share of the link.
-        speed.measured(bytes: reply.body.count * active, seconds: reply.seconds)
+        // No copy is this large.
+        guard reply.body.count <= job.size.maxBytes else { return finish(key, .onlyOriginal) }
+        measure(reply, sharing: sharing)
         store(reply.body, job.hash, job.size)
         return finish(key, .loaded(reply.body))
       case 200..<300:
@@ -327,14 +338,29 @@ actor MediaPreviewLoader {
         return serverHasNone(job.server)
       case 503 where Self.isOff(reply):
         return serverHasNone(job.server)
-      case 408, 429, 500...:
-        failures += 1
-        guard failures <= Self.maxWaits else { return finish(key, .onlyOriginal) }
+      case let status where Self.mayPass(OpenCodeClientError(message: "", statusCode: status)):
+        waits += 1
+        guard waits <= Self.maxWaits else { return finish(key, .onlyOriginal) }
         try? await clock.sleep(for: .seconds(min(max(reply.retryAfter ?? 1, 1), 10)))
+      case 500...:
+        return finish(key, .onlyOriginal)
       default:
         return finish(key, .failed)
       }
     }
+  }
+
+  private func measure(_ reply: Reply, sharing: Int = 1) {
+    // A small one says little, however many it shared the link with.
+    guard let seconds = reply.seconds, reply.body.count >= MediaLinkSpeed.leastBytes else { return }
+    speed.measured(bytes: reply.body.count * sharing, seconds: seconds)
+  }
+
+  /// Whether asking again can help (`OpenCodeClientError.retryVerdict`).
+  private static func mayPass(_ error: any Error) -> Bool {
+    let error = error as? OpenCodeClientError ?? TransportFailure(error).map(OpenCodeClientError.unreachable)
+    if case .transient? = error?.retryVerdict(.idempotent) { return true }
+    return false
   }
 
   private func finish(_ key: String, _ answer: Answer) {
@@ -368,15 +394,19 @@ actor MediaPreviewLoader {
     guard probe == nil else { return }
     probe = Task {
       try? await clock.sleep(for: Self.probeInterval)
-      if !Task.isCancelled, !priority.isReading, !priority.isReplying, speed.pace == .slow, !isConstrained() {
-        // One that is too small to tell is followed by the next.
-        for job in heldJobs() {
-          guard let reply = try? await fetch(job.server, job.hash, .small), reply.status == 200, !reply.body.isEmpty else { break }
-          speed.measured(bytes: reply.body.count, seconds: reply.seconds)
-          store(reply.body, job.hash, .small)
-          for waiting in jobs.values where waiting.hash == job.hash { waiting.waiters.values.forEach { $0.onEvent(.interim(reply.body)) } }
-          if reply.body.count >= MediaLinkSpeed.leastBytes { break }
+      // One that is too small to tell is followed by the next.
+      for job in heldJobs() {
+        guard !Task.isCancelled, !priority.isReading, !priority.isReplying, speed.pace == .slow, !isConstrained(),
+              let reply = try? await ask(job, .small).reply, reply.status == 200 else { break }
+        guard reply.isImage, !reply.body.isEmpty else {
+          serverHasNone(job.server)
+          break
         }
+        guard reply.body.count <= MediaPreviewSize.small.maxBytes else { break }
+        measure(reply)
+        store(reply.body, job.hash, .small)
+        for waiting in jobs.values where waiting.hash == job.hash { waiting.waiters.values.forEach { $0.onEvent(.interim(reply.body)) } }
+        if reply.body.count >= MediaLinkSpeed.leastBytes { break }
       }
       probe = nil
       pump()
@@ -416,13 +446,9 @@ actor MediaPreviewLoader {
 
   // MARK: Network
 
-  /// Without a reason, one that says when to come back is only busy.
+  /// The server says so itself. Any other 503 is busy, or comes from a proxy while the server is away.
   private static func isOff(_ reply: Reply) -> Bool {
-    switch field("reason", in: reply.body) {
-    case "disabled": true
-    case "busy": false
-    default: reply.retryAfter == nil
-    }
+    reply.retryAfter == nil && field("_tag", in: reply.body) == "ServiceUnavailableError" && field("service", in: reply.body) == "media_blob"
   }
 
   private static func field(_ name: String, in body: Data) -> String? {
@@ -430,7 +456,7 @@ actor MediaPreviewLoader {
   }
 
   private final class Timing: NSObject, URLSessionTaskDelegate {
-    let seconds = Mutex(0.0)
+    let seconds = Mutex<Double?>(nil)
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didFinishCollecting metrics: URLSessionTaskMetrics) {
       guard let last = metrics.transactionMetrics.last, let start = last.responseStartDate, let end = last.responseEndDate else { return }
@@ -441,12 +467,18 @@ actor MediaPreviewLoader {
   static func liveFetch(server: OpenCodeServer, hash: String, size: MediaPreviewSize) async throws -> Reply {
     @Dependency(\.serverLink) var link
     @Dependency(\.openCodeTransport) var sessions
-    guard var request = MediaReferenceResolver.originalRequest(server: link.resolve(server), hash: hash) else { throw URLError(.badURL) }
-    request.url?.append(component: size.rawValue)
-    let timing = Timing()
-    let (body, response) = try await sessions.media.data(for: request, delegate: timing)
+    let target = await link.route(server), sentAt = ContinuousClock.now
+    guard var request = MediaReferenceResolver.originalRequest(server: target, hash: hash),
+          let url = request.url?.appending(component: size.rawValue) else { throw URLError(.badURL) }
+    request.url = url
+    let timing = Timing(), body: Data, response: URLResponse
+    do {
+      (body, response) = try await sessions.media.data(for: request, delegate: timing)
+    } catch {
+      throw link.unanswered(error, by: target, for: server, at: url, sentAt: sentAt)
+    }
     guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-    ServerContact.shared.heard(from: server.persistenceID, at: response.url)
+    if (200..<300).contains(response.statusCode) { ServerContact.shared.heard(from: server.persistenceID, at: response.url) }
     AppLog.network.info("Image preview \(MediaReferenceLoader.shortHash(hash))/\(size.rawValue): HTTP \(response.statusCode) (\(body.count) bytes)")
     return Reply(
       status: response.statusCode, body: body, isImage: response.mimeType?.hasPrefix("image/") == true,

@@ -5,6 +5,47 @@ enum MediaTilePlace: Equatable {
   case away, near, inView
 }
 
+nonisolated struct MediaAttachmentRetryState: Equatable, Sendable {
+  var failure: MediaAttachmentFailure?
+  var attempt = 0
+  /// The reader tapped it.
+  var isRequested = false
+  /// Waits for a faster link.
+  var waitsForLink = false
+  /// A smaller copy than the one that is on its way.
+  var interim: UIImage?
+
+  /// Shows what a tap loads.
+  var isHeld: Bool { (waitsForLink && !isRequested) || failure == .needsTap }
+
+  var isTransientFailure: Bool {
+    failure == .failed
+  }
+
+  mutating func beginLoad() {
+    failure = nil
+  }
+
+  mutating func retry() {
+    failure = nil
+    attempt += 1
+  }
+
+  /// Loads what is held.
+  mutating func request() {
+    isRequested = true
+    waitsForLink = false
+    retry()
+  }
+
+  mutating func receive(_ event: MediaPreviewLoader.Event) {
+    switch event {
+    case let .held(isHeld): waitsForLink = isHeld
+    case let .interim(data): interim = UIImage(data: data)
+    }
+  }
+}
+
 /// An image that isn't here yet, in its own space, and on a slow link a way to load it now.
 struct MediaLoadingPlaceholder: View {
   let attachment: OpenCodeImageAttachment
@@ -38,13 +79,13 @@ struct MediaLoadingPlaceholder: View {
   static func cost(_ attachment: OpenCodeImageAttachment, _ load: MediaAttachmentRetryState, size: MediaPreviewSize) -> String? {
     if load.failure == .needsTap { return attachment.byteCount?.formatted(.byteCount(style: .file)) }
     guard let bytes = attachment.byteCount, bytes < size.maxBytes else {
-      return "up to \(Int64(size.maxBytes).formatted(.byteCount(style: .memory)))"
+      return "up to \(Int64(size.maxBytes).formatted(.byteCount(style: .file)))"
     }
     return bytes.formatted(.byteCount(style: .file))
   }
 
   static func title(_ attachment: OpenCodeImageAttachment, _ load: MediaAttachmentRetryState, size: MediaPreviewSize) -> String {
-    ["Load image", cost(attachment, load, size: size)].compactMap { $0 }.joined(separator: ", ")
+    ["Load Image", cost(attachment, load, size: size)].compactMap { $0 }.joined(separator: ", ")
   }
 
   private var label: some View {

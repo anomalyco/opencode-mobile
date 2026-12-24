@@ -453,10 +453,10 @@ private struct MediaFilmstripThumbnailCell: View {
         nil
       }
       if bytes == nil, MediaReferenceResolver.usesPreviews(page.mediaHash, server: server) {
-        if case let .success(image) = await MediaReferenceResolver.loadImage(
-          server: server, attachment: OpenCodeImageAttachment(id: page.id, mediaHash: page.mediaHash),
-          maxLongEdge: MediaFilmstripMath.thumbnailMaxLongEdge, preview: MediaPreviewRequest(isRequested: false)
-        ), !Task.isCancelled { decodedThumbnail = image }
+        guard !page.isUnavailable, !page.isVideo,
+              let image = await MediaReferenceResolver.filmstripThumbnail(id: page.id, mediaHash: page.mediaHash, server: server),
+              !Task.isCancelled else { return }
+        decodedThumbnail = image
         return
       }
       guard let bytes, !bytes.isEmpty else { return }

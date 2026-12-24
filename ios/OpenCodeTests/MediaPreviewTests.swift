@@ -63,11 +63,11 @@ struct MediaPreviewLoaderTests {
     }
 
     /// Answers the oldest request, after `kilobits` a second.
-    func answer(_ kilobits: Double = 10_000, bytes: Int = 40_000) {
+    func answer(_ kilobits: Double? = 10_000, bytes: Int = 40_000, isImage: Bool = true) {
       waiting.withValue { waiting in
         guard !waiting.isEmpty else { return }
         waiting.removeFirst().answer.resume(
-          returning: .init(status: 200, body: Data(count: bytes), seconds: Double(bytes) * 8 / 1000 / kilobits))
+          returning: .init(status: 200, body: Data(count: bytes), isImage: isImage, seconds: kilobits.map { Double(bytes) * 8 / 1000 / $0 }))
       }
     }
   }
@@ -117,13 +117,13 @@ struct MediaPreviewLoaderTests {
     Case("nothing shows it", 404, #"{"_tag":"FileNotFoundError","message":"Media blob not found"}"#, means: .gone),
     Case("a server without the route", 404, means: .original),
     Case("a page for a route it doesn't know", 200, "<!doctype html>", means: .original),
-    Case("off", 503, #"{"_tag":"ServiceUnavailableError","reason":"disabled"}"#, means: .original),
-    Case("off, with a time to come back", 503, #"{"reason":"disabled"}"#, retryAfter: 5, means: .original),
-    Case("off, without a reason", 503, means: .original),
-    Case("busy", 503, #"{"_tag":"ServiceUnavailableError","reason":"busy"}"#, retryAfter: 5, means: .loaded(Data([1])), asks: 2),
-    Case("busy, without a time", 503, #"{"reason":"busy"}"#, means: .loaded(Data([1])), asks: 2),
-    Case("busy, without a reason", 503, retryAfter: 5, means: .loaded(Data([1])), asks: 2),
-    Case("failing once", 500, means: .loaded(Data([1])), asks: 2),
+    Case("off", 503, #"{"_tag":"ServiceUnavailableError","service":"media_blob","message":"Media blobs are off"}"#, means: .original),
+    Case("busy", 503, #"{"_tag":"ServiceUnavailableError","service":"media_blob","message":"Busy"}"#, retryAfter: 5, means: .loaded(Data([1])), asks: 2),
+    Case("something else that is off", 503, #"{"_tag":"ServiceUnavailableError","service":"database"}"#, means: .loaded(Data([1])), asks: 2),
+    Case("a proxy without its server", 503, "<!doctype html>", means: .loaded(Data([1])), asks: 2),
+    Case("a gateway failing once", 502, means: .loaded(Data([1])), asks: 2),
+    Case("too many at once", 429, means: .loaded(Data([1])), asks: 2),
+    Case("failing on this image", 500, means: .onlyOriginal),
     Case("not allowed", 401, means: .failed),
   ]
 
@@ -135,11 +135,11 @@ struct MediaPreviewLoaderTests {
     #expect(count.value == item.asks)
   }
 
-  @Test(arguments: [500, 503]) func aServerThatStaysBusyLeavesTheOriginal(status: Int) async {
+  @Test(arguments: [504, 503]) func aServerThatStaysBusyLeavesTheOriginal(status: Int) async {
     let count = LockIsolated(0)
     let loader = MediaPreviewLoader(directory: nil, priority: .init(), clock: ImmediateClock(), isConstrained: { false }) { _, _, _ in
       count.withValue { $0 += 1 }
-      return .init(status: status, body: Data(#"{"reason":"busy"}"#.utf8), retryAfter: 1)
+      return .init(status: status, retryAfter: 1)
     }
     #expect(await loader.load(server: Self.server, hash: "a", size: .medium) == .onlyOriginal)
     #expect(count.value == 1 + MediaPreviewLoader.maxWaits)
@@ -212,10 +212,11 @@ struct MediaPreviewLoaderTests {
     #expect(await eventually { held.value.last == true })
     #expect(desk.asked.value.count == 1)
     // A tap loads that one and no other.
-    await loader.request(server: Self.server, hash: "b")
+    let tapped = load(loader, "b", requested: true)
     #expect(await eventually { desk.asked.value.last == "b-640w" })
     desk.answer(230)
     #expect(await second.value == .loaded(Data(count: 40_000)))
+    #expect(await tapped.value == .loaded(Data(count: 40_000)))
     #expect(desk.asked.value.count == 2)
     // The smallest copy of one that waits shows that the link is back.
     let fourthHeld = LockIsolated<[Bool]>([]), fourth = load(loader, "d", held: fourthHeld)
@@ -261,6 +262,130 @@ struct MediaPreviewLoaderTests {
     #expect(count.value == 1)
     ServerContact.shared.heard(from: server.persistenceID)
     #expect(await load.value == .loaded(Data([1])))
+  }
+
+  /// What can't pass isn't asked for again, and what can isn't asked for without end.
+  @Test(arguments: [(URLError.Code.networkConnectionLost, 1 + MediaPreviewLoader.maxCuts), (.serverCertificateUntrusted, 1), (.badURL, 1)])
+  func aRequestThatKeepsFailingEnds(code: URLError.Code, asks: Int) async {
+    let count = LockIsolated(0)
+    let loader = MediaPreviewLoader(directory: nil, priority: .init(), clock: ImmediateClock(), isConstrained: { false }) { _, _, _ in
+      count.withValue { $0 += 1 }
+      throw URLError(code)
+    }
+    #expect(await loader.load(server: Self.server, hash: "a", size: .medium) == .failed)
+    #expect(count.value == asks)
+  }
+
+  @Test func cutsAndABusyServerCountApart() async {
+    let steps = LockIsolated<[Int?]>([nil, 503, nil, 502, nil, 200])
+    let loader = MediaPreviewLoader(directory: nil, priority: .init(), clock: ImmediateClock(), isConstrained: { false }) { _, _, _ in
+      #expect(NetworkRetry.currentPolicy == .once, "the loader does the retrying")
+      guard let status = steps.withValue({ $0.removeFirst() }) else { throw URLError(.networkConnectionLost) }
+      return .init(status: status, body: Data([1]))
+    }
+    #expect(await loader.load(server: Self.server, hash: "a", size: .medium) == .loaded(Data([1])))
+    #expect(steps.value.isEmpty)
+  }
+
+  @Test func moreThanACopyCanBeIsNoCopy() async throws {
+    let folder = URL.temporaryDirectory.appending(component: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let loader = MediaPreviewLoader(directory: folder, priority: .init(), isConstrained: { false }) { _, _, size in
+      .init(status: 200, body: Data(count: size.maxBytes + 1))
+    }
+    #expect(await loader.load(server: Self.server, hash: "a", size: .medium) == .onlyOriginal)
+    #expect(await loader.stored("a", .small) == nil)
+  }
+
+  @Test func onlyWhatCanTellSaysHowFastTheLinkIs() async {
+    let desk = Desk(), loader = loader(desk)
+    func answered(_ hashes: [String], _ kilobits: Double?, bytes: Int) async {
+      let loads = hashes.map { load(loader, $0) }
+      #expect(await eventually { desk.waiting.value.count == hashes.count })
+      for _ in hashes { desk.answer(kilobits, bytes: bytes) }
+      for load in loads { _ = await load.value }
+    }
+    await answered(["a"], nil, bytes: 40_000)
+    #expect(await loader.speed.pace == .unknown, "the system gave no times")
+    await answered(["b"], 5000, bytes: 40_000)
+    #expect(await loader.speed.pace == .normal)
+    // Three times 2 KB is still a few packets.
+    await answered(["c", "d", "e"], 50, bytes: 2000)
+    #expect(await loader.speed.pace == .normal)
+  }
+
+  @Test func aProbeThatGetsAPageFindsAServerWithoutCopies() async {
+    let clock = TestClock(), desk = Desk(), loader = loader(desk, clock: clock), held = LockIsolated<[Bool]>([])
+    let first = load(loader, "a")
+    #expect(await eventually { desk.asked.value.count == 1 })
+    let second = load(loader, "b", held: held), third = load(loader, "c")
+    desk.answer(230)
+    _ = await first.value
+    #expect(await eventually { held.value.last == true })
+    await clock.advance(by: MediaPreviewLoader.probeInterval)
+    #expect(await eventually { desk.asked.value.last == "b-320w" })
+    desk.answer(5000, bytes: 9000, isImage: false)
+    #expect(await second.value == .original)
+    #expect(await third.value == .original)
+    #expect(await loader.speed.pace == .slow)
+  }
+
+  /// Text that starts to load while the link is probed goes first here too.
+  @Test func aProbeStopsForText() async {
+    let clock = TestClock(), desk = Desk(), priority = MediaPriority(), loader = loader(desk, priority: priority, clock: clock)
+    let held = LockIsolated<[Bool]>([]), session = NSObject()
+    let first = load(loader, "a")
+    #expect(await eventually { desk.asked.value.count == 1 })
+    let waiting = [load(loader, "b", held: held), load(loader, "c")]
+    desk.answer(230)
+    _ = await first.value
+    #expect(await eventually { held.value.last == true })
+    await clock.advance(by: MediaPreviewLoader.probeInterval)
+    #expect(await eventually { desk.asked.value.last == "b-320w" })
+    priority.set(session, isReading: true)
+    desk.answer(5000, bytes: 2500)
+    try? await Task.sleep(for: .milliseconds(50))
+    #expect(desk.asked.value.last == "b-320w")
+    waiting.forEach { $0.cancel() }
+  }
+
+  /// One that hangs doesn't hide the reads after it.
+  @Test func aStuckReadIsOverForThoseThatFollow() async {
+    let priority = MediaPriority(longestRead: .milliseconds(20)), changes = LockIsolated(0), stuck = NSObject(), next = NSObject()
+    priority.onChange { changes.withValue { $0 += 1 } }
+    priority.set(stuck, isReading: true)
+    #expect(changes.value == 1)
+    try? await Task.sleep(for: .milliseconds(40))
+    #expect(!priority.isReading)
+    priority.set(next, isReading: true)
+    #expect(changes.value == 2)
+    priority.set(next, isReading: false)
+    #expect(changes.value == 3)
+  }
+
+  /// A gateway's page isn't the server's answer, and each try finds the address anew.
+  @Test func onlyAnAnswerFromTheServerCountsAsOne() async throws {
+    let status = LockIsolated(503), routes = LockIsolated(0), invalidated = LockIsolated(0)
+    let fixture = WireFixture(scheme: "http") { _ in
+      status.value == 0 ? .failure(.cannotConnectToHost) : .json(status: status.value, body: "x", headers: ["Content-Type": "image/webp"])
+    }
+    defer { fixture.close() }
+    let server = fixture.server, url = try #require(URL(string: server.url))
+    try await withDependencies {
+      $0.serverLink.route = { server in routes.withValue { $0 += 1 }; return server }
+      $0.serverLink.invalidate = { _, _ in invalidated.withValue { $0 += 1 } }
+    } operation: {
+      _ = try await MediaPreviewLoader.liveFetch(server: server, hash: String(repeating: "a", count: 64), size: .small)
+      #expect(!ServerContact.shared.hasAnsweredHTTPOrigin(url))
+      status.setValue(200)
+      let reply = try await MediaPreviewLoader.liveFetch(server: server, hash: String(repeating: "a", count: 64), size: .small)
+      #expect(reply.isImage && ServerContact.shared.hasAnsweredHTTPOrigin(url))
+      status.setValue(0)
+      await #expect(throws: OpenCodeClientError.self) {
+        try await MediaPreviewLoader.liveFetch(server: server, hash: String(repeating: "a", count: 64), size: .small)
+      }
+    }
+    #expect(routes.value == 3 && invalidated.value == 1)
   }
 
   @Test func copiesStayOnThePhoneAndGoWithTheirImage() async throws {
@@ -356,6 +481,97 @@ struct MediaOriginalTests {
     #expect(store.state.selectedPage?.image?.size == CGSize(width: 1, height: 1))
   }
 
+  @Test func anOriginalOnThePhoneNeedsNoCopy() async {
+    let png = Self.png
+    await withDependencies {
+      dependencies(&$0, original: .failed, cache: DecodedImageCache())
+      $0.mediaReferenceClient.stored = { _ in png }
+      $0.mediaPreviews = MediaPreviewLoader(directory: nil, isConstrained: { false }) { _, _, _ in Issue.record("Asked for a copy"); return .init(status: 404) }
+    } operation: {
+      #expect(await MediaReferenceResolver.viewerPreview(server: Self.server, hash: Self.hash, id: "i") == nil)
+      #expect(await MediaReferenceResolver.filmstripThumbnail(id: "i", mediaHash: Self.hash, server: Self.server) != nil)
+    }
+  }
+
+  /// `dependencies` fails the test when a tile's loader is asked for the original.
+  @Test(arguments: [200, 404, 422]) func theFilmstripNeverDownloadsAnOriginal(status: Int) async {
+    let sizes = LockIsolated<[MediaPreviewSize]>([]), copy = picture(64)
+    await withDependencies {
+      dependencies(&$0, original: .failed, cache: DecodedImageCache())
+      $0.mediaPreviews = MediaPreviewLoader(directory: nil, priority: .init(), isConstrained: { false }) { _, _, size in
+        sizes.withValue { $0.append(size) }
+        return .init(status: status, body: copy)
+      }
+    } operation: {
+      let image = await MediaReferenceResolver.filmstripThumbnail(id: "i", mediaHash: Self.hash, server: Self.server)
+      #expect((image != nil) == (status == 200))
+    }
+    #expect(sizes.value == [.small])
+  }
+
+  @Test func lookingCloserDoesNotStartTheOriginalOver() async {
+    let gate = AsyncStream<Void>.makeStream(), asked = LockIsolated(0), png = Self.png
+    let store = viewer(.failed, saved: .init([]))
+    store.dependencies.mediaReferenceClient.original = { _, _ in
+      asked.withValue { $0 += 1 }
+      for await _ in gate.stream { break }
+      return Task.isCancelled ? .failed : .loaded(png)
+    }
+    await store.send(.task)
+    #expect(await eventually { asked.value == 1 })
+    await store.receive(\.previewDecoded)
+    await store.send(.zoomed(pageID: "i"))
+    await store.send(.zoomed(pageID: "i"))
+    gate.continuation.yield()
+    await store.receive(\.originalDecoded)
+    #expect(asked.value == 1)
+    #expect(store.state.selectedPage?.original == nil && store.state.originalLoad == nil)
+  }
+
+  /// Zoomed before the copy is here: the original doesn't wait for a second zoom.
+  @Test func onASlowLinkAnEarlyZoomIsKept() async {
+    let gate = AsyncStream<Void>.makeStream(), copy = picture(64)
+    let store = viewer(.loaded(Self.png), constrained: true, saved: .init([]))
+    store.dependencies.mediaPreviews = MediaPreviewLoader(directory: nil, priority: .init(), isConstrained: { true }) { _, _, _ in
+      for await _ in gate.stream { break }
+      return .init(status: 200, body: copy)
+    }
+    await store.send(.task)
+    await store.send(.zoomed(pageID: "i"))
+    gate.continuation.yield()
+    await store.receive(\.originalHeld)
+    await store.receive(\.originalDecoded)
+    #expect(store.state.selectedPage?.original == nil)
+  }
+
+  @Test func anImageThatIsGoneHasNothingToRetry() async {
+    let store = viewer(.unavailable, saved: .init([]))
+    store.dependencies.mediaReferenceClient.isUnavailable = { _, _ in true }
+    store.dependencies.mediaPreviews = MediaPreviewLoader(directory: nil, priority: .init(), isConstrained: { false }) { _, _, _ in .init(status: 500) }
+    var state = store.state
+    state.selectedPage?.image = nil
+    let gone = TestStore(initialState: state) { FullscreenViewerFeature() } withDependencies: { $0 = store.dependencies }
+    gone.exhaustivity = .off
+    await gone.send(.task)
+    await gone.receive(\.originalDecoded)
+    #expect(gone.state.selectedPage?.isUnavailable == true && gone.state.selectedPage?.loadFailed == false)
+  }
+
+  /// A session under a pushed subagent goes on reading, but its images aren't the ones on screen.
+  @Test func onlyTheSessionOnScreenHoldsImagesBack() {
+    @Shared(.experimental(.compactImagePreviews)) var isOn
+    $isOn.withLock { $0 = true }
+    var state = SessionFeature.State(
+      server: Self.server, session: OpenCodeSession(id: "a", title: "a", projectID: "p", directory: "/p", updatedAt: .distantPast), cachedItems: [])
+    state.refresh = .init(id: 1, reason: .open)
+    func traffic(_ state: SessionFeature.State) -> SessionTextPriority.Traffic {
+      SessionTextPriority(store: Store(initialState: state) { EmptyReducer() }, reader: SessionScrollEdgeBridge()).traffic
+    }
+    #expect(traffic(state).isReading)
+    state.isCovered = true
+    #expect(traffic(state) == .init())
+  }
+
   @Test func offNothingUsesCopies() async {
     let loads = LockIsolated(0)
     await withDependencies {
@@ -393,8 +609,8 @@ struct MediaOriginalTests {
       #expect(abs(image.size.width - 64) < 1 && abs(image.size.height - 64) < 1)
       #expect(image.scale < 1)
     }
-    #expect(MediaLoadingPlaceholder.title(attachment, .init(waitsForLink: true), size: .medium) == "Load image, up to 64 kB")
-    #expect(MediaLoadingPlaceholder.title(attachment, .init(failure: .needsTap), size: .medium) == "Load image")
+    #expect(MediaLoadingPlaceholder.title(attachment, .init(waitsForLink: true), size: .medium) == "Load Image, up to \(Int64(64 * 1024).formatted(.byteCount(style: .file)))")
+    #expect(MediaLoadingPlaceholder.title(attachment, .init(failure: .needsTap), size: .medium) == "Load Image")
   }
 
   /// An image that only exists whole loads like before, unless the link holds images back.
@@ -480,5 +696,54 @@ struct BlobDownloadTests {
     #expect(requests[1].headers["Range"] == "bytes=\(held)-")
     #expect(requests[1].headers["If-Range"] == "\"\(Self.hash)\"")
     #expect(requests.count == (server == .ranges || server == .ignoresRange ? 2 : 3))
+  }
+
+  /// Cancelled at any moment, it ends: the next original waits for it.
+  @Test(.timeLimit(.minutes(1))) func aCancelAlwaysEndsIt() async {
+    let fixture = WireFixture { _ in .silent }
+    defer { fixture.close() }
+    for turn in 0..<300 {
+      let download = BlobDownload()
+      let cut = Task { try? await download.bytes(server: fixture.server, hash: Self.hash) }
+      for _ in 0..<(turn % 6) { await Task.yield() }
+      cut.cancel()
+      #expect(await cut.value == nil)
+    }
+  }
+
+  @Test(arguments: [[:], ["Content-Length": "2000"]]) func anImageThatIsTooLargeSaysSoAndIsNotKept(headers: [String: String]) async {
+    let blob = Self.blob
+    let fixture = WireFixture { _ in .json(status: 200, body: blob, headers: headers) }
+    defer { fixture.close() }
+    let download = BlobDownload(limit: 1000)
+    let error = await #expect(throws: OpenCodeClientError.self) { try await download.bytes(server: fixture.server, hash: Self.hash) }
+    #expect(error?.message == "The image is too large.")
+    #expect(download.held.isEmpty)
+    #expect(fixture.requests.count == 1, "it won't be smaller the next time")
+  }
+
+  @Test(arguments: ["memory warning", "gone", "neither"]) func whatACutOriginalHoldsIsLetGo(_ reason: String) async throws {
+    let blob = Self.blob, held = Self.held
+    let fixture = WireFixture { request in
+      request.headers["Range"] == nil ? .open(status: 200, body: String(blob.prefix(held))) : .status(404)
+    }
+    defer { fixture.close() }
+    let loader = MediaReferenceLoader(directory: nil, notificationCenter: NotificationCenter())
+    let other = OpenCodeServer(url: "https://other.example", username: "", password: "")
+    for turn in 1...2 {
+      let cut = Task { await loader.original(server: fixture.server, hash: Self.hash) }
+      #expect(await eventually(wallClock: true) { fixture.requests.count == turn })
+      try await Task.sleep(for: .milliseconds(100))
+      cut.cancel()
+      _ = await cut.value
+      try await Task.sleep(for: .milliseconds(50))
+      switch reason {
+      case "gone": await loader.forget(server: other, hash: Self.hash)
+      case "neither": break
+      default: loader.purgeMemory()
+      }
+      try await Task.sleep(for: .milliseconds(50))
+    }
+    #expect(fixture.requests[1].headers["Range"] == (reason == "neither" ? "bytes=\(held)-" : nil))
   }
 }

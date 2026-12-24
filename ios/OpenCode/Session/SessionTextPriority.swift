@@ -4,7 +4,7 @@ import SwiftUI
 /// Compact Image Previews: what this session reads and streams goes before its images (`MediaPriority`). Its own body, so
 /// only it is evaluated again when that changes, and with the experiment off it reads nothing.
 struct SessionTextPriority: ViewModifier {
-  private struct Traffic: Equatable {
+  struct Traffic: Equatable {
     var isReading = false
     var isReplying = false
   }
@@ -13,8 +13,9 @@ struct SessionTextPriority: ViewModifier {
   let reader: SessionScrollEdgeBridge
   @Shared(.experimental(.compactImagePreviews)) private var previewsSwitch
 
-  private var traffic: Traffic {
-    guard ExperimentalFeature.compactImagePreviews.isActive(previewsSwitch) else { return Traffic() }
+  var traffic: Traffic {
+    // Under a pushed subagent it goes on reading, but the images on screen aren't its own.
+    guard ExperimentalFeature.compactImagePreviews.isActive(previewsSwitch), !store.isCovered else { return Traffic() }
     return Traffic(isReading: store.refresh != nil || store.isLoadingEarlier, isReplying: store.isRunning)
   }
 

@@ -205,6 +205,12 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
       state.order = []
       state.totalBytes = 0
     }
+    Task { await dropDownloads() }
+  }
+
+  /// What cut originals hold, or one's.
+  private func dropDownloads(of hash: String? = nil) {
+    downloads.removeAll { hash == nil || $0.hash == hash }
   }
 
   nonisolated static func shortHash(_ hash: String) -> String {
@@ -361,6 +367,8 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
 
   func forget(server: OpenCodeServer, hash rawHash: String) {
     let hash = rawHash.lowercased()
+    guard OpenCodeMediaReference.isValidHash(hash) else { return }
+    dropDownloads(of: hash)
     memory.withLock { state in
       if let data = state.entries.removeValue(forKey: hash) { state.totalBytes -= data.count }
       state.order.removeAll { $0 == hash }
@@ -839,47 +847,6 @@ nonisolated enum MediaAttachmentFailure: Error, Equatable, Sendable {
   case needsTap
 }
 
-nonisolated struct MediaAttachmentRetryState: Equatable, Sendable {
-  var failure: MediaAttachmentFailure?
-  var attempt = 0
-  /// The reader tapped it.
-  var isRequested = false
-  /// Waits for a faster link.
-  var waitsForLink = false
-  /// A smaller copy than the one that is on its way.
-  var interim: UIImage?
-
-  /// Shows what a tap loads.
-  var isHeld: Bool { (waitsForLink && !isRequested) || failure == .needsTap }
-
-  var isTransientFailure: Bool {
-    failure == .failed
-  }
-
-  mutating func beginLoad() {
-    failure = nil
-  }
-
-  mutating func retry() {
-    failure = nil
-    attempt += 1
-  }
-
-  /// Loads what is held.
-  mutating func request() {
-    isRequested = true
-    waitsForLink = false
-    retry()
-  }
-
-  mutating func receive(_ event: MediaPreviewLoader.Event) {
-    switch event {
-    case let .held(isHeld): waitsForLink = isHeld
-    case let .interim(data): interim = UIImage(data: data)
-    }
-  }
-}
-
 /// Renders one image attachment in a user message strip: inline bytes, a
 /// `media:<hash>` reference loaded through `MediaReferenceClient`, or a
 /// clear unavailable state on 404 / `[media unavailable: ...]`.
@@ -957,8 +924,10 @@ struct UserImageAttachmentTile: View {
           Button { retryState.request() } label: {
             MediaLoadingPlaceholder(attachment: attachment, load: retryState) { place = $0 }
           }
-          .buttonStyle(.plain)
+          // Not dimmed while it can't be tapped.
+          .buttonStyle(ComposerPhotoViewer.TileButtonStyle())
           .allowsHitTesting(retryState.isHeld)
+          .disabled(!retryState.isHeld)
           .accessibilityLabel(
             retryState.isHeld ? MediaLoadingPlaceholder.title(attachment, retryState, size: .medium) : "Loading image")
           .accessibilityIdentifier(retryState.isHeld ? "media-load" : "media-loading")

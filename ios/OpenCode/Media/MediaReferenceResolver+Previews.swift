@@ -73,11 +73,21 @@ nonisolated extension MediaReferenceResolver {
     }
   }
 
+  /// For a filmstrip cell: from the original if it's here, else the smallest copy. It never downloads an original.
+  static func filmstripThumbnail(id: String, mediaHash: String?, server: OpenCodeServer?) async -> UIImage? {
+    guard let server, let mediaHash, usesPreviews(mediaHash, server: server),
+          case let .success(image)? = await loadPreview(
+            server: server, hash: mediaHash, attachment: OpenCodeImageAttachment(id: id, mediaHash: mediaHash),
+            maxLongEdge: MediaFilmstripMath.thumbnailMaxLongEdge, request: MediaPreviewRequest(isRequested: false, size: .small)
+          ) else { return nil }
+    return image
+  }
+
   /// What the viewer shows until the original is here: the largest copy.
   static func viewerPreview(server: OpenCodeServer, hash: String, id: String) async -> UIImage? {
     @Dependency(\.mediaReferenceClient) var client
     @Dependency(\.mediaPreviews) var previews
-    guard client.cachedData(hash) == nil,
+    guard await client.stored(hash) == nil,
           case let .loaded(data) = await previews.load(server: server, hash: hash, size: .large, isRequested: true) else { return nil }
     return await decodePreview(data, id: id, hash: hash, size: client.cachedSize(hash), maxLongEdge: 5120, isKept: false)
   }

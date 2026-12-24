@@ -413,14 +413,18 @@ Off, a tile downloads its whole `media:` original as soon as its message is buil
   image scale stays under 1, which is what tells the viewer there's an original.
 - **Turns.** What's in view goes before what's near; one at a time until the link's speed is
   known and while a reply streams, else three. None starts while the session on screen reads
-  its messages (`SessionTextPriority`, `MediaPriority`; a read past 15 s counts as stuck).
+  its messages (`SessionTextPriority`, `MediaPriority`; a read past 15 s counts as stuck, and one
+  under a pushed subagent doesn't count).
 - **Slow links.** Below 400 kbit/s (`MediaLinkSpeed`, back above 800), or in Low Data Mode, a tile
-  shows **Load image** with its most bytes and waits for a tap. While tiles wait on a slow link, the smallest
+  shows **Load Image** with its most bytes and waits for a tap. While tiles wait on a slow link, the smallest
   copy of one is loaded every 20 s to notice that it recovered.
 - **Originals.** The viewer shows the largest copy, then the original (on a slow link only
-  once zoomed). Save, Share and drags take the original or fail; none passes on a copy.
+  once zoomed; a zoom never starts one over that is on its way). The filmstrip takes the original
+  if the phone has it, else `320w`, and never downloads an original. Save, Share and drags take the original
+  or fail; none passes on a copy.
   `BlobDownload` resumes a cut one with `Range` and `If-Range`, starts over on a 200 (servers
-  that ignore `Range`), a 416 or another part, and checks the SHA-256.
+  that ignore `Range`), a 416 or another part, and checks the SHA-256. One over 25 MiB fails at
+  once and keeps nothing; a memory warning drops what cut ones hold.
 - **Sizes.** `width` and `height` may be missing: the tile then takes its shape from the copy.
 
 | Answer to a copy | The app |
@@ -428,9 +432,11 @@ Off, a tile downloads its whole `media:` original as soon as its message is buil
 | 200 | shows it |
 | 422 `original_smaller` | loads the original |
 | 422 otherwise | loads the original, on a slow link after a tap |
-| 422 `unsupported`, 404 without `FileNotFoundError`, 200 that isn't an image, 503 `disabled` or without `Retry-After` | this server makes none: originals, and no more questions for five minutes |
+| 422 `unsupported`, 404 without `FileNotFoundError`, 200 that isn't an image, 503 `ServiceUnavailableError` for `media_blob` without `Retry-After` | this server makes none: originals, and no more questions for five minutes |
 | 404 `FileNotFoundError` | **Media unavailable** |
-| 503 `busy` or with `Retry-After`, 408, 429, 5xx | asks twice more (1–10 s apart), then as 422 |
+| any other 503, 408, 429, 502, 504, 520–527, 530 | asks twice more (1–10 s apart), then as 422 |
+| any other 5xx, 200 with more bytes than the copy can have | as 422 |
+| no answer | asks up to four times more, sooner if the server answers anything, then **Couldn’t load image**; at once if asking again can't help |
 
 A server without copies costs one small request every five minutes; its originals load as with
 the experiment off, once near the screen. Tests: `MediaPreviewTests.swift`.
