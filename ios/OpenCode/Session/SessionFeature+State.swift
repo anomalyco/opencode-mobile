@@ -380,6 +380,12 @@ extension SessionFeature.State {
     var isBusy: Bool { isRunning || !activeSubagents.isEmpty }
     var hasBackgroundWork: Bool { !backgroundShells.isEmpty || !backgroundScripts.isEmpty || !activeSubagents.isEmpty }
 
+    /// Only the empty message field stands in the composer: no words in it, no pills, request, call or failure over it.
+    var keepsComposerPlain: Bool {
+      !hasPromptContent && !hasBackgroundWork && queuedInputs.isEmpty && voice == nil && !wantsRequestDock
+        && settledRequestLoadError == nil
+    }
+
     var transcriptSubagents: [String: TranscriptSubagent] {
       let selectedID = session?.id
       var result: [String: TranscriptSubagent] = [:]

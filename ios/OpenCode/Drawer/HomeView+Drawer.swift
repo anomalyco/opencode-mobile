@@ -132,6 +132,7 @@ extension HomeView {
       select: { selectSession($0) },
       menu: { rowMenu($0, isPinned: $1) },
       openCatchUp: {
+        opening.cancel()
         DrawerKeyboardHold.cardWillChange()
         closeSessionDrawer()
         store.send(.catchUpTapped)
@@ -196,6 +197,7 @@ extension HomeView {
       headerScroll: headerScroll,
       select: { selectSession($0) },
       openCatchUp: {
+        opening.cancel()
         DrawerKeyboardHold.cardWillChange()
         closeSessionDrawer()
         store.send(.catchUpTapped)
@@ -240,6 +242,7 @@ extension HomeView {
 
   func startNewSessionFromDrawer() {
     guard store.connectionStatus != .disconnected else { return }
+    opening.cancel()
     DrawerKeyboardHold.cardWillChange()
     endSearch()
     closeSessionDrawer()
@@ -375,6 +378,23 @@ extension HomeView {
   }
 
   private func selectSession(_ sessionID: String) {
+    if let session = answersBeforeOpening(sessionID) {
+      DrawerKeyboardHold.cardWillChange()
+      opening.answer(sessionID, as: arrival(of: session)) {
+        rows(of: session)
+      } current: {
+        currentRows()
+      } then: {
+        chosenSessionID = sessionID
+        store.send(.sessionTapped(sessionID))
+        // Gone meanwhile: the screen stays where it was.
+        if store.sessionDetail?.session?.id != sessionID { opening.putBack() }
+        endSearch()
+        closeSessionDrawer()
+      }
+      return
+    }
+    opening.cancel()
     let changesScreen = Self.selectionChangesScreen(sessionID, in: store.state)
     // Another session opens with the keyboard down from its first frame.
     if changesScreen { DrawerKeyboardHold.cardWillChange() }
@@ -386,12 +406,52 @@ extension HomeView {
     closeSessionDrawer()
   }
 
+  /// Quick Session Opening: the drawer and the header answer a tap at once,
+  /// and the session follows on the next frame (`SessionOpening`). Only for a
+  /// session taking the root's place under a phone's open drawer.
+  private func answersBeforeOpening(_ sessionID: String) -> OpenCodeSession? {
+    guard opensSessionsQuickly, !reducedMotion, isSessionDrawerPresented, store.catchUp == nil, store.subagentStack.isEmpty,
+          let detail = store.sessionDetail, detail.session?.id != sessionID, !detail.browser.isOpen,
+          let session = store.sessions.first(where: { $0.id == sessionID }), session.parentID == nil else { return nil }
+    return session
+  }
+
+  private func rows(of session: OpenCodeSession) -> SessionTranscriptView? {
+    guard let bridge = opening.transcript, let detail = store.state.openingRows(of: session) else { return nil }
+    return rows(from: Store(initialState: detail) { EmptyReducer() }, in: bridge)
+  }
+
+  private func currentRows() -> SessionTranscriptView? {
+    guard let bridge = opening.transcript,
+          let detail = store.scope(\.sessionDetail, action: \.sessionDetail.presented) else { return nil }
+    return rows(from: detail, in: bridge)
+  }
+
+  private func rows(from store: StoreOf<SessionFeature>, in bridge: SessionScrollEdgeBridge) -> SessionTranscriptView {
+    SessionTranscriptView(
+      store: store, scrollEdgeBridge: bridge, dismissKeyboard: {}, onPreviewImage: { _ in }, onOpenFile: { _ in },
+      top: .init(), holdsWorking: serverConnectionNotice != nil
+    )
+  }
+
+  /// nil while the screen it replaces shows more of its own than its rows and its name.
+  private func arrival(of session: OpenCodeSession) -> SessionOpening.Arrival? {
+    guard let detail = store.sessionDetail, detail.session != nil, detail.errorMessage == nil, !detail.hasPromptContent,
+          !detail.isAnsweringRequest, detail.voice == nil else { return nil }
+    return SessionOpening.Arrival(
+      identity: TranscriptIdentity(serverID: store.server.persistenceID, visit: 0, sessionID: session.id),
+      title: SessionView.headerTitle(of: session),
+      project: SessionListContext.project(for: session, in: store.projects)?.name
+    )
+  }
+
   /// Opens a session from a hardware keyboard shortcut (⌘1–⌘9, ⌥⌘↑/⌥⌘↓).
   /// Unlike `selectSession`, checks `topDetail?.session?.id` so pressing a
   /// root session’s shortcut while viewing a pushed subagent sends
   /// `.sessionTapped` and pops back to the root, while already viewing that
   /// session on top is a quiet no-op.
   func selectSessionFromShortcut(_ sessionID: String) {
+    opening.cancel()
     guard store.topDetail?.session?.id != sessionID else { return }
     DrawerKeyboardHold.cardWillChange()
     if selectedSessionID != sessionID { chosenSessionID = sessionID }

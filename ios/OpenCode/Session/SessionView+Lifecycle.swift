@@ -50,6 +50,8 @@ extension SessionView {
       PickerTunables.register()
       ComposerMorphTunables.registerPlusMenuSheet()
     }
+    // Also when the experiment is switched on over this session.
+    .onChange(of: opening == nil, initial: true) { opening?.transcript = scrollEdgeBridge }
 #if !APP_STORE
     .onChange(of: composerPlaygroundBridge?.commandGeneration) { _, _ in
       guard let commands = composerPlaygroundBridge?.drain() else { return }

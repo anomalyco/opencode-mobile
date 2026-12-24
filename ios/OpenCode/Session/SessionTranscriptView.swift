@@ -499,7 +499,8 @@ struct SessionTranscriptView: View {
       sentItemID: store.lastSentItemID,
       sendGeneration: store.sendGeneration,
       newMessages: newMessages,
-      snapshotRevision: store.perfSnapshotRevision
+      snapshotRevision: store.perfSnapshotRevision,
+      opensInSteps: store.opensInSteps
     )
   }
 

@@ -27,6 +27,8 @@ struct SessionView: View {
   var onBack: (() -> Void)?
   /// A pushed subagent shows the call its root owns (and follows to here).
   var hostedCall: StoreOf<VoiceFeature>?
+  /// Set on the root session with Quick Session Opening.
+  var opening: SessionOpening?
   @Environment(\.scenePhase) var scenePhase
   @Environment(\.accessibilityReduceMotion) var reducedMotion
   @Environment(\.accessibilityReduceTransparency) var reduceTransparency
@@ -113,9 +115,18 @@ struct SessionView: View {
     }
     nonmutating set {
       let recording = store.isPreparingDictation || store.isDictating || store.dictationHold != nil
+      if opening != nil, !recording, newValue == false, leavingDictationHold == nil { return restDictationRetention() }
       dictationRetention.syncIdentity(store.taskIdentity, activeHold: store.dictationHold, recording: recording)
       dictationRetention.settledRecording = newValue
     }
+  }
+  /// At rest it reads the same for every session, so one in another's place has nothing to change and draws nothing again.
+  func restDictationRetention() {
+    if dictationRetention != DictationHoldRetention() { dictationRetention = DictationHoldRetention() }
+  }
+  func syncDictationRetention(recording: Bool) {
+    if opening != nil, !recording { return restDictationRetention() }
+    dictationRetention.syncIdentity(store.taskIdentity, activeHold: store.dictationHold, recording: recording)
   }
   @State var dictationCapsuleGeometry = ComposerMeasuredGeometry()
   @State var composerLineGrowth = ComposerLineGrowthState()
@@ -186,7 +197,8 @@ struct SessionView: View {
     onConnectionAction: @escaping (ServerConnectionNotice.Action) -> Void = { _ in },
     sidebarShown: Bool? = nil,
     onBack: (() -> Void)? = nil,
-    hostedCall: StoreOf<VoiceFeature>? = nil
+    hostedCall: StoreOf<VoiceFeature>? = nil,
+    opening: SessionOpening? = nil
   ) {
     self.store = store
     self.onOpenSessions = onOpenSessions
@@ -197,6 +209,7 @@ struct SessionView: View {
     self.sidebarShown = sidebarShown
     self.onBack = onBack
     self.hostedCall = hostedCall
+    self.opening = opening
     LabMarks.markOnce("session_view_init", sessionID: store.session?.id)
   }
 
