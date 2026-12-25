@@ -135,44 +135,42 @@ struct PastedTextViewer: View {
             if isDirty {
               Button("Cancel", role: .cancel) { cancelTapped() }
                 .accessibilityIdentifier("pasted-text-cancel")
+                // Anchor to Cancel so iOS 26+ presents the popover from the button, not over the bar.
+                .confirmationDialog("Discard changes?", isPresented: $isConfirmingDiscard, titleVisibility: .visible) {
+                  Button("Discard Changes", role: .destructive) { close() }
+                  Button("Keep Editing", role: .cancel) {}
+                }
             } else {
               Button("Done") { close() }
                 .accessibilityIdentifier("pasted-text-done")
             }
           }
-          ToolbarItemGroup(placement: .primaryAction) {
-            if !isEditable, !summary.opensAsPlainText {
-              Button(wrapsLines ? "Don’t Wrap Lines" : "Wrap Lines", systemImage: wrapsLines ? "arrow.left.and.right.text.vertical" : "text.word.spacing") {
-                wrapsLines.toggle()
-              }
-            }
-            Button(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc") {
-              copyCurrentText()
-              copied = true
-            }
-            .contentTransition(.symbolEffect(.replace))
-            .accessibilityIdentifier("pasted-text-copy")
-            if isEditable {
-              let editor = editor
-              let fallback = text
-              ShareLink(
-                item: PastedTextShareItem { editor.currentText(fallback: fallback) },
-                preview: SharePreview(PastedText.name)
-              )
-            } else {
-              ShareLink(item: text)
-            }
-          }
           if isDirty {
+            // Fold Copy and Share into a menu while dirty so Done sits apart and the title stays untruncated.
+            ToolbarItem(placement: .primaryAction) {
+              Menu("More", systemImage: "ellipsis") {
+                copyAndShareActions
+              }
+              .accessibilityIdentifier("pasted-text-more")
+            }
+            ToolbarSpacer(.fixed, placement: .primaryAction)
             ToolbarItem(placement: .confirmationAction) {
               Button("Done") { save() }
                 .accessibilityIdentifier("pasted-text-done")
             }
+          } else {
+            ToolbarItemGroup(placement: .primaryAction) {
+              if !isEditable, !summary.opensAsPlainText {
+                Button(wrapsLines ? "Don’t Wrap Lines" : "Wrap Lines", systemImage: wrapsLines ? "arrow.left.and.right.text.vertical" : "text.word.spacing") {
+                  wrapsLines.toggle()
+                }
+              }
+              copyAndShareActions
+            }
           }
         }
-        .confirmationDialog("Discard changes?", isPresented: $isConfirmingDiscard, titleVisibility: .visible) {
-          Button("Discard Changes", role: .destructive) { close() }
-          Button("Keep Editing", role: .cancel) {}
+        .onChange(of: isDirty) { _, dirty in
+          if !dirty { isConfirmingDiscard = false }
         }
         .alert("Couldn’t Save Changes", isPresented: $saveFailed) {
           Button("Copy Text") { copyCurrentText() }
@@ -199,6 +197,26 @@ struct PastedTextViewer: View {
       viewer?.onEscape = nil
     }
     .accessibilityIdentifier("pasted-text-viewer")
+  }
+
+  @ViewBuilder
+  private var copyAndShareActions: some View {
+    Button(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc") {
+      copyCurrentText()
+      copied = true
+    }
+    .contentTransition(.symbolEffect(.replace))
+    .accessibilityIdentifier("pasted-text-copy")
+    if isEditable {
+      let editor = editor
+      let fallback = text
+      ShareLink(
+        item: PastedTextShareItem { editor.currentText(fallback: fallback) },
+        preview: SharePreview(PastedText.name)
+      )
+    } else {
+      ShareLink(item: text)
+    }
   }
 
   @ViewBuilder

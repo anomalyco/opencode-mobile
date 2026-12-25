@@ -871,7 +871,35 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
   private func close(home: Bool = true) {
     switch style {
     case .photos: flyOut(velocity: .zero, home: home)
-    case .zoom, .fade: dismiss(animated: true)
+    case .zoom:
+      let presenter = presentingViewController
+      dismiss(animated: true) {
+        Self.refreshSafeAreaInsets(in: presenter)
+      }
+    case .fade: dismiss(animated: true)
+    }
+  }
+
+  /// Recomputes safe-area insets after a zoom dismissal when the source view
+  /// disappeared (for example, saving or clearing an edited paste): UIKit can
+  /// restore the presenting controller's insets while leaving a full-bleed
+  /// child controller stuck on the recessed transition insets.
+  private static func refreshSafeAreaInsets(in presenter: UIViewController?) {
+    guard let presenter, let rootView = presenter.viewIfLoaded, rootView.window != nil else { return }
+    let hasStaleChild = presenter.children.contains { child in
+      guard let view = child.viewIfLoaded, view.isDescendant(of: rootView),
+            view.transform.isIdentity, child.additionalSafeAreaInsets == .zero else { return false }
+      return view.convert(view.bounds, to: rootView) == rootView.bounds
+        && view.safeAreaInsets != rootView.safeAreaInsets
+    }
+    guard hasStaleChild else { return }
+    UIView.performWithoutAnimation {
+      let original = presenter.additionalSafeAreaInsets
+      presenter.additionalSafeAreaInsets = UIEdgeInsets(
+        top: original.top + 1, left: original.left, bottom: original.bottom, right: original.right
+      )
+      presenter.additionalSafeAreaInsets = original
+      rootView.layoutIfNeeded()
     }
   }
 

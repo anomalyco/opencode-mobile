@@ -305,4 +305,211 @@ final class PasteCardLabTests: SessionLabUITestCase {
     shoot("after-relaunch-dark")
     try await markSyncEnd()
   }
+
+  private func selectAllInTextView(_ body: XCUIElement) async throws {
+    let findSelectAll = { () -> XCUIElement in
+      let item = self.app.menuItems["Select All"]
+      if item.exists { return item }
+      let btn = self.app.buttons["Select All"]
+      if btn.exists { return btn }
+      return self.app.descendants(matching: .any).matching(
+        NSPredicate(format: "label == 'Select All' OR identifier == 'Select All'")
+      ).firstMatch
+    }
+    // Fixed offset from the top-left so the second tap still hits the caret
+    // after the keyboard shrinks the text view's height.
+    let pt = body.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 100, dy: 80))
+    pt.tap()
+    _ = app.keyboards.firstMatch.waitForExistence(timeout: 3)
+    try await Task.sleep(for: .milliseconds(700))
+    pt.tap()
+    var selectAll = findSelectAll()
+    if !selectAll.waitForExistence(timeout: 2) {
+      let next = app.buttons["Next Page"]
+      for _ in 0..<4 where next.exists && next.isHittable && !selectAll.exists {
+        next.tap()
+        try await Task.sleep(for: .milliseconds(300))
+        selectAll = findSelectAll()
+      }
+    }
+    XCTAssertTrue(selectAll.waitForExistence(timeout: 3), "Edit menu offers Select All")
+    selectAll.tap()
+    try await Task.sleep(for: .milliseconds(300))
+  }
+
+  /// An unsent Pasted Text card opens without forcing the keyboard, supports
+  /// editing with a discard confirmation and blocked swipe-to-dismiss, saves in
+  /// place (or removes the card when cleared) without dropping the session's
+  /// safe-area insets, and stays read-only once sent.
+  func testEditingPendingPasteCard() async throws {
+    try await startLab(pasteboard: "log", appearance: "dark")
+    let message = answerField(named: "Message")
+    XCTAssertTrue(message.waitForExistence(timeout: 5))
+    paste(into: message)
+
+    let remove = app.buttons["remove-pasted-text-0"]
+    XCTAssertTrue(remove.waitForExistence(timeout: 5), "A 40-line paste is a card")
+    let composerCard = app.buttons["pasted-text-card"]
+    XCTAssertTrue((composerCard.value as? String ?? "").hasPrefix("40 lines"))
+    message.typeText("Can you spot why this crashes?")
+    let sessionTitle = app.staticTexts["Session rendering lab"]
+    let composer = app.descendants(matching: .any)["session-composer"]
+    let initialTitleTop = sessionTitle.frame.minY
+
+    // Opens cleanly without forcing the keyboard.
+    tap(composerCard)
+    let viewer = app.descendants(matching: .any)["pasted-text-viewer"]
+    let body = app.textViews["pasted-text-plain"]
+    XCTAssertTrue(viewer.waitForExistence(timeout: 5))
+    XCTAssertTrue(body.waitForExistence(timeout: 5))
+    try await Task.sleep(for: .milliseconds(800))
+    let kb = app.keyboards.firstMatch
+    XCTAssertFalse(kb.exists, "Opening the editable viewer does not force the keyboard")
+    XCTAssertTrue(app.buttons["pasted-text-done"].exists)
+    XCTAssertTrue(app.buttons["pasted-text-copy"].exists)
+    XCTAssertFalse(app.buttons["pasted-text-cancel"].exists)
+    shoot("edit-viewer-clean")
+
+    // Scroll to the end, tap in, and append a line above the keyboard.
+    body.swipeUp()
+    body.swipeUp()
+    body.swipeUp()
+    try await Task.sleep(for: .milliseconds(500))
+    body.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.94)).tap()
+    XCTAssertTrue(kb.waitForExistence(timeout: 5), "Tapping inside the text raises the keyboard")
+    try await Task.sleep(for: .milliseconds(500))
+    body.typeText("\nNote: only happens on retry after reconnect.")
+    try await Task.sleep(for: .milliseconds(600))
+
+    XCTAssertTrue(app.buttons["pasted-text-cancel"].waitForExistence(timeout: 3))
+    XCTAssertTrue(app.buttons["pasted-text-done"].exists)
+    let more = app.buttons["pasted-text-more"]
+    XCTAssertTrue(more.exists, "Copy and Share fold into More while dirty")
+    let editedHeader = app.descendants(matching: .any).matching(
+      NSPredicate(format: "label CONTAINS 'Edited'")
+    ).firstMatch
+    XCTAssertTrue(editedHeader.waitForExistence(timeout: 3))
+    XCTAssertLessThanOrEqual(body.frame.maxY, kb.frame.minY + 1, "Text view stays above the keyboard")
+    shoot("edit-viewer-dirty")
+
+    // Copy remains reachable inside More while dirty.
+    tap(more)
+    XCTAssertTrue(app.buttons["pasted-text-copy"].waitForExistence(timeout: 3))
+    let menuDismiss = app.otherElements["PopoverDismissRegion"]
+    if menuDismiss.exists {
+      menuDismiss.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.4)).tap()
+    } else {
+      app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.4)).tap()
+    }
+    try await Task.sleep(for: .milliseconds(400))
+
+    // Cancel while dirty asks before discarding; dismissing keeps the edit.
+    tap(app.buttons["pasted-text-cancel"])
+    let discard = app.buttons["Discard Changes"]
+    XCTAssertTrue(discard.waitForExistence(timeout: 3))
+    XCTAssertTrue(text(containing: "Discard changes?").exists)
+    try await Task.sleep(for: .milliseconds(500))
+    shoot("edit-discard-dialog")
+    let keepEditing = app.buttons["Keep Editing"]
+    if keepEditing.exists {
+      tap(keepEditing)
+    } else {
+      // iOS 26+ popover confirmation dialogs omit role: .cancel and dismiss via the backdrop.
+      let dismissRegion = app.otherElements["PopoverDismissRegion"]
+      XCTAssertTrue(dismissRegion.exists)
+      dismissRegion.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.45)).tap()
+    }
+    try await waitUntil(timeout: 3) { !discard.exists }
+    XCTAssertTrue(viewer.exists)
+    XCTAssertTrue((body.value as? String ?? "").contains("only happens on retry after reconnect"))
+
+    // Swipe-down dismiss is blocked while dirty (header and scrolled-to-top body).
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08))
+      .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)))
+    try await Task.sleep(for: .milliseconds(500))
+    XCTAssertTrue(viewer.exists, "Dragging the header does not dismiss while dirty")
+    body.swipeDown()
+    body.swipeDown()
+    body.swipeDown()
+    try await Task.sleep(for: .milliseconds(400))
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+      .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)))
+    try await Task.sleep(for: .milliseconds(500))
+    XCTAssertTrue(viewer.exists, "Dragging the body does not dismiss while dirty")
+
+    // Prepend a tag so the card preview changes too, then save.
+    body.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 10, dy: 18)).tap()
+    try await Task.sleep(for: .milliseconds(300))
+    body.typeText("[retry] ")
+    tap(app.buttons["pasted-text-done"])
+    try await waitUntil(timeout: 5) { !viewer.exists }
+    try await Task.sleep(for: .milliseconds(600))
+    let savedValue = composerCard.value as? String ?? ""
+    XCTAssertTrue(savedValue.hasPrefix("41 lines"), "Expected 41 lines, got: \(savedValue)")
+    XCTAssertEqual(sessionTitle.frame.minY, initialTitleTop, accuracy: 1, "Saving preserves top safe-area inset")
+    XCTAssertLessThanOrEqual(composer.frame.maxY, app.frame.maxY, "Saving preserves bottom safe-area inset")
+    shoot("edit-composer-saved")
+
+    // Reopening shows the saved text cleanly; Done without edits keeps it.
+    tap(composerCard)
+    XCTAssertTrue(body.waitForExistence(timeout: 5))
+    let reopened = body.value as? String ?? ""
+    XCTAssertTrue(reopened.contains("only happens on retry after reconnect"))
+    XCTAssertTrue(reopened.contains("[retry]"))
+    XCTAssertFalse(app.buttons["pasted-text-cancel"].exists)
+    tap(app.buttons["pasted-text-done"])
+    try await waitUntil(timeout: 5) { !viewer.exists }
+    XCTAssertEqual(composerCard.value as? String ?? "", savedValue)
+
+    // Discard Changes drops new edits and keeps the previously saved text.
+    tap(composerCard)
+    XCTAssertTrue(body.waitForExistence(timeout: 5))
+    body.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 100, dy: 80)).tap()
+    try await Task.sleep(for: .milliseconds(300))
+    body.typeText("DISCARD_TOKEN_99 ")
+    XCTAssertTrue(app.buttons["pasted-text-cancel"].waitForExistence(timeout: 3))
+    tap(app.buttons["pasted-text-cancel"])
+    XCTAssertTrue(discard.waitForExistence(timeout: 3))
+    tap(discard)
+    try await waitUntil(timeout: 5) { !viewer.exists }
+    XCTAssertEqual(composerCard.value as? String ?? "", savedValue)
+
+    tap(composerCard)
+    XCTAssertTrue(body.waitForExistence(timeout: 5))
+    let afterDiscard = body.value as? String ?? ""
+    XCTAssertFalse(afterDiscard.contains("DISCARD_TOKEN_99"))
+    XCTAssertTrue(afterDiscard.contains("only happens on retry after reconnect"))
+
+    // Clearing all text and tapping Done removes the card and keeps safe-area insets.
+    try await selectAllInTextView(body)
+    body.typeText(XCUIKeyboardKey.delete.rawValue)
+    try await waitUntil(timeout: 3) { (body.value as? String ?? "").isEmpty }
+    tap(app.buttons["pasted-text-done"])
+    try await waitUntil(timeout: 5) { !viewer.exists }
+    try await Task.sleep(for: .milliseconds(600))
+    XCTAssertFalse(composerCard.exists, "Clearing all text removes the card")
+    XCTAssertFalse(remove.exists)
+    XCTAssertEqual(sessionTitle.frame.minY, initialTitleTop, accuracy: 1, "Clearing preserves top safe-area inset")
+    XCTAssertLessThanOrEqual(composer.frame.maxY, app.frame.maxY, "Clearing preserves bottom safe-area inset")
+
+    // A sent card stays strictly read-only.
+    paste(into: message)
+    XCTAssertTrue(remove.waitForExistence(timeout: 5))
+    tap(button("Send message"))
+    try await waitUntil(timeout: 5) { !remove.exists }
+    let sentCard = app.buttons["pasted-text-card"]
+    XCTAssertTrue(sentCard.waitForExistence(timeout: 5))
+    try await waitUntilStill([sentCard])
+    tap(sentCard)
+    let codeView = app.descendants(matching: .any)["agent-file-code"]
+    XCTAssertTrue(codeView.waitForExistence(timeout: 5))
+    XCTAssertFalse(body.exists)
+    codeView.tap()
+    try await Task.sleep(for: .milliseconds(500))
+    XCTAssertFalse(kb.exists, "Tapping a sent paste does not raise the keyboard")
+    XCTAssertFalse(app.buttons["pasted-text-cancel"].exists)
+    shoot("edit-sent-readonly")
+    tap(app.buttons["pasted-text-done"])
+    try await waitUntil(timeout: 5) { !viewer.exists }
+  }
 }
