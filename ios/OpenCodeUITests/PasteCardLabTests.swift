@@ -134,8 +134,8 @@ final class PasteCardLabTests: SessionLabUITestCase {
   }
 
   /// 5 MB on one line, then 25,000 lines: typing beside the card stays
-  /// quick (the card never rescans the paste), and the viewer opens it as
-  /// plain text or numbered lines without stalling.
+  /// quick (the card never rescans the paste), and the viewer opens the
+  /// pending card as plain text without stalling.
   func testTypingBesideABigCardStaysResponsive() async throws {
     for kind in ["big", "lines"] {
       try await startLab(pasteboard: kind, appearance: "dark")
@@ -157,7 +157,7 @@ final class PasteCardLabTests: SessionLabUITestCase {
       tap(app.buttons["pasted-text-card"])
       let viewer = app.descendants(matching: .any)["pasted-text-viewer"]
       XCTAssertTrue(viewer.waitForExistence(timeout: 5))
-      let body = app.descendants(matching: .any)[kind == "big" ? "pasted-text-plain" : "agent-file-code"]
+      let body = app.descendants(matching: .any)["pasted-text-plain"]
       XCTAssertTrue(body.waitForExistence(timeout: 10), "\(kind): the viewer shows the text")
       try await Task.sleep(for: .milliseconds(600))
       shoot("big-viewer-\(kind)")

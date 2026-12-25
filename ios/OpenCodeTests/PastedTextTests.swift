@@ -373,3 +373,545 @@ struct UserBubbleFoldTests {
     #expect(ImagePasteTextView.isSingleAppendedNewline("hello\r\n", after: "hello\r"))
   }
 }
+
+@MainActor
+struct PastedTextEditingTests {
+  private let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
+  private let session = OpenCodeSession(id: "ses_edit", title: "Edit Paste", projectID: "p", directory: "/project", updatedAt: .now)
+  private let original = (1...20).map { "line \($0)" }.joined(separator: "\n")
+
+  private func makeStore(
+    _ state: SessionFeature.State,
+    persistence: ComposerPersistence? = nil,
+    uuid: UUIDGenerator = .incrementing
+  ) -> TestStoreOf<SessionFeature> {
+    TestStore(initialState: state) {
+      SessionFeature()
+    } withDependencies: {
+      $0.uuid = uuid
+      if let persistence {
+        $0.composerPersistence = persistence
+      }
+    }
+  }
+
+  @Test func editingReplacesInPlaceWithFreshIDNormalizesLineEndingsAndClearsStaleMediaHash() async {
+    let first = OpenCodeOutgoingAttachment(
+      id: UUID(uuidString: "00000000-0000-0000-0000-000000000101")!,
+      data: Data([0x89, 0x50]),
+      mime: "image/png"
+    )
+    let pasteID = UUID(uuidString: "00000000-0000-0000-0000-000000000102")!
+    var restored = PastedText.attachment(original, id: pasteID)
+    restored.mediaHash = "deadbeef"
+    restored.byteCount = Int64(restored.data.count)
+    let last = OpenCodeOutgoingAttachment(
+      id: UUID(uuidString: "00000000-0000-0000-0000-000000000103")!,
+      data: Data("%PDF".utf8),
+      mime: "application/pdf",
+      name: "Spec.pdf"
+    )
+
+    var state = SessionFeature.State(server: server, session: session, cachedItems: [])
+    state.pendingAttachments = [first, restored, last]
+    let store = makeStore(state)
+
+    // Shortened below the card threshold, it stays a card in the same slot,
+    // with a fresh ID so persisted attachment blobs remain immutable.
+    let expectedID = UUID(0)
+    let expected = PastedText.attachment("short\nedited\ntext", id: expectedID)
+    await store.send(.pastedTextUpdated(id: pasteID, text: "short\r\nedited\rtext")) {
+      $0.pendingAttachments = [first, expected, last]
+    }
+    let saved = store.state.pendingAttachments[1]
+    #expect(saved.id == expectedID)
+    #expect(saved.id != pasteID)
+    #expect(saved.mediaHash == nil)
+    #expect(saved.byteCount == nil)
+    #expect(saved.data == Data("short\nedited\ntext".utf8))
+    #expect(saved.pastedText == "short\nedited\ntext")
+    #expect(saved.pasted == PastedTextSummary("short\nedited\ntext"))
+    #expect(saved.promptURI == saved.dataURL)
+  }
+
+  @Test func savingUnchangedTextIncludingHydratedCRLFIsANoOpWithoutRecomputingSummary() async {
+    let pasteID = UUID(uuidString: "00000000-0000-0000-0000-000000000104")!
+    let crlfID = UUID(uuidString: "00000000-0000-0000-0000-000000000114")!
+    let crlfText = "alpha\r\nbeta\r\ngamma"
+    let hydratedCRLF = OpenCodeOutgoingAttachment(
+      id: crlfID,
+      data: Data(crlfText.utf8),
+      mime: PastedText.mime,
+      name: PastedText.name,
+      mediaHash: "keep-hash",
+      byteCount: Int64(crlfText.utf8.count),
+      pastedText: crlfText,
+      pasted: PastedTextSummary(crlfText)
+    )
+    var state = SessionFeature.State(server: server, session: session, cachedItems: [])
+    state.pendingAttachments = [PastedText.attachment(original, id: pasteID), hydratedCRLF]
+    let store = makeStore(state)
+
+#if DEBUG
+    let tally = PastedTextSummary.Tally()
+    await PastedTextSummary.$tally.withValue(tally) {
+      await store.send(.pastedTextUpdated(id: pasteID, text: original))
+      await store.send(.pastedTextUpdated(id: pasteID, text: original.replacingOccurrences(of: "\n", with: "\r\n")))
+      await store.send(.pastedTextUpdated(id: crlfID, text: crlfText))
+      await store.send(.pastedTextUpdated(id: crlfID, text: "alpha\nbeta\ngamma"))
+    }
+    #expect(tally.count == 0)
+#else
+    await store.send(.pastedTextUpdated(id: pasteID, text: original))
+    await store.send(.pastedTextUpdated(id: crlfID, text: crlfText))
+#endif
+    #expect(store.state.pendingAttachments[1].mediaHash == "keep-hash")
+  }
+
+  @Test func canonicallyEquivalentUnicodeByteChangeIsSaved() async {
+    let pasteID = UUID(uuidString: "00000000-0000-0000-0000-000000000115")!
+    let nfc = "caf\u{00E9}"
+    let nfd = "cafe\u{0301}"
+    var state = SessionFeature.State(server: server, session: session, cachedItems: [])
+    state.pendingAttachments = [PastedText.attachment(nfc, id: pasteID)]
+    let store = makeStore(state)
+
+    let expected = PastedText.attachment(nfd, id: UUID(0))
+#if DEBUG
+    let tally = PastedTextSummary.Tally()
+    await PastedTextSummary.$tally.withValue(tally) {
+      await store.send(.pastedTextUpdated(id: pasteID, text: nfd)) {
+        $0.pendingAttachments = [expected]
+      }
+    }
+    #expect(tally.count == 1)
+#else
+    await store.send(.pastedTextUpdated(id: pasteID, text: nfd)) {
+      $0.pendingAttachments = [expected]
+    }
+#endif
+    #expect(store.state.pendingAttachments[0].data == Data(nfd.utf8))
+  }
+
+  @Test func clearingAllTextRemovesTheAttachment() async {
+    let pasteID = UUID(uuidString: "00000000-0000-0000-0000-000000000105")!
+    let other = OpenCodeOutgoingAttachment(
+      id: UUID(uuidString: "00000000-0000-0000-0000-000000000106")!,
+      data: Data([1, 2, 3]),
+      mime: "image/png"
+    )
+    var state = SessionFeature.State(server: server, session: session, cachedItems: [])
+    state.pendingAttachments = [PastedText.attachment(original, id: pasteID), other]
+    let store = makeStore(state)
+
+    await store.send(.pastedTextUpdated(id: pasteID, text: "")) {
+      $0.pendingAttachments = [other]
+    }
+  }
+
+  @Test func updatingMissingOrNonPastedAttachmentIsANoOp() async {
+    let pdfID = UUID(uuidString: "00000000-0000-0000-0000-000000000107")!
+    let pdf = OpenCodeOutgoingAttachment(id: pdfID, data: Data("%PDF".utf8), mime: "application/pdf", name: "Spec.pdf")
+    var state = SessionFeature.State(server: server, session: session, cachedItems: [])
+    state.pendingAttachments = [pdf]
+    let store = makeStore(state)
+
+    await store.send(.pastedTextUpdated(id: UUID(uuidString: "00000000-0000-0000-0000-000000000108")!, text: "ghost"))
+    await store.send(.pastedTextUpdated(id: pdfID, text: "not a paste"))
+  }
+
+  @Test func editingWhileComposerIsParkedUpdatesAndClearsTheParkedDraft() async {
+    let pasteID = UUID(uuidString: "00000000-0000-0000-0000-000000000109")!
+    var state = SessionFeature.State(server: server, session: session, cachedItems: [])
+    state.pendingAttachments = [PastedText.attachment(original, id: pasteID)]
+    state.beginAnswering()
+    let store = makeStore(state)
+
+    let updatedID = UUID(0)
+    let updated = PastedText.attachment("updated while parked", id: updatedID)
+    await store.send(.pastedTextUpdated(id: pasteID, text: "updated while parked")) {
+      $0.parkedComposer?.attachments = [updated]
+    }
+    await store.send(.pastedTextUpdated(id: updatedID, text: "")) {
+      $0.parkedComposer?.attachments = []
+    }
+  }
+
+  @Test func editingARevertedPasteInvalidatesUndoSnapshotForRedoAndExternalClear() async {
+    let pasteID = UUID(uuidString: "00000000-0000-0000-0000-000000000116")!
+    let snapshot = SessionFeature.State.UndoSnapshot(
+      restoredDraft: "Restored prompt",
+      priorDraft: "Earlier draft",
+      attachmentIDs: [pasteID]
+    )
+
+    // Local redo keeps the edited paste and restored draft.
+    var redoState = SessionFeature.State(server: server, session: session, cachedItems: [])
+    redoState.draft = "Restored prompt"
+    redoState.pendingAttachments = [PastedText.attachment(original, id: pasteID)]
+    redoState.undoSnapshot = snapshot
+    let redoStore = makeStore(redoState)
+    redoStore.exhaustivity = .off(showSkippedAssertions: false)
+
+    let edited = PastedText.attachment("edited after revert", id: UUID(0))
+    await redoStore.send(.pastedTextUpdated(id: pasteID, text: "edited after revert"))
+    #expect(redoStore.state.undoSnapshot == nil)
+    await redoStore.send(.redone(sessionID: session.id, nil))
+    #expect(redoStore.state.draft == "Restored prompt")
+    #expect(redoStore.state.pendingAttachments == [edited])
+
+    // External revert clearance while parked also keeps the edited paste.
+    var parkedState = SessionFeature.State(server: server, session: session, cachedItems: [])
+    parkedState.draft = "Restored prompt"
+    parkedState.pendingAttachments = [PastedText.attachment(original, id: pasteID)]
+    parkedState.undoSnapshot = snapshot
+    parkedState.beginAnswering()
+    let parkedStore = TestStore(initialState: parkedState) { SessionFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.openCodeClient.getSession = { _, _ throws(OpenCodeClientError) in
+        let (stream, _) = AsyncStream<Void>.makeStream()
+        for await _ in stream {}
+        throw OpenCodeClientError(message: "Cancelled")
+      }
+      $0.openCodeClient.transcript = { _, _, _ throws(OpenCodeClientError) in
+        let (stream, _) = AsyncStream<Void>.makeStream()
+        for await _ in stream {}
+        throw OpenCodeClientError(message: "Cancelled")
+      }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+    }
+    parkedStore.exhaustivity = .off(showSkippedAssertions: false)
+
+    await parkedStore.send(.pastedTextUpdated(id: pasteID, text: "edited after revert"))
+    #expect(parkedStore.state.parkedComposer?.undoSnapshot == nil)
+    await parkedStore.send(.revertChanged(sessionID: session.id, messageID: nil, committed: false))
+    #expect(parkedStore.state.parkedComposer?.text == "Restored prompt")
+    #expect(parkedStore.state.parkedComposer?.attachments == [edited])
+    await parkedStore.skipInFlightEffects()
+  }
+
+  @Test func externalRevertClearanceBeforeDoneRejectsSaveAndPreservesBuffer() async {
+    let pasteID = UUID(uuidString: "00000000-0000-0000-0000-000000000119")!
+    var state = SessionFeature.State(server: server, session: session, cachedItems: [])
+    state.draft = "Restored prompt"
+    state.pendingAttachments = [PastedText.attachment(original, id: pasteID)]
+    state.undoSnapshot = SessionFeature.State.UndoSnapshot(
+      restoredDraft: "Restored prompt",
+      priorDraft: "Earlier draft",
+      attachmentIDs: [pasteID]
+    )
+    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.openCodeClient.getSession = { _, _ throws(OpenCodeClientError) in
+        let (stream, _) = AsyncStream<Void>.makeStream()
+        for await _ in stream {}
+        throw OpenCodeClientError(message: "Cancelled")
+      }
+      $0.openCodeClient.transcript = { _, _, _ throws(OpenCodeClientError) in
+        let (stream, _) = AsyncStream<Void>.makeStream()
+        for await _ in stream {}
+        throw OpenCodeClientError(message: "Cancelled")
+      }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    // User edits in the viewer buffer while another client clears the revert.
+    let buffer = PastedTextEditorBuffer()
+    let editable = PastedPlainTextView(text: original, isEditable: true, buffer: buffer)
+    let view = editable.makeTextView(coordinator: editable.makeCoordinator())
+    view.text = "in-progress edit"
+
+    #expect(store.state.canUpdatePastedText(id: pasteID))
+    await store.send(.revertChanged(sessionID: session.id, messageID: nil, committed: false))
+    #expect(store.state.pendingAttachments.isEmpty)
+    #expect(!store.state.canUpdatePastedText(id: pasteID))
+
+    // Done is rejected, keeping the live buffer intact for recovery, and a
+    // direct reducer update does not resurrect the removed attachment.
+    let accepted = buffer.commit(original: original) { _ in
+      store.state.canUpdatePastedText(id: pasteID)
+    }
+    #expect(!accepted)
+    #expect(buffer.currentText(fallback: "") == "in-progress edit")
+    await store.send(.pastedTextUpdated(id: pasteID, text: "in-progress edit"))
+    #expect(store.state.pendingAttachments.isEmpty)
+    await store.skipInFlightEffects()
+  }
+
+  @Test func poppedSubagentScopedStoreRejectsSaveAndPreservesBuffer() throws {
+    let root = OpenCodeSession(id: "root", title: "Root", projectID: "p", directory: "/project", updatedAt: .now)
+    let child = OpenCodeSession(id: "child", title: "Child", projectID: "p", directory: "/project", updatedAt: .now, parentID: "root")
+    let pasteID = UUID(uuidString: "00000000-0000-0000-0000-000000000120")!
+
+    var homeState = HomeFeature.State(server: server, snapshot: .init(projects: [], sessions: [root], activeSessionIDs: []))
+    homeState.sessionDetail = homeState.makeDetail(for: root, cachedItems: [])
+    var childState = homeState.makeDetail(for: child, cachedItems: [])
+    childState.pendingAttachments = [PastedText.attachment(original, id: pasteID)]
+    homeState.subagentStack.append(childState)
+
+    let homeStore = Store(initialState: homeState) { HomeFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+    }
+    let retainedChild = try #require(Array(homeStore.scope(state: \.subagentStack, action: \.subagentStack)).first)
+
+    // Normalized-only change is a no-op and returns true while live.
+    #expect(SessionFeature.applyPastedTextEdit(
+      id: pasteID,
+      text: original.replacingOccurrences(of: "\n", with: "\r\n"),
+      to: retainedChild
+    ))
+    // Real edit on the live scoped store replaces the ID and returns true.
+    #expect(SessionFeature.applyPastedTextEdit(id: pasteID, text: "first edit", to: retainedChild))
+    let replacedID = try #require(retainedChild.pendingAttachments.first?.id)
+    #expect(replacedID != pasteID)
+
+    // External deletion pops the subagent while the viewer retains its scoped store.
+    homeStore.send(.serverEvent(.sessionDeleted(sessionID: child.id)))
+    #expect(homeStore.subagentStack.isEmpty)
+    // TCA keeps cached child state, so the preflight still sees the attachment,
+    // but the post-send check detects that the stale action was dropped.
+    #expect(retainedChild.state.canUpdatePastedText(id: replacedID))
+
+    let buffer = PastedTextEditorBuffer()
+    let editable = PastedPlainTextView(text: "first edit", isEditable: true, buffer: buffer)
+    let view = editable.makeTextView(coordinator: editable.makeCoordinator())
+    view.text = "unsaved after delete"
+
+    let accepted = buffer.commit(original: "first edit") { updated in
+      SessionFeature.applyPastedTextEdit(id: replacedID, text: updated, to: retainedChild)
+    }
+    #expect(!accepted)
+    #expect(buffer.currentText(fallback: "") == "unsaved after delete")
+  }
+
+  @Test func editingIsIgnoredWhileWaitingForUploadsAndAfterDeferredSend() async {
+    let sent = LockIsolated<[[OpenCodeOutgoingAttachment]]>([])
+    let pasteID = UUID(uuidString: "00000000-0000-0000-0000-000000000117")!
+    let fileID = UUID(uuidString: "00000000-0000-0000-0000-000000000118")!
+    let staged = ComposerStagedFile(
+      id: fileID,
+      name: "notes.txt",
+      mime: "text/plain",
+      size: 4,
+      url: FileManager.default.temporaryDirectory.appending(component: "notes-\(fileID.uuidString).txt")
+    )
+    var state = SessionFeature.State(server: server, session: session, cachedItems: [])
+    state.pendingAttachments = [PastedText.attachment(original, id: pasteID)]
+    state.pendingFiles = [ComposerFileAttachment(staged, status: .uploading(sent: 0))]
+    state.sendAfterUploads = .steer
+
+    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.openCodeClient.sendPrompt = { _, _, _, attachments, _, _, _ in sent.withValue { $0.append(attachments) } }
+      $0.openCodeClient.waitForIdle = OpenCodeClient.neverIdle
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+      $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Missing", statusCode: 404) }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    #expect(store.state.isWaitingForUploads)
+    await store.send(.pastedTextUpdated(id: pasteID, text: "too late"))
+    #expect(store.state.pendingAttachments.first?.pastedText == original)
+
+    await store.send(.fileUploadFinished(id: fileID, .success("/tmp/notes.txt")))
+    await store.receive(\.promptAdmitted, timeout: .seconds(2))
+    #expect(sent.value.first?.first?.pastedText == original)
+    #expect(store.state.pendingAttachments.isEmpty)
+
+    // A late update after the deferred send never resurrects the attachment.
+    await store.send(.pastedTextUpdated(id: pasteID, text: "after send"))
+    #expect(store.state.pendingAttachments.isEmpty)
+  }
+
+  @Test func editedPastePersistsAtomicallyWithImmutableBlobsIncludingSameSummaryEdits() async throws {
+    let tempDir = FileManager.default.temporaryDirectory.appending(component: "pasted-edit-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { try? FileManager.default.removeItem(at: tempDir) }
+
+    let failManifest = LockIsolated(false)
+    let live = ComposerPersistenceStorage.live(tempDir)
+    var storage = live
+    storage.writeStateData = { data in
+      if failManifest.value { return false }
+      return live.writeStateData(data)
+    }
+
+    let pasteID = UUID(uuidString: "00000000-0000-0000-0000-000000000110")!
+    let firstPersistence = ComposerPersistence.make(storage: storage, debounce: .seconds(60))
+    var initial = PastedText.attachment(original, id: pasteID)
+    initial.mediaHash = "deadbeef"
+    initial.byteCount = Int64(initial.data.count)
+
+    let state = SessionFeature.State(server: server, session: session, cachedItems: [])
+    let store = makeStore(state, persistence: firstPersistence)
+    await store.send(.attachmentAdded(initial)) {
+      $0.pendingAttachments = [initial]
+    }
+    await firstPersistence.flush()
+
+    // Edit line 10 with the same byte length so `PastedTextSummary` (including
+    // its two-line preview) is identical to the original record.
+    let sameSummaryText = original.replacingOccurrences(of: "line 10", with: "line XX")
+    #expect(PastedTextSummary(sameSummaryText) == initial.pasted)
+    let sameSummary = PastedText.attachment(sameSummaryText, id: UUID(0))
+    await store.send(.pastedTextUpdated(id: pasteID, text: sameSummaryText)) {
+      $0.pendingAttachments = [sameSummary]
+    }
+
+    // If the manifest write fails, relaunching still sees the intact original
+    // blob, summary, and mediaHash (never new bytes paired with old metadata).
+    failManifest.setValue(true)
+    await firstPersistence.flush()
+    let beforeCommit = ComposerPersistence.make(storage: .live(tempDir), debounce: .seconds(60))
+    #expect(beforeCommit.loadDraft(server.persistenceID, session.id)?.draft.attachments == [initial])
+
+    // Once the manifest lands, relaunching sees the edited paste and the old
+    // blob has been cleaned up.
+    failManifest.setValue(false)
+    await firstPersistence.flush()
+    let reloadedSame = ComposerPersistence.make(storage: .live(tempDir), debounce: .seconds(60))
+    let restoredSame = try #require(reloadedSame.loadDraft(server.persistenceID, session.id))
+    #expect(restoredSame.draft.attachments == [sameSummary])
+    #expect(live.readAttachment(pasteID) == nil)
+    #expect(live.readAttachment(sameSummary.id) == sameSummary.data)
+  }
+
+  @Test func sendingAfterEditingPostsTheEditedText() async {
+    let sent = LockIsolated<[[OpenCodeOutgoingAttachment]]>([])
+    let pasteID = UUID(uuidString: "00000000-0000-0000-0000-000000000111")!
+    var restored = PastedText.attachment(original, id: pasteID)
+    restored.mediaHash = "stale-hash"
+    var state = SessionFeature.State(server: server, session: session, cachedItems: [])
+    state.pendingAttachments = [restored]
+
+    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.openCodeClient.sendPrompt = { _, _, _, attachments, _, _, _ in sent.withValue { $0.append(attachments) } }
+      $0.openCodeClient.waitForIdle = OpenCodeClient.neverIdle
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+      $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Missing", statusCode: 404) }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    let edited = "edited prompt\nwith fresh bytes"
+    await store.send(.pastedTextUpdated(id: pasteID, text: edited))
+    await store.send(.sendTapped)
+    await store.receive(\.promptAdmitted, timeout: .seconds(2))
+
+    #expect(sent.value.count == 1)
+    #expect(sent.value.first?.first?.pastedText == edited)
+    #expect(sent.value.first?.first?.mediaHash == nil)
+    #expect(sent.value.first?.first?.promptURI == "data:text/plain;base64," + Data(edited.utf8).base64EncodedString())
+  }
+
+  @Test func plainTextViewConfigurationDirtyTrackingAndReadOnlyGuards() {
+    let buffer = PastedTextEditorBuffer()
+    var dirtyEvents: [Bool] = []
+    let editable = PastedPlainTextView(
+      text: "hello\nworld",
+      isEditable: true,
+      buffer: buffer,
+      onDirtyChange: { dirtyEvents.append($0) }
+    )
+    let coordinator = editable.makeCoordinator()
+    let view = editable.makeTextView(coordinator: coordinator)
+    #expect(view.isEditable)
+    #expect(view.textLayoutManager != nil)
+    #expect(view.smartQuotesType == .no)
+    #expect(view.smartDashesType == .no)
+    #expect(view.smartInsertDeleteType == .no)
+    #expect(view.isFindInteractionEnabled)
+    #expect(view.keyboardDismissMode == .interactive)
+    #expect(dirtyEvents.isEmpty)
+
+    view.text = "hello\nworld!"
+    coordinator.textViewDidChange(view)
+    #expect(dirtyEvents == [true])
+    #expect(buffer.currentText(fallback: "") == "hello\nworld!")
+    #expect(view.textLayoutManager != nil, "Dirty tracking keeps TextKit 2 active")
+
+    view.text = "hello\nworld"
+    coordinator.textViewDidChange(view)
+    #expect(dirtyEvents == [true, false])
+
+    // Past the exact-compare cap, a same-length change stays marked dirty
+    // without scanning the buffer on every keystroke.
+    let large = String(repeating: "a", count: PastedPlainTextView.Coordinator.exactCompareUTF16Limit + 1)
+    let largeEditable = PastedPlainTextView(text: large, isEditable: true)
+    let largeCoordinator = largeEditable.makeCoordinator()
+    let largeView = largeEditable.makeTextView(coordinator: largeCoordinator)
+    largeCoordinator.textViewDidChange(largeView)
+    #expect(largeCoordinator.isDirty)
+
+    let readOnly = PastedPlainTextView(text: "hello")
+    let readOnlyView = readOnly.makeTextView(coordinator: readOnly.makeCoordinator())
+    #expect(!readOnlyView.isEditable)
+    #expect(readOnlyView.isFindInteractionEnabled)
+
+    let normalSummary = PastedTextSummary("hello\nworld")
+    #expect(!PastedTextViewer(text: "hello\nworld", summary: normalSummary).isEditable)
+    #expect(PastedTextViewer(text: "hello\nworld", summary: normalSummary, onSave: { _ in true }).isEditable)
+
+    let hugeLine = PastedTextSummary(
+      lineCount: 1,
+      byteCount: PastedTextSummary.plainLineBytes + 1,
+      longestLineBytes: PastedTextSummary.plainLineBytes + 1,
+      preview: ["a"]
+    )
+    #expect(!PastedTextViewer(text: "a", summary: hugeLine, onSave: { _ in true }).isEditable)
+
+#if DEBUG
+    let tally = PastedTextSummary.Tally()
+    PastedTextSummary.$tally.withValue(tally) {
+      let host = UIHostingController(rootView: PastedTextViewer(text: "hello\nworld", summary: normalSummary, onSave: { _ in true }))
+      _ = host.view
+    }
+    #expect(tally.count == 0)
+#endif
+  }
+
+  @Test func mediaViewerControllerBlocksInteractiveDismissAndForwardsEscape() {
+    let downward = CGPoint(x: 0, y: 500)
+    let origin = CGPoint(x: 100, y: 100)
+
+    let fadeState = MediaViewerState(sourceID: nil)
+    var escaped = 0
+    fadeState.onEscape = { escaped += 1 }
+    let fadeController = MediaViewerController(
+      content: AnyView(EmptyView()),
+      state: fadeState,
+      isMedia: false,
+      reducesMotion: true
+    )
+    fadeController.loadViewIfNeeded()
+    #expect(!fadeController.isModalInPresentation)
+    #expect(fadeController.shouldBeginDismissPan(velocity: downward, location: origin))
+
+    fadeState.setInteractiveDismissDisabled(true)
+    #expect(fadeController.isModalInPresentation)
+    #expect(!fadeController.shouldBeginDismissPan(velocity: downward, location: origin))
+    #expect(fadeController.accessibilityPerformEscape())
+    #expect(escaped == 1)
+
+    fadeState.setInteractiveDismissDisabled(false)
+    #expect(!fadeController.isModalInPresentation)
+    #expect(fadeController.shouldBeginDismissPan(velocity: downward, location: origin))
+
+    let zoomState = MediaViewerState(sourceID: nil)
+    let zoomController = MediaViewerController(
+      content: AnyView(EmptyView()),
+      state: zoomState,
+      isMedia: false,
+      reducesMotion: false
+    )
+    #expect(!zoomController.isModalInPresentation)
+    #expect(MediaViewerController.allowsInteractiveDismiss(zoomState))
+    zoomState.setInteractiveDismissDisabled(true)
+    #expect(zoomController.isModalInPresentation)
+    #expect(!MediaViewerController.allowsInteractiveDismiss(zoomState))
+  }
+}

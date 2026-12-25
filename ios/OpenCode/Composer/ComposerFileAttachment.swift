@@ -224,6 +224,8 @@ struct ComposerAttachmentsFeature {
     /// without a haptic of its own: one haptic per Add, not one per photo.
     case attachmentLanded(OpenCodeOutgoingAttachment)
     case attachmentRemoved(Int)
+    /// Replaces a pending Pasted Text attachment's text, or removes it when empty.
+    case pastedTextUpdated(id: UUID, text: String)
     /// Draw on Image's image, for the session whose viewer it came from
     /// (`from`). It lands like a pasted image, or not at all once that
     /// session's screen has gone.
@@ -316,6 +318,7 @@ struct ComposerAttachmentsFeature {
 
       case .attachmentAdded,
            .attachmentLanded,
+           .pastedTextUpdated,
            .drawingAdded,
            .inlineFileLoaded,
            .filesStaged,

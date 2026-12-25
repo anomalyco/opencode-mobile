@@ -891,6 +891,9 @@ struct SessionFeature {
       .composerAttachments(.attachmentAdded(attachment))
     }
     static func attachmentRemoved(_ index: Int) -> Self { .composerAttachments(.attachmentRemoved(index)) }
+    static func pastedTextUpdated(id: UUID, text: String) -> Self {
+      .composerAttachments(.pastedTextUpdated(id: id, text: text))
+    }
     static func filesStaged(_ files: [ComposerStagedFile]) -> Self { .composerAttachments(.filesStaged(files)) }
     static func fileUploadProgress(id: UUID, sent: Int64) -> Self {
       .composerAttachments(.fileUploadProgress(id: id, sent: sent))
