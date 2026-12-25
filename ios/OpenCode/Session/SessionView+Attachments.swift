@@ -270,9 +270,10 @@ extension SessionView {
     }
   }
 
-  /// A long paste, sent as a text file; a tap reads it.
+  /// A long paste, sent as a text file; a tap opens it to view or edit.
   private func pastedTextChip(_ text: String, summary: PastedTextSummary, attachment: OpenCodeOutgoingAttachment, index: Int) -> some View {
-    removableAttachment(
+    let attachmentID = attachment.id
+    return removableAttachment(
       label: "Remove \(PastedText.name)",
       identifier: "remove-pasted-text-\(index)",
       onRemove: { _ = store.send(.attachmentRemoved(index)) }
@@ -280,12 +281,15 @@ extension SessionView {
       PastedTextCard(
         text: text,
         summary: summary,
-        id: "composer-paste-\(attachment.id.uuidString)",
+        id: "composer-paste-\(attachmentID.uuidString)",
         width: ComposerFileChip.width,
         height: ComposerFileChip.height,
         fill: Color(.secondarySystemFill),
         cornerRadius: attachmentRadius,
-        headerTrailingInset: 14
+        headerTrailingInset: 14,
+        onSave: store.isWaitingForUploads ? nil : { [store] updated in
+          SessionFeature.applyPastedTextEdit(id: attachmentID, text: updated, to: store)
+        }
       )
     }
   }

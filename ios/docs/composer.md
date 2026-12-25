@@ -1334,8 +1334,22 @@ extra attempts; the identity is observational only (network-resilience.md).
   never inlined into `text`. Read any inline `text/plain` file back as the card.
 - It rides the outbox like any attachment. Never rescan a paste: read bounded prefixes
   and compute `PastedTextSummary` once.
-- A sent card opens `PastedTextViewer` (Copy, Share): the code viewer, or a read-only
-  `UITextView` past 2 MB or a 16 KB line.
+- A pending composer card opens `PastedTextViewer` with an editable TextKit 2
+  `UITextView` (no auto-focus; smart quotes, dashes, and insert/delete off; Find
+  enabled; Copy and Share read the live buffer). Edits show Cancel (with a discard
+  confirmation) and Done, and block interactive swipe-to-dismiss while editing or
+  dirty. Saving normalizes line endings, replaces the attachment in the same slot
+  with a fresh ID (keeping persisted blobs immutable across manifest commits and
+  clearing any stale `mediaHash` or `byteCount`), clears `undoSnapshot` when a
+  reverted paste changes, keeps shortened pastes as a card, and removes the card
+  when cleared. If the card disappears before Done (for example, an external
+  revert clearance), the viewer stays open with the edits intact and offers Copy
+  Text. Cards open read-only while a send waits on uploads
+  (`isWaitingForUploads`) and when any line exceeds 16 KB
+  (`PastedTextSummary.plainLineBytes`); the read-only viewer folds lines over 4 KB
+  (`AgentTextDocument.maxParagraphBytes`) with hard newlines for display.
+- A sent card (and Session Media) opens `PastedTextViewer` read-only (Copy, Share):
+  the code viewer, or a read-only `UITextView` past 2 MB or a 16 KB line.
 - While answering a request, a long paste goes in as text and images are ignored
   (`takesPasteAttachments`). `PasteCardLabTests`.
 

@@ -156,6 +156,12 @@ nonisolated struct PastedTextSummary: Equatable, Hashable, Codable, Sendable {
   /// Too big, or a line too long, for the numbered code viewer.
   var opensAsPlainText: Bool { byteCount > Self.plainTextBytes || longestLineBytes > Self.plainLineBytes }
 
+  /// Pastes with a line past `plainLineBytes` open read-only so opening the
+  /// viewer does not lay out a huge single paragraph unfolded in TextKit 2 (the
+  /// read-only viewer folds lines over `AgentTextDocument.maxParagraphBytes`
+  /// with hard newlines).
+  var isEditable: Bool { longestLineBytes <= Self.plainLineBytes }
+
   /// One pass: newlines (a trailing one adds no line) and the longest line.
   static func scan(_ utf8: String.UTF8View) -> (lineCount: Int, longestLineBytes: Int) {
     let counted = utf8.withContiguousStorageIfAvailable { scan(buffer: UnsafeRawBufferPointer($0)) }

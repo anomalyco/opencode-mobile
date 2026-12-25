@@ -227,8 +227,14 @@ final class MediaViewerState {
   /// Puts the media away without flying it home, for media that's gone
   /// (a composer photo removed from the viewer).
   @ObservationIgnored var discard: () -> Void = {}
+  /// Blocks swipe-to-dismiss while hosted content has unsaved edits or an
+  /// active text editor.
+  private(set) var isInteractiveDismissDisabled = false
+  /// Handles VoiceOver escape when hosted content guards dismissal.
+  @ObservationIgnored var onEscape: (() -> Void)?
   @ObservationIgnored fileprivate var onShow: () -> Void = {}
   @ObservationIgnored fileprivate var onStatusBarChange: () -> Void = {}
+  @ObservationIgnored fileprivate var onInteractiveDismissChange: () -> Void = {}
 
   init(sourceID: String?) {
     self.sourceID = sourceID
@@ -247,6 +253,12 @@ final class MediaViewerState {
     guard statusBarHidden != hidden else { return }
     statusBarHidden = hidden
     onStatusBarChange()
+  }
+
+  func setInteractiveDismissDisabled(_ disabled: Bool) {
+    guard isInteractiveDismissDisabled != disabled else { return }
+    isInteractiveDismissDisabled = disabled
+    onInteractiveDismissChange()
   }
 }
 
@@ -439,7 +451,18 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
       modalTransitionStyle = .crossDissolve
       modalPresentationCapturesStatusBarAppearance = true
     case .zoom:
-      preferredTransition = .zoom { [weak state] _ in MediaZoomSources.shared.view(for: state?.sourceID) }
+      let options = UIViewController.Transition.ZoomOptions()
+      options.interactiveDismissShouldBegin = { [weak state] _ in
+        Self.allowsInteractiveDismiss(state)
+      }
+      preferredTransition = .zoom(options: options) { [weak state] _ in
+        MediaZoomSources.shared.view(for: state?.sourceID)
+      }
+    }
+    isModalInPresentation = state.isInteractiveDismissDisabled
+    state.onInteractiveDismissChange = { [weak self] in
+      guard let self else { return }
+      self.isModalInPresentation = self.state.isInteractiveDismissDisabled
     }
   }
 
@@ -482,8 +505,7 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
 
     view.accessibilityViewIsModal = true
     view.accessibilityPerformEscapeBlock = { [weak self] in
-      self?.close()
-      return true
+      self?.accessibilityPerformEscape() ?? false
     }
     if style != .zoom {
       dismissPan.delegate = self
@@ -837,10 +859,47 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
     role.animate(phase, reduceMotion: reducesMotion) { bar?.alpha = hidden ? 0 : 1 }
   }
 
+  override func accessibilityPerformEscape() -> Bool {
+    if let onEscape = state.onEscape {
+      onEscape()
+    } else {
+      close()
+    }
+    return true
+  }
+
   private func close(home: Bool = true) {
     switch style {
     case .photos: flyOut(velocity: .zero, home: home)
-    case .zoom, .fade: dismiss(animated: true)
+    case .zoom:
+      let presenter = presentingViewController
+      dismiss(animated: true) {
+        Self.refreshSafeAreaInsets(in: presenter)
+      }
+    case .fade: dismiss(animated: true)
+    }
+  }
+
+  /// Recomputes safe-area insets after a zoom dismissal when the source view
+  /// disappeared (for example, saving or clearing an edited paste): UIKit can
+  /// restore the presenting controller's insets while leaving a full-bleed
+  /// child controller stuck on the recessed transition insets.
+  private static func refreshSafeAreaInsets(in presenter: UIViewController?) {
+    guard let presenter, let rootView = presenter.viewIfLoaded, rootView.window != nil else { return }
+    let hasStaleChild = presenter.children.contains { child in
+      guard let view = child.viewIfLoaded, view.isDescendant(of: rootView),
+            view.transform.isIdentity, child.additionalSafeAreaInsets == .zero else { return false }
+      return view.convert(view.bounds, to: rootView) == rootView.bounds
+        && view.safeAreaInsets != rootView.safeAreaInsets
+    }
+    guard hasStaleChild else { return }
+    UIView.performWithoutAnimation {
+      let original = presenter.additionalSafeAreaInsets
+      presenter.additionalSafeAreaInsets = UIEdgeInsets(
+        top: original.top + 1, left: original.left, bottom: original.bottom, right: original.right
+      )
+      presenter.additionalSafeAreaInsets = original
+      rootView.layoutIfNeeded()
     }
   }
 
@@ -985,13 +1044,21 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
     }
   }
 
+  static func allowsInteractiveDismiss(_ state: MediaViewerState?) -> Bool {
+    !(state?.isInteractiveDismissDisabled ?? false)
+  }
+
   func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
     guard let pan = gesture as? UIPanGestureRecognizer, pan === dismissPan else { return true }
-    let velocity = pan.velocity(in: view)
+    return shouldBeginDismissPan(velocity: pan.velocity(in: view), location: pan.location(in: view))
+  }
+
+  func shouldBeginDismissPan(velocity: CGPoint, location: CGPoint) -> Bool {
+    guard Self.allowsInteractiveDismiss(state) else { return false }
     guard velocity.y > abs(velocity.x) else { return false }
     if isMedia { return !state.isZoomed }
     // Documents fade only from a drag their scroll view can't take.
-    var hit = view.hitTest(pan.location(in: view), with: nil)
+    var hit = view.hitTest(location, with: nil)
     while let current = hit, current !== view {
       if let scroll = current as? UIScrollView, scroll.isScrollEnabled,
          scroll.contentOffset.y > -scroll.adjustedContentInset.top + 1 {

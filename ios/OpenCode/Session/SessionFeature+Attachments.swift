@@ -1,5 +1,21 @@
 import ComposableArchitecture
 import Foundation
+extension SessionFeature.State {
+  /// The current text of an editable pending Pasted Text attachment, or nil
+  /// once sent, removed, or waiting on a deferred send.
+  func pendingPastedText(id: UUID) -> String? {
+    guard !isWaitingForUploads else { return nil }
+    let attachments = parkedComposer?.attachments ?? pendingAttachments
+    return attachments.first { $0.id == id }?.pastedText
+  }
+
+  /// Whether a pending Pasted Text attachment is still in the draft and can
+  /// accept an edit (false once sent, removed, or waiting on a deferred send).
+  func canUpdatePastedText(id: UUID) -> Bool {
+    pendingPastedText(id: id) != nil
+  }
+}
+
 extension SessionFeature {
 
   private func appendAttachments(_ attachments: [OpenCodeOutgoingAttachment], to state: inout State, haptic: Bool = true) -> Effect<Action> {
@@ -15,6 +31,56 @@ extension SessionFeature {
     return .none
   }
 
+  /// Sends a pending Pasted Text edit and verifies the store applied it.
+  /// Returns `false` when the attachment is gone, waiting on uploads, or a
+  /// popped scoped child store dropped the action (its cached state still
+  /// holds `id`, whereas every accepted change removes or replaces `id`).
+  @MainActor
+  static func applyPastedTextEdit(id: UUID, text: String, to store: StoreOf<SessionFeature>) -> Bool {
+    guard let current = store.state.pendingPastedText(id: id) else { return false }
+    let normalized = PastedText.normalizeLineEndings(text)
+    let normalizedCurrent = PastedText.normalizeLineEndings(current)
+    if normalized.utf8.elementsEqual(normalizedCurrent.utf8) {
+      return true
+    }
+    _ = store.send(.pastedTextUpdated(id: id, text: text))
+    let attachments = store.parkedComposer?.attachments ?? store.pendingAttachments
+    return !attachments.contains { $0.id == id }
+  }
+
+  private func updatePastedText(id: UUID, text: String, in state: inout State) -> Effect<Action> {
+    guard state.canUpdatePastedText(id: id) else { return .none }
+    let attachments = state.parkedComposer?.attachments ?? state.pendingAttachments
+    guard let index = attachments.firstIndex(where: { $0.id == id }),
+          let currentText = attachments[index].pastedText else { return .none }
+    let normalized = PastedText.normalizeLineEndings(text)
+    let normalizedCurrent = PastedText.normalizeLineEndings(currentText)
+    guard !normalized.utf8.elementsEqual(normalizedCurrent.utf8) else { return .none }
+    if state.undoSnapshot?.attachmentIDs.contains(id) == true {
+      state.undoSnapshot = nil
+    }
+    if normalized.isEmpty {
+      if var parked = state.parkedComposer {
+        parked.attachments.remove(at: index)
+        state.parkedComposer = parked
+      } else {
+        state.pendingAttachments.remove(at: index)
+      }
+      return .none
+    }
+    // Mint a fresh ID so persisted attachment blobs stay immutable across
+    // manifest commits, and rebuild to refresh the summary and clear any stale
+    // `mediaHash` or `byteCount` from an undone/restored message.
+    let updated = PastedText.attachment(normalized, id: uuid())
+    if var parked = state.parkedComposer {
+      parked.attachments[index] = updated
+      state.parkedComposer = parked
+    } else {
+      state.pendingAttachments[index] = updated
+    }
+    return .none
+  }
+
   /// Attachments, uploads, and Location.
   func reduceAttachments(_ state: inout State, _ action: Action, _ passes: inout Bool) -> Effect<Action> {
     switch action {
@@ -23,6 +89,9 @@ extension SessionFeature {
 
     case let .composerAttachments(.attachmentLanded(attachment)):
       return appendAttachments([attachment], to: &state, haptic: false)
+
+    case let .composerAttachments(.pastedTextUpdated(id, text)):
+      return updatePastedText(id: id, text: text, in: &state)
 
     case let .composerAttachments(.drawingAdded(attachment, identity)):
       guard state.taskIdentity == identity, state.takesPasteAttachments else { return .none }
