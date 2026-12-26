@@ -15,8 +15,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 object OpenCodeBuild {
     const val COMPILE_SDK = 37
     const val COMPILE_SDK_MINOR = 1
-    const val MIN_SDK = 33
-    const val TARGET_SDK = 37
+    const val MIN_SDK = 30
+    const val TARGET_SDK = 31
 }
 
 private fun Project.catalog() = extensions.getByType<VersionCatalogsExtension>().named("libs")
