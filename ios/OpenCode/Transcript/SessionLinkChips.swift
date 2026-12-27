@@ -216,12 +216,48 @@ extension View {
 
 /// A sent message's body text with its `@session:<id>` mentions (as desktop
 /// sends them) drawn as session chips showing their titles.
+///
+/// Long messages split into bounded `Text` chunks so no single `Text` (or
+/// `SessionChipRenderer` backing store) exceeds Metal's 16,384 px 2D texture
+/// height at 3x and draws blank while keeping its layout height.
 struct SessionMentionText: View {
   let text: String
   @Environment(\.sessionLinks) private var sessionLinks
+  @Environment(\.lineSpacing) private var lineSpacing
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  nonisolated static let maxChunkCharacters = 1_200
+  nonisolated static let maxChunkLines = 25
+
+  /// Tightens the per-chunk character budget at larger Dynamic Type sizes so
+  /// wide glyphs (such as CJK) and resolved chip titles still stay well under
+  /// Metal's 16,384 px 2D texture height at 3x inside a narrow bubble.
+  nonisolated static func maxChunkCharacters(for dynamicTypeSize: DynamicTypeSize) -> Int {
+    switch dynamicTypeSize {
+    case .accessibility3, .accessibility4, .accessibility5:
+      160
+    case .accessibility1, .accessibility2:
+      360
+    case .xLarge, .xxLarge, .xxxLarge:
+      800
+    default:
+      maxChunkCharacters
+    }
+  }
+
+  nonisolated struct Chunk: Equatable {
+    var text: String
+    /// Mentions matched against the full message and rebased into `text`.
+    var mentions: [SessionLink.Mention]
+  }
 
   static func chips(_ text: String, context: SessionLinkContext) -> SessionLinkText? {
     SessionLink.marked(plain: text).flatMap { SessionLinkText.present($0, targets: context.targets) }
+  }
+
+  static func chips(_ chunk: Chunk, context: SessionLinkContext) -> SessionLinkText? {
+    SessionLink.marked(plain: chunk.text, mentions: chunk.mentions)
+      .flatMap { SessionLinkText.present($0, targets: context.targets) }
   }
 
   /// The text as shown, titles in place of the tokens.
@@ -229,11 +265,183 @@ struct SessionMentionText: View {
     chips(text, context: context).map { String($0.text.characters) } ?? text
   }
 
+  /// Splits `text` on line breaks (falling back to whitespace or grapheme
+  /// boundaries for oversized single lines) without ever splitting a session
+  /// mention or changing its full-text boundary match.
+  nonisolated static func chunks(
+    _ text: String,
+    maxCharacters: Int = maxChunkCharacters,
+    maxLines: Int = maxChunkLines
+  ) -> [Chunk] {
+    let charLimit = max(1, maxCharacters)
+    let lineLimit = max(1, maxLines)
+    let allMentions = SessionLink.mentions(in: text)
+    guard !text.isEmpty else { return [Chunk(text: "", mentions: [])] }
+
+    var lineRanges: [Range<String.Index>] = []
+    var lineStart = text.startIndex
+    var index = text.startIndex
+    var totalChars = 0
+    while index < text.endIndex {
+      let ch = text[index]
+      let next = text.index(after: index)
+      totalChars += 1
+      if ch.isNewline {
+        lineRanges.append(lineStart..<index)
+        lineStart = next
+      }
+      index = next
+    }
+    lineRanges.append(lineStart..<text.endIndex)
+
+    if totalChars <= charLimit, lineRanges.count <= lineLimit {
+      return [Chunk(text: text, mentions: allMentions)]
+    }
+
+    var chunkRanges: [Range<String.Index>] = []
+    var groupStart: String.Index?
+    var groupEnd: String.Index?
+    var groupChars = 0
+    var groupLines = 0
+
+    func flushGroup() {
+      if let start = groupStart, let end = groupEnd {
+        chunkRanges.append(start..<end)
+      }
+      groupStart = nil
+      groupEnd = nil
+      groupChars = 0
+      groupLines = 0
+    }
+
+    var splitMentionCursor = 0
+    for lineRange in lineRanges {
+      let lineChars = text.distance(from: lineRange.lowerBound, to: lineRange.upperBound)
+      if lineChars > charLimit {
+        flushGroup()
+        appendSplitLine(
+          lineRange,
+          in: text,
+          charLimit: charLimit,
+          mentions: allMentions,
+          mentionCursor: &splitMentionCursor,
+          to: &chunkRanges
+        )
+        continue
+      }
+      if groupStart == nil {
+        groupStart = lineRange.lowerBound
+        groupEnd = lineRange.upperBound
+        groupChars = lineChars
+        groupLines = 1
+      } else if groupLines + 1 <= lineLimit, groupChars + 1 + lineChars <= charLimit {
+        groupEnd = lineRange.upperBound
+        groupChars += 1 + lineChars
+        groupLines += 1
+      } else {
+        flushGroup()
+        groupStart = lineRange.lowerBound
+        groupEnd = lineRange.upperBound
+        groupChars = lineChars
+        groupLines = 1
+      }
+    }
+    flushGroup()
+
+    var mentionCursor = 0
+    return chunkRanges.map { range in
+      while mentionCursor < allMentions.count, allMentions[mentionCursor].range.upperBound <= range.lowerBound {
+        mentionCursor += 1
+      }
+      let slice = String(text[range])
+      var rebased: [SessionLink.Mention] = []
+      var scan = mentionCursor
+      while scan < allMentions.count {
+        let mention = allMentions[scan]
+        guard mention.range.lowerBound < range.upperBound else { break }
+        if mention.range.lowerBound >= range.lowerBound, mention.range.upperBound <= range.upperBound {
+          let startOffset = text.distance(from: range.lowerBound, to: mention.range.lowerBound)
+          let length = text.distance(from: mention.range.lowerBound, to: mention.range.upperBound)
+          let start = slice.index(slice.startIndex, offsetBy: startOffset)
+          let end = slice.index(start, offsetBy: length)
+          rebased.append(SessionLink.Mention(id: mention.id, range: start..<end))
+        }
+        scan += 1
+      }
+      mentionCursor = scan
+      return Chunk(text: slice, mentions: rebased)
+    }
+  }
+
+  nonisolated private static func appendSplitLine(
+    _ lineRange: Range<String.Index>,
+    in text: String,
+    charLimit: Int,
+    mentions: [SessionLink.Mention],
+    mentionCursor: inout Int,
+    to out: inout [Range<String.Index>]
+  ) {
+    var cursor = lineRange.lowerBound
+    while cursor < lineRange.upperBound {
+      guard let limit = text.index(cursor, offsetBy: charLimit, limitedBy: lineRange.upperBound),
+            limit < lineRange.upperBound
+      else {
+        out.append(cursor..<lineRange.upperBound)
+        return
+      }
+      var cut = limit
+      if let space = text[cursor..<limit].lastIndex(where: \.isWhitespace) {
+        let afterSpace = text.index(after: space)
+        if afterSpace > cursor { cut = afterSpace }
+      }
+      // Mentions are disjoint and ordered, so advancing one cursor keeps
+      // splitting linear even on a line packed with session IDs.
+      while mentionCursor < mentions.count, mentions[mentionCursor].range.upperBound <= cut {
+        mentionCursor += 1
+      }
+      if mentionCursor < mentions.count {
+        let mention = mentions[mentionCursor]
+        if mention.range.lowerBound < cut, cut < mention.range.upperBound {
+          cut = mention.range.lowerBound > cursor ? mention.range.lowerBound : mention.range.upperBound
+        }
+      }
+      out.append(cursor..<cut)
+      cursor = cut
+    }
+  }
+
+  nonisolated static func uniqueIDs(in chunks: [Chunk]) -> [String] {
+    var seen = Set<String>()
+    var ids: [String] = []
+    for chunk in chunks {
+      for mention in chunk.mentions where seen.insert(mention.id).inserted {
+        ids.append(mention.id)
+      }
+    }
+    return ids
+  }
+
   var body: some View {
-    let mentions = Self.chips(text, context: sessionLinks)
-    (mentions.flatMap { SessionChipText.text($0.text) { Text($0) } } ?? Text(text))
+    let chunks = Self.chunks(text, maxCharacters: Self.maxChunkCharacters(for: dynamicTypeSize))
+    let ids = Self.uniqueIDs(in: chunks)
+    Group {
+      if chunks.count == 1, let only = chunks.first {
+        chunkView(only)
+      } else {
+        VStack(alignment: .leading, spacing: lineSpacing) {
+          ForEach(chunks.indices, id: \.self) { index in
+            chunkView(chunks[index])
+          }
+        }
+      }
+    }
+    .reportsSessionLinks(ids, to: sessionLinks)
+  }
+
+  private func chunkView(_ chunk: Chunk) -> some View {
+    let mentions = Self.chips(chunk, context: sessionLinks)
+    return (mentions.flatMap { SessionChipText.text($0.text) { Text($0) } } ?? Text(chunk.text))
       .font(.body)
       .sessionChips(mentions?.text ?? AttributedString())
-      .reportsSessionLinks(mentions?.ids ?? [], to: sessionLinks)
   }
 }
