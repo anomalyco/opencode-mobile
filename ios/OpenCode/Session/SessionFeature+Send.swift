@@ -277,8 +277,11 @@ extension SessionFeature {
     // the next step; an explicit queue waits until the response completes.
     let typed = state.draft.trimmingCharacters(in: .whitespacesAndNewlines)
     let sideQuestionToken = "/" + OpenCodeAutocompleteCommand.sideQuestion.name
-    let isSideQuestion = typed.prefix { !$0.isWhitespace } == sideQuestionToken
-    let rawDraft = isSideQuestion ? String(typed.dropFirst(sideQuestionToken.count)) : state.draft
+    // Quoting a reply puts it at the top of the draft, ahead of `/btw`.
+    let (quotes, words) = MarkdownQuote.splitLeading(typed)
+    let isSideQuestion = words.prefix { !$0.isWhitespace } == sideQuestionToken
+    let question = words.dropFirst(sideQuestionToken.count).trimmingCharacters(in: .whitespacesAndNewlines)
+    let rawDraft = isSideQuestion ? quotes + question : state.draft
     let content = rawDraft.trimmingCharacters(in: .whitespacesAndNewlines)
     // A shared location rides at the top of the text, where the agent
     // reads it and the transcript turns it into a card.
@@ -413,7 +416,7 @@ extension SessionFeature {
       }
       var context = mentions ?? OpenCodeAutocompleteMentions()
       context.files = uploaded + context.files
-      let title = content.nonEmpty ?? attachments.first?.name ?? files.first?.name ?? sideQuestionToken
+      let title = question.nonEmpty ?? attachments.first?.name ?? files.first?.name ?? sideQuestionToken
       let prompt = OpenCodeGeneration(text: sentText, attachments: attachments, mentions: context)
       return .merge(
         stopDictating,

@@ -75,6 +75,28 @@ extension ComposerAutocompleteTests {
     }
   }
 
+  @Test(arguments: [
+    ("> One\n> \n> Two\n\n/btw Why?", "> One\n> \n> Two\n\nWhy?"),
+    ("> One\n\nAsk with /btw later", nil),
+    ("Look:\n\n> One\n\n/btw Why?", nil),
+  ] as [(String, String?)])
+  func onlyALeadingQuoteCanStandAheadOfBtw(draft: String, asked: String?) async {
+    let store = makeStore(exhaustive: false, configureState: { $0.draft = draft }, configureDependencies: {
+      $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in }
+      $0.openCodeClient.waitForIdle = { _, _ in
+        for await _ in AsyncStream<Void>.makeStream().stream {}
+      }
+    })
+    await store.send(.sendTapped)
+    #expect(store.state.sideQuestions.map(\.question) == (asked == nil ? [] : ["Why?"]))
+    #expect(store.state.sideQuestions.first?.prompt?.text == asked.map { SessionFeature.sideQuestionInstructions + "\n\n" + $0 })
+    #expect(store.state.isAwaitingReply == (asked == nil))
+    if asked == nil {
+      await store.receive(\.promptAdmitted)
+      await store.skipInFlightEffects()
+    }
+  }
+
   @Test
   func sendingBtwWithoutAQuestionKeepsTheDraft() async {
     let store = makeStore(configureState: { $0.draft = "/btw " })
