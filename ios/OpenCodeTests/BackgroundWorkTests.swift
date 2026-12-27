@@ -862,4 +862,80 @@ struct BackgroundWorkTests {
     #expect(!controller.drag.isDragging && !controller.drag.isReturning)
     #expect(controller.drag.offset == 70)
   }
+
+  @Test func aSideQuestionThatFailsCanBeAskedAgain() async throws {
+    let id = UUID(0)
+    let asked = Date(timeIntervalSince1970: 0)
+    let prompt = OpenCodeGeneration(text: "Why?", attachments: [.init(data: Data([1]), mime: "image/png")])
+    var question = SideQuestion(id: id, question: "Why?", askedAt: asked, prompt: prompt)
+    question.finish(.failure(OpenCodeClientError(message: "Offline")), at: asked)
+    #expect(question.failure == "Offline")
+    #expect(question.isUnread)
+    var state = SessionFeature.State(server: server, session: session, cachedItems: [])
+    state.sideQuestions = [question]
+    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.date.now = Date(timeIntervalSince1970: 20)
+    }
+    await store.send(.sideQuestion(.retryTapped(id))) {
+      $0.sideQuestions[0].askedAt = Date(timeIntervalSince1970: 20)
+      $0.sideQuestions[0].failure = nil
+      $0.sideQuestions[0].isUnread = false
+    }
+    await store.receive(.delegate(.answerSideQuestion(sessionID: "ses_bg", id: id, prompt)))
+    await store.send(.sideQuestion(.finished(id: id, .success("  "), at: Date(timeIntervalSince1970: 25)))) {
+      $0.sideQuestions[0].failure = "The model replied without any text."
+      $0.sideQuestions[0].isUnread = true
+    }
+  }
+
+  @Test func theSideQuestionCapsuleShowsWhatNeedsAttentionFirst() {
+    let date = Date(timeIntervalSince1970: 0)
+    let answering = SideQuestion(id: UUID(1), question: "A", askedAt: date)
+    var unread = SideQuestion(id: UUID(2), question: "B", askedAt: date)
+    unread.finish(.success("Yes"), at: date)
+    var read = unread
+    read.isUnread = false
+    var failed = SideQuestion(id: UUID(3), question: "C", askedAt: date)
+    failed.finish(.failure(OpenCodeClientError(message: "Offline")), at: date)
+    var seenFailure = failed
+    seenFailure.isUnread = false
+
+    #expect([failed, unread, answering].look == .init(shape: .answering, isUnread: true))
+    #expect([failed, unread].look == .init(shape: .answered, isUnread: true))
+    #expect([failed, read].look == .init(shape: .failed))
+    #expect([seenFailure, read].look == .init(shape: .answered))
+    #expect([seenFailure].look == .init(shape: .failed))
+    #expect([unread, read, answering].opensOn == unread.id)
+    #expect([read, seenFailure].opensOn == seenFailure.id)
+  }
+
+  @Test func theSideQuestionGlyphRestsOnceItsAnswerHasArrived() {
+    let mark = SideQuestionMark(.init(shape: .answering))
+    func play(_ seconds: Double) {
+      for _ in 0..<Int(seconds * 60) {
+        mark.step(1.0 / 60)
+        _ = mark.fill(GyroCell.seven)
+      }
+    }
+    play(3)
+    #expect(!mark.isResting)
+    mark.set(.init(shape: .answered, isUnread: true))
+    play(0.1)
+    #expect(mark.fill(GyroCell.seven).heat > 0.5)
+    play(2)
+    #expect(mark.isResting)
+    let rested = mark.fill(GyroCell.seven)
+    #expect(rested.heat == 0)
+    #expect(rested.weights[.blue] ?? 0 > 0.99)
+
+    let unseen = SideQuestionMark(.init(shape: .answering))
+    _ = unseen.fill(GyroCell.seven)
+    unseen.set(.init(shape: .answered, isUnread: true), immediate: true)
+    #expect(unseen.fill(GyroCell.seven).heat == 0)
+    #expect(unseen.isResting)
+
+    let still = SideQuestionMark(.init(shape: .answering), reduceMotion: true)
+    _ = still.fill(GyroCell.seven)
+    #expect(still.isResting)
+  }
 }

@@ -13,6 +13,7 @@ extension SessionFeature {
     var jobs: [String: OpenCodeJob] = [:]
     /// Kept by `goalChanged` while away.
     var goal: OpenCodeGoal?
+    var sideQuestions: [SideQuestion]
     var permissions: [OpenCodePermissionRequest]
     var forms: [OpenCodeFormRequest]
     var formAnswers: [String: [String: OpenCodeFormValue]]
@@ -46,6 +47,7 @@ extension SessionFeature {
       shells = state.shells
       jobs = state.jobs
       goal = state.goal
+      sideQuestions = state.sideQuestions
       permissions = state.permissionRequests
       forms = state.formRequests
       formAnswers = state.formAnswers
@@ -149,6 +151,7 @@ extension SessionFeature {
       state.restoredShellIDs = Set(shells.map(\.id))
       state.jobs = jobs
       state.goal = goal
+      state.sideQuestions = sideQuestions
       let promoted = Set(state.promotedPromptIDs).union(SessionFeature.promptIDs(in: state.items))
       // The outbox is the source of truth for this phone's own sends, and
       // the screen may already show them (`restoreOutbox`): they're laid

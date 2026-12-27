@@ -51,6 +51,9 @@ nonisolated struct OpenCodeAutocompleteCommand: Equatable, Hashable, Codable, Se
   var id: String { name }
   var name: String
   var description: String?
+
+  /// `/btw`: the app answers it itself, so the server doesn't list it.
+  static let sideQuestion = Self(name: "btw", description: "Ask a side question")
 }
 
 /// A file returned by `GET /api/fs/find`.
@@ -162,6 +165,13 @@ nonisolated struct OpenCodeAutocompleteMentions: Equatable, Hashable, Codable, S
   var isEmpty: Bool {
     files.isEmpty && agents.isEmpty && skills.isEmpty
   }
+}
+
+/// A one-shot question (`OpenCodeClient.generate`).
+nonisolated struct OpenCodeGeneration: Equatable, Sendable {
+  var text: String
+  var attachments: [OpenCodeOutgoingAttachment] = []
+  var mentions = OpenCodeAutocompleteMentions()
 }
 
 /// Task-local mentions folded into `OpenCodeClient.promptBody` alongside `PromptPageContext`.
@@ -624,7 +634,10 @@ nonisolated enum AutocompleteFuzzy {
     let pool: [AutocompleteItem]
     switch mode {
     case .command:
-      pool = commands.map(AutocompleteItem.command)
+      let sideQuestion = OpenCodeAutocompleteCommand.sideQuestion
+      pool = commands.isEmpty
+        ? []
+        : ([sideQuestion] + commands.filter { $0.name != sideQuestion.name }).map(AutocompleteItem.command)
     case .mention:
       pool = skills.map(AutocompleteItem.skill)
         + agents.filter { !$0.hidden && $0.mode != "primary" }.map(AutocompleteItem.agent)

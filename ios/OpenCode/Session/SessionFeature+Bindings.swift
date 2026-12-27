@@ -202,7 +202,7 @@ extension SessionFeature {
          .draftProjectTapped, .starterPromptTapped, .familyPicked, .subagentTapped, .familyRefreshRequested, .familyResponse, .sessionSnapshotUpdated,
          .familyRunStateChanged, .activeSessionsRead, .familySessionRenamed, .familySessionDeleted, .shellsResponse,
          .shellStarted, .shellEnded, .jobsResponse, .jobUpdated, .stopScriptTapped, .stopSubagentTapped, .stopFinished, .shellOutputTapped, .shellOutput,
-         .goalChanged, .goalCommandTapped, .goalCommandFinished,
+         .goalChanged, .goalCommandTapped, .goalCommandFinished, .sideQuestion,
          .moveToBackgroundFinished, .autoBackgroundClaimLapsed, .composerAttachments,
          .failedSendRetryTapped, .failedSendEditTapped, .failedSendDeleteTapped,
          .failedSendMoveTapped, .missingFolderMoved, .missingFolderMoveFailed, .sessionMoved,

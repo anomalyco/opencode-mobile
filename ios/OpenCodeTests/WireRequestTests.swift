@@ -200,6 +200,33 @@ struct WireRequestTests {
     ] as NSDictionary)
   }
 
+  @Test func generateSendsFilesAndSkillsOnceAndKeepsAgentNamesInText() async throws {
+    let fixture = WireFixture { _ in .json(status: 200, body: #"{"data":{"text":"A typo.","cost":0.001}}"#) }
+    defer { fixture.close() }
+    let image = OpenCodeOutgoingAttachment(data: Data([1]), mime: "image/png", name: "shot.png")
+    let mentions = OpenCodeAutocompleteMentions(agents: [.init(name: "explore")], skills: [.init(id: "review")])
+    let prompt = OpenCodeGeneration(text: "@review What did @explore miss?", attachments: [image], mentions: mentions)
+
+    #expect(try await OpenCodeClient.liveValue.generate(fixture.server, "ses_1", prompt) == "A typo.")
+
+    let request = try #require(fixture.requests.first)
+    #expect(request.route == "POST /api/session/ses_1/generate")
+    #expect(try request.json() == [
+      "prompt": "@review What did @explore miss?",
+      "files": [["uri": image.dataURL, "name": "shot.png"]],
+      "skills": [["id": "review"]],
+    ] as NSDictionary)
+  }
+
+  @Test func aFailedGenerateIsNotSentAgain() async {
+    let fixture = WireFixture { _ in .json(status: 503, body: "{}") }
+    defer { fixture.close() }
+    await #expect(throws: OpenCodeClientError.self) {
+      try await OpenCodeClient.liveValue.generate(fixture.server, "ses_1", OpenCodeGeneration(text: "Why?"))
+    }
+    #expect(fixture.requests.count == 1)
+  }
+
   @Test func voicePromptPostsDeliveryWithGeneratedID() async throws {
     let fixture = WireFixture { _ in .json(status: 200, body: "{}") }
     defer { fixture.close() }

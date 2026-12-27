@@ -5,6 +5,7 @@ import SwiftUI
 enum CapsuleID: String {
   case backgroundWork = "background-work"
   case goal
+  case sideQuestions = "side-questions"
 }
 
 /// The capsules' places in the pill row, so each panel can grow out of its own.
@@ -82,6 +83,11 @@ struct CapsuleSpaces: View {
         .capsuleAnchor(.goal)
         .transition(.identity)
     }
+    if !store.sideQuestions.isEmpty {
+      SideQuestionCapsuleSpace()
+        .capsuleAnchor(.sideQuestions)
+        .transition(.identity)
+    }
   }
 }
 
@@ -122,6 +128,7 @@ private struct CapsuleLayer: ViewModifier {
             scrim
             BackgroundWorkCapsule(store: store, context: context)
             GoalCapsule(store: store, context: context)
+            SideQuestionCapsule(store: store, context: context)
           }
           .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }

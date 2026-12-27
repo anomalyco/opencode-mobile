@@ -177,6 +177,9 @@ nonisolated struct OpenCodeClient: Sendable {
     _ mentions: OpenCodeAutocompleteMentions,
     _ delivery: OpenCodeDelivery
   ) async throws(OpenCodeClientError) -> Void = { _, _, _, _, _, _ in }
+  /// One model reply about the session, with no tools and nothing added to
+  /// its history (`POST /api/session/{id}/generate`).
+  var generate: @Sendable (_ server: OpenCodeServer, _ sessionID: String, _ prompt: OpenCodeGeneration) async throws(OpenCodeClientError) -> String = { _, _, _ in "" }
   /// A previously decoded Markdown image for `cacheKey`, if cached in memory.
   var cachedMarkdownImage: @Sendable (_ cacheKey: String) -> UIImage? = { _ in nil }
   /// Decodes a `data:image/` URL or fetches and caches a Markdown image from `server`.
@@ -272,6 +275,7 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
       try await requestRootSessions(server, search: search, includeEmptySearch: false, limit: limit)
     },
     sendCommand: requestSendCommand,
+    generate: requestGenerate,
     cachedMarkdownImage: {
       @Dependency(\.transcriptImageCache) var cache
       return cache.image(forKey: "markdown:" + $0)

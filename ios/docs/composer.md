@@ -1057,6 +1057,17 @@ extra attempts; the identity is observational only (network-resilience.md).
   content cross-fades (`Motion.reduced`, never slower than the spring it replaces); searching snaps
   heights, slots, and the highlight. `ComposerAutocompleteTests`, `ComposerAutocompleteMotionTests`, and
   `ComposerAutocompleteLabTests` pin the reducer, payload mapping, and per-frame glass trace.
+- **Side questions.** `/btw <question>` is the first command listed (once the server's own
+  have loaded), and works typed out too. It asks the model once about the session so far
+  (`POST /api/session/{id}/generate`, never retried on its own) with no tools and nothing
+  added to the transcript. Attachments, mentions and a shared location go with it, and
+  uploads go as `file://` inputs, since the model can't open a path. Without a question, or in a draft
+  whose session doesn’t exist yet, it plays the error haptic and keeps the draft.
+- Home runs the request (`HomeFeature+Sessions`), so it outlives a session switch and its
+  answer lands in the session that asked. A session keeps three questions in memory (a fourth
+  drops the oldest already read, or else the oldest);
+  forgetting one cancels its request. The `btw` capsule and its panel (`SideQuestionPanel`)
+  are described under Background work.
 
 ## Pending requests (request dock, D-31 B)
 
@@ -1362,6 +1373,11 @@ extra attempts; the identity is observational only (network-resilience.md).
   tried again after 1 s and 2 s, since a server that just started answers before its plugins
   load; a server without the plugin shows nothing. `GoalGlyph` stops once paused or reached,
   and is still under Reduce Motion.
+- **Side questions** (`SideQuestionCapsule`): a `btw` capsule right of goal's while
+  the session has any. Its glyph shows answering, a new answer (blue), read, or failed (red). The
+  panel has a row per question, oldest first, with one open: it opens on the newest unread one and
+  marks it read. An answer is Markdown with a copy button and how long it took; a failure
+  has Retry, which asks again with the same attachments and mentions.
 - Background jobs follow the desktop (`createSessionBackground`): one
   `GET /api/experimental/job?sessionID=…&descendants=true&status=running`
   (`refreshJobs`) when the session opens or is picked in its family, the stream

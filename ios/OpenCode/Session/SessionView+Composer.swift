@@ -251,7 +251,7 @@ extension SessionView {
       .passesDragsToTranscript(scrollEdgeBridge, isEnabled: isShown)
   }
 
-  private var hasCapsules: Bool { store.hasBackgroundWork || store.goal != nil }
+  private var hasCapsules: Bool { store.hasBackgroundWork || store.goal != nil || !store.sideQuestions.isEmpty }
 
   func sendMessage(_ action: SessionFeature.Action = .sendTapped) {
     if case .returnKeyTapped = action, !canSend {

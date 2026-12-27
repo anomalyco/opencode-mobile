@@ -206,6 +206,12 @@ LAB_COMMANDS = [
     {"name": "share", "description": "Create a shareable session link"},
     {"name": "init", "description": "Generate or update AGENTS.md"},
 ]
+# `POST /api/session/{id}/generate`: the `/btw` answer whose word the question holds.
+LAB_SIDE_ANSWERS = {
+    "retry": "Up to **three times**, waiting 1, 2, then 4 seconds.\n\n- A `4xx` reply is never retried\n- Each wait has a little jitter",
+    "test": "Not yet. `RetryTests` covers the backoff, but nothing checks a dropped connection.",
+    "": "Yes. The session already covers it, so nothing else needs to change.",
+}
 LAB_AUTOCOMPLETE_FILES = [
     "OpenCode/Views/Composer/ComposerView.swift",
     "OpenCode/Views/Composer/ComposerAutocomplete.swift",
@@ -1520,6 +1526,9 @@ class Fixture(approvals.Fixture):
             self.queue_admission_delay = 2
             # Seconds an idle prompt waits in the inbox before delivery (`/lab/idle-admission`).
             self.idle_admission_delay = 0
+            # `/lab/side-questions`: seconds a `/btw` answer takes, and how many to fail next.
+            self.generate_delay = 1.5
+            self.generate_failures = 0
             # `/lab/showcase`: its run, the subagent it holds, and its background shells.
             self.showcase = {"startedAt": None, "durationMs": 0, "active": False, "fired": 0, "lateMs": 0}
             self.showcase_running = False
@@ -3913,6 +3922,21 @@ Check `OpenCode/SessionView.swift` alongside `ConfigPermissionV1` — **bold lea
                 })
                 self.push("session.message.content.updated", {"sessionID": ROOT, "messageID": command_id})
                 return 204, None
+        generate = re.fullmatch(r"/api/session/([^/]+)/generate", path)
+        if method == "POST" and generate:
+            if not isinstance(body, dict) or not isinstance(body.get("prompt"), str):
+                return 422, {"error": "Expected {prompt}"}
+            with self.condition:
+                delay = self.generate_delay
+                fails = self.generate_failures > 0
+                if fails:
+                    self.generate_failures -= 1
+            time.sleep(delay)
+            if fails:
+                return 503, {"_tag": "ServiceUnavailableError", "message": "The model is overloaded. Try again in a moment."}
+            question = body["prompt"].rsplit("\n\n", 1)[-1].lower()
+            answer = next((text for word, text in LAB_SIDE_ANSWERS.items() if word in question), LAB_SIDE_ANSWERS[""])
+            return 200, {"data": {"text": answer}}
         if method == "DELETE" and path == f"/api/session/{FORK}":
             with self.condition:
                 if not self.forked:
@@ -6564,7 +6588,7 @@ class Handler(approvals.Handler):
             return self.respond(*self.server.fixture.interrupt(resume=resume))
         if path == "/api/experimental/fs/write":
             return self.write_file()
-        if path not in ("/lab/first-user", "/lab/files", "/lab/upload", "/lab/select", "/lab/reply-delay", "/lab/queue-tail", "/lab/idle-admission", "/lab/window-stream", "/lab/table-stream", "/lab/tool-burst", "/lab/arrivals", "/lab/turn", "/lab/tall-arrival", "/lab/browsing-update", "/lab/image-reply", "/lab/delegations", "/lab/live-tool", "/lab/mark", "/lab/context", "/lab/models", "/lab/voice-models", "/lab/project", "/lab/folder-gone", "/lab/report-failures", "/lab/send-failures", "/lab/page-failures", "/lab/background-work", "/lab/jobs", "/lab/goal", "/lab/play", "/lab/appearance", "/lab/live", "/lab/catch-up", "/lab/viewed", "/lab/reconnect", "/lab/deliver-notices", "/lab/header-style", "/lab/showcase", "/lab/shell-glyph", "/lab/stream-text", "/lab/time-scale", "/lab/outside-send", "/lab/auth", "/lab/latency", "/lab/other-session", "/lab/mentions", "/lab/session-history", "/lab/folders", "/lab/replay", "/lab/capture"):
+        if path not in ("/lab/first-user", "/lab/files", "/lab/upload", "/lab/select", "/lab/reply-delay", "/lab/queue-tail", "/lab/idle-admission", "/lab/side-questions", "/lab/window-stream", "/lab/table-stream", "/lab/tool-burst", "/lab/arrivals", "/lab/turn", "/lab/tall-arrival", "/lab/browsing-update", "/lab/image-reply", "/lab/delegations", "/lab/live-tool", "/lab/mark", "/lab/context", "/lab/models", "/lab/voice-models", "/lab/project", "/lab/folder-gone", "/lab/report-failures", "/lab/send-failures", "/lab/page-failures", "/lab/background-work", "/lab/jobs", "/lab/goal", "/lab/play", "/lab/appearance", "/lab/live", "/lab/catch-up", "/lab/viewed", "/lab/reconnect", "/lab/deliver-notices", "/lab/header-style", "/lab/showcase", "/lab/shell-glyph", "/lab/stream-text", "/lab/time-scale", "/lab/outside-send", "/lab/auth", "/lab/latency", "/lab/other-session", "/lab/mentions", "/lab/session-history", "/lab/folders", "/lab/replay", "/lab/capture"):
             return super().do_POST()
         try:
             length = int(self.headers.get("Content-Length", "0"))
@@ -6770,6 +6794,17 @@ class Handler(approvals.Handler):
                 with self.server.fixture.condition:
                     self.server.fixture.idle_admission_delay = body["ms"] / 1000
                 return self.respond(200, {"ms": body["ms"]})
+            if path == "/lab/side-questions":
+                if not isinstance(body, dict) or not body or set(body) - {"ms", "failures"}:
+                    raise ValueError("Expected {ms?: 0...60000, failures?: 0...20}")
+                if any(type(value) is not int or not 0 <= value <= (60000 if key == "ms" else 20) for key, value in body.items()):
+                    raise ValueError("Expected {ms?: 0...60000, failures?: 0...20}")
+                fixture = self.server.fixture
+                with fixture.condition:
+                    if "ms" in body:
+                        fixture.generate_delay = body["ms"] / 1000
+                    fixture.generate_failures = body.get("failures", fixture.generate_failures)
+                return self.respond(200, body)
             if path == "/lab/live-tool":
                 if not isinstance(body, dict) or set(body) - {"durationMs", "withImage", "settleSibling"} or "durationMs" not in body:
                     raise ValueError("Expected {durationMs: integer, withImage?: boolean, settleSibling?: boolean}")

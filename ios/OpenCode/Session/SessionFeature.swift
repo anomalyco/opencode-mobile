@@ -519,6 +519,11 @@ struct SessionFeature {
       }
     }
 
+    /// This session's `/btw` questions, oldest first.
+    var sideQuestions: [SideQuestion] = []
+    /// The last send asked one, so it adds nothing to the session.
+    var sentSideQuestion = false
+
     /// The live output sheet for one shell.
     @Presents var shellOutput: ShellOutputFeature.State?
 
@@ -749,6 +754,7 @@ struct SessionFeature {
     case goalCommandFinished(sessionID: String, failed: Bool)
     case shellOutputTapped(String)
     case shellOutput(PresentationAction<ShellOutputFeature.Action>)
+    case sideQuestion(SideQuestionAction)
     case moveToBackgroundFinished(sessionID: String, key: String, OpenCodeClientError?)
     /// A send's delivery ended: its claim, if it never moved the work, lapses.
     case autoBackgroundClaimLapsed(messageID: String, requestEpoch: Int)
@@ -839,6 +845,9 @@ struct SessionFeature {
       /// A recording's words for another session's composer, unsent.
       case keepDraft(SharedDraftTarget, SharedComposerDraft)
       case reportProblem
+      /// Home owns the request, so it carries on when another session opens.
+      case answerSideQuestion(sessionID: String, id: UUID, OpenCodeGeneration)
+      case cancelSideQuestion(UUID)
       /// Send Feedback, from the header's menu: Home opens the form.
       case sendFeedback
     }

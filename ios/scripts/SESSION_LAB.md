@@ -139,6 +139,8 @@ and reload. See [transcript stability and promotion](../docs/transcript-flicker.
 `/lab/idle-admission` (`{ms: 0...5000}`) holds an idle send in the inbox that long,
 announced with `session.inbox.enqueued`, before its run's first step delivers it,
 as the server does; inbox reads then list a message the transcript already shows.
+`/lab/side-questions` (`{ms?: 0...60000, failures?: 0...20}`) sets how long a `/btw`
+question's `POST …/generate` takes, and how many of the next ones answer a 503.
 
 The Session sheet's routes are served for the lab session: `PATCH /api/session/{id}`
 (rename, announced with `session.renamed`; an empty title is Auto Rename, which

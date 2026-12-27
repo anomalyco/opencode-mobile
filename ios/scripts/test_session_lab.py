@@ -593,6 +593,15 @@ class SessionLabTests(unittest.TestCase):
         self.assertEqual(self.server.fixture.idle_admission_delay, 0)
         self.assertEqual(self.request("/lab/idle-admission", {"ms": -1})[0], 400)
 
+    def test_side_questions_answer_after_a_delay_and_can_fail(self):
+        route = f"/api/session/{lab.ROOT}/generate"
+        self.assertEqual(self.request("/lab/side-questions", {"ms": 0, "failures": 1})[0], 200)
+        self.assertEqual(self.request(route, {"prompt": "Why?"})[0], 503)
+        status, reply = self.request(route, {"prompt": "Context\n\nDo the tests cover it?"})
+        self.assertEqual(status, 200)
+        self.assertIn("RetryTests", reply["data"]["text"])
+        self.assertEqual(self.request("/lab/side-questions", {"ms": -1})[0], 400)
+
     def test_wide_table_stream_splits_long_rows_before_settlement(self):
         self.select("long")
         self.request("/lab/table-stream", {"intervalMs": 100, "wide": True})

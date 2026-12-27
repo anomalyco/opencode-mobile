@@ -11,6 +11,7 @@ Specs: [docs/transcript.md](../../docs/transcript.md), [docs/drawer-and-settings
 - **Session sheet & export:** `SessionSheetFeature.swift`, `SessionSheetView.swift`, `SessionContextRing.swift` (the Context row's ring), `SessionExport.swift`.
 - **New-session project & folder picking:** `DraftProjects.swift` (`DraftProjectList`, `DraftProjectStack`), `FolderBrowserFeature.swift`.
 - **Capsules above the composer:** `CapsulePresentation.swift` (the Liquid Glass capsule-to-panel morph they share).
+- **Side questions (`/btw`):** `SessionFeature+SideQuestions.swift`, `SideQuestionPanel.swift` (capsule and panel), `AgentActivity/SideQuestionGlyph.swift`.
 - **Background work & shells:** `BackgroundWorkPanel.swift` (the capsule and panel for running subagents, backgrounded scripts and background shells), `ShellOutputFeature.swift`, `ShellOutputView.swift`.
 - **Goal:** `GoalPanel.swift` (the capsule and panel), `SessionFeature+Goal.swift`, `AgentActivity/GoalGlyph.swift`.
 - **Agent & shell activity glyphs (`AgentActivity/`):** `AgentActivityGlyph.swift` (`DotScopeMetalShared`), `AgentActivityShaders.metal`, `AgentActivitySource.swift`, `ActivityGyro.swift`, `ShellGlyph.swift`, `ShellPromptGlyph.swift`.

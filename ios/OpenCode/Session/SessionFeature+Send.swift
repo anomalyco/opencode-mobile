@@ -276,10 +276,13 @@ extension SessionFeature {
     // Both delivery modes are admitted to the inbox. Steering promotes at
     // the next step; an explicit queue waits until the response completes.
     let typed = state.draft.trimmingCharacters(in: .whitespacesAndNewlines)
-    let rawDraft = state.draft
+    let sideQuestionToken = "/" + OpenCodeAutocompleteCommand.sideQuestion.name
+    let isSideQuestion = typed.prefix { !$0.isWhitespace } == sideQuestionToken
+    let rawDraft = isSideQuestion ? String(typed.dropFirst(sideQuestionToken.count)) : state.draft
+    let content = rawDraft.trimmingCharacters(in: .whitespacesAndNewlines)
     // A shared location rides at the top of the text, where the agent
     // reads it and the transcript turns it into a card.
-    let text = state.pendingLocation?.prompt(with: typed) ?? typed
+    let text = state.pendingLocation?.prompt(with: content) ?? content
     // Check again after finalization or waiting for an upload. A model
     // switch or an edit while waiting falls back to the displayed words.
     var attachments = state.pendingAttachments
@@ -293,12 +296,18 @@ extension SessionFeature {
     }
     let files = state.pendingFiles
     guard !text.isEmpty || !attachments.isEmpty || !files.isEmpty else {
+      if isSideQuestion { haptics.play(.error) }
       forgetSharedSend(&state)
       return .none
     }
     if state.session == nil, state.draftProject == nil {
       forgetSharedSend(&state)
       state.openProjectPicker()
+      return .none
+    }
+    if isSideQuestion, state.session == nil {
+      forgetSharedSend(&state)
+      haptics.play(.error)
       return .none
     }
     guard !files.contains(where: \.isFailed) else {
@@ -322,12 +331,14 @@ extension SessionFeature {
     let stopDictating = keepsDictation ? .none : stopDictation(&state)
     state.dictationError = nil
     let savedDraft = state.draftState
-    let sentChips = state.autocomplete.chips
+    let sentChips = state.autocomplete.chips.filter { !isSideQuestion || $0.item.kind != .command }
+    let promptText = isSideQuestion ? Self.sideQuestionInstructions + "\n\n" + text : text
     let autocompleteResolution = !sentChips.isEmpty
-      ? ComposerAutocompleteDraftResolution.resolve(draft: rawDraft, sentPromptText: text, chips: sentChips)
+      ? ComposerAutocompleteDraftResolution.resolve(draft: rawDraft, sentPromptText: promptText, chips: sentChips)
       : nil
     state.autocomplete.clearForSend()
     state.draftState = .init()
+    state.sentSideQuestion = isSideQuestion
     if case let .command(cmd) = autocompleteResolution {
       state.sharedMessageID = nil
       let existingSessionID = state.session?.id
@@ -386,15 +397,32 @@ extension SessionFeature {
         .cancellable(id: CancelID.autocompleteCommand, cancelInFlight: true)
       )
     }
-    let messageID = state.sharedMessageID ?? serverID.messageID()
-    state.sharedMessageID = nil
     var mentions: OpenCodeAutocompleteMentions?
-    var sentText = text
+    var sentText = promptText
     if case let .prompt(augmentation) = autocompleteResolution {
       if !augmentation.mentions.isEmpty { mentions = augmentation.mentions }
       // Session chips go as `@session:<id>`, as desktop sends them.
       if let rewritten = augmentation.text { sentText = rewritten }
     }
+    if isSideQuestion, let sessionID = state.session?.id {
+      forgetSharedSend(&state)
+      // A one-shot answer can't call a tool to open uploaded paths, so they
+      // go as file inputs.
+      let uploaded = files.compactMap(\.reference).map {
+        OpenCodeFileMention(uri: ComposerAutocompleteDraftResolution.fileURL(serverPath: $0.path).absoluteString, name: $0.name)
+      }
+      var context = mentions ?? OpenCodeAutocompleteMentions()
+      context.files = uploaded + context.files
+      let title = content.nonEmpty ?? attachments.first?.name ?? files.first?.name ?? sideQuestionToken
+      let prompt = OpenCodeGeneration(text: sentText, attachments: attachments, mentions: context)
+      return .merge(
+        stopDictating,
+        .cancel(id: CancelID.autocompleteAutoRun),
+        askSideQuestion(title, prompt: prompt, sessionID: sessionID, in: &state)
+      )
+    }
+    let messageID = state.sharedMessageID ?? serverID.messageID()
+    state.sharedMessageID = nil
     // Their titles are known: the sent bubble's chips show them at once.
     for case let .session(session) in sentChips.map(\.item.payload) where state.sessionLinks[session.id] == nil {
       state.sessionLinks[session.id] = .session(title: session.title, parentID: nil)
