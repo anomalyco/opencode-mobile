@@ -198,6 +198,7 @@ extension SessionFeature {
       .cancel(id: CancelID.familyRefresh),
       .cancel(id: CancelID.shells),
       .cancel(id: CancelID.jobs),
+      .cancel(id: CancelID.goal),
       abandonRefresh(&state)
     )
   }
@@ -649,7 +650,7 @@ extension SessionFeature {
       let inheritedLiveWork = state.inheritsLiveWork
       let cancelCarriedWork: Effect<Action> = !inheritedLiveWork ? .none : .merge(
         [CancelID.models, .requests, .inbox, .inboxFetch, .promptEcho, .requestsRetry, .requestsChanged, .freshness, .watchdog,
-         .earlierHistory, .familyRefresh, .shells, .jobs, .revert, .viewReceipt, .resyncDelay, .resyncMinimum,
+         .earlierHistory, .familyRefresh, .shells, .jobs, .goal, .revert, .viewReceipt, .resyncDelay, .resyncMinimum,
          .autocompleteCatalog, .autocompleteCommands, .autocompleteFiles, .autocompleteSessions, .autocompleteAutoRun,
          .autocompleteCommand, .autocompleteCommandWait, .windowReset]
           .map { Effect.cancel(id: $0) }

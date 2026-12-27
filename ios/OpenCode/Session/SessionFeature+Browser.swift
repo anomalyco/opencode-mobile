@@ -406,13 +406,13 @@ extension SessionFeature {
 
   /// Lists the running jobs in the open session's tree: on open, a new
   /// stream, a return to the foreground and a move to the background, never
-  /// on a timer. `jobUpdated` keeps them between reads.
+  /// on a timer. `jobUpdated` keeps them between reads. The goal is read with them.
   func refreshJobs(_ state: inout State) -> Effect<Action> {
     guard let session = state.session else { return .none }
     // The new read postdates every update seen so far.
     if !state.jobChangesDuringRefresh.isEmpty { state.jobChangesDuringRefresh = [:] }
     let server = state.server
-    return .run { send in
+    let jobs: Effect<Action> = .run { send in
       do throws(OpenCodeClientError) {
         let jobs = try await openCodeClient.runningJobs(server, session.id)
         guard !Task.isCancelled else { return }
@@ -423,6 +423,7 @@ extension SessionFeature {
       }
     }
     .cancellable(id: CancelID.jobs, cancelInFlight: true)
+    return .merge(jobs, readGoal(state))
   }
 }
 

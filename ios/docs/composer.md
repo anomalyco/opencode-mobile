@@ -1349,9 +1349,19 @@ extra attempts; the identity is observational only (network-resilience.md).
   stand-in (`BackgroundWorkCapsuleSpace`).
 - Every capsule that opens into a panel is a `CapsulePresentation` in `capsuleLayer`,
   which owns the glass, morph, drag and scrim; each adds a `CapsuleID`, its label and
-  panel, and a stand-in with `.capsuleAnchor` in `SessionView`'s `capsuleSpaces`. One
+  panel, and a stand-in with `.capsuleAnchor` in `CapsuleSpaces`. One
   panel is open at a time (`openCapsule`). A panel grows from its capsule's own place;
-  with other capsules in the row it stands above the row, so tapping one switches panels.
+  with other capsules in the row it stands above the row, so tapping one switches panels,
+  and scales out of its capsule (`.materialize`): glass apart from it has nothing to morph with.
+  Capsules that don't fit one line stack.
+- **Goal** (`GoalPanel`, `SessionFeature+Goal`): the session's goal is a capsule right of
+  background work's: “Following goal”, “Goal paused” or “Goal reached”. Its panel holds the
+  objective, the reason, and Pause or Resume and Clear (Dismiss once reached), sent as the
+  `goal` command. Read with the jobs (`POST /api/rpc/opencode.goal/get`), then kept by
+  `rpc.opencode.goal.changed`; Home's switch snapshots keep theirs current. A failed read is
+  tried again after 1 s and 2 s, since a server that just started answers before its plugins
+  load; a server without the plugin shows nothing. `GoalGlyph` stops once paused or reached,
+  and is still under Reduce Motion.
 - Background jobs follow the desktop (`createSessionBackground`): one
   `GET /api/experimental/job?sessionID=…&descendants=true&status=running`
   (`refreshJobs`) when the session opens or is picked in its family, the stream

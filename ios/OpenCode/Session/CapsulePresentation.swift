@@ -4,6 +4,7 @@ import SwiftUI
 /// The capsules above the composer that open into a panel, in the pill row's order.
 enum CapsuleID: String {
   case backgroundWork = "background-work"
+  case goal
 }
 
 /// The capsules' places in the pill row, so each panel can grow out of its own.
@@ -55,6 +56,35 @@ extension View {
   }
 }
 
+/// The capsules' places in the pill row, stacked when they don't fit one line.
+/// The capsules themselves, their glass, taps and accessibility, are drawn by
+/// `capsuleLayer` above, in the glass containers they morph into their panels in.
+struct CapsuleSpaces: View {
+  let store: StoreOf<SessionFeature>
+
+  var body: some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 8) { spaces }
+      VStack(alignment: .leading, spacing: ComposerTunables.pillGap.value) { spaces }
+    }
+  }
+
+  @ViewBuilder private var spaces: some View {
+    if store.hasBackgroundWork {
+      BackgroundWorkCapsuleSpace(
+        agents: store.activeSubagents.count, shells: store.backgroundShells.count, scripts: store.backgroundScripts.count
+      )
+      .capsuleAnchor(.backgroundWork)
+      .transition(.identity)
+    }
+    if let goal = store.goal {
+      GoalCapsuleSpace(status: goal.status)
+        .capsuleAnchor(.goal)
+        .transition(.identity)
+    }
+  }
+}
+
 private struct CapsuleLayer: ViewModifier {
   let store: StoreOf<SessionFeature>
   @Binding var open: CapsuleID?
@@ -91,6 +121,7 @@ private struct CapsuleLayer: ViewModifier {
           ZStack(alignment: .topLeading) {
             scrim
             BackgroundWorkCapsule(store: store, context: context)
+            GoalCapsule(store: store, context: context)
           }
           .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
@@ -137,6 +168,29 @@ struct CapsulePanelContext {
   /// Runs a control's action, unless the finger is dragging the panel.
   let act: (() -> Void) -> Void
   let dismiss: () -> Void
+}
+
+/// A capsule's glyph and words, laid out like a composer pill's.
+struct CapsuleLabel<Glyph: View, Words: View>: View {
+  let glyphWidth: CGFloat
+  @ViewBuilder let glyph: Glyph
+  @ViewBuilder let words: Words
+
+  var body: some View {
+    HStack(spacing: ComposerTunables.pillGlyphGap.value) {
+      glyph
+        .font(.subheadline)
+        .frame(width: glyphWidth)
+        .accessibilityHidden(true)
+      words
+        .offset(y: BackgroundWorkTunables.countNudge.value)
+    }
+    // The glyph's ink as far from the glass's leading edge as from its top
+    // and bottom, concentric with the capsule's end (OC-477).
+    .padding(.leading, BackgroundWorkTunables.glyphLeading.value)
+    .padding(.trailing, ComposerTunables.pillTrailing.value)
+    .frame(minHeight: 34)
+  }
 }
 
 /// A capsule above the composer and the panel it opens into: one piece of
@@ -214,6 +268,10 @@ struct CapsulePresentation<Value, Label: View, Panel: View>: View {
   }
 
   private var isCovered: Bool { context.isCovered }
+  /// Other capsules share the row, so the panel stands above it. Glass only
+  /// morphs between shapes that overlap, so there the panel materializes
+  /// instead, growing from its capsule.
+  private var isLifted: Bool { context.frames.keys.contains { $0 != id } }
   private var hasValue: Bool { value() != nil }
 
   private var isPresented: Bool {
@@ -401,8 +459,8 @@ struct CapsulePresentation<Value, Label: View, Panel: View>: View {
     // across the composer's column and up. Beside other capsules it stands
     // above their row, so a tap on one switches panels.
     let leading = context.frames.values.map(\.minX).min() ?? pill.minX
-    let isLifted = context.frames.keys.contains { $0 != id }
-    let bottom = isLifted ? pill.minY - ComposerTunables.pillGap.value : pill.maxY
+    let rowTop = (context.frames.values.map(\.minY).min() ?? capsule.minY) + BackgroundWorkMotion.capsuleInset
+    let bottom = isLifted ? rowTop - ComposerTunables.pillGap.value : pill.maxY
     let maxHeight = max(160, bottom - context.safeTop - 72)
     let height = max(pill.height, min(contentHeight ?? estimatedHeight(value), maxHeight))
     let panel = CGRect(
@@ -421,6 +479,14 @@ struct CapsulePresentation<Value, Label: View, Panel: View>: View {
       if isPanel {
         panelGlass(value, panel: panel, pill: pill, maxHeight: maxHeight)
           .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: isLifted)
+          .transition(
+            isLifted && !reducedMotion
+              ? .scale(
+                scale: BackgroundWorkMotion.liftedScale,
+                anchor: UnitPoint(x: pill.midX / context.size.width, y: panel.maxY / context.size.height)
+              ).combined(with: .opacity)
+              : .opacity
+          )
       }
     }
     .allowsHitTesting(isPanel && isPresented)
@@ -466,7 +532,7 @@ struct CapsulePresentation<Value, Label: View, Panel: View>: View {
       .glassEffect(.regular.interactive(), in: shape)
       .glassEffectID(id, in: glassNamespace)
       // Arriving or leaving with the work, it materializes in place.
-      .glassEffectTransition(reducedMotion || !hasValue ? .materialize : .matchedGeometry)
+      .glassEffectTransition(reducedMotion || !hasValue || isLifted ? .materialize : .matchedGeometry)
       .padding(.vertical, BackgroundWorkMotion.capsuleInset)
       // Touches only: a VoiceOver shape here left the capsule unhittable
       // once a call's captions closed over it.
@@ -484,6 +550,9 @@ struct CapsulePresentation<Value, Label: View, Panel: View>: View {
     // Its words changing: the glass resizes with them, on one spring that a
     // change arriving mid-flight retargets.
     .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: summary(value))
+    // Glass keeps the transition it was made with, so sharing the row or
+    // not makes it anew, inside the place that slides.
+    .id(isLifted)
     .frame(width: room, height: capsule.height, alignment: .leading)
     .position(x: capsule.minX + room / 2, y: capsule.midY)
   }
@@ -518,7 +587,7 @@ struct CapsulePresentation<Value, Label: View, Panel: View>: View {
       .glassEffect(.regular, in: shape)
       .glassEffectID(id, in: glassNamespace)
       // With no capsule left to land in, the panel's glass leaves in place.
-      .glassEffectTransition(reducedMotion || !hasValue || isCovered ? .materialize : .matchedGeometry)
+      .glassEffectTransition(reducedMotion || !hasValue || isCovered || isLifted ? .materialize : .matchedGeometry)
       .contentShape(shape)
       // High priority when not scrolling so a drag that starts on a row
       // never also opens it; simultaneous when scrollable so a scrolled list

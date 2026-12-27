@@ -58,6 +58,8 @@ enum BackgroundWorkMotion {
   static var resize: Animation { Motion.layout.animation(reduceMotion: false) }
 
   static let capsuleInset: CGFloat = 5
+  /// A panel above the row grows from this much of its size.
+  static let liftedScale: CGFloat = 0.8
   static let panelRadius: CGFloat = 28
 }
 

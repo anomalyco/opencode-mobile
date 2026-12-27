@@ -135,7 +135,7 @@ extension SessionView {
   private var composerPills: some View {
     composerPillStack
       .animation(composerColumnAnimation(opening: !queuedMessages.isEmpty), value: queuedMessages.map(\.id))
-      .animation(composerColumnAnimation(opening: store.hasBackgroundWork), value: store.hasBackgroundWork)
+      .animation(composerColumnAnimation(opening: hasCapsules), value: hasCapsules)
       .animation(composerColumnAnimation(opening: callCapsuleStatus != nil), value: callCapsuleStatus)
   }
 
@@ -204,7 +204,7 @@ extension SessionView {
   }
 
   var hasComposerPills: Bool {
-    store.hasBackgroundWork || !queuedMessages.isEmpty || callCapsuleStatus != nil
+    hasCapsules || !queuedMessages.isEmpty || callCapsuleStatus != nil
   }
 
   /// The call's status pill: reconnecting, or a lost call.
@@ -215,7 +215,7 @@ extension SessionView {
 
   /// The pill rows' layout and where Jump to latest stands: `ComposerPillRows`.
   @ViewBuilder private var composerPillStack: some View {
-    let hasActivity = store.hasBackgroundWork
+    let hasActivity = hasCapsules
     let hasQueued = !queuedMessages.isEmpty
     let callStatus = callCapsuleStatus
     if hasActivity || hasQueued || callStatus != nil {
@@ -223,8 +223,8 @@ extension SessionView {
         hasActivity: hasActivity,
         hasCall: callStatus != nil,
         hasQueued: hasQueued,
-        activity: { capsuleSpaces },
-        activityProbe: { capsuleSpaces },
+        activity: { CapsuleSpaces(store: store) },
+        activityProbe: { CapsuleSpaces(store: store) },
         call: {
           if let callStatus {
             VoiceCallStatusCapsule(status: callStatus) { callStore?.send($0.action) }
@@ -251,20 +251,7 @@ extension SessionView {
       .passesDragsToTranscript(scrollEdgeBridge, isEnabled: isShown)
   }
 
-  /// The capsules' places in the pill row. The capsules themselves, their
-  /// glass, taps and accessibility, are drawn by `capsuleLayer` above, in the
-  /// glass containers they morph into their panels in.
-  private var capsuleSpaces: some View {
-    HStack(spacing: 8) {
-      if store.hasBackgroundWork {
-        BackgroundWorkCapsuleSpace(
-          agents: store.activeSubagents.count, shells: store.backgroundShells.count, scripts: store.backgroundScripts.count
-        )
-          .capsuleAnchor(.backgroundWork)
-          .transition(.identity)
-      }
-    }
-  }
+  private var hasCapsules: Bool { store.hasBackgroundWork || store.goal != nil }
 
   func sendMessage(_ action: SessionFeature.Action = .sendTapped) {
     if case .returnKeyTapped = action, !canSend {

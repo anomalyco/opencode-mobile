@@ -27,19 +27,11 @@ struct BackgroundWorkCapsuleLabel<Leading: View>: View {
   @ViewBuilder let leading: Leading
 
   var body: some View {
-    HStack(spacing: ComposerTunables.pillGlyphGap.value) {
+    CapsuleLabel(glyphWidth: Self.glyphWidth(agents: agents, shells: shells)) {
       leading
-        .font(.subheadline)
-        .frame(width: Self.glyphWidth(agents: agents, shells: shells))
-        .accessibilityHidden(true)
+    } words: {
       BackgroundWorkCounts(agents: agents, shells: shells, scripts: scripts)
-        .offset(y: BackgroundWorkTunables.countNudge.value)
     }
-    // The glyph's ink as far from the glass's leading edge as from its top
-    // and bottom, concentric with the capsule's end (OC-477).
-    .padding(.leading, BackgroundWorkTunables.glyphLeading.value)
-    .padding(.trailing, ComposerTunables.pillTrailing.value)
-    .frame(minHeight: 34)
   }
 
   /// One 18 pt disc, or the orb and the shell disc side by side.

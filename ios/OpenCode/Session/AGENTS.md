@@ -12,6 +12,7 @@ Specs: [docs/transcript.md](../../docs/transcript.md), [docs/drawer-and-settings
 - **New-session project & folder picking:** `DraftProjects.swift` (`DraftProjectList`, `DraftProjectStack`), `FolderBrowserFeature.swift`.
 - **Capsules above the composer:** `CapsulePresentation.swift` (the Liquid Glass capsule-to-panel morph they share).
 - **Background work & shells:** `BackgroundWorkPanel.swift` (the capsule and panel for running subagents, backgrounded scripts and background shells), `ShellOutputFeature.swift`, `ShellOutputView.swift`.
+- **Goal:** `GoalPanel.swift` (the capsule and panel), `SessionFeature+Goal.swift`, `AgentActivity/GoalGlyph.swift`.
 - **Agent & shell activity glyphs (`AgentActivity/`):** `AgentActivityGlyph.swift` (`DotScopeMetalShared`), `AgentActivityShaders.metal`, `AgentActivitySource.swift`, `ActivityGyro.swift`, `ShellGlyph.swift`, `ShellPromptGlyph.swift`.
 - **Does not belong here:** Transcript collection view cells and Markdown layout (`Transcript/`), composer text input and attachments (`Composer/`), or drawer/Catch Up chrome (`Drawer/`).
 
@@ -31,5 +32,5 @@ Specs: [docs/transcript.md](../../docs/transcript.md), [docs/drawer-and-settings
 
 ## Verification
 
-- Unit: `SessionFeatureTests`, `SessionHeaderStyleTests`, `SessionSheetTests`, `TitleBreathTests`, `BackgroundWorkTests`, `SubagentStackTests`, `ShellGlyphTests`, `NewSessionDraftTests`, `SelectedTranscriptCancellationTests`.
+- Unit: `SessionFeatureTests`, `SessionHeaderStyleTests`, `SessionSheetTests`, `TitleBreathTests`, `BackgroundWorkTests`, `GoalTests`, `SubagentStackTests`, `ShellGlyphTests`, `NewSessionDraftTests`, `SelectedTranscriptCancellationTests`.
 - UI: `~/bin/mac-sim-lease -- scripts/test-tier.sh area transcript` and `area composer`.

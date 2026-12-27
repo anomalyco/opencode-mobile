@@ -1502,6 +1502,8 @@ class Fixture(approvals.Fixture):
             self.lab_jobs = {}
             self.lab_job_child_running = False
             self.job_cancels = []
+            # The session's goal (`/lab/goal`), or None.
+            self.goal = None
             self.uploads = []
             self.file_ranges = False
             self.file_revision = ""
@@ -1643,7 +1645,7 @@ class Fixture(approvals.Fixture):
                          sheetActions=copy.deepcopy(self.sheet_actions), forked=self.forked, interrupts=self.interrupts,
                          interruptResumed=getattr(self, "last_interrupt_resume", None),
                          goneFolder=getattr(self, "gone_folder", None), moves=copy.deepcopy(getattr(self, "moves", [])),
-                         jobs=copy.deepcopy(list(self.lab_jobs.values())), jobCancels=list(self.job_cancels))
+                         jobs=copy.deepcopy(list(self.lab_jobs.values())), jobCancels=list(self.job_cancels), goal=copy.deepcopy(self.goal))
             state.update(playground={"working": self.pg_working, "continuous": self.pg_continuous, "active": self.pg_active,
                                      "tps": self.pg_tps, "delayMs": int(self.pg_delay * 1000),
                                      "log": copy.deepcopy(self.pg_log)}, appearance=self.appearance,
@@ -2302,6 +2304,33 @@ Check `OpenCode/SessionView.swift` alongside `ConfigPermissionV1` — **bold lea
             self.job_cancels.append(identifier)
             if self.lab_jobs.get(identifier, {}).get("status") == "running":
                 self.settle_job(identifier, "cancelled")
+        return 204, None
+
+    def set_goal(self, goal):
+        """`/lab/goal {goal}`: the session's goal, or null for none, announced
+        with `rpc.opencode.goal.changed` as the goal plugin does."""
+        if goal is not None and (not isinstance(goal, dict) or set(goal) - {"objective", "status", "reason"}
+                                 or not isinstance(goal.get("objective"), str)
+                                 or goal.get("status") not in ("active", "paused", "complete")):
+            raise ValueError("Expected {goal: {objective, status: active | paused | complete, reason?} | null}")
+        with self.condition:
+            self.goal = goal
+            data = {"sessionID": ROOT}
+            if goal is not None:
+                data["goal"] = copy.deepcopy(goal)
+            self.push("rpc.opencode.goal.changed", data)
+            return {"goal": copy.deepcopy(goal)}
+
+    def goal_command(self, text):
+        """`/goal pause`, `resume` and `clear`: 204, then the change."""
+        with self.condition:
+            goal = copy.deepcopy(self.goal)
+        if text == "clear":
+            self.set_goal(None)
+        elif goal is not None and text == "pause":
+            self.set_goal({**goal, "status": "paused", "reason": "Paused by you"})
+        elif goal is not None and text == "resume":
+            self.set_goal({"objective": goal["objective"], "status": "active"})
         return 204, None
 
     def interrupt_job_child(self):
@@ -3840,6 +3869,10 @@ Check `OpenCode/SessionView.swift` alongside `ConfigPermissionV1` — **bold lea
             return self.clear_revert()
         if method == "POST" and path == f"/api/session/{ROOT}/interrupt":
             return self.interrupt()
+        if method == "POST" and path == "/api/rpc/opencode.goal/get":
+            session = body.get("input", {}).get("sessionID") if isinstance(body, dict) else None
+            with self.condition:
+                return 200, {"output": copy.deepcopy(self.goal) if session == ROOT else None}
         job_cancel = re.fullmatch(r"/api/experimental/job/([^/]+)/cancel", path)
         if method == "POST" and job_cancel:
             return self.cancel_job(job_cancel[1])
@@ -3860,6 +3893,8 @@ Check `OpenCode/SessionView.swift` alongside `ConfigPermissionV1` — **bold lea
         if method == "POST" and path == f"/api/session/{ROOT}/command":
             if not isinstance(body, dict) or not isinstance(body.get("name"), str) or not isinstance(body.get("text"), str):
                 return 422, {"error": "Expected {name, text}"}
+            if body["name"] == "goal" and body["text"] in ("pause", "resume", "clear"):
+                return self.goal_command(body["text"])
             with self.condition:
                 command_id = f"msg_lab_command_{len(self.command_posts) + 1}"
                 self.command_posts.append({
@@ -6529,7 +6564,7 @@ class Handler(approvals.Handler):
             return self.respond(*self.server.fixture.interrupt(resume=resume))
         if path == "/api/experimental/fs/write":
             return self.write_file()
-        if path not in ("/lab/first-user", "/lab/files", "/lab/upload", "/lab/select", "/lab/reply-delay", "/lab/queue-tail", "/lab/idle-admission", "/lab/window-stream", "/lab/table-stream", "/lab/tool-burst", "/lab/arrivals", "/lab/turn", "/lab/tall-arrival", "/lab/browsing-update", "/lab/image-reply", "/lab/delegations", "/lab/live-tool", "/lab/mark", "/lab/context", "/lab/models", "/lab/voice-models", "/lab/project", "/lab/folder-gone", "/lab/report-failures", "/lab/send-failures", "/lab/page-failures", "/lab/background-work", "/lab/jobs", "/lab/play", "/lab/appearance", "/lab/live", "/lab/catch-up", "/lab/viewed", "/lab/reconnect", "/lab/deliver-notices", "/lab/header-style", "/lab/showcase", "/lab/shell-glyph", "/lab/stream-text", "/lab/time-scale", "/lab/outside-send", "/lab/auth", "/lab/latency", "/lab/other-session", "/lab/mentions", "/lab/session-history", "/lab/folders", "/lab/replay", "/lab/capture"):
+        if path not in ("/lab/first-user", "/lab/files", "/lab/upload", "/lab/select", "/lab/reply-delay", "/lab/queue-tail", "/lab/idle-admission", "/lab/window-stream", "/lab/table-stream", "/lab/tool-burst", "/lab/arrivals", "/lab/turn", "/lab/tall-arrival", "/lab/browsing-update", "/lab/image-reply", "/lab/delegations", "/lab/live-tool", "/lab/mark", "/lab/context", "/lab/models", "/lab/voice-models", "/lab/project", "/lab/folder-gone", "/lab/report-failures", "/lab/send-failures", "/lab/page-failures", "/lab/background-work", "/lab/jobs", "/lab/goal", "/lab/play", "/lab/appearance", "/lab/live", "/lab/catch-up", "/lab/viewed", "/lab/reconnect", "/lab/deliver-notices", "/lab/header-style", "/lab/showcase", "/lab/shell-glyph", "/lab/stream-text", "/lab/time-scale", "/lab/outside-send", "/lab/auth", "/lab/latency", "/lab/other-session", "/lab/mentions", "/lab/session-history", "/lab/folders", "/lab/replay", "/lab/capture"):
             return super().do_POST()
         try:
             length = int(self.headers.get("Content-Length", "0"))
@@ -6564,6 +6599,10 @@ class Handler(approvals.Handler):
                 return self.respond(200, self.server.fixture.end_background_work(body))
             if path == "/lab/jobs":
                 return self.respond(200, self.server.fixture.run_jobs(body))
+            if path == "/lab/goal":
+                if not isinstance(body, dict) or set(body) != {"goal"}:
+                    raise ValueError("Expected {goal}")
+                return self.respond(200, self.server.fixture.set_goal(body["goal"]))
             if path == "/lab/files":
                 if not isinstance(body, dict) or set(body) - {"ranges", "revision", "bytesPerSecond", "releaseImages", "holdImages", "latencyMs", "holdImageLinks"}:
                     raise ValueError("Expected {ranges?: boolean, bytesPerSecond?: 0...100000000, releaseImages?: true, latencyMs?: 0...5000}")

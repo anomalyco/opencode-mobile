@@ -1064,6 +1064,25 @@ class SessionLabTests(unittest.TestCase):
         self.assertEqual(self.request(listing)[1]["data"], [], "Only the list knows")
         self.assertEqual(self.request("/lab/jobs", {"settleSilently": lab.JOB_SCRIPT})[0], 400, "Already settled")
 
+    def test_goal_is_served_announced_and_follows_its_command(self):
+        def read(session=lab.ROOT):
+            return self.request("/api/rpc/opencode.goal/get", {"input": {"sessionID": session}})[1]["output"]
+
+        self.select("background-work")
+        self.assertIsNone(read())
+        for bad in ({}, {"goal": {"objective": "Ship it", "status": "later"}}, {"goal": {"status": "active"}}):
+            self.assertEqual(self.request("/lab/goal", bad)[0], 400)
+        goal = {"objective": "Ship it", "status": "active"}
+        self.assertEqual(self.request("/lab/goal", {"goal": goal}), (200, {"goal": goal}))
+        self.assertEqual(self.events("rpc.opencode.goal.changed")[-1], {"sessionID": lab.ROOT, "goal": goal})
+        self.assertEqual((read(), read(lab.CHILD)), (goal, None))
+        for text, status in (("pause", "paused"), ("resume", "active")):
+            self.assertEqual(self.request(f"/api/session/{lab.ROOT}/command", {"name": "goal", "text": text})[0], 204)
+            self.assertEqual(read()["status"], status)
+        self.request(f"/api/session/{lab.ROOT}/command", {"name": "goal", "text": "clear"})
+        self.assertIsNone(read())
+        self.assertEqual(self.events("rpc.opencode.goal.changed")[-1], {"sessionID": lab.ROOT})
+
     def test_catch_up_appends_rows_without_events(self):
         self.select("long")
         self.assertEqual(self.request("/lab/catch-up", {"count": 0})[0], 400)

@@ -261,6 +261,8 @@ extension SessionFeature {
       state.jobs = [:]
       state.jobChangesDuringRefresh = [:]
       state.stoppingIDs = []
+      state.goal = nil
+      state.isSendingGoalCommand = false
       state.shellOutput = nil
       // The parent's page never stays over a subagent (or back).
       let closesPage = closeBrowser(&state)

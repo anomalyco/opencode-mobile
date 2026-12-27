@@ -432,6 +432,10 @@ struct SessionFeature {
     var jobChangesDuringRefresh: [String: OpenCodeJob?] = [:]
     /// Scripts (job IDs) and subagents (session IDs) whose Stop is on its way.
     var stoppingIDs: Set<String> = []
+    /// The selected session's goal, if its server follows one.
+    var goal: OpenCodeGoal?
+    /// A goal button's command is on its way.
+    var isSendingGoalCommand = false
     /// Each backgrounded script's first line, by job ID, from the
     /// `execute` call that moved it (`metadata.jobID`).
     var scriptLabels: [String: String] = [:]
@@ -740,6 +744,9 @@ struct SessionFeature {
     case stopSubagentTapped(String)
     /// A script's or subagent's Stop landed; `failure` says what couldn't stop.
     case stopFinished(id: String, failure: String?)
+    case goalChanged(sessionID: String, OpenCodeGoal?)
+    case goalCommandTapped(GoalCommand)
+    case goalCommandFinished(sessionID: String, failed: Bool)
     case shellOutputTapped(String)
     case shellOutput(PresentationAction<ShellOutputFeature.Action>)
     case moveToBackgroundFinished(sessionID: String, key: String, OpenCodeClientError?)
