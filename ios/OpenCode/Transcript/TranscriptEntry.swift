@@ -31,6 +31,10 @@ nonisolated enum TranscriptEntry: Identifiable, Equatable, Sendable {
   case single(OpenCodeTranscriptItem)
   case userGroup(id: String, items: [OpenCodeTranscriptItem], startsTurn: Bool)
   case toolGroup(id: String, tools: [OpenCodeTranscriptItem])
+  /// Images and movie chips produced by the preceding `toolGroup`, kept in
+  /// their own row so the group's disclosure band stays last in its cell and
+  /// expands directly under the header while the list slides the media below.
+  case toolGroupMedia(id: String, images: [OpenCodeImageAttachment], movies: [OpenCodeTranscriptFile])
   /// After a finished reply: actions on the whole reply, such as Copy.
   case replyEnd(id: String, blocks: [OpenCodeMarkdownBlock])
 
@@ -39,6 +43,7 @@ nonisolated enum TranscriptEntry: Identifiable, Equatable, Sendable {
     case let .single(item): item.id
     case let .userGroup(id, _, _): "user-\(id)"
     case let .toolGroup(id, _): "group-\(id)"
+    case let .toolGroupMedia(id, _, _): "tool-media-\(id)"
     case let .replyEnd(id, _): id
     }
   }
@@ -49,7 +54,7 @@ nonisolated enum TranscriptEntry: Identifiable, Equatable, Sendable {
     case let .single(item): [item.id]
     case let .userGroup(_, items, _): items.map(\.id)
     case let .toolGroup(_, tools): tools.map(\.id)
-    case .replyEnd: []
+    case .toolGroupMedia, .replyEnd: []
     }
   }
 
@@ -59,7 +64,7 @@ nonisolated enum TranscriptEntry: Identifiable, Equatable, Sendable {
     case let .single(item): item.id
     case let .userGroup(_, items, _): items.first?.id
     case let .toolGroup(_, tools): tools.first?.id
-    case .replyEnd: nil
+    case .toolGroupMedia, .replyEnd: nil
     }
   }
 
@@ -69,7 +74,7 @@ nonisolated enum TranscriptEntry: Identifiable, Equatable, Sendable {
     case let .single(item): item.id == itemID
     case let .userGroup(_, items, _): items.contains { $0.id == itemID }
     case let .toolGroup(_, tools): tools.contains { $0.id == itemID }
-    case .replyEnd: false
+    case .toolGroupMedia, .replyEnd: false
     }
   }
 
@@ -79,7 +84,7 @@ nonisolated enum TranscriptEntry: Identifiable, Equatable, Sendable {
     case let .single(item): body(item.id)
     case let .userGroup(_, items, _), let .toolGroup(_, items):
       for item in items { body(item.id) }
-    case .replyEnd: break
+    case .toolGroupMedia, .replyEnd: break
     }
   }
 
@@ -99,9 +104,9 @@ nonisolated enum TranscriptEntry: Identifiable, Equatable, Sendable {
     case let (.userGroup(_, lhs, _), .single(rhs)),
          let (.toolGroup(_, lhs), .single(rhs)):
       lhs.count == 1 && lhs[0].id == rhs.id
-    case (.replyEnd, .replyEnd):
+    case (.replyEnd, .replyEnd), (.toolGroupMedia, .toolGroupMedia):
       true
-    case (.replyEnd, _), (_, .replyEnd):
+    case (.replyEnd, _), (_, .replyEnd), (.toolGroupMedia, _), (_, .toolGroupMedia):
       firstItemID == nil && other.firstItemID == nil
     }
   }
@@ -114,21 +119,34 @@ nonisolated enum TranscriptEntry: Identifiable, Equatable, Sendable {
 
   /// Images produced by the tool calls this entry renders, in display order.
   var toolImageAttachments: [OpenCodeImageAttachment] {
-    let tools: [OpenCodeTranscriptItem]
     switch self {
-    case let .single(item): tools = [item]
-    case let .toolGroup(_, items): tools = items
-    case .userGroup, .replyEnd: return []
+    case let .single(item): Self.imageAttachments(in: [item])
+    case let .toolGroupMedia(_, images, _): images
+    case .toolGroup, .userGroup, .replyEnd: []
     }
-    return tools.flatMap { item -> [OpenCodeImageAttachment] in
+  }
+
+  /// One chip per original rendered by this entry, separate from the image mosaic.
+  var toolMovies: [OpenCodeTranscriptFile] {
+    guard case let .toolGroupMedia(_, _, movies) = self else { return [] }
+    return movies
+  }
+
+  static func hasMedia(in tools: [OpenCodeTranscriptItem]) -> Bool {
+    tools.contains { item in
+      guard case let .tool(_, call) = item else { return false }
+      return !call.imageAttachments.isEmpty || !(call.movies?.isEmpty ?? true)
+    }
+  }
+
+  static func imageAttachments(in tools: [OpenCodeTranscriptItem]) -> [OpenCodeImageAttachment] {
+    tools.flatMap { item -> [OpenCodeImageAttachment] in
       guard case let .tool(_, call) = item else { return [] }
       return call.imageAttachments
     }
   }
 
-  /// One chip per original in a tool group, separate from the image mosaic.
-  var toolMovies: [OpenCodeTranscriptFile] {
-    guard case let .toolGroup(_, tools) = self else { return [] }
+  static func movies(in tools: [OpenCodeTranscriptItem]) -> [OpenCodeTranscriptFile] {
     var seen = Set<String>()
     return tools.flatMap { item -> [OpenCodeTranscriptFile] in
       guard case let .tool(_, call) = item else { return [] }
@@ -142,7 +160,7 @@ nonisolated enum TranscriptEntry: Identifiable, Equatable, Sendable {
     switch self {
     case let .toolGroup(_, tools): tools
     case let .userGroup(_, items, _): items
-    case .single, .replyEnd: nil
+    case .single, .toolGroupMedia, .replyEnd: nil
     }
   }
 
@@ -203,7 +221,14 @@ nonisolated enum TranscriptEntry: Identifiable, Equatable, Sendable {
 
     func flush() {
       switch kind {
-      case .tools: entries.append(.toolGroup(id: run[0].id, tools: run))
+      case .tools:
+        let groupID = run[0].id
+        entries.append(.toolGroup(id: groupID, tools: run))
+        let images = Self.imageAttachments(in: run)
+        let movies = Self.movies(in: run)
+        if !images.isEmpty || !movies.isEmpty {
+          entries.append(.toolGroupMedia(id: groupID, images: images, movies: movies))
+        }
       case .user:
         let startsTurn = if case .userGroup? = entries.last { false } else { true }
         entries.append(.userGroup(id: run[0].id, items: run, startsTurn: startsTurn))
@@ -329,14 +354,20 @@ nonisolated enum TranscriptEntry: Identifiable, Equatable, Sendable {
     return !isRunning
   }
 
-  /// The entries at the end of the transcript: the last one, and when that
-  /// is a finished reply's actions, the reply before it, whose height still
-  /// moves the end.
+  /// The entries at the end of the transcript: trailing itemless sibling rows
+  /// (a finished reply's actions or a tool group's media) plus the last
+  /// item-bearing entry before them, whose updates and height still move the end.
   static func tail(of entries: [TranscriptEntry]) -> [TranscriptEntry] {
-    guard let last = entries.last else { return [] }
-    guard case .replyEnd = last,
-          let content = entries.last(where: { if case .replyEnd = $0 { false } else { true } }) else { return [last] }
-    return [last, content]
+    guard !entries.isEmpty else { return [] }
+    var result: [TranscriptEntry] = []
+    for entry in entries.reversed() {
+      result.append(entry)
+      switch entry {
+      case .replyEnd, .toolGroupMedia: continue
+      case .single, .userGroup, .toolGroup: return result
+      }
+    }
+    return result
   }
 
   /// Collects every raw transcript item ID in `entries` without intermediate per-entry arrays.
@@ -389,7 +420,7 @@ nonisolated enum TranscriptEntry: Identifiable, Equatable, Sendable {
         for item in items.reversed() {
           if !previouslyContained(item.id) { return true }
         }
-      case .replyEnd:
+      case .toolGroupMedia, .replyEnd:
         continue
       }
     }
@@ -499,6 +530,8 @@ nonisolated struct TranscriptRowIdentityPlan: Equatable, Sendable {
       // with keeps its identity below, and the row on screen reconfigures
       // instead of being deleted and grown back.
       for entry in entries {
+        // Media rows follow their owning tool group once group identities settle below.
+        if case .toolGroupMedia = entry { continue }
         guard let stableID = previousEntryStableIDs[entry.id] else { continue }
         if let members = entry.groupMembers, let exact = previousGroups[entry.id] {
           let tools = members.filter(\.isGroupedTool).map(\.id)
@@ -539,6 +572,83 @@ nonisolated struct TranscriptRowIdentityPlan: Equatable, Sendable {
               let stableID = previousEntryStableIDs[old.id], !takenStableIDs.contains(stableID) else { continue }
         entryStableIDs[entry.id] = take(stableID)
         matchedPreviousIndexes.insert(candidate.oldIndex)
+      }
+
+      // A tool group's media row follows the actual media-bearing tool items
+      // and owning group identity (never global content hashes, so an
+      // unrelated group returning the same movie cannot steal a surviving
+      // row's identity and jump a browsing anchor).
+      var previousMediaStableIDs: [String] = []
+      var previousMediaByGroupStableID: [String: Int] = [:]
+      var previousMediaToolOwner: [String: Int] = [:]
+      for previous in previousEntries {
+        guard case let .toolGroupMedia(groupID, _, _) = previous,
+              let mediaStableID = previousEntryStableIDs[previous.id] else { continue }
+        let mediaIndex = previousMediaStableIDs.count
+        previousMediaStableIDs.append(mediaStableID)
+        let groupEntryID = "group-\(groupID)"
+        if let groupStableID = previousEntryStableIDs[groupEntryID] {
+          previousMediaByGroupStableID[groupStableID] = mediaIndex
+        }
+        if let members = previousGroups[groupEntryID]?.members {
+          for member in members where TranscriptEntry.hasMedia(in: [member]) {
+            previousMediaToolOwner[member.id] = mediaIndex
+          }
+        }
+      }
+      if !previousMediaStableIDs.isEmpty {
+        var newGroupMembers: [String: [OpenCodeTranscriptItem]] = [:]
+        for entry in entries {
+          if case let .toolGroup(groupID, tools) = entry { newGroupMembers[groupID] = tools }
+        }
+        // 1. Same owning group and at least one surviving media-bearing tool.
+        for entry in entries where entryStableIDs[entry.id] == nil {
+          guard case let .toolGroupMedia(groupID, _, _) = entry,
+                let groupStableID = entryStableIDs["group-\(groupID)"],
+                let mediaIndex = previousMediaByGroupStableID[groupStableID] else { continue }
+          let mediaStableID = previousMediaStableIDs[mediaIndex]
+          guard !takenStableIDs.contains(mediaStableID),
+                let tools = newGroupMembers[groupID],
+                tools.contains(where: { TranscriptEntry.hasMedia(in: [$0]) && previousMediaToolOwner[$0.id] == mediaIndex })
+          else { continue }
+          entryStableIDs[entry.id] = take(mediaStableID)
+        }
+        // 2. Merges and splits: follow the earliest old media row sharing a
+        // media-bearing tool with the new group (most shared tools first).
+        var mediaCandidates: [(oldIndex: Int, shared: Int, newIndex: Int)] = []
+        for (newIndex, entry) in entries.enumerated() where entryStableIDs[entry.id] == nil {
+          guard case let .toolGroupMedia(groupID, _, _) = entry,
+                let tools = newGroupMembers[groupID] else { continue }
+          var counts: [Int: Int] = [:]
+          for tool in tools where TranscriptEntry.hasMedia(in: [tool]) {
+            guard let mediaIndex = previousMediaToolOwner[tool.id],
+                  !takenStableIDs.contains(previousMediaStableIDs[mediaIndex]) else { continue }
+            counts[mediaIndex, default: 0] += 1
+          }
+          for (mediaIndex, count) in counts {
+            mediaCandidates.append((mediaIndex, count, newIndex))
+          }
+        }
+        mediaCandidates.sort { lhs, rhs in
+          if lhs.oldIndex != rhs.oldIndex { return lhs.oldIndex < rhs.oldIndex }
+          if lhs.shared != rhs.shared { return lhs.shared > rhs.shared }
+          return lhs.newIndex < rhs.newIndex
+        }
+        for candidate in mediaCandidates {
+          let entry = entries[candidate.newIndex]
+          let mediaStableID = previousMediaStableIDs[candidate.oldIndex]
+          guard entryStableIDs[entry.id] == nil, !takenStableIDs.contains(mediaStableID) else { continue }
+          entryStableIDs[entry.id] = take(mediaStableID)
+        }
+        // 3. Same owning group whose media moved to a different tool in place.
+        for entry in entries where entryStableIDs[entry.id] == nil {
+          guard case let .toolGroupMedia(groupID, _, _) = entry,
+                let groupStableID = entryStableIDs["group-\(groupID)"],
+                let mediaIndex = previousMediaByGroupStableID[groupStableID] else { continue }
+          let mediaStableID = previousMediaStableIDs[mediaIndex]
+          guard !takenStableIDs.contains(mediaStableID) else { continue }
+          entryStableIDs[entry.id] = take(mediaStableID)
+        }
       }
 
       let previousEntryIDs = Set(previousEntries.map(\.id))

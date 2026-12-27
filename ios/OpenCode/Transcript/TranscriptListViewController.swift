@@ -393,7 +393,7 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
       case let .single(item): items.append(item)
       case let .userGroup(_, group, _): items.append(contentsOf: group)
       case let .toolGroup(_, tools): items.append(contentsOf: tools)
-      case .replyEnd: break
+      case .toolGroupMedia, .replyEnd: break
       }
     }
     return AgentFileLookup.transcriptCandidates(from: items, directory: configuration.directory)
