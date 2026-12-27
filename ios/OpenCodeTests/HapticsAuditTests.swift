@@ -371,7 +371,7 @@ struct HapticsAuditTests {
       SessionView.composerSwipeYields(photoSheetShown: true),
       SessionView.composerSwipeYields(recentPeekShown: true),
       SessionView.composerSwipeYields(plusCameraExpanded: true),
-      SessionView.composerSwipeYields(showsBackgroundWork: true),
+      SessionView.composerSwipeYields(showsCapsulePanel: true),
     ]
     for yields in panelYieldCases {
       #expect(yields)

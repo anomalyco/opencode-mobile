@@ -213,7 +213,7 @@ extension SessionView {
     messageFieldFocused = false
     // Closing the + menu mustn't bring the keyboard back.
     attachmentMenuRestoresFocus = false
-    showsBackgroundWork = false
+    openCapsule = nil
     if attachmentMenu != .closed {
       withAnimation(AttachmentMenuMotion.close(reduceMotion: reducedMotion)) { attachmentMenu = .closed }
     }
@@ -446,7 +446,7 @@ extension SessionView {
     .buttonStyle(.plain)
     .passesDragsToTranscript(scrollEdgeBridge)
     .animation(reducedMotion ? BackgroundWorkMotion.fade : BackgroundWorkMotion.resize, value: count)
-    .coveredByBackgroundWork()
+    .coveredByCapsulePanel()
     .matchedTransitionSource(id: "queued-messages", in: queuedMessagesZoom)
     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { scrollEdgeBridge.queuedPillFrame = $0 }
     .onDisappear { scrollEdgeBridge.queuedPillFrame = nil }

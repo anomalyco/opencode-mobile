@@ -278,7 +278,7 @@ nonisolated struct BackgroundWorkDrag: Equatable, Sendable {
 }
 
 /// Drives interactive dragging, 120 Hz `SpringSolver` return-to-open, threshold
-/// haptics, and mid-return regrab on `BackgroundWorkPresentation`.
+/// haptics, and mid-return regrab on `CapsulePresentation`.
 @MainActor
 @Observable
 final class BackgroundWorkDragController {

@@ -828,7 +828,7 @@ struct JumpToLatestPill: View {
           Label("Scroll to latest", systemImage: "arrow.down")
         }
         .accessibilityIdentifier("scroll-to-latest")
-        .coveredByBackgroundWork()
+        .coveredByCapsulePanel()
         .scaleEffect(presented || reducedMotion ? 1 : 0.5)
         .opacity(presented ? 1 : 0) // tap-target: ok the jump arrow's own hit test follows `isShown` below; OC-470 owns its VoiceOver state
         .allowsHitTesting(isShown)

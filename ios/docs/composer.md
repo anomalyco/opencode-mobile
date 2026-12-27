@@ -1347,6 +1347,11 @@ extra attempts; the identity is observational only (network-resilience.md).
   one `withAnimation` (`.matchedGeometry`; `.materialize` under Reduce Motion). Never a
   stand-in glass or opacity on the glass. The pill row keeps only an invisible
   stand-in (`BackgroundWorkCapsuleSpace`).
+- Every capsule that opens into a panel is a `CapsulePresentation` in `capsuleLayer`,
+  which owns the glass, morph, drag and scrim; each adds a `CapsuleID`, its label and
+  panel, and a stand-in with `.capsuleAnchor` in `SessionView`'s `capsuleSpaces`. One
+  panel is open at a time (`openCapsule`). A panel grows from its capsule's own place;
+  with other capsules in the row it stands above the row, so tapping one switches panels.
 - Background jobs follow the desktop (`createSessionBackground`): one
   `GET /api/experimental/job?sessionID=…&descendants=true&status=running`
   (`refreshJobs`) when the session opens or is picked in its family, the stream

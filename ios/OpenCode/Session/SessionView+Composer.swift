@@ -166,7 +166,7 @@ extension SessionView {
     photoSheetShown: Bool = false,
     recentPeekShown: Bool = false,
     plusCameraExpanded: Bool = false,
-    showsBackgroundWork: Bool = false,
+    showsCapsulePanel: Bool = false,
     autocompleteShown: Bool = false,
     requestPanelTracking: Bool = false,
     requestPanelBottom: CGFloat? = nil,
@@ -175,7 +175,7 @@ extension SessionView {
   ) -> Bool {
     let covered = dictationHold != nil || attachmentMenu != .closed || attachmentMenuTouching
       || photoSheetShown || recentPeekShown || plusCameraExpanded
-      || showsBackgroundWork || autocompleteShown
+      || showsCapsulePanel || autocompleteShown
       || requestPanelTracking
     guard !covered else { return true }
     guard let start else { return false }
@@ -194,7 +194,7 @@ extension SessionView {
       photoSheetShown: photoSheet.isShown,
       recentPeekShown: recentPeek.isShown,
       plusCameraExpanded: plusCamera.expanded,
-      showsBackgroundWork: showsBackgroundWork,
+      showsCapsulePanel: openCapsule != nil,
       autocompleteShown: autocompleteController.isShown,
       requestPanelTracking: requestPanelGesture.isTracking,
       requestPanelBottom: docksRequest ? attachmentMenuAnchors.composer.minY : nil,
@@ -223,10 +223,8 @@ extension SessionView {
         hasActivity: hasActivity,
         hasCall: callStatus != nil,
         hasQueued: hasQueued,
-        activity: { backgroundActivity },
-        activityProbe: { BackgroundWorkCapsuleSpace(
-          agents: store.activeSubagents.count, shells: store.backgroundShells.count, scripts: store.backgroundScripts.count
-        ) },
+        activity: { capsuleSpaces },
+        activityProbe: { capsuleSpaces },
         call: {
           if let callStatus {
             VoiceCallStatusCapsule(status: callStatus) { callStore?.send($0.action) }
@@ -253,15 +251,19 @@ extension SessionView {
       .passesDragsToTranscript(scrollEdgeBridge, isEnabled: isShown)
   }
 
-  /// The capsule's place in the pill row. The capsule itself, its glass,
-  /// tap and accessibility, is drawn by `backgroundWork` above, in the glass
-  /// container it morphs into the panel in.
-  private var backgroundActivity: some View {
-    BackgroundWorkCapsuleSpace(
-      agents: store.activeSubagents.count, shells: store.backgroundShells.count, scripts: store.backgroundScripts.count
-    )
-      .backgroundActivityAnchor()
-      .transition(.identity)
+  /// The capsules' places in the pill row. The capsules themselves, their
+  /// glass, taps and accessibility, are drawn by `capsuleLayer` above, in the
+  /// glass containers they morph into their panels in.
+  private var capsuleSpaces: some View {
+    HStack(spacing: 8) {
+      if store.hasBackgroundWork {
+        BackgroundWorkCapsuleSpace(
+          agents: store.activeSubagents.count, shells: store.backgroundShells.count, scripts: store.backgroundScripts.count
+        )
+          .capsuleAnchor(.backgroundWork)
+          .transition(.identity)
+      }
+    }
   }
 
   func sendMessage(_ action: SessionFeature.Action = .sendTapped) {
@@ -513,7 +515,7 @@ extension SessionView {
       // changed it meanwhile (its fold, a page) wasn't followed: its height
       // may never change again, so the glass takes it as laid out now.
       if let height = requestPanelGesture.laidOut { followRequestPanel(height: height) }
-      showsBackgroundWork = false
+      openCapsule = nil
       // The call's card makes way in `floatingCallCoverage`.
       if attachmentMenu != .closed {
         withAnimation(AttachmentMenuMotion.close(reduceMotion: reducedMotion)) { attachmentMenu = .closed }

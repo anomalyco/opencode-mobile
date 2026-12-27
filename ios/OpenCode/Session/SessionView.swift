@@ -59,7 +59,8 @@ struct SessionView: View {
   @State var attachmentError: String?
   @ScaledMetric(relativeTo: .subheadline) var locationFooterHeight = SharedLocationCard.defaultCompactFooterHeight
   @State var showsQueuedMessages = false
-  @State var showsBackgroundWork = false
+  /// The capsule above the composer whose panel is open.
+  @State var openCapsule: CapsuleID?
   /// The queued-messages sheet zooms out of the pill that opens it.
   @Namespace var queuedMessagesZoom
   @State var imageImporter = ComposerImageImporter()
@@ -512,11 +513,14 @@ struct SessionView: View {
     #if DEBUG
     .overlay(alignment: .topLeading) { debugGlassTraceOverlay }
     #endif
-    .backgroundWork(store: store, isPresented: $showsBackgroundWork, isCovered: composerPanelCovers, transcript: scrollEdgeBridge) {
+    .capsuleLayer(store: store, open: $openCapsule, isCovered: composerPanelCovers, transcript: scrollEdgeBridge) {
       modelListFocusRestore.cancel()
       endTextFocus()
       // The capsule draws above the menu's dismiss area: tapping it closes the menu.
       if attachmentMenu != .closed { closeAttachmentMenu() }
+    }
+    .sheet(item: $store.scope(\.shellOutput, action: \.shellOutput)) { shellStore in
+      ShellOutputView(store: shellStore)
     }
     .environment(\.agentActivityScope, "\(store.server.persistenceID)|\(store.session?.id ?? "draft")")
     .environment(\.dotScopeCovered, store.isCovered)

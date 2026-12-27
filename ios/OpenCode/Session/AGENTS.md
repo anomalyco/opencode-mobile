@@ -10,7 +10,8 @@ Specs: [docs/transcript.md](../../docs/transcript.md), [docs/drawer-and-settings
 - **Subagent navigation stack:** `SessionPageStack.swift` (UIKit container keeping parent and pushed subagent/browser screens mounted so scroll position and tasks survive back navigation).
 - **Session sheet & export:** `SessionSheetFeature.swift`, `SessionSheetView.swift`, `SessionContextRing.swift` (the Context row's ring), `SessionExport.swift`.
 - **New-session project & folder picking:** `DraftProjects.swift` (`DraftProjectList`, `DraftProjectStack`), `FolderBrowserFeature.swift`.
-- **Background work & shells:** `BackgroundWorkPanel.swift` (Liquid Glass capsule-to-panel morph for running subagents, backgrounded scripts and background shells), `ShellOutputFeature.swift`, `ShellOutputView.swift`.
+- **Capsules above the composer:** `CapsulePresentation.swift` (the Liquid Glass capsule-to-panel morph they share).
+- **Background work & shells:** `BackgroundWorkPanel.swift` (the capsule and panel for running subagents, backgrounded scripts and background shells), `ShellOutputFeature.swift`, `ShellOutputView.swift`.
 - **Agent & shell activity glyphs (`AgentActivity/`):** `AgentActivityGlyph.swift` (`DotScopeMetalShared`), `AgentActivityShaders.metal`, `AgentActivitySource.swift`, `ActivityGyro.swift`, `ShellGlyph.swift`, `ShellPromptGlyph.swift`.
 - **Does not belong here:** Transcript collection view cells and Markdown layout (`Transcript/`), composer text input and attachments (`Composer/`), or drawer/Catch Up chrome (`Drawer/`).
 
