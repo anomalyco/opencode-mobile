@@ -60,6 +60,7 @@ extension HomeFeature.State {
       navigationID: transition.navID,
       visit: transition.visit
     )
+    draft.agentSelection.lastSessionAgent = sessions.lastUsed?.agent
     var voice = transition.activeVoice
     if let currentVoice = voice {
       let directory = draft.draftProject?.directory ?? sessionDetail?.session?.directory ?? currentVoice.target.directory

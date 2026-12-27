@@ -81,6 +81,8 @@ extension SessionFeature {
           let hasHandPick = state.currentModel != state.automaticModel || !state.agentSelection.draftModelPicks.isEmpty
           if state.agentSelection.fallbackModel != fallback, !hasHandPick || state.agentSelection.fallbackModel == nil {
             state.agentSelection.fallbackModel = fallback
+            let other = catalog.newSessionModel(levels: state.modelVariants, recents: state.recentModelIDs)
+            state.agentSelection.fallbackWithoutLastSession = other == fallback ? nil : other
           }
           state.chooseDraftModel()
         }

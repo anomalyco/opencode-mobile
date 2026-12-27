@@ -448,6 +448,28 @@ extension SessionFeatureTests {
     #expect(try JSONDecoder().decode(OpenCodeAutocompleteAgent.self, from: Data(unreadable.utf8)).model == nil)
   }
 
+  /// The last session's model carries over to another agent's draft only when
+  /// it isn't the model that session's own agent is set to.
+  @Test
+  func anAgentsModelDoesNotCarryOverFromTheLastSession() async {
+    defer { resetModelKeys() }
+    let project = OpenCodeProject(id: "proj_1", name: "demo", directory: "/tmp/demo")
+    for (used, expected) in [(Self.opus.ref, Self.zen.ref), (Self.mini.ref, Self.mini.ref)] {
+      var last = testSession(id: "ses_last", title: "Last", directory: "/tmp/demo")
+      last.model = used
+      var home = HomeFeature.State(server: testServer, snapshot: .init(projects: [project], sessions: [last], activeSessionIDs: []))
+      _ = HomeFeature().reduceSessionDetail(into: &home, action: .agentApplied(sessionID: "ses_last", "plan"))
+      let store = TestStore(initialState: home.makeDraft()) { SessionFeature() }
+      store.exhaustivity = .off(showSkippedAssertions: false)
+      await store.send(.modelsResponse(.success(Self.modelCatalog)))
+      await store.send(.agentsResponse(.success(Self.modelAgents)))
+      await store.send(.agentPicked("ask"))
+      #expect(store.state.currentModel == expected)
+      await store.send(.agentPicked("plan"))
+      #expect(store.state.currentModel == Self.opus.ref)
+    }
+  }
+
   /// A new session starts on its agent's model, whether the agents or the
   /// catalog arrive first.
   @Test

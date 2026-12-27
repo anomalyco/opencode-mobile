@@ -970,9 +970,10 @@ extra attempts; the identity is observational only (network-resilience.md).
   clears the list) or the last read failed.
 - **A draft's model follows its agent** (`draftDefaultModel`): the agent's configured `model`
   while the server offers it, at the level last picked for it, else the agent's own; without
-  one, the model any new session starts on. With the setting off that's the server's default
-  agent, listed first. A model picked by hand is kept per agent for that draft
-  (`draftModelPicks`), so switching away and back restores it.
+  one, the model any new session starts on, leaving out the last session's when that is just
+  the model its own agent is set to (`lastSessionUsedItsAgentsModel`). With the setting off
+  that's the server's default agent, listed first. A model picked by hand is kept per agent
+  for that draft (`draftModelPicks`), so switching away and back restores it.
 - A pick (`agentPicked`, `.selection`) is remembered per session in `sessionAgents`
   (`session-agents.json`); a draft holds it in `draftAgent` and hands it to the session its
   first send creates. The chip shows that pick, else the session's `agent`, else (a draft)

@@ -91,10 +91,12 @@ nonisolated extension [OpenCodeModel] {
 }
 
 nonisolated extension [OpenCodeSession] {
-  /// The model of the root session last updated, archived ones aside: what
-  /// the person last worked with on this server.
-  var lastUsedModel: OpenCodeModelRef? {
+  /// The root session last updated that names a model, archived ones aside:
+  /// what the person last worked with on this server.
+  var lastUsed: OpenCodeSession? {
     lazy.filter { $0.parentID == nil && !$0.isArchived && $0.model != nil }
-      .max { $0.updatedAt < $1.updatedAt }?.model
+      .max { $0.updatedAt < $1.updatedAt }
   }
+
+  var lastUsedModel: OpenCodeModelRef? { lastUsed?.model }
 }

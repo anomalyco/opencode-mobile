@@ -22,6 +22,10 @@ extension SessionFeature {
     /// The model a draft starts on when its agent has none of its own
     /// (`OpenCodeModelCatalog.newSessionModel`).
     var fallbackModel: OpenCodeModelRef?
+    /// The same with the last session left out, when that changes it.
+    var fallbackWithoutLastSession: OpenCodeModelRef?
+    /// The agent the last session ran as; nil is the server's default.
+    var lastSessionAgent: String?
     /// The model picked by hand for each agent of this draft (agent ID → model).
     var draftModelPicks: [String: OpenCodeModelRef] = [:]
     @Shared(.agentSelection) var isEnabled
@@ -200,9 +204,19 @@ extension SessionFeature.State {
   /// A draft's model until a hand pick: its agent's while the server offers
   /// it, else the one any new session starts on.
   private var draftDefaultModel: OpenCodeModelRef? {
-    models.offered(draftModelAgent?.model, levels: modelVariants)
-      ?? models.offered(agentSelection.fallbackModel, levels: modelVariants)
-      ?? agentSelection.fallbackModel
+    var fallback = agentSelection.fallbackModel
+    if lastSessionUsedItsAgentsModel { fallback = agentSelection.fallbackWithoutLastSession ?? fallback }
+    return models.offered(draftModelAgent?.model, levels: modelVariants)
+      ?? models.offered(fallback, levels: modelVariants)
+      ?? fallback
+  }
+
+  /// The last session was on the model its own agent is set to, which says
+  /// nothing about what another agent should start on.
+  private var lastSessionUsedItsAgentsModel: Bool {
+    let id = agentSelection.lastSessionAgent ?? primaryAgents.first?.id
+    guard let model = primaryAgents.first(where: { $0.id == id })?.model else { return false }
+    return model.id == lastSessionModel?.id && model.providerID == lastSessionModel?.providerID
   }
 
   /// Chooses a draft's model again as its agents or models arrive, unless

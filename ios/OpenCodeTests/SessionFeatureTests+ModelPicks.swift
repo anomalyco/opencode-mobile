@@ -603,6 +603,7 @@ extension SessionFeatureTests {
       $0.currentModel = opus.ref(variant: "high")
       $0.automaticModel = opus.ref(variant: "high")
       $0.agentSelection.fallbackModel = opus.ref(variant: "high")
+      $0.agentSelection.fallbackWithoutLastSession = newest.ref
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [newest, opus]) }
     }
   }

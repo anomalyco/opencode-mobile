@@ -173,6 +173,10 @@ extension HomeFeature {
       state.noteModel(model, sessionID: sessionID)
       return .none
 
+    case let .agentApplied(sessionID, agent):
+      if let index = state.sessions.firstIndex(where: { $0.id == sessionID }) { state.sessions[index].agent = agent }
+      return .none
+
     case let .voice(.presented(.delegate(.modelSwitched(sessionID?, model)))):
       state.noteModel(model, sessionID: sessionID, replacesPick: true)
       return .none
