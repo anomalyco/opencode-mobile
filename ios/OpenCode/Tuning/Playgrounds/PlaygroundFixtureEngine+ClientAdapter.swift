@@ -249,6 +249,7 @@ extension PlaygroundFixtureEngine {
         }
       },
       runningJobs: { _, _ in [] },
+      allRunningJobs: { _ in [] },
       cancelJob: { _, _ in },
       moveToBackground: { _, _ in },
       viewSession: { _, _, _ in },

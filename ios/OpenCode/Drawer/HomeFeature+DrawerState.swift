@@ -461,6 +461,49 @@ extension HomeFeature.State {
     }
   }
 
+  /// Whether `job` belongs to any session in `sessionIDs` or descends from one.
+  func isJobInSessions(_ job: OpenCodeJob, _ sessionIDs: Set<String>, parents: [String: String]) -> Bool {
+    sessionIDs.contains(job.sessionID)
+      || sessionIDs.contains(job.ownerSessionID)
+      || !SessionActivity.ancestors(of: [job.ownerSessionID], parents: parents).isDisjoint(with: sessionIDs)
+  }
+
+  /// Drops tracked background jobs owned by `sessionID` or its known
+  /// descendants and, while a server-wide jobs read is in flight, tombstones
+  /// the session subtree so a stale response cannot resurrect known or
+  /// previously unseen jobs.
+  mutating func purgeRunningJobs(in sessionID: String) {
+    let inFlight = jobsRefreshGate.isInFlight
+    guard inFlight || !runningJobs.isEmpty || !jobChangesDuringRefresh.isEmpty else { return }
+    let parents = knownParents
+    var target: Set<String> = [sessionID]
+    if inFlight {
+      for childID in parents.keys where SessionActivity.ancestors(of: [childID], parents: parents).contains(sessionID) {
+        target.insert(childID)
+      }
+      deletedSessionsDuringJobsRefresh.formUnion(target)
+    }
+    var removedIDs: [String] = []
+    for (id, job) in runningJobs where isJobInSessions(job, target, parents: parents) {
+      removedIDs.append(id)
+    }
+    if !removedIDs.isEmpty {
+      var next = runningJobs
+      for id in removedIDs { next[id] = nil }
+      runningJobs = next
+    }
+    if inFlight {
+      for (id, change) in jobChangesDuringRefresh {
+        if let job = change, isJobInSessions(job, target, parents: parents) {
+          jobChangesDuringRefresh.updateValue(nil, forKey: id)
+        }
+      }
+      for id in removedIDs {
+        jobChangesDuringRefresh.updateValue(nil, forKey: id)
+      }
+    }
+  }
+
   /// Forgets a session the server has deleted: its row and every
   /// phone-local record keyed by it.
   mutating func purgeSession(_ sessionID: String) {
@@ -470,6 +513,8 @@ extension HomeFeature.State {
     sessionPages.adoptedIDs.remove(sessionID)
     markGone(sessionID)
     inboxSidebarStatus.archived.remove(sessionID)
+    purgeRunningJobs(in: sessionID)
+    pendingDoneNoticeIdle[sessionID] = nil
     activeSessionIDs.remove(sessionID)
     activeSessionParents[sessionID] = nil
     attentionSessionIDs.remove(sessionID)

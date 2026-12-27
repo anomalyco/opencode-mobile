@@ -314,9 +314,15 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   phone's drawer open over the card): search's centre sits on the session header
   buttons' centre line, and New Session and Settings on the resting composer's, level
   with its +. Their vertical room is derived from those metrics, not tuned.
-- A row runs while its session or any session in its family runs (each subagent
-  runs its own); shells never count. Running state comes only from
-  `/api/session/active` and the event stream, never a location-scoped read. Parent
+- A row runs while its session or any session in its family runs an execution
+  (each subagent runs its own), a background Code Mode script, or a
+  non-persistent background shell job, matching desktop; persistent shells,
+  image/video jobs, and user-started shell events do not count. Running state
+  comes only from `/api/session/active`, best-effort
+  `GET /api/experimental/job?status=running`, and the event stream
+  (`experimental.job.updated`), never a location-scoped read. Execution-only
+  state (`activeSessionIDs`, `isRunning`, composer Stop, voice reply watch, and
+  Live Activity) ignores background jobs. Parent
   links are cached and merged, never replaced: `homeSnapshot` publishes immediately
   with already-cached links, and `HomeFeature` resolves any unknown active parents
   afterwards (`activeSessionParents`, deduplicated in flight with concurrency capped at

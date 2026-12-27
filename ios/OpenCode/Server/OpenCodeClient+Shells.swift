@@ -66,6 +66,19 @@ nonisolated extension OpenCodeClient {
     return payload.data.map(\.job).filter(\.isRunning)
   }
 
+  /// Running jobs across every session on the server.
+  @concurrent
+  static func requestAllRunningJobs(
+    _ server: OpenCodeServer
+  ) async throws(OpenCodeClientError) -> [OpenCodeJob] {
+    let payload: DataPayload<[JobInfo]> = try await request(
+      path: "/api/experimental/job",
+      query: [URLQueryItem(name: "status", value: "running")],
+      server: server
+    )
+    return payload.data.map(\.job).filter(\.isRunning)
+  }
+
   @concurrent
   static func requestCancelJob(
     _ server: OpenCodeServer,

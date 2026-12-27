@@ -256,6 +256,10 @@ extension HomeFeature {
       }
     }
 
+    if state.jobsRefreshGate.isAncestryPaused {
+      effects.append(reconcilePausedAncestryHold(&state))
+    }
+
     return effects.isEmpty ? .none : .merge(effects)
   }
 

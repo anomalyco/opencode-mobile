@@ -201,7 +201,7 @@ extension HomeFeature.State {
       isReady: true,
       server: server,
       sessions: sessions,
-      activeSessionIDs: activeSessionIDs,
+      activeSessionIDs: workingSessionIDs,
       parents: parentSources,
       attentionSessionIDs: attentionSessionIDs,
       sessionReadDates: sessionReadDates,

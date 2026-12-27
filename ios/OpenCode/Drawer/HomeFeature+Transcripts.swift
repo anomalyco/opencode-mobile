@@ -20,6 +20,7 @@ extension HomeFeature {
       state.noteDirtyCachedTranscript(sessionID)
     }
     let cancelCached = refreshing.sorted().map { Effect<Action>.cancel(id: CancelID.cachedTranscript($0)) }
+    state.jobsRefreshGate.pauseAncestryHoldIfActive()
     return .merge(
       [
         .cancel(id: CancelID.prefetch),
@@ -43,10 +44,30 @@ extension HomeFeature {
   /// foreground transcript load had the connection.
   func settleForegroundTranscriptLoad(_ state: inout State) -> Effect<Action> {
     guard state.isConnected, !state.isInitialTranscriptInFlight else { return .none }
+    let ancestry = resolveActiveAncestry(state)
+    let flush = state.jobsRefreshGate.clearPausedAncestryHold()
+      ? flushDeferredDoneNotices(&state)
+      : .none
     return .merge(
-      resolveActiveAncestry(state),
+      ancestry,
+      flush,
       drainDirtyCachedTranscripts(&state)
     )
+  }
+
+  /// Keeps a paused running-jobs ancestry hold only while connected, a
+  /// foreground transcript load is actually in flight, and an unattributed
+  /// running-job owner remains; otherwise resumes the lookup or releases and
+  /// flushes deferred Done notices.
+  func reconcilePausedAncestryHold(_ state: inout State) -> Effect<Action> {
+    guard state.jobsRefreshGate.isAncestryPaused else { return .none }
+    guard state.isConnected, hasUnattributedRunningJobOwner(state) else {
+      return state.jobsRefreshGate.clearPausedAncestryHold()
+        ? flushDeferredDoneNotices(&state)
+        : .none
+    }
+    guard !state.isInitialTranscriptInFlight else { return .none }
+    return resolveActiveAncestry(state)
   }
 
   func drainDirtyCachedTranscripts(_ state: inout State) -> Effect<Action> {
@@ -62,15 +83,29 @@ extension HomeFeature {
   /// publishes, stepping aside while the foreground session loads its own
   /// transcript so ancestry metadata reads never hold up the list or a switch.
   func resolveActiveAncestry(_ state: State) -> Effect<Action> {
-    guard state.isConnected, !state.isInitialTranscriptInFlight else { return .none }
+    guard state.isConnected else { return .none }
     let unattributed = state.unattributedActiveSessionIDs
     guard !unattributed.isEmpty else { return .none }
+    let gate = state.jobsRefreshGate
+    let holdsForJob = hasUnattributedRunningJobOwner(state, unattributed: unattributed)
+    if state.isInitialTranscriptInFlight {
+      if holdsForJob {
+        gate.pauseAncestryHold(hasDeferredDone: !state.pendingDoneNoticeIdle.isEmpty)
+      }
+      return .none
+    }
     let server = state.server
     let roots = state.sessions.map(\.id)
     let client = openCodeClient
+    let ancestryGeneration = holdsForJob
+      ? gate.beginAncestryHold(hasDeferredDone: !state.pendingDoneNoticeIdle.isEmpty)
+      : gate.adoptAncestryHold()
     let policy = NetworkRetry.currentPolicy(default: .request)
     return .run { [clock] send in
-      guard let parents = try? await NetworkRetry.run(
+      defer {
+        if let ancestryGeneration { gate.finishAncestry(ancestryGeneration) }
+      }
+      let parents: [String: String] = (try? await NetworkRetry.run(
         policy,
         idempotency: .idempotent,
         label: "GET /api/session/{id} (activeAncestry)",
@@ -86,9 +121,13 @@ extension HomeFeature {
             throw OpenCodeClientError(message: "Couldn’t load active session ancestry")
           }
         }
-      ),
-      !Task.isCancelled,
-      !parents.isEmpty else { return }
+      )) ?? [:]
+      guard !Task.isCancelled else { return }
+      if let ancestryGeneration {
+        guard gate.recordAncestry(ancestryGeneration, hasParents: !parents.isEmpty) else { return }
+      } else {
+        guard !parents.isEmpty else { return }
+      }
       await send(.activeAncestryResolved(parents))
     }
     .cancellable(id: CancelID.activeAncestry, cancelInFlight: true)

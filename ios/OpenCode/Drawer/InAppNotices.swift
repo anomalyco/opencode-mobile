@@ -149,6 +149,9 @@ nonisolated struct InAppNoticeSignal: Equatable, Sendable {
     var needsInput: Bool
     var unread: Bool
     var idle: Int64?
+    /// Unread, but held behind a running indicator (for example, a background
+    /// job still running after the execution finished).
+    var suppressedUnread = false
   }
 
   static let none = InAppNoticeSignal(isLive: false, sessions: [:])

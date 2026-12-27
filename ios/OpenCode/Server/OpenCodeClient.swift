@@ -105,6 +105,8 @@ nonisolated struct OpenCodeClient: Sendable {
   var stopShell: @Sendable (_ server: OpenCodeServer, _ directory: String, _ shellID: String) async throws(OpenCodeClientError) -> Void
   /// Running background jobs in the session's tree (`descendants`).
   var runningJobs: @Sendable (_ server: OpenCodeServer, _ sessionID: String) async throws(OpenCodeClientError) -> [OpenCodeJob]
+  /// Running background jobs across every session on the server.
+  var allRunningJobs: @Sendable (_ server: OpenCodeServer) async throws(OpenCodeClientError) -> [OpenCodeJob]
   /// Cancels a running job and the work it started (a whole Code Mode script).
   var cancelJob: @Sendable (_ server: OpenCodeServer, _ jobID: String) async throws(OpenCodeClientError) -> Void
   /// Moves the session's blocking shells to the background. A no-op when the session is idle.
@@ -237,6 +239,7 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
     shellOutput: requestShellOutput,
     stopShell: requestStopShell,
     runningJobs: requestRunningJobs,
+    allRunningJobs: requestAllRunningJobs,
     cancelJob: requestCancelJob,
     moveToBackground: requestMoveToBackground,
     viewSession: requestViewSession,
@@ -289,6 +292,7 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
     client.contextUsage = { _, _ in .inconclusive }
     client.moveToBackground = { _, _ in }
     client.runningJobs = { _, _ in [] }
+    client.allRunningJobs = { _ in [] }
     client.cancelJob = { _, _ in }
     client.defaultDirectory = { _ in nil }
     client.moveSession = { _, _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Unstubbed") }
