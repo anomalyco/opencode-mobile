@@ -14,23 +14,27 @@ nonisolated struct OpenCodeAutocompleteAgent: Equatable, Hashable, Codable, Send
   var description: String?
   var mode: String = "subagent"
   var hidden: Bool = false
+  /// The model the person's config gives this agent.
+  var model: OpenCodeModelRef?
 
   init(
     id: String? = nil,
     name: String,
     description: String? = nil,
     mode: String = "subagent",
-    hidden: Bool = false
+    hidden: Bool = false,
+    model: OpenCodeModelRef? = nil
   ) {
     self.id = id ?? name
     self.name = name
     self.description = description
     self.mode = mode
     self.hidden = hidden
+    self.model = model
   }
 
   private enum CodingKeys: String, CodingKey {
-    case id, name, description, mode, hidden
+    case id, name, description, mode, hidden, model
   }
 
   init(from decoder: any Decoder) throws {
@@ -43,6 +47,8 @@ nonisolated struct OpenCodeAutocompleteAgent: Equatable, Hashable, Codable, Send
     self.description = try container.decodeIfPresent(String.self, forKey: .description)
     self.mode = try container.decodeIfPresent(String.self, forKey: .mode) ?? "subagent"
     self.hidden = try container.decodeIfPresent(Bool.self, forKey: .hidden) ?? false
+    // A model this app can't read never costs the whole list.
+    self.model = try? container.decodeIfPresent(OpenCodeModelRef.self, forKey: .model)
   }
 }
 

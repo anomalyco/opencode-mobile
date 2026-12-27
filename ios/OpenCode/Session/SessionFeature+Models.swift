@@ -67,20 +67,22 @@ extension SessionFeature {
         state.pendingModel = nil
         state.currentModel = state.session?.model ?? catalog.defaultModel?.ref
       }
-      // A draft starts on the configured model, else the last one picked,
-      // else its last session's, at the level last picked for it; until the
-      // catalog lands it has none, and a send leaves the choice to the
+      // A draft starts on its agent's model, else the configured one, else the
+      // last one picked, else its last session's, at the level last picked for
+      // it; until the catalog lands it has none, and a send leaves the choice to the
       // server. Until a pick replaces it, each later read chooses again: a
       // cold server's first list can lack the providers that offer it.
       if state.session == nil {
-        let choosesAgain = state.currentModel == nil
-          || (state.currentModel == state.automaticModel && !catalog.models.isEmpty)
-        if choosesAgain {
-          let model = catalog.newSessionModel(
+        if state.currentModel == nil || !catalog.models.isEmpty {
+          let fallback = catalog.newSessionModel(
             levels: state.modelVariants, recents: state.recentModelIDs, lastSession: state.lastSessionModel
           )
-          if state.currentModel != model { state.currentModel = model }
-          if state.automaticModel != model { state.automaticModel = model }
+          // A model picked by hand joins the recents, but only its own agent takes it.
+          let hasHandPick = state.currentModel != state.automaticModel || !state.agentSelection.draftModelPicks.isEmpty
+          if state.agentSelection.fallbackModel != fallback, !hasHandPick || state.agentSelection.fallbackModel == nil {
+            state.agentSelection.fallbackModel = fallback
+          }
+          state.chooseDraftModel()
         }
       } else if state.currentModel == nil {
         state.currentModel = catalog.defaultModel?.ref
@@ -487,8 +489,11 @@ extension SessionFeature {
     state.voice?.moveDraft(to: project.directory)
     // Each folder has its own agents: the last folder's list isn't this one's,
     // so it's dropped and asked for again from the new folder.
-    guard movesFolder, experimentalFeatures(.agentSelection) else { return .none }
-    if !state.primaryAgents.isEmpty { state.primaryAgents = [] }
+    guard movesFolder else { return .none }
+    if !state.primaryAgents.isEmpty {
+      state.primaryAgents = []
+      state.chooseDraftModel()
+    }
     return .send(.agentsRequested)
   }
 

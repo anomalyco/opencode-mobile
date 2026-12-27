@@ -7,7 +7,6 @@ extension AppFeature {
     recordInstallHistory(savedServers: savedServers)
     migrateVoiceEngineIfNeeded()
     ExperimentalFeature.removeRetiredSwitches(in: defaultAppStorage)
-    removeAgentSelectionFromAllIfNeeded()
     ExperimentalFeature.adoptNewExperimentsIntoAll()
     shareInbox.syncDictation(experimentalFeatures(.shareSheetDictation))
     removeRetiredOrbStyles()
@@ -38,27 +37,6 @@ extension AppFeature {
     } catch {
       AppLog.app.error("Couldn’t remove retired orb presets: \(OpenCodeClient.logDescription(error))")
     }
-  }
-
-  /// Agent Selection left All Experiments: its chip is for those who turn it
-  /// on themselves. Once, with All Experiments on, a switch All turned on
-  /// goes off; one that was on before All (saved on) stays. With All off it
-  /// was turned on by hand and stays too. Its saved switch and skip go
-  /// either way, since All no longer reads them.
-  private func removeAgentSelectionFromAllIfNeeded() {
-    @Shared(.agentSelectionLeftAll) var done = false
-    guard !done else { return }
-    $done.withLock { $0 = true }
-    let feature = ExperimentalFeature.agentSelection
-    @Shared(.allExperiments) var all
-    @Shared(.experimental(feature)) var enabled
-    @Shared(.allExperimentsSaved(feature)) var saved
-    let onBeforeAll = saved == true
-    defaultAppStorage.removeObject(forKey: "experimental-all-saved-\(feature.rawValue)")
-    defaultAppStorage.removeObject(forKey: "experimental-all-skip-\(feature.rawValue)")
-    guard all, enabled, !onBeforeAll else { return }
-    $enabled.withLock { $0 = false }
-    AppLog.app.info("Turned off Agent Selection that All Experiments had turned on")
   }
 
   static let retiredOrbStyleKey = "living-orb-style"
@@ -138,14 +116,6 @@ nonisolated enum InstallHistory: String, Sendable {
 extension SharedKey where Self == AppStorageKey<InstallHistory>.Default {
   static var installHistory: Self {
     Self[.appStorage("install-history"), default: .unrecorded]
-  }
-}
-
-extension SharedKey where Self == AppStorageKey<Bool>.Default {
-  /// Whether launch has taken Agent Selection out of All Experiments on
-  /// this install (`removeAgentSelectionFromAllIfNeeded`).
-  static var agentSelectionLeftAll: Self {
-    Self[.appStorage("agent-selection-left-all"), default: false]
   }
 }
 

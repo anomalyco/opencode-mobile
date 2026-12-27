@@ -2,7 +2,7 @@ import Sharing
 import SwiftUI
 
 /// Settings › Sessions: Open at Launch, New Sessions (where they start) and
-/// Composer (Return Key Sends and the default agent).
+/// Composer (Return Key Sends, Agent Selection and the default agent).
 struct SessionsSettingsView: View {
   /// The folder the connected server was started in, once it has said.
   var defaultDirectory: String?
@@ -11,6 +11,7 @@ struct SessionsSettingsView: View {
   var openAtLaunchTitle: String?
   var send: (HomeFeature.SettingsAction) -> Void = { _ in }
   @Shared(.returnKeySends) private var returnKeySends = false
+  @Shared(.agentSelection) private var agentSelection
   @Shared(.sendVoiceAsAudio) private var sendVoiceAsAudio = false
   @Shared(.dictationShortcut) private var dictationShortcut = .default
   @Shared(.newSessionStart) private var newSessionStart = .defaultDirectory
@@ -48,6 +49,10 @@ struct SessionsSettingsView: View {
         Text("⌘↩\u{FE0E} always sends.")
       }
       Section {
+        Toggle("Agent Selection", isOn: Binding(get: { agentSelection }, set: { send(.agentSelectionChanged($0)) }))
+          .accessibilityIdentifier("settings-agent-selection")
+      }
+      Section {
         Toggle("Send Voice as Audio", isOn: Binding(get: { sendVoiceAsAudio }, set: { send(.sendVoiceAsAudioChanged($0)) }))
           .accessibilityIdentifier("settings-send-voice-as-audio")
       } footer: {
@@ -63,7 +68,9 @@ struct SessionsSettingsView: View {
       } footer: {
         Text("Hold on a hardware keyboard to dictate into your message.")
       }
-      DefaultAgentSection { send(.defaultAgentChanged($0)) }
+      if agentSelection {
+        DefaultAgentSection { send(.defaultAgentChanged($0)) }
+      }
     }
     .listSectionSpacing(.compact)
     .navigationTitle("Sessions")

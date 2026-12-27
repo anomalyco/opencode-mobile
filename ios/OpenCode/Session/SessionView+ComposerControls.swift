@@ -27,7 +27,9 @@ extension SessionView {
           #endif
 
           HStack(alignment: .center, spacing: ComposerTunables.leadingSpacing.value) {
-            ComposerAgentChip(store: store, isFolded: foldsComposerControls)
+            if store.agentSelection.isEnabled {
+              ComposerAgentChip(store: store, isFolded: foldsComposerControls)
+            }
             OnePickerChip(
               store: store,
               controller: onePicker,
@@ -44,6 +46,8 @@ extension SessionView {
             .composerHidden(foldsComposerControls)
             .composerFocusProbe(.model)
           }
+          // The model chip moves over as the agent's name rolls, not before.
+          .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: store.currentAgentName)
           .modifier(ComposerKeyboardReveal(recording: recording, fading: fading))
           Spacer(minLength: 0)
       }

@@ -955,19 +955,24 @@ extra attempts; the identity is observational only (network-resilience.md).
   (“Couldn’t switch model: …”). A call applies it inside its `RetryBudget`; a session
   it creates with a refused model gets nothing sent (`pickWaiting`).
 
-## Agent Selection (experimental `agentSelection`, OC-511)
+## Agent Selection (OC-511)
 
-- Only its own switch turns it on: All Experiments leaves it out
-  ([experiments.md](experiments.md#all-experiments-p217)), so the row shows only the model
-  chip unless someone asks for agents.
-- Off, the composer is unchanged. On, an agent chip (the agent's name and a chevron,
+- **Settings › Sessions › Agent Selection** (`@Shared(.agentSelection)`), on by default. Off,
+  no chip shows and no agent is sent: sessions keep the server's.
+- On, an agent chip (the agent's name and a chevron,
   `ComposerAgentChip`, `Composer/AgentPicker.swift`) sits before the model chip in the
-  accessory row. It's a stock `Menu`: one Agent section of checkmark toggles, the server's
-  primary agents (`GET /api/agent` for the session's directory, `mode` primary or all, not
-  hidden), each with its description's first sentence. Mounting the chip (the composer
-  expanding) lists them once per folder (`AgentSelectionState.listedDirectory`): later
+  accessory row. The name is capped at 96 pt and rolls as it changes. Beside it the model
+  chip matches: name and chevron, with no provider mark or level. It's a stock `Menu` of
+  checkmark toggles, names only: the server's primary agents (`GET /api/agent` for the
+  session's directory, `mode` primary or all, not hidden). A draft lists them as it appears,
+  even with the setting off. Mounting the chip (the composer expanding) lists them once per folder (`AgentSelectionState.listedDirectory`): later
   mounts ask again only after the folder changed (a draft moved to another project
   clears the list) or the last read failed.
+- **A draft's model follows its agent** (`draftDefaultModel`): the agent's configured `model`
+  while the server offers it, at the level last picked for it, else the agent's own; without
+  one, the model any new session starts on. With the setting off that's the server's default
+  agent, listed first. A model picked by hand is kept per agent for that draft
+  (`draftModelPicks`), so switching away and back restores it.
 - A pick (`agentPicked`, `.selection`) is remembered per session in `sessionAgents`
   (`session-agents.json`); a draft holds it in `draftAgent` and hands it to the session its
   first send creates. The chip shows that pick, else the session's `agent`, else (a draft)

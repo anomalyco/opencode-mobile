@@ -1,7 +1,7 @@
 import ComposableArchitecture
 import Foundation
 
-/// Agent Selection (experimental `agentSelection`, OC-511): the composer's
+/// Agent Selection (`agentSelection`, OC-511): the composer's
 /// agent menu. A pick is remembered per session (`sessionAgents`) and, like
 /// a model pick, applied (`POST …/agent`) just before the next send; a draft
 /// starts with its pick, else the Settings default (`defaultAgentID`).
@@ -19,6 +19,12 @@ extension SessionFeature {
     /// The folder `primaryAgents` were listed from: the chip mounting again
     /// (each time the composer expands) asks only for another folder's.
     var listedDirectory: ListedDirectory?
+    /// The model a draft starts on when its agent has none of its own
+    /// (`OpenCodeModelCatalog.newSessionModel`).
+    var fallbackModel: OpenCodeModelRef?
+    /// The model picked by hand for each agent of this draft (agent ID → model).
+    var draftModelPicks: [String: OpenCodeModelRef] = [:]
+    @Shared(.agentSelection) var isEnabled
     @Shared(.sessionAgents) var sessionAgents: [String: String] = [:]
     @Shared(.defaultAgentID) var defaultAgentID = ""
     @Shared(.knownPrimaryAgents) var knownPrimaryAgents: [OpenCodeAutocompleteAgent] = []
@@ -34,7 +40,8 @@ extension SessionFeature {
   func reduceAgents(_ state: inout State, _ action: Action) -> Effect<Action> {
     switch action {
     case .agentsRequested:
-      guard experimentalFeatures(.agentSelection) else { return .none }
+      // A draft's model follows the agent it runs as, chip or not.
+      guard state.agentSelection.isEnabled || state.session == nil else { return .none }
       let directory = state.effectiveDirectory
       // Already listed for this folder: the chip shows that list.
       if !state.primaryAgents.isEmpty, state.agentSelection.listedDirectory == ListedDirectory(directory: directory) {
@@ -72,6 +79,7 @@ extension SessionFeature {
       if !agents.isEmpty, state.knownPrimaryAgents != agents {
         state.agentSelection.$knownPrimaryAgents.withLock { $0 = agents }
       }
+      state.chooseDraftModel()
       return .none
 
     case let .agentsResponse(.failure(error)):
@@ -84,7 +92,7 @@ extension SessionFeature {
       if let session = state.session {
         state.agentSelection.$sessionAgents.withLock { $0[session.id] = id }
       } else {
-        state.draftAgent = id
+        state.pickDraftAgent(id)
       }
       return .none
 
@@ -99,7 +107,7 @@ extension SessionFeature {
 
   /// The pick a send would apply now, while Agent Selection is on.
   func waitingAgent(_ state: State) -> String? {
-    experimentalFeatures(.agentSelection) ? state.sendAgent : nil
+    state.agentSelection.isEnabled ? state.sendAgent : nil
   }
 
   /// A queued send's message started with its agent still waiting.
@@ -128,7 +136,7 @@ extension SessionFeature {
   func adoptDraftAgent(_ sessionID: String, in state: inout State) {
     let picked = state.draftAgent
     state.draftAgent = nil
-    guard experimentalFeatures(.agentSelection), let agent = picked ?? state.defaultAgentID.nonEmpty else { return }
+    guard state.agentSelection.isEnabled, let agent = picked ?? state.defaultAgentID.nonEmpty else { return }
     if state.sessionAgents[sessionID] != agent {
       state.agentSelection.$sessionAgents.withLock { $0[sessionID] = agent }
     }
@@ -179,6 +187,42 @@ extension SessionFeature.State {
     return primaryAgents.first { $0.id == id }?.displayName
       ?? AgentDisplayName.of(id)
       ?? "Agent"
+  }
+
+  /// The agent a draft's first send runs as. With Agent Selection off none is
+  /// sent, so it's the server's default, which the server lists first.
+  private var draftModelAgent: OpenCodeAutocompleteAgent? {
+    guard agentSelection.isEnabled else { return primaryAgents.first }
+    let id = currentAgentID
+    return primaryAgents.first { $0.id == id }
+  }
+
+  /// A draft's model until a hand pick: its agent's while the server offers
+  /// it, else the one any new session starts on.
+  private var draftDefaultModel: OpenCodeModelRef? {
+    models.offered(draftModelAgent?.model, levels: modelVariants)
+      ?? models.offered(agentSelection.fallbackModel, levels: modelVariants)
+      ?? agentSelection.fallbackModel
+  }
+
+  /// Chooses a draft's model again as its agents or models arrive, unless
+  /// one was picked by hand.
+  mutating func chooseDraftModel() {
+    guard session == nil, currentModel == automaticModel else { return }
+    let model = draftDefaultModel
+    if currentModel != model { currentModel = model }
+    if automaticModel != model { automaticModel = model }
+  }
+
+  /// The model picked by hand for the last agent is kept for it, and the new
+  /// agent's comes back.
+  mutating func pickDraftAgent(_ id: String) {
+    if let previous = currentAgentID {
+      agentSelection.draftModelPicks[previous] = currentModel == draftDefaultModel ? nil : currentModel
+    }
+    draftAgent = id
+    automaticModel = draftDefaultModel
+    currentModel = agentSelection.draftModelPicks[id] ?? automaticModel
   }
 
   /// The agent a send applies first, or nil when the session already has it.

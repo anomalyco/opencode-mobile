@@ -1,18 +1,12 @@
 import Foundation
 import XCTest
 
-/// Agent Selection (experimental, OC-511): the agent chip lists the lab's
+/// Agent Selection (OC-511): the agent chip lists the lab's
 /// primary agents (not its subagents or hidden ones), a pick goes to the
 /// server (`POST …/agent`) before the prompt, and Settings › Sessions offers
 /// a Default Agent. Paced for a demo recording.
 @MainActor
 final class AgentSelectionLabTests: SessionLabUITestCase {
-  override var launchEnvironment: [String: String] {
-    var environment = super.launchEnvironment
-    environment["OPENCODE_LAB_EXPERIMENTS"] = "agent-selection"
-    return environment
-  }
-
   private var title: XCUIElement { app.buttons["session-title"] }
   private var agentChip: XCUIElement { app.buttons["composer-agent"] }
   private var message: XCUIElement { answerField(named: "Message") }

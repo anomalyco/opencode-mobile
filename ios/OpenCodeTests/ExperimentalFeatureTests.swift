@@ -51,7 +51,7 @@ struct ExperimentalFeatureTests {
   @Test func everyExperimentSitsInOneGroupInAStableOrder() {
     #expect(ExperimentalGroup.allCases == [.composer, .calls, .drawer, .transcript])
     #expect(Set(ExperimentalGroup.allCases.flatMap(\.features)) == Set(ExperimentalFeature.allCases))
-    #expect(ExperimentalGroup.composer.features == [.agentSelection, .hideModels, .shareSheetDictation])
+    #expect(ExperimentalGroup.composer.features == [.hideModels, .shareSheetDictation])
     #expect(ExperimentalGroup.calls.features == [.backgroundCallIntent, .voiceSessionDelegator, .shareScreenWithAgents, .voiceCallMemory])
     #expect(ExperimentalGroup.drawer.features == [.inboxSidebar, .sessionLiveActivity, .soundEffects])
     #expect(ExperimentalGroup.transcript.features == [.inAppBrowser, .nativeMermaid, .mediaCarousel])
@@ -66,7 +66,7 @@ struct ExperimentalFeatureTests {
       "composer-autocomplete", "server-flow", "plus-menu-sheet", "project-icons",
       "floating-call", "call-tray", "image-link-previews", "living-orb", "new-messages-divider",
       "open-links-from-calls", "audio-in-calls", "server-details", "server-voice", "one-picker",
-      "model-picker", "new-model-picker", "custom-model-picker", "welcome-preview",
+      "model-picker", "new-model-picker", "custom-model-picker", "welcome-preview", "agent-selection",
     ]
     let defaults = UserDefaults(suiteName: "experimental-retired-\(UUID().uuidString)")!
     for (index, name) in retired.enumerated() {

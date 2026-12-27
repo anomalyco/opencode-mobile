@@ -489,6 +489,7 @@ extension SessionFeatureTests {
       $0.models = [other, opus]
       $0.currentModel = opus.ref(variant: remembered)
       $0.automaticModel = opus.ref(variant: remembered)
+      $0.agentSelection.fallbackModel = opus.ref(variant: remembered)
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [other, opus]) }
     }
   }
@@ -520,6 +521,7 @@ extension SessionFeatureTests {
       $0.models = [newest, opus]
       $0.currentModel = opus.ref(variant: "high")
       $0.automaticModel = opus.ref(variant: "high")
+      $0.agentSelection.fallbackModel = opus.ref(variant: "high")
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [newest, opus]) }
     }
   }
@@ -600,6 +602,7 @@ extension SessionFeatureTests {
       $0.models = [newest, opus]
       $0.currentModel = opus.ref(variant: "high")
       $0.automaticModel = opus.ref(variant: "high")
+      $0.agentSelection.fallbackModel = opus.ref(variant: "high")
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [newest, opus]) }
     }
   }
@@ -629,6 +632,7 @@ extension SessionFeatureTests {
       $0.models = [configured, opus, other]
       $0.currentModel = configured.ref
       $0.automaticModel = configured.ref
+      $0.agentSelection.fallbackModel = configured.ref
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [configured, opus, other]) }
     }
   }
@@ -654,6 +658,7 @@ extension SessionFeatureTests {
       $0.models = [newest, opus]
       $0.currentModel = newest.ref
       $0.automaticModel = newest.ref
+      $0.agentSelection.fallbackModel = newest.ref
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [newest, opus]) }
     }
   }
@@ -682,6 +687,7 @@ extension SessionFeatureTests {
       $0.models = [newest, opus]
       $0.currentModel = opus.ref
       $0.automaticModel = opus.ref
+      $0.agentSelection.fallbackModel = opus.ref
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [newest, opus]) }
     }
   }
@@ -715,6 +721,7 @@ extension SessionFeatureTests {
       $0.models = [newest]
       $0.currentModel = newest.ref
       $0.automaticModel = newest.ref
+      $0.agentSelection.fallbackModel = newest.ref
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [newest]) }
     }
     await store.send(.catalogChanged(.models))
@@ -722,6 +729,7 @@ extension SessionFeatureTests {
       $0.models = [newest, opus]
       $0.currentModel = opus.ref
       $0.automaticModel = opus.ref
+      $0.agentSelection.fallbackModel = opus.ref
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [newest, opus]) }
     }
     await store.send(.modelPickedWithLevel(newest, nil)) {
@@ -754,6 +762,7 @@ extension SessionFeatureTests {
       $0.models = [opus, other]
       $0.currentModel = opus.ref
       $0.automaticModel = opus.ref
+      $0.agentSelection.fallbackModel = opus.ref
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [opus, other]) }
     }
     await store.send(.modelPicked(other)) {

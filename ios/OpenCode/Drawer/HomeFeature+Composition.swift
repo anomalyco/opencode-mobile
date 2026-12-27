@@ -483,6 +483,16 @@ extension HomeFeature {
       // changes and connection recovery), then the children settle that action.
       Reduce(core)
       Scope(\.settings, action: \.settings) { settings }
+      // Once the setting is saved, an open draft may run as another agent.
+      Reduce { state, action in
+        switch action {
+        case .settings(.agentSelectionChanged), .settings(.defaultAgentChanged):
+          state.sessionDetail?.chooseDraftModel()
+        default:
+          break
+        }
+        return .none
+      }
       Scope(\.notifications, action: \.notifications) { notifications }
       Scope(\.inboxSidebar, action: \.inboxSidebar) { inboxSidebar }
       Scope(\.connection, action: \.connection) { connection }
