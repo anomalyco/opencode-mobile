@@ -481,9 +481,80 @@ class SessionFeatureTestsAgentSelection {
         store.send(Action.AgentPicked("build")) { it.withDraftAgent("build").copy(currentModel = flash.ref("max")) }
         store.send(Action.ModelPicked(mini)) { it.copy(currentModel = mini.ref) }
         store.send(Action.AgentPicked("ask")) {
-            it.copy(currentModel = zen.ref, agentSelection = it.agentSelection.copy(draftAgent = "ask", draftModelPicks = mapOf("build" to mini.ref)))
+            it.copy(currentModel = zen.ref, agentSelection = it.agentSelection.copy(draftAgent = "ask", modelPicks = mapOf("build" to mini.ref)))
         }
         store.send(Action.AgentPicked("build")) { it.withDraftAgent("build").copy(currentModel = mini.ref) }
+    }
+
+    /** A session on Build and Mini that has read [catalog] and [modelAgents]. */
+    private fun Harness.modelSession(parentID: String? = null): State =
+        makeState(session = agentSession().copy(model = mini.ref, parentID = parentID), draft = "hello")
+            .withPrimaryAgents(modelAgents).catalogued()
+
+    /**
+     * In an open session the model follows the agent too. It waits for the next send, and
+     * switching back leaves nothing waiting.
+     */
+    @Test fun switchingAnOpenSessionsAgentSwitchesItsModel() = sessionTest { h ->
+        val calls = LockIsolated(listOf<String>())
+        val store = h.agentStore(h.modelSession(), calls = calls)
+        store.updateDependencies {
+            this[OpenCodeClient] = this[OpenCodeClient].copy(
+                switchModel = { _, sessionID, model -> calls.append("model $sessionID ${model.id}") },
+            )
+        }
+        store.exhaustive = false
+        store.send(Action.AgentPicked("plan"))
+        assertEquals(opus.ref, store.state.currentModel)
+        assertEquals(opus.ref, store.state.pendingModel)
+        store.send(Action.AgentPicked("build"))
+        assertEquals("What Build was on here, not its configured model", mini.ref, store.state.currentModel)
+        assertNull(store.state.pendingModel)
+        assertNull(store.state.sendAgent)
+
+        store.send(Action.AgentPicked("plan"))
+        assertTrue("Nothing is sent by picking", calls.value.isEmpty())
+        assertTrue(store.state.recentModelIDs.value.isEmpty())
+        assertTrue(store.state.modelVariants.value.isEmpty())
+        store.send(Action.SendTapped)
+        store.receive(Action.PromptAdmitted::class)
+        assertEquals(listOf("agent ses_1 plan", "model ses_1 opus", "prompt hello steer"), calls.value)
+        assertNull(store.state.pendingModel)
+        h.skipInFlightEffects()
+    }
+
+    /** Leaving a session and coming back keeps each agent's model, and a queued send's agent. */
+    @Test fun aRevisitedSessionKeepsEachAgentsModel() = sessionTest { h ->
+        val left = h.store(h.modelSession().withQueuedAgentPicks(mapOf("queued" to "plan")))
+        left.exhaustive = false
+        left.send(Action.AgentPicked("plan"))
+        val snapshot = checkNotNull(SessionFeature.SwitchSnapshot.from(left.state))
+        val store = h.store(snapshot.restore(h.makeState(session = agentSession())))
+        store.exhaustive = false
+        assertEquals(mapOf("queued" to "plan"), store.state.queuedAgentPicks)
+        store.send(Action.AgentPicked("build"))
+        assertEquals(mini.ref, store.state.currentModel)
+    }
+
+    /** A draft's hand picks go with the session it becomes. */
+    @Test fun aDraftsHandPicksGoWithItsSession() = sessionTest { h ->
+        val state = h.modelDraft().withPrimaryAgents(modelAgents).catalogued().copy(currentModel = mini.ref)
+        val store = h.agentStore(state, calls = LockIsolated(emptyList()))
+        store.exhaustive = false
+        store.send(Action.AgentPicked("plan"))
+        store.send(Action.SessionCreated(testSession(id = "ses_new", directory = "/tmp/demo")))
+        store.send(Action.AgentPicked("build"))
+        assertEquals(mini.ref, store.state.currentModel)
+        h.skipInFlightEffects()
+    }
+
+    /** A subagent keeps the model it was given. */
+    @Test fun aSubagentsModelStaysWhenItsAgentChanges() = sessionTest { h ->
+        val store = h.store(h.modelSession(parentID = "ses_0"))
+        store.send(Action.AgentPicked("plan"))
+        assertEquals("plan", store.state.currentAgentID)
+        assertEquals(mini.ref, store.state.currentModel)
+        assertNull(store.state.pendingModel)
     }
 
     /**

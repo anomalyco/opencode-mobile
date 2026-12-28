@@ -531,7 +531,12 @@ class SessionFeatureTestsModelPicks {
             it.copy(activePicker = SessionFeature.State.ActivePicker.model, isLoadingModels = true)
         }
         store.receive(Action.ModelsResponse::class) {
-            it.copy(isLoadingModels = false, models = listOf(defaultModel), currentModel = defaultModel.ref)
+            it.copy(
+                isLoadingModels = false,
+                models = listOf(defaultModel),
+                currentModel = defaultModel.ref,
+                agentSelection = it.agentSelection.copy(defaultModel = defaultModel),
+            )
         }
         store.state.assertRemembersModelNames(listOf(defaultModel))
         assertEquals(listOf<String?>("/tmp/demo"), directories.value)

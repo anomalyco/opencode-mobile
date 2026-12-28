@@ -61,13 +61,13 @@ internal fun SessionFeature.reduceModelsAndFamily(state: State, action: Action):
             if (pending != null && next.models.isNotEmpty() && !SessionFeature.catalog(next.models, offers = pending)) {
                 next = next.copy(pendingModel = null, currentModel = next.session?.model ?: catalog.defaultModel?.ref)
             }
-            if (next.session == null && next.agentSelection.defaultModel != catalog.defaultModel) {
+            if (next.agentSelection.defaultModel != catalog.defaultModel) {
                 next = next.copy(agentSelection = next.agentSelection.copy(defaultModel = catalog.defaultModel))
             }
             // Until the catalog lands a draft has no model, and a send leaves the choice to the server.
             if (next.currentModel == null) {
                 val model = if (next.session == null) {
-                    next.draftDefaultModel
+                    next.agentDefaultModel
                 } else {
                     catalog.defaultModel?.ref
                 }
@@ -339,6 +339,7 @@ private fun SessionFeature.familyPicked(id: String, state: State): Reduced<State
     val returningPick = familyPending.remove(selected.id)
     next = next.copy(
         familyPendingModels = familyPending,
+        agentSelection = next.agentSelection.copy(modelPicks = emptyMap()),
         pendingModel = returningPick,
         currentModel = returningPick ?: selected.model,
         contextUsage = null,
