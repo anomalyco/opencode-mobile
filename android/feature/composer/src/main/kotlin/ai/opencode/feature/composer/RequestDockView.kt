@@ -962,6 +962,7 @@ private class DockScope(
         }
         val spoken = description?.let { "$owner, $it" } ?: owner
         val command = call?.input?.obj?.get("command")?.string?.ifEmpty { null }
+        val message = permission.message?.trim()?.ifEmpty { null }
         val expanded = state.expandedPermissionID == permission.id
         val fontScale = LocalDensity.current.fontScale
         RequestPanelFallback(
@@ -979,6 +980,21 @@ private class DockScope(
             },
         ) {
             Header(caption, spoken, closes = dock.requestFailures[permission.id]?.isSettled == true)
+            if (message != null) {
+                FadingScroll(
+                    cap = RequestDockMetrics.questionCap * min(fontScale, 1f) * (if (isKeyboardUp) 0.5f else 1f),
+                    floor = RequestDockMetrics.questionFloor,
+                    priority = RequestPanelFit.Priority.question,
+                    identifier = "request-permission-message",
+                ) {
+                    Text(
+                        text = message,
+                        style = OpenCodeTextStyles.subheadline,
+                        color = colors.text,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = RequestDockMetrics.edge).padding(bottom = 4.dp),
+                    )
+                }
+            }
             SummaryRow(permission, command, expanded)
             if (expanded) {
                 val entrance = rememberEntrance(animate = true, slide = false)

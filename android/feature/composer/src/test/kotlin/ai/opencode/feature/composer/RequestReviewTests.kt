@@ -157,4 +157,38 @@ class RequestReviewTests {
             shadowOf(Looper.getMainLooper()).idle()
         }
     }
+
+    @Test fun permissionMessageRendersAboveSummaryAndHidesWhenBlank() {
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+
+        fun render(message: String?): List<androidx.compose.ui.semantics.SemanticsNode> {
+            val view = ComposeView(activity)
+            activity.setContentView(view)
+            val permission = OpenCodePermissionRequest(
+                id = "per_1",
+                sessionID = "ses_1",
+                action = "shell",
+                resources = listOf("rm -rf dist && npm run build"),
+                message = message,
+            )
+            val dock = RequestDockFeature.State<Unit>(permissionRequests = listOf(permission), parkedComposer = Unit)
+            view.setContent {
+                OpenCodeAppTheme {
+                    RequestDockView(dock = dock, context = RequestDockContext(currentSessionID = "ses_1"), isKeyboardUp = false, send = {})
+                }
+            }
+            shadowOf(Looper.getMainLooper()).idle()
+            return (view.getChildAt(0) as RootForTest).semanticsOwner.getAllSemanticsNodes(mergingEnabled = false)
+        }
+
+        val nodes = render("  Shell commands need approval outside the sandbox.  ")
+        val messageNode = nodes.single { node ->
+            node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "Shell commands need approval outside the sandbox." } == true
+        }
+        val summaryNode = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) == "request-summary" }
+        assertTrue(messageNode.boundsInRoot.top < summaryNode.boundsInRoot.top)
+
+        assertTrue(render("   ").none { it.config.getOrNull(SemanticsProperties.TestTag) == "request-permission-message" })
+        assertTrue(render(null).none { it.config.getOrNull(SemanticsProperties.TestTag) == "request-permission-message" })
+    }
 }
