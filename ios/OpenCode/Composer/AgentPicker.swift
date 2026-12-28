@@ -2,7 +2,7 @@ import ComposableArchitecture
 import Sharing
 import SwiftUI
 
-// Agent Selection (experimental `agentSelection`, OC-511): choose the primary
+// Agent Selection (`agentSelection`, OC-511): choose the primary
 // agent (Build, Plan, or a custom one) from the composer.
 
 extension SharedKey where Self == AppStorageKey<String>.Default {
@@ -36,32 +36,28 @@ nonisolated extension OpenCodeAutocompleteAgent {
   var displayName: String {
     name == id ? AgentDisplayName.titleCased(name) : name
   }
-
-  /// The description's first sentence, for a menu's subtitle.
-  var shortDescription: String? {
-    guard let description = description?.trimmingCharacters(in: .whitespacesAndNewlines), !description.isEmpty else { return nil }
-    let sentence = description.split(separator: ".", maxSplits: 1).first.map(String.init) ?? description
-    return sentence.trimmingCharacters(in: .whitespacesAndNewlines)
-  }
 }
 
-/// The agent chip beside the model chip, only while Agent Selection is on.
+/// The agent chip beside the model chip. The row shows it while Agent
+/// Selection is on: a view whose whole body is that check crashes debug
+/// builds when the setting changes.
 struct ComposerAgentChip: View {
   let store: StoreOf<SessionFeature>
   var isFolded = false
-  @Shared(.experimental(.agentSelection)) private var isOnSetting
 
   var body: some View {
-    if ExperimentalFeature.agentSelection.isActive(isOnSetting) {
-      AgentChip(
-        name: store.currentAgentName,
-        currentID: store.currentAgentID,
-        agents: store.primaryAgents,
-        onOpen: { store.send(.agentsRequested) },
-        onPick: { store.send(.agentPicked($0)) }
-      )
-      .composerHidden(isFolded)
-    }
+    AgentChip(
+      name: store.currentAgentName,
+      currentID: store.currentAgentID,
+      agents: store.primaryAgents,
+      onOpen: { store.send(.agentsRequested) },
+      onPick: { store.send(.agentPicked($0)) }
+    )
+    // Two names side by side need more air than + and one, and when both
+    // are long the model's is the one that truncates.
+    .padding(.trailing, 8)
+    .layoutPriority(1)
+    .composerHidden(isFolded)
   }
 }
 
@@ -73,36 +69,47 @@ struct AgentChip: View {
   var agents: [OpenCodeAutocompleteAgent]
   var onOpen: () -> Void
   var onPick: (String) -> Void
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
+    HStack(spacing: 6) {
+      // A long name leaves room for the model's.
+      CappedWidthLayout(maxWidth: 96) {
+        ZStack(alignment: .leading) {
+          Text(name)
+            .lineLimit(1)
+            .foregroundStyle(.primary)
+            .id(name)
+            .transition(.motionRoll(.up, reduceMotion: reduceMotion))
+        }
+      }
+      Image(systemName: "chevron.down")
+        .font(.caption2.weight(.semibold))
+        .foregroundStyle(.secondary)
+    }
+    .font(.subheadline.weight(.medium))
+    .geometryGroup()
+    .animation(Motion.layout.animation(reduceMotion: reduceMotion), value: name)
+    .frame(minWidth: 44, minHeight: 44)
+    .accessibilityElement(children: .ignore)
+    .accessibilityHidden(true)
+    // A closing menu shows its label at the old name's width, cutting off
+    // the new one, so the name is drawn under a clear menu.
+    .overlay { menu }
+  }
+
+  private var menu: some View {
     Menu {
       if agents.isEmpty {
         Text("Loading Agents…")
       } else {
-        Section("Agent") {
-          ForEach(agents) { agent in
-            // A menu's toggle draws the system checkmark and a subtitle.
-            Toggle(isOn: Binding(get: { agent.id == currentID }, set: { _ in onPick(agent.id) })) {
-              Text(agent.displayName)
-              if let detail = agent.shortDescription { Text(detail) }
-            }
-          }
+        ForEach(agents) { agent in
+          // A menu's toggle draws the system checkmark.
+          Toggle(agent.displayName, isOn: Binding(get: { agent.id == currentID }, set: { _ in onPick(agent.id) }))
         }
       }
     } label: {
-      HStack(spacing: 6) {
-        Text(name)
-          .lineLimit(1)
-        Image(systemName: "chevron.down")
-          .font(.caption2.weight(.semibold))
-          .accessibilityHidden(true)
-      }
-      .font(.subheadline.weight(.medium))
-      .foregroundStyle(.secondary)
-      // A menu takes touches across its label's frame, whatever its content
-      // shape says: the whole menu moves its target down and its ink back.
-      .offset(y: -ComposerLayout.pickerTargetDrop)
-      .openCodeTapTarget()
+      Color.clear.openCodeTapTarget() // tap-target: ok an overlay, so it's offered only the name's own frame
     }
     .menuOrder(.fixed)
     .buttonStyle(.plain)
@@ -119,17 +126,10 @@ struct AgentChip: View {
 /// only while Agent Selection is on.
 struct DefaultAgentSection: View {
   var onChange: (String) -> Void
-  @Shared(.experimental(.agentSelection)) private var isOnSetting
   @Shared(.defaultAgentID) private var selection = ""
   @Shared(.knownPrimaryAgents) private var agents: [OpenCodeAutocompleteAgent] = []
 
   var body: some View {
-    if ExperimentalFeature.agentSelection.isActive(isOnSetting) {
-      section
-    }
-  }
-
-  private var section: some View {
     Section {
       Picker("Default Agent", selection: Binding(get: { selection }, set: onChange)) {
         Text("Server Default").tag("")

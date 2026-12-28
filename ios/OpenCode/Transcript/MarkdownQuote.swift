@@ -10,6 +10,15 @@ nonisolated enum MarkdownQuote {
     return lines.map { "> \($0)" }.joined(separator: "\n")
   }
 
+  /// The quotes `text` opens with, and what follows them.
+  static func splitLeading(_ text: String) -> (quotes: Substring, rest: Substring) {
+    var rest = text.drop(while: \.isWhitespace)
+    while rest.first == ">" {
+      rest = rest.drop { !$0.isNewline }.drop(while: \.isWhitespace)
+    }
+    return (text[..<rest.startIndex], rest)
+  }
+
   static func fencedCode(_ text: String, language: String?) -> String {
     var normalized = normalizeNewlines(in: text)
     while normalized.hasPrefix("\n") { normalized.removeFirst() }

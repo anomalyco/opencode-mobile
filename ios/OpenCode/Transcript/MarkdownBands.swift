@@ -126,8 +126,8 @@ struct BandTraceProbe: UIViewRepresentable {
   func updateUIView(_ uiView: UIView, context: Context) {}
 }
 
-/// Short cells keep their natural width; longer ones wrap at `maxWidth`.
-private struct CappedWidthLayout: Layout {
+/// Short content keeps its natural width; longer content wraps or truncates at `maxWidth`.
+struct CappedWidthLayout: Layout {
   let maxWidth: CGFloat
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

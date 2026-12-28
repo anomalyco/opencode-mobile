@@ -250,6 +250,7 @@ extension PlaygroundFixtureEngine {
       },
       runningJobs: { _, _ in [] },
       cancelJob: { _, _ in },
+      goal: { _, _, _ in nil },
       moveToBackground: { _, _ in },
       viewSession: { _, _, _ in },
       contextUsage: { [weak self] _, _ in

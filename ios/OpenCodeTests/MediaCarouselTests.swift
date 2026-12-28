@@ -219,6 +219,54 @@ struct MediaCarouselTests {
     #expect(tracker.isActive == false)
   }
 
+  @Test func filmstripIsForEveryoneWithMoreThanOnePage() {
+    #expect(ExperimentalFeatures.testValue(.mediaCarousel) == false)
+    #expect(FullscreenViewer.showsFilmstrip(pages: 2, isCompactHeight: false))
+    #expect(!FullscreenViewer.showsFilmstrip(pages: 1, isCompactHeight: false))
+    #expect(!FullscreenViewer.showsFilmstrip(pages: 12, isCompactHeight: true), "A phone on its side has no room for it")
+  }
+
+  @Test func aThrownFilmstripLandsWhereItsSpeedTakesIt() throws {
+    let step = MediaFilmstripMath.scrubStep
+    func landing(_ start: Int, _ translation: CGFloat = 0, _ velocity: CGFloat, count: Int = 1_000) -> Int? {
+      MediaFilmstripMath.flingIndex(startIndex: start, translationX: translation, velocityX: velocity, count: count)
+    }
+    // Thrown left, it goes on to later pages; right, to earlier ones.
+    #expect(landing(10, 0, -1_000) == 26)
+    #expect(landing(500, step * 2, 1_000) == 482)
+    #expect(landing(990, 0, -6_000) == 999)
+    #expect(landing(10, 0, -80) == nil, "Let go, not thrown")
+    #expect(landing(0, 0, 2_000) == nil, "Already at that end")
+    #expect(landing(0, 0, -2_000, count: 1) == nil)
+    #expect(landing(3, 0, .nan) == nil)
+
+    let target = MediaFilmstripMath.translation(to: 26, from: 10)
+    #expect(target == -16 * step)
+    let fling = MediaFilmstripFling(start: 0, target: target, velocity: -1_000)
+    #expect(fling.translation(at: 0) == 0)
+    // It leaves at the finger's speed and only slows from there.
+    let first = fling.translation(at: 0.01) - fling.translation(at: 0)
+    let second = fling.translation(at: 0.02) - fling.translation(at: 0.01)
+    #expect(abs(first / 0.01 + 1_000) < 20)
+    #expect(abs(second) < abs(first))
+    #expect(!fling.hasArrived(at: 0.1))
+    #expect(fling.hasArrived(at: 3))
+    #expect(MediaFilmstripMath.scrubPosition(startIndex: 10, translationX: fling.translation(at: 3), count: 1_000).index == 26)
+  }
+
+  @Test func onlyAStepToThePageBesideItSlides() {
+    func turn(_ old: Int?, _ new: Int, scrubbing: Bool = false, reduced: Bool = false) -> MediaPagerTurn {
+      .from(old, to: new, isScrubbing: scrubbing, reducesMotion: reduced)
+    }
+    #expect(turn(4, 5) == .forward)
+    #expect(turn(4, 3) == .backward)
+    #expect(turn(4, 4) == .none)
+    #expect(turn(4, 300) == .jump)
+    #expect(turn(nil, 4) == .jump, "Its page was removed")
+    #expect(turn(4, 5, scrubbing: true) == .jump)
+    #expect(turn(4, 5, reduced: true) == .jump)
+  }
+
   @Test func filmstripVisibleIndicesStayBoundedForLargeGalleries() {
     let range = MediaFilmstripMath.visibleIndices(selectedIndex: 50, count: 200, viewportWidth: 430)
     #expect(range.contains(50))
@@ -265,7 +313,7 @@ struct MediaCarouselTests {
       )
     }
 
-    await store.send(.filmstripScrubBegan)
+    await store.send(.filmstripScrubBegan) { $0.isScrubbingFilmstrip = true }
     #expect(prepared.value == ["selection"])
 
     await store.send(.filmstripScrubbed("p2")) {
@@ -276,6 +324,7 @@ struct MediaCarouselTests {
     // Duplicate scrub to the already-selected page is a no-op and plays no haptic
     await store.send(.filmstripScrubbed("p2"))
     #expect(played.value == ["selection"])
+    await store.send(.filmstripScrubEnded) { $0.isScrubbingFilmstrip = false }
 
     // Tapping a different thumbnail jumps to it and plays selection once
     await store.send(.filmstripTapped("p3")) {
@@ -288,11 +337,47 @@ struct MediaCarouselTests {
     await store.send(.filmstripTapped("unknown"))
     #expect(played.value == ["selection", "selection"])
 
-    // Paging via main TabView swipe stays quiet
+    // Turning the page itself stays quiet
     await store.send(.pageSelected("p1")) {
       $0.selectedID = "p1"
     }
     #expect(played.value == ["selection", "selection"])
+  }
+
+  @Test func pagesTheFilmstripPassesLoadNothing() async {
+    let server = OpenCodeServer(url: "https://fixture.invalid", username: "", password: "")
+    let hashes = ["a", "b", "c", "d"].map { String(repeating: $0, count: 64) }
+    let pages = hashes.map { TranscriptImagePreview.Page(id: $0, image: nil, label: "Image", mediaHash: $0) }
+    let first = TranscriptImagePreview.Page(id: "open", image: Self.solidImage(color: .systemBlue), label: "Open")
+    let reads = LockIsolated<[String]>([])
+    let clock = TestClock()
+    let store = TestStore(initialState: FullscreenViewerFeature.State(preview: .init(id: "open", pages: [first] + pages, server: server))) {
+      FullscreenViewerFeature()
+    } withDependencies: {
+      $0.continuousClock = clock
+      $0.mediaReferenceClient.load = { _, hash in
+        reads.withValue { $0.append(hash) }
+        return .unavailable
+      }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.filmstripScrubBegan)
+    for hash in hashes.prefix(3) {
+      await store.send(.filmstripScrubbed(hash))
+      await clock.advance(by: .milliseconds(60))
+    }
+    #expect(reads.value.isEmpty)
+    // It rests on the third: that one loads, still under the finger.
+    await clock.advance(by: .milliseconds(60))
+    await store.receive(\.mediaLoaded)
+    #expect(reads.value == [hashes[2]])
+    // Let go on the fourth, it loads at once, and only once.
+    await store.send(.filmstripScrubbed(hashes[3]))
+    await store.send(.filmstripScrubEnded)
+    await store.receive(\.mediaLoaded)
+    await clock.advance(by: .seconds(1))
+    #expect(reads.value == [hashes[2], hashes[3]])
+    await store.finish()
   }
 
   private static func solidImage(color: UIColor, size: CGSize = CGSize(width: 40, height: 40)) -> UIImage {

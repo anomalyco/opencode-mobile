@@ -62,13 +62,15 @@ struct AgentImagePreviewTests {
   private func plan(
     _ paths: [String],
     phases: [String: AgentImagePreviews.Phase] = [:],
-    allowed: Set<String> = []
+    allowed: Set<String> = [],
+    listed: Bool = true
   ) -> AgentImagePlan {
     AgentImagePlan.make(
       files: paths.map { AgentFileReference(path: $0) },
       directory: directory,
       phase: { file, _ in phases[file.path] ?? .waiting },
-      allowed: { allowed.contains($0.absolutePath) }
+      allowed: { allowed.contains($0.absolutePath) },
+      listed: { _, _ in listed }
     )
   }
 
@@ -79,18 +81,36 @@ struct AgentImagePreviewTests {
     #expect(result.notFound.isEmpty && result.outside.isEmpty)
   }
 
-  @Test func anImageOutsideTheFolderWaitsForATap() {
+  @Test func anImageOutsideTheFolderWaitsForItsListingThenPreviews() {
     let outside = "~/Desktop/refs/mood.jpg"
-    #expect(plan([outside]).outside.map(\.path) == [outside], "never read on its own")
-    #expect(plan(["/tmp/x/mood.png"]).outside.count == 1)
-    #expect(plan([outside], allowed: ["/Users/kit/Desktop/refs/mood.jpg"]).previews.map(\.path) == [outside])
+    #expect(AgentImagePlan.segments(plan([outside], listed: false).items).isEmpty, "nothing until its folder says it's there")
+    #expect(plan([outside]).previews.map(\.path) == [outside] && plan([outside]).outside.isEmpty)
+    #expect(plan(["/tmp/x/mood.png"]).previews.map(\.path) == ["/tmp/x/mood.png"])
+    let make = { (listed: Bool) in AgentImagePlan.make(
+      files: [AgentFileReference(path: outside)], directory: "/Users/kit/game",
+      phase: { _, _ in .waiting }, allowed: { _ in false }, deferred: { _ in true }, listed: { _, _ in listed }
+    ) }
+    #expect(make(true).outside.map(\.path) == [outside], "Low Data Mode still defers to Tap to load")
+    #expect(make(false).outside.isEmpty && AgentImagePlan.segments(make(false).items).isEmpty)
   }
 
-  @Test func aMissingFileSaysSoAndAnUnreadableOneKeepsItsCard() {
-    let result = plan(["a.png", "b.png", "c.png"], phases: ["a.png": .missing, "b.png": .unavailable, "c.png": .loaded])
-    #expect(result.notFound.map(\.path) == ["a.png"])
-    #expect(result.cards.map(\.path) == ["b.png"])
+  @Test func aMissingFileShowsNothingAndOneTooLargeKeepsItsCard() {
+    let phases: [String: AgentImagePreviews.Phase] = ["a.png": .missing, "b.png": .unavailable, "c.png": .loaded]
+    let result = plan(["a.png", "b.png", "c.png", "logo.svg"], phases: phases)
+    #expect(result.notFound.map(\.path) == ["a.png"], "still looked for")
+    #expect(result.cards.map(\.path) == ["b.png", "logo.svg"], "a drawing is never an image slot")
     #expect(result.previews.map(\.path) == ["c.png"])
+    #expect(AgentImagePlan.segments(result.items) { $0 == 2 ? 0 : nil } == [.cards([1]), .run([2]), .cards([3])])
+    // One that was tapped to load says so rather than vanish under the finger.
+    let tapped = plan(["/tmp/x/gone.png"], phases: ["/tmp/x/gone.png": .missing], allowed: ["/tmp/x/gone.png"])
+    #expect(AgentImagePlan.segments(tapped.items) == [.notFound(0)])
+  }
+
+  @Test func aGalleryAsksAboutEnoughImagesToFillIt() {
+    let unknown = [AgentImageItem](repeating: .preview(sized: false), count: 1_000)
+    #expect(AgentImagePlan.window(unknown) == Array(0..<24))
+    let missing = [AgentImageItem](repeating: .missing, count: 10) + unknown
+    #expect(AgentImagePlan.window(missing) == Array(0..<34), "one that isn't there makes room for the next")
   }
 
   @Test func withoutASessionFolderAnImageKeepsItsCard() {
@@ -104,13 +124,24 @@ struct AgentImagePreviewTests {
     #expect(AgentImagePlan.aspect(of: .zero) == AgentImagePlan.placeholderAspect)
   }
 
-  @Test func aLoneNamedImageStopsAt360Points() {
+  @Test func aLoneImageHasOneFrameWhateverShowsIt() {
     let width: CGFloat = 408
-    let square = JustifiedImageRows(aspects: [1], width: width, loneMaxHeight: AgentImagePlan.loneMaxHeight)
-    #expect(square.frames[0].size == CGSize(width: 360, height: 360))
-    #expect(square.frames[0].minX == 0, "leading, like a tall tool image")
-    let wide = JustifiedImageRows(aspects: [16.0 / 9], width: width, loneMaxHeight: AgentImagePlan.loneMaxHeight)
-    #expect(abs(wide.frames[0].width - width) < 0.01)
+    #expect(AgentImagePlan.loneMaxHeight == 420 && JustifiedImageRows.singleMaxHeight == 420)
+    // A phone screenshot, one just short of the column, a square, a photo, a banner, a strip past the limits.
+    for aspect: CGFloat in [0.46, 0.9, 1, 1.5, 3, 60] {
+      let fitted = MediaFrame.fittedImageSize(aspect: aspect, columnWidth: width)
+      let frames = [
+        JustifiedImageRows(aspects: [aspect], width: width).frames[0],
+        AgentImageBento(aspects: [aspect], width: width).frames[0],
+      ]
+      for frame in frames {
+        #expect(frame.origin == .zero, "leading")
+        #expect(abs(frame.width - fitted.width) < 0.01 && abs(frame.height - fitted.height) < 0.01, "\(aspect)")
+      }
+      if JustifiedImageRows.aspects.contains(aspect) {
+        #expect(abs(fitted.width / fitted.height - aspect) < 0.001, "its own shape: no bars, no crop")
+      }
+    }
     // Several share rows exactly as tool images do.
     let several = JustifiedImageRows(aspects: [4.0 / 3, 16.0 / 9, 1.5], width: width, loneMaxHeight: AgentImagePlan.loneMaxHeight)
     #expect(several.frames == JustifiedImageRows(aspects: [4.0 / 3, 16.0 / 9, 1.5], width: width).frames)
@@ -333,6 +364,16 @@ struct AgentImagePreviewReadTests {
     try await answer("render.png", .success(.notModified))
     #expect(previews.image(key)?.size == CGSize(width: 30, height: 40))
     #expect(previews.entry(key).phase == .loaded)
+    #expect(previews.entityTag(for: key) == "\"v2\"")
+  }
+
+  @Test func anEmptyOrUnreadableFileTakesNoRoom() async throws {
+    show("empty.png")
+    try await answer("empty.png", .failure(AgentImageDownload.Failure.empty))
+    #expect(previews.entry(sighting("empty.png").key) == .init(phase: .missing))
+    show("cut.png")
+    try await answer("cut.png", .success(.file(Data("not a picture".utf8), .init())))
+    #expect(previews.entry(sighting("cut.png").key) == .init(phase: .missing), "not a card for a file with nothing to show")
   }
 
   @Test func aMissingFileIsTriedAgainWhereItsNamedNext() async throws {
@@ -491,11 +532,12 @@ struct AgentImagePreviewReadTests {
   @Test func aNewPlaceGetsItsOwnRetries() async throws {
     let key = sighting("down.png").key
     show("down.png")
-    // An outage: the first read and all three retries fail; only then a card.
+    // An outage: the first read and all three retries fail; only then does it give up.
     for _ in 0..<4 { try await answer("down.png", .failure(AgentImageDownload.Failure.failed)) }
     await settle()
     #expect(loader.count == 4)
-    #expect(previews.entry(key).phase == .unavailable)
+    #expect(previews.entry(key).phase == .stalled)
+    #expect(AgentImagePreviews.isHeld(previews.entry(key)), "nobody said it's there: nothing shows")
     previews.hide(sighting("down.png"))
     // A later reply names it; its first read fails too, then the network's back.
     show("down.png", "reply-2")
@@ -657,11 +699,15 @@ struct AgentImageGrowthAndMarkerTests {
     // Once it has one it joins the run ahead of them.
     #expect(AgentImagePlan.segments([.preview(sized: true), .preview(sized: true), .preview(sized: true)]) == [.run([0, 1, 2])])
     // One batch is one bento where its first image is named; a card named between follows it.
+    #expect(AgentImagePlan.segments([.preview(sized: true), .missing, .preview(sized: true)]) == [.run([0, 2])])
     #expect(AgentImagePlan.segments([.preview(sized: true), .notFound, .preview(sized: true)])
       == [.run([0, 2]), .notFound(1)])
     // Images named later, in a batch of their own, make a bento of their own.
     #expect(AgentImagePlan.segments([.preview(sized: true), .preview(sized: true), .preview(sized: true)]) { $0 < 2 ? 0 : 1 }
       == [.run([0, 1]), .run([2])])
+    // One whose shape came late goes below what's up, wherever it's named.
+    #expect(AgentImagePlan.segments([.preview(sized: true), .preview(sized: true), .preview(sized: true)]) { $0 == 0 ? 1 : 0 }
+      == [.run([1, 2]), .run([0])])
     #expect(AgentImagePlan.segments([]) == [])
   }
 
@@ -673,9 +719,9 @@ struct AgentImageGrowthAndMarkerTests {
         phase: { file, _ in phases[file.path] ?? .loaded }, allowed: { _ in false }, sized: { _ in true }
       ).items)
     }
-    // A, first, answers 404 while B and C are up: its card stays first.
-    #expect(segments(["a.png": .missing]) == [.notFound(0), .run([1, 2]), .cards([3])])
-    // B fails on the way: it stays between A and C, a card among cards.
+    // A, first, answers 404 while B and C are up: they close up.
+    #expect(segments(["a.png": .missing]) == [.run([1, 2]), .cards([3])])
+    // B is too large to draw: it stays between A and C, a card among cards.
     #expect(segments(["b.png": .unavailable]) == [.run([0, 2]), .cards([1, 3])])
     // Recovered, all three are one bento again, in order.
     #expect(segments([:]) == [.run([0, 1, 2]), .cards([3])])
@@ -683,10 +729,10 @@ struct AgentImageGrowthAndMarkerTests {
 
   @Test func bentosArrangeByCountAndShape() {
     func bento(_ aspects: [CGFloat]) -> AgentImageBento { AgentImageBento(aspects: aspects, width: 361) }
-    // One: full width up to 360 pt; a tall capture keeps its shape, leading.
+    // One: full width up to 420 pt; a tall capture keeps its shape, leading.
     #expect(bento([4.0 / 3]).frames == [CGRect(x: 0, y: 0, width: 361, height: 361 * 0.75)])
     let phone = bento([0.46])
-    #expect(phone.arrangement == .single && phone.height == 360 && abs(phone.frames[0].width - 360 * 0.46) < 0.01)
+    #expect(phone.arrangement == .single && phone.height == 420 && abs(phone.frames[0].width - 420 * 0.46) < 0.01)
     // Two: side by side, or stacked when both are wide.
     #expect(bento([4.0 / 3, 0.75]).arrangement == .pair)
     #expect(bento([1, 1]).arrangement == .pair)
@@ -713,7 +759,7 @@ struct AgentImageGrowthAndMarkerTests {
         #expect(a.minX >= -0.01 && a.maxX <= 361.01)
         for b in bento.frames[(i + 1)...] { #expect(!a.insetBy(dx: 1, dy: 1).intersects(b), "\(aspects): \(a) overlaps \(b)") }
       }
-      // Gentle at worst: no tile crops past the point where it shows its image whole.
+      // Gentle at worst.
       for (frame, aspect) in zip(bento.frames, aspects) {
         #expect(AgentImageBento.crop(frame.size, aspect: aspect) <= 0.12, "\(aspects): \(frame) for \(aspect)")
         #expect(min(frame.width, frame.height) >= max(56, 361 * 0.2) - 0.01, "\(aspects): \(frame) under minTile")
@@ -735,7 +781,7 @@ struct AgentImageGrowthAndMarkerTests {
         #expect(bento.tiles.count == 2)
         for (frame, aspect) in zip(bento.frames, aspects) {
           #expect(min(frame.width, frame.height) >= minTile - 0.01, "width \(width), aspects \(aspects): \(frame) under \(minTile)")
-          #expect(AgentImageBento.crop(frame.size, aspect: aspect) <= AgentImageBento.maxCrop, "width \(width), aspects \(aspects): \(frame) crops past \(AgentImageBento.maxCrop)")
+          #expect(AgentImageBento.crop(frame.size, aspect: aspect) <= 0.3, "width \(width), aspects \(aspects): \(frame) crops too much")
         }
       }
     }
@@ -745,7 +791,7 @@ struct AgentImageGrowthAndMarkerTests {
     let previews = AgentImagePreviews(sizes: .inMemory)
     let a = AgentImagePreviews.Key(server: "s", path: "/game/a.png"), b = AgentImagePreviews.Key(server: "s", path: "/game/b.png")
     let c = AgentImagePreviews.Key(server: "s", path: "/game/c.png")
-    // A shape still unknown holds the whole batch.
+    // A shape still unknown holds the whole batch, for a moment.
     #expect(previews.settleBento("p", pending: [(a, 1.5), (b, nil)], gathering: false, now: 10).isEmpty)
     // Still streaming: it gathers a moment after the first was seen, then decides.
     #expect(previews.settleBento("p", pending: [(a, 1.5), (b, 0.75)], gathering: true, now: 10.2).isEmpty)
@@ -757,6 +803,10 @@ struct AgentImageGrowthAndMarkerTests {
     #expect(previews.bentoBatches("p")[0] == decided[0])
     // Pixels fade in staggered from when the batch was decided.
     #expect(AgentImagePreviews.pixelsNotBefore(decided[0], index: 1) > AgentImagePreviews.pixelsNotBefore(decided[0], index: 0))
+    // One silent image keeps the others waiting no longer than that; it makes its own batch.
+    #expect(previews.settleBento("q", pending: [(a, 1.5), (b, nil)], gathering: false, now: 10).isEmpty)
+    #expect(previews.settleBento("q", pending: [(a, 1.5), (b, nil)], gathering: false, now: 10.8).map(\.paths) == [[a.path]])
+    #expect(previews.settleBento("q", pending: [(b, 1)], gathering: false, now: 30).map(\.paths) == [[a.path], [b.path]])
   }
 
   @Test func aPlaceholdersShapeIsGuessedFromItsName() {
@@ -768,8 +818,8 @@ struct AgentImageGrowthAndMarkerTests {
     #expect(AgentImagePlan.aspect(of: CGSize(width: 16, height: 9), guessing: AgentFileReference(path: "app-icon.png")) == 16.0 / 9)
   }
 
-  @Test func aStrangeShapeIsShownWholeInItsTile() {
-    // Its tile stops at the rows' range, so filling it would crop.
+  @Test func aStrangeShapesTileStopsAtTheRange() {
+    // It fills that tile, cropped, rather than sit in it with bars.
     let rows = JustifiedImageRows(aspects: [0.1], width: 400, loneMaxHeight: AgentImagePlan.loneMaxHeight)
     #expect(abs(rows.frames[0].width / rows.frames[0].height - JustifiedImageRows.aspects.lowerBound) < 0.001)
   }
@@ -781,7 +831,7 @@ struct AgentImageGrowthAndMarkerTests {
       phase: { file, _ in ["a.png": .missing, "b.png": .unavailable][file.path] ?? .loaded },
       allowed: { _ in false }
     )
-    #expect(plan.watched.map(\.path).sorted() == ["a.png", "b.png", "c.png"], "missing and unreadable images are still watched")
+    #expect(plan.watched.map(\.path).sorted() == ["a.png", "b.png", "c.png"], "missing and oversized images are still watched")
     #expect(plan.cards.map(\.path) == ["b.png", "d.pdf"])
   }
 

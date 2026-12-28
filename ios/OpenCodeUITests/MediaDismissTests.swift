@@ -303,8 +303,9 @@ final class MediaDismissTests: SessionLabUITestCase {
     try await waitUntil(timeout: 5) { !done.exists }
     try await waitUntil(timeout: 3) { image.isHittable }
 
-    let video = app.buttons["Open drawer-demo.mp4"]
-    tap(video)
+    let video = app.links["recordings/drawer-demo.mp4"]
+    revealBelowHeader(video)
+    video.tap()
     let player = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "agent-file-player")).firstMatch
     XCTAssertTrue(player.waitForExistence(timeout: 10))
     try await Task.sleep(for: .seconds(1.5))

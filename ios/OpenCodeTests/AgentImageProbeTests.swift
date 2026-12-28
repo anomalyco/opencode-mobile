@@ -70,15 +70,27 @@ struct AgentImageProbeTests {
     await settle { prober.count == 1 }
     await settle()
     #expect(prober.count == 1)
+    // No answer isn't one: it may be asked again.
+    prober.take()?.continuation.resume(returning: .unknown)
+    await settle()
+    #expect(previews.entry(key) == .init(), "and says nothing about the file")
+    previews.probe(key, request: request)
+    await settle { prober.count == 2 }
+    #expect(prober.count == 2)
   }
 
-  @Test func aSilentServerGetsAPlaceholderAfterTheDeadline() async throws {
+  @Test func onlyAnImageTheServerHasBegunToSendGetsAPlaceholder() async throws {
     var revised = 0
     previews.onLayoutChange = { _ in revised += 1 }
     previews.probe(key, request: request)
+    previews.show(AgentImageSighting(key: key, occurrence: "reply"), request: request)
     await settle { prober.count == 1 }
-    #expect(!previews.entry(key).overdue)
     await gate.open()
+    await settle()
+    #expect(!previews.entry(key).overdue && AgentImagePreviews.isHeld(previews.entry(key)), "silence: nothing shows, however long")
+    #expect(revised == 0)
+    // Its headers came, so it's there, but not its shape.
+    previews.headersArrived(key)
     await settle { previews.entry(key).overdue }
     #expect(previews.entry(key).overdue, "a placeholder stands in")
     #expect(revised == 1)
@@ -105,6 +117,40 @@ struct AgentImageProbeTests {
     try #require(prober.take()).continuation.resume(returning: .notFound)
     await settle { previews.entry(key).phase == .missing }
     #expect(previews.entry(key).phase == .missing)
+  }
+
+  @Test func aRememberedImageThatsGoneForgetsItsShape() async throws {
+    sizes.store(CGSize(width: 640, height: 360), for: key)
+    var revised = 0
+    previews.onLayoutChange = { _ in revised += 1 }
+    previews.probe(key, request: request)
+    await settle { prober.count == 1 }
+    try #require(prober.take()).continuation.resume(throwing: AgentImageDownload.Failure.empty)
+    await settle { previews.entry(key).phase == .missing }
+    #expect(previews.entry(key) == .init(phase: .missing), "a file with nothing in it is as good as gone")
+    #expect(revised == 1, "one collapse")
+    #expect(sizes.size(for: key) == nil, "and never again")
+  }
+
+  @Test func aMissingImageAppearsOnceItsWritten() async throws {
+    let (loader, prober, previews) = makeProbeHarness()
+    let sighting = AgentImageSighting(key: key, occurrence: "reply-1")
+    previews.show(sighting, request: request)
+    await settle { loader.count == 1 }
+    loader.take("render.png")?.continuation.resume(throwing: AgentImageDownload.Failure.notFound)
+    await settle { previews.entry(key).phase == .missing }
+    #expect(prober.count == 0)
+    previews.recheckMissing(serverID: "another", directory: nil)
+    previews.recheckMissing(serverID: "s", directory: nil)
+    await settle { prober.count == 1 }
+    #expect(prober.count == 1)
+    #expect(previews.entry(key).phase == .missing, "still nothing until it answers")
+    try #require(prober.take()).continuation.resume(returning: .size(CGSize(width: 40, height: 30), entityTag: nil))
+    await settle { loader.count == 2 }
+    #expect(previews.entry(key).size == CGSize(width: 40, height: 30), "it enters at its own shape")
+    loader.take("render.png")?.continuation.resume(returning: .file(AgentImagePreviewReadTests.red, .init()))
+    await settle { previews.entry(key).phase == .loaded }
+    #expect(previews.entry(key).phase == .loaded)
   }
 
   @Test func aRememberedShapeIsRevalidatedByItsETag() async throws {
@@ -190,7 +236,7 @@ struct AgentImageProbeTests {
     #expect(previews.entry(key).phase == .loaded)
   }
 
-  @Test func anImageHeldAgainGetsANewDeadline() async throws {
+  @Test func anImageNeverConfirmedStaysOutAndAConfirmedOneKeepsItsPlace() async throws {
     let gate = AgentImagePreviewReadTests.Gate()
     let (loader, prober, previews) = makeProbeHarness(gate: gate)
     let sighting = AgentImageSighting(key: key, occurrence: "reply-1")
@@ -198,24 +244,40 @@ struct AgentImageProbeTests {
     previews.show(sighting, request: request)
     await settle { prober.count == 1 && loader.count == 1 }
     try #require(prober.take()).continuation.resume(returning: .unknown)
-    // The deadline passes, and every read fails: a card, still overdue.
+    // Every read fails: nobody ever said it's there.
     await gate.open()
-    await settle { previews.entry(key).overdue }
     for _ in 0..<4 {
       await settle { loader.waiting.count == 1 }
       loader.take("render.png")?.continuation.resume(throwing: AgentImageDownload.Failure.failed)
       await settle()
     }
-    #expect(previews.entry(key).phase == .unavailable)
-    #expect(previews.entry(key).overdue, "the placeholder's deadline isn't forgotten")
-    #expect(!AgentImagePreviews.isHeld(previews.entry(key)))
-    // A later reply names it; its read fails on the way again: never held.
+    #expect(previews.entry(key).phase == .stalled)
+    #expect(AgentImagePreviews.isHeld(previews.entry(key)), "no placeholder, no card")
+    // A later reply names it; this time it begins to arrive, then the link drops.
     previews.hide(sighting)
     previews.show(AgentImageSighting(key: key, occurrence: "reply-2"), request: request)
     await settle { loader.waiting.count == 1 }
+    previews.headersArrived(key)
+    await settle { previews.entry(key).overdue }
     loader.take("render.png")?.continuation.resume(throwing: AgentImageDownload.Failure.failed)
     await settle()
     #expect(!AgentImagePreviews.isHeld(previews.entry(key)), "a placeholder stands in, not nothing")
+  }
+
+  @Test func aGalleryDrawsTwelveAndCountsTheRest() {
+    let sizes = AgentImageSizeCache.inMemory
+    let server = OpenCodeServer(url: "https://example.invalid", username: "", password: "")
+    let files = (0..<30).map { AgentFileReference(path: "shots/\($0).png") }
+    for file in files { sizes.store(CGSize(width: 640, height: 480), for: .init(server: server.persistenceID, path: "/game/" + file.path)) }
+    let previews = AgentImagePreviews(sizes: sizes), row = InlineImageRow()
+    let layout = previews.gallery("reply").current(
+      .init(files: files, server: server, directory: "/game", gathering: false, usesCarousel: false),
+      row: row, gap: 0, availability: nil, fallbackPaths: []
+    )
+    #expect(layout.segments == [.run(Array(0..<12))], "remembered shapes: there from the first frame")
+    #expect(layout.overflow?.tile == 11 && layout.overflow?.count == 18)
+    #expect(layout.probes.count == 24)
+    #expect(layout.tiles.values.reduce(0) { $0 + ($1.corners.contains(.layerMinXMinYCorner) ? 1 : 0) } == 1)
   }
 
   @Test func aProbeAsksForTheFirstBytesOnly() async throws {

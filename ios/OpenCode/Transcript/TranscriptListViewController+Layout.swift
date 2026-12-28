@@ -42,10 +42,14 @@ extension TranscriptListViewController {
     guard visit.behavior.mode == .browsing || isUserScrolling else {
       return frame.maxY <= collectionView.contentOffset.y
     }
-    let readingTop = collectionView.contentOffset.y + collectionView.adjustedContentInset.top + 44
     return frame.maxY <= readingTop
   }
 
+  /// The line a browsing reader reads from, a sliver (44 pt) below the
+  /// header: what lies above it can move without them losing their place.
+  var readingTop: CGFloat {
+    collectionView.contentOffset.y + collectionView.adjustedContentInset.top + 44
+  }
 
   func layoutMetricsChanged(_ viewport: TranscriptScrollBehavior.Viewport) -> Bool {
     guard let previous = visit.lastLayoutViewport else { return true }
@@ -190,7 +194,10 @@ extension TranscriptListViewController {
     // row's bottom stationary while letting the upper row grow upward.
     if let first = visibleEntries.first(where: { $0.frame.maxY > readingTop }) {
       if first.frame.minY < visibleTop - 0.5,
-         let below = visibleEntries.first(where: { $0.frame.minY >= visibleTop - 0.5 && $0.frame.maxY > readingTop }) {
+         // On screen: UIKit still lists a row this pass just pushed off it.
+         let below = visibleEntries.first(where: {
+           $0.frame.minY >= visibleTop - 0.5 && $0.frame.maxY > readingTop && $0.frame.minY < collectionView.bounds.maxY
+         }) {
         return below.stableID
       }
       return first.stableID

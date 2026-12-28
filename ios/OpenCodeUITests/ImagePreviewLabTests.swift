@@ -5,7 +5,7 @@ import XCTest
 /// checkpoint: images in the session folder
 /// preview whole, each at the shape its header gave before its pixels (a
 /// header probe, even where the pixels take 10 s; a server that answers
-/// nothing stands in at a guessed shape), a missing path says Not found, a
+/// nothing stands in at a guessed shape), a missing path stays hidden, a
 /// file outside the project is read only once tapped, and a preview flies
 /// full screen.
 @MainActor
@@ -76,11 +76,9 @@ final class ImagePreviewLabTests: SessionLabUITestCase {
                          launchArguments: ["-experimental-image-previews", "NO"])
       XCTAssertTrue(preview("lab-pano.png").waitForExistence(timeout: 10),
                     "Previews ship for everyone, including phones with the obsolete switch off")
-      XCTAssertTrue(outside.exists)
-      XCTAssertTrue(notFound.waitForExistence(timeout: 10))
-      XCTAssertEqual(notFound.value as? String, "Not found")
-      let read = try await reads(of: "pixel-mood.png")
-      XCTAssertTrue(read.isEmpty, "Outside files still require a tap")
+      XCTAssertTrue(preview("pixel-mood.png").waitForExistence(timeout: 10), "Listed outside images load automatically")
+      XCTAssertFalse(outside.exists, "Outside files no longer show a Tap to load card")
+      XCTAssertFalse(notFound.exists, "Missing files stay hidden instead of showing a Not found card")
       capture("images-default-\(appearance)")
     }
   }
@@ -165,59 +163,56 @@ final class ImagePreviewLabTests: SessionLabUITestCase {
         try assertPaints(element, name)
       }
 
-      // A missing path says so; the PDF keeps its card.
-      XCTAssertTrue(notFound.exists)
-      XCTAssertEqual(notFound.label, "s002-day.png")
-      XCTAssertEqual(notFound.value as? String, "Not found")
-      XCTAssertTrue(app.buttons["Open drawer-spec.pdf"].exists)
+      // A missing path stays hidden; the existing PDF keeps its card.
+      XCTAssertFalse(notFound.exists, "Missing files stay hidden instead of showing a Not found card")
+      XCTAssertTrue(app.buttons["Open drawer-spec.pdf"].waitForExistence(timeout: 5))
 
-      // Outside the project: nothing read until the tap.
-      XCTAssertTrue(outside.exists)
-      XCTAssertEqual(outside.label, "pixel-mood.png")
-      let before = try await reads(of: "pixel-mood.png")
-      XCTAssertTrue(before.isEmpty, "Never read on its own: \(before.map(\.path))")
-      capture("images-on-\(appearance)-settled")
-      try await bringOnScreen(outside)
-      tap(outside)
+      // Outside the project: loads automatically once its folder listing confirms it exists.
+      XCTAssertFalse(outside.exists, "No Tap to load card outside Low Data Mode")
       let mood = preview("pixel-mood.png")
-      XCTAssertTrue(mood.waitForExistence(timeout: 5))
+      XCTAssertTrue(mood.waitForExistence(timeout: 10))
+      try await bringOnScreen(mood)
       try await waitUntil(timeout: 5) { (mood.value as? String ?? "") != "Loading" }
       try await waitUntilStill([mood])
-      try assertPaints(mood, "The tapped outside image")
+      try assertPaints(mood, "The auto-loaded outside image")
       let after = try await reads(of: "pixel-mood.png")
-      XCTAssertTrue((1...2).contains(after.count), "After the tap only: its header probe and its read (\(after.count))")
-      XCTAssertFalse(outside.exists)
+      XCTAssertTrue((1...2).contains(after.count), "Header probe and pixel read (\(after.count))")
       capture("images-on-\(appearance)-outside-loaded")
 
       // The paragraph naming three: the middle one's server answers nothing,
-      // so past the deadline the bento is decided with a guessed 4:3 for it,
-      // in the order they're named; released, its pixels fill the same tile:
-      // nothing in a decided bento moves.
+      // so it stays held out (never guessed before existence is confirmed) and
+      // the two known siblings settle together; released, the late image joins
+      // in a batch below without moving the decided bento.
       let night = preview("s004-night.png"), atrium = preview("s005-atrium.png"), desk = preview("s006-desk.png")
       func precedes(_ a: XCUIElement, _ b: XCUIElement) -> Bool {
         a.frame.minY < b.frame.minY - 1 || (abs(a.frame.minY - b.frame.minY) <= 1 && a.frame.minX < b.frame.minX)
       }
       try await bringOnScreen(night)
-      try await waitUntil(timeout: 10) { night.exists && desk.exists && atrium.exists }
-      try await waitUntilStill([night, atrium, desk])
-      XCTAssertEqual(atrium.value as? String, "Loading")
-      XCTAssertTrue(precedes(night, atrium) && precedes(atrium, desk), "named order: \(night.frame) \(atrium.frame) \(desk.frame)")
-      let decided = [night.frame, atrium.frame, desk.frame]
+      try await waitUntil(timeout: 10) { night.exists && desk.exists }
+      try await waitUntilStill([night, desk])
+      XCTAssertFalse(atrium.exists, "An unconfirmed silent image stays held out until headers arrive")
+      XCTAssertTrue(precedes(night, desk), "named order: \(night.frame) \(desk.frame)")
+      let decided = [night.frame.size, desk.frame.size]
       capture("images-on-\(appearance)-order-waiting")
       _ = try await fixture(path: "/lab/files", body: ["releaseImages": ["feedback/shots/s005-atrium.png"]])
+      XCTAssertTrue(atrium.waitForExistence(timeout: 10))
       try await waitUntil(timeout: 10) { (atrium.value as? String ?? "") != "Loading" }
       try await waitUntilStill([night, atrium, desk])
-      XCTAssertEqual([night.frame, atrium.frame, desk.frame], decided, "The bento keeps the frames it was decided with")
+      for (actual, expected) in zip([night.frame.size, desk.frame.size], decided) {
+        XCTAssertEqual(actual.width, expected.width, accuracy: 0.5, "The decided bento keeps its tile sizes")
+        XCTAssertEqual(actual.height, expected.height, accuracy: 0.5, "The decided bento keeps its tile sizes")
+      }
+      XCTAssertGreaterThanOrEqual(atrium.frame.minY, max(night.frame.maxY, desk.frame.maxY) - 1, "Late image joins below")
       try assertPaints(atrium, "The late image in its tile")
       capture("images-on-\(appearance)-order-released")
 
-      // A lone image stands full width, stopping at 360 pt: the square crops gently.
+      // A lone image hugs its own shape, stopping at 420 pt.
       let iso = preview("lab-iso.png")
       try await bringOnScreen(iso)
       try await waitUntil(timeout: 5) { (iso.value as? String ?? "") != "Loading" }
-      XCTAssertLessThanOrEqual(iso.frame.height, 361)
+      XCTAssertLessThanOrEqual(iso.frame.height, 421)
       XCTAssertGreaterThan(iso.frame.width, app.frame.width * 0.85)
-      XCTAssertEqual(aspect(iso), 1.1, accuracy: 0.1)
+      XCTAssertEqual(aspect(iso), 1.0, accuracy: 0.05)
       try assertPaints(iso, "The concept")
       capture("images-on-\(appearance)-first-reply")
 

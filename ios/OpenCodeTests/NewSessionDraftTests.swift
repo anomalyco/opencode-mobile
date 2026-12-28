@@ -24,6 +24,11 @@ struct NewSessionDraftTests {
       throw OpenCodeClientError(message: "Unexpected")
     }
     dependencies.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in Issue.record("Choosing a project must not send") }
+    // Agents have their own tests: here the list never arrives.
+    dependencies.openCodeClient.primaryAgents = { _, _ in
+      try? await Task.never()
+      return []
+    }
   }
 
   private func listing(_ directory: String, _ folders: [String]) -> OpenCodeDirectoryListing {
@@ -269,6 +274,7 @@ struct NewSessionDraftTests {
       $0.sessionDetail?.models = [model]
       $0.sessionDetail?.currentModel = model.ref(variant: "high")
       $0.sessionDetail?.automaticModel = model.ref(variant: "high")
+      $0.sessionDetail?.agentSelection.catalog = catalog
       $0.sessionDetail?.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [model]) }
     }
     #expect(store.state.sessionDetail?.currentModelName == "Cirrus 4")
@@ -295,6 +301,7 @@ struct NewSessionDraftTests {
       $0.sessionDetail?.models = [model]
       $0.sessionDetail?.currentModel = model.ref(variant: "high")
       $0.sessionDetail?.automaticModel = model.ref(variant: "high")
+      $0.sessionDetail?.agentSelection.catalog = catalog
     }
     #expect(store.state.sessionDetail?.currentModelName == "Cirrus 4")
     #expect(store.state.sessionDetail?.currentLevelScale != nil)
@@ -322,6 +329,7 @@ struct NewSessionDraftTests {
       $0.sessionDetail?.models = [model]
       $0.sessionDetail?.currentModel = model.ref(variant: "high")
       $0.sessionDetail?.automaticModel = model.ref(variant: "high")
+      $0.sessionDetail?.agentSelection.catalog = catalog
     }
     #expect(store.state.sessionDetail?.currentModelName == "Cirrus 4")
     #expect(store.state.sessionDetail?.currentLevelScale != nil)
@@ -355,9 +363,11 @@ struct NewSessionDraftTests {
       $0.sessionDetail?.models = [model]
       $0.sessionDetail?.currentModel = model.ref(variant: "high")
       $0.sessionDetail?.automaticModel = model.ref(variant: "high")
+      $0.sessionDetail?.agentSelection.catalog = catalog
     }
     #expect(store.state.sessionDetail?.currentModelName == "Cirrus 4")
     #expect(store.state.sessionDetail?.currentLevelScale != nil)
+    await store.skipInFlightEffects()
   }
 
   /// Switching servers from the drawer while both servers start on an initial
@@ -410,6 +420,7 @@ struct NewSessionDraftTests {
       $0.home?.sessionDetail?.models = [laptopModel]
       $0.home?.sessionDetail?.currentModel = laptopModel.ref(variant: "high")
       $0.home?.sessionDetail?.automaticModel = laptopModel.ref(variant: "high")
+      $0.home?.sessionDetail?.agentSelection.catalog = .init(models: [laptopModel], defaultModel: laptopModel)
       $0.home?.sessionDetail?.$modelDisplayNamesByServer.withLock { $0[laptop.persistenceID] = .init(models: [laptopModel]) }
     }
     #expect(store.state.home?.sessionDetail?.currentModelName == "Laptop 4")
@@ -453,10 +464,12 @@ struct NewSessionDraftTests {
       $0.home?.sessionDetail?.models = [studioModel]
       $0.home?.sessionDetail?.currentModel = studioModel.ref(variant: "high")
       $0.home?.sessionDetail?.automaticModel = studioModel.ref(variant: "high")
+      $0.home?.sessionDetail?.agentSelection.catalog = .init(models: [studioModel], defaultModel: studioModel)
       $0.home?.sessionDetail?.$modelDisplayNamesByServer.withLock { $0[studio.persistenceID] = .init(models: [studioModel]) }
     }
     #expect(store.state.home?.sessionDetail?.currentModelName == "Studio 4")
     #expect(store.state.home?.sessionDetail?.currentLevelScale != nil)
+    await store.skipInFlightEffects()
   }
 
   /// When a live call or carried dictation keeps `navigationID` unchanged
@@ -521,10 +534,12 @@ struct NewSessionDraftTests {
       $0.sessionDetail?.models = [model]
       $0.sessionDetail?.currentModel = model.ref(variant: "high")
       $0.sessionDetail?.automaticModel = model.ref(variant: "high")
+      $0.sessionDetail?.agentSelection.catalog = catalog
       $0.sessionDetail?.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [model]) }
     }
     #expect(store.state.sessionDetail?.currentModelName == "Cirrus 4")
     #expect(store.state.sessionDetail?.currentLevelScale != nil)
+    await store.skipInFlightEffects()
 
     // 2. Carried dictation on a draft-created session -> draft: keeps navigationID == 1, advances visit to 3,
     // stops the old session's work (superseding runWorkGeneration), and loads models for the new draft.
@@ -585,9 +600,11 @@ struct NewSessionDraftTests {
       $0.sessionDetail?.models = [model]
       $0.sessionDetail?.currentModel = model.ref(variant: "high")
       $0.sessionDetail?.automaticModel = model.ref(variant: "high")
+      $0.sessionDetail?.agentSelection.catalog = catalog
     }
     #expect(createdStore.state.sessionDetail?.currentModelName == "Cirrus 4")
     #expect(createdStore.state.sessionDetail?.currentLevelScale != nil)
+    await createdStore.skipInFlightEffects()
 
     // 3. Live call on a draft-created session -> draft keeps navigationID == 1, advances visit to 3,
     // stops the old session's work (superseding runWorkGeneration), and loads models for the new draft.
@@ -638,9 +655,11 @@ struct NewSessionDraftTests {
     await store.send(.draftProjectTapped(projects[2])) {
       $0.draftProject = self.projects[2]
     }
+    await store.receive(\.agentsRequested)
     #expect(store.state.draft == "Keep this")
     #expect(store.state.session == nil)
     #expect(store.state.items.isEmpty)
+    await store.skipInFlightEffects()
   }
 
   // MARK: The Project sheet
@@ -769,12 +788,14 @@ struct NewSessionDraftTests {
       $0.draftProject = folder
       $0.activePicker = nil
     }
+    await store.receive(\.agentsRequested)
     await store.send(.projectPickerDismissed) {
       $0.folderBrowser = nil
     }
     #expect(store.state.session == nil)
     #expect(store.state.draft == "Fix the build")
     #expect(store.state.recentProjects.first == folder)
+    await store.skipInFlightEffects()
   }
 
   @Test func aFolderThatIsAKnownProjectChoosesThatProject() {

@@ -68,16 +68,3 @@ struct BorrowedDragVerdict {
     return isVertical(start: start, translation: translation)
   }
 }
-
-/// The background-work capsule's drags, when its presentation knows the transcript.
-struct CapsuleDragsTranscript: ViewModifier {
-  let bridge: SessionScrollEdgeBridge?
-
-  func body(content: Content) -> some View {
-    if let bridge {
-      content.passesDragsToTranscript(bridge)
-    } else {
-      content
-    }
-  }
-}

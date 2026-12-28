@@ -2,6 +2,20 @@ import XCTest
 
 /// Agent files open in native viewers, and anything opened can be saved.
 extension SessionLabTests {
+  private func startFilesLab(ranges: Bool, revision: String, launchArguments: [String]) async throws {
+    continueAfterFailure = false
+    app.terminate()
+    try await reset(mode: "files")
+    _ = try await fixture(path: "/lab/files", body: ["ranges": ranges, "revision": revision])
+    launch(arguments: launchArguments)
+    let openSessions = button("Open sessions")
+    XCTAssertTrue(openSessions.waitForExistence(timeout: 20))
+    try await openDrawer()
+    let session = drawerRow("ses_approval_root")
+    XCTAssertTrue(session.waitForExistence(timeout: 15))
+    tap(session)
+  }
+
   func testAgentFilesOpenInNativeViewers() async throws {
     struct Reads: Decodable {
       struct Read: Decodable { var path: String; var range: String?; var status: Int }
@@ -21,9 +35,16 @@ extension SessionLabTests {
     let revision = UUID().uuidString // Older lab runs may have cached the same movie.
     var cached = false
     for appearance in ["light", "dark"] {
-      try await startLab("files", launchArguments: interfaceStyleArguments(appearance))
-      let video = app.buttons["Open drawer-demo.mp4"]
-      XCTAssertTrue(video.waitForExistence(timeout: 10))
+      // Configure ranges and the shared revision before launching so the inline
+      // video's poster probe streams via 206 instead of downloading/overwriting
+      // the cached copy under the default empty revision.
+      try await startFilesLab(
+        ranges: true, revision: revision,
+        launchArguments: interfaceStyleArguments(appearance) + ["-lab-pin-media-controls"]
+      )
+      let inlineVideo = app.buttons["Play drawer-demo.mp4"]
+      XCTAssertTrue(inlineVideo.waitForExistence(timeout: 10))
+      let video = app.links["recordings/drawer-demo.mp4"]
       XCTAssertTrue(app.buttons["Open drawer-spec.pdf"].exists)
       XCTAssertTrue(app.buttons["Open memo.m4a"].exists)
       XCTAssertTrue(app.buttons["drawer.png"].exists)
@@ -48,6 +69,7 @@ extension SessionLabTests {
 
       // Without range support the video downloads, with progress, then plays.
       _ = try await fixture(path: "/lab/files", body: ["ranges": false, "bytesPerSecond": 600_000, "revision": revision])
+      let readsBefore = try await reads(of: "drawer-demo.mp4").count
       revealBelowHeader(video)
       tap(video)
       let progress = app.descendants(matching: .any).matching(NSPredicate(
@@ -61,7 +83,7 @@ extension SessionLabTests {
       try await Task.sleep(for: .seconds(1.5))
       capture("agent-file-video-\(appearance)")
       try close()
-      let downloaded = try await reads(of: "drawer-demo.mp4")
+      let downloaded = Array(try await reads(of: "drawer-demo.mp4").dropFirst(readsBefore))
       if cached {
         XCTAssertEqual(downloaded.map(\.status), [200, 304], "A probe, then the cached copy revalidated")
       } else {
@@ -150,12 +172,11 @@ extension SessionLabTests {
       app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", text)).firstMatch
     }
 
-    try await startLab("files")
-    _ = try await fixture(path: "/lab/files", body: ["ranges": true, "revision": UUID().uuidString])
-    let video = app.buttons["Open drawer-demo.mp4"]
+    try await startFilesLab(ranges: true, revision: UUID().uuidString, launchArguments: ["-lab-pin-media-controls"])
+    let video = app.links["recordings/drawer-demo.mp4"]
     XCTAssertTrue(video.waitForExistence(timeout: 10))
     revealBelowHeader(video)
-    tap(video)
+    video.tap()
     XCTAssertTrue(app.descendants(matching: .any)["agent-file-player-streaming"].waitForExistence(timeout: 10))
     try await Task.sleep(for: .seconds(1.5))
     capture("share-streamed-video")

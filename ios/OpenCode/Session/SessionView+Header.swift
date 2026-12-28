@@ -100,7 +100,7 @@ extension SessionView {
       dictationHoldVisuals.showsGuides = shown
     case let .setBackgroundWorkPanel(shown):
       withAnimation(BackgroundWorkMotion.morph(opening: shown, reduceMotion: reducedMotion)) {
-        showsBackgroundWork = shown
+        openCapsule = shown ? .backgroundWork : nil
       }
     case let .sendSample(text):
       if store.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {

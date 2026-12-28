@@ -45,6 +45,7 @@ struct ModelDisplayNameTests {
     let store = TestStore(initialState: initial) { SessionFeature() }
     await store.send(.modelsResponse(.success(.init(models: [named])))) {
       $0.models = [named]
+      $0.agentSelection.catalog = .init(models: [named])
       $0.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [named]) }
     }
     // A serialization round trip proves the label cache has no in-memory-only
@@ -96,6 +97,7 @@ struct ModelDisplayNameTests {
     await store.receive(\.modelsResponse.success) {
       $0.isLoadingModels = false
       $0.models = [self.model]
+      $0.agentSelection.catalog = .init(models: [self.model])
       $0.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [self.model]) }
     }
     #expect(attempts.value == 2)
@@ -149,10 +151,13 @@ struct ModelDisplayNameTests {
     named.name = "Claude Opus Custom"
     initial.$modelDisplayNamesByServer.withLock { $0[server.persistenceID] = .init(models: [named]) }
     let store = TestStore(initialState: initial) { SessionFeature() }
-    await store.send(.modelsResponse(.success(.init(models: []))))
+    await store.send(.modelsResponse(.success(.init(models: [])))) { $0.agentSelection.catalog = .init(models: []) }
     var raw = model
     raw.name = raw.modelID
-    await store.send(.modelsResponse(.success(.init(models: [raw])))) { $0.models = [raw] }
+    await store.send(.modelsResponse(.success(.init(models: [raw])))) {
+      $0.models = [raw]
+      $0.agentSelection.catalog = .init(models: [raw])
+    }
     #expect(store.state.currentModelShortName == "Opus Custom")
   }
 
@@ -226,10 +231,14 @@ struct ModelDisplayNameTests {
     let original = store.state.modelDisplayNamesByServer
     await store.send(.modelsResponse(.success(.init(models: [other, model])))) {
       $0.models = [other, self.model]
+      $0.agentSelection.catalog = .init(models: [other, self.model])
       // No @Shared mutation: only the live picker order changes.
     }
     #expect(store.state.modelDisplayNamesByServer == original)
-    await store.send(.modelsResponse(.success(.init(models: [other])))) { $0.models = [other] }
+    await store.send(.modelsResponse(.success(.init(models: [other])))) {
+      $0.models = [other]
+      $0.agentSelection.catalog = .init(models: [other])
+    }
     #expect(store.state.modelDisplayNamesByServer == original, "A directory's subset keeps absent names in place too")
     await store.finish()
   }
@@ -272,6 +281,7 @@ struct ModelDisplayNameTests {
     await store.receive(\.modelsResponse.success) {
       $0.isLoadingModels = false
       $0.models = [self.model]
+      $0.agentSelection.catalog = .init(models: [self.model])
       $0.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [self.model]) }
     }
     #expect(attempts.value == 2)

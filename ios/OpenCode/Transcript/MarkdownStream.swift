@@ -40,6 +40,7 @@ nonisolated struct MarkdownStream: Sendable {
   private var units: [Unit] = []
   private var committedBlocks: [OpenCodeMarkdownBlock] = []
   private var committedFiles = Set<String>()
+  private var droppedCommittedBlocks = 0
   /// The open fence's highlight, reused as it grows and when it closes.
   private var liveCode: OpenCodeMarkdownBlock.HighlightedCode?
   private(set) var cost = Cost()
@@ -61,7 +62,7 @@ nonisolated struct MarkdownStream: Sendable {
   var text: String { source }
 #if DEBUG
   /// How many leading blocks come from committed units.
-  var committedBlockCount: Int { committedBlocks.count }
+  var committedBlockCount: Int { max(0, committedBlocks.count - droppedCommittedBlocks) }
 #endif
 
   /// How much of the last text `text` shares, and how many committed bytes
@@ -106,7 +107,9 @@ nonisolated struct MarkdownStream: Sendable {
       into: &blocks,
       seenFiles: &files
     )
-    return blocks
+    let deduped = OpenCodeMarkdownBlock.droppingEmbeddedFileDuplicates(blocks, committedCount: committedBlocks.count)
+    droppedCommittedBlocks = deduped.droppedCommitted
+    return deduped.blocks
   }
 
   // MARK: Committing

@@ -495,8 +495,8 @@ final class InlineAudioPlayerController {
   private(set) var activePhase: Phase = .idle
   private(set) var activeElapsed: TimeInterval = 0
   private(set) var activeDuration: TimeInterval?
-  private var rememberedDurations: [Key: TimeInterval] = [:]
-  private var pausedElapsed: [Key: TimeInterval] = [:]
+  private var rememberedDurations = ClipMemory<Key, TimeInterval>()
+  private var pausedElapsed = ClipMemory<Key, TimeInterval>()
   private var failedKeys: Set<Key> = []
 
   /// Lazy provider of tool-call fallback paths from the visible transcript (called only on tap).
@@ -609,6 +609,10 @@ final class InlineAudioPlayerController {
   /// Plays, pauses, resumes, or retries `file`. Starting a different clip pauses any active one.
   func togglePlayPause(file: AgentFileReference, server: OpenCodeServer, directory: String?) {
     haptics.play(.tap)
+    // One thing plays at a time. A muted video holds no audio session, so
+    // taking it wouldn't pause that one.
+    @Dependency(\.inlineVideoPlayer) var inlineVideo
+    inlineVideo.pause()
     let key = Key(file: file, server: server, directory: directory)
     if activeKey == key {
       switch activePhase {

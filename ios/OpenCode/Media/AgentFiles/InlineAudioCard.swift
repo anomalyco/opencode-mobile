@@ -65,11 +65,11 @@ struct InlineAudioCard: View {
       playPauseButton(state: state)
       VStack(alignment: .leading, spacing: 0) {
         topRow(state: state, display: display)
-        InlineAudioScrubber(
+        MediaScrubber(
           fraction: displayedFraction,
           isInteractive: canScrub,
           isActive: state.isActive || scrubFraction != nil,
-          isDragging: $isDragging,
+          isDragging: isDragging,
           colorScheme: colorScheme,
           contrast: contrast,
           reduceMotion: reduceMotion,
@@ -125,7 +125,7 @@ struct InlineAudioCard: View {
       ) {
         togglePlayback()
       }
-      Button("Open Fullscreen", systemImage: "arrow.up.left.and.arrow.down.right") {
+      Button("Open Full Screen", systemImage: "arrow.up.left.and.arrow.down.right") {
         openFullscreen()
       }
     }
@@ -296,16 +296,31 @@ struct InlineAudioCard: View {
   }
 }
 
-/// Apple Music–style fluid rounded capsule scrubber (`3.5 pt` rest, `6.5 pt` dragging, no bead thumb).
-private struct InlineAudioScrubber: View {
+/// Apple Music–style fluid rounded capsule scrubber (`3.5 pt` rest, `6.5 pt` dragging, no bead thumb),
+/// shared by the audio card, inline video and the full-screen transport. Dragging moves the position
+/// from where it was, so touching down never jumps; a tap goes straight to that point.
+struct MediaScrubber: View {
   let fraction: Double
   let isInteractive: Bool
   let isActive: Bool
-  @Binding var isDragging: Bool
+  let isDragging: Bool
   let colorScheme: ColorScheme
   let contrast: ColorSchemeContrast
   let reduceMotion: Bool
   let accessibilityValue: String
+  /// The touch height; the bar is centred in it.
+  var height: CGFloat = 22
+  var restBarHeight: CGFloat = 3.5
+  var dragBarHeight: CGFloat = 6.5
+  /// Over a picture or glass, in place of the card's own opacities.
+  var trackOpacity: Double?
+  var fillOpacity: Double?
+  /// How much has loaded, drawn faintly under the fill.
+  var bufferedFraction: Double?
+  var bufferedOpacity: Double = 0.18
+  var accessibilityLabel = "Audio position"
+  var accessibilityIdentifier = "inline-audio-scrubber"
+  /// A drag began, at the position it starts from.
   let onBegin: (Double) -> Void
   let onChanged: (Double) -> Void
   let onEnded: (Double) -> Void
@@ -313,27 +328,30 @@ private struct InlineAudioScrubber: View {
   let onTap: (Double) -> Void
   let onAdjust: (AccessibilityAdjustmentDirection) -> Void
 
-  private var barHeight: CGFloat { isDragging ? 6.5 : 3.5 }
+  private var barHeight: CGFloat { isDragging ? dragBarHeight : restBarHeight }
+  private var ink: Color { colorScheme == .dark ? .white : .black }
 
   private var trackColor: Color {
+    if let trackOpacity { return ink.opacity(trackOpacity) }
     if colorScheme == .dark {
       let rest = contrast == .increased ? 0.20 : 0.11
       let active = contrast == .increased ? 0.28 : 0.16
-      return Color.white.opacity(isDragging ? active : rest)
+      return ink.opacity(isDragging ? active : rest)
     } else {
       let rest = contrast == .increased ? 0.16 : 0.09
       let active = contrast == .increased ? 0.24 : 0.14
-      return Color.black.opacity(isDragging ? active : rest)
+      return ink.opacity(isDragging ? active : rest)
     }
   }
 
   private var fillColor: Color {
+    if let fillOpacity { return ink.opacity(fillOpacity) }
     if colorScheme == .dark {
       let rest = contrast == .increased ? 0.92 : 0.78
-      return Color.white.opacity(isDragging ? 0.96 : rest)
+      return ink.opacity(isDragging ? 0.96 : rest)
     } else {
       let rest = contrast == .increased ? 0.88 : 0.70
-      return Color.black.opacity(isDragging ? 0.92 : rest)
+      return ink.opacity(isDragging ? 0.92 : rest)
     }
   }
 
@@ -342,11 +360,17 @@ private struct InlineAudioScrubber: View {
       let width = max(proxy.size.width, 0)
       let clamped = InlineAudioPlayerController.clampedFraction(fraction)
       let fillWidth = isActive ? width * clamped : 0
+      let bufferedWidth = width * InlineAudioPlayerController.clampedFraction(bufferedFraction ?? 0)
 
       ZStack(alignment: .leading) {
         Capsule()
           .fill(trackColor)
           .frame(height: barHeight)
+        if bufferedWidth > fillWidth {
+          Capsule()
+            .fill(ink.opacity(bufferedOpacity))
+            .frame(width: bufferedWidth, height: barHeight)
+        }
         if fillWidth > 0 {
           Capsule()
             .fill(fillColor)
@@ -357,7 +381,8 @@ private struct InlineAudioScrubber: View {
       .clipShape(Capsule())
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
       .overlay {
-        InlineAudioScrubberTouchOverlay(
+        MediaScrubberTouchOverlay(
+          fraction: clamped,
           isInteractive: isInteractive,
           onBegin: onBegin,
           onChange: onChanged,
@@ -367,19 +392,19 @@ private struct InlineAudioScrubber: View {
         )
       }
     }
-    .frame(height: 22)
+    .frame(height: height)
     .animation(Motion.press.animation(isDragging ? .enter : .exit, reduceMotion: reduceMotion), value: isDragging)
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel("Audio position")
+    .accessibilityLabel(accessibilityLabel)
     .accessibilityValue(accessibilityValue)
-    .audioScrubberAdjustable(enabled: isInteractive, action: onAdjust)
-    .accessibilityIdentifier("inline-audio-scrubber")
+    .scrubberAdjustable(enabled: isInteractive, action: onAdjust)
+    .accessibilityIdentifier(accessibilityIdentifier)
   }
 }
 
 private extension View {
   @ViewBuilder
-  func audioScrubberAdjustable(
+  func scrubberAdjustable(
     enabled: Bool,
     action: @escaping (AccessibilityAdjustmentDirection) -> Void
   ) -> some View {
@@ -391,16 +416,8 @@ private extension View {
   }
 }
 
-/// UIKit gesture overlay for `InlineAudioScrubber`:
-/// - Registers its bounds in an embedded `DrawerPanExclusionSpace` while interactive so
-///   neither the session drawer (`DirectionalPanGestureRecognizer`) nor full-width back-swipe
-///   steals horizontal scrubber drags.
-/// - Uses a horizontal-only `UIPanGestureRecognizer` (`abs(velocity.x) > abs(velocity.y)`)
-///   so vertical drags fall through cleanly to `UICollectionView` scrolling.
-/// - Handles `.cancelled`, `.failed`, and window detachment deterministically so scrub state
-///   never sticks.
-/// - Uses a `UITapGestureRecognizer` (requiring pan to fail) for direct tap-to-seek.
-private struct InlineAudioScrubberTouchOverlay: UIViewRepresentable {
+private struct MediaScrubberTouchOverlay: UIViewRepresentable {
+  let fraction: Double
   let isInteractive: Bool
   let onBegin: (Double) -> Void
   let onChange: (Double) -> Void
@@ -408,17 +425,18 @@ private struct InlineAudioScrubberTouchOverlay: UIViewRepresentable {
   let onCancel: () -> Void
   let onTap: (Double) -> Void
 
-  func makeUIView(context: Context) -> ScrubberTouchView {
-    let view = ScrubberTouchView()
+  func makeUIView(context: Context) -> MediaScrubberTouchView {
+    let view = MediaScrubberTouchView()
     apply(to: view)
     return view
   }
 
-  func updateUIView(_ view: ScrubberTouchView, context: Context) {
+  func updateUIView(_ view: MediaScrubberTouchView, context: Context) {
     apply(to: view)
   }
 
-  private func apply(to view: ScrubberTouchView) {
+  private func apply(to view: MediaScrubberTouchView) {
+    view.currentFraction = fraction
     view.onBegin = onBegin
     view.onChange = onChange
     view.onEnd = onEnd
@@ -426,158 +444,178 @@ private struct InlineAudioScrubberTouchOverlay: UIViewRepresentable {
     view.onTap = onTap
     view.isInteractive = isInteractive
   }
+}
 
-  final class ScrubberTouchView: UIView, UIGestureRecognizerDelegate {
-    var onBegin: (Double) -> Void = { _ in }
-    var onChange: (Double) -> Void = { _ in }
-    var onEnd: (Double) -> Void = { _ in }
-    var onCancel: () -> Void = {}
-    var onTap: (Double) -> Void = { _ in }
+/// UIKit gesture overlay for `MediaScrubber`:
+/// - Registers its bounds in an embedded `DrawerPanExclusionSpace` while interactive so
+///   neither the session drawer (`DirectionalPanGestureRecognizer`) nor full-width back-swipe
+///   steals horizontal scrubber drags. The full-screen viewer's dismiss drag skips it by type
+///   (`MediaViewerController`).
+/// - Uses a horizontal-only `UIPanGestureRecognizer` (`abs(velocity.x) > abs(velocity.y)`)
+///   so vertical drags fall through cleanly to `UICollectionView` scrolling.
+/// - Drags are relative: the position moves by how far the finger has, from where it was.
+/// - Handles `.cancelled`, `.failed`, and window detachment deterministically so scrub state
+///   never sticks.
+/// - Uses a `UITapGestureRecognizer` (requiring pan to fail) for direct tap-to-seek.
+final class MediaScrubberTouchView: UIView, UIGestureRecognizerDelegate {
+  /// Where the bar is drawn now, for the next drag to start from.
+  var currentFraction: Double = 0
+  var onBegin: (Double) -> Void = { _ in }
+  var onChange: (Double) -> Void = { _ in }
+  var onEnd: (Double) -> Void = { _ in }
+  var onCancel: () -> Void = {}
+  var onTap: (Double) -> Void = { _ in }
 
-    var isInteractive = false {
-      didSet {
-        guard isInteractive != oldValue else { return }
-        isUserInteractionEnabled = isInteractive
-        panRecognizer.isEnabled = isInteractive
-        tapRecognizer.isEnabled = isInteractive
-        if !isInteractive, isTrackingPan {
-          isTrackingPan = false
-          onCancel()
-        }
-        updateExclusionFrame()
-      }
-    }
-
-    private let exclusionSpace = DrawerPanExclusionSpace()
-    private let exclusionID = UUID()
-    private lazy var panRecognizer: UIPanGestureRecognizer = {
-      let pan = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
-      pan.maximumNumberOfTouches = 1
-      pan.cancelsTouchesInView = true
-      pan.delegate = self
-      return pan
-    }()
-    private lazy var tapRecognizer: UITapGestureRecognizer = {
-      let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
-      tap.cancelsTouchesInView = true
-      tap.delegate = self
-      return tap
-    }()
-    private var isTrackingPan = false
-
-    override init(frame: CGRect) {
-      super.init(frame: frame)
-      backgroundColor = .clear
-      isUserInteractionEnabled = false
-      isAccessibilityElement = false
-      accessibilityElementsHidden = true
-      addSubview(exclusionSpace)
-      panRecognizer.isEnabled = false
-      tapRecognizer.isEnabled = false
-      tapRecognizer.require(toFail: panRecognizer)
-      addGestureRecognizer(panRecognizer)
-      addGestureRecognizer(tapRecognizer)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    // Explicit and nonisolated (swiftlang/swift#88036).
-    nonisolated deinit {}
-
-    override func layoutSubviews() {
-      super.layoutSubviews()
-      exclusionSpace.frame = bounds
+  var isInteractive = false {
+    didSet {
+      guard isInteractive != oldValue else { return }
+      isUserInteractionEnabled = isInteractive
+      panRecognizer.isEnabled = isInteractive
+      tapRecognizer.isEnabled = isInteractive
+      if !isInteractive { cancelDrag() }
       updateExclusionFrame()
     }
+  }
 
-    override func willMove(toWindow newWindow: UIWindow?) {
-      super.willMove(toWindow: newWindow)
-      if newWindow == nil {
-        exclusionSpace.frames.removeAll()
-        if isTrackingPan {
-          isTrackingPan = false
-          onCancel()
-        }
-      }
+  private let exclusionSpace = DrawerPanExclusionSpace()
+  private let exclusionID = UUID()
+  private lazy var panRecognizer: UIPanGestureRecognizer = {
+    let pan = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
+    pan.maximumNumberOfTouches = 1
+    pan.cancelsTouchesInView = true
+    pan.delegate = self
+    return pan
+  }()
+  private lazy var tapRecognizer: UITapGestureRecognizer = {
+    let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
+    tap.cancelsTouchesInView = true
+    tap.delegate = self
+    return tap
+  }()
+  /// The drag in progress: the position and the finger's x as it began.
+  private var drag: (fraction: Double, x: CGFloat)?
+
+  override init(frame: CGRect) {
+    super.init(frame: frame)
+    backgroundColor = .clear
+    isUserInteractionEnabled = false
+    isAccessibilityElement = false
+    accessibilityElementsHidden = true
+    addSubview(exclusionSpace)
+    panRecognizer.isEnabled = false
+    tapRecognizer.isEnabled = false
+    tapRecognizer.require(toFail: panRecognizer)
+    addGestureRecognizer(panRecognizer)
+    addGestureRecognizer(tapRecognizer)
+  }
+
+  @available(*, unavailable)
+  required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+  // Explicit and nonisolated (swiftlang/swift#88036).
+  nonisolated deinit {}
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    exclusionSpace.frame = bounds
+    updateExclusionFrame()
+  }
+
+  override func willMove(toWindow newWindow: UIWindow?) {
+    super.willMove(toWindow: newWindow)
+    if newWindow == nil {
+      exclusionSpace.frames.removeAll()
+      cancelDrag()
     }
+  }
 
-    override func didMoveToWindow() {
-      super.didMoveToWindow()
-      if window != nil {
-        updateExclusionFrame()
-      }
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    if window != nil {
+      updateExclusionFrame()
     }
+  }
 
-    private var isVisibleInHierarchy: Bool {
-      var current: UIView? = self
-      while let view = current {
-        if view.isHidden || view.alpha <= 0.001 { return false }
-        current = view.superview
-      }
+  private var isVisibleInHierarchy: Bool {
+    var current: UIView? = self
+    while let view = current {
+      if view.isHidden || view.alpha <= 0.001 { return false }
+      current = view.superview
+    }
+    return true
+  }
+
+  private func updateExclusionFrame() {
+    if isInteractive, window != nil, !bounds.isEmpty, isVisibleInHierarchy {
+      exclusionSpace.frames[exclusionID] = bounds
+    } else {
+      exclusionSpace.frames.removeValue(forKey: exclusionID)
+    }
+  }
+
+  private func cancelDrag() {
+    guard drag != nil else { return }
+    drag = nil
+    onCancel()
+  }
+
+  /// Where a drag that began at `startX` with the bar at `start` has moved it to.
+  static func draggedFraction(from start: Double, startX: CGFloat, x: CGFloat, width: CGFloat) -> Double {
+    guard width > 0 else { return start }
+    return InlineAudioPlayerController.clampedFraction(start + Double((x - startX) / width))
+  }
+
+  private func fraction(of recognizer: UIPanGestureRecognizer, in drag: (fraction: Double, x: CGFloat)) -> Double {
+    Self.draggedFraction(from: drag.fraction, startX: drag.x, x: recognizer.location(in: self).x, width: bounds.width)
+  }
+
+  @objc private func handlePan(_ recognizer: UIPanGestureRecognizer) {
+    switch recognizer.state {
+    case .began:
+      let start = InlineAudioPlayerController.clampedFraction(currentFraction)
+      drag = (start, recognizer.location(in: self).x)
+      onBegin(start)
+    case .changed:
+      guard let drag else { return }
+      onChange(fraction(of: recognizer, in: drag))
+    case .ended:
+      guard let drag else { return }
+      self.drag = nil
+      onEnd(fraction(of: recognizer, in: drag))
+    case .possible:
+      break
+    case .cancelled, .failed:
+      cancelDrag()
+    @unknown default:
+      cancelDrag()
+    }
+  }
+
+  @objc private func handleTap(_ recognizer: UITapGestureRecognizer) {
+    guard recognizer.state == .ended, isInteractive, bounds.width > 0 else { return }
+    onTap(InlineAudioPlayerController.clampedFraction(Double(recognizer.location(in: self).x / bounds.width)))
+  }
+
+  override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+    guard isInteractive, bounds.width > 0 else { return false }
+    if gestureRecognizer === panRecognizer {
+      let velocity = panRecognizer.velocity(in: self)
+      return abs(velocity.x) > abs(velocity.y)
+    }
+    return true
+  }
+
+  func gestureRecognizer(
+    _ gestureRecognizer: UIGestureRecognizer,
+    shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer
+  ) -> Bool {
+    guard gestureRecognizer === panRecognizer else { return false }
+    // A press-and-hold before scrubbing must not trigger an enclosing card's
+    // context menu or drag-lift long press.
+    if otherGestureRecognizer.view !== self, otherGestureRecognizer is UILongPressGestureRecognizer {
       return true
     }
-
-    private func updateExclusionFrame() {
-      if isInteractive, window != nil, !bounds.isEmpty, isVisibleInHierarchy {
-        exclusionSpace.frames[exclusionID] = bounds
-      } else {
-        exclusionSpace.frames.removeValue(forKey: exclusionID)
-      }
-    }
-
-    private func fraction(for recognizer: UIGestureRecognizer) -> Double {
-      guard bounds.width > 0 else { return 0 }
-      return InlineAudioPlayerController.clampedFraction(Double(recognizer.location(in: self).x / bounds.width))
-    }
-
-    @objc private func handlePan(_ recognizer: UIPanGestureRecognizer) {
-      switch recognizer.state {
-      case .began:
-        isTrackingPan = true
-        onBegin(fraction(for: recognizer))
-      case .changed:
-        guard isTrackingPan else { return }
-        onChange(fraction(for: recognizer))
-      case .ended:
-        guard isTrackingPan else { return }
-        isTrackingPan = false
-        onEnd(fraction(for: recognizer))
-      case .cancelled, .failed:
-        guard isTrackingPan else { return }
-        isTrackingPan = false
-        onCancel()
-      case .possible:
-        break
-      @unknown default:
-        if isTrackingPan {
-          isTrackingPan = false
-          onCancel()
-        }
-      }
-    }
-
-    @objc private func handleTap(_ recognizer: UITapGestureRecognizer) {
-      guard recognizer.state == .ended, isInteractive, bounds.width > 0 else { return }
-      onTap(fraction(for: recognizer))
-    }
-
-    override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-      guard isInteractive, bounds.width > 0 else { return false }
-      if gestureRecognizer === panRecognizer {
-        let velocity = panRecognizer.velocity(in: self)
-        return abs(velocity.x) > abs(velocity.y)
-      }
-      return true
-    }
-
-    func gestureRecognizer(
-      _ gestureRecognizer: UIGestureRecognizer,
-      shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer
-    ) -> Bool {
-      gestureRecognizer === panRecognizer
-        && otherGestureRecognizer is UIPanGestureRecognizer
-        && otherGestureRecognizer.view is UIScrollView
-    }
+    return otherGestureRecognizer is UIPanGestureRecognizer
+      && otherGestureRecognizer.view is UIScrollView
   }
 }

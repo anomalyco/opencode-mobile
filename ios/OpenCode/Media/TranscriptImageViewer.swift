@@ -1,89 +1,9 @@
 import AVFoundation
 import ComposableArchitecture
-import Photos
 import SwiftUI
 import UIKit
 
-nonisolated enum PhotoSaveClientError: Error, Equatable, Sendable {
-  case denied
-}
-
-nonisolated struct PhotoSaveClient: Sendable {
-  var saveImage: @Sendable (UIImage) async throws -> Void = { _ in }
-}
-
-nonisolated extension PhotoSaveClient: DependencyKey {
-  static let liveValue = Self(
-    saveImage: { image in
-      #if DEBUG
-      let args = ProcessInfo.processInfo.arguments
-      if let flagIndex = args.firstIndex(of: "-lab-photo-save"), flagIndex + 1 < args.count {
-        if args[flagIndex + 1] == "deny" { throw PhotoSaveClientError.denied }
-        return
-      }
-      #endif
-      let current = PHPhotoLibrary.authorizationStatus(for: .addOnly)
-      let status = current == .notDetermined ? await PHPhotoLibrary.requestAuthorization(for: .addOnly) : current
-      guard status == .authorized || status == .limited else {
-        throw PhotoSaveClientError.denied
-      }
-      try await PHPhotoLibrary.shared().performChanges {
-        PHAssetChangeRequest.creationRequestForAsset(from: image)
-      }
-    }
-  )
-
-  static let testValue = Self()
-}
-
-nonisolated extension DependencyValues {
-  var photoSave: PhotoSaveClient {
-    get { self[PhotoSaveClient.self] }
-    set { self[PhotoSaveClient.self] = newValue }
-  }
-}
-
-nonisolated struct ImageShareClient: Sendable {
-  var share: @MainActor @Sendable (UIImage, String) -> Void = { _, _ in }
-}
-
-nonisolated extension ImageShareClient: DependencyKey {
-  static let liveValue = Self(
-    share: { image, _ in
-      guard let window = ActiveScene.window(UIApplication.shared.connectedScenes
-        .compactMap({ $0 as? UIWindowScene })
-        .filter({ $0.activationState == .foregroundActive })
-        .flatMap(\.windows)
-        .first(where: \.isKeyWindow)),
-        var presenter = window.rootViewController
-      else { return }
-      while let presented = presenter.presentedViewController {
-        presenter = presented
-      }
-      guard !(presenter is UIActivityViewController) else { return }
-      let activity = UIActivityViewController(activityItems: [image], applicationActivities: nil)
-      activity.popoverPresentationController?.sourceView = presenter.view
-      activity.popoverPresentationController?.sourceRect = CGRect(
-        x: presenter.view.bounds.maxX - 48,
-        y: presenter.view.bounds.maxY - 48,
-        width: 1,
-        height: 1
-      )
-      presenter.present(activity, animated: true)
-    }
-  )
-
-  static let testValue = Self()
-}
-
-nonisolated extension DependencyValues {
-  var imageShare: ImageShareClient {
-    get { self[ImageShareClient.self] }
-    set { self[ImageShareClient.self] = newValue }
-  }
-}
-
-/// Images to show full screen, opened on `id`.
+/// Images, video and audio to show full screen, opened on `id`.
 struct TranscriptImagePreview: Identifiable {
   struct Page: Identifiable {
     let id: String
@@ -124,17 +44,41 @@ struct TranscriptImagePreview: Identifiable {
     /// decodes from off the main actor (empty for a `media:` hash).
     var original: Data? = nil
 
+    /// `image` is the row's copy of `file`: the pixels that were tapped. An
+    /// agent may have written over the file since, so only the version named by
+    /// `expectedEntityTag` replaces them.
+    var isRowSnapshot = false
+    var expectedEntityTag: String?
+    /// The person sent it: it stays listed even when the file is gone.
+    var isUserSent = false
+    /// The transcript's own player, lent for as long as this page shows it.
+    var isBorrowedPlayback = false
+    /// `image` is the original, at most `ImageDownsampling.viewerMaxPixels`.
+    var showsOriginal = false
+    /// What the original was decoded from, for Save to Photos. Let go with it.
+    var originalData: Data?
+
     /// Keep immutable inline bytes after a successful decode; a distant page
     /// can then drop its UIImage without losing the original.
-    private let reloadBytes: Data?
+    let reloadBytes: Data?
 
+    /// Lets go of pixels that can be had again. A failed original is no
+    /// replacement for the thumbnail we can still display, and neither is a
+    /// file for a snapshot of it whose version isn't known.
     fileprivate mutating func evictImage(server: OpenCodeServer?) {
-      // A file path is not the snapshot the bento showed. Nor is a failed
-      // original a replacement for the thumbnail we can still display.
-      guard image != nil, file == nil, !isVideo, !isUnavailable, !originalFailed,
-            original == nil, reloadBytes != nil || (mediaHash != nil && server != nil) || imageSource != nil else { return }
+      guard image != nil, !isVideo, !isUnavailable, !originalFailed, original == nil else { return }
+      if file != nil {
+        guard server != nil, !isRowSnapshot || expectedEntityTag != nil || imageSource != nil else { return }
+        // Back here it opens like any file: from its copy on disk, then checked.
+        phase = .opening
+        isRowSnapshot = false
+      } else {
+        guard reloadBytes != nil || (mediaHash != nil && server != nil) || imageSource != nil else { return }
+        original = reloadBytes
+      }
       image = nil
-      original = reloadBytes
+      originalData = nil
+      showsOriginal = false
     }
 
     init(file: AgentFileReference, directory: String?) {
@@ -150,6 +94,15 @@ struct TranscriptImagePreview: Identifiable {
 
     var isReady: Bool { if case .ready = phase { true } else { false } }
     var kind: AgentFileReference.Kind { isVideo ? .video : file?.reference.kind ?? .image }
+
+    /// Opened from its path, rather than from a picture of it in the transcript.
+    var isFilePage: Bool { file != nil && !isRowSnapshot }
+
+    /// What Copy Path copies; a video sent as bytes has no path.
+    var copyablePath: String? {
+      guard let file, file.reference.movieBlob == nil else { return nil }
+      return file.target?.absolutePath ?? file.reference.path
+    }
 
     init(
       id: String,
@@ -179,6 +132,12 @@ struct TranscriptImagePreview: Identifiable {
   let id: String
   var pages: [Page]
   var server: OpenCodeServer? = nil
+  private let positions = PagePositions()
+
+  /// Where `id`'s page is: one lookup, however many pages there are.
+  func index(of id: String) -> Int? { positions.index(of: id, in: pages) }
+
+  func page(_ id: String) -> Page? { index(of: id).map { pages[$0] } }
 
   init(file: AgentFileReference, server: OpenCodeServer, directory: String?) {
     self.init(id: file.zoomSourceID, pages: [Page(file: file, directory: directory)], server: server)
@@ -231,70 +190,31 @@ struct TranscriptImagePreview: Identifiable {
   }
 }
 
-nonisolated extension TranscriptImagePreview.Page: Equatable {
-  static func == (lhs: Self, rhs: Self) -> Bool {
-    lhs.id == rhs.id
-      && lhs.label == rhs.label
-      && lhs.file == rhs.file && lhs.phase == rhs.phase && lhs.showsSource == rhs.showsSource
-      && lhs.detail == rhs.detail
-      && lhs.mediaHash == rhs.mediaHash
-      && lhs.name == rhs.name
-      && lhs.isUnavailable == rhs.isUnavailable
-      && lhs.videoURL == rhs.videoURL && lhs.videoAssetID == rhs.videoAssetID && lhs.imageSource == rhs.imageSource
-      && lhs.isVideo == rhs.isVideo
-      && lhs.originalFailed == rhs.originalFailed
-      && lhs.loadFailed == rhs.loadFailed
-      && lhs.didFallbackFromStreaming == rhs.didFallbackFromStreaming
-      && (lhs.original == nil) == (rhs.original == nil)
-      // Identity, never pixels: encoding two images to compare them would
-      // block the main actor. A new image is new pixels for the page to show.
-      && (lhs.image === rhs.image || (lhs.image?.cgImage).map { $0 === rhs.image?.cgImage } == true)
-  }
-
-  /// A real file or attachment name to show at the top centre when controls
-  /// are visible, or `nil` when `label` is a generic accessibility placeholder.
-  var displayTitle: String? {
-    if let name = name?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
-      return name
-    }
-    let trimmed = label.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty else { return nil }
-    let lower = trimmed.lowercased()
-    let placeholders: Set<String> = [
-      "image",
-      "photo",
-      "attachment",
-      "attached image",
-      "tool image",
-      "agent image preview",
-      "diagram",
-    ]
-    if placeholders.contains(lower)
-      || lower.hasPrefix("tool image ")
-      || lower.hasPrefix("attached image ")
-      || lower.hasPrefix("image ")
-      || lower.hasPrefix("photo ")
-      || lower.hasPrefix("attachment ")
-      || lower.hasPrefix("diagram, ")
-    {
-      return nil
-    }
-    return trimmed
-  }
-}
-
-nonisolated extension TranscriptImagePreview: Equatable {
-  static func == (lhs: Self, rhs: Self) -> Bool {
-    lhs.id == rhs.id && lhs.pages == rhs.pages && lhs.server == rhs.server
-  }
-}
-
 @Reducer
 struct FullscreenViewerFeature {
+  /// Told when the page showing the transcript's own player lets it go, before
+  /// the page does: `stillSelected` when the viewer is closing on it, so the
+  /// card it came from can carry on.
+  typealias ReturnPlayback = @MainActor (_ pageID: String, _ stillSelected: Bool) -> Void
+
   nonisolated private enum CancelID: Hashable, Sendable {
     case pageLoad(String)
     case original(String)
     case file(String), export, frame
+    case save, saveFeedback, autoHide, scrub, missing
+  }
+
+  /// Controls leave this long after they were last used, while a video plays.
+  static let autoHideDelay: Duration = .seconds(3)
+  /// How long Save shows its checkmark.
+  static let savedFeedback: Duration = .milliseconds(1_600)
+  /// A page the filmstrip passes over quicker than this loads nothing.
+  static let scrubLoadDelay: Duration = .milliseconds(120)
+
+  struct SaveFailure: Equatable {
+    var isVideo: Bool
+    var error: MediaSaveError
+    var title: String { isVideo ? "Couldn’t save video" : "Couldn’t save photo" }
   }
 
   @ObservableState
@@ -309,8 +229,16 @@ struct FullscreenViewerFeature {
     var frameCaptureFailed = false
     var shareError: AgentFileError?
     var shareProgress: String?
+    var savePhase: MediaSavePhase = .idle
+    /// The page `savePhase` is about: a save goes on after its page is left.
+    var savingPageID: String?
+    var saveFailure: SaveFailure?
     var isShowingControls = false
-    var isSaving = false
+    /// A video is playing and nothing is holding the controls up.
+    var allowsAutoHide = false
+    var isScrubbingFilmstrip = false
+    /// The filmstrip stopped on a page that hasn't begun to load.
+    var awaitsScrubLoad = false
     var isDismissed = false
     /// Pages can be taken out (a composer's pending photos).
     var allowsRemove = false
@@ -326,24 +254,25 @@ struct FullscreenViewerFeature {
     init(preview: TranscriptImagePreview, isShowingControls: Bool = false, allowsRemove: Bool = false, allowsDrawing: Bool = false) {
       self.preview = preview
       self.selectedID = preview.id
-      let opening = preview.pages.first { $0.id == preview.id }
+      let opening = preview.page(preview.id)
       self.isShowingControls = isShowingControls || opening?.isVideo == true || (opening?.file != nil && opening?.image == nil)
       self.allowsRemove = allowsRemove
       self.allowsDrawing = allowsDrawing
       evictDistantImages()
     }
 
-    fileprivate mutating func evictDistantImages() {
-      guard let selected = preview.pages.firstIndex(where: { $0.id == selectedID }) else { return }
+    /// Keeps the pixels of the selected page and the `distance` either side.
+    fileprivate mutating func evictDistantImages(beyond distance: Int = 1) {
+      guard let selected = preview.index(of: selectedID) else { return }
       let server = preview.server
-      for index in preview.pages.indices where abs(index - selected) > 1 && preview.pages[index].image != nil {
+      for index in preview.pages.indices where abs(index - selected) > distance && preview.pages[index].image != nil {
         preview.pages[index].evictImage(server: server)
       }
     }
 
     fileprivate func activeImageIndex(_ id: String) -> Int? {
       guard id == selectedID, !isDiscarded, !isDismissed else { return nil }
-      return preview.pages.firstIndex { $0.id == id }
+      return preview.index(of: id)
     }
 
     func filePage(at depth: Int) -> TranscriptImagePreview.Page? {
@@ -351,13 +280,22 @@ struct FullscreenViewerFeature {
       return depth == documents.count ? selectedPage : nil
     }
 
+    var selectedIndex: Int? { preview.index(of: selectedID) }
+
     var selectedPage: TranscriptImagePreview.Page? {
-      get { preview.pages.first { $0.id == selectedID } ?? preview.pages.first }
+      get { preview.page(selectedID) ?? preview.pages.first }
       set {
-        guard let newValue else { return }
-        guard let index = preview.pages.firstIndex(where: { $0.id == selectedID }) else { return }
+        guard let newValue, let index = selectedIndex else { return }
         preview.pages[index] = newValue
       }
+    }
+
+    func savePhase(for id: String) -> MediaSavePhase { savingPageID == id ? savePhase : .idle }
+
+    fileprivate var canAutoHide: Bool {
+      allowsAutoHide && isShowingControls && !isScrubbingFilmstrip && !savePhase.isBusy && saveFailure == nil
+        && shareProgress == nil && shareURL == nil && shareError == nil && drawing == nil && !frameCaptureFailed
+        && selectedPage?.kind == .video
     }
   }
 
@@ -366,7 +304,12 @@ struct FullscreenViewerFeature {
     case pageSelected(String)
     case filmstripScrubBegan
     case filmstripScrubbed(String)
+    /// The filmstrip has rested on a page for `scrubLoadDelay`.
+    case filmstripRested
+    case filmstripScrubEnded
     case filmstripTapped(String)
+    case filmstripTileUnavailable(String)
+    case pageConfirmedMissing(String)
     case openFile(AgentFileReference)
     case popToDepth(Int)
     case loadFile(confirmed: Bool)
@@ -380,13 +323,28 @@ struct FullscreenViewerFeature {
     case mediaLoaded(pageID: String, MediaReferenceLoadResult)
     case mediaDecoded(pageID: String, UIImage?)
     case originalDecoded(pageID: String, UIImage?)
+    /// The full image behind a page's thumbnail; nil keeps the thumbnail.
+    case originalLoaded(pageID: String, MediaPageOriginal?)
     case imageTapped
+    /// The selected video's controls were used or its playback changed.
+    case playbackActivity(allowsAutoHide: Bool)
+    case autoHideElapsed
     case closeTapped
+    /// The selected video goes on in picture in picture after the viewer.
+    case continuedInPictureInPicture
     case saveTapped
-    case saveFinished(Bool)
+    case saveProgressed(MediaSavePhase)
+    /// Photos has it, or nil when it can't take the format.
+    case saveFinished(MediaSaveError?)
+    case saveNeedsSharing(URL, SharedMovie?)
+    case saveFeedbackEnded
+    case saveFailureDismissed
+    case openSettingsTapped
     case shareTapped
+    case copyImageTapped, copyPathTapped
     case removeTapped
     case drawTapped
+    case memoryWarning
     case drawing(PresentationAction<ImageDrawingFeature.Action>)
     case delegate(Delegate)
 
@@ -397,19 +355,25 @@ struct FullscreenViewerFeature {
   }
 
   @Dependency(\.photoLibrary) private var photos
-  @Dependency(\.photoSave) private var photoSave
-  @Dependency(\.imageShare) private var imageShare
+  @Dependency(\.mediaExport) private var mediaExport
+  @Dependency(\.mediaAvailability) private var availability
   @Dependency(\.mediaReferenceClient) private var mediaReferences
   @Dependency(\.transcriptImageCache) private var imageCache
+  @Dependency(\.continuousClock) private var clock
   @Dependency(\.haptics) private var haptics
 
   private let sessionMedia: SessionVisualMedia?
   private let addDrawing: ImageDrawingFeature.Add
+  private let onReturnBorrowedPlayback: ReturnPlayback?
 
   /// `addDrawing` is the opener's prompt, for a viewer that `allowsDrawing`.
-  init(addDrawing: ImageDrawingFeature.Add? = nil, sessionMedia: SessionVisualMedia? = nil) {
+  init(
+    addDrawing: ImageDrawingFeature.Add? = nil, sessionMedia: SessionVisualMedia? = nil,
+    onReturnBorrowedPlayback: ReturnPlayback? = nil
+  ) {
     self.sessionMedia = sessionMedia
     self.addDrawing = addDrawing ?? { _ in false }
+    self.onReturnBorrowedPlayback = onReturnBorrowedPlayback
   }
 
   var body: some Reducer<State, Action> {
@@ -461,25 +425,29 @@ struct FullscreenViewerFeature {
             state.shareProgress = nil
           default: break
           }
-        } else {
-          // Keep a cached Preview visible if the reader switched to it before revalidation.
-          if case .preparingPreview = phase, case .ready(.markdown, _) = page.phase, !page.showsSource { return .none }
-          if page.file?.reference.movieBlob != nil, phase == .failed(.notFound) { state.selectedPage?.isUnavailable = true }
-          if case .failed = phase { state.isShowingControls = true }
-          state.selectedPage?.phase = phase
-          if case let .ready(.image(image), _) = phase { state.selectedPage?.image = image }
+          return .none
         }
-        return .none
+        // Keep a cached Preview visible if the reader switched to it before revalidation.
+        if case .preparingPreview = phase, case .ready(.markdown, _) = page.phase, !page.showsSource { return .none }
+        if page.file?.reference.movieBlob != nil, phase == .failed(.notFound) { state.selectedPage?.isUnavailable = true }
+        if case .failed = phase { state.isShowingControls = true }
+        state.selectedPage?.phase = phase
+        if case let .ready(.image(image), _) = phase {
+          state.selectedPage?.image = image
+          state.selectedPage?.showsOriginal = true
+        }
+        return phase == .failed(.notFound) ? confirmMissing(page, server: state.preview.server) : .none
 
       case let .streamFailed(id, error):
         guard let page = state.selectedPage, page.id == id, !state.isDiscarded else { return .none }
+        returnBorrowedPlayback(in: &state, stillSelected: false)
         if error != .notFound, error != .unauthorized, !page.didFallbackFromStreaming, page.file != nil {
           state.selectedPage?.didFallbackFromStreaming = true
           return loadFile(state: &state, allowStreaming: false)
         }
         state.selectedPage?.phase = .failed(error)
         state.isShowingControls = true
-        return .none
+        return error == .notFound ? confirmMissing(page, server: state.preview.server) : .none
 
       case .toggleSource:
         guard case .ready(.markdown, _) = state.selectedPage?.phase else { return .none }
@@ -493,16 +461,27 @@ struct FullscreenViewerFeature {
         state.sharedMovie = nil
         state.shareURL = nil
         state.shareError = nil
-        return .none
+        return autoHide(state)
       case .disappeared:
         // A cover can also make the viewer disappear. It must keep the
         // original alive until the editor returns.
         guard state.drawing == nil, let id = state.selectedPage?.id else { return .none }
+        imageCache.setViewerActive(false)
+        returnBorrowedPlayback(in: &state, stillSelected: true)
         if case .ready(.player, _) = state.selectedPage?.phase { state.selectedPage?.phase = .opening }
         if case .preparingPreview = state.selectedPage?.phase { state.selectedPage?.phase = .opening }
-        return cancelPage(id)
+        state.allowsAutoHide = false
+        state.savePhase = .idle
+        state.savingPageID = nil
+        return .merge(
+          cancelPage(id),
+          .cancel(id: CancelID.save),
+          .cancel(id: CancelID.saveFeedback),
+          .cancel(id: CancelID.missing)
+        )
 
       case .task:
+        imageCache.setViewerActive(true)
         return loadSelected(in: &state)
 
       case let .pageSelected(id):
@@ -510,10 +489,49 @@ struct FullscreenViewerFeature {
 
       case .filmstripScrubBegan:
         haptics.prepare(.selection)
+        state.isScrubbingFilmstrip = true
+        return .cancel(id: CancelID.autoHide)
+
+      case let .filmstripScrubbed(id):
+        return selectPage(id, playsSelectionHaptic: true, waits: state.isScrubbingFilmstrip, in: &state)
+
+      case let .filmstripTapped(id):
+        return selectPage(id, playsSelectionHaptic: true, in: &state)
+
+      case let .filmstripTileUnavailable(id):
+        guard !availability.isPassthrough, !state.isScrubbingFilmstrip, !state.isDiscarded,
+              id != state.selectedID, let page = state.preview.page(id), !page.isUserSent,
+              let server = state.preview.server, let file = page.file, file.reference.movieBlob == nil
+        else { return .none }
+        return .run { [availability] send in
+          let resolved = await availability.resolve(
+            file.reference, server: server, directory: file.directory, fallbackPaths: file.fallbackPaths
+          )
+          guard !Task.isCancelled, resolved.isMissing else { return }
+          await send(.pageConfirmedMissing(id))
+        }
+        .cancellable(id: CancelID.missing)
+
+      case let .pageConfirmedMissing(id):
+        guard !state.isScrubbingFilmstrip, !state.isDiscarded, id != state.selectedID,
+              state.preview.pages.count > 1,
+              let index = state.preview.pages.firstIndex(where: { $0.id == id }),
+              !state.preview.pages[index].isUserSent
+        else { return .none }
+        var pages = state.preview.pages
+        pages.remove(at: index)
+        state.preview = TranscriptImagePreview(id: state.preview.id, pages: pages, server: state.preview.server)
         return .none
 
-      case let .filmstripScrubbed(id), let .filmstripTapped(id):
-        return selectPage(id, playsSelectionHaptic: true, in: &state)
+      case .filmstripRested:
+        // A video would start playing under a finger still looking for its page.
+        guard state.awaitsScrubLoad, state.selectedPage?.kind.isTimeBased != true else { return .none }
+        return loadSelected(in: &state)
+
+      case .filmstripScrubEnded:
+        state.isScrubbingFilmstrip = false
+        guard state.awaitsScrubLoad else { return autoHide(state) }
+        return .merge(.cancel(id: CancelID.scrub), loadSelected(in: &state))
 
       case let .retryPageTapped(id):
         guard state.selectedID == id else { return .none }
@@ -532,7 +550,7 @@ struct FullscreenViewerFeature {
             return .none
           }
           return .run { [imageCache] send in
-            let image = await Self.decodeMedia(id: pageID, data: data, mediaHash: hash, cache: imageCache)
+            let image = await MediaOriginals.blob(id: pageID, data: data, mediaHash: hash, cache: imageCache)
             try Task.checkCancellation()
             await send(.mediaDecoded(pageID: pageID, image))
           }
@@ -558,7 +576,7 @@ struct FullscreenViewerFeature {
 
       case let .originalDecoded(pageID, image):
         guard let index = state.activeImageIndex(pageID) else { return .none }
-        // Same point size as the thumbnail it replaces, so nothing moves.
+        // The thumbnail's shape, so nothing moves.
         if let image {
           state.preview.pages[index].image = image
           state.preview.pages[index].originalFailed = false
@@ -569,36 +587,48 @@ struct FullscreenViewerFeature {
         if image != nil || state.preview.pages[index].image != nil { state.preview.pages[index].original = nil }
         return .none
 
+      case let .originalLoaded(pageID, original):
+        guard let index = state.activeImageIndex(pageID) else { return .none }
+        if let original {
+          state.preview.pages[index].image = original.image
+          state.preview.pages[index].originalData = original.data
+          state.preview.pages[index].showsOriginal = true
+          state.preview.pages[index].loadFailed = false
+        } else if state.preview.pages[index].image == nil {
+          state.preview.pages[index].loadFailed = true
+        }
+        return .none
+
       case .imageTapped:
         state.isShowingControls.toggle()
+        return autoHide(state)
+
+      case let .playbackActivity(allowsAutoHide):
+        if state.allowsAutoHide != allowsAutoHide { state.allowsAutoHide = allowsAutoHide }
+        return autoHide(state)
+
+      case .autoHideElapsed:
+        guard state.canAutoHide else { return .none }
+        state.isShowingControls = false
         return .none
 
       case .closeTapped:
         state.isDismissed = true
         return .none
 
-      case .saveTapped:
-        guard !state.isSaving, let page = state.selectedPage, !page.isVideo, let shown = page.image else { return .none }
-        state.isSaving = true
-        let server = state.preview.server
-        return .run { [photoSave] send in
-          do {
-            try await photoSave.saveImage(await Self.exported(page, shown: shown, server: server))
-            await send(.saveFinished(true))
-          } catch {
-            let nsError = error as NSError
-            AppLog.app.error("Photo save failed: \(nsError.domain) code=\(nsError.code)")
-            await send(.saveFinished(false))
-          }
-        }
-
-      case let .saveFinished(saved):
-        state.isSaving = false
-        haptics.play(saved ? .success : .error)
+      case .continuedInPictureInPicture:
+        // Whoever keeps it floating gives a borrowed player back when it ends:
+        // the card it came from would pause it now.
+        state.selectedPage?.isBorrowedPlayback = false
         return .none
 
+      case .saveTapped, .saveProgressed, .saveFinished, .saveNeedsSharing, .saveFeedbackEnded, .saveFailureDismissed,
+           .openSettingsTapped, .copyImageTapped, .copyPathTapped:
+        return export(&state, action)
+
       case .shareTapped:
-        if let page = state.selectedPage, page.file != nil || page.isVideo {
+        guard let page = state.selectedPage else { return .none }
+        if page.isFilePage || page.isVideo {
           guard state.shareProgress == nil else { return .none }
           if case let .ready(_, url?) = page.phase {
             state.shareURL = url
@@ -616,10 +646,12 @@ struct FullscreenViewerFeature {
           guard page.file != nil, page.isReady || page.image != nil else { return .none }
           return loadFile(state: &state, export: true)
         }
-        guard let page = state.selectedPage, !page.isVideo, let shown = page.image else { return .none }
-        let server = state.preview.server
-        return .run { [imageShare] _ in
-          await imageShare.share(await Self.exported(page, shown: shown, server: server), page.label)
+        guard let shown = page.image else { return .none }
+        return .run { [mediaExport, server = state.preview.server] _ in
+          let image = if let data = page.original {
+            await MediaOriginals.image(data, mediaHash: page.mediaHash, server: server) ?? shown
+          } else { shown }
+          await mediaExport.shareImage(image, page.label)
         }
 
       case let .movieExported(id, movie):
@@ -631,9 +663,7 @@ struct FullscreenViewerFeature {
         return .none
 
       case .removeTapped:
-        guard state.allowsRemove, !state.isDiscarded,
-              let index = state.preview.pages.firstIndex(where: { $0.id == state.selectedID })
-        else { return .none }
+        guard state.allowsRemove, !state.isDiscarded, let index = state.selectedIndex else { return .none }
         let leaving = leavePage(in: &state)
         var pages = state.preview.pages
         let removed = pages.remove(at: index)
@@ -681,6 +711,10 @@ struct FullscreenViewerFeature {
         state.frameCaptureFailed = false
         return .none
 
+      case .memoryWarning:
+        state.evictDistantImages(beyond: 0)
+        return .none
+
       case .drawing(.presented(.delegate(.added))):
         state.closesAfterDrawing = true
         return .none
@@ -694,23 +728,43 @@ struct FullscreenViewerFeature {
     }
   }
 
-  private func selectPage(_ id: String, playsSelectionHaptic: Bool, in state: inout State) -> Effect<Action> {
-    guard id != state.selectedID, state.preview.pages.contains(where: { $0.id == id }) else { return .none }
+  // MARK: Pages
+
+  /// `waits` while the filmstrip is still moving: the page shows its
+  /// thumbnail, and loads once the strip rests or is let go.
+  private func selectPage(_ id: String, playsSelectionHaptic: Bool, waits: Bool = false, in state: inout State) -> Effect<Action> {
+    guard id != state.selectedID, state.preview.index(of: id) != nil else { return .none }
     if playsSelectionHaptic { haptics.play(.selection) }
     let leaving = leavePage(in: &state)
     state.selectedID = id
     state.evictDistantImages()
-    if state.selectedPage?.isVideo == true { state.isShowingControls = true }
-    return .merge(leaving, loadSelected(in: &state))
+    if state.selectedPage?.kind.isTimeBased == true { state.isShowingControls = true }
+    guard waits, let page = state.selectedPage, needsLoading(page) else { return .merge(leaving, loadSelected(in: &state)) }
+    state.awaitsScrubLoad = true
+    return .merge(leaving, .run { [clock] send in
+      try await clock.sleep(for: Self.scrubLoadDelay)
+      await send(.filmstripRested)
+    }
+    .cancellable(id: CancelID.scrub, cancelInFlight: true))
   }
 
   private func leavePage(in state: inout State) -> Effect<Action> {
     let id = state.selectedID
+    returnBorrowedPlayback(in: &state, stillSelected: false)
     if state.selectedPage?.playback != nil || state.selectedPage?.isReady == false {
       state.selectedPage?.phase = .opening
     }
     state.shareProgress = nil
+    state.allowsAutoHide = false
+    state.awaitsScrubLoad = false
     return cancelPage(id)
+  }
+
+  /// Before the page's phase changes: that's what holds the player.
+  private func returnBorrowedPlayback(in state: inout State, stillSelected: Bool) {
+    guard let page = state.selectedPage, page.isBorrowedPlayback else { return }
+    onReturnBorrowedPlayback?(page.id, stillSelected)
+    state.selectedPage?.isBorrowedPlayback = false
   }
 
   private func cancelPage(_ id: String) -> Effect<Action> {
@@ -719,12 +773,29 @@ struct FullscreenViewerFeature {
       .cancel(id: CancelID.export),
       .cancel(id: CancelID.frame),
       .cancel(id: CancelID.original(id)),
-      .cancel(id: CancelID.pageLoad(id))
+      .cancel(id: CancelID.pageLoad(id)),
+      .cancel(id: CancelID.autoHide),
+      .cancel(id: CancelID.scrub)
     )
   }
 
+  /// Whether `loadSelected` has anything to do for `page`.
+  private func needsLoading(_ page: TranscriptImagePreview.Page) -> Bool {
+    if page.isUnavailable || page.loadFailed { return false }
+    if page.kind.isTimeBased { return page.playback == nil }
+    return page.image == nil || page.original != nil || canUpgrade(page)
+  }
+
+  /// `image` is a thumbnail or preview whose original can be read.
+  private func canUpgrade(_ page: TranscriptImagePreview.Page) -> Bool {
+    guard !page.showsOriginal else { return false }
+    return page.imageSource?.hasOriginal == true || page.isRowSnapshot && page.expectedEntityTag != nil
+  }
+
   private func loadSelected(in state: inout State) -> Effect<Action> {
+    state.awaitsScrubLoad = false
     guard let page = state.selectedPage, !page.isUnavailable else { return .none }
+    // A page that arrives with its player keeps it: nothing is asked again.
     if page.file != nil, page.image == nil || page.isVideo {
       return page.phase == .opening ? loadFile(state: &state) : .none
     }
@@ -742,11 +813,23 @@ struct FullscreenViewerFeature {
         await send(.fileUpdated(page.id, .ready(.player(FilePlayback(player: AVPlayer(playerItem: item))), localURL: url), export: false))
       }.cancellable(id: CancelID.file(page.id), cancelInFlight: true)
     }
-    if let source = page.imageSource, page.image == nil, !page.loadFailed {
-      return .run { [server = state.preview.server] send in
-        let image = await source.load(server: server)
+    if let file = page.file, page.imageSource == nil {
+      guard canUpgrade(page), let tag = page.expectedEntityTag, let server = state.preview.server else { return .none }
+      return .run { send in
+        guard let original = await MediaOriginals.file(file, entityTag: tag, server: server) else { return }
         try Task.checkCancellation()
-        await send(.originalDecoded(pageID: page.id, image))
+        await send(.originalLoaded(pageID: page.id, original))
+      }.cancellable(id: CancelID.original(page.id), cancelInFlight: true)
+    }
+    if let source = page.imageSource, !page.loadFailed, page.image == nil || canUpgrade(page) {
+      return .run { [server = state.preview.server] send in
+        var original = await source.loadOriginal(server: server)
+        try Task.checkCancellation()
+        if original == nil, page.image == nil {
+          original = await source.load(server: server).map { MediaPageOriginal(image: $0) }
+          try Task.checkCancellation()
+        }
+        await send(.originalLoaded(pageID: page.id, original))
       }.cancellable(id: CancelID.original(page.id), cancelInFlight: true)
     }
     if page.original != nil { return page.loadFailed ? .none : decodeOriginal(id: page.id, in: state) }
@@ -769,46 +852,46 @@ struct FullscreenViewerFeature {
     .cancellable(id: export ? CancelID.export : CancelID.file(page.id), cancelInFlight: true)
   }
 
+  /// The viewer's own reads take any 404 at its word; hiding a file in the
+  /// transcript takes the server's. Asks it, and says so only then.
+  private func confirmMissing(_ page: TranscriptImagePreview.Page, server: OpenCodeServer?) -> Effect<Action> {
+    guard !page.isUserSent, !availability.isPassthrough, let server,
+          let file = page.file, file.reference.movieBlob == nil, let target = file.target
+    else { return .none }
+    return .run { [availability] _ in
+      let answer = await MediaChecker.liveRead(.init(reference: file.reference, target: target, server: server, existenceOnly: true))
+      try Task.checkCancellation()
+      guard answer == .missing else { return }
+      await availability.markMissing(serverID: server.persistenceID, absolutePath: target.absolutePath)
+    }
+    .cancellable(id: CancelID.missing, cancelInFlight: true)
+  }
+
   /// A page opened on its row's thumbnail takes its original once decoded.
   private func decodeOriginal(id: String, in state: State) -> Effect<Action> {
-    guard let page = state.preview.pages.first(where: { $0.id == id }), let data = page.original else { return .none }
+    guard let page = state.preview.page(id), let data = page.original else { return .none }
     let server = state.preview.server
     return .run { send in
-      let image = await MediaReferenceResolver.original(data: data, mediaHash: page.mediaHash, server: server)
+      let image = await MediaOriginals.image(data, mediaHash: page.mediaHash, server: server)
       try Task.checkCancellation()
       await send(.originalDecoded(pageID: id, image))
     }
     .cancellable(id: CancelID.original(id), cancelInFlight: true)
   }
 
-  /// Save and Share take the original, even before the page shows it.
-  private static func exported(_ page: TranscriptImagePreview.Page, shown: UIImage, server: OpenCodeServer?) async -> UIImage {
-    guard let data = page.original else { return shown }
-    return await MediaReferenceResolver.original(data: data, mediaHash: page.mediaHash, server: server) ?? shown
-  }
-
   private func loadPageIfNeeded(id: String, in state: inout State) -> Effect<Action> {
-    guard let index = state.preview.pages.firstIndex(where: { $0.id == id }) else { return .none }
-    let page = state.preview.pages[index]
-    guard page.image == nil, !page.isUnavailable, !page.loadFailed, let hash = page.mediaHash else {
-      return .none
-    }
-    state.preview.pages[index].loadFailed = false
+    guard let page = state.preview.page(id), let index = state.preview.index(of: id),
+          page.image == nil, !page.isUnavailable, !page.loadFailed, let hash = page.mediaHash
+    else { return .none }
     guard let server = state.preview.server else {
       if let image = imageCache.image(forKey: CachedImage.cacheKey(id: id, mediaHash: hash)) {
         state.preview.pages[index].image = image
         return .none
       }
       return .run { [mediaReferences, imageCache] send in
-        let (found, image) = await Self.loadCachedMedia(
-          id: id, mediaHash: hash, mediaReferences: mediaReferences, cache: imageCache
-        )
+        let (found, image) = await MediaOriginals.cachedBlob(id: id, mediaHash: hash, references: mediaReferences, cache: imageCache)
         try Task.checkCancellation()
-        if found {
-          await send(.mediaDecoded(pageID: id, image))
-        } else {
-          await send(.mediaLoaded(pageID: id, .unavailable))
-        }
+        await send(found ? .mediaDecoded(pageID: id, image) : .mediaLoaded(pageID: id, .unavailable))
       }
       .cancellable(id: CancelID.pageLoad(id), cancelInFlight: true)
     }
@@ -820,330 +903,123 @@ struct FullscreenViewerFeature {
     .cancellable(id: CancelID.pageLoad(id), cancelInFlight: true)
   }
 
-  @concurrent
-  private static func loadCachedMedia(
-    id: String,
-    mediaHash: String,
-    mediaReferences: MediaReferenceClient,
-    cache: DecodedImageCache
-  ) async -> (found: Bool, image: UIImage?) {
-    guard !Task.isCancelled, let data = mediaReferences.cachedData(mediaHash) else { return (false, nil) }
-    return (true, await decodeMedia(id: id, data: data, mediaHash: mediaHash, cache: cache))
+  // MARK: Controls
+
+  /// Starts the wait again, or stops it while something holds the controls up.
+  private func autoHide(_ state: State) -> Effect<Action> {
+    guard state.canAutoHide else { return .cancel(id: CancelID.autoHide) }
+    return .run { [clock] send in
+      try await clock.sleep(for: Self.autoHideDelay)
+      await send(.autoHideElapsed)
+    }
+    .cancellable(id: CancelID.autoHide, cancelInFlight: true)
   }
 
-  @concurrent
-  private static func decodeMedia(
-    id: String,
-    data: Data,
-    mediaHash: String?,
-    cache: DecodedImageCache
-  ) async -> UIImage? {
-    let key = CachedImage.cacheKey(id: id, mediaHash: mediaHash)
-    if let hit = cache.image(forKey: key) { return hit }
-    guard !Task.isCancelled, !data.isEmpty, let image = UIImage(data: data) else { return nil }
-    let prepared = image.preparingForDisplay() ?? image
-    cache.insert(prepared, forKey: key)
-    return prepared
-  }
-}
+  // MARK: Saving and copying
 
-/// Transcript images, full screen: swipe between them, pinch or double-tap
-/// to zoom, single-tap to toggle controls, drag down to put them back.
-struct FullscreenViewer: View {
-  let viewer: MediaViewerState
-  @Bindable private var store: StoreOf<FullscreenViewerFeature>
-  @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @Shared(.experimental(.mediaCarousel)) private var mediaCarouselExperiment
-
-  private var showsFilmstrip: Bool {
-    controlsVisible
-      && ExperimentalFeature.mediaCarousel.isActive(mediaCarouselExperiment)
-      && store.preview.pages.count >= 2
-  }
-
-  init(store: StoreOf<FullscreenViewerFeature>, viewer: MediaViewerState) {
-    self.viewer = viewer
-    self.store = store
-    viewer.statusBarHidden = !(store.isShowingControls || UIAccessibility.isVoiceOverRunning)
-    let source = store.documents.first ?? store.selectedPage
-    viewer.show(sourceID: source?.id, image: source?.image)
-  }
-
-  static func controlsAreVisible(isShowingControls: Bool, voiceOver: Bool, chromeHidden: Bool) -> Bool {
-    (isShowingControls || voiceOver) && !chromeHidden
-  }
-
-  private var controlsVisible: Bool {
-    Self.controlsAreVisible(isShowingControls: store.isShowingControls, voiceOver: voiceOver, chromeHidden: viewer.chromeHidden)
-  }
-
-  var body: some View {
-    Group {
-      if !store.allowsRemove, !store.documents.isEmpty || store.preview.pages.count == 1,
-         let root = store.state.filePage(at: 0), root.file?.reference.zoomSourceID == root.id {
-        NavigationStack(path: Binding(
-          get: { Array(store.documents.indices) },
-          set: { store.send(.popToDepth($0.count)) }
-        )) {
-          filePage(root, isRoot: true)
-            .navigationDestination(for: Int.self) { index in
-              if let page = store.state.filePage(at: index + 1) {
-                filePage(page, isRoot: false, pagesVisuals: index + 1 == store.documents.count && store.preview.pages.count > 1)
-              }
-            }
-        }
-        .accessibilityIdentifier("agent-file-viewer")
-      } else {
-        gallery
+  private func export(_ state: inout State, _ action: Action) -> Effect<Action> {
+    switch action {
+    case .saveTapped:
+      guard !state.savePhase.isBusy, !state.isDiscarded, let page = state.selectedPage, !page.isUnavailable else { return .none }
+      let server = state.preview.server
+      if page.isVideo {
+        guard page.canShareMovie else { return .none }
+        state.savePhase = MediaOriginals.localMovie(page) == nil ? .downloading(nil) : .saving
+        state.savingPageID = page.id
+        return .merge(.cancel(id: CancelID.autoHide), .cancel(id: CancelID.saveFeedback), saveVideo(page, server: server))
       }
-    }
-    .task { await store.send(.task).finish() }
-    .onDisappear { store.send(.disappeared) }
-    .background(ActivitySharePresenter(file: store.shareURL) { store.send(.shareDismissed) })
-    .alert("Couldn’t Share File", isPresented: Binding(
-      get: { store.shareError != nil }, set: { if !$0 { store.send(.shareDismissed) } }
-    )) { Button("OK", role: .cancel) {} } message: { Text(store.shareError?.detail ?? "") }
-    .alert("Couldn’t capture frame", isPresented: Binding(
-      get: { store.frameCaptureFailed }, set: { if !$0 { store.send(.frameCaptureErrorDismissed) } }
-    )) { Button("OK", role: .cancel) {} }
-    // The image flies home from the viewer, never from under the editor.
-    .fullScreenCover(item: $store.scope(\.drawing, action: \.drawing), onDismiss: {
-      if store.closesAfterDrawing { viewer.dismiss() }
-    }) { drawing in
-      ImageDrawingEditor(store: drawing)
-    }
-    .onChange(of: store.selectedID) { _, id in
-      if let root = store.documents.first { viewer.show(sourceID: root.id, image: root.image) }
-      else { viewer.show(sourceID: id, image: store.selectedPage?.image) }
-    }
-    .onChange(of: store.selectedPage?.image.map(ObjectIdentifier.init)) { _, _ in
-      if store.documents.isEmpty { viewer.show(sourceID: store.selectedID, image: store.selectedPage?.image) }
-    }
-    .onChange(of: store.isShowingControls || voiceOver, initial: true) { _, showing in
-      viewer.setStatusBarHidden(!showing)
-    }
-    .onChange(of: store.isDismissed) { _, dismissed in
-      if dismissed { viewer.dismiss() }
-    }
-    .onChange(of: store.isDiscarded) { _, discarded in
-      if discarded { viewer.discard() }
-    }
-  }
-
-  private typealias Page = TranscriptImagePreview.Page
-
-  private func filePage(_ page: Page, isRoot: Bool, pagesVisuals: Bool = false) -> some View {
-    let background: Color = page.kind.isMedia ? (isRoot ? .clear : .black) : ThemePalette.canvas
-    return Group {
-      if pagesVisuals {
-        pager(tracksFlight: false)
-          .overlay(alignment: .bottom) {
-            if ExperimentalFeature.mediaCarousel.isActive(mediaCarouselExperiment), store.preview.pages.count >= 2 {
-              Group {
-                if controlsVisible {
-                  filmstripScrubber
-                    .padding(.bottom, 16)
-                }
-              }
-              .animation(Motion.swap.animation(controlsVisible ? .enter : .exit, reduceMotion: reduceMotion), value: controlsVisible)
-            }
-          }
-      } else if page.isUnavailable {
-        MediaAttachmentUnavailableView(name: page.name)
-      } else if let image = page.image {
-        zoom(image, page: page, tracksFlight: isRoot)
-          .ignoresSafeArea()
-          .accessibilityIdentifier("agent-file-image")
-      } else if let file = page.file, let server = store.preview.server {
-        fileContent(page, file: file, server: server)
+      guard page.kind == .image, let shown = page.image else { return .none }
+      state.savePhase = .saving
+      state.savingPageID = page.id
+      return .merge(.cancel(id: CancelID.saveFeedback), .run { [mediaExport] send in
+        do {
+          try await MediaOriginals.savePhoto(page, shown: shown, server: server, to: mediaExport)
+          await send(.saveFinished(nil))
+        } catch { await send(.saveFinished((error as? MediaSaveError) ?? .failed)) }
       }
+      .cancellable(id: CancelID.save, cancelInFlight: true))
+
+    case let .saveProgressed(phase):
+      guard state.savePhase.isBusy else { return .none }
+      state.savePhase = phase
+      return .none
+
+    case .saveFinished(nil):
+      state.savePhase = .saved
+      haptics.play(.success)
+      return .merge(autoHide(state), .run { [clock] send in
+        try await clock.sleep(for: Self.savedFeedback)
+        await send(.saveFeedbackEnded)
+      }
+      .cancellable(id: CancelID.saveFeedback, cancelInFlight: true))
+
+    case let .saveFinished(error?):
+      let isVideo = state.savingPageID.flatMap(state.preview.page)?.isVideo == true
+      state.savePhase = .idle
+      state.savingPageID = nil
+      state.saveFailure = SaveFailure(isVideo: isVideo, error: error)
+      haptics.play(.error)
+      return .none
+
+    case let .saveNeedsSharing(url, movie):
+      state.savePhase = .idle
+      state.savingPageID = nil
+      state.sharedMovie = movie
+      state.shareURL = url
+      return .none
+
+    case .saveFeedbackEnded:
+      guard state.savePhase == .saved else { return .none }
+      state.savePhase = .idle
+      state.savingPageID = nil
+      return .none
+
+    case .saveFailureDismissed:
+      state.saveFailure = nil
+      return autoHide(state)
+
+    case .openSettingsTapped:
+      state.saveFailure = nil
+      mediaExport.openSettings()
+      return .none
+
+    case .copyImageTapped:
+      guard let image = state.selectedPage?.image, state.selectedPage?.isVideo == false else { return .none }
+      mediaExport.copyImage(image)
+      haptics.play(.tap)
+      return .none
+
+    case .copyPathTapped:
+      guard let path = state.selectedPage?.copyablePath else { return .none }
+      mediaExport.copyText(path)
+      haptics.play(.tap)
+      return .none
+
+    default:
+      return .none
     }
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(background)
-    .containerBackground(background, for: .navigation)
-    .transformEnvironment(\.colorScheme) { if page.kind.isMedia { $0 = .dark } }
-    .navigationBarTitleDisplayMode(.inline)
-    .toolbar {
-      ToolbarItem(placement: .principal) { title(page) }
-      if isRoot { ToolbarItem(placement: .cancellationAction) { close(isFile: true) } }
-      ToolbarItemGroup(placement: .primaryAction) { actions(page) }
-    }
-    .toolbar(controlsVisible ? .visible : .hidden, for: .navigationBar)
   }
 
-  private func fileContent(_ page: Page, file: ViewerFile, server: OpenCodeServer) -> some View {
-    FileContent(file: file, server: server, phase: page.phase, showsSource: page.showsSource, wrapsLines: store.wrapsLines,
-                retry: { store.send(.loadFile(confirmed: false)) }, confirm: { store.send(.loadFile(confirmed: true)) },
-                open: { store.send(.openFile($0)) }, onStreamFailed: { store.send(.streamFailed(page.id, $0)) },
-                onZoomChange: { if store.selectedPage?.id == page.id { viewer.isZoomed = $0 } })
-  }
-
-  private func pager(tracksFlight: Bool) -> some View {
-    TabView(selection: $store.selectedID.sending(\.pageSelected)) {
-      ForEach(store.preview.pages) { page in
-        // Tag a stable page, not the conditional child that changes from
-        // a loading indicator to the image during the swipe.
-        ZStack {
-          if !page.isUnavailable, let file = page.file, let server = store.preview.server, page.isVideo || page.image == nil {
-            fileContent(page, file: file, server: server)
-          } else if let playback = page.playback {
-            VideoPage(player: playback.player, onZoomChange: { if store.selectedID == page.id { viewer.isZoomed = $0 } })
-          } else if let image = page.image {
-            zoom(image, page: page, tracksFlight: tracksFlight)
-          } else {
-            Group {
-              if page.isUnavailable || page.loadFailed || page.phase == .failed(.unreadable) {
-                MediaAttachmentUnavailableView(name: page.name ?? page.displayTitle,
-                  onRetry: page.loadFailed ? { store.send(.retryPageTapped(page.id)) } : nil, isTransientFailure: page.loadFailed)
-              } else {
-                ProgressView().tint(.white)
-              }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .contentShape(.rect)
-            .onTapGesture { store.send(.imageTapped) }
+  /// Playback goes on: a streamed video is saved from a copy of its own.
+  private func saveVideo(_ page: TranscriptImagePreview.Page, server: OpenCodeServer?) -> Effect<Action> {
+    .run { [mediaExport] send in
+      do {
+        var movie: MediaOriginals.Movie?
+        for try await step in await MediaOriginals.movie(page, server: server) {
+          switch step {
+          case let .downloading(progress): await send(.saveProgressed(.downloading(progress)))
+          case let .ready(ready): movie = ready
           }
         }
-        .tag(page.id)
-      }
+        try Task.checkCancellation()
+        guard let movie else { throw MediaSaveError.failed }
+        await send(.saveProgressed(.saving))
+        switch try await mediaExport.saveVideo(movie.url) {
+        case .saved: await send(.saveFinished(nil))
+        case .incompatibleFormat: await send(.saveNeedsSharing(movie.url, movie.exported))
+        }
+      } catch { await send(.saveFinished((error as? MediaSaveError) ?? .failed)) }
     }
-    .tabViewStyle(.page(indexDisplayMode: .never))
-    .ignoresSafeArea()
-    .accessibilityIdentifier("image-gallery")
-  }
-
-  private var gallery: some View {
-    pager(tracksFlight: true)
-    .overlay(alignment: .topLeading) {
-      if controlsVisible {
-        close(isFile: store.selectedPage.map { !store.allowsRemove && $0.id == $0.file?.reference.zoomSourceID } ?? false)
-          .buttonStyle(.glass)
-          .buttonBorderShape(.circle)
-          .controlSize(.large)
-          .padding(.leading, 16)
-          .padding(.top, 8)
-      }
-    }
-    .overlay(alignment: .top) {
-      if controlsVisible, let page = store.selectedPage {
-        title(page).frame(minHeight: 44).padding(.horizontal, 76).padding(.top, 8).allowsHitTesting(false)
-      }
-    }
-    .overlay(alignment: .bottomTrailing) {
-      if controlsVisible, let page = store.selectedPage {
-        HStack(spacing: 4) { actions(page) }
-          .foregroundStyle(.white)
-          .buttonStyle(.plain)
-          .padding(.horizontal, 6)
-          .frame(height: 48)
-          .openCodeGlass(in: .capsule, interactive: true) // tap-target: ok individual 44 pt controls
-          .padding([.bottom, .trailing], 16)
-      }
-    }
-    .overlay(alignment: .bottomLeading) {
-      if controlsVisible, store.allowsRemove {
-        Button("Remove", systemImage: "trash", role: .destructive) { store.send(.removeTapped) }
-          .labelStyle(.iconOnly)
-          .foregroundStyle(.red)
-          .buttonStyle(.glass)
-          .buttonBorderShape(.circle)
-          .controlSize(.large)
-          .disabled(store.isDiscarded)
-          .accessibilityIdentifier("image-gallery-remove")
-          .padding([.bottom, .leading], 16)
-      }
-    }
-    .overlay(alignment: .bottom) {
-      if showsFilmstrip {
-        filmstripScrubber
-          .padding(.bottom, 76)
-      }
-    }
-    .animation(Motion.swap.animation(controlsVisible ? .enter : .exit, reduceMotion: reduceMotion), value: controlsVisible)
-    .environment(\.colorScheme, .dark)
-  }
-
-  private var filmstripScrubber: some View {
-    MediaFilmstripScrubber(
-      pages: store.preview.pages,
-      selectedID: store.selectedID,
-      server: store.preview.server,
-      onScrubBegan: { store.send(.filmstripScrubBegan) },
-      onScrubSelect: { store.send(.filmstripScrubbed($0)) },
-      onTapSelect: { store.send(.filmstripTapped($0)) }
-    )
-  }
-
-  private func zoom(_ image: UIImage, page: Page, tracksFlight: Bool) -> some View {
-    let selected = page.id == store.selectedPage?.id
-    return ZoomableImagePage(image: image, label: page.label, isSelected: selected,
-      isHidden: selected && tracksFlight && viewer.mediaHidden,
-      onSingleTap: { store.send(.imageTapped) },
-      onZoomChange: { if selected { viewer.isZoomed = $0 } },
-      onFrame: { if tracksFlight { viewer.mediaFrames[page.id] = $0 } })
-  }
-
-  private func title(_ page: Page) -> some View {
-    VStack(spacing: 1) {
-      if let title = page.displayTitle {
-        Text(title).font(page.file == nil ? .subheadline.weight(.medium) : .headline)
-          .truncationMode(.middle).accessibilityIdentifier("image-gallery-title")
-      }
-      if let detail = page.detail {
-        Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-          .accessibilityIdentifier("image-gallery-detail")
-      }
-    }
-    .lineLimit(1)
-    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-    .accessibilityElement(children: .contain)
-  }
-
-  private func close(isFile: Bool) -> some View {
-    Button { store.send(.closeTapped) } label: {
-      if isFile { Text("Done") } else { Label("Close", systemImage: "xmark").labelStyle(.iconOnly) }
-    }
-    .accessibilityIdentifier(isFile ? "agent-file-done" : "image-gallery-close")
-  }
-
-  @ViewBuilder private func actions(_ page: Page) -> some View {
-    let file = page.file != nil
-    if case .ready(.markdown, _) = page.phase {
-      Button(page.showsSource ? "Preview" : "Source") { store.send(.toggleSource) }
-        .accessibilityLabel(page.showsSource ? "Show Preview" : "Show Source")
-        .accessibilityValue(page.showsSource ? "Source" : "Preview")
-        .accessibilityIdentifier("agent-file-source-toggle")
-    }
-    if page.showsSource {
-      button(store.wrapsLines ? "Don’t Wrap Lines" : "Wrap Lines", store.wrapsLines ? "arrow.left.and.right.text.vertical" : "text.word.spacing", .toggleWrap)
-    }
-    if store.allowsDrawing, (page.kind == .image && (!file || page.image != nil)) || page.playback != nil && page.isVideo {
-      button("Draw on Image", "pencil.tip.crop.circle", .drawTapped)
-        .disabled(page.isVideo ? page.playback?.isItemReady != true : page.original != nil || page.originalFailed || page.image == nil)
-        .accessibilityIdentifier("image-gallery-draw")
-    }
-    if !page.isVideo && (!file || page.kind == .image && page.id != page.file?.reference.zoomSourceID) {
-      button("Save to Photos", "square.and.arrow.down", .saveTapped)
-        .disabled(store.isSaving || page.image == nil)
-        .accessibilityIdentifier("image-gallery-save")
-    }
-    if let progress = store.shareProgress {
-      ProgressView().accessibilityLabel("Downloading to share").accessibilityValue(progress)
-        .accessibilityIdentifier("agent-file-share-progress")
-    } else if !file || page.isReady || page.image != nil {
-      button("Share", "square.and.arrow.up", .shareTapped)
-        .disabled(page.isVideo ? !page.canShareMovie : !file && page.image == nil)
-        .accessibilityIdentifier(file ? "agent-file-share" : "image-gallery-share")
-    }
-  }
-
-  private func button(_ label: String, _ symbol: String, _ action: FullscreenViewerFeature.Action) -> some View {
-    Button { store.send(action) } label: {
-      Image(systemName: symbol).font(.body.weight(.medium)).openCodeTapTarget()
-    }
-    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-    .accessibilityLabel(label)
-    .accessibilityShowsLargeContentViewer { Label(label, systemImage: symbol) }
+    .cancellable(id: CancelID.save, cancelInFlight: true)
   }
 }

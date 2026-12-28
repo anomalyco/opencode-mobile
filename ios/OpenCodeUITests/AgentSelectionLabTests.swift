@@ -1,18 +1,12 @@
 import Foundation
 import XCTest
 
-/// Agent Selection (experimental, OC-511): the agent chip lists the lab's
+/// Agent Selection (OC-511): the agent chip lists the lab's
 /// primary agents (not its subagents or hidden ones), a pick goes to the
 /// server (`POST …/agent`) before the prompt, and Settings › Sessions offers
 /// a Default Agent. Paced for a demo recording.
 @MainActor
 final class AgentSelectionLabTests: SessionLabUITestCase {
-  override var launchEnvironment: [String: String] {
-    var environment = super.launchEnvironment
-    environment["OPENCODE_LAB_EXPERIMENTS"] = "agent-selection"
-    return environment
-  }
-
   private var title: XCUIElement { app.buttons["session-title"] }
   private var agentChip: XCUIElement { app.buttons["composer-agent"] }
   private var message: XCUIElement { answerField(named: "Message") }
@@ -37,7 +31,7 @@ final class AgentSelectionLabTests: SessionLabUITestCase {
     continueAfterFailure = false
     app.terminate()
     try await reset(mode: "markdown")
-    launch(arguments: interfaceStyleArguments("dark") + ["-tuning-enabled", "NO"])
+    launch(arguments: interfaceStyleArguments("dark") + ["-tuning-enabled", "NO", "-agent-selection", "<true/>"])
     XCTAssertTrue(button("Open sessions").waitForExistence(timeout: 20))
     if !(title.waitForExistence(timeout: 3) && title.label.hasPrefix("Session rendering lab")) {
       try await openDrawer()

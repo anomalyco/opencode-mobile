@@ -1,8 +1,7 @@
-import AVFoundation
 import CryptoKit
+import Dependencies
 import Foundation
 import Synchronization
-import UniformTypeIdentifiers
 
 nonisolated extension OpenCodeServer {
   func fileReadRequest(_ target: AgentFileReference.Target) -> URLRequest? {
@@ -53,6 +52,100 @@ nonisolated enum AgentFileError: Error, Equatable, Sendable {
     case 401, 403: .unauthorized
     default: .server(status)
     }
+  }
+
+  /// How much of an error's body is read to tell what it says.
+  static let maxErrorBodyBytes = 4 * 1024
+  private static let notFoundTags: Set<String> = ["FileNotFoundError", "BlobNotFoundError"]
+
+  /// Whether a 404 is this server saying the file isn't there. A 404 without
+  /// its error is somebody else's (a proxy, another device at this address
+  /// away from home) and says nothing about the file.
+  static func isAuthoritativeNotFound(status: Int, body: Data?) -> Bool {
+    struct Tagged: Decodable {
+      var _tag: String?
+      var name: String?
+    }
+    guard status == 404, let body, let error = try? JSONDecoder().decode(Tagged.self, from: body) else { return false }
+    return [error._tag, error.name].contains { $0.map(notFoundTags.contains) == true }
+  }
+}
+
+/// The way one media read takes to its server: whichever of the server's
+/// addresses answers now, not the one it was saved with. Made per attempt, and
+/// told how the attempt went. A request to anywhere else goes as it is.
+/// Reference type with immutable storage (and non-inlined async init) to avoid
+/// a Swift 6.4.2 Release (-O) IRGen crash (CallEmission::emitToExplosion) when
+/// exploding a large struct's async init under NonisolatedNonsendingByDefault.
+nonisolated final class MediaRoute: Sendable {
+  let request: URLRequest
+  private let server: OpenCodeServer?
+  private let target: OpenCodeServer?
+  private let link: ServerLinkClient
+  private let epoch: ServerLinkEpoch
+  private let sentAt: ContinuousClock.Instant
+
+  /// `link` is for callers that run outside a task's dependencies.
+  @inline(never)
+  init(_ request: URLRequest, server: OpenCodeServer?, link: ServerLinkClient? = nil) async {
+    @Dependency(\.serverLink) var current
+    let link = link ?? current
+    self.link = link
+    // Read before routing, so a change while the route is found counts.
+    epoch = link.epoch()
+    if let server, let url = request.url, server.matchesOrigin(of: url) {
+      let target = await link.route(server)
+      self.server = server
+      self.target = target
+      self.request = Self.request(request, to: target)
+    } else {
+      self.server = nil
+      target = nil
+      self.request = request
+    }
+    sentAt = .now
+  }
+
+  /// `request` at `server`'s address. A `+` in the query is written `%2B`:
+  /// left alone, the server reads it as a space and can't find the file.
+  static func request(_ request: URLRequest, to server: OpenCodeServer) -> URLRequest {
+    guard let url = request.url, var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+          let base = URLComponents(string: server.url.trimmingCharacters(in: .whitespacesAndNewlines))
+    else { return request }
+    components.scheme = base.scheme
+    components.encodedHost = base.encodedHost
+    components.port = base.port
+    if let query = components.percentEncodedQuery, query.contains("+") {
+      components.percentEncodedQuery = query.replacingOccurrences(of: "+", with: "%2B")
+    }
+    var request = request
+    request.url = components.url ?? url
+    server.authorize(&request)
+    return request
+  }
+
+  /// `work`, given up as soon as the connections it runs on are replaced.
+  func run<T: Sendable>(_ work: @escaping @Sendable () async throws -> T) async throws -> T {
+    guard let target else { return try await work() }
+    return try await OpenCodeClient.untilLinkChanges(since: epoch, server: target, link: link, work)
+  }
+
+  func answered(at url: URL? = nil, contact: ServerContact = .shared) {
+    guard let server else { return }
+    contact.heard(from: server.persistenceID, at: url ?? request.url)
+    link.noteAnswer(server.persistenceID)
+  }
+
+  func failed(_ error: any Error) {
+    guard !(error is OpenCodeClient.LinkChanged), let url = request.url else { return }
+    failed(TransportFailure(error, requestURL: url, contact: .shared))
+  }
+
+  /// The address didn't answer as this server would: the next read looks for
+  /// it again. Nil changes nothing.
+  func failed(_ failure: TransportFailure?) {
+    guard let failure, let server, let target else { return }
+    if failure == .notSent { link.invalidate(server, target.url) } else { link.requestFailed(server, target.url, sentAt) }
   }
 }
 
@@ -114,6 +207,43 @@ nonisolated enum AgentFileLoader {
   }
 
   private static let cacheWriteLock = Mutex(CacheState())
+  private static let defaultDirectories = DefaultDirectoryCache()
+
+  /// An anchored read request plus the direct-parent fallback when `primary`
+  /// widened `location[directory]` (used once on 404 for symlinked folders
+  /// whose realpath leaves the wider root, such as `~/content -> /Volumes/…`).
+  struct ReadRequests: Sendable {
+    var primary: URLRequest
+    var fallback: URLRequest?
+  }
+
+  static func rememberDefaultDirectory(_ directory: String, for server: OpenCodeServer) {
+    guard !directory.isEmpty else { return }
+    defaultDirectories.remember(directory, for: server.persistenceID)
+  }
+
+  static func defaultDirectory(for server: OpenCodeServer) async -> String? {
+    if let cached = defaultDirectories.cached(for: server.persistenceID) { return cached }
+    @Dependency(\.openCodeClient) var client
+    let fetch = client.defaultDirectory
+    return await defaultDirectories.load(for: server.persistenceID) { await fetch(server) }
+  }
+
+  /// Authenticated `/api/fs/read` request anchored to avoid booting a new
+  /// server location per outside-project subfolder. In-project and paired
+  /// machine targets skip the default-directory lookup completely.
+  static func readRequests(
+    for target: AgentFileReference.Target, in sessionDirectory: String?, server: OpenCodeServer
+  ) async -> ReadRequests? {
+    if target.machine != nil || AgentImagePlan.isInside(target, directory: sessionDirectory) {
+      return server.fileReadRequest(target).map { ReadRequests(primary: $0, fallback: nil) }
+    }
+    let defaultDir = await defaultDirectory(for: server)
+    let anchored = target.anchored(in: sessionDirectory, defaultDirectory: defaultDir)
+    guard let primary = server.fileReadRequest(anchored) else { return nil }
+    let fallback = anchored.location != target.location ? server.fileReadRequest(target) : nil
+    return ReadRequests(primary: primary, fallback: fallback)
+  }
 
   static var cacheDirectory: URL {
     FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
@@ -129,29 +259,36 @@ nonisolated enum AgentFileLoader {
     return request
   }
 
-  private static func noteContact(_ contact: ServerContact, server: OpenCodeServer?, requestURL: URL?, responseURL: URL?) {
-    guard let server, let requestURL, server.matchesOrigin(of: requestURL) else { return }
-    contact.heard(from: server.persistenceID, at: responseURL ?? requestURL)
-  }
-
   static func probe(
     _ request: URLRequest,
     server: OpenCodeServer? = nil,
     contact: ServerContact = .shared,
     fetch: @Sendable (URLRequest) async throws -> (HTTPURLResponse, @Sendable () -> Void) = { request in
-      let (bytes, response) = try await URLSession.shared.bytes(for: request)
+      let (bytes, response) = try await StreamingFileLoader.session.bytes(for: request)
       guard let http = response as? HTTPURLResponse else {
         bytes.task.cancel()
         throw AgentFileError.network("The server sent an unexpected response.")
       }
+      // Drain a tiny 206/304/416 body so HTTP/1.1 keep-alive (e.g. OpenTunnel)
+      // keeps the warm TLS connection instead of tearing it down on cancel.
+      if (http.statusCode == 206 || http.statusCode == 304 || http.statusCode == 416),
+         http.expectedContentLength >= 0, http.expectedContentLength <= 64 {
+        var count = 0
+        for try await _ in bytes {
+          count += 1
+          if count > 64 { bytes.task.cancel(); break }
+        }
+        return (http, {})
+      }
       return (http, { bytes.task.cancel() })
     }
   ) async throws -> AgentFileProbe {
-    var request = authorizedRequest(request, server: server)
-    request.setValue("bytes=0-1", forHTTPHeaderField: "Range")
+    let route = await MediaRoute(authorizedRequest(request, server: server), server: server)
+    var ranged = route.request
+    ranged.setValue("bytes=0-1", forHTTPHeaderField: "Range")
     do {
-      let (http, cancel) = try await NetworkRetry.$policy.withValue(.once) {
-        try await fetch(request)
+      let (http, cancel) = try await NetworkRetry.$policy.withValue(.once) { [ranged] in
+        try await fetch(ranged)
       }
       // Headers are all the probe needs; an old server is already sending
       // the whole file.
@@ -160,12 +297,13 @@ nonisolated enum AgentFileLoader {
         AppLog.network.notice("File probe failed: status=\(http.statusCode)")
         throw error
       }
-      noteContact(contact, server: server, requestURL: request.url, responseURL: http.url)
+      route.answered(at: http.url, contact: contact)
       return AgentFileProbe(response: http)
     } catch let error as AgentFileError {
       throw error
     } catch {
       if Task.isCancelled && (error is CancellationError || (error as? URLError)?.code == .cancelled) { throw CancellationError() }
+      route.failed(error)
       AppLog.network.error("File probe failed: \(OpenCodeClient.logDescription(error))")
       throw AgentFileError.network(AgentFileError.downloadFailedMessage)
     }
@@ -323,7 +461,8 @@ nonisolated enum AgentFileLoader {
       }
       let sentValidators = attemptRequest.value(forHTTPHeaderField: "If-None-Match") != nil
         || attemptRequest.value(forHTTPHeaderField: "If-Modified-Since") != nil
-      let requestForAttempt = attemptRequest
+      let route = await MediaRoute(attemptRequest, server: server)
+      let requestForAttempt = route.request
       let temporary: URL
       let response: URLResponse
       do {
@@ -341,6 +480,7 @@ nonisolated enum AgentFileLoader {
         throw AgentFileError.exceededLimit(bytes: bytes)
       } catch {
         if Task.isCancelled && (error is CancellationError || (error as? URLError)?.code == .cancelled) { throw CancellationError() }
+        route.failed(error)
         AppLog.network.error("File download failed: \(OpenCodeClient.logDescription(error))")
         throw AgentFileError.network(AgentFileError.downloadFailedMessage)
       }
@@ -361,7 +501,7 @@ nonisolated enum AgentFileLoader {
           return true
         }
         if reused {
-          noteContact(contact, server: server, requestURL: requestForAttempt.url, responseURL: http.url)
+          route.answered(at: http.url, contact: contact)
           return destination
         }
         if attempt == 0 && sentValidators {
@@ -381,7 +521,7 @@ nonisolated enum AgentFileLoader {
         AppLog.network.notice("File download exceeded limit: bytes=\(fileSize) max=\(maxBytes)")
         throw AgentFileError.exceededLimit(bytes: Int64(fileSize))
       }
-      noteContact(contact, server: server, requestURL: requestForAttempt.url, responseURL: http.url)
+      route.answered(at: http.url, contact: contact)
       let probe = AgentFileProbe(response: http)
       let validators = Validators(entityTag: probe.entityTag, lastModified: probe.lastModified)
       try cacheWriteLock.withLock { _ in
@@ -410,6 +550,52 @@ nonisolated enum AgentFileLoader {
       return destination
     }
     throw AgentFileError.server(304)
+  }
+
+  /// Installs an already-complete cached file (e.g. from `VideoStreamCache`)
+  /// at `destination` under its real filename using an APFS copy-on-write
+  /// clone (`copyItem`) and writes its `.validators` sidecar.
+  static func installCachedCopy(from source: URL, to destination: URL, validators: Validators) throws -> URL {
+    let folder = destination.deletingLastPathComponent()
+    let sidecar = destination.appendingPathExtension("validators")
+    let protectedKey = acquireFolderProtection(folder)
+    defer { releaseFolderProtection(protectedKey) }
+    try cacheWriteLock.withLock { _ in
+      let fm = FileManager.default
+      try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+      let staged = folder.appending(path: ".stage-\(UUID().uuidString)")
+      try fm.copyItem(at: source, to: staged)
+      do {
+        if fm.fileExists(atPath: destination.path) {
+          _ = try fm.replaceItemAt(destination, withItemAt: staged, backupItemName: nil, options: [])
+        } else {
+          try fm.moveItem(at: staged, to: destination)
+        }
+      } catch {
+        do { try fm.removeItem(at: staged) } catch {
+          AppLog.network.notice("Agent files: couldn’t clean staged copy (\((error as NSError).code))")
+        }
+        throw error
+      }
+      if validators.entityTag != nil || validators.lastModified != nil {
+        do {
+          let data = try JSONEncoder().encode(validators)
+          try data.write(to: sidecar, options: .atomic)
+        } catch {
+          AppLog.network.notice("Agent files: couldn’t write validators (\((error as NSError).code))")
+        }
+      }
+    }
+    let cacheRoot = cacheDirectory
+    if protectedKey.hasPrefix(folderKey(cacheRoot) + "/") {
+      let keptFolder = folder.lastPathComponent
+      let trimProtection = acquireFolderProtection(folder)
+      Task.detached(priority: .background) {
+        defer { Self.releaseFolderProtection(trimProtection) }
+        Self.trimIfNeeded(cacheRoot, above: Self.maxDiskBytes, to: Self.maxDiskBytes / 4 * 3, keeping: keptFolder)
+      }
+    }
+    return destination
   }
 
   /// UTF-8 text for the viewer, or nil for binary or oversized files.
@@ -523,141 +709,44 @@ nonisolated final class DownloadProgressDelegate: NSObject, URLSessionDownloadDe
   }
 }
 
-/// Streams a file to AVPlayer through authenticated range requests. AVPlayer
-/// can't attach the server password itself, so the asset uses a private
-/// scheme and this delegate fetches each byte range it asks for.
-nonisolated final class StreamingFileLoader: NSObject, AVAssetResourceLoaderDelegate, URLSessionDataDelegate, @unchecked Sendable {
-  static let scheme = "opencode-stream"
+/// Coalesces one `GET /api/location` lookup per server so concurrent reads of
+/// outside-project media share the server's already-booted default directory.
+private nonisolated final class DefaultDirectoryCache: Sendable {
+  private struct State {
+    var values = RecencyMap<String, String>()
+    var inFlight: [String: Task<String?, Never>] = [:]
+  }
 
-  private let request: URLRequest
-  private let serverPersistenceID: String?
-  private let contentType: String?
-  private let lastError = Mutex<AgentFileError?>(nil)
-  private let queue = DispatchQueue(label: "ai.opencode.streaming-file-loader")
+  private static let maxServers = 32
+  private let state = Mutex(State())
 
-  var failureError: AgentFileError? { lastError.withLock { $0 } }
-  /// Touched only on `queue`.
-  private var loads: [Int: AVAssetResourceLoadingRequest] = [:]
-  private var tasks: [ObjectIdentifier: URLSessionDataTask] = [:]
-  private var session: URLSession!
+  func cached(for serverID: String) -> String? {
+    state.withLock { $0.values.value(forKey: serverID) }
+  }
 
-  init(request: URLRequest, server: OpenCodeServer? = nil, mime: String?, fileName: String) {
-    self.request = AgentFileLoader.authorizedRequest(request, server: server)
-    if let server, let url = request.url, server.matchesOrigin(of: url) {
-      self.serverPersistenceID = server.persistenceID
-    } else {
-      self.serverPersistenceID = nil
+  func remember(_ directory: String, for serverID: String) {
+    state.withLock { state in
+      state.values.set(directory, forKey: serverID)
+      while state.values.count > Self.maxServers { state.values.removeOldest() }
     }
-    contentType = (mime.flatMap { UTType(mimeType: $0) } ?? UTType(filenameExtension: AttachmentFileType.fileExtension(fileName)))?.identifier
-    super.init()
-    let operations = OperationQueue()
-    operations.underlyingQueue = queue
-    operations.maxConcurrentOperationCount = 1
-    session = URLSession(configuration: .ephemeral, delegate: self, delegateQueue: operations)
   }
 
-  func makeAsset() -> AVURLAsset? {
-    guard let url = request.url, var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
-    components.scheme = Self.scheme
-    guard let streamURL = components.url else { return nil }
-    let asset = AVURLAsset(url: streamURL)
-    asset.resourceLoader.setDelegate(self, queue: queue)
-    return asset
-  }
-
-  /// Breaks the session's strong reference to this delegate.
-  func invalidate() {
-    session.invalidateAndCancel()
-  }
-
-  /// The Range header for one AVFoundation request.
-  static func rangeHeader(offset: Int64, length: Int, toEnd: Bool) -> String {
-    if toEnd || length <= 0 { return "bytes=\(offset)-" }
-    return "bytes=\(offset)-\(offset + Int64(length) - 1)"
-  }
-
-  func resourceLoader(
-    _ resourceLoader: AVAssetResourceLoader,
-    shouldWaitForLoadingOfRequestedResource loadingRequest: AVAssetResourceLoadingRequest
-  ) -> Bool {
-    var ranged = request
-    if let data = loadingRequest.dataRequest {
-      ranged.setValue(
-        Self.rangeHeader(offset: data.requestedOffset, length: data.requestedLength, toEnd: data.requestsAllDataToEndOfResource),
-        forHTTPHeaderField: "Range"
-      )
-    } else {
-      ranged.setValue("bytes=0-1", forHTTPHeaderField: "Range")
+  func load(for serverID: String, fetch: @escaping @Sendable () async -> String?) async -> String? {
+    let task: Task<String?, Never> = state.withLock { state in
+      if let hit = state.values.value(forKey: serverID) { return Task { hit } }
+      if let running = state.inFlight[serverID] { return running }
+      let created = Task { await fetch() }
+      state.inFlight[serverID] = created
+      return created
     }
-    let task = session.dataTask(with: ranged)
-    loads[task.taskIdentifier] = loadingRequest
-    tasks[ObjectIdentifier(loadingRequest)] = task
-    task.resume()
-    return true
-  }
-
-  func resourceLoader(_ resourceLoader: AVAssetResourceLoader, didCancel loadingRequest: AVAssetResourceLoadingRequest) {
-    guard let task = tasks.removeValue(forKey: ObjectIdentifier(loadingRequest)) else { return }
-    loads[task.taskIdentifier] = nil
-    task.cancel()
-  }
-
-  func urlSession(
-    _ session: URLSession,
-    dataTask: URLSessionDataTask,
-    didReceive response: URLResponse,
-    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void
-  ) {
-    guard let loading = loads[dataTask.taskIdentifier] else {
-      completionHandler(.cancel)
-      return
+    let value = await task.value
+    state.withLock { state in
+      state.inFlight[serverID] = nil
+      if let value, !value.isEmpty {
+        state.values.set(value, forKey: serverID)
+        while state.values.count > Self.maxServers { state.values.removeOldest() }
+      }
     }
-    guard let http = response as? HTTPURLResponse else {
-      finish(dataTask, error: URLError(.badServerResponse))
-      completionHandler(.cancel)
-      return
-    }
-    guard http.statusCode == 206 else {
-      let failure = AgentFileError.from(status: http.statusCode) ?? AgentFileError.server(http.statusCode)
-      lastError.withLock { $0 = failure }
-      AppLog.network.notice("File stream range rejected: status=\(http.statusCode)")
-      finish(dataTask, error: failure)
-      completionHandler(.cancel)
-      return
-    }
-    if let serverPersistenceID {
-      ServerContact.shared.heard(from: serverPersistenceID, at: http.url ?? request.url)
-    }
-    if let info = loading.contentInformationRequest {
-      let probe = AgentFileProbe(response: http)
-      info.contentType = contentType
-      if let size = probe.size { info.contentLength = size }
-      info.isByteRangeAccessSupported = true
-    }
-    completionHandler(.allow)
-  }
-
-  func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-    loads[dataTask.taskIdentifier]?.dataRequest?.respond(with: data)
-  }
-
-  func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-    if (error as? URLError)?.code == .cancelled {
-      forget(task)
-      return
-    }
-    finish(task, error: error)
-  }
-
-  private func finish(_ task: URLSessionTask, error: Error?) {
-    guard let loading = forget(task) else { return }
-    if let error { loading.finishLoading(with: error) } else { loading.finishLoading() }
-  }
-
-  @discardableResult
-  private func forget(_ task: URLSessionTask) -> AVAssetResourceLoadingRequest? {
-    guard let loading = loads.removeValue(forKey: task.taskIdentifier) else { return nil }
-    tasks[ObjectIdentifier(loading)] = nil
-    return loading
+    return value
   }
 }

@@ -1,8 +1,7 @@
-import CryptoKit
+import Dependencies
 import Foundation
 import ImageIO
 import Observation
-import Synchronization
 import UIKit
 
 /// Where an image is named: one reply (or one place) that shows it. Each new
@@ -20,37 +19,56 @@ nonisolated struct AgentImageSighting: Hashable, Sendable {
 /// Reads only what's on screen (`AgentImageVisibility`), a few at a time,
 /// and lets go of a read nobody is waiting on. Each new place an image is
 /// named rechecks it (with the server's validators when it sent any) while
-/// the pixels already read stay up; a missing or unreadable image is tried
-/// again there too, and a read that failed on the way is retried with
-/// backoff while it's on screen.
+/// the pixels already read stay up; a read that failed on the way is retried
+/// with backoff while it's on screen. An image that isn't there, or has
+/// nothing in it, takes no room, and is looked for again when something may
+/// have written it (`recheckMissing`) or another reply names it.
+///
+/// Each image has a `Box` of its own, so an answer redraws only the tiles
+/// showing that image; what a gallery lays out is worked out once a turn
+/// (`AgentImageGalleryModel`). Its queues are in `AgentImagePreviews+Queue`.
 @MainActor
 @Observable
 final class AgentImagePreviews {
   static let shared = AgentImagePreviews(
+    sizes: .live,
     shouldDeferPrefetch: { NetworkPathMonitor.shared.shouldDeferLargePrefetch }
   )
 
   /// Above this, the image keeps its file card; the viewer still opens it.
-  static let maxBytes = 25 * 1024 * 1024
+  nonisolated static let maxBytes = 25 * 1024 * 1024
   /// Reads at once; the rest wait their turn.
   static let concurrentReads = 3
-  /// Decoded at most this many pixels on the long side: sharp full screen.
-  static let maxPixelSize = 2048
+  static let concurrentProbes = 6
+  /// Images remembered this run, least recently used first to go.
+  static let maxImages = 4_096
+  /// Pixels on screen are kept from the cache's reach up to this.
+  static let maxPinnedBytes = 32 * 1024 * 1024
   /// A read nobody waits on stops this long after, so a cell reused
   /// mid-scroll doesn't restart it.
   static let releaseDelay: Duration = .milliseconds(500)
   /// Waits before another try at a read that failed on the way.
   static let retryDelays: [Duration] = [.seconds(2), .seconds(8), .seconds(30)]
 
+  /// Pixels on the long side of a decode, for how large the image shows: alone,
+  /// beside one or two others, or in a grid. The viewer reads the file itself.
+  nonisolated static func bucket(forImageCount count: Int) -> Int {
+    switch count {
+    case ...1: ImageDownsampling.markdownThumbnailLongEdge
+    case 2...3: 960
+    default: ImageDownsampling.mosaicThumbnailLongEdge
+    }
+  }
+
   typealias Loader = @Sendable (URLRequest, AgentImageValidators?, @escaping @Sendable (CGSize) -> Void) async throws -> AgentImageResponse
   typealias Decoder = @Sendable (Data) async -> UIImage?
   typealias Sleep = @Sendable (Duration) async throws -> Void
   typealias Prober = @Sendable (URLRequest, String?) async throws -> AgentImageProbeResult
 
-  /// How long an image whose shape isn't known stays out of the layout
-  /// before a placeholder stands in. This bounds the blank wait even when
-  /// the server sends no header. `testNamedImagesOnASlowLink` measures the
-  /// actual probe latency separately from the fixture's response delay.
+  /// How long an image the server has begun to send may go without saying its
+  /// shape before a placeholder stands in, and how long a gallery waits for
+  /// the shapes still to come before it lays out the ones it has. An image
+  /// nobody has confirmed is there never gets a placeholder.
   static let shapeDeadline: Duration = {
 #if DEBUG
     // Lab tests that watch a held image for longer stretch it.
@@ -73,9 +91,12 @@ final class AgentImagePreviews {
     case waiting
     case loading
     case loaded
+    /// Not there, or nothing in it: no room.
     case missing
-    /// Too large, or the server couldn't read it: today's card.
+    /// There, but too large to draw in place: its file card.
     case unavailable
+    /// Every try at reading it failed: its shape keeps its place.
+    case stalled
   }
 
   nonisolated struct Entry: Equatable, Sendable {
@@ -86,12 +107,23 @@ final class AgentImagePreviews {
     var loadedAt: TimeInterval?
     /// A recheck is under way while what was read before stays up.
     var rechecking = false
-    /// The shape is still unknown past `shapeDeadline`: a placeholder at a
-    /// guessed shape stands in rather than nothing.
+    /// It's there, and its shape is still unknown past `shapeDeadline`: a
+    /// placeholder at a guessed shape stands in rather than nothing.
     var overdue = false
+    /// Dark ink on a transparent background, lost on a dark page without a backing.
+    var hasDarkInk = false
   }
 
-  private struct Read {
+  /// What a gallery knows of a file, so its requests are made when a read
+  /// starts and not while a row draws.
+  nonisolated struct Source: Equatable, Sendable {
+    var server: OpenCodeServer
+    var file: AgentFileReference
+    var directory: String?
+    var fallbackPaths: [String] = []
+  }
+
+  struct Read {
     var id: Int
     var task: Task<Void, Never>
     /// The sightings it reads for: showing one again doesn't ask twice.
@@ -99,16 +131,66 @@ final class AgentImagePreviews {
     var cancelled = false
   }
 
-  private(set) var entries: [Key: Entry] = [:]
-  /// Files outside the session's folder, or deferred under Low Data Mode,
-  /// that someone tapped to load.
-  private(set) var allowed: Set<Key> = []
-  /// Keys whose automatic prefetch was deferred or refused under Low Data Mode.
-  private(set) var constrained: Set<Key> = []
+  /// One image: what views draw, and what the queues keep of it.
+  @MainActor
+  @Observable
+  final class Box {
+    let key: Key
+    fileprivate(set) var entry: Entry
+    /// Outside the session's folder, or deferred under Low Data Mode, and
+    /// someone tapped to load it.
+    var isAllowed = false
+    /// Its prefetch was deferred or refused under Low Data Mode.
+    var isConstrained = false
+    /// Sightings on screen, counted per marker: only these hold pixels.
+    var visible: [AgentImageSighting: Int] = [:]
+
+    @ObservationIgnored var source: Source?
+    @ObservationIgnored var request: URLRequest?
+    /// Where a bare name's file was found when missing from its direct path.
+    @ObservationIgnored var resolved: AgentFileReference?
+    @ObservationIgnored var search: Task<Void, Never>?
+    /// The galleries whose layout it's part of.
+    @ObservationIgnored var places: Set<String> = []
+    @ObservationIgnored var interest = 0
+    /// Markers in view (not just in the margin): its reads go first.
+    @ObservationIgnored var inView = 0
+    @ObservationIgnored var isProbed = false
+    @ObservationIgnored var isProbing = false
+    @ObservationIgnored var probeFailures = 0
+    /// Mounted galleries waiting for its shape.
+    @ObservationIgnored var shapeWaiters = 0
+    @ObservationIgnored var deadline: Task<Void, Never>?
+    @ObservationIgnored var read: Read?
+    /// Sightings a read has answered: they don't read again.
+    @ObservationIgnored var fresh: Set<AgentImageSighting> = []
+    /// Sightings waiting for a read that starts after they were seen.
+    @ObservationIgnored var unanswered: Set<AgentImageSighting> = []
+    /// Sightings a failed read didn't answer: the retry reads for them.
+    @ObservationIgnored var retrying: Set<AgentImageSighting> = []
+    @ObservationIgnored var deferred: Set<AgentImageSighting> = []
+    @ObservationIgnored var retry: Task<Void, Never>?
+    @ObservationIgnored var failures = 0
+    @ObservationIgnored var constrainedRetries = 0
+    @ObservationIgnored var validators: AgentImageValidators?
+    /// Counts what full reads learned about its shape, so a probe that started
+    /// before one never overrides it.
+    @ObservationIgnored var lastReadEvent = 0
+    /// The size its pixels are wanted at, and were decoded for.
+    @ObservationIgnored var bucket = 0
+    @ObservationIgnored var decodedBucket = 0
+    nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
+
+    fileprivate init(_ key: Key, entry: Entry) {
+      self.key = key
+      self.entry = entry
+    }
+
+    var isInUse: Bool { interest > 0 || shapeWaiters > 0 || read != nil || isProbing || search != nil }
+  }
+
   /// Observable flag tracking whether the active network path defers prefetches.
-  private(set) var isNetworkConstrained = false
-  /// Sightings on screen, counted per marker: only these hold pixels.
-  private(set) var visible: [AgentImageSighting: Int] = [:]
+  var isNetworkConstrained = false
 
   static let maximumDeferredKeys = 64
   static let maximumConstrainedRetries = 3
@@ -117,58 +199,45 @@ final class AgentImagePreviews {
   /// layout (a shape becoming known, a file turning out missing), so the
   /// list can ease the rows it's in.
   @ObservationIgnored var onLayoutChange: ((Key) -> Void)?
-  @ObservationIgnored private var images = NSCache<NSString, UIImage>()
+  @ObservationIgnored private var boxes = RecencyMap<Key, Box>()
   /// Pixels on screen now: the cache may let go of anything else.
-  @ObservationIgnored private var pinned: [Key: UIImage] = [:]
-  @ObservationIgnored private var requests: [Key: URLRequest] = [:]
-  @ObservationIgnored private var interest: [Key: Int] = [:]
-  @ObservationIgnored private var queue: [Key] = []
-  /// Markers in view (not just in the margin) per key: their reads go first.
-  @ObservationIgnored private var inView: [Key: Int] = [:]
-  @ObservationIgnored private var reads: [Key: Read] = [:]
-  @ObservationIgnored private var nextReadID = 0
-  /// Sightings a read has answered: they don't read again.
-  @ObservationIgnored private var fresh: Set<AgentImageSighting> = []
-  /// Sightings waiting for a read that starts after they were seen.
-  @ObservationIgnored private var unanswered: [Key: Set<AgentImageSighting>] = [:]
-  @ObservationIgnored private var validators: [Key: AgentImageValidators] = [:]
-  @ObservationIgnored private var failures: [Key: Int] = [:]
-  @ObservationIgnored private var retries: [Key: Task<Void, Never>] = [:]
-  /// Sightings a failed read didn't answer: the retry reads for them.
-  @ObservationIgnored private var retrying: [Key: Set<AgentImageSighting>] = [:]
-  @ObservationIgnored private let sizes: AgentImageSizeCache
-  @ObservationIgnored private let loader: Loader
-  @ObservationIgnored private let prober: Prober
-  /// Keys probed this run: each is probed once (a new place rechecks with its read).
-  @ObservationIgnored private var probed: Set<Key> = []
-  @ObservationIgnored private var deadlines: [Key: Task<Void, Never>] = [:]
-  /// Counts what full reads learned about each file's shape (a header, the
-  /// whole file, a 404), so a probe that started before never overrides it.
-  /// Galleries (a reply's block) that have shown something: they keep it
-  /// while an image named later fetches its shape, across cell reloads.
-  @ObservationIgnored private var presented: Set<String> = []
-  @ObservationIgnored private var presentedOrder: [String] = []
-  @ObservationIgnored private var readEvents = 0
-  @ObservationIgnored private var lastReadEvent: [Key: Int] = [:]
-  @ObservationIgnored private let decoder: Decoder
-  @ObservationIgnored private let sleep: Sleep
-  @ObservationIgnored private let shouldDeferPrefetch: @Sendable () -> Bool
-  @ObservationIgnored private var constrainedOrder: [Key] = []
-  @ObservationIgnored private var constrainedRetries: [Key: Int] = [:]
-  @ObservationIgnored private var constrainedSightings: [Key: Set<AgentImageSighting>] = [:]
+  @ObservationIgnored private var pinned = RecencyMap<Key, UIImage>()
+  @ObservationIgnored private var pinnedBytes = 0
+  @ObservationIgnored var queue: [Key] = []
+  @ObservationIgnored var probeQueue: [Key] = []
+  @ObservationIgnored var activeProbes = 0
+  @ObservationIgnored var activeReads = 0
+  @ObservationIgnored var nextReadID = 0
+  @ObservationIgnored var readEvents = 0
+  @ObservationIgnored var constrainedOrder: [Key] = []
+  @ObservationIgnored let sizes: AgentImageSizeCache
+  @ObservationIgnored let cache: DecodedImageCache
+  @ObservationIgnored let disk: MediaThumbnailDiskCache
+  @ObservationIgnored let availability: MediaAvailability
+  @ObservationIgnored let loader: Loader?
+  @ObservationIgnored let prober: Prober?
+  @ObservationIgnored let decoder: Decoder?
+  @ObservationIgnored let sleep: Sleep
+  @ObservationIgnored let shouldDeferPrefetch: @Sendable () -> Bool
+  @ObservationIgnored private let memoryWarning = MemoryWarningObserver()
   @ObservationIgnored private var pathTask: Task<Void, Never>?
 
+  /// `loader`, `decoder` and `prober` stand in for the network and ImageIO in tests.
   init(
     sizes: AgentImageSizeCache = .live,
-    loader: @escaping Loader = { request, validators, onSize in
-      try await AgentImageDownload.load(request, validators: validators, maxBytes: AgentImagePreviews.maxBytes, onSize: onSize)
-    },
-    decoder: @escaping Decoder = { await AgentImagePreviews.decode($0, maxPixelSize: AgentImagePreviews.maxPixelSize) },
+    loader: Loader? = nil,
+    decoder: Decoder? = nil,
     sleep: @escaping Sleep = { try await Task.sleep(for: $0) },
-    prober: @escaping Prober = { try await AgentImageProbe.load($0, entityTag: $1) },
+    prober: Prober? = nil,
     shouldDeferPrefetch: @escaping @Sendable () -> Bool = { false },
     pathUpdates: @escaping @Sendable () -> AsyncStream<NetworkPathMonitor.Snapshot> = { NetworkPathMonitor.shared.updates() }
   ) {
+    @Dependency(\.transcriptImageCache) var cache
+    @Dependency(\.mediaThumbnailDiskCache) var disk
+    @Dependency(\.mediaAvailability) var availability
+    self.cache = cache
+    self.disk = disk
+    self.availability = availability
     self.sizes = sizes
     self.loader = loader
     self.prober = prober
@@ -176,7 +245,9 @@ final class AgentImagePreviews {
     self.sleep = sleep
     self.shouldDeferPrefetch = shouldDeferPrefetch
     self.isNetworkConstrained = shouldDeferPrefetch()
-    images.totalCostLimit = 96 * 1024 * 1024
+    memoryWarning.start { [weak self] in
+      Task { @MainActor in self?.unpinUnseen() }
+    }
     self.pathTask = Task { [weak self] in
       var wasConstrained = shouldDeferPrefetch()
       for await snapshot in pathUpdates() {
@@ -187,7 +258,7 @@ final class AgentImagePreviews {
             isLowPowerModeEnabled: ProcessInfo.processInfo.isLowPowerModeEnabled
           )
         let deferred = snapshotConstrained || self.shouldDeferPrefetch()
-        self.isNetworkConstrained = deferred
+        self.setNetworkConstrained(deferred)
         if !deferred, wasConstrained {
           self.retryDeferredOnUnconstrainedPath()
         }
@@ -200,94 +271,262 @@ final class AgentImagePreviews {
     pathTask?.cancel()
   }
 
-  func entry(_ key: Key) -> Entry {
-    if let entry = entries[key] { return entry }
-    return Entry(size: sizes.size(for: key))
+  // MARK: One image
+
+  /// `key`'s box, made at its remembered shape the first time it's asked for.
+  func box(_ key: Key) -> Box {
+    if let box = boxes.value(forKey: key) { return box }
+    let box = Box(key, entry: Entry(size: sizes.size(for: key)))
+    boxes.set(box, forKey: key)
+    // One in use goes back in as the newest, so each is looked at once.
+    for _ in 0..<boxes.count where boxes.count > Self.maxImages {
+      guard let oldest = boxes.removeOldest() else { break }
+      if oldest.value.isInUse || oldest.key == key { boxes.set(oldest.value, forKey: oldest.key) }
+    }
+    return box
   }
 
-  func isAllowed(_ key: Key) -> Bool { allowed.contains(key) }
+  /// Every box, for the few things that concern them all.
+  var allBoxes: [Box] { boxes.keysOldestFirst.compactMap { boxes.peek($0) } }
+
+  func entry(_ key: Key) -> Entry { box(key).entry }
+
+  func isAllowed(_ key: Key) -> Bool { box(key).isAllowed }
+
+  /// The version of the file its pixels are of, to tell whether an original
+  /// read later is still the same picture.
+  func entityTag(for key: Key) -> String? {
+    boxes.peek(key)?.validators?.entityTag ?? sizes.entityTag(for: key)
+  }
+
+  func isVisible(_ sighting: AgentImageSighting) -> Bool { (box(sighting.key).visible[sighting] ?? 0) > 0 }
+
+  /// Whether a read since this sighting appeared has answered for it.
+  func isFresh(_ sighting: AgentImageSighting) -> Bool { box(sighting.key).fresh.contains(sighting) }
+
+  /// Whether a full-screen page may show this sighting's pixels: read, and
+  /// confirmed for its place.
+  func isConfirmed(_ sighting: AgentImageSighting) -> Bool {
+    entry(sighting.key).phase == .loaded && isFresh(sighting) && image(sighting.key) != nil
+  }
+
+  /// What a phase shows: a preview, nothing, or a card.
+  private static func shows(_ phase: Phase) -> Int {
+    switch phase {
+    case .waiting, .loading, .loaded, .stalled: 0
+    case .missing: 1
+    case .unavailable: 2
+    }
+  }
+
+  /// No shape to draw yet, nor a card: out of the layout.
+  static func isHeld(_ entry: Entry) -> Bool {
+    entry.size == nil && !entry.overdue && shows(entry.phase) == 0
+  }
+
+  /// Nothing drawn, whether it's still to come or gone.
+  private static func isHidden(_ entry: Entry) -> Bool { isHeld(entry) || entry.phase == .missing }
+
+  /// Stores `entry`, telling the list first when it changes the layout.
+  private func set(_ box: Box, _ entry: Entry) {
+    let old = box.entry
+    guard old != entry else { return }
+    let isHidden = Self.isHidden(entry)
+    if old.size != entry.size || Self.shows(old.phase) != Self.shows(entry.phase) || Self.isHeld(old) != Self.isHeld(entry) {
+      relayout(box.places)
+      if !(Self.isHidden(old) && isHidden) { onLayoutChange?(box.key) }
+    }
+    box.entry = entry
+  }
+
+  /// Changes `box`'s entry where it stands: every write goes through `set`, so a layout change
+  /// always reaches the list first.
+  func mutate(_ box: Box, _ change: (inout Entry) -> Void) {
+    var entry = box.entry
+    change(&entry)
+    set(box, entry)
+  }
+
+  /// Settles `box` at `phase`, keeping the shape and deadline it was laid out at: what it shows
+  /// is no longer the pixels that were up.
+  func settle(_ box: Box, _ phase: Phase) {
+    mutate(box) { entry in
+      entry.phase = phase
+      entry.loadedAt = nil
+      entry.rechecking = false
+    }
+  }
+
+  // MARK: Pixels
+
+  nonisolated static func pixelKey(_ key: Key) -> String { "agent-image:\(key.path)|\(key.server)" }
+
+  func image(_ key: Key) -> UIImage? { pinned.peek(key) ?? cache.image(forKey: Self.pixelKey(key)) }
+
+  func store(_ image: UIImage, _ box: Box) {
+    cache.insert(image, forKey: Self.pixelKey(box.key))
+    if box.interest > 0 { pin(image, box.key) }
+  }
+
+  /// Keeps the pixels of a key on screen out of the cache's reach.
+  func pinIfHeld(_ key: Key) {
+    if let image = image(key) { pin(image, key) }
+  }
+
+  private func pin(_ image: UIImage, _ key: Key) {
+    unpin(key)
+    pinned.set(image, forKey: key)
+    pinnedBytes += DecodedImageCache.pixelBytes(image)
+    while pinnedBytes > Self.maxPinnedBytes, pinned.count > 1, let oldest = pinned.removeOldest() {
+      pinnedBytes -= DecodedImageCache.pixelBytes(oldest.value)
+    }
+  }
+
+  func unpin(_ key: Key) {
+    guard let image = pinned.remove(key) else { return }
+    pinnedBytes -= DecodedImageCache.pixelBytes(image)
+  }
+
+  private func unpinUnseen() {
+    for key in pinned.keysOldestFirst where (boxes.peek(key)?.interest ?? 0) == 0 { unpin(key) }
+  }
+
+  /// The file is gone or unreadable now: its old pixels and shape go too.
+  func forget(_ box: Box) {
+    cache.remove(forKey: Self.pixelKey(box.key))
+    unpin(box.key)
+    if let tag = entityTag(for: box.key) {
+      let keys = [box.bucket, box.decodedBucket].map { Self.diskKey(box.key, tag: tag, bucket: $0) }
+      Task { [disk] in for key in Set(keys) { await disk.remove(key: key) } }
+    }
+    sizes.remove(for: box.key)
+    box.validators = nil
+    box.decodedBucket = 0
+  }
+
+  nonisolated static func diskKey(_ key: Key, tag: String, bucket: Int) -> String {
+    MediaThumbnailDiskCache.cacheKey(source: pixelKey(key), entityTag: tag, bucket: bucket)
+  }
+
+#if DEBUG
+  /// Every sighting on screen (tests).
+  var visible: [AgentImageSighting: Int] {
+    allBoxes.reduce(into: [:]) { $0.merge($1.visible) { $1 } }
+  }
+
+  /// Lets the cache's copy go, as memory pressure would (tests).
+  func evict(_ key: Key) { cache.remove(forKey: Self.pixelKey(key)) }
+
+  func isPinned(_ key: Key) -> Bool { pinned.peek(key) != nil }
+  var boxCount: Int { boxes.count }
+#endif
+
+  // MARK: Low Data Mode
 
   /// True when automatic background prefetch for `key` is deferred by Low Data
   /// Mode (or Low Power Mode on an expensive link) and the person hasn't
   /// explicitly tapped to load it yet. Already-loaded images stay visible.
   func isDeferredByNetwork(_ key: Key) -> Bool {
-    guard !allowed.contains(key), entry(key).phase != .loaded else { return false }
+    let box = box(key)
+    guard !box.isAllowed, box.entry.phase != .loaded else { return false }
     _ = isNetworkConstrained
-    return constrained.contains(key) || shouldDeferPrefetch()
+    return box.isConstrained || shouldDeferPrefetch()
   }
 
-  private func recordConstrained(_ key: Key, sightings: Set<AgentImageSighting> = []) {
-    if !constrained.contains(key) {
-      constrainedOrder.append(key)
+  private func setNetworkConstrained(_ isConstrained: Bool) {
+    guard isNetworkConstrained != isConstrained else { return }
+    isNetworkConstrained = isConstrained
+    relayoutAll()
+  }
+
+  func recordConstrained(_ box: Box, sightings: Set<AgentImageSighting> = []) {
+    if !box.isConstrained {
+      box.isConstrained = true
+      relayout(box.places)
+      constrainedOrder.append(box.key)
       while constrainedOrder.count > Self.maximumDeferredKeys {
-        let evicted = constrainedOrder.removeFirst()
-        constrained.remove(evicted)
-        constrainedSightings.removeValue(forKey: evicted)
+        guard let evicted = boxes.peek(constrainedOrder.removeFirst()) else { continue }
+        evicted.isConstrained = false
+        evicted.deferred = []
+        relayout(evicted.places)
       }
-      constrained.insert(key)
     }
-    if !sightings.isEmpty {
-      constrainedSightings[key, default: []].formUnion(sightings)
-    }
+    box.deferred.formUnion(sightings)
+  }
+
+  private func liftConstraint(_ box: Box) {
+    if box.isConstrained { box.isConstrained = false }
+    constrainedOrder.removeAll { $0 == box.key }
   }
 
   /// Retries visible/pending deferred image probes and prefetches (bounded by
   /// `maximumConstrainedRetries`) when the network path becomes unconstrained.
   func retryDeferredOnUnconstrainedPath() {
     let stillDeferred = shouldDeferPrefetch()
-    isNetworkConstrained = stillDeferred
+    setNetworkConstrained(stillDeferred)
     guard !stillDeferred else { return }
-    let keys = constrained.union(constrainedSightings.keys)
-    guard !keys.isEmpty else { return }
-    for key in keys {
-      let attempts = constrainedRetries[key, default: 0]
-      guard attempts < Self.maximumConstrainedRetries else {
-        constrained.remove(key)
-        constrainedSightings.removeValue(forKey: key)
-        continue
+    for box in allBoxes where box.isConstrained || !box.deferred.isEmpty {
+      let wasConstrained = box.isConstrained
+      let pending = box.deferred
+      liftConstraint(box)
+      box.deferred = []
+      guard box.constrainedRetries < Self.maximumConstrainedRetries else { continue }
+      box.constrainedRetries += 1
+      if wasConstrained, box.entry.phase != .loaded {
+        relayout(box.places)
+        onLayoutChange?(box.key)
       }
-      constrainedRetries[key] = attempts + 1
-      let wasConstrained = constrained.remove(key) != nil
-      let pendingSightings = constrainedSightings.removeValue(forKey: key) ?? []
-      if wasConstrained, entry(key).phase != .loaded {
-        onLayoutChange?(key)
-      }
-      if !probed.contains(key), entry(key).phase != .loaded, let req = requests[key] {
-        probe(key, request: req)
-      }
-      let onScreen = visible.keys.filter { $0.key == key && !fresh.contains($0) }
-      let wanting = pendingSightings.intersection(visible.keys).union(onScreen)
-      guard !wanting.isEmpty, (interest[key] ?? 0) > 0 else { continue }
-      unanswered[key, default: []].formUnion(wanting)
-      enqueue(key)
+      if box.entry.phase != .loaded { probe(box) }
+      askAgain(box, for: pending)
     }
   }
 
-  func isPresented(_ place: String) -> Bool { presented.contains(place) }
-
-  /// When a tile's pixel fade began, by media ID and arrival, kept here so a
-  /// reloaded cell carries on (or shows settled pixels) rather than fading again.
-  @ObservationIgnored private var fadeStarts: [String: TimeInterval] = [:]
-
-  @ObservationIgnored private var tilesShown: [String: TimeInterval] = [:]
-
-  /// When the tile `mediaID` was first drawn this run (now, the first time).
-  func tileFirstShown(_ mediaID: String, now: TimeInterval) -> TimeInterval {
-    if let shown = tilesShown[mediaID] { return shown }
-    if tilesShown.count > 2000 { tilesShown.removeAll() }
-    tilesShown[mediaID] = now
-    return now
+  func allow(_ key: Key) {
+    let box = box(key)
+    let wasDeferred = isDeferredByNetwork(key)
+    box.isAllowed = true
+    liftConstraint(box)
+    box.deferred = []
+    box.constrainedRetries = 0
+    if box.entry.phase != .loaded { box.fresh = [] }
+    relayout(box.places)
+    if wasDeferred { onLayoutChange?(key) }
   }
 
-  /// The fade's start for pixels that landed at `loadedAt`: the first frame
-  /// that asks, if that's soon after they landed, else their landing.
-  func fadeStart(_ mediaID: String, loadedAt: TimeInterval, now: TimeInterval, fresh: TimeInterval, notBefore: TimeInterval = 0) -> TimeInterval {
-    let key = "\(mediaID)|\(loadedAt)"
-    if let start = fadeStarts[key] { return start }
-    let start = now - loadedAt < fresh ? max(now, notBefore) : loadedAt
-    if fadeStarts.count > 2000 { fadeStarts.removeAll() }
-    fadeStarts[key] = start
-    return start
+  // MARK: Galleries
+
+  /// Each gallery's layout and decided arrangements, by place (a reply's
+  /// block), across cell reloads.
+  @ObservationIgnored private var galleries = RecencyMap<String, AgentImageGalleryModel>()
+  @ObservationIgnored private var dirty: Set<String> = []
+  @ObservationIgnored private var isRelayoutScheduled = false
+  static let maxGalleries = 2_000
+
+  func gallery(_ place: String) -> AgentImageGalleryModel {
+    if let gallery = galleries.value(forKey: place) { return gallery }
+    let gallery = AgentImageGalleryModel(place: place, previews: self)
+    galleries.set(gallery, forKey: place)
+    while galleries.count > Self.maxGalleries { galleries.removeOldest() }
+    return gallery
+  }
+
+  /// Works out these galleries' layouts again, once for everything that
+  /// changed in this turn.
+  func relayout(_ places: Set<String>) {
+    guard !places.isEmpty else { return }
+    dirty.formUnion(places)
+    guard !isRelayoutScheduled else { return }
+    isRelayoutScheduled = true
+    Task { [weak self] in self?.relayoutNow() }
+  }
+
+  private func relayoutAll() { relayout(Set(galleries.keysOldestFirst)) }
+
+  private func relayoutNow() {
+    isRelayoutScheduled = false
+    let places = dirty
+    dirty = []
+    for place in places { galleries.peek(place)?.relayout() }
   }
 
   /// Lists whose session is still opening: a gallery that couldn't show at
@@ -315,17 +554,32 @@ final class AgentImagePreviews {
     guard held != publishedEntranceHold else { return }
     publishedEntranceHold = held
     entranceHoldsRevision += 1
+    relayoutAll()
   }
 
-  /// Whether every image at `place` had a shape the first time it was drawn
-  /// (remembered shapes): such a gallery shows from the first frame.
-  @ObservationIgnored private var firstSight: [String: Bool] = [:]
+  /// When a tile's pixel fade began, by media ID and arrival, kept here so a
+  /// reloaded cell carries on (or shows settled pixels) rather than fading again.
+  @ObservationIgnored private var fadeStarts = RecencyMap<String, TimeInterval>()
+  @ObservationIgnored private var tilesShown = RecencyMap<String, TimeInterval>()
+  private static let maxFades = 2_000
 
-  func readyAtFirstSight(_ place: String, ready: Bool) -> Bool {
-    if let known = firstSight[place] { return known }
-    if firstSight.count > 2000 { firstSight.removeAll() }
-    firstSight[place] = ready
-    return ready
+  /// When the tile `mediaID` was first drawn this run (now, the first time).
+  func tileFirstShown(_ mediaID: String, now: TimeInterval) -> TimeInterval {
+    Self.first(mediaID, in: &tilesShown) { now }
+  }
+
+  /// The fade's start for pixels that landed at `loadedAt`: the first frame
+  /// that asks, if that's soon after they landed, else their landing.
+  func fadeStart(_ mediaID: String, loadedAt: TimeInterval, now: TimeInterval, fresh: TimeInterval, notBefore: TimeInterval = 0) -> TimeInterval {
+    Self.first("\(mediaID)|\(loadedAt)", in: &fadeStarts) { now - loadedAt < fresh ? max(now, notBefore) : loadedAt }
+  }
+
+  private static func first(_ key: String, in times: inout RecencyMap<String, TimeInterval>, _ make: () -> TimeInterval) -> TimeInterval {
+    if let known = times.value(forKey: key) { return known }
+    let time = make()
+    times.set(time, forKey: key)
+    while times.count > maxFades { times.removeOldest() }
+    return time
   }
 
   // MARK: Bentos
@@ -344,64 +598,23 @@ final class AgentImagePreviews {
     }
   }
 
-  /// How long a gallery whose block is still streaming gathers images named
-  /// after its first before deciding their arrangement.
-  static var bentoGather: Duration { shapeDeadline }
-
-  @ObservationIgnored private var bentos: [String: [BentoBatch]] = [:]
-  @ObservationIgnored private var bentoOrder: [String] = []
-  /// When each gallery's undecided images were first seen.
-  @ObservationIgnored private var gatheringSince: [String: TimeInterval] = [:]
-  @ObservationIgnored private var gatherWakes: [String: Task<Void, Never>] = [:]
-  /// Bumped when a gallery's gathering ends with nothing else changing, so
-  /// it decides (galleries read it).
-  private(set) var bentoRevision = 0
+  /// How long a gallery gathers images before deciding their arrangement:
+  /// ones named while its block still streams, and ones whose shape is still
+  /// to come.
+  static let bentoGather = Double(shapeDeadline.components.seconds) + Double(shapeDeadline.components.attoseconds) / 1e18
 
   /// The batches decided at `place`.
-  func bentoBatches(_ place: String) -> [BentoBatch] { bentos[place] ?? [] }
+  func bentoBatches(_ place: String) -> [BentoBatch] { gallery(place).batches }
 
   /// Decides the next batch at `place` from the previews not in one yet
   /// (`pending`, in the order named; `aspect` nil while a shape isn't known):
-  /// once every one has a shape, and the block has stopped naming images (or
-  /// `bentoGather` has passed since the first of them was seen). Decided, a
-  /// batch never changes; images named later make a batch of their own.
+  /// at once when every one has a shape and the block has stopped naming
+  /// images, else once `bentoGather` has passed since there was one to show,
+  /// with those that have. Decided, a batch never changes; an image whose
+  /// shape comes later, or is named later, makes a batch of its own.
+  @discardableResult
   func settleBento(_ place: String, pending: [(key: Key, aspect: CGFloat?)], gathering: Bool, now: TimeInterval) -> [BentoBatch] {
-    let decided = bentos[place] ?? []
-    guard !pending.isEmpty else {
-      gatheringSince[place] = nil
-      return decided
-    }
-    let since = gatheringSince[place] ?? now
-    gatheringSince[place] = since
-    guard pending.allSatisfy({ $0.aspect != nil }) else { return decided }
-    let window = Double(Self.bentoGather.components.seconds) + Double(Self.bentoGather.components.attoseconds) / 1e18
-    if gathering, now - since < window {
-      wakeAfterGathering(place, key: pending[0].key, at: since + window, now: now)
-      return decided
-    }
-    let batch = BentoBatch(paths: pending.map(\.key.path), aspects: pending.map { $0.aspect ?? AgentImagePlan.placeholderAspect }, decidedAt: now)
-    if bentos[place] == nil {
-      bentoOrder.append(place)
-      if bentoOrder.count > 2000 { bentos[bentoOrder.removeFirst()] = nil }
-    }
-    bentos[place, default: []].append(batch)
-    gatheringSince[place] = nil
-    Self.trace("image-bento", ["count": batch.paths.count, "arrangement": AgentImageBento(aspects: batch.aspects, width: 360).arrangement.rawValue])
-    return decided + [batch]
-  }
-
-  /// At the end of `place`'s gathering, its row hears of the layout change
-  /// first, then the gallery decides.
-  private func wakeAfterGathering(_ place: String, key: Key, at time: TimeInterval, now: TimeInterval) {
-    guard gatherWakes[place] == nil else { return }
-    let delay = max(0, time - now)
-    gatherWakes[place] = Task { [weak self, sleep] in
-      try? await sleep(.milliseconds(Int(delay * 1000) + 1))
-      guard let self else { return }
-      self.gatherWakes[place] = nil
-      self.onLayoutChange?(key)
-      self.bentoRevision &+= 1
-    }
+    gallery(place).settle(pending, gathering: gathering, now: now)
   }
 
   /// When the pixels of a decided batch's `index`th tile may begin to fade
@@ -412,461 +625,24 @@ final class AgentImagePreviews {
     return batch.decidedAt + MotionRole.staggerDelay(index: index)
   }
 
-  /// The gallery at `place` showed something (bounded to recent places).
-  func markPresented(_ place: String) {
-    guard presented.insert(place).inserted else { return }
-    presentedOrder.append(place)
-    if presentedOrder.count > 2000 { presented.remove(presentedOrder.removeFirst()) }
-  }
+  /// Whether the gallery at `place` has shown something: it keeps it while an
+  /// image named later fetches its shape, across cell reloads.
+  func isPresented(_ place: String) -> Bool { gallery(place).isPresented }
 
-  func allow(_ key: Key) {
-    let wasDeferred = isDeferredByNetwork(key)
-    allowed.insert(key)
-    constrained.remove(key)
-    constrainedSightings.removeValue(forKey: key)
-    constrainedRetries.removeValue(forKey: key)
-    if entry(key).phase != .loaded {
-      fresh = fresh.filter { $0.key != key }
-    }
-    if wasDeferred {
-      onLayoutChange?(key)
-    }
-  }
-
-  func image(_ key: Key) -> UIImage? {
-    pinned[key] ?? images.object(forKey: Self.cacheKey(key))
-  }
-
-  /// Whether a full-screen page may show this sighting's pixels: read, and
-  /// confirmed for its place.
-  func isConfirmed(_ sighting: AgentImageSighting) -> Bool {
-    entry(sighting.key).phase == .loaded && fresh.contains(sighting) && image(sighting.key) != nil
-  }
-
-  /// Keeps the pixels of a key on screen out of the cache's reach.
-  private func pin(_ key: Key) {
-    guard (interest[key] ?? 0) > 0, let image = images.object(forKey: Self.cacheKey(key)) ?? pinned[key] else { return }
-    pinned[key] = image
-  }
-
-  func isVisible(_ sighting: AgentImageSighting) -> Bool { (visible[sighting] ?? 0) > 0 }
-
-  /// Whether a read since this sighting appeared has answered for it.
-  func isFresh(_ sighting: AgentImageSighting) -> Bool { fresh.contains(sighting) }
-
-  private static func cacheKey(_ key: Key) -> NSString { key.path + "|" + key.server as NSString }
-
-  private func store(_ image: UIImage, _ key: Key) {
-    images.setObject(image, forKey: Self.cacheKey(key), cost: Int(image.size.width * image.size.height * image.scale * image.scale * 4))
-    if pinned[key] != nil || (interest[key] ?? 0) > 0 { pinned[key] = image }
-  }
-
-  /// The file is gone or unreadable now: its old pixels go too.
-  private func forget(_ key: Key) {
-    images.removeObject(forKey: Self.cacheKey(key))
-    pinned[key] = nil
-    validators[key] = nil
-  }
-
-#if DEBUG
-  /// Reads under way, for tests: never more than `concurrentReads`.
-  var activeReads: Int { reads.count }
-
-  /// Lets the cache's copy go, as memory pressure would (tests).
-  func evict(_ key: Key) { images.removeObject(forKey: Self.cacheKey(key)) }
-
-  func isPinned(_ key: Key) -> Bool { pinned[key] != nil }
-#endif
-
-  /// Stores `entry`, telling the list first when it changes the layout.
-  private func set(_ key: Key, _ entry: Entry) {
-    let old = self.entry(key)
-    guard entries[key] != entry else { return }
-    if old.size != entry.size || Self.shows(old.phase) != Self.shows(entry.phase) || Self.isHeld(old) != Self.isHeld(entry) {
-      onLayoutChange?(key)
-    }
-    entries[key] = entry
-    // Held again (a card whose retry starts with no shape): a fresh deadline.
-    if Self.isHeld(entry), !Self.isHeld(old), probed.contains(key) { armDeadline(key) }
-  }
-
-  /// Changes `key`'s entry where it stands: every write goes through `set`, so a layout change
-  /// always reaches the list first.
-  private func mutate(_ key: Key, _ change: (inout Entry) -> Void) {
-    var entry = self.entry(key)
-    change(&entry)
-    set(key, entry)
-  }
-
-  /// Settles `key` at `phase`, keeping the shape and deadline it was laid out at: what it shows
-  /// is no longer the pixels that were up.
-  private func settle(_ key: Key, _ phase: Phase) {
-    mutate(key) { entry in
-      entry.phase = phase
-      entry.loadedAt = nil
-      entry.rechecking = false
-    }
-  }
-
-  /// What a phase shows: a preview, Not found, or a card.
-  private static func shows(_ phase: Phase) -> Int {
-    switch phase {
-    case .waiting, .loading, .loaded: 0
-    case .missing: 1
-    case .unavailable: 2
-    }
-  }
-
-  // MARK: Shapes
-
-  /// Learns `key`'s shape from its first bytes, as soon as a reply names it
-  /// (not when it's on screen: the shape decides the layout around it). Once
-  /// per run; a remembered shape is revalidated by its ETag. An unknown
-  /// shape gets `shapeDeadline` before a placeholder stands in.
-  func probe(_ key: Key, request: URLRequest) {
-    if requests[key] == nil { requests[key] = request }
-    guard !isDeferredByNetwork(key) else {
-      recordConstrained(key)
-      return
-    }
-    guard probed.insert(key).inserted else { return }
-    // Its entry from now, so a change is measured against what's drawn.
-    if entries[key] == nil { entries[key] = entry(key) }
-    let known = entry(key).size != nil
-    let tag = known ? sizes.entityTag(for: key) : nil
-    let started = ContinuousClock.now
-    let since = readEvents
-    var request = request
-    request.allowsConstrainedNetworkAccess = isAllowed(key)
-    Task { [weak self, prober, request] in
-      let result = (try? await prober(request, tag)) ?? .unknown
-      self?.probed(key, result, since: since, after: started.duration(to: .now))
-    }
-    if !known { armDeadline(key) }
-  }
-
-  /// An image held out of the layout gets `shapeDeadline` before a
-  /// placeholder stands in, whenever it becomes held.
-  private func armDeadline(_ key: Key) {
-    guard deadlines[key] == nil else { return }
-    deadlines[key] = Task { [weak self, sleep] in
-      try? await sleep(Self.shapeDeadline)
-      guard !Task.isCancelled, let self else { return }
-      self.deadlines[key] = nil
-      guard Self.isHeld(self.entry(key)) else { return }
-      self.mutate(key) { $0.overdue = true }
-      Self.trace("image-overdue", [:])
-    }
-  }
-
-  /// No shape to draw yet, nor a card: out of the layout.
-  static func isHeld(_ entry: Entry) -> Bool {
-    entry.size == nil && !entry.overdue && shows(entry.phase) == 0
-  }
-
-  /// A full read learned something about `key`'s shape: older probes yield.
-  private func noteRead(_ key: Key) {
-    readEvents += 1
-    lastReadEvent[key] = readEvents
-  }
-
-  private func probed(_ key: Key, _ result: AgentImageProbeResult, since: Int, after elapsed: Duration) {
-    let ms = Int(elapsed.components.seconds * 1000 + elapsed.components.attoseconds / 1_000_000_000_000_000)
-    let entry = self.entry(key)
-    // A full read heard from the file since this probe started: it's newer.
-    guard (lastReadEvent[key] ?? 0) <= since, entry.phase != .loaded else {
-      Self.trace("image-probe", ["ms": ms, "result": "superseded"])
-      return
-    }
-    switch result {
-    case let .size(size, tag):
-      if entry.size != size {
-        let wasOverdue = entry.overdue
-        mutate(key) { $0.size = size }
-        Self.trace("image-shape", ["ms": ms, "source": "probe", "late": wasOverdue])
-      }
-      sizes.store(size, for: key)
-      sizes.store(entityTag: tag, for: key)
-    case .notFound:
-      forget(key)
-      settle(key, .missing)
-    case .notModified, .unknown:
-      break
-    }
-    Self.trace("image-probe", ["ms": ms, "result": "\(result)".prefix(while: { $0 != "(" }).description])
-  }
+  func markPresented(_ place: String) { gallery(place).isPresented = true }
 
   /// Notes for the motion trace (lab runs with `-lab-motion-trace`).
-  private static func trace(_ name: String, _ values: [String: Any]) {
+  static func trace(_ name: String, _ values: [String: Any]) {
 #if DEBUG
     TranscriptMotionTrace.shared.note(name, values)
 #endif
-  }
-
-  // MARK: On screen
-
-  /// A marker of `sighting` came on screen: read it unless a read has
-  /// answered for it already (a recheck when its pixels are up).
-  func show(_ sighting: AgentImageSighting, request: URLRequest) {
-    let key = sighting.key
-    visible[sighting, default: 0] += 1
-    interest[key, default: 0] += 1
-    requests[key] = request
-    if entries[key] == nil { entries[key] = entry(key) }
-    if entry(key).phase == .loaded { pin(key) }
-    if entry(key).phase == .loaded, image(key) == nil {
-      // The cache let the pixels go: they're owed again, to every place that
-      // shows them, until a read brings them (however it's cancelled meanwhile).
-      fresh = fresh.filter { $0.key != key }
-      mutate(key) { entry in
-        entry.phase = .waiting
-        entry.loadedAt = nil
-      }
-    }
-    if isDeferredByNetwork(key) {
-      recordConstrained(key, sightings: [sighting])
-      return
-    }
-    if fresh.contains(sighting) { return }
-    // Already asked for: by the read under way, or the retry waiting.
-    if reads[key].map({ !$0.cancelled && $0.sightings.contains(sighting) }) == true { return }
-    if retrying[key]?.contains(sighting) == true, retries[key] != nil { return }
-    // A new place, with no retry under way or queued for it: a fresh retry budget.
-    if retries[key] == nil, retrying[key]?.contains(sighting) != true, unanswered[key]?.contains(sighting) != true {
-      failures[key] = nil
-    }
-    unanswered[key, default: []].insert(sighting)
-    enqueue(key)
-  }
-
-  /// A marker of `key` came into view: its waiting read goes ahead of the margin's.
-  func enterView(_ key: Key) {
-    inView[key, default: 0] += 1
-    pump()
-  }
-
-  /// A marker of `key` left the view (for the margin, or the screen).
-  func leaveView(_ key: Key) {
-    if let count = inView[key] { inView[key] = count > 1 ? count - 1 : nil }
-  }
-
-  /// A marker of `sighting` left the screen.
-  func hide(_ sighting: AgentImageSighting) {
-    let key = sighting.key
-    if let count = visible[sighting] { visible[sighting] = count > 1 ? count - 1 : nil }
-    interest[key] = max(0, (interest[key] ?? 0) - 1)
-    guard interest[key] == 0 else { return }
-    Task { [weak self, sleep] in
-      try? await sleep(Self.releaseDelay)
-      guard let self, self.interest[key] == 0 else { return }
-      self.pinned[key] = nil
-      self.queue.removeAll { $0 == key }
-      self.cancelRead(key)
-    }
-  }
-
-  private func cancelRead(_ key: Key) {
-    guard var read = reads[key], !read.cancelled else { return }
-    // It stays counted until its task has finished, so no more than
-    // `concurrentReads` ever run.
-    read.cancelled = true
-    reads[key] = read
-    read.task.cancel()
-    mutate(key) { entry in
-      if entry.phase == .loading { entry.phase = .waiting }
-      entry.rechecking = false
-    }
-  }
-
-  private func enqueue(_ key: Key) {
-    if !queue.contains(key), !(reads[key].map { !$0.cancelled } ?? false) { queue.append(key) }
-    pump()
-  }
-
-  private func pump() {
-    // What's in view first, then the margin, each in the order asked.
-    while reads.count < Self.concurrentReads,
-          let index = queue.firstIndex(where: { reads[$0] == nil && inView[$0] != nil })
-            ?? queue.firstIndex(where: { reads[$0] == nil }) {
-      let key = queue.remove(at: index)
-      guard let request = requests[key], (interest[key] ?? 0) > 0 else { continue }
-      start(key, request: request)
-    }
-  }
-
-  private func start(_ key: Key, request: URLRequest) {
-    nextReadID += 1
-    let id = nextReadID
-    let sightings = unanswered.removeValue(forKey: key) ?? []
-    let rechecks = entry(key).phase == .loaded && image(key) != nil
-    mutate(key) { entry in
-      if rechecks { entry.rechecking = true } else if entry.phase == .waiting { entry.phase = .loading }
-    }
-    let sent = rechecks ? validators[key].flatMap { $0.isEmpty ? nil : $0 } : nil
-    // The pixels a 304 confirms, kept until it answers whatever the cache does.
-    let pinned = rechecks ? image(key) : nil
-    var request = request
-    request.allowsConstrainedNetworkAccess = isAllowed(key)
-    let task = Task { [weak self, request] () -> Void in
-      guard let self else { return }
-      await self.read(key, id: id, request: request, validators: sent, pinned: pinned, sightings: sightings)
-    }
-    reads[key] = Read(id: id, task: task, sightings: sightings)
-  }
-
-  private func isCurrent(_ key: Key, _ id: Int) -> Bool {
-    reads[key].map { $0.id == id && !$0.cancelled } ?? false
-  }
-
-  private func read(
-    _ key: Key, id: Int, request: URLRequest, validators sent: AgentImageValidators?, pinned: UIImage?,
-    sightings: Set<AgentImageSighting>
-  ) async {
-    defer {
-      if reads[key]?.id == id { reads[key] = nil }
-      // Sightings answered meanwhile (shown again during the read) don't ask again.
-      unanswered[key]?.subtract(fresh)
-      if unanswered[key]?.isEmpty == true { unanswered[key] = nil }
-      // A sighting seen while this read ran asks for one more, if it's still on screen.
-      if !(unanswered[key] ?? []).isEmpty, (interest[key] ?? 0) > 0 { enqueue(key) } else { pump() }
-    }
-    let answered = { [self] in fresh.formUnion(sightings) }
-    do {
-      let response = try await loader(request, sent) { size in
-        Task { @MainActor [weak self] in self?.sized(key, size, id: id) }
-      }
-      guard isCurrent(key, id), !Task.isCancelled else { return requeue(key, sightings) }
-      switch response {
-      case .notModified:
-        // Put back what the cache may have let go meanwhile.
-        if image(key) == nil, let pinned { store(pinned, key) }
-        mutate(key) { $0.rechecking = false }
-      case let .file(data, received):
-        guard let image = await decoder(data) else {
-          guard isCurrent(key, id) else { return requeue(key, sightings) }
-          forget(key)
-          settle(key, .unavailable)
-          break
-        }
-        guard isCurrent(key, id), !Task.isCancelled else { return requeue(key, sightings) }
-        let size = AgentImageHeader.size(of: data, final: true) ?? image.size
-        noteRead(key)
-        let previous = self.entry(key)
-        store(image, key)
-        validators[key] = received
-        sizes.store(entityTag: received.entityTag, for: key)
-        // A recheck that brought new pixels swaps them in without a fade.
-        let loadedAt = previous.phase == .loaded ? previous.loadedAt : Date.timeIntervalSinceReferenceDate
-        set(key, Entry(phase: .loaded, size: size, loadedAt: loadedAt))
-        sizes.store(size, for: key)
-      }
-      failures[key] = nil
-      retrying[key] = nil
-      constrainedRetries[key] = nil
-      constrainedSightings[key] = nil
-      answered()
-    } catch AgentImageDownload.Failure.notFound {
-      guard isCurrent(key, id) else { return requeue(key, sightings) }
-      noteRead(key)
-      forget(key)
-      settle(key, .missing)
-      failures[key] = nil
-      answered()
-    } catch AgentImageDownload.Failure.tooLarge {
-      guard isCurrent(key, id) else { return requeue(key, sightings) }
-      forget(key)
-      settle(key, .unavailable)
-      answered()
-    } catch AgentImageDownload.Failure.constrained {
-      guard isCurrent(key, id) else { return requeue(key, sightings) }
-      if entry(key).phase == .loaded {
-        // A recheck refused under Low Data Mode keeps what's shown, unconfirmed,
-        // so tapping fetches the current file.
-        mutate(key) { $0.rechecking = false }
-        constrainedSightings[key, default: []].formUnion(sightings)
-      } else {
-        onLayoutChange?(key)
-        recordConstrained(key, sightings: sightings)
-        deadlines[key]?.cancel()
-        deadlines[key] = nil
-        probed.remove(key)
-        mutate(key) { entry in
-          entry.phase = .waiting
-          entry.overdue = false
-        }
-      }
-      failures[key] = nil
-      retrying[key] = nil
-    } catch {
-      guard isCurrent(key, id), !(error is CancellationError) else { return requeue(key, sightings) }
-      if entry(key).phase == .loaded {
-        // A recheck that failed on the way keeps what's shown, unconfirmed.
-        mutate(key) { $0.rechecking = false }
-      } else if failures[key, default: 0] < Self.retryDelays.count {
-        // A retry is coming: the preview waits at its shape rather than
-        // turning into a card and back.
-        mutate(key) { $0.phase = .waiting }
-      } else {
-        settle(key, .unavailable)
-      }
-      // Not an answer: these sightings read again on the retry.
-      retrying[key, default: []].formUnion(sightings)
-      scheduleRetry(key)
-    }
-  }
-
-  /// A read that was cancelled or replaced: its sightings still wait.
-  private func requeue(_ key: Key, _ sightings: Set<AgentImageSighting>) {
-    unanswered[key, default: []].formUnion(sightings.filter { !fresh.contains($0) })
-  }
-
-  /// Another try after a failure on the way, with backoff, while it's on screen.
-  private func scheduleRetry(_ key: Key) {
-    let attempt = failures[key, default: 0]
-    guard attempt < Self.retryDelays.count else { return }
-    failures[key] = attempt + 1
-    retries[key]?.cancel()
-    retries[key] = Task { [weak self, sleep] in
-      try? await sleep(Self.retryDelays[attempt])
-      guard !Task.isCancelled, let self else { return }
-      self.retries[key] = nil
-      guard (self.interest[key] ?? 0) > 0 else { return }
-      let onScreen = self.visible.keys.filter { $0.key == key && !self.fresh.contains($0) }
-      let wanting = (self.retrying.removeValue(forKey: key) ?? []).union(onScreen)
-      guard !wanting.isEmpty else { return }
-      self.unanswered[key, default: []].formUnion(wanting)
-      self.enqueue(key)
-    }
-  }
-
-  private func sized(_ key: Key, _ size: CGSize, id: Int) {
-    guard isCurrent(key, id) else { return }
-    let entry = self.entry(key)
-    // The current read's header is newer than a probe's 404: the file exists.
-    guard entry.phase == .loading || entry.phase == .missing else { return }
-    noteRead(key)
-    let wasMissing = entry.phase == .missing
-    if !wasMissing { guard entry.size != size else { return } }
-    let wasOverdue = entry.overdue
-    mutate(key) { entry in
-      entry.phase = .loading
-      entry.size = size
-    }
-    if !wasMissing { Self.trace("image-shape", ["source": "read", "late": wasOverdue]) }
-    // The read's validator comes with its file; until then the shape has none.
-    sizes.store(size, for: key)
-    sizes.store(entityTag: nil, for: key)
-  }
-
-  @concurrent
-  static func decode(_ data: Data, maxPixelSize: Int) async -> UIImage? {
-    ImageDownsampling.decode(data, maxPixelSize: maxPixelSize).map(UIImage.init(cgImage:))
   }
 }
 
 nonisolated extension ImageDownsampling {
   static func decode(_ data: Data, maxPixelSize: Int) -> CGImage? {
-    guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary) else {
+    guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
+          isSafeToDecode(source: source) else {
       return nil
     }
     let options: [CFString: Any] = [

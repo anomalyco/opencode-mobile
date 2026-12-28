@@ -21,6 +21,12 @@ nonisolated extension OpenCodeClient {
     }
   }
 
+  /// A value that reads as none when its shape is unknown.
+  struct Lenient<Value: Decodable & Sendable>: Decodable, Sendable {
+    var value: Value?
+    init(from decoder: Decoder) throws { value = try? Value(from: decoder) }
+  }
+
   struct DataPayload<Value: Decodable & Sendable>: Decodable, Sendable {
     var data: Value
   }

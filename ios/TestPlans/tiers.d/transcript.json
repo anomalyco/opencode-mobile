@@ -16,6 +16,8 @@
         "OpenCode/Session/SessionExport.swift",
         "OpenCode/Session/TitleBreathing.swift",
         "OpenCode/Session/BackgroundWorkPanel.swift",
+        "OpenCode/Session/CapsulePresentation.swift",
+        "OpenCode/Session/GoalPanel.swift",
         "OpenCode/Session/ShellOutput*.swift",
         "OpenCode/Media/SyntaxHighlighter.swift",
         "OpenCode/Composer/PromptOutbox.swift",

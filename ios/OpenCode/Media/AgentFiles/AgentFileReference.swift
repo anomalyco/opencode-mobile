@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import UniformTypeIdentifiers
 
 /// A file the agent named in its reply, a tool row, or a sent attachment:
@@ -103,6 +104,23 @@ nonisolated struct AgentFileReference: Equatable, Hashable, Codable, Identifiabl
     /// Shown in a dark room and dragged down to dismiss, like Photos.
     var isMedia: Bool { self == .image || isTimeBased }
   }
+
+  private var fileExtension: String { AttachmentFileType.fileExtension(name) }
+
+  /// A video AVFoundation can't open whatever it holds: a file card, never a player.
+  var isNonPlayableVideoContainer: Bool {
+    guard kind == .video else { return false }
+    if let mime = movieBlob?.mime.split(separator: ";").first, Self.nonPlayableVideoTypes.contains(String(mime)) { return true }
+    return Self.nonPlayableVideoExtensions.contains(fileExtension)
+  }
+
+  /// A video whose header `MP4HeaderParser` reads.
+  var isISOBaseMediaVideo: Bool {
+    kind == .video && ["mp4", "m4v", "mov", "qt", "3gp", "3g2"].contains(fileExtension)
+  }
+
+  /// A drawing ImageIO can't turn into pixels: a file card, never an inline image.
+  var isVectorImage: Bool { kind == .image && ["svg", "svgz"].contains(fileExtension) }
 
   // MARK: - Recognizing references
 
@@ -230,8 +248,30 @@ nonisolated struct AgentFileReference: Equatable, Hashable, Codable, Identifiabl
     var machine: MachinePath? = nil
   }
 
+  private struct TargetKey: Hashable {
+    var path: String
+    var directory: String?
+    var home: String?
+  }
+
+  static let maxRememberedTargets = 4_096
+  private static let targets = Mutex(RecencyMap<TargetKey, Target?>())
+
+  /// Worked out once per path and folder: rows ask while they draw, and the
+  /// answer (several regular expressions) depends on nothing else.
   func target(in directory: String?, home: String? = nil) -> Target? {
     guard movieBlob == nil else { return nil }
+    let key = TargetKey(path: path, directory: directory, home: home)
+    if let known = Self.targets.withLock({ $0.value(forKey: key) }) { return known }
+    let target = resolvedTarget(in: directory, home: home)
+    Self.targets.withLock { targets in
+      targets.set(target, forKey: key)
+      while targets.count > Self.maxRememberedTargets { targets.removeOldest() }
+    }
+    return target
+  }
+
+  private func resolvedTarget(in directory: String?, home: String?) -> Target? {
     // A document opened from a machine resolves its relative links on that machine.
     if let file = MachinePath(path) ?? directory.flatMap({ MachinePath($0) })?.resolving(path) {
       return Self.machineTarget(file)
@@ -257,6 +297,35 @@ nonisolated struct AgentFileReference: Equatable, Hashable, Codable, Identifiabl
     guard let last = components.last else { return nil }
     let parent = "/" + components.dropLast().joined(separator: "/")
     return Target(location: parent, relativePath: String(last), absolutePath: absolute)
+  }
+
+  /// A shared temp folder that holds `absolute`, so reading files across many
+  /// scratch subfolders starts at most one server location instead of one per
+  /// subfolder.
+  static func sharedTempRoot(for absolute: String) -> String? {
+    if isWindowsAbsolute(absolute) {
+      let parts = absolute.split(separator: "/", omittingEmptySubsequences: true)
+      if parts.count >= 6, parts[1].lowercased() == "users", parts[3].lowercased() == "appdata",
+         parts[4].lowercased() == "local", parts[5].lowercased() == "temp" {
+        let base = parts.prefix(6).joined(separator: "/")
+        if parts.count >= 8, parts[6].lowercased() == "opencode" {
+          return base + "/" + parts[6]
+        }
+        return parts.count >= 7 ? base : nil
+      }
+      return nil
+    }
+    let parts = absolute.split(separator: "/", omittingEmptySubsequences: true)
+    // macOS per-user temp: /private/var/folders/<a>/<b>/T/opencode/... (or /var/folders/...)
+    let offset = parts.first == "private" ? 1 : 0
+    if parts.count >= offset + 7, parts[offset] == "var", parts[offset + 1] == "folders",
+       parts[offset + 4] == "T", parts[offset + 5] == "opencode" {
+      return "/" + parts.prefix(offset + 6).joined(separator: "/")
+    }
+    for root in ["/private/tmp", "/tmp", "/var/tmp"] where absolute.hasPrefix(root + "/") {
+      return root
+    }
+    return nil
   }
 
   /// No location: the machine file route reads any path on that machine.
@@ -402,6 +471,12 @@ nonisolated struct AgentFileReference: Equatable, Hashable, Codable, Identifiabl
     "avi", "m4v", "mkv", "mov", "mp4", "ogv", "webm",
   ]
 
+  static let nonPlayableVideoExtensions: Set<String> = ["avi", "mkv", "ogv", "webm"]
+
+  private static let nonPlayableVideoTypes: Set<String> = [
+    "video/avi", "video/matroska", "video/ogg", "video/webm", "video/x-matroska", "video/x-msvideo",
+  ]
+
   static let audioExtensions: Set<String> = [
     "aac", "aif", "aiff", "caf", "flac", "m4a", "mp3", "oga", "ogg", "opus", "wav", "weba",
   ]
@@ -432,5 +507,38 @@ nonisolated extension OpenCodeTranscriptFile {
     var reference = AgentFileReference(path: OpenCodeMediaReference.uri(forHash: hash))
     reference.movieBlob = .init(hash: hash, name: AttachmentFileType.sanitizedName(name), mime: mime.lowercased(), byteCount: byteCount)
     return reference
+  }
+}
+
+nonisolated extension AgentFileReference.Target {
+  /// Re-anchors an outside-project read to an already-running or shared server
+  /// location: the session's folder first, then the server's default directory
+  /// (covers `~/Downloads`, `~/Desktop`, and sibling repos with no new server
+  /// location), then a shared temp root (at most one location across scratch
+  /// subfolders), and finally the file's own parent folder.
+  func anchored(in sessionDirectory: String?, defaultDirectory: String?) -> Self {
+    guard machine == nil else { return self }
+    if AgentImagePlan.isInside(self, directory: sessionDirectory) { return self }
+    if let defaultDirectory, let relative = relativePath(inside: defaultDirectory) {
+      return Self(location: defaultDirectory, relativePath: relative, absolutePath: absolutePath)
+    }
+    if let tempRoot = AgentFileReference.sharedTempRoot(for: absolutePath),
+       let relative = relativePath(inside: tempRoot) {
+      return Self(location: tempRoot, relativePath: relative, absolutePath: absolutePath)
+    }
+    return self
+  }
+
+  private func relativePath(inside root: String) -> String? {
+    if AgentFileReference.isWindowsAbsolute(absolutePath) {
+      guard let clean = AgentFileReference.normalizedWindows(root) else { return nil }
+      let prefix = clean.hasSuffix("/") ? clean : clean + "/"
+      guard absolutePath.lowercased().hasPrefix(prefix.lowercased()), absolutePath.count > prefix.count else { return nil }
+      return String(absolutePath.dropFirst(prefix.count))
+    }
+    guard let clean = AgentFileReference.normalized(root) else { return nil }
+    let prefix = clean == "/" ? "/" : clean + "/"
+    guard absolutePath.hasPrefix(prefix), absolutePath.count > prefix.count else { return nil }
+    return String(absolutePath.dropFirst(prefix.count))
   }
 }

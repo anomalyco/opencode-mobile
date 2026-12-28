@@ -249,6 +249,27 @@ struct ImageLinkPreviewTests {
     #expect(cache.image(forKey: ImageLinkLoader.key(url)) === image)
   }
 
+  @Test func aLinksShapeOutlivesItsPixelsUntilItsGone() async throws {
+    let data = imageData
+    let isGone = Mutex(false)
+    let sizes = AgentImageSizeCache.inMemory
+    func loader() -> ImageLinkLoader {
+      ImageLinkLoader(cache: DecodedImageCache(), sizes: sizes, fetch: { _, _ in
+        if isGone.withLock({ $0 }) { throw AgentImageDownload.Failure.notFound }
+        return .file(data, .init())
+      })
+    }
+    let url = try #require(URL(string: "https://example.com/shot.png"))
+    #expect(loader().cachedSize(url) == nil)
+    #expect(await loader().load(url) != nil)
+    #expect(loader().cached(url) == nil)
+    #expect(loader().cachedSize(url) == CGSize(width: 16, height: 16), "another run holds its place at once")
+    isGone.withLock { $0 = true }
+    #expect(await loader().load(url) == nil)
+    #expect(loader().cachedSize(url) == nil)
+    #expect(await ImageLinkPreviewClient.testValue.loadOriginal(url) == nil)
+  }
+
   @Test @MainActor func imageLinkBlocksParticipateInTheRowGrowthHold() throws {
     let blocks = OpenCodeMarkdownBlock.blocks(from: "https://example.com/a.png\n\nFollowing paragraph")
     let plan = ImageLinkPolicy.plan(blocks, growing: false)

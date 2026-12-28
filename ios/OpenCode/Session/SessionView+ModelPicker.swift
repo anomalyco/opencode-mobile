@@ -38,7 +38,7 @@ extension SessionView {
   @discardableResult
   func restoreFocusAfterModelList(screen: SessionFeature.State.TaskIdentity) -> Bool {
     guard store.taskIdentity == screen, scenePhase == .active, !onePicker.isOpen,
-          attachmentMenu == .closed, !showsBackgroundWork, !floatingCallCovers, !store.isAnsweringRequest,
+          attachmentMenu == .closed, openCapsule == nil, !floatingCallCovers, !store.isAnsweringRequest,
           store.dictationHold == nil, !store.isDictating, !store.isPreparingDictation,
           let field = scrollEdgeBridge.sendTransition.input, field.window != nil, field.isReachable(ignoringFade: true)
     else { return false }
@@ -88,7 +88,7 @@ extension SessionView {
       attachmentMenuRestoresFocus = false
       closeAttachmentMenu()
     }
-    showsBackgroundWork = false
+    openCapsule = nil
   }
 
   /// The session sheet takes the composer's keyboard and UIKit gives it back

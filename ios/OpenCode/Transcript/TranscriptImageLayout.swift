@@ -1,12 +1,170 @@
-import ComposableArchitecture
+import Sharing
 import SwiftUI
+
+// MARK: - One frame for every inline picture
+
+/// A lone picture at its own shape, leading, and no taller than `maxHeight`:
+/// its frame is the picture's, with nothing beside or behind it. Shapes past
+/// `JustifiedImageRows.aspects` fill a frame at that edge, cropped.
+struct InlineImageFrame: Layout {
+  let aspect: CGFloat
+  var maxHeight = MediaFrame.inlineImageMaxHeight
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    MediaFrame.fittedImageSize(aspect: aspect, columnWidth: max(0, proposal.width ?? 360), maxHeight: maxHeight)
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    for view in subviews { view.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size)) }
+  }
+}
+
+/// Media one under another. One that shows nothing yet, or no longer, stays
+/// mounted at no height and leaves no gap.
+struct MediaStack: Layout {
+  var spacing: CGFloat
+
+  private nonisolated func arrange(_ subviews: Subviews, width: CGFloat?) -> (tops: [CGFloat], size: CGSize) {
+    var tops: [CGFloat] = [], size = CGSize.zero
+    for subview in subviews {
+      let own = subview.sizeThatFits(.init(width: width, height: nil))
+      if own.height >= 0.5, size.height > 0 { size.height += spacing }
+      tops.append(size.height)
+      size.height += own.height
+      size.width = max(size.width, own.width)
+    }
+    return (tops, size)
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    arrange(subviews, width: proposal.width).size
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    for (subview, top) in zip(subviews, arrange(subviews, width: proposal.width).tops) {
+      subview.place(at: CGPoint(x: bounds.minX, y: bounds.minY + top), proposal: .init(width: proposal.width, height: nil))
+    }
+  }
+}
+
+/// What lies behind a picture: seen through a transparent one, and while its
+/// pixels load. Dark ink on nothing would vanish on a dark page, so there it
+/// gets the light surface it was drawn for.
+struct InlineImageBacking: View {
+  var hasDarkInk = false
+  @Environment(\.colorScheme) private var colorScheme
+
+  var body: some View {
+    if hasDarkInk {
+      colorScheme == .dark ? Color(white: 0.96) : Color(.systemBackground)
+    } else {
+      Color(.secondarySystemBackground)
+    }
+  }
+}
+
+extension View {
+  /// The edge every inline picture has: its corners, and the hairline that
+  /// holds a pale one off a pale page.
+  func inlineImageEdge(_ shape: some InsettableShape) -> some View {
+    clipShape(shape)
+      .overlay {
+        shape.strokeBorder(MediaFrame.hairline, lineWidth: MediaFrame.hairlineWidth).allowsHitTesting(false)
+      }
+  }
+
+  /// The menu every inline picture has, which lifts it by its own `outline`.
+  /// `file` is where it was read from;
+  /// `source` names the original when it isn't a file (a web address, a
+  /// `data:` or `media:` URL), so saving can start from that.
+  func inlineImageMenu(
+    outline: some Shape, image: UIImage?, name: String, file: AgentFileReference? = nil, source: String? = nil,
+    open: @escaping () -> Void
+  ) -> some View {
+    contentShape(.contextMenuPreview, outline)
+      .modifier(InlineImageMenu(image: image, name: name, file: file, source: source, open: open))
+  }
+}
+
+private struct InlineImageMenu: ViewModifier {
+  let image: UIImage?
+  let name: String
+  let file: AgentFileReference?
+  let source: String?
+  let open: () -> Void
+  @Environment(\.inlineMediaActions) private var actions
+
+  func body(content: Content) -> some View {
+    content.contextMenu {
+      Button("Open", systemImage: "arrow.up.left.and.arrow.down.right", action: open)
+      if let image {
+        Divider()
+        Button("Copy Image", systemImage: "doc.on.doc") { actions.copyImage(image) }
+        Button("Save to Photos", systemImage: "square.and.arrow.down") { actions.saveImage(image, file, source) }
+        Button("Share…", systemImage: "square.and.arrow.up") { actions.shareImage(image, name, file) }
+      }
+      if let file, file.movieBlob == nil {
+        Divider()
+        Button("Copy Path", systemImage: "link") { actions.copyText(file.path) }
+      }
+    }
+  }
+}
+
+nonisolated extension CACornerMask {
+  /// A tile's outline in a group of pictures: a card's corner where it's on
+  /// the group's own corner, a small one where it meets another tile.
+  func tileShape(outer: CGFloat, inner: CGFloat) -> UnevenRoundedRectangle {
+    UnevenRoundedRectangle(
+      topLeadingRadius: contains(.layerMinXMinYCorner) ? outer : inner,
+      bottomLeadingRadius: contains(.layerMinXMaxYCorner) ? outer : inner,
+      bottomTrailingRadius: contains(.layerMaxXMaxYCorner) ? outer : inner,
+      topTrailingRadius: contains(.layerMaxXMinYCorner) ? outer : inner,
+      style: .continuous
+    )
+  }
+}
+
+/// The number of pictures past the last tile shown, over it.
+struct ImageOverflowCount: View {
+  let count: Int
+
+  var body: some View {
+    ZStack {
+      Color.black.opacity(0.42)
+      Text("+\(count)")
+        .font(.title3.weight(.semibold))
+        .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .foregroundStyle(.white)
+        .padding(.horizontal, 8)
+    }
+    .allowsHitTesting(false)
+    .accessibilityHidden(true)
+  }
+}
+
+/// A picture's place in its row, to say how much its height is about to
+/// change by. Held in `@State`, never observed.
+final class InlineImageRow {
+  let anchor = AgentImageRowAnchor()
+  /// The column it's in, once laid out.
+  var width: CGFloat = 0
+  /// What it shows now: a cell used again takes its row to another.
+  weak var owner: AnyObject?
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
+}
+
+// MARK: - Tool images
 
 /// Images a tool read, whole and in order, so they can be read without
 /// opening them: justified rows (`JustifiedImageRows`) where each row's images
 /// share a height and together fill the width, up to `maxVisibleTiles` inline
 /// (larger sets show a `+N` badge on the final visible tile). Never decodes
 /// images synchronously in `body`; tapping any tile opens every image in the
-/// native gallery.
+/// native gallery. Images the server no longer has aren't shown.
 struct ToolImageMosaic: View {
   /// Maximum number of tiles rendered inline in one mosaic cell.
   nonisolated static let maxVisibleTiles = 12
@@ -18,10 +176,28 @@ struct ToolImageMosaic: View {
   /// until loaded, and again after a memory warning empties the caches.
   @State private var loadedAspects: [String: CGFloat] = [:]
   /// The row's place in the transcript, to say its height is about to change.
-  @State private var row = AgentImageRowAnchor()
+  @State private var row = InlineImageRow()
+  /// Images found gone while they loaded.
+  @State private var missing: Set<String> = []
+  @Environment(\.transcriptDragContext) private var dragContext
   @Shared(.experimental(.mediaCarousel)) private var mediaCarouselExperiment
 
+  /// The images the server still has, as far as anyone has asked.
+  nonisolated static func available(_ images: [OpenCodeImageAttachment], server: OpenCodeServer?) -> [OpenCodeImageAttachment] {
+    images.filter { !MediaReferenceResolver.isUnavailable($0, server: server) }
+  }
+
   var body: some View {
+    let images = Self.available(images, server: dragContext.server).filter { !missing.contains($0.id) }
+    if images.isEmpty {
+      Color.clear.frame(height: 0).accessibilityHidden(true)
+    } else {
+      mosaic(images)
+    }
+  }
+
+  @ViewBuilder
+  private func mosaic(_ images: [OpenCodeImageAttachment]) -> some View {
     let usesCarousel = ExperimentalFeature.mediaCarousel.isActive(mediaCarouselExperiment) && images.count >= 2
     if usesCarousel {
       let carouselLongEdge = MediaCarouselLayout.cardThumbnailLongEdge
@@ -44,11 +220,10 @@ struct ToolImageMosaic: View {
           index: index,
           total: images.count,
           maxLongEdge: carouselLongEdge,
-          fillsCard: true,
           cornerRadius: cornerRadius,
-          borderColor: Color.primary.opacity(0.08),
           onPreview: onPreview,
-          onLoad: { size in loaded(size, for: attachment.id, laidOutAt: cardAspect, revisesRowHeight: false) }
+          onLoad: { size in loaded(size, for: attachment.id, laidOutAt: cardAspect) },
+          onMissing: { gone(attachment.id) }
         )
       }
       .accessibilityElement(children: .contain)
@@ -63,6 +238,7 @@ struct ToolImageMosaic: View {
         MediaReferenceResolver.headerPixelSize(for: attachment) ?? image?.size
       }
       let aspects = Self.aspects(visibleImages, decoded: sizes, loaded: loadedAspects)
+      let corners = JustifiedImageRows.corners(aspects: aspects)
       JustifiedImagesLayout(aspects: aspects) {
         ForEach(Array(visibleImages.enumerated()), id: \.element.id) { index, attachment in
           let isOverflowTile = overflowCount > 0 && index == visibleCount - 1
@@ -74,13 +250,16 @@ struct ToolImageMosaic: View {
             maxLongEdge: maxLongEdge,
             overflowCount: isOverflowTile ? overflowCount : 0,
             mediaIDs: isOverflowTile ? images[index...].map(\.id) : [attachment.id],
+            corners: corners[index],
             onPreview: onPreview,
-            onLoad: { size in loaded(size, for: attachment.id, laidOutAt: aspects[index], revisesRowHeight: true) }
+            onLoad: { size in loaded(size, for: attachment.id, laidOutAt: aspects[index], among: aspects, at: index) },
+            onMissing: { gone(attachment.id) }
           )
         }
       }
       .clipped()
-      .background { AgentImageRowAnchor.Placement(anchor: row) }
+      .background { AgentImageRowAnchor.Placement(anchor: row.anchor) }
+      .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { row.width = $0 }
       .accessibilityElement(children: .contain)
       .accessibilityIdentifier("tool-image-mosaic")
     }
@@ -140,13 +319,28 @@ struct ToolImageMosaic: View {
   /// list eases it, or lands it with the offset compensated above the
   /// reader, and takes the height through the cell's self-sizing, never a
   /// SwiftUI height animation as well.
-  private func loaded(_ size: CGSize, for id: String, laidOutAt: CGFloat, revisesRowHeight: Bool = true) {
+  /// The carousel's height never changes, so it passes no `aspects`.
+  private func loaded(_ size: CGSize, for id: String, laidOutAt: CGFloat, among aspects: [CGFloat] = [], at index: Int = 0) {
     let change = Self.change(for: size, known: loadedAspects[id], laidOutAt: laidOutAt)
-    if revisesRowHeight, change.revisesRow { row.revised() }
+    if change.revisesRow, aspects.indices.contains(index) {
+      var next = aspects
+      next[index] = change.record ?? laidOutAt
+      let height = { JustifiedImageRows(aspects: $0, width: row.width).height }
+      row.anchor.revised(delta: height(next) - height(aspects))
+    }
     guard let aspect = change.record else { return }
     var transaction = Transaction()
     transaction.disablesAnimations = true
     withTransaction(transaction) { loadedAspects[id] = aspect }
+  }
+
+  /// The server no longer has it: its tile goes, and the rest close up.
+  private func gone(_ id: String) {
+    guard !missing.contains(id) else { return }
+    row.anchor.revised()
+    var transaction = Transaction()
+    transaction.disablesAnimations = true
+    withTransaction(transaction) { _ = missing.insert(id) }
   }
 }
 
@@ -191,7 +385,7 @@ nonisolated struct JustifiedImageRows: Equatable {
   static let aspects: ClosedRange<CGFloat> = 0.2...8
   /// A lone image may stand this tall (a phone screenshot would otherwise
   /// run to two screens).
-  static let singleMaxHeight: CGFloat = 520
+  static let singleMaxHeight = MediaFrame.toolImageMaxHeight
 
   let frames: [CGRect]
   let height: CGFloat
@@ -260,29 +454,45 @@ nonisolated struct JustifiedImageRows: Equatable {
     self.frames = frames
     height = max(0, y - spacing)
   }
+
+  /// Which corners of each tile are the group's own: the first and last tile
+  /// of the first and last rows. Rows break the same way at any width a
+  /// column has, so these hold before it's laid out.
+  static func corners(aspects: [CGFloat], width: CGFloat = 370) -> [CACornerMask] {
+    let frames = Self(aspects: aspects, width: width).frames
+    guard let top = frames.first?.minY, let bottom = frames.last?.minY else { return aspects.map { _ in .all } }
+    return frames.map { frame in
+      let row = frames.filter { $0.minY == frame.minY }
+      // Each row's end is its own: one held to the height cap stops short of the edge.
+      let isLast = frame.maxX >= (row.map(\.maxX).max() ?? 0)
+      var corners: CACornerMask = []
+      if frame.minX == 0, frame.minY == top { corners.insert(.layerMinXMinYCorner) }
+      if frame.minX == 0, frame.minY == bottom { corners.insert(.layerMinXMaxYCorner) }
+      if isLast, frame.minY == top { corners.insert(.layerMaxXMinYCorner) }
+      if isLast, frame.minY == bottom { corners.insert(.layerMaxXMaxYCorner) }
+      return corners
+    }
+  }
 }
 
-struct MarkdownImage: View {
-  let source: String
-  let alt: String
-  let server: OpenCodeServer
-  let directory: String?
-  let onPreview: (TranscriptImagePreview) -> Void
-  /// The local file a failed load shows as a card instead.
-  var fallbackFile: AgentFileReference?
-  var onOpenFile: (AgentFileReference) -> Void = { _ in }
-  /// A `data:` source can be megabytes, so the key is built once per view value.
-  private let cacheKey: String
-  @Dependency(\.openCodeClient) private var openCodeClient
-  @State private var image: UIImage?
-  /// Bumped by Try Again, to load once more.
-  @State private var attempt = 0
-  @State private var failed = false
-  /// A file outside the session's folder was tapped to load.
-  @State private var allowsOutside = false
-  /// Marks the hosting row revised before an async load, failure, or retry resizes it.
-  @State private var row = AgentImageRowAnchor()
+// MARK: - Markdown images
 
+/// An image a reply embeds, at its own shape on the prose's leading edge. It
+/// takes no room until it's known to be there and what shape it is
+/// (`MarkdownImageLoader`), then holds that place while its pixels load.
+/// One that's gone, empty or no picture takes none.
+struct MarkdownImage: View {
+  let alt: String
+  let onPreview: (TranscriptImagePreview) -> Void
+  let onOpenFile: (AgentFileReference) -> Void
+  private let source: MarkdownImageSource
+  @Environment(\.mediaAvailability) private var availability
+  @Environment(\.mediaFallbackPaths) private var fallbackPaths
+  @Environment(\.agentImageOccurrence) private var occurrence
+  @Environment(\.mediaBlockGap) private var gap
+  @State private var place = MarkdownImagePlace()
+
+  /// `fallbackFile` is the file the source names, when the caller has it.
   init(
     source: String,
     alt: String,
@@ -292,101 +502,148 @@ struct MarkdownImage: View {
     fallbackFile: AgentFileReference? = nil,
     onOpenFile: @escaping (AgentFileReference) -> Void = { _ in }
   ) {
-    self.source = source
     self.alt = alt
-    self.server = server
-    self.directory = directory
     self.onPreview = onPreview
-    self.fallbackFile = fallbackFile
     self.onOpenFile = onOpenFile
-    cacheKey = "\(server.persistenceID)|\(directory ?? "")|\(source)"
+    self.source = MarkdownImageSource(source, server: server, directory: directory, file: fallbackFile)
+  }
+
+  private struct Asked: Equatable {
+    var key: String
+    var occurrence: String
   }
 
   var body: some View {
-    let shown = image ?? openCodeClient.cachedMarkdownImage(cacheKey)
-    let outside = allowsOutside ? nil : Self.outsideFile(source: source, file: fallbackFile, server: server, directory: directory)
-    Group {
-      if let shown {
-        Button {
-          onPreview(.init(id: cacheKey, image: shown, label: alt.isEmpty ? "Image" : alt))
-        } label: {
-          MediaThumbnail(image: shown, ids: [cacheKey], fits: true, maxHeight: 360, cornerRadius: TranscriptMetrics.cardCornerRadius)
-            .frame(maxWidth: .infinity, maxHeight: 360)
-            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
-            .clipShape(.rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
-        }
-        .buttonStyle(.plain)
-        .transcriptDragSource(
-          .image(
-            image: shown,
-            name: fallbackFile?.name ?? (alt.isEmpty ? "image" : alt),
-            file: fallbackFile,
-            server: server,
-            directory: directory
-          ),
-          cornerRadius: TranscriptMetrics.cardCornerRadius
-        )
-        .accessibilityLabel("Open \(alt.isEmpty ? "image" : alt)")
-      } else if let outside {
-        Button { allowOutside() } label: {
-          AgentImageStatusCard(file: outside, status: .outside)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(outside.name)
-        .accessibilityValue(AgentImagePlan.outsideAccessibilityValue(for: outside, in: directory))
-        .accessibilityHint("Loads the image")
-        .accessibilityIdentifier("markdown-image-outside")
-      } else if failed {
-        failedCard
-      } else {
-        ProgressView()
-          .frame(maxWidth: .infinity, minHeight: 120)
-          .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
+    let loader = MarkdownImageLoader.current
+    let shown = loader.slot(for: source).shown
+    content(shown, loader: loader)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background { AgentImageRowAnchor.Placement(anchor: place.row.anchor) }
+      .onGeometryChange(for: CGSize.self, of: { $0.size }) { size in
+        place.row.width = size.width
+        if shown.isCard { place.cardHeight = size.height }
       }
-    }
-    .background { AgentImageRowAnchor.Placement(anchor: row) }
-    .task(id: "\(cacheKey)#\(attempt)|\(outside == nil)") {
-      if let cached = openCodeClient.cachedMarkdownImage(cacheKey) {
-        applyState(image: cached, failed: false, hadImage: shown != nil)
-        return
+      .onMediaVisibilityChange { isVisible, isNear in
+        place.isVisible = isVisible
+        place.isNear = isNear
+        report(to: loader)
       }
-      guard outside == nil else { return }
-      if failed {
-        applyState(image: nil, failed: false, hadImage: shown != nil)
+      // The same view can come to show another image (a cell used again).
+      .onChange(of: Asked(key: source.key, occurrence: occurrence)) { report(to: loader) }
+  }
+
+  @ViewBuilder
+  private func content(_ shown: MarkdownImageShown, loader: MarkdownImageLoader) -> some View {
+    if let size = shown.frame {
+      picture(shown, size: size, loader: loader)
+    } else {
+      switch shown.phase {
+      case let .card(file): card(file)
+      case let .outside(file, isLoading): outsideCard(file, isLoading: isLoading, loader: loader)
+      case let .notFound(file): AgentImageStatusCard(file: file, status: .notFound)
+      case .pending, .loaded, .missing, .stalled: Color.clear.frame(height: 0).accessibilityHidden(true)
       }
-      guard let loaded = await openCodeClient.markdownImage(
-        server,
-        directory,
-        source,
-        fallbackFile?.target(in: directory)
-      ) else {
-        applyState(image: nil, failed: true, hadImage: shown != nil)
-        return
-      }
-      applyState(image: loaded, failed: false, hadImage: shown != nil)
     }
   }
 
-  /// The file when it's outside the session's folder: reading it would boot
-  /// that folder's whole server graph, so it waits for a tap, as an agent
-  /// image there does (`AgentImageGallery`).
-  nonisolated static func outsideFile(
-    source: String, file: AgentFileReference?, server: OpenCodeServer, directory: String?
-  ) -> AgentFileReference? {
-    guard let file, let target = file.target(in: directory), !AgentImagePlan.isInside(target, directory: directory),
-          server.imageRequest(for: source, in: directory) == nil
-    else { return nil }
-    return file
+  private var name: String {
+    if let file = source.file { return file.name }
+    if !alt.isEmpty { return alt }
+    if case let .web(url) = source.origin, !url.lastPathComponent.isEmpty, url.lastPathComponent != "/" { return url.lastPathComponent }
+    return "Image"
   }
 
-  private func allowOutside() {
-    row.revised()
-    var transaction = Transaction()
-    transaction.disablesAnimations = true
-    withTransaction(transaction) { allowsOutside = true }
+  private func report(to loader: MarkdownImageLoader) {
+    guard place.isNear else { return loader.leave(place.token) }
+    place.shownKey = source.key
+    loader.show(source, at: place.token, .init(
+      isVisible: place.isVisible, occurrence: occurrence, availability: availability, fallbackPaths: fallbackPaths,
+      willChange: { [place, gap] old, new in place.willChange(from: old, to: new, gap: gap) }
+    ))
   }
 
-  /// Whether changing between placeholder, loaded image, and failed card alters row height.
+  private func picture(_ shown: MarkdownImageShown, size: CGSize, loader: MarkdownImageLoader) -> some View {
+    // Before it has said where it is, a view draws what's in memory, so a cell
+    // coming back never shows its placeholder first.
+    let image = shown.image ?? (place.shownKey == source.key ? nil : loader.cachedImage(source))
+    let radius = MediaFrame.cornerRadius
+    let outline = RoundedRectangle(cornerRadius: radius, style: .continuous)
+    let file = loader.resolvedFile(for: source)
+    let open = {
+      if let image {
+        onPreview(.init(id: source.key, image: image, label: alt.isEmpty ? "Image" : alt))
+      } else if shown.phase == .stalled {
+        loader.retry(source)
+      } else if let file {
+        onOpenFile(file)
+      }
+    }
+    return Button(action: open) {
+      InlineImageFrame(aspect: size.width / max(size.height, 1)) {
+        ZStack {
+          InlineImageBacking(hasDarkInk: image != nil && shown.hasDarkInk)
+          if let image {
+            AgentImagePixels(mediaID: source.key, image: image, loadedAt: shown.loadedAt, radius: radius)
+          } else if shown.phase == .stalled {
+            Image(systemName: "arrow.clockwise").font(.title3).foregroundStyle(.secondary)
+          } else {
+            AgentImageWaiting()
+          }
+        }
+      }
+      .inlineImageEdge(outline)
+    }
+    .buttonStyle(.plain)
+    .transcriptDragSource(
+      image.map { .image(image: $0, name: name, file: file, server: source.server, directory: source.directory) },
+      cornerRadius: radius
+    )
+    .inlineImageMenu(outline: outline, image: image, name: name, file: file, source: file == nil ? source.text : nil, open: open)
+    .accessibilityLabel("Open \(alt.isEmpty ? "image" : alt)")
+    .accessibilityValue(image != nil ? "" : shown.phase == .stalled ? "Couldn’t load image" : "Loading")
+    .accessibilityHint(image == nil && shown.phase == .stalled ? "Tries again" : "")
+  }
+
+  /// There, but not a picture to draw in place: its card opens it.
+  @ViewBuilder
+  private func card(_ file: AgentFileReference?) -> some View {
+    if let file {
+      Button { onOpenFile(file) } label: { cardFace("chevron.right", detail: file.typeLabel) }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Open \(name)")
+        .accessibilityValue(file.typeLabel)
+        .accessibilityIdentifier("markdown-image-card")
+    } else if case let .web(url) = source.origin {
+      Link(destination: url) { cardFace("arrow.up.right", detail: url.host() ?? "Image") }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Open \(name)")
+        .accessibilityIdentifier("markdown-image-card")
+    }
+  }
+
+  private func cardFace(_ trailingSymbolName: String, detail: String) -> some View {
+    FileAttachmentCard(name: name, symbolName: "photo", width: 260, trailingSymbolName: trailingSymbolName) {
+      Text(detail)
+    }
+    .frame(minHeight: 44)
+    .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: MediaFrame.cornerRadius))
+    .contentShape(.rect(cornerRadius: MediaFrame.cornerRadius))
+  }
+
+  private func outsideCard(_ file: AgentFileReference, isLoading: Bool, loader: MarkdownImageLoader) -> some View {
+    Button { loader.allowOutside(source) } label: {
+      AgentImageStatusCard(file: file, status: isLoading ? .loading : .outside)
+    }
+    .buttonStyle(.plain)
+    .allowsHitTesting(!isLoading)
+    .accessibilityLabel(file.name)
+    .accessibilityValue(isLoading ? "Loading" : AgentImagePlan.outsideAccessibilityValue(for: file, in: source.directory))
+    .accessibilityHint("Loads the image")
+    .accessibilityIdentifier("markdown-image-outside")
+  }
+
+  /// Whether going from one state to another changes the row's height: a
+  /// picture's frame coming or going, or a card without one.
   nonisolated static func revisesRow(
     hadImage: Bool,
     wasFailed: Bool,
@@ -395,53 +652,34 @@ struct MarkdownImage: View {
   ) -> Bool {
     hadImage != nextImage || (!nextImage && wasFailed != nextFailed)
   }
+}
 
-  private func applyState(image nextImage: UIImage?, failed nextFailed: Bool, hadImage: Bool) {
-    if Self.revisesRow(hadImage: hadImage, wasFailed: failed, nextImage: nextImage != nil, nextFailed: nextFailed) {
-      row.revised()
-    }
-    var transaction = Transaction()
-    transaction.disablesAnimations = true
-    withTransaction(transaction) {
-      image = nextImage
-      failed = nextFailed
-    }
+/// Where a Markdown image is, for its loader and its row. Held in `@State`,
+/// never observed.
+private final class MarkdownImagePlace {
+  let token = UUID()
+  let row = InlineImageRow()
+  var isVisible = false
+  var isNear = false
+  /// The image it last told the loader about.
+  var shownKey: String?
+  var cardHeight: CGFloat = 60
+  nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
+
+  /// Tells the row before its height changes, and by how much: `gap` is what
+  /// the block takes around it while it shows something.
+  func willChange(from old: MarkdownImageShown, to new: MarkdownImageShown, gap: CGFloat) {
+    let toggles = old.isShown == new.isShown ? 0 : new.isShown ? gap : -gap
+    let delta = height(new) - height(old) + toggles
+    guard abs(delta) > 0.5 || MarkdownImage.revisesRow(
+      hadImage: old.frame != nil, wasFailed: old.isCard, nextImage: new.frame != nil, nextFailed: new.isCard
+    ) else { return }
+    row.anchor.revised(delta: delta)
   }
 
-  private func retry() {
-    if failed { row.revised() }
-    var transaction = Transaction()
-    transaction.disablesAnimations = true
-    withTransaction(transaction) {
-      failed = false
-      attempt += 1
-    }
-  }
-
-  /// An image that didn't load says so: a broken-photo glyph, its name, and
-  /// “Couldn’t load image”. A tap tries again; holding offers Open (the
-  /// viewer explains what went wrong) when it's a file.
-  private var failedCard: some View {
-    let name = fallbackFile?.name ?? (alt.isEmpty ? "Image" : alt)
-    return Button { retry() } label: {
-      FileAttachmentCard(name: name, symbolName: "photo.badge.exclamationmark", width: 260, trailingSymbolName: "arrow.clockwise") {
-        Text("Couldn’t load image")
-      }
-      .frame(minHeight: 44)
-      .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
-      .contentShape(.rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
-    }
-    .buttonStyle(.plain)
-    .contextMenu {
-      Button("Try Again", systemImage: "arrow.clockwise") { retry() }
-      if let fallbackFile {
-        Button("Open", systemImage: "doc.text.magnifyingglass") { onOpenFile(fallbackFile) }
-      }
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .accessibilityLabel(name)
-    .accessibilityValue("Couldn’t load image")
-    .accessibilityHint("Tries again")
-    .accessibilityIdentifier("markdown-image-failed")
+  private func height(_ shown: MarkdownImageShown) -> CGFloat {
+    if shown.isCard { return cardHeight }
+    guard let size = shown.frame else { return 0 }
+    return MediaFrame.fittedImageSize(aspect: size.width / max(size.height, 1), columnWidth: row.width).height
   }
 }

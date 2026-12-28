@@ -71,6 +71,8 @@ extension TranscriptListViewController {
        CACurrentMediaTime() - inserted.time < RowEntrance.window {
       RowEntrance.add(to: cell, style: inserted.style)
     }
+    // Prepared ahead of the scroll, and its content changed size since.
+    if let item, (cell as? TranscriptHostingCell)?.needsMeasurement == true { scheduleRowResize(for: item) }
     if !isApplyingSnapshot, !isExecutingCommands, !isInLayoutSubviews, case .message? = item, establishContentLayoutIfNeeded() {
       reportLayoutChanged()
     }
@@ -183,6 +185,7 @@ extension TranscriptListViewController {
     guard note.object as? UIScene === view.window?.windowScene else { return }
     isSceneInBackground = true
     inlineAudioPlayer.pause()
+    inlineVideoPlayer.pause()
     markHandoff?.cancel()
     releaseKeyboardPlace(expectingKeyboardReturn: false, animated: false)
     cancelBorrowedDrag()
@@ -200,6 +203,7 @@ extension TranscriptListViewController {
     // never reported its end.
     releaseStrandedGesture(reason: "foreground")
     updateEmptyPulse()
+    recheckMissingMedia()
     // Before the scene's first frame back: the reader arrives on the decision.
     landOnNewMessagesIfBack(inFront: true)
   }
@@ -285,11 +289,16 @@ extension TranscriptListViewController {
           run: visit.userRunsByStableID[stableID] ?? .alone,
           send: { [weak self] in self?.send($0) }
         )
+        .environment(\.transcriptRowHost, cell.rowHost)
         .environment(\.transcriptTextReveal, textReveal)
         .environment(\.imagePreviews, true)
         .environment(\.agentImageRowGrowth, rowGrowth)
         .environment(\.linkPreviewStore, linkPreviews)
         .environment(\.inlineAudioPlayer, inlineAudioPlayer)
+        .environment(\.inlineVideoPlayer, inlineVideoPlayer)
+        .environment(\.mediaAvailability, mediaAvailability)
+        .environment(\.mediaFallbackPaths, mediaFallbackPaths())
+        .environment(\.inlineMediaActions, inlineMediaActions)
         .environment(\.linkPreviewRevision, linkPreviews.revision(of: stableID))
         .environment(\.linkPreviewRow, stableID)
         .environment(\.sessionLinks, SessionLinkContext(targets: configuration.sessionLinks, row: stableID) { [weak self] ids in
@@ -335,7 +344,9 @@ extension TranscriptListViewController {
           let activity = configuration.working ?? WorkingActivity(needsInput: configuration.hasPendingRequests)
           WorkingLineRow(activity: activity)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .reportsRowHeight()
         }
+        .environment(\.transcriptRowHost, cell.rowHost)
         // Cells don't inherit the session's environment. The run's key
         // names the orb, so it keeps its pose across reuse, remounts, and
         // a draft becoming its session.
@@ -402,6 +413,7 @@ extension TranscriptListViewController {
       cell.fittedHeight = { [weak self] measured, frame in
         self?.fittedHeight(for: itemID, measured: measured, frame: frame) ?? measured
       }
+      cell.onNaturalHeightMismatch = { [weak self] in self?.scheduleRowResize(for: itemID) }
     case .empty:
       cell.fittedHeight = { [weak self] measured, _ in
         self?.fittedEmptyHeight(measured: measured) ?? measured

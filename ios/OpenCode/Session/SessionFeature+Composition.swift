@@ -2,7 +2,7 @@ import ComposableArchitecture
 import Foundation
 
 extension SessionFeature {
-  nonisolated enum CancelID: Hashable, Sendable { case universalLink, models, requests, inbox, inboxFetch, promptEcho, requestsRetry, requestsChanged, freshness, watchdog, earlierHistory, familyRefresh, shells, jobs, revert, interrupt(Int), interruptSettle(Int), runEndCheck(Int), strandedSteer(Int), viewReceipt, resyncDelay, resyncMinimum, voiceExit, voiceViewing, autocompleteCatalog, autocompleteCommands, autocompleteFiles, autocompleteSessions, autocompleteAutoRun, autocompleteCommand, autocompleteCommandWait, agents, missingFolderMove, windowReset }
+  nonisolated enum CancelID: Hashable, Sendable { case universalLink, models, requests, inbox, inboxFetch, promptEcho, requestsRetry, requestsChanged, freshness, watchdog, earlierHistory, familyRefresh, shells, jobs, goal, revert, interrupt(Int), interruptSettle(Int), runEndCheck(Int), strandedSteer(Int), viewReceipt, resyncDelay, resyncMinimum, voiceExit, voiceViewing, autocompleteCatalog, autocompleteCommands, autocompleteFiles, autocompleteSessions, autocompleteAutoRun, autocompleteCommand, autocompleteCommandWait, agents, missingFolderMove, windowReset, sideQuestion(UUID) }
 
   typealias BodyCache = ReducerBodyCache<State, Action, Void>
 
@@ -257,8 +257,8 @@ extension SessionFeature {
   /// thread in Debug (`SessionFeatureStackBudgetTests`).
   static let coreSteps: [(SessionFeature) -> (inout State, Action, inout Bool) -> Effect<Action>] = [
     reduceCallAndBindings, reduceStream, reducePendingInputs, reduceSending, reduceDictation,
-    reduceRunLifecycle, reduceModelsAndFamily, reduceBrowserAndBackgroundWork, reduceAttachments,
-    reduceRequests, reduceSessionMedia, reduceHistory,
+    reduceRunLifecycle, reduceModelsAndFamily, reduceBrowserAndBackgroundWork, reduceGoal, reduceAttachments,
+    reduceRequests, reduceSessionMedia, reduceSideQuestions, reduceHistory,
   ]
 
   func reduceCore(_ state: inout State, _ action: Action) -> Effect<Action> {

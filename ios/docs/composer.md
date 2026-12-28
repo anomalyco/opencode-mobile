@@ -955,19 +955,31 @@ extra attempts; the identity is observational only (network-resilience.md).
   (“Couldn’t switch model: …”). A call applies it inside its `RetryBudget`; a session
   it creates with a refused model gets nothing sent (`pickWaiting`).
 
-## Agent Selection (experimental `agentSelection`, OC-511)
+## Agent Selection (OC-511)
 
-- Only its own switch turns it on: All Experiments leaves it out
-  ([experiments.md](experiments.md#all-experiments-p217)), so the row shows only the model
-  chip unless someone asks for agents.
-- Off, the composer is unchanged. On, an agent chip (the agent's name and a chevron,
+- **Settings › Sessions › Agent Selection** (`@Shared(.agentSelection)`), off by default. Off,
+  no chip shows and no agent is sent: sessions keep the server's. Android has it on by
+  default; the difference is deliberate.
+- On, an agent chip (the agent's name and a chevron,
   `ComposerAgentChip`, `Composer/AgentPicker.swift`) sits before the model chip in the
-  accessory row. It's a stock `Menu`: one Agent section of checkmark toggles, the server's
-  primary agents (`GET /api/agent` for the session's directory, `mode` primary or all, not
-  hidden), each with its description's first sentence. Mounting the chip (the composer
-  expanding) lists them once per folder (`AgentSelectionState.listedDirectory`): later
+  accessory row. The name is capped at 96 pt and rolls as it changes. Beside it the model
+  chip matches: name and chevron, with no provider mark or level. It's a stock `Menu` of
+  checkmark toggles, names only: the server's primary agents (`GET /api/agent` for the
+  session's directory, `mode` primary or all, not hidden). A draft lists them as it appears,
+  even with the setting off. Mounting the chip (the composer expanding) lists them once per folder (`AgentSelectionState.listedDirectory`): later
   mounts ask again only after the folder changed (a draft moved to another project
   clears the list) or the last read failed.
+- **The model follows the agent**, as on desktop, in drafts and open sessions (`pickAgent`).
+  The agent picked gets back the model it last had here (`modelPicks`, in memory; a draft
+  keeps only hand picks, and they go with it once it's a session). Without one it takes its
+  configured `model` while the server offers it, at the level last picked for it, else the
+  agent's own; then the model any new session starts on (`agentDefaultModel`). Only a draft
+  counts the last session's model there, and not when it's just the model that session's agent
+  is set to (`lastSessionUsedItsAgentsModel`). With the setting off a draft follows the
+  server's default agent, listed first. In a session the model waits for the next send
+  (`pendingModel`), and it never joins the recents or saved levels. A subagent keeps the
+  model it was given. Android keeps the model when an open session's agent changes; the
+  difference is deliberate.
 - A pick (`agentPicked`, `.selection`) is remembered per session in `sessionAgents`
   (`session-agents.json`); a draft holds it in `draftAgent` and hands it to the session its
   first send creates. The chip shows that pick, else the session's `agent`, else (a draft)
@@ -1057,6 +1069,18 @@ extra attempts; the identity is observational only (network-resilience.md).
   content cross-fades (`Motion.reduced`, never slower than the spring it replaces); searching snaps
   heights, slots, and the highlight. `ComposerAutocompleteTests`, `ComposerAutocompleteMotionTests`, and
   `ComposerAutocompleteLabTests` pin the reducer, payload mapping, and per-frame glass trace.
+- **Side questions.** `/btw <question>` is the first command listed (once the server's own
+  have loaded), and works typed out too, also below a quote that opens the draft (the quote
+  is sent with the question). It asks the model once about the session so far
+  (`POST /api/session/{id}/generate`, never retried on its own) with no tools and nothing
+  added to the transcript. Attachments, mentions and a shared location go with it, and
+  uploads go as `file://` inputs, since the model can't open a path. Without a question, or in a draft
+  whose session doesn’t exist yet, it plays the error haptic and keeps the draft.
+- Home runs the request (`HomeFeature+Sessions`), so it outlives a session switch and its
+  answer lands in the session that asked. A session keeps three questions in memory (a fourth
+  drops the oldest already read, or else the oldest);
+  forgetting one cancels its request. The `btw` capsule and its panel (`SideQuestionPanel`)
+  are described under Background work.
 
 ## Pending requests (request dock, D-31 B)
 
@@ -1347,6 +1371,27 @@ extra attempts; the identity is observational only (network-resilience.md).
   one `withAnimation` (`.matchedGeometry`; `.materialize` under Reduce Motion). Never a
   stand-in glass or opacity on the glass. The pill row keeps only an invisible
   stand-in (`BackgroundWorkCapsuleSpace`).
+- Every capsule that opens into a panel is a `CapsulePresentation` in `capsuleLayer`,
+  which owns the glass, morph, drag and scrim; each adds a `CapsuleID`, its label and
+  panel, and a stand-in with `.capsuleAnchor` in `CapsuleSpaces`. One
+  panel is open at a time (`openCapsule`). A panel grows from its capsule's own place;
+  with other capsules in the row it stands above the row, so tapping one switches panels,
+  and scales out of its capsule (`.materialize`): glass apart from it has nothing to morph with.
+  The capsules always share one line (`CapsuleFit`): when their words don't fit, background
+  work of more than one kind becomes “3 background”, then its glyph and count, with the goal its glyph.
+- **Goal** (`GoalPanel`, `SessionFeature+Goal`): the session's goal is a capsule right of
+  background work's. It says “Goal”; its glyph shows whether it's followed, paused or reached,
+  and the panel's title says so in words. The panel holds the objective, the reason, and
+  Pause or Resume and Clear (Dismiss once reached), sent as the `goal` command. Read with the jobs (`POST /api/rpc/opencode.goal/get`), then kept by
+  `rpc.opencode.goal.changed`; Home's switch snapshots keep theirs current. A failed read is
+  tried again after 1 s and 2 s, since a server that just started answers before its plugins
+  load; a server without the plugin shows nothing. `GoalGlyph` stops once paused or reached,
+  and is still under Reduce Motion.
+- **Side questions** (`SideQuestionCapsule`): a `btw` capsule right of goal's while
+  the session has any. Its glyph shows answering, a new answer (blue), read, or failed (red). The
+  panel has a row per question, oldest first, with one open: it opens on the newest unread one and
+  marks it read. An answer is Markdown with a copy button and how long it took; a failure
+  has Retry, which asks again with the same attachments and mentions.
 - Background jobs follow the desktop (`createSessionBackground`): one
   `GET /api/experimental/job?sessionID=…&descendants=true&status=running`
   (`refreshJobs`) when the session opens or is picked in its family, the stream

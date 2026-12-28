@@ -56,6 +56,7 @@ struct HomeSettingsFeature {
     case appThemeChanged(AppTheme)
     case appearanceColorSchemeChanged(AppearanceColorScheme)
     case returnKeySendsChanged(Bool)
+    case agentSelectionChanged(Bool)
     case sendVoiceAsAudioChanged(Bool)
     case dictationShortcutChanged(DictationShortcut)
     /// Settings › Sessions › Start In.
@@ -260,6 +261,10 @@ struct HomeSettingsFeature {
 
       case let .returnKeySendsChanged(on):
         setShared(.returnKeySends, to: on)
+        return .none
+
+      case let .agentSelectionChanged(on):
+        setShared(.agentSelection, to: on)
         return .none
 
       case let .sendVoiceAsAudioChanged(on):
