@@ -30,6 +30,7 @@ extension SessionFeature {
     var currentModel: OpenCodeModelRef?
     var pendingModel: OpenCodeModelRef?
     var queuedPicks: [String: OpenCodeModelRef]
+    var agentSelection: AgentSelectionState
     var context: OpenCodeContextUsage?
     var movedWorkKeys: Set<String>
     /// What was on screen as the reader left, for the New divider.
@@ -59,6 +60,7 @@ extension SessionFeature {
       currentModel = state.currentModel
       pendingModel = state.pendingModel
       queuedPicks = state.queuedPicks
+      agentSelection = state.agentSelection
       context = state.contextUsage
       // A claim no send has acted on yet isn't a move.
       movedWorkKeys = state.movedWorkKeys.subtracting(state.autoBackgroundClaims.values)
@@ -158,6 +160,11 @@ extension SessionFeature {
       state.currentModel = currentModel
       state.pendingModel = pendingModel
       state.queuedPicks.merge(queuedPicks) { current, _ in current }
+      let queuedAgents = state.queuedAgentPicks
+      state.agentSelection = agentSelection
+      state.queuedAgentPicks.merge(queuedAgents) { _, current in current }
+      // The agents may have changed meanwhile: the chip lists them again.
+      state.agentSelection.listedDirectory = nil
       state.syncVoiceModel()
       state.sessionSheet?.pendingModel = pendingModel
       state.contextUsage = context

@@ -274,8 +274,7 @@ struct NewSessionDraftTests {
       $0.sessionDetail?.models = [model]
       $0.sessionDetail?.currentModel = model.ref(variant: "high")
       $0.sessionDetail?.automaticModel = model.ref(variant: "high")
-      $0.sessionDetail?.agentSelection.fallbackModel = model.ref(variant: "high")
-      $0.sessionDetail?.agentSelection.fallbackWithoutLastSession = model.ref
+      $0.sessionDetail?.agentSelection.catalog = catalog
       $0.sessionDetail?.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [model]) }
     }
     #expect(store.state.sessionDetail?.currentModelName == "Cirrus 4")
@@ -302,8 +301,7 @@ struct NewSessionDraftTests {
       $0.sessionDetail?.models = [model]
       $0.sessionDetail?.currentModel = model.ref(variant: "high")
       $0.sessionDetail?.automaticModel = model.ref(variant: "high")
-      $0.sessionDetail?.agentSelection.fallbackModel = model.ref(variant: "high")
-      $0.sessionDetail?.agentSelection.fallbackWithoutLastSession = model.ref
+      $0.sessionDetail?.agentSelection.catalog = catalog
     }
     #expect(store.state.sessionDetail?.currentModelName == "Cirrus 4")
     #expect(store.state.sessionDetail?.currentLevelScale != nil)
@@ -331,8 +329,7 @@ struct NewSessionDraftTests {
       $0.sessionDetail?.models = [model]
       $0.sessionDetail?.currentModel = model.ref(variant: "high")
       $0.sessionDetail?.automaticModel = model.ref(variant: "high")
-      $0.sessionDetail?.agentSelection.fallbackModel = model.ref(variant: "high")
-      $0.sessionDetail?.agentSelection.fallbackWithoutLastSession = model.ref
+      $0.sessionDetail?.agentSelection.catalog = catalog
     }
     #expect(store.state.sessionDetail?.currentModelName == "Cirrus 4")
     #expect(store.state.sessionDetail?.currentLevelScale != nil)
@@ -366,8 +363,7 @@ struct NewSessionDraftTests {
       $0.sessionDetail?.models = [model]
       $0.sessionDetail?.currentModel = model.ref(variant: "high")
       $0.sessionDetail?.automaticModel = model.ref(variant: "high")
-      $0.sessionDetail?.agentSelection.fallbackModel = model.ref(variant: "high")
-      $0.sessionDetail?.agentSelection.fallbackWithoutLastSession = model.ref
+      $0.sessionDetail?.agentSelection.catalog = catalog
     }
     #expect(store.state.sessionDetail?.currentModelName == "Cirrus 4")
     #expect(store.state.sessionDetail?.currentLevelScale != nil)
@@ -424,8 +420,7 @@ struct NewSessionDraftTests {
       $0.home?.sessionDetail?.models = [laptopModel]
       $0.home?.sessionDetail?.currentModel = laptopModel.ref(variant: "high")
       $0.home?.sessionDetail?.automaticModel = laptopModel.ref(variant: "high")
-      $0.home?.sessionDetail?.agentSelection.fallbackModel = laptopModel.ref(variant: "high")
-      $0.home?.sessionDetail?.agentSelection.fallbackWithoutLastSession = laptopModel.ref
+      $0.home?.sessionDetail?.agentSelection.catalog = .init(models: [laptopModel], defaultModel: laptopModel)
       $0.home?.sessionDetail?.$modelDisplayNamesByServer.withLock { $0[laptop.persistenceID] = .init(models: [laptopModel]) }
     }
     #expect(store.state.home?.sessionDetail?.currentModelName == "Laptop 4")
@@ -469,8 +464,7 @@ struct NewSessionDraftTests {
       $0.home?.sessionDetail?.models = [studioModel]
       $0.home?.sessionDetail?.currentModel = studioModel.ref(variant: "high")
       $0.home?.sessionDetail?.automaticModel = studioModel.ref(variant: "high")
-      $0.home?.sessionDetail?.agentSelection.fallbackModel = studioModel.ref(variant: "high")
-      $0.home?.sessionDetail?.agentSelection.fallbackWithoutLastSession = studioModel.ref
+      $0.home?.sessionDetail?.agentSelection.catalog = .init(models: [studioModel], defaultModel: studioModel)
       $0.home?.sessionDetail?.$modelDisplayNamesByServer.withLock { $0[studio.persistenceID] = .init(models: [studioModel]) }
     }
     #expect(store.state.home?.sessionDetail?.currentModelName == "Studio 4")
@@ -540,8 +534,7 @@ struct NewSessionDraftTests {
       $0.sessionDetail?.models = [model]
       $0.sessionDetail?.currentModel = model.ref(variant: "high")
       $0.sessionDetail?.automaticModel = model.ref(variant: "high")
-      $0.sessionDetail?.agentSelection.fallbackModel = model.ref(variant: "high")
-      $0.sessionDetail?.agentSelection.fallbackWithoutLastSession = model.ref
+      $0.sessionDetail?.agentSelection.catalog = catalog
       $0.sessionDetail?.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [model]) }
     }
     #expect(store.state.sessionDetail?.currentModelName == "Cirrus 4")
@@ -607,8 +600,7 @@ struct NewSessionDraftTests {
       $0.sessionDetail?.models = [model]
       $0.sessionDetail?.currentModel = model.ref(variant: "high")
       $0.sessionDetail?.automaticModel = model.ref(variant: "high")
-      $0.sessionDetail?.agentSelection.fallbackModel = model.ref(variant: "high")
-      $0.sessionDetail?.agentSelection.fallbackWithoutLastSession = model.ref
+      $0.sessionDetail?.agentSelection.catalog = catalog
     }
     #expect(createdStore.state.sessionDetail?.currentModelName == "Cirrus 4")
     #expect(createdStore.state.sessionDetail?.currentLevelScale != nil)

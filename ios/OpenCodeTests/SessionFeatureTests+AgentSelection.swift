@@ -440,9 +440,24 @@ extension SessionFeatureTests {
     let project = OpenCodeProject(id: "proj_1", name: "demo", directory: "/tmp/demo")
     let state = SessionFeature.State(server: testServer, draftProject: project, projects: [project])
     state.$modelVariants.withLock { $0 = levels }
-    let store = TestStore(initialState: state) { SessionFeature() }
+    let store = agentStore(state, calls: .init([]))
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.agentsResponse(.success(agents)))
+    await store.send(.modelsResponse(.success(Self.modelCatalog)))
+    return store
+  }
+
+  /// A session on Build and Mini that has read `modelCatalog` and its agents.
+  private func modelSessionStore(calls: LockIsolated<[String]>, parentID: String? = nil) async -> TestStoreOf<SessionFeature> {
+    var session = agentSession()
+    session.model = Self.mini.ref
+    session.parentID = parentID
+    let store = agentStore(makeState(session: session, draft: "hello"), calls: calls)
+    store.dependencies.openCodeClient.switchModel = { _, sessionID, model throws(OpenCodeClientError) in
+      calls.withValue { $0.append("model \(sessionID) \(model.id)") }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.agentsResponse(.success(Self.modelAgents)))
     await store.send(.modelsResponse(.success(Self.modelCatalog)))
     return store
   }
@@ -542,21 +557,107 @@ extension SessionFeatureTests {
     #expect(store.state.currentModel == Self.mini.ref, "Still a hand pick when the models are read again")
   }
 
-  /// A hand pick becomes the most recent model, but only its own agent takes it.
+  /// In an open session the model follows the agent too. It waits for the
+  /// next send, and switching back leaves nothing waiting.
   @Test
-  func aHandPickNeverBecomesAnotherAgentsModel() async {
+  func switchingAnOpenSessionsAgentSwitchesItsModel() async {
     defer { resetModelKeys() }
     turnAgentSelectionOn()
-    let agents = ["build", "ask"].map { OpenCodeAutocompleteAgent(id: $0, name: $0, mode: "primary") }
-    let store = await modelDraftStore(agents: agents)
-    await store.send(.modelPickedWithLevel(Self.mini, nil))
-    await store.send(.modelsResponse(.success(Self.modelCatalog)))
+    let calls = LockIsolated<[String]>([])
+    let store = await modelSessionStore(calls: calls)
+    await store.send(.agentPicked("plan"))
+    #expect(store.state.currentModel == Self.opus.ref)
+    #expect(store.state.pendingModel == Self.opus.ref)
+    await store.send(.agentPicked("build"))
+    #expect(store.state.currentModel == Self.mini.ref, "What Build was on here, not its configured model")
+    #expect(store.state.pendingModel == nil)
+    #expect(store.state.sendAgent == nil)
+
+    await store.send(.agentPicked("plan"))
+    #expect(calls.value.isEmpty, "Nothing is sent by picking")
+    #expect(store.state.recentModelIDs.isEmpty)
+    #expect(store.state.modelVariants.isEmpty)
+    await store.send(.sendTapped)
+    await store.receive(\.promptAdmitted)
+    #expect(calls.value == ["agent ses_1 plan", "model ses_1 opus", "prompt hello steer"])
+    #expect(store.state.pendingModel == nil)
+    await store.skipInFlightEffects(strict: false)
+  }
+
+  /// A model picked by hand in a session comes back with its agent. An agent
+  /// with none of its own starts on a recent pick, else the server's default.
+  @Test
+  func anOpenSessionsHandPickComesBackWithItsAgent() async {
+    defer { resetModelKeys() }
+    turnAgentSelectionOn()
+    let store = await modelSessionStore(calls: .init([]))
     await store.send(.agentPicked("ask"))
     #expect(store.state.currentModel == Self.zen.ref)
-    await store.send(.modelsResponse(.success(Self.modelCatalog)))
+    await store.send(.modelPickedWithLevel(Self.flash, "high"))
+    await store.send(.agentPicked("plan"))
+    #expect(store.state.currentModel == Self.opus.ref)
+    await store.send(.agentPicked("ask"))
+    #expect(store.state.currentModel == Self.flash.ref(variant: "high"))
+    #expect(store.state.pendingModel == Self.flash.ref(variant: "high"))
+  }
+
+  /// Models read before Agent Selection was turned on are read again as the
+  /// chip appears, for an agent with none of its own.
+  @Test
+  func turningAgentSelectionOnReadsTheModelsAgain() async {
+    defer { resetModelKeys() }
+    var state = makeState(session: agentSession())
+    state.models = Self.modelCatalog.models
+    turnAgentSelectionOn()
+    let store = agentStore(state, calls: .init([]))
+    let (catalog, agents) = (Self.modelCatalog, Self.modelAgents)
+    store.dependencies.openCodeClient.modelCatalog = { _, _ in catalog }
+    store.dependencies.openCodeClient.primaryAgents = { _, _ in agents }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.agentsRequested)
+    await store.receive(\.modelsResponse.success)
+    await store.receive(\.agentsResponse.success)
+    await store.send(.agentPicked("ask"))
     #expect(store.state.currentModel == Self.zen.ref)
+  }
+
+  /// Leaving a session and coming back keeps each agent's model.
+  @Test
+  func aRevisitedSessionKeepsEachAgentsModel() async {
+    defer { resetModelKeys() }
+    turnAgentSelectionOn()
+    let store = await modelSessionStore(calls: .init([]))
+    await store.send(.agentPicked("plan"))
+    var state = makeState(session: agentSession())
+    SessionFeature.SwitchSnapshot(store.state)?.restore(into: &state)
+    state.pickAgent("build")
+    #expect(state.currentModel == Self.mini.ref)
+  }
+
+  /// A draft's hand picks go with the session it becomes.
+  @Test
+  func aDraftsHandPicksGoWithItsSession() async {
+    defer { resetModelKeys() }
+    turnAgentSelectionOn()
+    let store = await modelDraftStore(agents: Self.modelAgents)
+    await store.send(.modelPicked(Self.mini))
+    await store.send(.agentPicked("plan"))
+    await store.send(.sessionCreated(testSession(id: "ses_new", directory: "/tmp/demo")))
     await store.send(.agentPicked("build"))
     #expect(store.state.currentModel == Self.mini.ref)
+    await store.skipInFlightEffects(strict: false)
+  }
+
+  /// A subagent keeps the model it was given.
+  @Test
+  func aSubagentsModelStaysWhenItsAgentChanges() async {
+    defer { resetModelKeys() }
+    turnAgentSelectionOn()
+    let store = await modelSessionStore(calls: .init([]), parentID: "ses_0")
+    await store.send(.agentPicked("plan"))
+    #expect(store.state.currentAgentID == "plan")
+    #expect(store.state.currentModel == Self.mini.ref)
+    #expect(store.state.pendingModel == nil)
   }
 
   /// Another folder's agents aren't known yet: the last folder's agent's

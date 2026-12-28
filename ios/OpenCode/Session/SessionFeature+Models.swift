@@ -61,6 +61,10 @@ extension SessionFeature {
       if !catalog.models.isEmpty || state.models.isEmpty, state.models != catalog.models {
         state.models = catalog.models
       }
+      if state.session == nil || state.agentSelection.isEnabled,
+         !catalog.models.isEmpty || state.models.isEmpty, state.agentSelection.catalog != catalog {
+        state.agentSelection.catalog = catalog
+      }
       // A pick whose provider or model went away (often one saved before a
       // relaunch) falls back to the session's model rather than fail the send.
       if let pending = state.pendingModel, !state.models.isEmpty, !Self.catalog(state.models, offers: pending) {
@@ -73,19 +77,7 @@ extension SessionFeature {
       // server. Until a pick replaces it, each later read chooses again: a
       // cold server's first list can lack the providers that offer it.
       if state.session == nil {
-        if state.currentModel == nil || !catalog.models.isEmpty {
-          let fallback = catalog.newSessionModel(
-            levels: state.modelVariants, recents: state.recentModelIDs, lastSession: state.lastSessionModel
-          )
-          // A model picked by hand joins the recents, but only its own agent takes it.
-          let hasHandPick = state.currentModel != state.automaticModel || !state.agentSelection.draftModelPicks.isEmpty
-          if state.agentSelection.fallbackModel != fallback, !hasHandPick || state.agentSelection.fallbackModel == nil {
-            state.agentSelection.fallbackModel = fallback
-            let other = catalog.newSessionModel(levels: state.modelVariants, recents: state.recentModelIDs)
-            state.agentSelection.fallbackWithoutLastSession = other == fallback ? nil : other
-          }
-          state.chooseDraftModel()
-        }
+        state.chooseDraftModel()
       } else if state.currentModel == nil {
         state.currentModel = catalog.defaultModel?.ref
       }
@@ -232,6 +224,7 @@ extension SessionFeature {
       state.isLoading = selectedItems == nil
       let leavingPick = state.pendingModel
       state.familyPendingModels[current.id] = leavingPick
+      state.agentSelection.modelPicks = [:]
       let returningPick = state.familyPendingModels.removeValue(forKey: selected.id)
       state.pendingModel = returningPick
       state.currentModel = returningPick ?? selected.model

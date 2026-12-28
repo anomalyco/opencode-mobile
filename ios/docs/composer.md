@@ -969,12 +969,17 @@ extra attempts; the identity is observational only (network-resilience.md).
   even with the setting off. Mounting the chip (the composer expanding) lists them once per folder (`AgentSelectionState.listedDirectory`): later
   mounts ask again only after the folder changed (a draft moved to another project
   clears the list) or the last read failed.
-- **A draft's model follows its agent** (`draftDefaultModel`): the agent's configured `model`
-  while the server offers it, at the level last picked for it, else the agent's own; without
-  one, the model any new session starts on, leaving out the last session's when that is just
-  the model its own agent is set to (`lastSessionUsedItsAgentsModel`). With the setting off
-  that's the server's default agent, listed first. A model picked by hand is kept per agent
-  for that draft (`draftModelPicks`), so switching away and back restores it.
+- **The model follows the agent**, as on desktop, in drafts and open sessions (`pickAgent`).
+  The agent picked gets back the model it last had here (`modelPicks`, in memory; a draft
+  keeps only hand picks, and they go with it once it's a session). Without one it takes its
+  configured `model` while the server offers it, at the level last picked for it, else the
+  agent's own; then the model any new session starts on (`agentDefaultModel`). Only a draft
+  counts the last session's model there, and not when it's just the model that session's agent
+  is set to (`lastSessionUsedItsAgentsModel`). With the setting off a draft follows the
+  server's default agent, listed first. In a session the model waits for the next send
+  (`pendingModel`), and it never joins the recents or saved levels. A subagent keeps the
+  model it was given. Android keeps the model when an open session's agent changes; the
+  difference is deliberate.
 - A pick (`agentPicked`, `.selection`) is remembered per session in `sessionAgents`
   (`session-agents.json`); a draft holds it in `draftAgent` and hands it to the session its
   first send creates. The chip shows that pick, else the session's `agent`, else (a draft)
