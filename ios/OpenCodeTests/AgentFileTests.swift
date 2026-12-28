@@ -258,6 +258,53 @@ struct AgentFileMarkdownTests {
     #expect(cards == [["out/demo.mp4"]])
   }
 
+  @Test func aLinkedImageAlsoEmbeddedExplicitlyRendersOnce() {
+    let md = """
+    - **Local file:** [demo.mp4](/Users/kit/Downloads/demo.mp4) · [contact sheet](/Users/kit/Downloads/sheet.jpg)
+
+    ![Final contact sheet](/Users/kit/Downloads/sheet.jpg)
+    ![Frame](/private/var/folders/aa/bb/T/opencode/run/chk.png)
+    """
+    let blocks = OpenCodeMarkdownBlock.blocks(from: md)
+    let cards = blocks.compactMap { block -> [String]? in
+      if case let .files(files) = block.kind { return files.map(\.path) }
+      return nil
+    }
+    let images = blocks.compactMap { block -> String? in
+      if case let .image(_, source) = block.kind { return source }
+      return nil
+    }
+    #expect(cards == [["/Users/kit/Downloads/demo.mp4"]], "linked image already embedded below is not duplicated")
+    #expect(images == ["/Users/kit/Downloads/sheet.jpg", "/private/var/folders/aa/bb/T/opencode/run/chk.png"])
+    #expect(blocks.map(\.id) == Array(blocks.indices))
+
+    var stream = MarkdownStream(inlineCache: nil)
+    let streamed = stream.update(md, streaming: false)
+    #expect(streamed == blocks)
+  }
+
+  @Test func outsideTargetsAnchorToDefaultDirectoryOrSharedTempRoot() throws {
+    let session = "/Users/kit/dev/app"
+    let inside = try #require(AgentFileReference(path: "/Users/kit/dev/app/shots/a.png").target(in: session))
+    #expect(inside.anchored(in: session, defaultDirectory: "/Users/kit").location == session)
+
+    let downloads = try #require(AgentFileReference(path: "/Users/kit/Downloads/sub/sheet.jpg").target(in: session))
+    let anchoredDL = downloads.anchored(in: session, defaultDirectory: "/Users/kit")
+    #expect(anchoredDL.location == "/Users/kit" && anchoredDL.relativePath == "Downloads/sub/sheet.jpg")
+
+    let temp = try #require(AgentFileReference(path: "/private/var/folders/2j/abc/T/opencode/bleed/v2/chk.png").target(in: session))
+    let anchoredTemp = temp.anchored(in: session, defaultDirectory: "/Users/kit")
+    #expect(anchoredTemp.location == "/private/var/folders/2j/abc/T/opencode" && anchoredTemp.relativePath == "bleed/v2/chk.png")
+
+    let tmp = try #require(AgentFileReference(path: "/tmp/opencode-lab/refs/mood.png").target(in: session))
+    let anchoredTmp = tmp.anchored(in: session, defaultDirectory: "/Users/kit")
+    #expect(anchoredTmp.location == "/tmp" && anchoredTmp.relativePath == "opencode-lab/refs/mood.png")
+
+    let external = try #require(AgentFileReference(path: "/Volumes/Drive/renders/a.png").target(in: session))
+    let anchoredExt = external.anchored(in: session, defaultDirectory: "/Users/kit")
+    #expect(anchoredExt.location == "/Volumes/Drive/renders" && anchoredExt.relativePath == "a.png")
+  }
+
   @Test func cardsSurviveTheTranscriptSnapshot() throws {
     let blocks = OpenCodeMarkdownBlock.blocks(from: "Rendered `out/demo.mp4`.")
     let decoded = try JSONDecoder().decode([OpenCodeMarkdownBlock].self, from: JSONEncoder().encode(blocks))

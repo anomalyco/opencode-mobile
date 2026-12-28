@@ -81,12 +81,17 @@ struct AgentImagePreviewTests {
     #expect(result.notFound.isEmpty && result.outside.isEmpty)
   }
 
-  @Test func anImageOutsideTheFolderWaitsForItsListingThenATap() {
+  @Test func anImageOutsideTheFolderWaitsForItsListingThenPreviews() {
     let outside = "~/Desktop/refs/mood.jpg"
     #expect(AgentImagePlan.segments(plan([outside], listed: false).items).isEmpty, "nothing until its folder says it's there")
-    #expect(plan([outside]).outside.map(\.path) == [outside], "never read on its own")
-    #expect(plan(["/tmp/x/mood.png"]).outside.count == 1)
-    #expect(plan([outside], allowed: ["/Users/kit/Desktop/refs/mood.jpg"]).previews.map(\.path) == [outside])
+    #expect(plan([outside]).previews.map(\.path) == [outside] && plan([outside]).outside.isEmpty)
+    #expect(plan(["/tmp/x/mood.png"]).previews.map(\.path) == ["/tmp/x/mood.png"])
+    let make = { (listed: Bool) in AgentImagePlan.make(
+      files: [AgentFileReference(path: outside)], directory: "/Users/kit/game",
+      phase: { _, _ in .waiting }, allowed: { _ in false }, deferred: { _ in true }, listed: { _, _ in listed }
+    ) }
+    #expect(make(true).outside.map(\.path) == [outside], "Low Data Mode still defers to Tap to load")
+    #expect(make(false).outside.isEmpty && AgentImagePlan.segments(make(false).items).isEmpty)
   }
 
   @Test func aMissingFileShowsNothingAndOneTooLargeKeepsItsCard() {

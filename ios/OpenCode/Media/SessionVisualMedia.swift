@@ -51,35 +51,9 @@ struct SessionVisualMedia {
     var byPath: [String: Int] = [:]
 
     func preview(id: String, server: OpenCodeServer, directory: String?) -> TranscriptImagePreview {
-      // A swipe isn't permission to start another server location. Filter after
-      // merging so a direct tap keeps its slot and confirmed pixels can stay.
-      let allowed = pages.compactMap { page -> Page? in
-        if let file = page.file {
-          if page.id == id || file.reference.movieBlob != nil { return page }
-          guard let target = file.target, AgentImagePlan.isInside(target, directory: directory) else {
-            // The row's pixels, with no file behind them to read.
-            guard page.isRowSnapshot else { return nil }
-            var confirmed = page
-            confirmed.file = nil
-            confirmed.imageSource = nil
-            confirmed.isRowSnapshot = false
-            confirmed.expectedEntityTag = nil
-            return confirmed
-          }
-        }
-        if case let .markdown(source, base) = page.imageSource,
-           let target = OpenCodeMarkdownBlock.imageFile(source)?.target(in: base),
-           !AgentImagePlan.isInside(target, directory: directory) {
-          guard page.image != nil else { return page.id == id ? page : nil }
-          guard page.id != id else { return page }
-          // Keep confirmed pixels: eviction must not turn a later swipe into a file read.
-          var confirmed = page
-          confirmed.imageSource = nil
-          return confirmed
-        }
-        return page
-      }
-      return .init(id: id, pages: allowed, server: server)
+      // Outside-project media loads through anchored read roots, so swiping the
+      // gallery moves smoothly across in-project and outside-project items alike.
+      .init(id: id, pages: pages, server: server)
     }
 
     func index(of page: Page) -> Int? {
@@ -450,10 +424,17 @@ nonisolated enum MediaOriginals {
   @concurrent
   static func fileURL(_ file: ViewerFile, entityTag: String, server: OpenCodeServer) async -> URL? {
     if let copy = file.downloadedCopy(server: server), isVersion(copy, entityTag) { return copy }
-    guard let target = file.target, let request = server.fileReadRequest(target) else { return nil }
+    guard let target = file.target,
+          let pair = await AgentFileLoader.readRequests(for: target, in: file.directory, server: server) else { return nil }
     do {
       // Two bytes say whether it's worth the rest.
-      let found = try await AgentFileLoader.probe(request, server: server).entityTag
+      let found: String?
+      do {
+        found = try await AgentFileLoader.probe(pair.primary, server: server).entityTag
+      } catch AgentFileError.notFound {
+        guard let fallback = pair.fallback else { return nil }
+        found = try await AgentFileLoader.probe(fallback, server: server).entityTag
+      }
       guard found.map(strong) == strong(entityTag) else { return nil }
       let url = try await file.download(server: server) { _, _ in }
       return isVersion(url, entityTag) ? url : nil

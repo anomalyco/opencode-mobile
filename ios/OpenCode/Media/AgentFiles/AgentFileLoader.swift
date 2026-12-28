@@ -207,6 +207,43 @@ nonisolated enum AgentFileLoader {
   }
 
   private static let cacheWriteLock = Mutex(CacheState())
+  private static let defaultDirectories = DefaultDirectoryCache()
+
+  /// An anchored read request plus the direct-parent fallback when `primary`
+  /// widened `location[directory]` (used once on 404 for symlinked folders
+  /// whose realpath leaves the wider root, such as `~/content -> /Volumes/…`).
+  struct ReadRequests: Sendable {
+    var primary: URLRequest
+    var fallback: URLRequest?
+  }
+
+  static func rememberDefaultDirectory(_ directory: String, for server: OpenCodeServer) {
+    guard !directory.isEmpty else { return }
+    defaultDirectories.remember(directory, for: server.persistenceID)
+  }
+
+  static func defaultDirectory(for server: OpenCodeServer) async -> String? {
+    if let cached = defaultDirectories.cached(for: server.persistenceID) { return cached }
+    @Dependency(\.openCodeClient) var client
+    let fetch = client.defaultDirectory
+    return await defaultDirectories.load(for: server.persistenceID) { await fetch(server) }
+  }
+
+  /// Authenticated `/api/fs/read` request anchored to avoid booting a new
+  /// server location per outside-project subfolder. In-project and paired
+  /// machine targets skip the default-directory lookup completely.
+  static func readRequests(
+    for target: AgentFileReference.Target, in sessionDirectory: String?, server: OpenCodeServer
+  ) async -> ReadRequests? {
+    if target.machine != nil || AgentImagePlan.isInside(target, directory: sessionDirectory) {
+      return server.fileReadRequest(target).map { ReadRequests(primary: $0, fallback: nil) }
+    }
+    let defaultDir = await defaultDirectory(for: server)
+    let anchored = target.anchored(in: sessionDirectory, defaultDirectory: defaultDir)
+    guard let primary = server.fileReadRequest(anchored) else { return nil }
+    let fallback = anchored.location != target.location ? server.fileReadRequest(target) : nil
+    return ReadRequests(primary: primary, fallback: fallback)
+  }
 
   static var cacheDirectory: URL {
     FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
@@ -227,10 +264,21 @@ nonisolated enum AgentFileLoader {
     server: OpenCodeServer? = nil,
     contact: ServerContact = .shared,
     fetch: @Sendable (URLRequest) async throws -> (HTTPURLResponse, @Sendable () -> Void) = { request in
-      let (bytes, response) = try await URLSession.shared.bytes(for: request)
+      let (bytes, response) = try await StreamingFileLoader.session.bytes(for: request)
       guard let http = response as? HTTPURLResponse else {
         bytes.task.cancel()
         throw AgentFileError.network("The server sent an unexpected response.")
+      }
+      // Drain a tiny 206/304/416 body so HTTP/1.1 keep-alive (e.g. OpenTunnel)
+      // keeps the warm TLS connection instead of tearing it down on cancel.
+      if (http.statusCode == 206 || http.statusCode == 304 || http.statusCode == 416),
+         http.expectedContentLength >= 0, http.expectedContentLength <= 64 {
+        var count = 0
+        for try await _ in bytes {
+          count += 1
+          if count > 64 { bytes.task.cancel(); break }
+        }
+        return (http, {})
       }
       return (http, { bytes.task.cancel() })
     }
@@ -504,6 +552,52 @@ nonisolated enum AgentFileLoader {
     throw AgentFileError.server(304)
   }
 
+  /// Installs an already-complete cached file (e.g. from `VideoStreamCache`)
+  /// at `destination` under its real filename using an APFS copy-on-write
+  /// clone (`copyItem`) and writes its `.validators` sidecar.
+  static func installCachedCopy(from source: URL, to destination: URL, validators: Validators) throws -> URL {
+    let folder = destination.deletingLastPathComponent()
+    let sidecar = destination.appendingPathExtension("validators")
+    let protectedKey = acquireFolderProtection(folder)
+    defer { releaseFolderProtection(protectedKey) }
+    try cacheWriteLock.withLock { _ in
+      let fm = FileManager.default
+      try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+      let staged = folder.appending(path: ".stage-\(UUID().uuidString)")
+      try fm.copyItem(at: source, to: staged)
+      do {
+        if fm.fileExists(atPath: destination.path) {
+          _ = try fm.replaceItemAt(destination, withItemAt: staged, backupItemName: nil, options: [])
+        } else {
+          try fm.moveItem(at: staged, to: destination)
+        }
+      } catch {
+        do { try fm.removeItem(at: staged) } catch {
+          AppLog.network.notice("Agent files: couldn’t clean staged copy (\((error as NSError).code))")
+        }
+        throw error
+      }
+      if validators.entityTag != nil || validators.lastModified != nil {
+        do {
+          let data = try JSONEncoder().encode(validators)
+          try data.write(to: sidecar, options: .atomic)
+        } catch {
+          AppLog.network.notice("Agent files: couldn’t write validators (\((error as NSError).code))")
+        }
+      }
+    }
+    let cacheRoot = cacheDirectory
+    if protectedKey.hasPrefix(folderKey(cacheRoot) + "/") {
+      let keptFolder = folder.lastPathComponent
+      let trimProtection = acquireFolderProtection(folder)
+      Task.detached(priority: .background) {
+        defer { Self.releaseFolderProtection(trimProtection) }
+        Self.trimIfNeeded(cacheRoot, above: Self.maxDiskBytes, to: Self.maxDiskBytes / 4 * 3, keeping: keptFolder)
+      }
+    }
+    return destination
+  }
+
   /// UTF-8 text for the viewer, or nil for binary or oversized files.
   static func readText(at url: URL) -> String? {
     guard let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize, size <= maxTextBytes,
@@ -612,5 +706,47 @@ nonisolated final class DownloadProgressDelegate: NSObject, URLSessionDownloadDe
     } catch {
       resume(with: .failure(error))
     }
+  }
+}
+
+/// Coalesces one `GET /api/location` lookup per server so concurrent reads of
+/// outside-project media share the server's already-booted default directory.
+private nonisolated final class DefaultDirectoryCache: Sendable {
+  private struct State {
+    var values = RecencyMap<String, String>()
+    var inFlight: [String: Task<String?, Never>] = [:]
+  }
+
+  private static let maxServers = 32
+  private let state = Mutex(State())
+
+  func cached(for serverID: String) -> String? {
+    state.withLock { $0.values.value(forKey: serverID) }
+  }
+
+  func remember(_ directory: String, for serverID: String) {
+    state.withLock { state in
+      state.values.set(directory, forKey: serverID)
+      while state.values.count > Self.maxServers { state.values.removeOldest() }
+    }
+  }
+
+  func load(for serverID: String, fetch: @escaping @Sendable () async -> String?) async -> String? {
+    let task: Task<String?, Never> = state.withLock { state in
+      if let hit = state.values.value(forKey: serverID) { return Task { hit } }
+      if let running = state.inFlight[serverID] { return running }
+      let created = Task { await fetch() }
+      state.inFlight[serverID] = created
+      return created
+    }
+    let value = await task.value
+    state.withLock { state in
+      state.inFlight[serverID] = nil
+      if let value, !value.isEmpty {
+        state.values.set(value, forKey: serverID)
+        while state.values.count > Self.maxServers { state.values.removeOldest() }
+      }
+    }
+    return value
   }
 }

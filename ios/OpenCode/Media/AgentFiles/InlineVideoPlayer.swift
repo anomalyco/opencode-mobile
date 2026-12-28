@@ -43,7 +43,10 @@ nonisolated struct InlineVideoBackend: Sendable {
       case let .file(url):
         return (AVPlayer(url: url), nil)
       case let .stream(file, request, probe):
-        let loader = file.streamingLoader(request: request, server: server, probe: probe)
+        let duration = VideoPosterLoader.remembered(file.reference, server: server, directory: file.directory)?.duration
+        let loader = file.streamingLoader(
+          request: request, server: server, probe: probe, mode: .playback, trustsMetadata: true, durationHint: duration
+        )
         guard let asset = loader.makeAsset() else {
           loader.invalidate()
           throw AgentFileError.unreadable
@@ -56,13 +59,27 @@ nonisolated struct InlineVideoBackend: Sendable {
   @concurrent
   private static func openLive(_ request: Request, progress: @escaping Progress) async throws -> InlineVideoSource {
     @Dependency(\.openCodeClient) var client
+    @Dependency(\.videoStreamCache) var cache
     let server = request.server
     // What a hash names never changes, so a copy of it is always current.
     if request.file.reference.movieBlob != nil, let copy = request.file.downloadedCopy(server: server) { return .file(copy) }
     let (expanded, direct) = try await request.file.resolveRequest(server: server, client: client)
-    let (file, read, probe) = try await expanded.probeWithFallback(request: direct, server: server, client: client)
+    // Reuse a probe just completed by poster loading to save a full startup RTT;
+    // `StreamingFileLoader` still sends `If-Range` on the first network read.
+    let file: ViewerFile
+    let read: URLRequest
+    let probe: AgentFileProbe
+    if request.allowsStreaming, cache.isEnabled,
+       let fresh = VideoPosterLoader.freshProbe(expanded.reference, server: server, directory: expanded.directory) {
+      (file, read, probe) = (expanded, direct, fresh)
+    } else {
+      (file, read, probe) = try await expanded.probeWithFallback(request: direct, server: server, client: client)
+    }
     try Task.checkCancellation()
-    if request.allowsStreaming, probe.supportsRanges { return .stream(file, read, probe) }
+    if request.allowsStreaming, probe.supportsRanges {
+      if let complete = file.completeStreamURL(server: server, probe: probe) { return .file(complete) }
+      return .stream(file, read, probe)
+    }
     let limit = request.isSizeConfirmed ? nil : AgentFileLoader.confirmationBytes
     let size = [file.reference.movieBlob?.byteCount, probe.size].compactMap { $0 }.max()
     if let limit, let size, size > limit { throw AgentFileError.exceededLimit(bytes: size) }
@@ -78,10 +95,10 @@ nonisolated struct InlineVideoBackend: Sendable {
     if request.file.reference.movieBlob != nil, let copy = request.file.downloadedCopy(server: server) { return copy }
     let (file, direct) = try await request.file.resolveRequest(server: server, client: client)
     do {
-      return try await file.download(server: server, maxBytes: nil, progress: progress)
+      return try await file.download(server: server, maxBytes: nil, reuseStreamCache: true, progress: progress)
     } catch AgentFileError.notFound where file.reference.isRelativeForFallback {
       let found = try await file.probeWithFallback(request: direct, server: server, client: client)
-      return try await found.file.download(server: server, maxBytes: nil, progress: progress)
+      return try await found.file.download(server: server, maxBytes: nil, reuseStreamCache: true, progress: progress)
     }
   }
 }
@@ -543,7 +560,10 @@ final class InlineVideoPlayerController {
     }
     switch source {
     case let .stream(file, _, _): active?.found = file
-    case let .file(url): localURL = url
+    case let .file(url):
+      // A complete VideoStreamCache file is hash-named; leave localURL nil so
+      // Share/Save clones it under its real filename via materialize().
+      if url.deletingLastPathComponent().lastPathComponent != "VideoStreams" { localURL = url }
     }
     player.isMuted = isMuted
     player.defaultRate = clip.place.speed.rawValue
@@ -553,7 +573,7 @@ final class InlineVideoPlayerController {
     )
     adopt(playback)
     phase = .ready
-    observer.attach(to: player)
+    observer.attach(to: player, loader: loader)
     if clip.place.time > 0 { observer.seek(to: clip.place.time) }
     if clip.wantsPlayback { observer.play() }
     updateTimeObservation()
@@ -585,9 +605,9 @@ final class InlineVideoPlayerController {
   private func attachVideoOutput(to item: AVPlayerItem?) {
     guard let item else { return }
     if !(videoOutput.map { item.outputs.contains($0) } ?? false) {
-      let output = AVPlayerItemVideoOutput(pixelBufferAttributes: [
-        kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
-      ])
+      // Native pixel format avoids forcing a 33 MB 32BGRA conversion on 4K
+      // 10-bit HEVC frames; CIImage handles native YCbCr/P010 buffers directly.
+      let output = AVPlayerItemVideoOutput(pixelBufferAttributes: nil)
       output.suppressesPlayerRendering = false
       item.add(output)
       videoOutput = output
@@ -614,13 +634,22 @@ final class InlineVideoPlayerController {
   }
 
   /// The frame currently rendered by `player`, or nil if none is buffered yet.
+  /// Downscaled to `VideoPosterLoader.cardBucket` so expanding a 4K video never
+  /// allocates a 33 MB `CGImage` on the main thread.
   private func snapshotCurrentFrame(of player: AVPlayer) -> UIImage? {
     guard let output = videoOutput, let item = player.currentItem, item.outputs.contains(output) else { return nil }
-    let time = item.currentTime()
+    let hostTime = output.itemTime(forHostTime: CACurrentMediaTime())
+    let time = hostTime.isNumeric ? hostTime : item.currentTime()
     guard time.isNumeric, let buffer = output.copyPixelBuffer(forItemTime: time, itemTimeForDisplay: nil) else { return nil }
     var image = CIImage(cvPixelBuffer: buffer)
     if videoOrientation != .up { image = image.oriented(videoOrientation) }
-    guard let cg = Self.snapshotContext.createCGImage(image, from: image.extent) else { return nil }
+    let longEdge = max(image.extent.width, image.extent.height)
+    let cap = CGFloat(VideoPosterLoader.cardBucket)
+    if longEdge > cap, longEdge > 0 {
+      let scale = cap / longEdge
+      image = image.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+    }
+    guard let cg = Self.snapshotContext.createCGImage(image, from: image.extent.integral) else { return nil }
     return UIImage(cgImage: cg)
   }
 
@@ -934,7 +963,7 @@ final class InlineVideoPlayerController {
     adopt(handoff.playback)
     controlsVisible = true
     controlsChangedAt = 0
-    observer.attach(to: player)
+    observer.attach(to: player, loader: handoff.playback.loader)
     updateTimeObservation()
     active?.place.speed = observer.playbackRate
     active?.place.isLooping = observer.isLooping

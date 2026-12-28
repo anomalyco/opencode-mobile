@@ -442,12 +442,12 @@ struct InlineVideoPlayerTests {
     #expect(VideoPosterLoader.cached(file, server: server, directory: nil)?.image === poster.image)
   }
 
-  @Test func onlyFilesInTheSessionAreReadWithoutATap() async {
+  @Test func resolvableVideoPathsAreReadableIncludingOutsideTheSession() {
     #expect(VideoPosterLoader.isReadable(loud, directory: directory))
     #expect(VideoPosterLoader.isReadable(AgentFileReference(path: "/Users/kit/project/out/a.mp4"), directory: directory))
-    let outside = AgentFileReference(path: "/tmp/\(UUID().uuidString).mp4")
-    #expect(!VideoPosterLoader.isReadable(outside, directory: directory))
-    #expect(await VideoPosterLoader.load(outside, server: server, directory: directory) == nil)
+    #expect(VideoPosterLoader.isReadable(AgentFileReference(path: "/tmp/clip.mp4"), directory: directory))
+    #expect(VideoPosterLoader.isReadable(AgentFileReference(path: "~/Downloads/clip.mp4"), directory: nil))
+    #expect(!VideoPosterLoader.isReadable(AgentFileReference(path: "relative/clip.mp4"), directory: nil))
   }
 
   // MARK: Fixtures

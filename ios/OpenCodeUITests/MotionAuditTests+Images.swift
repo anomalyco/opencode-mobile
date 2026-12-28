@@ -29,13 +29,9 @@ extension MotionAuditTests {
       try await self.open("images", $0, landedOn: "The palette notes")
     } scenario: {
       try await Task.sleep(for: .seconds(11))
-      let outside = self.app.buttons["agent-image-outside"]
-      if outside.exists, outside.isHittable {
-        outside.tapDrawn()
-      } else {
-        XCTFail("No Tap to load card on screen")
-      }
-      try await Task.sleep(for: .seconds(2))
+      XCTAssertFalse(self.app.buttons["agent-image-outside"].exists, "Outside image loads without a Tap to load card")
+      let mood = self.app.buttons.matching(NSPredicate(format: "identifier == 'agent-image' AND label == 'pixel-mood.png'")).firstMatch
+      XCTAssertTrue(mood.waitForExistence(timeout: 5), "Outside image previewed automatically")
       replied = Date()
       _ = try await self.fixture(path: "/lab/files", body: ["latencyMs": 50])
       _ = try await self.fixture(path: "/lab/image-reply", body: [:])

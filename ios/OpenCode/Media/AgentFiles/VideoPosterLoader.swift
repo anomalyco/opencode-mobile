@@ -55,6 +55,9 @@ nonisolated enum VideoPosterLoader {
     var byteCount: Int64?
     var supportsRanges: Bool?
     var entityTag: String?
+    var mime: String?
+    var lastModified: String?
+    var probedAt: ContinuousClock.Instant?
   }
 
   // MARK: Memory
@@ -77,6 +80,33 @@ nonisolated enum VideoPosterLoader {
   /// `cached` without the frame, for a layout that only needs the shape.
   static func remembered(_ reference: AgentFileReference, server: OpenCodeServer, directory: String?) -> VideoPosterResult? {
     known(key(reference, server: server, directory: directory))
+  }
+
+  /// A range-capable probe verified within `maxAge`, so tapping Play right
+  /// after a poster loads skips a redundant blocking probe round trip.
+  static func freshProbe(
+    _ reference: AgentFileReference, server: OpenCodeServer, directory: String?, maxAge: Duration = .seconds(5)
+  ) -> AgentFileProbe? {
+    let key = key(reference, server: server, directory: directory)
+    guard let kept = facts.withLock({ $0.peek(source(key)) }),
+          kept.supportsRanges == true, let size = kept.byteCount, size > 0,
+          let tag = kept.entityTag, let at = kept.probedAt, at.duration(to: .now) <= maxAge
+    else { return nil }
+    return AgentFileProbe(size: size, mime: kept.mime, supportsRanges: true, entityTag: tag, lastModified: kept.lastModified)
+  }
+
+  private static func rememberProbe(_ probe: AgentFileProbe, for key: AgentImagePreviews.Key) {
+    facts.withLock { facts in
+      var kept = facts.value(forKey: source(key)) ?? Facts()
+      kept.byteCount = probe.size ?? kept.byteCount
+      kept.supportsRanges = probe.supportsRanges
+      kept.entityTag = probe.entityTag ?? kept.entityTag
+      kept.mime = probe.mime ?? kept.mime
+      kept.lastModified = probe.lastModified ?? kept.lastModified
+      kept.probedAt = .now
+      facts.set(kept, forKey: source(key))
+      while facts.count > maxFacts { facts.removeOldest() }
+    }
   }
 
   /// Shows `image` as the poster until the app quits: the frame a video was
@@ -188,7 +218,7 @@ nonisolated enum VideoPosterLoader {
     }
     let viewer = ViewerFile(reference: file, directory: directory)
     return await queue.load(id, isVisible: isVisible) {
-      await read(viewer, server: server, key: key, resolved: resolved, bucket: bucket, id: id, isAskedFor: allowOutside)
+      await read(viewer, server: server, key: key, resolved: resolved, bucket: bucket, id: id, isVisible: isVisible, isAskedFor: allowOutside)
     }
   }
 
@@ -207,10 +237,11 @@ nonisolated enum VideoPosterLoader {
     Task { await queue.bringForward(id) }
   }
 
-  /// In the session's folder, on a paired machine, or in the transcript itself.
+  /// Whether `file` resolves to a readable media location (including
+  /// outside-project paths, which callers gate on folder listing and anchor to
+  /// a shared server root). Low Data Mode still defers via `isDeferred`.
   static func isReadable(_ file: AgentFileReference, directory: String?) -> Bool {
-    if file.movieBlob != nil { return true }
-    return file.target(in: directory).map { AgentImagePlan.isInside($0, directory: directory) } ?? false
+    file.movieBlob != nil || file.target(in: directory) != nil || file.isTildePath
   }
 
   private static func diskKey(_ key: AgentImagePreviews.Key, tag: String, bucket: Int) -> String {
@@ -232,24 +263,30 @@ nonisolated enum VideoPosterLoader {
   @concurrent
   private static func read(
     _ viewer: ViewerFile, server: OpenCodeServer, key: AgentImagePreviews.Key, resolved: ResolvedMedia?, bucket: Int, id: String,
-    isAskedFor: Bool
+    isVisible: Bool, isAskedFor: Bool
   ) async -> VideoPosterResult? {
     @Dependency(\.openCodeClient) var client
     @Dependency(\.mediaThumbnailDiskCache) var disk
-    let file: ViewerFile
-    let request: URLRequest
+    var file: ViewerFile
+    var request: URLRequest
     let probe: AgentFileProbe
+    var usedPrimaryURL = true
     do {
       (file, request) = try await viewer.resolveRequest(server: server, client: client)
+      let initialURL = request.url
       if let resolved, let ranges = resolved.supportsRanges {
         probe = AgentFileProbe(
           size: resolved.byteCount, mime: resolved.mime, supportsRanges: ranges,
           entityTag: resolved.entityTag, lastModified: resolved.lastModified
         )
       } else {
-        probe = try await AgentFileLoader.probe(request, server: server)
+        let probed = try await file.probeWithFallback(request: request, server: server, client: client)
+        file = probed.file
+        request = probed.request
+        probe = probed.probe
+        usedPrimaryURL = request.url == initialURL
       }
-    } catch AgentFileError.notFound where isAskedFor {
+    } catch AgentFileError.notFound {
       return VideoPosterResult(isMissing: true)
     } catch {
       // Logged where it failed. Whether the file is there isn't decided here.
@@ -258,19 +295,23 @@ nonisolated enum VideoPosterLoader {
     let tag = file.reference.movieBlob?.hash ?? probe.entityTag
     let isVideo = file.reference.kind == .video
     let size = [file.reference.movieBlob?.byteCount, probe.size].compactMap { $0 }.max()
+    if size == 0 { return VideoPosterResult(byteCount: 0, supportsRanges: probe.supportsRanges, isMissing: true) }
     // A video written again since is read afresh.
     var result = isCurrent(tag, key) ? known(key) ?? VideoPosterResult() : VideoPosterResult()
     result.byteCount = size
     result.supportsRanges = probe.supportsRanges
     remember(result, tag: tag, for: key)
+    if usedPrimaryURL { rememberProbe(probe, for: key) }
     if isVideo, let tag, let image = await disk.load(key: diskKey(key, tag: tag, bucket: bucket)) {
       return keep(image, over: result, tag: tag, key: key, bucket: bucket)
     }
     guard !Task.isCancelled else { return nil }
 
     let extraction: PosterExtraction
-    if probe.supportsRanges {
-      let loader = file.streamingLoader(request: request, server: server, probe: probe)
+    if let complete = file.completeStreamURL(server: server, probe: probe) {
+      extraction = PosterExtraction(asset: AVURLAsset(url: complete), loader: nil)
+    } else if probe.supportsRanges {
+      let loader = file.streamingLoader(request: request, server: server, probe: probe, mode: .poster, trustsMetadata: true)
       guard let asset = loader.makeAsset() else {
         loader.invalidate()
         return result
@@ -305,6 +346,20 @@ nonisolated enum VideoPosterLoader {
     let kept = keep(image, over: read, tag: tag, key: key, bucket: bucket)
     // Without a tag nothing could tell it from the next version's.
     if let tag { await disk.store(image, key: diskKey(key, tag: tag, bucket: bucket)) }
+    // For an actively visible video card on an unmetered link, finish warming
+    // the first 2 MiB in VideoStreamCache after a brief dwell so Play is snappy.
+    if isVideo, isVisible, bucket == cardBucket, probe.supportsRanges,
+       let cacheSource = file.streamCacheSource(server: server) {
+      @Dependency(\.videoStreamCache) var streamCache
+      if streamCache.isEnabled {
+        let warmRequest = request, warmName = file.reference.name
+        Task.detached(priority: .utility) {
+          await StreamingFileLoader.warmHead(
+            request: warmRequest, server: server, source: cacheSource, probe: probe, fileName: warmName, cache: streamCache
+          )
+        }
+      }
+    }
     return kept
   }
 

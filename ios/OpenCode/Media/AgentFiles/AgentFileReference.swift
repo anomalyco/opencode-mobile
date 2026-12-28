@@ -299,6 +299,35 @@ nonisolated struct AgentFileReference: Equatable, Hashable, Codable, Identifiabl
     return Target(location: parent, relativePath: String(last), absolutePath: absolute)
   }
 
+  /// A shared temp folder that holds `absolute`, so reading files across many
+  /// scratch subfolders starts at most one server location instead of one per
+  /// subfolder.
+  static func sharedTempRoot(for absolute: String) -> String? {
+    if isWindowsAbsolute(absolute) {
+      let parts = absolute.split(separator: "/", omittingEmptySubsequences: true)
+      if parts.count >= 6, parts[1].lowercased() == "users", parts[3].lowercased() == "appdata",
+         parts[4].lowercased() == "local", parts[5].lowercased() == "temp" {
+        let base = parts.prefix(6).joined(separator: "/")
+        if parts.count >= 8, parts[6].lowercased() == "opencode" {
+          return base + "/" + parts[6]
+        }
+        return parts.count >= 7 ? base : nil
+      }
+      return nil
+    }
+    let parts = absolute.split(separator: "/", omittingEmptySubsequences: true)
+    // macOS per-user temp: /private/var/folders/<a>/<b>/T/opencode/... (or /var/folders/...)
+    let offset = parts.first == "private" ? 1 : 0
+    if parts.count >= offset + 7, parts[offset] == "var", parts[offset + 1] == "folders",
+       parts[offset + 4] == "T", parts[offset + 5] == "opencode" {
+      return "/" + parts.prefix(offset + 6).joined(separator: "/")
+    }
+    for root in ["/private/tmp", "/tmp", "/var/tmp"] where absolute.hasPrefix(root + "/") {
+      return root
+    }
+    return nil
+  }
+
   /// No location: the machine file route reads any path on that machine.
   private static func machineTarget(_ file: MachinePath) -> Target? {
     var file = file
@@ -478,5 +507,38 @@ nonisolated extension OpenCodeTranscriptFile {
     var reference = AgentFileReference(path: OpenCodeMediaReference.uri(forHash: hash))
     reference.movieBlob = .init(hash: hash, name: AttachmentFileType.sanitizedName(name), mime: mime.lowercased(), byteCount: byteCount)
     return reference
+  }
+}
+
+nonisolated extension AgentFileReference.Target {
+  /// Re-anchors an outside-project read to an already-running or shared server
+  /// location: the session's folder first, then the server's default directory
+  /// (covers `~/Downloads`, `~/Desktop`, and sibling repos with no new server
+  /// location), then a shared temp root (at most one location across scratch
+  /// subfolders), and finally the file's own parent folder.
+  func anchored(in sessionDirectory: String?, defaultDirectory: String?) -> Self {
+    guard machine == nil else { return self }
+    if AgentImagePlan.isInside(self, directory: sessionDirectory) { return self }
+    if let defaultDirectory, let relative = relativePath(inside: defaultDirectory) {
+      return Self(location: defaultDirectory, relativePath: relative, absolutePath: absolutePath)
+    }
+    if let tempRoot = AgentFileReference.sharedTempRoot(for: absolutePath),
+       let relative = relativePath(inside: tempRoot) {
+      return Self(location: tempRoot, relativePath: relative, absolutePath: absolutePath)
+    }
+    return self
+  }
+
+  private func relativePath(inside root: String) -> String? {
+    if AgentFileReference.isWindowsAbsolute(absolutePath) {
+      guard let clean = AgentFileReference.normalizedWindows(root) else { return nil }
+      let prefix = clean.hasSuffix("/") ? clean : clean + "/"
+      guard absolutePath.lowercased().hasPrefix(prefix.lowercased()), absolutePath.count > prefix.count else { return nil }
+      return String(absolutePath.dropFirst(prefix.count))
+    }
+    guard let clean = AgentFileReference.normalized(root) else { return nil }
+    let prefix = clean == "/" ? "/" : clean + "/"
+    guard absolutePath.hasPrefix(prefix), absolutePath.count > prefix.count else { return nil }
+    return String(absolutePath.dropFirst(prefix.count))
   }
 }

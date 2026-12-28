@@ -171,6 +171,7 @@ struct InlineVideoCard: View {
     facts.image = isNear == false ? nil : read?.image ?? known?.image
     facts.size = resolved?.pixelSize ?? read?.size ?? known?.size
     facts.duration = resolved?.duration ?? read?.duration ?? known?.duration
+    facts.isPlayable = resolved?.isPlayable ?? read?.isPlayable ?? known?.isPlayable
     facts.byteCount = resolved?.byteCount ?? read?.byteCount ?? known?.byteCount
     facts.supportsRanges = resolved?.supportsRanges ?? read?.supportsRanges ?? known?.supportsRanges
     facts.isMissing = read?.isMissing ?? false
@@ -180,7 +181,8 @@ struct InlineVideoCard: View {
   private func content(_ facts: VideoPosterResult, after read: Loaded?, for key: String) -> Content {
     let isAllowed = controller.isAllowed(key)
     guard isAllowed || VideoPosterLoader.isReadable(media, directory: directory) else { return .tapToLoad(isLoading: false) }
-    if facts.isMissing { return .notFound }
+    if facts.isMissing { return isAllowed ? .notFound : .held }
+    if facts.isPlayable == false, !isAllowed, !isUserSent { return .held }
     if let size = facts.size, size.width > 0, size.height > 0 { return .video(Shape(aspect: size.width / size.height)) }
     let standIn = Shape(aspect: InlineVideoLayout.fallbackAspect, isExact: false)
     if isSizedByParent || isUserSent || VideoPosterLoader.isOutOfReach(byteCount: facts.byteCount, supportsRanges: facts.supportsRanges) {

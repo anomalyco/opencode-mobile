@@ -33,6 +33,58 @@ nonisolated extension OpenCodeMarkdownBlock {
     return file
   }
 
+  /// Drops auto-extracted image entries from `.files` blocks when the same
+  /// reply already embeds that image explicitly with `![alt](path)`, so one
+  /// picture isn't drawn twice (e.g. a `[sheet](/path)` link above `![](/path)`).
+  /// Returns the filtered blocks (with sequential IDs) and how many leading
+  /// blocks within `0..<committedCount` were removed.
+  static func droppingEmbeddedFileDuplicates(
+    _ blocks: [OpenCodeMarkdownBlock],
+    committedCount: Int = 0
+  ) -> (blocks: [OpenCodeMarkdownBlock], droppedCommitted: Int) {
+    var hasFiles = false
+    var embedded = Set<String>()
+    for block in blocks {
+      switch block.kind {
+      case .files:
+        hasFiles = true
+      case let .image(_, source):
+        if let file = imageFile(source), file.kind == .image {
+          embedded.insert(file.path)
+          if let clean = AgentFileReference.normalized(file.path) { embedded.insert(clean) }
+        }
+      default:
+        break
+      }
+    }
+    guard hasFiles, !embedded.isEmpty else { return (blocks, 0) }
+    var changed = false
+    var droppedCommitted = 0
+    var result: [OpenCodeMarkdownBlock] = []
+    result.reserveCapacity(blocks.count)
+    for (index, block) in blocks.enumerated() {
+      if case let .files(files) = block.kind {
+        let kept = files.filter { file in
+          guard file.kind == .image else { return true }
+          if embedded.contains(file.path) { return false }
+          if let clean = AgentFileReference.normalized(file.path), embedded.contains(clean) { return false }
+          return true
+        }
+        if kept.count != files.count {
+          changed = true
+          if kept.isEmpty {
+            if index < committedCount { droppedCommitted += 1 }
+            continue
+          }
+          result.append(OpenCodeMarkdownBlock(id: result.count, kind: .files(kept)))
+          continue
+        }
+      }
+      result.append(changed ? OpenCodeMarkdownBlock(id: result.count, kind: block.kind) : block)
+    }
+    return changed ? (result, droppedCommitted) : (blocks, 0)
+  }
+
   private static let maxImageFiles = 1_024
   private static let imageFiles = Mutex(RecencyMap<String, AgentFileReference?>())
   private static let imageDigests = ImageSourceDigests()

@@ -58,7 +58,7 @@ extension AgentImagePreviews {
     guard let request = request(for: box) else { return }
     activeProbes += 1
     box.isProbing = true
-    let started = ContinuousClock.now, since = readEvents, server = box.source?.server
+    let started = ContinuousClock.now, since = readEvents, source = box.source, resolved = box.resolved, isAllowed = box.isAllowed
     Task { [weak self, prober, sizes] in
       await sizes.waitUntilReady()
       let tag = self?.rememberedTag(box)
@@ -67,7 +67,12 @@ extension AgentImagePreviews {
         if let prober {
           answer = .result(try await prober(request, tag))
         } else {
-          answer = .result(try await AgentImageProbe.load(request, entityTag: tag, server: server))
+          let pair = await Self.anchoredRequests(source: source, resolved: resolved, fallback: request, isAllowed: isAllowed)
+          var probed = try await AgentImageProbe.load(pair.primary, entityTag: tag, server: source?.server)
+          if case .notFound = probed, let direct = pair.fallback {
+            probed = try await AgentImageProbe.load(direct, entityTag: tag, server: source?.server)
+          }
+          answer = .result(probed)
         }
       } catch AgentImageDownload.Failure.empty {
         answer = .empty
@@ -166,15 +171,13 @@ extension AgentImagePreviews {
       box.search = nil
       guard let self else { return }
       switch state {
-      case let .found(media) where media.reference.path != source.file.path:
+      case let .found(media) where media.reference.path != source.file.path,
+           let .deferredOutside(media) where media.reference.path != source.file.path:
         box.resolved = media.reference
         box.fresh = []
         box.isProbed = false
         probe(box)
         askAgain(box)
-      case let .deferredOutside(media):
-        box.outside = media.reference
-        relayout(box.places)
       case .pending, .transient:
         // Couldn't tell: it stays out until it's looked for again.
         settle(box, .missing)
@@ -216,6 +219,17 @@ extension AgentImagePreviews {
   }
 
   // MARK: - On screen
+
+  private nonisolated static func anchoredRequests(
+    source: Source?, resolved: AgentFileReference?, fallback: URLRequest, isAllowed: Bool
+  ) async -> AgentFileLoader.ReadRequests {
+    guard let source, let target = (resolved ?? source.file).target(in: source.directory),
+          var pair = await AgentFileLoader.readRequests(for: target, in: source.directory, server: source.server)
+    else { return .init(primary: fallback, fallback: nil) }
+    pair.primary.allowsConstrainedNetworkAccess = isAllowed
+    pair.fallback?.allowsConstrainedNetworkAccess = isAllowed
+    return pair
+  }
 
   /// Made when a read starts, for the address the file is at now.
   private func request(for box: Box) -> URLRequest? {
@@ -359,15 +373,24 @@ extension AgentImagePreviews {
       Task { @MainActor [weak self] in self?.sized(key, size, id: id) }
     }
     if let loader { return try await loader(request, validators, onSize) }
-    return try await AgentImageDownload.load(
-      request, validators: validators, maxBytes: Self.maxBytes, server: box.source?.server, onSize: onSize,
-      onHeaders: { [weak self] _, _ in
-        Task { @MainActor [weak self] in
-          guard let self, self.isCurrent(self.box(key), id) else { return }
-          self.headersArrived(key)
-        }
+    let source = box.source
+    let pair = await Self.anchoredRequests(source: source, resolved: box.resolved, fallback: request, isAllowed: box.isAllowed)
+    let onHeaders: @Sendable (AgentImageValidators, Int64?) -> Void = { [weak self] _, _ in
+      Task { @MainActor [weak self] in
+        guard let self, self.isCurrent(self.box(key), id) else { return }
+        self.headersArrived(key)
       }
-    )
+    }
+    do {
+      return try await AgentImageDownload.load(
+        pair.primary, validators: validators, maxBytes: Self.maxBytes, server: source?.server, onSize: onSize, onHeaders: onHeaders
+      )
+    } catch AgentImageDownload.Failure.notFound {
+      guard let direct = pair.fallback else { throw AgentImageDownload.Failure.notFound }
+      return try await AgentImageDownload.load(
+        direct, validators: validators, maxBytes: Self.maxBytes, server: source?.server, onSize: onSize, onHeaders: onHeaders
+      )
+    }
   }
 
   private func read(

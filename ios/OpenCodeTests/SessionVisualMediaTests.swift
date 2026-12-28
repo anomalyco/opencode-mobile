@@ -44,7 +44,7 @@ struct SessionVisualMediaTests {
     #expect(shared.value.first === shown)
   }
 
-  @Test func outsideFilesRequireTheirOwnTapNotSelectionOfANeighbor() throws {
+  @Test func outsideFilesJoinTheGalleryAlongsideSessionFiles() throws {
     let inside = AgentFileReference(path: "clip.mov")
     let outside = AgentFileReference(path: "../other/picture.png")
     let items: [OpenCodeTranscriptItem] = [.assistantMarkdown(id: "reply", blocks: [
@@ -56,9 +56,11 @@ struct SessionVisualMediaTests {
       try #require(SessionVisualMedia(items: items, server: server, directory: dir).preview(file: .init(reference: ref, directory: dir)))
     }
     let movie = try open(inside)
-    #expect(movie.pages.map(\.id) == [inside.zoomSourceID])
+    let outsideKey = AgentImagePreviews.Key(server: server.persistenceID, path: "/other/picture.png")
+    let outsideID = AgentImageSighting(key: outsideKey, occurrence: "reply").mediaID
+    #expect(movie.pages.contains { $0.id == outsideID && $0.file?.reference == outside })
+    #expect(movie.pages.contains { $0.id == inside.zoomSourceID })
     let tapped = try open(outside)
-    #expect(tapped.pages.map(\.id) == [outside.zoomSourceID, inside.zoomSourceID])
     #expect(tapped.pages.first?.file?.reference == outside)
 
     let key = AgentImagePreviews.Key(server: server.persistenceID, path: "/other/picture.png")
@@ -68,9 +70,9 @@ struct SessionVisualMediaTests {
       .init(id: "photo", image: UIImage(), label: "Photo"), .init(id: sibling, image: shown, label: outside.name),
     ])
     let confirmed = SessionVisualMedia(items: items, server: server, directory: dir).preview(opening: opening)
-    #expect(confirmed.pages.map(\.id) == [sibling, inside.zoomSourceID, "photo"])
+    #expect(confirmed.pages.first?.id == sibling)
     #expect(confirmed.pages.first?.image === shown)
-    #expect(confirmed.pages.first?.file == nil)
+    #expect(confirmed.pages.first?.file?.reference == outside)
   }
 
   @Test func transcriptMovieChipsOpenTheBlobNotTheNamedWorkspaceFile() async throws {
@@ -219,7 +221,7 @@ struct SessionVisualMediaTests {
     }
   }
 
-  @Test func confirmedOutsideMarkdownPixelsCannotTurnBackIntoAFileRead() throws {
+  @Test func confirmedOutsideMarkdownPixelsKeepTheirSourceForReload() throws {
     let source = "/other/no-extension", image = UIImage()
     let media = SessionVisualMedia(items: [.assistantMarkdown(id: "reply", blocks: [
       .init(id: 0, kind: .image(alt: "", source: source)),
@@ -230,7 +232,7 @@ struct SessionVisualMediaTests {
       let preview = media.preview(opening: .init(id: "photo", image: UIImage(), label: "Photo"))
       let sibling = try #require(preview.pages.first)
       #expect(sibling.image === image)
-      #expect(sibling.imageSource == nil)
+      #expect(sibling.imageSource == .markdown(source, directory: dir))
     }
   }
 

@@ -76,10 +76,9 @@ final class ImagePreviewLabTests: SessionLabUITestCase {
                          launchArguments: ["-experimental-image-previews", "NO"])
       XCTAssertTrue(preview("lab-pano.png").waitForExistence(timeout: 10),
                     "Previews ship for everyone, including phones with the obsolete switch off")
-      XCTAssertTrue(outside.waitForExistence(timeout: 10))
+      XCTAssertTrue(preview("pixel-mood.png").waitForExistence(timeout: 10), "Listed outside images load automatically")
+      XCTAssertFalse(outside.exists, "Outside files no longer show a Tap to load card")
       XCTAssertFalse(notFound.exists, "Missing files stay hidden instead of showing a Not found card")
-      let read = try await reads(of: "pixel-mood.png")
-      XCTAssertTrue(read.isEmpty, "Outside files still require a tap")
       capture("images-default-\(appearance)")
     }
   }
@@ -168,22 +167,16 @@ final class ImagePreviewLabTests: SessionLabUITestCase {
       XCTAssertFalse(notFound.exists, "Missing files stay hidden instead of showing a Not found card")
       XCTAssertTrue(app.buttons["Open drawer-spec.pdf"].waitForExistence(timeout: 5))
 
-      // Outside the project: nothing read until the tap.
-      XCTAssertTrue(outside.exists)
-      XCTAssertEqual(outside.label, "pixel-mood.png")
-      let before = try await reads(of: "pixel-mood.png")
-      XCTAssertTrue(before.isEmpty, "Never read on its own: \(before.map(\.path))")
-      capture("images-on-\(appearance)-settled")
-      try await bringOnScreen(outside)
-      tap(outside)
+      // Outside the project: loads automatically once its folder listing confirms it exists.
+      XCTAssertFalse(outside.exists, "No Tap to load card outside Low Data Mode")
       let mood = preview("pixel-mood.png")
-      XCTAssertTrue(mood.waitForExistence(timeout: 5))
+      XCTAssertTrue(mood.waitForExistence(timeout: 10))
+      try await bringOnScreen(mood)
       try await waitUntil(timeout: 5) { (mood.value as? String ?? "") != "Loading" }
       try await waitUntilStill([mood])
-      try assertPaints(mood, "The tapped outside image")
+      try assertPaints(mood, "The auto-loaded outside image")
       let after = try await reads(of: "pixel-mood.png")
-      XCTAssertTrue((1...2).contains(after.count), "After the tap only: its header probe and its read (\(after.count))")
-      XCTAssertFalse(outside.exists)
+      XCTAssertTrue((1...2).contains(after.count), "Header probe and pixel read (\(after.count))")
       capture("images-on-\(appearance)-outside-loaded")
 
       // The paragraph naming three: the middle one's server answers nothing,

@@ -54,7 +54,7 @@ nonisolated struct ViewerFile: Equatable, Sendable {
         defer { continuation.finish() }
         do {
           if export {
-            let url = try await download(server: server, maxBytes: nil) { received, expected in
+            let url = try await download(server: server, maxBytes: nil, reuseStreamCache: true) { received, expected in
               continuation.yield(.downloading(received: received, expected: expected))
             }
             continuation.yield(.ready(.quickLook(url), localURL: url))
@@ -115,12 +115,48 @@ nonisolated struct ViewerFile: Equatable, Sendable {
     return FileManager.default.fileExists(atPath: url.path) ? url : nil
   }
 
+  /// Canonical key component for `VideoStreamCache` (shared across anchored
+  /// and direct-parent reads of the same file).
+  func streamCacheSource(server: OpenCodeServer) -> String? {
+    original(server: server)?.cacheKey
+  }
+
+  /// A complete, contiguous file already in `VideoStreamCache` for `probe`'s
+  /// exact version, for instant zero-IPC `AVPlayer(url:)` playback.
+  func completeStreamURL(server: OpenCodeServer, probe: AgentFileProbe) -> URL? {
+    @Dependency(\.videoStreamCache) var cache
+    guard cache.isEnabled, let source = streamCacheSource(server: server),
+          let tag = VideoStreamCache.normalizedTag(reference.movieBlob?.hash ?? probe.entityTag)
+    else { return nil }
+    let key = VideoStreamCache.cacheKey(serverID: server.persistenceID, source: source, entityTag: tag)
+    return cache.completeFileURL(key: key, expectedLength: probe.size)
+  }
+
+  /// Pins a complete `VideoStreamCache` entry while `AVPlayer(url:)` opens it.
+  func pinCompleteStream(server: OpenCodeServer, probe: AgentFileProbe) -> VideoStreamCache.Lease? {
+    @Dependency(\.videoStreamCache) var cache
+    guard cache.isEnabled, let source = streamCacheSource(server: server),
+          let total = probe.size, total > 0,
+          let tag = VideoStreamCache.normalizedTag(reference.movieBlob?.hash ?? probe.entityTag)
+    else { return nil }
+    let key = VideoStreamCache.cacheKey(serverID: server.persistenceID, source: source, entityTag: tag)
+    guard cache.completeFileURL(key: key, expectedLength: total) != nil else { return nil }
+    return cache.open(key: key, totalLength: total, entityTag: tag, mime: probe.mime, fileName: reference.name)
+  }
+
   /// Reads the file range by range as it plays, holding it to the version
-  /// `probe` found.
-  func streamingLoader(request: URLRequest, server: OpenCodeServer, probe: AgentFileProbe) -> StreamingFileLoader {
-    StreamingFileLoader(
+  /// `probe` found and sharing `VideoStreamCache` across poster and playback.
+  func streamingLoader(
+    request: URLRequest, server: OpenCodeServer, probe: AgentFileProbe,
+    mode: StreamingFileLoader.Mode = .playback, trustsMetadata: Bool = true,
+    durationHint: TimeInterval? = nil
+  ) -> StreamingFileLoader {
+    @Dependency(\.videoStreamCache) var cache
+    return StreamingFileLoader(
       request: request, server: server, mime: reference.movieBlob?.mime ?? probe.mime, fileName: reference.name,
-      entityTag: probe.entityTag, totalLength: probe.size
+      entityTag: probe.entityTag, totalLength: probe.size,
+      cache: cache, cacheSource: streamCacheSource(server: server),
+      mode: mode, trustsMetadata: trustsMetadata, durationHint: durationHint
     )
   }
 
@@ -148,11 +184,15 @@ nonisolated struct ViewerFile: Equatable, Sendable {
         onResolved(serverExpanded)
       }
     }
-    guard let (request, _) = activeFile.original(server: server) else {
+    guard let (direct, _) = activeFile.original(server: server) else {
       AppLog.network.notice("File open unreadable: tilde=\(reference.isTildePath) relative=\(reference.isRelativeForFallback)")
       throw AgentFileError.unreadable
     }
-    return (activeFile, request)
+    if reference.movieBlob == nil, let target = activeFile.target,
+       let pair = await AgentFileLoader.readRequests(for: target, in: directory, server: server) {
+      return (activeFile, pair.primary)
+    }
+    return (activeFile, direct)
   }
 
   /// Probes `request`, falling back on 404 to matching transcript tool targets and
@@ -167,7 +207,17 @@ nonisolated struct ViewerFile: Equatable, Sendable {
     do {
       let probe = try await AgentFileLoader.probe(request, server: server)
       return (activeFile, request, probe)
-    } catch AgentFileError.notFound where reference.isRelativeForFallback && activeFile.target?.machine == nil {
+    } catch AgentFileError.notFound {
+      // A widened location root refuses symlinks whose realpath leaves it
+      // (e.g. ~/content -> /Volumes/…): retry once against the parent folder.
+      if reference.movieBlob == nil, let target = activeFile.target,
+         let direct = server.fileReadRequest(target), direct.url != request.url,
+         let probe = try? await AgentFileLoader.probe(direct, server: server) {
+        return (activeFile, direct, probe)
+      }
+      guard reference.isRelativeForFallback && activeFile.target?.machine == nil else {
+        throw AgentFileError.notFound
+      }
       guard let fallback = try await activeFile.probeRelativeFallback(server: server, client: client) else {
         throw AgentFileError.notFound
       }
@@ -229,7 +279,13 @@ nonisolated struct ViewerFile: Equatable, Sendable {
       let probe = probed.probe
       try Task.checkCancellation()
       if allowStreaming, reference.kind.isTimeBased, probe.supportsRanges {
-        let loader = streamingLoader(request: request, server: server, probe: probe)
+        if let lease = activeFile.pinCompleteStream(server: server, probe: probe) {
+          let playback = await FilePlayback(player: AVPlayer(url: lease.entry.dataURL), cacheLease: lease)
+          update(.ready(.player(playback), localURL: nil))
+          return
+        }
+        let duration = VideoPosterLoader.remembered(activeFile.reference, server: server, directory: activeFile.directory)?.duration
+        let loader = activeFile.streamingLoader(request: request, server: server, probe: probe, mode: .playback, trustsMetadata: true, durationHint: duration)
         guard let asset = loader.makeAsset() else {
           loader.invalidate()
           throw AgentFileError.unreadable
@@ -331,11 +387,39 @@ nonisolated struct ViewerFile: Equatable, Sendable {
   func download(
     server: OpenCodeServer,
     maxBytes: Int64? = AgentFileLoader.confirmationBytes,
+    reuseStreamCache: Bool = false,
     progress: @escaping @Sendable (Int64, Int64?) -> Void
   ) async throws -> URL {
-    guard let (request, key) = original(server: server) else { throw AgentFileError.unreadable }
+    guard let (direct, key) = original(server: server) else { throw AgentFileError.unreadable }
     let url = AgentFileLoader.cacheURL(server: server, absolutePath: key, name: reference.name)
-    return try await AgentFileLoader.download(request, to: url, server: server, maxBytes: maxBytes, progress: progress)
+    if reuseStreamCache, reference.kind.isTimeBased {
+      @Dependency(\.videoStreamCache) var cache
+      @Dependency(\.openCodeClient) var client
+      if cache.isEnabled {
+        let (resolved, initial) = try await resolveRequest(server: server, client: client)
+        let probed = try await resolved.probeWithFallback(request: initial, server: server, client: client)
+        if let maxBytes, let size = probed.probe.size, size > maxBytes {
+          throw AgentFileError.exceededLimit(bytes: size)
+        }
+        if let source = probed.file.streamCacheSource(server: server),
+           let materialized = try await StreamingFileLoader.materialize(
+             request: probed.request, server: server, source: source, probe: probed.probe,
+             fileName: reference.name, to: url, cache: cache, progress: progress
+           ) {
+          return materialized
+        }
+      }
+    }
+    if reference.movieBlob == nil, let target,
+       let pair = await AgentFileLoader.readRequests(for: target, in: directory, server: server) {
+      do {
+        return try await AgentFileLoader.download(pair.primary, to: url, server: server, maxBytes: maxBytes, progress: progress)
+      } catch AgentFileError.notFound {
+        guard let fallback = pair.fallback else { throw AgentFileError.notFound }
+        return try await AgentFileLoader.download(fallback, to: url, server: server, maxBytes: maxBytes, progress: progress)
+      }
+    }
+    return try await AgentFileLoader.download(direct, to: url, server: server, maxBytes: maxBytes, progress: progress)
   }
 
   nonisolated enum Content: Equatable, Sendable {
@@ -418,6 +502,7 @@ nonisolated struct ViewerFile: Equatable, Sendable {
 
   let player: AVPlayer
   let loader: StreamingFileLoader?
+  private let cacheLease: VideoStreamCache.Lease?
   private(set) var isItemReady = false
   private(set) var failure: AgentFileError?
   /// The item can play, and says what tracks it has.
@@ -437,6 +522,7 @@ nonisolated struct ViewerFile: Equatable, Sendable {
   init(
     player: AVPlayer,
     loader: StreamingFileLoader? = nil,
+    cacheLease: VideoStreamCache.Lease? = nil,
     audio: MediaPlaybackAudio? = nil,
     autoplays: Bool = true,
     pausesInlineMedia: Bool = true,
@@ -452,6 +538,7 @@ nonisolated struct ViewerFile: Equatable, Sendable {
     }
     self.player = player
     self.loader = loader
+    self.cacheLease = cacheLease
     self.audio = audio ?? defaultAudio
     sessionOwner = owner ?? defaultOwner
     // An Apple TV fetches the address itself: it can't read our own scheme.
@@ -479,7 +566,38 @@ nonisolated struct ViewerFile: Equatable, Sendable {
         }
       }
       .store(in: &observations)
+    if loader != nil {
+      player.publisher(for: \.timeControlStatus)
+        .sink { @Sendable [weak self] _ in
+          Task { @MainActor [weak self] in self?.pushLoaderHint() }
+        }
+        .store(in: &observations)
+      let hintTask = Task { [weak self] in
+        while !Task.isCancelled {
+          try? await Task.sleep(for: .milliseconds(500))
+          guard !Task.isCancelled, let self else { return }
+          self.pushLoaderHint()
+        }
+      }
+      AnyCancellable { hintTask.cancel() }.store(in: &observations)
+    }
     if autoplays { play() }
+  }
+
+  private func pushLoaderHint() {
+    guard let loader else { return }
+    let item = player.currentItem
+    let rawDuration = item?.duration
+    let duration = (rawDuration?.isNumeric == true && (rawDuration?.seconds ?? 0) > 0) ? rawDuration?.seconds : nil
+    let rawTime = item?.currentTime()
+    let fraction: Double? = if let duration, let rawTime, rawTime.isNumeric { rawTime.seconds / duration } else { nil }
+    let status = player.timeControlStatus
+    loader.updatePlayback(
+      fraction: fraction,
+      isPaused: status == .paused,
+      isWaiting: status == .waitingToPlayAtSpecifiedRate,
+      duration: duration
+    )
   }
 
   /// Starts the player, taking the audio session first unless it's muted.
@@ -566,6 +684,7 @@ nonisolated struct ViewerFile: Equatable, Sendable {
   nonisolated deinit {
     player.pause()
     loader?.invalidate()
+    cacheLease?.release()
     if let holder = holders.take() { audio.perform { holder.release() } }
   }
 }

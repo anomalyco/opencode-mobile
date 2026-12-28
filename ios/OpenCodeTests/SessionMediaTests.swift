@@ -233,8 +233,8 @@ struct SessionMediaTests {
   @Test func tilesReadPreviewsOnlyForMediaInTheSessionFolder() {
     #expect(SessionMediaTileLoader.reads(AgentFileReference(path: "recordings/demo.mp4"), directory: "/work/app"))
     #expect(SessionMediaTileLoader.reads(AgentFileReference(path: "/work/app/shots/a.png"), directory: "/work/app"))
-    // Outside the folder boots another server location: only read when opened.
-    #expect(!SessionMediaTileLoader.reads(AgentFileReference(path: "/tmp/memo.m4a"), directory: "/work/app"))
+    // Outside the folder is gated on its folder listing and anchored to a shared root.
+    #expect(SessionMediaTileLoader.reads(AgentFileReference(path: "/tmp/memo.m4a"), directory: "/work/app"))
     #expect(!SessionMediaTileLoader.reads(AgentFileReference(path: "docs/spec.pdf"), directory: "/work/app"))
     #expect(!SessionMediaTileLoader.reads(AgentFileReference(path: "recordings/demo.mp4"), directory: nil))
   }

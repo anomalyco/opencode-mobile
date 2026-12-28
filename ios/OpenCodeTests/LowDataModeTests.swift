@@ -229,7 +229,7 @@ struct LowDataModeTests {
 
     // 1. Accessibility value distinguishes Low Data Mode deferral inside the project from outside-the-project files.
     #expect(AgentImagePlan.outsideAccessibilityValue(for: AgentFileReference(path: "hero.png"), in: "/game") == "Deferred for Low Data Mode")
-    #expect(AgentImagePlan.outsideAccessibilityValue(for: AgentFileReference(path: "/etc/hosts.png"), in: "/game") == "Outside the project")
+    #expect(AgentImagePlan.outsideAccessibilityValue(for: AgentFileReference(path: "/etc/hosts.png"), in: "/game") == "Deferred for Low Data Mode")
 
     // 2. In Low Data Mode, un-allowed images in the session folder are deferred to Tap to load (.outside).
     #expect(previews.isDeferredByNetwork(key))

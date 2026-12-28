@@ -633,18 +633,18 @@ struct MediaDecodeTests {
   }
 
   @Test
-  func anOutsideMarkdownImageReadsNothingUntilTapped() async throws {
+  func anOutsideMarkdownImageLoadsAutomaticallyAndDefersWhenConstrained() async throws {
     let reads = Reads(), loader = markdownLoader(reads)
     let outside = markdownImage("/tmp/shots/a.png"), slot = loader.slot(for: outside)
-    // With nothing to ask whether it's there, its card says where it is.
+    reads.answer("a.png", .failure(AgentImageDownload.Failure.constrained))
     loader.show(outside, at: UUID(), .init(isVisible: true, occurrence: "reply"))
     loader.show(markdownImage("docs/b.png"), at: UUID(), .init(isVisible: true, occurrence: "reply"))
-    #expect(await eventually { !reads.urls.isEmpty })
-    try await Task.sleep(for: .milliseconds(50))
-    #expect(reads.urls.map(\.lastPathComponent) == ["b.png"], "only the image in the session's folder loads by itself")
     let file = AgentFileReference(path: "/tmp/shots/a.png")
-    #expect(slot.shown.phase == .outside(file, isLoading: false))
-    // Tapped, and it isn't there: it says so rather than vanish under the finger.
+    #expect(await eventually { slot.shown.phase == .outside(file, isLoading: false) })
+    #expect(Set(reads.urls.map(\.lastPathComponent)) == ["a.png", "b.png"], "outside image loads without a tap, anchored to /tmp")
+    let aURL = try #require(reads.urls.first { $0.lastPathComponent == "a.png" })
+    #expect(URLComponents(url: aURL, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "location[directory]" })?.value == "/tmp")
+    // Tapped while deferred, and it isn't there: it says so rather than vanish under the finger.
     reads.answer("a.png", .failure(AgentImageDownload.Failure.notFound))
     loader.allowOutside(outside)
     #expect(slot.shown.phase == .outside(file, isLoading: true))

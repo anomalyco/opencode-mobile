@@ -43,9 +43,9 @@ nonisolated struct MarkdownImageSource: Equatable, Sendable {
 
   var file: AgentFileReference? { if case let .file(file) = origin { file } else { nil } }
 
-  /// A file whose folder isn't the session's: reading it starts a server
-  /// location for that folder, so it waits for a tap. A path that can't be
-  /// placed at all (`~/` with no home to expand it by) waits too.
+  /// A file whose folder isn't the session's: its parent folder is listed
+  /// first (without starting a server location) before it loads automatically.
+  /// A path that can't be placed yet (`~/` with no home) is checked first too.
   var isOutside: Bool {
     guard let file else { return false }
     return file.target(in: directory).map { !AgentImagePlan.isInside($0, directory: directory) } ?? true
@@ -184,8 +184,10 @@ final class MarkdownImageLoader {
     var attempts = 0
     var release: Task<Void, Never>?
     var knowsInk = false
-    /// Someone tapped to load it from outside the session's folder.
+    /// Someone tapped to load it (e.g. while deferred by Low Data Mode).
     var isAllowed = false
+    /// An outside-project file confirmed present by its folder's listing.
+    var isListed = false
     /// Where a bare name was found, or the outside file the tap was for.
     var resolved: AgentFileReference?
     /// The replies a read has answered for.
@@ -206,7 +208,7 @@ final class MarkdownImageLoader {
     var place: Place? { places.values.first(where: \.isVisible) ?? places.values.first }
     /// The file its pixels are read from.
     var file: AgentFileReference? { resolved ?? source.file }
-    var waitsForTap: Bool { source.isOutside && !isAllowed }
+    var waitsForListing: Bool { source.isOutside && !isListed && !isAllowed }
   }
 
   private let cache: DecodedImageCache
@@ -286,7 +288,6 @@ final class MarkdownImageLoader {
   /// Its shape from before, so its first frame already has its place. One that
   /// waits for a tap has none: a card comes first.
   private func remembered(_ source: MarkdownImageSource) -> Shown {
-    guard !source.isOutside else { return Shown() }
     let key = Self.pixelKey(source.key)
     return Shown(size: sizes.shape(forRawKey: key)?.size ?? cache.headerSize(forKey: key))
   }
@@ -303,7 +304,7 @@ final class MarkdownImageLoader {
     entry.release = nil
     nextOrder += 1
     entry.order = nextOrder
-    if entry.slot.shown.image == nil, !entry.waitsForTap, let image = cachedImage(source), entry.slot.shown.size != nil {
+    if entry.slot.shown.image == nil, let image = cachedImage(source), entry.slot.shown.size != nil {
       put(entry) {
         $0.phase = .loaded
         $0.image = image
@@ -404,7 +405,7 @@ final class MarkdownImageLoader {
   /// Whether reading would bring anything: its pixels, or word that they're
   /// still the file's.
   private func needsRead(_ entry: Entry) -> Bool {
-    guard entry.source.origin != .unreadable, !entry.waitsForTap else { return false }
+    guard entry.source.origin != .unreadable, !entry.waitsForListing else { return false }
     // Another reply names the file: the agent may have written it since.
     let isNamedAgain = entry.source.file != nil && !entry.places.values.allSatisfy { entry.confirmed.contains($0.occurrence) }
     switch entry.slot.shown.phase {
@@ -486,7 +487,7 @@ final class MarkdownImageLoader {
       keep(entry, picture, size: look.size ?? picture.image.size)
       // A web address keeps its picture; a file may have been written again.
       if case .web = entry.source.origin { return confirm(entry) }
-    } else if entry.slot.shown.size == nil, let size = look.size, !entry.source.isOutside {
+    } else if entry.slot.shown.size == nil, let size = look.size {
       put(entry) { $0.size = size }
     }
     entry.work = .queued
@@ -516,7 +517,7 @@ final class MarkdownImageLoader {
     let shown = entry.slot.shown
     // Only pixels on hand can be told they still stand.
     let tag = shown.image == nil ? nil : sizes.shape(forRawKey: Self.pixelKey(key))?.entityTag
-    let isResolved = entry.resolved != nil
+    let isResolved = entry.resolved != nil, isAllowed = entry.isAllowed
     let fetch = fetch, limiter = cache.decodeLimiter
     let onSize: @Sendable (CGSize) -> Void = { [weak self] size in
       Task { @MainActor [weak self] in self?.sized(key, id: id, size) }
@@ -524,7 +525,7 @@ final class MarkdownImageLoader {
     activeReads += 1
     let task = Task { [weak self] in
       let answer = await Self.read(
-        source, file: file, tag: tag, availability: place?.availability, fetch: fetch, limiter: limiter,
+        source, file: file, tag: tag, isAllowed: isAllowed, availability: place?.availability, fetch: fetch, limiter: limiter,
         onSize: onSize
       )
       // Its place is free before a search for a bare name, which can be slow.
@@ -536,8 +537,9 @@ final class MarkdownImageLoader {
         // Not where the reply says: looked for where the tools used it, then
         // by name.
         switch await availability.resolve(file, server: source.server, directory: source.directory, fallbackPaths: place?.fallbackPaths ?? []) {
-        case let .found(media) where media.reference.path != file.path: found = media.reference
-        case let .deferredOutside(media): outside = media.reference
+        case let .found(media) where media.reference.path != file.path,
+             let .deferredOutside(media) where media.reference.path != file.path: found = media.reference
+        case let .deferredConstrained(media?) where media.reference.path != file.path: outside = media.reference
         case .transient, .pending: isMissing = false
         default: isMissing = true
         }
@@ -629,6 +631,12 @@ final class MarkdownImageLoader {
       noteAnswer(entry)
       forget(entry, sent: tag)
       put(entry) { $0 = Shown(phase: .card(entry.file)) }
+    case .constrained:
+      if let file = entry.file, !entry.isAllowed, entry.slot.shown.image == nil {
+        put(entry) { $0 = Shown(phase: .outside(file, isLoading: false)) }
+      } else {
+        failed(entry)
+      }
     case .failed:
       failed(entry)
     }
@@ -703,10 +711,10 @@ final class MarkdownImageLoader {
   private func follow(_ entry: Entry) {
     guard let file = entry.source.file, let place = entry.place else { return }
     let isGone = entry.slot.shown.phase == .missing
-    guard entry.waitsForTap || isGone else { return }
+    guard entry.waitsForListing || isGone else { return }
     guard let availability = place.availability else {
-      // On a page with nothing to ask, its card says where it is.
-      if entry.waitsForTap, !entry.slot.shown.isCard { put(entry) { $0 = Shown(phase: .outside(file, isLoading: false)) } }
+      // On a standalone page with no availability tracker, load directly.
+      if entry.waitsForListing { entry.isListed = true }
       return
     }
     entry.watched = availability
@@ -747,26 +755,32 @@ final class MarkdownImageLoader {
   }
 
   private func apply(_ state: MediaState, to entry: Entry) {
-    if entry.waitsForTap {
+    if entry.waitsForListing {
       switch state {
       case let .found(media), let .deferredOutside(media):
-        put(entry) { $0 = Shown(phase: .outside(media.reference, isLoading: false)) }
+        entry.isListed = true
+        entry.resolved = media.reference == entry.source.file ? nil : media.reference
+        if case .outside = entry.slot.shown.phase { put(entry) { $0.phase = .pending } }
+        ask(entry)
       case let .deferredConstrained(media):
         guard let file = media?.reference ?? entry.source.file else { return }
         put(entry) { $0 = Shown(phase: .outside(file, isLoading: false)) }
-      case .missing, .unready: put(entry) { $0 = Shown(phase: .missing) }
+      case .missing, .unready:
+        forget(entry, sent: nil)
+        put(entry) { $0 = Shown(phase: .missing) }
       case .pending, .transient: break
       }
       return
     }
     guard entry.slot.shown.phase == .missing else { return }
     switch state {
-    case let .found(media), let .deferredConstrained(media?):
+    case let .found(media), let .deferredOutside(media):
+      entry.isListed = true
       entry.resolved = media.reference == entry.source.file ? nil : media.reference
       entry.confirmed = []
       put(entry) { $0 = Shown() }
       ask(entry)
-    case let .deferredOutside(media):
+    case let .deferredConstrained(media?):
       put(entry) { $0 = Shown(phase: .outside(media.reference, isLoading: false)) }
     case .pending, .missing, .unready, .transient, .deferredConstrained(nil): break
     }
@@ -803,11 +817,12 @@ private extension MarkdownImageLoader {
     case unready(tag: String?)
     /// There, but nothing to draw in place.
     case card
+    case constrained
     case failed
 
     static func == (lhs: Self, rhs: Self) -> Bool {
       switch (lhs, rhs) {
-      case (.unchanged, .unchanged), (.missing, .missing), (.card, .card), (.failed, .failed): true
+      case (.unchanged, .unchanged), (.missing, .missing), (.card, .card), (.constrained, .constrained), (.failed, .failed): true
       case let (.unready(a), .unready(b)): a == b
       case let (.picture(a, _, _, _), .picture(b, _, _, _)): a.image === b.image
       default: false
@@ -817,10 +832,11 @@ private extension MarkdownImageLoader {
 
   @concurrent
   nonisolated static func read(
-    _ source: MarkdownImageSource, file: AgentFileReference?, tag: String?, availability: MediaAvailability?,
+    _ source: MarkdownImageSource, file: AgentFileReference?, tag: String?, isAllowed: Bool = false, availability: MediaAvailability?,
     fetch: Fetch, limiter: ThumbnailDecodeLimiter, onSize: @escaping @Sendable (CGSize) -> Void
   ) async -> Answer {
     var request: URLRequest?
+    var fallbackRequest: URLRequest?
     var server: OpenCodeServer?
     switch source.origin {
     case let .web(url):
@@ -833,14 +849,27 @@ private extension MarkdownImageLoader {
       if target == nil {
         target = file.target(in: source.directory, home: await availability?.cachedHome(for: source.server))
       }
-      request = target.flatMap { source.server.fileReadRequest($0) }
+      if let target, let pair = await AgentFileLoader.readRequests(for: target, in: source.directory, server: source.server) {
+        request = pair.primary
+        fallbackRequest = pair.fallback
+      }
       server = source.server
     case .data, .unreadable: return .missing
     }
     guard var request else { return .card }
     request.timeoutInterval = 20
+    request.allowsConstrainedNetworkAccess = isAllowed || source.file == nil
+    let sent = tag.map { AgentImageValidators(entityTag: $0) }
     do {
-      let response = try await fetch(request, tag.map { AgentImageValidators(entityTag: $0) }, server, onSize)
+      let response: AgentImageResponse
+      do {
+        response = try await fetch(request, sent, server, onSize)
+      } catch AgentImageDownload.Failure.notFound {
+        guard var direct = fallbackRequest else { throw AgentImageDownload.Failure.notFound }
+        direct.timeoutInterval = 20
+        direct.allowsConstrainedNetworkAccess = isAllowed
+        response = try await fetch(direct, sent, server, onSize)
+      }
       guard case let .file(data, validators) = response else { return .unchanged }
       return await decode(data, tag: validators.entityTag, name: file?.name ?? request.url?.lastPathComponent, limiter: limiter)
     } catch let failure as AgentImageDownload.Failure {
@@ -848,7 +877,8 @@ private extension MarkdownImageLoader {
       case .notFound, .notImage: return .missing
       case .empty: return .unready(tag: nil)
       case .tooLarge: return .card
-      case .constrained, .failed: return .failed
+      case .constrained: return .constrained
+      case .failed: return .failed
       }
     } catch {
       return .failed

@@ -317,6 +317,7 @@ struct MediaScrubber: View {
   var fillOpacity: Double?
   /// How much has loaded, drawn faintly under the fill.
   var bufferedFraction: Double?
+  var bufferedOpacity: Double = 0.18
   var accessibilityLabel = "Audio position"
   var accessibilityIdentifier = "inline-audio-scrubber"
   /// A drag began, at the position it starts from.
@@ -367,7 +368,7 @@ struct MediaScrubber: View {
           .frame(height: barHeight)
         if bufferedWidth > fillWidth {
           Capsule()
-            .fill(ink.opacity(0.18))
+            .fill(ink.opacity(bufferedOpacity))
             .frame(width: bufferedWidth, height: barHeight)
         }
         if fillWidth > 0 {

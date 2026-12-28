@@ -118,12 +118,11 @@ nonisolated enum SessionMediaTileLoader {
     }
   }
 
-  /// Whether a tile may read `reference` at all.
+  /// Whether a tile may read `reference` at all. Outside-project files are
+  /// checked against their folder listing first and read through an anchored root.
   static func reads(_ reference: AgentFileReference, directory: String?) -> Bool {
     if reference.movieBlob != nil { return true }
-    guard reference.kind.isMedia, let target = reference.target(in: directory),
-          let folder = directory.flatMap(AgentFileReference.normalized) else { return false }
-    return target.location == folder
+    return reference.kind.isMedia && reference.target(in: directory) != nil
   }
 
   /// Fetches an uncached `media:` image blob for an idle thumbnail unless the
@@ -138,6 +137,12 @@ nonisolated enum SessionMediaTileLoader {
   static func load(_ reference: AgentFileReference, server: OpenCodeServer, directory: String?) async -> SessionMediaTilePreview? {
     if let hit = cached(reference, server: server, directory: directory), hit.image != nil || reference.kind == .audio { return hit }
     guard reads(reference, directory: directory), !NetworkPathMonitor.shared.isConstrained else { return nil }
+    if reference.movieBlob == nil, let target = reference.target(in: directory),
+       !AgentImagePlan.isInside(target, directory: directory) {
+      @Dependency(\.mediaAvailability) var availability
+      let state = await availability.resolve(reference, server: server, directory: directory)
+      guard !Task.isCancelled, state.media != nil else { return nil }
+    }
     let preview: SessionMediaTilePreview?
     if reference.kind.isTimeBased {
       preview = await VideoPosterLoader.load(reference, server: server, directory: directory, bucket: tilePixels)
@@ -166,9 +171,18 @@ nonisolated enum SessionMediaTileLoader {
   ) async -> UIImage? {
     @Dependency(\.transcriptImageCache) var pixels
     @Dependency(\.mediaThumbnailDiskCache) var disk
-    guard let target = reference.target(in: directory), let request = server.fileReadRequest(target) else { return nil }
+    guard let target = reference.target(in: directory),
+          let pair = await AgentFileLoader.readRequests(for: target, in: directory, server: server) else { return nil }
     do {
-      let probe = try await AgentFileLoader.probe(request, server: server)
+      var request = pair.primary
+      let probe: AgentFileProbe
+      do {
+        probe = try await AgentFileLoader.probe(request, server: server)
+      } catch AgentFileError.notFound {
+        guard let fallback = pair.fallback else { throw AgentFileError.notFound }
+        request = fallback
+        probe = try await AgentFileLoader.probe(request, server: server)
+      }
       let diskKey = probe.entityTag.map {
         MediaThumbnailDiskCache.cacheKey(source: pixelKey(key), entityTag: $0, bucket: tilePixels)
       }

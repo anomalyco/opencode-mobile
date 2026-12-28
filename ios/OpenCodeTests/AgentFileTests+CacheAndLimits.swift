@@ -905,10 +905,11 @@ extension AgentFileCacheAndLimitTests {
   @Test func aLongRangeIsReadInWindowsToItsEnd() {
     let mb: Int64 = 1_024 * 1_024
     typealias L = StreamingFileLoader
-    #expect(L.window(offset: 0, end: nil, total: 5 * mb, isChunked: true) == 0...(2 * mb - 1))
-    #expect(L.window(offset: 4 * mb, end: nil, total: 5 * mb, isChunked: true) == (4 * mb)...(5 * mb - 1))
+    #expect(L.window(offset: 0, end: nil, total: 40 * mb, isChunked: true) == 0...(16 * mb - 1))
+    #expect(L.window(offset: 0, end: nil, total: 5 * mb, isChunked: true, windowBytes: 2 * mb) == 0...(2 * mb - 1))
+    #expect(L.window(offset: 4 * mb, end: nil, total: 5 * mb, isChunked: true, windowBytes: 2 * mb) == (4 * mb)...(5 * mb - 1))
     #expect(L.window(offset: 5 * mb, end: nil, total: 5 * mb, isChunked: true) == nil)
-    #expect(L.window(offset: 0, end: nil, total: nil, isChunked: true) == 0...(2 * mb - 1))
+    #expect(L.window(offset: 0, end: nil, total: nil, isChunked: true) == 0...(16 * mb - 1))
     #expect(L.window(offset: 10, end: 20, total: 15, isChunked: false) == 10...14)
     #expect(L.window(offset: 0, end: 3 * mb, total: nil, isChunked: false) == 0...(3 * mb - 1))
 
@@ -942,7 +943,7 @@ extension AgentFileCacheAndLimitTests {
     }
     defer { fixture.close() }
     let url = try #require(URL(string: "https://\(fixture.host)/api/fs/read/film.mp4"))
-    let loader = StreamingFileLoader(request: URLRequest(url: url), server: fixture.server, mime: "video/mp4", fileName: "film.mp4")
+    let loader = StreamingFileLoader(request: URLRequest(url: url), server: fixture.server, mime: "video/mp4", fileName: "film.mp4", windowBytes: 2 * 1_024 * 1_024)
     defer { loader.invalidate() }
 
     let whole = FakeStreamingRequest(0, 2, toEnd: true)
@@ -995,5 +996,107 @@ extension AgentFileCacheAndLimitTests {
     #expect(fixture.requests.count == 3)
     let (_, missing) = try await play("gone.mp4")
     #expect(missing.failureError == .notFound && fixture.requests.count == 4, "nothing to try again")
+  }
+  @Test func videoStreamCacheCoalescesPersistsCompletesAndEvicts() throws {
+    let dir = FileManager.default.temporaryDirectory.appending(path: "vsc-test-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let cache = VideoStreamCache(directory: dir, maxBytes: 1_000)
+    let keyA = VideoStreamCache.cacheKey(serverID: "s1", source: "/Downloads/a.mp4", entityTag: "\"1\"")
+    let keyB = VideoStreamCache.cacheKey(serverID: "s1", source: "/Downloads/b.mp4", entityTag: "\"1\"")
+    let keyA2 = VideoStreamCache.cacheKey(serverID: "s1", source: "/Downloads/a.mp4", entityTag: "\"2\"")
+    #expect(keyA != keyA2)
+    #expect(VideoStreamCache.normalizedTag("W/\"abc\"") == "\"abc\"")
+
+    // Out-of-order writes coalesce into one complete file and survive reopen.
+    let leaseA = try #require(cache.open(key: keyA, totalLength: 600, entityTag: "\"1\"", mime: "video/mp4", fileName: "a.mp4"))
+    #expect(!leaseA.entry.write(Data(repeating: 0x41, count: 200), at: 0))
+    #expect(!leaseA.entry.write(Data(repeating: 0x43, count: 200), at: 400))
+    #expect(leaseA.entry.availableLength(from: 0) == 200)
+    #expect(leaseA.entry.availableLength(from: 200) == 0)
+    #expect(leaseA.entry.missing(in: 0..<600) == [200..<400])
+    #expect(cache.completeFileURL(key: keyA) == nil)
+    #expect(leaseA.entry.write(Data(repeating: 0x42, count: 200), at: 200))
+    #expect(leaseA.entry.isComplete && leaseA.entry.missing(in: 0..<600).isEmpty)
+    #expect(leaseA.entry.read(at: 199, maxLength: 3) == Data([0x41, 0x42, 0x42]))
+    leaseA.release()
+
+    let reopened = VideoStreamCache(directory: dir, maxBytes: 1_000)
+    let complete = try #require(reopened.completeFileURL(key: keyA, expectedLength: 600))
+    #expect(try Data(contentsOf: complete).count == 600)
+    #expect(reopened.retainedBytes == 600)
+
+    // Writing B (600 B) exceeds 1,000 B cap and evicts unpinned A while keeping B.
+    let leaseB = try #require(reopened.open(key: keyB, totalLength: 600, entityTag: "\"1\"", mime: "video/mp4", fileName: "b.mp4"))
+    #expect(leaseB.entry.write(Data(repeating: 0x44, count: 600), at: 0))
+    leaseB.release()
+    #expect(reopened.completeFileURL(key: keyA) == nil)
+    #expect(reopened.completeFileURL(key: keyB) != nil)
+    #expect(reopened.retainedBytes == 600)
+    // Files larger than the cache budget are skipped cleanly.
+    #expect(reopened.open(key: keyA2, totalLength: 1_001, entityTag: "\"2\"", mime: "video/mp4", fileName: "a.mp4") == nil)
+  }
+  @Test func cachedStreamingCoalescesReadsServesSeekBackAndMaterializesGaps() async throws {
+    let dir = FileManager.default.temporaryDirectory.appending(path: "sfl-cache-\(UUID().uuidString)", directoryHint: .isDirectory)
+    let dest = FileManager.default.temporaryDirectory.appending(path: "sfl-out-\(UUID().uuidString)/clip.mp4")
+    defer {
+      try? FileManager.default.removeItem(at: dir)
+      try? FileManager.default.removeItem(at: dest.deletingLastPathComponent())
+    }
+    let total = 300_000
+    let bytes = Data((0..<total).map { UInt8(truncatingIfNeeded: ($0 * 31) & 0x7f) })
+    let fixture = WireFixture { request in
+      guard let range = request.headers["Range"]?.dropFirst(6).split(separator: "-").compactMap({ Int($0) }), range.count == 2 else {
+        return .status(400)
+      }
+      let end = min(range[1], total - 1)
+      return .json(status: 206, body: String(decoding: bytes[range[0]...end], as: UTF8.self), headers: [
+        "Content-Range": "bytes \(range[0])-\(end)/\(total)", "ETag": "W/\"v1\"",
+      ])
+    }
+    defer { fixture.close() }
+    let cache = VideoStreamCache(directory: dir, maxBytes: 10_000_000)
+    let url = try #require(URL(string: "https://\(fixture.host)/api/fs/read/clip.mp4"))
+    let loader = StreamingFileLoader(
+      request: URLRequest(url: url), server: fixture.server, mime: "video/mp4", fileName: "clip.mp4",
+      entityTag: "W/\"v1\"", totalLength: Int64(total), cache: cache, cacheSource: "/Downloads/clip.mp4",
+      mode: .playback, trustsMetadata: true, windowBytes: 120_000
+    )
+    defer { loader.invalidate() }
+
+    // Initial 2-byte read + small 64 KiB read coalesce into one 120 KB window.
+    let head = FakeStreamingRequest(0, 2)
+    loader.serve(head)
+    #expect(await eventually(timeout: .seconds(5), wallClock: true) { head.succeeded })
+    #expect(head.received.value == bytes.prefix(2) && head.length.value == Int64(total))
+    let first = FakeStreamingRequest(10_000, 65_536)
+    loader.serve(first)
+    #expect(await eventually(timeout: .seconds(5), wallClock: true) { first.succeeded })
+    #expect(first.received.value == bytes[10_000..<75_536])
+    let afterFirst = fixture.requests.count
+    #expect(afterFirst == 1, "coalesced into 1 upstream window: \(fixture.requests.compactMap { $0.headers["Range"] })")
+
+    // Seek back inside the cached window hits disk with zero new HTTP requests.
+    let back = FakeStreamingRequest(4_000, 20_000)
+    loader.serve(back)
+    #expect(await eventually(timeout: .seconds(5), wallClock: true) { back.succeeded })
+    #expect(back.received.value == bytes[4_000..<24_000])
+    #expect(fixture.requests.count == afterFirst)
+
+    // Materialize downloads only the remaining uncached tail and keeps the filename.
+    let probe = AgentFileProbe(size: Int64(total), mime: "video/mp4", supportsRanges: true, entityTag: "W/\"v1\"")
+    let saved = try #require(try await StreamingFileLoader.materialize(
+      request: URLRequest(url: url), server: fixture.server, source: "/Downloads/clip.mp4",
+      probe: probe, fileName: "clip.mp4", to: dest, cache: cache, progress: { _, _ in }
+    ))
+    #expect(saved.lastPathComponent == "clip.mp4")
+    #expect(try Data(contentsOf: saved) == bytes)
+    #expect(fixture.requests.last?.headers["Range"] == "bytes=120000-299999")
+    let beforeRepeat = fixture.requests.count
+    // A second materialize is completely free (0 network requests).
+    _ = try #require(try await StreamingFileLoader.materialize(
+      request: URLRequest(url: url), server: fixture.server, source: "/Downloads/clip.mp4",
+      probe: probe, fileName: "clip.mp4", to: dest, cache: cache, progress: { _, _ in }
+    ))
+    #expect(fixture.requests.count == beforeRepeat)
   }
 }

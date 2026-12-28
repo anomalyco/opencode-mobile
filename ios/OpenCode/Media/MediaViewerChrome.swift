@@ -737,7 +737,7 @@ final class MediaViewerPlayer {
       guard let next else { return }
       if !wants { next.setAudioActive(false) } else if self?.isHeard == true { next.setAudioActive(true) }
     }
-    observer.attach(to: next.player)
+    observer.attach(to: next.player, loader: next.loader)
   }
 
   /// Says once that the controls must stay; every use while they may go

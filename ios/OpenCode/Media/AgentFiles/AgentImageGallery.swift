@@ -6,8 +6,8 @@ import SwiftUI
 /// images in the session's folder as a bento (a lone one at most
 /// `loneMaxHeight` tall) once their shape is known (a header probe), held
 /// out of the layout until then, so an image enters once at its own size;
-/// one outside it as Tap to load once its folder says it's there (it's never
-/// read before the tap: reading starts a server location for its folder); and
+/// one outside it held until its folder listing confirms it's there, then
+/// loaded automatically (Tap to load is only for Low Data Mode deferral); and
 /// everything else as file cards. An image that isn't there shows nothing.
 nonisolated struct AgentImagePlan: Equatable {
   var previews: [AgentFileReference] = []
@@ -50,11 +50,11 @@ nonisolated struct AgentImagePlan: Equatable {
         continue
       }
       let isAllowed = allowed(target)
-      guard (isInside(target, directory: directory) && !deferred(target)) || isAllowed else {
-        guard listed(file, target) else {
-          plan.items.append(.unlisted)
-          continue
-        }
+      if !isInside(target, directory: directory), !isAllowed, !listed(file, target) {
+        plan.items.append(.unlisted)
+        continue
+      }
+      if deferred(target), !isAllowed {
         plan.outside.append(file)
         plan.items.append(.outside)
         continue
@@ -123,11 +123,10 @@ nonisolated struct AgentImagePlan: Equatable {
     return target.location == directory || target.location == AgentFileReference.normalized(directory)
   }
 
-  /// Accessibility value for a Tap to load card: distinguishes an in-project
-  /// image deferred by Low Data Mode from a path outside the project.
+  /// Accessibility value for a Tap to load card (shown when Low Data Mode
+  /// defers automatic media reads).
   static func outsideAccessibilityValue(for file: AgentFileReference, in directory: String?) -> String {
-    guard let target = file.target(in: directory) else { return "Outside the project" }
-    return isInside(target, directory: directory) ? "Deferred for Low Data Mode" : "Outside the project"
+    "Deferred for Low Data Mode"
   }
 
   /// The images held out of the layout until their shape is known.
@@ -393,12 +392,12 @@ final class AgentImageGalleryModel {
         return entry.size != nil || entry.overdue
       },
       deferred: { target in
-        let key = key(target, inputs)
-        return previews.isDeferredByNetwork(key) || previews.box(key).outside != nil
+        previews.isDeferredByNetwork(key(target, inputs))
       },
       listed: { file, target in
-        guard let availability, previews.box(key(target, inputs)).outside == nil else { return true }
-        return availability.state(for: file, server: inputs.server, directory: inputs.directory).media != nil
+        guard let availability else { return true }
+        let state = availability.state(for: file, server: inputs.server, directory: inputs.directory)
+        return AgentFileCards.shows(state, isRemembered: previews.entry(key(target, inputs)).size != nil)
       }
     )
     let items = plan.items

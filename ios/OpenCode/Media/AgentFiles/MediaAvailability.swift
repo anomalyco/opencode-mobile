@@ -34,7 +34,9 @@ nonisolated enum MediaState: Equatable, Sendable {
   case unready(tag: String?, generation: Int)
   /// Couldn't ask. Says nothing about the file, so it never hides one.
   case transient(attempt: Int)
-  /// There, outside the session's folder: reading it waits for a tap.
+  /// There, outside the session's folder, confirmed by its folder's listing
+  /// without booting a server location. Images and videos load automatically
+  /// unless deferred by Low Data Mode.
   case deferredOutside(ResolvedMedia)
   /// Low Data Mode: it may be known to be there, but its pixels wait for a tap.
   case deferredConstrained(ResolvedMedia?)
@@ -509,7 +511,8 @@ final class MediaAvailability {
       ask(entry)
     case let .outside(media):
       entry.stage = .direct
-      settle(entry, .deferredOutside(media))
+      let isPicture = media.kind == .image || media.kind == .video
+      settle(entry, existenceOnly && isPicture ? .deferredConstrained(media) : .deferredOutside(media))
     case let .answer(answer):
       if case .unavailable = answer {} else { entry.stage = .direct }
       apply(answer, to: entry, generation: generation, existenceOnly: existenceOnly)

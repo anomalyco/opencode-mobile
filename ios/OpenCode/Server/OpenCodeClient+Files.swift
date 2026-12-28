@@ -61,7 +61,14 @@ nonisolated extension OpenCodeClient {
     if let webURL, !RemoteImagePolicy.allows(webURL) { return nil }
     // The path as the server knows it (`final%20cut.png`, `shot.png?v=2`,
     // `../x.png`), never the text of the link.
-    let target = webURL == nil ? OpenCodeMarkdownBlock.imageFile(source)?.target(in: directory) ?? fallback : nil
+    let rawTarget = webURL == nil ? OpenCodeMarkdownBlock.imageFile(source)?.target(in: directory) ?? fallback : nil
+    let target: AgentFileReference.Target?
+    if let rawTarget, rawTarget.machine == nil, !AgentImagePlan.isInside(rawTarget, directory: directory) {
+      let defaultDir = await AgentFileLoader.defaultDirectory(for: server)
+      target = rawTarget.anchored(in: directory, defaultDirectory: defaultDir)
+    } else {
+      target = rawTarget
+    }
     func buildRequest(for candidate: OpenCodeServer) -> URLRequest? {
       if let webURL { return URLRequest(url: webURL) }
       return target.flatMap { candidate.fileReadRequest($0) } ?? candidate.imageRequest(for: source, in: directory)
@@ -170,8 +177,9 @@ nonisolated extension OpenCodeClient {
     case .file:
       // A bare name may have been found in another folder.
       let file = await MarkdownImageLoader.current.resolvedFile(for: named)
-      guard let target = file?.target(in: directory) ?? fallback, let request = server.fileReadRequest(target) else { return nil }
-      data = await originalFileData(request, server: server, target: target, name: file?.name ?? target.relativePath)
+      guard let target = file?.target(in: directory) ?? fallback,
+            let pair = await AgentFileLoader.readRequests(for: target, in: directory, server: server) else { return nil }
+      data = await originalFileData(pair, server: server, target: target, name: file?.name ?? target.relativePath)
     case .unreadable:
       data = nil
     }
@@ -192,13 +200,21 @@ nonisolated extension OpenCodeClient {
   /// Through the copy the file viewer keeps on disk, checked with the server;
   /// that copy alone when the server can't be reached.
   private static func originalFileData(
-    _ request: URLRequest, server: OpenCodeServer, target: AgentFileReference.Target, name: String
+    _ pair: AgentFileLoader.ReadRequests, server: OpenCodeServer, target: AgentFileReference.Target, name: String
   ) async -> Data? {
     let copy = AgentFileLoader.cacheURL(server: server, absolutePath: target.absolutePath, name: name)
     do {
-      let url = try await AgentFileLoader.download(
-        request, to: copy, server: server, maxBytes: Int64(MarkdownImageLoader.maxBytes), progress: { _, _ in }
-      )
+      let url: URL
+      do {
+        url = try await AgentFileLoader.download(
+          pair.primary, to: copy, server: server, maxBytes: Int64(MarkdownImageLoader.maxBytes), progress: { _, _ in }
+        )
+      } catch AgentFileError.notFound {
+        guard let fallback = pair.fallback else { return nil }
+        url = try await AgentFileLoader.download(
+          fallback, to: copy, server: server, maxBytes: Int64(MarkdownImageLoader.maxBytes), progress: { _, _ in }
+        )
+      }
       return try Data(contentsOf: url, options: .mappedIfSafe)
     } catch AgentFileError.network {
       return try? Data(contentsOf: copy, options: .mappedIfSafe)

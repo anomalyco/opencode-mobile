@@ -116,7 +116,7 @@ final class AgentImagePreviews {
 
   /// What a gallery knows of a file, so its requests are made when a read
   /// starts and not while a row draws.
-  struct Source: Equatable {
+  nonisolated struct Source: Equatable, Sendable {
     var server: OpenCodeServer
     var file: AgentFileReference
     var directory: String?
@@ -147,10 +147,8 @@ final class AgentImagePreviews {
 
     @ObservationIgnored var source: Source?
     @ObservationIgnored var request: URLRequest?
-    /// Where a bare name's file was found, and where it was found outside the
-    /// session's folder, which waits for a tap.
+    /// Where a bare name's file was found when missing from its direct path.
     @ObservationIgnored var resolved: AgentFileReference?
-    @ObservationIgnored var outside: AgentFileReference?
     @ObservationIgnored var search: Task<Void, Never>?
     /// The galleries whose layout it's part of.
     @ObservationIgnored var places: Set<String> = []
@@ -486,10 +484,6 @@ final class AgentImagePreviews {
   func allow(_ key: Key) {
     let box = box(key)
     let wasDeferred = isDeferredByNetwork(key)
-    if let outside = box.outside {
-      box.resolved = outside
-      box.outside = nil
-    }
     box.isAllowed = true
     liftConstraint(box)
     box.deferred = []
