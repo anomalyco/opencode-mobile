@@ -5,13 +5,13 @@ nonisolated extension WhatsNewShipped {
     title: "Choose Your Agent",
     symbol: "person.crop.circle",
     tint: .blue,
-    summary: "Switch between Build, Plan and your own agents beside the model in the message box.",
+    summary: "Turn on Agent Selection in Settings › Sessions to switch between Build, Plan and your own agents in the message box.",
     details: [
       "A new session starts on the model your agent is set up with, and switches when you switch agents.",
       "A model you pick yourself is kept for that agent while you write.",
-      "Turn off Agent Selection in Settings › Sessions to use your computer’s default agent.",
+      "While it’s off, new sessions use your computer’s default agent.",
     ],
-    example: "Start a new session, tap Build and choose Plan",
+    example: "Turn on Agent Selection, start a new session, then tap Build and choose Plan",
     tryIt: .open(.sessions)
   )
 }

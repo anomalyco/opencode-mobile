@@ -104,9 +104,9 @@ gone; `ExperimentalFeature.retiredKeys` clears their saved keys at launch.
 - **Calls:** Server Voice, Living Orb, Open Links from Calls and Audio in Calls ship for
   everyone; the standard call bar, its scrolling captions, Call Tray and the call-style
   migration are removed. OpenCode Console voice was removed too.
-- **Now a normal setting:** Agent Selection is on by default in Settings › Sessions
-  (`agent-selection`, [composer.md](composer.md#agent-selection-oc-511)). The saved experiment is
-  dropped, so everyone starts with it on.
+- **Now a normal setting:** Agent Selection is in Settings › Sessions, off by default
+  (`agent-selection`, [composer.md](composer.md#agent-selection-oc-511)). It starts on for
+  anyone who had the experiment on (`removeRetiredSwitches`).
 - **Moved or retired:** The Onboarding Playground lives in Settings › Developer › Playgrounds
   ([tuning.md](tuning.md#playgrounds-no-server-needed)); Server Details is a Settings › Developer
   row; Welcome Preview (`welcome-preview`) was retired after Resonance shipped.

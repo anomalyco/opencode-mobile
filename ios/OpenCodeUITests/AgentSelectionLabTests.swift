@@ -31,7 +31,7 @@ final class AgentSelectionLabTests: SessionLabUITestCase {
     continueAfterFailure = false
     app.terminate()
     try await reset(mode: "markdown")
-    launch(arguments: interfaceStyleArguments("dark") + ["-tuning-enabled", "NO"])
+    launch(arguments: interfaceStyleArguments("dark") + ["-tuning-enabled", "NO", "-agent-selection", "<true/>"])
     XCTAssertTrue(button("Open sessions").waitForExistence(timeout: 20))
     if !(title.waitForExistence(timeout: 3) && title.label.hasPrefix("Session rendering lab")) {
       try await openDrawer()

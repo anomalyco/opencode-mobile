@@ -957,8 +957,9 @@ extra attempts; the identity is observational only (network-resilience.md).
 
 ## Agent Selection (OC-511)
 
-- **Settings › Sessions › Agent Selection** (`@Shared(.agentSelection)`), on by default. Off,
-  no chip shows and no agent is sent: sessions keep the server's.
+- **Settings › Sessions › Agent Selection** (`@Shared(.agentSelection)`), off by default. Off,
+  no chip shows and no agent is sent: sessions keep the server's. Android has it on by
+  default; the difference is deliberate.
 - On, an agent chip (the agent's name and a chevron,
   `ComposerAgentChip`, `Composer/AgentPicker.swift`) sits before the model chip in the
   accessory row. The name is capped at 96 pt and rolls as it changes. Beside it the model

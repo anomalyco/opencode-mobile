@@ -29,8 +29,8 @@ nonisolated extension ExperimentalFeature {
   /// Server Flow, New Plus Menu, Project Icons, Image Link Previews, Living
   /// Orb, New Messages Divider, Open Links from Calls, Audio in Calls, Server
   /// Details, Server Voice, One Picker) or a normal setting (Agent
-  /// Selection), with the markers of past migrations. Nothing reads them;
-  /// they're cleared at launch.
+  /// Selection), with the markers of past migrations. They're cleared
+  /// at launch.
   static let retiredKeys = [
     "experimental-session-switcher", "experimental-server-title-switch",
     "experimental-composer-autocomplete", "experimental-server-flow",
@@ -48,6 +48,8 @@ nonisolated extension ExperimentalFeature {
   }
 
   static func removeRetiredSwitches(in defaults: UserDefaults) {
+    // Agent Selection stays on for those who had turned the experiment on.
+    if defaults.bool(forKey: "experimental-agent-selection") { defaults.set(true, forKey: "agent-selection") }
     for key in retiredKeys { defaults.removeObject(forKey: key) }
   }
 }
