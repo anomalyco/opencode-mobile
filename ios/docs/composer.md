@@ -1131,8 +1131,9 @@ extra attempts; the identity is observational only (network-resilience.md).
   stay unclipped and multiline dictation settles on the first layout pass. Disabled
   `Send`/`Next` uses `secondaryLabel` over `secondarySystemFill` so the circle stays
   legible in light mode.
-- Permissions name the action from the tool call's `description` and fold what's asked
-  to a one- or two-line summary (`PermissionSummary`: the command on one line, or the
+- Permissions name the action from the tool call's `description`, show a non-blank
+  request `message` as plain text above the summary (`request-message`), and fold what's
+  asked to a one- or two-line summary (`PermissionSummary`: the command on one line, or the
   file and `+N −M`); tapping it (`request-summary`) shows the whole command or diff, which
   resets with each request. A tool call that sends its arguments (`metadata.input`, as
   MCP tools do) shows them as `key: value` lines (`PermissionArguments`) in place of a

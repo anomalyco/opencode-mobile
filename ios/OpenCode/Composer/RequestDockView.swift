@@ -652,12 +652,21 @@ struct RequestDockView: View {
     let owner = captionText(name, sessionID: permission.sessionID)
     let caption = description.map { Text("\(owner) · \(Text(verbatim: $0).foregroundStyle(.primary))") } ?? Text(owner)
     let spoken = description.map { "\(owner), \($0)" } ?? owner
+    let message = permission.message?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
     let command = call?.input.object?["command"]?.string?.nonEmpty
     let expanded = expandedPermissionID == permission.id
     let settled = store.requestDock.requestFailures[permission.id]?.isSettled == true
     return RequestPanelFallback {
       VStack(alignment: .leading, spacing: 0) {
         header(caption, spoken: spoken, closes: settled)
+        if let message {
+          Text(verbatim: message)
+            .font(.subheadline)
+            .foregroundStyle(.primary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("request-message")
+        }
         summaryRow(permission, command: command, expanded: expanded)
         if expanded {
           FadingScroll(

@@ -739,12 +739,19 @@ struct OpenCodeClientDecodingTests {
     let json = #"""
     {"id":"per_edit","sessionID":"ses_child","action":"edit","resources":["App.swift"],"save":["*"],
      "metadata":{"files":[{"file":"App.swift","patch":"@@ -1 +1 @@\n-old\n+new","additions":1,"deletions":1,"status":"modified"}]},
-     "source":{"type":"tool","messageID":"msg_1","id":"call_1"},"message":"ignored"}
+     "source":{"type":"tool","messageID":"msg_1","id":"call_1"},"message":"Needs manual review."}
     """#
     let request = try JSONDecoder().decode(OpenCodePermissionRequest.self, from: Data(json.utf8))
     #expect(request.source == .init(messageID: "msg_1", id: "call_1"))
+    #expect(request.message == "Needs manual review.")
     #expect(request.filePreview?.file == "App.swift")
     #expect(request.filePreview?.patch.contains("+new") == true)
+
+    let withoutMessage = try JSONDecoder().decode(
+      OpenCodePermissionRequest.self,
+      from: Data(#"{"id":"per_plain","sessionID":"ses_child","action":"shell","resources":["ls"]}"#.utf8)
+    )
+    #expect(withoutMessage.message == nil)
   }
 
   @Test

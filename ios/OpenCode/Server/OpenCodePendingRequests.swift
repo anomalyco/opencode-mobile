@@ -14,6 +14,7 @@ nonisolated struct OpenCodePermissionRequest: Equatable, Identifiable, Decodable
   var save: [String]?
   var metadata: [String: OpenCodeJSONValue]? = nil
   var source: Source? = nil
+  var message: String? = nil
 
   /// An edit's unified diff (`metadata.files[0].patch`) and its file.
   var filePreview: (file: String, patch: String)? {
