@@ -980,7 +980,6 @@ extra attempts; the identity is observational only (network-resilience.md).
   server's default agent, listed first. In a session the model waits for the next send
   (`pendingModel`), and it never joins the recents or saved levels. A subagent's own
   session works the same way, keeping the model it was given until its agent is picked.
-  Android keeps the model when an open session's agent changes; the difference is deliberate.
 - A pick (`agentPicked`, `.selection`) is remembered per session in `sessionAgents`
   (`session-agents.json`); a draft holds it in `draftAgent` and hands it to the session its
   first send creates. The chip shows that pick, else the session's `agent`, else (a draft)
