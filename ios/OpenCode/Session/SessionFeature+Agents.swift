@@ -221,10 +221,10 @@ extension SessionFeature.State {
   }
 
   /// The model follows the agent, as on desktop: the last agent's is kept for
-  /// it, and the new agent's comes back. In a session it waits for the next
-  /// send, as a hand pick does; a subagent keeps the model it was given.
+  /// it, and the new agent's comes back while the server offers it. In a
+  /// session it waits for the next send, as a hand pick does.
   mutating func pickAgent(_ id: String) {
-    if session?.parentID == nil, let previous = currentAgentID {
+    if let previous = currentAgentID {
       agentSelection.modelPicks[previous] = session == nil && currentModel == automaticModel ? nil : currentModel
     }
     guard let session else {
@@ -233,8 +233,9 @@ extension SessionFeature.State {
       currentModel = agentSelection.modelPicks[id] ?? automaticModel
       return
     }
+    let kept = agentSelection.modelPicks[id].flatMap { models.isEmpty || SessionFeature.catalog(models, offers: $0) ? $0 : nil }
     agentSelection.$sessionAgents.withLock { $0[session.id] = id }
-    guard session.parentID == nil, let model = agentSelection.modelPicks[id] ?? agentDefaultModel else { return }
+    guard let model = kept ?? agentDefaultModel else { return }
     currentModel = model
     pendingModel = model == session.model ? nil : model
   }

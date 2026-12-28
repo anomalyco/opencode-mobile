@@ -970,16 +970,17 @@ extra attempts; the identity is observational only (network-resilience.md).
   mounts ask again only after the folder changed (a draft moved to another project
   clears the list) or the last read failed.
 - **The model follows the agent**, as on desktop, in drafts and open sessions (`pickAgent`).
-  The agent picked gets back the model it last had here (`modelPicks`, in memory; a draft
-  keeps only hand picks, and they go with it once it's a session). Without one it takes its
+  The agent picked gets back the model it last had here (`modelPicks`; a draft
+  keeps only hand picks, and they go with it once it's a session). A session's are saved
+  with its waiting pick, so both survive a relaunch. Without one it takes its
   configured `model` while the server offers it, at the level last picked for it, else the
   agent's own; then the model any new session starts on (`agentDefaultModel`). Only a draft
   counts the last session's model there, and not when it's just the model that session's agent
   is set to (`lastSessionUsedItsAgentsModel`). With the setting off a draft follows the
   server's default agent, listed first. In a session the model waits for the next send
-  (`pendingModel`), and it never joins the recents or saved levels. A subagent keeps the
-  model it was given. Android keeps the model when an open session's agent changes; the
-  difference is deliberate.
+  (`pendingModel`), and it never joins the recents or saved levels. A subagent's own
+  session works the same way, keeping the model it was given until its agent is picked.
+  Android keeps the model when an open session's agent changes; the difference is deliberate.
 - A pick (`agentPicked`, `.selection`) is remembered per session in `sessionAgents`
   (`session-agents.json`); a draft holds it in `draftAgent` and hands it to the session its
   first send creates. The chip shows that pick, else the session's `agent`, else (a draft)
@@ -1319,9 +1320,9 @@ extra attempts; the identity is observational only (network-resilience.md).
   a draft, outbox prompt or failed send still refers to, letting the rest go as each
   flush lands; `PromptOutbox` lets go of a delivered send (and its bytes) once its
   two-minute window passes. `ComposerPersistenceTests`, `ComposerAttachmentPersistenceTests`.
-- A session's waiting model pick (`pendingModel`) and its pending requests' answers in
-  progress (`formAnswers`, `questionPageIndices`, the bar's `answerDrafts`) persist the same
-  way (`SessionStatePersistence.swift`, `sessionStates` in the same file): the pick comes
+- A session's waiting model pick (`pendingModel`), the model each agent goes back to
+  (`modelPicks`) and its pending requests' answers in progress (`formAnswers`,
+  `questionPageIndices`, the bar's `answerDrafts`) persist the same way (`SessionStatePersistence.swift`, `sessionStates` in the same file): the picks come
   back when the session opens, the answers when its requests arrive. Session switches keep
   the bar's drafts in `SwitchSnapshot`. Failed and uploading files are not kept.
   `SessionStatePersistenceTests`.

@@ -82,6 +82,87 @@ struct SessionStatePersistenceTests {
     #expect(detail.pendingModel == pick)
   }
 
+  /// Picked but not sent: after a relaunch the agent and its model still
+  /// wait together, and the agent left gets its own model back.
+  @Test func aRelaunchedSessionKeepsEachAgentsModel() async {
+    @Shared(.agentSelection) var agentSelection
+    @Shared(.sessionAgents) var sessionAgents
+    $agentSelection.withLock { $0 = true }
+    defer {
+      $agentSelection.withLock { $0 = false }
+      $sessionAgents.withLock { $0 = [:] }
+    }
+    let buildModel = OpenCodeModelRef(id: "handmade", providerID: "example")
+    let persistence = ComposerPersistence.inMemory(debounce: .seconds(60))
+    var state = SessionFeature.State(server: server, session: session, cachedItems: [])
+    state.session?.agent = "build"
+    state.currentModel = buildModel
+    state.agentSelection.modelPicks = ["plan": pick]
+    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.composerPersistence = persistence
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.agentPicked("plan"))
+
+    var reopened = session
+    reopened.agent = "build"
+    var home = HomeFeature.State(server: server, snapshot: .init(projects: [], sessions: [reopened], activeSessionIDs: []))
+    var detail = withDependencies { $0.composerPersistence = persistence } operation: {
+      home.makeDetail(for: reopened, cachedItems: [])
+    }
+    #expect(detail.currentAgentID == "plan")
+    #expect(detail.waitingAgent == "plan")
+    #expect(detail.pendingModel == pick)
+    detail.pickAgent("build")
+    #expect(detail.currentModel == buildModel)
+    #expect(detail.waitingAgent == nil)
+  }
+
+  /// Relaunched on a subagent, then back to its main session.
+  @Test func goingBackToTheMainSessionBringsItsSavedPick() async {
+    let persistence = ComposerPersistence.inMemory(debounce: .seconds(60))
+    persistence.scheduleSessionState(server.persistenceID, session.id, .init(pendingModel: pick))
+    var child = session
+    child.id = "ses_child"
+    child.parentID = session.id
+    var home = HomeFeature.State(server: server, snapshot: .init(projects: [], sessions: [session], activeSessionIDs: []))
+    home.sessionDetail = SessionFeature.State(server: server, session: child, cachedItems: [])
+    home.sessionDetail?.familySessions = [session, child]
+    let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
+      $0.composerPersistence = persistence
+      $0.openCodeClient.transcript = { _, _, _ in try? await Task.never(); return [] }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in try? await Task.never(); return .init(permissions: []) }
+      $0.openCodeClient.getSession = { [child] _, _ in try? await Task.never(); return child }
+      $0.openCodeClient.pendingInputs = { _, _ in try? await Task.never(); return [] }
+      $0.openCodeClient.holdBackgroundWorkReads()
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.sessionDetail(.presented(.familyPicked(session.id))))
+    #expect(store.state.sessionDetail?.pendingModel == pick)
+    await store.skipInFlightEffects(strict: false)
+  }
+
+  /// A live call and a Catch Up card take the saved pick too, so neither
+  /// runs the waiting agent on another model.
+  @Test func aCallAndACatchUpCardTakeTheSavedPick() {
+    let persistence = ComposerPersistence.inMemory(debounce: .seconds(60))
+    persistence.scheduleSessionState(server.persistenceID, session.id, .init(pendingModel: pick))
+    var other = session
+    other.id = "ses_other"
+    var voice = VoiceFeature.State(server: server, session: other)
+    voice.phase = .live
+    var home = HomeFeature.State(server: server, snapshot: .init(projects: [], sessions: [session, other], activeSessionIDs: []))
+    var card = SessionFeature.State(server: server, session: session, cachedItems: [])
+    card.readsOnView = false
+    withDependencies { $0.composerPersistence = persistence } operation: {
+      home.restorePersistedDraft(into: &card)
+      home.sessionDetail = SessionFeature.State(server: server, session: other, cachedItems: [])
+      home.sessionDetail?.voice = voice
+      #expect(home.makeDetail(for: session, cachedItems: []).voice?.pendingModel == pick)
+    }
+    #expect(card.pendingModel == pick)
+  }
+
   @Test func aRestoredPickTheServerNoLongerOffersFallsBackToTheSessionsModel() async {
     let sessionModel = OpenCodeModel(modelID: "session-model", providerID: "example", name: "Session")
     var modelled = session

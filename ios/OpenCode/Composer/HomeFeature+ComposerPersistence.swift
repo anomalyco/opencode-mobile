@@ -198,7 +198,10 @@ extension HomeFeature.State {
   }
 
   mutating func restorePersistedDraft(into detail: inout SessionFeature.State, preservesExplicitProject: Bool = false) {
-    guard catchUp == nil, detail.readsOnView else { return }
+    guard catchUp == nil, detail.readsOnView else {
+      restorePersistedPick(into: &detail)
+      return
+    }
     @Dependency(\.composerPersistence) var composerPersistence
     @Dependency(\.promptOutbox) var promptOutbox
     if detail.session == nil {

@@ -648,16 +648,22 @@ extension SessionFeatureTests {
     await store.skipInFlightEffects(strict: false)
   }
 
-  /// A subagent keeps the model it was given.
+  /// A subagent's own session keeps the model it was given until its agent
+  /// is picked, then follows the agent like any other.
   @Test
-  func aSubagentsModelStaysWhenItsAgentChanges() async {
+  func aSubagentsModelFollowsItsAgent() async {
     defer { resetModelKeys() }
     turnAgentSelectionOn()
-    let store = await modelSessionStore(calls: .init([]), parentID: "ses_0")
-    await store.send(.agentPicked("plan"))
-    #expect(store.state.currentAgentID == "plan")
+    let calls = LockIsolated<[String]>([])
+    let store = await modelSessionStore(calls: calls, parentID: "ses_0")
     #expect(store.state.currentModel == Self.mini.ref)
     #expect(store.state.pendingModel == nil)
+    await store.send(.agentPicked("plan"))
+    #expect(store.state.currentModel == Self.opus.ref)
+    await store.send(.sendTapped)
+    await store.receive(\.promptAdmitted)
+    #expect(calls.value == ["agent ses_1 plan", "model ses_1 opus", "prompt hello steer"])
+    await store.skipInFlightEffects(strict: false)
   }
 
   /// Another folder's agents aren't known yet: the last folder's agent's

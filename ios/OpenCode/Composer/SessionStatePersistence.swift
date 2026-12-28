@@ -2,7 +2,8 @@ import ComposableArchitecture
 import Foundation
 
 /// What a session keeps across relaunch besides its composer: the model
-/// picked for its next send, and the pending requests' answers in progress.
+/// picked for its next send, the model each agent goes back to, and the
+/// pending requests' answers in progress.
 nonisolated struct PersistedSessionState: Codable, Equatable, Sendable {
   struct RequestAnswers: Codable, Equatable, Sendable {
     var formAnswers: [String: [String: OpenCodeFormValue]] = [:]
@@ -17,13 +18,17 @@ nonisolated struct PersistedSessionState: Codable, Equatable, Sendable {
   /// request (not loaded yet, or all answered), which keeps what was saved.
   struct Update: Equatable, Sendable {
     var pendingModel: OpenCodeModelRef?
+    /// Added to those saved: a session only ever gains them.
+    var modelPicks: [String: OpenCodeModelRef] = [:]
     var requests: RequestAnswers?
   }
 
   var pendingModel: OpenCodeModelRef?
+  /// `AgentSelectionState.modelPicks`; nil when none, as in older files.
+  var modelPicks: [String: OpenCodeModelRef]?
   var requests = RequestAnswers()
 
-  var isEmpty: Bool { pendingModel == nil && requests.isEmpty }
+  var isEmpty: Bool { pendingModel == nil && modelPicks == nil && requests.isEmpty }
 }
 
 nonisolated struct SessionStateRecord: Codable, Equatable, Sendable {
@@ -44,7 +49,12 @@ nonisolated extension PersistedComposerState {
     var records = sessionStates ?? []
     let index = records.firstIndex { $0.serverID == serverID && $0.sessionID == sessionID }
     let old = index.map { records[$0].state } ?? PersistedSessionState()
-    let new = PersistedSessionState(pendingModel: update.pendingModel, requests: update.requests ?? old.requests)
+    let modelPicks = (old.modelPicks ?? [:]).merging(update.modelPicks) { _, new in new }
+    let new = PersistedSessionState(
+      pendingModel: update.pendingModel,
+      modelPicks: modelPicks.isEmpty ? nil : modelPicks,
+      requests: update.requests ?? old.requests
+    )
     guard new != old else { return false }
     if let index {
       if new.isEmpty {
@@ -85,6 +95,7 @@ extension SessionFeature.State {
       readsOnView: readsOnView,
       update: .init(
         pendingModel: pendingModel,
+        modelPicks: agentSelection.modelPicks,
         requests: knowsRequests
           ? .init(formAnswers: formAnswers, answerDrafts: answerDraftsIncludingBar, questionPageIndices: questionPageIndices)
           : nil
@@ -106,7 +117,8 @@ extension SessionFeature {
     guard current.readsOnView, let sessionID = current.sessionID,
           old.serverID == current.serverID else { return .none }
     if old.sessionID == nil {
-      guard current.update.pendingModel != nil || current.update.requests?.isEmpty == false else { return .none }
+      guard current.update.pendingModel != nil || !current.update.modelPicks.isEmpty
+        || current.update.requests?.isEmpty == false else { return .none }
     } else if old.sessionID != sessionID {
       return .none
     }
@@ -136,16 +148,20 @@ extension SessionFeature {
 }
 
 extension HomeFeature.State {
-  /// After a relaunch a session's waiting model pick comes back with it.
+  /// After a relaunch a session's waiting model pick and its agents' models
+  /// come back with it.
   /// A visit this launch already carries the pick (or its absence).
   func restorePersistedPick(into detail: inout SessionFeature.State) {
-    guard let session = detail.session, detail.pendingModel == nil, sessionSnapshots[session.id] == nil else { return }
+    guard let session = detail.session, sessionSnapshots[session.id] == nil else { return }
     @Dependency(\.composerPersistence) var composerPersistence
-    guard let pick = composerPersistence.loadSessionState(server.persistenceID, session.id)?.pendingModel,
+    let saved = composerPersistence.loadSessionState(server.persistenceID, session.id)
+    if let picks = saved?.modelPicks { detail.agentSelection.modelPicks = picks }
+    guard detail.pendingModel == nil, let pick = saved?.pendingModel,
           pick != session.model,
           detail.models.isEmpty || SessionFeature.catalog(detail.models, offers: pick) else { return }
     detail.currentModel = pick
     detail.pendingModel = pick
+    detail.syncVoiceModel()
   }
 }
 nonisolated extension OpenCodeDelivery: Codable {}

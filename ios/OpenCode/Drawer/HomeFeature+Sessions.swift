@@ -95,13 +95,16 @@ extension HomeFeature {
       return sessionMoved(&state, sessionID: sessionID, directory: directory)
 
     case let .familyPicked(sessionID):
-      if var detail = state.sessionDetail, detail.session?.id == sessionID,
-         let snapshot = state.sessionSnapshots[sessionID],
-         snapshot.session.directory == detail.session?.directory {
-        snapshot.restoreSessionData(into: &detail)
-        // What the reader saw there last time, as reopening it would.
-        detail.noteOpening(seen: snapshot.seenItemIDs, unread: snapshot.hasUnseenItems)
-        detail.reconcileInvariants()
+      if var detail = state.sessionDetail, detail.session?.id == sessionID {
+        if let snapshot = state.sessionSnapshots[sessionID],
+           snapshot.session.directory == detail.session?.directory {
+          snapshot.restoreSessionData(into: &detail)
+          // What the reader saw there last time, as reopening it would.
+          detail.noteOpening(seen: snapshot.seenItemIDs, unread: snapshot.hasUnseenItems)
+          detail.reconcileInvariants()
+        } else {
+          state.restorePersistedPick(into: &detail)
+        }
         state.sessionDetail = detail
       }
       if state.sessionDetail?.readsOnView == true,
