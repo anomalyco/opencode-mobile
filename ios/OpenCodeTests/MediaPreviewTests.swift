@@ -37,6 +37,24 @@ struct MediaLinkSpeedTests {
     small.measured(bytes: 1000, seconds: 1)
     #expect(small.pace == .unknown)
   }
+
+  @Test func aSingleJitterySmallCopyDoesNotMarkTheLinkSlow() {
+    var jitter = MediaLinkSpeed()
+    jitter.measured(bytes: 16 * 1024, seconds: 0.35)
+    #expect(jitter.pace == .unknown)
+    jitter.measured(bytes: 20 * 1024, seconds: 0.1)
+    #expect(jitter.pace == .normal)
+
+    var sustained = MediaLinkSpeed()
+    sustained.measured(bytes: 16 * 1024, seconds: 0.35)
+    sustained.measured(bytes: 16 * 1024, seconds: 0.35)
+    #expect(sustained.pace == .slow)
+
+    var tiny = MediaLinkSpeed()
+    tiny.measured(bytes: 7 * 1024, seconds: 0.2)
+    tiny.measured(bytes: 7 * 1024, seconds: 0.2)
+    #expect(tiny.pace == .unknown)
+  }
 }
 
 struct MediaPreviewLoaderTests {
@@ -81,7 +99,7 @@ struct MediaPreviewLoaderTests {
   private func load(_ loader: MediaPreviewLoader, _ hash: String, requested: Bool = false, held: LockIsolated<[Bool]> = .init([])) -> Task<MediaPreviewLoader.Answer, Never> {
     Task {
       await loader.load(server: Self.server, hash: hash, size: .medium, isRequested: requested) { event in
-        if case let .held(value) = event { held.withValue { $0.append(value) } }
+        if case let .held(value, _) = event { held.withValue { $0.append(value) } }
       }
     }
   }
@@ -112,12 +130,12 @@ struct MediaPreviewLoaderTests {
     Case("a drawing", 422, #"{"_tag":"MediaVariantUnavailableError","reason":"undecodable","bytes":6}"#, means: .onlyOriginal),
     Case("an image as small as a copy", 422, #"{"_tag":"MediaVariantUnavailableError","reason":"original_smaller","bytes":70}"#, means: .original),
     Case("more pixels than are decoded", 422, #"{"_tag":"MediaVariantUnavailableError","reason":"too_large","bytes":900000}"#, means: .onlyOriginal),
-    Case("a server that can't make any", 422, #"{"_tag":"MediaVariantUnavailableError","reason":"unsupported","bytes":125000}"#, means: .original),
+    Case("a server that can't make any", 422, #"{"_tag":"MediaVariantUnavailableError","reason":"unsupported","bytes":125000}"#, means: .noPreviews),
     Case("a reason this app doesn't know", 422, #"{"_tag":"MediaVariantUnavailableError","reason":"moving","bytes":125000}"#, means: .onlyOriginal),
     Case("nothing shows it", 404, #"{"_tag":"FileNotFoundError","message":"Media blob not found"}"#, means: .gone),
-    Case("a server without the route", 404, means: .original),
-    Case("a page for a route it doesn't know", 200, "<!doctype html>", means: .original),
-    Case("off", 503, #"{"_tag":"ServiceUnavailableError","service":"media_blob","message":"Media blobs are off"}"#, means: .original),
+    Case("a server without the route", 404, means: .noPreviews),
+    Case("a page for a route it doesn't know", 200, "<!doctype html>", means: .noPreviews),
+    Case("off", 503, #"{"_tag":"ServiceUnavailableError","service":"media_blob","message":"Media blobs are off"}"#, means: .noPreviews),
     Case("busy", 503, #"{"_tag":"ServiceUnavailableError","service":"media_blob","message":"Busy"}"#, retryAfter: 5, means: .loaded(Data([1])), asks: 2),
     Case("something else that is off", 503, #"{"_tag":"ServiceUnavailableError","service":"database"}"#, means: .loaded(Data([1])), asks: 2),
     Case("a proxy without its server", 503, "<!doctype html>", means: .loaded(Data([1])), asks: 2),
@@ -150,8 +168,8 @@ struct MediaPreviewLoaderTests {
       count.withValue { $0 += 1 }
       return .init(status: 404)
     }
-    #expect(await loader.load(server: Self.server, hash: "a", size: .medium) == .original)
-    #expect(await loader.load(server: Self.server, hash: "b", size: .medium) == .original)
+    #expect(await loader.load(server: Self.server, hash: "a", size: .medium) == .noPreviews)
+    #expect(await loader.load(server: Self.server, hash: "b", size: .medium) == .noPreviews)
     #expect(count.value == 1)
   }
 
@@ -232,7 +250,7 @@ struct MediaPreviewLoaderTests {
     desk.answer(5000)
     _ = await fourth.value
     #expect(await third.value == .loaded(Data(count: 40_000)))
-    #expect(await loader.speed.pace == .normal)
+    #expect(await loader.speed(for: Self.server).pace == .normal)
   }
 
   @Test func aCancelledRequestDoesNotLoadForAnUnrequestedWaiter() async {
@@ -262,7 +280,7 @@ struct MediaPreviewLoaderTests {
     await loader.linkChanged()
     desk.answer(100)
     _ = await first.value
-    #expect(await loader.speed.pace == .unknown)
+    #expect(await loader.speed(for: Self.server).pace == .unknown)
   }
 
   @Test func lowDataModeWaitsForATapAndNeverProbes() async {
@@ -336,12 +354,12 @@ struct MediaPreviewLoaderTests {
       for load in loads { _ = await load.value }
     }
     await answered(["a"], nil, bytes: 40_000)
-    #expect(await loader.speed.pace == .unknown, "the system gave no times")
+    #expect(await loader.speed(for: Self.server).pace == .unknown, "the system gave no times")
     await answered(["b"], 5000, bytes: 40_000)
-    #expect(await loader.speed.pace == .normal)
+    #expect(await loader.speed(for: Self.server).pace == .normal)
     // Three times 2 KB is still a few packets.
     await answered(["c", "d", "e"], 50, bytes: 2000)
-    #expect(await loader.speed.pace == .normal)
+    #expect(await loader.speed(for: Self.server).pace == .normal)
   }
 
   @Test func aProbeThatGetsAPageFindsAServerWithoutCopies() async {
@@ -355,9 +373,36 @@ struct MediaPreviewLoaderTests {
     await clock.advance(by: MediaPreviewLoader.probeInterval)
     #expect(await eventually { desk.asked.value.last == "b-320w" })
     desk.answer(5000, bytes: 9000, isImage: false)
-    #expect(await second.value == .original)
-    #expect(await third.value == .original)
-    #expect(await loader.speed.pace == .slow)
+    #expect(await second.value == .noPreviews)
+    #expect(await third.value == .noPreviews)
+    #expect(await loader.speed(for: Self.server).pace == .slow)
+  }
+
+  @Test func aSlowServerDoesNotHoldAnotherAndProbesDuringAReply() async {
+    let clock = TestClock(), desk = Desk(), priority = MediaPriority(), loader = loader(desk, priority: priority, clock: clock)
+    let other = OpenCodeServer(url: "https://fast.example", username: "", password: "")
+    let held = LockIsolated<[Bool]>([]), session = NSObject()
+    let first = load(loader, "a")
+    #expect(await eventually { desk.asked.value == ["a-640w"] })
+    let waiting = load(loader, "b", held: held)
+    desk.answer(230)
+    _ = await first.value
+    #expect(await eventually { held.value.last == true })
+
+    let fast = Task { await loader.load(server: other, hash: "c", size: .medium) }
+    #expect(await eventually { desk.asked.value.last == "c-640w" })
+    desk.answer(5000)
+    #expect(await fast.value == .loaded(Data(count: 40_000)))
+    #expect(await loader.speed(for: other).pace == .normal)
+    #expect(await loader.speed(for: Self.server).pace == .slow)
+
+    priority.set(session, isReading: false, isReplying: true)
+    await clock.advance(by: MediaPreviewLoader.probeInterval)
+    #expect(await eventually { desk.asked.value.last == "b-320w" })
+    desk.answer(5000, bytes: 9000)
+    #expect(await eventually { desk.asked.value.last == "b-640w" })
+    desk.answer(5000)
+    #expect(await waiting.value == .loaded(Data(count: 40_000)))
   }
 
   /// Text that starts to load while the link is probed goes first here too.
@@ -381,12 +426,11 @@ struct MediaPreviewLoaderTests {
 
   /// One that hangs doesn't hide the reads after it.
   @Test func aStuckReadIsOverForThoseThatFollow() async {
-    let priority = MediaPriority(longestRead: .milliseconds(20)), changes = LockIsolated(0), stuck = NSObject(), next = NSObject()
+    let priority = MediaPriority(longestRead: .milliseconds(100)), changes = LockIsolated(0), stuck = NSObject(), next = NSObject()
     priority.onChange { changes.withValue { $0 += 1 } }
     priority.set(stuck, isReading: true)
     #expect(changes.value == 1)
-    try? await Task.sleep(for: .milliseconds(40))
-    #expect(!priority.isReading)
+    #expect(await eventually(wallClock: true) { !priority.isReading })
     priority.set(next, isReading: true)
     #expect(changes.value == 2)
     priority.set(next, isReading: false)
@@ -602,20 +646,67 @@ struct MediaOriginalTests {
     }
   }
 
-  /// `dependencies` fails the test when a tile's loader is asked for the original.
-  @Test(arguments: [200, 404, 422]) func theFilmstripNeverDownloadsAnOriginal(status: Int) async {
-    let sizes = LockIsolated<[MediaPreviewSize]>([]), copy = picture(64)
+  /// The filmstrip downloads an original only for `original_smaller`, or on a server without copies when not held.
+  @Test(arguments: [
+    (200, "", false, true, 0),
+    (422, #"{"_tag":"MediaVariantUnavailableError","reason":"too_large","bytes":900000}"#, false, false, 0),
+    (422, #"{"_tag":"MediaVariantUnavailableError","reason":"original_smaller","bytes":70}"#, false, true, 1),
+    (404, "", false, true, 1),
+    (404, "", true, false, 0),
+  ])
+  func theFilmstripOnlyDownloadsSmallOrUnsupportedOriginals(
+    status: Int, json: String, constrained: Bool, showsImage: Bool, expectedLoads: Int
+  ) async {
+    let sizes = LockIsolated<[MediaPreviewSize]>([]), loads = LockIsolated(0), copy = picture(64), png = Self.png
+    let previews = MediaPreviewLoader(directory: nil, priority: .init(), isConstrained: { constrained }) { _, _, size in
+      sizes.withValue { $0.append(size) }
+      return .init(status: status, body: status == 200 ? copy : Data(json.utf8), isImage: status == 200)
+    }
+    if constrained {
+      // Prime the server as having no copies via a prior tap so the unrequested cell resolves immediately.
+      _ = await previews.load(server: Self.server, hash: String(repeating: "b", count: 64), size: .small, isRequested: true)
+    }
     await withDependencies {
-      dependencies(&$0, original: .failed, cache: DecodedImageCache())
-      $0.mediaPreviews = MediaPreviewLoader(directory: nil, priority: .init(), isConstrained: { false }) { _, _, size in
-        sizes.withValue { $0.append(size) }
-        return .init(status: status, body: copy)
-      }
+      dependencies(&$0, original: .failed, cache: DecodedImageCache(), constrained: constrained)
+      $0.mediaPreviews = previews
+      $0.mediaReferenceClient.load = { _, _ in loads.withValue { $0 += 1 }; return .loaded(png) }
     } operation: {
       let image = await MediaReferenceResolver.filmstripThumbnail(id: "i", mediaHash: Self.hash, server: Self.server)
-      #expect((image != nil) == (status == 200))
+      #expect((image != nil) == showsImage)
     }
+    #expect(loads.value == expectedLoads)
     #expect(sizes.value == [.small])
+  }
+
+  /// Tapping one image in Low Data Mode on an older server must not download the other held images.
+  @Test func lowDataModeOnAnOlderServerKeepsOtherImagesHeld() async {
+    let otherHash = String(repeating: "b", count: 64)
+    let loaded = LockIsolated<[String]>([]), events = LockIsolated<[MediaPreviewLoader.Event]>([]), png = Self.png
+    let previews = MediaPreviewLoader(directory: nil, priority: .init(), isConstrained: { true }) { _, _, _ in
+      .init(status: 404, isImage: false)
+    }
+    await withDependencies {
+      dependencies(&$0, original: .failed, cache: DecodedImageCache(), constrained: true)
+      $0.mediaPreviews = previews
+      $0.mediaReferenceClient.load = { _, hash in loaded.withValue { $0.append(hash) }; return .loaded(png) }
+    } operation: {
+      let held = Task {
+        await MediaReferenceResolver.loadImage(
+          server: Self.server, attachment: .init(id: "a", mediaHash: Self.hash),
+          preview: .init(isRequested: false) { event in events.withValue { $0.append(event) } }
+        )
+      }
+      #expect(await eventually { events.value == [.held(true, hasPreviews: false)] })
+      let tapped = await MediaReferenceResolver.loadImage(
+        server: Self.server, attachment: .init(id: "b", mediaHash: otherHash),
+        preview: .init(isRequested: true)
+      )
+      #expect((try? tapped.get()) != nil)
+      if case .failure(.needsTap) = await held.value {} else {
+        Issue.record("Untapped image on an older server must stay behind a tap in Low Data Mode")
+      }
+    }
+    #expect(loaded.value == [otherHash])
   }
 
   @Test func lookingCloserDoesNotStartTheOriginalOver() async {
@@ -672,17 +763,22 @@ struct MediaOriginalTests {
 
   /// A session under a pushed subagent goes on reading, but its images aren't the ones on screen.
   @Test func onlyTheSessionOnScreenHoldsImagesBack() {
-    @Shared(.experimental(.compactImagePreviews)) var isOn
-    $isOn.withLock { $0 = true }
-    var state = SessionFeature.State(
-      server: Self.server, session: OpenCodeSession(id: "a", title: "a", projectID: "p", directory: "/p", updatedAt: .distantPast), cachedItems: [])
-    state.refresh = .init(id: 1, reason: .open)
-    func traffic(_ state: SessionFeature.State) -> SessionTextPriority.Traffic {
-      SessionTextPriority(store: Store(initialState: state) { EmptyReducer() }, reader: SessionScrollEdgeBridge()).traffic
+    let suite = "media-preview-priority-\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suite)!
+    defer { defaults.removePersistentDomain(forName: suite) }
+    withDependencies { $0.defaultAppStorage = defaults } operation: {
+      @Shared(.experimental(.compactImagePreviews)) var isOn
+      $isOn.withLock { $0 = true }
+      var state = SessionFeature.State(
+        server: Self.server, session: OpenCodeSession(id: "a", title: "a", projectID: "p", directory: "/p", updatedAt: .distantPast), cachedItems: [])
+      state.refresh = .init(id: 1, reason: .open)
+      func traffic(_ state: SessionFeature.State) -> SessionTextPriority.Traffic {
+        SessionTextPriority(store: Store(initialState: state) { EmptyReducer() }, reader: SessionScrollEdgeBridge()).traffic
+      }
+      #expect(traffic(state).isReading)
+      state.isCovered = true
+      #expect(traffic(state) == .init())
     }
-    #expect(traffic(state).isReading)
-    state.isCovered = true
-    #expect(traffic(state) == .init())
   }
 
   @Test func offNothingUsesCopies() async {
@@ -714,6 +810,11 @@ struct MediaOriginalTests {
   @Test func aCopyShowsWithoutASizeFromTheServer() async throws {
     let attachment = OpenCodeImageAttachment(id: "i", mediaHash: Self.hash)
     #expect(MediaPreviewSize.fitting(maxLongEdge: 1600, aspect: attachment.aspectRatio) == .large)
+    #expect(MediaPreviewSize.fitting(maxLongEdge: 960, aspect: 16.0 / 9.0) == .large)
+    #expect(MediaPreviewSize.fitting(maxLongEdge: 960, aspect: 0.46) == .medium)
+    #expect(MediaPreviewSize.filling(squarePoints: 200, scale: 3, aspect: 16.0 / 9.0) == .large)
+    #expect(MediaPreviewSize.filling(squarePoints: 200, scale: 3, aspect: 1) == .medium)
+    #expect(MediaPreviewSize.filling(squarePoints: 200, scale: 3, aspect: nil) == .medium)
     try await withDependencies {
       dependencies(&$0, original: .failed, cache: DecodedImageCache())
       $0.mediaReferenceClient.cachedSize = { _ in nil }
@@ -722,7 +823,8 @@ struct MediaOriginalTests {
       #expect(abs(image.size.width - 64) < 1 && abs(image.size.height - 64) < 1)
       #expect(image.scale < 1)
     }
-    #expect(MediaLoadingPlaceholder.title(attachment, .init(waitsForLink: true), size: .medium) == "Load Image, up to \(Int64(64 * 1024).formatted(.byteCount(style: .file)))")
+    #expect(MediaLoadingPlaceholder.title(attachment, .init(waitsForLink: true), size: .medium) == "Load Image")
+    #expect(MediaLoadingPlaceholder.title(attachment, .init(waitsForLink: true, hasPreviews: true), size: .medium) == "Load Image, up to \(Int64(64 * 1024).formatted(.byteCount(style: .file)))")
     #expect(MediaLoadingPlaceholder.title(attachment, .init(failure: .needsTap), size: .medium) == "Load Image")
   }
 

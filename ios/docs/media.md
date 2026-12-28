@@ -436,12 +436,16 @@ Off, a tile downloads its whole `media:` original as soon as its message is buil
   known and while a reply streams, else three. None starts while the session on screen reads
   its messages (`SessionTextPriority`, `MediaPriority`; a read past 15 s counts as stuck, and one
   under a pushed subagent doesn't count).
-- **Slow links.** Below 400 kbit/s (`MediaLinkSpeed`, back above 800), or in Low Data Mode, a tile
-  shows **Load Image** with its most bytes and waits for a tap. While tiles wait on a slow link, the smallest
-  copy of one is loaded every 20 s to notice that it recovered.
+- **Slow links.** Below 400 kbit/s per server (`MediaLinkSpeed`, back above 800, expiring after 5 min;
+  a single unmeasured sample must take at least 1 s, or two consecutive samples of at least 16 KiB,
+  so one jittery small copy doesn't flip a fast link), or in Low Data Mode, a tile shows **Load Image**
+  (with the preview's byte cap only once the server is known to serve copies) and waits for a tap.
+  While tiles wait on a slow link, the smallest copy of one is loaded every 20 s (including during
+  an active run, pausing only for transcript reads) to notice that it recovered.
 - **Originals.** The viewer shows the largest copy, then the original (on a slow link only
   once zoomed; a zoom never starts one over that is on its way). The filmstrip takes the original
-  if the phone has it, else `320w`, and never downloads an original. The viewer's Save, Share and Copy Image, a tile's
+  if the phone has it, else `320w`; it downloads an original only for `original_smaller` or on a
+  server without copies when the link isn't holding images. The viewer's Save, Share and Copy Image, a tile's
   Save to Photos and drags take the original or fail; none passes on a copy. A tile's Copy Image and
   Share pass on the picture shown, as with the experiment off.
   `BlobDownload` resumes a cut one with `Range` and `If-Range`, starts over on a 200 (servers
@@ -454,7 +458,7 @@ Off, a tile downloads its whole `media:` original as soon as its message is buil
 | 200 | shows it |
 | 422 `original_smaller` | loads the original |
 | 422 otherwise | loads the original, on a slow link after a tap |
-| 422 `unsupported`, 404 without `FileNotFoundError`, 200 that isn't an image, 503 `ServiceUnavailableError` for `media_blob` without `Retry-After` | this server makes none: originals, and no more questions for five minutes |
+| 422 `unsupported`, 404 without `FileNotFoundError`, 200 that isn't an image, 503 `ServiceUnavailableError` for `media_blob` without `Retry-After` | this server makes none: originals (after a tap when holding images), and no more questions for five minutes |
 | 404 `FileNotFoundError` | **Media unavailable** |
 | any other 503, 408, 429, 502, 504, 520–527, 530 | asks twice more (1–10 s apart), then as 422 |
 | any other 5xx, 200 with more bytes than the copy can have | as 422 |

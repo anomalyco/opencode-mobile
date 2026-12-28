@@ -81,7 +81,7 @@ nonisolated enum MediaCarouselLayout {
 
 /// Bridges horizontal carousel scroll changes to `AgentImageVisibility` outside
 /// View bodies so off-screen agent images scrolling in from the right wake up.
-private enum MediaCarouselVisibility {
+enum MediaCarouselVisibility {
   static func notifyScroll() {
     AgentImageVisibility.shared.setNeedsUpdate()
   }

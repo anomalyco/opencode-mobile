@@ -311,6 +311,9 @@ struct TranscriptUserMessageView: View {
         ScrollView(.horizontal) { strip }
           .scrollIndicators(.hidden)
           .defaultScrollAnchor(.trailing, for: .alignment)
+          .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.x }) { _, _ in
+            MediaCarouselVisibility.notifyScroll()
+          }
       }
     }
     .frame(maxWidth: .infinity, alignment: .trailing)

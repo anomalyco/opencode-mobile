@@ -94,11 +94,15 @@ struct UserImageAttachmentTile: View {
   let onPreviewImage: (TranscriptImagePreview) -> Void
 
   @Environment(\.transcriptDragContext) private var dragContext
+  @Environment(\.displayScale) private var displayScale
   @State private var loadedImage: UIImage?
   @State private var retryState = MediaAttachmentRetryState()
   @State private var place = MediaTilePlace.away
 
   private var usesPreviews: Bool { MediaReferenceResolver.usesPreviews(attachment.mediaHash, server: dragContext.server) }
+  private var previewSize: MediaPreviewSize {
+    .filling(squarePoints: side, scale: displayScale, aspect: attachment.aspectRatio)
+  }
 
   /// Never decoded here: the task below does that, off the main thread.
   private var resolvedImage: UIImage? {
@@ -153,14 +157,14 @@ struct UserImageAttachmentTile: View {
       Group {
         if usesPreviews {
           Button { retryState.request() } label: {
-            MediaLoadingPlaceholder(attachment: attachment, load: retryState) { place = $0 }
+            MediaLoadingPlaceholder(attachment: attachment, load: retryState, size: previewSize) { place = $0 }
           }
           // Not dimmed while it can't be tapped.
           .buttonStyle(ComposerPhotoViewer.TileButtonStyle())
           .allowsHitTesting(retryState.isHeld)
           .disabled(!retryState.isHeld)
           .accessibilityLabel(
-            retryState.isHeld ? MediaLoadingPlaceholder.title(attachment, retryState, size: .medium) : "Loading image")
+            retryState.isHeld ? MediaLoadingPlaceholder.title(attachment, retryState, size: previewSize) : "Loading image")
           .accessibilityIdentifier(retryState.isHeld ? "media-load" : "media-loading")
         } else {
           ZStack {
@@ -177,7 +181,7 @@ struct UserImageAttachmentTile: View {
         retryState.beginLoad()
         let result = await MediaReferenceResolver.loadImage(
           server: dragContext.server, attachment: attachment,
-          preview: MediaPreviewRequest(isRequested: retryState.isRequested, size: .medium) { event in
+          preview: MediaPreviewRequest(isRequested: retryState.isRequested, size: previewSize) { event in
             Task { @MainActor in retryState.receive(event) }
           }
         )

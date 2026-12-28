@@ -12,6 +12,8 @@ nonisolated struct MediaAttachmentRetryState: Equatable, Sendable {
   var isRequested = false
   /// Waits for a faster link.
   var waitsForLink = false
+  /// True once the server is known to serve sized copies, so a preview byte cap can be shown honestly.
+  var hasPreviews = false
   /// A smaller copy than the one that is on its way.
   var interim: UIImage?
 
@@ -40,7 +42,9 @@ nonisolated struct MediaAttachmentRetryState: Equatable, Sendable {
 
   mutating func receive(_ event: MediaPreviewLoader.Event) {
     switch event {
-    case let .held(isHeld): waitsForLink = isHeld
+    case let .held(isHeld, hasPreviews):
+      waitsForLink = isHeld
+      self.hasPreviews = hasPreviews
     case let .interim(data): interim = UIImage(data: data)
     }
   }
@@ -79,7 +83,9 @@ struct MediaLoadingPlaceholder: View {
 
   /// What the tap costs: the most the server sends for this size, or the original where there is only that.
   static func cost(_ attachment: OpenCodeImageAttachment, _ load: MediaAttachmentRetryState, size: MediaPreviewSize) -> String? {
-    if load.failure == .needsTap { return attachment.byteCount?.formatted(.byteCount(style: .file)) }
+    if load.failure == .needsTap || !load.hasPreviews {
+      return attachment.byteCount?.formatted(.byteCount(style: .file))
+    }
     guard let bytes = attachment.byteCount, bytes < size.maxBytes else {
       return "up to \(Int64(size.maxBytes).formatted(.byteCount(style: .file)))"
     }

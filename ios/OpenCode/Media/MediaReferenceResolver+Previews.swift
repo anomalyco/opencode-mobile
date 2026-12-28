@@ -63,10 +63,10 @@ nonisolated extension MediaReferenceResolver {
     case let .loaded(data):
       return await decodePreview(data, id: attachment.id, hash: hash, size: size, maxLongEdge: maxLongEdge).map(Result.success) ?? .failure(.failed)
     case .original: return nil
-    case .onlyOriginal:
+    case .noPreviews, .onlyOriginal:
       // It can be of any size, so on a link that holds images back it waits for a tap.
       if request.isRequested { return nil }
-      return await previews.holdsImages ? .failure(.needsTap) : nil
+      return await previews.holdsImages(for: server) ? .failure(.needsTap) : nil
     case .gone:
       await client.forget(server, hash)
       return .failure(.unavailable)
@@ -74,14 +74,32 @@ nonisolated extension MediaReferenceResolver {
     }
   }
 
-  /// For a filmstrip cell: from the original if it's here, else the smallest copy. It never downloads an original.
+  /// For a filmstrip cell: from the original if it's here, else the smallest copy. Downloads an original only when
+  /// the server says it is as small as `320w`, or on a server without copies while the link isn't holding images.
   static func filmstripThumbnail(id: String, mediaHash: String?, server: OpenCodeServer?) async -> UIImage? {
-    guard let server, let mediaHash, usesPreviews(mediaHash, server: server),
-          case let .success(image)? = await loadPreview(
-            server: server, hash: mediaHash, attachment: OpenCodeImageAttachment(id: id, mediaHash: mediaHash),
-            maxLongEdge: MediaFilmstripMath.thumbnailMaxLongEdge, request: MediaPreviewRequest(isRequested: false, size: .small)
-          ) else { return nil }
-    return image
+    guard let server, let mediaHash, usesPreviews(mediaHash, server: server) else { return nil }
+    @Dependency(\.mediaReferenceClient) var client
+    @Dependency(\.mediaPreviews) var previews
+    let maxLongEdge = MediaFilmstripMath.thumbnailMaxLongEdge
+    if let data = await client.stored(mediaHash) {
+      return await decodeThumbnail(id: id, data: data, mediaHash: mediaHash, maxLongEdge: maxLongEdge)
+    }
+    switch await previews.load(server: server, hash: mediaHash, size: .small, isRequested: false) {
+    case let .loaded(data):
+      return await decodePreview(data, id: id, hash: mediaHash, size: client.cachedSize(mediaHash), maxLongEdge: maxLongEdge)
+    case .original:
+      guard case let .loaded(data) = await loadData(server: server, hash: mediaHash) else { return nil }
+      return await decodeThumbnail(id: id, data: data, mediaHash: mediaHash, maxLongEdge: maxLongEdge)
+    case .noPreviews:
+      guard !(await previews.holdsImages(for: server)),
+            case let .loaded(data) = await loadData(server: server, hash: mediaHash) else { return nil }
+      return await decodeThumbnail(id: id, data: data, mediaHash: mediaHash, maxLongEdge: maxLongEdge)
+    case .gone:
+      await client.forget(server, mediaHash)
+      return nil
+    case .onlyOriginal, .failed:
+      return nil
+    }
   }
 
   /// What the viewer shows until the original is here: the largest copy.

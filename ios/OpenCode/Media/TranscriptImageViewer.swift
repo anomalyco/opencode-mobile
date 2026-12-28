@@ -947,7 +947,7 @@ struct FullscreenViewerFeature {
           if let preview { await send(.previewDecoded(pageID: id, preview)) }
           if let stored = await mediaReferences.stored(previewed) {
             bytes = stored
-          } else if preview != nil || page.image != nil, await mediaPreviews.holdsImages {
+          } else if preview != nil || page.image != nil, await mediaPreviews.holdsImages(for: server) {
             return await send(.originalHeld(pageID: id))
           }
         }
