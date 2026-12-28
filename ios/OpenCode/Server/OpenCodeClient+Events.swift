@@ -143,6 +143,16 @@ nonisolated enum OpenCodeLiveContentEvent: Equatable, Sendable {
     }
   }
 
+  /// Shows nothing by itself, and content follows right behind.
+  var precedesContent: Bool {
+    switch self {
+    case .stepStarted, .stepStreamed, .textStarted, .reasoningStarted, .reasoningEnded, .toolInputStarted:
+      true
+    default:
+      false
+    }
+  }
+
   var isToolLifecycleEvent: Bool {
     switch self {
     case .toolInputStarted, .toolCalled, .toolSucceeded, .toolFailed:
@@ -204,19 +214,26 @@ nonisolated extension [OpenCodeLiveContentEvent] {
 }
 
 /// Mirrors the official clients' small event flush window while keeping
-/// high-frequency byte/event handling out of reducers. Adjacent deltas for one
-/// part coalesce; a slow subscriber can receive at most 256 semantic mutations
+/// high-frequency byte/event handling out of reducers. A delta after a pause
+/// goes at once; faster ones coalesce per part, at most one flush per
+/// `flushSpacing`; a slow subscriber can receive at most 256 semantic mutations
 /// in one batch. Each flushed text part of a session on screen is projected
 /// to Markdown here, off the main thread, before the reducer asks for it
 /// (`MarkdownStreamClient`).
 actor EventBatcher {
   static let bufferCapacity = 128
+  /// The shortest time between two flushes that deltas ask for. The server
+  /// spaces a part's deltas by 100 ms, so in an ordinary reply none waits.
+  static let flushSpacing: Duration = .milliseconds(75)
   static let offScreenPartByteLimit = 512 * 1024
 
   private let continuation: AsyncThrowingStream<OpenCodeServerEvent, any Error>.Continuation
   private let markdown: MarkdownStreamClient
   private var pending: [String: [OpenCodeLiveContentEvent]] = [:]
   private var flushTask: Task<Void, Never>?
+  private var lastFlush: Duration?
+  private let sleepUntil: @Sendable (Duration) async throws -> Void
+  private let elapsed: @Sendable () -> Duration
   private var isTerminated = false
   private nonisolated struct TextPart {
     let sessionID: String
@@ -239,7 +256,7 @@ actor EventBatcher {
   /// The stream's buffer size, and its free slots after the last yield.
   private let capacity: Int
   private var remaining: Int
-  private var remainingMeasuredAt = ContinuousClock.now
+  private var remainingMeasuredAt: Duration = .zero
   private let isFocused: @Sendable (String) -> Bool
   private var shedDeltas = 0
   private var shedBatches = 0
@@ -248,8 +265,12 @@ actor EventBatcher {
     continuation: AsyncThrowingStream<OpenCodeServerEvent, any Error>.Continuation,
     markdown: MarkdownStreamClient,
     capacity: Int = EventBatcher.bufferCapacity,
-    isFocused: @escaping @Sendable (String) -> Bool = { _ in true }
+    isFocused: @escaping @Sendable (String) -> Bool = { _ in true },
+    clock: some Clock<Duration> = ContinuousClock()
   ) {
+    let origin = clock.now
+    sleepUntil = { try await clock.sleep(until: origin.advanced(by: $0), tolerance: nil) }
+    elapsed = { origin.duration(to: clock.now) }
     self.continuation = continuation
     self.markdown = markdown
     self.capacity = capacity
@@ -260,7 +281,7 @@ actor EventBatcher {
   /// Half the buffer is waiting on a slow main thread. A reading older than a
   /// second is stale: nothing was emitted since, so the reducer has caught up.
   private var isUnderPressure: Bool {
-    remaining <= capacity / 2 && ContinuousClock.now - remainingMeasuredAt < .seconds(1)
+    remaining <= capacity / 2 && elapsed() - remainingMeasuredAt < .seconds(1)
   }
 
   /// Attach a complete prefix whenever this connection has one: a screen can
@@ -332,28 +353,48 @@ actor EventBatcher {
       flush()
       return
     }
+    let spacing = Self.currentFlushSpacing
+    let now = elapsed()
+    let wait = lastFlush.map { spacing - (now - $0) } ?? .zero
+    // A part's start alone shows nothing, and its first words follow right
+    // behind: sent off without them, they would wait out the spacing.
+    if wait <= .zero, !events.allSatisfy(\.precedesContent) {
+      // Flush this session first so a batch dropped whole under pressure does
+      // not send another session's pending start off alone and start spacing.
+      if flush(sessionID: sessionID) { flush() }
+      return
+    }
     guard flushTask == nil else { return }
-    flushTask = Task {
-#if DEBUG
-      let flushSeconds = ProcessInfo.processInfo.environment["OPENCODE_LAB_SERVER_URL"] != nil
-        ? AnimationTimeScale.shared.wallSeconds(forVirtual: 0.075)
-        : 0.075
-      try? await Task.sleep(for: .seconds(flushSeconds))
-#else
-      try? await Task.sleep(for: .milliseconds(75))
-#endif
+    let deadline = now + (wait > .zero ? wait : spacing)
+    flushTask = Task { [sleepUntil] in
+      try? await sleepUntil(deadline)
       guard !Task.isCancelled else { return }
       self.flush()
     }
   }
 
-  private func flush(sessionID: String) {
-    guard let events = pending.removeValue(forKey: sessionID), !events.isEmpty else { return }
+#if DEBUG
+  private static let isLab = ProcessInfo.processInfo.environment["OPENCODE_LAB_SERVER_URL"] != nil
+#endif
+
+  /// `flushSpacing`, stretched with the lab's slowed clock.
+  private static var currentFlushSpacing: Duration {
+#if DEBUG
+    if isLab {
+      return .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: flushSpacing / .seconds(1)))
+    }
+#endif
+    return flushSpacing
+  }
+
+  @discardableResult
+  private func flush(sessionID: String) -> Bool {
+    guard let events = pending.removeValue(forKey: sessionID), !events.isEmpty else { return false }
     if pending.isEmpty {
       flushTask?.cancel()
       flushTask = nil
     }
-    emitBatch(sessionID: sessionID, events: events)
+    return emitBatch(sessionID: sessionID, events: events)
   }
 
   func flush() {
@@ -368,17 +409,20 @@ actor EventBatcher {
     }
   }
 
-  private func emitBatch(sessionID: String, events: [OpenCodeLiveContentEvent]) {
+  @discardableResult
+  private func emitBatch(sessionID: String, events: [OpenCodeLiveContentEvent]) -> Bool {
     let events = prepareBatch(events, sessionID: sessionID)
     // Bound all unfinished IDs, including focused parts and discarded prefixes.
     guard textParts.count <= 1024 else {
       AppLog.stream.notice("Event buffer overflow: too many unfinished text parts")
       continuation.finish(throwing: EventStreamOverflow())
       terminate()
-      return
+      return false
     }
-    guard !events.isEmpty else { return }
+    guard !events.isEmpty else { return false }
+    lastFlush = elapsed()
     emit(.contentBatch(sessionID: sessionID, events: events))
+    return true
   }
 
   private func emit(_ event: OpenCodeServerEvent) {
@@ -386,7 +430,7 @@ actor EventBatcher {
     switch continuation.yield(event) {
     case let .enqueued(remaining):
       self.remaining = remaining
-      remainingMeasuredAt = .now
+      remainingMeasuredAt = elapsed()
       if shedDeltas > 0, !isUnderPressure {
         AppLog.stream.notice("Event buffer pressure eased: shedDeltas=\(self.shedDeltas) shedBatches=\(self.shedBatches)")
         shedDeltas = 0

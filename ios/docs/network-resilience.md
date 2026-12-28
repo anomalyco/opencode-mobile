@@ -310,6 +310,11 @@ and its delta accumulators, so reconnect cannot join a pre-gap read or replay
 old deltas over the authoritative snapshot. Rendered SSE-only rows stay protected
 until REST echoes them or the run settles.
 
+`EventBatcher` delivers a delta that follows a pause at once and otherwise sends at most
+one batch per 75 ms (`flushSpacing`). The server already spaces a part's deltas by 100 ms,
+so an ordinary reply never waits. What only precedes content (a step or part starting,
+reasoning ending) waits for it, and a batch dropped whole under pressure starts no spacing.
+
 The batcher keeps the stream's work to what the app shows: it projects text to
 Markdown only for sessions on screen, bounds live tool output, input and metadata as
 REST windows do (`OpenCodeToolBounds`, 20,000 characters per string, 100 items per
@@ -542,8 +547,8 @@ only to the detail the tap opened (`selectedTranscriptFetch`, matched on
   (remote search when the drawer already matched, the server's default model,
   a fresh read of a new session), and a call log's upload 4 s before it goes
   inline in the one prompt. A chosen model that can't be set is reported
-  (`model_error`), never skipped silently, and nothing is sent to that
-  session. The screen's waiting model pick is a required step of
+  (`model_error`; `agent_error` for the draft's agent), never skipped silently, and nothing is sent to that
+  session. The screen's waiting agent and model picks are required steps of
   `send_message`, `send_call_log`, and a Realtime delegation, inside the
   same budget as the prompt it goes with. Moving the call to another session
   reads that session's recent messages for at most 0.6 s, as a call's start

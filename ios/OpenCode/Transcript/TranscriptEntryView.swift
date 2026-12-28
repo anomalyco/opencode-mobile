@@ -22,8 +22,14 @@ extension TranscriptEntry {
     case let .single(.info(id, _)) where id.hasPrefix(TranscriptTimeStamps.prefix):
       // A time sits close over the message it dates.
       (TranscriptMetrics.sectionHalf, TranscriptMetrics.compact)
-    case .single, .toolGroup:
+    case .single:
       (TranscriptMetrics.flowHalf, TranscriptMetrics.flowHalf)
+    case let .toolGroup(_, tools):
+      (TranscriptMetrics.flowHalf, Self.hasMedia(in: tools) ? TranscriptMetrics.clustered : TranscriptMetrics.flowHalf)
+    case .toolGroupMedia:
+      // Sits directly under its tool group (header or expanded band); the
+      // group's bottom inset supplies the clustered gap between them.
+      (0, TranscriptMetrics.flowHalf)
     case .replyEnd:
       // Belongs to the reply above it; the next row is a new turn.
       (TranscriptMetrics.flowHalf, TranscriptMetrics.turnHalf)
@@ -247,6 +253,8 @@ struct TranscriptEntryView: View {
         EmptyView()
       case let .toolGroup(_, tools):
         inlineToolGroupView(tools: tools)
+      case let .toolGroupMedia(_, images, movies):
+        toolGroupMediaView(images: images, movies: movies)
       case let .replyEnd(_, blocks):
         LinkPreviewReplyEnd(blocks: blocks, key: rowID ?? entry.id, entryID: entry.id, disclosure: disclosure) {
           ReplyActions(blocks: blocks) { send(.copyTextTapped($0)) }
@@ -495,38 +503,21 @@ struct TranscriptEntryView: View {
 #if DEBUG
     if TranscriptDisclosureState.labExpandsTools { isExpanded = !isExpanded }
 #endif
-    let images = ToolImageMosaic.available(entry.toolImageAttachments, server: server)
-    let movies = entry.toolMovies.compactMap { file -> AgentFileReference? in
-      if let reference = file.movieReference { return reference }
-      guard !file.isUnavailable, let path = file.path else { return nil }
-      return AgentFileReference(path: path)
-    }
+    let hasMedia = TranscriptEntry.hasMedia(in: tools)
     let header = InlineToolGroupHeader(tools)
     // Rows read every script's calls: built only for a band that shows, never
     // for a collapsed group, which is drawn again on every scroll and update.
     let rows = isExpanded ? InlineToolRow.rows(tools) : []
     let toggle = { disclosure.toggle(\.toolGroups, key, in: entry.id, crossFades: true) }
-    return MediaStack(spacing: TranscriptMetrics.clustered) {
+    return VStack(alignment: .leading, spacing: TranscriptMetrics.clustered) {
       Button(action: toggle) {
         InlineToolGroupHeaderLabel(header: header)
           .font(TranscriptMetrics.metaFont(dynamicTypeSize: dynamicTypeSize))
-          .rowHitTarget()
+          .rowHitTarget(bottom: hasMedia ? TranscriptMetrics.clustered : TranscriptMetrics.flowHalf)
       }
       .buttonStyle(.plain)
       .accessibilityLabel(header.spoken)
       .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
-
-      if !images.isEmpty {
-        ToolImageMosaic(images: images) { selectedID in
-          if let preview = TranscriptImagePreview(attachments: images, selectedID: selectedID, label: "Tool image", server: server) {
-            onPreviewImage(preview)
-          }
-        }
-      }
-
-      if !movies.isEmpty {
-        AgentFileCards(files: movies, server: server, directory: directory, onOpen: onOpenFile)
-      }
 
       if isExpanded {
         BandClock(disclosure: disclosure, id: key, opening: true) { toolBand(rows) }
@@ -540,6 +531,31 @@ struct TranscriptEntryView: View {
     // The band draws its own motion; a SwiftUI animation here would only keep
     // a closed band in the tree (and the accessibility tree) while it "leaves".
     .transaction { $0.animation = nil }
+  }
+
+  private func toolGroupMediaView(
+    images: [OpenCodeImageAttachment],
+    movies: [OpenCodeTranscriptFile]
+  ) -> some View {
+    let availableImages = ToolImageMosaic.available(images, server: server)
+    let movieReferences = movies.compactMap { file -> AgentFileReference? in
+      if let reference = file.movieReference { return reference }
+      guard !file.isUnavailable, let path = file.path else { return nil }
+      return AgentFileReference(path: path)
+    }
+    return MediaStack(spacing: TranscriptMetrics.clustered) {
+      if !availableImages.isEmpty {
+        ToolImageMosaic(images: availableImages) { selectedID in
+          if let preview = TranscriptImagePreview(attachments: availableImages, selectedID: selectedID, label: "Tool image", server: server) {
+            onPreviewImage(preview)
+          }
+        }
+      }
+
+      if !movieReferences.isEmpty {
+        AgentFileCards(files: movieReferences, server: server, directory: directory, onOpen: onOpenFile)
+      }
+    }
   }
 
   private func toolBand(_ rows: [InlineToolRow]) -> some View {

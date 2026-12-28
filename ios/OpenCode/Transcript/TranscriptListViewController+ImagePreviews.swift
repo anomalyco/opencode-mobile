@@ -160,25 +160,26 @@ extension TranscriptListViewController: AgentImageViewport {
   /// Cached tool/transcript path candidates for bare-name resolution, so cell
   /// dequeues during scrolling stay O(1) even in 1,000-item sessions.
   func mediaFallbackPaths() -> [String] {
+    let source = heldConfiguration ?? configuration
     let key = MediaFallbackKey(
-      count: configuration.entries.count,
-      firstID: configuration.entries.first?.id,
-      lastID: configuration.entries.last?.id,
-      directory: configuration.directory,
+      count: source.entries.count,
+      firstID: source.entries.first?.id,
+      lastID: source.entries.last?.id,
+      directory: source.directory,
       completedTools: lastCompletedToolCount
     )
     if cachedFallbackKey == key, let cachedFallbackPaths { return cachedFallbackPaths }
     var items: [OpenCodeTranscriptItem] = []
-    items.reserveCapacity(configuration.entries.count)
-    for entry in configuration.entries {
+    items.reserveCapacity(source.entries.count)
+    for entry in source.entries {
       switch entry {
       case let .single(item): items.append(item)
       case let .userGroup(_, group, _): items.append(contentsOf: group)
       case let .toolGroup(_, tools): items.append(contentsOf: tools)
-      case .replyEnd: break
+      case .toolGroupMedia, .replyEnd: break
       }
     }
-    let paths = AgentFileLookup.transcriptCandidates(from: items, directory: configuration.directory)
+    let paths = AgentFileLookup.transcriptCandidates(from: items, directory: source.directory)
     cachedFallbackKey = key
     cachedFallbackPaths = paths
     return paths

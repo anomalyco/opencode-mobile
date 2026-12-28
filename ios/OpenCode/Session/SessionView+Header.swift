@@ -188,6 +188,10 @@ extension SessionView {
   /// a real title blur-replaces it in the same capsule.
   private var headerTitleText: String? {
     guard let session = store.session else { return store.isDraft ? "New Session" : nil }
+    return Self.headerTitle(of: session)
+  }
+
+  static func headerTitle(of session: OpenCodeSession) -> String {
     let title = session.title.trimmingCharacters(in: .whitespacesAndNewlines)
     if title.isEmpty || title.caseInsensitiveCompare("New session") == .orderedSame { return "New Session" }
     return session.title
@@ -217,83 +221,86 @@ extension SessionView {
         && (store.isResyncing || store.sessionSheet?.operation == .autoRenaming)
       // Auto Rename's new title waits for the breath to ease back to full;
       // another session switched in place shows its own title at once.
-      BreathingTitleHold(identity: store.transcriptIdentity, title: latestTitle, isBreathing: isSyncing) { title, animates in
-        let titleView = VStack(spacing: 0) {
-          HStack(spacing: 4) {
-            SyncingSessionTitle(
-              title: title,
-              isSyncing: isSyncing,
-              isLastKnown: !isDraft && store.refreshFailed,
-              animates: animates
-            )
-            if onCatchUpOpen != nil {
-              Image(systemName: "chevron.right")
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
+      ArrivingTitle(opening: opening, identity: store.transcriptIdentity, title: latestTitle, project: project, isSyncing: isSyncing) { shown, isSyncing in
+        let project = shown.project
+        BreathingTitleHold(identity: shown.identity, title: shown.title, isBreathing: isSyncing) { title, animates in
+          let titleView = VStack(spacing: 0) {
+            HStack(spacing: 4) {
+              SyncingSessionTitle(
+                title: title,
+                isSyncing: isSyncing,
+                isLastKnown: !isDraft && store.refreshFailed,
+                animates: animates
+              )
+              if onCatchUpOpen != nil {
+                Image(systemName: "chevron.right")
+                  .font(.caption2.weight(.semibold))
+                  .foregroundStyle(.tertiary)
+                  .accessibilityHidden(true)
+              }
             }
-          }
-          if store.sessionSheet?.autoRenameFailed == true {
-            Text("Couldn’t rename")
-              .font(HeaderBlurTunables.projectFont.value.font)
-              .foregroundStyle(projectStyle)
-              .lineLimit(1)
-              .motionSwapTransition()
-          } else if let project {
-            ProjectHeaderSubtitle(project: project)
-              .font(HeaderBlurTunables.projectFont.value.font)
-              .foregroundStyle(projectStyle)
-              .lineLimit(1)
-              .truncationMode(.tail)
-              .motionSwapTransition()
-          }
-        }
-        // A wider inset than the controls' 16 pt sets the text clear of the
-        // capsule's rounded ends.
-        .padding(.horizontal, HeaderBlurTunables.titleInset.value)
-        .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 8 : 3)
-        .frame(minHeight: HeaderBlurTunables.buttonSize.value)
-        // A longer title is laid out at its full width at once while the
-        // capsule grows to it: keep it inside the capsule's ends meanwhile.
-        // (Taller than the capsule, so a blur drifting up isn't cut.)
-        .mask { Capsule().padding(.vertical, -8) }
-        // Title and directory sit on glass, like the controls beside them.
-        .glassEffect(.regular.interactive(), in: .capsule) // tap-target: ok the title's Button below takes its whole capsule as a rect (`titleView.openCodeTapTarget()`)
-        // The header doesn't carry the screen's transactions: the capsule
-        // animates its own width when its words change.
-        .animation(animates ? Motion.layout.animation(reduceMotion: reducedMotion) : nil, value: title)
-        .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: project)
-        .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: store.sessionSheet?.autoRenameFailed)
-        Group {
-          if let onCatchUpOpen {
-            Button(action: onCatchUpOpen) { titleView.openCodeTapTarget() }
-              .buttonStyle(.plain)
-              .accessibilityHint("Opens the session and leaves Catch Up")
-          } else {
-            // A draft's capsule chooses its project; a session's shows its details.
-            Button { if isDraft { store.send(.projectButtonTapped) } else { showSessionInfo() } } label: { titleView.openCodeTapTarget() }
-              .buttonStyle(.plain)
-              .accessibilityHint(isDraft ? (store.canChooseProject ? "Chooses where the session starts" : "") : "Shows session details")
-          }
-        }
-        .accessibilityLabel(
-          [title, store.sessionSheet?.autoRenameFailed == true ? "Couldn’t rename" : project].compactMap { $0 }.joined(separator: ", ")
-        )
-        .accessibilityShowsLargeContentViewer {
-          VStack {
-            Text(title)
             if store.sessionSheet?.autoRenameFailed == true {
               Text("Couldn’t rename")
+                .font(HeaderBlurTunables.projectFont.value.font)
+                .foregroundStyle(projectStyle)
+                .lineLimit(1)
+                .motionSwapTransition()
             } else if let project {
-              Text(project)
+              ProjectHeaderSubtitle(project: project)
+                .font(HeaderBlurTunables.projectFont.value.font)
+                .foregroundStyle(projectStyle)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .motionSwapTransition()
             }
           }
+          // A wider inset than the controls' 16 pt sets the text clear of the
+          // capsule's rounded ends.
+          .padding(.horizontal, HeaderBlurTunables.titleInset.value)
+          .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 8 : 3)
+          .frame(minHeight: HeaderBlurTunables.buttonSize.value)
+          // A longer title is laid out at its full width at once while the
+          // capsule grows to it: keep it inside the capsule's ends meanwhile.
+          // (Taller than the capsule, so a blur drifting up isn't cut.)
+          .mask { Capsule().padding(.vertical, -8) }
+          // Title and directory sit on glass, like the controls beside them.
+          .glassEffect(.regular.interactive(), in: .capsule) // tap-target: ok the title's Button below takes its whole capsule as a rect (`titleView.openCodeTapTarget()`)
+          // The header doesn't carry the screen's transactions: the capsule
+          // animates its own width when its words change.
+          .animation(animates ? Motion.layout.animation(reduceMotion: reducedMotion) : nil, value: title)
+          .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: project)
+          .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: store.sessionSheet?.autoRenameFailed)
+          Group {
+            if let onCatchUpOpen {
+              Button(action: onCatchUpOpen) { titleView.openCodeTapTarget() }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens the session and leaves Catch Up")
+            } else {
+              // A draft's capsule chooses its project; a session's shows its details.
+              Button { if isDraft { store.send(.projectButtonTapped) } else { showSessionInfo() } } label: { titleView.openCodeTapTarget() }
+                .buttonStyle(.plain)
+                .accessibilityHint(isDraft ? (store.canChooseProject ? "Chooses where the session starts" : "") : "Shows session details")
+            }
+          }
+          .accessibilityLabel(
+            [title, store.sessionSheet?.autoRenameFailed == true ? "Couldn’t rename" : project].compactMap { $0 }.joined(separator: ", ")
+          )
+          .accessibilityShowsLargeContentViewer {
+            VStack {
+              Text(title)
+              if store.sessionSheet?.autoRenameFailed == true {
+                Text("Couldn’t rename")
+              } else if let project {
+                Text(project)
+              }
+            }
+          }
+          .accessibilityIdentifier(isDraft ? "draft-title" : "session-title")
+          .accessibilityValue(
+            isDraft ? "" : [store.isBusy ? "Working" : "Idle", store.isResyncing ? "Syncing" : store.refreshFailed ? "Last known" : nil]
+              .compactMap { $0 }.joined(separator: ", ")
+          )
         }
-        .accessibilityIdentifier(isDraft ? "draft-title" : "session-title")
-        .accessibilityValue(
-          isDraft ? "" : [store.isBusy ? "Working" : "Idle", store.isResyncing ? "Syncing" : store.refreshFailed ? "Last known" : nil]
-            .compactMap { $0 }.joined(separator: ", ")
-        )
       }
     }
   }

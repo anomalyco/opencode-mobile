@@ -27,6 +27,7 @@ extension SessionView {
     return VStack(spacing: pillGap) {
       composerPills
         .hiddenUnderComposerPanel(composerPanelCovers)
+        .hiddenWhileOpening(opening)
       if let error = store.settledRequestLoadError {
         ComposerBanner(
           systemImage: "exclamationmark.triangle.fill",
@@ -694,6 +695,8 @@ extension SessionView {
   }
 
   func resetRequestPanel() {
+    // Nothing docked, held or folding: another session in its place draws nothing again.
+    guard opening == nil || docksRequest || requestPanelIdentity != nil || requestPanelLingers || requestRoomHeld || requestPanelHeight != 0 else { return }
     requestPanelGesture.reset()
     requestPanelFold &+= 1
     requestPanelIdentity = docksRequest ? store.taskIdentity : nil
@@ -708,10 +711,10 @@ extension SessionView {
 
   func resetDictationPresentation() {
     let recording = store.isPreparingDictation || store.isDictating || store.dictationHold != nil
-    dictationRetention.syncIdentity(store.taskIdentity, activeHold: store.dictationHold, recording: recording)
+    syncDictationRetention(recording: recording)
     if store.dictationHold == nil {
       dictationHoldVisuals.end()
-      heldComposerPresentation = nil
+      if opening == nil || heldComposerPresentation != nil { heldComposerPresentation = nil }
     }
   }
 

@@ -498,9 +498,12 @@ nonisolated extension VoiceSessionDelegator {
     var choice: VoiceDelegatorChoice
     var viewing: OpenCodeSession?
     var draftDirectory: String
-    var draftModel: OpenCodeModelRef?
     var draftSessionID: String?
+    /// The screen's waiting model: Viewed Session's prompt applies it, and a
+    /// new Voice session starts on it.
     var preferredVoiceModel: OpenCodeModelRef?
+    /// The screen's waiting agent, applied only by Viewed Session.
+    var viewedAgent: String?
     var cachedAutomaticSessionID: String?
     var provisionalAutomaticSessionID: String?
     var messageID: String
@@ -524,7 +527,8 @@ nonisolated extension VoiceSessionDelegator {
     var createdAutomaticVoice: OpenCodeSession? = nil
     var cachedAutomaticSessionID: String? = nil
     var clearedStaleAutomaticCache = false
-    var appliedDraftModel: OpenCodeModelRef? = nil
+    var appliedAgent: String? = nil
+    var appliedModel: OpenCodeModelRef? = nil
   }
 }
 
@@ -807,6 +811,16 @@ nonisolated extension VoiceSessionDelegator.Client: DependencyKey {
           return (text, includeHeader)
         }
 
+        /// Like a typed send: the agent, then the model, just before the prompt.
+        func applyPicks(to sessionID: String) async throws(OpenCodeClientError) {
+          if let agent = submission.viewedAgent {
+            try await budget.required { () throws(OpenCodeClientError) in try await client.switchAgent(server, sessionID, agent) }
+          }
+          if let model = submission.preferredVoiceModel {
+            try await budget.required { () throws(OpenCodeClientError) in try await client.switchModel(server, sessionID, model) }
+          }
+        }
+
         switch submission.choice {
         case .builtIn:
           throw OpenCodeClientError(message: "Couldn’t send to the delegator session.")
@@ -855,8 +869,9 @@ nonisolated extension VoiceSessionDelegator.Client: DependencyKey {
               throw OpenCodeClientError(message: "That session was deleted.", statusCode: 404)
             }
             let built = makePrompt(for: viewing.id)
-            await client.moveToBackgroundBeforeSteer(server, viewing.id)
             do throws(OpenCodeClientError) {
+              try await applyPicks(to: viewing.id)
+              await client.moveToBackgroundBeforeSteer(server, viewing.id)
               let promptID = try await budget.required { () throws(OpenCodeClientError) in
                 try await client.sendPromptConfirming(
                   server, viewing.id, built.text, .steer, messageID: submission.messageID
@@ -868,7 +883,9 @@ nonisolated extension VoiceSessionDelegator.Client: DependencyKey {
                 promptID: promptID,
                 promptText: built.text,
                 explained: built.explained,
-                contextLine: submission.contextLine
+                contextLine: submission.contextLine,
+                appliedAgent: submission.viewedAgent,
+                appliedModel: submission.preferredVoiceModel
               )
             } catch {
               if error.statusCode == 404 {
@@ -881,14 +898,9 @@ nonisolated extension VoiceSessionDelegator.Client: DependencyKey {
           var created = try await budget.required { () throws(OpenCodeClientError) in
             try await client.createSession(server, submission.draftDirectory, newID)
           }
-          var appliedModel: OpenCodeModelRef?
-          if let model = submission.draftModel {
-            try await budget.required { [createdID = created.id] () throws(OpenCodeClientError) in
-              try await client.switchModel(server, createdID, model)
-            }
-            created.model = model
-            appliedModel = model
-          }
+          try await applyPicks(to: created.id)
+          if let agent = submission.viewedAgent { created.agent = agent }
+          if let model = submission.preferredVoiceModel { created.model = model }
           let built = makePrompt(for: created.id)
           let promptID = try await budget.required { [createdID = created.id] () throws(OpenCodeClientError) in
             try await client.sendPromptConfirming(
@@ -903,7 +915,8 @@ nonisolated extension VoiceSessionDelegator.Client: DependencyKey {
             explained: built.explained,
             contextLine: submission.contextLine,
             createdViewedDraft: created,
-            appliedDraftModel: appliedModel
+            appliedAgent: submission.viewedAgent,
+            appliedModel: submission.preferredVoiceModel
           )
 
         case .automaticSession:

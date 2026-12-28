@@ -457,6 +457,7 @@ extension TranscriptListViewController {
   /// (`landOnNewMessagesIfBack`). The phone's open drawer leaves the card in
   /// view, so its motion carries on.
   func landOffscreenMotion() {
+    finishOpening()
     let followed = visit.bottomSpring != nil || !visit.growths.isEmpty
     // A slide that can't finish on screen lands where it was going.
     if visit.revealGlide != nil {

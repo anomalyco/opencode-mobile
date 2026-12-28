@@ -34,6 +34,21 @@ nonisolated enum VoiceScreenVisibility: Equatable, Sendable {
 }
 
 extension VoiceFeature.State {
+  var instructionsContext: VoiceInstructions.Context {
+    VoiceInstructions.Context(
+      sessionTitle: sessionTitle,
+      directoryName: directoryName,
+      recentMessages: [],
+      previousTail: previousCallTail,
+      previousEndedAt: previousEndedAt,
+      isNewSession: isOnDraft,
+      managesSessions: usesDelegator || usesSessionDelegator,
+      viewing: viewing,
+      userSeesScreen: screenVisibility.userSeesScreen,
+      memory: callMemory
+    )
+  }
+
   /// Seen only when the app is in front and the user said they're looking.
   var screenVisibility: VoiceScreenVisibility {
     if !isAppVisible { return .appHidden }

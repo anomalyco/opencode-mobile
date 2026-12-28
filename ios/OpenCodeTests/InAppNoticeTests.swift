@@ -75,6 +75,9 @@ struct InAppNoticeTests {
     let index = sessions.firstIndex { $0.id == id }!
     sessions[index].idleMilliseconds = idle
     await store.send(.snapshotRefreshed(.init(projects: [], sessions: sessions, activeSessionIDs: [])))
+    if !store.state.pendingDoneNoticeIdle.isEmpty {
+      await store.receive(\.runningJobsRefreshed)
+    }
   }
 
   // MARK: Modes

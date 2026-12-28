@@ -18,6 +18,9 @@ struct SessionDrawerContainer<Content: View, Drawer: View, Chrome: View, Behind:
   var sidebarShown: Bool?
   let reducedMotion: Bool
   let content: Content
+  /// What `content` is made from, apart from closures that do the same every time: while it stays equal the hosted
+  /// session isn't handed over again, which would evaluate all of it. nil hands it over with every update.
+  var contentInputs: SessionContentInputs?
   let drawer: Drawer
   let chrome: Chrome
   /// The card behind the open one: the given session, or nothing.
@@ -50,6 +53,7 @@ struct SessionDrawerContainer<Content: View, Drawer: View, Chrome: View, Behind:
   var settingsCover: SettingsCover?
   /// The reader went back until `depth` pages remain.
   var onPagesPopped: (Int) -> Void = { _ in }
+  var opening: SessionOpening?
 
   func makeUIViewController(context: Context) -> SessionDrawerViewController<Content, Drawer, Chrome, Behind> {
     let controller = SessionDrawerViewController(
@@ -64,6 +68,7 @@ struct SessionDrawerContainer<Content: View, Drawer: View, Chrome: View, Behind:
     connect(to: controller)
     controller.sidebarShown = sidebarShown
     controller.loadViewIfNeeded()
+    opening?.view = controller.view
     controller.updateCatchUp(catchUp, animated: false)
     controller.pageStack.onPopped = onPagesPopped
     controller.pageStack.update(pages)
@@ -77,6 +82,7 @@ struct SessionDrawerContainer<Content: View, Drawer: View, Chrome: View, Behind:
     connect(to: controller)
     controller.update(
       content: content,
+      contentInputs: contentInputs,
       drawer: drawer,
       chrome: chrome,
       isCatchingUp: catchUp != nil,
@@ -96,6 +102,8 @@ struct SessionDrawerContainer<Content: View, Drawer: View, Chrome: View, Behind:
     // Every programmatic open and close animates (Reduce Motion cross-fades
     // in `settle`) unless the update disables animations: an update in a
     // pass without the caller's animation still slides, never snaps (OC-528).
+    // A session just tapped is closing it, ahead of the state that says so.
+    guard opening?.isAnswering != true else { return }
     controller.setPresented(isPresented, animated: !context.transaction.disablesAnimations)
   }
 
@@ -103,6 +111,7 @@ struct SessionDrawerContainer<Content: View, Drawer: View, Chrome: View, Behind:
     _ controller: SessionDrawerViewController<Content, Drawer, Chrome, Behind>,
     coordinator: ()
   ) {
+    controller.opening?.cancel()
     controller.notifyDrawerWillHide()
     controller.pageStack?.finishTransition()
     controller.keyboardHold.release()
@@ -128,6 +137,9 @@ struct SessionDrawerContainer<Content: View, Drawer: View, Chrome: View, Behind:
     controller.setScreenCovered(settingsCover?.covers ?? false)
     // Before the view loads there is no stack yet; `makeUIViewController` sets it then.
     controller.pageStack?.onPopped = onPagesPopped
+    controller.opening = opening
+    opening?.view = controller.viewIfLoaded
+    opening?.closeDrawer = { [weak controller] in controller?.closeOntoTappedSession() }
     catchUpProxy.dismiss = { [weak controller] in controller?.dismissCard($0) }
     catchUpProxy.undo = { [weak controller] in controller?.undoCard() }
   }
@@ -191,6 +203,8 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
   var sidebarAnimator: UIViewPropertyAnimator?
 
   let contentHost: UIHostingController<Content>
+  private var contentInputs: SessionContentInputs?
+  weak var opening: SessionOpening?
   let drawerHost: UIHostingController<Drawer>
   let chromeHost: UIHostingController<Chrome>
   private let previewHost: UIHostingController<Behind>
@@ -309,6 +323,8 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
     didSet { if isCardMoving != oldValue { PerfTimeline.cardMoving(isCardMoving) } }
   }
   var spring: DrawerSpring?
+  /// See `closeOntoTappedSession`.
+  var isFlying = false
   private var springLink: MotionDisplayLink?
   /// Which settle a running link belongs to: a settle started from inside
   /// a step (an arrival that settles again) never runs on the old link.
@@ -529,6 +545,7 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
 
   func update(
     content: Content,
+    contentInputs: SessionContentInputs? = nil,
     drawer: Drawer,
     chrome: Chrome,
     isCatchingUp: Bool = false,
@@ -547,7 +564,8 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
       cardView.locksSafeAreaInsets = false
       contentHost.safeAreaRegions = DrawerKeyboardHold.excludesKeyboard ? .container : .all
     }
-    contentHost.rootView = content
+    if contentInputs == nil || contentInputs != self.contentInputs { contentHost.rootView = content }
+    self.contentInputs = contentInputs
     // Skip diffing the drawer's List while Catch Up owns the screen or is
     // morphing into a session with the drawer shut.
     if !isCatchingUp, !drawerHost.view.isHidden || isPresented || sidebarShown != nil {
@@ -1030,6 +1048,8 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
     finishModeTransition()
     if view.window == nil {
       stack.cancelPendingAnimations()
+      // No frame commit will arrive to finish a pending tap once detached.
+      opening?.finish()
     }
   }
 
@@ -1048,6 +1068,7 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
   }
 
   func stopSpring() {
+    endFlight(landed: true)
     springLink?.stop()
     springLink = nil
     spring = nil
@@ -1071,6 +1092,7 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
   }
 
   func stopAnimationAtCurrentOffset() -> CGFloat {
+    endFlight(landed: false)
     stopSpring()
     return cardView.transform.tx
   }

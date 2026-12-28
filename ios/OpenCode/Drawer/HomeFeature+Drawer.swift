@@ -220,6 +220,7 @@ extension HomeFeature {
           acknowledgesView: false,
           into: &state
         )
+        state.sessionDetail?.opensInSteps = experimentalFeatures(.quickSessionOpening)
         LabMarks.mark("session_navigation_started", sessionID: sessionID)
         if let outcome = preflight?.completedOutcome() {
           state.selectedTranscriptFetch = SelectedTranscriptFetch(
@@ -257,6 +258,7 @@ extension HomeFeature {
         )
       }
       let view = openViewedSession(session, cachedItems: cachedItems, into: &state)
+      state.sessionDetail?.opensInSteps = experimentalFeatures(.quickSessionOpening)
       LabMarks.mark("session_navigation_started", sessionID: sessionID)
       return .merge(
         view,

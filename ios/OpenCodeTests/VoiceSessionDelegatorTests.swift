@@ -884,6 +884,28 @@ struct VoiceSessionDelegatorTests {
     admissionGate.continuation.finish()
   }
 
+  /// Viewed Session runs in the session on screen, so it takes the agent and
+  /// model waiting there, as a typed send does.
+  @Test func viewedSessionAppliesTheScreensPicksBeforeItsPrompt() async throws {
+    let calls = LockIsolated<[String]>([])
+    let model = OpenCodeModelRef(id: "claude-opus-5-6", providerID: "opencode")
+    let admission = try await withDependencies {
+      $0.openCodeClient.switchAgent = { _, id, agent in calls.withValue { $0.append("agent \(id) \(agent)") } }
+      $0.openCodeClient.switchModel = { _, id, model in calls.withValue { $0.append("model \(id) \(model.id)") } }
+      $0.openCodeClient.moveToBackground = { _, _ in }
+      $0.openCodeClient.sendDeliveredPrompt = { _, id, _, _ in calls.withValue { $0.append("prompt \(id)") }; return "msg_1" }
+    } operation: {
+      try await VoiceSessionDelegator.Client.live().submit(.init(
+        server: server, choice: .viewedSession, viewing: session, draftDirectory: session.directory,
+        preferredVoiceModel: model, viewedAgent: "plan", messageID: "msg_1", deltaLines: ["User: Fix it"],
+        contextLine: "", lastContextBySession: [:], explainedSessionIDs: [], deletedSessionIDs: []
+      ))
+    }
+    #expect(calls.value == ["agent ses_view plan", "model ses_view claude-opus-5-6", "prompt ses_view"])
+    #expect(admission.appliedAgent == "plan")
+    #expect(admission.appliedModel == model)
+  }
+
   @Test func sseReconnectMidTurnReconcilesMissedPhoneToolEffectsFromRESTWithoutDuplicates() async {
     let restore = preserveSettings(); defer { restore() }
     var state = VoiceFeature.State(server: server, session: session)

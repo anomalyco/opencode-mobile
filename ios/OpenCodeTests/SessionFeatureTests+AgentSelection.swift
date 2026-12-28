@@ -703,4 +703,154 @@ extension SessionFeatureTests {
     await store.receive(\.agentsResponse.success)
     #expect(store.state.currentModel == Self.opus.ref)
   }
+
+  // MARK: - Voice calls
+
+  /// A live call on `state`'s screen whose requests go through the real
+  /// voice bridge; their replies never come.
+  private func callStore(
+    _ state: SessionFeature.State,
+    calls: LockIsolated<[String]>,
+    refuseAgent: Bool = false
+  ) -> TestStoreOf<SessionFeature> {
+    var state = state
+    var voice = state.session.map { VoiceFeature.State(server: state.server, session: $0) }
+      ?? VoiceFeature.State(server: state.server, draftDirectory: "/tmp/project", model: state.currentModel)
+    voice.phase = .live
+    state.voice = voice
+    let store = agentStore(state, calls: calls, refuseAgent: refuseAgent)
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    store.dependencies.date = .constant(Date(timeIntervalSince1970: 0))
+    store.dependencies.voiceWork.submit = VoiceWorkClient.live(VoiceWorkCoordinator()).submit
+    store.dependencies.voiceWork.awaitReply = { _, _, _ in try? await Task.sleep(for: .seconds(3600)); return nil }
+    store.dependencies.voiceCall.completeFunction = { _, output in calls.withValue { $0.append("said \(output)") } }
+    store.dependencies.openCodeClient.createSession = { _, _, _ in
+      calls.withValue { $0.append("create") }
+      return testSession(id: "ses_new")
+    }
+    store.dependencies.openCodeClient.switchModel = { _, sessionID, model in
+      calls.withValue { $0.append("model \(sessionID) \(model.id)") }
+    }
+    store.dependencies.openCodeClient.moveToBackground = { _, _ in }
+    store.dependencies.openCodeClient.sendDeliveredPrompt = { _, sessionID, _, _ in
+      calls.withValue { $0.append("prompt \(sessionID)") }
+      return "msg_voice"
+    }
+    return store
+  }
+
+  private func request(_ callID: String) -> SessionFeature.Action {
+    .voice(.presented(.callEvent(.functionCall(callID: callID, name: "delegate", arguments: .object(["text": .string("Fix the test")])))))
+  }
+
+  /// Picked during the call: its next request switches the session to Plan
+  /// and Plan's model before its prompt, and the one after switches nothing.
+  @Test
+  func aCallsRequestAppliesTheWaitingAgentOnce() async {
+    defer { resetAgentKeys() }
+    turnAgentSelectionOn()
+    let calls = LockIsolated<[String]>([])
+    var state = makeState(session: agentSession())
+    state.primaryAgents = Self.agents
+    state.agentSelection.modelPicks["plan"] = Self.opus.ref
+    let store = callStore(state, calls: calls)
+    await store.send(.agentPicked("plan"))
+    #expect(store.state.voice?.pendingAgent == "plan")
+    await store.send(request("c1"))
+    await store.receive(\.voice.presented.workAdmitted)
+    #expect(calls.value == ["agent ses_1 plan", "model ses_1 \(Self.opus.modelID)", "prompt ses_1"])
+    #expect(store.state.session?.agent == "plan")
+    #expect(store.state.waitingAgent == nil, "The next typed send doesn't switch again")
+    #expect(store.state.voice?.pendingAgent == nil)
+    await store.send(request("c2"))
+    await store.receive(\.voice.presented.workAdmitted)
+    #expect(calls.value.suffix(2) == ["prompt ses_1", "prompt ses_1"])
+    await store.skipInFlightEffects(strict: false)
+  }
+
+  /// The session a draft's call creates runs as the draft's agent.
+  @Test(arguments: [false, true])
+  func aDraftCallsSessionStartsAsItsAgent(refused: Bool) async {
+    defer { resetAgentKeys() }
+    turnAgentSelectionOn()
+    let calls = LockIsolated<[String]>([])
+    let project = OpenCodeProject(id: "proj", name: "project", directory: "/tmp/project")
+    var draft = SessionFeature.State(server: testServer, draftProject: project, projects: [project])
+    draft.primaryAgents = Self.agents
+    draft.agentSelection.modelPicks["plan"] = Self.opus.ref
+    let store = callStore(draft, calls: calls, refuseAgent: refused)
+    await store.send(.agentPicked("plan"))
+    await store.send(request("c1"))
+    guard refused else {
+      await store.receive(\.voice.presented.workAdmitted)
+      #expect(calls.value == ["create", "agent ses_new plan", "model ses_new \(Self.opus.modelID)", "prompt ses_new"])
+      #expect(store.state.session?.agent == "plan")
+      #expect(store.state.waitingAgent == nil)
+      #expect(store.state.voice?.pendingAgent == nil)
+      await store.skipInFlightEffects(strict: false)
+      return
+    }
+    await store.receive(\.voice.presented.workFailed)
+    #expect(calls.value.contains { $0.contains("Couldn’t switch agent: Agent not found") })
+    #expect(!calls.value.contains("prompt ses_new"), "Nothing ran as Build")
+    #expect(store.state.session?.id == "ses_new")
+    #expect(store.state.waitingAgent == "plan", "It waits for the next send")
+    #expect(store.state.voice?.pendingAgent == "plan")
+    await store.skipInFlightEffects(strict: false)
+  }
+
+  /// A refusal in an open session sends nothing and keeps the pick.
+  @Test
+  func aRefusedAgentStaysWaitingInAnOpenSession() async {
+    defer { resetAgentKeys() }
+    turnAgentSelectionOn()
+    let calls = LockIsolated<[String]>([])
+    let store = callStore(makeState(session: agentSession()), calls: calls, refuseAgent: true)
+    await store.send(.agentPicked("plan"))
+    await store.send(request("c1"))
+    await store.receive(\.voice.presented.workFailed)
+    #expect(!calls.value.contains("prompt ses_1"))
+    #expect(store.state.voice?.pendingAgent == "plan")
+    await store.skipInFlightEffects(strict: false)
+  }
+
+  /// A call that moves takes each session's own pick, and one applied in a
+  /// session left behind isn't waiting there on return. Turning Agent
+  /// Selection off leaves a call nothing to send.
+  @Test
+  func aMovedCallTakesEachSessionsOwnAgent() async {
+    defer { resetAgentKeys() }
+    turnAgentSelectionOn()
+    let first = agentSession(id: "ses_1"), second = agentSession(id: "ses_2")
+    @Shared(.sessionAgents) var sessionAgents
+    $sessionAgents.withLock { $0 = ["ses_1": "plan"] }
+    var home = HomeFeature.State(server: testServer, snapshot: .init(projects: [], sessions: [first, second], activeSessionIDs: []))
+    home.transcriptCache = [first.id: [], second.id: []]
+    home.sessionDetail = home.makeDetail(for: first, cachedItems: [])
+    var voice = VoiceFeature.State(server: testServer, session: first)
+    voice.phase = .live
+    home.sessionDetail?.voice = voice
+    home.sessionDetail?.reconcileInvariants()
+    #expect(home.sessionDetail?.voice?.pendingAgent == "plan")
+    let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
+      $0.date.now = Date(timeIntervalSince1970: 100)
+      $0.continuousClock = ImmediateClock()
+      $0.voiceCall.retarget = {}
+      $0.voiceCall.updateInstructions = { _, _ in }
+      $0.voiceWork.recentMessages = { _, _, _ in [] }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.sessionTapped("ses_2"))
+    #expect(store.state.sessionDetail?.voice?.target.sessionID == "ses_2")
+    #expect(store.state.sessionDetail?.voice?.pendingAgent == nil)
+    await store.send(.sessionDetail(.presented(.voice(.presented(.delegate(.agentApplied(sessionID: "ses_1", "plan")))))))
+    await store.send(.sessionTapped("ses_1"))
+    #expect(store.state.sessionDetail?.session?.agent == "plan")
+    #expect(store.state.sessionDetail?.voice?.pendingAgent == nil)
+    await store.send(.sessionDetail(.presented(.agentPicked("build"))))
+    #expect(store.state.sessionDetail?.voice?.pendingAgent == "build")
+    await store.send(.settings(.agentSelectionChanged(false)))
+    #expect(store.state.sessionDetail?.voice?.pendingAgent == nil)
+    await store.skipInFlightEffects(strict: false)
+  }
 }

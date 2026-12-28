@@ -380,6 +380,13 @@ extension SessionFeature.State {
     var isBusy: Bool { isRunning || !activeSubagents.isEmpty }
     var hasBackgroundWork: Bool { !backgroundShells.isEmpty || !backgroundScripts.isEmpty || !activeSubagents.isEmpty }
 
+    /// Only the empty message field stands in the composer: no words in it, no pills, request, call or failure over it.
+    var keepsComposerPlain: Bool {
+      !hasPromptContent && !hasBackgroundWork && goal == nil && sideQuestions.isEmpty
+        && queuedInputs.isEmpty && voice == nil && !wantsRequestDock
+        && settledRequestLoadError == nil
+    }
+
     var transcriptSubagents: [String: TranscriptSubagent] {
       let selectedID = session?.id
       var result: [String: TranscriptSubagent] = [:]
@@ -644,13 +651,14 @@ extension SessionFeature.State {
       return completedCompactionMark
     }
 
-    /// Projects this screen's (or `targetScreen`'s) model pick, pending
+    /// Projects this screen's (or `targetScreen`'s) model and agent picks, pending
     /// request state, and finished compaction onto the active call when the
     /// call targets that screen.
     mutating func syncVoiceTarget(from targetScreen: Self? = nil) {
       let target = targetScreen ?? self
       guard var voice, voice.target.sessionID == target.session?.id else { return }
       voice.pendingModel = target.sendModel
+      voice.pendingAgent = target.waitingAgent
       voice.targetNeedsInput = target.hasPendingRequests
       if let mark = target.completedCompactionMark {
         voice.compactions[mark.sessionID] = mark.compactionID

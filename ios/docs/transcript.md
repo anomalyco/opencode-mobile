@@ -429,7 +429,11 @@ change must keep, and the tests that pin them.
   mono only for commands, failed rows red, running names pulse calmly, Denied in
   secondary. Settled reads merge; Skill names its skill.
   Tool rows never show raw JSON: a display name, the command or file as detail, and
-  an expanded console block with readable arguments over wrapped output.
+  an expanded console block with readable arguments over wrapped output. A group's
+  images (`ToolImageMosaic`) and movie cards (`AgentFileCards`) live in a
+  sibling `TranscriptEntry.toolGroupMedia` row right after `.toolGroup`, keeping
+  the band last in the group's cell so tapping the header opens the tool rows
+  directly beneath it and the list slides the media below them.
 - **Code Mode scripts** (`OpenCodeScriptCalls`, `InlineScriptLine`): an `execute` call
   that reports its calls (`metadata.toolCalls`) opens into them, as the desktop app
   does: “Shell cargo test”, “Read main.swift”, “Loaded browse tools”, “Subagent Review

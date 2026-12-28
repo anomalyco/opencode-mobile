@@ -106,11 +106,6 @@ extension SessionFeature {
     }
   }
 
-  /// The pick a send would apply now, while Agent Selection is on.
-  func waitingAgent(_ state: State) -> String? {
-    state.agentSelection.isEnabled ? state.sendAgent : nil
-  }
-
   /// A queued send's message started with its agent still waiting.
   func applyDueAgentPick(_ state: inout State) -> Effect<Action> {
     guard let agent = state.queuedAgentPickDue else { return .none }
@@ -172,6 +167,8 @@ extension SessionFeature.State {
       familySessions[index].agent = agent
     }
     if session?.id == sessionID, session?.agent != agent { session?.agent = agent }
+    // A call on a family member off screen holds its own copy.
+    if voice?.target.sessionID == sessionID, voice?.pendingAgent == agent { voice?.pendingAgent = nil }
   }
 
   /// The agent the composer shows: this session's pick, else the agent the
@@ -248,4 +245,8 @@ extension SessionFeature.State {
     guard let picked = sessionAgents[session.id], picked != session.agent else { return nil }
     return picked
   }
+
+  /// The pick a send or a call's request would apply now, while Agent
+  /// Selection is on.
+  var waitingAgent: String? { agentSelection.isEnabled ? sendAgent : nil }
 }

@@ -66,6 +66,7 @@ nonisolated extension OpenCodeClient {
     var sessionID: String
     var status: String
     var childSessionID: String?
+    var persistent: Bool?
     var time: Time?
 
     struct Time: Decodable, Sendable {
@@ -79,6 +80,7 @@ nonisolated extension OpenCodeClient {
         sessionID: sessionID,
         childSessionID: childSessionID,
         isRunning: status == "running",
+        isPersistent: persistent == true,
         startedAt: time?.started.map { Date(timeIntervalSince1970: $0 / 1_000) }
       )
     }

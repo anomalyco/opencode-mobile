@@ -24,7 +24,7 @@ extension HomeFeature {
         state.sessionDetail?.modelApplied(model, sessionID: sessionID)
       }
       return .none
-    case .modelPicked, .variantPicked, .pendingRequestsResponse, .requestDock:
+    case .modelPicked, .variantPicked, .agentPicked, .agentApplied, .pendingRequestsResponse, .requestDock:
       state.syncTopSubagentVoiceTarget(id: id)
       return .none
     case let .viewAcknowledged(sessionID, idle):
@@ -173,8 +173,16 @@ extension HomeFeature {
       state.noteModel(model, sessionID: sessionID)
       return .none
 
-    case let .agentApplied(sessionID, agent):
+    case let .agentApplied(sessionID, agent),
+         let .voice(.presented(.delegate(.agentApplied(sessionID, agent)))):
       if let index = state.sessions.firstIndex(where: { $0.id == sessionID }) { state.sessions[index].agent = agent }
+      // A call's request can land after the screen moved on, or in a pushed subagent.
+      if var snapshot = state.sessionSnapshots[sessionID] {
+        snapshot.session.agent = agent
+        if let index = snapshot.family.firstIndex(where: { $0.id == sessionID }) { snapshot.family[index].agent = agent }
+        state.sessionSnapshots[sessionID] = snapshot
+      }
+      for id in state.subagentStack.ids { state.subagentStack[id: id]?.agentApplied(agent, sessionID: sessionID) }
       return .none
 
     case let .voice(.presented(.delegate(.modelSwitched(sessionID?, model)))):

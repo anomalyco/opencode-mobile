@@ -49,6 +49,9 @@ extension TranscriptListViewController {
     /// The REST snapshot this was made from (`PerfTimeline`); nil unless
     /// measuring.
     var snapshotRevision: Int? = nil
+    /// The rows may follow the header by a frame (`TranscriptListViewController+Opening`). Changes nothing shown, so
+    /// `==` leaves it out.
+    var opensInSteps = false
 
     /// Equal apart from a newer snapshot revision: what's shown is the same.
     func differsOnlyInSnapshotRevision(from other: Self) -> Bool {

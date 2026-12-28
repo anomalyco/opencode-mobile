@@ -97,7 +97,8 @@ struct MultipleWindowsTests {
     if path == "boundary" {
       await batcher.receive(.executionEnded(sessionID: "s"))
     } else {
-      await batcher.receive(.contentBatch(sessionID: "s", events: [.textDelta(messageID: "m", ordinal: 0, delta: "part")]))
+      // Waits for its words, so the flush under test is what sends it.
+      await batcher.receive(.contentBatch(sessionID: "s", events: [.textStarted(messageID: "m", ordinal: 0)]))
       if path == "sessionFlush" {
         await batcher.receive(.executionEnded(sessionID: "s"))
       } else {

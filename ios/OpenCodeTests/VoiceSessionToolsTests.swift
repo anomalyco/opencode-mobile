@@ -559,7 +559,10 @@ struct VoiceModelToolsTests {
     _ calls: Calls,
     viewing: OpenCodeSession?,
     draftModel: OpenCodeModelRef? = nil,
+    draftAgent: String? = nil,
     viewingModel: OpenCodeModelRef? = nil,
+    viewingAgent: String? = nil,
+    refuseAgent: Bool = false,
     favorites: Set<String> = [],
     defaultModel: OpenCodeModel? = nil,
     levels: [String: String] = [:],
@@ -576,6 +579,10 @@ struct VoiceModelToolsTests {
     }
     client.switchModel = { _, id, ref in
       calls.switched.withValue { $0.append("\(id) \(ref.providerID)/\(ref.id) \(ref.variant ?? "-")") }
+    }
+    client.switchAgent = { _, id, agent throws(OpenCodeClientError) in
+      if refuseAgent { throw OpenCodeClientError(message: "Agent not found", statusCode: 400) }
+      calls.switched.withValue { $0.append("\(id) agent \(agent)") }
     }
     client.createSession = { _, directory, _ in
       OpenCodeSession(id: "ses_new", title: "New", projectID: "p", directory: directory, updatedAt: .distantPast)
@@ -597,7 +604,9 @@ struct VoiceModelToolsTests {
         viewing: viewing.map { OpenCodeSession(id: $0.id, title: $0.title, projectID: "", directory: $0.directory, updatedAt: .distantPast) },
         draftDirectory: "/Users/kit/opencode-ios",
         draftModel: draftModel,
+        draftAgent: draftAgent,
         viewingModel: viewingModel,
+        viewingAgent: viewingAgent,
         transcriptDelta: [],
         explained: [],
         board: { [server] in
@@ -614,6 +623,8 @@ struct VoiceModelToolsTests {
         open: { _ in },
         switchedModel: { id, ref in calls.screen.withValue { $0.append("\(id ?? "draft") \(ref.providerID)/\(ref.id) \(ref.variant ?? "-")") } },
         appliedPick: { id, ref in calls.applied.withValue { $0.append("\(id) \(ref.providerID)/\(ref.id) \(ref.variant ?? "-")") } },
+        appliedAgent: { id, agent in calls.applied.withValue { $0.append("\(id) agent \(agent)") } },
+        keptAgent: { id, agent in calls.applied.withValue { $0.append("\(id) kept \(agent)") } },
         explained: { _ in },
         note: { note in calls.notes.withValue { $0.append(note) } }
       )
@@ -729,6 +740,41 @@ struct VoiceModelToolsTests {
     _ = try await object(other, "steer_queued", #"{"message_id":"msg_1"}"#)
     #expect(steered.switched.value == ["prompt ses_fable", "ses_fable openai/gpt-5.5 xhigh"])
     #expect(steered.applied.value == ["ses_fable openai/gpt-5.5 xhigh"])
+  }
+
+  /// The waiting agent goes before the model, with the same prompts.
+  @Test func aPromptAppliesTheWaitingAgentBeforeTheModel() async throws {
+    let calls = Calls()
+    let pick = OpenCodeModelRef(id: "gpt-5.5", providerID: "openai", variant: "xhigh")
+    let tools = workspace(calls, viewing: fable, viewingModel: pick, viewingAgent: "plan")
+    _ = try await object(tools, "send_message", #"{"session_id":"ses_docs","text":"Update the docs"}"#)
+    _ = try await object(tools, "send_message", #"{"text":"After this, update the docs","delivery":"queue"}"#)
+    #expect(calls.switched.value == ["prompt ses_docs", "prompt ses_fable"], "Another session's and a queued prompt leave it waiting")
+    _ = try await object(tools, "steer_queued", #"{"message_id":"msg_2"}"#)
+    _ = try await object(tools, "send_message", #"{"text":"And test it"}"#)
+    #expect(calls.switched.value.dropFirst(2) == ["ses_fable agent plan", "ses_fable openai/gpt-5.5 xhigh", "prompt ses_fable"])
+    #expect(calls.applied.value == ["ses_fable agent plan", "ses_fable openai/gpt-5.5 xhigh"])
+  }
+
+  @Test func aSessionCreatedFromADraftStartsAsItsAgent() async throws {
+    let create = #"{"directory":"/Users/kit/opencode-ios","text":"Fix it"}"#
+    let gpt = OpenCodeModelRef(id: "gpt-5.5", providerID: "openai", variant: "low")
+    let calls = Calls()
+    _ = try await object(workspace(calls, viewing: nil, draftModel: gpt, draftAgent: "plan"), "create_session", create)
+    #expect(calls.switched.value == ["ses_new agent plan", "ses_new openai/gpt-5.5 low", "prompt ses_new"])
+    #expect(calls.applied.value == ["ses_new agent plan"])
+
+    // Refused, nothing is sent and the pick waits on the new session.
+    let refused = Calls()
+    let result = try await object(workspace(refused, viewing: nil, draftAgent: "plan", refuseAgent: true), "create_session", create)
+    #expect((result["agent_error"] as? String)?.contains("nothing was sent") == true)
+    #expect(refused.prompts.value.isEmpty)
+    #expect(refused.applied.value == ["ses_new kept plan"])
+
+    // From an open session it's the delegator's own, which has no pick.
+    let own = Calls()
+    _ = try await object(workspace(own, viewing: fable, viewingAgent: "plan"), "create_session", create)
+    #expect(own.switched.value == ["prompt ses_new"])
   }
 
   @Test func switchModelRefusesUnknownModelsAndVariants() async throws {

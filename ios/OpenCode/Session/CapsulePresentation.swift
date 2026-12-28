@@ -68,9 +68,9 @@ extension View {
   /// `onToggle`: before a capsule toggles its panel (the composer gives up focus).
   func capsuleLayer(
     store: StoreOf<SessionFeature>, open: Binding<CapsuleID?>, isCovered: Bool,
-    transcript: SessionScrollEdgeBridge, onToggle: @escaping () -> Void
+    transcript: SessionScrollEdgeBridge, opening: SessionOpening? = nil, onToggle: @escaping () -> Void
   ) -> some View {
-    modifier(CapsuleLayer(store: store, open: open, isCovered: isCovered, transcript: transcript, onToggle: onToggle))
+    modifier(CapsuleLayer(store: store, open: open, isCovered: isCovered, transcript: transcript, opening: opening, onToggle: onToggle))
   }
 }
 
@@ -110,6 +110,7 @@ private struct CapsuleLayer: ViewModifier {
   @Binding var open: CapsuleID?
   let isCovered: Bool
   let transcript: SessionScrollEdgeBridge
+  let opening: SessionOpening?
   let onToggle: () -> Void
   /// The capsule whose glass is its panel's: `open`, on the morph's animation.
   @State private var raised: CapsuleID?
@@ -118,12 +119,13 @@ private struct CapsuleLayer: ViewModifier {
 
   init(
     store: StoreOf<SessionFeature>, open: Binding<CapsuleID?>, isCovered: Bool,
-    transcript: SessionScrollEdgeBridge, onToggle: @escaping () -> Void
+    transcript: SessionScrollEdgeBridge, opening: SessionOpening? = nil, onToggle: @escaping () -> Void
   ) {
     self.store = store
     _open = open
     self.isCovered = isCovered
     self.transcript = transcript
+    self.opening = opening
     self.onToggle = onToggle
     BackgroundWorkTunables.register()
   }
@@ -146,6 +148,7 @@ private struct CapsuleLayer: ViewModifier {
             SideQuestionCapsule(store: store, context: context)
           }
           .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+          .hiddenWhileOpening(opening)
         }
       }
   }

@@ -377,10 +377,25 @@ nonisolated struct OpenCodeJob: Equatable, Identifiable, Sendable {
   var sessionID: String
   var childSessionID: String? = nil
   var isRunning = true
+  /// Whether a shell job stays running after the task ends (such as a dev server).
+  var isPersistent = false
   var startedAt: Date? = nil
 
   /// A subagent job belongs to the child it runs.
   var ownerSessionID: String { kind == .subagent ? childSessionID ?? sessionID : sessionID }
+
+  /// Background work that keeps a session Working after its execution ends,
+  /// matching desktop: running Code Mode scripts and non-persistent shells.
+  /// Persistent shells, image/video jobs, subagent jobs (tracked via their
+  /// own session execution), and unknown kinds do not count here.
+  var isWorkingBackground: Bool {
+    guard isRunning else { return false }
+    switch kind {
+    case .codemode: return true
+    case .shell: return !isPersistent
+    case .subagent, .image, .video, nil: return false
+    }
+  }
 }
 
 /// What a session is working towards, from the server's goal plugin.

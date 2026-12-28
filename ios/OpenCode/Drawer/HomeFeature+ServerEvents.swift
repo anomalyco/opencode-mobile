@@ -33,6 +33,9 @@ extension HomeFeature {
     case .connected:
       // A new stream may have missed events; its snapshot is the truth.
       state.runChangesDuringRefresh = [:]
+      state.jobsRefreshGate.reset()
+      if !state.jobChangesDuringRefresh.isEmpty { state.jobChangesDuringRefresh = [:] }
+      if !state.deletedSessionsDuringJobsRefresh.isEmpty { state.deletedSessionsDuringJobsRefresh = [] }
       @Shared(.serverVoiceSupportByServer) var supportByServer: [String: ServerVoiceSupport]
       if supportByServer[state.server.persistenceID] != nil {
         $supportByServer.withLock { $0.removeValue(forKey: state.server.persistenceID) }
@@ -47,7 +50,7 @@ extension HomeFeature {
       let voiceReconnect: Effect<Action> = state.sessionDetail?.voice?.hasActiveSessionDelegatorTurn == true
         ? .send(.sessionDetail(.presented(.voice(.presented(.sessionDelegatorStreamReconnected)))))
         : .none
-      return .merge(familyAndListRefresh(&state), voiceReconnect)
+      return .merge(.cancel(id: CancelID.runningJobs), familyAndListRefresh(&state), voiceReconnect)
 
     case let .sessionCreated(sessionID, parentID):
       guard let parentID else { return familyAndListRefresh(&state) }
@@ -170,13 +173,43 @@ extension HomeFeature {
       return forwardToScreens(state, .shellEnded(shellID))
 
     case let .jobUpdated(job):
+      var ancestry: Effect<Action> = .none
+      var attention: Effect<Action> = .none
+      let wasTracked = state.runningJobs[job.id] != nil
+      if job.kind == .codemode || job.kind == .shell || wasTracked {
+        // Keep job state independent of optimistic row hiding so a failed
+        // delete sees starts and finishes that happened while hidden;
+        // confirmed deletions remove jobs via `purgeSession`.
+        let keep = job.isWorkingBackground
+        let membershipChanged = keep != wasTracked
+        let previousDirectories = membershipChanged ? Self.attentionDirectories(state) : []
+        if state.jobsRefreshGate.isInFlight {
+          state.jobChangesDuringRefresh.updateValue(keep ? job : nil, forKey: job.id)
+        }
+        if keep {
+          if state.runningJobs[job.id] != job { state.runningJobs[job.id] = job }
+          if !wasTracked {
+            let parents = state.knownParents
+            state.recordActiveAncestry(of: [job.ownerSessionID], parents: parents)
+            if !state.isAttributed(job.ownerSessionID, parents: parents) {
+              ancestry = resolveActiveAncestry(state)
+            }
+          }
+        } else if wasTracked {
+          state.runningJobs[job.id] = nil
+        }
+        if membershipChanged, state.isConnected,
+           Set(Self.attentionDirectories(state)) != Set(previousDirectories) {
+          attention = refreshAttention(state)
+        }
+      }
       for id in state.sessionSnapshots.keys {
         guard var snapshot = state.sessionSnapshots[id] else { continue }
         snapshot.apply(job)
         if snapshot != state.sessionSnapshots[id] { state.sessionSnapshots[id] = snapshot }
       }
       // Each screen keeps the jobs of its own tree.
-      return forwardToScreens(state, .jobUpdated(job)) { $0.session != nil }
+      return .merge(ancestry, attention, forwardToScreens(state, .jobUpdated(job)) { $0.session != nil })
 
     case let .goalChanged(sessionID, goal):
       state.sessionSnapshots[sessionID]?.goal = goal

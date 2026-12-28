@@ -118,7 +118,13 @@ nonisolated enum SessionLink {
   /// A user message's plain text with its session IDs marked (desktop's
   /// `sessionReferenceText`), or nil when it mentions none.
   static func marked(plain text: String) -> AttributedString? {
-    let found = mentions(in: text)
+    marked(plain: text, mentions: mentions(in: text))
+  }
+
+  /// Marks already-matched mentions (indexed into `text`) without re-running
+  /// the pattern, so a chunk split from a longer line keeps the full line's
+  /// boundary checks.
+  static func marked(plain text: String, mentions found: [Mention]) -> AttributedString? {
     guard !found.isEmpty else { return nil }
     var attributed = AttributedString(text)
     for mention in found {
@@ -153,10 +159,13 @@ nonisolated enum SessionLinkTarget: Equatable, Sendable {
     self = .session(title: session.title, parentID: session.parentID)
   }
 
-  /// The chip's label: the title, or the short ID.
+  /// The chip's label: the title (flattened to one line), or the short ID.
   func label(for id: String) -> String {
     guard case let .session(title, _) = self else { return SessionLink.shortID(id) }
-    let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+    let trimmed = title
+      .split(whereSeparator: \.isNewline)
+      .joined(separator: " ")
+      .trimmingCharacters(in: .whitespacesAndNewlines)
     if trimmed.isEmpty { return "New Session" }
     return trimmed.count > Self.maximumTitle ? String(trimmed.prefix(Self.maximumTitle - 1)) + "…" : trimmed
   }

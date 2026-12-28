@@ -104,7 +104,7 @@ extension SessionFeature {
       haptics.play(.tap)
       // Queued, it no longer switches the run; a waiting pick waits with it.
       if let pick = state.pendingModel { state.queuedPicks[id] = pick }
-      if let agent = waitingAgent(state) { state.queuedAgentPicks[id] = agent }
+      if let agent = state.waitingAgent { state.queuedAgentPicks[id] = agent }
       return changeDelivery(id, to: .queue, from: .steer, sessionID: session.id, in: &state)
 
     case let .pendingInputCancelTapped(id):
@@ -399,7 +399,7 @@ extension SessionFeature {
       state.queuedInputs[index].delivery = restoring
     }
     if restoring == .queue, let pick = state.pendingModel { state.queuedPicks[inputID] = pick }
-    if restoring == .queue, let agent = waitingAgent(state) { state.queuedAgentPicks[inputID] = agent }
+    if restoring == .queue, let agent = state.waitingAgent { state.queuedAgentPicks[inputID] = agent }
   }
 
   private func changeDelivery(

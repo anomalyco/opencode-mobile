@@ -131,7 +131,7 @@ extension HomeFeature.State {
     return VoiceSessionBoardInput(
       status: statusSnapshot(busy: []),
       sessions: sessions,
-      activeSessionIDs: activeSessionIDs,
+      activeSessionIDs: workingSessionIDs,
       parents: parentSources,
       pinnedSessionKeys: pinnedSessionKeys,
       openSessionID: sessionDetail?.session?.id,

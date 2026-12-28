@@ -112,6 +112,9 @@ struct SessionFeature {
     var projectedMessageIDs: Set<String> = []
     var lastProjectedMessageID: String?
     var resync: ResyncState?
+    /// Opened by a tap in the drawer with Quick Session Opening: its rows may
+    /// follow the header by a frame (`TranscriptListViewController+Opening`).
+    var opensInSteps = false
     var refreshFailed = false
     var loadError: String?
     var visibleLimit = SessionFeature.baseVisibleLimit

@@ -429,16 +429,39 @@ extension HomeFeature.State {
     $sessionReadDates.withLock { $0[sessionKey(sessionID)] = date }
   }
 
+  private func openReadState(of session: OpenCodeSession) -> PendingOpenReadState {
+    let current = sessions.first(where: { $0.id == session.id }) ?? session
+    return PendingOpenReadState(
+      viewedMilliseconds: unseenCutoffMilliseconds(for: current, wasUnread: false),
+      wasUnread: hasUnreadWatermark(current)
+    )
+  }
+
+  /// The session as a tap will open it from the rows on the phone (`makeDetail`), for its rows alone: nothing is opened,
+  /// marked or remembered. nil without rows, or when the composer holds more than its field on either side of the
+  /// switch: its height would change under them.
+  func openingRows(of session: OpenCodeSession) -> SessionFeature.State? {
+    @Dependency(\.composerPersistence) var composerPersistence
+    guard let items = cachedTranscriptItems(for: session), !items.isEmpty, sessionDetail?.keepsComposerPlain == true,
+          composerPersistence.loadDraft(server.persistenceID, session.id) == nil else { return nil }
+    var next = self
+    let visit = next.nextDetailID()
+    var detail = SessionFeature.State(
+      server: server, session: session, projects: projects, cachedItems: items,
+      isRunning: activeSessionIDs.contains(session.id), navigationID: visit, visit: visit
+    )
+    seedSessionSnapshot(into: &detail)
+    applyOpening(for: session, pending: pendingOpenReadState[session.id] ?? openReadState(of: session), to: &detail)
+    detail.requestsConnectionIsAvailable = isConnected
+    detail.reconcileInvariants()
+    detail.opensInSteps = true
+    return detail.keepsComposerPlain ? detail : nil
+  }
+
   mutating func markReadLocally(_ session: OpenCodeSession) {
     if sessionDetail?.session?.id != session.id,
        pendingOpenReadState[session.id] == nil {
-      let current = sessions.first(where: { $0.id == session.id }) ?? session
-      let wasUnread = hasUnreadWatermark(current)
-      let viewed = unseenCutoffMilliseconds(for: current, wasUnread: false)
-      pendingOpenReadState[session.id] = PendingOpenReadState(
-        viewedMilliseconds: viewed,
-        wasUnread: wasUnread
-      )
+      pendingOpenReadState[session.id] = openReadState(of: session)
     }
     let key = sessionKey(session.id)
     if markAllReceipts[session.id] != nil { markAllReceipts[session.id] = nil }
@@ -461,6 +484,49 @@ extension HomeFeature.State {
     }
   }
 
+  /// Whether `job` belongs to any session in `sessionIDs` or descends from one.
+  func isJobInSessions(_ job: OpenCodeJob, _ sessionIDs: Set<String>, parents: [String: String]) -> Bool {
+    sessionIDs.contains(job.sessionID)
+      || sessionIDs.contains(job.ownerSessionID)
+      || !SessionActivity.ancestors(of: [job.ownerSessionID], parents: parents).isDisjoint(with: sessionIDs)
+  }
+
+  /// Drops tracked background jobs owned by `sessionID` or its known
+  /// descendants and, while a server-wide jobs read is in flight, tombstones
+  /// the session subtree so a stale response cannot resurrect known or
+  /// previously unseen jobs.
+  mutating func purgeRunningJobs(in sessionID: String) {
+    let inFlight = jobsRefreshGate.isInFlight
+    guard inFlight || !runningJobs.isEmpty || !jobChangesDuringRefresh.isEmpty else { return }
+    let parents = knownParents
+    var target: Set<String> = [sessionID]
+    if inFlight {
+      for childID in parents.keys where SessionActivity.ancestors(of: [childID], parents: parents).contains(sessionID) {
+        target.insert(childID)
+      }
+      deletedSessionsDuringJobsRefresh.formUnion(target)
+    }
+    var removedIDs: [String] = []
+    for (id, job) in runningJobs where isJobInSessions(job, target, parents: parents) {
+      removedIDs.append(id)
+    }
+    if !removedIDs.isEmpty {
+      var next = runningJobs
+      for id in removedIDs { next[id] = nil }
+      runningJobs = next
+    }
+    if inFlight {
+      for (id, change) in jobChangesDuringRefresh {
+        if let job = change, isJobInSessions(job, target, parents: parents) {
+          jobChangesDuringRefresh.updateValue(nil, forKey: id)
+        }
+      }
+      for id in removedIDs {
+        jobChangesDuringRefresh.updateValue(nil, forKey: id)
+      }
+    }
+  }
+
   /// Forgets a session the server has deleted: its row and every
   /// phone-local record keyed by it.
   mutating func purgeSession(_ sessionID: String) {
@@ -470,6 +536,8 @@ extension HomeFeature.State {
     sessionPages.adoptedIDs.remove(sessionID)
     markGone(sessionID)
     inboxSidebarStatus.archived.remove(sessionID)
+    purgeRunningJobs(in: sessionID)
+    pendingDoneNoticeIdle[sessionID] = nil
     activeSessionIDs.remove(sessionID)
     activeSessionParents[sessionID] = nil
     attentionSessionIDs.remove(sessionID)

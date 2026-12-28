@@ -40,10 +40,25 @@ struct HomeFeature {
     }
     @ObservationStateIgnored var activeSessionIDs: Set<String> {
       didSet {
+        syncWorkingSessionIDs()
         syncObservedBusyTopIDs()
         syncObservedCatchUpPreview(bumpRevision: true)
       }
     }
+    /// Running background jobs that keep a session Working
+    /// (`OpenCodeJob.isWorkingBackground`), keyed by job ID. Kept separate
+    /// from `activeSessionIDs` so execution-only state (composer Stop,
+    /// `isRunning`, voice reply watch, Live Activity) stays unchanged.
+    @ObservationStateIgnored var runningJobs: [String: OpenCodeJob] = [:] {
+      didSet {
+        syncWorkingSessionIDs()
+        syncObservedBusyTopIDs()
+      }
+    }
+    /// Cached union of `activeSessionIDs` and `runningJobs` owners so
+    /// per-action notice and badge snapshots compare by buffer identity in O(1)
+    /// when nothing changed.
+    @ObservationStateIgnored private(set) var workingSessionIDs: Set<String> = []
     /// Known `childID → parentID` links. A parent never changes, so links
     /// are merged in from snapshots, `session.created` and the families this
     /// Home has read, never replaced.
@@ -51,20 +66,32 @@ struct HomeFeature {
       didSet { syncObservedBusyTopIDs() }
     }
     /// Top-most busy ancestors and busy listed sessions derived from
-    /// `activeSessionIDs` and `knownParents`. Observed by `busySessionIDs` so
+    /// `workingSessionIDs` and `knownParents`. Observed by `busySessionIDs` so
     /// unlisted subagent creation or start/stop under an already-busy root
     /// session never invalidates `HomeView` or the drawer `List`, while every
     /// listed row and root ancestor updates.
     private var observedBusyTopIDs: Set<String> = []
 
+    private mutating func syncWorkingSessionIDs() {
+      var next = activeSessionIDs
+      if !runningJobs.isEmpty {
+        for job in runningJobs.values where job.isWorkingBackground {
+          next.insert(job.ownerSessionID)
+        }
+      }
+      if workingSessionIDs != next {
+        workingSessionIDs = next
+      }
+    }
+
     mutating func syncObservedBusyTopIDs() {
       let next: Set<String>
-      if activeSessionIDs.isEmpty {
+      if workingSessionIDs.isEmpty {
         next = []
       } else {
         let parents = knownParents
         let listedIDs = Set(sessions.map(\.id))
-        next = SessionActivity.ancestors(of: activeSessionIDs, parents: parents)
+        next = SessionActivity.ancestors(of: workingSessionIDs, parents: parents)
           .filter { parents[$0] == nil || listedIDs.contains($0) }
       }
       if observedBusyTopIDs != next {
@@ -76,8 +103,8 @@ struct HomeFeature {
     /// a busy root stays lit after a switch away (`recordActiveAncestry`).
     mutating func syncBusyAncestryFromFamily(deletedSessionID: String? = nil) {
       let removed = deletedSessionID.map { activeSessionParents.removeValue(forKey: $0) != nil } ?? false
-      let recorded = recordActiveAncestry(of: activeSessionIDs)
-      if removed || recorded || (deletedSessionID != nil && !activeSessionIDs.isEmpty) {
+      let recorded = recordActiveAncestry(of: workingSessionIDs)
+      if removed || recorded || (deletedSessionID != nil && !workingSessionIDs.isEmpty) {
         syncObservedBusyTopIDs()
       }
     }
@@ -122,12 +149,14 @@ struct HomeFeature {
       }
     }
 
-    /// Like the TUI and the desktop app, a root is busy while it or anything
-    /// in its family runs: each subagent runs its own session. Shells don't count.
+    /// Like the desktop app, a root is busy while it or anything in its
+    /// family runs an execution, a background Code Mode script, or a
+    /// non-persistent background shell. Persistent shells, image/video jobs,
+    /// and user-started shell events do not count.
     var busySessionIDs: Set<String> {
       _ = observedBusyTopIDs
-      guard !activeSessionIDs.isEmpty else { return [] }
-      return parentSources.busy(activeSessionIDs)
+      guard !workingSessionIDs.isEmpty else { return [] }
+      return parentSources.busy(workingSessionIDs)
     }
 
     /// Every parent link Home knows, including the open and remembered
@@ -182,11 +211,16 @@ struct HomeFeature {
       return sessions.contains { $0.id == id }
     }
 
-    /// Running sessions whose known parent chain does not yet reach a listed root.
+    /// Working sessions whose known parent chain does not yet reach a listed root.
     var unattributedActiveSessionIDs: Set<String> {
-      guard !activeSessionIDs.isEmpty else { return [] }
+      guard !workingSessionIDs.isEmpty else { return [] }
       let parents = knownParents
-      return activeSessionIDs.filter { !isAttributed($0, parents: parents) }
+      let hidden = recentlyDeletedIDs
+      return workingSessionIDs.filter { id in
+        guard !isAttributed(id, parents: parents) else { return false }
+        guard !hidden.isEmpty else { return true }
+        return !hidden.contains(id) && SessionActivity.ancestors(of: [id], parents: parents).isDisjoint(with: hidden)
+      }
     }
     typealias ConnectionStatus = HomeConnectionFeature.State.ConnectionStatus
     /// Writes through to `connection` only on a change: any write into it
@@ -281,6 +315,19 @@ struct HomeFeature {
     /// a burst that cancels one request can't drop them; a new stream clears
     /// them, since it may have missed events.
     @ObservationStateIgnored var runChangesDuringRefresh: [String: Bool] = [:]
+    /// Background job updates seen since the latest server-wide jobs read
+    /// started, re-applied over its response (`nil` means the job stopped
+    /// counting as working). Cleared when a new read starts or a new stream
+    /// connects.
+    @ObservationStateIgnored var jobChangesDuringRefresh: [String: OpenCodeJob?] = [:]
+    /// Sessions (and their known descendants) purged while a server-wide jobs
+    /// read is in flight, so a stale response cannot introduce an initially
+    /// unknown job for a deleted session.
+    @ObservationStateIgnored var deletedSessionsDuringJobsRefresh: Set<String> = []
+    @ObservationStateIgnored var jobsRefreshGate = JobsRefreshGate()
+    /// Idle watermarks whose Done notice was deferred because the session was
+    /// still Working (for example, a background job outlived the execution).
+    @ObservationStateIgnored var pendingDoneNoticeIdle: [String: Int64] = [:]
     @Shared(.pinnedSessionKeys) var pinnedSessionKeys: [String]
     @Shared(.lastViewedSessionIDs) var lastViewedSessionIDs: [String: String]
     @Shared(.openAtLaunchChoices) var openAtLaunchChoices: [String: OpenAtLaunch]
@@ -564,6 +611,7 @@ struct HomeFeature {
       activeSessionIDs = snapshot.activeSessionIDs
       activeSessionParents = snapshot.activeSessionParents ?? [:]
       sessionPages.older.next = snapshot.nextCursor
+      syncWorkingSessionIDs()
       syncObservedBusyTopIDs()
       restoreTranscriptCache()
       restoreInitialSession()
@@ -801,6 +849,8 @@ struct HomeFeature {
     case defaultDirectoryLoaded(String)
     case activeAncestryResolved([String: String])
     case attentionRefreshed(Set<String>)
+    /// `nil` means the read failed transiently and only deferred Done notices should flush.
+    case runningJobsRefreshed(serverID: String, [OpenCodeJob]?)
     case sessionDetail(PresentationAction<SessionFeature.Action>)
 #if !APP_STORE
     case onboardingPlayground(PresentationAction<OnboardingPlaygroundFeature.Action>)
@@ -870,7 +920,7 @@ struct HomeFeature {
   }
 
   nonisolated enum CancelID: Hashable {
-    case events, refresh, activeAncestry, attention, prefetch, selectedTranscript, deletionError, voiceCallCommands, dictationCommands
+    case events, refresh, activeAncestry, attention, runningJobs, prefetch, selectedTranscript, deletionError, voiceCallCommands, dictationCommands
     case snapshotRetry, lastKnownActivity
     case networkPath, connectionGrace
     case inAppNotice

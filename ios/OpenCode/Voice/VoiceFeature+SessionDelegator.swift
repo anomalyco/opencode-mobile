@@ -222,8 +222,8 @@ extension VoiceFeature {
     let outbox = promptOutbox
     let serverPersistenceID = server.persistenceID
     let targetDirectory = state.target.directory
-    let draftModel = state.isOnDraft ? state.pendingModel : nil
     let preferredVoiceModel = state.pendingModel
+    let viewedAgent = state.pendingAgent
     let lastContextBySession = state.sessionDelegator.lastContextBySession
     let deletedSessionIDs = state.sessionDelegator.deletedSessionIDs
 
@@ -237,9 +237,9 @@ extension VoiceFeature {
         choice: choice,
         viewing: viewing,
         draftDirectory: targetDirectory,
-        draftModel: draftModel,
         draftSessionID: draftSessionIDSnapshot,
         preferredVoiceModel: preferredVoiceModel,
+        viewedAgent: viewedAgent,
         cachedAutomaticSessionID: cachedAutomatic,
         provisionalAutomaticSessionID: provisionalAutomaticIDSnapshot,
         messageID: messageID,
@@ -410,7 +410,10 @@ extension VoiceFeature {
       effects.append(.send(.delegate(.sessionCreated(createdDraft))))
       effects.append(updateAttachedInstructions(state))
     }
-    if let model = admission.appliedDraftModel {
+    if let agent = admission.appliedAgent {
+      effects.append(.send(.delegate(.agentApplied(sessionID: admission.sessionID, agent))))
+    }
+    if let model = admission.appliedModel {
       effects.append(.send(.pendingModelApplied(sessionID: admission.sessionID, model)))
     }
     if let createdVoice = admission.createdAutomaticVoice, !alreadyReportedAutomatic {

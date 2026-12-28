@@ -349,6 +349,7 @@ struct TranscriptMessageRow: View {
   @Environment(\.displayScale) private var displayScale
 
   private var mayCollapseWhenEmpty: Bool {
+    if case .toolGroupMedia = entry { return true }
     guard case let .single(.assistantMarkdown(_, blocks, _)) = entry else { return false }
     let shown = blocks.filter { if case .pullRequest = $0.kind { false } else { true } }
     return MarkdownBlocksView.mayBeEmpty(shown)
@@ -801,23 +802,33 @@ private struct UserBubbleFoldView<Content: View, Control: View>: View {
     }
   }
 
+  @ViewBuilder
   private var clipped: some View {
-    // Laid out whole and cut, so the last lines fade out mid-sentence
-    // rather than ending on an ellipsis.
-    content
-      .fixedSize(horizontal: false, vertical: true)
-      .frame(height: fold.isExpanded ? nil : metrics.folded, alignment: .top)
-      .clipped()
-      .mask {
-        VStack(spacing: 0) {
-          Color.black
-          LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .top, endPoint: .bottom)
-            .frame(height: fold.isExpanded ? 0 : UserBubbleFold.fade)
+    if fold.isExpanded {
+      // Skip the fade mask once open so tall bubbles avoid a full-height
+      // offscreen mask pass.
+      content
+        .fixedSize(horizontal: false, vertical: true)
+        .transition(.identity)
+    } else {
+      // Laid out whole and cut, so the last lines fade out mid-sentence
+      // rather than ending on an ellipsis.
+      content
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(height: metrics.folded, alignment: .top)
+        .clipped()
+        .mask {
+          VStack(spacing: 0) {
+            Color.black
+            LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .top, endPoint: .bottom)
+              .frame(height: UserBubbleFold.fade)
+          }
         }
-      }
-      // Touches end at the cut too: the whole text, laid out beneath it,
-      // would otherwise take them over Show More.
-      .contentShape(.rect)
+        // Touches end at the cut too: the whole text, laid out beneath it,
+        // would otherwise take them over Show More.
+        .contentShape(.rect)
+        .transition(.identity)
+    }
   }
 }
 
