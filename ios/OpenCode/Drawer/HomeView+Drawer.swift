@@ -379,16 +379,27 @@ extension HomeView {
 
   private func selectSession(_ sessionID: String) {
     if let session = answersBeforeOpening(sessionID) {
+      let serverID = store.server.persistenceID
       DrawerKeyboardHold.cardWillChange()
       opening.answer(sessionID, as: arrival(of: session)) {
-        rows(of: session)
+        guard store.server.persistenceID == serverID else { return nil }
+        return rows(of: session)
       } current: {
         currentRows()
       } then: {
+        // Server switched before the frame arrived: keep the new server's screen.
+        guard store.server.persistenceID == serverID else {
+          opening.putBack()
+          endSearch()
+          closeSessionDrawer()
+          return
+        }
+        let wasAlreadyOpen = store.sessionDetail?.session?.id == sessionID
         chosenSessionID = sessionID
         store.send(.sessionTapped(sessionID))
-        // Gone meanwhile: the screen stays where it was.
-        if store.sessionDetail?.session?.id != sessionID { opening.putBack() }
+        // Gone meanwhile, or already opened while rows were held (so SwiftUI
+        // won't push another update): restore the current session's rows and send.
+        if store.sessionDetail?.session?.id != sessionID || wasAlreadyOpen { opening.putBack() }
         endSearch()
         closeSessionDrawer()
       }
@@ -445,14 +456,26 @@ extension HomeView {
     )
   }
 
+  /// Cancels a pending Quick Session Opening and keeps `isSessionDrawerPresented`
+  /// aligned with the drawer controller, which already began closing on the tap.
+  func cancelOpening() {
+    guard opening.isAnswering else { return }
+    opening.cancel()
+    closeSessionDrawer()
+  }
+
   /// Opens a session from a hardware keyboard shortcut (⌘1–⌘9, ⌥⌘↑/⌥⌘↓).
   /// Unlike `selectSession`, checks `topDetail?.session?.id` so pressing a
   /// root session’s shortcut while viewing a pushed subagent sends
   /// `.sessionTapped` and pops back to the root, while already viewing that
   /// session on top is a quiet no-op.
   func selectSessionFromShortcut(_ sessionID: String) {
+    let wasAnswering = opening.isAnswering
     opening.cancel()
-    guard store.topDetail?.session?.id != sessionID else { return }
+    guard store.topDetail?.session?.id != sessionID else {
+      if wasAnswering { closeSessionDrawer() }
+      return
+    }
     DrawerKeyboardHold.cardWillChange()
     if selectedSessionID != sessionID { chosenSessionID = sessionID }
     store.send(.sessionTapped(sessionID))

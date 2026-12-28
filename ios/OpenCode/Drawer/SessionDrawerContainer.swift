@@ -68,6 +68,7 @@ struct SessionDrawerContainer<Content: View, Drawer: View, Chrome: View, Behind:
     connect(to: controller)
     controller.sidebarShown = sidebarShown
     controller.loadViewIfNeeded()
+    opening?.view = controller.view
     controller.updateCatchUp(catchUp, animated: false)
     controller.pageStack.onPopped = onPagesPopped
     controller.pageStack.update(pages)
@@ -110,6 +111,7 @@ struct SessionDrawerContainer<Content: View, Drawer: View, Chrome: View, Behind:
     _ controller: SessionDrawerViewController<Content, Drawer, Chrome, Behind>,
     coordinator: ()
   ) {
+    controller.opening?.cancel()
     controller.notifyDrawerWillHide()
     controller.pageStack?.finishTransition()
     controller.keyboardHold.release()
@@ -135,6 +137,7 @@ struct SessionDrawerContainer<Content: View, Drawer: View, Chrome: View, Behind:
     controller.setScreenCovered(settingsCover?.covers ?? false)
     // Before the view loads there is no stack yet; `makeUIViewController` sets it then.
     controller.pageStack?.onPopped = onPagesPopped
+    controller.opening = opening
     opening?.view = controller.viewIfLoaded
     opening?.closeDrawer = { [weak controller] in controller?.closeOntoTappedSession() }
     catchUpProxy.dismiss = { [weak controller] in controller?.dismissCard($0) }
@@ -201,6 +204,7 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
 
   let contentHost: UIHostingController<Content>
   private var contentInputs: SessionContentInputs?
+  weak var opening: SessionOpening?
   let drawerHost: UIHostingController<Drawer>
   let chromeHost: UIHostingController<Chrome>
   private let previewHost: UIHostingController<Behind>
@@ -1044,6 +1048,8 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
     finishModeTransition()
     if view.window == nil {
       stack.cancelPendingAnimations()
+      // No frame commit will arrive to finish a pending tap once detached.
+      opening?.finish()
     }
   }
 

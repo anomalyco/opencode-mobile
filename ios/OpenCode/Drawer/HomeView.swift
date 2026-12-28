@@ -270,8 +270,13 @@ struct HomeView: View {
     }
     .onChange(of: selectedSessionID) { _, shown in
       if shown == chosenSessionID { chosenSessionID = nil }
+      cancelOpening()
+    }
+    .onChange(of: store.sessionDetail?.id) {
+      cancelOpening()
     }
     .onChange(of: store.server.persistenceID) {
+      cancelOpening()
       pinDrag.cancelDrag(immediate: true)
       endSearch()
     }

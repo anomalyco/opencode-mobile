@@ -1,3 +1,4 @@
+import ComposableArchitecture
 import SwiftUI
 
 /// A session tapped in the drawer, with Quick Session Opening (experimental): what the screen answers with before the
@@ -58,7 +59,7 @@ final class SessionOpening {
     link = .afterCommit(in: view) { [weak self, weak view] in
       guard let self, self.turn == turn else { return }
       guard shows, let transcript, let rows = rows() else { return finish() }
-      transcript.onShowRows?(rows.configuration(using: .init()))
+      transcript.onShowRows?(rows.configuration(using: .init()), nil)
       guard let view, view.window != nil else { return finish() }
       link = .afterCommit(in: view) { [weak self] in
         guard self?.turn == turn else { return }
@@ -87,7 +88,10 @@ final class SessionOpening {
   func putBack() {
     arriving = nil
     transcript?.holdsRows = false
-    if let rows = current?() { transcript?.onShowRows?(rows.configuration(using: .init())) }
+    if let rows = current?() {
+      let store = rows.store
+      transcript?.onShowRows?(rows.configuration(using: .init()), { store.send($0) })
+    }
     transcript?.onHideRows?(false)
   }
 

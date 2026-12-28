@@ -585,8 +585,12 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
     installLinkPreviewArrivals()
     scrollEdgeBridge.onToggleSampleDisclosure = { [weak self] in self?.toggleSampleDisclosure() }
     scrollEdgeBridge.onScrollUpForJump = { [weak self] in self?.scrollUpForJump() }
-    scrollEdgeBridge.onHideRows = { [weak self] hidden in self?.view.alpha = hidden ? 0 : 1 }
-    scrollEdgeBridge.onShowRows = { [weak self] in self?.showRows($0) }
+    scrollEdgeBridge.onHideRows = { [weak self] hidden in
+      guard let self else { return }
+      view.alpha = hidden ? 0 : 1
+      if !hidden, !scrollEdgeBridge.holdsRows { dropHeldActions() }
+    }
+    scrollEdgeBridge.onShowRows = { [weak self] in self?.showRows($0, send: $1) }
     scrollEdgeBridge.onBorrowedDrag = { [weak self] event in self?.handleBorrowedDrag(event) }
 #if DEBUG
     TranscriptAgentMessageReveal.installLabBridge()

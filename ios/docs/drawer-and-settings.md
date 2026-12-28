@@ -774,8 +774,8 @@ another root session under a phone's open drawer is answered in steps (`SessionO
 - **Then `sessionTapped`**, as without it. What the rows reported ahead of it
   (`TranscriptListViewController.HeldActions`) goes to the session once its screen hands the rows
   over, never to the old one. A second tap drops the first one's steps (on the same session it
-  does nothing), New Session, Catch Up or a shortcut takes them back (`SessionOpening.cancel`),
-  and leaving the app finishes them at once.
+  does nothing), New Session, Catch Up, a shortcut, a server switch or another navigation takes
+  them back (`SessionOpening.cancel`), and leaving the app or its window finishes them at once.
 
 Only the drawer moves early, and the rest comes together, while the old session has words, a
 request, an error or a call of its own on screen. Rows wait for the session when either

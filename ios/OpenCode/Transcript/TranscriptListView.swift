@@ -70,8 +70,9 @@ final class SessionScrollEdgeBridge {
   @ObservationIgnored var onHideRows: ((Bool) -> Void)?
   /// The rows belong to a session just tapped (`SessionOpening`): the screen still on the old one hands none over.
   @ObservationIgnored var holdsRows = false
-  /// Shows another session's rows ahead of the screen that will hand them over again.
-  @ObservationIgnored var onShowRows: ((TranscriptListViewController.Configuration) -> Void)?
+  /// Shows another session's rows ahead of the screen that will hand them over again, or restores the current
+  /// session's rows with its own `send` closure.
+  @ObservationIgnored var onShowRows: ((TranscriptListViewController.Configuration, ((SessionFeature.Action) -> Void)?) -> Void)?
   /// A vertical drag on a control floating over the transcript, which the
   /// transcript scrolls with (`passesDragsToTranscript`).
   @ObservationIgnored var onBorrowedDrag: ((TranscriptListViewController.BorrowedDragEvent) -> Void)?

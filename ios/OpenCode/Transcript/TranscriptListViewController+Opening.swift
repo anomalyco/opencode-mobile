@@ -5,28 +5,39 @@ import UIKit
 extension TranscriptListViewController {
   /// What rows shown ahead of their session report: the store still has the old one.
   struct HeldActions {
-    let identity: TranscriptIdentity
+    let identity: TranscriptIdentity?
     var actions: [SessionFeature.Action] = []
     /// Where the screen sends its own.
     let send: (SessionFeature.Action) -> Void
   }
 
   /// Another session's rows ahead of the screen that will hand them over (`SessionScrollEdgeBridge.holdsRows`), or the
-  /// ones the screen has again.
-  func showRows(_ next: Configuration) {
-    let screenSend = heldActions?.send ?? send
-    if scrollEdgeBridge.holdsRows, let identity = next.transcriptIdentity {
-      if heldActions?.identity != identity { heldActions = HeldActions(identity: identity, send: screenSend) }
+  /// ones the screen has again (with its own `send` when the store moved before SwiftUI updated this view).
+  func showRows(_ next: Configuration, send currentSend: ((SessionFeature.Action) -> Void)? = nil) {
+    let screenSend = currentSend ?? heldActions?.send ?? send
+    if scrollEdgeBridge.holdsRows {
+      if heldActions == nil || heldActions?.identity != next.transcriptIdentity {
+        heldActions = HeldActions(identity: next.transcriptIdentity, send: screenSend)
+      }
       send = { [weak self] in self?.heldActions?.actions.append($0) }
     } else {
-      heldActions = nil
       send = screenSend
     }
     update(
       configuration: next, composerHeight: targetComposerHeight, top: top, reduceMotion: reduceMotion,
       layoutTuning: layoutTuning, jumpRequest: lastJumpRequest
     )
+    if !scrollEdgeBridge.holdsRows {
+      if currentSend != nil { releaseHeldActions() } else { heldActions = nil }
+    }
     view.alpha = 1
+  }
+
+  /// Drops buffered early-row actions and restores the screen's own `send` closure.
+  func dropHeldActions() {
+    guard let held = heldActions else { return }
+    heldActions = nil
+    send = held.send
   }
 
   /// The screen has handed its rows over: what they reported ahead of it goes to their session, or nowhere when another
@@ -34,11 +45,12 @@ extension TranscriptListViewController {
   func releaseHeldActions() {
     guard let held = heldActions else { return }
     heldActions = nil
-    guard held.identity == configuration.transcriptIdentity, !held.actions.isEmpty else { return }
+    guard let identity = held.identity, identity == configuration.transcriptIdentity, !held.actions.isEmpty else { return }
     let generation = sessionChangeGeneration
+    let target = send
     DispatchQueue.main.async { [weak self] in
-      guard let self, sessionChangeGeneration == generation else { return }
-      held.actions.forEach(send)
+      guard let self, sessionChangeGeneration == generation, heldActions == nil, !scrollEdgeBridge.holdsRows else { return }
+      held.actions.forEach(target)
     }
   }
 

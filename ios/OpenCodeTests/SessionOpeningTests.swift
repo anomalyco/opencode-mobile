@@ -179,7 +179,7 @@ struct SessionOpeningTests {
     }
     bridge.holdsRows = true
     bridge.onHideRows?(true)
-    bridge.onShowRows?(rows("new"))
+    bridge.onShowRows?(rows("new"), nil)
     #expect(controller.view.alpha == 1)
     for _ in 0..<100 where controller.heldActions?.actions.isEmpty != false { try await Task.sleep(for: .milliseconds(20)) }
     #expect(controller.heldActions?.actions.contains { $0.is(\.firstContentFrameRendered) } == true)
@@ -200,7 +200,7 @@ struct SessionOpeningTests {
     defer { window.isHidden = true }
     let bridge = controller.scrollEdgeBridge
     bridge.onHideRows?(true)
-    bridge.onShowRows?(next)
+    bridge.onShowRows?(next, nil)
     #expect(controller.view.alpha == 1)
     bridge.onHideRows?(true)
     controller.update(configuration: next, composerHeight: 80, top: .init(), reduceMotion: true, jumpRequest: 0)
@@ -249,6 +249,105 @@ struct SessionOpeningTests {
     #expect(opening.arriving == nil && !bridge.holdsRows && !opening.isAnswering)
     opening.finish()
     #expect(opened == ["b"])
+  }
+
+  @Test func rowsWithoutIdentityStillDoNotReportToTheOldSession() async throws {
+    let (controller, configuration, _, window) = try makeTranscriptListHarness(id: "old", count: 4)
+    defer { window.isHidden = true }
+    var old: [SessionFeature.Action] = [], new: [SessionFeature.Action] = []
+    controller.send = { old.append($0) }
+    let bridge = controller.scrollEdgeBridge
+    var next = configuration
+    next.sessionID = "new"
+    next.transcriptIdentity = nil
+    next.entries = TranscriptEntry.build(from: items("n", 2))
+    bridge.holdsRows = true
+    bridge.onShowRows?(next, nil)
+    controller.send(.showEarlierTapped)
+    try await Task.sleep(for: .milliseconds(50))
+    #expect(old.isEmpty)
+    #expect(controller.heldActions != nil)
+    bridge.holdsRows = false
+    controller.send = { new.append($0) }
+    controller.releaseHeldActions()
+    try await Task.sleep(for: .milliseconds(50))
+    #expect(controller.heldActions == nil)
+    #expect(old.isEmpty)
+    #expect(!new.contains { $0.is(\.showEarlierTapped) })
+  }
+
+  @Test func puttingBackUsesCurrentSendAndReleasesMatchingActions() async throws {
+    let (controller, configuration, _, window) = try makeTranscriptListHarness(id: "old", count: 4)
+    defer { window.isHidden = true }
+    var old: [SessionFeature.Action] = [], current: [SessionFeature.Action] = []
+    controller.send = { old.append($0) }
+    let bridge = controller.scrollEdgeBridge
+    var next = configuration
+    next.sessionID = "new"
+    next.transcriptIdentity = .init(serverID: "s", visit: 0, sessionID: "new")
+    next.entries = TranscriptEntry.build(from: items("n", 2))
+    bridge.holdsRows = true
+    bridge.onShowRows?(next, nil)
+    controller.send(.showEarlierTapped)
+    try await Task.sleep(for: .milliseconds(50))
+    #expect(old.isEmpty)
+    // Restoring the same session (e.g. opened externally while rows were held)
+    // routes its buffered actions to the current store, not the old one.
+    bridge.holdsRows = false
+    bridge.onShowRows?(next, { current.append($0) })
+    #expect(controller.heldActions == nil)
+    try await Task.sleep(for: .milliseconds(50))
+    #expect(old.isEmpty)
+    #expect(current.contains { $0.is(\.showEarlierTapped) })
+  }
+
+  @Test func puttingBackADifferentSessionDropsHeldActionsAndSwitchesSend() async throws {
+    let (controller, configuration, _, window) = try makeTranscriptListHarness(id: "old", count: 4)
+    defer { window.isHidden = true }
+    var old: [SessionFeature.Action] = [], other: [SessionFeature.Action] = []
+    controller.send = { old.append($0) }
+    let bridge = controller.scrollEdgeBridge
+    var ahead = configuration
+    ahead.sessionID = "new"
+    ahead.transcriptIdentity = .init(serverID: "s", visit: 0, sessionID: "new")
+    ahead.entries = TranscriptEntry.build(from: items("n", 2))
+    bridge.holdsRows = true
+    bridge.onShowRows?(ahead, nil)
+    controller.send(.showEarlierTapped)
+    var restored = configuration
+    restored.sessionID = "other"
+    restored.transcriptIdentity = .init(serverID: "s", visit: 0, sessionID: "other")
+    restored.entries = TranscriptEntry.build(from: items("o", 2))
+    bridge.holdsRows = false
+    bridge.onShowRows?(restored, { other.append($0) })
+    #expect(controller.heldActions == nil)
+    controller.send(.transcriptBrowsingChanged(true))
+    try await Task.sleep(for: .milliseconds(50))
+    #expect(old.isEmpty)
+    #expect(!other.contains { $0.is(\.showEarlierTapped) })
+    #expect(other.contains { $0.is(\.transcriptBrowsingChanged) })
+  }
+
+  @Test func puttingBackWithoutCurrentRowsRestoresSend() throws {
+    let (controller, configuration, _, window) = try makeTranscriptListHarness(id: "old", count: 4)
+    defer { window.isHidden = true }
+    var old: [SessionFeature.Action] = []
+    controller.send = { old.append($0) }
+    let bridge = controller.scrollEdgeBridge
+    var ahead = configuration
+    ahead.sessionID = "new"
+    ahead.transcriptIdentity = .init(serverID: "s", visit: 0, sessionID: "new")
+    ahead.entries = TranscriptEntry.build(from: items("n", 2))
+    let opening = SessionOpening()
+    opening.transcript = bridge
+    bridge.holdsRows = true
+    bridge.onHideRows?(true)
+    bridge.onShowRows?(ahead, nil)
+    #expect(controller.heldActions != nil)
+    opening.putBack()
+    #expect(controller.heldActions == nil && controller.view.alpha == 1 && !bridge.holdsRows)
+    controller.send(.showEarlierTapped)
+    #expect(old.contains { $0.is(\.showEarlierTapped) })
   }
 
   @Test func withoutAScreenItOpensAtOnce() {
