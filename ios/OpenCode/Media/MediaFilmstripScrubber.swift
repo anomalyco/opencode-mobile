@@ -1,13 +1,15 @@
+import Dependencies
 import SwiftUI
 import UIKit
 
-/// Visual metrics and pure geometry/scrubbing math for the fullscreen bottom
-/// thumbnail filmstrip scrubber (`ExperimentalFeature.mediaCarousel`).
+/// Visual metrics and pure geometry/scrubbing math for the full-screen
+/// viewer's thumbnail filmstrip.
 nonisolated enum MediaFilmstripMath {
   static let inactiveWidth: CGFloat = 28
   static let inactiveHeight: CGFloat = 40
   static let inactiveCornerRadius: CGFloat = 5
-  static let inactiveOpacity: Double = 0.55
+  /// Black over the thumbnails either side: they stay solid over any photo.
+  static let inactiveDim: Double = 0.35
   static let inactiveSpacing: CGFloat = 3
 
   static let activeWidth: CGFloat = 42
@@ -68,6 +70,33 @@ nonisolated enum MediaFilmstripMath {
     let targetIndex = min(max(rounded, 0), lastIndex)
     let residual = (CGFloat(targetIndex) - rawContinuous) * step
     return (targetIndex, residual)
+  }
+
+  /// How far a throw travels for each point a second of its speed, slowing as
+  /// a scroll view does (`UIScrollView.DecelerationRate.normal`).
+  static let flingReach: CGFloat = 0.499
+  /// Slower than this, letting go just lets go.
+  static let minimumFlingVelocity: CGFloat = 120
+
+  /// The page a strip let go at `velocityX` comes to rest on, or nil when it
+  /// stays where it is: too slow, or already at the end it's thrown toward.
+  static func flingIndex(
+    startIndex: Int,
+    translationX: CGFloat,
+    velocityX: CGFloat,
+    count: Int,
+    step: CGFloat = scrubStep
+  ) -> Int? {
+    guard count > 1, step > 0, translationX.isFinite, velocityX.isFinite, abs(velocityX) >= minimumFlingVelocity else { return nil }
+    let position = CGFloat(min(max(startIndex, 0), count - 1)) - translationX / step
+    let landing = min(max((position - velocityX * flingReach / step).rounded(), 0), CGFloat(count - 1))
+    guard velocityX < 0 ? landing > position : landing < position else { return nil }
+    return Int(landing)
+  }
+
+  /// The drag that would put `index` in the middle.
+  static func translation(to index: Int, from startIndex: Int, step: CGFloat = scrubStep) -> CGFloat {
+    CGFloat(startIndex - index) * step
   }
 
   /// Maps a tap's horizontal offset from the viewport center to the thumbnail
@@ -179,15 +208,39 @@ nonisolated struct MediaFilmstripScrubTracker: Equatable, Sendable {
   }
 }
 
+/// A strip coasting to a page: it leaves the finger at the finger's speed and
+/// slows all the way there.
+nonisolated struct MediaFilmstripFling: Equatable, Sendable {
+  let start: CGFloat
+  let target: CGFloat
+  let velocity: CGFloat
+
+  private var timeConstant: CGFloat { max((target - start) / velocity, 0.01) }
+
+  /// The drag it amounts to `elapsed` seconds after it was let go.
+  func translation(at elapsed: CGFloat) -> CGFloat {
+    target - (target - start) * exp(-elapsed / timeConstant)
+  }
+
+  /// Within half a page: the rest is one settling move.
+  func hasArrived(at elapsed: CGFloat, step: CGFloat = MediaFilmstripMath.scrubStep) -> Bool {
+    abs(target - translation(at: elapsed)) < step / 2
+  }
+}
+
 /// Centered interactive bottom thumbnail filmstrip scrubber for `FullscreenViewer`.
 // tap-target: ok continuous 54 pt-tall horizontal scrub bar (Apple Photos-style); 28–42 pt thumbnails are scrub stops, not isolated buttons
 struct MediaFilmstripScrubber: View {
   let pages: [TranscriptImagePreview.Page]
-  let selectedID: String
+  let selectedIndex: Int
   var server: OpenCodeServer? = nil
   let onScrubBegan: () -> Void
   let onScrubSelect: (String) -> Void
+  /// Let go and, if it was thrown, come to rest.
+  let onScrubEnded: () -> Void
   let onTapSelect: (String) -> Void
+  /// An idle tile's file read returned nothing: verify and prune if missing.
+  var onTileUnavailable: (String) -> Void = { _ in }
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.colorScheme) private var colorScheme
@@ -197,10 +250,6 @@ struct MediaFilmstripScrubber: View {
   private struct VisiblePage {
     let index: Int
     let page: TranscriptImagePreview.Page
-  }
-
-  private var selectedIndex: Int {
-    pages.firstIndex(where: { $0.id == selectedID }) ?? 0
   }
 
   var body: some View {
@@ -239,20 +288,22 @@ struct MediaFilmstripScrubber: View {
             width: width,
             height: height,
             cornerRadius: radius,
-            colorScheme: colorScheme
+            colorScheme: colorScheme,
+            onUnavailable: { onTileUnavailable(entry.page.id) }
           )
-          .opacity(isSelected ? 1 : MediaFilmstripMath.inactiveOpacity)
+          .transition(.identity)
           .shadow(color: isSelected ? Color.black.opacity(0.35) : .clear, radius: 4, x: 0, y: 1)
           .position(x: centerX + offset + residualOffset, y: centerY)
           .zIndex(isSelected ? 1 : 0)
         }
       }
       .animation(Motion.layout.animation(reduceMotion: reduceMotion), value: activeIndex)
-      .animation(isScrubbing ? nil : Motion.layout.animation(reduceMotion: reduceMotion), value: residualOffset)
+      .animation(isScrubbing ? nil : Motion.release.animation(reduceMotion: reduceMotion), value: residualOffset)
       .overlay {
         MediaFilmstripTouchOverlay(
           isInteractive: pageCount >= 2,
           hitBounds: hitBounds,
+          reducesMotion: reduceMotion,
           onBegin: {
             tracker.begin(at: selectedIndex, count: pages.count)
             residualOffset = 0
@@ -265,11 +316,17 @@ struct MediaFilmstripScrubber: View {
               onScrubSelect(pages[update.index].id)
             }
           },
+          onFling: { translationX, velocityX in
+            MediaFilmstripMath.flingIndex(
+              startIndex: tracker.startIndex, translationX: translationX, velocityX: velocityX, count: pages.count
+            ).map { MediaFilmstripMath.translation(to: $0, from: tracker.startIndex) }
+          },
           onEnd: {
             tracker.end()
-            withAnimation(Motion.layout.animation(reduceMotion: reduceMotion)) {
+            withAnimation(Motion.release.animation(reduceMotion: reduceMotion)) {
               residualOffset = 0
             }
+            onScrubEnded()
           },
           onTap: { offsetFromCenter in
             guard let tappedIndex = MediaFilmstripMath.indexAt(
@@ -290,6 +347,8 @@ struct MediaFilmstripScrubber: View {
       }
     }
     .onDisappear {
+      // Gone with the controls mid-drag: the page it was on still loads.
+      if tracker.isActive { onScrubEnded() }
       tracker.end()
       residualOffset = 0
     }
@@ -333,49 +392,55 @@ struct MediaFilmstripScrubber: View {
   }
 }
 
-/// Memory-only thumbnail lookup for filmstrip pages (never touches disk on the main thread).
-/// Prefers compact thumbnails over full-resolution images to avoid sampling multi-megapixel
-/// textures inside 28–42 pt filmstrip cells.
-private enum MediaFilmstripThumbnailLookup {
+/// Pictures already in memory for a page: its filmstrip thumbnail, what it
+/// shows until its original is read, and what flies in and out of it. Never
+/// reads a file or decodes one, so a view body can ask.
+enum MediaPageThumbnail {
+  /// Compact ones first, rather than sampling a full-resolution image inside a
+  /// 28–42 pt cell.
   static func cached(for page: TranscriptImagePreview.Page, server: OpenCodeServer?) -> UIImage? {
-    if let small = MediaReferenceResolver.cachedThumbnail(
-      id: page.id,
-      mediaHash: page.mediaHash,
-      maxLongEdge: MediaFilmstripMath.thumbnailMaxLongEdge
-    ) {
-      return small
-    }
-    if let mosaic = MediaReferenceResolver.cachedThumbnail(
-      id: page.id,
-      mediaHash: page.mediaHash,
-      maxLongEdge: ImageDownsampling.mosaicThumbnailLongEdge
-    ) {
-      return mosaic
-    }
-    if let carousel = MediaReferenceResolver.cachedThumbnail(
-      id: page.id,
-      mediaHash: page.mediaHash,
-      maxLongEdge: MediaCarouselLayout.cardThumbnailLongEdge
-    ) {
-      return carousel
-    }
-    if let standard = MediaReferenceResolver.cachedThumbnail(
-      id: page.id,
-      mediaHash: page.mediaHash,
-      maxLongEdge: ImageDownsampling.thumbnailLongEdge
-    ) {
-      return standard
-    }
-    if let file = page.file, let server {
-      if let cached = SessionMediaTileLoader.cached(file.reference, server: server, directory: file.directory)?.image {
-        return cached
-      }
-      if let target = file.target,
-         let preview = AgentImagePreviews.shared.image(.init(server: server.persistenceID, path: target.absolutePath)) {
-        return preview
+    if page.isVideo { return page.image ?? poster(for: page, server: server, buckets: [SessionMediaTileLoader.tilePixels, VideoPosterLoader.cardBucket]) }
+    if page.mediaHash != nil || page.reloadBytes != nil {
+      for edge in [
+        MediaFilmstripMath.thumbnailMaxLongEdge, ImageDownsampling.mosaicThumbnailLongEdge,
+        MediaCarouselLayout.cardThumbnailLongEdge, ImageDownsampling.thumbnailLongEdge,
+      ] {
+        if let image = MediaReferenceResolver.cachedThumbnail(id: page.id, mediaHash: page.mediaHash, maxLongEdge: edge) { return image }
       }
     }
-    return nil
+    switch page.imageSource {
+    case .markdown:
+      @Dependency(\.openCodeClient) var client
+      if let image = client.cachedMarkdownImage(page.id) { return image }
+    case let .link(url):
+      @Dependency(\.imageLinkPreviewClient) var links
+      if let image = links.cached(url) { return image }
+    case .diagram, nil: break
+    }
+    guard let file = page.file, let server else { return nil }
+    if let tile = SessionMediaTileLoader.cached(file.reference, server: server, directory: file.directory)?.image { return tile }
+    return file.target.flatMap { AgentImagePreviews.shared.image(.init(server: server.persistenceID, path: $0.absolutePath)) }
+  }
+
+  /// A video's frame, the largest one at hand.
+  static func poster(
+    for page: TranscriptImagePreview.Page, server: OpenCodeServer?,
+    buckets: [Int] = [VideoPosterLoader.cardBucket, SessionMediaTileLoader.tilePixels]
+  ) -> UIImage? {
+    if let image = page.image { return image }
+    guard page.isVideo, let file = page.file, let server else { return nil }
+    for bucket in buckets {
+      if let image = VideoPosterLoader.cached(file.reference, server: server, directory: file.directory, bucket: bucket)?.image { return image }
+    }
+    return SessionMediaTileLoader.cached(file.reference, server: server, directory: file.directory)?.image
+  }
+
+  static func flightImage(for page: TranscriptImagePreview.Page, server: OpenCodeServer?) -> UIImage? {
+    switch page.kind {
+    case .video: page.image ?? poster(for: page, server: server)
+    case .image: page.image ?? cached(for: page, server: server)
+    default: nil
+    }
   }
 }
 
@@ -391,11 +456,13 @@ private struct MediaFilmstripThumbnailCell: View {
   let height: CGFloat
   let cornerRadius: CGFloat
   let colorScheme: ColorScheme
+  var onUnavailable: () -> Void = {}
 
   @State private var decodedThumbnail: UIImage?
+  @State private var hasDarkInk = false
 
   private var cachedCompactThumbnail: UIImage? {
-    decodedThumbnail ?? MediaFilmstripThumbnailLookup.cached(for: page, server: server)
+    decodedThumbnail ?? MediaPageThumbnail.cached(for: page, server: server)
   }
 
   private var resolvedImage: UIImage? {
@@ -407,10 +474,18 @@ private struct MediaFilmstripThumbnailCell: View {
     let placeholderFill = colorScheme == .dark ? Color.white.opacity(0.14) : Color.primary.opacity(0.12)
     let activeBorder = colorScheme == .dark ? Color.white : Color.primary
     let inactiveBorder = colorScheme == .dark ? Color.white.opacity(0.16) : Color.primary.opacity(0.14)
+    let shown = resolvedImage
 
     ZStack {
-      placeholderFill
-      if let image = resolvedImage {
+      // Solid under the tint, so the photo behind never shows through.
+      // Dark-ink transparent PNGs get the same light backing as inline cards.
+      if shown != nil, hasDarkInk {
+        colorScheme == .dark ? Color(white: 0.96) : Color(.systemBackground)
+      } else {
+        Color(white: colorScheme == .dark ? 0.12 : 0.9)
+        placeholderFill
+      }
+      if let image = shown {
         Image(uiImage: image)
           .resizable()
           .scaledToFill()
@@ -427,6 +502,16 @@ private struct MediaFilmstripThumbnailCell: View {
       }
     }
     .frame(width: width, height: height)
+    .overlay(alignment: .bottomLeading) {
+      if page.isVideo, resolvedImage != nil {
+        Image(systemName: "play.fill")
+          .font(.system(size: 7, weight: .bold))
+          .foregroundStyle(.white)
+          .shadow(color: .black.opacity(0.6), radius: 1.5)
+          .padding(3)
+      }
+    }
+    .overlay { Color.black.opacity(isSelected ? 0 : MediaFilmstripMath.inactiveDim) }
     .clipShape(shape)
     .overlay {
       shape.strokeBorder(
@@ -437,20 +522,28 @@ private struct MediaFilmstripThumbnailCell: View {
     .task(id: "\(page.id)|\(isScrubbing)|\(cachedCompactThumbnail != nil)") {
       // Never start network downloads or background decodes while scrubbing rapidly.
       guard cachedCompactThumbnail == nil, !isScrubbing else { return }
-      if let file = page.file, let server, page.image == nil, file.reference.kind == .image,
+      // The selected video is already being read by its player.
+      if let file = page.file, let server, page.image == nil, file.reference.kind == .image || page.isVideo && !isSelected,
          SessionMediaTileLoader.reads(file.reference, directory: file.directory) {
-        if let loaded = await SessionMediaTileLoader.load(file.reference, server: server, directory: file.directory)?.image,
-           !Task.isCancelled {
+        let preview = await SessionMediaTileLoader.load(file.reference, server: server, directory: file.directory)
+        guard !Task.isCancelled else { return }
+        if let loaded = preview?.image {
           decodedThumbnail = loaded
+        } else if preview == nil, !isSelected, !page.isUserSent, file.reference.movieBlob == nil {
+          onUnavailable()
         }
         return
       }
-      let bytes: Data? = if let original = page.original, !original.isEmpty {
+      var bytes: Data? = if let original = page.original, !original.isEmpty {
         original
       } else if let hash = page.mediaHash {
         MediaReferenceResolver.cachedData(hash)
       } else {
         nil
+      }
+      if bytes == nil, let hash = page.mediaHash, let server, !page.isUnavailable {
+        bytes = await SessionMediaTileLoader.loadBlobData(server: server, hash: hash)
+        guard !Task.isCancelled else { return }
       }
       guard let bytes, !bytes.isEmpty else { return }
       let thumbnail = await MediaReferenceResolver.decodeThumbnail(
@@ -462,6 +555,20 @@ private struct MediaFilmstripThumbnailCell: View {
       guard !Task.isCancelled, let thumbnail else { return }
       decodedThumbnail = thumbnail
     }
+    .task(id: shown.map(ObjectIdentifier.init)) {
+      guard let shown, !page.isVideo else {
+        if hasDarkInk { hasDarkInk = false }
+        return
+      }
+      let dark = await Self.checkDarkInk(shown)
+      guard !Task.isCancelled else { return }
+      if hasDarkInk != dark { hasDarkInk = dark }
+    }
+  }
+
+  @concurrent
+  private nonisolated static func checkDarkInk(_ image: UIImage) async -> Bool {
+    ImageDownsampling.hasDarkTransparentInk(image)
   }
 }
 
@@ -472,12 +579,15 @@ private struct MediaFilmstripThumbnailCell: View {
 /// - Excluded from `MediaViewerController.dismissPan` via `gestureRecognizer(_:shouldReceive:)`
 ///   in `MediaPresentation.swift`.
 /// - Owns horizontal pan (scrubbing) and tap (direct jump) recognizers on the
-///   overlay above `TabView`.
+///   overlay above the pages. A throw goes on as the drag it was, slowing to
+///   the page it lands on; the next touch stops it there and then.
 private struct MediaFilmstripTouchOverlay: UIViewRepresentable {
   let isInteractive: Bool
   let hitBounds: ClosedRange<CGFloat>?
+  let reducesMotion: Bool
   let onBegin: () -> Void
   let onChange: (CGFloat) -> Void
+  let onFling: (_ translationX: CGFloat, _ velocityX: CGFloat) -> CGFloat?
   let onEnd: () -> Void
   let onTap: (CGFloat) -> Void
 
@@ -494,6 +604,8 @@ private struct MediaFilmstripTouchOverlay: UIViewRepresentable {
   private func apply(to view: MediaFilmstripTouchView) {
     view.onBegin = onBegin
     view.onChange = onChange
+    view.onFling = onFling
+    view.reducesMotion = reducesMotion
     view.onEnd = onEnd
     view.onTap = onTap
     view.hitBounds = hitBounds
@@ -504,9 +616,12 @@ private struct MediaFilmstripTouchOverlay: UIViewRepresentable {
 final class MediaFilmstripTouchView: UIView, UIGestureRecognizerDelegate {
   var onBegin: () -> Void = {}
   var onChange: (CGFloat) -> Void = { _ in }
+  /// The drag a throw should end on, or nil to stop here.
+  var onFling: (_ translationX: CGFloat, _ velocityX: CGFloat) -> CGFloat? = { _, _ in nil }
   var onEnd: () -> Void = {}
   var onTap: (CGFloat) -> Void = { _ in }
   var hitBounds: ClosedRange<CGFloat>?
+  var reducesMotion = false
 
   var isInteractive = false {
     didSet {
@@ -515,7 +630,10 @@ final class MediaFilmstripTouchView: UIView, UIGestureRecognizerDelegate {
       panRecognizer.isEnabled = isInteractive
       tapRecognizer.isEnabled = isInteractive
       // Never call SwiftUI state-mutating callbacks synchronously inside updateUIView.
-      if !isInteractive { isTrackingPan = false }
+      if !isInteractive {
+        isTrackingPan = false
+        stopFling()
+      }
     }
   }
 
@@ -535,6 +653,11 @@ final class MediaFilmstripTouchView: UIView, UIGestureRecognizerDelegate {
   }()
 
   private var isTrackingPan = false
+  private var fling: MediaFilmstripFling?
+  private var flingElapsed: CGFloat = 0
+  private lazy var flingLink = MotionDisplayLink(surface: "media.filmstrip") { [weak self] tick in
+    self?.stepFling(tick.dt) ?? .stop
+  }
 
   override init(frame: CGRect) {
     super.init(frame: frame)
@@ -558,7 +681,46 @@ final class MediaFilmstripTouchView: UIView, UIGestureRecognizerDelegate {
   override func willMove(toWindow newWindow: UIWindow?) {
     super.willMove(toWindow: newWindow)
     // Detachment resets tracking locally; SwiftUI .onDisappear owns state reset.
-    if newWindow == nil { isTrackingPan = false }
+    if newWindow == nil {
+      isTrackingPan = false
+      stopFling()
+    }
+  }
+
+  override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+    super.touchesBegan(touches, with: event)
+    guard fling != nil else { return }
+    stopFling()
+    onEnd()
+  }
+
+  private func startFling(from translation: CGFloat, to target: CGFloat, velocity: CGFloat) {
+    guard !reducesMotion else {
+      onChange(target)
+      return onEnd()
+    }
+    fling = MediaFilmstripFling(start: translation, target: target, velocity: velocity)
+    flingElapsed = 0
+    flingLink.start()
+  }
+
+  private func stepFling(_ dt: CGFloat) -> MotionDisplayLink.Action {
+    guard let fling else { return .stop }
+    flingElapsed += dt
+    guard fling.hasArrived(at: flingElapsed) else {
+      onChange(fling.translation(at: flingElapsed))
+      return .continue
+    }
+    self.fling = nil
+    onChange(fling.translation(at: flingElapsed))
+    onEnd()
+    return .stop
+  }
+
+  private func stopFling() {
+    guard fling != nil else { return }
+    fling = nil
+    flingLink.stop()
   }
 
   override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
@@ -570,13 +732,23 @@ final class MediaFilmstripTouchView: UIView, UIGestureRecognizerDelegate {
   @objc private func handlePan(_ recognizer: UIPanGestureRecognizer) {
     switch recognizer.state {
     case .began:
+      stopFling()
       isTrackingPan = true
       onBegin()
       onChange(recognizer.translation(in: self).x)
     case .changed:
       guard isTrackingPan else { return }
       onChange(recognizer.translation(in: self).x)
-    case .ended, .cancelled, .failed:
+    case .ended:
+      guard isTrackingPan else { return }
+      isTrackingPan = false
+      let translation = recognizer.translation(in: self).x, velocity = recognizer.velocity(in: self).x
+      if let target = onFling(translation, velocity) {
+        startFling(from: translation, to: target, velocity: velocity)
+      } else {
+        onEnd()
+      }
+    case .cancelled, .failed:
       guard isTrackingPan else { return }
       isTrackingPan = false
       onEnd()

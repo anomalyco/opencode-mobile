@@ -6,7 +6,6 @@
 /// Separate from Developer Mode, which uploads diagnostics.
 nonisolated enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
   // Composer
-  case agentSelection = "agent-selection"
   case hideModels = "hide-models"
   case shareSheetDictation = "share-sheet-dictation"
   // Calls
@@ -25,9 +24,6 @@ nonisolated enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendab
 
   private var row: Row {
     switch self {
-    // Adds a chip to every composer: only for those who ask for it.
-    case .agentSelection:
-      Row("Agent Selection", .composer, "person.crop.circle", "Choose Build, Plan, or your own", joinsAll: false)
     case .hideModels: Row("Hide Unused Models", .composer, "eye.slash")
     case .shareSheetDictation:
       Row("Share Sheet Dictation", .composer, "mic", "Dictate in the share sheet")
@@ -47,7 +43,7 @@ nonisolated enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendab
     case .nativeMermaid:
       Row("Native Mermaid", .transcript, "point.3.connected.trianglepath.dotted", "Stream diagrams with Rune’s engine")
     case .mediaCarousel:
-      Row("Media Carousel", .transcript, "rectangle.stack", "Horizontal carousels and fullscreen filmstrip scrubber")
+      Row("Media Carousel", .transcript, "rectangle.stack", "Horizontal carousels in replies")
     }
   }
 
@@ -60,8 +56,8 @@ nonisolated enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendab
   /// A few words under the title, only when they add something to it.
   var summary: String? { row.summary }
   /// All Experiments switches it. False for experiments that ask for a
-  /// permission or share data, or add a control to every composer, which
-  /// stay a choice of their own, and for switches outside the pane.
+  /// permission or share data, which stay a choice of their own, and for
+  /// switches outside the pane.
   var joinsAll: Bool { row.joinsAll && group != nil }
 
   /// Whether this experiment is on in a view (`@Shared(.experimental(self))`

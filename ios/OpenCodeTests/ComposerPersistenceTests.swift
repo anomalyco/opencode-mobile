@@ -59,9 +59,8 @@ struct ComposerPersistenceTests {
       $0.composerPersistence = persistence
       $0.promptOutbox = outbox
       $0.undeliveredPrompts = undelivered
-      if resolvedState.session == nil {
-        $0.dictation.prepare = {}
-      }
+      $0.dictation.prepare = {}
+      $0.openCodeClient.primaryAgents = { _, _ in try? await Task.never(); return [] }
       $0.sessionNotifications.callbackURL = { _ in nil }
       $0.openCodeClient.holdBackgroundWorkReads()
       $0.openCodeClient.waitForIdle = OpenCodeClient.idleNotUnderTest
@@ -956,7 +955,7 @@ struct ComposerPersistenceTests {
       $0.requestFailureAwaitingReconnect = true
       $0.pendingWorkPollSeconds = nil
     }
-    await relaunchedStore.finish()
+    await relaunchedStore.skipInFlightEffects(strict: false)
 
     #expect(createdDirectories.value == [secondProject.directory], "Persisted directory wins over projects.first")
     #expect(sendPromptCalls.value == 0, "reconcileFirst checks serverHas even when created != nil and skips duplicate sendPrompt")
@@ -1054,7 +1053,7 @@ struct ComposerPersistenceTests {
       $0.requestFailureAwaitingReconnect = true
       $0.pendingWorkPollSeconds = nil
     }
-    await firstStore.finish()
+    await firstStore.skipInFlightEffects(strict: false)
     try frozenMidSendData.write(to: stateFileURL, options: .atomic)
 
     // Relaunch with a New Session draft state: it must adopt `createdSession` and send to `createdSession.id`

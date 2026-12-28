@@ -34,7 +34,7 @@ struct MediaDecodeTests {
   @Test
   func aFiveKThumbnailKeepsItsPointSizeDecodesOnceAndFitsTheCache() throws {
     let data = Self.png(width: 5120, height: 2880)
-    let cache = DecodedImageCache()
+    let cache = DecodedImageCache(byteLimit: 48 * 1024 * 1024)
     try withDependencies {
       $0.transcriptImageCache = cache
     } operation: {
@@ -56,10 +56,12 @@ struct MediaDecodeTests {
   }
 
   @Test
-  func aTallThumbnailKeepsItsShortEdgeForASquareCrop() throws {
-    let tall = try #require(ImageDownsampling.thumbnail(Self.png(width: 1000, height: 6000)))
-    #expect(Self.pixels(tall) == CGSize(width: 800, height: 4800))
-    #expect(tall.size == CGSize(width: 1000, height: 6000))
+  func aTallThumbnailKeepsItsShortEdgeUpToTheClamp() throws {
+    let tall = try #require(ImageDownsampling.thumbnail(Self.png(width: 1000, height: 2400)))
+    #expect(Self.pixels(tall).height == 1920 && abs(Self.pixels(tall).width - 800) <= 1, "sharp in a square crop")
+    let capture = try #require(ImageDownsampling.thumbnail(Self.png(width: 1000, height: 6000)))
+    #expect(Self.pixels(capture).height == CGFloat(ImageDownsampling.defaultClampLongEdge), "a whole page never decodes tall")
+    #expect(capture.size.height == 6000 && abs(capture.size.width - 1000) < 4, "same point size: layouts don't move")
     // Small images keep every pixel, at scale 1.
     let small = try #require(ImageDownsampling.thumbnail(Self.png(width: 400, height: 300)))
     #expect(Self.pixels(small) == CGSize(width: 400, height: 300))
@@ -448,55 +450,266 @@ struct MediaDecodeTests {
     #expect(MediaReferenceLoader.trim(tempDir, to: .max, keeping: "") <= 3 * 1024 / 4 * 3)
   }
 
-  // MARK: Markdown images outside the folder (SV-7)
+  // MARK: Markdown images
 
-  @Test
-  func aMarkdownImageOutsideTheFolderWaitsForATap() {
-    let directory = "/work/repo"
-    let outside = "/tmp/shots/a.png"
-    #expect(MarkdownImage.outsideFile(
-      source: outside, file: AgentFileReference.fromLink(outside), server: Self.server, directory: directory
-    )?.name == "a.png")
-    for inside in ["/work/repo/docs/a.png", "docs/a.png"] {
-      #expect(MarkdownImage.outsideFile(
-        source: inside, file: AgentFileReference.fromLink(inside), server: Self.server, directory: directory
-      ) == nil)
+  /// Answers a loader's reads by hand, by the last part of their path.
+  private final class Reads: @unchecked Sendable {
+    typealias Answer = Result<AgentImageResponse, any Error>
+    private let state = LockIsolated<(urls: [URL], tags: [String?], active: Int, most: Int)>(([], [], 0, 0))
+    private let answers = LockIsolated<[String: Answer]>([:])
+    var urls: [URL] { state.value.urls }
+    var tags: [String?] { state.value.tags }
+    var most: Int { state.value.most }
+
+    func answer(_ name: String, _ answer: Answer) { answers.withValue { $0[name] = answer } }
+
+    func fetch(_ request: URLRequest, _ validators: AgentImageValidators?, onSize: @Sendable (CGSize) -> Void) async throws -> AgentImageResponse {
+      let url = try #require(request.url)
+      state.withValue {
+        $0.urls.append(url)
+        $0.tags.append(validators?.entityTag)
+        $0.active += 1
+        $0.most = max($0.most, $0.active)
+      }
+      defer { state.withValue { $0.active -= 1 } }
+      while true {
+        try Task.checkCancellation()
+        if let answer = answers.value[url.lastPathComponent] {
+          if case let .success(.file(data, _)) = answer, let size = AgentImageHeader.size(of: data) { onSize(size) }
+          return try answer.get()
+        }
+        try await Task.sleep(for: .milliseconds(2))
+      }
     }
-    let remote = "https://example.com/a.png"
-    #expect(MarkdownImage.outsideFile(
-      source: remote, file: AgentFileReference.fromLink(remote), server: Self.server, directory: directory
-    ) == nil)
+  }
+
+  private func markdownLoader(
+    _ reads: Reads, cache: DecodedImageCache = DecodedImageCache(), disk: MediaThumbnailDiskCache = .disabled,
+    sizes: AgentImageSizeCache = .inMemory
+  ) -> MarkdownImageLoader {
+    MarkdownImageLoader(cache: cache, disk: disk, sizes: sizes, fetch: { request, validators, _, onSize in
+      try await reads.fetch(request, validators, onSize: onSize)
+    })
+  }
+
+  private func markdownImage(_ source: String) -> MarkdownImageSource {
+    MarkdownImageSource(source, server: Self.server, directory: "/work/repo")
   }
 
   @Test
-  func anOutsideMarkdownImageReadsNothingUntilTapped() async throws {
-    let reads = LockIsolated<[String]>([])
-    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 600))
-    window.isHidden = false
-    defer { window.isHidden = true }
-    try await withDependencies {
-      $0.openCodeClient.cachedMarkdownImage = { _ in nil }
-      $0.openCodeClient.markdownImage = { _, _, source, _ in
-        reads.withValue { $0.append(source) }
-        return nil
-      }
-    } operation: {
-      let stack = VStack {
-        ForEach(["/tmp/shots/a.png", "docs/b.png"], id: \.self) { source in
-          MarkdownImage(
-            source: source, alt: "", server: Self.server, directory: "/work/repo", onPreview: { _ in },
-            fallbackFile: AgentFileReference.fromLink(source)
-          )
-        }
-      }
-      let host = UIHostingController(rootView: stack)
-      host.view.frame = window.bounds
-      window.addSubview(host.view)
-      defer { host.view.removeFromSuperview() }
-      host.view.layoutIfNeeded()
-      for _ in 0..<200 where reads.value.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
-      try await Task.sleep(for: .milliseconds(100))
-      #expect(reads.value == ["docs/b.png"], "only the image in the session's folder loads by itself")
+  func aMarkdownImageTakesNoRoomUntilItsThereThenIsRememberedOnDisk() async throws {
+    let folder = FileManager.default.temporaryDirectory.appending(component: "markdown-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let disk = MediaThumbnailDiskCache(directory: folder), sizes = AgentImageSizeCache.inMemory
+    let reads = Reads(), loader = markdownLoader(reads, disk: disk, sizes: sizes), source = markdownImage("https://example.com/big.png")
+    let slot = loader.slot(for: source), token = UUID()
+    #expect(!slot.shown.isShown, "no guess before it answers")
+    var changes: [(from: CGSize?, to: CGSize?)] = []
+    loader.show(source, at: token, .init(isVisible: true, occurrence: "reply", willChange: { old, new in
+      #expect(slot.shown == old, "the row hears first")
+      changes.append((old.frame, new.frame))
+    }))
+    reads.answer("big.png", .success(.file(Self.png(width: 4000, height: 3000), .init())))
+    #expect(await eventually { slot.shown.phase == .loaded })
+    #expect(slot.shown.frame == CGSize(width: 4000, height: 3000))
+    #expect(changes.count == 1 && changes[0].from == nil && changes[0].to == CGSize(width: 4000, height: 3000), "it enters once")
+    #expect(try Self.pixels(#require(slot.shown.image)).width == CGFloat(ImageDownsampling.markdownThumbnailLongEdge))
+    #expect(await eventually { disk.retainedBytes > 0 })
+
+    // Another run: its place is held from the first frame, and its picture comes without the network.
+    let later = markdownLoader(reads, disk: disk, sizes: sizes), again = later.slot(for: source)
+    #expect(again.shown.frame == CGSize(width: 4000, height: 3000) && again.shown.image == nil)
+    later.show(source, at: token, .init(isVisible: true, occurrence: "reply"))
+    #expect(await eventually { again.shown.image != nil })
+    #expect(reads.urls.count == 1)
+  }
+
+  @Test
+  func aMarkdownImageThatsGoneOrNoPictureTakesNoRoomAndIsntFetchedAgain() async throws {
+    let reads = Reads(), loader = markdownLoader(reads)
+    let failures: [(String, Reads.Answer)] = [
+      ("gone.png", .failure(AgentImageDownload.Failure.notFound)), ("page.png", .failure(AgentImageDownload.Failure.notImage)),
+      ("empty.png", .failure(AgentImageDownload.Failure.empty)), ("cut.png", .success(.file(Data("nothing".utf8), .init()))),
+    ]
+    for (name, answer) in failures {
+      reads.answer(name, answer)
+      let source = markdownImage("https://example.com/\(name)"), slot = loader.slot(for: source), token = UUID()
+      loader.show(source, at: token, .init(isVisible: true, occurrence: "reply"))
+      #expect(await eventually { slot.shown.phase == .missing }, "\(name)")
+      #expect(!slot.shown.isShown)
+      loader.leave(token)
+      loader.show(source, at: token, .init(isVisible: true, occurrence: "reply"))
     }
+    try await Task.sleep(for: .milliseconds(30))
+    #expect(reads.urls.count == failures.count, "scrolling back asks nothing")
+    let pairing = markdownImage("https://user:secret@example.com/a.png")
+    #expect(pairing.origin == .unreadable)
+    // One with too many pixels to unpack is there: a card, never a decode.
+    reads.answer("bomb.png", .success(.file(try Self.oversizedPNG(), .init())))
+    let bomb = markdownImage("shots/bomb.png"), slot = loader.slot(for: bomb)
+    loader.show(bomb, at: UUID(), .init(isVisible: true, occurrence: "reply"))
+    #expect(await eventually { slot.shown.phase == .card(AgentFileReference(path: "shots/bomb.png")) })
+    #expect(slot.shown.frame == nil && slot.shown.image == nil)
+  }
+
+  /// 8,000 pixels square, in a few kilobytes: more than is safe to unpack.
+  private static func oversizedPNG() throws -> Data {
+    func word(_ value: UInt32) -> [UInt8] { withUnsafeBytes(of: value.bigEndian) { Array($0) } }
+    func chunk(_ name: String, _ body: [UInt8]) -> [UInt8] {
+      let bytes = Array(name.utf8) + body
+      let crc = bytes.reduce(UInt32.max) { crc, byte in
+        (0..<8).reduce(crc ^ UInt32(byte)) { crc, _ in crc & 1 == 1 ? crc >> 1 ^ 0xEDB8_8320 : crc >> 1 }
+      }
+      return word(UInt32(body.count)) + bytes + word(~crc)
+    }
+    let rows = 8_000 * (1_000 + 1)
+    let deflated = try (Data(count: rows) as NSData).compressed(using: .zlib) as Data
+    return Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]
+      + chunk("IHDR", word(8_000) + word(8_000) + [1, 0, 0, 0, 0])
+      + chunk("IDAT", [0x78, 0x9C] + deflated + word(UInt32(rows % 65_521) << 16 | 1)) + chunk("IEND", []))
+  }
+
+  @Test
+  func aMarkdownFileIsReadWhereItsPathSaysAndAskedAboutOncePerReply() async throws {
+    let reads = Reads(), loader = markdownLoader(reads), source = markdownImage("shots/final%20cut.png?v=2")
+    reads.answer("final cut.png", .success(.file(Self.png(width: 40, height: 30), .init(entityTag: "\"v1\""))))
+    let slot = loader.slot(for: source), first = UUID()
+    loader.show(source, at: first, .init(isVisible: true, occurrence: "reply-1"))
+    #expect(await eventually { slot.shown.phase == .loaded })
+    #expect(reads.urls.first?.path == "/api/fs/read/shots/final cut.png")
+    // The same reply again asks nothing; another one asks whether it changed.
+    loader.show(source, at: first, .init(isVisible: true, occurrence: "reply-1"))
+    try await Task.sleep(for: .milliseconds(30))
+    #expect(reads.tags == [nil])
+    reads.answer("final cut.png", .success(.notModified))
+    loader.show(source, at: UUID(), .init(isVisible: true, occurrence: "reply-2"))
+    #expect(await eventually { reads.tags.count == 2 })
+    #expect(reads.tags == [nil, "\"v1\""])
+    #expect(slot.shown.image != nil, "its picture stays up meanwhile")
+  }
+
+  @Test
+  func markdownImagesLoadThreeAtATimeAndStopOnceScrolledAway() async throws {
+    let reads = Reads(), loader = markdownLoader(reads)
+    let sources = (0..<8).map { markdownImage("https://example.com/\($0).png") }, tokens = sources.map { _ in UUID() }
+    for (source, token) in zip(sources, tokens) { loader.show(source, at: token, .init(isVisible: false, occurrence: "reply")) }
+    #expect(await eventually { reads.urls.count == 3 })
+    let seen = markdownImage("https://example.com/seen.png")
+    loader.show(seen, at: UUID(), .init(isVisible: true, occurrence: "reply"))
+    try await Task.sleep(for: .milliseconds(30))
+    #expect(reads.urls.count == 3)
+    for token in tokens { loader.leave(token) }
+    #expect(await eventually { reads.urls.count == 4 })
+    #expect(reads.urls.last?.lastPathComponent == "seen.png", "what's on screen goes next, and the rest are let go")
+    #expect(reads.most == 3)
+    #expect(await eventually { loader.activeReads == 1 })
+  }
+
+  @Test
+  func aDataImageGoesByItsDigestAndOpensAtMostAtTheViewersSize() async throws {
+    let data = Self.png(width: 5000, height: 4000), source = "data:image/png;base64," + data.base64EncodedString()
+    let key = OpenCodeClient.markdownImageCacheKey(server: Self.server, directory: "/work/repo", source: source)
+    #expect(key.utf8.count < 256 && key.contains("|digest:"))
+    #expect(key == OpenCodeClient.markdownImageCacheKey(server: Self.server, directory: "/work/repo", source: String(source.map { $0 })))
+    #expect(key != OpenCodeClient.markdownImageCacheKey(server: Self.server, directory: "/work/repo", source: source + "AAAA"))
+    let short = OpenCodeClient.markdownImageCacheKey(server: Self.server, directory: "/work/repo", source: "docs/a.png")
+    #expect(short.hasSuffix("|/work/repo|docs/a.png"))
+
+    let original = try #require(await OpenCodeClient.requestMarkdownImageOriginal(
+      Self.server, directory: "/work/repo", source: source, fallback: nil
+    ))
+    let pixels = Self.pixels(original.image)
+    #expect(pixels.width * pixels.height <= CGFloat(ImageDownsampling.viewerMaxPixels) && pixels.width > 3_800)
+    #expect(original.data == data, "saved as it came")
+  }
+
+  @Test
+  func aMarkdownImageOutsideTheFolderWaitsForATap() {
+    #expect(markdownImage("/tmp/shots/a.png").isOutside)
+    #expect(markdownImage("sandbox:/tmp/shots/a.png").file?.path == "/tmp/shots/a.png")
+    for source in ["/work/repo/docs/a.png", "docs/a.png", "https://example.com/a.png"] {
+      #expect(!markdownImage(source).isOutside, "\(source)")
+    }
+  }
+
+  @Test
+  func anOutsideMarkdownImageLoadsAutomaticallyAndDefersWhenConstrained() async throws {
+    let reads = Reads(), loader = markdownLoader(reads)
+    let outside = markdownImage("/tmp/shots/a.png"), slot = loader.slot(for: outside)
+    reads.answer("a.png", .failure(AgentImageDownload.Failure.constrained))
+    loader.show(outside, at: UUID(), .init(isVisible: true, occurrence: "reply"))
+    loader.show(markdownImage("docs/b.png"), at: UUID(), .init(isVisible: true, occurrence: "reply"))
+    let file = AgentFileReference(path: "/tmp/shots/a.png")
+    #expect(await eventually { slot.shown.phase == .outside(file, isLoading: false) })
+    #expect(Set(reads.urls.map(\.lastPathComponent)) == ["a.png", "b.png"], "outside image loads without a tap, anchored to /tmp")
+    let aURL = try #require(reads.urls.first { $0.lastPathComponent == "a.png" })
+    #expect(URLComponents(url: aURL, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "location[directory]" })?.value == "/tmp")
+    // Tapped while deferred, and it isn't there: it says so rather than vanish under the finger.
+    reads.answer("a.png", .failure(AgentImageDownload.Failure.notFound))
+    loader.allowOutside(outside)
+    #expect(slot.shown.phase == .outside(file, isLoading: true))
+    #expect(await eventually { slot.shown.phase == .notFound(file) })
+  }
+
+  // MARK: Blocks with nothing to show
+
+  @Test
+  func aHiddenBlockLeavesNoGap() {
+    let text = OpenCodeMarkdownBlock.Kind.paragraph(AttributedString("Text"))
+    let bullet = OpenCodeMarkdownBlock.Kind.listItem(marker: "•", level: 0, AttributedString("Item"))
+    let heading = OpenCodeMarkdownBlock.Kind.heading(level: 2, AttributedString("Title"))
+    let image = OpenCodeMarkdownBlock.Kind.image(alt: "", source: "a.png"), files = OpenCodeMarkdownBlock.Kind.files([])
+    let style = MarkdownStyle()
+    func height(_ kinds: [OpenCodeMarkdownBlock.Kind], _ heights: [CGFloat]) -> CGFloat {
+      MarkdownFlow(kinds: kinds, style: style).arrange(heights).height
+    }
+    for (before, after) in [(text, text), (bullet, bullet), (heading, text), (text, heading)] {
+      let bare = height([before, after], [20, 20])
+      #expect(height([before, image, after], [20, 0, 20]) == bare)
+      #expect(height([before, files, image, after], [20, 0, 0, 20]) == bare)
+      #expect(height([image, before, after], [0, 20, 20]) == bare, "nothing at the top of the reply")
+      #expect(height([before, image, after], [20, 100, 20]) == 140 + style.gap(after: before, before: image) + style.gap(after: image, before: after))
+    }
+    #expect(height([image, files], [0, 0]) == 0)
+    #expect(MarkdownFlow(kinds: [.divider, text], style: style).arrange([0.33, 20]).height > 20, "a hairline is still a block")
+    let blocks = [text, image, text].enumerated().map { OpenCodeMarkdownBlock(id: $0.offset, kind: $0.element) }
+    #expect(!MarkdownBlocksView.mayBeEmpty(blocks) && MarkdownBlocksView.mayBeEmpty([blocks[1]]))
+
+    // Coming in, it adds its height and the room the others make for it.
+    let media = MarkdownMediaHeights()
+    func laidOut(_ height: CGFloat) -> CGFloat? { media.laidOut(1, height: height, blocks: blocks, style: style, scope: "reply") }
+    #expect(laidOut(0) == nil, "the row was measured with it")
+    let grown = height([text, image, text], [20, 100, 20]) - height([text, text], [20, 20])
+    #expect(laidOut(100) == grown)
+    #expect(laidOut(140) == 40)
+    #expect(laidOut(0) == -grown - 40)
+  }
+
+  @Test
+  func filesShowOnlyOnceTheyreKnownToBeThere() {
+    let file = AgentFileReference(path: "demo.mp4")
+    let media = ResolvedMedia(reference: AgentFileReference(path: "out/demo.mp4"), kind: .video, isPlayable: true)
+    for state in [MediaState.found(media), .deferredOutside(media), .deferredConstrained(nil)] {
+      #expect(AgentFileCards.shows(state, isRemembered: false))
+    }
+    for state in [MediaState.pending, .transient(attempt: 1)] {
+      #expect(!AgentFileCards.shows(state, isRemembered: false))
+      #expect(AgentFileCards.shows(state, isRemembered: true), "its place is held")
+    }
+    for state in [MediaState.missing(generation: 0), .unready(tag: nil, generation: 0)] {
+      #expect(!AgentFileCards.shows(state, isRemembered: true))
+    }
+
+    // Videos named together share a stack; one the phone can't open keeps its card.
+    let pdf = AgentFileReference(path: "spec.pdf"), web = AgentFileReference(path: "take.webm"), broken = AgentFileReference(path: "old.mov")
+    var unplayable = media
+    unplayable.isPlayable = false
+    let segments = AgentFileCards.segments(
+      for: [file, AgentFileReference(path: "b.mp4"), pdf, web, broken], inlineAudioEnabled: true, inlineVideoEnabled: true,
+      resolved: ["demo.mp4": media, "old.mov": unplayable]
+    )
+    #expect(segments == [
+      .videos([.init(file: file, resolved: media), .init(file: AgentFileReference(path: "b.mp4"))]), .strip([pdf, web, broken]),
+    ])
   }
 }

@@ -231,7 +231,7 @@ struct ModelPickerTests {
     var runs: [String] = []
     restore.schedule(after: .milliseconds(30)) { runs.append("first") }
     restore.schedule(after: .milliseconds(30)) { runs.append("second") }
-    try await Task.sleep(for: .milliseconds(150))
+    for _ in 0..<500 where runs.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
     #expect(runs == ["second"])
     restore.schedule(after: .milliseconds(30)) { runs.append("third") }
     restore.cancel()

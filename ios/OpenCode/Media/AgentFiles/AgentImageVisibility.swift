@@ -10,11 +10,17 @@ protocol AgentImageViewport: AnyObject {
   var imageViewportVisibleRect: CGRect { get }
   /// Still opening: nothing counts as on screen yet; ask again shortly.
   var imageViewportIsSettling: Bool { get }
-  /// An image inside `view`'s row is about to change the row's height.
+  /// `view`, inside one of the rows, is about to change the row's height by
+  /// `delta` where it stands (0 when it can't tell how much).
+  func imageContentRevised(in view: UIView, delta: CGFloat)
   func imageContentRevised(in view: UIView)
 }
 
 extension AgentImageViewport {
+  // A viewport implements one of these two, whichever it needs.
+  func imageContentRevised(in view: UIView) { imageContentRevised(in: view, delta: 0) }
+  func imageContentRevised(in view: UIView, delta: CGFloat) { imageContentRevised(in: view) }
+
   /// Covered session roots stay mounted: hidden ancestors don't hold previews.
   var imageViewportIsVisible: Bool {
     let view = imageViewportView
@@ -40,6 +46,13 @@ final class AgentImageVisibility {
 
   private let viewports = NSHashTable<AnyObject>.weakObjects()
   private let markers = NSHashTable<AgentImageMarkerView>.weakObjects()
+  /// The markers showing each image: a result asks only its own.
+  private var markersByKey: [AgentImagePreviews.Key: NSHashTable<AgentImageMarkerView>] = [:]
+  /// Inline media that only needs to know where it is (`MediaVisibilityMarker`).
+  private let mediaMarkers = NSHashTable<MediaVisibilityMarkerView>.weakObjects()
+  private var reportScheduled = false
+  /// Bumped when a viewport comes or goes: markers look for theirs again.
+  private var viewportGeneration = 0
   private var scheduled = false
   private var settleScheduled = false
   private let previews: AgentImagePreviews
@@ -51,12 +64,14 @@ final class AgentImageVisibility {
 
   func register(_ viewport: AgentImageViewport) {
     viewports.add(viewport)
+    viewportGeneration += 1
     setNeedsUpdate()
   }
 
   /// The viewport left: its markers go off screen and its opening hold ends.
   func unregister(_ viewport: AgentImageViewport) {
     viewports.remove(viewport)
+    viewportGeneration += 1
     previews.holdEntrances(viewport, false)
     update()
   }
@@ -74,6 +89,32 @@ final class AgentImageVisibility {
     setNeedsUpdate()
   }
 
+  fileprivate func add(_ marker: MediaVisibilityMarkerView) {
+    mediaMarkers.add(marker)
+    setNeedsUpdate()
+  }
+
+  /// `marker` shows another image, or none.
+  fileprivate func move(_ marker: AgentImageMarkerView, from old: AgentImagePreviews.Key?, to new: AgentImagePreviews.Key?) {
+    guard old != new else { return }
+    if let old, let showing = markersByKey[old] {
+      showing.remove(marker)
+      if showing.allObjects.isEmpty { markersByKey[old] = nil }
+    }
+    guard let new else { return }
+    if let showing = markersByKey[new] {
+      showing.add(marker)
+      return
+    }
+    // Markers let go without being dismantled leave their key behind.
+    if markersByKey.count > 64, markersByKey.count > 2 * markers.allObjects.count {
+      markersByKey = markersByKey.filter { !$0.value.allObjects.isEmpty }
+    }
+    let showing = NSHashTable<AgentImageMarkerView>.weakObjects()
+    showing.add(marker)
+    markersByKey[new] = showing
+  }
+
   /// Updates on the next turn of the run loop, once for many requests.
   func setNeedsUpdate() {
     guard !scheduled else { return }
@@ -87,30 +128,39 @@ final class AgentImageVisibility {
 
   /// Marks every marker on or off screen now.
   func update() {
+    // Where each viewport stands is worked out once, for all its markers.
+    let passes = viewports.allObjects.compactMap { $0 as? AgentImageViewport }.map(ViewportPass.init)
+    let currentMarkers = markers.allObjects, currentMedia = mediaMarkers.allObjects
     // Only an opening viewport with mounted images can hold an entrance.
     // Text-only, covered, and settled viewports release even without a marker
     // calling imageViewportVisibleRect; weak holders disappear on deallocation.
-    let currentMarkers = markers.allObjects
     var waiting = false
-    for viewport in viewports.allObjects.compactMap({ $0 as? AgentImageViewport }) {
-      let hold = viewport.imageViewportIsVisible && viewport.imageViewportIsSettling
-        && currentMarkers.contains { $0.window != nil && $0.isDescendant(of: viewport.imageViewportView) }
-      previews.holdEntrances(viewport, hold)
+    for pass in passes {
+      let isOpening = pass.isVisible && pass.viewport.imageViewportIsSettling
+      let hold = isOpening && currentMarkers.contains { $0.window != nil && locate($0).viewport === pass.viewport }
+      previews.holdEntrances(pass.viewport, hold)
       waiting = waiting || hold
+        || isOpening && currentMedia.contains { $0.window != nil && locate($0).viewport === pass.viewport }
     }
     previews.refreshEntranceHolds()
     // Every placement first; then what's in view comes on screen before the
     // margin, so its reads take the free slots first.
-    let placed = markers.allObjects.map { ($0, placement($0)) }
+    let placed = currentMarkers.map { ($0, placement($0, in: passes)) }
+    let placedMedia = currentMedia.map { ($0, placement($0, in: passes)) }
     for (marker, place) in placed { marker.isInView = place.inView }
     for (marker, place) in placed where !place.onScreen { marker.isOnScreen = false }
     for (marker, place) in placed where place.inView { marker.isOnScreen = true }
     for (marker, place) in placed where place.onScreen && !place.inView { marker.isOnScreen = true }
+    for (marker, place) in placedMedia {
+      marker.visibility = MediaVisibility(isVisible: place.inView, isNearViewport: place.onScreen)
+    }
+    if placedMedia.contains(where: { $0.0.owesReport }) { scheduleReports() }
     // A viewport still opening, with previews in it, is asked again once it
     // may have settled; one without any (an empty draft) is left alone.
     if waiting, !settleScheduled {
       settleScheduled = true
       settleChecks += 1
+      // motion-allow: sleep-visual-timer -- asks an opening list again whether it has settled; nothing on screen is timed by it
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
         self?.settleScheduled = false
         self?.setNeedsUpdate()
@@ -118,16 +168,81 @@ final class AgentImageVisibility {
     }
   }
 
-  private func viewport(of marker: UIView) -> AgentImageViewport? {
-    viewports.allObjects.lazy.compactMap { $0 as? AgentImageViewport }.first { marker.isDescendant(of: $0.imageViewportView) }
+  /// Media hears where it is on a turn of its own, once for everything that
+  /// moved: it answers by changing view state, never inside a layout or while
+  /// SwiftUI takes a view apart.
+  private func scheduleReports() {
+    guard !reportScheduled else { return }
+    reportScheduled = true
+    DispatchQueue.main.async { [weak self] in
+      guard let self else { return }
+      self.reportScheduled = false
+      for marker in self.mediaMarkers.allObjects { marker.report() }
+    }
+  }
+
+  /// A viewport during one update.
+  private final class ViewportPass {
+    let viewport: AgentImageViewport
+    let view: UIView
+    let isVisible: Bool
+    /// Asked for only when it has a marker to place: asking an opening list
+    /// that has settled is what ends its hold.
+    private(set) lazy var visibleRect = viewport.imageViewportVisibleRect
+    private var rowsNearby: [ObjectIdentifier: Bool] = [:]
+    // Explicit and nonisolated (swiftlang/swift#88036; see `ConnectionMonitor`).
+    nonisolated deinit {}
+
+    init(_ viewport: AgentImageViewport) {
+      self.viewport = viewport
+      view = viewport.imageViewportView
+      isVisible = viewport.imageViewportIsVisible
+    }
+
+    /// Whether anything in `row` can be on screen: a row far from it (one
+    /// prepared ahead of the scroll) answers once for all its markers.
+    func isNearby(_ row: UICollectionViewCell) -> Bool {
+      if let known = rowsNearby[ObjectIdentifier(row)] { return known }
+      let isNearby = AgentImageVisibility.isOnScreen(row.convert(row.bounds, to: view).insetBy(dx: -1, dy: -1), visible: visibleRect)
+      rowsNearby[ObjectIdentifier(row)] = isNearby
+      return isNearby
+    }
+  }
+
+  /// The viewport and the row `marker` is in. Its ancestors are walked once
+  /// for as long as it stays there.
+  private func locate(_ marker: ViewportPlacedView) -> (viewport: AgentImageViewport?, row: UICollectionViewCell?) {
+    if marker.placeGeneration == viewportGeneration {
+      return (marker.placedViewport, marker.placedRow)
+    }
+    var viewport: AgentImageViewport?
+    var row: UICollectionViewCell?
+    let known = viewports.allObjects.compactMap { $0 as? AgentImageViewport }
+    for view in sequence(first: marker as UIView, next: \.superview) {
+      if let found = known.first(where: { $0.imageViewportView === view }) {
+        viewport = found
+        break
+      }
+      if row == nil { row = view as? UICollectionViewCell }
+    }
+    marker.placedViewport = viewport
+    marker.placedRow = viewport == nil ? nil : row
+    marker.placeGeneration = viewportGeneration
+    return (viewport, marker.placedRow)
   }
 
   /// On screen (within the margin), and in view (inside what's visible).
-  private func placement(_ marker: AgentImageMarkerView) -> (onScreen: Bool, inView: Bool) {
-    guard marker.window != nil, let viewport = viewport(of: marker), viewport.imageViewportIsVisible else { return (false, false) }
+  private func placement(_ marker: ViewportPlacedView, in passes: [ViewportPass]) -> (onScreen: Bool, inView: Bool) {
+    guard marker.window != nil else { return (false, false) }
+    let place = locate(marker)
+    guard let viewport = place.viewport, let pass = passes.first(where: { $0.viewport === viewport }) else {
+      let shows = marker.showsOutsideViewports
+      return (shows, shows)
+    }
+    guard pass.isVisible, place.row.map(pass.isNearby) ?? true else { return (false, false) }
     // A held image's marker has no height: it's where its image will be.
-    let frame = marker.convert(marker.bounds, to: viewport.imageViewportView).insetBy(dx: 0, dy: -0.5)
-    let visible = viewport.imageViewportVisibleRect
+    let frame = marker.convert(marker.bounds, to: pass.view).insetBy(dx: 0, dy: -0.5)
+    let visible = pass.visibleRect
     return (Self.isOnScreen(frame, visible: visible), !visible.isEmpty && frame.intersects(visible))
   }
 
@@ -139,14 +254,116 @@ final class AgentImageVisibility {
 
   /// An entry is about to change its layout: the rows showing it ease.
   private func revised(_ key: AgentImagePreviews.Key) {
-    for marker in markers.allObjects where marker.sighting?.key == key {
-      viewport(of: marker)?.imageContentRevised(in: marker)
+    for marker in markersByKey[key]?.allObjects ?? [] {
+      locate(marker).viewport?.imageContentRevised(in: marker)
     }
   }
 
-  /// The row holding `view` is about to change height for an image.
-  func revised(_ view: UIView) {
-    viewport(of: view)?.imageContentRevised(in: view)
+  /// The row holding `view` is about to change height by `delta` where `view` stands.
+  func revised(_ view: UIView, delta: CGFloat = 0) {
+    let viewport = (view as? ViewportPlacedView).map { locate($0).viewport } ?? viewports.allObjects.lazy
+      .compactMap { $0 as? AgentImageViewport }.first { view.isDescendant(of: $0.imageViewportView) }
+    viewport?.imageContentRevised(in: view, delta: delta)
+  }
+}
+
+/// A marker that remembers which viewport and row it's in, until it moves.
+class ViewportPlacedView: UIView {
+  fileprivate weak var placedViewport: AgentImageViewport?
+  fileprivate weak var placedRow: UICollectionViewCell?
+  /// The viewports it was looked up among; nil looks again.
+  fileprivate var placeGeneration: Int?
+  /// Outside every viewport (a page that isn't the transcript), whether it
+  /// counts as on screen: nothing there would ever say when it is.
+  fileprivate var showsOutsideViewports: Bool { false }
+
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    placeGeneration = nil
+  }
+
+  override func didMoveToSuperview() {
+    super.didMoveToSuperview()
+    placeGeneration = nil
+  }
+}
+
+/// Where inline media is: in what the reader sees, and within half a screen
+/// of it (time to get ready before it scrolls in).
+nonisolated struct MediaVisibility: Equatable, Sendable {
+  var isVisible = false
+  var isNearViewport = false
+}
+
+/// Tells inline media when it comes into and leaves what the reader sees, on
+/// the transcript's own viewport pass: no display link or scroll observer of
+/// its own. It's called on a later turn of the main queue, only on a change
+/// (the first from neither), and with neither once the view is gone. On a
+/// page with no transcript around it, media in a window counts as visible.
+struct MediaVisibilityMarker: UIViewRepresentable {
+  let onChange: (_ isVisible: Bool, _ isNearViewport: Bool) -> Void
+
+  func makeUIView(context: Context) -> MediaVisibilityMarkerView { MediaVisibilityMarkerView() }
+
+  func updateUIView(_ view: MediaVisibilityMarkerView, context: Context) { view.onChange = onChange }
+
+  static func dismantleUIView(_ view: MediaVisibilityMarkerView, coordinator: ()) { view.dismantle() }
+}
+
+extension View {
+  /// `MediaVisibilityMarker` behind this view, over its whole frame.
+  func onMediaVisibilityChange(_ action: @escaping (_ isVisible: Bool, _ isNearViewport: Bool) -> Void) -> some View {
+    background { MediaVisibilityMarker(onChange: action).allowsHitTesting(false).accessibilityHidden(true) }
+  }
+}
+
+final class MediaVisibilityMarkerView: ViewportPlacedView {
+  var onChange: ((_ isVisible: Bool, _ isNearViewport: Bool) -> Void)?
+  fileprivate var visibility = MediaVisibility()
+  private var reported = MediaVisibility()
+  private var isDismantled = false
+  private let owner: AgentImageVisibility
+
+  init(visibility: AgentImageVisibility = .shared) {
+    owner = visibility
+    super.init(frame: .zero)
+    isUserInteractionEnabled = false
+    isAccessibilityElement = false
+    owner.add(self)
+  }
+
+  @available(*, unavailable)
+  required init?(coder: NSCoder) { fatalError() }
+
+  fileprivate override var showsOutsideViewports: Bool { !isDismantled }
+
+  fileprivate var owesReport: Bool { visibility != reported }
+
+  fileprivate func report() {
+    guard owesReport else { return }
+    reported = visibility
+    onChange?(visibility.isVisible, visibility.isNearViewport)
+  }
+
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    owner.setNeedsUpdate()
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    owner.setNeedsUpdate()
+  }
+
+  /// SwiftUI took the view apart: what it held (a player) hears it's gone, on
+  /// the next turn.
+  func dismantle() {
+    isDismantled = true
+    DispatchQueue.main.async { [self] in
+      visibility = MediaVisibility()
+      report()
+      onChange = nil
+    }
   }
 }
 
@@ -159,8 +376,10 @@ final class AgentImageRowAnchor {
   nonisolated deinit {}
   fileprivate weak var view: UIView?
 
-  func revised() {
-    if let view { AgentImageVisibility.shared.revised(view) }
+  /// `delta` is how much taller the view this sits behind is about to be, so
+  /// a browsing reader reading below it in the same row stays on their line.
+  func revised(delta: CGFloat = 0) {
+    if let view { AgentImageVisibility.shared.revised(view, delta: delta) }
   }
 
   struct Placement: UIViewRepresentable {
@@ -201,6 +420,8 @@ final class AgentImageRowGrowth {
   @ObservationIgnored private var unmeasured: [Int: CGFloat] = [:]
   @ObservationIgnored private var unmeasuredSince: TimeInterval?
   @ObservationIgnored private var growthBegan: TimeInterval = -.infinity
+  /// Growth the row took at once before the block that grew said so, and when.
+  @ObservationIgnored private var landed: (amount: CGFloat, at: TimeInterval)?
 
   /// A report this soon after a growth began belongs to it.
   static let joinWindow: TimeInterval = 0.1
@@ -212,8 +433,16 @@ final class AgentImageRowGrowth {
 #endif
 
   /// A block's layout grew (or shrank) by `delta` just now.
-  func add(block: Int, delta: CGFloat) {
+  func add(block: Int, delta reported: CGFloat) {
     let now = Date.timeIntervalSinceReferenceDate
+    var delta = reported
+    if let landed, landed.amount.sign == delta.sign, now - landed.at <= Self.joinWindow {
+      // Part of what already landed: nothing is left to hold for it.
+      let done = abs(landed.amount) < abs(delta) ? landed.amount : delta
+      delta -= done
+      self.landed = (landed.amount - done, landed.at)
+      guard abs(delta) >= 0.5 else { return }
+    }
     if now - growthBegan <= Self.joinWindow {
       // The list measured first: it's part of the growth already under way.
       following = followingNow
@@ -232,6 +461,32 @@ final class AgentImageRowGrowth {
       }
     }
     publish()
+  }
+
+  /// The row took `amount` of its change at once, all of it above the line
+  /// being read (`landAboveReadingLine`): the first blocks' shares, from the
+  /// top, are done. A block that hasn't reported its share yet does so soon.
+  func land(_ amount: CGFloat) {
+    following = followingNow
+    baseRemaining = nil
+    let left = Self.take(Self.take(amount, from: &unmeasured), from: &following)
+    followingNow = following
+    if unmeasured.isEmpty { unmeasuredSince = nil }
+    landed = abs(left) >= 0.5 ? (left, Date.timeIntervalSinceReferenceDate) : nil
+    publish()
+  }
+
+  /// Takes `amount` out of the shares going its way, first block first, and
+  /// returns what they didn't have.
+  private static func take(_ amount: CGFloat, from shares: inout [Int: CGFloat]) -> CGFloat {
+    var left = amount
+    for block in shares.keys.sorted() where abs(left) >= 0.5 {
+      guard let share = shares[block], share.sign == left.sign else { continue }
+      let taken = abs(share) < abs(left) ? share : left
+      left -= taken
+      shares[block] = abs(share - taken) < 0.5 ? nil : share - taken
+    }
+    return left
   }
 
   /// The list started (or retargeted) the row's growth to its new height:
@@ -278,6 +533,7 @@ final class AgentImageRowGrowth {
     baseRemaining = nil
     unmeasured = [:]
     unmeasuredSince = nil
+    landed = nil
     publish()
   }
 
@@ -321,7 +577,7 @@ extension EnvironmentValues {
 
 /// Holds a preview's read while it's on screen. Lives behind the preview,
 /// invisible to touches and accessibility.
-final class AgentImageMarkerView: UIView {
+final class AgentImageMarkerView: ViewportPlacedView {
   /// Other inline media reuse the transcript's actual viewport test.
   var onVisibilityChange: ((Bool) -> Void)?
   private(set) var sighting: AgentImageSighting?
@@ -353,7 +609,7 @@ final class AgentImageMarkerView: UIView {
     }
   }
 
-  func contentRevised() { visibility.revised(self) }
+  func contentRevised(delta: CGFloat = 0) { visibility.revised(self, delta: delta) }
 
   /// Inside what the reader sees, not just the margin: its read goes first.
   var isInView = false {
@@ -365,6 +621,7 @@ final class AgentImageMarkerView: UIView {
   func configure(_ sighting: AgentImageSighting, request: URLRequest) {
     self.request = request
     guard sighting != self.sighting else { return }
+    visibility.move(self, from: self.sighting?.key, to: sighting.key)
     self.sighting = sighting
     sync()
     visibility.setNeedsUpdate()
@@ -411,6 +668,7 @@ final class AgentImageMarkerView: UIView {
     isDismantled = true
     DispatchQueue.main.async { [self] in
       isOnScreen = false
+      visibility.move(self, from: sighting?.key, to: nil)
       sighting = nil
       sync()
     }

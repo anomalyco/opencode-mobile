@@ -806,6 +806,7 @@ struct HomeFeature {
     case onboardingPlayground(PresentationAction<OnboardingPlaygroundFeature.Action>)
 #endif
     case subagentStack(IdentifiedActionOf<SessionFeature>)
+    case sideQuestionFinished(sessionID: String, id: UUID, Result<String, OpenCodeClientError>)
     /// The screen went back (the back swipe, its button, VoiceOver's
     /// escape) until `depth` subagents remain pushed.
     case subagentsPopped(toDepth: Int)

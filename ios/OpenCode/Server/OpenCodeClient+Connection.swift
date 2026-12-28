@@ -27,7 +27,9 @@ nonisolated extension OpenCodeClient {
   @concurrent
   static func requestDefaultDirectory(_ server: OpenCodeServer) async -> String? {
     let payload: DefaultLocationPayload? = try? await request(path: "/api/location", retry: .once, server: server)
-    return payload.flatMap { $0.directory.isEmpty ? nil : $0.directory }
+    guard let directory = payload.flatMap({ $0.directory.isEmpty ? nil : $0.directory }) else { return nil }
+    AgentFileLoader.rememberDefaultDirectory(directory, for: server)
+    return directory
   }
 
   @concurrent

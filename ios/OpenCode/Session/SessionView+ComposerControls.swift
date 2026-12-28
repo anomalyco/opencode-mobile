@@ -27,7 +27,9 @@ extension SessionView {
           #endif
 
           HStack(alignment: .center, spacing: ComposerTunables.leadingSpacing.value) {
-            ComposerAgentChip(store: store, isFolded: foldsComposerControls)
+            if store.agentSelection.isEnabled {
+              ComposerAgentChip(store: store, isFolded: foldsComposerControls)
+            }
             OnePickerChip(
               store: store,
               controller: onePicker,
@@ -44,6 +46,8 @@ extension SessionView {
             .composerHidden(foldsComposerControls)
             .composerFocusProbe(.model)
           }
+          // The model chip moves over as the agent's name rolls, not before.
+          .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: store.currentAgentName)
           .modifier(ComposerKeyboardReveal(recording: recording, fading: fading))
           Spacer(minLength: 0)
       }
@@ -213,7 +217,7 @@ extension SessionView {
     messageFieldFocused = false
     // Closing the + menu mustn't bring the keyboard back.
     attachmentMenuRestoresFocus = false
-    showsBackgroundWork = false
+    openCapsule = nil
     if attachmentMenu != .closed {
       withAnimation(AttachmentMenuMotion.close(reduceMotion: reducedMotion)) { attachmentMenu = .closed }
     }
@@ -446,7 +450,7 @@ extension SessionView {
     .buttonStyle(.plain)
     .passesDragsToTranscript(scrollEdgeBridge)
     .animation(reducedMotion ? BackgroundWorkMotion.fade : BackgroundWorkMotion.resize, value: count)
-    .coveredByBackgroundWork()
+    .coveredByCapsulePanel()
     .matchedTransitionSource(id: "queued-messages", in: queuedMessagesZoom)
     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { scrollEdgeBridge.queuedPillFrame = $0 }
     .onDisappear { scrollEdgeBridge.queuedPillFrame = nil }

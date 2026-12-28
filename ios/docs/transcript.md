@@ -430,7 +430,7 @@ change must keep, and the tests that pin them.
   secondary. Settled reads merge; Skill names its skill.
   Tool rows never show raw JSON: a display name, the command or file as detail, and
   an expanded console block with readable arguments over wrapped output. A group's
-  images (`ToolImageMosaic`) and movie chips (`TranscriptFileChips`) live in a
+  images (`ToolImageMosaic`) and movie cards (`AgentFileCards`) live in a
   sibling `TranscriptEntry.toolGroupMedia` row right after `.toolGroup`, keeping
   the band last in the group's cell so tapping the header opens the tool rows
   directly beneath it and the list slides the media below them.
@@ -675,8 +675,12 @@ change must keep, and the tests that pin them.
   reconfigured, reloaded, run-resized, freshly revised within `revisionWindow`, and
   removed-neighbour rows, plus non-message rows like `.working` and `.empty`). The list configuring a
   row, reuse, a new width, a text-size change, or content changing size by itself
-  (`imageContentRevised`) measures again, and so does a growth's last frame, so the
-  row lands on its real height. The frames between two flushes measure none
+  (`imageContentRevised`, bumping `TranscriptHostingCell.contentRevision`, plus
+  `reportsRowHeight()` mismatch detection and overflow-only `clipsToBounds`) measures
+  again; `stepGrowths` also excludes `revisedRows` so a mid-growth image arrival never
+  locks in a stale height, and sub-row `aboveReadingDeltas` shift the offset when media
+  changes height above the reading line inside a tall row. So does a growth's last frame,
+  so the row lands on its real height. The frames between two flushes measure none
   (`TranscriptRenderWorkTests`). Sizing only the growing rows (a layout invalidation
   without the batch update) doesn't re-ask the cells their height: the rows stall.
 - Growth also runs while a spring carries the follower (a viewport move, the keyboard,

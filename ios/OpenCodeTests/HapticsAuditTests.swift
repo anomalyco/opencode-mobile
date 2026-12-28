@@ -284,9 +284,12 @@ struct HapticsAuditTests {
   private func newSessionStore(_ log: LockIsolated<[String]>, picker: Bool = false) -> TestStoreOf<SessionFeature> {
     var state = SessionFeature.State(server: server, draftProject: projects[0], projects: projects)
     if picker { state.openProjectPicker() }
-    return TestStore(initialState: state) { SessionFeature() } withDependencies: {
+    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.haptics = .recording(log)
     }
+    // A move also lists the new folder's agents.
+    store.exhaustivity = .off
+    return store
   }
 
   @Test func pickingAnotherRecentProjectIsASelectionAndTheChosenOneIsQuiet() async {
@@ -371,7 +374,7 @@ struct HapticsAuditTests {
       SessionView.composerSwipeYields(photoSheetShown: true),
       SessionView.composerSwipeYields(recentPeekShown: true),
       SessionView.composerSwipeYields(plusCameraExpanded: true),
-      SessionView.composerSwipeYields(showsBackgroundWork: true),
+      SessionView.composerSwipeYields(showsCapsulePanel: true),
     ]
     for yields in panelYieldCases {
       #expect(yields)

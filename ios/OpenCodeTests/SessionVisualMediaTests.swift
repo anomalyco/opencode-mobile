@@ -29,19 +29,22 @@ struct SessionVisualMediaTests {
     #expect(preview.pages[0].image == nil && preview.pages[0].original == Data([1, 2]))
     #expect(preview.pages[2].isVideo)
     #expect(preview.pages[3].mediaHash == hash)
-    #expect(preview.pages[1].file == nil)
+    // The file comes along to be read in full, but the page is still the row's picture.
+    #expect(preview.pages[1].file?.target?.absolutePath == "/project/img/shot.png")
+    #expect(preview.pages[1].isRowSnapshot && !preview.pages[1].isFilePage)
+    #expect(preview.pages[1].expectedEntityTag == nil, "Its version isn't known, so the file can't replace it")
     let shared = LockIsolated<[UIImage]>([])
     let store = TestStore(initialState: FullscreenViewerFeature.State(preview: preview)) {
       FullscreenViewerFeature()
     } withDependencies: {
-      $0.imageShare.share = { image, _ in shared.withValue { $0.append(image) } }
+      $0.mediaExport.shareImage = { image, _ in shared.withValue { $0.append(image) } }
     }
     await store.send(.shareTapped)
     await store.finish()
     #expect(shared.value.first === shown)
   }
 
-  @Test func outsideFilesRequireTheirOwnTapNotSelectionOfANeighbor() throws {
+  @Test func outsideFilesJoinTheGalleryAlongsideSessionFiles() throws {
     let inside = AgentFileReference(path: "clip.mov")
     let outside = AgentFileReference(path: "../other/picture.png")
     let items: [OpenCodeTranscriptItem] = [.assistantMarkdown(id: "reply", blocks: [
@@ -53,9 +56,11 @@ struct SessionVisualMediaTests {
       try #require(SessionVisualMedia(items: items, server: server, directory: dir).preview(file: .init(reference: ref, directory: dir)))
     }
     let movie = try open(inside)
-    #expect(movie.pages.map(\.id) == [inside.zoomSourceID])
+    let outsideKey = AgentImagePreviews.Key(server: server.persistenceID, path: "/other/picture.png")
+    let outsideID = AgentImageSighting(key: outsideKey, occurrence: "reply").mediaID
+    #expect(movie.pages.contains { $0.id == outsideID && $0.file?.reference == outside })
+    #expect(movie.pages.contains { $0.id == inside.zoomSourceID })
     let tapped = try open(outside)
-    #expect(tapped.pages.map(\.id) == [outside.zoomSourceID, inside.zoomSourceID])
     #expect(tapped.pages.first?.file?.reference == outside)
 
     let key = AgentImagePreviews.Key(server: server.persistenceID, path: "/other/picture.png")
@@ -65,9 +70,9 @@ struct SessionVisualMediaTests {
       .init(id: "photo", image: UIImage(), label: "Photo"), .init(id: sibling, image: shown, label: outside.name),
     ])
     let confirmed = SessionVisualMedia(items: items, server: server, directory: dir).preview(opening: opening)
-    #expect(confirmed.pages.map(\.id) == [sibling, inside.zoomSourceID, "photo"])
+    #expect(confirmed.pages.first?.id == sibling)
     #expect(confirmed.pages.first?.image === shown)
-    #expect(confirmed.pages.first?.file == nil)
+    #expect(confirmed.pages.first?.file?.reference == outside)
   }
 
   @Test func transcriptMovieChipsOpenTheBlobNotTheNamedWorkspaceFile() async throws {
@@ -187,9 +192,14 @@ struct SessionVisualMediaTests {
     }
     await store.receive(.fileUpdated(guidePage.id, .failed(.unreadable), export: false)) { $0.selectedPage?.phase = .failed(.unreadable) }
     let savedGuide = store.state.preview
+    let sent = [clip, photo].map { file in
+      var page = TranscriptImagePreview.Page(file: file, directory: dir)
+      page.isUserSent = true
+      return page
+    }
     await store.send(.openFile(.init(path: "../clip.mov"))) {
       $0.documents.append(savedGuide.pages[0])
-      $0.preview = .init(id: clip.zoomSourceID, pages: [.init(file: clip, directory: self.dir), .init(file: photo, directory: self.dir)], server: offline)
+      $0.preview = .init(id: clip.zoomSourceID, pages: sent, server: offline)
       $0.selectedID = clip.zoomSourceID
     }
     await store.receive(.fileUpdated(clip.zoomSourceID, .failed(.unreadable), export: false)) { $0.selectedPage?.phase = .failed(.unreadable) }
@@ -211,7 +221,7 @@ struct SessionVisualMediaTests {
     }
   }
 
-  @Test func confirmedOutsideMarkdownPixelsCannotTurnBackIntoAFileRead() throws {
+  @Test func confirmedOutsideMarkdownPixelsKeepTheirSourceForReload() throws {
     let source = "/other/no-extension", image = UIImage()
     let media = SessionVisualMedia(items: [.assistantMarkdown(id: "reply", blocks: [
       .init(id: 0, kind: .image(alt: "", source: source)),
@@ -222,8 +232,56 @@ struct SessionVisualMediaTests {
       let preview = media.preview(opening: .init(id: "photo", image: UIImage(), label: "Photo"))
       let sibling = try #require(preview.pages.first)
       #expect(sibling.image === image)
-      #expect(sibling.imageSource == nil)
+      #expect(sibling.imageSource == .markdown(source, directory: dir))
     }
+  }
+
+  @Test func filesFoundMissingStayOutUnlessSentOrOpened() async throws {
+    let availability = MediaAvailability(checker: MediaChecker(read: { _ in .unavailable(canRetry: false) }))
+    let gone = AgentFileReference(path: "gone.png"), lost = AgentFileReference(path: "lost.mp4"), sent = AgentFileReference(path: "sent.png")
+    let kept = AgentFileReference(path: "kept.png")
+    for file in [gone, lost, sent] {
+      availability.markMissing(serverID: server.persistenceID, absolutePath: dir + "/" + file.path)
+    }
+    try #require(await eventually { availability.isKnownMissing(sent, server: server, directory: dir) })
+    let media = SessionVisualMedia(items: [
+      .userFiles(id: "files", files: [.init(id: "1", name: sent.name, mime: "image/png", path: sent.path)]),
+      .assistantMarkdown(id: "reply", blocks: [
+        .init(id: 0, kind: .files([gone, kept])), .init(id: 1, kind: .image(alt: "", source: lost.path)),
+      ]),
+    ], server: server, directory: dir)
+    try withDependencies { $0.mediaAvailability = availability } operation: {
+      let opened = try #require(media.preview(file: .init(reference: kept, directory: dir)))
+      #expect(opened.pages.map(\.name) == ["sent.png", "kept.png"])
+      #expect(opened.pages.map(\.isUserSent) == [true, false])
+      let tapped = try #require(media.preview(file: .init(reference: gone, directory: dir)))
+      #expect(tapped.pages.map(\.name) == ["sent.png", "gone.png", "kept.png"], "The one tapped keeps its place, and says what's wrong")
+    }
+  }
+
+  @Test func anEmbeddedPictureGoesByAShortKey() throws {
+    let source = "data:image/png;base64," + String(repeating: "QUJD", count: 250_000)
+    let media = SessionVisualMedia(items: [.assistantMarkdown(id: "reply", blocks: [
+      .init(id: 0, kind: .image(alt: "Chart", source: source)),
+    ])], server: server, directory: dir)
+    let preview = media.preview(opening: .init(id: "photo", image: UIImage(), label: "Photo"))
+    let page = try #require(preview.pages.first)
+    #expect(page.id == OpenCodeClient.markdownImageCacheKey(server: server, directory: dir, source: source))
+    #expect(page.id.utf8.count < 300)
+  }
+
+  @Test func aMarkdownImageOpensOnItsRowsPictureAndIsReadInFull() throws {
+    let source = "docs/render.png", image = UIImage()
+    let media = SessionVisualMedia(items: [.assistantMarkdown(id: "reply", blocks: [
+      .init(id: 0, kind: .image(alt: "", source: source)),
+    ])], server: server, directory: dir)
+    let id = OpenCodeClient.markdownImageCacheKey(server: server, directory: dir, source: source)
+    let preview = media.preview(opening: .init(id: id, image: image, label: "render.png"))
+    let page = try #require(preview.pages.first)
+    #expect(preview.pages.count == 1)
+    #expect(page.image === image && page.isRowSnapshot)
+    #expect(page.imageSource == .markdown(source, directory: dir) && page.imageSource?.hasOriginal == true)
+    #expect(page.copyablePath == "/project/docs/render.png")
   }
 
   @Test func collectingMarkdownImagesDoesNotLoadTheirPixels() async throws {

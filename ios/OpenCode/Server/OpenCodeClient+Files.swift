@@ -3,6 +3,32 @@ import Foundation
 import UIKit
 
 nonisolated extension OpenCodeClient {
+  // MARK: Markdown images
+
+  /// A Markdown image's name in caches and in the media IDs its page and
+  /// thumbnail share. Short whatever its source: a `data:` URL goes by its digest.
+  static func markdownImageCacheKey(server: OpenCodeServer, directory: String?, source: String) -> String {
+    "\(server.persistenceID)|\(directory ?? "")|\(OpenCodeMarkdownBlock.imageSourceKey(source))"
+  }
+
+  /// Where the pixels for `key` are kept. A key put together from a whole
+  /// `data:` source finds the same ones.
+  static func markdownPixelKey(_ key: String) -> String {
+    guard let data = key.range(of: "|data:") else { return MarkdownImageLoader.pixelKey(key) }
+    let source = String(key[key.index(after: data.lowerBound)...])
+    return MarkdownImageLoader.pixelKey(key[...data.lowerBound] + OpenCodeMarkdownBlock.imageSourceKey(source))
+  }
+
+  /// The bytes in a `data:image/…;base64,` source.
+  static func markdownImageData(_ source: String) -> Data? {
+    guard source.hasPrefix("data:image/"), let comma = source.firstIndex(of: ",") else { return nil }
+    let encoded = source[source.index(after: comma)...]
+    guard source[..<comma].contains(";base64"), encoded.utf8.count <= (MarkdownImageLoader.maxBytes + 2) / 3 * 4,
+          let data = Data(base64Encoded: String(encoded)), data.count <= MarkdownImageLoader.maxBytes
+    else { return nil }
+    return data
+  }
+
   @concurrent
   static func requestMarkdownImage(
     _ server: OpenCodeServer,
@@ -14,6 +40,8 @@ nonisolated extension OpenCodeClient {
     return await requestMarkdownImage(server, directory: directory, source: source, fallback: fallback, cache: cache)
   }
 
+  /// One image's thumbnail, for a full-screen page with none yet. Rows go
+  /// through `MarkdownImageLoader`; both keep pixels under the same name.
   @concurrent
   static func requestMarkdownImage(
     _ server: OpenCodeServer,
@@ -22,38 +50,37 @@ nonisolated extension OpenCodeClient {
     fallback: AgentFileReference.Target?,
     cache: DecodedImageCache
   ) async -> UIImage? {
-    let cacheKey = "markdown:\(server.persistenceID)|\(directory ?? "")|\(source)"
+    let cacheKey = MarkdownImageLoader.pixelKey(markdownImageCacheKey(server: server, directory: directory, source: source))
     if let cached = cache.image(forKey: cacheKey) { return cached }
-    if source.hasPrefix("data:image/"), let comma = source.firstIndex(of: ",") {
-      let encoded = source[source.index(after: comma)...]
-      guard source[..<comma].contains(";base64"),
-            encoded.utf8.count <= (25 * 1024 * 1024 + 2) / 3 * 4,
-            let data = Data(base64Encoded: String(encoded)),
-            data.count <= 25 * 1024 * 1024,
-            // Decoded here, off the main actor, so drawing never decompresses it.
-            let image = UIImage(data: data).map({ $0.preparingForDisplay() ?? $0 })
-      else { return nil }
-      cache.insert(image, forKey: cacheKey)
-      return image
+    if OpenCodeMarkdownBlock.isImageData(source) {
+      return await markdownThumbnail(markdownImageData(source), key: cacheKey, cache: cache)
     }
     @Dependency(\.serverLink) var link
     let initial = link.resolve(server)
-    let machinePath = MachinePath(source)
+    let webURL = MarkdownImageSource.webURL(source)
+    if let webURL, !RemoteImagePolicy.allows(webURL) { return nil }
+    // The path as the server knows it (`final%20cut.png`, `shot.png?v=2`,
+    // `../x.png`), never the text of the link.
+    let rawTarget = webURL == nil ? OpenCodeMarkdownBlock.imageFile(source)?.target(in: directory) ?? fallback : nil
+    let target: AgentFileReference.Target?
+    if let rawTarget, rawTarget.machine == nil, !AgentImagePlan.isInside(rawTarget, directory: directory) {
+      let defaultDir = await AgentFileLoader.defaultDirectory(for: server)
+      target = rawTarget.anchored(in: directory, defaultDirectory: defaultDir)
+    } else {
+      target = rawTarget
+    }
     func buildRequest(for candidate: OpenCodeServer) -> URLRequest? {
-      let outside = fallback.flatMap { candidate.fileReadRequest($0) }
-      // A machine path never names a file in `directory`.
-      let machine = machinePath.flatMap { candidate.machineFileReadRequest(path: $0.query) }
-      return machine ?? candidate.imageRequest(for: source, in: directory) ?? outside
+      if let webURL { return URLRequest(url: webURL) }
+      return target.flatMap { candidate.fileReadRequest($0) } ?? candidate.imageRequest(for: source, in: directory)
     }
     guard let request = buildRequest(for: initial),
           let requestURL = request.url
     else { return nil }
-    let isExternalURL = URL(string: source).map { ["http", "https"].contains($0.scheme?.lowercased() ?? "") } ?? false
     let isMachineRead = requestURL.path == OpenCodeServer.machineFileReadPath
-    let isServerRead = !isExternalURL && (requestURL.path.hasPrefix("/api/fs/read/") || isMachineRead) && initial.matchesOrigin(of: requestURL)
+    let isServerRead = webURL == nil && (requestURL.path.hasPrefix("/api/fs/read/") || isMachineRead) && initial.matchesOrigin(of: requestURL)
     let contact = server.persistenceID
     @Dependency(\.openCodeTransport) var transport
-    guard let data = try? await NetworkRetry.run(
+    let data = try? await NetworkRetry.run(
       idempotency: .idempotent,
       label: isServerRead ? (isMachineRead ? "GET " + OpenCodeServer.machineFileReadPath : "GET /api/fs/read") : "GET image",
       reachable: isServerRead ? { @Sendable in await ServerContact.shared.next(from: contact) } : nil,
@@ -114,12 +141,86 @@ nonisolated extension OpenCodeClient {
             ?? OpenCodeClientError(message: OpenCodeClientError.unreachableMessage)
         }
       }
-    ),
-      data.count <= 25 * 1024 * 1024,
-      let image = UIImage(data: data).map({ $0.preparingForDisplay() ?? $0 })
-    else { return nil }
-    cache.insert(image, forKey: cacheKey)
-    return image
+    )
+    return await markdownThumbnail(data, key: cacheKey, cache: cache)
+  }
+
+  /// Decoded off the main actor at the size rows show, and kept with its shape.
+  @concurrent
+  private static func markdownThumbnail(_ data: Data?, key: String, cache: DecodedImageCache) async -> UIImage? {
+    guard let data, data.count <= MarkdownImageLoader.maxBytes else { return nil }
+    return await cache.decodeLimiter.withSlot {
+      guard let image = ImageDownsampling.thumbnail(data, maxLongEdge: ImageDownsampling.markdownThumbnailLongEdge) else { return nil }
+      cache.insertHeaderSize(ImageDownsampling.displayPixelSize(of: data) ?? image.size, forKey: key)
+      cache.insert(image, forKey: key)
+      return image
+    }
+  }
+
+  /// The image itself for the full-screen viewer, at most `viewerMaxPixels`,
+  /// with its own bytes to save or share. Nil when it can't be read now, or
+  /// has too many pixels to unpack.
+  @concurrent
+  static func requestMarkdownImageOriginal(
+    _ server: OpenCodeServer,
+    directory: String?,
+    source: String,
+    fallback: AgentFileReference.Target?
+  ) async -> (image: UIImage, data: Data?)? {
+    let named = MarkdownImageSource(source, server: server, directory: directory)
+    let data: Data?
+    switch named.origin {
+    case .data:
+      data = markdownImageData(source)
+    case let .web(url):
+      data = await webImageData(url)
+    case .file:
+      // A bare name may have been found in another folder.
+      let file = await MarkdownImageLoader.current.resolvedFile(for: named)
+      guard let target = file?.target(in: directory) ?? fallback,
+            let pair = await AgentFileLoader.readRequests(for: target, in: directory, server: server) else { return nil }
+      data = await originalFileData(pair, server: server, target: target, name: file?.name ?? target.relativePath)
+    case .unreadable:
+      data = nil
+    }
+    guard let data, !Task.isCancelled, let image = ImageDownsampling.viewerImage(data: data) else { return nil }
+    return (image, data)
+  }
+
+  /// A web image's own bytes, over the session that keeps nothing.
+  static func webImageData(_ url: URL) async -> Data? {
+    var request = URLRequest(url: url, timeoutInterval: 20)
+    request.setValue("image/*", forHTTPHeaderField: "Accept")
+    guard case let .file(data, _)? = try? await AgentImageDownload.load(
+      request, validators: nil, maxBytes: MarkdownImageLoader.maxBytes, isExternal: true, onSize: { _ in }
+    ) else { return nil }
+    return data
+  }
+
+  /// Through the copy the file viewer keeps on disk, checked with the server;
+  /// that copy alone when the server can't be reached.
+  private static func originalFileData(
+    _ pair: AgentFileLoader.ReadRequests, server: OpenCodeServer, target: AgentFileReference.Target, name: String
+  ) async -> Data? {
+    let copy = AgentFileLoader.cacheURL(server: server, absolutePath: target.absolutePath, name: name)
+    do {
+      let url: URL
+      do {
+        url = try await AgentFileLoader.download(
+          pair.primary, to: copy, server: server, maxBytes: Int64(MarkdownImageLoader.maxBytes), progress: { _, _ in }
+        )
+      } catch AgentFileError.notFound {
+        guard let fallback = pair.fallback else { return nil }
+        url = try await AgentFileLoader.download(
+          fallback, to: copy, server: server, maxBytes: Int64(MarkdownImageLoader.maxBytes), progress: { _, _ in }
+        )
+      }
+      return try Data(contentsOf: url, options: .mappedIfSafe)
+    } catch AgentFileError.network {
+      return try? Data(contentsOf: copy, options: .mappedIfSafe)
+    } catch {
+      return nil
+    }
   }
 
   // MARK: File uploads

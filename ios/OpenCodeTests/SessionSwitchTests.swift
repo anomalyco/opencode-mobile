@@ -59,6 +59,63 @@ struct SessionSwitchTests {
     await store.skipInFlightEffects()
   }
 
+  @Test func aSideQuestionCanFinishWhileAnotherSessionIsOpen() async throws {
+    let gate = AsyncStream<Void>.makeStream()
+    var home = state()
+    home.sessionDetail?.permissionRequests = []
+    home.sessionDetail?.draft = "/btw Why?"
+    home.sessionDetail?.isAwaitingReply = true
+    let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.date.now = Date(timeIntervalSince1970: 100)
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [], forms: []) }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+      $0.openCodeClient.generate = { _, _, _ in
+        for await _ in gate.stream { break }
+        return "The port was busy.\n"
+      }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.sessionDetail(.presented(.sendTapped)))
+    await store.receive(\.sessionDetail.presented.delegate.answerSideQuestion)
+    // It adds nothing to the session, so the session isn't newly active.
+    #expect(store.state.localActivity["root"] == nil)
+    await store.send(.sessionTapped("other"))
+    #expect(store.state.sessionSnapshots["root"]?.sideQuestions.first?.isAnswering == true)
+    gate.continuation.yield()
+    await store.receive(\.sideQuestionFinished)
+    #expect(store.state.sessionDetail?.sideQuestions.isEmpty == true)
+    await store.send(.sessionTapped("root"))
+    let question = try #require(store.state.sessionDetail?.sideQuestions.first)
+    #expect(question.answer == "The port was busy.")
+    #expect(question.isUnread)
+    #expect(question.prompt == nil)
+    await store.skipInFlightEffects()
+  }
+
+  @Test func forgettingASideQuestionCancelsItsRequest() async throws {
+    let cancelled = AsyncStream<Void>.makeStream()
+    var home = state()
+    home.sessionDetail?.permissionRequests = []
+    home.sessionDetail?.draft = "/btw Why?"
+    let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.date.now = Date(timeIntervalSince1970: 100)
+      $0.openCodeClient.generate = { _, _, _ throws(OpenCodeClientError) in
+        do { try await Task.sleep(for: .seconds(60)) } catch { cancelled.continuation.yield() }
+        throw OpenCodeClientError(message: "Cancelled")
+      }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.sessionDetail(.presented(.sendTapped)))
+    await store.receive(\.sessionDetail.presented.delegate.answerSideQuestion)
+    let id = try #require(store.state.sessionDetail?.sideQuestions.first?.id)
+    await store.send(.sessionDetail(.presented(.sideQuestion(.forgetTapped(id)))))
+    #expect(store.state.sessionDetail?.sideQuestions.isEmpty == true)
+    for await _ in cancelled.stream { break }
+    await store.skipInFlightEffects()
+  }
+
   @Test func offscreenShellExitAndQueueCancellationDoNotResurrectOnReturn() async {
     let store = TestStore(initialState: state()) { HomeFeature() }
     store.exhaustivity = .off(showSkippedAssertions: false)

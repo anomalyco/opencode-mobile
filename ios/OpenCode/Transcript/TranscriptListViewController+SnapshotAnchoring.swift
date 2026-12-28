@@ -147,7 +147,8 @@ extension TranscriptListViewController {
       // leave every untouched message row's content unchanged; UIKit still asks
       // every visible cell for preferredLayoutAttributesFitting during apply and
       // layoutIfNeeded. Reuse their cached SwiftUI measurement (already cleared
-      // on prepareCell, reuse, trait changes, and imageContentRevised).
+      // on prepareCell, reuse, trait changes, and imageContentRevised), as
+      // `reuseMeasurements` does around a growth's frame.
       let reusedCells: [TranscriptHostingCell] = {
         guard !reloadsAll, !animatingDifferences else { return [] }
         let now = CACurrentMediaTime()
@@ -156,7 +157,8 @@ extension TranscriptListViewController {
                 case .message = item,
                 !touched.contains(item),
                 !visit.runResizedItems.contains(item),
-                visit.revisedRows[item].map({ now - $0 < Self.revisionWindow }) != true,
+                !isRevised(item, at: now),
+                !visit.pendingResizeItems.contains(item),
                 visit.removedHeights[item] == nil,
                 let cell = collectionView.cellForItem(at: indexPath) as? TranscriptHostingCell,
                 !cell.reusesMeasurement else { return nil }
@@ -375,6 +377,8 @@ extension TranscriptListViewController {
     // than a screen at once lands, like any catch-up.
     if visit.appliedGrowth > collectionView.bounds.height, hasViewportGeometry { landArrivals() }
     visit.appliedGrowth = 0
+    // Rows that landed in this apply leave nothing to ride.
+    if visit.growths.isEmpty { visit.ride.reset() }
     let grew = collectionView.contentSize.height > contentHeightBefore + 0.5
     // More than a screen at once (one turn's long reply after time away)
     // lands like many rows do.

@@ -11,6 +11,9 @@ extension SessionFeature {
     var shells: [OpenCodeShell]
     /// Running jobs in the tree, kept by `jobUpdated` while away.
     var jobs: [String: OpenCodeJob] = [:]
+    /// Kept by `goalChanged` while away.
+    var goal: OpenCodeGoal?
+    var sideQuestions: [SideQuestion]
     var permissions: [OpenCodePermissionRequest]
     var forms: [OpenCodeFormRequest]
     var formAnswers: [String: [String: OpenCodeFormValue]]
@@ -30,6 +33,7 @@ extension SessionFeature {
     var currentModel: OpenCodeModelRef?
     var pendingModel: OpenCodeModelRef?
     var queuedPicks: [String: OpenCodeModelRef]
+    var agentSelection: AgentSelectionState
     var context: OpenCodeContextUsage?
     var movedWorkKeys: Set<String>
     /// What was on screen as the reader left, for the New divider.
@@ -43,6 +47,8 @@ extension SessionFeature {
       familyReadAt = state.familyReadAt
       shells = state.shells
       jobs = state.jobs
+      goal = state.goal
+      sideQuestions = state.sideQuestions
       permissions = state.permissionRequests
       forms = state.formRequests
       formAnswers = state.formAnswers
@@ -59,6 +65,7 @@ extension SessionFeature {
       currentModel = state.currentModel
       pendingModel = state.pendingModel
       queuedPicks = state.queuedPicks
+      agentSelection = state.agentSelection
       context = state.contextUsage
       // A claim no send has acted on yet isn't a move.
       movedWorkKeys = state.movedWorkKeys.subtracting(state.autoBackgroundClaims.values)
@@ -145,6 +152,8 @@ extension SessionFeature {
       state.shells = shells
       state.restoredShellIDs = Set(shells.map(\.id))
       state.jobs = jobs
+      state.goal = goal
+      state.sideQuestions = sideQuestions
       let promoted = Set(state.promotedPromptIDs).union(SessionFeature.promptIDs(in: state.items))
       // The outbox is the source of truth for this phone's own sends, and
       // the screen may already show them (`restoreOutbox`): they're laid
@@ -158,6 +167,11 @@ extension SessionFeature {
       state.currentModel = currentModel
       state.pendingModel = pendingModel
       state.queuedPicks.merge(queuedPicks) { current, _ in current }
+      let queuedAgents = state.queuedAgentPicks
+      state.agentSelection = agentSelection
+      state.queuedAgentPicks.merge(queuedAgents) { _, current in current }
+      // The agents may have changed meanwhile: the chip lists them again.
+      state.agentSelection.listedDirectory = nil
       state.syncVoiceModel()
       state.sessionSheet?.pendingModel = pendingModel
       state.contextUsage = context

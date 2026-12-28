@@ -48,8 +48,7 @@ struct SessionMediaFeature {
     /// When the list opened: the Media grid's months read relative to it
     /// (“This Month”).
     var now: Date
-    /// Files the session named in its folder, checked by the path it
-    /// named them by: a missing one stays out, and a bare name found in a
+    /// Files the session named, checked by the path it named them by: a missing one stays out, and a bare name found in a
     /// subfolder opens there.
     var fileChecks: [String: AgentFileCheck] = [:]
     /// Paths whose check has started: each is checked once a sheet.
@@ -157,6 +156,7 @@ struct SessionMediaFeature {
 
   @Dependency(\.openCodeClient) var openCodeClient
   @Dependency(\.agentFileCheck) var agentFileCheck
+  @Dependency(\.mediaAvailability) var mediaAvailability
   @Dependency(\.haptics) var haptics
 
   var body: some Reducer<State, Action> {
@@ -218,18 +218,27 @@ struct SessionMediaFeature {
   }
 
   /// Checks the files listed that haven't been: a file the agent named but
-  /// never wrote, or moved since, would open as "File Not Found". Only
-  /// files in the session's folder, at most four reads at a time.
+  /// never wrote, or moved since, would open as "File Not Found". What the
+  /// transcript already found missing leaves at once; the rest are asked about
+  /// at most four at a time, one outside the session's folder by its own
+  /// folder's listing.
   private func checkFiles(_ state: inout State) -> Effect<Action> {
     guard let directory = state.directory else { return .none }
     var unchecked: [AgentFileReference] = []
+    var knowsMissing = false
     for item in state.items {
       guard case let .agentFile(reference) = item.content,
             AgentFileCheckClient.checks(reference, directory: directory),
             state.requestedChecks.insert(reference.path).inserted
       else { continue }
-      unchecked.append(reference)
+      if mediaAvailability.isKnownMissing(reference, server: state.server, directory: directory) {
+        state.fileChecks[reference.path] = .missing
+        knowsMissing = true
+      } else {
+        unchecked.append(reference)
+      }
     }
+    if knowsMissing { state.reindex() }
     let references = unchecked
     guard !references.isEmpty else { return .none }
     let server = state.server

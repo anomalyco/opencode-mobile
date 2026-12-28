@@ -96,6 +96,13 @@ extension HomeFeature {
         return effect
       }
 
+    case let .sideQuestionFinished(sessionID, id, result):
+      let finishedAt = now
+      if let index = state.sessionSnapshots[sessionID]?.sideQuestions.firstIndex(where: { $0.id == id }) {
+        state.sessionSnapshots[sessionID]?.sideQuestions[index].finish(result, at: finishedAt)
+      }
+      return forwardToSession(state, sessionID: sessionID, .sideQuestion(.finished(id: id, result, at: finishedAt)))
+
     case .linkedSessionFetched, .linkedSessionOpened:
       return reduceSessionLinks(into: &state, action: action)
 

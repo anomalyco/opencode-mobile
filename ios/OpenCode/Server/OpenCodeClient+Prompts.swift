@@ -58,6 +58,30 @@ nonisolated extension OpenCodeClient {
     )
   }
 
+  /// The model answers in one reply, so this waits as long as a long answer
+  /// takes. Sent once: a retry is another model call.
+  @concurrent
+  static func requestGenerate(
+    _ server: OpenCodeServer,
+    sessionID: String,
+    prompt: OpenCodeGeneration
+  ) async throws(OpenCodeClientError) -> String {
+    struct Body: Encodable {
+      var prompt: String
+      var files: [PromptBody.File]?
+      var skills: [OpenCodeSkillMention]?
+    }
+    struct Reply: Decodable, Sendable { var text: String }
+    let input = promptBody(
+      messageID: "", text: prompt.text, attachments: prompt.attachments, files: [], delivery: nil, mentions: prompt.mentions
+    )
+    let body = try encodedBody(Body(prompt: input.text, files: input.files, skills: input.skills), describing: "question")
+    let payload: DataPayload<Reply> = try await request(
+      path: "/api/session/\(sessionID)/generate", method: "POST", body: body, timeout: 120, retry: .once, server: server
+    )
+    return payload.data.text
+  }
+
   /// The prompt admission body (see `PromptBody`).
   nonisolated static func promptBody(
     messageID: String,

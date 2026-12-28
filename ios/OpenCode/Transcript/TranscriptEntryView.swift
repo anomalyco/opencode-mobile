@@ -537,17 +537,23 @@ struct TranscriptEntryView: View {
     images: [OpenCodeImageAttachment],
     movies: [OpenCodeTranscriptFile]
   ) -> some View {
-    VStack(alignment: .leading, spacing: TranscriptMetrics.clustered) {
-      if !images.isEmpty {
-        ToolImageMosaic(images: images) { selectedID in
-          if let preview = TranscriptImagePreview(attachments: images, selectedID: selectedID, label: "Tool image", server: server) {
+    let availableImages = ToolImageMosaic.available(images, server: server)
+    let movieReferences = movies.compactMap { file -> AgentFileReference? in
+      if let reference = file.movieReference { return reference }
+      guard !file.isUnavailable, let path = file.path else { return nil }
+      return AgentFileReference(path: path)
+    }
+    return MediaStack(spacing: TranscriptMetrics.clustered) {
+      if !availableImages.isEmpty {
+        ToolImageMosaic(images: availableImages) { selectedID in
+          if let preview = TranscriptImagePreview(attachments: availableImages, selectedID: selectedID, label: "Tool image", server: server) {
             onPreviewImage(preview)
           }
         }
       }
 
-      if !movies.isEmpty {
-        TranscriptFileChips(files: movies, onOpen: onOpenFile)
+      if !movieReferences.isEmpty {
+        AgentFileCards(files: movieReferences, server: server, directory: directory, onOpen: onOpenFile)
       }
     }
   }

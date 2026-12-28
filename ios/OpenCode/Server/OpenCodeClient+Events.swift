@@ -61,6 +61,8 @@ nonisolated enum OpenCodeServerEvent: Equatable, Sendable {
   case shellEnded(shellID: String)
   /// `experimental.job.updated`, ephemeral too: reconnects re-list running jobs.
   case jobUpdated(OpenCodeJob)
+  /// `rpc.opencode.goal.changed`; nil: the goal was cleared.
+  case goalChanged(sessionID: String, OpenCodeGoal?)
   /// A project's name, repository, or icon metadata changed on the server.
   case projectUpdated(OpenCodeProject)
   /// `model.updated` or `provider.updated` (`.models`), `agent.updated`
@@ -85,6 +87,7 @@ nonisolated enum OpenCodeServerEvent: Equatable, Sendable {
          let .inputCancelled(sessionID, _),
          let .contentBatch(sessionID, _),
          let .messageInvalidated(sessionID),
+         let .goalChanged(sessionID, _),
          let .revertChanged(sessionID, _, _):
       return sessionID
     case let .shellStarted(shell):
@@ -703,7 +706,14 @@ nonisolated extension OpenCodeClient {
     /// `experimental.job.updated`'s job.
     var job: OpenCodeJob?
 
+    /// `rpc.opencode.goal.changed`'s session and goal.
+    var goal: GoalPayload?
+
     private struct JobPayload: Decodable { var info: JobInfo }
+    struct GoalPayload: Decodable {
+      var sessionID: String
+      var goal: Lenient<OpenCodeGoal>?
+    }
 
     private enum CodingKeys: String, CodingKey {
       case type, data, location, _tag
@@ -748,6 +758,9 @@ nonisolated extension OpenCodeClient {
         // Its `info` is a job, not a shell.
         data = nil
         job = (try? container.decodeIfPresent(JobPayload.self, forKey: .data))?.info.job
+      } else if type == "rpc.opencode.goal.changed" {
+        data = nil
+        goal = try? container.decodeIfPresent(GoalPayload.self, forKey: .data)
       } else if let type, Self.handledTypes.contains(type) {
         data = try? container.decodeIfPresent(Payload.self, forKey: .data)
       } else {
@@ -802,11 +815,6 @@ nonisolated extension OpenCodeClient {
         var type: String
         var payload: PendingInputsPayload.Item.Payload?
         var delivery: String?
-      }
-
-      struct Lenient<Value: Decodable>: Decodable {
-        var value: Value?
-        init(from decoder: Decoder) throws { value = try? Value(from: decoder) }
       }
 
       /// Where a streamed part belongs, without its text.
@@ -993,6 +1001,8 @@ nonisolated extension OpenCodeClient {
       return .shellEnded(shellID: id)
     case "experimental.job.updated":
       return envelope.job.map { .jobUpdated($0) }
+    case "rpc.opencode.goal.changed":
+      return envelope.goal.map { .goalChanged(sessionID: $0.sessionID, $0.goal?.value) }
     default:
       return nil
     }

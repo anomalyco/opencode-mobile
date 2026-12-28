@@ -1,8 +1,8 @@
 import QuartzCore
 import SwiftUI
 
-/// How a batch of a reply's images is arranged (Image Previews, round 3): one image full width
-/// up to `loneMaxHeight`; two side by side, or stacked when both are wide; three as a hero beside
+/// How a batch of a reply's images is arranged (Image Previews, round 3): one image at its own
+/// shape, full width up to `loneMaxHeight`; two side by side, or stacked when both are wide; three as a hero beside
 /// (or above) the other two; four or more as a mixed grid of justified rows. Each
 /// candidate arrangement is solved for the images' own shapes, and the one
 /// that crops least and stands closest to a comfortable height wins, ties to
@@ -26,12 +26,10 @@ nonisolated struct AgentImageBento: Equatable {
   let height: CGFloat
   var frames: [CGRect] { tiles.map(\.frame) }
 
-  /// Shapes are laid out within this range; a stranger one shows whole in its tile.
+  /// Shapes are laid out within this range; a stranger one fills a tile at its edge.
   static let aspects: ClosedRange<CGFloat> = JustifiedImageRows.aspects
-  /// A tile cropping more than this shows its image whole instead (`fits`).
-  static let maxCrop: CGFloat = 0.3
 
-  init(aspects raw: [CGFloat], width: CGFloat, spacing: CGFloat = 4, loneMaxHeight: CGFloat = 360) {
+  init(aspects raw: [CGFloat], width: CGFloat, spacing: CGFloat = 4, loneMaxHeight: CGFloat = MediaFrame.inlineImageMaxHeight) {
     let aspects = raw.map { $0.isFinite && $0 > 0 ? min(max($0, Self.aspects.lowerBound), Self.aspects.upperBound) : 1 }
     guard !aspects.isEmpty, width > 0 else {
       arrangement = .single
@@ -74,12 +72,6 @@ nonisolated struct AgentImageBento: Equatable {
     return 1 - min(ratio, 1 / ratio)
   }
 
-  /// Whether an image of shape `aspect` shows whole in a tile of `size`
-  /// (letterboxed on the tile) rather than filling it.
-  static func fits(_ size: CGSize, aspect: CGFloat) -> Bool {
-    !aspects.contains(aspect) || crop(size, aspect: aspect) > maxCrop
-  }
-
   private struct Solver {
     let aspects: [CGFloat]
     let width: CGFloat
@@ -107,15 +99,10 @@ nonisolated struct AgentImageBento: Equatable {
       }
     }
 
-    /// Full width up to `loneMaxHeight`. A tall image that would stand much
-    /// narrower keeps its shape and its width, leading; one only a little
-    /// narrower fills the width, cropping gently.
+    /// Its own shape, leading: full width unless that would stand it past
+    /// `loneMaxHeight`. Never stretched, never cropped.
     func single() -> [CGRect] {
-      let aspect = aspects[0]
-      let natural = width / aspect
-      guard natural > loneMaxHeight else { return [CGRect(x: 0, y: 0, width: width, height: natural)] }
-      let w = loneMaxHeight * aspect
-      return [CGRect(x: 0, y: 0, width: w >= width * 0.8 ? width : w, height: loneMaxHeight)]
+      [CGRect(origin: .zero, size: MediaFrame.fittedImageSize(aspect: aspects[0], columnWidth: width, maxHeight: loneMaxHeight))]
     }
 
     /// `indices` side by side across `width`, sharing one height: their own
@@ -295,7 +282,7 @@ nonisolated struct AgentImageBento: Equatable {
 struct AgentImageBentoLayout: Layout {
   let aspects: [CGFloat]
   var spacing: CGFloat = 4
-  var loneMaxHeight: CGFloat = 360
+  var loneMaxHeight = MediaFrame.inlineImageMaxHeight
 
   struct Cache {
     var width: CGFloat = -1

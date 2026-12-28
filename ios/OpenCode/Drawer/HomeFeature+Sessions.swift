@@ -173,6 +173,10 @@ extension HomeFeature {
       state.noteModel(model, sessionID: sessionID)
       return .none
 
+    case let .agentApplied(sessionID, agent):
+      if let index = state.sessions.firstIndex(where: { $0.id == sessionID }) { state.sessions[index].agent = agent }
+      return .none
+
     case let .voice(.presented(.delegate(.modelSwitched(sessionID?, model)))):
       state.noteModel(model, sessionID: sessionID, replacesPick: true)
       return .none
@@ -240,6 +244,22 @@ extension HomeFeature {
         return resolveSessionLinks(ids, into: &state)
       case let .openSessionLink(id):
         return openSessionLink(id, into: &state)
+      case let .answerSideQuestion(sessionID, id, prompt):
+        let server = state.server
+        let openCodeClient = openCodeClient
+        return .run { send in
+          do throws(OpenCodeClientError) {
+            let answer = try await openCodeClient.generate(server, sessionID, prompt)
+            await send(.sideQuestionFinished(sessionID: sessionID, id: id, .success(answer)))
+          } catch {
+            guard !Task.isCancelled else { return }
+            AppLog.network.notice("Couldn’t answer a side question: \(error.logSummary)")
+            await send(.sideQuestionFinished(sessionID: sessionID, id: id, .failure(error)))
+          }
+        }
+        .cancellable(id: SessionFeature.CancelID.sideQuestion(id), cancelInFlight: true)
+      case let .cancelSideQuestion(id):
+        return .cancel(id: SessionFeature.CancelID.sideQuestion(id))
       case .callRequested:
         return startCallOnTop(&state)
       case let .togglePin(sessionID):

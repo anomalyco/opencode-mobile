@@ -42,10 +42,9 @@ struct AllExperimentsTests {
       await store.send(.allExperimentsChanged(true))
       await settle(store)
       for feature in ExperimentalGroup.allCases.flatMap(\.features) {
-        let expected = ![ExperimentalFeature.agentSelection, .backgroundCallIntent, .shareScreenWithAgents, .inboxSidebar].contains(feature)
+        let expected = ![ExperimentalFeature.backgroundCallIntent, .shareScreenWithAgents, .inboxSidebar].contains(feature)
         #expect(on(feature) == expected, "\(feature)")
       }
-      #expect(!ExperimentalFeature.agentSelection.joinsAll, "the agent chip is only for those who ask for it")
       #expect(!ExperimentalFeature.backgroundCallIntent.joinsAll)
       #expect(!ExperimentalFeature.shareScreenWithAgents.joinsAll)
       #expect(log.value == ["sound.prepare"], "Sound Effects preloads as All turns it on")
@@ -119,28 +118,6 @@ struct AllExperimentsTests {
       await store.send(.allExperimentsChanged(false))
       await settle(store)
       #expect(!on(.inAppBrowser))
-    }
-  }
-
-  /// Agent Selection isn't part of All: switching All on or off, and
-  /// launch while it's on, leave the agent chip as the person set it.
-  @Test(arguments: [false, true])
-  func allLeavesAgentSelectionAlone(agentOn: Bool) async {
-    await withDefaults("agent-\(agentOn)") { defaults in
-      defaults.set(agentOn, forKey: "experimental-agent-selection")
-      let store = store(LockIsolated([]))
-      await store.send(.allExperimentsChanged(true))
-      await settle(store)
-      #expect(on(.agentSelection) == agentOn)
-      #expect(on(.hideModels), "the rest of the Composer group still joins")
-      ExperimentalFeature.adoptNewExperimentsIntoAll()
-      #expect(on(.agentSelection) == agentOn)
-      #expect(defaults.object(forKey: "experimental-all-saved-agent-selection") == nil, "nothing saved for it")
-      await store.send(.experimentalFeatureChanged(.agentSelection, !agentOn))
-      #expect(defaults.object(forKey: "experimental-all-skip-agent-selection") == nil, "flipping it isn't a skip")
-      await store.send(.allExperimentsChanged(false))
-      await settle(store)
-      #expect(on(.agentSelection) == !agentOn, "All turning off keeps the person's choice")
     }
   }
 

@@ -112,6 +112,9 @@ subagent (`POST /api/session/<child>/interrupt`) ends it and its job. `/lab/stat
 and `jobCancels`. `/lab/jobs {settleSilently: id}` ends a running job without its event, as one
 missed while the stream was down: only a re-read sees it, so a row stays until `/lab/reconnect`
 drops the stream and the app's reconnect lists the jobs again.
+`/lab/goal` (`{goal: {objective, status, reason?} | null}`, any checkpoint) sets the session's goal:
+`status` is `active`, `paused` or `complete`. It serves `POST /api/rpc/opencode.goal/get`, announces
+`rpc.opencode.goal.changed`, and follows the `goal` command's `pause`, `resume` and `clear`.
 The `shell-glyph` checkpoint leaves the session running a shell tool (`bun test --watch`) with a
 background dev server beside it, so the capsule reads “1 shell”; `/lab/shell-glyph` (`{}`, about 29 s)
 grows both captures bursty, then steady (800 B/s), then not at all, reporting its clock as `showcase`.
@@ -136,6 +139,8 @@ and reload. See [transcript stability and promotion](../docs/transcript-flicker.
 `/lab/idle-admission` (`{ms: 0...5000}`) holds an idle send in the inbox that long,
 announced with `session.inbox.enqueued`, before its run's first step delivers it,
 as the server does; inbox reads then list a message the transcript already shows.
+`/lab/side-questions` (`{ms?: 0...60000, failures?: 0...20}`) sets how long a `/btw`
+question's `POST …/generate` takes, and how many of the next ones answer a 503.
 
 The Session sheet's routes are served for the lab session: `PATCH /api/session/{id}`
 (rename, announced with `session.renamed`; an empty title is Auto Rename, which

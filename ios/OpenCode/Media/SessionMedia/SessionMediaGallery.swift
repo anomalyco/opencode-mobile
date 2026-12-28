@@ -52,7 +52,9 @@ nonisolated enum SessionMediaGalleryPlan {
         original: resolved?.original ?? nil
       )
     case let .file(reference):
-      return TranscriptImagePreview.Page(file: reference, directory: directory)
+      var page = TranscriptImagePreview.Page(file: reference, directory: directory)
+      page.isUserSent = item.origin == .user
+      return page
     case nil:
       return nil
     }

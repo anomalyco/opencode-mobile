@@ -59,10 +59,12 @@ struct SessionView: View {
   @State var attachmentError: String?
   @ScaledMetric(relativeTo: .subheadline) var locationFooterHeight = SharedLocationCard.defaultCompactFooterHeight
   @State var showsQueuedMessages = false
-  @State var showsBackgroundWork = false
+  /// The capsule above the composer whose panel is open.
+  @State var openCapsule: CapsuleID?
   /// The queued-messages sheet zooms out of the pill that opens it.
   @Namespace var queuedMessagesZoom
   @State var imageImporter = ComposerImageImporter()
+  @State var mediaHost = SessionMediaHost()
   @State var fileImporter = ComposerFileImporter()
   @State var showsFileImporter = false
   @State var showsAllPhotos = false
@@ -512,11 +514,14 @@ struct SessionView: View {
     #if DEBUG
     .overlay(alignment: .topLeading) { debugGlassTraceOverlay }
     #endif
-    .backgroundWork(store: store, isPresented: $showsBackgroundWork, isCovered: composerPanelCovers, transcript: scrollEdgeBridge) {
+    .capsuleLayer(store: store, open: $openCapsule, isCovered: composerPanelCovers, transcript: scrollEdgeBridge) {
       modelListFocusRestore.cancel()
       endTextFocus()
       // The capsule draws above the menu's dismiss area: tapping it closes the menu.
       if attachmentMenu != .closed { closeAttachmentMenu() }
+    }
+    .sheet(item: $store.scope(\.shellOutput, action: \.shellOutput)) { shellStore in
+      ShellOutputView(store: shellStore)
     }
     .environment(\.agentActivityScope, "\(store.server.persistenceID)|\(store.session?.id ?? "draft")")
     .environment(\.dotScopeCovered, store.isCovered)
@@ -674,6 +679,7 @@ struct SessionView: View {
     } message: { upload in
       Text(upload.message)
     }
+    .modifier(InlineMediaSaveAlertModifier(controller: mediaHost.inlineVideoPlayer))
   }
 
   private func viewerFileContext() -> (home: String?, fallbacks: [String]) {
@@ -695,17 +701,41 @@ struct SessionView: View {
     let context = viewerFileContext()
     var seeded = opening
     stampFileContext(in: &seeded, home: context.home, fallbacks: context.fallbacks)
+    let openingFile = seeded.pages.first(where: { $0.id == seeded.id })?.file
     let media = SessionVisualMedia(items: store.items, server: store.server, directory: store.session?.directory, serverHome: context.home, fallbackPaths: context.fallbacks)
-    let preview: TranscriptImagePreview = if let file = seeded.pages.first(where: { $0.id == seeded.id })?.file {
-      media.preview(file: file) ?? seeded
+    var preview: TranscriptImagePreview = if let openingFile {
+      media.preview(file: openingFile) ?? seeded
     } else {
       media.preview(opening: seeded)
     }
+    mediaHost.attachBorrowedPlayback(
+      for: openingFile?.reference,
+      server: store.server,
+      directory: store.session?.directory,
+      into: &preview
+    )
+    presentPreparedViewer(preview, sessionMedia: media)
+  }
+
+  private func presentPreparedViewer(_ preview: TranscriptImagePreview, sessionMedia: SessionVisualMedia? = nil) {
     let add = drawingHandler()
-    let viewer = Store(initialState: FullscreenViewerFeature.State(preview: preview, allowsDrawing: add != nil)) {
-      FullscreenViewerFeature(addDrawing: add, sessionMedia: media)
+    let host = mediaHost
+    let reduces = reducedMotion
+    host.setRestoreHandler { [weak host] restored in
+      guard let host else { return }
+      let restoredStore = Store(initialState: FullscreenViewerFeature.State(preview: restored, allowsDrawing: add != nil)) {
+        FullscreenViewerFeature(addDrawing: add, sessionMedia: sessionMedia) { [weak host] pageID, stillSelected in
+          host?.returnBorrowed(pageID: pageID, stillSelected: stillSelected)
+        }
+      }
+      FullscreenViewer.present(restoredStore, reducesMotion: reduces, pictureInPicture: host.pictureInPicture)
     }
-    FullscreenViewer.present(viewer, reducesMotion: reducedMotion)
+    let viewer = Store(initialState: FullscreenViewerFeature.State(preview: preview, allowsDrawing: add != nil)) {
+      FullscreenViewerFeature(addDrawing: add, sessionMedia: sessionMedia) { pageID, stillSelected in
+        host.returnBorrowed(pageID: pageID, stillSelected: stillSelected)
+      }
+    }
+    FullscreenViewer.present(viewer, reducesMotion: reduces, pictureInPicture: host.pictureInPicture)
   }
 
   /// Session Media's gallery: the session's images, video and audio as the
@@ -718,21 +748,25 @@ struct SessionView: View {
       let context = viewerFileContext()
       stampFileContext(in: &preview, home: context.home, fallbacks: context.fallbacks)
     }
-    let add = drawingHandler()
-    let viewer = Store(initialState: FullscreenViewerFeature.State(preview: preview, allowsDrawing: add != nil)) {
-      FullscreenViewerFeature(addDrawing: add)
-    }
-    FullscreenViewer.present(viewer, reducesMotion: reducedMotion)
+    let openingFile = preview.pages.first(where: { $0.id == preview.id })?.file
+    mediaHost.attachBorrowedPlayback(
+      for: openingFile?.reference,
+      server: store.server,
+      directory: store.session?.directory,
+      into: &preview
+    )
+    presentPreparedViewer(preview)
   }
 }
 
 extension FullscreenViewer {
   static func present(_ store: StoreOf<FullscreenViewerFeature>, reducesMotion: Bool,
+                      pictureInPicture: MediaPiPSession? = nil,
                       flightAccessories: (@MainActor (String) -> [MediaFlightAccessory])? = nil,
                       onDismiss: (() -> Void)? = nil) {
     MediaPresenter.present(sourceID: store.selectedID, isMedia: store.selectedPage?.file?.reference.kind.isMedia ?? true,
                            reducesMotion: reducesMotion, flightAccessories: flightAccessories, onDismiss: onDismiss) {
-      FullscreenViewer(store: store, viewer: $0)
+      FullscreenViewer(store: store, viewer: $0, pictureInPicture: pictureInPicture)
     }
   }
 }

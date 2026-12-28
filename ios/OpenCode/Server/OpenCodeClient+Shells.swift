@@ -75,6 +75,24 @@ nonisolated extension OpenCodeClient {
   }
 
   @concurrent
+  static func requestGoal(
+    _ server: OpenCodeServer,
+    directory: String,
+    sessionID: String
+  ) async throws(OpenCodeClientError) -> OpenCodeGoal? {
+    struct Payload: Decodable, Sendable { var output: Lenient<OpenCodeGoal>? }
+    let payload: Payload = try await request(
+      path: "/api/rpc/opencode.goal/get",
+      query: locationQuery(directory),
+      method: "POST",
+      body: try encodedBody(["input": ["sessionID": sessionID]], describing: "goal request"),
+      idempotency: .idempotent,
+      server: server
+    )
+    return payload.output?.value
+  }
+
+  @concurrent
   static func requestStopShell(
     _ server: OpenCodeServer,
     directory: String,

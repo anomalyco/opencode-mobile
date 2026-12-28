@@ -206,6 +206,10 @@ final class MediaViewerState {
   private(set) var sourceID: String?
   /// The image on screen, flown in and out in place of the content.
   @ObservationIgnored private(set) var image: UIImage?
+  /// The media on screen is a video already drawing: drags and the flight
+  /// home move the content itself, still playing. `image`, its poster,
+  /// still flies in.
+  @ObservationIgnored var isLiveVideo = false
   /// A zoomed-in image pans instead of dismissing.
   var isZoomed = false
   /// Close and the page position step aside while a drag dismisses.
@@ -235,12 +239,15 @@ final class MediaViewerState {
   }
 
   /// The content moved to another page or finished loading its image.
-  func show(sourceID: String?, image: UIImage?) {
+  func show(sourceID: String?, image: UIImage?, isLiveVideo: Bool = false) {
     let moved = sourceID != self.sourceID
     self.sourceID = sourceID
     self.image = image
-    isZoomed = false
-    if moved { onShow() }
+    self.isLiveVideo = isLiveVideo
+    if moved {
+      isZoomed = false
+      onShow()
+    }
   }
 
   func setStatusBarHidden(_ hidden: Bool) {
@@ -412,6 +419,8 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
   private var dragStart = CGRect.zero
   private var dragStartDistance: CGFloat = 0
   private var dragCarry = CGPoint.zero
+  /// The still being dragged, chosen as the drag begins; nil drags the content.
+  private var draggedImage: UIImage?
   #if DEBUG
   private let trace = MediaTransitionTrace()
   #endif
@@ -532,6 +541,7 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
   /// Where the image rests: where the page lays it out, or else fitted to
   /// the screen.
   private var restingFrame: CGRect {
+    if state.isLiveVideo, let frame = state.mediaFrame { return frame }
     guard let size = state.image?.size, size.width > 0, size.height > 0 else { return view.bounds }
     return state.mediaFrame ?? AVMakeRect(aspectRatio: size, insideRect: view.bounds)
   }
@@ -624,6 +634,24 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
     }
   }
 
+  /// Rounds the active page's live video surface (`MediaZoomScrollView.imageView`)
+  /// during an interactive dismiss drag and fly-home without clipping fading chrome.
+  private func setPageCornerRadius(
+    _ radius: CGFloat, corners: CACornerMask = .all, keepClipping: Bool = false, in root: UIView? = nil
+  ) {
+    let parent = root ?? host.view!
+    for child in parent.subviews {
+      if let zoom = child as? MediaZoomScrollView, zoom.isSelected {
+        zoom.imageView.clipsToBounds = keepClipping || radius > 0
+        zoom.imageView.layer.cornerCurve = .continuous
+        zoom.imageView.layer.maskedCorners = corners
+        zoom.imageView.layer.cornerRadius = radius
+      } else {
+        setPageCornerRadius(radius, corners: corners, keepClipping: keepClipping, in: child)
+      }
+    }
+  }
+
   /// The content draws the image again; the flight goes once it has.
   private func land(_ generation: Int) {
     guard generation == flightGeneration, !isLeaving else { return }
@@ -690,9 +718,11 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
     }
   }
 
-  /// The transform about the view's center that maps `rect` onto `target`.
-  private func transform(from rect: CGRect, to target: CGRect) -> CGAffineTransform {
-    let scale = min(target.width / max(rect.width, 1), target.height / max(rect.height, 1))
+  /// The transform about the view's center that maps `rect` onto `target`,
+  /// inside it or, when it `fills`, covering it.
+  private func transform(from rect: CGRect, to target: CGRect, fills: Bool = false) -> CGAffineTransform {
+    let widths = target.width / max(rect.width, 1), heights = target.height / max(rect.height, 1)
+    let scale = fills ? max(widths, heights) : min(widths, heights)
     let center = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
     return CGAffineTransform(
       translationX: target.midX - center.x - scale * (rect.midX - center.x),
@@ -700,14 +730,31 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
     ).scaledBy(x: scale, y: scale)
   }
 
+  /// A view transform (about the view's center) as one between the content's
+  /// own points and the screen's.
+  private func aboutCenter(_ transform: CGAffineTransform) -> CGAffineTransform {
+    CGAffineTransform(translationX: -view.bounds.midX, y: -view.bounds.midY)
+      .concatenating(transform)
+      .concatenating(CGAffineTransform(translationX: view.bounds.midX, y: view.bounds.midY))
+  }
+
   private var drag: MediaDismissDrag { MediaDismissDrag(screenHeight: view.bounds.height) }
 
+  /// The still that stands in for the content in a drag or a flight home. A
+  /// live video has none and moves itself, unless its poster is still flying
+  /// in, when that's what is on screen.
+  private var flightImage: UIImage? {
+    state.isLiveVideo && flight == nil ? nil : state.image
+  }
+
   private func dragPan(_ pan: UIPanGestureRecognizer) {
-    if let image = state.image {
-      dragImage(pan, image: image)
+    if pan.state == .began { draggedImage = flightImage }
+    if let draggedImage {
+      dragImage(pan, image: draggedImage)
     } else {
       dragContent(pan)
     }
+    if pan.state != .began, pan.state != .changed { draggedImage = nil }
   }
 
   /// An image is dragged as the flight: it shrinks about the finger, so the
@@ -807,6 +854,11 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
         translationX: (dragAnchor.x - center.x) * (1 - scale) + translation.x + dragCarry.x,
         y: (dragAnchor.y - center.y) * (1 - scale) + translation.y + dragCarry.y
       ).scaledBy(x: scale, y: scale)
+      if state.isLiveVideo {
+        let target = shape(of: source)
+        let radius = drag.cornerRadius(at: distance, toward: target.radius) / max(scale, 0.01)
+        setPageCornerRadius(radius, corners: target.corners)
+      }
       backdrop.alpha = drag.backdropAlpha(at: distance)
       setStatusBarLight(backdrop.alpha > 0.5)
     default:
@@ -815,10 +867,15 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
         flyOut(velocity: velocity)
       } else {
         let speed = springVelocity(velocity, from: host.view.frame, to: view.bounds)
-        Motion.panelOpen.animate(reduceMotion: reducesMotion, velocity: speed) {
+        let corners = shape(of: source).corners
+        let isLive = state.isLiveVideo
+        Motion.panelOpen.animate(reduceMotion: reducesMotion, velocity: speed, animations: {
           self.host.view.transform = .identity
+          if isLive { self.setPageCornerRadius(0, corners: corners, keepClipping: true) }
           self.backdrop.alpha = 1
-        }
+        }, completion: { _ in
+          if isLive, self.host.view.transform.isIdentity { self.setPageCornerRadius(0) }
+        })
         setChromeHidden(false)
         setStatusBarLight(true)
       }
@@ -886,7 +943,7 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
       }
     }
 
-    if let image = state.image {
+    if let image = flightImage {
       let flight = flightView(image: image, frame: restingFrame)
       dropAccessories()
       state.mediaHidden = true
@@ -916,6 +973,26 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
           self.backdrop.alpha = 0
         }, completion: finish)
       }
+    } else if let target, state.isLiveVideo {
+      // Still playing all the way home, taking the thumbnail's shape.
+      catchHostTransform()
+      let rest = restingFrame
+      let landing = transform(from: rest, to: target, fills: true)
+      let speed = springVelocity(velocity, from: rest.applying(aboutCenter(host.view.transform)), to: target)
+      let mask = UIView(frame: host.view.bounds)
+      mask.backgroundColor = .black
+      mask.layer.cornerCurve = .continuous
+      let shape = shape(of: source)
+      mask.layer.maskedCorners = shape.corners
+      host.view.mask = mask
+      role.animate(phase, reduceMotion: reducesMotion, velocity: speed, animations: {
+        self.host.view.transform = landing
+        mask.frame = target.applying(self.aboutCenter(landing).inverted())
+        let targetRadius = shape.radius / max(landing.a, 0.01)
+        mask.layer.cornerRadius = targetRadius
+        self.setPageCornerRadius(targetRadius, corners: shape.corners)
+        self.backdrop.alpha = 0
+      }, completion: finish)
     } else {
       let current = catchHostTransform()
       let drawn = host.view.frame
@@ -969,7 +1046,7 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
     wirePagers(in: host.view)
     var current = touch.view
     while let view = current {
-      if view is MediaFilmstripTouchView { return false }
+      if view is MediaFilmstripTouchView || view is MediaScrubberTouchView { return false }
       current = view.superview
     }
     return !isLeaving

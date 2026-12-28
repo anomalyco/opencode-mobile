@@ -135,7 +135,7 @@ extension SessionView {
   private var composerPills: some View {
     composerPillStack
       .animation(composerColumnAnimation(opening: !queuedMessages.isEmpty), value: queuedMessages.map(\.id))
-      .animation(composerColumnAnimation(opening: store.hasBackgroundWork), value: store.hasBackgroundWork)
+      .animation(composerColumnAnimation(opening: hasCapsules), value: hasCapsules)
       .animation(composerColumnAnimation(opening: callCapsuleStatus != nil), value: callCapsuleStatus)
   }
 
@@ -166,7 +166,7 @@ extension SessionView {
     photoSheetShown: Bool = false,
     recentPeekShown: Bool = false,
     plusCameraExpanded: Bool = false,
-    showsBackgroundWork: Bool = false,
+    showsCapsulePanel: Bool = false,
     autocompleteShown: Bool = false,
     requestPanelTracking: Bool = false,
     requestPanelBottom: CGFloat? = nil,
@@ -175,7 +175,7 @@ extension SessionView {
   ) -> Bool {
     let covered = dictationHold != nil || attachmentMenu != .closed || attachmentMenuTouching
       || photoSheetShown || recentPeekShown || plusCameraExpanded
-      || showsBackgroundWork || autocompleteShown
+      || showsCapsulePanel || autocompleteShown
       || requestPanelTracking
     guard !covered else { return true }
     guard let start else { return false }
@@ -194,7 +194,7 @@ extension SessionView {
       photoSheetShown: photoSheet.isShown,
       recentPeekShown: recentPeek.isShown,
       plusCameraExpanded: plusCamera.expanded,
-      showsBackgroundWork: showsBackgroundWork,
+      showsCapsulePanel: openCapsule != nil,
       autocompleteShown: autocompleteController.isShown,
       requestPanelTracking: requestPanelGesture.isTracking,
       requestPanelBottom: docksRequest ? attachmentMenuAnchors.composer.minY : nil,
@@ -204,7 +204,7 @@ extension SessionView {
   }
 
   var hasComposerPills: Bool {
-    store.hasBackgroundWork || !queuedMessages.isEmpty || callCapsuleStatus != nil
+    hasCapsules || !queuedMessages.isEmpty || callCapsuleStatus != nil
   }
 
   /// The call's status pill: reconnecting, or a lost call.
@@ -215,7 +215,7 @@ extension SessionView {
 
   /// The pill rows' layout and where Jump to latest stands: `ComposerPillRows`.
   @ViewBuilder private var composerPillStack: some View {
-    let hasActivity = store.hasBackgroundWork
+    let hasActivity = hasCapsules
     let hasQueued = !queuedMessages.isEmpty
     let callStatus = callCapsuleStatus
     if hasActivity || hasQueued || callStatus != nil {
@@ -223,10 +223,8 @@ extension SessionView {
         hasActivity: hasActivity,
         hasCall: callStatus != nil,
         hasQueued: hasQueued,
-        activity: { backgroundActivity },
-        activityProbe: { BackgroundWorkCapsuleSpace(
-          agents: store.activeSubagents.count, shells: store.backgroundShells.count, scripts: store.backgroundScripts.count
-        ) },
+        activity: { CapsuleSpaces(store: store, fit: $0) },
+        activityProbe: { CapsuleSpaces(store: store, fit: $0) },
         call: {
           if let callStatus {
             VoiceCallStatusCapsule(status: callStatus) { callStore?.send($0.action) }
@@ -253,16 +251,7 @@ extension SessionView {
       .passesDragsToTranscript(scrollEdgeBridge, isEnabled: isShown)
   }
 
-  /// The capsule's place in the pill row. The capsule itself, its glass,
-  /// tap and accessibility, is drawn by `backgroundWork` above, in the glass
-  /// container it morphs into the panel in.
-  private var backgroundActivity: some View {
-    BackgroundWorkCapsuleSpace(
-      agents: store.activeSubagents.count, shells: store.backgroundShells.count, scripts: store.backgroundScripts.count
-    )
-      .backgroundActivityAnchor()
-      .transition(.identity)
-  }
+  private var hasCapsules: Bool { store.hasBackgroundWork || store.goal != nil || !store.sideQuestions.isEmpty }
 
   func sendMessage(_ action: SessionFeature.Action = .sendTapped) {
     if case .returnKeyTapped = action, !canSend {
@@ -513,7 +502,7 @@ extension SessionView {
       // changed it meanwhile (its fold, a page) wasn't followed: its height
       // may never change again, so the glass takes it as laid out now.
       if let height = requestPanelGesture.laidOut { followRequestPanel(height: height) }
-      showsBackgroundWork = false
+      openCapsule = nil
       // The call's card makes way in `floatingCallCoverage`.
       if attachmentMenu != .closed {
         withAnimation(AttachmentMenuMotion.close(reduceMotion: reducedMotion)) { attachmentMenu = .closed }

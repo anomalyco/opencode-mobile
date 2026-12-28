@@ -272,15 +272,15 @@ struct ComposerAutocompleteTests {
       $0.autocomplete.recomputeRows()
     }
 
-    #expect(store.state.autocomplete.selectedRowID == "command:review")
-    // In bottom order, ↑ (-1) steps to index 1 ("command:compact"), and ↓ (+1) steps back to index 0 ("command:review").
+    #expect(store.state.autocomplete.selectedRowID == "command:btw")
+    // In bottom order, ↑ (-1) steps to index 1 ("command:review"), and ↓ (+1) steps back to index 0 ("command:btw").
     await store.send(.autocomplete(.moveHighlight(-1))) {
       $0.autocomplete.userMovedSelection = true
-      $0.autocomplete.selectedRowID = "command:compact"
+      $0.autocomplete.selectedRowID = "command:review"
     }
     await store.send(.autocomplete(.moveHighlight(1))) {
       $0.autocomplete.userMovedSelection = true
-      $0.autocomplete.selectedRowID = "command:review"
+      $0.autocomplete.selectedRowID = "command:btw"
     }
 
     // Dismiss via Escape / outside tap.
