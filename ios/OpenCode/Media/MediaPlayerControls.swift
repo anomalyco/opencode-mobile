@@ -756,7 +756,7 @@ struct MediaTransportBar: View {
       HStack(spacing: 10) {
         elapsed
         scrubber(identifier: "media-player-scrubber")
-        remaining
+        if let duration = playback.duration { remaining(duration) }
       }
       if playback.hasAudioTrack { mute }
     }
@@ -775,7 +775,7 @@ struct MediaTransportBar: View {
     return HStack(spacing: 8) {
       if isWide || !dynamicTypeSize.isAccessibilitySize { elapsed }
       scrubber(identifier: "inline-video-scrubber")
-      if isWide { remaining }
+      if isWide, let duration = playback.duration { remaining(duration) }
     }
     .padding(.horizontal, 12)
     // 36 pt of glass inside the bar's 44 pt target.
@@ -784,38 +784,23 @@ struct MediaTransportBar: View {
     }
   }
 
-  private var elapsed: some View {
-    time(
-      MediaTimeFormat.duration(playback.currentTime),
+  private var elapsed: MediaTimeLabel {
+    MediaTimeLabel(
+      text: MediaTimeFormat.duration(playback.currentTime),
       widest: MediaTimeFormat.duration(playback.duration ?? 0),
       opacity: 1.0, alignment: .leading
     )
   }
 
-  @ViewBuilder private var remaining: some View {
-    if let duration = playback.duration {
-      time(
-        MediaTimeFormat.remaining(elapsed: playback.currentTime, duration: duration),
-        widest: MediaTimeFormat.remaining(elapsed: 0, duration: duration),
-        opacity: 0.92, alignment: .trailing
-      )
-    }
+  private func remaining(_ duration: TimeInterval) -> MediaTimeLabel {
+    MediaTimeLabel(
+      text: MediaTimeFormat.remaining(elapsed: playback.currentTime, duration: duration),
+      widest: MediaTimeFormat.remaining(elapsed: 0, duration: duration),
+      opacity: 0.92, alignment: .trailing
+    )
   }
 
-  /// As wide as it will ever get, so the bar keeps its length as digits come
-  /// and go. The scrubber reads the position to VoiceOver.
-  private func time(_ text: String, widest: String, opacity: Double, alignment: Alignment) -> some View {
-    Text(widest)
-      .hidden()
-      .overlay(alignment: alignment) { Text(text).fixedSize() }
-      .font(.caption.monospacedDigit())
-      .foregroundStyle(.white.opacity(contrast == .increased ? 1 : opacity))
-      .lineLimit(1)
-      .fixedSize()
-      .accessibilityHidden(true)
-  }
-
-  private func scrubber(identifier: String) -> some View {
+  private func scrubber(identifier: String) -> MediaScrubber {
     MediaScrubber(
       fraction: playback.fraction,
       isInteractive: playback.duration != nil,
@@ -858,5 +843,32 @@ struct MediaTransportBar: View {
     .accessibilityLabel(playback.isMuted ? "Unmute" : "Mute")
     .accessibilityIdentifier("media-player-mute")
     .transition(.opacity)
+  }
+}
+
+/// As wide as it will ever get, so the bar keeps its length as digits come
+/// and go. The scrubber reads the position to VoiceOver.
+///
+/// Kept as a concrete `View` (and gated with `if let` at the `HStack` call
+/// sites rather than a `@ViewBuilder` `some View` property) so
+/// `SWIFT_ENABLE_OPAQUE_TYPE_ERASURE` never nests an erased label inside an
+/// erased `Optional<DebugReplaceableView>`, which crashes SwiftUI with a
+/// `DebugReplaceableViewStorage` cast failure when `duration` arrives.
+private struct MediaTimeLabel: View {
+  let text: String
+  let widest: String
+  let opacity: Double
+  let alignment: Alignment
+  @Environment(\.colorSchemeContrast) private var contrast
+
+  var body: some View {
+    Text(widest)
+      .hidden()
+      .overlay(alignment: alignment) { Text(text).fixedSize() }
+      .font(.caption.monospacedDigit())
+      .foregroundStyle(.white.opacity(contrast == .increased ? 1 : opacity))
+      .lineLimit(1)
+      .fixedSize()
+      .accessibilityHidden(true)
   }
 }
