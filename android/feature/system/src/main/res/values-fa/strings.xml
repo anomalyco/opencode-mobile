@@ -186,6 +186,7 @@
     <string name="system_share_new_session_in_project_description">جلسه جدید در %1$s</string>
     <string name="system_share_choose_project_description">انتخاب پروژه آن</string>
     <string name="system_share_message_placeholder">پیام</string>
+    <string name="system_share_dictation_failed">شروع تایپ صوتی در حال حاضر ممکن نشد</string>
     <string name="system_share_sent_to">به %1$s ارسال شد</string>
     <string name="system_share_sending_description">در حال ارسال</string>
     <string name="system_share_sent_description">ارسال شد</string>

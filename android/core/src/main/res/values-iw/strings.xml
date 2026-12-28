@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">בחירת סוכן</string>
     <string name="core_experiment_hide_models_title">הסתרת מודלים לא בשימוש</string>
+    <string name="core_experiment_share_sheet_dictation_title">הכתבה בחלונית השיתוף</string>
     <string name="core_experiment_auto_accept_permissions_title">אישור אוטומטי של הרשאות</string>
     <string name="core_experiment_background_call_intent_title">קיצור דרך לשיחה ברקע</string>
     <string name="core_experiment_voice_session_delegator_title">מנתב הפעלות OpenCode</string>

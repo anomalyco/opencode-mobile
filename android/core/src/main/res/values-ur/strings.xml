@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">ایجنٹ کا انتخاب</string>
     <string name="core_experiment_hide_models_title">غیر استعمال شدہ ماڈلز چھپائیں</string>
+    <string name="core_experiment_share_sheet_dictation_title">شیئر شیٹ میں بول کر لکھنا</string>
     <string name="core_experiment_auto_accept_permissions_title">اجازتیں خودکار قبول کریں</string>
     <string name="core_experiment_background_call_intent_title">بیک گراؤنڈ کال شارٹ کٹ</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode سیشن ڈیلیگیٹر</string>
