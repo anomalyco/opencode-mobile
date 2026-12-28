@@ -94,6 +94,7 @@
     <string name="session_sheet_cost">עלות</string>
     <string name="session_sheet_media">מדיה</string>
     <string name="session_sheet_media_value">קבצים וקישורים</string>
+    <string name="session_archive">העבר לארכיון</string>
     <string name="session_delete_session">מחק הפעלה</string>
     <string name="session_rename_placeholder">כותרת</string>
     <string name="session_auto_rename">שינוי שם אוטומטי</string>

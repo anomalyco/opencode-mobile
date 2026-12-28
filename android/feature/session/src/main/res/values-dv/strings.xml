@@ -94,6 +94,7 @@
     <string name="session_sheet_cost">ޚަރަދު</string>
     <string name="session_sheet_media">މީޑިއާ</string>
     <string name="session_sheet_media_value">ފައިލްތަކާއި ލިންކްތައް</string>
+    <string name="session_archive">އާކައިވް</string>
     <string name="session_delete_session">ސެޝަން ފުހެލާ</string>
     <string name="session_rename_placeholder">ސުރުޚީ</string>
     <string name="session_auto_rename">އޮޓޯއިން ނަން ބަދަލުކުރާ</string>

@@ -94,6 +94,7 @@
     <string name="session_sheet_cost">هزینه</string>
     <string name="session_sheet_media">رسانه</string>
     <string name="session_sheet_media_value">فایل‌ها و پیوندها</string>
+    <string name="session_archive">بایگانی</string>
     <string name="session_delete_session">حذف جلسه</string>
     <string name="session_rename_placeholder">عنوان</string>
     <string name="session_auto_rename">تغییر نام خودکار</string>

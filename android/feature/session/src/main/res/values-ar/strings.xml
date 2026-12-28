@@ -94,6 +94,7 @@
     <string name="session_sheet_cost">التكلفة</string>
     <string name="session_sheet_media">الوسائط</string>
     <string name="session_sheet_media_value">الملفات والروابط</string>
+    <string name="session_archive">أرشفة</string>
     <string name="session_delete_session">حذف الجلسة</string>
     <string name="session_rename_placeholder">العنوان</string>
     <string name="session_auto_rename">إعادة تسمية تلقائية</string>

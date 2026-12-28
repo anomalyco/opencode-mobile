@@ -94,6 +94,7 @@
     <string name="session_sheet_cost">لاگت</string>
     <string name="session_sheet_media">میڈیا</string>
     <string name="session_sheet_media_value">فائلیں اور لنکس</string>
+    <string name="session_archive">آرکائیو کریں</string>
     <string name="session_delete_session">سیشن حذف کریں</string>
     <string name="session_rename_placeholder">عنوان</string>
     <string name="session_auto_rename">خودکار نام تبدیل کریں</string>
