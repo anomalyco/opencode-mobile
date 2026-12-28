@@ -79,7 +79,11 @@ extension InlineVideoPlayerController {
         }
         if !saved {
           try Task.checkCancellation()
-          try await mediaExport.savePhotoImage(image)
+          let hash = file == nil ? OpenCodeMediaReference.hash(from: source) : nil
+          guard let picture = await MediaReferenceResolver.exported(mediaHash: hash, shown: image, server: server) else {
+            throw MediaSaveError.failed
+          }
+          try await mediaExport.savePhotoImage(picture)
         }
         haptics.play(.success)
         AccessibilityNotification.Announcement("Saved to Photos").post()

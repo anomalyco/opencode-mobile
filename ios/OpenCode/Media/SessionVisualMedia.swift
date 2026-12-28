@@ -383,7 +383,10 @@ nonisolated enum MediaOriginals {
     guard let mediaHash else { return nil }
     @Dependency(\.mediaReferenceClient) var client
     if let cached = client.cachedData(mediaHash) { return cached }
-    guard let server, case let .loaded(loaded) = await client.load(server, hash: mediaHash) else { return nil }
+    guard let server,
+          case let .loaded(loaded) = MediaReferenceResolver.usesPreviews(mediaHash, server: server)
+            ? await client.original(server, mediaHash) : await client.load(server, hash: mediaHash)
+    else { return nil }
     return loaded
   }
 
@@ -475,7 +478,13 @@ nonisolated enum MediaOriginals {
       AppLog.app.notice("Save to Photos: retrying with decoded pixels")
     }
     try Task.checkCancellation()
-    try await export.savePhotoImage(shown)
+    guard let data = page.original, MediaReferenceResolver.showsCopy(page, server: server) else {
+      return try await export.savePhotoImage(shown)
+    }
+    guard let original = await MediaReferenceResolver.exported(data, mediaHash: page.mediaHash, shown: shown, server: server) else {
+      throw MediaSaveError.failed
+    }
+    try await export.savePhotoImage(original)
   }
 
   @MainActor

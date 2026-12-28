@@ -541,6 +541,13 @@ private struct MediaFilmstripThumbnailCell: View {
       } else {
         nil
       }
+      if bytes == nil, MediaReferenceResolver.usesPreviews(page.mediaHash, server: server) {
+        guard !page.isUnavailable, !page.isVideo,
+              let image = await MediaReferenceResolver.filmstripThumbnail(id: page.id, mediaHash: page.mediaHash, server: server),
+              !Task.isCancelled else { return }
+        decodedThumbnail = image
+        return
+      }
       if bytes == nil, let hash = page.mediaHash, let server, !page.isUnavailable {
         bytes = await SessionMediaTileLoader.loadBlobData(server: server, hash: hash)
         guard !Task.isCancelled else { return }

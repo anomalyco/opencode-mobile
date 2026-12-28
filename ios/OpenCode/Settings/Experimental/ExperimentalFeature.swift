@@ -21,6 +21,7 @@ nonisolated enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendab
   case inAppBrowser = "in-app-browser"
   case nativeMermaid = "native-mermaid"
   case mediaCarousel = "media-carousel"
+  case compactImagePreviews = "compact-image-previews"
 
   private var row: Row {
     switch self {
@@ -44,6 +45,8 @@ nonisolated enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendab
       Row("Native Mermaid", .transcript, "point.3.connected.trianglepath.dotted", "Stream diagrams with Rune’s engine")
     case .mediaCarousel:
       Row("Media Carousel", .transcript, "rectangle.stack", "Horizontal carousels in replies")
+    case .compactImagePreviews:
+      Row("Compact Image Previews", .transcript, "photo.badge.arrow.down", "Smaller images, after the text")
     }
   }
 

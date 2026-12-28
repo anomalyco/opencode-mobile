@@ -559,7 +559,11 @@ private struct MediaViewerPage: View {
   }
 
   private func zoomChanged(_ isZoomed: Bool) {
-    if isSelected { viewer.isZoomed = isZoomed }
+    guard isSelected else { return }
+    viewer.isZoomed = isZoomed
+    if isZoomed, let page = store.preview.page(id), MediaReferenceResolver.showsCopy(page, server: store.preview.server) {
+      store.send(.zoomed(pageID: id))
+    }
   }
 
   private func frameChanged(_ frame: CGRect) {

@@ -27,6 +27,14 @@ nonisolated struct MediaReferenceClient: Sendable {
   var probe: @Sendable (_ server: OpenCodeServer, _ hash: String) async -> MediaReferenceProbeResult = { _, _ in
     .unavailable
   }
+  /// The original's bytes, if the phone has them: never a smaller copy, and never the network.
+  var stored: @Sendable (_ hash: String) async -> Data? = { _ in nil }
+  /// The original for the viewer, Save, Share and dragging. Goes on where a cut left it; cancelling stops it.
+  var original: @Sendable (_ server: OpenCodeServer, _ hash: String) async -> MediaReferenceLoadResult = { _, _ in .unavailable }
+  /// The size the server gave for an image that isn't here.
+  var noteSize: @Sendable (_ hash: String, _ size: CGSize) -> Void = { _, _ in }
+  /// No message shows it any more.
+  var forget: @Sendable (_ server: OpenCodeServer, _ hash: String) async -> Void = { _, _ in }
   /// Synchronous memory-only display pixel size (EXIF orientation applied),
   /// backed by a lazily warmed disk cache that survives memory eviction.
   var cachedSize: @Sendable (_ hash: String) -> CGSize? = { _ in nil }
@@ -77,6 +85,10 @@ nonisolated extension MediaReferenceClient: DependencyKey {
       probe: { server, hash in
         await loader.probe(server: server, hash: hash)
       },
+      stored: { await loader.stored($0) },
+      original: { await loader.original(server: $0, hash: $1) },
+      noteSize: { loader.noteSize($1, for: $0) },
+      forget: { await loader.forget(server: $0, hash: $1) },
       cachedSize: { loader.cachedSize($0) }
     )
   }
@@ -135,6 +147,9 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
   nonisolated private let directory: URL?
   private let fetch: Fetch
   private let probeFetch: Probe
+  private let originals = CoalescedReadQueue<MediaReferenceLoadResult, Int>()
+  /// Those that were cut off or left, the last one at the end.
+  private var downloads: [(hash: String, download: BlobDownload)] = []
   nonisolated let maxDiskBytes: Int
   nonisolated private let memory = Mutex(MemoryState())
   nonisolated private let sizes: AgentImageSizeCache
@@ -191,6 +206,12 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
       state.order = []
       state.totalBytes = 0
     }
+    Task { await dropDownloads() }
+  }
+
+  /// What cut originals hold, or one's.
+  private func dropDownloads(of hash: String? = nil) {
+    downloads.removeAll { hash == nil || $0.hash == hash }
   }
 
   nonisolated static func shortHash(_ hash: String) -> String {
@@ -294,6 +315,67 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
       AppLog.network.notice("Media ref \(prefix): probe failed (\(error.statusCode.map { "HTTP \($0)" } ?? OpenCodeClient.logDescription(error)))")
       return .failed
     }
+  }
+
+  func stored(_ rawHash: String) -> Data? {
+    let hash = rawHash.lowercased()
+    guard OpenCodeMediaReference.isValidHash(hash) else { return nil }
+    if let data = cachedData(hash) { return data }
+    guard let data = readDisk(hash) else { return nil }
+    storeMemory(hash: hash, data: data)
+    recordSizeIfNeeded(hash: hash, data: data)
+    return data
+  }
+
+  func original(server: OpenCodeServer, hash rawHash: String) async -> MediaReferenceLoadResult {
+    let hash = rawHash.lowercased()
+    guard OpenCodeMediaReference.isValidHash(hash) else { return .unavailable }
+    if let data = stored(hash) { return .loaded(data) }
+    if isUnavailable(server: server, hash) { return .unavailable }
+    let outcome = try? await originals.load("\(server.persistenceID)|\(hash)", report: { _ in }) { [weak self] _ in
+      await self?.download(server: server, hash: hash) ?? .failed
+    }
+    return outcome ?? .failed
+  }
+
+  private func download(server: OpenCodeServer, hash: String) async -> MediaReferenceLoadResult {
+    let prefix = Self.shortHash(hash)
+    let download = downloads.first { $0.hash == hash }?.download ?? BlobDownload()
+    downloads.removeAll { $0.hash == hash }
+    downloads = downloads.suffix(1) + [(hash, download)]
+    do throws(OpenCodeClientError) {
+      let data = try await download.bytes(server: server, hash: hash)
+      downloads.removeAll { $0.hash == hash }
+      storeMemory(hash: hash, data: data)
+      recordSizeIfNeeded(hash: hash, data: data)
+      writeDisk(hash: hash, data: data)
+      AppLog.network.info("Media ref \(prefix): original (\(data.count) bytes)")
+      return .loaded(data)
+    } catch {
+      let statusSummary = error.statusCode.map { "HTTP \($0)" } ?? OpenCodeClient.logDescription(error)
+      AppLog.network.notice("Media ref \(prefix): original failed (\(statusSummary), \(download.held.count) bytes kept)")
+      guard error.statusCode == 404 else { return .failed }
+      forget(server: server, hash: hash)
+      return .unavailable
+    }
+  }
+
+  nonisolated func noteSize(_ size: CGSize, for rawHash: String) {
+    let hash = rawHash.lowercased()
+    guard OpenCodeMediaReference.isValidHash(hash), size.width > 0, size.height > 0, sizes.size(for: Self.sizeKey(hash)) == nil else { return }
+    sizes.store(size, for: Self.sizeKey(hash))
+  }
+
+  func forget(server: OpenCodeServer, hash rawHash: String) {
+    let hash = rawHash.lowercased()
+    guard OpenCodeMediaReference.isValidHash(hash) else { return }
+    dropDownloads(of: hash)
+    memory.withLock { state in
+      if let data = state.entries.removeValue(forKey: hash) { state.totalBytes -= data.count }
+      state.order.removeAll { $0 == hash }
+    }
+    if let directory { Self.remove(directory.appending(component: "\(hash).blob")) }
+    markUnavailable(serverID: server.persistenceID, hash: hash)
   }
 
   private func resolve(server: OpenCodeServer, hash: String) async -> MediaReferenceLoadResult {
@@ -550,7 +632,7 @@ nonisolated enum MediaReferenceResolver {
     return "thumb-\(maxLongEdge):" + base
   }
 
-  private static func thumbnailClampLongEdge(for maxLongEdge: Int) -> Int? {
+  static func thumbnailClampLongEdge(for maxLongEdge: Int) -> Int? {
     maxLongEdge < ImageDownsampling.thumbnailLongEdge ? ImageDownsampling.thumbnailLongEdge : nil
   }
 
@@ -580,7 +662,7 @@ nonisolated enum MediaReferenceResolver {
     return darkInk.withLock { $0.value(forKey: key) } ?? false
   }
 
-  private static func noteInk(of image: UIImage, id: String, mediaHash: String?) {
+  static func noteInk(of image: UIImage, id: String, mediaHash: String?) {
     let isDark = ImageDownsampling.hasDarkTransparentInk(image)
     darkInk.withLock { known in
       known.set(isDark, forKey: CachedImage.cacheKey(id: id, mediaHash: mediaHash))
@@ -733,7 +815,8 @@ nonisolated enum MediaReferenceResolver {
   static func loadImage(
     server: OpenCodeServer?,
     attachment: OpenCodeImageAttachment,
-    maxLongEdge: Int = ImageDownsampling.thumbnailLongEdge
+    maxLongEdge: Int = ImageDownsampling.thumbnailLongEdge,
+    preview: MediaPreviewRequest = MediaPreviewRequest()
   ) async -> Result<UIImage, MediaAttachmentFailure> {
     if attachment.isUnavailable { return .failure(.unavailable) }
     if let hit = cachedThumbnail(for: attachment, maxLongEdge: maxLongEdge) { return .success(hit) }
@@ -750,6 +833,10 @@ nonisolated enum MediaReferenceResolver {
       return .success(image)
     }
     guard let server, let hash = attachment.mediaHash else { return .failure(.unavailable) }
+    if usesPreviews(hash, server: server),
+       let result = await loadPreview(server: server, hash: hash, attachment: attachment, maxLongEdge: maxLongEdge, request: preview) {
+      return result
+    }
     @Dependency(\.mediaReferenceClient) var client
     switch await client.load(server, hash: hash) {
     case let .loaded(data):

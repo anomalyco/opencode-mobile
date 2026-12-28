@@ -8,6 +8,8 @@ protocol AgentImageViewport: AnyObject {
   var imageViewportView: UIView { get }
   /// The part of `imageViewportView` the reader sees, in its coordinates.
   var imageViewportVisibleRect: CGRect { get }
+  /// The same, already while it opens, once its rows are laid out.
+  var imageViewportOpeningRect: CGRect { get }
   /// Still opening: nothing counts as on screen yet; ask again shortly.
   var imageViewportIsSettling: Bool { get }
   /// `view`, inside one of the rows, is about to change the row's height by
@@ -20,6 +22,7 @@ extension AgentImageViewport {
   // A viewport implements one of these two, whichever it needs.
   func imageContentRevised(in view: UIView) { imageContentRevised(in: view, delta: 0) }
   func imageContentRevised(in view: UIView, delta: CGFloat) { imageContentRevised(in: view) }
+  var imageViewportOpeningRect: CGRect { imageViewportVisibleRect }
 
   /// Covered session roots stay mounted: hidden ancestors don't hold previews.
   var imageViewportIsVisible: Bool {
@@ -188,8 +191,9 @@ final class AgentImageVisibility {
     let isVisible: Bool
     /// Asked for only when it has a marker to place: asking an opening list
     /// that has settled is what ends its hold.
-    private(set) lazy var visibleRect = viewport.imageViewportVisibleRect
-    private var rowsNearby: [ObjectIdentifier: Bool] = [:]
+    private lazy var visibleRect = viewport.imageViewportVisibleRect
+    private lazy var openingRect = viewport.imageViewportOpeningRect
+    private var rowsNearby: [NearbyKey: Bool] = [:]
     // Explicit and nonisolated (swiftlang/swift#88036; see `ConnectionMonitor`).
     nonisolated deinit {}
 
@@ -199,12 +203,25 @@ final class AgentImageVisibility {
       isVisible = viewport.imageViewportIsVisible
     }
 
+    private struct NearbyKey: Hashable {
+      let row: ObjectIdentifier
+      let countsWhileOpening: Bool
+    }
+
+    /// What the reader sees, as far as `marker` is concerned.
+    func visibleRect(for marker: ViewportPlacedView) -> CGRect {
+      marker.countsWhileOpening ? openingRect : visibleRect
+    }
+
     /// Whether anything in `row` can be on screen: a row far from it (one
-    /// prepared ahead of the scroll) answers once for all its markers.
-    func isNearby(_ row: UICollectionViewCell) -> Bool {
-      if let known = rowsNearby[ObjectIdentifier(row)] { return known }
-      let isNearby = AgentImageVisibility.isOnScreen(row.convert(row.bounds, to: view).insetBy(dx: -1, dy: -1), visible: visibleRect)
-      rowsNearby[ObjectIdentifier(row)] = isNearby
+    /// prepared ahead of the scroll) answers once for all its markers of a kind.
+    func isNearby(_ row: UICollectionViewCell, for marker: ViewportPlacedView) -> Bool {
+      let key = NearbyKey(row: ObjectIdentifier(row), countsWhileOpening: marker.countsWhileOpening)
+      if let known = rowsNearby[key] { return known }
+      let isNearby = AgentImageVisibility.isOnScreen(
+        row.convert(row.bounds, to: view).insetBy(dx: -1, dy: -1), visible: visibleRect(for: marker)
+      )
+      rowsNearby[key] = isNearby
       return isNearby
     }
   }
@@ -239,10 +256,10 @@ final class AgentImageVisibility {
       let shows = marker.showsOutsideViewports
       return (shows, shows)
     }
-    guard pass.isVisible, place.row.map(pass.isNearby) ?? true else { return (false, false) }
+    guard pass.isVisible, place.row.map({ pass.isNearby($0, for: marker) }) ?? true else { return (false, false) }
     // A held image's marker has no height: it's where its image will be.
     let frame = marker.convert(marker.bounds, to: pass.view).insetBy(dx: 0, dy: -0.5)
-    let visible = pass.visibleRect
+    let visible = pass.visibleRect(for: marker)
     return (Self.isOnScreen(frame, visible: visible), !visible.isEmpty && frame.intersects(visible))
   }
 
@@ -276,6 +293,8 @@ class ViewportPlacedView: UIView {
   /// Outside every viewport (a page that isn't the transcript), whether it
   /// counts as on screen: nothing there would ever say when it is.
   fileprivate var showsOutsideViewports: Bool { false }
+  /// Its media reads can start while the list still opens.
+  var countsWhileOpening = false
 
   override func didMoveToWindow() {
     super.didMoveToWindow()

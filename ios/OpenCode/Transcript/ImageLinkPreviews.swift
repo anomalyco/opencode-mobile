@@ -138,7 +138,7 @@ private struct ImageLinkThumbnail: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .background {
-      ImageLinkVisibilityMarker { shown, view in
+      TranscriptVisibilityMarker { shown, view in
         marker = view
         visible = shown
       }
@@ -192,9 +192,14 @@ private struct ImageLinkThumbnail: View {
 }
 
 /// Reuse the transcript's viewport (mounted SwiftUI content can be far offscreen).
-private struct ImageLinkVisibilityMarker: UIViewRepresentable {
+struct TranscriptVisibilityMarker: UIViewRepresentable {
+  var countsWhileOpening = false
   let changed: (Bool, AgentImageMarkerView) -> Void
-  func makeUIView(context: Context) -> AgentImageMarkerView { AgentImageMarkerView() }
+  func makeUIView(context: Context) -> AgentImageMarkerView {
+    let view = AgentImageMarkerView()
+    view.countsWhileOpening = countsWhileOpening
+    return view
+  }
   func updateUIView(_ view: AgentImageMarkerView, context: Context) {
     view.onVisibilityChange = { [weak view] visible in
       guard let view else { return }
