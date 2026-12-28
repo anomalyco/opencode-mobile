@@ -223,8 +223,8 @@ extension SessionView {
         hasActivity: hasActivity,
         hasCall: callStatus != nil,
         hasQueued: hasQueued,
-        activity: { CapsuleSpaces(store: store) },
-        activityProbe: { CapsuleSpaces(store: store) },
+        activity: { CapsuleSpaces(store: store, fit: $0) },
+        activityProbe: { CapsuleSpaces(store: store, fit: $0) },
         call: {
           if let callStatus {
             VoiceCallStatusCapsule(status: callStatus) { callStore?.send($0.action) }

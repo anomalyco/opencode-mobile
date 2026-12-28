@@ -75,6 +75,31 @@ private final class PillJump {
 @MainActor
 @Suite(.serialized)
 struct ComposerPillRowsFitTests {
+  /// 1 subagent and 2 shells beside a goal and a queued message on an iPhone:
+  /// too wide in full, so the capsules say less and all of it keeps one line.
+  @Test func theCapsulesShortenBeforeTheRowStacks() {
+    func height(agents: Int, shells: Int) -> CGFloat {
+      func capsules(_ fit: CapsuleFit) -> some View {
+        HStack(spacing: 8) {
+          BackgroundWorkCapsuleSpace(agents: agents, shells: shells, fit: fit)
+          GoalCapsuleSpace(isShort: fit == .shortest)
+        }
+      }
+      func queued() -> some View {
+        ComposerPillLabel(title: "1 queued", rolls: true) { Image(systemName: "text.bubble") }
+      }
+      let rows = ComposerPillRows(
+        hasActivity: true, hasQueued: true, activity: capsules, activityProbe: capsules, call: { EmptyView() },
+        queued: queued, queuedProbe: queued,
+        rowJump: { JumpToLatestPill(isShown: false, collapsesSlot: $0) {} },
+        floatingJump: { JumpToLatestPill(isShown: false) {} }
+      )
+      .environment(\.dynamicTypeSize, .large)
+      return UIHostingController(rootView: rows).sizeThatFits(in: CGSize(width: 362, height: 1000)).height
+    }
+    #expect(height(agents: 1, shells: 2) == height(agents: 0, shells: 1))
+  }
+
   @Test(arguments: [
     (320, DynamicTypeSize.accessibility5, true as Bool?),
     (402, DynamicTypeSize.accessibility5, nil),
@@ -92,8 +117,8 @@ struct ComposerPillRowsFitTests {
       ComposerPillRows(
         hasActivity: true,
         hasQueued: true,
-        activity: { BackgroundWorkCapsuleSpace(agents: 0, shells: 1).modifier(record("activity")) },
-        activityProbe: { BackgroundWorkCapsuleSpace(agents: 0, shells: 1) },
+        activity: { _ in BackgroundWorkCapsuleSpace(agents: 0, shells: 1).modifier(record("activity")) },
+        activityProbe: { _ in BackgroundWorkCapsuleSpace(agents: 0, shells: 1) },
         call: { EmptyView() },
         queued: { queuedLabel().modifier(record("queued")) },
         queuedProbe: { queuedLabel().environment(\.isRollingNumberSizingOnly, true) },
@@ -174,8 +199,8 @@ struct ComposerCallPillRowTests {
         hasActivity: true,
         hasCall: true,
         hasQueued: false,
-        activity: { BackgroundWorkCapsuleSpace(agents: 1, shells: 2).modifier(record("activity")) },
-        activityProbe: { BackgroundWorkCapsuleSpace(agents: 1, shells: 2) },
+        activity: { _ in BackgroundWorkCapsuleSpace(agents: 1, shells: 2).modifier(record("activity")) },
+        activityProbe: { _ in BackgroundWorkCapsuleSpace(agents: 1, shells: 2) },
         call: { VoiceCallStatusCapsule(status: .failed) { _ in }.modifier(record("call")) },
         queued: { EmptyView() },
         queuedProbe: { EmptyView() },

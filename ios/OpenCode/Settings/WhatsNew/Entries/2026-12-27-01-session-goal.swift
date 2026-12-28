@@ -11,6 +11,6 @@ nonisolated extension WhatsNewShipped {
       "Pause, resume, or clear the goal from the same panel.",
       "Goals need a server with the goal plugin.",
     ],
-    example: "Send /goal with what you want done, then tap Following goal"
+    example: "Send /goal with what you want done, then tap Goal"
   )
 }
