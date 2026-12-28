@@ -2,6 +2,7 @@ import ComposableArchitecture
 import SwiftUI
 
 extension OpenCodeGoal.Status {
+  /// The panel's title, and what VoiceOver reads for the capsule.
   var label: String {
     switch self {
     case .active: "Following goal"
@@ -13,27 +14,28 @@ extension OpenCodeGoal.Status {
 
 /// The goal capsule's place in the composer pill row: its size, invisible.
 struct GoalCapsuleSpace: View {
-  let status: OpenCodeGoal.Status
+  var isShort = false
 
   var body: some View {
-    GoalCapsuleLabel(status: status) { Color.clear.frame(height: GoalGlyph.size) }
+    GoalCapsuleLabel(isShort: isShort) { Color.clear.frame(height: GoalGlyph.size) }
       .padding(.vertical, BackgroundWorkMotion.capsuleInset)
       .hidden()
       .accessibilityHidden(true)
   }
 }
 
+/// “Goal”: the glyph's colour and shape say where it stands.
 private struct GoalCapsuleLabel<Leading: View>: View {
-  let status: OpenCodeGoal.Status
+  /// The glyph alone.
+  let isShort: Bool
   @ViewBuilder let leading: Leading
 
   var body: some View {
-    CapsuleLabel(glyphWidth: GoalGlyph.size) {
+    CapsuleLabel(glyphWidth: GoalGlyph.size, isGlyphOnly: isShort) {
       leading
     } words: {
-      Text(status.label)
+      Text("Goal")
         .font(.subheadline.weight(.medium))
-        .contentTransition(.opacity)
         .lineLimit(1)
         .fixedSize()
     }
@@ -54,7 +56,7 @@ struct GoalCapsule: View {
       identifier: "goal-capsule",
       estimatedHeight: { _ in 100 }
     ) { goal, isPaused in
-      GoalCapsuleLabel(status: goal.status) {
+      GoalCapsuleLabel(isShort: context.fit == .shortest) {
         GoalGlyph(status: goal.status, isPaused: isPaused)
           .offset(y: BackgroundWorkTunables.orbGlyphNudgeY.value)
       }

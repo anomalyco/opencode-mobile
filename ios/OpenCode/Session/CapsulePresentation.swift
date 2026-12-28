@@ -8,10 +8,27 @@ enum CapsuleID: String {
   case sideQuestions = "side-questions"
 }
 
+/// How much the capsules say. They always share one line, so when it's too
+/// short for all their words the longest go first.
+enum CapsuleFit {
+  /// “1 subagent · 2 shells”, “Goal”, “btw”.
+  case full
+  /// Background work is “3 background”.
+  case short
+  /// Background work is its glyph and count, and the goal its glyph alone.
+  case shortest
+}
+
+/// A capsule's place in the pill row, and how much it says there.
+private struct CapsulePlace {
+  let bounds: Anchor<CGRect>
+  let fit: CapsuleFit
+}
+
 /// The capsules' places in the pill row, so each panel can grow out of its own.
-private struct CapsuleAnchorsKey: PreferenceKey {
-  static let defaultValue: [CapsuleID: Anchor<CGRect>] = [:]
-  static func reduce(value: inout [CapsuleID: Anchor<CGRect>], nextValue: () -> [CapsuleID: Anchor<CGRect>]) {
+private struct CapsulePlacesKey: PreferenceKey {
+  static let defaultValue: [CapsuleID: CapsulePlace] = [:]
+  static func reduce(value: inout [CapsuleID: CapsulePlace], nextValue: () -> [CapsuleID: CapsulePlace]) {
     value.merge(nextValue()) { first, _ in first }
   }
 }
@@ -36,8 +53,8 @@ private struct CoveredByCapsulePanel: ViewModifier {
 
 extension View {
   /// Marks the place in the pill row where the layer draws a capsule.
-  func capsuleAnchor(_ id: CapsuleID) -> some View {
-    anchorPreference(key: CapsuleAnchorsKey.self, value: .bounds) { [id: $0] }
+  fileprivate func capsulePlace(_ id: CapsuleID, fit: CapsuleFit) -> some View {
+    anchorPreference(key: CapsulePlacesKey.self, value: .bounds) { [id: CapsulePlace(bounds: $0, fit: fit)] }
   }
 
   func coveredByCapsulePanel() -> some View {
@@ -57,36 +74,33 @@ extension View {
   }
 }
 
-/// The capsules' places in the pill row, stacked when they don't fit one line.
+/// The capsules' places in the pill row, on one line.
 /// The capsules themselves, their glass, taps and accessibility, are drawn by
 /// `capsuleLayer` above, in the glass containers they morph into their panels in.
 struct CapsuleSpaces: View {
   let store: StoreOf<SessionFeature>
+  let fit: CapsuleFit
 
   var body: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: 8) { spaces }
-      VStack(alignment: .leading, spacing: ComposerTunables.pillGap.value) { spaces }
-    }
-  }
-
-  @ViewBuilder private var spaces: some View {
-    if store.hasBackgroundWork {
-      BackgroundWorkCapsuleSpace(
-        agents: store.activeSubagents.count, shells: store.backgroundShells.count, scripts: store.backgroundScripts.count
-      )
-      .capsuleAnchor(.backgroundWork)
-      .transition(.identity)
-    }
-    if let goal = store.goal {
-      GoalCapsuleSpace(status: goal.status)
-        .capsuleAnchor(.goal)
+    HStack(spacing: 8) {
+      if store.hasBackgroundWork {
+        BackgroundWorkCapsuleSpace(
+          agents: store.activeSubagents.count, shells: store.backgroundShells.count, scripts: store.backgroundScripts.count,
+          fit: fit
+        )
+        .capsulePlace(.backgroundWork, fit: fit)
         .transition(.identity)
-    }
-    if !store.sideQuestions.isEmpty {
-      SideQuestionCapsuleSpace()
-        .capsuleAnchor(.sideQuestions)
-        .transition(.identity)
+      }
+      if store.goal != nil {
+        GoalCapsuleSpace(isShort: fit == .shortest)
+          .capsulePlace(.goal, fit: fit)
+          .transition(.identity)
+      }
+      if !store.sideQuestions.isEmpty {
+        SideQuestionCapsuleSpace()
+          .capsulePlace(.sideQuestions, fit: fit)
+          .transition(.identity)
+      }
     }
   }
 }
@@ -117,10 +131,11 @@ private struct CapsuleLayer: ViewModifier {
   func body(content: Content) -> some View {
     content
       .environment(\.capsulePanelCoversPills, raised != nil)
-      .overlayPreferenceValue(CapsuleAnchorsKey.self) { anchors in
+      .overlayPreferenceValue(CapsulePlacesKey.self) { places in
         GeometryReader { proxy in
           let context = CapsuleContext(
-            frames: anchors.mapValues { proxy[$0] }, size: proxy.size, safeTop: proxy.safeAreaInsets.top,
+            frames: places.mapValues { proxy[$0.bounds] }, fit: places.values.first?.fit ?? .full,
+            size: proxy.size, safeTop: proxy.safeAreaInsets.top,
             origin: proxy.frame(in: .global).origin, open: $open, raised: $raised,
             isCovered: isCovered, transcript: transcript, onToggle: onToggle
           )
@@ -151,6 +166,7 @@ private struct CapsuleLayer: ViewModifier {
 struct CapsuleContext {
   /// The capsules' places in the pill row, in the layer.
   let frames: [CapsuleID: CGRect]
+  let fit: CapsuleFit
   let size: CGSize
   let safeTop: CGFloat
   /// The layer's origin in the window.
@@ -180,22 +196,27 @@ struct CapsulePanelContext {
 /// A capsule's glyph and words, laid out like a composer pill's.
 struct CapsuleLabel<Glyph: View, Words: View>: View {
   let glyphWidth: CGFloat
+  /// No words: the glyph in the middle of a tap target's width.
+  var isGlyphOnly = false
   @ViewBuilder let glyph: Glyph
   @ViewBuilder let words: Words
 
   var body: some View {
-    HStack(spacing: ComposerTunables.pillGlyphGap.value) {
+    let glyphMargin = (44 - glyphWidth) / 2
+    HStack(spacing: 0) {
       glyph
         .font(.subheadline)
         .frame(width: glyphWidth)
         .accessibilityHidden(true)
       words
         .offset(y: BackgroundWorkTunables.countNudge.value)
+        .padding(.leading, ComposerTunables.pillGlyphGap.value)
+        .opens(!isGlyphOnly)
     }
     // The glyph's ink as far from the glass's leading edge as from its top
     // and bottom, concentric with the capsule's end (OC-477).
-    .padding(.leading, BackgroundWorkTunables.glyphLeading.value)
-    .padding(.trailing, ComposerTunables.pillTrailing.value)
+    .padding(.leading, isGlyphOnly ? glyphMargin : BackgroundWorkTunables.glyphLeading.value)
+    .padding(.trailing, isGlyphOnly ? glyphMargin : ComposerTunables.pillTrailing.value)
     .frame(minHeight: 34)
   }
 }
@@ -557,6 +578,7 @@ struct CapsulePresentation<Value, Label: View, Panel: View>: View {
     // Its words changing: the glass resizes with them, on one spring that a
     // change arriving mid-flight retargets.
     .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: summary(value))
+    .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: context.fit)
     // Glass keeps the transition it was made with, so sharing the row or
     // not makes it anew, inside the place that slides.
     .id(isLifted)

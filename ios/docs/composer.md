@@ -1365,11 +1365,12 @@ extra attempts; the identity is observational only (network-resilience.md).
   panel is open at a time (`openCapsule`). A panel grows from its capsule's own place;
   with other capsules in the row it stands above the row, so tapping one switches panels,
   and scales out of its capsule (`.materialize`): glass apart from it has nothing to morph with.
-  Capsules that don't fit one line stack.
+  The capsules always share one line (`CapsuleFit`): when their words don't fit, background
+  work of more than one kind becomes “3 background”, then its glyph and count, with the goal its glyph.
 - **Goal** (`GoalPanel`, `SessionFeature+Goal`): the session's goal is a capsule right of
-  background work's: “Following goal”, “Goal paused” or “Goal reached”. Its panel holds the
-  objective, the reason, and Pause or Resume and Clear (Dismiss once reached), sent as the
-  `goal` command. Read with the jobs (`POST /api/rpc/opencode.goal/get`), then kept by
+  background work's. It says “Goal”; its glyph shows whether it's followed, paused or reached,
+  and the panel's title says so in words. The panel holds the objective, the reason, and
+  Pause or Resume and Clear (Dismiss once reached), sent as the `goal` command. Read with the jobs (`POST /api/rpc/opencode.goal/get`), then kept by
   `rpc.opencode.goal.changed`; Home's switch snapshots keep theirs current. A failed read is
   tried again after 1 s and 2 s, since a server that just started answers before its plugins
   load; a server without the plugin shows nothing. `GoalGlyph` stops once paused or reached,

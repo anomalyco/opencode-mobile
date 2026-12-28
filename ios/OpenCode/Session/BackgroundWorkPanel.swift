@@ -9,9 +9,10 @@ struct BackgroundWorkCapsuleSpace: View {
   let agents: Int
   let shells: Int
   var scripts = 0
+  var fit = CapsuleFit.full
 
   var body: some View {
-    BackgroundWorkCapsuleLabel(agents: agents, shells: shells, scripts: scripts) { Color.clear.frame(height: 18) }
+    BackgroundWorkCapsuleLabel(agents: agents, shells: shells, scripts: scripts, fit: fit) { Color.clear.frame(height: 18) }
       .environment(\.isRollingNumberSizingOnly, true)
       .padding(.vertical, BackgroundWorkMotion.capsuleInset)
       .hidden()
@@ -24,23 +25,26 @@ struct BackgroundWorkCapsuleLabel<Leading: View>: View {
   let agents: Int
   let shells: Int
   var scripts = 0
+  let fit: CapsuleFit
   @ViewBuilder let leading: Leading
 
   var body: some View {
-    CapsuleLabel(glyphWidth: Self.glyphWidth(agents: agents, shells: shells)) {
+    CapsuleLabel(glyphWidth: glyphWidth) {
       leading
     } words: {
-      BackgroundWorkCounts(agents: agents, shells: shells, scripts: scripts)
+      BackgroundWorkCounts(agents: agents, shells: shells, scripts: scripts, fit: fit)
     }
   }
 
   /// One 18 pt disc, or the orb and the shell disc side by side.
-  static func glyphWidth(agents: Int, shells: Int) -> CGFloat {
-    agents > 0 && shells > 0 ? 36 + BackgroundWorkTunables.pairGap.value : 18
+  private var glyphWidth: CGFloat {
+    let isShort = BackgroundWorkCounts.isShort(agents: agents, shells: shells, scripts: scripts, fit: fit)
+    return agents > 0 && shells > 0 && !isShort ? 36 + BackgroundWorkTunables.pairGap.value : 18
   }
 }
 
-/// “1 subagent · 2 shells”, animated where it stands as the counts change:
+/// “1 subagent · 2 shells”, or “3 background” and then “3” where the row is
+/// short of room, animated where it stands as the counts change:
 /// digits roll, a plural’s “s”, a group, or the dot between groups opens or
 /// closes its own width on the glass’s spring while it fades and blurs, and
 /// the rest slides over with the glass. Nothing is inserted or removed, so
@@ -50,33 +54,58 @@ struct BackgroundWorkCounts: View {
   let agents: Int
   let shells: Int
   let scripts: Int
+  let fit: CapsuleFit
   /// What a group last counted, shown while it closes.
   @State private var lastAgents: Int
   @State private var lastShells: Int
   @State private var lastScripts: Int
   @Environment(\.accessibilityReduceMotion) private var reducedMotion
 
-  init(agents: Int, shells: Int, scripts: Int = 0) {
+  init(agents: Int, shells: Int, scripts: Int, fit: CapsuleFit) {
     self.agents = agents
     self.shells = shells
     self.scripts = scripts
+    self.fit = fit
     _lastAgents = State(initialValue: max(1, agents))
     _lastShells = State(initialValue: max(1, shells))
     _lastScripts = State(initialValue: max(1, scripts))
   }
 
+  /// One kind of work keeps its own words beside the other capsules: “2 shells” is shorter.
+  static func isShort(agents: Int, shells: Int, scripts: Int, fit: CapsuleFit) -> Bool {
+    if fit == .full { return false }
+    if fit == .shortest { return true }
+    var kinds = 0
+    if agents > 0 { kinds += 1 }
+    if shells > 0 { kinds += 1 }
+    if scripts > 0 { kinds += 1 }
+    return kinds > 1
+  }
+
   var body: some View {
+    let isShort = Self.isShort(agents: agents, shells: shells, scripts: scripts, fit: fit)
+    let total = agents + shells + scripts
     Group {
       if reducedMotion {
-        Text(BackgroundWorkPanel.summary(agents: agents, shells: shells, scripts: scripts))
-          .contentTransition(.opacity)
+        Text(
+          isShort
+            ? (fit == .shortest ? "\(total)" : "\(total) background")
+            : BackgroundWorkPanel.summary(agents: agents, shells: shells, scripts: scripts)
+        )
+        .contentTransition(.opacity)
       } else {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-          group(agents > 0 ? agents : lastAgents, "subagent").opens(agents > 0)
-          Text(verbatim: " · ").opens(agents > 0 && scripts > 0)
-          group(scripts > 0 ? scripts : lastScripts, "script").opens(scripts > 0)
-          Text(verbatim: " · ").opens(shells > 0 && (agents > 0 || scripts > 0))
-          group(shells > 0 ? shells : lastShells, "shell").opens(shells > 0)
+          HStack(alignment: .firstTextBaseline, spacing: 0) {
+            RollingNumber(total, font: .textStyle(.subheadline, weight: .medium, monospacedDigits: true))
+            Text(verbatim: " background").opens(fit != .shortest)
+          }
+          .geometryGroup()
+          .opens(isShort)
+          group(agents > 0 ? agents : lastAgents, "subagent").opens(!isShort && agents > 0)
+          Text(verbatim: " · ").opens(!isShort && agents > 0 && scripts > 0)
+          group(scripts > 0 ? scripts : lastScripts, "script").opens(!isShort && scripts > 0)
+          Text(verbatim: " · ").opens(!isShort && shells > 0 && (agents > 0 || scripts > 0))
+          group(shells > 0 ? shells : lastShells, "shell").opens(!isShort && shells > 0)
         }
       }
     }
@@ -132,7 +161,8 @@ private struct Opening: ViewModifier {
 }
 
 extension View {
-  fileprivate func opens(_ isOpen: Bool) -> some View {
+  /// Shows or hides in place, by opening or closing its own width.
+  func opens(_ isOpen: Bool) -> some View {
     modifier(Opening(isOpen: isOpen))
   }
 }
@@ -203,9 +233,15 @@ struct BackgroundWorkCapsule: View {
       identifier: "background-activity",
       estimatedHeight: { BackgroundWorkPanel.estimatedHeight(agents: $0.agents, shells: $0.shells, scripts: $0.scripts) }
     ) { work, isPaused in
-      BackgroundWorkCapsuleLabel(agents: work.agents.count, shells: work.shells.count, scripts: work.scripts.count) {
+      let isShort = BackgroundWorkCounts.isShort(
+        agents: work.agents.count, shells: work.shells.count, scripts: work.scripts.count, fit: context.fit
+      )
+      BackgroundWorkCapsuleLabel(
+        agents: work.agents.count, shells: work.shells.count, scripts: work.scripts.count, fit: context.fit
+      ) {
         BackgroundWorkGlyph(
-          agents: work.agents, shells: work.shells, hasScripts: !work.scripts.isEmpty,
+          // Short, it has room for one: the orb while a subagent runs.
+          agents: work.agents, shells: isShort && !work.agents.isEmpty ? [] : work.shells, hasScripts: !work.scripts.isEmpty,
           waiting: store.waitingSessionIDs, probe: store.shellGlyphProbe, isPaused: isPaused
         )
       }
