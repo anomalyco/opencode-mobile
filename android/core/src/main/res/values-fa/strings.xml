@@ -22,6 +22,7 @@
     <string name="core_experiment_background_call_intent_title">میانبر تماس در پس‌زمینه</string>
     <string name="core_experiment_voice_session_delegator_title">واگذارکننده جلسه OpenCode</string>
     <string name="core_experiment_share_screen_with_agents_title">اشتراک‌گذاری صفحه با عامل‌ها</string>
+    <string name="core_experiment_voice_call_memory_title">حافظه تماس</string>
     <string name="core_experiment_inbox_sidebar_title">نوار کناری صندوق ورودی</string>
     <string name="core_experiment_session_list_title">گزینه‌های فهرست جلسات</string>
     <string name="core_experiment_session_live_activity_title">به‌روزرسانی‌های زنده جلسه</string>
