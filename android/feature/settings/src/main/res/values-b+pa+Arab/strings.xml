@@ -260,6 +260,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">نواں کیہ اے</string>
+    <string name="settings_controls_title">کنٹرول تے شارٹ کٹ</string>
+    <string name="settings_controls_add">شامل کرو</string>
+    <string name="settings_controls_quick_settings_header">فوری ترتیبات</string>
+    <string name="settings_controls_quick_settings_footer">فوری ترتیبات وچ شامل کرن لئی کسے ٹائل تے ٹیپ کرو۔</string>
+    <string name="settings_controls_new_session_summary">نواں سیشن شروع کردا اے۔</string>
+    <string name="settings_controls_open_session_summary">اوہ سیشن کھولدا اے جہڑا تسیں آخری واری ویکھیا سی۔</string>
+    <string name="settings_controls_start_call_summary">اوس سیشن وچ کال شروع کردا اے جہڑا تسیں آخری واری ویکھیا سی۔</string>
+    <string name="settings_controls_widgets_header">ویجٹس</string>
+    <string name="settings_controls_widgets_footer">اپنی ہوم سکرین تے شامل کرن لئی کسے ویجٹ تے ٹیپ کرو۔</string>
+    <string name="settings_controls_shortcuts_header">شارٹ کٹ</string>
+    <string name="settings_controls_app_shortcuts_title">ایپ شارٹ کٹ</string>
+    <string name="settings_controls_app_shortcuts_summary">نویں سیشن تے حالیہ سیشناں لئی OpenCode دے آئکن نوں دبا کے رکھو۔</string>
+    <string name="settings_controls_share_title">سانجھا کرو</string>
+    <string name="settings_controls_share_summary">تصویراں، Chrome یا فائلاں توں سانجھا کرو، فیر کسے سیشن وچ گھلن لئی OpenCode چنو۔</string>
+    <string name="settings_controls_notification_settings">نوٹیفکیشن دیاں ترتیبات</string>
+    <string name="settings_controls_notifications_footer">Android دیاں ترتیبات وچ OpenCode دے نوٹیفکیشنز کھولدا اے۔</string>
     <string name="settings_developer_title">ڈویلپر</string>
     <string name="settings_app_version">ورژن %1$s (%2$s)</string>
     <string name="settings_app_version_commit">ورژن %1$s (%2$s) · %3$s</string>

@@ -264,6 +264,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">מה חדש</string>
+    <string name="settings_controls_title">פקדים וקיצורי דרך</string>
+    <string name="settings_controls_add">הוסף</string>
+    <string name="settings_controls_quick_settings_header">הגדרות מהירות</string>
+    <string name="settings_controls_quick_settings_footer">הקש על אריח כדי להוסיף אותו להגדרות המהירות.</string>
+    <string name="settings_controls_new_session_summary">מתחיל הפעלה חדשה.</string>
+    <string name="settings_controls_open_session_summary">פותח את ההפעלה האחרונה שצפית בה.</string>
+    <string name="settings_controls_start_call_summary">מתחיל שיחה בהפעלה האחרונה שצפית בה.</string>
+    <string name="settings_controls_widgets_header">ווידג\'טים</string>
+    <string name="settings_controls_widgets_footer">הקש על ווידג\'ט כדי להוסיף אותו למסך הבית.</string>
+    <string name="settings_controls_shortcuts_header">קיצורי דרך</string>
+    <string name="settings_controls_app_shortcuts_title">קיצורי דרך לאפליקציה</string>
+    <string name="settings_controls_app_shortcuts_summary">גע והחזק את סמל OpenCode להפעלה חדשה ולהפעלות אחרונות.</string>
+    <string name="settings_controls_share_title">שיתוף</string>
+    <string name="settings_controls_share_summary">שתף מתמונות, מ-Chrome או מקבצים, ואז בחר ב-OpenCode כדי לשלוח להפעלה.</string>
+    <string name="settings_controls_notification_settings">הגדרות התראות</string>
+    <string name="settings_controls_notifications_footer">פותח את ההתראות של OpenCode בהגדרות Android.</string>
     <string name="settings_developer_title">פיתוח</string>
     <string name="settings_app_version">גרסה %1$s (%2$s)</string>
     <string name="settings_app_version_commit">גרסה %1$s (%2$s) · %3$s</string>

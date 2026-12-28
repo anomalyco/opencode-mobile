@@ -276,6 +276,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">ما الجديد</string>
+    <string name="settings_controls_title">عناصر التحكم والاختصارات</string>
+    <string name="settings_controls_add">إضافة</string>
+    <string name="settings_controls_quick_settings_header">الإعدادات السريعة</string>
+    <string name="settings_controls_quick_settings_footer">انقر على مربع لإضافته إلى الإعدادات السريعة.</string>
+    <string name="settings_controls_new_session_summary">يبدأ جلسة جديدة.</string>
+    <string name="settings_controls_open_session_summary">يفتح آخر جلسة عرضتها.</string>
+    <string name="settings_controls_start_call_summary">يبدأ مكالمة في آخر جلسة عرضتها.</string>
+    <string name="settings_controls_widgets_header">الأدوات المصغّرة</string>
+    <string name="settings_controls_widgets_footer">انقر على أداة مصغّرة لإضافتها إلى الشاشة الرئيسية.</string>
+    <string name="settings_controls_shortcuts_header">الاختصارات</string>
+    <string name="settings_controls_app_shortcuts_title">اختصارات التطبيق</string>
+    <string name="settings_controls_app_shortcuts_summary">اضغط مطولًا على أيقونة OpenCode للوصول إلى «جلسة جديدة» والجلسات الأخيرة.</string>
+    <string name="settings_controls_share_title">مشاركة</string>
+    <string name="settings_controls_share_summary">شارك من الصور أو Chrome أو الملفات، ثم اختر OpenCode لإرساله إلى جلسة.</string>
+    <string name="settings_controls_notification_settings">إعدادات الإشعارات</string>
+    <string name="settings_controls_notifications_footer">يفتح إشعارات OpenCode في إعدادات Android.</string>
     <string name="settings_developer_title">المطور</string>
     <string name="settings_app_version">الإصدار %1$s (%2$s)</string>
     <string name="settings_app_version_commit">الإصدار %1$s (%2$s) · %3$s</string>

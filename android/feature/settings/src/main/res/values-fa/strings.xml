@@ -260,6 +260,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">تازه‌ها</string>
+    <string name="settings_controls_title">کنترل‌ها و میانبرها</string>
+    <string name="settings_controls_add">افزودن</string>
+    <string name="settings_controls_quick_settings_header">تنظیمات سریع</string>
+    <string name="settings_controls_quick_settings_footer">برای افزودن کاشی به تنظیمات سریع، روی آن ضربه بزنید.</string>
+    <string name="settings_controls_new_session_summary">جلسه جدیدی شروع می‌کند.</string>
+    <string name="settings_controls_open_session_summary">آخرین جلسه‌ای را که مشاهده کرده‌اید باز می‌کند.</string>
+    <string name="settings_controls_start_call_summary">در آخرین جلسه‌ای که مشاهده کرده‌اید تماسی شروع می‌کند.</string>
+    <string name="settings_controls_widgets_header">ویجت‌ها</string>
+    <string name="settings_controls_widgets_footer">برای افزودن ویجت به صفحه اصلی، روی آن ضربه بزنید.</string>
+    <string name="settings_controls_shortcuts_header">میانبرها</string>
+    <string name="settings_controls_app_shortcuts_title">میانبرهای برنامه</string>
+    <string name="settings_controls_app_shortcuts_summary">برای جلسه جدید و جلسات اخیر، نماد OpenCode را لمس کنید و نگه دارید.</string>
+    <string name="settings_controls_share_title">اشتراک‌گذاری</string>
+    <string name="settings_controls_share_summary">از عکس‌ها، Chrome یا فایل‌ها به اشتراک بگذارید و سپس OpenCode را برای ارسال به یک جلسه انتخاب کنید.</string>
+    <string name="settings_controls_notification_settings">تنظیمات اعلان‌ها</string>
+    <string name="settings_controls_notifications_footer">اعلان‌های OpenCode را در تنظیمات Android باز می‌کند.</string>
     <string name="settings_developer_title">توسعه‌دهنده</string>
     <string name="settings_app_version">نسخه %1$s (%2$s)</string>
     <string name="settings_app_version_commit">نسخه %1$s (%2$s) · %3$s</string>

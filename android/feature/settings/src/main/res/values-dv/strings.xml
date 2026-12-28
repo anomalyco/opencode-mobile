@@ -260,6 +260,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">އައު ކަންކަން</string>
+    <string name="settings_controls_title">ކޮންޓްރޯލްތަކާއި ޝޯޓްކާޓްސް</string>
+    <string name="settings_controls_add">އިތުރުކުރާ</string>
+    <string name="settings_controls_quick_settings_header">ކުއިކް ސެޓިންގްސް</string>
+    <string name="settings_controls_quick_settings_footer">ކުއިކް ސެޓިންގްސްއަށް އިތުރުކުރަން ޓައިލެއްގައި ޓެޕްކުރޭ.</string>
+    <string name="settings_controls_new_session_summary">އައު ސެޝަނެއް ފަށާނެ.</string>
+    <string name="settings_controls_open_session_summary">އެންމެ ފަހުން ބެލި ސެޝަން ހުޅުވާނެ.</string>
+    <string name="settings_controls_start_call_summary">އެންމެ ފަހުން ބެލި ސެޝަންގައި ކޯލެއް ފަށާނެ.</string>
+    <string name="settings_controls_widgets_header">ވިޖެޓްތައް</string>
+    <string name="settings_controls_widgets_footer">ހޯމް ސްކްރީނަށް އިތުރުކުރަން ވިޖެޓެއްގައި ޓެޕްކުރޭ.</string>
+    <string name="settings_controls_shortcuts_header">ޝޯޓްކާޓްސް</string>
+    <string name="settings_controls_app_shortcuts_title">އެޕް ޝޯޓްކާޓްސް</string>
+    <string name="settings_controls_app_shortcuts_summary">އައު ސެޝަން އަދި ފަހުގެ ސެޝަންތަކަށް OpenCode އައިކޮންގައި ފިތާލައިގެން ހުރޭ.</string>
+    <string name="settings_controls_share_title">ހިއްސާކުރުން</string>
+    <string name="settings_controls_share_summary">ފޮޓޯތައް، Chrome ނުވަތަ ފައިލްތަކުން ހިއްސާކޮށްފައި، ސެޝަނަކަށް ފޮނުވަން OpenCode ހޮވާ.</string>
+    <string name="settings_controls_notification_settings">ނޮޓިފިކޭޝަން ސެޓިންގްސް</string>
+    <string name="settings_controls_notifications_footer">Android ސެޓިންގްސްގައި OpenCode ގެ ނޮޓިފިކޭޝަންތައް ހުޅުވާނެ.</string>
     <string name="settings_developer_title">ޑިވެލޮޕަރ</string>
     <string name="settings_app_version">ވާޝަން %1$s (%2$s)</string>
     <string name="settings_app_version_commit">ވާޝަން %1$s (%2$s) · %3$s</string>

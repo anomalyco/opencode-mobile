@@ -260,6 +260,22 @@
 
     <!-- Settings root -->
     <string name="settings_whats_new_title">نیا کیا ہے</string>
+    <string name="settings_controls_title">کنٹرولز اور شارٹ کٹس</string>
+    <string name="settings_controls_add">شامل کریں</string>
+    <string name="settings_controls_quick_settings_header">فوری ترتیبات</string>
+    <string name="settings_controls_quick_settings_footer">فوری ترتیبات میں شامل کرنے کے لیے کسی ٹائل پر ٹیپ کریں۔</string>
+    <string name="settings_controls_new_session_summary">نیا سیشن شروع کرتا ہے۔</string>
+    <string name="settings_controls_open_session_summary">وہ سیشن کھولتا ہے جو آپ نے آخری بار دیکھا تھا۔</string>
+    <string name="settings_controls_start_call_summary">اس سیشن میں کال شروع کرتا ہے جو آپ نے آخری بار دیکھا تھا۔</string>
+    <string name="settings_controls_widgets_header">وجیٹس</string>
+    <string name="settings_controls_widgets_footer">اپنی ہوم اسکرین میں شامل کرنے کے لیے کسی وجیٹ پر ٹیپ کریں۔</string>
+    <string name="settings_controls_shortcuts_header">شارٹ کٹس</string>
+    <string name="settings_controls_app_shortcuts_title">ایپ شارٹ کٹس</string>
+    <string name="settings_controls_app_shortcuts_summary">نیا سیشن اور حالیہ سیشنز کے لیے OpenCode آئیکن کو دبا کر رکھیں۔</string>
+    <string name="settings_controls_share_title">اشتراک کریں</string>
+    <string name="settings_controls_share_summary">تصاویر، Chrome یا فائلیں سے اشتراک کریں، پھر کسی سیشن میں بھیجنے کے لیے OpenCode منتخب کریں۔</string>
+    <string name="settings_controls_notification_settings">اطلاعات کی ترتیبات</string>
+    <string name="settings_controls_notifications_footer">Android کی ترتیبات میں OpenCode کی اطلاعات کھولتا ہے۔</string>
     <string name="settings_developer_title">ڈویلپر</string>
     <string name="settings_app_version">ورژن %1$s (%2$s)</string>
     <string name="settings_app_version_commit">ورژن %1$s (%2$s) · %3$s</string>
