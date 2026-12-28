@@ -12,12 +12,16 @@ actor VoiceDelegatorWorkspace {
     /// The draft's folder and model while no session is open.
     var draftDirectory: String
     var draftModel: OpenCodeModelRef?
+    /// The draft's agent, applied before its model; nil with Agent Selection off.
+    var draftAgent: String? = nil
     /// The session the screen is already creating in the draft's folder
     /// (a client-minted ID): the first session created there is that one.
     var draftSessionID: String? = nil
     /// A model picked on the viewed session's screen that waits for the next
     /// send there, as a typed send would apply it.
     var viewingModel: OpenCodeModelRef? = nil
+    /// An agent picked there that waits the same way.
+    var viewingAgent: String? = nil
     var transcriptDelta: [String]
     /// Sessions that already have the long handoff header this call.
     var explained: Set<String>
@@ -96,6 +100,9 @@ actor VoiceDelegatorWorkspace {
     /// A session this request created couldn't take the draft's model: it
     /// waits on the session's screen for the next send.
     var keptPick: @Sendable (_ sessionID: String, _ model: OpenCodeModelRef) async -> Void = { _, _ in }
+    /// The same two for the agent.
+    var appliedAgent: @Sendable (_ sessionID: String, _ agent: String) async -> Void = { _, _ in }
+    var keptAgent: @Sendable (_ sessionID: String, _ agent: String) async -> Void = { _, _ in }
     /// A permission or question was answered or dismissed: the screens
     /// read their requests again rather than wait for the server's event.
     var settledRequest: @Sendable (_ sessionID: String) async -> Void = { _ in }
@@ -137,6 +144,8 @@ actor VoiceDelegatorWorkspace {
   /// the viewed screen's, and a new session's model that couldn't be set.
   /// A prompt applies its session's first; `switch_model` replaces it.
   private var pendingPicks: [String: OpenCodeModelRef] = [:]
+  /// Agents waiting the same way.
+  private var pendingAgents: [String: String] = [:]
   private var usedDraftSessionID = false
   private var explained: Set<String>
   /// Pins and unpins made during this request, which the board may not show yet.
@@ -151,6 +160,7 @@ actor VoiceDelegatorWorkspace {
     viewing = start.viewing
     draftModel = start.draftModel
     if let id = start.viewing?.id, let model = start.viewingModel { pendingPicks[id] = model }
+    if let id = start.viewing?.id, let agent = start.viewingAgent { pendingAgents[id] = agent }
     explained = start.explained
   }
 
@@ -452,6 +462,11 @@ actor VoiceDelegatorWorkspace {
       let session = try await target(arguments)
       let messageID = try Self.string(arguments, "message_id")
       // A steer applies a waiting pick first, as a typed Send Now does.
+      if let agent = pendingAgents[session.id] {
+        try await switchPendingAgent(agent, in: session.id)
+        pendingAgents[session.id] = nil
+        await effects.appliedAgent(session.id, agent)
+      }
       if let pick = pendingPicks[session.id] {
         try await switchPendingPick(pick, in: session.id)
         pendingPicks[session.id] = nil
@@ -503,6 +518,7 @@ actor VoiceDelegatorWorkspace {
       let budget = RetryBudget(start.latency.total)
       let directory = try Self.string(arguments, "directory")
       let model = await newSessionModel(in: directory, budget)
+      let agent = viewing == nil ? start.draftAgent : nil
       var sessionID = ServerID.newSessionID()
       if !usedDraftSessionID, let draftSessionID = start.draftSessionID, directory == start.draftDirectory {
         usedDraftSessionID = true
@@ -513,6 +529,19 @@ actor VoiceDelegatorWorkspace {
       }
       var session = created
       var result: [String: Any] = ["created": created.id, "project": Self.folder(created.directory)]
+      var appliedAgent: String?
+      var refusedAgent: String?
+      if let agent {
+        do throws(OpenCodeClientError) {
+          try await budget.required { () throws(OpenCodeClientError) in try await client.switchAgent(server, created.id, agent) }
+          appliedAgent = agent
+        } catch {
+          // As a refused model below.
+          refusedAgent = agent
+          pendingAgents[created.id] = agent
+          result["agent_error"] = "The session was created, but its agent couldn’t be set, so nothing was sent to it: \(error.message)"
+        }
+      }
       var appliedModel: OpenCodeModelRef?
       var refusedModel: OpenCodeModelRef?
       if let model {
@@ -538,11 +567,12 @@ actor VoiceDelegatorWorkspace {
       }) { session = refreshed }
       // What was set, even when the fresh read was skipped or lagged it.
       if let appliedModel { session.model = appliedModel }
+      if let appliedAgent { session.agent = appliedAgent }
       await open(session)
-      if let refusedModel {
-        await effects.keptPick(created.id, refusedModel)
-        return Self.json(result)
-      }
+      if let appliedAgent { await effects.appliedAgent(created.id, appliedAgent) }
+      if let refusedAgent { await effects.keptAgent(created.id, refusedAgent) }
+      if let refusedModel { await effects.keptPick(created.id, refusedModel) }
+      if refusedAgent != nil || refusedModel != nil { return Self.json(result) }
       if let text = arguments["text"] as? String, !text.isEmpty {
         // The session exists and is on screen whatever happens to its first
         // message, so the delegator never creates it again.
@@ -903,12 +933,17 @@ actor VoiceDelegatorWorkspace {
       screenshotAttached: attachments.contains { $0.mime.hasPrefix("image/") },
       appLogAttached: attachments.contains { $0.name == VoiceAppLog.fileName }
     )
-    // Like a typed send: the session's waiting pick goes just before the
+    // Like a typed send: the session's waiting agent and pick go just before the
     // prompt, within the tool's budget, and a refused one sends nothing. A
     // queued message leaves it waiting, as a typed queued send does: it
     // mustn't switch the run it waits behind.
     let server = start.server
-    let pick = delivery == .queue && !isNewSession ? nil : pendingPicks[session.id]
+    let waitsBehindRun = delivery == .queue && !isNewSession
+    let agent = waitsBehindRun ? nil : pendingAgents[session.id]
+    let pick = waitsBehindRun ? nil : pendingPicks[session.id]
+    if let agent {
+      try await budget.required { () throws(OpenCodeClientError) in try await switchPendingAgent(agent, in: session.id) }
+    }
     if let pick {
       try await budget.required { () throws(OpenCodeClientError) in try await switchPendingPick(pick, in: session.id) }
     }
@@ -917,7 +952,11 @@ actor VoiceDelegatorWorkspace {
     let promptID = try await budget.required { () throws(OpenCodeClientError) in
       try await client.sendPromptConfirming(server, session.id, text, delivery, files: files, attachments: attachments, readBack: start.latency.optional)
     }
-    // The pick waits until a prompt that carried it was taken.
+    // Each waits until a prompt that carried it was taken.
+    if let agent {
+      pendingAgents[session.id] = nil
+      await effects.appliedAgent(session.id, agent)
+    }
     if let pick {
       pendingPicks[session.id] = nil
       await effects.appliedPick(session.id, pick)
@@ -1015,6 +1054,16 @@ actor VoiceDelegatorWorkspace {
   /// The model the viewed session's screen picked and hasn't sent yet.
   private func pickedModel(for session: OpenCodeSession?) -> OpenCodeModelRef? {
     session.flatMap { pendingPicks[$0.id] }
+  }
+
+  private func switchPendingAgent(_ agent: String, in sessionID: String) async throws(OpenCodeClientError) {
+    do throws(OpenCodeClientError) {
+      try await client.switchAgent(start.server, sessionID, agent)
+    } catch {
+      var error = error
+      error.message = "Couldn’t switch agent: \(error.message)"
+      throw error
+    }
   }
 
   private func switchPendingPick(_ pick: OpenCodeModelRef, in sessionID: String) async throws(OpenCodeClientError) {
@@ -1134,44 +1183,5 @@ actor VoiceDelegatorWorkspace {
   private static func note(_ arguments: [String: Any]) -> String? {
     guard let note = (arguments["note"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !note.isEmpty else { return nil }
     return note
-  }
-
-  static func requests(_ pending: OpenCodePendingRequests, in session: OpenCodeSession) -> [String: Any] {
-    [
-      "session": session.title,
-      "permissions": pending.permissions.map { ["request_id": $0.id, "action": $0.action, "resources": $0.resources] as [String: Any] },
-      "questions": pending.forms.map { form in
-        [
-          "form_id": form.id,
-          "title": form.title,
-          "fields": form.fields.map { field in
-            var item: [String: Any] = ["key": field.key, "type": field.type.rawValue]
-            if let title = field.title { item["title"] = title }
-            if let description = field.description { item["description"] = description }
-            if let options = field.options { item["options"] = options.map { ["value": $0.value, "label": $0.label] } }
-            if field.required == true { item["required"] = true }
-            return item
-          },
-        ] as [String: Any]
-      },
-    ]
-  }
-
-  static func folder(_ directory: String) -> String {
-    URL(fileURLWithPath: directory).lastPathComponent
-  }
-
-  /// A prompt whose sending ended in doubt may still arrive: the delegator
-  /// hears that, with its ID, so it checks before sending it again.
-  static func addUnconfirmed(_ error: OpenCodeClientError, to result: inout [String: Any], key: String = "error") {
-    guard let id = error.unconfirmedPromptID else { return }
-    result[key] = error.message + " Check with read_session before sending it again."
-    result["may_have_arrived"] = true
-    result["message_id"] = id
-  }
-
-  static func json(_ value: Any) -> String {
-    guard let data = try? JSONSerialization.data(withJSONObject: value, options: [.sortedKeys]) else { return "{}" }
-    return String(decoding: data, as: UTF8.self)
   }
 }

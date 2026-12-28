@@ -993,6 +993,11 @@ extra attempts; the identity is observational only (network-resilience.md).
   switch again and picking the first agent back switches back. A retry that finds its
   message already landed applies the agent once, as the model. The V2 prompt body has no
   agent field, so the switch route is the only way.
+- A voice call's requests do the same: the call carries the pick of the session on screen
+  (`waitingAgent` as `VoiceFeature.State.pendingAgent`, beside `pendingModel`) and applies it
+  just before the model and the prompt, also in a session its request creates from a draft.
+  A session the delegator creates from an open session has no pick, so no agent is sent. A refused
+  switch sends nothing, the call hears why, and the pick stays waiting.
 - A queued send mid-run never switches the run it waits behind: its agent waits in
   `queuedAgentPicks` and applies when its message starts, or at once on Send Now, if it's
   still the waiting pick; Move to Queue takes a waiting pick along (as `queuedPicks`).

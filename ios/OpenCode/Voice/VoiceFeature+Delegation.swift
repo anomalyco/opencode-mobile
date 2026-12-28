@@ -52,6 +52,7 @@ extension VoiceFeature {
     )
     var submission = state.target
     submission.model = state.pendingModel
+    submission.agent = state.pendingAgent
     submission.newSessionID = state.isOnDraft ? state.draftSessionID : nil
     let target = submission
     let outbox = promptOutbox
@@ -75,11 +76,18 @@ extension VoiceFeature {
       // the session; nothing is left to adopt, wait for, or speak.
       guard !Task.isCancelled else { return }
       if let created = admission.createdSession { await send(.sessionStarted(callID: callID, created)) }
-      // Refused, the model stays waiting on the session (a draft's, on the
-      // one it just created) and nothing was sent.
+      // Refused, the agent or model stays waiting on the session (a draft's,
+      // on the one it just created) and nothing was sent.
+      if let error = admission.agentError {
+        await send(.workFailed(callID: callID, message: "Couldn’t switch agent: \(error.message)"))
+        return
+      }
       if let error = admission.modelError {
         await send(.workFailed(callID: callID, message: "Couldn’t switch model: \(error.message)"))
         return
+      }
+      if let agent = target.agent, let sessionID = admission.createdSession?.id ?? target.sessionID {
+        await send(.delegate(.agentApplied(sessionID: sessionID, agent)))
       }
       if let model = target.model, let sessionID = admission.createdSession?.id ?? target.sessionID {
         await send(.pendingModelApplied(sessionID: sessionID, model))
@@ -148,8 +156,10 @@ extension VoiceFeature {
       viewing: viewing,
       draftDirectory: state.target.directory,
       draftModel: state.isOnDraft ? state.pendingModel : nil,
+      draftAgent: state.isOnDraft ? state.pendingAgent : nil,
       draftSessionID: state.isOnDraft ? state.draftSessionID : nil,
       viewingModel: state.isOnDraft ? nil : state.pendingModel,
+      viewingAgent: state.isOnDraft ? nil : state.pendingAgent,
       transcriptDelta: capture.lines,
       explained: explained,
       pinned: Set(pinnedOrder),
@@ -203,6 +213,8 @@ extension VoiceFeature {
         switchedModel: { sessionID, model in await send(.delegatorSwitchedModel(sessionID: sessionID, model)) },
         appliedPick: { sessionID, model in await send(.pendingModelApplied(sessionID: sessionID, model)) },
         keptPick: { sessionID, model in await send(.delegatorKeptPick(sessionID: sessionID, model)) },
+        appliedAgent: { sessionID, agent in await send(.delegate(.agentApplied(sessionID: sessionID, agent))) },
+        keptAgent: { sessionID, agent in await send(.delegate(.agentWaiting(sessionID: sessionID, agent))) },
         settledRequest: { sessionID in await send(.delegatorSettledRequest(sessionID: sessionID)) },
         endCall: { await send(.delegatorRequestedEnd) },
         setUserLooking: { looking in await send(.delegatorNotedLooking(looking)) },

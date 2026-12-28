@@ -553,7 +553,7 @@ extension SessionFeature {
     // The composer's model as it is now, even for a retry: a pick made
     // since the send failed goes with it.
     let model = state.sendModel
-    let agent = waitingAgent(state)
+    let agent = state.waitingAgent
     // Every send before the session exists goes to the one its first send creates.
     let lane: PromptOutbox.Lane
     if let session = state.session {

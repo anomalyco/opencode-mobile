@@ -239,6 +239,11 @@ extension SessionFeature {
       let model = state.pendingModel
       state.sessionSheet?.pendingModel = model
     }
+    // Its waiting agent too.
+    let agent = state.waitingAgent
+    if let voice = state.voice, voice.target.sessionID == state.session?.id, voice.pendingAgent != agent {
+      state.voice?.pendingAgent = agent
+    }
 
     // When the attached session gets a generated or edited title, tell the voice model.
     if let voice = state.voice,

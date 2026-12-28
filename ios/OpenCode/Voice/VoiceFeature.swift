@@ -181,6 +181,9 @@ struct VoiceFeature {
     /// pick still waiting for the next send. Kept out of `target` so picking
     /// one isn't a move.
     var pendingModel: OpenCodeModelRef?
+    /// The agent it applies first, the same way: the screen's waiting pick,
+    /// nil with Agent Selection off.
+    var pendingAgent: String?
     /// The route locked in when the call starts: its engine and provider are
     /// what the call runs on.
     var activeRoute: VoiceRoute = .phoneKey(.gptLive)
@@ -322,20 +325,6 @@ struct VoiceFeature {
       }
       return summary
     }
-    var instructionsContext: VoiceInstructions.Context {
-      VoiceInstructions.Context(
-        sessionTitle: sessionTitle,
-        directoryName: directoryName,
-        recentMessages: [],
-        previousTail: previousCallTail,
-        previousEndedAt: previousEndedAt,
-        isNewSession: isOnDraft,
-        managesSessions: usesDelegator || usesSessionDelegator,
-        viewing: viewing,
-        userSeesScreen: screenVisibility.userSeesScreen,
-        memory: callMemory
-      )
-    }
     var isWorking: Bool { !pendingWork.isEmpty || !delegatorWork.isEmpty || sessionDelegator.hasActiveTurns }
     var hasAdmittedWork: Bool { pendingWork.contains { $0.promptID != nil && isHere($0) } }
     /// Prompts the target admitted for this call and has not answered yet:
@@ -408,8 +397,9 @@ struct VoiceFeature {
       moveReason = reason
       adoptedDraftSessionID = nil
       draftSessionID = nil
-      // Another session's screen has its own page, if any.
+      // Another session's screen has its own page and agent pick, if any.
       viewing = nil
+      pendingAgent = nil
       targetNeedsInput = false
       if let key = transcriptKey {
         // The next call there picks up from here.
@@ -636,6 +626,11 @@ struct VoiceFeature {
       case pendingModelApplied(sessionID: String, OpenCodeModelRef)
       /// The session's model is picked but not set: it waits for the next send.
       case pickWaiting(sessionID: String, OpenCodeModelRef)
+      /// A request applied the screen's waiting agent (`pendingAgent`).
+      case agentApplied(sessionID: String, String)
+      /// A session the delegator created couldn't take the draft's agent: it
+      /// waits there for the next send.
+      case agentWaiting(sessionID: String, String)
       case ended
     }
   }

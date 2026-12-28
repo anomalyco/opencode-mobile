@@ -14,6 +14,8 @@ nonisolated struct VoiceWorkTarget: Equatable, Sendable {
   /// draft's, or the screen's waiting pick). The call's own target never
   /// carries one.
   var model: OpenCodeModelRef? = nil
+  /// Set only on a submission: the agent applied before the model.
+  var agent: String? = nil
   /// Set only on a submission from a draft whose session the screen is
   /// already creating: creating it again finds that one.
   var newSessionID: String? = nil
@@ -21,12 +23,14 @@ nonisolated struct VoiceWorkTarget: Equatable, Sendable {
 
 nonisolated struct VoiceWorkAdmission: Equatable, Sendable {
   /// Nil when nothing was sent: the draft's session was created, but its
-  /// model couldn't be set (`modelError`).
+  /// agent or model couldn't be set (`agentError`, `modelError`).
   var promptID: String?
   /// The session this request created, when the target was a draft.
   var createdSession: OpenCodeSession?
   /// The submission's model was refused, so its prompt wasn't sent.
   var modelError: OpenCodeClientError? = nil
+  /// The submission's agent was refused, so its prompt wasn't sent.
+  var agentError: OpenCodeClientError? = nil
 }
 
 /// Work a session started in the background for a prompt the call watched
@@ -337,7 +341,7 @@ nonisolated extension VoiceWorkClient: DependencyKey {
       submit: { target, text throws(OpenCodeClientError) in
         @Dependency(\.openCodeClient) var client
         // One budget for the delegation, as for a delegator tool: creating,
-        // the model, and the prompt retry within what's left of it.
+        // the agent, the model, and the prompt retry within what's left of it.
         let budget = RetryBudget(VoiceDelegatorWorkspace.Latency.standard.total)
         var created: OpenCodeSession?
         let sessionID: String
@@ -350,8 +354,21 @@ nonisolated extension VoiceWorkClient: DependencyKey {
           created = session
           sessionID = session.id
         }
-        // Like a typed send: the model (a draft's, or a pick since the last
-        // send) goes just before the prompt, and a refused one sends nothing.
+        // Like a typed send: the agent, then the model (a draft's, or a pick
+        // since the last send) go just before the prompt, and a refused one
+        // sends nothing.
+        if let agent = target.agent {
+          do throws(OpenCodeClientError) {
+            try await budget.required { () throws(OpenCodeClientError) in try await client.switchAgent(target.server, sessionID, agent) }
+          } catch {
+            guard let created else {
+              var error = error
+              error.message = "Couldn’t switch agent: \(error.message)"
+              throw error
+            }
+            return VoiceWorkAdmission(promptID: nil, createdSession: created, agentError: error)
+          }
+        }
         if let model = target.model {
           do throws(OpenCodeClientError) {
             try await budget.required { () throws(OpenCodeClientError) in try await client.switchModel(target.server, sessionID, model) }

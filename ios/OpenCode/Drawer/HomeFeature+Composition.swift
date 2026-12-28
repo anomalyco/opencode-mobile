@@ -488,6 +488,9 @@ extension HomeFeature {
         switch action {
         case .settings(.agentSelectionChanged), .settings(.defaultAgentChanged):
           state.sessionDetail?.chooseDraftModel()
+          // A live call's next request goes by the setting too.
+          let top = state.topDetail
+          state.sessionDetail?.syncVoiceTarget(from: top)
         default:
           break
         }

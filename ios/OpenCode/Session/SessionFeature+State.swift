@@ -644,13 +644,14 @@ extension SessionFeature.State {
       return completedCompactionMark
     }
 
-    /// Projects this screen's (or `targetScreen`'s) model pick, pending
+    /// Projects this screen's (or `targetScreen`'s) model and agent picks, pending
     /// request state, and finished compaction onto the active call when the
     /// call targets that screen.
     mutating func syncVoiceTarget(from targetScreen: Self? = nil) {
       let target = targetScreen ?? self
       guard var voice, voice.target.sessionID == target.session?.id else { return }
       voice.pendingModel = target.sendModel
+      voice.pendingAgent = target.waitingAgent
       voice.targetNeedsInput = target.hasPendingRequests
       if let mark = target.completedCompactionMark {
         voice.compactions[mark.sessionID] = mark.compactionID

@@ -114,6 +114,16 @@ extension SessionFeature {
       state.modelApplied(model, sessionID: sessionID)
       return .none
 
+    case let .voice(.presented(.delegate(.agentApplied(sessionID, agent)))):
+      state.agentApplied(agent, sessionID: sessionID)
+      return .none
+
+    case let .voice(.presented(.delegate(.agentWaiting(sessionID, agent)))):
+      if state.agentSelection.sessionAgents[sessionID] != agent {
+        state.agentSelection.$sessionAgents.withLock { $0[sessionID] = agent }
+      }
+      return .none
+
     case let .voice(.presented(.delegate(.pickWaiting(sessionID, model)))):
       // A session the call created couldn't take the draft's model: it
       // waits here, shown on the model button, for the next send.
