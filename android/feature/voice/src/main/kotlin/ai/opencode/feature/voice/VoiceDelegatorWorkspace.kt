@@ -128,6 +128,8 @@ class VoiceDelegatorWorkspace(
          * the server's default model when a session starts on it.
          */
         val modelVariants: Map<String, String> = emptyMap(),
+        /** The models last picked by hand, newest first, for a session that starts without a pick. */
+        val recentModelIDs: List<String> = emptyList(),
         /** How long a tool may take; tests shorten it. */
         val latency: Latency = Latency.standard,
     )
@@ -1112,8 +1114,8 @@ class VoiceDelegatorWorkspace(
 
     /**
      * The model a session this request creates starts with, as a typed new
-     * session's: the draft's on a draft, otherwise the server's default
-     * (`OpenCodeModelCatalog.newSessionModel`), or null to leave it to the server.
+     * session's: the draft's on a draft, otherwise the configured, last picked or
+     * default model (`OpenCodeModelCatalog.newSessionModel`), or null to leave it to the server.
      * `chosen` for the draft's, which the user sees on its model button, so
      * it must be applied; the default only adds a remembered level, read briefly.
      */
@@ -1122,7 +1124,7 @@ class VoiceDelegatorWorkspace(
         if (viewing == null && draft != null) return NewSessionModel(draft, chosen = true)
         val server = start.server
         val catalog = budget.optional(start.latency.optional) { client.modelCatalog(server, directory) } ?: return null
-        val model = catalog.newSessionModel(start.modelVariants) ?: return null
+        val model = catalog.newSessionModel(start.modelVariants, start.recentModelIDs) ?: return null
         return NewSessionModel(model, chosen = false)
     }
 

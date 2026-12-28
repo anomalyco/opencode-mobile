@@ -9,6 +9,7 @@ import ai.opencode.core.store.Store
 import ai.opencode.core.store.TestStore
 import ai.opencode.core.testing.TestIsolationRule
 import ai.opencode.core.ui.OpenCodeAppTheme
+import ai.opencode.feature.composer.ComposerPersistence
 import ai.opencode.feature.composer.PendingPrompt
 import ai.opencode.feature.session.FailedSendsSupport.expectOptimisticSend
 import ai.opencode.feature.session.FailedSendsSupport.sentID
@@ -435,17 +436,21 @@ class SessionFeatureTestsAgentSelection {
 
     private fun State.catalogued(): State = copy(models = catalog.models, agentSelection = agentSelection.copy(defaultModel = zen))
 
+    /** On a model the draft took by itself, not one picked by hand. */
+    private fun State.startingOn(model: OpenCodeModelRef): State =
+        copy(currentModel = model, agentSelection = agentSelection.copy(automaticModel = model))
+
     /** A new session starts on its agent's model, whether the agents or the catalog arrive first. */
     @Test fun aDraftStartsOnItsAgentsModel() {
         for (agentsFirst in listOf(true, false)) sessionTest { h ->
             val store = h.store(h.modelDraft())
             if (agentsFirst) {
                 store.send(Action.AgentsResponse(Result.success(modelAgents))) { it.withPrimaryAgents(modelAgents).listed() }
-                store.send(Action.ModelsResponse(Result.success(catalog))) { it.catalogued().copy(currentModel = flash.ref("max")) }
+                store.send(Action.ModelsResponse(Result.success(catalog))) { it.catalogued().startingOn(flash.ref("max")) }
             } else {
-                store.send(Action.ModelsResponse(Result.success(catalog))) { it.catalogued().copy(currentModel = zen.ref) }
+                store.send(Action.ModelsResponse(Result.success(catalog))) { it.catalogued().startingOn(zen.ref) }
                 store.send(Action.AgentsResponse(Result.success(modelAgents))) {
-                    it.copy(currentModel = flash.ref("max"), agentSelection = it.agentSelection.copy(primaryAgents = modelAgents)).listed()
+                    it.copy(agentSelection = it.agentSelection.copy(primaryAgents = modelAgents)).startingOn(flash.ref("max")).listed()
                 }
             }
         }
@@ -456,34 +461,55 @@ class SessionFeatureTestsAgentSelection {
         val state = h.modelDraft().withPrimaryAgents(modelAgents)
         state.modelVariants.set(mapOf(flash.id to "high"))
         val store = h.store(state)
-        store.send(Action.ModelsResponse(Result.success(catalog))) { it.catalogued().copy(currentModel = flash.ref("high")) }
+        store.send(Action.ModelsResponse(Result.success(catalog))) { it.catalogued().startingOn(flash.ref("high")) }
     }
 
     /** A level the agent's model doesn't offer is dropped. */
     @Test fun anAgentsLevelTheModelDoesNotOfferIsDropped() = sessionTest { h ->
         val build = OpenCodeAutocompleteAgent(id = "build", name = "build", mode = "primary", model = opus.ref("max"))
         val store = h.store(h.modelDraft().withPrimaryAgents(listOf(build)))
-        store.send(Action.ModelsResponse(Result.success(catalog))) { it.catalogued().copy(currentModel = opus.ref) }
+        store.send(Action.ModelsResponse(Result.success(catalog))) { it.catalogued().startingOn(opus.ref) }
     }
 
     /** An agent's model the server doesn't offer leaves the draft on the server's default. */
     @Test fun anAgentsModelTheServerDoesNotOfferFallsBackToTheDefault() = sessionTest { h ->
         val missing = OpenCodeAutocompleteAgent(id = "build", name = "build", mode = "primary", model = OpenCodeModelRef(id = "gone", providerID = "opencode"))
         val store = h.store(h.modelDraft().withPrimaryAgents(listOf(missing)))
-        store.send(Action.ModelsResponse(Result.success(catalog))) { it.catalogued().copy(currentModel = zen.ref) }
+        store.send(Action.ModelsResponse(Result.success(catalog))) { it.catalogued().startingOn(zen.ref) }
     }
 
     /** Switching a draft's agent switches its model; a model picked by hand comes back with its agent. */
     @Test fun switchingADraftsAgentSwitchesItsModelAndKeepsAHandPick() = sessionTest { h ->
-        val state = h.modelDraft().withPrimaryAgents(modelAgents).catalogued().copy(currentModel = flash.ref("max"))
+        val state = h.modelDraft().withPrimaryAgents(modelAgents).catalogued().startingOn(flash.ref("max"))
         val store = h.store(state)
-        store.send(Action.AgentPicked("plan")) { it.withDraftAgent("plan").copy(currentModel = opus.ref) }
-        store.send(Action.AgentPicked("build")) { it.withDraftAgent("build").copy(currentModel = flash.ref("max")) }
-        store.send(Action.ModelPicked(mini)) { it.copy(currentModel = mini.ref) }
+        store.send(Action.AgentPicked("plan")) { it.withDraftAgent("plan").startingOn(opus.ref) }
+        store.send(Action.AgentPicked("build")) { it.withDraftAgent("build").startingOn(flash.ref("max")) }
+        store.send(Action.ModelPickedWithLevel(mini, level = null)) { it.copy(currentModel = mini.ref, agentSelection = it.agentSelection.copy(automaticModel = null)) }
         store.send(Action.AgentPicked("ask")) {
-            it.copy(currentModel = zen.ref, agentSelection = it.agentSelection.copy(draftAgent = "ask", modelPicks = mapOf("build" to mini.ref)))
+            // Ask names no model: it stays on the one last picked by hand.
+            it.copy(agentSelection = it.agentSelection.copy(draftAgent = "ask", draftModelPicks = mapOf("build" to mini.ref))).startingOn(mini.ref)
         }
-        store.send(Action.AgentPicked("build")) { it.withDraftAgent("build").copy(currentModel = mini.ref) }
+        store.send(Action.AgentPicked("build")) {
+            it.copy(currentModel = mini.ref, agentSelection = it.agentSelection.copy(draftAgent = "build", automaticModel = null))
+        }
+    }
+
+    /**
+     * An agent with no model of its own takes the configured model, else the last one picked by
+     * hand, in a draft and in an open session. Only the hand pick is a recent model.
+     */
+    @Test fun anAgentWithoutAModelTakesTheConfiguredOneThenTheLastPicked() {
+        val plain = listOf("build", "plan").map { OpenCodeAutocompleteAgent(id = it, name = it, mode = "primary") }
+        for (configured in listOf(null, opus.ref)) for (isDraft in listOf(true, false)) sessionTest { h ->
+            val start = if (isDraft) h.modelDraft() else h.makeState(session = agentSession().copy(model = zen.ref))
+            val store = h.store(start.withPrimaryAgents(plain))
+            store.exhaustive = false
+            store.send(Action.ModelsResponse(Result.success(catalog.copy(configuredModel = configured))))
+            store.send(Action.ModelPickedWithLevel(mini, level = null))
+            store.send(Action.AgentPicked("plan"))
+            assertEquals(configured ?: mini.ref, store.state.currentModel)
+            assertEquals(listOf(mini.id), store.state.recentModelIDs.value)
+        }
     }
 
     /** A session on Build and Mini that has read [catalog] and [modelAgents]. */
@@ -536,6 +562,39 @@ class SessionFeatureTestsAgentSelection {
         assertEquals(mini.ref, store.state.currentModel)
     }
 
+    /** Each agent's model comes back after a relaunch, with only the waiting pick restored. */
+    @Test fun aRelaunchedAppKeepsEachAgentsModel() = sessionTest { h ->
+        val before = h.store(h.modelSession())
+        before.exhaustive = false
+        before.send(Action.AgentPicked("plan"))
+        before.send(Action.ModelPicked(zen))
+
+        val restored = h.makeState(session = agentSession().copy(model = mini.ref)).withPrimaryAgents(modelAgents).catalogued()
+        val store = h.store(restored.copy(currentModel = zen.ref, pendingModel = zen.ref))
+        store.exhaustive = false
+        assertEquals("plan", store.state.sendAgent)
+        store.send(Action.AgentPicked("build"))
+        assertEquals(mini.ref, store.state.currentModel)
+        store.send(Action.AgentPicked("plan"))
+        assertEquals(zen.ref, store.state.currentModel)
+    }
+
+    /** An app killed right after a pick must not bring the agent back without its model. */
+    @Test fun anAgentPickSavesItsModelAtOnce() = sessionTest { h ->
+        var scheduled: OpenCodeModelRef? = null
+        var saved: OpenCodeModelRef? = null
+        val store = h.store(h.modelSession()) {
+            this[ComposerPersistence] = ComposerPersistence(
+                scheduleSessionState = { _, _, update -> scheduled = update.pendingModel },
+                flush = { saved = scheduled },
+            )
+        }
+        store.exhaustive = false
+        store.send(Action.AgentPicked("plan"))
+        assertEquals(opus.ref.id, saved?.id)
+        store.finish()
+    }
+
     /** A draft's hand picks go with the session it becomes. */
     @Test fun aDraftsHandPicksGoWithItsSession() = sessionTest { h ->
         val state = h.modelDraft().withPrimaryAgents(modelAgents).catalogued().copy(currentModel = mini.ref)
@@ -548,13 +607,17 @@ class SessionFeatureTestsAgentSelection {
         h.skipInFlightEffects()
     }
 
-    /** A subagent keeps the model it was given. */
-    @Test fun aSubagentsModelStaysWhenItsAgentChanges() = sessionTest { h ->
+    /** A subagent keeps the model it was given until its agent is switched; then the model follows. */
+    @Test fun aSubagentsModelFollowsItsAgent() = sessionTest { h ->
         val store = h.store(h.modelSession(parentID = "ses_0"))
-        store.send(Action.AgentPicked("plan"))
-        assertEquals("plan", store.state.currentAgentID)
+        store.exhaustive = false
+        store.send(Action.AgentsResponse(Result.success(modelAgents)))
+        store.send(Action.ModelsResponse(Result.success(catalog)))
         assertEquals(mini.ref, store.state.currentModel)
         assertNull(store.state.pendingModel)
+        store.send(Action.AgentPicked("plan"))
+        assertEquals("plan", store.state.sendAgent)
+        assertEquals(opus.ref, store.state.pendingModel)
     }
 
     /**
@@ -562,7 +625,7 @@ class SessionFeatureTestsAgentSelection {
      * server's default agent, which it lists first.
      */
     @Test fun agentSelectionOffStartsADraftOnTheServersDefaultAgentsModel() = sessionTest { h ->
-        val state = h.modelDraft().catalogued().copy(currentModel = zen.ref)
+        val state = h.modelDraft().catalogued().startingOn(zen.ref)
         state.agentSelection.isEnabled.set(false)
         state.agentSelection.defaultAgentID.set("build")
         val planFirst = listOf(modelAgents[1], modelAgents[0])
@@ -572,7 +635,7 @@ class SessionFeatureTestsAgentSelection {
         }
         store.send(Action.AgentsRequested)
         store.receive({ it is Action.AgentsResponse && it.result.isSuccess }, "agentsResponse.success") {
-            it.copy(currentModel = opus.ref, agentSelection = it.agentSelection.copy(primaryAgents = planFirst)).listed()
+            it.copy(agentSelection = it.agentSelection.copy(primaryAgents = planFirst)).startingOn(opus.ref).listed()
         }
     }
 }
