@@ -1,3 +1,4 @@
+import Dependencies
 import Foundation
 import ImageIO
 import Synchronization
@@ -24,6 +25,19 @@ nonisolated enum AgentImageHeader {
     let orientation = (properties[kCGImagePropertyOrientation] as? NSNumber)?.intValue ?? 1
     // 5–8 are the quarter turns: the picture shows rotated.
     return (5...8).contains(orientation) ? CGSize(width: height, height: width) : CGSize(width: width, height: height)
+  }
+
+  /// The format its first bytes name, as a uniform type identifier; nil for
+  /// one not listed here, which may still be an image.
+  static func typeIdentifier(of data: Data) -> String? {
+    let bytes = [UInt8](data.prefix(12))
+    if bytes.starts(with: [0x89, 0x50, 0x4E, 0x47]) { return "public.png" }
+    if bytes.starts(with: [0xFF, 0xD8, 0xFF]) { return "public.jpeg" }
+    if bytes.starts(with: Array("GIF8".utf8)) { return "com.compuserve.gif" }
+    if bytes.starts(with: Array("BM".utf8)) { return "com.microsoft.bmp" }
+    if bytes.starts(with: [0x49, 0x49, 0x2A, 0x00]) || bytes.starts(with: [0x4D, 0x4D, 0x00, 0x2A]) { return "public.tiff" }
+    if bytes.starts(with: Array("RIFF".utf8)), bytes.dropFirst(8).elementsEqual("WEBP".utf8) { return "org.webmproject.webp" }
+    return nil
   }
 
   /// `IHDR` follows the 8-byte signature: width and height, big-endian.
@@ -79,13 +93,34 @@ nonisolated struct AgentImageValidators: Equatable, Sendable {
   }
 }
 
+/// Where a remote image may be read from, the first address and every one it
+/// redirects to. Private addresses are fine (previews are served on a
+/// tailnet); a link that pairs a server, or carries a password, isn't.
+nonisolated enum RemoteImagePolicy {
+  static let maxRedirects = 3
+
+  static func allows(_ url: URL) -> Bool {
+    guard let components = URLComponents(url: url, resolvingAgainstBaseURL: true),
+          ["http", "https"].contains(components.scheme?.lowercased() ?? ""),
+          components.host?.isEmpty == false, components.user == nil, components.password == nil
+    else { return false }
+    return !OpenCodePairingLink.shouldHandleOpenURL(url)
+  }
+}
+
 /// One image's read: its size as soon as the header arrives, then the bytes.
 /// One request, so the shape is known about as early as the first byte. It
 /// goes through its own ephemeral session with no URL cache, so nothing is
 /// kept on disk and a render overwritten in place is never served stale.
+///
+/// A read from the OpenCode server and one from the web answer differently:
+/// only the server's own error means a file is missing there, while any 404 or
+/// 410 on the web does (`isExternal`).
 nonisolated final class AgentImageDownload: NSObject, URLSessionDataDelegate, Sendable {
   enum Failure: Error, Equatable {
     case notFound
+    /// There, with nothing in it: still being written, or never was.
+    case empty
     case tooLarge
     case notImage
     /// Low Data Mode refused an automatic prefetch (`allowsConstrainedNetworkAccess = false`);
@@ -102,6 +137,19 @@ nonisolated final class AgentImageDownload: NSObject, URLSessionDataDelegate, Se
     return URLSession(configuration: configuration)
   }()
 
+  /// For images on the web: no cookies either, sent or kept.
+  static let externalSession: URLSession = {
+    let configuration = URLSessionConfiguration.ephemeral
+    configuration.urlCache = nil
+    configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+    configuration.httpShouldSetCookies = false
+    configuration.httpCookieAcceptPolicy = .never
+    configuration.httpCookieStorage = nil
+    configuration.urlCredentialStorage = nil
+    configuration.timeoutIntervalForRequest = 20
+    return URLSession(configuration: configuration)
+  }()
+
   /// How much of a growing read is searched for the header. PNG, GIF, WebP and
   /// JPEG headers are all within this; past it the shape comes from the
   /// finished file, so the buffer is never copied out again.
@@ -111,36 +159,78 @@ nonisolated final class AgentImageDownload: NSObject, URLSessionDataDelegate, Se
     var data = Data()
     var sizeKnown = false
     var validators = AgentImageValidators()
+    var redirects = 0
+    /// A 404 from the server: `data` is its body, which says what's missing.
+    var isNotFound = false
+    /// What went wrong on the way, for the server's address.
+    var transport: TransportFailure?
   }
 
   private let state = Mutex(State())
   private let gate = CancellableTaskGate<AgentImageResponse>()
   private let maxBytes: Int
   private let requiresImageContentType: Bool
+  private let isExternal: Bool
   private let onSize: @Sendable (CGSize) -> Void
+  private let onHeaders: (@Sendable (AgentImageValidators, Int64?) -> Void)?
 
-  init(maxBytes: Int, requiresImageContentType: Bool = false, onSize: @escaping @Sendable (CGSize) -> Void) {
+  init(
+    maxBytes: Int,
+    requiresImageContentType: Bool = false,
+    isExternal: Bool = false,
+    onSize: @escaping @Sendable (CGSize) -> Void,
+    onHeaders: (@Sendable (AgentImageValidators, Int64?) -> Void)? = nil
+  ) {
     self.maxBytes = maxBytes
     self.requiresImageContentType = requiresImageContentType
+    self.isExternal = isExternal
     self.onSize = onSize
+    self.onHeaders = onHeaders
   }
 
   /// The whole file, after `onSize` has heard its shape (when the header
   /// could be read before the end), or `.notModified` for `validators`.
+  /// `onHeaders` hears first, as soon as the file is known to be there: its
+  /// validators, and its length when the server says. With `server`, the read
+  /// goes to whichever of its addresses answers now.
   static func load(
     _ request: URLRequest,
     validators: AgentImageValidators?,
     maxBytes: Int,
     requiresImageContentType: Bool = false,
-    session: URLSession = AgentImageDownload.session,
-    onSize: @escaping @Sendable (CGSize) -> Void
+    isExternal: Bool = false,
+    server: OpenCodeServer? = nil,
+    session: URLSession? = nil,
+    onSize: @escaping @Sendable (CGSize) -> Void,
+    onHeaders: (@Sendable (AgentImageValidators, Int64?) -> Void)? = nil
   ) async throws -> AgentImageResponse {
     try Task.checkCancellation()
     var request = request
     request.cachePolicy = .reloadIgnoringLocalCacheData
     validators?.apply(to: &request)
-    let download = AgentImageDownload(maxBytes: maxBytes, requiresImageContentType: requiresImageContentType, onSize: onSize)
-    return try await download.gate.run(session.dataTask(with: request), delegate: download)
+    let session = session ?? (isExternal ? externalSession : AgentImageDownload.session)
+    let download = AgentImageDownload(
+      maxBytes: maxBytes, requiresImageContentType: requiresImageContentType, isExternal: isExternal,
+      onSize: onSize, onHeaders: onHeaders
+    )
+    if isExternal {
+      guard let url = request.url, RemoteImagePolicy.allows(url) else { throw Failure.notImage }
+      request.httpShouldHandleCookies = false
+      return try await download.gate.run(session.dataTask(with: request), delegate: download)
+    }
+    let route = await MediaRoute(request, server: server)
+    do {
+      let response = try await route.run {
+        try await download.gate.run(session.dataTask(with: route.request), delegate: download)
+      }
+      route.answered()
+      return response
+    } catch is OpenCodeClient.LinkChanged {
+      throw Failure.failed
+    } catch {
+      route.failed(download.state.withLock { $0.transport })
+      throw error
+    }
   }
 
   func start(_ task: URLSessionDataTask, continuation: CheckedContinuation<AgentImageResponse, any Error>) {
@@ -162,27 +252,56 @@ nonisolated final class AgentImageDownload: NSObject, URLSessionDataDelegate, Se
     if status == 304 {
       completionHandler(.cancel)
       finish(.success(.notModified))
-    } else if status == 404 {
+    } else if status == 404, !isExternal, !requiresImageContentType {
+      // The body says whether the file is missing or something else answered.
+      state.withLock { $0.isNotFound = true }
+      completionHandler(.allow)
+    } else if status == 404 || (status == 410 && isExternal) {
       completionHandler(.cancel)
       finish(.failure(Failure.notFound))
+    } else if status == 416 {
+      completionHandler(.cancel)
+      finish(.failure(Self.isEmpty(http) ? Failure.empty : Failure.failed))
     } else if !(200..<300).contains(status) {
       completionHandler(.cancel)
       finish(.failure(Failure.failed))
-    } else if requiresImageContentType && !Self.isImageResponse(response) {
+    } else if (requiresImageContentType && !Self.isImageResponse(response)) || (isExternal && Self.isOtherContent(response)) {
       completionHandler(.cancel)
       finish(.failure(Failure.notImage))
+    } else if Self.isEmpty(http) {
+      completionHandler(.cancel)
+      finish(.failure(Failure.empty))
     } else if response.expectedContentLength > Int64(maxBytes) {
       completionHandler(.cancel)
       finish(.failure(Failure.tooLarge))
     } else {
-      state.withLock {
-        $0.validators = AgentImageValidators(
-          entityTag: http?.value(forHTTPHeaderField: "ETag"),
-          lastModified: http?.value(forHTTPHeaderField: "Last-Modified")
-        )
-      }
+      let validators = AgentImageValidators(
+        entityTag: http?.value(forHTTPHeaderField: "ETag"),
+        lastModified: http?.value(forHTTPHeaderField: "Last-Modified")
+      )
+      state.withLock { $0.validators = validators }
+      onHeaders?(validators, response.expectedContentLength >= 0 ? response.expectedContentLength : nil)
       completionHandler(.allow)
     }
+  }
+
+  /// A file with nothing in it: `bytes */0`, or a length of 0. A partial
+  /// answer's length is its own part's, never the file's.
+  static func isEmpty(_ response: HTTPURLResponse?) -> Bool {
+    guard let response else { return false }
+    switch response.statusCode {
+    case 206, 416:
+      return response.value(forHTTPHeaderField: "Content-Range").flatMap(AgentFileProbe.totalLength(contentRange:)) == 0
+    default:
+      return response.expectedContentLength == 0
+    }
+  }
+
+  /// A page, or anything else that says it isn't an image. Storage that calls
+  /// every file a stream of bytes is given the benefit of the doubt.
+  static func isOtherContent(_ response: URLResponse) -> Bool {
+    guard let mime = response.mimeType?.lowercased(), !mime.isEmpty else { return false }
+    return !mime.hasPrefix("image/") && !["application/octet-stream", "binary/octet-stream"].contains(mime)
   }
 
   static func isImageResponse(_ response: URLResponse) -> Bool {
@@ -194,10 +313,27 @@ nonisolated final class AgentImageDownload: NSObject, URLSessionDataDelegate, Se
                   willPerformHTTPRedirection response: HTTPURLResponse,
                   newRequest request: URLRequest,
                   completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
-    completionHandler(requiresImageContentType ? nil : request)
+    guard isExternal else { return completionHandler(requiresImageContentType ? nil : request) }
+    let redirects = state.withLock { state -> Int in
+      state.redirects += 1
+      return state.redirects
+    }
+    // Each hop meets the same rules as the address the reply named.
+    let isAllowed = redirects <= RemoteImagePolicy.maxRedirects && request.url.map(RemoteImagePolicy.allows) == true
+    if !isAllowed { finish(.failure(Failure.notImage)) }
+    completionHandler(isAllowed ? request : nil)
   }
 
   func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+    let isErrorBody = state.withLock { state -> Bool in
+      guard state.isNotFound else { return false }
+      state.data.append(data.prefix(max(0, AgentFileError.maxErrorBodyBytes - state.data.count)))
+      return true
+    }
+    if isErrorBody {
+      if state.withLock({ $0.data.count >= AgentFileError.maxErrorBodyBytes }) { finishNotFound() }
+      return
+    }
     let (size, oversized) = state.withLock { state -> (CGSize?, Bool) in
       state.data.append(data)
       guard state.data.count <= maxBytes else { return (nil, true) }
@@ -216,8 +352,21 @@ nonisolated final class AgentImageDownload: NSObject, URLSessionDataDelegate, Se
     if let size { onSize(size) }
   }
 
+  /// The server's own error means the file is gone. Without it, whatever
+  /// answered at this address isn't the server.
+  private func finishNotFound() {
+    let isAuthoritative = state.withLock { state -> Bool in
+      let isAuthoritative = AgentFileError.isAuthoritativeNotFound(status: 404, body: state.data)
+      if !isAuthoritative { state.transport = .interrupted }
+      return isAuthoritative
+    }
+    finish(.failure(isAuthoritative ? Failure.notFound : Failure.failed))
+  }
+
   func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
+    if state.withLock({ $0.isNotFound }) { return finishNotFound() }
     if let error {
+      state.withLock { $0.transport = TransportFailure(error) }
       if TransportFailure.isConstrainedNetworkRefusal(error) {
         finish(.failure(Failure.constrained))
       } else {
@@ -226,7 +375,7 @@ nonisolated final class AgentImageDownload: NSObject, URLSessionDataDelegate, Se
       return
     }
     let (data, validators) = state.withLock { ($0.data, $0.validators) }
-    finish(.success(.file(data, validators)))
+    finish(data.isEmpty ? .failure(Failure.empty) : .success(.file(data, validators)))
   }
 }
 
@@ -235,6 +384,7 @@ nonisolated enum AgentImageProbeResult: Equatable, Sendable {
   case size(CGSize, entityTag: String?)
   /// The shape remembered for this ETag still holds.
   case notModified
+  /// The server said so itself: any other 404 is `unknown`.
   case notFound
   /// The first bytes didn't say (an unusual header, a server error, the network).
   case unknown
@@ -262,21 +412,33 @@ nonisolated final class AgentImageProbe: NSObject, URLSessionDataDelegate, Senda
   private struct State {
     var data = Data()
     var entityTag: String?
+    var isNotFound = false
+    var transport: TransportFailure?
   }
 
   private let state = Mutex(State())
   private let gate = CancellableTaskGate<AgentImageProbeResult>()
 
   /// The image's shape from its first bytes; `entityTag`, when given, asks
-  /// the server to answer 304 if the file hasn't changed.
-  static func load(_ request: URLRequest, entityTag: String?) async throws -> AgentImageProbeResult {
+  /// the server to answer 304 if the file hasn't changed. A file with nothing
+  /// in it throws `AgentImageDownload.Failure.empty`, as reading it does.
+  static func load(_ request: URLRequest, entityTag: String?, server: OpenCodeServer? = nil) async throws -> AgentImageProbeResult {
     try Task.checkCancellation()
     var request = request
     request.cachePolicy = .reloadIgnoringLocalCacheData
     request.setValue("bytes=0-\(bytes - 1)", forHTTPHeaderField: "Range")
     if let entityTag { request.setValue(entityTag, forHTTPHeaderField: "If-None-Match") }
     let probe = AgentImageProbe()
-    return try await probe.gate.run(session.dataTask(with: request), delegate: probe)
+    let route = await MediaRoute(request, server: server)
+    let result: AgentImageProbeResult
+    do {
+      result = try await route.run { try await probe.gate.run(session.dataTask(with: route.request), delegate: probe) }
+    } catch is OpenCodeClient.LinkChanged {
+      return .unknown
+    }
+    let transport = probe.state.withLock { $0.transport }
+    if transport == nil { route.answered() } else { route.failed(transport) }
+    return result
   }
 
   func urlSession(
@@ -291,9 +453,17 @@ nonisolated final class AgentImageProbe: NSObject, URLSessionDataDelegate, Senda
       completionHandler(.cancel)
       gate.finish(.success(.notModified))
     case 404:
-      completionHandler(.cancel)
-      gate.finish(.success(.notFound))
-    case 200..<300:
+      state.withLock { $0.isNotFound = true }
+      completionHandler(.allow)
+    case 200..<300, 416:
+      guard !AgentImageDownload.isEmpty(http) else {
+        completionHandler(.cancel)
+        return gate.finish(.failure(AgentImageDownload.Failure.empty))
+      }
+      guard http?.statusCode != 416 else {
+        completionHandler(.cancel)
+        return gate.finish(.success(.unknown))
+      }
       state.withLock { $0.entityTag = http?.value(forHTTPHeaderField: "ETag") }
       completionHandler(.allow)
     default:
@@ -303,9 +473,13 @@ nonisolated final class AgentImageProbe: NSObject, URLSessionDataDelegate, Senda
   }
 
   func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-    let (buffer, tag) = state.withLock { state -> (Data, String?) in
+    let (buffer, tag, isErrorBody) = state.withLock { state -> (Data, String?, Bool) in
       state.data.append(data)
-      return (state.data, state.entityTag)
+      return (state.data, state.entityTag, state.isNotFound)
+    }
+    if isErrorBody {
+      if buffer.count >= AgentFileError.maxErrorBodyBytes { finishNotFound() }
+      return
     }
     if let size = AgentImageHeader.size(of: buffer) {
       gate.finish(.success(.size(size, entityTag: tag)))
@@ -314,8 +488,22 @@ nonisolated final class AgentImageProbe: NSObject, URLSessionDataDelegate, Senda
     }
   }
 
+  private func finishNotFound() {
+    let isAuthoritative = state.withLock { state -> Bool in
+      let isAuthoritative = AgentFileError.isAuthoritativeNotFound(
+        status: 404, body: state.data.prefix(AgentFileError.maxErrorBodyBytes)
+      )
+      if !isAuthoritative { state.transport = .interrupted }
+      return isAuthoritative
+    }
+    gate.finish(.success(isAuthoritative ? .notFound : .unknown))
+  }
+
   func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
+    if state.withLock({ $0.isNotFound }) { return finishNotFound() }
+    if let error { state.withLock { $0.transport = TransportFailure(error) } }
     let (buffer, tag) = state.withLock { ($0.data, $0.entityTag) }
+    if error == nil, buffer.isEmpty { return gate.finish(.failure(AgentImageDownload.Failure.empty)) }
     guard error == nil, let size = AgentImageHeader.size(of: buffer, final: true) else { return gate.finish(.success(.unknown)) }
     gate.finish(.success(.size(size, entityTag: tag)))
   }

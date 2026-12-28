@@ -671,8 +671,12 @@ change must keep, and the tests that pin them.
   reconfigured, reloaded, run-resized, freshly revised within `revisionWindow`, and
   removed-neighbour rows, plus non-message rows like `.working` and `.empty`). The list configuring a
   row, reuse, a new width, a text-size change, or content changing size by itself
-  (`imageContentRevised`) measures again, and so does a growth's last frame, so the
-  row lands on its real height. The frames between two flushes measure none
+  (`imageContentRevised`, bumping `TranscriptHostingCell.contentRevision`, plus
+  `reportsRowHeight()` mismatch detection and overflow-only `clipsToBounds`) measures
+  again; `stepGrowths` also excludes `revisedRows` so a mid-growth image arrival never
+  locks in a stale height, and sub-row `aboveReadingDeltas` shift the offset when media
+  changes height above the reading line inside a tall row. So does a growth's last frame,
+  so the row lands on its real height. The frames between two flushes measure none
   (`TranscriptRenderWorkTests`). Sizing only the growing rows (a layout invalidation
   without the batch update) doesn't re-ask the cells their height: the rows stall.
 - Growth also runs while a spring carries the follower (a viewport move, the keyboard,

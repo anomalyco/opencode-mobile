@@ -495,14 +495,18 @@ struct TranscriptEntryView: View {
 #if DEBUG
     if TranscriptDisclosureState.labExpandsTools { isExpanded = !isExpanded }
 #endif
-    let images = entry.toolImageAttachments
-    let movies = entry.toolMovies
+    let images = ToolImageMosaic.available(entry.toolImageAttachments, server: server)
+    let movies = entry.toolMovies.compactMap { file -> AgentFileReference? in
+      if let reference = file.movieReference { return reference }
+      guard !file.isUnavailable, let path = file.path else { return nil }
+      return AgentFileReference(path: path)
+    }
     let header = InlineToolGroupHeader(tools)
     // Rows read every script's calls: built only for a band that shows, never
     // for a collapsed group, which is drawn again on every scroll and update.
     let rows = isExpanded ? InlineToolRow.rows(tools) : []
     let toggle = { disclosure.toggle(\.toolGroups, key, in: entry.id, crossFades: true) }
-    return VStack(alignment: .leading, spacing: TranscriptMetrics.clustered) {
+    return MediaStack(spacing: TranscriptMetrics.clustered) {
       Button(action: toggle) {
         InlineToolGroupHeaderLabel(header: header)
           .font(TranscriptMetrics.metaFont(dynamicTypeSize: dynamicTypeSize))
@@ -521,7 +525,7 @@ struct TranscriptEntryView: View {
       }
 
       if !movies.isEmpty {
-        TranscriptFileChips(files: movies, onOpen: onOpenFile)
+        AgentFileCards(files: movies, server: server, directory: directory, onOpen: onOpenFile)
       }
 
       if isExpanded {

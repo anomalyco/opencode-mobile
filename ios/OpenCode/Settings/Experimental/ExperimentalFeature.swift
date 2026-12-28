@@ -47,7 +47,7 @@ nonisolated enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendab
     case .nativeMermaid:
       Row("Native Mermaid", .transcript, "point.3.connected.trianglepath.dotted", "Stream diagrams with Rune’s engine")
     case .mediaCarousel:
-      Row("Media Carousel", .transcript, "rectangle.stack", "Horizontal carousels and fullscreen filmstrip scrubber")
+      Row("Media Carousel", .transcript, "rectangle.stack", "Horizontal carousels in replies")
     }
   }
 

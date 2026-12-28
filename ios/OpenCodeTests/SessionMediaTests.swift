@@ -233,8 +233,8 @@ struct SessionMediaTests {
   @Test func tilesReadPreviewsOnlyForMediaInTheSessionFolder() {
     #expect(SessionMediaTileLoader.reads(AgentFileReference(path: "recordings/demo.mp4"), directory: "/work/app"))
     #expect(SessionMediaTileLoader.reads(AgentFileReference(path: "/work/app/shots/a.png"), directory: "/work/app"))
-    // Outside the folder boots another server location: only read when opened.
-    #expect(!SessionMediaTileLoader.reads(AgentFileReference(path: "/tmp/memo.m4a"), directory: "/work/app"))
+    // Outside the folder is gated on its folder listing and anchored to a shared root.
+    #expect(SessionMediaTileLoader.reads(AgentFileReference(path: "/tmp/memo.m4a"), directory: "/work/app"))
     #expect(!SessionMediaTileLoader.reads(AgentFileReference(path: "docs/spec.pdf"), directory: "/work/app"))
     #expect(!SessionMediaTileLoader.reads(AgentFileReference(path: "recordings/demo.mp4"), directory: nil))
   }
@@ -292,6 +292,27 @@ struct SessionMediaTests {
     #expect(SessionMediaCard.filePreview(of: image, server: server, directory: "/work/web") == nil)
   }
 
+  @Test func aThousandTilesKeepToTheirBudget() {
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let picture = UIGraphicsImageRenderer(size: CGSize(width: 100, height: 100), format: format).image { _ in }
+    let cost = DecodedImageCache.pixelBytes(picture)
+    let cache = DecodedImageCache(byteLimit: cost * 20)
+    let files = (0..<1_000).map { AgentFileReference(path: "tiles-\(UUID().uuidString)/\($0).mp4") }
+    withDependencies { $0.transcriptImageCache = cache } operation: {
+      for file in files {
+        SessionMediaTileLoader.remember(SessionMediaTilePreview(image: picture, duration: 4), for: file, server: server, directory: "/work/app")
+      }
+      let shown = files.map { SessionMediaTileLoader.cached($0, server: server, directory: "/work/app") }
+      #expect(cache.retainedBytes <= cost * 20)
+      #expect(shown.count { $0?.image != nil } == 20)
+      #expect(shown.last??.image === picture, "The latest are the ones kept")
+      #expect(shown.allSatisfy { $0?.duration == 4 }, "A length costs nothing to keep")
+      for file in files { SessionMediaTileLoader.remember(nil, for: file, server: server, directory: "/work/app") }
+      #expect(SessionMediaTileLoader.cached(files[0], server: server, directory: "/work/app") == nil)
+    }
+  }
+
   // MARK: Reading history
 
   private func mediaState(
@@ -338,24 +359,49 @@ struct SessionMediaTests {
     #expect(Set(store.state.mediaItems.map(\.id)) == [
       "path:renders/clip.mov", "path:recordings/demo.mp4", "path:missing.png", "path:clip.mov", "path:/tmp/outside.mp4",
     ])
-    // A file outside the folder isn't read up front: that starts a server location.
-    await store.send(.task) { $0.requestedChecks = ["renders/clip.mov", "recordings/demo.mp4", "missing.png", "clip.mov"] }
+    // One outside the folder is asked about too: by its folder's listing, never by reading it.
+    await store.send(.task) {
+      $0.requestedChecks = ["renders/clip.mov", "recordings/demo.mp4", "missing.png", "clip.mov", "/tmp/outside.mp4"]
+    }
     await store.receive(\.filesChecked) {
       $0.fileChecks = [
         "renders/clip.mov": .found(AgentFileReference(path: "renders/clip.mov")),
         "recordings/demo.mp4": .found(AgentFileReference(path: "recordings/demo.mp4")),
         "missing.png": .missing,
         "clip.mov": .found(AgentFileReference(path: "renders/clip.mov")),
+        "/tmp/outside.mp4": .found(AgentFileReference(path: "/tmp/outside.mp4")),
       ]
       $0.reindex()
     }
-    #expect(Set(checked.value) == ["renders/clip.mov", "recordings/demo.mp4", "missing.png", "clip.mov"])
+    #expect(Set(checked.value) == ["renders/clip.mov", "recordings/demo.mp4", "missing.png", "clip.mov", "/tmp/outside.mp4"])
     // The clip found by its bare name is the one named by its path: one tile, under its real path's id.
     #expect(store.state.mediaItems.map(\.id) == ["path:renders/clip.mov", "path:recordings/demo.mp4", "path:/tmp/outside.mp4"])
     #expect(store.state.mediaItems[0].mediaPage == .file(AgentFileReference(path: "renders/clip.mov")))
     // Opening again checks nothing again.
     await store.send(.task)
-    #expect(checked.value.count == 4)
+    #expect(checked.value.count == 5)
+  }
+
+  @Test func whatTheTranscriptFoundMissingIsNotAskedAboutAgain() async throws {
+    let availability = MediaAvailability(checker: MediaChecker(read: { _ in .unavailable(canRetry: false) }))
+    availability.markMissing(serverID: server.persistenceID, absolutePath: "/work/app/gone.png")
+    let gone = AgentFileReference(path: "gone.png")
+    try #require(await eventually { availability.isKnownMissing(gone, server: self.server, directory: "/work/app") })
+    let checked = LockIsolated<[String]>([])
+    let loaded = [reply("msg_1-text-0", "The render `gone.png` and the clip `demo.mp4`.")]
+    let store = TestStore(initialState: mediaState(hasEarlierHistory: false, loaded: loaded)) { SessionMediaFeature() } withDependencies: {
+      $0.mediaAvailability = availability
+      $0.agentFileCheck.check = { _, _, reference in
+        checked.withValue { $0.append(reference.path) }
+        return .found(reference)
+      }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.task)
+    #expect(store.state.mediaItems.map(\.id) == ["path:demo.mp4"], "Gone from the first frame")
+    await store.receive(\.filesChecked)
+    #expect(checked.value == ["demo.mp4"])
+    #expect(store.state.mediaItems.map(\.id) == ["path:demo.mp4"])
   }
 
   @Test func aFileFoundByNameThatWasAlsoSentShowsOnce() async {

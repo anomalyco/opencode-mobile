@@ -36,6 +36,7 @@ extension SessionView {
       photoFlights.reset()
       scrollEdgeBridge.sendTransition.cancel()
       cancelImageImport()
+      mediaHost.stop()
       if store.isVisible { store.send(.visibilityChanged(false)) }
       markVisibleSession(false)
     }
@@ -61,8 +62,13 @@ extension SessionView {
     .onChange(of: store.session?.id) { _, _ in
       markVisibleSession(scenePhase == .active)
     }
+    .onChange(of: store.runWorkGeneration) { _, _ in
+      guard store.isVisible, !store.isRunning else { return }
+      mediaHost.recheckMissing(server: store.server, directory: store.session?.directory)
+    }
     .onChange(of: store.taskIdentity) { _, _ in
       cancelImageImport()
+      mediaHost.stop()
       scrollEdgeBridge.resetShowsJumpButton()
       attachmentMenuRestoresFocus = false
       attachmentMenuPress.cancelled()

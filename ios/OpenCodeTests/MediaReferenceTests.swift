@@ -625,6 +625,34 @@ struct MediaReferenceTests {
   }
 
   @Test
+  func aToolImageTheServerNoLongerHasIsntShown() async {
+    let server = OpenCodeServer(url: "https://example.invalid", username: "user", password: "secret")
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+    window.isHidden = false
+    defer { window.isHidden = true }
+    await withDependencies {
+      $0.transcriptImageCache = DecodedImageCache()
+      $0.mediaReferenceClient = MediaReferenceClient(
+        cachedData: { _ in nil }, isUnavailable: { _, hash in hash == Self.hashB }, load: { _, _ in .unavailable }
+      )
+    } operation: {
+      let gone = OpenCodeImageAttachment(id: "gone", mediaHash: Self.hashB, mime: "image/png")
+      let kept = OpenCodeImageAttachment(id: "kept", mediaHash: Self.hashA, mime: "image/png")
+      let placeholder = OpenCodeImageAttachment(id: "placeholder", name: "chart.png", mime: "image/png", isUnavailable: true)
+      #expect(ToolImageMosaic.available([gone, kept, placeholder], server: server).map(\.id) == ["kept"])
+      let known = mosaicHost(Self.hashB, server: server, in: window)
+      defer { known.view.removeFromSuperview() }
+      #expect(mosaicHeight(known) == 0)
+      // Found out while it loads: its tile goes.
+      let found = mosaicHost(Self.hashA, server: server, in: window)
+      defer { found.view.removeFromSuperview() }
+      #expect(mosaicHeight(found) == 400)
+      await eventually { mosaicHeight(found) == 0 }
+      #expect(mosaicHeight(found) == 0)
+    }
+  }
+
+  @Test
   func loadKeyChangesWhenTheImageGoes() {
     let server = OpenCodeServer(url: "https://example.invalid", username: "user", password: "secret")
     let shown = ToolImageMosaicTile.loadKey(server: server, hash: Self.hashA, attempt: 0, hasImage: true)

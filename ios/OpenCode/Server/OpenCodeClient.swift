@@ -182,7 +182,7 @@ nonisolated struct OpenCodeClient: Sendable {
   var generate: @Sendable (_ server: OpenCodeServer, _ sessionID: String, _ prompt: OpenCodeGeneration) async throws(OpenCodeClientError) -> String = { _, _, _ in "" }
   /// A previously decoded Markdown image for `cacheKey`, if cached in memory.
   var cachedMarkdownImage: @Sendable (_ cacheKey: String) -> UIImage? = { _ in nil }
-  /// Decodes a `data:image/` URL or fetches and caches a Markdown image from `server`.
+  /// Decodes a `data:image/` URL or fetches and caches a Markdown image from `server`, at the size rows show.
   var markdownImage: @Sendable (_ server: OpenCodeServer, _ directory: String?, _ source: String, _ fallback: AgentFileReference.Target?) async -> UIImage? = { _, _, _, _ in nil }
   /// Long-lived SSE subscription; the stream throws on disconnect and the
   /// caller owns the reconnect-and-rehydrate loop.
@@ -278,7 +278,7 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
     generate: requestGenerate,
     cachedMarkdownImage: {
       @Dependency(\.transcriptImageCache) var cache
-      return cache.image(forKey: "markdown:" + $0)
+      return cache.image(forKey: markdownPixelKey($0))
     },
     markdownImage: requestMarkdownImage,
     events: subscribeEventsSharingWindows
@@ -315,7 +315,7 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
     client.listMachineFiles = { _, _ in [] }
     client.mentionSessions = { _, _, _ in [] }
     client.sendCommand = { _, _, _, _, _, _ in }
-    client.cachedMarkdownImage = { testImages.image(forKey: "markdown:" + $0) }
+    client.cachedMarkdownImage = { testImages.image(forKey: markdownPixelKey($0)) }
     client.markdownImage = { server, directory, source, fallback in
       await requestMarkdownImage(server, directory: directory, source: source, fallback: fallback, cache: testImages)
     }

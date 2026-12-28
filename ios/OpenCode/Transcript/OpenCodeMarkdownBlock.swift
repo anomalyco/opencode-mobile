@@ -360,7 +360,7 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
         ))
       }
     }
-    return blocks
+    return droppingEmbeddedFileDuplicates(blocks).blocks
   }
 
   /// A fenced segment's language hint and trimmed source.

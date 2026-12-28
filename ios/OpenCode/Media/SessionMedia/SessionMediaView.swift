@@ -19,8 +19,10 @@ struct SessionMediaView: View {
 
   var body: some View {
     NavigationStack {
-      content
-        .safeAreaInset(edge: .top, spacing: 0) { filterBar }
+      VStack(spacing: 0) {
+        filterBar
+        content
+      }
         .navigationTitle("Media")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -52,6 +54,7 @@ struct SessionMediaView: View {
       ForEach(SessionMediaFilter.allCases, id: \.self) { filter in
         page(filter)
           .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .ignoresSafeArea(.container, edges: .bottom)
           .tag(filter)
       }
     }
@@ -497,7 +500,7 @@ private struct SessionMediaThumbnail: View {
   @State private var failed = false
 
   var body: some View {
-    let image = loaded ?? MediaReferenceResolver.thumbnail(for: attachment)
+    let image = loaded ?? SessionMediaTile.heldImage(attachment)
     ZStack {
       Color(.tertiarySystemFill)
       if let image {
@@ -506,18 +509,20 @@ private struct SessionMediaThumbnail: View {
         Image(systemName: "exclamationmark.triangle")
           .foregroundStyle(.secondary)
       } else {
-        ProgressView().controlSize(.small)
+        MediaWaitingSpinner(tint: .secondary, size: .small)
       }
     }
     .accessibilityHidden(true)
     .task(id: attachment.mediaHash ?? attachment.id) {
-      guard loaded == nil, MediaReferenceResolver.thumbnail(for: attachment) == nil, !attachment.isUnavailable else { return }
-      let result = await MediaReferenceResolver.loadImage(server: server, attachment: attachment)
+      failed = false
+      guard SessionMediaTile.heldImage(attachment) == nil, !attachment.isUnavailable else { return }
+      let result = await MediaReferenceResolver.loadImage(server: server, attachment: attachment, maxLongEdge: SessionMediaTile.heldImageEdge)
       guard !Task.isCancelled else { return }
       switch result {
       case let .success(image): loaded = image
       case .failure: failed = true
       }
     }
+    .onDisappear { loaded = nil }
   }
 }
