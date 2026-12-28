@@ -55,14 +55,7 @@ in the background.”
 - **Left out** (`joinsAll: false` in its `row`): experiments that ask for a permission
   or share data, so nobody gets a prompt just for trying everything. Today that's Background
   Action Button Call, which starts the microphone in the background, and Share Screen with
-  Agents, which sends the agent a picture of the app. Agent Selection is left out too (Ryan,
-  2026-11-22): its chip sits in every composer, so the composer row shows only the model
-  chip unless someone turns it on themselves. Switches outside the pane never join.
-- **Agent Selection leaving All** (`removeAgentSelectionFromAllIfNeeded`, once per install,
-  marker `agent-selection-left-all`): at launch with All Experiments on, a switch All
-  turned on goes off; one saved on before All turned on stays, and with All off nothing
-  changes (it was turned on by hand). Its saved switch and skip are cleared, since All no
-  longer reads them. `AppFeatureTests` pins it.
+  Agents, which sends the agent a picture of the app. Switches outside the pane never join.
 - **Side effects:** each switch it changes is sent as `HomeSettingsFeature`'s
   `experimentalFeatureApplied`, which does what flipping it by hand does: Sound Effects
   preloads, and Home ends a Session Live Activity switched off.
@@ -83,7 +76,6 @@ There are no style menus: every experiment is one switch. Two menus were folded 
 | --- | --- | --- |
 | `inAppBrowser` | Opens public web links in a page pushed over the session | Below |
 | `nativeMermaid` | Streams and draws Mermaid diagrams natively with Rune’s engine (`RuneMermaidKit` + CoreGraphics `Canvas` + vector PDF viewer), replacing Pele/`WKWebView` while on | [transcript.md](transcript.md#mermaid-mermaidrenderer--experimental-nativemermaidcard) |
-| `agentSelection` | Not part of All Experiments. An agent chip beside the model chip lists the server's primary agents (`GET /api/agent`, primary or all, not hidden); a pick is remembered per session and applied with `POST /api/session/{id}/agent` just before the next send; Settings › Sessions › Default Agent picks what new sessions start with (OC-511) | [composer.md](composer.md#agent-selection-experimental-agentselection-oc-511) |
 | `hideModels` | Settings › Models chooses which of this server’s models One Picker lists, with Show All at its foot (OC-510) | [composer.md](composer.md#hide-unused-models-experimental-hidemodels-oc-510) |
 | `shareSheetDictation` | The composer's dictation in `OpenCodeShare`: the same mic (hold to talk and let go to send, slide up to lock, slide left or × to cancel, tap for hands-free), the warm-pearl `DotScopeView` bar, and on-device `SpeechAnalyzer` words kept out of the draft until Stop or Send; mirrored to the App Group defaults (`ShareDictationSettings`) | [system-integrations.md](system-integrations.md#share-extension-opencodeshare-d-38) |
 | `backgroundCallIntent` | The Background Call App Shortcut (Action button) starts the call with the app left in the background, in the Dynamic Island and Lock Screen; off, it opens the app like Start Voice Call | [system-integrations.md](system-integrations.md#intents-and-quick-actions) |
@@ -112,6 +104,9 @@ gone; `ExperimentalFeature.retiredKeys` clears their saved keys at launch.
 - **Calls:** Server Voice, Living Orb, Open Links from Calls and Audio in Calls ship for
   everyone; the standard call bar, its scrolling captions, Call Tray and the call-style
   migration are removed. OpenCode Console voice was removed too.
+- **Now a normal setting:** Agent Selection is in Settings › Sessions, off by default
+  (`agent-selection`, [composer.md](composer.md#agent-selection-oc-511)). It starts on for
+  anyone who had the experiment on (`removeRetiredSwitches`).
 - **Moved or retired:** The Onboarding Playground lives in Settings › Developer › Playgrounds
   ([tuning.md](tuning.md#playgrounds-no-server-needed)); Server Details is a Settings › Developer
   row; Welcome Preview (`welcome-preview`) was retired after Resonance shipped.

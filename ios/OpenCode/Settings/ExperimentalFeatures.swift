@@ -28,8 +28,9 @@ nonisolated extension ExperimentalFeature {
   /// it, Welcome Preview) and of ones now always on (Composer Autocomplete,
   /// Server Flow, New Plus Menu, Project Icons, Image Link Previews, Living
   /// Orb, New Messages Divider, Open Links from Calls, Audio in Calls, Server
-  /// Details, Server Voice, One Picker), with the call-style migration's
-  /// markers. Nothing reads them; they're cleared at launch.
+  /// Details, Server Voice, One Picker) or a normal setting (Agent
+  /// Selection), with the markers of past migrations. They're cleared
+  /// at launch.
   static let retiredKeys = [
     "experimental-session-switcher", "experimental-server-title-switch",
     "experimental-composer-autocomplete", "experimental-server-flow",
@@ -37,16 +38,18 @@ nonisolated extension ExperimentalFeature {
     "experimental-floating-call", "experimental-call-tray",
     "call-style-migrated-living-orb", "call-style-migrated-orb-default",
     "experimental-model-picker", "experimental-new-model-picker", "experimental-custom-model-picker",
-    "experimental-welcome-preview",
+    "experimental-welcome-preview", "agent-selection-left-all",
   ] + [
     "image-link-previews", "living-orb", "new-messages-divider",
     "open-links-from-calls", "audio-in-calls", "server-details", "server-voice",
-    "one-picker",
+    "one-picker", "agent-selection",
   ].flatMap {
     ["experimental-\($0)", "experimental-all-skip-\($0)", "experimental-all-saved-\($0)"]
   }
 
   static func removeRetiredSwitches(in defaults: UserDefaults) {
+    // Agent Selection stays on for those who had turned the experiment on.
+    if defaults.bool(forKey: "experimental-agent-selection") { defaults.set(true, forKey: "agent-selection") }
     for key in retiredKeys { defaults.removeObject(forKey: key) }
   }
 }

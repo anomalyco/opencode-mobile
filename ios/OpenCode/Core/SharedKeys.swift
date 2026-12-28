@@ -633,6 +633,12 @@ extension SharedKey where Self == AppStorageKey<Bool>.Default {
     Self[.appStorage("return-key-sends"), default: false]
   }
 
+  /// Settings › Sessions › Agent Selection: the composer shows the agent and
+  /// sends with the one picked. Off by default.
+  nonisolated static var agentSelection: Self {
+    Self[.appStorage("agent-selection"), default: false]
+  }
+
   nonisolated static var sendVoiceAsAudio: Self {
     Self[.appStorage("send-voice-as-audio"), default: false]
   }

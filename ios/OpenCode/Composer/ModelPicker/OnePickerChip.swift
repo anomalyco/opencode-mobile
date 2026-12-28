@@ -17,6 +17,8 @@ struct OnePickerChip: View {
   let controller: OnePickerController
   var isEnabled = true
   var onOpen: () -> Void
+  /// Beside the agent chip it's only the model's name and a chevron, like it.
+  @Shared(.agentSelection) private var besideAgent
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -59,9 +61,17 @@ struct OnePickerChip: View {
     } label: {
       // The level word gives way before the model name truncates; the picker
       // still shows and changes the level.
-      ViewThatFits(in: .horizontal) {
-        chipRow(key: key, scale: scale, levelLabel: levelLabel, withWord: showWord)
-        chipRow(key: key, scale: scale, levelLabel: levelLabel, withWord: false)
+      Group {
+        if besideAgent {
+          // With no level word to drop, a second candidate would only swap in
+          // without a roll when a name starts to truncate.
+          chipRow(key: key, scale: scale, levelLabel: levelLabel, withWord: false)
+        } else {
+          ViewThatFits(in: .horizontal) {
+            chipRow(key: key, scale: scale, levelLabel: levelLabel, withWord: showWord)
+            chipRow(key: key, scale: scale, levelLabel: levelLabel, withWord: false)
+          }
+        }
       }
       .geometryGroup()
       .animation(chipAnim, value: key)
@@ -104,9 +114,9 @@ struct OnePickerChip: View {
   }
 
   private func chipRow(key: ModelKey, scale: ModelLevelScale?, levelLabel: String?, withWord: Bool) -> some View {
-    let showLogo = OnePickerTunables.chipShowsLogo.value
+    let showLogo = OnePickerTunables.chipShowsLogo.value && !besideAgent
     let showArc = OnePickerTunables.chipShowsArc.value
-    let showChevron = OnePickerTunables.chipShowsChevron.value
+    let showChevron = OnePickerTunables.chipShowsChevron.value || besideAgent
     let levelAlpha = Double(OnePickerTunables.levelAlpha.value)
     let providerID = store.currentModel?.providerID ?? "opencode"
     return HStack(spacing: 6) {
@@ -132,7 +142,7 @@ struct OnePickerChip: View {
         .transition(chipRollTransition)
       }
 
-      if let scale {
+      if let scale, !besideAgent {
         if showArc {
           AnimatedLevelArc(scale: scale, level: store.currentLevel, size: 14.5)
             .foregroundStyle(.primary.opacity(0.78))

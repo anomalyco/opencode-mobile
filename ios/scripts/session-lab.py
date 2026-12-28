@@ -2445,6 +2445,8 @@ Check `OpenCode/SessionView.swift` alongside `ConfigPermissionV1` — **bold lea
         info.pop("model", None)
         if "model" in record:
             info["model"] = record["model"]
+        if "agent" in record:
+            info["agent"] = record["agent"]
         return info
 
     def mention_sessions(self, roots, search):
@@ -3641,7 +3643,7 @@ Check `OpenCode/SessionView.swift` alongside `ConfigPermissionV1` — **bold lea
                 self.report_sessions[identifier] = {"title": "New session", "directory": directory, "created": now, "updated": now}
                 self.push("session.created", {"sessionID": identifier})
                 return 200, {"data": self.report_session(identifier)}
-        match = re.fullmatch(r"/api/session/(ses_lab_report_\d+)(/prompt|/model)?", path)
+        match = re.fullmatch(r"/api/session/(ses_lab_report_\d+)(/prompt|/model|/agent)?", path)
         if not match:
             return None
         with self.condition:
@@ -3665,6 +3667,12 @@ Check `OpenCode/SessionView.swift` alongside `ConfigPermissionV1` — **bold lea
                     return 422, {"error": "Expected {model: {id, providerID, variant?}}"}
                 record["model"] = model
                 return 200, {"data": self.report_session(match[1])}
+            if method == "POST" and match[2] == "/agent":
+                if not isinstance(body, dict) or set(body) != {"agent"} or not isinstance(body["agent"], str):
+                    return 422, {"error": "Expected {agent: string}"}
+                record["agent"] = body["agent"]
+                self.agent_switches.append(body["agent"])
+                return 204, None
             if method == "POST" and match[2]:
                 if not isinstance(body, dict) or not isinstance(body.get("id"), str) or not isinstance(body.get("text"), str):
                     return 422, {"error": "Expected a prompt id and text"}

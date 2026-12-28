@@ -955,19 +955,31 @@ extra attempts; the identity is observational only (network-resilience.md).
   (“Couldn’t switch model: …”). A call applies it inside its `RetryBudget`; a session
   it creates with a refused model gets nothing sent (`pickWaiting`).
 
-## Agent Selection (experimental `agentSelection`, OC-511)
+## Agent Selection (OC-511)
 
-- Only its own switch turns it on: All Experiments leaves it out
-  ([experiments.md](experiments.md#all-experiments-p217)), so the row shows only the model
-  chip unless someone asks for agents.
-- Off, the composer is unchanged. On, an agent chip (the agent's name and a chevron,
+- **Settings › Sessions › Agent Selection** (`@Shared(.agentSelection)`), off by default. Off,
+  no chip shows and no agent is sent: sessions keep the server's. Android has it on by
+  default; the difference is deliberate.
+- On, an agent chip (the agent's name and a chevron,
   `ComposerAgentChip`, `Composer/AgentPicker.swift`) sits before the model chip in the
-  accessory row. It's a stock `Menu`: one Agent section of checkmark toggles, the server's
-  primary agents (`GET /api/agent` for the session's directory, `mode` primary or all, not
-  hidden), each with its description's first sentence. Mounting the chip (the composer
-  expanding) lists them once per folder (`AgentSelectionState.listedDirectory`): later
+  accessory row. The name is capped at 96 pt and rolls as it changes. Beside it the model
+  chip matches: name and chevron, with no provider mark or level. It's a stock `Menu` of
+  checkmark toggles, names only: the server's primary agents (`GET /api/agent` for the
+  session's directory, `mode` primary or all, not hidden). A draft lists them as it appears,
+  even with the setting off. Mounting the chip (the composer expanding) lists them once per folder (`AgentSelectionState.listedDirectory`): later
   mounts ask again only after the folder changed (a draft moved to another project
   clears the list) or the last read failed.
+- **The model follows the agent**, as on desktop, in drafts and open sessions (`pickAgent`).
+  The agent picked gets back the model it last had here (`modelPicks`, in memory; a draft
+  keeps only hand picks, and they go with it once it's a session). Without one it takes its
+  configured `model` while the server offers it, at the level last picked for it, else the
+  agent's own; then the model any new session starts on (`agentDefaultModel`). Only a draft
+  counts the last session's model there, and not when it's just the model that session's agent
+  is set to (`lastSessionUsedItsAgentsModel`). With the setting off a draft follows the
+  server's default agent, listed first. In a session the model waits for the next send
+  (`pendingModel`), and it never joins the recents or saved levels. A subagent keeps the
+  model it was given. Android keeps the model when an open session's agent changes; the
+  difference is deliberate.
 - A pick (`agentPicked`, `.selection`) is remembered per session in `sessionAgents`
   (`session-agents.json`); a draft holds it in `draftAgent` and hands it to the session its
   first send creates. The chip shows that pick, else the session's `agent`, else (a draft)

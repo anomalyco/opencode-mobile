@@ -666,7 +666,7 @@ extension SessionFeature {
       state.inheritsLiveWork = false
       guard state.session != nil else {
         let loadModels = loadModelsIfNeeded(&state)
-        return .merge(discard, cancelCarriedWork, loadModels, outbox, .run { _ in await dictation.prepare() })
+        return .merge(discard, cancelCarriedWork, loadModels, reduceAgents(&state, .agentsRequested), outbox, .run { _ in await dictation.prepare() })
       }
       if state.loadError != nil, state.items.isEmpty { state.isLoading = true }
       state.loadError = nil

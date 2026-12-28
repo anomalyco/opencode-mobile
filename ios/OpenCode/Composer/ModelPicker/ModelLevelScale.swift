@@ -70,29 +70,33 @@ nonisolated extension OpenCodeModelCatalog {
   /// or the last session's without one takes its own variant. Nil when the
   /// server names none.
   func newSessionModel(levels: [String: String], recents: [String], lastSession: OpenCodeModelRef? = nil) -> OpenCodeModelRef? {
-    if let configured = offered(configuredModel, levels: levels) { return configured }
+    if let configured = models.offered(configuredModel, levels: levels) { return configured }
     if let recent = recents.lazy.compactMap({ id in models.first { $0.id == id } }).first {
       return recent.ref(variant: recent.savedLevel(in: levels))
     }
-    if let last = offered(lastSession, levels: levels) { return last }
+    if let last = models.offered(lastSession, levels: levels) { return last }
     guard let model = defaultModel.map({ models.model(for: $0.ref) ?? $0 }) else { return nil }
     return model.ref(variant: model.savedLevel(in: levels))
   }
+}
 
+nonisolated extension [OpenCodeModel] {
   /// `ref`'s model while the catalog offers it. A level picked by hand, the
   /// default included, wins over the ref's own variant.
-  private func offered(_ ref: OpenCodeModelRef?, levels: [String: String]) -> OpenCodeModelRef? {
-    guard let ref, let model = models.model(for: ref) else { return nil }
+  func offered(_ ref: OpenCodeModelRef?, levels: [String: String]) -> OpenCodeModelRef? {
+    guard let ref, let model = model(for: ref) else { return nil }
     let own = ref.variant.flatMap { model.variants.contains($0) ? $0 : nil }
     return model.ref(variant: levels[model.id] == nil ? own : model.savedLevel(in: levels))
   }
 }
 
 nonisolated extension [OpenCodeSession] {
-  /// The model of the root session last updated, archived ones aside: what
-  /// the person last worked with on this server.
-  var lastUsedModel: OpenCodeModelRef? {
+  /// The root session last updated that names a model, archived ones aside:
+  /// what the person last worked with on this server.
+  var lastUsed: OpenCodeSession? {
     lazy.filter { $0.parentID == nil && !$0.isArchived && $0.model != nil }
-      .max { $0.updatedAt < $1.updatedAt }?.model
+      .max { $0.updatedAt < $1.updatedAt }
   }
+
+  var lastUsedModel: OpenCodeModelRef? { lastUsed?.model }
 }
