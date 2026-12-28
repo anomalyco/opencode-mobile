@@ -772,12 +772,12 @@ struct MediaOriginalTests {
       var state = SessionFeature.State(
         server: Self.server, session: OpenCodeSession(id: "a", title: "a", projectID: "p", directory: "/p", updatedAt: .distantPast), cachedItems: [])
       state.refresh = .init(id: 1, reason: .open)
-      func traffic(_ state: SessionFeature.State) -> SessionTextPriority.Traffic {
-        SessionTextPriority(store: Store(initialState: state) { EmptyReducer() }, reader: SessionScrollEdgeBridge()).traffic
-      }
-      #expect(traffic(state).isReading)
+      let reader = SessionScrollEdgeBridge()
+      let visible = SessionTextPriority(store: Store(initialState: state) { EmptyReducer() }, reader: reader).traffic
+      #expect(visible.isReading)
       state.isCovered = true
-      #expect(traffic(state) == .init())
+      let covered = SessionTextPriority(store: Store(initialState: state) { EmptyReducer() }, reader: reader).traffic
+      #expect(covered == .init())
     }
   }
 
