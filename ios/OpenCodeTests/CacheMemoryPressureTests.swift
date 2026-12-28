@@ -16,6 +16,24 @@ struct CacheMemoryPressureTests {
     FileManager.default.temporaryDirectory.appending(component: "cache-pressure-tests-\(UUID().uuidString)")
   }
 
+  // MARK: Pixels and shapes
+
+  @Test func shapesOutliveTheirPixels() {
+    let center = NotificationCenter()
+    let cache = DecodedImageCache(notificationCenter: center)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let picture = UIGraphicsImageRenderer(size: CGSize(width: 16, height: 9), format: format).image { _ in }
+    for index in 0..<1_000 { cache.insertHeaderSize(CGSize(width: 16, height: 9), forKey: "header:\(index)") }
+    cache.insert(picture, forKey: "thumb:0")
+    warn(center)
+    #expect(cache.retainedBytes == 0)
+    #expect(cache.image(forKey: "thumb:0") == nil)
+    for index in 0..<1_000 {
+      #expect(cache.headerSize(forKey: "header:\(index)") == CGSize(width: 16, height: 9), "a layout after the warning keeps its shapes")
+    }
+  }
+
   // MARK: Markdown
 
   @Test func parsedMessagesGoOnAMemoryWarning() {

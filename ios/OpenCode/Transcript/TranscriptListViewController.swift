@@ -132,6 +132,22 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
     /// The content height when the first of them was noted: the offset moves
     /// only once the layout has taken the change on.
     var aboveScreenResizeBase: CGFloat?
+    /// Where the view was then. UIKit moves it itself in the same pass for a
+    /// row that starts above the screen, by all that row changed.
+    var aboveScreenResizeOffset: CGFloat?
+    /// The part of `aboveScreenResize` inside the row being read, above the
+    /// line being read: zero when that row changed only below it, nil when it
+    /// didn't change.
+    var readingRowResize: CGFloat?
+    /// The row being read, when an image in it is about to change its height
+    /// (`imageContentRevised`): how much of that is above the line being read.
+    var aboveReadingDeltas: [ItemID: CGFloat] = [:]
+    /// All that images in that row are about to change its height by.
+    var readingRowDeltas: [ItemID: CGFloat] = [:]
+    /// Rows whose content changed size by itself, sized again together on the
+    /// next turn of the main queue unless UIKit did first (`scheduleRowResize`).
+    var pendingResizeItems: Set<ItemID> = []
+    var isRowResizeScheduled = false
     /// The opening has settled since the session showed: previews may read.
     var imagesMayShow = false
     /// New rows at the end, during the apply that inserts them: they grow in.
@@ -170,6 +186,20 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
   let agentReveal = TranscriptAgentMessageReveal()
   let linkPreviews: LinkPreviewStore
   let inlineAudioPlayer: InlineAudioPlayerController
+  let inlineVideoPlayer: InlineVideoPlayerController
+  let mediaAvailability: MediaAvailability
+  let markdownImageLoader: MarkdownImageLoader
+  private(set) var inlineMediaActions = InlineMediaActions()
+  struct MediaFallbackKey: Equatable {
+    var count: Int
+    var firstID: String?
+    var lastID: String?
+    var directory: String?
+    var completedTools: Int
+  }
+  var cachedFallbackKey: MediaFallbackKey?
+  var cachedFallbackPaths: [String]?
+  var lastCompletedToolCount = 0
   /// A disclosure's motion is running; its layout reports itself.
   var isAnimatingDisclosure = false
   /// Each morphing row's picture of how it looked, while it fades.
@@ -272,6 +302,9 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
   /// `apply` lays out the collection view itself (its own view), so
   /// `viewDidLayoutSubviews` would otherwise run before apply compensates.
   var isApplyingSnapshot = false
+  /// A growth's frame or a resize pass is laying out: what changes above the
+  /// reader is noted, and taken on once that layout is done.
+  var isResizingRows = false
   /// VoiceOver, Switch Control, and hardware-keyboard focus scroll the list
   /// without a drag; their scrolls are the reader's too.
   var isAssistiveScrolling: () -> Bool = {
@@ -365,12 +398,19 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
     @Dependency(\.linkPreviewClient) var linkPreviewClient
     @Dependency(\.transcriptMotionClock) var motionClock
     @Dependency(\.inlineAudioPlayer) var inlineAudioPlayerClient
+    @Dependency(\.inlineVideoPlayer) var inlineVideoPlayerClient
+    @Dependency(\.mediaAvailability) var mediaAvailability
+    @Dependency(\.markdownImageLoader) var markdownImageLoader
     self.send = send
     self.configuration = configuration
     self.layoutTuning = layoutTuning
     self.motionClock = motionClock
     self.linkPreviews = LinkPreviewStore(client: linkPreviewClient)
     self.inlineAudioPlayer = inlineAudioPlayerClient.controller()
+    self.inlineVideoPlayer = inlineVideoPlayerClient.controller()
+    self.mediaAvailability = mediaAvailability
+    self.markdownImageLoader = markdownImageLoader
+    self.lastCompletedToolCount = Self.completedToolCount(in: configuration.entries)
     self.composerHeight = composerHeight
     self.targetComposerHeight = composerHeight
     lastAppliedObstruction = composerHeight
@@ -381,22 +421,11 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
     self.dismissKeyboard = dismissKeyboard
     self.onPreviewImage = onPreviewImage
     super.init(nibName: nil, bundle: nil)
-    inlineAudioPlayer.fallbackPathsProvider = { [weak self] in
-      self?.inlineAudioFallbackPaths() ?? []
-    }
-  }
-
-  private func inlineAudioFallbackPaths() -> [String] {
-    var items: [OpenCodeTranscriptItem] = []
-    for entry in configuration.entries {
-      switch entry {
-      case let .single(item): items.append(item)
-      case let .userGroup(_, group, _): items.append(contentsOf: group)
-      case let .toolGroup(_, tools): items.append(contentsOf: tools)
-      case .replyEnd: break
-      }
-    }
-    return AgentFileLookup.transcriptCandidates(from: items, directory: configuration.directory)
+    bindMediaFallbackProviders()
+    inlineMediaActions = inlineVideoPlayer.makeInlineMediaActions(
+      server: { [weak self] in self?.configuration.server },
+      directory: { [weak self] in self?.configuration.directory }
+    )
   }
 
   convenience init(
@@ -601,9 +630,7 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
     isListHidden = false
-    inlineAudioPlayer.fallbackPathsProvider = { [weak self] in
-      self?.inlineAudioFallbackPaths() ?? []
-    }
+    bindMediaFallbackProviders()
     isSceneInBackground = readSceneInBackground()
     // A drag the screen took as it left never reported its end.
     releaseStrandedGesture(reason: "reappeared")
@@ -620,6 +647,7 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
     super.viewDidDisappear(animated)
     isListHidden = true
     inlineAudioPlayer.pause()
+    inlineVideoPlayer.pauseAndRelease()
     // A gesture the system took with the screen never ends here: the hand
     // isn't on the list when it's back.
     if !collectionView.isTracking { visit.isUserGestureActive = false }
@@ -766,6 +794,7 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
     configuration = newConfiguration
     // A run that ends settles every reply's line hold, rows off screen too.
     if oldConfiguration.isRunning, !newConfiguration.isRunning { textReveal.settleAll() }
+    noteMediaChanges(from: oldConfiguration, to: newConfiguration, sessionChanged: sessionChanged)
     if !sessionChanged {
       if layoutTuningChanged {
         redrawMessageRows()
@@ -880,6 +909,8 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
     agentReveal.reset()
     linkPreviews.reset()
     inlineAudioPlayer.pause()
+    inlineVideoPlayer.pauseAndRelease()
+    resetMediaFallbackCache()
     repaintTask?.cancel()
     repaintTask = nil
     // A new transcript starts at rest under the header until it lays out.

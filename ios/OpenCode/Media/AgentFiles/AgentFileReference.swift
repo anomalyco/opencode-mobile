@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import UniformTypeIdentifiers
 
 /// A file the agent named in its reply, a tool row, or a sent attachment:
@@ -103,6 +104,23 @@ nonisolated struct AgentFileReference: Equatable, Hashable, Codable, Identifiabl
     /// Shown in a dark room and dragged down to dismiss, like Photos.
     var isMedia: Bool { self == .image || isTimeBased }
   }
+
+  private var fileExtension: String { AttachmentFileType.fileExtension(name) }
+
+  /// A video AVFoundation can't open whatever it holds: a file card, never a player.
+  var isNonPlayableVideoContainer: Bool {
+    guard kind == .video else { return false }
+    if let mime = movieBlob?.mime.split(separator: ";").first, Self.nonPlayableVideoTypes.contains(String(mime)) { return true }
+    return Self.nonPlayableVideoExtensions.contains(fileExtension)
+  }
+
+  /// A video whose header `MP4HeaderParser` reads.
+  var isISOBaseMediaVideo: Bool {
+    kind == .video && ["mp4", "m4v", "mov", "qt", "3gp", "3g2"].contains(fileExtension)
+  }
+
+  /// A drawing ImageIO can't turn into pixels: a file card, never an inline image.
+  var isVectorImage: Bool { kind == .image && ["svg", "svgz"].contains(fileExtension) }
 
   // MARK: - Recognizing references
 
@@ -230,8 +248,30 @@ nonisolated struct AgentFileReference: Equatable, Hashable, Codable, Identifiabl
     var machine: MachinePath? = nil
   }
 
+  private struct TargetKey: Hashable {
+    var path: String
+    var directory: String?
+    var home: String?
+  }
+
+  static let maxRememberedTargets = 4_096
+  private static let targets = Mutex(RecencyMap<TargetKey, Target?>())
+
+  /// Worked out once per path and folder: rows ask while they draw, and the
+  /// answer (several regular expressions) depends on nothing else.
   func target(in directory: String?, home: String? = nil) -> Target? {
     guard movieBlob == nil else { return nil }
+    let key = TargetKey(path: path, directory: directory, home: home)
+    if let known = Self.targets.withLock({ $0.value(forKey: key) }) { return known }
+    let target = resolvedTarget(in: directory, home: home)
+    Self.targets.withLock { targets in
+      targets.set(target, forKey: key)
+      while targets.count > Self.maxRememberedTargets { targets.removeOldest() }
+    }
+    return target
+  }
+
+  private func resolvedTarget(in directory: String?, home: String?) -> Target? {
     // A document opened from a machine resolves its relative links on that machine.
     if let file = MachinePath(path) ?? directory.flatMap({ MachinePath($0) })?.resolving(path) {
       return Self.machineTarget(file)
@@ -400,6 +440,12 @@ nonisolated struct AgentFileReference: Equatable, Hashable, Codable, Identifiabl
 
   static let videoExtensions: Set<String> = [
     "avi", "m4v", "mkv", "mov", "mp4", "ogv", "webm",
+  ]
+
+  static let nonPlayableVideoExtensions: Set<String> = ["avi", "mkv", "ogv", "webm"]
+
+  private static let nonPlayableVideoTypes: Set<String> = [
+    "video/avi", "video/matroska", "video/ogg", "video/webm", "video/x-matroska", "video/x-msvideo",
   ]
 
   static let audioExtensions: Set<String> = [

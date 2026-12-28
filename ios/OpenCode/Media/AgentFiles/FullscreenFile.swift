@@ -2,6 +2,7 @@ import AVFoundation
 import Combine
 import Dependencies
 import SwiftUI
+import Synchronization
 
 /// A file target, resolved against the document or session that opened it.
 nonisolated struct ViewerFile: Equatable, Sendable {
@@ -104,6 +105,23 @@ nonisolated struct ViewerFile: Equatable, Sendable {
     guard !reference.kind.isTimeBased, reference.movieBlob == nil, let (_, key) = original(server: server) else { return nil }
     let url = AgentFileLoader.cacheURL(server: server, absolutePath: key, name: reference.name)
     return FileManager.default.fileExists(atPath: url.path) ? url : nil
+  }
+
+  /// The copy of a video or recording already downloaded, whatever has become
+  /// of the server's own since.
+  func downloadedCopy(server: OpenCodeServer) -> URL? {
+    guard let (_, key) = original(server: server) else { return nil }
+    let url = AgentFileLoader.cacheURL(server: server, absolutePath: key, name: reference.name)
+    return FileManager.default.fileExists(atPath: url.path) ? url : nil
+  }
+
+  /// Reads the file range by range as it plays, holding it to the version
+  /// `probe` found.
+  func streamingLoader(request: URLRequest, server: OpenCodeServer, probe: AgentFileProbe) -> StreamingFileLoader {
+    StreamingFileLoader(
+      request: request, server: server, mime: reference.movieBlob?.mime ?? probe.mime, fileName: reference.name,
+      entityTag: probe.entityTag, totalLength: probe.size
+    )
   }
 
   /// Expands a leading `~/` against the server's default directory when needed and
@@ -211,7 +229,7 @@ nonisolated struct ViewerFile: Equatable, Sendable {
       let probe = probed.probe
       try Task.checkCancellation()
       if allowStreaming, reference.kind.isTimeBased, probe.supportsRanges {
-        let loader = StreamingFileLoader(request: request, server: server, mime: reference.movieBlob?.mime ?? probe.mime, fileName: reference.name)
+        let loader = streamingLoader(request: request, server: server, probe: probe)
         guard let asset = loader.makeAsset() else {
           loader.invalidate()
           throw AgentFileError.unreadable
@@ -378,25 +396,66 @@ nonisolated struct ViewerFile: Equatable, Sendable {
 @MainActor @Observable final class FilePlayback: Equatable {
   nonisolated static func == (lhs: FilePlayback, rhs: FilePlayback) -> Bool { lhs === rhs }
 
+  /// The holder keeping the audio session, reachable from `deinit`.
+  private nonisolated final class HolderBox: Sendable {
+    private let holder = Mutex<AudioSessionOwner.Holder?>(nil)
+
+    var current: AudioSessionOwner.Holder? { holder.withLock { $0 } }
+    func hold(_ new: AudioSessionOwner.Holder) { holder.withLock { $0 = new } }
+
+    func take() -> AudioSessionOwner.Holder? {
+      holder.withLock { holder in
+        defer { holder = nil }
+        return holder
+      }
+    }
+
+    /// Forgets `old`, unless another has taken its place.
+    func forget(_ old: AudioSessionOwner.Holder) {
+      holder.withLock { if $0 === old { $0 = nil } }
+    }
+  }
+
   let player: AVPlayer
   let loader: StreamingFileLoader?
   private(set) var isItemReady = false
   private(set) var failure: AgentFileError?
+  /// The item can play, and says what tracks it has.
+  @ObservationIgnored var onReady: (@MainActor () -> Void)?
+  /// The item failed. Called once, on a later turn.
+  @ObservationIgnored var onFailure: (@MainActor (AgentFileError) -> Void)?
+  /// A call, dictation or another clip took the audio session.
+  @ObservationIgnored var onSuperseded: (@MainActor () -> Void)?
   @ObservationIgnored private var observations = Set<AnyCancellable>()
-  private let holder: AudioSessionOwner.Holder
+  @ObservationIgnored private var activationToken = 0
+  private let holders = HolderBox()
   private let audio: MediaPlaybackAudio
+  private let sessionOwner: AudioSessionOwner
 
-  init(player: AVPlayer, loader: StreamingFileLoader? = nil, audio: MediaPlaybackAudio? = nil) {
-    @Dependency(\.audioSessionOwner) var owner
+  /// `autoplays` starts it at once, taking the audio session unless it's
+  /// muted. `pausesInlineMedia` stops whatever the transcript is playing.
+  init(
+    player: AVPlayer,
+    loader: StreamingFileLoader? = nil,
+    audio: MediaPlaybackAudio? = nil,
+    autoplays: Bool = true,
+    pausesInlineMedia: Bool = true,
+    owner: AudioSessionOwner? = nil
+  ) {
+    @Dependency(\.audioSessionOwner) var defaultOwner
     @Dependency(\.mediaPlaybackAudio) var defaultAudio
-    @Dependency(\.inlineAudioPlayer) var inlineAudio
-    inlineAudio.pause()
-    let resolvedAudio = audio ?? defaultAudio
+    if pausesInlineMedia {
+      @Dependency(\.inlineAudioPlayer) var inlineAudio
+      @Dependency(\.inlineVideoPlayer) var inlineVideo
+      inlineAudio.pause()
+      inlineVideo.pause()
+    }
     self.player = player
     self.loader = loader
-    self.audio = resolvedAudio
-    let sessionOwner = owner
-    holder = sessionOwner.holder(deactivate: resolvedAudio.deactivate)
+    self.audio = audio ?? defaultAudio
+    sessionOwner = owner ?? defaultOwner
+    // An Apple TV fetches the address itself: it can't read our own scheme.
+    player.allowsExternalPlayback = loader == nil
     player.publisher(for: \.currentItem)
       .map { @Sendable item in
         item?.publisher(for: \.status).eraseToAnyPublisher() ?? Just(.unknown).eraseToAnyPublisher()
@@ -408,22 +467,79 @@ nonisolated struct ViewerFile: Equatable, Sendable {
           // A queued notification may belong to the previous item.
           let status = self.player.currentItem?.status
           let ready = status == .readyToPlay
-          if isItemReady != ready { isItemReady = ready }
+          if isItemReady != ready {
+            isItemReady = ready
+            if ready { onReady?() }
+          }
           if status == .failed, self.failure == nil {
-            self.failure = Self.playbackFailure(itemError: self.player.currentItem?.error, loader: self.loader)
+            let failure = Self.playbackFailure(itemError: self.player.currentItem?.error, loader: self.loader)
+            self.failure = failure
+            onFailure?(failure)
           }
         }
       }
       .store(in: &observations)
-    resolvedAudio.perform { [holder, weak self] in
-      do { try holder.activate { try resolvedAudio.activate(sessionOwner.activeCount > 1) } }
-      catch { holder.release() }
-      Task { @MainActor [weak self] in
-        guard let self else { return }
-        resolvedAudio.play(self.player)
-      }
+    if autoplays { play() }
+  }
+
+  /// Starts the player, taking the audio session first unless it's muted.
+  func play() {
+    guard !player.isMuted else { return audio.play(player) }
+    setAudioActive(true) { [weak self] in
+      guard let self else { return }
+      audio.play(player)
     }
   }
+
+  /// Takes the audio session (true) or gives it up (false), off the main
+  /// thread, then runs `then` back on it. Only the latest call's `then` runs,
+  /// so quick plays, pauses and mutes can't overtake each other. A call or
+  /// dictation already holding the session keeps its category.
+  func setAudioActive(_ active: Bool, then: (@MainActor @Sendable () -> Void)? = nil) {
+    activationToken &+= 1
+    let token = activationToken
+    let finish: @Sendable () -> Void = { [weak self] in
+      guard let then else { return }
+      Task { @MainActor [weak self] in
+        guard let self, activationToken == token else { return }
+        then()
+      }
+    }
+    guard active else {
+      guard let holder = holders.take() else { return finish() }
+      return audio.perform {
+        holder.release()
+        finish()
+      }
+    }
+    let holder = holders.current ?? makeHolder()
+    audio.perform { [holders, audio, sessionOwner] in
+      do {
+        try holder.activate { try audio.activate(sessionOwner.activeCount > 1) }
+      } catch {
+        // Released for good: the next activation needs a new one.
+        holders.forget(holder)
+        holder.release()
+      }
+      finish()
+    }
+  }
+
+  private func makeHolder() -> AudioSessionOwner.Holder {
+    let identity = UUID()
+    let holder = sessionOwner.holder(deactivate: audio.deactivate, onSuperseded: { [weak self] in
+      Task { @MainActor [weak self] in
+        guard let self, holderIdentity == identity, holders.current != nil else { return }
+        onSuperseded?()
+      }
+    })
+    holderIdentity = identity
+    holders.hold(holder)
+    return holder
+  }
+
+  /// The holder in `holders`: one already given up has nothing to say.
+  @ObservationIgnored private var holderIdentity: UUID?
 
   /// Maps an `AVPlayerItem` failure and any `StreamingFileLoader` status rejection
   /// into a sanitized `AgentFileError`, logging the underlying error description safely.
@@ -450,6 +566,6 @@ nonisolated struct ViewerFile: Equatable, Sendable {
   nonisolated deinit {
     player.pause()
     loader?.invalidate()
-    audio.perform { [holder] in holder.release() }
+    if let holder = holders.take() { audio.perform { holder.release() } }
   }
 }

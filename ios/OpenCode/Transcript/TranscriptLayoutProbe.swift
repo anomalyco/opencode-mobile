@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 /// Content-free breadcrumbs for the hosted-cell boundary. Internal builds
@@ -56,19 +57,35 @@ final class TranscriptHostingCell: UICollectionViewCell {
   /// height, pinned to the top, and the cell clips it behind a soft edge.
   var fittedHeight: ((_ measured: CGFloat, _ frame: CGRect) -> CGFloat)?
   /// The row's full height, laid out and clipped while it grows.
-  private var measuredHeight: CGFloat = 0
-  /// The size SwiftUI measured the hosted row at, and the width it was
-  /// offered. Nil once the row's content may have changed: the list
-  /// configuring it (`prepareCell`), reuse, a text-size change, or content
-  /// that changed size by itself (`invalidateMeasurement`). Read only while
-  /// `reusesMeasurement`; every other sizing measures and refreshes it.
-  private var measurement: (width: CGFloat, size: CGSize)?
+  private(set) var measuredHeight: CGFloat = 0
+  /// How tall SwiftUI last laid the row's content out (`TranscriptRowHost`),
+  /// zero until it says. Content that changed after it was measured differs
+  /// from `measuredHeight`: the cell clips it and asks to be sized again.
+  private(set) var naturalHeight: CGFloat = 0
+  /// The list sizes this row again (`scheduleRowResize`): its content was
+  /// laid out at another height than it was measured at.
+  var onNaturalHeightMismatch: (() -> Void)?
+  /// Counts what may have changed the row's height: the list configuring it
+  /// (`prepareCell`), a text-size change, or content that changed size by
+  /// itself (`invalidateMeasurement`). A measurement answers only for the
+  /// revision it measured.
+  private(set) var contentRevision: UInt64 = 0
+  /// The size SwiftUI measured the hosted row at, the width it was offered
+  /// and the content it measured. Read only while `reusesMeasurement`; every
+  /// other sizing measures and refreshes it.
+  private var measurement: (width: CGFloat, size: CGSize, revision: UInt64)?
   /// Set by the list around a growth's frame (`RowGrowth`) and for untouched
   /// visible message rows during a non-animated incremental snapshot apply:
   /// nothing changed their content, so the cell answers from its last
   /// measurement instead of measuring SwiftUI again.
   var reusesMeasurement = false
   private var isMeasuring = false
+  /// SwiftUI laid the row out while it was being measured: compared with the
+  /// answer once there is one.
+  private var laidOutWhileMeasuring = false
+  /// Which row's content this cell hosts: a layout reported late by the row
+  /// it held before reuse is dropped.
+  private var hostGeneration = 0
 #if DEBUG
   /// Hosted SwiftUI measurements this cell ran, for tests.
   private(set) var swiftUIMeasurementsForTesting = 0
@@ -88,8 +105,48 @@ final class TranscriptHostingCell: UICollectionViewCell {
   /// The hosted content is about to change size by itself (an image's shape
   /// arriving, `imageContentRevised`): the next sizing measures it.
   func invalidateMeasurement() {
-    measurement = nil
+    contentRevision &+= 1
   }
+
+  /// Measured before, but its content may have changed since.
+  var needsMeasurement: Bool {
+    fittedHeight != nil && measuredHeight > 0 && measurement?.revision != contentRevision
+  }
+
+  /// What the row hosted here reports its layout to.
+  var rowHost: TranscriptRowHost { TranscriptRowHost(cell: self, generation: hostGeneration) }
+
+  /// SwiftUI laid the row's content out at `height`. Usually what was
+  /// measured; when it isn't, the content changed after its measurement (or
+  /// UIKit was answered from an older one), and nothing else would ask again.
+  /// It can't loop: a height is reported once, and sizing the cell never
+  /// changes it (`TopAnchoredRow` offers its content no height).
+  fileprivate func rowLaidOut(at height: CGFloat, generation: Int) {
+    guard generation == hostGeneration else { return }
+    naturalHeight = height
+    updateClipping()
+    guard !isMeasuring else {
+      laidOutWhileMeasuring = true
+      return
+    }
+    requestSizingIfMismatched()
+  }
+
+  private func requestSizingIfMismatched() {
+    guard fittedHeight != nil, measuredHeight > 0, abs(naturalHeight - measuredHeight) > 0.5 else { return }
+    invalidateMeasurement()
+    onNaturalHeightMismatch?()
+  }
+
+  /// Content taller than the cell never draws over the row below: a row
+  /// growing in, or content that changed before the list resized it. At rest
+  /// nothing is clipped, so pressed glass and selection handles draw past it.
+  private func updateClipping() {
+    let height = bounds.height + 0.5
+    let clips = naturalHeight > height || measuredHeight > height
+    if clipsToBounds != clips { clipsToBounds = clips }
+  }
+
   /// While the row grows, its bottom fades out over this distance instead of
   /// a hard clip. The fade narrows with what is left to show, so the settled
   /// row has none.
@@ -145,10 +202,14 @@ final class TranscriptHostingCell: UICollectionViewCell {
     // A row's entrance belongs to that row, not the next one in this cell.
     contentView.layer.removeAnimation(forKey: "transcript.entrance")
     fittedHeight = nil
+    onNaturalHeightMismatch = nil
     measuredHeight = 0
+    naturalHeight = 0
+    hostGeneration &+= 1
     measurement = nil
     reusesMeasurement = false
     isMeasuring = false
+    laidOutWhileMeasuring = false
     growthStart = nil
     clipsToBounds = false
     emptyRow = nil
@@ -160,6 +221,7 @@ final class TranscriptHostingCell: UICollectionViewCell {
     layoutProbe.enter("cell-layout")
     defer { layoutProbe.leave() }
     super.layoutSubviews()
+    updateClipping()
     updateGrowthMask()
   }
 
@@ -170,24 +232,33 @@ final class TranscriptHostingCell: UICollectionViewCell {
       return attributes
     }
     isMeasuring = true
-    defer { isMeasuring = false }
+    defer {
+      isMeasuring = false
+      if laidOutWhileMeasuring {
+        laidOutWhileMeasuring = false
+        requestSizingIfMismatched()
+      }
+    }
     layoutProbe.enter("cell-sizing")
     defer { layoutProbe.leave() }
     guard let fittedHeight else { return measure(attributes) }
     let fitted: UICollectionViewLayoutAttributes
-    if reusesMeasurement, let measurement, abs(measurement.width - attributes.frame.width) < 0.5,
+    if reusesMeasurement, let measurement, measurement.revision == contentRevision,
+       abs(measurement.width - attributes.frame.width) < 0.5,
        let copy = attributes.copy() as? UICollectionViewLayoutAttributes {
       copy.frame.size = measurement.size
       fitted = copy
     } else {
+      // Content that changes while it's measured is measured again.
+      let revision = contentRevision
       fitted = measure(attributes)
-      measurement = (attributes.frame.width, fitted.frame.size)
+      measurement = (attributes.frame.width, fitted.frame.size, revision)
     }
     let measured = fitted.frame.height
-    let height = fittedHeight(measured, attributes.frame)
     measuredHeight = measured
-    clipsToBounds = height < measured - 0.5
-    fitted.frame.size.height = height
+    fitted.frame.size.height = fittedHeight(measured, attributes.frame)
+    // Against the height it still has: it lets go as it takes the new one (`layoutSubviews`).
+    updateClipping()
     return fitted
   }
 
@@ -259,17 +330,19 @@ final class TranscriptHostingCell: UICollectionViewCell {
       removeGrowthMask()
       return
     }
+    // In points: a row landing far taller would stretch the edge with it.
+    let fade = min(drawnGrowthFade, height)
     CATransaction.begin()
     CATransaction.setDisableActions(true)
     mask.frame = CGRect(x: 0, y: 0, width: contentView.bounds.width, height: height)
     CATransaction.commit()
     guard !growthMaskLeaving else { return }
-    let from = (mask.presentation() ?? mask).locations
     // Reduce Motion: the height landed at once, so its edge goes with it.
-    guard drawnGrowthFade > 1, let from, !MotionReduce.isEnabled else {
+    guard fade > 1, !MotionReduce.isEnabled else {
       removeGrowthMask()
       return
     }
+    let from = [0, NSNumber(value: Double((height - fade) / height)), 1]
     growthMaskLeaving = true
     CATransaction.begin()
     CATransaction.setCompletionBlock { [weak self, weak mask] in
@@ -296,6 +369,53 @@ final class TranscriptHostingCell: UICollectionViewCell {
     if contentView.layer.mask === mask { contentView.layer.mask = nil }
     growthMask = nil
   }
+}
+
+/// The cell a hosted row reports its laid-out height to, for as long as the
+/// cell holds that row (`reportsRowHeight`).
+nonisolated struct TranscriptRowHost: Equatable {
+  fileprivate weak var cell: TranscriptHostingCell?
+  fileprivate let generation: Int
+
+  fileprivate init(cell: TranscriptHostingCell, generation: Int) {
+    self.cell = cell
+    self.generation = generation
+  }
+
+  static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.cell === rhs.cell && lhs.generation == rhs.generation
+  }
+
+  /// SwiftUI laid the row's whole content out at `height`.
+  @MainActor func laidOut(at height: CGFloat) { cell?.rowLaidOut(at: height, generation: generation) }
+}
+
+extension EnvironmentValues {
+  @Entry var transcriptRowHost: TranscriptRowHost?
+}
+
+/// Goes on a row's whole content, padding included, inside `TopAnchoredRow`:
+/// the height there is the one the cell measures, whatever height it has.
+private struct RowHeightReporter: ViewModifier {
+  /// A cell reused for another row reports again, even at the same height.
+  nonisolated struct Report: Equatable, Sendable {
+    var generation: Int
+    var height: CGFloat
+  }
+
+  @Environment(\.transcriptRowHost) private var host
+
+  func body(content: Content) -> some View {
+    content.onGeometryChange(for: Report.self) { [generation = host?.generation ?? 0] proxy in
+      Report(generation: generation, height: proxy.size.height)
+    } action: { [host] report in
+      host?.laidOut(at: report.height)
+    }
+  }
+}
+
+extension View {
+  func reportsRowHeight() -> some View { modifier(RowHeightReporter()) }
 }
 
 extension TranscriptEntry {

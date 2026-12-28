@@ -811,18 +811,34 @@ struct InlineAudioPlayerControllerTests {
     #expect(handles.items[0].path == "b.mp3")
   }
 
+  @Test func startingAudioPausesInlineVideoAtOnce() {
+    let videoPauses = LockIsolated(0)
+    let controller = InlineAudioPlayerController(
+      audioOwner: AudioSessionOwner(), audio: .testValue, backend: fileBackend(HandleRecorder()), observesInterruptions: false
+    )
+    withDependencies {
+      $0.inlineVideoPlayer.pause = { videoPauses.withValue { $0 += 1 } }
+    } operation: {
+      controller.togglePlayPause(file: clipA, server: server, directory: directory)
+    }
+    #expect(controller.snapshot(for: key(for: clipA)).phase == .loading)
+    #expect(videoPauses.value == 1)
+  }
+
   @Test func openingFullscreenFilePlaybackPausesInlineAudio() {
-    let pauseCalls = LockIsolated(0)
+    let pauseCalls = LockIsolated(0), videoPauses = LockIsolated(0)
     let playback = withDependencies {
       $0.audioSessionOwner = AudioSessionOwner()
       $0.inlineAudioPlayer = InlineAudioPlayerClient(
         controller: { InlineAudioPlayerController(observesInterruptions: false) },
         pause: { pauseCalls.withValue { $0 += 1 } }
       )
+      $0.inlineVideoPlayer.pause = { videoPauses.withValue { $0 += 1 } }
     } operation: {
       FilePlayback(player: AVPlayer())
     }
     _ = playback
     #expect(pauseCalls.value == 1)
+    #expect(videoPauses.value == 1)
   }
 }

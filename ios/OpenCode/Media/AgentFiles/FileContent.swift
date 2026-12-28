@@ -1,4 +1,3 @@
-import AVKit
 import QuickLook
 import SwiftUI
 
@@ -8,21 +7,32 @@ struct FileContent: View {
   let phase: ViewerFile.Phase
   let showsSource: Bool
   let wrapsLines: Bool
+  /// The viewer's controls. A document needs none.
+  var playback = MediaPlaybackObserver()
+  /// A frame of the video, from memory: up from the first moment, so it goes
+  /// from still to moving with nothing in between.
+  var poster: UIImage?
+  var isSelected = true
+  var showsControls = false
+  var isHidden = false
+  var pipController: VideoPiPCoordinator?
   let retry: () -> Void
   let confirm: () -> Void
   let open: (AgentFileReference) -> Void
   var onStreamFailed: (AgentFileError) -> Void = { _ in }
-
-  var onZoomChange: (Bool) -> Void
+  var onSingleTap: () -> Void = {}
+  var onZoomChange: (Bool) -> Void = { _ in }
+  var onFrame: (CGRect) -> Void = { _ in }
+  var onReadyForDisplay: (Bool) -> Void = { _ in }
 
   private var reference: AgentFileReference { file.reference }
 
   @ViewBuilder var body: some View {
     switch phase {
     case .opening, .resolved:
-      status(detail: "Opening…", progress: nil)
+      loading(detail: "Opening…", progress: nil)
     case let .downloading(received, expected):
-      status(detail: ViewerFile.progressText(received: received, expected: expected), progress: expected.map { Double(received) / Double(max($0, 1)) })
+      loading(detail: ViewerFile.progressText(received: received, expected: expected), progress: expected.map { Double(received) / Double(max($0, 1)) })
     case let .confirmLarge(size):
       VStack(spacing: TranscriptMetrics.turn) {
         fileGlyph
@@ -60,16 +70,13 @@ struct FileContent: View {
       }
     case .ready(.image, _):
       EmptyView() // The common zoomable page renders decoded images.
-    case let .ready(.player(playback), _):
+    case let .ready(.player(player), _):
       Group {
-        if reference.kind == .video { VideoPage(player: playback.player, onZoomChange: onZoomChange) }
-        else { AgentFilePlayer(player: playback.player, isAudio: true, name: reference.name, isClear: true) }
+        if reference.kind == .video { video(player) } else { audio(player) }
       }
-        .ignoresSafeArea(edges: .bottom)
-        .accessibilityIdentifier(playback.loader != nil ? "agent-file-player-streaming" : "agent-file-player")
-        .onChange(of: playback.failure, initial: true) { _, error in
-          if let error { onStreamFailed(error) }
-        }
+      .onChange(of: player.failure, initial: true) { _, error in
+        if let error { onStreamFailed(error) }
+      }
     case let .ready(.quickLook(url), _):
       QuickLookPreview(url: url)
         .ignoresSafeArea(edges: .bottom)
@@ -89,6 +96,103 @@ struct FileContent: View {
           }
         }
     }
+  }
+
+  // MARK: Playing
+
+  private func playerIdentifier(_ player: FilePlayback) -> String {
+    player.loader != nil ? "agent-file-player-streaming" : "agent-file-player"
+  }
+
+  private func video(_ player: FilePlayback) -> some View {
+    VideoPage(
+      player: player.player,
+      playback: playback,
+      poster: poster,
+      label: reference.name,
+      identifier: playerIdentifier(player),
+      isSelected: isSelected,
+      showsControls: showsControls,
+      isHidden: isHidden,
+      pipController: pipController,
+      onSingleTap: onSingleTap,
+      onZoomChange: onZoomChange,
+      onFrame: onFrame,
+      onReadyForDisplay: onReadyForDisplay
+    )
+  }
+
+  private func audio(_ player: FilePlayback) -> some View {
+    AudioPageCard(name: reference.name, isPlaying: isSelected && playback.isPlaying)
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(reference.name)
+      .accessibilityValue("Audio")
+      .accessibilityIdentifier(playerIdentifier(player))
+  }
+
+  // MARK: Loading
+
+  /// A document says what it's waiting for. A photo or video shows the picture
+  /// it already has, or nothing until the wait is worth mentioning.
+  @ViewBuilder
+  private func loading(detail: String, progress: Double?) -> some View {
+    if reference.kind == .video {
+      videoLoading(detail: detail, progress: progress)
+    } else if !reference.kind.isMedia || isDownloading {
+      status(detail: detail, progress: progress)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(.rect)
+        .onTapGesture(perform: onSingleTap)
+    } else {
+      MediaWaitingSpinner()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(.rect)
+        .onTapGesture(perform: onSingleTap)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(reference.name)
+        .accessibilityValue(detail)
+        .accessibilityIdentifier("agent-file-status")
+    }
+  }
+
+  private var isDownloading: Bool { if case .downloading = phase { true } else { false } }
+
+  /// The poster lies where the video will, in the same kind of page, so the
+  /// flight lands on it and the first frame takes its place.
+  private func videoLoading(detail: String, progress: Double?) -> some View {
+    ZStack {
+      if let poster {
+        ZoomableImagePage(
+          image: poster, label: reference.name, isSelected: isSelected, isHidden: isHidden,
+          onSingleTap: onSingleTap, onZoomChange: onZoomChange, onFrame: onFrame
+        )
+      } else {
+        Color.clear.contentShape(.rect).onTapGesture(perform: onSingleTap)
+      }
+      if isDownloading {
+        VStack(spacing: 12) {
+          // The ring alone: there's nothing here to stop.
+          MediaSaveGlyph(phase: .downloading(progress), size: 40)
+            .frame(width: 64, height: 64)
+            .openCodeGlass(in: .circle)
+          Text(detail)
+            .font(.subheadline.monospacedDigit())
+            .foregroundStyle(.white)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 32)
+            .openCodeGlass(in: .capsule)
+        }
+        .allowsHitTesting(false)
+      } else {
+        MediaWaitingSpinner().allowsHitTesting(false)
+      }
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .ignoresSafeArea()
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("\(reference.name), \(detail)")
+    .accessibilityIdentifier("agent-file-status")
   }
 
   private var fileGlyph: some View {
@@ -118,67 +222,56 @@ struct FileContent: View {
     .accessibilityElement(children: .combine)
     .accessibilityIdentifier("agent-file-status")
   }
-
-
 }
 
-/// AVKit's player, with a glyph and name above the controls for audio.
-struct AgentFilePlayer: UIViewControllerRepresentable {
-  let player: AVPlayer
-  let isAudio: Bool
+/// A recording full screen: there's no picture, so its waveform and name stand
+/// in for one. The transport bar under it plays and scrubs.
+private struct AudioPageCard: View {
   let name: String
-  /// Letterboxing shows the dark room behind, so it lifts with a drag.
-  let isClear: Bool
-  var videoGravity: AVLayerVideoGravity = .resizeAspect
+  let isPlaying: Bool
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-  func makeUIViewController(context: Context) -> AVPlayerViewController {
-    let controller = AVPlayerViewController()
-    controller.player = player
-    controller.allowsPictureInPicturePlayback = !isAudio
-    controller.view.backgroundColor = isClear && !isAudio ? .clear : .black
-    if isAudio, let overlay = controller.contentOverlayView {
-      // Opaque, so it replaces AVKit's generic audio artwork beneath it.
-      let host = UIHostingController(rootView: AudioArtwork(name: name))
-      controller.addChild(host)
-      host.view.backgroundColor = .black
-      host.view.translatesAutoresizingMaskIntoConstraints = false
-      overlay.addSubview(host.view)
-      NSLayoutConstraint.activate([
-        host.view.leadingAnchor.constraint(equalTo: overlay.leadingAnchor),
-        host.view.trailingAnchor.constraint(equalTo: overlay.trailingAnchor),
-        host.view.topAnchor.constraint(equalTo: overlay.topAnchor),
-        host.view.bottomAnchor.constraint(equalTo: overlay.bottomAnchor),
-      ])
-      host.didMove(toParent: controller)
+  var body: some View {
+    VStack(spacing: 20) {
+      Image(systemName: "waveform")
+        .font(.system(size: 72, weight: .light))
+        .foregroundStyle(.white.opacity(0.9))
+        .symbolEffect(.variableColor.iterative, options: .repeating, isActive: isPlaying && !reduceMotion)
+        .frame(width: 200, height: 200)
+        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 28, style: .continuous))
+      Text(name)
+        .font(.headline)
+        .foregroundStyle(.white)
+        .lineLimit(2)
+        .truncationMode(.middle)
+        .multilineTextAlignment(.center)
     }
-    return controller
+    .padding(32)
   }
+}
 
-  func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {
-    controller.videoGravity = videoGravity
-    if controller.player !== player { controller.player = player }
-  }
+/// A spinner for a wait worth mentioning: most end before it would show.
+struct MediaWaitingSpinner: View {
+  var tint: Color = .white
+  var size: ControlSize = .regular
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var isSlow = false
 
-  private struct AudioArtwork: View {
-    let name: String
-    @Environment(\.accessibilityReduceMotion) private var reducedMotion
-
-    var body: some View {
-      VStack(spacing: TranscriptMetrics.turn) {
-        Image(systemName: "waveform")
-          .font(.system(size: 72, weight: .light))
-          .foregroundStyle(.white.opacity(0.85))
-          .symbolEffect(.variableColor.iterative, options: .repeating, isActive: !reducedMotion)
-        Text(name)
-          .font(.headline)
-          .foregroundStyle(.white)
-          .lineLimit(2)
-          .multilineTextAlignment(.center)
+  var body: some View {
+    ZStack {
+      if isSlow {
+        ProgressView()
+          .controlSize(size)
+          .tint(tint)
+          .transition(.opacity)
       }
-      .padding(32)
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .accessibilityHidden(true)
     }
+    .task {
+      // motion-allow: sleep-visual-timer -- a dwell, not an exit: only a read slower than this shows the spinner
+      do { try await Task.sleep(for: .milliseconds(900)) } catch { return }
+      withAnimation(Motion.swap.animation(reduceMotion: reduceMotion)) { isSlow = true }
+    }
+    .accessibilityHidden(true)
   }
 }
 

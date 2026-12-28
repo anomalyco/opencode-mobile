@@ -1,27 +1,140 @@
 import AVFoundation
+import Combine
 import SwiftUI
 import UIKit
 
-/// Borrows the selected page's player. AVKit owns transport and PiP; a pinch
-/// changes the inline video's fit without scaling its playback controls.
+/// One video, zoomed and dismissed the way a photo is, with its play controls
+/// over it at their own size. It borrows the page's player; the transport bar,
+/// the menu and picture in picture are the viewer's.
 struct VideoPage: View {
   let player: AVPlayer
+  let playback: MediaPlaybackObserver
+  /// Until the first frame is ready to draw.
+  var poster: UIImage?
+  var label = "Video"
+  var identifier = "agent-file-player"
+  var isSelected = true
+  var showsControls = false
+  /// The flight above draws it for now.
+  var isHidden = false
+  var pipController: VideoPiPCoordinator?
+  var onSingleTap: () -> Void = {}
   var onZoomChange: (Bool) -> Void = { _ in }
-  @State private var fillsPage = false
+  var onFrame: (CGRect) -> Void = { _ in }
+  var onReadyForDisplay: (Bool) -> Void = { _ in }
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  private var showsTransport: Bool { isSelected && showsControls }
 
   var body: some View {
-    AgentFilePlayer(player: player, isAudio: false, name: "", isClear: true,
-                    videoGravity: fillsPage ? .resizeAspectFill : .resizeAspect)
-      .simultaneousGesture(MagnifyGesture().onChanged { pinch in
-        if pinch.magnification > 1.05 { fillsPage = true }
-        else if pinch.magnification < 0.95 { fillsPage = false }
-      })
-      .simultaneousGesture(TapGesture(count: 2).onEnded { fillsPage.toggle() })
-      .onChange(of: fillsPage) { _, fills in onZoomChange(fills) }
-      .onChange(of: player) { fillsPage = false }
-      .onDisappear {
-        if fillsPage { fillsPage = false; onZoomChange(false) }
+    ZStack {
+      VideoZoomView(
+        player: player,
+        poster: poster,
+        label: label,
+        identifier: identifier,
+        isSelected: isSelected,
+        isHidden: isHidden,
+        reducesMotion: reduceMotion,
+        pipController: pipController,
+        onSingleTap: onSingleTap,
+        onZoomChange: onZoomChange,
+        onFrame: onFrame,
+        onReadyForDisplay: onReadyForDisplay
+      )
+      // Beside the zoomed picture, not in it: the buttons keep their size and
+      // turn with the page.
+      if showsTransport {
+        MediaCenterTransport(playback: playback)
+          .transition(.opacity)
       }
+    }
+    .animation(Motion.swap.animation(showsTransport ? .enter : .exit, reduceMotion: reduceMotion), value: showsTransport)
+    .ignoresSafeArea()
+  }
+}
+
+private struct VideoZoomView: UIViewRepresentable {
+  let player: AVPlayer
+  let poster: UIImage?
+  let label: String
+  let identifier: String
+  let isSelected: Bool
+  let isHidden: Bool
+  let reducesMotion: Bool
+  let pipController: VideoPiPCoordinator?
+  let onSingleTap: () -> Void
+  let onZoomChange: (Bool) -> Void
+  let onFrame: (CGRect) -> Void
+  let onReadyForDisplay: (Bool) -> Void
+
+  func makeCoordinator() -> Coordinator { Coordinator() }
+
+  func makeUIView(context: Context) -> MediaZoomScrollView {
+    let view = MediaZoomScrollView()
+    let surface = PlayerLayerView()
+    surface.videoGravity = .resizeAspect
+    // Its poster's shape until the player says: usually the same.
+    if let size = poster?.size, size.width > 0, size.height > 0 { view.videoSize = size }
+    view.video = surface
+    return view
+  }
+
+  func updateUIView(_ view: MediaZoomScrollView, context: Context) {
+    view.isSelected = isSelected
+    view.onSingleTap = onSingleTap
+    view.onZoomChange = onZoomChange
+    view.onFrame = onFrame
+    view.reducesMotion = reducesMotion
+    view.accessibilityLabel = label
+    view.accessibilityIdentifier = identifier
+    view.imageView.alpha = isHidden ? 0 : 1
+    if let surface = view.video {
+      surface.onReadyForDisplay = onReadyForDisplay
+      surface.poster = poster
+      surface.player = player
+      surface.pipController = pipController
+    }
+    context.coordinator.follow(player, in: view)
+    if !isSelected { view.resetZoom() }
+    view.reportFrame()
+  }
+
+  static func dismantleUIView(_ view: MediaZoomScrollView, coordinator: Coordinator) {
+    coordinator.stop()
+    view.video?.release()
+  }
+
+  /// Gives the page the video's shape once the player knows it.
+  @MainActor
+  final class Coordinator {
+    private weak var player: AVPlayer?
+    private var observations = Set<AnyCancellable>()
+    nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
+
+    func follow(_ player: AVPlayer, in view: MediaZoomScrollView) {
+      guard self.player !== player else { return }
+      stop()
+      self.player = player
+      player.publisher(for: \.currentItem)
+        .map { @Sendable item in
+          item?.publisher(for: \.presentationSize).eraseToAnyPublisher() ?? Just(.zero).eraseToAnyPublisher()
+        }
+        .switchToLatest()
+        .sink { @Sendable [weak self, weak view] _ in
+          Task { @MainActor [weak self, weak view] in
+            guard let self, let view, let size = self.player?.currentItem?.presentationSize,
+                  size.width > 0, size.height > 0 else { return }
+            view.videoSize = size
+          }
+        }
+        .store(in: &observations)
+    }
+
+    func stop() {
+      observations.removeAll()
+      player = nil
+    }
   }
 }
 

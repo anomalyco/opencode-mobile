@@ -63,7 +63,12 @@ nonisolated enum ImageLinkPolicy {
 
 nonisolated struct ImageLinkPreviewClient: Sendable {
   var cached: @Sendable (URL) -> UIImage? = { _ in nil }
+  /// The image's shape from before, so its place is held from the first frame.
+  var cachedSize: @Sendable (URL) -> CGSize? = { _ in nil }
   var load: @Sendable (URL, @escaping @Sendable (CGSize) -> Void) async -> UIImage? = { _, _ in nil }
+  /// The image itself for the full-screen viewer, at most
+  /// `ImageDownsampling.viewerMaxPixels`, with its own bytes to save or share.
+  var loadOriginal: @Sendable (URL) async -> (image: UIImage, data: Data?)? = { _ in nil }
 }
 
 nonisolated extension ImageLinkPreviewClient: DependencyKey {
@@ -79,12 +84,27 @@ nonisolated extension ImageLinkPreviewClient: DependencyKey {
         return try await AgentImageDownload.load(local, validators: nil, maxBytes: 25 * 1024 * 1024,
                                                  requiresImageContentType: true, session: LinkPreviewTransport.live, onSize: onSize)
       })
-      return Self(cached: { cache.image(forKey: ImageLinkLoader.key($0)) }, load: { await loader.load($0, onSize: $1) })
+      return Self(loader: loader, original: { await loader.fetchData($0) })
     }
 #endif
-    let loader = ImageLinkLoader.shared
-    return Self(cached: { cache.image(forKey: ImageLinkLoader.key($0)) }, load: { await loader.load($0, onSize: $1) })
+    return Self(loader: .shared, original: { await OpenCodeClient.webImageData($0) })
   }
+
+  private init(loader: ImageLinkLoader, original: @escaping @Sendable (URL) async -> Data?) {
+    self.init(
+      cached: { loader.cached($0) },
+      cachedSize: { loader.cachedSize($0) },
+      load: { await loader.load($0, onSize: $1) },
+      loadOriginal: { url in
+        guard ImageLinkPolicy.allows(url), let data = await original(url), !Task.isCancelled,
+              let image = await Self.viewerImage(data) else { return nil }
+        return (image, data)
+      }
+    )
+  }
+
+  @concurrent
+  private static func viewerImage(_ data: Data) async -> UIImage? { ImageDownsampling.viewerImage(data: data) }
   static let testValue = Self()
 }
 
@@ -103,25 +123,38 @@ actor ImageLinkLoader {
   nonisolated static let maxPixelSize = 1200
   fileprivate static let shared: ImageLinkLoader = {
     @Dependency(\.transcriptImageCache) var cache
-    return ImageLinkLoader(cache: cache, deferred: { NetworkPathMonitor.shared.shouldDeferLargePrefetch })
+    return ImageLinkLoader(cache: cache, sizes: .live, deferred: { NetworkPathMonitor.shared.shouldDeferLargePrefetch })
   }()
   private let queue = CoalescedReadQueue<UIImage?, CGSize>()
   private var failures: [URL: Date] = [:]
-  private let cache: DecodedImageCache
+  private nonisolated let cache: DecodedImageCache
+  /// Shapes outlive the pixels: a link seen before holds its place at once.
+  private nonisolated let sizes: AgentImageSizeCache
   private let fetch: Fetch
   private let deferred: @Sendable () -> Bool
 
-  init(cache: DecodedImageCache, deferred: @escaping @Sendable () -> Bool = { false },
+  init(cache: DecodedImageCache, sizes: AgentImageSizeCache = .inMemory, deferred: @escaping @Sendable () -> Bool = { false },
        fetch: @escaping Fetch = { request, onSize in
          try await AgentImageDownload.load(request, validators: nil, maxBytes: 25 * 1024 * 1024,
                                             requiresImageContentType: true, session: LinkPreviewTransport.live, onSize: onSize)
        }) {
     self.cache = cache
+    self.sizes = sizes
     self.fetch = fetch
     self.deferred = deferred
   }
 
   nonisolated static func key(_ url: URL) -> String { "image-link:" + url.absoluteString }
+
+  nonisolated func cached(_ url: URL) -> UIImage? { cache.image(forKey: Self.key(url)) }
+
+  nonisolated func cachedSize(_ url: URL) -> CGSize? { sizes.shape(forRawKey: Self.key(url))?.size }
+
+  /// The whole file as it's served, for the viewer.
+  func fetchData(_ url: URL) async -> Data? {
+    guard case let .file(data, _)? = try? await fetch(URLRequest(url: url, timeoutInterval: 10), { _ in }) else { return nil }
+    return data
+  }
 
   func load(_ url: URL, onSize: @escaping @Sendable (CGSize) -> Void = { _ in }) async -> UIImage? {
     guard ImageLinkPolicy.allows(url) else { return nil }
@@ -145,11 +178,14 @@ actor ImageLinkLoader {
     do {
       let response = try await NetworkRetry.$policy.withValue(.once) { try await fetch(request, onSize) }
       try Task.checkCancellation()
-      guard case let .file(data, _) = response,
-            let image = await AgentImagePreviews.decode(data, maxPixelSize: Self.maxPixelSize)
-      else { throw AgentImageDownload.Failure.notImage }
+      guard case let .file(data, _) = response else { throw AgentImageDownload.Failure.notImage }
+      let image = await cache.decodeLimiter.withSlot {
+        ImageDownsampling.thumbnail(data, maxLongEdge: Self.maxPixelSize, clampLongEdge: Self.maxPixelSize)
+      }
       try Task.checkCancellation()
+      guard let image else { throw AgentImageDownload.Failure.notImage }
       cache.insert(image, forKey: key)
+      sizes.store(shape: MediaShape(size: image.size), forRawKey: key)
       return image
     } catch AgentImageDownload.Failure.constrained {
       return nil
@@ -157,6 +193,10 @@ actor ImageLinkLoader {
       // Off-screen cancellation and network deferrals never poison the next sighting.
       try Task.checkCancellation()
       if error is CancellationError || (error as? URLError)?.code == .cancelled { throw CancellationError() }
+      // Gone, or no picture any more: it mustn't hold a place for itself again.
+      if let failure = error as? AgentImageDownload.Failure, [.notFound, .notImage, .empty].contains(failure) {
+        sizes.remove(forRawKey: key)
+      }
       AppLog.network.debug("Image link preview unavailable")
       failures[url] = Date()
       if failures.count > 64, let oldest = failures.min(by: { $0.value < $1.value })?.key { failures[oldest] = nil }

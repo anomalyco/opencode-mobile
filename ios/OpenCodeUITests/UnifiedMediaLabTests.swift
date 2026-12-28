@@ -4,7 +4,7 @@ import XCTest
 @MainActor
 final class UnifiedMediaLabTests: SessionLabUITestCase {
   func testSwipeToVideoDrawPausedFrameAndOpenDocument() async throws {
-    try await start(mode: "mixed-media", launchArguments: interfaceStyleArguments("dark"))
+    try await start(mode: "mixed-media", launchArguments: interfaceStyleArguments("dark") + ["-lab-pin-media-controls"])
     let tile = app.buttons.matching(NSPredicate(format: "identifier == 'agent-image' AND label == 'lab-iso.png'")).firstMatch
     revealBelowHeader(tile)
     try await waitUntil { tile.isHittable && tile.value as? String != "Loading" }
@@ -55,6 +55,11 @@ final class UnifiedMediaLabTests: SessionLabUITestCase {
     try await waitUntil { !play.isHittable }
     let paused = try frameSamples(in: videoFrame)
     capture("unified-02-paused-video-dark")
+    // Unified chrome hides Draw together with Play; tap once to bring it back.
+    if !draw.isHittable {
+      player.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.28)).tap()
+      try await waitUntil { draw.isHittable && draw.isEnabled }
+    }
     tap(draw)
 
     XCTAssertTrue(canvas.waitForExistence(timeout: 8))

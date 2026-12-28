@@ -343,6 +343,13 @@ struct TranscriptMessageRow: View {
   /// Its place in a run of user messages (`UserMessageRun`).
   var run = UserMessageRun.alone
   let send: (SessionFeature.Action) -> Void
+  @Environment(\.displayScale) private var displayScale
+
+  private var mayCollapseWhenEmpty: Bool {
+    guard case let .single(.assistantMarkdown(_, blocks, _)) = entry else { return false }
+    let shown = blocks.filter { if case .pullRequest = $0.kind { false } else { true } }
+    return MarkdownBlocksView.mayBeEmpty(shown)
+  }
 
   private var userMessage: TranscriptUserMessage? {
     if let entry { return TranscriptUserMessage(entry: entry) }
@@ -393,7 +400,11 @@ struct TranscriptMessageRow: View {
 
   var body: some View {
     TopAnchoredRow {
-      Group {
+      CollapsibleRowInsets(
+        top: insets.top,
+        bottom: insets.bottom,
+        collapsedHeight: mayCollapseWhenEmpty ? 1 / max(displayScale, 1) : nil
+      ) {
         if let userMessage {
           let canRevertOwnMessage = entry != nil && failure == nil && deliveryNote == nil && userMessage.pending == nil && !userMessage.isFromAgent && userMessage.canRestoreToComposer && showsEditActions
           let id = userMessage.id
@@ -436,10 +447,34 @@ struct TranscriptMessageRow: View {
           TranscriptQueuedInputView(input: queued)
         }
       }
-      .padding(.top, insets.top)
-      .padding(.bottom, insets.bottom)
       .transcriptRowActions(server: server, directory: directory, send: send, onOpenFile: onOpenFile)
+      .reportsRowHeight()
     }
+  }
+}
+
+/// Applies a row's vertical insets, collapsing a media-only reply whose blocks
+/// are all hidden (0 pt) down to a single pixel so it leaves no blank gap while
+/// keeping its cell and availability watchers alive in `UICollectionView`.
+private nonisolated struct CollapsibleRowInsets: Layout {
+  var top: CGFloat
+  var bottom: CGFloat
+  var collapsedHeight: CGFloat?
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let child = subviews.first else { return .zero }
+    let own = child.sizeThatFits(.init(width: proposal.width, height: nil))
+    if let collapsedHeight, own.height < 0.5 {
+      return CGSize(width: proposal.width ?? own.width, height: collapsedHeight)
+    }
+    return CGSize(width: own.width, height: max(0, own.height + top + bottom))
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    guard let child = subviews.first else { return }
+    let own = child.sizeThatFits(.init(width: proposal.width, height: nil))
+    let y = (collapsedHeight != nil && own.height < 0.5) ? bounds.minY : bounds.minY + top
+    child.place(at: CGPoint(x: bounds.minX, y: y), proposal: .init(width: proposal.width, height: nil))
   }
 }
 

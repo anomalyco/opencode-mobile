@@ -164,6 +164,23 @@ LAB_FOLDERS = {
     "/fixture/home/side": ["pantry/"],
     "/fixture/home/side/pantry": [],
 }
+# Folders outside the project whose files a checkpoint names (`lab_file`): the app
+# asks for their listing to learn whether a file is there. Not under "/" above, so the
+# folder picker never shows them.
+LAB_OUTSIDE_FOLDERS = {
+    "/tmp/opencode-lab": ["files/", "refs/", "uploads/"],
+    "/tmp/opencode-lab/files": ["memo.m4a"],
+    "/tmp/opencode-lab/refs": ["pixel-mood.png"],
+    "/tmp/opencode-lab/uploads": [],
+    "/private/var/folders/2j/6mslx1715gx8frsyn66sf1sh0000gn/T/opencode/markers3": ["ringedDot.png"],
+}
+
+
+def not_found(path, message):
+    """V2's 404 body for a missing file or folder. Newer servers tag it, older ones name it."""
+    return {"_tag": "FileNotFoundError", "name": "FileNotFoundError", "path": path, "message": message, "data": {"path": path}}
+
+
 LAB_SKILLS = [
     {"id": "kit-motion", "name": "kit-motion", "description": "Continuity, spring palette & tunables"},
     {"id": "puckett", "name": "puckett", "description": "Interface Craft alignment & edges"},
@@ -3530,7 +3547,7 @@ Check `OpenCode/SessionView.swift` alongside `ConfigPermissionV1` — **bold lea
 
     def list_folder(self, query):
         """`GET /api/fs/list` as V2 answers it: entry paths relative to the
-        default location (LAB_HOME), directories ending in "/", and a 500 for a
+        default location (LAB_HOME), directories ending in "/", and a 404 for a
         missing folder or a file."""
         location = query.get("location[directory]", [None])[0]
         path = query.get("path", [None])[0]
@@ -3539,11 +3556,14 @@ Check `OpenCode/SessionView.swift` alongside `ConfigPermissionV1` — **bold lea
         if self.folder_failures > 0:
             self.folder_failures -= 1
             return 500, {"name": "UnknownError", "data": {"message": "EACCES: permission denied"}}
-        if absolute not in LAB_FOLDERS:
-            return 500, {"name": "UnknownError", "data": {"message": "ENOENT: no such file or directory"}}
+        entries = LAB_FOLDERS.get(absolute, LAB_OUTSIDE_FOLDERS.get(absolute))
+        with self.condition:
+            uploaded = [os.path.basename(file) for file in self.uploaded_files if os.path.dirname(file) == absolute]
+        if entries is None and not uploaded:
+            return 404, not_found(path or ".", f"Directory not found: {path or '.'}")
         base = location or LAB_HOME
         data = []
-        for entry in LAB_FOLDERS[absolute]:
+        for entry in (entries or []) + uploaded:
             folder = entry.endswith("/")
             child = os.path.join(absolute, entry.rstrip("/"))
             data.append({"path": os.path.relpath(child, base) + ("/" if folder else ""), "type": "directory" if folder else "file"})
@@ -6394,7 +6414,7 @@ class Handler(approvals.Handler):
         if timing and (timing[0] == "wait" or (timing[0] == "slowbody" and not header_only and status != 304)):
             release.wait(None if held else timing[1])
         if status == 404:
-            return self.respond(404, {"name": "FileNotFoundError", "data": {"path": relative}})
+            return self.respond(404, not_found(relative, f"File not found: {relative}"))
         if status == 304:
             self.send_response(304)
             self.send_header("ETag", tag)
