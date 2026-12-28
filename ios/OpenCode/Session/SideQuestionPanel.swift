@@ -60,7 +60,7 @@ struct SideQuestionPanel: View {
   @ScaledMetric(relativeTo: .subheadline) private var scaledHead: CGFloat = 44
   @Environment(\.accessibilityReduceMotion) private var reducedMotion
 
-  private static let leading: CGFloat = 14
+  private static let margin: CGFloat = 20
   private static let glyphGap: CGFloat = 10
   private static let bottomPadding: CGFloat = 12
   private var head: CGFloat { max(44, scaledHead) }
@@ -109,7 +109,7 @@ struct SideQuestionPanel: View {
               .lineLimit(1)
               .frame(maxWidth: .infinity, alignment: .leading)
           }
-          .padding(.leading, Self.leading)
+          .padding(.leading, Self.margin)
           .frame(height: head)
           .contentShape(.rect)
         }
@@ -130,8 +130,7 @@ struct SideQuestionPanel: View {
       }
       if isExpanded {
         VStack(alignment: .leading, spacing: 0) { expandedBody(question) }
-          .padding(.leading, Self.leading + 18 + Self.glyphGap)
-          .padding(.trailing, Self.leading)
+          .padding(.horizontal, Self.margin)
           .padding(.bottom, Self.bottomPadding)
           .transition(.opacity)
       }
