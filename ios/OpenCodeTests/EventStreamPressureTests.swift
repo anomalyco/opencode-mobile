@@ -300,6 +300,42 @@ struct EventStreamPressureTests {
     #expect(try await stream.next() == shown)
   }
 
+  /// A dropped off-screen batch must not flush another session's waiting start
+  /// alone and leave its first words behind the spacing.
+  @Test(.timeLimit(.minutes(1))) func aDroppedBatchDoesNotFlushAnotherSessionsPendingStart() async throws {
+    let clock = TestClock()
+    let pair = AsyncThrowingStream<OpenCodeServerEvent, any Error>.makeStream(bufferingPolicy: .bufferingNewest(4))
+    let batcher = EventBatcher(continuation: pair.continuation, markdown: .testValue, capacity: 4, isFocused: { $0 == "open" }, clock: clock)
+    await batcher.receive(.connected)
+    await batcher.receive(.executionStarted(sessionID: "hidden"))
+    let start = OpenCodeLiveContentEvent.textStarted(messageID: "m", ordinal: 0)
+    await batcher.receive(.contentBatch(sessionID: "open", events: [start]))
+    await batcher.receive(.contentBatch(sessionID: "hidden", events: [.textDelta(messageID: "other", ordinal: 0, delta: "a")]))
+    await batcher.receive(.contentBatch(sessionID: "open", events: [Self.delta("One")]))
+    var stream = pair.stream.makeAsyncIterator()
+    #expect(try await stream.next() == .connected)
+    #expect(try await stream.next() == .executionStarted(sessionID: "hidden"))
+    #expect(try await stream.next() == .contentBatch(sessionID: "open", events: [
+      start, .textDelta(messageID: "m", ordinal: 0, delta: "One", accumulatedText: "One"),
+    ]))
+  }
+
+  /// Pressure staleness follows the injected clock, not the wall clock.
+  @Test(.timeLimit(.minutes(1))) func pressureReadingExpiresOnTheInjectedClock() async throws {
+    let clock = TestClock()
+    let pair = AsyncThrowingStream<OpenCodeServerEvent, any Error>.makeStream(bufferingPolicy: .bufferingNewest(4))
+    let batcher = EventBatcher(continuation: pair.continuation, markdown: .testValue, capacity: 4, isFocused: { $0 == "open" }, clock: clock)
+    await batcher.receive(.connected)
+    await batcher.receive(.executionStarted(sessionID: "hidden"))
+    await clock.advance(by: .seconds(1))
+    let hidden = OpenCodeServerEvent.contentBatch(sessionID: "hidden", events: [.textDelta(messageID: "other", ordinal: 0, delta: "a")])
+    await batcher.receive(hidden)
+    var stream = pair.stream.makeAsyncIterator()
+    #expect(try await stream.next() == .connected)
+    #expect(try await stream.next() == .executionStarted(sessionID: "hidden"))
+    #expect(try await stream.next() == hidden)
+  }
+
   @Test func focusIsTheUnionOfEveryWindowsSessions() {
     let focus = EventStreamFocusClient.inMemory()
     let first = UUID(), second = UUID()

@@ -229,7 +229,7 @@ actor EventBatcher {
   private var pending: [String: [OpenCodeLiveContentEvent]] = [:]
   private var flushTask: Task<Void, Never>?
   private var lastFlush: Duration?
-  private let sleep: @Sendable (Duration) async throws -> Void
+  private let sleepUntil: @Sendable (Duration) async throws -> Void
   private let elapsed: @Sendable () -> Duration
   private var isTerminated = false
   private nonisolated struct TextPart {
@@ -253,7 +253,7 @@ actor EventBatcher {
   /// The stream's buffer size, and its free slots after the last yield.
   private let capacity: Int
   private var remaining: Int
-  private var remainingMeasuredAt = ContinuousClock.now
+  private var remainingMeasuredAt: Duration = .zero
   private let isFocused: @Sendable (String) -> Bool
   private var shedDeltas = 0
   private var shedBatches = 0
@@ -266,7 +266,7 @@ actor EventBatcher {
     clock: some Clock<Duration> = ContinuousClock()
   ) {
     let origin = clock.now
-    sleep = { try await clock.sleep(for: $0) }
+    sleepUntil = { try await clock.sleep(until: origin.advanced(by: $0), tolerance: nil) }
     elapsed = { origin.duration(to: clock.now) }
     self.continuation = continuation
     self.markdown = markdown
@@ -278,7 +278,7 @@ actor EventBatcher {
   /// Half the buffer is waiting on a slow main thread. A reading older than a
   /// second is stale: nothing was emitted since, so the reducer has caught up.
   private var isUnderPressure: Bool {
-    remaining <= capacity / 2 && ContinuousClock.now - remainingMeasuredAt < .seconds(1)
+    remaining <= capacity / 2 && elapsed() - remainingMeasuredAt < .seconds(1)
   }
 
   /// Attach a complete prefix whenever this connection has one: a screen can
@@ -351,16 +351,20 @@ actor EventBatcher {
       return
     }
     let spacing = Self.currentFlushSpacing
-    let wait = lastFlush.map { spacing - (elapsed() - $0) } ?? .zero
+    let now = elapsed()
+    let wait = lastFlush.map { spacing - (now - $0) } ?? .zero
     // A part's start alone shows nothing, and its first words follow right
     // behind: sent off without them, they would wait out the spacing.
     if wait <= .zero, !events.allSatisfy(\.precedesContent) {
-      flush()
+      // Flush this session first so a batch dropped whole under pressure does
+      // not send another session's pending start off alone and start spacing.
+      if flush(sessionID: sessionID) { flush() }
       return
     }
     guard flushTask == nil else { return }
-    flushTask = Task { [sleep] in
-      try? await sleep(wait > .zero ? wait : spacing)
+    let deadline = now + (wait > .zero ? wait : spacing)
+    flushTask = Task { [sleepUntil] in
+      try? await sleepUntil(deadline)
       guard !Task.isCancelled else { return }
       self.flush()
     }
@@ -380,13 +384,14 @@ actor EventBatcher {
     return flushSpacing
   }
 
-  private func flush(sessionID: String) {
-    guard let events = pending.removeValue(forKey: sessionID), !events.isEmpty else { return }
+  @discardableResult
+  private func flush(sessionID: String) -> Bool {
+    guard let events = pending.removeValue(forKey: sessionID), !events.isEmpty else { return false }
     if pending.isEmpty {
       flushTask?.cancel()
       flushTask = nil
     }
-    emitBatch(sessionID: sessionID, events: events)
+    return emitBatch(sessionID: sessionID, events: events)
   }
 
   func flush() {
@@ -401,18 +406,20 @@ actor EventBatcher {
     }
   }
 
-  private func emitBatch(sessionID: String, events: [OpenCodeLiveContentEvent]) {
+  @discardableResult
+  private func emitBatch(sessionID: String, events: [OpenCodeLiveContentEvent]) -> Bool {
     let events = prepareBatch(events, sessionID: sessionID)
     // Bound all unfinished IDs, including focused parts and discarded prefixes.
     guard textParts.count <= 1024 else {
       AppLog.stream.notice("Event buffer overflow: too many unfinished text parts")
       continuation.finish(throwing: EventStreamOverflow())
       terminate()
-      return
+      return false
     }
-    guard !events.isEmpty else { return }
+    guard !events.isEmpty else { return false }
     lastFlush = elapsed()
     emit(.contentBatch(sessionID: sessionID, events: events))
+    return true
   }
 
   private func emit(_ event: OpenCodeServerEvent) {
@@ -420,7 +427,7 @@ actor EventBatcher {
     switch continuation.yield(event) {
     case let .enqueued(remaining):
       self.remaining = remaining
-      remainingMeasuredAt = .now
+      remainingMeasuredAt = elapsed()
       if shedDeltas > 0, !isUnderPressure {
         AppLog.stream.notice("Event buffer pressure eased: shedDeltas=\(self.shedDeltas) shedBatches=\(self.shedBatches)")
         shedDeltas = 0
