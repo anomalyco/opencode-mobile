@@ -81,6 +81,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -119,6 +120,15 @@ private val PanelHeaderRoom = 72.dp
 internal fun QuoteCommentOverlay(store: StoreOf<SessionFeature.State, SessionFeature.Action>, modifier: Modifier) {
     val host = LocalSessionComposerHost.current ?: return
     val quotes by store.observe { it.pendingQuotes }
+    val requestedID by store.observe { it.quoteCommentRequest }
+    var handledRequest by remember { mutableStateOf(requestedID) }
+    LaunchedEffect(requestedID) {
+        if (requestedID == null || requestedID == handledRequest) return@LaunchedEffect
+        handledRequest = requestedID
+        if (!host.isCatchUpCard && !host.floatingCallCovers) {
+            host.commentingQuoteID = requestedID
+        }
+    }
     val openedID = host.commentingQuoteID
     val quote = quotes.firstOrNull { it.id == openedID }
     LaunchedEffect(openedID, quote == null) {
@@ -248,7 +258,11 @@ private fun QuoteCommentPanel(
 private fun CommentField(field: TextFieldState, saved: String, onSave: () -> Unit) {
     val colors = OpenCodeTheme.colors
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(field) {
+        focus.requestFocus()
+        keyboard?.show()
+    }
     val placeholder = stringResource(R.string.session_quote_comment_placeholder)
     val saveLabel = when {
         saved.isNotBlank() -> stringResource(CoreR.string.common_save)
