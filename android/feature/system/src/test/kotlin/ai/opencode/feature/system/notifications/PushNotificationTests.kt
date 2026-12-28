@@ -56,6 +56,31 @@ class PushNotificationTests {
         assertEquals(listOf(PushShown.Action.Deny, PushShown.Action.AlwaysAllow, PushShown.Action.Allow), shown.actions)
     }
 
+    @Test fun permissionShowsItsMessageAboveTheCommandAndIgnoresBlank() {
+        val withMessage = shown(
+            """{"v":1,"type":"permission","id":"per_1","title":"Build","data":{"requestID":"per_1","replySessionID":"ses_a",
+            "action":"shell","resources":["npm run build"],"message":"  Shell commands need approval outside the sandbox.  ",
+            "decisions":["once","reject"]}}""",
+        )!!
+        assertEquals("Wants to run a command: npm run build", withMessage.text)
+        assertEquals("Wants to run a command\nShell commands need approval outside the sandbox.", withMessage.expandedText)
+        assertEquals(listOf("$ npm run build"), withMessage.code)
+
+        val wildcard = shown(
+            """{"v":1,"type":"permission","id":"per_2","title":"Fetch","data":{"requestID":"per_2","replySessionID":"ses_a",
+            "action":"webfetch","resources":["*"],"message":"External network access is restricted.",
+            "decisions":["once","reject"]}}""",
+        )!!
+        assertEquals("Wants to fetch a page: External network access is restricted.", wildcard.text)
+        assertEquals("Wants to fetch a page\nExternal network access is restricted.", wildcard.expandedText)
+
+        val blank = shown(
+            """{"v":1,"type":"permission","id":"per_3","title":"Build","data":{"requestID":"per_3","replySessionID":"ses_a",
+            "action":"shell","resources":["npm run build"],"message":"   ","decisions":["once","reject"]}}""",
+        )!!
+        assertEquals("Wants to run a command", blank.expandedText)
+    }
+
     @Test fun permissionWithoutAlwaysOffersOnlyDenyAndAllow() {
         val shown = shown(
             """{"v":1,"type":"permission","id":"per_1","title":"Edit","data":{"requestID":"per_1","replySessionID":"ses_a",
