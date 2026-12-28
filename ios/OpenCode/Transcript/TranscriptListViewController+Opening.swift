@@ -70,8 +70,9 @@ extension TranscriptListViewController {
     screen.entries = Array(next.entries[start...])
     screen.hasEarlierItems = false
     configuration = screen
-    applySnapshot(from: screen, previousConfiguration: previousConfiguration, isInitial: isInitial)
+    // Before applying the tail snapshot so configured cells read the full transcript's media fallback paths.
     heldConfiguration = next
+    applySnapshot(from: screen, previousConfiguration: previousConfiguration, isInitial: isInitial)
     // Guessed too short: the rows above are needed on this frame.
     if !hasLaidOutContent || collectionView.contentOffset.y <= contentOffsetBounds.lowerBound + 1 {
       finishOpening()

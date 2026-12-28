@@ -780,7 +780,9 @@ another root session under a phone's open drawer is answered in steps (`SessionO
 Only the drawer moves early, and the rest comes together, while the old session has words, a
 request, an error or a call of its own on screen. Rows wait for the session when either
 composer holds more than its empty field, since its height would change under them. Catch Up, a
-pushed subagent, an open browser page, the iPad sidebar and Reduce Motion open sessions as before.
+pushed subagent, an open browser page, the iPad sidebar, VoiceOver and Reduce Motion skip the early
+drawer and header answer (a long root session opened via `sessionTapped` still inserts its rows in
+two steps while the experiment is on).
 The drawer closes as before with a keyboard held behind it or with slowed animations; a
 finger on the card takes it over where it is drawn. The hosted session is handed over again only when
 `SessionContentInputs` change: a new value the root `SessionView` takes from Home belongs there.

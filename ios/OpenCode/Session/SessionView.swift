@@ -527,7 +527,7 @@ struct SessionView: View {
     #if DEBUG
     .overlay(alignment: .topLeading) { debugGlassTraceOverlay }
     #endif
-    .capsuleLayer(store: store, open: $openCapsule, isCovered: composerPanelCovers, transcript: scrollEdgeBridge) {
+    .capsuleLayer(store: store, open: $openCapsule, isCovered: composerPanelCovers, transcript: scrollEdgeBridge, opening: opening) {
       modelListFocusRestore.cancel()
       endTextFocus()
       // The capsule draws above the menu's dismiss area: tapping it closes the menu.

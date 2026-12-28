@@ -58,6 +58,19 @@ struct SessionOpeningRowsTests {
     #expect(ahead(RestoredComposerDraft(draft: .init(text: "Not sent"), updatedAt: Date(timeIntervalSince1970: 1))) == nil)
   }
 
+  /// Goal and `/btw` capsules add a pill row above the composer, so rows wait for the session.
+  @Test func aSessionWithAGoalOrSideQuestionShowsNoneAhead() {
+    var withGoal = home(rows: [Self.user])
+    withGoal.sessionDetail?.goal = OpenCodeGoal(objective: "Ship it", status: .active)
+    #expect(withGoal.openingRows(of: Self.session) == nil)
+
+    var withSideQuestion = home(rows: [Self.user])
+    withSideQuestion.sessionDetail?.sideQuestions = [
+      SideQuestion(id: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!, question: "Why?", askedAt: .distantPast),
+    ]
+    #expect(withSideQuestion.openingRows(of: Self.session) == nil)
+  }
+
   @Test func aSessionWithoutRowsShowsNoneAhead() {
     #expect(home(rows: []).openingRows(of: Self.session) == nil)
   }

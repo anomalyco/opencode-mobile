@@ -784,9 +784,10 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
     let sendChanged = !sessionChanged && newConfiguration.sendGeneration != configuration.sendGeneration
 
     if view.alpha != 1, !scrollEdgeBridge.holdsRows { view.alpha = 1 }
-    if heldConfiguration != nil, !sessionChanged {
+    if let held = heldConfiguration, !sessionChanged {
       if !sendChanged, jumpRequest == lastJumpRequest {
         heldConfiguration = newConfiguration
+        noteMediaChanges(from: held, to: newConfiguration, sessionChanged: false)
         self.reduceMotion = reduceMotion
         if layoutTuning != self.layoutTuning {
           self.layoutTuning = layoutTuning

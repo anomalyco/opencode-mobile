@@ -382,7 +382,8 @@ extension SessionFeature.State {
 
     /// Only the empty message field stands in the composer: no words in it, no pills, request, call or failure over it.
     var keepsComposerPlain: Bool {
-      !hasPromptContent && !hasBackgroundWork && queuedInputs.isEmpty && voice == nil && !wantsRequestDock
+      !hasPromptContent && !hasBackgroundWork && goal == nil && sideQuestions.isEmpty
+        && queuedInputs.isEmpty && voice == nil && !wantsRequestDock
         && settledRequestLoadError == nil
     }
 

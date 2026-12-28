@@ -421,7 +421,8 @@ extension HomeView {
   /// and the session follows on the next frame (`SessionOpening`). Only for a
   /// session taking the root's place under a phone's open drawer.
   private func answersBeforeOpening(_ sessionID: String) -> OpenCodeSession? {
-    guard opensSessionsQuickly, !reducedMotion, isSessionDrawerPresented, store.catchUp == nil, store.subagentStack.isEmpty,
+    guard opensSessionsQuickly, !reducedMotion, !UIAccessibility.isVoiceOverRunning, isSessionDrawerPresented,
+          store.catchUp == nil, store.subagentStack.isEmpty,
           let detail = store.sessionDetail, detail.session?.id != sessionID, !detail.browser.isOpen,
           let session = store.sessions.first(where: { $0.id == sessionID }), session.parentID == nil else { return nil }
     return session
