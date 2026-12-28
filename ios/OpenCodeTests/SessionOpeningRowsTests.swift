@@ -22,13 +22,14 @@ struct SessionOpeningRowsTests {
   }
 
   private func tapped(_ home: HomeFeature.State, enabling features: Set<ExperimentalFeature>) async throws -> SessionFeature.State {
+    let session = Self.session
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 100)
       $0.continuousClock = TestClock()
       $0.experimentalFeatures = .enabling(features)
       $0.openCodeClient.holdBackgroundWorkReads()
       $0.openCodeClient.transcript = { _, _, _ in [] }
-      $0.openCodeClient.getSession = { _, _ in Self.session }
+      $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.viewSession = { _, _, _ in }
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.modelCatalog = { _, _ in .init(models: []) }
