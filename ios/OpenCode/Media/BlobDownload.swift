@@ -13,6 +13,7 @@ nonisolated final class BlobDownload: NSObject, URLSessionDataDelegate, Sendable
     /// The server sent another part than the one asked for.
     var isMisplaced = false
     var response: HTTPURLResponse?
+    var activeTask: URLSessionDataTask?
     var continuation: CheckedContinuation<HTTPURLResponse, any Error>?
 
     mutating func refuse() {
@@ -40,21 +41,37 @@ nonisolated final class BlobDownload: NSObject, URLSessionDataDelegate, Sendable
     task.delegate = self
     return try await withTaskCancellationHandler {
       try await withCheckedThrowingContinuation { continuation in
-        // Under the same lock as the cancel: a task cancelled before it starts may never say that it ended.
-        let isCancelled = state.withLock {
-          guard !Task.isCancelled else { return true }
+        // Claim the attempt under the lock, then touch URLSession outside it so a synchronous delegate call can't deadlock.
+        let shouldResume = state.withLock {
+          guard !Task.isCancelled else { return false }
           $0.continuation = continuation
+          $0.activeTask = task
           $0.response = nil
           $0.takesBody = false
           $0.isTooLong = false
           $0.isMisplaced = false
-          task.resume()
-          return false
+          return true
         }
-        if isCancelled { continuation.resume(throwing: CancellationError()) }
+        if shouldResume {
+          task.resume()
+        } else {
+          task.cancel()
+          continuation.resume(throwing: CancellationError())
+        }
       }
     } onCancel: {
-      state.withLock { _ in task.cancel() }
+      // Resume here rather than waiting on URLSession: a task cancelled before it starts may never say that it ended.
+      let continuation = state.withLock { state -> CheckedContinuation<HTTPURLResponse, any Error>? in
+        guard state.activeTask === task else { return nil }
+        defer {
+          state.activeTask = nil
+          state.continuation = nil
+          state.takesBody = false
+        }
+        return state.continuation
+      }
+      task.cancel()
+      continuation?.resume(throwing: CancellationError())
     }
   }
 
@@ -63,7 +80,8 @@ nonisolated final class BlobDownload: NSObject, URLSessionDataDelegate, Sendable
     completionHandler: @escaping @Sendable (URLSession.ResponseDisposition) -> Void
   ) {
     let response = response as? HTTPURLResponse
-    let isTooLong = state.withLock { state in
+    let shouldCancel = state.withLock { state in
+      guard state.activeTask === dataTask else { return true }
       state.response = response
       switch response?.statusCode {
       case 200:
@@ -74,25 +92,35 @@ nonisolated final class BlobDownload: NSObject, URLSessionDataDelegate, Sendable
         state.isMisplaced = !state.takesBody
       default: break
       }
-      if state.takesBody, Int64(state.held.count) + max(0, response?.expectedContentLength ?? 0) > Int64(limit) { state.refuse() }
+      let expected = max(0, response?.expectedContentLength ?? 0)
+      if state.takesBody, Int64(state.held.count) > Int64(limit) || expected > Int64(limit) - Int64(state.held.count) {
+        state.refuse()
+      }
       return state.isTooLong
     }
-    completionHandler(isTooLong ? .cancel : .allow)
+    completionHandler(shouldCancel ? .cancel : .allow)
   }
 
   func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
     let isTooLong = state.withLock { state in
-      guard state.takesBody else { return false }
-      state.held.append(data)
-      if state.held.count > limit { state.refuse() }
+      guard state.activeTask === dataTask, state.takesBody else { return false }
+      if data.count > limit - state.held.count {
+        state.refuse()
+      } else {
+        state.held.append(data)
+      }
       return state.isTooLong
     }
     if isTooLong { dataTask.cancel() }
   }
 
   func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
-    let (continuation, response, isTooLong) = state.withLock { state in
-      defer { state.continuation = nil }
+    let (continuation, response, isTooLong) = state.withLock { state -> (CheckedContinuation<HTTPURLResponse, any Error>?, HTTPURLResponse?, Bool) in
+      guard state.activeTask === task else { return (nil, nil, false) }
+      defer {
+        state.activeTask = nil
+        state.continuation = nil
+      }
       return (state.continuation, state.response, state.isTooLong)
     }
     if isTooLong { continuation?.resume(throwing: OpenCodeClientError(message: "The image is too large.")) }

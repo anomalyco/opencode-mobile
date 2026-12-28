@@ -339,7 +339,7 @@ struct FullscreenViewerFeature {
     case originalHeld(pageID: String)
     case zoomed(pageID: String)
     /// Whether the original that Share or Copy waited for is here.
-    case originalFetched(Bool)
+    case originalFetched(pageID: String, Bool)
     /// The full image behind a page's thumbnail; nil keeps the thumbnail.
     case originalLoaded(pageID: String, MediaPageOriginal?)
     case imageTapped
@@ -489,6 +489,7 @@ struct FullscreenViewerFeature {
         if case .ready(.player, _) = state.selectedPage?.phase { state.selectedPage?.phase = .opening }
         if case .preparingPreview = state.selectedPage?.phase { state.selectedPage?.phase = .opening }
         state.allowsAutoHide = false
+        state.shareProgress = nil
         state.originalLoad = nil
         state.savePhase = .idle
         state.savingPageID = nil
@@ -615,7 +616,8 @@ struct FullscreenViewerFeature {
         state.originalLoad = .held
         return .none
 
-      case let .originalFetched(isLoaded):
+      case let .originalFetched(pageID, isLoaded):
+        guard state.selectedID == pageID, !state.isDiscarded, !state.isDismissed else { return .none }
         state.shareProgress = nil
         if !isLoaded { state.shareError = .unreadable }
         return .none
@@ -934,14 +936,23 @@ struct FullscreenViewerFeature {
     let server = state.preview.server
     let previewed = MediaReferenceResolver.usesPreviews(page.mediaHash, server: server) ? page.mediaHash : nil
     if previewed != nil { state.originalLoad = isWanted ? .wanted : .loading }
-    return .run { [mediaPreviews] send in
-      if let previewed, let server, !isWanted {
-        let preview = await MediaReferenceResolver.viewerPreview(server: server, hash: previewed, id: id)
-        try Task.checkCancellation()
-        if let preview { await send(.previewDecoded(pageID: id, preview)) }
-        if preview != nil || page.image != nil, await mediaPreviews.holdsImages { return await send(.originalHeld(pageID: id)) }
+    return .run { [mediaPreviews, mediaReferences] send in
+      var bytes = data
+      if let previewed, let server, !isWanted, bytes.isEmpty {
+        if let stored = await mediaReferences.stored(previewed) {
+          bytes = stored
+        } else {
+          let preview = await MediaReferenceResolver.viewerPreview(server: server, hash: previewed, id: id)
+          try Task.checkCancellation()
+          if let preview { await send(.previewDecoded(pageID: id, preview)) }
+          if let stored = await mediaReferences.stored(previewed) {
+            bytes = stored
+          } else if preview != nil || page.image != nil, await mediaPreviews.holdsImages {
+            return await send(.originalHeld(pageID: id))
+          }
+        }
       }
-      let image = await MediaOriginals.image(data, mediaHash: page.mediaHash, server: server)
+      let image = await MediaOriginals.image(bytes, mediaHash: page.mediaHash, server: server)
       try Task.checkCancellation()
       await send(.originalDecoded(pageID: id, image))
     }
@@ -999,7 +1010,8 @@ struct FullscreenViewerFeature {
     return .run { [server = state.preview.server] send in
       let image = await MediaReferenceResolver.exported(page.original ?? Data(), mediaHash: page.mediaHash, shown: shown, server: server)
       try Task.checkCancellation()
-      await send(.originalFetched(image != nil))
+      await send(.originalFetched(pageID: page.id, image != nil))
+      try Task.checkCancellation()
       if let image { await handOn(image) }
     }
     .cancellable(id: CancelID.export, cancelInFlight: true)

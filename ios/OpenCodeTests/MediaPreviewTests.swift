@@ -235,6 +235,36 @@ struct MediaPreviewLoaderTests {
     #expect(await loader.speed.pace == .normal)
   }
 
+  @Test func aCancelledRequestDoesNotLoadForAnUnrequestedWaiter() async {
+    let desk = Desk(), constrained = LockIsolated(true), loader = loader(desk, constrained: constrained)
+    let held = LockIsolated<[Bool]>([])
+    let busy = load(loader, "a", requested: true)
+    #expect(await eventually { desk.asked.value == ["a-640w"] })
+    let tile = load(loader, "b", held: held)
+    #expect(await eventually { held.value.last == true })
+    let viewer = load(loader, "b", requested: true)
+    #expect(await eventually { held.value.last == false })
+    viewer.cancel()
+    _ = await viewer.value
+    #expect(await eventually { held.value.last == true })
+    desk.answer()
+    _ = await busy.value
+    try? await Task.sleep(for: .milliseconds(30))
+    #expect(desk.asked.value == ["a-640w"])
+    tile.cancel()
+    _ = await tile.value
+  }
+
+  @Test func anAnswerFromThePreviousLinkDoesNotSetTheNewSpeed() async {
+    let desk = Desk(), loader = loader(desk)
+    let first = load(loader, "a")
+    #expect(await eventually { desk.asked.value == ["a-640w"] })
+    await loader.linkChanged()
+    desk.answer(100)
+    _ = await first.value
+    #expect(await loader.speed.pace == .unknown)
+  }
+
   @Test func lowDataModeWaitsForATapAndNeverProbes() async {
     let clock = TestClock(), desk = Desk(), constrained = LockIsolated(true), held = LockIsolated<[Bool]>([])
     let loader = loader(desk, clock: clock, constrained: constrained)
@@ -492,12 +522,12 @@ struct MediaOriginalTests {
     }
     let loading = store(.loaded(Self.png))
     await loading.send(action) { $0.shareProgress = "Downloading…" }
-    await loading.receive(.originalFetched(true)) { $0.shareProgress = nil }
+    await loading.receive(.originalFetched(pageID: "i", true)) { $0.shareProgress = nil }
     await loading.finish()
     #expect(handedOn.value == [CGSize(width: 1, height: 1)])
     let failing = store(.failed)
     await failing.send(action)
-    await failing.receive(.originalFetched(false)) { $0.shareError = .unreadable }
+    await failing.receive(.originalFetched(pageID: "i", false)) { $0.shareError = .unreadable }
     await failing.finish()
     #expect(handedOn.value.count == 1, "the copy on screen wasn't handed on instead")
   }
@@ -519,6 +549,33 @@ struct MediaOriginalTests {
     }
     #expect(await eventually { isLoaded ? !saved.value.isEmpty : controller.pendingSaveError != nil })
     #expect(saved.value == (isLoaded ? [CGSize(width: 1, height: 1)] : []))
+  }
+
+  @Test func disappearingClearsShareProgress() async {
+    let gate = AsyncStream<Void>.makeStream()
+    let store = viewer(.failed, saved: .init([]))
+    store.dependencies.mediaReferenceClient.original = { _, _ in
+      for await _ in gate.stream { break }
+      return .failed
+    }
+    await store.send(.shareTapped) { $0.shareProgress = "Downloading…" }
+    await store.send(.disappeared) { $0.shareProgress = nil }
+    await store.finish()
+  }
+
+  @Test func onASlowLinkAnOriginalOnDiskIsNotHeld() async {
+    let png = Self.png
+    let store = viewer(.failed, constrained: true, saved: .init([]))
+    store.dependencies.mediaReferenceClient.stored = { _ in png }
+    store.dependencies.mediaPreviews = MediaPreviewLoader(directory: nil, priority: .init(), isConstrained: { true }) { _, _, _ in
+      Issue.record("Asked for a copy")
+      return .init(status: 404)
+    }
+    await store.send(.task)
+    await store.receive(\.originalDecoded)
+    #expect(store.state.selectedPage?.original == nil)
+    #expect(store.state.selectedPage?.image?.size == CGSize(width: 1, height: 1))
+    #expect(store.state.originalLoad == nil)
   }
 
   @Test func onASlowLinkTheOriginalWaitsUntilSomeoneLooksCloser() async {
@@ -776,6 +833,27 @@ struct BlobDownloadTests {
     #expect(error?.message == "The image is too large.")
     #expect(download.held.isEmpty)
     #expect(fixture.requests.count == 1, "it won't be smaller the next time")
+  }
+
+  @Test func aResumedResponseWithMaxContentLengthDoesNotOverflow() async throws {
+    let blob = Self.blob, held = Self.held, count = LockIsolated(0)
+    let fixture = WireFixture { _ in
+      count.withValue { $0 += 1 }
+      if count.value == 1 { return .open(status: 200, body: String(blob.prefix(held))) }
+      return .json(status: 206, body: "", headers: [
+        "Content-Range": "bytes \(held)-\(blob.count - 1)/\(blob.count)",
+        "Content-Length": "\(Int64.max)",
+      ])
+    }
+    defer { fixture.close() }
+    let download = BlobDownload(limit: 2000)
+    let cut = Task { try? await download.bytes(server: fixture.server, hash: Self.hash) }
+    #expect(await eventually(wallClock: true) { download.held.count == held })
+    cut.cancel()
+    #expect(await cut.value == nil)
+    let error = await #expect(throws: OpenCodeClientError.self) { try await download.bytes(server: fixture.server, hash: Self.hash) }
+    #expect(error?.message == "The image is too large.")
+    #expect(download.held.isEmpty)
   }
 
   @Test(arguments: ["memory warning", "gone", "neither"]) func whatACutOriginalHoldsIsLetGo(_ reason: String) async throws {

@@ -85,7 +85,7 @@ nonisolated final class MediaPriority: Sendable {
     func isReading(within limit: Duration) -> Bool { reading.values.contains { $0.duration(to: .now) < limit } }
   }
   private let state = Mutex(State())
-  private let limit: Duration
+  fileprivate let limit: Duration
 
   init(longestRead: Duration = MediaPriority.longestRead) { limit = longestRead }
 
@@ -142,7 +142,7 @@ actor MediaPreviewLoader {
     let server: OpenCodeServer
     let hash: String
     let size: MediaPreviewSize
-    var waiters: [UUID: (continuation: CheckedContinuation<Answer, Never>, onEvent: @Sendable (Event) -> Void)] = [:]
+    var waiters: [UUID: (continuation: CheckedContinuation<Answer, Never>, isRequested: Bool, onEvent: @Sendable (Event) -> Void)] = [:]
     var isRequested = false
     /// Nil before its first turn.
     var isHeld: Bool?
@@ -169,6 +169,7 @@ actor MediaPreviewLoader {
   private let isConstrained: @Sendable () -> Bool
   private let clock: any Clock<Duration>
   private(set) var speed = MediaLinkSpeed()
+  private var linkGeneration = 0
   private var jobs: [String: Job] = [:]
   private var order: [String] = []
   private var withoutPreviews: [String: ContinuousClock.Instant] = [:]
@@ -201,7 +202,7 @@ actor MediaPreviewLoader {
     onEvent: @escaping @Sendable (Event) -> Void = { _ in }
   ) async -> Answer {
     if let data = stored(hash, size) { return .loaded(data) }
-    if let since = withoutPreviews[server.persistenceID], since.duration(to: .now) < Self.withoutPreviewsLifetime { return .original }
+    if isWithoutPreviews(server) { return .original }
     watch()
     let key = "\(server.persistenceID)|\(hash)|\(size.rawValue)", waiter = UUID()
     return await withTaskCancellationHandler {
@@ -211,7 +212,7 @@ actor MediaPreviewLoader {
           jobs[key] = Job(server: server, hash: hash, size: size)
           order.append(key)
         }
-        jobs[key]?.waiters[waiter] = (continuation, onEvent)
+        jobs[key]?.waiters[waiter] = (continuation, isRequested, onEvent)
         if isRequested { jobs[key]?.isRequested = true }
         if jobs[key]?.isHeld == true, !isRequested { onEvent(.held(true)) }
         pump()
@@ -222,8 +223,16 @@ actor MediaPreviewLoader {
   }
 
   func linkChanged() {
+    linkGeneration += 1
+    probe?.cancel()
+    probe = nil
     speed.linkChanged()
     pump()
+  }
+
+  private func isWithoutPreviews(_ server: OpenCodeServer) -> Bool {
+    guard let since = withoutPreviews[server.persistenceID] else { return false }
+    return since.duration(to: .now) < Self.withoutPreviewsLifetime
   }
 
   /// This size or a larger one, if the phone has it.
@@ -249,7 +258,14 @@ actor MediaPreviewLoader {
   private func leave(_ key: String, _ waiter: UUID) {
     guard let gone = jobs[key]?.waiters.removeValue(forKey: waiter) else { return }
     gone.continuation.resume(returning: .failed)
-    guard jobs[key]?.waiters.isEmpty == true else { return }
+    guard jobs[key]?.waiters.isEmpty == true else {
+      let requested = jobs[key]?.waiters.values.contains { $0.isRequested } == true
+      if jobs[key]?.isRequested != requested {
+        jobs[key]?.isRequested = requested
+        pump()
+      }
+      return
+    }
     jobs[key]?.task?.cancel()
     remove(key)
     pump()
@@ -284,27 +300,34 @@ actor MediaPreviewLoader {
   private func recheckAfterStuckRead() {
     guard recheck == nil, !jobs.isEmpty else { return }
     recheck = Task {
-      try? await clock.sleep(for: MediaPriority.longestRead)
+      try? await clock.sleep(for: priority.limit)
       recheck = nil
       pump()
     }
   }
 
-  /// One try, and how many shared the link with it at its end, itself included.
-  private func ask(_ job: Job, _ size: MediaPreviewSize) async throws -> (reply: Reply, sharing: Int) {
+  /// One try, how many shared the link with it at its end (itself included), and which link it started on.
+  private func ask(_ job: Job, _ size: MediaPreviewSize) async throws -> (reply: Reply, sharing: Int, generation: Int) {
+    let generation = linkGeneration
     transfers += 1
     defer { transfers -= 1 }
     let reply = try await NetworkRetry.$policy.withValue(.once) { try await fetch(job.server, job.hash, size) }
-    return (reply, transfers)
+    return (reply, transfers, generation)
   }
 
   private func run(_ key: String) async {
-    guard let job = jobs[key] else { return }
+    guard !Task.isCancelled, let job = jobs[key] else { return }
+    if let data = stored(job.hash, job.size) { return finish(key, .loaded(data)) }
     var cuts = 0, waits = 0
     while !Task.isCancelled {
-      let reply: Reply, sharing: Int
+      if holdsImages, jobs[key]?.isRequested == false {
+        jobs[key]?.task = nil
+        pump()
+        return
+      }
+      let reply: Reply, sharing: Int, generation: Int
       do {
-        (reply, sharing) = try await ask(job, job.size)
+        (reply, sharing, generation) = try await ask(job, job.size)
       } catch {
         guard !Task.isCancelled else { return }
         cuts += 1
@@ -318,7 +341,7 @@ actor MediaPreviewLoader {
       case 200..<300 where reply.isImage && !reply.body.isEmpty:
         // No copy is this large.
         guard reply.body.count <= job.size.maxBytes else { return finish(key, .onlyOriginal) }
-        measure(reply, sharing: sharing)
+        measure(reply, sharing: sharing, generation: generation)
         store(reply.body, job.hash, job.size)
         return finish(key, .loaded(reply.body))
       case 200..<300:
@@ -350,9 +373,9 @@ actor MediaPreviewLoader {
     }
   }
 
-  private func measure(_ reply: Reply, sharing: Int = 1) {
-    // A small one says little, however many it shared the link with.
-    guard let seconds = reply.seconds, reply.body.count >= MediaLinkSpeed.leastBytes else { return }
+  private func measure(_ reply: Reply, sharing: Int = 1, generation: Int) {
+    // A small one says little, however many it shared the link with; one from a previous link says nothing about this one.
+    guard generation == linkGeneration, let seconds = reply.seconds, reply.body.count >= MediaLinkSpeed.leastBytes else { return }
     speed.measured(bytes: reply.body.count * sharing, seconds: seconds)
   }
 
@@ -394,29 +417,45 @@ actor MediaPreviewLoader {
     guard probe == nil else { return }
     probe = Task {
       try? await clock.sleep(for: Self.probeInterval)
-      // One that is too small to tell is followed by the next.
-      for job in heldJobs() {
+      // One that is too small (or has no copy) is followed by the next, within a small bound.
+      var skipped = 0
+      for key in heldJobKeys() {
         guard !Task.isCancelled, !priority.isReading, !priority.isReplying, speed.pace == .slow, !isConstrained(),
-              let reply = try? await ask(job, .small).reply, reply.status == 200 else { break }
+              transfers == 0 else { break }
+        guard let job = jobs[key], job.isHeld == true, !isWithoutPreviews(job.server) else { continue }
+        guard let (reply, sharing, generation) = try? await ask(job, .small), !Task.isCancelled else { break }
+        if reply.status == 503 && Self.isOff(reply)
+            || reply.status == 422 && Self.field("reason", in: reply.body) == "unsupported"
+            || reply.status == 404 && Self.field("_tag", in: reply.body) != "FileNotFoundError" {
+          serverHasNone(job.server)
+          break
+        }
+        if reply.status == 422 || reply.status == 404 {
+          skipped += 1
+          if skipped >= 3 { break }
+          continue
+        }
+        guard reply.status == 200 else { break }
         guard reply.isImage, !reply.body.isEmpty else {
           serverHasNone(job.server)
           break
         }
         guard reply.body.count <= MediaPreviewSize.small.maxBytes else { break }
-        measure(reply)
+        measure(reply, sharing: sharing, generation: generation)
         store(reply.body, job.hash, .small)
         for waiting in jobs.values where waiting.hash == job.hash { waiting.waiters.values.forEach { $0.onEvent(.interim(reply.body)) } }
         if reply.body.count >= MediaLinkSpeed.leastBytes { break }
       }
+      guard !Task.isCancelled else { return }
       probe = nil
       pump()
     }
   }
 
   /// First those whose smallest copy isn't here.
-  private func heldJobs() -> [Job] {
-    let held = order.compactMap { jobs[$0] }.filter { $0.isHeld == true }
-    let new = held.filter { stored($0.hash, .small) == nil }
+  private func heldJobKeys() -> [String] {
+    let held = order.filter { jobs[$0]?.isHeld == true }
+    let new = held.filter { key in jobs[key].map { stored($0.hash, .small) == nil } == true }
     return new.isEmpty ? held : new
   }
 
@@ -442,6 +481,7 @@ actor MediaPreviewLoader {
     for size in MediaPreviewSize.allCases {
       MediaReferenceLoader.remove(directory.appending(component: Self.fileName(hash, size)))
     }
+    diskBytes = nil
   }
 
   // MARK: Network
