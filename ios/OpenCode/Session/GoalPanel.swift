@@ -158,8 +158,7 @@ private struct GoalPanel: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.leading, 52)
-    .padding(.trailing, 20)
+    .padding(.horizontal, 20)
     .padding(.bottom, 16)
   }
 }
