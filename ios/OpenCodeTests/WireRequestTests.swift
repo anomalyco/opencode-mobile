@@ -539,6 +539,41 @@ struct WireRequestTests {
     #expect(catalog.configuredModel == nil)
   }
 
+  /// An enabled model is offered whatever its catalog status says; `status`
+  /// is maturity metadata, not an enable switch (desktop shows beta models).
+  @Test func modelCatalogKeepsBetaModelsThatAreEnabled() async throws {
+    let fixture = WireFixture { request in
+      switch request.route {
+      case "GET /api/model":
+        return .json(
+          status: 200,
+          body: #"""
+          {"data":[{"id":"mistral-large-4","modelID":"mistral-large-4","providerID":"mistral","name":"Mistral Large 4","enabled":true,"status":"beta"},
+          {"id":"gpt-5.4","modelID":"gpt-5.4","providerID":"openai","name":"GPT-5.4","enabled":true,"status":"active"},
+          {"id":"gone","modelID":"gone","providerID":"openai","name":"Gone","enabled":false,"status":"active"}]}
+          """#
+        )
+      case "GET /api/model/default":
+        return .json(
+          status: 200,
+          body: #"{"data":{"id":"gpt-5.4","modelID":"gpt-5.4","providerID":"openai","name":"GPT-5.4","enabled":true,"status":"active"}}"#
+        )
+      case "GET /api/config":
+        return .json(status: 200, body: "[]")
+      case "GET /api/provider":
+        return .json(status: 200, body: #"{"data":[{"id":"mistral","name":"Mistral AI"},{"id":"openai","name":"OpenAI"}]}"#)
+      default:
+        return .status(404)
+      }
+    }
+    defer { fixture.close() }
+
+    let catalog = try await OpenCodeClient.liveValue.modelCatalog(fixture.server, "/work/beta")
+    #expect(catalog.models.map(\.modelID) == ["mistral-large-4", "gpt-5.4"])
+    #expect(catalog.defaultModel?.modelID == "gpt-5.4")
+    #expect(catalog.configuredModel == nil)
+  }
+
   /// The highest-priority document naming `model` is the configured one, in
   /// either spelling; an unread config names none (the server's default is
   /// its newest model unless a config sets one).

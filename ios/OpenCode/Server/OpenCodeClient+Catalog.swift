@@ -240,7 +240,7 @@ nonisolated extension OpenCodeClient {
         // Keep the full boot timeout while the list loads, then cap waiting
         // on each optional read independently so one stall never drops the others.
         let grace = RetryBudget(.seconds(2))
-        let active = payload.data.filter { $0.enabled && $0.status == "active" }
+        let active = payload.data.filter { $0.enabled }
         var version = await OpenCodeReadCache.shared.serverVersion(server.persistenceID)
         let shouldProbeVersion = version == nil && active.contains {
           $0.capabilities?.input?.contains("audio") == true
