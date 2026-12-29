@@ -214,6 +214,9 @@ class MainActivity : ComponentActivity(), SessionKeyboardShortcutHost {
 
     /** The splash's day/night colour follows the app's night mode, so that mirrors Appearance. */
     private fun followAppearanceNightMode() {
+        // Per-activity night mode for the splash needs Android 12; newer versions mirror it to the
+        // application. Compose's own theme still follows Appearance on every version.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         val uiModeManager = getSystemService(UiModeManager::class.java)
         lifecycleScope.launch {
             shared(ThemeSharedKeys.appearanceColorScheme).flow.collect { scheme ->
