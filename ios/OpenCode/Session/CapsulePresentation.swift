@@ -114,8 +114,6 @@ private struct CapsuleLayer: ViewModifier {
   let onToggle: () -> Void
   /// The capsule whose glass is its panel's: `open`, on the morph's animation.
   @State private var raised: CapsuleID?
-  @Environment(\.accessibilityReduceMotion) private var reducedMotion
-  @Environment(\.colorScheme) private var colorScheme
 
   init(
     store: StoreOf<SessionFeature>, open: Binding<CapsuleID?>, isCovered: Bool,
@@ -139,28 +137,44 @@ private struct CapsuleLayer: ViewModifier {
             frames: places.mapValues { proxy[$0.bounds] }, fit: places.values.first?.fit ?? .full,
             size: proxy.size, safeTop: proxy.safeAreaInsets.top,
             origin: proxy.frame(in: .global).origin, open: $open, raised: $raised,
-            isCovered: isCovered, transcript: transcript, onToggle: onToggle
+            isCovered: isCovered, opening: opening, transcript: transcript, onToggle: onToggle
           )
+          // Keep `hiddenWhileOpening` off this always-mounted full-screen
+          // ZStack: on iOS 27 its wrapper leaves the header's hosted
+          // Open sessions button reporting unhittable to accessibility even
+          // when `opening` is nil. The scrim and each mounted capsule hide
+          // themselves instead.
           ZStack(alignment: .topLeading) {
-            scrim
+            CapsuleScrim(isRaised: raised != nil, isOpen: open != nil, opening: opening) { open = nil }
             BackgroundWorkCapsule(store: store, context: context)
             GoalCapsule(store: store, context: context)
             SideQuestionCapsule(store: store, context: context)
           }
           .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
-          .hiddenWhileOpening(opening)
         }
       }
   }
+}
 
-  private var scrim: some View {
+/// The dim behind a raised capsule panel. Reads `opening?.arriving` in its own
+/// body so the layer stays still, and stays hidden from accessibility.
+private struct CapsuleScrim: View {
+  let isRaised: Bool
+  let isOpen: Bool
+  let opening: SessionOpening?
+  let dismiss: () -> Void
+  @Environment(\.accessibilityReduceMotion) private var reducedMotion
+  @Environment(\.colorScheme) private var colorScheme
+
+  var body: some View {
+    let isHidden = opening?.arriving != nil
     Color.black.opacity(colorScheme == .dark ? 0.32 : 0.1)
-      .opacity(raised != nil ? 1 : 0)
-      .animation(Motion.dim.animation(raised != nil ? .enter : .exit, reduceMotion: reducedMotion), value: raised != nil)
+      .opacity(isRaised && !isHidden ? 1 : 0)
+      .animation(Motion.dim.animation(isRaised ? .enter : .exit, reduceMotion: reducedMotion), value: isRaised)
       .ignoresSafeArea()
       .contentShape(.rect)
-      .onTapGesture { open = nil }
-      .allowsHitTesting(raised != nil && open != nil)
+      .onTapGesture(perform: dismiss)
+      .allowsHitTesting(isRaised && isOpen && !isHidden)
       .accessibilityHidden(true)
   }
 }
@@ -177,6 +191,7 @@ struct CapsuleContext {
   let open: Binding<CapsuleID?>
   let raised: Binding<CapsuleID?>
   let isCovered: Bool
+  let opening: SessionOpening?
   let transcript: SessionScrollEdgeBridge
   let onToggle: () -> Void
 }
@@ -476,8 +491,9 @@ struct CapsulePresentation<Value, Label: View, Panel: View>: View {
         .frame(width: context.size.width, height: context.size.height, alignment: .topLeading)
       }
       // Like the pills it grows from, it hides under a panel grown out of
-      // the composer.
+      // the composer, and while a tapped session is arriving.
       .hiddenUnderComposerPanel(isCovered)
+      .hiddenWhileOpening(context.opening)
       .background { DrawnProbe { isDrawn = $0 } }
     }
   }

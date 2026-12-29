@@ -14,6 +14,7 @@ extension SessionLabTests {
       try await waitUntil(timeout: 8) { capsule.label == "1 subagent · 2 shells" }
       // The capsule resizes to its new label; measure it once it rests.
       try await waitUntilStill([capsule])
+      XCTAssertTrue(button("Open sessions").isHittable, "A mounted capsule must not hide Open sessions from accessibility hit-testing")
       let pill = capsule.frame
       let trace = app.descendants(matching: .any)["background-work-glass-trace"]
       capture("background-work-capsule-\(appearance)")
