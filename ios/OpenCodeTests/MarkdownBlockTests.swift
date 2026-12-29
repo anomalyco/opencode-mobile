@@ -235,6 +235,13 @@ struct MarkdownBlockTests {
   }
 
   @Test
+  func fencedCodeKeepsFirstLineIndentation() {
+    let blocks = OpenCodeMarkdownBlock.blocks(from: "```text\n  123\n-  45\n```")
+    guard case let .code(code) = blocks.first?.kind else { Issue.record("expected code"); return }
+    #expect(code.source == "  123\n-  45")
+  }
+
+  @Test
   func standaloneMarkdownImagesBecomeViewableBlocks() throws {
     let blocks = OpenCodeMarkdownBlock.blocks(from: """
     Before
