@@ -602,6 +602,28 @@ class WireRequestTests {
         }
     }
 
+    @Test fun modelCatalogKeepsBetaModelsThatAreEnabled() = runTest {
+        val active = """{"id":"gpt-5.4","modelID":"gpt-5.4","providerID":"openai","name":"GPT-5.4","enabled":true,"status":"active"}"""
+        val beta = """{"id":"mistral-large-4","modelID":"mistral-large-4","providerID":"mistral","name":"Mistral Large 4","enabled":true,"status":"beta"}"""
+        val fixture = WireFixture { request ->
+            when (request.route) {
+                "GET /api/model" -> Reply.Json(
+                    200,
+                    """{"data":[$beta,$active,{"id":"gone","modelID":"gone","providerID":"openai","name":"Gone","enabled":false,"status":"active"}]}""",
+                )
+                "GET /api/model/default" -> Reply.Json(200, """{"data":$active}""")
+                "GET /api/config" -> Reply.Json(200, "[]")
+                "GET /api/provider" -> Reply.Json(200, """{"data":[{"id":"mistral","name":"Mistral AI"},{"id":"openai","name":"OpenAI"}]}""")
+                else -> Reply.Json(404, "{}")
+            }
+        }
+        withFixture(fixture) {
+            val catalog = OpenCodeClient.liveValue.modelCatalog(fixture.server, "/work/beta")
+            assertEquals(listOf("mistral-large-4", "gpt-5.4"), catalog.models.map { it.modelID })
+            assertEquals("gpt-5.4", catalog.defaultModel?.modelID)
+        }
+    }
+
     @Test
     fun modelCatalogUsesLocationBootTimeout() = runTest {
         val fixture = WireFixture { request ->
