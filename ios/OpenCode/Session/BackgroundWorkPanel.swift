@@ -208,12 +208,14 @@ struct BackgroundWorkGlyph: View {
 /// What the background-work capsule shows, never empty.
 private struct BackgroundWork {
   let agents: [OpenCodeSession]
+  let parents: [String: String]
   let shells: [OpenCodeShell]
   let scripts: [BackgroundScript]
 
   init?(_ state: StoreOf<SessionFeature>) {
     guard state.hasBackgroundWork else { return nil }
     agents = state.activeSubagents
+    parents = state.familyParents
     shells = state.backgroundShells
     scripts = state.backgroundScripts
   }
@@ -248,6 +250,7 @@ struct BackgroundWorkCapsule: View {
     } panel: { work, panel in
       BackgroundWorkPanel(
         agents: work.agents,
+        parents: work.parents,
         waitingSessionIDs: store.waitingSessionIDs,
         shells: work.shells,
         scripts: work.scripts,
@@ -281,6 +284,10 @@ struct BackgroundWorkCapsule: View {
 /// The presentation supplies its glass and frame.
 struct BackgroundWorkPanel: View {
   let agents: [OpenCodeSession]
+  /// Known `childID -> parentID` links across the session family, so a nested
+  /// subagent still attaches to its nearest listed ancestor if an intermediate
+  /// parent is idle and unlisted.
+  var parents: [String: String] = [:]
   var waitingSessionIDs: Set<String> = []
   let shells: [OpenCodeShell]
   var scripts: [BackgroundScript] = []
@@ -343,11 +350,14 @@ struct BackgroundWorkPanel: View {
     VStack(alignment: .leading, spacing: 0) {
       if !agents.isEmpty {
         sectionHeader("Subagents")
-        ForEach(agents) { agent in
+        ForEach(SubagentTree.rows(from: agents, parents: parents)) { row in
+          let agent = row.session
           BackgroundWorkRow(
             title: agent.title,
             identifier: "background-subagent-\(agent.id)",
-            accessibilityHint: "Opens the subagent’s session",
+            tree: row,
+            accessibilityHint: row.parentTitle.map { "Subagent of \($0). Opens the subagent’s session" }
+              ?? "Opens the subagent’s session",
             onTap: { onOpenSubagent(agent.id) },
             stopLabel: "Stop Subagent",
             stopIdentifier: "background-subagent-stop-\(agent.id)",
@@ -419,10 +429,208 @@ struct BackgroundWorkPanel: View {
   }
 }
 
+/// One running subagent placed in depth-first hierarchy order for `BackgroundWorkPanel`.
+nonisolated struct SubagentTreeRow: Equatable, Identifiable, Sendable {
+  /// Visual indentation stops here so deeply nested titles stay readable on a phone.
+  static let maxVisualDepth = 4
+
+  let session: OpenCodeSession
+  /// Nesting depth among listed subagents (0 for top-level rows under the open session).
+  let depth: Int
+  /// Title of the nearest listed ancestor, for VoiceOver context on nested rows.
+  let parentTitle: String?
+  /// For each ancestor rail column `0..<max(0, visualDepth - 1)`, whether a later
+  /// row still attaches to that column below this row.
+  let ancestorContinues: [Bool]
+  /// Whether a later row shares this row's branch column, extending the rail past its elbow.
+  let hasFollowingSibling: Bool
+  /// Whether the next row sits one visible level deeper directly beneath this row's orb.
+  let hasVisibleChildren: Bool
+
+  var id: String { session.id }
+  var visualDepth: Int { min(depth, Self.maxVisualDepth) }
+  var drawsGuides: Bool { visualDepth > 0 || hasVisibleChildren }
+}
+
+/// Orders running subagents depth-first beneath their nearest listed ancestor,
+/// preserving the input order among siblings (matching desktop's activity list).
+nonisolated enum SubagentTree {
+  static func rows(from agents: [OpenCodeSession], parents: [String: String] = [:]) -> [SubagentTreeRow] {
+    guard !agents.isEmpty else { return [] }
+    var seenInput: Set<String> = []
+    let unique = agents.filter { seenInput.insert($0.id).inserted }
+    let listedIDs = Set(unique.map(\.id))
+
+    func nearestListedParent(of agent: OpenCodeSession) -> String? {
+      var current = agent.parentID ?? parents[agent.id]
+      var visited: Set<String> = [agent.id]
+      while let candidate = current, visited.insert(candidate).inserted {
+        if listedIDs.contains(candidate) { return candidate }
+        current = parents[candidate]
+      }
+      return nil
+    }
+
+    var roots: [OpenCodeSession] = []
+    var childrenByParent: [String: [OpenCodeSession]] = [:]
+    for agent in unique {
+      if let parentID = nearestListedParent(of: agent) {
+        childrenByParent[parentID, default: []].append(agent)
+      } else {
+        roots.append(agent)
+      }
+    }
+
+    if childrenByParent.isEmpty {
+      return unique.map {
+        SubagentTreeRow(
+          session: $0, depth: 0, parentTitle: nil,
+          ancestorContinues: [], hasFollowingSibling: false, hasVisibleChildren: false
+        )
+      }
+    }
+
+    var ordered: [(session: OpenCodeSession, depth: Int, parentTitle: String?)] = []
+    ordered.reserveCapacity(unique.count)
+    var visited: Set<String> = []
+
+    func visit(_ agent: OpenCodeSession, depth: Int, parentTitle: String?) {
+      guard visited.insert(agent.id).inserted else { return }
+      ordered.append((agent, depth, parentTitle))
+      for child in childrenByParent[agent.id] ?? [] {
+        visit(child, depth: depth + 1, parentTitle: agent.title)
+      }
+    }
+
+    for root in roots { visit(root, depth: 0, parentTitle: nil) }
+    // Keep every subagent visible even if malformed parent links form a cycle.
+    for agent in unique where !visited.contains(agent.id) {
+      visit(agent, depth: 0, parentTitle: nil)
+    }
+
+    let visualDepths = ordered.map { min($0.depth, SubagentTreeRow.maxVisualDepth) }
+    return ordered.indices.map { index in
+      let entry = ordered[index]
+      let visualDepth = visualDepths[index]
+      let hasVisibleChildren = index + 1 < visualDepths.count && visualDepths[index + 1] == visualDepth + 1
+      func continuesBelow(column: Int) -> Bool {
+        var next = index + 1
+        while next < visualDepths.count, visualDepths[next] > column {
+          if visualDepths[next] == column + 1 { return true }
+          next += 1
+        }
+        return false
+      }
+      let ancestorContinues = visualDepth > 1 ? (0..<(visualDepth - 1)).map(continuesBelow) : []
+      let hasFollowingSibling = visualDepth > 0 && continuesBelow(column: visualDepth - 1)
+      return SubagentTreeRow(
+        session: entry.session,
+        depth: entry.depth,
+        parentTitle: entry.parentTitle,
+        ancestorContinues: ancestorContinues,
+        hasFollowingSibling: hasFollowingSibling,
+        hasVisibleChildren: hasVisibleChildren
+      )
+    }
+  }
+}
+
+/// Curved hairline rails linking nested subagents beneath their parent's orb.
+/// Drawn as one opaque `Path` inside a clipped `Canvas` with opacity applied to
+/// the layer, so elbow junctions and row boundaries never compound alpha over
+/// Liquid Glass.
+private struct SubagentTreeGuides: View {
+  static let leadingInset: CGFloat = 20
+  static let glyphWidth: CGFloat = 20
+  static let indentStep: CGFloat = 22
+  static let lineWidth: CGFloat = 1
+  static let cornerRadius: CGFloat = 5.5
+  /// Leaves ~4.5 pt clear before the child's 16 pt orb disc (22 − 8 − 9.5).
+  static let armLength: CGFloat = 9.5
+  /// Starts 6 pt below the parent's 16 pt orb disc (8 + 6), matching desktop's gap.
+  static let stemTopOffset: CGFloat = 14
+
+  let row: SubagentTreeRow
+  @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.displayScale) private var displayScale
+
+  var body: some View {
+    let width = Self.leadingInset + CGFloat(row.visualDepth) * Self.indentStep + Self.glyphWidth
+    Canvas { context, size in
+      let scale = max(displayScale, 1)
+      let pixelWidth = max(1, (Self.lineWidth * scale).rounded())
+      let strokeWidth = pixelWidth / scale
+      // Match `AgentActivityOrb.pack`'s `.rounded(.down)` grid origin so the
+      // 1 pt rail lands on the exact center dot column and row of the 7 × 7 orb.
+      let half = pixelWidth / 2
+      let snap: (CGFloat) -> CGFloat = { value in
+        ((value * scale - half).rounded(.down) + half) / scale
+      }
+      let trunkX: (Int) -> CGFloat = { column in
+        snap(Self.leadingInset + Self.glyphWidth / 2 + CGFloat(column) * Self.indentStep)
+      }
+      let midY = snap(size.height / 2)
+      // Extend boundary-crossing rails past the clipped Canvas edge so they meet
+      // the adjacent row flat while free endpoints keep round caps.
+      let bleed = strokeWidth
+      var path = Path()
+
+      for (column, continues) in row.ancestorContinues.enumerated() where continues {
+        let x = trunkX(column)
+        path.move(to: CGPoint(x: x, y: -bleed))
+        path.addLine(to: CGPoint(x: x, y: size.height + bleed))
+      }
+
+      let depth = row.visualDepth
+      if depth > 0 {
+        let x = trunkX(depth - 1)
+        let armEnd = x + Self.armLength
+        let radius = min(Self.cornerRadius, Self.armLength, max(0, midY))
+        if row.hasFollowingSibling {
+          path.move(to: CGPoint(x: x, y: -bleed))
+          path.addLine(to: CGPoint(x: x, y: size.height + bleed))
+          path.move(to: CGPoint(x: x, y: midY - radius))
+        } else {
+          path.move(to: CGPoint(x: x, y: -bleed))
+          path.addLine(to: CGPoint(x: x, y: midY - radius))
+        }
+        path.addArc(
+          tangent1End: CGPoint(x: x, y: midY),
+          tangent2End: CGPoint(x: armEnd, y: midY),
+          radius: radius
+        )
+        path.addLine(to: CGPoint(x: armEnd, y: midY))
+      }
+
+      if row.hasVisibleChildren {
+        let x = trunkX(depth)
+        let stemTop = midY + Self.stemTopOffset
+        if stemTop < size.height {
+          path.move(to: CGPoint(x: x, y: stemTop))
+          path.addLine(to: CGPoint(x: x, y: size.height + bleed))
+        }
+      }
+
+      context.stroke(
+        path,
+        with: .color(.primary),
+        style: StrokeStyle(lineWidth: strokeWidth, lineCap: .round, lineJoin: .round)
+      )
+    }
+    .frame(width: width)
+    .clipped()
+    .opacity(contrast == .increased ? 0.45 : 0.24)
+    .flipsForRightToLeftLayoutDirection(true)
+    .allowsHitTesting(false)
+    .accessibilityHidden(true)
+  }
+}
+
 private struct BackgroundWorkRow<Leading: View>: View {
   let title: String
   /// The row's own identifier, on its open button (or its content).
   let identifier: String
+  var tree: SubagentTreeRow? = nil
   var isCommand = false
   /// A script's first line reads from its start; a command keeps both ends.
   var truncatesTail = false
@@ -476,6 +684,11 @@ private struct BackgroundWorkRow<Leading: View>: View {
         .accessibilityIdentifier(stopIdentifier)
       }
     }
+    .overlay(alignment: .leading) {
+      if let tree, tree.drawsGuides {
+        SubagentTreeGuides(row: tree)
+      }
+    }
   }
 
   /// The Stop button and its trailing margin.
@@ -487,7 +700,7 @@ private struct BackgroundWorkRow<Leading: View>: View {
         .font(.subheadline)
         // A concrete color: the glyph's Canvas can't resolve hierarchical styles.
         .foregroundStyle(Color.secondary)
-        .frame(width: 20)
+        .frame(width: SubagentTreeGuides.glyphWidth)
         .accessibilityHidden(true)
       Text(title)
         .font(isCommand ? TranscriptMetrics.codeFont : .body)
@@ -506,7 +719,7 @@ private struct BackgroundWorkRow<Leading: View>: View {
           .accessibilityHidden(true)
       }
     }
-    .padding(.leading, 20)
+    .padding(.leading, SubagentTreeGuides.leadingInset + CGFloat(tree?.visualDepth ?? 0) * SubagentTreeGuides.indentStep)
     .padding(.trailing, onStop == nil ? 20 : 4)
     .frame(minHeight: 48)
     .contentShape(.rect)
