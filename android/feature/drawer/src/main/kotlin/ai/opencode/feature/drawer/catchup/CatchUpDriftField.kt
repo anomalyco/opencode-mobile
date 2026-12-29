@@ -3,6 +3,8 @@ package ai.opencode.feature.drawer.catchup
 import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.ui.OpenCodeTheme
 import android.graphics.RuntimeShader
+import android.os.Build
+import androidx.annotation.RequiresApi
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.WindowInsets
@@ -47,7 +49,7 @@ fun CatchUpDriftFieldView(isFinished: Boolean, modifier: Modifier = Modifier) {
     val safeTop = insets.getTop(density)
     val safeBottom = insets.getBottom(density)
 
-    val renderer = remember { CatchUpDriftRenderer() }
+    val renderer = remember { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) CatchUpDriftRenderer() else null }
     var finishStart by remember { mutableStateOf<Double?>(null) }
     val now = remember { mutableDoubleStateOf(CatchUpDriftRenderer.clock()) }
 
@@ -69,7 +71,7 @@ fun CatchUpDriftFieldView(isFinished: Boolean, modifier: Modifier = Modifier) {
 
     Canvas(modifier.clearAndSetSemantics {}) {
         val scale = density.density
-        val shader = renderer.update(
+        val shader = renderer?.update(
             widthPx = size.width,
             heightPx = size.height,
             scale = scale,
@@ -103,6 +105,7 @@ internal fun rememberTouchExplorationEnabled(): Boolean {
     return enabled
 }
 /** Owns the shader and its uniforms. */
+@RequiresApi(33)
 internal class CatchUpDriftRenderer {
     private val shader = RuntimeShader(SHADER)
     private val startTime = clock()

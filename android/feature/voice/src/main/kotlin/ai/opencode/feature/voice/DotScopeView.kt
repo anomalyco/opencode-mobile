@@ -13,6 +13,8 @@ import android.graphics.BitmapShader
 import android.graphics.ColorSpace
 import android.graphics.RuntimeShader
 import android.graphics.Shader
+import android.os.Build
+import androidx.annotation.RequiresApi
 import android.util.Half
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
@@ -24,11 +26,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
@@ -81,6 +86,28 @@ sealed interface DotScopeMode {
  */
 @Composable
 fun DotScopeView(
+    mode: DotScopeMode,
+    modifier: Modifier = Modifier,
+) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        DotScopeViewApi33(mode, modifier)
+    } else {
+        // API 30-32 fallback for the AGSL oscilloscope: a simple centred trace line.
+        Canvas(modifier.clearAndSetSemantics {}) {
+            val y = size.height / 2f
+            drawLine(
+                color = Color(0.70f, 0.75f, 0.84f, 0.45f),
+                start = Offset(0f, y),
+                end = Offset(size.width, y),
+                strokeWidth = 2.dp.toPx(),
+            )
+        }
+    }
+}
+
+@RequiresApi(33)
+@Composable
+private fun DotScopeViewApi33(
     mode: DotScopeMode,
     modifier: Modifier = Modifier,
 ) {
@@ -165,6 +192,7 @@ object DotScopePalette {
  * packing run on Default. The mutex covers both, so frames never advance the simulation or reuse
  * its buffer concurrently.
  */
+@RequiresApi(33)
 class DotScopeRenderer private constructor() {
     private var simulation = DotScopeSimulation()
     private var lastFrame: Double? = null
@@ -366,6 +394,7 @@ class DotScopeRenderer private constructor() {
          * at most once a launch.
          */
         fun prepare() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
             if (prepared) return
             prepared = true
             Thread { runCatching { RuntimeShader(DotScopeShaders.dotScopeFragment) } }.start()

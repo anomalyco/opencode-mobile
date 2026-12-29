@@ -1,4 +1,5 @@
 package ai.opencode.feature.session
+import ai.opencode.core.ui.PlatformBackHandler
 
 import ai.opencode.core.R as CoreR
 import ai.opencode.core.motion.MotionPhase
@@ -293,14 +294,7 @@ private fun CommentField(field: TextFieldState, saved: String, onSave: () -> Uni
 // In the composer's window the keys hear back first; overlay priority takes it before them.
 @Composable
 private fun CommentPanelBackHandler(enabled: Boolean, onBack: () -> Unit) {
-    val activity = LocalContext.current.findActivity() ?: return
-    val currentOnBack by rememberUpdatedState(onBack)
-    DisposableEffect(activity, enabled) {
-        if (!enabled) return@DisposableEffect onDispose { }
-        val callback = OnBackInvokedCallback { currentOnBack() }
-        activity.onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY, callback)
-        onDispose { activity.onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback) }
-    }
+    PlatformBackHandler(enabled = enabled, overlay = true, onBack = onBack)
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {

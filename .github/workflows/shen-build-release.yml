@@ -1,0 +1,176 @@
+# SHΞN™ Android 11+ community build (fork of anomalyco/opencode-mobile).
+# - branch pushes build and verify a signed universal APK (artifact only)
+# - tags shen-v* publish a GitHub Release with the signed universal APK
+name: SHEN Android build & release
+
+on:
+  push:
+    branches: [shen/android11]
+    tags: ['shen-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shen-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  meta:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version_name: ${{ steps.v.outputs.version_name }}
+      version_code: ${{ steps.v.outputs.version_code }}
+      tag: ${{ steps.v.outputs.tag }}
+    steps:
+      - name: Compute version
+        id: v
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/shen-v* ]]; then
+            TAG="${GITHUB_REF_NAME#shen-v}"
+            BASE="${TAG%.*}"
+            REV="${TAG##*.}"
+            IFS=. read -r MA MI PA <<< "$BASE"
+            NAME="${BASE}-shen.${REV}"
+            CODE=$((MA * 1000000 + MI * 10000 + PA * 100 + REV))
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            NAME="0.9.18-shen.ci.${GITHUB_RUN_NUMBER}"
+            CODE=$((900000000 + GITHUB_RUN_NUMBER))
+            TAG=""
+            echo "tag=" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version_name=${NAME}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${CODE}" >> "$GITHUB_OUTPUT"
+          echo "Building ${NAME} (${CODE})"
+
+  build:
+    needs: meta
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+        with:
+          packages: platform-tools
+
+      - name: Install the SDK platform and build tools
+        run: yes | sdkmanager "platforms;android-37.1" "build-tools;37.0.0" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+
+      - name: Prefer Google's Maven Central mirror
+        run: install -Dm644 .github/gradle/maven-mirror.init.gradle.kts "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/maven-mirror.init.gradle.kts"
+
+      - name: Decode release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "KEYSTORE_BASE64 secret is missing"; exit 1; fi
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+
+      - name: Build signed universal release APK
+        working-directory: android
+        env:
+          OC_VERSION_NAME: ${{ needs.meta.outputs.version_name }}
+          OC_VERSION_CODE: ${{ needs.meta.outputs.version_code }}
+          KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease --stacktrace
+
+      - name: Verify APK signature, package, and universal ABIs
+        env:
+          EXPECTED_FP: ${{ vars.SIGNING_CERT_SHA256 }}
+          EXPECTED_APP_ID: ${{ vars.APP_ID }}
+          VERSION_NAME: ${{ needs.meta.outputs.version_name }}
+        run: |
+          set -euo pipefail
+          SRC="android/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$SRC" ]; then
+            echo "Signed APK not found; outputs:"; find android/app/build/outputs/apk/release -maxdepth 1 -type f -print || true
+            exit 1
+          fi
+          BT="${ANDROID_HOME}/build-tools/37.0.0"
+          "$BT/apksigner" verify --print-certs "$SRC" > "$RUNNER_TEMP/certs.txt"
+          cat "$RUNNER_TEMP/certs.txt"
+          FP="$(awk '/certificate SHA-256 digest:/{print tolower($NF); exit}' "$RUNNER_TEMP/certs.txt")"
+          if [ "$FP" != "$(echo "$EXPECTED_FP" | tr 'A-F' 'a-f')" ]; then
+            echo "Signer fingerprint mismatch: $FP"; exit 1
+          fi
+          BADGING="$("$BT/aapt2" dump badging "$SRC" | head -1)"
+          echo "$BADGING"
+          if ! echo "$BADGING" | grep -q "name='${EXPECTED_APP_ID}'"; then
+            echo "Unexpected applicationId"; exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/out"
+          OUT="$RUNNER_TEMP/out/OpenCode-SHEN-${VERSION_NAME}-universal.apk"
+          cp "$SRC" "$OUT"
+          unzip -l "$OUT" | grep -E 'lib/(arm64-v8a|armeabi-v7a|x86|x86_64)/' > "$RUNNER_TEMP/libs.txt" || true
+          echo "Native libraries in universal APK:"; cat "$RUNNER_TEMP/libs.txt"
+          if ! grep -q 'lib/arm64-v8a/' "$RUNNER_TEMP/libs.txt" || ! grep -q 'lib/armeabi-v7a/' "$RUNNER_TEMP/libs.txt"; then
+            echo "Expected universal APK to contain arm64-v8a and armeabi-v7a"; exit 1
+          fi
+          (cd "$RUNNER_TEMP/out" && sha256sum *.apk > SHA256SUMS.txt)
+          ls -lh "$RUNNER_TEMP/out"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: opencode-shen-universal-apk
+          path: ${{ runner.temp }}/out
+          retention-days: 30
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/shen-v')
+    needs: [meta, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: .github/release-notes
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: opencode-shen-universal-apk
+          path: dist
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_NAME: ${{ needs.meta.outputs.version_name }}
+          TAG: ${{ needs.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          NOTES=".github/release-notes/${TAG}.md"
+          if [ ! -f "$NOTES" ]; then
+            printf '# OpenCode SHΞN™ %s\n\nAndroid 11+ (API 30+) universal build.\n' "$VERSION_NAME" > "$RUNNER_TEMP/notes.md"
+            NOTES="$RUNNER_TEMP/notes.md"
+          fi
+          gh release create "$TAG" dist/*.apk dist/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "OpenCode SHΞN™ ${VERSION_NAME} — Android 11+ universal" \
+            --notes-file "$NOTES"

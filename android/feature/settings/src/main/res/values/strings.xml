@@ -269,6 +269,7 @@
     <string name="settings_whats_new_title">What’s New</string>
     <string name="settings_developer_title">Developer</string>
     <string name="settings_app_version">Version %1$s (%2$s)</string>
+    <string name="settings_shen_brand" translatable="false">SHΞN™ Edition · @shervinofpersia</string>
     <string name="settings_app_version_commit">Version %1$s (%2$s) · %3$s</string>
 
 

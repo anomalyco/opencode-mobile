@@ -1,0 +1,40 @@
+# Checks daily for a new upstream Android release and opens one tracking issue per release.
+name: SHEN upstream Android release watch
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          sparse-checkout: .github/upstream-release.txt
+          persist-credentials: false
+
+      - name: Check latest upstream Android release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          LATEST="$(gh api 'repos/anomalyco/opencode-mobile/releases?per_page=50' --jq '[.[] | select(.tag_name | startswith("android/v"))][0]')"
+          TAG="$(echo "$LATEST" | jq -r '.tag_name // empty')"
+          if [ -z "$TAG" ]; then echo "No upstream Android release found"; exit 0; fi
+          CURRENT="$(tr -d '[:space:]' < .github/upstream-release.txt)"
+          echo "current=$CURRENT latest=$TAG"
+          if [ "$TAG" = "$CURRENT" ]; then echo "Already tracking $TAG"; exit 0; fi
+          EXISTS="$(gh issue list -R "$REPO" --state all --search "Upstream Android release ${TAG} in:title" --limit 5 --json number --jq 'length')"
+          if [ "$EXISTS" != "0" ]; then echo "Issue already exists for $TAG"; exit 0; fi
+          BODY="$(echo "$LATEST" | jq -r '"A new upstream Android release is available: **\(.tag_name)** (\(.published_at // "unknown date")).\n\n- Upstream release: \(.html_url)\n- Upgrade steps: rebase/merge `shen\/android11` onto upstream tag `\(.tag_name)`, resolve API 31-33 compatibility guards, update `.github/upstream-release.txt`, build and publish a new `shen-v...` tag.\n\n---\n\n\(.body // "(No release notes.)")"')"
+          gh issue create -R "$REPO" \
+            --title "Upstream Android release ${TAG} available" \
+            --body "$BODY"

@@ -1,5 +1,7 @@
 package ai.opencode.feature.session
 
+import android.os.Build
+
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.experiments.key
 import ai.opencode.core.store.StoreOf
@@ -43,7 +45,9 @@ internal fun SessionLifecycle(store: StoreOf<State, Action>) {
         store.send(Action.Task)
     }
     // A held mic's bar shows its scope at once.
-    LaunchedEffect(Unit) { DotScopeRenderer.prepare() }
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) DotScopeRenderer.prepare()
+    }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentStore by rememberUpdatedState(store)

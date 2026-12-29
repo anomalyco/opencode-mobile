@@ -1,4 +1,5 @@
 package ai.opencode.feature.media
+import ai.opencode.core.ui.PlatformBackHandler
 
 import ai.opencode.core.store.Store
 
@@ -1557,14 +1558,7 @@ private fun StatusBarEffect(controller: MediaViewerController) {
  */
 @Composable
 internal fun MediaBackHandler(enabled: Boolean, onBack: () -> Unit) {
-    val activity = LocalContext.current.findActivity() ?: return
-    val currentOnBack by rememberUpdatedState(onBack)
-    DisposableEffect(activity, enabled) {
-        if (!enabled) return@DisposableEffect onDispose { }
-        val callback = OnBackInvokedCallback { currentOnBack() }
-        activity.onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY, callback)
-        onDispose { activity.onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback) }
-    }
+    PlatformBackHandler(enabled = enabled, overlay = true, onBack = onBack)
 }
 
 /**
@@ -1580,6 +1574,23 @@ internal fun MediaPredictiveBackHandler(
     onCancelled: () -> Unit,
     onInvoked: () -> Unit,
 ) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        MediaPredictiveBackHandler34(enabled, onStarted, onProgressed, onCancelled, onInvoked)
+    } else {
+        // Android 11-13 have no gesture progress callback: back simply dismisses.
+        PlatformBackHandler(enabled = enabled, overlay = true, onBack = onInvoked)
+    }
+}
+
+@androidx.annotation.RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+@Composable
+private fun MediaPredictiveBackHandler34(
+    enabled: Boolean,
+    onStarted: () -> Unit,
+    onProgressed: (progress: Float, fromRightEdge: Boolean) -> Unit,
+    onCancelled: () -> Unit,
+    onInvoked: () -> Unit,
+) {
     val activity = LocalContext.current.findActivity() ?: return
     val currentOnStarted by rememberUpdatedState(onStarted)
     val currentOnProgressed by rememberUpdatedState(onProgressed)
@@ -1587,10 +1598,7 @@ internal fun MediaPredictiveBackHandler(
     val currentOnInvoked by rememberUpdatedState(onInvoked)
     DisposableEffect(activity, enabled) {
         if (!enabled) return@DisposableEffect onDispose { }
-        // Android 13 reports no gesture progress to apps, so back there only dismisses.
-        val callback = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            OnBackInvokedCallback { currentOnInvoked() }
-        } else object : OnBackAnimationCallback {
+        val callback = object : OnBackAnimationCallback {
             override fun onBackStarted(backEvent: BackEvent) {
                 currentOnStarted()
             }

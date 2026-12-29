@@ -8,6 +8,8 @@ import android.graphics.BitmapShader
 import android.graphics.ColorSpace
 import android.graphics.RuntimeShader
 import android.graphics.Shader
+import android.os.Build
+import androidx.annotation.RequiresApi
 import android.util.Half
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
@@ -22,6 +24,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -105,6 +109,28 @@ data class LivingOrbBloom(
  */
 @Composable
 fun LivingOrbView(config: LivingOrbConfig, modifier: Modifier = Modifier, isHidden: Boolean = false, bloom: (() -> LivingOrbBloom?)? = null) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        LivingOrbViewApi33(config, modifier, isHidden, bloom)
+    } else {
+        // API 30-32 fallback for the AGSL orb: a soft radial lens.
+        Canvas(modifier.clearAndSetSemantics {}) {
+            val radius = max(1f, min(size.width, size.height) * 0.34f)
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0.72f, 0.80f, 0.98f, 0.55f), Color(0.45f, 0.52f, 0.72f, 0.18f), Color.Transparent),
+                    center = center,
+                    radius = radius,
+                ),
+                radius = radius,
+                center = center,
+            )
+        }
+    }
+}
+
+@RequiresApi(33)
+@Composable
+private fun LivingOrbViewApi33(config: LivingOrbConfig, modifier: Modifier = Modifier, isHidden: Boolean = false, bloom: (() -> LivingOrbBloom?)? = null) {
     LaunchedEffect(Unit) { WispOrbTunables.register() }
     val reduceMotion = rememberReduceMotion()
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
@@ -158,6 +184,7 @@ fun LivingOrbView(config: LivingOrbConfig, modifier: Modifier = Modifier, isHidd
  *
  * Android: the cell kernel runs on the CPU and its cells reach the shader as a half-float bitmap.
  */
+@RequiresApi(33)
 class WispOrbRenderer private constructor() {
     private val shader = RuntimeShader(WispOrbShaders.wispOrbFragment)
     private val sim = WispOrbSim()

@@ -303,7 +303,7 @@ private fun SettingsRootPage(store: SettingsStore) {
                 footer = {
                     SelectionContainer(Modifier.fillMaxWidth()) {
                         Text(
-                            AppVersion.current.displayLabel,
+                            AppVersion.current.displayLabel + "\n" + stringResource(R.string.settings_shen_brand),
                             style = OpenCodeTextStyles.footnote.copy(fontFeatureSettings = "tnum"),
                             color = OpenCodeTheme.colors.secondaryText,
                             textAlign = TextAlign.Center,

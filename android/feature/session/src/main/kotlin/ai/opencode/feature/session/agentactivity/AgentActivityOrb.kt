@@ -1,5 +1,10 @@
 package ai.opencode.feature.session.agentactivity
 
+import android.os.Build
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.nativeCanvas
@@ -201,6 +206,10 @@ object AgentActivityOrb {
         val m = margin(sizeDp) * density
         val side = box + 2 * m
         val packed = pack(field, cells, area = side, size = sizeDp, density = density, dark = dark, out = scratch)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            drawOrbFallback(packed, box, m)
+            return
+        }
         val shader = AgentActivityShaders.orbShader
         shader.setFloatUniform("header0", packed.header0)
         shader.setFloatUniform("header1", packed.header1)
@@ -212,6 +221,41 @@ object AgentActivityOrb {
         shader.setFloatUniform("cells", packed.cells)
         translate((size.width - box) / 2 - m, (size.height - box) / 2 - m) {
             drawIntoCanvas { it.nativeCanvas.drawRect(0f, 0f, side, side, AgentActivityShaders.orbPaint) }
+        }
+    }
+
+    /** API 30-32 fallback for the AGSL orb: a radial glow and the same 7x7 activity dots. */
+    private fun DrawScope.drawOrbFallback(packed: Packed, box: Float, margin: Float) {
+        val side = box + 2f * margin
+        val cx = center.x
+        val cy = center.y
+        val glow = Color(packed.glowRGB[0], packed.glowRGB[1], packed.glowRGB[2])
+        val glowRadius = max(1f, side * 0.5f)
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(glow.copy(alpha = 0.30f), glow.copy(alpha = 0f)),
+                center = Offset(cx, cy),
+                radius = glowRadius,
+            ),
+            radius = glowRadius,
+            center = Offset(cx, cy),
+        )
+        val pitch = packed.header0[2]
+        val originX = cx - side / 2f + packed.header0[0]
+        val originY = cy - side / 2f + packed.header0[1]
+        for (row in 0 until 7) for (col in 0 until 7) {
+            val base = (row * 7 + col) * 4
+            val dotSize = packed.cells[base + 3]
+            if (dotSize <= 1e-3f) continue
+            val light = packed.cells[base].coerceIn(0f, 1f)
+            val accentWeight = packed.cells[base + 2]
+            val rgb = if (accentWeight > 0.5f) packed.accent else packed.neutral
+            val color = Color(rgb[0], rgb[1], rgb[2], 0.15f + 0.85f * light)
+            drawCircle(
+                color = color,
+                radius = max(1f, pitch * 0.28f * dotSize.coerceAtMost(1.4f)),
+                center = Offset(originX + (col + 0.5f) * pitch, originY + (row + 0.5f) * pitch),
+            )
         }
     }
 }

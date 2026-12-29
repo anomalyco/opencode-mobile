@@ -1,4 +1,5 @@
 package ai.opencode.feature.composer
+import ai.opencode.core.ui.PlatformBackHandler
 
 import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.sharing.FileDirectory
@@ -225,14 +226,7 @@ private fun AgentMenuRow(
 // The menu's popup doesn't take focus, so back goes to the activity; overlay priority runs it before the keyboard's.
 @Composable
 private fun AgentMenuBackHandler(enabled: Boolean, onBack: () -> Unit) {
-    val activity = LocalContext.current.findActivity() ?: return
-    val currentOnBack by rememberUpdatedState(onBack)
-    DisposableEffect(activity, enabled) {
-        if (!enabled) return@DisposableEffect onDispose { }
-        val callback = OnBackInvokedCallback { currentOnBack() }
-        activity.onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY, callback)
-        onDispose { activity.onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback) }
-    }
+    PlatformBackHandler(enabled = enabled, overlay = true, onBack = onBack)
 }
 
 /**

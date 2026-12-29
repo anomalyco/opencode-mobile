@@ -19,6 +19,7 @@ dependencies {
     api(libs.compose.ui.tooling.preview)
     debugApi(libs.compose.ui.tooling)
     api(libs.androidx.core.ktx)
+    api(libs.androidx.activity.compose)
     api(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.datastore.preferences)

@@ -212,7 +212,12 @@ class SessionNotifications internal constructor(private val tokens: PushTokenPro
 
     fun permissionStatus(): NotificationPermission {
         val context = dependency(AppContext)
-        if (NotificationManagerCompat.from(context).areNotificationsEnabled() &&
+        val notificationsEnabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            // No runtime notification permission before Android 13; only the system switch exists.
+            return if (notificationsEnabled) NotificationPermission.Enabled else NotificationPermission.Disabled
+        }
+        if (notificationsEnabled &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         ) return NotificationPermission.Enabled
         val asked = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).getBoolean(ASKED, false)
@@ -221,6 +226,7 @@ class SessionNotifications internal constructor(private val tokens: PushTokenPro
 
     /** Asks once (Android's dialog, from a see-through activity). */
     suspend fun requestPermission(): NotificationPermission {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return permissionStatus()
         if (permissionStatus() == NotificationPermission.NotDetermined) {
             val request = synchronized(lock) {
                 permissionRequest ?: CompletableDeferred<Boolean>().also { created ->

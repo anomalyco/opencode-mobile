@@ -6,6 +6,7 @@ import ai.opencode.core.dependencies.dependency
 import android.app.LocaleConfig
 import android.app.LocaleManager
 import android.icu.util.ULocale
+import android.os.Build
 import android.os.LocaleList
 import java.text.Normalizer
 import java.util.Locale
@@ -26,6 +27,20 @@ class AppLanguageClient(
 ) {
     companion object Key : DependencyKey<AppLanguageClient> {
         override val liveValue: AppLanguageClient by lazy {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                return@lazy AppLanguageClient(
+                    supported = { FallbackLanguages.list() },
+                    current = { null },
+                    systemLocales = {
+                        val locales = LocaleList.getDefault()
+                        buildList {
+                            for (index in 0 until locales.size()) add(locales[index])
+                            if (isEmpty()) add(Locale.getDefault())
+                        }
+                    },
+                    set = { },
+                )
+            }
             val context = dependency(AppContext)
             val manager = context.getSystemService(LocaleManager::class.java)
             AppLanguageClient(
@@ -114,4 +129,17 @@ object AppLanguages {
 
     private fun folded(text: String): String =
         Normalizer.normalize(text, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase(Locale.ROOT)
+}
+
+
+/** Per-app language APIs exist from Android 13; below that keep the picker browsable. */
+private object FallbackLanguages {
+    private val tags = listOf(
+        "en", "am", "ar", "az", "pa-Arab", "bg", "bn", "bs", "ca", "cs", "da", "de", "dv", "dz", "el",
+        "es", "et", "fa", "fi", "fo", "fr", "hi", "hr", "hu", "hy", "id", "is", "it", "he", "ja", "ka",
+        "km", "ko", "lo", "lt", "lv", "mk", "mn", "ms", "my", "nb", "ne", "nl", "pl", "pt-BR", "ro",
+        "ru", "si", "sk", "sl", "sq", "sr", "sv", "tg", "th", "tk", "tr", "uk", "ur", "uz", "vi",
+        "zh-CN", "zh-TW",
+    )
+    fun list(): List<Locale> = tags.map { Locale.forLanguageTag(it) }
 }

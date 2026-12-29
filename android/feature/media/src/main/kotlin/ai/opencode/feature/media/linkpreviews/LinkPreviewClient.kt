@@ -722,14 +722,15 @@ private object LinkPreviewLabGate {
             released.complete(Unit)
         } else {
             runCatching {
-                dependency(AppContext).applicationContext.registerReceiver(
+                ContextCompat.registerReceiver(
+                    dependency(AppContext).applicationContext,
                     object : BroadcastReceiver() {
                         override fun onReceive(context: Context, intent: Intent) {
                             released.complete(Unit)
                         }
                     },
                     IntentFilter(RELEASE),
-                    Context.RECEIVER_EXPORTED,
+                    ContextCompat.RECEIVER_EXPORTED,
                 )
             }.onFailure { released.complete(Unit) }
         }

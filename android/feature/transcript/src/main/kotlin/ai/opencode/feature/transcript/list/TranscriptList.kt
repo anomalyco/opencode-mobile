@@ -1,4 +1,5 @@
 package ai.opencode.feature.transcript.list
+import ai.opencode.core.ui.PlatformBackHandler
 
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.diagnostics.PerfTimeline
@@ -174,14 +175,7 @@ private class TranscriptListPosition(val state: LazyListState, anchor: Pair<Stri
 @Composable
 private fun ReplySelectionBackHandler(selection: TranscriptReplySelection) {
     if (!selection.isSelected || WindowInsets.isImeVisible) return
-    val activity = LocalContext.current.findActivity() ?: return
-    DisposableEffect(activity, selection) {
-        val callback = OnBackInvokedCallback { selection.clear(byReader = true) }
-        // At the app's own priority, registered as the selection begins: what opens over it later
-        // (the drawer, a menu, an in-window sheet) registers after it and takes Back first.
-        activity.onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
-        onDispose { activity.onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback) }
-    }
+    PlatformBackHandler(enabled = true, overlay = false, onBack = { selection.clear(byReader = true) })
 }
 
 /** Whether the list hides while a row restored after process death loads ([decide]d on the list's first composition). */

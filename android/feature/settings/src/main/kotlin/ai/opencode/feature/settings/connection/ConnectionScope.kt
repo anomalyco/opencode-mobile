@@ -5,6 +5,8 @@ import ai.opencode.core.ui.OpenCodeTheme
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.RuntimeShader
+import android.os.Build
+import androidx.annotation.RequiresApi
 import android.graphics.Shader
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
@@ -41,6 +43,17 @@ import kotlin.math.sqrt
  */
 @Composable
 fun ConnectionScopeView(monitor: ConnectionMonitor, isHidden: Boolean, modifier: Modifier = Modifier) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        ConnectionScopeViewApi33(monitor, isHidden, modifier)
+    } else {
+        // API 30-32: keep the card's layout while the AGSL EKG is unavailable.
+        Canvas(modifier) { }
+    }
+}
+
+@RequiresApi(33)
+@Composable
+private fun ConnectionScopeViewApi33(monitor: ConnectionMonitor, isHidden: Boolean, modifier: Modifier = Modifier) {
     val reduceMotion = rememberReduceMotion()
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val isPaused = isHidden || !lifecycle.isAtLeast(Lifecycle.State.RESUMED)
@@ -131,6 +144,7 @@ internal data class ScopePalette(val main: ScopeColor, val mainCore: ScopeColor,
  * Rasterises the trace on the CPU each frame and draws the lit grid. A plain object owned by the
  * view (per-frame motion lives here, not in a reducer).
  */
+@RequiresApi(33)
 internal class ConnectionScopeRenderer {
     companion object {
         /**

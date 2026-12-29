@@ -1,4 +1,5 @@
 package ai.opencode.feature.session
+import androidx.core.content.ContextCompat
 
 import ai.opencode.core.dependencies.AppContext
 import ai.opencode.core.dependencies.dependency
@@ -59,7 +60,7 @@ internal fun SessionVoiceLabTriggers(store: StoreOf<SessionFeature.State, Sessio
             }
         }
         val filter = IntentFilter().apply { VoiceLabTrigger.entries.forEach { addAction(it.notification) } }
-        val registered = runCatching { context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED) }.isSuccess
+        val registered = runCatching { ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_EXPORTED) }.isSuccess
         onDispose { if (registered) runCatching { context.unregisterReceiver(receiver) } }
     }
 }
