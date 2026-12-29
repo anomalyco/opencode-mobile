@@ -47,6 +47,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">ค้นหาโมเดล</string>
+    <string name="settings_transcription_model">โมเดล</string>
+    <string name="settings_transcription_variant">รูปแบบ</string>
+    <string name="settings_transcription_advanced">ขั้นสูง</string>
+    <string name="settings_transcription_language">ภาษา</string>
+    <string name="settings_transcription_language_placeholder">อัตโนมัติ</string>
+    <string name="settings_transcription_language_footer">ช่วยระบุภาษา (ไม่บังคับ) เช่น en หรือ zh เว้นว่างไว้เพื่อตรวจจับอัตโนมัติ</string>
+    <string name="settings_transcription_prompt">พรอมต์</string>
+    <string name="settings_transcription_prompt_placeholder">ชื่อ คำศัพท์ หรือบริบท</string>
+    <string name="settings_transcription_prompt_footer">ช่วยแนะนำการสะกดและการใช้คำ บริบทเซสชันล่าสุดและฉบับร่างปัจจุบันของคุณจะถูกเพิ่มให้อัตโนมัติ</string>
+    <string name="settings_transcription_no_models">ไม่มีโมเดลที่รองรับ</string>
+    <string name="settings_transcription_no_models_description">เชื่อมต่อโมเดลถอดเสียงหรือโมเดลที่รองรับเสียงบนเซิร์ฟเวอร์นี้</string>
+    <string name="settings_transcription_no_matching_models">ไม่พบโมเดลที่ตรงกัน</string>
+    <string name="settings_transcription_model_missing">เลือกโมเดล</string>
+    <string name="settings_transcription_default_with_model">ค่าเริ่มต้น (%1$s)</string>
+    <string name="settings_transcription_no_server">เชื่อมต่อกับเซิร์ฟเวอร์เพื่อตั้งค่าการพิมพ์ด้วยเสียงระยะไกล</string>
+    <string name="settings_transcription_footer">ส่งเสียงที่บันทึกไปยังเซิร์ฟเวอร์ OpenCode ที่เชื่อมต่ออยู่ แทนระบบรู้จำเสียงพูดบนอุปกรณ์</string>
     <string name="settings_models_show_provider">แสดง %1$s</string>
 
     <!-- Notifications -->
@@ -64,6 +80,7 @@
     <string name="settings_sessions_composer_header">ช่องเขียนข้อความ</string>
     <string name="settings_sessions_return_key_sends">กด Enter เพื่อส่ง</string>
     <string name="settings_sessions_dictation">การพิมพ์ด้วยเสียง</string>
+    <string name="settings_sessions_remote_dictation">การพิมพ์ด้วยเสียงระยะไกล</string>
     <string name="settings_sessions_send_voice_as_audio">ส่งเสียงพูดเป็นไฟล์เสียง</string>
     <string name="settings_sessions_audio_footer">โมเดลที่รองรับจะได้ยินเสียงที่คุณบันทึก หากต้องการแก้ไขข้อความ ให้หยุดบันทึกก่อนส่ง</string>
     <string name="settings_sessions_transcript_header">บันทึกการสนทนา</string>

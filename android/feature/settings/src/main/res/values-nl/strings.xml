@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Zoek modellen</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Variant</string>
+    <string name="settings_transcription_advanced">Geavanceerd</string>
+    <string name="settings_transcription_language">Taal</string>
+    <string name="settings_transcription_language_placeholder">Automatisch</string>
+    <string name="settings_transcription_language_footer">Optionele taalhint, zoals en of zh. Laat leeg om automatisch te detecteren.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Namen, termen of context</string>
+    <string name="settings_transcription_prompt_footer">Helpt bij spelling en formulering. Recente sessiecontext en je huidige concept worden automatisch toegevoegd.</string>
+    <string name="settings_transcription_no_models">Geen compatibele modellen</string>
+    <string name="settings_transcription_no_models_description">Verbind een transcriptiemodel of een model met audio-ondersteuning op deze server.</string>
+    <string name="settings_transcription_no_matching_models">Geen overeenkomende modellen</string>
+    <string name="settings_transcription_model_missing">Kies een model</string>
+    <string name="settings_transcription_default_with_model">Standaard (%1$s)</string>
+    <string name="settings_transcription_no_server">Verbind met een server om dicteren op afstand in te stellen.</string>
+    <string name="settings_transcription_footer">Verzendt opgenomen audio naar de verbonden OpenCode-server in plaats van naar de spraakherkenning op het apparaat.</string>
     <string name="settings_models_show_provider">Toon %1$s</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">Berichtinvoer</string>
     <string name="settings_sessions_return_key_sends">Verzenden met Enter</string>
     <string name="settings_sessions_dictation">Dicteren</string>
+    <string name="settings_sessions_remote_dictation">Dicteren op afstand</string>
     <string name="settings_sessions_send_voice_as_audio">Spraak als audio versturen</string>
     <string name="settings_sessions_audio_footer">Compatibele modellen horen je opname. Stop de opname vóór het versturen om de tekst te bewerken.</string>
     <string name="settings_sessions_transcript_header">Transcriptie</string>

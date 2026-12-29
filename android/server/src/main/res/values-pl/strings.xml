@@ -78,6 +78,10 @@
     <string name="server_error_folder_gone">Folder już nie istnieje</string>
     <string name="server_error_uploads_unsupported">Ten serwer nie obsługuje załączników. Zaktualizuj OpenCode na komputerze.</string>
     <string name="server_error_archiving_unsupported">Ten serwer nie obsługuje archiwizacji. Zaktualizuj OpenCode na swoim komputerze.</string>
+    <string name="server_error_transcription_unsupported">Ten serwer wymaga nowszej wersji OpenCode do zdalnego dyktowania.</string>
+    <string name="server_error_transcription_model_not_found">Wybrany model transkrypcji jest niedostępny. Wybierz inny model w ustawieniach.</string>
+    <string name="server_error_transcription_model_unsupported">Tego modelu nie można używać do zdalnego dyktowania. Wybierz inny model w ustawieniach lub zaktualizuj OpenCode.</string>
+    <string name="server_error_transcription_empty">Nie nagrano mowy.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode nie ma dostępu do urządzeń w sieci lokalnej. W ustawieniach włącz uprawnienie „Urządzenia w pobliżu” dla OpenCode i spróbuj ponownie.</string>

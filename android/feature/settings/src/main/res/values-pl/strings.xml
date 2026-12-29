@@ -50,6 +50,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Szukaj modeli</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Wariant</string>
+    <string name="settings_transcription_advanced">Zaawansowane</string>
+    <string name="settings_transcription_language">Język</string>
+    <string name="settings_transcription_language_placeholder">Automatycznie</string>
+    <string name="settings_transcription_language_footer">Opcjonalna podpowiedź języka, np. en lub zh. Pozostaw puste, aby wykrywać automatycznie.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Nazwy, terminy lub kontekst</string>
+    <string name="settings_transcription_prompt_footer">Pomaga w pisowni i sformułowaniach. Ostatni kontekst sesji i bieżący szkic są dodawane automatycznie.</string>
+    <string name="settings_transcription_no_models">Brak zgodnych modeli</string>
+    <string name="settings_transcription_no_models_description">Połącz model transkrypcji lub model obsługujący dźwięk na tym serwerze.</string>
+    <string name="settings_transcription_no_matching_models">Brak pasujących modeli</string>
+    <string name="settings_transcription_model_missing">Wybierz model</string>
+    <string name="settings_transcription_default_with_model">Domyślny (%1$s)</string>
+    <string name="settings_transcription_no_server">Połącz się z serwerem, aby skonfigurować zdalne dyktowanie.</string>
+    <string name="settings_transcription_footer">Wysyła nagrany dźwięk do połączonego serwera OpenCode zamiast używać rozpoznawania mowy na urządzeniu.</string>
     <string name="settings_models_show_provider">Pokaż %1$s</string>
 
     <!-- Notifications -->
@@ -67,6 +83,7 @@
     <string name="settings_sessions_composer_header">Pole wiadomości</string>
     <string name="settings_sessions_return_key_sends">Enter wysyła wiadomość</string>
     <string name="settings_sessions_dictation">Dyktowanie</string>
+    <string name="settings_sessions_remote_dictation">Zdalne dyktowanie</string>
     <string name="settings_sessions_send_voice_as_audio">Wysyłaj głos jako nagranie</string>
     <string name="settings_sessions_audio_footer">Zgodne modele słyszą Twoje nagranie. Aby edytować tekst, zatrzymaj nagrywanie przed wysłaniem.</string>
     <string name="settings_sessions_transcript_header">Transkrypcja</string>

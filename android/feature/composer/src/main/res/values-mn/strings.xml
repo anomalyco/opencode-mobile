@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">Таны хэлээр дуугаар бичих боломж хараахан алга.</string>
     <string name="composer_dictation_audio_unavailable">Дуугаар бичих аудио сессийг эхлүүлж чадсангүй.</string>
     <string name="composer_dictation_recognizer_failed">Яриаг бичвэр болгож чадсангүй</string>
+    <string name="composer_dictation_timed_out">Яриаг бичвэрт буулгаж чадсангүй. Хүсэлтийн хугацаа дууслаа.</string>
+    <string name="composer_dictation_model_missing">Тохиргооноос бичвэрт буулгах загвар сонгоно уу.</string>
+    <string name="composer_dictation_audio_too_long">Дуу бичлэг хэт урт тул бичвэрт буулгах боломжгүй.</string>
+    <string name="composer_dictation_server_failed">Яриаг бичвэрт буулгаж чадсангүй.</string>
+    <string name="composer_dictation_no_server">Алсаас дуугаар бичихийн тулд OpenCode серверт холбогдоно уу.</string>
+    <string name="composer_dictation_retry_missing">Дуугаар бичихийг дахин оролдож чадсангүй. Дуу бичлэг байхгүй болсон байна.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Байршуулж байна, %1$s</string>

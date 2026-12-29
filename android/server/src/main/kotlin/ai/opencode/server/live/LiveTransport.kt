@@ -229,6 +229,7 @@ internal suspend fun perform(
     longPoll: Boolean = false,
     isConnectionProbe: Boolean = false,
     server: OpenCodeServer,
+    mapStatusError: (OpenCodeClientError, ByteArray) -> OpenCodeClientError = { error, _ -> error },
 ): MeasuredResponse {
     val url = server.endpoint(path, query) ?: throw OpenCodeClientError(localized(R.string.server_error_invalid_url))
     val contact = server.persistenceID
@@ -256,6 +257,7 @@ internal suspend fun perform(
                 performOnce(
                     targetURL, path, method, body, timeout, followsRedirects, longPoll, isConnectionProbe,
                     interruptibleSince = if (interruptible) epoch else null, server = target,
+                    mapStatusError = mapStatusError,
                 )
             } catch (error: OpenCodeClientError) {
                 // The address in use didn't answer: the next attempt races again.
@@ -295,6 +297,7 @@ private suspend fun performOnce(
     isConnectionProbe: Boolean,
     interruptibleSince: ServerLinkEpoch?,
     server: OpenCodeServer,
+    mapStatusError: (OpenCodeClientError, ByteArray) -> OpenCodeClientError = { error, _ -> error },
 ): MeasuredResponse {
     val requestID = UUID.randomUUID().toString().uppercase()
     val correlation = NetworkRetry.correlation.current() ?: NetworkRetry.Correlation()
@@ -340,7 +343,7 @@ private suspend fun performOnce(
             "$method ${loggablePath(path)}: HTTP ${response.code}${if (locationMissing) " (location missing)" else ""} after ${(clock.now() - started).logSummary}"
         }
         val requestFailure = OpenCodeClientError.requestFailureMessage(response.body)
-        throw statusError(response.code, response.headers["Retry-After"], locationMissing, requestFailure)
+        throw mapStatusError(statusError(response.code, response.headers["Retry-After"], locationMissing, requestFailure), response.body)
     }
     ServerContact.shared.heard(server.persistenceID, response.url)
     link.noteAnswer(if (isConnectionProbe) null else server.persistenceID)

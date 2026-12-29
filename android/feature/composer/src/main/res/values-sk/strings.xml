@@ -190,6 +190,12 @@
     <string name="composer_dictation_locale_unsupported">Diktovanie zatiaľ nie je dostupné vo vašom jazyku.</string>
     <string name="composer_dictation_audio_unavailable">Nepodarilo sa spustiť zvukovú reláciu pre diktovanie.</string>
     <string name="composer_dictation_recognizer_failed">Nepodarilo sa prepísať diktovanie</string>
+    <string name="composer_dictation_timed_out">Nepodarilo sa prepísať diktovanie. Vypršal časový limit požiadavky.</string>
+    <string name="composer_dictation_model_missing">V nastaveniach vyberte model na prepis.</string>
+    <string name="composer_dictation_audio_too_long">Nahrávka je príliš dlhá na prepis.</string>
+    <string name="composer_dictation_server_failed">Nepodarilo sa prepísať diktovanie.</string>
+    <string name="composer_dictation_no_server">Pripojte sa k serveru OpenCode, ak chcete používať vzdialené diktovanie.</string>
+    <string name="composer_dictation_retry_missing">Nepodarilo sa zopakovať diktovanie. Nahrávka už nie je dostupná.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Nahráva sa, %1$s</string>

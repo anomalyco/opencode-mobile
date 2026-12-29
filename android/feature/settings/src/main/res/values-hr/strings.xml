@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Traži modele</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Varijanta</string>
+    <string name="settings_transcription_advanced">Napredno</string>
+    <string name="settings_transcription_language">Jezik</string>
+    <string name="settings_transcription_language_placeholder">Automatski</string>
+    <string name="settings_transcription_language_footer">Neobavezna naznaka jezika, poput en ili zh. Ostavite prazno za automatsko prepoznavanje.</string>
+    <string name="settings_transcription_prompt">Upit</string>
+    <string name="settings_transcription_prompt_placeholder">Imena, pojmovi ili kontekst</string>
+    <string name="settings_transcription_prompt_footer">Pomaže kod pravopisa i izražavanja. Nedavni kontekst sesije i vaša trenutna skica dodaju se automatski.</string>
+    <string name="settings_transcription_no_models">Nema kompatibilnih modela</string>
+    <string name="settings_transcription_no_models_description">Povežite model za transkripciju ili model koji podržava zvuk na ovom poslužitelju.</string>
+    <string name="settings_transcription_no_matching_models">Nema odgovarajućih modela</string>
+    <string name="settings_transcription_model_missing">Odaberite model</string>
+    <string name="settings_transcription_default_with_model">Zadano (%1$s)</string>
+    <string name="settings_transcription_no_server">Poveži se s poslužiteljem za postavljanje udaljenog diktiranja.</string>
+    <string name="settings_transcription_footer">Šalje snimljeni zvuk povezanom poslužitelju OpenCode umjesto prepoznavanju govora na uređaju.</string>
     <string name="settings_models_show_provider">Prikaži %1$s</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Unos poruke</string>
     <string name="settings_sessions_return_key_sends">Tipka Enter šalje poruku</string>
     <string name="settings_sessions_dictation">Diktiranje</string>
+    <string name="settings_sessions_remote_dictation">Udaljeno diktiranje</string>
     <string name="settings_sessions_send_voice_as_audio">Pošalji glas kao zvučni zapis</string>
     <string name="settings_sessions_audio_footer">Kompatibilni modeli čuju vašu snimku. Za uređivanje teksta zaustavite snimanje prije slanja.</string>
     <string name="settings_sessions_transcript_header">Transkript</string>

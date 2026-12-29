@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">ތިބާގެ ބަހަށް އަޑުން ލިޔުން އަދި ލިބެން ނެތް.</string>
     <string name="composer_dictation_audio_unavailable">އަޑުން ލިޔުމަށް އޯޑިއޯ ސެޝަނެއް ނުފެށުނު.</string>
     <string name="composer_dictation_recognizer_failed">އަޑު ލިޔުމަށް ބަދަލު ނުކުރެވުނު</string>
+    <string name="composer_dictation_timed_out">އަޑުން ލިޔުން ޓްރާންސްކްރައިބް ނުކުރެވުނު. ރިކުއެސްޓްގެ ވަގުތު ހަމަވެއްޖެ.</string>
+    <string name="composer_dictation_model_missing">ސެޓިންގްސް އިން ޓްރާންސްކްރިޕްޝަން މޮޑެލެއް ހޮވާ.</string>
+    <string name="composer_dictation_audio_too_long">ޓްރާންސްކްރައިބް ކުރަން ރެކޯޑިންގް މާ ދިގު.</string>
+    <string name="composer_dictation_server_failed">އަޑުން ލިޔުން ޓްރާންސްކްރައިބް ނުކުރެވުނު.</string>
+    <string name="composer_dictation_no_server">ރިމޯޓް އަޑުން ލިޔުން ބޭނުންކުރުމަށް OpenCode ސަރވަރަކާ ގުޅުވާ.</string>
+    <string name="composer_dictation_retry_missing">އަޑުން ލިޔުން އަލުން ނުކުރެވުނު. ރެކޯޑިންގް މިހާރު ލިބެން ނެތް.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">އަޕްލޯޑްކުރަމުން، %1$s</string>

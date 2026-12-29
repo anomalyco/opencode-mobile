@@ -187,6 +187,12 @@
     <string name="composer_dictation_locale_unsupported">Diktēšana tavā valodā vēl nav pieejama.</string>
     <string name="composer_dictation_audio_unavailable">Neizdevās sākt audio sesiju diktēšanai.</string>
     <string name="composer_dictation_recognizer_failed">Neizdevās pārvērst diktēto tekstā</string>
+    <string name="composer_dictation_timed_out">Neizdevās transkribēt diktēto. Beidzās pieprasījuma gaidīšanas laiks.</string>
+    <string name="composer_dictation_model_missing">Izvēlies transkribēšanas modeli iestatījumos.</string>
+    <string name="composer_dictation_audio_too_long">Ieraksts ir pārāk garš, lai to transkribētu.</string>
+    <string name="composer_dictation_server_failed">Neizdevās transkribēt diktēto.</string>
+    <string name="composer_dictation_no_server">Pievienojies OpenCode serverim, lai izmantotu attālināto diktēšanu.</string>
+    <string name="composer_dictation_retry_missing">Neizdevās atkārtot diktēšanu. Ieraksts vairs nav pieejams.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Augšupielādē, %1$s</string>

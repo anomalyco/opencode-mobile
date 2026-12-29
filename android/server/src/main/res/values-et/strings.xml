@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">Kausta pole enam</string>
     <string name="server_error_uploads_unsupported">See server ei toeta failimanuseid. Uuenda arvutis OpenCode\'i.</string>
     <string name="server_error_archiving_unsupported">See server ei toeta arhiveerimist. Uuenda OpenCode\'i oma arvutis.</string>
+    <string name="server_error_transcription_unsupported">See server vajab kaugdikteerimiseks uuemat OpenCode\'i.</string>
+    <string name="server_error_transcription_model_not_found">Valitud transkriptsioonimudel pole saadaval. Vali seadetes teine mudel.</string>
+    <string name="server_error_transcription_model_unsupported">Seda mudelit ei saa kaugdikteerimiseks kasutada. Vali seadetes teine mudel või uuenda OpenCode\'i.</string>
+    <string name="server_error_transcription_empty">Kõnet ei salvestatud.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode\'il pole luba kohaliku võrgu seadmetega ühendust luua. Luba seadetes OpenCode\'ile juurdepääs läheduses olevatele seadmetele ja proovi uuesti.</string>

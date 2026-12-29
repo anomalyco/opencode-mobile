@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Search Models</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Variant</string>
+    <string name="settings_transcription_advanced">Advanced</string>
+    <string name="settings_transcription_language">Language</string>
+    <string name="settings_transcription_language_placeholder">Auto</string>
+    <string name="settings_transcription_language_footer">Optional language hint, such as en or zh. Leave blank to detect automatically.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Names, terms, or context</string>
+    <string name="settings_transcription_prompt_footer">Guides spelling and phrasing. Recent session context and your current draft are added automatically.</string>
+    <string name="settings_transcription_no_models">No Compatible Models</string>
+    <string name="settings_transcription_no_models_description">Connect a transcription model or an audio-capable model on this server.</string>
+    <string name="settings_transcription_no_matching_models">No Matching Models</string>
+    <string name="settings_transcription_model_missing">Choose a model</string>
+    <string name="settings_transcription_default_with_model">Default (%1$s)</string>
+    <string name="settings_transcription_no_server">Connect to a server to configure remote dictation.</string>
+    <string name="settings_transcription_footer">Sends recorded audio to the connected OpenCode server instead of the on-device speech recognizer.</string>
     <string name="settings_models_show_provider">Show %1$s</string>
 
 
@@ -67,6 +83,7 @@
     <string name="settings_sessions_composer_header">Composer</string>
     <string name="settings_sessions_return_key_sends">Return Key Sends</string>
     <string name="settings_sessions_dictation">Dictation</string>
+    <string name="settings_sessions_remote_dictation">Remote Dictation</string>
     <string name="settings_sessions_send_voice_as_audio">Send Voice as Audio</string>
     <string name="settings_sessions_audio_footer">Compatible models hear your recording. Stop before sending to edit the text instead.</string>
     <string name="settings_sessions_transcript_header">Transcript</string>

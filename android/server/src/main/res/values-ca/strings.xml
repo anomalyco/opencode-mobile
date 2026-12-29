@@ -72,6 +72,10 @@
     <string name="server_error_folder_gone">La carpeta ja no existeix</string>
     <string name="server_error_uploads_unsupported">Aquest servidor no admet fitxers adjunts. Actualitza OpenCode a l\'ordinador.</string>
     <string name="server_error_archiving_unsupported">Aquest servidor no permet arxivar. Actualitza OpenCode al teu ordinador.</string>
+    <string name="server_error_transcription_unsupported">Aquest servidor necessita una versió més nova d\'OpenCode per al dictat remot.</string>
+    <string name="server_error_transcription_model_not_found">El model de transcripció seleccionat no està disponible. Tria un altre model a la configuració.</string>
+    <string name="server_error_transcription_model_unsupported">Aquest model no es pot fer servir per al dictat remot. Tria un altre model a la configuració o actualitza OpenCode.</string>
+    <string name="server_error_transcription_empty">No s\'ha gravat cap veu.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode no té permís per accedir als dispositius de la xarxa local. Activa Dispositius propers per a OpenCode a Configuració i torna-ho a provar.</string>

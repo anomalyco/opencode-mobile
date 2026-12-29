@@ -47,6 +47,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Cari model</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Varian</string>
+    <string name="settings_transcription_advanced">Canggih</string>
+    <string name="settings_transcription_language">Bahasa</string>
+    <string name="settings_transcription_language_placeholder">Otomatis</string>
+    <string name="settings_transcription_language_footer">Petunjuk bahasa opsional, seperti en atau zh. Kosongkan untuk deteksi otomatis.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Nama, istilah, atau konteks</string>
+    <string name="settings_transcription_prompt_footer">Membantu ejaan dan susunan kata. Konteks sesi terbaru dan draf Anda saat ini ditambahkan secara otomatis.</string>
+    <string name="settings_transcription_no_models">Tidak ada model yang kompatibel</string>
+    <string name="settings_transcription_no_models_description">Hubungkan model transkripsi atau model yang mendukung audio di server ini.</string>
+    <string name="settings_transcription_no_matching_models">Tidak ada model yang cocok</string>
+    <string name="settings_transcription_model_missing">Pilih model</string>
+    <string name="settings_transcription_default_with_model">Bawaan (%1$s)</string>
+    <string name="settings_transcription_no_server">Hubungkan ke server untuk mengonfigurasi dikte jarak jauh.</string>
+    <string name="settings_transcription_footer">Mengirim rekaman audio ke server OpenCode yang terhubung, bukan ke pengenal ucapan di perangkat.</string>
     <string name="settings_models_show_provider">Tampilkan %1$s</string>
 
     <!-- Notifications -->
@@ -64,6 +80,7 @@
     <string name="settings_sessions_composer_header">Kolom pesan</string>
     <string name="settings_sessions_return_key_sends">Tombol Enter untuk mengirim</string>
     <string name="settings_sessions_dictation">Dikte</string>
+    <string name="settings_sessions_remote_dictation">Dikte jarak jauh</string>
     <string name="settings_sessions_send_voice_as_audio">Kirim Suara sebagai Audio</string>
     <string name="settings_sessions_audio_footer">Model yang kompatibel mendengar rekaman Anda. Untuk mengedit teks, hentikan rekaman sebelum mengirim.</string>
     <string name="settings_sessions_transcript_header">Transkrip</string>

@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">Η υπαγόρευση δεν είναι ακόμη διαθέσιμη στη γλώσσα σας.</string>
     <string name="composer_dictation_audio_unavailable">Η υπαγόρευση δεν μπόρεσε να ξεκινήσει συνεδρία ήχου.</string>
     <string name="composer_dictation_recognizer_failed">Αδυναμία μεταγραφής υπαγόρευσης</string>
+    <string name="composer_dictation_timed_out">Αδυναμία μεταγραφής υπαγόρευσης. Έληξε το χρονικό όριο του αιτήματος.</string>
+    <string name="composer_dictation_model_missing">Επιλέξτε μοντέλο μεταγραφής στις Ρυθμίσεις.</string>
+    <string name="composer_dictation_audio_too_long">Η ηχογράφηση είναι πολύ μεγάλη για μεταγραφή.</string>
+    <string name="composer_dictation_server_failed">Αδυναμία μεταγραφής υπαγόρευσης.</string>
+    <string name="composer_dictation_no_server">Συνδεθείτε σε έναν διακομιστή OpenCode για να χρησιμοποιήσετε την απομακρυσμένη υπαγόρευση.</string>
+    <string name="composer_dictation_retry_missing">Αδυναμία επανάληψης υπαγόρευσης. Η ηχογράφηση δεν είναι πλέον διαθέσιμη.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Μεταφόρτωση, %1$s</string>

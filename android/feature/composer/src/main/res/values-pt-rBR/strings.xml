@@ -187,6 +187,12 @@
     <string name="composer_dictation_locale_unsupported">O ditado ainda não está disponível no seu idioma.</string>
     <string name="composer_dictation_audio_unavailable">O ditado não conseguiu iniciar uma sessão de áudio.</string>
     <string name="composer_dictation_recognizer_failed">Não foi possível transcrever o ditado</string>
+    <string name="composer_dictation_timed_out">Não foi possível transcrever o ditado. O tempo limite da solicitação foi excedido.</string>
+    <string name="composer_dictation_model_missing">Escolha um modelo de transcrição em Configurações.</string>
+    <string name="composer_dictation_audio_too_long">A gravação é muito longa para transcrever.</string>
+    <string name="composer_dictation_server_failed">Não foi possível transcrever o ditado.</string>
+    <string name="composer_dictation_no_server">Conecte-se a um servidor do OpenCode para usar o ditado remoto.</string>
+    <string name="composer_dictation_retry_missing">Não foi possível tentar o ditado novamente. A gravação não está mais disponível.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Enviando, %1$s</string>

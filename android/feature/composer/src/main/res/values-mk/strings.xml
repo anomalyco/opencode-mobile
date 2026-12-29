@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">Диктирањето сè уште не е достапно на твојот јазик.</string>
     <string name="composer_dictation_audio_unavailable">Диктирањето не можеше да започне аудио сесија.</string>
     <string name="composer_dictation_recognizer_failed">Не успеа претворањето на диктатот во текст</string>
+    <string name="composer_dictation_timed_out">Не успеа транскрипцијата на диктирањето. Истече времето за барањето.</string>
+    <string name="composer_dictation_model_missing">Изберете модел за транскрипција во Поставки.</string>
+    <string name="composer_dictation_audio_too_long">Снимката е предолга за транскрипција.</string>
+    <string name="composer_dictation_server_failed">Не успеа транскрипцијата на диктирањето.</string>
+    <string name="composer_dictation_no_server">Поврзи се со OpenCode сервер за да користиш далечинско диктирање.</string>
+    <string name="composer_dictation_retry_missing">Не успеа повторниот обид за диктирање. Снимката веќе не е достапна.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Се поставува, %1$s</string>

@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">މި ފޯލްޑަރ މިހާރު ނެތް</string>
     <string name="server_error_uploads_unsupported">މި ސަރވަރއިން ފައިލް އެޓޭޗްކުރުމަށް ސަޕޯޓެއް ނުކުރޭ. ކޮމްޕިއުޓަރުގައިވާ OpenCode އަޕްޑޭޓްކުރައްވާ.</string>
     <string name="server_error_archiving_unsupported">މި ސަރވަރއިން އާކައިވްކުރުމަށް ސަޕޯޓެއް ނުކުރޭ. ކޮމްޕިއުޓަރުގައިވާ OpenCode އަޕްޑޭޓްކުރައްވާ.</string>
+    <string name="server_error_transcription_unsupported">ރިމޯޓްކޮށް އަޑުން ލިޔުމަށް މި ސަރވަރަށް OpenCode ގެ އައު ވާޝަނެއް ބޭނުންވޭ.</string>
+    <string name="server_error_transcription_model_not_found">ހޮވާފައިވާ ޓްރާންސްކްރިޕްޝަން މޮޑެލް ލިބެން ނެތް. ސެޓިންގްސްއިން އެހެން މޮޑެލެއް ހޮވާ.</string>
+    <string name="server_error_transcription_model_unsupported">މި މޮޑެލް ރިމޯޓް އަޑުން ލިޔުމަށް ބޭނުމެއް ނުކުރެވޭނެ. ސެޓިންގްސްއިން އެހެން މޮޑެލެއް ހޮވާ، ނުވަތަ OpenCode އަޕްޑޭޓް ކުރާ.</string>
+    <string name="server_error_transcription_empty">އެއްވެސް ވާހަކައެއް ރެކޯޑް ނުކުރެވުނު.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">ތިބާގެ ލޯކަލް ނެޓްވޯކުގައިވާ ޑިވައިސްތަކާ ގުޅުމުގެ ހުއްދަ OpenCode އަކަށް ނެތް. ސެޓިންގްސްއިން OpenCode އަށް ކައިރީގައިވާ ޑިވައިސްތައް އޮންކުރުމަށްފަހު، އަލުން ޖައްސަވާ.</string>

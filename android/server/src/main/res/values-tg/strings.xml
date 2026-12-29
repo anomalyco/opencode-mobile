@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">Папка дигар вуҷуд надорад</string>
     <string name="server_error_uploads_unsupported">Ин сервер замимаи файлҳоро дастгирӣ намекунад. OpenCode-ро дар компютератон навсозӣ кунед.</string>
     <string name="server_error_archiving_unsupported">Ин сервер архивкуниро дастгирӣ намекунад. OpenCode-ро дар компютери худ навсозӣ кунед.</string>
+    <string name="server_error_transcription_unsupported">Барои диктаи дурдаст дар ин сервер OpenCode-и навтар лозим аст.</string>
+    <string name="server_error_transcription_model_not_found">Модели интихобшудаи транскрипсия дастрас нест. Дар Танзимот модели дигар интихоб кунед.</string>
+    <string name="server_error_transcription_model_unsupported">Ин моделро барои диктаи фосилавӣ истифода бурдан мумкин нест. Дар Танзимот модели дигар интихоб кунед ё OpenCode-ро навсозӣ кунед.</string>
+    <string name="server_error_transcription_empty">Ягон нутқ сабт нашуд.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode барои дастрасӣ ба дастгоҳҳои шабакаи маҳаллии шумо иҷозат надорад. Дар танзимотҳо «Дастгоҳҳои наздик»-ро барои OpenCode фаъол кунед ва аз нав кӯшиш кунед.</string>

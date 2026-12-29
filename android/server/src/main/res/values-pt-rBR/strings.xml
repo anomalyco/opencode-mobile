@@ -72,6 +72,10 @@
     <string name="server_error_folder_gone">A pasta não existe mais</string>
     <string name="server_error_uploads_unsupported">Este servidor não aceita anexos de arquivos. Atualize o OpenCode no computador.</string>
     <string name="server_error_archiving_unsupported">Este servidor não permite arquivar sessões. Atualize o OpenCode no seu computador.</string>
+    <string name="server_error_transcription_unsupported">Este servidor precisa de uma versão mais recente do OpenCode para ditado remoto.</string>
+    <string name="server_error_transcription_model_not_found">O modelo de transcrição selecionado não está disponível. Escolha outro modelo em Configurações.</string>
+    <string name="server_error_transcription_model_unsupported">Este modelo não pode ser usado para ditado remoto. Escolha outro modelo em Configurações ou atualize o OpenCode.</string>
+    <string name="server_error_transcription_empty">Nenhuma fala foi gravada.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">O OpenCode não tem permissão para acessar dispositivos na sua rede local. Ative Dispositivos próximos para o OpenCode nas Configurações e tente novamente.</string>

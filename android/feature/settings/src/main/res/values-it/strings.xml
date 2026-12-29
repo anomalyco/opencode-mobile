@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Cerca modelli</string>
+    <string name="settings_transcription_model">Modello</string>
+    <string name="settings_transcription_variant">Variante</string>
+    <string name="settings_transcription_advanced">Avanzate</string>
+    <string name="settings_transcription_language">Lingua</string>
+    <string name="settings_transcription_language_placeholder">Automatico</string>
+    <string name="settings_transcription_language_footer">Suggerimento facoltativo per la lingua, come en o zh. Lascia vuoto per il rilevamento automatico.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Nomi, termini o contesto</string>
+    <string name="settings_transcription_prompt_footer">Guida l\'ortografia e la formulazione. Il contesto recente della sessione e la bozza attuale vengono aggiunti automaticamente.</string>
+    <string name="settings_transcription_no_models">Nessun modello compatibile</string>
+    <string name="settings_transcription_no_models_description">Connetti un modello di trascrizione o un modello che supporta l\'audio su questo server.</string>
+    <string name="settings_transcription_no_matching_models">Nessun modello corrispondente</string>
+    <string name="settings_transcription_model_missing">Scegli un modello</string>
+    <string name="settings_transcription_default_with_model">Predefinito (%1$s)</string>
+    <string name="settings_transcription_no_server">Connettiti a un server per configurare la dettatura remota.</string>
+    <string name="settings_transcription_footer">Invia l\'audio registrato al server OpenCode connesso anziché al riconoscimento vocale del dispositivo.</string>
     <string name="settings_models_show_provider">Mostra %1$s</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Composizione</string>
     <string name="settings_sessions_return_key_sends">Invia con il tasto Invio</string>
     <string name="settings_sessions_dictation">Dettatura</string>
+    <string name="settings_sessions_remote_dictation">Dettatura remota</string>
     <string name="settings_sessions_send_voice_as_audio">Invia la voce come audio</string>
     <string name="settings_sessions_audio_footer">I modelli compatibili ascoltano la registrazione. Per modificare il testo, interrompi la registrazione prima dell’invio.</string>
     <string name="settings_sessions_transcript_header">Trascrizione</string>

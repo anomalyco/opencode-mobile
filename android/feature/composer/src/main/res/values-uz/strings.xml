@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">Tilingiz uchun ovozli kiritish hali mavjud emas.</string>
     <string name="composer_dictation_audio_unavailable">Ovozli kiritish audio sessiyani boshlay olmadi.</string>
     <string name="composer_dictation_recognizer_failed">Ovozni matnga aylantirib bo‘lmadi</string>
+    <string name="composer_dictation_timed_out">Ovozli kiritishni matnga aylantirib bo‘lmadi. So‘rov vaqti tugadi.</string>
+    <string name="composer_dictation_model_missing">Sozlamalarda transkripsiya modelini tanlang.</string>
+    <string name="composer_dictation_audio_too_long">Ovozli yozuv matnga aylantirish uchun juda uzun.</string>
+    <string name="composer_dictation_server_failed">Ovozli kiritishni matnga aylantirib bo‘lmadi.</string>
+    <string name="composer_dictation_no_server">Masofaviy ovozli kiritishdan foydalanish uchun OpenCode serveriga ulaning.</string>
+    <string name="composer_dictation_retry_missing">Ovozli kiritishni qayta bajarib bo‘lmadi. Ovozli yozuv endi mavjud emas.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Yuklanmoqda, %1$s</string>

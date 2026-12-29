@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">تایپ صوتی هنوز برای زبان شما در دسترس نیست.</string>
     <string name="composer_dictation_audio_unavailable">تایپ صوتی نتوانست جلسه صوتی را شروع کند.</string>
     <string name="composer_dictation_recognizer_failed">تبدیل تایپ صوتی به متن ممکن نشد</string>
+    <string name="composer_dictation_timed_out">رونویسی تایپ صوتی ممکن نشد. مهلت درخواست تمام شد.</string>
+    <string name="composer_dictation_model_missing">یک مدل رونویسی در تنظیمات انتخاب کنید.</string>
+    <string name="composer_dictation_audio_too_long">صدای ضبط‌شده برای رونویسی بیش از حد طولانی است.</string>
+    <string name="composer_dictation_server_failed">رونویسی تایپ صوتی ممکن نشد.</string>
+    <string name="composer_dictation_no_server">برای استفاده از تایپ صوتی از راه دور، به یک سرور OpenCode متصل شوید.</string>
+    <string name="composer_dictation_retry_missing">تلاش دوباره برای تایپ صوتی ممکن نشد. صدای ضبط‌شده دیگر در دسترس نیست.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">در حال بارگذاری، %1$s</string>

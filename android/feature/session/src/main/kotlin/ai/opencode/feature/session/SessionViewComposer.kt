@@ -98,11 +98,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -438,6 +440,8 @@ internal data class ComposerSnapshot(
     val isFinishingDictation: Boolean,
     val isPreparingDictation: Boolean,
     val dictationError: String?,
+    val hasDictationRetry: Boolean = false,
+    val isRetryingDictation: Boolean = false,
     val isAnsweringRequest: Boolean,
     val requestBar: RequestBar?,
     /** The docked request's last send didn't reach the server: Send reads Retry. */
@@ -498,6 +502,8 @@ internal data class ComposerSnapshot(
                 isFinishingDictation = state.isFinishingDictation,
                 isPreparingDictation = state.isPreparingDictation,
                 dictationError = state.dictationError,
+                hasDictationRetry = state.dictation.retry != null,
+                isRetryingDictation = state.dictation.isRetrying,
                 isAnsweringRequest = state.isAnsweringRequest,
                 requestBar = state.requestBar,
                 requestRetries = state.requestDock.dockReplyFailed,
@@ -1957,6 +1963,8 @@ private fun SessionComposerEnv.Composer() {
                     text = error,
                     onDismiss = { store.send(Action.Dictation(DictationFeature.Action.ErrorDismissed)) },
                     modifier = Modifier.composerFolds(),
+                    onRetry = if (s.hasDictationRetry) ({ store.send(Action.Dictation(DictationFeature.Action.RetryTapped)) }) else null,
+                    isRetrying = s.isRetryingDictation,
                 )
             }
             val row = host.pendingAttachmentsRow
@@ -2072,7 +2080,13 @@ private fun SessionComposerEnv.Composer() {
 
 /** What went wrong with the last send or dictation, over the draft it left. */
 @Composable
-private fun ComposerErrorBanner(text: String, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+private fun ComposerErrorBanner(
+    text: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    onRetry: (() -> Unit)? = null,
+    isRetrying: Boolean = false,
+) {
     val dismiss = stringResource(CoreR.string.common_dismiss)
     val divider = OpenCodeTheme.colors.rowDivider
     // The close target is 48 dp; the row is that much shorter, so the target reaches into the card's insets.
@@ -2119,6 +2133,25 @@ private fun ComposerErrorBanner(text: String, onDismiss: () -> Unit, modifier: M
                 .padding(vertical = reach + 9.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         )
+        if (onRetry != null) {
+            val retryLabel = stringResource(CoreR.string.common_retry)
+            Box(
+                Modifier
+                    .align(Alignment.CenterVertically)
+                    .heightIn(min = 48.dp)
+                    .widthIn(min = 48.dp)
+                    .clickable(enabled = !isRetrying, onClickLabel = retryLabel, role = Role.Button, onClick = onRetry)
+                    .padding(horizontal = 8.dp)
+                    .semantics { contentDescription = retryLabel },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (isRetrying) {
+                    CircularProgressIndicator(Modifier.size(16.dp), color = OpenCodeTheme.colors.secondaryText, strokeWidth = 2.dp)
+                } else {
+                    Text(retryLabel, style = OpenCodeTextStyles.footnote, color = OpenCodeTheme.colors.text, maxLines = 1)
+                }
+            }
+        }
         Box(
             Modifier
                 .align(Alignment.CenterVertically)

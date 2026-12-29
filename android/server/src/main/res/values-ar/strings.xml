@@ -90,6 +90,10 @@
     <string name="server_error_folder_gone">لم يعد المجلد موجودًا</string>
     <string name="server_error_uploads_unsupported">لا يدعم هذا الخادم مرفقات الملفات. حدّث OpenCode على الكمبيوتر.</string>
     <string name="server_error_archiving_unsupported">لا يدعم هذا الخادم الأرشفة. حدّث OpenCode على الكمبيوتر.</string>
+    <string name="server_error_transcription_unsupported">يحتاج هذا الخادم إلى إصدار أحدث من OpenCode للإملاء عن بُعد.</string>
+    <string name="server_error_transcription_model_not_found">نموذج التفريغ الصوتي المحدد غير متاح. اختر نموذجًا آخر في الإعدادات.</string>
+    <string name="server_error_transcription_model_unsupported">لا يمكن استخدام هذا النموذج للإملاء عن بُعد. اختر نموذجًا آخر في الإعدادات، أو حدّث OpenCode.</string>
+    <string name="server_error_transcription_empty">لم يتم تسجيل أي كلام.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">لا يُسمح لتطبيق OpenCode بالوصول إلى الأجهزة على شبكتك المحلية. فعّل «الأجهزة القريبة» لتطبيق OpenCode في الإعدادات، ثم حاول مرة أخرى.</string>

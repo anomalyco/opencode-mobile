@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">የፍለጋ ሞዴሎች</string>
+    <string name="settings_transcription_model">ሞዴል</string>
+    <string name="settings_transcription_variant">ልዩነት</string>
+    <string name="settings_transcription_advanced">የላቀ</string>
+    <string name="settings_transcription_language">ቋንቋ</string>
+    <string name="settings_transcription_language_placeholder">ራስ-ሰር</string>
+    <string name="settings_transcription_language_footer">እንደ en ወይም zh ያለ አማራጭ የቋንቋ ፍንጭ። በራስ-ሰር እንዲለይ ባዶ ይተዉት።</string>
+    <string name="settings_transcription_prompt">ፕሮምፕት</string>
+    <string name="settings_transcription_prompt_placeholder">ስሞች፣ ቃላት ወይም አውድ</string>
+    <string name="settings_transcription_prompt_footer">አጻጻፍን እና አገላለጽን ይመራል። የቅርብ ጊዜ የክፍለ ጊዜ አውድ እና የአሁኑ ረቂቅዎ በራስ-ሰር ይታከላሉ።</string>
+    <string name="settings_transcription_no_models">ተኳሃኝ ሞዴሎች የሉም</string>
+    <string name="settings_transcription_no_models_description">በዚህ አገልጋይ ላይ የድምጽ ግልባጭ ሞዴል ወይም ድምጽ የሚደግፍ ሞዴል ያገናኙ።</string>
+    <string name="settings_transcription_no_matching_models">የሚዛመዱ ሞዴሎች የሉም</string>
+    <string name="settings_transcription_model_missing">ሞዴል ምረጥ</string>
+    <string name="settings_transcription_default_with_model">ነባሪ (%1$s)</string>
+    <string name="settings_transcription_no_server">በርቀት በድምፅ መጻፍን ለማዋቀር ከአገልጋይ ጋር ይገናኙ።</string>
+    <string name="settings_transcription_footer">የተቀዳውን ድምጽ በመሣሪያው ላይ ካለው የንግግር ማወቂያ ይልቅ ወደ ተገናኘው OpenCode አገልጋይ ይልካል።</string>
     <string name="settings_models_show_provider">%1$s አሳይ</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">የመልዕክት መጻፊያ</string>
     <string name="settings_sessions_return_key_sends">የመመለሻ ቁልፍ ይልካል</string>
     <string name="settings_sessions_dictation">በድምፅ መጻፍ</string>
+    <string name="settings_sessions_remote_dictation">በርቀት በድምፅ መጻፍ</string>
     <string name="settings_sessions_send_voice_as_audio">ድምፅን እንደ ድምፅ ፋይል ላክ</string>
     <string name="settings_sessions_audio_footer">የሚደግፉ ሞዴሎች ቅጂዎን ይሰማሉ። በምትኩ ጽሑፉን ለማርትዕ ከመላክዎ በፊት ቀረጻውን ያቁሙ።</string>
     <string name="settings_sessions_transcript_header">የውይይት ጽሑፍ</string>

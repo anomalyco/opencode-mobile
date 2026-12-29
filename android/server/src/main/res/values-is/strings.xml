@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">Mappan er ekki lengur til</string>
     <string name="server_error_uploads_unsupported">Þessi netþjónn styður ekki skráaviðhengi. Uppfærðu OpenCode á tölvunni þinni.</string>
     <string name="server_error_archiving_unsupported">Þessi netþjónn styður ekki vistun í skjalasafn. Uppfærðu OpenCode á tölvunni þinni.</string>
+    <string name="server_error_transcription_unsupported">Þessi netþjónn þarf nýrri útgáfu af OpenCode fyrir fjartengdan raddinnslátt.</string>
+    <string name="server_error_transcription_model_not_found">Valið umritunarlíkan er ekki tiltækt. Veldu annað líkan í stillingum.</string>
+    <string name="server_error_transcription_model_unsupported">Ekki er hægt að nota þetta líkan fyrir fjartengdan raddinnslátt. Veldu annað líkan í stillingum eða uppfærðu OpenCode.</string>
+    <string name="server_error_transcription_empty">Ekkert tal var tekið upp.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode hefur ekki leyfi til að tengjast tækjum á staðarnetinu þínu. Kveiktu á „Nálæg tæki“ fyrir OpenCode í stillingum og reyndu svo aftur.</string>

@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">Qovluq artıq mövcud deyil</string>
     <string name="server_error_uploads_unsupported">Bu server fayl əlavələrini dəstəkləmir. Kompüterinizdə OpenCode-u yeniləyin.</string>
     <string name="server_error_archiving_unsupported">Bu server arxivləməni dəstəkləmir. Kompüterinizdə OpenCode-u yeniləyin.</string>
+    <string name="server_error_transcription_unsupported">Bu serverə uzaqdan diktə üçün daha yeni OpenCode lazımdır.</string>
+    <string name="server_error_transcription_model_not_found">Seçilmiş transkripsiya modeli mövcud deyil. Tənzimləmələrdən başqa model seçin.</string>
+    <string name="server_error_transcription_model_unsupported">Bu model uzaqdan diktə üçün istifadə edilə bilməz. Tənzimləmələrdən başqa model seçin və ya OpenCode-u yeniləyin.</string>
+    <string name="server_error_transcription_empty">Nitq qeydə alınmadı.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode-un yerli şəbəkənizdəki cihazlara qoşulmasına icazə verilməyib. Tənzimləmələrdə OpenCode üçün Yaxınlıqdakı cihazlar icazəsini aktivləşdirin və yenidən cəhd edin.</string>

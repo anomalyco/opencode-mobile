@@ -181,6 +181,12 @@
     <string name="composer_dictation_locale_unsupported">Dikte belum tersedia untuk bahasa Anda.</string>
     <string name="composer_dictation_audio_unavailable">Dikte gagal memulai sesi audio.</string>
     <string name="composer_dictation_recognizer_failed">Gagal mentranskripsikan dikte</string>
+    <string name="composer_dictation_timed_out">Gagal mentranskripsi dikte. Waktu permintaan habis.</string>
+    <string name="composer_dictation_model_missing">Pilih model transkripsi di Pengaturan.</string>
+    <string name="composer_dictation_audio_too_long">Rekaman terlalu panjang untuk ditranskripsi.</string>
+    <string name="composer_dictation_server_failed">Gagal mentranskripsi dikte.</string>
+    <string name="composer_dictation_no_server">Hubungkan ke server OpenCode untuk menggunakan dikte jarak jauh.</string>
+    <string name="composer_dictation_retry_missing">Gagal mengulang dikte. Rekaman tidak lagi tersedia.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Mengunggah, %1$s</string>

@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">მოდელების ძიება</string>
+    <string name="settings_transcription_model">მოდელი</string>
+    <string name="settings_transcription_variant">ვარიანტი</string>
+    <string name="settings_transcription_advanced">გაფართოებული</string>
+    <string name="settings_transcription_language">ენა</string>
+    <string name="settings_transcription_language_placeholder">ავტომატური</string>
+    <string name="settings_transcription_language_footer">ენის არასავალდებულო მინიშნება, მაგალითად en ან zh. ავტომატური ამოცნობისთვის დატოვეთ ცარიელი.</string>
+    <string name="settings_transcription_prompt">მოთხოვნა</string>
+    <string name="settings_transcription_prompt_placeholder">სახელები, ტერმინები ან კონტექსტი</string>
+    <string name="settings_transcription_prompt_footer">ეხმარება მართლწერასა და ფორმულირებაში. ბოლო სესიის კონტექსტი და თქვენი მიმდინარე მონახაზი ავტომატურად ემატება.</string>
+    <string name="settings_transcription_no_models">თავსებადი მოდელები არ არის</string>
+    <string name="settings_transcription_no_models_description">დააკავშირეთ ტრანსკრიფციის ან აუდიოს მხარდაჭერის მქონე მოდელი ამ სერვერზე.</string>
+    <string name="settings_transcription_no_matching_models">შესაბამისი მოდელები არ არის</string>
+    <string name="settings_transcription_model_missing">აირჩიეთ მოდელი</string>
+    <string name="settings_transcription_default_with_model">ნაგულისხმევი (%1$s)</string>
+    <string name="settings_transcription_no_server">დაუკავშირდით სერვერს დისტანციური კარნახის კონფიგურაციისთვის.</string>
+    <string name="settings_transcription_footer">მოწყობილობის მეტყველების ამომცნობის ნაცვლად, ჩაწერილ აუდიოს დაკავშირებულ OpenCode სერვერზე აგზავნის.</string>
     <string name="settings_models_show_provider">%1$s — ჩვენება</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">შეტყობინების რედაქტორი</string>
     <string name="settings_sessions_return_key_sends">Return კლავიშით გაგზავნა</string>
     <string name="settings_sessions_dictation">კარნახი</string>
+    <string name="settings_sessions_remote_dictation">დისტანციური კარნახი</string>
     <string name="settings_sessions_send_voice_as_audio">ხმის აუდიოდ გაგზავნა</string>
     <string name="settings_sessions_audio_footer">თავსებად მოდელებს ესმით თქვენი ჩანაწერი. ტექსტის შესასწორებლად გაგზავნამდე შეაჩერეთ ჩაწერა.</string>
     <string name="settings_sessions_transcript_header">ტრანსკრიპტი</string>

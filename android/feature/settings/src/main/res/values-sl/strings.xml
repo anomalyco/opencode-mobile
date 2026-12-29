@@ -50,6 +50,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Iskanje modelov</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Različica</string>
+    <string name="settings_transcription_advanced">Napredno</string>
+    <string name="settings_transcription_language">Jezik</string>
+    <string name="settings_transcription_language_placeholder">Samodejno</string>
+    <string name="settings_transcription_language_footer">Neobvezen namig za jezik, npr. en ali zh. Pustite prazno za samodejno zaznavanje.</string>
+    <string name="settings_transcription_prompt">Poziv</string>
+    <string name="settings_transcription_prompt_placeholder">Imena, izrazi ali kontekst</string>
+    <string name="settings_transcription_prompt_footer">Pomaga pri črkovanju in izražanju. Nedavni kontekst seje in vaš trenutni osnutek se dodata samodejno.</string>
+    <string name="settings_transcription_no_models">Ni združljivih modelov</string>
+    <string name="settings_transcription_no_models_description">Na tem strežniku povežite model za prepisovanje ali model s podporo za zvok.</string>
+    <string name="settings_transcription_no_matching_models">Ni ustreznih modelov</string>
+    <string name="settings_transcription_model_missing">Izberite model</string>
+    <string name="settings_transcription_default_with_model">Privzeto (%1$s)</string>
+    <string name="settings_transcription_no_server">Poveži se s strežnikom za nastavitev oddaljenega narekovanja.</string>
+    <string name="settings_transcription_footer">Posneti zvok pošlje povezanemu strežniku OpenCode namesto uporabe prepoznave govora v napravi.</string>
     <string name="settings_models_show_provider">Pokaži %1$s</string>
 
     <!-- Notifications -->
@@ -67,6 +83,7 @@
     <string name="settings_sessions_composer_header">Urejevalnik sporočil</string>
     <string name="settings_sessions_return_key_sends">Pošlji s tipko Enter</string>
     <string name="settings_sessions_dictation">Narekovanje</string>
+    <string name="settings_sessions_remote_dictation">Oddaljeno narekovanje</string>
     <string name="settings_sessions_send_voice_as_audio">Pošlji glas kot zvočni posnetek</string>
     <string name="settings_sessions_audio_footer">Združljivi modeli slišijo vaš posnetek. Za urejanje besedila pred pošiljanjem ustavite snemanje.</string>
     <string name="settings_sessions_transcript_header">Prepis</string>

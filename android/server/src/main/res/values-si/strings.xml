@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">ෆෝල්ඩරය තවදුරටත් නැහැ</string>
     <string name="server_error_uploads_unsupported">මෙම සේවාදායකය ගොනු ඇමුණුම් සඳහා සහය නොදක්වයි. ඔබේ පරිගණකයේ OpenCode යාවත්කාලීන කරන්න.</string>
     <string name="server_error_archiving_unsupported">මෙම සේවාදායකය සංරක්ෂණයට සහය නොදක්වයි. ඔබේ පරිගණකයේ OpenCode යාවත්කාලීන කරන්න.</string>
+    <string name="server_error_transcription_unsupported">දුරස්ථව හඬින් ලිවීම සඳහා මෙම සේවාදායකයට වඩා නව OpenCode අනුවාදයක් අවශ්‍යයි.</string>
+    <string name="server_error_transcription_model_not_found">තෝරාගත් හඬ පිටපත් කිරීමේ ආකෘතිය ලබා ගත නොහැක. සැකසීම් වෙතින් වෙනත් ආකෘතියක් තෝරන්න.</string>
+    <string name="server_error_transcription_model_unsupported">මෙම ආකෘතිය දුරස්ථ හඬින් ලිවීම සඳහා භාවිත කළ නොහැක. සැකසීම් වෙතින් වෙනත් ආකෘතියක් තෝරන්න, නැතහොත් OpenCode යාවත්කාලීන කරන්න.</string>
+    <string name="server_error_transcription_empty">කිසිදු හඬක් පටිගත නොවීය.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">ඔබේ දේශීය ජාලයේ උපාංග වෙත සම්බන්ධ වීමට OpenCode හට අවසර නැහැ. සැකසීම් තුළ OpenCode සඳහා අවට උපාංග අවසරය සක්‍රිය කර නැවත උත්සාහ කරන්න.</string>

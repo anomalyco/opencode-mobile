@@ -138,6 +138,7 @@ private fun SettingsPageContent(store: SettingsStore, page: SettingsPage) {
         SettingsPage.AddProvider -> AddProviderSettingsView(store)
         SettingsPage.Models -> ModelVisibilitySettingsView(store)
         is SettingsPage.ModelProvider -> ModelVisibilityProviderView(store, page.providerID)
+        SettingsPage.TranscriptionModel -> TranscriptionModelPickerView(store)
         SettingsPage.Voice -> VoiceSettingsView(store)
         is SettingsPage.VoiceProvider -> VoiceProviderDetailPage(store, page.opensAccount)
         SettingsPage.VoiceAccount -> VoiceProviderAccountPage(store)

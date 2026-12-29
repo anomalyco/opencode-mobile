@@ -181,6 +181,12 @@
     <string name="composer_dictation_locale_unsupported">ยังไม่รองรับการพิมพ์ด้วยเสียงในภาษาของคุณ</string>
     <string name="composer_dictation_audio_unavailable">การพิมพ์ด้วยเสียงเริ่มเซสชันเสียงไม่ได้</string>
     <string name="composer_dictation_recognizer_failed">ถอดเสียงเป็นข้อความไม่ได้</string>
+    <string name="composer_dictation_timed_out">ถอดเสียงพูดไม่ได้ คำขอหมดเวลา</string>
+    <string name="composer_dictation_model_missing">เลือกโมเดลถอดเสียงในการตั้งค่า</string>
+    <string name="composer_dictation_audio_too_long">เสียงที่บันทึกยาวเกินกว่าจะถอดเสียงได้</string>
+    <string name="composer_dictation_server_failed">ถอดเสียงพูดไม่ได้</string>
+    <string name="composer_dictation_no_server">เชื่อมต่อกับเซิร์ฟเวอร์ OpenCode เพื่อใช้การพิมพ์ด้วยเสียงระยะไกล</string>
+    <string name="composer_dictation_retry_missing">ลองพิมพ์ด้วยเสียงอีกครั้งไม่ได้ ไม่มีเสียงที่บันทึกไว้แล้ว</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">กำลังอัปโหลด, %1$s</string>

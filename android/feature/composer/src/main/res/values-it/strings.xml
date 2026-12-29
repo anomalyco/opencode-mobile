@@ -187,6 +187,12 @@
     <string name="composer_dictation_locale_unsupported">La dettatura non è ancora disponibile per la tua lingua.</string>
     <string name="composer_dictation_audio_unavailable">Impossibile avviare una sessione audio per la dettatura.</string>
     <string name="composer_dictation_recognizer_failed">Impossibile trascrivere la dettatura</string>
+    <string name="composer_dictation_timed_out">Impossibile trascrivere la dettatura. Tempo massimo della richiesta scaduto.</string>
+    <string name="composer_dictation_model_missing">Scegli un modello di trascrizione nelle impostazioni.</string>
+    <string name="composer_dictation_audio_too_long">La registrazione è troppo lunga per essere trascritta.</string>
+    <string name="composer_dictation_server_failed">Impossibile trascrivere la dettatura.</string>
+    <string name="composer_dictation_no_server">Connettiti a un server OpenCode per usare la dettatura remota.</string>
+    <string name="composer_dictation_retry_missing">Impossibile riprovare la dettatura. La registrazione non è più disponibile.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Caricamento, %1$s</string>

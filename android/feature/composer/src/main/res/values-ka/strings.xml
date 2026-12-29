@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">თქვენს ენაზე კარნახი ჯერ მიუწვდომელია.</string>
     <string name="composer_dictation_audio_unavailable">კარნახისთვის აუდიოსესია ვერ დაიწყო.</string>
     <string name="composer_dictation_recognizer_failed">ნაკარნახევი ტექსტი ვერ ამოიცნო</string>
+    <string name="composer_dictation_timed_out">კარნახის ტრანსკრიფცია ვერ მოხერხდა. მოთხოვნის დრო ამოიწურა.</string>
+    <string name="composer_dictation_model_missing">აირჩიეთ ტრანსკრიფციის მოდელი პარამეტრებში.</string>
+    <string name="composer_dictation_audio_too_long">ჩანაწერი ტრანსკრიფციისთვის ზედმეტად გრძელია.</string>
+    <string name="composer_dictation_server_failed">კარნახის ტრანსკრიფცია ვერ მოხერხდა.</string>
+    <string name="composer_dictation_no_server">დისტანციური კარნახის გამოსაყენებლად დაუკავშირდით OpenCode სერვერს.</string>
+    <string name="composer_dictation_retry_missing">კარნახის ხელახლა ცდა ვერ მოხერხდა. ჩანაწერი აღარ არის ხელმისაწვდომი.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">იტვირთება, %1$s</string>

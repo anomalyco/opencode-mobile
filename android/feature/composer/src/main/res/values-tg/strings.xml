@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">Дикта ҳанӯз барои забони шумо дастрас нест.</string>
     <string name="composer_dictation_audio_unavailable">Дикта сессияи аудиоиро оғоз карда натавонист.</string>
     <string name="composer_dictation_recognizer_failed">Ба матн табдил додани дикта нашуд</string>
+    <string name="composer_dictation_timed_out">Дикта транскрипсия нашуд. Муҳлати дархост гузашт.</string>
+    <string name="composer_dictation_model_missing">Дар танзимот модели транскрипсияро интихоб кунед.</string>
+    <string name="composer_dictation_audio_too_long">Сабт барои транскрипсия хеле дароз аст.</string>
+    <string name="composer_dictation_server_failed">Дикта транскрипсия нашуд.</string>
+    <string name="composer_dictation_no_server">Барои истифодаи диктаи фосилавӣ ба сервери OpenCode пайваст шавед.</string>
+    <string name="composer_dictation_retry_missing">Диктаро аз нав санҷидан нашуд. Сабт дигар дастрас нест.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Бор карда мешавад, %1$s</string>

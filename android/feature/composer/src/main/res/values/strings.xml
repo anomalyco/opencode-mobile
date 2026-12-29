@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">Dictation isn’t available for your language yet.</string>
     <string name="composer_dictation_audio_unavailable">Dictation couldn’t start an audio session.</string>
     <string name="composer_dictation_recognizer_failed">Couldn’t transcribe dictation</string>
+    <string name="composer_dictation_timed_out">Couldn’t transcribe dictation. The request timed out.</string>
+    <string name="composer_dictation_model_missing">Choose a transcription model in Settings.</string>
+    <string name="composer_dictation_audio_too_long">Recording is too long to transcribe.</string>
+    <string name="composer_dictation_server_failed">Couldn’t transcribe dictation.</string>
+    <string name="composer_dictation_no_server">Connect to an OpenCode server to use remote dictation.</string>
+    <string name="composer_dictation_retry_missing">Couldn’t retry dictation. The recording is no longer available.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Uploading, %1$s</string>

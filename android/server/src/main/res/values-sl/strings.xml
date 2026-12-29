@@ -78,6 +78,10 @@
     <string name="server_error_folder_gone">Mapa ne obstaja več</string>
     <string name="server_error_uploads_unsupported">Ta strežnik ne podpira datotečnih prilog. Posodobi OpenCode v računalniku.</string>
     <string name="server_error_archiving_unsupported">Ta strežnik ne podpira arhiviranja. Posodobite OpenCode na svojem računalniku.</string>
+    <string name="server_error_transcription_unsupported">Ta strežnik za oddaljeno narekovanje potrebuje novejši OpenCode.</string>
+    <string name="server_error_transcription_model_not_found">Izbrani model za prepisovanje ni na voljo. Izberite drug model v nastavitvah.</string>
+    <string name="server_error_transcription_model_unsupported">Tega modela ni mogoče uporabiti za oddaljeno narekovanje. Izberite drug model v nastavitvah ali posodobite OpenCode.</string>
+    <string name="server_error_transcription_empty">Govor ni bil posnet.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode nima dovoljenja za dostop do naprav v lokalnem omrežju. V nastavitvah za OpenCode omogoči Naprave v bližini in poskusi znova.</string>

@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">በቋንቋዎ በድምፅ መጻፍ እስካሁን አይገኝም።</string>
     <string name="composer_dictation_audio_unavailable">በድምፅ ለመጻፍ የድምጽ ክፍለ ጊዜ መጀመር አልተቻለም።</string>
     <string name="composer_dictation_recognizer_failed">ድምፁን ወደ ጽሑፍ መቀየር አልተቻለም</string>
+    <string name="composer_dictation_timed_out">በድምፅ የተነገረውን ወደ ጽሑፍ መገልበጥ አልተቻለም። የጥያቄው ጊዜ አልፏል።</string>
+    <string name="composer_dictation_model_missing">በቅንብሮች ውስጥ የጽሑፍ ግልበጣ ሞዴል ምረጥ።</string>
+    <string name="composer_dictation_audio_too_long">የድምፅ ቅጂው ወደ ጽሑፍ ለመገልበጥ በጣም ረጅም ነው።</string>
+    <string name="composer_dictation_server_failed">በድምፅ የተነገረውን ወደ ጽሑፍ መገልበጥ አልተቻለም።</string>
+    <string name="composer_dictation_no_server">በርቀት በድምፅ መጻፍን ለመጠቀም ከOpenCode አገልጋይ ጋር ይገናኙ።</string>
+    <string name="composer_dictation_retry_missing">በድምፅ መጻፍን እንደገና መሞከር አልተቻለም። የድምፅ ቅጂው ከእንግዲህ አይገኝም።</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">በመስቀል ላይ፣ %1$s</string>

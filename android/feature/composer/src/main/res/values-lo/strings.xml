@@ -181,6 +181,12 @@
     <string name="composer_dictation_locale_unsupported">ຍັງບໍ່ຮອງຮັບການປ້ອນດ້ວຍສຽງໃນພາສາຂອງເຈົ້າ.</string>
     <string name="composer_dictation_audio_unavailable">ການປ້ອນດ້ວຍສຽງເລີ່ມເຊດຊັນສຽງບໍ່ໄດ້.</string>
     <string name="composer_dictation_recognizer_failed">ປ່ຽນສຽງເປັນຂໍ້ຄວາມບໍ່ໄດ້</string>
+    <string name="composer_dictation_timed_out">ຖອດສຽງຈາກການປ້ອນດ້ວຍສຽງບໍ່ໄດ້. ຄຳຂໍໝົດເວລາແລ້ວ.</string>
+    <string name="composer_dictation_model_missing">ເລືອກຕົວແບບຖອດສຽງໃນການຕັ້ງຄ່າ.</string>
+    <string name="composer_dictation_audio_too_long">ສຽງທີ່ບັນທຶກຍາວເກີນໄປທີ່ຈະຖອດສຽງ.</string>
+    <string name="composer_dictation_server_failed">ຖອດສຽງຈາກການປ້ອນດ້ວຍສຽງບໍ່ໄດ້.</string>
+    <string name="composer_dictation_no_server">ເຊື່ອມຕໍ່ກັບເຊີບເວີ OpenCode ເພື່ອໃຊ້ການປ້ອນດ້ວຍສຽງທາງໄກ.</string>
+    <string name="composer_dictation_retry_missing">ລອງປ້ອນດ້ວຍສຽງໃໝ່ບໍ່ໄດ້. ສຽງທີ່ບັນທຶກບໍ່ມີໃຫ້ໃຊ້ແລ້ວ.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">ກຳລັງອັບໂຫຼດ, %1$s</string>

@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Ҷустуҷӯи моделҳо</string>
+    <string name="settings_transcription_model">Модел</string>
+    <string name="settings_transcription_variant">Вариант</string>
+    <string name="settings_transcription_advanced">Пешрафта</string>
+    <string name="settings_transcription_language">Забон</string>
+    <string name="settings_transcription_language_placeholder">Авто</string>
+    <string name="settings_transcription_language_footer">Ишораи ихтиёрии забон, масалан en ё zh. Барои муайянкунии худкор холӣ гузоред.</string>
+    <string name="settings_transcription_prompt">Промпт</string>
+    <string name="settings_transcription_prompt_placeholder">Номҳо, истилоҳот ё контекст</string>
+    <string name="settings_transcription_prompt_footer">Имло ва тарзи баёнро раҳнамоӣ мекунад. Контексти охирини сессия ва пешнависи ҷории шумо ба таври худкор илова мешаванд.</string>
+    <string name="settings_transcription_no_models">Моделҳои созгор нестанд</string>
+    <string name="settings_transcription_no_models_description">Дар ин сервер модели транскрипсия ё модели бо дастгирии аудиоро пайваст кунед.</string>
+    <string name="settings_transcription_no_matching_models">Моделҳои мувофиқ нестанд</string>
+    <string name="settings_transcription_model_missing">Модел интихоб кунед</string>
+    <string name="settings_transcription_default_with_model">Пешфарз (%1$s)</string>
+    <string name="settings_transcription_no_server">Барои танзими диктаи фосилавӣ ба сервер пайваст шавед.</string>
+    <string name="settings_transcription_footer">Аудиои сабтшударо ба ҷойи шинохти нутқи дастгоҳ ба сервери пайвастшудаи OpenCode мефиристад.</string>
     <string name="settings_models_show_provider">%1$s-ро нишон диҳед</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">Майдони паём</string>
     <string name="settings_sessions_return_key_sends">Фиристодан бо тугмаи Return</string>
     <string name="settings_sessions_dictation">Дикта</string>
+    <string name="settings_sessions_remote_dictation">Диктаи фосилавӣ</string>
     <string name="settings_sessions_send_voice_as_audio">Фиристодани овоз ҳамчун аудио</string>
     <string name="settings_sessions_audio_footer">Моделҳои мувофиқ сабти шуморо мешунаванд. Барои таҳрири матн сабтро пеш аз фиристодан қатъ кунед.</string>
     <string name="settings_sessions_transcript_header">Матни суҳбат</string>

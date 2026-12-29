@@ -39,6 +39,7 @@ class LiveDictation(
         val output: Channel<String>,
         val sessionToken: Int,
         val input: DictationInput,
+        val isServer: Boolean,
     ) {
         var capture: DictationCapture? = null
         var recognition: Job? = null
@@ -253,7 +254,7 @@ class LiveDictation(
         if (!mayClaimSession(press)) throw CancellationException("Dictation press yielded")
 
         val output = Channel<String>(Channel.UNLIMITED)
-        val recording = Recording(press, output, engine.claimSession(), input)
+        val recording = Recording(press, output, engine.claimSession(), input, isServer = input.context?.useServer == true && engine.loadServerModel != null)
         if (!isLive(press)) {
             // Releases the session only while this press still owns it.
             release(recording)
@@ -284,6 +285,35 @@ class LiveDictation(
     private suspend fun recognize(recording: Recording) {
         // Cancelled before it took a model: the next press takes it.
         if (recording.input.isDiscarded) return deliver(recording)
+        if (recording.isServer) {
+            val format = recording.capture?.format
+            if (format == null) return deliver(recording)
+            val model = try {
+                engine.loadServerModel?.invoke(recording.input)
+            } catch (cancellation: CancellationException) {
+                deliver(recording)
+                throw cancellation
+            } catch (error: Throwable) {
+                deliver(recording, error)
+                return
+            } ?: return deliver(recording)
+            try {
+                val results = model.start(recording.input, format)
+                if (recording.input.isDiscarded) {
+                    model.cancel()
+                    return deliver(recording)
+                }
+                recording.model = model
+                DictationLatency.mark("model_ready")
+                collectResults(recording, results)
+            } catch (cancellation: CancellationException) {
+                deliver(recording)
+                throw cancellation
+            } catch (error: Throwable) {
+                deliver(recording, error)
+            }
+            return
+        }
         val load = pressModel()
         warm = null
         recording.load = load
@@ -302,26 +332,7 @@ class LiveDictation(
             val results = model.start(recording.input, format)
             if (recording.input.isDiscarded) return deliver(recording)
             DictationLatency.mark("model_ready")
-            recording.results = scope.launch {
-                var finalized = ""
-                try {
-                    for (result in results) {
-                        DictationLatency.mark("first_words")
-                        val text = finalized + result.text
-                        if (result.isFinal) finalized = text
-                        if (text.isNotBlank()) {
-                            recording.hasWords = true
-                            recording.output.trySend(text)
-                        }
-                    }
-                    deliver(recording)
-                } catch (cancellation: CancellationException) {
-                    deliver(recording)
-                    throw cancellation
-                } catch (error: Throwable) {
-                    deliver(recording, error)
-                }
-            }
+            collectResults(recording, results)
         } catch (cancellation: CancellationException) {
             // Discarded while it loaded: the load goes back for the next press.
             if (recording.load === load) handBack(recording)
@@ -330,6 +341,29 @@ class LiveDictation(
         } catch (error: Throwable) {
             if (recording.load === load) recording.load = null
             deliver(recording, error)
+        }
+    }
+
+    private fun collectResults(recording: Recording, results: ReceiveChannel<DictationResult>) {
+        recording.results = scope.launch {
+            var finalized = ""
+            try {
+                for (result in results) {
+                    DictationLatency.mark("first_words")
+                    val text = finalized + result.text
+                    if (result.isFinal) finalized = text
+                    if (text.isNotBlank()) {
+                        recording.hasWords = true
+                        recording.output.trySend(text)
+                    }
+                }
+                deliver(recording)
+            } catch (cancellation: CancellationException) {
+                deliver(recording)
+                throw cancellation
+            } catch (error: Throwable) {
+                deliver(recording, error)
+            }
         }
     }
 
@@ -407,7 +441,8 @@ class LiveDictation(
         try {
             // Android's speech service can hang during install as well as during
             // recognition. Both share one deadline starting at Stop.
-            val finished = withTimeoutOrNull(FINISH_TIMEOUT) {
+            val timeout = if (recording.isServer) (recording.model?.finishTimeout ?: SERVER_FINISH_TIMEOUT) else FINISH_TIMEOUT
+            val finished = withTimeoutOrNull(timeout) {
                 recording.stopCapture()
                 // A model still loading gets everything heard so far.
                 recording.input.end()
@@ -417,7 +452,12 @@ class LiveDictation(
                 true
             }
             if (finished == null && !recording.isReleased) {
-                deliver(recording, DictationError.LocaleUnsupported())
+                if (recording.isServer) {
+                    val retryFile = if (!recording.hasWords) withContext(Dispatchers.IO) { recording.model?.saveRetryAudio?.invoke() } else null
+                    deliver(recording, DictationError.TimedOut(retryFile))
+                } else {
+                    deliver(recording, DictationError.LocaleUnsupported())
+                }
                 recording.load?.cancel()
                 recording.load = null // Don't hand the timed-out load to another press.
                 recording.recognition?.cancel()
@@ -454,10 +494,11 @@ class LiveDictation(
         engine.releaseSession(end, recording.sessionToken)
         // The next press starts warm. A load this press took and never used goes
         // back at once, so a press now joins it rather than preparing a second model.
-        if (recording.load != null) handBack(recording) else warmModel(install = false)
+        if (recording.load != null) handBack(recording) else if (!recording.isServer) warmModel(install = false)
     }
 
     private companion object {
         val FINISH_TIMEOUT = 10.seconds
+        val SERVER_FINISH_TIMEOUT = 130.seconds
     }
 }

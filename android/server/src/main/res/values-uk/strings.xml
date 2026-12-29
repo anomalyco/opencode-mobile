@@ -78,6 +78,10 @@
     <string name="server_error_folder_gone">Папки більше немає</string>
     <string name="server_error_uploads_unsupported">Цей сервер не підтримує вкладення файлів. Оновіть OpenCode на комп’ютері.</string>
     <string name="server_error_archiving_unsupported">Цей сервер не підтримує архівування. Оновіть OpenCode на комп’ютері.</string>
+    <string name="server_error_transcription_unsupported">Для віддаленого диктування на цьому сервері потрібна новіша версія OpenCode.</string>
+    <string name="server_error_transcription_model_not_found">Вибрана модель розпізнавання мовлення недоступна. Виберіть іншу модель у налаштуваннях.</string>
+    <string name="server_error_transcription_model_unsupported">Цю модель не можна використовувати для віддаленого диктування. Виберіть іншу модель у налаштуваннях або оновіть OpenCode.</string>
+    <string name="server_error_transcription_empty">Мовлення не записано.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode не має дозволу на доступ до пристроїв у локальній мережі. У налаштуваннях увімкніть для OpenCode дозвіл «Пристрої поблизу» й повторіть спробу.</string>

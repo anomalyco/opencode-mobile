@@ -181,6 +181,12 @@
     <string name="composer_dictation_locale_unsupported">Imlak belum tersedia untuk bahasa anda.</string>
     <string name="composer_dictation_audio_unavailable">Imlak tidak dapat memulakan sesi audio.</string>
     <string name="composer_dictation_recognizer_failed">Tidak dapat mentranskripsikan imlak</string>
+    <string name="composer_dictation_timed_out">Tidak dapat mentranskripsi imlak. Permintaan tamat masa.</string>
+    <string name="composer_dictation_model_missing">Pilih model transkripsi dalam Tetapan.</string>
+    <string name="composer_dictation_audio_too_long">Rakaman terlalu panjang untuk ditranskripsi.</string>
+    <string name="composer_dictation_server_failed">Tidak dapat mentranskripsi imlak.</string>
+    <string name="composer_dictation_no_server">Sambung ke pelayan OpenCode untuk menggunakan imlak jarak jauh.</string>
+    <string name="composer_dictation_retry_missing">Tidak dapat mencuba semula imlak. Rakaman tidak lagi tersedia.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Memuat naik, %1$s</string>

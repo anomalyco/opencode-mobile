@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">تہاڈی بولی لئی ڈکٹیشن ہلے دستیاب نئیں اے۔</string>
     <string name="composer_dictation_audio_unavailable">ڈکٹیشن آڈیو سیشن شروع نئیں کر سکیا۔</string>
     <string name="composer_dictation_recognizer_failed">ڈکٹیشن نوں لکھت وچ نئیں بدلیا جا سکیا</string>
+    <string name="composer_dictation_timed_out">ڈکٹیشن ٹرانسکرائب نئیں ہو سکی۔ درخواست دا ویلا مُک گیا۔</string>
+    <string name="composer_dictation_model_missing">ترتیبات وچ ٹرانسکرپشن ماڈل چنو۔</string>
+    <string name="composer_dictation_audio_too_long">ریکارڈنگ ٹرانسکرائب کرن لئی بہت لمبی اے۔</string>
+    <string name="composer_dictation_server_failed">ڈکٹیشن ٹرانسکرائب نئیں ہو سکی۔</string>
+    <string name="composer_dictation_no_server">ریموٹ ڈکٹیشن ورتن لئی کسے OpenCode سرور نال جڑو۔</string>
+    <string name="composer_dictation_retry_missing">ڈکٹیشن دی فیر کوشش نئیں ہو سکی۔ ریکارڈنگ ہُن دستیاب نئیں۔</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">اپ لوڈ ہو رہیا اے، %1$s</string>

@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">মডেল অনুসন্ধান করুন</string>
+    <string name="settings_transcription_model">মডেল</string>
+    <string name="settings_transcription_variant">বৈকল্পিক</string>
+    <string name="settings_transcription_advanced">উন্নত</string>
+    <string name="settings_transcription_language">ভাষা</string>
+    <string name="settings_transcription_language_placeholder">স্বয়ংক্রিয়</string>
+    <string name="settings_transcription_language_footer">ঐচ্ছিক ভাষার ইঙ্গিত, যেমন en বা zh। স্বয়ংক্রিয়ভাবে শনাক্ত করতে খালি রাখুন।</string>
+    <string name="settings_transcription_prompt">প্রম্পট</string>
+    <string name="settings_transcription_prompt_placeholder">নাম, পরিভাষা বা প্রসঙ্গ</string>
+    <string name="settings_transcription_prompt_footer">বানান ও বাক্যগঠনে সাহায্য করে। সাম্প্রতিক সেশনের প্রসঙ্গ এবং আপনার বর্তমান খসড়া স্বয়ংক্রিয়ভাবে যোগ হয়।</string>
+    <string name="settings_transcription_no_models">কোনো সামঞ্জস্যপূর্ণ মডেল নেই</string>
+    <string name="settings_transcription_no_models_description">এই সার্ভারে একটি ট্রান্সক্রিপশন মডেল বা অডিও-সমর্থিত মডেল সংযুক্ত করুন।</string>
+    <string name="settings_transcription_no_matching_models">কোনো মিলে যাওয়া মডেল নেই</string>
+    <string name="settings_transcription_model_missing">একটি মডেল নির্বাচন করুন</string>
+    <string name="settings_transcription_default_with_model">ডিফল্ট (%1$s)</string>
+    <string name="settings_transcription_no_server">রিমোট শ্রুতিলিখন কনফিগার করতে একটি সার্ভারের সাথে সংযোগ করুন।</string>
+    <string name="settings_transcription_footer">ডিভাইসের স্পিচ রিকগনাইজারের বদলে সংযুক্ত OpenCode সার্ভারে রেকর্ড করা অডিও পাঠায়।</string>
     <string name="settings_models_show_provider">%1$s দেখান</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">কম্পোজার</string>
     <string name="settings_sessions_return_key_sends">রিটার্ন কী দিয়ে পাঠান</string>
     <string name="settings_sessions_dictation">শ্রুতিলিখন</string>
+    <string name="settings_sessions_remote_dictation">রিমোট শ্রুতিলিখন</string>
     <string name="settings_sessions_send_voice_as_audio">কণ্ঠস্বর অডিও হিসেবে পাঠান</string>
     <string name="settings_sessions_audio_footer">সমর্থিত মডেলগুলো আপনার রেকর্ডিং শোনে। লেখা সম্পাদনা করতে পাঠানোর আগে রেকর্ডিং থামান।</string>
     <string name="settings_sessions_transcript_header">ট্রান্সক্রিপ্ট</string>

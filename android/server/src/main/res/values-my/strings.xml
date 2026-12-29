@@ -60,6 +60,10 @@
     <string name="server_error_folder_gone">ဖိုင်တွဲ မရှိတော့ပါ</string>
     <string name="server_error_uploads_unsupported">ဒီဆာဗာက ဖိုင်ပူးတွဲခြင်းကို မပံ့ပိုးပါ။ ကွန်ပျူတာရှိ OpenCode ကို အပ်ဒိတ်လုပ်ပါ။</string>
     <string name="server_error_archiving_unsupported">ဤဆာဗာက မှတ်တမ်းသိမ်းခြင်းကို မပံ့ပိုးပါ။ သင့်ကွန်ပျူတာရှိ OpenCode ကို အပ်ဒိတ်လုပ်ပါ။</string>
+    <string name="server_error_transcription_unsupported">အဝေးမှ အသံဖြင့် စာရိုက်ရန် ဤဆာဗာတွင် OpenCode ဗားရှင်းအသစ် လိုအပ်သည်။</string>
+    <string name="server_error_transcription_model_not_found">ရွေးထားသော အသံမှ စာသားပြောင်း မော်ဒယ် မရရှိနိုင်ပါ။ ဆက်တင်များတွင် အခြားမော်ဒယ်တစ်ခု ရွေးပါ။</string>
+    <string name="server_error_transcription_model_unsupported">ဤမော်ဒယ်ကို အဝေးမှ အသံဖြင့် စာရိုက်ခြင်းအတွက် အသုံးမပြုနိုင်ပါ။ ဆက်တင်များတွင် အခြားမော်ဒယ်တစ်ခု ရွေးပါ၊ သို့မဟုတ် OpenCode ကို အပ်ဒိတ်လုပ်ပါ။</string>
+    <string name="server_error_transcription_empty">စကားပြောသံ မဖမ်းမိပါ။</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode သည် သင့်စက်တွင်းကွန်ရက်ရှိ စက်များကို ချိတ်ဆက်ခွင့် မရှိပါ။ ဆက်တင်များတွင် OpenCode အတွက် အနီးအနားရှိစက်များ ခွင့်ပြုချက်ကို ဖွင့်ပြီး ပြန်ကြိုးစားပါ။</string>

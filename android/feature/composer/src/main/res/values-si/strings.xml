@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">ඔබේ භාෂාව සඳහා හඬින් ලිවීම තවම ලබාගත නොහැකියි.</string>
     <string name="composer_dictation_audio_unavailable">හඬින් ලිවීම සඳහා ශ්රව්ය සැසියක් ආරම්භ කිරීමට නොහැකි විය.</string>
     <string name="composer_dictation_recognizer_failed">කී දේ පෙළට හැරවීමට නොහැකි විය</string>
+    <string name="composer_dictation_timed_out">හඬින් ලිවීම පිටපත් කිරීමට නොහැකි විය. ඉල්ලීමේ කාලය ඉකුත් විය.</string>
+    <string name="composer_dictation_model_missing">සැකසීම් තුළින් හඬ පිටපත් කිරීමේ ආකෘතියක් තෝරන්න.</string>
+    <string name="composer_dictation_audio_too_long">පටිගත කිරීම පිටපත් කිරීමට දිග වැඩියි.</string>
+    <string name="composer_dictation_server_failed">හඬින් ලිවීම පිටපත් කිරීමට නොහැකි විය.</string>
+    <string name="composer_dictation_no_server">දුරස්ථ හඬින් ලිවීම භාවිත කිරීමට OpenCode සේවාදායකයකට සම්බන්ධ වන්න.</string>
+    <string name="composer_dictation_retry_missing">හඬින් ලිවීම නැවත උත්සාහ කිරීමට නොහැකි විය. පටිගත කිරීම තවදුරටත් නොමැත.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">උඩුගත කරමින්, %1$s</string>

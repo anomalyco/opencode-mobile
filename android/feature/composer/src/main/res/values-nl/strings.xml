@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">Dicteren is nog niet beschikbaar voor je taal.</string>
     <string name="composer_dictation_audio_unavailable">Dicteren kon geen audiosessie starten.</string>
     <string name="composer_dictation_recognizer_failed">Dicteren omzetten naar tekst mislukt</string>
+    <string name="composer_dictation_timed_out">Kon dicteren niet transcriberen. Time-out voor het verzoek.</string>
+    <string name="composer_dictation_model_missing">Kies een transcriptiemodel in Instellingen.</string>
+    <string name="composer_dictation_audio_too_long">De opname is te lang om te transcriberen.</string>
+    <string name="composer_dictation_server_failed">Kon dicteren niet transcriberen.</string>
+    <string name="composer_dictation_no_server">Verbind met een OpenCode-server om dicteren op afstand te gebruiken.</string>
+    <string name="composer_dictation_retry_missing">Kon dicteren niet opnieuw proberen. De opname is niet meer beschikbaar.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Uploaden, %1$s</string>

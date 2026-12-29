@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">پوشه دیگر وجود ندارد</string>
     <string name="server_error_uploads_unsupported">این سرور از پیوست فایل پشتیبانی نمی‌کند. OpenCode را روی رایانه خود به‌روزرسانی کنید.</string>
     <string name="server_error_archiving_unsupported">این سرور از آرشیو کردن پشتیبانی نمی‌کند. OpenCode را روی رایانه خود به‌روزرسانی کنید.</string>
+    <string name="server_error_transcription_unsupported">این سرور برای تایپ صوتی از راه دور به نسخه جدیدتری از OpenCode نیاز دارد.</string>
+    <string name="server_error_transcription_model_not_found">مدل رونویسی انتخاب‌شده در دسترس نیست. مدل دیگری را در تنظیمات انتخاب کنید.</string>
+    <string name="server_error_transcription_model_unsupported">این مدل برای تایپ صوتی از راه دور قابل استفاده نیست. مدل دیگری را در تنظیمات انتخاب کنید یا OpenCode را به‌روزرسانی کنید.</string>
+    <string name="server_error_transcription_empty">هیچ گفتاری ضبط نشد.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode اجازه دسترسی به دستگاه‌های شبکه محلی شما را ندارد. در تنظیمات، گزینه «دستگاه‌های نزدیک» را برای OpenCode روشن کنید و دوباره تلاش کنید.</string>

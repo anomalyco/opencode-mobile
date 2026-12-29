@@ -72,6 +72,10 @@
     <string name="server_error_folder_gone">Mape vairs nepastāv</string>
     <string name="server_error_uploads_unsupported">Šis serveris neatbalsta failu pielikumus. Atjaunini OpenCode savā datorā.</string>
     <string name="server_error_archiving_unsupported">Šis serveris neatbalsta arhivēšanu. Atjaunini OpenCode savā datorā.</string>
+    <string name="server_error_transcription_unsupported">Šim serverim attālinātai diktēšanai nepieciešama jaunāka OpenCode versija.</string>
+    <string name="server_error_transcription_model_not_found">Atlasītais transkribēšanas modelis nav pieejams. Izvēlies citu modeli iestatījumos.</string>
+    <string name="server_error_transcription_model_unsupported">Šo modeli nevar izmantot attālinātajai diktēšanai. Izvēlies citu modeli iestatījumos vai atjaunini OpenCode.</string>
+    <string name="server_error_transcription_empty">Runa netika ierakstīta.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode nav atļauts piekļūt ierīcēm tavā lokālajā tīklā. Iestatījumos atļauj OpenCode piekļūt tuvumā esošajām ierīcēm un mēģini vēlreiz.</string>

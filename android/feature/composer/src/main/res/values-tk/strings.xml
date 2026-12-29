@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">Diliňiz üçin ses bilen ýazmak entek elýeterli däl.</string>
     <string name="composer_dictation_audio_unavailable">Ses bilen ýazmak üçin ses sessiýasyny başladyp bolmady.</string>
     <string name="composer_dictation_recognizer_failed">Sesi tekste öwrüp bolmady</string>
+    <string name="composer_dictation_timed_out">Ses ýazgysyny tekste geçirip bolmady. Talabyň wagty gutardy.</string>
+    <string name="composer_dictation_model_missing">Sazlamalarda transkripsiýa modelini saýlaň.</string>
+    <string name="composer_dictation_audio_too_long">Ses ýazgysy tekste geçirmek üçin gaty uzyn.</string>
+    <string name="composer_dictation_server_failed">Ses ýazgysyny tekste geçirip bolmady.</string>
+    <string name="composer_dictation_no_server">Uzakdan ses bilen ýazmagy ulanmak üçin OpenCode serwerine birigiň.</string>
+    <string name="composer_dictation_retry_missing">Ses bilen ýazmagy täzeden synanyşyp bolmady. Ses ýazgysy indi elýeterli däl.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Ýüklenýär, %1$s</string>

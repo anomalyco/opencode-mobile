@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">Kansiota ei enää ole</string>
     <string name="server_error_uploads_unsupported">Tämä palvelin ei tue tiedostoliitteitä. Päivitä OpenCode tietokoneellasi.</string>
     <string name="server_error_archiving_unsupported">Tämä palvelin ei tue arkistointia. Päivitä OpenCode tietokoneellasi.</string>
+    <string name="server_error_transcription_unsupported">Tämä palvelin vaatii uudemman OpenCoden etäsanelua varten.</string>
+    <string name="server_error_transcription_model_not_found">Valittu litterointimalli ei ole saatavilla. Valitse toinen malli asetuksista.</string>
+    <string name="server_error_transcription_model_unsupported">Tätä mallia ei voi käyttää etäsaneluun. Valitse toinen malli asetuksista tai päivitä OpenCode.</string>
+    <string name="server_error_transcription_empty">Puhetta ei tallentunut.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode ei saa muodostaa yhteyttä lähiverkon laitteisiin. Salli OpenCodelle lähellä olevien laitteiden käyttö asetuksissa ja yritä uudelleen.</string>

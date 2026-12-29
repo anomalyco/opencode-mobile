@@ -60,6 +60,10 @@
     <string name="server_error_folder_gone">ໂຟນເດີບໍ່ຢູ່ແລ້ວ</string>
     <string name="server_error_uploads_unsupported">ເຊີບເວີນີ້ບໍ່ຮອງຮັບໄຟລ໌ແນບ. ອັບເດດ OpenCode ໃນຄອມພິວເຕີຂອງເຈົ້າ.</string>
     <string name="server_error_archiving_unsupported">ເຊີບເວີນີ້ບໍ່ຮອງຮັບການຮວບຮວມ. ອັບເດດ OpenCode ໃນຄອມພິວເຕີຂອງເຈົ້າ.</string>
+    <string name="server_error_transcription_unsupported">ເຊີບເວີນີ້ຕ້ອງໃຊ້ OpenCode ເວີຊັນໃໝ່ກວ່າສຳລັບການປ້ອນດ້ວຍສຽງໄລຍະໄກ.</string>
+    <string name="server_error_transcription_model_not_found">ຕົວແບບຖອດສຽງທີ່ເລືອກບໍ່ມີໃຫ້ໃຊ້. ເລືອກຕົວແບບອື່ນໃນການຕັ້ງຄ່າ.</string>
+    <string name="server_error_transcription_model_unsupported">ຕົວແບບນີ້ໃຊ້ສຳລັບການປ້ອນດ້ວຍສຽງທາງໄກບໍ່ໄດ້. ເລືອກຕົວແບບອື່ນໃນການຕັ້ງຄ່າ ຫຼືອັບເດດ OpenCode.</string>
+    <string name="server_error_transcription_empty">ບໍ່ມີສຽງເວົ້າຖືກບັນທຶກ.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode ບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ເຂົ້າເຖິງອຸປະກອນໃນເຄືອຂ່າຍທ້ອງຖິ່ນຂອງເຈົ້າ. ເປີດສິດອຸປະກອນໃກ້ຄຽງໃຫ້ OpenCode ໃນການຕັ້ງຄ່າ ແລ້ວລອງໃໝ່.</string>

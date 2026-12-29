@@ -50,6 +50,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Пошук моделей</string>
+    <string name="settings_transcription_model">Модель</string>
+    <string name="settings_transcription_variant">Варіант</string>
+    <string name="settings_transcription_advanced">Розширені</string>
+    <string name="settings_transcription_language">Мова</string>
+    <string name="settings_transcription_language_placeholder">Автоматично</string>
+    <string name="settings_transcription_language_footer">Необов’язкова підказка мови, наприклад en або zh. Залиште порожнім для автоматичного визначення.</string>
+    <string name="settings_transcription_prompt">Запит</string>
+    <string name="settings_transcription_prompt_placeholder">Імена, терміни або контекст</string>
+    <string name="settings_transcription_prompt_footer">Допомагає з правописом і формулюванням. Нещодавній контекст сесії та ваша поточна чернетка додаються автоматично.</string>
+    <string name="settings_transcription_no_models">Немає сумісних моделей</string>
+    <string name="settings_transcription_no_models_description">Підключіть на цьому сервері модель для транскрибування або модель із підтримкою аудіо.</string>
+    <string name="settings_transcription_no_matching_models">Немає відповідних моделей</string>
+    <string name="settings_transcription_model_missing">Виберіть модель</string>
+    <string name="settings_transcription_default_with_model">За замовчуванням (%1$s)</string>
+    <string name="settings_transcription_no_server">Підключіться до сервера, щоб налаштувати віддалене диктування.</string>
+    <string name="settings_transcription_footer">Надсилає записане аудіо на підключений сервер OpenCode замість розпізнавання мовлення на пристрої.</string>
     <string name="settings_models_show_provider">Показати %1$s</string>
 
     <!-- Notifications -->
@@ -67,6 +83,7 @@
     <string name="settings_sessions_composer_header">Редактор повідомлень</string>
     <string name="settings_sessions_return_key_sends">Надсилати клавішею Enter</string>
     <string name="settings_sessions_dictation">Диктування</string>
+    <string name="settings_sessions_remote_dictation">Віддалене диктування</string>
     <string name="settings_sessions_send_voice_as_audio">Надсилати голос як аудіо</string>
     <string name="settings_sessions_audio_footer">Сумісні моделі чують ваш запис. Щоб відредагувати текст, зупиніть запис перед надсиланням.</string>
     <string name="settings_sessions_transcript_header">Розшифровка</string>

@@ -50,6 +50,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Ieškoti modelių</string>
+    <string name="settings_transcription_model">Modelis</string>
+    <string name="settings_transcription_variant">Variantas</string>
+    <string name="settings_transcription_advanced">Išplėstiniai</string>
+    <string name="settings_transcription_language">Kalba</string>
+    <string name="settings_transcription_language_placeholder">Automatinė</string>
+    <string name="settings_transcription_language_footer">Neprivaloma kalbos užuomina, pvz., en arba zh. Palikite tuščią, kad būtų nustatoma automatiškai.</string>
+    <string name="settings_transcription_prompt">Užklausa</string>
+    <string name="settings_transcription_prompt_placeholder">Pavadinimai, terminai ar kontekstas</string>
+    <string name="settings_transcription_prompt_footer">Padeda parinkti rašybą ir formuluotes. Naujausias seanso kontekstas ir jūsų dabartinis juodraštis pridedami automatiškai.</string>
+    <string name="settings_transcription_no_models">Nėra suderinamų modelių</string>
+    <string name="settings_transcription_no_models_description">Šiame serveryje prijunkite transkribavimo arba garsą palaikantį modelį.</string>
+    <string name="settings_transcription_no_matching_models">Nėra atitinkančių modelių</string>
+    <string name="settings_transcription_model_missing">Pasirinkite modelį</string>
+    <string name="settings_transcription_default_with_model">Numatytasis (%1$s)</string>
+    <string name="settings_transcription_no_server">Prisijunkite prie serverio, kad sukonfigūruotumėte nuotolinį diktavimą.</string>
+    <string name="settings_transcription_footer">Siunčia įrašytą garsą į prijungtą OpenCode serverį, o ne naudoja įrenginio kalbos atpažinimą.</string>
     <string name="settings_models_show_provider">Rodyti %1$s</string>
 
     <!-- Notifications -->
@@ -67,6 +83,7 @@
     <string name="settings_sessions_composer_header">Rašymo laukas</string>
     <string name="settings_sessions_return_key_sends">Siųsti įvesties klavišu</string>
     <string name="settings_sessions_dictation">Diktavimas</string>
+    <string name="settings_sessions_remote_dictation">Nuotolinis diktavimas</string>
     <string name="settings_sessions_send_voice_as_audio">Siųsti balsą kaip garso įrašą</string>
     <string name="settings_sessions_audio_footer">Suderinami modeliai girdi jūsų įrašą. Jei norite redaguoti tekstą, prieš siųsdami sustabdykite įrašymą.</string>
     <string name="settings_sessions_transcript_header">Pokalbio išrašas</string>

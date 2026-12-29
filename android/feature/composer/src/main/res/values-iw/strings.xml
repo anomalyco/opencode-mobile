@@ -187,6 +187,12 @@
     <string name="composer_dictation_locale_unsupported">הכתבה עדיין לא זמינה בשפה שלך.</string>
     <string name="composer_dictation_audio_unavailable">ההכתבה לא הצליחה להפעיל את האודיו.</string>
     <string name="composer_dictation_recognizer_failed">לא ניתן לתמלל את ההכתבה</string>
+    <string name="composer_dictation_timed_out">לא ניתן לתמלל את ההכתבה. תם הזמן הקצוב לבקשה.</string>
+    <string name="composer_dictation_model_missing">בחר מודל תמלול בהגדרות.</string>
+    <string name="composer_dictation_audio_too_long">ההקלטה ארוכה מדי לתמלול.</string>
+    <string name="composer_dictation_server_failed">לא ניתן לתמלל את ההכתבה.</string>
+    <string name="composer_dictation_no_server">התחבר לשרת OpenCode כדי להשתמש בהכתבה מרחוק.</string>
+    <string name="composer_dictation_retry_missing">לא ניתן לנסות שוב את ההכתבה. ההקלטה כבר לא זמינה.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">מעלה, %1$s</string>

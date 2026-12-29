@@ -187,6 +187,12 @@
     <string name="composer_dictation_locale_unsupported">Diktiranje još nije dostupno za vaš jezik.</string>
     <string name="composer_dictation_audio_unavailable">Nije moguće pokrenuti audiosesiju za diktiranje.</string>
     <string name="composer_dictation_recognizer_failed">Nije moguće prepisati diktirani tekst</string>
+    <string name="composer_dictation_timed_out">Nije moguće transkribirati diktiranje. Isteklo je vrijeme za zahtjev.</string>
+    <string name="composer_dictation_model_missing">Odaberite model za transkripciju u postavkama.</string>
+    <string name="composer_dictation_audio_too_long">Snimka je preduga za transkripciju.</string>
+    <string name="composer_dictation_server_failed">Nije moguće transkribirati diktiranje.</string>
+    <string name="composer_dictation_no_server">Poveži se s OpenCode poslužiteljem za korištenje udaljenog diktiranja.</string>
+    <string name="composer_dictation_retry_missing">Nije moguće ponoviti diktiranje. Snimka više nije dostupna.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Prijenos, %1$s</string>

@@ -47,6 +47,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">モデルを検索</string>
+    <string name="settings_transcription_model">モデル</string>
+    <string name="settings_transcription_variant">バリアント</string>
+    <string name="settings_transcription_advanced">上級</string>
+    <string name="settings_transcription_language">言語</string>
+    <string name="settings_transcription_language_placeholder">自動</string>
+    <string name="settings_transcription_language_footer">en や zh などの言語ヒント（任意）。空欄にすると自動で検出します。</string>
+    <string name="settings_transcription_prompt">プロンプト</string>
+    <string name="settings_transcription_prompt_placeholder">名前、用語、コンテキスト</string>
+    <string name="settings_transcription_prompt_footer">表記や言い回しの参考になります。最近のセッションのコンテキストと現在の下書きは自動で追加されます。</string>
+    <string name="settings_transcription_no_models">対応モデルがありません</string>
+    <string name="settings_transcription_no_models_description">このサーバーで文字起こしモデルまたは音声対応モデルを接続してください。</string>
+    <string name="settings_transcription_no_matching_models">一致するモデルがありません</string>
+    <string name="settings_transcription_model_missing">モデルを選択</string>
+    <string name="settings_transcription_default_with_model">デフォルト (%1$s)</string>
+    <string name="settings_transcription_no_server">リモート音声入力を設定するには、サーバーに接続してください。</string>
+    <string name="settings_transcription_footer">録音した音声を、端末の音声認識ではなく接続中のOpenCodeサーバーに送信します。</string>
     <string name="settings_models_show_provider">%1$sを表示</string>
 
     <!-- Notifications -->
@@ -64,6 +80,7 @@
     <string name="settings_sessions_composer_header">入力欄</string>
     <string name="settings_sessions_return_key_sends">改行キーで送信</string>
     <string name="settings_sessions_dictation">音声入力</string>
+    <string name="settings_sessions_remote_dictation">リモート音声入力</string>
     <string name="settings_sessions_send_voice_as_audio">音声を音声データとして送信</string>
     <string name="settings_sessions_audio_footer">対応モデルには録音した音声が届きます。テキストを編集するには、送信前に録音を停止してください。</string>
     <string name="settings_sessions_transcript_header">会話履歴</string>

@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">Mappan er burtur</string>
     <string name="server_error_uploads_unsupported">Hesin ambætarin stuðlar ikki viðheftum fílum. Dagfør OpenCode á telduni.</string>
     <string name="server_error_archiving_unsupported">Hesin ambætarin stuðlar ikki arkivering. Dagfør OpenCode á telduni.</string>
+    <string name="server_error_transcription_unsupported">Hesin ambætarin krevur nýggjari OpenCode til fjartaluinnslátt.</string>
+    <string name="server_error_transcription_model_not_found">Valda talugreiningarmodellið er ikki tøkt. Vel eitt annað modell í Innstillingum.</string>
+    <string name="server_error_transcription_model_unsupported">Hetta modellið kann ikki brúkast til fjartaluinnslátt. Vel eitt annað modell í Innstillingum, ella dagfør OpenCode.</string>
+    <string name="server_error_transcription_empty">Eingin tala varð tikin upp.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode hevur ikki loyvi at fáa samband við eindir á tínum lokalneti. Slá Eindir í nánd til fyri OpenCode í Innstillingum og royn aftur.</string>

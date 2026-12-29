@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">Диктуването все още не е налично за вашия език.</string>
     <string name="composer_dictation_audio_unavailable">Неуспешно стартиране на аудиосесия за диктуване.</string>
     <string name="composer_dictation_recognizer_failed">Неуспешно разпознаване на диктувания текст</string>
+    <string name="composer_dictation_timed_out">Неуспешно транскрибиране на диктуването. Времето за изчакване на заявката изтече.</string>
+    <string name="composer_dictation_model_missing">Изберете модел за транскрипция в Настройки.</string>
+    <string name="composer_dictation_audio_too_long">Записът е твърде дълъг за транскрибиране.</string>
+    <string name="composer_dictation_server_failed">Неуспешно транскрибиране на диктуването.</string>
+    <string name="composer_dictation_no_server">Свържете се със сървър на OpenCode, за да използвате отдалечено диктуване.</string>
+    <string name="composer_dictation_retry_missing">Неуспешен повторен опит за диктуване. Записът вече не е наличен.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Качване, %1$s</string>

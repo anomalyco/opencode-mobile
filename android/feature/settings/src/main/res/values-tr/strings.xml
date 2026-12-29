@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Model ara</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Varyant</string>
+    <string name="settings_transcription_advanced">Gelişmiş</string>
+    <string name="settings_transcription_language">Dil</string>
+    <string name="settings_transcription_language_placeholder">Otomatik</string>
+    <string name="settings_transcription_language_footer">en veya zh gibi isteğe bağlı bir dil ipucu. Otomatik algılama için boş bırakın.</string>
+    <string name="settings_transcription_prompt">İstem</string>
+    <string name="settings_transcription_prompt_placeholder">İsimler, terimler veya bağlam</string>
+    <string name="settings_transcription_prompt_footer">Yazım ve ifadeye rehberlik eder. Son oturum bağlamı ve mevcut taslağınız otomatik olarak eklenir.</string>
+    <string name="settings_transcription_no_models">Uyumlu model yok</string>
+    <string name="settings_transcription_no_models_description">Bu sunucuda bir transkripsiyon modeli veya ses destekli bir model bağlayın.</string>
+    <string name="settings_transcription_no_matching_models">Eşleşen model yok</string>
+    <string name="settings_transcription_model_missing">Bir model seçin</string>
+    <string name="settings_transcription_default_with_model">Varsayılan (%1$s)</string>
+    <string name="settings_transcription_no_server">Uzaktan dikteyi yapılandırmak için bir sunucuya bağlanın.</string>
+    <string name="settings_transcription_footer">Kaydedilen sesi cihazdaki konuşma tanıyıcı yerine bağlı OpenCode sunucusuna gönderir.</string>
     <string name="settings_models_show_provider">%1$s göster</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">Mesaj yazma alanı</string>
     <string name="settings_sessions_return_key_sends">Enter tuşuyla gönder</string>
     <string name="settings_sessions_dictation">Dikte</string>
+    <string name="settings_sessions_remote_dictation">Uzaktan dikte</string>
     <string name="settings_sessions_send_voice_as_audio">Sesi ses kaydı olarak gönder</string>
     <string name="settings_sessions_audio_footer">Uyumlu modeller kaydınızı duyar. Metni düzenlemek için göndermeden önce kaydı durdurun.</string>
     <string name="settings_sessions_transcript_header">Konuşma dökümü</string>

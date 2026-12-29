@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">Diktering er endnu ikke tilgængelig på dit sprog.</string>
     <string name="composer_dictation_audio_unavailable">Diktering kunne ikke starte en lydsession.</string>
     <string name="composer_dictation_recognizer_failed">Kunne ikke transskribere dikteringen</string>
+    <string name="composer_dictation_timed_out">Kunne ikke transskribere dikteringen. Forespørgslens tidsfrist udløb.</string>
+    <string name="composer_dictation_model_missing">Vælg en transskriberingsmodel i Indstillinger.</string>
+    <string name="composer_dictation_audio_too_long">Optagelsen er for lang til transskribering.</string>
+    <string name="composer_dictation_server_failed">Kunne ikke transskribere dikteringen.</string>
+    <string name="composer_dictation_no_server">Forbind til en OpenCode-server for at bruge fjerndiktering.</string>
+    <string name="composer_dictation_retry_missing">Kunne ikke prøve dikteringen igen. Optagelsen er ikke længere tilgængelig.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Uploader, %1$s</string>

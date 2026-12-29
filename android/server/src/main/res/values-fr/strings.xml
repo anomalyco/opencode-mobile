@@ -72,6 +72,10 @@
     <string name="server_error_folder_gone">Le dossier n’existe plus</string>
     <string name="server_error_uploads_unsupported">Ce serveur ne prend pas en charge les pièces jointes. Mettez à jour OpenCode sur votre ordinateur.</string>
     <string name="server_error_archiving_unsupported">Ce serveur ne prend pas en charge l’archivage. Mettez à jour OpenCode sur votre ordinateur.</string>
+    <string name="server_error_transcription_unsupported">Ce serveur nécessite une version plus récente d’OpenCode pour la dictée à distance.</string>
+    <string name="server_error_transcription_model_not_found">Le modèle de transcription sélectionné n’est pas disponible. Choisissez-en un autre dans les paramètres.</string>
+    <string name="server_error_transcription_model_unsupported">Ce modèle ne peut pas être utilisé pour la dictée à distance. Choisissez-en un autre dans les paramètres ou mettez à jour OpenCode.</string>
+    <string name="server_error_transcription_empty">Aucune parole n’a été enregistrée.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode n’a pas l’autorisation d’accéder aux appareils de votre réseau local. Activez « Appareils à proximité » pour OpenCode dans les paramètres, puis réessayez.</string>

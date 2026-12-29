@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Søg modeller</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Variant</string>
+    <string name="settings_transcription_advanced">Avanceret</string>
+    <string name="settings_transcription_language">Sprog</string>
+    <string name="settings_transcription_language_placeholder">Automatisk</string>
+    <string name="settings_transcription_language_footer">Valgfri sprogangivelse, f.eks. en eller zh. Lad feltet stå tomt for automatisk genkendelse.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Navne, begreber eller kontekst</string>
+    <string name="settings_transcription_prompt_footer">Hjælper med stavning og formulering. Nyere sessionskontekst og din nuværende kladde tilføjes automatisk.</string>
+    <string name="settings_transcription_no_models">Ingen kompatible modeller</string>
+    <string name="settings_transcription_no_models_description">Forbind en transskriptionsmodel eller en model, der understøtter lyd, på denne server.</string>
+    <string name="settings_transcription_no_matching_models">Ingen matchende modeller</string>
+    <string name="settings_transcription_model_missing">Vælg en model</string>
+    <string name="settings_transcription_default_with_model">Standard (%1$s)</string>
+    <string name="settings_transcription_no_server">Forbind til en server for at konfigurere fjerndiktering.</string>
+    <string name="settings_transcription_footer">Sender optaget lyd til den forbundne OpenCode-server i stedet for enhedens talegenkendelse.</string>
     <string name="settings_models_show_provider">Vis %1$s</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">Skrivefelt</string>
     <string name="settings_sessions_return_key_sends">Send med Enter</string>
     <string name="settings_sessions_dictation">Diktering</string>
+    <string name="settings_sessions_remote_dictation">Fjerndiktering</string>
     <string name="settings_sessions_send_voice_as_audio">Send stemme som lyd</string>
     <string name="settings_sessions_audio_footer">Kompatible modeller hører din optagelse. Stop optagelsen, før du sender, hvis du vil redigere teksten i stedet.</string>
     <string name="settings_sessions_transcript_header">Transskription</string>

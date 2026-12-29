@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Kërko modele</string>
+    <string name="settings_transcription_model">Modeli</string>
+    <string name="settings_transcription_variant">Varianti</string>
+    <string name="settings_transcription_advanced">E avancuar</string>
+    <string name="settings_transcription_language">Gjuha</string>
+    <string name="settings_transcription_language_placeholder">Auto</string>
+    <string name="settings_transcription_language_footer">Sugjerim opsional i gjuhës, si en ose zh. Lëre bosh për ta zbuluar automatikisht.</string>
+    <string name="settings_transcription_prompt">Kërkesë</string>
+    <string name="settings_transcription_prompt_placeholder">Emra, terma ose kontekst</string>
+    <string name="settings_transcription_prompt_footer">Udhëzon drejtshkrimin dhe formulimin. Konteksti i fundit i sesionit dhe drafti yt aktual shtohen automatikisht.</string>
+    <string name="settings_transcription_no_models">Nuk ka modele të pajtueshme</string>
+    <string name="settings_transcription_no_models_description">Lidh një model transkriptimi ose një model që mbështet audion në këtë server.</string>
+    <string name="settings_transcription_no_matching_models">Nuk ka modele që përputhen</string>
+    <string name="settings_transcription_model_missing">Zgjidh një model</string>
+    <string name="settings_transcription_default_with_model">E paracaktuar (%1$s)</string>
+    <string name="settings_transcription_no_server">Lidhu me një server për të konfiguruar diktimin në distancë.</string>
+    <string name="settings_transcription_footer">Dërgon audion e regjistruar te serveri i lidhur OpenCode në vend të njohjes së të folurit në pajisje.</string>
     <string name="settings_models_show_provider">Trego %1$s</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">Shkrimi i mesazheve</string>
     <string name="settings_sessions_return_key_sends">Tasti Enter dërgon</string>
     <string name="settings_sessions_dictation">Diktimi</string>
+    <string name="settings_sessions_remote_dictation">Diktimi në distancë</string>
     <string name="settings_sessions_send_voice_as_audio">Dërgo zërin si audio</string>
     <string name="settings_sessions_audio_footer">Modelet e përputhshme e dëgjojnë regjistrimin tuaj. Për të redaktuar tekstin, ndaloni regjistrimin para dërgimit.</string>
     <string name="settings_sessions_transcript_header">Transkripti</string>

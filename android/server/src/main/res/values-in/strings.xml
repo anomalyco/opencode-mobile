@@ -60,6 +60,10 @@
     <string name="server_error_folder_gone">Folder sudah tidak ada</string>
     <string name="server_error_uploads_unsupported">Server ini tidak mendukung lampiran berkas. Perbarui OpenCode di komputer Anda.</string>
     <string name="server_error_archiving_unsupported">Server ini tidak mendukung pengarsipan. Perbarui OpenCode di komputer Anda.</string>
+    <string name="server_error_transcription_unsupported">Server ini memerlukan OpenCode yang lebih baru untuk dikte jarak jauh.</string>
+    <string name="server_error_transcription_model_not_found">Model transkripsi yang dipilih tidak tersedia. Pilih model lain di Pengaturan.</string>
+    <string name="server_error_transcription_model_unsupported">Model ini tidak bisa digunakan untuk dikte jarak jauh. Pilih model lain di Pengaturan, atau perbarui OpenCode.</string>
+    <string name="server_error_transcription_empty">Tidak ada ucapan yang terekam.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode tidak diizinkan mengakses perangkat di jaringan lokal Anda. Aktifkan Perangkat di sekitar untuk OpenCode di Pengaturan, lalu coba lagi.</string>

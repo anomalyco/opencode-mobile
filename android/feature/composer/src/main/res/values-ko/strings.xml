@@ -181,6 +181,12 @@
     <string name="composer_dictation_locale_unsupported">사용 중인 언어는 아직 음성 입력을 지원하지 않아요.</string>
     <string name="composer_dictation_audio_unavailable">음성 입력을 위한 오디오 세션을 시작할 수 없어요.</string>
     <string name="composer_dictation_recognizer_failed">음성을 텍스트로 변환할 수 없어요</string>
+    <string name="composer_dictation_timed_out">음성 입력을 텍스트로 변환할 수 없어요. 요청 시간이 초과됐어요.</string>
+    <string name="composer_dictation_model_missing">설정에서 음성 인식 모델을 선택해 주세요.</string>
+    <string name="composer_dictation_audio_too_long">녹음이 너무 길어 텍스트로 변환할 수 없어요.</string>
+    <string name="composer_dictation_server_failed">음성 입력을 텍스트로 변환할 수 없어요.</string>
+    <string name="composer_dictation_no_server">원격 음성 입력을 사용하려면 OpenCode 서버에 연결하세요.</string>
+    <string name="composer_dictation_retry_missing">음성 입력을 다시 시도할 수 없어요. 녹음을 더 이상 사용할 수 없어요.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">업로드 중, %1$s</string>

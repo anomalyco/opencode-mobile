@@ -13,6 +13,7 @@ import ai.opencode.core.store.observe
 import ai.opencode.server.ServerSharedKeys
 import ai.opencode.server.friendlyName
 import ai.opencode.server.model.AgentDisplayName
+import ai.opencode.server.model.TranscriptionSupport
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -39,8 +41,12 @@ fun SessionsSettingsView(store: SettingsStore) {
     val returnKeySends by remember { shared(SharedKeys.returnKeySends).flow }.collectAsState()
     val agentSelection by remember { shared(SharedKeys.agentSelection).flow }.collectAsState()
     val dictation by remember { shared(SharedKeys.dictation).flow }.collectAsState()
+    val remoteDictation by remember { shared(SharedKeys.remoteDictation).flow }.collectAsState()
     val sendVoiceAsAudio by remember { shared(SharedKeys.sendVoiceAsAudio).flow }.collectAsState()
     val audioFooter = stringResource(R.string.settings_sessions_audio_footer)
+    val remoteDictationFooter = stringResource(R.string.settings_transcription_footer)
+    val remoteDictationOn = dictation && remoteDictation
+    val remoteDictationUnsupported by store.observe { it.transcription?.support == TranscriptionSupport.Unsupported }
     val showThinking by remember { shared(SharedKeys.showThinking).flow }.collectAsState()
     val verbosity by remember { shared(SharedKeys.transcriptVerbosity).flow }.collectAsState()
     val defaultAgent by remember { shared(SharedKeys.defaultAgentID).flow }.collectAsState()
@@ -99,7 +105,11 @@ fun SessionsSettingsView(store: SettingsStore) {
                 )
             }
         }
-        settingsSection(key = "return", header = composerHeader) {
+        settingsSection(
+            key = "return",
+            header = composerHeader,
+            footer = if (remoteDictationOn && !remoteDictationUnsupported) footerText(remoteDictationFooter) else null,
+        ) {
             SettingsToggleRow(
                 stringResource(R.string.settings_sessions_return_key_sends),
                 checked = returnKeySends,
@@ -115,6 +125,19 @@ fun SessionsSettingsView(store: SettingsStore) {
                 checked = dictation,
                 onCheckedChange = { send(HomeSettingsFeature.Action.DictationChanged(it)) },
             )
+            if (dictation) {
+                SettingsDivider()
+                SettingsToggleRow(
+                    title = stringResource(R.string.settings_sessions_remote_dictation),
+                    checked = remoteDictation,
+                    onCheckedChange = { send(HomeSettingsFeature.Action.RemoteDictationChanged(it)) },
+                    modifier = Modifier.testTag("sessions-remote-dictation"),
+                )
+                if (remoteDictation) {
+                    SettingsDivider()
+                    TranscriptionSettingsRows(store)
+                }
+            }
         }
         settingsSection(key = "send-voice-as-audio", footer = footerText(audioFooter)) {
             SettingsToggleRow(

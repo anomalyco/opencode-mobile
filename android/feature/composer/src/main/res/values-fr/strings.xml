@@ -187,6 +187,12 @@
     <string name="composer_dictation_locale_unsupported">La dictée n’est pas encore disponible dans votre langue.</string>
     <string name="composer_dictation_audio_unavailable">La dictée n’a pas pu démarrer de session audio.</string>
     <string name="composer_dictation_recognizer_failed">Impossible de transcrire la dictée</string>
+    <string name="composer_dictation_timed_out">Impossible de transcrire la dictée. Le délai d’attente de la requête est dépassé.</string>
+    <string name="composer_dictation_model_missing">Choisissez un modèle de transcription dans les paramètres.</string>
+    <string name="composer_dictation_audio_too_long">L’enregistrement est trop long pour être transcrit.</string>
+    <string name="composer_dictation_server_failed">Impossible de transcrire la dictée.</string>
+    <string name="composer_dictation_no_server">Connectez-vous à un serveur OpenCode pour utiliser la dictée à distance.</string>
+    <string name="composer_dictation_retry_missing">Impossible de relancer la dictée. L’enregistrement n’est plus disponible.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Téléversement en cours, %1$s</string>

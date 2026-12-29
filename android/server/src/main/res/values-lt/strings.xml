@@ -78,6 +78,10 @@
     <string name="server_error_folder_gone">Aplanko nebėra</string>
     <string name="server_error_uploads_unsupported">Šis serveris nepalaiko failų priedų. Atnaujinkite OpenCode kompiuteryje.</string>
     <string name="server_error_archiving_unsupported">Šis serveris nepalaiko archyvavimo. Atnaujinkite OpenCode savo kompiuteryje.</string>
+    <string name="server_error_transcription_unsupported">Šiame serveryje nuotoliniam diktavimui reikia naujesnės OpenCode versijos.</string>
+    <string name="server_error_transcription_model_not_found">Pasirinktas transkribavimo modelis nepasiekiamas. Pasirinkite kitą modelį nustatymuose.</string>
+    <string name="server_error_transcription_model_unsupported">Šio modelio negalima naudoti nuotoliniam diktavimui. Pasirinkite kitą modelį nustatymuose arba atnaujinkite OpenCode.</string>
+    <string name="server_error_transcription_empty">Neįrašyta jokios kalbos.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode neleidžiama pasiekti vietinio tinklo įrenginių. Nustatymuose suteikite OpenCode leidimą pasiekti netoliese esančius įrenginius ir bandykite dar kartą.</string>

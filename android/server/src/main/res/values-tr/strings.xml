@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">Klasör artık mevcut değil</string>
     <string name="server_error_uploads_unsupported">Bu sunucu dosya eklerini desteklemiyor. Bilgisayarınızdaki OpenCode\'u güncelleyin.</string>
     <string name="server_error_archiving_unsupported">Bu sunucu arşivlemeyi desteklemiyor. Bilgisayarınızdaki OpenCode\'u güncelleyin.</string>
+    <string name="server_error_transcription_unsupported">Bu sunucuda uzaktan dikte için daha yeni bir OpenCode gerekiyor.</string>
+    <string name="server_error_transcription_model_not_found">Seçili transkripsiyon modeli mevcut değil. Ayarlar\'dan başka bir model seçin.</string>
+    <string name="server_error_transcription_model_unsupported">Bu model uzaktan dikte için kullanılamaz. Ayarlar\'dan başka bir model seçin veya OpenCode\'u güncelleyin.</string>
+    <string name="server_error_transcription_empty">Konuşma kaydedilmedi.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode\'un yerel ağınızdaki cihazlara erişim izni yok. Ayarlar\'da OpenCode için Yakındaki cihazlar iznini açıp tekrar deneyin.</string>

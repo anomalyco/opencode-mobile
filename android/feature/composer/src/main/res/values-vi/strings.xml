@@ -181,6 +181,12 @@
     <string name="composer_dictation_locale_unsupported">Chưa hỗ trợ nhập bằng giọng nói cho ngôn ngữ của bạn.</string>
     <string name="composer_dictation_audio_unavailable">Không thể bắt đầu phiên âm thanh để nhập bằng giọng nói.</string>
     <string name="composer_dictation_recognizer_failed">Không thể chuyển giọng nói thành văn bản</string>
+    <string name="composer_dictation_timed_out">Không thể chép lời giọng nói. Yêu cầu đã hết thời gian chờ.</string>
+    <string name="composer_dictation_model_missing">Chọn mô hình chép lời trong Cài đặt.</string>
+    <string name="composer_dictation_audio_too_long">Bản ghi âm quá dài để chép lời.</string>
+    <string name="composer_dictation_server_failed">Không thể chép lời giọng nói.</string>
+    <string name="composer_dictation_no_server">Kết nối với máy chủ OpenCode để nhập bằng giọng nói từ xa.</string>
+    <string name="composer_dictation_retry_missing">Không thể thử lại nhập bằng giọng nói. Bản ghi âm không còn khả dụng.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Đang tải lên, %1$s</string>

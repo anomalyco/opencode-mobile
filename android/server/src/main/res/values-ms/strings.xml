@@ -60,6 +60,10 @@
     <string name="server_error_folder_gone">Folder sudah tiada</string>
     <string name="server_error_uploads_unsupported">Pelayan ini tidak menyokong lampiran fail. Kemas kini OpenCode pada komputer anda.</string>
     <string name="server_error_archiving_unsupported">Pelayan ini tidak menyokong pengarkiban. Kemas kini OpenCode pada komputer anda.</string>
+    <string name="server_error_transcription_unsupported">Pelayan ini memerlukan OpenCode yang lebih baharu untuk imlak jarak jauh.</string>
+    <string name="server_error_transcription_model_not_found">Model transkripsi yang dipilih tidak tersedia. Pilih model lain dalam Tetapan.</string>
+    <string name="server_error_transcription_model_unsupported">Model ini tidak boleh digunakan untuk imlak jarak jauh. Pilih model lain dalam Tetapan, atau kemas kini OpenCode.</string>
+    <string name="server_error_transcription_empty">Tiada pertuturan dirakam.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode tidak dibenarkan mengakses peranti pada rangkaian setempat anda. Hidupkan Peranti berdekatan untuk OpenCode dalam Tetapan, kemudian cuba lagi.</string>

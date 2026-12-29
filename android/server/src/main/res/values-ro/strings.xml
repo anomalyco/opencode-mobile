@@ -72,6 +72,10 @@
     <string name="server_error_folder_gone">Folderul nu mai există</string>
     <string name="server_error_uploads_unsupported">Acest server nu acceptă atașamente. Actualizează OpenCode pe computer.</string>
     <string name="server_error_archiving_unsupported">Acest server nu acceptă arhivarea. Actualizează OpenCode pe computerul tău.</string>
+    <string name="server_error_transcription_unsupported">Acest server necesită o versiune mai nouă de OpenCode pentru dictare la distanță.</string>
+    <string name="server_error_transcription_model_not_found">Modelul de transcriere selectat nu este disponibil. Alege alt model în Setări.</string>
+    <string name="server_error_transcription_model_unsupported">Acest model nu poate fi folosit pentru dictare la distanță. Alege alt model în Setări sau actualizează OpenCode.</string>
+    <string name="server_error_transcription_empty">Nu s-a înregistrat voce.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode nu are permisiunea să acceseze dispozitivele din rețeaua locală. Activează Dispozitive din apropiere pentru OpenCode în Setări, apoi încearcă din nou.</string>

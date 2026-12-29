@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">Ο φάκελος δεν υπάρχει πια</string>
     <string name="server_error_uploads_unsupported">Αυτός ο διακομιστής δεν υποστηρίζει συνημμένα αρχεία. Ενημερώστε το OpenCode στον υπολογιστή σας.</string>
     <string name="server_error_archiving_unsupported">Αυτός ο διακομιστής δεν υποστηρίζει αρχειοθέτηση. Ενημερώστε το OpenCode στον υπολογιστή σας.</string>
+    <string name="server_error_transcription_unsupported">Αυτός ο διακομιστής χρειάζεται νεότερη έκδοση του OpenCode για απομακρυσμένη υπαγόρευση.</string>
+    <string name="server_error_transcription_model_not_found">Το επιλεγμένο μοντέλο μεταγραφής δεν είναι διαθέσιμο. Επιλέξτε άλλο μοντέλο στις Ρυθμίσεις.</string>
+    <string name="server_error_transcription_model_unsupported">Αυτό το μοντέλο δεν μπορεί να χρησιμοποιηθεί για απομακρυσμένη υπαγόρευση. Επιλέξτε άλλο μοντέλο στις Ρυθμίσεις ή ενημερώστε το OpenCode.</string>
+    <string name="server_error_transcription_empty">Δεν καταγράφηκε ομιλία.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">Το OpenCode δεν έχει άδεια πρόσβασης σε συσκευές του τοπικού δικτύου σας. Ενεργοποιήστε την άδεια «Κοντινές συσκευές» για το OpenCode στις Ρυθμίσεις και δοκιμάστε ξανά.</string>

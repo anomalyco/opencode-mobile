@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">Talinnsláttur er ekki enn í boði á þínu tungumáli.</string>
     <string name="composer_dictation_audio_unavailable">Ekki tókst að hefja hljóðupptöku fyrir talinnslátt.</string>
     <string name="composer_dictation_recognizer_failed">Ekki tókst að breyta tali í texta</string>
+    <string name="composer_dictation_timed_out">Ekki tókst að umrita raddinnslátt. Beiðnin rann út á tíma.</string>
+    <string name="composer_dictation_model_missing">Veldu umritunarlíkan í stillingum.</string>
+    <string name="composer_dictation_audio_too_long">Upptakan er of löng til umritunar.</string>
+    <string name="composer_dictation_server_failed">Ekki tókst að umrita raddinnslátt.</string>
+    <string name="composer_dictation_no_server">Tengstu OpenCode-netþjóni til að nota fjartengdan raddinnslátt.</string>
+    <string name="composer_dictation_retry_missing">Ekki tókst að reyna raddinnslátt aftur. Upptakan er ekki lengur tiltæk.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Hleður upp, %1$s</string>

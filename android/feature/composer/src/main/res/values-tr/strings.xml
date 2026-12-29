@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">Dikte henüz dilinizde kullanılamıyor.</string>
     <string name="composer_dictation_audio_unavailable">Dikte için ses oturumu başlatılamadı.</string>
     <string name="composer_dictation_recognizer_failed">Dikte metne dönüştürülemedi</string>
+    <string name="composer_dictation_timed_out">Dikte yazıya dökülemedi. İstek zaman aşımına uğradı.</string>
+    <string name="composer_dictation_model_missing">Ayarlar\'dan bir yazıya dökme modeli seçin.</string>
+    <string name="composer_dictation_audio_too_long">Kayıt, yazıya dökmek için çok uzun.</string>
+    <string name="composer_dictation_server_failed">Dikte yazıya dökülemedi.</string>
+    <string name="composer_dictation_no_server">Uzaktan dikte kullanmak için bir OpenCode sunucusuna bağlanın.</string>
+    <string name="composer_dictation_retry_missing">Dikte yeniden denenemedi. Kayıt artık mevcut değil.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Yükleniyor, %1$s</string>

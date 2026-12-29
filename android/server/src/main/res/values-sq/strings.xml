@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">Dosja nuk ekziston më</string>
     <string name="server_error_uploads_unsupported">Ky server nuk mbështet bashkëngjitjen e skedarëve. Përditëso OpenCode në kompjuter.</string>
     <string name="server_error_archiving_unsupported">Ky server nuk mbështet arkivimin. Përditëso OpenCode në kompjuterin tënd.</string>
+    <string name="server_error_transcription_unsupported">Ky server kërkon një version më të ri të OpenCode për diktim në distancë.</string>
+    <string name="server_error_transcription_model_not_found">Modeli i zgjedhur i transkriptimit nuk është i disponueshëm. Zgjidh një model tjetër te Cilësimet.</string>
+    <string name="server_error_transcription_model_unsupported">Ky model nuk mund të përdoret për diktim në distancë. Zgjidh një model tjetër te Cilësimet ose përditëso OpenCode.</string>
+    <string name="server_error_transcription_empty">Nuk u regjistrua asnjë zë.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode nuk ka leje të lidhet me pajisjet në rrjetin lokal. Aktivizo Pajisjet në afërsi për OpenCode te Cilësimet, pastaj provo sërish.</string>

@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">Jild endi mavjud emas</string>
     <string name="server_error_uploads_unsupported">Bu server fayl biriktirishni qo‘llamaydi. Kompyuteringizdagi OpenCode ilovasini yangilang.</string>
     <string name="server_error_archiving_unsupported">Bu server arxivlashni qo‘llab-quvvatlamaydi. Kompyuteringizda OpenCode’ni yangilang.</string>
+    <string name="server_error_transcription_unsupported">Masofaviy ovozli kiritish uchun bu serverga yangiroq OpenCode versiyasi kerak.</string>
+    <string name="server_error_transcription_model_not_found">Tanlangan transkripsiya modeli mavjud emas. Sozlamalarda boshqa modelni tanlang.</string>
+    <string name="server_error_transcription_model_unsupported">Bu modelni masofaviy ovozli kiritish uchun ishlatib bo‘lmaydi. Sozlamalarda boshqa modelni tanlang yoki OpenCode’ni yangilang.</string>
+    <string name="server_error_transcription_empty">Nutq yozib olinmadi.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode mahalliy tarmog‘ingizdagi qurilmalarga ulanishga ruxsati yo‘q. Sozlamalarda OpenCode uchun Yaqin-atrofdagi qurilmalar ruxsatini yoqing va qayta urinib ko‘ring.</string>

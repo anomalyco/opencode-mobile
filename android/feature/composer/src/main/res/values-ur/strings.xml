@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">آپ کی زبان کے لیے ڈکٹیشن ابھی دستیاب نہیں ہے۔</string>
     <string name="composer_dictation_audio_unavailable">ڈکٹیشن آڈیو سیشن شروع نہیں کر سکا۔</string>
     <string name="composer_dictation_recognizer_failed">ڈکٹیشن کو متن میں تبدیل نہیں کیا جا سکا</string>
+    <string name="composer_dictation_timed_out">ڈکٹیشن ٹرانسکرائب نہیں ہو سکی۔ درخواست کا وقت ختم ہو گیا۔</string>
+    <string name="composer_dictation_model_missing">ترتیبات میں ٹرانسکرپشن ماڈل منتخب کریں۔</string>
+    <string name="composer_dictation_audio_too_long">ریکارڈنگ ٹرانسکرائب کرنے کے لیے بہت طویل ہے۔</string>
+    <string name="composer_dictation_server_failed">ڈکٹیشن ٹرانسکرائب نہیں ہو سکی۔</string>
+    <string name="composer_dictation_no_server">ریموٹ ڈکٹیشن استعمال کرنے کے لیے OpenCode سرور سے منسلک ہوں۔</string>
+    <string name="composer_dictation_retry_missing">ڈکٹیشن کی دوبارہ کوشش نہیں کی جا سکی۔ ریکارڈنگ اب دستیاب نہیں ہے۔</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">اپ لوڈ ہو رہا ہے، %1$s</string>

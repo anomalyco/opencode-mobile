@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">Diliniz üçün diktə hələ əlçatan deyil.</string>
     <string name="composer_dictation_audio_unavailable">Diktə üçün səs sessiyası başladıla bilmədi.</string>
     <string name="composer_dictation_recognizer_failed">Diktəni mətnə çevirmək mümkün olmadı</string>
+    <string name="composer_dictation_timed_out">Diktəni transkripsiya etmək mümkün olmadı. Sorğunun vaxtı bitdi.</string>
+    <string name="composer_dictation_model_missing">Tənzimləmələrdə transkripsiya modeli seçin.</string>
+    <string name="composer_dictation_audio_too_long">Səs yazısı transkripsiya üçün çox uzundur.</string>
+    <string name="composer_dictation_server_failed">Diktəni transkripsiya etmək mümkün olmadı.</string>
+    <string name="composer_dictation_no_server">Uzaqdan diktədən istifadə etmək üçün OpenCode serverinə qoşulun.</string>
+    <string name="composer_dictation_retry_missing">Diktə üçün yenidən cəhd etmək mümkün olmadı. Səs yazısı artıq mövcud deyil.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Yüklənir, %1$s</string>

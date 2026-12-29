@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">Dikteerimine pole sinu keeles veel saadaval.</string>
     <string name="composer_dictation_audio_unavailable">Dikteerimise heliseansi käivitamine ebaõnnestus.</string>
     <string name="composer_dictation_recognizer_failed">Dikteeritud teksti tuvastamine ebaõnnestus</string>
+    <string name="composer_dictation_timed_out">Dikteerimise transkribeerimine ebaõnnestus. Päringu ajalimiit sai täis.</string>
+    <string name="composer_dictation_model_missing">Vali seadetes transkribeerimismudel.</string>
+    <string name="composer_dictation_audio_too_long">Salvestis on transkribeerimiseks liiga pikk.</string>
+    <string name="composer_dictation_server_failed">Dikteerimise transkribeerimine ebaõnnestus.</string>
+    <string name="composer_dictation_no_server">Kaugdikteerimise kasutamiseks ühenda OpenCode\'i serveriga.</string>
+    <string name="composer_dictation_retry_missing">Dikteerimist ei õnnestunud uuesti proovida. Salvestis pole enam saadaval.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Üleslaadimine, %1$s</string>

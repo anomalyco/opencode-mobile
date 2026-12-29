@@ -181,6 +181,12 @@
     <string name="composer_dictation_locale_unsupported">お使いの言語では、まだ音声入力を利用できません。</string>
     <string name="composer_dictation_audio_unavailable">音声入力の音声セッションを開始できませんでした。</string>
     <string name="composer_dictation_recognizer_failed">音声を文字に変換できませんでした</string>
+    <string name="composer_dictation_timed_out">音声入力を文字起こしできませんでした。リクエストがタイムアウトしました。</string>
+    <string name="composer_dictation_model_missing">設定で文字起こしモデルを選択してください。</string>
+    <string name="composer_dictation_audio_too_long">録音が長すぎて文字起こしできません。</string>
+    <string name="composer_dictation_server_failed">音声入力を文字起こしできませんでした。</string>
+    <string name="composer_dictation_no_server">リモート音声入力を使用するには、OpenCodeサーバーに接続してください。</string>
+    <string name="composer_dictation_retry_missing">音声入力を再試行できませんでした。録音はもう利用できません。</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">アップロード中、%1$s</string>

@@ -190,6 +190,12 @@
     <string name="composer_dictation_locale_unsupported">Диктування вашою мовою поки недоступне.</string>
     <string name="composer_dictation_audio_unavailable">Не вдалося почати аудіосесію для диктування.</string>
     <string name="composer_dictation_recognizer_failed">Не вдалося розпізнати диктування</string>
+    <string name="composer_dictation_timed_out">Не вдалося транскрибувати диктування. Час очікування запиту минув.</string>
+    <string name="composer_dictation_model_missing">Виберіть модель транскрибування в налаштуваннях.</string>
+    <string name="composer_dictation_audio_too_long">Запис задовгий для транскрибування.</string>
+    <string name="composer_dictation_server_failed">Не вдалося транскрибувати диктування.</string>
+    <string name="composer_dictation_no_server">Підключіться до сервера OpenCode, щоб використовувати віддалене диктування.</string>
+    <string name="composer_dictation_retry_missing">Не вдалося повторити диктування. Запис більше недоступний.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Завантаження, %1$s</string>

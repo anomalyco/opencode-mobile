@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">De map bestaat niet meer</string>
     <string name="server_error_uploads_unsupported">Deze server ondersteunt geen bestandsbijlagen. Werk OpenCode bij op je computer.</string>
     <string name="server_error_archiving_unsupported">Deze server ondersteunt archiveren niet. Werk OpenCode bij op je computer.</string>
+    <string name="server_error_transcription_unsupported">Deze server heeft een nieuwere OpenCode nodig voor dicteren op afstand.</string>
+    <string name="server_error_transcription_model_not_found">Het geselecteerde transcriptiemodel is niet beschikbaar. Kies een ander model in Instellingen.</string>
+    <string name="server_error_transcription_model_unsupported">Dit model kan niet worden gebruikt voor dicteren op afstand. Kies een ander model in Instellingen of werk OpenCode bij.</string>
+    <string name="server_error_transcription_empty">Er is geen spraak opgenomen.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode mag geen verbinding maken met apparaten op je lokale netwerk. Schakel Apparaten in de buurt in voor OpenCode in Instellingen en probeer het opnieuw.</string>

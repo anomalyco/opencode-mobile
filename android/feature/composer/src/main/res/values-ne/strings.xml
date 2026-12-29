@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">तपाईंको भाषामा बोलेर लेख्ने सुविधा अझै उपलब्ध छैन।</string>
     <string name="composer_dictation_audio_unavailable">बोलेर लेख्न अडियो सत्र सुरु गर्न सकिएन।</string>
     <string name="composer_dictation_recognizer_failed">बोलेको कुरा लेख्न सकिएन</string>
+    <string name="composer_dictation_timed_out">बोलेको आवाज ट्रान्सक्राइब गर्न सकिएन। अनुरोधको समय सकियो।</string>
+    <string name="composer_dictation_model_missing">सेटिङहरूमा ट्रान्सक्रिप्सन मोडेल छान्नुहोस्।</string>
+    <string name="composer_dictation_audio_too_long">ट्रान्सक्राइब गर्नका लागि रेकर्डिङ धेरै लामो छ।</string>
+    <string name="composer_dictation_server_failed">बोलेको आवाज ट्रान्सक्राइब गर्न सकिएन।</string>
+    <string name="composer_dictation_no_server">रिमोट आवाज लेखन प्रयोग गर्न OpenCode सर्भरमा जडान गर्नुहोस्।</string>
+    <string name="composer_dictation_retry_missing">बोलेर लेख्न फेरि प्रयास गर्न सकिएन। रेकर्डिङ अब उपलब्ध छैन।</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">अपलोड गर्दै, %1$s</string>

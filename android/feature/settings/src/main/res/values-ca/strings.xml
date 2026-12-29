@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Cerca models</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Variant</string>
+    <string name="settings_transcription_advanced">Avançat</string>
+    <string name="settings_transcription_language">Llengua</string>
+    <string name="settings_transcription_language_placeholder">Automàtic</string>
+    <string name="settings_transcription_language_footer">Pista opcional de llengua, com ara en o zh. Deixa-ho en blanc per detectar-la automàticament.</string>
+    <string name="settings_transcription_prompt">Indicació</string>
+    <string name="settings_transcription_prompt_placeholder">Noms, termes o context</string>
+    <string name="settings_transcription_prompt_footer">Guia l\'ortografia i la redacció. El context recent de la sessió i el teu esborrany actual s\'afegeixen automàticament.</string>
+    <string name="settings_transcription_no_models">No hi ha models compatibles</string>
+    <string name="settings_transcription_no_models_description">Connecta un model de transcripció o un model compatible amb àudio en aquest servidor.</string>
+    <string name="settings_transcription_no_matching_models">No hi ha models coincidents</string>
+    <string name="settings_transcription_model_missing">Tria un model</string>
+    <string name="settings_transcription_default_with_model">Per defecte (%1$s)</string>
+    <string name="settings_transcription_no_server">Connecta\'t a un servidor per configurar el dictat remot.</string>
+    <string name="settings_transcription_footer">Envia l\'àudio gravat al servidor OpenCode connectat en lloc del reconeixedor de veu del dispositiu.</string>
     <string name="settings_models_show_provider">Mostra %1$s</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Redactor</string>
     <string name="settings_sessions_return_key_sends">Envia amb la tecla de retorn</string>
     <string name="settings_sessions_dictation">Dictat</string>
+    <string name="settings_sessions_remote_dictation">Dictat remot</string>
     <string name="settings_sessions_send_voice_as_audio">Envia la veu com a àudio</string>
     <string name="settings_sessions_audio_footer">Els models compatibles senten la gravació. Per editar el text, atura la gravació abans d’enviar-la.</string>
     <string name="settings_sessions_transcript_header">Transcripció</string>

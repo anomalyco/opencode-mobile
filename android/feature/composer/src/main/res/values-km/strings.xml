@@ -181,6 +181,12 @@
     <string name="composer_dictation_locale_unsupported">មិនទាន់អាចបញ្ចូលអត្ថបទដោយសំឡេងជាភាសារបស់អ្នកបានទេ។</string>
     <string name="composer_dictation_audio_unavailable">ការបញ្ចូលអត្ថបទដោយសំឡេងមិនអាចចាប់ផ្តើមសម័យសំឡេងបានទេ។</string>
     <string name="composer_dictation_recognizer_failed">មិនអាចបម្លែងសំឡេងទៅជាអត្ថបទបាន</string>
+    <string name="composer_dictation_timed_out">មិនអាចបម្លែងសំឡេងជាអក្សរបានទេ។ សំណើអស់ពេល។</string>
+    <string name="composer_dictation_model_missing">ជ្រើសរើសម៉ូដែលបម្លែងសំឡេងជាអក្សរនៅក្នុងការកំណត់។</string>
+    <string name="composer_dictation_audio_too_long">សំឡេងដែលបានថតវែងពេកមិនអាចបម្លែងជាអក្សរបានទេ។</string>
+    <string name="composer_dictation_server_failed">មិនអាចបម្លែងសំឡេងជាអក្សរបានទេ។</string>
+    <string name="composer_dictation_no_server">ភ្ជាប់ទៅម៉ាស៊ីនមេ OpenCode ដើម្បីប្រើការបញ្ចូលដោយសំឡេងពីចម្ងាយ។</string>
+    <string name="composer_dictation_retry_missing">មិនអាចព្យាយាមបញ្ចូលដោយសំឡេងម្តងទៀតបានទេ។ សំឡេងដែលបានថតលែងមានទៀតហើយ។</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">កំពុងផ្ទុកឡើង, %1$s</string>

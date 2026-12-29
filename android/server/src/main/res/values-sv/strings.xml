@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">Mappen finns inte längre</string>
     <string name="server_error_uploads_unsupported">Servern stöder inte filbilagor. Uppdatera OpenCode på datorn.</string>
     <string name="server_error_archiving_unsupported">Servern stöder inte arkivering. Uppdatera OpenCode på din dator.</string>
+    <string name="server_error_transcription_unsupported">Den här servern behöver en nyare version av OpenCode för fjärrdiktering.</string>
+    <string name="server_error_transcription_model_not_found">Den valda transkriberingsmodellen är inte tillgänglig. Välj en annan modell i Inställningar.</string>
+    <string name="server_error_transcription_model_unsupported">Den här modellen kan inte användas för fjärrdiktering. Välj en annan modell i Inställningar eller uppdatera OpenCode.</string>
+    <string name="server_error_transcription_empty">Inget tal spelades in.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode får inte nå enheter i ditt lokala nätverk. Aktivera Enheter i närheten för OpenCode i Inställningar och försök igen.</string>

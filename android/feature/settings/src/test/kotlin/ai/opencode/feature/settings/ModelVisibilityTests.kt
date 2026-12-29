@@ -12,6 +12,10 @@ import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.model.ModelVisibility
 import ai.opencode.server.model.OpenCodeModel
 import ai.opencode.server.model.OpenCodeModelCatalog
+import ai.opencode.server.model.OpenCodeModelRef
+import ai.opencode.server.model.TranscriptionModel
+import ai.opencode.server.model.TranscriptionSettings
+import ai.opencode.server.model.TranscriptionSupport
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -127,6 +131,116 @@ class ModelVisibilityTests {
         assertEquals(mapOf(server.persistenceID to ModelVisibility(hiddenModelIDs = setOf(mini.id))), shared.get(key))
         store.send(Action.ModelToggled(mini, on = true))
         assertEquals(emptyMap<String, ModelVisibility>(), shared.get(key))
+        store.finish()
+    }
+
+    @Test fun transcriptionSettingsLoadsModelsAndSupport() = runTest {
+        val shared = SettingsTestShared()
+        val dedicated = TranscriptionModel(OpenCodeModel("whisper-1", "openai", "Whisper"), isDedicated = true)
+        val chat = TranscriptionModel(OpenCodeModel("srv-default", "p", "Server Model", variants = listOf("high", "low")), isDedicated = false)
+        val loaded = listOf(dedicated, chat)
+        val store = TestStore(
+            TranscriptionSettingsFeature.State(server),
+            TranscriptionSettingsFeature(),
+            this,
+        ) {
+            this[SharedStore] = shared.store
+            this[OpenCodeClient] = OpenCodeClient.testValue.copy(
+                transcriptionSupport = { _ -> TranscriptionSupport.Supported },
+                transcriptionModels = { _, _ -> loaded },
+            )
+        }
+        store.send(TranscriptionSettingsFeature.Action.Task) { it.copy(isLoading = true, loadError = null) }
+        store.receive(TranscriptionSettingsFeature.Action.Loaded(TranscriptionSupport.Supported, Result.success(loaded))) {
+            it.copy(isLoading = false, support = TranscriptionSupport.Supported, models = loaded, loadError = null)
+        }
+        assertEquals(loaded, store.state.models)
+        assertEquals(TranscriptionSupport.Supported, store.state.support)
+        assertNull(store.state.loadError)
+        store.finish()
+
+        val failure = OpenCodeClientError(message = "models failed", statusCode = 503)
+        val failing = TestStore(
+            TranscriptionSettingsFeature.State(server, support = TranscriptionSupport.Supported, models = loaded),
+            TranscriptionSettingsFeature(),
+            this,
+        ) {
+            this[SharedStore] = shared.store
+            this[OpenCodeClient] = OpenCodeClient.testValue.copy(
+                transcriptionSupport = { _ -> TranscriptionSupport.Supported },
+                transcriptionModels = { _, _ -> throw failure },
+            )
+        }
+        failing.send(TranscriptionSettingsFeature.Action.Task) { it.copy(isLoading = true, loadError = null) }
+        failing.receive(TranscriptionSettingsFeature.Action.Loaded(TranscriptionSupport.Supported, Result.failure(failure))) {
+            it.copy(isLoading = false, support = TranscriptionSupport.Supported, loadError = failure.message)
+        }
+        assertEquals(loaded, failing.state.models)
+        assertEquals(TranscriptionSupport.Supported, failing.state.support)
+        failing.finish()
+    }
+
+    @Test fun transcriptionSettingsUnsupportedServerHidesModelsAndLoadError() = runTest {
+        val shared = SettingsTestShared()
+        val loaded = listOf(TranscriptionModel(OpenCodeModel("whisper-1", "openai", "Whisper"), isDedicated = true))
+        val failure = OpenCodeClientError(message = "models failed", statusCode = 503)
+        for (throws in listOf(true, false)) {
+            val store = TestStore(
+                TranscriptionSettingsFeature.State(server, models = loaded, loadError = "stale"),
+                TranscriptionSettingsFeature(),
+                this,
+            ) {
+                this[SharedStore] = shared.store
+                this[OpenCodeClient] = OpenCodeClient.testValue.copy(
+                    transcriptionSupport = { _ -> TranscriptionSupport.Unsupported },
+                    transcriptionModels = { _, _ -> if (throws) throw failure else loaded },
+                )
+            }
+            store.send(TranscriptionSettingsFeature.Action.Task) { it.copy(isLoading = true, loadError = null) }
+            val models: Result<List<TranscriptionModel>> = if (throws) Result.failure(failure) else Result.success(loaded)
+            store.receive(TranscriptionSettingsFeature.Action.Loaded(TranscriptionSupport.Unsupported, models)) {
+                it.copy(isLoading = false, support = TranscriptionSupport.Unsupported, models = emptyList(), loadError = null)
+            }
+            assertEquals(TranscriptionSupport.Unsupported, store.state.support)
+            assertTrue(store.state.models.isEmpty())
+            assertNull(store.state.loadError)
+            store.finish()
+        }
+    }
+
+    @Test fun transcriptionSettingsPersistsPerServerAndRemovesEmptyEntry() = runTest {
+        val shared = SettingsTestShared()
+        val settingsKey = TranscriptionSettings.byServer
+        val id = server.persistenceID
+        val dedicated = TranscriptionModel(OpenCodeModel("whisper-1", "openai", "Whisper"), isDedicated = true)
+        val helium = TranscriptionModel(
+            OpenCodeModel("gemini-helium", "opencode", "Gemini Helium", variants = listOf("high", "low")),
+            isDedicated = false,
+        )
+        val initial = TranscriptionSettingsFeature.State(
+            server,
+            models = listOf(dedicated, helium),
+            support = TranscriptionSupport.Supported,
+        )
+        val store = TestStore(initial, TranscriptionSettingsFeature(), this) { this[SharedStore] = shared.store }
+
+        store.send(TranscriptionSettingsFeature.Action.LanguageChanged("fr"))
+        assertEquals("fr", shared.get(settingsKey)[id]?.language)
+        store.send(TranscriptionSettingsFeature.Action.LanguageChanged("  "))
+        assertEquals(emptyMap<String, TranscriptionSettings>(), shared.get(settingsKey))
+
+        store.send(TranscriptionSettingsFeature.Action.VariantPicked("low"))
+        assertEquals(OpenCodeModelRef("gemini-helium", "opencode", "low"), shared.get(settingsKey)[id]?.model)
+        store.send(TranscriptionSettingsFeature.Action.VariantPicked(null))
+        assertEquals(OpenCodeModelRef("gemini-helium", "opencode", null), shared.get(settingsKey)[id]?.model)
+
+        store.send(TranscriptionSettingsFeature.Action.ModelPicked(dedicated.model.ref(dedicated.defaultPickedVariant)))
+        assertEquals(OpenCodeModelRef("whisper-1", "openai", null), shared.get(settingsKey)[id]?.model)
+        store.send(TranscriptionSettingsFeature.Action.PromptChanged("names"))
+        store.send(TranscriptionSettingsFeature.Action.ModelPicked(null))
+        assertEquals(TranscriptionSettings(prompt = "names"), shared.get(settingsKey)[id])
+        store.send(TranscriptionSettingsFeature.Action.PromptChanged(""))
+        assertEquals(emptyMap<String, TranscriptionSettings>(), shared.get(settingsKey))
         store.finish()
     }
 }

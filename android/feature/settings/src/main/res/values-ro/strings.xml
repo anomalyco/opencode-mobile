@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Caută modele</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Variantă</string>
+    <string name="settings_transcription_advanced">Avansat</string>
+    <string name="settings_transcription_language">Limbă</string>
+    <string name="settings_transcription_language_placeholder">Auto</string>
+    <string name="settings_transcription_language_footer">Indiciu opțional de limbă, precum en sau zh. Lasă necompletat pentru detectare automată.</string>
+    <string name="settings_transcription_prompt">Solicitare</string>
+    <string name="settings_transcription_prompt_placeholder">Nume, termeni sau context</string>
+    <string name="settings_transcription_prompt_footer">Ghidează ortografia și formularea. Contextul recent al sesiunii și ciorna ta curentă sunt adăugate automat.</string>
+    <string name="settings_transcription_no_models">Niciun model compatibil</string>
+    <string name="settings_transcription_no_models_description">Conectează un model de transcriere sau un model cu suport audio pe acest server.</string>
+    <string name="settings_transcription_no_matching_models">Niciun model potrivit</string>
+    <string name="settings_transcription_model_missing">Alege un model</string>
+    <string name="settings_transcription_default_with_model">Implicit (%1$s)</string>
+    <string name="settings_transcription_no_server">Conectează-te la un server pentru a configura dictarea la distanță.</string>
+    <string name="settings_transcription_footer">Trimite înregistrarea audio către serverul OpenCode conectat în locul recunoașterii vocale de pe dispozitiv.</string>
     <string name="settings_models_show_provider">Arată %1$s</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Editor de mesaje</string>
     <string name="settings_sessions_return_key_sends">Trimite cu tasta Enter</string>
     <string name="settings_sessions_dictation">Dictare</string>
+    <string name="settings_sessions_remote_dictation">Dictare la distanță</string>
     <string name="settings_sessions_send_voice_as_audio">Trimite vocea ca înregistrare audio</string>
     <string name="settings_sessions_audio_footer">Modelele compatibile îți aud înregistrarea. Pentru a edita textul, oprește înregistrarea înainte de trimitere.</string>
     <string name="settings_sessions_transcript_header">Transcriere</string>

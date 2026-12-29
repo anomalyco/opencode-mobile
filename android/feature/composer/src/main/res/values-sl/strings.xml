@@ -190,6 +190,12 @@
     <string name="composer_dictation_locale_unsupported">Narekovanje za vaš jezik še ni na voljo.</string>
     <string name="composer_dictation_audio_unavailable">Zvočne seje za narekovanje ni bilo mogoče začeti.</string>
     <string name="composer_dictation_recognizer_failed">Narekovanja ni bilo mogoče prepisati</string>
+    <string name="composer_dictation_timed_out">Narekovanja ni bilo mogoče prepisati. Časovna omejitev zahteve je potekla.</string>
+    <string name="composer_dictation_model_missing">V nastavitvah izberite model za prepis.</string>
+    <string name="composer_dictation_audio_too_long">Posnetek je predolg za prepis.</string>
+    <string name="composer_dictation_server_failed">Narekovanja ni bilo mogoče prepisati.</string>
+    <string name="composer_dictation_no_server">Za uporabo oddaljenega narekovanja se poveži s strežnikom OpenCode.</string>
+    <string name="composer_dictation_retry_missing">Narekovanja ni bilo mogoče ponoviti. Posnetek ni več na voljo.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Nalaganje, %1$s</string>

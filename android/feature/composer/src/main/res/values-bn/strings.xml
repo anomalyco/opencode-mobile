@@ -184,6 +184,12 @@
     <string name="composer_dictation_locale_unsupported">আপনার ভাষায় শ্রুতিলিখন এখনও উপলব্ধ নয়।</string>
     <string name="composer_dictation_audio_unavailable">শ্রুতিলিখনের জন্য অডিও সেশন শুরু করা যায়নি।</string>
     <string name="composer_dictation_recognizer_failed">শ্রুতিলিখনকে লেখায় রূপান্তর করা যায়নি</string>
+    <string name="composer_dictation_timed_out">শ্রুতিলিখন ট্রান্সক্রাইব করা যায়নি। অনুরোধের সময়সীমা শেষ হয়েছে।</string>
+    <string name="composer_dictation_model_missing">সেটিংসে একটি ট্রান্সক্রিপশন মডেল নির্বাচন করুন।</string>
+    <string name="composer_dictation_audio_too_long">ট্রান্সক্রাইব করার জন্য রেকর্ডিংটি অনেক দীর্ঘ।</string>
+    <string name="composer_dictation_server_failed">শ্রুতিলিখন ট্রান্সক্রাইব করা যায়নি।</string>
+    <string name="composer_dictation_no_server">রিমোট শ্রুতিলিখন ব্যবহার করতে একটি OpenCode সার্ভারের সাথে সংযোগ করুন।</string>
+    <string name="composer_dictation_retry_missing">শ্রুতিলিখন আবার চেষ্টা করা যায়নি। রেকর্ডিংটি আর পাওয়া যাচ্ছে না।</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">আপলোড হচ্ছে, %1$s</string>

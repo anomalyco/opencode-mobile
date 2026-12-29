@@ -181,6 +181,12 @@
     <string name="composer_dictation_locale_unsupported">听写暂不支持你的语言。</string>
     <string name="composer_dictation_audio_unavailable">听写无法启动音频会话。</string>
     <string name="composer_dictation_recognizer_failed">无法将听写转换为文字</string>
+    <string name="composer_dictation_timed_out">无法转写听写内容。请求超时。</string>
+    <string name="composer_dictation_model_missing">请在设置中选择转写模型。</string>
+    <string name="composer_dictation_audio_too_long">录音过长，无法转写。</string>
+    <string name="composer_dictation_server_failed">无法转写听写内容。</string>
+    <string name="composer_dictation_no_server">连接到 OpenCode 服务器以使用远程听写。</string>
+    <string name="composer_dictation_retry_missing">无法重试听写。录音已不可用。</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">正在上传，%1$s</string>
