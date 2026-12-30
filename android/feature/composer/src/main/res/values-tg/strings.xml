@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">Тасвир</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">Дастрасӣ ба микрофон барои OpenCode хомӯш аст. Онро дар танзимот фаъол кунед.</string>
+    <string name="composer_dictation_system_service">Хидмати шинохти нутқи система дастрас нест ё дархостро рад кард. Иҷозати микрофонро дар танзимот тафтиш кунед ё хидмати дигари нутқро интихоб кунед.</string>
     <string name="composer_dictation_locale_unsupported">Дикта ҳанӯз барои забони шумо дастрас нест.</string>
     <string name="composer_dictation_audio_unavailable">Дикта сессияи аудиоиро оғоз карда натавонист.</string>
     <string name="composer_dictation_recognizer_failed">Ба матн табдил додани дикта нашуд</string>

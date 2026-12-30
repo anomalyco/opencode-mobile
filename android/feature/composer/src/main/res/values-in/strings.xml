@@ -178,6 +178,7 @@
     <string name="composer_photo_viewer_image_format">Gambar</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">Akses mikrofon untuk OpenCode nonaktif. Aktifkan di Pengaturan.</string>
+    <string name="composer_dictation_system_service">Layanan pengenalan suara sistem tidak tersedia atau menolak permintaan. Periksa izin mikrofon di Setelan atau pilih layanan suara lain.</string>
     <string name="composer_dictation_locale_unsupported">Dikte belum tersedia untuk bahasa Anda.</string>
     <string name="composer_dictation_audio_unavailable">Dikte gagal memulai sesi audio.</string>
     <string name="composer_dictation_recognizer_failed">Gagal mentranskripsikan dikte</string>

@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">تصویر</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode کے لیے مائیکروفون تک رسائی بند ہے۔ اسے ترتیبات میں فعال کریں۔</string>
+    <string name="composer_dictation_system_service">سسٹم کی تقریر شناخت سروس دستیاب نہیں یا درخواست مسترد کر دی۔ ترتیبات میں مائیکروفون کی اجازت چیک کریں یا کوئی اور تقریر سروس منتخب کریں۔</string>
     <string name="composer_dictation_locale_unsupported">آپ کی زبان کے لیے ڈکٹیشن ابھی دستیاب نہیں ہے۔</string>
     <string name="composer_dictation_audio_unavailable">ڈکٹیشن آڈیو سیشن شروع نہیں کر سکا۔</string>
     <string name="composer_dictation_recognizer_failed">ڈکٹیشن کو متن میں تبدیل نہیں کیا جا سکا</string>

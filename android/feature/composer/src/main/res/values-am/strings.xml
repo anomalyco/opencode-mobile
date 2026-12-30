@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">ምስል</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">ለOpenCode የማይክሮፎን መዳረሻ ጠፍቷል። በቅንብሮች ውስጥ አንቃው።</string>
+    <string name="composer_dictation_system_service">የስርዓቱ የንግግር መለያ አገልግሎት አይገኝም ወይም ጥያቄውን ውድቅ አድርጓል። በቅንብሮች ውስጥ የማይክሮፎን ፈቃዱን ያረጋግጡ ወይም ሌላ የንግግር አገልግሎት ይምረጡ።</string>
     <string name="composer_dictation_locale_unsupported">በቋንቋዎ በድምፅ መጻፍ እስካሁን አይገኝም።</string>
     <string name="composer_dictation_audio_unavailable">በድምፅ ለመጻፍ የድምጽ ክፍለ ጊዜ መጀመር አልተቻለም።</string>
     <string name="composer_dictation_recognizer_failed">ድምፁን ወደ ጽሑፍ መቀየር አልተቻለም</string>

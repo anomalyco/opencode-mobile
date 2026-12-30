@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">Kuva</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode ei saa käyttää mikrofonia. Salli käyttö asetuksissa.</string>
+    <string name="composer_dictation_system_service">Järjestelmän puheentunnistuspalvelu ei ole käytettävissä tai hylkäsi pyynnön. Tarkista mikrofonin käyttöoikeus asetuksista tai valitse toinen puhepalvelu.</string>
     <string name="composer_dictation_locale_unsupported">Sanelu ei ole vielä käytettävissä kielelläsi.</string>
     <string name="composer_dictation_audio_unavailable">Sanelun ääni-istunnon aloitus epäonnistui.</string>
     <string name="composer_dictation_recognizer_failed">Sanelun muuttaminen tekstiksi epäonnistui</string>

@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">Pilt</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode\'i juurdepääs mikrofonile on väljas. Luba see seadetes.</string>
+    <string name="composer_dictation_system_service">Süsteemi kõnetuvastusteenus ei ole saadaval või keeldus taotlusest. Kontrollige mikrofoni luba seadetes või valige teine kõneteenus.</string>
     <string name="composer_dictation_locale_unsupported">Dikteerimine pole sinu keeles veel saadaval.</string>
     <string name="composer_dictation_audio_unavailable">Dikteerimise heliseansi käivitamine ebaõnnestus.</string>
     <string name="composer_dictation_recognizer_failed">Dikteeritud teksti tuvastamine ebaõnnestus</string>

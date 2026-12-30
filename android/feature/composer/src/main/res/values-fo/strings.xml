@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">Mynd</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">Atgongd til mikrofonina er sløkt fyri OpenCode. Virkja hana í innstillingunum.</string>
+    <string name="composer_dictation_system_service">Taluskennitænastan í skipanini er ikki tøkur ella noktaði fyrispurningin. Kanna mikrofonloyvið í innstillingunum ella vel eina aðra talutænastu.</string>
     <string name="composer_dictation_locale_unsupported">Taluinnsláttur er ikki tøkur á tínum máli enn.</string>
     <string name="composer_dictation_audio_unavailable">Taluinnslátturin kundi ikki byrja eina ljóðsetu.</string>
     <string name="composer_dictation_recognizer_failed">Kundi ikki skriva taluna niður</string>

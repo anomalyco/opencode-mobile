@@ -187,6 +187,7 @@
     <string name="composer_photo_viewer_image_format">Vaizdas</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode prieiga prie mikrofono išjungta. Įjunkite ją nustatymuose.</string>
+    <string name="composer_dictation_system_service">Sistemos kalbos atpažinimo paslauga nepasiekiama arba atmetė užklausą. Patikrinkite mikrofono leidimą nustatymuose arba pasirinkite kitą kalbos paslaugą.</string>
     <string name="composer_dictation_locale_unsupported">Diktavimas jūsų kalba dar negalimas.</string>
     <string name="composer_dictation_audio_unavailable">Nepavyko pradėti diktavimo garso seanso.</string>
     <string name="composer_dictation_recognizer_failed">Nepavyko atpažinti diktuojamo teksto</string>

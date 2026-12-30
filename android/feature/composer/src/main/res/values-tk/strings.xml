@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">Surat</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode üçin mikrofona giriş ýapyk. Sazlamalarda açyň.</string>
+    <string name="composer_dictation_system_service">Sisteminiň gep tanamak hyzmaty elýeterli däl ýa-da haýyşy ret etdi. Sazlamalarda mikrofona rugsady barlaň ýa-da başga gep hyzmatyny saýlaň.</string>
     <string name="composer_dictation_locale_unsupported">Diliňiz üçin ses bilen ýazmak entek elýeterli däl.</string>
     <string name="composer_dictation_audio_unavailable">Ses bilen ýazmak üçin ses sessiýasyny başladyp bolmady.</string>
     <string name="composer_dictation_recognizer_failed">Sesi tekste öwrüp bolmady</string>

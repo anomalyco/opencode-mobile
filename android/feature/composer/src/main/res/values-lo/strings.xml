@@ -178,6 +178,7 @@
     <string name="composer_photo_viewer_image_format">ຮູບພາບ</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">ປິດການເຂົ້າເຖິງໄມໂຄຣໂຟນສຳລັບ OpenCode ຢູ່. ເປີດໃຊ້ໃນການຕັ້ງຄ່າ.</string>
+    <string name="composer_dictation_system_service">ບໍລິການຮັບຮູ້ສຽງຂອງລະບົບບໍ່ສາມາດໃຊ້ໄດ້ ຫຼື ປະຕິເສດຄຳຂໍ. ກວດສອບສິດໄມໂຄຣໂຟນໃນການຕັ້ງຄ່າ ຫຼື ເລືອກບໍລິການສຽງອື່ນ.</string>
     <string name="composer_dictation_locale_unsupported">ຍັງບໍ່ຮອງຮັບການປ້ອນດ້ວຍສຽງໃນພາສາຂອງເຈົ້າ.</string>
     <string name="composer_dictation_audio_unavailable">ການປ້ອນດ້ວຍສຽງເລີ່ມເຊດຊັນສຽງບໍ່ໄດ້.</string>
     <string name="composer_dictation_recognizer_failed">ປ່ຽນສຽງເປັນຂໍ້ຄວາມບໍ່ໄດ້</string>

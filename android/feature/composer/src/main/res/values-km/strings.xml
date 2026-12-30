@@ -178,6 +178,7 @@
     <string name="composer_photo_viewer_image_format">រូបភាព</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">ការចូលប្រើមីក្រូហ្វូនសម្រាប់ OpenCode ត្រូវបានបិទ។ សូមបើកវាក្នុងការកំណត់។</string>
+    <string name="composer_dictation_system_service">សេវាកម្មសម្គាល់សំដីរបស់ប្រព័ន្ធមិនអាចប្រើបាន ឬបដិសេធសំណើ។ សូមពិនិត្យសិទ្ធិមីក្រូហ្វូនក្នុងការកំណត់ ឬជ្រើសរើសសេវាសំដីផ្សេង។</string>
     <string name="composer_dictation_locale_unsupported">មិនទាន់អាចបញ្ចូលអត្ថបទដោយសំឡេងជាភាសារបស់អ្នកបានទេ។</string>
     <string name="composer_dictation_audio_unavailable">ការបញ្ចូលអត្ថបទដោយសំឡេងមិនអាចចាប់ផ្តើមសម័យសំឡេងបានទេ។</string>
     <string name="composer_dictation_recognizer_failed">មិនអាចបម្លែងសំឡេងទៅជាអត្ថបទបាន</string>

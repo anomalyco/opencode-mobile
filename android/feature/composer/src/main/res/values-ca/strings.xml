@@ -184,6 +184,7 @@
     <string name="composer_photo_viewer_image_format">Imatge</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">L\'accés al micròfon està desactivat per a OpenCode. Habilita\'l a Configuració.</string>
+    <string name="composer_dictation_system_service">El servei de reconeixement de veu del sistema no està disponible o ha rebutjat la sol·licitud. Comprova el permís del micròfon a Configuració o tria un altre servei de veu.</string>
     <string name="composer_dictation_locale_unsupported">El dictat encara no està disponible en la teva llengua.</string>
     <string name="composer_dictation_audio_unavailable">El dictat no ha pogut iniciar una sessió d\'àudio.</string>
     <string name="composer_dictation_recognizer_failed">No s\'ha pogut transcriure el dictat</string>

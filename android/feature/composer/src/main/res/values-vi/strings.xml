@@ -178,6 +178,7 @@
     <string name="composer_photo_viewer_image_format">Hình ảnh</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">Quyền truy cập micrô của OpenCode đang tắt. Hãy bật trong cài đặt.</string>
+    <string name="composer_dictation_system_service">Dịch vụ nhận dạng giọng nói của hệ thống không khả dụng hoặc đã từ chối yêu cầu. Kiểm tra quyền micrô trong Cài đặt hoặc chọn dịch vụ giọng nói khác.</string>
     <string name="composer_dictation_locale_unsupported">Chưa hỗ trợ nhập bằng giọng nói cho ngôn ngữ của bạn.</string>
     <string name="composer_dictation_audio_unavailable">Không thể bắt đầu phiên âm thanh để nhập bằng giọng nói.</string>
     <string name="composer_dictation_recognizer_failed">Không thể chuyển giọng nói thành văn bản</string>

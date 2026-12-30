@@ -178,6 +178,7 @@
     <string name="composer_photo_viewer_image_format">Imej</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">Akses mikrofon untuk OpenCode dimatikan. Dayakannya dalam Tetapan.</string>
+    <string name="composer_dictation_system_service">Perkhidmatan pengecaman pertuturan sistem tidak tersedia atau menolak permintaan. Semak kebenaran mikrofon dalam Tetapan atau pilih perkhidmatan pertuturan lain.</string>
     <string name="composer_dictation_locale_unsupported">Imlak belum tersedia untuk bahasa anda.</string>
     <string name="composer_dictation_audio_unavailable">Imlak tidak dapat memulakan sesi audio.</string>
     <string name="composer_dictation_recognizer_failed">Tidak dapat mentranskripsikan imlak</string>

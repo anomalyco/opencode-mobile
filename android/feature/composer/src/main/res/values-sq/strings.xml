@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">Imazhi</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">Qasja te mikrofoni është çaktivizuar për OpenCode. Aktivizoje te Cilësimet.</string>
+    <string name="composer_dictation_system_service">Shërbimi i njohjes së të folurit të sistemit nuk është i disponueshëm ose refuzoi kërkesën. Kontrollo lejen e mikrofonit në Cilësimet ose zgjidh një shërbim tjetër të të folurit.</string>
     <string name="composer_dictation_locale_unsupported">Diktimi nuk është ende i disponueshëm për gjuhën tënde.</string>
     <string name="composer_dictation_audio_unavailable">Diktimi nuk nisi dot një sesion audio.</string>
     <string name="composer_dictation_recognizer_failed">Nuk u transkriptua dot diktimi</string>

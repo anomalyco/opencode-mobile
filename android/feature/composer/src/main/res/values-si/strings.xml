@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">රූපය</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode සඳහා මයික්‍රෆෝන ප්‍රවේශය අක්‍රියයි. සැකසීම් තුළ එය සක්‍රිය කරන්න.</string>
+    <string name="composer_dictation_system_service">පද්ධති කථන හඳුනාගැනීමේ සේවාව නොමැත හෝ ඉල්ලීම ප්‍රතික්ෂේප කළේය. සැකසීම් තුළ මයික්‍රෆෝන අවසරය පරීක්ෂා කරන්න හෝ වෙනත් කථන සේවාවක් තෝරන්න.</string>
     <string name="composer_dictation_locale_unsupported">ඔබේ භාෂාව සඳහා හඬින් ලිවීම තවම ලබාගත නොහැකියි.</string>
     <string name="composer_dictation_audio_unavailable">හඬින් ලිවීම සඳහා ශ්රව්ය සැසියක් ආරම්භ කිරීමට නොහැකි විය.</string>
     <string name="composer_dictation_recognizer_failed">කී දේ පෙළට හැරවීමට නොහැකි විය</string>

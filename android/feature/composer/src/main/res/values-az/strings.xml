@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">Şəkil</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode üçün mikrofona giriş bağlıdır. Tənzimləmələrdə aktivləşdirin.</string>
+    <string name="composer_dictation_system_service">Sistemin nitq tanıma xidməti əlçatan deyil və ya sorğunu rədd etdi. Tənzimləmələrdə mikrofon icazəsini yoxlayın və ya başqa nitq xidməti seçin.</string>
     <string name="composer_dictation_locale_unsupported">Diliniz üçün diktə hələ əlçatan deyil.</string>
     <string name="composer_dictation_audio_unavailable">Diktə üçün səs sessiyası başladıla bilmədi.</string>
     <string name="composer_dictation_recognizer_failed">Diktəni mətnə çevirmək mümkün olmadı</string>

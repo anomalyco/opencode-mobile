@@ -184,6 +184,7 @@
     <string name="composer_photo_viewer_image_format">Imagem</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">O acesso ao microfone está desativado para o OpenCode. Ative nas configurações.</string>
+    <string name="composer_dictation_system_service">O serviço de reconhecimento de fala do sistema não está disponível ou recusou a solicitação. Verifique a permissão do microfone nas configurações ou escolha outro serviço de fala.</string>
     <string name="composer_dictation_locale_unsupported">O ditado ainda não está disponível no seu idioma.</string>
     <string name="composer_dictation_audio_unavailable">O ditado não conseguiu iniciar uma sessão de áudio.</string>
     <string name="composer_dictation_recognizer_failed">Não foi possível transcrever o ditado</string>

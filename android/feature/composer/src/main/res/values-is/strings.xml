@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">Mynd</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">Slökkt er á aðgangi OpenCode að hljóðnema. Virkjaðu hann í stillingum.</string>
+    <string name="composer_dictation_system_service">Talgreiningarþjónusta kerfisins er ekki tiltæk eða hafnaði beiðninni. Athugaðu hljóðnemaheimild í stillingum eða veldu aðra talþjónustu.</string>
     <string name="composer_dictation_locale_unsupported">Talinnsláttur er ekki enn í boði á þínu tungumáli.</string>
     <string name="composer_dictation_audio_unavailable">Ekki tókst að hefja hljóðupptöku fyrir talinnslátt.</string>
     <string name="composer_dictation_recognizer_failed">Ekki tókst að breyta tali í texta</string>

@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">ފޮޓޯ</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode އަށް މައިކްރޮފޯން ބޭނުންކުރުން ވަނީ އޮފްކޮށްފައި. ސެޓިންގްސްއިން ހުއްދަ ދޭ.</string>
+    <string name="composer_dictation_system_service">ސިސްޓަމްގެ ވާހަކަދައްކާ ރިކޮގްނިޝަން ޚިދުމަތް ނެތް ނުވަތަ އެދުމެއް ދެކޮޅުވެރިކުރިއެވެ. ސެޓިންގްސްގައި މައިކްރޯފޯން ހުއްދަ ބައްލަވާ ނުވަތަ އެހެން ޚިދުމަތެއް ނަގަވާ.</string>
     <string name="composer_dictation_locale_unsupported">ތިބާގެ ބަހަށް އަޑުން ލިޔުން އަދި ލިބެން ނެތް.</string>
     <string name="composer_dictation_audio_unavailable">އަޑުން ލިޔުމަށް އޯޑިއޯ ސެޝަނެއް ނުފެށުނު.</string>
     <string name="composer_dictation_recognizer_failed">އަޑު ލިޔުމަށް ބަދަލު ނުކުރެވުނު</string>

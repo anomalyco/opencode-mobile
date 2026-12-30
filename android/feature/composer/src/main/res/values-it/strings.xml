@@ -184,6 +184,7 @@
     <string name="composer_photo_viewer_image_format">Immagine</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">L\'accesso al microfono è disattivato per OpenCode. Abilitalo nelle impostazioni.</string>
+    <string name="composer_dictation_system_service">Il servizio di riconoscimento vocale del sistema non è disponibile o ha rifiutato la richiesta. Controlla l’autorizzazione del microfono nelle impostazioni o scegli un altro servizio vocale.</string>
     <string name="composer_dictation_locale_unsupported">La dettatura non è ancora disponibile per la tua lingua.</string>
     <string name="composer_dictation_audio_unavailable">Impossibile avviare una sessione audio per la dettatura.</string>
     <string name="composer_dictation_recognizer_failed">Impossibile trascrivere la dettatura</string>

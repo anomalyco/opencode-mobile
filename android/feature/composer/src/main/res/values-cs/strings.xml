@@ -187,6 +187,7 @@
     <string name="composer_photo_viewer_image_format">Obrázek</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode nemá přístup k mikrofonu. Povolte ho v nastavení.</string>
+    <string name="composer_dictation_system_service">Služba rozpoznávání řeči systému není dostupná nebo požadavek odmítla. Zkontrolujte oprávnění mikrofonu v nastavení nebo vyberte jinou službu řeči.</string>
     <string name="composer_dictation_locale_unsupported">Diktování zatím není dostupné pro váš jazyk.</string>
     <string name="composer_dictation_audio_unavailable">Nepodařilo se spustit nahrávání pro diktování.</string>
     <string name="composer_dictation_recognizer_failed">Nepodařilo se přepsat diktování</string>

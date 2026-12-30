@@ -184,6 +184,7 @@
     <string name="composer_photo_viewer_image_format">תמונה</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">הגישה למיקרופון כבויה עבור OpenCode. הפעל אותה בהגדרות.</string>
+    <string name="composer_dictation_system_service">שירות זיהוי הדיבור של המערכת אינו זמין או דחה את הבקשה. בדוק את הרשאת המיקרופון בהגדרות או בחר שירות דיבור אחר.</string>
     <string name="composer_dictation_locale_unsupported">הכתבה עדיין לא זמינה בשפה שלך.</string>
     <string name="composer_dictation_audio_unavailable">ההכתבה לא הצליחה להפעיל את האודיו.</string>
     <string name="composer_dictation_recognizer_failed">לא ניתן לתמלל את ההכתבה</string>

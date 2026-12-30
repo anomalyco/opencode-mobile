@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">Görsel</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode için mikrofon erişimi kapalı. Ayarlardan etkinleştirin.</string>
+    <string name="composer_dictation_system_service">Sistemin konuşma tanıma hizmeti kullanılamıyor veya isteği reddetti. Ayarlardan mikrofon iznini kontrol edin ya da başka bir konuşma hizmeti seçin.</string>
     <string name="composer_dictation_locale_unsupported">Dikte henüz dilinizde kullanılamıyor.</string>
     <string name="composer_dictation_audio_unavailable">Dikte için ses oturumu başlatılamadı.</string>
     <string name="composer_dictation_recognizer_failed">Dikte metne dönüştürülemedi</string>

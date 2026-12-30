@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">Պատկեր</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode-ի համար խոսափողի հասանելիությունն անջատված է։ Միացրեք կարգավորումներում։</string>
+    <string name="composer_dictation_system_service">Համակարգի խոսքի ճանաչման ծառայությունը հասանելի չէ կամ մերժել է հարցումը։ Ստուգեք խոսափողի թույլտվությունը կարգավորումներում կամ ընտրեք այլ խոսքի ծառայություն։</string>
     <string name="composer_dictation_locale_unsupported">Ձեր լեզվով թելադրումը դեռ հասանելի չէ։</string>
     <string name="composer_dictation_audio_unavailable">Չհաջողվեց սկսել թելադրման ձայնային նիստը։</string>
     <string name="composer_dictation_recognizer_failed">Չհաջողվեց թելադրումը տեքստի վերածել</string>

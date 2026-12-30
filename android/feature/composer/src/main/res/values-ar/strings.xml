@@ -193,6 +193,7 @@
     <string name="composer_photo_viewer_image_format">صورة</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">الوصول إلى الميكروفون متوقف لـ OpenCode. فعّله في الإعدادات.</string>
+    <string name="composer_dictation_system_service">خدمة التعرف على الكلام في النظام غير متاحة أو رفضت الطلب. تحقق من إذن الميكروفون في الإعدادات أو اختر خدمة كلام أخرى.</string>
     <string name="composer_dictation_locale_unsupported">الإملاء غير متاح للغتك بعد.</string>
     <string name="composer_dictation_audio_unavailable">تعذّر بدء جلسة صوتية للإملاء.</string>
     <string name="composer_dictation_recognizer_failed">تعذّر تحويل الإملاء إلى نص</string>

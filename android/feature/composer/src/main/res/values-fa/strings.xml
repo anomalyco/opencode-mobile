@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">تصویر</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">دسترسی به میکروفون برای OpenCode خاموش است. آن را در تنظیمات فعال کنید.</string>
+    <string name="composer_dictation_system_service">سرویس تشخیص گفتار سیستم در دسترس نیست یا درخواست را رد کرد. مجوز میکروفون را در تنظیمات بررسی کنید یا سرویس گفتار دیگری انتخاب کنید.</string>
     <string name="composer_dictation_locale_unsupported">تایپ صوتی هنوز برای زبان شما در دسترس نیست.</string>
     <string name="composer_dictation_audio_unavailable">تایپ صوتی نتوانست جلسه صوتی را شروع کند.</string>
     <string name="composer_dictation_recognizer_failed">تبدیل تایپ صوتی به متن ممکن نشد</string>

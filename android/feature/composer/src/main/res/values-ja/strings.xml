@@ -178,6 +178,7 @@
     <string name="composer_photo_viewer_image_format">画像</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCodeのマイクへのアクセスがオフです。設定で有効にしてください。</string>
+    <string name="composer_dictation_system_service">システムの音声認識サービスが利用できないか、リクエストを拒否しました。設定でマイクの権限を確認するか、別の音声サービスを選択してください。</string>
     <string name="composer_dictation_locale_unsupported">お使いの言語では、まだ音声入力を利用できません。</string>
     <string name="composer_dictation_audio_unavailable">音声入力の音声セッションを開始できませんでした。</string>
     <string name="composer_dictation_recognizer_failed">音声を文字に変換できませんでした</string>

@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">Bild</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">Mikrofonåtkomst är avstängd för OpenCode. Aktivera den i inställningarna.</string>
+    <string name="composer_dictation_system_service">Systemets taligenkänningstjänst är inte tillgänglig eller avvisade begäran. Kontrollera mikrofontillståndet i inställningarna eller välj en annan taletjänst.</string>
     <string name="composer_dictation_locale_unsupported">Diktering är inte tillgänglig på ditt språk än.</string>
     <string name="composer_dictation_audio_unavailable">Dikteringen kunde inte starta en ljudsession.</string>
     <string name="composer_dictation_recognizer_failed">Kunde inte transkribera dikteringen</string>

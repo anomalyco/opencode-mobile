@@ -19,6 +19,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -541,5 +542,25 @@ class LiveDictationTests {
         adopting.join()
         settle()
         assertFalse("the mic outlived its cancelled press", fake.micIsOn)
+    }
+
+    @Test fun localeMatchesMandarinReportedAsCmn() {
+        assertEquals("cmn-Hans-CN", bestDictationLocale(listOf("en-US", "cmn-Hans-CN"), Locale.forLanguageTag("zh-Hans-CN")))
+        assertEquals("cmn-Hans-CN", bestDictationLocale(listOf("en-US", "cmn-Hans-CN"), Locale.forLanguageTag("zh-CN")))
+        assertEquals("zh-CN", bestDictationLocale(listOf("en-US", "zh-CN"), Locale.forLanguageTag("cmn-Hans-CN")))
+    }
+
+    @Test fun localePrefersSameRegionThenScript() {
+        assertEquals("zh-Hant-TW", bestDictationLocale(listOf("zh-Hans-CN", "zh-Hant-TW"), Locale.forLanguageTag("zh-TW")))
+        assertEquals("cmn-Hant-TW", bestDictationLocale(listOf("cmn-Hans-CN", "cmn-Hant-TW"), Locale.forLanguageTag("zh-Hant-HK")))
+    }
+
+    @Test fun localeFallsBackToEnglishOrUnsupported() {
+        assertEquals("en-US", bestDictationLocale(listOf("fr-FR", "en-US"), Locale.forLanguageTag("ja-JP")))
+        try {
+            bestDictationLocale(listOf("fr-FR"), Locale.forLanguageTag("ja-JP"))
+            fail("expected LocaleUnsupported")
+        } catch (_: DictationError.LocaleUnsupported) {
+        }
     }
 }

@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">تصویر</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode لئی مائیکروفون دی رسائی بند اے۔ ایس نوں ترتیبات وچ چالو کرو۔</string>
+    <string name="composer_dictation_system_service">سسٹم دی تقریر پچھان سروس دستیاب نئیں یا درخواست رد کر دتی۔ ترتیبات وچ مائیکروفون دی اجازت ویکھو یا کوئی ہور تقریر سروس چنو۔</string>
     <string name="composer_dictation_locale_unsupported">تہاڈی بولی لئی ڈکٹیشن ہلے دستیاب نئیں اے۔</string>
     <string name="composer_dictation_audio_unavailable">ڈکٹیشن آڈیو سیشن شروع نئیں کر سکیا۔</string>
     <string name="composer_dictation_recognizer_failed">ڈکٹیشن نوں لکھت وچ نئیں بدلیا جا سکیا</string>

@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">სურათი</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode-ს მიკროფონზე წვდომა გამორთული აქვს. ჩართეთ პარამეტრებში.</string>
+    <string name="composer_dictation_system_service">სისტემის მეტყველების ამოცნობის სერვისი მიუწვდომელია ან მოთხოვნა უარყო. შეამოწმეთ მიკროფონის ნებართვა პარამეტრებში ან აირჩიეთ სხვა მეტყველების სერვისი.</string>
     <string name="composer_dictation_locale_unsupported">თქვენს ენაზე კარნახი ჯერ მიუწვდომელია.</string>
     <string name="composer_dictation_audio_unavailable">კარნახისთვის აუდიოსესია ვერ დაიწყო.</string>
     <string name="composer_dictation_recognizer_failed">ნაკარნახევი ტექსტი ვერ ამოიცნო</string>

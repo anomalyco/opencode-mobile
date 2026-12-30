@@ -211,6 +211,7 @@ object DictationLatency {
 
 sealed class DictationError(val errorDescription: String) : Exception(errorDescription) {
     class MicrophoneDenied : DictationError(localized(R.string.composer_dictation_microphone_denied))
+    class SystemSpeechService : DictationError(localized(R.string.composer_dictation_system_service))
     class LocaleUnsupported : DictationError(localized(R.string.composer_dictation_locale_unsupported))
     class AudioFormatUnavailable : DictationError(localized(R.string.composer_dictation_audio_unavailable))
 
@@ -478,13 +479,14 @@ private class SpeechSetup(private val context: Context) {
      */
     suspend fun loadedModel(install: Boolean): LoadedSpeech {
         val (language, onDevice, isInstallFallback) = setup(install)
+        val appHasMicrophone = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         return withContext(Dispatchers.Main) {
             val recognizer = if (onDevice) {
                 SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
             } else {
                 SpeechRecognizer.createSpeechRecognizer(context)
             }
-            LoadedSpeech(recognizer, language, onDevice, isInstallFallback)
+            LoadedSpeech(recognizer, language, onDevice, isInstallFallback, appHasMicrophone)
         }
     }
 
@@ -496,7 +498,7 @@ private class SpeechSetup(private val context: Context) {
         resolved?.let { return it }
         val onDevice = withContext(Dispatchers.Main) { SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }
         val available = withContext(Dispatchers.Main) { SpeechRecognizer.isRecognitionAvailable(context) }
-        if (!onDevice && !available) throw DictationError.LocaleUnsupported()
+        if (!onDevice && !available) throw DictationError.SystemSpeechService()
         val support = withTimeoutOrNull(INSTALL_WAIT) { support(onDevice) }
         val supported = when {
             support == null -> null
@@ -581,14 +583,7 @@ private class SpeechSetup(private val context: Context) {
         return false
     }
 
-    private fun bestLocale(supported: List<String>?): String {
-        val current = Locale.getDefault()
-        val tag = current.toLanguageTag()
-        if (supported == null) return tag
-        if (supported.any { it.equals(tag, ignoreCase = true) }) return tag
-        supported.firstOrNull { Locale.forLanguageTag(it).language == current.language }?.let { return it }
-        return supported.firstOrNull { it.equals("en-US", ignoreCase = true) } ?: throw DictationError.LocaleUnsupported()
-    }
+    private fun bestLocale(supported: List<String>?): String = bestDictationLocale(supported)
 
     private companion object {
         val mainExecutor = Executor(Handler(Looper.getMainLooper())::post)
@@ -597,6 +592,44 @@ private class SpeechSetup(private val context: Context) {
         val INSTALL_WAIT = 5.minutes
     }
 }
+
+/**
+ * The supported recognizer language tag closest to [current]. Speech services report Mandarin as
+ * `cmn` (for example `cmn-Hans-CN`), which names the same language as `zh`, so both match; script
+ * and region break ties inside a language.
+ */
+internal fun bestDictationLocale(supported: List<String>?, current: Locale = Locale.getDefault()): String {
+    val tag = current.toLanguageTag()
+    if (supported == null) return tag
+    if (supported.any { it.equals(tag, ignoreCase = true) }) return tag
+    val wanted = normalizeDictationLanguage(current.language)
+    val sameLanguage = supported.filter { normalizeDictationLanguage(languageOfDictationTag(it)) == wanted }
+    if (sameLanguage.isNotEmpty()) {
+        val script = current.script
+        if (script.isNotEmpty()) {
+            sameLanguage.firstOrNull { scriptOfDictationTag(it).equals(script, ignoreCase = true) }?.let { return it }
+        }
+        val region = current.country
+        if (region.isNotEmpty()) {
+            sameLanguage.firstOrNull { regionOfDictationTag(it).equals(region, ignoreCase = true) }?.let { return it }
+        }
+        return sameLanguage.first()
+    }
+    return supported.firstOrNull { it.equals("en-US", ignoreCase = true) } ?: throw DictationError.LocaleUnsupported()
+}
+
+private fun normalizeDictationLanguage(language: String): String = when (language.lowercase()) {
+    "cmn", "zh", "zho", "chi" -> "zh"
+    else -> language.lowercase()
+}
+
+private fun languageOfDictationTag(tag: String): String = tag.substringBefore('-').substringBefore('_').lowercase()
+
+private fun scriptOfDictationTag(tag: String): String =
+    tag.split('-', '_').drop(1).firstOrNull { it.length == 4 && it.all(Char::isLetter) } ?: ""
+
+private fun regionOfDictationTag(tag: String): String =
+    tag.split('-', '_').drop(1).firstOrNull { (it.length == 2 && it.all(Char::isLetter)) || (it.length == 3 && it.all(Char::isDigit)) } ?: ""
 
 /** The service can retain the listener after destroy(). Detach the waiting press even if it never calls back. */
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
@@ -623,6 +656,7 @@ private class LoadedSpeech(
     private val language: String,
     private val onDevice: Boolean,
     private val isInstallFallback: Boolean,
+    private val appHasMicrophone: Boolean,
 ) {
     private val done = CompletableDeferred<Unit>()
     private var results: Channel<DictationResult>? = null
@@ -712,7 +746,10 @@ private class LoadedSpeech(
             when (error) {
                 // Nothing (more) was said: the recording simply ends.
                 SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT, SpeechRecognizer.ERROR_CLIENT -> end(null)
-                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> end(DictationError.MicrophoneDenied())
+                // The recognizer service can report its own missing permission; the app's grant
+                // tells the two apart.
+                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ->
+                    end(if (appHasMicrophone) DictationError.SystemSpeechService() else DictationError.MicrophoneDenied())
                 SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE ->
                     end(DictationError.LocaleUnsupported())
                 else -> {

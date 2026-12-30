@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">Зураг</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode-ийн микрофонд хандах эрх хаалттай байна. Тохиргооноос идэвхжүүлнэ үү.</string>
+    <string name="composer_dictation_system_service">Системийн яриа таних үйлчилгээ боломжгүй эсвэл хүсэлтийг татгалзлаа. Тохиргооноос микрофоны зөвшөөрлийг шалгах эсвэл өөр ярианы үйлчилгээ сонгоно уу.</string>
     <string name="composer_dictation_locale_unsupported">Таны хэлээр дуугаар бичих боломж хараахан алга.</string>
     <string name="composer_dictation_audio_unavailable">Дуугаар бичих аудио сессийг эхлүүлж чадсангүй.</string>
     <string name="composer_dictation_recognizer_failed">Яриаг бичвэр болгож чадсангүй</string>

@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">Kép</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">Az OpenCode mikrofonhozzáférése ki van kapcsolva. Engedélyezze a beállításokban.</string>
+    <string name="composer_dictation_system_service">A rendszer beszédfelismerő szolgáltatása nem érhető el, vagy elutasította a kérést. Ellenőrizze a mikrofon engedélyét a beállításokban, vagy válasszon másik beszédszolgáltatást.</string>
     <string name="composer_dictation_locale_unsupported">A diktálás még nem érhető el az Ön nyelvén.</string>
     <string name="composer_dictation_audio_unavailable">Nem sikerült elindítani a hangrögzítést a diktáláshoz.</string>
     <string name="composer_dictation_recognizer_failed">Nem sikerült átírni a diktálást</string>

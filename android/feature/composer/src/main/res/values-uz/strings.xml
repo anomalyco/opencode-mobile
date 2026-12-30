@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">Rasm</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode uchun mikrofonga ruxsat berilmagan. Sozlamalarda ruxsat bering.</string>
+    <string name="composer_dictation_system_service">Tizimning nutqni aniqlash xizmati mavjud emas yoki so‘rovni rad etdi. Sozlamalarda mikrofon ruxsatini tekshiring yoki boshqa nutq xizmatini tanlang.</string>
     <string name="composer_dictation_locale_unsupported">Tilingiz uchun ovozli kiritish hali mavjud emas.</string>
     <string name="composer_dictation_audio_unavailable">Ovozli kiritish audio sessiyani boshlay olmadi.</string>
     <string name="composer_dictation_recognizer_failed">Ovozni matnga aylantirib bo‘lmadi</string>

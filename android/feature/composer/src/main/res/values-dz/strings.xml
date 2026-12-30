@@ -178,6 +178,7 @@
     <string name="composer_photo_viewer_image_format">པར</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode ལུ་སྐད་བཟུང་ལག་ལེན་གྱི་གནང་བ་བཀག་ཡོད། སྒྲིག་སྟངས་ནང་ལྕོགས་ཅན་བཟོ།</string>
+    <string name="composer_dictation_system_service">མ་ལག་གི་གསུང་ངོས་འཛིན་ཞབས་ཏོག་མི་འདུག་ནའང་ཞུ་བ་ཁས་མ་ལེན། སྒྲིག་སྟངས་ནང་སྐད་བཟུང་གི་ཆོག་མཆན་བལྟ་ཞིབ་བྱོས་ཤིག་ཡང་ན་ཞབས་ཏོག་གཞན་གདམ་གྱིས།</string>
     <string name="composer_dictation_locale_unsupported">ཁྱོད་ཀྱི་སྐད་ཡིག་ནང་སྐད་ལས་ཡིག་འབེབས་ད་ལྟོ་འབད་མི་ཚུགས།</string>
     <string name="composer_dictation_audio_unavailable">སྐད་ལས་ཡིག་འབེབས་ཀྱིས་སྒྲའི་ལཱ་ཡུན་འགོ་བཙུགས་མ་ཚུགས།</string>
     <string name="composer_dictation_recognizer_failed">སྐད་ལས་ཡིག་འབེབས་འབད་མ་ཚུགས་</string>

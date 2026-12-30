@@ -184,6 +184,7 @@
     <string name="composer_photo_viewer_image_format">Slika</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">Pristup mikrofonu je isključen za OpenCode. Omogući ga u postavkama.</string>
+    <string name="composer_dictation_system_service">Usluga prepoznavanja govora sistema nije dostupna ili je odbila zahtjev. Provjerite dozvolu za mikrofon u postavkama ili odaberite drugu uslugu govora.</string>
     <string name="composer_dictation_locale_unsupported">Diktiranje još nije dostupno za tvoj jezik.</string>
     <string name="composer_dictation_audio_unavailable">Nije moguće pokrenuti zvučnu sesiju za diktiranje.</string>
     <string name="composer_dictation_recognizer_failed">Nije moguće pretvoriti diktiranje u tekst</string>

@@ -181,6 +181,7 @@
     <string name="composer_photo_viewer_image_format">Εικόνα</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">Η πρόσβαση στο μικρόφωνο είναι ανενεργή για το OpenCode. Ενεργοποιήστε την στις Ρυθμίσεις.</string>
+    <string name="composer_dictation_system_service">Η υπηρεσία αναγνώρισης ομιλίας του συστήματος δεν είναι διαθέσιμη ή απέρριψε το αίτημα. Ελέγξτε την άδεια μικροφώνου στις Ρυθμίσεις ή επιλέξτε άλλη υπηρεσία ομιλίας.</string>
     <string name="composer_dictation_locale_unsupported">Η υπαγόρευση δεν είναι ακόμη διαθέσιμη στη γλώσσα σας.</string>
     <string name="composer_dictation_audio_unavailable">Η υπαγόρευση δεν μπόρεσε να ξεκινήσει συνεδρία ήχου.</string>
     <string name="composer_dictation_recognizer_failed">Αδυναμία μεταγραφής υπαγόρευσης</string>

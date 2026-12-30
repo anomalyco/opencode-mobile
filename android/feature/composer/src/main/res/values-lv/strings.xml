@@ -184,6 +184,7 @@
     <string name="composer_photo_viewer_image_format">Attēls</string>
     <!-- Dictation errors -->
     <string name="composer_dictation_microphone_denied">OpenCode piekļuve mikrofonam ir izslēgta. Iespējo to iestatījumos.</string>
+    <string name="composer_dictation_system_service">Sistēmas runas atpazīšanas pakalpojums nav pieejams vai noraidīja pieprasījumu. Pārbaudiet mikrofona atļauju iestatījumos vai izvēlieties citu runas pakalpojumu.</string>
     <string name="composer_dictation_locale_unsupported">Diktēšana tavā valodā vēl nav pieejama.</string>
     <string name="composer_dictation_audio_unavailable">Neizdevās sākt audio sesiju diktēšanai.</string>
     <string name="composer_dictation_recognizer_failed">Neizdevās pārvērst diktēto tekstā</string>
