@@ -119,7 +119,7 @@ final class DrawerListSessionCell: UICollectionViewCell {
     landing.alpha = 0
   }
 
-  func configure(_ row: DrawerListRow, actions: DrawerListRowActions, pinDrag: DrawerPinDrag?, iconClient: ProjectIconClient) {
+  func configure(_ row: DrawerListRow, actions: DrawerListRowActions, pinDrag: DrawerPinDrag?, iconClient: ProjectIconClient, animated: Bool = true) {
     #if DEBUG
     if DrawerPerfProbe.isEnabled { DrawerPerfProbe.rowBodyEvaluations += 1 }
     #endif
@@ -183,7 +183,7 @@ final class DrawerListSessionCell: UICollectionViewCell {
     bar.isHidden = selection != .bar
     bar.backgroundColor = tintColor
 
-    applyIndicator(row, animated: previous?.session.id == row.session.id && previous?.indicator != row.indicator)
+    applyIndicator(row, animated: animated && previous?.session.id == row.session.id && previous?.indicator != row.indicator)
     if previous?.session.id != row.session.id { isHeld = false }
     applyHidden()
 
@@ -213,7 +213,7 @@ final class DrawerListSessionCell: UICollectionViewCell {
     let reflow = previous.map { $0.indicator == .none } != (row.indicator == .none) && previous?.session.id == row.session.id
     setNeedsLayout()
     // The title makes room for the status on the indicator's own spring.
-    if reflow, window != nil, !row.reducedMotion {
+    if animated, reflow, window != nil, !row.reducedMotion {
       Motion.microIn.animate(reduceMotion: false) { self.layoutIfNeeded() }
     }
   }
@@ -366,8 +366,9 @@ final class DrawerListSessionCell: UICollectionViewCell {
   /// text, plus the gap between rows.
   static func height(for row: DrawerListRow, traits: UITraitCollection) -> CGFloat {
     let style = row.style
-    let font = DrawerListFonts.font(style.row.rowFont.uiTextStyle, weight: row.selected ? .semibold : .regular, traits: traits)
-    var line = ceil(font.lineHeight)
+    let regular = DrawerListFonts.font(style.row.rowFont.uiTextStyle, weight: .regular, traits: traits)
+    let semibold = DrawerListFonts.font(style.row.rowFont.uiTextStyle, weight: .semibold, traits: traits)
+    var line = ceil(max(regular.lineHeight, semibold.lineHeight))
     if row.project != nil {
       line = max(line, DrawerListProjectTile.side(base: style.row.projectIconSize, category: traits.preferredContentSizeCategory))
     }

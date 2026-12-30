@@ -330,8 +330,10 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   `isInitialTranscriptInFlight` is true, and re-triggered once when foreground loading
   ends; voice session listings use
   `completeHomeSnapshot` so their activity arrives attributed in one step). A run's start/end outranks an older
-  snapshot. Last-known state shows for 2 minutes while reconnecting or after relaunch
-  (`lastKnownActivityLifetime`, `cachedHomeSnapshots`). `cachedHomeSnapshots`,
+  snapshot. Last-known running state shows for 2 minutes while reconnecting or after relaunch
+  (`lastKnownActivityLifetime`, `cachedHomeSnapshots`), while cached unread and
+  pending-attention indicators stay visible during reconnect so rows and Catch Up
+  do not blank out and jump back in on hydration. `cachedHomeSnapshots`,
   `sessionReadDates`, `sessionSeenWatermarks`, `lastViewedSessionIDs`, the pinned,
   muted and hidden session lists, and the composer's `modelVariants`,
   `recentModelIDs` and `modelDisplayNamesByServer` are `BackgroundFileStorageKey`s:

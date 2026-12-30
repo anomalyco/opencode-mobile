@@ -11,8 +11,10 @@ struct SessionHeaderBackdrop: View {
   let bridge: SessionScrollEdgeBridge
 
   var body: some View {
-    GeometryReader { _ in
-      let safeTop = bridge.topSafeArea
+    GeometryReader { proxy in
+      let insetTop = proxy.safeAreaInsets.top
+      let safeTop = bridge.topSafeArea > 0 ? bridge.topSafeArea : insetTop
+      ZStack(alignment: .top) {
       #if !APP_STORE
       if let appBlur {
         // Revealed by radius, not opacity: a translucent blur view draws wrong.
@@ -42,8 +44,9 @@ struct SessionHeaderBackdrop: View {
         .frame(height: safeTop + backdrop.fadeEnd)
         .opacity(backdrop.revealed(scrolled: bridge.scrolledUnderHeader))
       }
+      }
+      .offset(y: -insetTop)
     }
-    .ignoresSafeArea(edges: .top)
     .allowsHitTesting(false)
     .accessibilityHidden(true)
   }

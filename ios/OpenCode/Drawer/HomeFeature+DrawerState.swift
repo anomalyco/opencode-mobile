@@ -10,7 +10,8 @@ extension HomeFeature.State {
     return sessions.sorted { a, b in
       let aHot = isHot(a), bHot = isHot(b)
       if aHot != bHot { return aHot }
-      return a.updatedAt > b.updatedAt
+      if a.updatedAt != b.updatedAt { return a.updatedAt > b.updatedAt }
+      return a.id < b.id
     }
   }
 
@@ -71,7 +72,10 @@ extension HomeFeature.State {
     let prefix = server.persistenceID + "|"
     // This server's pins, by session ID, in order.
     let pinnedIDs = pinnedSessionKeys.compactMap { $0.hasPrefix(prefix) ? String($0.dropFirst(prefix.count)) : nil }
-    guard !pinnedIDs.isEmpty else { return ([], visible.sorted { $0.updatedAt > $1.updatedAt }) }
+    let byRecent: (OpenCodeSession, OpenCodeSession) -> Bool = { a, b in
+      a.updatedAt != b.updatedAt ? a.updatedAt > b.updatedAt : a.id < b.id
+    }
+    guard !pinnedIDs.isEmpty else { return ([], visible.sorted(by: byRecent)) }
     let pinnedSet = Set(pinnedIDs)
     var byID: [String: OpenCodeSession] = [:]
     var recents: [OpenCodeSession] = []
@@ -82,7 +86,7 @@ extension HomeFeature.State {
         recents.append(session)
       }
     }
-    return (pinnedIDs.compactMap { byID[$0] }, recents.sorted { $0.updatedAt > $1.updatedAt })
+    return (pinnedIDs.compactMap { byID[$0] }, recents.sorted(by: byRecent))
   }
 
   /// Waiting sessions first, then newest.
@@ -96,7 +100,8 @@ extension HomeFeature.State {
     }.sorted { a, b in
       let aWaiting = attention.contains(a.id), bWaiting = attention.contains(b.id)
       if aWaiting != bWaiting { return aWaiting }
-      return a.updatedAt > b.updatedAt
+      if a.updatedAt != b.updatedAt { return a.updatedAt > b.updatedAt }
+      return a.id < b.id
     }
   }
 
@@ -592,6 +597,10 @@ extension HomeFeature.State {
   nonisolated struct StatusSnapshot: Equatable, Sendable {
     var serverID: String
     var showsActivity: Bool
+    /// Keeps cached unread and pending-attention dots visible while
+    /// reconnecting from a loaded snapshot; live running spinners still
+    /// require `showsActivity`.
+    var showsCachedStatus = false
     var busy: Set<String>
     var attention: Set<String>
     var mutedKeys: Set<String>
@@ -613,9 +622,11 @@ extension HomeFeature.State {
     }
 
     func indicator(for session: OpenCodeSession) -> Indicator {
-      guard showsActivity else { return .none }
+      guard showsActivity || showsCachedStatus else { return .none }
       if attention.contains(session.id) { return .attention }
-      if busy.contains(session.id) { return .running }
+      // Stale running sessions stay quiet instead of flashing unread before
+      // the live snapshot confirms whether they are still running.
+      if busy.contains(session.id) { return showsActivity ? .running : .none }
       // A muted session's read state is kept, just never shown.
       if isUnread(session), !isMuted(session.id) { return .unread }
       return .none
@@ -643,6 +654,7 @@ extension HomeFeature.State {
     StatusSnapshot(
       serverID: server.persistenceID,
       showsActivity: isConnected || (connectionStatus == .reconnecting && lastKnownActivityDeadline != nil),
+      showsCachedStatus: snapshotLoaded && connectionStatus == .reconnecting,
       busy: busy ?? busySessionIDs,
       attention: attentionSessionIDs,
       mutedKeys: mutedSessionKeys,
@@ -702,10 +714,8 @@ extension HomeFeature.State {
   /// The drawer button's dot: whether any session besides the open one
   /// needs input or is unread. Muted sessions never light it.
   func drawerBadge(excluding openID: String?) -> DrawerBadge? {
-    guard isConnected || (connectionStatus == .reconnecting && lastKnownActivityDeadline != nil) else {
-      return nil
-    }
     let status = statusSnapshot()
+    guard status.showsActivity || status.showsCachedStatus else { return nil }
     var unreadCandidateIDs: [String] = []
     for session in sessions where session.id != openID && !session.isArchived && !status.isMuted(session.id) {
       if status.attention.contains(session.id) { return .attention }

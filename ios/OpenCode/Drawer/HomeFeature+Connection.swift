@@ -260,7 +260,8 @@ extension HomeFeature {
           && !state.recentlyDeletedIDs.contains(session.id)
           && (keepsOlderPages || session.id == openRootID || state.isPinned(session.id) || adopted.contains(session.id))
       }
-      state.sessions = snapshot.sessions + carried
+      let mergedSessions = snapshot.sessions + carried
+      if state.sessions != mergedSessions { state.sessions = mergedSessions }
       if !keepsOlderPages, !state.sessionPages.older.isLoading,
          state.sessionPages.older.next != snapshot.nextCursor || state.sessionPages.older.failed {
         state.sessionPages.older.next = snapshot.nextCursor
@@ -268,7 +269,7 @@ extension HomeFeature {
       }
       // A search typed before the list knew it had more pages asks now.
       let searchesServer = state.sessionPages.search == nil ? sessionSearchChanged(&state) : .none
-      state.activeSessionIDs = snapshot.activeSessionIDs
+      if state.activeSessionIDs != snapshot.activeSessionIDs { state.activeSessionIDs = snapshot.activeSessionIDs }
       state.activeSessionParents.merge(snapshot.activeSessionParents ?? [:]) { _, new in new }
       if state.activeSessionParents.count > Self.parentLinkLimit {
         state.activeSessionParents = SessionActivity.ancestry(of: state.workingSessionIDs, parents: state.activeSessionParents)
@@ -444,7 +445,7 @@ extension HomeFeature {
 
   @inline(never)
   private func reduceAttentionRefreshed(_ sessionIDs: Set<String>, into state: inout State) -> Effect<Action> {
-    state.attentionSessionIDs = sessionIDs
+    if state.attentionSessionIDs != sessionIDs { state.attentionSessionIDs = sessionIDs }
     // The read the list started: from here on, changes are news.
     if state.noticeReadiness == .listed { state.noticeReadiness = .settled }
     for (id, snapshot) in state.sessionSnapshots {

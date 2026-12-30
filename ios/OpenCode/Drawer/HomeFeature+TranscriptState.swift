@@ -32,7 +32,8 @@ extension HomeFeature.State {
       activeSessionParents: parents.isEmpty ? nil : parents, defaultDirectory: defaultDirectory
     )
     let existing = cachedHomeSnapshots[serverID]
-    let changed = existing?.snapshot != snapshot
+    let attention: Set<String>? = attentionSessionIDs.isEmpty ? nil : attentionSessionIDs
+    let changed = existing?.snapshot != snapshot || existing?.attentionSessionIDs != attention
     // An unchanged list re-stamps only on its interval: each stamp rewrites the
     // whole file, icons included. Active runs stamp twice as often (15 s) while
     // any real state change (`changed`) still writes immediately.
@@ -45,7 +46,7 @@ extension HomeFeature.State {
     )
     let capturedAt = stamps ? now : existing?.capturedAt
     guard changed || existing?.capturedAt != capturedAt else { return }
-    $cachedHomeSnapshots.withLock { $0[serverID] = CachedHomeSnapshot(serverID: serverID, snapshot: snapshot, capturedAt: capturedAt) }
+    $cachedHomeSnapshots.withLock { $0[serverID] = CachedHomeSnapshot(serverID: serverID, snapshot: snapshot, capturedAt: capturedAt, attentionSessionIDs: attention) }
   }
 
   mutating func initializeInbox() {

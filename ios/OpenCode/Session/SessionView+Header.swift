@@ -268,7 +268,7 @@ extension SessionView {
           // The header doesn't carry the screen's transactions: the capsule
           // animates its own width when its words change.
           .animation(animates ? Motion.layout.animation(reduceMotion: reducedMotion) : nil, value: title)
-          .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: project)
+          .animation(animates ? Motion.layout.animation(reduceMotion: reducedMotion) : nil, value: project)
           .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: store.sessionSheet?.autoRenameFailed)
           Group {
             if let onCatchUpOpen {

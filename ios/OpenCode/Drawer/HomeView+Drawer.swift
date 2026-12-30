@@ -89,8 +89,6 @@ extension HomeView {
     // Reduce Transparency and Increase Contrast get the opaque, crisp edge.
     .scrollEdgeEffectStyle(hardBottomEdge ? .hard : .soft, for: .bottom)
     .scrollEdgeEffectHidden(customBottom, for: .bottom)
-    // Another server's Home arriving in place cross-fades the header and list.
-    .animation(Motion.swap.animation(reduceMotion: reducedMotion), value: store.server.persistenceID)
     .frame(width: width)
     .frame(maxHeight: .infinity)
     // Follows the active theme (or system appearance: white in light mode, black in dark).
@@ -604,7 +602,7 @@ private struct DrawerFooterTrailing: View {
           }
       }
     }
-    .animation(Motion.layout.animation(showsCall ? .enter : .exit, reduceMotion: reducedMotion), value: showsCall)
+    .animation(store.isDrawerOpen && store.hasConnected ? Motion.layout.animation(showsCall ? .enter : .exit, reduceMotion: reducedMotion) : nil, value: showsCall)
     .onChange(of: store.isDrawerOpen, initial: true) { _, open in floatingCallCenter.isDrawerOpen = open }
     .onChange(of: showsCall) { _, shows in if !shows { floatingCallCenter.drawerCallButton = nil } }
     .onDisappear {

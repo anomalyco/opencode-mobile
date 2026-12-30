@@ -221,9 +221,18 @@ final class DrawerListProjectTile: UIView {
 
   private func show(_ icon: ProjectIcon) {
     self.icon = icon
-    guard window != nil else { render(); return }
+    guard window != nil, UIView.areAnimationsEnabled, !isHiddenInHierarchy else { render(); return }
     // The initial and palette dissolve into the icon (`Motion.swap`).
     Motion.swap.crossDissolve(self, reduceMotion: reducedMotion) { self.render() }
+  }
+
+  private var isHiddenInHierarchy: Bool {
+    var current: UIView? = self
+    while let view = current {
+      if view.isHidden { return true }
+      current = view.superview
+    }
+    return false
   }
 
   private func render() {

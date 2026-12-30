@@ -342,7 +342,11 @@ struct HomeView: View {
     .onChange(of: scenePhase) { oldPhase, phase in
       DiagnosticsRecorder.shared.recordMark("app_\(String(describing: phase))", sessionID: nil)
       if phase == .active {
-        store.send(.sceneBecameActive)
+        var still = Transaction(animation: nil)
+        still.disablesAnimations = true
+        withTransaction(still) {
+          store.send(.sceneBecameActive)
+        }
         store.send(.notificationSettingsRequested)
       } else {
         pinDrag.cancelDrag(immediate: true)

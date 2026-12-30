@@ -81,7 +81,7 @@ struct AppFeature {
     var isColdLaunchContentReady: Bool {
       guard let home else { return true }
       if let detail = home.sessionDetail {
-        guard detail.session != nil else { return true }
+        guard detail.session != nil else { return home.snapshotLoaded }
         return !detail.items.isEmpty || detail.hasRenderedFirstContentFrame
       }
       return home.snapshotLoaded
@@ -134,6 +134,7 @@ struct AppFeature {
         loaded: cache != nil
       )
       restored.connectionStatus = status
+      if let attention = cache?.attentionSessionIDs { restored.attentionSessionIDs = attention }
       restored.lastKnownActivityDeadline = HomeFeature.lastKnownActivityDeadline(
         capturedAt: cache?.capturedAt,
         now: now

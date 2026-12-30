@@ -54,6 +54,9 @@ nonisolated struct DrawerListStructure: Equatable, Sendable {
   var serverID = ""
   var search = ""
   var footer: DrawerListFooter?
+  /// True while launch or resume hydration has not yet settled; structural
+  /// changes snap instead of animating cached-to-live refreshes.
+  var isHydrating = false
 }
 
 /// One session row, compared to decide which cells to reconfigure.
@@ -163,6 +166,7 @@ struct DrawerListModel: Equatable {
   /// Page answers read: each one checks the footer again.
   var pagesRead = 0
   var serverID = ""
+  var isHydrating = false
   var reducedMotion = false
   var style = DrawerListStyle()
 
@@ -170,7 +174,7 @@ struct DrawerListModel: Equatable {
   static let ghostCount = 5
 
   var transitionStructure: DrawerListStructure {
-    DrawerListStructure(sections: sections, serverID: serverID, search: search, footer: footer)
+    DrawerListStructure(sections: sections, serverID: serverID, search: search, footer: footer, isHydrating: isHydrating)
   }
 }
 
@@ -265,6 +269,7 @@ extension DrawerListModel {
     model.reducedMotion = inputs.reducedMotion
     model.search = state.search
     model.serverID = state.server.persistenceID
+    model.isHydrating = !state.hasConnected || state.noticeReadiness != .settled
     model.deletionError = state.deletionError ?? state.inboxSidebarStatus.archiveError
     if let swap = inputs.serverSwap {
       model.serverID = swap.id
@@ -362,6 +367,37 @@ extension DrawerListModel {
     }
     model.sections = [.top: top, .pinned: pinnedItems, .recents: recentItems]
     return model
+  }
+
+  /// Updates shortcut mount slots in place after `DrawerShortcutMotion.sync`
+  /// so the first frame of a launch or reveal includes the synced rows without
+  /// rebuilding every session row.
+  mutating func applyShortcutMounted(catchUp: Bool, whatsNew: Bool) {
+    guard search.isEmpty else { return }
+    let hasGhosts = (sections[.recents] ?? []).contains(where: \.isGhost)
+    guard !hasGhosts else { return }
+    shortcuts.catchUpMounted = catchUp
+    shortcuts.whatsNewMounted = whatsNew
+    var top: [DrawerListItem] = []
+    if serverNote != nil { top.append(.serverNote) }
+    if catchUp { top.append(.catchUp) }
+    if whatsNew { top.append(.whatsNew) }
+    if deletionError != nil { top.append(.deletionError) }
+    sections[.top] = top
+    let showsShortcuts = catchUp || whatsNew
+    let pinnedRows = (sections[.pinned] ?? []).filter { $0 != .header(.pinned) }
+    if !pinnedRows.isEmpty {
+      headerFollows[.pinned] = showsShortcuts
+      let head: [DrawerListItem] = style.sectionBreak == .header || showsShortcuts ? [.header(.pinned)] : []
+      sections[.pinned] = head + pinnedRows
+    }
+    let recentRows = (sections[.recents] ?? []).filter { $0 != .header(.recents) }
+    if recentRows.contains(where: \.isSession) {
+      let follows = !pinnedRows.isEmpty || showsShortcuts
+      headerFollows[.recents] = follows
+      let head: [DrawerListItem] = style.sectionBreak == .header || follows ? [.header(.recents)] : []
+      sections[.recents] = head + recentRows
+    }
   }
 
   /// The inputs `DrawerShortcutMotion.sync` takes, derived from the built model.
