@@ -372,10 +372,15 @@ change must keep, and the tests that pin them.
     - **Copy** plays `.tap` and copies the text as read: blocks a blank line apart, list
       items one line each with their Markdown prefix when the selection spans blocks,
       table cells by tab and row, code bare, inline math as `$…$`, chips as their
-      titles. **Quote** plays `.tap`, lets the selection go, and appends it to
-      `SessionFeature.State.draft` as a Markdown blockquote (`MarkdownQuote`, code in its
-      fence inside the quote) followed by a blank line, focusing the composer with the
-      caret at the end. VoiceOver keeps a Quote action on each quotable block
+      titles. **Quote** plays `.tap`, lets the selection go, and stages a `ComposerQuote`
+      card (code in its fence) in the composer, immediately replacing the composer's
+      contents with an inline comment box (`QuoteCommentComposer`, `Add an optional comment…`,
+      `×` to cancel and keep the card, `✓` to save; quoting again while editing saves any
+      changed comment and switches to the new quote). While answering a pending request,
+      **Quote** still appends a Markdown blockquote (`MarkdownQuote`) to the answer bar and
+      focuses it. Sent quotes travel in `metadata.comments` (`{"type": "quote"}`) beside
+      `metadata.displayText` and render as `TranscriptQuoteCards` above the user bubble
+      (tapping opens the full quote in a sheet). VoiceOver keeps a Quote action on each quotable block
       (`quoteSelectionSource`).
     - **Edge autoscroll** (`TranscriptSelectionAutoscroller`): while a handle or a sweep
       is dragged within 56 pt of the visible list's top (below the header) or bottom

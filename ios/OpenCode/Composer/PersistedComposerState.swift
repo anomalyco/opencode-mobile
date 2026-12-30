@@ -5,7 +5,7 @@ import Synchronization
 
 extension SessionFeature.State.DraftState {
   nonisolated var isEmpty: Bool {
-    text.isEmpty && attachments.isEmpty && files.isEmpty && location == nil && undoSnapshot == nil
+    text.isEmpty && attachments.isEmpty && files.isEmpty && location == nil && undoSnapshot == nil && quotes.isEmpty
   }
 }
 
@@ -18,6 +18,7 @@ extension SharedComposerDraft {
       parkedFiles: composer.files,
       location: composer.location,
       chips: composer.chips,
+      quotes: composer.quotes,
       projectID: projectID
     )
   }
@@ -35,7 +36,8 @@ extension SharedComposerDraft {
       attachments: attachments,
       files: parkedFiles,
       location: location,
-      chips: chips
+      chips: chips,
+      quotes: quotes
     )
   }
 }
@@ -107,10 +109,11 @@ nonisolated struct PersistedComposerState: Codable, Equatable, Sendable {
     var location: SharedLocation?
     var chips: [ComposerAutocompleteChip] = []
     var undoSnapshot: SessionFeature.State.UndoSnapshot? = nil
+    var quotes: [ComposerQuote] = []
     var updatedAt: Date
 
     private enum CodingKeys: String, CodingKey {
-      case serverID, sessionID, project, text, attachments, files, location, chips, undoSnapshot, updatedAt
+      case serverID, sessionID, project, text, attachments, files, location, chips, undoSnapshot, quotes, updatedAt
     }
 
     init(
@@ -123,6 +126,7 @@ nonisolated struct PersistedComposerState: Codable, Equatable, Sendable {
       location: SharedLocation? = nil,
       chips: [ComposerAutocompleteChip] = [],
       undoSnapshot: SessionFeature.State.UndoSnapshot? = nil,
+      quotes: [ComposerQuote] = [],
       updatedAt: Date
     ) {
       self.serverID = serverID
@@ -134,6 +138,7 @@ nonisolated struct PersistedComposerState: Codable, Equatable, Sendable {
       self.location = location
       self.chips = chips
       self.undoSnapshot = undoSnapshot
+      self.quotes = quotes
       self.updatedAt = updatedAt
     }
 
@@ -148,11 +153,12 @@ nonisolated struct PersistedComposerState: Codable, Equatable, Sendable {
       location = try container.decodeIfPresent(SharedLocation.self, forKey: .location)
       chips = try container.decodeIfPresent([ComposerAutocompleteChip].self, forKey: .chips) ?? []
       undoSnapshot = try container.decodeIfPresent(SessionFeature.State.UndoSnapshot.self, forKey: .undoSnapshot)
+      quotes = try container.decodeIfPresent([ComposerQuote].self, forKey: .quotes) ?? []
       updatedAt = try container.decode(Date.self, forKey: .updatedAt)
     }
 
     var hasPersistedContent: Bool {
-      !text.isEmpty || !attachments.isEmpty || !files.isEmpty || location != nil || undoSnapshot != nil
+      !text.isEmpty || !attachments.isEmpty || !files.isEmpty || location != nil || undoSnapshot != nil || !quotes.isEmpty
     }
   }
 
@@ -168,9 +174,10 @@ nonisolated struct PersistedComposerState: Codable, Equatable, Sendable {
     var page: PageShareRequest?
     var mentions: OpenCodeAutocompleteMentions?
     var chips: [ComposerAutocompleteChip] = []
+    var quotes: [ComposerQuote] = []
 
     private enum CodingKeys: String, CodingKey {
-      case messageID, text, attachments, files, wasRunning, delivery, requestEpoch, model, page, mentions, chips
+      case messageID, text, attachments, files, wasRunning, delivery, requestEpoch, model, page, mentions, chips, quotes
     }
 
     init(
@@ -184,7 +191,8 @@ nonisolated struct PersistedComposerState: Codable, Equatable, Sendable {
       model: OpenCodeModelRef?,
       page: PageShareRequest?,
       mentions: OpenCodeAutocompleteMentions? = nil,
-      chips: [ComposerAutocompleteChip] = []
+      chips: [ComposerAutocompleteChip] = [],
+      quotes: [ComposerQuote] = []
     ) {
       self.messageID = messageID
       self.text = text
@@ -197,6 +205,7 @@ nonisolated struct PersistedComposerState: Codable, Equatable, Sendable {
       self.page = page
       self.mentions = mentions
       self.chips = chips
+      self.quotes = quotes
     }
 
     init(from decoder: any Decoder) throws {
@@ -212,6 +221,7 @@ nonisolated struct PersistedComposerState: Codable, Equatable, Sendable {
       page = try container.decodeIfPresent(PageShareRequest.self, forKey: .page)
       mentions = try container.decodeIfPresent(OpenCodeAutocompleteMentions.self, forKey: .mentions)
       chips = try container.decodeIfPresent([ComposerAutocompleteChip].self, forKey: .chips) ?? []
+      quotes = try container.decodeIfPresent([ComposerQuote].self, forKey: .quotes) ?? []
     }
   }
 

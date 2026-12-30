@@ -104,12 +104,12 @@ final class TranscriptSelectionLabTests: SessionLabUITestCase {
     XCTAssertTrue(quoteItem.waitForExistence(timeout: 4), "The menu returns after Select All")
     capture("reply-selection-keyboard-up")
     tap(quoteItem)
-    try await waitUntil(timeout: 3) { ((message.value as? String) ?? "").contains("```swift") }
-    let draft = (message.value as? String) ?? ""
-    XCTAssertTrue(draft.hasPrefix("> "), "The quote is a blockquote: \(draft.debugDescription)")
-    XCTAssertTrue(draft.contains("> I found the layout issue"), "Select All took the reply from its start: \(draft.debugDescription)")
-    XCTAssertTrue(draft.contains("> ```swift\n> struct SessionSummary"), "Code keeps its fence inside the quote: \(draft.debugDescription)")
-    XCTAssertTrue(draft.contains("> The fixture controls the conversation"), "The quote reaches the reply's end: \(draft.debugDescription)")
+    let preview = app.descendants(matching: .any)["quote-comment-preview"]
+    XCTAssertTrue(preview.waitForExistence(timeout: 3), "Quote opens the inline comment box")
+    let quoted = preview.label
+    XCTAssertTrue(quoted.contains("I found the layout issue"), "Select All took the reply from its start: \(quoted.debugDescription)")
+    XCTAssertTrue(quoted.contains("```swift\nstruct SessionSummary"), "Code keeps its fence inside the quote: \(quoted.debugDescription)")
+    XCTAssertTrue(quoted.contains("The fixture controls the conversation"), "The quote reaches the reply's end: \(quoted.debugDescription)")
     XCTAssertEqual(selectionLength(), 0, "Quote lets the selection go")
   }
 

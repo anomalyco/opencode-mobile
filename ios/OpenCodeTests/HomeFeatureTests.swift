@@ -272,7 +272,7 @@ struct HomeFeatureTests {
     let restoredItems = try #require(restored.validItems(serverID: server.persistenceID, sessions: [session])[session.id])
     #expect(restoredItems.map(\.id) == items.map(\.id))
     #expect(restoredItems.compactMap { item -> String? in
-      guard case let .userText(_, text, _) = item else { return nil }
+      guard case let .userText(_, text, _, _) = item else { return nil }
       return text
     } == ["hello"])
 

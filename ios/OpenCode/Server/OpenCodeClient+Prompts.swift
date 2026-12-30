@@ -48,7 +48,7 @@ nonisolated extension OpenCodeClient {
     let body = try encodedBody(promptBody(
       messageID: messageID, text: text, attachments: attachments, files: files, delivery: delivery,
       page: PromptPageContext.current, callbackURL: PromptNotification.callbackURL,
-      mentions: PromptAutocompleteMentions.current
+      mentions: PromptAutocompleteMentions.current, quotes: PromptQuotes.current
     ), describing: "message")
     // The server admits a message ID once (first admission wins), so a retry
     // after a lost response can't make a second copy.
@@ -73,7 +73,8 @@ nonisolated extension OpenCodeClient {
     }
     struct Reply: Decodable, Sendable { var text: String }
     let input = promptBody(
-      messageID: "", text: prompt.text, attachments: prompt.attachments, files: [], delivery: nil, mentions: prompt.mentions
+      messageID: "", text: prompt.text, attachments: prompt.attachments, files: [], delivery: nil,
+      mentions: prompt.mentions, quotes: prompt.quotes
     )
     let body = try encodedBody(Body(prompt: input.text, files: input.files, skills: input.skills), describing: "question")
     let payload: DataPayload<Reply> = try await request(
@@ -91,7 +92,8 @@ nonisolated extension OpenCodeClient {
     delivery: OpenCodeDelivery?,
     page: OpenCodePageContext? = nil,
     callbackURL: URL? = nil,
-    mentions: OpenCodeAutocompleteMentions? = nil
+    mentions: OpenCodeAutocompleteMentions? = nil,
+    quotes: [OpenCodeQuote] = []
   ) -> PromptBody {
     let page = page?.bounded
     let transcript = attachments.first { $0.voiceTranscript != nil }?.voiceTranscript
@@ -108,12 +110,12 @@ nonisolated extension OpenCodeClient {
     let skills = mentions?.skills.isEmpty == false ? mentions?.skills : nil
     return PromptBody(
       id: messageID,
-      text: OpenCodePromptPresentation.modelText(modelText, files: files, page: page),
+      text: OpenCodePromptPresentation.modelText(modelText, files: files, page: page, quotes: quotes),
       files: combinedFiles.isEmpty ? nil : combinedFiles,
       agents: agents,
       skills: skills,
       delivery: delivery?.rawValue,
-      metadata: .init(text: text, files: files, page: page, callbackURL: callbackURL, hasVoice: transcript != nil)
+      metadata: .init(text: text, files: files, page: page, callbackURL: callbackURL, quotes: quotes, hasVoice: transcript != nil)
     )
   }
 
@@ -140,22 +142,36 @@ nonisolated extension OpenCodeClient {
         var selection: String?
         var scroll: Double?
       }
+      struct Comment: Encodable, Sendable {
+        var type: String
+        var text: String
+        var comment: String?
+      }
       var displayText: String?
       var voice: Bool?
       /// Desktop only reads `displayText` when `comments` is an array.
-      var comments: [String]?
+      var comments: [Comment]?
       var attachments: [OpenCodeFileReference]?
       /// Read by the server's notify plugin: POSTs here when this run ends.
       var notification: Notification?
       var page: Page?
 
       /// Nil when there is nothing to say, so plain prompts carry no metadata.
-      init?(text: String, files: [OpenCodeFileReference], page: OpenCodePageContext? = nil, callbackURL: URL?, hasVoice: Bool = false) {
-        guard !files.isEmpty || page != nil || callbackURL != nil || hasVoice else { return nil }
+      init?(
+        text: String,
+        files: [OpenCodeFileReference],
+        page: OpenCodePageContext? = nil,
+        callbackURL: URL?,
+        quotes: [OpenCodeQuote] = [],
+        hasVoice: Bool = false
+      ) {
+        guard !files.isEmpty || page != nil || !quotes.isEmpty || callbackURL != nil || hasVoice else { return nil }
         if hasVoice { voice = true }
-        if !files.isEmpty || page != nil || hasVoice {
+        if !files.isEmpty || page != nil || !quotes.isEmpty || hasVoice {
           displayText = text
-          comments = []
+          comments = quotes.map {
+            Comment(type: "quote", text: $0.text, comment: $0.comment?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty)
+          }
         }
         if !files.isEmpty { attachments = files }
         if let page {
@@ -242,6 +258,7 @@ nonisolated extension OpenCodeClient {
         isCompaction: item.type == "compaction",
         delivery: item.delivery.flatMap(OpenCodeDelivery.init(rawValue:)) ?? .steer,
         files: files,
+        quotes: OpenCodePromptPresentation.quotes(in: source?.metadata),
         source: OpenCodePromptSource(text: source?.text, metadata: source?.metadata),
         inlineFiles: FilePayload.attachedFiles(source?.files ?? [], messageID: item.id),
         images: FilePayload.attachedImages(source?.files ?? [], messageID: item.id)

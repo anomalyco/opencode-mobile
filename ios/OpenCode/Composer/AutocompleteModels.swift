@@ -178,6 +178,7 @@ nonisolated struct OpenCodeGeneration: Equatable, Sendable {
   var text: String
   var attachments: [OpenCodeOutgoingAttachment] = []
   var mentions = OpenCodeAutocompleteMentions()
+  var quotes: [OpenCodeQuote] = []
 }
 
 /// Task-local mentions folded into `OpenCodeClient.promptBody` alongside `PromptPageContext`.

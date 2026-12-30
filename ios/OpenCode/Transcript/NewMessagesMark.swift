@@ -63,7 +63,7 @@ nonisolated struct NewMessagesMark: Equatable, Sendable {
   /// a message an agent sent into the session isn't theirs.
   static func ownPrompts(in items: some Sequence<OpenCodeTranscriptItem>) -> (OpenCodeTranscriptItem) -> Bool {
     let agentPrompts = Set(items.compactMap { item -> String? in
-      if case let .userText(id, _, source) = item, source != nil { return id }
+      if case let .userText(id, _, source, _) = item, source != nil { return id }
       return nil
     })
     return { item in TranscriptEntry.promptID(for: item).map { !agentPrompts.contains($0) } ?? false }

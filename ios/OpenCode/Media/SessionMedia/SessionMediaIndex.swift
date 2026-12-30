@@ -131,7 +131,7 @@ nonisolated enum SessionMediaIndex {
 
   private static func items(in row: OpenCodeTranscriptItem) -> [SessionMediaItem] {
     switch row {
-    case let .userText(id, text, _):
+    case let .userText(id, text, _, _):
       return links(in: [OpenCodeMarkdownBlock(id: 0, kind: .paragraph(AttributedString(text)))], origin: .user, rowID: id)
 
     case let .userImages(id, images):

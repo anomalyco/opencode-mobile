@@ -78,34 +78,50 @@ extension SessionFeatureTests {
   }
 
   @Test
-  func quotingSelectionInsertsBlockquoteIntoEmptyAndExistingDraftAndFocusesComposer() async {
+  func quotingSelectionAddsQuoteCardsAndOpensComment() async {
     let hapticsLog = LockIsolated<[String]>([])
     let store = TestStore(initialState: makeState()) {
       SessionFeature()
     } withDependencies: {
       $0.haptics = .recording(hapticsLog)
+      $0.uuid = .incrementing
     }
+    let first = ComposerQuote(id: UUID(0).uuidString, text: "First line\nSecond line")
 
-    await store.send(.quoteTextTapped("First line\nSecond line")) {
-      $0.draft = "> First line\n> Second line\n\n"
-      $0.composerFocusRequest = 1
+    await store.send(.quoteTextTapped("\nFirst line\nSecond line\n\n")) {
+      $0.pendingQuotes = [first]
+      $0.quoteCommentRequest = first.id
     }
     #expect(hapticsLog.value == ["tap"])
 
-    await store.send(\.binding.draft, "> First line\n> Second line\n\nI agree with this part.") {
-      $0.draft = "> First line\n> Second line\n\nI agree with this part."
+    await store.send(.quoteCommented(id: first.id, comment: "  Keep this tight  ")) {
+      $0.pendingQuotes = [ComposerQuote(id: first.id, text: first.text, comment: "Keep this tight")]
+    }
+    await store.send(.quoteCommented(id: first.id, comment: "   ")) {
+      $0.pendingQuotes = [first]
+    }
+
+    await store.send(\.binding.draft, "I agree with this part.") {
+      $0.draft = "I agree with this part."
     }
 
     let fenced = MarkdownQuote.fencedCode("let x = 1\nreturn x", language: "swift")
+    let second = ComposerQuote(id: UUID(1).uuidString, text: fenced)
     await store.send(.quoteTextTapped(fenced)) {
-      $0.draft = "> First line\n> Second line\n\nI agree with this part.\n\n> ```swift\n> let x = 1\n> return x\n> ```\n\n"
-      $0.composerFocusRequest = 2
+      $0.pendingQuotes = [first, second]
+      $0.quoteCommentRequest = second.id
     }
+    #expect(store.state.draft == "I agree with this part.")
     #expect(hapticsLog.value == ["tap", "tap"])
 
     // Whitespace-only selections are a no-op and stay quiet.
     await store.send(.quoteTextTapped("   \n  "))
     #expect(hapticsLog.value == ["tap", "tap"])
+
+    await store.send(.quoteRemoved(first.id)) {
+      $0.pendingQuotes = [second]
+    }
+    #expect(hapticsLog.value == ["tap", "tap", "lightTap"])
   }
 
   @Test
@@ -124,36 +140,123 @@ extension SessionFeatureTests {
       SessionFeature()
     } withDependencies: {
       $0.haptics = .recording(hapticsLog)
+      $0.uuid = .incrementing
     }
+    let staged = ComposerQuote(id: UUID(0).uuidString, text: "Staged note")
 
-    // 1. Quoting while an attachment is staged preserves the attachment and appends the quote.
+    // 1. Quoting while an attachment is staged preserves the attachment and adds a quote card.
     await store.send(.quoteTextTapped("Staged note")) {
-      $0.draft = "> Staged note\n\n"
-      $0.composerFocusRequest = 1
+      $0.pendingQuotes = [staged]
+      $0.quoteCommentRequest = staged.id
     }
     #expect(store.state.pendingAttachments == [attachment])
     #expect(hapticsLog.value == ["tap"])
 
-    // 2. Docking a request parks the message draft/attachment; quoting while the request
+    // 2. Docking a request parks the message draft/attachment/quote; quoting while the request
     // bar is showing writes into the request answer bar and syncs `formAnswers`.
     await store.send(.pendingRequestsResponse(sessionID: "ses_1", .success(.init(permissions: [], forms: [form])))) {
       $0.requestArrivalsAreLive = true
       $0.formRequests = [form]
       $0.formAnswers[form.id] = [:]
-      $0.parkedComposer = .init(text: "> Staged note\n\n", attachments: [attachment])
-      $0.draft = ""
+      $0.parkedComposer = .init(attachments: [attachment], quotes: [staged])
       $0.pendingAttachments = []
+      $0.pendingQuotes = []
       $0.answerShownTarget = "frm_1/answer"
     }
     await store.send(.quoteTextTapped("Use the safe flag")) {
       $0.draft = "> Use the safe flag\n\n"
       $0.requestDock.answerBarBaseline = "> Use the safe flag\n\n"
       $0.formAnswers[form.id] = ["answer": .string("> Use the safe flag\n\n")]
-      $0.composerFocusRequest = 2
+      $0.composerFocusRequest = 1
     }
-    #expect(store.state.parkedComposer?.text == "> Staged note\n\n")
+    #expect(store.state.parkedComposer?.quotes == [staged])
     #expect(store.state.parkedComposer?.attachments == [attachment])
     #expect(hapticsLog.value == ["tap", "attention", "tap"])
+  }
+
+  @Test
+  func quoteWireFormatAndPersistenceRoundTrip() throws {
+    let quotes = [
+      OpenCodeQuote(text: "Line one\nLine two", comment: "  Keep this  "),
+      OpenCodeQuote(text: "Bare quote", comment: "   "),
+    ]
+    let encoded = try JSONEncoder().encode(OpenCodeClient.promptBody(
+      messageID: "msg_q", text: "Main", attachments: [], files: [], delivery: .steer, quotes: quotes
+    ))
+    let json = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+    let text = try #require(json["text"] as? String)
+    #expect(text == [
+      "Main",
+      "The user quoted the following from earlier in the conversation:\n> Line one\n> Line two\n\nThe user made the following comment regarding this quote: Keep this",
+      "The user quoted the following from earlier in the conversation:\n> Bare quote",
+    ].joined(separator: "\n"))
+    let metadataJSON = try #require(json["metadata"] as? [String: Any])
+    #expect(metadataJSON["displayText"] as? String == "Main")
+    let comments = try #require(metadataJSON["comments"] as? [[String: Any]])
+    #expect(comments.count == 2)
+    #expect(comments[0]["type"] as? String == "quote")
+    #expect(comments[0]["text"] as? String == "Line one\nLine two")
+    #expect(comments[0]["comment"] as? String == "Keep this")
+    #expect(comments[1]["type"] as? String == "quote")
+    #expect(comments[1]["text"] as? String == "Bare quote")
+    #expect(comments[1]["comment"] == nil)
+
+    let metadataData = try JSONSerialization.data(withJSONObject: metadataJSON)
+    let metadata = try JSONDecoder().decode([String: OpenCodeJSONValue].self, from: metadataData)
+    #expect(OpenCodePromptPresentation.quotes(in: metadata) == [
+      OpenCodeQuote(text: "Line one\nLine two", comment: "Keep this"),
+      OpenCodeQuote(text: "Bare quote", comment: nil),
+    ])
+    #expect(OpenCodePromptPresentation.displayText(text, files: [], metadata: metadata) == "Main")
+
+    // Older cached userText items without quotes still decode.
+    let legacyItem = try JSONDecoder().decode(
+      OpenCodeTranscriptItem.self,
+      from: Data(#"{"userText":{"id":"msg_old","text":"Hi"}}"#.utf8)
+    )
+    #expect(legacyItem == .userText(id: "msg_old", text: "Hi"))
+
+    // DraftRecord and PendingPromptRecord keep quotes across encode/decode.
+    let staged = [ComposerQuote(id: "q1", text: "Line one", comment: "Keep this")]
+    let draftRecord = PersistedComposerState.DraftRecord(
+      serverID: "srv", sessionID: "ses_1", text: "", attachments: [], quotes: staged, updatedAt: Date(timeIntervalSince1970: 1)
+    )
+    #expect(draftRecord.hasPersistedContent)
+    let decodedDraft = try JSONDecoder().decode(PersistedComposerState.DraftRecord.self, from: JSONEncoder().encode(draftRecord))
+    #expect(decodedDraft.quotes == staged)
+
+    let promptRecord = PersistedComposerState.PendingPromptRecord(
+      messageID: "msg_q", text: "", attachments: [], files: [], wasRunning: false,
+      delivery: .steer, requestEpoch: 1, model: nil, page: nil, quotes: staged
+    )
+    let decodedPrompt = try JSONDecoder().decode(PersistedComposerState.PendingPromptRecord.self, from: JSONEncoder().encode(promptRecord))
+    #expect(decodedPrompt.quotes == staged)
+  }
+
+  @Test
+  func sendingQuoteOnlyPromptDeliversQuotesAndAppendsUserRow() async {
+    let sentQuotes = LockIsolated<[OpenCodeQuote]>([])
+    let quote = ComposerQuote(id: "q1", text: "Quoted line", comment: "Tighten")
+    var initial = makeState()
+    initial.pendingQuotes = [quote]
+    let store = TestStore(initialState: initial) {
+      SessionFeature()
+    } withDependencies: {
+      $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in
+        sentQuotes.setValue(PromptQuotes.current)
+      }
+      $0.openCodeClient.waitForIdle = { _, _ in
+        for await _ in AsyncStream<Void>.makeStream().stream {}
+      }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.sendTapped)
+    #expect(store.state.pendingQuotes.isEmpty)
+    #expect(store.state.items.last == .userText(id: store.state.lastSentItemID ?? "", text: "", quotes: [quote.quote]))
+    await store.receive(\.promptAdmitted)
+    #expect(sentQuotes.value == [quote.quote])
+    await store.skipInFlightEffects()
   }
 
   func expectOptimisticSend(

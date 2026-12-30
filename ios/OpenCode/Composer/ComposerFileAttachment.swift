@@ -198,6 +198,8 @@ struct ComposerAttachmentsFeature {
     var pendingFiles: [ComposerFileAttachment] = []
     /// A location from the + menu, waiting to go with the next message.
     var pendingLocation: SharedLocation?
+    /// Quotes from the transcript, waiting to go with the next message.
+    var pendingQuotes: [ComposerQuote] = []
     /// The + menu's Location is finding the phone.
     var isLocating = false
     /// Why the last Location couldn't be shared, until dismissed.
@@ -214,7 +216,7 @@ struct ComposerAttachmentsFeature {
     var isUploadingFiles: Bool { pendingFiles.contains(where: \.isUploading) }
     var isWaitingForUploads: Bool { sendAfterUploads != nil }
     var hasContent: Bool {
-      !pendingAttachments.isEmpty || !pendingFiles.isEmpty || pendingLocation != nil
+      !pendingAttachments.isEmpty || !pendingFiles.isEmpty || pendingLocation != nil || !pendingQuotes.isEmpty
     }
   }
 
@@ -242,6 +244,8 @@ struct ComposerAttachmentsFeature {
     case locationRemoved
     case locationErrorDismissed
     case locationSettingsTapped
+    case quoteRemoved(String)
+    case quoteCommented(id: String, comment: String)
     /// Starts uploads for shared files absorbed into the composer.
     case queuedUploadsStarted
   }
@@ -304,6 +308,17 @@ struct ComposerAttachmentsFeature {
 
       case .locationErrorDismissed:
         state.locationError = nil
+        return .none
+
+      case let .quoteRemoved(id):
+        guard let index = state.pendingQuotes.firstIndex(where: { $0.id == id }) else { return .none }
+        state.pendingQuotes.remove(at: index)
+        haptics.play(.lightTap)
+        return .none
+
+      case let .quoteCommented(id, comment):
+        guard let index = state.pendingQuotes.firstIndex(where: { $0.id == id }) else { return .none }
+        state.pendingQuotes[index].comment = comment.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
         return .none
 
       case .locationSettingsTapped:

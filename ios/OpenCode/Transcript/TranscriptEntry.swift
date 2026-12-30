@@ -173,7 +173,7 @@ nonisolated enum TranscriptEntry: Identifiable, Equatable, Sendable {
   /// Image rows use the decoder's deterministic `<prompt-id>-images` suffix.
   static func promptID(for item: OpenCodeTranscriptItem) -> String? {
     switch item {
-    case let .userText(id, _, _): id
+    case let .userText(id, _, _, _): id
     case let .userImages(id, _) where id.hasSuffix("-images"):
       String(id.dropLast("-images".count))
     case let .userImages(id, _): id

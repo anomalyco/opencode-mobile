@@ -1075,8 +1075,8 @@ extra attempts; the identity is observational only (network-resilience.md).
   heights, slots, and the highlight. `ComposerAutocompleteTests`, `ComposerAutocompleteMotionTests`, and
   `ComposerAutocompleteLabTests` pin the reducer, payload mapping, and per-frame glass trace.
 - **Side questions.** `/btw <question>` is the first command listed (once the server's own
-  have loaded), and works typed out too, also below a quote that opens the draft (the quote
-  is sent with the question). It asks the model once about the session so far
+  have loaded), and works typed out too, including with staged quote cards or below a
+  leading Markdown blockquote (sent with the question). It asks the model once about the session so far
   (`POST /api/session/{id}/generate`, never retried on its own) with no tools and nothing
   added to the transcript. Attachments, mentions and a shared location go with it, and
   uploads go as `file://` inputs, since the model can't open a path. Without a question, or in a draft

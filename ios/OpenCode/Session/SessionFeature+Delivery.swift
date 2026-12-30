@@ -312,11 +312,13 @@ extension SessionFeature {
         let posted: Result<Void, OpenCodeClientError> = await PromptNotification.$callbackURL.withValue(callbackURL) {
           await PromptPageContext.$current.withValue(page) {
             await PromptAutocompleteMentions.$current.withValue(pending.mentions) {
-              do throws(OpenCodeClientError) {
-                try await openCodeClient.sendPrompt(server, sessionID, pending.text, attachments, pending.files.compactMap(\.reference), pending.messageID, pending.delivery)
-                return .success(())
-              } catch {
-                return .failure(error)
+              await PromptQuotes.$current.withValue(pending.quotes.map(\.quote)) {
+                do throws(OpenCodeClientError) {
+                  try await openCodeClient.sendPrompt(server, sessionID, pending.text, attachments, pending.files.compactMap(\.reference), pending.messageID, pending.delivery)
+                  return .success(())
+                } catch {
+                  return .failure(error)
+                }
               }
             }
           }

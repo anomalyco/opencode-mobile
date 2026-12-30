@@ -307,7 +307,7 @@ actor VoiceDelegatorWorkspace {
           throw OpenCodeClientError(message: "No text in message \(messageID) of “\(session.title)”; pass a message_id from a read.")
         }
         let offset = max(0, arguments["offset"] as? Int ?? 0)
-        let isUser = items.contains { if case let .userText(id, _, _) = $0 { id == messageID } else { false } }
+        let isUser = items.contains { if case let .userText(id, _, _, _) = $0 { id == messageID } else { false } }
         let page: [String: Any] = [
           "title": session.title,
           "message_id": messageID,

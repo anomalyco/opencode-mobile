@@ -37,7 +37,9 @@ extension SessionFeature {
          .composerAttachments(.locationResponse(.failure)),
          .composerAttachments(.locationRemoved),
          .composerAttachments(.locationErrorDismissed),
-         .composerAttachments(.locationSettingsTapped):
+         .composerAttachments(.locationSettingsTapped),
+         .composerAttachments(.quoteRemoved),
+         .composerAttachments(.quoteCommented):
       return .none
 
     case let .composerAttachments(.filesStaged(files)):

@@ -37,6 +37,7 @@ extension SessionFeature {
     var location: SharedLocation?
     var chips: [ComposerAutocompleteChip]
     var undoSnapshot: State.UndoSnapshot?
+    var quotes: [ComposerQuote]
   }
 
   func reconcilePersistedComposer(from old: PersistedComposerWatch, in state: inout State) -> Effect<Action> {
@@ -247,7 +248,8 @@ extension SessionFeature.State {
       files: composer.files.map(SessionFeature.PersistedComposerWatch.FileItem.init),
       location: composer.location,
       chips: composer.chips,
-      undoSnapshot: composer.undoSnapshot
+      undoSnapshot: composer.undoSnapshot,
+      quotes: composer.quotes
     )
   }
 

@@ -534,10 +534,14 @@ struct RunErrorTests {
     }
     await store.receive(\.acceptedTranscriptUpdated)
 
+    let quoteID = UUID(0).uuidString
     await store.send(.quoteTextTapped("Hello")) {
-      $0.draft = "Earlier\n\nTighten the drawer\n\nTighten the drawer\n\n> Hello\n\n"
+      $0.pendingQuotes = [ComposerQuote(id: quoteID, text: "Hello")]
       $0.undoSnapshot = nil
-      $0.composerFocusRequest = 3
+      $0.quoteCommentRequest = quoteID
+    }
+    await store.send(.quoteRemoved(quoteID)) {
+      $0.pendingQuotes = []
     }
     await store.send(.binding(BindingAction<SessionFeature.State>.allCasePaths.draft.embed("Earlier"))) {
       $0.draft = "Earlier"
@@ -561,7 +565,7 @@ struct RunErrorTests {
         restoredDraft: "Earlier\n\nTighten the drawer",
         priorDraft: "Earlier"
       )
-      $0.composerFocusRequest = 4
+      $0.composerFocusRequest = 3
     }
     await store.receive(\.acceptedTranscriptUpdated)
 
@@ -588,7 +592,7 @@ struct RunErrorTests {
         restoredDraft: "Earlier\n\nTighten the drawer",
         priorDraft: "Earlier"
       )
-      $0.composerFocusRequest = 5
+      $0.composerFocusRequest = 4
     }
     await store.receive(\.acceptedTranscriptUpdated)
 

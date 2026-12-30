@@ -98,6 +98,18 @@ extension ComposerAutocompleteTests {
   }
 
   @Test
+  func sendingBtwCarriesStagedQuoteCards() async {
+    let quote = ComposerQuote(id: "q1", text: "One", comment: "Check this")
+    let store = makeStore(exhaustive: false, configureState: {
+      $0.draft = "/btw Why?"
+      $0.pendingQuotes = [quote]
+    })
+    await store.send(.sendTapped)
+    #expect(store.state.pendingQuotes.isEmpty)
+    #expect(store.state.sideQuestions.first?.prompt?.quotes == [quote.quote])
+  }
+
+  @Test
   func sendingBtwWithoutAQuestionKeepsTheDraft() async {
     let store = makeStore(configureState: { $0.draft = "/btw " })
     await store.send(.sendTapped)

@@ -306,8 +306,15 @@ nonisolated extension OpenCodeClient {
         items.append(.userFiles(id: "\(message.id)-files", files: files))
       }
       let text = OpenCodePromptPresentation.displayText(message.text ?? "", files: references, metadata: message.metadata)
-      if let text = text.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty {
-        items.append(.userText(id: message.id, text: text, source: OpenCodePromptSource(text: message.text, metadata: message.metadata)))
+      let quotes = OpenCodePromptPresentation.quotes(in: message.metadata)
+      let shown = text.trimmingCharacters(in: .whitespacesAndNewlines)
+      if !shown.isEmpty || !quotes.isEmpty {
+        items.append(.userText(
+          id: message.id,
+          text: shown,
+          source: OpenCodePromptSource(text: message.text, metadata: message.metadata),
+          quotes: quotes.isEmpty ? nil : quotes
+        ))
       }
       return items
 
