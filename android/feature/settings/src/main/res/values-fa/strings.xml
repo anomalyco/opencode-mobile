@@ -323,4 +323,15 @@
     <string name="settings_pairing_point_camera">دوربین را به سمت کد QR بگیرید</string>
     <string name="settings_pairing_paste_link">چسباندن پیوند جفت‌سازی</string>
     <string name="settings_pairing_computer_hint">در رایانه خود، تنظیمات ← جفت‌سازی را در OpenCode باز کنید یا %1$s را در ترمینال اجرا کنید.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">عیب‌یابی اتصال</string>
+    <string name="settings_diagnosis_footer">شبکه، DNS و پورت این %1$s را بررسی می‌کند تا مشخص شود چه چیزی مانع اتصال است.</string>
+    <string name="settings_diagnosis_test_connection">آزمایش اتصال</string>
+    <string name="settings_diagnosis_testing">در حال آزمایش اتصال…</string>
+    <string name="settings_diagnosis_test_again">آزمایش دوباره</string>
+    <string name="settings_diagnosis_scan_new_code">اسکن کد QR جدید</string>
+    <string name="settings_diagnosis_retry">تلاش دوباره برای اتصال</string>
+    <string name="settings_diagnosis_check_passed">موفق</string>
+    <string name="settings_diagnosis_check_warning">هشدار</string>
+    <string name="settings_diagnosis_check_failed">ناموفق</string>
 </resources>

@@ -938,4 +938,78 @@ struct BackgroundWorkTests {
     _ = still.fill(GyroCell.seven)
     #expect(still.isResting)
   }
+
+  private func subagent(id: String, title: String, parentID: String) -> OpenCodeSession {
+    OpenCodeSession(id: id, title: title, projectID: "p", directory: "/p", updatedAt: .distantPast, parentID: parentID)
+  }
+
+  @Test func subagentTreeKeepsFlatListsUnchanged() {
+    let a = subagent(id: "ses_1", title: "First", parentID: "ses_root")
+    let b = subagent(id: "ses_2", title: "Second", parentID: "ses_root")
+    let rows = SubagentTree.rows(from: [a, b])
+    #expect(rows.map(\.id) == ["ses_1", "ses_2"])
+    #expect(rows.allSatisfy { $0.depth == 0 && !$0.drawsGuides && $0.parentTitle == nil })
+    #expect(SubagentTree.rows(from: []).isEmpty)
+  }
+
+  @Test func subagentTreeOrdersNestedRowsDepthFirstWithRails() {
+    let top0 = subagent(id: "ses_1", title: "Top A", parentID: "ses_root")
+    let top1 = subagent(id: "ses_2", title: "Top B", parentID: "ses_root")
+    let top2 = subagent(id: "ses_3", title: "Top C", parentID: "ses_root")
+    let child0 = subagent(id: "ses_4", title: "Child A1", parentID: top0.id)
+    let grand0 = subagent(id: "ses_5", title: "Grand A1a", parentID: child0.id)
+    let child0b = subagent(id: "ses_6", title: "Child A2", parentID: top0.id)
+    let child1 = subagent(id: "ses_7", title: "Child B1", parentID: top1.id)
+
+    let rows = SubagentTree.rows(from: [top0, top1, top2, child0, grand0, child0b, child1])
+    #expect(rows.map(\.id) == ["ses_1", "ses_4", "ses_5", "ses_6", "ses_2", "ses_7", "ses_3"])
+    #expect(rows.map(\.depth) == [0, 1, 2, 1, 0, 1, 0])
+    #expect(rows.map(\.parentTitle) == [nil, "Top A", "Child A1", "Top A", nil, "Top B", nil])
+    #expect(rows.map(\.hasVisibleChildren) == [true, true, false, false, true, false, false])
+    #expect(rows.map(\.hasFollowingSibling) == [false, true, false, false, false, false, false])
+    #expect(rows.map(\.ancestorContinues) == [[], [], [true], [], [], [], []])
+  }
+
+  @Test func subagentTreeSkipsUnlistedIntermediateParentsAndHandlesOrphans() {
+    let top = subagent(id: "ses_top", title: "Orchestrator", parentID: "ses_root")
+    let grand = subagent(id: "ses_grand", title: "Worker", parentID: "ses_idle_mid")
+    let orphan = subagent(id: "ses_orphan", title: "Standalone", parentID: "ses_idle_top")
+    let parents = [
+      "ses_top": "ses_root",
+      "ses_idle_mid": "ses_top",
+      "ses_grand": "ses_idle_mid",
+      "ses_idle_top": "ses_root",
+      "ses_orphan": "ses_idle_top",
+    ]
+    let rows = SubagentTree.rows(from: [grand, orphan, top], parents: parents)
+    #expect(rows.map(\.id) == ["ses_orphan", "ses_top", "ses_grand"])
+    #expect(rows.map(\.depth) == [0, 0, 1])
+    #expect(rows[2].parentTitle == "Orchestrator")
+    #expect(rows[0].drawsGuides == false)
+    #expect(rows[1].hasVisibleChildren == true)
+  }
+
+  @Test func subagentTreeCapsVisualDepthWithoutBreakingRailsAndSurvivesCycles() {
+    let d0 = subagent(id: "s0", title: "0", parentID: "root")
+    let d1 = subagent(id: "s1", title: "1", parentID: "s0")
+    let d2 = subagent(id: "s2", title: "2", parentID: "s1")
+    let d3 = subagent(id: "s3", title: "3", parentID: "s2")
+    let d4 = subagent(id: "s4", title: "4", parentID: "s3")
+    let d5 = subagent(id: "s5", title: "5", parentID: "s4")
+    let d4b = subagent(id: "s6", title: "4b", parentID: "s3")
+    let rows = SubagentTree.rows(from: [d0, d1, d2, d3, d4, d5, d4b])
+    #expect(rows.map(\.visualDepth) == [0, 1, 2, 3, 4, 4, 4])
+    // s4 and s5 share the clamped column under s3, so s4 draws no stray stem and keeps the rail to s5 and s6.
+    #expect(rows[4].hasVisibleChildren == false)
+    #expect(rows[4].hasFollowingSibling == true)
+    #expect(rows[5].hasFollowingSibling == true)
+    #expect(rows[6].hasFollowingSibling == false)
+    #expect(rows[5].depth == 5)
+
+    let c1 = subagent(id: "c1", title: "Cycle 1", parentID: "c2")
+    let c2 = subagent(id: "c2", title: "Cycle 2", parentID: "c1")
+    let cycled = SubagentTree.rows(from: [c1, c2])
+    #expect(cycled.map(\.id) == ["c1", "c2"])
+    #expect(cycled.map(\.depth) == [0, 1])
+  }
 }
