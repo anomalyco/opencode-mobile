@@ -26,6 +26,7 @@
     <string name="app_error_phase">ধাপ: %1$s</string>
     <string name="app_error_server">সার্ভার: %1$s</string>
     <string name="app_error_attempt">চেষ্টা: %1$d</string>
+    <string name="app_error_technical_details">কারিগরি বিস্তারিত</string>
     <string name="app_error_copy_report">ত্রুটির রিপোর্ট কপি করুন</string>
 
     <!-- New Server / Edit Server sheet -->

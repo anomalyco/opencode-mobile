@@ -26,6 +26,7 @@
     <string name="app_error_phase">Etapas: %1$s</string>
     <string name="app_error_server">Serveris: %1$s</string>
     <string name="app_error_attempt">Bandymas: %1$d</string>
+    <string name="app_error_technical_details">Techninė informacija</string>
     <string name="app_error_copy_report">Kopijuoti klaidos ataskaitą</string>
 
     <!-- New Server / Edit Server sheet -->

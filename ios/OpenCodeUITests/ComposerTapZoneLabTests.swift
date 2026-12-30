@@ -118,7 +118,7 @@ final class ComposerTapZoneLabTests: SessionLabUITestCase {
 
   /// A new session's empty composer rests expanded: the same zones.
   func testTapsBetweenTextAndModelFocusANewSession() async throws {
-    try await start(mode: "markdown", launchArguments: interfaceStyleArguments("dark"), environment: environment())
+    try await start(mode: "markdown", launchArguments: interfaceStyleArguments("dark") + ["-agent-selection", "<false/>"])
     try await openDrawer()
     tap(button("New Session"))
     XCTAssertTrue(app.buttons["All Projects"].waitForExistence(timeout: 8), "A new session's draft opened")

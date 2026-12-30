@@ -26,6 +26,7 @@
     <string name="app_error_phase">Fáze: %1$s</string>
     <string name="app_error_server">Server: %1$s</string>
     <string name="app_error_attempt">Pokus: %1$d</string>
+    <string name="app_error_technical_details">Technické podrobnosti</string>
     <string name="app_error_copy_report">Kopírovat hlášení o chybě</string>
 
     <!-- New Server / Edit Server sheet -->
