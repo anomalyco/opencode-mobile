@@ -15,6 +15,7 @@ import ai.opencode.feature.system.share.ShareInboxClient
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.ServerSharedKeys
 import ai.opencode.server.rememberName
+import ai.opencode.server.isShenEmbedded
 
 /** Renames a saved server in place, without reconnecting; Home takes the name too. */
 internal fun renameServer(server: OpenCodeServer, name: String, state: AppFeature.State): AppFeature.State {
@@ -113,6 +114,7 @@ internal fun cancelConnection(
 
 /** Removing the server in use leaves Home for the saved servers, or the welcome screen when none is left. */
 internal fun serverDeleted(state: AppFeature.State, server: OpenCodeServer): Reduced<AppFeature.State, AppFeature.Action> {
+    if (server.isShenEmbedded) return Reduced(state)
     var next = state
     val wasInUse = next.homeServer?.persistenceID == server.persistenceID
     if (wasInUse) next = next.withoutHome()

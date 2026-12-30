@@ -4,6 +4,7 @@ import ai.opencode.core.R as CoreR
 import ai.opencode.core.motion.AmbientTimeline
 import ai.opencode.core.motion.MotionRole
 import ai.opencode.core.motion.rememberReduceMotion
+import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.store.StoreOf
 import ai.opencode.core.store.observe
@@ -19,6 +20,8 @@ import ai.opencode.feature.drawer.ServerReachability
 import ai.opencode.feature.drawer.style.DrawerTunables
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.ServerSharedKeys
+import ai.opencode.server.ShenEmbeddedServer
+import ai.opencode.server.isShenEmbedded
 import ai.opencode.server.friendlyName
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -207,9 +210,17 @@ fun ServerFlowTitle(
     val credentialsRejected by store.observe { it.credentialsRejected }
     val reachability by store.observe { it.serverReachability }
     val saved by remember { shared(ServerSharedKeys.savedServers).flow }.collectAsState()
+    // SHΞN: "This phone" (embedded server) sits beside the saved external servers; picking it
+    // starts the on-phone server. It is never part of the saved list itself.
+    val embeddedAvailable by remember { shared(SharedKeys.shenEmbeddedAvailable).flow }.collectAsState()
+    val servers = if (embeddedAvailable && !current.isShenEmbedded) {
+        listOf(ShenEmbeddedServer.placeholder) + drawerTitleServers(current, saved)
+    } else {
+        drawerTitleServers(current, saved)
+    }
     ServerFlowTitle(
         current = current,
-        servers = drawerTitleServers(current, saved),
+        servers = servers,
         status = status,
         onSwitch = { store.send(HomeFeature.Action.Delegate(HomeFeature.DelegateAction.ServerSwitchTapped(it))) },
         onRetry = { store.send(HomeFeature.Action.RetryConnectionTapped) },

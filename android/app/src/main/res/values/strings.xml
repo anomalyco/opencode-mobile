@@ -28,6 +28,7 @@
     <string name="app_error_phase">Phase: %1$s</string>
     <string name="app_error_server">Server: %1$s</string>
     <string name="app_error_attempt">Attempt: %1$d</string>
+    <string name="app_error_technical_details">Technical Details</string>
     <string name="app_error_copy_report">Copy Error Report</string>
 
     <!-- New Server / Edit Server sheet -->
@@ -105,4 +106,20 @@
     <string name="app_server_form_hint_new">Paste the link `opencode pair --remote` prints to pair, or use the address and password your OpenCode server runs with. The username is usually opencode.</string>
     <string name="app_server_form_hint_edit_paired">Changes are saved once this server connects. This server was paired, so its password is a session token; scan a new pairing code instead of changing it.</string>
     <string name="app_server_form_hint_edit">Changes are saved once this server connects.</string>
+    <string name="app_shen_embedded_channel" translatable="false">Embedded server</string>
+    <string name="app_shen_embedded_title" translatable="false">OpenCode SHΞN server</string>
+    <string name="app_shen_embedded_starting" translatable="false">Starting the server on this phone…</string>
+    <string name="app_shen_embedded_running" translatable="false">Running on this phone. Tap to open the app.</string>
+    <string name="app_shen_embedded_stop" translatable="false">Stop</string>
+    <string name="app_shen_this_phone" translatable="false">This phone (SHΞN)</string>
+    <string name="app_shen_this_phone_detail" translatable="false">Runs inside the app — no Termux or computer needed. External servers below keep working as before.</string>
+    <string name="app_shen_this_phone_connect" translatable="false">Start &amp; connect</string>
+    <string name="app_shen_this_phone_starting" translatable="false">Starting the embedded server…</string>
+    <string name="app_shen_unsupported_abi_title" translatable="false">Embedded server needs a 64-bit ARM CPU</string>
+    <string name="app_shen_unsupported_abi_detail" translatable="false">This phone reports %1$s. The embedded server is built for arm64-v8a only, so it cannot run here. You can still connect to OpenCode running elsewhere: install OpenCode in Termux on this phone or on a computer, run `opencode serve`, then add that server below (or scan its pairing code). Your saved servers and pairing are unaffected.</string>
+    <string name="app_shen_universal_title" translatable="false">This is the Universal build (client only)</string>
+    <string name="app_shen_universal_detail" translatable="false">It connects to OpenCode running in Termux or on a computer, exactly as before. To run the server inside the app on this phone, install the Full (arm64-v8a) build over this one — same package and signing key, so your data and saved servers are kept.</string>
+    <string name="app_shen_runtime_missing_title" translatable="false">Embedded runtime is not in this APK</string>
+    <string name="app_shen_runtime_missing_detail" translatable="false">This Full build was made without the embedded server binaries, so the on-phone server cannot start. External servers below work as before; a complete Full build will offer “This phone” here.</string>
+    <string name="app_shen_embedded_failed" translatable="false">The embedded server could not start: %1$s You can try again, or connect to an external server below.</string>
 </resources>

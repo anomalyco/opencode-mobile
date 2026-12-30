@@ -11,7 +11,7 @@ install it, see [README.md](README.md).
 | App label | `OpenCode SHΞN` |
 | Min SDK | 30 (Android 11) |
 | Target / compile SDK | 37 / 37.1 |
-| Output | Signed universal APK (all ABIs) + `SHA256SUMS.txt` |
+| Output | Signed Full APK (arm64-v8a, embedded server) + Universal APK (all ABIs, client only) + `SHA256SUMS.txt` |
 | Tracked upstream release | [`.github/upstream-release.txt`](.github/upstream-release.txt) |
 
 ## Compatibility rules
@@ -34,14 +34,37 @@ Releases are built **only** by GitHub Actions
 ([`.github/workflows/shen-build-release.yml`](.github/workflows/shen-build-release.yml));
 signing credentials live in Actions secrets and are never committed.
 
-- **Push to `shen/android11`** — builds and verifies a signed universal APK
-  as a workflow artifact. No release is published. Documentation-only commits
-  should carry `[skip ci]` in their message so they do not spend a full build.
-- **Tag `shen-v<major>.<minor>.<patch>.<rev>`** (e.g. `shen-v0.9.18.1`) —
-  builds, verifies and publishes a GitHub Release with the universal APK and
+- **Push to `shen/android11`** — builds and verifies both signed APKs as
+  workflow artifacts. No release is published. Documentation-only changes
+  (`**.md`, `docs/**`) are `paths-ignore`d and never trigger a build.
+- **Tag `shen-v<major>.<minor>.<patch>.<rev>`** (e.g. `shen-v0.9.19.1`) —
+  builds, verifies and publishes a GitHub Release with both APKs and
   `SHA256SUMS.txt`. The version name becomes `<major>.<minor>.<patch>-shen.<rev>`
-  (`0.9.18-shen.1`) and the version code is
-  `major*1000000 + minor*10000 + patch*100 + rev`.
+  (`0.9.19-shen.1`) and the version code is
+  `major*1000000 + minor*10000 + patch*100 + rev` (`91901`), identical for both
+  flavors so switching flavor is never a downgrade.
+- **Artifact/CI builds** are named `<base>-shen.ci.<run>` with a version code
+  strictly between the previous release and the next tag release
+  (`91802..91900` for the 0.9.19 cycle: `91802 + run_number % 99`), so a CI
+  build installs over the last release and the release installs over any CI
+  build. The window holds 99 codes, so after 99 CI builds a newer artifact may
+  need `adb install -d` over an older CI build; releases are never affected.
+- **Flavors** (`android/app/build.gradle.kts`, dimension `distribution`):
+  `full` (arm64-v8a, `useLegacyPackaging`, embedded server — see
+  [`RUNTIME_CONTRACT.md`](RUNTIME_CONTRACT.md)) and `universal` (all ABIs,
+  client only). Same `applicationId`, same signing config. CI verifies the
+  signer fingerprint, package, version, minSdk and ABI set of **both** APKs,
+  the complete runtime file set + assets in Full, and their absence in
+  Universal; any missing runtime file fails the build, tag or not.
+- **Embedded runtime** is built by the workflow's `runtime` job from the
+  pinned recipes in [`runtime/`](runtime/) (OpenCode 2.7.0 server, Bun 1.4.4,
+  git/bash/toybox/curl/ripgrep, CPython 3.14; every download SHA-256-verified)
+  and placed into `android/app/src/full/{jniLibs,assets}` before Gradle runs.
+  Runtime binaries are never committed. Downloads and the cargo registry are
+  cached keyed on `runtime/VERSIONS.env`. ELF verification
+  (`runtime/scripts/verify.sh`) is not a device test: server health, git/curl
+  HTTPS, bun/npm/pip installs and the external-server switch must be
+  smoke-tested on a real arm64 device before tagging a release.
 
 The signing key is fixed and must never be rotated: Android only allows
 in-place updates signed with the same key. Keep an offline backup of the

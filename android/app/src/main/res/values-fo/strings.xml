@@ -26,6 +26,7 @@
     <string name="app_error_phase">Stig: %1$s</string>
     <string name="app_error_server">Ambætari: %1$s</string>
     <string name="app_error_attempt">Roynd: %1$d</string>
+    <string name="app_error_technical_details">Tøkniligir smálutir</string>
     <string name="app_error_copy_report">Avrita feilfrágreiðing</string>
 
     <!-- New Server / Edit Server sheet -->

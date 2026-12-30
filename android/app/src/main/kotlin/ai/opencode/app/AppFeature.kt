@@ -50,6 +50,9 @@ import ai.opencode.feature.voice.VoiceCallLogClient
 import ai.opencode.feature.voice.VoiceCallServiceClient
 import ai.opencode.feature.voice.VoiceFeature
 import ai.opencode.server.CachedHomeSnapshot
+import ai.opencode.server.ConnectionDiagnosis
+import ai.opencode.server.ConnectionDoctor
+import ai.opencode.server.ConnectionDoctorInput
 import ai.opencode.server.ConnectionFailureDetail
 import ai.opencode.server.LocalNetworkPermission
 import ai.opencode.server.OpenCodeClient
@@ -63,6 +66,9 @@ import ai.opencode.server.model.OpenCodeHomeSnapshot
 import ai.opencode.server.model.OpenCodeSession
 import ai.opencode.server.model.keepingFirstPrompts
 import ai.opencode.server.remember
+import ai.opencode.server.isShenEmbedded
+import ai.opencode.app.embedded.EmbeddedAvailability
+import ai.opencode.app.embedded.EmbeddedServerClient
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -107,6 +113,9 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         val voiceDelegatorLocation: ClientToolsLocation? = null,
         val voiceOpenSession: VoiceOpenSessionFeature.State = VoiceOpenSessionFeature.State(),
         val connection: Connection = Connection.Idle,
+        /** SHΞN: the embedded server is starting (first run may extract the runtime). */
+        val embeddedStarting: Boolean = false,
+        val embeddedError: String? = null,
         val connectionGeneration: Int = 0,
         val connectionAttempt: ConnectionAttempt? = null,
         val home: HomeFeature.State? = null,
@@ -153,6 +162,9 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
                 val context: FailureContext? = null,
                 /** Android 17's local network access is off for this server; Settings can turn it on. */
                 val localNetworkDenied: Boolean = false,
+                /** Why it failed, in plain words: from the errors at once, then the opt-in test's. */
+                val diagnosis: ConnectionDiagnosis? = null,
+                val isDiagnosing: Boolean = false,
             ) : Connection
             /** Left the session list on purpose to pick a server; must not auto-reconnect. */
             data object Picking : Connection
@@ -261,6 +273,8 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         val errorContext: FailureContext? get() = (connection as? Connection.Failed)?.context
         val errorPhase: FailureContext.Phase? get() = (connection as? Connection.Failed)?.let { it.context?.phase ?: it.phase }
         val errorNeedsLocalNetwork: Boolean get() = (connection as? Connection.Failed)?.localNetworkDenied == true
+        val errorDiagnosis: ConnectionDiagnosis? get() = (connection as? Connection.Failed)?.diagnosis
+        val isDiagnosingConnection: Boolean get() = (connection as? Connection.Failed)?.isDiagnosing == true
 
         /** Fills the connection form with a complete target. */
         fun load(server: OpenCodeServer): State = copy(
@@ -289,6 +303,7 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
                     lines += listOf("", context.detailText)
                 }
             }
+            errorDiagnosis?.let { lines += listOf("", it.reportText) }
             return (lines + listOf("", "Message:", message)).joinToString("\n")
         }
 
@@ -304,6 +319,10 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
                     cachedHomeSnapshots = cached,
                     lastViewedSessionIDs = shared(SharedKeys.lastViewedSessionIDs),
                 )
+                // SHΞN: "This phone" was the last choice and can run here: don't restore the
+                // saved external Home over it; Action.Task auto-connects the embedded server.
+                // With any other mode (including an upgrader who never chose), restore as before.
+                if (shenServerMode() == "local" && embeddedAvailability() == EmbeddedAvailability.Available) return state
                 val server = saved.value ?: return state
                 state = state.load(server)
                 val cache = cached.value[server.persistenceID]
@@ -402,6 +421,8 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         val pairing: PairingArrival? = null,
         /** Server Flow: a drawer switch, which goes back to the Home it left on failure. */
         val switchesBack: Boolean = false,
+        /** SHΞN: the embedded server. Never saved with the external servers. */
+        val embedded: Boolean = false,
     )
 
     /** Safe to display or copy: no full URL, credentials, or raw network payload. */
@@ -493,6 +514,14 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         data class SharesReceived(val shares: List<ReceivedShare>) : Action
         data object ShareErrorDismissed : Action
         data object ConnectButtonTapped : Action
+        /** SHΞN: "This phone" picked on the connection screen. */
+        data object EmbeddedServerTapped : Action
+        data class EmbeddedStarted(
+            val result: Result<OpenCodeServer>,
+            val keepingHome: Boolean = false,
+            val switchesBack: Boolean = false,
+        ) : Action
+        data class EmbeddedRestarted(val server: OpenCodeServer) : Action
         data object AddServerTapped : Action
         data object AddServerFlowTapped : Action
         data class EditServerTapped(val server: OpenCodeServer) : Action
@@ -514,6 +543,11 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         /** Copies the failed connection's report. */
         data object CopyErrorReportTapped : Action
         data object LocalNetworkSettingsTapped : Action
+        /** The error card's one fix for its diagnosis. */
+        /** The error card appeared for a failed attempt: explain it from what's already known. */
+        data object ConnectionDiagnosisRequested : Action
+        data class ConnectionFixTapped(val action: ConnectionDiagnosis.Action) : Action
+        data class ConnectionTestFinished(val attemptID: Int, val diagnosis: ConnectionDiagnosis) : Action
         data class Home(val action: HomeFeature.Action) : Action
         data class Resonance(val action: ResonanceFeature.Action) : Action
         data class ClientTools(val action: ClientToolsFeature.Action) : Action
@@ -525,7 +559,7 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         data class ServerSwitchTimedOut(val attemptID: Int) : Action
     }
 
-    internal enum class CancelID { Health, Home, Notification, SystemActions, SystemSession, SwitchTimeout }
+    internal enum class CancelID { Health, Home, Notification, SystemActions, SystemSession, SwitchTimeout, EmbeddedStart, EmbeddedRestart }
 
     private val core = Reducer<State, Action> { state, action -> reduceCore(state, action) }
 
@@ -590,6 +624,11 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
             val voiceCallLog = dependency(VoiceCallLogClient)
             Reduced(state, Effect.run { voiceCallLog.finish(old) })
         }
+        // SHΞN: an open session on the embedded server holds a wake lock (screen-off runs).
+        .onChange({ it.home?.takeIf { home -> home.server.isShenEmbedded }?.sessionDetail != null }) { _, active, state ->
+            dependency(EmbeddedServerClient).setSessionActive(active)
+            Reduced(state)
+        }
         .onChange({ it.keepsScreenAwake }) { _, keeps, state ->
             dependency(ScreenAwakeClient).set(keeps)
             Reduced(state)
@@ -613,12 +652,26 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         Action.Task -> {
             migrateSettingsIfNeeded(state.knownServers)
             if (dependency(ExperimentalFeatures).isEnabled(ExperimentalFeature.soundEffects)) dependency(SoundEffectsClient).prepare()
+            publishEmbeddedAvailability()
+            // Crash restarts of the embedded server reconnect Home to the new endpoint.
+            val restarts = Effect.run<Action> { send ->
+                dependency(EmbeddedServerClient).restarted.collect { send(Action.EmbeddedRestarted(it)) }
+            }.cancellable(CancelID.EmbeddedRestart, cancelInFlight = true)
             // Restored home owns revalidation; never replace its cached list with setup.
             val saved = state.savedServer.value
-            if (state.connection != State.Connection.Idle || state.home != null) Reduced(state)
-            else if (saved != null) connect(state.load(saved))
-            // With no last-used server, wait for a scan or an explicit selection.
-            else Reduced(state)
+            val mode = shenServerMode()
+            val embeddedReady = embeddedAvailability() == EmbeddedAvailability.Available
+            val initial = when {
+                state.connection != State.Connection.Idle || state.home != null -> Reduced(state)
+                // SHΞN auto-connect: "This phone" was the last choice, or a first run with no
+                // saved server (no pairing needed). A saved external server with no explicit
+                // local choice still wins, exactly as before the embedded server existed.
+                embeddedReady && (mode == "local" || (mode == "unset" && saved == null)) -> connectEmbedded(state)
+                saved != null -> connect(state.load(saved))
+                // With no last-used server, wait for a scan or an explicit selection.
+                else -> Reduced(state)
+            }
+            Reduced(initial.state, Effect.merge(initial.effect, restarts))
         }
         is Action.ForegroundChanged -> {
             if (state.isInForeground != action.isInForeground) AppLog.app.info { if (action.isInForeground) "Foreground" else "Background" }
@@ -657,6 +710,9 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         is Action.SharesReceived -> receiveShares(action.shares, state)
         Action.ShareErrorDismissed -> Reduced(state.copy(shareError = null))
         Action.ConnectButtonTapped -> connectButtonTapped(state)
+        Action.EmbeddedServerTapped -> connectEmbedded(state)
+        is Action.EmbeddedStarted -> embeddedStarted(state, action)
+        is Action.EmbeddedRestarted -> embeddedRestarted(state, action.server)
         Action.AddServerTapped -> cancelConnection(beginNewServer(state))
         Action.AddServerFlowTapped -> Reduced(openAddServerResonance(state))
         is Action.EditServerTapped -> {
@@ -675,8 +731,8 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
                 else -> Reduced(next)
             }
         }
-        is Action.ServerTapped -> selectServer(action.server, state)
-        Action.ReturnToServerTapped -> state.returnServer?.let { selectServer(it, state) } ?: Reduced(state)
+        is Action.ServerTapped -> if (action.server.isShenEmbedded) connectEmbedded(state) else selectServer(action.server, state)
+        Action.ReturnToServerTapped -> returnToPreviousServer(state)
         is Action.ServerDeleted -> serverDeleted(state, action.server)
         Action.ScanPairingCodeTapped -> cancelConnection(beginScanningPairingCode(state.copy(pasteError = null)))
         Action.ScannerDismissed -> {
@@ -704,6 +760,20 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         Action.LocalNetworkSettingsTapped -> {
             val localNetwork = dependency(LocalNetworkPermission)
             Reduced(state, Effect.run { localNetwork.openSettings() })
+        }
+        Action.ConnectionDiagnosisRequested -> {
+            val failed = state.connection as? State.Connection.Failed
+            // Android's own local network prompt explains that failure, with Open Settings.
+            val input = failed?.takeIf { !it.localNetworkDenied && it.diagnosis == null }?.let { doctorInput(state, it) }
+            if (failed == null || input == null) Reduced(state)
+            else Reduced(state.copy(connection = failed.copy(diagnosis = dependency(ConnectionDoctor).instantDiagnose(input))))
+        }
+        is Action.ConnectionFixTapped -> connectionFixTapped(state, action.action)
+        is Action.ConnectionTestFinished -> {
+            val failed = state.connection as? State.Connection.Failed
+            // A new attempt has replaced the one tested.
+            if (failed == null || failed.context?.attempt != action.attemptID) Reduced(state)
+            else Reduced(state.copy(connection = failed.copy(diagnosis = action.diagnosis, isDiagnosing = false)))
         }
         is Action.CopyTextTapped -> copyText(state, action.text)
         Action.CopyErrorReportTapped -> {
@@ -790,13 +860,19 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
     }
 
     private fun homeDelegate(state: State, action: HomeFeature.DelegateAction): Reduced<State, Action> = when (action) {
-        is HomeFeature.DelegateAction.ServerSwitchTapped -> switchServer(action.server, state)
+        is HomeFeature.DelegateAction.ServerSwitchTapped ->
+            if (action.server.isShenEmbedded) {
+                connectEmbedded(state, keepingHome = state.home != null, switchesBack = state.home != null)
+            } else {
+                switchServer(action.server, state)
+            }
         is HomeFeature.DelegateAction.SessionOnServerTapped -> {
             val pending = NotificationDestination(serverKey = action.server.persistenceID, sessionID = action.sessionID)
             switchServer(action.server, state.copy(pendingNotification = pending), preservingPending = true)
         }
         is HomeFeature.DelegateAction.ServerRenamed -> Reduced(renameServer(action.server, action.name, state))
-        is HomeFeature.DelegateAction.EditServerRequested -> Reduced(editServer(action.server, state))
+        is HomeFeature.DelegateAction.EditServerRequested ->
+            if (action.server.isShenEmbedded) Reduced(state) else Reduced(editServer(action.server, state))
         is HomeFeature.DelegateAction.ServerRemovalConfirmed -> serverDeleted(state, action.server)
         HomeFeature.DelegateAction.PairServerRequested -> Reduced(beginScanningPairingCode(state))
         HomeFeature.DelegateAction.AddServerRequested -> Reduced(openAddServerResonance(state))
@@ -1024,7 +1100,10 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         if (attempt?.id != action.attemptID || state.connection != State.Connection.Connecting) return Reduced(state)
         val server = action.result.getOrElse { error ->
             val clientError = error as? OpenCodeClientError ?: OpenCodeClientError(OpenCodeClientError.UNREACHABLE_MESSAGE)
-            if (attempt.switchesBack) return switchBack(state, after = clientError)
+            if (attempt.switchesBack) {
+                if (attempt.embedded) dependency(EmbeddedServerClient).stop()
+                return switchBack(state, after = clientError)
+            }
             // A form's attempt fails in the form, over the Home it kept.
             return Reduced(
                 state.copy(
@@ -1040,7 +1119,11 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         var next = state.copy(connection = State.Connection.LoadingHome(server)).load(saved)
         // An edited entry is replaced only after its sessions load.
         val forgotten = ArrayList<Effect<Action>>()
-        if (next.editingSavedServer == null) {
+        if (attempt.embedded) {
+            // Never saved: the port/password die with this boot, and a saved loopback entry
+            // could shadow a real Termux server. Saved external servers stay untouched.
+            pruneStaleEmbeddedCaches(next, saved)
+        } else if (next.editingSavedServer == null) {
             // Re-pairing can give a saved server a new identity; forget the old one's now, since
             // remembering this one drops it whatever the sessions' read does.
             val superseded = next.knownServers
@@ -1126,6 +1209,7 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
                 ?.let { it.copy(serverReachability = reachability, inboxSidebarStatus = it.inboxSidebarStatus.copy(archived = action.archived)) }
                 ?.persistingSnapshot(dependency(HomeSnapshotDate).now()),
         )
+        setShenServerMode(if (server.isShenEmbedded) "local" else "external")
         next = next.copy(
             isEditingServer = false,
             connection = State.Connection.Connected,
@@ -1164,11 +1248,12 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         preservingPending: Boolean = false,
         keepingHome: Boolean = false,
         pairing: PairingArrival? = null,
+        embedded: Boolean = false,
     ): Reduced<State, Action> {
         var next = state
         if (!preservingPending) next = next.copy(pendingNotification = null, pendingSystemAction = null)
         val generation = next.connectionGeneration + 1
-        val attempt = ConnectionAttempt(id = generation, server = next.server, pairing = pairing)
+        val attempt = ConnectionAttempt(id = generation, server = next.server, pairing = pairing, embedded = embedded)
         next = next.copy(connection = State.Connection.Connecting, connectionGeneration = generation, connectionAttempt = attempt)
         if (!keepingHome) next = next.withoutHome()
         val link = dependency(ServerLinkClient)
@@ -1197,6 +1282,51 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
     private fun failed(error: OpenCodeClientError, server: OpenCodeServer, context: FailureContext): State.Connection.Failed {
         if (!dependency(LocalNetworkPermission).blocks(server)) return State.Connection.Failed(message = error.message, context = context)
         return State.Connection.Failed(message = LocalNetworkPermission.DENIED_MESSAGE, context = context, localNetworkDenied = true)
+    }
+
+    /**
+     * What the connection doctor checks: the addresses the failure tried (or its target), and,
+     * outside pairing, the server in the form with its saved password and headers.
+     */
+    private fun doctorInput(state: State, failed: State.Connection.Failed): ConnectionDoctorInput? {
+        val context = failed.context ?: return null
+        val isPairing = context.phase == FailureContext.Phase.Pair
+        val urls = mutableListOf<String>()
+        for (detail in context.details) urls += detail.endpoint
+        if (urls.isEmpty()) urls += context.target
+        if (!isPairing) urls += state.server.candidateURLs
+        return ConnectionDoctorInput(
+            isPairing = isPairing,
+            candidateURLs = urls,
+            errorMessage = failed.message,
+            priorDetails = context.details,
+            server = if (isPairing) null else state.server,
+        )
+    }
+
+    private fun connectionFixTapped(state: State, action: ConnectionDiagnosis.Action): Reduced<State, Action> {
+        val failed = state.connection as? State.Connection.Failed ?: return Reduced(state)
+        return when (action) {
+            ConnectionDiagnosis.Action.runActiveTest -> {
+                val input = doctorInput(state, failed) ?: return Reduced(state)
+                val attempt = failed.context?.attempt ?: return Reduced(state)
+                if (failed.isDiagnosing) return Reduced(state)
+                val doctor = dependency(ConnectionDoctor)
+                Reduced(
+                    state.copy(connection = failed.copy(isDiagnosing = true)),
+                    Effect.run { send -> send(Action.ConnectionTestFinished(attempt, doctor.runActiveTest(input))) },
+                )
+            }
+            ConnectionDiagnosis.Action.scanNewQR -> reduceCore(state, Action.ScanPairingCodeTapped)
+            ConnectionDiagnosis.Action.retry ->
+                if (state.errorPhase == FailureContext.Phase.Pair) reduceCore(state, Action.ScanPairingCodeTapped)
+                else reduceCore(state, Action.ConnectButtonTapped)
+            ConnectionDiagnosis.Action.editServer -> {
+                val saved = state.knownServers.firstOrNull { it.persistenceID == state.server.persistenceID }
+                if (saved != null) reduceCore(state, Action.EditServerTapped(saved))
+                else Reduced(state.copy(isEditingServer = true))
+            }
+        }
     }
 
     companion object {

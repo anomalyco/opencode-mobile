@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">Selectarea agentului</string>
     <string name="core_experiment_hide_models_title">Ascunde modelele nefolosite</string>
+    <string name="core_experiment_share_sheet_dictation_title">Dictare în panoul de distribuire</string>
     <string name="core_experiment_auto_accept_permissions_title">Acceptă automat permisiunile</string>
     <string name="core_experiment_background_call_intent_title">Scurtătură pentru apel în fundal</string>
     <string name="core_experiment_voice_session_delegator_title">Delegator de sesiuni OpenCode</string>

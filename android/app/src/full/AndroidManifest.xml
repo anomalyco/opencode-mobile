@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Full flavor only: the embedded on-phone server. Universal has no service and no extra
+     permissions. FOREGROUND_SERVICE_SPECIAL_USE exists from API 34; older Android ignores it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <application>
+        <service
+            android:name=".embedded.EmbeddedServerService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Runs the embedded OpenCode server on this phone so the app can connect to it locally; user-started, with an ongoing notification and a Stop action." />
+        </service>
+    </application>
+</manifest>

@@ -31,6 +31,12 @@ object SharedKeys {
     /** Whether an iPad-wide window shows the sessions sidebar (large-screen Android: list-detail pane). On by default. */
     val sidebarShown = SharedKey.appStorage("sidebar-shown", true)
 
+    /** SHΞN: the embedded on-phone server can run in this build (Full flavor, arm64, runtime present). Set by the app at launch; read by the drawer. */
+    val shenEmbeddedAvailable = SharedKey.appStorage("shen-embedded-available", false)
+
+    /** SHΞN: which server kind was last chosen on purpose: "unset", "local" (embedded) or "external". */
+    val shenServerMode = SharedKey.appStorage("shen-server-mode", "unset")
+
     /**
      * Whether the Return key sends the message (`true`) or inserts a new line (`false`, default).
      * On a hardware keyboard, Ctrl/Cmd-Enter always sends and Shift-Enter always inserts a new line.

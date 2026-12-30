@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">އޭޖެންޓް ހޮވުން</string>
     <string name="core_experiment_hide_models_title">ބޭނުންނުކުރާ މޮޑެލްތައް ފޮރުވުން</string>
+    <string name="core_experiment_share_sheet_dictation_title">ހިއްސާކުރާ ޝީޓްގައި އަޑުން ލިޔުން</string>
     <string name="core_experiment_auto_accept_permissions_title">ހުއްދަތައް އޮޓޯއިން ޤަބޫލުކުރުން</string>
     <string name="core_experiment_background_call_intent_title">ބެކްގްރައުންޑް ކޯލް ޝޯޓްކާޓް</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode ސެޝަން ޑެލިގޭޓަރ</string>

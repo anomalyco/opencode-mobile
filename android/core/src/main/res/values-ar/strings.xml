@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">اختيار الوكيل</string>
     <string name="core_experiment_hide_models_title">إخفاء النماذج غير المستخدمة</string>
+    <string name="core_experiment_share_sheet_dictation_title">الإملاء في لوحة المشاركة</string>
     <string name="core_experiment_auto_accept_permissions_title">قبول الأذونات تلقائيًا</string>
     <string name="core_experiment_background_call_intent_title">اختصار المكالمة في الخلفية</string>
     <string name="core_experiment_voice_session_delegator_title">مفوّض جلسات OpenCode</string>

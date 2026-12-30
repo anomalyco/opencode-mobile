@@ -18,6 +18,7 @@
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">Selección de agente</string>
     <string name="core_experiment_hide_models_title">Ocultar modelos sin usar</string>
+    <string name="core_experiment_share_sheet_dictation_title">Dictado en el panel para compartir</string>
     <string name="core_experiment_auto_accept_permissions_title">Aceptar permisos automáticamente</string>
     <string name="core_experiment_background_call_intent_title">Atajo de llamada en segundo plano</string>
     <string name="core_experiment_voice_session_delegator_title">Delegador de sesiones de OpenCode</string>

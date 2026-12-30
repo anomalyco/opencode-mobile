@@ -26,6 +26,7 @@
     <string name="app_error_phase">المرحلة: %1$s</string>
     <string name="app_error_server">الخادم: %1$s</string>
     <string name="app_error_attempt">المحاولة: %1$d</string>
+    <string name="app_error_technical_details">التفاصيل التقنية</string>
     <string name="app_error_copy_report">نسخ تقرير الخطأ</string>
 
     <!-- New Server / Edit Server sheet -->

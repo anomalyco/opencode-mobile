@@ -1,2 +1,12 @@
 .DS_Store
 node_modules/
+
+# SHEN embedded runtime: built in CI from runtime/ recipes, never committed.
+runtime/downloads/
+runtime/artifacts/
+runtime/src/*
+!runtime/src/launcher/
+android/app/src/full/jniLibs/
+android/app/src/full/assets/shen-runtime.zip
+android/app/src/full/assets/shen-runtime.json
+android/app/src/full/assets/THIRD_PARTY_NOTICES.md
