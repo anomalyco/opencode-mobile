@@ -135,6 +135,7 @@ struct AppFeature {
       )
       restored.connectionStatus = status
       if let attention = cache?.attentionSessionIDs { restored.attentionSessionIDs = attention }
+      if let questions = cache?.questionSessionIDs { restored.sidebarUI.questionSessionIDs = questions }
       restored.lastKnownActivityDeadline = HomeFeature.lastKnownActivityDeadline(
         capturedAt: cache?.capturedAt,
         now: now

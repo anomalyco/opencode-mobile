@@ -184,7 +184,7 @@ extension HomeFeature.State {
       let line: InboxSidebarRow.Line = switch indicator {
       case .attention: .needsInput
       case .running: .working
-      case .unread, .none:
+      case .failed, .unread, .none:
         cachedTranscriptItems(for: session).flatMap(InboxSidebarRow.replySnippet).map { .reply($0) } ?? .none
       }
       let resolved = projectLookup.resolved(for: session)

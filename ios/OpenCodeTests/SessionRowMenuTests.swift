@@ -49,14 +49,14 @@ struct SessionRowMenuTests {
   @Test func oneMenuForBothListsWithArchiveBeforeDelete() {
     let state = home()
     #expect(state.sessionRowMenu(other, isPinned: false, opensWindows: false) == [[
-      .pin(isPinned: false), .rename, .read(isUnread: true), .archive, .delete,
+      .pin(isPinned: false), .rename, .read(isUnread: true), .moveToSection, .hide, .delete,
     ]])
     #expect(state.sessionRowMenu(session, isPinned: nil, opensWindows: false) == [[
       .rename, .read(isUnread: false), .archive, .delete,
     ]])
     #expect(state.sessionRowMenu(session, isPinned: true, opensWindows: true) == [
       [.openInNewWindow],
-      [.pin(isPinned: true), .rename, .read(isUnread: false), .archive, .delete],
+      [.pin(isPinned: true), .rename, .read(isUnread: false), .hide, .delete],
     ])
     #expect(SessionRowMenuItem.rename.title == "Rename")
     #expect(SessionRowMenuItem.rename.systemImage == "pencil")
@@ -95,7 +95,7 @@ struct SessionRowMenuTests {
     )
     let customActions = try #require(cell.accessibilityRow.accessibilityCustomActions)
     let names = customActions.map(\.name)
-    #expect(names == ["Pin", "Rename", "Mark as Unread", "Archive", "Delete"])
+    #expect(names == ["Pin", "Rename", "Mark as Unread", "Delete"])
     let renameAction = try #require(customActions.first { $0.name == "Rename" })
     #expect(renameAction.actionHandler?(renameAction) == true)
     #expect(renamedCount == 1)

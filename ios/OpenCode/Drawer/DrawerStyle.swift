@@ -378,7 +378,7 @@ struct DrawerShortcutLabel<Title: View, Accessory: View>: View {
     HStack(spacing: 8) {
       Image(systemName: systemImage)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .foregroundStyle(.tint)
+        .foregroundStyle(.secondary)
         .frame(width: min(symbolWidth, 30), alignment: .leading)
         .accessibilityHidden(true)
       title

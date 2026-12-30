@@ -341,6 +341,13 @@ struct HomeFeature {
     @Shared(.manuallyUnreadSessionKeys) var manuallyUnreadSessionKeys: Set<String>
     @Shared(.mutedSessionKeys) var mutedSessionKeys: Set<String>
     @Shared(.hiddenSessionKeys) var hiddenSessionKeys: Set<String>
+    @Shared(.sidebarPreferences) var sidebarPreferences: SidebarPreferences
+    @Shared(.sidebarSections) var sidebarSections: [SidebarSection]
+    @Shared(.sidebarHiddenEntries) var sidebarHiddenEntries: [String: SidebarHiddenEntry]
+    @Shared(.sidebarManualOrder) var sidebarManualOrder: [String: [String]]
+    @Shared(.sidebarCollapsedIDs) var sidebarCollapsedIDs: [String: Set<String>]
+    @Shared(.experimental(.sidebarNeedsAttentionOnly)) var sidebarNeedsAttentionOnly: Bool
+    var sidebarUI = SidebarUIState()
     struct PendingOpenReadState: Equatable, Sendable {
       var viewedMilliseconds: Int64?
       var wasUnread: Bool
@@ -462,6 +469,9 @@ struct HomeFeature {
         || presentsOnboardingPlayground
         || pendingDeletion != nil
         || pendingRename != nil
+        || sidebarUI.isListOptionsShown
+        || sidebarUI.hidePromptSessionID != nil
+        || sidebarUI.sectionPrompt != nil
         || inboxSidebarStatus.selection?.isConfirmingDelete == true
         || selectedTranscriptFetch != nil
         || pendingSubagentPush != nil
@@ -887,6 +897,7 @@ struct HomeFeature {
 #endif
     case feedback(FeedbackFeature.Action)
     case inboxSidebar(InboxSidebarFeature.Action)
+    case sidebar(SidebarAction)
     case sessionPages(SessionPagesAction)
     /// Siri, Shortcuts, a quick action, Spotlight or a link, for this server;
     /// AppFeature has fetched any session the list lacked.

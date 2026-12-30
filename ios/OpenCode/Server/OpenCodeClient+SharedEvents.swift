@@ -215,7 +215,7 @@ nonisolated final class SharedReads<Value: Sendable>: @unchecked Sendable {
 nonisolated extension OpenCodeClient {
   private static let sharedEventStreams = SharedEventStreams(source: subscribeEvents)
   private static let homeSnapshotReads = SharedReads<OpenCodeHomeSnapshot>()
-  private static let homeAttentionReads = SharedReads<Set<String>>()
+  private static let homeAttentionReads = SharedReads<OpenCodeAttention>()
 
   private static var sharesWindows: Bool { MultipleWindows.isSupported }
 
@@ -240,12 +240,21 @@ nonisolated extension OpenCodeClient {
     roots: [OpenCodeSession],
     directories: [String]
   ) async throws(OpenCodeClientError) -> Set<String> {
-    guard sharesWindows else { return try await requestHomeAttention(server, roots: roots, directories: directories) }
+    try await requestHomeAttentionBreakdownSharingWindows(server, roots: roots, directories: directories).all
+  }
+
+  @concurrent
+  static func requestHomeAttentionBreakdownSharingWindows(
+    _ server: OpenCodeServer,
+    roots: [OpenCodeSession],
+    directories: [String]
+  ) async throws(OpenCodeClientError) -> OpenCodeAttention {
+    guard sharesWindows else { return try await requestHomeAttentionBreakdown(server, roots: roots, directories: directories) }
     var hasher = Hasher()
     hasher.combine(roots.map(\.id))
     let key = "\(server.persistenceID)|\(directories.joined(separator: "\n"))|\(hasher.finalize())"
     return try await homeAttentionReads.run(key) { () throws(OpenCodeClientError) in
-      try await requestHomeAttention(server, roots: roots, directories: directories)
+      try await requestHomeAttentionBreakdown(server, roots: roots, directories: directories)
     }
   }
 }

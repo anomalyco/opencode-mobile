@@ -124,7 +124,8 @@ extension HomeView {
       footerReach: drawerControlsReach,
       style: DrawerListStyle(),
       catchUpFocusRequests: catchUpFocusRequests,
-      serverSwap: serverSwapTarget
+      serverSwap: serverSwapTarget,
+      serverCount: max(savedServers.count, 1)
     )
     let actions = DrawerListActions(
       select: { selectSession($0) },

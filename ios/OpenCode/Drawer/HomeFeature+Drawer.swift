@@ -15,6 +15,7 @@ extension HomeFeature {
         state.serverSwitchNote = nil
         return .none
       }
+      state.pruneHiddenSessions(at: now)
       // The reader is about to choose a session: read the likeliest ones
       // again now, so the one they open already has what's new.
       let likely = state.sessionsByPriority().prefix(Self.prefetchCount).map(\.id)
@@ -146,6 +147,8 @@ extension HomeFeature {
     case let .sessionTapped(sessionID):
       // Navigation and cached transcripts do not require a live event stream.
       guard let session = state.sessions.first(where: { $0.id == sessionID }) else { return .none }
+      // Opening a hidden session unhides it, matching Desktop.
+      state.clearHiddenSession(sessionID)
       let moveReason = state.nextMoveReason
       if state.pendingSubagentPush?.parentID != sessionID { state.pendingSubagentPush = nil }
       // A subagent (a link, a notification, the voice agent) lands pushed
@@ -290,10 +293,8 @@ extension HomeFeature {
       return .none
 
     case let .unhideSession(sessionID):
-      let key = state.sessionKey(sessionID)
-      guard state.hiddenSessionKeys.contains(key) else { return .none }
+      guard state.clearHiddenSession(sessionID) else { return .none }
       haptics.play(.selection)
-      state.$hiddenSessionKeys.withLock { _ = $0.remove(key) }
       return .none
 
     case let .toggleOpenAtLaunch(sessionID):

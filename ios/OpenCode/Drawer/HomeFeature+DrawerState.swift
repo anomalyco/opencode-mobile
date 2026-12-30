@@ -54,11 +54,27 @@ extension HomeFeature.State {
 
   /// This server's hidden sessions by ID, worked out once for a loop over
   /// the sessions rather than a key built per session.
+  /// Root unarchived sessions including locally hidden ones when not
+  /// searching, so `SidebarProjection` can populate the bottom Hidden section
+  /// and surface hidden sessions that receive a pending request.
+  var sidebarCandidateSessions: [OpenCodeSession] {
+    guard search.isEmpty else { return visibleSessions }
+    let archiving = inboxSidebarStatus.archivedIDs
+    return sessions.filter {
+      $0.parentID == nil && !$0.isArchived && (archiving.isEmpty || !archiving.contains($0.id))
+    }
+  }
+
   var hiddenSessionIDs: Set<String> {
     let hidden = hiddenSessionKeys
-    guard !hidden.isEmpty else { return [] }
+    let entries = sidebarHiddenEntries
+    guard !hidden.isEmpty || !entries.isEmpty else { return [] }
     let prefix = server.persistenceID + "|"
-    return Set(hidden.compactMap { $0.hasPrefix(prefix) ? String($0.dropFirst(prefix.count)) : nil })
+    var ids = Set(hidden.compactMap { $0.hasPrefix(prefix) ? String($0.dropFirst(prefix.count)) : nil })
+    for key in entries.keys where key.hasPrefix(prefix) {
+      ids.insert(String(key.dropFirst(prefix.count)))
+    }
+    return ids
   }
 
   var pinnedSessions: [OpenCodeSession] { drawerSessions.pinned }
@@ -224,7 +240,10 @@ extension HomeFeature.State {
   func sessionKey(_ id: String) -> String { "\(server.persistenceID)|\(id)" }
   func isPinned(_ id: String) -> Bool { pinnedSessionKeys.contains(sessionKey(id)) }
   func isMuted(_ id: String) -> Bool { statusSnapshot().isMuted(id) }
-  func isHidden(_ id: String) -> Bool { hiddenSessionKeys.contains(sessionKey(id)) }
+  func isHidden(_ id: String) -> Bool {
+    let key = sessionKey(id)
+    return hiddenSessionKeys.contains(key) || sidebarHiddenEntries[key] != nil
+  }
   /// One implementation, in `StatusSnapshot`, so the drawer's bulk loops and
   /// a single question here can't drift (`statusSnapshot()` reads `@Shared`
   /// and `busySessionIDs` once).
@@ -572,6 +591,7 @@ extension HomeFeature.State {
     $manuallyUnreadSessionKeys.withLock { _ = $0.remove(key) }
     if mutedSessionKeys.contains(key) { $mutedSessionKeys.withLock { _ = $0.remove(key) } }
     if hiddenSessionKeys.contains(key) { $hiddenSessionKeys.withLock { _ = $0.remove(key) } }
+    if sidebarHiddenEntries[key] != nil { $sidebarHiddenEntries.withLock { _ = $0.removeValue(forKey: key) } }
     if lastViewedSessionIDs[serverID] == sessionID {
       $lastViewedSessionIDs.withLock { $0[serverID] = nil }
     }
@@ -579,15 +599,15 @@ extension HomeFeature.State {
   }
 
   nonisolated enum Indicator: Equatable, Sendable {
-    case attention, running, unread, none
+    case attention, running, failed, unread, none
 
-    /// The gauntlet pairs fixture actions with these names; unread and none
-    /// are both "idle" because a finished run reads either way.
+    /// The gauntlet pairs fixture actions with these names; failed, unread,
+    /// and none are all "idle" because a finished run reads either way.
     var labMarkName: String {
       switch self {
       case .attention: "attention"
       case .running: "running"
-      case .unread, .none: "idle"
+      case .failed, .unread, .none: "idle"
       }
     }
   }
@@ -628,7 +648,9 @@ extension HomeFeature.State {
       // the live snapshot confirms whether they are still running.
       if busy.contains(session.id) { return showsActivity ? .running : .none }
       // A muted session's read state is kept, just never shown.
-      if isUnread(session), !isMuted(session.id) { return .unread }
+      if isUnread(session), !isMuted(session.id) {
+        return session.outcome == "failed" ? .failed : .unread
+      }
       return .none
     }
 
@@ -640,7 +662,7 @@ extension HomeFeature.State {
     func needsCatchUp(_ session: OpenCodeSession) -> Bool {
       guard session.parentID == nil, !session.isArchived, !isMuted(session.id) else { return false }
       return switch indicator(for: session) {
-      case .attention, .unread: true
+      case .attention, .failed, .unread: true
       case .running, .none: false
       }
     }

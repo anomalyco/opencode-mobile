@@ -63,6 +63,9 @@ extension HomeFeature {
     case let .sessionPages(pagesAction):
       return reduceSessionPages(into: &state, action: pagesAction)
 
+    case let .sidebar(sidebarAction):
+      return reduceSidebar(into: &state, action: sidebarAction)
+
     case .serverSwitchNoteActionTapped:
       guard let note = state.serverSwitchNote else { return .none }
       state.serverSwitchNote = nil

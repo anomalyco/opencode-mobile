@@ -188,8 +188,20 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
 
 ## Drawer
 
-- The session drawer is the only session list. Never reintroduce Home, Needs You,
-  a Hidden section (hidden sessions surface only through search), project filtering, Follow, automatic pinning, or an Inbox/List selector. The
+- The session drawer matches OpenCode Desktop's client-owned sidebar contract
+  (`SidebarPreferences`, `SidebarProjection`, `HomeFeature+Sidebar.swift`). It
+  includes a top `Home` entry (`SidebarHomePage`, showing projects and sessions by
+  day), collapsible `Pinned`, shared custom sections (`sidebar-sections.json`),
+  a `List options` sheet on the first non-pinned, non-custom header (`Sort`:
+  Recent or Manual; `Group by`: Don’t group, Status, or Project with indented
+  rows and a 1 pt vertical guide rail; `Show`: Time, Project, Server when 2+
+  servers are saved, Session count; `Actions`: Pin, Mark read, Hide), and local
+  `Hide` (1 hour, 4 hours, 1 day, 1 week, until reply, forever, plus `Hide all`
+  on Recent and project headers) feeding a bottom `Hidden` section that starts
+  collapsed and wakes automatically on timer expiry, new reply, or pending
+  request. All sidebar preferences and sections stay phone-local. The
+  experimental `sidebar-needs-attention-only` switch restricts the top Status
+  bucket to questions and approvals under `Needs attention`. The
   Inbox Sidebar experiment (off by default, [experiments.md](experiments.md#inbox-sidebar-oc-598))
   replaces the list's look while on; it adds no second list or selector. Its prior art:
   the desktop's Inbox mode (`inbox-model.ts`: Needs attention, Recent and Archived, a

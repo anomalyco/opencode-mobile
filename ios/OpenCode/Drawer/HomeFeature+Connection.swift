@@ -358,6 +358,7 @@ extension HomeFeature {
       state.lastKnownActivityDeadline = nil
       if !state.connection.isRecoverySettled { state.connection.settleRecovery() }
       state.initializeInbox()
+      state.pruneHiddenSessions(at: now)
       let needsAttentionRefresh = !wasConnected
         || !state.isEventStreamLive
         || state.noticeReadiness != .settled
@@ -446,6 +447,7 @@ extension HomeFeature {
   @inline(never)
   private func reduceAttentionRefreshed(_ sessionIDs: Set<String>, into state: inout State) -> Effect<Action> {
     if state.attentionSessionIDs != sessionIDs { state.attentionSessionIDs = sessionIDs }
+    state.pruneHiddenSessions(at: now)
     // The read the list started: from here on, changes are news.
     if state.noticeReadiness == .listed { state.noticeReadiness = .settled }
     for (id, snapshot) in state.sessionSnapshots {
@@ -641,10 +643,23 @@ extension HomeFeature {
     let server = state.server
     let roots = state.sessions
     let directories = Self.attentionDirectories(state)
+    let previousQuestions = state.sidebarUI.questionSessionIDs
+    let fetchBreakdown = openCodeClient.homeAttentionBreakdown
+    let fetchAttention = openCodeClient.homeAttention
     let board = voiceSessionBoard
     return .run { send in
       try await clock.sleep(for: .milliseconds(150))
-      if let sessionIDs = try? await openCodeClient.homeAttention(server, roots, directories) {
+      if let fetchBreakdown {
+        if let result = try? await fetchBreakdown(server, roots, directories) {
+          if result.questions != previousQuestions {
+            await send(.sidebar(.questionSessionsUpdated(result.questions)))
+          }
+          await send(.attentionRefreshed(result.all))
+          board.attentionRead(server.persistenceID, true)
+        } else if !Task.isCancelled {
+          board.attentionRead(server.persistenceID, false)
+        }
+      } else if let sessionIDs = try? await fetchAttention(server, roots, directories) {
         await send(.attentionRefreshed(sessionIDs))
         board.attentionRead(server.persistenceID, true)
       } else if !Task.isCancelled {

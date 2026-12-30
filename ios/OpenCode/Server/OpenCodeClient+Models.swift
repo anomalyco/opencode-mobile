@@ -277,6 +277,18 @@ nonisolated struct OpenCodeSession: Equatable, Codable, Identifiable, Sendable {
   var revertMessageID: String? = nil
   /// When the session was archived (`time.archived`); nil while it isn't.
   var archivedMilliseconds: Int64? = nil
+  /// When the current run started (`time.busy`), used to sort Running oldest first.
+  var busyMilliseconds: Int64? = nil
+  /// How the last completed run ended (`succeeded`, `failed`, `interrupted`).
+  var outcome: String? = nil
+}
+
+/// Pending-request roots split by kind so questions sort before approvals.
+nonisolated struct OpenCodeAttention: Equatable, Sendable {
+  var approvals: Set<String> = []
+  /// Roots with a pending form/question and no pending permission approval.
+  var questions: Set<String> = []
+  var all: Set<String> { approvals.union(questions) }
 }
 
 nonisolated extension OpenCodeSession {
@@ -304,6 +316,8 @@ nonisolated extension OpenCodeSession {
     alwaysNotify = try container.decodeIfPresent(Bool.self, forKey: .alwaysNotify) ?? false
     revertMessageID = try container.decodeIfPresent(String.self, forKey: .revertMessageID)
     archivedMilliseconds = try container.decodeIfPresent(Int64.self, forKey: .archivedMilliseconds)
+    busyMilliseconds = try container.decodeIfPresent(Int64.self, forKey: .busyMilliseconds)
+    outcome = try container.decodeIfPresent(String.self, forKey: .outcome)
   }
 }
 

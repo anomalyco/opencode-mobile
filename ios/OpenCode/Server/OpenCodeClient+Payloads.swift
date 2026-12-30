@@ -181,6 +181,7 @@ nonisolated extension OpenCodeClient {
     var cost: Double?
     var metadata: SessionMetadataPayload?
     var revert: RevertPayload?
+    var outcome: String?
   }
 
   struct RevertPayload: Decodable, Sendable { var messageID: String }
@@ -313,6 +314,7 @@ nonisolated extension OpenCodeClient {
     var viewed: Int64?
     /// Set (epoch milliseconds) while the session is archived.
     var archived: Double?
+    var busy: Int64?
   }
 
   struct LocationPayload: Decodable, Sendable {

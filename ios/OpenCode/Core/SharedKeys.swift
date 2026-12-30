@@ -15,6 +15,8 @@ nonisolated struct CachedHomeSnapshot: Codable, Equatable, Sendable {
   /// Root sessions waiting on a pending request when cached; nil when empty
   /// or in older caches so relaunches keep attention dots steady on frame 0.
   var attentionSessionIDs: Set<String>? = nil
+  /// Subset of `attentionSessionIDs` waiting on a question/form rather than an approval.
+  var questionSessionIDs: Set<String>? = nil
 }
 
 nonisolated struct CachedTranscriptSnapshots: Codable, Equatable, Sendable {
