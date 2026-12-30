@@ -124,14 +124,99 @@ enum LabMarks {
   }
 #endif
 
+  /// Bounded FIFO queue keeping at most one `/lab/mark` POST in flight so
+  /// cold-launch bursts do not open extra sockets against the fixture or burn
+  /// their request timeout waiting behind earlier marks.
+  nonisolated struct PostQueue: Sendable {
+    struct Item: Equatable, Sendable {
+      let name: String
+      let data: Data
+    }
+
+    static let defaultMaxPending = 2_048
+    let maxPending: Int
+    private var pending: [Item] = []
+    private var head = 0
+    private(set) var isSending = false
+
+    init(maxPending: Int = Self.defaultMaxPending) {
+      self.maxPending = max(1, maxPending)
+    }
+
+    var pendingCount: Int { pending.count - head }
+
+    mutating func enqueue(_ item: Item) -> (start: Item?, dropped: String?) {
+      guard isSending else {
+        isSending = true
+        return (item, nil)
+      }
+      var dropped: String?
+      if pendingCount >= maxPending {
+        dropped = pending[head].name
+        head += 1
+      }
+      pending.append(item)
+      if head > 64, head * 2 >= pending.count {
+        pending.removeFirst(head)
+        head = 0
+      }
+      return (nil, dropped)
+    }
+
+    mutating func finishCurrent() -> Item? {
+      guard head < pending.count else {
+        isSending = false
+        return nil
+      }
+      let next = pending[head]
+      head += 1
+      if head == pending.count {
+        pending.removeAll(keepingCapacity: true)
+        head = 0
+      }
+      return next
+    }
+  }
+
+  private nonisolated static let postQueue = Mutex(PostQueue())
+  /// Dedicated ephemeral session (created lazily only when `endpoint != nil`)
+  /// so lab telemetry never shares `URLSession.shared` and reuses one
+  /// HTTP/1.1 connection.
+  private nonisolated static let postSession: URLSession = {
+    let config = URLSessionConfiguration.ephemeral
+    config.httpMaximumConnectionsPerHost = 1
+    config.timeoutIntervalForRequest = 15
+    config.timeoutIntervalForResource = 30
+    return URLSession(configuration: config)
+  }()
+
   private nonisolated static func post(_ body: [String: Any]) {
     guard let endpoint, JSONSerialization.isValidJSONObject(body), let data = try? JSONSerialization.data(withJSONObject: body) else { return }
+    let name = body["name"] as? String ?? "unknown"
+    let (start, dropped) = postQueue.withLock { $0.enqueue(.init(name: name, data: data)) }
+    if let dropped {
+      AppLog.perf.notice("lab_mark_dropped name=\(dropped) reason=queue_full")
+    }
+    if let start { send(start, to: endpoint) }
+  }
+
+  private nonisolated static func send(_ item: PostQueue.Item, to endpoint: URL) {
     var request = URLRequest(url: endpoint)
     request.httpMethod = "POST"
-    request.httpBody = data
+    request.httpBody = item.data
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-    request.timeoutInterval = 2
-    URLSession.shared.dataTask(with: request).resume()
+    request.timeoutInterval = 15
+    postSession.dataTask(with: request) { _, response, error in
+      if let error {
+        let ns = error as NSError
+        AppLog.perf.notice("lab_mark_dropped name=\(item.name) domain=\(ns.domain) code=\(ns.code)")
+      } else if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+        AppLog.perf.notice("lab_mark_dropped name=\(item.name) status=\(http.statusCode)")
+      }
+      if let next = postQueue.withLock({ $0.finishCurrent() }) {
+        send(next, to: endpoint)
+      }
+    }.resume()
   }
 
 #if DEBUG
