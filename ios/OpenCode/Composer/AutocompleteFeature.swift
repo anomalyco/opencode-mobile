@@ -609,7 +609,6 @@ enum ComposerAutocompleteReducer {
   ) -> Effect<SessionFeature.Action> {
     switch result {
     case let .success(sessionID):
-      if state.session != nil { state.pendingModel = nil }
       let server = state.server
       return .merge(
         .send(.refreshRequested(.open)),

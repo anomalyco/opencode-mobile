@@ -253,6 +253,25 @@ extension SessionFeatureTests {
     await store.skipInFlightEffects()
   }
 
+  @Test
+  func aPickedAgentIsAppliedBeforeACommand() async {
+    defer { resetAgentKeys() }
+    turnAgentSelectionOn()
+    let calls = LockIsolated<[String]>([])
+    var state = makeState(session: agentSession(), draft: "/review check main")
+    let review = OpenCodeAutocompleteCommand(name: "review", description: "Review changes")
+    state.autocomplete.chips = [ComposerAutocompleteChip(id: UUID(), item: .command(review))]
+    let store = agentStore(state, calls: calls)
+    store.dependencies.openCodeClient.sendCommand = { _, _, name, _, _, _ in calls.withValue { $0.append("command \(name)") } }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.agentPicked("plan"))
+    await store.send(.sendTapped)
+    await store.receive(\.autocomplete.commandFinished)
+    #expect(calls.value == ["agent ses_1 plan", "command review"])
+    #expect(store.state.sendAgent == nil)
+    await store.skipInFlightEffects()
+  }
+
   /// Back to the session's first agent: it's switched again, never left on
   /// the one picked in between.
   @Test
