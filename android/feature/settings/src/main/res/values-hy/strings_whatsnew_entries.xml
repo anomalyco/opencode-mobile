@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Նոր ընտրիչը փոխարինում է հին «Մոդել» վահանակին, իսկ «Միասնական ընտրիչ» անջատիչը հեռացվել է «Կարգավորումներ › Փորձարարական» բաժնից։</string>
     <string name="settings_whatsnew_entry_one_picker_example">Հպեք հաղորդագրության դաշտի մոդելին, ապա սահեցրեք տողը՝ ընտրյալներին ավելացնելու համար</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Ընթեռնելի «Կապվում է … միջոցով»</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Երբ զանգը կապվում է սերվերի միջոցով, «Կապվում է … միջոցով» տողը ցուցադրվում է ապակե ֆոնի վրա և այլևս չի խառնվում հետևում գտնվող հաղորդագրություններին։</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Նոր նիստերն օգտագործում են ձեր լռելյայն մոդելը</string>
     <string name="settings_whatsnew_entry_default_model_summary">Նոր նիստերը սկսվում են OpenCode-ում որպես լռելյայն ընտրված մոդելով՝ դրա համար վերջին անգամ ընտրված մտածողության մակարդակով, ոչ թե նախորդ նիստի մոդելով։</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Սկրիպտներ՝ ֆոնային աշխատանքներում</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Գործակալի՝ ֆոն տեղափոխած սկրիպտները ցուցադրվում են ենթագործակալների և Shell-երի կողքին։ Ենթագործակալը մնում է ցուցակում, քանի դեռ նրա պատկերները, տեսանյութերը կամ սկրիպտները մշակվում են։ Երկուսն էլ կարող եք կանգնեցնել ցուցակից։</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Զանգի հանգիստ մեկնարկ</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Զանգի կապը հաստատվելիս հաղորդագրության դաշտի վերևում այլևս չի ցուցադրվում «Կապ է հաստատվում …-ի միջոցով» պիտակը․ զանգի սեփական անիմացիան է ցույց տալիս, որ միացումն ընթացքի մեջ է։</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Զուգակցման նոր էկրաններ</string>

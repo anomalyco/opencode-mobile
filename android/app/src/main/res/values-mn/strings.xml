@@ -26,6 +26,7 @@
     <string name="app_error_phase">Үе шат: %1$s</string>
     <string name="app_error_server">Сервер: %1$s</string>
     <string name="app_error_attempt">Оролдлого: %1$d</string>
+    <string name="app_error_technical_details">Техникийн дэлгэрэнгүй</string>
     <string name="app_error_copy_report">Алдааны тайланг хуулах</string>
 
     <!-- New Server / Edit Server sheet -->

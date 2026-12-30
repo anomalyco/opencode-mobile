@@ -75,6 +75,8 @@ struct SessionView: View {
   @State var isImageDropTargeted = false
   @State var largeUpload: LargeUpload?
   @State var messageFieldFocused = false
+  /// The quote whose comment editor currently replaces the composer.
+  @State var commentingQuoteID: String?
   /// The last `composerFocusRequest` acted on, and on which screen.
   @State private var handledFocusRequest: ComposerFocusRequest?
   /// Counts the proximity sensor covered: each restarts the warm window.

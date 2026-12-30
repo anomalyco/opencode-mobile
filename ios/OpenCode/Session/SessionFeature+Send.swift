@@ -27,6 +27,7 @@ extension SessionFeature {
     var mentions: OpenCodeAutocompleteMentions?
     /// Chosen autocomplete chips carried with the prompt for edit/restore.
     var chips: [ComposerAutocompleteChip] = []
+    var quotes: [ComposerQuote] = []
   }
 
   /// Sends, failed sends, run errors, and undo.
@@ -278,10 +279,10 @@ extension SessionFeature {
     let typed = state.draft.trimmingCharacters(in: .whitespacesAndNewlines)
     let sideQuestionToken = "/" + OpenCodeAutocompleteCommand.sideQuestion.name
     // Quoting a reply puts it at the top of the draft, ahead of `/btw`.
-    let (quotes, words) = MarkdownQuote.splitLeading(typed)
+    let (leadingQuote, words) = MarkdownQuote.splitLeading(typed)
     let isSideQuestion = words.prefix { !$0.isWhitespace } == sideQuestionToken
     let question = words.dropFirst(sideQuestionToken.count).trimmingCharacters(in: .whitespacesAndNewlines)
-    let rawDraft = isSideQuestion ? quotes + question : state.draft
+    let rawDraft = isSideQuestion ? leadingQuote + question : state.draft
     let content = rawDraft.trimmingCharacters(in: .whitespacesAndNewlines)
     // A shared location rides at the top of the text, where the agent
     // reads it and the transcript turns it into a card.
@@ -298,7 +299,8 @@ extension SessionFeature {
       }
     }
     let files = state.pendingFiles
-    guard !text.isEmpty || !attachments.isEmpty || !files.isEmpty else {
+    let quotes = state.pendingQuotes
+    guard !text.isEmpty || !attachments.isEmpty || !files.isEmpty || !quotes.isEmpty else {
       if isSideQuestion { haptics.play(.error) }
       forgetSharedSend(&state)
       return .none
@@ -355,6 +357,10 @@ extension SessionFeature {
       let cancelRevert = state.settleRevertForNewPrompt()
       state.noteOwnSend()
       state.supersedeRunWork()
+      // A queued command waits behind the run, which its picks mustn't switch.
+      let waitsBehindRun = state.isRunning && delivery == .queue
+      let agent = waitsBehindRun ? nil : state.waitingAgent
+      let model = waitsBehindRun ? nil : state.sendModel
       let windowReset = state.browsingWindowStartID != nil ? scheduleWindowReset(state) : .none
       state.browsingWindowStartID = nil
       state.isAwaitingReply = true
@@ -377,6 +383,26 @@ extension SessionFeature {
               sessionID = created.id
             } else {
               return
+            }
+            if let agent {
+              do throws(OpenCodeClientError) {
+                try await openCodeClient.switchAgent(server, sessionID, agent)
+              } catch {
+                var error = error
+                if !error.isLocationMissing { error.message = "Couldn’t switch agent: \(error.message)" }
+                throw error
+              }
+              await send(.agentApplied(sessionID: sessionID, agent))
+            }
+            if let model {
+              do throws(OpenCodeClientError) {
+                try await openCodeClient.switchModel(server, sessionID, model)
+              } catch {
+                var error = error
+                if !error.isLocationMissing { error.message = "Couldn’t switch model: \(error.message)" }
+                throw error
+              }
+              await send(.modelApplied(sessionID: sessionID, model))
             }
             try await openCodeClient.sendCommand(
               server,
@@ -417,7 +443,7 @@ extension SessionFeature {
       var context = mentions ?? OpenCodeAutocompleteMentions()
       context.files = uploaded + context.files
       let title = question.nonEmpty ?? attachments.first?.name ?? files.first?.name ?? sideQuestionToken
-      let prompt = OpenCodeGeneration(text: sentText, attachments: attachments, mentions: context)
+      let prompt = OpenCodeGeneration(text: sentText, attachments: attachments, mentions: context, quotes: quotes.map(\.quote))
       return .merge(
         stopDictating,
         .cancel(id: CancelID.autocompleteAutoRun),
@@ -442,6 +468,7 @@ extension SessionFeature {
         page: nil,
         mentions: mentions,
         chips: sentChips,
+        quotes: quotes,
         isRetry: false,
         in: &state
       )
@@ -533,6 +560,7 @@ extension SessionFeature {
     page: PageShareRequest? = nil,
     mentions: OpenCodeAutocompleteMentions? = nil,
     chips: [ComposerAutocompleteChip] = [],
+    quotes: [ComposerQuote] = [],
     isRetry: Bool,
     in state: inout State
   ) -> Effect<Action> {
@@ -580,7 +608,7 @@ extension SessionFeature {
     let pending = PendingPrompt(
       messageID: messageID, text: text, attachments: attachments, files: files,
       wasRunning: wasRunning, delivery: delivery, requestEpoch: requestEpoch, model: model, agent: agent, page: page,
-      mentions: mentions, chips: chips
+      mentions: mentions, chips: chips, quotes: quotes
     )
     if wasRunning {
       enqueueRunningPrompt(pending, in: &state)
@@ -597,7 +625,7 @@ extension SessionFeature {
       // A retried bubble keeps its existing row in an idle session.
     } else {
       let previousFirstID = wasBrowsing ? nil : state.firstVisibleItemID
-      let rows = Self.promptRows(messageID: messageID, text: text, images: localImages(for: attachments, messageID: messageID), attachments: attachments, files: files)
+      let rows = Self.promptRows(messageID: messageID, text: text, images: localImages(for: attachments, messageID: messageID), attachments: attachments, files: files, quotes: quotes)
       state.items.append(contentsOf: rows)
       state.retainRenderedWindowStart(previousFirstID: previousFirstID)
       if !isRetry, let last = rows.last {

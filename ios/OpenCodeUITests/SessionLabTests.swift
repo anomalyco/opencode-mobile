@@ -1671,13 +1671,13 @@ final class SessionLabTests: SessionLabUITestCase {
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 4), "Quoting focuses the composer")
     try await waitUntilStill([prose, composer])
 
-    let firstDraft = (message.value as? String) ?? ""
-    XCTAssertTrue(firstDraft.hasPrefix("> "), "Composer draft starts with a Markdown blockquote: \(firstDraft.debugDescription)")
-    XCTAssertTrue(firstDraft.hasSuffix("\n\n"), "Blockquote is followed by a blank line ready for the reply: \(firstDraft.debugDescription)")
+    XCTAssertTrue(app.descendants(matching: .any)["quote-comment-field"].waitForExistence(timeout: 3), "Quote opens the inline comment box")
+    tap(app.buttons["quote-comment-save"])
+    XCTAssertTrue(message.waitForExistence(timeout: 3))
     XCTAssertLessThanOrEqual(prose.frame.maxY, composer.frame.minY + 2, "The quoted prose stays visible above the composer and keyboard")
 
     message.typeText("Agreed.")
-    try await waitUntil(timeout: 3) { ((message.value as? String) ?? "").hasSuffix("\n\nAgreed.") }
+    try await waitUntil(timeout: 3) { ((message.value as? String) ?? "") == "Agreed." }
     try await Task.sleep(for: .milliseconds(500))
     capture("assistant-quote-composer-filled")
 

@@ -186,6 +186,7 @@
     <string name="system_share_new_session_in_project_description">%1$s ގައި އައު ސެޝަން</string>
     <string name="system_share_choose_project_description">އޭގެ ޕްރޮޖެކްޓް ހޮވާ</string>
     <string name="system_share_message_placeholder">މެސެޖް</string>
+    <string name="system_share_dictation_failed">މިވަގުތު އަޑުން ލިޔުން ނުފެށުނު</string>
     <string name="system_share_sent_to">%1$s އަށް ފޮނުވައިފި</string>
     <string name="system_share_sending_description">ފޮނުވަމުން</string>
     <string name="system_share_sent_description">ފޮނުވައިފި</string>

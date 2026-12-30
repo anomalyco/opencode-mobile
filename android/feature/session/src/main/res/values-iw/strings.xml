@@ -256,6 +256,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">מתחבר מחדש אל %1$s…</string>
+    <string name="session_call_reconnecting">מתחבר מחדש…</string>
     <string name="session_server_connect_failed">לא ניתן להתחבר אל %1$s</string>
     <string name="session_server_sign_in_failed">ההתחברות אל %1$s נכשלה</string>
     <string name="session_server_pair_again">צימוד מחדש</string>

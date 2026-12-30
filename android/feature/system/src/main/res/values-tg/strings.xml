@@ -186,6 +186,7 @@
     <string name="system_share_new_session_in_project_description">Сеанси нав дар %1$s</string>
     <string name="system_share_choose_project_description">Лоиҳаи онро интихоб кунед</string>
     <string name="system_share_message_placeholder">Паём</string>
+    <string name="system_share_dictation_failed">Ҳоло диктаро оғоз кардан нашуд</string>
     <string name="system_share_sent_to">Ба %1$s фиристода шуд</string>
     <string name="system_share_sending_description">Фиристода мешавад</string>
     <string name="system_share_sent_description">Фиристода шуд</string>

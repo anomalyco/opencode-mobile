@@ -112,12 +112,40 @@ internal suspend fun requestReplyPermission(
     reply: OpenCodePermissionReply,
     message: String?,
 ) {
-    perform(
-        "/api/session/$sessionID/permission/$requestID/reply",
-        method = "POST",
-        body = encodedBody(PermissionReplyBody(reply, message?.nonEmpty), "permission response"),
-        server = server,
-    )
+    val body = encodedBody(PermissionReplyBody(reply, message?.nonEmpty), "permission response")
+    settlePermission(server, sessionID, requestID) {
+        perform("/api/session/$sessionID/permission/$requestID/reply", method = "POST", body = body, server = server)
+    }
+}
+
+/**
+ * A permission answered elsewhere, or gone, is final ([OpenCodeClientError.requestSettled]).
+ * When the connection broke after sending, the permission says whether it took: still pending
+ * sends once more, gone means it settled.
+ */
+private suspend fun settlePermission(server: OpenCodeServer, sessionID: String, requestID: String, send: suspend () -> Unit) {
+    var resent = false
+    while (true) {
+        val error = try {
+            send()
+            return
+        } catch (failure: OpenCodeClientError) {
+            failure
+        }
+        if (isGone(error)) throw settled(error, localized(R.string.server_request_no_longer_waiting))
+        if (!error.mayHaveReachedServer) throw error
+        val pending = try {
+            request<DataPayload<OpenCodePermissionRequest>>("/api/session/$sessionID/permission/$requestID", server = server)
+            true
+        } catch (read: OpenCodeClientError) {
+            if (!isGone(read)) throw error
+            false
+        }
+        if (!pending) throw settled(error, localized(R.string.server_request_no_longer_waiting))
+        if (resent) throw error
+        AppLog.send.notice { "permission reply still pending after ${error.logSummary}: resending" }
+        resent = true
+    }
 }
 
 internal suspend fun requestReplyForm(server: OpenCodeServer, sessionID: String, formID: String, answer: Map<String, OpenCodeFormValue>) {
@@ -260,6 +288,7 @@ internal suspend fun requestGoal(server: OpenCodeServer, directory: String, sess
         query = locationQuery(directory),
         method = "POST",
         body = encodedBody(GoalGetBody(GoalGetBody.Input(sessionID))),
+        timeout = LOCATION_BOOT_TIMEOUT,
         idempotency = RequestIdempotency.Idempotent,
         server = server,
     ).output?.goal()
@@ -295,7 +324,7 @@ internal suspend fun requestGenerate(server: OpenCodeServer, sessionID: String, 
 // Shells.
 
 internal suspend fun requestRunningShells(server: OpenCodeServer, directory: String): List<OpenCodeShell> =
-    request<DataPayload<List<ShellInfo>>>("/api/shell", query = locationQuery(directory), server = server)
+    request<DataPayload<List<ShellInfo>>>("/api/shell", query = locationQuery(directory), timeout = LOCATION_BOOT_TIMEOUT, server = server)
         .data.filter { it.status == "running" }.map { it.shell(isListed = true) }
 
 internal suspend fun requestShell(server: OpenCodeServer, directory: String, shellID: String): OpenCodeShell =

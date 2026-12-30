@@ -54,6 +54,8 @@ nonisolated struct OpenCodePendingInput: Equatable, Identifiable, Sendable {
   var delivery: OpenCodeDelivery = .steer
   /// Path attachments from `metadata.attachments`; `text` excludes their reference lines.
   var files: [OpenCodeFileReference] = []
+  /// Quotes from `metadata.comments`; `text` excludes their blocks.
+  var quotes: [OpenCodeQuote] = []
   /// Set when an agent sent it.
   var source: OpenCodePromptSource? = nil
   /// Inline files that aren't images: chips, and Pasted Text cards.

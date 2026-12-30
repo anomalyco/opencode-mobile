@@ -567,7 +567,7 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
 
         val statusText: String
             get() = when (val phase = phase) {
-                Phase.Connecting -> callPlace?.let { localized(R.string.voice_status_connecting_via, it.name) } ?: localized(R.string.voice_notification_connecting)
+                Phase.Connecting -> localized(R.string.voice_notification_connecting)
                 Phase.Live -> when {
                     isReconnecting -> localized(R.string.voice_notification_reconnecting)
                     isConnectionPoor -> localized(R.string.voice_status_weak_connection)
@@ -582,6 +582,10 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
                 Phase.Dropped -> localized(R.string.voice_notification_call_ended)
                 is Phase.Failed -> voiceFailureDisplayText(phase.message)
             }
+
+        /** The session screen says “Reconnecting…” above the composer; a lost call keeps its card. */
+        val showsReconnecting: Boolean
+            get() = isReconnecting && (phase == Phase.Live || phase is Phase.EndingAfterGoodbye)
 
         companion object {
             /** The title a call names an untitled session by; it also goes to the voice agent, so it stays English. */
@@ -715,6 +719,9 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
 
         /** The server brokering the call, named as it connects (null on this phone). */
         data class CallPlaceChanged(val place: VoiceCallPlace?) : Action
+
+        /** A starting call asked its broker's voice models, at [VoiceModelsCache.epoch] `asked`. */
+        data class CallModelsLoaded(val serverID: String, val asked: Int, val answer: ServerVoiceModelsAnswer) : Action
 
         /** Automatic moved the call to another server (null: the session's own). */
         data class CallBrokerMoved(val server: OpenCodeServer?, val place: VoiceCallPlace?) : Action
@@ -875,6 +882,11 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
             }
 
             is Action.CallPlaceChanged -> Reduced(state.copy(callPlace = action.place))
+
+            is Action.CallModelsLoaded -> {
+                VoiceModelsCache.record(action.answer, action.serverID, action.asked)
+                Reduced(state)
+            }
 
             is Action.FailureFixTapped -> when (action.fix) {
                 VoiceCallFix.setUpOnIPhone -> Reduced(

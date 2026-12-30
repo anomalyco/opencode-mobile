@@ -109,7 +109,7 @@ struct FirstSendSurvivesNavigationTests {
       await store.send(.sessionDetail(.presented(.task)))
     }
     #expect(store.state.sessionDetail?.failedSends.map(\.pending.text) == ["Keep this draft"])
-    #expect(store.state.sessionDetail?.items.contains { if case .userText(_, "Keep this draft", _) = $0 { true } else { false } } == true)
+    #expect(store.state.sessionDetail?.items.contains { if case .userText(_, "Keep this draft", _, _) = $0 { true } else { false } } == true)
     await store.skipInFlightEffects()
   }
 }

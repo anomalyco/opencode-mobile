@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">نواں پکر پرانی ماڈل شیٹ دی تھاں لیندا اے، تے “ترتیبات › تجرباتی” وچوں “اک پکر” والا سوئچ ہٹا دتا گیا اے۔</string>
     <string name="settings_whatsnew_entry_one_picker_example">سنیہا خانے وچ ماڈل تے ٹیپ کرو، فیر کسے قطار نوں پسندیدہ بناؤن لئی سوائپ کرو</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">صاف پڑھن جوگا “راہیں جُڑ رہیا اے…”</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">جدوں کال کسے سرور راہیں جُڑ رہی ہووے تاں اوہدی “راہیں جُڑ رہیا اے…” والی سطر شیشے دے پچھوکڑ تے دسدی اے، تاں جے پچھے والے سنیہیاں نال نہ رَلے۔</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">نویں سیشن تہاڈا طے شدہ ماڈل ورتدے نیں</string>
     <string name="settings_whatsnew_entry_default_model_summary">نویں سیشن پچھلے سیشن دے ماڈل دی بجائے OpenCode وچ تہاڈے طے شدہ ماڈل نال شروع ہوندے نیں، اوسے سوچ دی سطح تے جہڑی تسیں آخری واری اوہدے لئی چُنی سی۔</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">بیک گراؤنڈ کم وچ سکرپٹس</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">جہڑے سکرپٹ ایجنٹ بیک گراؤنڈ وچ گھل دیندا اے، اوہ سب ایجنٹاں تے شیل دے نال نظر آؤندے نیں، تے کوئی سب ایجنٹ اودوں تک فہرست وچ رہندا اے جدوں تک اوہدیاں تصویراں، ویڈیوز یا سکرپٹ چل رہے ہون۔ فہرست وچوں کسے نوں وی روکو۔</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">کال دا خاموش آغاز</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">کال جڑن ویلے ہن سنیہے دے باکس دے اُتے “… راہیں جڑ رہیا اے” والی پٹی نئیں دِسدی؛ کال دی اپنی اینیمیشن ای وکھاندی اے کہ ایہ جڑ رہی اے۔</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">نویاں پیئرنگ سکریناں</string>

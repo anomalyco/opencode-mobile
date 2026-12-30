@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Nýi veljarinn kemur í stað gamla líkanaspjaldsins og rofinn „Einn veljari“ er horfinn úr Stillingar › Tilraunakennt.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Pikkaðu á líkanið í skilaboðareitnum og strjúktu svo yfir röð til að setja það í eftirlæti</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Læsilegra „Tengist í gegnum…“</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Þegar símtal tengist í gegnum netþjón birtist línan „Tengist í gegnum…“ á glerfleti svo hún renni ekki lengur saman við skilaboðin á bak við hana.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nýjar setur nota sjálfgefna líkanið þitt</string>
     <string name="settings_whatsnew_entry_default_model_summary">Nýjar setur byrja með sjálfgefna líkaninu þínu í OpenCode og hugsunarstiginu sem þú valdir síðast fyrir það, í stað líkansins úr síðustu setu.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skriftur í bakgrunnsvinnu</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skriftur sem fulltrúinn færir í bakgrunninn birtast við hlið undirfulltrúa og skelja. Undirfulltrúi helst á listanum meðan myndir, myndbönd eða skriftur hans eru enn í vinnslu. Þú getur stöðvað hvort um sig af listanum.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Látlausara upphaf símtals</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Þegar símtal er að tengjast birtist ekki lengur „Tengist gegnum…“-merki fyrir ofan skilaboðareitinn; eigin hreyfing símtalsins sýnir að það er á leiðinni.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Nýir pörunarskjáir</string>

@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Zəng bitdi</string>
     <string name="voice_notification_end">Son</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">%1$s vasitəsilə qoşulur…</string>
     <string name="voice_status_weak_connection">Zəif əlaqə</string>
     <string name="voice_status_paused">Fasilə verilib</string>
     <string name="voice_status_needs_input">Cavabınız lazımdır</string>

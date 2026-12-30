@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">De nieuwe kiezer vervangt het oude modelpaneel. De schakelaar One Picker is verwijderd uit Instellingen › Experimenteel.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Tik op het model in het berichtvak en veeg over een rij om het favoriet te maken</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">‘Verbinden via…’ beter leesbaar</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Tijdens het verbinden van een oproep via een server staat ‘Verbinden via…’ nu op een glazen achtergrond, zodat de tekst niet meer wegvalt tegen de berichten erachter.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nieuwe sessies gebruiken je standaardmodel</string>
     <string name="settings_whatsnew_entry_default_model_summary">Nieuwe sessies starten met je standaardmodel uit OpenCode en het laatst gekozen denkniveau voor dat model, in plaats van het model van de vorige sessie.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Scripts bij achtergrondtaken</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Scripts die de agent naar de achtergrond verplaatst, staan bij subagents en shells. Een subagent blijft in de lijst zolang zijn afbeeldingen, video\'s of scripts nog worden verwerkt of uitgevoerd. Je kunt beide vanuit de lijst stoppen.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Oproep start rustiger</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Een oproep die verbinding maakt toont geen label “Verbinding maken via…” meer boven het berichtenvak; de eigen animatie laat al zien dat die wordt opgezet.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Nieuwe koppelschermen</string>

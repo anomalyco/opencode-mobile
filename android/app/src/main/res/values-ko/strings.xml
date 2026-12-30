@@ -26,6 +26,7 @@
     <string name="app_error_phase">단계: %1$s</string>
     <string name="app_error_server">서버: %1$s</string>
     <string name="app_error_attempt">시도: %1$d</string>
+    <string name="app_error_technical_details">기술 세부 정보</string>
     <string name="app_error_copy_report">오류 보고서 복사</string>
 
     <!-- New Server / Edit Server sheet -->

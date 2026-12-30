@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">يحل المنتقي الجديد محل لوحة النموذج القديمة، وقد أُزيل خيار «المنتقي الموحّد» من الإعدادات › تجريبي.</string>
     <string name="settings_whatsnew_entry_one_picker_example">انقر على النموذج في مربع الرسالة، ثم اسحب صفًا لإضافته إلى المفضلة</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">وضوح عبارة «جارٍ الاتصال عبر…»</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">أثناء اتصال المكالمة عبر خادم، تظهر عبارة «جارٍ الاتصال عبر…» على خلفية زجاجية حتى لا تتداخل مع الرسائل خلفها.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">الجلسات الجديدة تستخدم نموذجك الافتراضي</string>
     <string name="settings_whatsnew_entry_default_model_summary">تبدأ الجلسات الجديدة بالنموذج المعيّن كافتراضي في OpenCode، وبآخر مستوى تفكير اخترته له، بدلًا من نموذج الجلسة السابقة.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">النصوص البرمجية في مهام الخلفية</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">تظهر النصوص البرمجية التي ينقلها الوكيل إلى الخلفية بجانب الوكلاء الفرعيين وعمليات shell، ويبقى الوكيل الفرعي في القائمة ما دامت صوره أو مقاطع الفيديو أو نصوصه البرمجية قيد التشغيل. يمكنك إيقاف أيٍّ منهما من القائمة.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">بدء أهدأ للمكالمة</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">لم تعد تظهر شارة «جارٍ الاتصال عبر…» فوق مربع الرسالة أثناء بدء المكالمة؛ فحركة المكالمة نفسها تُظهر أنها قيد الاتصال.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">شاشات إقران جديدة</string>

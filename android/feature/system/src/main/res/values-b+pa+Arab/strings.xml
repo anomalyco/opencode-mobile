@@ -186,6 +186,7 @@
     <string name="system_share_new_session_in_project_description">%1$s وچ نواں سیشن</string>
     <string name="system_share_choose_project_description">ایس دا پروجیکٹ چنو</string>
     <string name="system_share_message_placeholder">سنیہا</string>
+    <string name="system_share_dictation_failed">اس ویلے بول کے لکھوانا شروع نئیں ہو سکیا</string>
     <string name="system_share_sent_to">%1$s نوں گھلیا گیا</string>
     <string name="system_share_sending_description">گھلیا جا رہیا اے</string>
     <string name="system_share_sent_description">گھلیا گیا</string>

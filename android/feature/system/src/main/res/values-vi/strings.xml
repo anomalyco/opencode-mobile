@@ -173,6 +173,7 @@
     <string name="system_share_new_session_in_project_description">Phiên mới trong %1$s</string>
     <string name="system_share_choose_project_description">Chọn dự án cho phiên</string>
     <string name="system_share_message_placeholder">Tin nhắn</string>
+    <string name="system_share_dictation_failed">Không thể bắt đầu nhập bằng giọng nói lúc này</string>
     <string name="system_share_sent_to">Đã gửi đến %1$s</string>
     <string name="system_share_sending_description">Đang gửi</string>
     <string name="system_share_sent_description">Đã gửi</string>

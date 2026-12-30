@@ -749,7 +749,8 @@ private nonisolated final class ComposerPersistenceWriter: Sendable {
         files: files,
         location: record.location,
         chips: record.chips,
-        undoSnapshot: record.undoSnapshot
+        undoSnapshot: record.undoSnapshot,
+        quotes: record.quotes
       )
       guard !draft.isEmpty else { return nil }
       return RestoredComposerDraft(
@@ -808,6 +809,7 @@ private nonisolated final class ComposerPersistenceWriter: Sendable {
       location: draft.location,
       chips: draft.chips,
       undoSnapshot: draft.undoSnapshot,
+      quotes: draft.quotes,
       updatedAt: now()
     )
     if let index, let existing {
@@ -817,7 +819,8 @@ private nonisolated final class ComposerPersistenceWriter: Sendable {
          existing.files == record.files,
          existing.location == record.location,
          existing.chips == record.chips,
-         existing.undoSnapshot == record.undoSnapshot {
+         existing.undoSnapshot == record.undoSnapshot,
+         existing.quotes == record.quotes {
         return nil
       }
       current.drafts[index] = record
@@ -976,7 +979,8 @@ private nonisolated final class ComposerPersistenceWriter: Sendable {
       model: pending.model,
       page: pending.page,
       mentions: pending.mentions,
-      chips: pending.chips
+      chips: pending.chips,
+      quotes: pending.quotes
     )
   }
 
@@ -1015,7 +1019,8 @@ private nonisolated final class ComposerPersistenceWriter: Sendable {
       model: record.model,
       page: record.page,
       mentions: record.mentions,
-      chips: record.chips
+      chips: record.chips,
+      quotes: record.quotes
     )
   }
 

@@ -215,8 +215,8 @@ nonisolated enum OpenCodePromptSource: Equatable, Codable, Sendable {
 }
 
 nonisolated enum OpenCodeTranscriptItem: Equatable, Codable, Identifiable, Sendable {
-  /// `source` is set when an agent sent it; optional so older snapshots still load.
-  case userText(id: String, text: String, source: OpenCodePromptSource? = nil)
+  /// `source` and `quotes` are optional so older snapshots still load.
+  case userText(id: String, text: String, source: OpenCodePromptSource? = nil, quotes: [OpenCodeQuote]? = nil)
   case userImages(id: String, images: [OpenCodeImageAttachment])
   /// Path references and inline non-image files; IDs end in `-files`.
   case userFiles(id: String, files: [OpenCodeTranscriptFile])
@@ -251,7 +251,7 @@ nonisolated enum OpenCodeTranscriptItem: Equatable, Codable, Identifiable, Senda
 
   var id: String {
     switch self {
-    case let .userText(id, _, _): id
+    case let .userText(id, _, _, _): id
     case let .userImages(id, _): id
     case let .userFiles(id, _): id
     case let .assistantMarkdown(id, _, _): id

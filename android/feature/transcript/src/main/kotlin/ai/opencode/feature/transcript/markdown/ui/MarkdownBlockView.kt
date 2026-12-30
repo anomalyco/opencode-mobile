@@ -11,6 +11,7 @@ import ai.opencode.feature.media.AgentFileChecks
 import ai.opencode.feature.media.AgentImageGallery
 import ai.opencode.feature.media.CheckedAgentFiles
 import ai.opencode.feature.media.LocalAgentFileFolders
+import ai.opencode.feature.media.LocalAgentFileToolPaths
 import ai.opencode.feature.media.LocalLinkPreviewRevision
 import ai.opencode.feature.media.LocalLinkPreviewStore
 import ai.opencode.feature.media.MermaidDiagramCard
@@ -303,10 +304,11 @@ internal fun checkedFileLinks(inline: InlineText): InlineText {
     }
     if (files.isEmpty()) return inline
     val folders = LocalAgentFileFolders.current
+    val toolPaths = LocalAgentFileToolPaths.current
     if (directory != null) {
         val generation = checks.generation(server, directory)
-        DisposableEffect(server, directory, files, folders, generation) {
-            val release = checks.watch(server, directory, files.map { it.second }, folders)
+        DisposableEffect(server, directory, files, folders, toolPaths, generation) {
+            val release = checks.watch(server, directory, files.map { it.second }, folders, toolPaths)
             onDispose { release() }
         }
     }
@@ -337,7 +339,8 @@ private fun ListItem(
     val style = currentMarkdownStyle()
     val colors = style.colors
     val done = marker == OpenCodeMarkdownBlock.doneTask
-    val isTask = done || marker == OpenCodeMarkdownBlock.openTask
+    val active = marker == OpenCodeMarkdownBlock.activeTask
+    val isTask = done || active || marker == OpenCodeMarkdownBlock.openTask
     val bodyStyle = style.bodyStyle.copy(textDirection = direction.toTextDirection())
     val iconSize = with(LocalDensity.current) { (style.tuning.bodySize * 1.2f).sp.toDp() }
     // alignByBaseline() crashes Compose UI 1.12 here (b/549552303); restore it on 1.13.
@@ -354,10 +357,16 @@ private fun ListItem(
                     // An unseen line of body text carries the first baseline the icon sits on.
                     Text(" ", style = bodyStyle, color = Color.Transparent, onTextLayout = onMarkerLayout)
                     OpenCodeIcon(
-                        if (done) SFSymbol.CheckmarkSquareFill else SFSymbol.Square,
-                        contentDescription = if (done) stringResource(R.string.transcript_task_done_description) else stringResource(R.string.transcript_task_not_done_description),
+                        if (done) SFSymbol.CheckmarkSquareFill else if (active) SFSymbol.DotSquare else SFSymbol.Square,
+                        contentDescription = if (done) {
+                            stringResource(R.string.transcript_task_done_description)
+                        } else if (active) {
+                            stringResource(R.string.transcript_task_in_progress_description)
+                        } else {
+                            stringResource(R.string.transcript_task_not_done_description)
+                        },
                         size = iconSize,
-                        tint = colors.secondaryText,
+                        tint = if (active) colors.accent else colors.secondaryText,
                         modifier = Modifier.align(Alignment.CenterEnd),
                     )
                 } else {

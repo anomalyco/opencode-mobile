@@ -26,6 +26,7 @@
     <string name="app_error_phase">Փուլ՝ %1$s</string>
     <string name="app_error_server">Սերվեր՝ %1$s</string>
     <string name="app_error_attempt">Փորձ՝ %1$d</string>
+    <string name="app_error_technical_details">Տեխնիկական մանրամասներ</string>
     <string name="app_error_copy_report">Պատճենել սխալի զեկույցը</string>
 
     <!-- New Server / Edit Server sheet -->

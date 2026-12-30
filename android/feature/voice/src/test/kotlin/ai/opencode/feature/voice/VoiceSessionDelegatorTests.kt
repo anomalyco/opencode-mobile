@@ -125,6 +125,7 @@ class VoiceSessionDelegatorTests {
 
     @Test fun startSupportsSessionDelegatorOnServerVoiceAndPhoneKeyGPTLive() = runTest {
         val shared = preserveSettings()
+        shared.set(VoiceSharedKeys.voiceModelsByServer, mapOf(server.persistenceID to voiceModelsWithKeys))
         val logDir = Files.createTempDirectory("voice-sdel-").toFile()
         val recorder = DependencyValues.withValues(DependencyValues.testing().update { this[DateClient] = DateClient.constant(Instant.ofEpochSecond(100)) }) {
             VoiceCallLogRecorder(directory = logDir)
@@ -271,6 +272,9 @@ class VoiceSessionDelegatorTests {
 
         val codeOnly = VoiceSessionDelegator.spokenReply("```swift\nlet x = 42\n```")
         assertEquals("The session returned a code block in the transcript.", codeOnly)
+
+        val tasks = VoiceSessionDelegator.spokenReply("- [ ] Open task\n- [~] Active task\n- [x] Done task")
+        assertEquals("Open task\nActive task\nDone task", tasks)
     }
 
     // MARK: - Point 1 & 2: Automatic Session, Watermarked Deltas, Context Deduplication & ReplyWatch

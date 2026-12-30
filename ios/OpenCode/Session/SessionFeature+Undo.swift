@@ -30,10 +30,12 @@ extension SessionFeature {
         composer.attachments.append(contentsOf: pending.attachments)
         composer.files.append(contentsOf: pending.files)
         composer.chips.append(contentsOf: newChips)
+        composer.quotes.append(contentsOf: pending.quotes)
       } else {
         composer.attachments.insert(contentsOf: pending.attachments, at: 0)
         composer.files.insert(contentsOf: pending.files, at: 0)
         composer.chips.insert(contentsOf: newChips, at: 0)
+        composer.quotes.insert(contentsOf: pending.quotes, at: 0)
       }
     }
     if !appendText { state.clearEditedUndoDraft() }

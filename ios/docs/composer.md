@@ -1075,8 +1075,8 @@ extra attempts; the identity is observational only (network-resilience.md).
   heights, slots, and the highlight. `ComposerAutocompleteTests`, `ComposerAutocompleteMotionTests`, and
   `ComposerAutocompleteLabTests` pin the reducer, payload mapping, and per-frame glass trace.
 - **Side questions.** `/btw <question>` is the first command listed (once the server's own
-  have loaded), and works typed out too, also below a quote that opens the draft (the quote
-  is sent with the question). It asks the model once about the session so far
+  have loaded), and works typed out too, including with staged quote cards or below a
+  leading Markdown blockquote (sent with the question). It asks the model once about the session so far
   (`POST /api/session/{id}/generate`, never retried on its own) with no tools and nothing
   added to the transcript. Attachments, mentions and a shared location go with it, and
   uploads go as `file://` inputs, since the model can't open a path. Without a question, or in a draft
@@ -1452,7 +1452,13 @@ extra attempts; the identity is observational only (network-resilience.md).
   handing the drag to the panel.
   `testBackgroundWorkPanelDragsDownAndMorphsBackIntoCapsule`.
   Rows keep titles on one line; subagents open their session; shells open
-  `ShellOutputView`.
+  `ShellOutputView`. Nested subagents are ordered depth-first beneath their
+  nearest listed ancestor (`SubagentTree`, keeping sibling order and skipping
+  idle unlisted intermediates via `familyParents`) with curved hairline rails
+  centered under each parent's orb, drawn as one opaque path with layer opacity
+  so junctions never compound over glass; visual indentation stops at 4 levels
+  (`SubagentTreeRow.maxVisualDepth`) so titles stay readable on a phone, and
+  flat lists draw no rails.
 - Count a shell once it outlives its tool call, is a user `!` command
   (`metadata.background`), or was listed with no owning call. Re-list
   (`GET /api/shell`, open session's directory only) on open, reconnect, and family switch.

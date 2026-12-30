@@ -283,6 +283,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">جارٍ إعادة الاتصال بـ %1$s…</string>
+    <string name="session_call_reconnecting">جارٍ إعادة الاتصال…</string>
     <string name="session_server_connect_failed">تعذّر الاتصال بـ %1$s</string>
     <string name="session_server_sign_in_failed">تعذّر تسجيل الدخول إلى %1$s</string>
     <string name="session_server_pair_again">إعادة الإقران</string>

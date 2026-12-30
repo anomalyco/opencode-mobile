@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">새 선택 화면이 기존 모델 시트를 대체하며, 설정 › 실험적에서 통합 선택기 스위치가 사라졌어요.</string>
     <string name="settings_whatsnew_entry_one_picker_example">메시지 입력란의 모델을 누른 다음, 행을 옆으로 밀어 즐겨찾기에 추가하세요</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">더 잘 보이는 “… 경유 연결 중”</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">서버를 통해 통화를 연결할 때 “… 경유 연결 중” 문구에 유리 효과 배경이 생겨 뒤의 메시지와 겹쳐 보이지 않아요.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">새 세션은 기본 모델로 시작</string>
     <string name="settings_whatsnew_entry_default_model_summary">새 세션은 이전 세션의 모델 대신 OpenCode에서 설정한 기본 모델로 시작해요. 생각 수준은 그 모델에서 마지막으로 선택한 수준을 사용해요.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">백그라운드 작업에 스크립트 표시</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">에이전트가 백그라운드로 옮긴 스크립트가 하위 에이전트, 셸과 함께 표시돼요. 하위 에이전트의 이미지, 비디오 또는 스크립트 작업이 진행 중이면 목록에 계속 남아요. 스크립트와 하위 에이전트 모두 목록에서 중지할 수 있어요.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">차분한 통화 시작</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">통화를 연결하는 동안 메시지 입력창 위에 “…로 연결 중” 배지가 더 이상 표시되지 않아요. 대신 통화 자체 애니메이션으로 진행 중임을 보여 줘요.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">새 페어링 화면</string>

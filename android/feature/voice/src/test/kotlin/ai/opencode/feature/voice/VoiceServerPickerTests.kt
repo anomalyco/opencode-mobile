@@ -201,6 +201,7 @@ class VoiceServerPickerTests {
      */
     @Test fun aChosenServerBrokersTheCallWhileItsWorkStaysOnTheCallsServer() = runBlocking {
         val shared = resetSharedState()
+        shared.knowVoiceModels(studio)
         shared.save(listOf(server, studio), choice = VoiceServerChoice.of(studio))
         val configs = Locked(listOf<RealtimeSessionConfig>())
         val probed = Locked(listOf<String>())
@@ -265,6 +266,7 @@ class VoiceServerPickerTests {
      */
     @Test fun theNextStartAsksANewBrokerAfresh() = runBlocking {
         val shared = resetSharedState()
+        shared.knowVoiceModels(server)
         shared.save(listOf(server, studio))
         val state = shared.run { VoiceFeature.State(server, session) }.copy(serverVoiceBroker = studio, serverVoiceSupport = ServerVoiceSupport.supported)
         val configs = Locked(listOf<RealtimeSessionConfig>())
@@ -384,6 +386,7 @@ class VoiceServerPickerTests {
      */
     @Test fun aChoiceNoLongerSavedBrokersThroughTheConnectedServer() = runBlocking {
         val shared = resetSharedState()
+        shared.knowVoiceModels(server)
         shared.save(listOf(server), choice = VoiceServerChoice.of(studio))
         shared.setSupport(mapOf(server.persistenceID to ServerVoiceSupport.supported))
         val configs = Locked(listOf<RealtimeSessionConfig>())

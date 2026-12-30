@@ -186,6 +186,7 @@
     <string name="system_share_new_session_in_project_description">በ%1$s ውስጥ አዲስ ክፍለ ጊዜ</string>
     <string name="system_share_choose_project_description">ፕሮጀክቱን ምረጥ</string>
     <string name="system_share_message_placeholder">መልእክት</string>
+    <string name="system_share_dictation_failed">አሁን በድምፅ መጻፍ መጀመር አልተቻለም</string>
     <string name="system_share_sent_to">ወደ %1$s ተልኳል</string>
     <string name="system_share_sending_description">በመላክ ላይ</string>
     <string name="system_share_sent_description">ተልኳል</string>

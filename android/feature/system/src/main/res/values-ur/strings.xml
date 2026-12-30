@@ -186,6 +186,7 @@
     <string name="system_share_new_session_in_project_description">%1$s میں نیا سیشن</string>
     <string name="system_share_choose_project_description">اس کا پروجیکٹ منتخب کریں</string>
     <string name="system_share_message_placeholder">پیغام</string>
+    <string name="system_share_dictation_failed">ابھی بول کر لکھنا شروع نہیں ہو سکا</string>
     <string name="system_share_sent_to">%1$s کو بھیجا گیا</string>
     <string name="system_share_sending_description">بھیجا جا رہا ہے</string>
     <string name="system_share_sent_description">بھیجا گیا</string>

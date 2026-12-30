@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Jaunais atlasītājs aizstāj veco modeļu paneli, un slēdzis “Vienotais atlasītājs” ir noņemts no sadaļas Iestatījumi › Eksperimentāls.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Pieskaries modelim ziņas laukā, tad pavelc rindu, lai pievienotu izlasei</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Salasāms uzraksts “Savienojas, izmantojot…”</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Kamēr zvans savienojas caur serveri, rinda “Savienojas, izmantojot…” ir uz stikla efekta fona un vairs nesaplūst ar ziņām aiz tās.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Jaunas sesijas izmanto tavu noklusējuma modeli</string>
     <string name="settings_whatsnew_entry_default_model_summary">Jaunas sesijas sākas ar OpenCode iestatīto noklusējuma modeli un tam pēdējoreiz izvēlēto domāšanas līmeni, nevis ar pēdējās sesijas modeli.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skripti fona darbos</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skripti, kurus aģents pārvieto fonā, redzami līdzās apakšaģentiem un čaulām. Apakšaģents paliek sarakstā, kamēr vēl notiek tā attēlu vai video apstrāde vai darbojas skripti. Gan skriptus, gan apakšaģentus vari apturēt sarakstā.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Mierīgāks zvana sākums</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Kad zvans veido savienojumu, virs ziņas lauka vairs nav redzama norāde „Veido savienojumu caur…”; pati zvana animācija rāda, ka zvans jau sākas.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Jauni savienošanas pārī ekrāni</string>

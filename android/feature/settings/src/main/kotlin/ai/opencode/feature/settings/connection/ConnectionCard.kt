@@ -675,6 +675,9 @@ fun ServerPage(store: SettingsStore) {
                 }
             }
         }
+        item(key = "server-diagnostics", contentType = "settings-section") {
+            ServerDiagnosticsSection(monitor, error, onEditServer = { send(SettingsDelegate.EditServer(current)) })
+        }
         item(key = "server-servers", contentType = "settings-section") {
             SettingsServersSection(
                 current = monitor.server,

@@ -199,6 +199,7 @@
     <string name="system_share_new_session_in_project_description">Sesiune nouă în %1$s</string>
     <string name="system_share_choose_project_description">Alege proiectul sesiunii</string>
     <string name="system_share_message_placeholder">Mesaj</string>
+    <string name="system_share_dictation_failed">Nu s-a putut porni dictarea acum</string>
     <string name="system_share_sent_to">Trimis către %1$s</string>
     <string name="system_share_sending_description">Se trimite</string>
     <string name="system_share_sent_description">Trimis</string>
