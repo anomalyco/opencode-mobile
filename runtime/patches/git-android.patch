@@ -1,0 +1,28 @@
+# git 2.98.0 on bionic: pthread_setcancelstate/PTHREAD_CANCEL_* do not exist
+# in Android's libc (no pthread cancellation). Guard the two call sites;
+# signal masking (the part that matters around fork) is unchanged.
+--- a/run-command.c
++++ b/run-command.c
+@@ -528,9 +528,11 @@ static void atfork_prepare(struct atfork_state *as)
+ #else
+ 	CHECK_BUG(pthread_sigmask(SIG_SETMASK, &all, &as->old),
+ 		"blocking all signals");
++#ifndef __ANDROID__
+ 	CHECK_BUG(pthread_setcancelstate(PTHREAD_CANCEL_DISABLE, &as->cs),
+ 		"disabling cancellation");
+ #endif
++#endif
+ }
+ 
+ static void atfork_parent(struct atfork_state *as)
+@@ -538,8 +540,10 @@ static void atfork_parent(struct atfork_state *as)
+ 	if (sigprocmask(SIG_SETMASK, &as->old, NULL))
+ 		die_errno("sigprocmask");
+ #else
++#ifndef __ANDROID__
+ 	CHECK_BUG(pthread_setcancelstate(as->cs, NULL),
+ 		"re-enabling cancellation");
++#endif
+ 	CHECK_BUG(pthread_sigmask(SIG_SETMASK, &as->old, NULL),
+ 		"restoring signal mask");
+ #endif

@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">통화 종료됨</string>
     <string name="voice_notification_end">종료</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">%1$s 경유로 연결 중…</string>
     <string name="voice_status_weak_connection">연결 불안정</string>
     <string name="voice_status_paused">일시 정지됨</string>
     <string name="voice_status_needs_input">입력이 필요해요</string>

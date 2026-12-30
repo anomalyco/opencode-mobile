@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Skambutis baigtas</string>
     <string name="voice_notification_end">Baigti</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">Jungiamasi per %1$s…</string>
     <string name="voice_status_weak_connection">Silpnas ryšys</string>
     <string name="voice_status_paused">Pristabdyta</string>
     <string name="voice_status_needs_input">Reikia jūsų atsakymo</string>

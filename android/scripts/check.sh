@@ -12,7 +12,18 @@ if [[ "$(uname -s)" == Darwin ]]; then
 fi
 if [[ $# -gt 0 ]]; then
   tasks=()
-  for module in "$@"; do tasks+=("$module:assembleDebug" "$module:lintDebug" "$module:testDebugUnitTest"); done
+  for module in "$@"; do
+    if [[ "$module" == ":app" ]]; then
+      # SHΞN: :app has full/universal flavors, so its variants are named per flavor.
+      tasks+=(":app:assembleFullDebug" ":app:assembleUniversalDebug"
+              ":app:lintFullDebug" ":app:lintUniversalDebug"
+              ":app:testFullDebugUnitTest" ":app:testUniversalDebugUnitTest")
+    else
+      tasks+=("$module:assembleDebug" "$module:lintDebug" "$module:testDebugUnitTest")
+    fi
+  done
   exec ./gradlew "${tasks[@]}"
 fi
-exec ./gradlew assembleDebug lintDebug testDebugUnitTest
+exec ./gradlew assembleDebug lintDebug testDebugUnitTest \
+  :app:lintFullDebug :app:lintUniversalDebug \
+  :app:testFullDebugUnitTest :app:testUniversalDebugUnitTest

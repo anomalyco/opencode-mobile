@@ -85,6 +85,7 @@ class VoiceRouteTests {
 
     private fun serverEnabledStartupUsesResolvedModelAndCredentials(engine: VoiceEngine) = runTest {
         val shared = preserveSettings()
+        shared.set(VoiceSharedKeys.voiceModelsByServer, mapOf(server.persistenceID to voiceModelsWithKeys))
         shared.set(VoiceSharedKeys.voiceEngine, engine)
         shared.set(VoiceSharedKeys.serverVoiceProvider, ServerVoiceProvider.geminiLive)
         shared.set(SharedKeys.xaiAPIKey, "xai-test")

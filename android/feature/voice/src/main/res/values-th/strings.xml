@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">การโทรสิ้นสุดแล้ว</string>
     <string name="voice_notification_end">วางสาย</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">กำลังเชื่อมต่อผ่าน %1$s…</string>
     <string name="voice_status_weak_connection">การเชื่อมต่อไม่เสถียร</string>
     <string name="voice_status_paused">หยุดชั่วคราวแล้ว</string>
     <string name="voice_status_needs_input">รอการตอบกลับจากคุณ</string>

@@ -299,20 +299,50 @@ class VoiceFeatureTestsScreen {
         assertFalse("Only the built-in delegator can record it", VoiceInstructions.buildLive(context).contains("delegate it, so the work knows"))
     }
 
-    /** "The user switched screens themselves" no longer claims they can see it. */
-    @Test fun aMoveTheUserMadeIsNamedUnlessTheyreLooking() {
+    /**
+     * A switch the user made stays quiet whether or not they said they're
+     * looking; only a move they didn't make is mentioned.
+     */
+    @Test fun aMoveTheUserMadeStaysQuietWhetherOrNotTheyreLooking() {
+        val quiet = "The user switched screens themselves and knows where they are: don't announce or mention the move."
         var context = VoiceInstructions.Context(
             sessionTitle = "HOME", directoryName = "home", recentMessages = emptyList(), previousTail = emptyList(),
             previousEndedAt = null, managesSessions = true,
         )
-        val away = VoiceInstructions.buildRetarget(context, engine = VoiceEngine.gptLive)
-        assertTrue(away.contains("The user switched screens themselves but may not be looking now: name the session you're on now in a few words, once, without explaining the move."))
-        assertFalse(away.contains("can see where they are"))
-        context = context.copy(userSeesScreen = true)
-        val looking = VoiceInstructions.buildRetarget(context, engine = VoiceEngine.gptLive)
-        assertTrue(looking.contains("The user switched screens themselves and is looking at the screen: don't announce or mention the move."))
-        context = context.copy(unpromptedMoveReason = "the session was deleted")
-        assertTrue(VoiceInstructions.buildRetarget(context, engine = VoiceEngine.gptLive).contains("The call moved because the session was deleted"))
+        for (sees in listOf(false, true)) {
+            context = context.copy(userSeesScreen = sees)
+            val delta = VoiceInstructions.buildRetarget(context, engine = VoiceEngine.gptLive)
+            assertTrue(delta.contains(quiet))
+            assertFalse(delta.contains("name the session you're on now"))
+            assertFalse(delta.contains("mention in a few words where you are now"))
+        }
+
+        context = context.copy(userSeesScreen = false, unpromptedMoveReason = "the session was deleted")
+        val moved = VoiceInstructions.buildRetarget(context, engine = VoiceEngine.gptLive)
+        assertTrue(moved.contains("The call moved because the session was deleted; unless you already said so, mention in a few words where you are now."))
+        assertFalse(moved.contains("don't announce or mention the move"))
+    }
+
+    /** The screen policies name the session a result comes from, never the one the user just switched to. */
+    @Test fun screenPoliciesDontNarrateASwitchTheUserMade() {
+        var context = VoiceInstructions.Context(
+            sessionTitle = "HOME", directoryName = "home", recentMessages = emptyList(), previousTail = emptyList(),
+            previousEndedAt = null, managesSessions = true,
+        )
+        for (sees in listOf(false, true)) {
+            context = context.copy(userSeesScreen = sees)
+            val prompts = listOf(
+                VoiceInstructions.buildLive(context),
+                VoiceInstructions.build(context, VoiceEngine.realtime),
+                VoiceInstructions.build(context, VoiceEngine.grok),
+            )
+            for (prompt in prompts) {
+                assertTrue(prompt.contains("A switch the user makes themselves needs no mention: they picked the session and know where they are."))
+            }
+        }
+        context = context.copy(userSeesScreen = false)
+        assertTrue(VoiceInstructions.buildLive(context).contains("Speak so they never need to look: name the session a result comes from, say results in words"))
+        assertFalse(VoiceInstructions.buildLive(context).contains("name the session, say results"))
     }
 
     /**

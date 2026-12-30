@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Hovor ukončen</string>
     <string name="voice_notification_end">Ukončit</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">Připojování přes %1$s…</string>
     <string name="voice_status_weak_connection">Slabé připojení</string>
     <string name="voice_status_paused">Pozastaveno</string>
     <string name="voice_status_needs_input">Čeká na vás</string>
