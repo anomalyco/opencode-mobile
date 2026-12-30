@@ -360,8 +360,16 @@ struct CapsulePresentation<Value, Label: View, Panel: View>: View {
   var body: some View {
     let current = value()
     let hasValue = current != nil
-    surface(value: current)
-      .frame(width: context.size.width, height: context.size.height, alignment: .topLeading)
+    ZStack(alignment: .topLeading) {
+      // Keeps the modifiers below (onChange and DEBUG trace probes) mounted
+      // while no capsule is shown; an empty Optional drops them in SwiftUI.
+      Color.clear
+        .frame(width: 0, height: 0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+      surface(value: current)
+    }
+    .frame(width: context.size.width, height: context.size.height, alignment: .topLeading)
       // An open or closing panel stands over the other capsules.
       .zIndex(stage == .closed ? 0 : 1)
       .onChange(of: isPresented) { _, presented in
