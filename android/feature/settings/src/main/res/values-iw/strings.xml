@@ -328,4 +328,15 @@
     <string name="settings_pairing_point_camera">כוון את המצלמה אל קוד ה-QR</string>
     <string name="settings_pairing_paste_link">הדבק קישור צימוד</string>
     <string name="settings_pairing_computer_hint">במחשב שלך, פתח את הגדרות ← צימוד ב-OpenCode, או הרץ %1$s במסוף.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">אבחון חיבור</string>
+    <string name="settings_diagnosis_footer">בודק את הרשת, ה-DNS והיציאה של %1$s זה כדי לגלות מה מונע את החיבור.</string>
+    <string name="settings_diagnosis_test_connection">בדוק חיבור</string>
+    <string name="settings_diagnosis_testing">בודק חיבור…</string>
+    <string name="settings_diagnosis_test_again">הרץ בדיקה שוב</string>
+    <string name="settings_diagnosis_scan_new_code">סרוק קוד QR חדש</string>
+    <string name="settings_diagnosis_retry">נסה להתחבר שוב</string>
+    <string name="settings_diagnosis_check_passed">עבר</string>
+    <string name="settings_diagnosis_check_warning">אזהרה</string>
+    <string name="settings_diagnosis_check_failed">נכשל</string>
 </resources>

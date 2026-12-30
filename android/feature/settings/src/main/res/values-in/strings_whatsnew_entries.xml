@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Pemilih baru menggantikan panel Model lama, dan tombol Pemilih terpadu di Pengaturan › Eksperimental sudah dihapus.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Ketuk model di kotak pesan, lalu geser baris untuk menjadikannya favorit</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“Menghubungkan melalui…” lebih terbaca</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Saat panggilan dihubungkan melalui server, teks “Menghubungkan melalui…” kini berlatar kaca agar tidak bercampur dengan pesan di belakangnya.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Sesi baru memakai model bawaan Anda</string>
     <string name="settings_whatsnew_entry_default_model_summary">Sesi baru dimulai dengan model bawaan yang Anda atur di OpenCode dan tingkat berpikir terakhir yang Anda pilih untuk model itu, bukan model dari sesi terakhir.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skrip dalam pekerjaan latar belakang</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skrip yang dipindahkan agen ke latar belakang tampil bersama subagen dan shell. Subagen tetap tercantum selama gambar, video, atau skripnya masih diproses. Hentikan skrip atau subagen langsung dari daftar.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Awal panggilan lebih tenang</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Panggilan yang sedang dihubungkan tidak lagi menampilkan label “Menghubungkan melalui…” di atas kotak pesan; animasi panggilan itu sendiri sudah menunjukkan prosesnya.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Layar pemasangan baru</string>

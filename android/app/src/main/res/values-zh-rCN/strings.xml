@@ -26,6 +26,7 @@
     <string name="app_error_phase">阶段：%1$s</string>
     <string name="app_error_server">服务器：%1$s</string>
     <string name="app_error_attempt">尝试次数：%1$d</string>
+    <string name="app_error_technical_details">技术详情</string>
     <string name="app_error_copy_report">复制错误报告</string>
 
     <!-- New Server / Edit Server sheet -->

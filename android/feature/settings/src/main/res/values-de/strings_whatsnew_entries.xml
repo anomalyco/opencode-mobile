@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Die neue Auswahl ersetzt die bisherige Modellauswahl. Den Schalter „Einheitliche Auswahl“ unter Einstellungen › Experimentell gibt es nicht mehr.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Tippe auf das Modell im Nachrichtenfeld und wische über eine Zeile, um es als Favorit zu markieren</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">„Verbindung über…“ besser lesbar</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Beim Verbindungsaufbau eines Anrufs über einen Server hat die Zeile „Verbindung über…“ jetzt einen Milchglashintergrund. So bleibt sie vor den Nachrichten dahinter lesbar.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Neue Sitzungen nutzen dein Standardmodell</string>
     <string name="settings_whatsnew_entry_default_model_summary">Neue Sitzungen starten mit deinem Standardmodell aus OpenCode und dem zuletzt dafür gewählten Denkaufwand – statt mit dem Modell der letzten Sitzung.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skripte im Hintergrund</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skripte, die der Agent in den Hintergrund verschiebt, erscheinen neben Unteragenten und Shells. Ein Unteragent bleibt aufgelistet, solange seine Bilder, Videos oder Skripte noch laufen. Beide lassen sich direkt in der Liste stoppen.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Ruhigerer Anrufstart</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Beim Verbinden eines Anrufs erscheint über dem Nachrichtenfeld kein „Verbindung über …“-Hinweis mehr; die Animation des Anrufs zeigt bereits, dass er startet.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Neue Kopplungsansichten</string>

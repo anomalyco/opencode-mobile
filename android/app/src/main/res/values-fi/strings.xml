@@ -26,6 +26,7 @@
     <string name="app_error_phase">Vaihe: %1$s</string>
     <string name="app_error_server">Palvelin: %1$s</string>
     <string name="app_error_attempt">Yritys: %1$d</string>
+    <string name="app_error_technical_details">Tekniset tiedot</string>
     <string name="app_error_copy_report">Kopioi virheraportti</string>
 
     <!-- New Server / Edit Server sheet -->

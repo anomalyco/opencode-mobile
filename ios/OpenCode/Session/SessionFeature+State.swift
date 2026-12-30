@@ -371,7 +371,7 @@ extension SessionFeature.State {
       }
     }
 
-    private var familyParents: [String: String] {
+    var familyParents: [String: String] {
       Dictionary(familySessions.compactMap { member in
         member.parentID.map { (member.id, $0) }
       }, uniquingKeysWith: { _, new in new })

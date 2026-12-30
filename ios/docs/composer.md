@@ -1452,7 +1452,13 @@ extra attempts; the identity is observational only (network-resilience.md).
   handing the drag to the panel.
   `testBackgroundWorkPanelDragsDownAndMorphsBackIntoCapsule`.
   Rows keep titles on one line; subagents open their session; shells open
-  `ShellOutputView`.
+  `ShellOutputView`. Nested subagents are ordered depth-first beneath their
+  nearest listed ancestor (`SubagentTree`, keeping sibling order and skipping
+  idle unlisted intermediates via `familyParents`) with curved hairline rails
+  centered under each parent's orb, drawn as one opaque path with layer opacity
+  so junctions never compound over glass; visual indentation stops at 4 levels
+  (`SubagentTreeRow.maxVisualDepth`) so titles stay readable on a phone, and
+  flat lists draw no rails.
 - Count a shell once it outlives its tool call, is a user `!` command
   (`metadata.background`), or was listed with no owning call. Re-list
   (`GET /api/shell`, open session's directory only) on open, reconnect, and family switch.

@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">སེལ་འཐུ་འབད་ས་གསརཔ་འདི་གིས་ དཔེ་ཚད་ཀྱི་ཤོག་ལེབ་རྙིངམ་ཚབ་བཙུགས་ཡོདཔ་དང་ སྒྲིག་སྟངས་ཚུ། › བརྟག་དཔྱད་འབད་མི། ནང་ལས་ སེལ་འཐུ་འབད་ས་གཅིག་གི་སོར་ལྡེ་བཏོན་ཡོདཔ་ཨིན།</string>
     <string name="settings_whatsnew_entry_one_picker_example">འཕྲིན་དོན་སྒྲོམ་ནང་གི་དཔེ་ཚད་གུ་ཨེབ། དེ་ལས་གྲལ་ཕར་འཕུལ་ཏེ་དགའ་ཤོས་ནང་བཙུགས།</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“བརྒྱུད་དེ་མཐུད་དོ…” ལྷག་ནི་འཇམ་སུ།</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">བོད་བརྡ་སར་བར་བརྒྱུད་དེ་མཐུད་པའི་སྐབས་ “བརྒྱུད་དེ་མཐུད་དོ…” ཟེར་མི་གྲལ་འདི་ དྭངས་གསལ་རྒྱབ་གཞི་གུ་སྟོནམ་ལས་ རྒྱབ་ཀྱི་འཕྲིན་དོན་ཚུ་དང་མི་འདྲེས།</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">ལཱ་ཡུན་གསརཔ་ཚུ་གིས་འཐུས་ཤོར་དཔེ་ཚད་ལག་ལེན་འཐབ།</string>
     <string name="settings_whatsnew_entry_default_model_summary">ལཱ་ཡུན་གསརཔ་ཚུ་ ཧེ་མའི་ལཱ་ཡུན་གྱི་དཔེ་ཚད་ཀྱི་ཚབ་ལུ་ OpenCode ནང་འཐུས་ཤོར་སྦེ་བཞག་མི་དཔེ་ཚད་དང་ དེའི་དོན་ལུ་མཇུག་ལུ་གདམ་ཁ་རྐྱབ་མི་བསམ་ཤེས་ཀྱི་གནས་རིམ་གུ་འགོ་བཙུགསཔ་ཨིན།</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">རྒྱབ་ལོགས་ལཱ་ནང་ཡིག་ཚུགས་ཚུ།</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">ལས་ཚབ་ཀྱིས་རྒྱབ་ལོགས་ལུ་སྤོ་མི་ཡིག་ཚུགས་ཚུ་ ཡན་ལག་ལས་ཚབ་དང་ཤལ་ཚུ་གི་སྦོ་ལོགས་ཁར་སྟོནམ་ཨིན། ཡན་ལག་ལས་ཚབ་ཀྱི་པར་དང་གློག་བརྙན་ ཡིག་ཚུགས་ཚུ་ད་རུང་གཡོག་བཀོལ་དོ་ཡོད་ཚེ་ ཡན་ལག་ལས་ཚབ་འདི་ཐོ་ནང་སྡོདཔ་ཨིན། གཉིས་ཆ་རང་ཐོ་ནང་ལས་བཀག་ཚུགས།</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">བོད་བརྡ་འགོ་བཙུགས་ཞི་ཏོང་ཏོ།</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">བོད་བརྡ་མཐུད་པའི་སྐབས་ ད་ལས་ཕར་ འཕྲིན་དོན་སྒྲོམ་གྱི་ལྟག་ལུ་ “…བརྒྱུད་དེ་མཐུད་དོ…” ཟེར་བའི་བརྡ་རྟགས་མི་སྟོན། བོད་བརྡ་རང་གི་འགུལ་རིས་ཀྱིས་ མཐུད་བཞིན་ཡོདཔ་སྟོནམ་ཨིན།</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">ཆ་སྒྲིག་གསལ་གཞི་གསརཔ་ཚུ།</string>

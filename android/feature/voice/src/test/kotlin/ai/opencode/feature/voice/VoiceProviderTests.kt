@@ -273,7 +273,7 @@ class VoiceProviderTests {
                 callPresenceID = presenceID,
             )
         }
-        assertEquals("Connecting via Studio…", store.state.statusText)
+        assertEquals("Connecting…", store.state.statusText)
         connectGate.complete(Unit)
         store.receive(VoiceFeature.Action.CallEvent(VoiceCallEvent.Connected)) {
             it.withPhase(VoiceFeature.State.Phase.Live).copy(connectedAt = Instant.ofEpochSecond(2_000))
@@ -566,7 +566,7 @@ class VoiceProviderTests {
                 callPresenceID = presenceID,
             )
         }
-        assertEquals("Connecting via My Mac…", store.state.statusText)
+        assertEquals("Connecting…", store.state.statusText)
         connectGate.complete(Unit)
         store.receive(VoiceFeature.Action.CallEvent(VoiceCallEvent.Connected)) {
             it.withPhase(VoiceFeature.State.Phase.Live).copy(connectedAt = Instant.ofEpochSecond(5_000))

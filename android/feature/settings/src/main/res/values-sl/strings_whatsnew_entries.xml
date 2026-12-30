@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Novi izbirnik nadomešča staro podokno Model, stikala Enotni izbirnik pa ni več v Nastavitve › Eksperimentalno.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Tapni model v polju za sporočilo, nato podrsaj po vrstici, da ga dodaš med priljubljene</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Berljiv napis »Povezovanje prek …«</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Med povezovanjem klica prek strežnika je napis »Povezovanje prek …« na stekleni podlagi, zato se ne zliva več s sporočili v ozadju.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nove seje uporabljajo tvoj privzeti model</string>
     <string name="settings_whatsnew_entry_default_model_summary">Nove seje se začnejo z modelom, ki je v OpenCode nastavljen kot privzeti, in zanj nazadnje izbrano ravnjo razmišljanja, ne pa z modelom zadnje seje.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skripte med opravili v ozadju</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skripte, ki jih agent premakne v ozadje, so prikazane ob subagentih in lupinah. Subagent ostane na seznamu, dokler poteka delo z njegovimi slikami, videi ali skriptami. Skripte in subagente lahko ustavite na seznamu.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Mirnejši začetek klica</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Med vzpostavljanjem klica nad poljem za sporočilo ni več oznake »Povezovanje prek…«; da je na poti, pokaže že sama animacija klica.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Novi zasloni za seznanjanje</string>

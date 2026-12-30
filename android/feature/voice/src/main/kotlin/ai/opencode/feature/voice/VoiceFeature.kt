@@ -567,7 +567,7 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
 
         val statusText: String
             get() = when (val phase = phase) {
-                Phase.Connecting -> callPlace?.let { localized(R.string.voice_status_connecting_via, it.name) } ?: localized(R.string.voice_notification_connecting)
+                Phase.Connecting -> localized(R.string.voice_notification_connecting)
                 Phase.Live -> when {
                     isReconnecting -> localized(R.string.voice_notification_reconnecting)
                     isConnectionPoor -> localized(R.string.voice_status_weak_connection)
@@ -582,6 +582,10 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
                 Phase.Dropped -> localized(R.string.voice_notification_call_ended)
                 is Phase.Failed -> voiceFailureDisplayText(phase.message)
             }
+
+        /** The session screen says “Reconnecting…” above the composer; a lost call keeps its card. */
+        val showsReconnecting: Boolean
+            get() = isReconnecting && (phase == Phase.Live || phase is Phase.EndingAfterGoodbye)
 
         companion object {
             /** The title a call names an untitled session by; it also goes to the voice agent, so it stays English. */

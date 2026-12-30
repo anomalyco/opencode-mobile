@@ -247,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s نال فیر جڑ رہیا اے…</string>
+    <string name="session_call_reconnecting">فیر جڑ رہیا اے…</string>
     <string name="session_server_connect_failed">%1$s نال نئیں جڑ سکیا</string>
     <string name="session_server_sign_in_failed">%1$s وچ سائن ان نئیں ہو سکیا</string>
     <string name="session_server_pair_again">فیر پیئر کرو</string>

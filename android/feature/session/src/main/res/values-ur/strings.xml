@@ -247,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s سے دوبارہ منسلک ہو رہا ہے…</string>
+    <string name="session_call_reconnecting">دوبارہ منسلک ہو رہا ہے…</string>
     <string name="session_server_connect_failed">%1$s سے منسلک نہیں ہو سکا</string>
     <string name="session_server_sign_in_failed">%1$s میں سائن ان نہیں ہو سکا</string>
     <string name="session_server_pair_again">دوبارہ جوڑیں</string>

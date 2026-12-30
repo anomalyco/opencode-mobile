@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">نیا پکر پرانی ماڈل شیٹ کی جگہ لیتا ہے، اور “ترتیبات › تجرباتی” سے “ون پکر” سوئچ ہٹا دیا گیا ہے۔</string>
     <string name="settings_whatsnew_entry_one_picker_example">پیغام کے خانے میں ماڈل پر ٹیپ کریں، پھر کسی قطار کو پسندیدہ بنانے کے لیے سوائپ کریں</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">واضح “…کے ذریعے منسلک ہو رہا ہے”</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">جب کال کسی سرور کے ذریعے منسلک ہو رہی ہوتی ہے، تو “…کے ذریعے منسلک ہو رہا ہے” کی سطر شیشے جیسے پس منظر پر دکھتی ہے، تاکہ پیچھے موجود پیغامات سے نہ مل جائے۔</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">نئے سیشنز آپ کا طے شدہ ماڈل استعمال کرتے ہیں</string>
     <string name="settings_whatsnew_entry_default_model_summary">نئے سیشنز پچھلے سیشن کے ماڈل کے بجائے OpenCode میں آپ کے طے شدہ ماڈل پر، اسی سوچ کی سطح کے ساتھ شروع ہوتے ہیں جو آپ نے اس کے لیے آخری بار منتخب کی تھی۔</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">پس منظر کے کام میں اسکرپٹس</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">ایجنٹ جن اسکرپٹس کو پس منظر میں منتقل کرتا ہے وہ ذیلی ایجنٹس اور شیلز کے ساتھ نظر آتے ہیں، اور ذیلی ایجنٹ تب تک فہرست میں رہتا ہے جب تک اس کی تصاویر، ویڈیوز یا اسکرپٹس جاری ہوں۔ فہرست سے کسی کو بھی روکیں۔</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">کال کا پُرسکون آغاز</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">جب کال منسلک ہو رہی ہو تو اب پیغام کے خانے کے اوپر \"… کے ذریعے منسلک ہو رہا ہے\" کا لیبل نہیں دکھائی دیتا؛ کال کی اپنی اینیمیشن بتاتی ہے کہ یہ شروع ہونے والی ہے۔</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">جوڑنے کی نئی اسکرینیں</string>

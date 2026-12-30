@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">השיחה הסתיימה</string>
     <string name="voice_notification_end">סיים</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">מתחבר דרך %1$s…</string>
     <string name="voice_status_weak_connection">חיבור חלש</string>
     <string name="voice_status_paused">מושהה</string>
     <string name="voice_status_needs_input">נדרש קלט ממך</string>
