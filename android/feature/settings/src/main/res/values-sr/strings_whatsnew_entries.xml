@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Нови бирач замењује стари панел „Модел“, а прекидач „Јединствени бирач“ је уклоњен из одељка Подешавања › Експериментално.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Додирни модел у пољу за поруку, па превуци ред да га додаш у омиљене</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Читљивији натпис „Повезивање преко…“</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Док се позив повезује преко сервера, натпис „Повезивање преко…“ има стакласту подлогу и више се не стапа са порукама иза њега.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Нове сесије користе подразумевани модел</string>
     <string name="settings_whatsnew_entry_default_model_summary">Нове сесије почињу са подразумеваним моделом из OpenCode-а и последњим изабраним нивоом размишљања за тај модел, уместо са моделом из претходне сесије.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Скрипте у позадинском раду</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Скрипте које агент премести у позадину приказују се уз субагенте и shell-ове, а субагент остаје на листи док се његове слике, видео-снимци или скрипте још обрађују. И једне и друге можете зауставити са листе.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Ненаметљивије покретање позива</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Док се позив повезује, изнад поља за поруку више се не приказује ознака „Повезивање преко…“; сама анимација позива показује да се веза успоставља.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Нови екрани за упаривање</string>
