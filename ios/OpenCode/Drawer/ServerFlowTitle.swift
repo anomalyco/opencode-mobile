@@ -189,6 +189,7 @@ struct ServerFlowTitle: View {
       .font(DrawerTunables.titleFont.value.font.weight(.bold))
       .foregroundStyle(presentation.isDimmed ? .secondary : .primary)
       .lineLimit(1)
+      .minimumScaleFactor(0.75)
       .truncationMode(.middle)
   }
 }

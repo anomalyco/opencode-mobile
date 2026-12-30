@@ -121,7 +121,7 @@ nonisolated struct SidebarRowActions: Codable, Equatable, Sendable {
 /// Client-owned sidebar display preferences. Never sent to the server.
 nonisolated struct SidebarPreferences: Codable, Equatable, Sendable {
   var sort: SidebarSort = .recent
-  var groupBy: SidebarGroupBy = .none
+  var groupBy: SidebarGroupBy = .status
   var manualGroupBy: SidebarGroupBy = .none
   var showTime = false
   var showProject = false

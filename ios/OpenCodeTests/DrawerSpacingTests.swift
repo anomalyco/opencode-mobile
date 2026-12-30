@@ -65,7 +65,7 @@ struct DrawerSpacingTests {
     #expect(DrawerRowEmphasis(selected: false, muted: true, indicator: .attention) == .muted)
     #expect(DrawerRowEmphasis(selected: false, muted: false, indicator: .unread) == .active)
     #expect(DrawerRowEmphasis(selected: false, muted: false, indicator: .attention) == .active)
-    #expect(DrawerRowEmphasis(selected: false, muted: false, indicator: .running) == .active)
+    #expect(DrawerRowEmphasis(selected: false, muted: false, indicator: .running) == .read)
     #expect(DrawerRowEmphasis(selected: false, muted: false, indicator: .none) == .read)
     guard !TuningStore.shared.isEnabled else { return }
     let unread = DrawerTunables.unreadWeight.value

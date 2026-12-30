@@ -171,8 +171,8 @@ nonisolated enum SidebarProjection {
   }
 
   static let firstHeaderSpacing: CGFloat = 4
-  static let afterShortcutsSpacing: CGFloat = 8
-  static let groupSpacing: CGFloat = 10
+  static let afterShortcutsSpacing: CGFloat = 2
+  static let groupSpacing: CGFloat = 6
   static let underProjectsSpacing: CGFloat = 0
   static let betweenProjectsSpacing: CGFloat = 8
 

@@ -263,9 +263,11 @@ struct SidebarParityTests {
       "hr": .untilReply(hiddenAtMilliseconds: Int64(now.timeIntervalSince1970 * 1_000)),
       "hw": .forever,
     ]
+    var flat = SidebarPreferences(); flat.groupBy = .none
     let folded = project(
       sessions: [visible, hiddenTimed, hiddenReply, hiddenWaiting],
       hidden: entries,
+      prefs: flat,
       status: status(attention: ["hw"])
     )
     // `hw` has pending attention, so it is forced active out of Hidden.
@@ -283,6 +285,7 @@ struct SidebarParityTests {
       sessions: [visible, hiddenTimed, hiddenReply, hiddenWaiting],
       hidden: entries,
       collapsed: [SidebarSectionID.hidden],
+      prefs: flat,
       status: status(attention: ["hw"])
     )
     #expect(opened.bodyItems.suffix(3) == [.groupHeader(SidebarSectionID.hidden), .session("ht"), .session("hr")])

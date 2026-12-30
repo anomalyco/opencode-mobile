@@ -87,8 +87,11 @@ final class DrawerListHeaderCell: UICollectionViewCell, UIContextMenuInteraction
     ring.isHidden = true
     contentView.addSubview(ring)
 
-    let optionsConfig = UIImage.SymbolConfiguration(pointSize: 14, weight: .medium)
-    optionsButton.setImage(UIImage(systemName: "slider.horizontal.3", withConfiguration: optionsConfig), for: .normal)
+    var optionsCfg = UIButton.Configuration.plain()
+    optionsCfg.image = Self.slidersImage
+    optionsCfg.baseForegroundColor = .secondaryLabel
+    optionsCfg.contentInsets = .zero
+    optionsButton.configuration = optionsCfg
     optionsButton.tintColor = .secondaryLabel
     optionsButton.accessibilityLabel = "List options"
     optionsButton.accessibilityIdentifier = "drawer-list-options"
@@ -303,7 +306,12 @@ final class DrawerListHeaderCell: UICollectionViewCell, UIContextMenuInteraction
 
     let bandY = header.spacingAbove
     let bandH = max(0, bounds.height - bandY)
-    let midY = bandY + bandH / 2
+    let isProjectRow: Bool = if case .project = header.role { true } else { false }
+    // Section headers sit close to their first row (matching Desktop's tight
+    // header-to-row gap) while keeping the full 44 pt touch band.
+    let midY: CGFloat = isProjectRow
+      ? (bandY + bandH / 2)
+      : max(bandY + bandH / 2, bounds.height - max(14, ceil(label.font.lineHeight) / 2 + 4))
     // Align with the session rows' trailing status column.
     let statusSlot = DrawerListSessionCell.indicatorSize
     let statusCenterX = bounds.width - style.rowEdge - style.trailingInset - statusSlot / 2
@@ -311,13 +319,19 @@ final class DrawerListHeaderCell: UICollectionViewCell, UIContextMenuInteraction
 
     var trailingEdge = bounds.width - style.rowEdge - style.trailingInset
     if !optionsButton.isHidden {
+      let btnY = max(0, bounds.height - Self.hitSize)
+      let glyphShift = max(0, midY - (btnY + Self.hitSize / 2))
+      if var cfg = optionsButton.configuration, cfg.contentInsets.top != glyphShift * 2 {
+        cfg.contentInsets = NSDirectionalEdgeInsets(top: glyphShift * 2, leading: 0, bottom: 0, trailing: 0)
+        optionsButton.configuration = cfg
+      }
       if hasStatus {
         placeStatus(centerX: statusCenterX, midY: midY, place: place)
         let optCenterX = statusCenterX - 28
-        place(optionsButton, CGRect(x: optCenterX - Self.hitSize / 2, y: midY - Self.hitSize / 2, width: Self.hitSize, height: Self.hitSize))
+        place(optionsButton, CGRect(x: optCenterX - Self.hitSize / 2, y: btnY, width: Self.hitSize, height: Self.hitSize))
         trailingEdge = optCenterX - 16
       } else {
-        place(optionsButton, CGRect(x: statusCenterX - Self.hitSize / 2, y: midY - Self.hitSize / 2, width: Self.hitSize, height: Self.hitSize))
+        place(optionsButton, CGRect(x: statusCenterX - Self.hitSize / 2, y: btnY, width: Self.hitSize, height: Self.hitSize))
         trailingEdge = statusCenterX - 16
       }
     } else if !addButton.isHidden {
@@ -368,6 +382,36 @@ final class DrawerListHeaderCell: UICollectionViewCell, UIContextMenuInteraction
     let tapMaxX = (!optionsButton.isHidden || !addButton.isHidden) ? max(leading, trailingEdge - 4) : bounds.width - style.rowEdge
     place(tapButton, CGRect(x: style.rowEdge, y: bandY, width: max(0, tapMaxX - style.rowEdge), height: bandH))
   }
+
+  /// Two-track horizontal sliders glyph matching OpenCode Desktop's 15 pt
+  /// `List options` icon (hollow knobs, round caps).
+  private static let slidersImage: UIImage = {
+    let size = CGSize(width: 15, height: 15)
+    let renderer = UIGraphicsImageRenderer(size: size)
+    return renderer.image { ctx in
+      let cg = ctx.cgContext
+      cg.setStrokeColor(UIColor.black.cgColor)
+      cg.setLineWidth(1.25)
+      cg.setLineCap(.round)
+      let r: CGFloat = 1.9
+      let left: CGFloat = 1.25
+      let right: CGFloat = 13.75
+      func track(y: CGFloat, knobX: CGFloat) {
+        if knobX - r > left {
+          cg.move(to: CGPoint(x: left, y: y))
+          cg.addLine(to: CGPoint(x: knobX - r, y: y))
+        }
+        if knobX + r < right {
+          cg.move(to: CGPoint(x: knobX + r, y: y))
+          cg.addLine(to: CGPoint(x: right, y: y))
+        }
+        cg.addEllipse(in: CGRect(x: knobX - r, y: y - r, width: r * 2, height: r * 2))
+      }
+      track(y: 4.75, knobX: 9.75)
+      track(y: 10.25, knobX: 5.25)
+      cg.strokePath()
+    }.withRenderingMode(.alwaysTemplate)
+  }()
 
   private func placeStatus(centerX: CGFloat, midY: CGFloat, place: (UIView, CGRect) -> Void) {
     place(dot, CGRect(x: centerX - Self.dotDiameter / 2, y: midY - Self.dotDiameter / 2, width: Self.dotDiameter, height: Self.dotDiameter))

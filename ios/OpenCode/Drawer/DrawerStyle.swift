@@ -135,7 +135,7 @@ nonisolated enum DrawerRowEmphasis: Equatable {
   init(selected: Bool, muted: Bool, indicator: HomeFeature.State.Indicator) {
     if selected { self = .selected }
     else if muted { self = .muted }
-    else if indicator == .none { self = .read }
+    else if indicator == .none || indicator == .running { self = .read }
     else { self = .active }
   }
 
