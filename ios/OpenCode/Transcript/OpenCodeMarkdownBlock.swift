@@ -372,9 +372,11 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
       language = hint.isEmpty ? nil : hint
       body = segment[segment.index(after: newline)...]
     } else {
-      body = segment[...]
+      return (nil, segment.trimmingCharacters(in: .whitespacesAndNewlines))
     }
-    return (language, body.trimmingCharacters(in: .whitespacesAndNewlines))
+    var code = body.drop(while: \.isNewline)
+    while code.last?.isWhitespace == true { code.removeLast() }
+    return (language, String(code))
   }
 
   static func codeFenceSegments(in text: String) -> [String] {

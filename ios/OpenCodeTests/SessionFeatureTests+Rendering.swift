@@ -669,6 +669,9 @@ extension SessionFeatureTests {
 
     let familyCalls = LockIsolated(0)
     let shellCalls = LockIsolated(0)
+    let familyGate = AsyncStream<Void>.makeStream()
+    let shellsGate = AsyncStream<Void>.makeStream()
+    let jobsGate = AsyncStream<Void>.makeStream()
 
     let store = TestStore(initialState: initial) {
       SessionFeature()
@@ -677,10 +680,16 @@ extension SessionFeatureTests {
       $0.continuousClock = TestClock()
       $0.openCodeClient.sessionFamily = { _, _ in
         familyCalls.withValue { $0 += 1 }
+        for await _ in familyGate.stream { break }
         return OpenCodeSessionFamily(sessions: [root, child], activeSessionIDs: [])
       }
       $0.openCodeClient.runningShells = { _, _ in
         shellCalls.withValue { $0 += 1 }
+        for await _ in shellsGate.stream { break }
+        return []
+      }
+      $0.openCodeClient.runningJobs = { _, _ in
+        for await _ in jobsGate.stream { break }
         return []
       }
     }
@@ -691,11 +700,14 @@ extension SessionFeatureTests {
       }
       $0.restoredShellIDs = [staleShell.id]
     }
+    jobsGate.continuation.yield()
     await store.receive(.jobsResponse(sessionID: root.id, .success([])))
+    familyGate.continuation.yield()
     await store.receive(.familyResponse(.success(.init(sessions: [root, child], activeSessionIDs: [])))) {
       $0.familyReadAt = now
       $0.activeFamilySessionIDs = []
     }
+    shellsGate.continuation.yield()
     await store.receive(.shellsResponse(sessionID: root.id, .success([]))) {
       $0.shells = []
       $0.restoredShellIDs = []
@@ -746,6 +758,9 @@ extension SessionFeatureTests {
     let shellCalls = LockIsolated(0)
     let pendingRequestCalls = LockIsolated(0)
     let inboxCalls = LockIsolated(0)
+    let familyGate = AsyncStream<Void>.makeStream()
+    let shellsGate = AsyncStream<Void>.makeStream()
+    let jobsGate = AsyncStream<Void>.makeStream()
 
     let store = TestStore(initialState: initial) {
       SessionFeature()
@@ -754,10 +769,16 @@ extension SessionFeatureTests {
       $0.continuousClock = TestClock()
       $0.openCodeClient.sessionFamily = { _, _ in
         familyCalls.withValue { $0 += 1 }
+        for await _ in familyGate.stream { break }
         return OpenCodeSessionFamily(sessions: [root, child], activeSessionIDs: [])
       }
       $0.openCodeClient.runningShells = { _, _ in
         shellCalls.withValue { $0 += 1 }
+        for await _ in shellsGate.stream { break }
+        return []
+      }
+      $0.openCodeClient.runningJobs = { _, _ in
+        for await _ in jobsGate.stream { break }
         return []
       }
       $0.openCodeClient.familyPendingRequests = { _, _, _ in
@@ -775,15 +796,18 @@ extension SessionFeatureTests {
       $0.resync = .init(refreshID: 1)
       $0.restoredShellIDs = [staleShell.id]
     }
+    jobsGate.continuation.yield()
     await store.receive(.jobsResponse(sessionID: root.id, .success([])))
+    shellsGate.continuation.yield()
+    await store.receive(.shellsResponse(sessionID: root.id, .success([]))) {
+      $0.shells = []
+      $0.restoredShellIDs = []
+    }
+    familyGate.continuation.yield()
     await store.receive(.familyResponse(.success(.init(sessions: [root, child], activeSessionIDs: [])))) {
       $0.familyReadAt = now
       $0.activeFamilySessionIDs = []
       $0.pendingWorkPollSeconds = 60
-    }
-    await store.receive(.shellsResponse(sessionID: root.id, .success([]))) {
-      $0.shells = []
-      $0.restoredShellIDs = []
     }
     await store.receive(.pendingRequestsResponse(sessionID: root.id, .success(.init(permissions: [], forms: [])))) {
       $0.requestArrivalsAreLive = true

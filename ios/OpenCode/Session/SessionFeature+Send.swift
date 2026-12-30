@@ -355,6 +355,10 @@ extension SessionFeature {
       let cancelRevert = state.settleRevertForNewPrompt()
       state.noteOwnSend()
       state.supersedeRunWork()
+      // A queued command waits behind the run, which its picks mustn't switch.
+      let waitsBehindRun = state.isRunning && delivery == .queue
+      let agent = waitsBehindRun ? nil : state.waitingAgent
+      let model = waitsBehindRun ? nil : state.sendModel
       let windowReset = state.browsingWindowStartID != nil ? scheduleWindowReset(state) : .none
       state.browsingWindowStartID = nil
       state.isAwaitingReply = true
@@ -377,6 +381,26 @@ extension SessionFeature {
               sessionID = created.id
             } else {
               return
+            }
+            if let agent {
+              do throws(OpenCodeClientError) {
+                try await openCodeClient.switchAgent(server, sessionID, agent)
+              } catch {
+                var error = error
+                if !error.isLocationMissing { error.message = "Couldn’t switch agent: \(error.message)" }
+                throw error
+              }
+              await send(.agentApplied(sessionID: sessionID, agent))
+            }
+            if let model {
+              do throws(OpenCodeClientError) {
+                try await openCodeClient.switchModel(server, sessionID, model)
+              } catch {
+                var error = error
+                if !error.isLocationMissing { error.message = "Couldn’t switch model: \(error.message)" }
+                throw error
+              }
+              await send(.modelApplied(sessionID: sessionID, model))
             }
             try await openCodeClient.sendCommand(
               server,

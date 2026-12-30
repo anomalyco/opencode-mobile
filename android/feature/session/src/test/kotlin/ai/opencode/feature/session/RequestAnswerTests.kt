@@ -29,6 +29,7 @@ import ai.opencode.server.model.OpenCodeFormRequest
 import ai.opencode.server.model.OpenCodeFormValue
 import ai.opencode.server.model.OpenCodeOutgoingAttachment
 import ai.opencode.server.model.OpenCodePendingRequests
+import ai.opencode.server.model.OpenCodePermissionReply
 import ai.opencode.server.model.OpenCodePermissionRequest
 import ai.opencode.server.model.OpenCodeSession
 import ai.opencode.server.model.OpenCodeUploadEvent
@@ -755,6 +756,68 @@ class RequestAnswerTests {
         assertTrue(store.state.formRequests.isEmpty())
         assertTrue(store.state.requestDock.requestFailures.isEmpty())
         assertEquals(0, dismissals.value)
+    }
+
+    @Test fun settledPermissionStaysUntilDismissedLocallyWithNoSecondPost() = sessionTest { h ->
+        val replies = LockIsolated(0)
+        val initial = h.state { h.state(permissions = listOf(shell)).copy(familySessions = listOf(session)) }
+        val store = h.store(initial) {
+            this[OpenCodeClient] = this[OpenCodeClient].copy(
+                replyPermission = { _, _, _, _, _ ->
+                    replies.withValue { Pair(it + 1, Unit) }
+                    throw OpenCodeClientError(message = "No longer waiting", statusCode = 404, requestSettled = true)
+                },
+                familyPendingRequests = { _, _, _ -> empty },
+            )
+        }
+        store.exhaustive = false
+        store.send(Action.permissionReplyTapped(shell.id, OpenCodePermissionReply.Once))
+        store.receive(requestResponseFinished, "requestResponseFinished")
+        store.receive(Action.PendingRequestsResponse::class)
+        assertEquals(listOf(shell.id), store.state.permissionRequests.map { it.id })
+        assertEquals("No longer waiting", store.state.requestErrors[shell.id])
+        assertEquals(RequestDockFeature.State.RequestFailure.Settled, store.state.requestDock.requestFailures[shell.id])
+        assertEquals(RequestBar.Decline(RequestBar.Verb.Dismiss), store.state.requestBar)
+        // Allow Once sends nothing once settled.
+        store.send(Action.permissionReplyTapped(shell.id, OpenCodePermissionReply.Once))
+        assertEquals(1, replies.value)
+        // × clears it here, with no second POST.
+        store.send(Action.requestDismissTapped)
+        assertTrue(store.state.permissionRequests.isEmpty())
+        assertTrue(shell.id in store.state.requestDock.completedRequestIDs)
+        assertEquals(1, replies.value)
+    }
+
+    @Test fun requestsOfARunningSubagentInAnotherWorktreeAreRead() = sessionTest { h ->
+        val running = OpenCodeSession(id = "ses_child_running", serverTitle = "Running", projectID = "proj", directory = "/tmp/wt-running", parentID = session.id, updatedAt = Instant.EPOCH)
+        val gone = OpenCodeSession(id = "ses_child_gone", serverTitle = "Gone", projectID = "proj", directory = "/tmp/wt-gone", parentID = session.id, updatedAt = Instant.EPOCH)
+        val idle = OpenCodeSession(id = "ses_child_idle", serverTitle = "Idle", projectID = "proj", directory = "/tmp/wt-idle", parentID = session.id, updatedAt = Instant.EPOCH)
+        val childPermission = shell.copy(id = "per_child", sessionID = running.id)
+        val read = LockIsolated(listOf<String>())
+        val initial = h.state {
+            h.state(answering = false).copy(
+                familySessions = listOf(session, running, gone, idle),
+                activeFamilySessionIDs = setOf(running.id, gone.id),
+            )
+        }
+        val store = h.store(initial) {
+            this[OpenCodeClient] = this[OpenCodeClient].copy(
+                familyPendingRequests = { _, _, directory ->
+                    read.update { it + directory }
+                    when (directory) {
+                        gone.directory -> throw OpenCodeClientError(message = OpenCodeClientError.FOLDER_GONE_MESSAGE)
+                        running.directory -> OpenCodePendingRequests(permissions = listOf(childPermission), forms = emptyList())
+                        else -> empty
+                    }
+                },
+            )
+        }
+        store.exhaustive = false
+        store.send(Action.RequestsChanged)
+        store.receive(Action.PendingRequestsResponse::class)
+        // The session's own folder, then the running subagent's; an idle subagent's old worktree isn't touched.
+        assertEquals(listOf(session.directory, running.directory, gone.directory), read.value)
+        assertEquals(listOf(childPermission.id), store.state.permissionRequests.map { it.id })
     }
 
     @Test fun aFoldedFormsValidationErrorUnfoldsIt() = sessionTest { h ->

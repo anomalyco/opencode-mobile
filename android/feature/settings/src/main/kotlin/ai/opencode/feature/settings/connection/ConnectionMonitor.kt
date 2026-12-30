@@ -6,7 +6,13 @@ import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.sharing.SharedKey
 import ai.opencode.core.sharing.shared
 import ai.opencode.feature.settings.ConnectionStatus
+import ai.opencode.core.strings.localized
+import ai.opencode.server.ConnectionDiagnosis
+import ai.opencode.server.ConnectionDoctor
+import ai.opencode.server.ConnectionDoctorInput
 import ai.opencode.server.OpenCodeServer
+import ai.opencode.server.R as ServerR
+import ai.opencode.server.friendlyName
 import ai.opencode.server.OpenCodeTransport
 import ai.opencode.server.ServerLinkClient
 import ai.opencode.server.retry.NetworkRetry
@@ -171,6 +177,15 @@ class ConnectionMonitor(server: OpenCodeServer, link: ConnectionHealth.Link) {
     var server: OpenCodeServer by mutableStateOf(server)
         private set
 
+    /** The opt-in connection test's last result for [server]. */
+    var diagnosis: ConnectionDiagnosis? by mutableStateOf(null)
+        private set
+
+    var isDiagnosing: Boolean by mutableStateOf(false)
+        private set
+
+    private var diagnosisJob: Job? = null
+
     /**
      * The server a switch landed on, checked from its arrival; the card names it on its first
      * beat, when the status leaves Switching.
@@ -208,6 +223,9 @@ class ConnectionMonitor(server: OpenCodeServer, link: ConnectionHealth.Link) {
         val current = arrivedServer ?: this.server
         if (server.persistenceID != current.persistenceID) {
             cancelChecks()
+            diagnosisJob?.cancel()
+            isDiagnosing = false
+            diagnosis = null
             if (health.display.status == ConnectionHealth.Status.switching) {
                 // A switch landed: the same trace carries on with the new server's
                 // checks, and the card names it on their first beat.
@@ -252,6 +270,25 @@ class ConnectionMonitor(server: OpenCodeServer, link: ConnectionHealth.Link) {
     /** Retry from the card while Offline. */
     fun retry(onRetry: () -> Unit) {
         onRetry()
+    }
+
+    /** Runs the opt-in DNS, port and `/api/info` test against the server's addresses. */
+    fun startDiagnosis(error: String?) {
+        if (isDiagnosing) return
+        val target = server
+        val doctor = dependency(ConnectionDoctor)
+        val input = ConnectionDoctorInput(
+            isPairing = false,
+            candidateURLs = target.candidateURLs,
+            errorMessage = error ?: localized(ServerR.string.server_doctor_unreachable_headline, target.friendlyName),
+            server = target,
+        )
+        isDiagnosing = true
+        diagnosisJob = scope.launch {
+            val result = doctor.runActiveTest(input)
+            isDiagnosing = false
+            if (target.persistenceID == server.persistenceID) diagnosis = result
+        }
     }
 
     private fun cancelChecks() {
