@@ -23,14 +23,6 @@ struct DrawerNavigation<Root: View>: View {
         ) {
           ArchivedSessionsPage(store: store, selectedSessionID: selectedSessionID, select: select)
         }
-        .navigationDestination(
-          isPresented: Binding(
-            get: { store.sidebarUI.isHomeShown },
-            set: { store.send(.sidebar(.homeShown($0))) }
-          )
-        ) {
-          SidebarHomePage(store: store, selectedSessionID: selectedSessionID, select: select)
-        }
     }
   }
 }

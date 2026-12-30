@@ -198,7 +198,6 @@ nonisolated enum SidebarAge {
 
 /// Transient UI state owned by `HomeFeature` for sidebar overlays and prompts.
 nonisolated struct SidebarUIState: Equatable, Sendable {
-  var isHomeShown = false
   var isListOptionsShown = false
   var hidePromptSessionID: String?
   var sectionPrompt: SidebarSectionPrompt?

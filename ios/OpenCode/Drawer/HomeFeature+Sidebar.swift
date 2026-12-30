@@ -2,7 +2,7 @@ import ComposableArchitecture
 import Foundation
 
 /// Actions for the client-owned sidebar preferences, custom sections,
-/// collapse state, Hide/Unhide, and Home overview.
+/// collapse state, and Hide/Unhide.
 nonisolated enum SidebarAction: Equatable, Sendable {
   case setSort(SidebarSort)
   case setGroupBy(SidebarGroupBy)
@@ -27,7 +27,6 @@ nonisolated enum SidebarAction: Equatable, Sendable {
   case deleteSection(String)
   case assignSessionToSection(sessionID: String, sectionID: String?)
   case newSessionInProject(projectID: String)
-  case homeShown(Bool)
   case listOptionsShown(Bool)
   case hidePromptShown(sessionID: String?)
   case attentionBreakdownRefreshed(serverID: String, attention: OpenCodeAttention)
@@ -448,14 +447,9 @@ extension HomeFeature {
       guard state.connectionStatus != .disconnected,
             let project = state.projects.first(where: { $0.id == projectID }) else { return .none }
       haptics.play(.tap)
-      state.sidebarUI.isHomeShown = false
       state.leaveCatchUp()
       state.sessionDetail = state.makeDraft(directory: project.directory, reason: "you started a new session in \(project.name)")
       state.drawerCloseRequests += 1
-      return .none
-
-    case let .homeShown(shown):
-      if state.sidebarUI.isHomeShown != shown { state.sidebarUI.isHomeShown = shown }
       return .none
 
     case let .listOptionsShown(shown):

@@ -190,8 +190,7 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
 
 - The session drawer matches OpenCode Desktop's client-owned sidebar contract
   (`SidebarPreferences`, `SidebarProjection`, `HomeFeature+Sidebar.swift`). It
-  includes a top `Home` entry (`SidebarHomePage`, showing projects and sessions by
-  day), collapsible `Pinned`, shared custom sections (`sidebar-sections.json`),
+  keeps `Catch Up` at the top (no separate `Home` page) and includes collapsible `Pinned`, shared custom sections (`sidebar-sections.json`),
   a `List options` sheet on the first non-pinned, non-custom header (`Sort`:
   Recent or Manual; `Group by`: Don’t group, Status, or Project with indented
   rows and a 1 pt vertical guide rail; `Show`: Time, Project, Server when 2+

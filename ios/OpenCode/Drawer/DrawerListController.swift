@@ -459,7 +459,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
         return collectionView.dequeueConfiguredReusableCell(using: headerRegistration, for: indexPath, item: id)
       case let .ghost(index):
         return collectionView.dequeueConfiguredReusableCell(using: ghostRegistration, for: indexPath, item: index)
-      case .home, .catchUp, .whatsNew, .deletionError, .empty, .footer, .archived, .serverNote:
+      case .catchUp, .whatsNew, .deletionError, .empty, .footer, .archived, .serverNote:
         return collectionView.dequeueConfiguredReusableCell(using: hostedRegistration, for: indexPath, item: item)
       }
     }
@@ -487,10 +487,6 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
       )
     }
     switch item {
-    case .home:
-      return UIHostingConfiguration {
-        DrawerListHomeRow(style: style) { _ = store.send(.sidebar(.homeShown(true))) }
-      }.margins(.all, 0)
     case .catchUp:
       return UIHostingConfiguration { shortcut(.catchUp) }.margins(.all, 0)
     case .whatsNew:
@@ -655,7 +651,6 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
           else { reconfigure.append(.groupHeader(id)) }
         }
       }
-      if styleChanged { reconfigure.append(.home) }
       if styleChanged || previous.shortcuts != next.shortcuts || previous.reducedMotion != next.reducedMotion {
         reconfigure += [.catchUp, .whatsNew]
       }
@@ -910,7 +905,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
       pinnedIDs: pinnedIDs,
       recentIDs: recentIDs,
       unpinnedRecentsIndex: unpinnedOrder.firstIndex(of: id) ?? 0,
-      showsShortcuts: state.search.isEmpty && (model.showsHome || mounted.catchUp || mounted.whatsNew),
+      showsShortcuts: state.search.isEmpty && (mounted.catchUp || mounted.whatsNew),
       reducedMotion: inputs.reducedMotion,
       dragSession: dragSession,
       sourceView: source,

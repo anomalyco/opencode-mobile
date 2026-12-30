@@ -113,7 +113,6 @@ enum SessionKeyboardShortcuts {
       || state.pendingRename != nil
       || state.inboxSidebarStatus.selection != nil
       || state.inboxSidebarStatus.archived.isShown
-      || state.sidebarUI.isHomeShown
       || state.sidebarUI.isListOptionsShown
       || state.sidebarUI.hidePromptSessionID != nil
       || state.sidebarUI.sectionPrompt != nil

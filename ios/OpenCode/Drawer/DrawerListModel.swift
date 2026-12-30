@@ -8,7 +8,6 @@ nonisolated enum DrawerListSection: Hashable, Sendable {
 }
 
 nonisolated enum DrawerListItem: Hashable, Sendable {
-  case home
   case catchUp
   case whatsNew
   case deletionError
@@ -174,7 +173,6 @@ struct DrawerListModel: Equatable {
   var rows: [String: DrawerListRow] = [:]
   var headers: [String: DrawerListHeader] = [:]
   var headerFollows: [DrawerSectionHeaderKind: Bool] = [:]
-  var showsHome = false
   var shortcuts = DrawerListShortcuts()
   /// A failed Delete or Archive, above the sections.
   var deletionError: String?
@@ -322,11 +320,9 @@ extension DrawerListModel {
     model.shortcuts = shortcuts
     let showsShortcuts = shortcuts.catchUpMounted || shortcuts.whatsNewMounted
 
-    model.showsHome = state.search.isEmpty
-    let hasLeadingShortcuts = model.showsHome || showsShortcuts
+    let hasLeadingShortcuts = showsShortcuts
     var top: [DrawerListItem] = []
     if model.serverNote != nil, state.search.isEmpty { top.append(.serverNote) }
-    if model.showsHome { top.append(.home) }
     if shortcuts.catchUpMounted { top.append(.catchUp) }
     if shortcuts.whatsNewMounted { top.append(.whatsNew) }
     if model.deletionError != nil { top.append(.deletionError) }
@@ -415,12 +411,11 @@ extension DrawerListModel {
     shortcuts.whatsNewMounted = whatsNew
     var top: [DrawerListItem] = []
     if serverNote != nil { top.append(.serverNote) }
-    if showsHome { top.append(.home) }
     if catchUp { top.append(.catchUp) }
     if whatsNew { top.append(.whatsNew) }
     if deletionError != nil { top.append(.deletionError) }
     sections[.top] = top
-    let showsShortcuts = showsHome || catchUp || whatsNew
+    let showsShortcuts = catchUp || whatsNew
     let pinnedRows = (sections[.pinned] ?? []).filter { $0 != .header(.pinned) }
     if !pinnedRows.isEmpty {
       headerFollows[.pinned] = showsShortcuts
