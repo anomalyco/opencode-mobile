@@ -1,12 +1,19 @@
 # SHΞN™ Android 11+ community build (fork of anomalyco/opencode-mobile).
-# - branch pushes build and verify a signed universal APK (artifact only)
-# - tags shen-v* publish a GitHub Release with the signed universal APK
+# - branch pushes build the embedded runtime from pinned sources (runtime/),
+#   then build and verify signed Full + Universal APKs (artifacts only)
+# - tags shen-v* publish a GitHub Release with both signed APKs
+# Both flavors share applicationId ai.opencode.mobilecode.shen and the same signing
+# key, so either installs over the other and over earlier shen-v* releases.
 name: SHEN Android build & release
 
 on:
   push:
-    branches: [shen/android11]
+    branches: [shen/android11, 'shen/0.9.19-embedded']
     tags: ['shen-v*']
+    # Documentation/presentation changes must not trigger a build.
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
@@ -24,33 +31,116 @@ jobs:
       version_name: ${{ steps.v.outputs.version_name }}
       version_code: ${{ steps.v.outputs.version_code }}
       tag: ${{ steps.v.outputs.tag }}
+      is_tag: ${{ steps.v.outputs.is_tag }}
     steps:
       - name: Compute version
         id: v
         shell: bash
         run: |
+          # Version scheme (same versionCode for both flavors, so switching flavor is
+          # never a downgrade):
+          #   tag shen-v0.9.19.1 -> name 0.9.19-shen.1, code 91901
+          #     (major*1000000 + minor*10000 + patch*100 + rev)
+          #   branch/artifact builds -> name 0.9.19-shen.ci.<run>, code in (91801, 91901)
+          #     91801 is the previous release (shen-v0.9.18.1) and 91901 the next tag
+          #     release, so a CI build installs over the last release and the release
+          #     installs over any CI build. The old 900000000+run_number codes made the
+          #     release a downgrade for anyone who had installed a CI build.
+          #     The window holds 99 codes (91802..91900), so run_number wraps modulo 99:
+          #     after 99 CI builds a newer artifact may need `adb install -d` over an
+          #     older CI build. Releases are never affected.
+          BASE="0.9.19"
+          IFS=. read -r MA MI PA <<< "$BASE"
+          RELEASE_CODE=$((MA * 1000000 + MI * 10000 + PA * 100 + 1))
           if [[ "${GITHUB_REF}" == refs/tags/shen-v* ]]; then
             TAG="${GITHUB_REF_NAME#shen-v}"
-            BASE="${TAG%.*}"
+            TAG_BASE="${TAG%.*}"
             REV="${TAG##*.}"
-            IFS=. read -r MA MI PA <<< "$BASE"
-            NAME="${BASE}-shen.${REV}"
+            IFS=. read -r MA MI PA <<< "$TAG_BASE"
+            NAME="${TAG_BASE}-shen.${REV}"
             CODE=$((MA * 1000000 + MI * 10000 + PA * 100 + REV))
             echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+            echo "is_tag=true" >> "$GITHUB_OUTPUT"
           else
-            NAME="0.9.18-shen.ci.${GITHUB_RUN_NUMBER}"
-            CODE=$((900000000 + GITHUB_RUN_NUMBER))
-            TAG=""
+            NAME="${BASE}-shen.ci.${GITHUB_RUN_NUMBER}"
+            CODE=$((RELEASE_CODE - 100 + 1 + (GITHUB_RUN_NUMBER % 99)))
             echo "tag=" >> "$GITHUB_OUTPUT"
+            echo "is_tag=false" >> "$GITHUB_OUTPUT"
           fi
           echo "version_name=${NAME}" >> "$GITHUB_OUTPUT"
           echo "version_code=${CODE}" >> "$GITHUB_OUTPUT"
           echo "Building ${NAME} (${CODE})"
 
-  build:
-    needs: meta
+  # Embedded server + near-Termux toolchain, built from the pinned recipes in
+  # runtime/ (never committed as binaries). See RUNTIME_CONTRACT.md.
+  runtime:
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Bun (pinned; must match upstream opencode packageManager)
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+
+      - name: Rust + Android target (ripgrep)
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+          rustup target add aarch64-linux-android
+
+      - name: Cache pinned downloads (NDK is ~690 MB)
+        uses: actions/cache@v4
+        with:
+          path: runtime/downloads
+          key: shen-runtime-downloads-${{ hashFiles('runtime/VERSIONS.env') }}
+          restore-keys: shen-runtime-downloads-
+
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: shen-runtime-cargo-${{ hashFiles('runtime/VERSIONS.env') }}
+
+      - name: Fetch + verify pinned inputs
+        run: bash runtime/scripts/fetch.sh
+
+      - name: Build native toolchain (git/bash/toybox/curl/rg/launcher)
+        run: bash runtime/scripts/build-native.sh
+
+      - name: Build Python staging
+        run: bash runtime/scripts/build-python.sh
+
+      - name: Build OpenCode server + Bun runtime
+        run: bash runtime/scripts/build-opencode.sh
+
+      - name: Package runtime data + verify ELF contract
+        run: |
+          bash runtime/scripts/package.sh
+          bash runtime/scripts/verify.sh
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shen-runtime-arm64-v8a
+          path: |
+            runtime/artifacts/jniLibs
+            runtime/artifacts/assets
+            runtime/artifacts/SHA256SUMS
+          retention-days: 14
+
+
+  build:
+    needs: [meta, runtime]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
     permissions:
       contents: read
     steps:
@@ -78,6 +168,21 @@ jobs:
       - name: Prefer Google's Maven Central mirror
         run: install -Dm644 .github/gradle/maven-mirror.init.gradle.kts "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/maven-mirror.init.gradle.kts"
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: shen-runtime-arm64-v8a
+          path: runtime-artifact
+
+      - name: Place embedded runtime into the Full flavor
+        run: |
+          set -euo pipefail
+          mkdir -p android/app/src/full/jniLibs/arm64-v8a android/app/src/full/assets
+          cp runtime-artifact/jniLibs/arm64-v8a/*.so android/app/src/full/jniLibs/arm64-v8a/
+          cp runtime-artifact/assets/shen-runtime.zip runtime-artifact/assets/shen-runtime.json android/app/src/full/assets/
+          cp THIRD_PARTY_NOTICES.md android/app/src/full/assets/THIRD_PARTY_NOTICES.md
+          ls -lh android/app/src/full/jniLibs/arm64-v8a android/app/src/full/assets
+          cat android/app/src/full/assets/shen-runtime.json
+
       - name: Decode release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -86,7 +191,7 @@ jobs:
           umask 077
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
 
-      - name: Build signed universal release APK
+      - name: Build signed Full and Universal release APKs
         working-directory: android
         env:
           OC_VERSION_NAME: ${{ needs.meta.outputs.version_name }}
@@ -95,46 +200,91 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease --stacktrace
+        run: ./gradlew :app:assembleFullRelease :app:assembleUniversalRelease --stacktrace
 
-      - name: Verify APK signature, package, and universal ABIs
+      - name: Verify APK signatures, package, version, and ABIs (both flavors)
         env:
           EXPECTED_FP: ${{ vars.SIGNING_CERT_SHA256 }}
           EXPECTED_APP_ID: ${{ vars.APP_ID }}
           VERSION_NAME: ${{ needs.meta.outputs.version_name }}
+          VERSION_CODE: ${{ needs.meta.outputs.version_code }}
+          IS_TAG: ${{ needs.meta.outputs.is_tag }}
         run: |
           set -euo pipefail
-          SRC="android/app/build/outputs/apk/release/app-release.apk"
-          if [ ! -f "$SRC" ]; then
-            echo "Signed APK not found; outputs:"; find android/app/build/outputs/apk/release -maxdepth 1 -type f -print || true
-            exit 1
-          fi
+          # The one SHΞN signing key; never rotate it (in-place updates depend on it).
+          EXPECTED_FP="${EXPECTED_FP:-c8f0e37134c3eddd2f439b97df875b888be922a9ce60ea6e5434c6357fc612a8}"
+          EXPECTED_APP_ID="${EXPECTED_APP_ID:-ai.opencode.mobilecode.shen}"
           BT="${ANDROID_HOME}/build-tools/37.0.0"
-          "$BT/apksigner" verify --print-certs "$SRC" > "$RUNNER_TEMP/certs.txt"
-          cat "$RUNNER_TEMP/certs.txt"
-          FP="$(awk '/certificate SHA-256 digest:/{print tolower($NF); exit}' "$RUNNER_TEMP/certs.txt")"
-          if [ "$FP" != "$(echo "$EXPECTED_FP" | tr 'A-F' 'a-f')" ]; then
-            echo "Signer fingerprint mismatch: $FP"; exit 1
-          fi
-          BADGING="$("$BT/aapt2" dump badging "$SRC" | head -1)"
-          echo "$BADGING"
-          if ! echo "$BADGING" | grep -q "name='${EXPECTED_APP_ID}'"; then
-            echo "Unexpected applicationId"; exit 1
-          fi
           mkdir -p "$RUNNER_TEMP/out"
-          OUT="$RUNNER_TEMP/out/OpenCode-SHEN-${VERSION_NAME}-universal.apk"
-          cp "$SRC" "$OUT"
-          unzip -l "$OUT" | grep -E 'lib/(arm64-v8a|armeabi-v7a|x86|x86_64)/' > "$RUNNER_TEMP/libs.txt" || true
-          echo "Native libraries in universal APK:"; cat "$RUNNER_TEMP/libs.txt"
-          if ! grep -q 'lib/arm64-v8a/' "$RUNNER_TEMP/libs.txt" || ! grep -q 'lib/armeabi-v7a/' "$RUNNER_TEMP/libs.txt"; then
+
+          verify() {
+            local flavor="$1" out_name="$2"
+            local src="android/app/build/outputs/apk/${flavor}/release/app-${flavor}-release.apk"
+            if [ ! -f "$src" ]; then
+              echo "Signed ${flavor} APK not found; outputs:"
+              find "android/app/build/outputs/apk/${flavor}/release" -maxdepth 1 -type f -print || true
+              exit 1
+            fi
+            "$BT/apksigner" verify --print-certs "$src" > "$RUNNER_TEMP/certs-${flavor}.txt"
+            cat "$RUNNER_TEMP/certs-${flavor}.txt"
+            local fp
+            fp="$(awk '/certificate SHA-256 digest:/{print tolower($NF); exit}' "$RUNNER_TEMP/certs-${flavor}.txt")"
+            if [ "$fp" != "$(echo "$EXPECTED_FP" | tr 'A-F' 'a-f')" ]; then
+              echo "Signer fingerprint mismatch (${flavor}): $fp"; exit 1
+            fi
+            local badging
+            badging="$("$BT/aapt2" dump badging "$src" | head -1)"
+            echo "$badging"
+            echo "$badging" | grep -q "name='${EXPECTED_APP_ID}'" || { echo "Unexpected applicationId (${flavor})"; exit 1; }
+            echo "$badging" | grep -q "versionCode='${VERSION_CODE}'" || { echo "Unexpected versionCode (${flavor})"; exit 1; }
+            echo "$badging" | grep -q "versionName='${VERSION_NAME}'" || { echo "Unexpected versionName (${flavor})"; exit 1; }
+            cp "$src" "$RUNNER_TEMP/out/${out_name}"
+            unzip -l "$src" | grep -E 'lib/(arm64-v8a|armeabi-v7a|x86|x86_64)/' > "$RUNNER_TEMP/libs-${flavor}.txt" || true
+            echo "Native libraries in ${flavor} APK:"; cat "$RUNNER_TEMP/libs-${flavor}.txt"
+          }
+
+          verify full "OpenCode-SHEN-${VERSION_NAME}-full-arm64-v8a.apk"
+          verify universal "OpenCode-SHEN-${VERSION_NAME}-universal.apk"
+
+          # Full: arm64-v8a only, with the complete embedded runtime
+          # (RUNTIME_CONTRACT.md). CI builds the runtime, so a missing file is
+          # always a failure, tag or not.
+          if grep -qE 'lib/(armeabi-v7a|x86|x86_64)/' "$RUNNER_TEMP/libs-full.txt"; then
+            echo "Full APK must contain arm64-v8a native libraries only"; exit 1
+          fi
+          for runtime_file in libopencode.so libbun.so libshen-launcher.so \
+              libtoybox.so libbash.so libgit.so libgit-remote-http.so \
+              libcurlbin.so librg.so libpythonbin.so libpython3.14.so \
+              libssl_python.so libcrypto_python.so libsqlite3_python.so; do
+            if ! grep -q "lib/arm64-v8a/${runtime_file}" "$RUNNER_TEMP/libs-full.txt"; then
+              echo "Full APK is missing lib/arm64-v8a/${runtime_file} (see RUNTIME_CONTRACT.md)"; exit 1
+            fi
+          done
+          unzip -l "android/app/build/outputs/apk/full/release/app-full-release.apk" > "$RUNNER_TEMP/full-contents.txt"
+          for asset in assets/shen-runtime.zip assets/shen-runtime.json assets/THIRD_PARTY_NOTICES.md; do
+            grep -q " ${asset}$" "$RUNNER_TEMP/full-contents.txt" || { echo "Full APK is missing ${asset}"; exit 1; }
+          done
+          # minSdk 30 (Android 11) on both flavors.
+          for flavor in full universal; do
+            sdk="$("$BT/aapt2" dump badging "android/app/build/outputs/apk/${flavor}/release/app-${flavor}-release.apk" | awk -F"'" '/^sdkVersion:/{print $2}')"
+            echo "${flavor} sdkVersion=${sdk}"
+            [ "$sdk" = "30" ] || { echo "Unexpected minSdk (${flavor}): ${sdk}"; exit 1; }
+          done
+
+          # Universal: every ABI, and no embedded runtime.
+          if ! grep -q 'lib/arm64-v8a/' "$RUNNER_TEMP/libs-universal.txt" || ! grep -q 'lib/armeabi-v7a/' "$RUNNER_TEMP/libs-universal.txt"; then
             echo "Expected universal APK to contain arm64-v8a and armeabi-v7a"; exit 1
           fi
+          if grep -qE 'libopencode\.so|libbun\.so|libshen-launcher\.so|libtoybox\.so|libbash\.so|libgit\.so|libcurlbin\.so|librg\.so|libpython' "$RUNNER_TEMP/libs-universal.txt"; then
+            echo "Universal APK must not contain the embedded runtime"; exit 1
+          fi
+
           (cd "$RUNNER_TEMP/out" && sha256sum *.apk > SHA256SUMS.txt)
           ls -lh "$RUNNER_TEMP/out"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: opencode-shen-universal-apk
+          name: opencode-shen-apks
           path: ${{ runner.temp }}/out
           retention-days: 30
 
@@ -154,7 +304,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: opencode-shen-universal-apk
+          name: opencode-shen-apks
           path: dist
 
       - name: Publish GitHub Release
@@ -166,11 +316,11 @@ jobs:
           set -euo pipefail
           NOTES=".github/release-notes/${TAG}.md"
           if [ ! -f "$NOTES" ]; then
-            printf '# OpenCode SHΞN™ %s\n\nAndroid 11+ (API 30+) universal build.\n' "$VERSION_NAME" > "$RUNNER_TEMP/notes.md"
+            printf '# OpenCode SHΞN™ %s\n\nAndroid 11+ (API 30+) Full (arm64-v8a, embedded server) and Universal (all ABIs, client only) builds.\n' "$VERSION_NAME" > "$RUNNER_TEMP/notes.md"
             NOTES="$RUNNER_TEMP/notes.md"
           fi
           gh release create "$TAG" dist/*.apk dist/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "OpenCode SHΞN™ ${VERSION_NAME} — Android 11+ universal" \
+            --title "OpenCode SHΞN™ ${VERSION_NAME} — Android 11+ Full + Universal" \
             --notes-file "$NOTES"
