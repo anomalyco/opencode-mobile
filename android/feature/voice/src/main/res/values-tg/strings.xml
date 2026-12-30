@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Калид дар сервери шумо</string>
-    <string name="voice_key_source_phone_footer">Зангҳо калиди шахсии OpenAI ё xAI-и шуморо истифода мебаранд.</string>
+    <string name="voice_key_source_phone_footer">Зангҳо калиди шахсии OpenAI, xAI ё ElevenLabs-и шуморо истифода мебаранд.</string>
     <string name="voice_key_source_server_footer">Зангҳо калиди %1$s-и сервери шуморо истифода мебаранд.</string>
     <string name="voice_key_source_opencode_footer">Ҳаққи зангҳо аз ҳисоби фазои кории шумо дар OpenCode Console гирифта мешавад.</string>
 

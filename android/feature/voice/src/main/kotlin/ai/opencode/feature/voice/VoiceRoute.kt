@@ -101,10 +101,12 @@ sealed interface VoiceRoute {
             hasOpenAIKey: Boolean,
             hasXAIKey: Boolean,
             fallsBackToPhoneKey: Boolean = true,
+            hasElevenLabsKey: Boolean = false,
         ): VoiceRoute {
-            // Server Voice never owns Grok, including when Gemini is selected on the server.
-            if (selectedEngine == VoiceEngine.grok) {
-                return if (hasXAIKey) PhoneKey(VoiceEngine.grok) else Unavailable(Reason.MissingPhoneKey(VoiceEngine.grok))
+            // Server Voice never owns Grok or ElevenLabs, including when Gemini is selected on the server.
+            if (selectedEngine.usesPhoneKeyOnly) {
+                val hasKey = if (selectedEngine == VoiceEngine.elevenLabs) hasElevenLabsKey else hasXAIKey
+                return if (hasKey) PhoneKey(selectedEngine) else Unavailable(Reason.MissingPhoneKey(selectedEngine))
             }
             if (serverVoiceEnabled && serverVoiceProvider == ServerVoiceProvider.geminiLive) {
                 return if (serverVoiceSupport == ServerVoiceSupport.unsupported) Unavailable(Reason.ServerUnsupported) else serverGeminiLive
@@ -213,7 +215,7 @@ class VoiceBroker(
         server?.let { supportByServer[it.persistenceID] } ?: ServerVoiceSupport.unknown
 
     /** The route a new call on `engine` takes through this broker. */
-    fun route(engine: VoiceEngine, support: ServerVoiceSupport, hasOpenAIKey: Boolean, hasXAIKey: Boolean): VoiceRoute =
+    fun route(engine: VoiceEngine, support: ServerVoiceSupport, hasOpenAIKey: Boolean, hasXAIKey: Boolean, hasElevenLabsKey: Boolean = false): VoiceRoute =
         VoiceRoute.resolve(
             selectedEngine = engine,
             serverVoiceEnabled = isEnabled,
@@ -222,6 +224,7 @@ class VoiceBroker(
             hasOpenAIKey = hasOpenAIKey,
             hasXAIKey = hasXAIKey,
             fallsBackToPhoneKey = !isEnabled || isAutomatic,
+            hasElevenLabsKey = hasElevenLabsKey,
         )
 
     override fun equals(other: Any?): Boolean =

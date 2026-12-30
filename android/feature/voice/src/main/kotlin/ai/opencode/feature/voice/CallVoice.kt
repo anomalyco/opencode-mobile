@@ -77,6 +77,7 @@ enum class CallVoice {
         VoiceEngine.gptLive -> provider == VoiceProvider.openAI
         VoiceEngine.realtime -> this in realtimeVoices
         VoiceEngine.grok -> provider == VoiceProvider.xAI
+        VoiceEngine.elevenLabs -> false
     }
 
     /**
@@ -167,6 +168,7 @@ object VoicePreviewRequest {
                 url = xaiTTSURL
                 body = encoder.encodeToString(XAIPayload.serializer(), XAIPayload(text = voice.previewPrompt, voice_id = voice.rawValue))
             }
+            VoiceProvider.elevenLabs -> throw VoicePreviewError.Failed
         }
         return Request.Builder()
             .url(url)

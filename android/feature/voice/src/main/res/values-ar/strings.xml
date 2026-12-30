@@ -117,7 +117,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">المفتاح على خادمك</string>
-    <string name="voice_key_source_phone_footer">تستخدم المكالمات مفتاح OpenAI أو xAI الخاص بك.</string>
+    <string name="voice_key_source_phone_footer">تستخدم المكالمات مفتاح OpenAI أو xAI أو ElevenLabs الخاص بك.</string>
     <string name="voice_key_source_server_footer">تستخدم المكالمات مفتاح %1$s على خادمك.</string>
     <string name="voice_key_source_opencode_footer">تُحتسب تكلفة المكالمات على مساحة عملك في OpenCode Console.</string>
 

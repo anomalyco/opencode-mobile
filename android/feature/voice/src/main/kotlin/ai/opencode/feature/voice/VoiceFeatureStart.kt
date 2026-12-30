@@ -40,6 +40,7 @@ internal fun VoiceFeature.startCall(state: VoiceFeature.State): Reduced<VoiceFea
     val selectedEngine = next.resolvedEngine
     val openAIKey = next.callAPIKey(VoiceEngine.gptLive)?.trim() ?: ""
     val xaiKey = next.callAPIKey(VoiceEngine.grok)?.trim() ?: ""
+    val elevenLabsKey = next.callAPIKey(VoiceEngine.elevenLabs)?.trim() ?: ""
     if (next.voiceServer == VoiceServerChoice.Connected) {
         shared(VoiceSharedKeys.voiceServerChoice).update { it.pinningConnected(target.server) }
     }
@@ -68,7 +69,7 @@ internal fun VoiceFeature.startCall(state: VoiceFeature.State): Reduced<VoiceFea
     val previousCached = next.serverVoiceSupportByServer[brokerServer.persistenceID]
     val initialSupport = if (previousSupport != ServerVoiceSupport.unknown) previousSupport else previousCached ?: ServerVoiceSupport.unknown
     val resolve: (VoiceBroker, ServerVoiceSupport) -> VoiceRoute = { routeBroker, support ->
-        routeBroker.route(selectedEngine, support, hasOpenAIKey = openAIKey.isNotEmpty(), hasXAIKey = xaiKey.isNotEmpty())
+        routeBroker.route(selectedEngine, support, hasOpenAIKey = openAIKey.isNotEmpty(), hasXAIKey = xaiKey.isNotEmpty(), hasElevenLabsKey = elevenLabsKey.isNotEmpty())
     }
 
     /** Automatic, once `server` turns out to have no voice routes: the next provider that can place the call. A pick never moves. */
@@ -83,17 +84,21 @@ internal fun VoiceFeature.startCall(state: VoiceFeature.State): Reduced<VoiceFea
     }
     val place: (VoiceBroker) -> VoiceCallPlace? = place@{ placeBroker ->
         val server = placeBroker.server
-        if (server == null || selectedEngine == VoiceEngine.grok) return@place null
+        if (server == null || selectedEngine.usesPhoneKeyOnly) return@place null
         VoiceCallPlace(name = server.friendlyName, brand = readiness.brand(server, placeBroker.provider))
     }
     val route = resolve(broker, initialSupport)
-    next = next.copy(diagnosesFailure = selectedEngine != VoiceEngine.grok, callPlace = null)
-    val shouldProbe = serverVoiceEnabled && selectedEngine != VoiceEngine.grok && initialSupport != ServerVoiceSupport.supported
+    next = next.copy(diagnosesFailure = !selectedEngine.usesPhoneKeyOnly, callPlace = null)
+    val shouldProbe = serverVoiceEnabled && !selectedEngine.usesPhoneKeyOnly && initialSupport != ServerVoiceSupport.supported
     if (route is VoiceRoute.Unavailable && !shouldProbe) {
         next = next.setActiveRoute(route, usesDelegator = false).copy(callPlace = place(broker))
         return Reduced(next.withPhase(VoiceFeature.State.Phase.Failed(route.reason.message)))
     }
-    val key = if (selectedEngine == VoiceEngine.grok) xaiKey else openAIKey
+    val key = when (selectedEngine) {
+        VoiceEngine.grok -> xaiKey
+        VoiceEngine.elevenLabs -> elevenLabsKey
+        else -> openAIKey
+    }
     val sounds = dependency(VoiceCallSounds)
     sounds.voice(VoiceCallHaptic.callStarted)
     val voiceCallLog = dependency(VoiceCallLogClient)

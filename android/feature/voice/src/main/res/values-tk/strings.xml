@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Serweriňizdäki açar</string>
-    <string name="voice_key_source_phone_footer">Jaňlar öz OpenAI ýa-da xAI açaryňyzy ulanýar.</string>
+    <string name="voice_key_source_phone_footer">Jaňlar öz OpenAI, xAI ýa-da ElevenLabs açaryňyzy ulanýar.</string>
     <string name="voice_key_source_server_footer">Jaňlar serweriňiziň %1$s açaryny ulanýar.</string>
     <string name="voice_key_source_opencode_footer">Jaňlaryň tölegi OpenCode Console iş giňişligiňiziň hasabyna ýazylýar.</string>
 

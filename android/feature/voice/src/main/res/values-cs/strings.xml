@@ -113,7 +113,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Klíč na vašem serveru</string>
-    <string name="voice_key_source_phone_footer">Hovory používají váš vlastní klíč OpenAI nebo xAI.</string>
+    <string name="voice_key_source_phone_footer">Hovory používají váš vlastní klíč OpenAI, xAI nebo ElevenLabs.</string>
     <string name="voice_key_source_server_footer">Hovory používají klíč %1$s z vašeho serveru.</string>
     <string name="voice_key_source_opencode_footer">Hovory se účtují vašemu pracovnímu prostoru v OpenCode Console.</string>
 

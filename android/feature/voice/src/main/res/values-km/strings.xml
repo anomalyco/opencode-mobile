@@ -107,7 +107,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">សោលើម៉ាស៊ីនមេរបស់អ្នក</string>
-    <string name="voice_key_source_phone_footer">ការហៅប្រើសោ OpenAI ឬ xAI ផ្ទាល់ខ្លួនរបស់អ្នក។</string>
+    <string name="voice_key_source_phone_footer">ការហៅប្រើសោ OpenAI, xAI ឬ ElevenLabs ផ្ទាល់ខ្លួនរបស់អ្នក។</string>
     <string name="voice_key_source_server_footer">ការហៅប្រើសោ %1$s របស់ម៉ាស៊ីនមេអ្នក។</string>
     <string name="voice_key_source_opencode_footer">ថ្លៃការហៅត្រូវបានគិតទៅកន្លែងធ្វើការ OpenCode Console របស់អ្នក។</string>
 

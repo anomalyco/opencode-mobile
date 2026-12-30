@@ -15,6 +15,7 @@ data class VoiceRoutePreferences(
     val engine: Shared<VoiceEngine> = shared(VoiceSharedKeys.voiceEngine),
     val openAIKey: Shared<String?> = shared(SharedKeys.openAIAPIKey),
     val xaiKey: Shared<String?> = shared(SharedKeys.xaiAPIKey),
+    val elevenLabsKey: Shared<String?> = shared(SharedKeys.elevenLabsAPIKey),
     val provider: Shared<ServerVoiceProvider> = shared(VoiceSharedKeys.serverVoiceProvider),
     val voiceServer: Shared<VoiceServerChoice> = shared(VoiceSharedKeys.voiceServerChoice),
     val support: Shared<Map<String, ServerVoiceSupport>> = shared(VoiceSharedKeys.serverVoiceSupportByServer),
@@ -37,6 +38,7 @@ data class VoiceRoutePreferences(
             support = broker.support(support.value),
             hasOpenAIKey = hasOpenAIKey,
             hasXAIKey = !(xaiKey.value ?: "").trim().isEmpty(),
+            hasElevenLabsKey = !(elevenLabsKey.value ?: "").trim().isEmpty(),
         )
     }
 

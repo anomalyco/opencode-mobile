@@ -107,7 +107,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">あなたのサーバー上のキー</string>
-    <string name="voice_key_source_phone_footer">通話には自分のOpenAIまたはxAIのキーを使用します。</string>
+    <string name="voice_key_source_phone_footer">通話には自分のOpenAI、xAI、またはElevenLabsのキーを使用します。</string>
     <string name="voice_key_source_server_footer">通話にはサーバー上の%1$sのキーを使用します。</string>
     <string name="voice_key_source_opencode_footer">通話料金はOpenCode Consoleのワークスペースに請求されます。</string>
 

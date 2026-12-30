@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Kulcs az Ön kiszolgálóján</string>
-    <string name="voice_key_source_phone_footer">A hívások az Ön saját OpenAI- vagy xAI-kulcsát használják.</string>
+    <string name="voice_key_source_phone_footer">A hívások az Ön saját OpenAI-, xAI- vagy ElevenLabs-kulcsát használják.</string>
     <string name="voice_key_source_server_footer">A hívások az Ön kiszolgálójának %1$s-kulcsát használják.</string>
     <string name="voice_key_source_opencode_footer">A hívások díját az Ön OpenCode Console-munkaterületére terheljük.</string>
 

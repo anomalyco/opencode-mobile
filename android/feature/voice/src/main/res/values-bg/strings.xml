@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Ключ на вашия сървър</string>
-    <string name="voice_key_source_phone_footer">Обажданията използват вашия ключ за OpenAI или xAI.</string>
+    <string name="voice_key_source_phone_footer">Обажданията използват вашия ключ за OpenAI, xAI или ElevenLabs.</string>
     <string name="voice_key_source_server_footer">Обажданията използват ключа за %1$s на вашия сървър.</string>
     <string name="voice_key_source_opencode_footer">Обажданията се таксуват към работното ви пространство в OpenCode Console.</string>
 

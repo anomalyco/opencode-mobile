@@ -111,7 +111,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Кључ на вашем серверу</string>
-    <string name="voice_key_source_phone_footer">Позиви користе ваш OpenAI или xAI кључ.</string>
+    <string name="voice_key_source_phone_footer">Позиви користе ваш OpenAI, xAI или ElevenLabs кључ.</string>
     <string name="voice_key_source_server_footer">Позиви користе %1$s кључ са вашег сервера.</string>
     <string name="voice_key_source_opencode_footer">Позиви се наплаћују преко вашег радног простора у OpenCode Console.</string>
 

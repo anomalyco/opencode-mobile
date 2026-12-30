@@ -707,7 +707,7 @@ object VoiceInstructions {
 
     fun build(context: Context, engine: VoiceEngine): String = when (engine) {
         VoiceEngine.gptLive -> buildLive(context)
-        VoiceEngine.realtime, VoiceEngine.grok -> build(context.copy(voiceLayer = engine.selfDescription))
+        VoiceEngine.realtime, VoiceEngine.grok, VoiceEngine.elevenLabs -> build(context.copy(voiceLayer = engine.selfDescription))
     }
 
     fun build(context: Context, route: VoiceRoute): String {
@@ -729,7 +729,7 @@ object VoiceInstructions {
     const val retargetPrefix = "Session changed."
 
     fun buildRetarget(context: Context, engine: VoiceEngine): String = when (engine) {
-        VoiceEngine.realtime, VoiceEngine.grok -> build(context.copy(previousTail = emptyList(), previousEndedAt = null), engine)
+        VoiceEngine.realtime, VoiceEngine.grok, VoiceEngine.elevenLabs -> build(context.copy(previousTail = emptyList(), previousEndedAt = null), engine)
         VoiceEngine.gptLive -> {
             val status = context.status?.let { " It is $it." } ?: ""
             val move = context.unpromptedMoveReason?.let { "The call moved because $it; unless you already said so, mention in a few words where you are now." }

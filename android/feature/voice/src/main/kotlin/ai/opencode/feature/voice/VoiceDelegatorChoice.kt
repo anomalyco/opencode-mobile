@@ -120,7 +120,7 @@ sealed interface VoiceDelegatorRouteAvailability {
 
     companion object {
         fun resolve(route: VoiceRoute, selectedEngine: VoiceEngine, isGeminiProvider: Boolean = false): VoiceDelegatorRouteAvailability {
-            if (selectedEngine != VoiceEngine.grok && (route == VoiceRoute.serverGeminiLive || isGeminiProvider)) return GeminiLive
+            if (!selectedEngine.usesPhoneKeyOnly && (route == VoiceRoute.serverGeminiLive || isGeminiProvider)) return GeminiLive
             if (selectedEngine != VoiceEngine.gptLive) return UnsupportedEngine(selectedEngine)
             return Available
         }

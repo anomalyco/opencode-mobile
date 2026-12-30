@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Nøkkel på serveren din</string>
-    <string name="voice_key_source_phone_footer">Samtaler bruker din egen OpenAI- eller xAI-nøkkel.</string>
+    <string name="voice_key_source_phone_footer">Samtaler bruker din egen OpenAI-, xAI- eller ElevenLabs-nøkkel.</string>
     <string name="voice_key_source_server_footer">Samtaler bruker serverens %1$s-nøkkel.</string>
     <string name="voice_key_source_opencode_footer">Samtaler faktureres til arbeidsområdet ditt i OpenCode Console.</string>
 

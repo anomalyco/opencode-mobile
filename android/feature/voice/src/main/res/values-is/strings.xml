@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Lykill á netþjóninum þínum</string>
-    <string name="voice_key_source_phone_footer">Símtöl nota þinn eigin OpenAI eða xAI lykil.</string>
+    <string name="voice_key_source_phone_footer">Símtöl nota þinn eigin OpenAI, xAI eða ElevenLabs lykil.</string>
     <string name="voice_key_source_server_footer">Símtöl nota %1$s-lykilinn á netþjóninum þínum.</string>
     <string name="voice_key_source_opencode_footer">Símtöl eru gjaldfærð á vinnusvæðið þitt í OpenCode Console.</string>
 

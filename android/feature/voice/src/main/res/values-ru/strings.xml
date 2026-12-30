@@ -113,7 +113,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Ключ на вашем сервере</string>
-    <string name="voice_key_source_phone_footer">Для звонков используется ваш ключ OpenAI или xAI.</string>
+    <string name="voice_key_source_phone_footer">Для звонков используется ваш ключ OpenAI, xAI или ElevenLabs.</string>
     <string name="voice_key_source_server_footer">Для звонков используется ключ %1$s с вашего сервера.</string>
     <string name="voice_key_source_opencode_footer">Звонки оплачиваются из вашего рабочего пространства OpenCode Console.</string>
 

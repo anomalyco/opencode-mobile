@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">ތިބާގެ ސަރވަރގައިވާ ކީ</string>
-    <string name="voice_key_source_phone_footer">ކޯލްތަކުގައި ބޭނުންކުރާނީ ތިބާގެ އަމިއްލަ OpenAI ނުވަތަ xAI ކީއެވެ.</string>
+    <string name="voice_key_source_phone_footer">ކޯލްތަކުގައި ބޭނުންކުރާނީ ތިބާގެ އަމިއްލަ OpenAI ނުވަތަ xAI ނުވަތަ ElevenLabs ކީއެވެ.</string>
     <string name="voice_key_source_server_footer">ކޯލްތަކުގައި ބޭނުންކުރާނީ ތިބާގެ ސަރވަރގެ %1$s ކީއެވެ.</string>
     <string name="voice_key_source_opencode_footer">ކޯލްތަކުގެ ބިލު ކުރެވޭނީ ތިބާގެ OpenCode Console ވޯކްސްޕޭސްއަށެވެ.</string>
 

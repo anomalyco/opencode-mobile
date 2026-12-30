@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">आपके सर्वर पर कुंजी</string>
-    <string name="voice_key_source_phone_footer">कॉल में आपकी अपनी OpenAI या xAI कुंजी का उपयोग होता है।</string>
+    <string name="voice_key_source_phone_footer">कॉल में आपकी अपनी OpenAI, xAI या ElevenLabs कुंजी का उपयोग होता है।</string>
     <string name="voice_key_source_server_footer">कॉल में आपके सर्वर की %1$s कुंजी का उपयोग होता है।</string>
     <string name="voice_key_source_opencode_footer">कॉल का शुल्क आपके OpenCode Console वर्कस्पेस से लिया जाता है।</string>
 

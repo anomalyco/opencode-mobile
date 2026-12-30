@@ -107,7 +107,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Khóa trên máy chủ của bạn</string>
-    <string name="voice_key_source_phone_footer">Cuộc gọi dùng khóa OpenAI hoặc xAI của bạn.</string>
+    <string name="voice_key_source_phone_footer">Cuộc gọi dùng khóa OpenAI, xAI hoặc ElevenLabs của bạn.</string>
     <string name="voice_key_source_server_footer">Cuộc gọi dùng khóa %1$s trên máy chủ của bạn.</string>
     <string name="voice_key_source_opencode_footer">Phí cuộc gọi được tính vào không gian làm việc OpenCode Console của bạn.</string>
 

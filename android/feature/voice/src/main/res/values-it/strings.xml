@@ -111,7 +111,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Chiave sul tuo server</string>
-    <string name="voice_key_source_phone_footer">Le chiamate usano la tua chiave OpenAI o xAI.</string>
+    <string name="voice_key_source_phone_footer">Le chiamate usano la tua chiave OpenAI, xAI o ElevenLabs.</string>
     <string name="voice_key_source_server_footer">Le chiamate usano la chiave %1$s del tuo server.</string>
     <string name="voice_key_source_opencode_footer">Le chiamate vengono addebitate al tuo spazio di lavoro OpenCode Console.</string>
 

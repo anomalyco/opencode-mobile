@@ -111,7 +111,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Atslēga tavā serverī</string>
-    <string name="voice_key_source_phone_footer">Zvaniem izmanto tavu OpenAI vai xAI atslēgu.</string>
+    <string name="voice_key_source_phone_footer">Zvaniem izmanto tavu OpenAI, xAI vai ElevenLabs atslēgu.</string>
     <string name="voice_key_source_server_footer">Zvaniem izmanto tava servera %1$s atslēgu.</string>
     <string name="voice_key_source_opencode_footer">Maksa par zvaniem tiek iekasēta no tavas OpenCode Console darbvietas.</string>
 

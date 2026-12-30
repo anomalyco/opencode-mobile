@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">ඔබේ සේවාදායකයේ යතුර</string>
-    <string name="voice_key_source_phone_footer">ඇමතුම් සඳහා ඔබේම OpenAI හෝ xAI යතුර භාවිත කරයි.</string>
+    <string name="voice_key_source_phone_footer">ඇමතුම් සඳහා ඔබේම OpenAI, xAI හෝ ElevenLabs යතුර භාවිත කරයි.</string>
     <string name="voice_key_source_server_footer">ඇමතුම් සඳහා ඔබේ සේවාදායකයේ %1$s යතුර භාවිත කරයි.</string>
     <string name="voice_key_source_opencode_footer">ඇමතුම් ගාස්තු ඔබේ OpenCode Console වැඩබිමට අය කෙරේ.</string>
 

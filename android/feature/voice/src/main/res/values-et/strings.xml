@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Klahv sinu serveris</string>
-    <string name="voice_key_source_phone_footer">Kõned kasutavad sinu OpenAI või xAI klahvi.</string>
+    <string name="voice_key_source_phone_footer">Kõned kasutavad sinu OpenAI, xAI või ElevenLabs klahvi.</string>
     <string name="voice_key_source_server_footer">Kõned kasutavad sinu serveri %1$s klahvi.</string>
     <string name="voice_key_source_opencode_footer">Kõnede eest tasutakse sinu OpenCode Console\'i tööruumi kaudu.</string>
 

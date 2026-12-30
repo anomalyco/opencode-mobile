@@ -111,7 +111,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Tecla al teu servidor</string>
-    <string name="voice_key_source_phone_footer">Les trucades fan servir la teva tecla d\'OpenAI o xAI.</string>
+    <string name="voice_key_source_phone_footer">Les trucades fan servir la teva tecla d\'OpenAI, xAI o ElevenLabs.</string>
     <string name="voice_key_source_server_footer">Les trucades fan servir la tecla de %1$s del teu servidor.</string>
     <string name="voice_key_source_opencode_footer">Les trucades es facturen al teu espai de treball d\'OpenCode Console.</string>
 

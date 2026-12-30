@@ -100,6 +100,7 @@ internal fun rememberVoiceSharedRevision(): Any {
         remember { shared(SharedKeys.raiseToTalk).flow }.collectAsState().value,
         remember { shared(SharedKeys.openAIAPIKey).flow }.collectAsState().value,
         remember { shared(SharedKeys.xaiAPIKey).flow }.collectAsState().value,
+        remember { shared(SharedKeys.elevenLabsAPIKey).flow }.collectAsState().value,
         remember { shared(SharedKeys.verifiedVoiceKeyFingerprint).flow }.collectAsState().value,
         remember { shared(VoiceSharedKeys.serverVoiceProvider).flow }.collectAsState().value,
         remember { shared(VoiceSharedKeys.serverVoiceSupportByServer).flow }.collectAsState().value,
@@ -218,11 +219,13 @@ fun VoiceSettingsView(store: SettingsStore) {
                         }
                     }
                 }
-                if (divider()) SettingsDivider()
-                SettingsChoiceRow(
-                    stringResource(R.string.settings_voice_call_voice),
-                    value = CallVoicePicker.rowValue(state.callVoice, state.voiceEngine),
-                ) { store.send(SettingsFeature.Action.PagePushed(SettingsPage.CallVoicePicker)) }
+                if (state.voiceEngine != VoiceEngine.elevenLabs) {
+                    if (divider()) SettingsDivider()
+                    SettingsChoiceRow(
+                        stringResource(R.string.settings_voice_call_voice),
+                        value = CallVoicePicker.rowValue(state.callVoice, state.voiceEngine),
+                    ) { store.send(SettingsFeature.Action.PagePushed(SettingsPage.CallVoicePicker)) }
+                }
                 if (state.showsDelegatorRow) {
                     SettingsDivider()
                     VoiceDelegatorSettingsRow(state) { store.send(SettingsFeature.Action.PagePushed(SettingsPage.VoiceDelegator)) }

@@ -21,7 +21,13 @@ enum class VoiceEngine(val rawValue: String) {
      * xAI's Grok Voice. It speaks the Realtime protocol, so it runs on the
      * Realtime coordinator and delegates straight into the session on screen.
      */
-    @SerialName("grok") grok("grok");
+    @SerialName("grok") grok("grok"),
+
+    /**
+     * ElevenLabs Agents. Full-duplex like GPT-Live: the agent talks, and
+     * `delegate` hands the work to the session on screen.
+     */
+    @SerialName("elevenlabs") elevenLabs("elevenlabs");
 
     val id: VoiceEngine get() = this
 
@@ -30,6 +36,7 @@ enum class VoiceEngine(val rawValue: String) {
             gptLive -> "GPT-Live"
             realtime -> "Realtime"
             grok -> "Grok Voice"
+            elevenLabs -> "ElevenLabs"
         }
 
     val modelID: String
@@ -37,12 +44,14 @@ enum class VoiceEngine(val rawValue: String) {
             gptLive -> LiveSessionConfig.defaultModel
             realtime -> RealtimeSessionConfig.defaultModel
             grok -> RealtimeSessionConfig.grokModel
+            elevenLabs -> ELEVENLABS_AGENT_MODEL
         }
 
     val provider: VoiceProvider
         get() = when (this) {
             gptLive, realtime -> VoiceProvider.openAI
             grok -> VoiceProvider.xAI
+            elevenLabs -> VoiceProvider.elevenLabs
         }
 
     /**
@@ -53,20 +62,25 @@ enum class VoiceEngine(val rawValue: String) {
             gptLive -> "GPT-Live ($modelID)"
             realtime -> "the Realtime model ($modelID)"
             grok -> "Grok Voice ($modelID) from xAI"
+            elevenLabs -> "ElevenLabs Agents"
         }
 
+    /** Grok and ElevenLabs always use this phone's key, never Server Voice. */
+    val usesPhoneKeyOnly: Boolean get() = this == grok || this == elevenLabs
+
     /** The saved key this engine's calls use. */
-    fun apiKey(openAI: String?, xAI: String?): String? = when (provider) {
+    fun apiKey(openAI: String?, xAI: String?, elevenLabs: String? = null): String? = when (provider) {
         VoiceProvider.openAI -> openAI
         VoiceProvider.xAI -> xAI
+        VoiceProvider.elevenLabs -> elevenLabs
     }
 
     /**
      * Whether this engine's saved key is non-empty and matches the stored
      * preflight fingerprint for this engine's model.
      */
-    fun hasVerifiedAPIKey(openAI: String?, xAI: String?, verifiedFingerprint: String?): Boolean {
-        val key = (apiKey(openAI, xAI) ?: "").trim()
+    fun hasVerifiedAPIKey(openAI: String?, xAI: String?, verifiedFingerprint: String?, elevenLabs: String? = null): Boolean {
+        val key = (apiKey(openAI, xAI, elevenLabs) ?: "").trim()
         if (key.isEmpty() || verifiedFingerprint == null) return false
         return verifiedFingerprint == VoiceKeyFingerprint.make(key = key, model = modelID)
     }
@@ -80,6 +94,7 @@ enum class VoiceEngine(val rawValue: String) {
     fun migratedToGPTLive(openAI: String?, verifiedFingerprint: String?): VoiceEngine = when (this) {
         gptLive, realtime -> gptLive
         grok -> if (gptLive.hasVerifiedAPIKey(openAI = openAI, xAI = null, verifiedFingerprint = verifiedFingerprint)) gptLive else grok
+        elevenLabs -> elevenLabs
     }
 
     /** Provider and model shown on the Settings › Voice Model row. */
@@ -95,13 +110,15 @@ enum class VoiceEngine(val rawValue: String) {
 @Serializable
 enum class VoiceProvider(val rawValue: String) {
     @SerialName("openAI") openAI("openAI"),
-    @SerialName("xAI") xAI("xAI");
+    @SerialName("xAI") xAI("xAI"),
+    @SerialName("elevenLabs") elevenLabs("elevenLabs");
 
     /** Kotlin enums reserve `name`, so it is `displayName` here. */
     val displayName: String
         get() = when (this) {
             openAI -> "OpenAI"
             xAI -> "xAI"
+            elevenLabs -> "ElevenLabs"
         }
 
     val id: VoiceProvider get() = this
@@ -110,7 +127,7 @@ enum class VoiceProvider(val rawValue: String) {
     val engines: List<VoiceEngine> get() = VoiceEngine.entries.filter { it.provider == this }
 
     companion object {
-        val allCases: List<VoiceProvider> get() = listOf(openAI, xAI)
+        val allCases: List<VoiceProvider> get() = listOf(openAI, xAI, elevenLabs)
     }
 }
 

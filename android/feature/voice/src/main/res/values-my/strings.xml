@@ -107,7 +107,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">သင့်ဆာဗာရှိ သော့</string>
-    <string name="voice_key_source_phone_footer">ခေါ်ဆိုမှုများတွင် သင့်ကိုယ်ပိုင် OpenAI သို့မဟုတ် xAI သော့ကို သုံးသည်။</string>
+    <string name="voice_key_source_phone_footer">ခေါ်ဆိုမှုများတွင် သင့်ကိုယ်ပိုင် OpenAI၊ xAI သို့မဟုတ် ElevenLabs သော့ကို သုံးသည်။</string>
     <string name="voice_key_source_server_footer">ခေါ်ဆိုမှုများတွင် သင့်ဆာဗာ၏ %1$s သော့ကို သုံးသည်။</string>
     <string name="voice_key_source_opencode_footer">ခေါ်ဆိုခများကို သင့် OpenCode Console အလုပ်နေရာသို့ ကောက်ခံသည်။</string>
 

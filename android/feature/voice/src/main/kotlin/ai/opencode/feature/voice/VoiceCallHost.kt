@@ -51,6 +51,10 @@ class VoiceCallHost {
                 val coordinator = VoiceCallCoordinator()
                 launch(coordinator) { coordinator.start(apiKey, initial, realtime, audio) }
             }
+            VoiceEngine.elevenLabs -> {
+                val coordinator = ElevenLabsCallCoordinator()
+                launch(coordinator) { coordinator.start(apiKey, initial, dependency(ElevenLabsLiveClient), audio) }
+            }
             null -> throw ServerVoiceError.InvalidResponse
         }
     }
@@ -71,6 +75,7 @@ class VoiceCallHost {
         when (val coordinator = current) {
             is LiveCallCoordinator -> coordinator.announce(text, sessionID, promptIDs)
             is GeminiCallCoordinator -> coordinator.announce(text)
+            is ElevenLabsCallCoordinator -> coordinator.announce(text)
             else -> Unit
         }
     }

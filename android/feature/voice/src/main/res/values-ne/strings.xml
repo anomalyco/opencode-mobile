@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">तपाईंको सर्भरमा भएको कुञ्जी</string>
-    <string name="voice_key_source_phone_footer">कलमा तपाईंको आफ्नै OpenAI वा xAI कुञ्जी प्रयोग हुन्छ।</string>
+    <string name="voice_key_source_phone_footer">कलमा तपाईंको आफ्नै OpenAI, xAI वा ElevenLabs कुञ्जी प्रयोग हुन्छ।</string>
     <string name="voice_key_source_server_footer">कलमा तपाईंको सर्भरको %1$s कुञ्जी प्रयोग हुन्छ।</string>
     <string name="voice_key_source_opencode_footer">कलको शुल्क तपाईंको OpenCode Console कार्यस्थानमा लाग्छ।</string>
 

@@ -345,6 +345,9 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
         /** The xAI key (Grok Voice). */
         val xaiAPIKey: String? get() = shared(SharedKeys.xaiAPIKey).value
 
+        /** The ElevenLabs key (ElevenLabs Live). */
+        val elevenLabsAPIKey: String? get() = shared(SharedKeys.elevenLabsAPIKey).value
+
         /** Settings' last accepted key and model: a call skips the preflight then. */
         val verifiedKeyFingerprint: String? get() = shared(SharedKeys.verifiedVoiceKeyFingerprint).value
 
@@ -372,7 +375,7 @@ class VoiceFeature : Reducer<VoiceFeature.State, VoiceFeature.Action> {
         fun callAPIKey(engine: VoiceEngine): String? {
             if (VoiceLabFlags.isEnabled || VoiceLabFlags.hasStandInServer) return "lab"
             VoiceLabFlags.labAPIKey?.let { return it }
-            return engine.apiKey(openAI = apiKey, xAI = xaiAPIKey)
+            return engine.apiKey(openAI = apiKey, xAI = xaiAPIKey, elevenLabs = elevenLabsAPIKey)
         }
 
         val resolvedEngine: VoiceEngine get() = VoiceLabFlags.overrideEngine ?: voiceEngine

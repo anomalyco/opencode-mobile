@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Serverinizdəki açar</string>
-    <string name="voice_key_source_phone_footer">Zənglərdə öz OpenAI və ya xAI açarınız istifadə olunur.</string>
+    <string name="voice_key_source_phone_footer">Zənglərdə öz OpenAI, xAI və ya ElevenLabs açarınız istifadə olunur.</string>
     <string name="voice_key_source_server_footer">Zənglərdə serverinizin %1$s açarı istifadə olunur.</string>
     <string name="voice_key_source_opencode_footer">Zənglərin haqqı OpenCode Console iş sahənizin hesabından tutulur.</string>
 

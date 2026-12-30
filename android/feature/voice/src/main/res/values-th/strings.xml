@@ -107,7 +107,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">คีย์บนเซิร์ฟเวอร์ของคุณ</string>
-    <string name="voice_key_source_phone_footer">การโทรใช้คีย์ OpenAI หรือ xAI ของคุณเอง</string>
+    <string name="voice_key_source_phone_footer">การโทรใช้คีย์ OpenAI, xAI หรือ ElevenLabs ของคุณเอง</string>
     <string name="voice_key_source_server_footer">การโทรใช้คีย์ %1$s บนเซิร์ฟเวอร์ของคุณ</string>
     <string name="voice_key_source_opencode_footer">ค่าโทรจะเรียกเก็บจากพื้นที่ทำงาน OpenCode Console ของคุณ</string>
 

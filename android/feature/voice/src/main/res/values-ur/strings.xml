@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">آپ کے سرور پر کلید</string>
-    <string name="voice_key_source_phone_footer">کالز میں آپ کی اپنی OpenAI یا xAI کلید استعمال ہوتی ہے۔</string>
+    <string name="voice_key_source_phone_footer">کالز میں آپ کی اپنی OpenAI، xAI یا ElevenLabs کلید استعمال ہوتی ہے۔</string>
     <string name="voice_key_source_server_footer">کالز میں آپ کے سرور کی %1$s کلید استعمال ہوتی ہے۔</string>
     <string name="voice_key_source_opencode_footer">کالز کا بل آپ کی OpenCode Console ورک اسپیس میں شامل ہوتا ہے۔</string>
 

@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Avain palvelimellasi</string>
-    <string name="voice_key_source_phone_footer">Puheluissa käytetään omaa OpenAI- tai xAI-avaintasi.</string>
+    <string name="voice_key_source_phone_footer">Puheluissa käytetään omaa OpenAI-, xAI- tai ElevenLabs-avaintasi.</string>
     <string name="voice_key_source_server_footer">Puheluissa käytetään palvelimesi %1$s-avainta.</string>
     <string name="voice_key_source_opencode_footer">Puhelut laskutetaan OpenCode Console -työtililtäsi.</string>
 

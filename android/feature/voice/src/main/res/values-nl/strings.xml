@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Sleutel op je server</string>
-    <string name="voice_key_source_phone_footer">Oproepen gebruiken je eigen OpenAI- of xAI-sleutel.</string>
+    <string name="voice_key_source_phone_footer">Oproepen gebruiken je eigen OpenAI-, xAI- of ElevenLabs-sleutel.</string>
     <string name="voice_key_source_server_footer">Oproepen gebruiken de %1$s-sleutel op je server.</string>
     <string name="voice_key_source_opencode_footer">Oproepen worden gefactureerd aan je OpenCode Console-werkruimte.</string>
 

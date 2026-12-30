@@ -347,6 +347,7 @@ val State.voiceRoute: VoiceRoute
             support = broker.support(serverVoiceSupportByServer.value),
             hasOpenAIKey = hasOpenAIKey,
             hasXAIKey = !xaiAPIKey.value.isNullOrBlank(),
+            hasElevenLabsKey = !elevenLabsAPIKey.value.isNullOrBlank(),
         )
     }
 

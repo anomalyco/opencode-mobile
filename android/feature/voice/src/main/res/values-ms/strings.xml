@@ -107,7 +107,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Kunci pada pelayan anda</string>
-    <string name="voice_key_source_phone_footer">Panggilan menggunakan kunci OpenAI atau xAI anda sendiri.</string>
+    <string name="voice_key_source_phone_footer">Panggilan menggunakan kunci OpenAI, xAI atau ElevenLabs anda sendiri.</string>
     <string name="voice_key_source_server_footer">Panggilan menggunakan kunci %1$s pada pelayan anda.</string>
     <string name="voice_key_source_opencode_footer">Caj panggilan dibilkan kepada ruang kerja OpenCode Console anda.</string>
 

@@ -107,7 +107,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">伺服器上的金鑰</string>
-    <string name="voice_key_source_phone_footer">通話使用你自己的 OpenAI 或 xAI 金鑰。</string>
+    <string name="voice_key_source_phone_footer">通話使用你自己的 OpenAI、xAI 或 ElevenLabs 金鑰。</string>
     <string name="voice_key_source_server_footer">通話使用你伺服器上的 %1$s 金鑰。</string>
     <string name="voice_key_source_opencode_footer">通話費用計入你的 OpenCode Console 工作區。</string>
 

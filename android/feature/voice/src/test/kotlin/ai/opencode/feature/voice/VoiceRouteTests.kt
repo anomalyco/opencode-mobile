@@ -26,8 +26,8 @@ class VoiceRouteTests {
     private val session = OpenCodeSession(id = "route", serverTitle = "Routing", projectID = "p", directory = "/project", updatedAt = Instant.EPOCH)
 
     /**
-     * 192 combinations. Expected precedence is tabulated independently of the resolver:
-     * Grok always phone; active Gemini always server; a broker whose support is
+     * 512 combinations. Expected precedence is tabulated independently of the resolver:
+     * Grok and ElevenLabs always phone; active Gemini always server; a broker whose support is
      * supported/undetermined owns remaining OpenAI; confirmed 404 falls back.
      */
     @Test fun completePrecedenceTable() {
@@ -38,31 +38,35 @@ class VoiceRouteTests {
                     for (support in listOf(ServerVoiceSupport.unknown, ServerVoiceSupport.checking, ServerVoiceSupport.supported, ServerVoiceSupport.unsupported)) {
                         for (openAI in listOf(false, true)) {
                             for (xai in listOf(false, true)) {
-                                val expected: VoiceRoute = when {
-                                    engine == VoiceEngine.grok ->
-                                        if (xai) VoiceRoute.PhoneKey(VoiceEngine.grok) else VoiceRoute.Unavailable(VoiceRoute.Reason.MissingPhoneKey(VoiceEngine.grok))
-                                    enabled && provider == ServerVoiceProvider.geminiLive && support == ServerVoiceSupport.unsupported ->
-                                        VoiceRoute.Unavailable(VoiceRoute.Reason.ServerUnsupported)
-                                    enabled && provider == ServerVoiceProvider.geminiLive -> VoiceRoute.serverGeminiLive
-                                    enabled && support in listOf(ServerVoiceSupport.unknown, ServerVoiceSupport.checking, ServerVoiceSupport.supported) ->
-                                        VoiceRoute.serverOpenAI(if (engine == VoiceEngine.gptLive) VoiceRoute.OpenAI.gptLive else VoiceRoute.OpenAI.realtime)
-                                    else -> if (openAI) VoiceRoute.PhoneKey(engine) else VoiceRoute.Unavailable(VoiceRoute.Reason.MissingPhoneKey(engine))
+                                for (elevenLabs in listOf(false, true)) {
+                                    val expected: VoiceRoute = when {
+                                        engine.usesPhoneKeyOnly -> {
+                                            val hasKey = if (engine == VoiceEngine.elevenLabs) elevenLabs else xai
+                                            if (hasKey) VoiceRoute.PhoneKey(engine) else VoiceRoute.Unavailable(VoiceRoute.Reason.MissingPhoneKey(engine))
+                                        }
+                                        enabled && provider == ServerVoiceProvider.geminiLive && support == ServerVoiceSupport.unsupported ->
+                                            VoiceRoute.Unavailable(VoiceRoute.Reason.ServerUnsupported)
+                                        enabled && provider == ServerVoiceProvider.geminiLive -> VoiceRoute.serverGeminiLive
+                                        enabled && support in listOf(ServerVoiceSupport.unknown, ServerVoiceSupport.checking, ServerVoiceSupport.supported) ->
+                                            VoiceRoute.serverOpenAI(if (engine == VoiceEngine.gptLive) VoiceRoute.OpenAI.gptLive else VoiceRoute.OpenAI.realtime)
+                                        else -> if (openAI) VoiceRoute.PhoneKey(engine) else VoiceRoute.Unavailable(VoiceRoute.Reason.MissingPhoneKey(engine))
+                                    }
+                                    val route = VoiceRoute.resolve(
+                                        selectedEngine = engine,
+                                        serverVoiceEnabled = enabled, serverVoiceProvider = provider, serverVoiceSupport = support,
+                                        hasOpenAIKey = openAI, hasXAIKey = xai, hasElevenLabsKey = elevenLabs,
+                                    )
+                                    assertEquals(expected, route)
+                                    assertEquals(expected == VoiceRoute.PhoneKey(VoiceEngine.gptLive), route.warmsPhoneConnection)
+                                    count += 1
                                 }
-                                val route = VoiceRoute.resolve(
-                                    selectedEngine = engine,
-                                    serverVoiceEnabled = enabled, serverVoiceProvider = provider, serverVoiceSupport = support,
-                                    hasOpenAIKey = openAI, hasXAIKey = xai,
-                                )
-                                assertEquals(expected, route)
-                                assertEquals(expected == VoiceRoute.PhoneKey(VoiceEngine.gptLive), route.warmsPhoneConnection)
-                                count += 1
                             }
                         }
                     }
                 }
             }
         }
-        assertEquals(192, count)
+        assertEquals(512, count)
     }
 
     /** Each test's in-memory shared store starts from these values. */

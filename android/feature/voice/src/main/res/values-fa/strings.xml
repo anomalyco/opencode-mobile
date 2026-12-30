@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">کلید روی سرور شما</string>
-    <string name="voice_key_source_phone_footer">تماس‌ها از کلید OpenAI یا xAI خودتان استفاده می‌کنند.</string>
+    <string name="voice_key_source_phone_footer">تماس‌ها از کلید OpenAI، xAI یا ElevenLabs خودتان استفاده می‌کنند.</string>
     <string name="voice_key_source_server_footer">تماس‌ها از کلید %1$s سرور شما استفاده می‌کنند.</string>
     <string name="voice_key_source_opencode_footer">هزینه تماس‌ها از فضای کاری OpenCode Console شما محاسبه می‌شود.</string>
 

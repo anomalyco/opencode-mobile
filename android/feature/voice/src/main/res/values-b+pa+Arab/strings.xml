@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">تہاڈے سرور تے کلید</string>
-    <string name="voice_key_source_phone_footer">کالاں تہاڈی اپنی OpenAI یا xAI کلید ورتدیاں نیں۔</string>
+    <string name="voice_key_source_phone_footer">کالاں تہاڈی اپنی OpenAI، xAI یا ElevenLabs کلید ورتدیاں نیں۔</string>
     <string name="voice_key_source_server_footer">کالاں تہاڈے سرور دی %1$s کلید ورتدیاں نیں۔</string>
     <string name="voice_key_source_opencode_footer">کالاں دا بل تہاڈی OpenCode Console ورک سپیس نوں پیندا اے۔</string>
 

@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Serveringizdagi kalit</string>
-    <string name="voice_key_source_phone_footer">Qo‘ng‘iroqlarda shaxsiy OpenAI yoki xAI kalitingiz ishlatiladi.</string>
+    <string name="voice_key_source_phone_footer">Qo‘ng‘iroqlarda shaxsiy OpenAI, xAI yoki ElevenLabs kalitingiz ishlatiladi.</string>
     <string name="voice_key_source_server_footer">Qo‘ng‘iroqlarda serveringizdagi %1$s kaliti ishlatiladi.</string>
     <string name="voice_key_source_opencode_footer">Qo‘ng‘iroq haqi OpenCode Console ish maydoningiz hisobidan olinadi.</string>
 

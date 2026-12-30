@@ -24,6 +24,8 @@ class RealtimePreflightClient(
         private val network = RealtimePreflightClient(verify = { apiKey, model ->
             if (model == VoiceEngine.grok.modelID) {
                 verifyXAI(apiKey)
+            } else if (model == VoiceEngine.elevenLabs.modelID) {
+                verifyElevenLabs(apiKey)
             } else {
                 val url = try {
                     "https://api.openai.com/v1/models".toHttpUrl().newBuilder().addPathSegment(model).build()
@@ -44,6 +46,23 @@ class RealtimePreflightClient(
         private suspend fun verifyXAI(apiKey: String) {
             val response = fetchPreflight(Request.Builder().url("https://api.x.ai/v1/api-key"), apiKey, provider = "xAI")
             RealtimePreflightError.checkXAI(response.statusCode, response.body)
+        }
+
+        private suspend fun verifyElevenLabs(apiKey: String) {
+            val request = Request.Builder().url("https://api.elevenlabs.io/v1/user").header("xi-api-key", apiKey.trim()).get().build()
+            val response = try {
+                dependency(OpenCodeTransport).request.withVoiceTimeout(15).voiceSend(request)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                throw RealtimePreflightError.transport(error)
+            }
+            if (response.statusCode == 401 || response.statusCode == 403) {
+                throw RealtimePreflightError.Service("ElevenLabs rejected the API key.")
+            }
+            if (response.statusCode !in 200..<300) {
+                throw RealtimePreflightError.Service(elevenLabsStatusMessage(response.statusCode))
+            }
         }
 
         private suspend fun fetchPreflight(builder: Request.Builder, apiKey: String, provider: String): VoiceHttpResponse {

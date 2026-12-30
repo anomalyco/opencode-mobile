@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Tasti në serverin tënd</string>
-    <string name="voice_key_source_phone_footer">Thirrjet përdorin tastin tënd të OpenAI ose xAI.</string>
+    <string name="voice_key_source_phone_footer">Thirrjet përdorin tastin tënd të OpenAI, xAI ose ElevenLabs.</string>
     <string name="voice_key_source_server_footer">Thirrjet përdorin tastin e %1$s në serverin tënd.</string>
     <string name="voice_key_source_opencode_footer">Thirrjet faturohen në hapësirën tënde të punës në OpenCode Console.</string>
 

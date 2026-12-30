@@ -113,7 +113,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Raktas jūsų serveryje</string>
-    <string name="voice_key_source_phone_footer">Skambučiams naudojamas jūsų OpenAI arba xAI raktas.</string>
+    <string name="voice_key_source_phone_footer">Skambučiams naudojamas jūsų OpenAI, xAI arba ElevenLabs raktas.</string>
     <string name="voice_key_source_server_footer">Skambučiams naudojamas jūsų serverio %1$s raktas.</string>
     <string name="voice_key_source_opencode_footer">Skambučių mokesčiai priskiriami jūsų OpenCode Console darbo sričiai.</string>
 

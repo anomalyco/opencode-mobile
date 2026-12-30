@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Բանալի՝ ձեր սերվերում</string>
-    <string name="voice_key_source_phone_footer">Զանգերն օգտագործում են ձեր OpenAI կամ xAI բանալին։</string>
+    <string name="voice_key_source_phone_footer">Զանգերն օգտագործում են ձեր OpenAI, xAI կամ ElevenLabs բանալին։</string>
     <string name="voice_key_source_server_footer">Զանգերն օգտագործում են ձեր սերվերի %1$s բանալին։</string>
     <string name="voice_key_source_opencode_footer">Զանգերի վճարը գանձվում է ձեր OpenCode Console աշխատանքային տարածքից։</string>
 

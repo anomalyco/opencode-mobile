@@ -72,6 +72,7 @@ class VoiceSettingsFeature : Reducer<VoiceSettingsFeature.State, VoiceSettingsFe
         val raiseToTalk: Boolean get() = shared(SharedKeys.raiseToTalk).value
         val openAIAPIKey: String? get() = shared(SharedKeys.openAIAPIKey).value
         val xaiAPIKey: String? get() = shared(SharedKeys.xaiAPIKey).value
+        val elevenLabsAPIKey: String? get() = shared(SharedKeys.elevenLabsAPIKey).value
         val verifiedKeyFingerprint: String? get() = shared(SharedKeys.verifiedVoiceKeyFingerprint).value
 
         val activeProvider: VoiceProvider get() = voiceEngine.provider
@@ -82,7 +83,7 @@ class VoiceSettingsFeature : Reducer<VoiceSettingsFeature.State, VoiceSettingsFe
          * The Voice Provider row stands in for the key row. Grok always uses this phone's xAI key,
          * so it keeps its key row.
          */
-        val showsProviderRow: Boolean get() = voiceEngine != VoiceEngine.grok
+        val showsProviderRow: Boolean get() = !voiceEngine.usesPhoneKeyOnly
 
         val serverVoiceSupport: ServerVoiceSupport get() = broker.support(serverVoiceSupportByServer)
 
@@ -92,14 +93,15 @@ class VoiceSettingsFeature : Reducer<VoiceSettingsFeature.State, VoiceSettingsFe
                 support = serverVoiceSupport,
                 hasOpenAIKey = hasOpenAIKey,
                 hasXAIKey = !xaiAPIKey.orEmpty().trim().isEmpty(),
+                hasElevenLabsKey = !elevenLabsAPIKey.orEmpty().trim().isEmpty(),
             )
 
         val keyRowTitle: String get() = keySource.rowTitle
 
-        val activeAPIKey: String get() = voiceEngine.apiKey(openAIAPIKey, xaiAPIKey).orEmpty().trim()
+        val activeAPIKey: String get() = voiceEngine.apiKey(openAIAPIKey, xaiAPIKey, elevenLabsAPIKey).orEmpty().trim()
 
         val isActiveKeyVerified: Boolean
-            get() = voiceEngine.hasVerifiedAPIKey(openAIAPIKey, xaiAPIKey, verifiedKeyFingerprint)
+            get() = voiceEngine.hasVerifiedAPIKey(openAIAPIKey, xaiAPIKey, verifiedKeyFingerprint, elevenLabsAPIKey)
 
         val keyStatus: VoiceKeyStatus
             get() {
@@ -293,6 +295,7 @@ class VoiceSettingsFeature : Reducer<VoiceSettingsFeature.State, VoiceSettingsFe
         when (state.activeProvider) {
             VoiceProvider.openAI -> if (state.openAIAPIKey != saved) shared(SharedKeys.openAIAPIKey).set(saved)
             VoiceProvider.xAI -> if (state.xaiAPIKey != saved) shared(SharedKeys.xaiAPIKey).set(saved)
+            VoiceProvider.elevenLabs -> if (state.elevenLabsAPIKey != saved) shared(SharedKeys.elevenLabsAPIKey).set(saved)
         }
         val next = state.copy(isCheckingKey = false, keyVerificationError = null, previewError = null)
         if (saved == null) {

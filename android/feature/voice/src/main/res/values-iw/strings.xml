@@ -111,7 +111,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">מפתח בשרת שלך</string>
-    <string name="voice_key_source_phone_footer">השיחות משתמשות במפתח OpenAI או xAI משלך.</string>
+    <string name="voice_key_source_phone_footer">השיחות משתמשות במפתח OpenAI, xAI או ElevenLabs משלך.</string>
     <string name="voice_key_source_server_footer">השיחות משתמשות במפתח %1$s של השרת שלך.</string>
     <string name="voice_key_source_opencode_footer">השיחות מחויבות לסביבת העבודה שלך ב-OpenCode Console.</string>
 

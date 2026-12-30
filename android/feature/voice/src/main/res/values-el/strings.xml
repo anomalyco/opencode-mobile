@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">Κλειδί στον διακομιστή σας</string>
-    <string name="voice_key_source_phone_footer">Οι κλήσεις χρησιμοποιούν το δικό σας κλειδί OpenAI ή xAI.</string>
+    <string name="voice_key_source_phone_footer">Οι κλήσεις χρησιμοποιούν το δικό σας κλειδί OpenAI, xAI ή ElevenLabs.</string>
     <string name="voice_key_source_server_footer">Οι κλήσεις χρησιμοποιούν το κλειδί %1$s του διακομιστή σας.</string>
     <string name="voice_key_source_opencode_footer">Οι κλήσεις χρεώνονται στον χώρο εργασίας σας στο OpenCode Console.</string>
 

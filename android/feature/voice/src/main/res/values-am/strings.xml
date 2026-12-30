@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">በእርስዎ አገልጋይ ላይ ያለ ቁልፍ</string>
-    <string name="voice_key_source_phone_footer">ጥሪዎች የራስዎን OpenAI ወይም xAI ቁልፍ ይጠቀማሉ።</string>
+    <string name="voice_key_source_phone_footer">ጥሪዎች የራስዎን OpenAI፣ xAI ወይም ElevenLabs ቁልፍ ይጠቀማሉ።</string>
     <string name="voice_key_source_server_footer">ጥሪዎች በአገልጋይዎ ላይ ያለውን የ%1$s ቁልፍ ይጠቀማሉ።</string>
     <string name="voice_key_source_opencode_footer">የጥሪ ክፍያዎች በእርስዎ OpenCode Console የሥራ ቦታ ሂሳብ ላይ ይጨመራሉ።</string>
 

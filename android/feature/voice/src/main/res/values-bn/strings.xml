@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">আপনার সার্ভারে থাকা কী</string>
-    <string name="voice_key_source_phone_footer">কলে আপনার নিজের OpenAI বা xAI কী ব্যবহার করা হয়।</string>
+    <string name="voice_key_source_phone_footer">কলে আপনার নিজের OpenAI, xAI বা ElevenLabs কী ব্যবহার করা হয়।</string>
     <string name="voice_key_source_server_footer">কলে আপনার সার্ভারের %1$s কী ব্যবহার করা হয়।</string>
     <string name="voice_key_source_opencode_footer">কলের খরচ আপনার OpenCode Console ওয়ার্কস্পেসে যোগ হয়।</string>
 

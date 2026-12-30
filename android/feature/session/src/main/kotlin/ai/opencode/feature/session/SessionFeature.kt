@@ -315,6 +315,7 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
         val voiceModeEnabled: Shared<Boolean> = shared(SharedKeys.voiceModeEnabled),
         val openAIAPIKey: Shared<String?> = shared(SharedKeys.openAIAPIKey),
         val xaiAPIKey: Shared<String?> = shared(SharedKeys.xaiAPIKey),
+        val elevenLabsAPIKey: Shared<String?> = shared(SharedKeys.elevenLabsAPIKey),
         val voiceEngine: Shared<VoiceEngine> = shared(VoiceSharedKeys.voiceEngine),
         val serverVoiceProvider: Shared<ServerVoiceProvider> = shared(VoiceSharedKeys.serverVoiceProvider),
         val voiceServer: Shared<VoiceServerChoice> = shared(VoiceSharedKeys.voiceServerChoice),

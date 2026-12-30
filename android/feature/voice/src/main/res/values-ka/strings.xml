@@ -109,7 +109,7 @@
 
     <!-- Voice key source -->
     <string name="voice_key_source_server_row_title">გასაღები თქვენს სერვერზე</string>
-    <string name="voice_key_source_phone_footer">ზარებისთვის თქვენი OpenAI ან xAI გასაღები გამოიყენება.</string>
+    <string name="voice_key_source_phone_footer">ზარებისთვის თქვენი OpenAI, xAI ან ElevenLabs გასაღები გამოიყენება.</string>
     <string name="voice_key_source_server_footer">ზარებისთვის თქვენს სერვერზე არსებული %1$s-ის გასაღები გამოიყენება.</string>
     <string name="voice_key_source_opencode_footer">ზარების საფასური თქვენს OpenCode Console სამუშაო სივრცეს ერიცხება.</string>
 
