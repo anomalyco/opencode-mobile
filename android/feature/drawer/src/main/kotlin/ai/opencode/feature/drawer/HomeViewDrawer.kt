@@ -16,6 +16,7 @@ import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.ui.OpenCodeRadius
+import ai.opencode.feature.drawer.list.DrawerListOptionsSheet
 import ai.opencode.feature.drawer.list.DrawerOtherServer
 import ai.opencode.feature.drawer.list.DrawerSessionListOptions
 import ai.opencode.server.ServerSharedKeys
@@ -109,6 +110,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -240,8 +242,6 @@ fun HomeDrawer(
     }
     val sessionListStored by remember { shared(ExperimentalFeature.sessionList.key).flow }.collectAsState()
     val sessionListOn = ExperimentalFeature.sessionList.isActive(sessionListStored)
-    val listsOneProject by store.observe { it.drawerProject != null }
-    BackHandler(enabled = sessionListOn && listsOneProject && isDrawerVisible) { store.send(HomeFeature.Action.DrawerProjectChanged(null)) }
     BackHandler(enabled = isDrawerVisible && viewState.search.isSearching) { viewState.endSearch() }
     // The Archived page: back (system back, or once the selection has ended) returns to the list,
     // and a predictive back drag moves the page with the finger.
@@ -282,11 +282,23 @@ fun HomeDrawer(
         }
     }
 
-    val showsOpen by remember { shared(SharedKeys.sessionListShowsOpen).flow }.collectAsState()
     val grouping by remember { shared(SharedKeys.sessionListGrouping).flow }.collectAsState()
+    val showsTime by remember { shared(SharedKeys.sessionListShowsTime).flow }.collectAsState()
+    val showsProject by remember { shared(SharedKeys.sessionListShowsProject).flow }.collectAsState()
+    val showsServer by remember { shared(SharedKeys.sessionListShowsServer).flow }.collectAsState()
+    val showsCount by remember { shared(SharedKeys.sessionListShowsCount).flow }.collectAsState()
+    val collapsedSections by remember { shared(SharedKeys.sessionListCollapsedSections).flow }.collectAsState()
+    var expandedProjects by remember { mutableStateOf(emptySet<String>()) }
+    var showsListOptions by remember { mutableStateOf(false) }
+    LaunchedEffect(isDrawerVisible, sessionListOn) {
+        if (!isDrawerVisible || !sessionListOn) showsListOptions = false
+    }
     val savedServers by remember { shared(ServerSharedKeys.savedServers).flow }.collectAsState()
     val hiddenServerIDs by remember { shared(SharedKeys.sessionListHiddenServerIDs).flow }.collectAsState()
     val cachedSnapshots by remember { shared(ServerSharedKeys.cachedHomeSnapshots).flow }.collectAsState()
+    val canShowServer = remember(savedServers, hiddenServerIDs, serverID) {
+        savedServers.any { it.persistenceID != serverID && it.persistenceID !in hiddenServerIDs }
+    }
     val otherServers = remember(savedServers, hiddenServerIDs, cachedSnapshots, serverID) {
         val listed = mutableListOf<DrawerOtherServer>()
         for (server in savedServers) {
@@ -298,7 +310,21 @@ fun HomeDrawer(
         listed
     }
     val inputs = DrawerListInputs(
-        sessionList = if (sessionListOn) DrawerSessionListOptions(showsOpen, grouping, otherServers) else null,
+        sessionList = if (sessionListOn) {
+            DrawerSessionListOptions(
+                grouping = grouping,
+                showsTime = showsTime,
+                showsProject = showsProject,
+                showsServer = showsServer,
+                showsCount = showsCount,
+                collapsedSections = collapsedSections,
+                expandedProjects = expandedProjects,
+                otherServers = otherServers,
+                canShowServer = canShowServer,
+            )
+        } else {
+            null
+        },
         selectedSessionID = selectedSessionID,
         reducedMotion = reducedMotion,
         increasedContrast = highContrast,
@@ -316,6 +342,9 @@ fun HomeDrawer(
             openArchived = openArchived,
             newSessionInProject = viewState::startNewSessionInProject,
             selectOnServer = viewState::selectSessionOnServer,
+            openOptions = { showsListOptions = true },
+            toggleSection = { store.send(HomeFeature.Action.SessionListSectionToggled(it)) },
+            expandProject = { groupID -> expandedProjects = expandedProjects + groupID },
         )
     }
 
@@ -358,6 +387,7 @@ fun HomeDrawer(
             catchUpFocusRequests = viewState.catchUpFocusRequests,
             actions = actions,
             contentPadding = listPadding,
+            optionsOpen = showsListOptions,
             modifier = Modifier.fillMaxSize().then(beneathArchived),
         )
         // The list as the drawer's pan sees it: between the title band and the controls, which take
@@ -501,6 +531,22 @@ fun HomeDrawer(
         HomeRenamePrompt(store)
     }
     DeleteSelectionConfirmation(store, selection)
+    if (sessionListOn && showsListOptions) {
+        DrawerListOptionsSheet(
+            grouping = grouping,
+            showsTime = showsTime,
+            showsProject = showsProject,
+            showsServer = showsServer,
+            showsCount = showsCount,
+            canShowServer = canShowServer,
+            onGroupingChange = { store.send(HomeFeature.Action.SessionListGroupingChanged(it)) },
+            onShowsTimeChange = { store.send(HomeFeature.Action.SessionListShowsTimeChanged(it)) },
+            onShowsProjectChange = { store.send(HomeFeature.Action.SessionListShowsProjectChanged(it)) },
+            onShowsServerChange = { store.send(HomeFeature.Action.SessionListShowsServerChanged(it)) },
+            onShowsCountChange = { store.send(HomeFeature.Action.SessionListShowsCountChanged(it)) },
+            onDismiss = { showsListOptions = false },
+        )
+    }
 }
 
 /**

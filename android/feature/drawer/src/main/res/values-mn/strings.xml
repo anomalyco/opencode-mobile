@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Бэхэлсэн</string>
     <string name="drawer_section_recents">Сүүлийн</string>
-    <string name="drawer_section_open">Нээлттэй</string>
-    <string name="drawer_section_today">Өнөөдөр</string>
-    <string name="drawer_section_older">Хуучин</string>
-    <string name="drawer_show_all">Бүгдийг харуулах</string>
-    <string name="drawer_all_projects">Бүх төсөл</string>
+    <string name="drawer_section_recent">Сүүлийн</string>
+    <string name="drawer_section_unread">Уншаагүй</string>
+    <string name="drawer_section_running">Ажиллаж байна</string>
+    <string name="drawer_section_projects">Төслүүд</string>
+    <string name="drawer_section_collapsed_state">Хураасан</string>
+    <string name="drawer_section_expanded_state">Дэлгэсэн</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Нэмж %1$d харуулах</item>
+        <item quantity="other">Нэмж %1$d харуулах</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s дотор шинэ сесс</string>
+    <string name="drawer_list_options">Жагсаалтын сонголтууд</string>
+    <string name="drawer_list_options_group_by">Бүлэглэх</string>
+    <string name="drawer_list_options_show">Харуулах</string>
+    <string name="drawer_list_options_time">Цаг</string>
+    <string name="drawer_list_options_project_subtitle">Төслөөр бүлэглэхэд нуугдана</string>
+    <string name="drawer_list_options_server">Сервер</string>
+    <string name="drawer_list_options_count">Сессийн тоо</string>
+    <string name="drawer_list_options_count_subtitle">Хураасан хэсгүүд дээр</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d сесс</item>
         <item quantity="other">%1$d сесс</item>

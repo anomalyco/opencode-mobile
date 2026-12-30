@@ -144,6 +144,23 @@ class ExperimentalFeatureTests {
     }
 
     @Test
+    fun sessionListDefaultsMatchDesktopAndLegacyDateFallsBack() {
+        val bytes = InMemorySharedBytes()
+        val store = SharedStore(bytes)
+        assertEquals(ai.opencode.core.sharing.SessionListGrouping.None, store.reference(SharedKeys.sessionListGrouping).value)
+        assertFalse(store.reference(SharedKeys.sessionListShowsTime).value)
+        assertFalse(store.reference(SharedKeys.sessionListShowsProject).value)
+        assertFalse(store.reference(SharedKeys.sessionListShowsServer).value)
+        assertTrue(store.reference(SharedKeys.sessionListShowsCount).value)
+        assertTrue(store.reference(SharedKeys.sessionListCollapsedSections).value.isEmpty())
+
+        val legacyBytes = InMemorySharedBytes()
+        legacyBytes.write(SharedStorageKind.AppStorage, SharedKeys.sessionListGrouping.id, "\"date\"".encodeToByteArray())
+        val legacyStore = SharedStore(legacyBytes)
+        assertEquals(ai.opencode.core.sharing.SessionListGrouping.None, legacyStore.reference(SharedKeys.sessionListGrouping).value)
+    }
+
+    @Test
     fun voiceDemoModeRequiresDeveloperMode() {
         withFreshStorage {
             val developerMode = shared(SharedKeys.developerMode)

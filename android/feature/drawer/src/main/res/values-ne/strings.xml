@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">पिन गरिएका</string>
     <string name="drawer_section_recents">भर्खरका</string>
-    <string name="drawer_section_open">खुला</string>
-    <string name="drawer_section_today">आज</string>
-    <string name="drawer_section_older">पुरानो</string>
-    <string name="drawer_show_all">सबै देखाउनुहोस्</string>
-    <string name="drawer_all_projects">सबै परियोजनाहरू</string>
+    <string name="drawer_section_recent">भर्खरका</string>
+    <string name="drawer_section_unread">नपढिएका</string>
+    <string name="drawer_section_running">चलिरहेको</string>
+    <string name="drawer_section_projects">परियोजनाहरू</string>
+    <string name="drawer_section_collapsed_state">संक्षिप्त</string>
+    <string name="drawer_section_expanded_state">विस्तारित</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">थप %1$d देखाउनुहोस्</item>
+        <item quantity="other">थप %1$d देखाउनुहोस्</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s मा नयाँ सत्र</string>
+    <string name="drawer_list_options">सूचीका विकल्पहरू</string>
+    <string name="drawer_list_options_group_by">समूहबद्ध गर्ने आधार</string>
+    <string name="drawer_list_options_show">देखाउनुहोस्</string>
+    <string name="drawer_list_options_time">समय</string>
+    <string name="drawer_list_options_project_subtitle">परियोजनाअनुसार समूहबद्ध गर्दा लुकाइन्छ</string>
+    <string name="drawer_list_options_server">सर्भर</string>
+    <string name="drawer_list_options_count">सत्र सङ्ख्या</string>
+    <string name="drawer_list_options_count_subtitle">संक्षिप्त खण्डहरूमा</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d सत्र</item>
         <item quantity="other">%1$d सत्र</item>

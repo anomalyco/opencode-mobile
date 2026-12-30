@@ -53,12 +53,27 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Prisegti</string>
     <string name="drawer_section_recents">Naujausi</string>
-    <string name="drawer_section_open">Atviri</string>
-    <string name="drawer_section_today">Šiandien</string>
-    <string name="drawer_section_older">Senesni</string>
-    <string name="drawer_show_all">Rodyti viską</string>
-    <string name="drawer_all_projects">Visi projektai</string>
+    <string name="drawer_section_recent">Naujausi</string>
+    <string name="drawer_section_unread">Neperskaityti</string>
+    <string name="drawer_section_running">Vykdomi</string>
+    <string name="drawer_section_projects">Projektai</string>
+    <string name="drawer_section_collapsed_state">Sutraukta</string>
+    <string name="drawer_section_expanded_state">Išskleista</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Rodyti dar %1$d</item>
+        <item quantity="few">Rodyti dar %1$d</item>
+        <item quantity="many">Rodyti dar %1$d</item>
+        <item quantity="other">Rodyti dar %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Naujas seansas projekte %1$s</string>
+    <string name="drawer_list_options">Sąrašo parinktys</string>
+    <string name="drawer_list_options_group_by">Grupuoti pagal</string>
+    <string name="drawer_list_options_show">Rodyti</string>
+    <string name="drawer_list_options_time">Laikas</string>
+    <string name="drawer_list_options_project_subtitle">Paslėpta, kai grupuojama pagal projektą</string>
+    <string name="drawer_list_options_server">Serveris</string>
+    <string name="drawer_list_options_count">Seansų skaičius</string>
+    <string name="drawer_list_options_count_subtitle">Sutrauktose skiltyse</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d seansas</item>
         <item quantity="few">%1$d seansai</item>

@@ -5,6 +5,7 @@ import ai.opencode.core.dependencies.DateClient
 import ai.opencode.core.dependencies.DependencyKey
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.sharing.NewSessionStart
+import ai.opencode.core.sharing.SessionListGrouping
 import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.OpenAtLaunch
 import ai.opencode.feature.transcript.SessionSeenWatermarks
@@ -135,12 +136,6 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
         val runChangesDuringRefresh: Map<String, Boolean> = emptyMap(),
         /** Mirror of `SharedKeys.pinnedSessionKeys`. */
         val pinnedSessionKeys: List<String> = emptyList(),
-        /** Mirror of `SharedKeys.openSessionKeys`. */
-        val openSessionKeys: List<String> = emptyList(),
-        /** Session List Options: the one project the drawer lists, after its Show All. */
-        val drawerProject: OpenCodeProject? = null,
-        /** The other saved server [drawerProject] belongs to; null for this server's. */
-        val drawerProjectServer: OpenCodeServer? = null,
         val otherServerReads: Map<String, Instant> = emptyMap(),
         /** Mirror of `SharedKeys.lastViewedSessionIDs`. */
         val lastViewedSessionIDs: Map<String, String> = emptyMap(),
@@ -576,7 +571,6 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
                     defaultDirectory = snapshot.defaultDirectory,
                     sessionPages = SessionPages(older = SessionPageCursor(next = snapshot.nextCursor)),
                     pinnedSessionKeys = shared(SharedKeys.pinnedSessionKeys).value,
-                    openSessionKeys = shared(SharedKeys.openSessionKeys).value,
                     lastViewedSessionIDs = shared(SharedKeys.lastViewedSessionIDs).value,
                     sessionReadDates = shared(SharedKeys.sessionReadDates).value,
                     sessionSeenWatermarks = shared(SharedKeys.sessionSeenWatermarks).value,
@@ -706,10 +700,12 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
         /** The unsent outbox changed: the list's unsent sessions are read again. */
         data object UnsentDraftsChanged : Action
         data class TogglePin(val sessionID: String) : Action
-        /** Session List Options: the close button of a row in Open. */
-        data class OpenSessionClosed(val sessionID: String, val server: OpenCodeServer) : Action
-        /** Session List Options: a project's Show All, or back to every project (null). */
-        data class DrawerProjectChanged(val project: OpenCodeProject?, val server: OpenCodeServer? = null) : Action
+        data class SessionListGroupingChanged(val grouping: SessionListGrouping) : Action
+        data class SessionListShowsTimeChanged(val on: Boolean) : Action
+        data class SessionListShowsProjectChanged(val on: Boolean) : Action
+        data class SessionListShowsServerChanged(val on: Boolean) : Action
+        data class SessionListShowsCountChanged(val on: Boolean) : Action
+        data class SessionListSectionToggled(val sectionID: String) : Action
         /** Session List Options: another saved server's sessions, read for the list. */
         data class OtherServerSnapshotLoaded(val server: OpenCodeServer, val snapshot: OpenCodeHomeSnapshot) : Action
         /** Session List Options: + on a project's header. */

@@ -52,12 +52,26 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">מוצמדות</string>
     <string name="drawer_section_recents">אחרונות</string>
-    <string name="drawer_section_open">פתוחות</string>
-    <string name="drawer_section_today">היום</string>
-    <string name="drawer_section_older">ישנות יותר</string>
-    <string name="drawer_show_all">הצג הכל</string>
-    <string name="drawer_all_projects">כל הפרויקטים</string>
+    <string name="drawer_section_recent">אחרונות</string>
+    <string name="drawer_section_unread">לא נקראו</string>
+    <string name="drawer_section_running">פועלות</string>
+    <string name="drawer_section_projects">פרויקטים</string>
+    <string name="drawer_section_collapsed_state">מכווץ</string>
+    <string name="drawer_section_expanded_state">מורחב</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">הצג עוד %1$d</item>
+        <item quantity="two">הצג עוד %1$d</item>
+        <item quantity="other">הצג עוד %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">הפעלה חדשה ב-%1$s</string>
+    <string name="drawer_list_options">אפשרויות רשימה</string>
+    <string name="drawer_list_options_group_by">קיבוץ לפי</string>
+    <string name="drawer_list_options_show">הצגה</string>
+    <string name="drawer_list_options_time">זמן</string>
+    <string name="drawer_list_options_project_subtitle">מוסתר בקיבוץ לפי פרויקט</string>
+    <string name="drawer_list_options_server">שרת</string>
+    <string name="drawer_list_options_count">מספר הפעלות</string>
+    <string name="drawer_list_options_count_subtitle">במקטעים מכווצים</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">הפעלה %1$d</item>
         <item quantity="two">%1$d הפעלות</item>

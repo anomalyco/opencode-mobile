@@ -21,8 +21,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +32,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,7 +48,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -114,8 +118,6 @@ class DrawerListRowActions(
     val delete: () -> Unit,
     val movePinUp: () -> Unit,
     val movePinDown: () -> Unit,
-    /** Session List Options: the row leaves Open. */
-    val close: () -> Unit,
 )
 
 /** The time reveal as the rows read it: the list springs it back from where it is on release. */
@@ -128,12 +130,18 @@ object DrawerListSessionCell {
     /** The status slot (ring or dot). */
     val indicatorSize: Dp = 18.dp
 
-    /** Session List Options: where a project's rail starts, from the list's edge, and its width. */
-    val railStart: Dp = 27.dp
-    val railWidth: Dp = 2.dp
+    /** Session List Options: two-line row minimum height. */
+    val twoLineRowHeight: Dp = 56.dp
+
+    /** Session List Options: status dot diameter. */
+    val dotSize: Dp = 8.dp
+
+    /** Session List Options: where a project's 1 dp rail starts, from the list's edge, and its width. */
+    val railStart: Dp = 29.dp
+    val railWidth: Dp = 1.dp
 
     /** Session List Options: from the list's edge to a row under a project. */
-    val groupedRowEdge: Dp = 35.dp
+    val groupedRowEdge: Dp = 34.dp
 }
 
 @Composable
@@ -163,10 +171,9 @@ fun DrawerListSessionCell(
     val deleteLabel = stringResource(CoreR.string.common_delete)
     val moveUpLabel = stringResource(R.string.drawer_move_up)
     val moveDownLabel = stringResource(R.string.drawer_move_down)
-    val closeLabel = stringResource(CoreR.string.common_close)
-    val closes = row.closable && row.checked == null
-    val closeInset = if (closes) 25.dp else 0.dp
-    val rail = if (row.grouped) projectGroupTint(row.project, colors.isDark).copy(alpha = 0.8f) else null
+    val design = row.design
+    val minRowHeight = if (design?.twoLine == true) DrawerListSessionCell.twoLineRowHeight else DrawerMetrics.rowHeight
+    val rail = if (row.grouped) projectRailColor(colors, row.increasedContrast) else null
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     // A row leaving the list mid-drag or mid-landing ends it.
@@ -176,7 +183,12 @@ fun DrawerListSessionCell(
 
     val failed = row.unsent == DrawerListRow.Unsent.Failed
     val hasStatus = row.indicator != Indicator.none || failed
-    val emphasis = DrawerRowEmphasis.of(selected = row.selected, muted = row.muted, hasIndicator = hasStatus)
+    val emphasized = if (design != null) {
+        row.indicator == Indicator.attention || row.indicator == Indicator.unread || failed
+    } else {
+        hasStatus
+    }
+    val emphasis = DrawerRowEmphasis.of(selected = row.selected, muted = row.muted, hasIndicator = emphasized)
     val weight = emphasis.weight(DrawerTunables.unreadWeight, DrawerTunables.readWeight)
     // While the drawer selects, the chosen rows' tint stands in for the open session's mark.
     val selection = if (row.selected && row.checked == null) DrawerTunables.selection else null
@@ -207,7 +219,7 @@ fun DrawerListSessionCell(
     val failedAlpha by animateFloatAsState(if (failed) 1f else 0f, statusSpec, label = "failed")
     // The title makes room for the status on the indicator's own spring.
     val statusInset by animateDpAsState(
-        if (!hasStatus && row.serverLabel == null) 0.dp else DrawerListSessionCell.indicatorSize + DrawerTunables.statusGap,
+        if (!hasStatus) 0.dp else DrawerListSessionCell.indicatorSize + DrawerTunables.statusGap,
         if (animateStatus && !row.reducedMotion) MotionRole.MicroIn.animation() else snap(),
         label = "status-inset",
     )
@@ -287,10 +299,13 @@ fun DrawerListSessionCell(
                 val railWidth = DrawerListSessionCell.railWidth.toPx()
                 val railStart = DrawerListSessionCell.railStart.toPx()
                 val railX = if (layoutDirection == LayoutDirection.Rtl) size.width - railStart - railWidth else railStart
+                val topInset = if (row.isFirstInGroup) 2.dp.toPx() else 0f
+                val bottomInset = if (row.isLastInGroup) 4.dp.toPx() else 0f
+                val railHeight = (size.height - topInset - bottomInset).coerceAtLeast(0f)
                 drawRect(
                     rail,
-                    topLeft = Offset(railX, 0f),
-                    size = Size(railWidth, size.height),
+                    topLeft = Offset(railX, topInset),
+                    size = Size(railWidth, railHeight),
                 )
             }
             .padding(
@@ -304,7 +319,7 @@ fun DrawerListSessionCell(
         Box(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = DrawerMetrics.rowHeight)
+                .heightIn(min = minRowHeight)
                 // The held row's shadow, always in the chain (only its elevation changes), so the
                 // hold that raises it mid-gesture never changes the modifiers around the touch handler.
                 // A lifted row casts its own tunable shadow instead (`drawLiftedRowSurface`).
@@ -369,7 +384,6 @@ fun DrawerListSessionCell(
                             add(CustomAccessibilityAction(muteLabel) { currentActions.toggleMute(); true })
                             if (row.hidden) add(CustomAccessibilityAction(unhideLabel) { currentActions.toggleHidden(); true })
                         }
-                        if (row.closable) add(CustomAccessibilityAction(closeLabel) { currentActions.close(); true })
                         if (!row.remote) add(CustomAccessibilityAction(deleteLabel) { currentActions.delete(); true })
                         if (row.isPinnedSection && !row.remote) {
                             add(CustomAccessibilityAction(moveUpLabel) { currentActions.movePinUp(); true })
@@ -392,93 +406,244 @@ fun DrawerListSessionCell(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = DrawerMetrics.rowHeight)
+                    .heightIn(min = minRowHeight)
                     .graphicsLayer {
                         translationX = if (row.reducedMotion) 0f else (if (rtl) -1f else 1f) * reveal.offset * density.density
                     },
                 contentAlignment = Alignment.CenterStart,
             ) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(start = DrawerMetrics.textInset, end = DrawerMetrics.trailingInset + closeInset),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // The check takes the project tile's place while the drawer selects.
-                    val side = DrawerListProjectTile.side(DrawerTunables.projectIconSize, density.fontScale)
-                    SelectionLead(
-                        checked = row.checked,
-                        restWidth = if (row.project != null) side + DrawerTunables.projectIconGap else 0.dp,
-                        selectWidth = side + DrawerTunables.projectIconGap,
-                        checkSize = 20.dp,
+                val side = DrawerListProjectTile.side(DrawerTunables.projectIconSize, density.fontScale)
+                if (design != null) {
+                    DesignedRowBody(
+                        row = row,
+                        design = design,
+                        titleStyle = titleStyle,
+                        titleColor = titleColor,
+                        tileSide = side,
+                        hasStatus = hasStatus,
+                        failed = failed,
+                        reveal = reveal,
+                    )
+                } else {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(start = DrawerMetrics.textInset, end = DrawerMetrics.trailingInset),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (row.project != null) {
-                            DrawerListProjectTile(
-                                project = row.project,
-                                server = row.server,
-                                muted = row.muted,
-                                side = side,
-                                increasedContrast = row.increasedContrast,
-                                reducedMotion = row.reducedMotion,
-                            )
+                        // The check takes the project tile's place while the drawer selects.
+                        SelectionLead(
+                            checked = row.checked,
+                            restWidth = if (row.project != null) side + DrawerTunables.projectIconGap else 0.dp,
+                            selectWidth = side + DrawerTunables.projectIconGap,
+                            checkSize = 20.dp,
+                        ) {
+                            if (row.project != null) {
+                                DrawerListProjectTile(
+                                    project = row.project,
+                                    server = row.server,
+                                    muted = row.muted,
+                                    side = side,
+                                    increasedContrast = row.increasedContrast,
+                                    reducedMotion = row.reducedMotion,
+                                )
+                            }
                         }
+                        DrawerListTitleView(
+                            text = row.session.title,
+                            style = titleStyle,
+                            color = titleColor,
+                            fade = DrawerTunables.titleFade,
+                            time = row.time,
+                            reducedMotion = row.reducedMotion,
+                            modifier = Modifier.weight(1f).padding(end = statusInset.coerceAtLeast(0.dp)),
+                            revealProgress = { reveal.progress },
+                        )
                     }
-                    DrawerListTitleView(
-                        text = row.session.title,
-                        style = titleStyle,
-                        color = titleColor,
-                        fade = DrawerTunables.titleFade,
-                        time = row.time,
-                        reducedMotion = row.reducedMotion,
-                        modifier = Modifier.weight(1f).padding(end = if (row.serverLabel == null) statusInset.coerceAtLeast(0.dp) else 8.dp),
-                        revealProgress = { reveal.progress },
-                    )
-                    row.serverLabel?.let { DrawerListServerLabel(it, Modifier.padding(end = statusInset.coerceAtLeast(0.dp))) }
-                }
-                // The status, at the trailing end of the title's line.
-                Box(
-                    Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = DrawerMetrics.trailingInset + closeInset)
-                        .size(DrawerListSessionCell.indicatorSize),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    DrawerListActivityRing(
-                        isSpinning = row.indicator == Indicator.running && !row.reducedMotion,
-                        opaqueTail = row.increasedContrast,
-                        modifier = Modifier.size(14.dp).graphicsLayer { alpha = ringAlpha },
-                    )
-                    OpenCodeIcon(
-                        SFSymbol.CircleFill,
-                        contentDescription = null,
-                        size = (11 * density.fontScale).dp,
-                        tint = if (row.indicator == Indicator.attention) colors.warning else colors.signal,
-                        modifier = Modifier.graphicsLayer { alpha = dotAlpha },
-                    )
-                    OpenCodeIcon(
-                        "exclamationmark.circle.fill",
-                        contentDescription = null,
-                        size = (15 * density.fontScale).dp,
-                        tint = colors.danger,
-                        modifier = Modifier.graphicsLayer { alpha = failedAlpha },
-                    )
-                }
-                if (closes) {
+                    // The status, at the trailing end of the title's line.
                     Box(
                         Modifier
                             .align(Alignment.CenterEnd)
-                            .size(DrawerMetrics.rowHeight)
-                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(cornerRadius))
-                            .clickable { currentActions.close() }
-                            .padding(end = 9.dp),
-                        contentAlignment = Alignment.CenterEnd,
+                            .padding(end = DrawerMetrics.trailingInset)
+                            .size(DrawerListSessionCell.indicatorSize),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        OpenCodeIcon(SFSymbol.Xmark, contentDescription = null, size = 16.dp, tint = colors.tertiaryText)
+                        DrawerListActivityRing(
+                            isSpinning = row.indicator == Indicator.running && !row.reducedMotion,
+                            opaqueTail = row.increasedContrast,
+                            modifier = Modifier.size(14.dp).graphicsLayer { alpha = ringAlpha },
+                        )
+                        OpenCodeIcon(
+                            SFSymbol.CircleFill,
+                            contentDescription = null,
+                            size = (11 * density.fontScale).dp,
+                            tint = if (row.indicator == Indicator.attention) colors.warning else colors.signal,
+                            modifier = Modifier.graphicsLayer { alpha = dotAlpha },
+                        )
+                        OpenCodeIcon(
+                            "exclamationmark.circle.fill",
+                            contentDescription = null,
+                            size = (15 * density.fontScale).dp,
+                            tint = colors.danger,
+                            modifier = Modifier.graphicsLayer { alpha = failedAlpha },
+                        )
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun DesignedRowBody(
+    row: DrawerListRow,
+    design: DrawerRowDesign,
+    titleStyle: androidx.compose.ui.text.TextStyle,
+    titleColor: Color,
+    tileSide: Dp,
+    hasStatus: Boolean,
+    failed: Boolean,
+    reveal: DrawerListRevealValues,
+) {
+    val colors = OpenCodeTheme.colors
+    val showTile = design.showTile && row.project != null
+    val verticalPadding = if (design.twoLine) 7.dp else 0.dp
+    val metaStyle = OpenCodeTextStyles.caption1
+    val ageStyle = remember(metaStyle) { DrawerListFonts.monospacedDigits(metaStyle) }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(
+                start = DrawerMetrics.textInset,
+                end = DrawerMetrics.trailingInset,
+                top = verticalPadding,
+                bottom = verticalPadding,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SelectionLead(
+            checked = row.checked,
+            restWidth = if (showTile) tileSide + DrawerTunables.projectIconGap else 0.dp,
+            selectWidth = tileSide + DrawerTunables.projectIconGap,
+            checkSize = 20.dp,
+            modifier = if (design.twoLine && showTile) Modifier.align(Alignment.Top) else Modifier,
+        ) {
+            if (showTile && row.project != null) {
+                DrawerListProjectTile(
+                    project = row.project,
+                    server = row.server,
+                    muted = row.muted,
+                    side = tileSide,
+                    increasedContrast = row.increasedContrast,
+                    reducedMotion = row.reducedMotion,
+                )
+            }
+        }
+        Column(
+            Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                DrawerListTitleView(
+                    text = row.session.title,
+                    style = titleStyle,
+                    color = titleColor,
+                    fade = DrawerTunables.titleFade,
+                    time = row.time,
+                    reducedMotion = row.reducedMotion,
+                    modifier = Modifier.weight(1f),
+                    revealProgress = { reveal.progress },
+                )
+                if (hasStatus) {
+                    Box(
+                        Modifier.size(DrawerListSessionCell.indicatorSize),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        when {
+                            row.indicator == Indicator.attention -> DrawerListStatusDot(colors.warning)
+                            failed -> DrawerListStatusDot(colors.danger)
+                            row.indicator == Indicator.unread -> DrawerListStatusDot(colors.signal)
+                            row.indicator == Indicator.running -> DrawerListActivityRing(
+                                isSpinning = !row.reducedMotion,
+                                opaqueTail = row.increasedContrast,
+                                modifier = Modifier.size(14.dp),
+                            )
+                        }
+                    }
+                } else if (!design.twoLine && design.showTime && row.time.isNotEmpty()) {
+                    Text(
+                        text = row.time,
+                        style = ageStyle,
+                        color = colors.tertiaryText,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            }
+            if (design.twoLine) {
+                val server = if (design.showServer) row.serverLabel else null
+                val project = if (design.showProject) row.project?.name else null
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(
+                        Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        if (server != null) {
+                            Text(
+                                text = server,
+                                style = metaStyle,
+                                color = colors.tertiaryText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = if (project != null) Modifier.widthIn(max = 104.dp) else Modifier.weight(1f, fill = false),
+                            )
+                        }
+                        if (server != null && project != null) {
+                            Text(
+                                text = "/",
+                                style = metaStyle,
+                                color = colors.tertiaryText.copy(alpha = 0.5f),
+                                maxLines = 1,
+                            )
+                        }
+                        if (project != null) {
+                            Text(
+                                text = project,
+                                style = metaStyle,
+                                color = colors.tertiaryText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                        }
+                    }
+                    if (design.showTime && row.time.isNotEmpty()) {
+                        Text(
+                            text = row.time,
+                            style = ageStyle,
+                            color = colors.tertiaryText,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun DrawerListStatusDot(color: Color, modifier: Modifier = Modifier) {
+    Box(modifier.size(DrawerListSessionCell.dotSize).background(color, CircleShape))
 }
 
 /** The selected row's mark: the shipped fill, the accent behind it, an outline, or a bar at its leading edge. */

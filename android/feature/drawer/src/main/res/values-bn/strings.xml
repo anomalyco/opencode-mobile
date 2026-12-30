@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">পিন করা</string>
     <string name="drawer_section_recents">সাম্প্রতিক</string>
-    <string name="drawer_section_open">খোলা</string>
-    <string name="drawer_section_today">আজ</string>
-    <string name="drawer_section_older">পুরোনো</string>
-    <string name="drawer_show_all">সব দেখান</string>
-    <string name="drawer_all_projects">সব প্রকল্প</string>
+    <string name="drawer_section_recent">সাম্প্রতিক</string>
+    <string name="drawer_section_unread">অপঠিত</string>
+    <string name="drawer_section_running">চলছে</string>
+    <string name="drawer_section_projects">প্রকল্প</string>
+    <string name="drawer_section_collapsed_state">সঙ্কুচিত</string>
+    <string name="drawer_section_expanded_state">প্রসারিত</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">আরও %1$dটি দেখান</item>
+        <item quantity="other">আরও %1$dটি দেখান</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s-এ নতুন সেশন</string>
+    <string name="drawer_list_options">তালিকার বিকল্প</string>
+    <string name="drawer_list_options_group_by">গোষ্ঠীবদ্ধ করুন</string>
+    <string name="drawer_list_options_show">দেখান</string>
+    <string name="drawer_list_options_time">সময়</string>
+    <string name="drawer_list_options_project_subtitle">প্রকল্প অনুযায়ী গোষ্ঠীবদ্ধ থাকলে লুকানো থাকে</string>
+    <string name="drawer_list_options_server">সার্ভার</string>
+    <string name="drawer_list_options_count">সেশনের সংখ্যা</string>
+    <string name="drawer_list_options_count_subtitle">সঙ্কুচিত বিভাগে</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$dটি সেশন</item>
         <item quantity="other">%1$dটি সেশন</item>

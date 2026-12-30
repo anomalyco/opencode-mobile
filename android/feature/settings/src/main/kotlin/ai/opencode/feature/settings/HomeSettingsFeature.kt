@@ -8,7 +8,6 @@ import ai.opencode.core.haptics.HapticsClient
 import ai.opencode.core.sharing.AllExperiments
 import ai.opencode.core.sharing.NewSessionStart
 import ai.opencode.core.sharing.SharedKey
-import ai.opencode.core.sharing.SessionListGrouping
 import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.OpenAtLaunch
 import ai.opencode.core.sharing.TranscriptVerbosity
@@ -96,8 +95,6 @@ class HomeSettingsFeature : Reducer<HomeSettingsFeature.State, HomeSettingsFeatu
         /** Agent Selection: the agent new sessions start with ("" is the server's). */
         data class DefaultAgentChanged(val id: String) : Action
         data class NewSessionStartChanged(val start: NewSessionStart) : Action
-        data class SessionListShowsOpenChanged(val on: Boolean) : Action
-        data class SessionListGroupingChanged(val grouping: SessionListGrouping) : Action
         data class SessionListServerShownChanged(val serverID: String, val on: Boolean) : Action
         /** Settings › Sessions › Open at Launch for the server [serverID]. */
         data class OpenAtLaunchChanged(val serverID: String, val next: OpenAtLaunch) : Action
@@ -237,9 +234,6 @@ class HomeSettingsFeature : Reducer<HomeSettingsFeature.State, HomeSettingsFeatu
             is Action.DefaultAgentChanged -> setShared(SharedKeys.defaultAgentID, action.id)
             is Action.NewSessionStartChanged ->
                 if (setShared(SharedKeys.newSessionStart, action.start)) haptics.play(Haptic.selection)
-            is Action.SessionListShowsOpenChanged -> setShared(SharedKeys.sessionListShowsOpen, action.on)
-            is Action.SessionListGroupingChanged ->
-                if (setShared(SharedKeys.sessionListGrouping, action.grouping)) haptics.play(Haptic.selection)
             is Action.OpenAtLaunchChanged -> {
                 val choices = shared(SharedKeys.openAtLaunchChoices)
                 if (OpenAtLaunch.resolve(action.serverID, choices.value) != action.next) {

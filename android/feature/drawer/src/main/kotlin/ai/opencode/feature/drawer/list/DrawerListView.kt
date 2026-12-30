@@ -9,6 +9,7 @@ import ai.opencode.core.store.StoreOf
 import ai.opencode.core.ui.rememberAccessibilityFocusRequest
 import ai.opencode.feature.drawer.DrawerListFooter
 import ai.opencode.feature.drawer.HomeFeature
+import ai.opencode.feature.drawer.InboxSidebarRow
 import ai.opencode.feature.drawer.SessionPagesAction
 import ai.opencode.feature.drawer.icons.OpenCodeProjectLookup
 import ai.opencode.feature.drawer.isPinned
@@ -45,6 +46,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.remember
@@ -94,6 +96,12 @@ class DrawerListActions(
     val newSessionInProject: (directory: String) -> Unit,
     /** Session List Options: a session of another saved server. */
     val selectOnServer: (server: OpenCodeServer, sessionID: String) -> Unit,
+    /** Session List Options: opens the List options sheet. */
+    val openOptions: () -> Unit = {},
+    /** Session List Options: folds or unfolds a section. */
+    val toggleSection: (sectionID: String) -> Unit = {},
+    /** Session List Options: expands a capped project group in place. */
+    val expandProject: (groupID: String) -> Unit = {},
 )
 
 @Stable
@@ -169,6 +177,7 @@ fun DrawerListView(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     panRegions: DrawerPanRegions? = null,
+    optionsOpen: Boolean = false,
     listState: LazyListState = rememberLazyListState(),
 ) {
     remember { DrawerListPerfProbe.mountStarted(); true }
@@ -188,22 +197,39 @@ fun DrawerListView(
     val timeContext = LocalContext.current
     val hour24 = remember(timeContext) { android.text.format.DateFormat.is24HourFormat(timeContext) }
 
+    val minuteTick = remember { mutableLongStateOf(0L) }
+    val ticksAge = isDrawerVisible && inputs.sessionList?.showsTime == true
+    LaunchedEffect(ticksAge) {
+        if (!ticksAge) return@LaunchedEffect
+        while (true) {
+            val nowMs = System.currentTimeMillis()
+            delay(60_000L - nowMs % 60_000L)
+            minuteTick.longValue += 1L
+        }
+    }
+
     // While the drawer is hidden this reads nothing but the flag, so Home's changes don't rebuild it.
     val drawerHidden = LocalDrawerHidden.current
     val model by remember {
         derivedStateOf {
             holder.model(isHidden = drawerHidden.value) {
+                minuteTick.longValue
                 val state = homeState.value
+                val now = Instant.now()
+                val liveInputs = currentInputs.value
+                val usesRelativeAge = liveInputs.sessionList != null && state.search.isEmpty()
                 // Today and the projects worked out once for every row.
-                val day = DrawerTimestamp.Day(Instant.now(), hour24 = hour24)
+                val day = if (usesRelativeAge) null else DrawerTimestamp.Day(now, hour24 = hour24)
                 val projects = OpenCodeProjectLookup(state.projects)
                 val otherProjects = HashMap<List<OpenCodeProject>, OpenCodeProjectLookup>()
                 DrawerListModel.build(
                     state = state,
-                    inputs = currentInputs.value,
+                    inputs = liveInputs,
                     liftedID = liftedID.value,
-                    now = Instant.now(),
-                    timestamp = { date, _ -> day.text(date) },
+                    now = now,
+                    timestamp = { date, at ->
+                        if (day == null) InboxSidebarRow.age(date, at) else day.text(date)
+                    },
                     project = { session, listed ->
                         if (listed === state.projects) projects.resolved(session)
                         else otherProjects.getOrPut(listed) { OpenCodeProjectLookup(listed) }.resolved(session)
@@ -397,14 +423,6 @@ fun DrawerListView(
     // Pin, Unpin and Move Up/Down outside a drag (the menu, TalkBack) move the row to its new place
     // as the rows between make room, in one move; not on another server's Home or a changed search,
     // and a drag lands its own.
-    val scopeID = model.sections[DrawerListSection.recents]?.firstOrNull().let { if (it is DrawerListItem.ProjectHeader && it.isScope) it.projectID else null }
-    val shownScopeID = remember { arrayOf(scopeID) }
-    LaunchedEffect(scopeID) {
-        if (shownScopeID[0] == scopeID) return@LaunchedEffect
-        shownScopeID[0] = scopeID
-        listState.scrollToItem(0)
-    }
-
     val shownPins = remember { arrayOfNulls<DrawerShownPins>(1) }
     val pins = DrawerShownPins(
         serverID = model.serverID,
@@ -459,7 +477,23 @@ fun DrawerListView(
                         returnFocus = returnFocus.takeIf { item == DrawerListItem.CatchUp },
                     )
                     DrawerListItem.Archived -> ArchivedEntryRow(current.archivedCount, regularList = true, onClick = { currentActions.openArchived() })
-                    is DrawerListItem.Header -> DrawerListHeaderCell(item.kind, pinDrag)
+                    is DrawerListItem.Header -> {
+                        val headerState = current.headers[item.kind]
+                        if (headerState != null) {
+                            DrawerSessionListHeaderCell(
+                                kind = item.kind,
+                                state = headerState,
+                                pinDrag = pinDrag,
+                                reducedMotion = current.reducedMotion,
+                                increasedContrast = current.increasedContrast,
+                                optionsOpen = optionsOpen,
+                                onToggle = { currentActions.toggleSection(headerState.sectionID) },
+                                onOpenOptions = { currentActions.openOptions() },
+                            )
+                        } else {
+                            DrawerListHeaderCell(item.kind, pinDrag)
+                        }
+                    }
                     DrawerListItem.Empty -> DrawerListEmptyRow(current.search)
                     DrawerListItem.Footer -> DrawerListFooterRow(
                         footer = current.footer ?: DrawerListFooter.loading,
@@ -472,17 +506,19 @@ fun DrawerListView(
                     is DrawerListItem.ProjectHeader -> current.projects[item.projectID]?.let { group ->
                         val directory = if (group.remote) null else group.project.directory
                         DrawerListProjectHeaderCell(
-                            project = group.project,
-                            serverLabel = group.serverLabel,
-                            isScope = item.isScope,
-                            onBack = { store.send(HomeFeature.Action.DrawerProjectChanged(null)) },
+                            group = group,
+                            reducedMotion = current.reducedMotion,
+                            increasedContrast = current.increasedContrast,
+                            onToggle = { currentActions.toggleSection(group.sectionID) },
                             onNewSession = directory?.let { { currentActions.newSessionInProject(it) } },
                         )
                     }
-                    is DrawerListItem.ShowAll -> current.projects[item.projectID]?.let { group ->
-                        val server = if (group.remote) group.server else null
-                        DrawerListShowAllRow(group.project, onClick = { store.send(HomeFeature.Action.DrawerProjectChanged(group.project, server)) })
-                    }
+                    is DrawerListItem.ShowMore -> DrawerListShowMoreRow(
+                        projectID = item.projectID,
+                        count = item.count,
+                        increasedContrast = current.increasedContrast,
+                        onClick = { currentActions.expandProject(item.projectID) },
+                    )
                     is DrawerListItem.Session -> {
                         val row = current.rows[item.id] ?: return@itemsIndexed
                         val rowActions = remember(row.session.id, row.unread, row.isPinnedSection, row.remote, row.server) {
@@ -558,7 +594,6 @@ private fun rowActions(
         delete = { store.send(HomeFeature.Action.DeleteSessionTapped(id)) },
         movePinUp = { store.send(HomeFeature.Action.MovePinUp(id)) },
         movePinDown = { store.send(HomeFeature.Action.MovePinDown(id)) },
-        close = { store.send(HomeFeature.Action.OpenSessionClosed(id, row.server)) },
     )
 }
 
@@ -611,7 +646,7 @@ private fun contentType(item: DrawerListItem): Int = when (item) {
     DrawerListItem.ServerNote -> 6
     DrawerListItem.Footer -> 7
     is DrawerListItem.ProjectHeader -> 8
-    is DrawerListItem.ShowAll -> 9
+    is DrawerListItem.ShowMore -> 9
 }
 
 /** What the list showed of its pins, to tell a Pin, Unpin or Move outside a drag. */
@@ -625,7 +660,8 @@ private fun pinDragKey(key: Any): DrawerPinDrag.ItemKey? {
     return when {
         text.startsWith("session-") -> DrawerPinDrag.ItemKey.Row(text.removePrefix("session-"))
         text == DrawerListItem.Header(DrawerSectionHeaderKind.Pinned).key -> DrawerPinDrag.ItemKey.PinnedHeader
-        text == DrawerListItem.Header(DrawerSectionHeaderKind.Recents).key -> DrawerPinDrag.ItemKey.RecentsHeader
+        text == DrawerListItem.Header(DrawerSectionHeaderKind.Recents).key ||
+            text == DrawerListItem.Header(DrawerSectionHeaderKind.Recent).key -> DrawerPinDrag.ItemKey.RecentsHeader
         else -> null
     }
 }

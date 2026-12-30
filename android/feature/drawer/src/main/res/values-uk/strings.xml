@@ -53,12 +53,27 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Закріплені</string>
     <string name="drawer_section_recents">Нещодавні</string>
-    <string name="drawer_section_open">Відкриті</string>
-    <string name="drawer_section_today">Сьогодні</string>
-    <string name="drawer_section_older">Раніше</string>
-    <string name="drawer_show_all">Показати всі</string>
-    <string name="drawer_all_projects">Усі проєкти</string>
+    <string name="drawer_section_recent">Нещодавні</string>
+    <string name="drawer_section_unread">Непрочитані</string>
+    <string name="drawer_section_running">Виконуються</string>
+    <string name="drawer_section_projects">Проєкти</string>
+    <string name="drawer_section_collapsed_state">Згорнуто</string>
+    <string name="drawer_section_expanded_state">Розгорнуто</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Показати ще %1$d</item>
+        <item quantity="few">Показати ще %1$d</item>
+        <item quantity="many">Показати ще %1$d</item>
+        <item quantity="other">Показати ще %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Нова сесія в %1$s</string>
+    <string name="drawer_list_options">Параметри списку</string>
+    <string name="drawer_list_options_group_by">Групувати за</string>
+    <string name="drawer_list_options_show">Показувати</string>
+    <string name="drawer_list_options_time">Час</string>
+    <string name="drawer_list_options_project_subtitle">Приховано, якщо згруповано за проєктом</string>
+    <string name="drawer_list_options_server">Сервер</string>
+    <string name="drawer_list_options_count">Кількість сесій</string>
+    <string name="drawer_list_options_count_subtitle">У згорнутих розділах</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d сесія</item>
         <item quantity="few">%1$d сесії</item>

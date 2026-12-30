@@ -50,12 +50,24 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">បានខ្ទាស់</string>
     <string name="drawer_section_recents">ថ្មីៗ</string>
-    <string name="drawer_section_open">កំពុងបើក</string>
-    <string name="drawer_section_today">ថ្ងៃនេះ</string>
-    <string name="drawer_section_older">ចាស់ជាង</string>
-    <string name="drawer_show_all">បង្ហាញទាំងអស់</string>
-    <string name="drawer_all_projects">គម្រោងទាំងអស់</string>
+    <string name="drawer_section_recent">ថ្មីៗ</string>
+    <string name="drawer_section_unread">មិនទាន់អាន</string>
+    <string name="drawer_section_running">កំពុងដំណើរការ</string>
+    <string name="drawer_section_projects">គម្រោង</string>
+    <string name="drawer_section_collapsed_state">បានបង្រួម</string>
+    <string name="drawer_section_expanded_state">បានពង្រីក</string>
+    <plurals name="drawer_show_more">
+        <item quantity="other">បង្ហាញ %1$d ទៀត</item>
+    </plurals>
     <string name="drawer_new_session_in_project">សម័យថ្មីក្នុង %1$s</string>
+    <string name="drawer_list_options">ជម្រើសបញ្ជី</string>
+    <string name="drawer_list_options_group_by">ដាក់ជាក្រុមតាម</string>
+    <string name="drawer_list_options_show">បង្ហាញ</string>
+    <string name="drawer_list_options_time">ពេលវេលា</string>
+    <string name="drawer_list_options_project_subtitle">លាក់ពេលដាក់ជាក្រុមតាមគម្រោង</string>
+    <string name="drawer_list_options_server">ម៉ាស៊ីនមេ</string>
+    <string name="drawer_list_options_count">ចំនួនសម័យ</string>
+    <string name="drawer_list_options_count_subtitle">លើផ្នែកដែលបានបង្រួម</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="other">%1$d សម័យ</item>
     </plurals>

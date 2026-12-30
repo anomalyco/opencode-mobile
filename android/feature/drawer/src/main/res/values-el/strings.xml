@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Καρφιτσωμένες</string>
     <string name="drawer_section_recents">Πρόσφατα</string>
-    <string name="drawer_section_open">Ανοιχτές</string>
-    <string name="drawer_section_today">Σήμερα</string>
-    <string name="drawer_section_older">Παλαιότερα</string>
-    <string name="drawer_show_all">Εμφάνιση όλων</string>
-    <string name="drawer_all_projects">Όλα τα έργα</string>
+    <string name="drawer_section_recent">Πρόσφατα</string>
+    <string name="drawer_section_unread">Αδιάβαστες</string>
+    <string name="drawer_section_running">Σε εξέλιξη</string>
+    <string name="drawer_section_projects">Έργα</string>
+    <string name="drawer_section_collapsed_state">Συμπτυγμένο</string>
+    <string name="drawer_section_expanded_state">Αναπτυγμένο</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Εμφάνιση %1$d ακόμη</item>
+        <item quantity="other">Εμφάνιση %1$d ακόμη</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Νέα συνεδρία στο %1$s</string>
+    <string name="drawer_list_options">Επιλογές λίστας</string>
+    <string name="drawer_list_options_group_by">Ομαδοποίηση κατά</string>
+    <string name="drawer_list_options_show">Εμφάνιση</string>
+    <string name="drawer_list_options_time">Ώρα</string>
+    <string name="drawer_list_options_project_subtitle">Κρύβεται στην ομαδοποίηση κατά έργο</string>
+    <string name="drawer_list_options_server">Διακομιστής</string>
+    <string name="drawer_list_options_count">Αριθμός συνεδριών</string>
+    <string name="drawer_list_options_count_subtitle">Σε συμπτυγμένες ενότητες</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d συνεδρία</item>
         <item quantity="other">%1$d συνεδρίες</item>

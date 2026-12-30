@@ -11,7 +11,7 @@
     <string name="core_text_field_invalid_input_description">Entrada inválida</string>
     <!-- Session list grouping -->
     <string name="core_session_list_grouping_none_title">Nenhum</string>
-    <string name="core_session_list_grouping_date_title">Data</string>
+    <string name="core_session_list_grouping_status_title">Status</string>
     <string name="core_session_list_grouping_project_title">Projeto</string>
     <string name="core_new_session_start_default_directory_title">Diretório padrão</string>
     <string name="core_new_session_start_recent_project_title">Projeto recente</string>

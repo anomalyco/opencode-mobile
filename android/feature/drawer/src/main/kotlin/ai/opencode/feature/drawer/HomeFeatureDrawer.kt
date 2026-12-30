@@ -12,6 +12,7 @@ import ai.opencode.core.haptics.Haptic
 import ai.opencode.core.haptics.HapticsClient
 import ai.opencode.core.log.AppLog
 import ai.opencode.core.sharing.ExperimentalFeature
+import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.store.Effect
 import ai.opencode.core.store.Reduced
@@ -145,9 +146,7 @@ internal fun HomeFeature.reduceDrawer(state: State, action: Action): HomeReduced
         Action.NewSessionTapped -> {
             // A draft is local; the server is only needed on first send. Only a confirmed outage blocks it.
             if (state.connectionStatus == HomeConnectionFeature.State.ConnectionStatus.disconnected) return Reduced(state)
-            val listsOwnProject = dependency(ExperimentalFeatures)(ExperimentalFeature.sessionList) && state.drawerProjectServer == null
-            val project = if (listsOwnProject) state.drawerProject else null
-            return Reduced(state.leavingCatchUp().openingDraft(directory = project?.directory, reason = "you tapped New Session"))
+            return Reduced(state.leavingCatchUp().openingDraft(directory = null, reason = "you tapped New Session"))
         }
 
         is Action.NewSessionInProjectTapped -> {
@@ -155,12 +154,41 @@ internal fun HomeFeature.reduceDrawer(state: State, action: Action): HomeReduced
             return Reduced(state.leavingCatchUp().openingDraft(directory = action.directory, reason = "you tapped a project's New Session"))
         }
 
-        is Action.DrawerProjectChanged ->
-            return Reduced(state.copy(drawerProject = action.project, drawerProjectServer = action.server))
+        is Action.SessionListGroupingChanged -> {
+            val key = shared(SharedKeys.sessionListGrouping)
+            if (key.value != action.grouping) {
+                key.set(action.grouping)
+                haptics.play(Haptic.selection)
+            }
+            return Reduced(state)
+        }
 
-        is Action.OpenSessionClosed -> {
-            val key = action.server.persistenceID + "|" + action.sessionID
-            return Reduced(state.updatingOpenSessionKeys { keys -> keys.filterNot { it == key } })
+        is Action.SessionListShowsTimeChanged -> {
+            shared(SharedKeys.sessionListShowsTime).set(action.on)
+            return Reduced(state)
+        }
+
+        is Action.SessionListShowsProjectChanged -> {
+            shared(SharedKeys.sessionListShowsProject).set(action.on)
+            return Reduced(state)
+        }
+
+        is Action.SessionListShowsServerChanged -> {
+            shared(SharedKeys.sessionListShowsServer).set(action.on)
+            return Reduced(state)
+        }
+
+        is Action.SessionListShowsCountChanged -> {
+            shared(SharedKeys.sessionListShowsCount).set(action.on)
+            return Reduced(state)
+        }
+
+        is Action.SessionListSectionToggled -> {
+            haptics.play(Haptic.selection)
+            shared(SharedKeys.sessionListCollapsedSections).update { collapsed ->
+                if (action.sectionID in collapsed) collapsed - action.sectionID else collapsed + action.sectionID
+            }
+            return Reduced(state)
         }
 
         is Action.OtherServerSnapshotLoaded -> {
@@ -579,7 +607,6 @@ internal fun HomeFeature.openViewedSession(
     reason: String = "you opened it",
 ): HomeReduced {
     var s = state.updatingLastViewedSessionIDs { it + (state.server.persistenceID to session.id) }
-        .notingSessionOpened(session)
         .markingReadLocally(session)
     val openedNewDetail = opensDetail && s.sessionDetail?.session?.id != session.id
     var cancel: Effect<Action> = Effect.none()

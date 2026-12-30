@@ -11,7 +11,7 @@
     <string name="core_text_field_invalid_input_description">ཨིན་པུཊི་ནུས་མེད།</string>
     <!-- Session list grouping -->
     <string name="core_session_list_grouping_none_title">མེད།</string>
-    <string name="core_session_list_grouping_date_title">ཚེས་གྲངས།</string>
+    <string name="core_session_list_grouping_status_title">གནས་སྟངས།</string>
     <string name="core_session_list_grouping_project_title">ལས་འགུལ།</string>
     <string name="core_new_session_start_default_directory_title">འཐུས་ཤོར་སྣོད་ཐོ།</string>
     <string name="core_new_session_start_recent_project_title">འཕྲལ་གྱི་ལས་འགུལ།</string>

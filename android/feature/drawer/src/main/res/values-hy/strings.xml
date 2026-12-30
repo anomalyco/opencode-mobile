@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Ամրացված</string>
     <string name="drawer_section_recents">Վերջինները</string>
-    <string name="drawer_section_open">Բաց</string>
-    <string name="drawer_section_today">Այսօր</string>
-    <string name="drawer_section_older">Հին</string>
-    <string name="drawer_show_all">Ցույց տալ բոլորը</string>
-    <string name="drawer_all_projects">Բոլոր նախագծերը</string>
+    <string name="drawer_section_recent">Վերջինները</string>
+    <string name="drawer_section_unread">Չընթերցված</string>
+    <string name="drawer_section_running">Աշխատում է</string>
+    <string name="drawer_section_projects">Նախագծեր</string>
+    <string name="drawer_section_collapsed_state">Ծալված</string>
+    <string name="drawer_section_expanded_state">Ընդարձակված</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Ցույց տալ ևս %1$d-ը</item>
+        <item quantity="other">Ցույց տալ ևս %1$d-ը</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Նոր նիստ %1$s-ում</string>
+    <string name="drawer_list_options">Ցուցակի ընտրանքներ</string>
+    <string name="drawer_list_options_group_by">Խմբավորել ըստ</string>
+    <string name="drawer_list_options_show">Ցույց տալ</string>
+    <string name="drawer_list_options_time">Ժամանակ</string>
+    <string name="drawer_list_options_project_subtitle">Թաքցվում է ըստ նախագծի խմբավորելիս</string>
+    <string name="drawer_list_options_server">Սերվեր</string>
+    <string name="drawer_list_options_count">Նիստերի քանակ</string>
+    <string name="drawer_list_options_count_subtitle">Ծալված բաժիններում</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d նիստ</item>
         <item quantity="other">%1$d նիստ</item>

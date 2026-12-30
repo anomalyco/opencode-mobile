@@ -11,7 +11,7 @@
     <string name="core_text_field_invalid_input_description">Đầu vào không hợp lệ</string>
     <!-- Session list grouping -->
     <string name="core_session_list_grouping_none_title">Không</string>
-    <string name="core_session_list_grouping_date_title">Ngày</string>
+    <string name="core_session_list_grouping_status_title">Trạng thái</string>
     <string name="core_session_list_grouping_project_title">Dự án</string>
     <string name="core_new_session_start_default_directory_title">Thư mục mặc định</string>
     <string name="core_new_session_start_recent_project_title">Dự án gần đây</string>

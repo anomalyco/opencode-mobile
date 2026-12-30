@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Kiinnitetyt</string>
     <string name="drawer_section_recents">Viimeaikaiset</string>
-    <string name="drawer_section_open">Avoimet</string>
-    <string name="drawer_section_today">Tänään</string>
-    <string name="drawer_section_older">Vanhemmat</string>
-    <string name="drawer_show_all">Näytä kaikki</string>
-    <string name="drawer_all_projects">Kaikki projektit</string>
+    <string name="drawer_section_recent">Viimeaikaiset</string>
+    <string name="drawer_section_unread">Lukemattomat</string>
+    <string name="drawer_section_running">Käynnissä</string>
+    <string name="drawer_section_projects">Projektit</string>
+    <string name="drawer_section_collapsed_state">Kutistettu</string>
+    <string name="drawer_section_expanded_state">Laajennettu</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Näytä %1$d lisää</item>
+        <item quantity="other">Näytä %1$d lisää</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Uusi istunto projektissa %1$s</string>
+    <string name="drawer_list_options">Luettelon asetukset</string>
+    <string name="drawer_list_options_group_by">Ryhmittele</string>
+    <string name="drawer_list_options_show">Näytä</string>
+    <string name="drawer_list_options_time">Aika</string>
+    <string name="drawer_list_options_project_subtitle">Piilotettu, kun ryhmitelty projektin mukaan</string>
+    <string name="drawer_list_options_server">Palvelin</string>
+    <string name="drawer_list_options_count">Istuntojen määrä</string>
+    <string name="drawer_list_options_count_subtitle">Kutistetuissa osioissa</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d istunto</item>
         <item quantity="other">%1$d istuntoa</item>

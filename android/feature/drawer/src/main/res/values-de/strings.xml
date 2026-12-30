@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Angeheftet</string>
     <string name="drawer_section_recents">Zuletzt verwendet</string>
-    <string name="drawer_section_open">Offen</string>
-    <string name="drawer_section_today">Heute</string>
-    <string name="drawer_section_older">Älter</string>
-    <string name="drawer_show_all">Alle anzeigen</string>
-    <string name="drawer_all_projects">Alle Projekte</string>
+    <string name="drawer_section_recent">Zuletzt verwendet</string>
+    <string name="drawer_section_unread">Ungelesen</string>
+    <string name="drawer_section_running">Wird ausgeführt</string>
+    <string name="drawer_section_projects">Projekte</string>
+    <string name="drawer_section_collapsed_state">Eingeklappt</string>
+    <string name="drawer_section_expanded_state">Ausgeklappt</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">%1$d weitere anzeigen</item>
+        <item quantity="other">%1$d weitere anzeigen</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Neue Sitzung in %1$s</string>
+    <string name="drawer_list_options">Listenoptionen</string>
+    <string name="drawer_list_options_group_by">Gruppieren nach</string>
+    <string name="drawer_list_options_show">Anzeigen</string>
+    <string name="drawer_list_options_time">Zeit</string>
+    <string name="drawer_list_options_project_subtitle">Bei Gruppierung nach Projekt ausgeblendet</string>
+    <string name="drawer_list_options_server">Server</string>
+    <string name="drawer_list_options_count">Sitzungsanzahl</string>
+    <string name="drawer_list_options_count_subtitle">Bei eingeklappten Abschnitten</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d Sitzung</item>
         <item quantity="other">%1$d Sitzungen</item>

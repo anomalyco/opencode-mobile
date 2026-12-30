@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Festede</string>
     <string name="drawer_section_recents">Nylige</string>
-    <string name="drawer_section_open">Åpne</string>
-    <string name="drawer_section_today">I dag</string>
-    <string name="drawer_section_older">Eldre</string>
-    <string name="drawer_show_all">Vis alle</string>
-    <string name="drawer_all_projects">Alle prosjekter</string>
+    <string name="drawer_section_recent">Nylige</string>
+    <string name="drawer_section_unread">Ulest</string>
+    <string name="drawer_section_running">Kjører</string>
+    <string name="drawer_section_projects">Prosjekter</string>
+    <string name="drawer_section_collapsed_state">Sammenfoldet</string>
+    <string name="drawer_section_expanded_state">Utvidet</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Vis %1$d til</item>
+        <item quantity="other">Vis %1$d til</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Ny sesjon i %1$s</string>
+    <string name="drawer_list_options">Listealternativer</string>
+    <string name="drawer_list_options_group_by">Grupper etter</string>
+    <string name="drawer_list_options_show">Vis</string>
+    <string name="drawer_list_options_time">Tid</string>
+    <string name="drawer_list_options_project_subtitle">Skjult når gruppert etter prosjekt</string>
+    <string name="drawer_list_options_server">Server</string>
+    <string name="drawer_list_options_count">Antall sesjoner</string>
+    <string name="drawer_list_options_count_subtitle">På sammenfoldede seksjoner</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d sesjon</item>
         <item quantity="other">%1$d sesjoner</item>

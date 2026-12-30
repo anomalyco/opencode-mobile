@@ -53,12 +53,27 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Připnuté</string>
     <string name="drawer_section_recents">Nedávné</string>
-    <string name="drawer_section_open">Otevřené</string>
-    <string name="drawer_section_today">Dnes</string>
-    <string name="drawer_section_older">Starší</string>
-    <string name="drawer_show_all">Zobrazit vše</string>
-    <string name="drawer_all_projects">Všechny projekty</string>
+    <string name="drawer_section_recent">Nedávné</string>
+    <string name="drawer_section_unread">Nepřečtené</string>
+    <string name="drawer_section_running">Probíhá</string>
+    <string name="drawer_section_projects">Projekty</string>
+    <string name="drawer_section_collapsed_state">Sbaleno</string>
+    <string name="drawer_section_expanded_state">Rozbaleno</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Zobrazit %1$d další</item>
+        <item quantity="few">Zobrazit další %1$d</item>
+        <item quantity="many">Zobrazit dalších %1$d</item>
+        <item quantity="other">Zobrazit dalších %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Nová relace v projektu %1$s</string>
+    <string name="drawer_list_options">Možnosti seznamu</string>
+    <string name="drawer_list_options_group_by">Seskupit podle</string>
+    <string name="drawer_list_options_show">Zobrazit</string>
+    <string name="drawer_list_options_time">Čas</string>
+    <string name="drawer_list_options_project_subtitle">Skryto při seskupení podle projektu</string>
+    <string name="drawer_list_options_server">Server</string>
+    <string name="drawer_list_options_count">Počet relací</string>
+    <string name="drawer_list_options_count_subtitle">U sbalených sekcí</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d relace</item>
         <item quantity="few">%1$d relace</item>

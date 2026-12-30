@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Sabitlenenler</string>
     <string name="drawer_section_recents">Son kullanılanlar</string>
-    <string name="drawer_section_open">Açık</string>
-    <string name="drawer_section_today">Bugün</string>
-    <string name="drawer_section_older">Daha eski</string>
-    <string name="drawer_show_all">Tümünü göster</string>
-    <string name="drawer_all_projects">Tüm projeler</string>
+    <string name="drawer_section_recent">Son kullanılanlar</string>
+    <string name="drawer_section_unread">Okunmamış</string>
+    <string name="drawer_section_running">Çalışıyor</string>
+    <string name="drawer_section_projects">Projeler</string>
+    <string name="drawer_section_collapsed_state">Daraltıldı</string>
+    <string name="drawer_section_expanded_state">Genişletildi</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">%1$d tane daha göster</item>
+        <item quantity="other">%1$d tane daha göster</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s projesinde yeni oturum</string>
+    <string name="drawer_list_options">Liste seçenekleri</string>
+    <string name="drawer_list_options_group_by">Gruplama</string>
+    <string name="drawer_list_options_show">Göster</string>
+    <string name="drawer_list_options_time">Zaman</string>
+    <string name="drawer_list_options_project_subtitle">Projeye göre gruplandığında gizlenir</string>
+    <string name="drawer_list_options_server">Sunucu</string>
+    <string name="drawer_list_options_count">Oturum sayısı</string>
+    <string name="drawer_list_options_count_subtitle">Daraltılmış bölümlerde</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d oturum</item>
         <item quantity="other">%1$d oturum</item>

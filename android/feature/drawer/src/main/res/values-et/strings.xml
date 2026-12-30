@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Kinnitatud</string>
     <string name="drawer_section_recents">Hiljutised</string>
-    <string name="drawer_section_open">Avatud</string>
-    <string name="drawer_section_today">Täna</string>
-    <string name="drawer_section_older">Vanemad</string>
-    <string name="drawer_show_all">Näita kõiki</string>
-    <string name="drawer_all_projects">Kõik projektid</string>
+    <string name="drawer_section_recent">Hiljutised</string>
+    <string name="drawer_section_unread">Lugemata</string>
+    <string name="drawer_section_running">Töös</string>
+    <string name="drawer_section_projects">Projektid</string>
+    <string name="drawer_section_collapsed_state">Ahendatud</string>
+    <string name="drawer_section_expanded_state">Laiendatud</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Näita veel %1$d</item>
+        <item quantity="other">Näita veel %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Uus seanss projektis %1$s</string>
+    <string name="drawer_list_options">Nimekirja valikud</string>
+    <string name="drawer_list_options_group_by">Rühmita</string>
+    <string name="drawer_list_options_show">Näita</string>
+    <string name="drawer_list_options_time">Aeg</string>
+    <string name="drawer_list_options_project_subtitle">Peidetud projekti järgi rühmitamisel</string>
+    <string name="drawer_list_options_server">Server</string>
+    <string name="drawer_list_options_count">Seansside arv</string>
+    <string name="drawer_list_options_count_subtitle">Ahendatud jaotistel</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d seanss</item>
         <item quantity="other">%1$d seanssi</item>

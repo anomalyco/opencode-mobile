@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Rögzített</string>
     <string name="drawer_section_recents">Legutóbbiak</string>
-    <string name="drawer_section_open">Nyitott</string>
-    <string name="drawer_section_today">Ma</string>
-    <string name="drawer_section_older">Régebbi</string>
-    <string name="drawer_show_all">Összes megjelenítése</string>
-    <string name="drawer_all_projects">Minden projekt</string>
+    <string name="drawer_section_recent">Legutóbbiak</string>
+    <string name="drawer_section_unread">Olvasatlan</string>
+    <string name="drawer_section_running">Fut</string>
+    <string name="drawer_section_projects">Projektek</string>
+    <string name="drawer_section_collapsed_state">Összecsukva</string>
+    <string name="drawer_section_expanded_state">Kibontva</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">További %1$d megjelenítése</item>
+        <item quantity="other">További %1$d megjelenítése</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Új munkamenet a projektben: %1$s</string>
+    <string name="drawer_list_options">Lista beállításai</string>
+    <string name="drawer_list_options_group_by">Csoportosítás</string>
+    <string name="drawer_list_options_show">Megjelenítés</string>
+    <string name="drawer_list_options_time">Idő</string>
+    <string name="drawer_list_options_project_subtitle">Projekt szerinti csoportosításkor rejtett</string>
+    <string name="drawer_list_options_server">Kiszolgáló</string>
+    <string name="drawer_list_options_count">Munkamenetek száma</string>
+    <string name="drawer_list_options_count_subtitle">Összecsukott szakaszokon</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d munkamenet</item>
         <item quantity="other">%1$d munkamenet</item>

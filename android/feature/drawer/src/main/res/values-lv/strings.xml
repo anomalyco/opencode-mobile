@@ -52,12 +52,26 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Piespraustās</string>
     <string name="drawer_section_recents">Nesen lietotie</string>
-    <string name="drawer_section_open">Atvērtās</string>
-    <string name="drawer_section_today">Šodien</string>
-    <string name="drawer_section_older">Vecākas</string>
-    <string name="drawer_show_all">Rādīt visas</string>
-    <string name="drawer_all_projects">Visi projekti</string>
+    <string name="drawer_section_recent">Nesenās</string>
+    <string name="drawer_section_unread">Nelasītās</string>
+    <string name="drawer_section_running">Darbojas</string>
+    <string name="drawer_section_projects">Projekti</string>
+    <string name="drawer_section_collapsed_state">Sakļauts</string>
+    <string name="drawer_section_expanded_state">Izvērsts</string>
+    <plurals name="drawer_show_more">
+        <item quantity="zero">Rādīt vēl %1$d</item>
+        <item quantity="one">Rādīt vēl %1$d</item>
+        <item quantity="other">Rādīt vēl %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Jauna sesija projektā %1$s</string>
+    <string name="drawer_list_options">Saraksta opcijas</string>
+    <string name="drawer_list_options_group_by">Grupēt pēc</string>
+    <string name="drawer_list_options_show">Rādīt</string>
+    <string name="drawer_list_options_time">Laiks</string>
+    <string name="drawer_list_options_project_subtitle">Paslēpts, ja grupēts pēc projekta</string>
+    <string name="drawer_list_options_server">Serveris</string>
+    <string name="drawer_list_options_count">Sesiju skaits</string>
+    <string name="drawer_list_options_count_subtitle">Sakļautās sadaļās</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="zero">%1$d sesiju</item>
         <item quantity="one">%1$d sesija</item>

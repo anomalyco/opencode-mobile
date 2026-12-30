@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">ޕިންކޮށްފައި</string>
     <string name="drawer_section_recents">ފަހުގެ</string>
-    <string name="drawer_section_open">ހުޅުވާފައި</string>
-    <string name="drawer_section_today">މިއަދު</string>
-    <string name="drawer_section_older">ކުރީގެ</string>
-    <string name="drawer_show_all">ހުރިހާ އެއްޗެއް ދައްކާ</string>
-    <string name="drawer_all_projects">ހުރިހާ ޕްރޮޖެކްޓްތައް</string>
+    <string name="drawer_section_recent">ފަހުގެ</string>
+    <string name="drawer_section_unread">ނުކިޔާ</string>
+    <string name="drawer_section_running">ހިނގަމުން</string>
+    <string name="drawer_section_projects">ޕްރޮޖެކްޓްތައް</string>
+    <string name="drawer_section_collapsed_state">ކުޑަކޮށްފައި</string>
+    <string name="drawer_section_expanded_state">ފުޅާކޮށްފައި</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">އިތުރު %1$d ދައްކާ</item>
+        <item quantity="other">އިތުރު %1$d ދައްކާ</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s ގައި އައު ސެޝަން</string>
+    <string name="drawer_list_options">ލިސްޓް އޮޕްޝަންތައް</string>
+    <string name="drawer_list_options_group_by">ގްރޫޕްކުރާ ގޮތް</string>
+    <string name="drawer_list_options_show">ދައްކާ</string>
+    <string name="drawer_list_options_time">ވަގުތު</string>
+    <string name="drawer_list_options_project_subtitle">ޕްރޮޖެކްޓުން ގްރޫޕްކުރުމުން ފޮރުވާފައި</string>
+    <string name="drawer_list_options_server">ސަރވަރ</string>
+    <string name="drawer_list_options_count">ސެޝަންގެ އަދަދު</string>
+    <string name="drawer_list_options_count_subtitle">ކުޑަކޮށްފައިވާ ބައިތަކުގައި</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d ސެޝަން</item>
         <item quantity="other">%1$d ސެޝަން</item>

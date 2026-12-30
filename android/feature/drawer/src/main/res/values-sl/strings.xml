@@ -53,12 +53,27 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Pripete</string>
     <string name="drawer_section_recents">Nedavne</string>
-    <string name="drawer_section_open">Odprte</string>
-    <string name="drawer_section_today">Danes</string>
-    <string name="drawer_section_older">Starejše</string>
-    <string name="drawer_show_all">Prikaži vse</string>
-    <string name="drawer_all_projects">Vsi projekti</string>
+    <string name="drawer_section_recent">Nedavno</string>
+    <string name="drawer_section_unread">Neprebrano</string>
+    <string name="drawer_section_running">V teku</string>
+    <string name="drawer_section_projects">Projekti</string>
+    <string name="drawer_section_collapsed_state">Strnjeno</string>
+    <string name="drawer_section_expanded_state">Razširjeno</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Prikaži še %1$d</item>
+        <item quantity="two">Prikaži še %1$d</item>
+        <item quantity="few">Prikaži še %1$d</item>
+        <item quantity="other">Prikaži še %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Nova seja v %1$s</string>
+    <string name="drawer_list_options">Možnosti seznama</string>
+    <string name="drawer_list_options_group_by">Združi po</string>
+    <string name="drawer_list_options_show">Prikaži</string>
+    <string name="drawer_list_options_time">Čas</string>
+    <string name="drawer_list_options_project_subtitle">Skrito pri združevanju po projektu</string>
+    <string name="drawer_list_options_server">Strežnik</string>
+    <string name="drawer_list_options_count">Število sej</string>
+    <string name="drawer_list_options_count_subtitle">Na strnjenih razdelkih</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d seja</item>
         <item quantity="two">%1$d seji</item>

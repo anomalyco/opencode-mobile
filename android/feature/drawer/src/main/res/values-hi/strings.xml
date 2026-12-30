@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">पिन किए गए</string>
     <string name="drawer_section_recents">हाल के</string>
-    <string name="drawer_section_open">खुले</string>
-    <string name="drawer_section_today">आज</string>
-    <string name="drawer_section_older">पुराने</string>
-    <string name="drawer_show_all">सभी दिखाएँ</string>
-    <string name="drawer_all_projects">सभी प्रोजेक्ट</string>
+    <string name="drawer_section_recent">हाल के</string>
+    <string name="drawer_section_unread">न पढ़े गए</string>
+    <string name="drawer_section_running">चल रहा है</string>
+    <string name="drawer_section_projects">प्रोजेक्ट</string>
+    <string name="drawer_section_collapsed_state">संक्षिप्त</string>
+    <string name="drawer_section_expanded_state">विस्तृत</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">%1$d और दिखाएँ</item>
+        <item quantity="other">%1$d और दिखाएँ</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s में नया सेशन</string>
+    <string name="drawer_list_options">सूची के विकल्प</string>
+    <string name="drawer_list_options_group_by">समूहित करें</string>
+    <string name="drawer_list_options_show">दिखाएँ</string>
+    <string name="drawer_list_options_time">समय</string>
+    <string name="drawer_list_options_project_subtitle">प्रोजेक्ट के अनुसार समूहित होने पर छिपा रहता है</string>
+    <string name="drawer_list_options_server">सर्वर</string>
+    <string name="drawer_list_options_count">सेशन की संख्या</string>
+    <string name="drawer_list_options_count_subtitle">संक्षिप्त सेक्शन पर</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d सेशन</item>
         <item quantity="other">%1$d सेशन</item>

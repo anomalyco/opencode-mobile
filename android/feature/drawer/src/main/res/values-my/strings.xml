@@ -50,12 +50,24 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">ထိပ်တွင် ချိတ်ထားသည်များ</string>
     <string name="drawer_section_recents">လတ်တလော</string>
-    <string name="drawer_section_open">ဖွင့်ထားသည်</string>
-    <string name="drawer_section_today">ယနေ့</string>
-    <string name="drawer_section_older">အဟောင်းများ</string>
-    <string name="drawer_show_all">အားလုံးကို ပြပါ။</string>
-    <string name="drawer_all_projects">ပရောဂျက်အားလုံး</string>
+    <string name="drawer_section_recent">လတ်တလော</string>
+    <string name="drawer_section_unread">မဖတ်ရသေး</string>
+    <string name="drawer_section_running">လုပ်ဆောင်နေသည်</string>
+    <string name="drawer_section_projects">ပရောဂျက်များ</string>
+    <string name="drawer_section_collapsed_state">ခေါက်သိမ်းထားသည်</string>
+    <string name="drawer_section_expanded_state">ချဲ့ထားသည်</string>
+    <plurals name="drawer_show_more">
+        <item quantity="other">နောက်ထပ် %1$d ခု ပြပါ</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s တွင် စက်ရှင်အသစ်</string>
+    <string name="drawer_list_options">စာရင်း ရွေးချယ်စရာများ</string>
+    <string name="drawer_list_options_group_by">အုပ်စုဖွဲ့ရန်</string>
+    <string name="drawer_list_options_show">ပြရန်</string>
+    <string name="drawer_list_options_time">အချိန်</string>
+    <string name="drawer_list_options_project_subtitle">ပရောဂျက်အလိုက် အုပ်စုဖွဲ့ထားချိန်တွင် ဖျောက်ထားသည်</string>
+    <string name="drawer_list_options_server">ဆာဗာ</string>
+    <string name="drawer_list_options_count">စက်ရှင် အရေအတွက်</string>
+    <string name="drawer_list_options_count_subtitle">ခေါက်သိမ်းထားသော ကဏ္ဍများတွင်</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="other">စက်ရှင် %1$d ခု</item>
     </plurals>

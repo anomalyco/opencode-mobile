@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Mahkamlangan</string>
     <string name="drawer_section_recents">Oxirgilar</string>
-    <string name="drawer_section_open">Ochiq</string>
-    <string name="drawer_section_today">Bugun</string>
-    <string name="drawer_section_older">Eskiroq</string>
-    <string name="drawer_show_all">Hammasini ko‘rsatish</string>
-    <string name="drawer_all_projects">Barcha loyihalar</string>
+    <string name="drawer_section_recent">Oxirgilar</string>
+    <string name="drawer_section_unread">O‘qilmagan</string>
+    <string name="drawer_section_running">Ishlamoqda</string>
+    <string name="drawer_section_projects">Loyihalar</string>
+    <string name="drawer_section_collapsed_state">Yig\'ilgan</string>
+    <string name="drawer_section_expanded_state">Kengaytirilgan</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Yana %1$d ta ko‘rsatish</item>
+        <item quantity="other">Yana %1$d ta ko‘rsatish</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s’da yangi sessiya</string>
+    <string name="drawer_list_options">Roʻyxat parametrlari</string>
+    <string name="drawer_list_options_group_by">Guruhlash</string>
+    <string name="drawer_list_options_show">Ko‘rsatish</string>
+    <string name="drawer_list_options_time">Vaqt</string>
+    <string name="drawer_list_options_project_subtitle">Loyiha bo‘yicha guruhlanganda yashiriladi</string>
+    <string name="drawer_list_options_server">Server</string>
+    <string name="drawer_list_options_count">Sessiyalar soni</string>
+    <string name="drawer_list_options_count_subtitle">Yig‘ilgan bo‘limlarda</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d ta sessiya</item>
         <item quantity="other">%1$d ta sessiya</item>

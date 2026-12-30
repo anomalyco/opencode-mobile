@@ -55,12 +55,29 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">مثبّتة</string>
     <string name="drawer_section_recents">الأخيرة</string>
-    <string name="drawer_section_open">المفتوحة</string>
-    <string name="drawer_section_today">اليوم</string>
-    <string name="drawer_section_older">الأقدم</string>
-    <string name="drawer_show_all">إظهار الكل</string>
-    <string name="drawer_all_projects">كل المشاريع</string>
+    <string name="drawer_section_recent">الأخيرة</string>
+    <string name="drawer_section_unread">غير مقروءة</string>
+    <string name="drawer_section_running">قيد التشغيل</string>
+    <string name="drawer_section_projects">المشاريع</string>
+    <string name="drawer_section_collapsed_state">مطوي</string>
+    <string name="drawer_section_expanded_state">موسّع</string>
+    <plurals name="drawer_show_more">
+        <item quantity="zero">عرض المزيد (%1$d)</item>
+        <item quantity="one">عرض المزيد (%1$d)</item>
+        <item quantity="two">عرض المزيد (%1$d)</item>
+        <item quantity="few">عرض المزيد (%1$d)</item>
+        <item quantity="many">عرض المزيد (%1$d)</item>
+        <item quantity="other">عرض المزيد (%1$d)</item>
+    </plurals>
     <string name="drawer_new_session_in_project">جلسة جديدة في %1$s</string>
+    <string name="drawer_list_options">خيارات القائمة</string>
+    <string name="drawer_list_options_group_by">التجميع حسب</string>
+    <string name="drawer_list_options_show">إظهار</string>
+    <string name="drawer_list_options_time">الوقت</string>
+    <string name="drawer_list_options_project_subtitle">مخفي عند التجميع حسب المشروع</string>
+    <string name="drawer_list_options_server">الخادم</string>
+    <string name="drawer_list_options_count">عدد الجلسات</string>
+    <string name="drawer_list_options_count_subtitle">في الأقسام المطوية</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="zero">%1$d جلسات</item>
         <item quantity="one">%1$d جلسة</item>

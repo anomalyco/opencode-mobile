@@ -50,12 +50,24 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">고정됨</string>
     <string name="drawer_section_recents">최근</string>
-    <string name="drawer_section_open">열림</string>
-    <string name="drawer_section_today">오늘</string>
-    <string name="drawer_section_older">이전</string>
-    <string name="drawer_show_all">모두 표시</string>
-    <string name="drawer_all_projects">모든 프로젝트</string>
+    <string name="drawer_section_recent">최근</string>
+    <string name="drawer_section_unread">읽지 않음</string>
+    <string name="drawer_section_running">실행 중</string>
+    <string name="drawer_section_projects">프로젝트</string>
+    <string name="drawer_section_collapsed_state">접힘</string>
+    <string name="drawer_section_expanded_state">펼쳐짐</string>
+    <plurals name="drawer_show_more">
+        <item quantity="other">%1$d개 더 보기</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s에 새 세션 만들기</string>
+    <string name="drawer_list_options">목록 옵션</string>
+    <string name="drawer_list_options_group_by">그룹화 기준</string>
+    <string name="drawer_list_options_show">표시</string>
+    <string name="drawer_list_options_time">시간</string>
+    <string name="drawer_list_options_project_subtitle">프로젝트별로 그룹화할 때 숨김</string>
+    <string name="drawer_list_options_server">서버</string>
+    <string name="drawer_list_options_count">세션 수</string>
+    <string name="drawer_list_options_count_subtitle">접힌 섹션에 표시</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="other">세션 %1$d개</item>
     </plurals>

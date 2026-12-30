@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">ჩამაგრებული</string>
     <string name="drawer_section_recents">ბოლო</string>
-    <string name="drawer_section_open">ღია</string>
-    <string name="drawer_section_today">დღეს</string>
-    <string name="drawer_section_older">ძველი</string>
-    <string name="drawer_show_all">ყველას ჩვენება</string>
-    <string name="drawer_all_projects">ყველა პროექტი</string>
+    <string name="drawer_section_recent">ბოლო</string>
+    <string name="drawer_section_unread">წაუკითხავი</string>
+    <string name="drawer_section_running">მიმდინარეობს</string>
+    <string name="drawer_section_projects">პროექტები</string>
+    <string name="drawer_section_collapsed_state">ჩაკეცილი</string>
+    <string name="drawer_section_expanded_state">გაშლილი</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">კიდევ %1$d-ის ჩვენება</item>
+        <item quantity="other">კიდევ %1$d-ის ჩვენება</item>
+    </plurals>
     <string name="drawer_new_session_in_project">ახალი სესია პროექტში %1$s</string>
+    <string name="drawer_list_options">სიის პარამეტრები</string>
+    <string name="drawer_list_options_group_by">დაჯგუფება</string>
+    <string name="drawer_list_options_show">ჩვენება</string>
+    <string name="drawer_list_options_time">დრო</string>
+    <string name="drawer_list_options_project_subtitle">დამალულია პროექტის მიხედვით დაჯგუფებისას</string>
+    <string name="drawer_list_options_server">სერვერი</string>
+    <string name="drawer_list_options_count">სესიების რაოდენობა</string>
+    <string name="drawer_list_options_count_subtitle">ჩაკეცილ სექციებზე</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d სესია</item>
         <item quantity="other">%1$d სესია</item>

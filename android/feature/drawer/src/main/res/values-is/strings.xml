@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Festar</string>
     <string name="drawer_section_recents">Nýlegt</string>
-    <string name="drawer_section_open">Opið</string>
-    <string name="drawer_section_today">Í dag</string>
-    <string name="drawer_section_older">Eldri</string>
-    <string name="drawer_show_all">Sýna allt</string>
-    <string name="drawer_all_projects">Öll verkefni</string>
+    <string name="drawer_section_recent">Nýlegt</string>
+    <string name="drawer_section_unread">Ólesið</string>
+    <string name="drawer_section_running">Í gangi</string>
+    <string name="drawer_section_projects">Verkefni</string>
+    <string name="drawer_section_collapsed_state">Samandregið</string>
+    <string name="drawer_section_expanded_state">Útvíkkað</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Sýna %1$d í viðbót</item>
+        <item quantity="other">Sýna %1$d í viðbót</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Ný seta í %1$s</string>
+    <string name="drawer_list_options">Valkostir lista</string>
+    <string name="drawer_list_options_group_by">Flokka eftir</string>
+    <string name="drawer_list_options_show">Sýna</string>
+    <string name="drawer_list_options_time">Tími</string>
+    <string name="drawer_list_options_project_subtitle">Falið þegar flokkað er eftir verkefni</string>
+    <string name="drawer_list_options_server">Netþjónn</string>
+    <string name="drawer_list_options_count">Fjöldi setna</string>
+    <string name="drawer_list_options_count_subtitle">Á samandregnum hlutum</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d seta</item>
         <item quantity="other">%1$d setur</item>

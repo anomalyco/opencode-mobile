@@ -50,12 +50,24 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">ปักหมุดแล้ว</string>
     <string name="drawer_section_recents">ล่าสุด</string>
-    <string name="drawer_section_open">เปิดอยู่</string>
-    <string name="drawer_section_today">วันนี้</string>
-    <string name="drawer_section_older">ก่อนหน้านี้</string>
-    <string name="drawer_show_all">แสดงทั้งหมด</string>
-    <string name="drawer_all_projects">ทุกโปรเจกต์</string>
+    <string name="drawer_section_recent">ล่าสุด</string>
+    <string name="drawer_section_unread">ยังไม่อ่าน</string>
+    <string name="drawer_section_running">กำลังทำงาน</string>
+    <string name="drawer_section_projects">โปรเจกต์</string>
+    <string name="drawer_section_collapsed_state">ย่อแล้ว</string>
+    <string name="drawer_section_expanded_state">ขยายแล้ว</string>
+    <plurals name="drawer_show_more">
+        <item quantity="other">แสดงอีก %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">เซสชันใหม่ใน %1$s</string>
+    <string name="drawer_list_options">ตัวเลือกรายการ</string>
+    <string name="drawer_list_options_group_by">จัดกลุ่มตาม</string>
+    <string name="drawer_list_options_show">แสดง</string>
+    <string name="drawer_list_options_time">เวลา</string>
+    <string name="drawer_list_options_project_subtitle">ซ่อนเมื่อจัดกลุ่มตามโปรเจกต์</string>
+    <string name="drawer_list_options_server">เซิร์ฟเวอร์</string>
+    <string name="drawer_list_options_count">จำนวนเซสชัน</string>
+    <string name="drawer_list_options_count_subtitle">ในส่วนที่ย่อไว้</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="other">%1$d เซสชัน</item>
     </plurals>

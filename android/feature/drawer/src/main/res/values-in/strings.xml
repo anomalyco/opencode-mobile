@@ -50,12 +50,24 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Disematkan</string>
     <string name="drawer_section_recents">Terbaru</string>
-    <string name="drawer_section_open">Terbuka</string>
-    <string name="drawer_section_today">Hari ini</string>
-    <string name="drawer_section_older">Lebih lama</string>
-    <string name="drawer_show_all">Tampilkan semua</string>
-    <string name="drawer_all_projects">Semua proyek</string>
+    <string name="drawer_section_recent">Terbaru</string>
+    <string name="drawer_section_unread">Belum dibaca</string>
+    <string name="drawer_section_running">Berjalan</string>
+    <string name="drawer_section_projects">Proyek</string>
+    <string name="drawer_section_collapsed_state">Diciutkan</string>
+    <string name="drawer_section_expanded_state">Dibentangkan</string>
+    <plurals name="drawer_show_more">
+        <item quantity="other">Tampilkan %1$d lagi</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Sesi baru di %1$s</string>
+    <string name="drawer_list_options">Opsi daftar</string>
+    <string name="drawer_list_options_group_by">Kelompokkan menurut</string>
+    <string name="drawer_list_options_show">Tampilkan</string>
+    <string name="drawer_list_options_time">Waktu</string>
+    <string name="drawer_list_options_project_subtitle">Disembunyikan saat dikelompokkan menurut proyek</string>
+    <string name="drawer_list_options_server">Server</string>
+    <string name="drawer_list_options_count">Jumlah sesi</string>
+    <string name="drawer_list_options_count_subtitle">Di bagian yang diciutkan</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="other">%1$d sesi</item>
     </plurals>

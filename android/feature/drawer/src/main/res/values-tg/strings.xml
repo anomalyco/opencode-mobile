@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Собитшуда</string>
     <string name="drawer_section_recents">Охиринҳо</string>
-    <string name="drawer_section_open">Кушода</string>
-    <string name="drawer_section_today">Имрӯз</string>
-    <string name="drawer_section_older">Пешина</string>
-    <string name="drawer_show_all">Ҳамаро нишон диҳед</string>
-    <string name="drawer_all_projects">Ҳамаи лоиҳаҳо</string>
+    <string name="drawer_section_recent">Охиринҳо</string>
+    <string name="drawer_section_unread">Нохонда</string>
+    <string name="drawer_section_running">Иҷро мешавад</string>
+    <string name="drawer_section_projects">Лоиҳаҳо</string>
+    <string name="drawer_section_collapsed_state">Ҷамъшуда</string>
+    <string name="drawer_section_expanded_state">Васеъшуда</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Боз %1$d-то нишон диҳед</item>
+        <item quantity="other">Боз %1$d-то нишон диҳед</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Сеанси нав дар %1$s</string>
+    <string name="drawer_list_options">Имконоти рӯйхат</string>
+    <string name="drawer_list_options_group_by">Гурӯҳбандӣ аз рӯи</string>
+    <string name="drawer_list_options_show">Нишон додан</string>
+    <string name="drawer_list_options_time">Вақт</string>
+    <string name="drawer_list_options_project_subtitle">Ҳангоми гурӯҳбандӣ аз рӯи лоиҳа пинҳон аст</string>
+    <string name="drawer_list_options_server">Сервер</string>
+    <string name="drawer_list_options_count">Шумораи сессияҳо</string>
+    <string name="drawer_list_options_count_subtitle">Дар бахшҳои ҷамъшуда</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d сессия</item>
         <item quantity="other">%1$d сессия</item>

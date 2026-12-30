@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Bərkidilmiş</string>
     <string name="drawer_section_recents">Son istifadə olunanlar</string>
-    <string name="drawer_section_open">Açıq</string>
-    <string name="drawer_section_today">Bu gün</string>
-    <string name="drawer_section_older">Daha əvvəl</string>
-    <string name="drawer_show_all">Hamısını göstər</string>
-    <string name="drawer_all_projects">Bütün layihələr</string>
+    <string name="drawer_section_recent">Son istifadə olunanlar</string>
+    <string name="drawer_section_unread">Oxunmamış</string>
+    <string name="drawer_section_running">İşləyir</string>
+    <string name="drawer_section_projects">Layihələr</string>
+    <string name="drawer_section_collapsed_state">Yığılıb</string>
+    <string name="drawer_section_expanded_state">Genişləndirilib</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Daha %1$d göstər</item>
+        <item quantity="other">Daha %1$d göstər</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s layihəsində yeni sessiya</string>
+    <string name="drawer_list_options">Siyahı seçimləri</string>
+    <string name="drawer_list_options_group_by">Qruplaşdır</string>
+    <string name="drawer_list_options_show">Göstər</string>
+    <string name="drawer_list_options_time">Vaxt</string>
+    <string name="drawer_list_options_project_subtitle">Layihəyə görə qruplaşdırıldıqda gizlədilir</string>
+    <string name="drawer_list_options_server">Server</string>
+    <string name="drawer_list_options_count">Sessiya sayı</string>
+    <string name="drawer_list_options_count_subtitle">Yığılmış bölmələrdə</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d sessiya</item>
         <item quantity="other">%1$d sessiya</item>

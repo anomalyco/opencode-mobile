@@ -50,12 +50,24 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">གཏན་བཟུང་འབད་ཡོདཔ།</string>
     <string name="drawer_section_recents">འཕྲལ་གྱི།</string>
-    <string name="drawer_section_open">ཕྱེ་ཕྱེཝ</string>
-    <string name="drawer_section_today">ད་རེས</string>
-    <string name="drawer_section_older">རྙིང་སུ</string>
-    <string name="drawer_show_all">ཆ་མཉམ་སྟོན།</string>
-    <string name="drawer_all_projects">ལས་གཞི་ཆ་མཉམ།</string>
+    <string name="drawer_section_recent">འཕྲལ་གྱི།</string>
+    <string name="drawer_section_unread">མ་ལྷགཔ།</string>
+    <string name="drawer_section_running">གཡོག་བཀོལ་དོ།</string>
+    <string name="drawer_section_projects">ལས་གཞི་ཚུ།</string>
+    <string name="drawer_section_collapsed_state">བརྡིབས་ཡོདཔ།</string>
+    <string name="drawer_section_expanded_state">རྒྱ་བསྐྱེད་ཡོདཔ།</string>
+    <plurals name="drawer_show_more">
+        <item quantity="other">ད་རུང་ %1$d སྟོན།</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s ནང་ལཱ་ཡུན་གསརཔ།</string>
+    <string name="drawer_list_options">ཐོའི་གདམ་ཁ་ཚུ།</string>
+    <string name="drawer_list_options_group_by">སྡེ་ཚན་བཟོ་ཐངས།</string>
+    <string name="drawer_list_options_show">སྟོན།</string>
+    <string name="drawer_list_options_time">དུས་ཚོད།</string>
+    <string name="drawer_list_options_project_subtitle">ལས་གཞི་འཁྲིལ་ཏེ་སྡེ་ཚན་བཟོཝ་ད་སྦ་བཞག་ཡོདཔ།</string>
+    <string name="drawer_list_options_server">སར་བར།</string>
+    <string name="drawer_list_options_count">ལཱ་ཡུན་གྱི་གྱངས་ཁ།</string>
+    <string name="drawer_list_options_count_subtitle">བརྡིབས་ཡོད་པའི་དབྱེ་ཚན་ཚུ་གུར།</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="other">ལཱ་ཡུན་ %1$d</item>
     </plurals>

@@ -50,12 +50,24 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Đã ghim</string>
     <string name="drawer_section_recents">Gần đây</string>
-    <string name="drawer_section_open">Đang mở</string>
-    <string name="drawer_section_today">Hôm nay</string>
-    <string name="drawer_section_older">Cũ hơn</string>
-    <string name="drawer_show_all">Hiển thị tất cả</string>
-    <string name="drawer_all_projects">Tất cả dự án</string>
+    <string name="drawer_section_recent">Gần đây</string>
+    <string name="drawer_section_unread">Chưa đọc</string>
+    <string name="drawer_section_running">Đang chạy</string>
+    <string name="drawer_section_projects">Dự án</string>
+    <string name="drawer_section_collapsed_state">Đã thu gọn</string>
+    <string name="drawer_section_expanded_state">Đã mở rộng</string>
+    <plurals name="drawer_show_more">
+        <item quantity="other">Hiển thị thêm %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Phiên mới trong %1$s</string>
+    <string name="drawer_list_options">Tùy chọn danh sách</string>
+    <string name="drawer_list_options_group_by">Nhóm theo</string>
+    <string name="drawer_list_options_show">Hiển thị</string>
+    <string name="drawer_list_options_time">Thời gian</string>
+    <string name="drawer_list_options_project_subtitle">Ẩn khi nhóm theo dự án</string>
+    <string name="drawer_list_options_server">Máy chủ</string>
+    <string name="drawer_list_options_count">Số lượng phiên</string>
+    <string name="drawer_list_options_count_subtitle">Trên các mục đã thu gọn</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="other">%1$d phiên</item>
     </plurals>

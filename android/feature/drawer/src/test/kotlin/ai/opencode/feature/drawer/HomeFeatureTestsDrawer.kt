@@ -88,33 +88,32 @@ class HomeFeatureTestsDrawer {
     }
 
     @Test
-    fun openedSessionsJoinOpenUntilClosed() = homeTest { h ->
-        val first = session("first", "First", date(20))
-        val second = session("second", "Second", date(10))
-        val store = h.store(h.state { HomeFeature.State(server, snapshot(listOf(first, second))) }) {
-            this[Clock] = ImmediateClock()
-            this[ExperimentalFeatures] = ExperimentalFeatures.enabling(setOf(ExperimentalFeature.sessionList))
-            this[OpenCodeClient] = OpenCodeClient.testValue.copy(
-                homeAttention = { _, _, _ -> emptySet() },
-                getSession = { _, id -> if (id == first.id) first else second },
-                transcript = { _, _, _ -> emptyList() },
-                viewSession = { _, _, _ -> },
-            )
-        }
+    fun sessionListOptionsAndFoldsPersist() = homeTest { h ->
+        val store = h.store(h.state { HomeFeature.State(server, snapshot(emptyList())) })
         store.exhaustive = false
 
-        store.send(Action.SessionTapped(second.id))
-        store.send(Action.SessionTapped(first.id))
-        assertEquals("the last one opened leads", listOf(key(first.id), key(second.id)), store.state.openSessionKeys)
-        store.send(Action.SessionTapped(second.id))
-        assertEquals("an open session keeps its place", listOf(key(first.id), key(second.id)), store.state.openSessionKeys)
-        assertEquals("a relaunch reads the same file", store.state.openSessionKeys, h.shared(SharedKeys.openSessionKeys))
+        assertEquals(ai.opencode.core.sharing.SessionListGrouping.None, h.shared(SharedKeys.sessionListGrouping))
+        assertFalse(h.shared(SharedKeys.sessionListShowsTime))
+        assertFalse(h.shared(SharedKeys.sessionListShowsProject))
+        assertFalse(h.shared(SharedKeys.sessionListShowsServer))
+        assertTrue(h.shared(SharedKeys.sessionListShowsCount))
 
-        store.send(Action.OpenSessionClosed(second.id, server))
-        assertEquals(listOf(key(first.id)), store.state.openSessionKeys)
-        h.state { store.state.purgingSession(first.id) }
-        assertTrue("deleting a session forgets that it was open", h.shared(SharedKeys.openSessionKeys).isEmpty())
-        h.skipInFlightEffects()
+        store.send(Action.SessionListGroupingChanged(ai.opencode.core.sharing.SessionListGrouping.Status))
+        store.send(Action.SessionListShowsTimeChanged(true))
+        store.send(Action.SessionListShowsProjectChanged(true))
+        store.send(Action.SessionListShowsServerChanged(true))
+        store.send(Action.SessionListShowsCountChanged(false))
+        store.send(Action.SessionListSectionToggled("needs"))
+
+        assertEquals(ai.opencode.core.sharing.SessionListGrouping.Status, h.shared(SharedKeys.sessionListGrouping))
+        assertTrue(h.shared(SharedKeys.sessionListShowsTime))
+        assertTrue(h.shared(SharedKeys.sessionListShowsProject))
+        assertTrue(h.shared(SharedKeys.sessionListShowsServer))
+        assertFalse(h.shared(SharedKeys.sessionListShowsCount))
+        assertEquals(setOf("needs"), h.shared(SharedKeys.sessionListCollapsedSections))
+
+        store.send(Action.SessionListSectionToggled("needs"))
+        assertTrue(h.shared(SharedKeys.sessionListCollapsedSections).isEmpty())
     }
 
     @Test

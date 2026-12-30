@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">سنجاق‌شده</string>
     <string name="drawer_section_recents">اخیر</string>
-    <string name="drawer_section_open">باز</string>
-    <string name="drawer_section_today">امروز</string>
-    <string name="drawer_section_older">قدیمی‌تر</string>
-    <string name="drawer_show_all">نمایش همه</string>
-    <string name="drawer_all_projects">همه پروژه‌ها</string>
+    <string name="drawer_section_recent">اخیر</string>
+    <string name="drawer_section_unread">خوانده‌نشده</string>
+    <string name="drawer_section_running">در حال اجرا</string>
+    <string name="drawer_section_projects">پروژه‌ها</string>
+    <string name="drawer_section_collapsed_state">جمع‌شده</string>
+    <string name="drawer_section_expanded_state">بازشده</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">نمایش %1$d مورد دیگر</item>
+        <item quantity="other">نمایش %1$d مورد دیگر</item>
+    </plurals>
     <string name="drawer_new_session_in_project">جلسه جدید در %1$s</string>
+    <string name="drawer_list_options">گزینه‌های فهرست</string>
+    <string name="drawer_list_options_group_by">گروه‌بندی بر اساس</string>
+    <string name="drawer_list_options_show">نمایش</string>
+    <string name="drawer_list_options_time">زمان</string>
+    <string name="drawer_list_options_project_subtitle">هنگام گروه‌بندی بر اساس پروژه پنهان است</string>
+    <string name="drawer_list_options_server">سرور</string>
+    <string name="drawer_list_options_count">تعداد جلسات</string>
+    <string name="drawer_list_options_count_subtitle">در بخش‌های جمع‌شده</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d جلسه</item>
         <item quantity="other">%1$d جلسه</item>

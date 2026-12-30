@@ -52,12 +52,26 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Épinglées</string>
     <string name="drawer_section_recents">Récents</string>
-    <string name="drawer_section_open">Ouvertes</string>
-    <string name="drawer_section_today">Aujourd’hui</string>
-    <string name="drawer_section_older">Plus anciennes</string>
-    <string name="drawer_show_all">Tout afficher</string>
-    <string name="drawer_all_projects">Tous les projets</string>
+    <string name="drawer_section_recent">Récentes</string>
+    <string name="drawer_section_unread">Non lues</string>
+    <string name="drawer_section_running">En cours</string>
+    <string name="drawer_section_projects">Projets</string>
+    <string name="drawer_section_collapsed_state">Réduit</string>
+    <string name="drawer_section_expanded_state">Développé</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Afficher %1$d de plus</item>
+        <item quantity="many">Afficher %1$d de plus</item>
+        <item quantity="other">Afficher %1$d de plus</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Nouvelle session dans %1$s</string>
+    <string name="drawer_list_options">Options de la liste</string>
+    <string name="drawer_list_options_group_by">Regrouper par</string>
+    <string name="drawer_list_options_show">Afficher</string>
+    <string name="drawer_list_options_time">Heure</string>
+    <string name="drawer_list_options_project_subtitle">Masqué lors du regroupement par projet</string>
+    <string name="drawer_list_options_server">Serveur</string>
+    <string name="drawer_list_options_count">Nombre de sessions</string>
+    <string name="drawer_list_options_count_subtitle">Sur les sections réduites</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d session</item>
         <item quantity="many">%1$d sessions</item>

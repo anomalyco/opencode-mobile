@@ -11,7 +11,7 @@
     <string name="core_text_field_invalid_input_description">ልክ ያልሆነ ግቤት</string>
     <!-- Session list grouping -->
     <string name="core_session_list_grouping_none_title">ምንም</string>
-    <string name="core_session_list_grouping_date_title">ቀን</string>
+    <string name="core_session_list_grouping_status_title">ሁኔታ</string>
     <string name="core_session_list_grouping_project_title">ፕሮጀክት</string>
     <string name="core_new_session_start_default_directory_title">ነባሪ ማውጫ</string>
     <string name="core_new_session_start_recent_project_title">የቅርብ ጊዜ ፕሮጀክት</string>

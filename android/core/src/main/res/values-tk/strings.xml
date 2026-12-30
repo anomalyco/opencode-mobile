@@ -11,7 +11,7 @@
     <string name="core_text_field_invalid_input_description">Nädogry giriş</string>
     <!-- Session list grouping -->
     <string name="core_session_list_grouping_none_title">Ýok</string>
-    <string name="core_session_list_grouping_date_title">Sene</string>
+    <string name="core_session_list_grouping_status_title">Ýagdaý</string>
     <string name="core_session_list_grouping_project_title">Taslama</string>
     <string name="core_new_session_start_default_directory_title">Bellenen bukja</string>
     <string name="core_new_session_start_recent_project_title">Soňky taslama</string>

@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Festar</string>
     <string name="drawer_section_recents">Nýliga brúkt</string>
-    <string name="drawer_section_open">Opið</string>
-    <string name="drawer_section_today">Í dag</string>
-    <string name="drawer_section_older">Eldri</string>
-    <string name="drawer_show_all">Vís øll</string>
-    <string name="drawer_all_projects">Allar verkætlanir</string>
+    <string name="drawer_section_recent">Nýliga brúkt</string>
+    <string name="drawer_section_unread">Ólisið</string>
+    <string name="drawer_section_running">Koyrir</string>
+    <string name="drawer_section_projects">Verkætlanir</string>
+    <string name="drawer_section_collapsed_state">Samanlagt</string>
+    <string name="drawer_section_expanded_state">Víðkað</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Vís %1$d afturat</item>
+        <item quantity="other">Vís %1$d afturat</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Nýggj setan í %1$s</string>
+    <string name="drawer_list_options">Listamøguleikar</string>
+    <string name="drawer_list_options_group_by">Bólka eftir</string>
+    <string name="drawer_list_options_show">Vís</string>
+    <string name="drawer_list_options_time">Tíð</string>
+    <string name="drawer_list_options_project_subtitle">Goymd, tá ið bólkað er eftir verkætlan</string>
+    <string name="drawer_list_options_server">Ambætari</string>
+    <string name="drawer_list_options_count">Tal av setum</string>
+    <string name="drawer_list_options_count_subtitle">Á samanløgdum pørtum</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d seta</item>
         <item quantity="other">%1$d setur</item>

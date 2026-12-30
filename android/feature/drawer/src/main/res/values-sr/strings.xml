@@ -52,12 +52,26 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Закачене</string>
     <string name="drawer_section_recents">Недавне</string>
-    <string name="drawer_section_open">Отворене</string>
-    <string name="drawer_section_today">Данас</string>
-    <string name="drawer_section_older">Старије</string>
-    <string name="drawer_show_all">Прикажи све</string>
-    <string name="drawer_all_projects">Сви пројекти</string>
+    <string name="drawer_section_recent">Недавно</string>
+    <string name="drawer_section_unread">Непрочитано</string>
+    <string name="drawer_section_running">У току</string>
+    <string name="drawer_section_projects">Пројекти</string>
+    <string name="drawer_section_collapsed_state">Скупљено</string>
+    <string name="drawer_section_expanded_state">Проширено</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Прикажи још %1$d</item>
+        <item quantity="few">Прикажи још %1$d</item>
+        <item quantity="other">Прикажи још %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Нова сесија у %1$s</string>
+    <string name="drawer_list_options">Опције листе</string>
+    <string name="drawer_list_options_group_by">Групиши по</string>
+    <string name="drawer_list_options_show">Прикажи</string>
+    <string name="drawer_list_options_time">Време</string>
+    <string name="drawer_list_options_project_subtitle">Скривено кад је груписано по пројекту</string>
+    <string name="drawer_list_options_server">Сервер</string>
+    <string name="drawer_list_options_count">Број сесија</string>
+    <string name="drawer_list_options_count_subtitle">На скупљеним одељцима</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d сесија</item>
         <item quantity="few">%1$d сесије</item>

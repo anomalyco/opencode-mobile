@@ -51,12 +51,25 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">ඉහළ රඳවා ඇති</string>
     <string name="drawer_section_recents">මෑත</string>
-    <string name="drawer_section_open">විවෘත</string>
-    <string name="drawer_section_today">අද</string>
-    <string name="drawer_section_older">පැරණි</string>
-    <string name="drawer_show_all">සියල්ල පෙන්වන්න</string>
-    <string name="drawer_all_projects">සියලු ව්‍යාපෘති</string>
+    <string name="drawer_section_recent">මෑත</string>
+    <string name="drawer_section_unread">නොකියවූ</string>
+    <string name="drawer_section_running">ක්‍රියාත්මකයි</string>
+    <string name="drawer_section_projects">ව්‍යාපෘති</string>
+    <string name="drawer_section_collapsed_state">හකුළා ඇත</string>
+    <string name="drawer_section_expanded_state">දිග හැර ඇත</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">තවත් %1$dක් පෙන්වන්න</item>
+        <item quantity="other">තවත් %1$dක් පෙන්වන්න</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s තුළ නව සැසිය</string>
+    <string name="drawer_list_options">ලැයිස්තු විකල්ප</string>
+    <string name="drawer_list_options_group_by">සමූහගත කරන්න</string>
+    <string name="drawer_list_options_show">පෙන්වන්න</string>
+    <string name="drawer_list_options_time">වේලාව</string>
+    <string name="drawer_list_options_project_subtitle">ව්‍යාපෘතිය අනුව සමූහගත කළ විට සැඟවේ</string>
+    <string name="drawer_list_options_server">සේවාදායකය</string>
+    <string name="drawer_list_options_count">සැසි ගණන</string>
+    <string name="drawer_list_options_count_subtitle">හකුළා ඇති කොටස්වල</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">සැසි %1$dක්</item>
         <item quantity="other">සැසි %1$dක්</item>

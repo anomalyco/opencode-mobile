@@ -52,12 +52,26 @@
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Fixate</string>
     <string name="drawer_section_recents">Recente</string>
-    <string name="drawer_section_open">Deschise</string>
-    <string name="drawer_section_today">Astăzi</string>
-    <string name="drawer_section_older">Mai vechi</string>
-    <string name="drawer_show_all">Afișează tot</string>
-    <string name="drawer_all_projects">Toate proiectele</string>
+    <string name="drawer_section_recent">Recente</string>
+    <string name="drawer_section_unread">Necitite</string>
+    <string name="drawer_section_running">Se execută</string>
+    <string name="drawer_section_projects">Proiecte</string>
+    <string name="drawer_section_collapsed_state">Restrâns</string>
+    <string name="drawer_section_expanded_state">Extins</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Afișează încă %1$d</item>
+        <item quantity="few">Afișează încă %1$d</item>
+        <item quantity="other">Afișează încă %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Sesiune nouă în %1$s</string>
+    <string name="drawer_list_options">Opțiuni listă</string>
+    <string name="drawer_list_options_group_by">Grupează după</string>
+    <string name="drawer_list_options_show">Afișează</string>
+    <string name="drawer_list_options_time">Timp</string>
+    <string name="drawer_list_options_project_subtitle">Ascuns la gruparea după proiect</string>
+    <string name="drawer_list_options_server">Server</string>
+    <string name="drawer_list_options_count">Număr de sesiuni</string>
+    <string name="drawer_list_options_count_subtitle">Pe secțiunile restrânse</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d sesiune</item>
         <item quantity="few">%1$d sesiuni</item>

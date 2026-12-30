@@ -11,7 +11,7 @@
     <string name="core_text_field_invalid_input_description">अवैध इनपुट</string>
     <!-- Session list grouping -->
     <string name="core_session_list_grouping_none_title">कुनै पनि होइन</string>
-    <string name="core_session_list_grouping_date_title">मिति</string>
+    <string name="core_session_list_grouping_status_title">स्थिति</string>
     <string name="core_session_list_grouping_project_title">परियोजना</string>
     <string name="core_new_session_start_default_directory_title">पूर्वनिर्धारित डाइरेक्टरी</string>
     <string name="core_new_session_start_recent_project_title">भर्खरको परियोजना</string>
