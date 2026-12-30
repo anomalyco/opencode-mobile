@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">ခေါ်ဆိုမှု ပြီးဆုံးပါပြီ</string>
     <string name="voice_notification_end">အဆုံးသတ်ပါ</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">%1$s မှတစ်ဆင့် ချိတ်ဆက်နေသည်…</string>
     <string name="voice_status_weak_connection">ချိတ်ဆက်မှု အားနည်းသည်</string>
     <string name="voice_status_paused">ခဏရပ်ထားသည်</string>
     <string name="voice_status_needs_input">သင့်တုံ့ပြန်မှု လိုအပ်သည်</string>

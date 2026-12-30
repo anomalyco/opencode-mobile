@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Novi birač zamjenjuje stari panel Model, a prekidač Jedinstveni birač uklonjen je iz Postavke › Eksperimentalno.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Dodirni model u polju za poruku, pa prevuci red da ga dodaš u omiljene</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Čitljivije „Povezivanje putem…“</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Dok se poziv povezuje putem servera, tekst „Povezivanje putem…“ ima staklastu podlogu pa se više ne miješa s porukama iza njega.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nove sesije koriste tvoj podrazumijevani model</string>
     <string name="settings_whatsnew_entry_default_model_summary">Nove sesije počinju s podrazumijevanim modelom iz OpenCode postavki i zadnjim odabranim nivoom razmišljanja za njega, umjesto s modelom prethodne sesije.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skripte u pozadinskom radu</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skripte koje agent prebaci u pozadinu prikazuju se uz podagente i ljuske, a podagent ostaje na listi dok su njegove slike, videozapisi ili skripte još u obradi. I skripte i podagente možeš zaustaviti s liste.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Mirniji početak poziva</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Poziv koji se povezuje više ne prikazuje oznaku „Povezivanje putem…“ iznad polja za poruku; sama animacija poziva pokazuje da se uspostavlja.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Novi ekrani za uparivanje</string>

@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Yeni seçim paneli köhnə Model panelini əvəz edir. Vahid seçim paneli keçidi Tənzimləmələr › Eksperimental bölməsindən çıxarılıb.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Mesaj xanasındakı modelə toxunun, sonra sevimlilərə əlavə etmək üçün sətri sürüşdürün</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Daha aydın “Qoşulur…” yazısı</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Zəng server vasitəsilə qoşularkən “Qoşulur…” sətri şüşə fon üzərində görünür və artıq arxadakı mesajlarla qarışmır.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Yeni sessiyalar standart modelinizdən istifadə edir</string>
     <string name="settings_whatsnew_entry_default_model_summary">Yeni sessiyalar əvvəlki sessiyanın modeli ilə deyil, OpenCode-da standart seçdiyiniz modellə və onun üçün son seçdiyiniz düşünmə səviyyəsində başlayır.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Arxa plan işlərində skriptlər</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Agentin arxa plana keçirdiyi skriptlər alt-agentlər və shell-lərin yanında görünür. Alt-agentin şəkil, video və ya skript işləri davam etdikcə o da siyahıda qalır. Hər ikisini siyahıdan dayandıra bilərsiniz.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Daha sakit zəng başlanğıcı</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Zəng qoşularkən mesaj qutusunun üstündə artıq “… vasitəsilə qoşulur” nişanı göstərilmir; zəngin öz animasiyası bağlantının qurulduğunu göstərir.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Yeni cütləşdirmə ekranları</string>

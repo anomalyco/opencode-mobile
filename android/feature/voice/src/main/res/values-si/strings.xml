@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">ඇමතුම අවසන් විය</string>
     <string name="voice_notification_end">අවසන් කරන්න</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">%1$s හරහා සම්බන්ධ වෙමින්…</string>
     <string name="voice_status_weak_connection">දුර්වල සම්බන්ධතාවය</string>
     <string name="voice_status_paused">විරාම කර ඇත</string>
     <string name="voice_status_needs_input">ඔබේ යෙදවුම අවශ්‍යයි</string>

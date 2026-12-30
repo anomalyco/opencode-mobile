@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Uusi valitsin korvaa vanhan mallipaneelin. Yhteinen valitsin -kytkin on poistettu kohdasta Asetukset › Kokeellinen.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Napauta mallia viestikentässä ja lisää se suosikkeihin pyyhkäisemällä riviä</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Selkeämpi ”Yhdistetään palvelimen kautta…”</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Kun puhelu yhdistyy palvelimen kautta, ”Yhdistetään palvelimen kautta…” -tekstillä on läpikuultava tausta, joten se ei enää sekoitu taustalla oleviin viesteihin.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Uudet istunnot käyttävät oletusmalliasi</string>
     <string name="settings_whatsnew_entry_default_model_summary">Uudet istunnot alkavat OpenCode-oletusmallillasi ja sille viimeksi valitsemallasi pohdinnan tasolla, eivät edellisen istunnon mallilla.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skriptit taustatöissä</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Agentin taustalle siirtämät skriptit näkyvät aliagenttien ja komentotulkkien rinnalla. Aliagentti pysyy luettelossa, kunnes sen kuvien tai videoiden käsittely ja skriptien suoritus on päättynyt. Voit pysäyttää skriptin tai aliagentin luettelosta.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Rauhallisempi puhelun aloitus</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Puhelua yhdistettäessä viestikentän yläpuolella ei enää näy ”Yhdistetään…”-ilmoitusta, vaan puhelun oma animaatio kertoo yhteyden muodostuvan.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Uudet pariliitosnäkymät</string>

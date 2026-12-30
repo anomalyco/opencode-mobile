@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Jaň tamamlandy</string>
     <string name="voice_notification_end">Tamamla</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">%1$s arkaly birikdirilýär…</string>
     <string name="voice_status_weak_connection">Gowşak baglanyşyk</string>
     <string name="voice_status_paused">Säginildi</string>
     <string name="voice_status_needs_input">Jogabyňyz gerek</string>

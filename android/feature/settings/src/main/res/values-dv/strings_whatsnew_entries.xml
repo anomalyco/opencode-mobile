@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">އައު ޕިކަރ އައިސްފައިވަނީ ކުރީގެ މޮޑެލް ޝީޓުގެ ބަދަލުގައެވެ. އަދި ސެޓިންގްސް › ތަޖުރިބާކުރާ ބައިން ވަން ޕިކަރ ސްވިޗް މިހާރު ނަގާފައިވާނެއެވެ.</string>
     <string name="settings_whatsnew_entry_one_picker_example">މެސެޖް ފޮށީގައިވާ މޮޑެލްއަށް ޓެޕްކޮށްފައި، ރޯއެއް ސްވައިޕްކޮށްލައި ފޭވަރިޓްކޮށްލާށެވެ</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">ސާފުކޮށް ކިޔޭ “މެދުވެރިކޮށް ގުޅެމުން…”</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">ސަރވަރެއް މެދުވެރިކޮށް ކޯލެއް ގުޅޭއިރު، “މެދުވެރިކޮށް ގުޅެމުން…” ލިޔުންކޮޅު ހުންނާނީ ބިއްލޫރި ފަށަލައެއްގެ މަތީގައެވެ. އެހެންކަމުން ފަހަތުގައިވާ މެސެޖްތަކާ އެކުވެގެން ނުދާނެއެވެ.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">އައު ސެޝަންތަކުގައި ޑީފޯލްޓް މޮޑެލް</string>
     <string name="settings_whatsnew_entry_default_model_summary">އައު ސެޝަންތައް ފެށޭނީ ކުރީ ސެޝަންގެ މޮޑެލްގެ ބަދަލުގައި، OpenCode ގައި ޑީފޯލްޓްކޮށް ހަމަޖައްސާފައިވާ މޮޑެލްގައާއި، އެ މޮޑެލްއަށް އެންމެ ފަހުން ހޮވި ވިސްނުމުގެ މިންވަރުގައެވެ.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">ބެކްގްރައުންޑް މަސައްކަތުގައި ސްކްރިޕްޓްތައް</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">އޭޖެންޓު ބެކްގްރައުންޑަށް ބަދަލުކުރާ ސްކްރިޕްޓްތައް ސަބްއޭޖެންޓުންނާއި ޝެލްތަކާ ޖެހިގެން ދައްކާނެ. އަދި ސަބްއޭޖެންޓެއްގެ ފޮޓޯ، ވީޑިއޯ ނުވަތަ ސްކްރިޕްޓްތައް ހިނގަމުންދާހާ ހިނދަކު އެ ސަބްއޭޖެންޓު ލިސްޓުގައި ހުންނާނެ. މީގެން ކޮންމެ އެއްޗެއް ވެސް ލިސްޓުން ހުއްޓާލެވޭނެ.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">ހިމޭންކޮށް ކޯލް ފެށުން</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">ކޯލެއް ގުޅުވަމުންދާއިރު މެސެޖް ފޮށީގެ މަތީގައި “… މެދުވެރިކޮށް ގުޅުވަމުން” ލޭބަލެއް މިހާރު ނުދައްކާނެ؛ ކޯލް ގުޅުވަމުންދާކަން އޭގެ އަމިއްލަ އެނިމޭޝަނުން ދައްކައިދޭނެ.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">އައު ޕެއަރިންގ ސްކްރީންތައް</string>

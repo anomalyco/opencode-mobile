@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Զանգն ավարտվել է</string>
     <string name="voice_notification_end">Ավարտել</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">Կապ է հաստատվում %1$s-ի միջոցով…</string>
     <string name="voice_status_weak_connection">Թույլ կապ</string>
     <string name="voice_status_paused">Դադարեցված է</string>
     <string name="voice_status_needs_input">Ձեր արձագանքն է պետք</string>

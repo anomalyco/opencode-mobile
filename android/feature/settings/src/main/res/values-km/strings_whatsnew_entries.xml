@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">ឧបករណ៍ជ្រើសរើសថ្មីជំនួសផ្ទាំងម៉ូដែលចាស់ ហើយកុងតាក់ឧបករណ៍ជ្រើសរើសរួមត្រូវបានដកចេញពីការកំណត់ › ពិសោធន៍។</string>
     <string name="settings_whatsnew_entry_one_picker_example">ប៉ះម៉ូដែលក្នុងប្រអប់សារ រួចអូសជួរមួយដើម្បីដាក់ជាចំណូលចិត្ត</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">«កំពុងភ្ជាប់តាម…» ងាយអាន</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">ពេលការហៅកំពុងភ្ជាប់តាមម៉ាស៊ីនមេ បន្ទាត់ «កំពុងភ្ជាប់តាម…» មានផ្ទៃក្រោយបែបកញ្ចក់ ដូច្នេះវាលែងលាយឡំជាមួយសារនៅខាងក្រោយ។</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">សម័យថ្មីប្រើម៉ូដែលលំនាំដើមរបស់អ្នក</string>
     <string name="settings_whatsnew_entry_default_model_summary">សម័យថ្មីចាប់ផ្ដើមដោយប្រើម៉ូដែលលំនាំដើមដែលអ្នកបានកំណត់ក្នុង OpenCode ជាមួយកម្រិតការគិតដែលអ្នកបានជ្រើសរើសចុងក្រោយសម្រាប់វា ជំនួសម៉ូដែលរបស់សម័យមុន។</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">ស្គ្រីបក្នុងការងារផ្ទៃខាងក្រោយ</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">ស្គ្រីបដែលភ្នាក់ងារផ្លាស់ទីទៅផ្ទៃខាងក្រោយ បង្ហាញនៅក្បែរភ្នាក់ងាររងនិងសែល។ ភ្នាក់ងាររងនៅតែមានក្នុងបញ្ជី ខណៈរូបភាព វីដេអូ ឬស្គ្រីបរបស់វានៅកំពុងដំណើរការ។ អ្នកអាចឈប់ស្គ្រីប ឬភ្នាក់ងាររងពីបញ្ជីបាន។</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">ការហៅចាប់ផ្ដើមកាន់តែស្ងប់</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">ការហៅដែលកំពុងភ្ជាប់លែងបង្ហាញស្លាក «កំពុងភ្ជាប់តាម…» នៅខាងលើប្រអប់សារទៀតហើយ។ ចលនារបស់ការហៅផ្ទាល់បង្ហាញថាកំពុងភ្ជាប់ហើយ។</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">អេក្រង់ផ្គូផ្គងថ្មី</string>

@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">کال مُک گئی</string>
     <string name="voice_notification_end">مکاؤ</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">%1$s راہیں جڑ رہیا اے…</string>
     <string name="voice_status_weak_connection">کمزور کنکشن</string>
     <string name="voice_status_paused">رُکیا ہویا</string>
     <string name="voice_status_needs_input">تہاڈا ان پٹ چاہیدا اے</string>

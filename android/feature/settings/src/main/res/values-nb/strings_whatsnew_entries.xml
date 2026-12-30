@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Den nye velgeren erstatter det gamle modellpanelet, og bryteren for én velger er fjernet fra Innstillinger › Eksperimentell.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Trykk på modellen i meldingsfeltet, og sveip en rad for å legge modellen til i favoritter</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Lettere å lese «Kobler til via…»</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Når en samtale kobles til via en server, vises «Kobler til via…» på en glassbakgrunn, så teksten ikke lenger blandes med meldingene bak.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nye sesjoner bruker standardmodellen din</string>
     <string name="settings_whatsnew_entry_default_model_summary">Nye sesjoner starter med standardmodellen du har valgt i OpenCode og tenkenivået du sist valgte for den, i stedet for modellen fra forrige sesjon.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skript i bakgrunnsarbeid</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skript som agenten flytter til bakgrunnen, vises sammen med underagenter og skall. En underagent blir stående i listen så lenge den fortsatt jobber med bilder, videoer eller skript. Du kan stoppe både skript og underagenter fra listen.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Roligere samtalestart</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Når en samtale kobler til, vises det ikke lenger et «Kobler til via…»-merke over meldingsfeltet; samtalens egen animasjon viser at den er på vei.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Nye sammenkoblingsskjermer</string>

@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Puhelu päättynyt</string>
     <string name="voice_notification_end">Lopeta</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">Yhdistetään %1$s:n kautta…</string>
     <string name="voice_status_weak_connection">Heikko yhteys</string>
     <string name="voice_status_paused">Keskeytetty</string>
     <string name="voice_status_needs_input">Odottaa vastaustasi</string>

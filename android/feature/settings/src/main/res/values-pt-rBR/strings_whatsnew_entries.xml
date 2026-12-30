@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">O novo seletor substitui o antigo painel de modelos, e a opção Seletor único foi removida de Configurações › Experimental.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Toque no modelo na caixa de mensagem e deslize uma linha para favoritá-lo</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“Conectando via…” mais legível</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Enquanto a chamada se conecta por um servidor, a linha “Conectando via…” fica sobre um fundo de vidro, sem se misturar às mensagens atrás dela.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Novas sessões usam seu modelo padrão</string>
     <string name="settings_whatsnew_entry_default_model_summary">Novas sessões começam com o modelo definido como padrão no OpenCode e o último nível de raciocínio escolhido para ele, em vez do modelo da última sessão.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Scripts em segundo plano</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Os scripts que o agente move para segundo plano aparecem ao lado de subagentes e shells. Um subagente continua na lista enquanto suas imagens, vídeos ou scripts estiverem em execução. Você pode parar qualquer um deles pela lista.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Início de chamada discreto</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Uma chamada em conexão não exibe mais o indicador “Conectando via…” acima da caixa de mensagem; a própria animação da chamada mostra que ela está a caminho.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Novas telas de emparelhamento</string>

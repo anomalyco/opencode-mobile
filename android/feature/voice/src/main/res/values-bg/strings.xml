@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Обаждането приключи</string>
     <string name="voice_notification_end">Край</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">Свързване чрез %1$s…</string>
     <string name="voice_status_weak_connection">Слаба връзка</string>
     <string name="voice_status_paused">На пауза</string>
     <string name="voice_status_needs_input">Нужна е вашата намеса</string>

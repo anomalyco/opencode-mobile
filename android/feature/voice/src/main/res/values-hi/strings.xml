@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">कॉल खत्म हुई</string>
     <string name="voice_notification_end">खत्म करें</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">%1$s के ज़रिए कनेक्ट हो रहा है…</string>
     <string name="voice_status_weak_connection">कमज़ोर कनेक्शन</string>
     <string name="voice_status_paused">रुका हुआ है</string>
     <string name="voice_status_needs_input">आपके इनपुट की ज़रूरत है</string>

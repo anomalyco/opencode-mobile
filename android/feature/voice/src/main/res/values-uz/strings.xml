@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Qo‘ng‘iroq tugadi</string>
     <string name="voice_notification_end">Tugatish</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">%1$s orqali ulanmoqda…</string>
     <string name="voice_status_weak_connection">Ulanish zaif</string>
     <string name="voice_status_paused">Pauzada</string>
     <string name="voice_status_needs_input">Javobingiz kerak</string>

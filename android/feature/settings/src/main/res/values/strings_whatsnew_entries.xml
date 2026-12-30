@@ -868,10 +868,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">The new picker replaces the old Model sheet, and the One Picker switch is gone from Settings › Experimental.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Tap the model in the message box, then swipe a row to favorite it</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Readable “Connecting via…”</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">While a call connects through a server, its “Connecting via…” line sits on glass, so it no longer runs into the messages behind it.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">New Sessions Use Your Default Model</string>
     <string name="settings_whatsnew_entry_default_model_summary">New sessions start on the model set as your default in OpenCode, at the thinking level you last picked for it, instead of the last session’s model.</string>
@@ -909,6 +905,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Scripts in Background Work</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Scripts the agent moves to the background show beside subagents and shells, and a subagent stays listed while its images, videos or scripts still run. Stop either from the list.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Quieter Call Start</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">A call that’s connecting no longer shows a “Connecting via…” pill above the message box; the call’s own animation shows it’s on its way.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">New Pairing Screens</string>
