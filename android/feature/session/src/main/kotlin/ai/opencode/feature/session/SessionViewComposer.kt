@@ -1629,21 +1629,19 @@ private fun SessionComposerEnv.ComposerSurface(
                 ) {
                     Composer()
                 }
-                if (commentingQuote != null) {
-                    QuoteCommentComposer(
-                        quote = commentingQuote,
-                        onKeep = { id, comment -> store.send(Action.quoteCommented(id, comment)) },
-                        onSave = { id, comment ->
-                            store.send(Action.quoteCommented(id, comment))
-                            host.commentingQuoteID = null
-                            host.focusComposer()
-                        },
-                        onCancel = {
-                            host.commentingQuoteID = null
-                            host.focusComposer()
-                        },
-                    )
-                }
+                QuoteCommentComposer(
+                    quote = commentingQuote,
+                    onKeep = { id, comment -> store.send(Action.quoteCommented(id, comment)) },
+                    onSave = { id, comment ->
+                        store.send(Action.quoteCommented(id, comment))
+                        host.commentingQuoteID = null
+                        host.focusComposer()
+                    },
+                    onCancel = {
+                        host.commentingQuoteID = null
+                        host.focusComposer()
+                    },
+                )
             }
         }
         // The drop highlight: decoration, taking no touches (iOS accent stroke, 2 pt, on swap).

@@ -53,7 +53,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.layout
+import kotlinx.coroutines.delay
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isShiftPressed
@@ -115,48 +118,75 @@ internal fun rememberCommentingQuote(
 
 @Composable
 internal fun QuoteCommentComposer(
-    quote: ComposerQuote,
+    quote: ComposerQuote?,
     onKeep: (id: String, comment: String) -> Unit,
     onSave: (id: String, comment: String) -> Unit,
     onCancel: () -> Unit,
 ) {
-    val field = remember(quote.id) {
-        TextFieldState(quote.comment.orEmpty()).apply { edit { placeCursorAtEnd() } }
+    var shown by remember { mutableStateOf(quote) }
+    var focused by remember { mutableStateOf(false) }
+    if (quote != null) shown = quote
+    val current = shown ?: return
+    val open = quote != null
+    // Stay attached until Message takes focus so disposing the field doesn't drop the keyboard.
+    LaunchedEffect(open, focused) {
+        if (!open) {
+            if (focused) delay(300)
+            shown = null
+        }
+    }
+
+    val field = remember(current.id) {
+        TextFieldState(current.comment.orEmpty()).apply { edit { placeCursorAtEnd() } }
     }
     val currentOnKeep by rememberUpdatedState(onKeep)
     val currentOnSave by rememberUpdatedState(onSave)
+    val currentOnCancel by rememberUpdatedState(onCancel)
     var active by remember { mutableStateOf<Pair<ComposerQuote, TextFieldState>?>(null) }
-    LaunchedEffect(quote.id) {
+    LaunchedEffect(current.id, open) {
+        if (!open) {
+            active = null
+            return@LaunchedEffect
+        }
         val previous = active
-        if (previous != null && previous.first.id != quote.id) {
+        if (previous != null && previous.first.id != current.id) {
             val typed = previous.second.text.toString()
             if (typed.trim() != previous.first.comment.orEmpty().trim()) {
                 currentOnKeep(previous.first.id, typed)
             }
         }
-        active = quote to field
+        active = current to field
     }
 
-    CommentPanelBackHandler(enabled = true, onBack = onCancel)
+    CommentPanelBackHandler(enabled = open, onBack = { if (open) currentOnCancel() })
 
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(ComposerTunables.cornerRadius.dp))
-            .verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 4.dp),
+    Box(
+        if (open) {
+            Modifier.fillMaxWidth()
+        } else {
+            Modifier.layout { _, _ -> layout(0, 0) {} }.clearAndSetSemantics {}
+        },
     ) {
-        QuotePreview(
-            quote.text,
-            modifier = Modifier.fillMaxWidth().padding(end = 12.dp, bottom = 4.dp),
-            maxLines = 4,
-        )
-        CommentField(
-            field = field,
-            saved = quote.comment.orEmpty(),
-            onSave = { currentOnSave(quote.id, field.text.toString()) },
-            onCancel = onCancel,
-        )
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(ComposerTunables.cornerRadius.dp))
+                .verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 4.dp),
+        ) {
+            QuotePreview(
+                current.text,
+                modifier = Modifier.fillMaxWidth().padding(end = 12.dp, bottom = 4.dp),
+                maxLines = 4,
+            )
+            CommentField(
+                field = field,
+                saved = current.comment.orEmpty(),
+                onFocusedChange = { focused = it },
+                onSave = { if (open) currentOnSave(current.id, field.text.toString()) },
+                onCancel = { if (open) currentOnCancel() },
+            )
+        }
     }
 }
 
@@ -164,6 +194,7 @@ internal fun QuoteCommentComposer(
 private fun CommentField(
     field: TextFieldState,
     saved: String,
+    onFocusedChange: (Boolean) -> Unit,
     onSave: () -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -214,6 +245,7 @@ private fun CommentField(
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focus)
+                    .onFocusChanged { onFocusedChange(it.isFocused) }
                     .onPreviewKeyEvent { event ->
                         val saves = event.key == Key.Enter && !event.isShiftPressed
                         if (saves && event.type == KeyEventType.KeyDown) onSave()
