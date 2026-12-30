@@ -458,7 +458,7 @@ struct SidebarParityTests {
     defer { store.state.sidebarBox.hiddenEntries.withLock { $0 = [:] } }
 
     // Stale menu IDs include `run`, which must be skipped because it is active.
-    await store.send(.sidebar(.hideAll(sessionIDs: ["idle", "run"], choice: .oneHour)))
+    await store.send(.sidebar(.hideAll(serverID: server.persistenceID, sectionID: nil, sessionIDs: ["idle", "run"], choice: .oneHour)))
     #expect(store.state.isHidden("idle"))
     #expect(!store.state.isHidden("run"))
 
@@ -505,5 +505,12 @@ struct SidebarParityTests {
     #expect(HomeFeature.State.Indicator.failed.isUnreadLike)
     #expect(HomeFeature.State.Indicator.unread.isUnreadLike)
     #expect(!HomeFeature.State.Indicator.attention.isUnreadLike)
+    // Out-of-range busy timestamps must not trap Int64 conversion.
+    let payload = OpenCodeClient.SessionPayload(
+      id: "s_big", projectID: "prj_web", title: "Big",
+      time: .init(updated: 1_000, busy: 1e20),
+      location: .init(directory: "/work/acme-web")
+    )
+    #expect(OpenCodeClient.session(from: payload).busyMilliseconds == nil)
   }
 }

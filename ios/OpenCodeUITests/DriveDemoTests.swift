@@ -19,7 +19,7 @@ final class HomeInboxDemoTests: FixtureUITestCase {
     startup.press(forDuration: 0.8)
     tap(app.buttons["Pin"])
     try await waitUntil { (startup.value as? String)?.contains("Pinned") == true }
-    XCTAssertTrue(app.staticTexts["Pinned"].exists)
+    XCTAssertTrue(app.buttons["drawer-section-pinned"].exists)
     capture("drawer-02-pinned")
 
     let id = try await driveSessionID(titled: "Investigate slow startup")
@@ -28,7 +28,7 @@ final class HomeInboxDemoTests: FixtureUITestCase {
     try await waitUntil(timeout: 20) { (startup.value as? String)?.contains("Needs your input") == true }
     XCTAssertEqual(app.buttons.matching(identifier: "drawer-session-row-\(id)").count, 1)
     XCTAssertTrue((startup.value as? String)?.contains("Pinned") == true)
-    XCTAssertTrue(app.staticTexts["Pinned"].exists, "Attention does not remove a chat from its explicit pin position")
+    XCTAssertTrue(app.buttons["drawer-section-pinned"].exists, "Attention does not remove a chat from its explicit pin position")
     capture("drawer-03-pinned-attention")
 
     tap(startup)

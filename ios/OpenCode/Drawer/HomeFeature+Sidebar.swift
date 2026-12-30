@@ -15,8 +15,8 @@ nonisolated enum SidebarAction: Equatable, Sendable {
   case setActionHide(SidebarHideAction)
   case toggleSectionCollapsed(String)
   case hideSession(sessionID: String, choice: SidebarHideChoice)
-  case hideAll(sessionIDs: [String], choice: SidebarHideChoice)
-  case markAllRead(sessionIDs: [String])
+  case hideAll(serverID: String, sectionID: String?, sessionIDs: [String], choice: SidebarHideChoice)
+  case markAllRead(serverID: String, sessionIDs: [String])
   case moveManualSession(sessionID: String, delta: Int)
   case promptNewSection(initialSessionID: String?)
   case promptRenameSection(sectionID: String)
@@ -30,7 +30,7 @@ nonisolated enum SidebarAction: Equatable, Sendable {
   case homeShown(Bool)
   case listOptionsShown(Bool)
   case hidePromptShown(sessionID: String?)
-  case questionSessionsUpdated(serverID: String, ids: Set<String>)
+  case attentionBreakdownRefreshed(serverID: String, attention: OpenCodeAttention)
   case pruneHiddenSessions
 
   /// Session ID that may live only in `sessionPages.search` and should be
@@ -345,12 +345,26 @@ extension HomeFeature {
       state.sidebarUI.hidePromptSessionID = nil
       return applyHide([sessionID], choice: choice, requiresIdleOrUnread: false, into: &state)
 
-    case let .hideAll(sessionIDs, choice):
-      // Re-check live eligibility so sessions that started working or received
-      // a pending request while the menu was open are never hidden in bulk.
-      return applyHide(sessionIDs, choice: choice, requiresIdleOrUnread: true, into: &state)
+    case let .hideAll(serverID, sectionID, sessionIDs, choice):
+      guard serverID == state.server.persistenceID else { return .none }
+      // Re-check live eligibility and section membership so sessions that
+      // started working, received a request, or moved into another bucket
+      // while the menu was open are never hidden in bulk.
+      let allowed: [String]
+      if let sectionID {
+        let current = state.sidebarProjection(
+          selectedSessionID: state.sessionDetail?.session?.id,
+          serverCount: 1, hasLeadingShortcuts: false, now: .distantPast
+        ).headers[sectionID]?.hideableSessionIDs ?? []
+        let currentSet = Set(current)
+        allowed = sessionIDs.filter(currentSet.contains)
+      } else {
+        allowed = sessionIDs
+      }
+      return applyHide(allowed, choice: choice, requiresIdleOrUnread: true, into: &state)
 
-    case let .markAllRead(sessionIDs):
+    case let .markAllRead(serverID, sessionIDs):
+      guard serverID == state.server.persistenceID else { return .none }
       let wanted = Set(sessionIDs)
       let status = state.statusSnapshot()
       let archiving = state.inboxSidebarStatus.archivedIDs
@@ -452,13 +466,9 @@ extension HomeFeature {
       if state.sidebarUI.hidePromptSessionID != sessionID { state.sidebarUI.hidePromptSessionID = sessionID }
       return .none
 
-    case let .questionSessionsUpdated(serverID, ids):
-      guard serverID == state.server.persistenceID, state.sidebarUI.questionSessionIDs != ids else { return .none }
-      state.sidebarUI.questionSessionIDs = ids
-      if state.cachedHomeSnapshots[serverID] != nil {
-        state.persistSnapshot(at: snapshotDate.now)
-      }
-      return .none
+    case let .attentionBreakdownRefreshed(serverID, attention):
+      guard serverID == state.server.persistenceID else { return .none }
+      return applyAttentionRefreshed(attention.all, questions: attention.questions, into: &state)
 
     case .pruneHiddenSessions:
       return pruneAndScheduleHidden(&state, cancelIfEmpty: true)
@@ -467,13 +477,14 @@ extension HomeFeature {
 
   @inline(never)
   private func moveManualSession(_ sessionID: String, delta: Int, into state: inout State) -> Effect<Action> {
-    guard delta != 0 else { return .none }
+    guard delta != 0, state.search.isEmpty else { return .none }
     let serverID = state.server.persistenceID
     let key = state.sessionKey(sessionID)
 
     // Custom-section rows render in `section.sessionKeys` order in Manual mode.
     if let secIndex = state.sidebarSections.firstIndex(where: { $0.sessionKeys.contains(key) }) {
-      let visibleKeys = Set(state.sidebarCandidateSessions.map { state.sessionKey($0.id) })
+      let pinned = Set(state.pinnedSessionKeys)
+      let visibleKeys = Set(state.sidebarCandidateSessions.map { state.sessionKey($0.id) }.filter { !pinned.contains($0) })
       let keys = state.sidebarSections[secIndex].sessionKeys
       let visibleIndices = keys.indices.filter { visibleKeys.contains(keys[$0]) }
       guard let pos = visibleIndices.firstIndex(where: { keys[$0] == key }) else { return .none }
@@ -549,6 +560,7 @@ extension HomeFeature {
       guard let session = state.sessions.first(where: { $0.id == id }),
             session.parentID == nil, !session.isArchived, !archiving.contains(id) else { continue }
       if requiresIdleOrUnread {
+        guard !status.busy.contains(id), !status.attention.contains(id) else { continue }
         let ind = status.indicator(for: session)
         guard ind == .none || ind.isUnreadLike else { continue }
       }

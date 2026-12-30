@@ -85,7 +85,7 @@ extension HomeFeature.State {
     ]
     if let isPinned {
       if !isPinned { items.append(.moveToSection) }
-      if !isPinned, sidebarPreferences.sort == .manual {
+      if !isPinned, search.isEmpty, sidebarPreferences.sort == .manual {
         items += [.moveUp, .moveDown]
       }
       if isHidden(session.id) {

@@ -892,13 +892,16 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
   private func beginPinDrag(_ id: String, dragSession: any UIDragSession, source: UIView?) {
     let state = store.state
     guard state.supportsPinDrag(serverCount: inputs.serverCount), !state.isHidden(id) else { return }
-    let (pinned, recents) = state.drawerSessions
-    let pinnedIDs = pinned.map(\.id)
-    let recentIDs = recents.map(\.id)
+    let pinnedIDs = (model.sections[.pinned] ?? []).compactMap { if case let .session(sid) = $0 { sid } else { nil } }
+    let recentIDs = (model.sections[.recents] ?? []).compactMap { item -> String? in
+      guard case let .session(sid) = item, model.rows[sid]?.hidden == false else { return nil }
+      return sid
+    }
     let pinnedSet = Set(pinnedIDs)
-    let unpinnedOrder = state.visibleSessions
-      .filter { $0.id == id || !pinnedSet.contains($0.id) }
-      .sorted { $0.updatedAt > $1.updatedAt }
+    let unpinnedOrder = (pinnedIDs + recentIDs)
+      .filter { $0 == id || !pinnedSet.contains($0) }
+      .compactMap { model.rows[$0]?.session }
+      .sorted(by: SidebarProjection.compareRecent)
       .map(\.id)
     let store = store
     pinDrag.beginDrag(

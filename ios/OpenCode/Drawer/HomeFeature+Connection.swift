@@ -450,14 +450,21 @@ extension HomeFeature {
 
   @inline(never)
   private func reduceAttentionRefreshed(_ sessionIDs: Set<String>, into state: inout State) -> Effect<Action> {
+    // Fallback path has no question/approval split, so clear any previous
+    // question classification rather than keeping a stale one over an approval.
+    applyAttentionRefreshed(sessionIDs, questions: [], into: &state)
+  }
+
+  @inline(never)
+  func applyAttentionRefreshed(_ sessionIDs: Set<String>, questions: Set<String>, into state: inout State) -> Effect<Action> {
     var attentionChanged = false
     if state.attentionSessionIDs != sessionIDs {
       state.attentionSessionIDs = sessionIDs
       attentionChanged = true
     }
-    let prunedQuestions = state.sidebarUI.questionSessionIDs.intersection(sessionIDs)
-    if prunedQuestions != state.sidebarUI.questionSessionIDs {
-      state.sidebarUI.questionSessionIDs = prunedQuestions
+    let nextQuestions = questions.intersection(sessionIDs)
+    if nextQuestions != state.sidebarUI.questionSessionIDs {
+      state.sidebarUI.questionSessionIDs = nextQuestions
       attentionChanged = true
     }
     if attentionChanged, state.cachedHomeSnapshots[state.server.persistenceID] != nil {
@@ -659,7 +666,6 @@ extension HomeFeature {
     let server = state.server
     let roots = state.sessions
     let directories = Self.attentionDirectories(state)
-    let previousQuestions = state.sidebarUI.questionSessionIDs
     let fetchBreakdown = openCodeClient.homeAttentionBreakdown
     let fetchAttention = openCodeClient.homeAttention
     let board = voiceSessionBoard
@@ -667,10 +673,7 @@ extension HomeFeature {
       try await clock.sleep(for: .milliseconds(150))
       if let fetchBreakdown {
         if let result = try? await fetchBreakdown(server, roots, directories) {
-          if result.questions != previousQuestions {
-            await send(.sidebar(.questionSessionsUpdated(serverID: server.persistenceID, ids: result.questions)))
-          }
-          await send(.attentionRefreshed(result.all))
+          await send(.sidebar(.attentionBreakdownRefreshed(serverID: server.persistenceID, attention: result)))
           board.attentionRead(server.persistenceID, true)
         } else if !Task.isCancelled {
           board.attentionRead(server.persistenceID, false)

@@ -82,7 +82,7 @@ final class DrawerStyleCompareTests: SessionLabUITestCase {
     let pin = app.buttons["Pin"]
     XCTAssertTrue(pin.waitForExistence(timeout: 4))
     tap(pin)
-    XCTAssertTrue(app.staticTexts["Pinned"].waitForExistence(timeout: 4))
+    XCTAssertTrue(app.buttons["drawer-section-pinned"].waitForExistence(timeout: 4))
     try await waitUntilStill([catchUp, row])
     try await Task.sleep(for: .seconds(1.5))
     // Each side's result bundle keeps its own still.

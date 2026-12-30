@@ -248,7 +248,7 @@ final class DrawerListCompareTests: SessionLabUITestCase {
     XCTAssertTrue(pin.waitForExistence(timeout: 4))
     try await Task.sleep(for: .seconds(1))
     try withoutSettling { tap(pin) }
-    XCTAssertTrue(app.staticTexts["Pinned"].waitForExistence(timeout: 4))
+    XCTAssertTrue(app.buttons["drawer-section-pinned"].waitForExistence(timeout: 4))
     try await Task.sleep(for: .seconds(1.5))
 
     // Drag toward the card: the times slide in, then spring back.

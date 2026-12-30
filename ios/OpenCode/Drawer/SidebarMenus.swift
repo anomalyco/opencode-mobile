@@ -67,16 +67,19 @@ enum SidebarMenus {
     }
     if !header.unreadSessionIDs.isEmpty, header.role == .statusNeedsYou {
       let ids = header.unreadSessionIDs
+      let serverID = store.server.persistenceID
       items.append(UIAction(title: "Mark all as read", image: UIImage(systemName: "envelope.open")) { _ in
-        store.send(.sidebar(.markAllRead(sessionIDs: ids)))
+        store.send(.sidebar(.markAllRead(serverID: serverID, sessionIDs: ids)))
       })
     }
     switch header.role {
     case .main, .statusIdle, .project:
       if !header.hideableSessionIDs.isEmpty {
         let ids = header.hideableSessionIDs
+        let serverID = store.server.persistenceID
+        let sectionID = header.id
         items.append(hideMenu(title: "Hide all", image: UIImage(systemName: "eye.slash")) { choice in
-          store.send(.sidebar(.hideAll(sessionIDs: ids, choice: choice)))
+          store.send(.sidebar(.hideAll(serverID: serverID, sectionID: sectionID, sessionIDs: ids, choice: choice)))
         })
       }
     case let .userSection(sectionID):

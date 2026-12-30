@@ -130,7 +130,7 @@ final class DrawerTypographyCompareTests: SessionLabUITestCase {
     XCTAssertTrue(pin.waitForExistence(timeout: 4))
     try await beat(0.6)
     tap(pin)
-    XCTAssertTrue(app.staticTexts["Pinned"].waitForExistence(timeout: 4))
+    XCTAssertTrue(app.buttons["drawer-section-pinned"].waitForExistence(timeout: 4))
     try await beat(3.0)
     try await markSyncEnd()
   }
