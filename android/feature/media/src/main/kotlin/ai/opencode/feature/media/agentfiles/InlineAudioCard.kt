@@ -19,10 +19,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -89,6 +91,7 @@ internal fun InlineAudioCard(file: AgentFileReference, server: OpenCodeServer, d
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun InlineAudioCardContent(
     file: AgentFileReference,
@@ -114,7 +117,7 @@ private fun InlineAudioCardContent(
             .clip(shape)
             .background(OpenCodeTheme.colors.userBubble)
             .mediaZoomSource(file.zoomSourceID, TranscriptMetrics.cardCornerRadius)
-            .padding(start = 4.dp, end = TranscriptMetrics.standard, top = 4.dp, bottom = 4.dp)
+            .padding(start = 6.dp, end = TranscriptMetrics.standard, top = 6.dp, bottom = 6.dp)
             .semantics { testTag = "inline-audio-card" },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -133,7 +136,7 @@ private fun InlineAudioCardContent(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 28.dp)
+                    .heightIn(min = 24.dp)
                     .clickable(role = Role.Button) { onOpen(file) }
                     .semantics { contentDescription = openDescription },
                 verticalAlignment = Alignment.CenterVertically,
@@ -155,25 +158,45 @@ private fun InlineAudioCardContent(
                 )
             }
             val duration = durationMs ?: 0
-            val position = scrubbing ?: if (duration > 0) positionMs.coerceIn(0, duration).toFloat() / duration else 0f
+            val canSeek = duration > 0
+            val position = scrubbing ?: if (canSeek) positionMs.coerceIn(0, duration).toFloat() / duration else 0f
+            val sliderState = remember { SliderState(value = position) }
+            if (sliderState.value != position) sliderState.value = position
+            val activeColor = OpenCodeTheme.colors.text
             val trackColor = OpenCodeTheme.colors.tertiaryText.copy(alpha = 0.3f)
-            val colors = SliderDefaults.colors(
-                thumbColor = OpenCodeTheme.colors.text,
-                activeTrackColor = OpenCodeTheme.colors.text,
-                inactiveTrackColor = trackColor,
-                disabledThumbColor = trackColor,
-                disabledActiveTrackColor = trackColor,
-                disabledInactiveTrackColor = trackColor,
-            )
             Slider(
-                value = position,
+                state = sliderState,
                 onValueChange = { scrubbing = it },
                 onValueChangeFinished = {
                     scrubbing?.let { onSeek((it * duration).toLong()) }
                     scrubbing = null
                 },
-                enabled = duration > 0,
-                colors = colors,
+                enabled = canSeek,
+                thumb = {
+                    Box(
+                        if (canSeek) Modifier.size(12.dp).background(activeColor, CircleShape)
+                        else Modifier.size(12.dp),
+                    )
+                },
+                track = { state ->
+                    val fraction = state.coercedValueAsFraction
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(4.dp)
+                            .clip(CircleShape)
+                            .background(trackColor),
+                    ) {
+                        if (canSeek && fraction > 0f) {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth(fraction)
+                                    .height(4.dp)
+                                    .background(activeColor, CircleShape),
+                            )
+                        }
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(24.dp)
