@@ -106,7 +106,7 @@ extension HomeFeature {
       let status = state.statusSnapshot()
       let archiving = state.inboxSidebarStatus.archivedIDs
       let unread = state.sessions.filter {
-        !archiving.contains($0.id) && status.needsCatchUp($0) && status.indicator(for: $0) == .unread
+        !archiving.contains($0.id) && status.needsCatchUp($0) && status.indicator(for: $0).isUnreadLike
       }
       guard !unread.isEmpty else { return .none }
       haptics.play(.selection)

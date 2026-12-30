@@ -182,6 +182,34 @@ struct SidebarListOptionsSheet: View {
         }
 
         Section {
+          ForEach(store.sidebarSections) { section in
+            HStack {
+              Text(section.name)
+                .lineLimit(1)
+              Spacer()
+              Button {
+                store.send(.sidebar(.listOptionsShown(false)))
+                store.send(.sidebar(.promptRenameSection(sectionID: section.id)))
+              } label: {
+                Image(systemName: "pencil")
+                  .foregroundStyle(.secondary)
+                  .frame(width: 28, height: 28)
+                  .openCodeTapTarget()
+              }
+              .buttonStyle(.plain)
+              .accessibilityLabel("Rename \(section.name)")
+              Button(role: .destructive) {
+                store.send(.sidebar(.deleteSection(section.id)))
+              } label: {
+                Image(systemName: "trash")
+                  .foregroundStyle(.red)
+                  .frame(width: 28, height: 28)
+                  .openCodeTapTarget()
+              }
+              .buttonStyle(.plain)
+              .accessibilityLabel("Remove \(section.name)")
+            }
+          }
           Button {
             store.send(.sidebar(.listOptionsShown(false)))
             store.send(.sidebar(.promptNewSection(initialSessionID: nil)))
@@ -189,6 +217,8 @@ struct SidebarListOptionsSheet: View {
             Label("New section…", systemImage: "folder.badge.plus")
               .foregroundStyle(.primary)
           }
+        } header: {
+          Text("Sections").textCase(nil)
         }
       }
       .navigationTitle("List options")
@@ -239,7 +269,7 @@ struct SidebarHideSheet: View {
 
   var body: some View {
     NavigationStack {
-      List {
+      Form {
         Section {
           ForEach(SidebarHideChoice.timed) { choice in
             row(choice)
@@ -289,7 +319,7 @@ struct SidebarHideSheet: View {
 private struct SidebarSectionPromptModifier: ViewModifier {
   let prompt: SidebarSectionPrompt?
   let onCancel: () -> Void
-  let onSubmit: (String) -> Void
+  let onSubmit: (SidebarSectionPrompt.Kind, String) -> Void
   @State private var edited: (id: UUID, text: String)?
 
   private func draft(for prompt: SidebarSectionPrompt) -> String {
@@ -315,7 +345,7 @@ private struct SidebarSectionPromptModifier: ViewModifier {
       )
       .submitLabel(.done)
       Button("Cancel", role: .cancel) {}
-      Button(isRename ? "Rename" : "Create") { onSubmit(draft(for: current)) }
+      Button(isRename ? "Rename" : "Create") { onSubmit(current.kind, draft(for: current)) }
     }
   }
 }
@@ -324,7 +354,7 @@ extension View {
   func sidebarSectionPrompt(
     _ prompt: SidebarSectionPrompt?,
     onCancel: @escaping () -> Void,
-    onSubmit: @escaping (String) -> Void
+    onSubmit: @escaping (SidebarSectionPrompt.Kind, String) -> Void
   ) -> some View {
     modifier(SidebarSectionPromptModifier(prompt: prompt, onCancel: onCancel, onSubmit: onSubmit))
   }

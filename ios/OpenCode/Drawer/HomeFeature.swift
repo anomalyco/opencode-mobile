@@ -341,13 +341,7 @@ struct HomeFeature {
     @Shared(.manuallyUnreadSessionKeys) var manuallyUnreadSessionKeys: Set<String>
     @Shared(.mutedSessionKeys) var mutedSessionKeys: Set<String>
     @Shared(.hiddenSessionKeys) var hiddenSessionKeys: Set<String>
-    @Shared(.sidebarPreferences) var sidebarPreferences: SidebarPreferences
-    @Shared(.sidebarSections) var sidebarSections: [SidebarSection]
-    @Shared(.sidebarHiddenEntries) var sidebarHiddenEntries: [String: SidebarHiddenEntry]
-    @Shared(.sidebarManualOrder) var sidebarManualOrder: [String: [String]]
-    @Shared(.sidebarCollapsedIDs) var sidebarCollapsedIDs: [String: Set<String>]
-    @Shared(.experimental(.sidebarNeedsAttentionOnly)) var sidebarNeedsAttentionOnly: Bool
-    var sidebarUI = SidebarUIState()
+    var sidebarBox = SidebarStateBox()
     struct PendingOpenReadState: Equatable, Sendable {
       var viewedMilliseconds: Int64?
       var wasUnread: Bool
@@ -897,7 +891,7 @@ struct HomeFeature {
 #endif
     case feedback(FeedbackFeature.Action)
     case inboxSidebar(InboxSidebarFeature.Action)
-    case sidebar(SidebarAction)
+    indirect case sidebar(SidebarAction)
     case sessionPages(SessionPagesAction)
     /// Siri, Shortcuts, a quick action, Spotlight or a link, for this server;
     /// AppFeature has fetched any session the list lacked.
@@ -944,6 +938,7 @@ struct HomeFeature {
     case bulkDelete
     case viewReceipt(String)
     case sessionSearch, olderSessions
+    case sidebarHideExpiry
   }
 
   /// Mark All as Read receipts in flight at once.

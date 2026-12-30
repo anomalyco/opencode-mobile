@@ -329,7 +329,7 @@ struct SidebarParityTests {
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     defer {
-      store.state.$sidebarHiddenEntries.withLock { $0 = [:] }
+      store.state.sidebarBox.hiddenEntries.withLock { $0 = [:] }
       store.state.$hiddenSessionKeys.withLock { $0 = [] }
       store.state.$sessionReadDates.withLock { $0 = [:] }
       store.state.$manuallyUnreadSessionKeys.withLock { $0 = [] }
@@ -367,5 +367,143 @@ struct SidebarParityTests {
     #expect(SidebarAge.text(for: now.addingTimeInterval(-14 * 86_400), now: now) == "2w")
     #expect(SidebarAge.text(for: now.addingTimeInterval(-60 * 86_400), now: now) == "2mo")
     #expect(SidebarAge.text(for: now.addingTimeInterval(-400 * 86_400), now: now) == "1y")
+  }
+  @Test func deduplicatesSessionsPinsAndCustomSectionMembers() {
+    let s1 = makeSession("s1", age: 60)
+    let s2 = makeSession("s2", age: 120)
+    let s3 = makeSession("s3", age: 180)
+    let sec = SidebarSection(
+      id: "dup",
+      name: "Dup",
+      sessionKeys: ["\(server.persistenceID)|s2", "\(server.persistenceID)|s2"]
+    )
+    let out = project(
+      sessions: [s1, s1, s2, s2, s3, s3],
+      pinned: ["s1", "s1"],
+      sections: [sec]
+    )
+    let emitted = (out.pinnedItems + out.bodyItems).filter(\.isSession)
+    #expect(emitted == [.session("s1"), .session("s2"), .session("s3")])
+    #expect(Set(emitted).count == emitted.count)
+  }
+
+  @Test func hiddenPinnedSessionKeepsActualPinMembership() {
+    let p = makeSession("p", age: 60)
+    let out = project(
+      sessions: [p],
+      pinned: ["p"],
+      hidden: ["p": .forever],
+      collapsed: [SidebarSectionID.hidden]
+    )
+    let row = out.rows.first { $0.session.id == "p" }
+    #expect(row?.isPinnedSection == false)
+    #expect(row?.isPinned == true)
+    #expect(row?.isHidden == true)
+  }
+
+  @Test func sectionPromptSubmissionSurvivesDismissBeforeSubmitAndPurgeCleansUp() async {
+    let s1 = makeSession("s1", age: 60)
+    let s2 = makeSession("s2", age: 120)
+    let initial = HomeFeature.State(
+      server: server,
+      snapshot: .init(projects: [web], sessions: [s1, s2], activeSessionIDs: [])
+    )
+    let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
+      $0.uuid = .incrementing
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    defer {
+      store.state.sidebarBox.sections.withLock { $0 = [] }
+      store.state.sidebarBox.collapsedIDs.withLock { $0 = [:] }
+      store.state.sidebarBox.manualOrder.withLock { $0 = [:] }
+    }
+
+    await store.send(.sidebar(.promptNewSection(initialSessionID: "s1")))
+    // Simulate SwiftUI clearing isPresented before invoking the submit button.
+    await store.send(.sidebar(.dismissSectionPrompt))
+    await store.send(.sidebar(.submitSectionPrompt(kind: .create(initialSessionID: "s1"), name: "  Focus  ")))
+    #expect(store.state.sidebarSections.count == 1)
+    let secID = store.state.sidebarSections[0].id
+    #expect(store.state.sidebarSections[0].name == "Focus")
+    #expect(store.state.sidebarSections[0].sessionKeys == ["\(server.persistenceID)|s1"])
+
+    // Move within custom section updates sessionKeys directly.
+    await store.send(.sidebar(.assignSessionToSection(sessionID: "s2", sectionID: secID)))
+    await store.send(.sidebar(.moveManualSession(sessionID: "s2", delta: -1)))
+    #expect(store.state.sidebarSections[0].sessionKeys == ["\(server.persistenceID)|s2", "\(server.persistenceID)|s1"])
+
+    // Deleting a section clears its collapsed key too.
+    await store.send(.sidebar(.toggleSectionCollapsed(SidebarSectionID.user(secID))))
+    #expect(store.state.currentCollapsedSectionIDs.contains(SidebarSectionID.user(secID)))
+    await store.send(.sidebar(.deleteSection(secID)))
+    #expect(store.state.sidebarSections.isEmpty)
+    #expect(!store.state.currentCollapsedSectionIDs.contains(SidebarSectionID.user(secID)))
+  }
+
+  @Test func timedHideSchedulesExpirationAndHideAllSkipsActiveSessions() async {
+    let idle = makeSession("idle", age: 60)
+    let running = makeSession("run", age: 30, busyMs: 1_000)
+    var initial = HomeFeature.State(
+      server: server,
+      snapshot: .init(projects: [web], sessions: [idle, running], activeSessionIDs: ["run"])
+    )
+    initial.hasConnected = true
+    let clock = TestClock()
+    let current = LockIsolated(now)
+    let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
+      $0.continuousClock = clock
+      $0.date = DateGenerator { current.value }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    defer { store.state.sidebarBox.hiddenEntries.withLock { $0 = [:] } }
+
+    // Stale menu IDs include `run`, which must be skipped because it is active.
+    await store.send(.sidebar(.hideAll(sessionIDs: ["idle", "run"], choice: .oneHour)))
+    #expect(store.state.isHidden("idle"))
+    #expect(!store.state.isHidden("run"))
+
+    current.setValue(now.addingTimeInterval(3_600))
+    await clock.advance(by: .seconds(3_600))
+    await store.receive(.sidebar(.pruneHiddenSessions))
+    #expect(!store.state.isHidden("idle"))
+  }
+
+  @Test func manualMoveInProjectGroupPreservesUnloadedRanksAndStaysInBucket() async {
+    let w1 = makeSession("w1", projectID: "prj_web", dir: "/work/acme-web", age: 60)
+    let a1 = makeSession("a1", projectID: "prj_api", dir: "/work/api-gateway", age: 90)
+    let w2 = makeSession("w2", projectID: "prj_web", dir: "/work/acme-web", age: 120)
+    let initial = HomeFeature.State(
+      server: server,
+      snapshot: .init(projects: [web, api], sessions: [w1, a1, w2], activeSessionIDs: [])
+    )
+    initial.sidebarBox.preferences.withLock {
+      $0.sort = .manual
+      $0.manualGroupBy = .project
+    }
+    initial.sidebarBox.manualOrder.withLock {
+      $0[server.persistenceID] = ["unloaded_old", "w1", "a1", "w2"]
+    }
+    let store = TestStore(initialState: initial) { HomeFeature() }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    defer {
+      store.state.sidebarBox.preferences.withLock { $0 = SidebarPreferences() }
+      store.state.sidebarBox.manualOrder.withLock { $0 = [:] }
+    }
+
+    await store.send(.sidebar(.moveManualSession(sessionID: "w1", delta: 1)))
+    let order = store.state.sidebarManualOrder[server.persistenceID] ?? []
+    #expect(order.contains("unloaded_old"))
+    #expect((order.firstIndex(of: "w2") ?? 0) < (order.firstIndex(of: "w1") ?? 0))
+  }
+
+  @Test func sidebarStateBoxIsSinglePointerAndStaleBusyStartIsIgnored() {
+    #expect(MemoryLayout<SidebarStateBox>.size == MemoryLayout<UnsafeRawPointer>.size)
+    var stale = makeSession("stale", age: 10, busyMs: 1_000)
+    stale.idleMilliseconds = 5_000
+    let fresh = makeSession("fresh", age: 10, busyMs: 9_000)
+    #expect(SidebarProjection.compareStarted(fresh, stale))
+    #expect(HomeFeature.State.Indicator.failed.isUnreadLike)
+    #expect(HomeFeature.State.Indicator.unread.isUnreadLike)
+    #expect(!HomeFeature.State.Indicator.attention.isUnreadLike)
   }
 }

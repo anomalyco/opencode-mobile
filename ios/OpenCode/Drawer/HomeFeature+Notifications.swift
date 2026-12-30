@@ -79,7 +79,7 @@ extension HomeFeature {
         signals[session.id] = .init(
           title: session.title,
           needsInput: indicator == .attention,
-          unread: indicator == .unread,
+          unread: indicator.isUnreadLike,
           idle: session.idleMilliseconds,
           suppressedUnread: indicator == .running && status.isUnread(session)
         )

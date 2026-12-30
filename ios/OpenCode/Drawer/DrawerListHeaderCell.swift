@@ -345,9 +345,12 @@ final class DrawerListHeaderCell: UICollectionViewCell, UIContextMenuInteraction
     }
 
     var badgeW: CGFloat = 0
+    var badgeH: CGFloat = Self.badgeHeight
     if !countBadge.isHidden {
-      let textW = ceil(countLabel.sizeThatFits(CGSize(width: 80, height: Self.badgeHeight)).width)
-      badgeW = max(Self.badgeHeight, textW + 10)
+      badgeH = max(Self.badgeHeight, ceil(countLabel.font.lineHeight) + 4)
+      let textW = ceil(countLabel.sizeThatFits(CGSize(width: 120, height: badgeH)).width)
+      badgeW = max(badgeH, textW + 10)
+      countBadge.layer.cornerRadius = badgeH / 2
     }
     let badgeReserve = badgeW > 0 ? badgeW + 6 : 0
     let maxLabelW = max(0, trailingEdge - x - badgeReserve)
@@ -358,7 +361,7 @@ final class DrawerListHeaderCell: UICollectionViewCell, UIContextMenuInteraction
     label.textAlignment = rtl ? .right : .left
 
     if badgeW > 0 {
-      place(countBadge, CGRect(x: x + labelW + 6, y: midY - Self.badgeHeight / 2, width: badgeW, height: Self.badgeHeight))
+      place(countBadge, CGRect(x: x + labelW + 6, y: midY - badgeH / 2, width: badgeW, height: badgeH))
       countLabel.frame = countBadge.bounds
     }
 

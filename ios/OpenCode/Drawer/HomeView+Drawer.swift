@@ -411,7 +411,11 @@ extension HomeView {
     // An uncached session keeps the old one's card until it loads; the
     // drawer closes onto the one chosen, in the same update.
     chosenSessionID = sessionID
-    if changesScreen { store.send(.sessionTapped(sessionID)) }
+    if changesScreen {
+      store.send(.sessionTapped(sessionID))
+    } else if store.state.isHidden(sessionID) {
+      store.send(.unhideSession(sessionID))
+    }
     endSearch()
     closeSessionDrawer()
   }

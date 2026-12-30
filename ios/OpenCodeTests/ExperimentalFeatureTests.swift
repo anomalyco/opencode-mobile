@@ -53,7 +53,7 @@ struct ExperimentalFeatureTests {
     #expect(Set(ExperimentalGroup.allCases.flatMap(\.features)) == Set(ExperimentalFeature.allCases))
     #expect(ExperimentalGroup.composer.features == [.hideModels, .shareSheetDictation])
     #expect(ExperimentalGroup.calls.features == [.backgroundCallIntent, .voiceSessionDelegator, .shareScreenWithAgents, .voiceCallMemory])
-    #expect(ExperimentalGroup.drawer.features == [.inboxSidebar, .quickSessionOpening, .sessionLiveActivity, .soundEffects])
+    #expect(ExperimentalGroup.drawer.features == [.inboxSidebar, .sidebarNeedsAttentionOnly, .quickSessionOpening, .sessionLiveActivity, .soundEffects])
     #expect(ExperimentalGroup.transcript.features == [.inAppBrowser, .nativeMermaid, .mediaCarousel, .compactImagePreviews])
     #expect(ExperimentalGroup.allCases.map(\.title) == ["Composer", "Calls", "Drawer", "Transcript"])
   }

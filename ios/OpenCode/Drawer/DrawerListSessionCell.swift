@@ -152,6 +152,9 @@ final class DrawerListSessionCell: UICollectionViewCell {
     coordinator?.releaseHeldIfNotDragging()
     setHeld(false)
     tile.prepareForReuse()
+    tile.alpha = 1
+    guideRail.isHidden = true
+    ring.isSpinning = false
     landing.layer.removeAllAnimations()
     landing.alpha = 0
   }
@@ -233,7 +236,7 @@ final class DrawerListSessionCell: UICollectionViewCell {
     element.accessibilityValue = row.accessibilityValue
     element.accessibilityTraits = row.selected ? [.button, .selected] : .button
     var custom = [
-      UIAccessibilityCustomAction(name: row.isPinnedSection ? "Unpin" : "Pin") { _ in actions.togglePin(); return true },
+      UIAccessibilityCustomAction(name: (row.isPinned || row.isPinnedSection) ? "Unpin" : "Pin") { _ in actions.togglePin(); return true },
       UIAccessibilityCustomAction(name: "Rename") { _ in actions.rename(); return true },
       UIAccessibilityCustomAction(name: row.unread ? "Mark as Read" : "Mark as Unread") { _ in actions.toggleRead(); return true },
     ]
@@ -395,8 +398,9 @@ final class DrawerListSessionCell: UICollectionViewCell {
     let iconCfg = UIImage.SymbolConfiguration(pointSize: 12.5, weight: .regular)
     pinButton.isHidden = !row.inlineActions.pin
     if !pinButton.isHidden {
-      pinButton.setImage(UIImage(systemName: row.isPinnedSection ? "pin.slash" : "pin", withConfiguration: iconCfg), for: .normal)
-      pinButton.accessibilityLabel = row.isPinnedSection ? "Unpin" : "Pin"
+      let pinned = row.isPinned || row.isPinnedSection
+      pinButton.setImage(UIImage(systemName: pinned ? "pin.slash" : "pin", withConfiguration: iconCfg), for: .normal)
+      pinButton.accessibilityLabel = pinned ? "Unpin" : "Pin"
     }
     readButton.isHidden = !row.inlineActions.markRead
     if !readButton.isHidden {
@@ -484,7 +488,7 @@ final class DrawerListSessionCell: UICollectionViewCell {
   static let lineGap: CGFloat = 2
   static let verticalPadding: CGFloat = 7
   static let dotDiameter: CGFloat = 8
-  static let inlineButtonWidth: CGFloat = 30
+  static let inlineButtonWidth: CGFloat = 44
 
   /// The row's height at this width: 1-line, 2-line (when Project or Server is
   /// shown), plus an optional `Hidden until reply` line, scaling with Dynamic Type.
@@ -606,13 +610,18 @@ final class DrawerListSessionCell: UICollectionViewCell {
       rightEdge = ageX - max(style.row.statusGap, 6)
     }
 
-    let visibleButtons = [pinButton, readButton, hideButton].filter { !$0.isHidden }
-    var actionsWidth: CGFloat = 0
+    // Each inline quick action gets a full non-overlapping 44x44 pt hit target;
+    // keep at least 100 pt for the title and drop trailing extras to the hold
+    // menu when the drawer is too narrow.
+    let enabledButtons = [pinButton, readButton, hideButton].filter { !$0.isHidden }
+    let maxFitting = max(0, Int(floor((rightEdge - x - 100) / Self.inlineButtonWidth)))
+    let visibleButtons = Array(enabledButtons.prefix(maxFitting))
+    for overflow in enabledButtons.dropFirst(maxFitting) { overflow.frame = .zero }
     if !visibleButtons.isEmpty {
-      actionsWidth = CGFloat(visibleButtons.count) * Self.inlineButtonWidth
+      let actionsWidth = CGFloat(visibleButtons.count) * Self.inlineButtonWidth
       let startX = rightEdge - actionsWidth
-      let btnH: CGFloat = hasSubtitle ? 32 : height
-      let btnY: CGFloat = hasSubtitle ? max(0, lineMidY - btnH / 2) : 0
+      let btnH = max(44, min(height, 44))
+      let btnY = hasSubtitle ? max(0, min(height - btnH, lineMidY - btnH / 2)) : (height - btnH) / 2
       for (idx, btn) in visibleButtons.enumerated() {
         let bx = startX + CGFloat(idx) * Self.inlineButtonWidth
         let inRow = CGRect(x: bx, y: btnY, width: Self.inlineButtonWidth, height: btnH)
@@ -624,6 +633,7 @@ final class DrawerListSessionCell: UICollectionViewCell {
       }
       rightEdge = startX - 4
     }
+    accessibilityElements = visibleButtons.isEmpty ? [element] : ([element] + visibleButtons)
 
     element.frame = rowFrame
     surface.frame = element.bounds

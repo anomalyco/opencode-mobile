@@ -41,7 +41,7 @@ nonisolated enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendab
     case .voiceCallMemory: Row("Call Memory", .calls, "brain.head.profile", "Calls remember earlier calls")
     case .inboxSidebar: Row("Inbox Sidebar", .drawer, "tray")
     case .sidebarNeedsAttentionOnly:
-      Row("Sidebar needs attention only", .drawer, "exclamationmark.circle", "Group only questions and approvals under Needs attention")
+      Row("Sidebar needs attention only", .drawer, "exclamationmark.circle", "Group only questions and approvals first")
     case .quickSessionOpening: Row("Quick Session Opening", .drawer, "hare", "The drawer closes as you tap")
     case .sessionLiveActivity: Row("Session Live Activity", .drawer, "platter.filled.top.iphone", "Follow runs on the Lock Screen")
     case .soundEffects: Row("Sound Effects", .drawer, "speaker.wave.2.fill", "Soft sounds for replies and requests")

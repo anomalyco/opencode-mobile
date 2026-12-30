@@ -65,6 +65,10 @@ nonisolated struct DrawerListStructure: Equatable, Sendable {
 struct DrawerListRow: Equatable {
   var session: OpenCodeSession
   var isPinnedSection: Bool
+  /// Actual pin membership (stays true when a pinned row is shown in Hidden).
+  var isPinned = false
+  /// Whether flat, uniform-stride drag-to-pin is active for this row.
+  var supportsPinDrag = true
   var selected: Bool
   var indicator: HomeFeature.State.Indicator
   var muted: Bool
@@ -285,7 +289,9 @@ extension DrawerListModel {
     model.reducedMotion = inputs.reducedMotion
     model.search = state.search
     model.serverID = state.server.persistenceID
-    model.isHydrating = !state.hasConnected || state.noticeReadiness != .settled
+    // Bounded to the first live snapshot so a failed or slow attention read
+    // cannot leave hydration pinned on and suppress later animations.
+    model.isHydrating = !state.hasConnected || state.noticeReadiness == .unsettled
     model.deletionError = state.deletionError ?? state.inboxSidebarStatus.archiveError
     if let swap = inputs.serverSwap {
       model.serverID = swap.id
@@ -307,10 +313,7 @@ extension DrawerListModel {
     if state.catchUpState.justFinished, catchUpCount == 0 {
       shortcuts.catchUpFinish = state.catchUpState.finishes
     }
-    shortcuts.canMarkAllRead = catchUpSessions.contains {
-      let ind = status.indicator(for: $0)
-      return ind == .unread || ind == .failed
-    }
+    shortcuts.canMarkAllRead = catchUpSessions.contains { status.indicator(for: $0).isUnreadLike }
     shortcuts.showsWhatsNew = showsWhatsNew
     if state.search.isEmpty {
       shortcuts.catchUpMounted = catchUpMounted
@@ -330,35 +333,22 @@ extension DrawerListModel {
 
     let now = Date.now
     let day = DrawerTimestamp.Day(now: now)
-    let prefix = state.server.persistenceID + "|"
-    let pinnedIDs = state.pinnedSessionKeys.compactMap {
-      $0.hasPrefix(prefix) ? String($0.dropFirst(prefix.count)) : nil
-    }
-    let projection = SidebarProjection.build(SidebarProjection.Input(
-      server: state.server,
-      serverCount: max(inputs.serverCount, 1),
-      sessions: state.sidebarCandidateSessions,
-      projects: state.projects,
-      pinnedIDs: pinnedIDs,
-      hiddenEntries: state.effectiveHiddenEntries,
-      userSections: state.sidebarSections,
-      manualOrder: state.sidebarManualOrder[state.server.persistenceID] ?? [],
-      collapsedIDs: state.currentCollapsedSectionIDs,
-      preferences: state.sidebarPreferences,
-      needsAttentionOnly: ExperimentalFeature.sidebarNeedsAttentionOnly.isActive(state.sidebarNeedsAttentionOnly),
-      status: status,
-      questionSessionIDs: state.sidebarUI.questionSessionIDs,
+    let projection = state.sidebarProjection(
       selectedSessionID: inputs.selectedSessionID,
-      search: state.search,
+      serverCount: inputs.serverCount,
       hasLeadingShortcuts: hasLeadingShortcuts,
+      status: status,
       now: now
-    ))
+    )
+    let allowsPinDrag = state.supportsPinDrag(serverCount: inputs.serverCount)
     model.headers = projection.headers
     for meta in projection.rows {
       let session = meta.session
       model.rows[session.id] = DrawerListRow(
         session: session,
-        isPinnedSection: meta.isPinned,
+        isPinnedSection: meta.isPinnedSection,
+        isPinned: meta.isPinned,
+        supportsPinDrag: allowsPinDrag && !meta.isHidden,
         selected: inputs.selectedSessionID == session.id,
         indicator: status.indicator(for: session),
         muted: status.isMuted(session.id),
@@ -452,7 +442,7 @@ extension DrawerListModel {
   }
 
   /// The inputs `DrawerShortcutMotion.sync` takes, derived from the built model.
-  func shortcutInputs(isSettingsShown: Bool, isDrawerVisible: Bool) -> DrawerShortcutInputs {
+  func shortcutInputs(isSettingsShown: Bool, isDrawerVisible: Bool, allowsAnimation: Bool = true) -> DrawerShortcutInputs {
     DrawerShortcutInputs(
       showsCatchUp: shortcuts.showsCatchUp,
       catchUpCount: shortcuts.catchUpCount,
@@ -463,6 +453,7 @@ extension DrawerListModel {
       serverID: serverID,
       isSettingsShown: isSettingsShown,
       isDrawerVisible: isDrawerVisible,
+      allowsAnimation: allowsAnimation,
       reducedMotion: reducedMotion
     )
   }

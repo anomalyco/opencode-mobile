@@ -15,12 +15,12 @@ extension HomeFeature {
         state.serverSwitchNote = nil
         return .none
       }
-      state.pruneHiddenSessions(at: now)
+      let hiddenEffect = pruneAndScheduleHidden(&state)
       // The reader is about to choose a session: read the likeliest ones
       // again now, so the one they open already has what's new.
       let likely = state.sessionsByPriority().prefix(Self.prefetchCount).map(\.id)
       // Ahead of any read still waiting out its delay.
-      return .merge(likely.map { refreshCachedTranscript(&state, $0, freshFor: 5, force: true) })
+      return .merge([hiddenEffect] + likely.map { refreshCachedTranscript(&state, $0, freshFor: 5, force: true) })
 
     case let .drawerRowPressed(sessionID):
       // The tap usually follows within a few hundred milliseconds.
@@ -295,7 +295,7 @@ extension HomeFeature {
     case let .unhideSession(sessionID):
       guard state.clearHiddenSession(sessionID) else { return .none }
       haptics.play(.selection)
-      return .none
+      return scheduleNextHiddenExpiry(state, cancelIfEmpty: true)
 
     case let .toggleOpenAtLaunch(sessionID):
       guard state.sessions.contains(where: { $0.id == sessionID }) else { return .none }

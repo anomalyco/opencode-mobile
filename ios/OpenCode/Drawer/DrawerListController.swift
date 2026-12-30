@@ -371,7 +371,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
         catchUpMounted: mounted.catchUp, whatsNewMounted: mounted.whatsNew
       )
       let animateShortcuts = inputs.isDrawerVisible && !revealing && !model.isHydrating
-      return (model, model.shortcutInputs(isSettingsShown: state.isSettingsShown, isDrawerVisible: animateShortcuts))
+      return (model, model.shortcutInputs(isSettingsShown: state.isSettingsShown, isDrawerVisible: inputs.isDrawerVisible, allowsAnimation: animateShortcuts))
     } onChange: { [weak self] in self?.changed(.store) }
 
     // Sync shortcut slots before applying the snapshot so Catch Up and What's
@@ -424,7 +424,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
   private func configureDataSource() {
     let sessionRegistration = UICollectionView.CellRegistration<DrawerListSessionCell, String> { [weak self] cell, _, id in
       guard let self, let row = self.model.rows[id] else { return }
-      cell.configure(row, actions: self.rowActions(for: row), pinDrag: self.pinDrag, iconClient: self.iconClient, animated: self.allowsCellAnimation)
+      cell.configure(row, actions: self.rowActions(for: row), pinDrag: row.supportsPinDrag ? self.pinDrag : nil, iconClient: self.iconClient, animated: self.allowsCellAnimation)
       cell.applyReveal(offset: self.revealOffset, progress: self.revealProgress)
     }
     let headerRegistration = UICollectionView.CellRegistration<DrawerListHeaderCell, String> { [weak self] cell, _, id in
@@ -522,7 +522,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
     let store = store
     let id = row.session.id
     let session = row.session
-    let isPinned = row.isPinnedSection
+    let isPinned = row.isPinned || row.isPinnedSection
     let unread = row.unread
     return DrawerListRowActions(
       select: { [weak self] in self?.actions.select(id) },
@@ -891,6 +891,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
   /// in the same pass.
   private func beginPinDrag(_ id: String, dragSession: any UIDragSession, source: UIView?) {
     let state = store.state
+    guard state.supportsPinDrag(serverCount: inputs.serverCount), !state.isHidden(id) else { return }
     let (pinned, recents) = state.drawerSessions
     let pinnedIDs = pinned.map(\.id)
     let recentIDs = recents.map(\.id)
@@ -906,7 +907,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
       pinnedIDs: pinnedIDs,
       recentIDs: recentIDs,
       unpinnedRecentsIndex: unpinnedOrder.firstIndex(of: id) ?? 0,
-      showsShortcuts: state.search.isEmpty && (mounted.catchUp || mounted.whatsNew),
+      showsShortcuts: state.search.isEmpty && (model.showsHome || mounted.catchUp || mounted.whatsNew),
       reducedMotion: inputs.reducedMotion,
       dragSession: dragSession,
       sourceView: source,

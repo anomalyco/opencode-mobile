@@ -342,7 +342,7 @@ struct HomeView: View {
     .sidebarSectionPrompt(
       store.sidebarUI.sectionPrompt,
       onCancel: { store.send(.sidebar(.dismissSectionPrompt)) },
-      onSubmit: { store.send(.sidebar(.submitSectionPrompt(name: $0))) }
+      onSubmit: { kind, name in store.send(.sidebar(.submitSectionPrompt(kind: kind, name: name))) }
     )
     .sheet(
       isPresented: Binding(

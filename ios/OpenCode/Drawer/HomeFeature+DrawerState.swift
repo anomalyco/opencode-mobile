@@ -591,7 +591,7 @@ extension HomeFeature.State {
     $manuallyUnreadSessionKeys.withLock { _ = $0.remove(key) }
     if mutedSessionKeys.contains(key) { $mutedSessionKeys.withLock { _ = $0.remove(key) } }
     if hiddenSessionKeys.contains(key) { $hiddenSessionKeys.withLock { _ = $0.remove(key) } }
-    if sidebarHiddenEntries[key] != nil { $sidebarHiddenEntries.withLock { _ = $0.removeValue(forKey: key) } }
+    purgeSidebarRecords(for: sessionID)
     if lastViewedSessionIDs[serverID] == sessionID {
       $lastViewedSessionIDs.withLock { $0[serverID] = nil }
     }
@@ -600,6 +600,9 @@ extension HomeFeature.State {
 
   nonisolated enum Indicator: Equatable, Sendable {
     case attention, running, failed, unread, none
+
+    /// True for finished, unseen runs (both normal unread and failed).
+    var isUnreadLike: Bool { self == .unread || self == .failed }
 
     /// The gauntlet pairs fixture actions with these names; failed, unread,
     /// and none are all "idle" because a finished run reads either way.

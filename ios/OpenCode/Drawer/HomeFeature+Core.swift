@@ -64,6 +64,7 @@ extension HomeFeature {
       return reduceSessionPages(into: &state, action: pagesAction)
 
     case let .sidebar(sidebarAction):
+      if let id = sidebarAction.adoptableSessionID { state.adoptSearchResult(id) }
       return reduceSidebar(into: &state, action: sidebarAction)
 
     case .serverSwitchNoteActionTapped:

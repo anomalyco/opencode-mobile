@@ -144,6 +144,9 @@ nonisolated enum SidebarProjection {
 
   struct RowMeta: Equatable, Sendable {
     var session: OpenCodeSession
+    /// Whether the row is displayed inside the Pinned section.
+    var isPinnedSection: Bool
+    /// Actual pin membership (stays true when a pinned session is in Hidden).
     var isPinned: Bool
     var isHidden: Bool
     var hiddenNote: String?
@@ -178,9 +181,16 @@ nonisolated enum SidebarProjection {
     return a.id < b.id
   }
 
+  static func effectiveBusyStart(for session: OpenCodeSession) -> Int64 {
+    guard let busy = session.busyMilliseconds else { return Int64.max }
+    // Ignore a stale run start left over from before the last idle watermark.
+    if let idle = session.idleMilliseconds, busy < idle { return Int64.max }
+    return busy
+  }
+
   static func compareStarted(_ a: OpenCodeSession, _ b: OpenCodeSession) -> Bool {
-    let aStart = a.busyMilliseconds ?? Int64.max
-    let bStart = b.busyMilliseconds ?? Int64.max
+    let aStart = effectiveBusyStart(for: a)
+    let bStart = effectiveBusyStart(for: b)
     if aStart != bStart { return aStart < bStart }
     return a.id < b.id
   }
@@ -244,7 +254,8 @@ nonisolated enum SidebarProjection {
     // matching Desktop `view_model.rs:170-173`).
     var activeSessions: [OpenCodeSession] = []
     var hiddenSessions: [OpenCodeSession] = []
-    for session in input.sessions {
+    var seenCandidateIDs: Set<String> = []
+    for session in input.sessions where seenCandidateIDs.insert(session.id).inserted {
       let entry = input.hiddenEntries[session.id]
       if !isSearching, !isManual, entry != nil, !statusOf(session).needsYou {
         hiddenSessions.append(session)
@@ -264,7 +275,9 @@ nonisolated enum SidebarProjection {
         bodySessions.append(session)
       }
     }
-    let pinned = input.pinnedIDs.compactMap { pinnedByID[$0] }
+    var seenPinIDs: Set<String> = []
+    let pinned = input.pinnedIDs.compactMap { seenPinIDs.insert($0).inserted ? pinnedByID[$0] : nil }
+    var emittedIDs: Set<String> = []
 
     let manualRank: [String: Int] = isManual
       ? Dictionary(input.manualOrder.enumerated().map { ($0.element, $0.offset) }, uniquingKeysWith: { first, _ in first })
@@ -295,7 +308,8 @@ nonisolated enum SidebarProjection {
       if isManual || isHidden { actions.hide = .off }
       return RowMeta(
         session: session,
-        isPinned: isPinned,
+        isPinnedSection: isPinned,
+        isPinned: pinnedSet.contains(session.id),
         isHidden: isHidden,
         hiddenNote: hiddenNote,
         underProject: underProject,
@@ -409,8 +423,9 @@ nonisolated enum SidebarProjection {
       )
       emittedAnyHeader = true
       out.bodyItems.append(item)
-      for (index, session) in visible.enumerated() {
-        let rail: DrawerRailSegment = underProject ? .at(index: index, count: visible.count) : .none
+      let uniqueVisible = visible.filter { emittedIDs.insert($0.id).inserted }
+      for (index, session) in uniqueVisible.enumerated() {
+        let rail: DrawerRailSegment = underProject ? .at(index: index, count: uniqueVisible.count) : .none
         let rowIsHidden = isHiddenSection || (isSearching && input.hiddenEntries[session.id] != nil)
         out.rows.append(makeRow(session, isPinned: false, isHidden: rowIsHidden, underProject: underProject, rail: rail))
         out.bodyItems.append(.session(session.id))
@@ -435,7 +450,7 @@ nonisolated enum SidebarProjection {
       emittedAnyHeader = true
       out.pinnedItems.append(.header(.pinned))
       if !collapsed {
-        for session in pinned {
+        for session in pinned where emittedIDs.insert(session.id).inserted {
           let rowIsHidden = isSearching && input.hiddenEntries[session.id] != nil
           out.rows.append(makeRow(session, isPinned: true, isHidden: rowIsHidden, underProject: false, rail: .none))
           out.pinnedItems.append(.session(session.id))
@@ -465,10 +480,12 @@ nonisolated enum SidebarProjection {
       let bodyByID = Dictionary(bodySessions.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
       var claimed: Set<String> = []
       for section in input.userSections {
+        var seenInSection: Set<String> = []
         let memberIDs = section.sessionKeys.compactMap { key -> String? in
           guard key.hasPrefix(prefix) else { return nil }
           let id = String(key.dropFirst(prefix.count))
-          return bodyByID[id] != nil && !claimed.contains(id) ? id : nil
+          guard bodyByID[id] != nil, !claimed.contains(id), seenInSection.insert(id).inserted else { return nil }
+          return id
         }
         guard !memberIDs.isEmpty else { continue }
         claimed.formUnion(memberIDs)

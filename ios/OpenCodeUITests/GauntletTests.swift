@@ -586,7 +586,7 @@ final class GauntletTests: GauntletUITestCase {
     XCTAssertTrue(status(id(8)).contains("Unread"))
 
     holdForMenu(row, duration: 0.8)
-    let markAll = app.buttons["Mark All as Read"]
+    let markAll = app.buttons["Mark all as read"]
     XCTAssertTrue(markAll.waitForExistence(timeout: 3))
     capture("catch-up-row-menu")
     try withoutSettling { tap(markAll) }
@@ -688,7 +688,7 @@ final class GauntletTests: GauntletUITestCase {
     }
     XCTAssertFalse(app.staticTexts["Pinned"].exists, "Starts with no pinned sessions")
 
-    let recentsHeader = app.staticTexts["Recents"]
+    let recentsHeader = app.buttons["drawer-section-recents"]
     XCTAssertTrue(recentsHeader.waitForExistence(timeout: 3))
     let row6 = drawerRow(id(6))
     let row7 = drawerRow(id(7))
@@ -1655,7 +1655,7 @@ final class GauntletTests: GauntletUITestCase {
       }
     }
     XCTAssertTrue(app.staticTexts["Pinned"].exists)
-    XCTAssertTrue(app.staticTexts["Recents"].exists)
+    XCTAssertTrue(app.buttons["drawer-section-recents"].exists)
     capture("drawer-pinned-recents-search-\(appearance)")
 
     let settings = button("Settings")

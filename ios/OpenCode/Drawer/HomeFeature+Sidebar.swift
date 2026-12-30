@@ -21,18 +21,48 @@ nonisolated enum SidebarAction: Equatable, Sendable {
   case promptNewSection(initialSessionID: String?)
   case promptRenameSection(sectionID: String)
   case dismissSectionPrompt
-  case submitSectionPrompt(name: String)
+  /// Carries `kind` so SwiftUI dismissing the alert before invoking the submit
+  /// button cannot drop the submission.
+  case submitSectionPrompt(kind: SidebarSectionPrompt.Kind, name: String)
   case deleteSection(String)
   case assignSessionToSection(sessionID: String, sectionID: String?)
   case newSessionInProject(projectID: String)
   case homeShown(Bool)
   case listOptionsShown(Bool)
   case hidePromptShown(sessionID: String?)
-  case questionSessionsUpdated(Set<String>)
+  case questionSessionsUpdated(serverID: String, ids: Set<String>)
   case pruneHiddenSessions
+
+  /// Session ID that may live only in `sessionPages.search` and should be
+  /// adopted before reducing this action.
+  var adoptableSessionID: String? {
+    switch self {
+    case let .hideSession(id, _),
+         let .moveManualSession(id, _),
+         let .assignSessionToSection(id, _):
+      id
+    case let .hidePromptShown(id?),
+         let .promptNewSection(id?):
+      id
+    default:
+      nil
+    }
+  }
 }
 
 extension HomeFeature.State {
+  var sidebarPreferences: SidebarPreferences { sidebarBox.preferences.wrappedValue }
+  var sidebarSections: [SidebarSection] { sidebarBox.sections.wrappedValue }
+  var sidebarHiddenEntries: [String: SidebarHiddenEntry] { sidebarBox.hiddenEntries.wrappedValue }
+  var sidebarManualOrder: [String: [String]] { sidebarBox.manualOrder.wrappedValue }
+  var sidebarCollapsedIDs: [String: Set<String>] { sidebarBox.collapsedIDs.wrappedValue }
+  var sidebarNeedsAttentionOnly: Bool { sidebarBox.needsAttentionOnly.wrappedValue }
+
+  var sidebarUI: SidebarUIState {
+    get { sidebarBox.ui }
+    set { sidebarBox.ui = newValue }
+  }
+
   /// Effective hidden entries for this server, combining `sidebarHiddenEntries`
   /// with legacy `hiddenSessionKeys` (treated as `.forever`).
   var effectiveHiddenEntries: [String: SidebarHiddenEntry] {
@@ -52,10 +82,81 @@ extension HomeFeature.State {
     sidebarCollapsedIDs[server.persistenceID] ?? []
   }
 
+  /// Whether `DrawerPinDrag`'s flat, uniform-stride geometry applies to the
+  /// current sidebar configuration.
+  func supportsPinDrag(serverCount: Int) -> Bool {
+    let prefs = sidebarPreferences
+    let collapsed = currentCollapsedSectionIDs
+    let showsServer = prefs.showServer && serverCount > 1
+    let prefix = server.persistenceID + "|"
+    let hasUserSectionOnServer = sidebarSections.contains { sec in
+      sec.sessionKeys.contains { $0.hasPrefix(prefix) }
+    }
+    return prefs.sort == .recent
+      && prefs.effectiveGroupBy == .none
+      && !prefs.showProject
+      && !showsServer
+      && !hasUserSectionOnServer
+      && !SidebarSectionID.isCollapsed(SidebarSectionID.pinned, in: collapsed)
+      && !SidebarSectionID.isCollapsed(SidebarSectionID.main, in: collapsed)
+  }
+
+  /// Single shared projection used by both `DrawerListModel` and
+  /// `SessionKeyboardShortcuts` so visible order never drifts.
+  func sidebarProjection(
+    selectedSessionID: String?,
+    serverCount: Int,
+    hasLeadingShortcuts: Bool,
+    status: StatusSnapshot? = nil,
+    now: Date
+  ) -> SidebarProjection.Output {
+    let prefix = server.persistenceID + "|"
+    let pinnedIDs = pinnedSessionKeys.compactMap {
+      $0.hasPrefix(prefix) ? String($0.dropFirst(prefix.count)) : nil
+    }
+    return SidebarProjection.build(SidebarProjection.Input(
+      server: server,
+      serverCount: max(serverCount, 1),
+      sessions: sidebarCandidateSessions,
+      projects: projects,
+      pinnedIDs: pinnedIDs,
+      hiddenEntries: effectiveHiddenEntries,
+      userSections: sidebarSections,
+      manualOrder: sidebarManualOrder[server.persistenceID] ?? [],
+      collapsedIDs: currentCollapsedSectionIDs,
+      preferences: sidebarPreferences,
+      needsAttentionOnly: ExperimentalFeature.sidebarNeedsAttentionOnly.isActive(sidebarNeedsAttentionOnly),
+      status: status ?? statusSnapshot(),
+      questionSessionIDs: sidebarUI.questionSessionIDs,
+      selectedSessionID: selectedSessionID,
+      search: search,
+      hasLeadingShortcuts: hasLeadingShortcuts,
+      now: now
+    ))
+  }
+
   /// The custom section currently containing `sessionID`, if any.
   func sidebarSectionID(for sessionID: String) -> String? {
     let key = sessionKey(sessionID)
     return sidebarSections.first(where: { $0.sessionKeys.contains(key) })?.id
+  }
+
+  /// Earliest timed-hide deadline on the current server, if any.
+  var nextHiddenExpiry: Date? {
+    let entries = sidebarHiddenEntries
+    guard !entries.isEmpty else { return nil }
+    let prefix = server.persistenceID + "|"
+    var earliest: Date?
+    for (key, entry) in entries where key.hasPrefix(prefix) {
+      if case let .until(deadline) = entry {
+        if let current = earliest {
+          if deadline < current { earliest = deadline }
+        } else {
+          earliest = deadline
+        }
+      }
+    }
+    return earliest
   }
 
   /// Clears both `sidebarHiddenEntries` and legacy `hiddenSessionKeys` for
@@ -69,27 +170,54 @@ extension HomeFeature.State {
       removed = true
     }
     if sidebarHiddenEntries[key] != nil {
-      $sidebarHiddenEntries.withLock { _ = $0.removeValue(forKey: key) }
+      sidebarBox.hiddenEntries.withLock { _ = $0.removeValue(forKey: key) }
       removed = true
     }
     return removed
   }
 
+  /// Removes all sidebar-local records for a deleted session.
+  mutating func purgeSidebarRecords(for sessionID: String) {
+    let serverID = server.persistenceID
+    let key = sessionKey(sessionID)
+    if sidebarUI.hidePromptSessionID == sessionID { sidebarUI.hidePromptSessionID = nil }
+    if sidebarUI.questionSessionIDs.contains(sessionID) { sidebarUI.questionSessionIDs.remove(sessionID) }
+    if sidebarHiddenEntries[key] != nil {
+      sidebarBox.hiddenEntries.withLock { _ = $0.removeValue(forKey: key) }
+    }
+    if sidebarSections.contains(where: { $0.sessionKeys.contains(key) }) {
+      sidebarBox.sections.withLock { sections in
+        for idx in sections.indices { sections[idx].sessionKeys.removeAll { $0 == key } }
+      }
+    }
+    if sidebarManualOrder[serverID]?.contains(sessionID) == true {
+      sidebarBox.manualOrder.withLock { map in
+        map[serverID]?.removeAll { $0 == sessionID }
+        if map[serverID]?.isEmpty == true { map[serverID] = nil }
+      }
+    }
+  }
+
   /// Wakes expired timed hides and replied `untilReply` hides, marking replied
-  /// sessions unread unless currently selected.
-  mutating func pruneHiddenSessions(at now: @autoclosure () -> Date) {
-    guard !sidebarHiddenEntries.isEmpty else { return }
+  /// sessions unread unless currently selected. Returns the session IDs marked
+  /// unread so the caller can cancel in-flight view receipts.
+  @discardableResult
+  mutating func pruneHiddenSessions(at now: @autoclosure () -> Date) -> [String] {
+    let entries = sidebarHiddenEntries
+    guard !entries.isEmpty else { return [] }
+    let prefix = server.persistenceID + "|"
+    guard entries.keys.contains(where: { $0.hasPrefix(prefix) }) else { return [] }
     let (unhideKeys, markUnreadIDs) = SidebarHideRules.expiredOrReplied(
       serverID: server.persistenceID,
-      entries: sidebarHiddenEntries,
+      entries: entries,
       sessions: sessions,
       status: statusSnapshot(),
       selectedSessionID: sessionDetail?.session?.id,
       now: now()
     )
     if !unhideKeys.isEmpty {
-      $sidebarHiddenEntries.withLock { entries in
-        for key in unhideKeys { entries.removeValue(forKey: key) }
+      sidebarBox.hiddenEntries.withLock { map in
+        for key in unhideKeys { map.removeValue(forKey: key) }
       }
       let legacyOverlap = unhideKeys.filter(hiddenSessionKeys.contains)
       if !legacyOverlap.isEmpty {
@@ -98,21 +226,54 @@ extension HomeFeature.State {
         }
       }
     }
+    var woken: [String] = []
     for id in markUnreadIDs {
       if let session = sessions.first(where: { $0.id == id }) {
+        markAllReceipts[id] = nil
         markUnreadLocally(session)
+        woken.append(id)
       }
     }
+    return woken
   }
 }
 
 extension HomeFeature {
+  /// Prunes expired/replied hidden sessions, cancels in-flight view receipts for
+  /// any session woken unread, and schedules the next timed-hide deadline.
+  /// Returns `.none` without touching `date.now` when this server has no
+  /// hidden entries (unless `cancelIfEmpty` is true after a mutation).
+  @inline(never)
+  func pruneAndScheduleHidden(_ state: inout State, cancelIfEmpty: Bool = false) -> Effect<Action> {
+    let woken = state.pruneHiddenSessions(at: now)
+    let cancels = woken.map { Effect<Action>.cancel(id: CancelID.viewReceipt($0)) }
+    let timer = scheduleNextHiddenExpiry(state, cancelIfEmpty: cancelIfEmpty)
+    if cancels.isEmpty { return timer }
+    return .merge(cancels + [timer])
+  }
+
+  @inline(never)
+  func scheduleNextHiddenExpiry(_ state: State, cancelIfEmpty: Bool = false) -> Effect<Action> {
+    guard let deadline = state.nextHiddenExpiry else {
+      return cancelIfEmpty ? .cancel(id: CancelID.sidebarHideExpiry) : .none
+    }
+    let delay = max(0, deadline.timeIntervalSince(now))
+    let clock = clock
+    return .run { send in
+      try await clock.sleep(for: .seconds(delay))
+      guard !Task.isCancelled else { return }
+      await send(.sidebar(.pruneHiddenSessions))
+    }
+    .cancellable(id: CancelID.sidebarHideExpiry, cancelInFlight: true)
+  }
+
+  @inline(never)
   func reduceSidebar(into state: inout State, action: SidebarAction) -> Effect<Action> {
     func updatePrefs(_ mutate: (inout SidebarPreferences) -> Void) {
       var next = state.sidebarPreferences
       mutate(&next)
       guard next != state.sidebarPreferences else { return }
-      state.$sidebarPreferences.withLock { $0 = next }
+      state.sidebarBox.preferences.withLock { $0 = next }
     }
 
     switch action {
@@ -173,7 +334,7 @@ extension HomeFeature {
     case let .toggleSectionCollapsed(id):
       haptics.play(.selection)
       let serverID = state.server.persistenceID
-      state.$sidebarCollapsedIDs.withLock { map in
+      state.sidebarBox.collapsedIDs.withLock { map in
         var set = map[serverID] ?? []
         if !set.insert(id).inserted { set.remove(id) }
         map[serverID] = set.isEmpty ? nil : set
@@ -182,44 +343,27 @@ extension HomeFeature {
 
     case let .hideSession(sessionID, choice):
       state.sidebarUI.hidePromptSessionID = nil
-      return applyHide([sessionID], choice: choice, into: &state)
+      return applyHide([sessionID], choice: choice, requiresIdleOrUnread: false, into: &state)
 
     case let .hideAll(sessionIDs, choice):
-      return applyHide(sessionIDs, choice: choice, into: &state)
+      // Re-check live eligibility so sessions that started working or received
+      // a pending request while the menu was open are never hidden in bulk.
+      return applyHide(sessionIDs, choice: choice, requiresIdleOrUnread: true, into: &state)
 
     case let .markAllRead(sessionIDs):
-      var effects: [Effect<Action>] = []
-      var changed = false
-      for id in sessionIDs {
-        guard let session = state.sessions.first(where: { $0.id == id }) else { continue }
-        changed = true
-        if state.sessionDetail?.session?.id == id { state.sessionDetail?.awaitsInitialViewReceipt = false }
-        state.markReadLocally(session)
-        state.clearUnseenBaseline(for: id)
-        effects.append(acknowledgeView(session, server: state.server))
+      let wanted = Set(sessionIDs)
+      let status = state.statusSnapshot()
+      let archiving = state.inboxSidebarStatus.archivedIDs
+      let eligible = state.sessions.filter {
+        wanted.contains($0.id) && $0.parentID == nil && !$0.isArchived
+          && !archiving.contains($0.id) && status.indicator(for: $0).isUnreadLike
       }
-      if changed { haptics.play(.selection) }
-      return .merge(effects)
+      guard !eligible.isEmpty else { return .none }
+      haptics.play(.selection)
+      return markReadTogether(eligible, &state)
 
     case let .moveManualSession(sessionID, delta):
-      guard delta != 0 else { return .none }
-      let serverID = state.server.persistenceID
-      let pinned = Set(state.pinnedSessions.map(\.id))
-      let candidates = state.sessions
-        .filter { $0.parentID == nil && !$0.isArchived && !pinned.contains($0.id) }
-        .sorted(by: SidebarProjection.compareRecent)
-        .map(\.id)
-      var order = (state.sidebarManualOrder[serverID] ?? []).filter { candidates.contains($0) }
-      let known = Set(order)
-      order.append(contentsOf: candidates.filter { !known.contains($0) })
-      guard let index = order.firstIndex(of: sessionID) else { return .none }
-      let target = min(max(index + delta, 0), order.count - 1)
-      guard target != index else { return .none }
-      haptics.play(.selection)
-      let moved = order.remove(at: index)
-      order.insert(moved, at: target)
-      state.$sidebarManualOrder.withLock { $0[serverID] = order }
-      return .none
+      return moveManualSession(sessionID, delta: delta, into: &state)
 
     case let .promptNewSection(initialSessionID):
       state.sidebarUI.sectionPrompt = SidebarSectionPrompt(id: uuid(), kind: .create(initialSessionID: initialSessionID))
@@ -234,17 +378,16 @@ extension HomeFeature {
       state.sidebarUI.sectionPrompt = nil
       return .none
 
-    case let .submitSectionPrompt(rawName):
-      guard let prompt = state.sidebarUI.sectionPrompt else { return .none }
+    case let .submitSectionPrompt(kind, rawName):
       state.sidebarUI.sectionPrompt = nil
       let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
       guard !name.isEmpty else { return .none }
       haptics.play(.tap)
-      switch prompt.kind {
+      switch kind {
       case let .create(initialSessionID):
         let key = initialSessionID.map { state.sessionKey($0) }
         let newSection = SidebarSection(id: uuid().uuidString, name: name, sessionKeys: key.map { [$0] } ?? [])
-        state.$sidebarSections.withLock { sections in
+        state.sidebarBox.sections.withLock { sections in
           if let key {
             for idx in sections.indices { sections[idx].sessionKeys.removeAll { $0 == key } }
           }
@@ -253,14 +396,23 @@ extension HomeFeature {
       case let .rename(sectionID, _):
         guard let idx = state.sidebarSections.firstIndex(where: { $0.id == sectionID }),
               state.sidebarSections[idx].name != name else { return .none }
-        state.$sidebarSections.withLock { $0[idx].name = name }
+        state.sidebarBox.sections.withLock { $0[idx].name = name }
       }
       return .none
 
     case let .deleteSection(sectionID):
       guard state.sidebarSections.contains(where: { $0.id == sectionID }) else { return .none }
       haptics.play(.tap)
-      state.$sidebarSections.withLock { $0.removeAll { $0.id == sectionID } }
+      state.sidebarBox.sections.withLock { $0.removeAll { $0.id == sectionID } }
+      let collapsedKey = SidebarSectionID.user(sectionID)
+      if state.sidebarCollapsedIDs.values.contains(where: { $0.contains(collapsedKey) }) {
+        state.sidebarBox.collapsedIDs.withLock { map in
+          for serverID in Array(map.keys) {
+            map[serverID]?.remove(collapsedKey)
+            if map[serverID]?.isEmpty == true { map[serverID] = nil }
+          }
+        }
+      }
       return .none
 
     case let .assignSessionToSection(sessionID, sectionID):
@@ -268,7 +420,7 @@ extension HomeFeature {
       let current = state.sidebarSectionID(for: sessionID)
       guard current != sectionID else { return .none }
       haptics.play(.selection)
-      state.$sidebarSections.withLock { sections in
+      state.sidebarBox.sections.withLock { sections in
         for idx in sections.indices {
           sections[idx].sessionKeys.removeAll { $0 == key }
         }
@@ -300,45 +452,134 @@ extension HomeFeature {
       if state.sidebarUI.hidePromptSessionID != sessionID { state.sidebarUI.hidePromptSessionID = sessionID }
       return .none
 
-    case let .questionSessionsUpdated(ids):
-      if state.sidebarUI.questionSessionIDs != ids { state.sidebarUI.questionSessionIDs = ids }
+    case let .questionSessionsUpdated(serverID, ids):
+      guard serverID == state.server.persistenceID, state.sidebarUI.questionSessionIDs != ids else { return .none }
+      state.sidebarUI.questionSessionIDs = ids
+      if state.cachedHomeSnapshots[serverID] != nil {
+        state.persistSnapshot(at: snapshotDate.now)
+      }
       return .none
 
     case .pruneHiddenSessions:
-      state.pruneHiddenSessions(at: now)
-      return .none
+      return pruneAndScheduleHidden(&state, cancelIfEmpty: true)
     }
   }
 
-  private func applyHide(_ sessionIDs: [String], choice: SidebarHideChoice, into state: inout State) -> Effect<Action> {
+  @inline(never)
+  private func moveManualSession(_ sessionID: String, delta: Int, into state: inout State) -> Effect<Action> {
+    guard delta != 0 else { return .none }
+    let serverID = state.server.persistenceID
+    let key = state.sessionKey(sessionID)
+
+    // Custom-section rows render in `section.sessionKeys` order in Manual mode.
+    if let secIndex = state.sidebarSections.firstIndex(where: { $0.sessionKeys.contains(key) }) {
+      let visibleKeys = Set(state.sidebarCandidateSessions.map { state.sessionKey($0.id) })
+      let keys = state.sidebarSections[secIndex].sessionKeys
+      let visibleIndices = keys.indices.filter { visibleKeys.contains(keys[$0]) }
+      guard let pos = visibleIndices.firstIndex(where: { keys[$0] == key }) else { return .none }
+      let targetPos = min(max(pos + delta, 0), visibleIndices.count - 1)
+      guard targetPos != pos else { return .none }
+      haptics.play(.selection)
+      let from = visibleIndices[pos]
+      let to = visibleIndices[targetPos]
+      state.sidebarBox.sections.withLock { sections in
+        let moved = sections[secIndex].sessionKeys.remove(at: from)
+        sections[secIndex].sessionKeys.insert(moved, at: to)
+      }
+      return .none
+    }
+
+    // Otherwise move among projected siblings (same project bucket when
+    // grouped by project), preserving saved ranks for unloaded sessions.
+    let projection = state.sidebarProjection(
+      selectedSessionID: state.sessionDetail?.session?.id,
+      serverCount: 1,
+      hasLeadingShortcuts: false,
+      now: .distantPast
+    )
+    var siblings: [String] = []
+    var currentGroup: [String] = []
+    var found = false
+    for item in projection.bodyItems {
+      switch item {
+      case .header, .groupHeader:
+        if found { siblings = currentGroup; break }
+        currentGroup = []
+      case let .session(id):
+        currentGroup.append(id)
+        if id == sessionID { found = true }
+      default:
+        break
+      }
+      if !siblings.isEmpty { break }
+    }
+    if siblings.isEmpty, found { siblings = currentGroup }
+    guard let pos = siblings.firstIndex(of: sessionID) else { return .none }
+    let targetPos = min(max(pos + delta, 0), siblings.count - 1)
+    guard targetPos != pos else { return .none }
+    let neighborID = siblings[targetPos]
+
+    var order = state.sidebarManualOrder[serverID] ?? []
+    let existing = Set(order)
+    // Append any unranked visible siblings in their displayed order so swaps
+    // are deterministic while keeping all previously ranked unloaded IDs.
+    for id in siblings where !existing.contains(id) { order.append(id) }
+    guard let from = order.firstIndex(of: sessionID),
+          let to = order.firstIndex(of: neighborID) else { return .none }
+    haptics.play(.selection)
+    let moved = order.remove(at: from)
+    order.insert(moved, at: to)
+    state.sidebarBox.manualOrder.withLock { $0[serverID] = order }
+    return .none
+  }
+
+  @inline(never)
+  private func applyHide(
+    _ sessionIDs: [String],
+    choice: SidebarHideChoice,
+    requiresIdleOrUnread: Bool,
+    into state: inout State
+  ) -> Effect<Action> {
     guard !sessionIDs.isEmpty else { return .none }
-    let current = now
-    var effects: [Effect<Action>] = []
+    let status = state.statusSnapshot()
+    let archiving = state.inboxSidebarStatus.archivedIDs
+    var seen: Set<String> = []
+    var eligible: [OpenCodeSession] = []
+    for id in sessionIDs where seen.insert(id).inserted {
+      guard let session = state.sessions.first(where: { $0.id == id }),
+            session.parentID == nil, !session.isArchived, !archiving.contains(id) else { continue }
+      if requiresIdleOrUnread {
+        let ind = status.indicator(for: session)
+        guard ind == .none || ind.isUnreadLike else { continue }
+      }
+      eligible.append(session)
+    }
+    guard !eligible.isEmpty else { return .none }
+
+    let current: Date? = choice.duration != nil ? now : nil
     var updates: [String: SidebarHiddenEntry] = [:]
-    for id in sessionIDs {
-      guard let session = state.sessions.first(where: { $0.id == id }) else { continue }
-      let key = state.sessionKey(id)
+    var toRead: [OpenCodeSession] = []
+    for session in eligible {
+      let key = state.sessionKey(session.id)
       switch choice {
       case .oneHour, .fourHours, .oneDay, .oneWeek:
-        updates[key] = .until(current.addingTimeInterval(choice.duration ?? 3_600))
+        updates[key] = .until((current ?? now).addingTimeInterval(choice.duration ?? 3_600))
       case .untilReply:
         // Match Desktop: hiding until reply marks the session read first and
         // records its current activity timestamp.
-        if state.sessionDetail?.session?.id == id { state.sessionDetail?.awaitsInitialViewReceipt = false }
-        state.markReadLocally(session)
-        state.clearUnseenBaseline(for: id)
-        effects.append(acknowledgeView(session, server: state.server))
+        toRead.append(session)
         updates[key] = .untilReply(hiddenAtMilliseconds: SidebarHideRules.activityMilliseconds(for: session))
       case .forever:
         updates[key] = .forever
       }
     }
-    guard !updates.isEmpty else { return .none }
     haptics.play(.tap)
-    state.$sidebarHiddenEntries.withLock { entries in
+    state.sidebarBox.hiddenEntries.withLock { entries in
       for (key, value) in updates { entries[key] = value }
     }
-    state.reconcileCatchUp()
-    return .merge(effects)
+    let readEffect: Effect<Action> = toRead.isEmpty ? .none : markReadTogether(toRead, &state)
+    if toRead.isEmpty { state.reconcileCatchUp() }
+    let timer = scheduleNextHiddenExpiry(state, cancelIfEmpty: false)
+    return .merge(readEffect, timer)
   }
 }

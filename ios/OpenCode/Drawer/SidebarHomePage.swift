@@ -47,8 +47,9 @@ struct SidebarHomePage: View {
     let state = store.state
     let status = state.statusSnapshot()
     let archiving = state.inboxSidebarStatus.archivedIDs
+    let hidden = state.hiddenSessionIDs
     let roots = state.sessions
-      .filter { $0.parentID == nil && !$0.isArchived && !archiving.contains($0.id) }
+      .filter { $0.parentID == nil && !$0.isArchived && !archiving.contains($0.id) && (!hidden.contains($0.id) || status.attention.contains($0.id)) }
       .sorted(by: SidebarProjection.compareRecent)
     let projects = state.projects
       .filter { $0.id != "global" && !$0.isHomeFolder }
@@ -58,7 +59,8 @@ struct SidebarHomePage: View {
     let counts = Dictionary(grouping: roots) {
       SidebarProjection.realProject(for: $0, byID: byID, byDirectory: byDir)?.id ?? ""
     }.mapValues(\.count)
-    let now = Date.now
+    TimelineView(.everyMinute) { context in
+    let now = context.date
     let grouped = Dictionary(grouping: roots) { Self.bucket(for: $0.updatedAt, now: now) }
 
     List {
@@ -146,6 +148,7 @@ struct SidebarHomePage: View {
     .navigationTitle("Home")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar(.visible, for: .navigationBar)
+    }
   }
 
   @ViewBuilder
@@ -171,7 +174,7 @@ struct SidebarHomePage: View {
        calendar.isDate(date, inSameDayAs: yesterday) {
       return .yesterday
     }
-    if let weekAgo = calendar.date(byAdding: .day, value: -7, to: now), date >= weekAgo {
+    if calendar.isDate(date, equalTo: now, toGranularity: .weekOfYear), date < now {
       return .earlierThisWeek
     }
     return .older

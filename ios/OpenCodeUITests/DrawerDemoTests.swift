@@ -33,7 +33,7 @@ final class DrawerDemoTests: GauntletUITestCase {
     let catchUp = app.buttons["drawer-catch-up"]
     if catchUp.waitForExistence(timeout: 2) {
       catchUp.press(forDuration: 1.0)
-      tap(app.buttons["Mark All as Read"])
+      tap(app.buttons["Mark all as read"])
     }
     try await waitUntil(timeout: 5) { (1...8).allSatisfy { readAll(self.id($0)) } }
     try await beat(2.5)

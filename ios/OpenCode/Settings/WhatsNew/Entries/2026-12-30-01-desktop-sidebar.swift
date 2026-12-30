@@ -7,7 +7,7 @@ nonisolated extension WhatsNewShipped {
     tint: .gray,
     summary: "Sort, group, and customize the session drawer to match OpenCode Desktop, with collapsible sections, custom groups, Home, and timed hiding.",
     details: [
-      "Tap the sliders button on the first section header to switch between Recent and Manual sort, group by Status or Project, and toggle Time, Project, Server, Session count, and row actions.",
+      "Tap the sliders button on the first main section header (Recent, Unread, Running, Sessions, or Projects) to switch between Recent and Manual sort, group by Status or Project, and toggle Time, Project, Server, Session count, and row actions.",
       "Tap any section or project header to fold it, or hold a row to move it into a custom section or hide it for 1 hour, 4 hours, 1 day, 1 week, until reply, or forever.",
       "Open Home at the top of the drawer to browse projects and recent sessions grouped by day."
     ],

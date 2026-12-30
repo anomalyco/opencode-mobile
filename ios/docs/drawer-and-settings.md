@@ -292,9 +292,9 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   `archived=false` and drop any a server still lists; `session.archived` /
   `session.unarchived` hide or bring one back live (unarchiving one off the page
   refreshes the list). An open session archived elsewhere stays open.
-- **Archive** (Adam's ask) is in a row's hold menu after Read/Unread (or conditional legacy Unhide) and the session header's ⋯
-  menu above Delete Session (`archivebox`, not destructive), and a VoiceOver custom
-  action: `PATCH /api/session/{id} {archived: true}` as desktop
+- **Archive** stays in the experimental Inbox Sidebar's row hold menu and the session header's ⋯
+  menu above Delete Session (`archivebox`, not destructive); the default drawer's row hold menu
+  and VoiceOver actions use local **Hide** (and **Unhide** when hidden) instead: `PATCH /api/session/{id} {archived: true}` as desktop
   (`InboxSidebarFeature.archiveTapped`). The row leaves at once
   (`InboxSidebarFeature.Status.archivedIDs` is out of `visibleSessions`) with the list's
   usual removal; a refused request brings it back with “Couldn’t archive

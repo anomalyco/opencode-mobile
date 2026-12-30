@@ -13,7 +13,7 @@ final class HomeInboxDemoTests: FixtureUITestCase {
   func testPinnedRecentJourney() async throws {
     try XCTSkipUnless(ProcessInfo.processInfo.environment["OPENCODE_HOME_DEMO"] == "1", "Requires an isolated OpenCode Drive home demo")
     let startup = try await connect(mode: "demo", waitFor: "Investigate slow startup")
-    XCTAssertTrue(app.staticTexts["Recents"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.buttons["drawer-section-recents"].waitForExistence(timeout: 10))
     capture("drawer-01-recents")
 
     startup.press(forDuration: 0.8)

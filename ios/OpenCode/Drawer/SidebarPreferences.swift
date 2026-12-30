@@ -224,31 +224,104 @@ nonisolated struct SidebarSectionPrompt: Equatable, Identifiable, Sendable {
   }
 }
 
-extension SharedKey where Self == BackgroundFileStorageKey<SidebarPreferences>.Default {
+/// Copy-on-write 8-byte storage box for sidebar state on `HomeFeature.State`,
+/// keeping `HomeFeature.State`'s inline stride small for the 1 MB device
+/// main-thread stack budget (`MainThreadStackBudgetTests`).
+nonisolated struct SidebarStateBox: Equatable, Sendable {
+  final class Storage: @unchecked Sendable, Equatable {
+    var ui: SidebarUIState
+    var preferences: Shared<SidebarPreferences>
+    var sections: Shared<[SidebarSection]>
+    var hiddenEntries: Shared<[String: SidebarHiddenEntry]>
+    var manualOrder: Shared<[String: [String]]>
+    var collapsedIDs: Shared<[String: Set<String>]>
+    var needsAttentionOnly: Shared<Bool>
+
+    init(
+      ui: SidebarUIState = SidebarUIState(),
+      preferences: Shared<SidebarPreferences> = Shared(.sidebarPreferences),
+      sections: Shared<[SidebarSection]> = Shared(.sidebarSections),
+      hiddenEntries: Shared<[String: SidebarHiddenEntry]> = Shared(.sidebarHiddenEntries),
+      manualOrder: Shared<[String: [String]]> = Shared(.sidebarManualOrder),
+      collapsedIDs: Shared<[String: Set<String>]> = Shared(.sidebarCollapsedIDs),
+      needsAttentionOnly: Shared<Bool> = Shared(.experimental(.sidebarNeedsAttentionOnly))
+    ) {
+      self.ui = ui
+      self.preferences = preferences
+      self.sections = sections
+      self.hiddenEntries = hiddenEntries
+      self.manualOrder = manualOrder
+      self.collapsedIDs = collapsedIDs
+      self.needsAttentionOnly = needsAttentionOnly
+    }
+
+    func copy() -> Storage {
+      Storage(
+        ui: ui,
+        preferences: preferences,
+        sections: sections,
+        hiddenEntries: hiddenEntries,
+        manualOrder: manualOrder,
+        collapsedIDs: collapsedIDs,
+        needsAttentionOnly: needsAttentionOnly
+      )
+    }
+
+    static func == (lhs: Storage, rhs: Storage) -> Bool {
+      lhs.ui == rhs.ui
+        && lhs.preferences == rhs.preferences
+        && lhs.sections == rhs.sections
+        && lhs.hiddenEntries == rhs.hiddenEntries
+        && lhs.manualOrder == rhs.manualOrder
+        && lhs.collapsedIDs == rhs.collapsedIDs
+        && lhs.needsAttentionOnly == rhs.needsAttentionOnly
+    }
+  }
+
+  private var storage = Storage()
+
+  var ui: SidebarUIState {
+    get { storage.ui }
+    set {
+      guard storage.ui != newValue else { return }
+      if !isKnownUniquelyReferenced(&storage) { storage = storage.copy() }
+      storage.ui = newValue
+    }
+  }
+
+  var preferences: Shared<SidebarPreferences> { storage.preferences }
+  var sections: Shared<[SidebarSection]> { storage.sections }
+  var hiddenEntries: Shared<[String: SidebarHiddenEntry]> { storage.hiddenEntries }
+  var manualOrder: Shared<[String: [String]]> { storage.manualOrder }
+  var collapsedIDs: Shared<[String: Set<String>]> { storage.collapsedIDs }
+  var needsAttentionOnly: Shared<Bool> { storage.needsAttentionOnly }
+}
+
+nonisolated extension SharedKey where Self == BackgroundFileStorageKey<SidebarPreferences>.Default {
   static var sidebarPreferences: Self {
     Self[BackgroundFileStorageKey(.documentsDirectory.appending(component: "sidebar-preferences.json")), default: SidebarPreferences()]
   }
 }
 
-extension SharedKey where Self == BackgroundFileStorageKey<[SidebarSection]>.Default {
+nonisolated extension SharedKey where Self == BackgroundFileStorageKey<[SidebarSection]>.Default {
   static var sidebarSections: Self {
     Self[BackgroundFileStorageKey(.documentsDirectory.appending(component: "sidebar-sections.json")), default: []]
   }
 }
 
-extension SharedKey where Self == BackgroundFileStorageKey<[String: SidebarHiddenEntry]>.Default {
+nonisolated extension SharedKey where Self == BackgroundFileStorageKey<[String: SidebarHiddenEntry]>.Default {
   static var sidebarHiddenEntries: Self {
     Self[BackgroundFileStorageKey(.documentsDirectory.appending(component: "sidebar-hidden-entries.json")), default: [:]]
   }
 }
 
-extension SharedKey where Self == BackgroundFileStorageKey<[String: [String]]>.Default {
+nonisolated extension SharedKey where Self == BackgroundFileStorageKey<[String: [String]]>.Default {
   static var sidebarManualOrder: Self {
     Self[BackgroundFileStorageKey(.documentsDirectory.appending(component: "sidebar-manual-order.json")), default: [:]]
   }
 }
 
-extension SharedKey where Self == BackgroundFileStorageKey<[String: Set<String>]>.Default {
+nonisolated extension SharedKey where Self == BackgroundFileStorageKey<[String: Set<String>]>.Default {
   static var sidebarCollapsedIDs: Self {
     Self[BackgroundFileStorageKey(.documentsDirectory.appending(component: "sidebar-collapsed.json")), default: [:]]
   }

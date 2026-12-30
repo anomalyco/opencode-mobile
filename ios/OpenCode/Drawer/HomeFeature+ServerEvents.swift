@@ -251,6 +251,9 @@ extension HomeFeature {
 
     case let .executionEnded(sessionID):
       let cancelStale = cancelUncachedBackgroundRead(&state, sessionID: sessionID)
+      if let idx = state.sessions.firstIndex(where: { $0.id == sessionID }), state.sessions[idx].busyMilliseconds != nil {
+        state.sessions[idx].busyMilliseconds = nil
+      }
       if state.activeSessionIDs.remove(sessionID) != nil { state.persistSnapshot(at: snapshotDate.now) }
       state.runChangesDuringRefresh[sessionID] = false
       let parents = state.knownParents

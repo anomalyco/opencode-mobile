@@ -62,6 +62,9 @@ nonisolated struct DrawerShortcutInputs: Equatable, Sendable {
   var serverID: String
   var isSettingsShown: Bool
   var isDrawerVisible: Bool
+  /// False during reveal or initial hydration so slots snap in place while
+  /// `syncFinish` still observes real `isDrawerVisible`.
+  var allowsAnimation = true
   var reducedMotion: Bool
 }
 
@@ -249,7 +252,7 @@ final class DrawerShortcutMotion {
     }
     let wasSettingsShown = lastSettingsShown
     lastSettingsShown = inputs.isSettingsShown
-    guard inputs.isDrawerVisible else {
+    guard inputs.isDrawerVisible, inputs.allowsAnimation else {
       displayLink?.stop()
       snapSlots(catchUp: wantsCatchUp, whatsNew: wantsWhatsNew)
       return

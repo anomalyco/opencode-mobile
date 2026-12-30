@@ -113,6 +113,10 @@ enum SessionKeyboardShortcuts {
       || state.pendingRename != nil
       || state.inboxSidebarStatus.selection != nil
       || state.inboxSidebarStatus.archived.isShown
+      || state.sidebarUI.isHomeShown
+      || state.sidebarUI.isListOptionsShown
+      || state.sidebarUI.hidePromptSessionID != nil
+      || state.sidebarUI.sectionPrompt != nil
       || state.switchingTo != nil
       || state.feedback.form != nil
     {
@@ -166,8 +170,13 @@ enum SessionKeyboardShortcuts {
     if useInboxSidebar {
       sessions = state.inboxSidebarOrderedSessions()
     } else {
-      let (pinned, recents) = state.drawerSessions
-      sessions = pinned + recents
+      let projection = state.sidebarProjection(
+        selectedSessionID: state.sessionDetail?.session?.id,
+        serverCount: 1,
+        hasLeadingShortcuts: false,
+        now: .distantPast
+      )
+      sessions = projection.rows.filter { !$0.isHidden }.map(\.session)
     }
     var seen: Set<String> = []
     return sessions.compactMap { session in

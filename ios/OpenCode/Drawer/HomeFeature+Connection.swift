@@ -77,10 +77,11 @@ extension HomeFeature {
       // a return that skipped it decides now.
       let returned = returnToApp(&state)
       // Decided on the connection's state before it settles this action.
-      guard state.connection.resyncsWhenActive(silence: serverLink.streamSilence(state.server.persistenceID)) else { return returned }
+      let hiddenEffect = pruneAndScheduleHidden(&state)
+      guard state.connection.resyncsWhenActive(silence: serverLink.streamSilence(state.server.persistenceID)) else { return .merge(returned, hiddenEffect) }
       state.unsettleNotices()
       state.jobsRefreshGate.reset()
-      return .merge(returned, .cancel(id: CancelID.runningJobs), refreshSnapshot(&state, immediate: true))
+      return .merge(returned, hiddenEffect, .cancel(id: CancelID.runningJobs), refreshSnapshot(&state, immediate: true))
 
     case .reconnectingGraceElapsed, .offlineGraceElapsed:
       return .none
@@ -131,7 +132,9 @@ extension HomeFeature {
     eventStreamFocus.publish(sceneWindow.id, state.streamFocusSessionIDs)
     let voiceLiveActivity = voiceLiveActivity
     let dictationLiveActivity = dictationLiveActivity
+    let hiddenEffect = pruneAndScheduleHidden(&state)
     return .merge(
+      hiddenEffect,
       state.isConnected
         ? .merge(refreshAttention(state), refreshRunningJobs(&state), resolveActiveAncestry(state))
         : refreshSnapshot(&state, immediate: true),
@@ -358,7 +361,7 @@ extension HomeFeature {
       state.lastKnownActivityDeadline = nil
       if !state.connection.isRecoverySettled { state.connection.settleRecovery() }
       state.initializeInbox()
-      state.pruneHiddenSessions(at: now)
+      let hiddenEffect = pruneAndScheduleHidden(&state)
       let needsAttentionRefresh = !wasConnected
         || !state.isEventStreamLive
         || state.noticeReadiness != .settled
@@ -380,7 +383,8 @@ extension HomeFeature {
         .cancel(id: CancelID.snapshotRetry),
         .cancel(id: CancelID.lastKnownActivity),
         .cancel(id: CancelID.connectionGrace),
-        unattributed ? refreshSnapshot(&state) : .none
+        unattributed ? refreshSnapshot(&state) : .none,
+        hiddenEffect
       )
       // The open screen hears the server is back, a draft too: a draft that
       // becomes a session in place starts its polls from there.
@@ -446,8 +450,20 @@ extension HomeFeature {
 
   @inline(never)
   private func reduceAttentionRefreshed(_ sessionIDs: Set<String>, into state: inout State) -> Effect<Action> {
-    if state.attentionSessionIDs != sessionIDs { state.attentionSessionIDs = sessionIDs }
-    state.pruneHiddenSessions(at: now)
+    var attentionChanged = false
+    if state.attentionSessionIDs != sessionIDs {
+      state.attentionSessionIDs = sessionIDs
+      attentionChanged = true
+    }
+    let prunedQuestions = state.sidebarUI.questionSessionIDs.intersection(sessionIDs)
+    if prunedQuestions != state.sidebarUI.questionSessionIDs {
+      state.sidebarUI.questionSessionIDs = prunedQuestions
+      attentionChanged = true
+    }
+    if attentionChanged, state.cachedHomeSnapshots[state.server.persistenceID] != nil {
+      state.persistSnapshot(at: snapshotDate.now)
+    }
+    let hiddenEffect = pruneAndScheduleHidden(&state)
     // The read the list started: from here on, changes are news.
     if state.noticeReadiness == .listed { state.noticeReadiness = .settled }
     for (id, snapshot) in state.sessionSnapshots {
@@ -460,7 +476,7 @@ extension HomeFeature {
       pruned.pruneRequests { $0 is OpenCodePermissionRequest || $0.sessionID != "global" }
       if pruned != snapshot { state.sessionSnapshots[id] = pruned }
     }
-    return .none
+    return hiddenEffect
   }
 
   /// Debounced and serialized: event bursts (subagent swarms finishing)
@@ -652,7 +668,7 @@ extension HomeFeature {
       if let fetchBreakdown {
         if let result = try? await fetchBreakdown(server, roots, directories) {
           if result.questions != previousQuestions {
-            await send(.sidebar(.questionSessionsUpdated(result.questions)))
+            await send(.sidebar(.questionSessionsUpdated(serverID: server.persistenceID, ids: result.questions)))
           }
           await send(.attentionRefreshed(result.all))
           board.attentionRead(server.persistenceID, true)

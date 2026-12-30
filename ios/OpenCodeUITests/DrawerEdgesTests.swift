@@ -123,7 +123,7 @@ final class DrawerEdgesTests: GauntletUITestCase {
     // Scrolled past Recents: it isn't held at the top of the list.
     try await markSyncPoint()
     try await scrollUp(520)
-    let recents = app.staticTexts["Recents"]
+    let recents = app.buttons["drawer-section-recents"]
     XCTAssertFalse(recents.exists && recents.isHittable, "Recents scrolls away with its rows; it never sticks")
     capture("drawer-edges-mid-\(appearance)")
 

@@ -314,7 +314,7 @@ nonisolated extension OpenCodeClient {
     var viewed: Int64?
     /// Set (epoch milliseconds) while the session is archived.
     var archived: Double?
-    var busy: Int64?
+    var busy: Double?
   }
 
   struct LocationPayload: Decodable, Sendable {
