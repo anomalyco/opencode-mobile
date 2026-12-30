@@ -288,6 +288,7 @@ internal suspend fun requestGoal(server: OpenCodeServer, directory: String, sess
         query = locationQuery(directory),
         method = "POST",
         body = encodedBody(GoalGetBody(GoalGetBody.Input(sessionID))),
+        timeout = LOCATION_BOOT_TIMEOUT,
         idempotency = RequestIdempotency.Idempotent,
         server = server,
     ).output?.goal()
@@ -323,7 +324,7 @@ internal suspend fun requestGenerate(server: OpenCodeServer, sessionID: String, 
 // Shells.
 
 internal suspend fun requestRunningShells(server: OpenCodeServer, directory: String): List<OpenCodeShell> =
-    request<DataPayload<List<ShellInfo>>>("/api/shell", query = locationQuery(directory), server = server)
+    request<DataPayload<List<ShellInfo>>>("/api/shell", query = locationQuery(directory), timeout = LOCATION_BOOT_TIMEOUT, server = server)
         .data.filter { it.status == "running" }.map { it.shell(isListed = true) }
 
 internal suspend fun requestShell(server: OpenCodeServer, directory: String, shellID: String): OpenCodeShell =
