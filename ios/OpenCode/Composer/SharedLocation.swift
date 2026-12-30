@@ -203,20 +203,31 @@ private enum LiveLocation {
       accuracy: fix.horizontalAccuracy >= 0 ? fix.horizontalAccuracy : nil,
       capturedAt: fix.timestamp
     )
-    if let request = MKReverseGeocodingRequest(location: fix),
-       let item = try? await request.mapItems.first {
-      let address = item.addressRepresentations?.fullAddress(includingRegion: false, singleLine: true)
-        ?? item.address?.fullAddress
-      location.address = address
-      // "Apple Park, 1 Apple Park Way, …": the place as the title, the
-      // street address under it. A bare street address stays as is.
-      if let name = item.name, !name.isEmpty {
-        if let address, address.hasPrefix(name + ", ") {
-          location.place = name
-          location.address = String(address.dropFirst(name.count + 2))
-        } else if !(address ?? "").hasPrefix(name) {
-          location.place = name
+    if #available(iOS 26, *) {
+      if let request = MKReverseGeocodingRequest(location: fix),
+         let item = try? await request.mapItems.first {
+        let address = item.addressRepresentations?.fullAddress(includingRegion: false, singleLine: true)
+          ?? item.address?.fullAddress
+        location.address = address
+        // "Apple Park, 1 Apple Park Way, …": the place as the title, the
+        // street address under it. A bare street address stays as is.
+        if let name = item.name, !name.isEmpty {
+          if let address, address.hasPrefix(name + ", ") {
+            location.place = name
+            location.address = String(address.dropFirst(name.count + 2))
+          } else if !(address ?? "").hasPrefix(name) {
+            location.place = name
+          }
         }
+      }
+    } else if let placemark = try? await CLGeocoder().reverseGeocodeLocation(fix).first {
+      let street = [placemark.subThoroughfare, placemark.thoroughfare].compactMap { $0 }.joined(separator: " ")
+      let parts = [street.isEmpty ? nil : street, placemark.locality, placemark.administrativeArea, placemark.postalCode]
+        .compactMap { $0 }
+      let address = parts.isEmpty ? nil : parts.joined(separator: ", ")
+      location.address = address
+      if let name = placemark.name, !name.isEmpty, !(address ?? "").hasPrefix(name) {
+        location.place = name
       }
     }
     return location

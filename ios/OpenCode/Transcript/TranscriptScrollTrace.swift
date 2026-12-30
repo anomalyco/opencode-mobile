@@ -516,7 +516,8 @@ final class TranscriptScrollTrace {
   private func sampleTopEdge() {
     guard let scrollView, let window = scrollView.window else { return }
     let drawnBoundsY = (scrollView.layer.presentation() ?? scrollView.layer).bounds.origin.y
-    if scrollView.topEdgeEffect.isHidden {
+    let topEdgeHidden: Bool = if #available(iOS 26, *) { scrollView.topEdgeEffect.isHidden } else { true }
+    if topEdgeHidden {
 #if DEBUG
       // iOS 26 draws the header's blur itself (`SessionHeaderAppBlur`): it
       // must stay whole while content sits well under the header.

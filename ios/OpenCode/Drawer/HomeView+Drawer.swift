@@ -31,7 +31,8 @@ extension HomeView {
     // scroll-edge pocket to the keyboard's top while `.safeAreaBar` stays at
     // the drawer's bottom, inverting the pocket mid-list. `DrawerFooterBackdrop`
     // anchors the blur and fade to the controls at the drawer's bottom instead.
-    let customBottom = DrawerTunables.bottomMode.value == .custom || DrawerKeyboardMonitor.shared.isKeyboardOnScreen
+    let needsFallbackBottom: Bool = if #available(iOS 26, *) { false } else { true }
+    let customBottom = needsFallbackBottom || DrawerTunables.bottomMode.value == .custom || DrawerKeyboardMonitor.shared.isKeyboardOnScreen
     return Group {
       sessionList(width: width, insets: insets, footerBottom: footerBottom, customBottom: customBottom)
     }
@@ -78,13 +79,13 @@ extension HomeView {
     // The buttons are glass, so their bar (and its soft edge) starts part
     // way up them (`DrawerTunables.controlsReach`): rows run on behind their
     // upper part before softening. The buttons draw above their bar.
-    .safeAreaBar(edge: .bottom, spacing: 0) {
+    .openCodeSafeAreaBar(edge: .bottom, spacing: 0) {
       drawerFloatingControls(width: width, insets: insets, footerBottom: footerBottom, customBottom: customBottom)
         .padding(.top, -drawerControlsReach)
     }
     // Reduce Transparency and Increase Contrast get the opaque, crisp edge.
-    .scrollEdgeEffectStyle(hardBottomEdge ? .hard : .soft, for: .bottom)
-    .scrollEdgeEffectHidden(customBottom, for: .bottom)
+    .openCodeScrollEdgeEffectStyle(hardBottomEdge ? .hard : .soft, for: .bottom)
+    .openCodeScrollEdgeEffectHidden(customBottom, for: .bottom)
     .frame(width: width)
     .frame(maxHeight: .infinity)
     // Follows the active theme (or system appearance: white in light mode, black in dark).
@@ -556,29 +557,50 @@ private struct DrawerFooterTrailing: View {
   var body: some View {
     let showsCall = store.drawerShowsCallButton
     let size = DrawerTunables.footerHeight.value
-    GlassEffectContainer(spacing: 0) {
-      HStack(spacing: 0) {
-        if showsCall {
-          DrawerCallButton(store: store)
+    Group {
+      if #available(iOS 26, *) {
+        GlassEffectContainer(spacing: 0) {
+          HStack(spacing: 0) {
+            if showsCall {
+              DrawerCallButton(store: store)
+                .frame(width: size, height: size)
+                .openCodeTapTarget()
+                // tap-target: ok the button fills its half (`contentShape(.rect)`).
+                .glassEffect(.regular.interactive(), in: .capsule)
+                .glassEffectUnion(id: "footer", namespace: glass)
+                .transition(.opacity)
+            }
+            settingsButton
+              .frame(width: size, height: size)
+              .openCodeTapTarget()
+              // tap-target: ok the button fills its square (`contentShape(.rect)`).
+              .glassEffect(.regular.interactive(), in: .capsule)
+              .glassEffectUnion(id: "footer", namespace: glass)
+              // The call's half stands left of Settings: the orb breaks out of
+              // it, and a call ending with the drawer open lands there.
+              .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { settings in
+                let slot = settings.offsetBy(dx: -settings.width, dy: 0)
+                floatingCallCenter.drawerCallButton = store.drawerShowsCallButton ? DrawerCallButton.circle(in: slot) : nil
+              }
+          }
+        }
+      } else {
+        HStack(spacing: 0) {
+          if showsCall {
+            DrawerCallButton(store: store)
+              .frame(width: size, height: size)
+              .openCodeTapTarget()
+              .transition(.opacity)
+          }
+          settingsButton
             .frame(width: size, height: size)
             .openCodeTapTarget()
-            // tap-target: ok the button fills its half (`contentShape(.rect)`).
-            .glassEffect(.regular.interactive(), in: .capsule)
-            .glassEffectUnion(id: "footer", namespace: glass)
-            .transition(.opacity)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { settings in
+              let slot = settings.offsetBy(dx: -settings.width, dy: 0)
+              floatingCallCenter.drawerCallButton = store.drawerShowsCallButton ? DrawerCallButton.circle(in: slot) : nil
+            }
         }
-        settingsButton
-          .frame(width: size, height: size)
-          .openCodeTapTarget()
-          // tap-target: ok the button fills its square (`contentShape(.rect)`).
-          .glassEffect(.regular.interactive(), in: .capsule)
-          .glassEffectUnion(id: "footer", namespace: glass)
-          // The call's half stands left of Settings: the orb breaks out of
-          // it, and a call ending with the drawer open lands there.
-          .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { settings in
-            let slot = settings.offsetBy(dx: -settings.width, dy: 0)
-            floatingCallCenter.drawerCallButton = store.drawerShowsCallButton ? DrawerCallButton.circle(in: slot) : nil
-          }
+        .openCodeGlass(in: .capsule) // tap-target: ok each button inside owns its 44 pt target
       }
     }
     .animation(store.isDrawerOpen && store.hasConnected ? Motion.layout.animation(showsCall ? .enter : .exit, reduceMotion: reducedMotion) : nil, value: showsCall)

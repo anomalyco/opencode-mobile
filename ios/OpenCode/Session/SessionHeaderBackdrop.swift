@@ -306,8 +306,12 @@ enum HeaderBlurProbe {
     case nil: parts.append("path=?")
     }
     if let scrollView = bridge?.scrollView {
-      parts.append("edge=\(scrollView.topEdgeEffect.isHidden ? "hidden" : "shown")")
-      parts.append("style=\(scrollView.topEdgeEffect.style == .hard ? "hard" : "soft")")
+      if #available(iOS 26, *) {
+        parts.append("edge=\(scrollView.topEdgeEffect.isHidden ? "hidden" : "shown")")
+        parts.append("style=\(scrollView.topEdgeEffect.style == .hard ? "hard" : "soft")")
+      } else {
+        parts.append("edge=unavailable")
+      }
       if let window = scrollView.window {
         let pockets = scrollView.subviews
           .filter { !($0 is UICollectionReusableView) && abs($0.bounds.width - scrollView.bounds.width) < 1 && abs($0.bounds.height - scrollView.bounds.height) < 1 }
@@ -410,7 +414,7 @@ struct ScrollEdgeElementContainer<Content: View>: UIViewControllerRepresentable 
 
   final class Controller: UIViewController {
     let hosting: UIHostingController<Content>
-    private let edgeInteraction = UIScrollEdgeElementContainerInteraction()
+    private var edgeInteractionStorage: (any UIInteraction)?
     var interactiveHeight: CGFloat = .infinity {
       didSet { (viewIfLoaded as? PassthroughView)?.interactiveHeight = interactiveHeight }
     }
@@ -421,8 +425,12 @@ struct ScrollEdgeElementContainer<Content: View>: UIViewControllerRepresentable 
     init(rootView: Content, bridge: SessionScrollEdgeBridge) {
       hosting = UIHostingController(rootView: rootView)
       super.init(nibName: nil, bundle: nil)
-      edgeInteraction.edge = .top
-      edgeInteraction.scrollView = bridge.scrollView
+      if #available(iOS 26, *) {
+        let interaction = UIScrollEdgeElementContainerInteraction()
+        interaction.edge = .top
+        interaction.scrollView = bridge.scrollView
+        edgeInteractionStorage = interaction
+      }
       bridge.onScrollViewChange = { [weak self] scrollView in
         self?.connect(to: scrollView)
       }
@@ -442,7 +450,9 @@ struct ScrollEdgeElementContainer<Content: View>: UIViewControllerRepresentable 
       container.interactiveHeight = interactiveHeight
       container.trailingPassthroughWidth = trailingPassthroughWidth
       container.backgroundColor = .clear
-      container.addInteraction(edgeInteraction)
+      if let edgeInteractionStorage {
+        container.addInteraction(edgeInteractionStorage)
+      }
       view = container
     }
 
@@ -457,6 +467,7 @@ struct ScrollEdgeElementContainer<Content: View>: UIViewControllerRepresentable 
     }
 
     func connect(to scrollView: UIScrollView?) {
+      guard #available(iOS 26, *), let edgeInteraction = edgeInteractionStorage as? UIScrollEdgeElementContainerInteraction else { return }
       guard edgeInteraction.scrollView !== scrollView else { return }
       edgeInteraction.scrollView = scrollView
       traceConnection()
@@ -465,9 +476,14 @@ struct ScrollEdgeElementContainer<Content: View>: UIViewControllerRepresentable 
     private func traceConnection() {
 #if DEBUG
       guard ProcessInfo.processInfo.arguments.contains("-lab-safe-area-trace") else { return }
+      let isConnected: Bool = if #available(iOS 26, *), let interaction = edgeInteractionStorage as? UIScrollEdgeElementContainerInteraction {
+        interaction.scrollView != nil
+      } else {
+        false
+      }
       NSLog(
         "[TranscriptTopEdgeElements] connected=%@ container=%@ descendants=%d",
-        (edgeInteraction.scrollView != nil).description,
+        isConnected.description,
         NSCoder.string(for: view.bounds), view.subviews.count
       )
 #endif

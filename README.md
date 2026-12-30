@@ -31,7 +31,7 @@ OpenCode Mobile is the official iPhone and Android app for [OpenCode](https://gi
 
 | Platform | Download | Requires |
 | --- | --- | --- |
-| iPhone | [App Store](https://apps.apple.com/us/app/opencode/id6788226734) | iOS 26 or later |
+| iPhone | [App Store](https://apps.apple.com/us/app/opencode/id6788226734) | iOS 18 or later |
 | Android | [Google Play](https://play.google.com/store/apps/details?id=ai.opencode.mobilecode) | Android 13 or later |
 
 Prefer to install on Android without Google Play? Download the latest [APK](https://github.com/anomalyco/opencode-mobile/releases/latest/download/opencode-android.apk) from [GitHub Releases](https://github.com/anomalyco/opencode-mobile/releases).

@@ -121,7 +121,7 @@ struct DrawerServerNoteRow: View {
         .foregroundStyle(.secondary)
         .padding(.leading, 28)
       Button(note.action, action: onAction)
-        .buttonStyle(.glassProminent)
+        .openCodeGlassProminentButtonStyle()
         .padding(.leading, 28)
         .padding(.top, 10)
         .accessibilityIdentifier("drawer-server-note-action")

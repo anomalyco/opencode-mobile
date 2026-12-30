@@ -400,6 +400,7 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
   /// XCTest's own hitch metric over flings back through the long session on
   /// cellular, where the simulator records it.
   func testFlingHitchMetric() async throws {
+    guard #available(iOS 26, *) else { throw XCTSkip("XCTHitchMetric requires iOS 26") }
     pass = .frames
     try await relaunch()
     try await apply(.cellular)

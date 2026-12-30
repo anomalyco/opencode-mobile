@@ -902,7 +902,7 @@ struct PlusPhotoSheetFoot: View {
 
   var body: some View {
     let count = pickCount
-    GlassEffectContainer(spacing: 12) {
+    OpenCodeGlassContainer(spacing: 12) {
       HStack {
         Button(action: onBack) {
           Image(systemName: "chevron.left")

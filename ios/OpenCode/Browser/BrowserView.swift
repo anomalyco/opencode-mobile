@@ -396,7 +396,7 @@ struct BrowserWebViewHost: UIViewRepresentable {
       }
       return
     }
-    applyInsets(to: container.webView)
+    applyInsets(to: container)
     bindCallbacks(to: container)
   }
 
@@ -405,11 +405,11 @@ struct BrowserWebViewHost: UIViewRepresentable {
     let webView = pages.webView(for: pageID, url: url)
     if webView.superview !== container {
       container.subviews.forEach { $0.removeFromSuperview() }
-      webView.frame = container.bounds
-      webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
       container.addSubview(webView)
+      container.setNeedsLayout()
     }
-    applyInsets(to: webView)
+    applyInsets(to: container)
+    container.layoutIfNeeded()
     bindCallbacks(to: container)
   }
 
@@ -424,10 +424,17 @@ struct BrowserWebViewHost: UIViewRepresentable {
     }
   }
 
-  private func applyInsets(to webView: WKWebView?) {
-    guard let webView else { return }
+  private func applyInsets(to container: BrowserPageContainer) {
+    guard let webView = container.webView else { return }
     let obscured = Self.obscuredInsets(insets)
-    if webView.obscuredContentInsets != obscured { webView.obscuredContentInsets = obscured }
+    if #available(iOS 26, *) {
+      if webView.obscuredContentInsets != obscured { webView.obscuredContentInsets = obscured }
+    } else if container.contentInsets != obscured {
+      // WebKit only treats `obscuredContentInsets` as obscuring for fixed and
+      // sticky page elements (iOS 26+); on iOS 18 the web view is framed
+      // between the header and the bar instead of scrolling under them.
+      container.contentInsets = obscured
+    }
   }
 
   /// WebKit raises on a negative obscured inset, and mid-rotation or
@@ -470,6 +477,14 @@ final class BrowserPageContainer: UIView {
   private var dragStart: CGFloat = 0
   /// A committed back still sliding away: a new touch lands it at once.
   private var pendingBack = false
+  /// Header and bar clearance on iOS 18, where WebKit has no
+  /// `obscuredContentInsets` to keep fixed page elements clear of them.
+  var contentInsets: UIEdgeInsets = .zero {
+    didSet {
+      guard contentInsets != oldValue else { return }
+      setNeedsLayout()
+    }
+  }
 
   init() {
     super.init(frame: .zero)
@@ -482,6 +497,20 @@ final class BrowserPageContainer: UIView {
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
   fileprivate var webView: WKWebView? { subviews.first as? WKWebView }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    guard let webView else { return }
+    let frame: CGRect
+    if #available(iOS 26, *) {
+      frame = bounds
+    } else {
+      let inset = bounds.inset(by: contentInsets)
+      frame = inset.size.width >= 0 && inset.size.height >= 0 ? inset : .zero
+    }
+    webView.bounds = CGRect(origin: .zero, size: frame.size)
+    webView.center = CGPoint(x: frame.midX, y: frame.midY)
+  }
 
   override func didMoveToWindow() {
     super.didMoveToWindow()

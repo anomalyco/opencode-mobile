@@ -201,7 +201,7 @@ struct WhatsNewDetail: View {
     // On the page alone: set after the bar, it would name the button too.
     .accessibilityIdentifier("whats-new-detail-\(entry.id)")
     .background(Color(.systemGroupedBackground))
-    .safeAreaBar(edge: .bottom, spacing: 0) {
+    .openCodeSafeAreaBar(edge: .bottom, spacing: 0) {
       if let destination = entry.destination, store.offersWhatsNew(destination) {
         WhatsNewTryButton(entry: entry, destination: destination, store: store)
           .padding(.horizontal, 20)

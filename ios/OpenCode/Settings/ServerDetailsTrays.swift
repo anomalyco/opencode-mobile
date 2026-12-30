@@ -33,7 +33,7 @@ private struct CloseButton: ToolbarContent {
 
   var body: some ToolbarContent {
     ToolbarItem(placement: .topBarTrailing) {
-      Button(role: .close) { dismiss() }
+      OpenCodeCloseButton { dismiss() }
         .accessibilityIdentifier("server-details-tray-close")
     }
   }
@@ -60,7 +60,7 @@ struct MCPServersTray: View {
     }
     .animation(Motion.layout.animation(reduceMotion: reduceMotion), value: servers)
     .navigationTitle("MCP Servers")
-    .navigationSubtitle("\(connected) of \(servers.count) connected")
+    .openCodeNavigationSubtitle("\(connected) of \(servers.count) connected")
     .navigationBarTitleDisplayMode(.inline)
     .navigationDestination(for: String.self) { name in
       MCPServerTray(store: store, name: name)
@@ -277,7 +277,7 @@ struct AccountsTray: View {
       if accounts.isEmpty { ContentUnavailableView("No Accounts", systemImage: "person.crop.circle") }
     }
     .navigationTitle("Accounts")
-    .navigationSubtitle("Sign-ins this server holds")
+    .openCodeNavigationSubtitle("Sign-ins this server holds")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar { CloseButton() }
   }
@@ -335,7 +335,7 @@ struct SkillsTray: View {
     }
     .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search Skills")
     .navigationTitle("Skills")
-    .navigationSubtitle("\(skills.count) on this server")
+    .openCodeNavigationSubtitle("\(skills.count) on this server")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar { CloseButton() }
   }

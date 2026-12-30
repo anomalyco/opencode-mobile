@@ -145,7 +145,8 @@ final class ShareModel {
   private var isSaved: Bool { phase == .continueManually }
 
   var canDictate: Bool {
-    dictation.isEnabled && !isBusy && !isSaved && !dictation.isActive
+    guard #available(iOS 26, *) else { return false }
+    return dictation.isEnabled && !isBusy && !isSaved && !dictation.isActive
   }
 
   /// The mic stays in the composer from a press until its recording ends:

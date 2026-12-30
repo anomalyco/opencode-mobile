@@ -950,7 +950,7 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
   }
 
   private func configureTopEdge() {
-    if let edge = top.systemEdge {
+    if #available(iOS 26, *), let edge = top.systemEdge {
       // Move the pocket's height into the safe area that defines UIKit's
       // top-edge pocket, keeping content's resting top. A pocket deeper than
       // that gives a negative inset.
@@ -961,10 +961,12 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
     } else {
       additionalSafeAreaInsets.top = 0
       collectionView.contentInset.top = top.contentTop
-      collectionView.topEdgeEffect.isHidden = true
+      if #available(iOS 26, *) { collectionView.topEdgeEffect.isHidden = true }
     }
     // iOS 26 draws its bottom edge as a gray slab under the floating composer.
-    if #unavailable(iOS 27) { collectionView.bottomEdgeEffect.isHidden = true }
+    if #available(iOS 26, *) {
+      if #unavailable(iOS 27) { collectionView.bottomEdgeEffect.isHidden = true }
+    }
     collectionView.verticalScrollIndicatorInsets.top = collectionView.contentInset.top
     syncEmptyCellHeightIfNeeded()
   }

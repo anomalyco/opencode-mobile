@@ -78,10 +78,10 @@ existing primitives instead of duplicating them.
 - Materialize `OpenCode.xcodeproj` (gitignored) from `Project.swift` via `keel ensure` or
   `scripts/ensure-project.sh`; `scripts/test-tier.sh`, `mac-remote`, `mac-sim-lease`, and
   `ci_post_clone.sh` run it automatically (~2 ms when clean).
-- iOS 26.0 minimum for every target, set once in `Project.swift`. Never pass
-  `IPHONEOS_DEPLOYMENT_TARGET` to `xcodebuild` (it breaks swift-perception). No pre-26
-  fallbacks. Gate iOS 27 APIs through `Glass.swift` helpers or availability
-  checks; never raise targets or upgrade dependencies for a new API. Recheck official
+- iOS 18.0 minimum for every target, set once in `Project.swift`. Never pass
+  `IPHONEOS_DEPLOYMENT_TARGET` to `xcodebuild` (it breaks swift-perception). Gate iOS 26
+  and iOS 27 APIs through `Glass.swift` helpers or availability checks, keeping iOS 26+
+  behavior unchanged; never raise targets or upgrade dependencies for a new API. Recheck official
   availability before adopting a newer SDK feature (docs/native-ui-guidance.md).
 - Iterate on SwiftUI and reducer bodies with HotReloadKit, gated behind `Env.flag("HOT_RELOAD")`
   in `Project.swift` (`HOT_RELOAD=true scripts/hotreload-local.sh`); the

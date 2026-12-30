@@ -983,8 +983,7 @@ extension SessionFeatureTests {
     pcm.int16ChannelData![0][0] = 123
     pcm.int16ChannelData![0][1] = -2
     input.append(pcm)
-    let (_, sink) = AsyncStream<AnalyzerInput>.makeStream()
-    input.connect(converter: BufferConverter(from: format, to: format), builder: sink)
+    input.connect(converter: BufferConverter(from: format, to: format), deliver: { _ in }, finish: {})
     input.end()
   }
 

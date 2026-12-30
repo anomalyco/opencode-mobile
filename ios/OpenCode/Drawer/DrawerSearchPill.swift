@@ -40,7 +40,7 @@ struct DrawerSearchPill: View {
 
   var body: some View {
     let isSearching = state.isSearching
-    GlassEffectContainer(spacing: Self.glassSpacing) {
+    OpenCodeGlassContainer(spacing: Self.glassSpacing) {
       HStack(spacing: Self.cancelGap) {
         searchCapsule(isSearching: isSearching)
         if isSearching {
@@ -149,8 +149,8 @@ struct DrawerSearchPill: View {
     // rest, say) is new glass, which dematerializes and appears again
     // rather than morphing.
     .openCodeGlass(in: .capsule, interactive: true)
-    .glassEffectID("search", in: glassNamespace)
-    .glassEffectTransition(reducedMotion ? .materialize : .matchedGeometry)
+    .openCodeGlassID("search", in: glassNamespace)
+    .openCodeGlassTransition(reducedMotion ? .materialize : .matchedGeometry)
     .openCodeTapTarget(minSize: Self.size)
     // The button at rest; opened, the magnifier and the field's padding
     // focus the field.
@@ -182,8 +182,8 @@ struct DrawerSearchPill: View {
         .foregroundStyle(.primary)
         .frame(width: Self.size, height: Self.size)
         .openCodeGlass(in: .circle, interactive: true)
-        .glassEffectID("cancel", in: glassNamespace)
-        .glassEffectTransition(reducedMotion ? .materialize : .matchedGeometry)
+        .openCodeGlassID("cancel", in: glassNamespace)
+        .openCodeGlassTransition(reducedMotion ? .materialize : .matchedGeometry)
         .openCodeTapTarget(minSize: Self.size)
     }
     .buttonStyle(.plain)

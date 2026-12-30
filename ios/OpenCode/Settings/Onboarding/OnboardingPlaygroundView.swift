@@ -34,7 +34,7 @@ struct OnboardingPlaygroundView: View {
               store.send(.controlsHiddenChanged(false), animation: OnboardingMotion.layout(reduceMotion))
             }
             .labelStyle(.iconOnly)
-            .buttonStyle(.glass)
+            .openCodeGlassButtonStyle()
             .buttonBorderShape(.capsule)
             .frame(minWidth: 44, minHeight: 44)
             .accessibilityIdentifier("onboarding-show-controls")
@@ -384,7 +384,7 @@ private struct OnboardingPageLayout<Top: View, Centre: View, Below: View, Footer
         if let onBack {
           Button("Back", systemImage: "chevron.backward", action: onBack)
             .labelStyle(.iconOnly)
-            .buttonStyle(.glass)
+            .openCodeGlassButtonStyle()
             .buttonBorderShape(.circle)
             .controlSize(.large)
             .accessibilityIdentifier("onboarding-back-\(id)")
@@ -393,7 +393,7 @@ private struct OnboardingPageLayout<Top: View, Centre: View, Below: View, Footer
         if let onClose {
           Button("Close", systemImage: "xmark", action: onClose)
             .labelStyle(.iconOnly)
-            .buttonStyle(.glass)
+            .openCodeGlassButtonStyle()
             .buttonBorderShape(.circle)
             .controlSize(.large)
             .accessibilityIdentifier("onboarding-close-\(id)")
@@ -525,13 +525,13 @@ private struct FirstSessionPage: View {
       HStack {
         Button("Open Sessions", systemImage: "line.3.horizontal") { store.send(.backTapped) }
           .labelStyle(.iconOnly)
-          .buttonStyle(.glass)
+          .openCodeGlassButtonStyle()
           .buttonBorderShape(.circle)
           .controlSize(.large)
         Spacer()
         Button("Session Actions", systemImage: "ellipsis") {}
           .labelStyle(.iconOnly)
-          .buttonStyle(.glass)
+          .openCodeGlassButtonStyle()
           .buttonBorderShape(.circle)
           .controlSize(.large)
       }

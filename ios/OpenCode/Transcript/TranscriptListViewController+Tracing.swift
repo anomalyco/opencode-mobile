@@ -7,13 +7,14 @@ extension TranscriptListViewController {
     guard !didTraceTopEdge,
           ProcessInfo.processInfo.arguments.contains("-lab-safe-area-trace") else { return }
     didTraceTopEdge = true
+    let edgeStyle: String = if #available(iOS 26, *) { String(describing: collectionView.topEdgeEffect.style) } else { "unavailable" }
+    let edgeHidden: String = if #available(iOS 26, *) { collectionView.topEdgeEffect.isHidden.description } else { "true" }
     NSLog(
       "[TranscriptTopEdge] enabled=%@ bounds=%@ safe=%@ additional=%@ windowSafe=%@ contentInset=%@ adjusted=%@ style=%@ hidden=%@",
       String(describing: top), NSCoder.string(for: collectionView.bounds),
       NSCoder.string(for: collectionView.safeAreaInsets), NSCoder.string(for: additionalSafeAreaInsets),
       NSCoder.string(for: view.window?.safeAreaInsets ?? .zero), NSCoder.string(for: collectionView.contentInset),
-      NSCoder.string(for: collectionView.adjustedContentInset), String(describing: collectionView.topEdgeEffect.style),
-      collectionView.topEdgeEffect.isHidden.description
+      NSCoder.string(for: collectionView.adjustedContentInset), edgeStyle, edgeHidden
     )
 #endif
   }

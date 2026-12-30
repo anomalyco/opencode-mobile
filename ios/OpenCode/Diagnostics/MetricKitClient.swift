@@ -410,7 +410,7 @@ private nonisolated final class LiveMetricKitSubscriber: NSObject, MXMetricManag
     if payload.applicationResponsivenessMetrics != nil { groups.append("responsiveness") }
     if payload.applicationExitMetrics != nil { groups.append("appExit") }
     if payload.diskIOMetrics != nil { groups.append("diskIO") }
-    if payload.diskSpaceUsageMetrics != nil { groups.append("diskSpace") }
+    if #available(iOS 26, *), payload.diskSpaceUsageMetrics != nil { groups.append("diskSpace") }
     if payload.networkTransferMetrics != nil { groups.append("network") }
     if payload.animationMetrics != nil { groups.append("animation") }
     let json = String(decoding: payload.jsonRepresentation(), as: UTF8.self)

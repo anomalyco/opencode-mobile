@@ -410,9 +410,8 @@ struct ComposerSurface<Panel: View>: ViewModifier {
       // hit tests. While One Picker owns the glass it turns to `.identity`,
       // a value change that keeps the text field mounted.
       let shape = TopInsetRect(inset: unrevealed, cornerRadius: cornerRadius)
-      let glass: Glass = composerGlassOwnedByOnePicker ? .identity : interactive ? .regular.interactive() : .regular
       surface
-        .glassEffect(glass, in: shape) // tap-target: ok the composer's surface glass, not a control: its controls own their targets
+        .openCodeGlass(in: shape, interactive: interactive, isEnabled: !composerGlassOwnedByOnePicker) // tap-target: ok the composer's surface glass, not a control: its controls own their targets
         .contentShape(shape)
     }
   }

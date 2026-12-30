@@ -144,7 +144,11 @@ private struct WindowControlsProbe: UIViewRepresentable {
       marker.translatesAutoresizingMaskIntoConstraints = false
       marker.isHidden = true
       addSubview(marker)
-      let adapted = layoutGuide(for: .safeArea(cornerAdaptation: .horizontal))
+      let adapted: UILayoutGuide = if #available(iOS 26, *) {
+        layoutGuide(for: .safeArea(cornerAdaptation: .horizontal))
+      } else {
+        safeAreaLayoutGuide
+      }
       NSLayoutConstraint.activate([
         marker.leadingAnchor.constraint(equalTo: adapted.leadingAnchor),
         marker.topAnchor.constraint(equalTo: topAnchor),

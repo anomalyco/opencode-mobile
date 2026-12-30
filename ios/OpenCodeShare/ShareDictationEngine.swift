@@ -134,6 +134,10 @@ private final class Run {
       return
     }
 #endif
+    guard #available(iOS 26, *) else {
+      fail(ShareDictationError.unsupportedOS)
+      return
+    }
     let headroom = os_proc_available_memory()
     guard headroom == 0 || headroom >= ShareDictationEngine.startHeadroomBytes else {
       fail(ShareDictationError.lowMemory)
@@ -440,6 +444,7 @@ private final class Run {
 
 // MARK: - SpeechAnalyzer Connection
 
+@available(iOS 26, *)
 nonisolated private extension ShareAudioStreamBuffer {
   func connect(
     targetFormat: AVAudioFormat,
@@ -466,6 +471,34 @@ nonisolated private extension ShareAudioStreamBuffer {
 // MARK: - On-Device SpeechAnalyzer Session
 
 private actor ShareSpeechSession {
+  private var implStorage: (any Sendable)?
+
+  @available(iOS 26, *)
+  private var impl: ShareSpeechSessionIOS26 {
+    if let existing = implStorage as? ShareSpeechSessionIOS26 { return existing }
+    let created = ShareSpeechSessionIOS26()
+    implStorage = created
+    return created
+  }
+
+  func start(input: ShareAudioStreamBuffer) async throws -> AsyncThrowingStream<String, Error> {
+    guard #available(iOS 26, *) else { throw ShareDictationError.unsupportedOS }
+    return try await impl.start(input: input)
+  }
+
+  func finish() async {
+    guard #available(iOS 26, *) else { return }
+    await impl.finish()
+  }
+
+  func cancel() async {
+    guard #available(iOS 26, *) else { return }
+    await impl.cancel()
+  }
+}
+
+@available(iOS 26, *)
+private actor ShareSpeechSessionIOS26 {
   private enum SelectedModule {
     case speech(SpeechTranscriber)
     case dictation(DictationTranscriber)

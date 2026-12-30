@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "RuneKit",
-    platforms: [.iOS(.v26)],
+    platforms: [.iOS(.v18)],
     products: [
         .library(name: "RuneSVGKit", targets: ["RuneSVGKit"]),
         .library(name: "RuneMermaidKit", targets: ["RuneMermaidKit"]),

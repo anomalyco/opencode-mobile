@@ -283,7 +283,7 @@ private struct FloatingCallSurface: View {
           .frame(width: max(0, frame.width), height: max(0, frame.height))
           // One glass the whole way: switching its variant as the orb starts
           // to grow rebuilt the glass mid-flight and could leave it flat.
-          .glassEffect(.regular, in: shape) // tap-target: ok the floating call's surface, not a control: its buttons own their targets
+          .openCodeGlass(in: shape) // tap-target: ok the floating call's surface, not a control: its buttons own their targets
           .shadow(color: .black.opacity((lifted ? 0.32 : 0.2) * (1 - buttonLook)), radius: lifted ? FloatingCallTunables.liftShadow.value : FloatingCallTunables.restShadow.value, y: lifted ? 10 : 4)
           .contentShape(shape)
           // Resting as the orb, a touch holds it from touch-down; grown,
@@ -963,7 +963,7 @@ private struct FloatingCallTag: View {
       .lineLimit(1)
       .padding(.horizontal, 14)
       .frame(height: 36)
-      .glassEffect(.regular, in: .capsule)
+      .openCodeGlass(in: .capsule)
       .accessibilityHidden(true)
   }
 }

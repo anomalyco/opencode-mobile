@@ -569,11 +569,11 @@ private struct PlusMenuWindowContent: View {
         // Opacity doesn't fade system glass; removing the effect with the
         // materialize transition does, on the same spring as the rows. The
         // rows sit above the container so the glass never samples them.
-        GlassEffectContainer(spacing: 0) {
+        OpenCodeGlassContainer(spacing: 0) {
           if glassShown {
             Color.clear
-              .glassEffect(.regular, in: .rect(cornerRadius: radius))
-              .glassEffectTransition(.materialize)
+              .openCodeGlass(in: .rect(cornerRadius: radius))
+              .openCodeGlassTransition(.materialize)
           }
         }
         PlusMenuRowsHost(

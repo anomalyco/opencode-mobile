@@ -69,8 +69,7 @@ extension SessionFeatureTests {
         pcm.int16ChannelData![0][0] = 123
         pcm.int16ChannelData![0][1] = -2
         input.append(pcm)
-        let (_, sink) = AsyncStream<AnalyzerInput>.makeStream()
-        input.connect(converter: BufferConverter(from: format, to: format), builder: sink)
+        input.connect(converter: BufferConverter(from: format, to: format), deliver: { _ in }, finish: {})
         input.end()
         return 1
       }
@@ -207,21 +206,19 @@ extension SessionFeatureTests {
           return DictationModel(
             start: { input, format in
               self.modelsStarted.withValue { $0 += 1 }
-              let (audio, builder) = AsyncStream<AnalyzerInput>.makeStream()
-              input.connect(converter: BufferConverter(from: format, to: self.analyzerFormat), builder: builder)
               let (results, continuation) = AsyncThrowingStream<DictationResult, Error>.makeStream()
               self.modelResults.setValue(continuation)
-              Task {
-                for await item in audio {
-                  let buffer = item.buffer
-                  guard buffer.frameLength > 0 else { continue }
+              input.connect(
+                converter: BufferConverter(from: format, to: self.analyzerFormat),
+                deliver: { buffer in
+                  guard buffer.frameLength > 0 else { return }
                   let value = withExtendedLifetime(buffer) {
                     buffer.int16ChannelData?[0][Int(buffer.frameLength) - 1]
                   }
                   if let value { self.heard.withValue { $0.append(value) } }
-                }
-                continuation.finish()
-              }
+                },
+                finish: { continuation.finish() }
+              )
               return results
             },
             finish: {},

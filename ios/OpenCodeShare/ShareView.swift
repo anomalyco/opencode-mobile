@@ -278,7 +278,7 @@ struct ShareView: View {
     // glow stays inside the glass.
     .clipShape(.rect(cornerRadius: 26))
     .animation(phaseAnimation, value: model.phase)
-    .glassEffect(.regular, in: .rect(cornerRadius: 26))
+    .openCodeGlass(in: .rect(cornerRadius: 26))
     // Above the glass, so its rim never crosses the hold circle.
     .overlay(alignment: .bottom) {
       if let bar = shownBar {
@@ -808,7 +808,7 @@ private struct ShareSessionSearch: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Close", systemImage: "xmark", role: .close, action: onClose)
+          OpenCodeCloseButton(action: onClose)
         }
       }
     }

@@ -68,6 +68,7 @@ nonisolated enum ShareDictationError: Error, LocalizedError, Equatable, Sendable
   case lowMemory
   case localeUnsupported
   case audioUnavailable
+  case unsupportedOS
 
   var errorDescription: String? {
     switch self {
@@ -75,6 +76,7 @@ nonisolated enum ShareDictationError: Error, LocalizedError, Equatable, Sendable
     case .lowMemory: "Couldn’t start dictation: not enough memory here"
     case .localeUnsupported: "Couldn’t dictate in this language yet"
     case .audioUnavailable: "Couldn’t start dictation right now"
+    case .unsupportedOS: "In-app dictation requires iOS 26 or later. Use the keyboard microphone instead."
     }
   }
 }

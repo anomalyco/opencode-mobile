@@ -134,6 +134,13 @@ nonisolated extension DictationClient: DependencyKey {
       )
     }
 #endif
+    guard #available(iOS 26, *) else {
+      return Self(
+        prepare: {},
+        start: { _ in throw DictationError.unsupportedOS },
+        stop: { _ in }
+      )
+    }
     @Dependency(\.dictationAudio) var audio
     let live = LiveDictation(engine: .live(audio: audio))
     return Self(
@@ -218,6 +225,7 @@ nonisolated enum DictationError: Error, LocalizedError, Equatable {
   case microphoneDenied
   case localeUnsupported
   case audioFormatUnavailable
+  case unsupportedOS
 
   static let avfAudioErrorDomain = "com.apple.coreaudio.avfaudio"
   private static let audioErrorDomains: Set<String> = [
@@ -236,6 +244,7 @@ nonisolated enum DictationError: Error, LocalizedError, Equatable {
     case .microphoneDenied: "Microphone access is off for OpenCode. Enable it in Settings."
     case .localeUnsupported: "Dictation isn’t available for your language yet."
     case .audioFormatUnavailable: "Couldn’t start dictation right now"
+    case .unsupportedOS: "In-app dictation requires iOS 26 or later. Use the keyboard microphone instead."
     }
   }
 
@@ -370,6 +379,7 @@ nonisolated struct DictationModel: Sendable {
 }
 
 nonisolated extension DictationEngine {
+  @available(iOS 26, *)
   static func live(audio: DictationAudio) -> Self {
     let speech = SpeechSetup()
     return Self(
@@ -417,6 +427,7 @@ nonisolated extension DictationEngine {
 
 /// A transcriber and its analyzer with the model loaded, and the audio
 /// format it takes. Used by one recording's closures.
+@available(iOS 26, *)
 nonisolated private final class LoadedSpeech: @unchecked Sendable {
   let transcriber: SpeechTranscriber
   let analyzer: SpeechAnalyzer
@@ -430,6 +441,7 @@ nonisolated private final class LoadedSpeech: @unchecked Sendable {
 }
 
 /// The speech model's locale, install and audio format, resolved once.
+@available(iOS 26, *)
 private actor SpeechSetup {
   /// A new analyzer with the model loaded, ready for audio.
   func loadedModel() async throws -> LoadedSpeech {
@@ -547,12 +559,22 @@ nonisolated final class DictationInput: Sendable {
   }
 
   /// Hands over the audio heard so far, then everything that follows.
+  @available(iOS 26, *)
   func connect(converter: BufferConverter, builder: AsyncStream<AnalyzerInput>.Continuation) {
-    stream.connect(
-      converter: converter.base,
+    connect(
+      converter: converter,
       deliver: { builder.yield(AnalyzerInput(buffer: $0)) },
       finish: { builder.finish() }
     )
+  }
+
+  /// Hands over converted PCM buffers without requiring `AnalyzerInput`.
+  func connect(
+    converter: BufferConverter,
+    deliver: @escaping @Sendable (AVAudioPCMBuffer) -> Void,
+    finish: @escaping @Sendable () -> Void
+  ) {
+    stream.connect(converter: converter.base, deliver: deliver, finish: finish)
   }
 
   /// The mic stopped: once connected, the analyzer's input ends.

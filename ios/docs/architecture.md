@@ -1,6 +1,6 @@
 # OpenCode iOS Architecture Decisions
 
-This document defines the architecture decisions and boundary rules for the OpenCode iOS app (`iOS 26.0+`, Xcode 27, TCA `1.26.2`), grounded in the `anomaly/main` codebase and measured benchmarks in [`perf/`](../perf/).
+This document defines the architecture decisions and boundary rules for the OpenCode iOS app (`iOS 18.0+`, Xcode 27, TCA `1.26.2`), grounded in the `anomaly/main` codebase and measured benchmarks in [`perf/`](../perf/).
 
 ## Lede: The Short Answers
 

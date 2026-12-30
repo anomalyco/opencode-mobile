@@ -970,6 +970,7 @@ struct SessionHeaderStyleTests {
 #endif
 
   @MainActor @Test func transcriptListHidesTheSystemBottomEdgeEffectOnlyOnIOS26() throws {
+    guard #available(iOS 26, *) else { return }
     // iOS 27 keeps UIKit's bottom edge under the composer, as before the iOS 26 fix.
     var hidesBottomEdge = false
     if #unavailable(iOS 27) { hidesBottomEdge = true }

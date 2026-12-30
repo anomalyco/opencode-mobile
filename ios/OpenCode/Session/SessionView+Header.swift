@@ -264,7 +264,7 @@ extension SessionView {
           // (Taller than the capsule, so a blur drifting up isn't cut.)
           .mask { Capsule().padding(.vertical, -8) }
           // Title and directory sit on glass, like the controls beside them.
-          .glassEffect(.regular.interactive(), in: .capsule) // tap-target: ok the title's Button below takes its whole capsule as a rect (`titleView.openCodeTapTarget()`)
+          .openCodeGlass(in: .capsule, interactive: true) // tap-target: ok the title's Button below takes its whole capsule as a rect (`titleView.openCodeTapTarget()`)
           // The header doesn't carry the screen's transactions: the capsule
           // animates its own width when its words change.
           .animation(animates ? Motion.layout.animation(reduceMotion: reducedMotion) : nil, value: title)

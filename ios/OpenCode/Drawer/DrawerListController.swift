@@ -144,18 +144,13 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
     collectionView.keyboardDismissMode = .interactive
     collectionView.delegate = self
     collectionView.accessibilityIdentifier = "drawer-list"
-    // The title band draws its own edge (`DrawerHeaderBackdrop`).
-    collectionView.topEdgeEffect.isHidden = true
     view.addSubview(collectionView)
     self.collectionView = collectionView
 
     // New Session and Settings are SwiftUI over the list; this transparent
     // band under them tells the scroll view where its bottom soft edge runs.
     edgeContainer.isUserInteractionEnabled = false
-    let edge = UIScrollEdgeElementContainerInteraction()
-    edge.scrollView = collectionView
-    edge.edge = .bottom
-    edgeContainer.addInteraction(edge)
+    configureEdgeEffects(collectionView: collectionView, edgeContainer: edgeContainer)
     view.addSubview(edgeContainer)
 
     // A touch the list turns away in the footer band lands on this view:
@@ -247,13 +242,13 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
       self.safeArea = safeArea
       view.setNeedsLayout()
     }
-    if isViewLoaded { applyEdgeStyle() }
-  }
-
-  private func applyEdgeStyle() {
-    let bottom = collectionView.bottomEdgeEffect
-    bottom.isHidden = inputs.customBottom
-    bottom.style = inputs.hardBottomEdge ? .hard : .soft
+    if isViewLoaded {
+      applyEdgeStyle(
+        collectionView: collectionView,
+        customBottom: inputs.customBottom,
+        hardBottomEdge: inputs.hardBottomEdge
+      )
+    }
   }
 
   override func viewWillLayoutSubviews() {

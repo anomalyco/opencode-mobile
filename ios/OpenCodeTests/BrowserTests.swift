@@ -624,9 +624,24 @@ struct BrowserObscuredInsetsTests {
   }
 
   @Test func theWebViewAcceptsTheClampedInsets() {
+    guard #available(iOS 26, *) else { return }
     let webView = WKWebView()
     webView.obscuredContentInsets = BrowserWebViewHost.obscuredInsets(UIEdgeInsets(top: -1, left: -59, bottom: -2, right: -59))
     #expect(webView.obscuredContentInsets == .zero)
+  }
+
+  @Test func theWebViewAvoidsTheOverlaysOnIOS18() {
+    let container = BrowserPageContainer()
+    container.frame = CGRect(x: 0, y: 0, width: 400, height: 800)
+    let webView = WKWebView()
+    container.addSubview(webView)
+    container.contentInsets = UIEdgeInsets(top: 108, left: 0, bottom: 92, right: 0)
+    container.layoutIfNeeded()
+    if #available(iOS 26, *) {
+      #expect(webView.frame == container.bounds)
+    } else {
+      #expect(webView.frame == CGRect(x: 0, y: 108, width: 400, height: 600))
+    }
   }
 }
 

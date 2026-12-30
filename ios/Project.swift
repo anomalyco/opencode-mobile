@@ -10,7 +10,7 @@ let hotReload = Env.flag("HOT_RELOAD")
 let appStore = Env.flag("APP_STORE")
 let appStoreConditions: Settings = appStore ? .compilationConditions(["APP_STORE"]) : Settings([])
 
-let platform = Platform.iOS("26.0")
+let platform = Platform.iOS("18.0")
 let signing = Settings.signing(team: "5NZ4Q7NXJ4")
 /// TestFlight builds stay on 9.0.0, far above any App Store version: Apple closes a version
 /// to new uploads once the App Store approves it, and TestFlight has to keep uploading.
@@ -53,6 +53,7 @@ let openCodeShare = ExtensionTarget(
     bundleID: "ai.opencode.mobilecode.share",
     sharedSources: [
         "OpenCode/Core/AppGroup.swift",
+        "OpenCode/Core/Glass.swift",
         "OpenCode/Core/KeychainStorage.swift",
         "OpenCode/Core/ServerID.swift",
         "OpenCode/System/Share/ShareHandoff.swift",

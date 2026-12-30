@@ -7,7 +7,9 @@ import Foundation
 struct OpenSessionIntent: OpenIntent {
   static let title: LocalizedStringResource = "Open Session"
   static let description = IntentDescription("Opens a session in OpenCode.")
-  static let supportedModes: IntentModes = .foreground
+  static let openAppWhenRun = true
+  @available(iOS 26, *)
+  static var supportedModes: IntentModes { .foreground }
 
   @Parameter(title: "Session")
   var target: SessionEntity
@@ -27,7 +29,9 @@ struct OpenSessionIntent: OpenIntent {
 struct NewSessionIntent: AppIntent {
   static let title: LocalizedStringResource = "New Session"
   static let description = IntentDescription("Starts a new session in OpenCode.")
-  static let supportedModes: IntentModes = .foreground
+  static let openAppWhenRun = true
+  @available(iOS 26, *)
+  static var supportedModes: IntentModes { .foreground }
 
   @Parameter(title: "Project")
   var project: ProjectEntity?
@@ -50,7 +54,9 @@ struct NewSessionIntent: AppIntent {
 struct StartVoiceCallIntent: AppIntent {
   static let title: LocalizedStringResource = "Start Voice Call"
   static let description = IntentDescription("Starts a voice call with OpenCode in a session. Without a session, the call starts in the one you viewed last.")
-  static let supportedModes: IntentModes = .foreground
+  static let openAppWhenRun = true
+  @available(iOS 26, *)
+  static var supportedModes: IntentModes { .foreground }
 
   @Parameter(title: "Session")
   var session: SessionEntity?
@@ -81,10 +87,11 @@ struct StartVoiceCallIntent: AppIntent {
 /// the background. Whatever can't run there (the experiment off, a cold
 /// launch, the activity refused, a call that doesn't start in time) opens
 /// the app as Start Voice Call does.
-struct StartBackgroundVoiceCallIntent: AudioRecordingIntent, LiveActivityIntent {
+struct StartBackgroundVoiceCallIntent: AudioRecordingIntent, LiveActivityIntent, ForegroundContinuableIntent {
   static let title: LocalizedStringResource = "Start Voice Call in Background"
   static let description = IntentDescription("Starts a voice call with OpenCode without opening the app. The call shows in the Dynamic Island and on the Lock Screen.")
-  static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
+  @available(iOS 26, *)
+  static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
   /// How long the call has to reach Connecting before the app opens instead.
   static let callTimeout: Duration = .seconds(8)
@@ -110,7 +117,11 @@ struct StartBackgroundVoiceCallIntent: AudioRecordingIntent, LiveActivityIntent 
           await activity.prestart(VoiceCallActivityAttributes(serverID: action.serverKey ?? "", sessionID: ""))
     else {
       AppLog.voice.notice("Background call intent opening the app")
-      try await continueInForeground(alwaysConfirm: false)
+      if #available(iOS 26, *) {
+        try await continueInForeground(alwaysConfirm: false)
+      } else {
+        try await requestToContinueInForeground()
+      }
       SystemActionInbox.shared.post(action)
       return .result()
     }
@@ -120,7 +131,11 @@ struct StartBackgroundVoiceCallIntent: AudioRecordingIntent, LiveActivityIntent 
     guard await activity.awaitCall(Self.callTimeout) else {
       // Still routed when the app is ready; it starts the call at most once.
       AppLog.voice.notice("Background call didn't start; opening the app")
-      try await continueInForeground(alwaysConfirm: false)
+      if #available(iOS 26, *) {
+        try await continueInForeground(alwaysConfirm: false)
+      } else {
+        try await requestToContinueInForeground()
+      }
       return .result()
     }
     AppLog.voice.notice("Background call started")

@@ -11,7 +11,7 @@ struct OnboardingPlaygroundControls: View {
   typealias Feature = OnboardingPlaygroundFeature
 
   var body: some View {
-    GlassEffectContainer(spacing: 8) {
+    OpenCodeGlassContainer(spacing: 8) {
       VStack(spacing: 10) {
         Picker("Variant", selection: Binding(get: { store.variant }, set: { store.send(.variantChanged($0)) })) {
           ForEach(Feature.Variant.allCases) { variant in
@@ -53,7 +53,7 @@ struct OnboardingPlaygroundControls: View {
               .font(.subheadline)
               .lineLimit(1)
           }
-          .buttonStyle(.glass)
+          .openCodeGlassButtonStyle()
           .accessibilityLabel("Server")
           .accessibilityValue(store.failure?.title ?? "Answers")
           .accessibilityIdentifier("onboarding-failure")
@@ -61,19 +61,19 @@ struct OnboardingPlaygroundControls: View {
 
         HStack(spacing: 8) {
           Button("Replay", systemImage: "arrow.counterclockwise") { store.send(.replayTapped) }
-            .buttonStyle(.glass)
+            .openCodeGlassButtonStyle()
             .accessibilityIdentifier("onboarding-replay")
           Spacer()
           Button("Hide Controls", systemImage: "chevron.down") {
             store.send(.controlsHiddenChanged(true), animation: OnboardingMotion.layout(reduceMotion))
           }
           .labelStyle(.iconOnly)
-          .buttonStyle(.glass)
+          .openCodeGlassButtonStyle()
           .buttonBorderShape(.circle)
           .accessibilityIdentifier("onboarding-hide-controls")
           Button("Close Playground", systemImage: "xmark") { store.send(.closeTapped) }
             .labelStyle(.iconOnly)
-            .buttonStyle(.glass)
+            .openCodeGlassButtonStyle()
             .buttonBorderShape(.circle)
             .accessibilityIdentifier("onboarding-close")
         }
@@ -101,7 +101,7 @@ struct OnboardingPlaygroundControls: View {
       .font(.subheadline.weight(.medium))
       .animation(OnboardingMotion.layout(reduceMotion), value: current)
     }
-    .buttonStyle(.glass)
+    .openCodeGlassButtonStyle()
     .accessibilityIdentifier("onboarding-phase-\(control.rawValue)")
     .accessibilityAddTraits(current ? .isSelected : [])
   }

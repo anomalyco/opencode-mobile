@@ -296,10 +296,13 @@ final class SettingsNavigator: NSObject {
 
   private func installSwipe() {
     guard let navigationController else { return }
-    let systemRecognizers = [
-      navigationController.interactiveContentPopGestureRecognizer,
-      navigationController.interactivePopGestureRecognizer,
-    ].compactMap { $0 }
+    var systemRecognizers: [UIGestureRecognizer] = []
+    if #available(iOS 26, *), let contentPop = navigationController.interactiveContentPopGestureRecognizer {
+      systemRecognizers.append(contentPop)
+    }
+    if let edgePop = navigationController.interactivePopGestureRecognizer {
+      systemRecognizers.append(edgePop)
+    }
     for recognizer in systemRecognizers {
       if let gate = SystemBackSwipeGate.install(on: recognizer), !gates.contains(where: { $0 === gate }) { gates.append(gate) }
     }

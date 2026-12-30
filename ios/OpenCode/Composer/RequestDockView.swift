@@ -312,7 +312,13 @@ struct RequestDockView: View {
         .foregroundStyle(.secondary)
         .frame(width: Self.closeSize, height: Self.closeSize)
         // The panel's container shape is the glass's (`requestPanel`).
-        .background(Color(.tertiarySystemFill), in: ConcentricRectangle(corners: .concentric, isUniform: true))
+        .background {
+          if #available(iOS 26, *) {
+            ConcentricRectangle(corners: .concentric, isUniform: true).fill(Color(.tertiarySystemFill))
+          } else {
+            Circle().fill(Color(.tertiarySystemFill))
+          }
+        }
         .frame(width: 44, height: 44)
         .contentShape(.rect)
     }

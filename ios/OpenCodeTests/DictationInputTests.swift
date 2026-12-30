@@ -23,12 +23,14 @@ struct DictationInputTests {
     return buffer
   }
 
+  @available(iOS 26, *)
   private func connect(_ input: DictationInput) -> AsyncStream<AnalyzerInput> {
     let (stream, builder) = AsyncStream<AnalyzerInput>.makeStream()
     input.connect(converter: BufferConverter(from: micFormat, to: analyzerFormat), builder: builder)
     return stream
   }
 
+  @available(iOS 26, *)
   private func values(_ stream: AsyncStream<AnalyzerInput>) async -> [Int16] {
     var values: [Int16] = []
     for await item in stream {
@@ -44,6 +46,7 @@ struct DictationInputTests {
 
   /// The first words, spoken while the model loaded, reach it first and in order.
   @Test func audioHeardWhileTheModelPreparesReachesItFirst() async {
+    guard #available(iOS 26, *) else { return }
     let input = DictationInput()
     input.append(buffer(1))
     input.append(buffer(2))
@@ -56,6 +59,7 @@ struct DictationInputTests {
 
   /// Letting go before the model is ready: it still gets everything heard.
   @Test func stoppingBeforeTheModelIsReadyKeepsTheAudio() async {
+    guard #available(iOS 26, *) else { return }
     let input = DictationInput()
     input.append(buffer(1))
     input.end()
@@ -65,6 +69,7 @@ struct DictationInputTests {
 
   /// A cancel throws away what was heard and anything after.
   @Test func cancellingDiscardsTheAudio() async {
+    guard #available(iOS 26, *) else { return }
     let input = DictationInput()
     input.append(buffer(1))
     input.discard()
@@ -78,6 +83,7 @@ struct DictationInputTests {
   /// a Float32 target or stereo microphone input, passes matching mono Int16
   /// through, and drops route-mismatched buffers.
   @Test func convertsFloat32AndStereoInputToMonoInt16ForAnalyzerInput() async {
+    guard #available(iOS 26, *) else { return }
     let stereoMic = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 2)!
     let stereoBuffer = AVAudioPCMBuffer(pcmFormat: stereoMic, frameCapacity: 480)!
     stereoBuffer.frameLength = 480

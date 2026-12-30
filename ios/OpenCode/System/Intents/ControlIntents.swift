@@ -65,7 +65,9 @@ struct SessionControlConfiguration: ControlConfigurationIntent {
 struct StartCallControlIntent: AppIntent {
   static let title: LocalizedStringResource = "Start Call"
   static let description = IntentDescription("Starts a voice call in the session the control is set up for.")
-  static let supportedModes: IntentModes = .foreground
+  static let openAppWhenRun = true
+  @available(iOS 26, *)
+  static var supportedModes: IntentModes { .foreground }
   static let isDiscoverable = false
 
   /// A `SessionEntity` ID; nil is Last Viewed Session.
@@ -89,7 +91,9 @@ struct StartCallControlIntent: AppIntent {
 struct OpenSessionControlIntent: AppIntent {
   static let title: LocalizedStringResource = "Open Session"
   static let description = IntentDescription("Opens the session the control is set up for.")
-  static let supportedModes: IntentModes = .foreground
+  static let openAppWhenRun = true
+  @available(iOS 26, *)
+  static var supportedModes: IntentModes { .foreground }
   static let isDiscoverable = false
 
   /// A `SessionEntity` ID; nil is Last Viewed Session.
@@ -111,7 +115,9 @@ struct OpenSessionControlIntent: AppIntent {
 struct NewSessionControlIntent: AppIntent {
   static let title: LocalizedStringResource = "New Session"
   static let description = IntentDescription("Opens a new OpenCode session.")
-  static let supportedModes: IntentModes = .foreground
+  static let openAppWhenRun = true
+  @available(iOS 26, *)
+  static var supportedModes: IntentModes { .foreground }
   static let isDiscoverable = false
 
   init() {}

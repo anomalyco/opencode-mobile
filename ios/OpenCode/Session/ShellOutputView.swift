@@ -18,8 +18,8 @@ struct ShellOutputView: View {
       content
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .bottomTrailing) { jumpToLatest }
-        .safeAreaBar(edge: .top, spacing: 0) { earlierOutputBar }
-        .safeAreaBar(edge: .bottom, spacing: 0) { statusBar }
+        .openCodeSafeAreaBar(edge: .top, spacing: 0) { earlierOutputBar }
+        .openCodeSafeAreaBar(edge: .bottom, spacing: 0) { statusBar }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
     }

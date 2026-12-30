@@ -341,7 +341,7 @@ struct ShareDictationHoldLayer: View {
   private func lockTarget(_ p: ShareDictationPose) -> some View {
     ZStack {
       Circle().fill(.clear)
-        .glassEffect(.regular, in: .circle)
+        .openCodeGlass(in: .circle)
       Circle().fill(p.lockArmed ? Color(.label) : Color(.tertiarySystemFill))
         .opacity(p.lockArmed ? 1 : 0) // tap-target: ok the lock target's armed fill, decoration inside its target
       Image(systemName: p.lockArmed ? "lock.fill" : "lock.open.fill")

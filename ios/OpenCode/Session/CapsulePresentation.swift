@@ -490,7 +490,7 @@ struct CapsulePresentation<Value, Label: View, Panel: View>: View {
     if let capsule = capsule(live) {
       // Kept while the capsule's glass leaves with the work, so it goes
       // inside the container, never with it.
-      GlassEffectContainer {
+      OpenCodeGlassContainer {
         ZStack(alignment: .topLeading) {
           if let shown = shown(value) {
             glass(shown, capsule: capsule, isLive: live != nil, hasValue: value != nil)
@@ -584,10 +584,10 @@ struct CapsulePresentation<Value, Label: View, Panel: View>: View {
       .frame(height: height)
       // A word leaving fades where it stood; never past the glass.
       .clipShape(shape)
-      .glassEffect(.regular.interactive(), in: shape)
-      .glassEffectID(id, in: glassNamespace)
+      .openCodeGlass(in: shape, interactive: true)
+      .openCodeGlassID(id, in: glassNamespace)
       // Arriving or leaving with the work, it materializes in place.
-      .glassEffectTransition(reducedMotion || !hasValue || isLifted ? .materialize : .matchedGeometry)
+      .openCodeGlassTransition(reducedMotion || !hasValue || isLifted ? .materialize : .matchedGeometry)
       .padding(.vertical, BackgroundWorkMotion.capsuleInset)
       // Touches only: a VoiceOver shape here left the capsule unhittable
       // once a call's captions closed over it.
@@ -640,10 +640,10 @@ struct CapsulePresentation<Value, Label: View, Panel: View>: View {
       .scaleEffect(scale, anchor: .topLeading)
       .frame(width: placed.width, height: placed.height, alignment: .topLeading)
       .clipShape(shape)
-      .glassEffect(.regular, in: shape)
-      .glassEffectID(id, in: glassNamespace)
+      .openCodeGlass(in: shape)
+      .openCodeGlassID(id, in: glassNamespace)
       // With no capsule left to land in, the panel's glass leaves in place.
-      .glassEffectTransition(reducedMotion || !hasValue || isCovered || isLifted ? .materialize : .matchedGeometry)
+      .openCodeGlassTransition(reducedMotion || !hasValue || isCovered || isLifted ? .materialize : .matchedGeometry)
       .contentShape(shape)
       // High priority when not scrolling so a drag that starts on a row
       // never also opens it; simultaneous when scrollable so a scrolled list

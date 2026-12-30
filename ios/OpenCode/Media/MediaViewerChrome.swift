@@ -283,7 +283,7 @@ struct FullscreenViewer: View {
       Button("Remove", systemImage: "trash", role: .destructive) { store.send(.removeTapped) }
         .labelStyle(.iconOnly)
         .foregroundStyle(.red)
-        .buttonStyle(.glass)
+        .openCodeGlassButtonStyle()
         .buttonBorderShape(.circle)
         .controlSize(.large)
         .disabled(store.isDiscarded)
