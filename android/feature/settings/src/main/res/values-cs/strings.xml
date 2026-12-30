@@ -88,6 +88,10 @@
     <string name="settings_sessions_list_header">Seznam relací</string>
     <string name="settings_sessions_group_by">Seskupit podle</string>
     <string name="settings_sessions_open_sessions">Otevřené relace</string>
+    <string name="settings_sessions_open_at_launch">Otevřít při spuštění</string>
+    <string name="settings_sessions_open_at_launch_new_session">Nová relace</string>
+    <string name="settings_sessions_open_at_launch_last_session">Poslední relace</string>
+    <string name="settings_sessions_open_at_launch_footer">Co aplikace zobrazí, když ji otevřete nebo se po delší době vrátíte. Relaci vyberete volbou Otevřít při spuštění v její nabídce.</string>
     <string name="settings_sessions_open_sessions_footer">Funkce Otevřené relace ponechá relace, které otevřete, nahoře v seznamu, dokud je nezavřete.</string>
     <string name="settings_sessions_servers_header">Zobrazit relace ze serverů</string>
     <string name="settings_sessions_servers_footer">Seznam relací zobrazuje i relace z vašich ostatních serverů. Když některou otevřete, přepnete se na její server.</string>
@@ -329,4 +333,15 @@
     <string name="settings_pairing_point_camera">Namiřte fotoaparát na QR kód</string>
     <string name="settings_pairing_paste_link">Vložit párovací odkaz</string>
     <string name="settings_pairing_computer_hint">Na počítači otevřete v OpenCode Nastavení → Párování nebo v terminálu spusťte %1$s.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Diagnostika připojení</string>
+    <string name="settings_diagnosis_footer">Zkontroluje síť, DNS a port pro %1$s a zjistí, co brání připojení.</string>
+    <string name="settings_diagnosis_test_connection">Otestovat připojení</string>
+    <string name="settings_diagnosis_testing">Testování připojení…</string>
+    <string name="settings_diagnosis_test_again">Spustit test znovu</string>
+    <string name="settings_diagnosis_scan_new_code">Naskenovat nový QR kód</string>
+    <string name="settings_diagnosis_retry">Znovu se připojit</string>
+    <string name="settings_diagnosis_check_passed">V pořádku</string>
+    <string name="settings_diagnosis_check_warning">Varování</string>
+    <string name="settings_diagnosis_check_failed">Nepodařilo se</string>
 </resources>

@@ -86,6 +86,10 @@
     <string name="settings_sessions_list_header">Рӯйхати сессияҳо</string>
     <string name="settings_sessions_group_by">Гурӯҳбандӣ аз рӯи</string>
     <string name="settings_sessions_open_sessions">Сессияҳои кушода</string>
+    <string name="settings_sessions_open_at_launch">Ҳангоми оғоз кушодан</string>
+    <string name="settings_sessions_open_at_launch_new_session">Сеанси нав</string>
+    <string name="settings_sessions_open_at_launch_last_session">Сеанси охирин</string>
+    <string name="settings_sessions_open_at_launch_footer">Он чӣ барнома ҳангоми кушодан ё пас аз муддате баргаштан нишон медиҳад. Сеансро тавассути «Ҳангоми оғоз кушодан» дар менюи он интихоб кунед.</string>
     <string name="settings_sessions_open_sessions_footer">«Сессияҳои кушода» сессияҳоеро, ки мекушоед, то пӯшидани онҳо дар болои рӯйхат нигоҳ медорад.</string>
     <string name="settings_sessions_servers_header">Намоиши сессияҳо аз</string>
     <string name="settings_sessions_servers_footer">Рӯйхати сессияҳо инчунин сессияҳои серверҳои дигари шуморо нишон медиҳад. Бо кушодани яке аз онҳо ба сервери он мегузаред.</string>
@@ -319,4 +323,15 @@
     <string name="settings_pairing_point_camera">Камераро ба рамзи QR равона кунед</string>
     <string name="settings_pairing_paste_link">Истиноди ҷуфткуниро часбонед</string>
     <string name="settings_pairing_computer_hint">Дар компютер Танзимотҳо → Ҷуфткунӣ-и OpenCode-ро кушоед ё %1$s-ро дар терминал иҷро кунед.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Ташхиси пайвастшавӣ</string>
+    <string name="settings_diagnosis_footer">Шабака, DNS ва порти ин %1$s санҷида мешавад, то бифаҳмед, ки чӣ ба пайвастшавӣ халал мерасонад.</string>
+    <string name="settings_diagnosis_test_connection">Пайвастшавиро санҷед</string>
+    <string name="settings_diagnosis_testing">Пайвастшавӣ санҷида мешавад…</string>
+    <string name="settings_diagnosis_test_again">Санҷишро такрор кунед</string>
+    <string name="settings_diagnosis_scan_new_code">Рамзи нави QR-ро скан кунед</string>
+    <string name="settings_diagnosis_retry">Аз нав пайваст шавед</string>
+    <string name="settings_diagnosis_check_passed">Гузашт</string>
+    <string name="settings_diagnosis_check_warning">Огоҳӣ</string>
+    <string name="settings_diagnosis_check_failed">Ноком шуд</string>
 </resources>

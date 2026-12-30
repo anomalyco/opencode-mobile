@@ -78,6 +78,7 @@
     <string name="session_unread">Нохонда</string>
     <string name="session_mute">Огоҳиҳоро хомӯш кунед</string>
     <string name="session_muted">Бе огоҳӣ</string>
+    <string name="session_open_at_launch">Ҳангоми оғоз кушодан</string>
     <string name="session_compact">Фишурда</string>
     <string name="session_fork">Шоха созед</string>
     <string name="session_toggle_on_description">Фаъол</string>
@@ -246,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Ба %1$s аз нав пайваст шуда истодааст…</string>
+    <string name="session_call_reconnecting">Аз нав пайваст шуда истодааст…</string>
     <string name="session_server_connect_failed">Ба %1$s пайваст нашуд</string>
     <string name="session_server_sign_in_failed">Воридшавӣ ба %1$s нашуд</string>
     <string name="session_server_pair_again">Аз нав ҷуфт кунед</string>
@@ -275,6 +277,7 @@
     <string name="session_undo_message_failed">Паём бекор нашуд: %1$s</string>
     <string name="session_revert_failed">Баргардонидан нашуд</string>
     <string name="session_revert_failed_details">Баргардонидан нашуд: %1$s</string>
+    <string name="session_request_reply_refused">Сервер ин ҷавобро рад кард</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">Номи сессия иваз нашуд</string>

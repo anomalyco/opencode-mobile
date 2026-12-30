@@ -78,6 +78,7 @@
     <string name="session_unread">Ungelesen</string>
     <string name="session_mute">Stummschalten</string>
     <string name="session_muted">Stummgeschaltet</string>
+    <string name="session_open_at_launch">Beim Start öffnen</string>
     <string name="session_compact">Komprimieren</string>
     <string name="session_fork">Abzweigen</string>
     <string name="session_toggle_on_description">Ein</string>
@@ -246,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Verbindung zu %1$s wird wiederhergestellt…</string>
+    <string name="session_call_reconnecting">Verbindung wird wiederhergestellt…</string>
     <string name="session_server_connect_failed">Verbindung zu %1$s fehlgeschlagen</string>
     <string name="session_server_sign_in_failed">Anmeldung bei %1$s fehlgeschlagen</string>
     <string name="session_server_pair_again">Erneut koppeln</string>
@@ -275,6 +277,7 @@
     <string name="session_undo_message_failed">Nachricht konnte nicht rückgängig gemacht werden: %1$s</string>
     <string name="session_revert_failed">Zurücksetzen fehlgeschlagen</string>
     <string name="session_revert_failed_details">Zurücksetzen fehlgeschlagen: %1$s</string>
+    <string name="session_request_reply_refused">Der Server hat diese Antwort abgelehnt</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">Sitzung konnte nicht umbenannt werden</string>

@@ -78,6 +78,7 @@
     <string name="session_unread">Ulest</string>
     <string name="session_mute">Demp</string>
     <string name="session_muted">Dempet</string>
+    <string name="session_open_at_launch">Åpne ved oppstart</string>
     <string name="session_compact">Komprimer</string>
     <string name="session_fork">Forgren</string>
     <string name="session_toggle_on_description">På</string>
@@ -246,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Kobler til %1$s på nytt…</string>
+    <string name="session_call_reconnecting">Kobler til på nytt…</string>
     <string name="session_server_connect_failed">Kunne ikke koble til %1$s</string>
     <string name="session_server_sign_in_failed">Kunne ikke logge inn på %1$s</string>
     <string name="session_server_pair_again">Koble sammen på nytt</string>
@@ -275,6 +277,7 @@
     <string name="session_undo_message_failed">Kunne ikke angre meldingen: %1$s</string>
     <string name="session_revert_failed">Kunne ikke tilbakestille</string>
     <string name="session_revert_failed_details">Kunne ikke tilbakestille: %1$s</string>
+    <string name="session_request_reply_refused">Serveren avviste dette svaret</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">Kunne ikke gi sesjonen nytt navn</string>

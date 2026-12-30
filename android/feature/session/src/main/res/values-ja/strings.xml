@@ -78,6 +78,7 @@
     <string name="session_unread">未読</string>
     <string name="session_mute">ミュート</string>
     <string name="session_muted">ミュート中</string>
+    <string name="session_open_at_launch">起動時に開く</string>
     <string name="session_compact">コンパクト</string>
     <string name="session_fork">フォーク</string>
     <string name="session_toggle_on_description">オン</string>
@@ -237,6 +238,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$sに再接続中…</string>
+    <string name="session_call_reconnecting">再接続中…</string>
     <string name="session_server_connect_failed">%1$sに接続できませんでした</string>
     <string name="session_server_sign_in_failed">%1$sにサインインできませんでした</string>
     <string name="session_server_pair_again">再ペアリング</string>
@@ -266,6 +268,7 @@
     <string name="session_undo_message_failed">メッセージを元に戻せませんでした: %1$s</string>
     <string name="session_revert_failed">リセットできませんでした</string>
     <string name="session_revert_failed_details">リセットできませんでした: %1$s</string>
+    <string name="session_request_reply_refused">サーバーがこの返信を拒否しました</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">セッション名を変更できませんでした</string>

@@ -78,6 +78,7 @@
     <string name="session_unread">Непрочитано</string>
     <string name="session_mute">Утишај</string>
     <string name="session_muted">Утишано</string>
+    <string name="session_open_at_launch">Отвори при покретању</string>
     <string name="session_compact">Цомпацт</string>
     <string name="session_fork">Нова грана</string>
     <string name="session_toggle_on_description">Укључено</string>
@@ -255,6 +256,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Поновно повезивање са %1$s…</string>
+    <string name="session_call_reconnecting">Поновно повезивање…</string>
     <string name="session_server_connect_failed">Повезивање са %1$s није успело</string>
     <string name="session_server_sign_in_failed">Пријава на %1$s није успела</string>
     <string name="session_server_pair_again">Поново упари</string>
@@ -284,6 +286,7 @@
     <string name="session_undo_message_failed">Поништавање поруке није успело: %1$s</string>
     <string name="session_revert_failed">Враћање није успело</string>
     <string name="session_revert_failed_details">Враћање није успело: %1$s</string>
+    <string name="session_request_reply_refused">Сервер је одбио овај одговор</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">Преименовање сесије није успело</string>

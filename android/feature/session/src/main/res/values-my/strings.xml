@@ -78,6 +78,7 @@
     <string name="session_unread">မဖတ်ရသေး</string>
     <string name="session_mute">အသိပေးချက် ပိတ်ပါ</string>
     <string name="session_muted">အကြောင်းကြားချက် ပိတ်ထားသည်</string>
+    <string name="session_open_at_launch">စတင်ချိန်တွင် ဖွင့်ရန်</string>
     <string name="session_compact">ကျစ်လျစ်သော</string>
     <string name="session_fork">စက်ရှင်ခွဲပါ</string>
     <string name="session_toggle_on_description">ဖွင့်</string>
@@ -237,6 +238,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s သို့ ပြန်ချိတ်ဆက်နေသည်…</string>
+    <string name="session_call_reconnecting">ပြန်ချိတ်ဆက်နေသည်…</string>
     <string name="session_server_connect_failed">%1$s သို့ မချိတ်ဆက်နိုင်ပါ</string>
     <string name="session_server_sign_in_failed">%1$s တွင် အကောင့်မဝင်နိုင်ပါ</string>
     <string name="session_server_pair_again">ပြန်တွဲချိတ်ပါ</string>
@@ -266,6 +268,7 @@
     <string name="session_undo_message_failed">မက်ဆေ့ဂျ်ကို ပြန်မရုပ်သိမ်းနိုင်ပါ: %1$s</string>
     <string name="session_revert_failed">နဂိုအတိုင်း ပြန်မပြောင်းနိုင်ပါ</string>
     <string name="session_revert_failed_details">နဂိုအတိုင်း ပြန်မပြောင်းနိုင်ပါ: %1$s</string>
+    <string name="session_request_reply_refused">ဆာဗာက ဤပြန်စာကို ငြင်းပယ်လိုက်သည်</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">စက်ရှင် အမည် မပြောင်းနိုင်ပါ</string>

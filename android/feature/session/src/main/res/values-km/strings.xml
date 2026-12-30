@@ -78,6 +78,7 @@
     <string name="session_unread">មិនទាន់អាន</string>
     <string name="session_mute">បិទការជូនដំណឹង</string>
     <string name="session_muted">បានបិទការជូនដំណឹង</string>
+    <string name="session_open_at_launch">បើកពេលចាប់ផ្តើម</string>
     <string name="session_compact">បង្រួម</string>
     <string name="session_fork">បំបែកទៅសម័យថ្មី</string>
     <string name="session_toggle_on_description">បើក</string>
@@ -237,6 +238,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">កំពុងភ្ជាប់ឡើងវិញទៅ %1$s…</string>
+    <string name="session_call_reconnecting">កំពុងភ្ជាប់ឡើងវិញ…</string>
     <string name="session_server_connect_failed">មិនអាចភ្ជាប់ទៅ %1$s បាន</string>
     <string name="session_server_sign_in_failed">មិនអាចចូលទៅ %1$s បាន</string>
     <string name="session_server_pair_again">ផ្គូផ្គងម្តងទៀត</string>
@@ -266,6 +268,7 @@
     <string name="session_undo_message_failed">មិនអាចមិនធ្វើសារនេះវិញបាន៖ %1$s</string>
     <string name="session_revert_failed">មិនអាចត្រឡប់វិញបាន</string>
     <string name="session_revert_failed_details">មិនអាចត្រឡប់វិញបាន៖ %1$s</string>
+    <string name="session_request_reply_refused">ម៉ាស៊ីនមេបានបដិសេធការឆ្លើយតបនេះ</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">មិនអាចប្តូរឈ្មោះសម័យបាន</string>

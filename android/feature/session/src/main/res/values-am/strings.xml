@@ -78,6 +78,7 @@
     <string name="session_unread">ያልተነበቡ</string>
     <string name="session_mute">ድምፅ አጥፋ</string>
     <string name="session_muted">ድምፀ ከል የተደረገ</string>
+    <string name="session_open_at_launch">ሲጀምር ክፈት</string>
     <string name="session_compact">የታመቀ</string>
     <string name="session_fork">ቅርንጫፍ ፍጠር</string>
     <string name="session_toggle_on_description">በርቷል</string>
@@ -246,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">ከ%1$s ጋር እንደገና በመገናኘት ላይ…</string>
+    <string name="session_call_reconnecting">እንደገና በመገናኘት ላይ…</string>
     <string name="session_server_connect_failed">ከ%1$s ጋር መገናኘት አልተቻለም</string>
     <string name="session_server_sign_in_failed">ወደ %1$s መግባት አልተቻለም</string>
     <string name="session_server_pair_again">እንደገና አጣምር</string>
@@ -275,6 +277,7 @@
     <string name="session_undo_message_failed">መልእክቱን መቀልበስ አልተቻለም፦ %1$s</string>
     <string name="session_revert_failed">ወደነበረበት መመለስ አልተቻለም</string>
     <string name="session_revert_failed_details">ወደነበረበት መመለስ አልተቻለም፦ %1$s</string>
+    <string name="session_request_reply_refused">አገልጋዩ ይህን ምላሽ አልተቀበለም</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">የክፍለ ጊዜውን ስም መቀየር አልተቻለም</string>

@@ -78,6 +78,7 @@
     <string name="session_unread">Ólesið</string>
     <string name="session_mute">Þagga</string>
     <string name="session_muted">Þögguð</string>
+    <string name="session_open_at_launch">Opna við ræsingu</string>
     <string name="session_compact">Þjappa</string>
     <string name="session_fork">Kvísla</string>
     <string name="session_toggle_on_description">Kveikt</string>
@@ -246,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Tengist aftur við %1$s…</string>
+    <string name="session_call_reconnecting">Tengist aftur…</string>
     <string name="session_server_connect_failed">Ekki tókst að tengjast %1$s</string>
     <string name="session_server_sign_in_failed">Ekki tókst að skrá sig inn á %1$s</string>
     <string name="session_server_pair_again">Para aftur</string>
@@ -275,6 +277,7 @@
     <string name="session_undo_message_failed">Ekki tókst að afturkalla skilaboðin: %1$s</string>
     <string name="session_revert_failed">Ekki tókst að afturkalla</string>
     <string name="session_revert_failed_details">Ekki tókst að afturkalla: %1$s</string>
+    <string name="session_request_reply_refused">Netþjónninn hafnaði þessu svari</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">Ekki tókst að endurnefna setu</string>

@@ -78,6 +78,7 @@
     <string name="session_unread">නොකියවූ</string>
     <string name="session_mute">නිහඬ කරන්න</string>
     <string name="session_muted">නිහඬ කළ</string>
+    <string name="session_open_at_launch">ආරම්භයේදී විවෘත කරන්න</string>
     <string name="session_compact">සංක්ෂිප්ත</string>
     <string name="session_fork">ෆෝක් කරන්න</string>
     <string name="session_toggle_on_description">සක්‍රියයි</string>
@@ -246,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s වෙත නැවත සම්බන්ධ වෙමින්…</string>
+    <string name="session_call_reconnecting">නැවත සම්බන්ධ වෙමින්…</string>
     <string name="session_server_connect_failed">%1$s වෙත සම්බන්ධ වීමට නොහැකි විය</string>
     <string name="session_server_sign_in_failed">%1$s වෙත පිවිසීමට නොහැකි විය</string>
     <string name="session_server_pair_again">නැවත යුගල කරන්න</string>
@@ -275,6 +277,7 @@
     <string name="session_undo_message_failed">පණිවිඩය අහෝසි කිරීමට නොහැකි විය: %1$s</string>
     <string name="session_revert_failed">ප්‍රතිවර්තනය කිරීමට නොහැකි විය</string>
     <string name="session_revert_failed_details">ප්‍රතිවර්තනය කිරීමට නොහැකි විය: %1$s</string>
+    <string name="session_request_reply_refused">සේවාදායකය මෙම පිළිතුර ප්‍රතික්ෂේප කළා</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">සැසිය නැවත නම් කිරීමට නොහැකි විය</string>

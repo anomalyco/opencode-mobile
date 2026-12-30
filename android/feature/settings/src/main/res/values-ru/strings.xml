@@ -88,6 +88,10 @@
     <string name="settings_sessions_list_header">Список сессий</string>
     <string name="settings_sessions_group_by">Группировка</string>
     <string name="settings_sessions_open_sessions">Открытые сессии</string>
+    <string name="settings_sessions_open_at_launch">Открывать при запуске</string>
+    <string name="settings_sessions_open_at_launch_new_session">Новая сессия</string>
+    <string name="settings_sessions_open_at_launch_last_session">Последняя сессия</string>
+    <string name="settings_sessions_open_at_launch_footer">Что приложение показывает при открытии или возвращении после перерыва. Выбрать сессию можно через «Открывать при запуске» в её меню.</string>
     <string name="settings_sessions_open_sessions_footer">Параметр «Открытые сессии» оставляет сессии, которые вы открываете, вверху списка, пока вы их не закроете.</string>
     <string name="settings_sessions_servers_header">Показывать сессии с серверов</string>
     <string name="settings_sessions_servers_footer">В списке сессий также отображаются сессии с других ваших серверов. При открытии одной из них вы переключитесь на её сервер.</string>
@@ -329,4 +333,15 @@
     <string name="settings_pairing_point_camera">Наведите камеру на QR-код</string>
     <string name="settings_pairing_paste_link">Вставить ссылку сопряжения</string>
     <string name="settings_pairing_computer_hint">На компьютере откройте настройки OpenCode → Сопряжение или выполните %1$s в терминале.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Диагностика подключения</string>
+    <string name="settings_diagnosis_footer">Проверяет сеть, DNS и порт (%1$s), чтобы выяснить, что мешает подключению.</string>
+    <string name="settings_diagnosis_test_connection">Проверить подключение</string>
+    <string name="settings_diagnosis_testing">Проверка подключения…</string>
+    <string name="settings_diagnosis_test_again">Проверить снова</string>
+    <string name="settings_diagnosis_scan_new_code">Сканировать новый QR-код</string>
+    <string name="settings_diagnosis_retry">Повторить подключение</string>
+    <string name="settings_diagnosis_check_passed">Пройдено</string>
+    <string name="settings_diagnosis_check_warning">Предупреждение</string>
+    <string name="settings_diagnosis_check_failed">Ошибка</string>
 </resources>

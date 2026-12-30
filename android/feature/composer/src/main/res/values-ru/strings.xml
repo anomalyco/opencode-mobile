@@ -189,7 +189,7 @@
     <string name="composer_dictation_microphone_denied">Доступ к микрофону для OpenCode отключён. Включите его в настройках.</string>
     <string name="composer_dictation_locale_unsupported">Диктовка пока недоступна для вашего языка.</string>
     <string name="composer_dictation_audio_unavailable">Не удалось начать запись для диктовки.</string>
-    <string name="composer_dictation_recognizer_failed">Не удалось распознать диктовку (ошибка %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">Не удалось распознать диктовку</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Загрузка, %1$s</string>

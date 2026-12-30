@@ -86,6 +86,10 @@
     <string name="settings_sessions_list_header">Sessionsliste</string>
     <string name="settings_sessions_group_by">Gruppér efter</string>
     <string name="settings_sessions_open_sessions">Åbne sessioner</string>
+    <string name="settings_sessions_open_at_launch">Åbn ved opstart</string>
+    <string name="settings_sessions_open_at_launch_new_session">Ny session</string>
+    <string name="settings_sessions_open_at_launch_last_session">Seneste session</string>
+    <string name="settings_sessions_open_at_launch_footer">Hvad appen viser, når du åbner den eller vender tilbage efter noget tid. Vælg en session med Åbn ved opstart i dens menu.</string>
     <string name="settings_sessions_open_sessions_footer">Åbne sessioner holder de sessioner, du åbner, øverst på listen, indtil du lukker dem.</string>
     <string name="settings_sessions_servers_header">Vis sessioner fra</string>
     <string name="settings_sessions_servers_footer">Sessionslisten viser også sessioner fra dine andre servere. Når du åbner en, skifter du til dens server.</string>
@@ -319,4 +323,15 @@
     <string name="settings_pairing_point_camera">Ret kameraet mod QR-koden</string>
     <string name="settings_pairing_paste_link">Indsæt parringslink</string>
     <string name="settings_pairing_computer_hint">Åbn Indstillinger → Parring i OpenCode på din computer, eller kør %1$s i en terminal.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Forbindelsesdiagnostik</string>
+    <string name="settings_diagnosis_footer">Tjekker netværk, DNS og port på denne %1$s for at finde ud af, hvad der blokerer forbindelsen.</string>
+    <string name="settings_diagnosis_test_connection">Test forbindelse</string>
+    <string name="settings_diagnosis_testing">Tester forbindelse…</string>
+    <string name="settings_diagnosis_test_again">Kør test igen</string>
+    <string name="settings_diagnosis_scan_new_code">Scan en ny QR-kode</string>
+    <string name="settings_diagnosis_retry">Prøv at forbinde igen</string>
+    <string name="settings_diagnosis_check_passed">Bestået</string>
+    <string name="settings_diagnosis_check_warning">Advarsel</string>
+    <string name="settings_diagnosis_check_failed">Mislykkedes</string>
 </resources>

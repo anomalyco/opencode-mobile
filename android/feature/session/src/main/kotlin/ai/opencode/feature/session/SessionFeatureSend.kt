@@ -423,6 +423,10 @@ internal fun SessionFeature.sendComposer(
         next = next.copy(sharedSessionID = null)
         val (settled, cancelRevert) = next.settleRevertForNewPrompt()
         next = settled.noteOwnSend().supersedeRunWork()
+        // A queued command waits behind the run, which its picks mustn't switch.
+        val waitsBehindRun = next.isRunning && delivery == OpenCodeDelivery.Queue
+        val agent = if (waitsBehindRun) null else next.waitingAgent
+        val model = if (waitsBehindRun) null else next.sendModel
         val windowReset = if (next.browsingWindowStartID != null) scheduleWindowReset(next) else Effect.none()
         next = next.copy(browsingWindowStartID = null, isAwaitingReply = true)
         val server = next.server
@@ -445,6 +449,22 @@ internal fun SessionFeature.sendComposer(
                             created.id
                         } else {
                             return@run
+                        }
+                        if (agent != null) {
+                            try {
+                                client.switchAgent(server, sessionID, agent)
+                            } catch (error: OpenCodeClientError) {
+                                throw if (error.isLocationMissing) error else error.copy(message = localized(R.string.session_switch_agent_failed, error.message))
+                            }
+                            send(Action.AgentApplied(sessionID, agent))
+                        }
+                        if (model != null) {
+                            try {
+                                client.switchModel(server, sessionID, model)
+                            } catch (error: OpenCodeClientError) {
+                                throw if (error.isLocationMissing) error else error.copy(message = localized(R.string.session_switch_model_failed, error.message))
+                            }
+                            send(Action.ModelApplied(sessionID, model))
                         }
                         client.sendCommand(server, sessionID, command.name, command.argumentsText, command.mentions, delivery)
                         send(Action.Autocomplete(ComposerAutocompleteAction.CommandFinished(ComposerCommandResult.Success(sessionID))))

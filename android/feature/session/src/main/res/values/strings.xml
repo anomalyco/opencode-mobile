@@ -79,6 +79,7 @@
     <string name="session_unread">Unread</string>
     <string name="session_mute">Mute</string>
     <string name="session_muted">Muted</string>
+    <string name="session_open_at_launch">Open at Launch</string>
     <string name="session_compact">Compact</string>
     <string name="session_fork">Fork</string>
     <string name="session_toggle_on_description">On</string>
@@ -246,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Reconnecting to %1$s…</string>
+    <string name="session_call_reconnecting">Reconnecting…</string>
     <string name="session_server_connect_failed">Couldn’t connect to %1$s</string>
     <string name="session_server_sign_in_failed">Couldn’t sign in to %1$s</string>
     <string name="session_server_pair_again">Pair Again</string>
@@ -275,6 +277,7 @@
     <string name="session_undo_message_failed">Couldn’t undo the message: %1$s</string>
     <string name="session_revert_failed">Couldn’t revert</string>
     <string name="session_revert_failed_details">Couldn’t revert: %1$s</string>
+    <string name="session_request_reply_refused">The server refused this reply</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">Couldn’t Rename Session</string>

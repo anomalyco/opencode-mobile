@@ -79,6 +79,7 @@
     <string name="session_unread">לא נקראה</string>
     <string name="session_mute">השתק</string>
     <string name="session_muted">מושתקת</string>
+    <string name="session_open_at_launch">פתח בהפעלת האפליקציה</string>
     <string name="session_compact">צמצם</string>
     <string name="session_fork">פצל</string>
     <string name="session_toggle_on_description">פעיל</string>
@@ -255,6 +256,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">מתחבר מחדש אל %1$s…</string>
+    <string name="session_call_reconnecting">מתחבר מחדש…</string>
     <string name="session_server_connect_failed">לא ניתן להתחבר אל %1$s</string>
     <string name="session_server_sign_in_failed">ההתחברות אל %1$s נכשלה</string>
     <string name="session_server_pair_again">צימוד מחדש</string>
@@ -284,6 +286,7 @@
     <string name="session_undo_message_failed">לא ניתן לבטל את ההודעה: %1$s</string>
     <string name="session_revert_failed">לא ניתן לשחזר</string>
     <string name="session_revert_failed_details">לא ניתן לשחזר: %1$s</string>
+    <string name="session_request_reply_refused">השרת דחה את התגובה הזו</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">לא ניתן לשנות את שם ההפעלה</string>

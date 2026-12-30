@@ -26,6 +26,7 @@
     <string name="app_error_phase">Fasa: %1$s</string>
     <string name="app_error_server">Pelayan: %1$s</string>
     <string name="app_error_attempt">Cubaan: %1$d</string>
+    <string name="app_error_technical_details">Butiran teknikal</string>
     <string name="app_error_copy_report">Salin laporan ralat</string>
 
     <!-- New Server / Edit Server sheet -->

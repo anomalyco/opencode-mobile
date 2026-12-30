@@ -26,6 +26,7 @@
     <string name="app_error_phase">שלב: %1$s</string>
     <string name="app_error_server">שרת: %1$s</string>
     <string name="app_error_attempt">ניסיון: %1$d</string>
+    <string name="app_error_technical_details">פרטים טכניים</string>
     <string name="app_error_copy_report">העתק דוח שגיאה</string>
 
     <!-- New Server / Edit Server sheet -->

@@ -26,6 +26,7 @@
     <string name="app_error_phase">ደረጃ፦ %1$s</string>
     <string name="app_error_server">አገልጋይ፦ %1$s</string>
     <string name="app_error_attempt">ሙከራ፦ %1$d</string>
+    <string name="app_error_technical_details">ቴክኒካዊ ዝርዝሮች</string>
     <string name="app_error_copy_report">የስህተት ሪፖርት ኮፒ አድርግ</string>
 
     <!-- New Server / Edit Server sheet -->

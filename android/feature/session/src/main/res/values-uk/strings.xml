@@ -78,6 +78,7 @@
     <string name="session_unread">Непрочитані</string>
     <string name="session_mute">Вимкнути сповіщення</string>
     <string name="session_muted">Сповіщення вимкнено</string>
+    <string name="session_open_at_launch">Відкривати під час запуску</string>
     <string name="session_compact">Стиснути</string>
     <string name="session_fork">Відгалузити</string>
     <string name="session_toggle_on_description">Увімкнено</string>
@@ -264,6 +265,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Повторне підключення до %1$s…</string>
+    <string name="session_call_reconnecting">Повторне підключення…</string>
     <string name="session_server_connect_failed">Не вдалося підключитися до %1$s</string>
     <string name="session_server_sign_in_failed">Не вдалося ввійти на %1$s</string>
     <string name="session_server_pair_again">Сполучити знову</string>
@@ -293,6 +295,7 @@
     <string name="session_undo_message_failed">Не вдалося скасувати повідомлення: %1$s</string>
     <string name="session_revert_failed">Не вдалося скинути зміни</string>
     <string name="session_revert_failed_details">Не вдалося скинути зміни: %1$s</string>
+    <string name="session_request_reply_refused">Сервер відхилив цю відповідь</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">Не вдалося перейменувати сесію</string>

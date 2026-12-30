@@ -86,6 +86,10 @@
     <string name="settings_sessions_list_header">සැසි ලැයිස්තුව</string>
     <string name="settings_sessions_group_by">සමූහගත කරන්න</string>
     <string name="settings_sessions_open_sessions">විවෘත සැසි</string>
+    <string name="settings_sessions_open_at_launch">ආරම්භයේදී විවෘත කරන්න</string>
+    <string name="settings_sessions_open_at_launch_new_session">නව සැසිය</string>
+    <string name="settings_sessions_open_at_launch_last_session">අවසන් සැසිය</string>
+    <string name="settings_sessions_open_at_launch_footer">ඔබ යෙදුම විවෘත කරන විට හෝ ටික වේලාවකට පසු ආපසු එන විට පෙන්වන දේ. සැසියක මෙනුවේ ඇති “ආරම්භයේදී විවෘත කරන්න” මඟින් සැසියක් තෝරන්න.</string>
     <string name="settings_sessions_open_sessions_footer">විවෘත සැසි මඟින් ඔබ විවෘත කරන සැසි, ඒවා වසන තෙක් ලැයිස්තුවේ ඉහළින් තබා ගනී.</string>
     <string name="settings_sessions_servers_header">සැසි පෙන්වන සේවාදායකයන්</string>
     <string name="settings_sessions_servers_footer">සැසි ලැයිස්තුවේ ඔබේ අනෙක් සේවාදායකයන්ගේ සැසි ද පෙන්වයි. ඉන් එකක් විවෘත කළ විට එහි සේවාදායකයට මාරු වේ.</string>
@@ -319,4 +323,15 @@
     <string name="settings_pairing_point_camera">කැමරාව QR කේතය වෙත යොමු කරන්න</string>
     <string name="settings_pairing_paste_link">යුගල කිරීමේ සබැඳිය අලවන්න</string>
     <string name="settings_pairing_computer_hint">ඔබේ පරිගණකයේ OpenCode හි සැකසීම් → යුගල කිරීම විවෘත කරන්න, නැතහොත් පර්යන්තයක %1$s ධාවනය කරන්න.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">සම්බන්ධතා විනිශ්චය</string>
+    <string name="settings_diagnosis_footer">සම්බන්ධතාවයට බාධා කරන්නේ කුමක්දැයි සොයාගැනීමට මෙම %1$s හි ජාලය, DNS සහ පෝට් පරීක්ෂා කරයි.</string>
+    <string name="settings_diagnosis_test_connection">සම්බන්ධතාවය පරීක්ෂා කරන්න</string>
+    <string name="settings_diagnosis_testing">සම්බන්ධතාවය පරීක්ෂා කරමින්…</string>
+    <string name="settings_diagnosis_test_again">නැවත පරීක්ෂා කරන්න</string>
+    <string name="settings_diagnosis_scan_new_code">නව QR කේතයක් පරිලෝකනය කරන්න</string>
+    <string name="settings_diagnosis_retry">සම්බන්ධ වීමට නැවත උත්සාහ කරන්න</string>
+    <string name="settings_diagnosis_check_passed">සමත්</string>
+    <string name="settings_diagnosis_check_warning">අවවාදයයි</string>
+    <string name="settings_diagnosis_check_failed">අසාර්ථකයි</string>
 </resources>

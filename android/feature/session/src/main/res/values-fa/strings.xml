@@ -79,6 +79,7 @@
     <string name="session_unread">خوانده‌نشده</string>
     <string name="session_mute">بی‌صدا کردن</string>
     <string name="session_muted">بی‌صدا</string>
+    <string name="session_open_at_launch">باز کردن هنگام اجرا</string>
     <string name="session_compact">فشرده‌سازی</string>
     <string name="session_fork">ایجاد انشعاب</string>
     <string name="session_toggle_on_description">روشن</string>
@@ -246,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">در حال اتصال دوباره به %1$s…</string>
+    <string name="session_call_reconnecting">در حال اتصال دوباره…</string>
     <string name="session_server_connect_failed">اتصال به %1$s ممکن نشد</string>
     <string name="session_server_sign_in_failed">ورود به %1$s ممکن نشد</string>
     <string name="session_server_pair_again">جفت‌سازی دوباره</string>
@@ -275,6 +277,7 @@
     <string name="session_undo_message_failed">واگرد پیام ممکن نشد: %1$s</string>
     <string name="session_revert_failed">بازگردانی ممکن نشد</string>
     <string name="session_revert_failed_details">بازگردانی ممکن نشد: %1$s</string>
+    <string name="session_request_reply_refused">سرور این پاسخ را رد کرد</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">تغییر نام جلسه ممکن نشد</string>

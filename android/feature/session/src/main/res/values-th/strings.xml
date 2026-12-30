@@ -78,6 +78,7 @@
     <string name="session_unread">ยังไม่อ่าน</string>
     <string name="session_mute">ปิดการแจ้งเตือน</string>
     <string name="session_muted">ปิดการแจ้งเตือนแล้ว</string>
+    <string name="session_open_at_launch">เปิดเมื่อเริ่มแอป</string>
     <string name="session_compact">บีบอัด</string>
     <string name="session_fork">แตกแขนง</string>
     <string name="session_toggle_on_description">เปิด</string>
@@ -237,6 +238,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">กำลังเชื่อมต่อกับ %1$s ใหม่…</string>
+    <string name="session_call_reconnecting">กำลังเชื่อมต่อใหม่…</string>
     <string name="session_server_connect_failed">เชื่อมต่อกับ %1$s ไม่ได้</string>
     <string name="session_server_sign_in_failed">ลงชื่อเข้าใช้ %1$s ไม่ได้</string>
     <string name="session_server_pair_again">จับคู่อีกครั้ง</string>
@@ -266,6 +268,7 @@
     <string name="session_undo_message_failed">เลิกทำข้อความไม่ได้: %1$s</string>
     <string name="session_revert_failed">รีเซ็ตกลับไม่ได้</string>
     <string name="session_revert_failed_details">รีเซ็ตกลับไม่ได้: %1$s</string>
+    <string name="session_request_reply_refused">เซิร์ฟเวอร์ปฏิเสธคำตอบนี้</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">เปลี่ยนชื่อเซสชันไม่ได้</string>

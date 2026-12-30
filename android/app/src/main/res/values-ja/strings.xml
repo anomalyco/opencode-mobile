@@ -26,6 +26,7 @@
     <string name="app_error_phase">段階: %1$s</string>
     <string name="app_error_server">サーバー: %1$s</string>
     <string name="app_error_attempt">試行回数: %1$d</string>
+    <string name="app_error_technical_details">技術的な詳細</string>
     <string name="app_error_copy_report">エラーレポートをコピー</string>
 
     <!-- New Server / Edit Server sheet -->

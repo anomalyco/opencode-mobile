@@ -183,7 +183,7 @@
     <string name="composer_dictation_microphone_denied">Atgongd til mikrofonina er sløkt fyri OpenCode. Virkja hana í innstillingunum.</string>
     <string name="composer_dictation_locale_unsupported">Taluinnsláttur er ikki tøkur á tínum máli enn.</string>
     <string name="composer_dictation_audio_unavailable">Taluinnslátturin kundi ikki byrja eina ljóðsetu.</string>
-    <string name="composer_dictation_recognizer_failed">Kundi ikki skriva taluna niður (feilur %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">Kundi ikki skriva taluna niður</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Sendir upp, %1$s</string>

@@ -78,6 +78,7 @@
     <string name="session_unread">Ulæst</string>
     <string name="session_mute">Slå notifikationer fra</string>
     <string name="session_muted">Lydløs</string>
+    <string name="session_open_at_launch">Åbn ved opstart</string>
     <string name="session_compact">Kompakt</string>
     <string name="session_fork">Forgren</string>
     <string name="session_toggle_on_description">Til</string>
@@ -246,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Genopretter forbindelse til %1$s…</string>
+    <string name="session_call_reconnecting">Genopretter forbindelse…</string>
     <string name="session_server_connect_failed">Kunne ikke forbinde til %1$s</string>
     <string name="session_server_sign_in_failed">Kunne ikke logge ind på %1$s</string>
     <string name="session_server_pair_again">Par igen</string>
@@ -275,6 +277,7 @@
     <string name="session_undo_message_failed">Kunne ikke fortryde beskeden: %1$s</string>
     <string name="session_revert_failed">Kunne ikke nulstille</string>
     <string name="session_revert_failed_details">Kunne ikke nulstille: %1$s</string>
+    <string name="session_request_reply_refused">Serveren afviste dette svar</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">Kunne ikke omdøbe sessionen</string>

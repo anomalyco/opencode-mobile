@@ -78,6 +78,7 @@
     <string name="session_unread">ຍັງບໍ່ອ່ານ</string>
     <string name="session_mute">ປິດສຽງ</string>
     <string name="session_muted">ປິດສຽງໄວ້</string>
+    <string name="session_open_at_launch">ເປີດຕອນເປີດແອັບ</string>
     <string name="session_compact">ກະທັດຮັດ</string>
     <string name="session_fork">ແຍກເຊດຊັນ</string>
     <string name="session_toggle_on_description">ເປີດ</string>
@@ -237,6 +238,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">ກຳລັງເຊື່ອມຕໍ່ກັບ %1$s ໃໝ່…</string>
+    <string name="session_call_reconnecting">ກຳລັງເຊື່ອມຕໍ່ໃໝ່…</string>
     <string name="session_server_connect_failed">ເຊື່ອມຕໍ່ກັບ %1$s ບໍ່ໄດ້</string>
     <string name="session_server_sign_in_failed">ເຂົ້າລະບົບ %1$s ບໍ່ໄດ້</string>
     <string name="session_server_pair_again">ຈັບຄູ່ໃໝ່</string>
@@ -266,6 +268,7 @@
     <string name="session_undo_message_failed">ຍົກເລີກຂໍ້ຄວາມບໍ່ໄດ້: %1$s</string>
     <string name="session_revert_failed">ກັບຄືນບໍ່ໄດ້</string>
     <string name="session_revert_failed_details">ກັບຄືນບໍ່ໄດ້: %1$s</string>
+    <string name="session_request_reply_refused">ເຊີບເວີປະຕິເສດຄຳຕອບນີ້</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">ປ່ຽນຊື່ເຊດຊັນບໍ່ໄດ້</string>

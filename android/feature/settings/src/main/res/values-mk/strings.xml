@@ -86,6 +86,10 @@
     <string name="settings_sessions_list_header">Список со сесии</string>
     <string name="settings_sessions_group_by">Групирај по</string>
     <string name="settings_sessions_open_sessions">Отворени сесии</string>
+    <string name="settings_sessions_open_at_launch">Отвори при стартување</string>
+    <string name="settings_sessions_open_at_launch_new_session">Нова сесија</string>
+    <string name="settings_sessions_open_at_launch_last_session">Последна сесија</string>
+    <string name="settings_sessions_open_at_launch_footer">Што прикажува апликацијата кога ќе ја отвориш или ќе се вратиш по некое време. Избери сесија со „Отвори при стартување“ во нејзиното мени.</string>
     <string name="settings_sessions_open_sessions_footer">Опцијата „Отворени сесии“ ги држи сесиите што ќе ги отвориш на врвот од списокот додека не ги затвориш.</string>
     <string name="settings_sessions_servers_header">Прикажи сесии од</string>
     <string name="settings_sessions_servers_footer">Списокот со сесии прикажува и сесии од твоите други сервери. Отворањето на некоја од нив префрла на нејзиниот сервер.</string>
@@ -319,4 +323,15 @@
     <string name="settings_pairing_point_camera">Насочи ја камерата кон QR кодот</string>
     <string name="settings_pairing_paste_link">Залепи врска за спарување</string>
     <string name="settings_pairing_computer_hint">На компјутерот, отвори Поставки → Спарување во OpenCode или изврши %1$s во терминал.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Дијагностика на врската</string>
+    <string name="settings_diagnosis_footer">Ги проверува мрежата, DNS и портот на овој %1$s за да открие што го спречува поврзувањето.</string>
+    <string name="settings_diagnosis_test_connection">Тестирај ја врската</string>
+    <string name="settings_diagnosis_testing">Се тестира врската…</string>
+    <string name="settings_diagnosis_test_again">Тестирај повторно</string>
+    <string name="settings_diagnosis_scan_new_code">Скенирај нов QR код</string>
+    <string name="settings_diagnosis_retry">Поврзи се повторно</string>
+    <string name="settings_diagnosis_check_passed">Успешно</string>
+    <string name="settings_diagnosis_check_warning">Предупредување</string>
+    <string name="settings_diagnosis_check_failed">Не успеа</string>
 </resources>

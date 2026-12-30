@@ -78,6 +78,7 @@
     <string name="session_unread">I palexuar</string>
     <string name="session_mute">Hesht</string>
     <string name="session_muted">Pa zë</string>
+    <string name="session_open_at_launch">Hap në nisje</string>
     <string name="session_compact">Kompakt</string>
     <string name="session_fork">Degëzo</string>
     <string name="session_toggle_on_description">Aktivizuar</string>
@@ -246,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Po rilidhet me %1$s…</string>
+    <string name="session_call_reconnecting">Po rilidhet…</string>
     <string name="session_server_connect_failed">Nuk u lidh dot me %1$s</string>
     <string name="session_server_sign_in_failed">Nuk u krye dot hyrja në %1$s</string>
     <string name="session_server_pair_again">Çifto sërish</string>
@@ -275,6 +277,7 @@
     <string name="session_undo_message_failed">Mesazhi nuk u zhbë dot: %1$s</string>
     <string name="session_revert_failed">Nuk u rikthye dot</string>
     <string name="session_revert_failed_details">Nuk u rikthye dot: %1$s</string>
+    <string name="session_request_reply_refused">Serveri e refuzoi këtë përgjigje</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">Sesioni nuk u riemërtua dot</string>

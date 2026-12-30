@@ -85,6 +85,10 @@
     <string name="settings_sessions_list_header">စက်ရှင်စာရင်း</string>
     <string name="settings_sessions_group_by">အုပ်စုဖွဲ့ရန်</string>
     <string name="settings_sessions_open_sessions">ဖွင့်ထားသော စက်ရှင်များ</string>
+    <string name="settings_sessions_open_at_launch">စတင်ချိန်တွင် ဖွင့်ရန်</string>
+    <string name="settings_sessions_open_at_launch_new_session">စက်ရှင်အသစ်</string>
+    <string name="settings_sessions_open_at_launch_last_session">နောက်ဆုံးစက်ရှင်</string>
+    <string name="settings_sessions_open_at_launch_footer">အက်ပ်ကို ဖွင့်ချိန် သို့မဟုတ် အတန်ကြာပြီးမှ ပြန်ဝင်လာချိန်တွင် ပြသမည့်အရာ ဖြစ်သည်။ စက်ရှင်မီနူးရှိ “စတင်ချိန်တွင် ဖွင့်ရန်” ဖြင့် စက်ရှင်တစ်ခု ရွေးပါ။</string>
     <string name="settings_sessions_open_sessions_footer">ဖွင့်ထားသော စက်ရှင်များသည် သင်ဖွင့်သည့် စက်ရှင်များကို မပိတ်မချင်း စာရင်းအပေါ်ဆုံးတွင် ထားပေးသည်။</string>
     <string name="settings_sessions_servers_header">စက်ရှင်များ ပြမည့် ဆာဗာများ</string>
     <string name="settings_sessions_servers_footer">စက်ရှင်စာရင်းတွင် သင့်အခြားဆာဗာများမှ စက်ရှင်များကိုလည်း ပြသသည်။ တစ်ခုကို ဖွင့်လိုက်လျှင် ၎င်း၏ ဆာဗာသို့ ပြောင်းသွားမည်။</string>
@@ -314,4 +318,15 @@
     <string name="settings_pairing_point_camera">ကင်မရာကို QR ကုဒ်ဆီ ချိန်ပါ</string>
     <string name="settings_pairing_paste_link">တွဲချိတ်လင့်ခ်ကို ကူးထည့်ပါ</string>
     <string name="settings_pairing_computer_hint">ကွန်ပျူတာတွင် OpenCode ၏ ဆက်တင်များ → တွဲချိတ်ခြင်းကို ဖွင့်ပါ၊ သို့မဟုတ် terminal တွင် %1$s ကို လုပ်ဆောင်ပါ။</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">ချိတ်ဆက်မှု စစ်ဆေးခြင်း</string>
+    <string name="settings_diagnosis_footer">ချိတ်ဆက်မှုကို ဘာက တားဆီးနေမှန်း ရှာဖွေရန် ဤ %1$s ၏ ကွန်ရက်၊ DNS နှင့် ပို့တ်တို့ကို စစ်ဆေးသည်။</string>
+    <string name="settings_diagnosis_test_connection">ချိတ်ဆက်မှု စမ်းသပ်ပါ</string>
+    <string name="settings_diagnosis_testing">ချိတ်ဆက်မှု စမ်းသပ်နေသည်…</string>
+    <string name="settings_diagnosis_test_again">ပြန်စမ်းသပ်ပါ</string>
+    <string name="settings_diagnosis_scan_new_code">QR ကုဒ်အသစ် စကင်ဖတ်ပါ</string>
+    <string name="settings_diagnosis_retry">ချိတ်ဆက်မှု ပြန်ကြိုးစားပါ</string>
+    <string name="settings_diagnosis_check_passed">အောင်မြင်သည်</string>
+    <string name="settings_diagnosis_check_warning">သတိပေးချက်</string>
+    <string name="settings_diagnosis_check_failed">မအောင်မြင်ပါ</string>
 </resources>

@@ -87,6 +87,10 @@
     <string name="settings_sessions_list_header">Llista de sessions</string>
     <string name="settings_sessions_group_by">Agrupa per</string>
     <string name="settings_sessions_open_sessions">Sessions obertes</string>
+    <string name="settings_sessions_open_at_launch">Obre a l\'inici</string>
+    <string name="settings_sessions_open_at_launch_new_session">Nova sessió</string>
+    <string name="settings_sessions_open_at_launch_last_session">Última sessió</string>
+    <string name="settings_sessions_open_at_launch_footer">El que mostra l\'aplicació quan l\'obres o hi tornes després d\'una estona. Tria una sessió amb Obre a l\'inici al seu menú.</string>
     <string name="settings_sessions_open_sessions_footer">«Sessions obertes» manté les sessions que obres a dalt de la llista fins que les tanquis.</string>
     <string name="settings_sessions_servers_header">Mostra les sessions de</string>
     <string name="settings_sessions_servers_footer">La llista de sessions també mostra sessions dels teus altres servidors. Si n\'obres una, es canvia al seu servidor.</string>
@@ -324,4 +328,15 @@
     <string name="settings_pairing_point_camera">Apunta la càmera al codi QR</string>
     <string name="settings_pairing_paste_link">Enganxa l\'enllaç d\'aparellament</string>
     <string name="settings_pairing_computer_hint">A l\'ordinador, obre Configuració → Aparellament d\'OpenCode, o executa %1$s en un terminal.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Diagnòstic de connexió</string>
+    <string name="settings_diagnosis_footer">Comprova la xarxa, el DNS i el port d\'aquest %1$s per veure què impedeix la connexió.</string>
+    <string name="settings_diagnosis_test_connection">Prova la connexió</string>
+    <string name="settings_diagnosis_testing">S\'està provant la connexió…</string>
+    <string name="settings_diagnosis_test_again">Torna a fer la prova</string>
+    <string name="settings_diagnosis_scan_new_code">Escaneja un codi QR nou</string>
+    <string name="settings_diagnosis_retry">Torna a provar de connectar</string>
+    <string name="settings_diagnosis_check_passed">Correcte</string>
+    <string name="settings_diagnosis_check_warning">Avís</string>
+    <string name="settings_diagnosis_check_failed">Ha fallat</string>
 </resources>

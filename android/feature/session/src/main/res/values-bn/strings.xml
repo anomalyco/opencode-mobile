@@ -78,6 +78,7 @@
     <string name="session_unread">অপঠিত</string>
     <string name="session_mute">মিউট করুন</string>
     <string name="session_muted">মিউট করা</string>
+    <string name="session_open_at_launch">শুরুতে খুলুন</string>
     <string name="session_compact">সংক্ষিপ্ত</string>
     <string name="session_fork">ফর্ক</string>
     <string name="session_toggle_on_description">চালু</string>
@@ -246,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s-এর সাথে আবার সংযোগ করা হচ্ছে…</string>
+    <string name="session_call_reconnecting">আবার সংযোগ করা হচ্ছে…</string>
     <string name="session_server_connect_failed">%1$s-এর সাথে সংযোগ করা যায়নি</string>
     <string name="session_server_sign_in_failed">%1$s-এ সাইন-ইন করা যায়নি</string>
     <string name="session_server_pair_again">আবার পেয়ার করুন</string>
@@ -275,6 +277,7 @@
     <string name="session_undo_message_failed">বার্তাটি পূর্বাবস্থায় ফেরানো যায়নি: %1$s</string>
     <string name="session_revert_failed">পূর্বাবস্থায় ফেরানো যায়নি</string>
     <string name="session_revert_failed_details">পূর্বাবস্থায় ফেরানো যায়নি: %1$s</string>
+    <string name="session_request_reply_refused">সার্ভার এই জবাবটি প্রত্যাখ্যান করেছে</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">সেশনের নাম পরিবর্তন করা যায়নি</string>

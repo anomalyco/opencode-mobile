@@ -78,6 +78,7 @@
     <string name="session_unread">Okalmadyk</string>
     <string name="session_mute">Duýduryşlary öçür</string>
     <string name="session_muted">Bildirişleri öçürilen</string>
+    <string name="session_open_at_launch">Açylyşda aç</string>
     <string name="session_compact">Ykjam</string>
     <string name="session_fork">Şahalandyr</string>
     <string name="session_toggle_on_description">Işledilen</string>
@@ -246,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s bilen täzeden birikdirilýär…</string>
+    <string name="session_call_reconnecting">Täzeden birikdirilýär…</string>
     <string name="session_server_connect_failed">%1$s bilen birigip bolmady</string>
     <string name="session_server_sign_in_failed">%1$s serwerine girip bolmady</string>
     <string name="session_server_pair_again">Täzeden jübütleşdir</string>
@@ -275,6 +277,7 @@
     <string name="session_undo_message_failed">Habary yza gaýtaryp bolmady: %1$s</string>
     <string name="session_revert_failed">Yzyna gaýtaryp bolmady</string>
     <string name="session_revert_failed_details">Yzyna gaýtaryp bolmady: %1$s</string>
+    <string name="session_request_reply_refused">Serwer bu jogaby ret etdi</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">Sessiýanyň adyny üýtgedip bolmady</string>

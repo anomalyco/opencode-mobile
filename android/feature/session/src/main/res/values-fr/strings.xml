@@ -78,6 +78,7 @@
     <string name="session_unread">Non lue</string>
     <string name="session_mute">Mettre en sourdine</string>
     <string name="session_muted">En sourdine</string>
+    <string name="session_open_at_launch">Ouvrir au lancement</string>
     <string name="session_compact">Compacter</string>
     <string name="session_fork">Bifurquer</string>
     <string name="session_toggle_on_description">Activé</string>
@@ -255,6 +256,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Reconnexion à %1$s…</string>
+    <string name="session_call_reconnecting">Reconnexion en cours…</string>
     <string name="session_server_connect_failed">Impossible de se connecter à %1$s</string>
     <string name="session_server_sign_in_failed">Impossible de s’authentifier auprès de %1$s</string>
     <string name="session_server_pair_again">Refaire le couplage</string>
@@ -284,6 +286,7 @@
     <string name="session_undo_message_failed">Impossible d’annuler le message : %1$s</string>
     <string name="session_revert_failed">Impossible de réinitialiser</string>
     <string name="session_revert_failed_details">Impossible de réinitialiser : %1$s</string>
+    <string name="session_request_reply_refused">Le serveur a refusé cette réponse</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">Impossible de renommer la session</string>

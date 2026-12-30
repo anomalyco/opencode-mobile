@@ -79,6 +79,7 @@
     <string name="session_unread">ނުކިޔާ</string>
     <string name="session_mute">މިއުޓް ކުރާ</string>
     <string name="session_muted">މިއުޓްކޮށްފައި</string>
+    <string name="session_open_at_launch">ފެށޭއިރު ހުޅުވުން</string>
     <string name="session_compact">ކުރުކުރާ</string>
     <string name="session_fork">ފޯކް ކުރާ</string>
     <string name="session_toggle_on_description">އޮން</string>
@@ -246,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s އާ އަލުން ގުޅުވަމުން…</string>
+    <string name="session_call_reconnecting">އަލުން ގުޅުވަމުން…</string>
     <string name="session_server_connect_failed">%1$s އާ ނުގުޅުވުނު</string>
     <string name="session_server_sign_in_failed">%1$s އަށް ސައިން އިން ނުވެވުނު</string>
     <string name="session_server_pair_again">އަލުން ޕެއަރ ކުރާ</string>
@@ -275,6 +277,7 @@
     <string name="session_undo_message_failed">މެސެޖް އަންޑޯ ނުކުރެވުނު: %1$s</string>
     <string name="session_revert_failed">އަނބުރާ ބަދަލު ނުކުރެވުނު</string>
     <string name="session_revert_failed_details">އަނބުރާ ބަދަލު ނުކުރެވުނު: %1$s</string>
+    <string name="session_request_reply_refused">ސަރވަރުން މި ޖަވާބު ގަބޫލެއް ނުކުރި</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">ސެޝަންގެ ނަން ބަދަލު ނުކުރެވުނު</string>

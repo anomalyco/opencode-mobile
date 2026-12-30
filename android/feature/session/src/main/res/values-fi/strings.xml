@@ -78,6 +78,7 @@
     <string name="session_unread">Lukematon</string>
     <string name="session_mute">Mykistä</string>
     <string name="session_muted">Mykistetty</string>
+    <string name="session_open_at_launch">Avaa käynnistettäessä</string>
     <string name="session_compact">Tiivistä</string>
     <string name="session_fork">Haarauta</string>
     <string name="session_toggle_on_description">Käytössä</string>
@@ -246,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Yhdistetään uudelleen palvelimeen %1$s…</string>
+    <string name="session_call_reconnecting">Yhdistetään uudelleen…</string>
     <string name="session_server_connect_failed">Yhteys palvelimeen %1$s epäonnistui</string>
     <string name="session_server_sign_in_failed">Kirjautuminen palvelimeen %1$s epäonnistui</string>
     <string name="session_server_pair_again">Muodosta laitepari uudelleen</string>
@@ -275,6 +277,7 @@
     <string name="session_undo_message_failed">Viestin kumoaminen epäonnistui: %1$s</string>
     <string name="session_revert_failed">Palautus epäonnistui</string>
     <string name="session_revert_failed_details">Palautus epäonnistui: %1$s</string>
+    <string name="session_request_reply_refused">Palvelin hylkäsi tämän vastauksen</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">Istunnon nimeäminen epäonnistui</string>

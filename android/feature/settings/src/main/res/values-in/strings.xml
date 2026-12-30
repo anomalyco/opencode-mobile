@@ -85,6 +85,10 @@
     <string name="settings_sessions_list_header">Daftar sesi</string>
     <string name="settings_sessions_group_by">Kelompokkan menurut</string>
     <string name="settings_sessions_open_sessions">Sesi terbuka</string>
+    <string name="settings_sessions_open_at_launch">Buka saat dimulai</string>
+    <string name="settings_sessions_open_at_launch_new_session">Sesi baru</string>
+    <string name="settings_sessions_open_at_launch_last_session">Sesi terakhir</string>
+    <string name="settings_sessions_open_at_launch_footer">Yang ditampilkan aplikasi saat Anda membukanya, atau kembali setelah beberapa lama. Pilih sesi melalui Buka saat dimulai di menunya.</string>
     <string name="settings_sessions_open_sessions_footer">Sesi terbuka menjaga sesi yang Anda buka tetap di bagian atas daftar sampai Anda menutupnya.</string>
     <string name="settings_sessions_servers_header">Tampilkan sesi dari</string>
     <string name="settings_sessions_servers_footer">Daftar sesi juga menampilkan sesi dari server Anda yang lain. Membuka salah satunya akan beralih ke servernya.</string>
@@ -314,4 +318,15 @@
     <string name="settings_pairing_point_camera">Arahkan kamera ke kode QR</string>
     <string name="settings_pairing_paste_link">Tempel tautan pemasangan</string>
     <string name="settings_pairing_computer_hint">Di komputer Anda, buka Pengaturan → Pemasangan di OpenCode, atau jalankan %1$s di terminal.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Diagnostik koneksi</string>
+    <string name="settings_diagnosis_footer">Memeriksa jaringan, DNS, dan port %1$s ini untuk menemukan penyebab koneksi terhambat.</string>
+    <string name="settings_diagnosis_test_connection">Uji koneksi</string>
+    <string name="settings_diagnosis_testing">Menguji koneksi…</string>
+    <string name="settings_diagnosis_test_again">Uji lagi</string>
+    <string name="settings_diagnosis_scan_new_code">Pindai kode QR baru</string>
+    <string name="settings_diagnosis_retry">Coba hubungkan lagi</string>
+    <string name="settings_diagnosis_check_passed">Berhasil</string>
+    <string name="settings_diagnosis_check_warning">Peringatan</string>
+    <string name="settings_diagnosis_check_failed">Gagal</string>
 </resources>

@@ -78,6 +78,7 @@
     <string name="session_unread">न पढ़े गए</string>
     <string name="session_mute">म्यूट करें</string>
     <string name="session_muted">म्यूट</string>
+    <string name="session_open_at_launch">शुरुआत में खोलें</string>
     <string name="session_compact">संक्षिप्त</string>
     <string name="session_fork">फ़ोर्क करें</string>
     <string name="session_toggle_on_description">चालू</string>
@@ -246,6 +247,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s से फिर से कनेक्ट हो रहा है…</string>
+    <string name="session_call_reconnecting">फिर से कनेक्ट हो रहा है…</string>
     <string name="session_server_connect_failed">%1$s से कनेक्ट नहीं हो सका</string>
     <string name="session_server_sign_in_failed">%1$s में साइन इन नहीं हो सका</string>
     <string name="session_server_pair_again">फिर से पेयर करें</string>
@@ -275,6 +277,7 @@
     <string name="session_undo_message_failed">संदेश पूर्ववत नहीं किया जा सका: %1$s</string>
     <string name="session_revert_failed">पूर्ववत नहीं किया जा सका</string>
     <string name="session_revert_failed_details">पूर्ववत नहीं किया जा सका: %1$s</string>
+    <string name="session_request_reply_refused">सर्वर ने यह जवाब अस्वीकार कर दिया</string>
 
     <!-- Session sheet errors -->
     <string name="session_sheet_rename_failed_title">सेशन का नाम नहीं बदला जा सका</string>

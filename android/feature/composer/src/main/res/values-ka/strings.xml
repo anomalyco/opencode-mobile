@@ -183,7 +183,7 @@
     <string name="composer_dictation_microphone_denied">OpenCode-ს მიკროფონზე წვდომა გამორთული აქვს. ჩართეთ პარამეტრებში.</string>
     <string name="composer_dictation_locale_unsupported">თქვენს ენაზე კარნახი ჯერ მიუწვდომელია.</string>
     <string name="composer_dictation_audio_unavailable">კარნახისთვის აუდიოსესია ვერ დაიწყო.</string>
-    <string name="composer_dictation_recognizer_failed">ნაკარნახევი ტექსტი ვერ ამოიცნო (შეცდომა %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">ნაკარნახევი ტექსტი ვერ ამოიცნო</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">იტვირთება, %1$s</string>

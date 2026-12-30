@@ -183,7 +183,7 @@
     <string name="composer_dictation_microphone_denied">Az OpenCode mikrofonhozzáférése ki van kapcsolva. Engedélyezze a beállításokban.</string>
     <string name="composer_dictation_locale_unsupported">A diktálás még nem érhető el az Ön nyelvén.</string>
     <string name="composer_dictation_audio_unavailable">Nem sikerült elindítani a hangrögzítést a diktáláshoz.</string>
-    <string name="composer_dictation_recognizer_failed">Nem sikerült átírni a diktálást (hibakód: %1$d)</string>
+    <string name="composer_dictation_recognizer_failed">Nem sikerült átírni a diktálást</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Feltöltés, %1$s</string>

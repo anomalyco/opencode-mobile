@@ -86,6 +86,10 @@
     <string name="settings_sessions_list_header">Sessiýa sanawy</string>
     <string name="settings_sessions_group_by">Toparlamak</string>
     <string name="settings_sessions_open_sessions">Açyk sessiýalar</string>
+    <string name="settings_sessions_open_at_launch">Açylyşda aç</string>
+    <string name="settings_sessions_open_at_launch_new_session">Täze sessiýa</string>
+    <string name="settings_sessions_open_at_launch_last_session">Soňky sessiýa</string>
+    <string name="settings_sessions_open_at_launch_footer">Programmany açanyňyzda ýa-da biraz wagtdan soň dolananyňyzda näme görkezilýändigi. Sessiýany menýusyndaky «Açylyşda aç» arkaly saýlaň.</string>
     <string name="settings_sessions_open_sessions_footer">«Açyk sessiýalar» açan sessiýalaryňyzy olary ýapýançaňyz sanawyň ýokarsynda saklaýar.</string>
     <string name="settings_sessions_servers_header">Sessiýalary görkeziljek serwerler</string>
     <string name="settings_sessions_servers_footer">Sessiýa sanawy beýleki serwerleriňizdäki sessiýalary hem görkezýär. Birini açsaňyz, onuň serwerine geçilýär.</string>
@@ -319,4 +323,15 @@
     <string name="settings_pairing_point_camera">Kamerany QR koduna gönükdiriň</string>
     <string name="settings_pairing_paste_link">Jübütleşdiriş baglanyşygyny goý</string>
     <string name="settings_pairing_computer_hint">Kompýuteriňizde OpenCode programmasynyň Sazlamalar → Jübütleşdiriş bölümini açyň ýa-da terminalda %1$s işlediň.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Baglanyşyk diagnostikasy</string>
+    <string name="settings_diagnosis_footer">Bu %1$s üçin tory, DNS-i we porty barlap, baglanyşyga nämäniň päsgel berýändigini tapýar.</string>
+    <string name="settings_diagnosis_test_connection">Baglanyşygy barlaň</string>
+    <string name="settings_diagnosis_testing">Baglanyşyk barlanýar…</string>
+    <string name="settings_diagnosis_test_again">Täzeden barlaň</string>
+    <string name="settings_diagnosis_scan_new_code">Täze QR kody skanirläň</string>
+    <string name="settings_diagnosis_retry">Täzeden birikmäge synanyşyň</string>
+    <string name="settings_diagnosis_check_passed">Geçdi</string>
+    <string name="settings_diagnosis_check_warning">Duýduryş</string>
+    <string name="settings_diagnosis_check_failed">Şowsuz</string>
 </resources>

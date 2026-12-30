@@ -86,6 +86,10 @@
     <string name="settings_sessions_list_header">Lista e sesioneve</string>
     <string name="settings_sessions_group_by">Grupo sipas</string>
     <string name="settings_sessions_open_sessions">Sesionet e hapura</string>
+    <string name="settings_sessions_open_at_launch">Hap në nisje</string>
+    <string name="settings_sessions_open_at_launch_new_session">Sesion i ri</string>
+    <string name="settings_sessions_open_at_launch_last_session">Sesioni i fundit</string>
+    <string name="settings_sessions_open_at_launch_footer">Çfarë tregon aplikacioni kur e hap ose kthehesh pas një kohe. Zgjidh një sesion me \"Hap në nisje\" në menynë e tij.</string>
     <string name="settings_sessions_open_sessions_footer">“Sesionet e hapura” i mban në krye të listës sesionet që hap, derisa t\'i mbyllësh.</string>
     <string name="settings_sessions_servers_header">Trego sesionet nga</string>
     <string name="settings_sessions_servers_footer">Lista e sesioneve tregon edhe sesione nga serverët e tu të tjerë. Kur hap një sesion, kalon te serveri i tij.</string>
@@ -319,4 +323,15 @@
     <string name="settings_pairing_point_camera">Drejto kamerën nga kodi QR</string>
     <string name="settings_pairing_paste_link">Ngjit lidhjen e çiftimit</string>
     <string name="settings_pairing_computer_hint">Në kompjuterin tënd, hap Cilësimet → Çiftimi në OpenCode, ose ekzekuto %1$s në një terminal.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Diagnostika e lidhjes</string>
+    <string name="settings_diagnosis_footer">Kontrollon rrjetin, DNS-në dhe portën për këtë %1$s për të gjetur çfarë po e pengon lidhjen.</string>
+    <string name="settings_diagnosis_test_connection">Testo lidhjen</string>
+    <string name="settings_diagnosis_testing">Po testohet lidhja…</string>
+    <string name="settings_diagnosis_test_again">Testo sërish</string>
+    <string name="settings_diagnosis_scan_new_code">Skano një kod të ri QR</string>
+    <string name="settings_diagnosis_retry">Provo sërish lidhjen</string>
+    <string name="settings_diagnosis_check_passed">Kaloi</string>
+    <string name="settings_diagnosis_check_warning">Paralajmërim</string>
+    <string name="settings_diagnosis_check_failed">Dështoi</string>
 </resources>

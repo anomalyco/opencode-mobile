@@ -88,6 +88,10 @@
     <string name="settings_sessions_list_header">Lista sesji</string>
     <string name="settings_sessions_group_by">Grupuj według</string>
     <string name="settings_sessions_open_sessions">Otwarte sesje</string>
+    <string name="settings_sessions_open_at_launch">Otwieraj przy starcie</string>
+    <string name="settings_sessions_open_at_launch_new_session">Nowa sesja</string>
+    <string name="settings_sessions_open_at_launch_last_session">Ostatnia sesja</string>
+    <string name="settings_sessions_open_at_launch_footer">Co aplikacja pokazuje, gdy ją otwierasz lub wracasz po przerwie. Wybierz sesję opcją „Otwieraj przy starcie” w jej menu.</string>
     <string name="settings_sessions_open_sessions_footer">Opcja „Otwarte sesje” utrzymuje otwierane sesje na górze listy, dopóki ich nie zamkniesz.</string>
     <string name="settings_sessions_servers_header">Pokaż sesje z</string>
     <string name="settings_sessions_servers_footer">Lista sesji pokazuje też sesje z innych twoich serwerów. Otwarcie jednej z nich przełącza na jej serwer.</string>
@@ -329,4 +333,15 @@
     <string name="settings_pairing_point_camera">Skieruj aparat na kod QR</string>
     <string name="settings_pairing_paste_link">Wklej link parowania</string>
     <string name="settings_pairing_computer_hint">Na komputerze otwórz Ustawienia → Parowanie w OpenCode lub uruchom %1$s w terminalu.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Diagnostyka połączenia</string>
+    <string name="settings_diagnosis_footer">Sprawdza sieć, DNS i port, z których korzysta %1$s, aby ustalić, co blokuje połączenie.</string>
+    <string name="settings_diagnosis_test_connection">Testuj połączenie</string>
+    <string name="settings_diagnosis_testing">Testowanie połączenia…</string>
+    <string name="settings_diagnosis_test_again">Powtórz test</string>
+    <string name="settings_diagnosis_scan_new_code">Zeskanuj nowy kod QR</string>
+    <string name="settings_diagnosis_retry">Ponów połączenie</string>
+    <string name="settings_diagnosis_check_passed">Powodzenie</string>
+    <string name="settings_diagnosis_check_warning">Ostrzeżenie</string>
+    <string name="settings_diagnosis_check_failed">Błąd</string>
 </resources>
