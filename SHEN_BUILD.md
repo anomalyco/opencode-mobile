@@ -35,9 +35,8 @@ Releases are built **only** by GitHub Actions
 signing credentials live in Actions secrets and are never committed.
 
 - **Push to `shen/android11`** — builds and verifies a signed universal APK
-  as a workflow artifact. No release is published. Documentation-only pushes
-  (`**.md`, `docs/**`) are skipped by `paths-ignore`, and any commit can skip
-  CI entirely with `[skip ci]` in its message.
+  as a workflow artifact. No release is published. Documentation-only commits
+  should carry `[skip ci]` in their message so they do not spend a full build.
 - **Tag `shen-v<major>.<minor>.<patch>.<rev>`** (e.g. `shen-v0.9.18.1`) —
   builds, verifies and publishes a GitHub Release with the universal APK and
   `SHA256SUMS.txt`. The version name becomes `<major>.<minor>.<patch>-shen.<rev>`
