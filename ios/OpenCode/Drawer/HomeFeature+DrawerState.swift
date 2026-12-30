@@ -770,7 +770,7 @@ extension HomeFeature.State {
     at date: @autoclosure () -> Date
   ) -> String? {
     guard let detail, detail.isAwaitingReply,
-          action == .browser(.askSent)
+          action.isBrowserAskSent
             ? detail.browser.askDraft.isEmpty
             : action.sendsComposer && !detail.hasPromptContent && !detail.isAnsweringRequest && !detail.sentSideQuestion,
           let rootID = sessionDetail?.familyRootID ?? sessionDetail?.session?.id ?? detail.familyRootID ?? detail.session?.id
@@ -810,5 +810,11 @@ extension SessionFeature.Action {
     case .sendTapped, .queueTapped, .deferredSendReady, .sharedSendRequested: true
     default: false
     }
+  }
+
+  /// Matched by pattern: comparing whole actions with `==` can overflow the
+  /// 1 MB device stack this deep in the reducer chain.
+  var isBrowserAskSent: Bool {
+    if case .browser(.askSent) = self { true } else { false }
   }
 }
