@@ -333,7 +333,7 @@ object VoiceSessionDelegator {
             rest = probe.substring(1)
         } else if (rest.isNotEmpty() && (rest[0] == '-' || rest[0] == '*' || rest[0] == '•') && rest.getOrNull(1) == ' ') {
             rest = rest.substring(2)
-            if (rest.startsWith("[ ] ") || rest.startsWith("[x] ") || rest.startsWith("[X] ")) rest = rest.substring(4)
+            if (rest.startsWith("[ ] ") || rest.startsWith("[~] ") || rest.startsWith("[x] ") || rest.startsWith("[X] ")) rest = rest.substring(4)
         }
         return rest
     }

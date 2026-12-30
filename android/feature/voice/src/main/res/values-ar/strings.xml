@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">انتهت المكالمة</string>
     <string name="voice_notification_end">إنهاء</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">جارٍ الاتصال عبر %1$s…</string>
     <string name="voice_status_weak_connection">اتصال ضعيف</string>
     <string name="voice_status_paused">متوقفة مؤقتًا</string>
     <string name="voice_status_needs_input">يحتاج إلى إدخالك</string>

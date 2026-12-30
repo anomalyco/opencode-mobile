@@ -2,6 +2,7 @@ package ai.opencode.feature.transcript.rows
 
 import ai.opencode.core.strings.localized
 import ai.opencode.core.ui.OpenCodeIcon
+import ai.opencode.core.ui.ProviderIcon
 import ai.opencode.feature.transcript.R
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
@@ -85,15 +86,17 @@ fun ModelSwitchRule(label: ModelSwitchLabel, providerID: String, modifier: Modif
     RuleRow(quaternaryLine(), modifier.clearAndSetSemantics { contentDescription = label.accessibilityLabel }, minLine = 16.dp) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             // The provider's mark, or filled sparkles for one without a mark of its own.
-            val mark = LocalTranscriptRowSlots.current.providerMark
-            val assets = LocalContext.current.assets
-            if (mark != null && ProviderMarks.has(providerID, assets)) {
-                // A template image takes the row's secondary ink.
-                CompositionLocalProvider(LocalContentColor provides colors.secondaryText) {
-                    mark(providerID, Modifier.size(iconSize))
+            if (ProviderIcon.showsInlineMark(providerID)) {
+                val mark = LocalTranscriptRowSlots.current.providerMark
+                val assets = LocalContext.current.assets
+                if (mark != null && ProviderMarks.has(providerID, assets)) {
+                    // A template image takes the row's secondary ink.
+                    CompositionLocalProvider(LocalContentColor provides colors.secondaryText) {
+                        mark(providerID, Modifier.size(iconSize))
+                    }
+                } else {
+                    OpenCodeIcon("sparkles", contentDescription = null, size = iconSize, tint = colors.secondaryText)
                 }
-            } else {
-                OpenCodeIcon("sparkles", contentDescription = null, size = iconSize, tint = colors.secondaryText)
             }
             if (isAccessibilityTextSize()) {
                 Text(listOfNotNull(label.title, label.variant).joinToString(" · "), style = style, textAlign = TextAlign.Center)

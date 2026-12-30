@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">ጥሪው ተጠናቋል</string>
     <string name="voice_notification_end">ጨርስ</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">በ%1$s በመገናኘት ላይ…</string>
     <string name="voice_status_weak_connection">ደካማ ግንኙነት</string>
     <string name="voice_status_paused">ለአፍታ ቆሟል</string>
     <string name="voice_status_needs_input">የእርስዎ ግቤት ያስፈልጋል</string>

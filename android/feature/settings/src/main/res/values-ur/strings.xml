@@ -323,4 +323,15 @@
     <string name="settings_pairing_point_camera">اپنا کیمرہ QR کوڈ کی طرف کریں</string>
     <string name="settings_pairing_paste_link">جوڑنے کا لنک چسپاں کریں</string>
     <string name="settings_pairing_computer_hint">اپنے کمپیوٹر پر OpenCode کی ترتیبات ← جوڑنا کھولیں، یا ٹرمینل میں %1$s چلائیں۔</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">کنکشن کی تشخیص</string>
+    <string name="settings_diagnosis_footer">اس %1$s کے نیٹ ورک، DNS، اور پورٹ کو چیک کرتا ہے تاکہ معلوم ہو سکے کہ کنکشن میں کیا رکاوٹ ہے۔</string>
+    <string name="settings_diagnosis_test_connection">کنکشن ٹیسٹ کریں</string>
+    <string name="settings_diagnosis_testing">کنکشن ٹیسٹ کیا جا رہا ہے…</string>
+    <string name="settings_diagnosis_test_again">ٹیسٹ دوبارہ چلائیں</string>
+    <string name="settings_diagnosis_scan_new_code">نیا QR کوڈ اسکین کریں</string>
+    <string name="settings_diagnosis_retry">کنکشن کی دوبارہ کوشش کریں</string>
+    <string name="settings_diagnosis_check_passed">کامیاب</string>
+    <string name="settings_diagnosis_check_warning">انتباہ</string>
+    <string name="settings_diagnosis_check_failed">ناکام</string>
 </resources>
