@@ -42,22 +42,17 @@ nonisolated extension OpenCodeMarkdownBlock {
     _ blocks: [OpenCodeMarkdownBlock],
     committedCount: Int = 0
   ) -> (blocks: [OpenCodeMarkdownBlock], droppedCommitted: Int) {
-    var hasFiles = false
+    guard blocks.contains(where: { block in
+      if case .files = block.kind { true } else { false }
+    }) else { return (blocks, 0) }
     var embedded = Set<String>()
     for block in blocks {
-      switch block.kind {
-      case .files:
-        hasFiles = true
-      case let .image(_, source):
-        if let file = imageFile(source), file.kind == .image {
-          embedded.insert(file.path)
-          if let clean = AgentFileReference.normalized(file.path) { embedded.insert(clean) }
-        }
-      default:
-        break
+      if case let .image(_, source) = block.kind, let file = imageFile(source), file.kind == .image {
+        embedded.insert(file.path)
+        if let clean = AgentFileReference.normalized(file.path) { embedded.insert(clean) }
       }
     }
-    guard hasFiles, !embedded.isEmpty else { return (blocks, 0) }
+    guard !embedded.isEmpty else { return (blocks, 0) }
     var changed = false
     var droppedCommitted = 0
     var result: [OpenCodeMarkdownBlock] = []

@@ -421,10 +421,12 @@ extension HomeFeature {
   private func reduceActiveAncestryResolved(_ parents: [String: String], into state: inout State) -> Effect<Action> {
     let previousDirectories = Self.attentionDirectories(state)
     var added = false
-    for (childID, parentID) in parents where state.activeSessionParents[childID] != parentID {
-      state.activeSessionParents[childID] = parentID
+    var merged = state.activeSessionParents
+    for (childID, parentID) in parents where merged[childID] != parentID {
+      merged[childID] = parentID
       added = true
     }
+    if added { state.activeSessionParents = merged }
     let releasedAncestryHold = state.jobsRefreshGate.markAncestryDelivered()
     guard added else {
       return releasedAncestryHold ? flushDeferredDoneNotices(&state) : .none

@@ -475,16 +475,29 @@ nonisolated enum SessionActivity {
   }
 
   static func ancestors(of active: Set<String>, parents: [String: String]) -> Set<String> {
+    guard !active.isEmpty, !parents.isEmpty else { return active }
     var busy = active
     for id in active {
       var current = id
-      var visited: Set<String> = [id]
-      while let parent = parents[current], visited.insert(parent).inserted {
-        busy.insert(parent)
-        current = parent
-      }
+      // A parent already in `busy` has its own chain walked, now or later.
+      while let parent = parents[current], busy.insert(parent).inserted { current = parent }
     }
     return busy
+  }
+
+  /// Whether `ancestor` is above `id` on its chain, without building a set.
+  /// `id` itself doesn't count. No chain is longer than `parents`, so the
+  /// walk ends on a cycle.
+  static func hasAncestor(_ ancestor: String, above id: String, parents: [String: String]) -> Bool {
+    guard ancestor != id else { return false }
+    var current = id
+    var remaining = parents.count
+    while remaining > 0, let parent = parents[current] {
+      if parent == ancestor { return true }
+      current = parent
+      remaining -= 1
+    }
+    return false
   }
 
   /// The parent links on the chains above `active`: all a cache needs.

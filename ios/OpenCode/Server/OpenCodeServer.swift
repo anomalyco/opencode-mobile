@@ -5,13 +5,19 @@ import Foundation
 /// shares through `ShareCredentials`).
 nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
   /// The address currently in use; every request goes here.
-  var url: String
-  var username: String
+  var url: String {
+    didSet { refreshPersistenceID() }
+  }
+  var username: String {
+    didSet { refreshPersistenceID() }
+  }
   var password: String
   /// Other addresses the same server answers on — a pairing code reports its
   /// loopback, LAN and tailnet URLs at once, and which one works depends on
   /// where the phone is. Probed in parallel when connecting.
-  var alternateURLs: [String] = []
+  var alternateURLs: [String] = [] {
+    didSet { refreshPersistenceID() }
+  }
   /// The name the user gave this server on this iPhone; nil shows `defaultName`.
   var name: String?
   /// Cleaned display label reported by `GET /api/info`'s `hostname` during pairing.
@@ -56,6 +62,12 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
     self.name = name
     self.reportedHostname = reportedHostname
     self.headers = headers
+    persistenceID = Self.makePersistenceID(username: username, url: url, alternateURLs: alternateURLs)
+  }
+
+  /// `persistenceID` is derived, so it is never saved.
+  private enum CodingKeys: String, CodingKey {
+    case url, username, password, alternateURLs, name, reportedHostname, headers
   }
 
   /// `alternateURLs`, `name`, `reportedHostname` and `headers` post-date the
@@ -69,6 +81,7 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
     name = try container.decodeIfPresent(String.self, forKey: .name)
     reportedHostname = try container.decodeIfPresent(String.self, forKey: .reportedHostname)
     headers = try container.decodeIfPresent([Header].self, forKey: .headers) ?? []
+    persistenceID = Self.makePersistenceID(username: username, url: url, alternateURLs: alternateURLs)
   }
 
   /// The address currently in use. Saved entries are deduplicated by
@@ -76,7 +89,17 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
   var id: String { url }
 
   /// Stable across whichever LAN/tailnet address won the latest connection.
-  var persistenceID: String { ([username] + candidateURLs.sorted()).joined(separator: "|") }
+  /// Stored, and kept current whenever `username`, `url` or `alternateURLs` changes.
+  private(set) var persistenceID: String
+
+  private mutating func refreshPersistenceID() {
+    persistenceID = Self.makePersistenceID(username: username, url: url, alternateURLs: alternateURLs)
+  }
+
+  private static func makePersistenceID(username: String, url: String, alternateURLs: [String]) -> String {
+    guard !alternateURLs.isEmpty else { return username + "|" + url }
+    return ([username] + makeCandidateURLs(url: url, alternateURLs: alternateURLs).sorted()).joined(separator: "|")
+  }
 
   /// The same server under a changed address set or username still replaces
   /// its old entry rather than listing twice.
@@ -85,7 +108,10 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
   }
 
   /// Every address to try, primary first, deduplicated.
-  var candidateURLs: [String] {
+  var candidateURLs: [String] { Self.makeCandidateURLs(url: url, alternateURLs: alternateURLs) }
+
+  private static func makeCandidateURLs(url: String, alternateURLs: [String]) -> [String] {
+    guard !alternateURLs.isEmpty else { return [url] }
     var seen: Set<String> = []
     return ([url] + alternateURLs).filter { seen.insert($0).inserted }
   }

@@ -189,6 +189,15 @@ struct MarkdownBlockTests {
     #expect(OpenCodeMarkdownBlock.markdown(from: OpenCodeMarkdownBlock.blocks(from: "A\n\n---\n\nB")) == "A\n\n---\n\nB")
   }
 
+  @Test func thematicBreaksNeedThreeOfOneASCIIMark() {
+    for line in ["---", "*\t*\t*", "_ _ __"] {
+      #expect(OpenCodeMarkdownBlock.isThematicBreak(line), "\(line)")
+    }
+    for line in ["", "--", "- -", "--*", " ---", "---a", "---\u{301}", "--\u{A0}-", "\u{2013}\u{2013}\u{2013}"] {
+      #expect(!OpenCodeMarkdownBlock.isThematicBreak(line), "\(line)")
+    }
+  }
+
   @Test func numberedMarkersAreSeparateFromWrappedContent() {
     let blocks = OpenCodeMarkdownBlock.blocks(from: "9. A **bold** item\n   with a continuation\n10. Next item\n\nAfter")
     #expect(blocks.count == 3)

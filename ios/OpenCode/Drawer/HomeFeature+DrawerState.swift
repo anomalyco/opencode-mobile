@@ -525,7 +525,7 @@ extension HomeFeature.State {
     let parents = knownParents
     var target: Set<String> = [sessionID]
     if inFlight {
-      for childID in parents.keys where SessionActivity.ancestors(of: [childID], parents: parents).contains(sessionID) {
+      for childID in parents.keys where SessionActivity.hasAncestor(sessionID, above: childID, parents: parents) {
         target.insert(childID)
       }
       deletedSessionsDuringJobsRefresh.formUnion(target)
@@ -793,11 +793,13 @@ extension HomeFeature.State {
     guard !sessionIDs.isEmpty else { return false }
     let parents = parents ?? knownParents
     var changed = false
+    var merged = activeSessionParents
     for (childID, parentID) in SessionActivity.ancestry(of: sessionIDs, parents: parents)
-    where activeSessionParents[childID] != parentID {
-      activeSessionParents[childID] = parentID
+    where merged[childID] != parentID {
+      merged[childID] = parentID
       changed = true
     }
+    if changed { activeSessionParents = merged }
     return changed
   }
 }

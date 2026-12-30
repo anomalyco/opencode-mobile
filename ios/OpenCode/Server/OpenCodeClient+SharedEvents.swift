@@ -63,7 +63,7 @@ nonisolated final class SharedEventStreams: @unchecked Sendable {
     do {
       for try await event in upstream {
         let subscribers = lock.withLock {
-          if event == .connected { channel.isConnected = true }
+          if case .connected = event { channel.isConnected = true }
           return Array(channel.subscribers.values)
         }
         // Finish outside the lock: onTermination removes only this subscriber
