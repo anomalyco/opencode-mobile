@@ -1,61 +1,75 @@
-# OpenCode SHΞN™ — Android 11+ fork
+# OpenCode SHΞN™ — build and release notes
 
-**Brand:** SHΞN™ · **Maintainer:** [@shervinofpersia](https://github.com/shervinofpersia)
-**Upstream:** [anomalyco/opencode-mobile](https://github.com/anomalyco/opencode-mobile) · base `android/v0.9.18`
-
-This fork builds the official OpenCode Android app with **minSdk 30 (Android 11)** and a separate
-application ID so it installs beside the Play Store version:
+Maintainer notes for the Android 11+ fork. For what the app is and how to
+install it, see [README.md](README.md).
 
 | | |
-|---|---|
+| --- | --- |
+| Upstream | [anomalyco/opencode-mobile](https://github.com/anomalyco/opencode-mobile) |
+| Branch | `shen/android11` (default branch of this fork) |
 | Application ID | `ai.opencode.mobilecode.shen` |
+| App label | `OpenCode SHΞN` |
 | Min SDK | 30 (Android 11) |
 | Target / compile SDK | 37 / 37.1 |
-| Output | Signed **universal** APK (all ABIs) |
-| Icon / logo | Original upstream artwork |
-| App label | `OpenCode SHΞN` |
+| Output | Signed universal APK (all ABIs) + `SHA256SUMS.txt` |
+| Tracked upstream release | [`.github/upstream-release.txt`](.github/upstream-release.txt) |
 
-## Compatibility
+## Compatibility rules
 
-- **API 33+**: full upstream behaviour, including AGSL shaders, predictive back and per-app language.
-- **API 31–32**: dynamic Material You colours, PiP builder flags, FGS notification behaviour and
-  communication-device routing are guarded; legacy equivalents are used where the Android version
-  supports them.
-- **API 30**: AGSL `RuntimeShader` effects use Canvas fallbacks; `OnBackInvoked` uses
-  `OnBackPressedDispatcher`; receiver flags use `ContextCompat.registerReceiver`; notification
-  runtime permission is skipped (the system notification switch is still respected).
+Every platform API newer than API 30 must be version-guarded, with a working
+fallback — never a crash and never a silently missing feature:
 
-## Build and release (GitHub Actions only)
+- **API 33+** — full upstream behaviour (AGSL shaders, predictive back,
+  per-app language).
+- **API 31–32** — guard dynamic Material You colours, PiP builder flags, FGS
+  notification behaviour and communication-device routing.
+- **API 30** — Canvas fallbacks for AGSL `RuntimeShader` effects,
+  `OnBackPressedDispatcher` instead of `OnBackInvoked`,
+  `ContextCompat.registerReceiver` for receiver flags, and no runtime
+  notification permission.
 
-Secrets are fixed once and never rotated:
+## Build and release
 
-- `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`
-- Variables: `APP_ID`, `SIGNING_CERT_SHA256`
+Releases are built **only** by GitHub Actions
+([`.github/workflows/shen-build-release.yml`](.github/workflows/shen-build-release.yml));
+signing credentials live in Actions secrets and are never committed.
 
-Workflow `.github/workflows/shen-build-release.yml`:
+- **Push to `shen/android11`** — builds and verifies a signed universal APK
+  as a workflow artifact. No release is published. Documentation-only pushes
+  (`**.md`, `docs/**`) are skipped by `paths-ignore`, and any commit can skip
+  CI entirely with `[skip ci]` in its message.
+- **Tag `shen-v<major>.<minor>.<patch>.<rev>`** (e.g. `shen-v0.9.18.1`) —
+  builds, verifies and publishes a GitHub Release with the universal APK and
+  `SHA256SUMS.txt`. The version name becomes `<major>.<minor>.<patch>-shen.<rev>`
+  (`0.9.18-shen.1`) and the version code is
+  `major*1000000 + minor*10000 + patch*100 + rev`.
 
-1. Push to `shen/android11` builds and verifies a signed APK as an artifact (no release).
-2. Push a tag `shen-v<major>.<minor>.<patch>.<rev>` (for example `shen-v0.9.18.1`) to build,
-   verify, and publish a GitHub Release with the universal APK and `SHA256SUMS.txt`.
-   Version name becomes `0.9.18-shen.1`; version code is `major*1000000 + minor*10000 + patch*100 + rev`.
+The signing key is fixed and must never be rotated: Android only allows
+in-place updates signed with the same key. Keep an offline backup of the
+keystore and its credentials.
 
-## Upstream upgrades
+A manual full-lint gate is available as the **SHEN Android lint** workflow
+(`workflow_dispatch`).
 
-`.github/workflows/shen-upstream-watch.yml` runs daily, checks the latest upstream `android/v*`
-release, and opens an issue when it is newer than `.github/upstream-release.txt`. To upgrade:
-rebase/merge `shen/android11` onto the new upstream tag, fix any new API 31–33 references, update
-`.github/upstream-release.txt`, then tag the next `shen-v...` release.
+## Tracking upstream
 
-## Signing key backup
+[`.github/workflows/shen-upstream-watch.yml`](.github/workflows/shen-upstream-watch.yml)
+runs daily, compares the latest upstream `android/v*` release against
+`.github/upstream-release.txt`, and opens an issue when upstream is newer.
 
-The release keystore backup and credentials are kept only on the maintainer's device under
-`~/shen-keys/opencode-shen/` and in GitHub Actions secrets. **Never rotate the key** — Android only
-allows in-place updates with the same signing key.
+To upgrade:
+
+1. Rebase or merge `shen/android11` onto the new upstream tag.
+2. Audit new code for unguarded API 31–33 references and add fallbacks.
+3. Update `.github/upstream-release.txt`.
+4. Push, let the branch build verify, then tag the next `shen-v*` release.
 
 ## Known limitations
 
-- FCM push notifications are registered against upstream's Firebase project/package and may not
-  arrive on the side-by-side package without a dedicated Firebase app.
-- Per-app language switching requires Android 13+; below 13 the picker is browse-only.
-- App Links verified for `ai.opencode.mobilecode` may show a chooser; the `opencode://` scheme still
-  opens the app.
+- FCM push notifications are registered against upstream's Firebase
+  project/package and may not arrive on the side-by-side package without a
+  dedicated Firebase app.
+- Per-app language switching requires Android 13+; below 13 the picker is
+  browse-only.
+- App Links verified for `ai.opencode.mobilecode` may show a chooser; the
+  `opencode://` scheme still opens the app.
