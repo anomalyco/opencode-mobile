@@ -6,8 +6,6 @@ import ai.opencode.core.haptics.HapticEffect
 import ai.opencode.core.ui.OpenCodeAlertDialog
 import ai.opencode.core.ui.OpenCodeFonts
 import ai.opencode.core.ui.OpenCodeIcon
-import ai.opencode.core.ui.OpenCodeIconSize
-import ai.opencode.core.ui.OpenCodeRadius
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.OpenCodeTopBar
@@ -27,18 +25,14 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -46,14 +40,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -69,29 +61,18 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -99,98 +80,6 @@ import androidx.compose.ui.window.PopupProperties
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-
-/**
- * A long paste ([PastedText]) as a card: its name and length over its first lines. In the composer
- * it sits with images and files; on a sent message, where its images go. A tap opens the whole text
- * ([onOpen] presents [PastedTextViewer]; the media area's presenter owns the zoom from the card).
- *
- * [summary] is computed once with the text; the card never reads the text itself.
- */
-@Composable
-fun PastedTextCard(
-    summary: PastedTextSummary,
-    onOpen: () -> Unit,
-    modifier: Modifier = Modifier,
-    width: Dp = 240.dp,
-    height: Dp? = null,
-    fill: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    shape: Shape = RoundedCornerShape(OpenCodeRadius.fill),
-    /** Room on the header's trailing end for a remove button over the corner. */
-    headerTrailingInset: Dp = 0.dp,
-    isEditable: Boolean = false,
-) {
-    val openLabel = stringResource(
-        if (isEditable) R.string.composer_pasted_text_open_edit_action else R.string.composer_pasted_text_open_action,
-    )
-    Column(
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = modifier
-            .width(width)
-            .heightIn(min = height ?: 0.dp)
-            .background(fill, shape)
-            .clickable(onClickLabel = openLabel, role = Role.Button, onClick = onOpen)
-            .semantics {
-                contentDescription = PastedText.title
-                stateDescription = summary.summary
-                testTag = "pasted-text-card"
-            }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = headerTrailingInset)) {
-            OpenCodeIcon(
-                SFSymbol.DocPlaintext,
-                contentDescription = null,
-                size = OpenCodeIconSize.small,
-                tint = OpenCodeTheme.colors.secondaryText,
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(
-                PastedText.title,
-                style = OpenCodeTextStyles.subheadline.copy(fontWeight = FontWeight.Medium),
-                color = OpenCodeTheme.colors.text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                // The spacer gives way before the title does.
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(
-                summary.length,
-                style = OpenCodeTextStyles.caption1.copy(fontFeatureSettings = "tnum"),
-                color = OpenCodeTheme.colors.secondaryText,
-                maxLines = 1,
-            )
-        }
-        // The text goes on past the card.
-        Column(
-            verticalArrangement = Arrangement.spacedBy(1.dp),
-            modifier = Modifier
-                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                .drawWithContent {
-                    drawContent()
-                    drawRect(
-                        brush = Brush.verticalGradient(
-                            0f to Color.Black,
-                            0.45f to Color.Black,
-                            1f to Color.Black.copy(alpha = 0.25f),
-                        ),
-                        blendMode = BlendMode.DstIn,
-                    )
-                },
-        ) {
-            for (line in summary.preview) {
-                Text(
-                    line,
-                    style = OpenCodeTextStyles.caption2.copy(fontFamily = OpenCodeFonts.monospace),
-                    color = OpenCodeTheme.colors.secondaryText,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}
 
 /**
  * The whole paste, with Copy and Share. Pending composer pastes (with [onSave] and
