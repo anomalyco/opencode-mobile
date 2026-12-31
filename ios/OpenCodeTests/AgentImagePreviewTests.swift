@@ -182,7 +182,7 @@ struct AgentImagePreviewTests {
 
   @Test func aReadLooksAtTheFirst256KBOnly() {
     nonisolated final class Sizes: @unchecked Sendable { var values: [CGSize] = [] }
-    let session = AgentImageDownload.session
+    let session = URLSession(configuration: .ephemeral)
 
     // A header in the first bytes answers once, however many chunks arrive.
     let png = Self.png(width: 640, height: 360)
@@ -652,7 +652,7 @@ struct AgentImagePreviewReadTests {
   @Test func aDownloadCancelledBeforeItStartsNeverStarts() async throws {
     let download = AgentImageDownload(maxBytes: 10, onSize: { _ in })
     download.finish(.failure(CancellationError()))
-    let task = AgentImageDownload.session.dataTask(with: URL(string: "http://127.0.0.1:9/never")!)
+    let task = URLSession(configuration: .ephemeral).dataTask(with: URL(string: "http://127.0.0.1:9/never")!)
     await #expect(throws: CancellationError.self) {
       _ = try await withCheckedThrowingContinuation { download.start(task, continuation: $0) }
     }
@@ -661,12 +661,6 @@ struct AgentImagePreviewReadTests {
     let cancelled = Task { try await AgentImageDownload.load(URLRequest(url: URL(string: "http://127.0.0.1:9/never")!), validators: nil, maxBytes: 10) { _ in } }
     cancelled.cancel()
     await #expect(throws: CancellationError.self) { _ = try await cancelled.value }
-  }
-
-  @Test func theReadsSessionKeepsNothing() {
-    let configuration = AgentImageDownload.session.configuration
-    #expect(configuration.urlCache == nil)
-    #expect(configuration.requestCachePolicy == .reloadIgnoringLocalCacheData)
   }
 
   @Test func onScreenMeansWithinHalfAScreenOfWhatsVisible() {

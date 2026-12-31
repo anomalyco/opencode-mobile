@@ -93,6 +93,9 @@ nonisolated final class RotatingPools: Sendable {
     // Server heartbeats reset the idle interval, not a total stream deadline.
     stream.timeoutIntervalForRequest = 90
     let media = URLSessionConfiguration.ephemeral
+    // Header probes, pixel reads, downloads and other media share these slots;
+    // the old probe pool allowed 8 so a burst never sat behind slow reads.
+    media.httpMaximumConnectionsPerHost = connectionsPerHost
     media.urlCache = nil
     media.requestCachePolicy = .reloadIgnoringLocalCacheData
     media.timeoutIntervalForRequest = 20

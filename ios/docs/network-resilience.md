@@ -628,7 +628,7 @@ take the request twice without a second effect.
 | A voice steer's background move | POST `/background` | no | 10 s | once in name, but under `.request` (a move that never left was retried for 30 s ahead of the steer) | `.once` |
 | Voice delegator planning | POST `api.openai.com/v1/responses` | yes (no side effects) | 60 s | once; HTTP errors parsed as replies | `.request`; HTTP status read |
 | Voice call (Realtime WebSocket, GPT-Live WebRTC) | OpenAI | n/a | — | own reconnect: 0.5, 2.5, 6 s; WebRTC reconnects on a path change | unchanged (not the Mac; tuned for call continuity) |
-| Agent files, transcript images | GET `/api/fs/read` | yes | default | once; the tap retries | unchanged (user-initiated, visible error) |
+| Agent files, transcript images | GET `/api/fs/read` | yes | 20 s | once; the tap retries | unchanged (user-initiated, visible error); downloads, image reads and probes share the rotating media pool, and a link change retries an image read or probe once at once on the new route |
 | Link previews, site icons, notification relay, trace uploads | third parties | yes | 3–30 s | once | unchanged (best-effort, cached) |
 
 ## Timed reads go quiet

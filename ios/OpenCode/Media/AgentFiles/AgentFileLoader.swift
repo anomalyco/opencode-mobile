@@ -611,8 +611,9 @@ nonisolated enum AgentFileLoader {
   }
 }
 
-/// One download on its own session: the async `download(for:delegate:)`
-/// doesn't deliver write progress to a task delegate, a session delegate does.
+/// One download's delegate on the shared media session: the async
+/// `download(for:delegate:)` doesn't deliver write progress to a task
+/// delegate, so the task gets this one.
 nonisolated final class DownloadProgressDelegate: NSObject, URLSessionDownloadDelegate, Sendable {
   static let exceededBytesUserInfoKey = "AgentFileExceededBytes"
 
@@ -631,10 +632,12 @@ nonisolated final class DownloadProgressDelegate: NSObject, URLSessionDownloadDe
     maxBytes: Int64? = nil,
     progress: @escaping @Sendable (Int64, Int64?) -> Void
   ) async throws -> (URL, URLResponse) {
+    @Dependency(\.openCodeTransport) var transport
+    var request = request
+    request.timeoutInterval = min(request.timeoutInterval, 20)
     let delegate = DownloadProgressDelegate(maxBytes: maxBytes, report: progress)
-    let session = URLSession(configuration: .default, delegate: delegate, delegateQueue: nil)
-    defer { session.finishTasksAndInvalidate() }
-    let task = session.downloadTask(with: request)
+    let task = transport.media.downloadTask(with: request)
+    task.delegate = delegate
     return try await withTaskCancellationHandler {
       try await withCheckedThrowingContinuation { continuation in
         delegate.continuation.withLock { $0 = continuation }

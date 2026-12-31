@@ -26,6 +26,8 @@ nonisolated struct ServerLinkPoolTests {
     let after = pools.current
     #expect(before.request !== after.request)
     #expect(before.measuredRequest !== after.measuredRequest)
+    #expect(before.media !== after.media)
+    #expect(before.longPoll !== after.longPoll)
     #expect(before.eventStream !== after.eventStream)
     #expect(after.request !== URLSession.shared)
     #expect(after.request.configuration.httpMaximumConnectionsPerHost == RotatingPools.connectionsPerHost)
