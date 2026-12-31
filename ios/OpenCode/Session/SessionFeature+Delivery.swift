@@ -52,7 +52,6 @@ extension SessionFeature {
     clock: any Clock<Duration>,
     networkPath: NetworkPathClient,
     undeliveredPrompts: UndeliveredPrompts,
-    sessionNotifications: SessionNotificationsClient,
     pageReader: PageReaderClient
   ) -> PromptOutbox.Job {
     let deliver: PromptOutbox.Job = { handle in
@@ -241,9 +240,6 @@ extension SessionFeature {
         log.info("\(sendID) already on the server")
         return await admitted(sessionID, created, appliedModel: applied)
       }
-      // Only sends from this phone carry a callback: the run that follows
-      // notifies this phone when it ends, through the server's notify plugin.
-      let callbackURL = await sessionNotifications.callbackURL(server)
       // The page is read now, once: never while browsing, never for a
       // message that didn't come from it.
       let first = handle.current()
@@ -309,16 +305,14 @@ extension SessionFeature {
         await moveBackgroundWorkIfNeeded(sessionID)
         attemptStarting()
         log.info("\(sendID) posting to \(sessionID), attempt \(attempts), \(pending.delivery.rawValue)")
-        let posted: Result<Void, OpenCodeClientError> = await PromptNotification.$callbackURL.withValue(callbackURL) {
-          await PromptPageContext.$current.withValue(page) {
-            await PromptAutocompleteMentions.$current.withValue(pending.mentions) {
-              await PromptQuotes.$current.withValue(pending.quotes.map(\.quote)) {
-                do throws(OpenCodeClientError) {
-                  try await openCodeClient.sendPrompt(server, sessionID, pending.text, attachments, pending.files.compactMap(\.reference), pending.messageID, pending.delivery)
-                  return .success(())
-                } catch {
-                  return .failure(error)
-                }
+        let posted: Result<Void, OpenCodeClientError> = await PromptPageContext.$current.withValue(page) {
+          await PromptAutocompleteMentions.$current.withValue(pending.mentions) {
+            await PromptQuotes.$current.withValue(pending.quotes.map(\.quote)) {
+              do throws(OpenCodeClientError) {
+                try await openCodeClient.sendPrompt(server, sessionID, pending.text, attachments, pending.files.compactMap(\.reference), pending.messageID, pending.delivery)
+                return .success(())
+              } catch {
+                return .failure(error)
               }
             }
           }

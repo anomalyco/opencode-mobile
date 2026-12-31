@@ -9,7 +9,7 @@ Spec: [docs/drawer-and-settings.md](../docs/drawer-and-settings.md).
 
 ## Shared files compiled from `OpenCode/` (`Project.swift`)
 
-`OpenCodeNotifications` links no external packages. It shares `NotificationCrypto.swift`, `NotificationKeyStore.swift` and `NotificationContent.swift` with the app to authenticate and decrypt previews locally. `AppBadgeLedger.swift` counts a verified session for the active server’s `ref`, skipping muted or currently viewed sessions.
+`OpenCodeNotifications` links no external packages. It shares `NotificationCrypto.swift`, `NotificationKeyStore.swift`, `PushMessage.swift`, `PushLedger.swift`, `PushShown.swift` and `NotificationContent.swift` with the app to authenticate, decrypt, format and order built-in push messages (`specs/v2/push.md`) locally. `AppBadgeLedger.swift` counts a verified session for the active server’s `ref`, skipping muted or currently viewed sessions.
 
 ## Invariants & traps
 

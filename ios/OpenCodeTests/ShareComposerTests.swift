@@ -24,12 +24,9 @@ struct ShareCredentialsTests {
       save: { writes.withValue { $0 += 1 }; memory.save($0) },
       remove: memory.remove
     )
-    let callback = URL(string: "https://relay.example/v2/notify/sealed")!
-    ShareCredentials.publish(ShareCredentials(server: server, callbackURL: callback), to: store)
-    // Leaving the app republishes without a callback: the last one stays, unwritten.
+    ShareCredentials.publish(ShareCredentials(server: server), to: store)
     ShareCredentials.publish(ShareCredentials(server: server), to: store)
     #expect(writes.value == 1)
-    #expect(store.load()?.callbackURL == callback)
     #expect(store.load()?.server == server)
 
     var renamed = server
@@ -37,33 +34,15 @@ struct ShareCredentialsTests {
     ShareCredentials.publish(ShareCredentials(server: renamed), to: store)
     #expect(writes.value == 2)
     #expect(store.load()?.server.password == "rotated")
-    #expect(store.load()?.callbackURL == callback)
   }
 
-  @Test func upgradingShareKeepsTheServerButDropsThePlaintextCallback() {
+  @Test func upgradingShareKeepsTheServer() {
     let store = ShareCredentialStore.inMemory()
-    var old = ShareCredentials(server: server, callbackURL: URL(string: "https://relay.example/v1/notify/sealed"))
+    var old = ShareCredentials(server: server)
     old.version = 1
     store.save(old)
     #expect(store.load()?.server == server)
-    #expect(store.load()?.callbackURL == nil)
-  }
-
-  @Test func aCallbackKnownToBeGoneIsCleared() {
-    let store = ShareCredentialStore.inMemory()
-    ShareCredentials.publish(ShareCredentials(server: server, callbackURL: URL(string: "https://relay.example/a")!), to: store)
-    // Notifications turned off: the authoritative answer has no callback.
-    ShareCredentials.publish(ShareCredentials(server: server), to: store, keepsCallback: false)
-    #expect(store.load()?.callbackURL == nil)
-  }
-
-  @Test func anotherServersCredentialsDontInheritTheCallback() {
-    let store = ShareCredentialStore.inMemory()
-    ShareCredentials.publish(ShareCredentials(server: server, callbackURL: URL(string: "https://relay.example/a")!), to: store)
-    let other = OpenCodeServer(url: "http://other.local:4096", username: "opencode", password: "x")
-    ShareCredentials.publish(ShareCredentials(server: other), to: store)
-    #expect(store.load()?.serverID == other.persistenceID)
-    #expect(store.load()?.callbackURL == nil)
+    #expect(store.load()?.version == ShareCredentials.currentVersion)
   }
 
   @Test func removingAServerForgetsItsCredentialsOnly() {
@@ -78,7 +57,7 @@ struct ShareCredentialsTests {
       removeAllSuggestions: { true },
       removeServerSuggestions: { _, _ in }
     )
-    inbox.publishCredentials(ShareCredentials(server: server), true)
+    inbox.publishCredentials(ShareCredentials(server: server))
     inbox.removeTargets("someone-else")
     queue.sync {}
     #expect(store.load() != nil)
@@ -105,7 +84,7 @@ struct ShareCredentialsTests {
     )
     let queue = DispatchQueue(label: "share-test")
     let inbox = ShareInboxClient.live(credentials: store, queue: queue)
-    for _ in 0..<3 { inbox.publishCredentials(ShareCredentials(server: server), true) }
+    for _ in 0..<3 { inbox.publishCredentials(ShareCredentials(server: server)) }
     queue.sync {}
     #expect(reads.value == 3)
     #expect(mainReads.value == 0)
@@ -317,24 +296,22 @@ private func sorted<T: Encodable>(_ value: T) throws -> NSDictionary {
 
 struct ShareSenderTests {
   private let image = ShareSendRequest.Image(data: Data([0xFF, 0xD8, 0x01]), mime: "image/jpeg")
-  private let callback = URL(string: "https://relay.example/v2/notify/sealed")!
-
   /// The sheet's prompt is the app's prompt, byte for byte, for the same
   /// message: text, images inline, uploaded files as reference lines.
   @Test func promptBodyMatchesTheApps() throws {
     let file = ShareFileReference(name: "crash.pdf", mime: "application/pdf", path: "/tmp/uploads/x/crash.pdf")
     let share = ShareSender.promptBody(
-      messageID: "msg_1", text: "What failed?", images: [image], files: [file], callbackURL: callback
+      messageID: "msg_1", text: "What failed?", images: [image], files: [file]
     )
     let app = OpenCodeClient.promptBody(
       messageID: "msg_1", text: "What failed?",
       attachments: [OpenCodeOutgoingAttachment(data: image.data, mime: image.mime)],
       files: [OpenCodeFileReference(name: file.name, mime: file.mime, path: file.path)],
-      delivery: .steer, callbackURL: callback
+      delivery: .steer
     )
     #expect(try sorted(share) == sorted(app))
 
-    let plainShare = ShareSender.promptBody(messageID: "msg_2", text: "Hi", images: [], files: [], callbackURL: nil)
+    let plainShare = ShareSender.promptBody(messageID: "msg_2", text: "Hi", images: [], files: [])
     let plainApp = OpenCodeClient.promptBody(messageID: "msg_2", text: "Hi", attachments: [], files: [], delivery: .steer)
     #expect(try sorted(plainShare) == sorted(plainApp))
   }
@@ -342,14 +319,14 @@ struct ShareSenderTests {
   @Test func sendsToASessionInOneRequest() async throws {
     let fake = FakeServer([ok()])
     let sent = try await sender(fake).send(.init(
-      target: .session(id: "ses_a", directory: "/work"), messageID: "msg_a", text: "Look", images: [image], callbackURL: callback
+      target: .session(id: "ses_a", directory: "/work"), messageID: "msg_a", text: "Look", images: [image]
     ))
     #expect(sent == "ses_a")
     #expect(fake.requests.map(\.path) == ["/api/session/ses_a/prompt"])
     let body = try json(fake.requests[0].body)
     #expect(body["id"] as? String == "msg_a")
     #expect(body["delivery"] as? String == "steer")
-    #expect(((body["metadata"] as? NSDictionary)?["notification"] as? NSDictionary)?["callbackURL"] as? String == callback.absoluteString)
+    #expect(body["metadata"] == nil)
   }
 
   @Test func newSessionIsCreatedWithItsOwnIDFirst() async throws {
@@ -474,16 +451,16 @@ struct ShareCompositionTests {
 
   @Test func requestsNameTheirFolder() {
     let toSession = ShareComposition.request(
-      to: .session(recent), messageID: "msg", newSessionID: "ses_n", text: "t", images: [], files: [], callbackURL: nil
+      to: .session(recent), messageID: "msg", newSessionID: "ses_n", text: "t", images: [], files: []
     )
     #expect(toSession?.target == .session(id: recent.id, directory: "/work"))
     let toNew = ShareComposition.request(
-      to: .newSession(work), messageID: "msg", newSessionID: "ses_n", text: "t", images: [], files: [], callbackURL: nil
+      to: .newSession(work), messageID: "msg", newSessionID: "ses_n", text: "t", images: [], files: []
     )
     #expect(toNew?.target == .newSession(id: "ses_n", directory: "/work"))
     // A project published before folders were: only the app can start it.
     #expect(ShareComposition.request(
-      to: .newSession(.init(id: "p", name: "Old")), messageID: "m", newSessionID: "s", text: "", images: [], files: [], callbackURL: nil
+      to: .newSession(.init(id: "p", name: "Old")), messageID: "m", newSessionID: "s", text: "", images: [], files: []
     ) == nil)
   }
 
@@ -684,8 +661,7 @@ struct ShareComposerAppTests {
   @Test func leavingTheAppSharesTheServersCredentials() async {
     let published = LockIsolated<[ShareCredentials]>([])
     let store = TestStore(initialState: home()) { HomeFeature() } withDependencies: {
-      $0.shareInbox.publishCredentials = { credentials, keeps in
-        #expect(keeps, "Leaving the app never clears the callback")
+      $0.shareInbox.publishCredentials = { credentials in
         published.withValue { $0.append(credentials) }
       }
       $0.transcriptCachePersistence.flush = {}

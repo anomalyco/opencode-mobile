@@ -78,7 +78,9 @@ extension HomeFeature {
       let returned = returnToApp(&state)
       // Decided on the connection's state before it settles this action.
       let hiddenEffect = pruneAndScheduleHidden(&state)
-      guard state.connection.resyncsWhenActive(silence: serverLink.streamSilence(state.server.persistenceID)) else { return .merge(returned, hiddenEffect) }
+      guard state.connection.resyncsWhenActive(silence: serverLink.streamSilence(state.server.persistenceID)) else {
+        return .merge(returned, hiddenEffect, removeStaleNotifications(state))
+      }
       state.unsettleNotices()
       state.jobsRefreshGate.reset()
       return .merge(returned, hiddenEffect, .cancel(id: CancelID.runningJobs), refreshSnapshot(&state, immediate: true))
@@ -158,7 +160,7 @@ extension HomeFeature {
     // Leaving the app is when the share sheet becomes reachable: it
     // offers these sessions and sends with this server's credentials.
     shareInbox.publishTargets(state.shareTargetsPublication)
-    shareInbox.publishCredentials(ShareCredentials(server: state.server), true)
+    shareInbox.publishCredentials(ShareCredentials(server: state.server))
     return .merge(
       .run { _ in
         await transcriptCachePersistence.flush()
@@ -201,7 +203,8 @@ extension HomeFeature {
       },
       state.sessionDetail == nil ? .none : .send(.sessionDetail(.presented(.eventStreamConnected(server)))),
       forwardToSubagents(state, .eventStreamConnected(server)),
-      publishShareCredentials(server)
+      publishShareCredentials(server),
+      registerForPush(server)
     )
   }
 

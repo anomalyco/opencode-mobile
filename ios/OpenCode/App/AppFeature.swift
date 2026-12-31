@@ -846,7 +846,11 @@ struct AppFeature {
         discardStagedFiles(of: state.pendingShares.filter { $0.handoff.serverID == server.persistenceID })
         state.pendingShares.removeAll { $0.handoff.serverID == server.persistenceID }
         shareInbox.removeTargets(server.persistenceID)
-        let forgetNotifications = forgetIdentity(server.persistenceID, &state)
+        let sessionNotifications = sessionNotifications
+        let forgetNotifications = Effect<Action>.concatenate(
+          .run { _ in _ = await sessionNotifications.setSetting(server, PushSetting(isOn: false)) },
+          forgetIdentity(server.persistenceID, &state)
+        )
         if state.savedServers.isEmpty {
           state.pairingError = nil
           state.pasteError = nil

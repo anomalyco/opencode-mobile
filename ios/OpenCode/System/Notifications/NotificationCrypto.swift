@@ -10,18 +10,6 @@ nonisolated enum NotificationCrypto {
     case invalidRef, invalidPublicKey, invalidBox, invalidPayload
   }
 
-  struct Payload: Codable, Equatable, Sendable {
-    var title: String
-    var body: String
-    var sessionID: String
-    var status: String
-
-    var isValid: Bool {
-      !title.isEmpty && !body.isEmpty && NotificationCrypto.isValid(sessionID: sessionID)
-        && ["succeeded", "failed", "interrupted"].contains(status)
-    }
-  }
-
   static func isValid(sessionID: String) -> Bool {
     sessionID.hasPrefix("ses") && (4...200).contains(sessionID.utf8.count)
       && sessionID.utf8.allSatisfy { (48...57).contains($0) || (65...90).contains($0) || (97...122).contains($0) || $0 == 95 }
@@ -43,16 +31,14 @@ nonisolated enum NotificationCrypto {
     )
   }
 
-  static func open(box: String, ref: String, key: SymmetricKey) throws -> Payload {
+  static func openText(box: String, ref: String, key: SymmetricKey) throws -> String {
     try validate(ref: ref)
     guard box.utf8.count <= ((maximumBoxBytes + 2) / 3) * 4,
           let data = Data(base64Encoded: box), (29...maximumBoxBytes).contains(data.count),
           data.base64EncodedString() == box else { throw Failure.invalidBox }
     let sealed = try AES.GCM.SealedBox(combined: data)
     let plaintext = try AES.GCM.open(sealed, using: key, authenticating: Data("\(context):\(ref)".utf8))
-    guard String(data: plaintext, encoding: .utf8) != nil else { throw Failure.invalidPayload }
-    let payload = try JSONDecoder().decode(Payload.self, from: plaintext)
-    guard payload.isValid else { throw Failure.invalidPayload }
-    return payload
+    guard let text = String(data: plaintext, encoding: .utf8) else { throw Failure.invalidPayload }
+    return text
   }
 }

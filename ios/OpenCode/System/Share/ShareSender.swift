@@ -36,7 +36,6 @@ nonisolated struct ShareSendRequest: Equatable, Sendable {
   var text: String
   var images: [Image] = []
   var files: [ComposerStagedFile] = []
-  var callbackURL: URL?
 
   /// A message ID in the server's ascending shape (`ServerID`).
   static func newMessageID() -> String {
@@ -118,7 +117,7 @@ nonisolated struct ShareSender: Sendable {
     // before the upload, under the share extension's memory limit.
     guard let data = try? JSONEncoder().encode(Self.promptBody(
       messageID: request.messageID, text: request.text, images: request.images,
-      files: references, callbackURL: request.callbackURL
+      files: references
     )) else { throw .rejected(status: 0) }
     _ = try await sender.perform(
       path: "/api/session/\(request.target.sessionID)/prompt", method: "POST", body: .data(data), deadline: deadline
@@ -322,11 +321,9 @@ nonisolated struct ShareSender: Sendable {
       var name: String?
     }
     struct Metadata: Encodable, Sendable {
-      struct Notification: Encodable, Sendable { var callbackURL: String }
       var displayText: String?
       var comments: [String]?
       var attachments: [ShareFileReference]?
-      var notification: Notification?
     }
     var id: String
     var text: String
@@ -339,18 +336,16 @@ nonisolated struct ShareSender: Sendable {
     messageID: String,
     text: String,
     images: [ShareSendRequest.Image],
-    files: [ShareFileReference],
-    callbackURL: URL?
+    files: [ShareFileReference]
   ) -> PromptBody {
     let typed = text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? [] : [text]
     let modelText = (typed + files.map { "Attached file: `\($0.path)`" }).joined(separator: "\n")
     var metadata: PromptBody.Metadata?
-    if !files.isEmpty || callbackURL != nil {
+    if !files.isEmpty {
       metadata = PromptBody.Metadata(
-        displayText: files.isEmpty ? nil : text,
-        comments: files.isEmpty ? nil : [],
-        attachments: files.isEmpty ? nil : files,
-        notification: callbackURL.map { .init(callbackURL: $0.absoluteString) }
+        displayText: text,
+        comments: [],
+        attachments: files
       )
     }
     return PromptBody(

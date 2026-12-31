@@ -270,7 +270,7 @@ final class ShareModel {
           let request = ShareComposition.request(
             to: destination, messageID: messageID, newSessionID: newSessionID, text: text,
             images: images.map { .init(data: $0.jpeg, mime: SharedImageEncoder.mime) },
-            files: files, callbackURL: credentials.callbackURL
+            files: files
           )
     else {
       phase = .failed(ShareComposition.problem(nil, serverName: serverName))

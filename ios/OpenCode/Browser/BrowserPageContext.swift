@@ -46,7 +46,7 @@ nonisolated struct OpenCodePageContext: Equatable, Sendable {
   }
 }
 
-/// The page context a send carries while it posts, like `PromptNotification`:
+/// The page context a send carries while it posts:
 /// `postPrompt` folds it into the body without changing every client mock.
 nonisolated enum PromptPageContext {
   @TaskLocal static var current: OpenCodePageContext?

@@ -61,7 +61,6 @@ struct ComposerPersistenceTests {
       $0.undeliveredPrompts = undelivered
       $0.dictation.prepare = {}
       $0.openCodeClient.primaryAgents = { _, _ in try? await Task.never(); return [] }
-      $0.sessionNotifications.callbackURL = { _ in nil }
       $0.openCodeClient.holdBackgroundWorkReads()
       $0.openCodeClient.waitForIdle = OpenCodeClient.idleNotUnderTest
       configure(&$0)
@@ -1656,7 +1655,6 @@ struct ComposerPersistenceTests {
       $0.undeliveredPrompts = undelivered
       $0.uuid = .incrementing
       $0.continuousClock = ImmediateClock()
-      $0.sessionNotifications.callbackURL = { _ in nil }
       $0.openCodeClient.createSession = { _, _, _ throws(OpenCodeClientError) in createdSession }
       $0.openCodeClient.getSession = { _, _ throws(OpenCodeClientError) in createdSession }
       $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in

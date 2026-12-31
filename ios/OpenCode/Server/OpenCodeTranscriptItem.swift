@@ -298,16 +298,4 @@ nonisolated struct OpenCodeTranscriptPage: Equatable, Sendable {
 // Note: @DependencyClient is deliberately not used — the macro's generated
 // unimplemented endpoints throw `any Error`, which is incompatible with our
 // typed `throws(OpenCodeClientError)` signatures.
-/// The server half of notifications (`packages/notify-plugin`).
-nonisolated enum OpenCodeNotifyPluginStatus: Equatable, Sendable {
-  case active
-  /// Listed but not running, e.g. still installing or failed to load.
-  case inactive
-  case missing
 
-  static let pluginID = "opencode-notify-callback"
-  /// What `opencode.json` lists to install it: the npm package.
-  static let packageEntry = "opencode-mobile-notifications"
-  /// The private-repo entry earlier builds asked for; setup replaces it.
-  static let legacyPackageEntry = "github:anomalyco/opencode-ios#main::path:packages/notify-plugin"
-}

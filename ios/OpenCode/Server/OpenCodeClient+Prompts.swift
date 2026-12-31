@@ -47,7 +47,7 @@ nonisolated extension OpenCodeClient {
   ) async throws(OpenCodeClientError) {
     let body = try encodedBody(promptBody(
       messageID: messageID, text: text, attachments: attachments, files: files, delivery: delivery,
-      page: PromptPageContext.current, callbackURL: PromptNotification.callbackURL,
+      page: PromptPageContext.current,
       mentions: PromptAutocompleteMentions.current, quotes: PromptQuotes.current
     ), describing: "message")
     // The server admits a message ID once (first admission wins), so a retry
@@ -91,7 +91,6 @@ nonisolated extension OpenCodeClient {
     files: [OpenCodeFileReference],
     delivery: OpenCodeDelivery?,
     page: OpenCodePageContext? = nil,
-    callbackURL: URL? = nil,
     mentions: OpenCodeAutocompleteMentions? = nil,
     quotes: [OpenCodeQuote] = []
   ) -> PromptBody {
@@ -115,7 +114,7 @@ nonisolated extension OpenCodeClient {
       agents: agents,
       skills: skills,
       delivery: delivery?.rawValue,
-      metadata: .init(text: text, files: files, page: page, callbackURL: callbackURL, quotes: quotes, hasVoice: transcript != nil)
+      metadata: .init(text: text, files: files, page: page, quotes: quotes, hasVoice: transcript != nil)
     )
   }
 
@@ -132,7 +131,6 @@ nonisolated extension OpenCodeClient {
       var mention: OpenCodeMention?
     }
     struct Metadata: Encodable, Sendable {
-      struct Notification: Encodable, Sendable { var callbackURL: String }
       /// The page a message was sent from in the in-app browser. Its visible
       /// text travels in `text` as a `<page>` block; clients read this to
       /// strip the block and show the user's words.
@@ -152,8 +150,6 @@ nonisolated extension OpenCodeClient {
       /// Desktop only reads `displayText` when `comments` is an array.
       var comments: [Comment]?
       var attachments: [OpenCodeFileReference]?
-      /// Read by the server's notify plugin: POSTs here when this run ends.
-      var notification: Notification?
       var page: Page?
 
       /// Nil when there is nothing to say, so plain prompts carry no metadata.
@@ -161,23 +157,19 @@ nonisolated extension OpenCodeClient {
         text: String,
         files: [OpenCodeFileReference],
         page: OpenCodePageContext? = nil,
-        callbackURL: URL?,
         quotes: [OpenCodeQuote] = [],
         hasVoice: Bool = false
       ) {
-        guard !files.isEmpty || page != nil || !quotes.isEmpty || callbackURL != nil || hasVoice else { return nil }
+        guard !files.isEmpty || page != nil || !quotes.isEmpty || hasVoice else { return nil }
         if hasVoice { voice = true }
-        if !files.isEmpty || page != nil || !quotes.isEmpty || hasVoice {
-          displayText = text
-          comments = quotes.map {
-            Comment(type: "quote", text: $0.text, comment: $0.comment?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty)
-          }
+        displayText = text
+        comments = quotes.map {
+          Comment(type: "quote", text: $0.text, comment: $0.comment?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty)
         }
         if !files.isEmpty { attachments = files }
         if let page {
           self.page = Page(url: page.url.absoluteString, title: page.title, selection: page.selection, scroll: page.scroll)
         }
-        notification = callbackURL.map { Notification(callbackURL: $0.absoluteString) }
       }
     }
     var id: String

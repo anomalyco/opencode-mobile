@@ -1169,13 +1169,11 @@ window and every path below is off there (`SceneWindows.isSupported`,
   window traits (`AppThemeTrait` with `affectsColorAppearance = true`) live in place without
   cell teardown; `System` delegates directly to UIKit system colours and is pixel-identical
   to default iOS.
-- **Notifications** page: this iPhone's notification permission; **Server**, whether the
-  server runs the notify plugin (`GET /api/plugin`, read each time the page opens) with
-  **Set Up with OpenCode** while it's missing or not running and **Check Again**; and the
-  **In-App Notices** picker (`Off`, `Needs Input`, `All Activity`). Set Up takes What's
-  New's Try It path: the new-session draft, keeping anything typed, gets
-  `HomeFeature.notifyPluginSetUpPrompt` (`opencode plugin add opencode-mobile-notifications`,
-  dropping the old private-repo entry) for the user to review and send.
+- **Notifications** page: a **Notifications** switch for the connected server (asking
+  iOS for permission the first time; disabled with an update note when
+  `GET /api/experimental/push` returns 404, or with **Open iOS Settings** when permission
+  is denied), **Notify About** (`Everything`, `Only When It Needs Me`) while on, and the
+  **In-App Notices** picker (`Off`, `Needs Input`, `All Activity`).
 - **Voice** page (`VoiceSettingsView`, `VoiceSettingsFeature`): the dot scope plays a
   simulated exchange while Voice is on, above the **Voice** switch. For GPT-Live and
   Realtime, one **Voice Provider** row (`VoiceProviderPage.swift`) comes first: who runs
@@ -1346,24 +1344,32 @@ the contract is <https://blhp.app/docs/feedback.md>, which rejects unknown field
 
 ## Notifications and the app badge
 
-- Notifications are opt-in and anonymous. Composer sends (never voice delegations)
-  attach `metadata.notification.callbackURL` (`PromptNotification`); the server's notify
-  plugin (`packages/notify-plugin`) encrypts the title, body, session ID and status on
-  the user's server, for this phone. The app automatically exchanges P-256 public keys
-  directly with the plugin over the saved server's HTTPS connection (never via the relay);
-  it uses a saved HTTPS alternate if the current address is HTTP. No additional setting
-  or pairing code. With no secure enrollment, the updated plugin sends only a generic alert.
-- The stateless relay (`anomalyco/opencode-notify-relay`) receives a sealed callback on `/v2/notify`
-  and forwards only ciphertext and a random ref under “OpenCode” / “New activity”. The
-  notification extension authenticates and decrypts locally before showing a preview or
-  counting it. A failed or unavailable key leaves the placeholder; a tap routes only
-  from verified content. Removing the server forgets the ref, key and cached callback.
-  The app reads keys off the main actor (`NotificationKeysClient`) and caches each
-  ref's derived key until it is paired again or removed. Clearing delivered
-  notifications reads the session from the `<ref>:<sessionID>` thread the extension
-  wrote after verifying, decrypting only when it isn't there.
-  Empty `NOTIFY_RELAY_URL` hides notifications. Older plugins do not understand v2 URLs;
-  deploy the relay first, then update the plugin and app. See the relay's README for its protocol.
+- Notifications use OpenCode's built-in push API (`specs/v2/push.md`). When notifications
+  are on and allowed, the app registers once per saved server with
+  `PUT /api/experimental/push/device/<ref>` (relay callback URL, expiry, P-256 public key,
+  `platform: "ios"`, device model, and `settings.default` level `all` or `attention`) and
+  stores the derived shared key from the server's returned public key. An unchanged
+  registration is refreshed after 24 hours; a callback with under 3 days left, a new APNs
+  token, or a changed device key mints a new callback and re-registers. Turning
+  notifications off or deleting a server sends `DELETE /api/experimental/push/device/<ref>`.
+  Muting or unmuting a session syncs this device's `none` bell on the server.
+- The stateless relay (`relay/`) receives a sealed callback on `/v2/notify` and forwards
+  only ciphertext and a random ref under “OpenCode” / “New activity” (or a silent
+  `content-available: 1` background push for `clear` messages, handled via
+  `UIBackgroundModes: remote-notification`). The notification service extension
+  authenticates, decrypts and formats `permission`, `form`, `turn`, `plugin` and fallback
+  messages locally, tracks ordering and replacement in `PushLedger` (App Group defaults),
+  and removes replaced delivered notifications. Because the extension has no Apple
+  filtering entitlement, a stale or already-cleared alert is delivered passively with no
+  sound or actions (and suppressed in the foreground). Static categories offer Allow /
+  Always Allow / Deny for complete permissions, typed Reply for custom single-field string
+  questions and finished/failed turns, and Open otherwise; taps and actions always
+  re-verify the encrypted box. Removing the server forgets the ref, key, setting, cached
+  callback and delivered notifications. Empty `NOTIFY_RELAY_URL` hides notifications.
+- On upgrade, prompts and Share Sheet sends no longer attach `metadata.notification.callbackURL`,
+  and once native registration succeeds, leftover `Always Notify` session metadata matching
+  this device's callback URL is cleared so an installed legacy notify plugin stops sending
+  duplicate alerts.
 - The app badge (`AppIconBadge.swift`) is Catch Up's count for the server in use.
   Publish `appBadgeLedger` only once list and attention reads have settled on a live
   connection, so outages hold the last count. Permission requests include `.badge`, and

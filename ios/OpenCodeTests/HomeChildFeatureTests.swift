@@ -39,52 +39,69 @@ struct HomeChildFeatureTests {
   }
 
   @Test(arguments: [NotificationPermission.enabled, .disabled, .notDetermined])
-  func notificationPermissionDecisionIsOwnedByChild(_ permission: NotificationPermission) async {
+  func notificationToggleAsksPermissionWhenUndetermined(_ permission: NotificationPermission) async {
     var state = HomeNotificationsFeature.State(server: server)
     state.status.notificationPermission = .notDetermined
-    let prepared = LockIsolated<[OpenCodeServer]>([])
+    state.status.setting = PushSetting(isOn: false, level: .all)
+    let saved = LockIsolated<[PushSetting]>([])
     let store = TestStore(initialState: state) { HomeNotificationsFeature() } withDependencies: {
+      $0.notificationPermission.status = { .notDetermined }
       $0.notificationPermission.request = { permission }
-      $0.sessionNotifications.prepare = { server in prepared.withValue { $0.append(server) } }
-    }
-    await store.send(.enableNotificationsTapped) { $0.status.isRequestingNotifications = true }
-    await store.receive(.notificationPermissionRequested(permission)) {
-      $0.status.isRequestingNotifications = false
-      if permission == .notDetermined {
-        $0.status.notificationSetupError = "Couldn’t request permission. Try again."
+      $0.sessionNotifications.setSetting = { _, setting in
+        saved.withValue { $0.append(setting) }
+        return true
       }
     }
-    if permission == .notDetermined {
-      await store.receive(.notificationPermissionLoaded(permission))
-    } else {
-      await store.receive(.notificationPermissionLoaded(permission)) {
-        $0.status.notificationPermission = permission
-      }
+    await store.send(.notificationsToggled(true)) {
+      $0.status.setting = PushSetting(isOn: true, level: .all)
+      $0.status.isChanging = true
+    }
+    let expectedSetting = PushSetting(isOn: permission == .enabled, level: .all)
+    await store.receive(.notificationsChanged(permission, expectedSetting, nil)) {
+      $0.status.notificationPermission = permission
+      $0.status.setting = expectedSetting
+      $0.status.isChanging = false
     }
     await store.finish()
-    #expect(prepared.value == (permission == .enabled ? [server] : []))
+    #expect(saved.value == (permission == .enabled ? [PushSetting(isOn: true, level: .all)] : []))
   }
 
-  @Test func notificationPluginCheckCancelsThePreviousRead() async {
+  @Test func rejectedNotificationChangeRevertsAndShowsError() async {
+    var state = HomeNotificationsFeature.State(server: server)
+    state.status.notificationPermission = .enabled
+    state.status.setting = PushSetting(isOn: true, level: .all)
+    let store = TestStore(initialState: state) { HomeNotificationsFeature() } withDependencies: {
+      $0.notificationPermission.status = { .enabled }
+      $0.sessionNotifications.setSetting = { _, _ in false }
+    }
+    await store.send(.notificationLevelPicked(.attention)) {
+      $0.status.setting = PushSetting(isOn: true, level: .attention)
+      $0.status.isChanging = true
+    }
+    await store.receive(.notificationsChanged(.enabled, PushSetting(isOn: true, level: .all), "Couldn’t change notifications. Try again.")) {
+      $0.status.setting = PushSetting(isOn: true, level: .all)
+      $0.status.isChanging = false
+      $0.status.error = "Couldn’t change notifications. Try again."
+    }
+    await store.finish()
+  }
+
+  @Test func notificationOfferCheckCancelsThePreviousRead() async {
     let clock = TestClock()
     let calls = LockIsolated(0)
     let store = TestStore(initialState: HomeNotificationsFeature.State(server: server)) {
       HomeNotificationsFeature()
     } withDependencies: {
-      $0.openCodeClient.notifyPluginStatus = { _ throws(OpenCodeClientError) in
+      $0.sessionNotifications.isOffered = { _ in
         let call = calls.withValue { $0 += 1; return $0 }
-        do {
-          try await clock.sleep(for: .seconds(call == 1 ? 2 : 1))
-        } catch {
-          throw OpenCodeClientError(message: "Cancelled")
-        }
-        return call == 1 ? .missing : .active
+        try? await clock.sleep(for: .seconds(call == 1 ? 2 : 1))
+        return call == 1 ? false : true
       }
     }
-    await store.send(.notifyPluginCheckRequested) { $0.status.notifyPlugin = .checking }
-    await store.send(.notifyPluginCheckRequested)
+    await store.send(.notificationOfferRequested)
+    await store.send(.notificationOfferRequested)
     await clock.advance(by: .seconds(1))
-    await store.receive(.notifyPluginChecked(.active)) { $0.status.notifyPlugin = .checked(.active) }
+    await store.receive(.notificationOfferLoaded(true)) { $0.status.isOffered = true }
     await clock.advance(by: .seconds(1))
     await store.finish()
     #expect(calls.value == 2)

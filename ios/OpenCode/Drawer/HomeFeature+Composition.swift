@@ -464,6 +464,10 @@ extension HomeFeature {
 
     // The icon's badge counts what Catch Up holds.
     let nextBadge = state.appBadgePublication
+    if !old.appBadgePublication.isReady, nextBadge.isReady {
+      effects.append(removeStaleNotifications(state))
+      effects.append(clearLegacyAlwaysNotify(state))
+    }
     if old.appBadgePublication != nextBadge {
       let next = nextBadge.ledger
       if next != old.appBadgePublication.ledger {

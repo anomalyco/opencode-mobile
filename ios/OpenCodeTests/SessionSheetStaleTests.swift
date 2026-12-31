@@ -15,7 +15,7 @@ struct SessionSheetStaleTests {
     )
   }
 
-  @Test func staleCompactForkExportAndAlwaysNotifyCompletionsAreIgnored() async {
+  @Test func staleCompactForkAndExportCompletionsAreIgnored() async {
     let removed = LockIsolated<[URL]>([])
     let exportedURL = FileManager.default.temporaryDirectory
       .appending(path: "stale-export-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -24,7 +24,6 @@ struct SessionSheetStaleTests {
     let error = OpenCodeClientError(message: "Boom")
     var initial = SessionSheetFeature.State(server: server, sessionID: "ses_current")
     initial.operation = .compacting
-    initial.alwaysNotifyPending = true
 
     let store = TestStore(initialState: initial) {
       SessionSheetFeature()
@@ -39,13 +38,10 @@ struct SessionSheetStaleTests {
     await store.send(.forkFinished(.failure(error), sessionID: "ses_other"))
     await store.send(.exportFinished(.success(exportedURL), sessionID: "ses_other"))
     await store.send(.exportFinished(.failure(error), sessionID: "ses_other"))
-    await store.send(.alwaysNotifyFinished(false, nil, sessionID: "ses_other"))
-    await store.send(.alwaysNotifyFinished(false, error, sessionID: "ses_other"))
     await store.finish()
 
     #expect(removed.value == [exportedURL])
     #expect(store.state.operation == .compacting)
-    #expect(store.state.alwaysNotifyPending == true)
     #expect(store.state.exportedFile == nil)
     #expect(store.state.failure == nil)
   }

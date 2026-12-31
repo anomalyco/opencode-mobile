@@ -162,7 +162,6 @@ extension SessionFeature {
       clock: clock,
       networkPath: networkPath,
       undeliveredPrompts: undeliveredPrompts,
-      sessionNotifications: sessionNotifications,
       pageReader: pageReader
     )
   }

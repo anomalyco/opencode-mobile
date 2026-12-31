@@ -601,7 +601,7 @@ take the request twice without a second effect.
 | Reply after settling (voice) | GET `/message` | yes | 10 s | 150/400 ms re-reads for any error | `.request` for drops; quick re-reads only for projection lag |
 | Read receipt | POST `/view` | yes (newest watermark) | 10 s | once | `.request` |
 | Switch model | POST `/model` | yes (sets a value) | 10 s | once | `.request` |
-| Enroll encrypted notification previews | POST `/api/rpc/mobile-notifications/pair` | yes (same callback and public key) | 3 s | once | `.once`, HTTPS only, no redirects; failure never blocks the prompt or sends a plaintext preview |
+| Built-in push registration, status and mute bells | GET/PUT/DELETE `/api/experimental/push…` | yes | 3 s | once | `.once`, no redirects; 404 on GET means unsupported |
 | Rename to a typed title, notification metadata | PATCH | yes (sets a value) | 10 s | once | `.request` |
 | Auto Rename | PATCH `title: ""` | **no** (runs and bills the title model again) | 60 s | once | only if never sent or 408/429/503 |
 | Inbox delivery (Send Now, Move to Queue) | PATCH `/inbox/{id}` | **no** (a repeat answers 409) | 10 s | once | only if never sent or 408/429/503; after an ambiguous failure or a 409, the inbox read decides |

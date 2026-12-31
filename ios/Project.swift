@@ -99,6 +99,9 @@ let openCodeNotifications = ExtensionTarget(
         "OpenCode/System/Notifications/AppBadgeLedger.swift",
         "OpenCode/System/Notifications/NotificationCrypto.swift",
         "OpenCode/System/Notifications/NotificationKeyStore.swift",
+        "OpenCode/System/Notifications/PushMessage.swift",
+        "OpenCode/System/Notifications/PushLedger.swift",
+        "OpenCode/System/Notifications/PushShown.swift",
         "OpenCode/System/Notifications/NotificationContent.swift",
     ],
     entitlements: .file(
