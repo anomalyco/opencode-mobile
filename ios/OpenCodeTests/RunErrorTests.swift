@@ -1052,7 +1052,6 @@ struct RunErrorTests {
     } withDependencies: {
       $0.uuid = .incrementing
       $0.continuousClock = ImmediateClock()
-      $0.sessionNotifications.callbackURL = { _ in nil }
       $0.openCodeClient.clearRevert = { _, _ in
         for await _ in clearGate.stream { break }
       }

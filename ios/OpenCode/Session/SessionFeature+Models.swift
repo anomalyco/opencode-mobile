@@ -447,12 +447,6 @@ extension SessionFeature {
         return .send(.delegate(.toggleMute(sessionID)))
       case .toggleOpenAtLaunch:
         return .send(.delegate(.toggleOpenAtLaunch(sessionID)))
-      case let .alwaysNotifyChanged(isOn):
-        if let index = state.familySessions.firstIndex(where: { $0.id == sessionID }) {
-          state.familySessions[index].alwaysNotify = isOn
-        }
-        if state.session?.id == sessionID { state.session?.alwaysNotify = isOn }
-        return .none
       case .archiveSession:
         return .send(.delegate(.archiveSession(sessionID)))
       case .deleteSession:

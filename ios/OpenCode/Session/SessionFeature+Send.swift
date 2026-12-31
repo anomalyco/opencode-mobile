@@ -727,7 +727,7 @@ extension SessionFeature {
     let job = Self.deliveryJob(
       to: target, server: server, reconcileFirst: reconcileFirst,
       client: openCodeClient, clock: clock, networkPath: networkPath, undeliveredPrompts: undeliveredPrompts,
-      sessionNotifications: sessionNotifications, pageReader: pageReader
+      pageReader: pageReader
     )
     let destination = switch lane {
     case let .session(id): id

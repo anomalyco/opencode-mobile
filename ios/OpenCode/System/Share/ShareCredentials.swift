@@ -1,26 +1,21 @@
 import Foundation
 
 /// What the share sheet needs to send on its own: the server it offers
-/// sessions on (address, password, custom headers) and the relay callback
-/// that tells this phone when the run ends. The app writes it to a keychain
-/// item in the App Group's access group whenever it publishes the share
-/// sheet's sessions (`ShareTargets`), and removes it with the server.
+/// sessions on (address, password, custom headers). The app writes it to a
+/// keychain item in the App Group's access group whenever it publishes the
+/// share sheet's sessions (`ShareTargets`), and removes it with the server.
 nonisolated struct ShareCredentials: Codable, Equatable, Sendable {
-  // v1 retained a plaintext-capable push callback. The server credentials still work.
+  // v1 retained a legacy push callback. The server credentials still work.
   static let currentVersion = 2
 
   var version = Self.currentVersion
   /// `OpenCodeServer.persistenceID`; matches `ShareTargets.serverID`.
   var serverID: String
   var server: OpenCodeServer
-  /// The notify relay's callback for this server, when notifications are on:
-  /// a send from the share sheet asks for the same "done" push as the app's.
-  var callbackURL: URL?
 
-  init(server: OpenCodeServer, callbackURL: URL? = nil) {
+  init(server: OpenCodeServer) {
     serverID = server.persistenceID
     self.server = server
-    self.callbackURL = callbackURL
   }
 }
 
@@ -50,7 +45,6 @@ nonisolated struct ShareCredentialStore: Sendable {
       load: {
         guard var credentials = decodeRaw(from: store) else { return nil }
         if credentials.version == 1 {
-          credentials.callbackURL = nil
           credentials.version = ShareCredentials.currentVersion
         }
         return credentials.version == ShareCredentials.currentVersion ? credentials : nil

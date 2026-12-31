@@ -121,40 +121,99 @@ nonisolated extension OpenCodeClient {
     return failure
   }
 
-  /// Exchange public keys on the saved server, never on the push relay. A plain LAN
-  /// connection can't authenticate this exchange; use a paired HTTPS alternate if available.
   @concurrent
-  static func pairNotificationPreview(
-    server: OpenCodeServer, callbackURL: URL, ref: String, publicKey: String
+  static func requestRegisterPushDevice(
+    _ server: OpenCodeServer,
+    deviceID: String,
+    callbackURL: URL,
+    expiresAt: Int64,
+    publicKey: String,
+    name: String,
+    level: String
   ) async throws(OpenCodeClientError) -> String {
-    struct Input: Encodable { var callbackURL: URL; var ref: String; var publicKey: String }
-    struct Body: Encodable { var input: Input }
+    struct Settings: Encodable {
+      var `default`: String
+    }
+    struct Body: Encodable {
+      var callbackURL: String
+      var expiresAt: Int64
+      var publicKey: String
+      var platform: String
+      var name: String
+      var settings: Settings
+    }
     struct Reply: Decodable, Sendable {
-      struct Output: Decodable, Sendable { var publicKey: String }
-      var output: Output
+      struct Registered: Decodable, Sendable { var publicKey: String }
+      var data: Registered
     }
-    guard let secure = server.candidateURLs.first(where: { URLComponents(string: $0)?.scheme?.lowercased() == "https" }) else {
-      throw OpenCodeClientError(message: "Encrypted notification previews need an HTTPS server connection.")
-    }
-    let response: Reply = try await request(
-      path: "/api/rpc/mobile-notifications/pair", method: "POST",
-      body: encodedBody(Body(input: .init(callbackURL: callbackURL, ref: ref, publicKey: publicKey))),
-      timeout: 3, idempotency: .idempotent, retry: .once, followsRedirects: false, server: server.at(url: secure)
+    let body = Body(
+      callbackURL: callbackURL.absoluteString,
+      expiresAt: expiresAt,
+      publicKey: publicKey,
+      platform: "ios",
+      name: name,
+      settings: Settings(default: level)
     )
-    return response.output.publicKey
+    let response: Reply = try await request(
+      path: "/api/experimental/push/device/\(deviceID)", method: "PUT",
+      body: encodedBody(body),
+      timeout: 3, idempotency: .idempotent, retry: .once, followsRedirects: false, server: server
+    )
+    return response.data.publicKey
   }
 
   @concurrent
-  static func requestNotifyPluginStatus(_ server: OpenCodeServer) async throws(OpenCodeClientError) -> OpenCodeNotifyPluginStatus {
-    /// Lenient: the list mixes builtins and packages, and only the ID and
-    /// status matter here.
-    struct Plugin: Decodable, Sendable {
-      struct State: Decodable, Sendable { var status: String? }
-      var id: String?
-      var state: State?
+  static func requestRemovePushDevice(_ server: OpenCodeServer, deviceID: String) async throws(OpenCodeClientError) {
+    _ = try await perform(
+      path: "/api/experimental/push/device/\(deviceID)", method: "DELETE",
+      timeout: 3, idempotency: .idempotent, retry: .once, followsRedirects: false, server: server
+    )
+  }
+
+  @concurrent
+  static func requestOffersPush(_ server: OpenCodeServer) async throws(OpenCodeClientError) -> Bool {
+    do throws(OpenCodeClientError) {
+      _ = try await perform(
+        path: "/api/experimental/push",
+        timeout: 3, retry: .once, followsRedirects: false, server: server
+      )
+      return true
+    } catch {
+      if error.statusCode == 404 { return false }
+      throw error
     }
-    let payload: DataPayload<[Plugin]> = try await request(path: "/api/plugin", server: server)
-    guard let plugin = payload.data.first(where: { $0.id == OpenCodeNotifyPluginStatus.pluginID }) else { return .missing }
-    return plugin.state?.status == "active" ? .active : .inactive
+  }
+
+  @concurrent
+  static func requestMutedPushSessions(_ server: OpenCodeServer, deviceID: String) async throws(OpenCodeClientError) -> Set<String>? {
+    struct Bell: Decodable, Sendable { var level: String }
+    struct Device: Decodable, Sendable {
+      var id: String
+      var sessions: [String: Bell]
+    }
+    struct Info: Decodable, Sendable { var devices: [Device] }
+    let reply: DataPayload<Info> = try await request(
+      path: "/api/experimental/push",
+      timeout: 3, retry: .once, followsRedirects: false, server: server
+    )
+    guard let device = reply.data.devices.first(where: { $0.id == deviceID }) else { return nil }
+    var muted = Set<String>()
+    for (sessionID, bell) in device.sessions where bell.level == "none" {
+      muted.insert(sessionID)
+    }
+    return muted
+  }
+
+  @concurrent
+  static func requestSetPushSessionMuted(
+    _ server: OpenCodeServer, deviceID: String, sessionID: String, muted: Bool
+  ) async throws(OpenCodeClientError) {
+    struct Bell: Encodable { var level: String }
+    _ = try await perform(
+      path: "/api/experimental/push/device/\(deviceID)/session/\(sessionID)",
+      method: muted ? "PUT" : "DELETE",
+      body: muted ? try encodedBody(Bell(level: "none")) : nil,
+      timeout: 3, idempotency: .idempotent, retry: .once, followsRedirects: false, server: server
+    )
   }
 }

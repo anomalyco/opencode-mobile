@@ -20,8 +20,6 @@ struct SessionSheetFeature {
     var failure: Failure?
     /// Auto Rename failed: the title stays and says so briefly, no alert.
     var autoRenameFailed = false
-    /// Always Notify is being written; the switch shows the value it's moving to.
-    var alwaysNotifyPending: Bool?
     /// The composer's pick waiting for the next send: compaction applies it
     /// first, as the TUI does.
     var pendingModel: OpenCodeModelRef?
@@ -69,8 +67,6 @@ struct SessionSheetFeature {
     case readTapped
     case muteTapped
     case openAtLaunchTapped
-    case alwaysNotifyToggled(Bool)
-    case alwaysNotifyFinished(Bool, OpenCodeClientError?, sessionID: String)
     case archiveTapped
     case deleteTapped
     case deleteConfirmed
@@ -87,7 +83,6 @@ struct SessionSheetFeature {
       case toggleRead
       case toggleMute
       case toggleOpenAtLaunch
-      case alwaysNotifyChanged(Bool)
       case archiveSession
       case deleteSession
     }
@@ -97,8 +92,6 @@ struct SessionSheetFeature {
   @Dependency(\.uuid) var uuid
   @Dependency(\.haptics) var haptics
   @Dependency(\.continuousClock) var clock
-  @Dependency(\.sessionNotifications) var sessionNotifications
-  @Dependency(\.notificationPermission) var notificationPermission
   @Dependency(\.sessionExport) var sessionExport
   @Dependency(\.pasteboard) var pasteboard
 
@@ -285,43 +278,6 @@ struct SessionSheetFeature {
 
       case .archiveTapped:
         return .send(.delegate(.archiveSession))
-
-      case let .alwaysNotifyToggled(isOn):
-        guard state.alwaysNotifyPending == nil else { return .none }
-        state.alwaysNotifyPending = isOn
-        let (server, sessionID, notifications) = (state.server, state.sessionID, sessionNotifications)
-        let permission = notificationPermission
-        return .run { send in
-          do throws(OpenCodeClientError) {
-            var callbackURL: URL?
-            if isOn {
-              // Never asked yet: iOS Settings has no Notifications row for the
-              // app until it asks, so ask here rather than send people there.
-              if await permission.status() == .notDetermined {
-                _ = await permission.request()
-              }
-              // The same callback a send attaches: nil when notifications are off.
-              callbackURL = await notifications.callbackURL(server)
-              guard callbackURL != nil else {
-                throw OpenCodeClientError(message: "Turn on notifications in Settings first.")
-              }
-            }
-            try await openCodeClient.setAlwaysNotify(server, sessionID, callbackURL)
-            await send(.alwaysNotifyFinished(isOn, nil, sessionID: sessionID))
-          } catch {
-            await send(.alwaysNotifyFinished(isOn, error, sessionID: sessionID))
-          }
-        }
-
-      case let .alwaysNotifyFinished(isOn, error, sessionID):
-        guard sessionID == state.sessionID else { return .none }
-        state.alwaysNotifyPending = nil
-        if let error {
-          state.failure = Failure(title: isOn ? "Couldn’t Turn On Always Notify" : "Couldn’t Turn Off Always Notify", message: error.message)
-          haptics.play(.error)
-          return .none
-        }
-        return .send(.delegate(.alwaysNotifyChanged(isOn)))
 
       case .deleteTapped:
         state.confirmsDeletion = true

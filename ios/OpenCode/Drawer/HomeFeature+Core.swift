@@ -24,13 +24,14 @@ extension HomeFeature {
       return reduceCatchUp(into: &state, action: action)
 
     case .notificationSettingsRequested,
-         .notificationPermissionLoaded,
-         .enableNotificationsTapped,
-         .notificationPermissionRequested,
-         .notificationSettingsOpened,
-         .notifyPluginCheckRequested,
-         .notifyPluginChecked,
-         .notifyPluginSetUpTapped:
+         .notificationsLoaded,
+         .notificationOfferRequested,
+         .notificationOfferLoaded,
+         .notificationsToggled,
+         .notificationLevelPicked,
+         .notificationsChanged,
+         .openNotificationSettingsTapped,
+         .notificationSettingsOpened:
       return reduceNotifications(into: &state, action: action)
 
     case .task,

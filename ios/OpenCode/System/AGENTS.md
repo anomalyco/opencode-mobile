@@ -15,7 +15,7 @@ Specs: [docs/system-integrations.md](../../docs/system-integrations.md), [docs/d
 Several files in `OpenCode/System/` are compiled directly into app extensions that **do not link TCA (`ComposableArchitecture`) or `Sharing`**:
 
 - **Compiled into `OpenCodeShare`:** `ShareHandoff.swift`, `SharedImageEncoder.swift`, `ComposerFileStaging.swift`, `SharedItemLoader.swift`, `ShareCredentials.swift`, `ShareSender.swift`, `ShareConversation.swift`, `ShareComposition.swift`, `ShareDictation.swift`, `ShareSuggestion.swift` (alongside `Core/AppGroup.swift`, `Composer/AttachmentFileType.swift`, and `Server/OpenCodeServer.swift`). Keep these `Foundation` / `AVFAudio` / `Observation` / `UIKit` / `Intents` / `ImageIO` / `Security` only.
-- **Compiled into `OpenCodeNotifications`:** `AppBadgeLedger.swift`, `NotificationContent.swift`, `NotificationCrypto.swift`, `NotificationKeyStore.swift`. Apple frameworks only; the extension reads the dedicated notification Keychain group, not server credentials.
+- **Compiled into `OpenCodeNotifications`:** `AppBadgeLedger.swift`, `NotificationContent.swift`, `NotificationCrypto.swift`, `NotificationKeyStore.swift`, `PushMessage.swift`, `PushLedger.swift`, `PushShown.swift`. Apple frameworks only; the extension reads the dedicated notification Keychain group, not server credentials.
 - **Compiled into `OpenCodeWidgets` (`OPENCODE_WIDGETS`):** `VoiceCallActivity.swift`, `DictationActivity.swift`, `SystemAction.swift`, `ControlIntents.swift`, `SystemEntities.swift`, `SessionDirectory.swift`. Note that `OpenCodeWidgets` has **no App Group entitlement**; widget entity queries read from the shared Keychain access group via `SessionDirectory.forQueries` (`#if OPENCODE_WIDGETS`).
 
 ## Canonical primitives (reuse, don't duplicate)

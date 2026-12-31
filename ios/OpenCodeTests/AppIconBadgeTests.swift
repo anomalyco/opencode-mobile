@@ -200,12 +200,12 @@ struct AppIconBadgeTests {
     await store.send(.attentionRefreshed(["waiting"]))
     let before = published.value.count
 
-    await store.send(.notificationPermissionLoaded(.enabled))
+    await store.send(.notificationsLoaded(.enabled, PushSetting()))
     #expect(published.value.count == before + 1)
     #expect(published.value.last?.sessionIDs == ["unread", "waiting"])
 
     // Reading the same permission again publishes nothing.
-    await store.send(.notificationPermissionLoaded(.enabled))
+    await store.send(.notificationsLoaded(.enabled, PushSetting()))
     #expect(published.value.count == before + 1)
     await store.skipInFlightEffects()
   }
@@ -226,6 +226,11 @@ struct AppIconBadgeTests {
     )
   }
 
+  private func seal(_ text: String, ref: String, key: SymmetricKey) throws -> String {
+    let encrypted = try AES.GCM.seal(Data(text.utf8), using: key, authenticating: Data("\(NotificationCrypto.context):\(ref)".utf8))
+    return try #require(encrypted.combined).base64EncodedString()
+  }
+
   @Test func deviceBoundNotificationKeySurvivesRepeatingEnrollmentAndIsForgotten() throws {
     let ref = UUID().uuidString.lowercased()
     let store = NotificationKeyStore.live
@@ -244,85 +249,85 @@ struct AppIconBadgeTests {
     try store.establish(ref: ref, serverPublicKey: sender.publicKey.x963Representation.base64EncodedString())
     let peer = try NotificationCrypto.sharedKey(privateKey: sender, publicKey: phone, ref: ref)
     #expect(try store.sharedKey(ref: ref) == peer)
-    let message = NotificationCrypto.Payload(title: "Ready", body: "Review the change", sessionID: "ses_device", status: "succeeded")
-    let encrypted = try AES.GCM.seal(JSONEncoder().encode(message), using: peer, authenticating: Data("\(NotificationCrypto.context):\(ref)".utf8))
-    let box = try #require(encrypted.combined).base64EncodedString()
+    let raw = #"{"v":1,"type":"turn","id":"ses_device","time":10,"sessionID":"ses_device","title":"Ready","body":"Finished","data":{"outcome":"succeeded","text":"Review the change"}}"#
+    let expected = try #require(PushMessage.parse(raw))
+    let box = try seal(raw, ref: ref, key: peer)
     let remote: [AnyHashable: Any] = ["opencode": ["v": 2, "ref": ref, "box": box] as [String: Any]]
-    #expect(NotificationContent.verifiedPayload(in: remote)?.payload == message)
-    // Pairing again replaces the cached key.
+    #expect(NotificationContent.verifiedMessage(in: remote)?.message == expected)
+    // Registering again replaces the cached key.
     let resender = P256.KeyAgreement.PrivateKey()
     try store.establish(ref: ref, serverPublicKey: resender.publicKey.x963Representation.base64EncodedString())
     #expect(try store.sharedKey(ref: ref) == NotificationCrypto.sharedKey(privateKey: resender, publicKey: phone, ref: ref))
-    #expect(NotificationContent.verifiedPayload(in: remote) == nil)
+    #expect(NotificationContent.verifiedMessage(in: remote) == nil)
     try store.remove(ref: ref)
-    #expect(NotificationContent.verifiedPayload(in: remote) == nil)
+    #expect(NotificationContent.verifiedMessage(in: remote) == nil)
     #expect(throws: NotificationKeyStore.Failure.self) { try store.sharedKey(ref: ref) }
   }
 
   @Test func encryptedNotificationMatchesNodeCrypto() throws {
-    let payload = try NotificationCrypto.open(box: encryptedBox, ref: encryptedRef, key: notificationKey())
-    #expect(payload == .init(title: "Ready ✓", body: "A private result.", sessionID: "ses_interop", status: "succeeded"))
+    let text = try NotificationCrypto.openText(box: encryptedBox, ref: encryptedRef, key: notificationKey())
+    let json = try #require(JSONSerialization.jsonObject(with: Data(text.utf8)) as? NSDictionary)
+    #expect(json == ["title": "Ready ✓", "body": "A private result.", "sessionID": "ses_interop", "status": "succeeded"] as NSDictionary)
+    // The old notify-plugin payload has no `v`/`type` and is not parsed as a native push message.
+    #expect(PushMessage.parse(text) == nil)
   }
 
   @Test func encryptedNotificationRejectsWrongKeyRefAndTampering() throws {
     let key = try notificationKey()
     #expect(throws: (any Error).self) {
-      try NotificationCrypto.open(box: encryptedBox, ref: encryptedRef, key: SymmetricKey(size: .bits256))
+      try NotificationCrypto.openText(box: encryptedBox, ref: encryptedRef, key: SymmetricKey(size: .bits256))
     }
     #expect(throws: (any Error).self) {
-      try NotificationCrypto.open(box: encryptedBox, ref: "12345678-1234-1234-1234-123456789abd", key: key)
+      try NotificationCrypto.openText(box: encryptedBox, ref: "12345678-1234-1234-1234-123456789abd", key: key)
     }
     var tampered = try #require(Data(base64Encoded: encryptedBox))
     tampered[tampered.count - 1] ^= 1
     #expect(throws: (any Error).self) {
-      try NotificationCrypto.open(box: tampered.base64EncodedString(), ref: encryptedRef, key: key)
+      try NotificationCrypto.openText(box: tampered.base64EncodedString(), ref: encryptedRef, key: key)
     }
     for box in ["", "not base64", Data(repeating: 0, count: 27).base64EncodedString(), String(repeating: "A", count: 3604)] {
-      #expect(throws: (any Error).self) { try NotificationCrypto.open(box: box, ref: encryptedRef, key: key) }
+      #expect(throws: (any Error).self) { try NotificationCrypto.openText(box: box, ref: encryptedRef, key: key) }
     }
     #expect(throws: (any Error).self) { try NotificationCrypto.validate(ref: encryptedRef.uppercased()) }
   }
 
   @Test func notificationBoxLimitCountsDecodedBytes() throws {
     let key = try notificationKey()
-    var payload = NotificationCrypto.Payload(title: "Ready", body: "x", sessionID: "ses_limit", status: "succeeded")
-    let overhead = try JSONEncoder().encode(payload).count - 1
-    payload.body = String(repeating: "x", count: 2700 - 28 - overhead)
-    let aad = Data("\(NotificationCrypto.context):\(encryptedRef)".utf8)
-    let sealed = try AES.GCM.seal(JSONEncoder().encode(payload), using: key, authenticating: aad)
-    let bytes = try #require(sealed.combined)
-    #expect(bytes.count == 2700)
-    #expect(bytes.base64EncodedString().utf8.count == 3600)
-    #expect(try NotificationCrypto.open(box: bytes.base64EncodedString(), ref: encryptedRef, key: key) == payload)
-    payload.body += "x"
-    let oversized = try AES.GCM.seal(JSONEncoder().encode(payload), using: key, authenticating: aad)
-    let box = try #require(oversized.combined).base64EncodedString()
-    #expect(throws: (any Error).self) { try NotificationCrypto.open(box: box, ref: encryptedRef, key: key) }
+    let text = String(repeating: "x", count: 2700 - 28)
+    let box = try seal(text, ref: encryptedRef, key: key)
+    #expect(Data(base64Encoded: box)?.count == 2700)
+    #expect(box.utf8.count == 3600)
+    #expect(try NotificationCrypto.openText(box: box, ref: encryptedRef, key: key) == text)
+    let oversized = try seal(text + "x", ref: encryptedRef, key: key)
+    #expect(throws: (any Error).self) { try NotificationCrypto.openText(box: oversized, ref: encryptedRef, key: key) }
   }
 
   @Test func onlyAuthenticatedFieldsRenderAndTheEnvelopeStaysEncrypted() throws {
+    let key = try notificationKey()
+    let raw = #"{"v":1,"type":"turn","id":"ses_interop","time":42,"sessionID":"ses_interop","title":"Ready ✓","body":"Finished","data":{"outcome":"succeeded","text":"A private result."}}"#
+    let box = try seal(raw, ref: encryptedRef, key: key)
     let original = UNMutableNotificationContent()
     original.title = "Untrusted title"
     original.threadIdentifier = "untrusted thread"
     original.badge = 99
     original.userInfo = [
-      "opencode": ["v": 2, "ref": encryptedRef, "box": encryptedBox, "sessionID": "ses_forged", "status": "failed"],
+      "opencode": ["v": 2, "ref": encryptedRef, "box": box, "sessionID": "ses_forged", "status": "failed"],
       "opencode-share": ["sessionID": "ses_forged"],
     ]
-    let key = try notificationKey()
-    let verified = try #require(NotificationContent.verifiedPayload(in: original.userInfo, sharedKey: { _ in key }))
+    let verified = try #require(NotificationContent.verifiedMessage(in: original.userInfo, sharedKey: { _ in key }))
     #expect(verified.ref == encryptedRef)
-    #expect(verified.payload.sessionID == "ses_interop")
+    #expect(verified.message.sessionID == "ses_interop")
     let content = NotificationContent.content(original, verified: verified)
     #expect(content.title == "Ready ✓")
     #expect(content.body == "A private result.")
     #expect(content.threadIdentifier == "\(encryptedRef):ses_interop")
+    #expect(content.categoryIdentifier == NotificationContent.CategoryID.turnReply)
     #expect(content.badge == nil)
     #expect(content.userInfo["opencode-share"] == nil)
     let envelope = try #require(content.userInfo["opencode"] as? [String: Any])
     #expect(Set(envelope.keys) == ["v", "ref", "box"])
-    #expect(envelope["box"] as? String == encryptedBox)
-    #expect(NotificationContent.verifiedPayload(in: content.userInfo, sharedKey: { _ in key })?.payload == verified.payload)
+    #expect(envelope["box"] as? String == box)
+    #expect(NotificationContent.verifiedMessage(in: content.userInfo, sharedKey: { _ in key })?.message == verified.message)
   }
 
   @Test func unavailableKeysMissingBoxesAndTimeoutStayGeneric() throws {
@@ -330,7 +335,7 @@ struct AppIconBadgeTests {
     original.title = "Unverified title"
     original.badge = 99
     original.userInfo = ["opencode": ["v": 2, "ref": encryptedRef, "box": encryptedBox, "sessionID": "ses_forged"]]
-    let blocked = NotificationContent.verifiedPayload(in: original.userInfo, sharedKey: { _ in
+    let blocked = NotificationContent.verifiedMessage(in: original.userInfo, sharedKey: { _ in
       throw NotificationKeyStore.Failure.missingKey
     })
     #expect(blocked == nil)
@@ -344,7 +349,7 @@ struct AppIconBadgeTests {
     #expect(envelope["sessionID"] == nil)
     #expect(envelope["box"] as? String == encryptedBox)
     let key = try notificationKey()
-    #expect(NotificationContent.verifiedPayload(in: ["opencode": ["v": 2, "ref": encryptedRef, "sessionID": "ses_forged"]], sharedKey: { _ in key }) == nil)
+    #expect(NotificationContent.verifiedMessage(in: ["opencode": ["v": 2, "ref": encryptedRef, "sessionID": "ses_forged"]], sharedKey: { _ in key }) == nil)
   }
 
   @Test func notificationKeysAreReadOnceUntilTheKeyChanges() {
@@ -565,12 +570,16 @@ struct AppIconBadgeTests {
   struct Forgotten {
     let badges = LockIsolated<[String]>([])
     let notifications = LockIsolated<[String]>([])
+    let unregistered = LockIsolated<[OpenCodeServer]>([])
+    let moved = LockIsolated<[(String, String)]>([])
     let system = LockIsolated<[String]>([])
   }
 
   func forgetting(_ forgotten: Forgotten) -> (inout DependencyValues) -> Void {
     { values in
       values.appIconBadge = .init(publish: { _, _ in }, forget: { id in forgotten.badges.withValue { $0.append(id) } })
+      values.sessionNotifications.move = { old, newID in forgotten.moved.withValue { $0.append((old.persistenceID, newID)) } }
+      values.sessionNotifications.unregister = { server in forgotten.unregistered.withValue { $0.append(server) } }
       values.sessionNotifications.forget = { id in forgotten.notifications.withValue { $0.append(id) } }
       values.systemIntegration.removeServer = { key in forgotten.system.withValue { $0.append(key) } }
     }
@@ -595,7 +604,9 @@ struct AppIconBadgeTests {
     await store.finish()
     #expect(store.state.savedServers == [repaired])
     #expect(forgotten.badges.value == [old.persistenceID])
-    #expect(forgotten.notifications.value == [old.persistenceID])
+    #expect(forgotten.moved.value.map(\.0) == [old.persistenceID])
+    #expect(forgotten.moved.value.map(\.1) == [repaired.persistenceID])
+    #expect(forgotten.notifications.value.isEmpty)
     #expect(forgotten.system.value == [ShareConversation.serverKey(for: old.persistenceID)])
   }
 
@@ -629,7 +640,28 @@ struct AppIconBadgeTests {
     await store.receive(\.homeResponse)
     #expect(store.state.savedServer?.persistenceID != original.persistenceID)
     #expect(forgotten.badges.value == [original.persistenceID])
+    #expect(forgotten.unregistered.value == [original])
     #expect(forgotten.notifications.value == [original.persistenceID])
+    #expect(forgotten.moved.value.isEmpty)
+  }
+
+  @Test func anEditKeepingTheSameOriginMovesItsPushRegistration() async {
+    let original = OpenCodeServer(url: "http://192.168.1.20:4096", username: "opencode", password: "secret")
+    let forgotten = Forgotten()
+    let store = makeEditedServerStore(original, forgotten: forgotten) { _ in
+      .init(projects: [], sessions: [], activeSessionIDs: [])
+    }
+    await store.send(.editServerTapped(original))
+    await store.send(.binding(BindingAction<AppFeature.State>.allCasePaths.username.embed("kit")))
+    await store.send(.connectButtonTapped)
+    await store.receive(\.healthResponse)
+    await store.receive(\.homeResponse)
+    let savedID = store.state.savedServer?.persistenceID
+    #expect(savedID != nil && savedID != original.persistenceID)
+    #expect(forgotten.moved.value.map(\.0) == [original.persistenceID])
+    #expect(forgotten.moved.value.map(\.1) == [savedID ?? ""])
+    #expect(forgotten.unregistered.value.isEmpty)
+    #expect(forgotten.notifications.value.isEmpty)
   }
 
   @Test func anEditWhoseSessionsFailKeepsTheOriginalsState() async {

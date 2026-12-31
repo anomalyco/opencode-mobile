@@ -54,7 +54,6 @@ private struct SessionSheetContent: View {
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.colorSchemeContrast) private var colorSchemeContrast
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Dependency(\.sessionNotifications) private var sessionNotifications
   /// The content's height, so the sheet opens just tall enough for it.
   @State private var contentHeight: CGFloat = 420
   @ScaledMetric(relativeTo: .title2) private var orbSize: CGFloat = 22
@@ -74,9 +73,6 @@ private struct SessionSheetContent: View {
         tiles
         detailsCard
         mediaCard
-        if isListRow, sessionNotifications.isAvailable {
-          alwaysNotifyCard
-        }
         if isListRow {
           deleteRow
         }
@@ -464,26 +460,6 @@ private struct SessionSheetContent: View {
     .accessibilityValue("Files and links")
     .accessibilityAddTraits(.isButton)
     .accessibilityIdentifier("session-sheet-media")
-  }
-
-  // MARK: Always Notify
-
-  private var alwaysNotifyCard: some View {
-    let isOn = sheet.alwaysNotifyPending ?? session?.alwaysNotify ?? false
-    return VStack(alignment: .leading, spacing: 8) {
-      Toggle("Always Notify", isOn: Binding(get: { isOn }, set: { sheet.send(.alwaysNotifyToggled($0)) }))
-        .font(.callout)
-        .disabled(sheet.alwaysNotifyPending != nil)
-        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-        .padding(.horizontal, 16)
-        .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 10 : 0)
-        .background(cardFill, in: .rect(cornerRadius: 20, style: .continuous))
-        .accessibilityIdentifier("session-sheet-always-notify")
-      Text("Notify this \(ThisDevice.name) whenever a reply finishes, even ones you didn’t send from here.")
-        .font(.footnote)
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 16)
-    }
   }
 
   // MARK: Delete

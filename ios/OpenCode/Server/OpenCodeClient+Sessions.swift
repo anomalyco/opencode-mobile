@@ -241,12 +241,16 @@ nonisolated extension OpenCodeClient {
     )
   }
 
+  /// Removes a leftover `metadata.notification` written by the old Always Notify
+  /// switch when it points at one of this phone's callbacks, so an installed
+  /// legacy notify plugin stops sending duplicate alerts after upgrading.
   @concurrent
-  static func requestSetAlwaysNotify(
+  static func requestClearLegacyAlwaysNotify(
     _ server: OpenCodeServer,
     sessionID: String,
-    callbackURL: URL?
+    matchingCallbackURLs: Set<String>
   ) async throws(OpenCodeClientError) {
+    guard !matchingCallbackURLs.isEmpty else { return }
     // PATCH replaces the whole metadata object, so merge into what's there.
     // Metadata that can't be read fails here rather than being wiped.
     let current = try await perform(path: "/api/session/\(sessionID)", server: server)
@@ -254,20 +258,16 @@ nonisolated extension OpenCodeClient {
     guard let info = (try? JSONSerialization.jsonObject(with: current.data) as? [String: Any])?["data"] as? [String: Any] else {
       throw unreadable
     }
-    var metadata: [String: Any] = [:]
-    if let existing = info["metadata"], !(existing is NSNull) {
-      guard let object = existing as? [String: Any] else { throw unreadable }
-      metadata = object
-    }
-    if let callbackURL {
-      metadata["notification"] = ["always": true, "callbackURL": callbackURL.absoluteString]
-    } else {
-      metadata.removeValue(forKey: "notification")
-    }
+    guard let existing = info["metadata"], !(existing is NSNull) else { return }
+    guard var metadata = existing as? [String: Any] else { throw unreadable }
+    guard let notification = metadata["notification"] as? [String: Any],
+          (notification["always"] as? Bool) == true,
+          let callbackURL = notification["callbackURL"] as? String,
+          matchingCallbackURLs.contains(callbackURL) else { return }
+    metadata.removeValue(forKey: "notification")
     guard let body = try? JSONSerialization.data(withJSONObject: ["metadata": metadata]) else {
       throw OpenCodeClientError(message: "Couldn’t update the session")
     }
-    // Sets the whole metadata object to the same value each time.
     _ = try await perform(path: "/api/session/\(sessionID)", method: "PATCH", body: body, idempotency: .idempotent, server: server)
   }
 

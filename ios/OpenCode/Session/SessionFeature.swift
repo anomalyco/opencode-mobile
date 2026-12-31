@@ -947,7 +947,6 @@ struct SessionFeature {
   @Dependency(\.composerPersistence) var composerPersistence
   @Dependency(\.undeliveredPrompts) var undeliveredPrompts
   @Dependency(\.promptOutbox) var promptOutbox
-  @Dependency(\.sessionNotifications) var sessionNotifications
   @Dependency(\.haptics) var haptics
   @Dependency(\.soundEffects) var soundEffects
   @Dependency(\.sceneWindow) var sceneWindow

@@ -652,29 +652,6 @@ extension SessionFeatureTests {
     started.continuation.finish()
   }
 
-  @Test func composerSendCarriesThisPhonesNotificationCallback() async {
-    let session = testSession(id: "ses_notify", title: "Notify")
-    var state = makeState(session: session, cachedItems: [])
-    state.draft = "Fix the bug"
-    let callback = URL(string: "https://relay.example/v1/notify/sealed")!
-    let seen = LockIsolated<[URL?]>([])
-    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.uuid = .incrementing
-      $0.sessionNotifications.callbackURL = { _ in callback }
-      $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in
-        seen.withValue { $0.append(PromptNotification.callbackURL) }
-      }
-      $0.openCodeClient.pendingInputs = { _, _ in [] }
-      $0.openCodeClient.waitForIdle = { _, _ in try? await Task.sleep(for: .seconds(60)) }
-    }
-    store.exhaustivity = .off(showSkippedAssertions: false)
-    await store.send(.sendTapped)
-    await store.receive(\.promptAdmitted)
-    await store.skipInFlightEffects()
-    #expect(seen.value == [callback])
-    #expect(PromptNotification.callbackURL == nil, "The callback must not leak beyond the send")
-  }
-
   /// A send from a reader browsing a long session lets go of the rows they
   /// were reading in the send's own update, so the list applies one
   /// snapshot rather than trimming them a frame into its glide to the end.

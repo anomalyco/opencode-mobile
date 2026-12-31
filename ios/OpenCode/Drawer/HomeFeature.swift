@@ -373,22 +373,9 @@ struct HomeFeature {
       var sentAt: Date
     }
     @Shared(.initializedInboxServerIDs) var initializedInboxServerIDs: Set<String>
-    typealias NotifyPluginCheck = HomeNotificationsFeature.NotifyPluginCheck
     var notificationPermission: NotificationPermission? {
       get { notificationState.notificationPermission }
       set { notificationState.notificationPermission = newValue }
-    }
-    var isRequestingNotifications: Bool {
-      get { notificationState.isRequestingNotifications }
-      set { notificationState.isRequestingNotifications = newValue }
-    }
-    var notificationSetupError: String? {
-      get { notificationState.notificationSetupError }
-      set { notificationState.notificationSetupError = newValue }
-    }
-    var notifyPlugin: NotifyPluginCheck? {
-      get { notificationState.notifyPlugin }
-      set { notificationState.notifyPlugin = newValue }
     }
     var pendingDeletion: OpenCodeSession?
     var pendingRename: SessionRenamePrompt?
@@ -802,14 +789,14 @@ struct HomeFeature {
     /// Opens this app's iOS Settings page (e.g. for Local Network permission).
     case openIOSSettingsRequested
     case notificationSettingsRequested
-    case notificationPermissionLoaded(NotificationPermission)
-    case enableNotificationsTapped
-    case notificationPermissionRequested(NotificationPermission)
+    case notificationsLoaded(NotificationPermission, PushSetting)
+    case notificationOfferRequested
+    case notificationOfferLoaded(Bool?)
+    case notificationsToggled(Bool)
+    case notificationLevelPicked(PushLevel)
+    case notificationsChanged(NotificationPermission, PushSetting, String?)
+    case openNotificationSettingsTapped
     case notificationSettingsOpened(Bool)
-    case notifyPluginCheckRequested
-    case notifyPluginChecked(OpenCodeNotifyPluginStatus?)
-    /// Opens a draft whose prompt asks OpenCode to install the plugin.
-    case notifyPluginSetUpTapped
     case settingsTapped
     /// The drawer visually reached the other edge: its haptic.
     case sessionDrawerArrived(isOpen: Bool)

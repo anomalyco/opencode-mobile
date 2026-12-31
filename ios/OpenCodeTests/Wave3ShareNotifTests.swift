@@ -108,7 +108,7 @@ struct NotificationContentBadgeTests {
     .init(
       ref: ref,
       box: "opaque-box",
-      payload: .init(title: "Done", body: "Ready", sessionID: sessionID, status: "succeeded")
+      message: .init(version: 1, type: "turn", id: sessionID, sessionID: sessionID, title: "Done", body: "Ready", turn: .init(outcome: "succeeded"))
     )
   }
 

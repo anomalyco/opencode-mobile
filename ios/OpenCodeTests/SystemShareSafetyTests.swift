@@ -313,17 +313,15 @@ struct SystemShareSafetyTests {
   @Test func shareCredentialsMigrationStaysReadOnlyOnLoadAndPersistsOnPublish() throws {
     let raw = KeychainStorage.inMemory()
     let store = ShareCredentialStore.backed(by: raw)
-    var legacy = ShareCredentials(
-      server: testServer,
-      callbackURL: URL(string: "https://relay.example/v1/notify/sealed")
-    )
+    var legacy = ShareCredentials(server: testServer)
     legacy.version = 1
-    let legacyData = try JSONEncoder().encode(legacy)
+    var legacyJSON = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(legacy)) as? [String: Any])
+    legacyJSON["callbackURL"] = "https://relay.example/v1/notify/sealed"
+    let legacyData = try JSONSerialization.data(withJSONObject: legacyJSON)
     raw.set(legacyData, for: "server")
 
     let loaded = try #require(store.load())
     #expect(loaded.version == ShareCredentials.currentVersion)
-    #expect(loaded.callbackURL == nil)
     #expect(loaded.server == testServer)
     #expect(raw.data(for: "server") == legacyData)
 
@@ -345,7 +343,8 @@ struct SystemShareSafetyTests {
     let publishedData = try #require(raw.data(for: "server"))
     let published = try JSONDecoder().decode(ShareCredentials.self, from: publishedData)
     #expect(published.version == 2)
-    #expect(published.callbackURL == nil)
+    let publishedJSON = try #require(JSONSerialization.jsonObject(with: publishedData) as? [String: Any])
+    #expect(publishedJSON["callbackURL"] == nil)
     #expect(published.server == testServer)
 
     ShareCredentials.publish(ShareCredentials(server: testServer), to: countingStore)

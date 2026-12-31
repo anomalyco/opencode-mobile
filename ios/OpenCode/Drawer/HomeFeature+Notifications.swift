@@ -2,34 +2,50 @@ import ComposableArchitecture
 import Foundation
 
 extension HomeFeature {
-  /// Asks the user's own OpenCode to install the plugin; they review it before sending.
-  static let notifyPluginSetUpPrompt = """
-    Set up OpenCode iOS notifications on this server. Run `opencode plugin add \
-    \(OpenCodeNotifyPluginStatus.packageEntry)`, which installs the plugin and adds it to my global OpenCode \
-    config. If that command isn't available, add "\(OpenCodeNotifyPluginStatus.packageEntry)" to the "plugins" \
-    array of ~/.config/opencode/opencode.json (or opencode.jsonc, whichever exists), keeping every other entry \
-    and any comments. If the config lists "\(OpenCodeNotifyPluginStatus.legacyPackageEntry)", remove that entry. \
-    Don't restart the server: OpenCode reloads config changes on its own. Then confirm a plugin with ID \
-    "\(OpenCodeNotifyPluginStatus.pluginID)" is active (`opencode api get /api/plugin`). If it's listed but not \
-    active, tell me why (the server log says) before changing anything else. Tell me if anything went wrong.
-    """
-
   func reduceNotifications(into state: inout State, action: Action) -> Effect<Action> {
+    let permission: NotificationPermission
     switch action {
-    case let .notificationPermissionLoaded(permission):
-      let changed = state.notificationPermission != permission
-      // Share credentials and the app badge belong to Home's cross-feature publication.
-      let credentials = changed && state.hasConnected ? publishShareCredentials(state.server) : .none
-      return .merge(credentials, changed && permission == .enabled ? publishAppBadge(state) : .none)
-
-    case .notifyPluginSetUpTapped:
-      // Try It's path: onto the new-session draft, keeping anything already typed there.
-      return tryWhatsNew(.prompt(HomeFeature.notifyPluginSetUpPrompt), from: "notification-plugin-setup", &state)
-
-
+    case let .notificationsLoaded(loaded, _):
+      permission = loaded
+    case let .notificationsChanged(changed, _, _):
+      permission = changed
     default:
       return .none
     }
+    guard permission == .enabled, state.notificationPermission != permission else { return .none }
+    return .merge(registerForPush(state.server), publishAppBadge(state))
+  }
+
+  /// Removes this server's notifications a lost clear left behind: a read or
+  /// archived session's, or an answered request's.
+  func removeStaleNotifications(_ state: State) -> Effect<Action> {
+    guard state.isConnected, state.snapshotLoaded, state.noticeReadiness == .settled else { return .none }
+    let status = state.statusSnapshot()
+    var read = Set<String>()
+    for session in state.sessions where session.parentID == nil {
+      if session.isArchived || !status.isUnread(session) {
+        read.insert(session.id)
+      }
+    }
+    let waiting = state.attentionSessionIDs
+    let serverKey = state.server.persistenceID
+    let readIDs = read
+    let delivered = deliveredNotifications
+    return .run { _ in await delivered.removeStale(serverKey, readIDs, waiting) }
+  }
+
+  /// Clears leftover `Always Notify` metadata pointing at this device's callback
+  /// so an installed legacy notify plugin stops sending duplicate alerts.
+  func clearLegacyAlwaysNotify(_ state: State) -> Effect<Action> {
+    var ids: [String] = []
+    for session in state.sessions where session.parentID == nil && session.alwaysNotify {
+      ids.append(session.id)
+    }
+    guard !ids.isEmpty else { return .none }
+    let server = state.server
+    let sessionIDs = ids
+    let sessionNotifications = sessionNotifications
+    return .run { _ in await sessionNotifications.clearLegacyAlwaysNotify(server, sessionIDs) }
   }
 
   /// Shows Catch Up's count on the icon, once it can be trusted.

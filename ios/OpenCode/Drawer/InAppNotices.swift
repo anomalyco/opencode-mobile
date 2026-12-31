@@ -191,25 +191,29 @@ nonisolated struct DeliveredNotificationsClient: Sendable {
   var removeAll: @Sendable (_ sessionIDs: Set<String>) async -> Void
   /// Only their needs-input notifications, once the request is answered.
   var removeNeedsInput: @Sendable (_ sessionIDs: Set<String>) async -> Void
+  /// Removes a server's notifications a lost clear left behind: read/archived
+  /// sessions and answered requests.
+  var removeStale: @Sendable (_ serverKey: String, _ read: Set<String>, _ waiting: Set<String>) async -> Void = { _, _, _ in }
 }
 
 nonisolated extension DeliveredNotificationsClient: DependencyKey {
   static let liveValue = Self(
     removeAll: { await DeliveredNotifications.remove(sessionIDs: $0, needsInputOnly: false) },
-    removeNeedsInput: { await DeliveredNotifications.remove(sessionIDs: $0, needsInputOnly: true) }
+    removeNeedsInput: { await DeliveredNotifications.remove(sessionIDs: $0, needsInputOnly: true) },
+    removeStale: { await DeliveredNotifications.removeStale(serverKey: $0, read: $1, waiting: $2) }
   )
   static let testValue = Self(removeAll: { _ in }, removeNeedsInput: { _ in })
 }
 
 nonisolated enum DeliveredNotifications {
-  /// Statuses a needs-input notification carries in `opencode.status`.
+  /// Statuses/types that wait on an answer.
   static let needsInputStatuses: Set<String> = ["needs-input", "permission", "question", "form"]
 
   static func sessionID(of content: UNNotificationContent) -> String? {
     if let payload = content.userInfo["opencode"] as? [String: Any] {
       if payload["v"] != nil {
         return NotificationContent.threadSessionID(of: content)
-          ?? NotificationContent.verifiedPayload(in: content.userInfo)?.payload.sessionID
+          ?? NotificationContent.verifiedMessage(in: content.userInfo)?.message.sessionID
       }
       if let id = payload["sessionID"] as? String { return id }
     }
@@ -217,9 +221,15 @@ nonisolated enum DeliveredNotifications {
   }
 
   static func isNeedsInput(_ content: UNNotificationContent) -> Bool {
-    // Encrypted previews are run completions, not local pending-request notices.
-    guard let payload = content.userInfo["opencode"] as? [String: Any], payload["v"] == nil,
-          let status = payload["status"] as? String else { return false }
+    if let fromCategory = NotificationContent.CategoryID.isNeedsInput(content.categoryIdentifier) {
+      return fromCategory
+    }
+    guard let payload = content.userInfo["opencode"] as? [String: Any] else { return false }
+    if payload["v"] != nil {
+      guard let type = NotificationContent.verifiedMessage(in: content.userInfo)?.message.type else { return false }
+      return needsInputStatuses.contains(type)
+    }
+    guard let status = payload["status"] as? String else { return false }
     return needsInputStatuses.contains(status)
   }
 
@@ -228,11 +238,65 @@ nonisolated enum DeliveredNotifications {
   static func remove(sessionIDs: Set<String>, needsInputOnly: Bool) async {
     guard !sessionIDs.isEmpty else { return }
     let center = UNUserNotificationCenter.current()
-    let identifiers = await center.deliveredNotifications().compactMap { notification -> String? in
+    var identifiers: [String] = []
+    for notification in await center.deliveredNotifications() {
       let content = notification.request.content
-      guard !needsInputOnly || isNeedsInput(content) else { return nil }
-      guard let id = sessionID(of: content), sessionIDs.contains(id) else { return nil }
-      return notification.request.identifier
+      if needsInputOnly && !isNeedsInput(content) { continue }
+      guard let id = sessionID(of: content), sessionIDs.contains(id) else { continue }
+      identifiers.append(notification.request.identifier)
+    }
+    guard !identifiers.isEmpty else { return }
+    center.removeDeliveredNotifications(withIdentifiers: identifiers)
+  }
+
+  /// Removes notifications matching `<ref>:<id>` keys (from a silent `clear`),
+  /// plus any request identifiers recorded in `PushLedger`.
+  @concurrent
+  static func remove(keys: Set<String>, requestIDs: [String]) async {
+    var identifiers = Set(requestIDs)
+    let center = UNUserNotificationCenter.current()
+    if !keys.isEmpty {
+      for notification in await center.deliveredNotifications() {
+        let id = notification.request.identifier
+        if identifiers.contains(id) { continue }
+        guard let verified = NotificationContent.verifiedMessage(in: notification.request.content.userInfo) else { continue }
+        if keys.contains(verified.message.ledgerKey(ref: verified.ref)) {
+          identifiers.insert(id)
+        }
+      }
+    }
+    guard !identifiers.isEmpty else { return }
+    center.removeDeliveredNotifications(withIdentifiers: Array(identifiers))
+  }
+
+  /// Removes this server's notifications that its fresh session list has settled:
+  /// a needs-input one whose session is no longer `waiting`, and any other whose
+  /// session is in `read`.
+  @concurrent
+  static func removeStale(serverKey: String, read: Set<String>, waiting: Set<String>) async {
+    guard let ref = await MainActor.run(body: { SessionNotifications.shared.savedRef(forServerKey: serverKey) }) else { return }
+    let center = UNUserNotificationCenter.current()
+    var identifiers: [String] = []
+    for notification in await center.deliveredNotifications() {
+      let content = notification.request.content
+      guard let envelope = NotificationContent.Envelope(content.userInfo), envelope.ref == ref else { continue }
+      guard let id = sessionID(of: content) else { continue }
+      let stale = isNeedsInput(content) ? !waiting.contains(id) : read.contains(id)
+      if stale { identifiers.append(notification.request.identifier) }
+    }
+    guard !identifiers.isEmpty else { return }
+    center.removeDeliveredNotifications(withIdentifiers: identifiers)
+  }
+
+  /// Removes every delivered notification belonging to a removed server's `ref`.
+  @concurrent
+  static func removeServer(ref: String) async {
+    let center = UNUserNotificationCenter.current()
+    var identifiers: [String] = []
+    for notification in await center.deliveredNotifications() {
+      guard let envelope = NotificationContent.Envelope(notification.request.content.userInfo),
+            envelope.ref == ref else { continue }
+      identifiers.append(notification.request.identifier)
     }
     guard !identifiers.isEmpty else { return }
     center.removeDeliveredNotifications(withIdentifiers: identifiers)
