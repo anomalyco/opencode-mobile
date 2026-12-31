@@ -614,46 +614,32 @@ final class InlineAudioPlayerController {
     @Dependency(\.inlineVideoPlayer) var inlineVideo
     inlineVideo.pause()
     let key = Key(file: file, server: server, directory: directory)
+    let resumeAt: TimeInterval
     if activeKey == key {
       switch activePhase {
       case .playing:
         pause()
+        return
       case .loading:
         stopActive(savePausedPosition: true)
+        return
       case .paused:
         if let handle = activeHandle {
           if failedKeys.contains(key) { failedKeys.remove(key) }
           activeWantsToPlay = true
           activePhase = activeIsReady ? .playing : .loading
           activateAudioAndPlay(generation: generation, handle: handle)
-        } else {
-          startLoading(
-            key: key,
-            file: file,
-            server: server,
-            directory: directory,
-            fallbackPaths: resolvedFallbackPaths(for: file),
-            allowStreaming: true,
-            didFallback: false,
-            resumeAt: pausedElapsed[key] ?? activeElapsed
-          )
+          return
         }
+        resumeAt = pausedElapsed[key] ?? activeElapsed
       case .idle, .failed:
-        startLoading(
-          key: key,
-          file: file,
-          server: server,
-          directory: directory,
-          fallbackPaths: resolvedFallbackPaths(for: file),
-          allowStreaming: true,
-          didFallback: false,
-          resumeAt: 0
-        )
+        resumeAt = 0
       }
-      return
+    } else {
+      stopActive(savePausedPosition: true)
+      resumeAt = pausedElapsed[key] ?? 0
     }
 
-    stopActive(savePausedPosition: true)
     startLoading(
       key: key,
       file: file,
@@ -662,7 +648,7 @@ final class InlineAudioPlayerController {
       fallbackPaths: resolvedFallbackPaths(for: file),
       allowStreaming: true,
       didFallback: false,
-      resumeAt: pausedElapsed[key] ?? 0
+      resumeAt: resumeAt
     )
   }
 
@@ -921,20 +907,9 @@ final class InlineAudioPlayerController {
 
   private func handleEnded(key: Key, generation currentGeneration: Int) {
     guard generation == currentGeneration, activeKey == key else { return }
-    generation &+= 1
-    activationToken &+= 1
-    teardownBox.setLoadTask(nil)
-    teardownActiveHandle()
-    releaseAudioHolder()
+    resetActivePlayback()
     pausedElapsed.removeValue(forKey: key)
-    activeWantsToPlay = false
-    activeIsReady = false
-    activeKey = nil
-    activePhase = .idle
-    activeElapsed = 0
-    activeDuration = nil
-    activeSourceContext = nil
-    activeDidFallbackFromStreaming = false
+    clearActiveState()
   }
 
   private func handleFailure(_ error: AgentFileError?, key: Key, generation currentGeneration: Int) {
@@ -963,13 +938,7 @@ final class InlineAudioPlayerController {
   }
 
   private func failActive() {
-    generation &+= 1
-    activationToken &+= 1
-    teardownBox.setLoadTask(nil)
-    teardownActiveHandle()
-    releaseAudioHolder()
-    activeWantsToPlay = false
-    activeIsReady = false
+    resetActivePlayback()
     if let key = activeKey {
       failedKeys.insert(key)
       pausedElapsed.removeValue(forKey: key)
@@ -987,6 +956,12 @@ final class InlineAudioPlayerController {
         activeHandle?.pause()
       }
     }
+    resetActivePlayback()
+    clearActiveState()
+    scrubbingKey = nil
+  }
+
+  private func resetActivePlayback() {
     generation &+= 1
     activationToken &+= 1
     teardownBox.setLoadTask(nil)
@@ -994,13 +969,15 @@ final class InlineAudioPlayerController {
     releaseAudioHolder()
     activeWantsToPlay = false
     activeIsReady = false
+  }
+
+  private func clearActiveState() {
     activeKey = nil
     activePhase = .idle
     activeElapsed = 0
     activeDuration = nil
     activeSourceContext = nil
     activeDidFallbackFromStreaming = false
-    scrubbingKey = nil
   }
 
   private func teardownActiveHandle() {

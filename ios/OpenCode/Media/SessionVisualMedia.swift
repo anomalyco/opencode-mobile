@@ -17,7 +17,7 @@ struct SessionVisualMedia {
     var gallery = Gallery()
     for page in pages(keeping: { $0.id == opening.id }) { gallery.add(page) }
     for page in opening.pages { gallery.add(page, prefer: page.id == opening.id) }
-    return gallery.preview(id: opening.id, server: server, directory: directory)
+    return gallery.preview(id: opening.id, server: server)
   }
 
   /// `file.directory` is where the tapped link lives; the transcript continues
@@ -29,20 +29,20 @@ struct SessionVisualMedia {
     var gallery = Gallery()
     for page in pages(keeping: { $0.id == tapped.id || path != nil && Gallery.path($0) == path }) { gallery.add(page) }
     if let existing = gallery.index(of: tapped), gallery.pages[existing].isUnavailable {
-      return gallery.preview(id: gallery.pages[existing].id, server: server, directory: directory)
+      return gallery.preview(id: gallery.pages[existing].id, server: server)
     }
     if file.directory != directory {
       // A link has no thumbnail. Use the existing transcript anchor if there
       // is one, not a same-spelled relative path in some other directory.
       if let index = gallery.index(of: tapped) {
-        return gallery.preview(id: gallery.pages[index].id, server: server, directory: directory)
+        return gallery.preview(id: gallery.pages[index].id, server: server)
       }
       if let absolute = file.target?.absolutePath {
         tapped = Page(file: file, id: "file:" + absolute)
       }
     }
     gallery.add(tapped, prefer: true)
-    return gallery.preview(id: tapped.id, server: server, directory: directory)
+    return gallery.preview(id: tapped.id, server: server)
   }
 
   private struct Gallery {
@@ -50,7 +50,7 @@ struct SessionVisualMedia {
     var byID: [String: Int] = [:]
     var byPath: [String: Int] = [:]
 
-    func preview(id: String, server: OpenCodeServer, directory: String?) -> TranscriptImagePreview {
+    func preview(id: String, server: OpenCodeServer) -> TranscriptImagePreview {
       // Outside-project media loads through anchored read roots, so swiping the
       // gallery moves smoothly across in-project and outside-project items alike.
       .init(id: id, pages: pages, server: server)

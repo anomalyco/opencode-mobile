@@ -163,18 +163,13 @@ nonisolated final class TuningStore: Observable, Sendable {
   /// Removes registered tunables whose key starts with `prefix` (for example,
   /// when an experimental surface is turned off).
   func unregister(prefix: String, excluding excludedPrefix: String? = nil) {
-    unregister { key in
-      key.hasPrefix(prefix) && (excludedPrefix == nil || !key.hasPrefix(excludedPrefix!))
-    }
-  }
-
-  private func unregister(where predicate: (String) -> Bool) {
     let removed = state.withLock { state -> Bool in
-      let matching = state.order.filter(predicate)
+      let matching = Set(state.order.filter { key in
+        key.hasPrefix(prefix) && (excludedPrefix.map { !key.hasPrefix($0) } ?? true)
+      })
       guard !matching.isEmpty else { return false }
-      let matchingSet = Set(matching)
       for key in matching { state.descriptors.removeValue(forKey: key) }
-      state.order.removeAll { matchingSet.contains($0) }
+      state.order.removeAll(where: matching.contains)
       return true
     }
     guard removed else { return }
@@ -375,11 +370,7 @@ nonisolated final class TuningStore: Observable, Sendable {
   @discardableResult
   func set(_ key: String, to value: TuneValue?) -> SetResult {
     let started = TuningPerf.start()
-    let result: SetResult = state.withLock { state in
-      guard let value, let descriptor = state.descriptors[key] else { return .applied(value) }
-      guard let valid = descriptor.accepting(value) else { return .refused }
-      return .applied(descriptor.isDefault(valid) ? nil : valid)
-    }
+    let result = state.withLock { Self.normalized(value, for: key, in: $0) }
     guard case let .applied(stored) = result else { return .refused }
     // Unchanged: no redraw.
     guard state.withLock({ $0.overrides[key] != stored }) else { return result }
@@ -393,7 +384,7 @@ nonisolated final class TuningStore: Observable, Sendable {
       }
     }
     persist()
-    if let started { TuningPerf.applied(started, keys: 1, revision: revision) }
+    TuningPerf.applied(started, keys: 1, revision: revision)
     return result
   }
 
@@ -408,12 +399,9 @@ nonisolated final class TuningStore: Observable, Sendable {
     let changes = state.withLock { state in
       var changes: [String: TuneValue?] = [:]
       for (key, value) in values {
-        var stored = value
-        if let value, let descriptor = state.descriptors[key] {
-          guard let valid = descriptor.accepting(value) else { continue }
-          stored = descriptor.isDefault(valid) ? nil : valid
-        }
-        if state.overrides[key] != stored { changes.updateValue(stored, forKey: key) }
+        guard case let .applied(stored) = Self.normalized(value, for: key, in: state),
+              state.overrides[key] != stored else { continue }
+        changes.updateValue(stored, forKey: key)
       }
       return changes
     }
@@ -428,7 +416,13 @@ nonisolated final class TuningStore: Observable, Sendable {
       }
     }
     persist()
-    if let started { TuningPerf.applied(started, keys: changes.count, revision: revision) }
+    TuningPerf.applied(started, keys: changes.count, revision: revision)
+  }
+
+  private static func normalized(_ value: TuneValue?, for key: String, in state: State) -> SetResult {
+    guard let value, let descriptor = state.descriptors[key] else { return .applied(value) }
+    guard let valid = descriptor.accepting(value) else { return .refused }
+    return .applied(descriptor.isDefault(valid) ? nil : valid)
   }
 
   /// Applies the preset at `index` of the set registered as `key`.

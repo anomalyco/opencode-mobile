@@ -343,6 +343,10 @@ struct PlaygroundHostView: View {
       }
     }
     updateReplayContext(action: action)
+    let onStep: (ComposerPlaygroundState) -> Void = { step in
+      composerState = step
+      syncPlaygroundStatus()
+    }
     switch action {
     case "stream":
       host.engine.playStreamReply(in: host.store)
@@ -353,10 +357,7 @@ struct PlaygroundHostView: View {
     case "send":
       if playground == .composer {
         composerCategory = .composer
-        host.engine.playSendSequence(in: host.store, bridge: host.bridge, dependencies: host.dependencies) { step in
-          composerState = step
-          syncPlaygroundStatus()
-        }
+        host.engine.playSendSequence(in: host.store, bridge: host.bridge, dependencies: host.dependencies, onStateChanged: onStep)
       } else {
         host.bridge.send(.sendSample("Testing composer send flight into the transcript"))
       }
@@ -368,24 +369,23 @@ struct PlaygroundHostView: View {
       )
     case "drawer":
       host.engine.playDrawerSequence(bridge: host.bridge)
-    case "plusMenu", "plusPhotos", "modelSheet":
+    case "plusMenu", "plusPhotos", "modelSheet", "picker", "level", "autocomplete":
       guard playground == .composer else {
+        // Played once the Composer playground is up.
         onSelectPlayground(.composer)
         scheduleDeferredReplay(action)
         return
       }
-      composerCategory = .panels
-      let onStep: (ComposerPlaygroundState) -> Void = { step in
-        composerState = step
-        syncPlaygroundStatus()
+      composerCategory = action == "autocomplete" ? .composer : .panels
+      let play = switch action {
+      case "plusMenu": host.engine.playPlusMenuSequence
+      case "modelSheet": host.engine.playModelSheetSequence
+      case "plusPhotos": host.engine.playPlusPhotosSequence
+      case "picker": host.engine.playModelPickerSequence
+      case "level": host.engine.playLevelSequence
+      default: host.engine.playAutocompleteSearchSequence
       }
-      if action == "plusMenu" {
-        host.engine.playPlusMenuSequence(in: host.store, bridge: host.bridge, dependencies: host.dependencies, onStateChanged: onStep)
-      } else if action == "modelSheet" {
-        host.engine.playModelSheetSequence(in: host.store, bridge: host.bridge, dependencies: host.dependencies, onStateChanged: onStep)
-      } else {
-        host.engine.playPlusPhotosSequence(in: host.store, bridge: host.bridge, dependencies: host.dependencies, onStateChanged: onStep)
-      }
+      play(host.store, host.bridge, host.dependencies, onStep)
     case "disclosures":
       host.bridge.send(.toggleDisclosures)
     case "jump":
@@ -421,50 +421,13 @@ struct PlaygroundHostView: View {
       floatingCallTask?.cancel()
       FloatingCallCenter.shared.scene = nil
       composerCategory = .voice
-      host.engine.playVoiceCallSequence(in: host.store, bridge: host.bridge, dependencies: host.dependencies) { step in
-        composerState = step
-        syncPlaygroundStatus()
-      }
-    case "picker", "level":
-      guard playground == .composer else {
-        // Played once the Composer playground is up.
-        onSelectPlayground(.composer)
-        scheduleDeferredReplay(action)
-        return
-      }
-      composerCategory = .panels
-      let onStep: (ComposerPlaygroundState) -> Void = { step in
-        composerState = step
-        syncPlaygroundStatus()
-      }
-      if action == "picker" {
-        host.engine.playModelPickerSequence(in: host.store, bridge: host.bridge, dependencies: host.dependencies, onStateChanged: onStep)
-      } else {
-        host.engine.playLevelSequence(in: host.store, bridge: host.bridge, dependencies: host.dependencies, onStateChanged: onStep)
-      }
-    case "autocomplete":
-      guard playground == .composer else {
-        onSelectPlayground(.composer)
-        scheduleDeferredReplay(action)
-        return
-      }
-      composerCategory = .composer
-      host.engine.playAutocompleteSearchSequence(in: host.store, bridge: host.bridge, dependencies: host.dependencies) { step in
-        composerState = step
-        syncPlaygroundStatus()
-      }
+      host.engine.playVoiceCallSequence(in: host.store, bridge: host.bridge, dependencies: host.dependencies, onStateChanged: onStep)
     case "dictation":
       composerCategory = .dictation
-      host.engine.playDictationSequence(in: host.store, bridge: host.bridge, dependencies: host.dependencies) { step in
-        composerState = step
-        syncPlaygroundStatus()
-      }
+      host.engine.playDictationSequence(in: host.store, bridge: host.bridge, dependencies: host.dependencies, onStateChanged: onStep)
     default:
-      if action.hasPrefix("state:"), let cs = ComposerPlaygroundState(rawValue: String(action.dropFirst("state:".count))) {
-        composerState = cs
-        composerCategory = cs.category
-        host.applyComposerState(cs)
-      } else if let cs = ComposerPlaygroundState(rawValue: action) {
+      let raw = action.hasPrefix("state:") ? String(action.dropFirst("state:".count)) : action
+      if let cs = ComposerPlaygroundState(rawValue: raw) {
         composerState = cs
         composerCategory = cs.category
         host.applyComposerState(cs)

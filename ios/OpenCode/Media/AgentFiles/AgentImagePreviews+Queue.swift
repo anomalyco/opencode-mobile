@@ -233,14 +233,21 @@ extension AgentImagePreviews {
       answer(box, sightings)
       return gone(box, .missing(generation: 0))
     }
+    retryOrStall(box, sightings: sightings.union(box.visible.keys))
+  }
+
+  private func retryOrStall(_ box: Box, sightings: Set<AgentImageSighting>) {
     if box.entry.phase == .loaded {
+      // A recheck that failed on the way keeps what's shown, unconfirmed.
       mutate(box) { $0.rechecking = false }
     } else if box.failures < Self.retryDelays.count {
+      // A retry is coming: the preview waits at its shape.
       mutate(box) { $0.phase = .waiting }
     } else {
       settle(box, .stalled)
     }
-    box.retrying.formUnion(sightings.union(box.visible.keys))
+    // Not an answer: these sightings read again on the retry.
+    box.retrying.formUnion(sightings)
     scheduleRetry(box)
   }
 
@@ -550,18 +557,7 @@ extension AgentImagePreviews {
       }
     } catch {
       guard isCurrent(box, id), !(error is CancellationError) else { return requeue(box, sightings) }
-      if box.entry.phase == .loaded {
-        // A recheck that failed on the way keeps what's shown, unconfirmed.
-        mutate(box) { $0.rechecking = false }
-      } else if box.failures < Self.retryDelays.count {
-        // A retry is coming: the preview waits at its shape.
-        mutate(box) { $0.phase = .waiting }
-      } else {
-        settle(box, .stalled)
-      }
-      // Not an answer: these sightings read again on the retry.
-      box.retrying.formUnion(sightings)
-      scheduleRetry(box)
+      retryOrStall(box, sightings: sightings)
     }
   }
 

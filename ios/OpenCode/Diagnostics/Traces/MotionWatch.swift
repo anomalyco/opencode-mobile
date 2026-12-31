@@ -216,8 +216,8 @@ nonisolated final class MotionWatch: @unchecked Sendable {
       }
       state.rollingFrames.append(frame)
       let cutoff = frame.wall - Self.rollingBufferMilliseconds
-      if let firstKept = state.rollingFrames.firstIndex(where: { $0.wall >= cutoff }) {
-        if firstKept > 0 { state.rollingFrames.removeFirst(firstKept) }
+      if let firstKept = state.rollingFrames.firstIndex(where: { $0.wall >= cutoff }), firstKept > 0 {
+        state.rollingFrames.removeFirst(firstKept)
       }
       if state.rollingFrames.count > Self.maximumFramesPerEvent {
         state.rollingFrames.removeFirst(state.rollingFrames.count - Self.maximumFramesPerEvent)
@@ -228,7 +228,7 @@ nonisolated final class MotionWatch: @unchecked Sendable {
       var completed = false
       var remaining: [PendingCapture] = []
       for var capture in state.pending {
-        let sameSession = frame.session == (capture.event.sessionID ?? "") || capture.event.sessionID == nil
+        let sameSession = capture.event.sessionID.map { $0 == frame.session } ?? true
         if sameSession, frame.wall <= capture.endWall, capture.event.frames.count < Self.maximumFramesPerEvent {
           capture.event.frames.append(frame)
         }
@@ -250,10 +250,10 @@ nonisolated final class MotionWatch: @unchecked Sendable {
           .filter { $0.wall >= preCutoff && $0.wall <= frame.wall && ($0.session == frame.session || frame.session.isEmpty) }
           .suffix(Self.maximumFramesPerEvent)
       )
+      let sessionID = frame.session.isEmpty ? nil : frame.session
       var created: [MotionWatchEvent] = []
       for finding in findings {
         let kinds = Self.rowKinds(for: finding.rows, in: frame, previous: previousFrame)
-        let sessionID = frame.session.isEmpty ? nil : frame.session
         let event = MotionWatchEvent(
           id: UUID(),
           wallDate: wall,
@@ -365,11 +365,7 @@ nonisolated final class MotionWatch: @unchecked Sendable {
   /// oldest first.
   func snapshot() -> [MotionWatchEvent] {
     lock.withLock { state in
-      var all = state.events + state.pending.map(\.event)
-      if all.count > Self.maximumEvents {
-        all.removeFirst(all.count - Self.maximumEvents)
-      }
-      return all
+      Array((state.events + state.pending.map(\.event)).suffix(Self.maximumEvents))
     }
   }
 

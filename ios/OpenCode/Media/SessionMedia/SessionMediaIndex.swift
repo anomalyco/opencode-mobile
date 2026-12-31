@@ -100,14 +100,11 @@ nonisolated enum SessionMediaIndex {
   /// hidden. `directory`, the session's folder, makes `docs/a.pdf` and
   /// `/work/app/docs/a.pdf` the same file.
   static func items(in rows: [OpenCodeTranscriptItem], revertMessageID: String?, directory: String? = nil) -> [SessionMediaItem] {
-    var visible = rows[...]
-    if let boundary = revertMessageID, let index = rows.firstIndex(where: { $0.startsMessage(boundary) }) {
-      visible = rows[..<index]
-    }
+    let end = revertMessageID.flatMap { boundary in rows.firstIndex { $0.startsMessage(boundary) } } ?? rows.endIndex
     var seen = Set<String>()
     var result: [SessionMediaItem] = []
     // Newest row first; a row's own things keep their order.
-    for row in visible.reversed() {
+    for row in rows[..<end].reversed() {
       for item in items(in: row) where seen.insert(dedupeKey(item, directory: directory)).inserted {
         result.append(item)
       }
@@ -119,10 +116,8 @@ nonisolated enum SessionMediaIndex {
   /// already has win, so a page never brings back an older copy of a row.
   static func merged(earlier: [OpenCodeTranscriptItem], loaded: [OpenCodeTranscriptItem]) -> [OpenCodeTranscriptItem] {
     guard !earlier.isEmpty else { return loaded }
-    let loadedIDs = Set(loaded.map(\.id))
-    var seen = Set<String>()
-    let older = earlier.filter { !loadedIDs.contains($0.id) && seen.insert($0.id).inserted }
-    return older + loaded
+    var seen = Set(loaded.map(\.id))
+    return earlier.filter { seen.insert($0.id).inserted } + loaded
   }
 
   /// No upper bound beyond the transcript itself: the extractor's default
