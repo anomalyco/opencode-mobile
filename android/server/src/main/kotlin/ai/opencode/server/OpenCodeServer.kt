@@ -4,6 +4,7 @@ import ai.opencode.core.strings.localized
 import ai.opencode.server.internal.UrlParts
 import ai.opencode.server.internal.percentEncodePath
 import ai.opencode.server.internal.percentEncodeQueryComponent
+import ai.opencode.server.model.AgentFileReference
 import ai.opencode.server.model.MachinePath
 import ai.opencode.server.model.trimmedWhitespace
 import kotlinx.serialization.Serializable
@@ -13,7 +14,6 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.net.URI
 import java.util.Base64
 
 /**
@@ -78,7 +78,7 @@ data class OpenCodeServer(
         if (alternateURLs.isEmpty()) "$username|$url" else (listOf(username) + candidateURLs.sorted()).joinToString("|")
 
     /** The same server under a changed address set or username still replaces its old entry. */
-    fun supersedes(saved: OpenCodeServer): Boolean = saved.persistenceID == persistenceID || saved.url == url
+    fun supersedes(saved: OpenCodeServer): Boolean = saved.persistenceID == persistenceID || saved.url == url || ServerAddress.of(saved.url) == ServerAddress.of(url)
 
     /**
      * This server with [preferred]'s address order, when both list the same addresses. Pairing
@@ -207,8 +207,8 @@ data class OpenCodeServer(
 
     /** No saved entry is this server or shares one of its addresses: pairing it adds a computer. */
     fun isNewComputer(saved: List<OpenCodeServer>): Boolean {
-        val addresses = candidateURLs.toSet()
-        return saved.none { supersedes(it) || it.candidateURLs.any(addresses::contains) }
+        val addresses = candidateURLs.mapTo(HashSet(), ServerAddress::of)
+        return saved.none { supersedes(it) || it.candidateURLs.any { url -> ServerAddress.of(url) in addresses } }
     }
 
     val isSecure: Boolean get() = url.lowercase().startsWith("https")
@@ -254,20 +254,15 @@ data class OpenCodeServer(
             val url = source.toHttpUrlOrNull() ?: return null
             return Request.Builder().url(url).build()
         }
-        if (!source.startsWith("sandbox:")) MachinePath.parse(source)?.let { return machineFileReadRequest(it) }
+        val link = source.trim()
+        val sandboxed = link.startsWith("sandbox:", ignoreCase = true)
+        val file = AgentFileReference.fromLink(if (sandboxed) link.substring("sandbox:".length) else link) ?: return null
+        val target = file.target(directory) ?: return null
+        target.machinePath?.let { return if (sandboxed) null else machineFileReadRequest(it) }
         if (directory == null) return null
-        val path = when {
-            source.startsWith("file://") -> (try { URI(source).path } catch (_: Exception) { null }) ?: source
-            source.startsWith("sandbox:") -> source.removePrefix("sandbox:")
-            else -> source
-        }
-        val relativePath = when {
-            path.startsWith("$directory/") -> path.substring(directory.length + 1)
-            path.startsWith("/") -> return null
-            else -> path
-        }
         // Only the open session's own directory is read, so this boots no extra locations.
-        return fileReadRequest(location = directory, relativePath = relativePath)
+        if (target.location != directory && target.location != AgentFileReference.normalized(directory)) return null
+        return fileReadRequest(location = directory, relativePath = target.relativePath)
     }
 
     /**
@@ -382,6 +377,24 @@ data class OpenCodeServer(
                 ConnectionRoute.Loopback -> 3
             }
             return scope * 2 + if (parts.scheme?.lowercase() == "https") 0 else 1
+        }
+    }
+}
+
+/** A typed server address without surrounding space or trailing slashes. */
+@JvmInline
+value class ServerAddress private constructor(val url: String) {
+    /** The first spelling in [saved] that names this address, so its persistence ID survives; else [url]. */
+    fun keepingSpelling(saved: List<String>): String = saved.firstOrNull { of(it) == this } ?: url
+
+    companion object {
+        fun of(text: String): ServerAddress {
+            val trimmed = text.trim()
+            val separator = trimmed.indexOf("://")
+            val floor = if (separator < 0) 0 else separator + 3
+            var end = trimmed.length
+            while (end > floor && trimmed[end - 1] == '/') end--
+            return ServerAddress(trimmed.substring(0, end))
         }
     }
 }

@@ -606,6 +606,8 @@ class AppFeatureTests {
         )
         state = state.copy(editingSavedServer = paired).load(paired)
         assertEquals("Old Mac", shared.run { state.credentialNamePrompt })
+        state = state.copy(serverURL = "192.168.1.20:4096/")
+        assertEquals("Old Mac", shared.run { state.credentialNamePrompt })
         state = state.copy(serverURL = "http://10.0.0.5:4096")
         assertEquals("Server 5", shared.run { state.credentialNamePrompt })
     }
@@ -1186,6 +1188,60 @@ class AppFeatureTests {
         store.receiveCase<AppFeature.Action.HealthResponse>()
         assertEquals(listOf(renamed, other), savedServers)
         store.receiveCase<AppFeature.Action.HomeResponse>()
+        store.finish()
+    }
+
+    @Test
+    fun aTrailingSlashReusesTheSavedServer() = runTest {
+        for ((saved, typed) in listOf("http://192.168.1.20:4096" to "192.168.1.20:4096//", "http://192.168.1.20:4096/" to "http://192.168.1.20:4096")) {
+            val old = OpenCodeServer(url = saved, username = "opencode", password = "old")
+            val initialState = shared.appState().load(old.copy(url = typed, password = "new"))
+            save(old)
+            saveAll(listOf(old))
+            val store = store(initialState, OpenCodeClient.testValue.copy(health = {}, homeSnapshot = { emptySnapshot }))
+            store.exhaustive = false
+
+            store.send(AppFeature.Action.ConnectButtonTapped)
+            store.receiveCase<AppFeature.Action.HealthResponse>()
+            assertEquals(listOf(old.copy(password = "new")), savedServers)
+            assertEquals(old.persistenceID, savedServers.single().persistenceID)
+            store.receiveCase<AppFeature.Action.HomeResponse>()
+            store.finish()
+        }
+    }
+
+    @Test
+    fun aNewServerAddressDropsTrailingSlashes() = runTest {
+        val store = store(
+            shared.appState().copy(serverURL = " https://box.example:4096/ "),
+            OpenCodeClient.testValue.copy(health = { throw OpenCodeClientError("Offline") }),
+        )
+        store.exhaustive = false
+        store.send(AppFeature.Action.ConnectButtonTapped) { it.copy(serverURL = "https://box.example:4096") }
+        store.receiveCase<AppFeature.Action.HealthResponse>()
+        effects.skipInFlightEffects()
+    }
+
+    @Test
+    fun editingKeepsItsOwnSpellingBesideADuplicate() = runTest {
+        val edited = OpenCodeServer(
+            url = "http://192.168.1.20:4096/", username = "opencode", password = "old",
+            alternateURLs = listOf("http://192.168.1.21:4096"), preferredURLs = listOf("http://192.168.1.21:4096"),
+            reportedHostname = "Old Mac",
+        )
+        val duplicate = OpenCodeServer(url = "http://192.168.1.20:4096", username = "opencode", password = "older")
+        save(duplicate)
+        saveAll(listOf(duplicate, edited))
+        val state = shared.appState().copy(editingSavedServer = edited).load(edited).copy(serverURL = duplicate.url)
+        assertEquals("Old Mac", shared.run { state.credentialNamePrompt })
+        val store = store(state, OpenCodeClient.testValue.copy(health = {}, homeSnapshot = { emptySnapshot }))
+        store.exhaustive = false
+
+        store.send(AppFeature.Action.ConnectButtonTapped)
+        assertEquals(edited, store.state.connectionAttempt?.server)
+        store.receiveCase<AppFeature.Action.HealthResponse>()
+        store.receiveCase<AppFeature.Action.HomeResponse>()
+        assertEquals(listOf(edited), savedServers)
         store.finish()
     }
 

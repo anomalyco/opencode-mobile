@@ -159,7 +159,7 @@ internal suspend fun requestModelCatalog(server: OpenCodeServer, directory: Stri
         val payload = request<DataPayload<List<ModelInfoPayload>>>("/api/model", query = query, timeout = LOCATION_BOOT_TIMEOUT, server = server)
         val available = payload.data.filter { it.enabled && it.status != "deprecated" }
         var version = OpenCodeReadCache.shared.serverVersion(server.persistenceID)
-        if (version == null && available.any { it.capabilities?.input?.contains("audio") == true }) {
+        if (version == null && available.any { it.advertisesAudio }) {
             try {
                 version = request<ServerInfoPayload>("/api/info", timeout = 3.seconds, retry = RetryPolicy.once, server = server).version
                 OpenCodeReadCache.shared.storeServerVersion(version, server.persistenceID)

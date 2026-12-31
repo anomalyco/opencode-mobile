@@ -4,6 +4,7 @@ import ai.opencode.core.testing.TestIsolationRule
 import kotlinx.serialization.json.Json
 import okhttp3.Request
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -14,6 +15,29 @@ class ServerSwitchingTests {
     @get:Rule val isolation = TestIsolationRule()
 
     // MARK: Names
+
+    @Test
+    fun serverAddressesDropTrailingSlashesButKeepASavedSpelling() {
+        val address = ServerAddress.of("  http://box.example:4096// ")
+        assertEquals("http://box.example:4096", address.url)
+        assertEquals("http://", ServerAddress.of("http://").url)
+        assertEquals("http://box.example:4096", address.keepingSpelling(listOf("http://other.example/")))
+        assertEquals("http://box.example:4096/", address.keepingSpelling(listOf("http://box.example:4096/")))
+        assertEquals("http://box.example:4096/", address.keepingSpelling(listOf("http://box.example:4096/", "http://box.example:4096")))
+        assertEquals("http://box.example:4096", address.keepingSpelling(listOf("http://box.example:4096", "http://box.example:4096/")))
+    }
+
+    @Test
+    fun aTrailingSlashDoesNotHideTheSameServer() {
+        val saved = OpenCodeServer(url = "http://box.example:4096/", username = "opencode", password = "old", name = "Box")
+        val paired = OpenCodeServer(url = "http://box.example:4096", username = "opencode", password = "new")
+        assertTrue(paired.supersedes(saved))
+        assertTrue(saved.supersedes(paired))
+        assertEquals("Box", paired.keepingLocalSettings(listOf(saved)).name)
+        assertFalse(paired.isNewComputer(listOf(saved)))
+        assertFalse(paired.copy(url = "http://other.example", alternateURLs = listOf(paired.url)).isNewComputer(listOf(saved)))
+        assertFalse(paired.copy(url = "http://other.example").supersedes(saved))
+    }
 
     @Test
     fun friendlyNamesNeverShowAnAddress() {
