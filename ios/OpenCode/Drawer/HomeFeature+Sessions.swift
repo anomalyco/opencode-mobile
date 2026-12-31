@@ -97,6 +97,7 @@ extension HomeFeature {
       return sessionMoved(&state, sessionID: sessionID, directory: directory)
 
     case let .familyPicked(sessionID):
+      state.invalidateTranscriptSlot(sessionID)
       if var detail = state.sessionDetail, detail.session?.id == sessionID {
         if let snapshot = state.sessionSnapshots[sessionID],
            snapshot.session.directory == detail.session?.directory {

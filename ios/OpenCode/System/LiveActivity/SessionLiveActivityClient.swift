@@ -20,6 +20,19 @@ enum SessionLiveActivity {
     /// The background wait found the session idle: these are its last
     /// items, read then. The stream may have stopped before its end arrived.
     var settledItems: [OpenCodeTranscriptItem]?
+    /// Off screen, the run ended and Home is reading its final reply: keep the
+    /// activity unsettled until that read resolves instead of settling it from
+    /// a possibly partial cached copy.
+    var awaitsFinalReply = false
+    /// Identifies the followed run within its session. A new run or send
+    /// advances it, so a late background-wait or terminal-read result bound to
+    /// an earlier run can never settle the new one.
+    var generation: UInt64 = 0
+    /// A send started this tracked run and its start has not been
+    /// acknowledged yet. The first start signal after the send belongs to
+    /// this same run, so it must keep the generation (and any background wait
+    /// bound to it) valid instead of superseding it.
+    var awaitsStartAcknowledgement = false
   }
 
   /// The part of Home's state the activity shows; observing only this keeps

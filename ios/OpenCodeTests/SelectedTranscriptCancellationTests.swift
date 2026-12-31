@@ -92,23 +92,6 @@ struct SelectedTranscriptCancellationTests {
     }
   }
 
-  private func receiveDrainedRefresh(
-    _ id: String,
-    remaining: inout Set<String>,
-    in store: TestStoreOf<HomeFeature>
-  ) async {
-    let freshItems: [OpenCodeTranscriptItem] = [.userText(id: "\(id)-1", text: "Fresh \(id)")]
-    remaining.remove(id)
-    let expectedRemaining = remaining
-    await store.receive(.cachedTranscriptRefreshed(sessionID: id, items: freshItems)) {
-      $0.backgroundTranscriptReads = Dictionary(uniqueKeysWithValues: expectedRemaining.map { ($0, .delayed) })
-      $0.transcriptReadAt[id] = Date(timeIntervalSince1970: 500)
-      $0.noteUnopenedCopy(sessionID: id)
-      $0.publishTranscript(sessionID: id, items: freshItems)
-      $0.persistTranscriptCache(including: id)
-    }
-  }
-
   private func store(_ reads: Reads) -> TestStoreOf<HomeFeature> {
     let store = TestStore(initialState: state()) { HomeFeature() } withDependencies: {
       $0.continuousClock = ImmediateClock()
@@ -301,16 +284,18 @@ struct SelectedTranscriptCancellationTests {
     }
     await store.send(.drawerRowPressed("other")) {
       $0.backgroundTranscriptReads = ["other": .fetching()]
+      $0.beginTranscriptForTest("other")
     }
     #expect(await eventually {
       Set(startedTranscripts.value) == ["uncached", "other"] && startedAncestry.value == 1
     })
 
     // 2. Tapping cached "home" cancels in-flight prefetch, cached refresh, and
-    // active ancestry immediately, recording "other" in `dirtyCachedTranscriptIDs`.
+    // active ancestry immediately, leaving "other" stale.
     await store.send(.sessionTapped("home")) {
       $0.backgroundTranscriptReads = [:]
-      $0.dirtyCachedTranscriptIDs = ["other"]
+      $0.cancelTranscriptForTest("other")
+      $0.markTranscriptDirty("other")
       $0.$lastViewedSessionIDs.withLock { $0[server.persistenceID] = "home" }
       $0.markReadLocally(homeSession)
       $0.sessionDetail = $0.makeDetail(for: homeSession, cachedItems: [.userText(id: "h0", text: "Home")])
@@ -323,15 +308,16 @@ struct SelectedTranscriptCancellationTests {
     // 3. Start another cached refresh ("other"), then start a foreground `.reconnect`
     // refresh on "home": it cancels "other" and sets `isInitialTranscriptInFlight`.
     await store.send(.drawerRowPressed("other")) {
-      $0.dirtyCachedTranscriptIDs = []
       $0.backgroundTranscriptReads = ["other": .fetching()]
+      $0.beginTranscriptForTest("other")
     }
     #expect(await eventually {
       startedTranscripts.value.filter { $0 == "other" }.count == 2
     })
     await store.send(.sessionDetail(.presented(.refreshRequested(.reconnect)))) {
       $0.backgroundTranscriptReads = [:]
-      $0.dirtyCachedTranscriptIDs = ["other"]
+      $0.cancelTranscriptForTest("other")
+      $0.markTranscriptDirty("other")
       $0.sessionDetail?.nextRefreshID = 1
       $0.sessionDetail?.refresh = .init(id: 1, reason: .reconnect)
     }
@@ -346,18 +332,22 @@ struct SelectedTranscriptCancellationTests {
     await store.send(.serverEvent(.contentBatch(
       sessionID: "other",
       events: [.textDelta(messageID: "m_other", ordinal: 0, delta: "New")]
-    )))
+    ))) {
+      $0.markTranscriptDirty("other")
+    }
     await store.send(.sessionDrawerArrived(isOpen: true)) {
       $0.isDrawerOpen = true
+      $0.markTranscriptDirty("other")
     }
     #expect(store.state.backgroundTranscriptReads.isEmpty)
-    #expect(store.state.dirtyCachedTranscriptIDs == ["other"])
+    #expect(store.state.transcriptSlots["other"]?.version == 4)
+    #expect(!store.state.cachedTranscriptIsCurrent("other"))
     #expect(startedTranscripts.value == ["uncached", "other", "other", "home"])
 
-    // 5. Completing the foreground refresh clears `isInitialTranscriptInFlight`,
-    // re-triggers `resolveActiveAncestry` once for unresolved "ses_subagent", and
-    // drains `dirtyCachedTranscriptIDs` ("other") once before `acceptedTranscriptUpdated`
-    // runs `prefetchTranscripts` for "uncached".
+    // 5. Completing the foreground refresh clears `isInitialTranscriptInFlight`
+    // and re-triggers `resolveActiveAncestry` once for unresolved
+    // "ses_subagent"; no cached refresh drains without demand, while
+    // `acceptedTranscriptUpdated` runs `prefetchTranscripts` for "uncached".
     transcriptGate.withValue {
       $0["home"]?.yield()
       $0["home"]?.finish()
@@ -367,8 +357,6 @@ struct SelectedTranscriptCancellationTests {
       $0.sessionDetail?.refresh = nil
       $0.sessionDetail?.initialTranscriptIsFresh = true
       $0.sessionDetail?.items = refreshedItems
-      $0.dirtyCachedTranscriptIDs = []
-      $0.backgroundTranscriptReads = ["other": .delayed]
       $0.$cachedTranscriptSnapshots.withLock {
         $0.replaceEntries(for: server.persistenceID, with: [
           .init(serverID: server.persistenceID, sessionID: "home", updatedAt: homeSession.updatedAt, items: refreshedItems),
@@ -381,7 +369,7 @@ struct SelectedTranscriptCancellationTests {
     }
     #expect(await eventually {
       startedTranscripts.value.filter { $0 == "uncached" }.count == 2
-        && startedTranscripts.value.filter { $0 == "other" }.count == 3
+        && startedTranscripts.value.filter { $0 == "other" }.count == 2
         && startedAncestry.value == 2
     })
 
@@ -392,10 +380,11 @@ struct SelectedTranscriptCancellationTests {
       $0.backgroundTranscriptReads = [:]
       $0.catchUp = HomeFeature.CatchUp(queue: ["other", "uncached"], returnSessionID: "home", returnComposer: .init())
       $0.openCatchUpCard()
+      $0.invalidateTranscriptSlot("other")
     }
     #expect(await eventually {
       cancelledTranscripts.value.filter { $0 == "uncached" }.count == 2
-        && cancelledTranscripts.value.filter { $0 == "other" }.count == 3
+        && cancelledTranscripts.value.filter { $0 == "other" }.count == 2
         && cancelledAncestry.value == 2
     })
     await store.send(.catchUpExitTapped) {
@@ -405,19 +394,21 @@ struct SelectedTranscriptCancellationTests {
 
     await store.send(.drawerRowPressed("other")) {
       $0.backgroundTranscriptReads = ["other": .fetching()]
+      $0.beginTranscriptForTest("other")
     }
     #expect(await eventually {
-      startedTranscripts.value.filter { $0 == "other" }.count == 4
+      startedTranscripts.value.filter { $0 == "other" }.count == 3
     })
     await store.send(.sessionDetail(.presented(.delegate(.openSubagent(childSession))))) {
       $0.backgroundTranscriptReads = [:]
-      $0.dirtyCachedTranscriptIDs = ["other"]
+      $0.cancelTranscriptForTest("other")
+      $0.markTranscriptDirty("other")
       $0.pushSubagent(childSession)
       $0.syncTranscriptCover()
       _ = $0.syncPollingPause()
     }
     #expect(await eventually {
-      cancelledTranscripts.value.filter { $0 == "other" }.count == 4
+      cancelledTranscripts.value.filter { $0 == "other" }.count == 3
     })
     // The parent under the subagent stops its timers.
     await store.skipReceivedActions(strict: false)
@@ -576,10 +567,11 @@ struct SelectedTranscriptCancellationTests {
     let cachedItems: [OpenCodeTranscriptItem] = [.userText(id: "cached-1", text: "cached")]
     await store.send(.drawerRowPressed("cached")) {
       $0.backgroundTranscriptReads = ["cached": .fetching()]
+      $0.beginTranscriptForTest("cached")
     }
     await store.receive(.cachedTranscriptRefreshed(sessionID: "cached", items: cachedItems)) {
       $0.backgroundTranscriptReads = [:]
-      $0.transcriptReadAt["cached"] = Date(timeIntervalSince1970: 100)
+      $0.finishTranscriptForTest("cached")
       $0.noteUnopenedCopy(sessionID: "cached")
       $0.publishTranscript(sessionID: "cached", items: cachedItems)
       $0.persistTranscriptCache(including: "cached")
@@ -741,11 +733,9 @@ struct SelectedTranscriptCancellationTests {
     #expect(store.state.indicator(for: root) == .running)
   }
 
-  /// Cancelled and skipped cached session refreshes are recorded in
-  /// `dirtyCachedTranscriptIDs` (bounded to 16, dropping oldest), drained once
-  /// with `main`'s 500 ms staggered pacing when foreground loading settles, and
-  /// cleared immediately.
-  @Test func cancelledAndSkippedCachedRefreshesDrainOnceAfterSettleAndStayBounded() async {
+  /// Cancelled and skipped cached refreshes leave their slots stale without
+  /// scheduling any per-session timers; the next demand reads one session.
+  @Test func cancelledAndSkippedCachedRefreshesWaitForDemand() async {
     let home = session("home", updated: 100)
     let cachedSessions = (1...18).map { index in
       session("s\(index)", updated: TimeInterval(90 - index))
@@ -765,19 +755,23 @@ struct SelectedTranscriptCancellationTests {
       initial.persistTranscriptCache(including: s.id)
     }
 
-    let clock = TestClock()
     let homeGate = LockIsolated<AsyncStream<Void>.Continuation?>(nil)
+    let s1Gate = LockIsolated<AsyncStream<Void>.Continuation?>(nil)
     let refreshedOrder = LockIsolated<[String]>([])
     let store = TestStore(initialState: initial) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = clock
+      $0.continuousClock = ImmediateClock()
       $0.date = .constant(Date(timeIntervalSince1970: 500))
       $0.openCodeClient.getSession = { _, _ in home }
       $0.openCodeClient.transcript = { _, sessionID, _ in
         if sessionID == "home" {
           await Self.wait(on: homeGate)
           return [.userText(id: "h0", text: "Home")]
+        }
+        if sessionID == "s1" {
+          await Self.wait(on: s1Gate)
+          return [.userText(id: "s1-1", text: "Fresh s1")]
         }
         refreshedOrder.withValue { $0.append(sessionID) }
         return [.userText(id: "\(sessionID)-1", text: "Fresh \(sessionID)")]
@@ -786,39 +780,39 @@ struct SelectedTranscriptCancellationTests {
     }
 
     // 1. Start a cached refresh on "s1", then cancel it by starting a foreground
-    // `.open` refresh on "home": "s1" enters `dirtyCachedTranscriptIDs`.
-    await store.send(.serverEvent(.contentBatch(
-      sessionID: "s1",
-      events: [.textDelta(messageID: "m1", ordinal: 0, delta: "A")]
-    ))) {
-      $0.backgroundTranscriptReads = ["s1": .delayed]
+    // `.open` refresh on "home": "s1" stays stale, with no background read.
+    await store.send(.drawerRowPressed("s1")) {
+      $0.backgroundTranscriptReads = ["s1": .fetching()]
+      $0.beginTranscriptForTest("s1")
     }
     await store.send(.sessionDetail(.presented(.refreshRequested(.open)))) {
       $0.backgroundTranscriptReads = [:]
-      $0.dirtyCachedTranscriptIDs = ["s1"]
+      $0.cancelTranscriptForTest("s1")
+      $0.markTranscriptDirty("s1")
       $0.sessionDetail?.nextRefreshID = 1
       $0.sessionDetail?.refresh = .init(id: 1, reason: .open)
     }
     #expect(store.state.isInitialTranscriptInFlight)
 
-    // 2. While `isInitialTranscriptInFlight` is true, skip refreshes for "s2"..."s18".
-    // The dirty set caps at 16 (`dirtyCachedTranscriptLimit`), dropping the oldest ("s1", "s2").
+    // 2. While `isInitialTranscriptInFlight` is true, live events mark
+    // "s2"..."s18" dirty and start no reads.
     for index in 2...18 {
       let id = "s\(index)"
       await store.send(.serverEvent(.contentBatch(
         sessionID: id,
         events: [.textDelta(messageID: "m\(index)", ordinal: 0, delta: "B")]
       ))) {
-        $0.noteDirtyCachedTranscript(id)
+        $0.markTranscriptDirty(id)
       }
     }
-    let expectedDirty = (3...18).map { "s\($0)" }
-    #expect(store.state.dirtyCachedTranscriptIDs.count == HomeFeature.State.dirtyCachedTranscriptLimit)
-    #expect(store.state.dirtyCachedTranscriptIDs == expectedDirty)
+    for index in 1...18 {
+      let id = "s\(index)"
+      #expect(store.state.transcriptSlots[id]?.version == 1)
+      #expect(store.state.transcriptSlots[id]?.isCurrent(epoch: store.state.streamEpoch) == false)
+    }
+    #expect(store.state.backgroundTranscriptReads.isEmpty)
 
-    // 3. When "home"'s foreground refresh settles, `dirtyCachedTranscriptIDs` is
-    // cleared and the 16 retained cached sessions are scheduled once with 500 ms
-    // staggered delays (`500 ms * (index + 1)`).
+    // 3. When "home"'s foreground refresh settles, nothing drains on its own.
     Self.release(homeGate)
     let homeFresh: [OpenCodeTranscriptItem] = [
       .userText(id: "h0", text: "Home"),
@@ -827,19 +821,28 @@ struct SelectedTranscriptCancellationTests {
       $0.setSeenWatermark(SessionSeenWatermark(itemID: "h0", viewedMilliseconds: 1_000), for: "home")
       $0.sessionDetail?.refresh = nil
       $0.sessionDetail?.initialTranscriptIsFresh = true
-      $0.dirtyCachedTranscriptIDs = []
-      $0.backgroundTranscriptReads = Dictionary(uniqueKeysWithValues: expectedDirty.map { ($0, .delayed) })
     }
     await store.receive(.sessionDetail(.presented(.acceptedTranscriptUpdated(sessionID: "home", items: homeFresh))))
+    for _ in 0..<20 { await Task.yield() }
+    #expect(refreshedOrder.value.isEmpty, "No cached session refreshes without demand")
+    #expect(store.state.backgroundTranscriptReads.isEmpty)
 
-    // 4. Advance the clock in 500 ms steps: each dirty cached session refreshes in order.
-    var remaining = Set(expectedDirty)
-    for id in expectedDirty {
-      await clock.advance(by: .milliseconds(500))
-      await receiveDrainedRefresh(id, remaining: &remaining, in: store)
+    // 4. The next demand reads exactly the pressed session.
+    let freshS3: [OpenCodeTranscriptItem] = [.userText(id: "s3-1", text: "Fresh s3")]
+    await store.send(.drawerRowPressed("s3")) {
+      $0.backgroundTranscriptReads = ["s3": .fetching()]
+      $0.beginTranscriptForTest("s3")
     }
-    #expect(refreshedOrder.value == expectedDirty)
-    #expect(store.state.dirtyCachedTranscriptIDs.isEmpty)
+    await store.receive(.cachedTranscriptRefreshed(sessionID: "s3", items: freshS3)) {
+      $0.backgroundTranscriptReads = [:]
+      $0.finishTranscriptForTest("s3")
+      $0.noteUnopenedCopy(sessionID: "s3")
+      $0.publishTranscript(sessionID: "s3", items: freshS3)
+      $0.persistTranscriptCache(including: "s3")
+    }
+    #expect(refreshedOrder.value == ["s3"])
+    #expect(store.state.transcriptSlots["s3"]?.isCurrent(epoch: store.state.streamEpoch) == true)
+    #expect(store.state.transcriptSlots["s1"]?.isCurrent(epoch: store.state.streamEpoch) == false)
     #expect(store.state.backgroundTranscriptReads.isEmpty)
   }
 
@@ -915,6 +918,7 @@ struct SelectedTranscriptCancellationTests {
     }
     await store.send(.drawerRowPressed("cached")) {
       $0.backgroundTranscriptReads = ["cached": .fetching()]
+      $0.beginTranscriptForTest("cached")
     }
     #expect(await eventually { ancestryStarts.value == 1 && cachedStarts.value == 1 })
 
@@ -931,7 +935,7 @@ struct SelectedTranscriptCancellationTests {
     #expect(ancestryCancels.value == 0)
     #expect(cachedCancels.value == 0)
     #expect(store.state.backgroundTranscriptReads == ["cached": .fetching()])
-    #expect(store.state.dirtyCachedTranscriptIDs.isEmpty)
+    #expect(store.state.transcriptSlots["cached"]?.isInFlight == true)
 
     // 3. Both in-flight background reads finish normally.
     Self.release(ancestryGate)
@@ -943,19 +947,20 @@ struct SelectedTranscriptCancellationTests {
     Self.release(cachedGate)
     await store.receive(.cachedTranscriptRefreshed(sessionID: "cached", items: freshCached)) {
       $0.backgroundTranscriptReads = [:]
-      $0.transcriptReadAt["cached"] = Date(timeIntervalSince1970: 200)
+      $0.finishTranscriptForTest("cached")
       $0.noteUnopenedCopy(sessionID: "cached")
       $0.publishTranscript(sessionID: "cached", items: freshCached)
       $0.persistTranscriptCache(including: "cached")
     }
     #expect(store.state.indicator(for: cached) == .running)
     #expect(store.state.transcriptCache["cached"] == freshCached)
+    #expect(store.state.transcriptSlots["cached"]?.isCurrent(epoch: store.state.streamEpoch) == true)
   }
 
   /// If a foreground transcript load settles while Home is `.reconnecting`,
-  /// `dirtyCachedTranscriptIDs` stays retained and drains as soon as
-  /// `snapshotRefreshed` restores `.connected` (behind `!isInitialTranscriptInFlight`).
-  @Test func dirtyCachedRefreshesSettledWhileReconnectingDrainWhenSnapshotRestoresConnection() async {
+  /// dirty cached slots stay stale across `snapshotRefreshed` and read only on
+  /// demand once connection returns.
+  @Test func dirtyCachedTranscriptsWaitForDemandAfterReconnectSnapshot() async {
     let home = session("home", updated: 30)
     let s1 = session("s1", updated: 20)
     let s2 = session("s2", updated: 10)
@@ -968,8 +973,6 @@ struct SelectedTranscriptCancellationTests {
     initial.connectionStatus = .reconnecting
     initial.sessionDetail = initial.makeDetail(for: home, cachedItems: [.userText(id: "h0", text: "Home")])
     initial.sessionDetail?.streamIsHealthy = true
-    // About the cache drain: the open session's polls on reconnect are
-    // covered by SessionFeatureTests+QuietPolling.
     initial.sessionDetail?.requestsConnectionIsAvailable = true
     initial.transcriptCache["home"] = [.userText(id: "h0", text: "Home")]
     initial.transcriptCache["s1"] = [.userText(id: "s1-0", text: "Old s1")]
@@ -998,14 +1001,13 @@ struct SelectedTranscriptCancellationTests {
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
     }
 
-    // 1. While `.reconnecting`, live events mark "s1" for later instead of
-    // reading it (nothing speculative reads before the server answers), and a
-    // foreground `.open` refresh on "home" starts; "s2" waits the same way.
+    // 1. While `.reconnecting`, live events mark "s1"/"s2" stale with no
+    // reads, and a foreground `.open` refresh on "home" starts.
     await store.send(.serverEvent(.contentBatch(
       sessionID: "s1",
       events: [.textDelta(messageID: "m1", ordinal: 0, delta: "A")]
     ))) {
-      $0.dirtyCachedTranscriptIDs = ["s1"]
+      $0.markTranscriptDirty("s1")
     }
     await store.send(.sessionDetail(.presented(.refreshRequested(.open)))) {
       $0.sessionDetail?.nextRefreshID = 1
@@ -1015,11 +1017,10 @@ struct SelectedTranscriptCancellationTests {
       sessionID: "s2",
       events: [.textDelta(messageID: "m2", ordinal: 0, delta: "B")]
     ))) {
-      $0.dirtyCachedTranscriptIDs = ["s1", "s2"]
+      $0.markTranscriptDirty("s2")
     }
 
-    // 2. "home"'s foreground load settles while Home is still `.reconnecting`:
-    // `dirtyCachedTranscriptIDs` remains ["s1", "s2"] until connection readiness returns.
+    // 2. "home"'s foreground load settles while Home is still `.reconnecting`.
     Self.release(homeGate)
     let homeFresh: [OpenCodeTranscriptItem] = [.userText(id: "h0", text: "Home")]
     await store.receive(\.sessionDetail.refreshResponse) {
@@ -1030,16 +1031,17 @@ struct SelectedTranscriptCancellationTests {
     await store.receive(.sessionDetail(.presented(.acceptedTranscriptUpdated(sessionID: "home", items: homeFresh))))
     #expect(!store.state.isInitialTranscriptInFlight)
     #expect(!store.state.isConnected)
-    #expect(store.state.dirtyCachedTranscriptIDs == ["s1", "s2"])
+    #expect(store.state.transcriptSlots["s1"]?.version == 1)
+    #expect(store.state.transcriptSlots["s2"]?.version == 1)
+    #expect(!store.state.cachedTranscriptIsCurrent("s1"))
+    #expect(!store.state.cachedTranscriptIsCurrent("s2"))
     #expect(store.state.backgroundTranscriptReads.isEmpty)
 
-    // 3. `snapshotRefreshed` marks the connection `.connected` (even with unchanged
-    // `updatedAt` timestamps) and drains ["s1", "s2"] behind `!isInitialTranscriptInFlight`.
+    // 3. `snapshotRefreshed` restores `.connected` without draining dirty
+    // cached slots.
     await store.send(.snapshotRefreshed(snapshot)) {
       $0.noticeReadiness = .listed
       $0.connectionStatus = .connected
-      $0.dirtyCachedTranscriptIDs = []
-      $0.backgroundTranscriptReads = ["s1": .delayed, "s2": .delayed]
       $0.$sessionReadDates.withLock {
         $0[initial.sessionKey("home")] = home.updatedAt
         $0[initial.sessionKey("s1")] = s1.updatedAt
@@ -1054,15 +1056,60 @@ struct SelectedTranscriptCancellationTests {
     await store.receive(.attentionRefreshed([])) {
       $0.noticeReadiness = .settled
     }
+    for _ in 0..<20 { await Task.yield() }
+    #expect(refreshedOrder.value.isEmpty)
+    #expect(store.state.backgroundTranscriptReads.isEmpty)
 
-    // 4. Advance the clock to 500 ms and 1000 ms: "s1" then "s2" refresh in order.
-    var remaining: Set<String> = ["s1", "s2"]
-    for (index, id) in ["s1", "s2"].enumerated() {
-      await clock.advance(by: .milliseconds(index == 0 ? 350 : 500))
-      await receiveDrainedRefresh(id, remaining: &remaining, in: store)
+    // 4. Demand reads each pressed session in order, one at a time.
+    let freshS1: [OpenCodeTranscriptItem] = [.userText(id: "s1-1", text: "Fresh s1")]
+    await store.send(.drawerRowPressed("s1")) {
+      $0.backgroundTranscriptReads = ["s1": .fetching()]
+      $0.beginTranscriptForTest("s1")
+    }
+    await store.receive(.cachedTranscriptRefreshed(sessionID: "s1", items: freshS1)) {
+      $0.backgroundTranscriptReads = [:]
+      $0.finishTranscriptForTest("s1")
+      $0.noteUnopenedCopy(sessionID: "s1")
+      $0.publishTranscript(sessionID: "s1", items: freshS1)
+      $0.persistTranscriptCache(including: "s1")
+    }
+    let freshS2: [OpenCodeTranscriptItem] = [.userText(id: "s2-1", text: "Fresh s2")]
+    await store.send(.drawerRowPressed("s2")) {
+      $0.backgroundTranscriptReads = ["s2": .fetching()]
+      $0.beginTranscriptForTest("s2")
+    }
+    await store.receive(.cachedTranscriptRefreshed(sessionID: "s2", items: freshS2)) {
+      $0.backgroundTranscriptReads = [:]
+      $0.finishTranscriptForTest("s2")
+      $0.noteUnopenedCopy(sessionID: "s2")
+      $0.publishTranscript(sessionID: "s2", items: freshS2)
+      $0.persistTranscriptCache(including: "s2")
     }
     #expect(refreshedOrder.value == ["s1", "s2"])
-    #expect(store.state.dirtyCachedTranscriptIDs.isEmpty)
     #expect(store.state.backgroundTranscriptReads.isEmpty)
+  }
+}
+
+private extension HomeFeature.State {
+  mutating func beginTranscriptForTest(_ sessionID: String) {
+    var slot = transcriptSlots[sessionID] ?? SyncSlot()
+    var decision = slot.begin(epoch: streamEpoch)
+    if case .current = decision {
+      slot.markDirty()
+      decision = slot.begin(epoch: streamEpoch)
+    }
+    transcriptSlots[sessionID] = slot
+  }
+
+  mutating func finishTranscriptForTest(_ sessionID: String, succeeded: Bool = true) {
+    guard var slot = transcriptSlots[sessionID], let started = slot.started else { return }
+    _ = slot.finish(started: started, succeeded: succeeded, epoch: streamEpoch)
+    transcriptSlots[sessionID] = slot
+  }
+
+  mutating func cancelTranscriptForTest(_ sessionID: String) {
+    guard var slot = transcriptSlots[sessionID] else { return }
+    slot.cancel()
+    transcriptSlots[sessionID] = slot
   }
 }

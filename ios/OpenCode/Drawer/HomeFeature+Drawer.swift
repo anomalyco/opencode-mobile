@@ -17,25 +17,53 @@ extension HomeFeature {
       }
       let hiddenEffect = pruneAndScheduleHidden(&state)
       // The reader is about to choose a session: read the likeliest ones
-      // again now, so the one they open already has what's new.
+      // again now, so the one they open already has what's new. Copies the
+      // live stream already keeps current are skipped.
       let likely = state.sessionsByPriority().prefix(Self.prefetchCount).map(\.id)
-      // Ahead of any read still waiting out its delay.
-      return .merge([hiddenEffect] + likely.map { refreshCachedTranscript(&state, $0, freshFor: 5, force: true) })
+      return .merge([hiddenEffect] + likely.map { refreshCachedTranscript(&state, $0) })
 
     case let .drawerRowPressed(sessionID):
       // The tap usually follows within a few hundred milliseconds.
-      return refreshCachedTranscript(&state, sessionID, freshFor: 2, force: true)
+      return refreshCachedTranscript(&state, sessionID)
 
     case let .cachedTranscriptRefreshed(sessionID, items):
-      guard state.backgroundTranscriptReads.removeValue(forKey: sessionID) != nil else { return .none }
+      guard let read = state.backgroundTranscriptReads.removeValue(forKey: sessionID) else { return .none }
+      let cacheable = items != nil && canCacheBackgroundTranscript(state, sessionID: sessionID)
+      var outcome = SyncSlot.Finish.ignored
+      if var slot = state.transcriptSlots[sessionID], let started = slot.started {
+        outcome = slot.finish(started: started, succeeded: cacheable, epoch: state.streamEpoch)
+        state.transcriptSlots[sessionID] = slot
+      }
       // The opened session owns its entry.
-      guard let items, canCacheBackgroundTranscript(state, sessionID: sessionID) else { return .none }
-      state.transcriptReadAt[sessionID] = now
-      state.noteUnopenedCopy(sessionID: sessionID)
-      let refreshed = state.activeSessionIDs.contains(sessionID)
-        ? SessionFeature.preservingInProgressText(items, from: state.transcriptCache[sessionID] ?? []) : items
-      state.publishTranscript(sessionID: sessionID, items: refreshed)
-      state.persistTranscriptCache(including: sessionID)
+      var trustedItems: [OpenCodeTranscriptItem]?
+      if cacheable, let items {
+        state.noteUnopenedCopy(sessionID: sessionID)
+        let refreshed = state.activeSessionIDs.contains(sessionID)
+          ? SessionFeature.preservingInProgressText(items, from: state.transcriptCache[sessionID] ?? []) : items
+        trustedItems = refreshed
+        state.publishTranscript(sessionID: sessionID, items: refreshed)
+        state.persistTranscriptCache(including: sessionID)
+      }
+      // Changes that arrived while this read was on the wire leave it stale;
+      // follow it once immediately with the latest version, never on a timer.
+      // A second stale follow-up stays dirty until the next demand.
+      let followUp = outcome == .stale && state.isEventStreamLive && cacheable
+        && canCacheBackgroundTranscript(state, sessionID: sessionID) && !read.isFollowUp
+      // A finished read whose session isn't in the cache (uncacheable or
+      // evicted by publish) no longer needs a slot: only in-flight reads and
+      // cached copies keep freshness bookkeeping.
+      if state.transcriptCache[sessionID] == nil, state.transcriptSlots[sessionID]?.isInFlight != true {
+        state.transcriptSlots[sessionID] = nil
+      }
+      // Only a trusted current answer resolves the terminal demand; pass its
+      // items straight in because publishTranscript may evict this session's
+      // copy when higher-priority caches are full.
+      if outcome == .current, cacheable, let trustedItems {
+        settleSessionActivityPreview(&state, sessionID: sessionID, items: trustedItems)
+      }
+      if followUp {
+        return refreshCachedTranscript(&state, sessionID, followUp: true)
+      }
       return .none
 
     case let .viewAcknowledged(sessionID, idle):
@@ -214,7 +242,21 @@ extension HomeFeature {
       // The opened session reads itself; background reads step aside so it
       // gets the connection.
       guard let cachedItems = state.cachedTranscriptItems(for: session) else {
-        let preflight = state.backgroundTranscriptReads.removeValue(forKey: sessionID)?.preflight?.adopt()
+        let background = state.backgroundTranscriptReads.removeValue(forKey: sessionID)
+        let adopted: OpenCodeClient.PreflightTranscript?
+        if let candidate = background?.preflight,
+           let slot = state.transcriptSlots[sessionID],
+           let started = slot.started,
+           started.epoch == state.streamEpoch,
+           started.version == slot.version {
+          adopted = candidate.adopt()
+        } else {
+          // A preflight started before an epoch bump or dirty mark predates
+          // changes this stream may have missed; cancel it and read fresh.
+          background?.preflight?.cancel()
+          adopted = nil
+        }
+        let preflight = adopted
           ?? openCodeClient.beginTranscript(state.server, sessionID, SessionFeature.firstFrameFetchLimit, false)
         let view = openViewedSession(
           session,
@@ -430,9 +472,9 @@ extension HomeFeature {
 
     case let .deleteSessionResponse(sessionID, backup, error):
       guard let error else {
-        state.purgeSession(sessionID)
+        let purge = state.purgeSession(sessionID)
         shareInbox.removeSuggestions(state.server.persistenceID, [sessionID])
-        return .none
+        return purge
       }
       state.recentlyDeletedIDs.remove(sessionID)
       restoreSession(&state, from: backup)

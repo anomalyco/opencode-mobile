@@ -772,6 +772,7 @@ struct NewMessagesTests {
   @Test func theDrawerReadsLikelySessionsBeforeATap() async {
     let open = session("open"), other = session("other")
     var state = HomeFeature.State(server: server, snapshot: .init(projects: [], sessions: [open, other], activeSessionIDs: []))
+    state.isEventStreamLive = true
     state.transcriptCache = [other.id: [user("o1")]]; state.sessionDetail = state.makeDetail(for: open, cachedItems: [user("m1")])
     let reads = LockIsolated<[String]>([])
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {

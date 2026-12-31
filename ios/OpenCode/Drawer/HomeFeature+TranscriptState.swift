@@ -92,6 +92,7 @@ extension HomeFeature.State {
       }
     }
     transcriptCache.merge(restored) { current, _ in current }
+    for sessionID in restored.keys { invalidateTranscriptSlot(sessionID) }
     trimTranscriptCache()
   }
 
@@ -202,25 +203,62 @@ extension HomeFeature.State {
   }
 
   mutating func publishTranscript(sessionID: String, items: [OpenCodeTranscriptItem]) {
-    dirtyCachedTranscriptIDs.removeAll { $0 == sessionID }
     let bounded = Array(items.suffix(SessionFeature.initialFetchLimit))
     guard transcriptCache[sessionID] != bounded else { return }
     transcriptCache[sessionID] = bounded
     trimTranscriptCache()
   }
 
-  mutating func noteDirtyCachedTranscript(_ sessionID: String) {
+  /// Whether a cached copy is known to include every live change: the event
+  /// stream is live, the copy exists, and its slot's last read is still for
+  /// this stream epoch and the slot's latest version.
+  func cachedTranscriptIsCurrent(_ sessionID: String) -> Bool {
+    isEventStreamLive
+      && transcriptCache[sessionID] != nil
+      && transcriptSlots[sessionID]?.isCurrent(epoch: streamEpoch) == true
+  }
+
+  /// A new stream (or its loss) may have missed events: bumping the epoch
+  /// makes every previously stamped copy stale, even reads still in flight.
+  mutating func noteStreamEpochChanged() {
+    streamEpoch &+= 1
+  }
+
+  /// Records a run start or end only while a snapshot fetch is actually on
+  /// the wire. A run change before the request reads into it, and one after
+  /// it settled reads into the next request; recording either would overlay a
+  /// newer snapshot (for example erasing a later run's active bit).
+  mutating func recordRunChangeDuringSnapshot(_ sessionID: String, isRunning: Bool) {
+    if snapshotRefreshGate.isInFlight {
+      runChangesDuringRefresh[sessionID] = isRunning
+    } else {
+      runChangesDuringRefresh[sessionID] = nil
+    }
+  }
+
+  /// Marks an off-screen cached copy changed: its slot's version moves on, so
+  /// a read already in flight finishes stale instead of erasing this mark.
+  mutating func markTranscriptDirty(_ sessionID: String) {
     guard sessionID != topDetail?.session?.id,
           sessionID != sessionDetail?.session?.id,
-          transcriptCache[sessionID] != nil,
           sessions.contains(where: { $0.id == sessionID }),
           !recentlyDeletedIDs.contains(sessionID) else { return }
-    if !dirtyCachedTranscriptIDs.contains(sessionID) {
-      dirtyCachedTranscriptIDs.append(sessionID)
-      if dirtyCachedTranscriptIDs.count > Self.dirtyCachedTranscriptLimit {
-        dirtyCachedTranscriptIDs.removeFirst(dirtyCachedTranscriptIDs.count - Self.dirtyCachedTranscriptLimit)
-      }
-    }
+    // An uncached session can still have a slot for a read on the wire (or a
+    // followed run's terminal demand): moving its version marks that answer
+    // stale and non-adoptable without creating slots for untouched sessions.
+    guard transcriptCache[sessionID] != nil || transcriptSlots[sessionID] != nil else { return }
+    var slot = transcriptSlots[sessionID] ?? SyncSlot()
+    slot.markDirty()
+    transcriptSlots[sessionID] = slot
+  }
+
+  /// Opening a session or restoring its copy leaves the cached transcript
+  /// untrusted: the slot forgets its synced stamp and moves past any read in
+  /// flight, which the screen's own read supersedes.
+  mutating func invalidateTranscriptSlot(_ sessionID: String) {
+    guard var slot = transcriptSlots[sessionID] else { return }
+    slot.invalidate()
+    transcriptSlots[sessionID] = slot
   }
 
   mutating func trimTranscriptCache() {
@@ -238,6 +276,11 @@ extension HomeFeature.State {
       if retained.count == HomeFeature.transcriptMemoryLimit { break }
     }
     transcriptCache = transcriptCache.filter { retained.contains($0.key) }
+    // Keep an in-flight read's slot even when its session isn't cached: the
+    // read still needs its stamp to finish current and settle its demand.
+    transcriptSlots = transcriptSlots.filter {
+      retained.contains($0.key) || $0.value.isInFlight || backgroundTranscriptReads[$0.key] != nil
+    }
     unopenedSeen = unopenedSeen.filter { retained.contains($0.key) }
   }
 

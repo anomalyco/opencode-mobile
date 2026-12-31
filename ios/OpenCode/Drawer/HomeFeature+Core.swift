@@ -70,8 +70,8 @@ extension HomeFeature {
       state.serverSwitchNote = nil
       return .send(note.reason == .signInFailed ? .pairServerRequested : .serverSwitchTapped(note.server))
 
-    case let .sessionActivitySettled(sessionID, items):
-      noteSessionActivitySettled(&state, sessionID: sessionID, items: items)
+    case let .sessionActivitySettled(sessionID, generation, items):
+      noteSessionActivitySettled(&state, sessionID: sessionID, generation: generation, items: items)
       return .none
 
     case .voiceCallCommand,

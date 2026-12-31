@@ -552,8 +552,12 @@ extension HomeFeature.State {
   }
 
   /// Forgets a session the server has deleted: its row and every
-  /// phone-local record keyed by it.
-  mutating func purgeSession(_ sessionID: String) {
+  /// phone-local record keyed by it. Returns the effects needed to end a
+  /// followed Live Activity and cancel its in-flight transcript read.
+  @discardableResult
+  mutating func purgeSession(_ sessionID: String) -> Effect<HomeFeature.Action> {
+    let endActivity = endSessionActivityIfFollowing(sessionID)
+    let cancelTranscriptRead: Effect<HomeFeature.Action>
     if pendingRename?.sessionID == sessionID { pendingRename = nil }
     sessions.removeAll { $0.id == sessionID }
     sessionPages.search?.results.removeAll { $0.id == sessionID }
@@ -571,9 +575,13 @@ extension HomeFeature.State {
     unopenedSeen[sessionID] = nil
     localActivity[sessionID] = nil
     transcriptCache[sessionID] = nil
-    backgroundTranscriptReads.removeValue(forKey: sessionID)?.cancel()
-    dirtyCachedTranscriptIDs.removeAll { $0 == sessionID }
-    transcriptReadAt[sessionID] = nil
+    if let read = backgroundTranscriptReads.removeValue(forKey: sessionID) {
+      read.cancel()
+      cancelTranscriptRead = .cancel(id: HomeFeature.CancelID.cachedTranscript(sessionID))
+    } else {
+      cancelTranscriptRead = .none
+    }
+    transcriptSlots[sessionID] = nil
     sessionSnapshots[sessionID] = nil
     for id in sessionSnapshots.keys {
       sessionSnapshots[id]?.family.removeAll { $0.id == sessionID }
@@ -596,6 +604,7 @@ extension HomeFeature.State {
       $lastViewedSessionIDs.withLock { $0[serverID] = nil }
     }
     if isOpenAtLaunch(sessionID) { setOpenAtLaunch(openAtLaunch.base.choice) }
+    return .merge(endActivity, cancelTranscriptRead)
   }
 
   nonisolated enum Indicator: Equatable, Sendable {

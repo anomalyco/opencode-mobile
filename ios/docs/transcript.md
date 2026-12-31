@@ -913,26 +913,40 @@ change must keep, and the tests that pin them.
 - Audited over time by `MotionAuditTests.testNewDivider<Change>_<bottom|up>` (desktop
   viewed, Mark as Read, Catch Up, earlier history, reconnect, setting off), with lab hooks
   `/lab/viewed`, `/lab/reconnect` and the `deep` catch-up shape in `scripts/session-lab.py`.
-- In both modes, read early: likely sessions as the drawer arrives
+- In both modes, read on demand: likely sessions as the drawer arrives
   (`sessionDrawerArrived`), a row held 80 ms (`drawerRowPressed`; a quick tap skips the
-  speculative read so `sessionTapped` owns the request), a cached session 2 s after live
-  events, and keep the stream 30 s in the background (`BackgroundTimeClient`). Tracked
-  in `backgroundTranscriptReads` (`.delayed` vs `.fetching`), a read wanted now joins
-  one already on the wire for the same session instead of restarting it, so opening the
-  drawer then resting on a row reads it once, while a delayed read (live events, a dirty
-  drain) still replaces one in flight. A message invalidated or reverted off screen marks
-  a cached copy dirty to be read again, while live SSE events or `snapshotRefreshed`
-  timestamp/idle/status changes cancel any uncached background read so `sessionTapped`
-  never adopts a stale pre-event snapshot. None of these read while Home isn't connected;
-  losing the connection cancels them and marks them dirty for the reconnect's snapshot.
+  speculative read so `sessionTapped` owns the request), Catch Up's next cached preview
+  once the open card's foreground read settles, an opened session's own foreground read,
+  a Live Activity's followed run once when it ends (`executionEnded` or an idle
+  snapshot), and keep the stream 30 s in the background (`BackgroundTimeClient`). There are no delayed
+  mid-stream refetches: a live event for an off-screen cached session only bumps its
+  `SyncSlot` version (marking it dirty) with no request or timer. A demand read skips a
+  copy its slot reports current on a live stream; a read already on the wire is joined
+  instead of restarted, so opening the drawer then resting on a row reads it once.
+  Freshness is one pure `SyncSlot` per cached session (`idle(synced:)` /
+  `inFlight(started:synced:)` stamped with `streamEpoch` + change `version`):
+  reconnects, stream loss, and reroutes bump `streamEpoch` in `noteStreamEpochChanged()`,
+  which automatically makes every prior stamp stale even for reads still in flight;
+  live events, invalidations, reverts, delivered queued prompts, and `snapshotRefreshed`
+  timestamp/idle/busy/outcome/status changes mark the slot dirty; opening a session
+  invalidates its slot and disk-restored copies start untrusted; evicting a cached
+  transcript removes its idle slot while an in-flight read keeps its slot until it
+  finishes and cleans up an uncached slot. A read finishing after a dirty mark or epoch
+  bump keeps its stale stamp and follows once immediately with the latest version if
+  the stream is live, never on a timer. A message invalidated or reverted off screen
+  marks a cached copy dirty to be read again, while live SSE events or the same
+  `snapshotRefreshed` changes cancel any uncached speculative background read so
+  `sessionTapped` never adopts a stale pre-event snapshot; a followed run's uncached
+  terminal read is a real demand, kept dirty and non-adoptable on the wire so its stale
+  answer spends the same bounded one-shot follow-up instead of stranding the activity. None of these read
+  while Home isn't connected; losing the connection cancels them and bumps the epoch.
   Starting foreground transcript work adopts a fresh in-flight `backgroundTranscriptReads`
   preflight when tapping an uncached row and cancels all other in-flight background reads
-  (prefetch, cached refreshes, active ancestry); natural triggers skip starting new
-  background reads while an initial transcript request for the selected session is in
-  flight (`isInitialTranscriptInFlight`), and when foreground loading ends `HomeFeature`
-  re-triggers `resolveActiveAncestry` once for unresolved active sessions and refreshes
-  up to 16 cancelled/skipped cached sessions (`dirtyCachedTranscriptIDs`) once before
-  clearing the set.
+  (prefetch, cached refreshes, active ancestry) while marking cancelled cached copies
+  stale; natural demand triggers skip starting new background reads while an initial
+  transcript request for the selected session is in flight
+  (`isInitialTranscriptInFlight`), and when foreground loading ends `HomeFeature`
+  re-triggers `resolveActiveAncestry` once for unresolved active sessions.
 - `MotionAuditTests.testReturnTo…` (each shape, place, and mode is its own test).
 
 ## Sends and pending messages
