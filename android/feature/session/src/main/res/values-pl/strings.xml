@@ -370,4 +370,10 @@
     <string name="session_media_loading_earlier">Ładowanie…</string>
     <string name="session_media_earlier_failed">Nie udało się wczytać wcześniejszych wiadomości. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="session_media_earlier_nothing_new">W właśnie wczytanych wiadomościach nie ma nic nowego. Wcześniejsze mogą zawierać więcej.</string>
+    <string name="session_permission_always_allowed">Zawsze dozwolone: %1$s</string>
+    <string name="session_permission_only_once">Tylko raz</string>
+    <string name="session_permission_allowed_once_only">Zezwolono tylko raz</string>
+    <string name="session_permission_undo_failed">Nie udało się usunąć zapisanego uprawnienia</string>
+    <string name="session_permission_deny_placeholder">Powiedz OpenCode, co ma zrobić inaczej…</string>
+    <string name="session_permission_deny_and_send">Odmów i wyślij</string>
 </resources>

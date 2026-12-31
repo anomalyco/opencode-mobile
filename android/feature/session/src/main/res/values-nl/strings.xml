@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Laden…</string>
     <string name="session_media_earlier_failed">Eerdere uitvoer laden mislukt. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="session_media_earlier_nothing_new">Niets nieuws in de zojuist geladen uitvoer. Eerdere uitvoer bevat mogelijk meer.</string>
+    <string name="session_permission_always_allowed">%1$s altijd toegestaan</string>
+    <string name="session_permission_only_once">Alleen deze keer</string>
+    <string name="session_permission_allowed_once_only">Alleen deze keer toegestaan</string>
+    <string name="session_permission_undo_failed">Opgeslagen machtiging verwijderen mislukt</string>
+    <string name="session_permission_deny_placeholder">Vertel OpenCode wat er anders moet…</string>
+    <string name="session_permission_deny_and_send">Weigeren en verzenden</string>
 </resources>

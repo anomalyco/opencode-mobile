@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Се вчитува…</string>
     <string name="session_media_earlier_failed">Претходните пораки не се вчитаа. Провери ја врската и обиди се повторно.</string>
     <string name="session_media_earlier_nothing_new">Нема ништо ново во штотуку вчитаните пораки. Претходните може да имаат повеќе.</string>
+    <string name="session_permission_always_allowed">Секогаш дозволено %1$s</string>
+    <string name="session_permission_only_once">Само еднаш</string>
+    <string name="session_permission_allowed_once_only">Дозволено само еднаш</string>
+    <string name="session_permission_undo_failed">Не успеа отстранувањето на зачуваната дозвола</string>
+    <string name="session_permission_deny_placeholder">Кажи му на OpenCode што да направи поинаку…</string>
+    <string name="session_permission_deny_and_send">Негирај и испрати</string>
 </resources>

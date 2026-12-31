@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Laadimine…</string>
     <string name="session_media_earlier_failed">Varasemate sõnumite laadimine ebaõnnestus. Kontrolli ühendust ja proovi uuesti.</string>
     <string name="session_media_earlier_nothing_new">Äsja laaditud sõnumites pole siin midagi uut. Varasemates võib veel olla.</string>
+    <string name="session_permission_always_allowed">Alati lubatud: %1$s</string>
+    <string name="session_permission_only_once">Ainult üks kord</string>
+    <string name="session_permission_allowed_once_only">Lubatud ainult üks kord</string>
+    <string name="session_permission_undo_failed">Salvestatud loa eemaldamine ebaõnnestus</string>
+    <string name="session_permission_deny_placeholder">Ütle OpenCode\'ile, mida teisiti teha…</string>
+    <string name="session_permission_deny_and_send">Keela ja saada</string>
 </resources>

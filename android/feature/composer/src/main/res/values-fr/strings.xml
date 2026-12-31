@@ -82,7 +82,25 @@
     <string name="composer_request_summary_show_command_action">Afficher la commande complète</string>
     <string name="composer_request_summary_show_details_action">Afficher tous les détails</string>
     <string name="composer_request_allow_once">Autoriser une fois</string>
+    <string name="composer_request_allow">Autoriser</string>
     <string name="composer_request_sending_description">Envoi en cours</string>
+    <string name="composer_permission_command">Exécuter cette commande ?</string>
+    <string name="composer_permission_commands">Exécuter ces commandes ?</string>
+    <string name="composer_permission_read">Lire ce fichier ?</string>
+    <string name="composer_permission_reads">Lire ces fichiers ?</string>
+    <string name="composer_permission_edit">Modifier ce fichier ?</string>
+    <string name="composer_permission_edits">Modifier ces fichiers ?</string>
+    <string name="composer_permission_directory">Accéder à ce répertoire externe ?</string>
+    <string name="composer_permission_fetch">Récupérer cette URL ?</string>
+    <string name="composer_permission_api">Appeler l’API OpenCode ?</string>
+    <string name="composer_permission_search">Rechercher sur le Web ?</string>
+    <string name="composer_permission_glob">Rechercher les fichiers correspondants ?</string>
+    <string name="composer_permission_grep">Rechercher dans le contenu des fichiers ?</string>
+    <string name="composer_permission_skill">Charger cette compétence ?</string>
+    <string name="composer_permission_question">Poser une question ?</string>
+    <string name="composer_permission_todos">Mettre à jour la liste de tâches ?</string>
+    <string name="composer_permission_task">Démarrer ce sous-agent ?</string>
+    <string name="composer_permission_tool">Autoriser %1$s ?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Demandé par %1$s</string>

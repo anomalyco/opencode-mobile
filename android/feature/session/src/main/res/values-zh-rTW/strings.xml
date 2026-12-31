@@ -337,4 +337,10 @@
     <string name="session_media_loading_earlier">載入中…</string>
     <string name="session_media_earlier_failed">無法載入較早的訊息。請檢查連線後再試一次。</string>
     <string name="session_media_earlier_nothing_new">剛載入的訊息中沒有新內容，更早的訊息可能還有。</string>
+    <string name="session_permission_always_allowed">已永遠允許 %1$s</string>
+    <string name="session_permission_only_once">僅這一次</string>
+    <string name="session_permission_allowed_once_only">僅允許這一次</string>
+    <string name="session_permission_undo_failed">無法移除已儲存的權限</string>
+    <string name="session_permission_deny_placeholder">告訴 OpenCode 要改怎麼做…</string>
+    <string name="session_permission_deny_and_send">拒絕並傳送</string>
 </resources>

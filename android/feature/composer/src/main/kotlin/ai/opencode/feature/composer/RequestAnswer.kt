@@ -79,6 +79,7 @@ class RequestDockFeature<Draft> : Reducer<RequestDockFeature.State<Draft>, Reque
         /** A successful reply must not become actionable again through an older poll. */
         val completedRequestIDs: Set<String> = emptySet(),
         val arrivalGuard: RequestArrivalGuard = RequestArrivalGuard.Open,
+        val denyingPermissionID: String? = null,
     ) {
         enum class LoadAttempt { Initial, Reconnect, Manual }
 
@@ -135,6 +136,12 @@ class RequestDockFeature<Draft> : Reducer<RequestDockFeature.State<Draft>, Reque
                 val ids = reviewRequestIDs
                 selectedRequestID?.let { if (it in ids) return it }
                 return ids.firstOrNull()
+            }
+
+        val dockedPermission: OpenCodePermissionRequest?
+            get() {
+                val id = dockRequestID ?: return null
+                return permissionRequests.firstOrNull { it.id == id }
             }
 
         fun arrival(event: RequestArrivalGuard.Event): State<Draft> {
@@ -282,6 +289,7 @@ class RequestDockFeature<Draft> : Reducer<RequestDockFeature.State<Draft>, Reque
                 collapsedRequestIDs = if (live.containsAll(collapsedRequestIDs)) collapsedRequestIDs else collapsedRequestIDs.intersect(live),
                 requestFailures = if (live.containsAll(requestFailures.keys)) requestFailures else requestFailures.filterKeys { it in live },
                 selectedRequestID = selected,
+                denyingPermissionID = denyingPermissionID?.takeIf { it in live },
             )
             return next to (hadSelection && selected == null)
         }
@@ -321,7 +329,7 @@ class RequestDockFeature<Draft> : Reducer<RequestDockFeature.State<Draft>, Reque
          */
         fun endAnswering(): Pair<State<Draft>, Draft>? {
             val parked = parkedComposer ?: return null
-            return copy(parkedComposer = null, answerDrafts = emptyMap(), answerShownTarget = null, answerBarBaseline = "")
+            return copy(parkedComposer = null, answerDrafts = emptyMap(), answerShownTarget = null, answerBarBaseline = "", denyingPermissionID = null)
                 .arrival(RequestArrivalGuard.Event.Left) to parked
         }
 
@@ -371,6 +379,7 @@ class RequestDockFeature<Draft> : Reducer<RequestDockFeature.State<Draft>, Reque
             val liveReviewIDs = next.reviewRequestIDs.toSet()
             // What's docked stays until it's answered or the reader picks another; newer requests queue behind it.
             if (docked != null && docked in liveReviewIDs && next.dockRequestID != docked) next = next.copy(selectedRequestID = docked)
+            if (next.denyingPermissionID != null && next.denyingPermissionID != next.dockRequestID) next = next.copy(denyingPermissionID = null)
             return Reconciled(next, arrived = (liveReviewIDs - oldIDs).isNotEmpty(), clearedSelection = clearedSelection)
         }
     }
@@ -388,6 +397,8 @@ class RequestDockFeature<Draft> : Reducer<RequestDockFeature.State<Draft>, Reque
 
     sealed interface Action {
         data class PermissionReplyTapped(val id: String, val reply: OpenCodePermissionReply, val message: String? = null) : Action
+        data class PermissionDenyTapped(val id: String) : Action
+        data object PermissionDenyCancelled : Action
         data class ResponseFinished(val sessionID: String, val requestID: String, val error: OpenCodeClientError?, val dismissal: Boolean = false) : Action
         data class ReviewRequestSelected(val id: String) : Action
         /** Opens the form in the review sheet instead of the dock. */
@@ -412,7 +423,18 @@ class RequestDockFeature<Draft> : Reducer<RequestDockFeature.State<Draft>, Reque
     override fun reduce(state: State<Draft>, action: Action): Reduced<State<Draft>, Action> = when (action) {
         is Action.ReviewRequestSelected ->
             if (action.id !in state.reviewRequestIDs || state.respondingRequestIDs.isNotEmpty()) Reduced(state)
-            else Reduced(state.copy(selectedRequestID = action.id))
+            else Reduced(state.copy(selectedRequestID = action.id, denyingPermissionID = state.denyingPermissionID?.takeIf { it == action.id }))
+
+        is Action.PermissionDenyTapped -> {
+            val canDeny = action.id == state.dockRequestID &&
+                state.permissionRequests.any { it.id == action.id } &&
+                action.id !in state.respondingRequestIDs &&
+                state.requestFailures[action.id]?.isSettled != true
+            if (!canDeny) Reduced(state) else Reduced(state.copy(denyingPermissionID = action.id))
+        }
+
+        Action.PermissionDenyCancelled ->
+            if (state.denyingPermissionID == null) Reduced(state) else Reduced(state.copy(denyingPermissionID = null))
 
         is Action.QuestionPageChanged -> {
             val next = state.changeQuestionPage(action.requestID, action.index)
@@ -734,6 +756,7 @@ object RequestReplies {
         val next = cleared.copy(
             respondingRequestIDs = cleared.respondingRequestIDs + requestID,
             sendingApprovals = if (approval == null) cleared.sendingApprovals else cleared.sendingApprovals + (requestID to approval),
+            denyingPermissionID = cleared.denyingPermissionID?.takeIf { it != requestID },
         )
         val effect = Effect.run<RequestDockFeature.Action> { send ->
             val client = dependency(OpenCodeClient)

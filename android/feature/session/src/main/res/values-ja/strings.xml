@@ -337,4 +337,10 @@
     <string name="session_media_loading_earlier">読み込み中…</string>
     <string name="session_media_earlier_failed">以前のメッセージを読み込めませんでした。接続を確認して、もう一度お試しください。</string>
     <string name="session_media_earlier_nothing_new">読み込んだメッセージに新しい内容はありません。さらに以前のメッセージに続きがあるかもしれません。</string>
+    <string name="session_permission_always_allowed">%1$sを常に許可しました</string>
+    <string name="session_permission_only_once">今回のみ</string>
+    <string name="session_permission_allowed_once_only">今回のみ許可しました</string>
+    <string name="session_permission_undo_failed">保存済みの権限を削除できませんでした</string>
+    <string name="session_permission_deny_placeholder">OpenCodeに別の方法を伝える…</string>
+    <string name="session_permission_deny_and_send">拒否して送信</string>
 </resources>

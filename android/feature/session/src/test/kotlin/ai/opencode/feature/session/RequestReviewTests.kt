@@ -706,5 +706,131 @@ class RequestReviewTests {
         store.finish()
     }
 
+    @Test fun onlyOnceDeletesOnlyRulesSavedByThatAllowAndExpires() = sessionTest { h ->
+        val clock = ai.opencode.core.dependencies.TestClock()
+        val perm = OpenCodePermissionRequest(
+            id = "per_save",
+            sessionID = session.id,
+            action = "shell",
+            resources = listOf("rm -rf dist && npm run build"),
+            save = listOf("rm *", "npm *"),
+        )
+        val olderSame = ai.opencode.server.model.OpenCodeSavedPermission("psv_old", "proj", "shell", "npm *")
+        val newlySaved = ai.opencode.server.model.OpenCodeSavedPermission("psv_new", "proj", "shell", "rm *")
+        val unrelatedNew = ai.opencode.server.model.OpenCodeSavedPermission("psv_other", "proj", "shell", "git *")
+        val otherActionNew = ai.opencode.server.model.OpenCodeSavedPermission("psv_read", "proj", "read", "rm *")
+        val rules = LockIsolated(listOf(olderSame))
+        val deleted = LockIsolated(listOf<String>())
+        val store = h.store(h.shellDockState().withPermissionRequests(listOf(perm))) {
+            this[ai.opencode.core.dependencies.Clock] = clock
+            this[SessionTimers] = SessionTimers.testValue.copy(permissionUndo = true)
+            this[OpenCodeClient] = this[OpenCodeClient].copy(
+                savedPermissions = { _, _, _ -> rules.value },
+                replyPermission = { _, _, _, reply, _ ->
+                    assertEquals(OpenCodePermissionReply.Always, reply)
+                    rules.setValue(listOf(olderSame, newlySaved, unrelatedNew, otherActionNew))
+                },
+                deleteSavedPermission = { _, id -> deleted.append(id) },
+                familyPendingRequests = { _, _, _ -> empty },
+            )
+        }
+        store.exhaustive = false
+        store.send(Action.permissionReplyTapped(perm.id, OpenCodePermissionReply.Always))
+        store.receive({ it is Action.PermissionUndoShown }, "permissionUndoShown")
+        assertEquals(PermissionUndoNotice.Phase.Saved, store.state.permissionUndo?.phase)
+
+        store.send(Action.PermissionUndoTapped)
+        store.receive({ it is Action.PermissionUndoFinished }, "permissionUndoFinished")
+        assertEquals(listOf("psv_new"), deleted.value)
+        assertEquals(PermissionUndoNotice.Phase.Undone, store.state.permissionUndo?.phase)
+
+        clock.advance(2.seconds)
+        store.receive({ it is Action.PermissionUndoExpired }, "permissionUndoExpired")
+        assertNull(store.state.permissionUndo)
+    }
+
+    @Test fun onlyOnceReportsFailureWithoutClaimingUndoneAndRefusesWithoutSnapshot() = sessionTest { h ->
+        val perm = OpenCodePermissionRequest(
+            id = "per_fail",
+            sessionID = session.id,
+            action = "shell",
+            resources = listOf("npm test"),
+            save = listOf("npm *"),
+        )
+        val newlySaved = ai.opencode.server.model.OpenCodeSavedPermission("psv_new", "proj", "shell", "npm *")
+        val rules = LockIsolated(emptyList<ai.opencode.server.model.OpenCodeSavedPermission>())
+        val store = h.store(
+            h.shellDockState().withPermissionRequests(listOf(perm)),
+            h.client {
+                copy(
+                    savedPermissions = { _, _, _ -> rules.value },
+                    replyPermission = { _, _, _, _, _ -> rules.setValue(listOf(newlySaved)) },
+                    deleteSavedPermission = { _, _ -> throw OpenCodeClientError("Offline") },
+                    familyPendingRequests = { _, _, _ -> empty },
+                )
+            },
+        )
+        store.exhaustive = false
+        store.send(Action.permissionReplyTapped(perm.id, OpenCodePermissionReply.Always))
+        store.receive({ it is Action.PermissionUndoShown }, "permissionUndoShown")
+        store.send(Action.PermissionUndoTapped)
+        store.receive({ it is Action.PermissionUndoFinished }, "permissionUndoFinished")
+        assertEquals(PermissionUndoNotice.Phase.Failed, store.state.permissionUndo?.phase)
+
+        val deleted = LockIsolated(listOf<String>())
+        val noSnapshot = h.store(
+            h.shellDockState().withPermissionRequests(listOf(perm)),
+            h.client {
+                copy(
+                    savedPermissions = { _, _, _ -> throw OpenCodeClientError("Offline") },
+                    replyPermission = { _, _, _, _, _ -> },
+                    deleteSavedPermission = { _, id -> deleted.append(id) },
+                    familyPendingRequests = { _, _, _ -> empty },
+                )
+            },
+        )
+        noSnapshot.exhaustive = false
+        noSnapshot.send(Action.permissionReplyTapped(perm.id, OpenCodePermissionReply.Always))
+        noSnapshot.receive({ it is Action.PermissionUndoShown }, "permissionUndoShown")
+        noSnapshot.send(Action.PermissionUndoTapped)
+        assertEquals(PermissionUndoNotice.Phase.Failed, noSnapshot.state.permissionUndo?.phase)
+        assertTrue(deleted.value.isEmpty())
+    }
+
+    @Test fun secondAllowReplacesUndoNoticeAndOnceShowsNoNotice() = sessionTest { h ->
+        val clock = ai.opencode.core.dependencies.TestClock()
+        val first = OpenCodePermissionRequest(id = "per_1", sessionID = session.id, action = "shell", resources = listOf("ls"), save = listOf("ls *"))
+        val second = OpenCodePermissionRequest(id = "per_2", sessionID = session.id, action = "read", resources = listOf("a.txt"), save = listOf("a.txt"))
+        val onceOnly = OpenCodePermissionRequest(id = "per_3", sessionID = session.id, action = "webfetch", resources = listOf("https://example.com"), save = emptyList())
+        val waiting = LockIsolated(listOf(first, second, onceOnly))
+        val store = h.store(h.shellDockState().withPermissionRequests(listOf(first, second, onceOnly))) {
+            this[ai.opencode.core.dependencies.Clock] = clock
+            this[SessionTimers] = SessionTimers.testValue.copy(permissionUndo = true)
+            this[OpenCodeClient] = this[OpenCodeClient].copy(
+                replyPermission = { _, _, id, _, _ -> waiting.setValue(waiting.value.filter { it.id != id }) },
+                familyPendingRequests = { _, _, _ -> OpenCodePendingRequests(permissions = waiting.value) },
+            )
+        }
+        store.exhaustive = false
+        store.send(Action.permissionReplyTapped(first.id, OpenCodePermissionReply.Always))
+        store.receive({ it is Action.PermissionUndoShown }, "firstUndo")
+        assertEquals(first.id, store.state.permissionUndo?.id)
+
+        clock.advance(3.seconds)
+        store.send(Action.permissionReplyTapped(second.id, OpenCodePermissionReply.Always))
+        store.receive({ it is Action.PermissionUndoShown }, "secondUndo")
+        assertEquals(second.id, store.state.permissionUndo?.id)
+
+        clock.advance(3.seconds)
+        assertEquals(second.id, store.state.permissionUndo?.id)
+        clock.advance(2.seconds)
+        store.receive({ it is Action.PermissionUndoExpired }, "secondExpired")
+        assertNull(store.state.permissionUndo)
+
+        store.send(Action.permissionReplyTapped(onceOnly.id, OpenCodePermissionReply.Once))
+        store.receive({ it is Action.RequestDock && it.action is RequestDockFeature.Action.ResponseFinished }, "onceFinished")
+        assertNull(store.state.permissionUndo)
+    }
+
     // endregion
 }

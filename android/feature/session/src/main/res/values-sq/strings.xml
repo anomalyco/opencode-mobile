@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Po ngarkohet…</string>
     <string name="session_media_earlier_failed">Mesazhet e mëparshme nuk u ngarkuan dot. Kontrollo lidhjen dhe provo sërish.</string>
     <string name="session_media_earlier_nothing_new">Asgjë e re te mesazhet që sapo u ngarkuan. Të mëparshmet mund të kenë më shumë.</string>
+    <string name="session_permission_always_allowed">U lejua gjithmonë %1$s</string>
+    <string name="session_permission_only_once">Vetëm një herë</string>
+    <string name="session_permission_allowed_once_only">U lejua vetëm një herë</string>
+    <string name="session_permission_undo_failed">Nuk u hoq dot leja e ruajtur</string>
+    <string name="session_permission_deny_placeholder">Thuaji OpenCode çfarë të bëjë ndryshe…</string>
+    <string name="session_permission_deny_and_send">Moho dhe dërgo</string>
 </resources>

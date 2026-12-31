@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Зареждане…</string>
     <string name="session_media_earlier_failed">По-ранните съобщения не можаха да бъдат заредени. Проверете връзката си и опитайте отново.</string>
     <string name="session_media_earlier_nothing_new">В току-що заредените съобщения няма нищо ново. По-ранните може да съдържат още.</string>
+    <string name="session_permission_always_allowed">Разрешено винаги: %1$s</string>
+    <string name="session_permission_only_once">Само веднъж</string>
+    <string name="session_permission_allowed_once_only">Разрешено само веднъж</string>
+    <string name="session_permission_undo_failed">Неуспешно премахване на запазеното разрешение</string>
+    <string name="session_permission_deny_placeholder">Кажете на OpenCode какво да направи по друг начин…</string>
+    <string name="session_permission_deny_and_send">Откажи и изпрати</string>
 </resources>

@@ -80,7 +80,25 @@
     <string name="composer_request_summary_show_command_action">پوری کمانڈ وکھاؤ</string>
     <string name="composer_request_summary_show_details_action">پوریاں تفصیلاں وکھاؤ</string>
     <string name="composer_request_allow_once">اک واری اجازت دیو</string>
+    <string name="composer_request_allow">اجازت دیو</string>
     <string name="composer_request_sending_description">گھلیا جا رہیا اے</string>
+    <string name="composer_permission_command">ایہہ کمانڈ چلائیے؟</string>
+    <string name="composer_permission_commands">ایہہ کمانڈاں چلائیے؟</string>
+    <string name="composer_permission_read">ایہہ فائل پڑھیے؟</string>
+    <string name="composer_permission_reads">ایہہ فائلاں پڑھیے؟</string>
+    <string name="composer_permission_edit">ایس فائل وچ ترمیم کریے؟</string>
+    <string name="composer_permission_edits">ایہناں فائلاں وچ ترمیم کریے؟</string>
+    <string name="composer_permission_directory">ایس باہرلی ڈائریکٹری تک رسائی حاصل کریے؟</string>
+    <string name="composer_permission_fetch">ایہہ URL لیائیے؟</string>
+    <string name="composer_permission_api">OpenCode API نوں کال کریے؟</string>
+    <string name="composer_permission_search">ویب تے سرچ کریے؟</string>
+    <string name="composer_permission_glob">میل کھاندیاں فائلاں لبھیے؟</string>
+    <string name="composer_permission_grep">فائلاں دے مواد وچ تلاش کریے؟</string>
+    <string name="composer_permission_skill">ایہہ ہنر لوڈ کریے؟</string>
+    <string name="composer_permission_question">اک سوال پچھیے؟</string>
+    <string name="composer_permission_todos">کماں دی فہرست اپ ڈیٹ کریے؟</string>
+    <string name="composer_permission_task">ایہہ سب ایجنٹ شروع کریے؟</string>
+    <string name="composer_permission_tool">%1$s دی اجازت دیئیے؟</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">%1$s ولوں درخواست</string>

@@ -80,7 +80,25 @@
     <string name="composer_request_summary_show_command_action">Vollständigen Befehl anzeigen</string>
     <string name="composer_request_summary_show_details_action">Alle Details anzeigen</string>
     <string name="composer_request_allow_once">Einmal erlauben</string>
+    <string name="composer_request_allow">Erlauben</string>
     <string name="composer_request_sending_description">Wird gesendet</string>
+    <string name="composer_permission_command">Diesen Befehl ausführen?</string>
+    <string name="composer_permission_commands">Diese Befehle ausführen?</string>
+    <string name="composer_permission_read">Diese Datei lesen?</string>
+    <string name="composer_permission_reads">Diese Dateien lesen?</string>
+    <string name="composer_permission_edit">Diese Datei bearbeiten?</string>
+    <string name="composer_permission_edits">Diese Dateien bearbeiten?</string>
+    <string name="composer_permission_directory">Auf dieses externe Verzeichnis zugreifen?</string>
+    <string name="composer_permission_fetch">Diese URL abrufen?</string>
+    <string name="composer_permission_api">OpenCode-API aufrufen?</string>
+    <string name="composer_permission_search">Das Web durchsuchen?</string>
+    <string name="composer_permission_glob">Passende Dateien suchen?</string>
+    <string name="composer_permission_grep">Dateiinhalte durchsuchen?</string>
+    <string name="composer_permission_skill">Diese Fähigkeit laden?</string>
+    <string name="composer_permission_question">Eine Frage stellen?</string>
+    <string name="composer_permission_todos">Aufgabenliste aktualisieren?</string>
+    <string name="composer_permission_task">Diesen Unteragenten starten?</string>
+    <string name="composer_permission_tool">%1$s erlauben?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Angefragt von %1$s</string>

@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Indlæser…</string>
     <string name="session_media_earlier_failed">Kunne ikke indlæse tidligere beskeder. Tjek din forbindelse, og prøv igen.</string>
     <string name="session_media_earlier_nothing_new">Intet nyt her i de netop indlæste beskeder. Tidligere beskeder kan have mere.</string>
+    <string name="session_permission_always_allowed">Tillader altid %1$s</string>
+    <string name="session_permission_only_once">Kun én gang</string>
+    <string name="session_permission_allowed_once_only">Kun tilladt én gang</string>
+    <string name="session_permission_undo_failed">Kunne ikke fjerne gemt tilladelse</string>
+    <string name="session_permission_deny_placeholder">Fortæl OpenCode, hvad der skal gøres anderledes…</string>
+    <string name="session_permission_deny_and_send">Afvis og send</string>
 </resources>

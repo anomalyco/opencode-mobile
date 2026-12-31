@@ -20,6 +20,9 @@ import ai.opencode.server.OpenCodeClientError
 import ai.opencode.server.model.OpenCodeFormRequest
 import ai.opencode.server.model.OpenCodePermissionReply
 import ai.opencode.server.model.OpenCodePermissionRequest
+import ai.opencode.server.model.OpenCodeSavedPermission
+import ai.opencode.feature.composer.R as ComposerR
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlin.time.Duration.Companion.seconds
@@ -52,6 +55,38 @@ data class VoiceSessionName(
     val sessionID: String?,
     val title: String?,
 )
+
+data class PermissionUndoNotice(
+    val id: String,
+    val sessionID: String,
+    val action: String,
+    val save: Set<String>,
+    val priorSavedIDs: Set<String>?,
+    val directory: String?,
+    val projectID: String?,
+    val phase: Phase = Phase.Saved,
+) {
+    enum class Phase { Saved, Undoing, Undone, Failed }
+}
+
+internal val PERMISSION_UNDO_DURATION = 5.seconds
+internal val PERMISSION_UNDONE_DURATION = 2.seconds
+internal val PERMISSION_UNDO_FAILED_DURATION = 3.seconds
+
+internal fun newlySavedPermissionIDs(
+    current: List<OpenCodeSavedPermission>,
+    notice: PermissionUndoNotice,
+): List<String> {
+    val prior = notice.priorSavedIDs ?: return emptyList()
+    val result = ArrayList<String>()
+    for (rule in current) {
+        if (rule.id in prior) continue
+        if (rule.action != notice.action) continue
+        if (rule.resource !in notice.save) continue
+        result.add(rule.id)
+    }
+    return result
+}
 
 /** Pending requests. Null: the action passes on. */
 internal fun SessionFeature.reduceRequests(state: State, action: Action): Reduced<State, Action>? {
@@ -113,6 +148,14 @@ internal fun SessionFeature.reduceRequests(state: State, action: Action): Reduce
             val started = startPendingWork(next, attempt)
             val watched = watchdog(started.state)
             return Reduced(watched.state, Effect.merge(listOf(models.effect, started.effect, watched.effect) + recovery))
+        }
+
+        is Action.PermissionUndoShown -> return showPermissionUndo(action.notice, state)
+        Action.PermissionUndoTapped -> return undoSavedPermission(state)
+        is Action.PermissionUndoFinished -> return finishPermissionUndo(action.id, action.succeeded, state)
+        is Action.PermissionUndoExpired -> {
+            if (state.permissionUndo?.id != action.id) return Reduced(state)
+            return Reduced(state.copy(permissionUndo = null))
         }
 
         is Action.RequestDock -> return reduceRequestDock(action.action, state)
@@ -258,6 +301,8 @@ private fun SessionFeature.pendingRequestsFailed(error: OpenCodeClientError, sta
 
 private fun SessionFeature.reduceRequestDock(action: RequestDockFeature.Action, state: State): Reduced<State, Action> = when (action) {
     is RequestDockFeature.Action.ReviewRequestSelected,
+    is RequestDockFeature.Action.PermissionDenyTapped,
+    RequestDockFeature.Action.PermissionDenyCancelled,
     is RequestDockFeature.Action.QuestionPageChanged,
     is RequestDockFeature.Action.CollapseChanged,
     is RequestDockFeature.Action.FormValueChanged,
@@ -284,8 +329,17 @@ private fun SessionFeature.reduceRequestDock(action: RequestDockFeature.Action, 
         }
     }
 
-    is RequestDockFeature.Action.PermissionReplyTapped ->
-        dock(state, RequestReplies.replyPermission(state.requestDock, action.id, action.reply, action.message, state.server))
+    is RequestDockFeature.Action.PermissionReplyTapped -> {
+        val request = state.requestDock.permissionRequests.firstOrNull { it.id == action.id }
+        val reduced = RequestReplies.replyPermission(state.requestDock, action.id, action.reply, action.message, state.server)
+        val save = request?.save?.takeIf { it.isNotEmpty() }
+        val started = action.id in reduced.state.respondingRequestIDs && action.id !in state.requestDock.respondingRequestIDs
+        if (request != null && save != null && action.reply == OpenCodePermissionReply.Always && started) {
+            replyPermissionAlways(state, reduced.state, request, save)
+        } else {
+            dock(state, reduced)
+        }
+    }
 
     is RequestDockFeature.Action.FormSubmitTapped ->
         dock(state, RequestReplies.submitForm(state.requestDock, action.id, state.server, state.effectiveDirectory))
@@ -319,6 +373,114 @@ private fun SessionFeature.reduceRequestDock(action: RequestDockFeature.Action, 
             Reduced(next, refreshRequests(next))
         }
     }
+}
+
+private fun SessionFeature.replyPermissionAlways(
+    state: State,
+    nextDock: RequestDockFeature.State<DraftState>,
+    request: OpenCodePermissionRequest,
+    save: List<String>,
+): Reduced<State, Action> {
+    val server = state.server
+    val owner = state.familySessions.firstOrNull { it.id == request.sessionID }
+    val directory = owner?.directory ?: state.effectiveDirectory
+    val projectID = owner?.projectID ?: state.session?.projectID
+    val client = openCodeClient
+    val effect = Effect.run<Action> { send ->
+        val priorIDs: Set<String>? = try {
+            val saved = client.savedPermissions(server, directory, projectID)
+            val ids = HashSet<String>(saved.size)
+            for (rule in saved) ids.add(rule.id)
+            ids
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            AppLog.send.notice { "saved permissions snapshot failed: ${error::class.java.simpleName}" }
+            null
+        }
+        val error = try {
+            client.replyPermission(server, request.sessionID, request.id, OpenCodePermissionReply.Always, null)
+            null
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (failure: OpenCodeClientError) {
+            failure
+        } catch (failure: Exception) {
+            OpenCodeClientError(failure.message ?: localized(ComposerR.string.composer_request_failed))
+        }
+        send(Action.RequestDock(RequestDockFeature.Action.ResponseFinished(request.sessionID, request.id, error)))
+        if (error == null) {
+            send(
+                Action.PermissionUndoShown(
+                    PermissionUndoNotice(
+                        id = request.id,
+                        sessionID = request.sessionID,
+                        action = request.action,
+                        save = save.toSet(),
+                        priorSavedIDs = priorIDs,
+                        directory = directory,
+                        projectID = projectID,
+                    ),
+                ),
+            )
+        }
+    }
+    return Reduced(state.copy(requestDock = nextDock), effect)
+}
+
+private fun SessionFeature.showPermissionUndo(notice: PermissionUndoNotice, state: State): Reduced<State, Action> {
+    val inFamily = state.session?.id == notice.sessionID || state.familySessions.any { it.id == notice.sessionID }
+    if (!inFamily) return Reduced(state)
+    val next = state.copy(permissionUndo = notice)
+    return Reduced(next, permissionUndoTimer(notice.id, PERMISSION_UNDO_DURATION))
+}
+
+private fun SessionFeature.undoSavedPermission(state: State): Reduced<State, Action> {
+    val notice = state.permissionUndo ?: return Reduced(state)
+    if (notice.phase != PermissionUndoNotice.Phase.Saved) return Reduced(state)
+    if (notice.priorSavedIDs == null) {
+        haptics.play(Haptic.error)
+        val failed = state.copy(permissionUndo = notice.copy(phase = PermissionUndoNotice.Phase.Failed))
+        return Reduced(failed, permissionUndoTimer(notice.id, PERMISSION_UNDO_FAILED_DURATION))
+    }
+    val server = state.server
+    val client = openCodeClient
+    val next = state.copy(permissionUndo = notice.copy(phase = PermissionUndoNotice.Phase.Undoing))
+    val delete = Effect.run<Action> { send ->
+        val succeeded = try {
+            val current = client.savedPermissions(server, notice.directory, notice.projectID)
+            val targets = newlySavedPermissionIDs(current, notice)
+            for (ruleID in targets) {
+                client.deleteSavedPermission(server, ruleID)
+            }
+            true
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            AppLog.send.notice { "saved permission undo failed: ${error::class.java.simpleName}" }
+            false
+        }
+        send(Action.PermissionUndoFinished(notice.id, succeeded))
+    }.cancellable(SessionFeature.CancelID.PermissionUndo)
+    return Reduced(next, Effect.merge(Effect.cancel(SessionFeature.CancelID.PermissionUndoTimer), delete))
+}
+
+private fun SessionFeature.finishPermissionUndo(id: String, succeeded: Boolean, state: State): Reduced<State, Action> {
+    val notice = state.permissionUndo ?: return Reduced(state)
+    if (notice.id != id) return Reduced(state)
+    haptics.play(if (succeeded) Haptic.success else Haptic.error)
+    val phase = if (succeeded) PermissionUndoNotice.Phase.Undone else PermissionUndoNotice.Phase.Failed
+    val duration = if (succeeded) PERMISSION_UNDONE_DURATION else PERMISSION_UNDO_FAILED_DURATION
+    return Reduced(state.copy(permissionUndo = notice.copy(phase = phase)), permissionUndoTimer(id, duration))
+}
+
+private fun SessionFeature.permissionUndoTimer(id: String, duration: kotlin.time.Duration): Effect<Action> {
+    if (!sessionTimers.permissionUndo) return Effect.cancel(SessionFeature.CancelID.PermissionUndoTimer)
+    val clock = clock
+    return Effect.run<Action> { send ->
+        clock.sleep(duration)
+        send(Action.PermissionUndoExpired(id))
+    }.cancellable(SessionFeature.CancelID.PermissionUndoTimer, cancelInFlight = true)
 }
 
 /** A dock reply flow's result, on the session. */

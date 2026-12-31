@@ -245,4 +245,42 @@ class RequestAnswerTests {
             assertTrue(deniedAfter.sendingApprovals.isEmpty())
         }
     }
+
+    @Test fun denyComposerOpensCancelsAndClearsWhenRequestChangesOrLeaves() = runTest {
+        val other = OpenCodePermissionRequest(id = "per_other", sessionID = "ses_answer", action = "read", resources = listOf("README.md"))
+        val store = TestStore(
+            RequestDockFeature.State<Unit>(permissionRequests = listOf(shell, other), parkedComposer = Unit),
+            RequestDockFeature(),
+            this,
+        )
+        store.send(RequestDockFeature.Action.PermissionDenyTapped(other.id))
+        store.send(RequestDockFeature.Action.PermissionDenyTapped(shell.id)) {
+            it.copy(denyingPermissionID = shell.id)
+        }
+        store.send(RequestDockFeature.Action.PermissionDenyCancelled) {
+            it.copy(denyingPermissionID = null)
+        }
+        store.send(RequestDockFeature.Action.PermissionDenyTapped(shell.id)) {
+            it.copy(denyingPermissionID = shell.id)
+        }
+        // A newly arriving form queues behind the pinned permission and keeps F1 open.
+        val pinned = store.state.reconciled(
+            ai.opencode.server.model.OpenCodePendingRequests(permissions = listOf(shell, other), forms = listOf(twoQuestions)),
+            setOf("ses_answer"),
+        ).state
+        assertEquals(shell.id, pinned.dockRequestID)
+        assertEquals(shell.id, pinned.denyingPermissionID)
+
+        // Answered elsewhere: F1 closes cleanly.
+        val gone = store.state.reconciled(
+            ai.opencode.server.model.OpenCodePendingRequests(permissions = listOf(other)),
+            setOf("ses_answer"),
+        ).state
+        assertNull(gone.denyingPermissionID)
+
+        store.send(RequestDockFeature.Action.ReviewRequestSelected(other.id)) {
+            it.copy(selectedRequestID = other.id, denyingPermissionID = null)
+        }
+        store.finish()
+    }
 }

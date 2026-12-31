@@ -84,7 +84,25 @@
     <string name="composer_request_summary_show_command_action">Zobrazit celý příkaz</string>
     <string name="composer_request_summary_show_details_action">Zobrazit všechny podrobnosti</string>
     <string name="composer_request_allow_once">Povolit jednou</string>
+    <string name="composer_request_allow">Povolit</string>
     <string name="composer_request_sending_description">Odesílání</string>
+    <string name="composer_permission_command">Spustit tento příkaz?</string>
+    <string name="composer_permission_commands">Spustit tyto příkazy?</string>
+    <string name="composer_permission_read">Přečíst tento soubor?</string>
+    <string name="composer_permission_reads">Přečíst tyto soubory?</string>
+    <string name="composer_permission_edit">Upravit tento soubor?</string>
+    <string name="composer_permission_edits">Upravit tyto soubory?</string>
+    <string name="composer_permission_directory">Povolit přístup k tomuto externímu adresáři?</string>
+    <string name="composer_permission_fetch">Načíst tuto URL?</string>
+    <string name="composer_permission_api">Volat OpenCode API?</string>
+    <string name="composer_permission_search">Hledat na webu?</string>
+    <string name="composer_permission_glob">Najít odpovídající soubory?</string>
+    <string name="composer_permission_grep">Prohledat obsah souborů?</string>
+    <string name="composer_permission_skill">Načíst tuto dovednost?</string>
+    <string name="composer_permission_question">Položit otázku?</string>
+    <string name="composer_permission_todos">Aktualizovat seznam úkolů?</string>
+    <string name="composer_permission_task">Spustit tohoto subagenta?</string>
+    <string name="composer_permission_tool">Povolit %1$s?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Žádá %1$s</string>

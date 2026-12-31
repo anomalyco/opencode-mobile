@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Laster…</string>
     <string name="session_media_earlier_failed">Kunne ikke laste inn tidligere meldinger. Sjekk tilkoblingen og prøv igjen.</string>
     <string name="session_media_earlier_nothing_new">Ingenting nytt her i meldingene som nettopp ble lastet inn. Tidligere meldinger kan ha mer.</string>
+    <string name="session_permission_always_allowed">Tillater alltid %1$s</string>
+    <string name="session_permission_only_once">Bare én gang</string>
+    <string name="session_permission_allowed_once_only">Tillatt bare én gang</string>
+    <string name="session_permission_undo_failed">Kunne ikke fjerne lagret tillatelse</string>
+    <string name="session_permission_deny_placeholder">Si hva OpenCode skal gjøre annerledes…</string>
+    <string name="session_permission_deny_and_send">Avslå og send</string>
 </resources>

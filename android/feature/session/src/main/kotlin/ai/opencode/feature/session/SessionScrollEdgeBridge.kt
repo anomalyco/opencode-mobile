@@ -27,6 +27,9 @@ class SessionScrollEdgeBridge {
     /** The composer area's height (dp), the list's bottom content inset. */
     var composerHeight by mutableFloatStateOf(0f)
 
+    /** Extra bottom inset (dp) for transient overlays floating above the composer without shifting pills. */
+    var extraBottomPadding by mutableFloatStateOf(0f)
+
     /**
      * What the transcript last said about Jump to latest (the composer host shows it). Saved with
      * the composer's height, so a recreated screen's pill is there from its first frame.

@@ -370,4 +370,10 @@
     <string name="session_media_loading_earlier">Įkeliama…</string>
     <string name="session_media_earlier_failed">Nepavyko įkelti ankstesnių žinučių. Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="session_media_earlier_nothing_new">Ką tik įkeltose žinutėse nieko naujo. Ankstesnėse gali būti daugiau.</string>
+    <string name="session_permission_always_allowed">Visada leidžiama: %1$s</string>
+    <string name="session_permission_only_once">Tik kartą</string>
+    <string name="session_permission_allowed_once_only">Leista tik kartą</string>
+    <string name="session_permission_undo_failed">Nepavyko pašalinti išsaugoto leidimo</string>
+    <string name="session_permission_deny_placeholder">Pasakykite OpenCode, ką daryti kitaip…</string>
+    <string name="session_permission_deny_and_send">Atmesti ir siųsti</string>
 </resources>

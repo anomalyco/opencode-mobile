@@ -370,4 +370,10 @@
     <string name="session_media_loading_earlier">Načítava sa…</string>
     <string name="session_media_earlier_failed">Starší výstup sa nepodarilo načítať. Skontrolujte pripojenie a skúste znova.</string>
     <string name="session_media_earlier_nothing_new">Medzi práve načítanými správami nie je nič nové. Staršie môžu obsahovať viac.</string>
+    <string name="session_permission_always_allowed">Vždy povolené: %1$s</string>
+    <string name="session_permission_only_once">Iba raz</string>
+    <string name="session_permission_allowed_once_only">Povolené iba raz</string>
+    <string name="session_permission_undo_failed">Nepodarilo sa odstrániť uložené povolenie</string>
+    <string name="session_permission_deny_placeholder">Povedzte OpenCode, čo má urobiť inak…</string>
+    <string name="session_permission_deny_and_send">Odmietnuť a odoslať</string>
 </resources>

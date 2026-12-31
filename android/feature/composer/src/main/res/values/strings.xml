@@ -80,7 +80,25 @@
     <string name="composer_request_summary_show_command_action">Show the full command</string>
     <string name="composer_request_summary_show_details_action">Show the full details</string>
     <string name="composer_request_allow_once">Allow Once</string>
+    <string name="composer_request_allow">Allow</string>
     <string name="composer_request_sending_description">Sending</string>
+    <string name="composer_permission_command">Run this command?</string>
+    <string name="composer_permission_commands">Run these commands?</string>
+    <string name="composer_permission_read">Read this file?</string>
+    <string name="composer_permission_reads">Read these files?</string>
+    <string name="composer_permission_edit">Edit this file?</string>
+    <string name="composer_permission_edits">Edit these files?</string>
+    <string name="composer_permission_directory">Access this external directory?</string>
+    <string name="composer_permission_fetch">Fetch this URL?</string>
+    <string name="composer_permission_api">Call the OpenCode API?</string>
+    <string name="composer_permission_search">Search the web?</string>
+    <string name="composer_permission_glob">Find matching files?</string>
+    <string name="composer_permission_grep">Search file contents?</string>
+    <string name="composer_permission_skill">Load this skill?</string>
+    <string name="composer_permission_question">Ask a question?</string>
+    <string name="composer_permission_todos">Update the task list?</string>
+    <string name="composer_permission_task">Start this subagent?</string>
+    <string name="composer_permission_tool">Allow %1$s?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Requested by %1$s</string>

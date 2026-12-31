@@ -359,4 +359,10 @@
     <string name="session_media_loading_earlier">Se încarcă…</string>
     <string name="session_media_earlier_failed">Mesajele anterioare nu s-au putut încărca. Verifică conexiunea și încearcă din nou.</string>
     <string name="session_media_earlier_nothing_new">Nimic nou în mesajele tocmai încărcate. Cele anterioare ar putea avea mai mult.</string>
+    <string name="session_permission_always_allowed">Permis mereu: %1$s</string>
+    <string name="session_permission_only_once">Doar o dată</string>
+    <string name="session_permission_allowed_once_only">Permis doar o dată</string>
+    <string name="session_permission_undo_failed">Nu s-a putut elimina permisiunea salvată</string>
+    <string name="session_permission_deny_placeholder">Spune-i lui OpenCode ce să facă altfel…</string>
+    <string name="session_permission_deny_and_send">Refuză și trimite</string>
 </resources>

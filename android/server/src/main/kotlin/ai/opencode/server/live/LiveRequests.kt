@@ -13,6 +13,7 @@ import ai.opencode.server.model.OpenCodeJob
 import ai.opencode.server.model.OpenCodePendingRequests
 import ai.opencode.server.model.OpenCodePermissionReply
 import ai.opencode.server.model.OpenCodePermissionRequest
+import ai.opencode.server.model.OpenCodeSavedPermission
 import ai.opencode.server.model.OpenCodeSession
 import ai.opencode.server.model.OpenCodeShell
 import ai.opencode.server.model.OpenCodeShellOutputPage
@@ -127,6 +128,23 @@ internal suspend fun requestGetPermission(server: OpenCodeServer, sessionID: Str
         val gone = isGone(error) && error.notFoundTag in PERMISSION_GONE_TAGS
         throw if (gone) settled(error, localized(R.string.server_request_no_longer_waiting)) else error
     }
+}
+
+internal suspend fun requestSavedPermissions(
+    server: OpenCodeServer,
+    directory: String?,
+    projectID: String? = null,
+): List<OpenCodeSavedPermission> {
+    val query = locationQuery(directory).toMutableList()
+    if (!projectID.isNullOrEmpty()) query += "projectID" to projectID
+    return request<DataPayload<List<OpenCodeSavedPermission>>>("/api/permission/saved", query = query, server = server).data
+}
+
+internal suspend fun requestDeleteSavedPermission(server: OpenCodeServer, id: String) {
+    if (!isSafeSegment(id)) {
+        throw OpenCodeClientError("The saved permission does not match the current OpenCode V2 contract.")
+    }
+    perform("/api/permission/saved/$id", method = "DELETE", idempotency = RequestIdempotency.Idempotent, server = server)
 }
 
 internal suspend fun requestReplyPermission(

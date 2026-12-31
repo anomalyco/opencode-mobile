@@ -54,7 +54,9 @@ import ai.opencode.server.live.requestOffersPush
 import ai.opencode.server.live.requestRegisterPushDevice
 import ai.opencode.server.live.requestRemovePushDevice
 import ai.opencode.server.live.requestGetPermission
+import ai.opencode.server.live.requestDeleteSavedPermission
 import ai.opencode.server.live.requestReplyPermission
+import ai.opencode.server.live.requestSavedPermissions
 import ai.opencode.server.live.requestRunMessages
 import ai.opencode.server.live.requestRunReply
 import ai.opencode.server.live.requestRunningShells
@@ -110,6 +112,7 @@ import ai.opencode.server.model.OpenCodePendingInput
 import ai.opencode.server.model.OpenCodePendingRequests
 import ai.opencode.server.model.OpenCodePermissionReply
 import ai.opencode.server.model.OpenCodePermissionRequest
+import ai.opencode.server.model.OpenCodeSavedPermission
 import ai.opencode.server.model.OpenCodeRunMessagesPage
 import ai.opencode.server.model.OpenCodeServerCapabilities
 import ai.opencode.server.model.OpenCodeSession
@@ -207,6 +210,8 @@ data class OpenCodeClient(
     val getPermission: suspend (server: OpenCodeServer, sessionID: String, requestID: String) -> OpenCodePermissionRequest,
     /** `message` tells the agent what to do instead; with one, a denial lets it continue. */
     val replyPermission: suspend (server: OpenCodeServer, sessionID: String, requestID: String, reply: OpenCodePermissionReply, message: String?) -> Unit,
+    val savedPermissions: suspend (server: OpenCodeServer, directory: String?, projectID: String?) -> List<OpenCodeSavedPermission>,
+    val deleteSavedPermission: suspend (server: OpenCodeServer, id: String) -> Unit,
     val replyForm: suspend (server: OpenCodeServer, sessionID: String, formID: String, answer: Map<String, OpenCodeFormValue>) -> Unit,
     val cancelForm: suspend (server: OpenCodeServer, sessionID: String, formID: String, message: String?) -> Unit,
     val getSession: suspend (server: OpenCodeServer, sessionID: String) -> OpenCodeSession,
@@ -380,6 +385,8 @@ data class OpenCodeClient(
             cancelPendingInput = ::requestCancelPendingInput,
             getPermission = ::requestGetPermission,
             replyPermission = ::requestReplyPermission,
+            savedPermissions = ::requestSavedPermissions,
+            deleteSavedPermission = ::requestDeleteSavedPermission,
             replyForm = ::requestReplyForm,
             cancelForm = ::requestCancelForm,
             getSession = ::requestGetSession,
@@ -481,6 +488,8 @@ data class OpenCodeClient(
                     cancelPendingInput = { _, _, _ -> unimplemented("cancelPendingInput") },
                     getPermission = { _, _, _ -> unimplemented("getPermission") },
                     replyPermission = { _, _, _, _, _ -> unimplemented("replyPermission") },
+                    savedPermissions = { _, _, _ -> emptyList() },
+                    deleteSavedPermission = { _, _ -> },
                     replyForm = { _, _, _, _ -> unimplemented("replyForm") },
                     cancelForm = { _, _, _, _ -> unimplemented("cancelForm") },
                     getSession = { _, _ -> unimplemented("getSession") },

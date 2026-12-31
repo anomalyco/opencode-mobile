@@ -337,4 +337,10 @@
     <string name="session_media_loading_earlier">กำลังโหลด…</string>
     <string name="session_media_earlier_failed">โหลดข้อความก่อนหน้าไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
     <string name="session_media_earlier_nothing_new">ข้อความที่เพิ่งโหลดไม่มีอะไรใหม่ ข้อความก่อนหน้าอาจมีเพิ่มเติม</string>
+    <string name="session_permission_always_allowed">อนุญาต %1$s เสมอแล้ว</string>
+    <string name="session_permission_only_once">ครั้งเดียวเท่านั้น</string>
+    <string name="session_permission_allowed_once_only">อนุญาตครั้งเดียวเท่านั้น</string>
+    <string name="session_permission_undo_failed">ลบสิทธิ์ที่บันทึกไว้ไม่ได้</string>
+    <string name="session_permission_deny_placeholder">บอก OpenCode ว่าอยากให้ทำอะไรแทน…</string>
+    <string name="session_permission_deny_and_send">ปฏิเสธและส่ง</string>
 </resources>

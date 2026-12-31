@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Wird geladen…</string>
     <string name="session_media_earlier_failed">Frühere Nachrichten konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="session_media_earlier_nothing_new">Unter den gerade geladenen Nachrichten ist nichts Neues. Frühere enthalten vielleicht mehr.</string>
+    <string name="session_permission_always_allowed">Immer erlaubt: %1$s</string>
+    <string name="session_permission_only_once">Nur einmal</string>
+    <string name="session_permission_allowed_once_only">Nur einmal erlaubt</string>
+    <string name="session_permission_undo_failed">Gespeicherte Berechtigung konnte nicht entfernt werden</string>
+    <string name="session_permission_deny_placeholder">Sag OpenCode, was es anders machen soll…</string>
+    <string name="session_permission_deny_and_send">Verweigern &amp; senden</string>
 </resources>

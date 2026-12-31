@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Բեռնվում է…</string>
     <string name="session_media_earlier_failed">Չհաջողվեց բեռնել նախորդ հաղորդագրությունները։ Ստուգեք կապը և կրկին փորձեք։</string>
     <string name="session_media_earlier_nothing_new">Հենց բեռնված հաղորդագրություններում նոր ոչինչ չկա։ Նախորդներում կարող է ավելին լինել։</string>
+    <string name="session_permission_always_allowed">Միշտ թույլատրված է՝ %1$s</string>
+    <string name="session_permission_only_once">Միայն մեկ անգամ</string>
+    <string name="session_permission_allowed_once_only">Թույլատրված է միայն մեկ անգամ</string>
+    <string name="session_permission_undo_failed">Չհաջողվեց հեռացնել պահված թույլտվությունը</string>
+    <string name="session_permission_deny_placeholder">Ասեք OpenCode-ին՝ ինչ անել այլ կերպ…</string>
+    <string name="session_permission_deny_and_send">Մերժել և ուղարկել</string>
 </resources>

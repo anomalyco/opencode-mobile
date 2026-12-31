@@ -52,6 +52,14 @@ data class OpenCodePermissionRequest(
 }
 
 @Serializable
+data class OpenCodeSavedPermission(
+    val id: String,
+    val projectID: String,
+    val action: String,
+    val resource: String,
+)
+
+@Serializable
 enum class OpenCodePermissionReply {
     @SerialName("once") Once,
     @SerialName("always") Always,

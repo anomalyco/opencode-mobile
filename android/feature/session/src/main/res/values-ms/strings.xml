@@ -337,4 +337,10 @@
     <string name="session_media_loading_earlier">Memuatkan…</string>
     <string name="session_media_earlier_failed">Tidak dapat memuatkan mesej terdahulu. Semak sambungan anda dan cuba lagi.</string>
     <string name="session_media_earlier_nothing_new">Tiada yang baharu dalam mesej yang baru dimuatkan. Mesej terdahulu mungkin ada lebih banyak.</string>
+    <string name="session_permission_always_allowed">Sentiasa dibenarkan: %1$s</string>
+    <string name="session_permission_only_once">Sekali sahaja</string>
+    <string name="session_permission_allowed_once_only">Dibenarkan sekali sahaja</string>
+    <string name="session_permission_undo_failed">Tidak dapat mengalih keluar kebenaran yang disimpan</string>
+    <string name="session_permission_deny_placeholder">Beritahu OpenCode apa yang patut dilakukan sebaliknya…</string>
+    <string name="session_permission_deny_and_send">Tolak &amp; hantar</string>
 </resources>

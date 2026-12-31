@@ -84,7 +84,25 @@
     <string name="composer_request_summary_show_command_action">Показати повну команду</string>
     <string name="composer_request_summary_show_details_action">Показати всі деталі</string>
     <string name="composer_request_allow_once">Дозволити один раз</string>
+    <string name="composer_request_allow">Дозволити</string>
     <string name="composer_request_sending_description">Надсилання</string>
+    <string name="composer_permission_command">Виконати цю команду?</string>
+    <string name="composer_permission_commands">Виконати ці команди?</string>
+    <string name="composer_permission_read">Прочитати цей файл?</string>
+    <string name="composer_permission_reads">Прочитати ці файли?</string>
+    <string name="composer_permission_edit">Редагувати цей файл?</string>
+    <string name="composer_permission_edits">Редагувати ці файли?</string>
+    <string name="composer_permission_directory">Надати доступ до цього зовнішнього каталогу?</string>
+    <string name="composer_permission_fetch">Отримати дані за цим URL?</string>
+    <string name="composer_permission_api">Викликати OpenCode API?</string>
+    <string name="composer_permission_search">Шукати в інтернеті?</string>
+    <string name="composer_permission_glob">Знайти відповідні файли?</string>
+    <string name="composer_permission_grep">Шукати у вмісті файлів?</string>
+    <string name="composer_permission_skill">Завантажити цю навичку?</string>
+    <string name="composer_permission_question">Поставити запитання?</string>
+    <string name="composer_permission_todos">Оновити список завдань?</string>
+    <string name="composer_permission_task">Запустити цього субагента?</string>
+    <string name="composer_permission_tool">Дозволити %1$s?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Ініціатор запиту: %1$s</string>

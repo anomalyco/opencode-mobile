@@ -80,7 +80,25 @@
     <string name="composer_request_summary_show_command_action">पूरा आदेश देखाउनुहोस्</string>
     <string name="composer_request_summary_show_details_action">पूरा विवरण देखाउनुहोस्</string>
     <string name="composer_request_allow_once">एक पटक अनुमति दिनुहोस्</string>
+    <string name="composer_request_allow">अनुमति दिनुहोस्</string>
     <string name="composer_request_sending_description">पठाउँदै</string>
+    <string name="composer_permission_command">यो आदेश चलाउने?</string>
+    <string name="composer_permission_commands">यी आदेशहरू चलाउने?</string>
+    <string name="composer_permission_read">यो फाइल पढ्ने?</string>
+    <string name="composer_permission_reads">यी फाइलहरू पढ्ने?</string>
+    <string name="composer_permission_edit">यो फाइल सम्पादन गर्ने?</string>
+    <string name="composer_permission_edits">यी फाइलहरू सम्पादन गर्ने?</string>
+    <string name="composer_permission_directory">यो बाह्य निर्देशिकामा पहुँच दिने?</string>
+    <string name="composer_permission_fetch">यो URL प्राप्त गर्ने?</string>
+    <string name="composer_permission_api">OpenCode API कल गर्ने?</string>
+    <string name="composer_permission_search">वेब खोज्ने?</string>
+    <string name="composer_permission_glob">मिल्दो फाइलहरू फेला पार्ने?</string>
+    <string name="composer_permission_grep">फाइलको सामग्री खोज्ने?</string>
+    <string name="composer_permission_skill">यो सीप लोड गर्ने?</string>
+    <string name="composer_permission_question">प्रश्न सोध्ने?</string>
+    <string name="composer_permission_todos">कार्य सूची अपडेट गर्ने?</string>
+    <string name="composer_permission_task">यो उप-एजेन्ट सुरु गर्ने?</string>
+    <string name="composer_permission_tool">%1$s लाई अनुमति दिने?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">%1$s द्वारा अनुरोध गरिएको</string>

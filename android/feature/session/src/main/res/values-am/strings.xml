@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">በመጫን ላይ…</string>
     <string name="session_media_earlier_failed">የቀደሙ መልእክቶችን መጫን አልተቻለም። ግንኙነትዎን ይፈትሹና እንደገና ይሞክሩ።</string>
     <string name="session_media_earlier_nothing_new">አሁን በተጫኑት መልእክቶች ውስጥ አዲስ ነገር የለም። የቀደሙት ተጨማሪ ሊኖራቸው ይችላል።</string>
+    <string name="session_permission_always_allowed">%1$s ሁልጊዜ ተፈቅዷል</string>
+    <string name="session_permission_only_once">አንድ ጊዜ ብቻ</string>
+    <string name="session_permission_allowed_once_only">አንድ ጊዜ ብቻ ተፈቅዷል</string>
+    <string name="session_permission_undo_failed">የተቀመጠውን ፍቃድ ማስወገድ አልተቻለም</string>
+    <string name="session_permission_deny_placeholder">ለOpenCode በተለየ መንገድ ምን እንዲያደርግ ንገረው…</string>
+    <string name="session_permission_deny_and_send">ክድና ላክ</string>
 </resources>

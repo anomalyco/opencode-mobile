@@ -1224,6 +1224,35 @@ class OpenCodeClientDecodingTests {
     }
 
     @Test
+    fun savedPermissionsListAndDeleteUseExpectedRoutesAndRejectUnsafeIDs() = runTest {
+        val body = """{"data":[{"id":"psv_1","projectID":"prj_1","action":"shell","resource":"npm *","time":{"created":1700000000000,"updated":1700000000000}}]}"""
+        val fixture = WireFixture {
+            when (it.route) {
+                "GET /api/permission/saved" -> Reply.Json(200, body)
+                "DELETE /api/permission/saved/psv_1" -> Reply.status(204)
+                else -> Reply.status(404)
+            }
+        }
+        withFixture(fixture) {
+            val client = OpenCodeClient.liveValue
+            val saved = client.savedPermissions(fixture.server, "/tmp/repo", "prj_1")
+            assertEquals(1, saved.size)
+            assertEquals("psv_1", saved[0].id)
+            assertEquals("prj_1", saved[0].projectID)
+            assertEquals("shell", saved[0].action)
+            assertEquals("npm *", saved[0].resource)
+            client.deleteSavedPermission(fixture.server, "psv_1")
+            for (unsafe in listOf("", ".", "..", "psv_1/../x", "psv 1")) {
+                expectClientError { client.deleteSavedPermission(fixture.server, unsafe) }
+            }
+            assertEquals(listOf("GET /api/permission/saved", "DELETE /api/permission/saved/psv_1"), fixture.requests.map { it.route })
+            val query = fixture.requests[0].url.query.orEmpty()
+            assertTrue(query, query.contains("projectID=prj_1"))
+            assertTrue(query, query.contains("location%5Bdirectory%5D=") || query.contains("location[directory]="))
+        }
+    }
+
+    @Test
     fun declinesReadAsAnswersNotFailures() {
         val items = decode(
             """

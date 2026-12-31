@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Yüklənir…</string>
     <string name="session_media_earlier_failed">Əvvəlki mesajları yükləmək mümkün olmadı. Əlaqənizi yoxlayın və yenidən cəhd edin.</string>
     <string name="session_media_earlier_nothing_new">İndicə yüklənən mesajlarda yeni heç nə yoxdur. Əvvəlkilərdə daha çox ola bilər.</string>
+    <string name="session_permission_always_allowed">%1$s üçün həmişə icazə verildi</string>
+    <string name="session_permission_only_once">Yalnız bir dəfə</string>
+    <string name="session_permission_allowed_once_only">Yalnız bir dəfə icazə verildi</string>
+    <string name="session_permission_undo_failed">Saxlanılmış icazəni silmək mümkün olmadı</string>
+    <string name="session_permission_deny_placeholder">OpenCode-a nəyi fərqli etməli olduğunu deyin…</string>
+    <string name="session_permission_deny_and_send">Rədd et və göndər</string>
 </resources>

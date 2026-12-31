@@ -359,4 +359,10 @@
     <string name="session_media_loading_earlier">Carregant…</string>
     <string name="session_media_earlier_failed">No s\'han pogut carregar els missatges anteriors. Comprova la connexió i torna-ho a provar.</string>
     <string name="session_media_earlier_nothing_new">Als missatges que s\'acaben de carregar no hi ha res de nou. Els anteriors potser en tenen més.</string>
+    <string name="session_permission_always_allowed">Permès sempre: %1$s</string>
+    <string name="session_permission_only_once">Només una vegada</string>
+    <string name="session_permission_allowed_once_only">Permès només una vegada</string>
+    <string name="session_permission_undo_failed">No s\'ha pogut eliminar el permís desat</string>
+    <string name="session_permission_deny_placeholder">Digues a OpenCode què ha de fer d\'una altra manera…</string>
+    <string name="session_permission_deny_and_send">Nega i envia</string>
 </resources>

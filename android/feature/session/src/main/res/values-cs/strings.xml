@@ -370,4 +370,10 @@
     <string name="session_media_loading_earlier">Načítání…</string>
     <string name="session_media_earlier_failed">Starší zprávy se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.</string>
     <string name="session_media_earlier_nothing_new">Mezi právě načtenými zprávami není nic nového. Starší zprávy mohou obsahovat více.</string>
+    <string name="session_permission_always_allowed">Vždy povoleno: %1$s</string>
+    <string name="session_permission_only_once">Jen jednou</string>
+    <string name="session_permission_allowed_once_only">Povoleno jen jednou</string>
+    <string name="session_permission_undo_failed">Nepodařilo se odebrat uložené oprávnění</string>
+    <string name="session_permission_deny_placeholder">Řekněte OpenCode, co má udělat jinak…</string>
+    <string name="session_permission_deny_and_send">Odmítnout a odeslat</string>
 </resources>

@@ -78,7 +78,25 @@
     <string name="composer_request_summary_show_command_action">전체 명령어 보기</string>
     <string name="composer_request_summary_show_details_action">전체 세부 정보 보기</string>
     <string name="composer_request_allow_once">한 번만 허용</string>
+    <string name="composer_request_allow">허용</string>
     <string name="composer_request_sending_description">보내는 중</string>
+    <string name="composer_permission_command">이 명령어를 실행할까요?</string>
+    <string name="composer_permission_commands">이 명령어들을 실행할까요?</string>
+    <string name="composer_permission_read">이 파일을 읽을까요?</string>
+    <string name="composer_permission_reads">이 파일들을 읽을까요?</string>
+    <string name="composer_permission_edit">이 파일을 편집할까요?</string>
+    <string name="composer_permission_edits">이 파일들을 편집할까요?</string>
+    <string name="composer_permission_directory">이 외부 디렉터리에 접근할까요?</string>
+    <string name="composer_permission_fetch">이 URL을 가져올까요?</string>
+    <string name="composer_permission_api">OpenCode API를 호출할까요?</string>
+    <string name="composer_permission_search">웹을 검색할까요?</string>
+    <string name="composer_permission_glob">일치하는 파일을 찾을까요?</string>
+    <string name="composer_permission_grep">파일 내용을 검색할까요?</string>
+    <string name="composer_permission_skill">이 스킬을 불러올까요?</string>
+    <string name="composer_permission_question">질문할까요?</string>
+    <string name="composer_permission_todos">작업 목록을 업데이트할까요?</string>
+    <string name="composer_permission_task">이 하위 에이전트를 시작할까요?</string>
+    <string name="composer_permission_tool">%1$s 사용을 허용할까요?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">요청자: %1$s</string>

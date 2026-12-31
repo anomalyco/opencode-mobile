@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">لوڈ ہو رہیا اے…</string>
     <string name="session_media_earlier_failed">پہلاں دے سنیہے لوڈ نئیں ہو سکے۔ اپنا کنکشن چیک کرو تے فیر کوشش کرو۔</string>
     <string name="session_media_earlier_nothing_new">ہنے لوڈ ہوئے سنیہیاں وچ ایتھے کجھ نواں نئیں۔ پہلاں والیاں وچ ہور ہو سکدا اے۔</string>
+    <string name="session_permission_always_allowed">%1$s لئی ہمیشہ اجازت دتی گئی</string>
+    <string name="session_permission_only_once">صرف اک واری</string>
+    <string name="session_permission_allowed_once_only">صرف اک واری اجازت دتی گئی</string>
+    <string name="session_permission_undo_failed">محفوظ اجازت نئیں ہٹائی جا سکی</string>
+    <string name="session_permission_deny_placeholder">OpenCode نوں دسو کہ کیہ وکھرا کرنا اے…</string>
+    <string name="session_permission_deny_and_send">منع کرو تے گھلو</string>
 </resources>
