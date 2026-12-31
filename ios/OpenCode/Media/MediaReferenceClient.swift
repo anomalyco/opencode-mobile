@@ -5,7 +5,7 @@ import UIKit
 
 nonisolated enum MediaReferenceLoadResult: Equatable, Sendable {
   case loaded(Data)
-  /// The server answered 404 (blob missing or released).
+  /// The server's own 404 says the blob is missing or released.
   case unavailable
   /// Transport or server error after `NetworkRetry` exhausted its GET policy.
   case failed
@@ -106,8 +106,8 @@ nonisolated extension DependencyValues {
 actor MediaReferenceLoader: CoalescedLoaderActor {
   typealias Output = MediaReferenceLoadResult
   typealias Fetch = @Sendable (_ server: OpenCodeServer, _ hash: String) async throws(OpenCodeClientError) -> FetchResponse
-  /// A bodiless existence check; throws the server's 404 when it's gone.
-  typealias Probe = @Sendable (_ server: OpenCodeServer, _ hash: String) async throws(OpenCodeClientError) -> Void
+  /// A bodiless existence check; a 404 answers with the server's error body.
+  typealias Probe = @Sendable (_ server: OpenCodeServer, _ hash: String) async throws(OpenCodeClientError) -> FetchResponse
 
   nonisolated struct FetchResponse: Equatable, Sendable {
     var statusCode: Int
@@ -123,7 +123,7 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
     var entries: [String: Data] = [:]
     var order: [String] = []
     var totalBytes = 0
-    /// Per-server 404 cache in memory only; never persisted across launches.
+    /// Per-server authoritative 404 cache in memory only; never persisted across launches.
     var unavailable: Set<UnavailableKey> = []
     /// Per-server blobs a probe found, so a remounted chip doesn't ask again.
     var present: Set<UnavailableKey> = []
@@ -302,16 +302,20 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
       return .available
     }
     do throws(OpenCodeClientError) {
-      try await probeFetch(server, hash)
-      memory.withLock { _ = $0.present.insert(key) }
-      AppLog.network.info("Media ref \(prefix): probe found (0 bytes)")
-      return .available
-    } catch {
-      if error.statusCode == 404 {
+      let response = try await probeFetch(server, hash)
+      if response.statusCode == 404 {
+        guard AgentFileError.isAuthoritativeNotFound(status: 404, body: response.data) else {
+          AppLog.network.notice("Media ref \(prefix): probe HTTP 404 without the server’s own error")
+          return .failed
+        }
         markUnavailable(serverID: server.persistenceID, hash: hash)
         AppLog.network.notice("Media ref \(prefix): probe HTTP 404")
         return .unavailable
       }
+      memory.withLock { _ = $0.present.insert(key) }
+      AppLog.network.info("Media ref \(prefix): probe found (0 bytes)")
+      return .available
+    } catch {
       AppLog.network.notice("Media ref \(prefix): probe failed (\(error.statusCode.map { "HTTP \($0)" } ?? OpenCodeClient.logDescription(error)))")
       return .failed
     }
@@ -344,7 +348,11 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
     downloads.removeAll { $0.hash == hash }
     downloads = downloads.suffix(1) + [(hash, download)]
     do throws(OpenCodeClientError) {
-      let data = try await download.bytes(server: server, hash: hash)
+      guard let data = try await download.bytes(server: server, hash: hash) else {
+        AppLog.network.notice("Media ref \(prefix): original gone (HTTP 404, \(download.held.count) bytes dropped)")
+        forget(server: server, hash: hash)
+        return .unavailable
+      }
       downloads.removeAll { $0.hash == hash }
       storeMemory(hash: hash, data: data)
       recordSizeIfNeeded(hash: hash, data: data)
@@ -354,9 +362,7 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
     } catch {
       let statusSummary = error.statusCode.map { "HTTP \($0)" } ?? OpenCodeClient.logDescription(error)
       AppLog.network.notice("Media ref \(prefix): original failed (\(statusSummary), \(download.held.count) bytes kept)")
-      guard error.statusCode == 404 else { return .failed }
-      forget(server: server, hash: hash)
-      return .unavailable
+      return .failed
     }
   }
 
@@ -397,6 +403,15 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
 
     do throws(OpenCodeClientError) {
       let response = try await fetch(server, hash)
+      if response.statusCode == 404 {
+        guard AgentFileError.isAuthoritativeNotFound(status: 404, body: response.data) else {
+          AppLog.network.notice("Media ref \(prefix): HTTP 404 without the server’s own error (0 bytes, cache miss)")
+          return .failed
+        }
+        markUnavailable(serverID: server.persistenceID, hash: hash)
+        AppLog.network.notice("Media ref \(prefix): HTTP 404 (0 bytes, cache miss)")
+        return .unavailable
+      }
       guard response.data.count <= Self.maxBlobBytes else {
         AppLog.network.notice("Media ref \(prefix): HTTP \(response.statusCode) (\(response.data.count) bytes exceeds limit, cache miss)")
         return .failed
@@ -407,11 +422,6 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
       AppLog.network.info("Media ref \(prefix): HTTP \(response.statusCode) (\(response.data.count) bytes, cache miss)")
       return .loaded(response.data)
     } catch {
-      if error.statusCode == 404 {
-        markUnavailable(serverID: server.persistenceID, hash: hash)
-        AppLog.network.notice("Media ref \(prefix): HTTP 404 (0 bytes, cache miss)")
-        return .unavailable
-      }
       let statusSummary = error.statusCode.map { "HTTP \($0)" } ?? OpenCodeClient.logDescription(error)
       AppLog.network.notice("Media ref \(prefix): failed (\(statusSummary), 0 bytes, cache miss)")
       return .failed
@@ -502,10 +512,10 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
   }
 
   /// Sends the hash as `If-None-Match`: the server's ETag is the hash, so a
-  /// blob it still has answers 304 with no body.
+  /// blob it still has answers 304 with no body. A 404 carries the server's error body.
   @concurrent
-  static func liveProbe(server: OpenCodeServer, hash: String) async throws(OpenCodeClientError) {
-    _ = try await liveRequest(server: server, hash: hash, conditional: true)
+  static func liveProbe(server: OpenCodeServer, hash: String) async throws(OpenCodeClientError) -> FetchResponse {
+    try await liveRequest(server: server, hash: hash, conditional: true)
   }
 
   @concurrent
@@ -554,6 +564,9 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
             statusCode: status,
             data: data
           )
+        }
+        if status == 404 {
+          return FetchResponse(statusCode: status, data: Data(data.prefix(AgentFileError.maxErrorBodyBytes)))
         }
         throw OpenCodeClientError(
           message: status == 401 ? "The server rejected these credentials." : "The server returned HTTP \(status).",

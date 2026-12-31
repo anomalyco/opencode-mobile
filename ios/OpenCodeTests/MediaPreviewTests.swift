@@ -905,7 +905,8 @@ struct BlobDownloadTests {
     #expect(await eventually(wallClock: true) { download.held.count == held })
     cut.cancel()
     #expect(await cut.value == nil)
-    #expect(try await download.bytes(server: fixture.server, hash: Self.hash) == Data(blob.utf8))
+    let whole = try await download.bytes(server: fixture.server, hash: Self.hash)
+    #expect(whole == Data(blob.utf8))
     let requests = fixture.requests
     #expect(requests[0].headers["Range"] == nil)
     #expect(requests[1].headers["Range"] == "bytes=\(held)-")
@@ -956,6 +957,30 @@ struct BlobDownloadTests {
     let error = await #expect(throws: OpenCodeClientError.self) { try await download.bytes(server: fixture.server, hash: Self.hash) }
     #expect(error?.message == "The image is too large.")
     #expect(download.held.isEmpty)
+  }
+
+  @Test(arguments: [
+    #"{"_tag":"FileNotFoundError","path":"/api/experimental/media/x","message":"Media blob not found"}"#,
+    #"{"name":"FileNotFoundError","data":{}}"#,
+  ])
+  func aServerMissingErrorReturnsNoBytes(body: String) async throws {
+    let fixture = WireFixture { _ in .json(status: 404, body: body) }
+    defer { fixture.close() }
+    let download = BlobDownload()
+    #expect(try await download.bytes(server: fixture.server, hash: Self.hash) == nil)
+    #expect(fixture.requests.count == 1)
+  }
+
+  @Test(arguments: ["", #"{"message":"Not found"}"#, "<html>404</html>"])
+  func a404WithoutTheServersErrorFails(body: String) async {
+    let fixture = WireFixture { _ in .json(status: 404, body: body) }
+    defer { fixture.close() }
+    let download = BlobDownload()
+    let error = await #expect(throws: OpenCodeClientError.self) {
+      try await download.bytes(server: fixture.server, hash: Self.hash)
+    }
+    #expect(error?.statusCode == 404)
+    #expect(fixture.requests.count == 1)
   }
 
   @Test(arguments: ["memory warning", "gone", "neither"]) func whatACutOriginalHoldsIsLetGo(_ reason: String) async throws {

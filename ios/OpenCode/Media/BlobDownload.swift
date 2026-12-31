@@ -8,6 +8,9 @@ nonisolated final class BlobDownload: NSObject, URLSessionDataDelegate, Sendable
   private struct State {
     var held = Data()
     var takesBody = false
+    /// The bounded body of a 404, to tell the server's own missing error from another 404.
+    var errorBody = Data()
+    var takesErrorBody = false
     /// More than `limit`: none of it is kept.
     var isTooLong = false
     /// The server sent another part than the one asked for.
@@ -48,6 +51,8 @@ nonisolated final class BlobDownload: NSObject, URLSessionDataDelegate, Sendable
           $0.activeTask = task
           $0.response = nil
           $0.takesBody = false
+          $0.takesErrorBody = false
+          $0.errorBody = Data()
           $0.isTooLong = false
           $0.isMisplaced = false
           return true
@@ -67,6 +72,7 @@ nonisolated final class BlobDownload: NSObject, URLSessionDataDelegate, Sendable
           state.activeTask = nil
           state.continuation = nil
           state.takesBody = false
+          state.takesErrorBody = false
         }
         return state.continuation
       }
@@ -90,6 +96,9 @@ nonisolated final class BlobDownload: NSObject, URLSessionDataDelegate, Sendable
       case 206:
         state.takesBody = response?.value(forHTTPHeaderField: "Content-Range")?.hasPrefix("bytes \(state.held.count)-") == true
         state.isMisplaced = !state.takesBody
+      case 404:
+        state.errorBody = Data()
+        state.takesErrorBody = true
       default: break
       }
       let expected = max(0, response?.expectedContentLength ?? 0)
@@ -102,8 +111,13 @@ nonisolated final class BlobDownload: NSObject, URLSessionDataDelegate, Sendable
   }
 
   func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-    let isTooLong = state.withLock { state in
-      guard state.activeTask === dataTask, state.takesBody else { return false }
+    let shouldCancel = state.withLock { state -> Bool in
+      guard state.activeTask === dataTask else { return false }
+      if state.takesErrorBody {
+        state.errorBody.append(data.prefix(max(0, AgentFileError.maxErrorBodyBytes - state.errorBody.count)))
+        return state.errorBody.count >= AgentFileError.maxErrorBodyBytes
+      }
+      guard state.takesBody else { return false }
       if data.count > limit - state.held.count {
         state.refuse()
       } else {
@@ -111,7 +125,7 @@ nonisolated final class BlobDownload: NSObject, URLSessionDataDelegate, Sendable
       }
       return state.isTooLong
     }
-    if isTooLong { dataTask.cancel() }
+    if shouldCancel { dataTask.cancel() }
   }
 
   func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
@@ -124,20 +138,21 @@ nonisolated final class BlobDownload: NSObject, URLSessionDataDelegate, Sendable
       return (state.continuation, state.response, state.isTooLong)
     }
     if isTooLong { continuation?.resume(throwing: OpenCodeClientError(message: "The image is too large.")) }
+    else if let response, response.statusCode == 404 { continuation?.resume(returning: response) }
     else if let error { continuation?.resume(throwing: error) }
     else if let response { continuation?.resume(returning: response) }
     else { continuation?.resume(throwing: URLError(.badServerResponse)) }
   }
 
-  /// All of the blob. Its name says what its bytes must be.
-  func bytes(server: OpenCodeServer, hash: String) async throws(OpenCodeClientError) -> Data {
+  /// All of the blob, or nil when the server itself says it is gone. Its name says what its bytes must be.
+  func bytes(server: OpenCodeServer, hash: String) async throws(OpenCodeClientError) -> Data? {
     @Dependency(\.serverLink) var link
     @Dependency(\.openCodeTransport) var sessions
     let contact = server.persistenceID
     return try await NetworkRetry.run(
       NetworkRetry.currentPolicy, idempotency: .idempotent, label: "GET /api/experimental/media/\(hash.prefix(12))",
       reachable: { await ServerContact.shared.next(from: contact) }
-    ) { _ throws(OpenCodeClientError) in
+    ) { _ throws(OpenCodeClientError) -> Data? in
       let target = await link.route(server), sentAt = ContinuousClock.now
       guard let request = MediaReferenceResolver.originalRequest(server: target, hash: hash), let url = request.url else {
         throw OpenCodeClientError(message: "Enter a valid HTTP or HTTPS server URL.")
@@ -149,6 +164,10 @@ nonisolated final class BlobDownload: NSObject, URLSessionDataDelegate, Sendable
           response = try await attempt(request, hash: hash, in: sessions.media)
         }
         guard response.statusCode == 200 || response.statusCode == 206 else {
+          if response.statusCode == 404,
+             AgentFileError.isAuthoritativeNotFound(status: 404, body: state.withLock({ $0.errorBody })) {
+            return nil
+          }
           throw OpenCodeClientError(
             message: "The server returned HTTP \(response.statusCode).", statusCode: response.statusCode,
             retryAfter: OpenCodeClientError.retryAfter(response.value(forHTTPHeaderField: "Retry-After")))

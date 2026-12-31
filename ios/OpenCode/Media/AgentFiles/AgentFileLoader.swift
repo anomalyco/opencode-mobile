@@ -56,7 +56,9 @@ nonisolated enum AgentFileError: Error, Equatable, Sendable {
 
   /// How much of an error's body is read to tell what it says.
   static let maxErrorBodyBytes = 4 * 1024
-  private static let notFoundTags: Set<String> = ["FileNotFoundError", "BlobNotFoundError"]
+  private static let notFoundTags: Set<String> = [
+    "FileNotFoundError", "BlobNotFoundError", "LocationNotFoundError", "MachineNotFoundError", "DeviceNotFoundError",
+  ]
 
   /// Whether a 404 is this server saying the file isn't there. A 404 without
   /// its error is somebody else's (a proxy, another device at this address

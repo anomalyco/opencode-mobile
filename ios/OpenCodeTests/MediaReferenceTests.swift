@@ -9,6 +9,9 @@ import UIKit
 struct MediaReferenceTests {
   nonisolated private static let hashA = String(repeating: "a1", count: 32)
   nonisolated private static let hashB = String(repeating: "b2", count: 32)
+  nonisolated private static let fileNotFoundJSON =
+    #"{"_tag":"FileNotFoundError","path":"/api/experimental/media/hash","message":"Media blob not found"}"#
+  nonisolated private static let fileNotFoundBody = Data(fileNotFoundJSON.utf8)
 
   private static func samplePNGData(color: UIColor = .systemBlue) -> Data {
     let image = UIGraphicsImageRenderer(size: CGSize(width: 12, height: 8)).image { context in
@@ -353,7 +356,7 @@ struct MediaReferenceTests {
     let fetch: MediaReferenceLoader.Fetch = { server, hash throws(OpenCodeClientError) in
       calls.withValue { $0.append((server.url, hash)) }
       if hash == Self.hashB, server.url == server1.url {
-        throw OpenCodeClientError(message: "The server returned HTTP 404.", statusCode: 404)
+        return .init(statusCode: 404, data: Self.fileNotFoundBody)
       }
       return .init(statusCode: 200, data: blobData)
     }
@@ -417,7 +420,7 @@ struct MediaReferenceTests {
     let calls = LockIsolated(0)
     let fetch: MediaReferenceLoader.Fetch = { _, hash throws(OpenCodeClientError) in
       calls.withValue { $0 += 1 }
-      if hash == Self.hashB { throw OpenCodeClientError(message: "The server returned HTTP 404.", statusCode: 404) }
+      if hash == Self.hashB { return .init(statusCode: 404, data: Self.fileNotFoundBody) }
       return .init(statusCode: 200, data: blobData)
     }
     // A private center, so other tests' warnings never purge this loader mid-test.
@@ -670,7 +673,7 @@ struct MediaReferenceTests {
 
     let fixture = WireFixture { request in
       if request.path.hasSuffix(Self.hashB) {
-        return .status(404)
+        return .json(status: 404, body: Self.fileNotFoundJSON)
       }
       return .json(status: 200, body: "raw-bytes", headers: ["Cache-Control": "private, max-age=31536000, immutable"])
     }
@@ -680,12 +683,9 @@ struct MediaReferenceTests {
     #expect(response200.statusCode == 200)
     #expect(response200.data == Data("raw-bytes".utf8))
 
-    do {
-      _ = try await MediaReferenceLoader.liveFetch(server: fixture.server, hash: Self.hashB)
-      Issue.record("Expected HTTP 404 to throw OpenCodeClientError")
-    } catch {
-      #expect(error.statusCode == 404)
-    }
+    let response404 = try await MediaReferenceLoader.liveFetch(server: fixture.server, hash: Self.hashB)
+    #expect(response404.statusCode == 404)
+    #expect(AgentFileError.isAuthoritativeNotFound(status: response404.statusCode, body: response404.data))
 
     let requests = fixture.requests
     #expect(requests.count == 2)
@@ -695,6 +695,53 @@ struct MediaReferenceTests {
     #expect(requests[0].cachePolicy == .reloadIgnoringLocalCacheData)
     #expect(requests[1].route == "GET /api/experimental/media/\(Self.hashB)")
     #expect(requests[1].cachePolicy == .reloadIgnoringLocalCacheData)
+  }
+
+  @Test
+  func bare404IsNotRememberedAndAsksAgain() async throws {
+    let tempDir = FileManager.default.temporaryDirectory
+      .appending(component: "media-bare-404-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { try? FileManager.default.removeItem(at: tempDir) }
+    let fixture = WireFixture { _ in .json(status: 404, body: #"{"message":"Not found"}"#) }
+    defer { fixture.close() }
+    let client = MediaReferenceClient.live(directory: tempDir, notificationCenter: NotificationCenter())
+
+    #expect(await client.load(fixture.server, hash: Self.hashA) == .failed)
+    #expect(!client.isUnavailable(fixture.server, hash: Self.hashA))
+    #expect(await client.load(fixture.server, hash: Self.hashA) == .failed)
+    #expect(await client.probe(fixture.server, hash: Self.hashA) == .failed)
+    #expect(await client.original(fixture.server, Self.hashA) == .failed)
+    #expect(!client.isUnavailable(fixture.server, hash: Self.hashA))
+    #expect(fixture.requests.count == 4, "a bare 404 is asked about again instead of remembered")
+  }
+
+  @Test
+  func serverMissingErrorMarksTheBlobUnavailableForEveryPath() async throws {
+    let tempDir = FileManager.default.temporaryDirectory
+      .appending(component: "media-auth-404-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { try? FileManager.default.removeItem(at: tempDir) }
+    let hashes = ["a1", "b2", "c3"].map { String(repeating: $0, count: 32) }
+    let bodies = [
+      hashes[0]: Self.fileNotFoundJSON,
+      hashes[1]: #"{"name":"FileNotFoundError","data":{"path":"a.png"}}"#,
+      hashes[2]: #"{"_tag":"BlobNotFoundError","blobID":"x","message":"Media blob not found"}"#,
+    ]
+    let fixture = WireFixture { request in
+      .json(status: 404, body: bodies[request.path.split(separator: "/").last.map(String.init) ?? ""] ?? "{}")
+    }
+    defer { fixture.close() }
+    let client = MediaReferenceClient.live(directory: tempDir, notificationCenter: NotificationCenter())
+
+    #expect(await client.load(fixture.server, hash: hashes[0]) == .unavailable)
+    #expect(client.isUnavailable(fixture.server, hash: hashes[0]))
+    #expect(await client.load(fixture.server, hash: hashes[0]) == .unavailable)
+    #expect(await client.probe(fixture.server, hash: hashes[1]) == .unavailable)
+    #expect(client.isUnavailable(fixture.server, hash: hashes[1]))
+    #expect(await client.probe(fixture.server, hash: hashes[1]) == .unavailable)
+    #expect(await client.original(fixture.server, hashes[2]) == .unavailable)
+    #expect(client.isUnavailable(fixture.server, hash: hashes[2]))
+    #expect(await client.original(fixture.server, hashes[2]) == .unavailable)
+    #expect(fixture.requests.count == 3, "an authoritative 404 is remembered")
   }
 
   @Test

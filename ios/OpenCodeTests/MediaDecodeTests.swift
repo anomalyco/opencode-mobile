@@ -343,7 +343,13 @@ struct MediaDecodeTests {
       },
       probe: { _, hash throws(OpenCodeClientError) in
         probes.withValue { $0.append(hash) }
-        if hash == Self.hashB { throw OpenCodeClientError(message: "The server returned HTTP 404.", statusCode: 404) }
+        if hash == Self.hashB {
+          return .init(
+            statusCode: 404,
+            data: Data(#"{"_tag":"FileNotFoundError","path":"/api/experimental/media/\(Self.hashB)","message":"Media blob not found"}"#.utf8)
+          )
+        }
+        return .init(statusCode: 304, data: Data())
       },
       notificationCenter: NotificationCenter()
     )
@@ -356,16 +362,16 @@ struct MediaDecodeTests {
     #expect(fetches.value == 0)
 
     let fixture = WireFixture { request in
-      request.path.hasSuffix(Self.hashB) ? .status(404) : .status(304)
+      request.path.hasSuffix(Self.hashB)
+        ? .json(status: 404, body: #"{"_tag":"FileNotFoundError","path":"/api/experimental/media/\(Self.hashB)","message":"Media blob not found"}"#)
+        : .status(304)
     }
     defer { fixture.close() }
-    try await MediaReferenceLoader.liveProbe(server: fixture.server, hash: Self.hashA)
-    do {
-      try await MediaReferenceLoader.liveProbe(server: fixture.server, hash: Self.hashB)
-      Issue.record("Expected HTTP 404 to throw")
-    } catch {
-      #expect(error.statusCode == 404)
-    }
+    let live304 = try await MediaReferenceLoader.liveProbe(server: fixture.server, hash: Self.hashA)
+    #expect(live304.statusCode == 304)
+    let live404 = try await MediaReferenceLoader.liveProbe(server: fixture.server, hash: Self.hashB)
+    #expect(live404.statusCode == 404)
+    #expect(AgentFileError.isAuthoritativeNotFound(status: live404.statusCode, body: live404.data))
     #expect(fixture.requests.map(\.route) == ["GET /api/experimental/media/\(Self.hashA)", "GET /api/experimental/media/\(Self.hashB)"])
     #expect(fixture.requests[0].headers["If-None-Match"] == "\"\(Self.hashA)\"")
   }
