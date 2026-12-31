@@ -8,6 +8,7 @@ struct VoiceRoutePreferences: Equatable {
   @Shared(.openAIAPIKey) var openAIKey: String?
   @Shared(.xaiAPIKey) var xaiKey: String?
   @Shared(.serverVoiceProvider) var provider = .openAI
+  @Shared(.serverVoiceModelChoice) var modelChoice
   @Shared(.voiceServerChoice) var voiceServer
   @Shared(.serverVoiceSupportByServer) var support: [String: ServerVoiceSupport]
   @Shared(.voiceModelsByServer) var voiceModels: [String: ServerVoiceModelsAnswer]
@@ -17,7 +18,7 @@ struct VoiceRoutePreferences: Equatable {
     let (broker, _) = VoiceBroker.resolve(
       choice: voiceServer, provider: provider,
       connected: server, saved: VoiceFeature.savedServers,
-      answers: voiceModels, support: support, hasOpenAIKey: hasOpenAIKey, engine: engine
+      answers: voiceModels, support: support, hasOpenAIKey: hasOpenAIKey, engine: engine, modelChoice: modelChoice
     )
     return broker.route(
       engine: engine, support: broker.support(in: support), hasOpenAIKey: hasOpenAIKey,

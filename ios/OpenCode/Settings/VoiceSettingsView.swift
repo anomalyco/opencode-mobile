@@ -16,6 +16,7 @@ struct VoiceSettingsFeature {
     @Shared(.experimental(.voiceSessionDelegator)) var voiceSessionDelegatorExperiment = false
     @Shared(.voiceDelegatorChoice) var voiceDelegatorChoice = .builtIn
     @Shared(.serverVoiceProvider) var serverVoiceProvider = .openAI
+    @Shared(.serverVoiceModelChoice) var serverVoiceModelChoice
     @Shared(.voiceServerChoice) var voiceServer
     /// Each saved server's voice models, the connected one's too, by `persistenceID`, as it last answered.
     @Shared(.voiceModelsByServer) var voiceModelsByServer: [String: ServerVoiceModelsAnswer]
@@ -42,9 +43,11 @@ struct VoiceSettingsFeature {
       voiceEngine.provider
     }
 
-    /// The model alone while Voice Provider names who runs it.
+    /// The server's name for a listed model, else the model alone while
+    /// Voice Provider names who runs it.
     var modelRowValue: String {
-      showsProviderRow ? voiceEngine.title : voiceEngine.providerModelTitle
+      if let model = brokeredModel { return model.name }
+      return showsProviderRow ? voiceEngine.title : voiceEngine.providerModelTitle
     }
 
     /// The Voice Provider row stands in for the key row. Grok always uses
@@ -84,6 +87,7 @@ struct VoiceSettingsFeature {
         return .onServer(providerName: providerName)
       }
       if keySource == .openCode { return .onServer(providerName: "OpenCode") }
+      if case let .serverModel(name) = keySource { return .onServer(providerName: name) }
       guard !activeAPIKey.isEmpty else { return .missing }
       if isCheckingKey { return .checking }
       if keyVerificationError != nil { return .invalid }
@@ -100,12 +104,20 @@ struct VoiceSettingsFeature {
       return keyVerificationError.map { "Saved, couldn’t verify. \($0)" } ?? "Saved, couldn’t verify"
     }
 
+    /// Previews speak on this iPhone's key for the voices offered.
+    var previewProvider: VoiceProvider { callVoiceEngine.provider }
+
+    var previewAPIKey: String {
+      (callVoiceEngine.apiKey(openAI: openAIAPIKey, xAI: xaiAPIKey) ?? "")
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     var canPreviewVoices: Bool {
-      !activeAPIKey.isEmpty
+      !previewAPIKey.isEmpty
     }
 
     var previewDisabledHint: String? {
-      canPreviewVoices ? nil : "Add your \(activeProvider.name) key to preview voices"
+      canPreviewVoices ? nil : "Add your \(previewProvider.name) key to preview voices"
     }
   }
 
@@ -114,6 +126,7 @@ struct VoiceSettingsFeature {
     case task
     case voiceModeEnabledChanged(Bool)
     case voiceEngineChanged(VoiceEngine)
+    case serverVoiceModelChosen(ServerVoiceModelChoice)
     case routeChanged
     case keyRowTapped
     case apiKeyEdited(String)
@@ -192,6 +205,10 @@ struct VoiceSettingsFeature {
           return .merge(.cancel(id: CancelID.verifyKey), stopEffect)
         }
         return .merge(stopEffect, verifyCurrentKey(state: &state, debounce: true))
+
+      case let .serverVoiceModelChosen(choice):
+        chooseServerModel(choice, &state)
+        return .merge(.cancel(id: CancelID.verifyKey), stopPreview(&state))
 
       case .routeChanged:
         if !state.keySource.isPhoneKey {
@@ -276,8 +293,8 @@ struct VoiceSettingsFeature {
         }
         state.previewingVoice = voice
         state.previewError = nil
-        let provider = state.activeProvider
-        let apiKey = state.activeAPIKey
+        let provider = state.previewProvider
+        let apiKey = state.previewAPIKey
         return .run { send in
           do {
             try await voicePreview.play(voice, provider, apiKey)
@@ -542,7 +559,7 @@ struct AdvancedSettingsView: View {
       if store.showsProviderRow {
         VoiceProviderSettingsRow(store: store, send: send)
       }
-      if store.route != .server(.geminiLive) {
+      if store.route != .server(.geminiLive) || store.brokeredModel != nil {
         modelRow
       }
       if !store.showsProviderRow {
@@ -601,25 +618,52 @@ struct AdvancedSettingsView: View {
 
   private var voiceFooterText: String { store.keySource.footer }
 
+  private func engineSection(_ provider: VoiceProvider) -> some View {
+    Section(provider.name) {
+      Picker(
+        provider.name,
+        selection: Binding(
+          get: { store.voiceEngine },
+          set: {
+            store.send(.voiceEngineChanged($0))
+            send(.voiceEngineChanged($0))
+          }
+        )
+      ) {
+        ForEach(provider.engines) { engine in
+          Text(engine.title).tag(engine)
+        }
+      }
+    }
+  }
   private var modelRow: some View {
     Menu {
-      ForEach(VoiceProvider.callable) { provider in
-        Section(provider.name) {
+      let listed = store.brokeredModels
+      if listed.isEmpty {
+        ForEach(VoiceProvider.callable) { provider in
+          engineSection(provider)
+        }
+      } else {
+        Section(store.broker.server?.friendlyName ?? "Model") {
           Picker(
-            provider.name,
-            selection: Binding(
-              get: { store.voiceEngine },
-              set: {
-                store.send(.voiceEngineChanged($0))
-                send(.voiceEngineChanged($0))
+            "Model",
+            selection: Binding<ServerVoiceModelChoice?>(
+              get: { store.serverModelSelection },
+              set: { choice in
+                if let choice { store.send(.serverVoiceModelChosen(choice)) }
               }
             )
           ) {
-            ForEach(provider.engines) { engine in
-              Text(engine.title).tag(engine)
+            Text("Automatic").tag(Optional(ServerVoiceModelChoice.automatic))
+            ForEach(listed) { model in
+              Text(model.name).tag(Optional(ServerVoiceModelChoice.model(model.id)))
             }
           }
         }
+#if !APP_STORE
+        // Grok on this iPhone's own xAI key.
+        engineSection(.xAI)
+#endif
       }
     } label: {
       Group {
@@ -744,7 +788,7 @@ struct AdvancedSettingsView: View {
     NavigationLink {
       CallVoicePicker(store: store, send: send)
     } label: {
-      LabeledContent("Voice", value: CallVoicePicker.rowValue(store.callVoice, engine: store.voiceEngine))
+      LabeledContent("Voice", value: CallVoicePicker.rowValue(store.callVoice, engine: store.callVoiceEngine))
     }
     .accessibilityIdentifier("voice-picker-row")
   }
@@ -778,7 +822,7 @@ struct CallVoicePicker: View {
   }
 
   var body: some View {
-    let engine = store.voiceEngine
+    let engine = store.callVoiceEngine
     let selected = store.callVoice.resolved(for: engine)
     List {
       if let previewError = store.previewError {
@@ -876,7 +920,7 @@ struct CallVoicePicker: View {
     let canPreview = store.canPreviewVoices
 #endif
     if !canPreview {
-      return "Add your \(store.activeProvider.name) key in Voice settings to preview voices."
+      return "Add your \(store.previewProvider.name) key in Voice settings to preview voices."
     }
     if Self.isMissing(store.callVoice, on: engine) {
       return "\(store.callVoice.title) isn’t available on \(engine.title), so calls use \(selected.title). Applies to your next call."

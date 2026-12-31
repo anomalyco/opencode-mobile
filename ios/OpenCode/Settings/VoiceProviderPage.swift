@@ -64,10 +64,27 @@ struct VoiceProviderDetailPage: View {
         }
       }
 #endif
+      if store.holdsServerModel {
+        Section {
+          Button("Use Server’s Default Model") { store.send(.serverVoiceModelChosen(.automatic)) }
+            .accessibilityIdentifier("voice-provider-default-model")
+        } footer: {
+          Text("Calls follow the model \(active.placeName) picks.")
+        }
+      }
       Section {
         Toggle("Choose Automatically", isOn: Binding(
           get: { catalog.isAutomatic },
-          set: { use($0 ? nil : active) }
+          set: { on in
+            if on {
+              use(nil)
+            } else if active.model != nil {
+              // Holds the server alone: the model stays as it was chosen.
+              send(.voiceServerChanged(active.choice))
+            } else {
+              use(active)
+            }
+          }
         ))
         .accessibilityIdentifier("voice-provider-automatic")
       } footer: {
@@ -144,8 +161,14 @@ struct VoiceProviderDetailPage: View {
   /// Stores `option` as the person's pick, or Automatic when nil.
   private func use(_ option: VoiceProviderOption?) {
     guard let option else {
+      store.send(.serverVoiceModelChosen(.automatic))
       if store.serverVoiceProvider != .openAI { send(.serverVoiceProviderChanged(.openAI)) }
       send(.voiceServerChanged(.automatic))
+      return
+    }
+    if let model = option.model {
+      send(.voiceServerChanged(option.choice))
+      store.send(.serverVoiceModelChosen(.model(model.id)))
       return
     }
     if option.provider != store.serverVoiceProvider {

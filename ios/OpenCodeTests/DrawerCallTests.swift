@@ -180,7 +180,7 @@ struct DrawerCallTests {
   /// or pending AI consent sheet), tapping the Call button closes the drawer
   /// instead of messaging the unmounted orb.
   @Test func tappingWhileTheFloatingOrbIsHiddenClosesTheDrawer() async {
-    let cases: [(VoiceFeature.State.Phase, ServerVoiceProvider?)] = [
+    let cases: [(VoiceFeature.State.Phase, VoiceAIConsentSubject?)] = [
       (.failed("No key"), nil),
       (.dropped, nil),
       (.connecting, .openAI),

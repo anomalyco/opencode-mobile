@@ -132,12 +132,14 @@ What the App Store build leaves out or changes:
 - **`InternalBuild.isTestFlight`** is false: App Review's install has a sandbox receipt too,
   and must not get TestFlight's default diagnostics.
 - **Voice calls go through a server only** (Server Voice: the server's key or its OpenCode
-  Console connection). No phone OpenAI/xAI keys, no Your OpenAI Account page, no Grok, no
+  Console connection). No phone OpenAI/xAI keys, no Your OpenAI Account page, no phone-key Grok, no
   voice previews; a This iPhone pick chooses automatically. Without a server that can take
   the call, the call's card says “Couldn’t find an OpenCode server for voice calls.” with
   Voice Settings. On-device dictation is unchanged.
-- **Consent**: before a provider (OpenAI or Google) first hears a call, a sheet says so,
-  with Continue and Not Now (`VoiceAIConsentSheet`, stored per provider).
+- **Consent**: before a provider (OpenAI, Google, xAI, or one configured on the server) first
+  hears a call, a sheet says so, with Continue and Not Now (`VoiceAIConsentSheet`, stored per
+  provider, and per server for a configured one). A call that doesn't know the server's model
+  list yet waits for it with the microphone off, then stops and asks about the provider listed.
 - **Settings**: Developer becomes **About** (version, build, Privacy Policy, Support, the
   on-device recorder and Troubleshooting export); Server Details sits under the server card;
   a Privacy Policy row; no What's New.
