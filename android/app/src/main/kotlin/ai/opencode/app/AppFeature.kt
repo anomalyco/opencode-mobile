@@ -524,8 +524,8 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         data class PairingConfirmed(val id: String) : Action
         data class PairingCancelled(val id: String) : Action
         data object PairingErrorDismissed : Action
-        data class PairingRedeemed(val attemptID: Int, val result: Result<OpenCodeServer>) : Action
-        data class HealthResponse(val attemptID: Int, val result: Result<OpenCodeServer>) : Action
+        data class PairingRedeemed(val attemptID: Int, val result: Result<OpenCodeServer>, val localNetworkDenied: Boolean = false) : Action
+        data class HealthResponse(val attemptID: Int, val result: Result<OpenCodeServer>, val localNetworkDenied: Boolean = false) : Action
         data class CopyTextTapped(val text: String) : Action
         /** Copies the failed connection's report. */
         data object CopyErrorReportTapped : Action
@@ -1035,7 +1035,7 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
             return Reduced(
                 state.copy(
                     connectionAttempt = null,
-                    connection = failed(clientError, attempt.server, FailureContext.of(attempt.server, FailureContext.Phase.Pair, action.attemptID, clientError.connectionFailures)),
+                    connection = failed(clientError, FailureContext.of(attempt.server, FailureContext.Phase.Pair, action.attemptID, clientError.connectionFailures), action.localNetworkDenied),
                     resonance = resonance,
                     resonanceRetryArrival = if (terminal) null else state.resonanceRetryArrival,
                 ),
@@ -1060,7 +1060,7 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
             return Reduced(
                 state.copy(
                     connectionAttempt = null,
-                    connection = failed(clientError, attempt.server, FailureContext.of(attempt.server, FailureContext.Phase.Connect, action.attemptID, clientError.connectionFailures)),
+                    connection = failed(clientError, FailureContext.of(attempt.server, FailureContext.Phase.Connect, action.attemptID, clientError.connectionFailures), action.localNetworkDenied),
                     home = state.home?.copy(switchingTo = null),
                 ),
             )
@@ -1206,13 +1206,8 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         val localNetwork = dependency(LocalNetworkPermission)
         val health = Effect.run<Action> { send ->
             // Android 17 asks on the first local network connection.
-            if (localNetwork.blocks(attempt.server)) localNetwork.request()
-            val result = try {
-                Result.success(link.probe(attempt.server))
-            } catch (error: OpenCodeClientError) {
-                Result.failure(error)
-            }
-            send(Action.HealthResponse(attempt.id, result))
+            val outcome = localNetwork.attempting(attempt.server) { link.probe(attempt.server) }
+            send(Action.HealthResponse(attempt.id, outcome.result, outcome.isBlocked))
         }
         return Reduced(
             next,
@@ -1225,8 +1220,8 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
     }
 
     /** A failure while local network access is off says so, instead of the bare timeout. */
-    private fun failed(error: OpenCodeClientError, server: OpenCodeServer, context: FailureContext): State.Connection.Failed {
-        if (!dependency(LocalNetworkPermission).blocks(server)) return State.Connection.Failed(message = error.message, context = context)
+    private fun failed(error: OpenCodeClientError, context: FailureContext, localNetworkDenied: Boolean): State.Connection.Failed {
+        if (!localNetworkDenied) return State.Connection.Failed(message = error.message, context = context)
         return State.Connection.Failed(message = LocalNetworkPermission.DENIED_MESSAGE, context = context, localNetworkDenied = true)
     }
 
