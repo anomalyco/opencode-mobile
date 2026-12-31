@@ -180,7 +180,7 @@ struct VoiceSessionDelegatorTests {
     // 1. Server Voice brokered GPT-Live -> uses OpenCode Session Delegator with client delegation (no phone key needed).
     prefs.$provider.withLock { $0 = .openAI }
     prefs.$support.withLock { $0[server.persistenceID] = .supported }
-    prefs.$voiceModels.withLock { $0[server.persistenceID] = .listed([ServerVoiceModel(model: "gpt-live-1", provider: "openai", available: true)]) }
+    prefs.$voiceModels.withLock { $0[server.persistenceID] = .listed([ServerVoiceModel.live("gpt-live-1", provider: .openAI, available: true)]) }
 
     var serverState = VoiceFeature.State(server: server, session: session)
     serverState.serverVoiceSupport = .supported

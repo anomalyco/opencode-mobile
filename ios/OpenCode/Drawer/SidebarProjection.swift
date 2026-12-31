@@ -78,8 +78,21 @@ nonisolated struct DrawerListHeader: Equatable, Sendable {
 /// Pure auto-wake rules for locally hidden sessions, matching Desktop's
 /// `navigation/hide.rs`.
 nonisolated enum SidebarHideRules {
+  /// The watermark a hide records. A session that never ran has no idle time,
+  /// so its `time.updated` stands in for spotting a later request.
   static func activityMilliseconds(for session: OpenCodeSession) -> Int64 {
-    session.idleMilliseconds ?? Int64(session.updatedAt.timeIntervalSince1970 * 1_000)
+    session.idleMilliseconds ?? updatedMilliseconds(for: session)
+  }
+
+  private static func updatedMilliseconds(for session: OpenCodeSession) -> Int64 {
+    Int64(session.updatedAt.timeIntervalSince1970 * 1_000)
+  }
+
+  /// Only a finished run advances `time.idle`; `time.updated` also moves on
+  /// metadata edits, so it never counts as a reply.
+  private static func hasReplied(_ session: OpenCodeSession, since hiddenAt: Int64) -> Bool {
+    guard let idle = session.idleMilliseconds else { return false }
+    return idle > hiddenAt
   }
 
   static func expiredOrReplied(
@@ -102,11 +115,9 @@ nonisolated enum SidebarHideRules {
         if deadline <= now { unhide.append(key) }
       case let .untilReply(hiddenAt):
         guard let session = byID[id] else { continue }
-        let updatedMs = Int64(session.updatedAt.timeIntervalSince1970 * 1_000)
-        let activityMs = activityMilliseconds(for: session)
-        let hasNewRequest = status.attention.contains(id) && updatedMs > hiddenAt
+        let hasNewRequest = status.attention.contains(id) && updatedMilliseconds(for: session) > hiddenAt
         let isWorking = status.busy.contains(id)
-        let hasNewReply = activityMs > hiddenAt && !isWorking
+        let hasNewReply = hasReplied(session, since: hiddenAt) && !isWorking
         if hasNewRequest || hasNewReply {
           unhide.append(key)
           if id != selectedSessionID { markUnread.append(id) }

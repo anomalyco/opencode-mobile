@@ -9,11 +9,14 @@ nonisolated enum VoiceKeySource: Equatable, Sendable {
   /// The server's OpenCode Console connection: OpenCode hosts the call and
   /// bills the connection's workspace.
   case openCode
+  /// A model from a provider configured on the server, which may need no key.
+  case serverModel(name: String)
 
   var rowTitle: String {
     switch self {
     case let .phone(provider): provider.keyRowTitle
     case .server, .openCode: "Key on Your Server"
+    case .serverModel: "On Your Server"
     }
   }
 
@@ -27,6 +30,7 @@ nonisolated enum VoiceKeySource: Equatable, Sendable {
 #endif
     case let .server(providerName): "Calls use your server’s \(providerName) key."
     case .openCode: "Calls are billed to your server’s OpenCode Console workspace."
+    case let .serverModel(name): "Calls use \(name) through your server."
     }
   }
 

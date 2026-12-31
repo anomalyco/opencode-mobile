@@ -499,7 +499,7 @@ struct SidebarParityTests {
     #expect((order.firstIndex(of: "w2") ?? 0) < (order.firstIndex(of: "w1") ?? 0))
   }
 
-  @Test func sidebarStateBoxIsSinglePointerAndStaleBusyStartIsIgnored() {
+  @Test func sidebarStateBoxIsSinglePointerAndStaleBusyStartIsIgnored() throws {
     #expect(MemoryLayout<SidebarStateBox>.size == MemoryLayout<UnsafeRawPointer>.size)
     var stale = makeSession("stale", age: 10, busyMs: 1_000)
     stale.idleMilliseconds = 5_000
@@ -509,11 +509,9 @@ struct SidebarParityTests {
     #expect(HomeFeature.State.Indicator.unread.isUnreadLike)
     #expect(!HomeFeature.State.Indicator.attention.isUnreadLike)
     // Out-of-range busy timestamps must not trap Int64 conversion.
-    let payload = OpenCodeClient.SessionPayload(
-      id: "s_big", projectID: "prj_web", title: "Big",
-      time: .init(updated: 1_000, busy: 1e20),
-      location: .init(directory: "/work/acme-web")
-    )
+    let payload = try JSONDecoder().decode(OpenCodeClient.SessionPayload.self, from: Data(#"""
+    {"id":"s_big","projectID":"prj_web","title":"Big","time":{"updated":1000,"busy":1e20},"location":{"directory":"/work/acme-web"}}
+    """#.utf8))
     #expect(OpenCodeClient.session(from: payload).busyMilliseconds == nil)
   }
 }

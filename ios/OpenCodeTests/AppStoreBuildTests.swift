@@ -115,7 +115,9 @@ struct AppStoreBuildTests {
       $0.voiceCall.end = { stream.continuation.finish() }
     }
     store.exhaustivity = .off
-    await store.send(.start) { $0.pendingAIConsent = .openAI }
+    await store.send(.start)
+    // No list was known, so consent waits for the server's answer.
+    await store.receive(.aiConsentNeeded(.openAI)) { $0.pendingAIConsent = .openAI }
     #expect(configs.value.isEmpty)
     await store.send(.aiConsentAnswered(true)) { $0.pendingAIConsent = nil }
     await store.receive(\.start)

@@ -245,9 +245,7 @@ nonisolated extension OpenCodeClient {
         // as in the TUI and on desktop.
         let offered = payload.data.filter { $0.enabled && $0.status != "deprecated" }
         var version = await OpenCodeReadCache.shared.serverVersion(server.persistenceID)
-        let shouldProbeVersion = version == nil && offered.contains {
-          $0.capabilities?.input?.contains("audio") == true
-        }
+        let shouldProbeVersion = version == nil && offered.contains { $0.advertisesAudio }
         async let infoPayload: ServerInfoPayload? = {
           guard shouldProbeVersion, !Task.isCancelled else { return nil }
           let remaining = grace.remaining

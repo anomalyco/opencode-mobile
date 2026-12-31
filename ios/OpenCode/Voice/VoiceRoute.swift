@@ -14,6 +14,8 @@ nonisolated enum VoiceRoute: Equatable, Sendable {
   enum Server: Equatable, Sendable {
     case openAI(OpenAI)
     case geminiLive
+    /// Only ever from a listed model (`VoiceBroker.route`).
+    case xaiRealtime
   }
 
   enum Reason: Equatable, Sendable {
@@ -50,7 +52,8 @@ nonisolated enum VoiceRoute: Equatable, Sendable {
     if serverVoiceProvider == .geminiLive { return .server(.geminiLive) }
     return .server(.openAI(selectedEngine == .gptLive ? .gptLive : .realtime))
 #else
-    // Server Voice never owns Grok, including when Gemini is selected on the server.
+    // Grok picked as the engine stays on the phone's key, including when Gemini
+    // is selected on the server. A server's own xAI models come from its catalog.
     if selectedEngine == .grok {
       return hasXAIKey ? .phoneKey(.grok) : .unavailable(.missingPhoneKey(.grok))
     }
@@ -86,38 +89,53 @@ nonisolated enum VoiceRoute: Equatable, Sendable {
     switch self {
     case let .phoneKey(engine): engine
     case let .server(.openAI(model)): model.engine
+    case .server(.xaiRealtime): .grok
     case .server(.geminiLive), .unavailable: nil
     }
   }
 
+  /// The voice a call on this route speaks with. Gemini Live and a route
+  /// that can't start keep the selected engine's.
+  func voice(_ saved: CallVoice, selected: VoiceEngine) -> CallVoice {
+    saved.resolved(for: engine ?? selected)
+  }
+
   var logEngine: String { engine?.rawValue ?? (self == .server(.geminiLive) ? "gemini-live" : "unavailable") }
   var provider: ServerVoiceProvider { self == .server(.geminiLive) ? .geminiLive : .openAI }
+  /// The built-in model: the phone key's, and what a server that can't list
+  /// its models is asked for.
   var modelID: String { engine?.modelID ?? GeminiLiveSessionConfig.defaultModel }
 
   var keySource: VoiceKeySource {
     switch self {
     case .server(.openAI): .server(providerName: "OpenAI")
+    case .server(.xaiRealtime): .server(providerName: "xAI")
     case .server(.geminiLive), .unavailable(.serverUnsupported): .server(providerName: "Gemini Live")
     case let .phoneKey(engine), let .unavailable(.missingPhoneKey(engine)): .phone(engine.provider)
     }
   }
 
+  /// `brokered`: the listed model a server route runs on. Without one (a
+  /// server that can't list models) the call asks for `modelID`.
   func sessionConfig(
     voice: CallVoice, context: VoiceInstructions.Context, isAtEar: Bool,
     server: OpenCodeServer, delegation: LiveDelegation = .client,
-    unboundSpeechUsesInstructions: Bool = false
+    unboundSpeechUsesInstructions: Bool = false, brokered: BrokeredVoiceModel? = nil
   ) -> RealtimeSessionConfig {
-    RealtimeSessionConfig(
-      engine: engine, model: modelID, voice: voice,
+    let listed = brokered.flatMap { self == .server($0.route) ? $0 : nil }
+    var config = RealtimeSessionConfig(
+      engine: engine, model: listed?.id ?? modelID,
+      voice: listed.flatMap { VoiceRoute.server($0.route).engine }.map { voice.resolved(for: $0) } ?? voice,
       instructions: VoiceInstructions.build(context, route: self),
       tools: engine == .gptLive ? [] : VoiceInstructions.tools,
       isAtEar: isAtEar, serverVoice: isServer ? server : nil,
       provider: provider, liveDelegation: usesBrokerDelegator ? delegation : .client,
       unboundSpeechUsesInstructions: unboundSpeechUsesInstructions
     )
+    config.brokered = listed
+    return config
   }
 }
-
 /// Which server brokers a new call's Server Voice session (Settings › Voice ›
 /// Voice Provider), for calls on `connected`. Settings, Home, the session and a
 /// call's start all resolve it here (`VoicePick.resolve`), and `route` resolves
@@ -132,8 +150,13 @@ nonisolated struct VoiceBroker: Equatable, Sendable {
   /// Chosen automatically: a server without the voice routes falls back to
   /// the phone's key. A pick never does.
   let isAutomatic: Bool
-  /// The provider the broker runs: the picked one, OpenAI automatically.
+  /// The provider the broker runs.
   let provider: ServerVoiceProvider
+  /// The model from the broker's catalog the call runs on. Nil while the
+  /// broker hasn't listed one.
+  let model: BrokeredVoiceModel?
+  /// The broker listed its models and none can run.
+  let listsNoModel: Bool
 
   init(
     choice: VoiceServerChoice, provider: ServerVoiceProvider = .openAI,
@@ -149,15 +172,19 @@ nonisolated struct VoiceBroker: Equatable, Sendable {
     }
     isAutomatic = pick.isAutomatic
     self.provider = pick.provider
+    model = pick.model
+    listsNoModel = pick.server.map { readiness.state(of: $0).listsNoModel } ?? false
   }
 
   static func resolve(
     choice: VoiceServerChoice, provider: ServerVoiceProvider = .openAI,
     connected: OpenCodeServer?, saved: [OpenCodeServer],
     answers: [String: ServerVoiceModelsAnswer], support: [String: ServerVoiceSupport],
-    hasOpenAIKey: Bool, engine: VoiceEngine
+    hasOpenAIKey: Bool, engine: VoiceEngine, modelChoice: ServerVoiceModelChoice = .unset
   ) -> (broker: Self, readiness: VoiceReadiness) {
-    let readiness = VoiceReadiness(answers: answers, support: support, hasPhoneKey: hasOpenAIKey, engine: engine)
+    let readiness = VoiceReadiness(
+      answers: answers, support: support, hasPhoneKey: hasOpenAIKey, engine: engine, modelChoice: modelChoice
+    )
     let broker = Self(choice: choice, provider: provider, connected: connected, saved: saved, readiness: readiness)
     return (broker, readiness)
   }
@@ -167,12 +194,19 @@ nonisolated struct VoiceBroker: Equatable, Sendable {
     server.flatMap { supportByServer[$0.persistenceID] } ?? .unknown
   }
 
-  /// The route a new call on `engine` takes through this broker.
+  /// The route a new call on `engine` takes through this broker: its listed
+  /// model's engine, else the precedence table's.
   func route(engine: VoiceEngine, support: ServerVoiceSupport, hasOpenAIKey: Bool, hasXAIKey: Bool) -> VoiceRoute {
-    VoiceRoute.resolve(
-      selectedEngine: engine, serverVoiceEnabled: isEnabled, serverVoiceProvider: provider,
+    // With a listed model the table only decides whether the server takes
+    // the call. Its Gemini row is for a Gemini pick: a listed Gemini model
+    // chosen automatically falls back to the phone's key like any other.
+    let resolved = VoiceRoute.resolve(
+      selectedEngine: engine, serverVoiceEnabled: isEnabled,
+      serverVoiceProvider: model == nil ? provider : .openAI,
       serverVoiceSupport: support, hasOpenAIKey: hasOpenAIKey, hasXAIKey: hasXAIKey,
       fallsBackToPhoneKey: !isEnabled || isAutomatic
     )
+    guard resolved.isServer, let model else { return resolved }
+    return .server(model.route)
   }
 }

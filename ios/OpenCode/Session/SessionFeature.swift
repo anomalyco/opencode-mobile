@@ -346,6 +346,7 @@ struct SessionFeature {
     @Shared(.xaiAPIKey) var xaiAPIKey: String?
     @Shared(.voiceEngine) var voiceEngine = .gptLive
     @Shared(.serverVoiceProvider) var serverVoiceProvider = .openAI
+    @Shared(.serverVoiceModelChoice) var serverVoiceModelChoice
     @Shared(.voiceServerChoice) var voiceServer
     @Shared(.serverVoiceSupportByServer) var serverVoiceSupportByServer: [String: ServerVoiceSupport]
     @Shared(.voiceModelsByServer) var voiceModelsByServer: [String: ServerVoiceModelsAnswer]

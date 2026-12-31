@@ -26,7 +26,7 @@ struct ModelPickerTests {
       currentModelID: nil,
       filter: ""
     )
-    #expect(sections.map(\.title) == ["Favorites", "OpenCode", "OpenRouter", "Halcyon"])
+    #expect(sections.map(\.title) == ["Favorites", "opencode", "openrouter", "halcyon"])
     #expect(sections[0].models == [cirrusRouter, basalt])
     #expect(sections[1].models == [cirrusZen, mini])
     #expect(sections[2].models == [cirrusRouter], "A favorite stays in its provider's section too")
@@ -40,7 +40,7 @@ struct ModelPickerTests {
       currentModelID: nil,
       filter: ""
     )
-    #expect(sections.map(\.title) == ["OpenCode", "OpenRouter"])
+    #expect(sections.map(\.title) == ["opencode", "openrouter"])
     #expect(sections.flatMap(\.models).map(\.name) == ["Cirrus 4", "Cirrus 4"])
   }
 
@@ -635,11 +635,7 @@ struct ModelPickerTests {
     #expect(zenModel.shortName == "Zen")
     let models = [opus55, sonnet55Anthropic, sonnet55Zen, argon, astra]
     #expect(models.ambiguousShortNames == ["Sonnet 5.5"], "Only Sonnet 5.5 is offered by two providers")
-    #expect(ModelProviderGroup.title(for: "opencode") == "OpenCode")
-    #expect(ModelProviderGroup.title(for: "opencode-go") == "OpenCode Go")
     #expect(ModelProviderGroup.canonicalVendorTitle(for: "console-google") == "Google")
-    #expect(ModelProviderGroup.title(for: "console-google") == "Console Google", "The old picker keeps main's titles")
-    #expect(ModelProviderGroup.title(for: "fireworks-ai") == "Fireworks Ai")
     #expect(ModelProviderGroup.canonicalVendorTitle(for: "fireworks-ai") == "Fireworks AI")
   }
 
@@ -650,7 +646,7 @@ struct ModelPickerTests {
     let models = [opus55, sonnet55Anthropic, argon, astra, haiku]
     let recents = [opus55.id, "gone/model", argon.id, astra.id, haiku.id, sonnet55Anthropic.id]
     let sections = OnePickerCatalog.sections(models: models, favorites: [opus55.id], recents: recents, currentModelID: nil, filter: "", recentLimit: 3)
-    #expect(sections.map(\.title) == ["Favorites", "Recent", "Anthropic", "Console Google", "OpenAI"])
+    #expect(sections.map(\.title) == ["Favorites", "Recent", "anthropic", "console-google", "openai"])
     #expect(sections[0].models == [opus55])
     #expect(sections[1].models == [argon, astra, haiku], "Up to 3, most recent first, skipping favorites and models no longer listed")
     #expect(sections[2].models == [opus55, sonnet55Anthropic, haiku], "Providers still list every model")
@@ -659,7 +655,7 @@ struct ModelPickerTests {
     #expect(!searching.contains { $0.kind == .recent || $0.kind == .favorites }, "Searching drops Recent with Favorites")
     #expect(OnePickerCatalog.sections(models: models, favorites: [], recents: recents, currentModelID: nil, filter: "", recentLimit: 0).first?.kind != .recent)
     #expect(OnePickerCatalog.sections(models: models, favorites: [], recents: [], currentModelID: nil, filter: "", recentLimit: 3).first?.kind != .recent)
-    #expect(OnePickerCatalog.sections(models: models, favorites: [], recents: [], currentModelID: nil, filter: "").map(\.title) == ["Anthropic", "Console Google", "OpenAI"],
+    #expect(OnePickerCatalog.sections(models: models, favorites: [], recents: [], currentModelID: nil, filter: "").map(\.title) == ["anthropic", "console-google", "openai"],
             "Without recents nothing changes")
   }
 

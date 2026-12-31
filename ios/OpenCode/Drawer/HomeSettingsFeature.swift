@@ -168,9 +168,11 @@ struct HomeSettingsFeature {
         @Shared(.serverVoiceSupportByServer) var support: [String: ServerVoiceSupport]
         @Shared(.openAIAPIKey) var openAIKey: String?
         @Shared(.voiceEngine) var engine = .gptLive
+        @Shared(.serverVoiceModelChoice) var modelChoice
         let readiness = VoiceReadiness(
           answers: answers, support: support,
-          hasPhoneKey: !(openAIKey ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, engine: engine
+          hasPhoneKey: !(openAIKey ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, engine: engine,
+          modelChoice: modelChoice
         )
         let pick = VoiceBroker(
           choice: choice, provider: provider, connected: server,

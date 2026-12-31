@@ -468,7 +468,7 @@ struct WireRequestTests {
 
   @Test func modelCatalogUsesServerProviderNames() async throws {
     let model = #"{"modelID":"gemini-4-neon","providerID":"opencode","name":"Gemini 4 Neon","enabled":true,"status":"active"}"#
-    for (name, expected) in [("Anomaly / OpenCode", "Anomaly / OpenCode"), ("OpenCode Zen", "OpenCode"), ("opencode", "OpenCode")] {
+    for (name, expected) in [("Anomaly / OpenCode", "Anomaly / OpenCode"), ("OpenCode Zen", "OpenCode Zen"), ("opencode", "opencode")] {
       let fixture = WireFixture { request in
         switch request.route {
         case "GET /api/model": .json(status: 200, body: #"{"data":["# + model + "]}")
@@ -534,7 +534,7 @@ struct WireRequestTests {
     defer { failing.close() }
     let catalog = try await OpenCodeClient.liveValue.modelCatalog(failing.server, "/work/no-default")
     #expect(catalog.models.map(\.modelID) == ["gpt-5.4"])
-    #expect(catalog.models.first?.providerTitle == "OpenAI")
+    #expect(catalog.models.first?.providerTitle == "openai")
     #expect(catalog.defaultModel == nil)
     #expect(catalog.configuredModel == nil)
   }
@@ -659,4 +659,30 @@ struct WireRequestTests {
     #expect(catalog.newSessionModel(levels: [:], recents: ["example/stable"]) == expected)
   }
 
+  @Test func forkWaitsForLongHistories() async throws {
+    let info = #"{"id":"ses_fork","projectID":"prj","time":{"created":1,"updated":2},"location":{"directory":"/work/app"}}"#
+    let fixture = WireFixture { _ in .json(status: 200, body: #"{"data":\#(info)}"#) }
+    defer { fixture.close() }
+
+    let forked = try await OpenCodeClient.liveValue.forkSession(fixture.server, "ses_1")
+
+    #expect(forked.id == "ses_fork")
+    let requests = fixture.requests
+    try #require(requests.count == 1)
+    #expect(requests[0].route == "POST /api/session/ses_1/fork")
+    #expect(try requests[0].json() == [:] as NSDictionary)
+    #expect(requests[0].timeoutInterval == 600)
+  }
+
+  @Test func revertRequestsWaitThirtySeconds() async throws {
+    let fixture = WireFixture { _ in .status(204) }
+    defer { fixture.close() }
+
+    try await OpenCodeClient.liveValue.stageRevert(fixture.server, "ses_1", "msg_7")
+    try await OpenCodeClient.liveValue.clearRevert(fixture.server, "ses_1")
+
+    let requests = fixture.requests
+    #expect(requests.map(\.route) == ["POST /api/session/ses_1/revert/stage", "DELETE /api/session/ses_1/revert"])
+    #expect(requests.map(\.timeoutInterval) == [30, 30] as [TimeInterval])
+  }
 }
