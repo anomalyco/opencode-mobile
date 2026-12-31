@@ -58,7 +58,7 @@ struct HomeView: View {
   /// Counts the times leaving Catch Up hands VoiceOver back to its row.
   @State var catchUpFocusRequests = 0
   @State private var catchUpPreviews = CatchUpPreviewStores()
-  @Shared(.savedServers) private var savedServers
+  @Shared(.savedServers) var savedServers
   /// Inbox Sidebar (experimental): the drawer lists sessions as an inbox.
   @Shared(.experimental(.inboxSidebar)) var inboxSidebarSwitch
   /// Quick Session Opening (experimental): a tapped session's header and
@@ -339,10 +339,42 @@ struct HomeView: View {
       onCancel: { store.send(.renameSessionCancelled) },
       onRename: { store.send(.renameSessionSubmitted(sessionID: $0, title: $1)) }
     )
+    .sidebarSectionPrompt(
+      store.sidebarUI.sectionPrompt,
+      onCancel: { store.send(.sidebar(.dismissSectionPrompt)) },
+      onSubmit: { kind, name in store.send(.sidebar(.submitSectionPrompt(kind: kind, name: name))) }
+    )
+    .sheet(
+      isPresented: Binding(
+        get: { store.sidebarUI.isListOptionsShown },
+        set: { store.send(.sidebar(.listOptionsShown($0))) }
+      )
+    ) {
+      SidebarListOptionsSheet(store: store, serverCount: max(savedServers.count, 1))
+    }
+    .sheet(
+      isPresented: Binding(
+        get: { store.sidebarUI.hidePromptSessionID != nil },
+        set: { if !$0 { store.send(.sidebar(.hidePromptShown(sessionID: nil))) } }
+      )
+    ) {
+      if let id = store.sidebarUI.hidePromptSessionID {
+        let title = store.sessions.first(where: { $0.id == id })?.title ?? "Session"
+        SidebarHideSheet(
+          sessionTitle: title,
+          onPick: { store.send(.sidebar(.hideSession(sessionID: id, choice: $0))) },
+          onCancel: { store.send(.sidebar(.hidePromptShown(sessionID: nil))) }
+        )
+      }
+    }
     .onChange(of: scenePhase) { oldPhase, phase in
       DiagnosticsRecorder.shared.recordMark("app_\(String(describing: phase))", sessionID: nil)
       if phase == .active {
-        store.send(.sceneBecameActive)
+        var still = Transaction(animation: nil)
+        still.disablesAnimations = true
+        withTransaction(still) {
+          store.send(.sceneBecameActive)
+        }
         store.send(.notificationSettingsRequested)
       } else {
         pinDrag.cancelDrag(immediate: true)

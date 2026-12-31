@@ -168,6 +168,32 @@ struct EventStreamPressureTests {
     #expect(rows == expected)
   }
 
+  /// Discarded and ended parts free their slots, and later parts still
+  /// count toward the limit of 32 offscreen accumulators.
+  @Test func offscreenLimitHoldsAfterPartsAreDiscardedAndEnded() async throws {
+    let pair = AsyncThrowingStream<OpenCodeServerEvent, any Error>.makeStream()
+    let batcher = EventBatcher(continuation: pair.continuation, markdown: .testValue, isFocused: { _ in false })
+    func batch(_ events: [OpenCodeLiveContentEvent]) async {
+      await batcher.receive(.contentBatch(sessionID: "s", events: events))
+      await batcher.flush()
+    }
+    func delta(_ id: String, _ ordinal: Int) -> OpenCodeLiveContentEvent {
+      .textDelta(messageID: id, ordinal: ordinal, delta: "x")
+    }
+    // 40 parts, so the first 8 in text order are discarded.
+    await batch((0..<40).map { delta("a", $0) })
+    await batch((0..<40).map { .textEnded(messageID: "a", ordinal: $0, text: "x") })
+    await batch((0..<33).map { $0.isMultiple(of: 2) ? .textStarted(messageID: "b", ordinal: $0) : delta("b", $0) })
+    // "b-text-0" sorts first, so it is the one discarded.
+    await batch([delta("b", 0), delta("b", 1)])
+    pair.continuation.finish()
+    var last: [OpenCodeLiveContentEvent] = []
+    for try await event in pair.stream {
+      if case let .contentBatch(_, events) = event { last = events }
+    }
+    #expect(last == [delta("b", 1)])
+  }
+
   // With two slots, the first batch puts the stream under pressure. With 16,
   // even delivering every batch would leave more than half the buffer free.
   @Test(arguments: [2, 16])

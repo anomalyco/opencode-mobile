@@ -49,14 +49,14 @@ struct SessionRowMenuTests {
   @Test func oneMenuForBothListsWithArchiveBeforeDelete() {
     let state = home()
     #expect(state.sessionRowMenu(other, isPinned: false, opensWindows: false) == [[
-      .pin(isPinned: false), .rename, .read(isUnread: true), .archive, .delete,
+      .pin(isPinned: false), .rename, .read(isUnread: true), .moveToSection, .hide, .delete,
     ]])
     #expect(state.sessionRowMenu(session, isPinned: nil, opensWindows: false) == [[
       .rename, .read(isUnread: false), .archive, .delete,
     ]])
     #expect(state.sessionRowMenu(session, isPinned: true, opensWindows: true) == [
       [.openInNewWindow],
-      [.pin(isPinned: true), .rename, .read(isUnread: false), .archive, .delete],
+      [.pin(isPinned: true), .rename, .read(isUnread: false), .hide, .delete],
     ])
     #expect(SessionRowMenuItem.rename.title == "Rename")
     #expect(SessionRowMenuItem.rename.systemImage == "pencil")
@@ -95,10 +95,53 @@ struct SessionRowMenuTests {
     )
     let customActions = try #require(cell.accessibilityRow.accessibilityCustomActions)
     let names = customActions.map(\.name)
-    #expect(names == ["Pin", "Rename", "Mark as Unread", "Archive", "Delete"])
+    #expect(names == ["Pin", "Rename", "Mark as Unread", "Delete"])
     let renameAction = try #require(customActions.first { $0.name == "Rename" })
     #expect(renameAction.actionHandler?(renameAction) == true)
     #expect(renamedCount == 1)
+
+    // Production rows expose Hide when visible and Unhide when hidden.
+    var hidePrompts = 0
+    var unhides = 0
+    cell.configure(
+      DrawerListRow(
+        session: session,
+        isPinnedSection: false, selected: false, indicator: .none, muted: false, hidden: false, unread: false, isLifted: false,
+        time: "Now", project: nil, server: server,
+        reducedMotion: false, increasedContrast: false, style: style
+      ),
+      actions: DrawerListRowActions(
+        select: {}, pressed: {}, menu: { UIMenu(children: []) }, beginDrag: { _, _ in }, lifted: { _ in },
+        togglePin: {}, rename: {}, toggleRead: {}, unhide: { unhides += 1 }, hide: { _ in hidePrompts += 1 },
+        archive: {}, delete: {}, movePinUp: {}, movePinDown: {}
+      ),
+      pinDrag: nil,
+      iconClient: ProjectIconClient()
+    )
+    let visibleActions = try #require(cell.accessibilityRow.accessibilityCustomActions)
+    let hideAction = try #require(visibleActions.first { $0.name == "Hide" })
+    #expect(hideAction.actionHandler?(hideAction) == true)
+    #expect(hidePrompts == 1)
+    cell.configure(
+      DrawerListRow(
+        session: session,
+        isPinnedSection: false, isPinned: true, selected: false, indicator: .none, muted: false, hidden: true, unread: false, isLifted: false,
+        time: "Now", project: nil, server: server,
+        reducedMotion: false, increasedContrast: false, style: style
+      ),
+      actions: DrawerListRowActions(
+        select: {}, pressed: {}, menu: { UIMenu(children: []) }, beginDrag: { _, _ in }, lifted: { _ in },
+        togglePin: {}, rename: {}, toggleRead: {}, unhide: { unhides += 1 }, hide: { _ in hidePrompts += 1 },
+        archive: {}, delete: {}, movePinUp: {}, movePinDown: {}
+      ),
+      pinDrag: nil,
+      iconClient: ProjectIconClient()
+    )
+    let hiddenActions = try #require(cell.accessibilityRow.accessibilityCustomActions)
+    #expect(hiddenActions.map(\.name) == ["Unpin", "Rename", "Mark as Unread", "Unhide", "Delete"])
+    let unhideAction = try #require(hiddenActions.first { $0.name == "Unhide" })
+    #expect(unhideAction.actionHandler?(unhideAction) == true)
+    #expect(unhides == 1)
   }
 
   // MARK: Rename

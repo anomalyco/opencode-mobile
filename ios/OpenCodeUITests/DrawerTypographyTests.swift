@@ -12,7 +12,7 @@ final class DrawerTypographyTests: SessionLabUITestCase {
       try await openDrawerWithMixedRows(arguments: interfaceStyleArguments(appearance))
       let unread = row(titled: "Fix login flow")
       let read = row(titled: "Background check 4")
-      let header = app.staticTexts["Recents"]
+      let header = app.buttons["drawer-section-recents"]
       XCTAssertTrue(header.exists)
       XCTAssertEqual(unread.frame.height, 44, accuracy: 1, "Rows keep their height")
       let headerInk = try peakInk(in: header.frame)
@@ -30,7 +30,7 @@ final class DrawerTypographyTests: SessionLabUITestCase {
     let unread = row(titled: "Fix login flow")
     XCTAssertTrue(unread.isHittable)
     XCTAssertGreaterThan(try peakInk(in: titleStrip(unread)), try peakInk(in: titleStrip(row(titled: "Background check 4"))), "A read row still dims")
-    XCTAssertTrue(app.staticTexts["Recents"].exists)
+    XCTAssertTrue(app.buttons["drawer-section-recents"].exists)
     capture("drawer-quiet-hierarchy-large-dark")
   }
 
@@ -130,7 +130,7 @@ final class DrawerTypographyCompareTests: SessionLabUITestCase {
     XCTAssertTrue(pin.waitForExistence(timeout: 4))
     try await beat(0.6)
     tap(pin)
-    XCTAssertTrue(app.staticTexts["Pinned"].waitForExistence(timeout: 4))
+    XCTAssertTrue(app.buttons["drawer-section-pinned"].waitForExistence(timeout: 4))
     try await beat(3.0)
     try await markSyncEnd()
   }

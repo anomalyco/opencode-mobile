@@ -248,9 +248,17 @@ nonisolated extension OpenCodeClient {
     callbackURL: URL?
   ) async throws(OpenCodeClientError) {
     // PATCH replaces the whole metadata object, so merge into what's there.
+    // Metadata that can't be read fails here rather than being wiped.
     let current = try await perform(path: "/api/session/\(sessionID)", server: server)
-    let info = (try? JSONSerialization.jsonObject(with: current.data) as? [String: Any])?["data"] as? [String: Any]
-    var metadata = info?["metadata"] as? [String: Any] ?? [:]
+    let unreadable = OpenCodeClientError(message: "The session does not match the current OpenCode V2 contract.")
+    guard let info = (try? JSONSerialization.jsonObject(with: current.data) as? [String: Any])?["data"] as? [String: Any] else {
+      throw unreadable
+    }
+    var metadata: [String: Any] = [:]
+    if let existing = info["metadata"], !(existing is NSNull) {
+      guard let object = existing as? [String: Any] else { throw unreadable }
+      metadata = object
+    }
     if let callbackURL {
       metadata["notification"] = ["always": true, "callbackURL": callbackURL.absoluteString]
     } else {

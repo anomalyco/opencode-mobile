@@ -89,8 +89,6 @@ extension HomeView {
     // Reduce Transparency and Increase Contrast get the opaque, crisp edge.
     .scrollEdgeEffectStyle(hardBottomEdge ? .hard : .soft, for: .bottom)
     .scrollEdgeEffectHidden(customBottom, for: .bottom)
-    // Another server's Home arriving in place cross-fades the header and list.
-    .animation(Motion.swap.animation(reduceMotion: reducedMotion), value: store.server.persistenceID)
     .frame(width: width)
     .frame(maxHeight: .infinity)
     // Follows the active theme (or system appearance: white in light mode, black in dark).
@@ -126,7 +124,8 @@ extension HomeView {
       footerReach: drawerControlsReach,
       style: DrawerListStyle(),
       catchUpFocusRequests: catchUpFocusRequests,
-      serverSwap: serverSwapTarget
+      serverSwap: serverSwapTarget,
+      serverCount: max(savedServers.count, 1)
     )
     let actions = DrawerListActions(
       select: { selectSession($0) },
@@ -412,7 +411,11 @@ extension HomeView {
     // An uncached session keeps the old one's card until it loads; the
     // drawer closes onto the one chosen, in the same update.
     chosenSessionID = sessionID
-    if changesScreen { store.send(.sessionTapped(sessionID)) }
+    if changesScreen {
+      store.send(.sessionTapped(sessionID))
+    } else if store.state.isHidden(sessionID) {
+      store.send(.unhideSession(sessionID))
+    }
     endSearch()
     closeSessionDrawer()
   }
@@ -604,7 +607,7 @@ private struct DrawerFooterTrailing: View {
           }
       }
     }
-    .animation(Motion.layout.animation(showsCall ? .enter : .exit, reduceMotion: reducedMotion), value: showsCall)
+    .animation(store.isDrawerOpen && store.hasConnected ? Motion.layout.animation(showsCall ? .enter : .exit, reduceMotion: reducedMotion) : nil, value: showsCall)
     .onChange(of: store.isDrawerOpen, initial: true) { _, open in floatingCallCenter.isDrawerOpen = open }
     .onChange(of: showsCall) { _, shows in if !shows { floatingCallCenter.drawerCallButton = nil } }
     .onDisappear {

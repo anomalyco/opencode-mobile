@@ -181,6 +181,7 @@ nonisolated extension OpenCodeClient {
     var cost: Double?
     var metadata: SessionMetadataPayload?
     var revert: RevertPayload?
+    var outcome: String?
   }
 
   struct RevertPayload: Decodable, Sendable { var messageID: String }
@@ -313,6 +314,7 @@ nonisolated extension OpenCodeClient {
     var viewed: Int64?
     /// Set (epoch milliseconds) while the session is archived.
     var archived: Double?
+    var busy: Double?
   }
 
   struct LocationPayload: Decodable, Sendable {
@@ -574,7 +576,8 @@ nonisolated extension OpenCodeClient {
         }
         guard let mime = file.mime, !mime.lowercased().hasPrefix("image/"), file.isAttached else { return nil }
         let name = (file.name ?? "").split(separator: "/").last.map(String.init) ?? ""
-        let text = file.data.flatMap { Data(base64Encoded: $0) }.flatMap { PastedText.text(mime: mime, data: $0) }
+        let text = file.data.flatMap { PastedText.isText(mime: mime) ? Data(base64Encoded: $0) : nil }
+          .flatMap { PastedText.text(mime: mime, data: $0) }
         return OpenCodeTranscriptFile(
           id: "\(messageID)-file-inline-\(index)",
           name: name.isEmpty ? (text == nil ? "File" : PastedText.name) : name,

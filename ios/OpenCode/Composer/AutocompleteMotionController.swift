@@ -26,11 +26,14 @@ final class AutocompleteMotionController {
   @ObservationIgnored var chipSlotProvider: ((UUID) -> CGRect?)?
   @ObservationIgnored var onChipFlightLanded: (() -> Void)?
 
-  // Per-frame glass trace (`-lab-glass-trace`).
+  #if DEBUG || PERF
+  // Per-frame glass trace (`-lab-glass-trace`), built only where
+  // `ComposerAutocompletePanel` can publish it.
   @ObservationIgnored private var tracePhase = ""
   @ObservationIgnored private var traceStartedAt: CFTimeInterval = 0
   @ObservationIgnored private var traceSamples: [(lift: CGFloat, height: CGFloat, ms: Double)] = []
   @ObservationIgnored private var tracePhases: [String] = []
+  #endif
 
   init() {
     let sim = AutocompleteSimulation()
@@ -77,7 +80,9 @@ final class AutocompleteMotionController {
     }
     simulation.params = AutocompleteParameters.current(reducedMotion: reducedMotion)
 
+    #if DEBUG || PERF
     let wasOpen = simulation.isOpen
+    #endif
     if state.chooseGeneration != lastChooseGeneration {
       lastChooseGeneration = state.chooseGeneration
       if let chip = state.lastChosenChip {
@@ -107,6 +112,7 @@ final class AutocompleteMotionController {
     let nextFrame = updateCurrentFrame(deferPublish: deferFramePublish)
 
     reportToXRay(nextFrame)
+    #if DEBUG || PERF
     if !wasOpen && simulation.isOpen {
       beginTrace("open", frame: nextFrame)
     } else if wasOpen && !simulation.isOpen {
@@ -114,6 +120,7 @@ final class AutocompleteMotionController {
     } else if !tracePhase.isEmpty {
       recordTraceSample(ms: (simulation.time - traceStartedAt) * 1000, frame: nextFrame)
     }
+    #endif
 
     if simulation.isAnimating {
       startLinkIfNeeded()
@@ -216,7 +223,9 @@ final class AutocompleteMotionController {
     link?.invalidate()
     link = nil
     lastTimestamp = nil
+    #if DEBUG || PERF
     finishTraceIfNeeded()
+    #endif
   }
 
   fileprivate func tick(_ link: CADisplayLink) {
@@ -247,18 +256,21 @@ final class AutocompleteMotionController {
       onChipFlightLanded?()
     }
 
+    #if DEBUG || PERF
     if !tracePhase.isEmpty {
       recordTraceSample(ms: (simulation.time - traceStartedAt) * 1000, frame: nextFrame)
       if simulation.g.isStill() && simulation.h.isStill() && traceSamples.count >= 2 {
         publishTraceSnapshot()
       }
     }
+    #endif
 
     if !simulation.isAnimating {
       stopLink()
     }
   }
 
+  #if DEBUG || PERF
   private func beginTrace(_ name: String, frame: AutocompleteSimulation.Frame) {
     finishTraceIfNeeded()
     tracePhase = name
@@ -325,4 +337,5 @@ final class AutocompleteMotionController {
     publishTraceSnapshot()
     tracePhase = ""
   }
+  #endif
 }

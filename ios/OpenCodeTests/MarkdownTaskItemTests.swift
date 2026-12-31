@@ -82,4 +82,21 @@ struct MarkdownTaskItemTests {
       "- Plain bullet",
     ])
   }
+
+  @Test
+  func taskMarkersMatchOnlyTheirASCIIBoxes() {
+    func marker(_ text: String) -> String? {
+      guard case let .listItem(marker, _, _)? = OpenCodeMarkdownBlock.blocks(from: "- " + text).first?.kind else { return nil }
+      return marker
+    }
+    #expect(marker("[X] Shouted") == "[x]")
+    #expect(marker("[x] \u{E9}t\u{E9}") == "[x]")
+    #expect(marker("[ ]  \u{1F600}") == "[ ]")
+    #expect(marker("[y] Other") == "\u{2022}")
+    #expect(marker("[x) Other") == "\u{2022}")
+    #expect(marker("[x]\tTabbed") == "\u{2022}")
+    #expect(marker("[\u{FF58}] Wide") == "\u{2022}")
+    // A combining accent joins the space, so no plain space follows the box.
+    #expect(marker("[x] \u{301}accent") == "\u{2022}")
+  }
 }

@@ -15,7 +15,7 @@ extension LabCompareTests {
     _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": 8])
     try await Task.sleep(for: .seconds(0.8))
     try await openDrawer()
-    let recents = app.staticTexts["Recents"]
+    let recents = app.buttons["drawer-section-recents"]
     XCTAssertTrue(recents.waitForExistence(timeout: 8))
     func row(_ prefix: String) -> XCUIElement {
       app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'drawer-session-row-' AND label BEGINSWITH %@", prefix)).firstMatch

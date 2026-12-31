@@ -18,7 +18,12 @@ nonisolated struct OpenCodeClient: Sendable {
   /// Root sessions with a pending request among `directories`. Each
   /// directory costs three location-scoped reads that boot that location on
   /// the server; callers pass a bounded hot set, never the whole history.
-  var homeAttention: @Sendable (_ server: OpenCodeServer, _ roots: [OpenCodeSession], _ directories: [String]) async throws(OpenCodeClientError) -> Set<String>
+  var homeAttention: @Sendable (_ server: OpenCodeServer, _ roots: [OpenCodeSession], _ directories: [String]) async throws(OpenCodeClientError) -> Set<String> {
+    didSet { homeAttentionBreakdown = nil }
+  }
+  /// Optional breakdown of `homeAttention` into approvals and questions;
+  /// cleared automatically whenever `homeAttention` is overridden.
+  var homeAttentionBreakdown: (@Sendable (_ server: OpenCodeServer, _ roots: [OpenCodeSession], _ directories: [String]) async throws(OpenCodeClientError) -> OpenCodeAttention)? = nil
   /// Root sessions whose title contains `query`, newest first
   /// (`GET /api/session?search=`). Not location-scoped.
   var searchSessions: @Sendable (_ server: OpenCodeServer, _ query: String, _ limit: Int) async throws(OpenCodeClientError) -> [OpenCodeSession] = { _, _, _ in [] }
@@ -199,6 +204,7 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
     homeSnapshot: requestHomeSnapshotSharingWindows,
     activeSessionParents: requestActiveSessionParents,
     homeAttention: requestHomeAttentionSharingWindows,
+    homeAttentionBreakdown: requestHomeAttentionBreakdownSharingWindows,
     searchSessions: { server, search, limit throws(OpenCodeClientError) in
       try await requestRootSessions(server, search: search, includeEmptySearch: true, limit: limit)
     },

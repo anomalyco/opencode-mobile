@@ -109,6 +109,34 @@ struct ServerSwitchingTests {
   }
 
   @Test
+  func persistenceIDFollowsEditsAndIsNeverSaved() throws {
+    var server = OpenCodeServer(url: "http://b.example", username: "opencode", password: "")
+    #expect(server.candidateURLs == ["http://b.example"])
+    #expect(server.persistenceID == "opencode|http://b.example")
+
+    server.url = "http://c.example"
+    #expect(server.persistenceID == "opencode|http://c.example")
+    server.username = "admin"
+    #expect(server.persistenceID == "admin|http://c.example")
+    server.alternateURLs.append("http://a.example")
+    server.alternateURLs.append("http://c.example")
+    #expect(server.candidateURLs == ["http://c.example", "http://a.example"])
+    #expect(server.persistenceID == "admin|http://a.example|http://c.example")
+
+    let made = OpenCodeServer(url: "http://c.example", username: "admin", password: "", alternateURLs: server.alternateURLs)
+    #expect(server == made)
+
+    let data = try JSONEncoder().encode(server)
+    let saved = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    #expect(Set(saved.keys) == ["url", "username", "password", "alternateURLs", "headers"])
+    var decoded = try JSONDecoder().decode(OpenCodeServer.self, from: data)
+    #expect(decoded == server)
+    #expect(decoded.persistenceID == server.persistenceID)
+    decoded.alternateURLs.removeAll()
+    #expect(decoded.persistenceID == "admin|http://c.example")
+  }
+
+  @Test
   func everyAddressTriedKeepsTheNameAndHeaders() {
     let server = OpenCodeServer(
       url: "http://a.example", username: "opencode", password: "", alternateURLs: ["http://b.example"],

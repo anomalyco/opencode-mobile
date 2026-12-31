@@ -11,6 +11,7 @@ struct DrawerListRowActions {
   var rename: () -> Void
   var toggleRead: () -> Void
   var unhide: (() -> Void)? = nil
+  var hide: ((SidebarHideChoice?) -> Void)? = nil
   var archive: () -> Void
   var delete: () -> Void
   var movePinUp: () -> Void
@@ -29,10 +30,17 @@ final class DrawerListSessionCell: UICollectionViewCell {
   private let outline = CAShapeLayer()
   private let bar = UIView()
   private let tile = DrawerListProjectTile()
+  private let guideRail = UIView()
   private let title = DrawerListTitleView()
-  private let dot = UIImageView()
+  private let subtitle = UILabel()
+  private let trailingAge = UILabel()
+  private let hiddenNote = UILabel()
+  private let dot = UIView()
   private let ring = DrawerListActivityRing()
   private let time = UILabel()
+  private let pinButton = UIButton(type: .system)
+  private let readButton = UIButton(type: .system)
+  private let hideButton = UIButton(type: .system)
   private let surface = DrawerRowInteraction.DrawerRowView()
   private var coordinator: DrawerRowInteraction.Coordinator?
   private let element = DrawerListRowAccessibilityView()
@@ -62,6 +70,9 @@ final class DrawerListSessionCell: UICollectionViewCell {
 
   override init(frame: CGRect) {
     super.init(frame: frame)
+    guideRail.isUserInteractionEnabled = false
+    guideRail.isHidden = true
+    contentView.addSubview(guideRail)
     contentView.addSubview(slide)
     landing.layer.cornerCurve = .continuous
     landing.isUserInteractionEnabled = false
@@ -76,7 +87,18 @@ final class DrawerListSessionCell: UICollectionViewCell {
     slide.addSubview(bar)
     slide.addSubview(tile)
     slide.addSubview(title)
-    dot.contentMode = .center
+    subtitle.numberOfLines = 1
+    subtitle.lineBreakMode = .byTruncatingTail
+    subtitle.isHidden = true
+    slide.addSubview(subtitle)
+    trailingAge.numberOfLines = 1
+    trailingAge.textAlignment = .right
+    trailingAge.isHidden = true
+    slide.addSubview(trailingAge)
+    hiddenNote.numberOfLines = 1
+    hiddenNote.isHidden = true
+    slide.addSubview(hiddenNote)
+    dot.layer.cornerRadius = Self.dotDiameter / 2
     slide.addSubview(dot)
     slide.addSubview(ring)
     time.numberOfLines = 1
@@ -93,6 +115,21 @@ final class DrawerListSessionCell: UICollectionViewCell {
     element.isAccessibilityElement = true
     element.addSubview(surface)
     contentView.addSubview(element)
+    for button in [pinButton, readButton, hideButton] {
+      button.tintColor = .secondaryLabel
+      button.isHidden = true
+      contentView.addSubview(button)
+    }
+    pinButton.addAction(UIAction { [weak self] _ in self?.actions?.togglePin() }, for: .touchUpInside)
+    readButton.addAction(UIAction { [weak self] _ in self?.actions?.toggleRead() }, for: .touchUpInside)
+    hideButton.addAction(UIAction { [weak self] _ in
+      guard let self, let row = self.row else { return }
+      switch row.inlineActions.hide {
+      case let .choice(choice): self.actions?.hide?(choice)
+      case .ask: self.actions?.hide?(nil)
+      case .off: break
+      }
+    }, for: .touchUpInside)
     surface.onHeld = { [weak self] held in self?.setHeld(held) }
     isAccessibilityElement = false
     edgeSolid.backgroundColor = UIColor.black.cgColor
@@ -115,11 +152,14 @@ final class DrawerListSessionCell: UICollectionViewCell {
     coordinator?.releaseHeldIfNotDragging()
     setHeld(false)
     tile.prepareForReuse()
+    tile.alpha = 1
+    guideRail.isHidden = true
+    ring.isSpinning = false
     landing.layer.removeAllAnimations()
     landing.alpha = 0
   }
 
-  func configure(_ row: DrawerListRow, actions: DrawerListRowActions, pinDrag: DrawerPinDrag?, iconClient: ProjectIconClient) {
+  func configure(_ row: DrawerListRow, actions: DrawerListRowActions, pinDrag: DrawerPinDrag?, iconClient: ProjectIconClient, animated: Bool = true) {
     #if DEBUG
     if DrawerPerfProbe.isEnabled { DrawerPerfProbe.rowBodyEvaluations += 1 }
     #endif
@@ -140,6 +180,8 @@ final class DrawerListSessionCell: UICollectionViewCell {
     let onTint = row.selected && style.row.selection == .tint
     let color: UIColor = if onTint {
       .white
+    } else if row.hidden {
+      row.increasedContrast ? .secondaryLabel : .secondaryLabel.withAlphaComponent(0.68)
     } else if row.muted {
       .secondaryLabel
     } else if emphasis == .active, style.unreadTone != .primary {
@@ -161,13 +203,15 @@ final class DrawerListSessionCell: UICollectionViewCell {
       tile.reducedMotion = row.reducedMotion
       tile.increasedContrast = row.increasedContrast
       let side = DrawerListProjectTile.side(base: style.row.projectIconSize, category: traits.preferredContentSizeCategory)
-      tile.configure(project: project, server: row.server, muted: row.muted, side: side, style: style.row.projectTile)
+      tile.configure(project: project, server: row.server, muted: row.muted || row.hidden, side: side, style: style.row.projectTile)
+      tile.alpha = row.hidden ? 0.45 : 1
     } else {
       tile.isHidden = true
     }
 
     time.font = DrawerListFonts.monospacedDigits(DrawerListFonts.font(.footnote, weight: .regular, traits: traits))
     time.text = row.time
+    configureMetadata(row, traits: traits)
 
     // The selected row's mark: the shipped fill, the accent behind it, an
     // outline, or a bar at its leading edge.
@@ -183,7 +227,7 @@ final class DrawerListSessionCell: UICollectionViewCell {
     bar.isHidden = selection != .bar
     bar.backgroundColor = tintColor
 
-    applyIndicator(row, animated: previous?.session.id == row.session.id && previous?.indicator != row.indicator)
+    applyIndicator(row, animated: animated && previous?.session.id == row.session.id && previous?.indicator != row.indicator)
     if previous?.session.id != row.session.id { isHeld = false }
     applyHidden()
 
@@ -192,17 +236,16 @@ final class DrawerListSessionCell: UICollectionViewCell {
     element.accessibilityValue = row.accessibilityValue
     element.accessibilityTraits = row.selected ? [.button, .selected] : .button
     var custom = [
-      UIAccessibilityCustomAction(name: row.isPinnedSection ? "Unpin" : "Pin") { _ in actions.togglePin(); return true },
+      UIAccessibilityCustomAction(name: (row.isPinned || row.isPinnedSection) ? "Unpin" : "Pin") { _ in actions.togglePin(); return true },
       UIAccessibilityCustomAction(name: "Rename") { _ in actions.rename(); return true },
       UIAccessibilityCustomAction(name: row.unread ? "Mark as Read" : "Mark as Unread") { _ in actions.toggleRead(); return true },
     ]
     if row.hidden, let unhide = actions.unhide {
       custom.append(UIAccessibilityCustomAction(name: "Unhide") { _ in unhide(); return true })
+    } else if row.canHide, let hide = actions.hide {
+      custom.append(UIAccessibilityCustomAction(name: "Hide") { _ in hide(nil); return true })
     }
-    custom += [
-      UIAccessibilityCustomAction(name: "Archive") { _ in actions.archive(); return true },
-      UIAccessibilityCustomAction(name: "Delete") { _ in actions.delete(); return true },
-    ]
+    custom.append(UIAccessibilityCustomAction(name: "Delete") { _ in actions.delete(); return true })
     if row.isPinnedSection {
       custom.append(UIAccessibilityCustomAction(name: "Move Up") { _ in actions.movePinUp(); return true })
       custom.append(UIAccessibilityCustomAction(name: "Move Down") { _ in actions.movePinDown(); return true })
@@ -213,7 +256,7 @@ final class DrawerListSessionCell: UICollectionViewCell {
     let reflow = previous.map { $0.indicator == .none } != (row.indicator == .none) && previous?.session.id == row.session.id
     setNeedsLayout()
     // The title makes room for the status on the indicator's own spring.
-    if reflow, window != nil, !row.reducedMotion {
+    if animated, reflow, window != nil, !row.reducedMotion {
       Motion.microIn.animate(reduceMotion: false) { self.layoutIfNeeded() }
     }
   }
@@ -230,7 +273,11 @@ final class DrawerListSessionCell: UICollectionViewCell {
     // At once, even inside UIKit's lift animation: a fading copy would trail
     // the drawer's lifted row (`DrawerLiftedRow`).
     UIView.performWithoutAnimation {
-      slide.alpha = isHeld || row?.isLifted == true ? 0 : 1
+      let alpha: CGFloat = isHeld || row?.isLifted == true ? 0 : 1
+      slide.alpha = alpha
+      pinButton.alpha = alpha
+      readButton.alpha = alpha
+      hideButton.alpha = alpha
     }
   }
 
@@ -278,15 +325,26 @@ final class DrawerListSessionCell: UICollectionViewCell {
   }
 
   private func applyIndicator(_ row: DrawerListRow, animated: Bool) {
+    let showsDot = row.indicator == .attention || row.indicator == .failed || row.indicator == .unread
     let change = {
       self.ring.alpha = row.indicator == .running ? 1 : 0
-      self.dot.alpha = row.indicator == .attention || row.indicator == .unread ? 1 : 0
+      self.dot.alpha = showsDot ? 1 : 0
     }
     ring.isSpinning = row.indicator == .running && !row.reducedMotion
     ring.opaqueTail = UIAccessibility.isReduceTransparencyEnabled || row.increasedContrast
-    let config = UIImage.SymbolConfiguration(textStyle: .caption2)
-    dot.image = UIImage(systemName: "circle.fill", withConfiguration: config)?.withRenderingMode(.alwaysTemplate)
-    dot.tintColor = row.indicator == .attention ? .systemOrange : tintColor
+    // Restrained monochrome palette: amber strictly for attention, red
+    // strictly for failure, neutral primary ink for unread, and the same
+    // secondary-label ring for both pinned and running rows.
+    switch row.indicator {
+    case .attention:
+      dot.backgroundColor = .systemOrange
+    case .failed:
+      dot.backgroundColor = .systemRed
+    case .unread:
+      dot.backgroundColor = UIColor.label.withAlphaComponent(row.increasedContrast ? 1 : 0.82)
+    case .running, .none:
+      break
+    }
     // The dot and the ring arrive on `Motion.microIn` and leave on
     // `microOut`, cross-fading (`Motion.reduced`) under Reduce Motion.
     if animated, window != nil {
@@ -296,12 +354,76 @@ final class DrawerListSessionCell: UICollectionViewCell {
     }
   }
 
+  private func configureMetadata(_ row: DrawerListRow, traits: UITraitCollection) {
+    guideRail.backgroundColor = UIColor.label.withAlphaComponent(row.increasedContrast ? 0.24 : 0.13)
+    let metaFont = DrawerListFonts.font(.caption1, weight: .regular, traits: traits)
+    subtitle.font = metaFont
+    hiddenNote.font = metaFont
+    trailingAge.font = DrawerListFonts.monospacedDigits(metaFont)
+
+    if row.subtitleServer != nil || row.subtitleProject != nil {
+      subtitle.isHidden = false
+      let text = NSMutableAttributedString()
+      let ink: UIColor = row.increasedContrast ? .secondaryLabel : .secondaryLabel.withAlphaComponent(0.85)
+      if let server = row.subtitleServer {
+        text.append(NSAttributedString(string: server, attributes: [.font: metaFont, .foregroundColor: ink]))
+      }
+      if let project = row.subtitleProject {
+        if row.subtitleServer != nil {
+          text.append(NSAttributedString(string: " / ", attributes: [.font: metaFont, .foregroundColor: UIColor.tertiaryLabel]))
+        }
+        text.append(NSAttributedString(string: project, attributes: [.font: metaFont, .foregroundColor: ink]))
+      }
+      subtitle.attributedText = text
+    } else {
+      subtitle.isHidden = true
+      subtitle.attributedText = nil
+    }
+
+    let hasSubtitle = !subtitle.isHidden
+    let showsAge = row.showsTime && !row.age.isEmpty && (hasSubtitle || (row.indicator == .none && !row.muted))
+    trailingAge.isHidden = !showsAge
+    trailingAge.text = showsAge ? row.age : nil
+    trailingAge.textColor = row.increasedContrast ? .secondaryLabel : .secondaryLabel.withAlphaComponent(0.72)
+
+    if let note = row.hiddenNote {
+      hiddenNote.isHidden = false
+      hiddenNote.text = note
+      hiddenNote.textColor = row.increasedContrast ? .secondaryLabel : .tertiaryLabel
+    } else {
+      hiddenNote.isHidden = true
+      hiddenNote.text = nil
+    }
+
+    let iconCfg = UIImage.SymbolConfiguration(pointSize: 12.5, weight: .regular)
+    pinButton.isHidden = !row.inlineActions.pin
+    if !pinButton.isHidden {
+      let pinned = row.isPinned || row.isPinnedSection
+      pinButton.setImage(UIImage(systemName: pinned ? "pin.slash" : "pin", withConfiguration: iconCfg), for: .normal)
+      pinButton.accessibilityLabel = pinned ? "Unpin" : "Pin"
+    }
+    readButton.isHidden = !row.inlineActions.markRead
+    if !readButton.isHidden {
+      readButton.setImage(UIImage(systemName: row.unread ? "envelope.open" : "envelope.badge", withConfiguration: iconCfg), for: .normal)
+      readButton.accessibilityLabel = row.unread ? "Mark as read" : "Mark as unread"
+    }
+    hideButton.isHidden = !row.inlineActions.hide.isEnabled
+    if !hideButton.isHidden {
+      hideButton.setImage(UIImage(systemName: "eye.slash", withConfiguration: iconCfg), for: .normal)
+      hideButton.accessibilityLabel = "Hide"
+    }
+  }
+
   /// The time reveal: the row slides toward the card, its time riding in on
   /// the leading side. Under Reduce Motion the row
   /// stays put and the title cross-fades into the time.
   func applyReveal(offset: CGFloat, progress: CGFloat) {
     let reduced = row?.reducedMotion ?? false
-    slide.transform = reduced || offset == 0 ? .identity : CGAffineTransform(translationX: offset, y: 0)
+    let shift = reduced || offset == 0 ? CGAffineTransform.identity : CGAffineTransform(translationX: offset, y: 0)
+    slide.transform = shift
+    pinButton.transform = shift
+    readButton.transform = shift
+    hideButton.transform = shift
     time.alpha = reduced ? 0 : progress
     title.applyReveal(progress: progress)
     revealOffset = reduced ? 0 : offset
@@ -362,16 +484,37 @@ final class DrawerListSessionCell: UICollectionViewCell {
 
   // MARK: Layout
 
-  /// The row's height at this width: its minimum, or its content's at large
-  /// text, plus the gap between rows.
+  static let twoLineMinHeight: CGFloat = 54
+  static let lineGap: CGFloat = 2
+  static let verticalPadding: CGFloat = 7
+  static let dotDiameter: CGFloat = 8
+  static let inlineButtonWidth: CGFloat = 44
+
+  /// The row's height at this width: 1-line, 2-line (when Project or Server is
+  /// shown), plus an optional `Hidden until reply` line, scaling with Dynamic Type.
   static func height(for row: DrawerListRow, traits: UITraitCollection) -> CGFloat {
     let style = row.style
-    let font = DrawerListFonts.font(style.row.rowFont.uiTextStyle, weight: row.selected ? .semibold : .regular, traits: traits)
-    var line = ceil(font.lineHeight)
+    let regular = DrawerListFonts.font(style.row.rowFont.uiTextStyle, weight: .regular, traits: traits)
+    let semibold = DrawerListFonts.font(style.row.rowFont.uiTextStyle, weight: .semibold, traits: traits)
+    var line = ceil(max(regular.lineHeight, semibold.lineHeight))
     if row.project != nil {
       line = max(line, DrawerListProjectTile.side(base: style.row.projectIconSize, category: traits.preferredContentSizeCategory))
     }
-    return max(style.rowHeight, line) + style.row.rowGap
+    let hasSubtitle = row.subtitleServer != nil || row.subtitleProject != nil
+    let hasHiddenNote = row.hiddenNote != nil
+    let metaLine = ceil(DrawerListFonts.font(.caption1, weight: .regular, traits: traits).lineHeight)
+    var content = line
+    var minimum = style.rowHeight
+    if hasSubtitle {
+      content += lineGap + metaLine
+      minimum = max(minimum, twoLineMinHeight)
+    }
+    if hasHiddenNote {
+      content += lineGap + metaLine
+      minimum = max(minimum, hasSubtitle ? 70 : twoLineMinHeight)
+    }
+    let padded = (hasSubtitle || hasHiddenNote) ? content + verticalPadding * 2 : content
+    return max(minimum, padded) + style.row.rowGap
   }
 
   override func preferredLayoutAttributesFitting(_ attributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutAttributes {
@@ -388,9 +531,30 @@ final class DrawerListSessionCell: UICollectionViewCell {
     let style = row.style
     let bounds = contentView.bounds
     let rtl = effectiveUserInterfaceLayoutDirection == .rightToLeft
+    let tileSide = DrawerListProjectTile.side(base: style.row.projectIconSize, category: traitCollection.preferredContentSizeCategory)
+    // Align indented project-group rows with the project header's title edge.
+    let indent: CGFloat = row.underProject ? (tileSide + style.row.projectIconGap) : 0
+
+    // Subtle 1 pt vertical guide rail centered under the project header's icon.
+    if row.rail != .none {
+      guideRail.isHidden = false
+      let scale = max(traitCollection.displayScale, 1)
+      let railW = max(1, (1 * scale).rounded() / scale)
+      let railCenter = style.rowEdge + style.textInset + tileSide / 2
+      let railX = ((railCenter - railW / 2) * scale).rounded() / scale
+      let top: CGFloat = (row.rail == .first || row.rail == .single) ? 4 : 0
+      let bottom: CGFloat = (row.rail == .last || row.rail == .single) ? 5 : 0
+      let frame = CGRect(x: railX, y: top, width: railW, height: max(0, bounds.height - top - bottom))
+      guideRail.frame = rtl ? CGRect(x: bounds.width - frame.maxX, y: frame.minY, width: frame.width, height: frame.height) : frame
+    } else {
+      guideRail.isHidden = true
+    }
+
+    let rowX = rtl ? style.rowEdge : style.rowEdge + indent
     let rowFrame = CGRect(
-      x: style.rowEdge, y: style.row.rowGap / 2,
-      width: max(0, bounds.width - style.rowEdge * 2), height: max(0, bounds.height - style.row.rowGap)
+      x: rowX, y: style.row.rowGap / 2,
+      width: max(0, bounds.width - style.rowEdge * 2 - indent),
+      height: max(0, bounds.height - style.row.rowGap)
     )
     // `slide` moves with the reveal by transform only; never re-frame it
     // under a transform.
@@ -398,8 +562,6 @@ final class DrawerListSessionCell: UICollectionViewCell {
     slide.transform = .identity
     slide.frame = rowFrame
     slide.transform = transform
-    element.frame = rowFrame
-    surface.frame = element.bounds
 
     let width = rowFrame.width
     let height = rowFrame.height
@@ -417,21 +579,86 @@ final class DrawerListSessionCell: UICollectionViewCell {
     place(bar, CGRect(x: 0, y: 10, width: 3, height: max(0, height - 20)))
     bar.layer.cornerRadius = 1.5
 
+    let hasSubtitle = !subtitle.isHidden
+    let hasHiddenNote = !hiddenNote.isHidden
     let lineHeight = max(title.lineHeight, tile.isHidden ? 0 : tile.side)
-    let lineMidY = (height - lineHeight) / 2 + lineHeight / 2
+    let metaH = ceil(subtitle.font.lineHeight)
+    let noteH = ceil(hiddenNote.font.lineHeight)
+    var stackH = lineHeight
+    if hasSubtitle { stackH += Self.lineGap + metaH }
+    if hasHiddenNote { stackH += Self.lineGap + noteH }
+    let stackTop = (height - stackH) / 2
+    let lineMidY = stackTop + lineHeight / 2
 
     var x = style.textInset
     if !tile.isHidden {
       place(tile, CGRect(x: x, y: lineMidY - tile.side / 2, width: tile.side, height: tile.side))
       x += tile.side + style.row.projectIconGap
     }
+
     let indicator = Self.indicatorSize
-    let statusInset = row.indicator == .none ? 0 : indicator + style.row.statusGap
-    let titleMaxX = width - style.trailingInset - statusInset
-    place(title, CGRect(x: x, y: lineMidY - lineHeight / 2, width: max(0, titleMaxX - x), height: lineHeight))
     let indicatorX = width - style.trailingInset - indicator
-    place(ring, CGRect(x: indicatorX + 2, y: lineMidY - 7, width: 14, height: 14))
-    place(dot, CGRect(x: indicatorX, y: lineMidY - indicator / 2, width: indicator, height: indicator))
+    let indicatorCenterX = indicatorX + indicator / 2
+    let showsInlineAge = !hasSubtitle && !trailingAge.isHidden
+    var rightEdge = width - style.trailingInset
+    if row.indicator != .none {
+      rightEdge = indicatorX - style.row.statusGap
+    } else if showsInlineAge {
+      let ageW = ceil(trailingAge.sizeThatFits(CGSize(width: 80, height: lineHeight)).width)
+      let ageX = width - style.trailingInset - ageW
+      place(trailingAge, CGRect(x: ageX, y: lineMidY - metaH / 2, width: ageW, height: metaH))
+      rightEdge = ageX - max(style.row.statusGap, 6)
+    }
+
+    // Each inline quick action gets a full non-overlapping 44x44 pt hit target;
+    // keep at least 100 pt for the title and drop trailing extras to the hold
+    // menu when the drawer is too narrow.
+    let enabledButtons = [pinButton, readButton, hideButton].filter { !$0.isHidden }
+    let maxFitting = max(0, Int(floor((rightEdge - x - 100) / Self.inlineButtonWidth)))
+    let visibleButtons = Array(enabledButtons.prefix(maxFitting))
+    for overflow in enabledButtons.dropFirst(maxFitting) { overflow.frame = .zero }
+    if !visibleButtons.isEmpty {
+      let actionsWidth = CGFloat(visibleButtons.count) * Self.inlineButtonWidth
+      let startX = rightEdge - actionsWidth
+      let btnH = max(44, min(height, 44))
+      let btnY = hasSubtitle ? max(0, min(height - btnH, lineMidY - btnH / 2)) : (height - btnH) / 2
+      for (idx, btn) in visibleButtons.enumerated() {
+        let bx = startX + CGFloat(idx) * Self.inlineButtonWidth
+        let inRow = CGRect(x: bx, y: btnY, width: Self.inlineButtonWidth, height: btnH)
+        let resolved = rtl ? CGRect(x: width - inRow.maxX, y: inRow.minY, width: inRow.width, height: inRow.height) : inRow
+        let saved = btn.transform
+        btn.transform = .identity
+        btn.frame = resolved.offsetBy(dx: rowFrame.minX, dy: rowFrame.minY)
+        btn.transform = saved
+      }
+      rightEdge = startX - 4
+    }
+    accessibilityElements = visibleButtons.isEmpty ? [element] : ([element] + visibleButtons)
+
+    element.frame = rowFrame
+    surface.frame = element.bounds
+
+    place(title, CGRect(x: x, y: lineMidY - lineHeight / 2, width: max(0, rightEdge - x), height: lineHeight))
+    place(ring, CGRect(x: indicatorCenterX - 7, y: lineMidY - 7, width: 14, height: 14))
+    place(dot, CGRect(x: indicatorCenterX - Self.dotDiameter / 2, y: lineMidY - Self.dotDiameter / 2, width: Self.dotDiameter, height: Self.dotDiameter))
+
+    var nextY = stackTop + lineHeight + Self.lineGap
+    if hasSubtitle {
+      var subMaxX = width - style.trailingInset
+      if !trailingAge.isHidden {
+        let ageW = ceil(trailingAge.sizeThatFits(CGSize(width: 80, height: metaH)).width)
+        let ageX = subMaxX - ageW
+        place(trailingAge, CGRect(x: ageX, y: nextY, width: ageW, height: metaH))
+        subMaxX = ageX - 8
+      }
+      place(subtitle, CGRect(x: x, y: nextY, width: max(0, subMaxX - x), height: metaH))
+      subtitle.textAlignment = rtl ? .right : .left
+      nextY += metaH + Self.lineGap
+    }
+    if hasHiddenNote {
+      place(hiddenNote, CGRect(x: x, y: nextY, width: max(0, width - style.trailingInset - x), height: noteH))
+      hiddenNote.textAlignment = rtl ? .right : .left
+    }
 
     // Right-aligned in the gutter the slide opens, `spacing` before the row.
     let timeSize = time.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: height))

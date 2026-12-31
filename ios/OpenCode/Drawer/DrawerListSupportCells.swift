@@ -2,100 +2,6 @@ import ComposableArchitecture
 import SwiftUI
 import UIKit
 
-/// Pinned or Recents, as a header row or a gap or hairline between
-/// sections. Carries `DrawerSectionHeaderTag`'s marker so `DrawerPinDrag`
-/// moves it with the rows.
-final class DrawerListHeaderCell: UICollectionViewCell {
-  private let label = UILabel()
-  private let hairline = UIView()
-  private let marker = DrawerSectionHeaderTag.MarkerView()
-  private var style = DrawerListStyle()
-  private var asHeader = true
-  private var isHairline = false
-
-  override init(frame: CGRect) {
-    super.init(frame: frame)
-    marker.isUserInteractionEnabled = false
-    marker.accessibilityElementsHidden = true
-    contentView.addSubview(marker)
-    label.numberOfLines = 1
-    contentView.addSubview(label)
-    contentView.addSubview(hairline)
-    isAccessibilityElement = true
-    accessibilityTraits = .header
-    registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitLegibilityWeight.self]) { (cell: Self, _) in
-      cell.applyFont()
-    }
-  }
-
-  @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
-
-  private var title = ""
-
-  func configure(kind: DrawerSectionHeaderKind, style: DrawerListStyle) {
-    self.style = style
-    marker.kind = kind
-    title = kind == .pinned ? String(localized: "Pinned") : String(localized: "Recents")
-    asHeader = style.sectionBreak == .header
-    isHairline = style.sectionBreak == .hairline
-    label.isHidden = !asHeader
-    hairline.isHidden = asHeader || !isHairline
-    hairline.backgroundColor = ThemePalette.uiBorder
-    label.textColor = style.sectionTone.uiColor
-    accessibilityLabel = title
-    accessibilityIdentifier = kind == .pinned ? "drawer-section-pinned" : "drawer-section-recents"
-    applyFont()
-  }
-
-  private func applyFont() {
-    var font = DrawerListFonts.heading(style.sectionFont, weight: style.headerWeight, traits: traitCollection)
-    if style.headerCase == .smallCaps {
-      let settings: [[UIFontDescriptor.FeatureKey: Int]] = [[.type: kLowerCaseType, .selector: kLowerCaseSmallCapsSelector]]
-      font = UIFont(descriptor: font.fontDescriptor.addingAttributes([.featureSettings: settings]), size: font.pointSize)
-    }
-    let text = style.headerCase == .uppercase ? title.uppercased() : title
-    var attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: style.sectionTone.uiColor]
-    if style.headerTracking > 0 { attributes[.kern] = style.headerTracking }
-    label.attributedText = NSAttributedString(string: text, attributes: attributes)
-    setNeedsLayout()
-  }
-
-  static func height(style: DrawerListStyle, traits: UITraitCollection) -> CGFloat {
-    switch style.sectionBreak {
-    case .header:
-      let font = DrawerListFonts.heading(style.sectionFont, weight: style.headerWeight, traits: traits)
-      return style.sectionAbove + max(max(20, style.sectionHeight), ceil(font.lineHeight)) + style.sectionBelow
-    case .gap, .hairline:
-      return max(style.sectionGap, 1)
-    }
-  }
-
-  override func preferredLayoutAttributesFitting(_ attributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutAttributes {
-    let fitted = attributes.copy() as! UICollectionViewLayoutAttributes
-    fitted.size.height = Self.height(style: style, traits: traitCollection)
-    return fitted
-  }
-
-  override func layoutSubviews() {
-    super.layoutSubviews()
-    let bounds = contentView.bounds
-    marker.frame = CGRect(x: 0, y: 0, width: 1, height: 1)
-    let leading = style.rowEdge + style.textInset
-    let width = max(0, bounds.width - leading - style.rowEdge)
-    let rtl = effectiveUserInterfaceLayoutDirection == .rightToLeft
-    let x = rtl ? style.rowEdge : leading
-    if asHeader {
-      let size = label.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
-      label.frame = CGRect(x: x, y: bounds.height - style.sectionBelow - ceil(size.height), width: width, height: ceil(size.height))
-      label.textAlignment = rtl ? .right : .left
-    } else {
-      let scale = max(traitCollection.displayScale, 1)
-      let y = ((bounds.height - 1 / scale) / 2 * scale).rounded() / scale
-      hairline.frame = CGRect(x: x, y: y, width: width, height: 1 / scale)
-    }
-  }
-}
-
 /// Catch Up or What’s New above the sections, collapsing on the drawer's
 /// shortcut spring (`DrawerShortcutMotion`): height, insets, scale and blur. Hosted SwiftUI (`RollingNumber`,
 /// the hold menus); the row reads the motion itself, so the spring never
@@ -167,11 +73,11 @@ struct DrawerListShortcutRow: View {
     }
     .buttonStyle(.plain)
     .modifier(RecentRowMenu(enabled: canMarkAllRead) {
-      Button("Mark All as Read", systemImage: "envelope.open", action: markAllRead)
+      Button("Mark all as read", systemImage: "envelope.open", action: markAllRead)
     })
     .accessibilityLabel("Catch Up")
     .accessibilityActions {
-      if canMarkAllRead { Button("Mark All as Read", action: markAllRead) }
+      if canMarkAllRead { Button("Mark all as read", action: markAllRead) }
     }
     .accessibilityValue(count == 1 ? "1 session" : "\(count) sessions")
     .accessibilityHint("Swipe through unread and waiting sessions")

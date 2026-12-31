@@ -341,6 +341,7 @@ struct HomeFeature {
     @Shared(.manuallyUnreadSessionKeys) var manuallyUnreadSessionKeys: Set<String>
     @Shared(.mutedSessionKeys) var mutedSessionKeys: Set<String>
     @Shared(.hiddenSessionKeys) var hiddenSessionKeys: Set<String>
+    var sidebarBox = SidebarStateBox()
     struct PendingOpenReadState: Equatable, Sendable {
       var viewedMilliseconds: Int64?
       var wasUnread: Bool
@@ -462,6 +463,9 @@ struct HomeFeature {
         || presentsOnboardingPlayground
         || pendingDeletion != nil
         || pendingRename != nil
+        || sidebarUI.isListOptionsShown
+        || sidebarUI.hidePromptSessionID != nil
+        || sidebarUI.sectionPrompt != nil
         || inboxSidebarStatus.selection?.isConfirmingDelete == true
         || selectedTranscriptFetch != nil
         || pendingSubagentPush != nil
@@ -887,6 +891,7 @@ struct HomeFeature {
 #endif
     case feedback(FeedbackFeature.Action)
     case inboxSidebar(InboxSidebarFeature.Action)
+    indirect case sidebar(SidebarAction)
     case sessionPages(SessionPagesAction)
     /// Siri, Shortcuts, a quick action, Spotlight or a link, for this server;
     /// AppFeature has fetched any session the list lacked.
@@ -933,6 +938,7 @@ struct HomeFeature {
     case bulkDelete
     case viewReceipt(String)
     case sessionSearch, olderSessions
+    case sidebarHideExpiry
   }
 
   /// Mark All as Read receipts in flight at once.
