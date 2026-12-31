@@ -472,6 +472,9 @@ extension AgentImagePreviews {
     sightings: Set<AgentImageSighting>
   ) async {
     let key = box.key
+    let readAt = Date()
+    let source = box.source
+    let readFile = source.map { box.resolved ?? $0.file }
     defer {
       activeReads -= 1
       if box.read?.id == id { box.read = nil }
@@ -514,6 +517,14 @@ extension AgentImagePreviews {
         show(image, hasDarkInk: hasDarkInk, size: size, in: box, bucket: bucket)
         if let tag = received.entityTag {
           Task { [disk] in await disk.store(image, key: Self.diskKey(key, tag: tag, bucket: bucket)) }
+        }
+        if let source, let file = readFile, let target = file.target(in: source.directory) {
+          let copy = AgentFileLoader.cacheURL(server: source.server, absolutePath: target.absolutePath, name: file.name)
+          let stored = AgentFileLoader.Validators(entityTag: received.entityTag, lastModified: received.lastModified)
+          let maxBytes = Int64(Self.maxBytes)
+          Task.detached(priority: .utility) {
+            AgentFileLoader.store(data, at: copy, validators: stored, maxBytes: maxBytes, readAt: readAt)
+          }
         }
         record(.found(ResolvedMedia(
           reference: box.resolved ?? box.source?.file ?? AgentFileReference(path: key.path), kind: .image, pixelSize: size,

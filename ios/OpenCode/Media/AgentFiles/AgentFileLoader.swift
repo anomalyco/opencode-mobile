@@ -540,15 +540,7 @@ nonisolated enum AgentFileLoader {
           try? fm.removeItem(at: sidecar)
         }
       }
-      let cacheRoot = cacheDirectory
-      if protectedKey.hasPrefix(folderKey(cacheRoot) + "/") {
-        let keptFolder = folder.lastPathComponent
-        let trimProtection = acquireFolderProtection(folder)
-        Task.detached(priority: .background) {
-          defer { Self.releaseFolderProtection(trimProtection) }
-          Self.trimIfNeeded(cacheRoot, above: Self.maxDiskBytes, to: Self.maxDiskBytes / 4 * 3, keeping: keptFolder)
-        }
-      }
+      scheduleTrim(keeping: folder, protectedKey: protectedKey)
       return destination
     }
     throw AgentFileError.server(304)
@@ -588,16 +580,55 @@ nonisolated enum AgentFileLoader {
         }
       }
     }
-    let cacheRoot = cacheDirectory
-    if protectedKey.hasPrefix(folderKey(cacheRoot) + "/") {
-      let keptFolder = folder.lastPathComponent
-      let trimProtection = acquireFolderProtection(folder)
-      Task.detached(priority: .background) {
-        defer { Self.releaseFolderProtection(trimProtection) }
-        Self.trimIfNeeded(cacheRoot, above: Self.maxDiskBytes, to: Self.maxDiskBytes / 4 * 3, keeping: keptFolder)
+    scheduleTrim(keeping: folder, protectedKey: protectedKey)
+    return destination
+  }
+
+  /// Keeps bytes an image preview already read under the viewer's copy name,
+  /// with the server's validators, so the viewer's conditional read gets a
+  /// 304 (or reuses the copy as it is). Refuses more than `maxBytes` and
+  /// never replaces a copy written after this read started.
+  static func store(_ data: Data, at destination: URL, validators: Validators, maxBytes: Int64, readAt: Date) {
+    guard Int64(data.count) <= maxBytes else {
+      AppLog.network.notice("Agent files: skipped preview copy over limit (bytes=\(data.count) max=\(maxBytes))")
+      return
+    }
+    let folder = destination.deletingLastPathComponent()
+    let sidecar = destination.appendingPathExtension("validators")
+    let protectedKey = acquireFolderProtection(folder)
+    defer { releaseFolderProtection(protectedKey) }
+    let wrote = cacheWriteLock.withLock { _ -> Bool in
+      let fm = FileManager.default
+      if let modified = try? destination.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
+         modified >= readAt {
+        return false
+      }
+      do {
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        try data.write(to: destination, options: .atomic)
+        if validators.entityTag != nil || validators.lastModified != nil {
+          try JSONEncoder().encode(validators).write(to: sidecar, options: .atomic)
+        } else if fm.fileExists(atPath: sidecar.path) {
+          try fm.removeItem(at: sidecar)
+        }
+        return true
+      } catch {
+        AppLog.network.notice("Agent files: couldn’t keep preview copy (\((error as NSError).code))")
+        return false
       }
     }
-    return destination
+    if wrote { scheduleTrim(keeping: folder, protectedKey: protectedKey) }
+  }
+
+  private static func scheduleTrim(keeping folder: URL, protectedKey: String) {
+    let cacheRoot = cacheDirectory
+    guard protectedKey.hasPrefix(folderKey(cacheRoot) + "/") else { return }
+    let keptFolder = folder.lastPathComponent
+    let trimProtection = acquireFolderProtection(folder)
+    Task.detached(priority: .background) {
+      defer { Self.releaseFolderProtection(trimProtection) }
+      Self.trimIfNeeded(cacheRoot, above: Self.maxDiskBytes, to: Self.maxDiskBytes / 4 * 3, keeping: keptFolder)
+    }
   }
 
   /// UTF-8 text for the viewer, or nil for binary or oversized files.

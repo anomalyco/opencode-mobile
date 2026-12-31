@@ -4,6 +4,45 @@ import Testing
 @testable import OpenCode
 
 extension AgentFileCacheAndLimitTests {
+  @Test func storedPreviewCopyWritesBytesAndValidatorsWithinItsLimit() throws {
+    let fm = FileManager.default
+    let folder = fm.temporaryDirectory.appending(path: "agent-file-store-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { try? fm.removeItem(at: folder) }
+    let destination = folder.appending(path: "key").appending(path: "sample.png")
+    let sidecar = destination.appendingPathExtension("validators")
+    let data = Data([1, 2, 3, 4])
+    let validators = AgentFileLoader.Validators(entityTag: "\"v1\"", lastModified: "Wed, 01 Jan 2026 00:00:00 GMT")
+
+    let earlier = Date().addingTimeInterval(-120)
+    let later = Date().addingTimeInterval(120)
+    AgentFileLoader.store(data, at: destination, validators: validators, maxBytes: 4, readAt: earlier)
+    #expect(try Data(contentsOf: destination) == data)
+    #expect(try JSONDecoder().decode(AgentFileLoader.Validators.self, from: Data(contentsOf: sidecar)) == validators)
+
+    // A read that started before the copy was written doesn't replace it.
+    AgentFileLoader.store(
+      Data([5, 6]), at: destination, validators: AgentFileLoader.Validators(entityTag: "\"old\"", lastModified: nil),
+      maxBytes: 4, readAt: earlier
+    )
+    #expect(try Data(contentsOf: destination) == data)
+    #expect(try JSONDecoder().decode(AgentFileLoader.Validators.self, from: Data(contentsOf: sidecar)) == validators)
+
+    // Over its limit: the previous copy and validators stay as they were.
+    AgentFileLoader.store(
+      Data([5, 6, 7, 8, 9]), at: destination, validators: AgentFileLoader.Validators(entityTag: "\"v2\"", lastModified: nil),
+      maxBytes: 4, readAt: later
+    )
+    #expect(try Data(contentsOf: destination) == data)
+    #expect(try JSONDecoder().decode(AgentFileLoader.Validators.self, from: Data(contentsOf: sidecar)) == validators)
+
+    // No validators: the old sidecar is removed so it can't confirm another version.
+    AgentFileLoader.store(
+      Data([9]), at: destination, validators: AgentFileLoader.Validators(entityTag: nil, lastModified: nil), maxBytes: 4, readAt: later
+    )
+    #expect(try Data(contentsOf: destination) == Data([9]))
+    #expect(!fm.fileExists(atPath: sidecar.path))
+  }
+
   @Test func trimEvictsOldestFoldersIncludingSidecarsAndKeepsKeptFolder() throws {
     let fm = FileManager.default
     let dir = fm.temporaryDirectory.appending(path: "agent-file-trim-\(UUID().uuidString)", directoryHint: .isDirectory)
