@@ -80,7 +80,7 @@ extension SessionFeature {
       // its first send may have failed after creating the session, or
       // another model was picked while it was on its way.
       state.pendingModel = state.currentModel
-      adoptDraftAgent(session.id, in: &state)
+      adoptDraftAgent(session, in: &state)
       // A message that failed before the session existed now belongs to it.
       for failed in state.failedSends {
         undeliveredPrompts.keep(failed.pending, reason: failed.reason, serverKey: state.server.persistenceID, sessionID: session.id)

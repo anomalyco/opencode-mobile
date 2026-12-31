@@ -980,10 +980,22 @@ extra attempts; the identity is observational only (network-resilience.md).
   server's default agent, listed first. In a session the model waits for the next send
   (`pendingModel`), and it never joins the recents or saved levels. A subagent's own
   session works the same way, keeping the model it was given until its agent is picked.
-- A pick (`agentPicked`, `.selection`) is remembered per session in `sessionAgents`
-  (`session-agents.json`); a draft holds it in `draftAgent` and hands it to the session its
-  first send creates. The chip shows that pick, else the session's `agent`, else (a draft)
+- A pick (`agentPicked`, `.selection`) waits per session in `sessionAgents`
+  (`session-agent-picks.json`) until it's applied, saved with the agent the session ran as
+  when it was picked (`StoredAgentPick`). Earlier builds' `session-agents.json` kept picks
+  after applying them and is dropped at launch. A draft holds its pick in `draftAgent` and
+  hands it to the session its first send creates. Picking the agent the session already has
+  leaves nothing waiting. The chip shows that pick, else the session's `agent`, else (a draft)
   the Settings default, else the server's first primary agent.
+- A waiting pick goes once the server has its agent, or reports another agent than the
+  one it was picked over, as desktop does (`SessionAgentChoice`). That holds for a session
+  reopened after a switch made elsewhere. `session.agent.selected` invalidates the session,
+  so the read after it (or Home's snapshot) reconciles. A read that didn't fetch the session,
+  or was on its way when a pick was applied, keeps the agent shown.
+- A switch this phone asked for (`SessionAgentSync`) that the server reports before its
+  answer arrives counts as applied, so a newer pick keeps waiting over it. Once a switch
+  made here has landed, a Home snapshot reporting another agent may predate it: the agent
+  shown stays and a read of the session decides.
 - Like a model pick, nothing is sent when picking: a send whose session doesn't have the
   pick yet (`sendAgent`: the pick differs from the session's `agent`) applies it with
   `POST /api/session/{id}/agent` just before the prompt (`PendingPrompt.agent`). A failed
@@ -1003,6 +1015,8 @@ extra attempts; the identity is observational only (network-resilience.md).
   still the waiting pick; Move to Queue takes a waiting pick along (as `queuedPicks`).
 - **Settings › Sessions › Default Agent** (`defaultAgentID`, empty is Server Default)
   lists the primary agents last seen (`knownPrimaryAgents`); new sessions start with it.
+  When the draft's project has listed its agents and the saved one isn't among them, the
+  draft sends none and shows the server's default (`DefaultAgentChoice`).
 
 ## Composer Autocomplete (OC-441)
 
@@ -1010,7 +1024,8 @@ extra attempts; the identity is observational only (network-resilience.md).
   start opens skills (`GET /api/skill`), files (`GET /api/fs/find`, debounced 100 ms and
   scoped to the session's directory, with stale searches cancelled), and subagents
   (`GET /api/agent`, non-hidden and non-primary); typing `/` at the start of the message
-  opens commands (`GET /api/command`).
+  opens commands (`GET /api/command`). Every matching command, skill and subagent is
+  listed, and up to 50 files (`AutocompleteFuzzy.fileLimit`), as on desktop.
 - The composer's own glass capsule (`composerSurface`) grows upward above the input
   (`AutocompleteMotionController.glassExtent`, `ComposerAutocompletePanel`) without moving
   `composerArea` or transcript insets. Glass height equals the visible rows (`40 pt` rows,
@@ -1046,7 +1061,11 @@ extra attempts; the identity is observational only (network-resilience.md).
   spans computed against the exact trimmed, location-prefixed sent string; `@file` chips
   travel once in `PromptBody.files` without duplicating into `pendingFiles`), or executes a
   leading `/command` chip via `POST /api/session/{id}/command` (restoring the draft, chips,
-  and attachments on failure). Chips and mentions persist across session switches,
+  and attachments on failure). A `/name` typed without choosing its chip runs the same way
+  when the whole word before the first whitespace is exactly the name of a loaded command
+  (`TypedSlashCommand`); paths and unknown words go as a message. So does typed text sent
+  with attachments, quotes, a location or from the share sheet, which a command can't carry.
+  Chips and mentions persist across session switches,
   request-bar parking, failed-send retries, and relaunch (`DraftState`, `DraftRecord`,
   `PendingPromptRecord`).
 - **Session mentions** (OC-564, as desktop beta's `composer/model.ts`): `@` also lists root

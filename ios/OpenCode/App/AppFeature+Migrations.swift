@@ -131,6 +131,11 @@ extension AppFeature.State {
       }
       $legacy.withLock { $0 = nil }
     }
+    // Earlier builds kept each session's last agent pick after applying it,
+    // without the agent it replaced: one that differs from the session's may
+    // be stale, and sending it would undo a switch made elsewhere.
+    @Shared(.legacySessionAgents) var legacyAgents
+    if !legacyAgents.isEmpty { $legacyAgents.withLock { $0 = [:] } }
     @Dependency(\.defaultAppStorage) var defaults
     Self.retireNewMessagesDivider(in: defaults)
   }

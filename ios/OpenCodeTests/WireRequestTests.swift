@@ -659,4 +659,30 @@ struct WireRequestTests {
     #expect(catalog.newSessionModel(levels: [:], recents: ["example/stable"]) == expected)
   }
 
+  @Test func forkWaitsForLongHistories() async throws {
+    let info = #"{"id":"ses_fork","projectID":"prj","time":{"created":1,"updated":2},"location":{"directory":"/work/app"}}"#
+    let fixture = WireFixture { _ in .json(status: 200, body: #"{"data":\#(info)}"#) }
+    defer { fixture.close() }
+
+    let forked = try await OpenCodeClient.liveValue.forkSession(fixture.server, "ses_1")
+
+    #expect(forked.id == "ses_fork")
+    let requests = fixture.requests
+    try #require(requests.count == 1)
+    #expect(requests[0].route == "POST /api/session/ses_1/fork")
+    #expect(try requests[0].json() == [:] as NSDictionary)
+    #expect(requests[0].timeoutInterval == 600)
+  }
+
+  @Test func revertRequestsWaitThirtySeconds() async throws {
+    let fixture = WireFixture { _ in .status(204) }
+    defer { fixture.close() }
+
+    try await OpenCodeClient.liveValue.stageRevert(fixture.server, "ses_1", "msg_7")
+    try await OpenCodeClient.liveValue.clearRevert(fixture.server, "ses_1")
+
+    let requests = fixture.requests
+    #expect(requests.map(\.route) == ["POST /api/session/ses_1/revert/stage", "DELETE /api/session/ses_1/revert"])
+    #expect(requests.map(\.timeoutInterval) == [30, 30] as [TimeInterval])
+  }
 }

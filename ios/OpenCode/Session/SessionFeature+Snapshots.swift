@@ -193,6 +193,8 @@ extension SessionFeature.State {
     /// A model was applied or switched while it was on its way: what it
     /// read of the session may predate that.
     var modelChanged = false
+    /// An agent was applied while it was on its way.
+    var agentChanged = false
     /// A revert was staged, redone, or committed while it was on its way:
     /// what it read of the session may predate that.
     var revertChanged = false

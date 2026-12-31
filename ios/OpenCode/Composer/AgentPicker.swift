@@ -12,9 +12,17 @@ extension SharedKey where Self == AppStorageKey<String>.Default {
   }
 }
 
-extension SharedKey where Self == FileStorageKey<[String: String]>.Default {
-  /// The agent picked in each session (session ID → agent ID).
+extension SharedKey where Self == FileStorageKey<[String: StoredAgentPick]>.Default {
+  /// The agent pick each session holds for its next send (session ID → pick).
   nonisolated static var sessionAgents: Self {
+    Self[.fileStorage(.documentsDirectory.appending(component: "session-agent-picks.json")), default: [:]]
+  }
+}
+
+extension SharedKey where Self == FileStorageKey<[String: String]>.Default {
+  /// The last agent earlier builds picked in each session, kept after it was
+  /// applied. Dropped at launch (`AppFeature.State.migrateBeforeRestore`).
+  nonisolated static var legacySessionAgents: Self {
     Self[.fileStorage(.documentsDirectory.appending(component: "session-agents.json")), default: [:]]
   }
 }

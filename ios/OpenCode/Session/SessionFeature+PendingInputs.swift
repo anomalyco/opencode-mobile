@@ -85,7 +85,7 @@ extension SessionFeature {
       var effects = [change]
       if let pick, pick == state.pendingModel { effects.append(applyQueuedPick(pick, sessionID: session.id, server: state.server)) }
       if let agentPick, agentPick == state.sendAgent {
-        effects.append(applyQueuedAgentPick(agentPick, sessionID: session.id, server: state.server))
+        effects.append(applyQueuedAgentPick(agentPick, sessionID: session.id, in: &state))
       }
       return .merge(effects)
 
