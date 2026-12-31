@@ -81,36 +81,50 @@ extension HomeFeature.State {
     sidebarCollapsedIDs[server.persistenceID] ?? []
   }
 
-  /// Whether `DrawerPinDrag`'s flat, uniform-stride geometry applies to the
+  /// Whether `DrawerPinDrag`'s uniform-row-stride geometry applies to the
   /// current sidebar configuration.
   func supportsPinDrag(serverCount: Int) -> Bool {
     let prefs = sidebarPreferences
-    let collapsed = currentCollapsedSectionIDs
+    let groupBy = prefs.effectiveGroupBy
     let showsServer = prefs.showServer && serverCount > 1
     let prefix = server.persistenceID + "|"
     let hasUserSectionOnServer = sidebarSections.contains { sec in
       sec.sessionKeys.contains { $0.hasPrefix(prefix) }
     }
-    return prefs.sort == .recent
-      && prefs.effectiveGroupBy == .none
-      && !prefs.showProject
-      && !showsServer
-      && !hasUserSectionOnServer
-      && !SidebarSectionID.isCollapsed(SidebarSectionID.pinned, in: collapsed)
-      && !SidebarSectionID.isCollapsed(SidebarSectionID.main, in: collapsed)
+    guard prefs.sort == .recent,
+          groupBy == .none || groupBy == .status,
+          !prefs.showProject,
+          !showsServer,
+          !hasUserSectionOnServer
+    else { return false }
+    guard search.isEmpty else { return true }
+    let collapsed = currentCollapsedSectionIDs
+    guard !SidebarSectionID.isCollapsed(SidebarSectionID.pinned, in: collapsed) else { return false }
+    switch groupBy {
+    case .none:
+      return !SidebarSectionID.isCollapsed(SidebarSectionID.main, in: collapsed)
+    case .status:
+      return !SidebarSectionID.isCollapsed(SidebarSectionID.statusNeedsYou, in: collapsed)
+        && !SidebarSectionID.isCollapsed(SidebarSectionID.statusRunning, in: collapsed)
+        && !SidebarSectionID.isCollapsed(SidebarSectionID.statusIdle, in: collapsed)
+    case .project:
+      return false
+    }
   }
 
   /// Single shared projection used by both `DrawerListModel` and
   /// `SessionKeyboardShortcuts` so visible order never drifts.
+  /// `pinnedIDsOverride` accepts raw session IDs (without the `serverID|` prefix).
   func sidebarProjection(
     selectedSessionID: String?,
     serverCount: Int,
     hasLeadingShortcuts: Bool,
     status: StatusSnapshot? = nil,
-    now: Date
+    now: Date,
+    pinnedIDsOverride: [String]? = nil
   ) -> SidebarProjection.Output {
     let prefix = server.persistenceID + "|"
-    let pinnedIDs = pinnedSessionKeys.compactMap {
+    let pinnedIDs = pinnedIDsOverride ?? pinnedSessionKeys.compactMap {
       $0.hasPrefix(prefix) ? String($0.dropFirst(prefix.count)) : nil
     }
     return SidebarProjection.build(SidebarProjection.Input(

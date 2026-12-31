@@ -6,14 +6,10 @@ extension DrawerPinDrag {
     cell.center.y - cell.bounds.height / 2
   }
 
-  private static func untransformedMaxY(of cell: UICollectionViewCell) -> CGFloat {
-    cell.center.y + cell.bounds.height / 2
-  }
-
   private static func itemKey(for cell: UICollectionViewCell) -> ItemKey? {
     func scan(_ view: UIView) -> ItemKey? {
       if let marker = view as? DrawerSectionHeaderTag.MarkerView {
-        return marker.kind == .pinned ? .pinnedHeader : .recentsHeader
+        return marker.kind == .pinned ? .pinnedHeader : .bodyHeader(marker.sectionID ?? SidebarSectionID.main)
       }
       if let row = view as? DrawerRowInteraction.DrawerRowView, !row.sessionID.isEmpty {
         return .row(row.sessionID)
@@ -45,84 +41,38 @@ extension DrawerPinDrag {
 
   func captureInitialGeometry(in collectionView: UICollectionView) {
     let keyed = visibleKeyedCells(in: collectionView)
-    let stride = rowStride
+    let fallbackHeaderHeight = DrawerTunables.sectionBreak.value == .header
+      ? (DrawerTunables.sectionAbove.value + DrawerTunables.sectionHeight.value + DrawerTunables.sectionBelow.value)
+      : max(DrawerTunables.sectionGap.value, 1)
 
-    if let pinnedHdr = keyed.first(where: { $0.0 == .pinnedHeader })?.1 {
-      cachedHeaderHeight = pinnedHdr.bounds.height
-    } else if let recentsHdr = keyed.first(where: { $0.0 == .recentsHeader })?.1 {
-      cachedHeaderHeight = recentsHdr.bounds.height
+    let plan: LayoutPlan
+    if let provided = layoutPlan {
+      cachedHeaderHeight = provided.current.first(where: { $0.key == .pinnedHeader })?.height
+        ?? provided.alternate.first(where: { $0.key == .pinnedHeader })?.height
+        ?? provided.current.first(where: { $0.key.isBodyHeader })?.height
+        ?? provided.alternate.first(where: { $0.key.isBodyHeader })?.height
+        ?? fallbackHeaderHeight
+      plan = provided
     } else {
-      cachedHeaderHeight = DrawerTunables.sectionBreak.value == .header
-        ? (DrawerTunables.sectionAbove.value + DrawerTunables.sectionHeight.value + DrawerTunables.sectionBelow.value)
-        : max(DrawerTunables.sectionGap.value, 1)
-    }
-
-    var visiblePinnedAnchor: (index: Int, minY: CGFloat)?
-    var visibleRecentAnchor: (index: Int, minY: CGFloat)?
-    for (key, cell) in keyed {
-      guard case let .row(id) = key else { continue }
-      let minY = Self.untransformedMinY(of: cell)
-      if visiblePinnedAnchor == nil, let p = pinnedIDs.firstIndex(of: id) {
-        visiblePinnedAnchor = (p, minY)
-      }
-      if visibleRecentAnchor == nil, let r = recentIDs.firstIndex(of: id) {
-        visibleRecentAnchor = (r, minY)
-      }
-    }
-
-    if pinnedIDs.isEmpty {
-      let hasRecentsHeader = DrawerTunables.sectionBreak.value == .header
-        || showsShortcuts
-        || keyed.contains(where: { $0.0 == .recentsHeader })
-
-      let firstRecentMinY: CGFloat
-      if let anchor = visibleRecentAnchor {
-        firstRecentMinY = anchor.minY - CGFloat(anchor.index) * stride
-      } else if let recentsHdr = keyed.first(where: { $0.0 == .recentsHeader })?.1 {
-        firstRecentMinY = Self.untransformedMaxY(of: recentsHdr)
-      } else {
-        firstRecentMinY = 0
-      }
-      cachedFirstRecentMinY = firstRecentMinY
-
-      if let recentsHdr = keyed.first(where: { $0.0 == .recentsHeader })?.1 {
-        cachedTopMinY = Self.untransformedMinY(of: recentsHdr)
-      } else if hasRecentsHeader {
-        cachedTopMinY = firstRecentMinY - cachedHeaderHeight
-      } else {
-        cachedTopMinY = firstRecentMinY
-      }
-      cachedFirstPinnedMinY = cachedTopMinY + cachedHeaderHeight
-    } else {
-      let firstPinnedMinY: CGFloat
-      if let anchor = visiblePinnedAnchor {
-        firstPinnedMinY = anchor.minY - CGFloat(anchor.index) * stride
-      } else if let pinnedHdr = keyed.first(where: { $0.0 == .pinnedHeader })?.1 {
-        firstPinnedMinY = Self.untransformedMaxY(of: pinnedHdr)
-      } else if let recentsHdr = keyed.first(where: { $0.0 == .recentsHeader })?.1 {
-        firstPinnedMinY = Self.untransformedMinY(of: recentsHdr) - CGFloat(pinnedIDs.count) * stride
-      } else if let anchor = visibleRecentAnchor {
-        let firstRecentMinY = anchor.minY - CGFloat(anchor.index) * stride
-        firstPinnedMinY = firstRecentMinY - cachedHeaderHeight - CGFloat(pinnedIDs.count) * stride
-      } else {
-        firstPinnedMinY = cachedHeaderHeight
-      }
-      cachedFirstPinnedMinY = firstPinnedMinY
-
       if let pinnedHdr = keyed.first(where: { $0.0 == .pinnedHeader })?.1 {
-        cachedTopMinY = Self.untransformedMinY(of: pinnedHdr)
+        cachedHeaderHeight = pinnedHdr.bounds.height
+      } else if let bodyHdr = keyed.first(where: { $0.0.isBodyHeader })?.1 {
+        cachedHeaderHeight = bodyHdr.bounds.height
       } else {
-        cachedTopMinY = firstPinnedMinY - cachedHeaderHeight
+        cachedHeaderHeight = fallbackHeaderHeight
       }
-
-      if let anchor = visibleRecentAnchor {
-        cachedFirstRecentMinY = anchor.minY - CGFloat(anchor.index) * stride
-      } else if let recentsHdr = keyed.first(where: { $0.0 == .recentsHeader })?.1 {
-        cachedFirstRecentMinY = Self.untransformedMaxY(of: recentsHdr)
-      } else {
-        cachedFirstRecentMinY = firstPinnedMinY + CGFloat(pinnedIDs.count) * stride + cachedHeaderHeight
-      }
+      let hasVisibleBodyHeader = keyed.contains(where: { $0.0.isBodyHeader })
+      plan = makeFlatLayoutPlan(headerHeight: cachedHeaderHeight, hasVisibleBodyHeader: hasVisibleBodyHeader)
+      layoutPlan = plan
     }
+
+    let topAnchor = keyed
+      .compactMap { key, cell -> (minY: CGFloat, offset: CGFloat)? in
+        guard let offset = plan.currentOffsets[key] else { return nil }
+        return (Self.untransformedMinY(of: cell), offset)
+      }
+      .min(by: { $0.minY < $1.minY })
+    applyTopAnchor(topAnchor.map { $0.minY - $0.offset } ?? 0, plan: plan)
 
     cellSprings.removeAll()
     for (key, cell) in keyed {
@@ -131,12 +81,62 @@ extension DrawerPinDrag {
     }
   }
 
+  private func applyTopAnchor(_ topMinY: CGFloat, plan: LayoutPlan) {
+    cachedTopMinY = topMinY
+    if let firstPinned = pinnedIDs.first, let offset = plan.currentOffsets[.row(firstPinned)] {
+      cachedFirstPinnedMinY = topMinY + offset
+    } else {
+      cachedFirstPinnedMinY = topMinY + cachedHeaderHeight
+    }
+  }
+
+  private func makeFlatLayoutPlan(headerHeight: CGFloat, hasVisibleBodyHeader: Bool) -> LayoutPlan {
+    let stride = rowStride
+    let mainHeader = ItemKey.bodyHeader(SidebarSectionID.main)
+    let keepsStandaloneHeader = DrawerTunables.sectionBreak.value == .header
+      || showsShortcuts
+      || hasVisibleBodyHeader
+
+    func slots(pinned: [String], recents: [String]) -> [Slot] {
+      var result: [Slot] = []
+      if !pinned.isEmpty {
+        result.append(Slot(key: .pinnedHeader, height: headerHeight))
+        result.append(contentsOf: pinned.map { Slot(key: .row($0), height: stride) })
+      }
+      if !pinned.isEmpty || keepsStandaloneHeader {
+        result.append(Slot(key: mainHeader, height: headerHeight))
+      }
+      result.append(contentsOf: recents.map { Slot(key: .row($0), height: stride) })
+      return result
+    }
+
+    let current = slots(pinned: pinnedIDs, recents: recentIDs)
+    guard let draggedID = activeSessionID else {
+      return LayoutPlan(current: current, alternate: current)
+    }
+    let alternate: [Slot]
+    if startedInPinned {
+      var altRecents = recentIDs
+      altRecents.insert(draggedID, at: min(max(recentInsertionIndex, 0), altRecents.count))
+      alternate = slots(pinned: otherPinnedIDs, recents: altRecents)
+    } else {
+      alternate = slots(pinned: pinnedIDs + [draggedID], recents: recentIDs.filter { $0 != draggedID })
+    }
+    return LayoutPlan(current: current, alternate: alternate)
+  }
+
   private func isTopOfListVisible(in collectionView: UICollectionView) -> Bool {
     let visibleTopY = collectionView.contentOffset.y + collectionView.adjustedContentInset.top
     return cachedTopMinY >= visibleTopY - 8
   }
 
   func evaluateHover(at fingerY: CGFloat, in collectionView: UICollectionView) {
+    if let plan = layoutPlan,
+       let firstKey = plan.current.first?.key,
+       let firstOffset = plan.currentOffsets[firstKey],
+       let firstCell = visibleCell(for: firstKey, in: collectionView) {
+      applyTopAnchor(Self.untransformedMinY(of: firstCell) - firstOffset, plan: plan)
+    }
     let stride = rowStride
     let H_sec = cachedHeaderHeight
 
@@ -245,143 +245,91 @@ extension DrawerPinDrag {
     return cachedHeaderHeight + rowStride
   }
 
-  private func targetShift(for key: ItemKey, in collectionView: UICollectionView) -> CGFloat {
-    guard let draggedID = activeSessionID else { return 0 }
+  func targetShift(for key: ItemKey, in collectionView: UICollectionView) -> CGFloat {
+    guard let draggedID = activeSessionID, let plan = layoutPlan else { return 0 }
     let stride = rowStride
     let H_sec = cachedHeaderHeight
 
-    // Scenario B: Empty pins, dragging a recent row
-    if pinnedIDs.isEmpty && !startedInPinned {
-      let zoneTarget = targetEmptyZoneOpenHeight()
-      switch key {
-      case .pinnedHeader:
-        return 0
-      case .recentsHeader:
-        return zoneTarget
-      case let .row(id):
-        if id == draggedID {
-          if hoverTarget != .recent, let cell = visibleCell(for: key, in: collectionView) {
-            return (cachedTopMinY + H_sec) - Self.untransformedMinY(of: cell)
-          }
-          return 0
-        }
-        guard let j = recentIDs.firstIndex(of: id) else { return zoneTarget }
-        if hoverTarget != .recent {
-          return j < recentInsertionIndex ? (H_sec + stride) : H_sec
-        } else {
-          return zoneTarget
-        }
-      }
+    // Empty pins while still hovering in the body: open the drop zone above
+    // every body header and row (including Hidden).
+    if pinnedIDs.isEmpty, !startedInPinned, hoverTarget == .recent {
+      if key == .pinnedHeader || key == .row(draggedID) { return 0 }
+      return targetEmptyZoneOpenHeight()
     }
 
-    // Scenario A: Existing pins, dragging a recent row
-    if !startedInPinned {
-      guard case let .pinned(k) = hoverTarget else { return 0 }
+    // Same-zone hover: body items stay put; pinned rows reorder in place.
+    if !startedInPinned, hoverTarget == .recent {
+      return 0
+    }
+    if startedInPinned, case let .pinned(k) = hoverTarget {
+      guard case let .row(id) = key else { return 0 }
+      let p = pinnedIDs.firstIndex(of: draggedID) ?? 0
+      if id == draggedID {
+        return CGFloat(k - p) * stride
+      }
+      guard let origIdx = pinnedIDs.firstIndex(of: id) else { return 0 }
+      let otherIdx = origIdx < p ? origIdx : origIdx - 1
+      let newIdx = otherIdx < k ? otherIdx : otherIdx + 1
+      return CGFloat(newIdx - origIdx) * stride
+    }
+
+    // Cross-zone hover: pinning an unpinned row.
+    if !startedInPinned, case let .pinned(k) = hoverTarget {
       switch key {
       case .pinnedHeader:
         return 0
-      case .recentsHeader:
-        return stride
+      case let .row(id) where id == draggedID:
+        guard let cell = visibleCell(for: key, in: collectionView) else { return 0 }
+        let destY = pinnedIDs.isEmpty
+          ? (cachedTopMinY + H_sec)
+          : (cachedFirstPinnedMinY + CGFloat(k) * stride)
+        return destY - Self.untransformedMinY(of: cell)
       case let .row(id):
-        if id == draggedID {
-          if let cell = visibleCell(for: key, in: collectionView) {
-            return (cachedFirstPinnedMinY + CGFloat(k) * stride) - Self.untransformedMinY(of: cell)
-          }
-          return 0
-        }
         if let pinIdx = otherPinnedIDs.firstIndex(of: id) {
           return pinIdx >= k ? stride : 0
         }
-        if let recIdx = recentIDs.firstIndex(of: id) {
-          return recIdx < recentInsertionIndex ? stride : 0
-        }
-        return 0
+        return plan.crossZoneBodyShift(for: key, draggedID: draggedID)
+      case .bodyHeader:
+        return plan.crossZoneBodyShift(for: key, draggedID: draggedID)
       }
     }
 
-    // Scenarios C & D: Started in Pinned
+    // Cross-zone hover: unpinning a pinned row.
     let p = pinnedIDs.firstIndex(of: draggedID) ?? 0
-    switch hoverTarget {
-    case let .pinned(k):
-      switch key {
-      case .pinnedHeader, .recentsHeader:
-        return 0
-      case let .row(id):
-        if id == draggedID {
-          return CGFloat(k - p) * stride
-        }
-        guard let origIdx = pinnedIDs.firstIndex(of: id) else { return 0 }
-        let otherIdx = origIdx < p ? origIdx : origIdx - 1
-        let newIdx = otherIdx < k ? otherIdx : otherIdx + 1
-        return CGFloat(newIdx - origIdx) * stride
+    switch key {
+    case .pinnedHeader:
+      return otherPinnedIDs.isEmpty ? -H_sec * 0.25 : 0
+    case let .row(id) where id == draggedID:
+      guard let cell = visibleCell(for: key, in: collectionView) else { return 0 }
+      let targetOffset = plan.alternateOffsets[.row(draggedID)]
+        ?? plan.currentOffsets[.row(draggedID)]
+        ?? 0
+      return slotMinY(at: targetOffset, in: collectionView) - Self.untransformedMinY(of: cell)
+    case let .row(id):
+      if let origPinIdx = pinnedIDs.firstIndex(of: id) {
+        return origPinIdx > p ? -stride : 0
       }
-
-    case .recent:
-      if !otherPinnedIDs.isEmpty {
-        // Scenario C: >= 1 other pin remains
-        switch key {
-        case .pinnedHeader:
-          return 0
-        case .recentsHeader:
-          return -stride
-        case let .row(id):
-          if id == draggedID {
-            if let cell = visibleCell(for: key, in: collectionView) {
-              let destY = recentSlotMinY(at: recentInsertionIndex, shiftBeforeR: -stride, in: collectionView)
-              return destY - Self.untransformedMinY(of: cell)
-            }
-            return 0
-          }
-          if let origPinIdx = pinnedIDs.firstIndex(of: id) {
-            return origPinIdx > p ? -stride : 0
-          }
-          if let recIdx = recentIDs.firstIndex(of: id) {
-            return recIdx < recentInsertionIndex ? -stride : 0
-          }
-          return 0
-        }
-      } else {
-        // Scenario D: Dragging the only pinned row into Recents
-        let shiftBeforeR = -(H_sec + stride)
-        switch key {
-        case .pinnedHeader:
-          return -H_sec * 0.25
-        case .recentsHeader:
-          return shiftBeforeR
-        case let .row(id):
-          if id == draggedID {
-            if let cell = visibleCell(for: key, in: collectionView) {
-              let destY = recentSlotMinY(at: recentInsertionIndex, shiftBeforeR: shiftBeforeR, in: collectionView)
-              return destY - Self.untransformedMinY(of: cell)
-            }
-            return 0
-          }
-          if let recIdx = recentIDs.firstIndex(of: id) {
-            return recIdx < recentInsertionIndex ? shiftBeforeR : -H_sec
-          }
-          return 0
-        }
-      }
+      return plan.crossZoneBodyShift(for: key, draggedID: draggedID)
+    case .bodyHeader:
+      return plan.crossZoneBodyShift(for: key, draggedID: draggedID)
     }
   }
 
-  func recentSlotMinY(at r: Int, shiftBeforeR: CGFloat, in collectionView: UICollectionView) -> CGFloat {
-    let stride = rowStride
-    if r < recentIDs.count, let cell = visibleCell(for: .row(recentIDs[r]), in: collectionView) {
-      return Self.untransformedMinY(of: cell) + shiftBeforeR
-    }
-    if r > 0, r - 1 < recentIDs.count, let prevCell = visibleCell(for: .row(recentIDs[r - 1]), in: collectionView) {
-      return Self.untransformedMinY(of: prevCell) + shiftBeforeR + stride
-    }
-    for (key, cell) in visibleKeyedCells(in: collectionView) {
-      if case let .row(id) = key, let j = recentIDs.firstIndex(of: id) {
-        return Self.untransformedMinY(of: cell) + shiftBeforeR + CGFloat(r - j) * stride
+  func slotMinY(at targetOffset: CGFloat, in collectionView: UICollectionView) -> CGFloat {
+    guard let plan = layoutPlan else { return cachedTopMinY + targetOffset }
+    let draggedKey = activeSessionID.map(ItemKey.row)
+    var best: (distance: CGFloat, minY: CGFloat, offset: CGFloat)?
+    for (key, cell) in visibleKeyedCells(in: collectionView) where key != draggedKey {
+      guard let offset = plan.currentOffsets[key] else { continue }
+      let distance = abs(offset - targetOffset)
+      if best == nil || distance < best!.distance {
+        best = (distance, Self.untransformedMinY(of: cell), offset)
       }
     }
-    if let recentsHdr = visibleCell(for: .recentsHeader, in: collectionView) {
-      return Self.untransformedMaxY(of: recentsHdr) + shiftBeforeR + CGFloat(r) * stride
+    if let best {
+      return best.minY + (targetOffset - best.offset)
     }
-    return cachedFirstRecentMinY + shiftBeforeR + CGFloat(r) * stride
+    return cachedTopMinY + targetOffset
   }
 
   func retargetSprings(in collectionView: UICollectionView) {
@@ -468,6 +416,9 @@ extension DrawerPinDrag {
       cell.transform = abs(ty) > 0.02 ? CGAffineTransform(translationX: 0, y: ty) : .identity
       if key == .pinnedHeader, startedInPinned, otherPinnedIDs.isEmpty, !hasCommittedDrop {
         cell.contentView.alpha = CGFloat(min(max(hoverSpring.value, 0), 1))
+      } else if !hasCommittedDrop, layoutPlan?.isRemovedNonReplacedBodyHeader(key) == true {
+        let progress = startedInPinned ? hoverSpring.value : (1 - hoverSpring.value)
+        cell.contentView.alpha = CGFloat(min(max(progress, 0), 1))
       } else if cell.contentView.alpha != 1 {
         cell.contentView.alpha = 1
       }

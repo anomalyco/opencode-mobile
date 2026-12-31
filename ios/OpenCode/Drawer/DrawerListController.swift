@@ -737,7 +737,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
         self.dataSource.apply(snapshot, animatingDifferences: true)
       }
     case .none:
-      let anchor = (hasApplied && structural && !switchedServer && previous.search == next.search && !isLiveReorder)
+      let anchor = (hasApplied && structural && !switchedServer && previous.search == next.search && !isLiveReorder && !pinDragActive)
         ? captureScrollAnchor(dataSource: dataSource) : nil
       dataSource.apply(snapshot, animatingDifferences: false)
       if switchedServer {
@@ -750,8 +750,6 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
     // A page too short to push the footer out of view reads the next one.
     if next.footer == .loading { loadMoreIfFooterVisible() }
   }
-
-
 
   /// Asks for the next page while the footer is on screen, after this pass.
   private func loadMoreIfFooterVisible() {
@@ -925,6 +923,11 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
       .compactMap { model.rows[$0]?.session }
       .sorted(by: SidebarProjection.compareRecent)
       .map(\.id)
+    let showsShortcuts = state.search.isEmpty && (mounted.catchUp || mounted.whatsNew)
+    let layout = Self.makePinDragLayoutPlan(
+      sessionID: id, state: state, model: model, inputs: inputs,
+      hasLeadingShortcuts: showsShortcuts, rowStride: pinDrag.rowStride, traits: collectionView.traitCollection
+    )
     let store = store
     pinDrag.beginDrag(
       sessionID: id,
@@ -932,10 +935,11 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
       pinnedIDs: pinnedIDs,
       recentIDs: recentIDs,
       unpinnedRecentsIndex: unpinnedOrder.firstIndex(of: id) ?? 0,
-      showsShortcuts: state.search.isEmpty && (mounted.catchUp || mounted.whatsNew),
+      showsShortcuts: showsShortcuts,
       reducedMotion: inputs.reducedMotion,
       dragSession: dragSession,
       sourceView: source,
+      layout: layout,
       onZoneCrossed: { entered in store.send(.drawerPinZoneCrossed(entered: entered)) },
       onSlotChanged: { store.send(.drawerPinSlotChanged) },
       onDropReleased: { id, index in store.send(.drawerRowDropReleased(sessionID: id, pinnedIndex: index)) },

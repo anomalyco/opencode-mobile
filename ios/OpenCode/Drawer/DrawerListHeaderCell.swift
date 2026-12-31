@@ -46,6 +46,7 @@ final class DrawerListHeaderCell: UICollectionViewCell, UIContextMenuInteraction
     super.init(frame: frame)
     marker.isUserInteractionEnabled = false
     marker.accessibilityElementsHidden = true
+    contentView.addSubview(marker)
 
     tapButton.backgroundColor = .clear
     tapButton.addAction(UIAction { [weak self] _ in
@@ -122,6 +123,8 @@ final class DrawerListHeaderCell: UICollectionViewCell, UIContextMenuInteraction
 
   override func prepareForReuse() {
     super.prepareForReuse()
+    contentView.alpha = 1
+    transform = .identity
     tile.prepareForReuse()
     ring.isSpinning = false
   }
@@ -154,12 +157,9 @@ final class DrawerListHeaderCell: UICollectionViewCell, UIContextMenuInteraction
     self.reducedMotion = reducedMotion
     self.actions = actions
 
-    if let kind = header.markerKind {
-      marker.kind = kind
-      if marker.superview == nil { contentView.addSubview(marker) }
-    } else {
-      marker.removeFromSuperview()
-    }
+    marker.kind = header.role == .pinned ? .pinned : .recents
+    marker.sectionID = header.id
+    if marker.superview == nil { contentView.addSubview(marker) }
 
     let isLegacyBreak = style.sectionBreak != .header && (header.role == .pinned || header.role == .main) && !header.showsOptionsButton
     asHeader = !isLegacyBreak

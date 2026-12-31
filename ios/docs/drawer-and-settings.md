@@ -628,7 +628,7 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   up into Pinned to pin it at that index, drag within Pinned to reorder, or drag a pinned
   row down into Recents to unpin (`DrawerPinDrag`, `HomeFeature.Action.drawerRowDropped`,
   `drawerRowDropReleased`, `drawerPinZoneCrossed`, `drawerPinSlotChanged`,
-  `-lab-pin-drag-trace`). When nothing is pinned yet, dragging an unpinned row upward opens
+  `-lab-pin-drag-trace`). Dragging works in both flat (`Don’t Group`) and `Status` grouping while `Pinned` and the active body sections are expanded (or while searching), with single-line rows, `Recent` sort, and no custom sections; `DrawerPinDrag.LayoutPlan` derives current and toggled vertical offsets from `SidebarProjection`. When nothing is pinned yet, dragging an unpinned row upward opens
   a “Drop to Pin” row at the top of the list (`DrawerEmptyPinDropZone`) that collapses
   smoothly if cancelled. VoiceOver custom actions Pin/Unpin and Move Up/Move Down reorder.
   Reuse legacy `followed-sessions.json`.

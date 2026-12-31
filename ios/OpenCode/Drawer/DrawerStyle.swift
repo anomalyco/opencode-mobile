@@ -423,6 +423,7 @@ nonisolated enum DrawerSectionHeaderKind: Hashable, Sendable {
 enum DrawerSectionHeaderTag {
   final class MarkerView: UIView {
     var kind: DrawerSectionHeaderKind = .recents
+    var sectionID: String?
   }
 }
 
