@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Przeciąganie w panelu podąża za palcem</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Sesja przeciągana w panelu bocznym pozostaje teraz pod palcem, przesuwa się nad nagłówkiem, przewija listę przy jej krawędziach i wskakuje na miejsce po puszczeniu.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Panel jak skrzynka odbiorcza</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Włącz Panel jak skrzynka odbiorcza w Ustawienia › Eksperymentalne › Panel boczny. Najpierw zobaczysz sesje wymagające Twojej reakcji, potem nieprzeczytane, każdą z projektem i ostatnią odpowiedzią. Przesuń sesję, by oznaczyć ją jako przeczytaną lub zarchiwizować.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Pierwsza sesja gotowa do pracy</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Sparowanie pierwszego komputera otwiera teraz nową sesję w jego ostatnim projekcie, z kilkoma pytaniami do wypróbowania. Dotknięcie potwierdza połączenie. Po nowej instalacji sekcja Co nowego jest też od razu oznaczona jako przeczytana.</string>
@@ -868,10 +864,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Nowy panel wyboru zastępuje stary panel modelu, a przełącznik „Jeden panel wyboru” znika z Ustawienia › Eksperymentalny.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Dotknij modelu w polu wiadomości, a potem przesuń wiersz, aby dodać go do ulubionych</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Czytelny napis „Łączenie przez…”</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Podczas nawiązywania rozmowy przez serwer napis „Łączenie przez…” ma półprzezroczyste tło, więc nie zlewa się już z wiadomościami pod nim.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nowe sesje z domyślnym modelem</string>
     <string name="settings_whatsnew_entry_default_model_summary">Nowe sesje używają modelu ustawionego jako domyślny w OpenCode i ostatnio wybranego dla niego poziomu myślenia, zamiast modelu z ostatniej sesji.</string>
@@ -909,6 +901,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skrypty w zadaniach w tle</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skrypty przeniesione przez agenta do tła widać obok podagentów i terminali. Podagent pozostaje na liście, dopóki trwają jego zadania związane z obrazami, filmami lub skryptami. Zarówno skrypt, jak i podagenta zatrzymasz z listy.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Spokojniejszy start rozmowy</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Podczas łączenia rozmowy nad polem wiadomości nie wyświetla się już etykieta „Łączenie przez…”; sama animacja rozmowy pokazuje, że połączenie jest w toku.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Nowe ekrany parowania</string>

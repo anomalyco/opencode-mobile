@@ -99,19 +99,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">ལཱ་ཡུན་གསརཔ་ཚུ་ སར་བར་འགོ་བཙུགས་ཡོད་ས་ %1$s ནང་འགོ་བཙུགསཔ་ཨིན།</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">ལཱ་ཡུན་གསརཔ་ཚུ་ སར་བར་འགོ་བཙུགས་སའི་སྣོད་འཛིན་ནང་འགོ་བཙུགསཔ་ཨིན།</string>
     <string name="settings_sessions_start_in_recent_project_footer">ལཱ་ཡུན་གསརཔ་ཚུ་ ཁྱོད་ཀྱིས་མཇུག་ཤོས་ལག་ལེན་འཐབ་ཡོད་པའི་ལས་འགུལ་ནང་འགོ་བཙུགསཔ་ཨིན།</string>
-    <string name="settings_sessions_list_header">ལཱ་ཡུན་ཐོ།</string>
-    <string name="settings_sessions_group_by">སྡེ་ཚན་བཟོ་ཐངས།</string>
-    <string name="settings_sessions_open_sessions">ཁ་ཕྱེ་ཡོད་པའི་ལཱ་ཡུན་ཚུ།</string>
     <string name="settings_sessions_open_at_launch">འགོ་འབྱེད་སྐབས་ཁ་ཕྱེ།</string>
     <string name="settings_sessions_open_at_launch_new_session">ལཱ་ཡུན་གསརཔ།</string>
     <string name="settings_sessions_open_at_launch_last_session">མཇུག་གི་ལཱ་ཡུན།</string>
     <string name="settings_sessions_open_at_launch_footer">ཁྱོད་ཀྱིས་གློག་རིམ་ཁ་ཕྱེཝ་ད་ ཡང་ན་དུས་ཡུན་ཅིག་གི་ཤུལ་ལས་ལོག་འོངམ་ད་ གློག་རིམ་གྱིས་སྟོན་མི་འདི་ཨིན། ལཱ་ཡུན་གྱི་དཀར་ཆག་ནང་གི་ “འགོ་འབྱེད་སྐབས་ཁ་ཕྱེ” གིས་ ལཱ་ཡུན་ཅིག་གདམ་ཁ་རྐྱབས།</string>
-    <string name="settings_sessions_open_sessions_footer">ཁ་ཕྱེ་ཡོད་པའི་ལཱ་ཡུན་ཚུ་གིས་ ཁྱོད་ཀྱིས་ཁ་ཕྱེ་བའི་ལཱ་ཡུན་ཚུ་ ཁ་མ་བསྡམས་ཚུན་ཚོད་ ཐོའི་མགོ་ལུ་བཞགཔ་ཨིན།</string>
-    <string name="settings_sessions_servers_header">ལཱ་ཡུན་ཚུ་ག་ཏེ་ལས་སྟོན་ནི།</string>
-    <string name="settings_sessions_servers_footer">ལཱ་ཡུན་ཐོ་ནང་ ཁྱོད་ཀྱི་སར་བར་གཞན་ཚུ་གི་ལཱ་ཡུན་ཚུ་ཡང་སྟོནམ་ཨིན། གཅིག་ཁ་ཕྱེཝ་ད་ དེའི་སར་བར་ལུ་སོརཝ་ཨིན།</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="other">སར་བར་ %1$d ཆ་མཉམ་སྟོན།</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">མཐུད་ལམ་ཚུ།</string>
@@ -335,4 +326,15 @@
     <string name="settings_pairing_point_camera">པར་ཆས་ QR གསང་གྲངས་ལུ་གཏད།</string>
     <string name="settings_pairing_paste_link">ཆ་སྒྲིག་འབྲེལ་མཐུད་སྦྱར།</string>
     <string name="settings_pairing_computer_hint">ཁྱོད་ཀྱི་གློག་རིག་གུ་ OpenCode གི་སྒྲིག་སྟངས་ → ཆ་སྒྲིག་ ཁ་ཕྱེ། ཡང་ན་ ཊར་མི་ནཱལ་ནང་ %1$s གཡོག་བཀོལ།</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">མཐུད་ལམ་བརྟག་དཔྱད།</string>
+    <string name="settings_diagnosis_footer">མཐུད་ལམ་ག་ཅི་གིས་བཀག་དོ་ག་འཚོལ་ནིའི་དོན་ལུ་ %1$s འདིའི་ཡོངས་འབྲེལ་དང་ DNS དེ་ལས་ པོརཊ་ཞིབ་དཔྱད་འབདཝ་ཨིན།</string>
+    <string name="settings_diagnosis_test_connection">མཐུད་ལམ་ཚོད་ལྟ་འབད།</string>
+    <string name="settings_diagnosis_testing">མཐུད་ལམ་ཚོད་ལྟ་འབད་དོ…</string>
+    <string name="settings_diagnosis_test_again">ཚོད་ལྟ་ལོག་འབད།</string>
+    <string name="settings_diagnosis_scan_new_code">QR ཨང་རྟགས་གསརཔ་པར་བཤུས།</string>
+    <string name="settings_diagnosis_retry">མཐུད་ལམ་བསྐྱར་དུ་ཚོད་ལྟ་འབད།</string>
+    <string name="settings_diagnosis_check_passed">མཐར་འཁྱོལ་བ</string>
+    <string name="settings_diagnosis_check_warning">ཉེན་བརྡ</string>
+    <string name="settings_diagnosis_check_failed">མཐར་མ་འཁྱོལ་བ</string>
 </resources>

@@ -75,6 +75,8 @@ struct SessionView: View {
   @State var isImageDropTargeted = false
   @State var largeUpload: LargeUpload?
   @State var messageFieldFocused = false
+  /// The quote whose comment editor currently replaces the composer.
+  @State var commentingQuoteID: String?
   /// The last `composerFocusRequest` acted on, and on which screen.
   @State private var handledFocusRequest: ComposerFocusRequest?
   /// Counts the proximity sensor covered: each restarts the warm window.
@@ -460,6 +462,15 @@ struct SessionView: View {
           }
           // A lost call says so in a pill above the composer (`VoiceCallStatusCapsule`).
         }
+        if onCatchUpOpen == nil, let notice = store.requestDock.permissionAllowNotice {
+          let clearsJump = !hasComposerPills && scrollEdgeBridge.showsJumpButton && !holdsClientToolCard
+          PermissionAllowNoticeLine(notice: notice, trailingClearance: clearsJump ? 52 : 0) {
+            store.send(.requestDock(.permissionUndoTapped))
+          }
+          .hiddenUnderComposerPanel(composerPanelCovers)
+          .hiddenWhileOpening(opening)
+          .transition(.opacity)
+        }
         composerArea
           .padding(.bottom, onCatchUpOpen == nil ? 0 : CatchUpMetrics.composerClearance.bottom)
       }
@@ -477,6 +488,12 @@ struct SessionView: View {
         if !store.isCovered { floatingCallCenter.noteComposer(frame, besideSidebar: sidebarShown == true) }
       }
       .modifier(OrbClearancePadding(clearance: orbClearance, reducedMotion: reducedMotion))
+      .background {
+        if onCatchUpOpen == nil, store.requestDock.permissionAllowNotice != nil {
+          PermissionAllowNoticeFade()
+            .transition(.opacity)
+        }
+      }
       .background(alignment: .top) {
         ComposerTopEdge(bridge: scrollEdgeBridge)
           .frame(height: 0)
@@ -489,6 +506,7 @@ struct SessionView: View {
       .animation(composerColumnAnimation(opening: hasComposerPills), value: hasComposerPills)
       .animation(composerColumnAnimation(opening: listContext.connection != nil), value: listContext.connection != nil)
       .animation(composerColumnAnimation(opening: store.settledRequestLoadError != nil), value: store.settledRequestLoadError != nil)
+      .animation(Motion.microIn.animation(store.requestDock.permissionAllowNotice != nil ? .enter : .exit, reduceMotion: reducedMotion), value: store.requestDock.permissionAllowNotice != nil)
       .modifier(ComposerLineGrowthModifier(state: composerLineGrowth))
       .onGeometryChange(for: CGFloat.self, of: \.size.height) { height in
         scrollEdgeBridge.composerHeight = height

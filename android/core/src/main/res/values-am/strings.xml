@@ -11,19 +11,18 @@
     <string name="core_text_field_invalid_input_description">ልክ ያልሆነ ግቤት</string>
     <!-- Session list grouping -->
     <string name="core_session_list_grouping_none_title">ምንም</string>
-    <string name="core_session_list_grouping_date_title">ቀን</string>
+    <string name="core_session_list_grouping_status_title">ሁኔታ</string>
     <string name="core_session_list_grouping_project_title">ፕሮጀክት</string>
     <string name="core_new_session_start_default_directory_title">ነባሪ ማውጫ</string>
     <string name="core_new_session_start_recent_project_title">የቅርብ ጊዜ ፕሮጀክት</string>
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">የወኪል ምርጫ</string>
     <string name="core_experiment_hide_models_title">የማይጠቀሙባቸውን ሞዴሎች ደብቅ</string>
+    <string name="core_experiment_share_sheet_dictation_title">በማጋሪያ ፓነል ላይ በድምፅ መጻፍ</string>
     <string name="core_experiment_auto_accept_permissions_title">ፍቃዶችን በራስ-ሰር ተቀበል</string>
     <string name="core_experiment_background_call_intent_title">የዳራ ጥሪ አቋራጭ</string>
     <string name="core_experiment_voice_session_delegator_title">የOpenCode ክፍለ ጊዜ አስተላላፊ</string>
     <string name="core_experiment_share_screen_with_agents_title">ማያ ገጹን ለወኪሎች አጋራ</string>
-    <string name="core_experiment_inbox_sidebar_title">የገቢ መልዕክቶች የጎን አሞሌ</string>
-    <string name="core_experiment_session_list_title">የክፍለ ጊዜ ዝርዝር አማራጮች</string>
     <string name="core_experiment_session_live_activity_title">የክፍለ ጊዜ ቀጥታ ዝማኔዎች</string>
     <string name="core_experiment_sound_effects_title">የድምጽ ተጽዕኖዎች</string>
     <string name="core_experiment_server_address_links_title">በአገልጋይ አድራሻ አገናኞችን ክፈት</string>

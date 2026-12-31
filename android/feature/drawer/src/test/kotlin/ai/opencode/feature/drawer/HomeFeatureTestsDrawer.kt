@@ -88,72 +88,29 @@ class HomeFeatureTestsDrawer {
     }
 
     @Test
-    fun openedSessionsJoinOpenUntilClosed() = homeTest { h ->
-        val first = session("first", "First", date(20))
-        val second = session("second", "Second", date(10))
-        val store = h.store(h.state { HomeFeature.State(server, snapshot(listOf(first, second))) }) {
-            this[Clock] = ImmediateClock()
-            this[ExperimentalFeatures] = ExperimentalFeatures.enabling(setOf(ExperimentalFeature.sessionList))
-            this[OpenCodeClient] = OpenCodeClient.testValue.copy(
-                homeAttention = { _, _, _ -> emptySet() },
-                getSession = { _, id -> if (id == first.id) first else second },
-                transcript = { _, _, _ -> emptyList() },
-                viewSession = { _, _, _ -> },
-            )
-        }
+    fun sessionListOptionsAndFoldsPersist() = homeTest { h ->
+        val store = h.store(h.state { HomeFeature.State(server, snapshot(emptyList())) })
         store.exhaustive = false
 
-        store.send(Action.SessionTapped(second.id))
-        store.send(Action.SessionTapped(first.id))
-        assertEquals("the last one opened leads", listOf(key(first.id), key(second.id)), store.state.openSessionKeys)
-        store.send(Action.SessionTapped(second.id))
-        assertEquals("an open session keeps its place", listOf(key(first.id), key(second.id)), store.state.openSessionKeys)
-        assertEquals("a relaunch reads the same file", store.state.openSessionKeys, h.shared(SharedKeys.openSessionKeys))
+        assertEquals(ai.opencode.core.sharing.SessionListGrouping.None, h.shared(SharedKeys.sessionListGrouping))
+        assertFalse(h.shared(SharedKeys.sessionListShowsTime))
+        assertFalse(h.shared(SharedKeys.sessionListShowsProject))
+        assertTrue(h.shared(SharedKeys.sessionListShowsCount))
 
-        store.send(Action.OpenSessionClosed(second.id, server))
-        assertEquals(listOf(key(first.id)), store.state.openSessionKeys)
-        h.state { store.state.purgingSession(first.id) }
-        assertTrue("deleting a session forgets that it was open", h.shared(SharedKeys.openSessionKeys).isEmpty())
-        h.skipInFlightEffects()
-    }
+        store.send(Action.SessionListGroupingChanged(ai.opencode.core.sharing.SessionListGrouping.Status))
+        store.send(Action.SessionListShowsTimeChanged(true))
+        store.send(Action.SessionListShowsProjectChanged(true))
+        store.send(Action.SessionListShowsCountChanged(false))
+        store.send(Action.SessionListSectionToggled("needs"))
 
-    @Test
-    fun otherServersSessionsAreReadForTheSessionList() = homeTest { h ->
-        val theirs = session("theirs", "Theirs", date(10))
-        h.setShared(ServerSharedKeys.savedServers, listOf(server, otherServer))
-        var reads = 0
-        val store = h.store(h.state { HomeFeature.State(server, snapshot(listOf(session("mine", "Mine", date(20))))) }) {
-            this[ExperimentalFeatures] = ExperimentalFeatures.enabling(setOf(ExperimentalFeature.sessionList))
-            this[OpenCodeClient] = OpenCodeClient.testValue.copy(
-                homeSnapshot = { asked ->
-                    assertEquals(otherServer, asked)
-                    reads += 1
-                    snapshot(listOf(theirs))
-                },
-                transcript = { _, _, _ -> emptyList() },
-            )
-        }
-        store.exhaustive = false
+        assertEquals(ai.opencode.core.sharing.SessionListGrouping.Status, h.shared(SharedKeys.sessionListGrouping))
+        assertTrue(h.shared(SharedKeys.sessionListShowsTime))
+        assertTrue(h.shared(SharedKeys.sessionListShowsProject))
+        assertFalse(h.shared(SharedKeys.sessionListShowsCount))
+        assertEquals(setOf("needs"), h.shared(SharedKeys.sessionListCollapsedSections))
 
-        h.setShared(SharedKeys.sessionListHiddenServerIDs, setOf(otherServer.persistenceID))
-        store.send(Action.SessionDrawerArrived(isOpen = true))
-        settle()
-        assertEquals("a server switched off isn't read", 0, reads)
-
-        h.setShared(SharedKeys.sessionListHiddenServerIDs, emptySet())
-        store.send(Action.SessionDrawerArrived(isOpen = true))
-        store.receive(Action.OtherServerSnapshotLoaded::class)
-        assertEquals(listOf(theirs), h.shared(ServerSharedKeys.cachedHomeSnapshots)[otherServer.persistenceID]?.snapshot?.sessions)
-
-        h.setShared(ServerSharedKeys.cachedHomeSnapshots, emptyMap())
-        store.send(Action.SessionDrawerArrived(isOpen = true))
-        settle()
-        assertEquals("a server just asked isn't asked again", 1, reads)
-
-        h.setShared(ServerSharedKeys.savedServers, listOf(server))
-        store.send(Action.OtherServerSnapshotLoaded(otherServer, snapshot(listOf(theirs))))
-        assertEquals("a removed server's late answer isn't kept", null, h.shared(ServerSharedKeys.cachedHomeSnapshots)[otherServer.persistenceID])
-        h.skipInFlightEffects()
+        store.send(Action.SessionListSectionToggled("needs"))
+        assertTrue(h.shared(SharedKeys.sessionListCollapsedSections).isEmpty())
     }
 
     @Test

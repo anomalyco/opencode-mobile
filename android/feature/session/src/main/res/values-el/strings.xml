@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">Συμπτυγμένο</string>
     <string name="session_background_work_expanded_description">Αναπτυγμένο</string>
     <string name="session_background_work_open_subagent_label">Άνοιγμα συνεδρίας του υποπράκτορα</string>
+    <string name="session_background_work_subagent_of">Υποπράκτορας του %1$s</string>
     <string name="session_background_work_show_shell_label">Εμφάνιση εξόδου του κελύφους</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">Εμφάνιση στόχου</string>
@@ -247,6 +248,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Επανασύνδεση με %1$s…</string>
+    <string name="session_call_reconnecting">Επανασύνδεση…</string>
     <string name="session_server_connect_failed">Αδυναμία σύνδεσης με %1$s</string>
     <string name="session_server_sign_in_failed">Αδυναμία εισόδου σε %1$s</string>
     <string name="session_server_pair_again">Νέα ζευγοποίηση</string>
@@ -346,4 +348,10 @@
     <string name="session_media_loading_earlier">Φόρτωση…</string>
     <string name="session_media_earlier_failed">Αδυναμία φόρτωσης προηγούμενων μηνυμάτων. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
     <string name="session_media_earlier_nothing_new">Δεν υπάρχει κάτι νέο στα μηνύματα που μόλις φορτώθηκαν. Τα προηγούμενα μπορεί να έχουν περισσότερα.</string>
+    <string name="session_permission_always_allowed">Επιτρέπεται πάντα: %1$s</string>
+    <string name="session_permission_only_once">Μόνο μία φορά</string>
+    <string name="session_permission_allowed_once_only">Επιτράπηκε μόνο μία φορά</string>
+    <string name="session_permission_undo_failed">Αδυναμία αφαίρεσης αποθηκευμένης άδειας</string>
+    <string name="session_permission_deny_placeholder">Πείτε στο OpenCode τι να κάνει διαφορετικά…</string>
+    <string name="session_permission_deny_and_send">Απόρριψη και αποστολή</string>
 </resources>

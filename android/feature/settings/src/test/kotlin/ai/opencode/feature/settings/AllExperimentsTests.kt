@@ -57,14 +57,14 @@ class AllExperimentsTests {
     /** On turns on every experiment in the pane, except the ones that ask for a permission or share data, and runs what each switch does. */
     @Test fun onTurnsOnEveryExperimentThatJoinsAll() = runTest {
         val shared = SettingsTestShared()
-        shared.set(allExperimentsSkips(ExperimentalFeature.inboxSidebar), true)
+        shared.set(allExperimentsSkips(ExperimentalFeature.serverAddressLinks), true)
         val log = Locked(listOf<String>())
         val store = store(shared, log)
         store.send(HomeSettingsFeature.Action.AllExperimentsChanged(true))
         store.finish()
         val left = setOf(
             ExperimentalFeature.backgroundCallIntent, ExperimentalFeature.shareScreenWithAgents, ExperimentalFeature.autoAcceptPermissions,
-            ExperimentalFeature.inboxSidebar,
+            ExperimentalFeature.serverAddressLinks,
         )
         for (feature in listed) {
             assertEquals("$feature", feature !in left, shared.on(feature))
@@ -82,16 +82,16 @@ class AllExperimentsTests {
         val store = store(shared, Locked(listOf()))
         store.send(HomeSettingsFeature.Action.AllExperimentsChanged(true))
         store.finish()
-        store.send(HomeSettingsFeature.Action.ExperimentalFeatureChanged(ExperimentalFeature.inboxSidebar, false))
-        assertFalse(shared.on(ExperimentalFeature.inboxSidebar))
-        assertTrue(shared.get(allExperimentsSkips(ExperimentalFeature.inboxSidebar)))
+        store.send(HomeSettingsFeature.Action.ExperimentalFeatureChanged(ExperimentalFeature.serverAddressLinks, false))
+        assertFalse(shared.on(ExperimentalFeature.serverAddressLinks))
+        assertTrue(shared.get(allExperimentsSkips(ExperimentalFeature.serverAddressLinks)))
         store.send(HomeSettingsFeature.Action.AllExperimentsChanged(false))
         store.send(HomeSettingsFeature.Action.AllExperimentsChanged(true))
         store.finish()
-        assertFalse("skipped stays off", shared.on(ExperimentalFeature.inboxSidebar))
+        assertFalse("skipped stays off", shared.on(ExperimentalFeature.serverAddressLinks))
         assertTrue(shared.on(ExperimentalFeature.sessionLiveActivity))
-        store.send(HomeSettingsFeature.Action.ExperimentalFeatureChanged(ExperimentalFeature.inboxSidebar, true))
-        assertFalse("switching it back on unskips it", shared.get(allExperimentsSkips(ExperimentalFeature.inboxSidebar)))
+        store.send(HomeSettingsFeature.Action.ExperimentalFeatureChanged(ExperimentalFeature.serverAddressLinks, true))
+        assertFalse("switching it back on unskips it", shared.get(allExperimentsSkips(ExperimentalFeature.serverAddressLinks)))
         store.finish()
     }
 
@@ -122,14 +122,14 @@ class AllExperimentsTests {
         val shared = SettingsTestShared()
         shared.set(AllExperiments.key, true)
         for (feature in ExperimentalFeature.joiningAll) {
-            if (feature == ExperimentalFeature.inAppBrowser || feature == ExperimentalFeature.inboxSidebar) continue
+            if (feature == ExperimentalFeature.inAppBrowser || feature == ExperimentalFeature.serverAddressLinks) continue
             shared.set(experimental(feature), true)
             shared.set(allExperimentsSaved(feature), false)
         }
-        shared.set(allExperimentsSkips(ExperimentalFeature.inboxSidebar), true)
+        shared.set(allExperimentsSkips(ExperimentalFeature.serverAddressLinks), true)
         shared.read { ExperimentalFeature.adoptNewExperimentsIntoAll() }
         assertTrue(shared.on(ExperimentalFeature.inAppBrowser))
-        assertFalse("skipped before, still off", shared.on(ExperimentalFeature.inboxSidebar))
+        assertFalse("skipped before, still off", shared.on(ExperimentalFeature.serverAddressLinks))
         assertEquals(false, shared.get(allExperimentsSaved(ExperimentalFeature.inAppBrowser)))
         shared.read { ExperimentalFeature.adoptNewExperimentsIntoAll() }
         assertTrue(shared.on(ExperimentalFeature.inAppBrowser))

@@ -26,6 +26,7 @@
     <string name="app_error_phase">މަރުޙަލާ: %1$s</string>
     <string name="app_error_server">ސަރވަރ: %1$s</string>
     <string name="app_error_attempt">މަސައްކަތްކުރި ފަހަރު: %1$d</string>
+    <string name="app_error_technical_details">ފަންނީ ތަފްޞީލު</string>
     <string name="app_error_copy_report">އެރަރ ރިޕޯޓް ކޮޕީކުރާ</string>
 
     <!-- New Server / Edit Server sheet -->

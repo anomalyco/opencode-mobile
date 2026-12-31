@@ -248,9 +248,17 @@ nonisolated extension OpenCodeClient {
     callbackURL: URL?
   ) async throws(OpenCodeClientError) {
     // PATCH replaces the whole metadata object, so merge into what's there.
+    // Metadata that can't be read fails here rather than being wiped.
     let current = try await perform(path: "/api/session/\(sessionID)", server: server)
-    let info = (try? JSONSerialization.jsonObject(with: current.data) as? [String: Any])?["data"] as? [String: Any]
-    var metadata = info?["metadata"] as? [String: Any] ?? [:]
+    let unreadable = OpenCodeClientError(message: "The session does not match the current OpenCode V2 contract.")
+    guard let info = (try? JSONSerialization.jsonObject(with: current.data) as? [String: Any])?["data"] as? [String: Any] else {
+      throw unreadable
+    }
+    var metadata: [String: Any] = [:]
+    if let existing = info["metadata"], !(existing is NSNull) {
+      guard let object = existing as? [String: Any] else { throw unreadable }
+      metadata = object
+    }
     if let callbackURL {
       metadata["notification"] = ["always": true, "callbackURL": callbackURL.absoluteString]
     } else {
@@ -271,6 +279,12 @@ nonisolated extension OpenCodeClient {
     _ = try await perform(path: "/api/session/\(sessionID)/compact", method: "POST", body: emptyJSONObject, server: server)
   }
 
+  /// Reverting rolls back or restores files, as desktop allows for.
+  static let revertTimeout: TimeInterval = 30
+  /// The server finishes a fork even when its client stops waiting, and a
+  /// long history can take minutes to copy. Desktop's bound.
+  static let forkTimeout: TimeInterval = 600
+
   @concurrent
   static func requestStageRevert(
     _ server: OpenCodeServer,
@@ -282,7 +296,7 @@ nonisolated extension OpenCodeClient {
     // repeat behind a newer one would move it: sent again only if it never left.
     _ = try await perform(
       path: "/api/session/\(sessionID)/revert/stage", method: "POST",
-      body: encodedBody(Body(messageID: messageID)), server: server
+      body: encodedBody(Body(messageID: messageID)), timeout: revertTimeout, server: server
     )
   }
 
@@ -292,7 +306,10 @@ nonisolated extension OpenCodeClient {
     sessionID: String
   ) async throws(OpenCodeClientError) {
     // With nothing staged, clearing again changes nothing.
-    _ = try await perform(path: "/api/session/\(sessionID)/revert", method: "DELETE", idempotency: .idempotent, server: server)
+    _ = try await perform(
+      path: "/api/session/\(sessionID)/revert", method: "DELETE",
+      timeout: revertTimeout, idempotency: .idempotent, server: server
+    )
   }
 
   @concurrent
@@ -304,6 +321,7 @@ nonisolated extension OpenCodeClient {
       path: "/api/session/\(sessionID)/fork",
       method: "POST",
       body: emptyJSONObject,
+      timeout: forkTimeout,
       server: server
     )
     return session(from: payload.data)

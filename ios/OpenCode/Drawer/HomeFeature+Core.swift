@@ -11,9 +11,7 @@ extension HomeFeature {
            .serverEvent(.projectUpdated), .serverEvent(.sessionMoved),
            .sessionDetail(.presented(.missingFolderMoved)),
            .sessionDetail(.presented(.sessionCreated)), .deleteSessionConfirmed,
-           .deleteSessionResponse,
-           .inboxSidebar(.selection(.deleteConfirmed)),
-           .inboxSidebar(.selection(.deleteFinished)), .transcriptCacheFlushRequested:
+           .deleteSessionResponse, .transcriptCacheFlushRequested:
         state.persistSnapshot(at: snapshotDate.now)
       case let .renameSessionResponse(_, serverID, _, nil) where serverID == state.server.persistenceID:
         state.persistSnapshot(at: snapshotDate.now)
@@ -62,6 +60,10 @@ extension HomeFeature {
 
     case let .sessionPages(pagesAction):
       return reduceSessionPages(into: &state, action: pagesAction)
+
+    case let .sidebar(sidebarAction):
+      if let id = sidebarAction.adoptableSessionID { state.adoptSearchResult(id) }
+      return reduceSidebar(into: &state, action: sidebarAction)
 
     case .serverSwitchNoteActionTapped:
       guard let note = state.serverSwitchNote else { return .none }
@@ -209,9 +211,6 @@ extension HomeFeature {
     case let .inboxSidebar(.archived(.deleteSwiped(sessionID))):
       state.listArchivedSession(sessionID)
       return reduceDrawer(into: &state, action: .deleteSessionTapped(sessionID))
-
-    case let .inboxSidebar(.selection(selectionAction)):
-      return reduceInboxSelection(into: &state, action: selectionAction)
 
     case .binding, .sessionDetail(.dismiss), .serverSwitchTapped,
          .editServerRequested, .serverRemovalConfirmed, .pairServerRequested, .addServerRequested,

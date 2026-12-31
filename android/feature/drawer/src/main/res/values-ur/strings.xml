@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">پچھلا سیشن</string>
     <string name="drawer_shortcut_next">اگلا سیشن</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">آرکائیو شدہ</string>
-    <string name="drawer_archived_search_placeholder">آرکائیو شدہ تلاش کریں</string>
-    <string name="drawer_archived_empty">کوئی آرکائیو شدہ سیشن نہیں</string>
-    <string name="drawer_no_results">کوئی نتیجہ نہیں</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">منتخب کردہ</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">پن شدہ</string>
-    <string name="drawer_section_recents">حالیہ</string>
-    <string name="drawer_section_open">کھلے ہوئے</string>
-    <string name="drawer_section_today">آج</string>
-    <string name="drawer_section_older">پرانا</string>
-    <string name="drawer_show_all">سب دکھائیں</string>
-    <string name="drawer_all_projects">تمام پروجیکٹس</string>
+    <string name="drawer_section_recent">حالیہ</string>
+    <string name="drawer_section_unread">نہ پڑھے گئے</string>
+    <string name="drawer_section_running">جاری</string>
+    <string name="drawer_section_projects">پروجیکٹس</string>
+    <string name="drawer_section_collapsed_state">سمٹا ہوا</string>
+    <string name="drawer_section_expanded_state">پھیلا ہوا</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">مزید %1$d دکھائیں</item>
+        <item quantity="other">مزید %1$d دکھائیں</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s میں نیا سیشن</string>
+    <string name="drawer_list_options">فہرست کے اختیارات</string>
+    <string name="drawer_list_options_group_by">گروپ بندی</string>
+    <string name="drawer_list_options_show">دکھائیں</string>
+    <string name="drawer_list_options_time">وقت</string>
+    <string name="drawer_list_options_project_subtitle">پروجیکٹ کے مطابق گروپ ہونے پر پوشیدہ</string>
+    <string name="drawer_list_options_count">سیشنز کی تعداد</string>
+    <string name="drawer_list_options_count_subtitle">سمٹے ہوئے سیکشنز پر</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d سیشن</item>
         <item quantity="other">%1$d سیشنز</item>
@@ -84,11 +92,6 @@
         <item quantity="other">%1$d سیشنز حذف کریں؟</item>
     </plurals>
     <string name="drawer_delete_sessions_message">اس سے یہ تمام کلائنٹس کے لیے سرور سے ہٹ جائیں گے۔</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">آپ کا ان پٹ درکار ہے</string>
-    <string name="drawer_inbox_working">کام جاری ہے</string>
-    <string name="drawer_inbox_unread">نہ پڑھے گئے</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">سیشنز کھولیں</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">آپ کا ان پٹ درکار ہے</string>
     <string name="drawer_row_working_state">کام جاری ہے</string>
     <string name="drawer_row_unread_state">نہ پڑھا ہوا</string>
+    <string name="drawer_row_failed_state">ناکام</string>
     <string name="drawer_row_unsent_failed_state">بھیجا نہیں جا سکا</string>
     <string name="drawer_row_unsent_sending_state">بھیجا جا رہا ہے</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">متن آنے پر اسکرول کی پوزیشن برقرار رکھیں۔</string>
     <string name="drawer_appearance_preview_change_tools">**ٹول کی پیش رفت** کو ایک نظر میں دیکھنا آسان بنائیں۔</string>
     <string name="drawer_notifications_change_error">اطلاعات تبدیل نہیں کی جا سکیں۔ دوبارہ کوشش کریں۔</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">حالیہ</string>
+    <string name="drawer_sidebar_sort_manual">دستی</string>
+    <string name="drawer_sidebar_hidden_until_reply">جواب آنے تک پوشیدہ</string>
+    <string name="drawer_sidebar_sort">ترتیب دیں</string>
+    <string name="drawer_sidebar_sections">سیکشنز</string>
+    <string name="drawer_sidebar_new_section">نیا سیکشن</string>
+    <string name="drawer_sidebar_new_section_ellipsis">نیا سیکشن…</string>
+    <string name="drawer_sidebar_rename_section">سیکشن کا نام تبدیل کریں</string>
+    <string name="drawer_sidebar_remove_section">سیکشن ہٹائیں</string>
+    <string name="drawer_sidebar_remove_from_section">سیکشن سے ہٹائیں</string>
+    <string name="drawer_sidebar_move_to_section">سیکشن میں منتقل کریں</string>
+    <string name="drawer_sidebar_section_name_placeholder">سیکشن کا نام</string>
+    <string name="drawer_sidebar_create">بنائیں</string>
+    <string name="drawer_sidebar_rename_named">%1$s کا نام تبدیل کریں</string>
+    <string name="drawer_sidebar_remove_named">%1$s کو ہٹائیں</string>
+    <string name="drawer_sidebar_hide_all">سب چھپائیں</string>
+    <string name="drawer_sidebar_hide_session">سیشن چھپائیں</string>
+    <string name="drawer_sidebar_hide_1h">1 گھنٹے کے لیے</string>
+    <string name="drawer_sidebar_hide_4h">4 گھنٹے کے لیے</string>
+    <string name="drawer_sidebar_hide_1d">1 دن کے لیے</string>
+    <string name="drawer_sidebar_hide_1w">1 ہفتے کے لیے</string>
+    <string name="drawer_sidebar_hide_until_reply">جواب آنے تک</string>
+    <string name="drawer_sidebar_hide_forever">ہمیشہ کے لیے</string>
+    <string name="drawer_sidebar_move_up">اوپر لے جائیں</string>
+    <string name="drawer_sidebar_move_down">نیچے لے جائیں</string>
 </resources>

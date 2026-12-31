@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">Daraltıldı</string>
     <string name="session_background_work_expanded_description">Genişletildi</string>
     <string name="session_background_work_open_subagent_label">Alt temsilcinin oturumunu aç</string>
+    <string name="session_background_work_subagent_of">%1$s için alt temsilci</string>
     <string name="session_background_work_show_shell_label">Kabuğun çıktısını göster</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">Hedefi göster</string>
@@ -247,6 +248,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s sunucusuna yeniden bağlanılıyor…</string>
+    <string name="session_call_reconnecting">Yeniden bağlanılıyor…</string>
     <string name="session_server_connect_failed">%1$s sunucusuna bağlanılamadı</string>
     <string name="session_server_sign_in_failed">%1$s sunucusunda oturum açılamadı</string>
     <string name="session_server_pair_again">Yeniden eşleştir</string>
@@ -346,4 +348,10 @@
     <string name="session_media_loading_earlier">Yükleniyor…</string>
     <string name="session_media_earlier_failed">Önceki mesajlar yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="session_media_earlier_nothing_new">Yeni yüklenen mesajlarda yeni bir şey yok. Daha eskilerde olabilir.</string>
+    <string name="session_permission_always_allowed">%1$s için her zaman izin verildi</string>
+    <string name="session_permission_only_once">Yalnızca bir kez</string>
+    <string name="session_permission_allowed_once_only">Yalnızca bir kez izin verildi</string>
+    <string name="session_permission_undo_failed">Kayıtlı izin kaldırılamadı</string>
+    <string name="session_permission_deny_placeholder">OpenCode\'a neyi farklı yapacağını söyleyin…</string>
+    <string name="session_permission_deny_and_send">Reddet ve gönder</string>
 </resources>

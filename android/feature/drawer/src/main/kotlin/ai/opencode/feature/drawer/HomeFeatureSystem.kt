@@ -203,7 +203,7 @@ internal fun HomeFeature.publishToWidgets(publication: WidgetPublication, server
             status = when (status.indicator(session)) {
                 Indicator.attention -> HomeWidgetData.Status.NeedsInput
                 Indicator.running -> HomeWidgetData.Status.Working
-                Indicator.unread -> HomeWidgetData.Status.Unread
+                Indicator.failed, Indicator.unread -> HomeWidgetData.Status.Unread
                 Indicator.none -> HomeWidgetData.Status.Idle
             },
             // Whole minutes, so a streaming session doesn't redraw the widgets on every message.

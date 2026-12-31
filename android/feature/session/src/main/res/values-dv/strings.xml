@@ -8,6 +8,7 @@
     <string name="session_background_work_collapsed_description">ކުޑަކޮށްފައި</string>
     <string name="session_background_work_expanded_description">ފުޅާކޮށްފައި</string>
     <string name="session_background_work_open_subagent_label">ސަބްއޭޖެންޓުގެ ސެޝަން ހުޅުވާ</string>
+    <string name="session_background_work_subagent_of">%1$s ގެ ސަބްއޭޖެންޓު</string>
     <string name="session_background_work_show_shell_label">ޝެލްގެ އައުޓްޕުޓް ދައްކާ</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">ލަނޑުދަނޑި ދައްކާ</string>
@@ -247,6 +248,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s އާ އަލުން ގުޅުވަމުން…</string>
+    <string name="session_call_reconnecting">އަލުން ގުޅުވަމުން…</string>
     <string name="session_server_connect_failed">%1$s އާ ނުގުޅުވުނު</string>
     <string name="session_server_sign_in_failed">%1$s އަށް ސައިން އިން ނުވެވުނު</string>
     <string name="session_server_pair_again">އަލުން ޕެއަރ ކުރާ</string>
@@ -346,4 +348,10 @@
     <string name="session_media_loading_earlier">ލޯޑްވަމުން…</string>
     <string name="session_media_earlier_failed">ކުރީގެ މެސެޖުތައް ލޯޑް ނުކުރެވުނު. ގުޅުން ޗެކްކޮށްފައި އަލުން ޖައްސަވާ.</string>
     <string name="session_media_earlier_nothing_new">ދެންމެ ލޯޑްކުރި މެސެޖުތަކުގައި އައު އެއްޗެއް ނެތް. ކުރީގެ މެސެޖުތަކުގައި އިތުރަށް ހުރެދާނެ.</string>
+    <string name="session_permission_always_allowed">%1$s އަށް އަބަދުވެސް ހުއްދަ ދީފި</string>
+    <string name="session_permission_only_once">އެއްފަހަރު އެކަނި</string>
+    <string name="session_permission_allowed_once_only">އެއްފަހަރު އެކަނި ހުއްދަ ދީފި</string>
+    <string name="session_permission_undo_failed">ރައްކާކޮށްފައިވާ ހުއްދަ ނައްތާނުލެވުނު</string>
+    <string name="session_permission_deny_placeholder">އެހެން ގޮތަކަށް ކުރަންވީ ކަންތައް OpenCode އަށް ބުނެދީ…</string>
+    <string name="session_permission_deny_and_send">ހުއްދަ ނުދީ ފޮނުވާ</string>
 </resources>

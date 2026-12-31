@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Дуудлага дууслаа</string>
     <string name="voice_notification_end">Дуусгах</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">%1$s-ээр холбож байна…</string>
     <string name="voice_status_weak_connection">Холболт сул</string>
     <string name="voice_status_paused">Түр зогсоосон</string>
     <string name="voice_status_needs_input">Таны хариу хэрэгтэй</string>

@@ -225,6 +225,7 @@ extension SessionFeature {
       let leavingPick = state.pendingModel
       state.familyPendingModels[current.id] = leavingPick
       state.agentSelection.modelPicks = [:]
+      state.agentSelection.sync = SessionAgentSync()
       let returningPick = state.familyPendingModels.removeValue(forKey: selected.id)
       state.pendingModel = returningPick
       state.currentModel = returningPick ?? selected.model

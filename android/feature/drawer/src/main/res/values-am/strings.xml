@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">ቀዳሚ ክፍለ ጊዜ</string>
     <string name="drawer_shortcut_next">ቀጣይ ክፍለ ጊዜ</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">በማህደር የተቀመጡ</string>
-    <string name="drawer_archived_search_placeholder">በማህደር የተቀመጡትን ፈልግ</string>
-    <string name="drawer_archived_empty">በማህደር የተቀመጡ ክፍለ ጊዜዎች የሉም</string>
-    <string name="drawer_no_results">ምንም ውጤቶች</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">ተመርጧል</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">የተሰኩ</string>
-    <string name="drawer_section_recents">የቅርብ ጊዜ</string>
-    <string name="drawer_section_open">ክፍት</string>
-    <string name="drawer_section_today">ዛሬ</string>
-    <string name="drawer_section_older">የቆየ</string>
-    <string name="drawer_show_all">ሁሉንም አሳይ</string>
-    <string name="drawer_all_projects">ሁሉም ፕሮጀክቶች</string>
+    <string name="drawer_section_recent">የቅርብ ጊዜ</string>
+    <string name="drawer_section_unread">ያልተነበቡ</string>
+    <string name="drawer_section_running">እየሠራ ነው</string>
+    <string name="drawer_section_projects">ፕሮጀክቶች</string>
+    <string name="drawer_section_collapsed_state">ተሰብስቧል</string>
+    <string name="drawer_section_expanded_state">ተዘርግቷል</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">ተጨማሪ %1$d አሳይ</item>
+        <item quantity="other">ተጨማሪ %1$d አሳይ</item>
+    </plurals>
     <string name="drawer_new_session_in_project">በ%1$s ውስጥ አዲስ ክፍለ ጊዜ</string>
+    <string name="drawer_list_options">የዝርዝር አማራጮች</string>
+    <string name="drawer_list_options_group_by">በቡድን አደራጅ</string>
+    <string name="drawer_list_options_show">አሳይ</string>
+    <string name="drawer_list_options_time">ጊዜ</string>
+    <string name="drawer_list_options_project_subtitle">በፕሮጀክት ሲደራጅ ይደበቃል</string>
+    <string name="drawer_list_options_count">የክፍለ ጊዜ ብዛት</string>
+    <string name="drawer_list_options_count_subtitle">በተሰበሰቡ ክፍሎች ላይ</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d ክፍለ ጊዜ</item>
         <item quantity="other">%1$d ክፍለ ጊዜዎች</item>
@@ -84,11 +92,6 @@
         <item quantity="other">%1$d ክፍለ ጊዜዎች ይሰረዙ?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">ይህ ከአገልጋዩ ለሁሉም መተግበሪያዎች ያስወግዳቸዋል።</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">የእርስዎን ግቤት ይፈልጋል</string>
-    <string name="drawer_inbox_working">በመስራት ላይ</string>
-    <string name="drawer_inbox_unread">ያልተነበቡ</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">ክፍለ ጊዜዎችን ክፈት</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">የእርስዎን ግቤት ይፈልጋል</string>
     <string name="drawer_row_working_state">በመስራት ላይ</string>
     <string name="drawer_row_unread_state">ያልተነበቡ</string>
+    <string name="drawer_row_failed_state">አልተሳካም</string>
     <string name="drawer_row_unsent_failed_state">መላክ አልተቻለም</string>
     <string name="drawer_row_unsent_sending_state">በመላክ ላይ</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">ጽሑፍ ሲመጣ የማሸብለያ ቦታውን መጠበቅ።</string>
     <string name="drawer_appearance_preview_change_tools">**የመሳሪያ ሂደትን** ለማየት ቀላል ማድረግ።</string>
     <string name="drawer_notifications_change_error">ማሳወቂያዎችን መቀየር አልተቻለም። እንደገና ሞክር።</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">የቅርብ ጊዜ</string>
+    <string name="drawer_sidebar_sort_manual">በእጅ</string>
+    <string name="drawer_sidebar_hidden_until_reply">ምላሽ እስኪገኝ ተደብቋል</string>
+    <string name="drawer_sidebar_sort">ደርድር</string>
+    <string name="drawer_sidebar_sections">ክፍሎች</string>
+    <string name="drawer_sidebar_new_section">አዲስ ክፍል</string>
+    <string name="drawer_sidebar_new_section_ellipsis">አዲስ ክፍል…</string>
+    <string name="drawer_sidebar_rename_section">ክፍልን እንደገና ሰይም</string>
+    <string name="drawer_sidebar_remove_section">ክፍልን አስወግድ</string>
+    <string name="drawer_sidebar_remove_from_section">ከክፍል አስወግድ</string>
+    <string name="drawer_sidebar_move_to_section">ወደ ክፍል ውሰድ</string>
+    <string name="drawer_sidebar_section_name_placeholder">የክፍል ስም</string>
+    <string name="drawer_sidebar_create">ፍጠር</string>
+    <string name="drawer_sidebar_rename_named">%1$sን እንደገና ሰይም</string>
+    <string name="drawer_sidebar_remove_named">%1$sን አስወግድ</string>
+    <string name="drawer_sidebar_hide_all">ሁሉንም ደብቅ</string>
+    <string name="drawer_sidebar_hide_session">ክፍለ ጊዜን ደብቅ</string>
+    <string name="drawer_sidebar_hide_1h">ለ1 ሰዓት</string>
+    <string name="drawer_sidebar_hide_4h">ለ4 ሰዓታት</string>
+    <string name="drawer_sidebar_hide_1d">ለ1 ቀን</string>
+    <string name="drawer_sidebar_hide_1w">ለ1 ሳምንት</string>
+    <string name="drawer_sidebar_hide_until_reply">ምላሽ እስኪገኝ ድረስ</string>
+    <string name="drawer_sidebar_hide_forever">ለዘላለም</string>
+    <string name="drawer_sidebar_move_up">ወደ ላይ ውሰድ</string>
+    <string name="drawer_sidebar_move_down">ወደ ታች ውሰድ</string>
 </resources>

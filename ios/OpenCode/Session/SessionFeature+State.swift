@@ -12,6 +12,7 @@ extension SessionFeature.State {
       var location: SharedLocation?
       var chips: [ComposerAutocompleteChip] = []
       var undoSnapshot: UndoSnapshot?
+      var quotes: [ComposerQuote] = []
 
       mutating func append(_ other: Self) {
         text = SharedComposerDraft.joined(text, other.text)
@@ -21,6 +22,7 @@ extension SessionFeature.State {
         for chip in other.chips where !chips.contains(where: { $0.id == chip.id }) {
           chips.append(chip)
         }
+        quotes.append(contentsOf: other.quotes)
         if let restored = undoSnapshot?.restoredDraft, text != restored {
           undoSnapshot = nil
         }
@@ -139,6 +141,10 @@ extension SessionFeature.State {
       get { composerAttachments.pendingLocation }
       set { composerAttachments.pendingLocation = newValue }
     }
+    var pendingQuotes: [ComposerQuote] {
+      get { composerAttachments.pendingQuotes }
+      set { composerAttachments.pendingQuotes = newValue }
+    }
     /// The + menu's Location is finding the phone.
     var isLocating: Bool {
       get { composerAttachments.isLocating }
@@ -218,7 +224,8 @@ extension SessionFeature.State {
       let broker = VoiceBroker(
         choice: voiceServer, provider: serverVoiceProvider, connected: server, saved: VoiceFeature.savedServers,
         readiness: VoiceReadiness(
-          answers: voiceModelsByServer, support: serverVoiceSupportByServer, hasPhoneKey: hasOpenAIKey, engine: voiceEngine
+          answers: voiceModelsByServer, support: serverVoiceSupportByServer, hasPhoneKey: hasOpenAIKey, engine: voiceEngine,
+          modelChoice: serverVoiceModelChoice
         )
       )
       return broker.route(
@@ -340,7 +347,7 @@ extension SessionFeature.State {
       return familySessions.filter { member in
         member.id != selectedID
           && busy.contains(member.id)
-          && SessionActivity.ancestors(of: [member.id], parents: parents).contains(selectedID)
+          && SessionActivity.hasAncestor(selectedID, above: member.id, parents: parents)
       }.sorted { $0.id < $1.id }
     }
 
@@ -358,7 +365,7 @@ extension SessionFeature.State {
     func runningJobIDs(inTreeOf sessionID: String) -> [String] {
       let parents = familyParents
       return jobs.values
-        .filter { SessionActivity.ancestors(of: [$0.ownerSessionID], parents: parents).contains(sessionID) }
+        .filter { $0.ownerSessionID == sessionID || SessionActivity.hasAncestor(sessionID, above: $0.ownerSessionID, parents: parents) }
         .map(\.id).sorted()
     }
 
@@ -578,7 +585,8 @@ extension SessionFeature.State {
           files: pendingFiles,
           location: pendingLocation,
           chips: autocomplete.chips,
-          undoSnapshot: composerAttachments.undoSnapshot
+          undoSnapshot: composerAttachments.undoSnapshot,
+          quotes: pendingQuotes
         )
       }
       set {
@@ -588,6 +596,7 @@ extension SessionFeature.State {
         pendingLocation = newValue.location
         autocomplete.chips = newValue.chips
         composerAttachments.undoSnapshot = newValue.undoSnapshot
+        pendingQuotes = newValue.quotes
       }
     }
 
@@ -606,6 +615,7 @@ extension SessionFeature.State {
         pendingLocation = composer.location
         autocomplete.chips = composer.chips
         composerAttachments.undoSnapshot = composer.undoSnapshot
+        pendingQuotes = composer.quotes
       }
     }
 

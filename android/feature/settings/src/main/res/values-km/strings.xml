@@ -99,19 +99,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">សម័យថ្មីចាប់ផ្ដើមក្នុង %1$s ដែលជាកន្លែងម៉ាស៊ីនមេត្រូវបានចាប់ផ្ដើម។</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">សម័យថ្មីចាប់ផ្ដើមក្នុងថតដែលម៉ាស៊ីនមេត្រូវបានចាប់ផ្ដើម។</string>
     <string name="settings_sessions_start_in_recent_project_footer">សម័យថ្មីចាប់ផ្ដើមក្នុងគម្រោងដែលអ្នកបានប្រើចុងក្រោយបំផុត។</string>
-    <string name="settings_sessions_list_header">បញ្ជីសម័យ</string>
-    <string name="settings_sessions_group_by">ដាក់ជាក្រុមតាម</string>
-    <string name="settings_sessions_open_sessions">សម័យដែលបើក</string>
     <string name="settings_sessions_open_at_launch">បើកពេលចាប់ផ្តើម</string>
     <string name="settings_sessions_open_at_launch_new_session">សម័យថ្មី</string>
     <string name="settings_sessions_open_at_launch_last_session">សម័យចុងក្រោយ</string>
     <string name="settings_sessions_open_at_launch_footer">អ្វីដែលកម្មវិធីបង្ហាញពេលអ្នកបើកវា ឬត្រឡប់មកវិញបន្ទាប់ពីចាកចេញមួយរយៈ។ ជ្រើសរើសសម័យដោយប្រើ «បើកពេលចាប់ផ្តើម» ក្នុងម៉ឺនុយរបស់វា។</string>
-    <string name="settings_sessions_open_sessions_footer">«សម័យដែលបើក» រក្សាសម័យដែលអ្នកបើកនៅផ្នែកខាងលើនៃបញ្ជី រហូតដល់អ្នកបិទវា។</string>
-    <string name="settings_sessions_servers_header">បង្ហាញសម័យពី</string>
-    <string name="settings_sessions_servers_footer">បញ្ជីសម័យក៏បង្ហាញសម័យពីម៉ាស៊ីនមេផ្សេងទៀតរបស់អ្នកដែរ។ ការបើកសម័យណាមួយនឹងប្តូរទៅម៉ាស៊ីនមេរបស់វា។</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="other">បង្ហាញម៉ាស៊ីនមេទាំង %1$d</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">ការតភ្ជាប់</string>
@@ -335,4 +326,15 @@
     <string name="settings_pairing_point_camera">តម្រង់កាមេរ៉ាទៅកូដ QR</string>
     <string name="settings_pairing_paste_link">បិទភ្ជាប់តំណផ្គូផ្គង</string>
     <string name="settings_pairing_computer_hint">នៅលើកុំព្យូទ័រ បើកការកំណត់ → កំពុងផ្គូផ្គង របស់ OpenCode ឬដំណើរការ %1$s ក្នុងស្ថានីយ។</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">ការវិនិច្ឆ័យការតភ្ជាប់</string>
+    <string name="settings_diagnosis_footer">ពិនិត្យបណ្តាញ, DNS និងច្រករបស់%1$sនេះ ដើម្បីរកមើលអ្វីដែលកំពុងរារាំងការតភ្ជាប់។</string>
+    <string name="settings_diagnosis_test_connection">សាកល្បងការតភ្ជាប់</string>
+    <string name="settings_diagnosis_testing">កំពុងសាកល្បងការតភ្ជាប់…</string>
+    <string name="settings_diagnosis_test_again">សាកល្បងម្តងទៀត</string>
+    <string name="settings_diagnosis_scan_new_code">ស្កេនកូដ QR ថ្មី</string>
+    <string name="settings_diagnosis_retry">ព្យាយាមតភ្ជាប់ម្តងទៀត</string>
+    <string name="settings_diagnosis_check_passed">បានឆ្លងកាត់</string>
+    <string name="settings_diagnosis_check_warning">ការព្រមាន</string>
+    <string name="settings_diagnosis_check_failed">បរាជ័យ</string>
 </resources>

@@ -10,7 +10,8 @@ extension HomeFeature.State {
     return sessions.sorted { a, b in
       let aHot = isHot(a), bHot = isHot(b)
       if aHot != bHot { return aHot }
-      return a.updatedAt > b.updatedAt
+      if a.updatedAt != b.updatedAt { return a.updatedAt > b.updatedAt }
+      return a.id < b.id
     }
   }
 
@@ -53,11 +54,27 @@ extension HomeFeature.State {
 
   /// This server's hidden sessions by ID, worked out once for a loop over
   /// the sessions rather than a key built per session.
+  /// Root unarchived sessions including locally hidden ones when not
+  /// searching, so `SidebarProjection` can populate the bottom Hidden section
+  /// and surface hidden sessions that receive a pending request.
+  var sidebarCandidateSessions: [OpenCodeSession] {
+    guard search.isEmpty else { return visibleSessions }
+    let archiving = inboxSidebarStatus.archivedIDs
+    return sessions.filter {
+      $0.parentID == nil && !$0.isArchived && (archiving.isEmpty || !archiving.contains($0.id))
+    }
+  }
+
   var hiddenSessionIDs: Set<String> {
     let hidden = hiddenSessionKeys
-    guard !hidden.isEmpty else { return [] }
+    let entries = sidebarHiddenEntries
+    guard !hidden.isEmpty || !entries.isEmpty else { return [] }
     let prefix = server.persistenceID + "|"
-    return Set(hidden.compactMap { $0.hasPrefix(prefix) ? String($0.dropFirst(prefix.count)) : nil })
+    var ids = Set(hidden.compactMap { $0.hasPrefix(prefix) ? String($0.dropFirst(prefix.count)) : nil })
+    for key in entries.keys where key.hasPrefix(prefix) {
+      ids.insert(String(key.dropFirst(prefix.count)))
+    }
+    return ids
   }
 
   var pinnedSessions: [OpenCodeSession] { drawerSessions.pinned }
@@ -71,7 +88,10 @@ extension HomeFeature.State {
     let prefix = server.persistenceID + "|"
     // This server's pins, by session ID, in order.
     let pinnedIDs = pinnedSessionKeys.compactMap { $0.hasPrefix(prefix) ? String($0.dropFirst(prefix.count)) : nil }
-    guard !pinnedIDs.isEmpty else { return ([], visible.sorted { $0.updatedAt > $1.updatedAt }) }
+    let byRecent: (OpenCodeSession, OpenCodeSession) -> Bool = { a, b in
+      a.updatedAt != b.updatedAt ? a.updatedAt > b.updatedAt : a.id < b.id
+    }
+    guard !pinnedIDs.isEmpty else { return ([], visible.sorted(by: byRecent)) }
     let pinnedSet = Set(pinnedIDs)
     var byID: [String: OpenCodeSession] = [:]
     var recents: [OpenCodeSession] = []
@@ -82,7 +102,7 @@ extension HomeFeature.State {
         recents.append(session)
       }
     }
-    return (pinnedIDs.compactMap { byID[$0] }, recents.sorted { $0.updatedAt > $1.updatedAt })
+    return (pinnedIDs.compactMap { byID[$0] }, recents.sorted(by: byRecent))
   }
 
   /// Waiting sessions first, then newest.
@@ -96,7 +116,8 @@ extension HomeFeature.State {
     }.sorted { a, b in
       let aWaiting = attention.contains(a.id), bWaiting = attention.contains(b.id)
       if aWaiting != bWaiting { return aWaiting }
-      return a.updatedAt > b.updatedAt
+      if a.updatedAt != b.updatedAt { return a.updatedAt > b.updatedAt }
+      return a.id < b.id
     }
   }
 
@@ -219,7 +240,10 @@ extension HomeFeature.State {
   func sessionKey(_ id: String) -> String { "\(server.persistenceID)|\(id)" }
   func isPinned(_ id: String) -> Bool { pinnedSessionKeys.contains(sessionKey(id)) }
   func isMuted(_ id: String) -> Bool { statusSnapshot().isMuted(id) }
-  func isHidden(_ id: String) -> Bool { hiddenSessionKeys.contains(sessionKey(id)) }
+  func isHidden(_ id: String) -> Bool {
+    let key = sessionKey(id)
+    return hiddenSessionKeys.contains(key) || sidebarHiddenEntries[key] != nil
+  }
   /// One implementation, in `StatusSnapshot`, so the drawer's bulk loops and
   /// a single question here can't drift (`statusSnapshot()` reads `@Shared`
   /// and `busySessionIDs` once).
@@ -501,7 +525,7 @@ extension HomeFeature.State {
     let parents = knownParents
     var target: Set<String> = [sessionID]
     if inFlight {
-      for childID in parents.keys where SessionActivity.ancestors(of: [childID], parents: parents).contains(sessionID) {
+      for childID in parents.keys where SessionActivity.hasAncestor(sessionID, above: childID, parents: parents) {
         target.insert(childID)
       }
       deletedSessionsDuringJobsRefresh.formUnion(target)
@@ -567,6 +591,7 @@ extension HomeFeature.State {
     $manuallyUnreadSessionKeys.withLock { _ = $0.remove(key) }
     if mutedSessionKeys.contains(key) { $mutedSessionKeys.withLock { _ = $0.remove(key) } }
     if hiddenSessionKeys.contains(key) { $hiddenSessionKeys.withLock { _ = $0.remove(key) } }
+    purgeSidebarRecords(for: sessionID)
     if lastViewedSessionIDs[serverID] == sessionID {
       $lastViewedSessionIDs.withLock { $0[serverID] = nil }
     }
@@ -574,15 +599,18 @@ extension HomeFeature.State {
   }
 
   nonisolated enum Indicator: Equatable, Sendable {
-    case attention, running, unread, none
+    case attention, running, failed, unread, none
 
-    /// The gauntlet pairs fixture actions with these names; unread and none
-    /// are both "idle" because a finished run reads either way.
+    /// True for finished, unseen runs (both normal unread and failed).
+    var isUnreadLike: Bool { self == .unread || self == .failed }
+
+    /// The gauntlet pairs fixture actions with these names; failed, unread,
+    /// and none are all "idle" because a finished run reads either way.
     var labMarkName: String {
       switch self {
       case .attention: "attention"
       case .running: "running"
-      case .unread, .none: "idle"
+      case .failed, .unread, .none: "idle"
       }
     }
   }
@@ -592,6 +620,10 @@ extension HomeFeature.State {
   nonisolated struct StatusSnapshot: Equatable, Sendable {
     var serverID: String
     var showsActivity: Bool
+    /// Keeps cached unread and pending-attention dots visible while
+    /// reconnecting from a loaded snapshot; live running spinners still
+    /// require `showsActivity`.
+    var showsCachedStatus = false
     var busy: Set<String>
     var attention: Set<String>
     var mutedKeys: Set<String>
@@ -613,11 +645,15 @@ extension HomeFeature.State {
     }
 
     func indicator(for session: OpenCodeSession) -> Indicator {
-      guard showsActivity else { return .none }
+      guard showsActivity || showsCachedStatus else { return .none }
       if attention.contains(session.id) { return .attention }
-      if busy.contains(session.id) { return .running }
+      // Stale running sessions stay quiet instead of flashing unread before
+      // the live snapshot confirms whether they are still running.
+      if busy.contains(session.id) { return showsActivity ? .running : .none }
       // A muted session's read state is kept, just never shown.
-      if isUnread(session), !isMuted(session.id) { return .unread }
+      if isUnread(session), !isMuted(session.id) {
+        return session.outcome == "failed" ? .failed : .unread
+      }
       return .none
     }
 
@@ -629,7 +665,7 @@ extension HomeFeature.State {
     func needsCatchUp(_ session: OpenCodeSession) -> Bool {
       guard session.parentID == nil, !session.isArchived, !isMuted(session.id) else { return false }
       return switch indicator(for: session) {
-      case .attention, .unread: true
+      case .attention, .failed, .unread: true
       case .running, .none: false
       }
     }
@@ -643,6 +679,7 @@ extension HomeFeature.State {
     StatusSnapshot(
       serverID: server.persistenceID,
       showsActivity: isConnected || (connectionStatus == .reconnecting && lastKnownActivityDeadline != nil),
+      showsCachedStatus: snapshotLoaded && connectionStatus == .reconnecting,
       busy: busy ?? busySessionIDs,
       attention: attentionSessionIDs,
       mutedKeys: mutedSessionKeys,
@@ -702,10 +739,8 @@ extension HomeFeature.State {
   /// The drawer button's dot: whether any session besides the open one
   /// needs input or is unread. Muted sessions never light it.
   func drawerBadge(excluding openID: String?) -> DrawerBadge? {
-    guard isConnected || (connectionStatus == .reconnecting && lastKnownActivityDeadline != nil) else {
-      return nil
-    }
     let status = statusSnapshot()
+    guard status.showsActivity || status.showsCachedStatus else { return nil }
     var unreadCandidateIDs: [String] = []
     for session in sessions where session.id != openID && !session.isArchived && !status.isMuted(session.id) {
       if status.attention.contains(session.id) { return .attention }
@@ -735,7 +770,7 @@ extension HomeFeature.State {
     at date: @autoclosure () -> Date
   ) -> String? {
     guard let detail, detail.isAwaitingReply,
-          action == .browser(.askSent)
+          action.isBrowserAskSent
             ? detail.browser.askDraft.isEmpty
             : action.sendsComposer && !detail.hasPromptContent && !detail.isAnsweringRequest && !detail.sentSideQuestion,
           let rootID = sessionDetail?.familyRootID ?? sessionDetail?.session?.id ?? detail.familyRootID ?? detail.session?.id
@@ -758,11 +793,13 @@ extension HomeFeature.State {
     guard !sessionIDs.isEmpty else { return false }
     let parents = parents ?? knownParents
     var changed = false
+    var merged = activeSessionParents
     for (childID, parentID) in SessionActivity.ancestry(of: sessionIDs, parents: parents)
-    where activeSessionParents[childID] != parentID {
-      activeSessionParents[childID] = parentID
+    where merged[childID] != parentID {
+      merged[childID] = parentID
       changed = true
     }
+    if changed { activeSessionParents = merged }
     return changed
   }
 }
@@ -775,5 +812,11 @@ extension SessionFeature.Action {
     case .sendTapped, .queueTapped, .deferredSendReady, .sharedSendRequested: true
     default: false
     }
+  }
+
+  /// Matched by pattern: comparing whole actions with `==` can overflow the
+  /// 1 MB device stack this deep in the reducer chain.
+  var isBrowserAskSent: Bool {
+    if case .browser(.askSent) = self { true } else { false }
   }
 }

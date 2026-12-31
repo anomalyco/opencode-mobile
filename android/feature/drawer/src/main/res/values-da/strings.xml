@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Forrige session</string>
     <string name="drawer_shortcut_next">Næste session</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Arkiveret</string>
-    <string name="drawer_archived_search_placeholder">Søg i arkiverede</string>
-    <string name="drawer_archived_empty">Ingen arkiverede sessioner</string>
-    <string name="drawer_no_results">Ingen resultater</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Valgt</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Fastgjorte</string>
-    <string name="drawer_section_recents">Seneste</string>
-    <string name="drawer_section_open">Åbne</string>
-    <string name="drawer_section_today">I dag</string>
-    <string name="drawer_section_older">Ældre</string>
-    <string name="drawer_show_all">Vis alle</string>
-    <string name="drawer_all_projects">Alle projekter</string>
+    <string name="drawer_section_recent">Seneste</string>
+    <string name="drawer_section_unread">Ulæst</string>
+    <string name="drawer_section_running">Kører</string>
+    <string name="drawer_section_projects">Projekter</string>
+    <string name="drawer_section_collapsed_state">Foldet sammen</string>
+    <string name="drawer_section_expanded_state">Udvidet</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Vis %1$d mere</item>
+        <item quantity="other">Vis %1$d flere</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Ny session i %1$s</string>
+    <string name="drawer_list_options">Listeindstillinger</string>
+    <string name="drawer_list_options_group_by">Gruppér efter</string>
+    <string name="drawer_list_options_show">Vis</string>
+    <string name="drawer_list_options_time">Tid</string>
+    <string name="drawer_list_options_project_subtitle">Skjult ved gruppering efter projekt</string>
+    <string name="drawer_list_options_count">Antal sessioner</string>
+    <string name="drawer_list_options_count_subtitle">På sammenfoldede sektioner</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d session</item>
         <item quantity="other">%1$d sessioner</item>
@@ -84,11 +92,6 @@
         <item quantity="other">Slet %1$d sessioner?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Dette fjerner dem fra serveren for alle klienter.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Dit input er nødvendigt</string>
-    <string name="drawer_inbox_working">Arbejder</string>
-    <string name="drawer_inbox_unread">Ulæst</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Åbn sessioner</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">Dit input er nødvendigt</string>
     <string name="drawer_row_working_state">Arbejder</string>
     <string name="drawer_row_unread_state">Ulæst</string>
+    <string name="drawer_row_failed_state">Mislykkedes</string>
     <string name="drawer_row_unsent_failed_state">Kunne ikke sende</string>
     <string name="drawer_row_unsent_sending_state">Sender</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Bevar rullepositionen, mens der kommer tekst.</string>
     <string name="drawer_appearance_preview_change_tools">Gør **værktøjets fremdrift** let at overskue.</string>
     <string name="drawer_notifications_change_error">Kunne ikke ændre meddelelser. Prøv igen.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Seneste</string>
+    <string name="drawer_sidebar_sort_manual">Manuel</string>
+    <string name="drawer_sidebar_hidden_until_reply">Skjult indtil svar</string>
+    <string name="drawer_sidebar_sort">Sortér</string>
+    <string name="drawer_sidebar_sections">Sektioner</string>
+    <string name="drawer_sidebar_new_section">Ny sektion</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Ny sektion…</string>
+    <string name="drawer_sidebar_rename_section">Omdøb sektion</string>
+    <string name="drawer_sidebar_remove_section">Fjern sektion</string>
+    <string name="drawer_sidebar_remove_from_section">Fjern fra sektion</string>
+    <string name="drawer_sidebar_move_to_section">Flyt til sektion</string>
+    <string name="drawer_sidebar_section_name_placeholder">Sektionsnavn</string>
+    <string name="drawer_sidebar_create">Opret</string>
+    <string name="drawer_sidebar_rename_named">Omdøb %1$s</string>
+    <string name="drawer_sidebar_remove_named">Fjern %1$s</string>
+    <string name="drawer_sidebar_hide_all">Skjul alle</string>
+    <string name="drawer_sidebar_hide_session">Skjul session</string>
+    <string name="drawer_sidebar_hide_1h">I 1 time</string>
+    <string name="drawer_sidebar_hide_4h">I 4 timer</string>
+    <string name="drawer_sidebar_hide_1d">I 1 dag</string>
+    <string name="drawer_sidebar_hide_1w">I 1 uge</string>
+    <string name="drawer_sidebar_hide_until_reply">Indtil svar</string>
+    <string name="drawer_sidebar_hide_forever">For altid</string>
+    <string name="drawer_sidebar_move_up">Flyt op</string>
+    <string name="drawer_sidebar_move_down">Flyt ned</string>
 </resources>

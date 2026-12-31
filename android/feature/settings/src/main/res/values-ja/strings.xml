@@ -99,19 +99,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">新しいセッションは、サーバーを起動した場所（%1$s）で開始します。</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">新しいセッションは、サーバーを起動したフォルダで開始します。</string>
     <string name="settings_sessions_start_in_recent_project_footer">新しいセッションは、最後に使ったプロジェクトで開始します。</string>
-    <string name="settings_sessions_list_header">セッション一覧</string>
-    <string name="settings_sessions_group_by">グループ化</string>
-    <string name="settings_sessions_open_sessions">開いているセッション</string>
     <string name="settings_sessions_open_at_launch">起動時に開く</string>
     <string name="settings_sessions_open_at_launch_new_session">新しいセッション</string>
     <string name="settings_sessions_open_at_launch_last_session">前回のセッション</string>
     <string name="settings_sessions_open_at_launch_footer">アプリを開いたときや、しばらく離れて戻ったときに表示する画面です。セッションのメニューにある「起動時に開く」から、開くセッションを選べます。</string>
-    <string name="settings_sessions_open_sessions_footer">「開いているセッション」は、開いたセッションを閉じるまで一覧の上部に表示し続けます。</string>
-    <string name="settings_sessions_servers_header">セッションの表示元</string>
-    <string name="settings_sessions_servers_footer">他のサーバーのセッションもセッション一覧に表示されます。開くとそのサーバーに切り替わります。</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="other">%1$d台のサーバーをすべて表示</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">接続</string>
@@ -335,4 +326,15 @@
     <string name="settings_pairing_point_camera">カメラをQRコードに向けてください</string>
     <string name="settings_pairing_paste_link">ペアリングリンクを貼り付け</string>
     <string name="settings_pairing_computer_hint">コンピューターでOpenCodeの設定 → ペアリングを開くか、ターミナルで%1$sを実行してください。</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">接続診断</string>
+    <string name="settings_diagnosis_footer">この%1$sのネットワーク、DNS、ポートを確認して、接続できない原因を調べます。</string>
+    <string name="settings_diagnosis_test_connection">接続をテスト</string>
+    <string name="settings_diagnosis_testing">接続をテスト中…</string>
+    <string name="settings_diagnosis_test_again">もう一度テスト</string>
+    <string name="settings_diagnosis_scan_new_code">新しいQRコードをスキャン</string>
+    <string name="settings_diagnosis_retry">接続を再試行</string>
+    <string name="settings_diagnosis_check_passed">正常</string>
+    <string name="settings_diagnosis_check_warning">警告</string>
+    <string name="settings_diagnosis_check_failed">失敗</string>
 </resources>

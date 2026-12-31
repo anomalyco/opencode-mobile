@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Eelmine seanss</string>
     <string name="drawer_shortcut_next">Järgmine seanss</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Arhiveeritud</string>
-    <string name="drawer_archived_search_placeholder">Otsi arhiivist</string>
-    <string name="drawer_archived_empty">Arhiveeritud seansse pole</string>
-    <string name="drawer_no_results">Tulemusi pole</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Valitud</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Kinnitatud</string>
-    <string name="drawer_section_recents">Hiljutised</string>
-    <string name="drawer_section_open">Avatud</string>
-    <string name="drawer_section_today">Täna</string>
-    <string name="drawer_section_older">Vanemad</string>
-    <string name="drawer_show_all">Näita kõiki</string>
-    <string name="drawer_all_projects">Kõik projektid</string>
+    <string name="drawer_section_recent">Hiljutised</string>
+    <string name="drawer_section_unread">Lugemata</string>
+    <string name="drawer_section_running">Töös</string>
+    <string name="drawer_section_projects">Projektid</string>
+    <string name="drawer_section_collapsed_state">Ahendatud</string>
+    <string name="drawer_section_expanded_state">Laiendatud</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Näita veel %1$d</item>
+        <item quantity="other">Näita veel %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Uus seanss projektis %1$s</string>
+    <string name="drawer_list_options">Nimekirja valikud</string>
+    <string name="drawer_list_options_group_by">Rühmita</string>
+    <string name="drawer_list_options_show">Näita</string>
+    <string name="drawer_list_options_time">Aeg</string>
+    <string name="drawer_list_options_project_subtitle">Peidetud projekti järgi rühmitamisel</string>
+    <string name="drawer_list_options_count">Seansside arv</string>
+    <string name="drawer_list_options_count_subtitle">Ahendatud jaotistel</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d seanss</item>
         <item quantity="other">%1$d seanssi</item>
@@ -84,11 +92,6 @@
         <item quantity="other">Kas kustutada %1$d seanssi?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">See eemaldab need serverist kõigi klientide jaoks.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Vajab sinu sisendit</string>
-    <string name="drawer_inbox_working">Töötab</string>
-    <string name="drawer_inbox_unread">Lugemata</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Ava seansid</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">Vajab sinu sisendit</string>
     <string name="drawer_row_working_state">Töötab</string>
     <string name="drawer_row_unread_state">Lugemata</string>
+    <string name="drawer_row_failed_state">Ebaõnnestus</string>
     <string name="drawer_row_unsent_failed_state">Saatmine ebaõnnestus</string>
     <string name="drawer_row_unsent_sending_state">Saatmine</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Hoia kerimisasendit, kui tekst lisandub.</string>
     <string name="drawer_appearance_preview_change_tools">Muuda **tööriista edenemine** ülevaatlikuks.</string>
     <string name="drawer_notifications_change_error">Teavituste muutmine ebaõnnestus. Proovi uuesti.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Hiljutised</string>
+    <string name="drawer_sidebar_sort_manual">Käsitsi</string>
+    <string name="drawer_sidebar_hidden_until_reply">Peidetud kuni vastuseni</string>
+    <string name="drawer_sidebar_sort">Sortimine</string>
+    <string name="drawer_sidebar_sections">Jaotised</string>
+    <string name="drawer_sidebar_new_section">Uus jaotis</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Uus jaotis…</string>
+    <string name="drawer_sidebar_rename_section">Nimeta jaotis ümber</string>
+    <string name="drawer_sidebar_remove_section">Eemalda jaotis</string>
+    <string name="drawer_sidebar_remove_from_section">Eemalda jaotisest</string>
+    <string name="drawer_sidebar_move_to_section">Teisalda jaotisse</string>
+    <string name="drawer_sidebar_section_name_placeholder">Jaotise nimi</string>
+    <string name="drawer_sidebar_create">Loo</string>
+    <string name="drawer_sidebar_rename_named">Nimeta %1$s ümber</string>
+    <string name="drawer_sidebar_remove_named">Eemalda %1$s</string>
+    <string name="drawer_sidebar_hide_all">Peida kõik</string>
+    <string name="drawer_sidebar_hide_session">Peida seanss</string>
+    <string name="drawer_sidebar_hide_1h">1 tunniks</string>
+    <string name="drawer_sidebar_hide_4h">4 tunniks</string>
+    <string name="drawer_sidebar_hide_1d">1 päevaks</string>
+    <string name="drawer_sidebar_hide_1w">1 nädalaks</string>
+    <string name="drawer_sidebar_hide_until_reply">Kuni vastuseni</string>
+    <string name="drawer_sidebar_hide_forever">Jäädavalt</string>
+    <string name="drawer_sidebar_move_up">Nihuta üles</string>
+    <string name="drawer_sidebar_move_down">Nihuta alla</string>
 </resources>

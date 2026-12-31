@@ -82,7 +82,25 @@
     <string name="composer_request_summary_show_command_action">Rādīt pilnu komandu</string>
     <string name="composer_request_summary_show_details_action">Rādīt visas detaļas</string>
     <string name="composer_request_allow_once">Atļaut vienreiz</string>
+    <string name="composer_request_allow">Atļaut</string>
     <string name="composer_request_sending_description">Notiek sūtīšana</string>
+    <string name="composer_permission_command">Palaist šo komandu?</string>
+    <string name="composer_permission_commands">Palaist šīs komandas?</string>
+    <string name="composer_permission_read">Lasīt šo failu?</string>
+    <string name="composer_permission_reads">Lasīt šos failus?</string>
+    <string name="composer_permission_edit">Rediģēt šo failu?</string>
+    <string name="composer_permission_edits">Rediģēt šos failus?</string>
+    <string name="composer_permission_directory">Piekļūt šai ārējai mapei?</string>
+    <string name="composer_permission_fetch">Iegūt šo URL?</string>
+    <string name="composer_permission_api">Izsaukt OpenCode API?</string>
+    <string name="composer_permission_search">Meklēt tīmeklī?</string>
+    <string name="composer_permission_glob">Atrast atbilstošus failus?</string>
+    <string name="composer_permission_grep">Meklēt failu saturā?</string>
+    <string name="composer_permission_skill">Ielādēt šo prasmi?</string>
+    <string name="composer_permission_question">Uzdot jautājumu?</string>
+    <string name="composer_permission_todos">Atjaunināt uzdevumu sarakstu?</string>
+    <string name="composer_permission_task">Palaist šo apakšaģentu?</string>
+    <string name="composer_permission_tool">Atļaut %1$s?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Pieprasīja %1$s</string>

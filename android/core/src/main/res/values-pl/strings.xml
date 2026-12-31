@@ -11,19 +11,18 @@
     <string name="core_text_field_invalid_input_description">Nieprawidłowe dane</string>
     <!-- Session list grouping -->
     <string name="core_session_list_grouping_none_title">Brak</string>
-    <string name="core_session_list_grouping_date_title">Data</string>
+    <string name="core_session_list_grouping_status_title">Status</string>
     <string name="core_session_list_grouping_project_title">Projekt</string>
     <string name="core_new_session_start_default_directory_title">Domyślny katalog</string>
     <string name="core_new_session_start_recent_project_title">Ostatni projekt</string>
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">Wybór agenta</string>
     <string name="core_experiment_hide_models_title">Ukryj nieużywane modele</string>
+    <string name="core_experiment_share_sheet_dictation_title">Dyktowanie w panelu udostępniania</string>
     <string name="core_experiment_auto_accept_permissions_title">Automatycznie akceptuj uprawnienia</string>
     <string name="core_experiment_background_call_intent_title">Skrót do rozmowy w tle</string>
     <string name="core_experiment_voice_session_delegator_title">Delegowanie sesji OpenCode</string>
     <string name="core_experiment_share_screen_with_agents_title">Udostępnij ekran agentom</string>
-    <string name="core_experiment_inbox_sidebar_title">Skrzynka w panelu bocznym</string>
-    <string name="core_experiment_session_list_title">Opcje listy sesji</string>
     <string name="core_experiment_session_live_activity_title">Aktualizacje sesji na żywo</string>
     <string name="core_experiment_sound_effects_title">Efekty dźwiękowe</string>
     <string name="core_experiment_server_address_links_title">Otwieraj linki według adresu serwera</string>

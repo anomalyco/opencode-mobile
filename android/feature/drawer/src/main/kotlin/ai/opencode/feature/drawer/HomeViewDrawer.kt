@@ -11,22 +11,19 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import ai.opencode.core.motion.MotionRole
 import ai.opencode.core.motion.MotionPhase
-import ai.opencode.core.sharing.ExperimentalFeature
 import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.sharing.shared
 import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.ui.OpenCodeRadius
-import ai.opencode.feature.drawer.list.DrawerOtherServer
+import ai.opencode.feature.drawer.list.DrawerListOptionsSheet
 import ai.opencode.feature.drawer.list.DrawerSessionListOptions
-import ai.opencode.server.ServerSharedKeys
+import ai.opencode.feature.drawer.list.HomeSidebarOverlays
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.shape.RoundedCornerShape
 import ai.opencode.feature.drawer.style.drawerCanvas
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.haptics.Haptic
 import ai.opencode.core.haptics.HapticsClient
-import ai.opencode.core.experiments.key
 import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.store.StoreOf
 import ai.opencode.core.store.observe
@@ -43,17 +40,10 @@ import ai.opencode.core.ui.rememberHighContrast
 import ai.opencode.feature.drawer.list.DrawerListActions
 import ai.opencode.feature.drawer.list.DrawerListInputs
 import ai.opencode.feature.drawer.list.DrawerListView
-import ai.opencode.feature.drawer.list.ArchivedPage
-import ai.opencode.feature.drawer.list.archivedBeneath
-import ai.opencode.feature.drawer.list.archivedPage
-import ai.opencode.feature.drawer.list.rememberArchivedTransition
 import ai.opencode.feature.drawer.list.DeleteSelectionConfirmation
-import ai.opencode.feature.drawer.list.archivedSelectionActions
 import ai.opencode.feature.drawer.list.DrawerPinDrag
 import ai.opencode.feature.drawer.list.DrawerSelectionBar
-import ai.opencode.feature.drawer.list.InboxSidebarList
 import ai.opencode.feature.drawer.list.SelectionHeaderSwap
-import ai.opencode.feature.drawer.list.rememberInboxSidebarOn
 import ai.opencode.feature.drawer.list.selectionActions
 import ai.opencode.feature.drawer.motion.DrawerSearchPill
 import ai.opencode.feature.drawer.motion.DrawerSearchPillDefaults
@@ -65,7 +55,6 @@ import ai.opencode.feature.drawer.style.DrawerEdgeStyle
 import ai.opencode.feature.drawer.style.DrawerFooterBackdrop
 import ai.opencode.feature.drawer.style.DrawerHeaderBackdrop
 import ai.opencode.feature.drawer.style.DrawerMetrics
-import ai.opencode.feature.drawer.style.DrawerSectionBreak
 import ai.opencode.feature.drawer.style.DrawerTunables
 import ai.opencode.feature.drawer.switcher.ServerFlowTitle
 import ai.opencode.feature.session.ComposerTunables
@@ -109,6 +98,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -116,7 +106,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -131,11 +120,7 @@ import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.withContext
 import kotlin.math.max
 import kotlin.math.min
 
@@ -210,7 +195,6 @@ fun HomeDrawer(
     val disconnected by store.observe { it.connectionStatus == HomeConnectionFeature.State.ConnectionStatus.disconnected }
     val search by store.observe { it.search }
     val failure by store.observe { it.deletionError ?: it.inboxSidebarStatus.archiveError }
-    val inboxSidebarOn = rememberInboxSidebarOn()
     val current by store.observe { it.server }
     val switchingTo by store.observe { it.switchingTo }
     val serverSwapTarget = ServerSwapTarget(current, switchingTo)
@@ -234,75 +218,49 @@ fun HomeDrawer(
                 haptics.play(Haptic.selection)
                 selection.toggle(id)
             } else {
+                if (store.state.isHidden(id)) store.send(HomeFeature.Action.Sidebar(SidebarAction.Unhide(id)))
                 viewState.selectSession(id)
             }
         }
     }
-    val sessionListStored by remember { shared(ExperimentalFeature.sessionList.key).flow }.collectAsState()
-    val sessionListOn = ExperimentalFeature.sessionList.isActive(sessionListStored)
-    val listsOneProject by store.observe { it.drawerProject != null }
-    BackHandler(enabled = sessionListOn && listsOneProject && isDrawerVisible) { store.send(HomeFeature.Action.DrawerProjectChanged(null)) }
     BackHandler(enabled = isDrawerVisible && viewState.search.isSearching) { viewState.endSearch() }
-    // The Archived page: back (system back, or once the selection has ended) returns to the list,
-    // and a predictive back drag moves the page with the finger.
-    val archivedTransition = rememberArchivedTransition(viewState.showsArchived, reducedMotion)
-    PredictiveBackHandler(enabled = viewState.showsArchived) { events ->
-        try {
-            events.collect { archivedTransition.back.snapTo(it.progress) }
-            viewState.showsArchived = false
-        } catch (cancel: CancellationException) {
-            // Let go before the system's threshold: the page settles back.
-            withContext(NonCancellable) {
-                archivedTransition.back.animateTo(0f, MotionRole.Layout.animation(MotionPhase.Enter, reducedMotion))
-            }
-            throw cancel
-        }
-    }
     BackHandler(enabled = selection.isActive) { selection.clear() }
     // The bar keeps its last count while it leaves.
     var shownCount by remember { mutableIntStateOf(0) }
     if (selection.isActive) shownCount = selection.ids.size
     LaunchedEffect(isDrawerVisible) {
-        if (!isDrawerVisible) {
-            selection.clear()
-            viewState.showsArchived = false
-        }
+        if (!isDrawerVisible) selection.clear()
     }
-    // Archived's count is fetched each time the drawer shows, so another client's archiving shows too.
+    // Archived sessions are fetched each time the drawer shows, so search finds another client's too.
     val serverID by store.observe { it.server.persistenceID }
-    LaunchedEffect(serverID, isDrawerVisible) {
+    val isSearching = search.isNotEmpty()
+    LaunchedEffect(serverID, isDrawerVisible, isSearching) {
         if (isDrawerVisible) store.send(HomeFeature.Action.InboxSidebar(InboxSidebarFeature.Action.ArchivedListRequested))
     }
-    val openArchived: () -> Unit = remember(viewState) {
-        {
-            selection.clear()
-            store.send(HomeFeature.Action.InboxSidebar(InboxSidebarFeature.Action.ArchivedSearchChanged("")))
-            store.send(HomeFeature.Action.InboxSidebar(InboxSidebarFeature.Action.ArchivedListRequested))
-            viewState.showsArchived = true
-        }
-    }
 
-    val showsOpen by remember { shared(SharedKeys.sessionListShowsOpen).flow }.collectAsState()
     val grouping by remember { shared(SharedKeys.sessionListGrouping).flow }.collectAsState()
-    val savedServers by remember { shared(ServerSharedKeys.savedServers).flow }.collectAsState()
-    val hiddenServerIDs by remember { shared(SharedKeys.sessionListHiddenServerIDs).flow }.collectAsState()
-    val cachedSnapshots by remember { shared(ServerSharedKeys.cachedHomeSnapshots).flow }.collectAsState()
-    val otherServers = remember(savedServers, hiddenServerIDs, cachedSnapshots, serverID) {
-        val listed = mutableListOf<DrawerOtherServer>()
-        for (server in savedServers) {
-            val id = server.persistenceID
-            if (id == serverID || id in hiddenServerIDs) continue
-            val cached = cachedSnapshots[id] ?: continue
-            listed += DrawerOtherServer(server, cached.snapshot)
-        }
-        listed
+    val preferences by store.observe { it.sidebar.preferences }
+    val showsTime by remember { shared(SharedKeys.sessionListShowsTime).flow }.collectAsState()
+    val showsProject by remember { shared(SharedKeys.sessionListShowsProject).flow }.collectAsState()
+    val showsCount by remember { shared(SharedKeys.sessionListShowsCount).flow }.collectAsState()
+    val collapsedSections by remember { shared(SharedKeys.sessionListCollapsedSections).flow }.collectAsState()
+    var expandedProjects by remember { mutableStateOf(emptySet<String>()) }
+    var showsListOptions by remember { mutableStateOf(false) }
+    LaunchedEffect(isDrawerVisible) {
+        if (!isDrawerVisible) showsListOptions = false
     }
     val inputs = DrawerListInputs(
-        sessionList = if (sessionListOn) DrawerSessionListOptions(showsOpen, grouping, otherServers) else null,
+        sessionList = DrawerSessionListOptions(
+            grouping = grouping,
+            showsTime = showsTime,
+            showsProject = showsProject,
+            showsCount = showsCount,
+            collapsedSections = collapsedSections,
+            expandedProjects = expandedProjects,
+        ),
         selectedSessionID = selectedSessionID,
         reducedMotion = reducedMotion,
         increasedContrast = highContrast,
-        alwaysShowsHeaders = DrawerTunables.sectionBreak == DrawerSectionBreak.Header,
         serverSwap = serverSwapTarget,
         checkedIDs = selection.ids,
     )
@@ -313,9 +271,10 @@ fun HomeDrawer(
             openCatchUp = viewState::openCatchUp,
             openWhatsNew = viewState::openWhatsNew,
             hideWhatsNew = { store.send(HomeFeature.Action.WhatsNew(WhatsNewFeature.Action.HideTapped)) },
-            openArchived = openArchived,
             newSessionInProject = viewState::startNewSessionInProject,
-            selectOnServer = viewState::selectSessionOnServer,
+            openOptions = { showsListOptions = true },
+            toggleSection = { store.send(HomeFeature.Action.SessionListSectionToggled(it)) },
+            expandProject = { groupID -> expandedProjects = expandedProjects + groupID },
         )
     }
 
@@ -332,22 +291,7 @@ fun HomeDrawer(
             top = headerHeight.dp + DrawerTunables.topGap,
             bottom = controlsHeight.dp + insetBottom + footerBottom + DrawerTunables.bottomGap,
         )
-        // TalkBack reads only the Archived page while it covers the list and its title band.
-        val beneathArchived = (if (viewState.showsArchived) Modifier.clearAndSetSemantics {} else Modifier)
-            .archivedBeneath(archivedTransition, reducedMotion, rtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
-        // Inbox Sidebar: the sessions as an inbox.
-        if (inboxSidebarOn) InboxSidebarList(
-            store = store,
-            selectedSessionID = selectedSessionID,
-            headerScroll = viewState.headerScroll,
-            contentPadding = listPadding,
-            checkedIDs = selection.ids,
-            select = select,
-            held = selection::toggle,
-            openCatchUp = viewState::openCatchUp,
-            openArchived = openArchived,
-            modifier = Modifier.fillMaxSize().then(beneathArchived),
-        ) else DrawerListView(
+        DrawerListView(
             store = store,
             pinDrag = pinDrag,
             timeReveal = viewState.timeReveal,
@@ -358,7 +302,8 @@ fun HomeDrawer(
             catchUpFocusRequests = viewState.catchUpFocusRequests,
             actions = actions,
             contentPadding = listPadding,
-            modifier = Modifier.fillMaxSize().then(beneathArchived),
+            optionsOpen = showsListOptions,
+            modifier = Modifier.fillMaxSize(),
         )
         // The list as the drawer's pan sees it: between the title band and the controls, which take
         // their own touches.
@@ -380,7 +325,6 @@ fun HomeDrawer(
                     isTraversalGroup = true
                     traversalIndex = -1f
                 }
-                .then(beneathArchived),
         ) {
             // Revealed by the list's scroll, so the list at rest reads clear.
             DrawerHeaderBackdrop(
@@ -399,7 +343,7 @@ fun HomeDrawer(
                 SelectionHeaderSwap(
                     active = selection.isActive,
                     bar = {
-                        val (main, overflow) = selectionActions(store, selection, pins = !inboxSidebarOn)
+                        val (main, overflow) = selectionActions(store, selection)
                         DrawerSelectionBar(count = shownCount, onClose = selection::clear, actions = main, overflow = overflow)
                     },
                 ) {
@@ -419,30 +363,6 @@ fun HomeDrawer(
                 }
             }
         }
-
-        if (viewState.showsArchived || archivedTransition.isVisible) ArchivedPage(
-            store = store,
-            checkedIDs = selection.ids,
-            select = { id ->
-                if (selection.isActive) {
-                    select(id)
-                } else {
-                    store.send(HomeFeature.Action.InboxSidebar(InboxSidebarFeature.Action.ArchivedRowTapped(id)))
-                    viewState.selectSession(id)
-                }
-            },
-            held = selection::toggle,
-            onBack = { viewState.showsArchived = false },
-            contentPadding = PaddingValues(top = insetTop + DrawerHeaderTop, bottom = listPadding.calculateBottomPadding()),
-            modifier = Modifier
-                .archivedPage(archivedTransition, reducedMotion, rtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
-                .then(if (viewState.showsArchived) Modifier.swallowingTouches() else Modifier),
-            header = if (selection.isActive) {
-                { DrawerSelectionBar(count = selection.ids.size, onClose = selection::clear, actions = archivedSelectionActions(store, selection), overflow = emptyList()) }
-            } else {
-                null
-            },
-        )
 
         OpenCodeNoticePresence(
             failure,
@@ -501,6 +421,24 @@ fun HomeDrawer(
         HomeRenamePrompt(store)
     }
     DeleteSelectionConfirmation(store, selection)
+    HomeSidebarOverlays(store)
+    if (showsListOptions) {
+        val sections by store.observe { it.sidebar.sections }
+        DrawerListOptionsSheet(
+            sort = preferences.sort,
+            sections = sections,
+            grouping = preferences.grouping(grouping),
+            showsTime = showsTime,
+            showsProject = showsProject,
+            showsCount = showsCount,
+            onGroupingChange = { store.send(HomeFeature.Action.SessionListGroupingChanged(it)) },
+            onShowsTimeChange = { store.send(HomeFeature.Action.SessionListShowsTimeChanged(it)) },
+            onShowsProjectChange = { store.send(HomeFeature.Action.SessionListShowsProjectChanged(it)) },
+            onShowsCountChange = { store.send(HomeFeature.Action.SessionListShowsCountChanged(it)) },
+            onSidebar = { store.send(HomeFeature.Action.Sidebar(it)) },
+            onDismiss = { showsListOptions = false },
+        )
+    }
 }
 
 /**

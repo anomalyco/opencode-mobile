@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">সঙ্কুচিত</string>
     <string name="session_background_work_expanded_description">প্রসারিত</string>
     <string name="session_background_work_open_subagent_label">সাবএজেন্টের সেশন খুলুন</string>
+    <string name="session_background_work_subagent_of">%1$s-এর সাবএজেন্ট</string>
     <string name="session_background_work_show_shell_label">শেলের আউটপুট দেখান</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">লক্ষ্যটি দেখান</string>
@@ -247,6 +248,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s-এর সাথে আবার সংযোগ করা হচ্ছে…</string>
+    <string name="session_call_reconnecting">আবার সংযোগ করা হচ্ছে…</string>
     <string name="session_server_connect_failed">%1$s-এর সাথে সংযোগ করা যায়নি</string>
     <string name="session_server_sign_in_failed">%1$s-এ সাইন-ইন করা যায়নি</string>
     <string name="session_server_pair_again">আবার পেয়ার করুন</string>
@@ -346,4 +348,10 @@
     <string name="session_media_loading_earlier">লোড হচ্ছে…</string>
     <string name="session_media_earlier_failed">আগের বার্তাগুলো লোড করা যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
     <string name="session_media_earlier_nothing_new">এইমাত্র লোড হওয়া বার্তাগুলোতে নতুন কিছু নেই। আরও আগের বার্তায় কিছু থাকতে পারে।</string>
+    <string name="session_permission_always_allowed">সর্বদা অনুমতি দেওয়া হয়েছে: %1$s</string>
+    <string name="session_permission_only_once">শুধু একবার</string>
+    <string name="session_permission_allowed_once_only">শুধু একবার অনুমতি দেওয়া হয়েছে</string>
+    <string name="session_permission_undo_failed">সংরক্ষিত অনুমতি সরানো যায়নি</string>
+    <string name="session_permission_deny_placeholder">OpenCode-কে বলুন অন্যভাবে কী করবে…</string>
+    <string name="session_permission_deny_and_send">অস্বীকার করুন ও পাঠান</string>
 </resources>

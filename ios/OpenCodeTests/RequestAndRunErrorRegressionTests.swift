@@ -43,7 +43,8 @@ struct RequestAndRunErrorRegressionTests {
     #expect(store.state.permissionRequests.map(\.id) == [perm.id])
     #expect(store.state.requestErrors[perm.id] == "No longer waiting")
     #expect(store.state.requestDock.requestFailures[perm.id] == .settled)
-    #expect(store.state.requestBar == .decline(.dismiss))
+    #expect(store.state.requestBar == nil)
+    #expect(store.state.isDockingPermission)
 
     // Allow Once sends nothing once settled.
     await store.send(.permissionReplyTapped(perm.id, .once))
@@ -183,7 +184,7 @@ struct RequestAndRunErrorRegressionTests {
       ("provider.chatgpt-workspace-limit", "ChatGPT usage limit reached"),
     ]
     for (kind, expectedLine) in mappedLimits {
-      let item = OpenCodeRunError(type: kind, message: "Limit hit")
+      let item = OpenCodeRunError(type: kind, message: "")
       #expect(item.line == expectedLine)
       #expect(item.action == .switchModel)
     }
@@ -196,5 +197,160 @@ struct RequestAndRunErrorRegressionTests {
     let unmappedEmpty = OpenCodeRunError(type: "custom.failure", message: "")
     #expect(unmappedEmpty.line == "The run stopped with an error")
     #expect(unmappedJson.details.contains("custom.failure"), "Raw error details remain intact for Copy Error")
+  }
+
+  @Test func savedPermissionsListAndDeleteUseExpectedRoutes() async throws {
+    let fixture = WireFixture { request in
+      if request.route == "GET /api/permission/saved" {
+        return .json(status: 200, body: #"""
+        {"data":[
+          {"id":"psv_1","projectID":"prj_1","action":"shell","resource":"npm run *","time":{"created":1700000000000,"updated":1700000000000}}
+        ]}
+        """#)
+      }
+      return .status(204)
+    }
+    defer { fixture.close() }
+    let client = OpenCodeClient.liveValue
+
+    let saved = try await client.savedPermissions(fixture.server, "/project", "prj_1")
+    try await client.deleteSavedPermission(fixture.server, "psv_1")
+
+    #expect(saved == [
+      OpenCodeSavedPermission(id: "psv_1", projectID: "prj_1", action: "shell", resource: "npm run *"),
+    ])
+    #expect(fixture.requests.map(\.route) == [
+      "GET /api/permission/saved",
+      "DELETE /api/permission/saved/psv_1",
+    ])
+    #expect(fixture.requests[0].queryValue("location[directory]") == "/project")
+    #expect(fixture.requests[0].queryValue("projectID") == "prj_1")
+  }
+
+  @Test func allowAlwaysShowsUndoNoticeAndOnlyOnceDeletesOnlyNewRules() async {
+    let clock = TestClock()
+    let session = makeSession()
+    let perm = OpenCodePermissionRequest(
+      id: "per_multi", sessionID: session.id, action: "shell",
+      resources: ["rm -rf dist && npm run build"], save: ["rm *", "npm run *"]
+    )
+    let older = OpenCodeSavedPermission(id: "psv_old", projectID: "p", action: "shell", resource: "rm *")
+    let unrelated = OpenCodeSavedPermission(id: "psv_other", projectID: "p", action: "read", resource: "npm run *")
+    let created = OpenCodeSavedPermission(id: "psv_new", projectID: "p", action: "shell", resource: "npm run *")
+    let rules = LockIsolated([older])
+    let deleted = LockIsolated<[String]>([])
+    var initial = SessionFeature.State(server: server, session: session, cachedItems: [])
+    initial.permissionRequests = [perm]
+    initial.beginAnswering()
+
+    let store = TestStore(initialState: initial) { SessionFeature() } withDependencies: {
+      $0.continuousClock = clock
+      $0.sessionTimers.permissionNotice = true
+      $0.openCodeClient.savedPermissions = { _, _, _ in rules.value }
+      $0.openCodeClient.replyPermission = { _, _, _, reply, _ in
+        #expect(reply == .always)
+        rules.setValue([older, unrelated, created])
+      }
+      $0.openCodeClient.deleteSavedPermission = { _, id in
+        deleted.withValue { $0.append(id) }
+      }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [], forms: []) }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.permissionReplyTapped(perm.id, .always))
+    await store.receive(\.requestResponseFinished)
+    await store.receive(\.requestDock.permissionAlwaysAllowed)
+    #expect(store.state.requestDock.permissionAllowNotice?.phase == .active)
+    #expect(store.state.requestDock.permissionAllowNotice?.actionLabel == "Shell")
+
+    await store.send(.requestDock(.permissionUndoTapped))
+    #expect(store.state.requestDock.permissionAllowNotice?.phase == .undoing)
+    await store.receive(\.requestDock.permissionUndoFinished)
+    #expect(deleted.value == ["psv_new"])
+    #expect(store.state.requestDock.permissionAllowNotice?.phase == .undone)
+
+    await clock.advance(by: .seconds(2))
+    await store.receive(\.requestDock.permissionNoticeExpired)
+    #expect(store.state.requestDock.permissionAllowNotice == nil)
+  }
+
+  @Test func onlyOnceFailureAndMissingSnapshotReportErrorWithoutDeletingOlderRules() async {
+    let session = makeSession()
+    let shell = OpenCodePermissionRequest(id: "per_shell", sessionID: session.id, action: "shell", resources: ["rm -rf dist"], save: ["rm *"])
+    var initial = SessionFeature.State(server: server, session: session, cachedItems: [])
+    initial.permissionRequests = [shell]
+    initial.beginAnswering()
+    let deleted = LockIsolated<[String]>([])
+
+    // Pre-reply snapshot failed: Allow still succeeds, Only once refuses to guess.
+    let store1 = TestStore(initialState: initial) { SessionFeature() } withDependencies: {
+      $0.openCodeClient.savedPermissions = { _, _, _ throws(OpenCodeClientError) in
+        throw OpenCodeClientError(message: "Offline")
+      }
+      $0.openCodeClient.replyPermission = { _, _, _, _, _ in }
+      $0.openCodeClient.deleteSavedPermission = { _, id in deleted.withValue { $0.append(id) } }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [], forms: []) }
+    }
+    store1.exhaustivity = .off(showSkippedAssertions: false)
+    await store1.send(.permissionReplyTapped(shell.id, .always))
+    await store1.receive(\.requestDock.permissionAlwaysAllowed)
+    #expect(store1.state.requestDock.permissionAllowNotice?.priorSavedIDs == nil)
+    await store1.send(.requestDock(.permissionUndoTapped))
+    await store1.receive(\.requestDock.permissionUndoFinished)
+    #expect(store1.state.requestDock.permissionAllowNotice?.phase == .failed)
+    #expect(deleted.value.isEmpty)
+
+    // DELETE fails: phase becomes .failed, not .undone.
+    let rules = LockIsolated<[OpenCodeSavedPermission]>([])
+    let store2 = TestStore(initialState: initial) { SessionFeature() } withDependencies: {
+      $0.openCodeClient.savedPermissions = { _, _, _ in rules.value }
+      $0.openCodeClient.replyPermission = { _, _, _, _, _ in
+        rules.setValue([.init(id: "psv_1", projectID: "p", action: "shell", resource: "rm *")])
+      }
+      $0.openCodeClient.deleteSavedPermission = { _, _ throws(OpenCodeClientError) in
+        throw OpenCodeClientError(message: "Server error", statusCode: 500)
+      }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [], forms: []) }
+    }
+    store2.exhaustivity = .off(showSkippedAssertions: false)
+    await store2.send(.permissionReplyTapped(shell.id, .always))
+    await store2.receive(\.requestDock.permissionAlwaysAllowed)
+    await store2.send(.requestDock(.permissionUndoTapped))
+    await store2.receive(\.requestDock.permissionUndoFinished)
+    #expect(store2.state.requestDock.permissionAllowNotice?.phase == .failed)
+  }
+
+  @Test func secondAlwaysAllowReplacesNoticeAndResetsFiveSecondTimer() async {
+    let clock = TestClock()
+    let session = makeSession()
+    let shell = OpenCodePermissionRequest(id: "per_shell", sessionID: session.id, action: "shell", resources: ["rm -rf dist"], save: ["rm *"])
+    let read = OpenCodePermissionRequest(id: "per_read", sessionID: session.id, action: "read", resources: ["config/.env"], save: ["config/*"])
+    var initial = SessionFeature.State(server: server, session: session, cachedItems: [])
+    initial.permissionRequests = [shell, read]
+    initial.beginAnswering()
+
+    let store = TestStore(initialState: initial) { SessionFeature() } withDependencies: {
+      $0.continuousClock = clock
+      $0.sessionTimers.permissionNotice = true
+      $0.openCodeClient.replyPermission = { _, _, _, _, _ in }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [read], forms: []) }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.permissionReplyTapped(shell.id, .always))
+    await store.receive(\.requestDock.permissionAlwaysAllowed)
+    await clock.advance(by: .seconds(3))
+    #expect(store.state.requestDock.permissionAllowNotice?.requestID == shell.id)
+
+    await store.send(.permissionReplyTapped(read.id, .always))
+    await store.receive(\.requestDock.permissionAlwaysAllowed)
+    #expect(store.state.requestDock.permissionAllowNotice?.requestID == read.id)
+
+    await clock.advance(by: .seconds(3))
+    #expect(store.state.requestDock.permissionAllowNotice?.requestID == read.id)
+    await clock.advance(by: .seconds(2))
+    await store.receive(\.requestDock.permissionNoticeExpired)
+    #expect(store.state.requestDock.permissionAllowNotice == nil)
   }
 }

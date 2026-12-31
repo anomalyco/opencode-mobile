@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">A hívás véget ért</string>
     <string name="voice_notification_end">Befejezés</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">Csatlakozás ezen keresztül: %1$s…</string>
     <string name="voice_status_weak_connection">Gyenge kapcsolat</string>
     <string name="voice_status_paused">Szüneteltetve</string>
     <string name="voice_status_needs_input">Önre vár</string>

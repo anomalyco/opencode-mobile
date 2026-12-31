@@ -100,20 +100,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">جلسات جدید در %1$s شروع می‌شوند؛ جایی که سرور اجرا شده است.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">جلسات جدید در پوشه‌ای شروع می‌شوند که سرور در آن اجرا شده است.</string>
     <string name="settings_sessions_start_in_recent_project_footer">جلسات جدید در آخرین پروژه‌ای که استفاده کرده‌اید شروع می‌شوند.</string>
-    <string name="settings_sessions_list_header">فهرست جلسات</string>
-    <string name="settings_sessions_group_by">گروه‌بندی بر اساس</string>
-    <string name="settings_sessions_open_sessions">جلسات باز</string>
     <string name="settings_sessions_open_at_launch">باز کردن هنگام اجرا</string>
     <string name="settings_sessions_open_at_launch_new_session">جلسه جدید</string>
     <string name="settings_sessions_open_at_launch_last_session">آخرین جلسه</string>
     <string name="settings_sessions_open_at_launch_footer">آنچه برنامه هنگام باز کردن یا بازگشت پس از مدتی دوری نشان می‌دهد. یک جلسه را با «باز کردن هنگام اجرا» در منوی آن انتخاب کنید.</string>
-    <string name="settings_sessions_open_sessions_footer">«جلسات باز» جلساتی را که باز می‌کنید تا زمان بستن، در بالای فهرست نگه می‌دارد.</string>
-    <string name="settings_sessions_servers_header">نمایش جلسات از</string>
-    <string name="settings_sessions_servers_footer">فهرست جلسات، جلسات سرورهای دیگر شما را نیز نشان می‌دهد. با باز کردن هر جلسه، به سرور آن منتقل می‌شوید.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">نمایش همه %1$d سرور</item>
-        <item quantity="other">نمایش همه %1$d سرور</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">اتصال‌ها</string>
@@ -340,4 +330,15 @@
     <string name="settings_pairing_point_camera">دوربین را به سمت کد QR بگیرید</string>
     <string name="settings_pairing_paste_link">چسباندن پیوند جفت‌سازی</string>
     <string name="settings_pairing_computer_hint">در رایانه خود، تنظیمات ← جفت‌سازی را در OpenCode باز کنید یا %1$s را در ترمینال اجرا کنید.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">عیب‌یابی اتصال</string>
+    <string name="settings_diagnosis_footer">شبکه، DNS و پورت این %1$s را بررسی می‌کند تا مشخص شود چه چیزی مانع اتصال است.</string>
+    <string name="settings_diagnosis_test_connection">آزمایش اتصال</string>
+    <string name="settings_diagnosis_testing">در حال آزمایش اتصال…</string>
+    <string name="settings_diagnosis_test_again">آزمایش دوباره</string>
+    <string name="settings_diagnosis_scan_new_code">اسکن کد QR جدید</string>
+    <string name="settings_diagnosis_retry">تلاش دوباره برای اتصال</string>
+    <string name="settings_diagnosis_check_passed">موفق</string>
+    <string name="settings_diagnosis_check_warning">هشدار</string>
+    <string name="settings_diagnosis_check_failed">ناموفق</string>
 </resources>

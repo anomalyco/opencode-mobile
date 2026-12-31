@@ -11,19 +11,18 @@
     <string name="core_text_field_invalid_input_description">Érvénytelen bevitel</string>
     <!-- Session list grouping -->
     <string name="core_session_list_grouping_none_title">Nincs</string>
-    <string name="core_session_list_grouping_date_title">Dátum</string>
+    <string name="core_session_list_grouping_status_title">Állapot</string>
     <string name="core_session_list_grouping_project_title">Projekt</string>
     <string name="core_new_session_start_default_directory_title">Alapértelmezett könyvtár</string>
     <string name="core_new_session_start_recent_project_title">Legutóbbi projekt</string>
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">Ügynök kiválasztása</string>
     <string name="core_experiment_hide_models_title">Nem használt modellek elrejtése</string>
+    <string name="core_experiment_share_sheet_dictation_title">Diktálás a megosztási panelen</string>
     <string name="core_experiment_auto_accept_permissions_title">Engedélyek automatikus elfogadása</string>
     <string name="core_experiment_background_call_intent_title">Háttérhívás parancsikonja</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode-munkamenetek delegálása</string>
     <string name="core_experiment_share_screen_with_agents_title">Képernyő megosztása ügynökökkel</string>
-    <string name="core_experiment_inbox_sidebar_title">Beérkezett üzenetek oldalsávja</string>
-    <string name="core_experiment_session_list_title">Munkamenetlista beállításai</string>
     <string name="core_experiment_session_live_activity_title">Munkamenet élő frissítései</string>
     <string name="core_experiment_sound_effects_title">Hangeffektusok</string>
     <string name="core_experiment_server_address_links_title">Linkek megnyitása szervercím alapján</string>

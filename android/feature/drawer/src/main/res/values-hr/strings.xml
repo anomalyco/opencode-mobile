@@ -29,11 +29,8 @@
     <string name="drawer_shortcut_previous">Prethodna sesija</string>
     <string name="drawer_shortcut_next">Sljedeća sesija</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Arhivirano</string>
-    <string name="drawer_archived_search_placeholder">Pretraži arhivirano</string>
-    <string name="drawer_archived_empty">Nema arhiviranih sesija</string>
-    <string name="drawer_no_results">Nema rezultata</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Odabrano</string>
@@ -51,13 +48,25 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Prikvačeno</string>
-    <string name="drawer_section_recents">Nedavni</string>
-    <string name="drawer_section_open">Otvorene</string>
-    <string name="drawer_section_today">Danas</string>
-    <string name="drawer_section_older">Starije</string>
-    <string name="drawer_show_all">Prikaži sve</string>
-    <string name="drawer_all_projects">Svi projekti</string>
+    <string name="drawer_section_recent">Nedavno</string>
+    <string name="drawer_section_unread">Nepročitano</string>
+    <string name="drawer_section_running">U tijeku</string>
+    <string name="drawer_section_projects">Projekti</string>
+    <string name="drawer_section_collapsed_state">Sažeto</string>
+    <string name="drawer_section_expanded_state">Prošireno</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Prikaži još %1$d</item>
+        <item quantity="few">Prikaži još %1$d</item>
+        <item quantity="other">Prikaži još %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Nova sesija u projektu %1$s</string>
+    <string name="drawer_list_options">Opcije popisa</string>
+    <string name="drawer_list_options_group_by">Grupiraj po</string>
+    <string name="drawer_list_options_show">Prikaži</string>
+    <string name="drawer_list_options_time">Vrijeme</string>
+    <string name="drawer_list_options_project_subtitle">Skriveno kad je grupirano po projektu</string>
+    <string name="drawer_list_options_count">Broj sesija</string>
+    <string name="drawer_list_options_count_subtitle">Na sažetim odjeljcima</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d sesija</item>
         <item quantity="few">%1$d sesije</item>
@@ -88,11 +97,6 @@
         <item quantity="other">Izbrisati %1$d sesija?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Time se uklanjaju s poslužitelja za sve klijente.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Potreban je vaš unos</string>
-    <string name="drawer_inbox_working">U tijeku</string>
-    <string name="drawer_inbox_unread">Nepročitano</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Otvori sesije</string>
@@ -142,6 +146,7 @@
     <string name="drawer_row_needs_input_state">Potreban je vaš unos</string>
     <string name="drawer_row_working_state">U tijeku</string>
     <string name="drawer_row_unread_state">Nepročitano</string>
+    <string name="drawer_row_failed_state">Neuspjelo</string>
     <string name="drawer_row_unsent_failed_state">Slanje nije uspjelo</string>
     <string name="drawer_row_unsent_sending_state">Slanje</string>
 
@@ -196,4 +201,31 @@
     <string name="drawer_appearance_preview_change_scroll">Zadrži položaj pomicanja dok tekst pristiže.</string>
     <string name="drawer_appearance_preview_change_tools">Neka **napredak alata** bude pregledan.</string>
     <string name="drawer_notifications_change_error">Nije moguće promijeniti obavijesti. Pokušaj ponovno.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Nedavno</string>
+    <string name="drawer_sidebar_sort_manual">Ručno</string>
+    <string name="drawer_sidebar_hidden_until_reply">Skriveno do odgovora</string>
+    <string name="drawer_sidebar_sort">Sortiraj</string>
+    <string name="drawer_sidebar_sections">Odjeljci</string>
+    <string name="drawer_sidebar_new_section">Novi odjeljak</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Novi odjeljak…</string>
+    <string name="drawer_sidebar_rename_section">Preimenuj odjeljak</string>
+    <string name="drawer_sidebar_remove_section">Ukloni odjeljak</string>
+    <string name="drawer_sidebar_remove_from_section">Ukloni iz odjeljka</string>
+    <string name="drawer_sidebar_move_to_section">Premjesti u odjeljak</string>
+    <string name="drawer_sidebar_section_name_placeholder">Naziv odjeljka</string>
+    <string name="drawer_sidebar_create">Izradi</string>
+    <string name="drawer_sidebar_rename_named">Preimenuj %1$s</string>
+    <string name="drawer_sidebar_remove_named">Ukloni %1$s</string>
+    <string name="drawer_sidebar_hide_all">Sakrij sve</string>
+    <string name="drawer_sidebar_hide_session">Sakrij sesiju</string>
+    <string name="drawer_sidebar_hide_1h">Na 1 sat</string>
+    <string name="drawer_sidebar_hide_4h">Na 4 sata</string>
+    <string name="drawer_sidebar_hide_1d">Na 1 dan</string>
+    <string name="drawer_sidebar_hide_1w">Na 1 tjedan</string>
+    <string name="drawer_sidebar_hide_until_reply">Do odgovora</string>
+    <string name="drawer_sidebar_hide_forever">Zauvijek</string>
+    <string name="drawer_sidebar_move_up">Pomakni gore</string>
+    <string name="drawer_sidebar_move_down">Pomakni dolje</string>
 </resources>

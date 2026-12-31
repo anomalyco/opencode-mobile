@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">已摺疊</string>
     <string name="session_background_work_expanded_description">已展開</string>
     <string name="session_background_work_open_subagent_label">開啟子代理的工作階段</string>
+    <string name="session_background_work_subagent_of">%1$s 的子代理</string>
     <string name="session_background_work_show_shell_label">顯示 Shell 的輸出</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">顯示目標</string>
@@ -238,6 +239,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">正在重新連線至 %1$s…</string>
+    <string name="session_call_reconnecting">重新連線中…</string>
     <string name="session_server_connect_failed">無法連線至 %1$s</string>
     <string name="session_server_sign_in_failed">無法登入 %1$s</string>
     <string name="session_server_pair_again">重新配對</string>
@@ -335,4 +337,10 @@
     <string name="session_media_loading_earlier">載入中…</string>
     <string name="session_media_earlier_failed">無法載入較早的訊息。請檢查連線後再試一次。</string>
     <string name="session_media_earlier_nothing_new">剛載入的訊息中沒有新內容，更早的訊息可能還有。</string>
+    <string name="session_permission_always_allowed">已永遠允許 %1$s</string>
+    <string name="session_permission_only_once">僅這一次</string>
+    <string name="session_permission_allowed_once_only">僅允許這一次</string>
+    <string name="session_permission_undo_failed">無法移除已儲存的權限</string>
+    <string name="session_permission_deny_placeholder">告訴 OpenCode 要改怎麼做…</string>
+    <string name="session_permission_deny_and_send">拒絕並傳送</string>
 </resources>

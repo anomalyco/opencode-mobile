@@ -11,19 +11,18 @@
     <string name="core_text_field_invalid_input_description">Vigane sisend</string>
     <!-- Session list grouping -->
     <string name="core_session_list_grouping_none_title">Puudub</string>
-    <string name="core_session_list_grouping_date_title">Kuupäev</string>
+    <string name="core_session_list_grouping_status_title">Olek</string>
     <string name="core_session_list_grouping_project_title">Projekt</string>
     <string name="core_new_session_start_default_directory_title">Vaikekataloog</string>
     <string name="core_new_session_start_recent_project_title">Hiljutine projekt</string>
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">Agendi valik</string>
     <string name="core_experiment_hide_models_title">Peida kasutamata mudelid</string>
+    <string name="core_experiment_share_sheet_dictation_title">Dikteerimine jagamispaneelis</string>
     <string name="core_experiment_auto_accept_permissions_title">Lubade automaatne aktsepteerimine</string>
     <string name="core_experiment_background_call_intent_title">Taustakõne otsetee</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode\'i seansside delegeerija</string>
     <string name="core_experiment_share_screen_with_agents_title">Jaga ekraani agentidega</string>
-    <string name="core_experiment_inbox_sidebar_title">Postkasti külgriba</string>
-    <string name="core_experiment_session_list_title">Seansiloendi valikud</string>
     <string name="core_experiment_session_live_activity_title">Seansi reaalajauuendused</string>
     <string name="core_experiment_sound_effects_title">Heliefektid</string>
     <string name="core_experiment_server_address_links_title">Ava lingid serveri aadressi järgi</string>

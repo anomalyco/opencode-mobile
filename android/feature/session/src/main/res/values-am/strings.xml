@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">ተሰብስቧል</string>
     <string name="session_background_work_expanded_description">ተዘርግቷል</string>
     <string name="session_background_work_open_subagent_label">የንዑስ ወኪሉን ክፍለ ጊዜ ክፈት</string>
+    <string name="session_background_work_subagent_of">የ%1$s ንዑስ ወኪል</string>
     <string name="session_background_work_show_shell_label">የሼሉን ውጤት አሳይ</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">ግቡን አሳይ</string>
@@ -247,6 +248,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">ከ%1$s ጋር እንደገና በመገናኘት ላይ…</string>
+    <string name="session_call_reconnecting">እንደገና በመገናኘት ላይ…</string>
     <string name="session_server_connect_failed">ከ%1$s ጋር መገናኘት አልተቻለም</string>
     <string name="session_server_sign_in_failed">ወደ %1$s መግባት አልተቻለም</string>
     <string name="session_server_pair_again">እንደገና አጣምር</string>
@@ -346,4 +348,10 @@
     <string name="session_media_loading_earlier">በመጫን ላይ…</string>
     <string name="session_media_earlier_failed">የቀደሙ መልእክቶችን መጫን አልተቻለም። ግንኙነትዎን ይፈትሹና እንደገና ይሞክሩ።</string>
     <string name="session_media_earlier_nothing_new">አሁን በተጫኑት መልእክቶች ውስጥ አዲስ ነገር የለም። የቀደሙት ተጨማሪ ሊኖራቸው ይችላል።</string>
+    <string name="session_permission_always_allowed">%1$s ሁልጊዜ ተፈቅዷል</string>
+    <string name="session_permission_only_once">አንድ ጊዜ ብቻ</string>
+    <string name="session_permission_allowed_once_only">አንድ ጊዜ ብቻ ተፈቅዷል</string>
+    <string name="session_permission_undo_failed">የተቀመጠውን ፍቃድ ማስወገድ አልተቻለም</string>
+    <string name="session_permission_deny_placeholder">ለOpenCode በተለየ መንገድ ምን እንዲያደርግ ንገረው…</string>
+    <string name="session_permission_deny_and_send">ክድና ላክ</string>
 </resources>

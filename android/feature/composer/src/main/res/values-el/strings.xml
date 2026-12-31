@@ -80,7 +80,25 @@
     <string name="composer_request_summary_show_command_action">Εμφάνιση ολόκληρης της εντολής</string>
     <string name="composer_request_summary_show_details_action">Εμφάνιση όλων των λεπτομερειών</string>
     <string name="composer_request_allow_once">Να επιτρέπεται μία φορά</string>
+    <string name="composer_request_allow">Να επιτρέπεται</string>
     <string name="composer_request_sending_description">Αποστολή</string>
+    <string name="composer_permission_command">Εκτέλεση αυτής της εντολής;</string>
+    <string name="composer_permission_commands">Εκτέλεση αυτών των εντολών;</string>
+    <string name="composer_permission_read">Ανάγνωση αυτού του αρχείου;</string>
+    <string name="composer_permission_reads">Ανάγνωση αυτών των αρχείων;</string>
+    <string name="composer_permission_edit">Επεξεργασία αυτού του αρχείου;</string>
+    <string name="composer_permission_edits">Επεξεργασία αυτών των αρχείων;</string>
+    <string name="composer_permission_directory">Πρόσβαση σε αυτόν τον εξωτερικό κατάλογο;</string>
+    <string name="composer_permission_fetch">Ανάκτηση αυτού του URL;</string>
+    <string name="composer_permission_api">Κλήση του OpenCode API;</string>
+    <string name="composer_permission_search">Αναζήτηση στον ιστό;</string>
+    <string name="composer_permission_glob">Εύρεση αρχείων που ταιριάζουν;</string>
+    <string name="composer_permission_grep">Αναζήτηση στο περιεχόμενο αρχείων;</string>
+    <string name="composer_permission_skill">Φόρτωση αυτής της ικανότητας;</string>
+    <string name="composer_permission_question">Υποβολή ερώτησης;</string>
+    <string name="composer_permission_todos">Ενημέρωση της λίστας εργασιών;</string>
+    <string name="composer_permission_task">Εκκίνηση αυτού του υποπράκτορα;</string>
+    <string name="composer_permission_tool">Να επιτρέπεται το %1$s;</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Ζητήθηκε από %1$s</string>

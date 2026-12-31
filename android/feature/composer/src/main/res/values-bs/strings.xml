@@ -82,7 +82,25 @@
     <string name="composer_request_summary_show_command_action">Prikaži cijelu komandu</string>
     <string name="composer_request_summary_show_details_action">Prikaži sve detalje</string>
     <string name="composer_request_allow_once">Dozvoli jednom</string>
+    <string name="composer_request_allow">Dozvoli</string>
     <string name="composer_request_sending_description">Slanje</string>
+    <string name="composer_permission_command">Pokrenuti ovu komandu?</string>
+    <string name="composer_permission_commands">Pokrenuti ove komande?</string>
+    <string name="composer_permission_read">Pročitati ovu datoteku?</string>
+    <string name="composer_permission_reads">Pročitati ove datoteke?</string>
+    <string name="composer_permission_edit">Urediti ovu datoteku?</string>
+    <string name="composer_permission_edits">Urediti ove datoteke?</string>
+    <string name="composer_permission_directory">Pristupiti ovom vanjskom direktoriju?</string>
+    <string name="composer_permission_fetch">Preuzeti ovaj URL?</string>
+    <string name="composer_permission_api">Pozvati OpenCode API?</string>
+    <string name="composer_permission_search">Pretražiti web?</string>
+    <string name="composer_permission_glob">Pronaći odgovarajuće datoteke?</string>
+    <string name="composer_permission_grep">Pretražiti sadržaj datoteka?</string>
+    <string name="composer_permission_skill">Učitati ovu vještinu?</string>
+    <string name="composer_permission_question">Postaviti pitanje?</string>
+    <string name="composer_permission_todos">Ažurirati listu zadataka?</string>
+    <string name="composer_permission_task">Pokrenuti ovog podagenta?</string>
+    <string name="composer_permission_tool">Dozvoliti %1$s?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Zahtjev poslao: %1$s</string>

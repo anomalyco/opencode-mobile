@@ -26,6 +26,7 @@
     <string name="app_error_phase">Posms: %1$s</string>
     <string name="app_error_server">Serveris: %1$s</string>
     <string name="app_error_attempt">Mēģinājums: %1$d</string>
+    <string name="app_error_technical_details">Tehniskā informācija</string>
     <string name="app_error_copy_report">Kopēt kļūdas pārskatu</string>
 
     <!-- New Server / Edit Server sheet -->

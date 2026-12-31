@@ -35,20 +35,6 @@ import UIKit.UIGestureRecognizerSubclass
       ) == expected)
     }
   }
-
-  /// Inbox Sidebar rows have swipe actions: either way, the drag is theirs,
-  /// while the list's gaps, the chrome and the card still close the drawer.
-  @Test func inboxSidebarRowsKeepTheirSwipes() {
-    let decide = { (origin: DirectionalPanGestureRecognizer.TouchOrigin, dx: CGFloat) in
-      DirectionalPanGestureRecognizer.decision(origin: origin, presented: true, rowsOwnSwipes: true, dx: dx, dy: 1)
-    }
-    #expect(decide(.drawerRow, -20) == .fail)
-    #expect(decide(.drawerRow, 20) == .fail)
-    #expect(decide(.drawerList, -20) == .begin)
-    #expect(decide(.drawerChrome, -20) == .begin)
-    #expect(decide(.exposedCard, -20) == .begin)
-    #expect(DirectionalPanGestureRecognizer.decision(origin: .content(horizontalScrollerOwnsRightwardDrag: false), presented: false, rowsOwnSwipes: true, dx: 20, dy: 1) == .begin)
-  }
 }
 
 @Suite struct DrawerSpringTests {

@@ -79,8 +79,10 @@
     <string name="media_file_error_unexpected_response">Server gözlənilməz cavab göndərdi.</string>
     <string name="media_file_error_over_limit">Fayl endirmə ölçüsü limitini keçir.</string>
     <string name="media_file_error_size_unknown">Server əlavənin ölçüsünü bildirmədi.</string>
+    <string name="media_file_error_cancelled">Endirmə ləğv edildi.</string>
 
     <!-- File viewer: download progress. %1$s and %2$s are file sizes, as “1.2 MB” -->
+    <string name="media_file_downloads_channel_name">Endirmələr</string>
     <string name="media_file_downloading">Endirilir…</string>
     <string name="media_file_downloading_size">%1$s endirilir</string>
     <string name="media_file_downloading_progress">%2$s ölçüsündən %1$s endirilir</string>
@@ -107,6 +109,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">%1$s faylını aç</string>
+    <string name="media_inline_audio_error">Səsi oynatmaq mümkün olmadı</string>
+    <string name="media_inline_audio_format">Səs</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">Sessiyaya qayıt</string>

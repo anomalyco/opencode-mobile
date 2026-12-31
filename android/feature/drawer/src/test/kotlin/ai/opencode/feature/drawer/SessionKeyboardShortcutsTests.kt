@@ -42,8 +42,8 @@ class SessionKeyboardShortcutsTests {
         return if (open != null) state.openingDetail(open) else state.copy(sessionDetail = state.makeDraft().second)
     }
 
-    private fun snapshot(state: HomeFeature.State, isSearching: Boolean = false, isSelecting: Boolean = false, showsArchived: Boolean = false) =
-        SessionKeyboardShortcuts.snapshot(state, isSearching = isSearching, useInboxSidebar = false, isSelecting = isSelecting, showsArchived = showsArchived)
+    private fun snapshot(state: HomeFeature.State, isSearching: Boolean = false, isSelecting: Boolean = false) =
+        SessionKeyboardShortcuts.snapshot(state, isSearching = isSearching, isSelecting = isSelecting)
 
     @Test fun defaultSidebarOrderPinnedThenRecentsExcludesArchivedHiddenSubagentsAndServerSwitch() {
         val sessions = listOf(
@@ -74,24 +74,35 @@ class SessionKeyboardShortcutsTests {
         assertFalse(switching.canStartNewSession)
     }
 
-    @Test fun inboxSidebarOrderMatchesNeedsInputUnreadNewestIgnoringPins() {
+    @Test fun groupedOrderFollowsStatusAndProjectDisplayOrder() {
+        val alpha = ai.opencode.server.model.OpenCodeProject(id = "pa", name = "Alpha", directory = "/a")
+        val beta = ai.opencode.server.model.OpenCodeProject(id = "pb", name = "Beta", directory = "/b")
         val sessions = listOf(
-            session("read_old", 100),
-            session("unread_new", 400, unread = true),
-            session("waiting", 50),
-            session("newest_read", 500),
-            session("unread_old", 200, unread = true),
-            session("archived", 900, unread = true, archived = 1_700_000_000_000),
-            session("subagent", 950, parentID = "newest_read", unread = true),
+            session("read_old", 100).copy(projectID = "pb", directory = "/b"),
+            session("unread_new", 400, unread = true).copy(projectID = "pb", directory = "/b"),
+            session("waiting", 50).copy(projectID = "pa", directory = "/a"),
+            session("newest_read", 500).copy(projectID = "pa", directory = "/a"),
+            session("running", 300).copy(projectID = "pb", directory = "/b"),
         )
         val state = home(sessions, open = sessions[3]).copy(
+            projects = listOf(alpha, beta),
+            activeSessionIDs = setOf("running"),
             attentionSessionIDs = setOf("waiting"),
             pinnedSessionKeys = listOf(server.persistenceID + "|read_old"),
         )
-        val expected = state.inboxSidebarRows().map { it.id }
-        assertEquals(listOf("waiting", "unread_new", "unread_old", "newest_read", "read_old"), expected)
-        val snapshot = SessionKeyboardShortcuts.snapshot(state, isSearching = false, useInboxSidebar = true)
-        assertEquals(expected, snapshot.orderedSessionIDs)
+        val byStatus = SessionKeyboardShortcuts.snapshot(
+            state,
+            isSearching = false,
+            sessionList = ai.opencode.feature.drawer.list.DrawerSessionListOptions(grouping = ai.opencode.core.sharing.SessionListGrouping.Status),
+        )
+        assertEquals(listOf("read_old", "waiting", "unread_new", "running", "newest_read"), byStatus.orderedSessionIDs)
+
+        val byProject = SessionKeyboardShortcuts.snapshot(
+            state,
+            isSearching = false,
+            sessionList = ai.opencode.feature.drawer.list.DrawerSessionListOptions(grouping = ai.opencode.core.sharing.SessionListGrouping.Project),
+        )
+        assertEquals(listOf("read_old", "newest_read", "waiting", "unread_new", "running"), byProject.orderedSessionIDs)
     }
 
     @Test fun directSlotsCapAtNineAndOmitEmptySlotsAndCleanTitles() {
@@ -190,7 +201,6 @@ class SessionKeyboardShortcutsTests {
         val key = server.persistenceID + "|dup"
         val state = home(listOf(first, other), open = other).copy(pinnedSessionKeys = listOf(key, key))
         assertEquals(listOf("dup", "other"), snapshot(state).orderedSessionIDs)
-        assertEquals(listOf("dup", "other"), SessionKeyboardShortcuts.snapshot(state, isSearching = false, useInboxSidebar = true).orderedSessionIDs)
     }
 
     @Test fun guardsBlockOverlaysSearchAndDisconnectedNewSession() {
@@ -202,7 +212,7 @@ class SessionKeyboardShortcutsTests {
             "Server switch" to snapshot(base.copy(switchingTo = otherServer)),
             "Picker" to snapshot(base.updatingDetail { it.copy(activePicker = SessionFeature.State.ActivePicker.model) }),
             "Selection" to snapshot(base, isSelecting = true),
-            "Archived page" to snapshot(base, showsArchived = true),
+            "Sidebar prompt" to snapshot(base.copy(sidebar = base.sidebar.copy(prompt = SidebarPrompt.CreateSection(emptyList())))),
         )
         for ((label, snap) in blocked) {
             assertTrue(label, snap.isBlockedByOverlay)

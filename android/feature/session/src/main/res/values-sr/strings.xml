@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">Скупљено</string>
     <string name="session_background_work_expanded_description">Проширено</string>
     <string name="session_background_work_open_subagent_label">Отвори сесију субагента</string>
+    <string name="session_background_work_subagent_of">Субагент за %1$s</string>
     <string name="session_background_work_show_shell_label">Прикажи излаз shell-а</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">Прикажи циљ</string>
@@ -256,6 +257,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Поновно повезивање са %1$s…</string>
+    <string name="session_call_reconnecting">Поновно повезивање…</string>
     <string name="session_server_connect_failed">Повезивање са %1$s није успело</string>
     <string name="session_server_sign_in_failed">Пријава на %1$s није успела</string>
     <string name="session_server_pair_again">Поново упари</string>
@@ -357,4 +359,10 @@
     <string name="session_media_loading_earlier">Учитавање…</string>
     <string name="session_media_earlier_failed">Учитавање ранијих порука није успело. Проверите везу и покушајте поново.</string>
     <string name="session_media_earlier_nothing_new">У управо учитаним порукама нема ничег новог. Раније можда имају више.</string>
+    <string name="session_permission_always_allowed">Увек дозвољено: %1$s</string>
+    <string name="session_permission_only_once">Само једном</string>
+    <string name="session_permission_allowed_once_only">Дозвољено само једном</string>
+    <string name="session_permission_undo_failed">Није могуће уклонити сачувану дозволу</string>
+    <string name="session_permission_deny_placeholder">Реци OpenCode-у шта да уради другачије…</string>
+    <string name="session_permission_deny_and_send">Одбиј и пошаљи</string>
 </resources>

@@ -79,8 +79,10 @@
     <string name="media_file_error_unexpected_response">სერვერმა მოულოდნელი პასუხი გამოგზავნა.</string>
     <string name="media_file_error_over_limit">ფაილი აჭარბებს ჩამოტვირთვის ზომის ლიმიტს.</string>
     <string name="media_file_error_size_unknown">სერვერმა დანართის ზომა არ მიუთითა.</string>
+    <string name="media_file_error_cancelled">ჩამოტვირთვა გაუქმდა.</string>
 
     <!-- File viewer: download progress. %1$s and %2$s are file sizes, as “1.2 MB” -->
+    <string name="media_file_downloads_channel_name">ჩამოტვირთვები</string>
     <string name="media_file_downloading">იტვირთება…</string>
     <string name="media_file_downloading_size">იტვირთება %1$s</string>
     <string name="media_file_downloading_progress">იტვირთება %1$s, სულ %2$s</string>
@@ -107,6 +109,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">%1$s — გახსნა</string>
+    <string name="media_inline_audio_error">აუდიოს დაკვრა ვერ მოხერხდა</string>
+    <string name="media_inline_audio_format">აუდიო</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">სესიაზე დაბრუნება</string>

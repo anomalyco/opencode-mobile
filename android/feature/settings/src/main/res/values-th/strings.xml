@@ -99,19 +99,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">เซสชันใหม่จะเริ่มต้นใน %1$s ซึ่งเป็นตำแหน่งที่เริ่มเซิร์ฟเวอร์</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">เซสชันใหม่จะเริ่มต้นในโฟลเดอร์ที่เริ่มเซิร์ฟเวอร์</string>
     <string name="settings_sessions_start_in_recent_project_footer">เซสชันใหม่จะเริ่มต้นในโปรเจกต์ที่คุณใช้ล่าสุด</string>
-    <string name="settings_sessions_list_header">รายการเซสชัน</string>
-    <string name="settings_sessions_group_by">จัดกลุ่มตาม</string>
-    <string name="settings_sessions_open_sessions">เซสชันที่เปิดอยู่</string>
     <string name="settings_sessions_open_at_launch">เปิดเมื่อเริ่มแอป</string>
     <string name="settings_sessions_open_at_launch_new_session">เซสชันใหม่</string>
     <string name="settings_sessions_open_at_launch_last_session">เซสชันล่าสุด</string>
     <string name="settings_sessions_open_at_launch_footer">สิ่งที่แอปแสดงเมื่อคุณเปิดแอป หรือกลับมาหลังจากไม่ได้ใช้งานสักพัก เลือกเซสชันได้จาก \"เปิดเมื่อเริ่มแอป\" ในเมนูของเซสชันนั้น</string>
-    <string name="settings_sessions_open_sessions_footer">เซสชันที่เปิดอยู่จะเก็บเซสชันที่คุณเปิดไว้ด้านบนของรายการจนกว่าคุณจะปิด</string>
-    <string name="settings_sessions_servers_header">แสดงเซสชันจาก</string>
-    <string name="settings_sessions_servers_footer">รายการเซสชันจะแสดงเซสชันจากเซิร์ฟเวอร์อื่นของคุณด้วย เมื่อเปิดเซสชัน ระบบจะสลับไปยังเซิร์ฟเวอร์นั้น</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="other">แสดงเซิร์ฟเวอร์ทั้ง %1$d เครื่อง</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">การเชื่อมต่อ</string>
@@ -335,4 +326,15 @@
     <string name="settings_pairing_point_camera">หันกล้องไปที่รหัส QR</string>
     <string name="settings_pairing_paste_link">วางลิงก์จับคู่</string>
     <string name="settings_pairing_computer_hint">บนคอมพิวเตอร์ เปิดการตั้งค่า → การจับคู่ใน OpenCode หรือเรียกใช้ %1$s ในเทอร์มินัล</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">การวินิจฉัยการเชื่อมต่อ</string>
+    <string name="settings_diagnosis_footer">ตรวจสอบเครือข่าย DNS และพอร์ตของ%1$sนี้ เพื่อหาสาเหตุที่ทำให้เชื่อมต่อไม่ได้</string>
+    <string name="settings_diagnosis_test_connection">ทดสอบการเชื่อมต่อ</string>
+    <string name="settings_diagnosis_testing">กำลังทดสอบการเชื่อมต่อ…</string>
+    <string name="settings_diagnosis_test_again">ทดสอบอีกครั้ง</string>
+    <string name="settings_diagnosis_scan_new_code">สแกนรหัส QR ใหม่</string>
+    <string name="settings_diagnosis_retry">ลองเชื่อมต่ออีกครั้ง</string>
+    <string name="settings_diagnosis_check_passed">ผ่าน</string>
+    <string name="settings_diagnosis_check_warning">คำเตือน</string>
+    <string name="settings_diagnosis_check_failed">ล้มเหลว</string>
 </resources>

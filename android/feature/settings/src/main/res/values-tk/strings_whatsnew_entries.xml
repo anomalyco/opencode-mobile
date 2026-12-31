@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Gapdal panelde süýremek has takyk</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Gapdal panelde süýreýän sessiýaňyz indi edil barmagyňyzyň aşagynda galýar, sözbaşynyň üstünden geçýär, gyralara ýetende sanawy süýşürýär we goýbereniňizde öz ýerine düşýär.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Gelýänler gapdal paneli</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Sazlamalar › Synag › Gapdal panel bölüminde Gelýänler gapdal panelini açyň. Sessiýalar gelýän habarlar ýaly görkeziler: ilki jogabyňyza garaşýanlar, soň okalmadyklar, hersiniň taslamasy we soňky jogaby bilen. Okaldy diýip bellemek ýa-da arhiwlemek üçin süýşüriň.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Ilkinji sessiýa taýýar</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Ilkinji kompýuteriňizi jübütleşdireniňizde, onuň iň soňky taslamasynda täze sessiýa we synap görmek üçin birnäçe sorag açylýar. Bir gezek basyp, birikmäni tassyklaýarsyňyz. Täze gurnamada Täzelikler hem eýýäm okalan diýlip bellenýär.</string>
@@ -868,10 +864,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Täze saýlaýjy öňki Model paneliniň ornuny tutýar. One Picker açary Sazlamalar › Synag bölüminden aýryldy.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Habar meýdançasyndaky modele basyň, soň halanlara goşmak üçin setirini süýşüriň</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“... arkaly birikdirilýär” has aýdyň</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Jaň serwer arkaly birikdirilýän wagty “... arkaly birikdirilýär” ýazgysy aýna görnüşli fonda görkezilýär. Indi ol yzky habarlar bilen garyşmaýar.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Täze sessiýalar bellenen modeliňizi ulanýar</string>
     <string name="settings_whatsnew_entry_default_model_summary">Täze sessiýalar öňki sessiýanyň modelinde däl-de, OpenCode-da bellenen modeliňizde, onuň üçin soňky saýlan pikirleniş derejäňizde başlanýar.</string>
@@ -909,6 +901,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Yzky fonda işleýän skriptler</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Agentiň yzky fona geçiren skriptleri kiçi agentleriň we shell-leriň ýanynda görkezilýär. Kiçi agentiň suratlary, wideolary ýa-da skriptleri henizem işlenýän bolsa, ol sanawda galýar. Bularyň islendigini sanawdan durzup bilersiňiz.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Jaňy asuda başlatmak</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Jaň birikdirilýärkä habar meýdançasynyň ýokarsynda indi “… arkaly birikdirilýär” belgisi görkezilmeýär; jaňyň öz animasiýasy onuň başlanýandygyny görkezýär.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Täze jübütleşdiriş ekranlary</string>

@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Tragerea în panoul lateral urmărește degetul</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Sesiunea trasă în panoul lateral rămâne acum sub deget, trece peste antet, derulează lista la margini și se așază la loc cu o animație elastică atunci când îi dai drumul.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Panou lateral ca inbox</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Activează Panou lateral ca inbox în Setări › Experimental › Panou lateral pentru a vedea întâi sesiunile care așteaptă un răspuns de la tine, apoi pe cele necitite, fiecare cu proiectul și ultimul răspuns. Glisează pentru a marca o sesiune drept citită sau a o arhiva.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Prima sesiune, gata de lucru</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Asocierea primului computer deschide acum o sesiune nouă în cel mai recent proiect al său, cu câteva întrebări de încercat, iar o atingere confirmă conexiunea. La o instalare nouă, Noutățile sunt deja marcate drept citite.</string>
@@ -868,10 +864,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Noul selector înlocuiește vechiul panou Model, iar comutatorul Selector unic a fost eliminat din Setări › Experimental.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Atinge modelul din caseta de mesaj, apoi glisează un rând ca să-l adaugi la favorite</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">„Se conectează prin…” mai lizibil</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Când un apel se conectează printr-un server, textul „Se conectează prin…” apare pe un fundal translucid, fără să se mai confunde cu mesajele din spate.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Sesiunile noi folosesc modelul tău implicit</string>
     <string name="settings_whatsnew_entry_default_model_summary">Sesiunile noi pornesc cu modelul implicit setat în OpenCode și cu ultimul nivel de gândire ales pentru el, nu cu modelul ultimei sesiuni.</string>
@@ -909,6 +901,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Scripturi în activitatea din fundal</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Scripturile pe care agentul le mută în fundal apar alături de subagenți și shell-uri, iar un subagent rămâne în listă cât timp imaginile, videoclipurile sau scripturile sale încă rulează. Poți opri atât scripturile, cât și subagenții din listă.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Pornire discretă a apelului</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Un apel care se conectează nu mai afișează o etichetă „Se conectează prin…” deasupra casetei de mesaj; animația apelului arată deja că pornește.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Ecrane noi de asociere</string>

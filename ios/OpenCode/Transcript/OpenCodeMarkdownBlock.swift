@@ -458,7 +458,7 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
       defer { listMarker = nil }
       guard !text.isEmpty, filePreview?.allowsBlock(text) != false else { return }
       // A task item (`- [ ] ...`, `- [~] ...`, `- [x] ...`) takes its box as the marker.
-      if listMarker == "•", let box = OpenCodeMarkdownBlock.taskMarkers.first(where: { text.lowercased().hasPrefix($0 + " ") }) {
+      if listMarker == "•", let box = OpenCodeMarkdownBlock.taskMarker(prefixing: text) {
         listMarker = box
         text = String(text.dropFirst(box.count)).trimmingCharacters(in: .whitespaces)
       }
@@ -596,13 +596,6 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
     }
     flushParagraph()
     return items
-  }
-
-  /// Three or more of the same `-`, `*` or `_`, optionally spaced.
-  static func isThematicBreak(_ line: String) -> Bool {
-    guard let mark = line.first, "-*_".contains(mark) else { return false }
-    let marks = line.filter { $0 != " " && $0 != "\t" }
-    return marks.count >= 3 && marks.allSatisfy { $0 == mark }
   }
 
   private static func isTableSeparator(_ line: String, fileHeader: String?) -> Bool {
@@ -904,7 +897,7 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
       else { return nil }
       return close
     }
-    return MathSyntax.closingDollar(in: characters, from: open + 1)
+    return MathSyntax.closingDollar(in: characters, from: open + 1, boundary: .digit)
   }
 
   private static func isValidTableMathSpan(
@@ -1059,10 +1052,7 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
   static func uncachedInlineEntry(_ text: String) -> InlineCache.Entry {
     // Math is lifted out first, so Markdown never reads its `*`, `_` or `\`.
     let (masked, math) = MathSyntax.extractInline(text)
-    var attributed = (try? AttributedString(
-      markdown: masked,
-      options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-    )) ?? AttributedString(masked)
+    var attributed = MarkdownStrikethrough.parse(masked)
     SessionLink.mark(&attributed, markdown: masked)
 
     var cardCandidates: [(AttributedString.Index, AgentFileReference)] = []

@@ -10,6 +10,7 @@ import ai.opencode.feature.drawer.HomeFeature
 import ai.opencode.feature.drawer.HomeSnapshotDate
 import ai.opencode.feature.drawer.drawerBadge
 import ai.opencode.feature.drawer.indicator
+import ai.opencode.feature.drawer.recentSessions
 import ai.opencode.feature.session.DrawerBadge
 import ai.opencode.server.CachedHomeSnapshot
 import ai.opencode.server.OpenCodeServer
@@ -63,6 +64,37 @@ class DrawerActivityTests {
             val fresh = age < HomeFeature.lastKnownActivityLifetime.inWholeSeconds
             assertEquals("age $age", if (fresh) HomeFeature.State.Indicator.running else HomeFeature.State.Indicator.none, home.indicator(root))
             assertNotEquals("age $age", HomeFeature.State.Indicator.running, home.indicator(other))
+        }
+    }
+
+    @Test
+    fun staleCachedRelaunchKeepsUnreadAndAttentionWithoutFlashingRunning() {
+        val now = Instant.ofEpochSecond(1_800_000_000)
+        val saved = OpenCodeServer(url = "https://stability.example", username = "dev", password = "secret")
+        val unread = session("ses_unread").copy(idleMilliseconds = 2_000, viewedMilliseconds = 1_000)
+        val waiting = session("ses_wait").copy(idleMilliseconds = 2_000, viewedMilliseconds = 1_000)
+        val staleRun = session("ses_run")
+        val cache = CachedHomeSnapshot(
+            serverID = saved.persistenceID,
+            snapshot = OpenCodeHomeSnapshot(
+                projects = emptyList(), sessions = listOf(waiting, unread, staleRun), activeSessionIDs = setOf(staleRun.id, waiting.id),
+            ),
+            capturedAt = now.minusSeconds(600),
+            attentionSessionIDs = setOf(waiting.id),
+            questionSessionIDs = setOf(waiting.id, "ses_gone"),
+        )
+        val values = shared.values.update { this[HomeSnapshotDate] = DateClient.constant(now) }
+        DependencyValues.withValues(values) {
+            shared(ServerSharedKeys.savedServer).set(saved)
+            shared(ServerSharedKeys.cachedHomeSnapshots).set(mapOf(saved.persistenceID to cache))
+            val home = AppFeature.State.initial().home!!
+            assertEquals(HomeConnectionFeature.State.ConnectionStatus.reconnecting, home.connectionStatus)
+            assertEquals(setOf(waiting.id), home.questionSessionIDs)
+            assertEquals(HomeFeature.State.Indicator.attention, home.indicator(waiting))
+            assertEquals(HomeFeature.State.Indicator.unread, home.indicator(unread))
+            assertEquals(HomeFeature.State.Indicator.none, home.indicator(staleRun))
+            assertEquals(DrawerBadge.Attention, home.drawerBadge(excluding = null))
+            assertEquals(listOf("ses_run", "ses_unread", "ses_wait"), home.recentSessions.map { it.id })
         }
     }
 }

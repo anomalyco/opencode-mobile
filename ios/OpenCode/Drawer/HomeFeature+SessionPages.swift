@@ -96,6 +96,7 @@ extension HomeFeature {
         state.sessionPages.olderPagesLoaded += 1
         let gone = state.sessionPages.olderGoneIDs
         state.appendListedSessions(page.sessions.filter { !gone.contains($0.id) })
+        return pruneAndScheduleHidden(&state)
       case let .failure(error):
         AppLog.network.error("drawer older sessions failed \(error.logSummary)")
         state.sessionPages.older.failed = true

@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">ခေါက်သိမ်းထားသည်</string>
     <string name="session_background_work_expanded_description">ချဲ့ထားသည်</string>
     <string name="session_background_work_open_subagent_label">အေးဂျင့်ခွဲ၏ စက်ရှင်ကို ဖွင့်ပါ</string>
+    <string name="session_background_work_subagent_of">%1$s ၏ အေးဂျင့်ခွဲ</string>
     <string name="session_background_work_show_shell_label">shell ၏ ရလဒ်ကို ပြပါ</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">ရည်မှန်းချက်ကို ပြပါ</string>
@@ -238,6 +239,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s သို့ ပြန်ချိတ်ဆက်နေသည်…</string>
+    <string name="session_call_reconnecting">ပြန်ချိတ်ဆက်နေသည်…</string>
     <string name="session_server_connect_failed">%1$s သို့ မချိတ်ဆက်နိုင်ပါ</string>
     <string name="session_server_sign_in_failed">%1$s တွင် အကောင့်မဝင်နိုင်ပါ</string>
     <string name="session_server_pair_again">ပြန်တွဲချိတ်ပါ</string>
@@ -335,4 +337,10 @@
     <string name="session_media_loading_earlier">တင်နေသည်…</string>
     <string name="session_media_earlier_failed">အစောပိုင်း မက်ဆေ့ဂျ်များကို မဖွင့်နိုင်ပါ။ သင့်ချိတ်ဆက်မှုကို စစ်ပြီး ပြန်ကြိုးစားပါ။</string>
     <string name="session_media_earlier_nothing_new">ယခုလေးတင် ဖွင့်ထားသော မက်ဆေ့ဂျ်များတွင် အသစ်ဘာမှ မရှိပါ။ ပိုစောသော မက်ဆေ့ဂျ်များတွင် ရှိနိုင်ပါသည်။</string>
+    <string name="session_permission_always_allowed">%1$s ကို အမြဲခွင့်ပြုထားသည်</string>
+    <string name="session_permission_only_once">တစ်ကြိမ်သာ</string>
+    <string name="session_permission_allowed_once_only">တစ်ကြိမ်သာ ခွင့်ပြုထားသည်</string>
+    <string name="session_permission_undo_failed">သိမ်းထားသည့် ခွင့်ပြုချက်ကို မဖယ်ရှားနိုင်ပါ</string>
+    <string name="session_permission_deny_placeholder">OpenCode ကို ဘယ်လိုပြောင်းလုပ်ရမလဲ ပြောပြပါ…</string>
+    <string name="session_permission_deny_and_send">ငြင်းဆိုပြီး ပို့ပါ</string>
 </resources>

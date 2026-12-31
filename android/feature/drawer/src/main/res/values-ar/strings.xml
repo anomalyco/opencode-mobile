@@ -32,11 +32,8 @@
     <string name="drawer_shortcut_previous">الجلسة السابقة</string>
     <string name="drawer_shortcut_next">الجلسة التالية</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">المؤرشفة</string>
-    <string name="drawer_archived_search_placeholder">البحث في المؤرشفة</string>
-    <string name="drawer_archived_empty">لا توجد جلسات مؤرشفة</string>
-    <string name="drawer_no_results">لا توجد نتائج</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">محددة</string>
@@ -54,13 +51,28 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">مثبّتة</string>
-    <string name="drawer_section_recents">الأخيرة</string>
-    <string name="drawer_section_open">المفتوحة</string>
-    <string name="drawer_section_today">اليوم</string>
-    <string name="drawer_section_older">الأقدم</string>
-    <string name="drawer_show_all">إظهار الكل</string>
-    <string name="drawer_all_projects">كل المشاريع</string>
+    <string name="drawer_section_recent">الأخيرة</string>
+    <string name="drawer_section_unread">غير مقروءة</string>
+    <string name="drawer_section_running">قيد التشغيل</string>
+    <string name="drawer_section_projects">المشاريع</string>
+    <string name="drawer_section_collapsed_state">مطوي</string>
+    <string name="drawer_section_expanded_state">موسّع</string>
+    <plurals name="drawer_show_more">
+        <item quantity="zero">عرض المزيد (%1$d)</item>
+        <item quantity="one">عرض المزيد (%1$d)</item>
+        <item quantity="two">عرض المزيد (%1$d)</item>
+        <item quantity="few">عرض المزيد (%1$d)</item>
+        <item quantity="many">عرض المزيد (%1$d)</item>
+        <item quantity="other">عرض المزيد (%1$d)</item>
+    </plurals>
     <string name="drawer_new_session_in_project">جلسة جديدة في %1$s</string>
+    <string name="drawer_list_options">خيارات القائمة</string>
+    <string name="drawer_list_options_group_by">التجميع حسب</string>
+    <string name="drawer_list_options_show">إظهار</string>
+    <string name="drawer_list_options_time">الوقت</string>
+    <string name="drawer_list_options_project_subtitle">مخفي عند التجميع حسب المشروع</string>
+    <string name="drawer_list_options_count">عدد الجلسات</string>
+    <string name="drawer_list_options_count_subtitle">في الأقسام المطوية</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="zero">%1$d جلسات</item>
         <item quantity="one">%1$d جلسة</item>
@@ -100,11 +112,6 @@
         <item quantity="other">حذف %1$d جلسة؟</item>
     </plurals>
     <string name="drawer_delete_sessions_message">سيزيل هذا الجلسات من الخادم لجميع العملاء.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">تحتاج إلى إدخالك</string>
-    <string name="drawer_inbox_working">قيد العمل</string>
-    <string name="drawer_inbox_unread">غير مقروءة</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">فتح الجلسات</string>
@@ -154,6 +161,7 @@
     <string name="drawer_row_needs_input_state">تحتاج إلى إدخالك</string>
     <string name="drawer_row_working_state">قيد العمل</string>
     <string name="drawer_row_unread_state">غير مقروءة</string>
+    <string name="drawer_row_failed_state">فشلت</string>
     <string name="drawer_row_unsent_failed_state">تعذّر الإرسال</string>
     <string name="drawer_row_unsent_sending_state">جارٍ الإرسال</string>
 
@@ -226,4 +234,31 @@
     <string name="drawer_appearance_preview_change_scroll">الحفاظ على موضع التمرير أثناء وصول النص.</string>
     <string name="drawer_appearance_preview_change_tools">جعل **تقدّم الأدوات** سهل التصفح.</string>
     <string name="drawer_notifications_change_error">تعذّر تغيير الإشعارات. حاول مرة أخرى.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">الأحدث</string>
+    <string name="drawer_sidebar_sort_manual">يدوي</string>
+    <string name="drawer_sidebar_hidden_until_reply">مخفية حتى الرد</string>
+    <string name="drawer_sidebar_sort">الترتيب</string>
+    <string name="drawer_sidebar_sections">الأقسام</string>
+    <string name="drawer_sidebar_new_section">قسم جديد</string>
+    <string name="drawer_sidebar_new_section_ellipsis">قسم جديد…</string>
+    <string name="drawer_sidebar_rename_section">إعادة تسمية القسم</string>
+    <string name="drawer_sidebar_remove_section">إزالة القسم</string>
+    <string name="drawer_sidebar_remove_from_section">إزالة من القسم</string>
+    <string name="drawer_sidebar_move_to_section">نقل إلى قسم</string>
+    <string name="drawer_sidebar_section_name_placeholder">اسم القسم</string>
+    <string name="drawer_sidebar_create">إنشاء</string>
+    <string name="drawer_sidebar_rename_named">إعادة تسمية %1$s</string>
+    <string name="drawer_sidebar_remove_named">إزالة %1$s</string>
+    <string name="drawer_sidebar_hide_all">إخفاء الكل</string>
+    <string name="drawer_sidebar_hide_session">إخفاء الجلسة</string>
+    <string name="drawer_sidebar_hide_1h">لمدة ساعة</string>
+    <string name="drawer_sidebar_hide_4h">لمدة 4 ساعات</string>
+    <string name="drawer_sidebar_hide_1d">لمدة يوم</string>
+    <string name="drawer_sidebar_hide_1w">لمدة أسبوع</string>
+    <string name="drawer_sidebar_hide_until_reply">حتى الرد</string>
+    <string name="drawer_sidebar_hide_forever">للأبد</string>
+    <string name="drawer_sidebar_move_up">نقل لأعلى</string>
+    <string name="drawer_sidebar_move_down">نقل لأسفل</string>
 </resources>

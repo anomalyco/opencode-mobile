@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Kéo phiên theo sát ngón tay</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Phiên được kéo trong thanh bên giờ luôn nằm ngay dưới ngón tay, nổi trên phần tiêu đề, cuộn danh sách khi đến mép và bật nhẹ vào vị trí khi bạn thả tay.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Thanh bên dạng hộp thư</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Bật Thanh bên dạng hộp thư trong Cài đặt › Thực nghiệm › Ngăn điều hướng để xem các phiên như hộp thư: phiên cần bạn trả lời trước, rồi đến phiên chưa đọc, mỗi phiên kèm dự án và phản hồi mới nhất. Vuốt để đánh dấu đã đọc hoặc lưu trữ.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Phiên đầu tiên sẵn sàng</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Ghép cặp máy tính đầu tiên giờ sẽ mở phiên mới trong dự án gần nhất, kèm vài câu hỏi để thử và một lần chạm để xác nhận đã kết nối. Khi mới cài ứng dụng, mục Có gì mới cũng được đánh dấu đã đọc.</string>
@@ -868,10 +864,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Bộ chọn mới thay cho bảng Mô hình cũ, và công tắc Bộ chọn hợp nhất đã được bỏ khỏi Cài đặt › Thực nghiệm.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Chạm vào mô hình trong ô tin nhắn, rồi vuốt một dòng để thêm vào Yêu thích</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Dòng “Đang kết nối qua…” dễ đọc hơn</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Khi cuộc gọi đang kết nối qua máy chủ, dòng “Đang kết nối qua…” có nền kính, không còn lẫn với tin nhắn phía sau.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Phiên mới dùng mô hình mặc định của bạn</string>
     <string name="settings_whatsnew_entry_default_model_summary">Phiên mới dùng mô hình mặc định bạn đã đặt trong OpenCode, với mức độ suy nghĩ bạn chọn gần nhất cho mô hình đó, thay vì mô hình của phiên trước.</string>
@@ -909,6 +901,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Script trong tác vụ nền</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Script được tác nhân chuyển sang chạy nền sẽ hiện cạnh tác nhân phụ và shell. Tác nhân phụ vẫn nằm trong danh sách khi hình ảnh, video hoặc script của nó còn đang chạy. Bạn có thể dừng script hoặc tác nhân phụ ngay từ danh sách.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Bắt đầu cuộc gọi nhẹ nhàng hơn</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Cuộc gọi đang kết nối không còn hiện nhãn “Đang kết nối qua…” phía trên ô tin nhắn; hiệu ứng riêng của cuộc gọi cho thấy kết nối đang được thiết lập.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Màn hình ghép cặp mới</string>

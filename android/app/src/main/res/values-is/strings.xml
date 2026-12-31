@@ -26,6 +26,7 @@
     <string name="app_error_phase">Skref: %1$s</string>
     <string name="app_error_server">Netþjónn: %1$s</string>
     <string name="app_error_attempt">Tilraun: %1$d</string>
+    <string name="app_error_technical_details">Tæknilegar upplýsingar</string>
     <string name="app_error_copy_report">Afrita villuskýrslu</string>
 
     <!-- New Server / Edit Server sheet -->

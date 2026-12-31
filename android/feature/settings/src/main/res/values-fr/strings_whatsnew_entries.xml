@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Le volet suit votre doigt</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Une session déplacée dans le volet latéral reste désormais sous votre doigt, passe au-dessus de l’en-tête, fait défiler la liste près des bords et se cale en place quand vous la relâchez.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Volet de réception</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Activez Volet de réception dans Paramètres › Expérimental › Volet latéral pour voir vos sessions comme une boîte de réception : celles qui attendent votre réponse d’abord, puis les non lues, avec leur projet et la dernière réponse. Balayez une session pour la marquer comme lue ou l’archiver.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Une première session prête</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Le couplage de votre premier ordinateur ouvre désormais une session dans son projet le plus récent, avec quelques questions à essayer. Un appui confirme la connexion. Après une nouvelle installation, les nouveautés sont déjà marquées comme lues.</string>
@@ -868,10 +864,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Le nouveau sélecteur remplace l’ancien panneau Modèle, et l’option Sélecteur unique a été retirée de Paramètres › Expérimental.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Appuyez sur le modèle dans la zone de message, puis balayez une ligne pour l’ajouter aux favoris</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">« Connexion via… » plus lisible</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Lorsqu’un appel se connecte via un serveur, la ligne « Connexion via… » apparaît sur un fond translucide pour rester lisible devant les messages.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Votre modèle par défaut pour les nouvelles sessions</string>
     <string name="settings_whatsnew_entry_default_model_summary">Les nouvelles sessions utilisent le modèle défini par défaut dans OpenCode, avec le dernier niveau de réflexion choisi pour ce modèle, plutôt que le modèle de la session précédente.</string>
@@ -909,6 +901,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Scripts en arrière-plan</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Les scripts que l’agent passe en arrière-plan s’affichent avec les sous-agents et les shells. Un sous-agent reste dans la liste tant que ses images, vidéos ou scripts sont en cours. Vous pouvez arrêter un script ou un sous-agent depuis la liste.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Démarrage d’appel plus discret</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Un appel en cours de connexion n’affiche plus de pastille « Connexion via… » au-dessus du champ de message ; l’animation de l’appel montre déjà qu’il démarre.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Nouveaux écrans de couplage</string>

@@ -2730,10 +2730,13 @@ Check `OpenCode/SessionView.swift` alongside `ConfigPermissionV1` — **bold lea
                 if self.voice_models == "too-old":
                     return 404, {"error": "Not found"}
                 available = self.voice_models == "ready"
-                return 200, {"data": {"models": [
-                    {"model": "gpt-live-1", "provider": "openai", "transports": ["webrtc"], "available": available},
-                    {"model": "gpt-realtime-2", "provider": "openai", "transports": ["websocket"], "available": available},
-                ]}}
+                data = {"models": [
+                    {"model": "gpt-live-1", "name": "GPT-Live", "engine": "openai-live", "provider": "openai", "transports": ["webrtc"], "available": available},
+                    {"model": "gpt-realtime-2", "name": "Realtime", "engine": "openai-realtime", "provider": "openai", "transports": ["webrtc", "websocket"], "available": available},
+                ]}
+                if available:
+                    data["default"] = "gpt-live-1"
+                return 200, {"data": data}
             if path == "/lab/header-style":
                 if self.header_style is None:
                     return 404, {"error": "No header style chosen"}

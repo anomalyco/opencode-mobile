@@ -479,4 +479,143 @@ struct DrawerListTransitionTests {
     controller.view.layoutIfNeeded()
     #expect(controller.items.filter(\.isSession) == [.session("s4"), .session("s3"), .session("s1")])
   }
+  // MARK: - Launch & hydration stability
+
+  @Test func hydrationAndHiddenDrawerChangesSnap() {
+    var before = structure(
+      pinned: [.header(.pinned), .session("p1")],
+      recents: [.header(.recents), .session("a"), .session("b")]
+    )
+    before.isHydrating = true
+    let after = structure(
+      pinned: [.header(.pinned), .session("p1")],
+      recents: [.header(.recents), .session("b"), .session("a")]
+    )
+    #expect(
+      DrawerListController.transition(
+        previous: before,
+        next: after,
+        hasApplied: true,
+        isDrawerVisible: true
+      ) == .none
+    )
+
+    // Pin changes while the drawer is closed snap instead of animating off screen.
+    let pinsBefore = structure(pinned: [.header(.pinned), .session("p1")])
+    let pinsAfter = structure(pinned: [.header(.pinned), .session("p1"), .session("p2")])
+    #expect(
+      DrawerListController.transition(
+        previous: pinsBefore,
+        next: pinsAfter,
+        hasApplied: true,
+        isDrawerVisible: false
+      ) == .none
+    )
+
+    // Server swaps while closed or revealing snap instead of running swap animations.
+    let srv1 = structure(recents: [.header(.recents), .session("a")], serverID: "srv-1")
+    let srv2 = structure(recents: [.header(.recents), .ghost(0)], serverID: "srv-2")
+    #expect(
+      DrawerListController.transition(
+        previous: srv1,
+        next: srv2,
+        hasApplied: true,
+        isDrawerVisible: false,
+        hasServerSwap: true
+      ) == .none
+    )
+    #expect(
+      DrawerListController.transition(
+        previous: srv1,
+        next: srv2,
+        hasApplied: true,
+        isDrawerVisible: true,
+        isRevealing: true,
+        hasServerSwap: true
+      ) == .none
+    )
+  }
+
+  @Test func applyShortcutMountedUpdatesTopAndHeadersInPlace() {
+    var model = DrawerListModel()
+    model.style.sectionBreak = .hairline
+    model.sections = [
+      .top: [],
+      .pinned: [.session("p1")],
+      .recents: [.header(.recents), .session("a")],
+    ]
+    model.applyShortcutMounted(catchUp: true, whatsNew: false)
+    #expect(model.sections[.top] == [.catchUp])
+    #expect(model.sections[.pinned] == [.header(.pinned), .session("p1")])
+    #expect(model.headerFollows[.pinned] == true)
+    #expect(model.headerFollows[.recents] == true)
+
+    model.applyShortcutMounted(catchUp: false, whatsNew: false)
+    #expect(model.sections[.top] == [])
+    #expect(model.sections[.pinned] == [.session("p1")])
+    #expect(model.headerFollows[.pinned] == false)
+  }
+
+  @Test @MainActor func staleCachedRelaunchKeepsUnreadAndAttentionWithoutFlashingRunning() throws {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let saved = OpenCodeServer(url: "https://stability.example", username: "dev", password: "secret")
+    let unread = OpenCodeSession(
+      id: "ses_unread", title: "Unread", projectID: "p", directory: "/p",
+      updatedAt: now.addingTimeInterval(-600), idleMilliseconds: 2_000, viewedMilliseconds: 1_000
+    )
+    let waiting = OpenCodeSession(
+      id: "ses_wait", title: "Waiting", projectID: "p", directory: "/p",
+      updatedAt: now.addingTimeInterval(-600), idleMilliseconds: 2_000, viewedMilliseconds: 1_000
+    )
+    let staleRun = OpenCodeSession(
+      id: "ses_run", title: "Running", projectID: "p", directory: "/p",
+      updatedAt: now.addingTimeInterval(-600)
+    )
+    let cache = CachedHomeSnapshot(
+      serverID: saved.persistenceID,
+      snapshot: .init(projects: [], sessions: [waiting, unread, staleRun], activeSessionIDs: [staleRun.id, waiting.id]),
+      capturedAt: now.addingTimeInterval(-600),
+      attentionSessionIDs: [waiting.id]
+    )
+    let app = withDependencies { $0.homeSnapshotDate = .constant(now) } operation: { () -> AppFeature.State in
+      let persisted = AppFeature.State()
+      persisted.$savedServer.withLock { $0 = saved }
+      persisted.$cachedHomeSnapshots.withLock { $0[saved.persistenceID] = cache }
+      return AppFeature.State()
+    }
+    let home = try #require(app.home)
+    #expect(home.connectionStatus == .reconnecting)
+    #expect(home.indicator(for: waiting) == .attention)
+    #expect(home.indicator(for: unread) == .unread)
+    #expect(home.indicator(for: staleRun) == .none)
+    #expect(home.drawerBadge(excluding: nil) == .attention)
+    // Equal timestamps tie-break deterministically by ascending session ID.
+    #expect(home.recentSessions.map(\.id) == ["ses_run", "ses_unread", "ses_wait"])
+  }
+
+  @Test @MainActor func unloadedDraftWaitsForSnapshotBeforeColdLaunchReady() {
+    let saved = OpenCodeServer(url: "https://empty-cache.example", username: "dev", password: "secret")
+    var app = AppFeature.State()
+    app.restoreCachedHome(for: saved, status: .reconnecting, now: Date(timeIntervalSince1970: 1_000))
+    #expect(app.home?.sessionDetail?.session == nil)
+    #expect(app.home?.snapshotLoaded == false)
+    #expect(app.isColdLaunchContentReady == false)
+    app.home?.snapshotLoaded = true
+    #expect(app.isColdLaunchContentReady == true)
+  }
+
+  @Test @MainActor func sessionCellHeightMatchesAcrossSelection() {
+    let server = OpenCodeServer(url: "https://height.example", username: "dev", password: "")
+    let session = OpenCodeSession(id: "s", title: "Row", projectID: "p", directory: "/p", updatedAt: .now)
+    let style = DrawerListStyle()
+    let base = DrawerListRow(
+      session: session, isPinnedSection: false, selected: false, indicator: .none,
+      muted: false, unread: false, isLifted: false, time: "now", project: nil,
+      server: server, reducedMotion: false, increasedContrast: false, style: style
+    )
+    var selected = base
+    selected.selected = true
+    let traits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraLarge)
+    #expect(DrawerListSessionCell.height(for: base, traits: traits) == DrawerListSessionCell.height(for: selected, traits: traits))
+  }
 }

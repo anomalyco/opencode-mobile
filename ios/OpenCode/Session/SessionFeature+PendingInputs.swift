@@ -85,7 +85,7 @@ extension SessionFeature {
       var effects = [change]
       if let pick, pick == state.pendingModel { effects.append(applyQueuedPick(pick, sessionID: session.id, server: state.server)) }
       if let agentPick, agentPick == state.sendAgent {
-        effects.append(applyQueuedAgentPick(agentPick, sessionID: session.id, server: state.server))
+        effects.append(applyQueuedAgentPick(agentPick, sessionID: session.id, in: &state))
       }
       return .merge(effects)
 
@@ -553,7 +553,7 @@ extension SessionFeature {
     let rows = Self.promptRows(
       messageID: id, text: input.text, source: input.source,
       images: (localImages?.isEmpty == false ? localImages : nil) ?? input.images,
-      fileReferences: input.files, inlineFiles: input.inlineFiles
+      fileReferences: input.files, inlineFiles: input.inlineFiles, quotes: input.quotes
     )
     guard !rows.isEmpty else { return }
     let previousFirstID = state.visibleItems.first?.id
@@ -612,7 +612,7 @@ extension SessionFeature {
 
     func contains(_ item: OpenCodeTranscriptItem) -> Bool {
       switch item {
-      case let .userText(id, _, _), let .compaction(id, _), let .modelSwitch(id, _, _, _):
+      case let .userText(id, _, _, _), let .compaction(id, _), let .modelSwitch(id, _, _, _):
         id == messageID
       case let .userImages(id, _):
         id == images

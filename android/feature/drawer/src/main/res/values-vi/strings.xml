@@ -27,11 +27,8 @@
     <string name="drawer_shortcut_previous">Phiên trước</string>
     <string name="drawer_shortcut_next">Phiên tiếp theo</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Đã lưu trữ</string>
-    <string name="drawer_archived_search_placeholder">Tìm phiên đã lưu trữ</string>
-    <string name="drawer_archived_empty">Không có phiên đã lưu trữ</string>
-    <string name="drawer_no_results">Không có kết quả</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Đã chọn</string>
@@ -49,13 +46,23 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Đã ghim</string>
-    <string name="drawer_section_recents">Gần đây</string>
-    <string name="drawer_section_open">Đang mở</string>
-    <string name="drawer_section_today">Hôm nay</string>
-    <string name="drawer_section_older">Cũ hơn</string>
-    <string name="drawer_show_all">Hiển thị tất cả</string>
-    <string name="drawer_all_projects">Tất cả dự án</string>
+    <string name="drawer_section_recent">Gần đây</string>
+    <string name="drawer_section_unread">Chưa đọc</string>
+    <string name="drawer_section_running">Đang chạy</string>
+    <string name="drawer_section_projects">Dự án</string>
+    <string name="drawer_section_collapsed_state">Đã thu gọn</string>
+    <string name="drawer_section_expanded_state">Đã mở rộng</string>
+    <plurals name="drawer_show_more">
+        <item quantity="other">Hiển thị thêm %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Phiên mới trong %1$s</string>
+    <string name="drawer_list_options">Tùy chọn danh sách</string>
+    <string name="drawer_list_options_group_by">Nhóm theo</string>
+    <string name="drawer_list_options_show">Hiển thị</string>
+    <string name="drawer_list_options_time">Thời gian</string>
+    <string name="drawer_list_options_project_subtitle">Ẩn khi nhóm theo dự án</string>
+    <string name="drawer_list_options_count">Số lượng phiên</string>
+    <string name="drawer_list_options_count_subtitle">Trên các mục đã thu gọn</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="other">%1$d phiên</item>
     </plurals>
@@ -80,11 +87,6 @@
         <item quantity="other">Xóa %1$d phiên?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Các phiên này sẽ bị xóa khỏi máy chủ trên mọi ứng dụng kết nối.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Cần bạn phản hồi</string>
-    <string name="drawer_inbox_working">Đang làm việc</string>
-    <string name="drawer_inbox_unread">Chưa đọc</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Mở danh sách phiên</string>
@@ -134,6 +136,7 @@
     <string name="drawer_row_needs_input_state">Cần bạn phản hồi</string>
     <string name="drawer_row_working_state">Đang làm việc</string>
     <string name="drawer_row_unread_state">Chưa đọc</string>
+    <string name="drawer_row_failed_state">Thất bại</string>
     <string name="drawer_row_unsent_failed_state">Không thể gửi</string>
     <string name="drawer_row_unsent_sending_state">Đang gửi</string>
 
@@ -176,4 +179,31 @@
     <string name="drawer_appearance_preview_change_scroll">Giữ nguyên vị trí cuộn khi văn bản xuất hiện.</string>
     <string name="drawer_appearance_preview_change_tools">Giúp **tiến trình công cụ** dễ theo dõi.</string>
     <string name="drawer_notifications_change_error">Không thể thay đổi thông báo. Hãy thử lại.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Gần đây</string>
+    <string name="drawer_sidebar_sort_manual">Thủ công</string>
+    <string name="drawer_sidebar_hidden_until_reply">Đã ẩn đến khi có phản hồi</string>
+    <string name="drawer_sidebar_sort">Sắp xếp</string>
+    <string name="drawer_sidebar_sections">Các mục</string>
+    <string name="drawer_sidebar_new_section">Mục mới</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Mục mới…</string>
+    <string name="drawer_sidebar_rename_section">Đổi tên mục</string>
+    <string name="drawer_sidebar_remove_section">Xóa mục</string>
+    <string name="drawer_sidebar_remove_from_section">Xóa khỏi mục</string>
+    <string name="drawer_sidebar_move_to_section">Chuyển vào mục</string>
+    <string name="drawer_sidebar_section_name_placeholder">Tên mục</string>
+    <string name="drawer_sidebar_create">Tạo</string>
+    <string name="drawer_sidebar_rename_named">Đổi tên %1$s</string>
+    <string name="drawer_sidebar_remove_named">Xóa %1$s</string>
+    <string name="drawer_sidebar_hide_all">Ẩn tất cả</string>
+    <string name="drawer_sidebar_hide_session">Ẩn phiên</string>
+    <string name="drawer_sidebar_hide_1h">Trong 1 giờ</string>
+    <string name="drawer_sidebar_hide_4h">Trong 4 giờ</string>
+    <string name="drawer_sidebar_hide_1d">Trong 1 ngày</string>
+    <string name="drawer_sidebar_hide_1w">Trong 1 tuần</string>
+    <string name="drawer_sidebar_hide_until_reply">Đến khi có phản hồi</string>
+    <string name="drawer_sidebar_hide_forever">Vĩnh viễn</string>
+    <string name="drawer_sidebar_move_up">Di chuyển lên</string>
+    <string name="drawer_sidebar_move_down">Di chuyển xuống</string>
 </resources>

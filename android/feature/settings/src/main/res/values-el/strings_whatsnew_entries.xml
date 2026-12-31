@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Η σύρση ακολουθεί το δάχτυλό σας</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Η συνεδρία που σύρετε στο πλαϊνό μενού μένει πλέον κάτω από το δάχτυλό σας, περνά πάνω από την κεφαλίδα, κυλά τη λίστα όταν φτάνει στις άκρες και μπαίνει στη θέση της μόλις την αφήσετε.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Εισερχόμενα στο πλαϊνό μενού</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Ενεργοποιήστε τα Εισερχόμενα στο πλαϊνό μενού στις Ρυθμίσεις › Πειραματικό › Πλαϊνό μενού για να βλέπετε τις συνεδρίες σαν εισερχόμενα: πρώτα όσες χρειάζονται απάντησή σας, μετά τις αδιάβαστες, καθεμία με το έργο και την τελευταία απάντηση. Σύρετε μια συνεδρία για να τη σημειώσετε ως διαβασμένη ή να την αρχειοθετήσετε.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Η πρώτη συνεδρία είναι έτοιμη</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Η ζευγοποίηση του πρώτου σας υπολογιστή ανοίγει πλέον μια νέα συνεδρία στο πιο πρόσφατο έργο του, με μερικές ερωτήσεις για δοκιμή. Ένα πάτημα επιβεβαιώνει τη σύνδεση. Σε νέα εγκατάσταση, το Τι νέο υπάρχει είναι ήδη σημειωμένο ως διαβασμένο.</string>
@@ -868,10 +864,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Η νέα ενιαία επιλογή αντικαθιστά το παλιό πλαίσιο μοντέλων και ο διακόπτης της αφαιρέθηκε από τις Ρυθμίσεις › Πειραματικό.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Πατήστε το μοντέλο στο πλαίσιο μηνύματος και σύρετε μια γραμμή για προσθήκη στα αγαπημένα</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Ευανάγνωστο «Σύνδεση μέσω…»</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Όταν μια κλήση συνδέεται μέσω διακομιστή, η ένδειξη «Σύνδεση μέσω…» εμφανίζεται σε γυάλινο φόντο, ώστε να μη μπερδεύεται με τα μηνύματα πίσω της.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Νέες συνεδρίες με το προεπιλεγμένο μοντέλο σας</string>
     <string name="settings_whatsnew_entry_default_model_summary">Οι νέες συνεδρίες ξεκινούν με το προεπιλεγμένο μοντέλο σας στο OpenCode και το τελευταίο επίπεδο συλλογιστικής που επιλέξατε γι’ αυτό, αντί για το μοντέλο της προηγούμενης συνεδρίας.</string>
@@ -909,6 +901,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Σενάρια στο παρασκήνιο</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Τα σενάρια που μεταφέρει ο πράκτορας στο παρασκήνιο εμφανίζονται δίπλα στους υποπράκτορες και τα κελύφη. Ένας υποπράκτορας παραμένει στη λίστα όσο εκτελούνται ακόμη εργασίες εικόνας, βίντεο ή σενάριά του. Μπορείτε να διακόψετε σενάρια ή υποπράκτορες από τη λίστα.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Πιο διακριτική έναρξη κλήσης</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Κατά τη σύνδεση μιας κλήσης, δεν εμφανίζεται πλέον η ένδειξη «Σύνδεση μέσω…» πάνω από το πλαίσιο μηνύματος. Η κίνηση της ίδιας της κλήσης δείχνει ότι ξεκινά.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Νέες οθόνες ζευγοποίησης</string>

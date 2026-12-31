@@ -114,17 +114,33 @@ nonisolated extension OpenCodeClient {
     roots: [OpenCodeSession],
     directories: [String]
   ) async throws(OpenCodeClientError) -> Set<String> {
-    var pendingSessionIDs: Set<String> = []
+    try await requestHomeAttentionBreakdown(server, roots: roots, directories: directories).all
+  }
+
+  @concurrent
+  static func requestHomeAttentionBreakdown(
+    _ server: OpenCodeServer,
+    roots: [OpenCodeSession],
+    directories: [String]
+  ) async throws(OpenCodeClientError) -> OpenCodeAttention {
+    var permissionIDs: Set<String> = []
+    var formIDs: Set<String> = []
     for requests in try await requestLocationPendingRequests(server, directories: directories) {
-      pendingSessionIDs.formUnion(requests.permissions.map(\.sessionID))
-      pendingSessionIDs.formUnion(requests.forms.map(\.sessionID).filter { $0 != "global" })
+      permissionIDs.formUnion(requests.permissions.map(\.sessionID))
+      formIDs.formUnion(requests.forms.map(\.sessionID).filter { $0 != "global" })
     }
-    var attentionRoots: Set<String> = []
     var knownRoots = Dictionary(roots.map { ($0.id, $0.id) }, uniquingKeysWith: { first, _ in first })
-    for sessionID in pendingSessionIDs {
-      attentionRoots.insert(try await requestRootSessionID(server, sessionID: sessionID, knownRoots: &knownRoots))
+    var approvals: Set<String> = []
+    for sessionID in permissionIDs {
+      approvals.insert(try await requestRootSessionID(server, sessionID: sessionID, knownRoots: &knownRoots))
     }
-    return attentionRoots
+    var questions: Set<String> = []
+    for sessionID in formIDs {
+      let root = try await requestRootSessionID(server, sessionID: sessionID, knownRoots: &knownRoots)
+      // Approval wins when both a permission and a form are pending on one root.
+      if !approvals.contains(root) { questions.insert(root) }
+    }
+    return OpenCodeAttention(approvals: approvals, questions: questions)
   }
 
   private static func requestRootSessionID(
@@ -171,6 +187,35 @@ nonisolated extension OpenCodeClient {
         server: server
       )
     }
+  }
+
+  static func requestSavedPermissions(
+    _ server: OpenCodeServer,
+    directory: String?,
+    projectID: String?
+  ) async throws(OpenCodeClientError) -> [OpenCodeSavedPermission] {
+    var query = locationQuery(directory)
+    if let projectID = projectID?.nonEmpty {
+      query.append(URLQueryItem(name: "projectID", value: projectID))
+    }
+    let payload: DataPayload<[OpenCodeSavedPermission]> = try await request(
+      path: "/api/permission/saved",
+      query: query,
+      server: server
+    )
+    return payload.data
+  }
+
+  static func requestDeleteSavedPermission(
+    _ server: OpenCodeServer,
+    id: String
+  ) async throws(OpenCodeClientError) {
+    _ = try await perform(
+      path: "/api/permission/saved/\(id)",
+      method: "DELETE",
+      idempotency: .idempotent,
+      server: server
+    )
   }
 
   /// Whether a permission request is still pending on the server: answered or

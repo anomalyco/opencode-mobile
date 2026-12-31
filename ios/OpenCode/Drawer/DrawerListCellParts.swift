@@ -36,17 +36,19 @@ enum DrawerListFonts {
   }
 }
 
-/// The Working ring in layers: an open arc with a fading tail, turned by a Core
-/// Animation rotation (`RenderServerLoop`), so the render server spins it with
-/// no main-thread work per frame, and it's back turning after the app was
-/// suspended. Stops under Reduce Motion; opaque tail under Reduce
-/// Transparency or Increase Contrast.
+/// Desktop's "Soft Radar" activity indicator: a stationary 5x5 dot matrix
+/// (16-unit viewBox, 2-unit dot, 3-unit pitch, steady center dot) with a
+/// clockwise conic sweep and 48% fading trail driven on the Core Animation
+/// render server (`RenderServerLoop`). Zero main-thread work per frame,
+/// phase-locked across every visible row, and still under Reduce Motion.
 final class DrawerListActivityRing: UIView {
-  private let gradient = CAGradientLayer()
-  private let arc = CAShapeLayer()
-  /// One turn per half of `Motion.sweepPeriod`, in step with every sweep.
+  private let sweepHost = CALayer()
+  let sweepLayer = CAGradientLayer()
+  private let dotsMask = CAShapeLayer()
+  private let centerDot = CALayer()
+  /// One clockwise sweep per `Motion.sweepPeriod`, in step across every row.
   private lazy var spin = RenderServerLoop.sweep(
-    layer: layer, key: "spin", keyPath: "transform.rotation.z", from: 0, to: Double.pi * 2, fraction: 0.5
+    layer: sweepLayer, key: "spin", keyPath: "transform.rotation.z", from: 0, to: Double.pi * 2, fraction: 1
   )
   var isSpinning: Bool {
     get { spin.isEnabled }
@@ -59,17 +61,16 @@ final class DrawerListActivityRing: UIView {
   override init(frame: CGRect) {
     super.init(frame: frame)
     isUserInteractionEnabled = false
-    gradient.type = .conic
-    gradient.startPoint = CGPoint(x: 0.5, y: 0.5)
-    gradient.endPoint = CGPoint(x: 1, y: 0.5)
-    gradient.locations = [0, 0.72, 0.78, 0.9]
-    arc.fillColor = nil
-    arc.strokeColor = UIColor.black.cgColor
-    arc.lineWidth = 1.8
-    arc.lineCap = .round
-    arc.strokeEnd = 0.72
-    gradient.mask = arc
-    layer.addSublayer(gradient)
+    sweepLayer.type = .conic
+    sweepLayer.startPoint = CGPoint(x: 0.5, y: 0.5)
+    sweepLayer.endPoint = CGPoint(x: 0.5, y: 0)
+    // Sampled from Desktop's `spinner-radar.ts` (48% trail into the lit head).
+    sweepLayer.locations = [0, 0.48, 0.60, 0.72, 0.80, 0.88, 0.92, 0.96, 1]
+    dotsMask.fillColor = UIColor.black.cgColor
+    sweepHost.addSublayer(sweepLayer)
+    sweepHost.mask = dotsMask
+    layer.addSublayer(sweepHost)
+    layer.addSublayer(centerDot)
     updateColors()
     registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (view: Self, _) in
       view.updateColors()
@@ -79,18 +80,64 @@ final class DrawerListActivityRing: UIView {
   @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
 
   private func updateColors() {
-    let color = UIColor.secondaryLabel.resolvedColor(with: traitCollection)
-    let tail = color.withAlphaComponent(opaqueTail ? color.cgColor.alpha : 0)
-    gradient.colors = [tail.cgColor, color.cgColor, color.cgColor, tail.cgColor]
+    let base = UIColor.label.resolvedColor(with: traitCollection)
+    let peak: CGFloat = opaqueTail ? 0.90 : 0.72
+    let dim: CGFloat = opaqueTail ? 0.34 : 0.20
+    func stop(_ level: CGFloat) -> CGColor {
+      base.withAlphaComponent(peak * (dim + (1 - dim) * level)).cgColor
+    }
+    sweepLayer.colors = [
+      stop(0),
+      stop(0),
+      stop(0.55 * 0.081),
+      stop(0.55 * 0.238),
+      stop(0.55 * 0.599),
+      stop(0.55 * 0.934),
+      stop(0.55),
+      stop(1),
+      stop(0),
+    ]
+    centerDot.backgroundColor = stop(opaqueTail ? 0.85 : 0.55)
   }
 
   override func layoutSubviews() {
     super.layoutSubviews()
+    let side = min(bounds.width, bounds.height)
+    guard side > 0 else { return }
+    let unit = side / 16
+    let dot = 2 * unit
+    let pitch = 3 * unit
+    let radius = dot * 0.22
+    let originX = (bounds.width - side) / 2
+    let originY = (bounds.height - side) / 2
+    let path = UIBezierPath()
+    for gy in -2...2 {
+      for gx in -2...2 where !(gx == 0 && gy == 0) {
+        let rect = CGRect(
+          x: originX + 8 * unit + CGFloat(gx) * pitch - dot / 2,
+          y: originY + 8 * unit + CGFloat(gy) * pitch - dot / 2,
+          width: dot,
+          height: dot
+        )
+        path.append(UIBezierPath(roundedRect: rect, cornerRadius: radius))
+      }
+    }
     CATransaction.begin()
     CATransaction.setDisableActions(true)
-    gradient.frame = bounds
-    arc.frame = bounds
-    arc.path = UIBezierPath(ovalIn: bounds.insetBy(dx: 0.9, dy: 0.9)).cgPath
+    sweepHost.frame = bounds
+    dotsMask.frame = bounds
+    dotsMask.path = path.cgPath
+    // Oversize the rotating conic layer so its corners cover the 5x5 grid at 45 degrees.
+    let diag = ceil(hypot(bounds.width, bounds.height)) + 2
+    sweepLayer.bounds = CGRect(x: 0, y: 0, width: diag, height: diag)
+    sweepLayer.position = CGPoint(x: bounds.midX, y: bounds.midY)
+    centerDot.frame = CGRect(
+      x: originX + 8 * unit - dot / 2,
+      y: originY + 8 * unit - dot / 2,
+      width: dot,
+      height: dot
+    )
+    centerDot.cornerRadius = radius
     CATransaction.commit()
   }
 
@@ -221,9 +268,18 @@ final class DrawerListProjectTile: UIView {
 
   private func show(_ icon: ProjectIcon) {
     self.icon = icon
-    guard window != nil else { render(); return }
+    guard window != nil, UIView.areAnimationsEnabled, !isHiddenInHierarchy else { render(); return }
     // The initial and palette dissolve into the icon (`Motion.swap`).
     Motion.swap.crossDissolve(self, reduceMotion: reducedMotion) { self.render() }
+  }
+
+  private var isHiddenInHierarchy: Bool {
+    var current: UIView? = self
+    while let view = current {
+      if view.isHidden { return true }
+      current = view.superview
+    }
+    return false
   }
 
   private func render() {
@@ -472,7 +528,7 @@ enum ProjectTileLighting {
 }
 
 /// Lightweight SwiftUI bridge around `DrawerListProjectTile` for secondary project
-/// surfaces (draft project list, project picker sheet, inbox & archived rows).
+/// surfaces (draft project list, project picker sheet, archived rows).
 struct ProjectIconTile: View {
   let project: OpenCodeProject
   let server: OpenCodeServer

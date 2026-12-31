@@ -102,7 +102,8 @@ nonisolated struct OpenCodeModel: Equatable, Identifiable, Sendable {
   var canonicalProviderID: String? = nil
   var providerName: String? = nil
 
-  var providerTitle: String { providerName ?? ModelProviderGroup.title(for: providerID) }
+  /// The server's `/api/provider` name, else the raw ID, as on desktop.
+  var providerTitle: String { providerName ?? providerID }
 
   /// The catalog key: unique per provider, unlike `modelID`, which entries
   /// such as a model and its Fast mode share.
@@ -277,6 +278,18 @@ nonisolated struct OpenCodeSession: Equatable, Codable, Identifiable, Sendable {
   var revertMessageID: String? = nil
   /// When the session was archived (`time.archived`); nil while it isn't.
   var archivedMilliseconds: Int64? = nil
+  /// When the current run started (`time.busy`), used to sort Running oldest first.
+  var busyMilliseconds: Int64? = nil
+  /// How the last completed run ended (`succeeded`, `failed`, `interrupted`).
+  var outcome: String? = nil
+}
+
+/// Pending-request roots split by kind so questions sort before approvals.
+nonisolated struct OpenCodeAttention: Equatable, Sendable {
+  var approvals: Set<String> = []
+  /// Roots with a pending form/question and no pending permission approval.
+  var questions: Set<String> = []
+  var all: Set<String> { approvals.union(questions) }
 }
 
 nonisolated extension OpenCodeSession {
@@ -304,6 +317,8 @@ nonisolated extension OpenCodeSession {
     alwaysNotify = try container.decodeIfPresent(Bool.self, forKey: .alwaysNotify) ?? false
     revertMessageID = try container.decodeIfPresent(String.self, forKey: .revertMessageID)
     archivedMilliseconds = try container.decodeIfPresent(Int64.self, forKey: .archivedMilliseconds)
+    busyMilliseconds = try container.decodeIfPresent(Int64.self, forKey: .busyMilliseconds)
+    outcome = try container.decodeIfPresent(String.self, forKey: .outcome)
   }
 }
 
@@ -461,16 +476,29 @@ nonisolated enum SessionActivity {
   }
 
   static func ancestors(of active: Set<String>, parents: [String: String]) -> Set<String> {
+    guard !active.isEmpty, !parents.isEmpty else { return active }
     var busy = active
     for id in active {
       var current = id
-      var visited: Set<String> = [id]
-      while let parent = parents[current], visited.insert(parent).inserted {
-        busy.insert(parent)
-        current = parent
-      }
+      // A parent already in `busy` has its own chain walked, now or later.
+      while let parent = parents[current], busy.insert(parent).inserted { current = parent }
     }
     return busy
+  }
+
+  /// Whether `ancestor` is above `id` on its chain, without building a set.
+  /// `id` itself doesn't count. No chain is longer than `parents`, so the
+  /// walk ends on a cycle.
+  static func hasAncestor(_ ancestor: String, above id: String, parents: [String: String]) -> Bool {
+    guard ancestor != id else { return false }
+    var current = id
+    var remaining = parents.count
+    while remaining > 0, let parent = parents[current] {
+      if parent == ancestor { return true }
+      current = parent
+      remaining -= 1
+    }
+    return false
   }
 
   /// The parent links on the chains above `active`: all a cache needs.

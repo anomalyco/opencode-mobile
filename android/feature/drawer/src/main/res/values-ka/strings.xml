@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">წინა სესია</string>
     <string name="drawer_shortcut_next">შემდეგი სესია</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">დაარქივებული</string>
-    <string name="drawer_archived_search_placeholder">არქივში ძებნა</string>
-    <string name="drawer_archived_empty">დაარქივებული სესიები არ არის</string>
-    <string name="drawer_no_results">შედეგები არ არის</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">არჩეულია</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">ჩამაგრებული</string>
-    <string name="drawer_section_recents">ბოლო</string>
-    <string name="drawer_section_open">ღია</string>
-    <string name="drawer_section_today">დღეს</string>
-    <string name="drawer_section_older">ძველი</string>
-    <string name="drawer_show_all">ყველას ჩვენება</string>
-    <string name="drawer_all_projects">ყველა პროექტი</string>
+    <string name="drawer_section_recent">ბოლო</string>
+    <string name="drawer_section_unread">წაუკითხავი</string>
+    <string name="drawer_section_running">მიმდინარეობს</string>
+    <string name="drawer_section_projects">პროექტები</string>
+    <string name="drawer_section_collapsed_state">ჩაკეცილი</string>
+    <string name="drawer_section_expanded_state">გაშლილი</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">კიდევ %1$d-ის ჩვენება</item>
+        <item quantity="other">კიდევ %1$d-ის ჩვენება</item>
+    </plurals>
     <string name="drawer_new_session_in_project">ახალი სესია პროექტში %1$s</string>
+    <string name="drawer_list_options">სიის პარამეტრები</string>
+    <string name="drawer_list_options_group_by">დაჯგუფება</string>
+    <string name="drawer_list_options_show">ჩვენება</string>
+    <string name="drawer_list_options_time">დრო</string>
+    <string name="drawer_list_options_project_subtitle">დამალულია პროექტის მიხედვით დაჯგუფებისას</string>
+    <string name="drawer_list_options_count">სესიების რაოდენობა</string>
+    <string name="drawer_list_options_count_subtitle">ჩაკეცილ სექციებზე</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d სესია</item>
         <item quantity="other">%1$d სესია</item>
@@ -84,11 +92,6 @@
         <item quantity="other">წაიშალოს %1$d სესია?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">ეს სესიები სერვერიდან ყველა კლიენტისთვის წაიშლება.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">საჭიროა თქვენი პასუხი</string>
-    <string name="drawer_inbox_working">მუშაობს</string>
-    <string name="drawer_inbox_unread">წაუკითხავი</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">სესიების გახსნა</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">საჭიროა თქვენი პასუხი</string>
     <string name="drawer_row_working_state">მუშაობს</string>
     <string name="drawer_row_unread_state">წაუკითხავი</string>
+    <string name="drawer_row_failed_state">ვერ შესრულდა</string>
     <string name="drawer_row_unsent_failed_state">გაგზავნა ვერ მოხერხდა</string>
     <string name="drawer_row_unsent_sending_state">იგზავნება</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">ტექსტის გამოჩენისას გადახვევის პოზიციას შევინარჩუნებდი.</string>
     <string name="drawer_appearance_preview_change_tools">**ხელსაწყოს პროგრესს** თვალსაჩინოს გავხდიდი.</string>
     <string name="drawer_notifications_change_error">შეტყობინებების შეცვლა ვერ მოხერხდა. ხელახლა სცადეთ.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">უახლესი</string>
+    <string name="drawer_sidebar_sort_manual">ხელით</string>
+    <string name="drawer_sidebar_hidden_until_reply">დამალულია პასუხამდე</string>
+    <string name="drawer_sidebar_sort">დალაგება</string>
+    <string name="drawer_sidebar_sections">სექციები</string>
+    <string name="drawer_sidebar_new_section">ახალი სექცია</string>
+    <string name="drawer_sidebar_new_section_ellipsis">ახალი სექცია…</string>
+    <string name="drawer_sidebar_rename_section">სექციის გადარქმევა</string>
+    <string name="drawer_sidebar_remove_section">სექციის ამოშლა</string>
+    <string name="drawer_sidebar_remove_from_section">სექციიდან ამოღება</string>
+    <string name="drawer_sidebar_move_to_section">სექციაში გადატანა</string>
+    <string name="drawer_sidebar_section_name_placeholder">სექციის სახელი</string>
+    <string name="drawer_sidebar_create">შექმნა</string>
+    <string name="drawer_sidebar_rename_named">გადარქმევა: %1$s</string>
+    <string name="drawer_sidebar_remove_named">ამოშლა: %1$s</string>
+    <string name="drawer_sidebar_hide_all">ყველას დამალვა</string>
+    <string name="drawer_sidebar_hide_session">სესიის დამალვა</string>
+    <string name="drawer_sidebar_hide_1h">1 საათით</string>
+    <string name="drawer_sidebar_hide_4h">4 საათით</string>
+    <string name="drawer_sidebar_hide_1d">1 დღით</string>
+    <string name="drawer_sidebar_hide_1w">1 კვირით</string>
+    <string name="drawer_sidebar_hide_until_reply">პასუხამდე</string>
+    <string name="drawer_sidebar_hide_forever">სამუდამოდ</string>
+    <string name="drawer_sidebar_move_up">ზემოთ გადატანა</string>
+    <string name="drawer_sidebar_move_down">ქვემოთ გადატანა</string>
 </resources>

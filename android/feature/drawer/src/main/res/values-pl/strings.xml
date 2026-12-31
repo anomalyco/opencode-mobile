@@ -30,11 +30,8 @@
     <string name="drawer_shortcut_previous">Poprzednia sesja</string>
     <string name="drawer_shortcut_next">Następna sesja</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Zarchiwizowane</string>
-    <string name="drawer_archived_search_placeholder">Szukaj w archiwum</string>
-    <string name="drawer_archived_empty">Brak zarchiwizowanych sesji</string>
-    <string name="drawer_no_results">Brak wyników</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Wybrana</string>
@@ -52,13 +49,26 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Przypięte</string>
-    <string name="drawer_section_recents">Ostatnie</string>
-    <string name="drawer_section_open">Otwarte</string>
-    <string name="drawer_section_today">Dzisiaj</string>
-    <string name="drawer_section_older">Starsze</string>
-    <string name="drawer_show_all">Pokaż wszystkie</string>
-    <string name="drawer_all_projects">Wszystkie projekty</string>
+    <string name="drawer_section_recent">Ostatnie</string>
+    <string name="drawer_section_unread">Nieprzeczytane</string>
+    <string name="drawer_section_running">Działające</string>
+    <string name="drawer_section_projects">Projekty</string>
+    <string name="drawer_section_collapsed_state">Zwinięte</string>
+    <string name="drawer_section_expanded_state">Rozwinięte</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Pokaż jeszcze %1$d</item>
+        <item quantity="few">Pokaż jeszcze %1$d</item>
+        <item quantity="many">Pokaż jeszcze %1$d</item>
+        <item quantity="other">Pokaż jeszcze %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Nowa sesja w %1$s</string>
+    <string name="drawer_list_options">Opcje listy</string>
+    <string name="drawer_list_options_group_by">Grupuj według</string>
+    <string name="drawer_list_options_show">Pokaż</string>
+    <string name="drawer_list_options_time">Czas</string>
+    <string name="drawer_list_options_project_subtitle">Ukryte przy grupowaniu według projektu</string>
+    <string name="drawer_list_options_count">Liczba sesji</string>
+    <string name="drawer_list_options_count_subtitle">W zwiniętych sekcjach</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d sesja</item>
         <item quantity="few">%1$d sesje</item>
@@ -92,11 +102,6 @@
         <item quantity="other">Usunąć %1$d sesji?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Sesje zostaną usunięte z serwera dla wszystkich klientów.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Potrzebna jest twoja odpowiedź</string>
-    <string name="drawer_inbox_working">Pracuje</string>
-    <string name="drawer_inbox_unread">Nieprzeczytane</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Otwórz sesje</string>
@@ -146,6 +151,7 @@
     <string name="drawer_row_needs_input_state">Potrzebna jest twoja odpowiedź</string>
     <string name="drawer_row_working_state">Pracuje</string>
     <string name="drawer_row_unread_state">Nieprzeczytane</string>
+    <string name="drawer_row_failed_state">Niepowodzenie</string>
     <string name="drawer_row_unsent_failed_state">Nie udało się wysłać</string>
     <string name="drawer_row_unsent_sending_state">Wysyłanie</string>
 
@@ -206,4 +212,31 @@
     <string name="drawer_appearance_preview_change_scroll">Zachowywać pozycję przewijania, gdy napływa tekst.</string>
     <string name="drawer_appearance_preview_change_tools">Zadbać o czytelny **postęp narzędzi**.</string>
     <string name="drawer_notifications_change_error">Nie udało się zmienić powiadomień. Spróbuj ponownie.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Ostatnie</string>
+    <string name="drawer_sidebar_sort_manual">Ręcznie</string>
+    <string name="drawer_sidebar_hidden_until_reply">Ukryto do odpowiedzi</string>
+    <string name="drawer_sidebar_sort">Sortuj</string>
+    <string name="drawer_sidebar_sections">Sekcje</string>
+    <string name="drawer_sidebar_new_section">Nowa sekcja</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Nowa sekcja…</string>
+    <string name="drawer_sidebar_rename_section">Zmień nazwę sekcji</string>
+    <string name="drawer_sidebar_remove_section">Usuń sekcję</string>
+    <string name="drawer_sidebar_remove_from_section">Usuń z sekcji</string>
+    <string name="drawer_sidebar_move_to_section">Przenieś do sekcji</string>
+    <string name="drawer_sidebar_section_name_placeholder">Nazwa sekcji</string>
+    <string name="drawer_sidebar_create">Utwórz</string>
+    <string name="drawer_sidebar_rename_named">Zmień nazwę: %1$s</string>
+    <string name="drawer_sidebar_remove_named">Usuń: %1$s</string>
+    <string name="drawer_sidebar_hide_all">Ukryj wszystkie</string>
+    <string name="drawer_sidebar_hide_session">Ukryj sesję</string>
+    <string name="drawer_sidebar_hide_1h">Na 1 godzinę</string>
+    <string name="drawer_sidebar_hide_4h">Na 4 godziny</string>
+    <string name="drawer_sidebar_hide_1d">Na 1 dzień</string>
+    <string name="drawer_sidebar_hide_1w">Na 1 tydzień</string>
+    <string name="drawer_sidebar_hide_until_reply">Do odpowiedzi</string>
+    <string name="drawer_sidebar_hide_forever">Na zawsze</string>
+    <string name="drawer_sidebar_move_up">Przesuń w górę</string>
+    <string name="drawer_sidebar_move_down">Przesuń w dół</string>
 </resources>

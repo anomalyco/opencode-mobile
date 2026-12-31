@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">संक्षिप्त</string>
     <string name="session_background_work_expanded_description">विस्तारित</string>
     <string name="session_background_work_open_subagent_label">उप-एजेन्टको सत्र खोल्नुहोस्</string>
+    <string name="session_background_work_subagent_of">%1$s को उप-एजेन्ट</string>
     <string name="session_background_work_show_shell_label">शेलको आउटपुट देखाउनुहोस्</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">लक्ष्य देखाउनुहोस्</string>
@@ -247,6 +248,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s मा फेरि जडान गर्दै…</string>
+    <string name="session_call_reconnecting">फेरि जडान गर्दै…</string>
     <string name="session_server_connect_failed">%1$s मा जडान गर्न सकिएन</string>
     <string name="session_server_sign_in_failed">%1$s मा साइन इन गर्न सकिएन</string>
     <string name="session_server_pair_again">फेरि जोड्ने</string>
@@ -346,4 +348,10 @@
     <string name="session_media_loading_earlier">लोड गर्दै…</string>
     <string name="session_media_earlier_failed">अघिल्ला सन्देशहरू लोड गर्न सकिएन। आफ्नो जडान जाँच गरेर फेरि प्रयास गर्नुहोस्।</string>
     <string name="session_media_earlier_nothing_new">भर्खरै लोड भएका सन्देशहरूमा यहाँ केही नयाँ छैन। अघिल्ला सन्देशहरूमा थप हुन सक्छ।</string>
+    <string name="session_permission_always_allowed">%1$s लाई सधैं अनुमति दिइयो</string>
+    <string name="session_permission_only_once">एक पटक मात्र</string>
+    <string name="session_permission_allowed_once_only">एक पटक मात्र अनुमति दिइयो</string>
+    <string name="session_permission_undo_failed">सुरक्षित गरिएको अनुमति हटाउन सकिएन</string>
+    <string name="session_permission_deny_placeholder">OpenCode लाई फरक तरिकाले के गर्ने भन्नुहोस्…</string>
+    <string name="session_permission_deny_and_send">अस्वीकार गरी पठाउनुहोस्</string>
 </resources>

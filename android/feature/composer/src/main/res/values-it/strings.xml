@@ -82,7 +82,25 @@
     <string name="composer_request_summary_show_command_action">Mostra il comando completo</string>
     <string name="composer_request_summary_show_details_action">Mostra tutti i dettagli</string>
     <string name="composer_request_allow_once">Consenti una volta</string>
+    <string name="composer_request_allow">Consenti</string>
     <string name="composer_request_sending_description">Invio</string>
+    <string name="composer_permission_command">Eseguire questo comando?</string>
+    <string name="composer_permission_commands">Eseguire questi comandi?</string>
+    <string name="composer_permission_read">Leggere questo file?</string>
+    <string name="composer_permission_reads">Leggere questi file?</string>
+    <string name="composer_permission_edit">Modificare questo file?</string>
+    <string name="composer_permission_edits">Modificare questi file?</string>
+    <string name="composer_permission_directory">Accedere a questa directory esterna?</string>
+    <string name="composer_permission_fetch">Recuperare questo URL?</string>
+    <string name="composer_permission_api">Chiamare l\'API di OpenCode?</string>
+    <string name="composer_permission_search">Cercare sul web?</string>
+    <string name="composer_permission_glob">Trovare file corrispondenti?</string>
+    <string name="composer_permission_grep">Cercare nel contenuto dei file?</string>
+    <string name="composer_permission_skill">Caricare questa competenza?</string>
+    <string name="composer_permission_question">Fare una domanda?</string>
+    <string name="composer_permission_todos">Aggiornare l\'elenco delle attività?</string>
+    <string name="composer_permission_task">Avviare questo subagente?</string>
+    <string name="composer_permission_tool">Consentire %1$s?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Richiesto da %1$s</string>

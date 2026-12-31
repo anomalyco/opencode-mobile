@@ -104,7 +104,7 @@ final class TourTests: GauntletUITestCase {
     for session in [2, 4] where !(row(session).value as? String ?? "").contains("Pinned") {
       contextAction(session: session, action: "Pin")
     }
-    XCTAssertTrue(app.staticTexts["Pinned"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["drawer-section-pinned"].waitForExistence(timeout: 5))
     row(4).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
       forDuration: 0.6,
       thenDragTo: row(2).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)),

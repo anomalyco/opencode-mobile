@@ -157,9 +157,9 @@ internal suspend fun requestModelCatalog(server: OpenCodeServer, directory: Stri
             } catch (_: OpenCodeClientError) { emptyMap() }
         }
         val payload = request<DataPayload<List<ModelInfoPayload>>>("/api/model", query = query, timeout = LOCATION_BOOT_TIMEOUT, server = server)
-        val active = payload.data.filter { it.enabled && it.status == "active" }
+        val available = payload.data.filter { it.enabled && it.status != "deprecated" }
         var version = OpenCodeReadCache.shared.serverVersion(server.persistenceID)
-        if (version == null && active.any { it.capabilities?.input?.contains("audio") == true }) {
+        if (version == null && available.any { it.advertisesAudio }) {
             try {
                 version = request<ServerInfoPayload>("/api/info", timeout = 3.seconds, retry = RetryPolicy.once, server = server).version
                 OpenCodeReadCache.shared.storeServerVersion(version, server.persistenceID)
@@ -168,7 +168,7 @@ internal suspend fun requestModelCatalog(server: OpenCodeServer, directory: Stri
         val names = providers.await()
         // An unread config counts as naming no model.
         OpenCodeModelCatalog(
-            active.map { it.model(version, names) },
+            available.map { it.model(version, names) },
             defaultPayload.await()?.data?.model(version, names),
             config.await()?.let(::configuredModel),
         )

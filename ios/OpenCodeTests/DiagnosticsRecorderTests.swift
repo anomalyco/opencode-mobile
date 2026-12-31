@@ -230,6 +230,42 @@ struct DiagnosticsRecorderTests {
   }
 
   @Test
+  func labMarkPostQueueDrainsInFIFOOrderAndBoundsBacklog() {
+    var queue = LabMarks.PostQueue(maxPending: 2)
+    let first = LabMarks.PostQueue.Item(name: "a", data: Data([1]))
+    let second = LabMarks.PostQueue.Item(name: "b", data: Data([2]))
+    let third = LabMarks.PostQueue.Item(name: "c", data: Data([3]))
+    let fourth = LabMarks.PostQueue.Item(name: "d", data: Data([4]))
+
+    let r1 = queue.enqueue(first)
+    #expect(r1.start == first && r1.dropped == nil && queue.isSending && queue.pendingCount == 0)
+    let r2 = queue.enqueue(second)
+    #expect(r2.start == nil && r2.dropped == nil && queue.pendingCount == 1)
+    let r3 = queue.enqueue(third)
+    #expect(r3.start == nil && r3.dropped == nil && queue.pendingCount == 2)
+    let r4 = queue.enqueue(fourth)
+    #expect(r4.start == nil && r4.dropped == "b" && queue.pendingCount == 2)
+
+    #expect(queue.finishCurrent() == third)
+    #expect(queue.finishCurrent() == fourth)
+    #expect(queue.finishCurrent() == nil)
+    #expect(!queue.isSending && queue.pendingCount == 0)
+
+    let r5 = queue.enqueue(first)
+    #expect(r5.start == first && r5.dropped == nil && queue.isSending)
+
+    // Exercise the head > 64 compaction path while keeping FIFO order.
+    for i in 0..<200 {
+      _ = queue.enqueue(.init(name: "m\(i)", data: Data([UInt8(i & 0xff)])))
+    }
+    #expect(queue.pendingCount == 2)
+    #expect(queue.finishCurrent()?.name == "m198")
+    #expect(queue.finishCurrent()?.name == "m199")
+    #expect(queue.finishCurrent() == nil)
+    #expect(!queue.isSending)
+  }
+
+  @Test
   func socketErrnosClassifyAsOfflineOrTimeout() {
     let posix = { (code: Int32) in DiagnosticsErrorCategory(NSError(domain: NSPOSIXErrorDomain, code: Int(code))) }
     for code in [ENOTCONN, ECONNRESET, ECONNABORTED, EPIPE, ENETDOWN, ENETUNREACH, EHOSTDOWN, EHOSTUNREACH] {

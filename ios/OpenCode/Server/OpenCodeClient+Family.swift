@@ -363,16 +363,18 @@ nonisolated extension OpenCodeClient {
       title: payload.title?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty ?? "Untitled session",
       projectID: payload.projectID,
       directory: payload.location.directory,
-      updatedAt: Date(timeIntervalSince1970: payload.time.updated / 1_000),
-      idleMilliseconds: payload.time.idle,
-      viewedMilliseconds: payload.time.viewed,
+      updatedAt: payload.time.lastUpdated.date,
+      idleMilliseconds: payload.time.idle?.value,
+      viewedMilliseconds: payload.time.viewed?.value,
       model: payload.model,
       parentID: payload.parentID,
       agent: payload.agent,
       cost: payload.cost,
       alwaysNotify: payload.metadata?.alwaysNotify == true,
       revertMessageID: payload.revert?.messageID,
-      archivedMilliseconds: payload.time.archived.map { Int64($0) }
+      archivedMilliseconds: payload.time.archived?.value,
+      busyMilliseconds: payload.time.busy?.value,
+      outcome: payload.outcome
     )
   }
 }

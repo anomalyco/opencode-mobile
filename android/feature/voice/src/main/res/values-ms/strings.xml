@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">Panggilan tamat</string>
     <string name="voice_notification_end">Tamatkan</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">Menyambung melalui %1$s…</string>
     <string name="voice_status_weak_connection">Sambungan lemah</string>
     <string name="voice_status_paused">Dijeda</string>
     <string name="voice_status_needs_input">Perlu input anda</string>

@@ -79,8 +79,10 @@
     <string name="media_file_error_unexpected_response">Strežnik je poslal nepričakovan odziv.</string>
     <string name="media_file_error_over_limit">Datoteka presega omejitev velikosti za prenos.</string>
     <string name="media_file_error_size_unknown">Strežnik ni sporočil velikosti priloge.</string>
+    <string name="media_file_error_cancelled">Prenos je bil preklican.</string>
 
     <!-- File viewer: download progress. %1$s and %2$s are file sizes, as “1.2 MB” -->
+    <string name="media_file_downloads_channel_name">Prenosi</string>
     <string name="media_file_downloading">Prenos…</string>
     <string name="media_file_downloading_size">Prenos %1$s</string>
     <string name="media_file_downloading_progress">Prenos %1$s od %2$s</string>
@@ -109,6 +111,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">Odpri %1$s</string>
+    <string name="media_inline_audio_error">Zvoka ni bilo mogoče predvajati</string>
+    <string name="media_inline_audio_format">Zvok</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">Nazaj na sejo</string>

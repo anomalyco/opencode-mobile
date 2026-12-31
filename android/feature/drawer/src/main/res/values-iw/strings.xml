@@ -29,11 +29,8 @@
     <string name="drawer_shortcut_previous">ההפעלה הקודמת</string>
     <string name="drawer_shortcut_next">ההפעלה הבאה</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">בארכיון</string>
-    <string name="drawer_archived_search_placeholder">חפש בארכיון</string>
-    <string name="drawer_archived_empty">אין הפעלות בארכיון</string>
-    <string name="drawer_no_results">אין תוצאות</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">נבחרה</string>
@@ -51,13 +48,25 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">מוצמדות</string>
-    <string name="drawer_section_recents">אחרונות</string>
-    <string name="drawer_section_open">פתוחות</string>
-    <string name="drawer_section_today">היום</string>
-    <string name="drawer_section_older">ישנות יותר</string>
-    <string name="drawer_show_all">הצג הכל</string>
-    <string name="drawer_all_projects">כל הפרויקטים</string>
+    <string name="drawer_section_recent">אחרונות</string>
+    <string name="drawer_section_unread">לא נקראו</string>
+    <string name="drawer_section_running">פועלות</string>
+    <string name="drawer_section_projects">פרויקטים</string>
+    <string name="drawer_section_collapsed_state">מכווץ</string>
+    <string name="drawer_section_expanded_state">מורחב</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">הצג עוד %1$d</item>
+        <item quantity="two">הצג עוד %1$d</item>
+        <item quantity="other">הצג עוד %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">הפעלה חדשה ב-%1$s</string>
+    <string name="drawer_list_options">אפשרויות רשימה</string>
+    <string name="drawer_list_options_group_by">קיבוץ לפי</string>
+    <string name="drawer_list_options_show">הצגה</string>
+    <string name="drawer_list_options_time">זמן</string>
+    <string name="drawer_list_options_project_subtitle">מוסתר בקיבוץ לפי פרויקט</string>
+    <string name="drawer_list_options_count">מספר הפעלות</string>
+    <string name="drawer_list_options_count_subtitle">במקטעים מכווצים</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">הפעלה %1$d</item>
         <item quantity="two">%1$d הפעלות</item>
@@ -88,11 +97,6 @@
         <item quantity="other">למחוק %1$d הפעלות?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">פעולה זו תסיר אותן מהשרת עבור כל הלקוחות.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">דורש את הקלט שלך</string>
-    <string name="drawer_inbox_working">בעבודה</string>
-    <string name="drawer_inbox_unread">לא נקראו</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">פתח הפעלות</string>
@@ -142,6 +146,7 @@
     <string name="drawer_row_needs_input_state">דורש את הקלט שלך</string>
     <string name="drawer_row_working_state">בעבודה</string>
     <string name="drawer_row_unread_state">לא נקראה</string>
+    <string name="drawer_row_failed_state">נכשל</string>
     <string name="drawer_row_unsent_failed_state">לא ניתן לשלוח</string>
     <string name="drawer_row_unsent_sending_state">שולח</string>
 
@@ -196,4 +201,31 @@
     <string name="drawer_appearance_preview_change_scroll">לשמור על מיקום הגלילה בזמן שמתקבל טקסט.</string>
     <string name="drawer_appearance_preview_change_tools">להפוך את **התקדמות הכלים** לקלה לסריקה.</string>
     <string name="drawer_notifications_change_error">לא ניתן לשנות את ההתראות. נסה שוב.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">אחרונים</string>
+    <string name="drawer_sidebar_sort_manual">ידני</string>
+    <string name="drawer_sidebar_hidden_until_reply">מוסתר עד לתגובה</string>
+    <string name="drawer_sidebar_sort">מיון</string>
+    <string name="drawer_sidebar_sections">מקטעים</string>
+    <string name="drawer_sidebar_new_section">מקטע חדש</string>
+    <string name="drawer_sidebar_new_section_ellipsis">מקטע חדש…</string>
+    <string name="drawer_sidebar_rename_section">שינוי שם המקטע</string>
+    <string name="drawer_sidebar_remove_section">הסרת המקטע</string>
+    <string name="drawer_sidebar_remove_from_section">הסרה מהמקטע</string>
+    <string name="drawer_sidebar_move_to_section">העברה למקטע</string>
+    <string name="drawer_sidebar_section_name_placeholder">שם המקטע</string>
+    <string name="drawer_sidebar_create">יצירה</string>
+    <string name="drawer_sidebar_rename_named">שינוי השם של %1$s</string>
+    <string name="drawer_sidebar_remove_named">הסרת %1$s</string>
+    <string name="drawer_sidebar_hide_all">הסתרת הכול</string>
+    <string name="drawer_sidebar_hide_session">הסתרת הסשן</string>
+    <string name="drawer_sidebar_hide_1h">למשך שעה</string>
+    <string name="drawer_sidebar_hide_4h">למשך 4 שעות</string>
+    <string name="drawer_sidebar_hide_1d">למשך יום</string>
+    <string name="drawer_sidebar_hide_1w">למשך שבוע</string>
+    <string name="drawer_sidebar_hide_until_reply">עד לתגובה</string>
+    <string name="drawer_sidebar_hide_forever">לתמיד</string>
+    <string name="drawer_sidebar_move_up">העברה למעלה</string>
+    <string name="drawer_sidebar_move_down">העברה למטה</string>
 </resources>

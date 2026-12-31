@@ -79,8 +79,10 @@
     <string name="media_file_error_unexpected_response">ເຊີບເວີສົ່ງຄຳຕອບທີ່ບໍ່ຄາດຄິດມາ.</string>
     <string name="media_file_error_over_limit">ໄຟລ໌ໃຫຍ່ເກີນຂີດຈຳກັດການດາວໂຫຼດ.</string>
     <string name="media_file_error_size_unknown">ເຊີບເວີບໍ່ໄດ້ແຈ້ງຂະໜາດຂອງໄຟລ໌ແນບ.</string>
+    <string name="media_file_error_cancelled">ການດາວໂຫຼດຖືກຍົກເລີກແລ້ວ.</string>
 
     <!-- File viewer: download progress. %1$s and %2$s are file sizes, as “1.2 MB” -->
+    <string name="media_file_downloads_channel_name">ການດາວໂຫຼດ</string>
     <string name="media_file_downloading">ກຳລັງດາວໂຫຼດ…</string>
     <string name="media_file_downloading_size">ກຳລັງດາວໂຫຼດ %1$s</string>
     <string name="media_file_downloading_progress">ກຳລັງດາວໂຫຼດ %1$s ຈາກ %2$s</string>
@@ -106,6 +108,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">ເປີດ %1$s</string>
+    <string name="media_inline_audio_error">ຫຼິ້ນສຽງບໍ່ໄດ້</string>
+    <string name="media_inline_audio_format">ສຽງ</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">ກັບໄປທີ່ເຊດຊັນ</string>

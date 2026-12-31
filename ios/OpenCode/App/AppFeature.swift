@@ -81,7 +81,7 @@ struct AppFeature {
     var isColdLaunchContentReady: Bool {
       guard let home else { return true }
       if let detail = home.sessionDetail {
-        guard detail.session != nil else { return true }
+        guard detail.session != nil else { return home.snapshotLoaded }
         return !detail.items.isEmpty || detail.hasRenderedFirstContentFrame
       }
       return home.snapshotLoaded
@@ -134,6 +134,8 @@ struct AppFeature {
         loaded: cache != nil
       )
       restored.connectionStatus = status
+      if let attention = cache?.attentionSessionIDs { restored.attentionSessionIDs = attention }
+      if let questions = cache?.questionSessionIDs { restored.sidebarUI.questionSessionIDs = questions }
       restored.lastKnownActivityDeadline = HomeFeature.lastKnownActivityDeadline(
         capturedAt: cache?.capturedAt,
         now: now
@@ -224,7 +226,7 @@ struct AppFeature {
     /// Placeholder for the manual-entry Name field: the address's friendly
     /// name once typed, or "Optional" while blank.
     var credentialNamePrompt: String {
-      let address = AppFeature.withDefaultScheme(serverURL.trimmingCharacters(in: .whitespacesAndNewlines))
+      let address = typedServerAddress
       guard !address.isEmpty else { return "Optional" }
       var target = server
       target.name = nil
@@ -741,7 +743,7 @@ struct AppFeature {
         }
         // Opened over Home from the drawer: a failure offers the way back.
         if let current = state.home?.server { state.returnServer = current }
-        state.serverURL = Self.withDefaultScheme(state.serverURL.trimmingCharacters(in: .whitespacesAndNewlines))
+        state.serverURL = state.typedServerAddress
         if let original = state.editingSavedServer, state.serverURL != original.url {
           // A changed address replaces the old one; stale pairing alternates
           // and reported hostname must not stick to a different server.

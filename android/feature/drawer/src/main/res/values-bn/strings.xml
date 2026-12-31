@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">পূর্ববর্তী সেশন</string>
     <string name="drawer_shortcut_next">পরবর্তী সেশন</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">সংরক্ষণাগারে রাখা</string>
-    <string name="drawer_archived_search_placeholder">সংরক্ষণাগারে অনুসন্ধান করুন</string>
-    <string name="drawer_archived_empty">সংরক্ষণাগারে কোনো সেশন নেই</string>
-    <string name="drawer_no_results">কোন ফলাফল নেই</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">নির্বাচিত</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">পিন করা</string>
-    <string name="drawer_section_recents">সাম্প্রতিক</string>
-    <string name="drawer_section_open">খোলা</string>
-    <string name="drawer_section_today">আজ</string>
-    <string name="drawer_section_older">পুরোনো</string>
-    <string name="drawer_show_all">সব দেখান</string>
-    <string name="drawer_all_projects">সব প্রকল্প</string>
+    <string name="drawer_section_recent">সাম্প্রতিক</string>
+    <string name="drawer_section_unread">অপঠিত</string>
+    <string name="drawer_section_running">চলছে</string>
+    <string name="drawer_section_projects">প্রকল্প</string>
+    <string name="drawer_section_collapsed_state">সঙ্কুচিত</string>
+    <string name="drawer_section_expanded_state">প্রসারিত</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">আরও %1$dটি দেখান</item>
+        <item quantity="other">আরও %1$dটি দেখান</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s-এ নতুন সেশন</string>
+    <string name="drawer_list_options">তালিকার বিকল্প</string>
+    <string name="drawer_list_options_group_by">গোষ্ঠীবদ্ধ করুন</string>
+    <string name="drawer_list_options_show">দেখান</string>
+    <string name="drawer_list_options_time">সময়</string>
+    <string name="drawer_list_options_project_subtitle">প্রকল্প অনুযায়ী গোষ্ঠীবদ্ধ থাকলে লুকানো থাকে</string>
+    <string name="drawer_list_options_count">সেশনের সংখ্যা</string>
+    <string name="drawer_list_options_count_subtitle">সঙ্কুচিত বিভাগে</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$dটি সেশন</item>
         <item quantity="other">%1$dটি সেশন</item>
@@ -84,11 +92,6 @@
         <item quantity="other">%1$dটি সেশন মুছবেন?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">এতে সেশনগুলো সব ক্লায়েন্টের জন্য সার্ভার থেকে মুছে যাবে।</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">আপনার ইনপুট প্রয়োজন</string>
-    <string name="drawer_inbox_working">কাজ চলছে</string>
-    <string name="drawer_inbox_unread">অপঠিত</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">সেশন খুলুন</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">আপনার ইনপুট প্রয়োজন</string>
     <string name="drawer_row_working_state">কাজ চলছে</string>
     <string name="drawer_row_unread_state">অপঠিত</string>
+    <string name="drawer_row_failed_state">ব্যর্থ</string>
     <string name="drawer_row_unsent_failed_state">পাঠানো যায়নি</string>
     <string name="drawer_row_unsent_sending_state">পাঠানো হচ্ছে</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">পাঠ্য আসার সময় স্ক্রলের অবস্থান ধরে রাখুন।</string>
     <string name="drawer_appearance_preview_change_tools">**টুলের অগ্রগতি** এক নজরে বোঝা সহজ করুন।</string>
     <string name="drawer_notifications_change_error">বিজ্ঞপ্তি পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">সাম্প্রতিক</string>
+    <string name="drawer_sidebar_sort_manual">ম্যানুয়াল</string>
+    <string name="drawer_sidebar_hidden_until_reply">উত্তর না আসা পর্যন্ত লুকানো</string>
+    <string name="drawer_sidebar_sort">সাজান</string>
+    <string name="drawer_sidebar_sections">বিভাগসমূহ</string>
+    <string name="drawer_sidebar_new_section">নতুন বিভাগ</string>
+    <string name="drawer_sidebar_new_section_ellipsis">নতুন বিভাগ…</string>
+    <string name="drawer_sidebar_rename_section">বিভাগের নাম বদলান</string>
+    <string name="drawer_sidebar_remove_section">বিভাগ সরান</string>
+    <string name="drawer_sidebar_remove_from_section">বিভাগ থেকে সরান</string>
+    <string name="drawer_sidebar_move_to_section">বিভাগে সরান</string>
+    <string name="drawer_sidebar_section_name_placeholder">বিভাগের নাম</string>
+    <string name="drawer_sidebar_create">তৈরি করুন</string>
+    <string name="drawer_sidebar_rename_named">%1$s-এর নাম বদলান</string>
+    <string name="drawer_sidebar_remove_named">%1$s সরান</string>
+    <string name="drawer_sidebar_hide_all">সব লুকান</string>
+    <string name="drawer_sidebar_hide_session">সেশন লুকান</string>
+    <string name="drawer_sidebar_hide_1h">১ ঘণ্টার জন্য</string>
+    <string name="drawer_sidebar_hide_4h">৪ ঘণ্টার জন্য</string>
+    <string name="drawer_sidebar_hide_1d">১ দিনের জন্য</string>
+    <string name="drawer_sidebar_hide_1w">১ সপ্তাহের জন্য</string>
+    <string name="drawer_sidebar_hide_until_reply">উত্তর না আসা পর্যন্ত</string>
+    <string name="drawer_sidebar_hide_forever">চিরতরে</string>
+    <string name="drawer_sidebar_move_up">উপরে সরান</string>
+    <string name="drawer_sidebar_move_down">নিচে সরান</string>
 </resources>

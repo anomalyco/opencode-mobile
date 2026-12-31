@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">Hopfälld</string>
     <string name="session_background_work_expanded_description">Utfälld</string>
     <string name="session_background_work_open_subagent_label">Öppna underagentens session</string>
+    <string name="session_background_work_subagent_of">Underagent till %1$s</string>
     <string name="session_background_work_show_shell_label">Visa skalets utdata</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">Visa målet</string>
@@ -247,6 +248,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Återansluter till %1$s…</string>
+    <string name="session_call_reconnecting">Återansluter…</string>
     <string name="session_server_connect_failed">Kunde inte ansluta till %1$s</string>
     <string name="session_server_sign_in_failed">Kunde inte logga in på %1$s</string>
     <string name="session_server_pair_again">Para ihop igen</string>
@@ -346,4 +348,10 @@
     <string name="session_media_loading_earlier">Laddar…</string>
     <string name="session_media_earlier_failed">Kunde inte ladda tidigare meddelanden. Kontrollera anslutningen och försök igen.</string>
     <string name="session_media_earlier_nothing_new">Inget nytt bland de meddelanden som just laddades. Tidigare meddelanden kan innehålla mer.</string>
+    <string name="session_permission_always_allowed">Tillåter alltid %1$s</string>
+    <string name="session_permission_only_once">Endast en gång</string>
+    <string name="session_permission_allowed_once_only">Tillåts endast en gång</string>
+    <string name="session_permission_undo_failed">Kunde inte ta bort sparad behörighet</string>
+    <string name="session_permission_deny_placeholder">Berätta vad OpenCode ska göra annorlunda…</string>
+    <string name="session_permission_deny_and_send">Neka och skicka</string>
 </resources>

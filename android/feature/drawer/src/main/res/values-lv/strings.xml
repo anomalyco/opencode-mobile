@@ -29,11 +29,8 @@
     <string name="drawer_shortcut_previous">Iepriekšējā sesija</string>
     <string name="drawer_shortcut_next">Nākamā sesija</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Arhivētās</string>
-    <string name="drawer_archived_search_placeholder">Meklēt arhivētajās</string>
-    <string name="drawer_archived_empty">Nav arhivētu sesiju</string>
-    <string name="drawer_no_results">Nav rezultātu</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Atlasīta</string>
@@ -51,13 +48,25 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Piespraustās</string>
-    <string name="drawer_section_recents">Nesen lietotie</string>
-    <string name="drawer_section_open">Atvērtās</string>
-    <string name="drawer_section_today">Šodien</string>
-    <string name="drawer_section_older">Vecākas</string>
-    <string name="drawer_show_all">Rādīt visas</string>
-    <string name="drawer_all_projects">Visi projekti</string>
+    <string name="drawer_section_recent">Nesenās</string>
+    <string name="drawer_section_unread">Nelasītās</string>
+    <string name="drawer_section_running">Darbojas</string>
+    <string name="drawer_section_projects">Projekti</string>
+    <string name="drawer_section_collapsed_state">Sakļauts</string>
+    <string name="drawer_section_expanded_state">Izvērsts</string>
+    <plurals name="drawer_show_more">
+        <item quantity="zero">Rādīt vēl %1$d</item>
+        <item quantity="one">Rādīt vēl %1$d</item>
+        <item quantity="other">Rādīt vēl %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Jauna sesija projektā %1$s</string>
+    <string name="drawer_list_options">Saraksta opcijas</string>
+    <string name="drawer_list_options_group_by">Grupēt pēc</string>
+    <string name="drawer_list_options_show">Rādīt</string>
+    <string name="drawer_list_options_time">Laiks</string>
+    <string name="drawer_list_options_project_subtitle">Paslēpts, ja grupēts pēc projekta</string>
+    <string name="drawer_list_options_count">Sesiju skaits</string>
+    <string name="drawer_list_options_count_subtitle">Sakļautās sadaļās</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="zero">%1$d sesiju</item>
         <item quantity="one">%1$d sesija</item>
@@ -88,11 +97,6 @@
         <item quantity="other">Dzēst %1$d sesijas?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Tās tiks dzēstas no servera visiem klientiem.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Vajadzīga tava ievade</string>
-    <string name="drawer_inbox_working">Darbojas</string>
-    <string name="drawer_inbox_unread">Nelasītās</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Atvērt sesijas</string>
@@ -142,6 +146,7 @@
     <string name="drawer_row_needs_input_state">Vajadzīga tava ievade</string>
     <string name="drawer_row_working_state">Darbojas</string>
     <string name="drawer_row_unread_state">Nelasīta</string>
+    <string name="drawer_row_failed_state">Neizdevās</string>
     <string name="drawer_row_unsent_failed_state">Neizdevās nosūtīt</string>
     <string name="drawer_row_unsent_sending_state">Notiek sūtīšana</string>
 
@@ -196,4 +201,31 @@
     <string name="drawer_appearance_preview_change_scroll">Saglabāt ritināšanas pozīciju, ienākot tekstam.</string>
     <string name="drawer_appearance_preview_change_tools">Padarīt **instrumentu progresu** viegli pārskatāmu.</string>
     <string name="drawer_notifications_change_error">Neizdevās mainīt paziņojumus. Mēģini vēlreiz.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Nesenās</string>
+    <string name="drawer_sidebar_sort_manual">Manuāli</string>
+    <string name="drawer_sidebar_hidden_until_reply">Paslēpta līdz atbildei</string>
+    <string name="drawer_sidebar_sort">Kārtot</string>
+    <string name="drawer_sidebar_sections">Sadaļas</string>
+    <string name="drawer_sidebar_new_section">Jauna sadaļa</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Jauna sadaļa…</string>
+    <string name="drawer_sidebar_rename_section">Pārdēvēt sadaļu</string>
+    <string name="drawer_sidebar_remove_section">Noņemt sadaļu</string>
+    <string name="drawer_sidebar_remove_from_section">Noņemt no sadaļas</string>
+    <string name="drawer_sidebar_move_to_section">Pārvietot uz sadaļu</string>
+    <string name="drawer_sidebar_section_name_placeholder">Sadaļas nosaukums</string>
+    <string name="drawer_sidebar_create">Izveidot</string>
+    <string name="drawer_sidebar_rename_named">Pārdēvēt %1$s</string>
+    <string name="drawer_sidebar_remove_named">Noņemt %1$s</string>
+    <string name="drawer_sidebar_hide_all">Paslēpt visas</string>
+    <string name="drawer_sidebar_hide_session">Paslēpt sesiju</string>
+    <string name="drawer_sidebar_hide_1h">Uz 1 stundu</string>
+    <string name="drawer_sidebar_hide_4h">Uz 4 stundām</string>
+    <string name="drawer_sidebar_hide_1d">Uz 1 dienu</string>
+    <string name="drawer_sidebar_hide_1w">Uz 1 nedēļu</string>
+    <string name="drawer_sidebar_hide_until_reply">Līdz atbildei</string>
+    <string name="drawer_sidebar_hide_forever">Uz visiem laikiem</string>
+    <string name="drawer_sidebar_move_up">Pārvietot augšup</string>
+    <string name="drawer_sidebar_move_down">Pārvietot lejup</string>
 </resources>

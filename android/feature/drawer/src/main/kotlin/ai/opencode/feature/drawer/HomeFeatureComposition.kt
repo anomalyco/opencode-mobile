@@ -86,7 +86,7 @@ internal fun HomeFeature.builtBody(): Reducer<State, Action> {
 private fun HomeFeature.fullBody(): Reducer<State, Action> =
     ifLet<State, Action, SettingsFeature.State, SettingsFeature.Action>(
         id = SettingsSlot,
-        parent = homeReducers(),
+        parent = wakingHiddenSessions(homeReducers()),
         state = { it.settings },
         setState = { s: State, c: SettingsFeature.State? -> s.copy(settings = c) },
         action = { (it as? Action.SettingsScreen)?.action },
@@ -97,6 +97,9 @@ private fun HomeFeature.fullBody(): Reducer<State, Action> =
             if (old == null || new != null) Reduced(state) else Reduced(settingsClosed(old, state))
         }
         .onChange({ it.search }) { _, _, state -> sessionSearchChanged(state) }
+        .onChange({ it.archivedSearchWanted }) { _, query, state ->
+            Reduced(state, Effect.send(Action.InboxSidebar(InboxSidebarFeature.Action.ArchivedSearchChanged(query))))
+        }
         // Only the screen on top shows its transcript: a subagent pushed over it, its browser or
         // Settings covers it (what arrives is new there).
         .onChange({ it.transcriptCoverIsStale }) { _, _, state ->
@@ -241,12 +244,14 @@ private fun HomeFeature.detailSessionsCore(): Reducer<State, Action> {
             embed = Action::InboxSidebar,
             child = inboxSidebar,
         ),
-        scope(
-            state = { it.connection },
-            setState = { s: State, c: HomeConnectionFeature.State -> s.copy(connection = c) },
-            action = ::connectionAction,
-            embed = ::homeAction,
-            child = connection,
+        keepingStreamForCall(
+            scope(
+                state = { it.connection },
+                setState = { s: State, c: HomeConnectionFeature.State -> s.copy(connection = c) },
+                action = ::connectionAction,
+                embed = ::homeAction,
+                child = connection,
+            ),
         ),
     )
     val presented = ifLet<State, Action, SessionFeature.State, SessionFeature.Action>(
@@ -349,9 +354,21 @@ internal fun isFastStreamAction(state: State, action: Action): Boolean = when (a
 val State.notifications: HomeNotificationsFeature.State
     get() = HomeNotificationsFeature.State(server = server, status = notificationState)
 
+private fun keepingStreamForCall(connection: Reducer<State, Action>): Reducer<State, Action> = Reducer { state, action ->
+    // Screens stop polling in the background, so a live call hears of requests only through the stream.
+    if (action is Action.LiveUpdatesHoldEnded && state.hasLiveCall && state.connection.isInBackground &&
+        action.generation == state.connection.backgroundGeneration
+    ) {
+        Reduced(state.copy(connection = state.connection.copy(liveUpdatesHoldExpired = true)))
+    } else {
+        connection.reduce(state, action)
+    }
+}
+
 private fun connectionAction(action: Action): HomeConnectionFeature.Action? = when (action) {
     Action.Task -> HomeConnectionFeature.Action.Task
     Action.SceneEnteredBackground -> HomeConnectionFeature.Action.SceneEnteredBackground
+    is Action.LiveUpdatesHoldEnded -> HomeConnectionFeature.Action.LiveUpdatesHoldEnded(action.generation)
     is Action.ServerConnected -> HomeConnectionFeature.Action.ServerConnected(action.server)
     is Action.EventStreamFailed -> HomeConnectionFeature.Action.EventStreamFailed(action.error)
     Action.ConnectionLost -> HomeConnectionFeature.Action.ConnectionLost
@@ -360,6 +377,8 @@ private fun connectionAction(action: Action): HomeConnectionFeature.Action? = wh
     Action.LastKnownActivityExpired -> HomeConnectionFeature.Action.LastKnownActivityExpired
     Action.NetworkRerouted -> HomeConnectionFeature.Action.NetworkRerouted
     Action.RetryConnectionTapped -> HomeConnectionFeature.Action.RetryConnectionTapped
+    Action.RetryConnectionAllowed -> HomeConnectionFeature.Action.RetryConnectionAllowed
+    Action.RetryConnectionBlocked -> HomeConnectionFeature.Action.RetryConnectionBlocked
     Action.SceneBecameActive -> HomeConnectionFeature.Action.SceneBecameActive
     Action.ReconnectingGraceElapsed -> HomeConnectionFeature.Action.ReconnectingGraceElapsed
     is Action.OfflineGraceElapsed -> HomeConnectionFeature.Action.OfflineGraceElapsed(action.pathDown)
@@ -370,6 +389,7 @@ private fun connectionAction(action: Action): HomeConnectionFeature.Action? = wh
 private fun homeAction(action: HomeConnectionFeature.Action): Action = when (action) {
     HomeConnectionFeature.Action.Task -> Action.Task
     HomeConnectionFeature.Action.SceneEnteredBackground -> Action.SceneEnteredBackground
+    is HomeConnectionFeature.Action.LiveUpdatesHoldEnded -> Action.LiveUpdatesHoldEnded(action.generation)
     is HomeConnectionFeature.Action.ServerConnected -> Action.ServerConnected(action.server)
     is HomeConnectionFeature.Action.EventStreamFailed -> Action.EventStreamFailed(action.error)
     HomeConnectionFeature.Action.ConnectionLost -> Action.ConnectionLost
@@ -378,6 +398,8 @@ private fun homeAction(action: HomeConnectionFeature.Action): Action = when (act
     HomeConnectionFeature.Action.LastKnownActivityExpired -> Action.LastKnownActivityExpired
     HomeConnectionFeature.Action.NetworkRerouted -> Action.NetworkRerouted
     HomeConnectionFeature.Action.RetryConnectionTapped -> Action.RetryConnectionTapped
+    HomeConnectionFeature.Action.RetryConnectionAllowed -> Action.RetryConnectionAllowed
+    HomeConnectionFeature.Action.RetryConnectionBlocked -> Action.RetryConnectionBlocked
     HomeConnectionFeature.Action.SceneBecameActive -> Action.SceneBecameActive
     HomeConnectionFeature.Action.ReconnectingGraceElapsed -> Action.ReconnectingGraceElapsed
     is HomeConnectionFeature.Action.OfflineGraceElapsed -> Action.OfflineGraceElapsed(action.pathDown)
@@ -436,6 +458,14 @@ private fun Reducer<State, Action>.homeChildrenObservers(feature: HomeFeature): 
         .onChange({ it.sessionDetail?.voice?.let(::liveActivityCall) }) { _, call, state ->
             val content = VoiceLiveActivity.content(call, state.voiceCallActivity, dependency(DateClient).now())
             if (content == state.voiceCallActivity) Reduced(state) else Reduced(state.copy(voiceCallActivity = content))
+        }
+        .onChange({ it.hasLiveCall }) { _, live, state ->
+            val connection = state.connection
+            if (!live && connection.isInBackground && connection.liveUpdatesHoldExpired && state.isEventStreamLive) {
+                Reduced(state, Effect.send(Action.LiveUpdatesHoldEnded(connection.backgroundGeneration)))
+            } else {
+                Reduced(state)
+            }
         }
         // The recording's ongoing notification follows it across sessions, pushed only when what it
         // shows changes. A call starting stops the recording, and the call's own takes over.

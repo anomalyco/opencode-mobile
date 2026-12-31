@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Προηγούμενη συνεδρία</string>
     <string name="drawer_shortcut_next">Επόμενη συνεδρία</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Αρχειοθετημένες</string>
-    <string name="drawer_archived_search_placeholder">Αναζήτηση αρχειοθετημένων</string>
-    <string name="drawer_archived_empty">Δεν υπάρχουν αρχειοθετημένες συνεδρίες</string>
-    <string name="drawer_no_results">Δεν υπάρχουν αποτελέσματα</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Επιλεγμένη</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Καρφιτσωμένες</string>
-    <string name="drawer_section_recents">Πρόσφατα</string>
-    <string name="drawer_section_open">Ανοιχτές</string>
-    <string name="drawer_section_today">Σήμερα</string>
-    <string name="drawer_section_older">Παλαιότερα</string>
-    <string name="drawer_show_all">Εμφάνιση όλων</string>
-    <string name="drawer_all_projects">Όλα τα έργα</string>
+    <string name="drawer_section_recent">Πρόσφατα</string>
+    <string name="drawer_section_unread">Αδιάβαστες</string>
+    <string name="drawer_section_running">Σε εξέλιξη</string>
+    <string name="drawer_section_projects">Έργα</string>
+    <string name="drawer_section_collapsed_state">Συμπτυγμένο</string>
+    <string name="drawer_section_expanded_state">Αναπτυγμένο</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Εμφάνιση %1$d ακόμη</item>
+        <item quantity="other">Εμφάνιση %1$d ακόμη</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Νέα συνεδρία στο %1$s</string>
+    <string name="drawer_list_options">Επιλογές λίστας</string>
+    <string name="drawer_list_options_group_by">Ομαδοποίηση κατά</string>
+    <string name="drawer_list_options_show">Εμφάνιση</string>
+    <string name="drawer_list_options_time">Ώρα</string>
+    <string name="drawer_list_options_project_subtitle">Κρύβεται στην ομαδοποίηση κατά έργο</string>
+    <string name="drawer_list_options_count">Αριθμός συνεδριών</string>
+    <string name="drawer_list_options_count_subtitle">Σε συμπτυγμένες ενότητες</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d συνεδρία</item>
         <item quantity="other">%1$d συνεδρίες</item>
@@ -84,11 +92,6 @@
         <item quantity="other">Διαγραφή %1$d συνεδριών;</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Θα αφαιρεθούν από τον διακομιστή για όλες τις εφαρμογές-πελάτες.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Χρειάζεται η συμβολή σας</string>
-    <string name="drawer_inbox_working">Εργασία</string>
-    <string name="drawer_inbox_unread">Αδιάβαστες</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Άνοιγμα συνεδριών</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">Χρειάζεται η συμβολή σας</string>
     <string name="drawer_row_working_state">Εργασία</string>
     <string name="drawer_row_unread_state">Αδιάβαστη</string>
+    <string name="drawer_row_failed_state">Απέτυχε</string>
     <string name="drawer_row_unsent_failed_state">Αδυναμία αποστολής</string>
     <string name="drawer_row_unsent_sending_state">Αποστολή</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Να διατηρείται η θέση κύλισης καθώς φτάνει κείμενο.</string>
     <string name="drawer_appearance_preview_change_tools">Να είναι ευανάγνωστη η **πρόοδος εργαλείων**.</string>
     <string name="drawer_notifications_change_error">Αδυναμία αλλαγής ειδοποιήσεων. Δοκιμάστε ξανά.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Πρόσφατα</string>
+    <string name="drawer_sidebar_sort_manual">Μη αυτόματα</string>
+    <string name="drawer_sidebar_hidden_until_reply">Σε απόκρυψη έως την απάντηση</string>
+    <string name="drawer_sidebar_sort">Ταξινόμηση</string>
+    <string name="drawer_sidebar_sections">Ενότητες</string>
+    <string name="drawer_sidebar_new_section">Νέα ενότητα</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Νέα ενότητα…</string>
+    <string name="drawer_sidebar_rename_section">Μετονομασία ενότητας</string>
+    <string name="drawer_sidebar_remove_section">Κατάργηση ενότητας</string>
+    <string name="drawer_sidebar_remove_from_section">Αφαίρεση από την ενότητα</string>
+    <string name="drawer_sidebar_move_to_section">Μετακίνηση σε ενότητα</string>
+    <string name="drawer_sidebar_section_name_placeholder">Όνομα ενότητας</string>
+    <string name="drawer_sidebar_create">Δημιουργία</string>
+    <string name="drawer_sidebar_rename_named">Μετονομασία %1$s</string>
+    <string name="drawer_sidebar_remove_named">Κατάργηση %1$s</string>
+    <string name="drawer_sidebar_hide_all">Απόκρυψη όλων</string>
+    <string name="drawer_sidebar_hide_session">Απόκρυψη συνεδρίας</string>
+    <string name="drawer_sidebar_hide_1h">Για 1 ώρα</string>
+    <string name="drawer_sidebar_hide_4h">Για 4 ώρες</string>
+    <string name="drawer_sidebar_hide_1d">Για 1 ημέρα</string>
+    <string name="drawer_sidebar_hide_1w">Για 1 εβδομάδα</string>
+    <string name="drawer_sidebar_hide_until_reply">Έως την απάντηση</string>
+    <string name="drawer_sidebar_hide_forever">Για πάντα</string>
+    <string name="drawer_sidebar_move_up">Μετακίνηση πάνω</string>
+    <string name="drawer_sidebar_move_down">Μετακίνηση κάτω</string>
 </resources>

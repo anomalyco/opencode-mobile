@@ -11,19 +11,18 @@
     <string name="core_text_field_invalid_input_description">קלט לא תקין</string>
     <!-- Session list grouping -->
     <string name="core_session_list_grouping_none_title">ללא</string>
-    <string name="core_session_list_grouping_date_title">תאריך</string>
+    <string name="core_session_list_grouping_status_title">מצב</string>
     <string name="core_session_list_grouping_project_title">פרויקט</string>
     <string name="core_new_session_start_default_directory_title">תיקיית ברירת מחדל</string>
     <string name="core_new_session_start_recent_project_title">פרויקט אחרון</string>
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">בחירת סוכן</string>
     <string name="core_experiment_hide_models_title">הסתרת מודלים לא בשימוש</string>
+    <string name="core_experiment_share_sheet_dictation_title">הכתבה בחלונית השיתוף</string>
     <string name="core_experiment_auto_accept_permissions_title">אישור אוטומטי של הרשאות</string>
     <string name="core_experiment_background_call_intent_title">קיצור דרך לשיחה ברקע</string>
     <string name="core_experiment_voice_session_delegator_title">מנתב הפעלות OpenCode</string>
     <string name="core_experiment_share_screen_with_agents_title">שיתוף מסך עם סוכנים</string>
-    <string name="core_experiment_inbox_sidebar_title">סרגל צד לתיבת דואר נכנס</string>
-    <string name="core_experiment_session_list_title">אפשרויות רשימת הפעלות</string>
     <string name="core_experiment_session_live_activity_title">עדכונים חיים להפעלה</string>
     <string name="core_experiment_sound_effects_title">אפקטים קוליים</string>
     <string name="core_experiment_server_address_links_title">פתיחת קישורים לפי כתובת שרת</string>

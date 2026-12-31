@@ -80,7 +80,25 @@
     <string name="composer_request_summary_show_command_action">Sýna alla skipunina</string>
     <string name="composer_request_summary_show_details_action">Sýna allar upplýsingar</string>
     <string name="composer_request_allow_once">Leyfðu einu sinni</string>
+    <string name="composer_request_allow">Leyfa</string>
     <string name="composer_request_sending_description">Sendir</string>
+    <string name="composer_permission_command">Keyra þessa skipun?</string>
+    <string name="composer_permission_commands">Keyra þessar skipanir?</string>
+    <string name="composer_permission_read">Lesa þessa skrá?</string>
+    <string name="composer_permission_reads">Lesa þessar skrár?</string>
+    <string name="composer_permission_edit">Breyta þessari skrá?</string>
+    <string name="composer_permission_edits">Breyta þessum skrám?</string>
+    <string name="composer_permission_directory">Fá aðgang að þessari ytri möppu?</string>
+    <string name="composer_permission_fetch">Sækja þetta URL?</string>
+    <string name="composer_permission_api">Kalla á OpenCode API?</string>
+    <string name="composer_permission_search">Leita á vefnum?</string>
+    <string name="composer_permission_glob">Finna samsvarandi skrár?</string>
+    <string name="composer_permission_grep">Leita í innihaldi skráa?</string>
+    <string name="composer_permission_skill">Hlaða þessari færni?</string>
+    <string name="composer_permission_question">Spyrja spurningar?</string>
+    <string name="composer_permission_todos">Uppfæra verkefnalistann?</string>
+    <string name="composer_permission_task">Ræsa þennan undirfulltrúa?</string>
+    <string name="composer_permission_tool">Leyfa %1$s?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">%1$s óskaði eftir þessu</string>

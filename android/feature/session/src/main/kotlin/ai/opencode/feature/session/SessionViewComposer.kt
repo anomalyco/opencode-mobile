@@ -35,10 +35,15 @@ import ai.opencode.feature.composer.DictationFeature
 import ai.opencode.feature.composer.DictationLatency
 import ai.opencode.feature.composer.LocalComposerKeyboardMorph
 import ai.opencode.feature.composer.QueuedMessagesSheet
+import ai.opencode.feature.composer.PermissionSummary
 import ai.opencode.feature.composer.R as ComposerR
 import ai.opencode.feature.composer.RequestBar
+import ai.opencode.feature.composer.RequestDockAnswer
 import ai.opencode.feature.composer.RequestDockContext
+import ai.opencode.feature.composer.RequestDockFeature
 import ai.opencode.feature.composer.RequestDockView
+import ai.opencode.feature.composer.isShellPermission
+import ai.opencode.server.model.OpenCodePermissionReply
 import ai.opencode.feature.composer.RequestPanelFit
 import ai.opencode.feature.composer.RequestPanelGesture
 import ai.opencode.feature.composer.RequestPanelReveal
@@ -233,9 +238,9 @@ class SessionComposerHost {
     var orbClearance by mutableFloatStateOf(0f)
     /** The composer surface's top in the window, in px (NaN when it isn't shown), for `SessionBottomScrollEdge`. */
     var surfaceTopInWindow by mutableFloatStateOf(Float.NaN)
-    /** The composer surface's bounds in the window (null when it isn't shown), which a quote's comment panel spans. */
-    var surfaceInWindow by mutableStateOf<Rect?>(null)
-    /** The quote whose comment panel is open over the composer. */
+    /** The permission undo line's top in the window, in px (NaN when hidden), for `SessionBottomScrollEdge`. */
+    var permissionUndoTopInWindow by mutableFloatStateOf(Float.NaN)
+    /** The quote whose comment editor currently replaces the composer. */
     var commentingQuoteID by mutableStateOf<String?>(null)
     /** iOS `toggleAttachmentMenu` (VIEW-PICKERS); null opens nothing. */
     var onPlusTapped: (() -> Unit)? by mutableStateOf(null)
@@ -260,13 +265,13 @@ class SessionComposerHost {
     internal var floatingCallCovers by mutableStateOf(false)
     /** iOS `showsAutocomplete`: no request panel holds the composer's glass, so its suggestions can be drawn there. Set by the capsule. */
     internal var showsAutocomplete by mutableStateOf(true)
-    /** iOS `composerPanelCovers`: a panel grown out of the composer (One Picker, suggestions, a quote's comment panel), or the Living Orb's card, stands over what sits above it. */
-    val composerPanelCovers: Boolean get() = modelPanels?.covers == true || autocompleteCovers || floatingCallCovers || commentingQuoteID != null
+    /** iOS `composerPanelCovers`: a panel grown out of the composer (One Picker, suggestions), or the Living Orb's card, stands over what sits above it. */
+    val composerPanelCovers: Boolean get() = modelPanels?.covers == true || autocompleteCovers || floatingCallCovers
     /** One Picker is shown: the composer stays expanded under it. */
     val keepsComposerExpanded: Boolean get() = modelPanels?.keepsComposerExpanded == true
     val keepsDraftProjectsFolded: Boolean get() = modelPanels?.keepsDraftProjectsFolded == true
     /** A panel or overlay owns downward drags now (iOS `composerSwipeYields`' panels). */
-    val swipeYields: Boolean get() = modelPanels?.swipeYields == true
+    val swipeYields: Boolean get() = modelPanels?.swipeYields == true || commentingQuoteID != null
     /** iOS `UIAccessibility.post(.announcement)`, set by the composer (the view announces). */
     internal var announcer: (String) -> Unit = {}
 
@@ -339,6 +344,7 @@ internal class SessionComposerViewState {
     var requestChromeHeight by mutableFloatStateOf(0f)
     /** Actual room reserved by the capsule this pass; read by its parent after measurement. */
     var requestPanelRoomPx = 0
+    var permissionCardHeightPx = 0
     /** iOS `requestPanelHeight`'s model value: the panel's measured height (dp). */
     var requestPanelHeight by mutableFloatStateOf(0f)
     /** The docked question's fold under a finger or settling, which the surface follows frame by frame. */
@@ -443,6 +449,9 @@ internal data class ComposerSnapshot(
     val hasDictationRetry: Boolean = false,
     val isRetryingDictation: Boolean = false,
     val isAnsweringRequest: Boolean,
+    val isAnsweringPermission: Boolean,
+    val denyingPermissionID: String?,
+    val permissionUndo: PermissionUndoNotice?,
     val requestBar: RequestBar?,
     /** The docked request's last send didn't reach the server: Send reads Retry. */
     val requestRetries: Boolean,
@@ -505,6 +514,9 @@ internal data class ComposerSnapshot(
                 hasDictationRetry = state.dictation.retry != null,
                 isRetryingDictation = state.dictation.isRetrying,
                 isAnsweringRequest = state.isAnsweringRequest,
+                isAnsweringPermission = state.isAnsweringRequest && state.requestDock.dockedPermission != null,
+                denyingPermissionID = state.requestDock.denyingPermissionID?.takeIf { state.isAnsweringRequest && it == dock },
+                permissionUndo = state.permissionUndo,
                 requestBar = state.requestBar,
                 requestRetries = state.requestDock.dockReplyFailed,
                 requestSettled = state.dockRequestID?.let { state.requestDock.requestFailures[it] }?.isSettled == true,
@@ -617,11 +629,21 @@ fun SessionComposer(
     host.sideQuestionsAnchor?.motion = host.backgroundWorkAnchor?.motion ?: { 0f }
     host.dismissAction = env.dismissKeyboard
     SideEffect {
-        host.autocompleteCovers = autocomplete.isOpen
+        host.autocompleteCovers = autocomplete.isOpen && host.commentingQuoteID == null
     }
     // A request docking, or dictation taking the composer, closes what grew out of it (iOS
     // `closeModelPanels()` on each).
-    LaunchedEffect(env.docksRequest) { if (env.docksRequest) host.modelPanels?.closeModelPanels() }
+    LaunchedEffect(env.docksRequest) {
+        if (env.docksRequest) {
+            host.modelPanels?.closeModelPanels()
+            host.closeAttachmentMenu()
+            if (snapshot.isAnsweringPermission && snapshot.denyingPermissionID == null) {
+                env.dismissKeyboard()
+            } else {
+                host.messageFieldFocused = false
+            }
+        }
+    }
 
     // A share or quote continued in OpenCode lands with the keyboard up (iOS `composerFocusRequest`,
     // handled here because the composer owns the field). Catch Up's cards never take it.
@@ -802,6 +824,9 @@ internal class SessionComposerEnv(
     /** iOS `docksRequest`: answering a request, its panel grows out of the composer. */
     val docksRequest: Boolean get() = s.isAnsweringRequest
 
+    /** Forms and questions grow in the panel above the answer bar; permissions replace the bar itself. */
+    val docksFormPanel: Boolean get() = s.isAnsweringRequest && !s.isAnsweringPermission
+
     /** iOS `showsVoiceControl`: Voice is set up and no call is running. */
     val showsVoiceControl: Boolean get() = s.isVoiceAvailable && !hasCall
 
@@ -910,6 +935,7 @@ internal class SessionComposerEnv(
 
     /** iOS `composerSwipeYields(from:)`: a touch another control owns. */
     fun composerSwipeYields(start: Offset?): Boolean {
+        if (s.isAnsweringPermission) return true
         val panelBottom = if (s.isAnsweringRequest && !view.requestPanelBottom.isNaN()) view.requestPanelBottom else null
         if (
             Companion.composerSwipeYields(
@@ -1002,7 +1028,7 @@ private fun SessionComposerEnv.ComposerArea(modifier: Modifier) {
     // iOS `composerArea`: only this subtree follows the keyboard's frames. The field's focus
     // opens the row on the keyboard's spring.
     ComposerKeyboardMorph(
-        focused = messageFieldFocused,
+        focused = messageFieldFocused || host.commentingQuoteID != null || s.denyingPermissionID != null,
         expanded = composerPresentation.expanded,
         pinned = composerPinnedExpanded,
         reducedMotion = reducedMotion,
@@ -1030,7 +1056,8 @@ private fun SessionComposerEnv.ComposerAreaContent(modifier: Modifier) {
                 val area = measurable.measure(constraints)
                 // iOS chrome = area - (capsule - bar). Read the room actually reserved by
                 // the child in this pass, never a mix of old/new onSizeChanged callbacks.
-                val chrome = Math.round((area.height - view.requestPanelRoomPx).toDp().value).toFloat()
+                val reserved = if (s.isAnsweringPermission && s.denyingPermissionID == null) view.permissionCardHeightPx else view.requestPanelRoomPx
+                val chrome = Math.round((area.height - reserved).toDp().value).toFloat()
                 if (view.requestChromeHeight != chrome) view.requestChromeHeight = chrome
                 layout(area.width, area.height) { area.placeRelative(0, 0) }
             }
@@ -1071,6 +1098,30 @@ private fun SessionComposerEnv.ComposerAreaContent(modifier: Modifier) {
         // A draft's recent projects stand above the composer as an overlay, so folding them, or
         // their leaving on the first send, never changes the transcript's insets.
         DraftProjectsOverlay(Modifier.align(Alignment.TopCenter))
+        if (!host.isCatchUpCard) {
+            val floatingJump = !s.hasCapsules && s.queuedMessages.isEmpty() && host.showsJumpButton && !holdsClientToolCard
+            Box(
+                Modifier
+                    .align(Alignment.TopStart)
+                    .fillMaxWidth()
+                    .height(0.dp)
+                    .wrapContentHeight(Alignment.Bottom, unbounded = true)
+                    .offset(y = -(6 + host.orbClearance).dp)
+                    .padding(end = if (floatingJump) 56.dp else 0.dp),
+                contentAlignment = Alignment.BottomStart,
+            ) {
+                HiddenUnderComposerPanel(host.composerPanelCovers) {
+                    PermissionUndoLine(
+                        notice = s.permissionUndo,
+                        reducedMotion = reducedMotion,
+                        onUndo = { store.send(Action.PermissionUndoTapped) },
+                        onTopInWindow = { top ->
+                            host.permissionUndoTopInWindow = if (host.composerPanelCovers) Float.NaN else top
+                        },
+                    )
+                }
+            }
+        }
         // In a short window (landscape with the keys up) the pill row gives way rather than stand over the header.
         val density = LocalDensity.current
         val statusBar = WindowInsets.statusBarsIgnoringVisibility
@@ -1372,8 +1423,9 @@ private fun SessionComposerEnv.QueuedActivity(hasQueued: Boolean) {
 private fun SessionComposerEnv.ComposerCapsule() {
     RequestPanelPresence()
     val showsRequestPanel = holdsRequestPanelRoom || lingersRequestPanel
+    val commentingQuote = rememberCommentingQuote(store, host).takeIf { !showsRequestPanel && !docksRequest && s.subagent == null }
     // With no panel, Composer Autocomplete's suggestions grow there instead.
-    val showsAutocomplete = !showsRequestPanel && s.subagent == null
+    val showsAutocomplete = !showsRequestPanel && !s.isAnsweringPermission && s.subagent == null && commentingQuote == null
     SideEffect { if (host.showsAutocomplete != showsAutocomplete) host.showsAutocomplete = showsAutocomplete }
     // Read where it's used (layout, or the panel's own scope), never here: the room under the
     // header changes on every frame of the keyboard's animation.
@@ -1383,16 +1435,13 @@ private fun SessionComposerEnv.ComposerCapsule() {
     DisposableEffect(Unit) {
         onDispose {
             host.surfaceTopInWindow = Float.NaN
-            host.surfaceInWindow = null
         }
     }
     Box(
         Modifier
             .fillMaxWidth()
             .onGloballyPositioned {
-                val bounds = it.boundsInWindow()
-                host.surfaceTopInWindow = bounds.top
-                host.surfaceInWindow = bounds
+                host.surfaceTopInWindow = it.boundsInWindow().top
             }
             .layout { measurable, constraints ->
                 val bar = measurable.measure(constraints.offset(vertical = -room().dp.roundToPx()))
@@ -1407,7 +1456,7 @@ private fun SessionComposerEnv.ComposerCapsule() {
             },
     ) {
         val subagent = s.subagent
-        if (subagent != null && !showsRequestPanel) {
+        if (subagent != null && !showsRequestPanel && !s.isAnsweringPermission) {
             SubagentComposerBar(
                 session = subagent,
                 isRunning = s.isRunning,
@@ -1443,8 +1492,8 @@ private fun SessionComposerEnv.ComposerCapsule() {
         val autocompleteExtent = { if (showsAutocomplete) autocompleteShown() else 0f }
         ComposerSurface(
             panel = when {
-                showsRequestPanel || docksRequest -> {
-                    { RequestPanelContent(isShown = docksRequest, cap = cap()) }
+                showsRequestPanel || docksFormPanel -> {
+                    { RequestPanelContent(isShown = docksFormPanel, cap = cap()) }
                 }
                 showsAutocomplete -> {
                     {
@@ -1461,18 +1510,19 @@ private fun SessionComposerEnv.ComposerCapsule() {
             panelExtent = { if (showsRequestPanel) activeHeight() else autocompleteExtent() },
             // Under Reduce Motion the surface keeps its reach while the panel fades.
             panelReveal = { if (showsRequestPanel) activeHeight() * view.requestPanelReveal.value else autocompleteExtent() },
-            panelShown = docksRequest || (showsAutocomplete && autocomplete.isOpen),
+            panelShown = docksFormPanel || (showsAutocomplete && autocomplete.isOpen),
+            commentingQuote = commentingQuote,
         )
     }
 }
 
 /** iOS `holdsRequestPanelRoom`. */
 private val SessionComposerEnv.holdsRequestPanelRoom: Boolean
-    get() = docksRequest || (view.requestRoomHeld && view.requestPanelIdentity == s.taskIdentity)
+    get() = docksFormPanel || (view.requestRoomHeld && view.requestPanelIdentity == s.taskIdentity)
 
 /** iOS `lingersRequestPanel`. */
 private val SessionComposerEnv.lingersRequestPanel: Boolean
-    get() = docksRequest || (view.requestPanelLingers && view.requestPanelIdentity == s.taskIdentity)
+    get() = docksFormPanel || (view.requestPanelLingers && view.requestPanelIdentity == s.taskIdentity)
 
 /**
  * iOS `requestPanelMaxHeight`: the tallest the request panel may be so the composer stays under
@@ -1488,7 +1538,7 @@ private fun SessionComposerEnv.requestPanelCap(): Float? {
  * panel is laid out under in this same pass.
  */
 private fun SessionComposerEnv.activeRequestPanelHeight(cap: Float?): Float {
-    val height = if (docksRequest || view.requestPanelIdentity == s.taskIdentity) view.requestPanelShown.value else 0f
+    val height = if (docksFormPanel || view.requestPanelIdentity == s.taskIdentity) view.requestPanelShown.value else 0f
     return RequestPanelFit.room(measured = height, cap = cap)
 }
 
@@ -1499,7 +1549,7 @@ private fun SessionComposerEnv.activeRequestPanelHeight(cap: Float?): Float {
 @Composable
 private fun SessionComposerEnv.RequestPanelPresence() {
     val current by rememberUpdatedState(this)
-    val docks = docksRequest
+    val docks = docksFormPanel
     LaunchedEffect(Unit) {
         if (!docks) return@LaunchedEffect
         view.requestPanelIdentity = s.taskIdentity
@@ -1565,7 +1615,8 @@ private fun SessionComposerEnv.requestPanelLeft() {
  * forgotten, so the next request grows from nothing.
  */
 private suspend fun SessionComposerEnv.requestPanelFolded(leaving: SessionFeature.State.TaskIdentity?) {
-    if (store.state.isAnsweringRequest || view.requestPanelIdentity != leaving) return
+    val now = store.state
+    if ((now.isAnsweringRequest && now.requestDock.dockedPermission == null) || view.requestPanelIdentity != leaving) return
     view.requestPanelLingers = false
     view.requestPanelReveal.snapTo(0f)
     view.requestRoomHeld = false
@@ -1579,7 +1630,7 @@ private fun SessionComposerEnv.resetRequestPanel() {
     view.requestPanelBottom = Float.NaN
     view.requestPanelLeaveJob?.cancel()
     view.requestPanelLeaveJob = null
-    val docks = docksRequest
+    val docks = docksFormPanel
     view.requestPanelIdentity = if (docks) s.taskIdentity else null
     view.requestPanelLingers = false
     view.requestRoomHeld = docks
@@ -1602,6 +1653,7 @@ private fun SessionComposerEnv.ComposerSurface(
     panelExtent: () -> Float,
     panelReveal: () -> Float,
     panelShown: Boolean,
+    commentingQuote: ai.opencode.feature.composer.ComposerQuote?,
 ) {
     val density = LocalDensity.current
     val current by rememberUpdatedState(this)
@@ -1627,7 +1679,72 @@ private fun SessionComposerEnv.ComposerSurface(
             controlsTakeTouches = composerPresentation.expanded,
             panelHidden = host.floatingCallCovers,
         ) {
-            Box(Modifier.fillMaxWidth()) { Composer() }
+            val denyingPermission by store.observe { state ->
+                val id = state.requestDock.denyingPermissionID ?: return@observe null
+                if (!state.isAnsweringRequest || state.dockRequestID != id) return@observe null
+                val permission = state.requestDock.permissionRequests.firstOrNull { it.id == id } ?: return@observe null
+                val transcripts = listOf(state.items) + state.familyTranscriptCache.values
+                val call = RequestDockAnswer.toolCall(permission, transcripts)
+                val command = if (isShellPermission(permission.action)) {
+                    call?.input?.obj?.get("command")?.string?.ifEmpty { null }
+                } else {
+                    null
+                }
+                DenyingPermission(id, PermissionSummary(permission, command))
+            }
+            val denyDraft by store.observe { state ->
+                if (state.requestDock.denyingPermissionID != null) state.draft else ""
+            }
+            val hidesComposer = commentingQuote != null || s.isAnsweringPermission
+            Box(Modifier.fillMaxWidth()) {
+                Box(
+                    if (hidesComposer) {
+                        Modifier.layout { _, _ -> layout(0, 0) {} }.clearAndSetSemantics {}
+                    } else {
+                        Modifier.fillMaxWidth()
+                    },
+                ) {
+                    Composer()
+                }
+                if (s.isAnsweringPermission) {
+                    PermissionCardContent(hidden = denyingPermission != null, cap = requestPanelCap())
+                }
+                PermissionDenyComposer(
+                    target = denyingPermission,
+                    draft = denyDraft,
+                    onDraftChange = { text ->
+                        if (text != store.state.draft) {
+                            store.send(Action.Autocomplete(ComposerAutocompleteAction.TextEdited(text, ComposerAutocompleteAction.CaretUpdate.Unchanged)))
+                        }
+                    },
+                    onSubmit = { id, message ->
+                        dismissKeyboard()
+                        store.send(Action.permissionReplyTapped(id, OpenCodePermissionReply.Reject, message))
+                    },
+                    onCancel = {
+                        dismissKeyboard()
+                        store.send(Action.RequestDock(RequestDockFeature.Action.PermissionDenyCancelled))
+                    },
+                    mic = if (showsMic && !callOwnsAudio && !callLanding) {
+                        { SecondaryMicButton() }
+                    } else {
+                        null
+                    },
+                )
+                QuoteCommentComposer(
+                    quote = commentingQuote,
+                    onKeep = { id, comment -> store.send(Action.quoteCommented(id, comment)) },
+                    onSave = { id, comment ->
+                        store.send(Action.quoteCommented(id, comment))
+                        host.commentingQuoteID = null
+                        host.focusComposer()
+                    },
+                    onCancel = {
+                        host.commentingQuoteID = null
+                        host.focusComposer()
+                    },
+                )
+            }
         }
         // The drop highlight: decoration, taking no touches (iOS accent stroke, 2 pt, on swap).
         val dropAlpha by animateFloatAsState(
@@ -1698,6 +1815,42 @@ private fun SessionComposerEnv.rememberComposerDropTarget(): DragAndDropTarget {
                 return currentHost.importer?.handleComposerDrop(clip, mimeTypes) == true
             }
         }
+    }
+}
+
+@Composable
+private fun SessionComposerEnv.PermissionCardContent(hidden: Boolean, cap: Float?) {
+    val dock by store.observe { it.requestDock }
+    val context by store.observe { state ->
+        RequestDockContext(
+            currentSessionID = state.session?.id,
+            draftBecameSessionID = state.draftBecameSessionID,
+            familySessions = state.familySessions,
+            transcripts = listOf(state.items) + state.familyTranscriptCache.values,
+            isVisible = state.isVisible,
+            isDictating = state.hasLiveDictation || state.dictationHold != null,
+        )
+    }
+    Box(
+        if (hidden) {
+            Modifier.layout { _, _ -> layout(0, 0) {} }.clearAndSetSemantics {}
+        } else {
+            Modifier
+                .fillMaxWidth()
+                .requestPanelCap(cap?.dp)
+                .layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints)
+                    view.permissionCardHeightPx = placeable.height
+                    layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
+                }
+        },
+    ) {
+        RequestDockView(
+            dock = dock,
+            context = context,
+            isKeyboardUp = false,
+            send = { store.send(Action.RequestDock(it)) },
+        )
     }
 }
 
@@ -2282,7 +2435,7 @@ private fun SessionComposerEnv.ComposerInput(expanded: Boolean, recording: Boole
             isHoldingMic = s.dictationHold != null,
             fieldLink = host.fieldLink,
             // One Picker in the keyboard's place keeps the field from taking it back.
-            refusesFocus = { host.modelPanels?.onePicker?.isOpen == true },
+            refusesFocus = { host.modelPanels?.onePicker?.isOpen == true || host.commentingQuoteID != null },
             // The + menu draws over the field, which keeps the keyboard.
             isCovered = host.isAttachmentMenuOpen,
         )

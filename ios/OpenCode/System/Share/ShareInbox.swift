@@ -173,6 +173,7 @@ nonisolated struct SharedComposerDraft: Equatable, Sendable {
   var parkedFiles: [ComposerFileAttachment] = []
   var location: SharedLocation?
   var chips: [ComposerAutocompleteChip] = []
+  var quotes: [ComposerQuote] = []
   /// Where a New Session draft should start.
   var projectID: String?
   /// Continue in OpenCode: the composer takes the keyboard when it opens.
@@ -194,6 +195,7 @@ nonisolated struct SharedComposerDraft: Equatable, Sendable {
     parkedFiles: [ComposerFileAttachment] = [],
     location: SharedLocation? = nil,
     chips: [ComposerAutocompleteChip] = [],
+    quotes: [ComposerQuote] = [],
     projectID: String? = nil
   ) {
     self.text = text
@@ -202,6 +204,7 @@ nonisolated struct SharedComposerDraft: Equatable, Sendable {
     self.parkedFiles = parkedFiles
     self.location = location
     self.chips = chips
+    self.quotes = quotes
     self.projectID = projectID
   }
 
@@ -231,6 +234,7 @@ nonisolated struct SharedComposerDraft: Equatable, Sendable {
     parkedFiles.append(contentsOf: other.parkedFiles)
     location = other.location ?? location
     chips.appendUnique(other.chips)
+    quotes.append(contentsOf: other.quotes)
     projectID = other.projectID ?? projectID
     focusesComposer = focusesComposer || other.focusesComposer
     send = !sending || !allSend ? nil : wasEmpty ? other.send : Send()
@@ -238,7 +242,7 @@ nonisolated struct SharedComposerDraft: Equatable, Sendable {
   }
 
   var isEmpty: Bool {
-    text.isEmpty && attachments.isEmpty && files.isEmpty && parkedFiles.isEmpty && location == nil
+    text.isEmpty && attachments.isEmpty && files.isEmpty && parkedFiles.isEmpty && location == nil && quotes.isEmpty
   }
 
   static func joined(_ first: String, _ second: String) -> String {
@@ -292,6 +296,7 @@ extension SessionFeature.State {
       parked.files.append(contentsOf: newFiles)
       parked.location = shared.location ?? parked.location
       parked.chips.appendUnique(shared.chips)
+      parked.quotes.append(contentsOf: shared.quotes)
       parkedComposer = parked
     } else {
       if hasLiveDictation {
@@ -303,6 +308,7 @@ extension SessionFeature.State {
       pendingFiles.append(contentsOf: newFiles)
       pendingLocation = shared.location ?? pendingLocation
       autocomplete.chips.appendUnique(shared.chips)
+      pendingQuotes.append(contentsOf: shared.quotes)
     }
     clearEditedUndoDraft()
     unstartedUploadIDs.append(contentsOf: shared.files.map(\.id))

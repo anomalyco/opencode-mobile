@@ -143,21 +143,6 @@ class ServerFlowTests {
     }
 
     @Test
-    fun aSessionOnAnotherServerWaitsForTheSwitchAndIsForgottenWhenItGoesBack() = runTest {
-        val clock = TestClock()
-        val store = store(connectedState(), clock = clock) { it.copy(health = { awaitCancellation() }) }
-        val pending = NotificationDestination(serverKey = studio.persistenceID, sessionID = "ses_studio")
-        store.send(delegate(HomeFeature.DelegateAction.SessionOnServerTapped(studio, "ses_studio"))) {
-            switching(it).copy(pendingNotification = pending)
-        }
-        clock.advance(ServerFlowTunables.timeout.seconds)
-        store.receiveCase<AppFeature.Action.ServerSwitchTimedOut> {
-            switchedBack(it, ServerSwitchNote.Reason.TimedOut(ServerFlowTunables.timeout)).copy(pendingNotification = null)
-        }
-        store.finish()
-    }
-
-    @Test
     fun anUnreachableServerGoesBackAndIsMarkedInTheMenu() = runTest {
         val store = store(connectedState()) { it.copy(health = { throw OpenCodeClientError("Offline") }) }
         switchToStudio(store)

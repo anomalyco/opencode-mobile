@@ -110,7 +110,10 @@ struct ServerFlowTitle: View {
   }
 
   private func label(_ presentation: DrawerTitle.Presentation, chevron: Bool) -> some View {
-    let limit = max(available - (chevron ? chevronWidth : 0), 40)
+    // Before the first `onGeometryChange` reports `available`, leave `limit`
+    // nil so the title uses `OfferedWidth`'s real proposal instead of
+    // clamping to 40 pt on frame 1 and jumping wide on frame 2.
+    let limit: CGFloat? = available > 0 ? max(available - (chevron ? chevronWidth : 0), 40) : nil
     return HStack(spacing: Self.chevronGap) {
       names(presentation, limit: limit)
       if chevron {
@@ -126,10 +129,10 @@ struct ServerFlowTitle: View {
     .contentShape(.rect)
   }
 
-  private func names(_ presentation: DrawerTitle.Presentation, limit: CGFloat) -> some View {
+  private func names(_ presentation: DrawerTitle.Presentation, limit: CGFloat?) -> some View {
     let travel = reducedMotion ? 0 : ServerFlowTunables.titleTravel.value
     let blur = reducedMotion ? 0 : ServerFlowTunables.blur.value
-    let width = motion.width.map { min($0, limit) }
+    let width: CGFloat? = limit.flatMap { cap in motion.width.map { min($0, cap) } }
     return ZStack(alignment: .leading) {
       ForEach(motion.names) { pose in
         name(pose.name, presentation, limit: limit)
@@ -146,22 +149,28 @@ struct ServerFlowTitle: View {
     .frame(width: width == nil ? nil : limit, alignment: .leading)
     .frame(width: width, alignment: .leading)
     .mask(alignment: .leading) {
-      LinearGradient(
-        stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.9), .init(color: .clear, location: 1)],
-        startPoint: .leading, endPoint: .trailing
-      )
-      .frame(width: (width ?? limit) * 1.1 + 4, height: 120)
+      if let maskBase = width ?? limit {
+        LinearGradient(
+          stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.9), .init(color: .clear, location: 1)],
+          startPoint: .leading, endPoint: .trailing
+        )
+        .frame(width: maskBase * 1.1 + 4, height: 120)
+      } else {
+        Color.black
+      }
     }
     .background(alignment: .leading) {
-      // The shown name's width, truncated to the room, which the title
-      // springs to, so the chevron sits right after a truncated name.
-      nameText(shown.friendlyName, presentation)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { [id = shown.persistenceID] in
-          motion.measured(id, width: $0)
-        }
-        .frame(width: limit, alignment: .leading)
-        .hidden()
-        .accessibilityHidden(true)
+      if let limit {
+        // The shown name's width, truncated to the room, which the title
+        // springs to, so the chevron sits right after a truncated name.
+        nameText(shown.friendlyName, presentation)
+          .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { [id = shown.persistenceID] in
+            motion.measured(id, width: $0)
+          }
+          .frame(width: limit, alignment: .leading)
+          .hidden()
+          .accessibilityHidden(true)
+      }
     }
     .overlay(alignment: .bottomLeading) {
       ServerFlowUnderline(presence: motion.underline, fill: motion.underlineFill, reducedMotion: reducedMotion)
@@ -170,7 +179,7 @@ struct ServerFlowTitle: View {
     }
   }
 
-  private func name(_ text: String, _ presentation: DrawerTitle.Presentation, limit: CGFloat) -> some View {
+  private func name(_ text: String, _ presentation: DrawerTitle.Presentation, limit: CGFloat?) -> some View {
     nameText(text, presentation)
       .frame(maxWidth: limit, alignment: .leading)
   }
@@ -180,6 +189,7 @@ struct ServerFlowTitle: View {
       .font(DrawerTunables.titleFont.value.font.weight(.bold))
       .foregroundStyle(presentation.isDimmed ? .secondary : .primary)
       .lineLimit(1)
+      .minimumScaleFactor(0.75)
       .truncationMode(.middle)
   }
 }

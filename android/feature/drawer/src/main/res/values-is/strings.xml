@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Fyrri seta</string>
     <string name="drawer_shortcut_next">Næsta seta</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Í skjalasafni</string>
-    <string name="drawer_archived_search_placeholder">Leita í skjalasafni</string>
-    <string name="drawer_archived_empty">Engar setur í skjalasafni</string>
-    <string name="drawer_no_results">Engar niðurstöður</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Valin</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Festar</string>
-    <string name="drawer_section_recents">Nýlegt</string>
-    <string name="drawer_section_open">Opið</string>
-    <string name="drawer_section_today">Í dag</string>
-    <string name="drawer_section_older">Eldri</string>
-    <string name="drawer_show_all">Sýna allt</string>
-    <string name="drawer_all_projects">Öll verkefni</string>
+    <string name="drawer_section_recent">Nýlegt</string>
+    <string name="drawer_section_unread">Ólesið</string>
+    <string name="drawer_section_running">Í gangi</string>
+    <string name="drawer_section_projects">Verkefni</string>
+    <string name="drawer_section_collapsed_state">Samandregið</string>
+    <string name="drawer_section_expanded_state">Útvíkkað</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Sýna %1$d í viðbót</item>
+        <item quantity="other">Sýna %1$d í viðbót</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Ný seta í %1$s</string>
+    <string name="drawer_list_options">Valkostir lista</string>
+    <string name="drawer_list_options_group_by">Flokka eftir</string>
+    <string name="drawer_list_options_show">Sýna</string>
+    <string name="drawer_list_options_time">Tími</string>
+    <string name="drawer_list_options_project_subtitle">Falið þegar flokkað er eftir verkefni</string>
+    <string name="drawer_list_options_count">Fjöldi setna</string>
+    <string name="drawer_list_options_count_subtitle">Á samandregnum hlutum</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d seta</item>
         <item quantity="other">%1$d setur</item>
@@ -84,11 +92,6 @@
         <item quantity="other">Eyða %1$d setum?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Þetta fjarlægir þær af netþjóninum fyrir öll biðlaraforrit.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Þarf svar frá þér</string>
-    <string name="drawer_inbox_working">Að vinna</string>
-    <string name="drawer_inbox_unread">Ólesið</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Opna setur</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">Þarf svar frá þér</string>
     <string name="drawer_row_working_state">Að vinna</string>
     <string name="drawer_row_unread_state">Ólesið</string>
+    <string name="drawer_row_failed_state">Mistókst</string>
     <string name="drawer_row_unsent_failed_state">Ekki tókst að senda</string>
     <string name="drawer_row_unsent_sending_state">Sendir</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Halda skrunstöðunni á meðan texti berst.</string>
     <string name="drawer_appearance_preview_change_tools">Gera **framvindu verkfæra** auðvelda yfirferðar.</string>
     <string name="drawer_notifications_change_error">Ekki tókst að breyta tilkynningum. Reyndu aftur.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Nýlegt</string>
+    <string name="drawer_sidebar_sort_manual">Handvirkt</string>
+    <string name="drawer_sidebar_hidden_until_reply">Falin þar til svar berst</string>
+    <string name="drawer_sidebar_sort">Raða</string>
+    <string name="drawer_sidebar_sections">Hlutar</string>
+    <string name="drawer_sidebar_new_section">Nýr hluti</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Nýr hluti…</string>
+    <string name="drawer_sidebar_rename_section">Endurnefna hluta</string>
+    <string name="drawer_sidebar_remove_section">Fjarlægja hluta</string>
+    <string name="drawer_sidebar_remove_from_section">Fjarlægja úr hluta</string>
+    <string name="drawer_sidebar_move_to_section">Færa í hluta</string>
+    <string name="drawer_sidebar_section_name_placeholder">Heiti hluta</string>
+    <string name="drawer_sidebar_create">Búa til</string>
+    <string name="drawer_sidebar_rename_named">Endurnefna %1$s</string>
+    <string name="drawer_sidebar_remove_named">Fjarlægja %1$s</string>
+    <string name="drawer_sidebar_hide_all">Fela allt</string>
+    <string name="drawer_sidebar_hide_session">Fela lotu</string>
+    <string name="drawer_sidebar_hide_1h">Í 1 klukkustund</string>
+    <string name="drawer_sidebar_hide_4h">Í 4 klukkustundir</string>
+    <string name="drawer_sidebar_hide_1d">Í 1 dag</string>
+    <string name="drawer_sidebar_hide_1w">Í 1 viku</string>
+    <string name="drawer_sidebar_hide_until_reply">Þar til svar berst</string>
+    <string name="drawer_sidebar_hide_forever">Til frambúðar</string>
+    <string name="drawer_sidebar_move_up">Færa upp</string>
+    <string name="drawer_sidebar_move_down">Færa niður</string>
 </resources>

@@ -104,24 +104,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">تبدأ الجلسات الجديدة في %1$s، حيث بدأ تشغيل الخادم.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">تبدأ الجلسات الجديدة في المجلد الذي بدأ فيه تشغيل الخادم.</string>
     <string name="settings_sessions_start_in_recent_project_footer">تبدأ الجلسات الجديدة في آخر مشروع استخدمته.</string>
-    <string name="settings_sessions_list_header">قائمة الجلسات</string>
-    <string name="settings_sessions_group_by">التجميع حسب</string>
-    <string name="settings_sessions_open_sessions">الجلسات المفتوحة</string>
     <string name="settings_sessions_open_at_launch">فتح عند بدء التشغيل</string>
     <string name="settings_sessions_open_at_launch_new_session">جلسة جديدة</string>
     <string name="settings_sessions_open_at_launch_last_session">آخر جلسة</string>
     <string name="settings_sessions_open_at_launch_footer">ما يعرضه التطبيق عند فتحه أو العودة إليه بعد فترة. اختر جلسة عبر «فتح عند بدء التشغيل» في قائمتها.</string>
-    <string name="settings_sessions_open_sessions_footer">يبقي خيار «الجلسات المفتوحة» الجلسات التي تفتحها في أعلى القائمة حتى تغلقها.</string>
-    <string name="settings_sessions_servers_header">إظهار الجلسات من</string>
-    <string name="settings_sessions_servers_footer">تعرض قائمة الجلسات أيضًا الجلسات من خوادمك الأخرى، وعند فتح أي جلسة يتم التبديل إلى خادمها.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="zero">إظهار كل الخوادم (%1$d)</item>
-        <item quantity="one">إظهار خادم واحد (%1$d)</item>
-        <item quantity="two">إظهار كلا الخادمين (%1$d)</item>
-        <item quantity="few">إظهار كل الخوادم (%1$d)</item>
-        <item quantity="many">إظهار كل الخوادم (%1$d)</item>
-        <item quantity="other">إظهار كل الخوادم (%1$d)</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">الاتصالات</string>
@@ -360,4 +346,15 @@
     <string name="settings_pairing_point_camera">وجّه الكاميرا نحو رمز QR</string>
     <string name="settings_pairing_paste_link">لصق رابط الإقران</string>
     <string name="settings_pairing_computer_hint">على جهاز الكمبيوتر، افتح الإعدادات ← الإقران في OpenCode، أو شغّل %1$s في محطة طرفية.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">تشخيص الاتصال</string>
+    <string name="settings_diagnosis_footer">يفحص شبكة هذا %1$s وDNS والمنفذ لمعرفة ما يمنع الاتصال.</string>
+    <string name="settings_diagnosis_test_connection">اختبار الاتصال</string>
+    <string name="settings_diagnosis_testing">جارٍ اختبار الاتصال…</string>
+    <string name="settings_diagnosis_test_again">إعادة الاختبار</string>
+    <string name="settings_diagnosis_scan_new_code">مسح رمز QR جديد</string>
+    <string name="settings_diagnosis_retry">إعادة محاولة الاتصال</string>
+    <string name="settings_diagnosis_check_passed">نجح</string>
+    <string name="settings_diagnosis_check_warning">تحذير</string>
+    <string name="settings_diagnosis_check_failed">فشل</string>
 </resources>

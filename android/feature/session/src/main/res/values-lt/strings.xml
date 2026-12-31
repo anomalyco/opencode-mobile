@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">Sutraukta</string>
     <string name="session_background_work_expanded_description">Išskleista</string>
     <string name="session_background_work_open_subagent_label">Atidaryti subagento seansą</string>
+    <string name="session_background_work_subagent_of">„%1$s“ subagentas</string>
     <string name="session_background_work_show_shell_label">Rodyti apvalkalo išvestį</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">Rodyti tikslą</string>
@@ -265,6 +266,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Iš naujo jungiamasi prie %1$s…</string>
+    <string name="session_call_reconnecting">Jungiamasi iš naujo…</string>
     <string name="session_server_connect_failed">Nepavyko prisijungti prie %1$s</string>
     <string name="session_server_sign_in_failed">Nepavyko prisijungti prie %1$s paskyros</string>
     <string name="session_server_pair_again">Susieti iš naujo</string>
@@ -368,4 +370,10 @@
     <string name="session_media_loading_earlier">Įkeliama…</string>
     <string name="session_media_earlier_failed">Nepavyko įkelti ankstesnių žinučių. Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="session_media_earlier_nothing_new">Ką tik įkeltose žinutėse nieko naujo. Ankstesnėse gali būti daugiau.</string>
+    <string name="session_permission_always_allowed">Visada leidžiama: %1$s</string>
+    <string name="session_permission_only_once">Tik kartą</string>
+    <string name="session_permission_allowed_once_only">Leista tik kartą</string>
+    <string name="session_permission_undo_failed">Nepavyko pašalinti išsaugoto leidimo</string>
+    <string name="session_permission_deny_placeholder">Pasakykite OpenCode, ką daryti kitaip…</string>
+    <string name="session_permission_deny_and_send">Atmesti ir siųsti</string>
 </resources>

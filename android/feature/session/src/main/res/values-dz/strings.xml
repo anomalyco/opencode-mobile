@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">བརྡིབས་ཡོདཔ།</string>
     <string name="session_background_work_expanded_description">རྒྱ་བསྐྱེད་ཡོདཔ།</string>
     <string name="session_background_work_open_subagent_label">ཡན་ལག་ལས་ཚབ་ཀྱི་ལཱ་ཡུན་ཁ་ཕྱེ།</string>
+    <string name="session_background_work_subagent_of">%1$s གི་ཡན་ལག་ལས་ཚབ།</string>
     <string name="session_background_work_show_shell_label">ཤལ་གྱི་གྲུབ་འབྲས་སྟོན།</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">དམིགས་ཡུལ་སྟོན།</string>
@@ -238,6 +239,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$s ལུ་ལོག་མཐུད་དོ…</string>
+    <string name="session_call_reconnecting">ལོག་མཐུད་དོ…</string>
     <string name="session_server_connect_failed">%1$s ལུ་མཐུད་མ་ཚུགས།</string>
     <string name="session_server_sign_in_failed">%1$s ནང་ནང་བསྐྱོད་འབད་མ་ཚུགས།</string>
     <string name="session_server_pair_again">ལོག་ཆ་སྒྲིག་འབད།</string>
@@ -335,4 +337,10 @@
     <string name="session_media_loading_earlier">མངོན་གསལ་འབད་དོ།</string>
     <string name="session_media_earlier_failed">ཧེ་མའི་འཕྲིན་དོན་ཚུ་མངོན་གསལ་འབད་མ་ཚུགས། ཁྱོད་ཀྱི་མཐུད་ལམ་ཞིབ་དཔྱད་འབད་དེ་བསྐྱར་དུ་ཚོད་ལྟ་འབད།</string>
     <string name="session_media_earlier_nothing_new">ད་ལྟོ་མངོན་གསལ་འབད་ཡོད་པའི་འཕྲིན་དོན་ཚུ་ནང་གསརཔ་ག་ཅི་ཡང་མེད། ཧེ་མའི་ཚུ་ནང་མང་སུ་ཡོད་ཚུགས།</string>
+    <string name="session_permission_always_allowed">%1$s ཨ་རྟག་ར་གནང་བ་བྱིན་ཡོད།</string>
+    <string name="session_permission_only_once">ཚར་གཅིག་རྐྱངམ་ཅིག།</string>
+    <string name="session_permission_allowed_once_only">ཚར་གཅིག་རྐྱངམ་ཅིག་གནང་བ་བྱིན་ཡོད།</string>
+    <string name="session_permission_undo_failed">བསྲུངས་ཡོད་པའི་གནང་བ་རྩ་བསྐྲད་གཏང་མ་ཚུགས།</string>
+    <string name="session_permission_deny_placeholder">OpenCode ལུ་སོ་སོ་སྦེ་ག་ཅི་འབད་དགོཔ་ཨིན་ན་སླབ…</string>
+    <string name="session_permission_deny_and_send">ཁས་མི་ལེན་དང་གཏང་།</string>
 </resources>

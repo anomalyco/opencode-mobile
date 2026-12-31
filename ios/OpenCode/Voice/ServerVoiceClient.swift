@@ -2,7 +2,9 @@ import Dependencies
 import Foundation
 import Sharing
 
-/// Which voice provider new calls use when a server brokers them.
+/// The provider earlier builds saved for server-brokered calls, and the one
+/// a call tries while its server can't list models. Listed models route by
+/// their own engine (`BrokeredVoiceModel`).
 nonisolated enum ServerVoiceProvider: String, CaseIterable, Codable, Equatable, Hashable, Sendable, Identifiable {
   case openAI = "openai"
   case geminiLive = "gemini-live"
@@ -115,48 +117,13 @@ nonisolated struct ServerVoiceSessionEnvelope: Equatable, Sendable, Decodable {
   var data: Payload
 }
 
-/// One model `GET /api/experimental/voice/models` lists. `available` means
-/// the server holds a key for it; `provider` is who runs it ("openai",
-/// "opencode" for OpenCode-hosted, "xai", "google").
-nonisolated struct ServerVoiceModel: Equatable, Sendable, Decodable {
-  var model: String
-  var provider: String?
-  var available: Bool
-}
-
 /// `GET /api/experimental/voice/models`: the voice models a server knows, and
-/// which it holds a key for.
+/// which it can start (`ServerVoiceCatalog`).
 nonisolated enum ServerVoiceModels {
   static let routePath = "/api/experimental/voice/models"
   /// A call that asks before it starts waits this long at most (one try).
   static let timeout: TimeInterval = 5
-
-  struct Envelope: Decodable {
-    struct Payload: Decodable { var models: [ServerVoiceModel] }
-    var data: Payload
-  }
-
-  /// Whether a server listing `models` starts `call` through its OpenCode
-  /// Console connection, which bills that connection's workspace.
-  static func hostedByOpenCode(_ call: VoiceRoute.Server, in models: [ServerVoiceModel]) -> Bool {
-    models.contains { $0.available && $0.provider == "opencode" && brokered($0.model) == call }
-  }
-
-  /// Whether a server listing `models` holds a key for `call`.
-  static func offers(_ call: VoiceRoute.Server, in models: [ServerVoiceModel]) -> Bool {
-    models.contains { $0.available && brokered($0.model) == call }
-  }
-
-  /// The call a server's model brokers, by family, as the server resolves a
-  /// model it's asked for: any `gpt-live-…` (`gpt-live-1`, `gpt-live-1.1`) for GPT-Live.
-  private static func brokered(_ model: String) -> VoiceRoute.Server? {
-    if model.hasPrefix("gpt-live") { return .openAI(.gptLive) }
-    if model.hasPrefix("gpt-realtime") { return .openAI(.realtime) }
-    if model.hasPrefix("gemini-"), model.contains("live") { return .geminiLive }
-    return nil
-  }
 }
-
 /// Settings › Voice › Voice Provider: where Server Voice calls go. Stored
 /// without addresses: a saved server by `VoiceDelegatorWorkspace.serverID`.
 nonisolated enum VoiceServerChoice: RawRepresentable, Hashable, Sendable {
@@ -224,6 +191,8 @@ nonisolated enum ServerVoiceError: Error, Equatable, LocalizedError, Sendable {
   static let unsupportedServerNotice = "This server needs a newer OpenCode for voice calls"
   /// A call that didn't start because the server's voice models list no key for it.
   static let missingKeyNotice = "This server doesn’t have a key for voice calls"
+  /// A call that didn't start because this app can run none of the models the server offers.
+  static let unsupportedModelsNotice = "This app doesn’t support this server’s voice models"
 
   var errorDescription: String? {
     switch self {
@@ -323,7 +292,7 @@ nonisolated struct ServerVoiceClient: Sendable {
   var checkSupport: @Sendable (_ server: OpenCodeServer) async -> ServerVoiceSupport
   /// The voice models the server lists: empty from a server without the list
   /// (a 404), nil when it doesn't answer or answers otherwise.
-  var models: @Sendable (_ server: OpenCodeServer) async -> [ServerVoiceModel]?
+  var models: @Sendable (_ server: OpenCodeServer) async -> ServerVoiceCatalog?
   var createSession: @Sendable (_ server: OpenCodeServer, _ request: ServerVoiceSessionRequest) async throws -> ServerVoiceTransportResponse
 }
 
@@ -378,7 +347,7 @@ nonisolated extension ServerVoiceClient: DependencyKey {
       // No models list (a server that predates it): it can't say, never “no key”.
       if http.statusCode == 404 { return [] }
       guard (200..<300).contains(http.statusCode) else { return nil }
-      return try? JSONDecoder().decode(ServerVoiceModels.Envelope.self, from: data).data.models
+      return try? ServerVoiceCatalog.decode(data)
     },
     createSession: { server, sessionRequest in
       let body = try JSONEncoder().encode(sessionRequest)

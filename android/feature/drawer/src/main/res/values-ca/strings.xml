@@ -29,11 +29,8 @@
     <string name="drawer_shortcut_previous">Sessió anterior</string>
     <string name="drawer_shortcut_next">Sessió següent</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Arxivades</string>
-    <string name="drawer_archived_search_placeholder">Cerca sessions arxivades</string>
-    <string name="drawer_archived_empty">No hi ha sessions arxivades</string>
-    <string name="drawer_no_results">Sense resultats</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Seleccionada</string>
@@ -51,13 +48,25 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Fixades</string>
-    <string name="drawer_section_recents">Recents</string>
-    <string name="drawer_section_open">Obertes</string>
-    <string name="drawer_section_today">Avui</string>
-    <string name="drawer_section_older">Anteriors</string>
-    <string name="drawer_show_all">Mostra-ho tot</string>
-    <string name="drawer_all_projects">Tots els projectes</string>
+    <string name="drawer_section_recent">Recents</string>
+    <string name="drawer_section_unread">Sense llegir</string>
+    <string name="drawer_section_running">En execució</string>
+    <string name="drawer_section_projects">Projectes</string>
+    <string name="drawer_section_collapsed_state">Replegat</string>
+    <string name="drawer_section_expanded_state">Desplegat</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Mostra\'n %1$d més</item>
+        <item quantity="many">Mostra\'n %1$d més</item>
+        <item quantity="other">Mostra\'n %1$d més</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Nova sessió a %1$s</string>
+    <string name="drawer_list_options">Opcions de la llista</string>
+    <string name="drawer_list_options_group_by">Agrupa per</string>
+    <string name="drawer_list_options_show">Mostra</string>
+    <string name="drawer_list_options_time">Hora</string>
+    <string name="drawer_list_options_project_subtitle">Ocult quan s\'agrupa per projecte</string>
+    <string name="drawer_list_options_count">Recompte de sessions</string>
+    <string name="drawer_list_options_count_subtitle">A les seccions replegades</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d sessió</item>
         <item quantity="many">%1$d sessions</item>
@@ -88,11 +97,6 @@
         <item quantity="other">Vols suprimir %1$d sessions?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Això les suprimeix del servidor per a tots els clients.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Cal la teva resposta</string>
-    <string name="drawer_inbox_working">Treballant</string>
-    <string name="drawer_inbox_unread">Sense llegir</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Obre les sessions</string>
@@ -142,6 +146,7 @@
     <string name="drawer_row_needs_input_state">Cal la teva resposta</string>
     <string name="drawer_row_working_state">Treballant</string>
     <string name="drawer_row_unread_state">Sense llegir</string>
+    <string name="drawer_row_failed_state">Ha fallat</string>
     <string name="drawer_row_unsent_failed_state">No s\'ha pogut enviar</string>
     <string name="drawer_row_unsent_sending_state">S\'està enviant</string>
 
@@ -196,4 +201,31 @@
     <string name="drawer_appearance_preview_change_scroll">Conservar la posició de desplaçament mentre arriba text.</string>
     <string name="drawer_appearance_preview_change_tools">Fer que el **progrés de les eines** sigui fàcil de llegir.</string>
     <string name="drawer_notifications_change_error">No s\'han pogut canviar les notificacions. Torna-ho a provar.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Recents</string>
+    <string name="drawer_sidebar_sort_manual">Manual</string>
+    <string name="drawer_sidebar_hidden_until_reply">Amagada fins a la resposta</string>
+    <string name="drawer_sidebar_sort">Ordena</string>
+    <string name="drawer_sidebar_sections">Seccions</string>
+    <string name="drawer_sidebar_new_section">Secció nova</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Secció nova…</string>
+    <string name="drawer_sidebar_rename_section">Canvia el nom de la secció</string>
+    <string name="drawer_sidebar_remove_section">Elimina la secció</string>
+    <string name="drawer_sidebar_remove_from_section">Treu de la secció</string>
+    <string name="drawer_sidebar_move_to_section">Mou a la secció</string>
+    <string name="drawer_sidebar_section_name_placeholder">Nom de la secció</string>
+    <string name="drawer_sidebar_create">Crea</string>
+    <string name="drawer_sidebar_rename_named">Canvia el nom de %1$s</string>
+    <string name="drawer_sidebar_remove_named">Elimina %1$s</string>
+    <string name="drawer_sidebar_hide_all">Amaga-ho tot</string>
+    <string name="drawer_sidebar_hide_session">Amaga la sessió</string>
+    <string name="drawer_sidebar_hide_1h">Durant 1 hora</string>
+    <string name="drawer_sidebar_hide_4h">Durant 4 hores</string>
+    <string name="drawer_sidebar_hide_1d">Durant 1 dia</string>
+    <string name="drawer_sidebar_hide_1w">Durant 1 setmana</string>
+    <string name="drawer_sidebar_hide_until_reply">Fins a la resposta</string>
+    <string name="drawer_sidebar_hide_forever">Per sempre</string>
+    <string name="drawer_sidebar_move_up">Mou amunt</string>
+    <string name="drawer_sidebar_move_down">Mou avall</string>
 </resources>

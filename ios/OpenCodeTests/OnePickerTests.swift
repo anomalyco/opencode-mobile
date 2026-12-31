@@ -82,11 +82,11 @@ struct OnePickerTests {
     #expect(sections.map(\.title) == [
       "Favorites",
       "Recent",
-      "OpenCode",
-      "Anthropic",
-      "OpenAI",
-      "Console Google",
-      "Halcyon",
+      "opencode",
+      "anthropic",
+      "openai",
+      "console-google",
+      "halcyon",
     ])
     #expect(sections[0].models == [sonnetAnthropic])
     #expect(

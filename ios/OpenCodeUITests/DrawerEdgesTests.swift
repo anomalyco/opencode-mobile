@@ -54,8 +54,8 @@ final class DrawerEdgesTests: GauntletUITestCase {
       }
       openDrawer()
       let firstRow = app.buttons.matching(NSPredicate(
-        format: "(identifier BEGINSWITH %@ OR identifier BEGINSWITH %@) AND label BEGINSWITH %@",
-        "drawer-session-row-", "inbox-row-", "Investigate slow startup"
+        format: "identifier BEGINSWITH %@ AND label BEGINSWITH %@",
+        "drawer-session-row-", "Investigate slow startup"
       )).firstMatch
       if !firstRow.waitForExistence(timeout: 3), !app.buttons["New Session"].exists, openSessions.exists {
         openDrawer()
@@ -123,7 +123,7 @@ final class DrawerEdgesTests: GauntletUITestCase {
     // Scrolled past Recents: it isn't held at the top of the list.
     try await markSyncPoint()
     try await scrollUp(520)
-    let recents = app.staticTexts["Recents"]
+    let recents = app.buttons["drawer-section-recents"]
     XCTAssertFalse(recents.exists && recents.isHittable, "Recents scrolls away with its rows; it never sticks")
     capture("drawer-edges-mid-\(appearance)")
 
@@ -167,7 +167,7 @@ final class DrawerEdgesTests: GauntletUITestCase {
     let newest = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Earlier session 14")).firstMatch
     try await waitUntil(timeout: 10) { newest.exists }
     try await Task.sleep(for: .seconds(1))
-    let pinned = app.staticTexts["Pinned"]
+    let pinned = app.buttons["drawer-section-pinned"]
     let search = app.buttons["drawer-search"]
     XCTAssertTrue(pinned.waitForExistence(timeout: 5))
     XCTAssertTrue(search.exists)

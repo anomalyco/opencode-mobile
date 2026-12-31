@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Hliðarvalmyndin fylgir fingrinum</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Seta sem þú dregur í hliðarvalmyndinni helst nú beint undir fingrinum, færist yfir hausinn, flettir listanum við jaðrana og smellur á sinn stað þegar þú sleppir.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Innhólf í hliðarvalmynd</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Kveiktu á Innhólf í hliðarvalmynd í Stillingar › Tilraunakennt › Hliðarvalmynd til að sjá seturnar sem innhólf: fyrst þær sem bíða eftir þér, svo ólesnar, hver með sínu verkefni og nýjasta svari. Strjúktu til að merkja setu lesna eða setja hana í skjalasafn.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Fyrsta setan tilbúin</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Þegar þú parar fyrstu tölvuna opnast nú ný seta í síðast notaða verkefninu, með nokkrum spurningum til að prófa. Eitt pikk staðfestir tenginguna. Við nýja uppsetningu er Hvað er nýtt líka merkt sem lesið.</string>
@@ -868,10 +864,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Nýi veljarinn kemur í stað gamla líkanaspjaldsins og rofinn „Einn veljari“ er horfinn úr Stillingar › Tilraunakennt.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Pikkaðu á líkanið í skilaboðareitnum og strjúktu svo yfir röð til að setja það í eftirlæti</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Læsilegra „Tengist í gegnum…“</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Þegar símtal tengist í gegnum netþjón birtist línan „Tengist í gegnum…“ á glerfleti svo hún renni ekki lengur saman við skilaboðin á bak við hana.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nýjar setur nota sjálfgefna líkanið þitt</string>
     <string name="settings_whatsnew_entry_default_model_summary">Nýjar setur byrja með sjálfgefna líkaninu þínu í OpenCode og hugsunarstiginu sem þú valdir síðast fyrir það, í stað líkansins úr síðustu setu.</string>
@@ -909,6 +901,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skriftur í bakgrunnsvinnu</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skriftur sem fulltrúinn færir í bakgrunninn birtast við hlið undirfulltrúa og skelja. Undirfulltrúi helst á listanum meðan myndir, myndbönd eða skriftur hans eru enn í vinnslu. Þú getur stöðvað hvort um sig af listanum.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Látlausara upphaf símtals</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Þegar símtal er að tengjast birtist ekki lengur „Tengist gegnum…“-merki fyrir ofan skilaboðareitinn; eigin hreyfing símtalsins sýnir að það er á leiðinni.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Nýir pörunarskjáir</string>

@@ -95,6 +95,8 @@ class DrawerPinDrag {
         data object PinnedHeader : ItemKey
         data object RecentsHeader : ItemKey
         data class Row(val id: String) : ItemKey
+        /** Grouped headers and Show More rows moved by [DrawerPinMove]. */
+        data class Other(val key: String) : ItemKey
     }
 
     companion object {
@@ -209,7 +211,8 @@ class DrawerPinDrag {
 
     val isDisplayLinkRunning: Boolean get() = frameJob?.isActive == true
 
-    val rowStride: Float get() = DrawerMetrics.rowHeight.value + DrawerTunables.rowGap.value
+    private var activeRowStride: Float? = null
+    val rowStride: Float get() = activeRowStride ?: (DrawerMetrics.rowHeight.value + DrawerTunables.rowGap.value)
 
     /** Rows and the empty zone make room on `MotionRole.Layout`. */
     internal fun makeSpring(value: Float, target: Float): SpringSolver = SpringSolver(
@@ -257,6 +260,7 @@ class DrawerPinDrag {
         resetAllCellsAndCleanup()
         val host = host ?: return
 
+        activeRowStride = host.visibleItems().firstOrNull { it.key == ItemKey.Row(sessionID) }?.height?.takeIf { it > 0f }
         activeSessionID = sessionID
         draggingID = sessionID
         startedInPinned = isPinnedSection
@@ -587,6 +591,7 @@ class DrawerPinDrag {
         cellSprings.clear()
         pendingResiduals = null
         pendingPinnedHeaderOffset = null
+        activeRowStride = null
         if (activeSessionID != null || onSetLifted != null) onSetLifted?.invoke(null)
         activeSessionID = null
         draggingID = null

@@ -9,7 +9,7 @@ import UIKit
 
 /// Where an inline audio clip reads its bytes once resolved against the server.
 nonisolated enum InlineAudioSource: Sendable {
-  case stream(request: URLRequest, server: OpenCodeServer, mime: String?, fileName: String)
+  case stream(file: ViewerFile, request: URLRequest, server: OpenCodeServer, probe: AgentFileProbe)
   case file(URL)
 }
 
@@ -89,7 +89,7 @@ nonisolated struct InlineAudioPlayerBackend: Sendable {
     try Task.checkCancellation()
 
     if allowStreaming, probe.supportsRanges {
-      return .stream(request: request, server: server, mime: probe.mime, fileName: file.name)
+      return .stream(file: probedFile, request: request, server: server, probe: probe)
     }
     if let size = probe.size, size > AgentFileLoader.confirmationBytes {
       AppLog.network.notice("Inline audio skipped large non-streaming download: bytes=\(size)")
@@ -182,8 +182,8 @@ private final class AVInlineAudioHandle: InlineAudioPlayerHandle {
     let createdLoader: StreamingFileLoader?
     let createdItem: AVPlayerItem
     switch source {
-    case let .stream(request, server, mime, fileName):
-      let streamLoader = StreamingFileLoader(request: request, server: server, mime: mime, fileName: fileName)
+    case let .stream(file, request, server, probe):
+      let streamLoader = file.streamingLoader(request: request, server: server, probe: probe, mode: .playback, trustsMetadata: true)
       guard let asset = streamLoader.makeAsset() else {
         streamLoader.invalidate()
         throw AgentFileError.unreadable

@@ -174,7 +174,7 @@ class DrawerSessionPagesReviewTests {
         }
         val selection = DrawerSelection()
         selection.toggle(found.id)
-        val (_, overflow) = selectionActions(view, selection, pins = true)
+        val (_, overflow) = selectionActions(view, selection)
         overflow.first { it.title == "Unhide" }.action()
         assertEquals(listOf<Action>(Action.ToggleHidden(found.id)), sent)
         store.send(Action.ToggleHidden(found.id))
@@ -198,14 +198,14 @@ class DrawerSessionPagesReviewTests {
         }
         val selection = DrawerSelection()
         selection.toggle("new")
-        val visibleTitles = selectionActions(view, selection, pins = true).second.map { it.title }
-        assertFalse(visibleTitles.contains("Hide"))
+        val visibleTitles = selectionActions(view, selection).second.map { it.title }
+        assertTrue(visibleTitles.contains("Hide"))
         assertFalse(visibleTitles.contains("Unhide"))
         assertTrue(visibleTitles.contains("Mute"))
         selection.toggle(found.id)
-        assertFalse(selectionActions(view, selection, pins = true).second.any { it.title == "Unhide" })
+        assertFalse(selectionActions(view, selection).second.any { it.title == "Unhide" })
         selection.toggle("new")
-        assertTrue(selectionActions(view, selection, pins = true).second.any { it.title == "Unhide" })
+        assertTrue(selectionActions(view, selection).second.any { it.title == "Unhide" })
     }
 
     @Test

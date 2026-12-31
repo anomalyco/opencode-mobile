@@ -689,8 +689,8 @@ extra attempts; the identity is observational only (network-resilience.md).
   incompatible models use text. Cancel discards the audio.
 - The press keeps only the recognizer’s mono PCM16, including its buffered start.
   An incomplete recording or one over the 20 MiB inline limit falls back to text.
-  `capabilities.input` must list audio and the provider route and server version
-  must support it (Gemini from 2.5.1, Responses after 2.5.1; verified dev builds
+  `capabilities.input` must list audio (`audio` or an `audio/*` type) and the provider
+  route (`AudioInputRoute`, desktop's list) and server version must support it (Gemini from 2.5.1, Responses after 2.5.1; verified dev builds
   from 1437). Unknown routes or builds use text.
 
 
@@ -805,8 +805,8 @@ extra attempts; the identity is observational only (network-resilience.md).
 - Provider labels in the picker and Settings, including search, come from
   `/api/provider` for the same directory as `/api/model`. Preserve workspace
   names such as “Anomaly / OpenCode”. If the read fails or a name is missing,
-  use the local provider title; the old “OpenCode Zen” label for `opencode`
-  falls back to “OpenCode”. Favorites and recents still identify models by ID.
+  show the raw provider ID, as desktop does. Favorites and recents still identify
+  models by ID.
 
 - Model labels survive catalogue loading and failure. Successful reads persist
   names by server, provider and catalogue key; missing entries keep their last
@@ -980,10 +980,22 @@ extra attempts; the identity is observational only (network-resilience.md).
   server's default agent, listed first. In a session the model waits for the next send
   (`pendingModel`), and it never joins the recents or saved levels. A subagent's own
   session works the same way, keeping the model it was given until its agent is picked.
-- A pick (`agentPicked`, `.selection`) is remembered per session in `sessionAgents`
-  (`session-agents.json`); a draft holds it in `draftAgent` and hands it to the session its
-  first send creates. The chip shows that pick, else the session's `agent`, else (a draft)
+- A pick (`agentPicked`, `.selection`) waits per session in `sessionAgents`
+  (`session-agent-picks.json`) until it's applied, saved with the agent the session ran as
+  when it was picked (`StoredAgentPick`). Earlier builds' `session-agents.json` kept picks
+  after applying them and is dropped at launch. A draft holds its pick in `draftAgent` and
+  hands it to the session its first send creates. Picking the agent the session already has
+  leaves nothing waiting. The chip shows that pick, else the session's `agent`, else (a draft)
   the Settings default, else the server's first primary agent.
+- A waiting pick goes once the server has its agent, or reports another agent than the
+  one it was picked over, as desktop does (`SessionAgentChoice`). That holds for a session
+  reopened after a switch made elsewhere. `session.agent.selected` invalidates the session,
+  so the read after it (or Home's snapshot) reconciles. A read that didn't fetch the session,
+  or was on its way when a pick was applied, keeps the agent shown.
+- A switch this phone asked for (`SessionAgentSync`) that the server reports before its
+  answer arrives counts as applied, so a newer pick keeps waiting over it. Once a switch
+  made here has landed, a Home snapshot reporting another agent may predate it: the agent
+  shown stays and a read of the session decides.
 - Like a model pick, nothing is sent when picking: a send whose session doesn't have the
   pick yet (`sendAgent`: the pick differs from the session's `agent`) applies it with
   `POST /api/session/{id}/agent` just before the prompt (`PendingPrompt.agent`). A failed
@@ -1003,6 +1015,8 @@ extra attempts; the identity is observational only (network-resilience.md).
   still the waiting pick; Move to Queue takes a waiting pick along (as `queuedPicks`).
 - **Settings › Sessions › Default Agent** (`defaultAgentID`, empty is Server Default)
   lists the primary agents last seen (`knownPrimaryAgents`); new sessions start with it.
+  When the draft's project has listed its agents and the saved one isn't among them, the
+  draft sends none and shows the server's default (`DefaultAgentChoice`).
 
 ## Composer Autocomplete (OC-441)
 
@@ -1010,7 +1024,8 @@ extra attempts; the identity is observational only (network-resilience.md).
   start opens skills (`GET /api/skill`), files (`GET /api/fs/find`, debounced 100 ms and
   scoped to the session's directory, with stale searches cancelled), and subagents
   (`GET /api/agent`, non-hidden and non-primary); typing `/` at the start of the message
-  opens commands (`GET /api/command`).
+  opens commands (`GET /api/command`). Every matching command, skill and subagent is
+  listed, and up to 50 files (`AutocompleteFuzzy.fileLimit`), as on desktop.
 - The composer's own glass capsule (`composerSurface`) grows upward above the input
   (`AutocompleteMotionController.glassExtent`, `ComposerAutocompletePanel`) without moving
   `composerArea` or transcript insets. Glass height equals the visible rows (`40 pt` rows,
@@ -1046,7 +1061,11 @@ extra attempts; the identity is observational only (network-resilience.md).
   spans computed against the exact trimmed, location-prefixed sent string; `@file` chips
   travel once in `PromptBody.files` without duplicating into `pendingFiles`), or executes a
   leading `/command` chip via `POST /api/session/{id}/command` (restoring the draft, chips,
-  and attachments on failure). Chips and mentions persist across session switches,
+  and attachments on failure). A `/name` typed without choosing its chip runs the same way
+  when the whole word before the first whitespace is exactly the name of a loaded command
+  (`TypedSlashCommand`); paths and unknown words go as a message. So does typed text sent
+  with attachments, quotes, a location or from the share sheet, which a command can't carry.
+  Chips and mentions persist across session switches,
   request-bar parking, failed-send retries, and relaunch (`DraftState`, `DraftRecord`,
   `PendingPromptRecord`).
 - **Session mentions** (OC-564, as desktop beta's `composer/model.ts`): `@` also lists root
@@ -1075,8 +1094,8 @@ extra attempts; the identity is observational only (network-resilience.md).
   heights, slots, and the highlight. `ComposerAutocompleteTests`, `ComposerAutocompleteMotionTests`, and
   `ComposerAutocompleteLabTests` pin the reducer, payload mapping, and per-frame glass trace.
 - **Side questions.** `/btw <question>` is the first command listed (once the server's own
-  have loaded), and works typed out too, also below a quote that opens the draft (the quote
-  is sent with the question). It asks the model once about the session so far
+  have loaded), and works typed out too, including with staged quote cards or below a
+  leading Markdown blockquote (sent with the question). It asks the model once about the session so far
   (`POST /api/session/{id}/generate`, never retried on its own) with no tools and nothing
   added to the transcript. Attachments, mentions and a shared location go with it, and
   uploads go as `file://` inputs, since the model can't open a path. Without a question, or in a draft
@@ -1112,18 +1131,49 @@ extra attempts; the identity is observational only (network-resilience.md).
   stay unclipped and multiline dictation settles on the first layout pass. Disabled
   `Send`/`Next` uses `secondaryLabel` over `secondarySystemFill` so the circle stays
   legible in light mode.
-- Permissions name the action from the tool call's `description` and fold what's asked
-  to a one- or two-line summary (`PermissionSummary`: the command on one line, or the
-  file and `+N −M`); tapping it (`request-summary`) shows the whole command or diff, which
-  resets with each request. Allow Once (secondary) and Always Allow (primary) sit side by
-  side at one regular size with 14 pt corners (`RequestTunables`), stacking when they
-  don't fit. Tapping Always Allow sends `decision: "always"` immediately with no second
-  confirmation popover; the scope remains the button's accessibility value
-  (`request-always`). Deny (`RequestBar.decline(.deny)`) sits
-  beside “Tell it what to do instead” and stays `Deny` when a reason is typed or
-  dictated, sending `decision: "reject"` with the bar's text as `message` (since
-  `Allow Once` and `Always Allow` sit in the panel above and the V2 permission reply
-  route only accepts a `message` on `"reject"`). `RequestReviewView` handles multi-field
+- Permissions replace the composer bar with a self-contained card (`isDockingPermission`,
+  `requestBar == nil`; questions and forms keep their answer bar untouched). The header
+  shows a warning glyph, a plain-language question title (`PermissionCopy.title`, matching
+  desktop, e.g. `Run this command?`, `Edit this file?`, `Fetch this URL?`), an optional
+  muted inline `description` from the tool call, a muted subagent caption above when a
+  child session asks, and an interactive `N of M` queue menu (`request-queue`) when more
+  than one request waits (the docked request stays pinned when newer ones arrive). A
+  non-blank request `message` shows as plain text below the header (`request-message`).
+  Shell commands appear once in a compact, directly scrollable rounded code box without a
+  `$ ` prefix; non-shell resources render as plain rows with an SF Symbol (file, folder,
+  globe, magnifying glass), hiding a bare `["*"]` placeholder except for `shell`,
+  `external_directory`, and `glob`. Edits show one tappable file row with `+N −M` counts
+  (`request-summary`) that folds or expands the inline diff without repeating the
+  filename. A tool call that sends its arguments (`metadata.input`, as MCP tools do) shows
+  them as styled `key: value` lines (`PermissionArguments`) in place of a lone `*`
+  resource; any other resources and the call's command come first, a command that is the
+  only argument keeps the plain command box, line breaks/control/bidi characters are
+  escaped, and rows/keys/values/totals stay bounded.
+- Two equal-width buttons sit at the bottom of a permission card with 14 pt corners
+  (`RequestTunables`), stacking when they don't fit: `Deny` (secondary, `request-deny`)
+  and `Allow` (primary, `request-allow`); an already-settled permission shows `Dismiss`
+  (`request-dismiss-settled`) to clear it locally. `Allow` sends `decision: "always"` when
+  `save` is non-empty (saving the server's scope, kept as the button's accessibility
+  value) and `decision: "once"` when `save` is empty. Before replying `"always"`, the
+  client snapshots `GET /api/permission/saved` (single attempt, scoped to the owning
+  session's directory and `projectID`). On success, a plain borderless 1-line notice
+  (`PermissionAllowNoticeLine`, `Always allowed <action> · Only once`, 28 pt tall with a
+  5 s draining 1 pt hairline skipped under Reduce Motion) appears directly above
+  `composerArea` over a soft `ThemePalette.canvas` fade (`PermissionAllowNoticeFade`), so
+  the pill row and jump button never shift and the transcript gains 28 pt of bottom inset.
+  Tapping `Only once` (`permission-undo-only-once`, 44 pt tap target) re-reads
+  `GET /api/permission/saved` and calls `DELETE /api/permission/saved/{id}` only for rules
+  absent from the pre-reply snapshot whose `action` and `resource` match the approval (if
+  the snapshot or request fails, it shows `Couldn’t remove saved rule` rather than guessing
+  or deleting older rules); on success it swaps to `Allowed once only` for 2 s.
+- Tapping `Deny` swaps the permission card in place to `PermissionDenyComposer` (matching
+  `QuoteCommentComposer`): a 1-line vertical-rule `Deny · <summary>` preview, an
+  immediately focused 1–4 line `Tell OpenCode what to do differently…` field
+  (`request-deny-field`), `×` (`request-deny-cancel`, also hardware Escape) to return to
+  the card without rejecting, and a submit button (`request-deny-submit`) reading `Deny`
+  when blank and primary `Deny & send` once non-blank, sending `decision: "reject"` with
+  the trimmed text as `message` (or `nil` when blank). It closes automatically if the
+  docked permission changes, settles, or disappears. `RequestReviewView` handles multi-field
   or external steps (Dismiss, not Cancel). Global and MCP elicitation forms
   (`sessionID == "global"`) pass the active session's `location[directory]` when replying
   or cancelling and name their MCP server (or form title) instead of falling back to
@@ -1149,7 +1199,7 @@ extra attempts; the identity is observational only (network-resilience.md).
   proposes it the cap, and its scrolling parts (`requestPanelPart`) give up the
   difference in priority order: the command, or the choices then the question, each down
   to a floor. Past the floors (a small phone at accessibility sizes) `RequestPanelFallback`
-  makes the rest one scroll view capped at the room, with Allow Once and Always Allow
+  makes the rest one scroll view capped at the room, with Deny and Allow
   pinned below it (capped at the first accessibility size so both fit). All in layout, so
   nothing is measured and fed back. The room the session keeps for the panel is its
   measured height clamped to the same cap in the same pass (`RequestPanelFit.room`), and a

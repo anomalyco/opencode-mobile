@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">جلسه قبلی</string>
     <string name="drawer_shortcut_next">جلسه بعدی</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">بایگانی‌شده</string>
-    <string name="drawer_archived_search_placeholder">جست‌وجو در بایگانی‌شده‌ها</string>
-    <string name="drawer_archived_empty">جلسه بایگانی‌شده‌ای نیست</string>
-    <string name="drawer_no_results">نتیجه‌ای نیست</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">انتخاب‌شده</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">سنجاق‌شده</string>
-    <string name="drawer_section_recents">اخیر</string>
-    <string name="drawer_section_open">باز</string>
-    <string name="drawer_section_today">امروز</string>
-    <string name="drawer_section_older">قدیمی‌تر</string>
-    <string name="drawer_show_all">نمایش همه</string>
-    <string name="drawer_all_projects">همه پروژه‌ها</string>
+    <string name="drawer_section_recent">اخیر</string>
+    <string name="drawer_section_unread">خوانده‌نشده</string>
+    <string name="drawer_section_running">در حال اجرا</string>
+    <string name="drawer_section_projects">پروژه‌ها</string>
+    <string name="drawer_section_collapsed_state">جمع‌شده</string>
+    <string name="drawer_section_expanded_state">بازشده</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">نمایش %1$d مورد دیگر</item>
+        <item quantity="other">نمایش %1$d مورد دیگر</item>
+    </plurals>
     <string name="drawer_new_session_in_project">جلسه جدید در %1$s</string>
+    <string name="drawer_list_options">گزینه‌های فهرست</string>
+    <string name="drawer_list_options_group_by">گروه‌بندی بر اساس</string>
+    <string name="drawer_list_options_show">نمایش</string>
+    <string name="drawer_list_options_time">زمان</string>
+    <string name="drawer_list_options_project_subtitle">هنگام گروه‌بندی بر اساس پروژه پنهان است</string>
+    <string name="drawer_list_options_count">تعداد جلسات</string>
+    <string name="drawer_list_options_count_subtitle">در بخش‌های جمع‌شده</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d جلسه</item>
         <item quantity="other">%1$d جلسه</item>
@@ -84,11 +92,6 @@
         <item quantity="other">حذف %1$d جلسه؟</item>
     </plurals>
     <string name="drawer_delete_sessions_message">این کار آن‌ها را برای همه کلاینت‌ها از سرور حذف می‌کند.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">نیاز به ورودی شما</string>
-    <string name="drawer_inbox_working">در حال کار</string>
-    <string name="drawer_inbox_unread">خوانده‌نشده</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">باز کردن جلسات</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">نیاز به ورودی شما</string>
     <string name="drawer_row_working_state">در حال کار</string>
     <string name="drawer_row_unread_state">خوانده‌نشده</string>
+    <string name="drawer_row_failed_state">ناموفق</string>
     <string name="drawer_row_unsent_failed_state">ارسال ممکن نشد</string>
     <string name="drawer_row_unsent_sending_state">در حال ارسال</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">حفظ موقعیت اسکرول هم‌زمان با آمدن متن.</string>
     <string name="drawer_appearance_preview_change_tools">خوانا کردن **پیشرفت ابزار** در یک نگاه.</string>
     <string name="drawer_notifications_change_error">تغییر اعلان‌ها ممکن نشد. دوباره تلاش کنید.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">اخیر</string>
+    <string name="drawer_sidebar_sort_manual">دستی</string>
+    <string name="drawer_sidebar_hidden_until_reply">پنهان تا زمان پاسخ</string>
+    <string name="drawer_sidebar_sort">مرتب‌سازی</string>
+    <string name="drawer_sidebar_sections">بخش‌ها</string>
+    <string name="drawer_sidebar_new_section">بخش جدید</string>
+    <string name="drawer_sidebar_new_section_ellipsis">بخش جدید…</string>
+    <string name="drawer_sidebar_rename_section">تغییر نام بخش</string>
+    <string name="drawer_sidebar_remove_section">حذف بخش</string>
+    <string name="drawer_sidebar_remove_from_section">حذف از بخش</string>
+    <string name="drawer_sidebar_move_to_section">انتقال به بخش</string>
+    <string name="drawer_sidebar_section_name_placeholder">نام بخش</string>
+    <string name="drawer_sidebar_create">ایجاد</string>
+    <string name="drawer_sidebar_rename_named">تغییر نام %1$s</string>
+    <string name="drawer_sidebar_remove_named">حذف %1$s</string>
+    <string name="drawer_sidebar_hide_all">پنهان کردن همه</string>
+    <string name="drawer_sidebar_hide_session">پنهان کردن نشست</string>
+    <string name="drawer_sidebar_hide_1h">به مدت ۱ ساعت</string>
+    <string name="drawer_sidebar_hide_4h">به مدت ۴ ساعت</string>
+    <string name="drawer_sidebar_hide_1d">به مدت ۱ روز</string>
+    <string name="drawer_sidebar_hide_1w">به مدت ۱ هفته</string>
+    <string name="drawer_sidebar_hide_until_reply">تا زمان پاسخ</string>
+    <string name="drawer_sidebar_hide_forever">برای همیشه</string>
+    <string name="drawer_sidebar_move_up">انتقال به بالا</string>
+    <string name="drawer_sidebar_move_down">انتقال به پایین</string>
 </resources>

@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Föregående session</string>
     <string name="drawer_shortcut_next">Nästa session</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Arkiverade</string>
-    <string name="drawer_archived_search_placeholder">Sök bland arkiverade</string>
-    <string name="drawer_archived_empty">Inga arkiverade sessioner</string>
-    <string name="drawer_no_results">Inga resultat</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Vald</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Fästa</string>
-    <string name="drawer_section_recents">Senaste</string>
-    <string name="drawer_section_open">Öppna</string>
-    <string name="drawer_section_today">I dag</string>
-    <string name="drawer_section_older">Äldre</string>
-    <string name="drawer_show_all">Visa alla</string>
-    <string name="drawer_all_projects">Alla projekt</string>
+    <string name="drawer_section_recent">Senaste</string>
+    <string name="drawer_section_unread">Olästa</string>
+    <string name="drawer_section_running">Körs</string>
+    <string name="drawer_section_projects">Projekt</string>
+    <string name="drawer_section_collapsed_state">Hopfälld</string>
+    <string name="drawer_section_expanded_state">Utfälld</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Visa %1$d till</item>
+        <item quantity="other">Visa %1$d till</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Ny session i %1$s</string>
+    <string name="drawer_list_options">Listalternativ</string>
+    <string name="drawer_list_options_group_by">Gruppera efter</string>
+    <string name="drawer_list_options_show">Visa</string>
+    <string name="drawer_list_options_time">Tid</string>
+    <string name="drawer_list_options_project_subtitle">Döljs vid gruppering efter projekt</string>
+    <string name="drawer_list_options_count">Antal sessioner</string>
+    <string name="drawer_list_options_count_subtitle">På hopfällda sektioner</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d session</item>
         <item quantity="other">%1$d sessioner</item>
@@ -84,11 +92,6 @@
         <item quantity="other">Radera %1$d sessioner?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">De tas bort från servern för alla klienter.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Behöver ditt svar</string>
-    <string name="drawer_inbox_working">Arbetar</string>
-    <string name="drawer_inbox_unread">Olästa</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Öppna sessioner</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">Behöver ditt svar</string>
     <string name="drawer_row_working_state">Arbetar</string>
     <string name="drawer_row_unread_state">Oläst</string>
+    <string name="drawer_row_failed_state">Misslyckades</string>
     <string name="drawer_row_unsent_failed_state">Kunde inte skicka</string>
     <string name="drawer_row_unsent_sending_state">Skickar</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Behåll rullningspositionen när text kommer in.</string>
     <string name="drawer_appearance_preview_change_tools">Gör **verktygsförloppet** lätt att överblicka.</string>
     <string name="drawer_notifications_change_error">Kunde inte ändra aviseringar. Försök igen.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Senaste</string>
+    <string name="drawer_sidebar_sort_manual">Manuell</string>
+    <string name="drawer_sidebar_hidden_until_reply">Dold tills svar kommer</string>
+    <string name="drawer_sidebar_sort">Sortera</string>
+    <string name="drawer_sidebar_sections">Avsnitt</string>
+    <string name="drawer_sidebar_new_section">Nytt avsnitt</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Nytt avsnitt…</string>
+    <string name="drawer_sidebar_rename_section">Byt namn på avsnitt</string>
+    <string name="drawer_sidebar_remove_section">Ta bort avsnitt</string>
+    <string name="drawer_sidebar_remove_from_section">Ta bort från avsnitt</string>
+    <string name="drawer_sidebar_move_to_section">Flytta till avsnitt</string>
+    <string name="drawer_sidebar_section_name_placeholder">Avsnittsnamn</string>
+    <string name="drawer_sidebar_create">Skapa</string>
+    <string name="drawer_sidebar_rename_named">Byt namn på %1$s</string>
+    <string name="drawer_sidebar_remove_named">Ta bort %1$s</string>
+    <string name="drawer_sidebar_hide_all">Dölj alla</string>
+    <string name="drawer_sidebar_hide_session">Dölj session</string>
+    <string name="drawer_sidebar_hide_1h">I 1 timme</string>
+    <string name="drawer_sidebar_hide_4h">I 4 timmar</string>
+    <string name="drawer_sidebar_hide_1d">I 1 dag</string>
+    <string name="drawer_sidebar_hide_1w">I 1 vecka</string>
+    <string name="drawer_sidebar_hide_until_reply">Tills svar kommer</string>
+    <string name="drawer_sidebar_hide_forever">För alltid</string>
+    <string name="drawer_sidebar_move_up">Flytta upp</string>
+    <string name="drawer_sidebar_move_down">Flytta ner</string>
 </resources>

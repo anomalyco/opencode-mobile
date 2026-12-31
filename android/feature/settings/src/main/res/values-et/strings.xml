@@ -100,20 +100,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Uued seansid algavad kaustas %1$s, kus server käivitati.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Uued seansid algavad kaustas, kus server käivitati.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Uued seansid algavad viimati kasutatud projektis.</string>
-    <string name="settings_sessions_list_header">Seansiloend</string>
-    <string name="settings_sessions_group_by">Rühmita</string>
-    <string name="settings_sessions_open_sessions">Avatud seansid</string>
     <string name="settings_sessions_open_at_launch">Ava käivitamisel</string>
     <string name="settings_sessions_open_at_launch_new_session">Uus seanss</string>
     <string name="settings_sessions_open_at_launch_last_session">Viimane seanss</string>
     <string name="settings_sessions_open_at_launch_footer">Mida rakendus näitab, kui selle avad või mõne aja pärast tagasi tuled. Vali seanss selle menüüst valikuga „Ava käivitamisel“.</string>
-    <string name="settings_sessions_open_sessions_footer">„Avatud seansid“ hoiab seansid, mille avad, loendi ülaosas, kuni need sulged.</string>
-    <string name="settings_sessions_servers_header">Näita seansse serveritest</string>
-    <string name="settings_sessions_servers_footer">Seansiloend näitab ka sinu teiste serverite seansse. Seansi avamisel minnakse üle selle serverile.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Näita %1$d serverit</item>
-        <item quantity="other">Näita kõiki %1$d serverit</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Ühendused</string>
@@ -340,4 +330,15 @@
     <string name="settings_pairing_point_camera">Suuna kaamera QR-koodile</string>
     <string name="settings_pairing_paste_link">Kleebi sidumislink</string>
     <string name="settings_pairing_computer_hint">Ava arvutis OpenCode’i Seaded → Sidumine või käivita terminalis %1$s.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Ühenduse diagnostika</string>
+    <string name="settings_diagnosis_footer">Kontrollib võrku, DNS-i ja porti, et leida, miks see %1$s ei ühendu.</string>
+    <string name="settings_diagnosis_test_connection">Testi ühendust</string>
+    <string name="settings_diagnosis_testing">Ühenduse testimine…</string>
+    <string name="settings_diagnosis_test_again">Testi uuesti</string>
+    <string name="settings_diagnosis_scan_new_code">Skaneeri uus QR-kood</string>
+    <string name="settings_diagnosis_retry">Proovi uuesti ühendada</string>
+    <string name="settings_diagnosis_check_passed">Läbitud</string>
+    <string name="settings_diagnosis_check_warning">Hoiatus</string>
+    <string name="settings_diagnosis_check_failed">Ebaõnnestunud</string>
 </resources>

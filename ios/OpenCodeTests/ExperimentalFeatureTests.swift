@@ -53,7 +53,7 @@ struct ExperimentalFeatureTests {
     #expect(Set(ExperimentalGroup.allCases.flatMap(\.features)) == Set(ExperimentalFeature.allCases))
     #expect(ExperimentalGroup.composer.features == [.hideModels, .shareSheetDictation])
     #expect(ExperimentalGroup.calls.features == [.backgroundCallIntent, .voiceSessionDelegator, .shareScreenWithAgents, .voiceCallMemory])
-    #expect(ExperimentalGroup.drawer.features == [.inboxSidebar, .quickSessionOpening, .sessionLiveActivity, .soundEffects])
+    #expect(ExperimentalGroup.drawer.features == [.sidebarNeedsAttentionOnly, .quickSessionOpening, .sessionLiveActivity, .soundEffects])
     #expect(ExperimentalGroup.transcript.features == [.inAppBrowser, .nativeMermaid, .mediaCarousel, .compactImagePreviews])
     #expect(ExperimentalGroup.allCases.map(\.title) == ["Composer", "Calls", "Drawer", "Transcript"])
   }
@@ -66,7 +66,7 @@ struct ExperimentalFeatureTests {
       "composer-autocomplete", "server-flow", "plus-menu-sheet", "project-icons",
       "floating-call", "call-tray", "image-link-previews", "living-orb", "new-messages-divider",
       "open-links-from-calls", "audio-in-calls", "server-details", "server-voice", "one-picker",
-      "model-picker", "new-model-picker", "custom-model-picker", "welcome-preview", "agent-selection",
+      "model-picker", "new-model-picker", "custom-model-picker", "welcome-preview", "agent-selection", "inbox-sidebar",
     ]
     let defaults = UserDefaults(suiteName: "experimental-retired-\(UUID().uuidString)")!
     for (index, name) in retired.enumerated() {

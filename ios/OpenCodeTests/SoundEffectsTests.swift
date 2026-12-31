@@ -232,6 +232,9 @@ struct SoundEffectsTests {
     let index = sessions.firstIndex { $0.id == "login" }!
     sessions[index].idleMilliseconds = 2_000
     await store.send(.snapshotRefreshed(.init(projects: [], sessions: sessions, activeSessionIDs: [])))
+    if !store.state.pendingDoneNoticeIdle.isEmpty {
+      await store.receive(\.runningJobsRefreshed)
+    }
   }
 
   @Test(arguments: [(true, false, ["sound.replyDone"]), (false, false, []), (true, true, [])])

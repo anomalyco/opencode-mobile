@@ -57,7 +57,8 @@ native renderers supply content, not another viewer or set of actions.
   (no TCA stores in cells), coordinates a single active clip across the transcript
   (starting clip B pauses clip A and remembers its resume position and duration), reuses
   `ViewerFile.resolveRequest` / `probeWithFallback` / `download` (including lazy
-  transcript tool-target and unique `/api/fs/find` fallback on 404), `StreamingFileLoader`,
+  transcript tool-target and unique `/api/fs/find` fallback on 404), `ViewerFile.streamingLoader`
+  (`StreamingFileLoader` held to the probed version and sharing `VideoStreamCache`),
   and `FilePlayback.playbackFailure` (with one-shot fallback to download on non-404/non-auth
   mid-stream failure, and memory-only `SessionMediaTileLoader.cached` duration lookup —
   never eager background reads), and shares `AudioSessionOwner` / `MediaPlaybackAudio`

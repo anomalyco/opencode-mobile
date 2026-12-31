@@ -99,19 +99,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">新工作階段會在 %1$s 開始，也就是伺服器的啟動位置。</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">新工作階段會在啟動伺服器的資料夾中開始。</string>
     <string name="settings_sessions_start_in_recent_project_footer">新工作階段會在你最近使用的專案中開始。</string>
-    <string name="settings_sessions_list_header">工作階段清單</string>
-    <string name="settings_sessions_group_by">分組依據</string>
-    <string name="settings_sessions_open_sessions">已開啟的工作階段</string>
     <string name="settings_sessions_open_at_launch">啟動時開啟</string>
     <string name="settings_sessions_open_at_launch_new_session">新工作階段</string>
     <string name="settings_sessions_open_at_launch_last_session">上次的工作階段</string>
     <string name="settings_sessions_open_at_launch_footer">開啟應用程式，或離開一段時間後返回時顯示的內容。可在工作階段選單中使用「啟動時開啟」來指定工作階段。</string>
-    <string name="settings_sessions_open_sessions_footer">「已開啟的工作階段」會將你開啟的工作階段保留在清單頂端，直到你將其關閉。</string>
-    <string name="settings_sessions_servers_header">顯示工作階段來源</string>
-    <string name="settings_sessions_servers_footer">工作階段清單也會顯示你其他伺服器的工作階段。開啟其中一個就會切換到該伺服器。</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="other">顯示全部 %1$d 台伺服器</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">連線</string>
@@ -335,4 +326,15 @@
     <string name="settings_pairing_point_camera">將相機對準 QR 碼</string>
     <string name="settings_pairing_paste_link">貼上配對連結</string>
     <string name="settings_pairing_computer_hint">在電腦上開啟 OpenCode 的「設定 → 配對」，或在終端機執行 %1$s。</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">連線診斷</string>
+    <string name="settings_diagnosis_footer">檢查這台%1$s的網路、DNS 與連接埠，找出無法連線的原因。</string>
+    <string name="settings_diagnosis_test_connection">測試連線</string>
+    <string name="settings_diagnosis_testing">測試連線中…</string>
+    <string name="settings_diagnosis_test_again">重新測試</string>
+    <string name="settings_diagnosis_scan_new_code">掃描新的 QR 碼</string>
+    <string name="settings_diagnosis_retry">重試連線</string>
+    <string name="settings_diagnosis_check_passed">通過</string>
+    <string name="settings_diagnosis_check_warning">警告</string>
+    <string name="settings_diagnosis_check_failed">失敗</string>
 </resources>

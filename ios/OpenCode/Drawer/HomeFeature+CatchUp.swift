@@ -106,7 +106,7 @@ extension HomeFeature {
       let status = state.statusSnapshot()
       let archiving = state.inboxSidebarStatus.archivedIDs
       let unread = state.sessions.filter {
-        !archiving.contains($0.id) && status.needsCatchUp($0) && status.indicator(for: $0) == .unread
+        !archiving.contains($0.id) && status.needsCatchUp($0) && status.indicator(for: $0).isUnreadLike
       }
       guard !unread.isEmpty else { return .none }
       haptics.play(.selection)
@@ -125,6 +125,31 @@ extension HomeFeature {
     default:
       return .none
     }
+  }
+
+  /// Reads `sessions` locally at once and sends their receipts a few at a
+  /// time; a receipt the server refuses puts its session back (Catch Up's
+  /// Mark All as Read and the sidebar's bulk Mark read).
+  func markReadTogether(_ sessions: [OpenCodeSession], _ state: inout State) -> Effect<Action> {
+    var receipts: [(sessionID: String, idle: Int64)] = []
+    var backups: [String: ReadBackup] = [:]
+    for session in sessions {
+      if state.sessionDetail?.session?.id == session.id { state.sessionDetail?.awaitsInitialViewReceipt = false }
+      if let idle = session.idleMilliseconds {
+        backups[session.id] = state.readBackup(session, idle: idle)
+        receipts.append((session.id, idle))
+      }
+      state.markReadLocally(session)
+      state.clearUnseenBaseline(for: session.id)
+    }
+    state.markAllReceipts.merge(backups) { _, new in new }
+    state.reconcileCatchUp()
+    return CatchUpFeature.acknowledgeViews(
+      receipts,
+      server: state.server,
+      openCodeClient: openCodeClient
+    )
+    .map(Action.catchUp)
   }
 
   /// Back to the drawer Catch Up was opened from (a sidebar returns on its own).

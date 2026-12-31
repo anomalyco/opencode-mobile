@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Előző munkamenet</string>
     <string name="drawer_shortcut_next">Következő munkamenet</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Archivált</string>
-    <string name="drawer_archived_search_placeholder">Archiváltak keresése</string>
-    <string name="drawer_archived_empty">Nincsenek archivált munkamenetek</string>
-    <string name="drawer_no_results">Nincs eredmény</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Kijelölve</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Rögzített</string>
-    <string name="drawer_section_recents">Legutóbbiak</string>
-    <string name="drawer_section_open">Nyitott</string>
-    <string name="drawer_section_today">Ma</string>
-    <string name="drawer_section_older">Régebbi</string>
-    <string name="drawer_show_all">Összes megjelenítése</string>
-    <string name="drawer_all_projects">Minden projekt</string>
+    <string name="drawer_section_recent">Legutóbbiak</string>
+    <string name="drawer_section_unread">Olvasatlan</string>
+    <string name="drawer_section_running">Fut</string>
+    <string name="drawer_section_projects">Projektek</string>
+    <string name="drawer_section_collapsed_state">Összecsukva</string>
+    <string name="drawer_section_expanded_state">Kibontva</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">További %1$d megjelenítése</item>
+        <item quantity="other">További %1$d megjelenítése</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Új munkamenet a projektben: %1$s</string>
+    <string name="drawer_list_options">Lista beállításai</string>
+    <string name="drawer_list_options_group_by">Csoportosítás</string>
+    <string name="drawer_list_options_show">Megjelenítés</string>
+    <string name="drawer_list_options_time">Idő</string>
+    <string name="drawer_list_options_project_subtitle">Projekt szerinti csoportosításkor rejtett</string>
+    <string name="drawer_list_options_count">Munkamenetek száma</string>
+    <string name="drawer_list_options_count_subtitle">Összecsukott szakaszokon</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d munkamenet</item>
         <item quantity="other">%1$d munkamenet</item>
@@ -84,11 +92,6 @@
         <item quantity="other">%1$d munkamenet törlése?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Ez minden kliens számára eltávolítja őket a kiszolgálóról.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Beavatkozás szükséges</string>
-    <string name="drawer_inbox_working">Dolgozik</string>
-    <string name="drawer_inbox_unread">Olvasatlan</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Munkamenetek megnyitása</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">Beavatkozás szükséges</string>
     <string name="drawer_row_working_state">Dolgozik</string>
     <string name="drawer_row_unread_state">Olvasatlan</string>
+    <string name="drawer_row_failed_state">Sikertelen</string>
     <string name="drawer_row_unsent_failed_state">Nem sikerült elküldeni</string>
     <string name="drawer_row_unsent_sending_state">Küldés</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">A görgetési pozíció maradjon meg a szöveg érkezésekor.</string>
     <string name="drawer_appearance_preview_change_tools">Az **eszközök előrehaladása** legyen könnyen áttekinthető.</string>
     <string name="drawer_notifications_change_error">Nem sikerült módosítani az értesítéseket. Próbálja újra.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Legutóbbi</string>
+    <string name="drawer_sidebar_sort_manual">Kézi</string>
+    <string name="drawer_sidebar_hidden_until_reply">Elrejtve válaszig</string>
+    <string name="drawer_sidebar_sort">Rendezés</string>
+    <string name="drawer_sidebar_sections">Szakaszok</string>
+    <string name="drawer_sidebar_new_section">Új szakasz</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Új szakasz…</string>
+    <string name="drawer_sidebar_rename_section">Szakasz átnevezése</string>
+    <string name="drawer_sidebar_remove_section">Szakasz eltávolítása</string>
+    <string name="drawer_sidebar_remove_from_section">Eltávolítás a szakaszból</string>
+    <string name="drawer_sidebar_move_to_section">Áthelyezés szakaszba</string>
+    <string name="drawer_sidebar_section_name_placeholder">Szakasz neve</string>
+    <string name="drawer_sidebar_create">Létrehozás</string>
+    <string name="drawer_sidebar_rename_named">%1$s átnevezése</string>
+    <string name="drawer_sidebar_remove_named">%1$s eltávolítása</string>
+    <string name="drawer_sidebar_hide_all">Összes elrejtése</string>
+    <string name="drawer_sidebar_hide_session">Munkamenet elrejtése</string>
+    <string name="drawer_sidebar_hide_1h">1 órára</string>
+    <string name="drawer_sidebar_hide_4h">4 órára</string>
+    <string name="drawer_sidebar_hide_1d">1 napra</string>
+    <string name="drawer_sidebar_hide_1w">1 hétre</string>
+    <string name="drawer_sidebar_hide_until_reply">Válaszig</string>
+    <string name="drawer_sidebar_hide_forever">Végleg</string>
+    <string name="drawer_sidebar_move_up">Mozgatás fel</string>
+    <string name="drawer_sidebar_move_down">Mozgatás le</string>
 </resources>

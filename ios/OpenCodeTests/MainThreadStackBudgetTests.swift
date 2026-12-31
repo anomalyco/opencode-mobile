@@ -320,6 +320,61 @@ struct MainThreadStackBudgetTests {
     #expect(guarded.frame.height > 40)
   }
 
+  /// Regression test for a device stack overflow on Send: telling a browser
+  /// ask from a composer send compared whole `SessionFeature.Action` values,
+  /// whose synthesized `==` takes a very large frame. The check matches the
+  /// case instead and keeps the same meaning.
+  @Test func browserAskSentMatchesByCaseWithoutComparingWholeActions() {
+    let ask = SessionFeature.Action.browser(.askSent)
+    #expect(ask.isBrowserAskSent)
+    let others: [SessionFeature.Action] = [
+      .browser(.askTapped), .browser(.askDismissed), .browser(.askDraftChanged("Why?")),
+      .sendTapped, .queueTapped, .deferredSendReady(.steer), .sharedSendRequested, .task,
+    ]
+    for other in others {
+      #expect(!other.isBrowserAskSent)
+    }
+
+    let sentAt = Date(timeIntervalSince1970: 1_000)
+    let server = OpenCodeServer(url: "https://ask-sent.example", username: "", password: "")
+    let session = OpenCodeSession(id: "ses_ask", title: "Ask", projectID: "p", directory: "/project", updatedAt: sentAt)
+    let donated = LockIsolated<[String]>([])
+    withDependencies {
+      $0.defaultInMemoryStorage = InMemoryStorage()
+      $0.defaultFileStorage = .inMemory
+      $0.date.now = sentAt
+      $0.experimentalFeatures = .enabling([])
+      $0.shareInbox.donateSuggestion = { _, sessionID, _ in donated.withValue { $0.append(sessionID) } }
+    } operation: {
+      var home = HomeFeature.State(server: server, snapshot: .init(projects: [], sessions: [session], activeSessionIDs: []))
+      var detail = SessionFeature.State(server: server, session: session, cachedItems: [])
+      detail.isAwaitingReply = true
+
+      @MainActor func accepted(_ action: SessionFeature.Action, on screen: SessionFeature.State) -> String? {
+        home.noteScreenSendIfAccepted(detail: screen, action: action, at: sentAt)
+      }
+
+      // An accepted ask counts even with a draft left in the session's composer.
+      var drafting = detail
+      drafting.draft = "Later"
+      #expect(accepted(ask, on: drafting) == session.id)
+      #expect(accepted(.sendTapped, on: drafting) == nil)
+      var unsent = detail
+      unsent.browser.askDraft = "Unsent"
+      #expect(accepted(ask, on: unsent) == nil)
+      #expect(accepted(.sendTapped, on: unsent) == session.id)
+      #expect(accepted(.browser(.askTapped), on: detail) == nil)
+
+      // Only a composer send offers the session in the share sheet.
+      home.sessionDetail = detail
+      let reducer = HomeFeature()
+      _ = reducer.reduceSessionDetail(into: &home, action: ask)
+      #expect(donated.value.isEmpty)
+      _ = reducer.reduceSessionDetail(into: &home, action: .sendTapped)
+      #expect(donated.value == [session.id])
+    }
+  }
+
   /// Regression test for Crash `AL3dj7hHmWtzZYoDSciYwzk` (`Date.>=` / `Date.<=`
   /// `@backDeployed(before: iOS 27.2)` thunk jumping to `0x0`): boundary comparisons
   /// using `!(a < b)` / `!(b < a)` preserve exact `<=` and `>=` semantics.

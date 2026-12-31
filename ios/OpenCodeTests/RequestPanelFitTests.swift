@@ -161,6 +161,8 @@ struct RequestPanelFitTests {
       #expect(chrome == 154)
       #expect(Fit.panelCap(room: 484, header: 52, chrome: chrome) == 278)
     }
+    // Permission cards collapse the bottom bar to 0 pt.
+    #expect(Fit.chrome(composer: 120, capsule: 100, bar: 0) == 20)
     // Unmeasured: no chrome, so no cap.
     #expect(Fit.chrome(composer: 0, capsule: 0, bar: 0) == 0)
   }
@@ -175,6 +177,45 @@ struct RequestPanelFitTests {
       resources: ["xcodebuild test -project OpenCode.xcodeproj -scheme OpenCode -destination 'platform=iOS Simulator' -only-testing:OpenCodeUITests"],
       save: ["xcodebuild test *"]
     )
+    let cap: CGFloat = 220
+    let values = try await measurePermission(permission, cap: cap, isKeyboardUp: true, dynamicTypeSize: .accessibility5)
+    let panel = try #require(values["panel"])
+    #expect(panel <= cap + 0.5, "The panel stays within its room (\(panel) pt)")
+    // Deny and Allow stay pinned at the bottom inside the panel.
+    let top = try #require(values["footerTop"], "The actions are drawn: \(values)")
+    let bottom = try #require(values["footerBottom"])
+    #expect(top >= 0 && bottom <= panel + 0.5, "The actions \(top)–\(bottom) are inside the \(panel) pt panel")
+    #expect(bottom - top >= 44, "The actions are drawn whole (\(bottom - top) pt)")
+  }
+
+  @Test func permissionMessageShowsOnlyWhenNonBlankAndKeepsAllowOnScreen() async throws {
+    func request(_ message: String?) -> OpenCodePermissionRequest {
+      OpenCodePermissionRequest(
+        id: "per_msg", sessionID: "ses_answer", action: "shell",
+        resources: ["rm -rf dist && npm run build"], save: ["npm run *"], message: message
+      )
+    }
+    let without = try #require(try await measurePermission(request(nil))["panel"])
+    let blank = try #require(try await measurePermission(request("   \n\t  "))["panel"])
+    let withMessage = try #require(try await measurePermission(request("Shell commands need approval outside the sandbox."))["panel"])
+    #expect(abs(blank - without) < 0.5)
+    #expect(withMessage > without + 10)
+
+    let longMessage = String(repeating: "Shell commands need approval outside the sandbox. ", count: 12)
+    let capped = try await measurePermission(request(longMessage), cap: 220)
+    let panel = try #require(capped["panel"])
+    let top = try #require(capped["footerTop"])
+    let bottom = try #require(capped["footerBottom"])
+    #expect(panel <= 220.5)
+    #expect(top >= 0 && bottom <= panel + 0.5)
+  }
+
+  private func measurePermission(
+    _ permission: OpenCodePermissionRequest,
+    cap: CGFloat? = nil,
+    isKeyboardUp: Bool = false,
+    dynamicTypeSize: DynamicTypeSize = .large
+  ) async throws -> [String: CGFloat] {
     var initial = SessionFeature.State(
       server: .init(url: "http://127.0.0.1:4105", username: "", password: ""),
       session: OpenCodeSession(id: "ses_answer", title: "Answer", projectID: "proj", directory: "/tmp/answer", updatedAt: .now),
@@ -186,10 +227,9 @@ struct RequestPanelFitTests {
     let store = Store(initialState: initial) {
       Reduce<SessionFeature.State, SessionFeature.Action> { _, _ in .none }
     }
-    let cap: CGFloat = 220
     let frames = Heights()
     let root = RequestPanelCap(cap: cap) {
-      RequestDockView(store: store, isKeyboardUp: true)
+      RequestDockView(store: store, isKeyboardUp: isKeyboardUp)
     }
     .overlayPreferenceValue(RequestPanelFooterBounds.self) { anchor in
       GeometryReader { proxy in
@@ -204,7 +244,7 @@ struct RequestPanelFitTests {
       }
     }
     .frame(width: 343)
-    .environment(\.dynamicTypeSize, .accessibility5)
+    .environment(\.dynamicTypeSize, dynamicTypeSize)
     let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
     let window = UIWindow(windowScene: scene)
     window.frame = CGRect(x: 0, y: 0, width: 375, height: 667)
@@ -229,14 +269,7 @@ struct RequestPanelFitTests {
       still = moved && frames.values == last ? still + 1 : 0
       last = frames.values
     }
-
-    let panel = try #require(frames.values["panel"])
-    #expect(panel <= cap + 0.5, "The panel stays within its room (\(panel) pt)")
-    // Allow Once and Always Allow, stacked at this size, pinned at the bottom.
-    let top = try #require(frames.values["footerTop"], "The actions are drawn: \(frames.values)")
-    let bottom = try #require(frames.values["footerBottom"])
-    #expect(top >= 0 && bottom <= panel + 0.5, "The actions \(top)–\(bottom) are inside the \(panel) pt panel")
-    #expect(bottom - top >= 2 * 44, "Both actions are drawn whole (\(bottom - top) pt)")
+    return frames.values
   }
 
   @Observation.Observable

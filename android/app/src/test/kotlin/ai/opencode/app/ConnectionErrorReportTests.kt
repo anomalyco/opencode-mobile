@@ -1,12 +1,23 @@
 package ai.opencode.app
 
 import ai.opencode.core.testing.TestIsolationRule
+import ai.opencode.server.CandidateProbe
+import ai.opencode.server.ConnectionDiagnosis
+import ai.opencode.server.ConnectionDoctor
+import ai.opencode.server.ConnectionDoctorEngine
+import ai.opencode.server.ConnectionDoctorInput
 import ai.opencode.server.ConnectionFailureDetail
+import ai.opencode.server.DeviceNetworkStatus
+import ai.opencode.server.LocalNetworkPermission
 import ai.opencode.server.OpenCodeClient
 import ai.opencode.server.OpenCodeClientError
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.retry.TransportFailure
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -204,5 +215,156 @@ class ConnectionErrorReportTests {
         assertFalse(report?.contains("Server:") == true)
         assertFalse(report?.contains("Attempt:") == true)
         store.finish()
+    }
+
+    private val lanServer = OpenCodeServer(url = "http://192.168.1.42:4096", username = "opencode", password = "")
+
+    private fun lanDoctor(tcp: CandidateProbe.Tcp) = ConnectionDoctor(
+        deviceStatus = { DeviceNetworkStatus(isOffline = false, isWiFi = true, isCellular = false, hasTunnel = false, wifiIPv4 = "192.168.1.50", wifiPrefixLength = 24) },
+        probe = { endpoint, _ -> ConnectionDoctorEngine.passiveProbe(endpoint, null)?.copy(tcp = tcp) },
+    )
+
+    private fun lanFailure(): AppFeature.State.Connection.Failed {
+        val detail = ConnectionFailureDetail(lanServer.url.toHttpUrl(), SocketTimeoutException("timeout"))
+        return AppFeature.State.Connection.Failed(
+            message = OpenCodeClientError.UNREACHABLE_MESSAGE,
+            context = AppFeature.FailureContext.of(lanServer, AppFeature.FailureContext.Phase.Connect, 3, listOf(detail)),
+        )
+    }
+
+    @Test
+    fun appFeatureLoadsInstantPassiveThenRunsOptInActiveTest() = runTest {
+        val doctor = lanDoctor(CandidateProbe.Tcp.refused)
+        val failed = lanFailure()
+        val input = ConnectionDoctorInput(
+            isPairing = false,
+            candidateURLs = listOf("http://192.168.1.42:4096", "http://192.168.1.42:4096"),
+            errorMessage = failed.message,
+            priorDetails = failed.context!!.details,
+            server = lanServer,
+        )
+        val instant = doctor.instantDiagnose(input)
+        assertEquals(ConnectionDiagnosis.Cause.unreachableNeedsTest, instant.cause)
+        assertEquals(ConnectionDiagnosis.Action.runActiveTest, instant.action)
+        val active = doctor.runActiveTest(input)
+        assertEquals(ConnectionDiagnosis.Cause.portNotListening, active.cause)
+
+        val store = shared.appStore(shared.appState().load(lanServer).copy(connection = failed), this) {
+            this[ConnectionDoctor] = doctor
+        }
+        store.send(AppFeature.Action.ConnectionDiagnosisRequested) { it.copy(connection = failed.copy(diagnosis = instant)) }
+        store.send(AppFeature.Action.ConnectionFixTapped(ConnectionDiagnosis.Action.runActiveTest)) {
+            it.copy(connection = failed.copy(diagnosis = instant, isDiagnosing = true))
+        }
+        store.receiveCase<AppFeature.Action.ConnectionTestFinished> { it.copy(connection = failed.copy(diagnosis = active)) }
+        val report = store.state.errorReport(appVersion = "1", build = "2", generatedAt = Instant.EPOCH)!!
+        assertTrue(report, report.contains("Diagnosis: ${active.headline} (portNotListening)"))
+        store.finish()
+    }
+
+    @Test
+    fun connectClearsStaleDiagnosisAndDropsLateActiveTest() = runTest {
+        val doctor = lanDoctor(CandidateProbe.Tcp.refused)
+        val failed = lanFailure()
+        val store = shared.appStore(shared.appState().load(lanServer).copy(connection = AppFeature.State.Connection.Connecting), this) {
+            this[ConnectionDoctor] = doctor
+        }
+        val late = doctor.runActiveTest(ConnectionDoctorInput(isPairing = false, candidateURLs = listOf(lanServer.url), errorMessage = failed.message))
+        // The test of attempt 3 finishing after a new connect began changes nothing.
+        store.send(AppFeature.Action.ConnectionTestFinished(3, late))
+        assertNull(store.state.errorDiagnosis)
+        store.finish()
+    }
+
+    @Test
+    fun localNetworkDeniedKeepsItsOwnExplanation() = runTest {
+        val failed = lanFailure().copy(localNetworkDenied = true)
+        val store = shared.appStore(shared.appState().load(lanServer).copy(connection = failed), this) {
+            this[ConnectionDoctor] = lanDoctor(CandidateProbe.Tcp.refused)
+        }
+        store.send(AppFeature.Action.ConnectionDiagnosisRequested)
+        store.finish()
+    }
+
+    @Test
+    fun hostNameOnTheLocalNetworkAsksForAccessAndExplainsADenial() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        try {
+            val server = OpenCodeServer(url = "https://opencode.example.com", username = "opencode", password = "")
+            var asked = 0
+            val permission = LocalNetworkPermission(isGranted = { false }, openSettings = {}) { listOf("192.168.1.20") }
+            permission.register { asked += 1; false }
+            val store = shared.appStore(shared.appState(), this) {
+                this[LocalNetworkPermission] = permission
+                this[OpenCodeClient] = OpenCodeClient.testValue.copy(
+                    health = { throw OpenCodeClientError(OpenCodeClientError.UNREACHABLE_MESSAGE) },
+                    redeemPairing = { throw OpenCodeClientError(OpenCodeClientError.UNREACHABLE_MESSAGE) },
+                )
+            }
+            store.exhaustive = false
+            store.send(AppFeature.Action.ServerTapped(server))
+            store.receiveCase<AppFeature.Action.HealthResponse>()
+            assertEquals(1, asked)
+            assertEquals(LocalNetworkPermission.DENIED_MESSAGE, store.state.errorMessage)
+            assertTrue(store.state.errorNeedsLocalNetwork)
+
+            store.send(AppFeature.Action.PairingCodeScanned("https://opencode.example.com/auth/connect/abc"))
+            store.receiveCase<AppFeature.Action.PairingRedeemed>()
+            assertEquals(2, asked)
+            assertEquals(LocalNetworkPermission.DENIED_MESSAGE, store.state.errorMessage)
+            assertTrue(store.state.errorNeedsLocalNetwork)
+            store.finish()
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun publicHostNameKeepsItsOwnErrorWithoutAskingForAccess() = runTest {
+        val server = OpenCodeServer(url = "https://opencode.example.com", username = "opencode", password = "")
+        val detail = ConnectionFailureDetail(server.url.toHttpUrl(), SocketTimeoutException("timeout"), addresses = listOf("203.0.113.9"))
+        val store = shared.appStore(shared.appState(), this) {
+            this[LocalNetworkPermission] = LocalNetworkPermission(isGranted = { false }, openSettings = {}) { listOf("203.0.113.9") }
+            this[OpenCodeClient] = OpenCodeClient.testValue.copy(
+                health = { throw OpenCodeClientError("Timed out", connectionFailures = listOf(detail)) },
+            )
+        }
+        store.exhaustive = false
+        store.send(AppFeature.Action.ServerTapped(server))
+        store.receiveCase<AppFeature.Action.HealthResponse>()
+        assertEquals("Timed out", store.state.errorMessage)
+        assertFalse(store.state.errorNeedsLocalNetwork)
+        store.finish()
+    }
+
+    @Test
+    fun anAnsweredErrorAfterAskingForLocalNetworkAccessStaysItself() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        try {
+            val server = OpenCodeServer(url = "https://opencode.example.com", username = "opencode", password = "")
+            val permission = LocalNetworkPermission(isGranted = { false }, openSettings = {}) { listOf("2606:4700::1", "192.168.1.20") }
+            permission.register { false }
+            val refused = OpenCodeClientError("Sign-in failed", statusCode = 401)
+            val store = shared.appStore(shared.appState(), this) {
+                this[LocalNetworkPermission] = permission
+                this[OpenCodeClient] = OpenCodeClient.testValue.copy(
+                    health = { throw refused },
+                    redeemPairing = { throw refused },
+                )
+            }
+            store.exhaustive = false
+            store.send(AppFeature.Action.ServerTapped(server))
+            store.receiveCase<AppFeature.Action.HealthResponse>()
+            assertEquals("Sign-in failed", store.state.errorMessage)
+            assertFalse(store.state.errorNeedsLocalNetwork)
+
+            store.send(AppFeature.Action.PairingCodeScanned("https://opencode.example.com/auth/connect/abc"))
+            store.receiveCase<AppFeature.Action.PairingRedeemed>()
+            assertEquals("Sign-in failed", store.state.errorMessage)
+            assertFalse(store.state.errorNeedsLocalNetwork)
+            store.finish()
+        } finally {
+            Dispatchers.resetMain()
+        }
     }
 }

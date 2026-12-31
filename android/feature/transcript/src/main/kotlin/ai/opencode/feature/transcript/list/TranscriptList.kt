@@ -13,6 +13,7 @@ import ai.opencode.core.ui.drawerPanSelectionHandles
 import ai.opencode.feature.media.AgentFileChecks
 import ai.opencode.feature.media.AgentImageViewport
 import ai.opencode.feature.media.AgentImageVisibility
+import ai.opencode.feature.media.InlineAudioPlayer
 import ai.opencode.feature.media.LinkPreviewStore
 import ai.opencode.feature.media.LocalAgentFileToolPaths
 import ai.opencode.feature.media.LocalAgentImageRow
@@ -133,6 +134,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -250,6 +252,9 @@ fun TranscriptList(
     borrowedDrag: TranscriptBorrowedDrag? = null,
     onHidesChanged: (Boolean) -> Unit = {},
 ) {
+    val inlineAudio = remember { dependency(InlineAudioPlayer) }
+    // Audio playing in the transcript stops with the app in the background or another session.
+    LifecycleStartEffect(configuration.sessionID) { onStopOrDispose { inlineAudio.pause() } }
     // A new session is a new list (iOS resets the controller; the draft becoming its session keeps it).
     key(configuration.sessionID ?: "draft", configuration.historyGeneration) {
         TranscriptListContent(configuration, send, modifier, contentPadding, jumpRequest, onShowsJumpButtonChanged, slots, layoutTuning, onScrolledUnderHeader, borrowedDrag, onHidesChanged)

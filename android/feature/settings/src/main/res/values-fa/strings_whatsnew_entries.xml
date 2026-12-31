@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">کشیدن در نوار کناری همراه با انگشت</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">جلسه‌ای که در نوار کناری می‌کشید اکنون دقیقاً زیر انگشت شما می‌ماند، از روی سرصفحه عبور می‌کند، در لبه‌ها فهرست را اسکرول می‌کند و هنگام رها کردن با نرمی در جایش می‌نشیند.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">نوار کناری صندوق ورودی</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">«نوار کناری صندوق ورودی» را در تنظیمات › آزمایشی › منوی کشویی روشن کنید تا جلساتتان را مثل یک صندوق ورودی ببینید: اول مواردی که نیاز به ورودی شما دارند، بعد خوانده‌نشده‌ها، هرکدام با پروژه و آخرین پاسخش. برای خوانده‌شده یا بایگانی کردن هر جلسه، آن را بکشید.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">اولین جلسه آماده</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">جفت‌سازی اولین رایانه حالا یک جلسه جدید در آخرین پروژه‌اش باز می‌کند، همراه با چند سؤال پیشنهادی و یک ضربه برای تأیید اتصال. در نصب جدید هم «تازه‌ها» از قبل خوانده‌شده است.</string>
@@ -868,10 +864,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">انتخابگر جدید جایگزین برگه قدیمی مدل شده و کلید «انتخابگر یکپارچه» از تنظیمات › آزمایشی حذف شده است.</string>
     <string name="settings_whatsnew_entry_one_picker_example">روی مدل در کادر پیام بزنید، سپس ردیفی را بکشید تا به برگزیده‌ها اضافه شود</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">خواناتر شدن «در حال اتصال از طریق…»</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">هنگام اتصال تماس از طریق سرور، عبارت «در حال اتصال از طریق…» روی پس‌زمینه شیشه‌ای قرار می‌گیرد تا با پیام‌های پشت آن تداخل نداشته باشد.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">شروع جلسات جدید با مدل پیش‌فرض</string>
     <string name="settings_whatsnew_entry_default_model_summary">جلسات جدید به جای مدل آخرین جلسه، با مدل پیش‌فرض شما در OpenCode و با آخرین سطح تفکری که برای آن انتخاب کرده‌اید شروع می‌شوند.</string>
@@ -909,6 +901,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">اسکریپت‌ها در کارهای پس‌زمینه</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">اسکریپت‌هایی که عامل به پس‌زمینه می‌فرستد در کنار عامل‌های فرعی و پوسته‌ها نمایش داده می‌شوند، و هر عامل فرعی تا زمانی که تصاویر، ویدئوها یا اسکریپت‌هایش هنوز در حال اجرا باشند در فهرست باقی می‌ماند. هرکدام را می‌توانید از همان فهرست متوقف کنید.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">شروع آرام‌تر تماس</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">هنگام اتصال تماس، دیگر برچسب «در حال اتصال از طریق…» بالای کادر پیام نمایش داده نمی‌شود؛ انیمیشن خود تماس نشان می‌دهد که در حال برقراری است.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">صفحه‌های جدید جفت‌سازی</string>

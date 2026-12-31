@@ -26,6 +26,7 @@
     <string name="app_error_phase">مرحله: %1$s</string>
     <string name="app_error_server">سرور: %1$s</string>
     <string name="app_error_attempt">تلاش: %1$d</string>
+    <string name="app_error_technical_details">جزئیات فنی</string>
     <string name="app_error_copy_report">کپی گزارش خطا</string>
 
     <!-- New Server / Edit Server sheet -->

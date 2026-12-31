@@ -341,6 +341,7 @@ struct HomeFeature {
     @Shared(.manuallyUnreadSessionKeys) var manuallyUnreadSessionKeys: Set<String>
     @Shared(.mutedSessionKeys) var mutedSessionKeys: Set<String>
     @Shared(.hiddenSessionKeys) var hiddenSessionKeys: Set<String>
+    var sidebarBox = SidebarStateBox()
     struct PendingOpenReadState: Equatable, Sendable {
       var viewedMilliseconds: Int64?
       var wasUnread: Bool
@@ -352,7 +353,7 @@ struct HomeFeature {
     /// Device-local read receipts that have not appeared in an authoritative
     /// session snapshot yet. A stale list response must not resurrect unread.
     @ObservationStateIgnored var locallyViewedMilliseconds: [String: Int64] = [:]
-    /// Inbox Sidebar (experimental): sessions archived from it.
+    /// Archives in flight and the Archived page.
     var inboxSidebarStatus = InboxSidebarFeature.Status()
     var catchUpState = CatchUpFeature.State() {
       didSet { syncObservedCatchUpPreview(bumpRevision: false) }
@@ -462,7 +463,9 @@ struct HomeFeature {
         || presentsOnboardingPlayground
         || pendingDeletion != nil
         || pendingRename != nil
-        || inboxSidebarStatus.selection?.isConfirmingDelete == true
+        || sidebarUI.isListOptionsShown
+        || sidebarUI.hidePromptSessionID != nil
+        || sidebarUI.sectionPrompt != nil
         || selectedTranscriptFetch != nil
         || pendingSubagentPush != nil
         || pendingLinkedSessionOpen != nil
@@ -887,6 +890,7 @@ struct HomeFeature {
 #endif
     case feedback(FeedbackFeature.Action)
     case inboxSidebar(InboxSidebarFeature.Action)
+    indirect case sidebar(SidebarAction)
     case sessionPages(SessionPagesAction)
     /// Siri, Shortcuts, a quick action, Spotlight or a link, for this server;
     /// AppFeature has fetched any session the list lacked.
@@ -930,9 +934,9 @@ struct HomeFeature {
     case linkedSessionOpen
     case renameSession(String)
     case deleteSession(String)
-    case bulkDelete
     case viewReceipt(String)
     case sessionSearch, olderSessions
+    case sidebarHideExpiry
   }
 
   /// Mark All as Read receipts in flight at once.

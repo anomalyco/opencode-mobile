@@ -33,11 +33,7 @@ extension HomeView {
     // anchors the blur and fade to the controls at the drawer's bottom instead.
     let customBottom = DrawerTunables.bottomMode.value == .custom || DrawerKeyboardMonitor.shared.isKeyboardOnScreen
     return Group {
-      if ExperimentalFeature.inboxSidebar.isActive(inboxSidebarSwitch) {
-        inboxSidebarList
-      } else {
-        sessionList(width: width, insets: insets, footerBottom: footerBottom, customBottom: customBottom)
-      }
+      sessionList(width: width, insets: insets, footerBottom: footerBottom, customBottom: customBottom)
     }
     .onChange(
       of: DrawerArchivedTrigger(
@@ -89,8 +85,6 @@ extension HomeView {
     // Reduce Transparency and Increase Contrast get the opaque, crisp edge.
     .scrollEdgeEffectStyle(hardBottomEdge ? .hard : .soft, for: .bottom)
     .scrollEdgeEffectHidden(customBottom, for: .bottom)
-    // Another server's Home arriving in place cross-fades the header and list.
-    .animation(Motion.swap.animation(reduceMotion: reducedMotion), value: store.server.persistenceID)
     .frame(width: width)
     .frame(maxHeight: .infinity)
     // Follows the active theme (or system appearance: white in light mode, black in dark).
@@ -126,7 +120,8 @@ extension HomeView {
       footerReach: drawerControlsReach,
       style: DrawerListStyle(),
       catchUpFocusRequests: catchUpFocusRequests,
-      serverSwap: serverSwapTarget
+      serverSwap: serverSwapTarget,
+      serverCount: max(savedServers.count, 1)
     )
     let actions = DrawerListActions(
       select: { selectSession($0) },
@@ -188,23 +183,6 @@ extension HomeView {
     }
   }
 
-  /// Inbox Sidebar (experimental): the sessions as an inbox.
-  private var inboxSidebarList: some View {
-    InboxSidebarList(
-      store: store,
-      selectedSessionID: drawerSelectedSessionID,
-      isVisible: isDrawerVisible,
-      headerScroll: headerScroll,
-      select: { selectSession($0) },
-      openCatchUp: {
-        opening.cancel()
-        DrawerKeyboardHold.cardWillChange()
-        closeSessionDrawer()
-        store.send(.catchUpTapped)
-      }
-    )
-  }
-
   /// The part of New Session and Settings that rises above their bar
   /// (`controlsReach`) is laid out past the bar's top, where a touch goes to
   /// the list: a tap on Settings' upper half opened the row beneath it.
@@ -236,7 +214,6 @@ extension HomeView {
     .padding(.bottom, drawerControlsHeight - drawerControlsReach + insets.bottom + footerBottom)
     .ignoresSafeArea()
     .modifier(DrawerSearchFocusHitTesting(state: search))
-    .modifier(InboxSelectionHitGate(store: store, isOn: ExperimentalFeature.inboxSidebar.isActive(inboxSidebarSwitch)))
     .accessibilityHidden(true)
   }
 
@@ -307,10 +284,6 @@ extension HomeView {
           DrawerFooterTrailing(store: store, openSettings: openSettings)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { drawerControlsHeight = $0 }
-        // Inbox Sidebar: selecting swaps them for the selection's actions.
-        .modifier(InboxSelectionSwap(store: store, isOn: ExperimentalFeature.inboxSidebar.isActive(inboxSidebarSwitch)) {
-          InboxSelectionActionBar(store: store)
-        })
       }
       // The pill and the cog stand on the row highlights' outer edges.
       .padding(.horizontal, DrawerMetrics.rowEdge)
@@ -412,7 +385,11 @@ extension HomeView {
     // An uncached session keeps the old one's card until it loads; the
     // drawer closes onto the one chosen, in the same update.
     chosenSessionID = sessionID
-    if changesScreen { store.send(.sessionTapped(sessionID)) }
+    if changesScreen {
+      store.send(.sessionTapped(sessionID))
+    } else if store.state.isHidden(sessionID) {
+      store.send(.unhideSession(sessionID))
+    }
     endSearch()
     closeSessionDrawer()
   }
@@ -604,7 +581,7 @@ private struct DrawerFooterTrailing: View {
           }
       }
     }
-    .animation(Motion.layout.animation(showsCall ? .enter : .exit, reduceMotion: reducedMotion), value: showsCall)
+    .animation(store.isDrawerOpen && store.hasConnected ? Motion.layout.animation(showsCall ? .enter : .exit, reduceMotion: reducedMotion) : nil, value: showsCall)
     .onChange(of: store.isDrawerOpen, initial: true) { _, open in floatingCallCenter.isDrawerOpen = open }
     .onChange(of: showsCall) { _, shows in if !shows { floatingCallCenter.drawerCallButton = nil } }
     .onDisappear {

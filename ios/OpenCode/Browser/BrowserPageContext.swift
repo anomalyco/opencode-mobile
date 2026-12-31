@@ -63,17 +63,29 @@ nonisolated extension OpenCodePromptPresentation {
     return "<page \(attributes)>\n\(visible)\n</page>"
   }
 
-  /// The typed text and file references, then the page block.
-  static func modelText(_ text: String, files: [OpenCodeFileReference], page: OpenCodePageContext?) -> String {
-    let base = modelText(text, files: files)
+  /// The typed text and file references, then each quote's block, then the page block.
+  static func modelText(
+    _ text: String,
+    files: [OpenCodeFileReference],
+    page: OpenCodePageContext?,
+    quotes: [OpenCodeQuote] = []
+  ) -> String {
+    var parts: [String] = []
+    let typed = modelText(text, files: files)
+    if !typed.isEmpty { parts.append(typed) }
+    for quote in quotes { parts.append(quoteBlock(quote)) }
+    let base = parts.joined(separator: "\n")
     guard let page else { return base }
     return base.isEmpty ? pageBlock(page) : base + "\n\n" + pageBlock(page)
   }
 
-  /// The text a client shows: no reference lines, and no page block when the
-  /// message says it carries one (`metadata.page`).
+  /// The text a client shows: no reference lines, no quote blocks, and no page
+  /// block when the message says it carries one (`metadata.page`).
   static func displayText(_ text: String, files: [OpenCodeFileReference], metadata: [String: OpenCodeJSONValue]?) -> String {
     if metadata?["voice"] == .bool(true), let displayed = metadata?["displayText"]?.string { return displayed }
+    if !quotes(in: metadata).isEmpty, let displayed = metadata?["displayText"]?.string {
+      return displayed.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
     let stripped = metadata?["page"] == nil ? text : removingPageBlock(text)
     return displayText(stripped, files: files)
   }

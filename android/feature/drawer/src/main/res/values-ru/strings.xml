@@ -30,11 +30,8 @@
     <string name="drawer_shortcut_previous">Предыдущая сессия</string>
     <string name="drawer_shortcut_next">Следующая сессия</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Архив</string>
-    <string name="drawer_archived_search_placeholder">Поиск в архиве</string>
-    <string name="drawer_archived_empty">Нет сессий в архиве</string>
-    <string name="drawer_no_results">Нет результатов</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Выбрано</string>
@@ -52,13 +49,26 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Закреплённые</string>
-    <string name="drawer_section_recents">Недавние</string>
-    <string name="drawer_section_open">Открытые</string>
-    <string name="drawer_section_today">Сегодня</string>
-    <string name="drawer_section_older">Ранее</string>
-    <string name="drawer_show_all">Показать все</string>
-    <string name="drawer_all_projects">Все проекты</string>
+    <string name="drawer_section_recent">Недавние</string>
+    <string name="drawer_section_unread">Непрочитанные</string>
+    <string name="drawer_section_running">Выполняются</string>
+    <string name="drawer_section_projects">Проекты</string>
+    <string name="drawer_section_collapsed_state">Свёрнуто</string>
+    <string name="drawer_section_expanded_state">Развёрнуто</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Показать ещё %1$d</item>
+        <item quantity="few">Показать ещё %1$d</item>
+        <item quantity="many">Показать ещё %1$d</item>
+        <item quantity="other">Показать ещё %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Новая сессия в %1$s</string>
+    <string name="drawer_list_options">Параметры списка</string>
+    <string name="drawer_list_options_group_by">Группировка</string>
+    <string name="drawer_list_options_show">Показывать</string>
+    <string name="drawer_list_options_time">Время</string>
+    <string name="drawer_list_options_project_subtitle">Скрыто при группировке по проектам</string>
+    <string name="drawer_list_options_count">Количество сессий</string>
+    <string name="drawer_list_options_count_subtitle">В свёрнутых разделах</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d сессия</item>
         <item quantity="few">%1$d сессии</item>
@@ -92,11 +102,6 @@
         <item quantity="other">Удалить %1$d сессии?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Эти сессии будут удалены с сервера для всех клиентов.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Нужен ваш ответ</string>
-    <string name="drawer_inbox_working">Работает</string>
-    <string name="drawer_inbox_unread">Непрочитанные</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Открыть сессии</string>
@@ -146,6 +151,7 @@
     <string name="drawer_row_needs_input_state">Нужен ваш ответ</string>
     <string name="drawer_row_working_state">Работает</string>
     <string name="drawer_row_unread_state">Непрочитанная</string>
+    <string name="drawer_row_failed_state">Ошибка</string>
     <string name="drawer_row_unsent_failed_state">Не удалось отправить</string>
     <string name="drawer_row_unsent_sending_state">Отправка</string>
 
@@ -206,4 +212,31 @@
     <string name="drawer_appearance_preview_change_scroll">Сохранять позицию прокрутки при появлении текста.</string>
     <string name="drawer_appearance_preview_change_tools">Сделать **ход работы инструментов** наглядным.</string>
     <string name="drawer_notifications_change_error">Не удалось изменить настройки уведомлений. Попробуйте снова.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Недавние</string>
+    <string name="drawer_sidebar_sort_manual">Вручную</string>
+    <string name="drawer_sidebar_hidden_until_reply">Скрыто до ответа</string>
+    <string name="drawer_sidebar_sort">Сортировка</string>
+    <string name="drawer_sidebar_sections">Разделы</string>
+    <string name="drawer_sidebar_new_section">Новый раздел</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Новый раздел…</string>
+    <string name="drawer_sidebar_rename_section">Переименовать раздел</string>
+    <string name="drawer_sidebar_remove_section">Удалить раздел</string>
+    <string name="drawer_sidebar_remove_from_section">Убрать из раздела</string>
+    <string name="drawer_sidebar_move_to_section">Переместить в раздел</string>
+    <string name="drawer_sidebar_section_name_placeholder">Название раздела</string>
+    <string name="drawer_sidebar_create">Создать</string>
+    <string name="drawer_sidebar_rename_named">Переименовать «%1$s»</string>
+    <string name="drawer_sidebar_remove_named">Удалить «%1$s»</string>
+    <string name="drawer_sidebar_hide_all">Скрыть все</string>
+    <string name="drawer_sidebar_hide_session">Скрыть сессию</string>
+    <string name="drawer_sidebar_hide_1h">На 1 час</string>
+    <string name="drawer_sidebar_hide_4h">На 4 часа</string>
+    <string name="drawer_sidebar_hide_1d">На 1 день</string>
+    <string name="drawer_sidebar_hide_1w">На 1 неделю</string>
+    <string name="drawer_sidebar_hide_until_reply">До ответа</string>
+    <string name="drawer_sidebar_hide_forever">Навсегда</string>
+    <string name="drawer_sidebar_move_up">Переместить выше</string>
+    <string name="drawer_sidebar_move_down">Переместить ниже</string>
 </resources>

@@ -301,13 +301,8 @@ object DrawerTunables {
     const val projectIconEdgeOpacity: Float = 0.6f
     /** Project icon shadow. */
     const val projectIconShadow: Float = 1f
-    /**
-     * A long title fades out over its last [titleFade] dp instead of an ellipsis, ending at
-     * the row's trailing inset, or [statusGap] before a status indicator.
-     */
+    /** A long title fades out over its last [titleFade] dp instead of an ellipsis. */
     val titleFade: Dp = 20.dp
-    /** Title fade to status. */
-    val statusGap: Dp = 4.dp
     /**
      * While the time reveal slides the rows, they fade out at the card's edge
      * (`DrawerListSessionCell`): the fade moves onto the edge over the first
@@ -475,7 +470,7 @@ fun RecentRowMenu(
 }
 
 /** A Pinned or Recents section header. */
-enum class DrawerSectionHeaderKind { Pinned, Recents, Open, Today, Yesterday, Older }
+enum class DrawerSectionHeaderKind { Pinned, Recent, Unread, Running, Projects, Hidden, Archived }
 
 /**
  * The empty-pins drop zone shown at the top of the session list while dragging an unpinned row

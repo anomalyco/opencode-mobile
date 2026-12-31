@@ -28,11 +28,20 @@ extension SessionFeature {
       return .run { _ in await pasteboard.setString(text) }
 
     case let .quoteTextTapped(text):
-      guard let quoted = MarkdownQuote.blockquote(from: text) else { return .none }
-      let base = state.hasLiveDictation ? state.composerWithoutDictation.text : state.draft
-      state.setTyped(MarkdownQuote.append(quoted, to: base))
-      if state.isAnsweringRequest { state.applyBarEdit() } else { state.clearEditedUndoDraft() }
-      state.composerFocusRequest += 1
+      if state.isAnsweringRequest {
+        guard let quoted = MarkdownQuote.blockquote(from: text) else { return .none }
+        let base = state.hasLiveDictation ? state.composerWithoutDictation.text : state.draft
+        state.setTyped(MarkdownQuote.append(quoted, to: base))
+        state.applyBarEdit()
+        state.composerFocusRequest += 1
+        haptics.play(.tap)
+        return .none
+      }
+      guard let cleaned = ComposerQuote.cleaned(text) else { return .none }
+      let quote = ComposerQuote(id: uuid().uuidString, text: cleaned)
+      state.pendingQuotes.append(quote)
+      state.undoSnapshot = nil
+      state.quoteCommentRequest = quote.id
       haptics.play(.tap)
       return .none
 
@@ -119,9 +128,7 @@ extension SessionFeature {
       return .none
 
     case let .voice(.presented(.delegate(.agentWaiting(sessionID, agent)))):
-      if state.agentSelection.sessionAgents[sessionID] != agent {
-        state.agentSelection.$sessionAgents.withLock { $0[sessionID] = agent }
-      }
+      state.keepAgentWaiting(agent, sessionID: sessionID)
       return .none
 
     case let .voice(.presented(.delegate(.pickWaiting(sessionID, model)))):

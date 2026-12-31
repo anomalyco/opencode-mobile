@@ -100,20 +100,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">አዲስ ክፍለ ጊዜዎች አገልጋዩ በተጀመረበት፣ በ%1$s ውስጥ ይጀምራሉ።</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">አዲስ ክፍለ ጊዜዎች አገልጋዩ በተጀመረበት አቃፊ ውስጥ ይጀምራሉ።</string>
     <string name="settings_sessions_start_in_recent_project_footer">አዲስ ክፍለ ጊዜዎች ለመጨረሻ ጊዜ በተጠቀሙበት ፕሮጀክት ውስጥ ይጀምራሉ።</string>
-    <string name="settings_sessions_list_header">የክፍለ ጊዜ ዝርዝር</string>
-    <string name="settings_sessions_group_by">በቡድን አደራጅ</string>
-    <string name="settings_sessions_open_sessions">ክፍት ክፍለ ጊዜዎች</string>
     <string name="settings_sessions_open_at_launch">ሲጀምር ክፈት</string>
     <string name="settings_sessions_open_at_launch_new_session">አዲስ ክፍለ ጊዜ</string>
     <string name="settings_sessions_open_at_launch_last_session">የመጨረሻው ክፍለ ጊዜ</string>
     <string name="settings_sessions_open_at_launch_footer">መተግበሪያውን ሲከፍቱ ወይም ቆይተው ሲመለሱ የሚታየው። በምናሌው ውስጥ ባለው «ሲጀምር ክፈት» አማራጭ ክፍለ ጊዜ ይምረጡ።</string>
-    <string name="settings_sessions_open_sessions_footer">ክፍት ክፍለ ጊዜዎች የሚከፍቷቸውን ክፍለ ጊዜዎች እስኪዘጓቸው ድረስ በዝርዝሩ አናት ላይ ያቆያል።</string>
-    <string name="settings_sessions_servers_header">ክፍለ ጊዜዎችን ከሚከተሉት አሳይ</string>
-    <string name="settings_sessions_servers_footer">የክፍለ ጊዜ ዝርዝሩ የሌሎች አገልጋዮችዎን ክፍለ ጊዜዎችም ያሳያል። አንዱን መክፈት ወደ አገልጋዩ ይቀይራል።</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">ሁሉንም %1$d አገልጋይ አሳይ</item>
-        <item quantity="other">ሁሉንም %1$d አገልጋዮች አሳይ</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">ግንኙነቶች</string>
@@ -340,4 +330,15 @@
     <string name="settings_pairing_point_camera">ካሜራዎን ወደ QR ኮዱ ያነጣጥሩ</string>
     <string name="settings_pairing_paste_link">የማጣመሪያ አገናኝ ለጥፍ</string>
     <string name="settings_pairing_computer_hint">በኮምፒውተርዎ ላይ የOpenCode ቅንብሮች → ማጣመር ይክፈቱ፣ ወይም በተርሚናል ውስጥ %1$s ያሂዱ።</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">የግንኙነት ምርመራ</string>
+    <string name="settings_diagnosis_footer">ግንኙነቱን ምን እያገደው እንደሆነ ለማወቅ የዚህን %1$s አውታረ መረብ፣ DNS እና ወደብ ይፈትሻል።</string>
+    <string name="settings_diagnosis_test_connection">ግንኙነት ፈትሽ</string>
+    <string name="settings_diagnosis_testing">ግንኙነት በመፈተሽ ላይ…</string>
+    <string name="settings_diagnosis_test_again">ፍተሻውን እንደገና አሂድ</string>
+    <string name="settings_diagnosis_scan_new_code">አዲስ QR ኮድ ቃኝ</string>
+    <string name="settings_diagnosis_retry">ግንኙነቱን እንደገና ሞክር</string>
+    <string name="settings_diagnosis_check_passed">አልፏል</string>
+    <string name="settings_diagnosis_check_warning">ማስጠንቀቂያ</string>
+    <string name="settings_diagnosis_check_failed">አልተሳካም</string>
 </resources>

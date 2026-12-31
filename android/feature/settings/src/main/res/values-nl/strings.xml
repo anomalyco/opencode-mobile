@@ -100,20 +100,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Nieuwe sessies starten in %1$s, waar de server is gestart.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Nieuwe sessies starten in de map waarin de server is gestart.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Nieuwe sessies starten in het project dat je het laatst hebt gebruikt.</string>
-    <string name="settings_sessions_list_header">Sessielijst</string>
-    <string name="settings_sessions_group_by">Groeperen op</string>
-    <string name="settings_sessions_open_sessions">Open sessies</string>
     <string name="settings_sessions_open_at_launch">Openen bij opstarten</string>
     <string name="settings_sessions_open_at_launch_new_session">Nieuwe sessie</string>
     <string name="settings_sessions_open_at_launch_last_session">Laatste sessie</string>
     <string name="settings_sessions_open_at_launch_footer">Wat de app laat zien als je hem opent of na een tijdje terugkomt. Kies een sessie via Openen bij opstarten in het sessiemenu.</string>
-    <string name="settings_sessions_open_sessions_footer">Met Open sessies blijven de sessies die je opent bovenaan de lijst staan tot je ze sluit.</string>
-    <string name="settings_sessions_servers_header">Sessies tonen van</string>
-    <string name="settings_sessions_servers_footer">De sessielijst toont ook sessies van je andere servers. Als je er een opent, wissel je naar die server.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">%1$d server tonen</item>
-        <item quantity="other">Alle %1$d servers tonen</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Verbindingen</string>
@@ -340,4 +330,15 @@
     <string name="settings_pairing_point_camera">Richt je camera op de QR-code</string>
     <string name="settings_pairing_paste_link">Koppellink plakken</string>
     <string name="settings_pairing_computer_hint">Open op je computer Instellingen → Koppelen in OpenCode, of voer %1$s uit in een terminal.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Verbindingsdiagnose</string>
+    <string name="settings_diagnosis_footer">Controleert netwerk, DNS en poort van deze %1$s om te zien wat de verbinding blokkeert.</string>
+    <string name="settings_diagnosis_test_connection">Verbinding testen</string>
+    <string name="settings_diagnosis_testing">Verbinding wordt getest…</string>
+    <string name="settings_diagnosis_test_again">Opnieuw testen</string>
+    <string name="settings_diagnosis_scan_new_code">Nieuwe QR-code scannen</string>
+    <string name="settings_diagnosis_retry">Opnieuw verbinden</string>
+    <string name="settings_diagnosis_check_passed">Geslaagd</string>
+    <string name="settings_diagnosis_check_warning">Waarschuwing</string>
+    <string name="settings_diagnosis_check_failed">Mislukt</string>
 </resources>

@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">បានបង្រួម</string>
     <string name="session_background_work_expanded_description">បានពង្រីក</string>
     <string name="session_background_work_open_subagent_label">បើកសម័យរបស់ភ្នាក់ងាររង</string>
+    <string name="session_background_work_subagent_of">ភ្នាក់ងាររងរបស់ %1$s</string>
     <string name="session_background_work_show_shell_label">បង្ហាញលទ្ធផលរបស់សែល</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">បង្ហាញគោលដៅ</string>
@@ -238,6 +239,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">កំពុងភ្ជាប់ឡើងវិញទៅ %1$s…</string>
+    <string name="session_call_reconnecting">កំពុងភ្ជាប់ឡើងវិញ…</string>
     <string name="session_server_connect_failed">មិនអាចភ្ជាប់ទៅ %1$s បាន</string>
     <string name="session_server_sign_in_failed">មិនអាចចូលទៅ %1$s បាន</string>
     <string name="session_server_pair_again">ផ្គូផ្គងម្តងទៀត</string>
@@ -335,4 +337,10 @@
     <string name="session_media_loading_earlier">កំពុងផ្ទុក…</string>
     <string name="session_media_earlier_failed">មិនអាចផ្ទុកសារមុនៗបានទេ។ សូមពិនិត្យការតភ្ជាប់របស់អ្នក រួចព្យាយាមម្តងទៀត។</string>
     <string name="session_media_earlier_nothing_new">គ្មានអ្វីថ្មីក្នុងសារដែលទើបតែផ្ទុកនេះទេ។ សារមុនៗអាចមានច្រើនជាងនេះ។</string>
+    <string name="session_permission_always_allowed">បានអនុញ្ញាត %1$s ជានិច្ច</string>
+    <string name="session_permission_only_once">តែម្តងប៉ុណ្ណោះ</string>
+    <string name="session_permission_allowed_once_only">បានអនុញ្ញាតតែម្តងប៉ុណ្ណោះ</string>
+    <string name="session_permission_undo_failed">មិនអាចដកការអនុញ្ញាតដែលបានរក្សាទុកចេញបាន</string>
+    <string name="session_permission_deny_placeholder">ប្រាប់ OpenCode ថាត្រូវធ្វើអ្វីផ្សេង…</string>
+    <string name="session_permission_deny_and_send">បដិសេធ និងផ្ញើ</string>
 </resources>

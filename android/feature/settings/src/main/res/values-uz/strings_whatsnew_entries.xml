@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Yon panelda sessiya barmog‘ingizga ergashadi</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Yon panelda sudralgan sessiya endi barmog‘ingiz ostida turadi, sarlavha ustidan o‘tadi, chetlarga yetganda ro‘yxatni aylantiradi va qo‘yib yuborsangiz joyiga tushadi.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Kiruvchi xabarlar yon paneli</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Sozlamalar › Tajriba › Yon panel ichida Kiruvchi xabarlar yon panelini yoqing. Sessiyalar pochta qutisidek ko‘rinadi: avval javobingizni kutayotganlar, keyin o‘qilmaganlar, har birida loyiha va oxirgi javob. O‘qilgan deb belgilash yoki arxivlash uchun suring.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Birinchi sessiya tayyor</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Birinchi kompyuteringizni juftlaganingizda, endi uning oxirgi loyihasida sinab ko‘rish uchun bir nechta savolli yangi sessiya ochiladi. Bir marta bosish ulanishni tasdiqlaydi. Yangi o‘rnatilganda Nima yangilik? ham o‘qilgan deb belgilanadi.</string>
@@ -868,10 +864,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Yangi tanlagich eski Model paneli o‘rnini egalladi. Sozlamalar › Tajriba bo‘limidagi Yagona tanlagich tugmasi olib tashlandi.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Xabar maydonidagi modelni bosing, so‘ng sevimlilarga qo‘shish uchun qatorni suring</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“Orqali ulanmoqda…” yozuvi aniqroq</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Qo‘ng‘iroq server orqali ulanayotganda “Orqali ulanmoqda…” yozuvi shaffof fonda ko‘rinadi va orqadagi xabarlar bilan aralashib ketmaydi.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Yangi sessiyalar standart modelingizdan foydalanadi</string>
     <string name="settings_whatsnew_entry_default_model_summary">Yangi sessiyalar oxirgi sessiyadagi model bilan emas, OpenCode’da standart qilib belgilangan model va u uchun oxirgi tanlangan fikrlash darajasi bilan boshlanadi.</string>
@@ -909,6 +901,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Fondagi ishlar orasida skriptlar</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Agent fonga o‘tkazgan skriptlar subagentlar va shelllar yonida ko‘rinadi. Subagentning rasm, video yoki skriptlari hali ishlayotgan bo‘lsa, u ro‘yxatda qoladi. Har ikkalasini ham ro‘yxatdan to‘xtatish mumkin.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Qo‘ng‘iroq boshlanishi sokinroq</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Qo‘ng‘iroq ulanayotganda xabar maydoni ustida endi «… orqali ulanmoqda» yozuvi ko‘rinmaydi; qo‘ng‘iroqning o‘z animatsiyasi ulanish ketayotganini ko‘rsatadi.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Yangi juftlash ekranlari</string>

@@ -29,11 +29,8 @@
     <string name="drawer_shortcut_previous">Претходна сесија</string>
     <string name="drawer_shortcut_next">Следећа сесија</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Архивирано</string>
-    <string name="drawer_archived_search_placeholder">Претражи архиву</string>
-    <string name="drawer_archived_empty">Нема архивираних сесија</string>
-    <string name="drawer_no_results">Нема резултата</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Изабрано</string>
@@ -51,13 +48,25 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Закачене</string>
-    <string name="drawer_section_recents">Недавне</string>
-    <string name="drawer_section_open">Отворене</string>
-    <string name="drawer_section_today">Данас</string>
-    <string name="drawer_section_older">Старије</string>
-    <string name="drawer_show_all">Прикажи све</string>
-    <string name="drawer_all_projects">Сви пројекти</string>
+    <string name="drawer_section_recent">Недавно</string>
+    <string name="drawer_section_unread">Непрочитано</string>
+    <string name="drawer_section_running">У току</string>
+    <string name="drawer_section_projects">Пројекти</string>
+    <string name="drawer_section_collapsed_state">Скупљено</string>
+    <string name="drawer_section_expanded_state">Проширено</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Прикажи још %1$d</item>
+        <item quantity="few">Прикажи још %1$d</item>
+        <item quantity="other">Прикажи још %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Нова сесија у %1$s</string>
+    <string name="drawer_list_options">Опције листе</string>
+    <string name="drawer_list_options_group_by">Групиши по</string>
+    <string name="drawer_list_options_show">Прикажи</string>
+    <string name="drawer_list_options_time">Време</string>
+    <string name="drawer_list_options_project_subtitle">Скривено кад је груписано по пројекту</string>
+    <string name="drawer_list_options_count">Број сесија</string>
+    <string name="drawer_list_options_count_subtitle">На скупљеним одељцима</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d сесија</item>
         <item quantity="few">%1$d сесије</item>
@@ -88,11 +97,6 @@
         <item quantity="other">Избрисати %1$d сесија?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Сесије ће бити уклоњене са сервера за све клијенте.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Потребан је ваш унос</string>
-    <string name="drawer_inbox_working">У току</string>
-    <string name="drawer_inbox_unread">Непрочитано</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Отвори сесије</string>
@@ -142,6 +146,7 @@
     <string name="drawer_row_needs_input_state">Потребан је ваш унос</string>
     <string name="drawer_row_working_state">У току</string>
     <string name="drawer_row_unread_state">Непрочитано</string>
+    <string name="drawer_row_failed_state">Неуспешно</string>
     <string name="drawer_row_unsent_failed_state">Слање није успело</string>
     <string name="drawer_row_unsent_sending_state">Слање</string>
 
@@ -196,4 +201,31 @@
     <string name="drawer_appearance_preview_change_scroll">Задржи позицију скроловања док текст стиже.</string>
     <string name="drawer_appearance_preview_change_tools">Учини **напредак алата** прегледним.</string>
     <string name="drawer_notifications_change_error">Није могуће променити обавештења. Покушајте поново.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Недавно</string>
+    <string name="drawer_sidebar_sort_manual">Ручно</string>
+    <string name="drawer_sidebar_hidden_until_reply">Скривено до одговора</string>
+    <string name="drawer_sidebar_sort">Сортирање</string>
+    <string name="drawer_sidebar_sections">Одељци</string>
+    <string name="drawer_sidebar_new_section">Нови одељак</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Нови одељак…</string>
+    <string name="drawer_sidebar_rename_section">Преименуј одељак</string>
+    <string name="drawer_sidebar_remove_section">Уклони одељак</string>
+    <string name="drawer_sidebar_remove_from_section">Уклони из одељка</string>
+    <string name="drawer_sidebar_move_to_section">Премести у одељак</string>
+    <string name="drawer_sidebar_section_name_placeholder">Назив одељка</string>
+    <string name="drawer_sidebar_create">Направи</string>
+    <string name="drawer_sidebar_rename_named">Преименуј %1$s</string>
+    <string name="drawer_sidebar_remove_named">Уклони %1$s</string>
+    <string name="drawer_sidebar_hide_all">Сакриј све</string>
+    <string name="drawer_sidebar_hide_session">Сакриј сесију</string>
+    <string name="drawer_sidebar_hide_1h">На 1 сат</string>
+    <string name="drawer_sidebar_hide_4h">На 4 сата</string>
+    <string name="drawer_sidebar_hide_1d">На 1 дан</string>
+    <string name="drawer_sidebar_hide_1w">На 1 недељу</string>
+    <string name="drawer_sidebar_hide_until_reply">До одговора</string>
+    <string name="drawer_sidebar_hide_forever">Заувек</string>
+    <string name="drawer_sidebar_move_up">Помери нагоре</string>
+    <string name="drawer_sidebar_move_down">Помери надоле</string>
 </resources>

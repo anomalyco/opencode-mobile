@@ -1,7 +1,13 @@
 package ai.opencode.feature.drawer
 
+import ai.opencode.core.sharing.SharedKeys
+import ai.opencode.core.sharing.shared
 import ai.opencode.core.store.StoreOf
-import ai.opencode.feature.drawer.list.rememberInboxSidebarOn
+import ai.opencode.feature.drawer.icons.OpenCodeProjectLookup
+import ai.opencode.feature.drawer.list.DrawerListInputs
+import ai.opencode.feature.drawer.list.DrawerListItem
+import ai.opencode.feature.drawer.list.DrawerListModel
+import ai.opencode.feature.drawer.list.DrawerSessionListOptions
 import ai.opencode.feature.settings.HomeSettingsFeature
 import ai.opencode.server.model.OpenCodeSession
 import android.content.Context
@@ -11,8 +17,8 @@ import android.view.KeyboardShortcutInfo
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.remember
+import java.time.Instant
 
 /**
  * Hardware keyboard shortcuts for moving between sessions: Ctrl+1–9 opens one of the top nine
@@ -61,10 +67,10 @@ object SessionKeyboardShortcuts {
 
     /**
      * Something covers Home: Settings (and What's New in it), Catch Up, a delete confirmation, a
-     * server switch, the drawer's selection or Archived page, or a sheet or web page on a screen.
+     * server switch, the drawer's selection or prompts, or a sheet or web page on a screen.
      */
-    fun isBlockedByOverlay(state: HomeFeature.State, isSelecting: Boolean = false, showsArchived: Boolean = false): Boolean {
-        if (isSelecting || showsArchived) return true
+    fun isBlockedByOverlay(state: HomeFeature.State, isSelecting: Boolean = false): Boolean {
+        if (isSelecting || state.sidebar.prompt != null) return true
         if (state.isSettingsShown || state.catchUp != null || state.pendingDeletion != null || state.switchingTo != null) return true
         val screens = listOfNotNull(state.sessionDetail) + state.subagentStack
         for (screen in screens) {
@@ -73,19 +79,33 @@ object SessionKeyboardShortcuts {
         return false
     }
 
-    /** The drawer's sessions as it lists them: Pinned then Recents, or the Inbox Sidebar's rows. */
-    fun orderedSessions(state: HomeFeature.State, useInboxSidebar: Boolean): List<OpenCodeSession> {
+    /** The drawer's sessions in the order it displays them. */
+    fun orderedSessions(
+        state: HomeFeature.State,
+        sessionList: DrawerSessionListOptions = DrawerSessionListOptions(),
+    ): List<OpenCodeSession> {
         if (state.switchingTo != null || state.search.isNotEmpty()) return emptyList()
-        val sessions = if (useInboxSidebar) {
-            val byID = state.visibleSessions.associateBy { it.id }
-            state.inboxSidebarRows().mapNotNull { byID[it.id] }
-        } else {
-            state.drawerSessions.pinned + state.drawerSessions.recents
-        }
+        val projects = OpenCodeProjectLookup(state.projects)
+        val model = DrawerListModel.build(
+            state = state,
+            inputs = DrawerListInputs(
+                selectedSessionID = state.sessionDetail?.session?.id,
+                reducedMotion = false,
+                increasedContrast = false,
+                sessionList = sessionList,
+            ),
+            liftedID = null,
+            now = Instant.EPOCH,
+            timestamp = { _, _ -> "" },
+            project = { session, _ -> projects.resolved(session) },
+        )
         val seen = HashSet<String>()
         val ordered = mutableListOf<OpenCodeSession>()
-        for (session in sessions) {
-            if (seen.add(session.id)) ordered += session
+        for (item in model.items) {
+            if (item !is DrawerListItem.Session) continue
+            val row = model.rows[item.id] ?: continue
+            if (row.unsent != null || row.hidden) continue
+            if (seen.add(row.session.id)) ordered += row.session
         }
         return ordered
     }
@@ -93,15 +113,14 @@ object SessionKeyboardShortcuts {
     fun snapshot(
         state: HomeFeature.State,
         isSearching: Boolean,
-        useInboxSidebar: Boolean,
+        sessionList: DrawerSessionListOptions = DrawerSessionListOptions(),
         isSelecting: Boolean = false,
-        showsArchived: Boolean = false,
     ): Snapshot {
-        val blocked = isBlockedByOverlay(state, isSelecting, showsArchived)
+        val blocked = isBlockedByOverlay(state, isSelecting)
         val searchActive = isSearching || state.search.isNotEmpty()
         val canNavigate = !blocked && !searchActive
         return Snapshot(
-            orderedSessions = if (canNavigate) orderedSessions(state, useInboxSidebar) else emptyList(),
+            orderedSessions = if (canNavigate) orderedSessions(state, sessionList) else emptyList(),
             rootSessionID = state.sessionDetail?.session?.id,
             topSessionID = state.topDetail?.session?.id,
             isBlockedByOverlay = blocked,
@@ -149,15 +168,18 @@ interface SessionKeyboardShortcutHandler {
 @Composable
 internal fun HomeKeyboardShortcuts(store: StoreOf<HomeFeature.State, HomeFeature.Action>, view: HomeViewState) {
     val host = LocalActivity.current as? SessionKeyboardShortcutHost ?: return
-    val inboxSidebarOn by rememberUpdatedState(rememberInboxSidebarOn())
+    val groupingKey = remember { shared(SharedKeys.sessionListGrouping) }
+    val collapsedKey = remember { shared(SharedKeys.sessionListCollapsedSections) }
     DisposableEffect(host, store, view) {
         val handler = object : SessionKeyboardShortcutHandler {
             fun snapshot() = SessionKeyboardShortcuts.snapshot(
                 state = store.state,
                 isSearching = view.search.isSearching,
-                useInboxSidebar = inboxSidebarOn,
+                sessionList = DrawerSessionListOptions(
+                    grouping = groupingKey.value,
+                    collapsedSections = collapsedKey.value,
+                ),
                 isSelecting = view.selection.isActive,
-                showsArchived = view.showsArchived,
             )
 
             fun open(sessionID: String) {

@@ -739,12 +739,19 @@ struct OpenCodeClientDecodingTests {
     let json = #"""
     {"id":"per_edit","sessionID":"ses_child","action":"edit","resources":["App.swift"],"save":["*"],
      "metadata":{"files":[{"file":"App.swift","patch":"@@ -1 +1 @@\n-old\n+new","additions":1,"deletions":1,"status":"modified"}]},
-     "source":{"type":"tool","messageID":"msg_1","id":"call_1"},"message":"ignored"}
+     "source":{"type":"tool","messageID":"msg_1","id":"call_1"},"message":"Needs manual review."}
     """#
     let request = try JSONDecoder().decode(OpenCodePermissionRequest.self, from: Data(json.utf8))
     #expect(request.source == .init(messageID: "msg_1", id: "call_1"))
+    #expect(request.message == "Needs manual review.")
     #expect(request.filePreview?.file == "App.swift")
     #expect(request.filePreview?.patch.contains("+new") == true)
+
+    let withoutMessage = try JSONDecoder().decode(
+      OpenCodePermissionRequest.self,
+      from: Data(#"{"id":"per_plain","sessionID":"ses_child","action":"shell","resources":["ls"]}"#.utf8)
+    )
+    #expect(withoutMessage.message == nil)
   }
 
   @Test
@@ -897,7 +904,7 @@ struct OpenCodeClientDecodingTests {
       == .array([.number(0), .number(1), .number(2)]))
   }
 
-  @Test func runErrorsReadInPlainWordsWithTheirRawCodeKept() throws {
+  @Test func runErrorsReadTheServersWordsWithTheirRawCodeKept() throws {
     let items = try OpenCodeClient.decodeTranscript(Data(#"""
     {"data":[
       {"id":"msg_idle","type":"idle","outcome":"failed","error":{"type":"provider.no-route","message":"Model unavailable: fixture/x"}},
@@ -917,11 +924,11 @@ struct OpenCodeClientDecodingTests {
     #expect(errors.map(\.0) == ["msg_stopped-error", "msg_rate-error", "msg_long-error", "msg_filter-error", "msg_dropped-error", "msg_idle"])
     #expect(errors.map(\.1.line) == [
       "Interrupted",
-      "Rate limit reached",
-      "Session too long for this model",
-      "Safety filter blocked the reply",
-      "Connection to the model dropped",
-      "This model isn’t available",
+      "Rate limited",
+      "prompt is too long: 214733 tokens > 200000 maximum",
+      "Provider blocked the response",
+      "Connection lost while reading the response: ECONNRESET",
+      "Model unavailable: fixture/x",
     ])
     #expect(errors.map(\.1.action) == [nil, .tryAgain, .compact, .edit, .tryAgain, .switchModel])
     #expect(errors[1].1.details == "provider.rate-limit · 429\nRate limited {\"code\":429}")

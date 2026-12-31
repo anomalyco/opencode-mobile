@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">Свёрнуто</string>
     <string name="session_background_work_expanded_description">Развёрнуто</string>
     <string name="session_background_work_open_subagent_label">Открыть сессию субагента</string>
+    <string name="session_background_work_subagent_of">Субагент для «%1$s»</string>
     <string name="session_background_work_show_shell_label">Показать вывод оболочки</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">Показать цель</string>
@@ -265,6 +266,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Повторное подключение к %1$s…</string>
+    <string name="session_call_reconnecting">Повторное подключение…</string>
     <string name="session_server_connect_failed">Не удалось подключиться к %1$s</string>
     <string name="session_server_sign_in_failed">Не удалось войти на %1$s</string>
     <string name="session_server_pair_again">Создать пару снова</string>
@@ -368,4 +370,10 @@
     <string name="session_media_loading_earlier">Загрузка…</string>
     <string name="session_media_earlier_failed">Не удалось загрузить предыдущий вывод. Проверьте подключение и попробуйте снова.</string>
     <string name="session_media_earlier_nothing_new">В только что загруженном выводе ничего нового. Возможно, что-то есть в более раннем.</string>
+    <string name="session_permission_always_allowed">Всегда разрешено: %1$s</string>
+    <string name="session_permission_only_once">Только один раз</string>
+    <string name="session_permission_allowed_once_only">Разрешено только один раз</string>
+    <string name="session_permission_undo_failed">Не удалось удалить сохранённое разрешение</string>
+    <string name="session_permission_deny_placeholder">Скажите OpenCode, что сделать иначе…</string>
+    <string name="session_permission_deny_and_send">Запретить и отправить</string>
 </resources>

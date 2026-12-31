@@ -79,8 +79,10 @@
     <string name="media_file_error_unexpected_response">El servidor ha enviat una resposta inesperada.</string>
     <string name="media_file_error_over_limit">El fitxer supera el límit de mida de descàrrega.</string>
     <string name="media_file_error_size_unknown">El servidor no ha indicat la mida de l\'adjunt.</string>
+    <string name="media_file_error_cancelled">S\'ha cancel·lat la descàrrega.</string>
 
     <!-- File viewer: download progress. %1$s and %2$s are file sizes, as “1.2 MB” -->
+    <string name="media_file_downloads_channel_name">Descàrregues</string>
     <string name="media_file_downloading">Descarregant…</string>
     <string name="media_file_downloading_size">Descarregant %1$s</string>
     <string name="media_file_downloading_progress">Descarregant %1$s de %2$s</string>
@@ -108,6 +110,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">Obre %1$s</string>
+    <string name="media_inline_audio_error">No s\'ha pogut reproduir l\'àudio</string>
+    <string name="media_inline_audio_format">Àudio</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">Torna a la sessió</string>

@@ -130,6 +130,20 @@ struct TestIsolationGuardTests {
     #expect(suite.bool(forKey: "return-key-sends"))
   }
 
+  /// Each test's app storage is a named suite that starts empty, never
+  /// swift-sharing's path-named one, which can read back a stale value.
+  @Test(.enabled(if: !TestIsolationGuard.isDisabled))
+  func eachTestGetsAnEmptyNamedAppStorageSuite() {
+    @Dependency(\.defaultAppStorage) var defaults
+    #expect(TestAppStorage.owns(defaults))
+    #expect(defaults.object(forKey: "voice-mode-enabled") == nil)
+    @Shared(.voiceModeEnabled) var voiceModeEnabled
+    $voiceModeEnabled.withLock { $0 = true }
+    #expect(defaults.object(forKey: "voice-mode-enabled") as? Bool == true)
+    $voiceModeEnabled.withLock { $0 = false }
+    #expect(defaults.object(forKey: "voice-mode-enabled") as? Bool == false)
+  }
+
   @Test
   func trackedAppStorageKeysIncludeAllRegisteredProbesAndBuildDeveloperModeKey() throws {
 #if APP_STORE

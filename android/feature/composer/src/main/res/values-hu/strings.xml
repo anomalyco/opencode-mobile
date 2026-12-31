@@ -80,7 +80,25 @@
     <string name="composer_request_summary_show_command_action">Teljes parancs megjelenítése</string>
     <string name="composer_request_summary_show_details_action">Összes részlet megjelenítése</string>
     <string name="composer_request_allow_once">Engedje meg egyszer</string>
+    <string name="composer_request_allow">Engedélyezés</string>
     <string name="composer_request_sending_description">Küldés</string>
+    <string name="composer_permission_command">Futtathatja ezt a parancsot?</string>
+    <string name="composer_permission_commands">Futtathatja ezeket a parancsokat?</string>
+    <string name="composer_permission_read">Elolvashatja ezt a fájlt?</string>
+    <string name="composer_permission_reads">Elolvashatja ezeket a fájlokat?</string>
+    <string name="composer_permission_edit">Szerkesztheti ezt a fájlt?</string>
+    <string name="composer_permission_edits">Szerkesztheti ezeket a fájlokat?</string>
+    <string name="composer_permission_directory">Hozzáférhet ehhez a külső könyvtárhoz?</string>
+    <string name="composer_permission_fetch">Lekérheti ezt az URL-t?</string>
+    <string name="composer_permission_api">Meghívhatja az OpenCode API-t?</string>
+    <string name="composer_permission_search">Kereshet a weben?</string>
+    <string name="composer_permission_glob">Megkeresheti az egyező fájlokat?</string>
+    <string name="composer_permission_grep">Kereshet a fájlok tartalmában?</string>
+    <string name="composer_permission_skill">Betöltheti ezt a képességet?</string>
+    <string name="composer_permission_question">Feltehet egy kérdést?</string>
+    <string name="composer_permission_todos">Frissítheti a feladatlistát?</string>
+    <string name="composer_permission_task">Elindíthatja ezt az alügynököt?</string>
+    <string name="composer_permission_tool">Engedélyezi ezt: %1$s?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Kérte: %1$s</string>

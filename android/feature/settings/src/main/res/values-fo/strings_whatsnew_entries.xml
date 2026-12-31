@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Síðukarmurin fylgir fingrinum</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Ein seta, tú dregur í síðukarminum, verður nú beint undir fingrinum, fer oman á yvirskriftina, rullar listan við jaðararnar og loypur upp á pláss, tá tú sleppir.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Innbakki í síðukarminum</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Tendra Innbakka í síðukarminum í Innstillingar › Royndar › Síðukarmur fyri at síggja seturnar sum ein innbakka: tær, ið bíða eftir tær, fyrst, síðani ólisnar, hvør við síni verkætlan og nýggjasta svari. Strúk fyri at merkja eina sum lisna ella leggja hana í arkiv.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Fyrsta setan klár</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Tá tú parar fyrstu telduna, opnar nú ein nýggj seta í seinast brúktu verkætlanini við nøkrum spurningum at royna. Eitt trýst váttar, at samband er fingið. Við nýggjari uppseting er Hvat er nýtt eisini longu merkt sum lisið.</string>
@@ -868,10 +864,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Nýggi veljarin kemur í staðin fyri gamla modellgluggan, og knøtturin Felags veljari er tikin úr Innstillingar › Royndar.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Trýst á modellið í boðreitinum, og strúk so á einari reglu fyri at leggja tað í yndislistan</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Lættari at lesa „Fær samband um…“</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Meðan ein samrøða fær samband um ein ambætara, stendur „Fær samband um…“ á glaskendum bakstøði, so teksturin ikki longur rennur saman við boðunum aftanfyri.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Nýggjar setur brúka títt forsetta modell</string>
     <string name="settings_whatsnew_entry_default_model_summary">Nýggjar setur byrja við tínum forsetta modelli í OpenCode og hugsanarstiginum, tú seinast valdi til tað, heldur enn modellinum frá seinastu setu.</string>
@@ -909,6 +901,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skript í bakgrundsarbeiði</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skript, sum agenturin flytur í bakgrundina, verða víst saman við undirumboðum og shellum. Eitt undirumboð verður verandi á listanum, meðan myndir, sjónbond ella skript tess enn koyra. Tú kanst steðga bæði skriptum og undirumboðum av listanum.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Róligari byrjan á samrøðu</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Ein samrøða, sum er við at fáa samband, vísir ikki longur eitt “Fær samband umvegis…”-merki oman fyri boðteigin; egna animatiónin hjá samrøðuni vísir, at hon er á veg.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Nýggir paringarskíggjar</string>

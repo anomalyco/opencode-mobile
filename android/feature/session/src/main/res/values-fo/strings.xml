@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">Samanlagt</string>
     <string name="session_background_work_expanded_description">Víðkað</string>
     <string name="session_background_work_open_subagent_label">Opna setuna hjá undirumboðinum</string>
+    <string name="session_background_work_subagent_of">Undirumboð hjá %1$s</string>
     <string name="session_background_work_show_shell_label">Vís úttakið frá shellinum</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">Vís málið</string>
@@ -247,6 +248,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Fær samband við %1$s aftur…</string>
+    <string name="session_call_reconnecting">Fær samband aftur…</string>
     <string name="session_server_connect_failed">Kundi ikki fáa samband við %1$s</string>
     <string name="session_server_sign_in_failed">Kundi ikki rita inn á %1$s</string>
     <string name="session_server_pair_again">Para aftur</string>
@@ -346,4 +348,10 @@
     <string name="session_media_loading_earlier">Heintar…</string>
     <string name="session_media_earlier_failed">Kundi ikki heinta eldri boð. Kanna sambandið og royn aftur.</string>
     <string name="session_media_earlier_nothing_new">Einki nýtt her í boðunum, sum júst vórðu heintað. Eldri boð kunnu hava meira.</string>
+    <string name="session_permission_always_allowed">Altíð loyvt %1$s</string>
+    <string name="session_permission_only_once">Bert einaferð</string>
+    <string name="session_permission_allowed_once_only">Bert loyvt einaferð</string>
+    <string name="session_permission_undo_failed">Kundi ikki taka goymda loyvið burtur</string>
+    <string name="session_permission_deny_placeholder">Sig OpenCode, hvat tað skal gera øðrvísi…</string>
+    <string name="session_permission_deny_and_send">Neita og send</string>
 </resources>

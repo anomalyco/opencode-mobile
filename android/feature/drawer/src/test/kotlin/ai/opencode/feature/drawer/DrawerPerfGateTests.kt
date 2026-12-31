@@ -11,7 +11,6 @@ import ai.opencode.feature.drawer.list.DrawerListItem
 import ai.opencode.feature.drawer.list.DrawerListModel
 import ai.opencode.feature.drawer.list.DrawerListModelHolder
 import ai.opencode.feature.drawer.list.DrawerListSection
-import ai.opencode.feature.drawer.list.DrawerOtherServer
 import ai.opencode.feature.drawer.list.DrawerSessionListOptions
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.model.OpenCodeHomeSnapshot
@@ -45,15 +44,16 @@ class DrawerPerfGateTests {
 
     private fun build(
         state: HomeFeature.State,
-        sessionList: DrawerSessionListOptions? = null,
+        sessionList: DrawerSessionListOptions = DrawerSessionListOptions(),
         now: Instant = Instant.ofEpochSecond(100),
+        selectedSessionID: String? = null,
     ) = DrawerListModel.build(
         state = state,
-        inputs = DrawerListInputs(selectedSessionID = null, reducedMotion = false, increasedContrast = false, sessionList = sessionList),
+        inputs = DrawerListInputs(selectedSessionID = selectedSessionID, reducedMotion = false, increasedContrast = false, sessionList = sessionList),
         liftedID = null,
         now = now,
         timestamp = { _, _ -> "" },
-        project = { session, listed -> if (sessionList == null) null else OpenCodeProject.resolved(session, listed) },
+        project = { session, listed -> OpenCodeProject.resolved(session, listed) },
     )
 
     // Drawer list
@@ -163,142 +163,228 @@ class DrawerPerfGateTests {
     private fun keys(vararg ids: String) = ids.map { server.persistenceID + "|" + it }
 
     private fun sessionKeys(model: DrawerListModel) =
-        listOf(DrawerListSection.pinned, DrawerListSection.open, DrawerListSection.recents)
+        listOf(DrawerListSection.pinned, DrawerListSection.recents)
             .flatMap { model.sections[it].orEmpty() }
             .map { it.key }
 
-    @Test fun sessionListShowsPinnedThenOpenThenTheRestOnce() {
-        val state = home((1..5).map { session("s$it", updated = it.toLong()) })
-            .copy(pinnedSessionKeys = keys("s1"), openSessionKeys = keys("s2", "s4", "s1", "gone") + "other|s5")
-        val model = build(state, DrawerSessionListOptions(showsOpen = true, grouping = SessionListGrouping.None))
+    private fun readSession(id: String, updated: Long, project: String = "p", directory: String = "/project") =
+        session(id, updated, project, directory).copy(idleMilliseconds = 1_000, viewedMilliseconds = 2_000)
+
+    private fun connected(state: HomeFeature.State) = state.copy(
+        connection = state.connection.copy(connectionStatus = HomeConnectionFeature.State.ConnectionStatus.connected, hasConnected = true),
+    )
+
+    @Test fun sessionListUngroupedAndOptionsPlacement() {
+        val state = home((1..4).map { session("s$it", updated = it.toLong()) })
+            .copy(pinnedSessionKeys = keys("s1"))
+        val model = build(state, DrawerSessionListOptions())
         assertEquals(
-            listOf("header-Pinned", "session-s1", "header-Open", "session-s2", "session-s4", "header-Recents", "session-s5", "session-s3"),
+            listOf("header-Pinned", "session-s1", "header-Recent", "session-s4", "session-s3", "session-s2"),
             sessionKeys(model),
         )
-        assertTrue(model.rows.getValue("s2").closable)
-        assertFalse(model.rows.getValue("s5").closable)
-        assertFalse("A hold selects; it doesn't drag to pin", model.rows.getValue("s5").draggable)
+        assertFalse(model.headers.getValue(ai.opencode.feature.drawer.style.DrawerSectionHeaderKind.Pinned).hasOptions)
+        assertTrue(model.headers.getValue(ai.opencode.feature.drawer.style.DrawerSectionHeaderKind.Recent).hasOptions)
+        assertTrue("Unfolded single-server flat list keeps pin drag", model.rows.getValue("s4").draggable)
 
-        val withoutOpen = build(state, DrawerSessionListOptions(showsOpen = false, grouping = SessionListGrouping.None))
-        assertEquals(
-            listOf("header-Pinned", "session-s1", "header-Recents", "session-s5", "session-s4", "session-s3", "session-s2"),
-            sessionKeys(withoutOpen),
-        )
-        val off = build(state)
-        assertEquals("The experiment off lists what it always has", listOf("header-Pinned", "session-s1", "header-Recents", "session-s5", "session-s4", "session-s3", "session-s2"), sessionKeys(off))
-        assertTrue(off.rows.getValue("s5").draggable)
-        assertEquals("A search lists its results flat", sessionKeys(build(state.copy(search = "s"))), sessionKeys(build(state.copy(search = "s"), DrawerSessionListOptions(true, SessionListGrouping.Project))))
+        val onlyPinned = build(home(listOf(session("s1", updated = 1))).copy(pinnedSessionKeys = keys("s1")), DrawerSessionListOptions())
+        assertEquals(listOf("header-Pinned", "session-s1"), sessionKeys(onlyPinned))
+        assertTrue(onlyPinned.headers.getValue(ai.opencode.feature.drawer.style.DrawerSectionHeaderKind.Pinned).hasOptions)
+
     }
 
-    @Test fun sessionListGroupsByDate() {
-        val now = Instant.ofEpochSecond(1_000_000)
-        val day = 86_400L
-        val state = home(
-            listOf(
-                session("today", updated = now.epochSecond),
-                session("yesterday", updated = now.epochSecond - day),
-                session("old", updated = now.epochSecond - 10 * day),
-                session("older", updated = now.epochSecond - 11 * day),
-            ),
-        )
-        val model = build(state, DrawerSessionListOptions(showsOpen = true, grouping = SessionListGrouping.Date), now = now)
-        assertEquals(
-            listOf("header-Today", "session-today", "header-Yesterday", "session-yesterday", "header-Older", "session-old", "session-older"),
-            sessionKeys(model),
-        )
-    }
-
-    @Test fun sessionListShowsOtherServersSessions() {
-        val other = OpenCodeServer(url = "http://localhost:10", username = "", password = "")
-        val otherID = other.persistenceID
-        val alpha = OpenCodeProject(id = "pa", name = "Alpha", directory = "/a")
-        val state = home(
-            listOf(session("a1", updated = 1, project = "pa", directory = "/a"), session("a3", updated = 3, project = "pa", directory = "/a")),
-            projects = listOf(alpha),
-        )
-        val snapshot = OpenCodeHomeSnapshot(
-            projects = listOf(alpha),
-            sessions = listOf(
-                session("r2", updated = 2, project = "pa", directory = "/a"),
-                session("r4", updated = 4, project = "pa", directory = "/a"),
-                session("a1", updated = 5, project = "pa", directory = "/a"),
-            ),
-            activeSessionIDs = setOf("r4"),
-        )
-        val others = listOf(DrawerOtherServer(other, snapshot))
-        val flat = DrawerSessionListOptions(showsOpen = true, grouping = SessionListGrouping.None, otherServers = others)
-        val merged = build(state, flat)
-        assertEquals(
-            "Every server's sessions by date, a session both servers list shown once",
-            listOf("header-Recents", "session-r4", "session-a3", "session-r2", "session-a1"),
-            sessionKeys(merged),
-        )
-        assertTrue(merged.rows.getValue("r4").remote)
-        assertEquals(Indicator.running, merged.rows.getValue("r4").indicator)
-        assertFalse(merged.rows.getValue("a1").remote)
-        assertTrue(merged.rows.values.all { it.serverLabel != null })
-
-        assertEquals(
-            "Pins, Open and Hide follow the other server's keys",
-            listOf("header-Pinned", "session-r4", "header-Open", "session-r2", "header-Recents", "session-a3"),
-            sessionKeys(
-                build(
-                    state.copy(
-                        pinnedSessionKeys = listOf("$otherID|r4"),
-                        openSessionKeys = listOf("$otherID|r2"),
-                        hiddenSessionKeys = keys("a1").toSet(),
-                    ),
-                    flat,
-                ),
-            ),
-        )
-
-        val grouped = flat.copy(grouping = SessionListGrouping.Project)
-        assertEquals(
-            "A project two servers share is a group on each",
-            listOf("project-$otherID|pa", "session-r4", "session-r2", "project-pa", "session-a3", "session-a1"),
-            sessionKeys(build(state, grouped)),
-        )
-        assertEquals(
-            listOf("project-$otherID|pa", "session-r4", "session-r2"),
-            sessionKeys(build(state.copy(drawerProject = alpha, drawerProjectServer = other, sessionPages = SessionPages(older = SessionPageCursor(next = "cursor"))), grouped)),
-        )
-    }
-
-    @Test fun sessionListGroupsByProjectAndNarrowsToOne() {
+    @Test fun searchIsFlatUnfoldedStaticAndUsesRowDesign() {
         val alpha = OpenCodeProject(id = "pa", name = "Alpha", directory = "/a")
         val beta = OpenCodeProject(id = "pb", name = "Beta", directory = "/b")
         val state = home(
-            (1..5).map { session("a$it", updated = it.toLong(), project = "pa", directory = "/a") } +
-                session("b1", updated = 9, project = "pb", directory = "/b") +
-                session("b0", updated = 0, project = "pb", directory = "/b"),
+            listOf(
+                session("s1", updated = 1, project = "pa", directory = "/a"),
+                session("s2", updated = 2, project = "pb", directory = "/b"),
+                session("s3", updated = 3, project = "pa", directory = "/a"),
+            ),
             projects = listOf(alpha, beta),
+        ).copy(pinnedSessionKeys = keys("s1"))
+        val options = DrawerSessionListOptions(
+            grouping = SessionListGrouping.Project,
+            showsTime = true,
+            showsProject = true,
+            collapsedSections = setOf(DrawerListModel.SECTION_PINNED, DrawerListModel.SECTION_RECENT),
+        )
+        val searched = build(state.copy(search = "s"), options)
+        assertEquals(
+            listOf("header-Pinned", "session-s1", "header-Recent", "session-s3", "session-s2"),
+            sessionKeys(searched),
+        )
+        val pinnedHeader = searched.headers.getValue(ai.opencode.feature.drawer.style.DrawerSectionHeaderKind.Pinned)
+        val recentHeader = searched.headers.getValue(ai.opencode.feature.drawer.style.DrawerSectionHeaderKind.Recent)
+        assertTrue(pinnedHeader.isStatic)
+        assertFalse(pinnedHeader.collapsed)
+        assertFalse(pinnedHeader.hasOptions)
+        assertTrue(recentHeader.isStatic)
+        assertFalse(recentHeader.collapsed)
+        assertFalse(recentHeader.hasOptions)
+        val expectedDesign = ai.opencode.feature.drawer.list.DrawerRowDesign.of(options, underProject = false)
+        assertTrue(searched.rows.values.all { it.design == expectedDesign && !it.grouped && !it.draggable })
+
+        val statusSearched = build(state.copy(search = "s"), options.copy(grouping = SessionListGrouping.Status))
+        assertEquals(sessionKeys(searched), sessionKeys(statusSearched))
+
+        val empty = build(state.copy(search = "nope"), options)
+        assertEquals(listOf("empty"), sessionKeys(empty))
+    }
+
+    @Test fun sessionListGroupsByStatusAndFolds() {
+        val state = connected(
+            home(
+                listOf(
+                    readSession("idle1", updated = 1),
+                    session("unread1", updated = 5),
+                    session("unread2", updated = 2),
+                    readSession("attn", updated = 1),
+                    readSession("run1", updated = 9),
+                    readSession("run2", updated = 8),
+                    readSession("pin", updated = 3),
+                ),
+            ),
+        ).copy(
+            pinnedSessionKeys = keys("pin"),
+            attentionSessionIDs = setOf("attn"),
+            activeSessionIDs = setOf("run1", "run2"),
+        )
+        val options = DrawerSessionListOptions(grouping = SessionListGrouping.Status)
+        val model = build(state, options)
+        assertEquals(
+            listOf(
+                "header-Pinned", "session-pin",
+                "header-Unread", "session-attn", "session-unread1", "session-unread2",
+                "header-Running", "session-run1", "session-run2",
+                "header-Recent", "session-idle1",
+            ),
+            sessionKeys(model),
+        )
+        assertTrue(model.headers.getValue(ai.opencode.feature.drawer.style.DrawerSectionHeaderKind.Unread).hasOptions)
+        assertFalse(model.headers.getValue(ai.opencode.feature.drawer.style.DrawerSectionHeaderKind.Running).hasOptions)
+        assertFalse(model.headers.getValue(ai.opencode.feature.drawer.style.DrawerSectionHeaderKind.Recent).hasOptions)
+
+        val foldedUnread = build(
+            state,
+            options.copy(collapsedSections = setOf(DrawerListModel.SECTION_UNREAD, DrawerListModel.SECTION_RUNNING)),
+            selectedSessionID = "unread1",
+        )
+        assertEquals(
+            listOf("header-Pinned", "session-pin", "header-Unread", "session-unread1", "header-Running", "header-Recent", "session-idle1"),
+            sessionKeys(foldedUnread),
+        )
+        val unreadHdr = foldedUnread.headers.getValue(ai.opencode.feature.drawer.style.DrawerSectionHeaderKind.Unread)
+        assertEquals(2, unreadHdr.hiddenCount)
+        assertEquals(ai.opencode.feature.drawer.list.DrawerHiddenMark.Attention, unreadHdr.hiddenMark)
+        val runningHdr = foldedUnread.headers.getValue(ai.opencode.feature.drawer.style.DrawerSectionHeaderKind.Running)
+        assertEquals(2, runningHdr.hiddenCount)
+        assertEquals(ai.opencode.feature.drawer.list.DrawerHiddenMark.Working, runningHdr.hiddenMark)
+
+        val foldedRunningSelected = build(
+            state,
+            options.copy(collapsedSections = setOf(DrawerListModel.SECTION_RUNNING)),
+            selectedSessionID = "run1",
+        )
+        assertFalse("Running hides the open session when folded", "session-run1" in sessionKeys(foldedRunningSelected))
+        assertEquals(2, foldedRunningSelected.headers.getValue(ai.opencode.feature.drawer.style.DrawerSectionHeaderKind.Running).hiddenCount)
+
+        val allFolded = build(
+            state,
+            options.copy(
+                collapsedSections = setOf(
+                    DrawerListModel.SECTION_PINNED,
+                    DrawerListModel.SECTION_UNREAD,
+                    DrawerListModel.SECTION_RUNNING,
+                    DrawerListModel.SECTION_RECENT,
+                ),
+            ),
+        )
+        assertFalse("Folding every section does not show the empty state", "empty" in sessionKeys(allFolded))
+
+        val noUnread = build(connected(home(listOf(readSession("idle1", updated = 1)))), options)
+        assertEquals(listOf("header-Recent", "session-idle1"), sessionKeys(noUnread))
+        assertTrue(noUnread.headers.getValue(ai.opencode.feature.drawer.style.DrawerSectionHeaderKind.Recent).hasOptions)
+    }
+
+    @Test fun sessionListRowDesignRules() {
+        val plain = ai.opencode.feature.drawer.list.DrawerRowDesign.of(DrawerSessionListOptions(), underProject = false)
+        assertEquals(ai.opencode.feature.drawer.list.DrawerRowDesign(showTime = false, showProject = false, twoLine = false, showTile = true), plain)
+
+        val timeOnly = ai.opencode.feature.drawer.list.DrawerRowDesign.of(DrawerSessionListOptions(showsTime = true), underProject = false)
+        assertFalse(timeOnly.twoLine)
+        assertTrue(timeOnly.showTile)
+
+        val timeProject = ai.opencode.feature.drawer.list.DrawerRowDesign.of(DrawerSessionListOptions(showsTime = true, showsProject = true), underProject = false)
+        assertTrue(timeProject.twoLine)
+        assertFalse(timeProject.showTile)
+
+        val underProject = ai.opencode.feature.drawer.list.DrawerRowDesign.of(DrawerSessionListOptions(showsTime = true, showsProject = true), underProject = true)
+        assertFalse(underProject.twoLine)
+        assertFalse(underProject.showProject)
+        assertFalse(underProject.showTile)
+    }
+
+    @Test fun shownPinsIgnoresFoldingPinned() {
+        val pinned = listOf(DrawerListItem.Header(ai.opencode.feature.drawer.style.DrawerSectionHeaderKind.Pinned), DrawerListItem.Session("s1"))
+        val headerOnly = listOf(DrawerListItem.Header(ai.opencode.feature.drawer.style.DrawerSectionHeaderKind.Pinned))
+        val open = ai.opencode.feature.drawer.list.DrawerShownPins("srv", "", pinnedCollapsed = false, pinned = pinned)
+        val folded = ai.opencode.feature.drawer.list.DrawerShownPins("srv", "", pinnedCollapsed = true, pinned = headerOnly)
+        val added = open.copy(pinned = pinned + DrawerListItem.Session("s2"))
+        assertFalse(open.movesPins(folded))
+        assertFalse(folded.movesPins(open))
+        assertTrue(open.movesPins(added))
+    }
+
+    @Test fun sessionListGroupsByProjectCapsAtFourAndExpandsInPlace() {
+        val alpha = OpenCodeProject(id = "pa", name = "Alpha", directory = "/a")
+        val beta = OpenCodeProject(id = "pb", name = "Beta", directory = "/b")
+        val state = connected(
+            home(
+                (1..6).map { readSession("a$it", updated = it.toLong(), project = "pa", directory = "/a") } +
+                    session("b1", updated = 9, project = "pb", directory = "/b"),
+                projects = listOf(alpha, beta),
+            ),
         ).copy(
             pinnedSessionKeys = keys("a2"),
             sessionPages = SessionPages(older = SessionPageCursor(next = "cursor")),
         )
-        val options = DrawerSessionListOptions(showsOpen = true, grouping = SessionListGrouping.Project)
+        val options = DrawerSessionListOptions(grouping = SessionListGrouping.Project, showsProject = true)
         val grouped = build(state, options)
         assertEquals(
-            "Projects by their newest session, three sessions each; with older pages unread, each offers its own list",
-            listOf("header-Pinned", "session-a2", "project-pb", "session-b1", "session-b0", "show-all-pb", "project-pa", "session-a5", "session-a4", "session-a3", "show-all-pa"),
+            listOf(
+                "header-Pinned", "session-a2",
+                "header-Projects",
+                "project-pa", "session-a6", "session-a5", "session-a4", "session-a3", "show-more-pa",
+                "project-pb", "session-b1",
+                "footer",
+            ),
             sessionKeys(grouped),
         )
-        assertEquals(
-            "Opening a project's newest session leaves the project where it was",
-            listOf("header-Pinned", "session-a2", "header-Open", "session-b1", "project-pb", "session-b0", "show-all-pb", "project-pa", "session-a5", "session-a4", "session-a3", "show-all-pa"),
-            sessionKeys(build(state.copy(openSessionKeys = keys("b1")), options)),
-        )
-        assertTrue(grouped.rows.getValue("a5").grouped)
-        assertEquals(alpha, grouped.projects["pa"]?.project)
+        val showMore = grouped.items.filterIsInstance<DrawerListItem.ShowMore>().single()
+        assertEquals(1, showMore.count)
+        assertTrue(grouped.headers.getValue(ai.opencode.feature.drawer.style.DrawerSectionHeaderKind.Projects).isStatic)
+        assertTrue(grouped.headers.getValue(ai.opencode.feature.drawer.style.DrawerSectionHeaderKind.Projects).hasOptions)
+        assertTrue(grouped.rows.getValue("a6").grouped)
+        assertFalse(grouped.rows.getValue("a6").design.twoLine)
+        assertTrue(grouped.rows.getValue("a2").design.twoLine)
 
-        val narrowed = build(state.copy(drawerProject = alpha), options)
+        val expanded = build(state, options.copy(expandedProjects = setOf("pa")))
         assertEquals(
-            "One project lists all of its sessions, pinned ones too, and reads older pages",
-            listOf("project-pa", "session-a5", "session-a4", "session-a3", "session-a2", "session-a1", "footer"),
-            sessionKeys(narrowed),
+            listOf(
+                "header-Pinned", "session-a2",
+                "header-Projects",
+                "project-pa", "session-a6", "session-a5", "session-a4", "session-a3", "session-a1",
+                "project-pb", "session-b1",
+                "footer",
+            ),
+            sessionKeys(expanded),
         )
-        assertFalse(narrowed.rows.getValue("a5").grouped)
+
+        val betaSection = DrawerListModel.projectSectionID(server.persistenceID, "pb")
+        val foldedBeta = build(state, options.copy(collapsedSections = setOf(betaSection)))
+        assertEquals(1, foldedBeta.projects.getValue("pb").hiddenCount)
+        assertEquals(ai.opencode.feature.drawer.list.DrawerHiddenMark.Unread, foldedBeta.projects.getValue("pb").hiddenMark)
     }
 
     @Test fun driftFieldDrawsAtThreeQuartersDensityAndThirtyFPS() {

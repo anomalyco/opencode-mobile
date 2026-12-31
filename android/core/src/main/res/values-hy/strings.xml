@@ -11,19 +11,18 @@
     <string name="core_text_field_invalid_input_description">Անվավեր մուտքագրում</string>
     <!-- Session list grouping -->
     <string name="core_session_list_grouping_none_title">Ոչ մեկը</string>
-    <string name="core_session_list_grouping_date_title">Ամսաթիվ</string>
+    <string name="core_session_list_grouping_status_title">Կարգավիճակ</string>
     <string name="core_session_list_grouping_project_title">Նախագիծ</string>
     <string name="core_new_session_start_default_directory_title">Լռելյայն գրացուցակ</string>
     <string name="core_new_session_start_recent_project_title">Վերջին նախագիծ</string>
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">Գործակալի ընտրություն</string>
     <string name="core_experiment_hide_models_title">Թաքցնել չօգտագործվող մոդելները</string>
+    <string name="core_experiment_share_sheet_dictation_title">Թելադրում կիսվելու վահանակում</string>
     <string name="core_experiment_auto_accept_permissions_title">Ավտոմատ ընդունել թույլտվությունները</string>
     <string name="core_experiment_background_call_intent_title">Ֆոնային զանգի դյուրանցում</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode նիստերի պատվիրակում</string>
     <string name="core_experiment_share_screen_with_agents_title">Կիսվել էկրանով գործակալների հետ</string>
-    <string name="core_experiment_inbox_sidebar_title">Մուտքայինների կողագոտի</string>
-    <string name="core_experiment_session_list_title">Նիստերի ցուցակի ընտրանքներ</string>
     <string name="core_experiment_session_live_activity_title">Նիստի թարմացումներ իրական ժամանակում</string>
     <string name="core_experiment_sound_effects_title">Ձայնային էֆեկտներ</string>
     <string name="core_experiment_server_address_links_title">Բացել հղումները սերվերի հասցեով</string>

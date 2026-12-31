@@ -11,19 +11,18 @@
     <string name="core_text_field_invalid_input_description">إدخال غير صالح</string>
     <!-- Session list grouping -->
     <string name="core_session_list_grouping_none_title">بلا</string>
-    <string name="core_session_list_grouping_date_title">التاريخ</string>
+    <string name="core_session_list_grouping_status_title">الحالة</string>
     <string name="core_session_list_grouping_project_title">المشروع</string>
     <string name="core_new_session_start_default_directory_title">الدليل الافتراضي</string>
     <string name="core_new_session_start_recent_project_title">المشروع الأخير</string>
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">اختيار الوكيل</string>
     <string name="core_experiment_hide_models_title">إخفاء النماذج غير المستخدمة</string>
+    <string name="core_experiment_share_sheet_dictation_title">الإملاء في لوحة المشاركة</string>
     <string name="core_experiment_auto_accept_permissions_title">قبول الأذونات تلقائيًا</string>
     <string name="core_experiment_background_call_intent_title">اختصار المكالمة في الخلفية</string>
     <string name="core_experiment_voice_session_delegator_title">مفوّض جلسات OpenCode</string>
     <string name="core_experiment_share_screen_with_agents_title">مشاركة الشاشة مع الوكلاء</string>
-    <string name="core_experiment_inbox_sidebar_title">الشريط الجانبي لصندوق الوارد</string>
-    <string name="core_experiment_session_list_title">خيارات قائمة الجلسات</string>
     <string name="core_experiment_session_live_activity_title">التحديثات المباشرة للجلسة</string>
     <string name="core_experiment_sound_effects_title">المؤثرات الصوتية</string>
     <string name="core_experiment_server_address_links_title">فتح الروابط عبر عنوان الخادم</string>

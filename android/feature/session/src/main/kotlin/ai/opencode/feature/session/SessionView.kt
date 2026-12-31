@@ -301,6 +301,8 @@ fun SessionView(
             anchor = backgroundWorkAnchor,
             sessionID = work.sessionID,
             agents = work.agents,
+            parents = work.parents,
+            idleSessionIDs = work.idleSessionIDs,
             shells = work.shells,
             scripts = work.scripts,
             onStopScript = { store.send(Action.BackgroundScriptStopTapped(it)) },
@@ -397,8 +399,14 @@ fun SessionView(
                     transcriptPlaced = { scrollEdgeBridge.hasPlacedTranscript },
                     modifier = Modifier.align(Alignment.TopCenter),
                 )
+                val hasPermissionUndo by store.observe { it.permissionUndo != null }
+                SideEffect {
+                    scrollEdgeBridge.extraBottomPadding = if (hasPermissionUndo && onCatchUpOpen == null) PERMISSION_UNDO_LINE_HEIGHT_DP else 0f
+                }
                 SessionBottomScrollEdge(
                     surfaceTopInWindow = { composerHost.surfaceTopInWindow },
+                    noticeTopInWindow = { composerHost.permissionUndoTopInWindow },
+                    hasNotice = !composerHost.permissionUndoTopInWindow.isNaN(),
                     modifier = Modifier.matchParentSize(),
                 )
                 // Behind the composer, so its × stays reachable: a tap anywhere else or a downward
@@ -472,7 +480,6 @@ fun SessionView(
                 if (!isInertPreview) {
                     RequestPanelRoomProbe(composerHost, Modifier.matchParentSize())
                     SessionModelPickerOverlays(store, headerHeight)
-                    QuoteCommentOverlay(store, Modifier.matchParentSize())
                 }
             }
             }
@@ -508,14 +515,48 @@ internal val WindowInsets.Companion.bottomSafeArea: WindowInsets
  * navigation bar.
  */
 @Composable
-private fun SessionBottomScrollEdge(surfaceTopInWindow: () -> Float, modifier: Modifier) {
+private fun SessionBottomScrollEdge(
+    surfaceTopInWindow: () -> Float,
+    noticeTopInWindow: () -> Float,
+    hasNotice: Boolean,
+    modifier: Modifier,
+) {
     val canvas = OpenCodeTheme.colors.canvas
+    val reducedMotion = rememberReduceMotion()
     var originInWindow by remember { mutableFloatStateOf(0f) }
+    var lastNoticeTop by remember { mutableFloatStateOf(Float.NaN) }
+    val noticeAlpha by animateFloatAsState(
+        targetValue = if (hasNotice) 1f else 0f,
+        animationSpec = Motion.swap.animation(if (hasNotice) MotionPhase.Enter else MotionPhase.Exit, reducedMotion),
+        label = "permissionUndoEdge",
+    )
     Spacer(
         modifier
             .clearAndSetSemantics {}
             .onGloballyPositioned { originInWindow = it.boundsInWindow().top }
             .drawBehind {
+                val currentNoticeTop = noticeTopInWindow()
+                if (!currentNoticeTop.isNaN()) lastNoticeTop = currentNoticeTop
+                if (noticeAlpha > 0f && !lastNoticeTop.isNaN()) {
+                    val noticeY = lastNoticeTop - originInWindow
+                    val fadeStart = (noticeY - 28.dp.toPx()).coerceAtLeast(0f)
+                    val solidY = noticeY + 20.dp.toPx()
+                    if (fadeStart < size.height && solidY > fadeStart) {
+                        val span = solidY - fadeStart
+                        val mid = ((noticeY - fadeStart) / span).coerceIn(0f, 1f)
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                0f to canvas.copy(alpha = 0f),
+                                mid to canvas.copy(alpha = 0.88f * noticeAlpha),
+                                1f to canvas.copy(alpha = noticeAlpha),
+                                startY = fadeStart,
+                                endY = solidY,
+                            ),
+                            topLeft = Offset(0f, fadeStart),
+                            size = Size(size.width, size.height - fadeStart),
+                        )
+                    }
+                }
                 val surfaceTop = surfaceTopInWindow()
                 if (surfaceTop.isNaN()) return@drawBehind
                 val fadeTop = surfaceTop - originInWindow
@@ -542,6 +583,8 @@ private fun SessionBottomScrollEdge(surfaceTopInWindow: () -> Float, modifier: M
 private data class BackgroundWorkModel(
     val sessionID: String?,
     val agents: List<OpenCodeSession>,
+    val parents: Map<String, String>,
+    val idleSessionIDs: Set<String>,
     val shells: List<OpenCodeShell>,
     val scripts: List<BackgroundScript>,
     val stoppingIDs: Set<String>,
@@ -550,16 +593,25 @@ private data class BackgroundWorkModel(
     val inCall: Boolean,
 ) {
     companion object {
-        fun from(state: State) = BackgroundWorkModel(
-            sessionID = state.session?.id,
-            agents = state.activeSubagents,
-            shells = state.backgroundShells,
-            scripts = state.backgroundScripts,
-            stoppingIDs = state.stoppingIDs,
-            waitingSessionIDs = state.waitingSessionIDs,
-            probe = state.shellGlyphProbe,
-            inCall = state.voice != null,
-        )
+        fun from(state: State): BackgroundWorkModel {
+            val agents = state.activeSubagents
+            val idle = HashSet<String>()
+            for (agent in agents) {
+                if (agent.id !in state.activeFamilySessionIDs) idle.add(agent.id)
+            }
+            return BackgroundWorkModel(
+                sessionID = state.session?.id,
+                agents = agents,
+                parents = state.familyParents,
+                idleSessionIDs = idle,
+                shells = state.backgroundShells,
+                scripts = state.backgroundScripts,
+                stoppingIDs = state.stoppingIDs,
+                waitingSessionIDs = state.waitingSessionIDs,
+                probe = state.shellGlyphProbe,
+                inCall = state.voice != null,
+            )
+        }
     }
 }
 

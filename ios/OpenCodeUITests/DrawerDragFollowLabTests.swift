@@ -13,7 +13,7 @@ final class DrawerDragFollowLabTests: SessionLabUITestCase {
   func testPinDragFollowsTheFinger() async throws {
     try await openDrawerUnpinned()
     let row = row("Background check 6")
-    let recents = app.staticTexts["Recents"]
+    let recents = app.buttons["drawer-section-recents"]
     try await waitUntilStill([row, recents])
     drag(row, to: CGPoint(x: row.frame.midX, y: recents.frame.minY + 10))
     let metrics = try readTrace("pin")
@@ -25,7 +25,7 @@ final class DrawerDragFollowLabTests: SessionLabUITestCase {
     try await openDrawerUnpinned()
     let row = row("Background check 6")
     try await setPinned(row, true)
-    let recents = app.staticTexts["Recents"]
+    let recents = app.buttons["drawer-section-recents"]
     try await waitUntilStill([row, recents])
     drag(row, to: CGPoint(x: row.frame.midX, y: recents.frame.maxY + 90))
     let metrics = try readTrace("unpin")
@@ -113,7 +113,7 @@ final class DrawerDragFollowLabTests: SessionLabUITestCase {
     _ = try await fixture(path: "/lab/other-session", body: ["action": "long-titles"])
     try await Task.sleep(for: .seconds(0.8))
     try await openDrawer()
-    XCTAssertTrue(app.staticTexts["Recents"].waitForExistence(timeout: 8))
+    XCTAssertTrue(app.buttons["drawer-section-recents"].waitForExistence(timeout: 8))
     // Pins outlive the app: start with none.
     for index in 3...rowCount {
       let element = row("Background check \(index)")

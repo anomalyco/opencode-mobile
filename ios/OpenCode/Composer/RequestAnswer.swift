@@ -38,6 +38,52 @@ nonisolated struct CompletedRequestIDs: Equatable, Sendable {
   }
 }
 
+/// Transient confirmation shown after `Allow` saves a permission rule, letting
+/// the user revert only the rule(s) created by that approval via `Only once`.
+nonisolated struct PermissionAllowNotice: Equatable, Sendable {
+  enum Phase: Equatable, Sendable {
+    case active
+    case undoing
+    case undone
+    case failed
+  }
+
+  var requestID: String
+  var action: String
+  var savedResources: Set<String>
+  var directory: String?
+  var projectID: String?
+  /// Saved rule IDs present right before `reply(.always)`. Nil when the
+  /// snapshot read failed, in which case `Only once` refuses to guess so an
+  /// older rule is never deleted.
+  var priorSavedIDs: Set<String>?
+  var phase: Phase = .active
+
+  static let activeDuration: Duration = .seconds(5)
+  static let undoneDuration: Duration = .seconds(2)
+  static let failedDuration: Duration = .seconds(3)
+
+  var actionLabel: String {
+    OpenCodeToolCall.displayName(for: action)
+  }
+
+  static func matchingRuleIDs(
+    in rules: [OpenCodeSavedPermission],
+    action: String,
+    savedResources: Set<String>,
+    priorIDs: Set<String>
+  ) -> [String] {
+    var ids: [String] = []
+    for rule in rules {
+      if priorIDs.contains(rule.id) { continue }
+      if rule.action == action && savedResources.contains(rule.resource) {
+        ids.append(rule.id)
+      }
+    }
+    return ids
+  }
+}
+
 @Reducer
 struct RequestDockFeature {
   @ObservableState
@@ -89,6 +135,10 @@ struct RequestDockFeature {
     var answerBarBaseline = ""
     /// The pending request the dock shows; nil shows the first.
     var selectedRequestID: String?
+    /// The docked permission currently swapped to its inline Deny feedback box.
+    var denyingPermissionID: String?
+    /// The brief `Always allowed <action> · Only once` line above the dock.
+    var permissionAllowNotice: PermissionAllowNotice?
     /// How each request's last reply ended, when its dock has to say so.
     var requestFailures: [String: RequestFailure] = [:]
     // A successful reply must not become actionable again through an older poll.
@@ -104,6 +154,12 @@ struct RequestDockFeature {
     }
 
     var isAnswering: Bool { parkedComposer != nil }
+
+    /// The docked request is a permission, so its card replaces the composer bar.
+    var isDockingPermission: Bool {
+      guard isAnswering, let id = dockRequestID else { return false }
+      return permissionRequests.contains(where: { $0.id == id })
+    }
 
     /// The docked request's last reply didn't reach the server: Send reads Retry.
     var dockReplyFailed: Bool { dockRequestID.flatMap { requestFailures[$0] } == .reply }
@@ -162,7 +218,7 @@ struct RequestDockFeature {
     func requestBar(draft: String) -> RequestBar? {
       guard isAnswering, let id = dockRequestID else { return nil }
       if permissionRequests.contains(where: { $0.id == id }) {
-        return requestFailures[id]?.isSettled == true ? .decline(.dismiss) : .decline(.deny)
+        return nil
       }
       guard let (form, field, page, count) = dockedFormPage else { return nil }
       guard form.fitsDock, let field else { return .decline(.dismiss) }
@@ -252,6 +308,7 @@ struct RequestDockFeature {
         && requestErrors.keys.allSatisfy(live.contains)
         && collapsedRequestIDs.isSubset(of: live)
         && requestFailures.keys.allSatisfy(live.contains)
+        && (denyingPermissionID.map { live.contains($0) } ?? true)
         && selectedRequestID.map { live.contains($0) || keepingSelection.contains($0) } ?? true
     }
 
@@ -273,6 +330,9 @@ struct RequestDockFeature {
       if !collapsedRequestIDs.isSubset(of: live) { collapsedRequestIDs.formIntersection(live) }
       if !Set(requestFailures.keys).isSubset(of: live) {
         requestFailures = requestFailures.filter { live.contains($0.key) }
+      }
+      if let denying = denyingPermissionID, !live.contains(denying) {
+        denyingPermissionID = nil
       }
       if let selected = selectedRequestID, !live.contains(selected), !keepingSelection.contains(selected) {
         selectedRequestID = nil
@@ -305,6 +365,16 @@ struct RequestDockFeature {
     /// Dictation into the answer bar finished and is ready to send for the
     /// request it was recorded for.
     case barSent(requestID: String)
+    /// Opens the inline Deny feedback composer for a docked permission.
+    case permissionDenyStarted(String)
+    /// Closes the inline Deny feedback composer back to the permission card.
+    case permissionDenyCancelled
+    /// A permission approval saved rules; shows the `Only once` notice.
+    case permissionAlwaysAllowed(PermissionAllowNotice)
+    /// Removes the rule(s) just saved by the active notice.
+    case permissionUndoTapped
+    case permissionUndoFinished(requestID: String, succeeded: Bool)
+    case permissionNoticeExpired(requestID: String)
   }
 
   var body: some Reducer<State, Action> {
@@ -313,6 +383,20 @@ struct RequestDockFeature {
       case let .reviewRequestSelected(id):
         guard state.reviewRequestIDs.contains(id), state.respondingRequestIDs.isEmpty else { return .none }
         state.selectedRequestID = id
+        if state.denyingPermissionID != id { state.denyingPermissionID = nil }
+        return .none
+
+      case let .permissionDenyStarted(id):
+        guard state.dockRequestID == id,
+              state.permissionRequests.contains(where: { $0.id == id }),
+              !state.respondingRequestIDs.contains(id),
+              state.requestFailures[id]?.isSettled != true else { return .none }
+        state.denyingPermissionID = id
+        return .none
+
+      case .permissionDenyCancelled:
+        guard let id = state.denyingPermissionID, !state.respondingRequestIDs.contains(id) else { return .none }
+        state.denyingPermissionID = nil
         return .none
 
       case let .questionPageChanged(requestID, index):
@@ -339,7 +423,11 @@ struct RequestDockFeature {
            .formCancelTapped,
            .dismissTapped,
            .customMarkTapped,
-           .barSent:
+           .barSent,
+           .permissionAlwaysAllowed,
+           .permissionUndoTapped,
+           .permissionUndoFinished,
+           .permissionNoticeExpired:
         return .none
       }
     }
@@ -392,6 +480,9 @@ enum RequestBar: Equatable {
 extension SessionFeature.State {
   /// The composer is a pending request's answer.
   var isAnsweringRequest: Bool { requestDock.isAnswering }
+
+  /// A permission card is docked in place of the composer bar.
+  var isDockingPermission: Bool { requestDock.isDockingPermission }
 
   /// A long paste becomes a Pasted Text card, and a pasted image an
   /// attachment, only in a message: an answer or a reason takes text.
@@ -500,6 +591,7 @@ extension SessionFeature.State {
     answerDrafts = [:]
     answerShownTarget = nil
     answerBarBaseline = ""
+    requestDock.denyingPermissionID = nil
     draftState = parked
   }
 

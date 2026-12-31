@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">Foldet sammen</string>
     <string name="session_background_work_expanded_description">Udvidet</string>
     <string name="session_background_work_open_subagent_label">Åbn underagentens session</string>
+    <string name="session_background_work_subagent_of">Underagent til %1$s</string>
     <string name="session_background_work_show_shell_label">Vis shellens output</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">Vis målet</string>
@@ -247,6 +248,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Genopretter forbindelse til %1$s…</string>
+    <string name="session_call_reconnecting">Genopretter forbindelse…</string>
     <string name="session_server_connect_failed">Kunne ikke forbinde til %1$s</string>
     <string name="session_server_sign_in_failed">Kunne ikke logge ind på %1$s</string>
     <string name="session_server_pair_again">Par igen</string>
@@ -346,4 +348,10 @@
     <string name="session_media_loading_earlier">Indlæser…</string>
     <string name="session_media_earlier_failed">Kunne ikke indlæse tidligere beskeder. Tjek din forbindelse, og prøv igen.</string>
     <string name="session_media_earlier_nothing_new">Intet nyt her i de netop indlæste beskeder. Tidligere beskeder kan have mere.</string>
+    <string name="session_permission_always_allowed">Tillader altid %1$s</string>
+    <string name="session_permission_only_once">Kun én gang</string>
+    <string name="session_permission_allowed_once_only">Kun tilladt én gang</string>
+    <string name="session_permission_undo_failed">Kunne ikke fjerne gemt tilladelse</string>
+    <string name="session_permission_deny_placeholder">Fortæl OpenCode, hvad der skal gøres anderledes…</string>
+    <string name="session_permission_deny_and_send">Afvis og send</string>
 </resources>

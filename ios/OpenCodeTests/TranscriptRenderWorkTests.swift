@@ -271,7 +271,7 @@ struct TranscriptRenderWorkTests {
     let stableID = controller.visit.entryStableIDs["user-m0"] ?? "user-m0"
     #expect(!reloaded.contains(.message(stableID)))
     guard case let .entry(entry, _, _)? = controller.visit.messageRowsByStableID[stableID],
-          case let .userGroup(_, items, _) = entry, case let .userText(_, text, _)? = items.first else {
+          case let .userGroup(_, items, _) = entry, case let .userText(_, text, _, _)? = items.first else {
       Issue.record("No row for the first message")
       return
     }

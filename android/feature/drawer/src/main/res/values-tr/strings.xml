@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Önceki oturum</string>
     <string name="drawer_shortcut_next">Sonraki oturum</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Arşivlenenler</string>
-    <string name="drawer_archived_search_placeholder">Arşivde ara</string>
-    <string name="drawer_archived_empty">Arşivlenmiş oturum yok</string>
-    <string name="drawer_no_results">Sonuç bulunamadı</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Seçili</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Sabitlenenler</string>
-    <string name="drawer_section_recents">Son kullanılanlar</string>
-    <string name="drawer_section_open">Açık</string>
-    <string name="drawer_section_today">Bugün</string>
-    <string name="drawer_section_older">Daha eski</string>
-    <string name="drawer_show_all">Tümünü göster</string>
-    <string name="drawer_all_projects">Tüm projeler</string>
+    <string name="drawer_section_recent">Son kullanılanlar</string>
+    <string name="drawer_section_unread">Okunmamış</string>
+    <string name="drawer_section_running">Çalışıyor</string>
+    <string name="drawer_section_projects">Projeler</string>
+    <string name="drawer_section_collapsed_state">Daraltıldı</string>
+    <string name="drawer_section_expanded_state">Genişletildi</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">%1$d tane daha göster</item>
+        <item quantity="other">%1$d tane daha göster</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s projesinde yeni oturum</string>
+    <string name="drawer_list_options">Liste seçenekleri</string>
+    <string name="drawer_list_options_group_by">Gruplama</string>
+    <string name="drawer_list_options_show">Göster</string>
+    <string name="drawer_list_options_time">Zaman</string>
+    <string name="drawer_list_options_project_subtitle">Projeye göre gruplandığında gizlenir</string>
+    <string name="drawer_list_options_count">Oturum sayısı</string>
+    <string name="drawer_list_options_count_subtitle">Daraltılmış bölümlerde</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d oturum</item>
         <item quantity="other">%1$d oturum</item>
@@ -84,11 +92,6 @@
         <item quantity="other">%1$d oturum silinsin mi?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Bu işlem oturumları tüm istemciler için sunucudan kaldırır.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Yanıtınız gerekiyor</string>
-    <string name="drawer_inbox_working">Çalışma</string>
-    <string name="drawer_inbox_unread">Okunmamış</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Oturumları aç</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">Yanıtınız gerekiyor</string>
     <string name="drawer_row_working_state">Çalışma</string>
     <string name="drawer_row_unread_state">Okunmamış</string>
+    <string name="drawer_row_failed_state">Başarısız</string>
     <string name="drawer_row_unsent_failed_state">Gönderilemedi</string>
     <string name="drawer_row_unsent_sending_state">Gönderiliyor</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Metin geldikçe kaydırma konumunu koru.</string>
     <string name="drawer_appearance_preview_change_tools">**Araç ilerlemesini** kolayca taranabilir yap.</string>
     <string name="drawer_notifications_change_error">Bildirimler değiştirilemedi. Tekrar deneyin.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">En son</string>
+    <string name="drawer_sidebar_sort_manual">Manuel</string>
+    <string name="drawer_sidebar_hidden_until_reply">Yanıt gelene kadar gizli</string>
+    <string name="drawer_sidebar_sort">Sırala</string>
+    <string name="drawer_sidebar_sections">Bölümler</string>
+    <string name="drawer_sidebar_new_section">Yeni bölüm</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Yeni bölüm…</string>
+    <string name="drawer_sidebar_rename_section">Bölümü yeniden adlandır</string>
+    <string name="drawer_sidebar_remove_section">Bölümü kaldır</string>
+    <string name="drawer_sidebar_remove_from_section">Bölümden kaldır</string>
+    <string name="drawer_sidebar_move_to_section">Bölüme taşı</string>
+    <string name="drawer_sidebar_section_name_placeholder">Bölüm adı</string>
+    <string name="drawer_sidebar_create">Oluştur</string>
+    <string name="drawer_sidebar_rename_named">%1$s öğesini yeniden adlandır</string>
+    <string name="drawer_sidebar_remove_named">%1$s öğesini kaldır</string>
+    <string name="drawer_sidebar_hide_all">Tümünü gizle</string>
+    <string name="drawer_sidebar_hide_session">Oturumu gizle</string>
+    <string name="drawer_sidebar_hide_1h">1 saatliğine</string>
+    <string name="drawer_sidebar_hide_4h">4 saatliğine</string>
+    <string name="drawer_sidebar_hide_1d">1 günlüğüne</string>
+    <string name="drawer_sidebar_hide_1w">1 haftalığına</string>
+    <string name="drawer_sidebar_hide_until_reply">Yanıt gelene kadar</string>
+    <string name="drawer_sidebar_hide_forever">Kalıcı olarak</string>
+    <string name="drawer_sidebar_move_up">Yukarı taşı</string>
+    <string name="drawer_sidebar_move_down">Aşağı taşı</string>
 </resources>

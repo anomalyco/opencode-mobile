@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Yan paneldə sürükləmə barmağı izləyir</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Yan paneldə sürüklədiyiniz sessiya indi barmağınızın altında qalır, başlığın üstündən keçir, kənarlara çatanda siyahını sürüşdürür və buraxdıqda öz yerinə oturur.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Gələnlər yan paneli</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Sessiyaları gələnlər qutusu kimi görmək üçün Tənzimləmələr › Eksperimental › Yan panel bölməsində Gələnlər yan panelini aktiv edin: əvvəl cavabınızı gözləyənlər, sonra oxunmamışlar, hər birinin layihəsi və son cavabı ilə. Oxunmuş saymaq və ya arxivləmək üçün üzərində sürüşdürün.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">İlk sessiyanız hazırdır</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">İlk kompüterinizi cütləşdirdikdə indi onun son layihəsində sınamaq üçün bir neçə sualla yeni sessiya açılır. Bir toxunuşla qoşulduğunuzu təsdiqləyə bilərsiniz. Yeni quraşdırmada Yeniliklər də artıq oxunmuş sayılır.</string>
@@ -868,10 +864,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Yeni seçim paneli köhnə Model panelini əvəz edir. Vahid seçim paneli keçidi Tənzimləmələr › Eksperimental bölməsindən çıxarılıb.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Mesaj xanasındakı modelə toxunun, sonra sevimlilərə əlavə etmək üçün sətri sürüşdürün</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Daha aydın “Qoşulur…” yazısı</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Zəng server vasitəsilə qoşularkən “Qoşulur…” sətri şüşə fon üzərində görünür və artıq arxadakı mesajlarla qarışmır.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Yeni sessiyalar standart modelinizdən istifadə edir</string>
     <string name="settings_whatsnew_entry_default_model_summary">Yeni sessiyalar əvvəlki sessiyanın modeli ilə deyil, OpenCode-da standart seçdiyiniz modellə və onun üçün son seçdiyiniz düşünmə səviyyəsində başlayır.</string>
@@ -909,6 +901,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Arxa plan işlərində skriptlər</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Agentin arxa plana keçirdiyi skriptlər alt-agentlər və shell-lərin yanında görünür. Alt-agentin şəkil, video və ya skript işləri davam etdikcə o da siyahıda qalır. Hər ikisini siyahıdan dayandıra bilərsiniz.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Daha sakit zəng başlanğıcı</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Zəng qoşularkən mesaj qutusunun üstündə artıq “… vasitəsilə qoşulur” nişanı göstərilmir; zəngin öz animasiyası bağlantının qurulduğunu göstərir.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Yeni cütləşdirmə ekranları</string>

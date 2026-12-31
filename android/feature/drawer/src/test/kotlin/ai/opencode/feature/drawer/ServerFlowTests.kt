@@ -124,7 +124,7 @@ class ServerFlowTests {
         val connecting = build()
         assertEquals("the drawer shows the server picked from the start", studio.persistenceID, connecting.serverID)
         assertEquals(
-            listOf(DrawerListItem.Header(DrawerSectionHeaderKind.Recents)) +
+            listOf(DrawerListItem.Header(DrawerSectionHeaderKind.Recent)) +
                 (0 until DrawerListModel.ghostCount).map { DrawerListItem.Ghost(it) },
             connecting.sections[DrawerListSection.recents],
         )

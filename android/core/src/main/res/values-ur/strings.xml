@@ -11,19 +11,18 @@
     <string name="core_text_field_invalid_input_description">غلط ان پٹ</string>
     <!-- Session list grouping -->
     <string name="core_session_list_grouping_none_title">کوئی نہیں</string>
-    <string name="core_session_list_grouping_date_title">تاریخ</string>
+    <string name="core_session_list_grouping_status_title">حالت</string>
     <string name="core_session_list_grouping_project_title">پروجیکٹ</string>
     <string name="core_new_session_start_default_directory_title">طے شدہ ڈائریکٹری</string>
     <string name="core_new_session_start_recent_project_title">حالیہ پروجیکٹ</string>
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">ایجنٹ کا انتخاب</string>
     <string name="core_experiment_hide_models_title">غیر استعمال شدہ ماڈلز چھپائیں</string>
+    <string name="core_experiment_share_sheet_dictation_title">شیئر شیٹ میں بول کر لکھنا</string>
     <string name="core_experiment_auto_accept_permissions_title">اجازتیں خودکار قبول کریں</string>
     <string name="core_experiment_background_call_intent_title">بیک گراؤنڈ کال شارٹ کٹ</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode سیشن ڈیلیگیٹر</string>
     <string name="core_experiment_share_screen_with_agents_title">ایجنٹس کے ساتھ اسکرین کا اشتراک کریں</string>
-    <string name="core_experiment_inbox_sidebar_title">ان باکس سائیڈ بار</string>
-    <string name="core_experiment_session_list_title">سیشن فہرست کے اختیارات</string>
     <string name="core_experiment_session_live_activity_title">سیشن کی لائیو اپ ڈیٹس</string>
     <string name="core_experiment_sound_effects_title">صوتی اثرات</string>
     <string name="core_experiment_server_address_links_title">سرور کے پتے سے لنکس کھولیں</string>

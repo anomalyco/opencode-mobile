@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">साइड प्यानलमा तान्दा औँलासँगै</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">साइड प्यानलमा तानेको सत्र अब औँलामुनि नै रहन्छ, शीर्ष भागमाथि देखिन्छ, सूचीको छेउमा पुग्दा सूची सार्छ र छोडेपछि आफ्नो ठाउँमा बस्छ।</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">इनबक्स साइड प्यानल</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">सत्रहरू इनबक्सझैँ हेर्न सेटिङहरू › प्रयोगात्मक › साइड प्यानलमा इनबक्स साइड प्यानल चालु गर्नुहोस्: पहिले तपाईंको जवाफ चाहिने, त्यसपछि नपढिएका सत्रहरू, हरेकको परियोजना र पछिल्लो जवाफसहित। पढिएको चिन्ह लगाउन वा अभिलेखमा राख्न स्वाइप गर्नुहोस्।</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">पहिलो सत्र तयार</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">पहिलो कम्प्युटर जोड्दा अब त्यसको पछिल्लो परियोजनामा नयाँ सत्र खुल्छ, सोधेर हेर्न केही प्रश्नहरूसहित। एक ट्यापले जडान भएको पुष्टि गर्छ। नयाँ स्थापना गर्दा ‘नयाँ के छ’ पनि पहिल्यै पढिएको हुन्छ।</string>
@@ -868,10 +864,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">नयाँ छनोट सुविधाले पुरानो मोडेल पानालाई विस्थापित गरेको छ। सेटिङहरू › प्रयोगात्मकबाट एकीकृत छनोटको स्विच पनि हटाइएको छ।</string>
     <string name="settings_whatsnew_entry_one_picker_example">सन्देश बाकसमा मोडेल ट्याप गर्नुहोस्, अनि मनपर्नेमा राख्न पङ्क्ति स्वाइप गर्नुहोस्</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">सजिलै पढिने “मार्फत जडान गर्दै…”</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">सर्भरमार्फत कल जडान हुँदा “मार्फत जडान गर्दै…” लेखिएको भाग अब काँचजस्तो पृष्ठभूमिमा देखिन्छ, त्यसैले पछाडिका सन्देशसँग मिसिँदैन।</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">नयाँ सत्रमा तपाईंको पूर्वनिर्धारित मोडेल</string>
     <string name="settings_whatsnew_entry_default_model_summary">नयाँ सत्रहरू अब अघिल्लो सत्रको मोडेलमा होइन, OpenCode मा पूर्वनिर्धारित राखिएको मोडेलमा सुरु हुन्छन्। सोचाइको स्तर पनि त्यस मोडेलका लागि तपाईंले पछिल्लो पटक छानेकै हुन्छ।</string>
@@ -909,6 +901,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">पृष्ठभूमिमा चल्ने स्क्रिप्टहरू</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">एजेन्टले पृष्ठभूमिमा सारेका स्क्रिप्टहरू उप-एजेन्टहरू र शेलहरूसँगै देखिन्छन्। उप-एजेन्टका छवि, भिडियो वा स्क्रिप्टहरूको काम चलिरहेसम्म त्यो सूचीमै रहन्छ। स्क्रिप्ट वा उप-एजेन्टलाई सूचीबाटै रोक्नुहोस्।</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">शान्त कल सुरुवात</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">कल जडान हुँदा अब सन्देश बक्समाथि “…मार्फत जडान गर्दै” सङ्केत देखिँदैन; कलकै एनिमेसनले जडान भइरहेको देखाउँछ।</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">जोड्ने नयाँ स्क्रिनहरू</string>

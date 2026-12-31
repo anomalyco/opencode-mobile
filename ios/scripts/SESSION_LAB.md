@@ -20,8 +20,7 @@ adds that many older read rows below them (1–80), for a list several screens l
 
 Archived sessions: `{"action":"archived","count":60}` adds that many archived roots
 (1–120, a day apart), which only `GET /api/session?archived=true` lists, searched
-and paged as V2 does, for the Inbox Sidebar's Archived page (launch with
-`OPENCODE_LAB_EXPERIMENTS=inbox-sidebar`). `PATCH /api/session/<id> {archived}`
+and paged as V2 does, for the drawer's Archived page. `PATCH /api/session/<id> {archived}`
 archives or restores any of these other sessions (the long-title and many rows
 too) with V2's events, and `DELETE` removes one.
 

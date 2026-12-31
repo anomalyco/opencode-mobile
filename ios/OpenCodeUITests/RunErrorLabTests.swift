@@ -30,7 +30,7 @@ final class RunErrorLabTests: SessionLabUITestCase {
 
   func testContentFilterLineEditRedoAndPromptAgain() async throws {
     try await open("run-error-content-filter")
-    let line = errorLine("Safety filter blocked the reply")
+    let line = errorLine("Provider blocked the response")
     if asserting {
       XCTAssertTrue(line.waitForExistence(timeout: 5), "The run's error reads in plain words")
       XCTAssertFalse(text(containing: "provider.content-filter").exists, "The raw type waits for Details")
@@ -127,11 +127,11 @@ final class RunErrorLabTests: SessionLabUITestCase {
   /// Every kind in light and dark, the retry countdown, and AX L, for review.
   func testRunErrorKindsRender() async throws {
     let kinds: [(checkpoint: String, line: String, action: String?)] = [
-      ("run-error-content-filter", "Safety filter blocked the reply", "Edit"),
-      ("run-error-rate-limit", "Rate limit reached", "Try Again"),
-      ("run-error-network", "Connection to the model dropped", "Try Again"),
-      ("run-error-context", "Session too long for this model", "Compact"),
-      ("run-error-no-route", "This model isn’t available", "Switch Model"),
+      ("run-error-content-filter", "Provider blocked the response", "Edit"),
+      ("run-error-rate-limit", "Rate limit reached for requests. Please try again in 20s", "Try Again"),
+      ("run-error-network", "fetch failed", "Try Again"),
+      ("run-error-context", "prompt is too long: 214733 tokens > 200000 maximum", "Compact"),
+      ("run-error-no-route", "Model unavailable: fixture/fixture-model", "Switch Model"),
       ("run-error-stopped", "Interrupted", nil),
     ]
     for appearance in ["light", "dark"] {
@@ -156,14 +156,14 @@ final class RunErrorLabTests: SessionLabUITestCase {
     let jump = app.buttons["Scroll to latest"]
     if jump.exists { tap(jump); try await Task.sleep(for: .seconds(1.5)) }
     shot("run-error-content-filter-axl")
-    XCTAssertTrue(errorLine("Safety filter blocked the reply").waitForExistence(timeout: 10), "AX L: \(app.debugDescription.prefix(4000))")
+    XCTAssertTrue(errorLine("Provider blocked the response").waitForExistence(timeout: 10), "AX L: \(app.debugDescription.prefix(4000))")
     XCTAssertTrue(app.buttons["run-error-action"].isHittable, "The action stays reachable at AX L")
   }
 
   /// Try Again sends “Continue”, and a failure before any reply shows up.
   func testTryAgainContinuesAndANoReplyFailureShows() async throws {
     try await open("run-error-no-route")
-    XCTAssertTrue(errorLine("This model isn’t available").waitForExistence(timeout: 5), "A run that failed before replying shows")
+    XCTAssertTrue(errorLine("Model unavailable: fixture/fixture-model").waitForExistence(timeout: 5), "A run that failed before replying shows")
 
     try await open("run-error-rate-limit")
     let action = app.buttons["run-error-action"]
@@ -175,7 +175,7 @@ final class RunErrorLabTests: SessionLabUITestCase {
     XCTAssertTrue(text(containing: "Final streamed message").waitForExistence(timeout: 30))
     try await Task.sleep(for: .seconds(1.5))
     XCTAssertFalse(app.buttons["run-error-action"].exists)
-    try await assertRecordStays(errorLine("Rate limit reached"))
+    try await assertRecordStays(errorLine("Rate limit reached for requests. Please try again in 20s"))
   }
 
   /// Sustains a sync-marker flash across ~300 ms so sparse VFR intervals in

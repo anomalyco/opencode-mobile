@@ -80,7 +80,25 @@
     <string name="composer_request_summary_show_command_action">სრული ბრძანების ჩვენება</string>
     <string name="composer_request_summary_show_details_action">სრული დეტალების ჩვენება</string>
     <string name="composer_request_allow_once">დაშვება ერთხელ</string>
+    <string name="composer_request_allow">დაშვება</string>
     <string name="composer_request_sending_description">იგზავნება</string>
+    <string name="composer_permission_command">გაეშვას ეს ბრძანება?</string>
+    <string name="composer_permission_commands">გაეშვას ეს ბრძანებები?</string>
+    <string name="composer_permission_read">წაიკითხოს ეს ფაილი?</string>
+    <string name="composer_permission_reads">წაიკითხოს ეს ფაილები?</string>
+    <string name="composer_permission_edit">დარედაქტირდეს ეს ფაილი?</string>
+    <string name="composer_permission_edits">დარედაქტირდეს ეს ფაილები?</string>
+    <string name="composer_permission_directory">დაიშვას წვდომა ამ გარე დირექტორიაზე?</string>
+    <string name="composer_permission_fetch">ჩამოიტვირთოს ეს URL?</string>
+    <string name="composer_permission_api">მიმართოს OpenCode API-ს?</string>
+    <string name="composer_permission_search">მოძებნოს ვებში?</string>
+    <string name="composer_permission_glob">მოიძებნოს შესაბამისი ფაილები?</string>
+    <string name="composer_permission_grep">მოძებნოს ფაილების შიგთავსში?</string>
+    <string name="composer_permission_skill">ჩაიტვირთოს ეს უნარი?</string>
+    <string name="composer_permission_question">დასვას კითხვა?</string>
+    <string name="composer_permission_todos">განახლდეს ამოცანების სია?</string>
+    <string name="composer_permission_task">გაეშვას ეს ქვეაგენტი?</string>
+    <string name="composer_permission_tool">დაიშვას %1$s?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">მომთხოვნი: %1$s</string>

@@ -5,13 +5,19 @@ import Foundation
 /// shares through `ShareCredentials`).
 nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
   /// The address currently in use; every request goes here.
-  var url: String
-  var username: String
+  var url: String {
+    didSet { refreshPersistenceID() }
+  }
+  var username: String {
+    didSet { refreshPersistenceID() }
+  }
   var password: String
   /// Other addresses the same server answers on — a pairing code reports its
   /// loopback, LAN and tailnet URLs at once, and which one works depends on
   /// where the phone is. Probed in parallel when connecting.
-  var alternateURLs: [String] = []
+  var alternateURLs: [String] = [] {
+    didSet { refreshPersistenceID() }
+  }
   /// The name the user gave this server on this iPhone; nil shows `defaultName`.
   var name: String?
   /// Cleaned display label reported by `GET /api/info`'s `hostname` during pairing.
@@ -56,6 +62,12 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
     self.name = name
     self.reportedHostname = reportedHostname
     self.headers = headers
+    persistenceID = Self.makePersistenceID(username: username, url: url, alternateURLs: alternateURLs)
+  }
+
+  /// `persistenceID` is derived, so it is never saved.
+  private enum CodingKeys: String, CodingKey {
+    case url, username, password, alternateURLs, name, reportedHostname, headers
   }
 
   /// `alternateURLs`, `name`, `reportedHostname` and `headers` post-date the
@@ -69,6 +81,7 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
     name = try container.decodeIfPresent(String.self, forKey: .name)
     reportedHostname = try container.decodeIfPresent(String.self, forKey: .reportedHostname)
     headers = try container.decodeIfPresent([Header].self, forKey: .headers) ?? []
+    persistenceID = Self.makePersistenceID(username: username, url: url, alternateURLs: alternateURLs)
   }
 
   /// The address currently in use. Saved entries are deduplicated by
@@ -76,7 +89,17 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
   var id: String { url }
 
   /// Stable across whichever LAN/tailnet address won the latest connection.
-  var persistenceID: String { ([username] + candidateURLs.sorted()).joined(separator: "|") }
+  /// Stored, and kept current whenever `username`, `url` or `alternateURLs` changes.
+  private(set) var persistenceID: String
+
+  private mutating func refreshPersistenceID() {
+    persistenceID = Self.makePersistenceID(username: username, url: url, alternateURLs: alternateURLs)
+  }
+
+  private static func makePersistenceID(username: String, url: String, alternateURLs: [String]) -> String {
+    guard !alternateURLs.isEmpty else { return username + "|" + url }
+    return ([username] + makeCandidateURLs(url: url, alternateURLs: alternateURLs).sorted()).joined(separator: "|")
+  }
 
   /// The same server under a changed address set or username still replaces
   /// its old entry rather than listing twice.
@@ -85,7 +108,10 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
   }
 
   /// Every address to try, primary first, deduplicated.
-  var candidateURLs: [String] {
+  var candidateURLs: [String] { Self.makeCandidateURLs(url: url, alternateURLs: alternateURLs) }
+
+  private static func makeCandidateURLs(url: String, alternateURLs: [String]) -> [String] {
+    guard !alternateURLs.isEmpty else { return [url] }
     var seen: Set<String> = []
     return ([url] + alternateURLs).filter { seen.insert($0).inserted }
   }
@@ -98,6 +124,34 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
           let host = components.host?.lowercased(), !host.isEmpty
     else { return nil }
     return "\(scheme)://\(host):\(components.port ?? (scheme == "https" ? 443 : 80))"
+  }
+
+  /// An HTTP(S) server address without trailing slashes on its path, so two
+  /// spellings of one address compare equal. Nil for anything else, and for an
+  /// address with a query or fragment, whose trailing slash isn't the path's.
+  struct Address: Equatable, Sendable {
+    let text: String
+
+    init?(_ raw: String) {
+      guard let components = URLComponents(string: raw),
+            ["http", "https"].contains(components.scheme?.lowercased() ?? ""),
+            components.host?.isEmpty == false,
+            components.query == nil, components.fragment == nil,
+            let path = components.rangeOfPath, path.upperBound == raw.endIndex
+      else { return nil }
+      var end = path.upperBound
+      while end > path.lowerBound, raw[raw.index(before: end)] == "/" { end = raw.index(before: end) }
+      text = String(raw[..<end])
+    }
+  }
+
+  /// `typed` as a server address is saved: without trailing slashes, unless a
+  /// `saved` address spells the same one. That spelling is kept, since it is
+  /// part of the `persistenceID` the server's state is stored under.
+  static func address(_ typed: String, keeping saved: [String]) -> String {
+    if saved.contains(typed) { return typed }
+    guard let address = Address(typed) else { return typed }
+    return saved.first { Address($0) == address } ?? address.text
   }
 
   /// This server with `preferred`'s address order, when both list the same

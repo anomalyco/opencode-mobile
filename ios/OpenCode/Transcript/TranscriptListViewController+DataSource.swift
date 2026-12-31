@@ -580,7 +580,7 @@ extension TranscriptListViewController {
       }
       var member = UserMessageRun.Member(pending: false, endsRun: failure != nil || note != nil || carriesCallLog(files))
       let text = items.lazy.compactMap { item -> String? in
-        if case let .userText(_, text, _) = item { return text }
+        if case let .userText(_, text, _, _) = item { return text }
         return nil
       }.first ?? ""
       let hasAttachments = items.contains { item in

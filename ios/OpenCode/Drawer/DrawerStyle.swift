@@ -135,7 +135,7 @@ nonisolated enum DrawerRowEmphasis: Equatable {
   init(selected: Bool, muted: Bool, indicator: HomeFeature.State.Indicator) {
     if selected { self = .selected }
     else if muted { self = .muted }
-    else if indicator == .none { self = .read }
+    else if indicator == .none || indicator == .running { self = .read }
     else { self = .active }
   }
 
@@ -378,7 +378,7 @@ struct DrawerShortcutLabel<Title: View, Accessory: View>: View {
     HStack(spacing: 8) {
       Image(systemName: systemImage)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .foregroundStyle(.tint)
+        .foregroundStyle(.secondary)
         .frame(width: min(symbolWidth, 30), alignment: .leading)
         .accessibilityHidden(true)
       title

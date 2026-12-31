@@ -107,6 +107,26 @@ struct BackgroundJobsTests {
     #expect(state.activeSubagents.map(\.id) == ["ses_grand"])
   }
 
+  @Test func ancestryWalksEndOnCyclesAndSharedParents() {
+    #expect(SessionActivity.ancestors(of: [], parents: ["b": "a"]).isEmpty)
+    #expect(SessionActivity.ancestors(of: ["b"], parents: [:]) == ["b"])
+
+    // An active parent met on a child's walk still leads to the root.
+    let tree = ["d": "b", "c": "b", "b": "a"]
+    #expect(SessionActivity.ancestors(of: ["b", "c", "d"], parents: tree) == ["a", "b", "c", "d"])
+    #expect(SessionActivity.hasAncestor("a", above: "d", parents: tree))
+    #expect(!SessionActivity.hasAncestor("c", above: "d", parents: tree))
+    #expect(!SessionActivity.hasAncestor("d", above: "a", parents: tree))
+
+    let cycle = ["x": "a", "a": "b", "b": "c", "c": "a", "s": "s"]
+    #expect(SessionActivity.ancestors(of: ["x"], parents: cycle) == ["x", "a", "b", "c"])
+    #expect(SessionActivity.ancestors(of: ["a", "b", "s"], parents: cycle) == ["a", "b", "c", "s"])
+    #expect(SessionActivity.hasAncestor("c", above: "x", parents: cycle))
+    #expect(!SessionActivity.hasAncestor("x", above: "a", parents: cycle))
+    #expect(!SessionActivity.hasAncestor("a", above: "a", parents: cycle))
+    #expect(!SessionActivity.hasAncestor("a", above: "s", parents: cycle))
+  }
+
   @Test func imageAndVideoJobsNeverShowOnTheirOwn() {
     var state = familyState()
     state.jobs = [

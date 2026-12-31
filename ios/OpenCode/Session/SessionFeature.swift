@@ -282,6 +282,8 @@ struct SessionFeature {
     /// Bumped when something asks for the keyboard in this composer (a
     /// share continued in the app); the view focuses the field on a change.
     var composerFocusRequest = 0
+    /// Set to a newly added quote's ID so the view opens its comment box.
+    var quoteCommentRequest: String?
     /// A Send Later share the composer took while empty: Home sends it
     /// (`sharedSendRequested`) once it lands here.
     var sharedSend: SharedComposerDraft.Send?
@@ -344,6 +346,7 @@ struct SessionFeature {
     @Shared(.xaiAPIKey) var xaiAPIKey: String?
     @Shared(.voiceEngine) var voiceEngine = .gptLive
     @Shared(.serverVoiceProvider) var serverVoiceProvider = .openAI
+    @Shared(.serverVoiceModelChoice) var serverVoiceModelChoice
     @Shared(.voiceServerChoice) var voiceServer
     @Shared(.serverVoiceSupportByServer) var serverVoiceSupportByServer: [String: ServerVoiceSupport]
     @Shared(.voiceModelsByServer) var voiceModelsByServer: [String: ServerVoiceModelsAnswer]
@@ -926,6 +929,10 @@ struct SessionFeature {
     static var locationRemoved: Self { .composerAttachments(.locationRemoved) }
     static var locationErrorDismissed: Self { .composerAttachments(.locationErrorDismissed) }
     static var locationSettingsTapped: Self { .composerAttachments(.locationSettingsTapped) }
+    static func quoteRemoved(_ id: String) -> Self { .composerAttachments(.quoteRemoved(id)) }
+    static func quoteCommented(id: String, comment: String) -> Self {
+      .composerAttachments(.quoteCommented(id: id, comment: comment))
+    }
     static var queuedUploadsStarted: Self { .composerAttachments(.queuedUploadsStarted) }
   }
 

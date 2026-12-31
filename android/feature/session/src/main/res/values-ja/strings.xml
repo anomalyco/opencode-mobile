@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">折りたたみ済み</string>
     <string name="session_background_work_expanded_description">展開済み</string>
     <string name="session_background_work_open_subagent_label">サブエージェントのセッションを開く</string>
+    <string name="session_background_work_subagent_of">%1$sのサブエージェント</string>
     <string name="session_background_work_show_shell_label">シェルの出力を表示</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">目標を表示</string>
@@ -238,6 +239,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">%1$sに再接続中…</string>
+    <string name="session_call_reconnecting">再接続中…</string>
     <string name="session_server_connect_failed">%1$sに接続できませんでした</string>
     <string name="session_server_sign_in_failed">%1$sにサインインできませんでした</string>
     <string name="session_server_pair_again">再ペアリング</string>
@@ -335,4 +337,10 @@
     <string name="session_media_loading_earlier">読み込み中…</string>
     <string name="session_media_earlier_failed">以前のメッセージを読み込めませんでした。接続を確認して、もう一度お試しください。</string>
     <string name="session_media_earlier_nothing_new">読み込んだメッセージに新しい内容はありません。さらに以前のメッセージに続きがあるかもしれません。</string>
+    <string name="session_permission_always_allowed">%1$sを常に許可しました</string>
+    <string name="session_permission_only_once">今回のみ</string>
+    <string name="session_permission_allowed_once_only">今回のみ許可しました</string>
+    <string name="session_permission_undo_failed">保存済みの権限を削除できませんでした</string>
+    <string name="session_permission_deny_placeholder">OpenCodeに別の方法を伝える…</string>
+    <string name="session_permission_deny_and_send">拒否して送信</string>
 </resources>

@@ -99,19 +99,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">新会话将在 %1$s 中打开，即服务器启动的位置。</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">新会话将在服务器启动时所在的文件夹中打开。</string>
     <string name="settings_sessions_start_in_recent_project_footer">新会话将在你最近使用的项目中打开。</string>
-    <string name="settings_sessions_list_header">会话列表</string>
-    <string name="settings_sessions_group_by">分组方式</string>
-    <string name="settings_sessions_open_sessions">已打开的会话</string>
     <string name="settings_sessions_open_at_launch">启动时打开</string>
     <string name="settings_sessions_open_at_launch_new_session">新建会话</string>
     <string name="settings_sessions_open_at_launch_last_session">上次会话</string>
     <string name="settings_sessions_open_at_launch_footer">打开应用或离开一段时间后返回时显示的内容。在会话菜单中选择“启动时打开”即可指定会话。</string>
-    <string name="settings_sessions_open_sessions_footer">“已打开的会话”会将你打开的会话保留在列表顶部，直到你关闭它们。</string>
-    <string name="settings_sessions_servers_header">显示以下服务器的会话</string>
-    <string name="settings_sessions_servers_footer">会话列表也会显示其他服务器上的会话。打开时会切换到对应的服务器。</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="other">显示全部 %1$d 台服务器</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">连接</string>
@@ -335,4 +326,15 @@
     <string name="settings_pairing_point_camera">将相机对准二维码</string>
     <string name="settings_pairing_paste_link">粘贴配对链接</string>
     <string name="settings_pairing_computer_hint">在电脑上打开 OpenCode 的设置 → 配对，或在终端中运行 %1$s。</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">连接诊断</string>
+    <string name="settings_diagnosis_footer">检查此%1$s的网络、DNS 和端口，找出无法连接的原因。</string>
+    <string name="settings_diagnosis_test_connection">测试连接</string>
+    <string name="settings_diagnosis_testing">正在测试连接…</string>
+    <string name="settings_diagnosis_test_again">重新测试</string>
+    <string name="settings_diagnosis_scan_new_code">扫描新的 QR 码</string>
+    <string name="settings_diagnosis_retry">重试连接</string>
+    <string name="settings_diagnosis_check_passed">通过</string>
+    <string name="settings_diagnosis_check_warning">警告</string>
+    <string name="settings_diagnosis_check_failed">失败</string>
 </resources>

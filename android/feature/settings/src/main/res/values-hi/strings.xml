@@ -100,20 +100,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">नए सेशन %1$s में शुरू होते हैं, जहाँ सर्वर शुरू किया गया था।</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">नए सेशन उस फ़ोल्डर में शुरू होते हैं जहाँ सर्वर शुरू किया गया था।</string>
     <string name="settings_sessions_start_in_recent_project_footer">नए सेशन उस प्रोजेक्ट में शुरू होते हैं जिसका आपने सबसे हाल में इस्तेमाल किया था।</string>
-    <string name="settings_sessions_list_header">सेशन सूची</string>
-    <string name="settings_sessions_group_by">समूहित करें</string>
-    <string name="settings_sessions_open_sessions">खुले सेशन</string>
     <string name="settings_sessions_open_at_launch">शुरुआत में खोलें</string>
     <string name="settings_sessions_open_at_launch_new_session">नया सेशन</string>
     <string name="settings_sessions_open_at_launch_last_session">पिछला सेशन</string>
     <string name="settings_sessions_open_at_launch_footer">ऐप खोलने या कुछ समय बाद वापस आने पर क्या दिखाई दे। किसी सेशन के मेन्यू से “शुरुआत में खोलें” चुनकर उसे सेट करें।</string>
-    <string name="settings_sessions_open_sessions_footer">खुले सेशन से आपके खोले हुए सेशन तब तक सूची में सबसे ऊपर रहते हैं, जब तक आप उन्हें बंद न करें।</string>
-    <string name="settings_sessions_servers_header">इन सर्वर के सेशन दिखाएँ</string>
-    <string name="settings_sessions_servers_footer">सेशन सूची में आपके अन्य सर्वर के सेशन भी दिखते हैं। कोई सेशन खोलने पर आप उसके सर्वर पर स्विच हो जाते हैं।</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">सभी %1$d सर्वर दिखाएँ</item>
-        <item quantity="other">सभी %1$d सर्वर दिखाएँ</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">कनेक्शन</string>
@@ -340,4 +330,15 @@
     <string name="settings_pairing_point_camera">कैमरा QR कोड की ओर करें</string>
     <string name="settings_pairing_paste_link">पेयरिंग लिंक पेस्ट करें</string>
     <string name="settings_pairing_computer_hint">कंप्यूटर पर OpenCode की सेटिंग्स → पेयरिंग खोलें, या टर्मिनल में %1$s चलाएँ।</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">कनेक्शन डायग्नोस्टिक्स</string>
+    <string name="settings_diagnosis_footer">इस %1$s के नेटवर्क, DNS और पोर्ट की जाँच करके पता लगाता है कि कनेक्शन में क्या रुकावट है।</string>
+    <string name="settings_diagnosis_test_connection">कनेक्शन जाँचें</string>
+    <string name="settings_diagnosis_testing">कनेक्शन जाँचा जा रहा है…</string>
+    <string name="settings_diagnosis_test_again">फिर से जाँचें</string>
+    <string name="settings_diagnosis_scan_new_code">नया QR कोड स्कैन करें</string>
+    <string name="settings_diagnosis_retry">फिर से कनेक्ट करें</string>
+    <string name="settings_diagnosis_check_passed">सफल</string>
+    <string name="settings_diagnosis_check_warning">चेतावनी</string>
+    <string name="settings_diagnosis_check_failed">असफल</string>
 </resources>

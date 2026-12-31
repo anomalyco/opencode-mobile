@@ -102,22 +102,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Нові сесії починаються в %1$s, де було запущено сервер.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Нові сесії починаються в папці, де було запущено сервер.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Нові сесії починаються в проєкті, який ви використовували останнім.</string>
-    <string name="settings_sessions_list_header">Список сесій</string>
-    <string name="settings_sessions_group_by">Групувати за</string>
-    <string name="settings_sessions_open_sessions">Відкриті сесії</string>
     <string name="settings_sessions_open_at_launch">Відкривати під час запуску</string>
     <string name="settings_sessions_open_at_launch_new_session">Нова сесія</string>
     <string name="settings_sessions_open_at_launch_last_session">Остання сесія</string>
     <string name="settings_sessions_open_at_launch_footer">Що показує застосунок, коли ви його відкриваєте або повертаєтеся після перерви. Виберіть сесію через «Відкривати під час запуску» в її меню.</string>
-    <string name="settings_sessions_open_sessions_footer">Параметр «Відкриті сесії» залишає сесії, які ви відкриваєте, вгорі списку, доки ви їх не закриєте.</string>
-    <string name="settings_sessions_servers_header">Показувати сесії із серверів</string>
-    <string name="settings_sessions_servers_footer">Список сесій також показує сесії з інших ваших серверів. Якщо відкрити одну з них, ви перемкнетеся на її сервер.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Показувати всі %1$d сервер</item>
-        <item quantity="few">Показувати всі %1$d сервери</item>
-        <item quantity="many">Показувати всі %1$d серверів</item>
-        <item quantity="other">Показувати всі %1$d серверів</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Підключення</string>
@@ -350,4 +338,15 @@
     <string name="settings_pairing_point_camera">Наведіть камеру на QR-код</string>
     <string name="settings_pairing_paste_link">Вставити посилання для сполучення</string>
     <string name="settings_pairing_computer_hint">На комп’ютері відкрийте в OpenCode Налаштування → Сполучення або виконайте %1$s у терміналі.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Діагностика підключення</string>
+    <string name="settings_diagnosis_footer">Перевіряє цей %1$s (мережу, DNS і порт), щоб з’ясувати, що заважає підключенню.</string>
+    <string name="settings_diagnosis_test_connection">Перевірити підключення</string>
+    <string name="settings_diagnosis_testing">Перевірка підключення…</string>
+    <string name="settings_diagnosis_test_again">Перевірити ще раз</string>
+    <string name="settings_diagnosis_scan_new_code">Сканувати новий QR-код</string>
+    <string name="settings_diagnosis_retry">Повторити підключення</string>
+    <string name="settings_diagnosis_check_passed">Пройдено</string>
+    <string name="settings_diagnosis_check_warning">Попередження</string>
+    <string name="settings_diagnosis_check_failed">Помилка</string>
 </resources>

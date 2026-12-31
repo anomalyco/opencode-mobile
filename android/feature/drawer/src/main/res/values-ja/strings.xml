@@ -27,11 +27,8 @@
     <string name="drawer_shortcut_previous">前のセッション</string>
     <string name="drawer_shortcut_next">次のセッション</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">アーカイブ済み</string>
-    <string name="drawer_archived_search_placeholder">アーカイブを検索</string>
-    <string name="drawer_archived_empty">アーカイブ済みのセッションはありません</string>
-    <string name="drawer_no_results">結果なし</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">選択済み</string>
@@ -49,13 +46,23 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">ピン留め済み</string>
-    <string name="drawer_section_recents">最近使用</string>
-    <string name="drawer_section_open">開いているセッション</string>
-    <string name="drawer_section_today">今日</string>
-    <string name="drawer_section_older">それ以前</string>
-    <string name="drawer_show_all">すべて表示</string>
-    <string name="drawer_all_projects">すべてのプロジェクト</string>
+    <string name="drawer_section_recent">最近</string>
+    <string name="drawer_section_unread">未読</string>
+    <string name="drawer_section_running">実行中</string>
+    <string name="drawer_section_projects">プロジェクト</string>
+    <string name="drawer_section_collapsed_state">折りたたみ済み</string>
+    <string name="drawer_section_expanded_state">展開済み</string>
+    <plurals name="drawer_show_more">
+        <item quantity="other">さらに%1$d件を表示</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$sで新しいセッション</string>
+    <string name="drawer_list_options">リストのオプション</string>
+    <string name="drawer_list_options_group_by">グループ化</string>
+    <string name="drawer_list_options_show">表示</string>
+    <string name="drawer_list_options_time">日時</string>
+    <string name="drawer_list_options_project_subtitle">プロジェクトでグループ化すると非表示</string>
+    <string name="drawer_list_options_count">セッション数</string>
+    <string name="drawer_list_options_count_subtitle">折りたたんだセクションに表示</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="other">%1$d件のセッション</item>
     </plurals>
@@ -80,11 +87,6 @@
         <item quantity="other">%1$d件のセッションを削除しますか？</item>
     </plurals>
     <string name="drawer_delete_sessions_message">サーバーからこれらのセッションが削除され、すべてのクライアントで利用できなくなります。</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">入力が必要です</string>
-    <string name="drawer_inbox_working">作業中</string>
-    <string name="drawer_inbox_unread">未読</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">セッション一覧を開く</string>
@@ -134,6 +136,7 @@
     <string name="drawer_row_needs_input_state">入力が必要です</string>
     <string name="drawer_row_working_state">作業中</string>
     <string name="drawer_row_unread_state">未読</string>
+    <string name="drawer_row_failed_state">失敗</string>
     <string name="drawer_row_unsent_failed_state">送信できませんでした</string>
     <string name="drawer_row_unsent_sending_state">送信中</string>
 
@@ -176,4 +179,31 @@
     <string name="drawer_appearance_preview_change_scroll">テキストが届いてもスクロール位置を維持する。</string>
     <string name="drawer_appearance_preview_change_tools">**ツールの進行状況**を見やすくする。</string>
     <string name="drawer_notifications_change_error">通知設定を変更できませんでした。もう一度試してください。</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">更新順</string>
+    <string name="drawer_sidebar_sort_manual">手動</string>
+    <string name="drawer_sidebar_hidden_until_reply">返信があるまで非表示</string>
+    <string name="drawer_sidebar_sort">並べ替え</string>
+    <string name="drawer_sidebar_sections">セクション</string>
+    <string name="drawer_sidebar_new_section">新しいセクション</string>
+    <string name="drawer_sidebar_new_section_ellipsis">新しいセクション…</string>
+    <string name="drawer_sidebar_rename_section">セクション名を変更</string>
+    <string name="drawer_sidebar_remove_section">セクションを削除</string>
+    <string name="drawer_sidebar_remove_from_section">セクションから外す</string>
+    <string name="drawer_sidebar_move_to_section">セクションに移動</string>
+    <string name="drawer_sidebar_section_name_placeholder">セクション名</string>
+    <string name="drawer_sidebar_create">作成</string>
+    <string name="drawer_sidebar_rename_named">%1$sの名前を変更</string>
+    <string name="drawer_sidebar_remove_named">%1$sを削除</string>
+    <string name="drawer_sidebar_hide_all">すべて非表示</string>
+    <string name="drawer_sidebar_hide_session">セッションを非表示</string>
+    <string name="drawer_sidebar_hide_1h">1時間</string>
+    <string name="drawer_sidebar_hide_4h">4時間</string>
+    <string name="drawer_sidebar_hide_1d">1日間</string>
+    <string name="drawer_sidebar_hide_1w">1週間</string>
+    <string name="drawer_sidebar_hide_until_reply">返信があるまで</string>
+    <string name="drawer_sidebar_hide_forever">無期限</string>
+    <string name="drawer_sidebar_move_up">上に移動</string>
+    <string name="drawer_sidebar_move_down">下に移動</string>
 </resources>

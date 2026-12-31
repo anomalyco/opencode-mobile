@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Перетягування в бічній панелі рухається за пальцем</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Сесія, яку ви перетягуєте в бічній панелі, тепер залишається під пальцем, рухається поверх заголовка, прокручує список біля країв і пружно стає на місце, коли ви її відпускаєте.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Бічна панель вхідних</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Увімкніть «Бічна панель вхідних» у Налаштування › Експериментальні › Бічна панель: спершу будуть сесії, що чекають на вас, далі — непрочитані, кожна зі своїм проєктом і останньою відповіддю. Проведіть по сесії, щоб позначити її прочитаною чи архівувати.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Перша сесія вже готова</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Після сполучення з першим комп’ютером тепер відкривається нова сесія в його останньому проєкті з кількома прикладами запитань. Один дотик підтверджує підключення. Після нового встановлення розділ «Що нового» вже позначено прочитаним.</string>
@@ -868,10 +864,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Новий список вибору замінює стару панель «Модель», а перемикача «Єдиний список вибору» більше немає в розділі «Налаштування › Експериментальний».</string>
     <string name="settings_whatsnew_entry_one_picker_example">Торкніться моделі в полі повідомлення, а потім проведіть по рядку, щоб додати її до обраного</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Чіткий напис «Підключення через…»</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Під час підключення дзвінка через сервер рядок «Підключення через…» має напівпрозоре тло й більше не зливається з повідомленнями позаду.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Нові сесії — з моделлю за замовчуванням</string>
     <string name="settings_whatsnew_entry_default_model_summary">Нові сесії починаються з моделі, заданої в OpenCode за замовчуванням, з останнім вибраним для неї рівнем міркування, а не з моделі попередньої сесії.</string>
@@ -909,6 +901,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Скрипти у фоновій роботі</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Скрипти, які агент переводить у фоновий режим, показуються поруч із субагентами й командами. Субагент залишається у списку, поки триває робота з його зображеннями, відео чи скриптами. І скрипт, і субагента можна зупинити зі списку.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Непомітніший початок дзвінка</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Під час підключення дзвінка над полем повідомлення більше не показується плашка «Підключення через…»; власна анімація дзвінка показує, що з’єднання встановлюється.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Нові екрани сполучення</string>

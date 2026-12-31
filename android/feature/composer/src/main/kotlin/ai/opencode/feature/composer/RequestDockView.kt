@@ -11,11 +11,17 @@ import ai.opencode.core.motion.rememberReduceMotion
 import ai.opencode.core.motion.transitionBlurEffect
 import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeShape
+import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.core.ui.RollingNumber
 import ai.opencode.core.ui.RollingNumberAlignment
 import ai.opencode.core.ui.SFSymbol
+import ai.opencode.core.ui.openCodeHairline
+import ai.opencode.core.strings.localized
+import androidx.compose.foundation.background
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.text.style.TextDirection
 import ai.opencode.server.model.OpenCodeFormField
 import ai.opencode.server.model.OpenCodeFormFieldType
 import ai.opencode.server.model.OpenCodeFormOption
@@ -238,24 +244,18 @@ fun RequestDockView(
         arrivedID = null
     }
     val latestLive by rememberUpdatedState(live)
-    // Each request starts folded, with nothing sent.
+    // Each request starts folded.
     val focus = remember { FocusRequester() }
     val androidContext = LocalContext.current
     val accessibility = remember(androidContext) { androidContext.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager }
     val screenReaderOn = { accessibility?.isTouchExplorationEnabled == true }
     LaunchedEffect(dock.dockRequestID) {
-        state.sentAction = null
         state.expandedPermissionID = null
         if (dock.dockRequestID == null || !context.isVisible || !screenReaderOn()) return@LaunchedEffect
         delay(400)
         runCatching { focus.requestFocus() }
     }
-    val idle = dock.respondingRequestIDs.isEmpty()
     val dismissText = stringResource(CoreR.string.common_dismiss)
-    LaunchedEffect(idle) {
-        val id = dock.dockRequestID
-        if (idle && id != null && dock.requestFailures[id] == RequestDockFeature.State.RequestFailure.Reply) state.sentAction = null
-    }
 
     val shown = live ?: lastShown ?: return
     key(shown.id) {
@@ -426,8 +426,6 @@ private fun liveShown(dock: RequestDockFeature.State<*>, context: RequestDockCon
     return null
 }
 
-private enum class DockAction { Once, Always }
-
 /** A question page as it was drawn: what [DockScope.LeavingPage] keeps on screen as it leaves. */
 private data class PageSnapshot(
     val key: String,
@@ -444,8 +442,6 @@ private fun Modifier.overlayWithoutHeight(): Modifier = layout { measurable, con
 
 /** The view's own per-request state. */
 private class DockViewState {
-    /** The action last sent, so only its button shows progress. */
-    var sentAction by mutableStateOf<DockAction?>(null)
     /** The permission whose full command or diff is shown (folded by default). */
     var expandedPermissionID by mutableStateOf<String?>(null)
 }
@@ -585,10 +581,13 @@ private class DockScope(
         RequestDockAnswer.caption(caption, sessionID, mcpServer, context.currentSessionID, context.familySessions)
 
     @Composable
-    fun QueueMenu() {
+    fun QueueMenu(showPosition: Boolean = false) {
         val colors = OpenCodeTheme.colors
         var open by remember { mutableStateOf(false) }
-        val count = dock.reviewRequestIDs.size
+        val ids = dock.reviewRequestIDs
+        val count = ids.size
+        val index = ids.indexOf(dock.dockRequestID).coerceAtLeast(0)
+        val positionText = stringResource(R.string.composer_request_page_progress, index + 1, count)
         val pendingText = stringResource(R.string.composer_request_pending_description)
         val questionText = stringResource(R.string.composer_request_question)
         Box {
@@ -599,14 +598,35 @@ private class DockScope(
                     .clickable(enabled = enabled && dock.respondingRequestIDs.isEmpty(), role = Role.Button) { open = true }
                     .semantics {
                         contentDescription = pendingText
-                        stateDescription = "$count"
+                        stateDescription = if (showPosition) positionText else "$count"
                     }
                     .testTag("request-queue"),
                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                OpenCodeIcon(SFSymbol.TrayFull, contentDescription = null, size = 18.dp, tint = colors.secondaryText)
-                Text("$count", style = OpenCodeTextStyles.footnote.copy(fontFeatureSettings = "tnum"), color = colors.secondaryText)
+                if (showPosition) {
+                    val chipShape = OpenCodeShape.control
+                    Row(
+                        Modifier
+                            .clip(chipShape)
+                            .background(OpenCodeSurfaces.neutralFill)
+                            .openCodeHairline(chipShape)
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            positionText,
+                            style = OpenCodeTextStyles.caption1.copy(fontFeatureSettings = "tnum"),
+                            color = colors.secondaryText,
+                            maxLines = 1,
+                        )
+                        OpenCodeIcon(SFSymbol.ChevronDown, contentDescription = null, size = 12.dp, tint = colors.secondaryText)
+                    }
+                } else {
+                    OpenCodeIcon(SFSymbol.TrayFull, contentDescription = null, size = 18.dp, tint = colors.secondaryText)
+                    Text("$count", style = OpenCodeTextStyles.footnote.copy(fontFeatureSettings = "tnum"), color = colors.secondaryText)
+                }
             }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 for (form in dock.formRequests) {
@@ -958,51 +978,162 @@ private class DockScope(
     @Composable
     fun PermissionPanel(permission: OpenCodePermissionRequest, call: OpenCodeToolCall?) {
         val colors = OpenCodeTheme.colors
-        val name = OpenCodeToolCall.displayName(permission.action)
-        // What it does, in the tool call's own words; an edit names its file.
+        val isShell = isShellPermission(permission.action)
+        val command = if (isShell) call?.input?.obj?.get("command")?.string?.ifEmpty { null } else null
         val description = call?.input?.obj?.get("description")?.string?.trim()?.ifEmpty { null }
-            ?: permission.filePreview?.let { lastPathComponent(it.first) }?.ifEmpty { null }
-        val owner = captionText(name, permission.sessionID)
-        val caption = buildAnnotatedString {
-            append(owner)
-            if (description != null) {
-                append(" · ")
-                withStyle(SpanStyle(color = colors.text)) { append(description) }
-            }
+        val origin = captionText("", permission.sessionID).ifEmpty { null }
+        val title = remember(permission.action, permission.resources.size, command) {
+            permissionQuestionTitle(permission.action, if (command != null) 1 else permission.resources.size)
         }
-        val spoken = description?.let { "$owner, $it" } ?: owner
-        val command = call?.input?.obj?.get("command")?.string?.ifEmpty { null }
+        val message = permission.message?.trim()?.ifEmpty { null }
+        val settled = dock.requestFailures[permission.id]?.isSettled == true
         val expanded = state.expandedPermissionID == permission.id
         val fontScale = LocalDensity.current.fontScale
+        val scrollScale = min(fontScale, 1f) * (if (isKeyboardUp) 0.6f else 1f)
         RequestPanelFallback(
-            // Opens on `layout`, closes on `collapse`. Animate the column, not the footer: the
-            // caption rides its top and Allow stays on the bar.
             columnModifier = Modifier.animateContentSize(
                 Motion.layout.animation(if (expanded) MotionPhase.Enter else MotionPhase.Exit, reducedMotion),
             ),
             footer = {
-                // Allow stays in reach: past the floors the rest scrolls above it. The actions stop growing at the first accessibility size.
                 val density = LocalDensity.current
                 CompositionLocalProvider(LocalDensity provides Density(density.density, min(density.fontScale, RequestDockMetrics.actionsMaxFontScale))) {
-                    Box(Modifier.padding(vertical = 10.dp)) { PermissionButtons(permission) }
+                    Box(Modifier.padding(top = 12.dp, bottom = 14.dp)) { PermissionButtons(permission) }
                 }
             },
         ) {
-            Header(caption, spoken, closes = dock.requestFailures[permission.id]?.isSettled == true)
-            SummaryRow(permission, command, expanded)
-            if (expanded) {
-                val entrance = rememberEntrance(animate = true, slide = false)
+            PermissionHeader(
+                title = title,
+                description = description,
+                origin = origin,
+                closes = settled,
+                busy = responding(permission.id),
+            )
+            if (message != null) {
                 FadingScroll(
-                    cap = RequestDockMetrics.commandCap * min(fontScale, 1f) * (if (isKeyboardUp) 0.6f else 1f),
-                    floor = RequestDockMetrics.scrollFloor,
-                    priority = RequestPanelFit.Priority.command,
-                    identifier = "request-command",
-                    modifier = entrance,
+                    cap = RequestDockMetrics.questionCap * min(fontScale, 1f) * (if (isKeyboardUp) 0.5f else 1f),
+                    floor = RequestDockMetrics.questionFloor,
+                    priority = RequestPanelFit.Priority.question,
+                    identifier = "request-permission-message",
                 ) {
-                    PermissionPreview(permission, command)
+                    Text(
+                        text = message,
+                        style = OpenCodeTextStyles.subheadline,
+                        color = colors.secondaryText,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = RequestDockMetrics.edge).padding(bottom = 8.dp),
+                    )
+                }
+            }
+            when {
+                permission.filePreview != null -> {
+                    SummaryRow(permission, command = null, expanded = expanded)
+                    if (expanded) {
+                        val entrance = rememberEntrance(animate = true, slide = false)
+                        FadingScroll(
+                            cap = RequestDockMetrics.commandCap * scrollScale,
+                            floor = RequestDockMetrics.scrollFloor,
+                            priority = RequestPanelFit.Priority.command,
+                            identifier = "request-command",
+                            modifier = entrance,
+                        ) {
+                            PermissionPreview(permission, command = null)
+                        }
+                    }
+                }
+                isShell -> {
+                    val code = command ?: permission.resources.joinToString("\n")
+                    if (code.isNotBlank()) {
+                        FadingScroll(
+                            cap = 160.dp * scrollScale,
+                            floor = RequestDockMetrics.scrollFloor,
+                            priority = RequestPanelFit.Priority.command,
+                            identifier = "request-command",
+                        ) {
+                            PermissionCodeBox(code)
+                        }
+                    }
+                }
+                else -> {
+                    val visible = remember(permission.action, permission.resources) {
+                        permissionVisibleResources(permission.action, permission.resources)
+                    }
+                    if (visible.isNotEmpty()) {
+                        FadingScroll(
+                            cap = 160.dp * scrollScale,
+                            floor = RequestDockMetrics.scrollFloor,
+                            priority = RequestPanelFit.Priority.command,
+                            identifier = "request-resources",
+                        ) {
+                            PermissionResourceRows(permission.action, visible)
+                        }
+                    }
                 }
             }
             ErrorLines(permission.id, isForm = false)
+        }
+    }
+
+    @Composable
+    private fun PermissionHeader(
+        title: String,
+        description: String?,
+        origin: String?,
+        closes: Boolean,
+        busy: Boolean,
+    ) {
+        val colors = OpenCodeTheme.colors
+        val hasTrailing = dock.reviewRequestIDs.size > 1 || closes
+        val spoken = listOfNotNull(origin, title, description).joinToString(", ")
+        val needsInputText = stringResource(R.string.composer_request_needs_input_description, spoken)
+        val heading = buildAnnotatedString {
+            withStyle(SpanStyle(color = colors.text, fontWeight = FontWeight.SemiBold)) { append(title) }
+            if (description != null) {
+                withStyle(SpanStyle(color = colors.tertiaryText, fontWeight = FontWeight.Normal)) { append(" · ") }
+                withStyle(SpanStyle(color = colors.secondaryText, fontWeight = FontWeight.Normal)) { append(description) }
+            }
+        }
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(top = if (hasTrailing) 4.dp else 14.dp, bottom = if (hasTrailing) 2.dp else 10.dp),
+        ) {
+            if (origin != null) {
+                Text(
+                    origin,
+                    style = OpenCodeTextStyles.footnote,
+                    color = colors.secondaryText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = if (hasTrailing) 6.dp else 0.dp, bottom = 2.dp),
+                )
+            }
+            Row(
+                Modifier.fillMaxWidth().then(if (hasTrailing) Modifier.heightIn(min = 44.dp) else Modifier),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OpenCodeIcon(
+                    SFSymbol.ExclamationmarkTriangle,
+                    contentDescription = null,
+                    size = 16.dp,
+                    tint = colors.warning,
+                )
+                Text(
+                    heading,
+                    style = OpenCodeTextStyles.subheadline,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(focus)
+                        .focusable()
+                        .semantics {
+                            contentDescription = needsInputText
+                            heading()
+                        },
+                )
+                if (dock.reviewRequestIDs.size > 1) QueueMenu(showPosition = true)
+                if (closes) CloseButton(busy)
+            }
         }
     }
 
@@ -1046,6 +1177,11 @@ private class DockScope(
             contentAlignment = Alignment.CenterStart,
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                if (permission.filePreview != null) {
+                    Box(Modifier.heightIn(min = firstLine), contentAlignment = Alignment.Center) {
+                        OpenCodeIcon(SFSymbol.DocText, contentDescription = null, size = 16.dp, tint = colors.secondaryText)
+                    }
+                }
                 Text(
                     summary.text,
                     style = textStyle,
@@ -1065,34 +1201,35 @@ private class DockScope(
     @Composable
     fun PermissionButtons(permission: OpenCodePermissionRequest) {
         val busy = responding(permission.id)
+        val sending = dock.sendingApprovals[permission.id]?.takeIf { busy }
         val settled = dock.requestFailures[permission.id]?.isSettled == true
-        val actionsEnabled = enabled && !busy && !settled
+        if (settled) {
+            RequestPermissionButton(
+                primary = false,
+                enabled = enabled && !busy,
+                onClick = { send(RequestDockFeature.Action.PermissionReplyTapped(permission.id, OpenCodePermissionReply.Reject)) },
+                modifier = Modifier.fillMaxWidth().testTag("request-dismiss-settled"),
+            ) { ButtonLabel(stringResource(CoreR.string.common_dismiss), sending = false) }
+            return
+        }
+        val actionsEnabled = enabled && !busy
         val save = permission.save?.takeIf { it.isNotEmpty() }
-        // Side by side, one size, while the titles fit; stacked at larger sizes.
+        val allowReply = if (save != null) OpenCodePermissionReply.Always else OpenCodePermissionReply.Once
         SideBySideOrStacked(spacing = 8.dp) {
             RequestPermissionButton(
                 primary = false,
                 enabled = actionsEnabled,
-                onClick = {
-                    state.sentAction = DockAction.Once
-                    send(RequestDockFeature.Action.PermissionReplyTapped(permission.id, OpenCodePermissionReply.Once))
-                },
-                modifier = Modifier.testTag("request-allow-once"),
-            ) { ButtonLabel(stringResource(R.string.composer_request_allow_once), sending = busy && state.sentAction == DockAction.Once) }
-            if (save != null) {
-                val scope = save.joinToString(", ")
-                RequestPermissionButton(
-                    primary = true,
-                    enabled = actionsEnabled,
-                    onClick = {
-                        state.sentAction = DockAction.Always
-                        send(RequestDockFeature.Action.PermissionReplyTapped(permission.id, OpenCodePermissionReply.Always))
-                    },
-                    modifier = Modifier
-                        .semantics { stateDescription = scope }
-                        .testTag("request-always"),
-                ) { ButtonLabel(stringResource(R.string.composer_request_always_allow), sending = busy && state.sentAction == DockAction.Always) }
-            }
+                onClick = { send(RequestDockFeature.Action.PermissionDenyTapped(permission.id)) },
+                modifier = Modifier.testTag("request-deny"),
+            ) { ButtonLabel(stringResource(R.string.composer_request_deny), sending = busy && sending == null) }
+            RequestPermissionButton(
+                primary = true,
+                enabled = actionsEnabled,
+                onClick = { send(RequestDockFeature.Action.PermissionReplyTapped(permission.id, allowReply)) },
+                modifier = Modifier
+                    .then(if (save != null) Modifier.semantics { stateDescription = save.joinToString(", ") } else Modifier)
+                    .testTag("request-allow"),
+            ) { ButtonLabel(stringResource(R.string.composer_request_allow), sending = sending != null) }
         }
     }
 
@@ -1251,6 +1388,105 @@ private fun SideBySideOrStacked(spacing: Dp, content: @Composable () -> Unit) {
             layout(width, height) {
                 var y = 0
                 placeables.forEach { it.place(0, y); y += it.height + gap }
+            }
+        }
+    }
+}
+
+fun isShellPermission(action: String): Boolean {
+    val trimmed = action.trim()
+    return trimmed == "shell" || trimmed == "bash"
+}
+
+internal fun permissionQuestionTitle(action: String, count: Int): String {
+    val trimmed = action.trim()
+    return when (trimmed) {
+        "shell", "bash" -> localized(if (count > 1) R.string.composer_permission_commands else R.string.composer_permission_command)
+        "read" -> localized(if (count > 1) R.string.composer_permission_reads else R.string.composer_permission_read)
+        "edit" -> localized(if (count > 1) R.string.composer_permission_edits else R.string.composer_permission_edit)
+        "external_directory" -> localized(R.string.composer_permission_directory)
+        "webfetch" -> localized(R.string.composer_permission_fetch)
+        "opencode_api" -> localized(R.string.composer_permission_api)
+        "websearch" -> localized(R.string.composer_permission_search)
+        "glob" -> localized(R.string.composer_permission_glob)
+        "grep" -> localized(R.string.composer_permission_grep)
+        "skill" -> localized(R.string.composer_permission_skill)
+        "question" -> localized(R.string.composer_permission_question)
+        "todowrite" -> localized(R.string.composer_permission_todos)
+        "task", "subagent" -> localized(R.string.composer_permission_task)
+        else -> localized(R.string.composer_permission_tool, trimmed.ifEmpty { OpenCodeToolCall.displayName(action) })
+    }
+}
+
+internal fun permissionVisibleResources(action: String, resources: List<String>): List<String> {
+    val trimmed = action.trim()
+    val wildcardIsScope = trimmed == "external_directory" || trimmed == "glob"
+    if (!wildcardIsScope && resources.size == 1 && resources[0].trim() == "*") return emptyList()
+    val result = ArrayList<String>(resources.size)
+    for (resource in resources) {
+        if (resource.isNotBlank()) result.add(resource)
+    }
+    return result
+}
+
+internal fun permissionResourceIcon(action: String): SFSymbol? = when (action.trim()) {
+    "read", "edit" -> SFSymbol.DocText
+    "external_directory", "list" -> SFSymbol.Folder
+    "webfetch", "opencode_api" -> SFSymbol.Globe
+    "websearch", "glob", "grep" -> SFSymbol.Magnifyingglass
+    else -> null
+}
+
+@Composable
+private fun PermissionCodeBox(code: String) {
+    val colors = OpenCodeTheme.colors
+    val shape = RoundedCornerShape(RequestTranscriptMetrics.controlCornerRadius)
+    SelectionContainer {
+        Text(
+            text = code,
+            style = RequestTranscriptMetrics.codeFont,
+            color = colors.text,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = RequestDockMetrics.edge)
+                .clip(shape)
+                .background(colors.canvas)
+                .openCodeHairline(shape)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+        )
+    }
+}
+
+@Composable
+private fun PermissionResourceRows(action: String, resources: List<String>) {
+    val colors = OpenCodeTheme.colors
+    val icon = permissionResourceIcon(action)
+    val direction = if (action.trim() == "websearch" || icon == null) TextDirection.Content else TextDirection.Ltr
+    val textStyle = OpenCodeTextStyles.subheadline.copy(textDirection = direction)
+    val firstLine = with(LocalDensity.current) { if (textStyle.lineHeight.isSp) textStyle.lineHeight.toDp() else 20.dp }
+    SelectionContainer {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = RequestDockMetrics.edge, vertical = 2.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            for (resource in resources) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    if (icon != null) {
+                        Box(Modifier.heightIn(min = firstLine), contentAlignment = Alignment.Center) {
+                            OpenCodeIcon(icon, contentDescription = null, size = 16.dp, tint = colors.secondaryText)
+                        }
+                    }
+                    Text(
+                        text = resource,
+                        style = textStyle,
+                        color = colors.text,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }

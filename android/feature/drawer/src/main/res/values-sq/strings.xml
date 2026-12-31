@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Sesioni i mëparshëm</string>
     <string name="drawer_shortcut_next">Sesioni tjetër</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Të arkivuara</string>
-    <string name="drawer_archived_search_placeholder">Kërko të arkivuarat</string>
-    <string name="drawer_archived_empty">Nuk ka sesione të arkivuara</string>
-    <string name="drawer_no_results">Nuk ka rezultate</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">I zgjedhur</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Të fiksuara</string>
-    <string name="drawer_section_recents">Të fundit</string>
-    <string name="drawer_section_open">Hapur</string>
-    <string name="drawer_section_today">Sot</string>
-    <string name="drawer_section_older">Më të vjetra</string>
-    <string name="drawer_show_all">Trego të gjitha</string>
-    <string name="drawer_all_projects">Të gjitha projektet</string>
+    <string name="drawer_section_recent">Të fundit</string>
+    <string name="drawer_section_unread">Të palexuara</string>
+    <string name="drawer_section_running">Në ekzekutim</string>
+    <string name="drawer_section_projects">Projektet</string>
+    <string name="drawer_section_collapsed_state">E palosur</string>
+    <string name="drawer_section_expanded_state">E zgjeruar</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Trego %1$d tjetër</item>
+        <item quantity="other">Trego %1$d të tjera</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Sesion i ri në %1$s</string>
+    <string name="drawer_list_options">Opsionet e listës</string>
+    <string name="drawer_list_options_group_by">Grupo sipas</string>
+    <string name="drawer_list_options_show">Trego</string>
+    <string name="drawer_list_options_time">Koha</string>
+    <string name="drawer_list_options_project_subtitle">Fshihet kur grupohet sipas projektit</string>
+    <string name="drawer_list_options_count">Numri i sesioneve</string>
+    <string name="drawer_list_options_count_subtitle">Në seksionet e palosura</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d sesion</item>
         <item quantity="other">%1$d sesione</item>
@@ -84,11 +92,6 @@
         <item quantity="other">Të fshihen %1$d sesione?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Kjo i heq nga serveri për të gjithë klientët.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Kërkohet përgjigjja jote</string>
-    <string name="drawer_inbox_working">Duke punuar</string>
-    <string name="drawer_inbox_unread">Të palexuara</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Hap sesionet</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">Kërkohet përgjigjja jote</string>
     <string name="drawer_row_working_state">Duke punuar</string>
     <string name="drawer_row_unread_state">Të palexuara</string>
+    <string name="drawer_row_failed_state">Dështoi</string>
     <string name="drawer_row_unsent_failed_state">Nuk u dërgua dot</string>
     <string name="drawer_row_unsent_sending_state">Po dërgohet</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Ruaje pozicionin e lëvizjes ndërsa vjen teksti.</string>
     <string name="drawer_appearance_preview_change_tools">Bëje **ecurinë e mjeteve** të lehtë për t’u lexuar.</string>
     <string name="drawer_notifications_change_error">Nuk u ndryshuan dot njoftimet. Provo sërish.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Të fundit</string>
+    <string name="drawer_sidebar_sort_manual">Manuale</string>
+    <string name="drawer_sidebar_hidden_until_reply">Fshehur deri në përgjigje</string>
+    <string name="drawer_sidebar_sort">Rendit</string>
+    <string name="drawer_sidebar_sections">Seksionet</string>
+    <string name="drawer_sidebar_new_section">Seksion i ri</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Seksion i ri…</string>
+    <string name="drawer_sidebar_rename_section">Riemërto seksionin</string>
+    <string name="drawer_sidebar_remove_section">Hiq seksionin</string>
+    <string name="drawer_sidebar_remove_from_section">Hiq nga seksioni</string>
+    <string name="drawer_sidebar_move_to_section">Zhvendos te seksioni</string>
+    <string name="drawer_sidebar_section_name_placeholder">Emri i seksionit</string>
+    <string name="drawer_sidebar_create">Krijo</string>
+    <string name="drawer_sidebar_rename_named">Riemërto %1$s</string>
+    <string name="drawer_sidebar_remove_named">Hiq %1$s</string>
+    <string name="drawer_sidebar_hide_all">Fshih të gjitha</string>
+    <string name="drawer_sidebar_hide_session">Fshih sesionin</string>
+    <string name="drawer_sidebar_hide_1h">Për 1 orë</string>
+    <string name="drawer_sidebar_hide_4h">Për 4 orë</string>
+    <string name="drawer_sidebar_hide_1d">Për 1 ditë</string>
+    <string name="drawer_sidebar_hide_1w">Për 1 javë</string>
+    <string name="drawer_sidebar_hide_until_reply">Deri në përgjigje</string>
+    <string name="drawer_sidebar_hide_forever">Përgjithmonë</string>
+    <string name="drawer_sidebar_move_up">Zhvendos lart</string>
+    <string name="drawer_sidebar_move_down">Zhvendos poshtë</string>
 </resources>

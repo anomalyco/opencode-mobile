@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">अघिल्लो सत्र</string>
     <string name="drawer_shortcut_next">अर्को सत्र</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">अभिलेखमा राखिएका</string>
-    <string name="drawer_archived_search_placeholder">अभिलेखमा खोज्नुहोस्</string>
-    <string name="drawer_archived_empty">अभिलेखमा कुनै सत्र छैन</string>
-    <string name="drawer_no_results">कुनै परिणाम छैन</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">चयन गरिएको</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">पिन गरिएका</string>
-    <string name="drawer_section_recents">भर्खरका</string>
-    <string name="drawer_section_open">खुला</string>
-    <string name="drawer_section_today">आज</string>
-    <string name="drawer_section_older">पुरानो</string>
-    <string name="drawer_show_all">सबै देखाउनुहोस्</string>
-    <string name="drawer_all_projects">सबै परियोजनाहरू</string>
+    <string name="drawer_section_recent">भर्खरका</string>
+    <string name="drawer_section_unread">नपढिएका</string>
+    <string name="drawer_section_running">चलिरहेको</string>
+    <string name="drawer_section_projects">परियोजनाहरू</string>
+    <string name="drawer_section_collapsed_state">संक्षिप्त</string>
+    <string name="drawer_section_expanded_state">विस्तारित</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">थप %1$d देखाउनुहोस्</item>
+        <item quantity="other">थप %1$d देखाउनुहोस्</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s मा नयाँ सत्र</string>
+    <string name="drawer_list_options">सूचीका विकल्पहरू</string>
+    <string name="drawer_list_options_group_by">समूहबद्ध गर्ने आधार</string>
+    <string name="drawer_list_options_show">देखाउनुहोस्</string>
+    <string name="drawer_list_options_time">समय</string>
+    <string name="drawer_list_options_project_subtitle">परियोजनाअनुसार समूहबद्ध गर्दा लुकाइन्छ</string>
+    <string name="drawer_list_options_count">सत्र सङ्ख्या</string>
+    <string name="drawer_list_options_count_subtitle">संक्षिप्त खण्डहरूमा</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d सत्र</item>
         <item quantity="other">%1$d सत्र</item>
@@ -84,11 +92,6 @@
         <item quantity="other">%1$d सत्र मेट्ने?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">यसले सबै क्लाइन्टका लागि सर्भरबाट यी सत्रहरू हटाउँछ।</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">तपाईंको इनपुट चाहिन्छ</string>
-    <string name="drawer_inbox_working">काम हुँदै छ</string>
-    <string name="drawer_inbox_unread">नपढिएका</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">सत्रहरू खोल्नुहोस्</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">तपाईंको इनपुट चाहिन्छ</string>
     <string name="drawer_row_working_state">काम हुँदै छ</string>
     <string name="drawer_row_unread_state">नपढिएका</string>
+    <string name="drawer_row_failed_state">असफल</string>
     <string name="drawer_row_unsent_failed_state">पठाउन सकिएन</string>
     <string name="drawer_row_unsent_sending_state">पठाउँदै</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">पाठ आउँदा स्क्रोल स्थान स्थिर राख्नुहोस्।</string>
     <string name="drawer_appearance_preview_change_tools">**उपकरणको प्रगति** हेर्न सजिलो बनाउनुहोस्।</string>
     <string name="drawer_notifications_change_error">सूचनाहरू परिवर्तन गर्न सकिएन। फेरि प्रयास गर्नुहोस्।</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">हालैको</string>
+    <string name="drawer_sidebar_sort_manual">म्यानुअल</string>
+    <string name="drawer_sidebar_hidden_until_reply">जवाफ नआएसम्म लुकाइएको</string>
+    <string name="drawer_sidebar_sort">क्रमबद्ध गर्नुहोस्</string>
+    <string name="drawer_sidebar_sections">खण्डहरू</string>
+    <string name="drawer_sidebar_new_section">नयाँ खण्ड</string>
+    <string name="drawer_sidebar_new_section_ellipsis">नयाँ खण्ड…</string>
+    <string name="drawer_sidebar_rename_section">खण्डको नाम बदल्नुहोस्</string>
+    <string name="drawer_sidebar_remove_section">खण्ड हटाउनुहोस्</string>
+    <string name="drawer_sidebar_remove_from_section">खण्डबाट हटाउनुहोस्</string>
+    <string name="drawer_sidebar_move_to_section">खण्डमा सार्नुहोस्</string>
+    <string name="drawer_sidebar_section_name_placeholder">खण्डको नाम</string>
+    <string name="drawer_sidebar_create">सिर्जना गर्नुहोस्</string>
+    <string name="drawer_sidebar_rename_named">%1$s को नाम बदल्नुहोस्</string>
+    <string name="drawer_sidebar_remove_named">%1$s हटाउनुहोस्</string>
+    <string name="drawer_sidebar_hide_all">सबै लुकाउनुहोस्</string>
+    <string name="drawer_sidebar_hide_session">सत्र लुकाउनुहोस्</string>
+    <string name="drawer_sidebar_hide_1h">१ घण्टाका लागि</string>
+    <string name="drawer_sidebar_hide_4h">४ घण्टाका लागि</string>
+    <string name="drawer_sidebar_hide_1d">१ दिनका लागि</string>
+    <string name="drawer_sidebar_hide_1w">१ हप्ताका लागि</string>
+    <string name="drawer_sidebar_hide_until_reply">जवाफ नआएसम्म</string>
+    <string name="drawer_sidebar_hide_forever">सधैँका लागि</string>
+    <string name="drawer_sidebar_move_up">माथि सार्नुहोस्</string>
+    <string name="drawer_sidebar_move_down">तल सार्नुहोस्</string>
 </resources>

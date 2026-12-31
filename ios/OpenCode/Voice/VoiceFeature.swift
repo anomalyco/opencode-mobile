@@ -202,8 +202,7 @@ struct VoiceFeature {
     /// A failed start says why and offers the one fix; a Grok call's card
     /// shows the error as it came, with Check API Key for its xAI key.
     var diagnosesFailure = false
-    /// The provider the App Store build asks about before a first call (`VoiceAIConsent`).
-    var pendingAIConsent: ServerVoiceProvider?
+    var pendingAIConsent: VoiceAIConsentSubject?
 
     /// Why the call couldn't start and its one fix, for the card.
     var failureDiagnosis: VoiceCallDiagnosis? {
@@ -275,6 +274,7 @@ struct VoiceFeature {
     }
     @Shared(.voiceEngine) var voiceEngine = .gptLive
     @Shared(.serverVoiceProvider) var serverVoiceProvider = .openAI
+    @Shared(.serverVoiceModelChoice) var serverVoiceModelChoice
     @Shared(.voiceServerChoice) var voiceServer
     @Shared(.serverVoiceSupportByServer) var serverVoiceSupportByServer: [String: ServerVoiceSupport]
     @Shared(.voiceModelsByServer) var voiceModelsByServer: [String: ServerVoiceModelsAnswer]
@@ -594,7 +594,7 @@ struct VoiceFeature {
     case callBrokerMoved(OpenCodeServer?, VoiceCallPlace?)
     /// A failed call's card: its fix button.
     case failureFixTapped(VoiceCallFix)
-    case aiConsentAnswered(Bool)
+    case aiConsentAnswered(Bool), aiConsentNeeded(VoiceAIConsentSubject)
     case delegate(Delegate)
 
     @CasePathable
@@ -676,12 +676,14 @@ struct VoiceFeature {
     Reduce { state, action in
       switch action {
       case .startIfNeeded:
-        guard state.awaitsFirstStart else { return .none }
+        guard state.awaitsFirstStart, state.pendingAIConsent == nil else { return .none }
         return .send(.start)
 
       case .start:
         return startCall(&state)
 
+      case let .aiConsentNeeded(subject):
+        return awaitAIConsent(subject, &state)
       case let .aiConsentAnswered(agreed):
         return answerAIConsent(agreed, &state)
 

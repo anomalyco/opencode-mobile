@@ -100,20 +100,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Nye sesjoner starter i %1$s, der serveren ble startet.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Nye sesjoner starter i mappen der serveren ble startet.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Nye sesjoner starter i prosjektet du brukte sist.</string>
-    <string name="settings_sessions_list_header">Sesjonsliste</string>
-    <string name="settings_sessions_group_by">Grupper etter</string>
-    <string name="settings_sessions_open_sessions">Åpne sesjoner</string>
     <string name="settings_sessions_open_at_launch">Åpne ved oppstart</string>
     <string name="settings_sessions_open_at_launch_new_session">Ny sesjon</string>
     <string name="settings_sessions_open_at_launch_last_session">Siste sesjon</string>
     <string name="settings_sessions_open_at_launch_footer">Hva appen viser når du åpner den, eller kommer tilbake etter en stund. Velg en sesjon med Åpne ved oppstart i menyen til sesjonen.</string>
-    <string name="settings_sessions_open_sessions_footer">Åpne sesjoner holder sesjonene du åpner øverst i listen til du lukker dem.</string>
-    <string name="settings_sessions_servers_header">Vis sesjoner fra</string>
-    <string name="settings_sessions_servers_footer">Sesjonslisten viser også sesjoner fra de andre serverne dine. Når du åpner en, bytter du til serveren den tilhører.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Vis %1$d server</item>
-        <item quantity="other">Vis alle %1$d serverne</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Tilkoblinger</string>
@@ -340,4 +330,15 @@
     <string name="settings_pairing_point_camera">Rett kameraet mot QR-koden</string>
     <string name="settings_pairing_paste_link">Lim inn sammenkoblingslenke</string>
     <string name="settings_pairing_computer_hint">Åpne Innstillinger → Sammenkobling i OpenCode på datamaskinen, eller kjør %1$s i en terminal.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Tilkoblingsdiagnostikk</string>
+    <string name="settings_diagnosis_footer">Sjekker nettverk, DNS og port på %1$s for å finne ut hva som hindrer tilkoblingen.</string>
+    <string name="settings_diagnosis_test_connection">Test tilkoblingen</string>
+    <string name="settings_diagnosis_testing">Tester tilkoblingen…</string>
+    <string name="settings_diagnosis_test_again">Kjør testen på nytt</string>
+    <string name="settings_diagnosis_scan_new_code">Skann en ny QR-kode</string>
+    <string name="settings_diagnosis_retry">Prøv å koble til igjen</string>
+    <string name="settings_diagnosis_check_passed">Bestått</string>
+    <string name="settings_diagnosis_check_warning">Advarsel</string>
+    <string name="settings_diagnosis_check_failed">Mislyktes</string>
 </resources>

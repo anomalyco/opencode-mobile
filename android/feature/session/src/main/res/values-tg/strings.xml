@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">Ҷамъшуда</string>
     <string name="session_background_work_expanded_description">Васеъшуда</string>
     <string name="session_background_work_open_subagent_label">Сессияи зер-агентро кушоед</string>
+    <string name="session_background_work_subagent_of">Зер-агенти %1$s</string>
     <string name="session_background_work_show_shell_label">Натиҷаи shell-ро нишон диҳед</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">Ҳадафро нишон диҳед</string>
@@ -247,6 +248,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">Ба %1$s аз нав пайваст шуда истодааст…</string>
+    <string name="session_call_reconnecting">Аз нав пайваст шуда истодааст…</string>
     <string name="session_server_connect_failed">Ба %1$s пайваст нашуд</string>
     <string name="session_server_sign_in_failed">Воридшавӣ ба %1$s нашуд</string>
     <string name="session_server_pair_again">Аз нав ҷуфт кунед</string>
@@ -346,4 +348,10 @@
     <string name="session_media_loading_earlier">Бор карда мешавад…</string>
     <string name="session_media_earlier_failed">Паёмҳои қаблӣ бор нашуданд. Пайвастшавиро санҷед ва аз нав кӯшиш кунед.</string>
     <string name="session_media_earlier_nothing_new">Дар паёмҳои навбор чизи нав нест. Дар паёмҳои қаблӣ шояд бештар бошад.</string>
+    <string name="session_permission_always_allowed">Ба %1$s ҳамеша иҷозат дода шуд</string>
+    <string name="session_permission_only_once">Танҳо як бор</string>
+    <string name="session_permission_allowed_once_only">Танҳо як бор иҷозат дода шуд</string>
+    <string name="session_permission_undo_failed">Иҷозати захирашуда хориҷ нашуд</string>
+    <string name="session_permission_deny_placeholder">Ба OpenCode гӯед, ки чиро ба таври дигар иҷро кунад…</string>
+    <string name="session_permission_deny_and_send">Инкор кунед ва фиристед</string>
 </resources>

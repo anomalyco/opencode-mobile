@@ -2,27 +2,14 @@ package ai.opencode.feature.drawer
 
 import ai.opencode.feature.session.*
 import ai.opencode.core.dependencies.dependency
-import ai.opencode.core.experiments.ExperimentalFeatures
-import ai.opencode.core.log.AppLog
-import ai.opencode.core.sharing.ExperimentalFeature
-import ai.opencode.core.sharing.SharedKeys
-import ai.opencode.core.sharing.shared
 import ai.opencode.core.store.Effect
 import ai.opencode.core.store.PresentationAction
 import ai.opencode.core.store.Reduced
-import ai.opencode.core.store.cancellable
 import ai.opencode.feature.drawer.HomeFeature.Action
 import ai.opencode.feature.drawer.HomeFeature.State
 import ai.opencode.feature.session.SessionFeature
 import ai.opencode.feature.settings.HomeSettingsFeature
-import ai.opencode.server.OpenCodeClient
-import ai.opencode.server.OpenCodeClientError
-import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.OpenCodeServerEvent
-import ai.opencode.server.ServerSharedKeys
-import java.time.Duration as JavaDuration
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 
 /*
  * Home's own reducer, routing each action to the area that handles it, then absorbing shared drafts
@@ -50,44 +37,7 @@ internal fun HomeFeature.core(state: State, action: Action): Reduced<State, Acti
         else -> false
     }
     if (persists) s = s.persistingSnapshot(dependency(HomeSnapshotDate).now())
-    val readsOtherServers = action == Action.Task || action == Action.SceneBecameActive ||
-        action is Action.SessionDrawerArrived && action.isOpen
-    val stale = if (readsOtherServers) otherServersToRead(s) else emptyList()
-    if (stale.isEmpty()) return Reduced(s, reduced.effect)
-    val now = dependency(HomeSnapshotDate).now()
-    s = s.copy(otherServerReads = s.otherServerReads + stale.map { it.persistenceID to now })
-    return Reduced(s, Effect.merge(reduced.effect, readingOtherServers(stale)))
-}
-
-/** Session List Options: the other saved servers the list shows whose sessions weren't just read or asked for. */
-private fun otherServersToRead(state: State): List<OpenCodeServer> {
-    if (!dependency(ExperimentalFeatures)(ExperimentalFeature.sessionList)) return emptyList()
-    val hidden = shared(SharedKeys.sessionListHiddenServerIDs).value
-    val cached = shared(ServerSharedKeys.cachedHomeSnapshots).value
-    val now = dependency(HomeSnapshotDate).now()
-    return shared(ServerSharedKeys.savedServers).value.filter { server ->
-        val id = server.persistenceID
-        val last = listOfNotNull(cached[id]?.capturedAt, state.otherServerReads[id]).maxOrNull()
-        id != state.server.persistenceID && id !in hidden &&
-            (last == null || JavaDuration.between(last, now).seconds >= HomeFeature.otherServersFreshSeconds)
-    }
-}
-
-private fun readingOtherServers(stale: List<OpenCodeServer>): Effect<Action> {
-    val client = dependency(OpenCodeClient)
-    return Effect.run<Action> { send ->
-        coroutineScope {
-            for (server in stale) {
-                launch {
-                    try {
-                        send(Action.OtherServerSnapshotLoaded(server, client.homeSnapshot(server)))
-                    } catch (error: OpenCodeClientError) {
-                        AppLog.network.notice { "Other server's sessions not read status=${error.statusCode ?: 0}" }
-                    }
-                }
-            }
-        }
-    }.cancellable(HomeFeature.CancelID.OtherServers)
+    return Reduced(s, reduced.effect)
 }
 
 private fun HomeFeature.coreRoute(state: State, action: Action): Reduced<State, Action> = when (action) {
@@ -114,6 +64,7 @@ private fun HomeFeature.coreRoute(state: State, action: Action): Reduced<State, 
     Action.Task,
     Action.TranscriptCacheFlushRequested,
     Action.SceneEnteredBackground,
+    is Action.LiveUpdatesHoldEnded,
     Action.ConnectionLost,
     is Action.EventStreamFailed,
     is Action.ServerConnected,
@@ -121,6 +72,8 @@ private fun HomeFeature.coreRoute(state: State, action: Action): Reduced<State, 
     Action.SnapshotRetryRequested,
     Action.LastKnownActivityExpired,
     Action.RetryConnectionTapped,
+    Action.RetryConnectionAllowed,
+    Action.RetryConnectionBlocked,
     Action.SceneBecameActive,
     Action.ReconnectingGraceElapsed,
     is Action.OfflineGraceElapsed,
@@ -129,11 +82,15 @@ private fun HomeFeature.coreRoute(state: State, action: Action): Reduced<State, 
     is Action.DefaultDirectoryLoaded,
     is Action.ActiveAncestryResolved,
     is Action.AttentionRefreshed,
+    is Action.AttentionBreakdownRefreshed,
+    is Action.RunningJobsRefreshed,
     -> reduceConnection(state, action)
 
     is Action.ServerEvent -> reduceServerEvent(state, action.event)
 
     is Action.SessionPages -> reduceSessionPages(state, action.action)
+
+    is Action.Sidebar -> reduceSidebar(state, action.action)
 
     Action.ServerSwitchNoteActionTapped -> {
         val note = state.serverSwitchNote
@@ -209,9 +166,11 @@ private fun HomeFeature.coreRoute(state: State, action: Action): Reduced<State, 
     is Action.CachedTranscriptRefreshed,
     is Action.DrawerRowPressed,
     is Action.TogglePin,
-    is Action.OpenSessionClosed,
-    is Action.DrawerProjectChanged,
-    is Action.OtherServerSnapshotLoaded,
+    is Action.SessionListGroupingChanged,
+    is Action.SessionListShowsTimeChanged,
+    is Action.SessionListShowsProjectChanged,
+    is Action.SessionListShowsCountChanged,
+    is Action.SessionListSectionToggled,
     is Action.NewSessionInProjectTapped,
     is Action.ToggleMute,
     is Action.ToggleHidden,

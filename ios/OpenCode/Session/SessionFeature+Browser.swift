@@ -242,7 +242,9 @@ extension SessionFeature {
 
     case let .sessionSnapshotUpdated(session):
       guard let selected = state.session, selected.id == session.id else { return .none }
-      state.updateObservedSession(session)
+      let (observed, needsRead) = state.adoptSnapshotAgent(session)
+      state.updateObservedSession(observed)
+      if needsRead { return .send(.refreshRequested(.invalidation)) }
       // Home's list snapshot is metadata only. The event/reconnect/resume
       // that caused it already routes through the single content owner.
       return state.streamIsHealthy ? .none : .send(.refreshRequested(.snapshot))

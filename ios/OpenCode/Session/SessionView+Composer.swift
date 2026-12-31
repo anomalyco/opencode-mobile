@@ -9,7 +9,7 @@ extension SessionView {
 
   var composerArea: some View {
     ComposerKeyboardMorph(
-      focused: messageFieldFocused || onePicker.searchFocused,
+      focused: messageFieldFocused || onePicker.searchFocused || commentingQuoteID != nil || store.requestDock.denyingPermissionID != nil,
       expanded: composerPresentation.expanded,
       pinned: composerPinnedExpanded,
       reducedMotion: reducedMotion
@@ -150,7 +150,7 @@ extension SessionView {
 
   /// A panel grown out of the composer, or the Living Orb's card, stands over what sits above it.
   var composerPanelCovers: Bool {
-    onePicker.isOpen || autocompleteController.isOpen
+    onePicker.isOpen || (autocompleteController.isOpen && commentingQuoteID == nil)
       || floatingCallCovers
   }
 
@@ -188,7 +188,7 @@ extension SessionView {
   var composerSwipeYields: Bool { composerSwipeYields(from: nil) }
 
   func composerSwipeYields(from start: CGPoint?) -> Bool {
-    onePicker.isShown || Self.composerSwipeYields(
+    onePicker.isShown || commentingQuoteID != nil || store.requestDock.denyingPermissionID != nil || Self.composerSwipeYields(
       dictationHold: store.dictationHold,
       attachmentMenu: attachmentMenu,
       attachmentMenuTouching: attachmentMenuPress.isTouching,
@@ -326,6 +326,7 @@ extension SessionView {
 
   private var hasNonLocationComposerAttachments: Bool {
     !store.pendingAttachments.isEmpty || !store.pendingFiles.isEmpty
+      || !store.pendingQuotes.isEmpty
       || !photoFlights.reservedAttachments.isEmpty
   }
 
@@ -333,6 +334,7 @@ extension SessionView {
   /// frame (`PhotoFlights.holdsReservedRow`) mount but don't open it yet.
   private var opensNonLocationAttachments: Bool {
     !store.pendingAttachments.isEmpty || !store.pendingFiles.isEmpty
+      || !store.pendingQuotes.isEmpty
       || (!photoFlights.reservedAttachments.isEmpty && !photoFlights.holdsReservedRow)
   }
 
@@ -433,14 +435,10 @@ extension SessionView {
     let docksRequest = docksRequest
     let showsRequestPanel = holdsRequestPanelRoom || lingersRequestPanel
     let (callRoom, showsCallRows) = callRowsRoom(showsRequestPanel: showsRequestPanel)
-    let showsAutocomplete = !showsRequestPanel && !showsCallRows
+    let commentingQuote = activeCommentingQuote(blocked: showsRequestPanel || docksRequest)
+    let showsAutocomplete = !showsRequestPanel && !showsCallRows && commentingQuote == nil
     let autocompleteExtent = showsCallRows ? callRoom : showsAutocomplete ? autocompleteController.glassExtent : 0
-    let base = ZStack(alignment: .bottom) {
-      // A pending request's panel grows up out of the composer on its
-      // glass, and the composer's row below it becomes your own answer.
-      composer
-        .composerSwap(reducedMotion: reducedMotion)
-    }
+    let base = composerOrQuoteComment(commentingQuote)
     .composerSurface(
       panel: composerSurfacePanel(docksRequest: docksRequest, showsRequestPanel: showsRequestPanel, showsCallRows: showsCallRows),
       // Laid out from its arrival until its glass has folded.
@@ -494,6 +492,7 @@ extension SessionView {
       // The keyboard never carries over: the message's into an answer, or
       // an answer's back into the message.
       messageFieldFocused = false
+      if docked { commentingQuoteID = nil }
       requestPanelFold &+= 1
       guard docked else { return requestPanelLeft() }
       requestPanelIdentity = store.taskIdentity
@@ -631,7 +630,7 @@ extension SessionView {
   /// in place (`RequestDockView.lastShown`).
   private func requestPanel(isShown: Bool) -> some View {
     RequestPanelCap(cap: requestPanelMaxHeight, gesture: requestPanelGesture) {
-      RequestDockView(store: store, isKeyboardUp: messageFieldFocused, gesture: requestPanelGesture, cap: requestPanelMaxHeight)
+      RequestDockView(store: store, isKeyboardUp: messageFieldFocused || store.requestDock.denyingPermissionID != nil, gesture: requestPanelGesture, cap: requestPanelMaxHeight)
     }
       // The glass's shape, for controls concentric with its corners.
       .containerShape(.rect(cornerRadius: RequestDockView.cornerRadius))
@@ -801,7 +800,7 @@ extension SessionView {
               : AttachmentRemoval.transition(reduceMotion: reducedMotion)))
             .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
             .allowsHitTesting(!recording && !scrollEdgeBridge.sendTransition.images.isSending)
-            .accessibilityHidden(recording || scrollEdgeBridge.sendTransition.images.isSending)
+            .accessibilityHidden(recording || commentingQuoteID != nil || store.isDockingPermission || scrollEdgeBridge.sendTransition.images.isSending)
             .composerFolds()
         }
 
@@ -881,7 +880,7 @@ extension SessionView {
                   },
                   onLineGrowth: recording ? nil : { composerLineGrowth.trigger($0) },
                   onDropTargetedChange: { isImageDropTargeted = $0 },
-                  refusesFocus: { [onePicker, covered = floatingCallCovers] in onePicker.isOpen || covered },
+                  refusesFocus: { [onePicker, covered = floatingCallCovers || commentingQuoteID != nil || store.isDockingPermission] in onePicker.isOpen || covered },
                   returnKeySends: store.returnKeySends,
                   sendTransition: scrollEdgeBridge.sendTransition,
                   autocompleteBridge: configuredAutocompleteBridge,
@@ -900,7 +899,7 @@ extension SessionView {
           .background { if ComposerExpandTrace.isEnabled { ComposerExpandProbeView(role: .input) } }
           #endif
           .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
-          .accessibilityHidden(recording)
+          .accessibilityHidden(recording || commentingQuoteID != nil || store.isDockingPermission)
           // In a leaf of its own: only it observes every keystroke.
           .modifier(ComposerDraftWatch(store: store) { old, new in
             // The photo sheet rests on the keyboard over the field: typing
@@ -965,7 +964,7 @@ extension SessionView {
           .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
           // The bar replaces these, the run's Stop included, so its own ■
           // (Stop recording) is the only Stop while dictating.
-          .accessibilityHidden(recording)
+          .accessibilityHidden(recording || commentingQuoteID != nil || store.isDockingPermission)
         }
         .overlay(alignment: .bottom) {
           if let hold = shownDictationHold {

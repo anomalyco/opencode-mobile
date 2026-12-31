@@ -11,6 +11,7 @@ import ai.opencode.feature.drawer.HomeFeature.Action
 import ai.opencode.feature.drawer.HomeFeature.State
 import ai.opencode.feature.drawer.catchup.CatchUpFeature
 import ai.opencode.server.OpenCodeClient
+import ai.opencode.server.model.OpenCodeSession
 
 /*
  * Home's half of Catch Up. `CatchUpFeature` owns the queue and its transient records; Home opens
@@ -127,25 +128,10 @@ internal fun HomeFeature.reduceCatchUp(state: State, action: CatchUpFeature.Acti
             // Waiting sessions keep their unread state as well as their request: what led up to the
             // question is still unseen.
             val status = state.statusSnapshot()
-            val unread = state.sessions.filter { status.indicator(it) == State.Indicator.unread }
+            val unread = state.sessions.filter { status.indicator(it).isUnreadLike }
             if (unread.isEmpty()) return Reduced(state)
             dependency(HapticsClient).play(Haptic.selection)
-            val receipts = ArrayList<Pair<String, Long>>()
-            val backups = LinkedHashMap<String, CatchUpFeature.ReadBackup>()
-            var s = state
-            for (session in unread) {
-                val idle = session.idleMilliseconds
-                if (idle != null) {
-                    backups[session.id] = s.readBackup(session, idle)
-                    receipts += session.id to idle
-                }
-                s = s.markingReadLocally(session).clearingUnseenBaseline(session.id)
-            }
-            s = s.withMarkAllReceipts(s.markAllReceipts + backups).reconcilingCatchUp()
-            return Reduced(
-                s,
-                CatchUpFeature.acknowledgeViews(receipts, s.server, dependency(OpenCodeClient)).map { Action.CatchUp(it) },
-            )
+            return markReadTogether(state, unread)
         }
 
         is CatchUpFeature.Action.MarkAllReceiptResponse -> {
@@ -160,6 +146,25 @@ internal fun HomeFeature.reduceCatchUp(state: State, action: CatchUpFeature.Acti
 
         else -> return Reduced(state)
     }
+}
+
+internal fun HomeFeature.markReadTogether(state: State, sessions: List<OpenCodeSession>): HomeReduced {
+    val receipts = ArrayList<Pair<String, Long>>()
+    val backups = LinkedHashMap<String, CatchUpFeature.ReadBackup>()
+    var s = state
+    for (session in sessions) {
+        val idle = session.idleMilliseconds
+        if (idle != null) {
+            backups[session.id] = s.readBackup(session, idle)
+            receipts += session.id to idle
+        }
+        s = s.markingReadLocally(session).clearingUnseenBaseline(session.id)
+    }
+    s = s.withMarkAllReceipts(s.markAllReceipts + backups).reconcilingCatchUp()
+    return Reduced(
+        s,
+        CatchUpFeature.acknowledgeViews(receipts, s.server, dependency(OpenCodeClient)).map { Action.CatchUp(it) },
+    )
 }
 
 /** Back to the drawer Catch Up was opened from (a sidebar returns on its own). */

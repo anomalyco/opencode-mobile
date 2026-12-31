@@ -586,7 +586,7 @@ final class GauntletTests: GauntletUITestCase {
     XCTAssertTrue(status(id(8)).contains("Unread"))
 
     holdForMenu(row, duration: 0.8)
-    let markAll = app.buttons["Mark All as Read"]
+    let markAll = app.buttons["Mark all as read"]
     XCTAssertTrue(markAll.waitForExistence(timeout: 3))
     capture("catch-up-row-menu")
     try withoutSettling { tap(markAll) }
@@ -686,9 +686,9 @@ final class GauntletTests: GauntletUITestCase {
     for session in (1...8).map(id) where status(session).contains("Pinned") {
       try await unpin(session)
     }
-    XCTAssertFalse(app.staticTexts["Pinned"].exists, "Starts with no pinned sessions")
+    XCTAssertFalse(app.buttons["drawer-section-pinned"].exists, "Starts with no pinned sessions")
 
-    let recentsHeader = app.staticTexts["Recents"]
+    let recentsHeader = app.buttons["drawer-section-recents"]
     XCTAssertTrue(recentsHeader.waitForExistence(timeout: 3))
     let row6 = drawerRow(id(6))
     let row7 = drawerRow(id(7))
@@ -705,7 +705,7 @@ final class GauntletTests: GauntletUITestCase {
       thenHoldForDuration: 0.55
     )
     try await waitUntil(timeout: 3) { self.status(self.id(6)).contains("Pinned") }
-    XCTAssertTrue(app.staticTexts["Pinned"].exists, "Dropping into the empty drop zone creates the Pinned section")
+    XCTAssertTrue(app.buttons["drawer-section-pinned"].exists, "Dropping into the empty drop zone creates the Pinned section")
 
     let trace = app.descendants(matching: .any)["drawer-pin-drag-trace"]
     XCTAssertTrue(trace.exists)
@@ -1654,8 +1654,8 @@ final class GauntletTests: GauntletUITestCase {
         try withoutSettling { tap(app.buttons["Pin"]) }
       }
     }
-    XCTAssertTrue(app.staticTexts["Pinned"].exists)
-    XCTAssertTrue(app.staticTexts["Recents"].exists)
+    XCTAssertTrue(app.buttons["drawer-section-pinned"].exists)
+    XCTAssertTrue(app.buttons["drawer-section-recents"].exists)
     capture("drawer-pinned-recents-search-\(appearance)")
 
     let settings = button("Settings")

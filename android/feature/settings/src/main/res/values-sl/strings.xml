@@ -102,22 +102,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Nove seje se začnejo v %1$s, kjer je bil zagnan strežnik.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Nove seje se začnejo v mapi, v kateri je bil zagnan strežnik.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Nove seje se začnejo v projektu, ki ste ga nazadnje uporabili.</string>
-    <string name="settings_sessions_list_header">Seznam sej</string>
-    <string name="settings_sessions_group_by">Združi po</string>
-    <string name="settings_sessions_open_sessions">Odprte seje</string>
     <string name="settings_sessions_open_at_launch">Odpri ob zagonu</string>
     <string name="settings_sessions_open_at_launch_new_session">Nova seja</string>
     <string name="settings_sessions_open_at_launch_last_session">Zadnja seja</string>
     <string name="settings_sessions_open_at_launch_footer">Kaj aplikacija prikaže, ko jo odprete ali se po daljšem času vrnete vanjo. Izberite sejo z možnostjo »Odpri ob zagonu« v njenem meniju.</string>
-    <string name="settings_sessions_open_sessions_footer">Možnost Odprte seje obdrži seje, ki jih odprete, na vrhu seznama, dokler jih ne zaprete.</string>
-    <string name="settings_sessions_servers_header">Prikaži seje s strežnikov</string>
-    <string name="settings_sessions_servers_footer">Seznam sej prikazuje tudi seje z vaših drugih strežnikov. Če katero odprete, preklopite na njen strežnik.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Prikaži %1$d strežnik</item>
-        <item quantity="two">Prikaži vse strežnike (%1$d)</item>
-        <item quantity="few">Prikaži vse %1$d strežnike</item>
-        <item quantity="other">Prikaži vseh %1$d strežnikov</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Povezave</string>
@@ -350,4 +338,15 @@
     <string name="settings_pairing_point_camera">Usmeri kamero proti kodi QR</string>
     <string name="settings_pairing_paste_link">Prilepi povezavo za seznanjanje</string>
     <string name="settings_pairing_computer_hint">Na računalniku v OpenCode odpri Nastavitve → Seznanjanje ali v terminalu zaženi %1$s.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Diagnostika povezave</string>
+    <string name="settings_diagnosis_footer">Preveri omrežje, DNS in vrata (%1$s), da ugotovi, kaj preprečuje povezavo.</string>
+    <string name="settings_diagnosis_test_connection">Preizkusi povezavo</string>
+    <string name="settings_diagnosis_testing">Preizkušanje povezave…</string>
+    <string name="settings_diagnosis_test_again">Ponovi preizkus</string>
+    <string name="settings_diagnosis_scan_new_code">Skeniraj novo kodo QR</string>
+    <string name="settings_diagnosis_retry">Poskusi se znova povezati</string>
+    <string name="settings_diagnosis_check_passed">Uspelo</string>
+    <string name="settings_diagnosis_check_warning">Opozorilo</string>
+    <string name="settings_diagnosis_check_failed">Ni uspelo</string>
 </resources>

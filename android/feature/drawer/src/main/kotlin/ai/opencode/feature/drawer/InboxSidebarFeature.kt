@@ -9,20 +9,17 @@ import ai.opencode.core.haptics.Haptic
 import ai.opencode.core.haptics.HapticsClient
 import ai.opencode.core.log.AppLog
 import ai.opencode.core.log.logSummary
-import ai.opencode.core.sharing.ExperimentalFeature
 import ai.opencode.core.store.Effect
 import ai.opencode.core.store.Reduced
 import ai.opencode.core.store.Reducer
 import ai.opencode.core.store.cancellable
 import ai.opencode.core.ui.appFormattingLocale
 import ai.opencode.feature.drawer.icons.resolved
-import ai.opencode.feature.transcript.markdown.OpenCodeMarkdownBlock
 import ai.opencode.server.OpenCodeClient
 import ai.opencode.server.OpenCodeClientError
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.model.OpenCodeProject
 import ai.opencode.server.model.OpenCodeSession
-import ai.opencode.server.model.OpenCodeTranscriptItem
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -31,10 +28,8 @@ import java.util.Locale
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Inbox Sidebar (experimental): the drawer as an inbox, one item per session, sorted Needs your
- * input, then unread, then newest. Rows come from Home's state
- * ([HomeFeature.State.inboxSidebarRows]); this reducer owns Archive and Unarchive, the actions Home
- * doesn't already have. Android: archived sessions can be restored, as on desktop.
+ * Owns Archive, Unarchive and the Archived page's list and search. Archived sessions can be
+ * restored, as on desktop.
  */
 class InboxSidebarFeature : Reducer<InboxSidebarFeature.State, InboxSidebarFeature.Action> {
     data class Status(
@@ -146,7 +141,7 @@ class InboxSidebarFeature : Reducer<InboxSidebarFeature.State, InboxSidebarFeatu
                 val clock = dependency(Clock)
                 val server = state.server
                 Reduced(
-                    state.copy(status = status),
+                    state.copy(status = status.copy(archivedMatches = null)),
                     Effect.run<Action> { send ->
                         clock.sleep(HomeFeature.sessionSearchDebounce)
                         try {
@@ -224,52 +219,19 @@ class InboxSidebarFeature : Reducer<InboxSidebarFeature.State, InboxSidebarFeatu
     }
 
     companion object {
-        /** The Inbox Sidebar switch. */
-        val experiment: ExperimentalFeature get() = ExperimentalFeature.inboxSidebar
-
         /** As many archived sessions as desktop's Archived list shows. */
         const val ARCHIVED_LIMIT = 50
     }
 }
 
-/** One session as the Inbox Sidebar shows it. */
+/** One session as the Archived page shows it. */
 data class InboxSidebarRow(
     val id: String,
     val title: String,
     val project: String?,
-    val line: Line,
-    val unread: Boolean,
     val updatedAt: Instant,
 ) {
-    sealed interface Line {
-        data object NeedsInput : Line
-        data object Working : Line
-        /** The latest reply's opening prose, on one line. */
-        data class Reply(val text: String) : Line
-        data object None : Line
-    }
-
     companion object {
-        /** The newest reply's first prose block, flattened to one line. */
-        fun replySnippet(items: List<OpenCodeTranscriptItem>): String? {
-            for (item in items.asReversed()) {
-                if (item !is OpenCodeTranscriptItem.AssistantMarkdown) continue
-                for (block in OpenCodeMarkdownBlock.blocks(item.text, inlineCache = null)) {
-                    val text = when (val kind = block.kind) {
-                        is OpenCodeMarkdownBlock.Kind.Paragraph -> kind.text.text
-                        is OpenCodeMarkdownBlock.Kind.ListItem -> kind.text.text
-                        is OpenCodeMarkdownBlock.Kind.NumberedItem -> kind.text.text
-                        is OpenCodeMarkdownBlock.Kind.Blockquote -> kind.text.text
-                        is OpenCodeMarkdownBlock.Kind.Heading -> kind.text.text
-                        else -> continue
-                    }
-                    val line = text.split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
-                    if (line.isNotEmpty()) return line.take(200)
-                }
-            }
-            return null
-        }
-
         /** A short age: “now”, “5m”, “3h”, “2d”, then the date. */
         fun age(date: Instant, now: Instant, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = appFormattingLocale()): String {
             val seconds = maxOf(Duration.between(date, now).toMillis() / 1_000.0, 0.0)
@@ -313,40 +275,6 @@ internal fun HomeFeature.archiveConfirmed(state: HomeFeature.State, sessionID: S
 val HomeFeature.State.inboxSidebar: InboxSidebarFeature.State
     get() = InboxSidebarFeature.State(server = server, status = inboxSidebarStatus)
 
-/** Every listed session except archived ones: Needs your input first, then unread, then most recent. */
-fun HomeFeature.State.inboxSidebarRows(): List<InboxSidebarRow> {
-    val status = statusSnapshot()
-    val archived = inboxSidebarStatus.archivedIDs
-    val rows = visibleSessions.mapNotNull { session ->
-        if (session.archivedMilliseconds != null || session.id in archived) return@mapNotNull null
-        val line = when (status.indicator(session)) {
-            HomeFeature.State.Indicator.attention -> InboxSidebarRow.Line.NeedsInput
-            HomeFeature.State.Indicator.running -> InboxSidebarRow.Line.Working
-            HomeFeature.State.Indicator.unread, HomeFeature.State.Indicator.none ->
-                cachedTranscriptItems(session)?.let(InboxSidebarRow::replySnippet)?.let(InboxSidebarRow.Line::Reply)
-                    ?: InboxSidebarRow.Line.None
-        }
-        val project = OpenCodeProject.resolved(session, projects).name
-        InboxSidebarRow(
-            id = session.id,
-            title = session.title,
-            project = project.ifEmpty { null },
-            line = line,
-            unread = status.isUnread(session) && !status.isMuted(session.id),
-            updatedAt = session.updatedAt,
-        )
-    }
-    return rows.sortedWith { a, b ->
-        val aInput = a.line == InboxSidebarRow.Line.NeedsInput
-        val bInput = b.line == InboxSidebarRow.Line.NeedsInput
-        when {
-            aInput != bInput -> if (aInput) -1 else 1
-            a.unread != b.unread -> if (a.unread) -1 else 1
-            else -> b.updatedAt.compareTo(a.updatedAt)
-        }
-    }
-}
-
 /**
  * The Archived page: the server's archived sessions (or its search's matches), minus any being
  * restored or deleted, or already back in the list.
@@ -365,13 +293,34 @@ fun HomeFeature.State.inboxSidebarArchivedRows(): List<InboxSidebarRow> {
                 id = session.id,
                 title = session.title,
                 project = OpenCodeProject.resolved(session, projects).name.ifEmpty { null },
-                line = InboxSidebarRow.Line.None,
-                unread = false,
                 updatedAt = session.updatedAt,
             ),
         )
     }
     return rows
+}
+
+/** The server searches archived sessions too, past the ones listed. */
+internal val HomeFeature.State.archivedSearchWanted: String
+    get() = if (search.isEmpty() || inboxSidebarStatus.archived.isEmpty()) "" else search.trim()
+
+internal fun HomeFeature.State.archivedSearchResults(): List<OpenCodeSession> {
+    val query = search.trim()
+    if (query.isEmpty()) return emptyList()
+    val status = inboxSidebarStatus
+    val matches = if (status.archivedSearch.trim() == query) status.archivedMatches.orEmpty() else emptyList()
+    val local = (status.archived + status.archivedMatches.orEmpty() + sessions.filter { it.isArchived })
+        .filter { it.title.contains(query, ignoreCase = true) }
+    if (matches.isEmpty() && local.isEmpty()) return emptyList()
+    val active = HashSet<String>()
+    for (session in sessions) if (!session.isArchived) active += session.id
+    return (matches + local)
+        .filter {
+            it.parentID == null && it.id !in active && it.id !in status.unarchivingIDs &&
+                it.id !in status.archivedIDs && it.id !in recentlyDeletedIDs
+        }
+        .distinctBy { it.id }
+        .sortedWith(recentSessionsFirst)
 }
 
 /**

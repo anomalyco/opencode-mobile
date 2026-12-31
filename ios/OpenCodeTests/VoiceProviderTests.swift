@@ -19,8 +19,8 @@ struct VoiceProviderTests {
     directory: "/Users/kit/code/open-source/opencode-ios",
     updatedAt: Date(timeIntervalSince1970: 1_700_000_000)
   )
-  private let gptLive = ServerVoiceModel(model: "gpt-live-1", provider: "openai", available: true)
-  private let keyless = ServerVoiceModel(model: "gpt-live-1", provider: "openai", available: false)
+  private let gptLive = ServerVoiceModel.live("gpt-live-1", provider: .openAI, available: true)
+  private let keyless = ServerVoiceModel.live("gpt-live-1", provider: .openAI, available: false)
 
   private func reset() {
     @Shared(.voiceEngine) var voiceEngine = .gptLive
@@ -79,17 +79,16 @@ struct VoiceProviderTests {
   /// the voice route probe and whether the server answered. A server that
   /// brokers calls but predates the list can't say: no state.
   @Test func eachStateComesFromWhatTheServerReports() {
-    let call = VoiceRoute.Server.openAI(.gptLive)
-    #expect(VoiceProviderState.server(nil, support: nil, call: call) == .unknown)
-    #expect(VoiceProviderState.server(.listed([gptLive]), support: nil, call: call) == .ready)
-    #expect(VoiceProviderState.server(.listed([gptLive]), support: .supported, call: call) == .ready)
-    #expect(VoiceProviderState.server(.listed([keyless]), support: .supported, call: call) == .noKey)
-    #expect(VoiceProviderState.server(.listed([gptLive]), support: .unsupported, call: call) == .needsUpdate)
-    #expect(VoiceProviderState.server(.listed([]), support: nil, call: call) == .needsUpdate, "No models route (a 404)")
-    #expect(VoiceProviderState.server(.listed([]), support: .supported, call: call) == .unknown)
-    #expect(VoiceProviderState.server(.noAnswer, support: nil, call: call) == .offline)
-    #expect(VoiceProviderState.server(nil, support: .unsupported, call: call) == .needsUpdate)
-    #expect(VoiceProviderState.server(.listed([gptLive]), support: nil, call: .openAI(.realtime)) == .noKey, "GPT-Live's key isn't Realtime's")
+    #expect(VoiceProviderState.server(nil, support: nil) == .unknown)
+    #expect(VoiceProviderState.server(.listed([gptLive]), support: nil) == .ready)
+    #expect(VoiceProviderState.server(.listed([gptLive]), support: .supported) == .ready)
+    #expect(VoiceProviderState.server(.listed([keyless]), support: .supported) == .noKey)
+    #expect(VoiceProviderState.server(.listed([gptLive]), support: .unsupported) == .needsUpdate)
+    #expect(VoiceProviderState.server(.listed([]), support: nil) == .needsUpdate, "No models route (a 404)")
+    #expect(VoiceProviderState.server(.listed([]), support: .supported) == .unknown)
+    #expect(VoiceProviderState.server(.noAnswer, support: nil) == .offline)
+    #expect(VoiceProviderState.server(nil, support: .unsupported) == .needsUpdate)
+    #expect(VoiceProviderState.server(.listed([.gemini()]), support: nil) == .ready, "Any engine that runs here counts")
     #expect(VoiceProviderState.phone(hasKey: true) == .ready)
     #expect(VoiceProviderState.phone(hasKey: false) == .noKey)
 
@@ -543,8 +542,9 @@ struct VoiceProviderTests {
     #expect(settings.providerCatalog.active.name == "OpenAI on My Mac")
     #expect(settings.providerCatalog.active.state == .unknown)
 
-    know(models: [server.persistenceID: .listed([ServerVoiceModel(model: "gpt-live-1", provider: "opencode", available: true)])])
-    #expect(settings.providerCatalog.active.name == "OpenCode on My Mac")
+    know(models: [server.persistenceID: .listed([ServerVoiceModel.live("gpt-live-1", provider: .openCode, available: true)])])
+    #expect(settings.providerCatalog.active.name == "Acme live on My Mac")
+    #expect(settings.providerCatalog.active.brand == .openCode)
     #expect(settings.providerCatalog.active.state == .ready)
 
     know(models: [server.persistenceID: .noAnswer])

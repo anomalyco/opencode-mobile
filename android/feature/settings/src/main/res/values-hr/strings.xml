@@ -101,21 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Nove sesije pokreću se u mapi %1$s, gdje je poslužitelj pokrenut.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Nove sesije pokreću se u mapi u kojoj je poslužitelj pokrenut.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Nove sesije pokreću se u projektu koji ste zadnje koristili.</string>
-    <string name="settings_sessions_list_header">Popis sesija</string>
-    <string name="settings_sessions_group_by">Grupiraj po</string>
-    <string name="settings_sessions_open_sessions">Otvorene sesije</string>
     <string name="settings_sessions_open_at_launch">Otvori pri pokretanju</string>
     <string name="settings_sessions_open_at_launch_new_session">Nova sesija</string>
     <string name="settings_sessions_open_at_launch_last_session">Zadnja sesija</string>
     <string name="settings_sessions_open_at_launch_footer">Što aplikacija prikazuje kad je otvorite ili se vratite nakon nekog vremena. Odaberite sesiju opcijom Otvori pri pokretanju u njezinom izborniku.</string>
-    <string name="settings_sessions_open_sessions_footer">Opcija Otvorene sesije drži sesije koje otvorite na vrhu popisa dok ih ne zatvorite.</string>
-    <string name="settings_sessions_servers_header">Prikaži sesije s poslužitelja</string>
-    <string name="settings_sessions_servers_footer">Popis sesija prikazuje i sesije s vaših ostalih poslužitelja. Otvaranjem sesije prebacujete se na njezin poslužitelj.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Prikaži %1$d poslužitelj</item>
-        <item quantity="few">Prikaži sva %1$d poslužitelja</item>
-        <item quantity="other">Prikaži svih %1$d poslužitelja</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Veze</string>
@@ -345,4 +334,15 @@
     <string name="settings_pairing_point_camera">Usmjerite kameru prema QR kodu</string>
     <string name="settings_pairing_paste_link">Zalijepi vezu za uparivanje</string>
     <string name="settings_pairing_computer_hint">Na računalu otvorite OpenCode → Postavke → Uparivanje ili pokrenite %1$s u terminalu.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Dijagnostika veze</string>
+    <string name="settings_diagnosis_footer">Provjerava mrežu, DNS i port za ovaj %1$s kako bi se otkrilo što sprječava povezivanje.</string>
+    <string name="settings_diagnosis_test_connection">Testiraj vezu</string>
+    <string name="settings_diagnosis_testing">Testiranje veze…</string>
+    <string name="settings_diagnosis_test_again">Pokreni test ponovno</string>
+    <string name="settings_diagnosis_scan_new_code">Skeniraj novi QR kod</string>
+    <string name="settings_diagnosis_retry">Ponovi povezivanje</string>
+    <string name="settings_diagnosis_check_passed">Uspješno</string>
+    <string name="settings_diagnosis_check_warning">Upozorenje</string>
+    <string name="settings_diagnosis_check_failed">Neuspješno</string>
 </resources>

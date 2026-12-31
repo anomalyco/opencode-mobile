@@ -30,6 +30,7 @@ import ai.opencode.server.OpenCodeServerEvent
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.ServerLinkClient
 import ai.opencode.server.TranscriptCachePersistence
+import ai.opencode.server.model.OpenCodeAttention
 import ai.opencode.server.model.OpenCodeProject
 import ai.opencode.server.model.OpenCodeSession
 import ai.opencode.server.model.SessionActivity
@@ -63,7 +64,12 @@ internal fun HomeFeature.reduceConnection(state: State, action: Action): HomeRed
         dependency(EventStreamFocusClient).publish(streamFocusOwner, s.streamFocusSessionIDs)
         val composerPersistence = dependency(ComposerPersistence)
         s = s.copy(unsentDrafts = composerPersistence.unsentDrafts(s.server.persistenceID))
-        val load = if (s.isConnected) Reduced(s, Effect.merge(refreshAttention(s), resolveActiveAncestry(s))) else refreshSnapshot(s)
+        val load = if (s.isConnected) {
+            val jobs = refreshRunningJobs(s)
+            Reduced(jobs.state, Effect.merge(refreshAttention(s), jobs.effect, resolveActiveAncestry(s)))
+        } else {
+            refreshSnapshot(s)
+        }
         // The call's and the recording's ongoing-notification buttons.
         val voiceLiveActivity = dependency(VoiceLiveActivityClient)
         val dictationLiveActivity = dependency(DictationLiveActivityClient)
@@ -109,13 +115,15 @@ internal fun HomeFeature.reduceConnection(state: State, action: Action): HomeRed
     is Action.ServerConnected -> {
         // The stream started before any rename since; the name on screen wins.
         val server = action.server.copy(name = state.server.name)
-        val s = state.unsettlingNotices().withServer(server)
+        var s = state.unsettlingNotices().withServer(server)
+        if (server.persistenceID != state.server.persistenceID) s = s.copy(runningJobs = state.runningJobs.cleared())
         // The share sheet offers this server's sessions and sends with its credentials, as soon
         // as it's connected.
         dependency(ShareInboxClient).publishTargets(s.shareTargets)
         Reduced(
             s,
             Effect.merge(
+                Effect.cancel(HomeFeature.CancelID.RunningJobs),
                 Effect.send(Action.ServerEvent(OpenCodeServerEvent.Connected)),
                 readingDefaultDirectory(server),
                 sendToDetail(s, SessionFeature.Action.EventStreamConnected(server)),
@@ -127,7 +135,7 @@ internal fun HomeFeature.reduceConnection(state: State, action: Action): HomeRed
 
     is Action.EventStreamFailed -> {
         val s = state.unsettlingNotices()
-        Reduced(s, requestsDisconnected(s))
+        Reduced(s, Effect.merge(Effect.cancel(HomeFeature.CancelID.RunningJobs), requestsDisconnected(s)))
     }
 
     Action.ConnectionLost -> {
@@ -138,6 +146,7 @@ internal fun HomeFeature.reduceConnection(state: State, action: Action): HomeRed
             Effect.merge(
                 Effect.cancel(HomeFeature.CancelID.Refresh),
                 Effect.cancel(HomeFeature.CancelID.Attention),
+                Effect.cancel(HomeFeature.CancelID.RunningJobs),
                 Effect.cancel(HomeFeature.CancelID.SnapshotRetry),
                 background.effect,
                 requestsDisconnected(s),
@@ -150,32 +159,35 @@ internal fun HomeFeature.reduceConnection(state: State, action: Action): HomeRed
             Reduced(state)
         } else {
             val s = state.unsettlingNotices()
-            Reduced(s, requestsDisconnected(s))
+            Reduced(s, Effect.merge(Effect.cancel(HomeFeature.CancelID.RunningJobs), requestsDisconnected(s)))
         }
     }
 
     Action.SnapshotRetryRequested -> refreshSnapshot(state)
 
-    Action.LastKnownActivityExpired -> Reduced(state)
+    Action.LastKnownActivityExpired -> Reduced(state.copy(runningJobs = state.runningJobs.cleared()), Effect.cancel(HomeFeature.CancelID.RunningJobs))
 
     Action.NetworkRerouted ->
         if (!state.isStreaming || state.credentialsRejected || state.connection.isInBackground) {
             Reduced(state)
         } else {
-            refreshSnapshot(state.unsettlingNotices())
+            resyncSnapshot(state)
         }
 
     Action.RetryConnectionTapped ->
-        if (state.credentialsRejected) Reduced(state) else refreshSnapshot(state.unsettlingNotices())
+        if (state.credentialsRejected) Reduced(state) else resyncSnapshot(state)
+
+    Action.RetryConnectionAllowed ->
+        if (state.credentialsRejected || state.connection.isInBackground) Reduced(state) else refreshSnapshot(state.unsettlingNotices())
 
     Action.SceneBecameActive -> {
         val s = state.returnedToApp(dependency(AppAwayDate).now())
         // Decided on the connection's state before it settles this action.
         val silence = dependency(ServerLinkClient).streamSilence(s.server.persistenceID)
-        if (!s.connection.resyncsWhenActive(silence)) Reduced(s, removeStaleNotifications(s)) else refreshSnapshot(s.unsettlingNotices())
+        if (!s.connection.resyncsWhenActive(silence)) Reduced(s, removeStaleNotifications(s)) else resyncSnapshot(s)
     }
 
-    Action.ReconnectingGraceElapsed, is Action.OfflineGraceElapsed -> Reduced(state)
+    Action.RetryConnectionBlocked, Action.ReconnectingGraceElapsed, is Action.OfflineGraceElapsed -> Reduced(state)
 
     is Action.SnapshotRefreshed -> snapshotRefreshed(state, action)
 
@@ -184,21 +196,37 @@ internal fun HomeFeature.reduceConnection(state: State, action: Action): HomeRed
 
     is Action.ActiveAncestryResolved -> activeAncestryResolved(state, action.parents)
 
-    is Action.AttentionRefreshed -> {
-        val sessionIDs = action.sessionIDs
-        var s = state.copy(attentionSessionIDs = sessionIDs)
-        // The read the list started: from here on, changes are news.
-        if (s.noticeReadiness == State.NoticeReadiness.listed) s = s.copy(noticeReadiness = State.NoticeReadiness.settled)
-        var snapshots = s.sessionSnapshots
-        for ((id, snapshot) in s.sessionSnapshots) {
-            val rootID = snapshot.family.firstOrNull { it.parentID == null }?.id ?: snapshot.session.parentID ?: id
-            if (rootID in sessionIDs) continue
-            snapshots = snapshots + (id to snapshot.pruneRequests { it is PendingRequest.Permission || it.sessionID != "global" })
-        }
-        Reduced(if (snapshots == s.sessionSnapshots) s else s.copy(sessionSnapshots = snapshots))
-    }
+    is Action.AttentionRefreshed -> attentionRefreshed(state, OpenCodeAttention(approvals = action.sessionIDs))
+
+    is Action.AttentionBreakdownRefreshed ->
+        if (action.serverID != state.server.persistenceID) Reduced(state) else attentionRefreshed(state, action.attention)
+
+    is Action.RunningJobsRefreshed -> runningJobsRefreshed(state, action)
 
     else -> Reduced(state)
+}
+
+private fun HomeFeature.resyncSnapshot(state: State): HomeReduced {
+    val refreshed = refreshSnapshot(state.unsettlingNotices())
+    return Reduced(refreshed.state, Effect.merge(Effect.cancel(HomeFeature.CancelID.RunningJobs), refreshed.effect))
+}
+
+private fun attentionRefreshed(state: State, attention: OpenCodeAttention): HomeReduced {
+    val sessionIDs = attention.all
+    var s = state.copy(attentionSessionIDs = sessionIDs, questionSessionIDs = attention.questions)
+    val cached = s.cachedHomeSnapshot
+    if (cached != null && (sessionIDs != cached.attentionSessionIDs.orEmpty() || attention.questions != cached.questionSessionIDs.orEmpty())) {
+        s = s.persistingSnapshot(dependency(HomeSnapshotDate).now())
+    }
+    // The read the list started: from here on, changes are news.
+    if (s.noticeReadiness == State.NoticeReadiness.listed) s = s.copy(noticeReadiness = State.NoticeReadiness.settled)
+    var snapshots = s.sessionSnapshots
+    for ((id, snapshot) in s.sessionSnapshots) {
+        val rootID = snapshot.family.firstOrNull { it.parentID == null }?.id ?: snapshot.session.parentID ?: id
+        if (rootID in sessionIDs) continue
+        snapshots = snapshots + (id to snapshot.pruneRequests { it is PendingRequest.Permission || it.sessionID != "global" })
+    }
+    return Reduced(if (snapshots == s.sessionSnapshots) s else s.copy(sessionSnapshots = snapshots))
 }
 
 private fun HomeFeature.snapshotRefreshed(state: State, action: Action.SnapshotRefreshed): HomeReduced {
@@ -217,13 +245,15 @@ private fun HomeFeature.snapshotRefreshed(state: State, action: Action.SnapshotR
     for ((sessionID, isRunning) in runChanges) {
         if (isRunning) snapshotActive += sessionID else snapshotActive -= sessionID
     }
-    s = s.copy(runChangesDuringRefresh = emptyMap())
+    val appliedAgents = s.agentsAppliedDuringRefresh
+    s = s.copy(runChangesDuringRefresh = emptyMap(), agentsAppliedDuringRefresh = emptyMap())
     snapshotActive.removeAll(recentlyDeleted)
     val previousUpdatedAt = s.sessions.associate { it.id to it.updatedAt }
     val localActivity = s.localActivity.toMutableMap()
     val locallyViewed = s.locallyViewedMilliseconds.toMutableMap()
     val snapshotSessions: List<OpenCodeSession> = incoming.sessions.filter { it.id !in recentlyDeleted }.map { listed ->
         var session = listed
+        appliedAgents[session.id]?.let { session = session.copy(agent = it) }
         localActivity[session.id]?.let { local ->
             if (session.updatedAt > local.serverUpdatedAt) {
                 localActivity -= session.id
@@ -270,7 +300,7 @@ private fun HomeFeature.snapshotRefreshed(state: State, action: Action.SnapshotR
         searchesServer = searched.effect
     }
     var parents = s.activeSessionParents + (incoming.activeSessionParents ?: emptyMap())
-    if (parents.size > HomeFeature.parentLinkLimit) parents = SessionActivity.ancestry(s.activeSessionIDs, parents)
+    if (parents.size > HomeFeature.parentLinkLimit) parents = SessionActivity.ancestry(s.workingSessionIDs, parents)
     s = s.copy(activeSessionParents = parents)
     // A run that started mid-request after the active read may belong to a subagent whose
     // ancestry that request didn't look up.
@@ -354,6 +384,8 @@ private fun HomeFeature.snapshotRefreshed(state: State, action: Action.SnapshotR
         s.noticeReadiness != State.NoticeReadiness.settled ||
         HomeFeature.attentionDirectories(s).toSet() != previousAttentionDirectories.toSet()
     val attention = if (needsAttentionRefresh) refreshAttention(s) else Effect.none()
+    val jobs = refreshRunningJobs(s, isLive = wasConnected && s.isEventStreamLive)
+    s = jobs.state
     val ancestry = resolveActiveAncestry(s)
     // A few at a time, behind the open session's own read.
     val drained = drainDirtyCachedTranscripts(s)
@@ -363,7 +395,8 @@ private fun HomeFeature.snapshotRefreshed(state: State, action: Action.SnapshotR
     val voiceNotified = notifyVoiceSnapshot(s, snapshotActive)
     s = voiceNotified.state
     var retry: Effect<Action> = Effect.none()
-    if (unattributed) {
+    val agentRaced = incoming.sessions.any { listed -> appliedAgents[listed.id]?.let { it != listed.agent } == true }
+    if (unattributed || agentRaced) {
         val refreshed = refreshSnapshot(s)
         s = refreshed.state
         retry = refreshed.effect
@@ -373,7 +406,9 @@ private fun HomeFeature.snapshotRefreshed(state: State, action: Action.SnapshotR
         Effect.cancel(HomeFeature.CancelID.SnapshotRetry),
         Effect.cancel(HomeFeature.CancelID.LastKnownActivity),
         Effect.cancel(HomeFeature.CancelID.ConnectionGrace),
+        Effect.cancel(HomeFeature.CancelID.LocalNetworkCheck),
         retry,
+        jobs.effect,
     )
     // The open screen hears the server is back, a draft too: a draft that becomes a session in
     // place starts its polls from there.
@@ -421,7 +456,7 @@ private fun HomeFeature.activeAncestryResolved(state: State, resolved: Map<Strin
         added = true
     }
     if (!added) return Reduced(state)
-    if (parents.size > HomeFeature.parentLinkLimit) parents = SessionActivity.ancestry(state.activeSessionIDs, parents)
+    if (parents.size > HomeFeature.parentLinkLimit) parents = SessionActivity.ancestry(state.workingSessionIDs, parents)
     val s = state.copy(activeSessionParents = parents).persistingSnapshot(dependency(HomeSnapshotDate).now())
     val known = s.knownParents
     val activeIDs = s.activeSessionIDs
@@ -444,7 +479,7 @@ internal fun HomeFeature.refreshSnapshot(state: State): HomeReduced {
     val client = dependency(OpenCodeClient)
     val clock = dependency(Clock)
     return Reduced(
-        state,
+        if (state.agentsAppliedDuringRefresh.isEmpty()) state else state.copy(agentsAppliedDuringRefresh = emptyMap()),
         Effect.run<Action> { send ->
             clock.sleep(250.milliseconds)
             val snapshot = try {
@@ -474,9 +509,11 @@ internal const val attentionDirectoryLimit = 8
 internal fun HomeFeature.Companion.attentionDirectories(state: State): List<String> {
     val busy = state.busySessionIDs
     val openID = state.sessionDetail?.session?.id
+    val executing = if (state.runningJobs.owners.isEmpty()) busy else state.parentSources.busy(state.activeSessionIDs)
+    val isPrimary = { id: String -> id in executing || id in state.attentionSessionIDs || id == openID }
     val hot = state.sessions
         .filter { it.id in busy || it.id in state.attentionSessionIDs || it.id == openID }
-        .sortedByDescending { it.updatedAt }
+        .sortedWith(compareByDescending<OpenCodeSession> { isPrimary(it.id) }.thenByDescending { it.updatedAt })
     val seen = HashSet<String>()
     return hot.mapNotNull { if (seen.add(it.directory)) it.directory else null }.take(attentionDirectoryLimit)
 }
@@ -490,15 +527,17 @@ internal fun HomeFeature.refreshAttention(state: State): Effect<Action> {
     val board = dependency(VoiceSessionBoardClient)
     return Effect.run<Action> { send ->
         clock.sleep(150.milliseconds)
-        val sessionIDs = try {
-            client.homeAttention(server, roots, directories)
+        val refreshed: Action? = try {
+            val breakdown = client.homeAttentionBreakdown
+            if (breakdown != null) Action.AttentionBreakdownRefreshed(server.persistenceID, breakdown(server, roots, directories))
+            else Action.AttentionRefreshed(client.homeAttention(server, roots, directories))
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: Exception) {
             null
         }
-        if (sessionIDs != null) {
-            send(Action.AttentionRefreshed(sessionIDs))
+        if (refreshed != null) {
+            send(refreshed)
             board.attentionRead(server.persistenceID, true)
         } else if (currentCoroutineContext().isActive) {
             // Kept rows stay on screen, but the delegator reports them as unknown.
@@ -544,7 +583,7 @@ internal val State.voiceSessionBoardInput: VoiceSessionBoardInput?
         return VoiceSessionBoardInput(
             status = statusSnapshot(busy = emptySet()),
             sessions = sessions,
-            activeSessionIDs = activeSessionIDs,
+            activeSessionIDs = workingSessionIDs,
             parents = parentSources,
             pinnedSessionKeys = pinnedSessionKeys,
             openSessionID = sessionDetail?.session?.id,

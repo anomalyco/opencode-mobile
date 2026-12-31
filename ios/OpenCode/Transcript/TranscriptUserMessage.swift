@@ -11,6 +11,7 @@ nonisolated struct TranscriptUserMessage: Equatable, Sendable {
   var text: String
   var images: [OpenCodeImageAttachment]
   var files: [OpenCodeTranscriptFile]
+  var quotes: [OpenCodeQuote] = []
   /// Set while the message waits in the inbox.
   var pending: OpenCodeDelivery?
   /// The voice agent sent it on the user's behalf: a Voice message, with the
@@ -29,17 +30,18 @@ nonisolated struct TranscriptUserMessage: Equatable, Sendable {
     var text = ""
     var images: [OpenCodeImageAttachment] = []
     var files: [OpenCodeTranscriptFile] = []
+    var quotes: [OpenCodeQuote] = []
     var source: OpenCodePromptSource?
     for item in items {
       guard TranscriptEntry.promptID(for: item) == id else { return nil }
       switch item {
-      case let .userText(_, value, origin): text = value; source = origin
+      case let .userText(_, value, origin, itemQuotes): text = value; source = origin; quotes = itemQuotes ?? []
       case let .userImages(_, value): images = value
       case let .userFiles(_, value): files = value
       default: return nil
       }
     }
-    self.init(id: id, text: text, images: images, files: files, pending: nil, source: source)
+    self.init(id: id, text: text, images: images, files: files, quotes: quotes, pending: nil, source: source)
   }
 
   /// A plain pending message; compaction and notices keep their own rows.
@@ -52,6 +54,7 @@ nonisolated struct TranscriptUserMessage: Equatable, Sendable {
       files: input.files.enumerated().map { index, file in
         OpenCodeTranscriptFile(id: "\(input.id)-file-\(index)", name: file.name, mime: file.mime, path: file.path)
       } + input.input.inlineFiles,
+      quotes: input.input.quotes,
       pending: input.delivery,
       source: input.input.source
     )
@@ -59,13 +62,14 @@ nonisolated struct TranscriptUserMessage: Equatable, Sendable {
 
   init(
     id: String, text: String, images: [OpenCodeImageAttachment], files: [OpenCodeTranscriptFile],
-    pending: OpenCodeDelivery?, source: OpenCodePromptSource? = nil
+    quotes: [OpenCodeQuote] = [], pending: OpenCodeDelivery?, source: OpenCodePromptSource? = nil
   ) {
     self.id = id
     self.source = source
     self.text = text
     self.images = images
     self.files = files
+    self.quotes = quotes
     self.pending = pending
     var parsedDelegation = VoiceHandoff.parse(text)
     if parsedDelegation != nil, files.contains(where: { $0.name.hasPrefix("voice-call-") }) {
@@ -95,7 +99,7 @@ nonisolated struct TranscriptUserMessage: Equatable, Sendable {
     for item in items {
       guard TranscriptEntry.promptID(for: item) == id else { return false }
       switch item {
-      case let .userText(_, value, origin):
+      case let .userText(_, value, origin, _):
         text = value
         source = origin
       case .userImages, .userFiles:
@@ -211,14 +215,15 @@ struct TranscriptUserMessageView: View {
     return [message.pending?.pendingLabel, deliveryNote].compactMap { $0 }.joined(separator: ", ")
   }
 
-  /// The message's surfaces, top to bottom: images, files, a location, the bubble.
-  private enum Surface: CaseIterable { case images, files, location, bubble }
+  /// The message's surfaces, top to bottom: images, files, quotes, a location, the bubble.
+  private enum Surface: CaseIterable { case images, files, quotes, location, bubble }
 
   private var surfaces: [Surface] {
     Surface.allCases.filter { surface in
       switch surface {
       case .images: !message.images.isEmpty
       case .files: !message.files.isEmpty
+      case .quotes: !message.quotes.isEmpty
       case .location: message.location != nil
       case .bubble: !message.displayText.isEmpty
       }
@@ -248,6 +253,10 @@ struct TranscriptUserMessageView: View {
         if !message.images.isEmpty { images }
         if !message.files.isEmpty {
           TranscriptFileChips(files: message.files, onOpen: isPending ? nil : onOpenFile, trailingCorners: corners(.files))
+            .opacity(isPending ? 0.6 : 1)
+        }
+        if !message.quotes.isEmpty {
+          TranscriptQuoteCards(quotes: message.quotes, trailingCorners: corners(.quotes))
             .opacity(isPending ? 0.6 : 1)
         }
         if let location = message.location {

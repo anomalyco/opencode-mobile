@@ -78,7 +78,25 @@
     <string name="composer_request_summary_show_command_action">显示完整命令</string>
     <string name="composer_request_summary_show_details_action">显示完整详情</string>
     <string name="composer_request_allow_once">允许一次</string>
+    <string name="composer_request_allow">允许</string>
     <string name="composer_request_sending_description">正在发送</string>
+    <string name="composer_permission_command">运行此命令？</string>
+    <string name="composer_permission_commands">运行这些命令？</string>
+    <string name="composer_permission_read">读取此文件？</string>
+    <string name="composer_permission_reads">读取这些文件？</string>
+    <string name="composer_permission_edit">编辑此文件？</string>
+    <string name="composer_permission_edits">编辑这些文件？</string>
+    <string name="composer_permission_directory">访问此外部目录？</string>
+    <string name="composer_permission_fetch">获取此 URL？</string>
+    <string name="composer_permission_api">调用 OpenCode API？</string>
+    <string name="composer_permission_search">搜索网页？</string>
+    <string name="composer_permission_glob">查找匹配的文件？</string>
+    <string name="composer_permission_grep">搜索文件内容？</string>
+    <string name="composer_permission_skill">加载此技能？</string>
+    <string name="composer_permission_question">提出问题？</string>
+    <string name="composer_permission_todos">更新任务列表？</string>
+    <string name="composer_permission_task">启动此子代理？</string>
+    <string name="composer_permission_tool">允许 %1$s？</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">由 %1$s 请求</string>

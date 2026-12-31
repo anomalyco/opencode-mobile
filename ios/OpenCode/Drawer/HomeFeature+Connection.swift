@@ -77,10 +77,11 @@ extension HomeFeature {
       // a return that skipped it decides now.
       let returned = returnToApp(&state)
       // Decided on the connection's state before it settles this action.
-      guard state.connection.resyncsWhenActive(silence: serverLink.streamSilence(state.server.persistenceID)) else { return returned }
+      let hiddenEffect = pruneAndScheduleHidden(&state)
+      guard state.connection.resyncsWhenActive(silence: serverLink.streamSilence(state.server.persistenceID)) else { return .merge(returned, hiddenEffect) }
       state.unsettleNotices()
       state.jobsRefreshGate.reset()
-      return .merge(returned, .cancel(id: CancelID.runningJobs), refreshSnapshot(&state, immediate: true))
+      return .merge(returned, hiddenEffect, .cancel(id: CancelID.runningJobs), refreshSnapshot(&state, immediate: true))
 
     case .reconnectingGraceElapsed, .offlineGraceElapsed:
       return .none
@@ -131,7 +132,9 @@ extension HomeFeature {
     eventStreamFocus.publish(sceneWindow.id, state.streamFocusSessionIDs)
     let voiceLiveActivity = voiceLiveActivity
     let dictationLiveActivity = dictationLiveActivity
+    let hiddenEffect = pruneAndScheduleHidden(&state)
     return .merge(
+      hiddenEffect,
       state.isConnected
         ? .merge(refreshAttention(state), refreshRunningJobs(&state), resolveActiveAncestry(state))
         : refreshSnapshot(&state, immediate: true),
@@ -260,7 +263,8 @@ extension HomeFeature {
           && !state.recentlyDeletedIDs.contains(session.id)
           && (keepsOlderPages || session.id == openRootID || state.isPinned(session.id) || adopted.contains(session.id))
       }
-      state.sessions = snapshot.sessions + carried
+      let mergedSessions = snapshot.sessions + carried
+      if state.sessions != mergedSessions { state.sessions = mergedSessions }
       if !keepsOlderPages, !state.sessionPages.older.isLoading,
          state.sessionPages.older.next != snapshot.nextCursor || state.sessionPages.older.failed {
         state.sessionPages.older.next = snapshot.nextCursor
@@ -268,7 +272,7 @@ extension HomeFeature {
       }
       // A search typed before the list knew it had more pages asks now.
       let searchesServer = state.sessionPages.search == nil ? sessionSearchChanged(&state) : .none
-      state.activeSessionIDs = snapshot.activeSessionIDs
+      if state.activeSessionIDs != snapshot.activeSessionIDs { state.activeSessionIDs = snapshot.activeSessionIDs }
       state.activeSessionParents.merge(snapshot.activeSessionParents ?? [:]) { _, new in new }
       if state.activeSessionParents.count > Self.parentLinkLimit {
         state.activeSessionParents = SessionActivity.ancestry(of: state.workingSessionIDs, parents: state.activeSessionParents)
@@ -357,6 +361,7 @@ extension HomeFeature {
       state.lastKnownActivityDeadline = nil
       if !state.connection.isRecoverySettled { state.connection.settleRecovery() }
       state.initializeInbox()
+      let hiddenEffect = pruneAndScheduleHidden(&state)
       let needsAttentionRefresh = !wasConnected
         || !state.isEventStreamLive
         || state.noticeReadiness != .settled
@@ -378,7 +383,8 @@ extension HomeFeature {
         .cancel(id: CancelID.snapshotRetry),
         .cancel(id: CancelID.lastKnownActivity),
         .cancel(id: CancelID.connectionGrace),
-        unattributed ? refreshSnapshot(&state) : .none
+        unattributed ? refreshSnapshot(&state) : .none,
+        hiddenEffect
       )
       // The open screen hears the server is back, a draft too: a draft that
       // becomes a session in place starts its polls from there.
@@ -415,10 +421,12 @@ extension HomeFeature {
   private func reduceActiveAncestryResolved(_ parents: [String: String], into state: inout State) -> Effect<Action> {
     let previousDirectories = Self.attentionDirectories(state)
     var added = false
-    for (childID, parentID) in parents where state.activeSessionParents[childID] != parentID {
-      state.activeSessionParents[childID] = parentID
+    var merged = state.activeSessionParents
+    for (childID, parentID) in parents where merged[childID] != parentID {
+      merged[childID] = parentID
       added = true
     }
+    if added { state.activeSessionParents = merged }
     let releasedAncestryHold = state.jobsRefreshGate.markAncestryDelivered()
     guard added else {
       return releasedAncestryHold ? flushDeferredDoneNotices(&state) : .none
@@ -444,7 +452,27 @@ extension HomeFeature {
 
   @inline(never)
   private func reduceAttentionRefreshed(_ sessionIDs: Set<String>, into state: inout State) -> Effect<Action> {
-    state.attentionSessionIDs = sessionIDs
+    // Fallback path has no question/approval split, so clear any previous
+    // question classification rather than keeping a stale one over an approval.
+    applyAttentionRefreshed(sessionIDs, questions: [], into: &state)
+  }
+
+  @inline(never)
+  func applyAttentionRefreshed(_ sessionIDs: Set<String>, questions: Set<String>, into state: inout State) -> Effect<Action> {
+    var attentionChanged = false
+    if state.attentionSessionIDs != sessionIDs {
+      state.attentionSessionIDs = sessionIDs
+      attentionChanged = true
+    }
+    let nextQuestions = questions.intersection(sessionIDs)
+    if nextQuestions != state.sidebarUI.questionSessionIDs {
+      state.sidebarUI.questionSessionIDs = nextQuestions
+      attentionChanged = true
+    }
+    if attentionChanged, state.cachedHomeSnapshots[state.server.persistenceID] != nil {
+      state.persistSnapshot(at: snapshotDate.now)
+    }
+    let hiddenEffect = pruneAndScheduleHidden(&state)
     // The read the list started: from here on, changes are news.
     if state.noticeReadiness == .listed { state.noticeReadiness = .settled }
     for (id, snapshot) in state.sessionSnapshots {
@@ -457,7 +485,7 @@ extension HomeFeature {
       pruned.pruneRequests { $0 is OpenCodePermissionRequest || $0.sessionID != "global" }
       if pruned != snapshot { state.sessionSnapshots[id] = pruned }
     }
-    return .none
+    return hiddenEffect
   }
 
   /// Debounced and serialized: event bursts (subagent swarms finishing)
@@ -640,10 +668,19 @@ extension HomeFeature {
     let server = state.server
     let roots = state.sessions
     let directories = Self.attentionDirectories(state)
+    let fetchBreakdown = openCodeClient.homeAttentionBreakdown
+    let fetchAttention = openCodeClient.homeAttention
     let board = voiceSessionBoard
     return .run { send in
       try await clock.sleep(for: .milliseconds(150))
-      if let sessionIDs = try? await openCodeClient.homeAttention(server, roots, directories) {
+      if let fetchBreakdown {
+        if let result = try? await fetchBreakdown(server, roots, directories) {
+          await send(.sidebar(.attentionBreakdownRefreshed(serverID: server.persistenceID, attention: result)))
+          board.attentionRead(server.persistenceID, true)
+        } else if !Task.isCancelled {
+          board.attentionRead(server.persistenceID, false)
+        }
+      } else if let sessionIDs = try? await fetchAttention(server, roots, directories) {
         await send(.attentionRefreshed(sessionIDs))
         board.attentionRead(server.persistenceID, true)
       } else if !Task.isCancelled {

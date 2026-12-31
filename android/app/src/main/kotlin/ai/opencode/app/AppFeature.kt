@@ -30,6 +30,7 @@ import ai.opencode.feature.drawer.HomeSnapshotDate
 import ai.opencode.feature.drawer.InboxSidebarFeature
 import ai.opencode.feature.drawer.keepingSettings
 import ai.opencode.feature.drawer.persistingSnapshot
+import ai.opencode.feature.drawer.restoringCachedAttention
 import ai.opencode.feature.media.BrowserFeature
 import ai.opencode.feature.session.SessionFeature
 import ai.opencode.feature.session.hasLiveDictation
@@ -50,6 +51,9 @@ import ai.opencode.feature.voice.VoiceCallLogClient
 import ai.opencode.feature.voice.VoiceCallServiceClient
 import ai.opencode.feature.voice.VoiceFeature
 import ai.opencode.server.CachedHomeSnapshot
+import ai.opencode.server.ConnectionDiagnosis
+import ai.opencode.server.ConnectionDoctor
+import ai.opencode.server.ConnectionDoctorInput
 import ai.opencode.server.ConnectionFailureDetail
 import ai.opencode.server.LocalNetworkPermission
 import ai.opencode.server.OpenCodeClient
@@ -57,6 +61,7 @@ import ai.opencode.server.ServerLinkClient
 import ai.opencode.server.OpenCodeClientError
 import ai.opencode.server.OpenCodePairingLink
 import ai.opencode.server.OpenCodeServer
+import ai.opencode.server.ServerAddress
 import ai.opencode.server.ServerSharedKeys
 import ai.opencode.server.friendlyName
 import ai.opencode.server.model.OpenCodeHomeSnapshot
@@ -153,6 +158,9 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
                 val context: FailureContext? = null,
                 /** Android 17's local network access is off for this server; Settings can turn it on. */
                 val localNetworkDenied: Boolean = false,
+                /** Why it failed, in plain words: from the errors at once, then the opt-in test's. */
+                val diagnosis: ConnectionDiagnosis? = null,
+                val isDiagnosing: Boolean = false,
             ) : Connection
             /** Left the session list on purpose to pick a server; must not auto-reconnect. */
             data object Picking : Connection
@@ -207,11 +215,17 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
                 return null
             }
 
+        internal val typedServerURL: String
+            get() {
+                val savedURLs = (listOfNotNull(editingSavedServer) + knownServers).map { it.url }
+                return ServerAddress.of(withDefaultScheme(serverURL.trim())).keepingSpelling(savedURLs)
+            }
+
         /** Placeholder for the Name field: the address's friendly name once typed, or "Optional". */
         val credentialNamePrompt: String
             get() {
-                val address = withDefaultScheme(serverURL.trim())
-                if (address.isEmpty()) return localized(R.string.app_server_form_name_placeholder)
+                if (serverURL.isBlank()) return localized(R.string.app_server_form_name_placeholder)
+                val address = typedServerURL
                 var target = server.copy(name = null, url = address)
                 val original = editingSavedServer
                 if (original != null && address != original.url) target = target.copy(alternateURLs = emptyList(), preferredURLs = emptyList(), reportedHostname = null)
@@ -261,6 +275,8 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         val errorContext: FailureContext? get() = (connection as? Connection.Failed)?.context
         val errorPhase: FailureContext.Phase? get() = (connection as? Connection.Failed)?.let { it.context?.phase ?: it.phase }
         val errorNeedsLocalNetwork: Boolean get() = (connection as? Connection.Failed)?.localNetworkDenied == true
+        val errorDiagnosis: ConnectionDiagnosis? get() = (connection as? Connection.Failed)?.diagnosis
+        val isDiagnosingConnection: Boolean get() = (connection as? Connection.Failed)?.isDiagnosing == true
 
         /** Fills the connection form with a complete target. */
         fun load(server: OpenCodeServer): State = copy(
@@ -289,6 +305,7 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
                     lines += listOf("", context.detailText)
                 }
             }
+            errorDiagnosis?.let { lines += listOf("", it.reportText) }
             return (lines + listOf("", "Message:", message)).joinToString("\n")
         }
 
@@ -311,7 +328,7 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
                 // A restored Home reconnects, and its cached run state expires on its own.
                 val home = state.home ?: return state
                 return state.copy(
-                    home = home.copy(
+                    home = home.restoringCachedAttention(cache).copy(
                         connection = home.connection.copy(
                             connectionStatus = HomeConnectionFeature.State.ConnectionStatus.reconnecting,
                             lastKnownActivityDeadline = HomeFeature.lastKnownActivityDeadline(cache?.capturedAt, dependency(HomeSnapshotDate).now()),
@@ -508,12 +525,17 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         data class PairingConfirmed(val id: String) : Action
         data class PairingCancelled(val id: String) : Action
         data object PairingErrorDismissed : Action
-        data class PairingRedeemed(val attemptID: Int, val result: Result<OpenCodeServer>) : Action
-        data class HealthResponse(val attemptID: Int, val result: Result<OpenCodeServer>) : Action
+        data class PairingRedeemed(val attemptID: Int, val result: Result<OpenCodeServer>, val localNetworkDenied: Boolean = false) : Action
+        data class HealthResponse(val attemptID: Int, val result: Result<OpenCodeServer>, val localNetworkDenied: Boolean = false) : Action
         data class CopyTextTapped(val text: String) : Action
         /** Copies the failed connection's report. */
         data object CopyErrorReportTapped : Action
         data object LocalNetworkSettingsTapped : Action
+        /** The error card's one fix for its diagnosis. */
+        /** The error card appeared for a failed attempt: explain it from what's already known. */
+        data object ConnectionDiagnosisRequested : Action
+        data class ConnectionFixTapped(val action: ConnectionDiagnosis.Action) : Action
+        data class ConnectionTestFinished(val attemptID: Int, val diagnosis: ConnectionDiagnosis) : Action
         data class Home(val action: HomeFeature.Action) : Action
         data class Resonance(val action: ResonanceFeature.Action) : Action
         data class ClientTools(val action: ClientToolsFeature.Action) : Action
@@ -676,7 +698,7 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
             }
         }
         is Action.ServerTapped -> selectServer(action.server, state)
-        Action.ReturnToServerTapped -> state.returnServer?.let { selectServer(it, state) } ?: Reduced(state)
+        Action.ReturnToServerTapped -> returnToPreviousServer(state)
         is Action.ServerDeleted -> serverDeleted(state, action.server)
         Action.ScanPairingCodeTapped -> cancelConnection(beginScanningPairingCode(state.copy(pasteError = null)))
         Action.ScannerDismissed -> {
@@ -704,6 +726,20 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         Action.LocalNetworkSettingsTapped -> {
             val localNetwork = dependency(LocalNetworkPermission)
             Reduced(state, Effect.run { localNetwork.openSettings() })
+        }
+        Action.ConnectionDiagnosisRequested -> {
+            val failed = state.connection as? State.Connection.Failed
+            // Android's own local network prompt explains that failure, with Open Settings.
+            val input = failed?.takeIf { !it.localNetworkDenied && it.diagnosis == null }?.let { doctorInput(state, it) }
+            if (failed == null || input == null) Reduced(state)
+            else Reduced(state.copy(connection = failed.copy(diagnosis = dependency(ConnectionDoctor).instantDiagnose(input))))
+        }
+        is Action.ConnectionFixTapped -> connectionFixTapped(state, action.action)
+        is Action.ConnectionTestFinished -> {
+            val failed = state.connection as? State.Connection.Failed
+            // A new attempt has replaced the one tested.
+            if (failed == null || failed.context?.attempt != action.attemptID) Reduced(state)
+            else Reduced(state.copy(connection = failed.copy(diagnosis = action.diagnosis, isDiagnosing = false)))
         }
         is Action.CopyTextTapped -> copyText(state, action.text)
         Action.CopyErrorReportTapped -> {
@@ -740,8 +776,8 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         var next = state
         // Opened over Home from the drawer: a failure offers the way back.
         state.homeServer?.let { next = next.copy(returnServer = it) }
-        next = next.copy(serverURL = withDefaultScheme(state.serverURL.trim()))
         val original = next.editingSavedServer
+        next = next.copy(serverURL = next.typedServerURL)
         // A changed address replaces the old one; stale pairing alternates must not silently
         // reconnect to the address the user just edited.
         if (original != null && next.serverURL != original.url) next = next.copy(alternateURLs = emptyList(), preferredURLs = emptyList(), reportedHostname = null)
@@ -791,10 +827,6 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
 
     private fun homeDelegate(state: State, action: HomeFeature.DelegateAction): Reduced<State, Action> = when (action) {
         is HomeFeature.DelegateAction.ServerSwitchTapped -> switchServer(action.server, state)
-        is HomeFeature.DelegateAction.SessionOnServerTapped -> {
-            val pending = NotificationDestination(serverKey = action.server.persistenceID, sessionID = action.sessionID)
-            switchServer(action.server, state.copy(pendingNotification = pending), preservingPending = true)
-        }
         is HomeFeature.DelegateAction.ServerRenamed -> Reduced(renameServer(action.server, action.name, state))
         is HomeFeature.DelegateAction.EditServerRequested -> Reduced(editServer(action.server, state))
         is HomeFeature.DelegateAction.ServerRemovalConfirmed -> serverDeleted(state, action.server)
@@ -1004,7 +1036,7 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
             return Reduced(
                 state.copy(
                     connectionAttempt = null,
-                    connection = failed(clientError, attempt.server, FailureContext.of(attempt.server, FailureContext.Phase.Pair, action.attemptID, clientError.connectionFailures)),
+                    connection = failed(clientError, FailureContext.of(attempt.server, FailureContext.Phase.Pair, action.attemptID, clientError.connectionFailures), action.localNetworkDenied),
                     resonance = resonance,
                     resonanceRetryArrival = if (terminal) null else state.resonanceRetryArrival,
                 ),
@@ -1029,7 +1061,7 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
             return Reduced(
                 state.copy(
                     connectionAttempt = null,
-                    connection = failed(clientError, attempt.server, FailureContext.of(attempt.server, FailureContext.Phase.Connect, action.attemptID, clientError.connectionFailures)),
+                    connection = failed(clientError, FailureContext.of(attempt.server, FailureContext.Phase.Connect, action.attemptID, clientError.connectionFailures), action.localNetworkDenied),
                     home = state.home?.copy(switchingTo = null),
                 ),
             )
@@ -1175,13 +1207,8 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         val localNetwork = dependency(LocalNetworkPermission)
         val health = Effect.run<Action> { send ->
             // Android 17 asks on the first local network connection.
-            if (localNetwork.blocks(attempt.server)) localNetwork.request()
-            val result = try {
-                Result.success(link.probe(attempt.server))
-            } catch (error: OpenCodeClientError) {
-                Result.failure(error)
-            }
-            send(Action.HealthResponse(attempt.id, result))
+            val outcome = localNetwork.attempting(attempt.server) { link.probe(attempt.server) }
+            send(Action.HealthResponse(attempt.id, outcome.result, outcome.isBlocked))
         }
         return Reduced(
             next,
@@ -1194,9 +1221,54 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
     }
 
     /** A failure while local network access is off says so, instead of the bare timeout. */
-    private fun failed(error: OpenCodeClientError, server: OpenCodeServer, context: FailureContext): State.Connection.Failed {
-        if (!dependency(LocalNetworkPermission).blocks(server)) return State.Connection.Failed(message = error.message, context = context)
+    private fun failed(error: OpenCodeClientError, context: FailureContext, localNetworkDenied: Boolean): State.Connection.Failed {
+        if (!localNetworkDenied) return State.Connection.Failed(message = error.message, context = context)
         return State.Connection.Failed(message = LocalNetworkPermission.DENIED_MESSAGE, context = context, localNetworkDenied = true)
+    }
+
+    /**
+     * What the connection doctor checks: the addresses the failure tried (or its target), and,
+     * outside pairing, the server in the form with its saved password and headers.
+     */
+    private fun doctorInput(state: State, failed: State.Connection.Failed): ConnectionDoctorInput? {
+        val context = failed.context ?: return null
+        val isPairing = context.phase == FailureContext.Phase.Pair
+        val urls = mutableListOf<String>()
+        for (detail in context.details) urls += detail.endpoint
+        if (urls.isEmpty()) urls += context.target
+        if (!isPairing) urls += state.server.candidateURLs
+        return ConnectionDoctorInput(
+            isPairing = isPairing,
+            candidateURLs = urls,
+            errorMessage = failed.message,
+            priorDetails = context.details,
+            server = if (isPairing) null else state.server,
+        )
+    }
+
+    private fun connectionFixTapped(state: State, action: ConnectionDiagnosis.Action): Reduced<State, Action> {
+        val failed = state.connection as? State.Connection.Failed ?: return Reduced(state)
+        return when (action) {
+            ConnectionDiagnosis.Action.runActiveTest -> {
+                val input = doctorInput(state, failed) ?: return Reduced(state)
+                val attempt = failed.context?.attempt ?: return Reduced(state)
+                if (failed.isDiagnosing) return Reduced(state)
+                val doctor = dependency(ConnectionDoctor)
+                Reduced(
+                    state.copy(connection = failed.copy(isDiagnosing = true)),
+                    Effect.run { send -> send(Action.ConnectionTestFinished(attempt, doctor.runActiveTest(input))) },
+                )
+            }
+            ConnectionDiagnosis.Action.scanNewQR -> reduceCore(state, Action.ScanPairingCodeTapped)
+            ConnectionDiagnosis.Action.retry ->
+                if (state.errorPhase == FailureContext.Phase.Pair) reduceCore(state, Action.ScanPairingCodeTapped)
+                else reduceCore(state, Action.ConnectButtonTapped)
+            ConnectionDiagnosis.Action.editServer -> {
+                val saved = state.knownServers.firstOrNull { it.persistenceID == state.server.persistenceID }
+                if (saved != null) reduceCore(state, Action.EditServerTapped(saved))
+                else Reduced(state.copy(isEditingServer = true))
+            }
+        }
     }
 
     companion object {

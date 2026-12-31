@@ -100,20 +100,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Nýggjar setur byrja í %1$s, har ambætarin varð byrjaður.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Nýggjar setur byrja í mappuni, har ambætarin varð byrjaður.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Nýggjar setur byrja í verkætlanini, sum tú brúkti seinast.</string>
-    <string name="settings_sessions_list_header">Setulisti</string>
-    <string name="settings_sessions_group_by">Bólka eftir</string>
-    <string name="settings_sessions_open_sessions">Opnar setur</string>
     <string name="settings_sessions_open_at_launch">Opna við byrjan</string>
     <string name="settings_sessions_open_at_launch_new_session">Nýggj seta</string>
     <string name="settings_sessions_open_at_launch_last_session">Seinasta seta</string>
     <string name="settings_sessions_open_at_launch_footer">Hvat forritið vísir, tá ið tú opnar tað ella kemur aftur eftir eina løtu. Brúka “Opna við byrjan” í valmyndini hjá eini setu fyri at velja hana.</string>
-    <string name="settings_sessions_open_sessions_footer">Opnar setur heldur setunum, sum tú opnar, ovast á listanum, til tú letur tær aftur.</string>
-    <string name="settings_sessions_servers_header">Vís setur frá</string>
-    <string name="settings_sessions_servers_footer">Setulistin vísir eisini setur frá tínum øðrum ambætarum. Opnar tú eina, verður skift til ambætaran hjá henni.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Vís %1$d ambætara</item>
-        <item quantity="other">Vís allar %1$d ambætararnar</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Sambond</string>
@@ -340,4 +330,15 @@
     <string name="settings_pairing_point_camera">Vend myndatólinum móti QR-kotuni</string>
     <string name="settings_pairing_paste_link">Set paringarleinkju inn</string>
     <string name="settings_pairing_computer_hint">Opna innstillingarnar í OpenCode → Paring á telduni, ella koyr %1$s í eini farstøð.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Sambandsgreining</string>
+    <string name="settings_diagnosis_footer">Kannar netverk, DNS og portur hjá %1$s fyri at finna út av, hvat forðar fyri sambandinum.</string>
+    <string name="settings_diagnosis_test_connection">Kanna samband</string>
+    <string name="settings_diagnosis_testing">Kannar samband…</string>
+    <string name="settings_diagnosis_test_again">Koyr kanning aftur</string>
+    <string name="settings_diagnosis_scan_new_code">Skanna nýggja QR-kotu</string>
+    <string name="settings_diagnosis_retry">Royn samband aftur</string>
+    <string name="settings_diagnosis_check_passed">Eydnaðist</string>
+    <string name="settings_diagnosis_check_warning">Ávaring</string>
+    <string name="settings_diagnosis_check_failed">Mistókst</string>
 </resources>

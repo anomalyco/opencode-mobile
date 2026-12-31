@@ -468,7 +468,7 @@ struct WireRequestTests {
 
   @Test func modelCatalogUsesServerProviderNames() async throws {
     let model = #"{"modelID":"gemini-4-neon","providerID":"opencode","name":"Gemini 4 Neon","enabled":true,"status":"active"}"#
-    for (name, expected) in [("Anomaly / OpenCode", "Anomaly / OpenCode"), ("OpenCode Zen", "OpenCode"), ("opencode", "OpenCode")] {
+    for (name, expected) in [("Anomaly / OpenCode", "Anomaly / OpenCode"), ("OpenCode Zen", "OpenCode Zen"), ("opencode", "opencode")] {
       let fixture = WireFixture { request in
         switch request.route {
         case "GET /api/model": .json(status: 200, body: #"{"data":["# + model + "]}")
@@ -534,7 +534,7 @@ struct WireRequestTests {
     defer { failing.close() }
     let catalog = try await OpenCodeClient.liveValue.modelCatalog(failing.server, "/work/no-default")
     #expect(catalog.models.map(\.modelID) == ["gpt-5.4"])
-    #expect(catalog.models.first?.providerTitle == "OpenAI")
+    #expect(catalog.models.first?.providerTitle == "openai")
     #expect(catalog.defaultModel == nil)
     #expect(catalog.configuredModel == nil)
   }
@@ -573,4 +573,116 @@ struct WireRequestTests {
     #expect(unread.defaultModel?.modelID == "gpt-5.4")
   }
 
+  @Test(arguments: [
+    "not json",
+    "[]",
+    #"{"data":"ses_1"}"#,
+    #"{"id":"ses_1","metadata":{"keep":true}}"#,
+    #"{"data":{"id":"ses_1","metadata":"keep"}}"#,
+    #"{"data":{"id":"ses_1","metadata":["keep"]}}"#,
+  ])
+  func alwaysNotifyRefusesToOverwriteUnreadableMetadata(_ body: String) async {
+    let fixture = WireFixture { request in
+      request.method == "PATCH" ? .status(204) : .json(status: 200, body: body)
+    }
+    defer { fixture.close() }
+    let client = OpenCodeClient.liveValue
+
+    await #expect(throws: OpenCodeClientError.self) {
+      try await client.setAlwaysNotify(fixture.server, "ses_1", URL(string: "https://relay.example/notify"))
+    }
+    await #expect(throws: OpenCodeClientError.self) {
+      try await client.setAlwaysNotify(fixture.server, "ses_1", nil)
+    }
+    #expect(fixture.requests.map(\.route) == ["GET /api/session/ses_1", "GET /api/session/ses_1"])
+  }
+
+  @Test(arguments: [#"{"data":{"id":"ses_1"}}"#, #"{"data":{"id":"ses_1","metadata":null}}"#])
+  func alwaysNotifyTreatsAbsentMetadataAsEmpty(_ body: String) async throws {
+    let fixture = WireFixture { request in
+      request.method == "PATCH" ? .status(204) : .json(status: 200, body: body)
+    }
+    defer { fixture.close() }
+
+    try await OpenCodeClient.liveValue.setAlwaysNotify(fixture.server, "ses_1", URL(string: "https://relay.example/notify"))
+
+    let patch = try #require(fixture.requests.last)
+    #expect(patch.route == "PATCH /api/session/ses_1")
+    #expect(try patch.json() == ["metadata": [
+      "notification": ["always": true, "callbackURL": "https://relay.example/notify"],
+    ]] as NSDictionary)
+  }
+
+  private static func catalogEntry(_ id: String, status: String, enabled: Bool = true) -> String {
+    #"{"id":"\#(id)","modelID":"\#(id)","providerID":"example","name":"Model \#(id)","enabled":\#(enabled),"status":"\#(status)"}"#
+  }
+
+  /// `status` is maturity, not an enable switch: enabled alpha and beta
+  /// models are listed, while disabled and deprecated ones are not.
+  @Test func modelCatalogOffersEnabledModelsUnlessDeprecated() async throws {
+    let entries = [
+      Self.catalogEntry("stable", status: "active"),
+      Self.catalogEntry("preview", status: "beta"),
+      Self.catalogEntry("early", status: "alpha"),
+      Self.catalogEntry("retired", status: "deprecated"),
+      Self.catalogEntry("off-stable", status: "active", enabled: false),
+      Self.catalogEntry("off-preview", status: "beta", enabled: false),
+      Self.catalogEntry("off-early", status: "alpha", enabled: false),
+    ].joined(separator: ",")
+    let fixture = WireFixture { request in
+      request.route == "GET /api/model" ? .json(status: 200, body: #"{"data":["# + entries + "]}") : .status(404)
+    }
+    defer { fixture.close() }
+
+    let catalog = try await OpenCodeClient.liveValue.modelCatalog(fixture.server, "/work/status")
+    #expect(catalog.models.map(\.modelID) == ["stable", "preview", "early"])
+  }
+
+  /// A beta model the config sets is listed and wins over a recent pick.
+  @Test func modelCatalogKeepsAConfiguredBetaDefault() async throws {
+    let stable = Self.catalogEntry("stable", status: "active")
+    let preview = Self.catalogEntry("preview", status: "beta")
+    let fixture = WireFixture { request in
+      switch request.route {
+      case "GET /api/model": .json(status: 200, body: #"{"data":["# + stable + "," + preview + "]}")
+      case "GET /api/model/default": .json(status: 200, body: #"{"data":"# + preview + "}")
+      case "GET /api/config": .json(status: 200, body: #"[{"type":"document","info":{"model":"example/preview"}}]"#)
+      default: .status(404)
+      }
+    }
+    defer { fixture.close() }
+
+    let catalog = try await OpenCodeClient.liveValue.modelCatalog(fixture.server, "/work/beta-default")
+    let expected = OpenCodeModelRef(id: "preview", providerID: "example")
+    #expect(catalog.defaultModel?.ref == expected)
+    #expect(catalog.models.model(for: expected) != nil)
+    #expect(catalog.newSessionModel(levels: [:], recents: ["example/stable"]) == expected)
+  }
+
+  @Test func forkWaitsForLongHistories() async throws {
+    let info = #"{"id":"ses_fork","projectID":"prj","time":{"created":1,"updated":2},"location":{"directory":"/work/app"}}"#
+    let fixture = WireFixture { _ in .json(status: 200, body: #"{"data":\#(info)}"#) }
+    defer { fixture.close() }
+
+    let forked = try await OpenCodeClient.liveValue.forkSession(fixture.server, "ses_1")
+
+    #expect(forked.id == "ses_fork")
+    let requests = fixture.requests
+    try #require(requests.count == 1)
+    #expect(requests[0].route == "POST /api/session/ses_1/fork")
+    #expect(try requests[0].json() == [:] as NSDictionary)
+    #expect(requests[0].timeoutInterval == 600)
+  }
+
+  @Test func revertRequestsWaitThirtySeconds() async throws {
+    let fixture = WireFixture { _ in .status(204) }
+    defer { fixture.close() }
+
+    try await OpenCodeClient.liveValue.stageRevert(fixture.server, "ses_1", "msg_7")
+    try await OpenCodeClient.liveValue.clearRevert(fixture.server, "ses_1")
+
+    let requests = fixture.requests
+    #expect(requests.map(\.route) == ["POST /api/session/ses_1/revert/stage", "DELETE /api/session/ses_1/revert"])
+    #expect(requests.map(\.timeoutInterval) == [30, 30] as [TimeInterval])
+  }
 }

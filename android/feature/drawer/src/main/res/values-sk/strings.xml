@@ -30,11 +30,8 @@
     <string name="drawer_shortcut_previous">Predchádzajúca relácia</string>
     <string name="drawer_shortcut_next">Ďalšia relácia</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Archivované</string>
-    <string name="drawer_archived_search_placeholder">Hľadať v archivovaných</string>
-    <string name="drawer_archived_empty">Žiadne archivované relácie</string>
-    <string name="drawer_no_results">Žiadne výsledky</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Vybrané</string>
@@ -52,13 +49,26 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Pripnuté</string>
-    <string name="drawer_section_recents">Nedávne</string>
-    <string name="drawer_section_open">Otvorené</string>
-    <string name="drawer_section_today">Dnes</string>
-    <string name="drawer_section_older">Staršie</string>
-    <string name="drawer_show_all">Zobraziť všetko</string>
-    <string name="drawer_all_projects">Všetky projekty</string>
+    <string name="drawer_section_recent">Nedávne</string>
+    <string name="drawer_section_unread">Neprečítané</string>
+    <string name="drawer_section_running">Prebieha</string>
+    <string name="drawer_section_projects">Projekty</string>
+    <string name="drawer_section_collapsed_state">Zbalené</string>
+    <string name="drawer_section_expanded_state">Rozbalené</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Zobraziť ešte %1$d</item>
+        <item quantity="few">Zobraziť ešte %1$d</item>
+        <item quantity="many">Zobraziť ešte %1$d</item>
+        <item quantity="other">Zobraziť ešte %1$d</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Nová relácia v %1$s</string>
+    <string name="drawer_list_options">Možnosti zoznamu</string>
+    <string name="drawer_list_options_group_by">Zoskupiť podľa</string>
+    <string name="drawer_list_options_show">Zobraziť</string>
+    <string name="drawer_list_options_time">Čas</string>
+    <string name="drawer_list_options_project_subtitle">Skryté pri zoskupení podľa projektu</string>
+    <string name="drawer_list_options_count">Počet relácií</string>
+    <string name="drawer_list_options_count_subtitle">Pri zbalených sekciách</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d relácia</item>
         <item quantity="few">%1$d relácie</item>
@@ -92,11 +102,6 @@
         <item quantity="other">Odstrániť %1$d relácií?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Relácie sa odstránia zo servera pre všetkých klientov.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Je potrebný váš vstup</string>
-    <string name="drawer_inbox_working">Pracuje</string>
-    <string name="drawer_inbox_unread">Neprečítané</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Otvoriť relácie</string>
@@ -146,6 +151,7 @@
     <string name="drawer_row_needs_input_state">Je potrebný váš vstup</string>
     <string name="drawer_row_working_state">Pracuje</string>
     <string name="drawer_row_unread_state">Neprečítané</string>
+    <string name="drawer_row_failed_state">Zlyhalo</string>
     <string name="drawer_row_unsent_failed_state">Nepodarilo sa odoslať</string>
     <string name="drawer_row_unsent_sending_state">Odosiela sa</string>
 
@@ -206,4 +212,31 @@
     <string name="drawer_appearance_preview_change_scroll">Zachovať pozíciu posúvania, kým prichádza text.</string>
     <string name="drawer_appearance_preview_change_tools">Sprehľadniť **priebeh nástrojov**.</string>
     <string name="drawer_notifications_change_error">Nepodarilo sa zmeniť upozornenia. Skúste znova.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Nedávne</string>
+    <string name="drawer_sidebar_sort_manual">Manuálne</string>
+    <string name="drawer_sidebar_hidden_until_reply">Skryté do odpovede</string>
+    <string name="drawer_sidebar_sort">Zoradiť</string>
+    <string name="drawer_sidebar_sections">Sekcie</string>
+    <string name="drawer_sidebar_new_section">Nová sekcia</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Nová sekcia…</string>
+    <string name="drawer_sidebar_rename_section">Premenovať sekciu</string>
+    <string name="drawer_sidebar_remove_section">Odstrániť sekciu</string>
+    <string name="drawer_sidebar_remove_from_section">Odstrániť zo sekcie</string>
+    <string name="drawer_sidebar_move_to_section">Presunúť do sekcie</string>
+    <string name="drawer_sidebar_section_name_placeholder">Názov sekcie</string>
+    <string name="drawer_sidebar_create">Vytvoriť</string>
+    <string name="drawer_sidebar_rename_named">Premenovať %1$s</string>
+    <string name="drawer_sidebar_remove_named">Odstrániť %1$s</string>
+    <string name="drawer_sidebar_hide_all">Skryť všetko</string>
+    <string name="drawer_sidebar_hide_session">Skryť reláciu</string>
+    <string name="drawer_sidebar_hide_1h">Na 1 hodinu</string>
+    <string name="drawer_sidebar_hide_4h">Na 4 hodiny</string>
+    <string name="drawer_sidebar_hide_1d">Na 1 deň</string>
+    <string name="drawer_sidebar_hide_1w">Na 1 týždeň</string>
+    <string name="drawer_sidebar_hide_until_reply">Do odpovede</string>
+    <string name="drawer_sidebar_hide_forever">Navždy</string>
+    <string name="drawer_sidebar_move_up">Posunúť nahor</string>
+    <string name="drawer_sidebar_move_down">Posunúť nadol</string>
 </resources>

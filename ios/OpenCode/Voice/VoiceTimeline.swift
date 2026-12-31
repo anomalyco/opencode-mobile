@@ -103,7 +103,7 @@ struct VoiceTimeline: Reducer {
       break
     case let .callRouteResolved(_, _, _, note):
       if let note { mark("voice_delegator_fallback", in: state, note) }
-    case .startIfNeeded, .tryAgainTapped, .endPressed, .reconnectingShown, .sessionRenamed, .compactionObserved, .delegatorExplained, .delegatorPinned, .delegatorOpenedDraft, .delegatorRequestedEnd, .delegatorSettledRequest, .pendingModelApplied, .delegatorKeptPick, .sessionDelegatorAutomaticResolved, .sessionDelegatorTools, .sessionDelegatorStreamReconnected, .sessionDelegatorReconciledTools, .sessionDelegatorSessionDeleted, .atEarChanged, .serverVoiceSupportUpdated, .callModelsLoaded, .callPlaceChanged, .callBrokerMoved, .failureFixTapped, .aiConsentAnswered, .floatingStage, .delegate:
+    case .startIfNeeded, .tryAgainTapped, .endPressed, .reconnectingShown, .sessionRenamed, .compactionObserved, .delegatorExplained, .delegatorPinned, .delegatorOpenedDraft, .delegatorRequestedEnd, .delegatorSettledRequest, .pendingModelApplied, .delegatorKeptPick, .sessionDelegatorAutomaticResolved, .sessionDelegatorTools, .sessionDelegatorStreamReconnected, .sessionDelegatorReconciledTools, .sessionDelegatorSessionDeleted, .atEarChanged, .serverVoiceSupportUpdated, .callModelsLoaded, .callPlaceChanged, .callBrokerMoved, .failureFixTapped, .aiConsentAnswered, .aiConsentNeeded, .floatingStage, .delegate:
       break
     }
     return .none

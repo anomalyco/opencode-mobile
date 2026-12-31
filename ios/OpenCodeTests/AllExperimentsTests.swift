@@ -36,13 +36,13 @@ struct AllExperimentsTests {
   /// a permission or share data, and runs what each switch does.
   @Test func onTurnsOnEveryExperimentThatJoinsAll() async {
     await withDefaults("on") { defaults in
-      defaults.set(true, forKey: "experimental-all-skip-inbox-sidebar")
+      defaults.set(true, forKey: "experimental-all-skip-quick-session-opening")
       let log = LockIsolated<[String]>([])
       let store = store(log)
       await store.send(.allExperimentsChanged(true))
       await settle(store)
       for feature in ExperimentalGroup.allCases.flatMap(\.features) {
-        let expected = ![ExperimentalFeature.backgroundCallIntent, .shareScreenWithAgents, .inboxSidebar].contains(feature)
+        let expected = ![ExperimentalFeature.backgroundCallIntent, .shareScreenWithAgents, .quickSessionOpening].contains(feature)
         #expect(on(feature) == expected, "\(feature)")
       }
       #expect(!ExperimentalFeature.backgroundCallIntent.joinsAll)
@@ -59,16 +59,16 @@ struct AllExperimentsTests {
       let store = store(LockIsolated([]))
       await store.send(.allExperimentsChanged(true))
       await settle(store)
-      await store.send(.experimentalFeatureChanged(.inboxSidebar, false))
-      #expect(!on(.inboxSidebar))
-      #expect(defaults.bool(forKey: "experimental-all-skip-inbox-sidebar"))
+      await store.send(.experimentalFeatureChanged(.quickSessionOpening, false))
+      #expect(!on(.quickSessionOpening))
+      #expect(defaults.bool(forKey: "experimental-all-skip-quick-session-opening"))
       await store.send(.allExperimentsChanged(false))
       await store.send(.allExperimentsChanged(true))
       await settle(store)
-      #expect(!on(.inboxSidebar), "skipped stays off")
+      #expect(!on(.quickSessionOpening), "skipped stays off")
       #expect(on(.sessionLiveActivity))
-      await store.send(.experimentalFeatureChanged(.inboxSidebar, true))
-      #expect(!defaults.bool(forKey: "experimental-all-skip-inbox-sidebar"), "switching it back on unskips it")
+      await store.send(.experimentalFeatureChanged(.quickSessionOpening, true))
+      #expect(!defaults.bool(forKey: "experimental-all-skip-quick-session-opening"), "switching it back on unskips it")
       await settle(store)
     }
   }
@@ -102,14 +102,14 @@ struct AllExperimentsTests {
   @Test func aNewExperimentStartsOnWhileAllIsOn() async {
     await withDefaults("new") { defaults in
       defaults.set(true, forKey: "experimental-all")
-      for feature in ExperimentalFeature.joiningAll where feature != .inAppBrowser && feature != .inboxSidebar {
+      for feature in ExperimentalFeature.joiningAll where feature != .inAppBrowser && feature != .quickSessionOpening {
         defaults.set(true, forKey: "experimental-\(feature.rawValue)")
         defaults.set(false, forKey: "experimental-all-saved-\(feature.rawValue)")
       }
-      defaults.set(true, forKey: "experimental-all-skip-inbox-sidebar")
+      defaults.set(true, forKey: "experimental-all-skip-quick-session-opening")
       ExperimentalFeature.adoptNewExperimentsIntoAll()
       #expect(on(.inAppBrowser))
-      #expect(!on(.inboxSidebar), "skipped before, still off")
+      #expect(!on(.quickSessionOpening), "skipped before, still off")
       #expect(defaults.object(forKey: "experimental-all-saved-in-app-browser") as? Bool == false)
       ExperimentalFeature.adoptNewExperimentsIntoAll()
       #expect(on(.inAppBrowser))

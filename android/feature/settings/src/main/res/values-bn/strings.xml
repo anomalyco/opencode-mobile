@@ -100,20 +100,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">নতুন সেশন %1$s-এ শুরু হয়, যেখানে সার্ভার চালু করা হয়েছিল।</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">নতুন সেশন সেই ফোল্ডারে শুরু হয় যেখানে সার্ভার চালু করা হয়েছিল।</string>
     <string name="settings_sessions_start_in_recent_project_footer">নতুন সেশন আপনার সর্বশেষ ব্যবহৃত প্রকল্পে শুরু হয়।</string>
-    <string name="settings_sessions_list_header">সেশন তালিকা</string>
-    <string name="settings_sessions_group_by">গোষ্ঠীবদ্ধ করুন</string>
-    <string name="settings_sessions_open_sessions">খোলা সেশন</string>
     <string name="settings_sessions_open_at_launch">শুরুতে খুলুন</string>
     <string name="settings_sessions_open_at_launch_new_session">নতুন সেশন</string>
     <string name="settings_sessions_open_at_launch_last_session">সর্বশেষ সেশন</string>
     <string name="settings_sessions_open_at_launch_footer">অ্যাপ খুললে বা কিছু সময় পর ফিরে এলে এটি যা দেখাবে। কোনো সেশনের মেনু থেকে ‘শুরুতে খুলুন’ ব্যবহার করে একটি সেশন বেছে নিন।</string>
-    <string name="settings_sessions_open_sessions_footer">খোলা সেশন চালু থাকলে আপনি যে সেশনগুলো খোলেন, বন্ধ না করা পর্যন্ত সেগুলো তালিকার ওপরে থাকে।</string>
-    <string name="settings_sessions_servers_header">যেখান থেকে সেশন দেখাবেন</string>
-    <string name="settings_sessions_servers_footer">সেশন তালিকায় আপনার অন্যান্য সার্ভারের সেশনও দেখানো হয়। কোনোটি খুললে সেটির সার্ভারে সুইচ হয়।</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">সব %1$dটি সার্ভার দেখান</item>
-        <item quantity="other">সব %1$dটি সার্ভার দেখান</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">সংযোগ</string>
@@ -340,4 +330,15 @@
     <string name="settings_pairing_point_camera">ক্যামেরা QR কোডের দিকে ধরুন</string>
     <string name="settings_pairing_paste_link">পেয়ারিং লিঙ্ক পেস্ট করুন</string>
     <string name="settings_pairing_computer_hint">কম্পিউটারে OpenCode-এর সেটিংস → পেয়ারিং খুলুন, অথবা টার্মিনালে %1$s চালান।</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">সংযোগ ডায়াগনস্টিকস</string>
+    <string name="settings_diagnosis_footer">সংযোগে কী বাধা দিচ্ছে তা জানতে এই %1$s-এর নেটওয়ার্ক, DNS ও পোর্ট পরীক্ষা করে।</string>
+    <string name="settings_diagnosis_test_connection">সংযোগ পরীক্ষা করুন</string>
+    <string name="settings_diagnosis_testing">সংযোগ পরীক্ষা করা হচ্ছে…</string>
+    <string name="settings_diagnosis_test_again">আবার পরীক্ষা করুন</string>
+    <string name="settings_diagnosis_scan_new_code">নতুন QR কোড স্ক্যান করুন</string>
+    <string name="settings_diagnosis_retry">আবার সংযোগের চেষ্টা করুন</string>
+    <string name="settings_diagnosis_check_passed">সফল হয়েছে</string>
+    <string name="settings_diagnosis_check_warning">সতর্কতা</string>
+    <string name="settings_diagnosis_check_failed">ব্যর্থ হয়েছে</string>
 </resources>

@@ -178,7 +178,18 @@ nonisolated enum OpenCodeLiveContentEvent: Equatable, Sendable {
     }
   }
 
-  var projectsRows: Bool { transcriptItemID != nil }
+  /// Whether `transcriptItemID` is set, without building it.
+  var projectsRows: Bool {
+    switch self {
+    case .textStarted, .textDelta, .textEnded,
+         .toolInputStarted, .toolInputDelta, .toolInputEnded, .toolCalled,
+         .toolProgress, .toolSucceeded, .toolFailed:
+      true
+    case .stepStarted, .stepStreamed, .stepEnded,
+         .reasoningStarted, .reasoningDelta, .reasoningEnded:
+      false
+    }
+  }
 
   /// `self` followed by `next` as a single delta, when both stream into the same part.
   func appendingDelta(of next: Self) -> Self? {
@@ -241,18 +252,22 @@ actor EventBatcher {
     /// A discarded prefix stays nil until the authoritative end, even after a focus change.
     var text: String? = ""
 
-    mutating func append(_ delta: String, focused: Bool, shed: Bool) {
+    /// Returns whether this delta discarded the prefix.
+    mutating func append(_ delta: String, focused: Bool, shed: Bool) -> Bool {
       if !focused {
-        guard let bytes = text?.utf8.count else { return }
+        guard let bytes = text?.utf8.count else { return false }
         if (shed && !sawStart) || bytes + delta.utf8.count > EventBatcher.offScreenPartByteLimit {
           text = nil
-          return
+          return true
         }
       }
       text?.append(delta)
+      return false
     }
   }
   private var textParts: [String: TextPart] = [:]
+  /// How many of `textParts` still hold their text.
+  private var liveTextPartCount = 0
   /// The stream's buffer size, and its free slots after the last yield.
   private let capacity: Int
   private var remaining: Int
@@ -295,10 +310,17 @@ actor EventBatcher {
       switch event {
       case let .textStarted(messageID, ordinal):
         let id = "\(messageID)-text-\(ordinal)"
-        if textParts[id] == nil { textParts[id] = TextPart(sessionID: sessionID, sawStart: true) }
+        if textParts[id] == nil {
+          textParts[id] = TextPart(sessionID: sessionID, sawStart: true)
+          liveTextPartCount += 1
+        }
       case let .textDelta(messageID, ordinal, delta, _):
         let id = "\(messageID)-text-\(ordinal)"
-        textParts[id, default: TextPart(sessionID: sessionID, sawStart: false)].append(delta, focused: focused, shed: shed)
+        let known = textParts.count
+        if textParts[id, default: TextPart(sessionID: sessionID, sawStart: false)].append(delta, focused: focused, shed: shed) {
+          liveTextPartCount -= 1
+        }
+        liveTextPartCount += textParts.count - known
         guard !shed, let text = textParts[id]?.text else { continue }
         if textParts[id]?.sawStart == true {
           event = .textDelta(messageID: messageID, ordinal: ordinal, delta: delta, accumulatedText: text)
@@ -306,7 +328,7 @@ actor EventBatcher {
         if focused { markdown.prepare(id, OpenCodeMarkdownBlock.holdingPendingMarker(text), true) }
       case let .textEnded(messageID, ordinal, text):
         let id = "\(messageID)-text-\(ordinal)"
-        textParts[id] = nil
+        if textParts.removeValue(forKey: id)?.text != nil { liveTextPartCount -= 1 }
         if focused { markdown.prepare(id, text, false) }
       case .reasoningDelta, .toolInputDelta:
         if shed { continue }
@@ -317,12 +339,13 @@ actor EventBatcher {
     }
     // Keep up to 32 offscreen accumulators. Open sessions keep streaming even
     // when many other parts never settle (for example, after a dropped run).
-    if textParts.count > 32 {
+    if liveTextPartCount > 32 {
       let offscreen = textParts.compactMap { id, part in
         part.text != nil && !isFocused(part.sessionID) ? id : nil
       }
       if offscreen.count > 32 {
         for id in offscreen.sorted().prefix(offscreen.count - 32) { textParts[id]?.text = nil }
+        liveTextPartCount -= offscreen.count - 32
       }
     }
     if shed {
@@ -401,8 +424,8 @@ actor EventBatcher {
     flushTask?.cancel()
     flushTask = nil
     guard !pending.isEmpty else { return }
-    let batches = pending
-    pending.removeAll(keepingCapacity: true)
+    var batches: [String: [OpenCodeLiveContentEvent]] = [:]
+    swap(&batches, &pending)
     for (sessionID, events) in batches where !events.isEmpty {
       guard !isTerminated else { return }
       emitBatch(sessionID: sessionID, events: events)
@@ -454,6 +477,7 @@ actor EventBatcher {
     flushTask = nil
     pending.removeAll()
     textParts.removeAll()
+    liveTextPartCount = 0
   }
 }
 
@@ -680,7 +704,7 @@ nonisolated extension OpenCodeClient {
           // The server frames one `data: {json}` line per event (no event:/id:
           // fields, no multi-line data) plus `: heartbeat` comment lines.
           let decoder = JSONDecoder()
-          for try await line in bytes.lines {
+          for try await var line in bytes.lines {
             watchdog.noteLine()
             link.noteStreamActivity(server)
             let now = DiagnosticsRecorder.processElapsedSeconds()
@@ -694,8 +718,14 @@ nonisolated extension OpenCodeClient {
             guard line.utf8.count - 5 <= 16 * 1_024 * 1_024 else {
               throw OpenCodeClientError(message: "The event stream sent an oversized frame.")
             }
-            // JSON tolerates the whitespace after `data:`.
-            guard let event = try decodeStreamFrame(Data(line.utf8.dropFirst(5)), decoder: decoder) else { continue }
+            // JSON tolerates the whitespace after `data:`. The frame borrows
+            // the line's bytes: `decodeStreamFrame` never keeps its `Data`.
+            let decoded = try line.withUTF8 { bytes in
+              guard let base = bytes.baseAddress, bytes.count > 5 else { return try decodeStreamFrame(Data(), decoder: decoder) }
+              let frame = Data(bytesNoCopy: UnsafeMutableRawPointer(mutating: base + 5), count: bytes.count - 5, deallocator: .none)
+              return try decodeStreamFrame(frame, decoder: decoder)
+            }
+            guard let event = decoded else { continue }
             // Before any screen hears it, so the read it starts isn't answered
             // from the catalog it replaces.
             if case .catalogChanged(.models, _) = event {
@@ -819,7 +849,7 @@ nonisolated extension OpenCodeClient {
       var sessionID: String?
       var parentID: String?
       /// `session.viewed`'s idle watermark, in epoch milliseconds.
-      var idle: Double?
+      var idle: Lenient<EpochMillis>?
       var inboxID: String?
       var title: String?
       var form: Form?
@@ -879,6 +909,7 @@ nonisolated extension OpenCodeClient {
 
   /// One SSE `data:` payload: throws for a server failure frame, nil for a
   /// frame the app ignores. Unhandled event types skip decoding `data`.
+  /// `data` may borrow the caller's bytes, so it must not outlive this call.
   nonisolated static func decodeStreamFrame(
     _ data: Data, decoder: JSONDecoder
   ) throws(OpenCodeClientError) -> OpenCodeServerEvent? {
@@ -912,8 +943,8 @@ nonisolated extension OpenCodeClient {
       guard let id = envelope.data?.sessionID else { return nil }
       return .sessionCreated(sessionID: id, parentID: nil)
     case "session.viewed":
-      guard let id = envelope.data?.sessionID, let idle = envelope.data?.idle else { return nil }
-      return .sessionViewChanged(sessionID: id, idle: Int64(idle))
+      guard let id = envelope.data?.sessionID, let idle = envelope.data?.idle?.value else { return nil }
+      return .sessionViewChanged(sessionID: id, idle: idle.value)
     case "session.revert.staged":
       guard let id = envelope.data?.sessionID, let boundary = envelope.data?.revert?.messageID else { return nil }
       return .revertChanged(sessionID: id, messageID: boundary, committed: false)

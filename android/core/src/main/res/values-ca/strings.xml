@@ -11,19 +11,18 @@
     <string name="core_text_field_invalid_input_description">Entrada no vàlida</string>
     <!-- Session list grouping -->
     <string name="core_session_list_grouping_none_title">Cap</string>
-    <string name="core_session_list_grouping_date_title">Data</string>
+    <string name="core_session_list_grouping_status_title">Estat</string>
     <string name="core_session_list_grouping_project_title">Projecte</string>
     <string name="core_new_session_start_default_directory_title">Directori per defecte</string>
     <string name="core_new_session_start_recent_project_title">Projecte recent</string>
     <!-- Experimental features -->
     <string name="core_experiment_agent_selection_title">Selecció d\'agent</string>
     <string name="core_experiment_hide_models_title">Amaga els models no utilitzats</string>
+    <string name="core_experiment_share_sheet_dictation_title">Dictat al panell de compartició</string>
     <string name="core_experiment_auto_accept_permissions_title">Acceptació automàtica de permisos</string>
     <string name="core_experiment_background_call_intent_title">Drecera de trucada en segon pla</string>
     <string name="core_experiment_voice_session_delegator_title">Delegador de sessions d\'OpenCode</string>
     <string name="core_experiment_share_screen_with_agents_title">Comparteix la pantalla amb els agents</string>
-    <string name="core_experiment_inbox_sidebar_title">Safata d\'entrada lateral</string>
-    <string name="core_experiment_session_list_title">Opcions de la llista de sessions</string>
     <string name="core_experiment_session_live_activity_title">Actualitzacions de sessió en directe</string>
     <string name="core_experiment_sound_effects_title">Efectes de so</string>
     <string name="core_experiment_server_address_links_title">Obre enllaços per adreça del servidor</string>

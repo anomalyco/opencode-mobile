@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Öňki sessiýa</string>
     <string name="drawer_shortcut_next">Indiki sessiýa</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Arhiwlenen</string>
-    <string name="drawer_archived_search_placeholder">Arhiwden gözle</string>
-    <string name="drawer_archived_empty">Arhiwlenen sessiýa ýok</string>
-    <string name="drawer_no_results">Netije ýok</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Saýlanan</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Berkidilen</string>
-    <string name="drawer_section_recents">Soňky</string>
-    <string name="drawer_section_open">Açyk</string>
-    <string name="drawer_section_today">Bu gün</string>
-    <string name="drawer_section_older">Köne</string>
-    <string name="drawer_show_all">Hemmesini görkez</string>
-    <string name="drawer_all_projects">Ähli taslamalar</string>
+    <string name="drawer_section_recent">Soňky</string>
+    <string name="drawer_section_unread">Okalmadyk</string>
+    <string name="drawer_section_running">Işleýär</string>
+    <string name="drawer_section_projects">Taslamalar</string>
+    <string name="drawer_section_collapsed_state">Ýygnalan</string>
+    <string name="drawer_section_expanded_state">Giňeldilen</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Ýene %1$d görkez</item>
+        <item quantity="other">Ýene %1$d görkez</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s taslamasynda täze sessiýa</string>
+    <string name="drawer_list_options">Sanaw sazlamalary</string>
+    <string name="drawer_list_options_group_by">Toparlamak</string>
+    <string name="drawer_list_options_show">Görkez</string>
+    <string name="drawer_list_options_time">Wagt</string>
+    <string name="drawer_list_options_project_subtitle">Taslama boýunça toparlananda gizlenýär</string>
+    <string name="drawer_list_options_count">Sessiýa sany</string>
+    <string name="drawer_list_options_count_subtitle">Ýygnalan bölümlerde</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d sessiýa</item>
         <item quantity="other">%1$d sessiýa</item>
@@ -84,11 +92,6 @@
         <item quantity="other">%1$d sessiýa pozulsynmy?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Bu olary ähli müşderiler üçin serwerden aýyrýar.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Jogabyňyz gerek</string>
-    <string name="drawer_inbox_working">Işleýär</string>
-    <string name="drawer_inbox_unread">Okalmadyk</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Sessiýalary açyň</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">Jogabyňyz gerek</string>
     <string name="drawer_row_working_state">Işleýär</string>
     <string name="drawer_row_unread_state">Okalmadyk</string>
+    <string name="drawer_row_failed_state">Şowsuz</string>
     <string name="drawer_row_unsent_failed_state">Iberip bolmady</string>
     <string name="drawer_row_unsent_sending_state">Iberilýär</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Tekst geldikçe süýşüriş ýerini saklaň.</string>
     <string name="drawer_appearance_preview_change_tools">**Guralyň gidişine** göz gezdirmegi aňsatlaşdyryň.</string>
     <string name="drawer_notifications_change_error">Bildirişleri üýtgedip bolmady. Täzeden synanyş.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Soňky</string>
+    <string name="drawer_sidebar_sort_manual">El bilen</string>
+    <string name="drawer_sidebar_hidden_until_reply">Jogap gelýänçä gizlenen</string>
+    <string name="drawer_sidebar_sort">Tertiple</string>
+    <string name="drawer_sidebar_sections">Bölümler</string>
+    <string name="drawer_sidebar_new_section">Täze bölüm</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Täze bölüm…</string>
+    <string name="drawer_sidebar_rename_section">Bölümiň adyny üýtget</string>
+    <string name="drawer_sidebar_remove_section">Bölümi aýyr</string>
+    <string name="drawer_sidebar_remove_from_section">Bölümden aýyr</string>
+    <string name="drawer_sidebar_move_to_section">Bölüme geçir</string>
+    <string name="drawer_sidebar_section_name_placeholder">Bölümiň ady</string>
+    <string name="drawer_sidebar_create">Döret</string>
+    <string name="drawer_sidebar_rename_named">Adyny üýtget: %1$s</string>
+    <string name="drawer_sidebar_remove_named">Aýyr: %1$s</string>
+    <string name="drawer_sidebar_hide_all">Hemmesini gizle</string>
+    <string name="drawer_sidebar_hide_session">Sessiýany gizle</string>
+    <string name="drawer_sidebar_hide_1h">1 sagatlyk</string>
+    <string name="drawer_sidebar_hide_4h">4 sagatlyk</string>
+    <string name="drawer_sidebar_hide_1d">1 günlük</string>
+    <string name="drawer_sidebar_hide_1w">1 hepdelik</string>
+    <string name="drawer_sidebar_hide_until_reply">Jogap gelýänçä</string>
+    <string name="drawer_sidebar_hide_forever">Hemişelik</string>
+    <string name="drawer_sidebar_move_up">Ýokary süýşür</string>
+    <string name="drawer_sidebar_move_down">Aşak süýşür</string>
 </resources>

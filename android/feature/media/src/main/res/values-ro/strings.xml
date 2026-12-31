@@ -79,8 +79,10 @@
     <string name="media_file_error_unexpected_response">Serverul a trimis un răspuns neașteptat.</string>
     <string name="media_file_error_over_limit">Fișierul depășește limita de mărime pentru descărcare.</string>
     <string name="media_file_error_size_unknown">Serverul nu a raportat mărimea atașamentului.</string>
+    <string name="media_file_error_cancelled">Descărcarea a fost anulată.</string>
 
     <!-- File viewer: download progress. %1$s and %2$s are file sizes, as “1.2 MB” -->
+    <string name="media_file_downloads_channel_name">Descărcări</string>
     <string name="media_file_downloading">Se descarcă…</string>
     <string name="media_file_downloading_size">Se descarcă %1$s</string>
     <string name="media_file_downloading_progress">Se descarcă %1$s din %2$s</string>
@@ -108,6 +110,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">Deschide %1$s</string>
+    <string name="media_inline_audio_error">Nu s-a putut reda sunetul</string>
+    <string name="media_inline_audio_format">Audio</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">Înapoi la sesiune</string>

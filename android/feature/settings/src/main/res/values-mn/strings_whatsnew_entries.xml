@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Хажуугийн цэсэнд чирэхэд хурууг дагана</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Хажуугийн цэсэнд сессийг чирэхэд яг хурууны доор байж, толгой хэсгийн дээгүүр шилжинэ. Захад хүрэхэд жагсаалт гүйж, хуруугаа салгахад сесс байрандаа очно.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Ирсэн сессийн хажуугийн цэс</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Тохиргоо › Туршилтын › Хажуугийн цэс дэх Ирсэн сессийн цэсийг асаавал эхлээд таны оролцоог хүлээж буй, дараа нь уншаагүй сессүүд харагдана. Тус бүр төсөл, сүүлийн хариулттайгаа гарна. Шударч уншсанаар тэмдэглэх эсвэл архивлах боломжтой.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Эхний сесс бэлэн</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Анхны компьютерээ хослуулахад сүүлд ашигласан төсөлд нь шинэ сесс нээгдэж, туршиж асуух хэдэн асуулт гарна. Нэг товшоод холбогдсоноо баталгаажуулна. Шинээр суулгахад Шинэ зүйлсийг мөн уншсан гэж тэмдэглэнэ.</string>
@@ -868,10 +864,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Шинэ сонгогч хуучин загвар сонгох самбарыг орлолоо. Тохиргоо › Туршилтын хэсгээс нэгдсэн сонгогчийн унтраалгыг хаслаа.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Мессежийн талбар дахь загварыг товшоод, мөрийг шударч дуртайд нэмээрэй</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">“...-аар холбогдож байна” бичвэр тод боллоо</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Дуудлага серверээр холбогдох үед “...-аар холбогдож байна” мөр шилэн дэвсгэртэй болж, арын мессежүүдтэй давхцахаа болилоо.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Шинэ сессүүд өгөгдмөл загварыг ашиглана</string>
     <string name="settings_whatsnew_entry_default_model_summary">Шинэ сессүүд өмнөх сессийн загварын оронд OpenCode-д өгөгдмөлөөр тохируулсан загвараар, түүнд сүүлд сонгосон бодох түвшнээр эхэлнэ.</string>
@@ -909,6 +901,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Далд ажиллаж буй скриптүүд</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Агентын далд горимд шилжүүлсэн скриптүүд дэд агентууд болон shell-үүдийн хажууд харагдана. Дэд агентын зураг, видео эсвэл скриптүүд ажиллаж байгаа бол дэд агент жагсаалтад хэвээр үлдэнэ. Аль алийг нь жагсаалтаас зогсоож болно.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Дуудлага даруухан эхэлнэ</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Дуудлага холбогдох үед мессежийн талбарын дээр “…-аар холбож байна” гэсэн шошго харагдахаа больсон; дуудлагын өөрийн анимэйшн холбогдож байгааг харуулна.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Хослуулах шинэ дэлгэцүүд</string>

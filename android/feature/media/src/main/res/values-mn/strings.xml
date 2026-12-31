@@ -79,8 +79,10 @@
     <string name="media_file_error_unexpected_response">Серверээс гэнэтийн хариу ирлээ.</string>
     <string name="media_file_error_over_limit">Файл татах хэмжээний хязгаараас хэтэрсэн байна.</string>
     <string name="media_file_error_size_unknown">Сервер хавсралтын хэмжээг мэдээлсэнгүй.</string>
+    <string name="media_file_error_cancelled">Татан авалт цуцлагдлаа.</string>
 
     <!-- File viewer: download progress. %1$s and %2$s are file sizes, as “1.2 MB” -->
+    <string name="media_file_downloads_channel_name">Татан авалтууд</string>
     <string name="media_file_downloading">Татаж байна…</string>
     <string name="media_file_downloading_size">%1$s татаж байна</string>
     <string name="media_file_downloading_progress">%2$s-аас %1$s татаж байна</string>
@@ -107,6 +109,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">%1$s нээх</string>
+    <string name="media_inline_audio_error">Аудио тоглуулж чадсангүй</string>
+    <string name="media_inline_audio_format">Аудио</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">Сесс рүү буцах</string>

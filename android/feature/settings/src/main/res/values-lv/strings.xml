@@ -101,21 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Jaunas sesijas sākas mapē %1$s, kurā tika palaists serveris.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Jaunas sesijas sākas mapē, kurā tika palaists serveris.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Jaunas sesijas sākas projektā, kuru pēdējoreiz izmantoji.</string>
-    <string name="settings_sessions_list_header">Sesiju saraksts</string>
-    <string name="settings_sessions_group_by">Grupēt pēc</string>
-    <string name="settings_sessions_open_sessions">Atvērtās sesijas</string>
     <string name="settings_sessions_open_at_launch">Atvērt palaižot</string>
     <string name="settings_sessions_open_at_launch_new_session">Jauna sesija</string>
     <string name="settings_sessions_open_at_launch_last_session">Pēdējā sesija</string>
     <string name="settings_sessions_open_at_launch_footer">Ko lietotne rāda, kad to atver vai atgriezies pēc pārtraukuma. Izvēlies sesiju, tās izvēlnē atlasot «Atvērt palaižot».</string>
-    <string name="settings_sessions_open_sessions_footer">“Atvērtās sesijas” patur sesijas, kuras atver, saraksta augšpusē, līdz tās aizver.</string>
-    <string name="settings_sessions_servers_header">Rādīt sesijas no</string>
-    <string name="settings_sessions_servers_footer">Sesiju sarakstā redzamas arī sesijas no citiem taviem serveriem. Atverot kādu no tām, pārslēgsies uz attiecīgo serveri.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="zero">Rādīt visus %1$d serverus</item>
-        <item quantity="one">Rādīt visus %1$d serveri</item>
-        <item quantity="other">Rādīt visus %1$d serverus</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Savienojumi</string>
@@ -345,4 +334,15 @@
     <string name="settings_pairing_point_camera">Pavērs kameru pret QR kodu</string>
     <string name="settings_pairing_paste_link">Ielīmēt savienošanas saiti</string>
     <string name="settings_pairing_computer_hint">Datorā atver OpenCode sadaļu Iestatījumi → Savienošana pārī vai terminālī palaid %1$s.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Savienojuma diagnostika</string>
+    <string name="settings_diagnosis_footer">Pārbauda tīklu, DNS un portu (%1$s), lai noskaidrotu, kas traucē savienojumam.</string>
+    <string name="settings_diagnosis_test_connection">Pārbaudīt savienojumu</string>
+    <string name="settings_diagnosis_testing">Pārbauda savienojumu…</string>
+    <string name="settings_diagnosis_test_again">Pārbaudīt vēlreiz</string>
+    <string name="settings_diagnosis_scan_new_code">Skenēt jaunu QR kodu</string>
+    <string name="settings_diagnosis_retry">Pievienoties vēlreiz</string>
+    <string name="settings_diagnosis_check_passed">Izdevās</string>
+    <string name="settings_diagnosis_check_warning">Brīdinājums</string>
+    <string name="settings_diagnosis_check_failed">Neizdevās</string>
 </resources>

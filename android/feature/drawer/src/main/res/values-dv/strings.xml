@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">ކުރީގެ ސެޝަން</string>
     <string name="drawer_shortcut_next">ދެން އޮތް ސެޝަން</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">އާކައިވްކޮށްފައި</string>
-    <string name="drawer_archived_search_placeholder">އާކައިވްކޮށްފައިވާ ތަކެތި ހޯދާ</string>
-    <string name="drawer_archived_empty">އާކައިވްކޮށްފައިވާ ސެޝަނެއް ނެތް</string>
-    <string name="drawer_no_results">ނަތީޖާއެއް ނެތް</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">ހޮވާފައި</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">ޕިންކޮށްފައި</string>
-    <string name="drawer_section_recents">ފަހުގެ</string>
-    <string name="drawer_section_open">ހުޅުވާފައި</string>
-    <string name="drawer_section_today">މިއަދު</string>
-    <string name="drawer_section_older">ކުރީގެ</string>
-    <string name="drawer_show_all">ހުރިހާ އެއްޗެއް ދައްކާ</string>
-    <string name="drawer_all_projects">ހުރިހާ ޕްރޮޖެކްޓްތައް</string>
+    <string name="drawer_section_recent">ފަހުގެ</string>
+    <string name="drawer_section_unread">ނުކިޔާ</string>
+    <string name="drawer_section_running">ހިނގަމުން</string>
+    <string name="drawer_section_projects">ޕްރޮޖެކްޓްތައް</string>
+    <string name="drawer_section_collapsed_state">ކުޑަކޮށްފައި</string>
+    <string name="drawer_section_expanded_state">ފުޅާކޮށްފައި</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">އިތުރު %1$d ދައްކާ</item>
+        <item quantity="other">އިތުރު %1$d ދައްކާ</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s ގައި އައު ސެޝަން</string>
+    <string name="drawer_list_options">ލިސްޓް އޮޕްޝަންތައް</string>
+    <string name="drawer_list_options_group_by">ގްރޫޕްކުރާ ގޮތް</string>
+    <string name="drawer_list_options_show">ދައްކާ</string>
+    <string name="drawer_list_options_time">ވަގުތު</string>
+    <string name="drawer_list_options_project_subtitle">ޕްރޮޖެކްޓުން ގްރޫޕްކުރުމުން ފޮރުވާފައި</string>
+    <string name="drawer_list_options_count">ސެޝަންގެ އަދަދު</string>
+    <string name="drawer_list_options_count_subtitle">ކުޑަކޮށްފައިވާ ބައިތަކުގައި</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d ސެޝަން</item>
         <item quantity="other">%1$d ސެޝަން</item>
@@ -84,11 +92,6 @@
         <item quantity="other">%1$d ސެޝަން ފުހެލަންވީތަ؟</item>
     </plurals>
     <string name="drawer_delete_sessions_message">މިކަމުން ހުރިހާ ކްލައިންޓްތަކަށް ވެސް ސަރވަރއިން އެ ސެޝަންތައް ނައްތާލެވޭނެ.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">ތިބާގެ އިންޕުޓް ބޭނުން</string>
-    <string name="drawer_inbox_working">މަސައްކަތް ކުރަމުން</string>
-    <string name="drawer_inbox_unread">ނުކިޔާ</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">ސެޝަންތައް ހުޅުވާ</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">ތިބާގެ އިންޕުޓް ބޭނުން</string>
     <string name="drawer_row_working_state">މަސައްކަތް ކުރަމުން</string>
     <string name="drawer_row_unread_state">ނުކިޔާ</string>
+    <string name="drawer_row_failed_state">ފެއިލްވެފައި</string>
     <string name="drawer_row_unsent_failed_state">ނުފޮނުވުނު</string>
     <string name="drawer_row_unsent_sending_state">ފޮނުވަމުން</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">ލިޔުން އަންނަ ވަރަކަށް ސްކްރޯލް ހުރި ތަނުގައި ހިފެހެއްޓުން.</string>
     <string name="drawer_appearance_preview_change_tools">**ޓޫލްގެ ކުރިއެރުން** ފަސޭހައިން ބަލައިލެވޭ ގޮތް ހެދުން.</string>
     <string name="drawer_notifications_change_error">ނޮޓިފިކޭޝަންތައް ބަދަލު ނުކުރެވުނު. އަލުން ޖައްސަވާ.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">އެންމެ ފަހުގެ</string>
+    <string name="drawer_sidebar_sort_manual">މެނުއަލް</string>
+    <string name="drawer_sidebar_hidden_until_reply">ޖަވާބު ލިބެންދެން ފޮރުވާފައި</string>
+    <string name="drawer_sidebar_sort">ތަރުތީބު</string>
+    <string name="drawer_sidebar_sections">ސެކްޝަންތައް</string>
+    <string name="drawer_sidebar_new_section">އާ ސެކްޝަން</string>
+    <string name="drawer_sidebar_new_section_ellipsis">އާ ސެކްޝަން…</string>
+    <string name="drawer_sidebar_rename_section">ސެކްޝަނުގެ ނަން ބަދަލުކުރޭ</string>
+    <string name="drawer_sidebar_remove_section">ސެކްޝަން ނަގާ</string>
+    <string name="drawer_sidebar_remove_from_section">ސެކްޝަނުން ނަގާ</string>
+    <string name="drawer_sidebar_move_to_section">ސެކްޝަނަށް ބަދަލުކުރޭ</string>
+    <string name="drawer_sidebar_section_name_placeholder">ސެކްޝަނުގެ ނަން</string>
+    <string name="drawer_sidebar_create">އުފައްދާ</string>
+    <string name="drawer_sidebar_rename_named">%1$s ގެ ނަން ބަދަލުކުރޭ</string>
+    <string name="drawer_sidebar_remove_named">%1$s ނަގާ</string>
+    <string name="drawer_sidebar_hide_all">ހުރިހާ އެއްޗެއް ފޮރުވާ</string>
+    <string name="drawer_sidebar_hide_session">ސެޝަން ފޮރުވާ</string>
+    <string name="drawer_sidebar_hide_1h">1 ގަޑިއިރަށް</string>
+    <string name="drawer_sidebar_hide_4h">4 ގަޑިއިރަށް</string>
+    <string name="drawer_sidebar_hide_1d">1 ދުވަހަށް</string>
+    <string name="drawer_sidebar_hide_1w">1 ހަފުތާއަށް</string>
+    <string name="drawer_sidebar_hide_until_reply">ޖަވާބު ލިބެންދެން</string>
+    <string name="drawer_sidebar_hide_forever">އަބަދަށް</string>
+    <string name="drawer_sidebar_move_up">މައްޗަށް ޖައްސާ</string>
+    <string name="drawer_sidebar_move_down">ތިރިއަށް ޖައްސާ</string>
 </resources>

@@ -80,6 +80,7 @@ extension SessionFeature {
             let statuses = promptOutbox.statuses(id) else { continue }
       let restored = showRestored(pending, admission: .sent, in: &state)
       state.isAwaitingReply = true
+      if let agent = restored.agent, !restored.waitsBehindRun { state.startAgentSwitch(agent) }
       effects.append(follow(statuses, pending: restored, server: state.server))
     }
     startOutboxIfNeeded(state)
@@ -106,6 +107,7 @@ extension SessionFeature {
     let id = pending.messageID
     let input = OpenCodePendingInput(
       id: id, text: pending.text, delivery: pending.delivery, files: pending.files.compactMap(\.reference),
+      quotes: pending.quotes.map(\.quote),
       inlineFiles: Self.inlineFiles(messageID: id, attachments: pending.attachments)
     )
     state.queuedInputs.append(input)
@@ -136,7 +138,7 @@ extension SessionFeature {
       let previousFirstID = state.firstVisibleItemID
       state.items.append(contentsOf: Self.promptRows(
         messageID: id, text: pending.text, images: localImages(for: pending.attachments, messageID: id),
-        attachments: pending.attachments, files: pending.files
+        attachments: pending.attachments, files: pending.files, quotes: pending.quotes
       ))
       state.retainRenderedWindowStart(previousFirstID: previousFirstID)
       state.pinBrowsingWindowIfNeeded()
@@ -181,7 +183,8 @@ extension SessionFeature {
     source: OpenCodePromptSource? = nil,
     images: [OpenCodeImageAttachment],
     fileReferences: [OpenCodeFileReference],
-    inlineFiles: [OpenCodeTranscriptFile]
+    inlineFiles: [OpenCodeTranscriptFile],
+    quotes: [OpenCodeQuote] = []
   ) -> [OpenCodeTranscriptItem] {
     let transcriptFiles = fileReferences.enumerated().map { index, file in
       OpenCodeTranscriptFile(id: "\(messageID)-file-\(index)", name: file.name, mime: file.mime, path: file.path)
@@ -189,7 +192,9 @@ extension SessionFeature {
     var rows: [OpenCodeTranscriptItem] = []
     if !images.isEmpty { rows.append(.userImages(id: "\(messageID)-images", images: images)) }
     if !transcriptFiles.isEmpty { rows.append(.userFiles(id: "\(messageID)-files", files: transcriptFiles)) }
-    if !text.isEmpty { rows.append(.userText(id: messageID, text: text, source: source)) }
+    if !text.isEmpty || !quotes.isEmpty {
+      rows.append(.userText(id: messageID, text: text, source: source, quotes: quotes.isEmpty ? nil : quotes))
+    }
     return rows
   }
 
@@ -198,12 +203,14 @@ extension SessionFeature {
     text: String,
     images: [OpenCodeImageAttachment],
     attachments: [OpenCodeOutgoingAttachment],
-    files: [ComposerFileAttachment]
+    files: [ComposerFileAttachment],
+    quotes: [ComposerQuote] = []
   ) -> [OpenCodeTranscriptItem] {
     promptRows(
       messageID: messageID, text: text, images: images,
       fileReferences: files.compactMap(\.reference),
-      inlineFiles: inlineFiles(messageID: messageID, attachments: attachments)
+      inlineFiles: inlineFiles(messageID: messageID, attachments: attachments),
+      quotes: quotes.map(\.quote)
     )
   }
 
@@ -239,7 +246,7 @@ extension SessionFeature {
     return submit(
       messageID: failed.id, text: pending.text, attachments: attachments, files: pending.files,
       delivery: pending.delivery, page: pending.page, mentions: pending.mentions, chips: pending.chips,
-      isRetry: true, in: &state
+      quotes: pending.quotes, isRetry: true, in: &state
     )
   }
 
@@ -256,7 +263,7 @@ extension SessionFeature {
       let previousFirstID = state.firstVisibleItemID
       state.items.append(contentsOf: Self.promptRows(
         messageID: id, text: pending.text, images: images ?? localImages(for: pending.attachments, messageID: id),
-        attachments: pending.attachments, files: pending.files
+        attachments: pending.attachments, files: pending.files, quotes: pending.quotes
       ))
       state.retainRenderedWindowStart(previousFirstID: previousFirstID)
       state.pinBrowsingWindowIfNeeded()

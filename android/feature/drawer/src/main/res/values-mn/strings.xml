@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Өмнөх сесс</string>
     <string name="drawer_shortcut_next">Дараагийн сесс</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Архивласан</string>
-    <string name="drawer_archived_search_placeholder">Архиваас хайх</string>
-    <string name="drawer_archived_empty">Архивласан сесс алга</string>
-    <string name="drawer_no_results">Үр дүн алга</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Сонгосон</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Бэхэлсэн</string>
-    <string name="drawer_section_recents">Сүүлийн</string>
-    <string name="drawer_section_open">Нээлттэй</string>
-    <string name="drawer_section_today">Өнөөдөр</string>
-    <string name="drawer_section_older">Хуучин</string>
-    <string name="drawer_show_all">Бүгдийг харуулах</string>
-    <string name="drawer_all_projects">Бүх төсөл</string>
+    <string name="drawer_section_recent">Сүүлийн</string>
+    <string name="drawer_section_unread">Уншаагүй</string>
+    <string name="drawer_section_running">Ажиллаж байна</string>
+    <string name="drawer_section_projects">Төслүүд</string>
+    <string name="drawer_section_collapsed_state">Хураасан</string>
+    <string name="drawer_section_expanded_state">Дэлгэсэн</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Нэмж %1$d харуулах</item>
+        <item quantity="other">Нэмж %1$d харуулах</item>
+    </plurals>
     <string name="drawer_new_session_in_project">%1$s дотор шинэ сесс</string>
+    <string name="drawer_list_options">Жагсаалтын сонголтууд</string>
+    <string name="drawer_list_options_group_by">Бүлэглэх</string>
+    <string name="drawer_list_options_show">Харуулах</string>
+    <string name="drawer_list_options_time">Цаг</string>
+    <string name="drawer_list_options_project_subtitle">Төслөөр бүлэглэхэд нуугдана</string>
+    <string name="drawer_list_options_count">Сессийн тоо</string>
+    <string name="drawer_list_options_count_subtitle">Хураасан хэсгүүд дээр</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d сесс</item>
         <item quantity="other">%1$d сесс</item>
@@ -84,11 +92,6 @@
         <item quantity="other">%1$d сесс устгах уу?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Эдгээр сессийг серверээс устгаж, бүх клиентээс арилгана.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Таны оролцоо хэрэгтэй</string>
-    <string name="drawer_inbox_working">Ажиллаж байна</string>
-    <string name="drawer_inbox_unread">Уншаагүй</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Сессүүдийг нээх</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">Таны оролцоо хэрэгтэй</string>
     <string name="drawer_row_working_state">Ажиллаж байна</string>
     <string name="drawer_row_unread_state">Уншаагүй</string>
+    <string name="drawer_row_failed_state">Амжилтгүй</string>
     <string name="drawer_row_unsent_failed_state">Илгээж чадсангүй</string>
     <string name="drawer_row_unsent_sending_state">Илгээж байна</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Текст орж ирэхэд гүйлгэлтийн байрлалыг хадгалах.</string>
     <string name="drawer_appearance_preview_change_tools">**Хэрэгслийн явцыг** харахад хялбар болгох.</string>
     <string name="drawer_notifications_change_error">Мэдэгдлийг өөрчилж чадсангүй. Дахин оролдоно уу.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Сүүлийн</string>
+    <string name="drawer_sidebar_sort_manual">Гараар</string>
+    <string name="drawer_sidebar_hidden_until_reply">Хариу иртэл нуусан</string>
+    <string name="drawer_sidebar_sort">Эрэмбэлэх</string>
+    <string name="drawer_sidebar_sections">Хэсгүүд</string>
+    <string name="drawer_sidebar_new_section">Шинэ хэсэг</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Шинэ хэсэг…</string>
+    <string name="drawer_sidebar_rename_section">Хэсгийн нэр өөрчлөх</string>
+    <string name="drawer_sidebar_remove_section">Хэсэг хасах</string>
+    <string name="drawer_sidebar_remove_from_section">Хэсгээс хасах</string>
+    <string name="drawer_sidebar_move_to_section">Хэсэг рүү зөөх</string>
+    <string name="drawer_sidebar_section_name_placeholder">Хэсгийн нэр</string>
+    <string name="drawer_sidebar_create">Үүсгэх</string>
+    <string name="drawer_sidebar_rename_named">%1$s-н нэрийг өөрчлөх</string>
+    <string name="drawer_sidebar_remove_named">%1$s-г хасах</string>
+    <string name="drawer_sidebar_hide_all">Бүгдийг нуух</string>
+    <string name="drawer_sidebar_hide_session">Сеанс нуух</string>
+    <string name="drawer_sidebar_hide_1h">1 цаг</string>
+    <string name="drawer_sidebar_hide_4h">4 цаг</string>
+    <string name="drawer_sidebar_hide_1d">1 өдөр</string>
+    <string name="drawer_sidebar_hide_1w">1 долоо хоног</string>
+    <string name="drawer_sidebar_hide_until_reply">Хариу иртэл</string>
+    <string name="drawer_sidebar_hide_forever">Бүрмөсөн</string>
+    <string name="drawer_sidebar_move_up">Дээш зөөх</string>
+    <string name="drawer_sidebar_move_down">Доош зөөх</string>
 </resources>

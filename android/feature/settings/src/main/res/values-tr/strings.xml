@@ -100,20 +100,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Yeni oturumlar, sunucunun başlatıldığı %1$s klasöründe başlar.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Yeni oturumlar, sunucunun başlatıldığı klasörde başlar.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Yeni oturumlar, en son kullandığınız projede başlar.</string>
-    <string name="settings_sessions_list_header">Oturum listesi</string>
-    <string name="settings_sessions_group_by">Gruplama</string>
-    <string name="settings_sessions_open_sessions">Açık oturumlar</string>
     <string name="settings_sessions_open_at_launch">Açılışta aç</string>
     <string name="settings_sessions_open_at_launch_new_session">Yeni oturum</string>
     <string name="settings_sessions_open_at_launch_last_session">Son oturum</string>
     <string name="settings_sessions_open_at_launch_footer">Uygulamayı açtığınızda veya bir süre sonra geri döndüğünüzde ne gösterileceğini belirler. Bir oturumu menüsündeki Açılışta aç ile seçin.</string>
-    <string name="settings_sessions_open_sessions_footer">Açık oturumlar, açtığınız oturumları kapatana kadar listenin en üstünde tutar.</string>
-    <string name="settings_sessions_servers_header">Oturumları şuradan göster</string>
-    <string name="settings_sessions_servers_footer">Oturum listesi diğer sunucularınızdaki oturumları da gösterir. Birini açtığınızda o sunucuya geçilir.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">%1$d sunucuyu göster</item>
-        <item quantity="other">%1$d sunucunun tümünü göster</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Bağlantılar</string>
@@ -340,4 +330,15 @@
     <string name="settings_pairing_point_camera">Kameranızı QR koduna doğrultun</string>
     <string name="settings_pairing_paste_link">Eşleştirme bağlantısını yapıştır</string>
     <string name="settings_pairing_computer_hint">Bilgisayarınızda OpenCode\'un Ayarlar → Eşleştirme bölümünü açın veya terminalde %1$s komutunu çalıştırın.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Bağlantı tanılama</string>
+    <string name="settings_diagnosis_footer">Bu %1$s için ağ, DNS ve port kontrolü yaparak bağlantıyı neyin engellediğini bulur.</string>
+    <string name="settings_diagnosis_test_connection">Bağlantıyı test et</string>
+    <string name="settings_diagnosis_testing">Bağlantı test ediliyor…</string>
+    <string name="settings_diagnosis_test_again">Testi tekrar çalıştır</string>
+    <string name="settings_diagnosis_scan_new_code">Yeni QR kodu tara</string>
+    <string name="settings_diagnosis_retry">Bağlantıyı yeniden dene</string>
+    <string name="settings_diagnosis_check_passed">Başarılı</string>
+    <string name="settings_diagnosis_check_warning">Uyarı</string>
+    <string name="settings_diagnosis_check_failed">Başarısız</string>
 </resources>

@@ -173,6 +173,7 @@
     <string name="system_share_new_session_in_project_description">在 %1$s 中新增工作階段</string>
     <string name="system_share_choose_project_description">選擇所屬專案</string>
     <string name="system_share_message_placeholder">訊息</string>
+    <string name="system_share_dictation_failed">目前無法開始聽寫</string>
     <string name="system_share_sent_to">已傳送至 %1$s</string>
     <string name="system_share_sending_description">傳送中</string>
     <string name="system_share_sent_description">已傳送</string>

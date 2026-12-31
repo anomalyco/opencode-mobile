@@ -26,6 +26,7 @@
     <string name="app_error_phase">Марҳила: %1$s</string>
     <string name="app_error_server">Сервер: %1$s</string>
     <string name="app_error_attempt">Кӯшиш: %1$d</string>
+    <string name="app_error_technical_details">Тафсилоти техникӣ</string>
     <string name="app_error_copy_report">Гузориши хатогиро нусхабардорӣ кунед</string>
 
     <!-- New Server / Edit Server sheet -->

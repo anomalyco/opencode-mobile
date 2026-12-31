@@ -101,21 +101,10 @@
     <string name="settings_sessions_start_in_default_directory_footer">Las nuevas sesiones se inician en %1$s, donde se inició el servidor.</string>
     <string name="settings_sessions_start_in_default_directory_unknown_footer">Las nuevas sesiones se inician en la carpeta donde se inició el servidor.</string>
     <string name="settings_sessions_start_in_recent_project_footer">Las nuevas sesiones se inician en el último proyecto que usaste.</string>
-    <string name="settings_sessions_list_header">Lista de sesiones</string>
-    <string name="settings_sessions_group_by">Agrupar por</string>
-    <string name="settings_sessions_open_sessions">Sesiones abiertas</string>
     <string name="settings_sessions_open_at_launch">Abrir al iniciar</string>
     <string name="settings_sessions_open_at_launch_new_session">Nueva sesión</string>
     <string name="settings_sessions_open_at_launch_last_session">Última sesión</string>
     <string name="settings_sessions_open_at_launch_footer">Lo que muestra la aplicación al abrirla o volver tras un tiempo. Elige una sesión con «Abrir al iniciar» en su menú.</string>
-    <string name="settings_sessions_open_sessions_footer">Sesiones abiertas mantiene las sesiones que abres al principio de la lista hasta que las cierras.</string>
-    <string name="settings_sessions_servers_header">Mostrar sesiones de</string>
-    <string name="settings_sessions_servers_footer">La lista de sesiones también muestra sesiones de tus otros servidores. Al abrir una, se cambia a su servidor.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Mostrar %1$d servidor</item>
-        <item quantity="many">Mostrar los %1$d servidores</item>
-        <item quantity="other">Mostrar los %1$d servidores</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Conexiones</string>
@@ -345,4 +334,15 @@
     <string name="settings_pairing_point_camera">Apunta la cámara al código QR</string>
     <string name="settings_pairing_paste_link">Pegar enlace de emparejamiento</string>
     <string name="settings_pairing_computer_hint">En tu ordenador, abre Ajustes → Emparejamiento en OpenCode o ejecuta %1$s en un terminal.</string>
+    <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
+    <string name="settings_diagnosis_header">Diagnóstico de conexión</string>
+    <string name="settings_diagnosis_footer">Comprueba la red, el DNS y el puerto de tu %1$s para ver qué impide la conexión.</string>
+    <string name="settings_diagnosis_test_connection">Probar conexión</string>
+    <string name="settings_diagnosis_testing">Probando conexión…</string>
+    <string name="settings_diagnosis_test_again">Volver a probar</string>
+    <string name="settings_diagnosis_scan_new_code">Escanear nuevo código QR</string>
+    <string name="settings_diagnosis_retry">Reintentar conexión</string>
+    <string name="settings_diagnosis_check_passed">Correcto</string>
+    <string name="settings_diagnosis_check_warning">Advertencia</string>
+    <string name="settings_diagnosis_check_failed">Falló</string>
 </resources>

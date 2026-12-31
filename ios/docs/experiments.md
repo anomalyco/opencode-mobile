@@ -80,7 +80,6 @@ There are no style menus: every experiment is one switch. Two menus were folded 
 | `hideModels` | Settings › Models chooses which of this server’s models One Picker lists, with Show All at its foot (OC-510) | [composer.md](composer.md#hide-unused-models-experimental-hidemodels-oc-510) |
 | `shareSheetDictation` | The composer's dictation in `OpenCodeShare`: the same mic (hold to talk and let go to send, slide up to lock, slide left or × to cancel, tap for hands-free), the warm-pearl `DotScopeView` bar, and on-device `SpeechAnalyzer` words kept out of the draft until Stop or Send; mirrored to the App Group defaults (`ShareDictationSettings`) | [system-integrations.md](system-integrations.md#share-extension-opencodeshare-d-38) |
 | `backgroundCallIntent` | The Background Call App Shortcut (Action button) starts the call with the app left in the background, in the Dynamic Island and Lock Screen; off, it opens the app like Start Voice Call | [system-integrations.md](system-integrations.md#intents-and-quick-actions) |
-| `inboxSidebar` | The drawer lists sessions as an inbox: one item per session with its project and Needs your input, Working, or the latest reply; Needs your input first, then unread, then newest; swipe to Mark as Read or Archive; Select ticks several sessions to Mark as Read or Unread, Archive, Delete, Mute or Select All at once; an Archived row under Catch Up opens the server's archived sessions to search, open, Unarchive or Delete (OC-598) | [Below](#inbox-sidebar-oc-598) |
 | `quickSessionOpening` | A session tapped in the drawer is answered in the tap's own frame: the drawer closes on the render server, the header names the session, and its cached rows follow on the next frame, before the rest of its screen is built | [drawer-and-settings.md](drawer-and-settings.md#quick-session-opening-experimental-quicksessionopening) |
 | `sessionLiveActivity` | A send from this phone starts a Live Activity for its run: Working with the agent's step and a timer, Needs your input, then Done with the reply's opening line or Failed, ending 4 minutes after it settles; tapping opens the session (OC-576) | [system-integrations.md](system-integrations.md#session-live-activity-experimental-oc-576) |
 | `soundEffects` | Soft Glass sounds (D-142, OC-588) beside the haptics: Reply Done, Needs Input, Catch Up Done, Error, and an optional Send; Volume and Send Sound beneath the switch | [Below](#sound-effects-oc-588-d-142) |
@@ -112,128 +111,8 @@ gone; `ExperimentalFeature.retiredKeys` clears their saved keys at launch.
 - **Moved or retired:** The Onboarding Playground lives in Settings › Developer › Playgrounds
   ([tuning.md](tuning.md#playgrounds-no-server-needed)); Server Details is a Settings › Developer
   row; Welcome Preview (`welcome-preview`) was retired after Resonance shipped.
-
-## Inbox Sidebar (OC-598)
-
-`inbox-sidebar`, **Inbox Sidebar**, is off by default under Drawer. It swaps the drawer's
-session list (`DrawerListView`) for a plain SwiftUI `List` (`InboxSidebarList`), after the
-desktop's Inbox interface mode, T3 Code's thread list and Conductor's workspaces. The header,
-search, New Session and Settings stay. Each item shows an unread dot, the title (semibold
-while unread), a short age (“now”, “5m”, “3h”, “2d”, then the date), the project, and a last
-line: **Needs your input**, **Working**, or the latest reply's opening prose from the cached
-transcript. Needs your input comes first, then unread, then newest
-(`HomeFeature.State.inboxSidebarRows`); a Catch Up row leads while Catch Up holds sessions. The
-ages tick each minute only while the drawer shows (`InboxSidebarClock`).
-
-Tapping opens the session. A hold opens the drawer row's menu (`SessionRowMenu`, one
-definition for both lists) without Pin, which the inbox doesn't show: Mark as Read or Unread,
-Mute, Hide, Archive, Delete (and Open in New Window where windows are available). Before it
-the inbox had no hold menu, so a hold only highlighted the item and then opened it (Adam,
-v0.476.1 with All Experiments on). Swiping right on an unread item is **Mark as Read** (Home's
-`markRead`); swiping left is **Archive**, `PATCH /api/session/{id} {archived: true}` as the
-desktop does (`InboxSidebarFeature`): the item leaves the list and Catch Up at once and comes
-back with “Couldn’t archive …” if the request fails. Once it succeeds the session is marked
-read and stamped with `time.archived` until the next snapshot, which decides from then on: a
-session restored on desktop comes back. Sessions with `time.archived` are left out of the
-list and Catch Up. Off, the drawer
-still lists archived sessions as before. Rows read only Home's existing state: no new
-requests besides Archive and the Archived page's (below). While it's on, a sideways drag that starts on an item is the item's
-swipe, not the drawer's (`DirectionalPanGestureRecognizer.decision`, `rowsOwnSwipes`): a leftward drag
-on the list's gaps, the header or the card still closes the drawer, and items have no time
-reveal.
-
-### Archived page
-
-As desktop's Archived list and Android's Archived page (opencode-android #52, #56), the
-inbox can bring archived sessions back. With the experiment off the same page opens from the
-drawer's **Archived** row after its last session ([drawer-and-settings.md](drawer-and-settings.md#drawer)).
-
-- **The row.** Each time the drawer shows (not while the page is open) it reads the first
-  page of the server's archived roots, `GET /api/session?parentID=null&archived=true&order=desc&limit=50`
-  (`archivedSessionPage`, `InboxSidebarFeature+Archived.swift`). While that lists any, an
-  **Archived** row (`archivebox`, its count, a chevron) sits under Catch Up: “12”, or “50+”
-  while there are more pages (V2 offers a cursor after any non-empty page, so a page shorter
-  than the limit ends the list). VoiceOver reads “Archived, 12 sessions” (“More than 50
-  sessions”). A failed read never shows an empty list: the row keeps the last count, or
-  stays away until a read lands.
-- **The page.** The row pushes the Archived page over the whole drawer: the inbox is the
-  root of a `NavigationStack` that hides its bar (`DrawerNavigation`, state in
-  `ArchivedSessions.isShown`), so the page has the system bar, back button and back swipe
-  (a rightward drag on a page pushed in the drawer is its back swipe, not the drawer's:
-  `onDrawerPage`). Closing the drawer pops it. Rows are the inbox's (title, age, project), newest
-  first; the last row's spinner reads the next page (`cursor`), and a failed page keeps the list
-  with “Couldn’t load more archived sessions” and Try Again (`.tap`). Empty states: a spinner
-  while the first read runs, “Couldn’t load archived sessions” with Try Again, “No Archived
-  Sessions”, or no results for the search.
-- **Search Archived.** The field under the title filters what's loaded at once and, after
-  250 ms (cancelled by further typing or by leaving the page), asks the server
-  (`archived=true&search=`) unless the loaded list is already the whole list; its matches
-  page the same way. The row's count stays the list's.
-- **Open.** A tap opens the session as any session (it joins Home's `sessions`, still
-  archived, as an adopted search result: no list shows it, snapshots keep it).
-- **Unarchive** (swipe left; the full swipe): `PATCH /api/session/{id} {archived: false}`,
-  idempotent, `.tap`. The row leaves the page at once; once the server answers, the session is
-  back in the inbox at the top (V2 stamps `time.updated`) without waiting for a snapshot. A
-  failure brings the row back with “Couldn’t unarchive “title”. …” for 3 s and `.error`, as
-  Archive's does.
-- **Delete** (swipe left, beside Unarchive): the drawer's Delete, with its confirmation; the
-  row leaves at once and comes back if the delete fails.
-- **Live.** A session archived from the inbox or `session.archived` from another client joins
-  the top of the page (once its list is read); `session.unarchived` and `session.deleted`
-  take one off. A page read in flight leaves out what left meanwhile.
-- **Lab.** `POST /lab/other-session {"action":"archived","count":60}` seeds archived sessions
-  (scripts/SESSION_LAB.md); launch with `OPENCODE_LAB_EXPERIMENTS=inbox-sidebar`.
-- Tests: `InboxSidebarArchivedTests` (with `ArchivedSessionsClientTests` and
-  `ArchivedPageGestureTests` in its file), `NetworkRetryWireTests.unarchivingASessionPatchesArchivedAndRidesOutADrop`,
-  `scripts/test_session_lab.py` (the lab's archived routes).
-
-### Selecting several sessions
-
-Android's drawer selection (opencode-android #55: hold a row, a bar with ✕, “N Selected”,
-Mark as Read, Archive, Delete and ⋮), adapted to iOS for clearing out old sessions; nothing
-changes with the experiment off. State and actions: `InboxSidebarFeature+Selection.swift`
-(`InboxSidebarSelection`, nil while not selecting); views: `InboxSidebarSelectionBar.swift`.
-
-- **Entering.** Holding a row stays the system's (the default drawer's hold opens its menu,
-  the inbox's rows swipe), so the iOS way in is a **Select** button (`checkmark.circle`, a
-  44 pt glass circle beside search, fading with the title while searching). It ends any
-  search, then puts the `List` in edit mode with a selection (`editMode`, bound to the
-  reducer): the system's circles slide in, a tap ticks a session (`.selection`), swipes are
-  off, and Catch Up and Archived dim and stop taking taps.
-- **Header and footer.** As in Mail and Files, the state sits at the top and the actions at
-  the bottom, under the thumb. The title and search give way to “Select Sessions”, “1
-  Selected”, “N Selected” (the count rolls, `numericText`) and **Cancel Selection** (`xmark`,
-  where search sits, `.cancel`, Escape); New Session and Settings give way to one glass
-  capsule: **Mark as Read** (or **Mark as Unread** when none is unread), **Archive**,
-  **Delete** and **More** (**Select All** or **Deselect All**, **Mute** or **Unmute** when all are
-  muted). The swap is `motionSwap` both ways, and the old controls leave the hierarchy, so
-  neither touches nor VoiceOver find them (`InboxSelectionSwap`; the strip that raises New
-  Session's and Settings' targets stops taking touches). Nothing ticked leaves only Select
-  All. The inbox has no pins, so there's no Pin (as Android's inbox).
-- **Each action ends the selection**, as Cancel Selection, Escape, VoiceOver's escape and
-  closing the drawer (quietly) do. Actions take the ticked sessions the inbox still lists.
-  - Mark as Read reads the unread ones locally at once and sends their receipts four at a
-    time, as Catch Up's Mark All as Read does (`markReadTogether`); a refused receipt puts
-    its session back. Mark as Unread marks each unread and drops receipts in flight. One
-    `.selection`.
-  - Mute or Unmute writes the muted list once and reconciles Catch Up. `.selection`.
-  - Archive hides them at once (`archivedIDs`), `.tap`, and archives each with
-    `PATCH {archived: true}`; once done the archived ones are stamped, read (receipts four
-    at a time) and join the Archived page, and failures come back with “Couldn’t archive
-    “title”. …” for one or “Couldn’t archive 2 sessions. …” for more, for 3 s with `.error`.
-  - Delete with one ticked asks in the drawer's words (“Delete “title”?”). With several,
-    “Delete N Sessions?” (“This removes them from the server for all clients.”) asks once,
-    in a popover from the trash button; Cancel keeps the selection. Delete takes them out
-    at once (`.confirm`), deletes four at a time, and puts back what failed where it was,
-    with “Couldn’t delete 2 sessions. …” (the list shows the deletion error too).
-- **Requests.** `InboxSidebarFeature.eachSession`: four at a time
-  (`bulkConcurrency`), all on one 30 s `RetryBudget` (each request keeps its route's
-  idempotency rules and retries within what's left), cancellable (`bulkArchive`,
-  `bulkDelete`). A failed request never empties the list: only what failed comes back.
-- **Lab.** `POST /lab/other-session {"action":"unread","count":8}` lists sessions the lab
-  can archive and delete; launch with `OPENCODE_LAB_EXPERIMENTS=inbox-sidebar`.
-- Tests: `InboxSidebarSelectionTests` (entering and leaving, ticks, Select All, each
-  action with its partial failures, the delete confirmation, four at a time).
+  Inbox Sidebar (`inbox-sidebar`) was retired with its list and selection; Archive and the
+  [Archived page](drawer-and-settings.md#archived-page) stay.
 
 ## Sound Effects (OC-588, D-142)
 

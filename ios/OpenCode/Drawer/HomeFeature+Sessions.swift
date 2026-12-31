@@ -6,7 +6,9 @@ extension HomeFeature {
     switch action {
     case .browser, _ where action.sendsComposer:
       // The drawer lists the root, which is where the activity shows.
-      state.noteScreenSendIfAccepted(detail: state.subagentStack[id: id], action: action, at: now)
+      if action.isBrowserAskSent || action.sendsComposer {
+        state.noteScreenSendIfAccepted(detail: state.subagentStack[id: id], action: action, at: now)
+      }
       guard case .browser = action,
             state.subagentStack.last?.id == id,
             let detail = state.subagentStack[id: id],
@@ -82,7 +84,7 @@ extension HomeFeature {
       // The session reducer has already run: an accepted send cleared the
       // draft and is awaiting its reply. Recents lists roots.
       guard let sessionID = state.noteScreenSendIfAccepted(detail: state.sessionDetail, action: action, at: now) else { return .none }
-      if action != .browser(.askSent), let session = state.sessions.first(where: { $0.id == sessionID }) {
+      if !action.isBrowserAskSent, let session = state.sessions.first(where: { $0.id == sessionID }) {
         shareInbox.donateSuggestion(state.server.persistenceID, sessionID, session.title)
       }
       return startSessionActivity(&state, sessionID: sessionID)

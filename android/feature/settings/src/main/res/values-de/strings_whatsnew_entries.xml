@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Ziehen im Seitenmenü folgt dem Finger</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Beim Ziehen im Seitenmenü bleibt eine Sitzung jetzt direkt unter deinem Finger, gleitet über die Kopfzeile und scrollt die Liste an den Rändern. Beim Loslassen federt sie an ihren Platz.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Posteingang im Seitenmenü</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Aktiviere „Posteingang im Seitenmenü“ unter Einstellungen › Experimentell › Seitenmenü. Dann siehst du zuerst Sitzungen, die deine Eingabe brauchen, danach ungelesene – jeweils mit Projekt und letzter Antwort. Wische, um sie als gelesen zu markieren oder zu archivieren.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Erste Sitzung startklar</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Wenn du deinen ersten Computer koppelst, öffnet sich eine neue Sitzung im zuletzt verwendeten Projekt mit Beispielfragen. Ein Tippen bestätigt die Verbindung. Bei einer Neuinstallation ist „Was ist neu“ bereits als gelesen markiert.</string>
@@ -868,10 +864,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Die neue Auswahl ersetzt die bisherige Modellauswahl. Den Schalter „Einheitliche Auswahl“ unter Einstellungen › Experimentell gibt es nicht mehr.</string>
     <string name="settings_whatsnew_entry_one_picker_example">Tippe auf das Modell im Nachrichtenfeld und wische über eine Zeile, um es als Favorit zu markieren</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">„Verbindung über…“ besser lesbar</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">Beim Verbindungsaufbau eines Anrufs über einen Server hat die Zeile „Verbindung über…“ jetzt einen Milchglashintergrund. So bleibt sie vor den Nachrichten dahinter lesbar.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Neue Sitzungen nutzen dein Standardmodell</string>
     <string name="settings_whatsnew_entry_default_model_summary">Neue Sitzungen starten mit deinem Standardmodell aus OpenCode und dem zuletzt dafür gewählten Denkaufwand – statt mit dem Modell der letzten Sitzung.</string>
@@ -909,6 +901,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Skripte im Hintergrund</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Skripte, die der Agent in den Hintergrund verschiebt, erscheinen neben Unteragenten und Shells. Ein Unteragent bleibt aufgelistet, solange seine Bilder, Videos oder Skripte noch laufen. Beide lassen sich direkt in der Liste stoppen.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Ruhigerer Anrufstart</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">Beim Verbinden eines Anrufs erscheint über dem Nachrichtenfeld kein „Verbindung über …“-Hinweis mehr; die Animation des Anrufs zeigt bereits, dass er startet.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Neue Kopplungsansichten</string>

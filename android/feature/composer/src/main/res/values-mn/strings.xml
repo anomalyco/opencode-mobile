@@ -80,7 +80,25 @@
     <string name="composer_request_summary_show_command_action">Тушаалыг бүтнээр нь харуулах</string>
     <string name="composer_request_summary_show_details_action">Дэлгэрэнгүйг бүрэн харуулах</string>
     <string name="composer_request_allow_once">Нэг удаа зөвшөөрнө үү</string>
+    <string name="composer_request_allow">Зөвшөөрөх</string>
     <string name="composer_request_sending_description">Илгээж байна</string>
+    <string name="composer_permission_command">Энэ тушаалыг ажиллуулах уу?</string>
+    <string name="composer_permission_commands">Эдгээр тушаалыг ажиллуулах уу?</string>
+    <string name="composer_permission_read">Энэ файлыг унших уу?</string>
+    <string name="composer_permission_reads">Эдгээр файлыг унших уу?</string>
+    <string name="composer_permission_edit">Энэ файлыг засварлах уу?</string>
+    <string name="composer_permission_edits">Эдгээр файлыг засварлах уу?</string>
+    <string name="composer_permission_directory">Энэ гадаад хавтас руу хандах уу?</string>
+    <string name="composer_permission_fetch">Энэ URL-ийг татах уу?</string>
+    <string name="composer_permission_api">OpenCode API-г дуудах уу?</string>
+    <string name="composer_permission_search">Вэбээс хайх уу?</string>
+    <string name="composer_permission_glob">Тохирох файлуудыг хайх уу?</string>
+    <string name="composer_permission_grep">Файлын агуулгаас хайх уу?</string>
+    <string name="composer_permission_skill">Энэ ур чадварыг ачаалах уу?</string>
+    <string name="composer_permission_question">Асуулт асуух уу?</string>
+    <string name="composer_permission_todos">Даалгаврын жагсаалтыг шинэчлэх үү?</string>
+    <string name="composer_permission_task">Энэ дэд агентыг эхлүүлэх үү?</string>
+    <string name="composer_permission_tool">%1$s зөвшөөрөх үү?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Хүсэлт гаргасан: %1$s</string>

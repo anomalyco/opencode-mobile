@@ -10,11 +10,12 @@ nonisolated struct SessionTimers: Equatable, Sendable {
   var requestRetry = true
   /// A reader back at the end lets go of the history they paged through.
   var windowReset = true
+  var permissionNotice = true
 }
 
 nonisolated extension SessionTimers: DependencyKey {
   static let liveValue = Self()
-  static let testValue = Self(watchdog: false, runEndCheck: false, requestRetry: false, windowReset: false)
+  static let testValue = Self(watchdog: false, runEndCheck: false, requestRetry: false, windowReset: false, permissionNotice: false)
 }
 
 nonisolated extension DependencyValues {

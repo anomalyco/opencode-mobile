@@ -198,7 +198,7 @@ private fun DrawerPinDrag.targetShift(item: DrawerPinDragItem): Float {
     if (pinnedIDs.isEmpty() && !startedInPinned) {
         val zoneTarget = targetEmptyZoneOpenHeight()
         return when (key) {
-            ItemKey.PinnedHeader -> 0f
+            ItemKey.PinnedHeader, is ItemKey.Other -> 0f
             ItemKey.RecentsHeader -> zoneTarget
             is ItemKey.Row -> {
                 if (key.id == draggedID) {
@@ -219,7 +219,7 @@ private fun DrawerPinDrag.targetShift(item: DrawerPinDragItem): Float {
     if (!startedInPinned) {
         val k = (hoverTarget as? HoverTarget.Pinned)?.index ?: return 0f
         return when (key) {
-            ItemKey.PinnedHeader -> 0f
+            ItemKey.PinnedHeader, is ItemKey.Other -> 0f
             ItemKey.RecentsHeader -> stride
             is ItemKey.Row -> {
                 if (key.id == draggedID) return (cachedFirstPinnedMinY + k * stride) - item.minY
@@ -238,7 +238,7 @@ private fun DrawerPinDrag.targetShift(item: DrawerPinDragItem): Float {
         is HoverTarget.Pinned -> {
             val k = hover.index
             return when (key) {
-                ItemKey.PinnedHeader, ItemKey.RecentsHeader -> 0f
+                ItemKey.PinnedHeader, ItemKey.RecentsHeader, is ItemKey.Other -> 0f
                 is ItemKey.Row -> {
                     if (key.id == draggedID) return (k - p) * stride
                     val origIdx = pinnedIDs.indexOf(key.id)
@@ -253,7 +253,7 @@ private fun DrawerPinDrag.targetShift(item: DrawerPinDragItem): Float {
             if (otherPinnedIDs.isNotEmpty()) {
                 // Scenario C: at least one other pin remains.
                 return when (key) {
-                    ItemKey.PinnedHeader -> 0f
+                    ItemKey.PinnedHeader, is ItemKey.Other -> 0f
                     ItemKey.RecentsHeader -> -stride
                     is ItemKey.Row -> {
                         if (key.id == draggedID) {
@@ -272,6 +272,7 @@ private fun DrawerPinDrag.targetShift(item: DrawerPinDragItem): Float {
             return when (key) {
                 ItemKey.PinnedHeader -> -sectionHeight * 0.25f
                 ItemKey.RecentsHeader -> shiftBeforeR
+                is ItemKey.Other -> 0f
                 is ItemKey.Row -> {
                     if (key.id == draggedID) {
                         return recentSlotMinY(recentInsertionIndex, shiftBeforeR) - item.minY

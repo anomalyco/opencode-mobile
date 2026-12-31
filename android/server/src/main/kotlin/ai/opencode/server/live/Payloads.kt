@@ -7,6 +7,7 @@ import ai.opencode.core.strings.localized
 import ai.opencode.server.ConnectionRoute
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.R
+import ai.opencode.server.internal.ElementSerializer
 import ai.opencode.server.internal.WireJson
 import ai.opencode.server.internal.dbl
 import ai.opencode.server.internal.int
@@ -26,6 +27,8 @@ import ai.opencode.server.model.OpenCodeModel
 import ai.opencode.server.model.OpenCodeModelRef
 import ai.opencode.server.model.OpenCodeProject
 import ai.opencode.server.model.OpenCodeProjectIcon
+import ai.opencode.server.model.OpenCodeSessionOutcome
+import ai.opencode.server.model.OpenCodeSessionOutcomeSerializer
 import ai.opencode.server.model.OpenCodeShell
 import ai.opencode.server.model.OpenCodeTranscriptFile
 import ai.opencode.server.model.PastedText
@@ -38,6 +41,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
 import java.util.Base64
 
 // Wire payloads. Synthesized `Decodable`s are `@Serializable`; custom `init(from:)`s are
@@ -101,6 +106,7 @@ internal data class JobInfo(
     val status: String,
     val childSessionID: String? = null,
     val time: Time? = null,
+    val persistent: Boolean? = null,
 ) {
     @Serializable
     data class Time(val started: Double? = null)
@@ -112,6 +118,7 @@ internal data class JobInfo(
         isRunning = status == "running",
         childSessionID = childSessionID,
         startedAt = time?.started?.let(::instantFromMillis),
+        isPersistent = persistent == true,
     )
 }
 
@@ -215,15 +222,23 @@ internal data class SessionPayload(
     val agent: String? = null,
     val cost: Double? = null,
     val revert: RevertPayload? = null,
+    val metadata: SessionMetadataPayload? = null,
+    @Serializable(with = OpenCodeSessionOutcomeSerializer::class) val outcome: OpenCodeSessionOutcome? = null,
 )
 
 @Serializable
 internal data class RevertPayload(val messageID: String)
 
 @Serializable
+internal data class SessionMetadataPayload(val codemodeAgent: CodemodeAgentPayload? = null)
+
+@Serializable
+internal data class CodemodeAgentPayload(val childID: String? = null, val runID: String? = null)
+
+@Serializable
 internal data class ProviderInfoPayload(val id: String, val name: String? = null) {
     val displayName: String?
-        get() = name?.trim()?.takeUnless { it.isEmpty() || it == id || (id == "opencode" && it == "OpenCode Zen") }
+        get() = name?.trim()?.takeUnless { it.isEmpty() }
 }
 
 @Serializable
@@ -244,30 +259,19 @@ internal data class ModelInfoPayload(
     @Serializable data class Limit(val context: Int? = null)
     @Serializable data class Variant(val id: String)
 
+    val advertisesAudio: Boolean get() = capabilities?.input?.any(::isAudioInput) == true
+
     // Match the server's protocol gate: Chat Completions can't carry audio.
     fun acceptsAudio(version: String?): Boolean {
-        if (version == null || capabilities?.input?.contains("audio") != true) return false
-        val responses = when (providerPackage) {
-            "@opencode/ai/providers/google",
-            "@opencode/ai/providers/google/interactions",
-            "@opencode/ai/providers/google-vertex",
-            "@opencode/ai/providers/google-vertex/gemini",
-            "@opencode/ai/providers/google-vertex/interactions" -> false
-            "@opencode/ai/providers/openai",
-            "@opencode/ai/providers/openai/responses",
-            "@opencode/ai/providers/openai-compatible/responses",
-            "@opencode/ai/providers/azure",
-            "@opencode/ai/providers/azure/responses",
-            "@opencode/ai/providers/google-vertex/responses" -> true
-            else -> return false
+        if (version == null || !advertisesAudio) return false
+        return AudioRoute.of(providerPackage)?.supportedBy(version) == true
+    }
+
+    private fun inputs(version: String?): Set<String> {
+        val audio = acceptsAudio(version)
+        return capabilities?.input.orEmpty().mapNotNullTo(mutableSetOf()) { input ->
+            if (!isAudioInput(input)) input else if (audio) "audio" else null
         }
-        // 2.5.1 supported Gemini; Responses landed afterwards (#70188).
-        // 1437 is a verified dev build. Unknown builds fall back to text.
-        if (version.startsWith("0.0.0-dev-")) return (version.removePrefix("0.0.0-dev-").toIntOrNull() ?: 0) >= 1437
-        val parts = version.split('.')
-        if (parts.size != 3) return false
-        val (major, minor, patch) = parts.map { it.toIntOrNull() ?: return false }
-        return major > 2 || major == 2 && (minor > 5 || minor == 5 && patch >= (if (responses) 2 else 1))
     }
 
     fun model(version: String?, providerNames: Map<String, String?> = emptyMap()): OpenCodeModel =
@@ -275,7 +279,7 @@ internal data class ModelInfoPayload(
             modelID = modelID,
             providerID = providerID,
             name = name,
-            inputs = capabilities?.input.orEmpty().filterTo(mutableSetOf()) { it != "audio" || acceptsAudio(version) },
+            inputs = inputs(version),
             contextLimit = limit?.context?.takeIf { it > 0 },
             catalogID = id?.takeIf { it != modelID },
             variants = (variants ?: emptyList()).map { it.id }.filter { it != "default" },
@@ -284,14 +288,70 @@ internal data class ModelInfoPayload(
         )
 }
 
+private fun mimeEssence(mime: String) = mime.substringBefore(';').trim().lowercase()
+
+private fun isAudioInput(input: String) = mimeEssence(input).let { it == "audio" || it.startsWith("audio/") }
+
+// 2.5.1 supported Gemini; Responses landed afterwards (#70188).
+private enum class AudioRoute(private val minimumPatch: Int) {
+    Gemini(1), Responses(2);
+
+    // 1437 is a verified dev build. Unknown builds fall back to text.
+    fun supportedBy(version: String): Boolean {
+        if (version.startsWith("0.0.0-dev-")) return (version.removePrefix("0.0.0-dev-").toIntOrNull() ?: 0) >= 1437
+        val parts = version.split('.')
+        if (parts.size != 3) return false
+        val (major, minor, patch) = parts.map { it.toIntOrNull() ?: return false }
+        return major > 2 || major == 2 && (minor > 5 || minor == 5 && patch >= minimumPatch)
+    }
+
+    companion object {
+        private val prefixes = listOf("@opencode/ai/providers/", "@opencode-ai/ai/providers/")
+
+        fun of(providerPackage: String?): AudioRoute? {
+            val name = providerPackage ?: return null
+            val prefix = prefixes.firstOrNull(name::startsWith) ?: return null
+            return when (name.substring(prefix.length)) {
+                "google", "google/interactions", "google-vertex", "google-vertex/gemini",
+                "google-vertex/interactions", "google-vertex-interactions" -> Gemini
+                "openai", "openai/responses", "openai-compatible/responses", "openai-compatible-responses",
+                "azure", "azure/responses", "google-vertex/responses", "google-vertex-responses",
+                "alibaba/responses", "amazon-bedrock/mantle", "amazon-bedrock/mantle/responses",
+                "digitalocean/responses", "meta", "meta/responses", "minimax/responses",
+                "moonshot/responses", "openrouter/responses", "venice/responses",
+                "vercel-ai-gateway/responses", "xai", "zai-coding-plan/responses" -> Responses
+                else -> null
+            }
+        }
+    }
+}
+
 @Serializable
 internal data class TimePayload(
-    val updated: Double,
-    val busy: Long? = null,
-    val idle: Long? = null,
-    val viewed: Long? = null,
+    @Serializable(with = EpochMillisSerializer::class) val updated: EpochMillis?,
+    @Serializable(with = EpochMillisSerializer::class) val busy: EpochMillis? = null,
+    @Serializable(with = EpochMillisSerializer::class) val idle: EpochMillis? = null,
+    @Serializable(with = EpochMillisSerializer::class) val viewed: EpochMillis? = null,
     /** Set (epoch milliseconds) while the session is archived. */
-    val archived: Double? = null,
+    @Serializable(with = EpochMillisSerializer::class) val archived: EpochMillis? = null,
+)
+
+@JvmInline
+internal value class EpochMillis private constructor(val value: Long) {
+    companion object {
+        // Desktop's timestamp range.
+        const val MAX = (1L shl 48) - 2
+
+        fun of(milliseconds: Double): EpochMillis? =
+            if (milliseconds.isFinite() && milliseconds >= 0 && milliseconds <= MAX) EpochMillis(milliseconds.toLong()) else null
+    }
+}
+
+internal object EpochMillisSerializer : ElementSerializer<EpochMillis?>(
+    decode = { element ->
+        (element as? JsonPrimitive)?.takeUnless { it.isString || it is JsonNull }?.doubleOrNull?.let(EpochMillis::of)
+    },
+    encode = { time -> time?.let { JsonPrimitive(it.value) } ?: JsonNull },
 )
 
 @Serializable
@@ -454,11 +514,11 @@ internal data class FilePayload(
 
     /**
      * Desktop's `attached()`: inline bytes or a media reference the user attached, not a
-     * mentioned or context file.
+     * context file or a mentioned file other than inline media.
      */
     val isAttached: Boolean
         get() {
-            if (mention != null) return false
+            if (mention != null && !isInlineMedia(mime)) return false
             if (mediaHash != null) return true
             val source = source ?: return data != null
             return source.type == "inline" || source.uri?.startsWith("data:") == true ||
@@ -471,6 +531,11 @@ internal data class FilePayload(
          * paste is never decoded just to rule it out.
          */
         const val MAX_PLACEHOLDER_DATA_LENGTH = 4096
+
+        private fun isInlineMedia(mime: String?): Boolean {
+            val type = mime?.let(::mimeEssence) ?: return false
+            return type.startsWith("image/") || type.startsWith("audio/") || type == "application/pdf"
+        }
 
         /** The last non-empty `/` component. */
         private fun cleanName(name: String?): String? = (name ?: "").split("/").lastOrNull { it.isNotEmpty() }
@@ -534,7 +599,7 @@ internal data class FilePayload(
                 val mime = file.mime ?: return@mapIndexedNotNull null
                 if (mime.lowercase().startsWith("image/") || !file.isAttached) return@mapIndexedNotNull null
                 val name = (file.name ?: "").split("/").lastOrNull { it.isNotEmpty() } ?: ""
-                val text = file.data?.let(::decodeBase64)?.let { PastedText.text(mime, it) }
+                val text = if (PastedText.isText(mime)) file.data?.let(::decodeBase64)?.let { PastedText.text(mime, it) } else null
                 OpenCodeTranscriptFile(
                     id = "$messageID-file-inline-$index",
                     name = name.ifEmpty { if (text == null) localized(R.string.server_transcript_file_fallback) else PastedText.NAME },

@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Сессияи қаблӣ</string>
     <string name="drawer_shortcut_next">Сессияи баъдӣ</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Архившуда</string>
-    <string name="drawer_archived_search_placeholder">Ҷустуҷӯ дар архив</string>
-    <string name="drawer_archived_empty">Сессияи архившуда нест</string>
-    <string name="drawer_no_results">Ҳеҷ натиҷае нест</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Интихобшуда</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Собитшуда</string>
-    <string name="drawer_section_recents">Охиринҳо</string>
-    <string name="drawer_section_open">Кушода</string>
-    <string name="drawer_section_today">Имрӯз</string>
-    <string name="drawer_section_older">Пешина</string>
-    <string name="drawer_show_all">Ҳамаро нишон диҳед</string>
-    <string name="drawer_all_projects">Ҳамаи лоиҳаҳо</string>
+    <string name="drawer_section_recent">Охиринҳо</string>
+    <string name="drawer_section_unread">Нохонда</string>
+    <string name="drawer_section_running">Иҷро мешавад</string>
+    <string name="drawer_section_projects">Лоиҳаҳо</string>
+    <string name="drawer_section_collapsed_state">Ҷамъшуда</string>
+    <string name="drawer_section_expanded_state">Васеъшуда</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Боз %1$d-то нишон диҳед</item>
+        <item quantity="other">Боз %1$d-то нишон диҳед</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Сеанси нав дар %1$s</string>
+    <string name="drawer_list_options">Имконоти рӯйхат</string>
+    <string name="drawer_list_options_group_by">Гурӯҳбандӣ аз рӯи</string>
+    <string name="drawer_list_options_show">Нишон додан</string>
+    <string name="drawer_list_options_time">Вақт</string>
+    <string name="drawer_list_options_project_subtitle">Ҳангоми гурӯҳбандӣ аз рӯи лоиҳа пинҳон аст</string>
+    <string name="drawer_list_options_count">Шумораи сессияҳо</string>
+    <string name="drawer_list_options_count_subtitle">Дар бахшҳои ҷамъшуда</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d сессия</item>
         <item quantity="other">%1$d сессия</item>
@@ -84,11 +92,6 @@
         <item quantity="other">%1$d сессияро нест мекунед?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Ин онҳоро аз сервер барои ҳамаи муштариён хориҷ мекунад.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Ба посухи шумо ниёз дорад</string>
-    <string name="drawer_inbox_working">Кор карда истодааст</string>
-    <string name="drawer_inbox_unread">Нохонда</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Сессияҳоро кушоед</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">Ба посухи шумо ниёз дорад</string>
     <string name="drawer_row_working_state">Кор карда истодааст</string>
     <string name="drawer_row_unread_state">Нохонда</string>
+    <string name="drawer_row_failed_state">Ноком шуд</string>
     <string name="drawer_row_unsent_failed_state">Фиристода нашуд</string>
     <string name="drawer_row_unsent_sending_state">Фиристода мешавад</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Ҳангоми омадани матн мавқеи саҳифаро нигоҳ доштан.</string>
     <string name="drawer_appearance_preview_change_tools">**Раванди кори абзорро** барои зуд дидан осон кардан.</string>
     <string name="drawer_notifications_change_error">Огоҳиҳоро тағйир додан нашуд. Аз нав кӯшиш кунед.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Охирин</string>
+    <string name="drawer_sidebar_sort_manual">Дастӣ</string>
+    <string name="drawer_sidebar_hidden_until_reply">То посух пинҳон аст</string>
+    <string name="drawer_sidebar_sort">Мураттабсозӣ</string>
+    <string name="drawer_sidebar_sections">Бахшҳо</string>
+    <string name="drawer_sidebar_new_section">Бахши нав</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Бахши нав…</string>
+    <string name="drawer_sidebar_rename_section">Иваз кардани номи бахш</string>
+    <string name="drawer_sidebar_remove_section">Хориҷ кардани бахш</string>
+    <string name="drawer_sidebar_remove_from_section">Хориҷ кардан аз бахш</string>
+    <string name="drawer_sidebar_move_to_section">Кӯчондан ба бахш</string>
+    <string name="drawer_sidebar_section_name_placeholder">Номи бахш</string>
+    <string name="drawer_sidebar_create">Эҷод кардан</string>
+    <string name="drawer_sidebar_rename_named">Иваз кардани номи %1$s</string>
+    <string name="drawer_sidebar_remove_named">Хориҷ кардани %1$s</string>
+    <string name="drawer_sidebar_hide_all">Ҳамаро пинҳон кардан</string>
+    <string name="drawer_sidebar_hide_session">Пинҳон кардани сессия</string>
+    <string name="drawer_sidebar_hide_1h">Барои 1 соат</string>
+    <string name="drawer_sidebar_hide_4h">Барои 4 соат</string>
+    <string name="drawer_sidebar_hide_1d">Барои 1 рӯз</string>
+    <string name="drawer_sidebar_hide_1w">Барои 1 ҳафта</string>
+    <string name="drawer_sidebar_hide_until_reply">То посух</string>
+    <string name="drawer_sidebar_hide_forever">Барои ҳамеша</string>
+    <string name="drawer_sidebar_move_up">Ба боло кӯчондан</string>
+    <string name="drawer_sidebar_move_down">Ба поён кӯчондан</string>
 </resources>

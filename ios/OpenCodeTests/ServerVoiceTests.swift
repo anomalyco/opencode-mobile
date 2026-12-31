@@ -48,9 +48,9 @@ struct ServerVoiceTests {
   private func knowReady() {
     @Shared(.voiceModelsByServer) var voiceModels: [String: ServerVoiceModelsAnswer]
     $voiceModels.withLock {
-      $0[server.persistenceID] = .listed(["gpt-live-1", "gpt-realtime-2", "gemini-3.8-live"].map {
-        ServerVoiceModel(model: $0, provider: nil, available: true)
-      })
+      $0[server.persistenceID] = .listed([
+        .live("gpt-live-1"), .realtime("gpt-realtime-2"), .gemini("gemini-3.8-live"),
+      ])
     }
   }
 
@@ -239,7 +239,7 @@ struct ServerVoiceTests {
     #expect(capturedConfigs.value.count == 1)
     #expect(capturedConfigs.value[0].serverVoice == server)
     #expect(capturedConfigs.value[0].provider == .openAI)
-    #expect(capturedConfigs.value[0].model == "gpt-live-1.1")
+    #expect(capturedConfigs.value[0].model == "gpt-live-1")
 
     resetSharedVoiceState()
     knowReady()
@@ -414,6 +414,9 @@ struct ServerVoiceTests {
     await store.receive(.delegate(.serverVoiceSupportChanged(.supported)))
     await store.receive(.callRouteResolved(.server(.geminiLive), usesDelegator: false)) {
       $0.activeRoute = .server(.geminiLive)
+    }
+    await store.receive(.callPlaceChanged(VoiceCallPlace(name: "Server 1", brand: .gemini))) {
+      $0.callPlace = VoiceCallPlace(name: "Server 1", brand: .gemini)
     }
     await store.receive(.callEvent(.connected)) {
       $0.phase = .live

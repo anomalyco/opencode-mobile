@@ -69,7 +69,6 @@
     <string name="voice_notification_call_ended">تماس پایان یافت</string>
     <string name="voice_notification_end">پایان</string>
     <!-- Call status caption -->
-    <string name="voice_status_connecting_via">در حال اتصال از طریق %1$s…</string>
     <string name="voice_status_weak_connection">اتصال ضعیف</string>
     <string name="voice_status_paused">در حالت مکث</string>
     <string name="voice_status_needs_input">نیاز به ورودی شما</string>

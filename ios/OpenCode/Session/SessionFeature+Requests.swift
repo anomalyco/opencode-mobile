@@ -51,6 +51,9 @@ extension SessionFeature {
       if let docked, liveReviewIDs.contains(docked), state.dockRequestID != docked {
         state.selectedRequestID = docked
       }
+      if let denying = state.requestDock.denyingPermissionID, state.dockRequestID != denying {
+        state.requestDock.denyingPermissionID = nil
+      }
       // Requests dock in the composer's place; nothing opens on its own.
       // A catch-up card's waiting requests were already there.
       let announcesArrivals = state.readsOnView || state.hasLoadedPendingRequests
@@ -131,7 +134,64 @@ extension SessionFeature {
     case .requestDock(.reviewRequestSelected),
          .requestDock(.questionPageChanged),
          .requestDock(.collapseChanged),
-         .requestDock(.formValueChanged):
+         .requestDock(.formValueChanged),
+         .requestDock(.permissionDenyStarted),
+         .requestDock(.permissionDenyCancelled):
+      return .none
+
+    case let .requestDock(.permissionAlwaysAllowed(notice)):
+      state.requestDock.permissionAllowNotice = notice
+      return schedulePermissionNoticeExpiry(requestID: notice.requestID, after: PermissionAllowNotice.activeDuration)
+
+    case .requestDock(.permissionUndoTapped):
+      guard var notice = state.requestDock.permissionAllowNotice, notice.phase == .active else { return .none }
+      notice.phase = .undoing
+      state.requestDock.permissionAllowNotice = notice
+      let server = state.server
+      let requestID = notice.requestID
+      let directory = notice.directory
+      let projectID = notice.projectID
+      let action = notice.action
+      let savedResources = notice.savedResources
+      guard let priorIDs = notice.priorSavedIDs else {
+        return .merge(
+          .cancel(id: CancelID.permissionNotice),
+          .send(.requestDock(.permissionUndoFinished(requestID: requestID, succeeded: false)))
+        )
+      }
+      return .merge(
+        .cancel(id: CancelID.permissionNotice),
+        .run { send in
+          do throws(OpenCodeClientError) {
+            let current = try await openCodeClient.savedPermissions(server, directory, projectID)
+            let created = PermissionAllowNotice.matchingRuleIDs(
+              in: current,
+              action: action,
+              savedResources: savedResources,
+              priorIDs: priorIDs
+            )
+            for id in created {
+              try await openCodeClient.deleteSavedPermission(server, id)
+            }
+            await send(.requestDock(.permissionUndoFinished(requestID: requestID, succeeded: true)))
+          } catch {
+            AppLog.send.error("permission undo failed: \(error.logSummary)")
+            await send(.requestDock(.permissionUndoFinished(requestID: requestID, succeeded: false)))
+          }
+        }
+      )
+
+    case let .requestDock(.permissionUndoFinished(requestID, succeeded)):
+      guard var notice = state.requestDock.permissionAllowNotice, notice.requestID == requestID else { return .none }
+      notice.phase = succeeded ? .undone : .failed
+      state.requestDock.permissionAllowNotice = notice
+      haptics.play(succeeded ? .success : .error)
+      let delay = succeeded ? PermissionAllowNotice.undoneDuration : PermissionAllowNotice.failedDuration
+      return schedulePermissionNoticeExpiry(requestID: requestID, after: delay)
+
+    case let .requestDock(.permissionNoticeExpired(requestID)):
+      guard state.requestDock.permissionAllowNotice?.requestID == requestID else { return .none }
+      state.requestDock.permissionAllowNotice = nil
       return .none
 
     case let .requestDock(.sheetTapped(id)):
@@ -189,6 +249,9 @@ extension SessionFeature {
         case (false, true): .dismissal
         case (false, false): .reply
         }
+        if error.requestSettled, state.requestDock.denyingPermissionID == id {
+          state.requestDock.denyingPermissionID = nil
+        }
         // A folded question opens to show what went wrong.
         state.requestDock.collapsedRequestIDs.remove(id)
       } else {
@@ -222,11 +285,53 @@ extension SessionFeature {
       state.pruneRequests(removing: { $0.id == id }, keepingSelection: state.respondingRequestIDs)
       return .none
     }
+    if reply == .always, let save = request.save, !save.isEmpty {
+      let owner = state.familySessions.first { $0.id == request.sessionID } ?? state.session
+      let directory = owner?.directory.nonEmpty ?? state.effectiveDirectory
+      let projectID = owner?.projectID.nonEmpty
+      let action = request.action
+      let savedResources = Set(save)
+      let sessionID = request.sessionID
+      state.requestDock.clearReplyFailure(id)
+      state.respondingRequestIDs.insert(id)
+      let server = state.server
+      return .run { send in
+        let priorIDs: Set<String>? = await NetworkRetry.$policy.withValue(.once) {
+          guard let rules = try? await openCodeClient.savedPermissions(server, directory, projectID) else {
+            return nil
+          }
+          return Set(rules.map(\.id))
+        }
+        do throws(OpenCodeClientError) {
+          try await openCodeClient.replyPermission(server, sessionID, id, .always, nil)
+          await send(.requestResponseFinished(sessionID: sessionID, requestID: id, nil))
+          await send(.requestDock(.permissionAlwaysAllowed(PermissionAllowNotice(
+            requestID: id,
+            action: action,
+            savedResources: savedResources,
+            directory: directory,
+            projectID: projectID,
+            priorSavedIDs: priorIDs
+          ))))
+        } catch {
+          await send(.requestResponseFinished(sessionID: sessionID, requestID: id, error))
+        }
+      }
+    }
     // Only a denial carries a reason.
     let reason = reply == .reject ? message?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty : nil
     return respond(to: id, sessionID: request.sessionID, in: &state) { server throws(OpenCodeClientError) in
       try await openCodeClient.replyPermission(server, request.sessionID, id, reply, reason)
     }
+  }
+
+  private func schedulePermissionNoticeExpiry(requestID: String, after delay: Duration) -> Effect<Action> {
+    guard sessionTimers.permissionNotice else { return .none }
+    return .run { send in
+      try await clock.sleep(for: delay)
+      await send(.requestDock(.permissionNoticeExpired(requestID: requestID)))
+    }
+    .cancellable(id: CancelID.permissionNotice, cancelInFlight: true)
   }
 
   private func submitForm(id: String, in state: inout State) -> Effect<Action> {

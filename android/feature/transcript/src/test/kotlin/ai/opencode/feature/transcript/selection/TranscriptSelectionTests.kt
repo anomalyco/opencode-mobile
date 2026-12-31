@@ -248,4 +248,12 @@ A second line in the same paragraph.
         val all = TextRange(0, document.length)
         assertEquals("A chipy line.\n\nlet s = \"a\u00A0b\u2060c\"", document.copiedText(all))
     }
+    @Test
+    fun selectionCopyAndQuotePreserveActiveTaskItems() {
+        val source = "- [ ] Open task\n- [~] Active task\n  - [~] Nested active task\n- [x] Done task"
+        val document = document(source)
+        val all = TextRange(0, document.length)
+        assertEquals(source, document.copiedText(all))
+        assertEquals(source, document.quotedText(all))
+    }
 }

@@ -173,6 +173,7 @@
     <string name="system_share_new_session_in_project_description">%1$sで新しいセッション</string>
     <string name="system_share_choose_project_description">プロジェクトを選択</string>
     <string name="system_share_message_placeholder">メッセージ</string>
+    <string name="system_share_dictation_failed">今は音声入力を開始できませんでした</string>
     <string name="system_share_sent_to">%1$sに送信しました</string>
     <string name="system_share_sending_description">送信中</string>
     <string name="system_share_sent_description">送信済み</string>

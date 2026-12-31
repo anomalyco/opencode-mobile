@@ -240,11 +240,12 @@ nonisolated extension OpenCodeClient {
         // Keep the full boot timeout while the list loads, then cap waiting
         // on each optional read independently so one stall never drops the others.
         let grace = RetryBudget(.seconds(2))
-        let active = payload.data.filter { $0.enabled && $0.status == "active" }
+        // `enabled` decides what the server offers. `status` is maturity, so
+        // alpha and beta models stay; only deprecated ones leave the pickers,
+        // as in the TUI and on desktop.
+        let offered = payload.data.filter { $0.enabled && $0.status != "deprecated" }
         var version = await OpenCodeReadCache.shared.serverVersion(server.persistenceID)
-        let shouldProbeVersion = version == nil && active.contains {
-          $0.capabilities?.input?.contains("audio") == true
-        }
+        let shouldProbeVersion = version == nil && offered.contains { $0.advertisesAudio }
         async let infoPayload: ServerInfoPayload? = {
           guard shouldProbeVersion, !Task.isCancelled else { return nil }
           let remaining = grace.remaining
@@ -281,7 +282,7 @@ nonisolated extension OpenCodeClient {
         }
         var names: [String: String] = [:]
         for provider in await providers?.data ?? [] { names[provider.id] = provider.displayName }
-        let models = active.map { $0.model(on: version, providerNames: names) }
+        let models = offered.map { $0.model(on: version, providerNames: names) }
         let defaultModel = await defaultPayload?.data?.model(on: version, providerNames: names)
         // An unread config (a cold location's boot timing out) names no model:
         // taking the server's default for it would put its newest model ahead

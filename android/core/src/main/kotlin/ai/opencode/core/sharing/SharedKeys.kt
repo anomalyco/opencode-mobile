@@ -134,16 +134,11 @@ object SharedKeys {
     val openAtLaunchChoices =
         SharedKey.fileStorage<Map<String, OpenAtLaunch>>(FileDirectory.Documents, "open-at-launch.json", emptyMap())
 
-    /** Sessions opened and not closed since, the last opened first, keyed as the pins are. */
-    val openSessionKeys = SharedKey.fileStorage<List<String>>(FileDirectory.Documents, "open-sessions.json", emptyList())
-
-    /** The drawer keeps opened sessions in an Open section. */
-    val sessionListShowsOpen = SharedKey.appStorage("session-list-shows-open", true)
-
     val sessionListGrouping = SharedKey.appStorage("session-list-grouping", SessionListGrouping.None)
-
-    /** The saved servers (by `persistenceID`) whose sessions the drawer leaves out while another is in use. */
-    val sessionListHiddenServerIDs = SharedKey.appStorage<Set<String>>("session-list-hidden-servers", emptySet())
+    val sessionListShowsTime = SharedKey.appStorage("session-list-shows-time", false)
+    val sessionListShowsProject = SharedKey.appStorage("session-list-shows-project", false)
+    val sessionListShowsCount = SharedKey.appStorage("session-list-shows-count", true)
+    val sessionListCollapsedSections = SharedKey.appStorage<Set<String>>("session-list-collapsed-sections", emptySet())
 
     /** Settings › Sessions › Start In: where a new session that names no folder starts. */
     val newSessionStart = SharedKey.appStorage("new-session-start", NewSessionStart.DefaultDirectory)
@@ -162,11 +157,11 @@ enum class NewSessionStart(@StringRes private val titleRes: Int) {
     val title: String get() = localized(titleRes)
 }
 
-/** How the drawer groups the sessions under Pinned and Open. */
+/** How the drawer groups sessions under Pinned. */
 @Serializable
 enum class SessionListGrouping(@StringRes private val titleRes: Int) {
     @SerialName("none") None(R.string.core_session_list_grouping_none_title),
-    @SerialName("date") Date(R.string.core_session_list_grouping_date_title),
+    @SerialName("status") Status(R.string.core_session_list_grouping_status_title),
     @SerialName("project") Project(R.string.core_session_list_grouping_project_title),
     ;
 

@@ -80,6 +80,9 @@ extension SessionView {
         ForEach(store.pendingFiles) { file in
           pendingFileChip(file)
         }
+        ForEach(store.pendingQuotes) { quote in
+          pendingQuoteChip(quote)
+        }
         if locationGate.isMounted {
           pendingLocationCard
             .frame(height: attachmentRowHeight, alignment: .bottom)
@@ -271,6 +274,74 @@ extension SessionView {
   }
 
   /// A long paste, sent as a text file; a tap reads it.
+  func activeCommentingQuote(blocked: Bool) -> ComposerQuote? {
+    guard !blocked, let commentingQuoteID else { return nil }
+    return store.pendingQuotes.first { $0.id == commentingQuoteID }
+  }
+
+  func composerOrQuoteComment(_ commentingQuote: ComposerQuote?) -> some View {
+    let hidesComposer = commentingQuote != nil || store.isDockingPermission
+    return ZStack(alignment: .bottom) {
+      CollapsedWhenHidden(isHidden: hidesComposer) {
+        composer
+          .composerSwap(reducedMotion: reducedMotion)
+      }
+      .opacity(hidesComposer ? 0 : 1)
+      .allowsHitTesting(!hidesComposer)
+      .accessibilityHidden(hidesComposer)
+
+      QuoteCommentComposer(
+        quote: commentingQuote,
+        onKeep: { id, comment in
+          store.send(.quoteCommented(id: id, comment: comment))
+        },
+        onSave: { id, comment in
+          store.send(.quoteCommented(id: id, comment: comment))
+          commentingQuoteID = nil
+          focusComposer()
+        },
+        onCancel: {
+          commentingQuoteID = nil
+          focusComposer()
+        }
+      )
+    }
+    .frame(maxWidth: .infinity)
+    .onChange(of: store.quoteCommentRequest) { _, requestedID in
+      guard let requestedID, onCatchUpOpen == nil, !floatingCallCovers else { return }
+      guard store.pendingQuotes.contains(where: { $0.id == requestedID }) else { return }
+      commentingQuoteID = requestedID
+    }
+    .onChange(of: store.navigationID) { _, _ in
+      commentingQuoteID = nil
+    }
+    .onChange(of: store.pendingQuotes.map(\.id)) { _, ids in
+      if let commentingQuoteID, !ids.contains(commentingQuoteID) {
+        self.commentingQuoteID = nil
+      }
+    }
+  }
+
+  private func pendingQuoteChip(_ quote: ComposerQuote) -> some View {
+    removableAttachment(
+      label: "Remove Quote",
+      identifier: "remove-quote-\(quote.id)",
+      onRemove: { _ = store.send(.quoteRemoved(quote.id)) }
+    ) {
+      QuoteCard(
+        text: quote.text,
+        comment: quote.comment,
+        offersComment: true,
+        fill: Color(.secondarySystemFill),
+        cornerRadius: attachmentRadius,
+        titleTrailingInset: 22,
+        identifier: "composer-quote-\(quote.id)"
+      ) {
+        commentingQuoteID = quote.id
+      }
+    }
+  }
+
   private func pastedTextChip(_ text: String, summary: PastedTextSummary, attachment: OpenCodeOutgoingAttachment, index: Int) -> some View {
     removableAttachment(
       label: "Remove \(PastedText.name)",

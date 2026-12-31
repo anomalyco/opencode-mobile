@@ -7,6 +7,7 @@
     <string name="session_background_work_collapsed_description">ჩაკეცილი</string>
     <string name="session_background_work_expanded_description">გაშლილი</string>
     <string name="session_background_work_open_subagent_label">ქვეაგენტის სესიის გახსნა</string>
+    <string name="session_background_work_subagent_of">%1$s-ის ქვეაგენტი</string>
     <string name="session_background_work_show_shell_label">გარსის შედეგის ჩვენება</string>
     <!-- Goal capsule and panel -->
     <string name="session_goal_show_label">მიზნის ჩვენება</string>
@@ -247,6 +248,7 @@
 
     <!-- Server connection pill -->
     <string name="session_server_reconnecting">ხელახლა უკავშირდება %1$s-ს…</string>
+    <string name="session_call_reconnecting">ხელახლა უკავშირდება…</string>
     <string name="session_server_connect_failed">%1$s-სთან დაკავშირება ვერ მოხერხდა</string>
     <string name="session_server_sign_in_failed">%1$s-ში შესვლა ვერ მოხერხდა</string>
     <string name="session_server_pair_again">ხელახლა დაწყვილება</string>
@@ -346,4 +348,10 @@
     <string name="session_media_loading_earlier">იტვირთება…</string>
     <string name="session_media_earlier_failed">წინა შეტყობინებების ჩატვირთვა ვერ მოხერხდა. შეამოწმეთ კავშირი და სცადეთ ხელახლა.</string>
     <string name="session_media_earlier_nothing_new">ახლახან ჩატვირთულ შეტყობინებებში ახალი არაფერია. შესაძლოა, უფრო ძველებში მეტი იყოს.</string>
+    <string name="session_permission_always_allowed">%1$s ყოველთვის ნებადართულია</string>
+    <string name="session_permission_only_once">მხოლოდ ერთხელ</string>
+    <string name="session_permission_allowed_once_only">დაშვებულია მხოლოდ ერთხელ</string>
+    <string name="session_permission_undo_failed">შენახული ნებართვა ვერ წაიშალა</string>
+    <string name="session_permission_deny_placeholder">უთხარით OpenCode-ს, რა გააკეთოს სხვანაირად…</string>
+    <string name="session_permission_deny_and_send">უარი და გაგზავნა</string>
 </resources>

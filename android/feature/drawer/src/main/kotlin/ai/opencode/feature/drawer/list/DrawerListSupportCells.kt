@@ -1,12 +1,13 @@
 package ai.opencode.feature.drawer.list
 
+import ai.opencode.core.ui.OpenCodeColors
 import ai.opencode.core.ui.OpenCodeIconButton
 import ai.opencode.core.ui.OpenCodeIconButtonStyle
-import ai.opencode.core.ui.OpenCodeIconSize
 import ai.opencode.core.ui.OpenCodeMinTapTarget
-import ai.opencode.core.ui.OpenCodeRadius
-import ai.opencode.feature.drawer.icons.ProjectAvatarPalette
 import ai.opencode.feature.drawer.style.drawerCanvas
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.sp
 import ai.opencode.core.R as CoreR
 import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.motion.MotionRole
@@ -25,13 +26,10 @@ import ai.opencode.feature.drawer.catchup.DrawerCatchUpFinishedLabel
 import ai.opencode.feature.drawer.motion.DrawerMotionTunables
 import ai.opencode.feature.drawer.motion.DrawerShortcutMotion
 import ai.opencode.feature.drawer.style.DrawerMetrics
-import ai.opencode.feature.drawer.style.DrawerSectionBreak
 import ai.opencode.feature.drawer.style.DrawerSectionHeaderKind
-import ai.opencode.feature.drawer.style.DrawerSectionTitle
 import ai.opencode.feature.drawer.style.DrawerShortcutLabel
 import ai.opencode.feature.drawer.style.DrawerTunables
 import ai.opencode.feature.drawer.style.RecentRowMenu
-import ai.opencode.server.model.OpenCodeProject
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -46,7 +44,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -98,74 +95,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
-import kotlin.math.roundToInt
 
 /*
  * The list's rows that aren't sessions: the Pinned and Recents headers (or a gap or hairline
  * between sections), Catch Up and What’s New above them,
  * no sessions / no results, and a failed deletion. They are plain items of the same `LazyColumn`.
  */
-
-/** Pinned or Recents, as a header row or a gap or hairline between sections. */
-@Composable
-fun DrawerListHeaderCell(kind: DrawerSectionHeaderKind, pinDrag: DrawerPinDrag, modifier: Modifier = Modifier) {
-    val title = when (kind) {
-        DrawerSectionHeaderKind.Pinned -> stringResource(R.string.drawer_section_pinned)
-        DrawerSectionHeaderKind.Recents -> stringResource(R.string.drawer_section_recents)
-        DrawerSectionHeaderKind.Open -> stringResource(R.string.drawer_section_open)
-        DrawerSectionHeaderKind.Today -> stringResource(R.string.drawer_section_today)
-        DrawerSectionHeaderKind.Yesterday -> stringResource(R.string.drawer_date_yesterday)
-        DrawerSectionHeaderKind.Older -> stringResource(R.string.drawer_section_older)
-    }
-    val key = if (kind == DrawerSectionHeaderKind.Pinned) DrawerPinDrag.ItemKey.PinnedHeader else DrawerPinDrag.ItemKey.RecentsHeader
-    val density = LocalDensity.current
-    val tag = "drawer-section-" + kind.name.lowercase()
-    val moved = modifier
-        .fillMaxWidth()
-        .graphicsLayer {
-            translationY = pinDrag.translation(key) * density.density
-            alpha = (if (kind == DrawerSectionHeaderKind.Pinned) pinDrag.pinnedHeaderAlpha else 1f) * pinDrag.alpha(key)
-        }
-    when (DrawerTunables.sectionBreak) {
-        DrawerSectionBreak.Header -> Box(
-            moved
-                .padding(top = DrawerTunables.sectionAbove, bottom = DrawerTunables.sectionBelow)
-                .heightIn(min = max(20f, DrawerTunables.sectionHeight.value).dp)
-                .padding(start = DrawerMetrics.leadingEdge, end = DrawerMetrics.rowEdge)
-                .testTag(tag)
-                .clearAndSetSemantics {
-                    contentDescription = title
-                    heading()
-                },
-            contentAlignment = Alignment.BottomStart,
-        ) {
-            DrawerSectionTitle(title)
-        }
-        DrawerSectionBreak.Gap, DrawerSectionBreak.Hairline -> {
-            val hairline = DrawerTunables.sectionBreak == DrawerSectionBreak.Hairline
-            val border = OpenCodeTheme.colors.border
-            Box(
-                moved
-                    .height(max(DrawerTunables.sectionGap.value, 1f).dp)
-                    .testTag(tag)
-                    .clearAndSetSemantics {
-                        contentDescription = title
-                        heading()
-                    }
-                    .drawBehind {
-                        if (!hairline) return@drawBehind
-                        val line = 1f // one physical pixel
-                        val start = DrawerMetrics.leadingEdge.toPx()
-                        val end = size.width - DrawerMetrics.rowEdge.toPx()
-                        val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
-                        val y = ((size.height - line) / 2).roundToInt().toFloat()
-                        val (x0, x1) = if (rtl) DrawerMetrics.rowEdge.toPx() to size.width - start else start to end
-                        drawLine(border, Offset(x0, y + line / 2), Offset(x1, y + line / 2), strokeWidth = line)
-                    },
-            )
-        }
-    }
-}
 
 /** Which shortcut a [DrawerListShortcutRow] is. */
 enum class DrawerListShortcutKind { CatchUp, WhatsNew }
@@ -365,119 +300,350 @@ private fun Modifier.blockingTouches(): Modifier = pointerInput(Unit) {
     }
 }
 
-/** Session List Options: the tint a project's chip and rail take from its colour. */
-internal fun projectGroupTint(project: OpenCodeProject?, isDark: Boolean): Color {
-    val palette = ProjectAvatarPalette.resolve(project?.icon?.color, isDark)
-    return if (isDark) palette.border else palette.background
+@Composable
+private fun drawerSectionTitle(kind: DrawerSectionHeaderKind): String = when (kind) {
+    DrawerSectionHeaderKind.Pinned -> stringResource(R.string.drawer_section_pinned)
+    DrawerSectionHeaderKind.Recent -> stringResource(R.string.drawer_section_recent)
+    DrawerSectionHeaderKind.Unread -> stringResource(R.string.drawer_section_unread)
+    DrawerSectionHeaderKind.Running -> stringResource(R.string.drawer_section_running)
+    DrawerSectionHeaderKind.Projects -> stringResource(R.string.drawer_section_projects)
+    DrawerSectionHeaderKind.Hidden -> stringResource(R.string.drawer_row_hidden_state)
+    DrawerSectionHeaderKind.Archived -> stringResource(R.string.drawer_archived)
 }
 
-/**
- * Session List Options: a project's name on its tint over the project's sessions, with + for a new
- * session in it. Over a list of the one project ([isScope]), back leads it.
- */
+internal fun projectRailColor(colors: OpenCodeColors, increasedContrast: Boolean): Color {
+    if (increasedContrast) return colors.border
+    return if (colors.isDark) Color.White.copy(alpha = 0.11f) else Color.Black.copy(alpha = 0.11f)
+}
+
 @Composable
-fun DrawerListProjectHeaderCell(
-    project: OpenCodeProject,
-    serverLabel: String?,
-    isScope: Boolean,
-    onBack: () -> Unit,
-    /** Null for another server's project, which has no + here. */
-    onNewSession: (() -> Unit)?,
+private fun DrawerListCountBadge(count: Int, modifier: Modifier = Modifier) {
+    val colors = OpenCodeTheme.colors
+    val fill = colors.text.copy(alpha = if (colors.isDark) 0.10f else 0.08f)
+    Box(
+        modifier
+            .heightIn(min = 17.dp)
+            .widthIn(min = 17.dp)
+            .background(fill, CircleShape)
+            .padding(horizontal = 5.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = count.toString(),
+            style = DrawerListFonts.monospacedDigits(OpenCodeTextStyles.caption2.copy(fontWeight = FontWeight.Medium)),
+            color = colors.secondaryText,
+            maxLines = 1,
+            softWrap = false,
+        )
+    }
+}
+
+@Composable
+private fun DrawerListHiddenMarkView(
+    mark: DrawerHiddenMark,
+    reducedMotion: Boolean,
+    increasedContrast: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val colors = OpenCodeTheme.colors
-    val tint = projectGroupTint(project, colors.isDark)
-    Row(
-        modifier
-            .fillMaxWidth()
-            .padding(top = if (isScope) 14.dp else 4.dp)
-            .padding(start = if (isScope) DrawerMetrics.rowEdge - 4.dp else DrawerMetrics.leadingEdge, end = DrawerMetrics.rowEdge - 6.dp)
-            .heightIn(min = OpenCodeMinTapTarget)
-            .testTag("drawer-project-${project.id}"),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (isScope) {
-            OpenCodeIconButton(
-                SFSymbol.ChevronLeft,
-                contentDescription = stringResource(R.string.drawer_all_projects),
-                onClick = onBack,
-                style = OpenCodeIconButtonStyle.Standard,
-                iconSize = 20.dp,
+    Box(modifier.size(DrawerListSessionCell.indicatorSize), contentAlignment = Alignment.Center) {
+        when (mark) {
+            DrawerHiddenMark.Attention -> DrawerListStatusDot(colors.warning)
+            DrawerHiddenMark.Unread -> DrawerListStatusDot(colors.signal)
+            DrawerHiddenMark.Working -> DrawerListActivityRing(
+                isSpinning = !reducedMotion,
+                opaqueTail = increasedContrast,
+                modifier = Modifier.size(14.dp),
             )
-        }
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                project.name,
-                style = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    .background(tint.copy(alpha = 0.22f), RoundedCornerShape(OpenCodeRadius.sm))
-                    .border(1.dp, tint.copy(alpha = 0.8f), RoundedCornerShape(OpenCodeRadius.sm))
-                    .padding(horizontal = 9.dp, vertical = 4.dp)
-                    .semantics { heading() },
-            )
-            if (serverLabel != null) DrawerListServerLabel(serverLabel, Modifier.padding(start = 8.dp, end = 12.dp))
-        }
-        if (onNewSession != null) {
-            CompositionLocalProvider(LocalContentColor provides colors.secondaryText) {
-                OpenCodeIconButton(
-                    SFSymbol.Plus,
-                    contentDescription = stringResource(R.string.drawer_new_session_in_project, project.name),
-                    onClick = onNewSession,
-                    style = OpenCodeIconButtonStyle.Standard,
-                    iconSize = 20.dp,
-                )
-            }
         }
     }
 }
 
-/** Session List Options: the server a row or project belongs to, while several are listed. */
 @Composable
-fun DrawerListServerLabel(name: String, modifier: Modifier = Modifier) {
-    Text(
-        name,
-        style = OpenCodeTextStyles.caption1,
-        color = OpenCodeTheme.colors.tertiaryText,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier.widthIn(max = 96.dp),
+private fun foldedStateDescription(collapsed: Boolean, hiddenCount: Int, showsCount: Boolean, hiddenMark: DrawerHiddenMark?): String {
+    val parts = mutableListOf<String>()
+    parts += stringResource(if (collapsed) R.string.drawer_section_collapsed_state else R.string.drawer_section_expanded_state)
+    if (collapsed && showsCount && hiddenCount > 0) {
+        parts += pluralStringResource(R.plurals.drawer_catch_up_session_count, hiddenCount, hiddenCount)
+    }
+    if (collapsed && hiddenMark != null) {
+        parts += when (hiddenMark) {
+            DrawerHiddenMark.Attention -> stringResource(R.string.drawer_row_needs_input_state)
+            DrawerHiddenMark.Unread -> stringResource(R.string.drawer_row_unread_state)
+            DrawerHiddenMark.Working -> stringResource(R.string.drawer_row_working_state)
+        }
+    }
+    return parts.joinToString(", ")
+}
+
+/** Session List Options: a foldable (or static) section header with optional count, sliders and rolled-up mark. */
+@Composable
+fun DrawerSessionListHeaderCell(
+    kind: DrawerSectionHeaderKind,
+    state: DrawerSectionHeaderState,
+    pinDrag: DrawerPinDrag,
+    reducedMotion: Boolean,
+    increasedContrast: Boolean,
+    optionsOpen: Boolean,
+    onToggle: () -> Unit,
+    onOpenOptions: () -> Unit,
+    modifier: Modifier = Modifier,
+    menu: List<DrawerRowMenuItem> = emptyList(),
+) {
+    val title = if (kind == DrawerSectionHeaderKind.Recent && state.manual) stringResource(R.string.drawer_shortcuts_title) else drawerSectionTitle(kind)
+    val pinKey = when (kind) {
+        DrawerSectionHeaderKind.Pinned -> DrawerPinDrag.ItemKey.PinnedHeader
+        DrawerSectionHeaderKind.Recent -> DrawerPinDrag.ItemKey.RecentsHeader
+        else -> DrawerPinDrag.ItemKey.Other(DrawerListItem.Header(kind).key)
+    }
+    SectionHeaderCell(
+        title, "drawer-section-" + kind.name.lowercase(), pinKey, state, pinDrag, reducedMotion, increasedContrast,
+        optionsOpen, onToggle, onOpenOptions, menu, modifier,
     )
 }
 
-/** Session List Options: under a project's first sessions, to list the project alone. */
 @Composable
-fun DrawerListShowAllRow(project: OpenCodeProject, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DrawerUserSectionHeaderCell(
+    section: DrawerUserSection,
+    pinDrag: DrawerPinDrag,
+    reducedMotion: Boolean,
+    increasedContrast: Boolean,
+    onToggle: () -> Unit,
+    menu: List<DrawerRowMenuItem>,
+) = SectionHeaderCell(
+    section.name, "drawer-user-section-${section.id}", DrawerPinDrag.ItemKey.Other(DrawerListItem.UserSectionHeader(section.id).key),
+    section.header, pinDrag, reducedMotion, increasedContrast, false, onToggle, {}, menu, Modifier,
+)
+
+@Composable
+private fun SectionHeaderCell(
+    title: String,
+    tag: String,
+    pinKey: DrawerPinDrag.ItemKey,
+    state: DrawerSectionHeaderState,
+    pinDrag: DrawerPinDrag,
+    reducedMotion: Boolean,
+    increasedContrast: Boolean,
+    optionsOpen: Boolean,
+    onToggle: () -> Unit,
+    onOpenOptions: () -> Unit,
+    menu: List<DrawerRowMenuItem>,
+    modifier: Modifier,
+) {
     val colors = OpenCodeTheme.colors
-    val rail = projectGroupTint(project, colors.isDark).copy(alpha = 0.8f)
+    val density = LocalDensity.current
+    val showMark = state.collapsed && state.hiddenMark != null
+    val showBadge = state.collapsed && state.showsCount && state.hiddenCount > 0
+    val endPadding = if (state.hasOptions && !showMark) DrawerMetrics.rowEdge - 3.dp else DrawerMetrics.rowEdge
+    val foldState = if (state.isStatic) null else foldedStateDescription(state.collapsed, state.hiddenCount, state.showsCount, state.hiddenMark)
+    val shape = RoundedCornerShape(DrawerMetrics.rowCornerRadius)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                translationY = pinDrag.translation(pinKey) * density.density
+                alpha = (if (pinKey == DrawerPinDrag.ItemKey.PinnedHeader) pinDrag.pinnedHeaderAlpha else 1f) * pinDrag.alpha(pinKey)
+            }
+            .padding(top = if (state.isFirst) 2.dp else 8.dp)
+            .padding(start = DrawerMetrics.rowEdge, end = endPadding)
+            .heightIn(min = OpenCodeMinTapTarget)
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DrawerHeaderLabel(
+            title = title,
+            foldState = foldState,
+            onToggle = onToggle,
+            items = menu,
+            modifier = Modifier.weight(1f),
+            clip = Modifier.heightIn(min = OpenCodeMinTapTarget).clip(shape),
+            padding = Modifier.padding(start = DrawerMetrics.textInset, end = 4.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Row(
+                    Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = title,
+                        style = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.Medium),
+                        color = if (state.collapsed) colors.secondaryText else colors.tertiaryText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (showBadge) {
+                        DrawerListCountBadge(state.hiddenCount)
+                    }
+                }
+                if (showMark && !state.hasOptions && state.hiddenMark != null) {
+                    DrawerListHiddenMarkView(
+                        mark = state.hiddenMark,
+                        reducedMotion = reducedMotion,
+                        increasedContrast = increasedContrast,
+                        modifier = Modifier.padding(end = DrawerMetrics.trailingInset - 4.dp),
+                    )
+                }
+            }
+        }
+        if (state.hasOptions) {
+            val tint = if (optionsOpen) colors.text else colors.tertiaryText
+            CompositionLocalProvider(LocalContentColor provides tint) {
+                OpenCodeIconButton(
+                    symbol = SFSymbol.SliderHorizontal3,
+                    contentDescription = stringResource(R.string.drawer_list_options),
+                    onClick = onOpenOptions,
+                    style = OpenCodeIconButtonStyle.Standard,
+                    iconSize = 18.dp,
+                    modifier = Modifier.testTag("drawer-list-options-button"),
+                )
+            }
+        }
+        if (showMark && state.hasOptions && state.hiddenMark != null) {
+            DrawerListHiddenMarkView(
+                mark = state.hiddenMark,
+                reducedMotion = reducedMotion,
+                increasedContrast = increasedContrast,
+                modifier = Modifier.padding(end = DrawerMetrics.trailingInset),
+            )
+        }
+    }
+}
+
+/** Session List Options: a foldable project header with its tile, optional count/mark, and +. */
+@Composable
+fun DrawerListProjectHeaderCell(
+    group: DrawerProjectGroup,
+    reducedMotion: Boolean,
+    increasedContrast: Boolean,
+    onToggle: () -> Unit,
+    onNewSession: () -> Unit,
+    modifier: Modifier = Modifier,
+    menu: List<DrawerRowMenuItem> = emptyList(),
+) {
+    val colors = OpenCodeTheme.colors
+    val density = LocalDensity.current
+    val tileSide = DrawerListProjectTile.side(DrawerTunables.projectIconSize, density.fontScale)
+    val showBadge = group.collapsed && group.showsCount && group.hiddenCount > 0
+    val showMark = group.collapsed && group.hiddenMark != null
+    val foldState = foldedStateDescription(group.collapsed, group.hiddenCount, group.showsCount, group.hiddenMark)
+    val endPadding = DrawerMetrics.rowEdge - 3.dp
+    val label = group.project.name
+    Row(
+        modifier
+            .fillMaxWidth()
+            .padding(top = if (group.isFirst) 0.dp else 4.dp)
+            .padding(start = DrawerMetrics.rowEdge, end = endPadding)
+            .heightIn(min = OpenCodeMinTapTarget)
+            .testTag("drawer-project-${group.project.id}"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DrawerHeaderLabel(
+            title = label,
+            foldState = foldState,
+            onToggle = onToggle,
+            items = menu,
+            modifier = Modifier.weight(1f),
+            clip = Modifier.heightIn(min = OpenCodeMinTapTarget).clip(RoundedCornerShape(DrawerMetrics.rowCornerRadius)),
+            padding = Modifier.padding(start = DrawerMetrics.textInset, end = 2.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DrawerTunables.projectIconGap),
+            ) {
+                DrawerListProjectTile(
+                    project = group.project,
+                    server = group.server,
+                    muted = false,
+                    side = tileSide,
+                    increasedContrast = increasedContrast,
+                    reducedMotion = reducedMotion,
+                )
+                Row(
+                    Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = group.project.name,
+                        style = OpenCodeTextStyles.footnote.copy(fontSize = 13.5.sp, fontWeight = FontWeight.Medium),
+                        color = colors.secondaryText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (showBadge) {
+                        DrawerListCountBadge(group.hiddenCount)
+                    }
+                }
+                if (showMark && group.hiddenMark != null) {
+                    DrawerListHiddenMarkView(
+                        mark = group.hiddenMark,
+                        reducedMotion = reducedMotion,
+                        increasedContrast = increasedContrast,
+                    )
+                }
+            }
+        }
+        CompositionLocalProvider(LocalContentColor provides colors.tertiaryText) {
+            OpenCodeIconButton(
+                SFSymbol.Plus,
+                contentDescription = stringResource(R.string.drawer_new_session_in_project, group.project.name),
+                onClick = onNewSession,
+                style = OpenCodeIconButtonStyle.Standard,
+                iconSize = 18.dp,
+            )
+        }
+    }
+}
+
+/** Session List Options: expands a capped project group in place. */
+@Composable
+fun DrawerListShowMoreRow(
+    projectID: String,
+    count: Int,
+    increasedContrast: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = OpenCodeTheme.colors
+    val rail = projectRailColor(colors, increasedContrast)
     Row(
         modifier
             .fillMaxWidth()
             .drawBehind {
+                val railWidth = DrawerListSessionCell.railWidth.toPx()
+                val railStart = DrawerListSessionCell.railStart.toPx()
+                val railX = if (layoutDirection == LayoutDirection.Rtl) size.width - railStart - railWidth else railStart
+                val railHeight = (size.height - 4.dp.toPx()).coerceAtLeast(0f)
                 drawRect(
                     rail,
-                    topLeft = Offset(DrawerListSessionCell.railStart.toPx(), 0f),
-                    size = Size(DrawerListSessionCell.railWidth.toPx(), size.height),
+                    topLeft = Offset(railX, 0f),
+                    size = Size(railWidth, railHeight),
                 )
             }
             .padding(start = DrawerListSessionCell.groupedRowEdge, end = DrawerMetrics.rowEdge)
             .clip(RoundedCornerShape(DrawerMetrics.rowCornerRadius))
             .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = DrawerMetrics.rowHeight)
+            .heightIn(min = OpenCodeMinTapTarget)
             .padding(start = DrawerMetrics.textInset, end = DrawerMetrics.trailingInset)
-            .testTag("drawer-show-all-${project.id}"),
+            .testTag("drawer-show-more-$projectID"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            stringResource(R.string.drawer_show_all),
-            style = DrawerTunables.rowFont.font,
-            color = colors.secondaryText,
+            text = pluralStringResource(R.plurals.drawer_show_more, count, count),
+            style = OpenCodeTextStyles.caption1.copy(fontSize = 12.5.sp),
+            color = colors.tertiaryText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        OpenCodeIcon(SFSymbol.ChevronRight, contentDescription = null, size = OpenCodeIconSize.small, tint = colors.tertiaryText)
     }
 }
 

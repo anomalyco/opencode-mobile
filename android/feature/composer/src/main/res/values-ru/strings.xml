@@ -84,7 +84,25 @@
     <string name="composer_request_summary_show_command_action">Показать команду целиком</string>
     <string name="composer_request_summary_show_details_action">Показать все подробности</string>
     <string name="composer_request_allow_once">Разрешить один раз</string>
+    <string name="composer_request_allow">Разрешить</string>
     <string name="composer_request_sending_description">Отправка</string>
+    <string name="composer_permission_command">Выполнить эту команду?</string>
+    <string name="composer_permission_commands">Выполнить эти команды?</string>
+    <string name="composer_permission_read">Прочитать этот файл?</string>
+    <string name="composer_permission_reads">Прочитать эти файлы?</string>
+    <string name="composer_permission_edit">Редактировать этот файл?</string>
+    <string name="composer_permission_edits">Редактировать эти файлы?</string>
+    <string name="composer_permission_directory">Открыть доступ к этой внешней директории?</string>
+    <string name="composer_permission_fetch">Загрузить этот URL?</string>
+    <string name="composer_permission_api">Вызвать API OpenCode?</string>
+    <string name="composer_permission_search">Искать в интернете?</string>
+    <string name="composer_permission_glob">Найти подходящие файлы?</string>
+    <string name="composer_permission_grep">Искать в содержимом файлов?</string>
+    <string name="composer_permission_skill">Загрузить этот навык?</string>
+    <string name="composer_permission_question">Задать вопрос?</string>
+    <string name="composer_permission_todos">Обновить список задач?</string>
+    <string name="composer_permission_task">Запустить этого субагента?</string>
+    <string name="composer_permission_tool">Разрешить %1$s?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Запрос от %1$s</string>

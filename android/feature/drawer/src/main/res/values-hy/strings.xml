@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Նախորդ նիստ</string>
     <string name="drawer_shortcut_next">Հաջորդ նիստ</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Արխիվացված</string>
-    <string name="drawer_archived_search_placeholder">Որոնել արխիվում</string>
-    <string name="drawer_archived_empty">Արխիվացված նիստեր չկան</string>
-    <string name="drawer_no_results">Արդյունք չկա</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Ընտրված է</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Ամրացված</string>
-    <string name="drawer_section_recents">Վերջինները</string>
-    <string name="drawer_section_open">Բաց</string>
-    <string name="drawer_section_today">Այսօր</string>
-    <string name="drawer_section_older">Հին</string>
-    <string name="drawer_show_all">Ցույց տալ բոլորը</string>
-    <string name="drawer_all_projects">Բոլոր նախագծերը</string>
+    <string name="drawer_section_recent">Վերջինները</string>
+    <string name="drawer_section_unread">Չընթերցված</string>
+    <string name="drawer_section_running">Աշխատում է</string>
+    <string name="drawer_section_projects">Նախագծեր</string>
+    <string name="drawer_section_collapsed_state">Ծալված</string>
+    <string name="drawer_section_expanded_state">Ընդարձակված</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Ցույց տալ ևս %1$d-ը</item>
+        <item quantity="other">Ցույց տալ ևս %1$d-ը</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Նոր նիստ %1$s-ում</string>
+    <string name="drawer_list_options">Ցուցակի ընտրանքներ</string>
+    <string name="drawer_list_options_group_by">Խմբավորել ըստ</string>
+    <string name="drawer_list_options_show">Ցույց տալ</string>
+    <string name="drawer_list_options_time">Ժամանակ</string>
+    <string name="drawer_list_options_project_subtitle">Թաքցվում է ըստ նախագծի խմբավորելիս</string>
+    <string name="drawer_list_options_count">Նիստերի քանակ</string>
+    <string name="drawer_list_options_count_subtitle">Ծալված բաժիններում</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d նիստ</item>
         <item quantity="other">%1$d նիստ</item>
@@ -84,11 +92,6 @@
         <item quantity="other">Ջնջե՞լ %1$d նիստերը։</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Դրանք սերվերից կջնջվեն բոլոր հաճախորդների համար։</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Ձեր արձագանքն է պետք</string>
-    <string name="drawer_inbox_working">Աշխատում է</string>
-    <string name="drawer_inbox_unread">Չընթերցված</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Բացել նիստերը</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">Ձեր արձագանքն է պետք</string>
     <string name="drawer_row_working_state">Աշխատում է</string>
     <string name="drawer_row_unread_state">Չընթերցված</string>
+    <string name="drawer_row_failed_state">Ձախողվեց</string>
     <string name="drawer_row_unsent_failed_state">Չհաջողվեց ուղարկել</string>
     <string name="drawer_row_unsent_sending_state">Ուղարկվում է</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Պահպանել ոլորման դիրքը տեքստի ավելանալիս։</string>
     <string name="drawer_appearance_preview_change_tools">**Գործիքների ընթացքը** դարձնել հեշտ ընթեռնելի։</string>
     <string name="drawer_notifications_change_error">Չհաջողվեց փոխել ծանուցումները։ Կրկին փորձեք։</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Վերջինները</string>
+    <string name="drawer_sidebar_sort_manual">Ձեռքով</string>
+    <string name="drawer_sidebar_hidden_until_reply">Թաքցված է մինչև պատասխանը</string>
+    <string name="drawer_sidebar_sort">Տեսակավորել</string>
+    <string name="drawer_sidebar_sections">Բաժիններ</string>
+    <string name="drawer_sidebar_new_section">Նոր բաժին</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Նոր բաժին…</string>
+    <string name="drawer_sidebar_rename_section">Վերանվանել բաժինը</string>
+    <string name="drawer_sidebar_remove_section">Հեռացնել բաժինը</string>
+    <string name="drawer_sidebar_remove_from_section">Հեռացնել բաժնից</string>
+    <string name="drawer_sidebar_move_to_section">Տեղափոխել բաժին</string>
+    <string name="drawer_sidebar_section_name_placeholder">Բաժնի անունը</string>
+    <string name="drawer_sidebar_create">Ստեղծել</string>
+    <string name="drawer_sidebar_rename_named">Վերանվանել «%1$s»-ը</string>
+    <string name="drawer_sidebar_remove_named">Հեռացնել «%1$s»-ը</string>
+    <string name="drawer_sidebar_hide_all">Թաքցնել բոլորը</string>
+    <string name="drawer_sidebar_hide_session">Թաքցնել աշխատաշրջանը</string>
+    <string name="drawer_sidebar_hide_1h">1 ժամով</string>
+    <string name="drawer_sidebar_hide_4h">4 ժամով</string>
+    <string name="drawer_sidebar_hide_1d">1 օրով</string>
+    <string name="drawer_sidebar_hide_1w">1 շաբաթով</string>
+    <string name="drawer_sidebar_hide_until_reply">Մինչև պատասխանը</string>
+    <string name="drawer_sidebar_hide_forever">Ընդմիշտ</string>
+    <string name="drawer_sidebar_move_up">Տեղափոխել վերև</string>
+    <string name="drawer_sidebar_move_down">Տեղափոխել ներքև</string>
 </resources>

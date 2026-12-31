@@ -94,12 +94,12 @@ final class TuningDrawerSpacingLabTests: GauntletUITestCase {
     XCTAssertEqual(shippedEdge, 20, accuracy: 2.5)
     try await beat(1.5)
     capture("spacing-1-today")
-    let todayRecents = app.staticTexts["Recents"].frame.minY
+    let todayRecents = app.buttons["drawer-section-recents"].frame.minY
 
     try await choose(2, height: 38, edge: shippedEdge - 4)
     try await beat(1.5)
     capture("spacing-2-compact")
-    XCTAssertLessThan(app.staticTexts["Recents"].frame.minY, todayRecents, "Compact pulls Recents up")
+    XCTAssertLessThan(app.buttons["drawer-section-recents"].frame.minY, todayRecents, "Compact pulls Recents up")
 
     // Comfortable: 48 pt rows 2 pt apart.
     try await choose(3, height: 48, edge: shippedEdge + 2)
@@ -109,7 +109,7 @@ final class TuningDrawerSpacingLabTests: GauntletUITestCase {
     try await choose(4, height: 52, edge: shippedEdge + 8)
     try await beat(1.5)
     capture("spacing-4-airy")
-    XCTAssertGreaterThan(app.staticTexts["Recents"].frame.minY, todayRecents, "Airy pushes Recents down")
+    XCTAssertGreaterThan(app.buttons["drawer-section-recents"].frame.minY, todayRecents, "Airy pushes Recents down")
 
     // A drag toward the card still uncovers the times and springs back.
     let resting = row.frame
@@ -156,7 +156,7 @@ final class TuningDrawerSpacingLabTests: GauntletUITestCase {
     try await choose(1, height: 44, edge: shippedEdge)
     try await beat(1.5)
     capture("spacing-1-today-again")
-    XCTAssertEqual(app.staticTexts["Recents"].frame.minY, todayRecents, accuracy: 1)
+    XCTAssertEqual(app.buttons["drawer-section-recents"].frame.minY, todayRecents, accuracy: 1)
   }
 }
 

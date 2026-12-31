@@ -78,7 +78,25 @@
     <string name="composer_request_summary_show_command_action">Hiện toàn bộ lệnh</string>
     <string name="composer_request_summary_show_details_action">Hiện đầy đủ chi tiết</string>
     <string name="composer_request_allow_once">Cho phép một lần</string>
+    <string name="composer_request_allow">Cho phép</string>
     <string name="composer_request_sending_description">Đang gửi</string>
+    <string name="composer_permission_command">Chạy lệnh này?</string>
+    <string name="composer_permission_commands">Chạy các lệnh này?</string>
+    <string name="composer_permission_read">Đọc tệp này?</string>
+    <string name="composer_permission_reads">Đọc các tệp này?</string>
+    <string name="composer_permission_edit">Chỉnh sửa tệp này?</string>
+    <string name="composer_permission_edits">Chỉnh sửa các tệp này?</string>
+    <string name="composer_permission_directory">Truy cập thư mục bên ngoài này?</string>
+    <string name="composer_permission_fetch">Tìm nạp URL này?</string>
+    <string name="composer_permission_api">Gọi API OpenCode?</string>
+    <string name="composer_permission_search">Tìm kiếm trên web?</string>
+    <string name="composer_permission_glob">Tìm tệp phù hợp?</string>
+    <string name="composer_permission_grep">Tìm kiếm nội dung tệp?</string>
+    <string name="composer_permission_skill">Tải kỹ năng này?</string>
+    <string name="composer_permission_question">Đặt câu hỏi?</string>
+    <string name="composer_permission_todos">Cập nhật danh sách nhiệm vụ?</string>
+    <string name="composer_permission_task">Khởi chạy tác nhân phụ này?</string>
+    <string name="composer_permission_tool">Cho phép %1$s?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Được yêu cầu bởi %1$s</string>

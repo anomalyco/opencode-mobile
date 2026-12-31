@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Vorige sessie</string>
     <string name="drawer_shortcut_next">Volgende sessie</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Gearchiveerd</string>
-    <string name="drawer_archived_search_placeholder">Zoek in archief</string>
-    <string name="drawer_archived_empty">Geen gearchiveerde sessies</string>
-    <string name="drawer_no_results">Geen resultaten</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Geselecteerd</string>
@@ -50,13 +47,24 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Vastgezet</string>
-    <string name="drawer_section_recents">Recent</string>
-    <string name="drawer_section_open">Open</string>
-    <string name="drawer_section_today">Vandaag</string>
-    <string name="drawer_section_older">Ouder</string>
-    <string name="drawer_show_all">Toon alles</string>
-    <string name="drawer_all_projects">Alle projecten</string>
+    <string name="drawer_section_recent">Recent</string>
+    <string name="drawer_section_unread">Ongelezen</string>
+    <string name="drawer_section_running">Bezig</string>
+    <string name="drawer_section_projects">Projecten</string>
+    <string name="drawer_section_collapsed_state">Samengevouwen</string>
+    <string name="drawer_section_expanded_state">Uitgevouwen</string>
+    <plurals name="drawer_show_more">
+        <item quantity="one">Nog %1$d tonen</item>
+        <item quantity="other">Nog %1$d tonen</item>
+    </plurals>
     <string name="drawer_new_session_in_project">Nieuwe sessie in %1$s</string>
+    <string name="drawer_list_options">Lijstopties</string>
+    <string name="drawer_list_options_group_by">Groeperen op</string>
+    <string name="drawer_list_options_show">Tonen</string>
+    <string name="drawer_list_options_time">Tijd</string>
+    <string name="drawer_list_options_project_subtitle">Verborgen bij groeperen op project</string>
+    <string name="drawer_list_options_count">Aantal sessies</string>
+    <string name="drawer_list_options_count_subtitle">Bij samengevouwen secties</string>
     <plurals name="drawer_catch_up_session_count">
         <item quantity="one">%1$d sessie</item>
         <item quantity="other">%1$d sessies</item>
@@ -84,11 +92,6 @@
         <item quantity="other">%1$d sessies verwijderen?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Dit verwijdert ze van de server voor alle clients.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Je invoer is nodig</string>
-    <string name="drawer_inbox_working">Bezig</string>
-    <string name="drawer_inbox_unread">Ongelezen</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Sessies openen</string>
@@ -138,6 +141,7 @@
     <string name="drawer_row_needs_input_state">Je invoer is nodig</string>
     <string name="drawer_row_working_state">Bezig</string>
     <string name="drawer_row_unread_state">Ongelezen</string>
+    <string name="drawer_row_failed_state">Mislukt</string>
     <string name="drawer_row_unsent_failed_state">Verzenden mislukt</string>
     <string name="drawer_row_unsent_sending_state">Verzenden</string>
 
@@ -186,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Behoud de scrollpositie terwijl tekst binnenkomt.</string>
     <string name="drawer_appearance_preview_change_tools">Maak de **voortgang van hulpmiddelen** overzichtelijk.</string>
     <string name="drawer_notifications_change_error">Meldingen wijzigen mislukt. Probeer het opnieuw.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Recent</string>
+    <string name="drawer_sidebar_sort_manual">Handmatig</string>
+    <string name="drawer_sidebar_hidden_until_reply">Verborgen tot antwoord</string>
+    <string name="drawer_sidebar_sort">Sorteren</string>
+    <string name="drawer_sidebar_sections">Secties</string>
+    <string name="drawer_sidebar_new_section">Nieuwe sectie</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Nieuwe sectie…</string>
+    <string name="drawer_sidebar_rename_section">Sectie hernoemen</string>
+    <string name="drawer_sidebar_remove_section">Sectie verwijderen</string>
+    <string name="drawer_sidebar_remove_from_section">Uit sectie verwijderen</string>
+    <string name="drawer_sidebar_move_to_section">Verplaatsen naar sectie</string>
+    <string name="drawer_sidebar_section_name_placeholder">Sectienaam</string>
+    <string name="drawer_sidebar_create">Aanmaken</string>
+    <string name="drawer_sidebar_rename_named">%1$s hernoemen</string>
+    <string name="drawer_sidebar_remove_named">%1$s verwijderen</string>
+    <string name="drawer_sidebar_hide_all">Alles verbergen</string>
+    <string name="drawer_sidebar_hide_session">Sessie verbergen</string>
+    <string name="drawer_sidebar_hide_1h">1 uur</string>
+    <string name="drawer_sidebar_hide_4h">4 uur</string>
+    <string name="drawer_sidebar_hide_1d">1 dag</string>
+    <string name="drawer_sidebar_hide_1w">1 week</string>
+    <string name="drawer_sidebar_hide_until_reply">Tot antwoord</string>
+    <string name="drawer_sidebar_hide_forever">Voor altijd</string>
+    <string name="drawer_sidebar_move_up">Omhoog verplaatsen</string>
+    <string name="drawer_sidebar_move_down">Omlaag verplaatsen</string>
 </resources>

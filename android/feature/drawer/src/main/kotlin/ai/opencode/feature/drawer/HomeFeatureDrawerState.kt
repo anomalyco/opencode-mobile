@@ -24,6 +24,7 @@ import ai.opencode.server.model.SessionActivity
 import ai.opencode.server.model.learningFirstPrompt
 import ai.opencode.feature.drawer.HomeFeature.State.Indicator
 import ai.opencode.feature.drawer.HomeFeature.State.StatusSnapshot
+import ai.opencode.feature.drawer.HomeFeature.State.StatusVisibility
 import ai.opencode.feature.drawer.HomeFeature.State.Viewing
 import ai.opencode.feature.transcript.SessionSeenWatermark
 import ai.opencode.feature.transcript.SessionSeenWatermarks
@@ -43,7 +44,7 @@ import java.time.Instant
  * `$key.withLock { … }`: transforms the live shared value (another store may have written it since
  * this state's mirror was read), then mirrors the result into [HomeFeature.State].
  */
-private fun <T> HomeFeature.State.writingThrough(
+internal fun <T> HomeFeature.State.writingThrough(
     key: SharedKey<T>,
     mirror: T,
     transform: (T) -> T,
@@ -58,17 +59,6 @@ private fun <T> HomeFeature.State.writingThrough(
 /** `$pinnedSessionKeys.withLock { … }`. */
 internal fun HomeFeature.State.updatingPinnedSessionKeys(transform: (List<String>) -> List<String>): HomeFeature.State =
     writingThrough(SharedKeys.pinnedSessionKeys, pinnedSessionKeys, transform) { copy(pinnedSessionKeys = it) }
-
-internal fun HomeFeature.State.updatingOpenSessionKeys(transform: (List<String>) -> List<String>): HomeFeature.State =
-    writingThrough(SharedKeys.openSessionKeys, openSessionKeys, transform) { copy(openSessionKeys = it) }
-
-/** Session List Options: an opened session joins the top of Open; one already there keeps its place. */
-internal fun HomeFeature.State.notingSessionOpened(session: OpenCodeSession): HomeFeature.State {
-    if (session.parentID != null || !dependency(ExperimentalFeatures)(ExperimentalFeature.sessionList)) return this
-    if (!shared(SharedKeys.sessionListShowsOpen).value) return this
-    val key = sessionKey(session.id)
-    return updatingOpenSessionKeys { if (key in it) it else listOf(key) + it }
-}
 
 /** `$lastViewedSessionIDs.withLock { … }`. */
 internal fun HomeFeature.State.updatingLastViewedSessionIDs(transform: (Map<String, String>) -> Map<String, String>): HomeFeature.State =
@@ -163,6 +153,11 @@ internal inline fun HomeFeature.State.updatingSubagent(id: Int, transform: (Sess
 
 // endregion
 
+internal val recentSessionsFirst = Comparator<OpenCodeSession> { a, b ->
+    val byTime = b.updatedAt.compareTo(a.updatedAt)
+    if (byTime != 0) byTime else a.id.compareTo(b.id)
+}
+
 /** Sessions that need you or are running first, then newest. */
 fun HomeFeature.State.sessionsByPriority(): List<OpenCodeSession> {
     val busy = busySessionIDs
@@ -170,7 +165,7 @@ fun HomeFeature.State.sessionsByPriority(): List<OpenCodeSession> {
     return sessions.sortedWith { a, b ->
         val aHot = isHot(a)
         val bHot = isHot(b)
-        if (aHot != bHot) (if (aHot) -1 else 1) else b.updatedAt.compareTo(a.updatedAt)
+        if (aHot != bHot) (if (aHot) -1 else 1) else recentSessionsFirst.compare(a, b)
     }
 }
 
@@ -209,10 +204,13 @@ val HomeFeature.State.visibleSessions: List<OpenCodeSession>
 /** This server's hidden sessions by ID, worked out once for a loop over the sessions rather than a key built per session. */
 val HomeFeature.State.hiddenSessionIDs: Set<String>
     get() {
-        if (hiddenSessionKeys.isEmpty()) return emptySet()
+        if (hiddenSessionKeys.isEmpty() && sidebar.hiddenEntries.isEmpty()) return emptySet()
         val prefix = server.persistenceID + "|"
         val ids = HashSet<String>()
         for (key in hiddenSessionKeys) {
+            if (key.startsWith(prefix)) ids += key.removePrefix(prefix)
+        }
+        for (key in sidebar.hiddenEntries.keys) {
             if (key.startsWith(prefix)) ids += key.removePrefix(prefix)
         }
         return ids
@@ -229,35 +227,37 @@ data class DrawerSessions(val pinned: List<OpenCodeSession>, val recents: List<O
  * Pinned (in pin order) and Recents (newest first), from one pass over `visibleSessions`: the
  * drawer's list builds both on every change.
  */
-val HomeFeature.State.drawerSessions: DrawerSessions
-    get() {
-        // Sessions being archived leave at once, as the Inbox Sidebar's do.
-        val archiving = inboxSidebarStatus.archivedIDs
-        val visible = if (archiving.isEmpty()) visibleSessions else visibleSessions.filter { it.id !in archiving }
-        val prefix = server.persistenceID + "|"
-        // This server's pins, by session ID, in order.
-        val pinnedIDs = mutableListOf<String>()
-        for (key in pinnedSessionKeys) {
-            if (key.startsWith(prefix)) pinnedIDs += key.removePrefix(prefix)
-        }
-        if (pinnedIDs.isEmpty()) return DrawerSessions(emptyList(), visible.sortedByDescending { it.updatedAt })
-        val pinnedSet = pinnedIDs.toHashSet()
-        val byID = HashMap<String, OpenCodeSession>()
-        val recents = mutableListOf<OpenCodeSession>()
-        for (session in visible) {
-            if (session.id in pinnedSet) {
-                if (session.id !in byID) byID[session.id] = session
-            } else {
-                recents += session
-            }
-        }
-        val pinned = mutableListOf<OpenCodeSession>()
-        for (id in pinnedIDs) {
-            val session = byID[id] ?: continue
-            pinned += session
-        }
-        return DrawerSessions(pinned, recents.sortedByDescending { it.updatedAt })
+val HomeFeature.State.drawerSessions: DrawerSessions get() = drawerSessions(includingHidden = false)
+
+internal fun HomeFeature.State.drawerSessions(includingHidden: Boolean): DrawerSessions {
+    // Sessions being archived leave at once, as the Inbox Sidebar's do.
+    val archiving = inboxSidebarStatus.archivedIDs
+    val listed = if (includingHidden && search.isEmpty()) sessions.filter { it.parentID == null && !it.isArchived } else visibleSessions
+    val visible = if (archiving.isEmpty()) listed else listed.filter { it.id !in archiving }
+    val prefix = server.persistenceID + "|"
+    // This server's pins, by session ID, in order.
+    val pinnedIDs = mutableListOf<String>()
+    for (key in pinnedSessionKeys) {
+        if (key.startsWith(prefix)) pinnedIDs += key.removePrefix(prefix)
     }
+    if (pinnedIDs.isEmpty()) return DrawerSessions(emptyList(), visible.sortedWith(recentSessionsFirst))
+    val pinnedSet = pinnedIDs.toHashSet()
+    val byID = HashMap<String, OpenCodeSession>()
+    val recents = mutableListOf<OpenCodeSession>()
+    for (session in visible) {
+        if (session.id in pinnedSet) {
+            if (session.id !in byID) byID[session.id] = session
+        } else {
+            recents += session
+        }
+    }
+    val pinned = mutableListOf<OpenCodeSession>()
+    for (id in pinnedIDs) {
+        val session = byID[id] ?: continue
+        pinned += session
+    }
+    return DrawerSessions(pinned, recents.sortedWith(recentSessionsFirst))
+}
 
 /** Waiting sessions first, then newest. */
 val HomeFeature.State.catchUpSessions: List<OpenCodeSession> get() = catchUpSessions(statusSnapshot())
@@ -270,7 +270,7 @@ private fun HomeFeature.State.catchUpSessions(status: StatusSnapshot): List<Open
     }.sortedWith { a, b ->
         val aWaiting = a.id in attention
         val bWaiting = b.id in attention
-        if (aWaiting != bWaiting) (if (aWaiting) -1 else 1) else b.updatedAt.compareTo(a.updatedAt)
+        if (aWaiting != bWaiting) (if (aWaiting) -1 else 1) else recentSessionsFirst.compare(a, b)
     }
 }
 
@@ -557,7 +557,7 @@ fun HomeFeature.State.syncingSeenWatermark(detail: SessionFeature.State, session
 
 fun HomeFeature.State.sessionKey(id: String): String = "${server.persistenceID}|$id"
 fun HomeFeature.State.isPinned(id: String): Boolean = sessionKey(id) in pinnedSessionKeys
-fun HomeFeature.State.isHidden(id: String): Boolean = sessionKey(id) in hiddenSessionKeys
+fun HomeFeature.State.isHidden(id: String): Boolean = sessionKey(id).let { it in hiddenSessionKeys || it in sidebar.hiddenEntries }
 
 /**
  * One implementation, in `StatusSnapshot`, so the drawer's bulk loops and a single question here
@@ -612,8 +612,10 @@ fun HomeFeature.State.purgingSession(sessionID: String): HomeFeature.State {
         sessions = sessions.filterNot { it.id == sessionID },
         sessionPages = sessionPages.removingResult(sessionID).copy(adoptedIDs = sessionPages.adoptedIDs - sessionID).markingGone(sessionID),
         activeSessionIDs = activeSessionIDs - sessionID,
+        runningJobs = runningJobs.purging(sessionID) { knownParents },
         activeSessionParents = activeSessionParents - sessionID,
         attentionSessionIDs = attentionSessionIDs - sessionID,
+        questionSessionIDs = questionSessionIDs - sessionID,
         runChangesDuringRefresh = runChangesDuringRefresh - sessionID,
         locallyViewedMilliseconds = locallyViewedMilliseconds - sessionID,
         pendingOpenReadState = pendingOpenReadState - sessionID,
@@ -643,12 +645,12 @@ fun HomeFeature.State.purgingSession(sessionID: String): HomeFeature.State {
     if (sessionID in agentModels.value) agentModels.update { it - sessionID }
     val key = sessionKey(sessionID)
     s = s.updatingPinnedSessionKeys { keys -> keys.filterNot { it == key } }
-        .updatingOpenSessionKeys { keys -> keys.filterNot { it == key } }
         .updatingSessionReadDates { it - key }
         .clearingSeenWatermark(sessionID)
         .updatingManuallyUnreadSessionKeys { it - key }
         .updatingMutedSessionKeys { it - key }
         .updatingHiddenSessionKeys { it - key }
+        .purgingSidebarRecords(sessionID)
     if (s.lastViewedSessionIDs[serverID] == sessionID) s = s.updatingLastViewedSessionIDs { it - serverID }
     if (s.isOpenAtLaunch(sessionID)) s = s.settingOpenAtLaunch(s.openAtLaunch.base.choice)
     return s
@@ -657,11 +659,16 @@ fun HomeFeature.State.purgingSession(sessionID: String): HomeFeature.State {
 fun HomeFeature.State.statusSnapshot(busy: Set<String>? = null): StatusSnapshot =
     // Reconnecting keeps the last-known state on screen while it is fresh (live within
     // `lastKnownActivityLifetime`), so a routine reconnect or a quick relaunch doesn't blank every
-    // row. Older state, or an outage, has nothing trustworthy to show.
+    // row. Older cached state keeps only unread and waiting marks; an outage shows none.
     StatusSnapshot(
         serverID = server.persistenceID,
-        showsActivity = isConnected ||
-            (connectionStatus == HomeConnectionFeature.State.ConnectionStatus.reconnecting && lastKnownActivityDeadline != null),
+        visibility = when {
+            isConnected -> StatusVisibility.Live
+            connectionStatus != HomeConnectionFeature.State.ConnectionStatus.reconnecting -> StatusVisibility.Hidden
+            lastKnownActivityDeadline != null -> StatusVisibility.Live
+            snapshotLoaded -> StatusVisibility.Cached
+            else -> StatusVisibility.Hidden
+        },
         busy = busy ?: busySessionIDs,
         attention = attentionSessionIDs,
         mutedKeys = mutedSessionKeys,
@@ -707,12 +714,8 @@ val HomeFeature.State.viewedNotificationThreads: Set<String> get() = viewing.thr
 
 /** The drawer button's dot: whether any session besides the open one needs input or is unread. Muted sessions never light it. */
 fun HomeFeature.State.drawerBadge(excluding: String?): DrawerBadge? {
-    if (!(isConnected ||
-            (connectionStatus == HomeConnectionFeature.State.ConnectionStatus.reconnecting && lastKnownActivityDeadline != null))
-    ) {
-        return null
-    }
     val status = statusSnapshot(busy = emptySet())
+    if (status.visibility == StatusVisibility.Hidden) return null
     val unreadCandidates = mutableListOf<String>()
     for (session in sessions) {
         if (session.id == excluding || session.isArchived || status.isMuted(session.id)) continue
@@ -784,8 +787,7 @@ fun HomeFeature.State.syncingBusyAncestryFromFamily(deletedSessionID: String? = 
     if (deletedSessionID != null && deletedSessionID in s.activeSessionParents) {
         s = s.copy(activeSessionParents = s.activeSessionParents - deletedSessionID)
     }
-    if (s.activeSessionIDs.isEmpty()) return s
-    return s.recordingActiveAncestry(s.activeSessionIDs)
+    return s.recordingActiveAncestry(s.workingSessionIDs)
 }
 
 internal val SessionFeature.Action.sendsComposer: Boolean

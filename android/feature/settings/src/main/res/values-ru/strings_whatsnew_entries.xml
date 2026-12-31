@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Сессии следуют за пальцем</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">При перетаскивании в боковой панели сессия теперь остаётся под пальцем, проходит поверх заголовка, прокручивает список у его краёв и плавно встаёт на место, когда вы её отпускаете.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Входящие в боковой панели</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Включите «Входящие в боковой панели» в разделе «Настройки › Экспериментальный › Боковая панель». Сначала будут сессии, где нужен ваш ответ, затем непрочитанные — с проектом и последним ответом в каждой. Смахните сессию, чтобы отметить её прочитанной или архивировать.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Первая сессия уже готова</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">После сопряжения с первым компьютером теперь открывается новая сессия в его последнем проекте с примерами вопросов. Одно нажатие подтверждает подключение. При новой установке раздел «Что нового» уже отмечен прочитанным.</string>
@@ -868,10 +864,6 @@
     <string name="settings_whatsnew_entry_one_picker_detail_5">Новый список заменил прежнюю панель «Модель», а переключатель «Единый выбор» убран из раздела «Настройки › Экспериментальный».</string>
     <string name="settings_whatsnew_entry_one_picker_example">Нажмите на модель в поле сообщения, затем смахните строку, чтобы добавить её в избранное</string>
 
-    <!-- 2026-11-08-01-connecting-caption-glass -->
-    <string name="settings_whatsnew_entry_connecting_caption_glass_title">Чёткая надпись «Подключение через…»</string>
-    <string name="settings_whatsnew_entry_connecting_caption_glass_summary">При подключении звонка через сервер надпись «Подключение через…» теперь показана на полупрозрачной подложке и не сливается с сообщениями под ней.</string>
-
     <!-- 2026-11-08-02-default-model -->
     <string name="settings_whatsnew_entry_default_model_title">Новые сессии с моделью по умолчанию</string>
     <string name="settings_whatsnew_entry_default_model_summary">Новые сессии используют модель по умолчанию из настроек OpenCode с последним выбранным для неё уровнем размышления, а не модель из предыдущей сессии.</string>
@@ -909,6 +901,10 @@
     <!-- 2026-11-19-01-background-scripts -->
     <string name="settings_whatsnew_entry_background_scripts_title">Скрипты в фоновых задачах</string>
     <string name="settings_whatsnew_entry_background_scripts_summary">Скрипты, которые агент перевёл в фон, отображаются рядом с субагентами и оболочками. Субагент остаётся в списке, пока продолжается работа с его изображениями, видео или скриптами. Остановить скрипт или субагента можно прямо из списка.</string>
+
+    <!-- 2026-11-26-02-no-connecting-caption -->
+    <string name="settings_whatsnew_entry_no_connecting_caption_title">Спокойнее начало звонка</string>
+    <string name="settings_whatsnew_entry_no_connecting_caption_summary">При подключении звонка над полем сообщения больше не появляется плашка «Подключение через…» — о соединении говорит сама анимация звонка.</string>
 
     <!-- 2026-12-01-01-resonance-onboarding -->
     <string name="settings_whatsnew_entry_resonance_onboarding_title">Новые экраны сопряжения</string>

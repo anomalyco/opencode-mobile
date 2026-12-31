@@ -65,7 +65,6 @@ final class SettingsCompareTests: SessionLabUITestCase {
   /// switched on (p217), then scrolled to its end.
   func testExperimentalSettings() async throws {
     try await start(mode: "markdown", launchArguments: ["-tuning-enabled", "NO"])
-    // Not `openDrawer()`: an earlier run may have left Inbox Sidebar's rows.
     tap(button("Open sessions"))
     XCTAssertTrue(button("Settings").waitForExistence(timeout: 5))
     try await Task.sleep(for: .seconds(1))

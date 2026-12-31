@@ -79,8 +79,10 @@
     <string name="media_file_error_unexpected_response">Il server ha inviato una risposta inattesa.</string>
     <string name="media_file_error_over_limit">Il file supera il limite di dimensione per il download.</string>
     <string name="media_file_error_size_unknown">Il server non ha indicato la dimensione dell\'allegato.</string>
+    <string name="media_file_error_cancelled">Il download è stato annullato.</string>
 
     <!-- File viewer: download progress. %1$s and %2$s are file sizes, as “1.2 MB” -->
+    <string name="media_file_downloads_channel_name">Download</string>
     <string name="media_file_downloading">Download…</string>
     <string name="media_file_downloading_size">Download di %1$s</string>
     <string name="media_file_downloading_progress">Download di %1$s su %2$s</string>
@@ -108,6 +110,8 @@
 
     <!-- File attachment cards -->
     <string name="media_file_card_open_description">Apri %1$s</string>
+    <string name="media_inline_audio_error">Impossibile riprodurre l\'audio</string>
+    <string name="media_inline_audio_format">Audio</string>
 
     <!-- In-app browser -->
     <string name="media_browser_back_to_session_description">Torna alla sessione</string>

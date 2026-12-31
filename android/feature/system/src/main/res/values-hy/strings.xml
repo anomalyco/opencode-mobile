@@ -186,6 +186,7 @@
     <string name="system_share_new_session_in_project_description">Նոր նիստ %1$s-ում</string>
     <string name="system_share_choose_project_description">Ընտրել դրա նախագիծը</string>
     <string name="system_share_message_placeholder">Հաղորդագրություն</string>
+    <string name="system_share_dictation_failed">Այս պահին չհաջողվեց սկսել թելադրումը</string>
     <string name="system_share_sent_to">Ուղարկվել է %1$s-ին</string>
     <string name="system_share_sending_description">Ուղարկվում է</string>
     <string name="system_share_sent_description">Ուղարկված է</string>
