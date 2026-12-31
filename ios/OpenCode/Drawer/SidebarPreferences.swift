@@ -22,7 +22,7 @@ nonisolated enum SidebarGroupBy: String, Codable, CaseIterable, Equatable, Senda
 
   var title: String {
     switch self {
-    case .none: "Don’t group"
+    case .none: "Don’t Group"
     case .status: "Status"
     case .project: "Project"
     }
@@ -62,23 +62,23 @@ nonisolated enum SidebarHideChoice: String, Codable, CaseIterable, Equatable, Id
 
   var title: String {
     switch self {
-    case .oneHour: "For 1 hour"
-    case .fourHours: "For 4 hours"
-    case .oneDay: "For 1 day"
-    case .oneWeek: "For 1 week"
-    case .untilReply: "Until reply"
+    case .oneHour: "For 1 Hour"
+    case .fourHours: "For 4 Hours"
+    case .oneDay: "For 1 Day"
+    case .oneWeek: "For 1 Week"
+    case .untilReply: "Until Reply"
     case .forever: "Forever"
     }
   }
 
   var verbTitle: String {
     switch self {
-    case .oneHour: "Hide for 1 hour"
-    case .fourHours: "Hide for 4 hours"
-    case .oneDay: "Hide for 1 day"
-    case .oneWeek: "Hide for 1 week"
-    case .untilReply: "Hide until reply"
-    case .forever: "Hide forever"
+    case .oneHour: "Hide for 1 Hour"
+    case .fourHours: "Hide for 4 Hours"
+    case .oneDay: "Hide for 1 Day"
+    case .oneWeek: "Hide for 1 Week"
+    case .untilReply: "Hide Until Reply"
+    case .forever: "Hide Forever"
     }
   }
 
@@ -103,7 +103,7 @@ nonisolated enum SidebarHideAction: Codable, Equatable, Hashable, Sendable {
     switch self {
     case .off: "Off"
     case let .choice(choice): choice.title
-    case .ask: "Ask each time"
+    case .ask: "Ask Each Time"
     }
   }
 }

@@ -53,7 +53,13 @@ struct SessionRowMenuTests {
       [.openInNewWindow],
       [.pin(isPinned: true), .rename, .read(isUnread: false), .hide, .delete],
     ])
+    #expect(SessionRowMenuItem.openInNewWindow.title == "Open in New Window")
     #expect(SessionRowMenuItem.rename.title == "Rename")
+    #expect(SessionRowMenuItem.read(isUnread: true).title == "Mark as Read")
+    #expect(SessionRowMenuItem.read(isUnread: false).title == "Mark as Unread")
+    #expect(SessionRowMenuItem.moveToSection.title == "Move to Section")
+    #expect(SessionRowMenuItem.moveUp.title == "Move Up")
+    #expect(SessionRowMenuItem.moveDown.title == "Move Down")
     #expect(SessionRowMenuItem.rename.systemImage == "pencil")
     #expect(!SessionRowMenuItem.rename.isDestructive)
     #expect(SessionRowMenuItem.delete.isDestructive)

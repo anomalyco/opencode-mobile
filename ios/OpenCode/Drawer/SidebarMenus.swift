@@ -39,17 +39,17 @@ enum SidebarMenus {
       }
     }
     if currentSectionID != nil {
-      items.append(UIAction(title: "Remove from section", image: UIImage(systemName: "folder.badge.minus")) { _ in
+      items.append(UIAction(title: "Remove from Section", image: UIImage(systemName: "folder.badge.minus")) { _ in
         onAssign(nil)
       })
     }
-    let create = UIAction(title: "New section…", image: UIImage(systemName: "folder.badge.plus")) { _ in
+    let create = UIAction(title: "New Section…", image: UIImage(systemName: "folder.badge.plus")) { _ in
       onNewSection()
     }
     let children: [UIMenuElement] = items.isEmpty
       ? [create]
       : [UIMenu(options: .displayInline, children: items), create]
-    return UIMenu(title: "Move to section", image: UIImage(systemName: "folder"), children: children)
+    return UIMenu(title: "Move to Section", image: UIImage(systemName: "folder"), children: children)
   }
 
   static func headerMenu(
@@ -68,7 +68,7 @@ enum SidebarMenus {
     if !header.unreadSessionIDs.isEmpty, header.role == .statusNeedsYou {
       let ids = header.unreadSessionIDs
       let serverID = store.server.persistenceID
-      items.append(UIAction(title: "Mark all as read", image: UIImage(systemName: "envelope.open")) { _ in
+      items.append(UIAction(title: "Mark All as Read", image: UIImage(systemName: "envelope.open")) { _ in
         store.send(.sidebar(.markAllRead(serverID: serverID, sessionIDs: ids)))
       })
     }
@@ -78,16 +78,16 @@ enum SidebarMenus {
         let ids = header.hideableSessionIDs
         let serverID = store.server.persistenceID
         let sectionID = header.id
-        items.append(hideMenu(title: "Hide all", image: UIImage(systemName: "eye.slash")) { choice in
+        items.append(hideMenu(title: "Hide All", image: UIImage(systemName: "eye.slash")) { choice in
           store.send(.sidebar(.hideAll(serverID: serverID, sectionID: sectionID, sessionIDs: ids, choice: choice)))
         })
       }
     case let .userSection(sectionID):
-      items.append(UIAction(title: "Rename section…", image: UIImage(systemName: "pencil")) { _ in
+      items.append(UIAction(title: "Rename Section…", image: UIImage(systemName: "pencil")) { _ in
         store.send(.sidebar(.promptRenameSection(sectionID: sectionID)))
       })
       items.append(UIAction(
-        title: "Remove section",
+        title: "Remove Section",
         image: UIImage(systemName: "trash"),
         attributes: .destructive
       ) { _ in
@@ -129,7 +129,7 @@ struct SidebarListOptionsSheet: View {
             }
           }
         } header: {
-          Text("Group by").textCase(nil)
+          Text("Group By").textCase(nil)
         }
 
         Section {
@@ -149,7 +149,7 @@ struct SidebarListOptionsSheet: View {
           }
           Toggle(isOn: toggle(prefs.showCount, .toggleShowCount)) {
             VStack(alignment: .leading, spacing: 2) {
-              Text("Session count")
+              Text("Session Count")
               Text("Shown on collapsed sections")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -161,7 +161,7 @@ struct SidebarListOptionsSheet: View {
 
         Section {
           Toggle("Pin", isOn: toggle(prefs.actions.pin, .toggleActionPin))
-          Toggle("Mark read", isOn: toggle(prefs.actions.markRead, .toggleActionMarkRead))
+          Toggle("Mark Read", isOn: toggle(prefs.actions.markRead, .toggleActionMarkRead))
           if prefs.sort == .recent {
             Picker("Hide", selection: Binding(
               get: { prefs.actions.hide },
@@ -177,7 +177,7 @@ struct SidebarListOptionsSheet: View {
                 Text(choice.title).tag(SidebarHideAction.choice(choice))
               }
               Divider()
-              Text("Ask each time").tag(SidebarHideAction.ask)
+              Text("Ask Each Time").tag(SidebarHideAction.ask)
             }
           }
         } header: {
@@ -217,14 +217,14 @@ struct SidebarListOptionsSheet: View {
             store.send(.sidebar(.listOptionsShown(false)))
             store.send(.sidebar(.promptNewSection(initialSessionID: nil)))
           } label: {
-            Label("New section…", systemImage: "folder.badge.plus")
+            Label("New Section…", systemImage: "folder.badge.plus")
               .foregroundStyle(.primary)
           }
         } header: {
           Text("Sections").textCase(nil)
         }
       }
-      .navigationTitle("List options")
+      .navigationTitle("List Options")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {
@@ -288,7 +288,7 @@ struct SidebarHideSheet: View {
           }
         }
       }
-      .navigationTitle("Hide session")
+      .navigationTitle("Hide Session")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -332,7 +332,7 @@ private struct SidebarSectionPromptModifier: ViewModifier {
   func body(content: Content) -> some View {
     let isRename: Bool = if case .rename = prompt?.kind { true } else { false }
     content.alert(
-      isRename ? "Rename section" : "New section",
+      isRename ? "Rename Section" : "New Section",
       isPresented: Binding(
         get: { prompt != nil },
         set: { if !$0, prompt != nil { onCancel() } }

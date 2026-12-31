@@ -405,7 +405,7 @@ final class DrawerListSessionCell: UICollectionViewCell {
     readButton.isHidden = !row.inlineActions.markRead
     if !readButton.isHidden {
       readButton.setImage(UIImage(systemName: row.unread ? "envelope.open" : "envelope.badge", withConfiguration: iconCfg), for: .normal)
-      readButton.accessibilityLabel = row.unread ? "Mark as read" : "Mark as unread"
+      readButton.accessibilityLabel = row.unread ? "Mark as Read" : "Mark as Unread"
     }
     hideButton.isHidden = !row.inlineActions.hide.isEnabled
     if !hideButton.isHidden {
