@@ -5,6 +5,7 @@ import ai.opencode.core.dependencies.TestClock
 import ai.opencode.core.dependencies.UuidClient
 import ai.opencode.core.store.TestStore
 import ai.opencode.core.testing.TestIsolationRule
+import ai.opencode.feature.composer.ComposerPersistence
 import ai.opencode.feature.drawer.HomeConnectionFeature
 import ai.opencode.feature.drawer.HomeFeature
 import ai.opencode.feature.drawer.cachedHomeSnapshot
@@ -17,6 +18,7 @@ import ai.opencode.feature.media.LinkPreviewPolicy
 import ai.opencode.feature.session.SessionFeature
 import ai.opencode.feature.settings.SettingsFeature
 import ai.opencode.feature.system.NotificationDestination
+import ai.opencode.feature.system.SystemIntegrationClient
 import ai.opencode.feature.system.liveactivity.DictationActivityAttributes
 import ai.opencode.feature.system.liveactivity.DictationLiveActivityClient
 import ai.opencode.feature.system.liveactivity.VoiceCallActivityAttributes
@@ -1208,6 +1210,40 @@ class AppFeatureTests {
             store.receiveCase<AppFeature.Action.HomeResponse>()
             store.finish()
         }
+    }
+
+    @Test
+    fun rePairingAServerSavedWithATrailingSlashKeepsItsIdentity() = runTest {
+        val old = OpenCodeServer(url = "http://box:4096/", username = "opencode", password = "old")
+        val paired = OpenCodeServer(url = "http://box:4096", username = "opencode", password = "1790000000.sig", preferredURLs = listOf("http://box:4096"))
+        val forgotten = Locked<List<String>>(emptyList())
+        val initialState = shared.appState()
+        save(old)
+        saveAll(listOf(old))
+        val store = store(
+            initialState,
+            OpenCodeClient.testValue.copy(redeemPairing = { paired }, health = {}, homeSnapshot = { emptySnapshot }),
+        ) {
+            this[ComposerPersistence] = ComposerPersistence(removeServer = { id -> forgotten.update { it + id } })
+            val system = SystemIntegrationClient.testValue
+            this[SystemIntegrationClient] = SystemIntegrationClient(
+                actions = system.actions,
+                publish = system.publish,
+                removeServer = { key -> forgotten.update { it + key } },
+            )
+        }
+        store.exhaustive = false
+
+        store.send(AppFeature.Action.PairingCodeScanned("""{"code":"abc","urls":["http://box:4096"]}"""))
+        store.receiveCase<AppFeature.Action.PairingRedeemed>()
+        assertEquals(old.persistenceID, store.state.connectionAttempt?.server?.persistenceID)
+        store.receiveCase<AppFeature.Action.HealthResponse>()
+        store.receiveCase<AppFeature.Action.HomeResponse>()
+        assertEquals(listOf(old.copy(password = paired.password, preferredURLs = listOf(old.url))), savedServers)
+        assertEquals(old.persistenceID, savedServers.single().persistenceID)
+        assertEquals(old.persistenceID, store.state.home?.server?.persistenceID)
+        store.finish()
+        assertEquals(emptyList<String>(), forgotten.value)
     }
 
     @Test

@@ -197,12 +197,20 @@ data class OpenCodeServer(
         }
     }
 
-    /** A re-paired server keeps the name and headers its saved entry had: a pairing code carries neither. */
+    /** A re-paired server keeps the name, headers and address spellings its saved entry had. */
     fun keepingLocalSettings(saved: List<OpenCodeServer>): OpenCodeServer {
-        val old = saved.firstOrNull(::supersedes) ?: return this
+        val old = saved.firstOrNull { supersedes(it) || keepingSpellings(it).persistenceID == it.persistenceID } ?: return this
         // A name the user gave wins over the one the computer reports.
         // A freshly reported hostname replaces an older one.
-        return copy(name = old.name ?: name, headers = headers.ifEmpty { old.headers }, reportedHostname = reportedHostname ?: old.reportedHostname)
+        return keepingSpellings(old).copy(name = old.name ?: name, headers = headers.ifEmpty { old.headers }, reportedHostname = reportedHostname ?: old.reportedHostname)
+    }
+
+    private fun keepingSpellings(old: OpenCodeServer): OpenCodeServer {
+        val spelling = { address: String ->
+            val target = ServerAddress.of(address)
+            old.candidateURLs.firstOrNull { ServerAddress.of(it) == target } ?: address
+        }
+        return copy(url = spelling(url), alternateURLs = alternateURLs.map(spelling), preferredURLs = preferredURLs.map(spelling))
     }
 
     /** No saved entry is this server or shares one of its addresses: pairing it adds a computer. */

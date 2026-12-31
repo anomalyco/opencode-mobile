@@ -55,6 +55,10 @@ class AgentFileMarkdownTests {
         assertTrue(cards(blocks).isEmpty())
     }
 
+    @Test fun aDottedAppSchemeWithAPortIsNotAFile() {
+        assertNull(AgentFileReference.fromLink("com.example.app://localhost:8080"))
+    }
+
     @Test fun mediaAndDocumentsGetOneCardRowAfterTheirFirstMention() {
         val blocks = OpenCodeMarkdownBlock.blocks(
             """

@@ -40,6 +40,25 @@ class ServerSwitchingTests {
     }
 
     @Test
+    fun rePairingKeepsTheSavedSpellingOfEveryAddress() {
+        val saved = OpenCodeServer(url = "http://box:4096/", username = "opencode", password = "old")
+        val paired = OpenCodeServer(url = "http://box:4096", username = "opencode", password = "new", preferredURLs = listOf("http://box:4096"))
+        val kept = paired.keepingLocalSettings(listOf(saved))
+        assertEquals(saved.persistenceID, kept.persistenceID)
+        assertEquals(paired.copy(url = saved.url, preferredURLs = listOf(saved.url)), kept)
+
+        val lan = "http://192.168.1.20:4096"
+        val several = saved.copy(alternateURLs = listOf("$lan/"))
+        val swapped = paired.copy(url = lan, alternateURLs = listOf(paired.url), preferredURLs = listOf(lan, paired.url))
+        val keptSeveral = swapped.keepingLocalSettings(listOf(several))
+        assertEquals(several.persistenceID, keptSeveral.persistenceID)
+        assertEquals(swapped.copy(url = "$lan/", alternateURLs = listOf(saved.url), preferredURLs = listOf("$lan/", saved.url)), keptSeveral)
+
+        val grown = paired.copy(alternateURLs = listOf("http://other.example/"))
+        assertEquals(grown.copy(url = saved.url, preferredURLs = listOf(saved.url)), grown.keepingLocalSettings(listOf(saved)))
+    }
+
+    @Test
     fun friendlyNamesNeverShowAnAddress() {
         fun server(url: String, others: List<String>) =
             OpenCodeServer(url = url, username = "opencode", password = "", alternateURLs = others).friendlyName
