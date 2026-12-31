@@ -8,6 +8,7 @@ import ai.opencode.server.live.LOCATION_BOOT_TIMEOUT
 import ai.opencode.server.live.WAIT_POLL_TIMEOUT
 import ai.opencode.server.live.awaitResponse
 import ai.opencode.server.live.decoded
+import ai.opencode.server.live.decodedAs
 import ai.opencode.server.live.encodedPrompt
 import ai.opencode.server.model.FileReadTarget
 import ai.opencode.server.model.OpenCodeAgentMention
@@ -28,7 +29,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import org.junit.Assert.assertEquals
@@ -582,6 +585,48 @@ class WireRequestTests {
         }
     }
 
+    private fun catalogModel(id: String, status: String, providerID: String = "acme", enabled: Boolean = true) =
+        """{"id":"$id","modelID":"$id","providerID":"$providerID","name":"$id","enabled":$enabled,"status":"$status"}"""
+
+    @Test fun modelCatalogListsEnabledModelsUnlessDeprecated() = runTest {
+        val models = listOf(
+            catalogModel("demo-active", "active"),
+            catalogModel("demo-beta", "beta"),
+            catalogModel("demo-alpha", "alpha"),
+            catalogModel("demo-deprecated", "deprecated"),
+            catalogModel("demo-disabled", "active", enabled = false),
+            catalogModel("demo-disabled-beta", "beta", enabled = false),
+        )
+        val fixture = WireFixture { request ->
+            if (request.route == "GET /api/model") Reply.Json(200, """{"data":[${models.joinToString(",")}]}""") else Reply.Json(404, "{}")
+        }
+        withFixture(fixture) {
+            val catalog = OpenCodeClient.liveValue.modelCatalog(fixture.server, "/work/app")
+            assertEquals(listOf("acme/demo-active", "acme/demo-beta", "acme/demo-alpha"), catalog.models.map { it.id })
+        }
+    }
+
+    @Test fun modelCatalogOffersABetaDefaultBesideAnotherProvidersCopy() = runTest {
+        val beta = catalogModel("demo-beta", "beta")
+        val copy = catalogModel("acme/demo-beta", "active", providerID = "gateway")
+        val fixture = WireFixture { request ->
+            when (request.route) {
+                "GET /api/model" -> Reply.Json(200, """{"data":[$copy,$beta]}""")
+                "GET /api/model/default" -> Reply.Json(200, """{"data":$beta}""")
+                "GET /api/config" -> Reply.Json(200, """[{"type":"document","info":{"model":"acme/demo-beta"}}]""")
+                else -> Reply.Json(404, "{}")
+            }
+        }
+        withFixture(fixture) {
+            val catalog = OpenCodeClient.liveValue.modelCatalog(fixture.server, "/work/app")
+            assertEquals(listOf("gateway/acme/demo-beta", "acme/demo-beta"), catalog.models.map { it.id })
+            assertEquals(catalog.models[1], catalog.defaultModel)
+            val expected = OpenCodeModelRef(id = "demo-beta", providerID = "acme")
+            assertEquals(expected, catalog.newSessionModel(emptyMap(), listOf("gateway/acme/demo-beta")))
+            assertEquals(expected, catalog.copy(configuredModel = null, defaultModel = null).newSessionModel(emptyMap(), listOf("acme/demo-beta")))
+        }
+    }
+
     @Test fun modelCatalogUsesServerProviderNames() = runTest {
         val model = """{"modelID":"gemini-4-neon","providerID":"opencode","name":"Gemini 4 Neon","enabled":true,"status":"active"}"""
         for ((name, expected) in listOf("Anomaly / OpenCode" to "Anomaly / OpenCode", "OpenCode Zen" to "OpenCode", "opencode" to "OpenCode")) {
@@ -760,6 +805,41 @@ class WireRequestTests {
         assertEquals(tooLarge, expectClientError { call(streamed).awaitResponse(maxBytes = 16) }.message)
         assertEquals(16, call(ByteArray(16).toResponseBody()).awaitResponse(maxBytes = 16).body.size)
         assertEquals(tooLarge, expectClientError { decoded("{}".toByteArray()) { throw OutOfMemoryError() } }.message)
+    }
+
+    @Test
+    fun serializerDecodingMapsFailuresLikeElementDecoding() = runTest {
+        val body = """{"output":"caf\u00e9","cursor":5,"size":5,"extra":true}""".toByteArray()
+        assertEquals(OpenCodeShellOutputPage("caf\u00e9", 5, 5), decodedAs<OpenCodeShellOutputPage>(body))
+
+        val contract = OpenCodeClientError("The server response does not match the current OpenCode V2 contract.")
+        for (bad in listOf("", "{", """{"output":"x"}""", """{"output":"x","cursor":"many","size":1}""", "[]")) {
+            assertEquals(bad, contract, expectClientError { decodedAs<OpenCodeShellOutputPage>(bad.toByteArray()) })
+        }
+        assertEquals(
+            "The page does not match the current OpenCode V2 contract.",
+            expectClientError { decodedAs<OpenCodeShellOutputPage>("{}".toByteArray(), "page") }.message,
+        )
+
+        fun failing(error: Throwable) = object : KSerializer<String> by String.serializer() {
+            override fun deserialize(decoder: Decoder): String = throw error
+        }
+        assertEquals(contract, expectClientError { decoded("\"x\"".toByteArray(), failing(IllegalStateException())) })
+        assertEquals(
+            "The server\u2019s response is too large for this device.",
+            expectClientError { decoded("\"x\"".toByteArray(), failing(OutOfMemoryError())) }.message,
+        )
+    }
+
+    @Test
+    fun serializerDecodingReadsRawUtf8Bytes() {
+        val text = "café ☕ 🚀"
+        val bytes = "\"$text\"".encodeToByteArray()
+        assertEquals(16, bytes.size)
+        assertEquals(text, decoded(bytes, String.serializer()))
+
+        val body = """{"output":"$text","cursor":14,"size":14}""".encodeToByteArray()
+        assertEquals(OpenCodeShellOutputPage(text, 14, 14), decodedAs<OpenCodeShellOutputPage>(body))
     }
 
     @Test

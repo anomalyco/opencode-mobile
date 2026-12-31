@@ -432,18 +432,27 @@ object SessionActivity {
     }
 
     fun ancestors(active: Set<String>, parents: Map<String, String>): Set<String> {
+        if (active.isEmpty()) return emptySet()
         val busy = active.toMutableSet()
         for (id in active) {
             var current = id
-            val visited = hashSetOf(id)
             while (true) {
                 val parent = parents[current] ?: break
-                if (!visited.add(parent)) break
-                busy += parent
+                if (!busy.add(parent)) break
                 current = parent
             }
         }
         return busy
+    }
+
+    fun hasAncestor(sessionID: String, ancestor: String, parents: Map<String, String>): Boolean {
+        if (sessionID == ancestor) return false
+        var current = sessionID
+        repeat(parents.size) {
+            current = parents[current] ?: return false
+            if (current == ancestor) return true
+        }
+        return false
     }
 
     /** The parent links on the chains above [active]: all a cache needs. */

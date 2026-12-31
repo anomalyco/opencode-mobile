@@ -1115,7 +1115,14 @@ extra attempts; the identity is observational only (network-resilience.md).
 - Permissions name the action from the tool call's `description` and fold what's asked
   to a one- or two-line summary (`PermissionSummary`: the command on one line, or the
   file and `+N −M`); tapping it (`request-summary`) shows the whole command or diff, which
-  resets with each request. Allow Once (secondary) and Always Allow (primary) sit side by
+  resets with each request. A tool call that sends its arguments (`metadata.input`, as
+  MCP tools do) shows them as `key: value` lines (`PermissionArguments`) in place of a
+  lone `*` resource. Any other resources, and the call's command, come first; a command
+  that is the only argument keeps the plain command line. Line breaks, control and bidi
+  characters are escaped, text that could pass for another argument is quoted, and keys
+  are styled apart from values. Rows, keys, values and the whole text are capped, more
+  tightly in the summary, and rows left out are counted. Always Allow still saves the
+  server's scope (`*` for an MCP tool), never the arguments shown. Allow Once (secondary) and Always Allow (primary) sit side by
   side at one regular size with 14 pt corners (`RequestTunables`), stacking when they
   don't fit. Tapping Always Allow sends `decision: "always"` immediately with no second
   confirmation popover; the scope remains the button's accessibility value

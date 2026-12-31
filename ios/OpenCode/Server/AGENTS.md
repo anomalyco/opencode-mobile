@@ -23,6 +23,7 @@ Specs: [docs/network-resilience.md](../../docs/network-resilience.md), [docs/arc
 ## Invariants & traps
 
 - **Current V2 contract only:** No fallbacks for V1 or legacy routes. Supported endpoints: `/api/info`, `/api/form` (questions are forms), session `/inbox`, experimental `/wait`, `DELETE` to cancel a form, and `opencode pair` codes (`{"code","urls","name"?}` JSON or a single `https` link).
+- **Model catalog:** Keep every `enabled` model from `/api/model` except `deprecated` ones, as the TUI and desktop do. `alpha` and `beta` are maturity labels, not an enable switch.
 - **REST is authoritative; SSE invalidates and projects:** Keep SSE-only rows that a REST window omits until durable settlement. Never re-append text deltas when reconciling a snapshot, and never turn a failed request snapshot into empty attention state.
 - **`location[directory]` fan-out hazard:** Any `location[directory]`-scoped read (including session `permission`/`form` routes) boots that directory's full server service graph and MCP processes. Never fan these reads out across session history; restrict them to `HomeFeature.attentionDirectories`.
 - **Idempotency & retry safety:** GET/PUT and V2-idempotent mutations retry after connection failures and 408/429/502/503/504 (plus Cloudflare 520–527/530); non-idempotent requests retry only on `TransportFailure.notSent` or 408/429/503. Always mint client-side IDs for new sessions and prompts before sending. An ambiguous inbox `PATCH` failure must read the inbox; HTTP 409 is never treated as success.
