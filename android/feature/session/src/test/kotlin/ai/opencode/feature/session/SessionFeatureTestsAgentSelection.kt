@@ -608,7 +608,7 @@ class SessionFeatureTestsAgentSelection {
             val store = h.agentStore(h.modelSession(), calls = LockIsolated(emptyList()))
             store.holdPrompts(gate, failure = refused)
             store.updateDependencies {
-                this[OpenCodeClient] = this[OpenCodeClient].copy(switchModel = { _, _, _ -> if (failsModel) throw refused })
+                this[OpenCodeClient] = this[OpenCodeClient].copy(switchModel = { _, _, _ -> if (failsModel) { gate.await(); throw refused } })
             }
             store.exhaustive = false
             store.send(Action.AgentPicked("plan"))
