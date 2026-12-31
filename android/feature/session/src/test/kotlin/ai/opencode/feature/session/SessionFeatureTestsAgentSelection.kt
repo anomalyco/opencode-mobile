@@ -26,6 +26,7 @@ import ai.opencode.feature.session.SessionTestSupport.testServer
 import ai.opencode.feature.session.SessionTestSupport.testSession
 import ai.opencode.server.OpenCodeClient
 import ai.opencode.server.OpenCodeClientError
+import ai.opencode.server.StoredAgentPick
 import ai.opencode.server.model.OpenCodeAutocompleteAgent
 import ai.opencode.server.model.OpenCodeAutocompleteCommand
 import ai.opencode.server.model.OpenCodeModel
@@ -41,6 +42,7 @@ import androidx.compose.ui.platform.ComposeView
 import java.time.Duration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -252,7 +254,7 @@ class SessionFeatureTestsAgentSelection {
         assertEquals(agents, store.state.knownPrimaryAgents)
         assertEquals("Build", store.state.currentAgentName)
         store.send(Action.AgentPicked("plan"))
-        assertEquals(mapOf("ses_1" to "plan"), store.state.sessionAgents)
+        assertEquals(stored("plan"), store.state.sessionAgents)
         assertEquals("Plan", store.state.currentAgentName)
         assertEquals("plan", store.state.sendAgent)
         // The one already chosen is no change.
@@ -267,7 +269,7 @@ class SessionFeatureTestsAgentSelection {
         val calls = LockIsolated(listOf<String>())
         val store = h.agentStore(h.makeState(session = agentSession(), draft = "hello"), calls = calls)
         store.send(Action.AgentPicked("plan"))
-        assertEquals(mapOf("ses_1" to "plan"), store.state.sessionAgents)
+        assertEquals(stored("plan"), store.state.sessionAgents)
         store.send(Action.SendTapped) { it.expectOptimisticSend().applying("plan") }
         store.receive(Action.AgentApplied(sessionID = "ses_1", agent = "plan")) { it.withAgent("plan") }
         store.receive(Action.PromptAdmitted(sessionID = "ses_1", messageID = sentID, requestEpoch = 1)) { it.admitted() }
@@ -300,11 +302,10 @@ class SessionFeatureTestsAgentSelection {
     @Test fun switchingBackToTheInitialAgentAppliesIt() = sessionTest { h ->
         val calls = LockIsolated(listOf<String>())
         val state = h.makeState(session = agentSession("plan"), draft = "hello")
-        state.agentSelection.sessionAgents.set(mapOf("ses_1" to "plan"))
         val store = h.agentStore(state, calls = calls)
         assertNull(store.state.sendAgent)
         store.send(Action.AgentPicked("build"))
-        assertEquals(mapOf("ses_1" to "build"), store.state.sessionAgents)
+        assertEquals(stored("build", over = "plan"), store.state.sessionAgents)
         store.send(Action.SendTapped) { it.expectOptimisticSend().applying("build") }
         store.receive(Action.AgentApplied(sessionID = "ses_1", agent = "build")) { it.withAgent("build") }
         store.receive(Action.PromptAdmitted(sessionID = "ses_1", messageID = sentID, requestEpoch = 1)) { it.admitted() }
@@ -319,7 +320,7 @@ class SessionFeatureTestsAgentSelection {
     @Test fun aRefusedAgentFailsTheSendWithoutPostingIt() = sessionTest { h ->
         val calls = LockIsolated(listOf<String>())
         val state = h.makeState(session = agentSession(), draft = "hello")
-        state.agentSelection.sessionAgents.set(mapOf("ses_1" to "plan"))
+        state.agentSelection.sessionAgents.set(stored("plan"))
         val store = h.agentStore(state, calls = calls, refuseAgent = true)
         store.send(Action.SendTapped) { it.expectOptimisticSend().applying("plan") }
         store.receive(Action.PromptFailed::class) {
@@ -345,7 +346,7 @@ class SessionFeatureTestsAgentSelection {
     @Test fun agentSelectionOffSendsNoAgent() = sessionTest { h ->
         val calls = LockIsolated(listOf<String>())
         val state = h.makeState(session = agentSession(), draft = "hello")
-        state.agentSelection.sessionAgents.set(mapOf("ses_1" to "plan"))
+        state.agentSelection.sessionAgents.set(stored("plan"))
         state.agentSelection.isEnabled.set(false)
         val store = h.agentStore(state, calls = calls)
         store.send(Action.AgentsRequested)
@@ -362,7 +363,7 @@ class SessionFeatureTestsAgentSelection {
     @Test fun aQueuedSendAppliesItsAgentWhenItStarts() = sessionTest { h ->
         val calls = LockIsolated(listOf<String>())
         val state = h.makeState(session = agentSession(), draft = "Do this afterwards").copy(isExternallyActive = true)
-        state.agentSelection.sessionAgents.set(mapOf("ses_1" to "plan"))
+        state.agentSelection.sessionAgents.set(stored("plan"))
         val store = h.agentStore(state, calls = calls)
         store.exhaustive = false
         store.send(Action.QueueTapped)
@@ -394,7 +395,7 @@ class SessionFeatureTestsAgentSelection {
     @Test fun sendNowAppliesAndMoveToQueueKeepsTheQueuedAgent() = sessionTest { h ->
         val calls = LockIsolated(listOf<String>())
         val state = h.makeState(session = agentSession(), draft = "Do this afterwards").copy(isExternallyActive = true)
-        state.agentSelection.sessionAgents.set(mapOf("ses_1" to "plan"))
+        state.agentSelection.sessionAgents.set(stored("plan"))
         val store = h.agentStore(state, calls = calls)
         store.exhaustive = false
         store.send(Action.QueueTapped)
@@ -408,7 +409,7 @@ class SessionFeatureTestsAgentSelection {
 
         // A newer pick waits; Move to Queue takes it along.
         store.send(Action.AgentPicked("build"))
-        assertEquals(mapOf("ses_1" to "build"), store.state.sessionAgents)
+        assertEquals(stored("build", over = "plan"), store.state.sessionAgents)
         store.exhaustive = false
         store.send(Action.PendingInputMoveToQueueTapped(sentID))
         store.exhaustive = true
@@ -439,7 +440,7 @@ class SessionFeatureTestsAgentSelection {
         store.send(Action.AgentPicked("build"))
         store.send(Action.SendTapped)
         store.receive(Action.PromptAdmitted::class)
-        assertEquals(emptyMap<String, String>(), store.state.sessionAgents)
+        assertEquals(emptyMap<String, StoredAgentPick>(), store.state.sessionAgents)
 
         store.send(Action.PreviewStateReplaced(store.state.reading(1)))
         store.send(pageRead(1, agentSession("plan")))
@@ -455,26 +456,216 @@ class SessionFeatureTestsAgentSelection {
 
     @Test fun aPickTheServerReportsIsSettled() = sessionTest { h ->
         val state = h.makeState(session = agentSession("build")).reading(1)
-        state.agentSelection.sessionAgents.set(mapOf("ses_1" to "plan", "ses_2" to "plan"))
+        state.agentSelection.sessionAgents.set(stored("plan") + stored("plan", id = "ses_2"))
         val store = h.agentStore(state, calls = LockIsolated(emptyList()))
         store.exhaustive = false
         store.send(pageRead(1, agentSession("plan")))
-        assertEquals(mapOf("ses_2" to "plan"), store.state.sessionAgents)
+        assertEquals(stored("plan", id = "ses_2"), store.state.sessionAgents)
         store.send(Action.SessionSnapshotUpdated(agentSession("build")))
         assertEquals("build", store.state.currentAgentID)
         assertNull(store.state.sendAgent)
 
         store.send(Action.AgentPicked("plan"))
         store.send(Action.SessionSnapshotUpdated(agentSession("plan")))
-        assertEquals(mapOf("ses_2" to "plan"), store.state.sessionAgents)
+        assertEquals(stored("plan", id = "ses_2"), store.state.sessionAgents)
         h.skipInFlightEffects()
     }
 
+    private fun stored(agent: String, over: String? = "build", id: String = "ses_1") = mapOf(id to StoredAgentPick(agent = agent, over = over))
+
+    private fun observed(agent: String?, vararg applying: String) = SessionAgentChoice.Event.Observed(agent, applying.toList())
+
+    @Test fun aWaitingAgentPickEndsWhenAppliedOrSwitchedElsewhere() {
+        val pick = SessionAgentChoice.picking("plan", over = "build")
+        assertEquals(StoredAgentPick(agent = "plan", over = "build"), pick.stored)
+        assertEquals(pick, SessionAgentChoice.stored(pick.stored))
+        assertEquals(SessionAgentChoice.Server, SessionAgentChoice.picking("build", over = "build"))
+        assertEquals(SessionAgentChoice.Server, SessionAgentChoice.stored(null))
+        assertEquals(SessionAgentChoice.Server, pick.after(SessionAgentChoice.Event.Applied("plan")))
+        assertEquals(SessionAgentChoice.picking("plan", over = "ask"), pick.after(SessionAgentChoice.Event.Applied("ask")))
+        assertEquals(pick, pick.after(observed("build")))
+        assertEquals(pick, pick.after(observed(null)))
+        assertEquals(SessionAgentChoice.Server, pick.after(observed("plan")))
+        assertEquals(SessionAgentChoice.Server, pick.after(observed("review")))
+        assertEquals(SessionAgentChoice.Server, SessionAgentChoice.picking("plan", over = null).after(observed("review")))
+    }
+
+    @Test fun aMalformedStoredAgentPickIsNoPick() = sessionTest { h ->
+        assertEquals(SessionAgentChoice.Server, SessionAgentChoice.stored(StoredAgentPick(agent = "", over = "build")))
+        assertEquals(SessionAgentChoice.Server, SessionAgentChoice.stored(StoredAgentPick(agent = "")))
+        assertEquals(SessionAgentChoice.Server, SessionAgentChoice.stored(StoredAgentPick(agent = "plan", over = "plan")))
+        assertEquals(SessionAgentChoice.Server, SessionAgentChoice.picking("", over = "build"))
+        assertEquals(StoredAgentPick(agent = "plan"), SessionAgentChoice.stored(StoredAgentPick(agent = "plan", over = "")).stored)
+
+        val state = h.makeState(session = agentSession("build"))
+        state.agentSelection.sessionAgents.set(stored(""))
+        assertNull(state.sendAgent)
+        assertEquals("build", state.currentAgentID)
+    }
+
+    @Test fun aStoredAgentPickKeepsTheAgentItWasPickedOver() {
+        val serializer = StoredAgentPick.serializer()
+        val pick = StoredAgentPick(agent = "plan", over = "build")
+        val encoded = Json.encodeToString(serializer, pick)
+        assertEquals("""{"agent":"plan","over":"build"}""", encoded)
+        assertEquals(pick, Json.decodeFromString(serializer, encoded))
+        assertEquals(StoredAgentPick(agent = "plan"), Json.decodeFromString(serializer, """{"agent":"plan"}"""))
+    }
+
+    @Test fun aSwitchOnItsWayCountsAsAppliedWhenSeenFirst() {
+        val pick = SessionAgentChoice.picking("ask", over = "build")
+        assertEquals(SessionAgentChoice.picking("ask", over = "plan"), pick.after(observed("plan", "plan")))
+        assertEquals(SessionAgentChoice.Server, pick.after(observed("ask", "ask")))
+        assertEquals(SessionAgentChoice.Server, pick.after(observed("review", "plan")))
+
+        val back = SessionAgentChoice.picking("build", over = "build", applying = listOf("plan"))
+        assertEquals(StoredAgentPick(agent = "build", over = "plan"), back.stored)
+        assertEquals(back, back.after(observed("build", "plan")))
+        assertEquals(SessionAgentChoice.Server, back.after(observed("build")))
+        assertEquals(SessionAgentChoice.Server, back.after(SessionAgentChoice.Event.Dropped("build")))
+    }
+
+    @Test fun aSwitchElsewhereReplacesAWaitingPickWhileOpen() {
+        for (fromHome in listOf(false, true)) sessionTest { h ->
+            val calls = LockIsolated(listOf<String>())
+            val store = h.agentStore(h.makeState(session = agentSession("build"), draft = "hello").reading(1), calls = calls)
+            store.exhaustive = false
+            store.send(Action.AgentPicked("plan"))
+            assertEquals(stored("plan", over = "build"), store.state.sessionAgents)
+
+            val review = agentSession("review")
+            store.send(if (fromHome) Action.SessionSnapshotUpdated(review) else pageRead(1, review))
+            assertEquals(emptyMap<String, StoredAgentPick>(), store.state.sessionAgents)
+            assertEquals("review", store.state.currentAgentID)
+            assertNull(store.state.sendAgent)
+
+            store.send(Action.SendTapped)
+            store.receive(Action.PromptAdmitted::class)
+            assertEquals(listOf("prompt hello steer"), calls.value)
+            h.skipInFlightEffects()
+        }
+    }
+
+    @Test fun aSwitchElsewhereWhileClosedReplacesAWaitingPick() {
+        for (revisited in listOf(false, true)) sessionTest { h ->
+            val left = h.agentStore(h.makeState(session = agentSession("build")), calls = LockIsolated(emptyList()))
+            left.send(Action.AgentPicked("plan"))
+            assertEquals(stored("plan", over = "build"), left.state.sessionAgents)
+
+            val review = agentSession("review")
+            val fresh = h.makeState(session = review, draft = "hello")
+            val reopened = if (revisited) checkNotNull(SessionFeature.SwitchSnapshot.from(left.state)).restore(fresh) else fresh
+            assertEquals("review", reopened.currentAgentID)
+            assertNull(reopened.sendAgent)
+
+            val calls = LockIsolated(listOf<String>())
+            val store = h.agentStore(reopened.reading(1), calls = calls)
+            store.exhaustive = false
+            store.send(pageRead(1, review))
+            assertEquals(emptyMap<String, StoredAgentPick>(), store.state.sessionAgents)
+            assertEquals("review", store.state.currentAgentID)
+            assertNull(store.state.sendAgent)
+
+            store.send(Action.SendTapped)
+            store.receive(Action.PromptAdmitted::class)
+            assertEquals(listOf("prompt hello steer"), calls.value)
+            h.skipInFlightEffects()
+        }
+    }
+
+    @Test fun aSendBeforeAReopenedSessionsFirstReadKeepsTheSwitchElsewhere() = sessionTest { h ->
+        val left = h.agentStore(h.makeState(session = agentSession("build")), calls = LockIsolated(emptyList()))
+        left.send(Action.AgentPicked("plan"))
+
+        val calls = LockIsolated(listOf<String>())
+        val store = h.agentStore(h.makeState(session = agentSession("review"), draft = "hello"), calls = calls)
+        store.exhaustive = false
+        store.send(Action.SendTapped)
+        store.receive(Action.PromptAdmitted::class)
+        assertEquals(listOf("prompt hello steer"), calls.value)
+        assertEquals("review", store.state.currentAgentID)
+
+        store.send(Action.PreviewStateReplaced(store.state.reading(1)))
+        store.send(pageRead(1, agentSession("review")))
+        assertEquals(emptyMap<String, StoredAgentPick>(), store.state.sessionAgents)
+        h.skipInFlightEffects()
+    }
+
+    @Test fun aWaitingPickStaysWhileTheServerKeepsTheAgentItWasPickedOver() = sessionTest { h ->
+        val left = h.agentStore(h.makeState(session = agentSession("build")).reading(1), calls = LockIsolated(emptyList()))
+        left.exhaustive = false
+        left.send(Action.AgentPicked("plan"))
+        left.send(pageRead(1, agentSession("build")))
+        left.send(Action.SessionSnapshotUpdated(agentSession("build")))
+        assertEquals(stored("plan", over = "build"), left.state.sessionAgents)
+        assertEquals("plan", left.state.currentAgentID)
+        assertEquals("plan", left.state.sendAgent)
+
+        val reopened = h.makeState(session = agentSession("build"), draft = "hello")
+        assertEquals("plan", reopened.currentAgentID)
+        assertEquals("plan", reopened.sendAgent)
+        val calls = LockIsolated(listOf<String>())
+        val store = h.agentStore(reopened.reading(1), calls = calls)
+        store.exhaustive = false
+        store.send(pageRead(1, agentSession("build")))
+        assertEquals(stored("plan", over = "build"), store.state.sessionAgents)
+        assertEquals("plan", store.state.currentAgentID)
+        assertEquals("plan", store.state.sendAgent)
+
+        store.send(Action.SendTapped)
+        store.receive(Action.PromptAdmitted::class)
+        assertEquals(listOf("agent ses_1 plan", "prompt hello steer"), calls.value)
+        assertEquals(emptyMap<String, StoredAgentPick>(), store.state.sessionAgents)
+        h.skipInFlightEffects()
+    }
+
+    @Test fun aNewerPickOutlivesAnEarlierSwitchSeenBeforeItsAnswer() {
+        for (fromHome in listOf(false, true)) sessionTest { h ->
+            val gate = CompletableDeferred<Unit>()
+            val store = h.agentStore(h.makeState(session = agentSession("build"), draft = "hello"), calls = LockIsolated(emptyList()))
+            store.holdPrompts(gate)
+            store.exhaustive = false
+            store.send(Action.AgentPicked("plan"))
+            store.send(Action.SendTapped)
+            store.send(Action.AgentPicked("ask"))
+
+            val plan = agentSession("plan")
+            if (fromHome) {
+                store.send(Action.SessionSnapshotUpdated(plan))
+            } else {
+                store.send(Action.PreviewStateReplaced(store.state.reading(1)))
+                store.send(pageRead(1, plan))
+            }
+            assertEquals("plan", store.state.session?.agent)
+            assertEquals("ask", store.state.sendAgent)
+
+            gate.complete(Unit)
+            store.receive(Action.AgentApplied(sessionID = "ses_1", agent = "plan"))
+            assertEquals(stored("ask", over = "plan"), store.state.sessionAgents)
+            assertEquals("ask", store.state.sendAgent)
+            h.skipInFlightEffects()
+        }
+    }
+
+    @Test fun aReadWithoutAnAgentKeepsTheOneAppliedHere() = sessionTest { h ->
+        val store = h.agentStore(h.makeState(session = agentSession(null)), calls = LockIsolated(emptyList()))
+        store.exhaustive = false
+        store.send(Action.AgentPicked("build"))
+        assertEquals(stored("build", over = null), store.state.sessionAgents)
+        store.send(Action.AgentApplied(sessionID = "ses_1", agent = "build"))
+        store.send(Action.AgentPicked("plan"))
+        store.send(Action.PreviewStateReplaced(store.state.reading(1)))
+        store.send(pageRead(1, agentSession(null)))
+        assertEquals("build", store.state.session?.agent)
+        assertEquals(stored("plan", over = "build"), store.state.sessionAgents)
+        assertEquals("plan", store.state.sendAgent)
+        h.skipInFlightEffects()
+    }
     @Test fun pickingTheSessionsOwnAgentBackLeavesNothingWaiting() = sessionTest { h ->
         val store = h.agentStore(h.makeState(session = agentSession("build")), calls = LockIsolated(emptyList()))
         store.send(Action.AgentPicked("plan"))
         store.send(Action.AgentPicked("build"))
-        assertEquals(emptyMap<String, String>(), store.state.sessionAgents)
+        assertEquals(emptyMap<String, StoredAgentPick>(), store.state.sessionAgents)
         store.exhaustive = false
         store.send(Action.SessionSnapshotUpdated(agentSession("plan")))
         assertEquals("plan", store.state.currentAgentID)
@@ -509,13 +700,14 @@ class SessionFeatureTestsAgentSelection {
         store.send(Action.SessionSnapshotUpdated(agentSession("build")))
         store.send(Action.PreviewStateReplaced(store.state.reading(1)))
         store.send(pageRead(1, agentSession("build")))
-        assertEquals(mapOf("ses_1" to "build"), store.state.sessionAgents)
+        assertEquals(stored("build", over = "plan"), store.state.sessionAgents)
         assertEquals("build", store.state.sendAgent)
 
         gate.complete(Unit)
         store.receive(Action.AgentApplied(sessionID = "ses_1", agent = "plan"))
         assertEquals(emptyList<String>(), store.state.applyingAgents)
         assertEquals("plan", store.state.session?.agent)
+        assertEquals(stored("build", over = "plan"), store.state.sessionAgents)
         assertEquals("build", store.state.sendAgent)
         h.skipInFlightEffects()
     }
@@ -535,11 +727,11 @@ class SessionFeatureTestsAgentSelection {
         store.send(Action.AgentPicked("plan"))
         store.send(Action.SendTapped)
         store.send(Action.AgentPicked("build"))
-        assertEquals(mapOf("ses_1" to "build"), store.state.sessionAgents)
+        assertEquals(stored("build", over = "plan"), store.state.sessionAgents)
         gate.complete(Unit)
         store.receive(Action.PromptFailed::class)
         assertEquals(emptyList<String>(), store.state.applyingAgents)
-        assertEquals(emptyMap<String, String>(), store.state.sessionAgents)
+        assertEquals(emptyMap<String, StoredAgentPick>(), store.state.sessionAgents)
         h.skipInFlightEffects()
     }
 
@@ -563,7 +755,7 @@ class SessionFeatureTestsAgentSelection {
         gate.complete(Unit)
         store.receive(Action.AgentApplyDropped(AgentApply.Source.Send(sentID)))
         assertEquals(emptyList<String>(), store.state.applyingAgents)
-        assertEquals(emptyMap<String, String>(), store.state.sessionAgents)
+        assertEquals(emptyMap<String, StoredAgentPick>(), store.state.sessionAgents)
         h.skipInFlightEffects()
     }
 
@@ -618,7 +810,7 @@ class SessionFeatureTestsAgentSelection {
             store.receive(Action.PromptFailed::class)
             assertEquals("plan", store.state.session?.agent)
             assertEquals(true, store.state.refresh?.agentChanged)
-            assertEquals(emptyMap<String, String>(), store.state.sessionAgents)
+            assertEquals(emptyMap<String, StoredAgentPick>(), store.state.sessionAgents)
             assertEquals(emptyList<String>(), store.state.applyingAgents)
             h.skipInFlightEffects()
         }
@@ -647,7 +839,7 @@ class SessionFeatureTestsAgentSelection {
         store.receive(Action.AgentApplied(sessionID = "ses_1", agent = "plan"))
         store.receive(Action.AgentApplyDropped(AgentApply.Source.Send(sentID)))
         assertEquals("plan", store.state.session?.agent)
-        assertEquals(emptyMap<String, String>(), store.state.sessionAgents)
+        assertEquals(emptyMap<String, StoredAgentPick>(), store.state.sessionAgents)
         h.skipInFlightEffects()
     }
 
@@ -663,7 +855,7 @@ class SessionFeatureTestsAgentSelection {
         store.send(Action.SendTapped)
         store.receive(Action.PromptFailed::class)
         assertEquals("ses_new", store.state.session?.id)
-        assertEquals(emptyMap<String, String>(), store.state.sessionAgents)
+        assertEquals(emptyMap<String, StoredAgentPick>(), store.state.sessionAgents)
         h.skipInFlightEffects()
     }
 
@@ -679,6 +871,34 @@ class SessionFeatureTestsAgentSelection {
         store.send(pageRead(2, agentSession("build"), isRead = false))
         assertEquals("plan", store.state.currentAgentID)
         assertEquals(listOf("plan"), store.state.familySessions.map { it.agent })
+        h.skipInFlightEffects()
+    }
+
+    @Test fun aReadThatPredatesASwitchSeenBeforeItsAnswerKeepsIt() = sessionTest { h ->
+        val gate = CompletableDeferred<Unit>()
+        val store = h.agentStore(h.makeState(session = agentSession("build"), draft = "hello"), calls = LockIsolated(emptyList()))
+        store.updateDependencies {
+            this[OpenCodeClient] = this[OpenCodeClient].copy(switchAgent = { _, _, _ -> gate.await() })
+        }
+        store.exhaustive = false
+        store.send(Action.AgentPicked("plan"))
+        store.send(Action.SendTapped)
+        store.send(Action.PreviewStateReplaced(store.state.reading(1)))
+        assertEquals(listOf("plan"), store.state.applyingAgents)
+
+        store.send(Action.SessionSnapshotUpdated(agentSession("plan")))
+        assertEquals("plan", store.state.session?.agent)
+        assertEquals(true, store.state.refresh?.agentChanged)
+
+        store.send(pageRead(1, agentSession("build")))
+        assertNull(store.state.refresh)
+        assertEquals("plan", store.state.session?.agent)
+        assertEquals("plan", store.state.currentAgentID)
+
+        gate.complete(Unit)
+        store.receive(Action.AgentApplied(sessionID = "ses_1", agent = "plan"))
+        assertEquals("plan", store.state.currentAgentID)
+        assertEquals(emptyList<String>(), store.state.applyingAgents)
         h.skipInFlightEffects()
     }
 
@@ -700,7 +920,7 @@ class SessionFeatureTestsAgentSelection {
         store.send(Action.SendTapped)
         store.receive(Action.PromptAdmitted::class)
         assertEquals(listOf("prompt hello steer"), calls.value)
-        assertEquals(emptyMap<String, String>(), store.state.sessionAgents)
+        assertEquals(emptyMap<String, StoredAgentPick>(), store.state.sessionAgents)
         assertEquals("retired", store.state.defaultAgentID)
         h.skipInFlightEffects()
     }
@@ -728,13 +948,13 @@ class SessionFeatureTestsAgentSelection {
         store.send(Action.SendTapped)
         store.receive(Action.SessionCreated::class)
         store.exhaustive = true
-        assertEquals(mapOf("ses_new" to "plan"), store.state.sessionAgents)
+        assertEquals(stored("plan", id = "ses_new"), store.state.sessionAgents)
         assertNull(store.state.draftAgent)
         store.receive(Action.AgentApplied(sessionID = "ses_new", agent = "plan")) { it.withAgent("plan") }
         store.receive(Action.PromptAdmitted(sessionID = "ses_new", messageID = sentID, requestEpoch = 1)) { it.admitted() }
         store.receive(Action.PendingInputsRequested(sessionID = "ses_new"))
         assertEquals(listOf("agent ses_new plan", "prompt hello steer"), calls.value)
-        assertEquals(emptyMap<String, String>(), store.state.sessionAgents)
+        assertEquals(emptyMap<String, StoredAgentPick>(), store.state.sessionAgents)
         h.skipInFlightEffects()
     }
 

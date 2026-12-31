@@ -11,6 +11,7 @@ import ai.opencode.feature.transcript.sessionSeenWatermarks
 import ai.opencode.server.CachedHomeSnapshot
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.ServerSharedKeys
+import ai.opencode.server.StoredAgentPick
 import ai.opencode.server.model.OpenCodeHomeSnapshot
 import ai.opencode.server.model.OpenCodeSession
 import kotlinx.coroutines.test.runTest
@@ -63,11 +64,11 @@ class AppFeatureTestsMigrations {
         assertFalse(shared.store.contains(ServerSharedKeys.legacySessionAgents))
         val detail = app.home?.sessionDetail
         assertEquals(session.id, detail?.session?.id)
-        assertEquals(emptyMap<String, String>(), detail?.sessionAgents)
+        assertEquals(emptyMap<String, StoredAgentPick>(), detail?.sessionAgents)
         assertNull(detail?.waitingAgent)
 
         shared.run {
-            shared(ServerSharedKeys.sessionAgents).set(mapOf(session.id to "build"))
+            shared(ServerSharedKeys.sessionAgents).set(mapOf(session.id to StoredAgentPick(agent = "build", over = "plan")))
             assertEquals("build", AppFeature.State.initial().home?.sessionDetail?.waitingAgent)
         }
     }

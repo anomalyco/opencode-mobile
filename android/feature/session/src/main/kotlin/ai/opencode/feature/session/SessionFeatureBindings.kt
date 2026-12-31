@@ -285,8 +285,7 @@ private fun SessionFeature.reduceVoice(state: State, action: PresentationAction<
         is VoiceFeature.DelegateAction.AgentApplied -> Reduced(state.agentApplied(delegate.agent, delegate.sessionID))
 
         is VoiceFeature.DelegateAction.AgentWaiting -> {
-            state.agentSelection.sessionAgents.update { it + (delegate.sessionID to delegate.agent) }
-            state.session?.takeIf { it.id == delegate.sessionID }?.let { state.settleAgentPick(it.id, it.agent) }
+            state.keepAgentWaiting(delegate.agent, delegate.sessionID)
             Reduced(state)
         }
 

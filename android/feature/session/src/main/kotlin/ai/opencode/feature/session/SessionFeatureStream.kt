@@ -607,7 +607,9 @@ private fun SessionFeature.refreshResponse(
         if (!refresh.observedIsRead || inFlight.agentChanged) {
             observed = observed.copy(agent = current.agent)
         } else {
-            s.settleAgentPick(observed.id, observed.agent)
+            val (adopted, kept) = s.adoptServerAgent(observed)
+            s = adopted
+            observed = kept
         }
     }
     s = s.updateObservedSession(observed)
