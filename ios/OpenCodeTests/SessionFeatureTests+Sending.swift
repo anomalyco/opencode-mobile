@@ -556,6 +556,7 @@ extension SessionFeatureTests {
     await store.receive(\.modelsResponse.success) {
       $0.isLoadingModels = false
       $0.models = [fast]
+      $0.agentSelection.catalog = .init(models: [fast])
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [fast]) }
     }
     await store.send(.modelPicked(fast)) {

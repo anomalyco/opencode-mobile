@@ -45,19 +45,24 @@ extension SessionFeatureTests {
     @Shared(.sessionAgents) var sessionAgents
     @Shared(.defaultAgentID) var defaultAgentID
     @Shared(.knownPrimaryAgents) var knownPrimaryAgents
-    $agentSelection.withLock { $0 = false }
+    $agentSelection.withLock { $0 = true }
     $sessionAgents.withLock { $0 = [:] }
     $defaultAgentID.withLock { $0 = "" }
     $knownPrimaryAgents.withLock { $0 = [] }
   }
 
-  func turnAgentSelectionOn() {
+  private func turnAgentSelectionOff() {
     @Shared(.agentSelection) var agentSelection
-    $agentSelection.withLock { $0 = true }
+    $agentSelection.withLock { $0 = false }
   }
 
   func agentSession(_ agent: String? = "build", id: String = "ses_1") -> OpenCodeSession {
     testSession(id: id, agent: agent)
+  }
+
+  @Test
+  func agentSelectionIsOnByDefault() {
+    #expect(makeState(session: agentSession()).agentSelection.isEnabled)
   }
 
   @Test
@@ -78,7 +83,6 @@ extension SessionFeatureTests {
   @Test
   func aFailedAgentsRequestRetries() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let tries = LockIsolated(0)
     let agents = Self.agents
     let store = TestStore(initialState: makeState(session: agentSession())) { SessionFeature() } withDependencies: {
@@ -103,7 +107,6 @@ extension SessionFeatureTests {
   @Test
   func anAgentCatalogChangeListsTheAgentsAgain() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let asked = LockIsolated(0)
     let reviewer = OpenCodeAutocompleteAgent(id: "reviewer", name: "Reviewer", mode: "primary")
     let updated = Self.agents + [reviewer]
@@ -143,7 +146,6 @@ extension SessionFeatureTests {
   @Test
   func expandingTheComposerAgainDoesNotListAgentsAgain() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let asked = LockIsolated(0)
     let agents = Self.agents
     let store = TestStore(initialState: makeState(session: agentSession())) { SessionFeature() } withDependencies: {
@@ -168,7 +170,6 @@ extension SessionFeatureTests {
   @Test
   func agentsRequestGivesUpAfterTheLastTry() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let tries = LockIsolated(0)
     let store = TestStore(initialState: makeState(session: agentSession())) { SessionFeature() } withDependencies: {
       $0.continuousClock = ImmediateClock()
@@ -187,7 +188,6 @@ extension SessionFeatureTests {
   @Test
   func aDraftMovedToAnotherProjectListsThatProjectsAgents() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let first = OpenCodeProject(id: "p1", name: "one", directory: "/srv/one")
     let second = OpenCodeProject(id: "p2", name: "two", directory: "/srv/two")
     let manager = [OpenCodeAutocompleteAgent(id: "manager", name: "Manager", mode: "primary")]
@@ -215,7 +215,6 @@ extension SessionFeatureTests {
   @Test
   func aPickIsRememberedForItsSession() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let store = agentStore(makeState(session: agentSession()), calls: .init([]))
     await store.send(.agentsResponse(.success(Self.agents))) {
       $0.primaryAgents = Self.agents
@@ -237,7 +236,6 @@ extension SessionFeatureTests {
   @Test
   func aPickedAgentIsAppliedOnceBeforeThePrompt() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let calls = LockIsolated<[String]>([])
     let store = agentStore(makeState(session: agentSession(), draft: "hello"), calls: calls)
     await store.send(.agentPicked("plan")) {
@@ -265,7 +263,6 @@ extension SessionFeatureTests {
   @Test
   func aPickedAgentIsAppliedBeforeACommand() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let calls = LockIsolated<[String]>([])
     var state = makeState(session: agentSession(), draft: "/review check main")
     let review = OpenCodeAutocompleteCommand(name: "review", description: "Review changes")
@@ -286,7 +283,6 @@ extension SessionFeatureTests {
   @Test
   func switchingBackToTheInitialAgentAppliesIt() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let calls = LockIsolated<[String]>([])
     let state = makeState(session: agentSession("plan"), draft: "hello")
     let store = agentStore(state, calls: calls)
@@ -317,7 +313,6 @@ extension SessionFeatureTests {
   @Test
   func aRefusedAgentFailsTheSendWithoutPostingIt() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let calls = LockIsolated<[String]>([])
     var state = makeState(session: agentSession(), draft: "hello")
     state.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": .init(agent: "plan", over: "build")] }
@@ -344,6 +339,7 @@ extension SessionFeatureTests {
   @Test
   func agentSelectionOffSendsNoAgent() async {
     defer { resetAgentKeys() }
+    turnAgentSelectionOff()
     let calls = LockIsolated<[String]>([])
     var state = makeState(session: agentSession(), draft: "hello")
     state.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": .init(agent: "plan", over: "build")] }
@@ -362,7 +358,6 @@ extension SessionFeatureTests {
   @Test
   func aQueuedSendAppliesItsAgentWhenItStarts() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let calls = LockIsolated<[String]>([])
     var state = makeState(session: agentSession(), draft: "Do this afterwards")
     state.isExternallyActive = true
@@ -400,7 +395,6 @@ extension SessionFeatureTests {
   @Test
   func sendNowAppliesAndMoveToQueueKeepsTheQueuedAgent() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let calls = LockIsolated<[String]>([])
     var state = makeState(session: agentSession(), draft: "Do this afterwards")
     state.isExternallyActive = true
@@ -442,7 +436,6 @@ extension SessionFeatureTests {
   @Test
   func aDraftStartsWithTheDefaultAgent() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let project = OpenCodeProject(id: "proj_1", name: "demo", directory: "/tmp/demo")
     var created = testSession(id: "ses_new", title: "Untitled session", directory: "/tmp/demo")
     created.agent = "build"
@@ -481,7 +474,6 @@ extension SessionFeatureTests {
   @Test
   func aDraftsAgentWaitsOnItsSessionUntilApplied() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let project = OpenCodeProject(id: "proj_1", name: "demo", directory: "/tmp/demo")
     let created = testSession(id: "ses_new", title: "Untitled session", directory: "/tmp/demo", agent: "build")
     var state = SessionFeature.State(server: testServer, draftProject: project, projects: [project])
@@ -550,7 +542,6 @@ extension SessionFeatureTests {
   @Test
   func anAppliedPickGivesWayToALaterSwitchElsewhere() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let calls = LockIsolated<[String]>([])
     let session = agentSession("build")
     let store = agentStore(readingState(session, waiting: "plan", draft: "hello"), calls: calls)
@@ -579,7 +570,6 @@ extension SessionFeatureTests {
   @Test(arguments: [("build", "plan"), ("plan", nil), ("ask", nil)] as [(String, String?)])
   func aReadOfTheServersAgentReconcilesAWaitingPick(observed: String, waiting: String?) async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let session = agentSession("build")
     let store = agentStore(readingState(session, waiting: "plan"), calls: .init([]))
     store.exhaustivity = .off(showSkippedAssertions: false)
@@ -592,7 +582,6 @@ extension SessionFeatureTests {
   @Test
   func aCopyTheRefreshDidNotReadChangesNoAgent() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let session = agentSession("build")
     let store = agentStore(readingState(session, waiting: "plan"), calls: .init([]))
     store.exhaustivity = .off(showSkippedAssertions: false)
@@ -604,7 +593,6 @@ extension SessionFeatureTests {
   @Test
   func homesSnapshotReconcilesAWaitingPick() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     var session = agentSession("build")
     var state = readingState(session, waiting: "plan")
     state.refresh = nil
@@ -621,7 +609,6 @@ extension SessionFeatureTests {
   @Test
   func aSavedPickTheSessionAlreadyHasIsDropped() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let session = agentSession("plan")
     let store = agentStore(readingState(session, waiting: "plan"), calls: .init([]))
     store.exhaustivity = .off(showSkippedAssertions: false)
@@ -632,7 +619,6 @@ extension SessionFeatureTests {
   @Test
   func pickingTheSessionsOwnAgentAgainLeavesNothingWaiting() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let store = agentStore(makeState(session: agentSession("build")), calls: .init([]))
     await store.send(.agentPicked("plan")) {
       $0.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": .init(agent: "plan", over: "build")] }
@@ -655,7 +641,6 @@ extension SessionFeatureTests {
   @Test
   func aDraftSendsNoDefaultAgentItsProjectLacks() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let project = OpenCodeProject(id: "proj_1", name: "demo", directory: "/work/demo")
     let created = testSession(id: "ses_new", title: "Untitled session", directory: "/work/demo")
     var state = SessionFeature.State(server: testServer, draftProject: project, projects: [project])
@@ -679,7 +664,6 @@ extension SessionFeatureTests {
   @Test
   func aMissingDefaultAgentStartsOnTheServerDefaultsModel() async {
     defer { resetModelKeys() }
-    turnAgentSelectionOn()
     @Shared(.defaultAgentID) var defaultAgentID
     $defaultAgentID.withLock { $0 = "reviewer" }
     let store = await modelDraftStore(agents: Self.modelAgents)
@@ -746,7 +730,6 @@ extension SessionFeatureTests {
   @Test
   func anAgentsModelDoesNotCarryOverFromTheLastSession() async {
     defer { resetModelKeys() }
-    turnAgentSelectionOn()
     let project = OpenCodeProject(id: "proj_1", name: "demo", directory: "/tmp/demo")
     for (used, expected) in [(Self.opus.ref, Self.zen.ref), (Self.mini.ref, Self.mini.ref)] {
       var last = testSession(id: "ses_last", title: "Last", directory: "/tmp/demo")
@@ -769,7 +752,6 @@ extension SessionFeatureTests {
   @Test
   func aDraftStartsOnItsAgentsModel() async {
     defer { resetModelKeys() }
-    turnAgentSelectionOn()
     let store = await modelDraftStore(agents: Self.modelAgents)
     #expect(store.state.currentModel == Self.flash.ref(variant: "max"))
 
@@ -783,7 +765,6 @@ extension SessionFeatureTests {
   @Test
   func aSavedLevelWinsOverTheAgentsLevel() async {
     defer { resetModelKeys() }
-    turnAgentSelectionOn()
     let store = await modelDraftStore(agents: Self.modelAgents, levels: [Self.flash.id: "high"])
     #expect(store.state.currentModel == Self.flash.ref(variant: "high"))
   }
@@ -793,7 +774,6 @@ extension SessionFeatureTests {
   @Test
   func anAgentsModelTheServerDoesNotOfferFallsBack() async {
     defer { resetModelKeys() }
-    turnAgentSelectionOn()
     let missing = OpenCodeAutocompleteAgent(id: "build", name: "build", mode: "primary", model: .init(id: "gone", providerID: "opencode"))
     let store = await modelDraftStore(agents: [missing])
     #expect(store.state.currentModel == Self.zen.ref)
@@ -804,7 +784,6 @@ extension SessionFeatureTests {
   @Test
   func switchingADraftsAgentSwitchesItsModelAndKeepsAHandPick() async {
     defer { resetModelKeys() }
-    turnAgentSelectionOn()
     let store = await modelDraftStore(agents: Self.modelAgents)
     await store.send(.agentPicked("plan"))
     #expect(store.state.currentModel == Self.opus.ref)
@@ -824,7 +803,6 @@ extension SessionFeatureTests {
   @Test
   func switchingAnOpenSessionsAgentSwitchesItsModel() async {
     defer { resetModelKeys() }
-    turnAgentSelectionOn()
     let calls = LockIsolated<[String]>([])
     let store = await modelSessionStore(calls: calls)
     await store.send(.agentPicked("plan"))
@@ -851,7 +829,6 @@ extension SessionFeatureTests {
   @Test
   func anOpenSessionsHandPickComesBackWithItsAgent() async {
     defer { resetModelKeys() }
-    turnAgentSelectionOn()
     let store = await modelSessionStore(calls: .init([]))
     await store.send(.agentPicked("ask"))
     #expect(store.state.currentModel == Self.zen.ref)
@@ -868,14 +845,16 @@ extension SessionFeatureTests {
   @Test
   func turningAgentSelectionOnReadsTheModelsAgain() async {
     defer { resetModelKeys() }
-    var state = makeState(session: agentSession())
-    state.models = Self.modelCatalog.models
-    turnAgentSelectionOn()
-    let store = agentStore(state, calls: .init([]))
+    turnAgentSelectionOff()
     let (catalog, agents) = (Self.modelCatalog, Self.modelAgents)
+    let store = agentStore(makeState(session: agentSession()), calls: .init([]))
     store.dependencies.openCodeClient.modelCatalog = { _, _ in catalog }
     store.dependencies.openCodeClient.primaryAgents = { _, _ in agents }
     store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.modelsResponse(.success(catalog)))
+    #expect(store.state.agentSelection.catalog == nil)
+    @Shared(.agentSelection) var agentSelection
+    $agentSelection.withLock { $0 = true }
     await store.send(.agentsRequested)
     await store.receive(\.modelsResponse.success)
     await store.receive(\.agentsResponse.success)
@@ -887,7 +866,6 @@ extension SessionFeatureTests {
   @Test
   func aRevisitedSessionKeepsEachAgentsModel() async {
     defer { resetModelKeys() }
-    turnAgentSelectionOn()
     let store = await modelSessionStore(calls: .init([]))
     await store.send(.agentPicked("plan"))
     var state = makeState(session: agentSession())
@@ -900,7 +878,6 @@ extension SessionFeatureTests {
   @Test
   func aDraftsHandPicksGoWithItsSession() async {
     defer { resetModelKeys() }
-    turnAgentSelectionOn()
     let store = await modelDraftStore(agents: Self.modelAgents)
     await store.send(.modelPicked(Self.mini))
     await store.send(.agentPicked("plan"))
@@ -915,7 +892,6 @@ extension SessionFeatureTests {
   @Test
   func aSubagentsModelFollowsItsAgent() async {
     defer { resetModelKeys() }
-    turnAgentSelectionOn()
     let calls = LockIsolated<[String]>([])
     let store = await modelSessionStore(calls: calls, parentID: "ses_0")
     #expect(store.state.currentModel == Self.mini.ref)
@@ -933,7 +909,6 @@ extension SessionFeatureTests {
   @Test
   func movingADraftDropsTheLastFoldersAgentsModel() async {
     defer { resetModelKeys() }
-    turnAgentSelectionOn()
     let store = await modelDraftStore(agents: Self.modelAgents)
     await store.send(.projectPicked(OpenCodeProject(id: "proj_2", name: "other", directory: "/tmp/other")))
     #expect(store.state.currentModel == Self.zen.ref)
@@ -945,7 +920,6 @@ extension SessionFeatureTests {
   @Test
   func turningAgentSelectionOffUpdatesAnOpenDraftsModel() async {
     defer { resetModelKeys() }
-    turnAgentSelectionOn()
     let draft = await modelDraftStore(agents: Self.modelAgents)
     await draft.send(.agentPicked("plan"))
     var home = HomeFeature.State(server: testServer, snapshot: .init(projects: [], sessions: [], activeSessionIDs: []))
@@ -962,6 +936,7 @@ extension SessionFeatureTests {
   @Test
   func agentSelectionOffStartsADraftOnTheServersDefaultAgentsModel() async {
     defer { resetModelKeys() }
+    turnAgentSelectionOff()
     @Shared(.defaultAgentID) var defaultAgentID
     $defaultAgentID.withLock { $0 = "build" }
     let store = await modelDraftStore(agents: [])
@@ -1016,7 +991,6 @@ extension SessionFeatureTests {
   @Test
   func aCallsRequestAppliesTheWaitingAgentOnce() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let calls = LockIsolated<[String]>([])
     var state = makeState(session: agentSession())
     state.primaryAgents = Self.agents
@@ -1040,7 +1014,6 @@ extension SessionFeatureTests {
   @Test(arguments: [false, true])
   func aDraftCallsSessionStartsAsItsAgent(refused: Bool) async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let calls = LockIsolated<[String]>([])
     let project = OpenCodeProject(id: "proj", name: "project", directory: "/tmp/project")
     var draft = SessionFeature.State(server: testServer, draftProject: project, projects: [project])
@@ -1071,7 +1044,6 @@ extension SessionFeatureTests {
   @Test
   func aRefusedAgentStaysWaitingInAnOpenSession() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let calls = LockIsolated<[String]>([])
     let store = callStore(makeState(session: agentSession()), calls: calls, refuseAgent: true)
     await store.send(.agentPicked("plan"))
@@ -1088,7 +1060,6 @@ extension SessionFeatureTests {
   @Test
   func aMovedCallTakesEachSessionsOwnAgent() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let first = agentSession(id: "ses_1"), second = agentSession(id: "ses_2")
     @Shared(.sessionAgents) var sessionAgents
     $sessionAgents.withLock { $0 = ["ses_1": .init(agent: "plan", over: "build")] }

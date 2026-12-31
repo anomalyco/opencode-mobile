@@ -27,9 +27,10 @@ final class ComposerDoubleTapLabTests: SessionLabUITestCase {
   }
 
   private func start(typing text: String? = nil) async throws -> XCUIElement {
+    // These taps need the model chip under the start of the draft's last line.
     try await start(
       mode: "long",
-      launchArguments: interfaceStyleArguments("dark") + ["-lab-drawer-keyboard-trace"],
+      launchArguments: interfaceStyleArguments("dark") + ["-lab-drawer-keyboard-trace", "-agent-selection", "<false/>"],
       environment: launchEnvironment
     )
     let field = answerField(named: "Message")

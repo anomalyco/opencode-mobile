@@ -324,6 +324,7 @@ extension SessionFeatureTests {
     modelsGate.continuation.finish()
     await store.receive(.modelsResponse(.success(.init(models: [], defaultModel: nil)))) {
       $0.isLoadingModels = false
+      $0.agentSelection.catalog = .init(models: [])
     }
     shellsGate.continuation.finish()
     await store.receive(.shellsResponse(sessionID: "ses_1", .success([])))

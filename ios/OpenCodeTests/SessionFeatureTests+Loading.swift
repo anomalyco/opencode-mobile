@@ -891,6 +891,7 @@ extension SessionFeatureTests {
     await store.receive(.modelsResponse(.success(.init(models: [model])))) {
       $0.isLoadingModels = false
       $0.models = [model]
+      $0.agentSelection.catalog = .init(models: [model])
     }
     jobsGate.continuation.yield()
     await store.receive(.jobsResponse(sessionID: session.id, .success([])))

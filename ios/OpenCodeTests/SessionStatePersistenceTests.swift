@@ -85,11 +85,8 @@ struct SessionStatePersistenceTests {
   /// Picked but not sent: after a relaunch the agent and its model still
   /// wait together, and the agent left gets its own model back.
   @Test func aRelaunchedSessionKeepsEachAgentsModel() async {
-    @Shared(.agentSelection) var agentSelection
     @Shared(.sessionAgents) var sessionAgents
-    $agentSelection.withLock { $0 = true }
     defer {
-      $agentSelection.withLock { $0 = false }
       $sessionAgents.withLock { $0 = [:] }
     }
     let buildModel = OpenCodeModelRef(id: "handmade", providerID: "example")
@@ -190,6 +187,7 @@ struct SessionStatePersistenceTests {
     }
     await store.send(.modelsResponse(.success(.init(models: [sessionModel], defaultModel: sessionModel)))) {
       $0.models = [sessionModel]
+      $0.agentSelection.catalog = .init(models: [sessionModel], defaultModel: sessionModel)
       $0.pendingModel = nil
       $0.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [sessionModel]) }
       $0.currentModel = sessionModel.ref

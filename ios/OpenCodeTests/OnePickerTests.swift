@@ -196,6 +196,7 @@ struct OnePickerTests {
       $0.activePicker = .model
     }
     await store.receive(\.modelsResponse.success) {
+      $0.agentSelection.catalog = .init(models: catalogSnapshot, defaultModel: defaultOpus)
       $0.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: catalogSnapshot) }
     }
 

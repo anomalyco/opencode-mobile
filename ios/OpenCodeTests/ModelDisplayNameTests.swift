@@ -31,6 +31,7 @@ struct ModelDisplayNameTests {
     await store.receive(\.modelsResponse.success) {
       $0.isLoadingModels = false
       $0.models = [named]
+      $0.agentSelection.catalog = .init(models: [named])
       $0.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [named]) }
     }
     #expect(store.state.currentModelLabel == "Claude Opus Custom · Medium")

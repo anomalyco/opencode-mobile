@@ -286,6 +286,7 @@ struct ModelPickerTests {
     await store.send(.modelListOpened)
     await store.receive(\.modelsResponse.success) {
       $0.models = [self.cirrusZen, self.basalt]
+      $0.agentSelection.catalog = .init(models: [self.cirrusZen, self.basalt])
       $0.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [self.cirrusZen, self.basalt]) }
     }
     #expect(store.state.activePicker == nil)
@@ -304,6 +305,7 @@ struct ModelPickerTests {
     await store.send(.modelListOpened)
     await store.receive(\.modelsResponse.success) {
       $0.models = [self.cirrusZen, self.basalt]
+      $0.agentSelection.catalog = .init(models: [self.cirrusZen, self.basalt])
       $0.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [self.cirrusZen, self.basalt]) }
     }
     #expect(store.state.modelFilter == "bas", "A query typed before the refresh lands is kept")
@@ -374,6 +376,7 @@ struct ModelPickerTests {
       $0.modelFilter = ""
     }
     await store.receive(\.modelsResponse.success) {
+      $0.agentSelection.catalog = .init(models: [self.cirrusZen, self.cirrusRouter, self.mini, self.basalt])
       $0.$modelDisplayNamesByServer.withLock {
         $0[self.server.persistenceID] = .init(models: [self.cirrusZen, self.cirrusRouter, self.mini, self.basalt])
       }
@@ -446,6 +449,7 @@ struct ModelPickerTests {
     await store.receive(\.modelsResponse.success) {
       $0.isLoadingModels = false
       $0.models = [self.cirrusZen, self.basalt]
+      $0.agentSelection.catalog = .init(models: [self.cirrusZen, self.basalt], defaultModel: self.cirrusZen)
       $0.currentModel = self.cirrusZen.ref
       $0.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [self.cirrusZen, self.basalt]) }
     }
@@ -484,6 +488,7 @@ struct ModelPickerTests {
     await store.send(.catalogChanged(.models))
     await store.receive(\.modelsResponse.success) {
       $0.models = [self.cirrusZen, self.basalt]
+      $0.agentSelection.catalog = .init(models: [self.cirrusZen, self.basalt])
       $0.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [self.cirrusZen, self.basalt]) }
     }
     #expect(attempts.value == 2)
@@ -512,6 +517,7 @@ struct ModelPickerTests {
     await clock.advance(by: .milliseconds(250))
     await store.receive(\.modelsResponse.success) {
       $0.models = [self.cirrusZen, self.basalt]
+      $0.agentSelection.catalog = .init(models: [self.cirrusZen, self.basalt])
       $0.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [self.cirrusZen, self.basalt]) }
     }
     #expect(attempts.value == 1)
@@ -528,13 +534,17 @@ struct ModelPickerTests {
       $0.openCodeClient.modelCatalog = { _, _ in OpenCodeModelCatalog(models: models.value, defaultModel: nil) }
     }
     await store.send(.modelListOpened) { $0.isLoadingModels = true }
-    await store.receive(\.modelsResponse.success) { $0.isLoadingModels = false }
+    await store.receive(\.modelsResponse.success) {
+      $0.isLoadingModels = false
+      $0.agentSelection.catalog = .init(models: [])
+    }
 
     models.setValue([cirrusZen, basalt])
     await store.send(.catalogChanged(.models)) { $0.isLoadingModels = true }
     await store.receive(\.modelsResponse.success) {
       $0.isLoadingModels = false
       $0.models = [self.cirrusZen, self.basalt]
+      $0.agentSelection.catalog = .init(models: [self.cirrusZen, self.basalt])
       $0.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [self.cirrusZen, self.basalt]) }
     }
   }
@@ -572,6 +582,7 @@ struct ModelPickerTests {
     await store.receive(\.modelsResponse.success) {
       $0.isLoadingModels = false
       $0.models = [self.cirrusZen]
+      $0.agentSelection.catalog = .init(models: [self.cirrusZen], defaultModel: self.cirrusZen)
       $0.currentModel = self.cirrusZen.ref
       $0.$modelDisplayNamesByServer.withLock { $0[self.server.persistenceID] = .init(models: [self.cirrusZen]) }
     }

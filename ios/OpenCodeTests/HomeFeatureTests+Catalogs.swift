@@ -33,6 +33,7 @@ extension HomeFeatureTests {
     }
     await store.receive(\.sessionDetail.presented.modelsResponse.success) {
       $0.sessionDetail?.isLoadingModels = false
+      $0.sessionDetail?.agentSelection.catalog = .init(models: [])
     }
 
     // Unscoped: every screen.

@@ -19,7 +19,6 @@ extension SessionFeatureTests {
   @Test
   func anEmptyStoredAgentPickIsNeverSent() {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let state = makeState(session: agentSession("build"))
     state.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": StoredAgentPick(agent: "", over: "build")] }
     #expect(state.sendAgent == nil)
@@ -39,7 +38,6 @@ extension SessionFeatureTests {
   @Test(arguments: [("build", "plan"), ("ask", nil)] as [(String, String?)])
   func aReopenedSessionKeepsItsPickOnlyOverTheSameAgent(now: String, waiting: String?) async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     var left = makeState(session: agentSession("build"))
     left.pickAgent("plan")
 
@@ -76,7 +74,6 @@ extension SessionFeatureTests {
   @Test(arguments: [false, true])
   func aNewerPickOutlivesAnEarlierSwitchSeenBeforeItsAnswer(fromHome: Bool) async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     var session = agentSession("build")
     var state = makeState(session: session, draft: "hello")
     state.streamIsHealthy = true
@@ -111,7 +108,6 @@ extension SessionFeatureTests {
   @Test
   func aStaleSnapshotAfterASwitchWaitsForARead() async {
     defer { resetAgentKeys() }
-    turnAgentSelectionOn()
     let stale = agentSession("build")
     var state = makeState(session: stale)
     state.streamIsHealthy = true

@@ -48,8 +48,6 @@ nonisolated extension ExperimentalFeature {
   }
 
   static func removeRetiredSwitches(in defaults: UserDefaults) {
-    // Agent Selection stays on for those who had turned the experiment on.
-    if defaults.bool(forKey: "experimental-agent-selection") { defaults.set(true, forKey: "agent-selection") }
     for key in retiredKeys { defaults.removeObject(forKey: key) }
   }
 }

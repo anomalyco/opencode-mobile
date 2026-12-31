@@ -458,6 +458,7 @@ extension SessionFeatureTests {
     await store.receive(\.modelsResponse.success) {
       $0.isLoadingModels = false
       $0.models = [defaultModel]
+      $0.agentSelection.catalog = .init(models: [defaultModel], defaultModel: defaultModel)
       $0.currentModel = defaultModel.ref
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [defaultModel]) }
     }
@@ -794,6 +795,7 @@ extension SessionFeatureTests {
     await store.send(.modelButtonTapped) { $0.activePicker = .model }
     await store.receive(\.modelsResponse.success) {
       $0.models = [tiny, added]
+      $0.agentSelection.catalog = .init(models: [tiny, added])
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: [tiny, added]) }
     }
 
@@ -826,6 +828,7 @@ extension SessionFeatureTests {
     // Opening refreshes the list behind the picker; the answer replaces it.
     await store.send(.modelButtonTapped) { $0.activePicker = .model }
     await store.receive(\.modelsResponse.success) {
+      $0.agentSelection.catalog = catalog
       $0.$modelDisplayNamesByServer.withLock { $0[self.testServer.persistenceID] = .init(models: catalog.models) }
     }
 

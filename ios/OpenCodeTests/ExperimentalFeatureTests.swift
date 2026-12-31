@@ -93,16 +93,23 @@ struct ExperimentalFeatureTests {
     #expect(defaults.bool(forKey: "experimental-in-app-browser"), "Live experiments keep their switch")
   }
 
-  /// Agent Selection is off by default, but stays on for those who had
-  /// turned the experiment on.
+  /// Agent Selection is on by default, whatever the retired experiment was,
+  /// and a choice to turn it off is kept.
   @Test(arguments: [true, false])
-  func agentSelectionKeepsAnExperimentSwitchedOn(on: Bool) {
+  func agentSelectionIsOnByDefaultAndKeepsAnOffChoice(experimentWasOn: Bool) {
     let defaults = UserDefaults(suiteName: "experimental-agents-\(UUID().uuidString)")!
-    defaults.set(on, forKey: "experimental-agent-selection")
+    defaults.set(experimentWasOn, forKey: "experimental-agent-selection")
     ExperimentalFeature.removeRetiredSwitches(in: defaults)
-    ExperimentalFeature.removeRetiredSwitches(in: defaults)
-    #expect(defaults.bool(forKey: "agent-selection") == on)
     #expect(defaults.object(forKey: "experimental-agent-selection") == nil)
+    withDependencies {
+      $0.defaultAppStorage = defaults
+    } operation: {
+      @Shared(.agentSelection) var agentSelection
+      #expect(agentSelection == true)
+      $agentSelection.withLock { $0 = false }
+    }
+    ExperimentalFeature.removeRetiredSwitches(in: defaults)
+    #expect(defaults.object(forKey: "agent-selection") as? Bool == false)
   }
 
   @Test func voiceDemoModeRequiresDeveloperMode() {
