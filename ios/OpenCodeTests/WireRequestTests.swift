@@ -573,4 +573,43 @@ struct WireRequestTests {
     #expect(unread.defaultModel?.modelID == "gpt-5.4")
   }
 
+  @Test(arguments: [
+    "not json",
+    "[]",
+    #"{"data":"ses_1"}"#,
+    #"{"id":"ses_1","metadata":{"keep":true}}"#,
+    #"{"data":{"id":"ses_1","metadata":"keep"}}"#,
+    #"{"data":{"id":"ses_1","metadata":["keep"]}}"#,
+  ])
+  func alwaysNotifyRefusesToOverwriteUnreadableMetadata(_ body: String) async {
+    let fixture = WireFixture { request in
+      request.method == "PATCH" ? .status(204) : .json(status: 200, body: body)
+    }
+    defer { fixture.close() }
+    let client = OpenCodeClient.liveValue
+
+    await #expect(throws: OpenCodeClientError.self) {
+      try await client.setAlwaysNotify(fixture.server, "ses_1", URL(string: "https://relay.example/notify"))
+    }
+    await #expect(throws: OpenCodeClientError.self) {
+      try await client.setAlwaysNotify(fixture.server, "ses_1", nil)
+    }
+    #expect(fixture.requests.map(\.route) == ["GET /api/session/ses_1", "GET /api/session/ses_1"])
+  }
+
+  @Test(arguments: [#"{"data":{"id":"ses_1"}}"#, #"{"data":{"id":"ses_1","metadata":null}}"#])
+  func alwaysNotifyTreatsAbsentMetadataAsEmpty(_ body: String) async throws {
+    let fixture = WireFixture { request in
+      request.method == "PATCH" ? .status(204) : .json(status: 200, body: body)
+    }
+    defer { fixture.close() }
+
+    try await OpenCodeClient.liveValue.setAlwaysNotify(fixture.server, "ses_1", URL(string: "https://relay.example/notify"))
+
+    let patch = try #require(fixture.requests.last)
+    #expect(patch.route == "PATCH /api/session/ses_1")
+    #expect(try patch.json() == ["metadata": [
+      "notification": ["always": true, "callbackURL": "https://relay.example/notify"],
+    ]] as NSDictionary)
+  }
 }
