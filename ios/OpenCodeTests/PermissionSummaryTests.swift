@@ -208,4 +208,36 @@ struct PermissionSummaryTests {
     #expect(summary.text == "App.swift  +1 \u{2212}1")
     #expect(!summary.isCode)
   }
+
+  @Test func permissionCopyTitlesSymbolsAndWildcardFiltering() {
+    #expect(PermissionCopy.title(action: "shell", resourceCount: 1) == "Run this command?")
+    #expect(PermissionCopy.title(action: "bash", resourceCount: 2) == "Run these commands?")
+    #expect(PermissionCopy.title(action: "edit", resourceCount: 1) == "Edit this file?")
+    #expect(PermissionCopy.title(action: "edit", resourceCount: 3) == "Edit these files?")
+    #expect(PermissionCopy.title(action: "read", resourceCount: 1) == "Read this file?")
+    #expect(PermissionCopy.title(action: "webfetch", resourceCount: 1) == "Fetch this URL?")
+    #expect(PermissionCopy.title(action: "opencode_api", resourceCount: 1) == "Call the OpenCode API?")
+    #expect(PermissionCopy.title(action: "external_directory", resourceCount: 1) == "Access this external directory?")
+    #expect(PermissionCopy.title(action: "mail_compose", resourceCount: 1) == "Allow Mail compose?")
+
+    #expect(PermissionCopy.resourceSymbol(for: "read") == "doc")
+    #expect(PermissionCopy.resourceSymbol(for: "external_directory") == "folder")
+    #expect(PermissionCopy.resourceSymbol(for: "webfetch") == "globe")
+    #expect(PermissionCopy.resourceSymbol(for: "websearch") == "magnifyingglass")
+    #expect(PermissionCopy.resourceSymbol(for: "mail_compose") == nil)
+
+    // Bare wildcard hides on placeholder tools, stays on real scopes.
+    let placeholder = permission(action: "mail_compose", resources: ["*"])
+    #expect(PermissionCopy.visibleResources(for: placeholder).isEmpty)
+    #expect(!PermissionPreview.hasContent(for: placeholder, command: nil))
+    #expect(PermissionCopy.denySummary(for: placeholder, command: nil) == "Mail compose")
+
+    let mcpWithArgs = permission(action: "mail_compose", resources: ["*"], input: .object(["to": .string("sam@example.com")]))
+    #expect(PermissionPreview.hasContent(for: mcpWithArgs, command: nil))
+
+    #expect(PermissionCopy.visibleResources(for: permission(action: "glob", resources: ["*"])) == ["*"])
+    #expect(PermissionCopy.visibleResources(for: permission(action: "external_directory", resources: ["*"])) == ["*"])
+    #expect(PermissionCopy.visibleResources(for: permission(action: "shell", resources: ["*"])) == ["*"])
+    #expect(PermissionCopy.visibleResources(for: permission(action: "webfetch", resources: ["https://example.com"])) == ["https://example.com"])
+  }
 }

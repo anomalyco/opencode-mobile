@@ -98,9 +98,8 @@ struct RequestAnswerTests {
     #expect(!store.state.isAnsweringRequest)
   }
 
-  @Test func denyingWithTheBarsWordsIsOneStep() async {
-    var initial = state(permissions: [shell])
-    initial.draft = "Write the new run to .lab-output/run-2"
+  @Test func permissionReplacesBarAndInlineDenyCancelsOrSendsFeedback() async {
+    let initial = state(draft: "Keep my message", permissions: [shell])
     let sent = LockIsolated<[String]>([])
     let store = TestStore(initialState: initial) { SessionFeature() } withDependencies: {
       $0.openCodeClient.replyPermission = { _, _, _, reply, message in
@@ -109,12 +108,65 @@ struct RequestAnswerTests {
       $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [], forms: []) }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
-    #expect(store.state.requestBar == .decline(.deny))
+    #expect(store.state.isDockingPermission)
+    #expect(store.state.requestBar == nil)
+    // Pressing send on the hidden bar does nothing.
     await store.send(.sendTapped)
+    #expect(sent.value.isEmpty)
+
+    // Opening and cancelling F1 returns to the card without rejecting.
+    await store.send(.requestDock(.permissionDenyStarted(shell.id)))
+    #expect(store.state.requestDock.denyingPermissionID == shell.id)
+    await store.send(.requestDock(.permissionDenyCancelled))
+    #expect(store.state.requestDock.denyingPermissionID == nil)
+    #expect(sent.value.isEmpty)
+
+    // Submitting typed feedback trims and sends reject, restoring the parked draft.
+    await store.send(.requestDock(.permissionDenyStarted(shell.id)))
+    await store.send(.permissionReplyTapped(shell.id, .reject, message: "  Write to .lab-output/run-2 \n"))
     await store.receive(\.requestResponseFinished)
-    #expect(sent.value == ["reject:Write the new run to .lab-output/run-2"])
-    // The composer comes back empty: the reason went with the denial.
-    #expect(store.state.draft == "")
+    #expect(sent.value == ["reject:Write to .lab-output/run-2"])
+    #expect(store.state.requestDock.denyingPermissionID == nil)
+    #expect(!store.state.isAnsweringRequest)
+    #expect(store.state.draft == "Keep my message")
+  }
+
+  @Test func emptyDenySendsNilMessageAndAllowOnceShowsNoNotice() async {
+    let onceOnly = OpenCodePermissionRequest(id: "per_once", sessionID: session.id, action: "webfetch", resources: ["https://example.com"], save: [])
+    let sent = LockIsolated<[String]>([])
+    let store = TestStore(initialState: state(permissions: [shell, onceOnly])) { SessionFeature() } withDependencies: {
+      $0.openCodeClient.replyPermission = { _, _, id, reply, message in
+        sent.withValue { $0.append("\(id):\(reply.rawValue):\(message ?? "nil")") }
+      }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [onceOnly], forms: []) }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.requestDock(.permissionDenyStarted(shell.id)))
+    await store.send(.permissionReplyTapped(shell.id, .reject, message: "   "))
+    await store.receive(\.requestResponseFinished)
+    await store.send(.permissionReplyTapped(onceOnly.id, .once))
+    await store.receive(\.requestResponseFinished)
+    #expect(sent.value == ["per_answer:reject:nil", "per_once:once:nil"])
+    #expect(store.state.requestDock.permissionAllowNotice == nil)
+  }
+
+  @Test func dockedPermissionStaysPinnedAndDenyExitsWhenDisappeared() async {
+    let newer = OpenCodePermissionRequest(id: "per_newer", sessionID: session.id, action: "read", resources: ["README.md"], save: ["*"])
+    var initial = state(permissions: [shell])
+    initial.familySessions = [session]
+    let store = TestStore(initialState: initial) { SessionFeature() }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.requestDock(.permissionDenyStarted(shell.id)))
+    // A newer permission and a form arrive ahead of it: shell stays pinned and F1 stays open.
+    await store.send(.pendingRequestsResponse(sessionID: session.id, .success(.init(permissions: [newer, shell], forms: [slack]))))
+    #expect(store.state.dockRequestID == shell.id)
+    #expect(store.state.requestDock.denyingPermissionID == shell.id)
+
+    // Answered elsewhere: shell disappears and F1 exits cleanly.
+    await store.send(.pendingRequestsResponse(sessionID: session.id, .success(.init(permissions: [newer], forms: []))))
+    #expect(store.state.dockRequestID == newer.id)
+    #expect(store.state.requestDock.denyingPermissionID == nil)
   }
 
   @Test func questionsPageAndEachPageKeepsItsWords() async {
@@ -951,7 +1003,8 @@ struct RequestAnswerTests {
   }
 
   @Test func requestBarDictationFoldAndUnfoldTraceHasNoStepOrOpaqueControlCollision() async throws {
-    let store = Store(initialState: state(permissions: [shell])) {
+    let question = slack
+    let store = Store(initialState: state(forms: [question])) {
       SessionFeature()
     } withDependencies: {
       $0.date = .constant(.now)
@@ -962,7 +1015,7 @@ struct RequestAnswerTests {
       $0.openCodeClient.runningShells = { _, _ in [] }
       $0.openCodeClient.pendingInputs = { _, _ in [] }
       $0.openCodeClient.modelCatalog = { _, _ in .init(models: []) }
-      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [shell], forms: []) }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [], forms: [question]) }
       $0.dictation.prepare = {}
       $0.dictation.begin = { _ in 0 }
       $0.dictation.start = { _ in AsyncThrowingStream { _ in } }

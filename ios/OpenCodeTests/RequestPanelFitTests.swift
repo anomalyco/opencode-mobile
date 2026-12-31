@@ -161,6 +161,8 @@ struct RequestPanelFitTests {
       #expect(chrome == 154)
       #expect(Fit.panelCap(room: 484, header: 52, chrome: chrome) == 278)
     }
+    // Permission cards collapse the bottom bar to 0 pt.
+    #expect(Fit.chrome(composer: 120, capsule: 100, bar: 0) == 20)
     // Unmeasured: no chrome, so no cap.
     #expect(Fit.chrome(composer: 0, capsule: 0, bar: 0) == 0)
   }
@@ -179,11 +181,11 @@ struct RequestPanelFitTests {
     let values = try await measurePermission(permission, cap: cap, isKeyboardUp: true, dynamicTypeSize: .accessibility5)
     let panel = try #require(values["panel"])
     #expect(panel <= cap + 0.5, "The panel stays within its room (\(panel) pt)")
-    // Allow Once and Always Allow, stacked at this size, pinned at the bottom.
+    // Deny and Allow stay pinned at the bottom inside the panel.
     let top = try #require(values["footerTop"], "The actions are drawn: \(values)")
     let bottom = try #require(values["footerBottom"])
     #expect(top >= 0 && bottom <= panel + 0.5, "The actions \(top)–\(bottom) are inside the \(panel) pt panel")
-    #expect(bottom - top >= 2 * 44, "Both actions are drawn whole (\(bottom - top) pt)")
+    #expect(bottom - top >= 44, "The actions are drawn whole (\(bottom - top) pt)")
   }
 
   @Test func permissionMessageShowsOnlyWhenNonBlankAndKeepsAllowOnScreen() async throws {

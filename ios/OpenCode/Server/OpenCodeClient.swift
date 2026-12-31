@@ -95,6 +95,10 @@ nonisolated struct OpenCodeClient: Sendable {
   /// `message` tells the agent what to do instead; with one, a denial
   /// lets it continue rather than ending its step.
   var replyPermission: @Sendable (_ server: OpenCodeServer, _ sessionID: String, _ requestID: String, _ reply: OpenCodePermissionReply, _ message: String?) async throws(OpenCodeClientError) -> Void
+  /// Saved permission rules for a project (`GET /api/permission/saved`).
+  var savedPermissions: @Sendable (_ server: OpenCodeServer, _ directory: String?, _ projectID: String?) async throws(OpenCodeClientError) -> [OpenCodeSavedPermission] = { _, _, _ in [] }
+  /// Removes a saved permission rule by ID (`DELETE /api/permission/saved/{id}`).
+  var deleteSavedPermission: @Sendable (_ server: OpenCodeServer, _ id: String) async throws(OpenCodeClientError) -> Void = { _, _ in }
   var replyForm: @Sendable (_ server: OpenCodeServer, _ sessionID: String, _ formID: String, _ answer: [String: OpenCodeFormValue]) async throws(OpenCodeClientError) -> Void
   var cancelForm: @Sendable (_ server: OpenCodeServer, _ sessionID: String, _ formID: String, _ message: String?) async throws(OpenCodeClientError) -> Void
   var getSession: @Sendable (_ server: OpenCodeServer, _ sessionID: String) async throws(OpenCodeClientError) -> OpenCodeSession
@@ -241,6 +245,8 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
     setPendingInputDelivery: requestSetPendingInputDelivery,
     cancelPendingInput: requestCancelPendingInput,
     replyPermission: requestReplyPermission,
+    savedPermissions: requestSavedPermissions,
+    deleteSavedPermission: requestDeleteSavedPermission,
     replyForm: requestReplyForm,
     cancelForm: requestCancelForm,
     getSession: requestGetSession,
@@ -307,6 +313,8 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
     client.runningJobs = { _, _ in [] }
     client.allRunningJobs = { _ in [] }
     client.cancelJob = { _, _ in }
+    client.savedPermissions = { _, _, _ in [] }
+    client.deleteSavedPermission = { _, _ in }
     client.goal = { _, _, _ in nil }
     client.defaultDirectory = { _ in nil }
     client.moveSession = { _, _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Unstubbed") }

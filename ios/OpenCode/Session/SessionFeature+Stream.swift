@@ -657,7 +657,7 @@ extension SessionFeature {
         [CancelID.models, .requests, .inbox, .inboxFetch, .promptEcho, .requestsRetry, .requestsChanged, .freshness, .watchdog,
          .earlierHistory, .familyRefresh, .shells, .jobs, .goal, .revert, .viewReceipt, .resyncDelay, .resyncMinimum,
          .autocompleteCatalog, .autocompleteCommands, .autocompleteFiles, .autocompleteSessions, .autocompleteAutoRun,
-         .autocompleteCommand, .autocompleteCommandWait, .windowReset]
+         .autocompleteCommand, .autocompleteCommandWait, .windowReset, .permissionNotice]
           .map { Effect.cancel(id: $0) }
       )
       if inheritedLiveWork {
@@ -666,6 +666,7 @@ extension SessionFeature {
           state.watchdogGeneration &+= 1
         }
         state.isUndoingLastMessage = false
+        state.requestDock.permissionAllowNotice = nil
         state.supersedeRunWork()
       }
       state.inheritsLiveWork = false
