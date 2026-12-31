@@ -49,7 +49,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">ปักหมุดแล้ว</string>
-    <string name="drawer_section_recents">ล่าสุด</string>
     <string name="drawer_section_recent">ล่าสุด</string>
     <string name="drawer_section_unread">ยังไม่อ่าน</string>
     <string name="drawer_section_running">กำลังทำงาน</string>
@@ -65,7 +64,6 @@
     <string name="drawer_list_options_show">แสดง</string>
     <string name="drawer_list_options_time">เวลา</string>
     <string name="drawer_list_options_project_subtitle">ซ่อนเมื่อจัดกลุ่มตามโปรเจกต์</string>
-    <string name="drawer_list_options_server">เซิร์ฟเวอร์</string>
     <string name="drawer_list_options_count">จำนวนเซสชัน</string>
     <string name="drawer_list_options_count_subtitle">ในส่วนที่ย่อไว้</string>
     <plurals name="drawer_catch_up_session_count">
@@ -92,11 +90,6 @@
         <item quantity="other">ลบ %1$d เซสชันไหม?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">เซสชันเหล่านี้จะถูกลบจากเซิร์ฟเวอร์และหายไปจากทุกแอปที่เชื่อมต่อ</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">ต้องการคำตอบจากคุณ</string>
-    <string name="drawer_inbox_working">การทำงาน</string>
-    <string name="drawer_inbox_unread">ยังไม่อ่าน</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">เปิดรายการเซสชัน</string>

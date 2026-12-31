@@ -87,12 +87,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Нова сесия</string>
     <string name="settings_sessions_open_at_launch_last_session">Последната сесия</string>
     <string name="settings_sessions_open_at_launch_footer">Какво показва приложението, когато го отворите или се върнете след известно време. Изберете сесия с „Отваряне при стартиране“ в менюто ѝ.</string>
-    <string name="settings_sessions_servers_header">Показване на сесии от</string>
-    <string name="settings_sessions_servers_footer">Списъкът със сесии показва и сесии от другите ви сървъри. Отварянето на някоя от тях превключва към сървъра ѝ.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Покажи %1$d сървър</item>
-        <item quantity="other">Покажи всички %1$d сървъра</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Връзки</string>

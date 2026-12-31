@@ -43,13 +43,10 @@ internal fun DrawerListOptionsSheet(
     grouping: SessionListGrouping,
     showsTime: Boolean,
     showsProject: Boolean,
-    showsServer: Boolean,
     showsCount: Boolean,
-    canShowServer: Boolean,
     onGroupingChange: (SessionListGrouping) -> Unit,
     onShowsTimeChange: (Boolean) -> Unit,
     onShowsProjectChange: (Boolean) -> Unit,
-    onShowsServerChange: (Boolean) -> Unit,
     onShowsCountChange: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -135,15 +132,6 @@ internal fun DrawerListOptionsSheet(
                 checked = showsProject,
                 onCheckedChange = onShowsProjectChange,
             )
-            if (canShowServer) {
-                HorizontalDivider(color = colors.rowDivider)
-                ListOptionToggleRow(
-                    title = stringResource(R.string.drawer_list_options_server),
-                    subtitle = null,
-                    checked = showsServer,
-                    onCheckedChange = onShowsServerChange,
-                )
-            }
             HorizontalDivider(color = colors.rowDivider)
             ListOptionToggleRow(
                 title = stringResource(R.string.drawer_list_options_count),

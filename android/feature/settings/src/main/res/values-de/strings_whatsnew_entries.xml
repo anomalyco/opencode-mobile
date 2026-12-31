@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Ziehen im Seitenmenü folgt dem Finger</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Beim Ziehen im Seitenmenü bleibt eine Sitzung jetzt direkt unter deinem Finger, gleitet über die Kopfzeile und scrollt die Liste an den Rändern. Beim Loslassen federt sie an ihren Platz.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Posteingang im Seitenmenü</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Aktiviere „Posteingang im Seitenmenü“ unter Einstellungen › Experimentell › Seitenmenü. Dann siehst du zuerst Sitzungen, die deine Eingabe brauchen, danach ungelesene – jeweils mit Projekt und letzter Antwort. Wische, um sie als gelesen zu markieren oder zu archivieren.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Erste Sitzung startklar</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Wenn du deinen ersten Computer koppelst, öffnet sich eine neue Sitzung im zuletzt verwendeten Projekt mit Beispielfragen. Ein Tippen bestätigt die Verbindung. Bei einer Neuinstallation ist „Was ist neu“ bereits als gelesen markiert.</string>

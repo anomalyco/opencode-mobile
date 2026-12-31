@@ -23,8 +23,6 @@
     <string name="core_experiment_background_call_intent_title">קיצור דרך לשיחה ברקע</string>
     <string name="core_experiment_voice_session_delegator_title">מנתב הפעלות OpenCode</string>
     <string name="core_experiment_share_screen_with_agents_title">שיתוף מסך עם סוכנים</string>
-    <string name="core_experiment_inbox_sidebar_title">סרגל צד לתיבת דואר נכנס</string>
-    <string name="core_experiment_session_list_title">אפשרויות רשימת הפעלות</string>
     <string name="core_experiment_session_live_activity_title">עדכונים חיים להפעלה</string>
     <string name="core_experiment_sound_effects_title">אפקטים קוליים</string>
     <string name="core_experiment_server_address_links_title">פתיחת קישורים לפי כתובת שרת</string>

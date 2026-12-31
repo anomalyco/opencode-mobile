@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">El panel lateral sigue tu dedo al arrastrar</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Al arrastrar una sesión en el panel lateral, ahora se mantiene bajo tu dedo, pasa por encima de la cabecera, desplaza la lista al llegar a los bordes y encaja en su sitio al soltarla.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Bandeja de entrada lateral</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Activa Bandeja de entrada lateral en Ajustes › Experimental › Panel lateral para ver tus sesiones como una bandeja de entrada: primero las que necesitan tu respuesta y luego las no leídas, con su proyecto y última respuesta. Desliza una para marcarla como leída o archivarla.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Tu primera sesión, lista</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Al emparejar tu primer ordenador, ahora se abre una sesión en su proyecto más reciente, con preguntas para probar, y un toque confirma la conexión. En instalaciones nuevas, Novedades ya aparece como leído.</string>

@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Seretan panel sisi mengikut jari</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Sesi yang diseret dalam panel sisi kini kekal tepat di bawah jari, terapung di atas pengepala, menatal senarai apabila menghampiri tepinya, dan melantun ke tempatnya apabila dilepaskan.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Panel sisi peti masuk</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Hidupkan Panel sisi peti masuk dalam Tetapan › Eksperimen › Panel sisi untuk melihat sesi seperti peti masuk: yang memerlukan input anda dahulu, kemudian yang belum dibaca, masing-masing dengan projek dan balasan terkini. Leret untuk menandakan sesi sebagai dibaca atau mengarkibkannya.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Sesi pertama siap sedia</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Memasangkan komputer pertama anda kini membuka sesi baharu dalam projek terkininya, dengan beberapa soalan untuk dicuba. Satu ketikan mengesahkan sambungan anda. Pemasangan aplikasi baharu juga menandakan Apa yang baharu sebagai sudah dibaca.</string>

@@ -49,7 +49,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">已置顶</string>
-    <string name="drawer_section_recents">最近使用</string>
     <string name="drawer_section_recent">最近</string>
     <string name="drawer_section_unread">未读</string>
     <string name="drawer_section_running">运行中</string>
@@ -65,7 +64,6 @@
     <string name="drawer_list_options_show">显示</string>
     <string name="drawer_list_options_time">时间</string>
     <string name="drawer_list_options_project_subtitle">按项目分组时隐藏</string>
-    <string name="drawer_list_options_server">服务器</string>
     <string name="drawer_list_options_count">会话数量</string>
     <string name="drawer_list_options_count_subtitle">在已折叠分组上显示</string>
     <plurals name="drawer_catch_up_session_count">
@@ -92,11 +90,6 @@
         <item quantity="other">删除 %1$d 个会话？</item>
     </plurals>
     <string name="drawer_delete_sessions_message">这些会话将从服务器删除，所有客户端都将无法访问。</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">需要你输入</string>
-    <string name="drawer_inbox_working">工作中</string>
-    <string name="drawer_inbox_unread">未读</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">打开会话列表</string>

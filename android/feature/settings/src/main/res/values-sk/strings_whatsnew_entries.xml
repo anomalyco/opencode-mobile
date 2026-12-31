@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Presúvanie v paneli sleduje prst</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Relácia pri presúvaní v bočnom paneli zostáva priamo pod prstom, pohybuje sa ponad hlavičku, pri okrajoch posúva zoznam a po pustení zapadne na miesto.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Bočný panel ako schránka</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Zapnite Bočný panel ako schránka v Nastavenia › Experimentálne › Bočný panel. Najprv uvidíte relácie, ktoré čakajú na vás, potom neprečítané, každú s projektom a poslednou odpoveďou. Potiahnutím reláciu označíte ako prečítanú alebo archivujete.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Prvá relácia je pripravená</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Po spárovaní prvého počítača sa otvorí nová relácia v jeho najnovšom projekte s niekoľkými otázkami na vyskúšanie. Ťuknutím si overíte pripojenie. Po novej inštalácii je sekcia Čo je nové už označená ako prečítaná.</string>

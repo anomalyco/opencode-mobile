@@ -87,12 +87,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Yangi sessiya</string>
     <string name="settings_sessions_open_at_launch_last_session">Oxirgi sessiya</string>
     <string name="settings_sessions_open_at_launch_footer">Ilovani ochganingizda yoki bir muddatdan so‘ng qaytganingizda nima ko‘rsatilishi. Sessiyani menyusidagi «Ishga tushganda ochish» orqali tanlang.</string>
-    <string name="settings_sessions_servers_header">Sessiyalar ko‘rsatiladigan serverlar</string>
-    <string name="settings_sessions_servers_footer">Sessiyalar ro‘yxatida boshqa serverlaringizdagi sessiyalar ham ko‘rsatiladi. Ulardan birini ochsangiz, uning serveriga o‘tiladi.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Barcha %1$d ta serverni ko‘rsatish</item>
-        <item quantity="other">Barcha %1$d ta serverni ko‘rsatish</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Ulanishlar</string>

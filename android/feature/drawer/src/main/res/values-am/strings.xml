@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">የተሰኩ</string>
-    <string name="drawer_section_recents">የቅርብ ጊዜ</string>
     <string name="drawer_section_recent">የቅርብ ጊዜ</string>
     <string name="drawer_section_unread">ያልተነበቡ</string>
     <string name="drawer_section_running">እየሠራ ነው</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">አሳይ</string>
     <string name="drawer_list_options_time">ጊዜ</string>
     <string name="drawer_list_options_project_subtitle">በፕሮጀክት ሲደራጅ ይደበቃል</string>
-    <string name="drawer_list_options_server">አገልጋይ</string>
     <string name="drawer_list_options_count">የክፍለ ጊዜ ብዛት</string>
     <string name="drawer_list_options_count_subtitle">በተሰበሰቡ ክፍሎች ላይ</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">%1$d ክፍለ ጊዜዎች ይሰረዙ?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">ይህ ከአገልጋዩ ለሁሉም መተግበሪያዎች ያስወግዳቸዋል።</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">የእርስዎን ግቤት ይፈልጋል</string>
-    <string name="drawer_inbox_working">በመስራት ላይ</string>
-    <string name="drawer_inbox_unread">ያልተነበቡ</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">ክፍለ ጊዜዎችን ክፈት</string>

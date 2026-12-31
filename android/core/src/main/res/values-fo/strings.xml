@@ -23,8 +23,6 @@
     <string name="core_experiment_background_call_intent_title">Snarvegur til bakgrundarsamrøðu</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode-setuútbýtari</string>
     <string name="core_experiment_share_screen_with_agents_title">Deil skíggja við agentar</string>
-    <string name="core_experiment_inbox_sidebar_title">Innbakki í síðustiku</string>
-    <string name="core_experiment_session_list_title">Møguleikar fyri setulistan</string>
     <string name="core_experiment_session_live_activity_title">Beinleiðis setudagføringar</string>
     <string name="core_experiment_sound_effects_title">Ljóðeffektir</string>
     <string name="core_experiment_server_address_links_title">Opna leinkjur eftir ambætaraadressu</string>

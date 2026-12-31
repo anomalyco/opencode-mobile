@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Бэхэлсэн</string>
-    <string name="drawer_section_recents">Сүүлийн</string>
     <string name="drawer_section_recent">Сүүлийн</string>
     <string name="drawer_section_unread">Уншаагүй</string>
     <string name="drawer_section_running">Ажиллаж байна</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">Харуулах</string>
     <string name="drawer_list_options_time">Цаг</string>
     <string name="drawer_list_options_project_subtitle">Төслөөр бүлэглэхэд нуугдана</string>
-    <string name="drawer_list_options_server">Сервер</string>
     <string name="drawer_list_options_count">Сессийн тоо</string>
     <string name="drawer_list_options_count_subtitle">Хураасан хэсгүүд дээр</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">%1$d сесс устгах уу?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Эдгээр сессийг серверээс устгаж, бүх клиентээс арилгана.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Таны оролцоо хэрэгтэй</string>
-    <string name="drawer_inbox_working">Ажиллаж байна</string>
-    <string name="drawer_inbox_unread">Уншаагүй</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Сессүүдийг нээх</string>

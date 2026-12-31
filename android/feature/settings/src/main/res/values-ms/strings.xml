@@ -86,11 +86,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Sesi baharu</string>
     <string name="settings_sessions_open_at_launch_last_session">Sesi terakhir</string>
     <string name="settings_sessions_open_at_launch_footer">Apa yang dipaparkan aplikasi apabila anda membukanya, atau kembali selepas beberapa lama. Pilih sesi menggunakan Buka semasa dilancarkan dalam menunya.</string>
-    <string name="settings_sessions_servers_header">Tunjukkan sesi dari</string>
-    <string name="settings_sessions_servers_footer">Senarai sesi juga menunjukkan sesi dari pelayan anda yang lain. Membuka satu sesi akan beralih ke pelayannya.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="other">Tunjuk semua %1$d pelayan</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Sambungan</string>

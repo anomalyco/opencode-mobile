@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Καρφιτσωμένες</string>
-    <string name="drawer_section_recents">Πρόσφατα</string>
     <string name="drawer_section_recent">Πρόσφατα</string>
     <string name="drawer_section_unread">Αδιάβαστες</string>
     <string name="drawer_section_running">Σε εξέλιξη</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">Εμφάνιση</string>
     <string name="drawer_list_options_time">Ώρα</string>
     <string name="drawer_list_options_project_subtitle">Κρύβεται στην ομαδοποίηση κατά έργο</string>
-    <string name="drawer_list_options_server">Διακομιστής</string>
     <string name="drawer_list_options_count">Αριθμός συνεδριών</string>
     <string name="drawer_list_options_count_subtitle">Σε συμπτυγμένες ενότητες</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">Διαγραφή %1$d συνεδριών;</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Θα αφαιρεθούν από τον διακομιστή για όλες τις εφαρμογές-πελάτες.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Χρειάζεται η συμβολή σας</string>
-    <string name="drawer_inbox_working">Εργασία</string>
-    <string name="drawer_inbox_unread">Αδιάβαστες</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Άνοιγμα συνεδριών</string>

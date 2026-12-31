@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Të fiksuara</string>
-    <string name="drawer_section_recents">Të fundit</string>
     <string name="drawer_section_recent">Të fundit</string>
     <string name="drawer_section_unread">Të palexuara</string>
     <string name="drawer_section_running">Në ekzekutim</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">Trego</string>
     <string name="drawer_list_options_time">Koha</string>
     <string name="drawer_list_options_project_subtitle">Fshihet kur grupohet sipas projektit</string>
-    <string name="drawer_list_options_server">Serveri</string>
     <string name="drawer_list_options_count">Numri i sesioneve</string>
     <string name="drawer_list_options_count_subtitle">Në seksionet e palosura</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">Të fshihen %1$d sesione?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Kjo i heq nga serveri për të gjithë klientët.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Kërkohet përgjigjja jote</string>
-    <string name="drawer_inbox_working">Duke punuar</string>
-    <string name="drawer_inbox_unread">Të palexuara</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Hap sesionet</string>

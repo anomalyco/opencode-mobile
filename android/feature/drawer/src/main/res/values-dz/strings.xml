@@ -49,7 +49,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">གཏན་བཟུང་འབད་ཡོདཔ།</string>
-    <string name="drawer_section_recents">འཕྲལ་གྱི།</string>
     <string name="drawer_section_recent">འཕྲལ་གྱི།</string>
     <string name="drawer_section_unread">མ་ལྷགཔ།</string>
     <string name="drawer_section_running">གཡོག་བཀོལ་དོ།</string>
@@ -65,7 +64,6 @@
     <string name="drawer_list_options_show">སྟོན།</string>
     <string name="drawer_list_options_time">དུས་ཚོད།</string>
     <string name="drawer_list_options_project_subtitle">ལས་གཞི་འཁྲིལ་ཏེ་སྡེ་ཚན་བཟོཝ་ད་སྦ་བཞག་ཡོདཔ།</string>
-    <string name="drawer_list_options_server">སར་བར།</string>
     <string name="drawer_list_options_count">ལཱ་ཡུན་གྱི་གྱངས་ཁ།</string>
     <string name="drawer_list_options_count_subtitle">བརྡིབས་ཡོད་པའི་དབྱེ་ཚན་ཚུ་གུར།</string>
     <plurals name="drawer_catch_up_session_count">
@@ -92,11 +90,6 @@
         <item quantity="other">ལཱ་ཡུན་ %1$d བཏོན་གཏང་ནི་ཨིན་ན?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">འདི་གིས་ལག་ལེན་པ་ཆ་མཉམ་གྱི་དོན་ལུ་ དེ་ཚུ་སར་བར་ལས་བཏོན་གཏངམ་ཨིན།</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">ཁྱོད་ཀྱི་ལན་དགོཔ་ཨིན།</string>
-    <string name="drawer_inbox_working">ལཱ་འབད་དོ།</string>
-    <string name="drawer_inbox_unread">མ་ལྷགཔ།</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">ལཱ་ཡུན་ཚུ་ཁ་ཕྱེ།</string>

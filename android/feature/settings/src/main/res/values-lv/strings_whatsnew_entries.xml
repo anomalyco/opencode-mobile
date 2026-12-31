@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Vilkšana sānu panelī seko pirkstam</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Sānu panelī vilkta sesija tagad paliek tieši zem pirksta, pārvietojas virs galvenes, ritina sarakstu pie tā malām un pēc atlaišanas ielec vietā.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Iesūtnes sānu panelis</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Ieslēdz iesūtnes sānu paneli sadaļā Iestatījumi › Eksperimentāls › Sānu panelis, lai sesijas redzētu kā iesūtni: vispirms tās, kas gaida tavu atbildi, tad nelasītās, katru ar projektu un jaunāko atbildi. Pavelc, lai atzīmētu kā lasītu vai arhivētu.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Gatava pirmā sesija</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Savienojot pārī pirmo datoru, tagad atveras jauna sesija tā pēdējā izmantotajā projektā ar dažiem izmēģināmiem jautājumiem, un pieskāriens apstiprina savienojumu. Jaunā instalācijā sadaļa Kas jauns jau ir atzīmēta kā lasīta.</string>

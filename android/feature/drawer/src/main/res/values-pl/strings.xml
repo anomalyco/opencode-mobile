@@ -52,7 +52,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Przypięte</string>
-    <string name="drawer_section_recents">Ostatnie</string>
     <string name="drawer_section_recent">Ostatnie</string>
     <string name="drawer_section_unread">Nieprzeczytane</string>
     <string name="drawer_section_running">Działające</string>
@@ -71,7 +70,6 @@
     <string name="drawer_list_options_show">Pokaż</string>
     <string name="drawer_list_options_time">Czas</string>
     <string name="drawer_list_options_project_subtitle">Ukryte przy grupowaniu według projektu</string>
-    <string name="drawer_list_options_server">Serwer</string>
     <string name="drawer_list_options_count">Liczba sesji</string>
     <string name="drawer_list_options_count_subtitle">W zwiniętych sekcjach</string>
     <plurals name="drawer_catch_up_session_count">
@@ -107,11 +105,6 @@
         <item quantity="other">Usunąć %1$d sesji?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Sesje zostaną usunięte z serwera dla wszystkich klientów.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Potrzebna jest twoja odpowiedź</string>
-    <string name="drawer_inbox_working">Pracuje</string>
-    <string name="drawer_inbox_unread">Nieprzeczytane</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Otwórz sesje</string>

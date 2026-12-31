@@ -10,7 +10,6 @@ import ai.opencode.feature.drawer.motion.DrawerSearchState
 import ai.opencode.feature.drawer.motion.DrawerShortcutMotion
 import ai.opencode.feature.drawer.motion.DrawerTimeReveal
 import ai.opencode.feature.drawer.style.DrawerHeaderScrollState
-import ai.opencode.server.OpenCodeServer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -132,12 +131,6 @@ class HomeViewState internal constructor(
         if (selectedSessionID != sessionID) store.send(HomeFeature.Action.SessionTapped(sessionID))
         endSearch()
         closeSessionDrawer()
-    }
-
-    /** Session List Options: a session of another saved server. */
-    fun selectSessionOnServer(server: OpenCodeServer, sessionID: String) {
-        endSearch()
-        store.send(HomeFeature.Action.Delegate(HomeFeature.DelegateAction.SessionOnServerTapped(server, sessionID)))
     }
 
     /** New Session in the drawer. */

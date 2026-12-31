@@ -52,7 +52,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Prisegti</string>
-    <string name="drawer_section_recents">Naujausi</string>
     <string name="drawer_section_recent">Naujausi</string>
     <string name="drawer_section_unread">Neperskaityti</string>
     <string name="drawer_section_running">Vykdomi</string>
@@ -71,7 +70,6 @@
     <string name="drawer_list_options_show">Rodyti</string>
     <string name="drawer_list_options_time">Laikas</string>
     <string name="drawer_list_options_project_subtitle">Paslėpta, kai grupuojama pagal projektą</string>
-    <string name="drawer_list_options_server">Serveris</string>
     <string name="drawer_list_options_count">Seansų skaičius</string>
     <string name="drawer_list_options_count_subtitle">Sutrauktose skiltyse</string>
     <plurals name="drawer_catch_up_session_count">
@@ -107,11 +105,6 @@
         <item quantity="other">Ištrinti %1$d seansų?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Šie seansai bus pašalinti iš serverio visoms kliento programoms.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Reikia jūsų atsakymo</string>
-    <string name="drawer_inbox_working">Darbas</string>
-    <string name="drawer_inbox_unread">Neperskaityti</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Atidaryti seansus</string>

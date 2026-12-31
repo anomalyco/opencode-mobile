@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Vlečenje v stranski vrstici sledi prstu</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Seja, ki jo vlečeš v stranski vrstici, zdaj ostane tik pod prstom, se premika nad glavo, ob robovih pomika seznam in ob spustu skoči na svoje mesto.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Prejeto v stranski vrstici</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">V Nastavitve › Eksperimentalno › Stranski predal vklopi Prejeto v stranski vrstici za prikaz sej kot prejetih sporočil: najprej tiste, ki čakajo nate, nato neprebrane, vsaka s projektom in zadnjim odgovorom. Podrsni za označitev kot prebrano ali arhiviranje.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Prva seja je pripravljena</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Seznanjanje prvega računalnika zdaj odpre novo sejo v njegovem zadnjem projektu z nekaj vprašanji za preizkus. S tapom potrdiš, da povezava deluje. Ob novi namestitvi so Novosti že označene kot prebrane.</string>

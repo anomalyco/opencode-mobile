@@ -23,8 +23,6 @@
     <string name="core_experiment_background_call_intent_title">Zkratka pro hovor na pozadí</string>
     <string name="core_experiment_voice_session_delegator_title">Delegátor relací OpenCode</string>
     <string name="core_experiment_share_screen_with_agents_title">Sdílet obrazovku s agenty</string>
-    <string name="core_experiment_inbox_sidebar_title">Postranní panel doručených zpráv</string>
-    <string name="core_experiment_session_list_title">Možnosti seznamu relací</string>
     <string name="core_experiment_session_live_activity_title">Průběžné aktualizace relace</string>
     <string name="core_experiment_sound_effects_title">Zvukové efekty</string>
     <string name="core_experiment_server_address_links_title">Otevírat odkazy podle adresy serveru</string>

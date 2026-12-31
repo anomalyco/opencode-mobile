@@ -89,12 +89,6 @@
     <string name="settings_sessions_open_at_launch_new_session">New Session</string>
     <string name="settings_sessions_open_at_launch_last_session">Last Session</string>
     <string name="settings_sessions_open_at_launch_footer">What the app shows when you open it, or come back after time away. Choose a session with Open at Launch in its menu.</string>
-    <string name="settings_sessions_servers_header">Show Sessions From</string>
-    <string name="settings_sessions_servers_footer">The session list also shows sessions from your other servers. Opening one switches to its server.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Show All %1$d Servers</item>
-        <item quantity="other">Show All %1$d Servers</item>
-    </plurals>
 
 
     <!-- Connections -->

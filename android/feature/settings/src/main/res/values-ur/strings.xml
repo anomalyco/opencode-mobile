@@ -87,12 +87,6 @@
     <string name="settings_sessions_open_at_launch_new_session">نیا سیشن</string>
     <string name="settings_sessions_open_at_launch_last_session">آخری سیشن</string>
     <string name="settings_sessions_open_at_launch_footer">جب آپ ایپ کھولیں یا کچھ دیر بعد واپس آئیں تو کیا دکھایا جائے۔ کسی سیشن کو اس کے مینو میں \"آغاز پر کھولیں\" سے منتخب کریں۔</string>
-    <string name="settings_sessions_servers_header">ان سے سیشنز دکھائیں</string>
-    <string name="settings_sessions_servers_footer">سیشنز کی فہرست میں آپ کے دیگر سرورز کے سیشنز بھی دکھائے جاتے ہیں۔ کسی کو کھولنے سے آپ اس کے سرور پر منتقل ہو جاتے ہیں۔</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">تمام %1$d سرور دکھائیں</item>
-        <item quantity="other">تمام %1$d سرورز دکھائیں</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">کنکشنز</string>

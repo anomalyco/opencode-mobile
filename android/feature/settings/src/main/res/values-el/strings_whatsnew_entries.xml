@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Η σύρση ακολουθεί το δάχτυλό σας</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Η συνεδρία που σύρετε στο πλαϊνό μενού μένει πλέον κάτω από το δάχτυλό σας, περνά πάνω από την κεφαλίδα, κυλά τη λίστα όταν φτάνει στις άκρες και μπαίνει στη θέση της μόλις την αφήσετε.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Εισερχόμενα στο πλαϊνό μενού</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Ενεργοποιήστε τα Εισερχόμενα στο πλαϊνό μενού στις Ρυθμίσεις › Πειραματικό › Πλαϊνό μενού για να βλέπετε τις συνεδρίες σαν εισερχόμενα: πρώτα όσες χρειάζονται απάντησή σας, μετά τις αδιάβαστες, καθεμία με το έργο και την τελευταία απάντηση. Σύρετε μια συνεδρία για να τη σημειώσετε ως διαβασμένη ή να την αρχειοθετήσετε.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Η πρώτη συνεδρία είναι έτοιμη</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Η ζευγοποίηση του πρώτου σας υπολογιστή ανοίγει πλέον μια νέα συνεδρία στο πιο πρόσφατο έργο του, με μερικές ερωτήσεις για δοκιμή. Ένα πάτημα επιβεβαιώνει τη σύνδεση. Σε νέα εγκατάσταση, το Τι νέο υπάρχει είναι ήδη σημειωμένο ως διαβασμένο.</string>

@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">ސައިޑްބާރ ޑްރެގް އިނގިއްޔާއެކު</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">ސައިޑްބާރގައި ދަމާ ސެޝަނެއް މިހާރު ސީދާ ތިބާގެ އިނގިލީގެ ދަށުގައި ހުރެ، ހެޑަރގެ މަތިން ގޮސް، ލިސްޓުގެ ކައިރިތަކުން ސްކްރޯލްވެ، އަދި ދޫކޮށްލުމުން އޮމާންކޮށް މަގާމަށް ޖެހޭނެއެވެ.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">އިންބޮކްސް ސައިޑްބާ</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">ސެޓިންގްސް › އެކްސްޕެރިމެންޓަލް › ޑްރޯވަރ އިން އިންބޮކްސް ސައިޑްބާ އޮންކުރުމުން ސެޝަންތައް އިންބޮކްސްއެއްގެ ގޮތުގައި ފެންނާނެއެވެ: ފުރަތަމަ އިންޕުޓް ބޭނުންވާ ސެޝަންތައް، ދެން ނުކިޔާ ސެޝަންތައް، ކޮންމެ ސެޝަނެއްގެ ޕްރޮޖެކްޓާއި އެންމެފަހުގެ ޖަވާބާއެކުގައެވެ. ކިޔާފައިވާ ކަމަށް ހަދަން ނުވަތަ އާކައިވްކުރަން ސްވައިޕްކޮށްލާށެވެ.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">ތައްޔާރުވެފައިވާ ފުރަތަމަ ސެޝަން</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">ފުރަތަމަ ކޮމްޕިއުޓަރު ޕެއަރ ކުރުމުން، އޭގެ އެންމެ ފަހުގެ ޕްރޮޖެކްޓުގައި އައު ސެޝަނެއް ހުޅުވި، ތަޖުރިބާކޮށްލަން މަދު ސުވާލުތަކެއް ފެންނާނެއެވެ. އަދި ޓެޕްކޮށްލުމުން ގުޅިފައިވާކަން ޔަޤީންވާނެއެވެ. އަލަށް އިންސްޓޯލްކުރާއިރު އައު ކަންކަން ހުންނާނީ ކުރިން ކިޔާފައިވާ ގޮތަށެވެ.</string>

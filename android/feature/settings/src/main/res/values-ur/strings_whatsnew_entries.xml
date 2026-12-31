@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">سائیڈ بار کی حرکت آپ کی انگلی کے ساتھ</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">سائیڈ بار میں گھسیٹا جانے والا سیشن اب بالکل آپ کی انگلی کے نیچے رہتا ہے، ہیڈر کے اوپر سے گزرتا ہے، کناروں پر فہرست کو اسکرول کرتا ہے، اور چھوڑنے پر اپنی جگہ بیٹھ جاتا ہے۔</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">ان باکس سائیڈ بار</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">اپنے سیشنز کو ان باکس کی طرح دیکھنے کے لیے ترتیبات › تجرباتی › ڈراور میں “ان باکس سائیڈ بار” آن کریں: پہلے وہ جن میں آپ کا ان پٹ درکار ہے، پھر نہ پڑھے گئے، ہر ایک اپنے پروجیکٹ اور تازہ ترین جواب کے ساتھ۔ کسی کو پڑھا ہوا نشان زد کرنے یا آرکائیو کرنے کے لیے سوائپ کریں۔</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">پہلا سیشن فوراً تیار</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">اپنا پہلا کمپیوٹر جوڑنے پر اب اس کے حالیہ ترین پروجیکٹ میں ایک نیا سیشن کھل جاتا ہے، آزمانے کے لیے چند سوالات کے ساتھ، اور ایک ٹیپ تصدیق کر دیتا ہے کہ آپ منسلک ہیں۔ نئی انسٹالیشن میں “نیا کیا ہے” بھی پہلے سے پڑھا ہوا ہوتا ہے۔</string>

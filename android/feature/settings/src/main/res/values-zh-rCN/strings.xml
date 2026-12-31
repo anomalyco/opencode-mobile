@@ -86,11 +86,6 @@
     <string name="settings_sessions_open_at_launch_new_session">新建会话</string>
     <string name="settings_sessions_open_at_launch_last_session">上次会话</string>
     <string name="settings_sessions_open_at_launch_footer">打开应用或离开一段时间后返回时显示的内容。在会话菜单中选择“启动时打开”即可指定会话。</string>
-    <string name="settings_sessions_servers_header">显示以下服务器的会话</string>
-    <string name="settings_sessions_servers_footer">会话列表也会显示其他服务器上的会话。打开时会切换到对应的服务器。</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="other">显示全部 %1$d 台服务器</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">连接</string>

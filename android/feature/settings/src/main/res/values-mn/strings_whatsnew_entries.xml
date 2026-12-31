@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Хажуугийн цэсэнд чирэхэд хурууг дагана</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Хажуугийн цэсэнд сессийг чирэхэд яг хурууны доор байж, толгой хэсгийн дээгүүр шилжинэ. Захад хүрэхэд жагсаалт гүйж, хуруугаа салгахад сесс байрандаа очно.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Ирсэн сессийн хажуугийн цэс</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Тохиргоо › Туршилтын › Хажуугийн цэс дэх Ирсэн сессийн цэсийг асаавал эхлээд таны оролцоог хүлээж буй, дараа нь уншаагүй сессүүд харагдана. Тус бүр төсөл, сүүлийн хариулттайгаа гарна. Шударч уншсанаар тэмдэглэх эсвэл архивлах боломжтой.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Эхний сесс бэлэн</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Анхны компьютерээ хослуулахад сүүлд ашигласан төсөлд нь шинэ сесс нээгдэж, туршиж асуух хэдэн асуулт гарна. Нэг товшоод холбогдсоноо баталгаажуулна. Шинээр суулгахад Шинэ зүйлсийг мөн уншсан гэж тэмдэглэнэ.</string>

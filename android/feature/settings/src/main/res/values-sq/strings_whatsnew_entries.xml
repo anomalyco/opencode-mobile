@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Zvarritja në panel ndjek gishtin</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Sesioni që zvarrit në panelin anësor tani qëndron nën gisht, kalon mbi krye, lëviz listën kur arrin skajet dhe vendoset në pozicion kur e lëshon.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Paneli anësor si kuti hyrëse</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Aktivizo Panelin anësor si kuti hyrëse te Cilësimet › Eksperimentale › Paneli anësor për t’i parë sesionet si mesazhe hyrëse: fillimisht ato që presin përgjigjen tënde, pastaj të palexuarat, secili me projektin dhe përgjigjen e fundit. Rrëshqit për ta shënuar si të lexuar ose për ta arkivuar.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Sesioni i parë gati për ty</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Çiftimi i kompjuterit të parë tani hap një sesion të ri në projektin e tij më të fundit, me disa pyetje për t’i provuar, dhe një prekje konfirmon lidhjen. Në një instalim të ri, edhe Çfarë ka të re nis si e lexuar.</string>

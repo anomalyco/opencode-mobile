@@ -95,6 +95,8 @@ class DrawerPinDrag {
         data object PinnedHeader : ItemKey
         data object RecentsHeader : ItemKey
         data class Row(val id: String) : ItemKey
+        /** Grouped headers and Show More rows moved by [DrawerPinMove]. */
+        data class Other(val key: String) : ItemKey
     }
 
     companion object {

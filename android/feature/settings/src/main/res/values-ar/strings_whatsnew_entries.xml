@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">سحب القائمة الجانبية يتبع إصبعك</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">الجلسة التي تسحبها في القائمة الجانبية تبقى الآن تحت إصبعك مباشرة، وتتحرك فوق الترويسة، وتمرّر القائمة عند حوافها، وترتد إلى مكانها عند إفلاتها.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">صندوق الوارد الجانبي</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">فعّل «صندوق الوارد الجانبي» في الإعدادات › تجريبي › القائمة الجانبية لعرض جلساتك كصندوق وارد: ما يحتاج إلى إدخالك أولًا، ثم غير المقروءة، مع مشروع كل جلسة وآخر رد فيها. اسحب لتحديد جلسة كمقروءة أو أرشفتها.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">جلسة أولى جاهزة</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">إقران جهاز الكمبيوتر الأول يفتح الآن جلسة جديدة في أحدث مشروع فيه، مع بضعة أسئلة لتجربتها، ونقرة تؤكد أنك متصل. كما يبدأ التثبيت الجديد وقسم «ما الجديد» مقروء بالفعل.</string>

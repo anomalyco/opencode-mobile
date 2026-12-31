@@ -51,7 +51,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Fixades</string>
-    <string name="drawer_section_recents">Recents</string>
     <string name="drawer_section_recent">Recents</string>
     <string name="drawer_section_unread">Sense llegir</string>
     <string name="drawer_section_running">En execució</string>
@@ -69,7 +68,6 @@
     <string name="drawer_list_options_show">Mostra</string>
     <string name="drawer_list_options_time">Hora</string>
     <string name="drawer_list_options_project_subtitle">Ocult quan s\'agrupa per projecte</string>
-    <string name="drawer_list_options_server">Servidor</string>
     <string name="drawer_list_options_count">Recompte de sessions</string>
     <string name="drawer_list_options_count_subtitle">A les seccions replegades</string>
     <plurals name="drawer_catch_up_session_count">
@@ -102,11 +100,6 @@
         <item quantity="other">Vols suprimir %1$d sessions?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Això les suprimeix del servidor per a tots els clients.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Cal la teva resposta</string>
-    <string name="drawer_inbox_working">Treballant</string>
-    <string name="drawer_inbox_unread">Sense llegir</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Obre les sessions</string>

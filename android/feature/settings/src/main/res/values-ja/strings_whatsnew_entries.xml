@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">サイドバーのドラッグが指に追従</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">サイドバーでセッションをドラッグすると、指の真下でヘッダーより手前に表示されます。一覧の端ではスクロールし、指を離すと所定の位置に収まります。</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">受信トレイ型サイドバー</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">設定 › 実験的 › ドロワーで「受信トレイ型サイドバー」をオンにすると、入力待ち、未読の順にセッションが並び、それぞれのプロジェクトと最新の応答が表示されます。スワイプで既読にしたり、アーカイブしたりできます。</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">最初のセッションをすぐに開始</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">初めてパソコンをペアリングすると、最近使ったプロジェクトで新しいセッションが開き、試せる質問が表示されます。タップで接続を確認できます。新規インストール時は「新着情報」も既読で始まります。</string>

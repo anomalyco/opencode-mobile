@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">ဘေးအကန့်တွင် ဆွဲရွှေ့ရာ လက်နောက်လိုက်</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">ဘေးအကန့်တွင် ဆွဲရွှေ့သည့် စက်ရှင်သည် လက်ချောင်းအောက်တည့်တည့်တွင် နေပြီး ခေါင်းစီးအပေါ်မှ ရွေ့ပါမည်။ စာရင်းအစွန်းရောက်လျှင် စာရင်းကို ရွှေ့ပေးပြီး လက်လွှတ်လျှင် နေရာတကျ ပြန်ဝင်ပါမည်။</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">အဝင်စာပုံစံ ဘေးအကန့်</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">ဆက်တင်များ › သမ္ဘာ › ဘေးအကန့် တွင် အဝင်စာပုံစံ ဘေးအကန့်ကို ဖွင့်ပါ။ စက်ရှင်များကို သင့်အဖြေလိုသည့်အရာများ အရင်၊ မဖတ်ရသေးသည်များ နောက်မှ ပြပြီး ပရောဂျက်နှင့် နောက်ဆုံးတုံ့ပြန်မှုပါ ပြပါမည်။ ဘေးသို့ ပွတ်ဆွဲ၍ ဖတ်ပြီးဟု မှတ်သားနိုင်သလို မှတ်တမ်းထဲလည်း သိမ်းနိုင်ပါသည်။</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">အဆင်သင့်ဖြစ်နေသော ပထမစက်ရှင်</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">ပထမဆုံးကွန်ပျူတာကို တွဲချိတ်လျှင် ၎င်း၏ နောက်ဆုံးသုံးထားသည့် ပရောဂျက်တွင် စက်ရှင်အသစ် ဖွင့်ပေးပြီး စမ်းမေးရန် မေးခွန်းအနည်းငယ် ပြပါမည်။ တစ်ချက်နှိပ်၍ ချိတ်ဆက်ပြီးကြောင်း အတည်ပြုနိုင်ပါသည်။ အသစ်ထည့်သွင်းထားသော အက်ပ်တွင်လည်း ဘာတွေ အသစ်ပါလဲကို ဖတ်ပြီးဟု သတ်မှတ်ထားပါမည်။</string>

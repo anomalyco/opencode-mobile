@@ -23,8 +23,6 @@
     <string name="core_experiment_background_call_intent_title">နောက်ခံခေါ်ဆိုမှု ဖြတ်လမ်း</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode စက်ရှင် လွှဲအပ်ကိရိယာ</string>
     <string name="core_experiment_share_screen_with_agents_title">အေးဂျင့်များနှင့် မျက်နှာပြင် မျှဝေပါ</string>
-    <string name="core_experiment_inbox_sidebar_title">ဝင်စာ ဘေးအကန့်</string>
-    <string name="core_experiment_session_list_title">စက်ရှင်စာရင်း ရွေးချယ်စရာများ</string>
     <string name="core_experiment_session_live_activity_title">စက်ရှင် တိုက်ရိုက်အပ်ဒိတ်များ</string>
     <string name="core_experiment_sound_effects_title">အသံသက်ရောက်မှု</string>
     <string name="core_experiment_server_address_links_title">ဆာဗာလိပ်စာအလိုက် လင့်ခ်များကို ဖွင့်ပါ</string>

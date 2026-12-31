@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Síðukarmurin fylgir fingrinum</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Ein seta, tú dregur í síðukarminum, verður nú beint undir fingrinum, fer oman á yvirskriftina, rullar listan við jaðararnar og loypur upp á pláss, tá tú sleppir.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Innbakki í síðukarminum</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Tendra Innbakka í síðukarminum í Innstillingar › Royndar › Síðukarmur fyri at síggja seturnar sum ein innbakka: tær, ið bíða eftir tær, fyrst, síðani ólisnar, hvør við síni verkætlan og nýggjasta svari. Strúk fyri at merkja eina sum lisna ella leggja hana í arkiv.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Fyrsta setan klár</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Tá tú parar fyrstu telduna, opnar nú ein nýggj seta í seinast brúktu verkætlanini við nøkrum spurningum at royna. Eitt trýst váttar, at samband er fingið. Við nýggjari uppseting er Hvat er nýtt eisini longu merkt sum lisið.</string>

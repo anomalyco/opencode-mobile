@@ -87,12 +87,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Täze sessiýa</string>
     <string name="settings_sessions_open_at_launch_last_session">Soňky sessiýa</string>
     <string name="settings_sessions_open_at_launch_footer">Programmany açanyňyzda ýa-da biraz wagtdan soň dolananyňyzda näme görkezilýändigi. Sessiýany menýusyndaky «Açylyşda aç» arkaly saýlaň.</string>
-    <string name="settings_sessions_servers_header">Sessiýalary görkeziljek serwerler</string>
-    <string name="settings_sessions_servers_footer">Sessiýa sanawy beýleki serwerleriňizdäki sessiýalary hem görkezýär. Birini açsaňyz, onuň serwerine geçilýär.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Ähli %1$d serweri görkez</item>
-        <item quantity="other">Ähli %1$d serweri görkez</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Baglanyşyklar</string>

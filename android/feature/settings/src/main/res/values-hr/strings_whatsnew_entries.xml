@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Povlačenje u bočnom izborniku prati prst</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Sesija koju povlačite u bočnom izborniku sada ostaje točno pod prstom, prelazi preko zaglavlja, pomiče popis na rubovima i sjeda na mjesto kad je pustite.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Pretinac u bočnom izborniku</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Uključite Pretinac u bočnom izborniku u Postavke › Eksperimentalno › Bočni izbornik za prikaz sesija kao pretinca: prvo one koje čekaju vaš unos, zatim nepročitane, svaka s projektom i najnovijim odgovorom. Prijeđite prstom za oznaku pročitano ili arhiviranje.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Prva sesija spremna za rad</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Uparivanje prvog računala sada otvara novu sesiju u njegovu najnovijem projektu, uz nekoliko pitanja za isprobavanje, a dodir potvrđuje da ste povezani. Nakon nove instalacije odjeljak Što je novo već je označen kao pročitan.</string>

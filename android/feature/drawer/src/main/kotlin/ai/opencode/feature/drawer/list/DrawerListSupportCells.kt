@@ -26,9 +26,7 @@ import ai.opencode.feature.drawer.catchup.DrawerCatchUpFinishedLabel
 import ai.opencode.feature.drawer.motion.DrawerMotionTunables
 import ai.opencode.feature.drawer.motion.DrawerShortcutMotion
 import ai.opencode.feature.drawer.style.DrawerMetrics
-import ai.opencode.feature.drawer.style.DrawerSectionBreak
 import ai.opencode.feature.drawer.style.DrawerSectionHeaderKind
-import ai.opencode.feature.drawer.style.DrawerSectionTitle
 import ai.opencode.feature.drawer.style.DrawerShortcutLabel
 import ai.opencode.feature.drawer.style.DrawerTunables
 import ai.opencode.feature.drawer.style.RecentRowMenu
@@ -97,67 +95,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
-import kotlin.math.roundToInt
 
 /*
  * The list's rows that aren't sessions: the Pinned and Recents headers (or a gap or hairline
  * between sections), Catch Up and What’s New above them,
  * no sessions / no results, and a failed deletion. They are plain items of the same `LazyColumn`.
  */
-
-/** Pinned or Recents, as a header row or a gap or hairline between sections. */
-@Composable
-fun DrawerListHeaderCell(kind: DrawerSectionHeaderKind, pinDrag: DrawerPinDrag, modifier: Modifier = Modifier) {
-    val title = drawerSectionTitle(kind)
-    val key = if (kind == DrawerSectionHeaderKind.Pinned) DrawerPinDrag.ItemKey.PinnedHeader else DrawerPinDrag.ItemKey.RecentsHeader
-    val density = LocalDensity.current
-    val tag = "drawer-section-" + kind.name.lowercase()
-    val moved = modifier
-        .fillMaxWidth()
-        .graphicsLayer {
-            translationY = pinDrag.translation(key) * density.density
-            alpha = (if (kind == DrawerSectionHeaderKind.Pinned) pinDrag.pinnedHeaderAlpha else 1f) * pinDrag.alpha(key)
-        }
-    when (DrawerTunables.sectionBreak) {
-        DrawerSectionBreak.Header -> Box(
-            moved
-                .padding(top = DrawerTunables.sectionAbove, bottom = DrawerTunables.sectionBelow)
-                .heightIn(min = max(20f, DrawerTunables.sectionHeight.value).dp)
-                .padding(start = DrawerMetrics.leadingEdge, end = DrawerMetrics.rowEdge)
-                .testTag(tag)
-                .clearAndSetSemantics {
-                    contentDescription = title
-                    heading()
-                },
-            contentAlignment = Alignment.BottomStart,
-        ) {
-            DrawerSectionTitle(title)
-        }
-        DrawerSectionBreak.Gap, DrawerSectionBreak.Hairline -> {
-            val hairline = DrawerTunables.sectionBreak == DrawerSectionBreak.Hairline
-            val border = OpenCodeTheme.colors.border
-            Box(
-                moved
-                    .height(max(DrawerTunables.sectionGap.value, 1f).dp)
-                    .testTag(tag)
-                    .clearAndSetSemantics {
-                        contentDescription = title
-                        heading()
-                    }
-                    .drawBehind {
-                        if (!hairline) return@drawBehind
-                        val line = 1f // one physical pixel
-                        val start = DrawerMetrics.leadingEdge.toPx()
-                        val end = size.width - DrawerMetrics.rowEdge.toPx()
-                        val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
-                        val y = ((size.height - line) / 2).roundToInt().toFloat()
-                        val (x0, x1) = if (rtl) DrawerMetrics.rowEdge.toPx() to size.width - start else start to end
-                        drawLine(border, Offset(x0, y + line / 2), Offset(x1, y + line / 2), strokeWidth = line)
-                    },
-            )
-        }
-    }
-}
 
 /** Which shortcut a [DrawerListShortcutRow] is. */
 enum class DrawerListShortcutKind { CatchUp, WhatsNew }
@@ -360,7 +303,6 @@ private fun Modifier.blockingTouches(): Modifier = pointerInput(Unit) {
 @Composable
 private fun drawerSectionTitle(kind: DrawerSectionHeaderKind): String = when (kind) {
     DrawerSectionHeaderKind.Pinned -> stringResource(R.string.drawer_section_pinned)
-    DrawerSectionHeaderKind.Recents -> stringResource(R.string.drawer_section_recents)
     DrawerSectionHeaderKind.Recent -> stringResource(R.string.drawer_section_recent)
     DrawerSectionHeaderKind.Unread -> stringResource(R.string.drawer_section_unread)
     DrawerSectionHeaderKind.Running -> stringResource(R.string.drawer_section_running)
@@ -450,8 +392,8 @@ fun DrawerSessionListHeaderCell(
     val title = drawerSectionTitle(kind)
     val pinKey = when (kind) {
         DrawerSectionHeaderKind.Pinned -> DrawerPinDrag.ItemKey.PinnedHeader
-        DrawerSectionHeaderKind.Recent, DrawerSectionHeaderKind.Recents -> DrawerPinDrag.ItemKey.RecentsHeader
-        else -> null
+        DrawerSectionHeaderKind.Recent -> DrawerPinDrag.ItemKey.RecentsHeader
+        else -> DrawerPinDrag.ItemKey.Other(DrawerListItem.Header(kind).key)
     }
     val showMark = state.collapsed && state.hiddenMark != null
     val showBadge = state.collapsed && state.showsCount && state.hiddenCount > 0
@@ -462,10 +404,8 @@ fun DrawerSessionListHeaderCell(
         modifier
             .fillMaxWidth()
             .graphicsLayer {
-                if (pinKey != null) {
-                    translationY = pinDrag.translation(pinKey) * density.density
-                    alpha = (if (kind == DrawerSectionHeaderKind.Pinned) pinDrag.pinnedHeaderAlpha else 1f) * pinDrag.alpha(pinKey)
-                }
+                translationY = pinDrag.translation(pinKey) * density.density
+                alpha = (if (kind == DrawerSectionHeaderKind.Pinned) pinDrag.pinnedHeaderAlpha else 1f) * pinDrag.alpha(pinKey)
             }
             .padding(top = if (state.isFirst) 2.dp else 8.dp)
             .padding(start = DrawerMetrics.rowEdge, end = endPadding)
@@ -558,8 +498,7 @@ fun DrawerListProjectHeaderCell(
     reducedMotion: Boolean,
     increasedContrast: Boolean,
     onToggle: () -> Unit,
-    /** Null for another server's project, which has no + here. */
-    onNewSession: (() -> Unit)?,
+    onNewSession: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = OpenCodeTheme.colors
@@ -568,8 +507,8 @@ fun DrawerListProjectHeaderCell(
     val showBadge = group.collapsed && group.showsCount && group.hiddenCount > 0
     val showMark = group.collapsed && group.hiddenMark != null
     val foldState = foldedStateDescription(group.collapsed, group.hiddenCount, group.showsCount, group.hiddenMark)
-    val endPadding = if (onNewSession != null) DrawerMetrics.rowEdge - 3.dp else DrawerMetrics.rowEdge
-    val label = listOfNotNull(group.project.name, group.serverLabel).joinToString(", ")
+    val endPadding = DrawerMetrics.rowEdge - 3.dp
+    val label = group.project.name
     Row(
         modifier
             .fillMaxWidth()
@@ -592,7 +531,7 @@ fun DrawerListProjectHeaderCell(
                     role = Role.Button
                     onClick { onToggle(); true }
                 }
-                .padding(start = DrawerMetrics.textInset, end = if (onNewSession != null) 2.dp else DrawerMetrics.trailingInset),
+                .padding(start = DrawerMetrics.textInset, end = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(DrawerTunables.projectIconGap),
         ) {
@@ -617,16 +556,6 @@ fun DrawerListProjectHeaderCell(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                if (group.serverLabel != null) {
-                    Text(
-                        text = group.serverLabel,
-                        style = OpenCodeTextStyles.caption1,
-                        color = colors.tertiaryText,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.widthIn(max = 88.dp),
-                    )
-                }
                 if (showBadge) {
                     DrawerListCountBadge(group.hiddenCount)
                 }
@@ -639,16 +568,14 @@ fun DrawerListProjectHeaderCell(
                 )
             }
         }
-        if (onNewSession != null) {
-            CompositionLocalProvider(LocalContentColor provides colors.tertiaryText) {
-                OpenCodeIconButton(
-                    SFSymbol.Plus,
-                    contentDescription = stringResource(R.string.drawer_new_session_in_project, group.project.name),
-                    onClick = onNewSession,
-                    style = OpenCodeIconButtonStyle.Standard,
-                    iconSize = 18.dp,
-                )
-            }
+        CompositionLocalProvider(LocalContentColor provides colors.tertiaryText) {
+            OpenCodeIconButton(
+                SFSymbol.Plus,
+                contentDescription = stringResource(R.string.drawer_new_session_in_project, group.project.name),
+                onClick = onNewSession,
+                style = OpenCodeIconButtonStyle.Standard,
+                iconSize = 18.dp,
+            )
         }
     }
 }

@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Yan paneldə sürükləmə barmağı izləyir</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Yan paneldə sürüklədiyiniz sessiya indi barmağınızın altında qalır, başlığın üstündən keçir, kənarlara çatanda siyahını sürüşdürür və buraxdıqda öz yerinə oturur.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Gələnlər yan paneli</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Sessiyaları gələnlər qutusu kimi görmək üçün Tənzimləmələr › Eksperimental › Yan panel bölməsində Gələnlər yan panelini aktiv edin: əvvəl cavabınızı gözləyənlər, sonra oxunmamışlar, hər birinin layihəsi və son cavabı ilə. Oxunmuş saymaq və ya arxivləmək üçün üzərində sürüşdürün.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">İlk sessiyanız hazırdır</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">İlk kompüterinizi cütləşdirdikdə indi onun son layihəsində sınamaq üçün bir neçə sualla yeni sessiya açılır. Bir toxunuşla qoşulduğunuzu təsdiqləyə bilərsiniz. Yeni quraşdırmada Yeniliklər də artıq oxunmuş sayılır.</string>

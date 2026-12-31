@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Pinned</string>
-    <string name="drawer_section_recents">Recents</string>
     <string name="drawer_section_recent">Recent</string>
     <string name="drawer_section_unread">Unread</string>
     <string name="drawer_section_running">Running</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">Show</string>
     <string name="drawer_list_options_time">Time</string>
     <string name="drawer_list_options_project_subtitle">Hidden when grouped by project</string>
-    <string name="drawer_list_options_server">Server</string>
     <string name="drawer_list_options_count">Session count</string>
     <string name="drawer_list_options_count_subtitle">On collapsed sections</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">Delete %1$d Sessions?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">This removes them from the server for all clients.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Needs your input</string>
-    <string name="drawer_inbox_working">Working</string>
-    <string name="drawer_inbox_unread">Unread</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Open sessions</string>

@@ -53,26 +53,24 @@ import java.time.Instant
 
 /**
  * Archived and its count, under Catch Up while the server has archived sessions; a tap opens the
- * Archived page. Lined up with Catch Up: the regular list's shortcut row, or the inbox's.
+ * Archived page. Lined up with Catch Up.
  */
 @Composable
-internal fun ArchivedEntryRow(count: Int, regularList: Boolean, onClick: () -> Unit) {
+internal fun ArchivedEntryRow(count: Int, onClick: () -> Unit) {
     val colors = OpenCodeTheme.colors
-    val start = if (regularList) DrawerMetrics.textInset else InboxSidebarMetrics.edge
-    val end = if (regularList) DrawerMetrics.trailingInset else InboxSidebarMetrics.edge
-    val font = if (regularList) DrawerTunables.rowFont.font else OpenCodeTextStyles.body
+    val font = DrawerTunables.rowFont.font
     Row(
         Modifier
             .fillMaxWidth()
-            .then(if (regularList) Modifier.padding(horizontal = DrawerMetrics.rowEdge) else Modifier)
-            .clip(RoundedCornerShape(if (regularList) DrawerMetrics.rowCornerRadius else 0.dp))
+            .padding(horizontal = DrawerMetrics.rowEdge)
+            .clip(RoundedCornerShape(DrawerMetrics.rowCornerRadius))
             .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = if (regularList) DrawerMetrics.rowHeight else 48.dp)
-            .padding(start = start, end = end),
+            .heightIn(min = DrawerMetrics.rowHeight)
+            .padding(start = DrawerMetrics.textInset, end = DrawerMetrics.trailingInset),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (regularList) 8.dp else 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(if (regularList) Modifier.width(22.dp) else Modifier, contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.width(22.dp), contentAlignment = Alignment.CenterStart) {
             OpenCodeIcon(SFSymbol.Archivebox, contentDescription = null, tint = colors.secondaryText)
         }
         Text(stringResource(R.string.drawer_archived), style = font, color = colors.text, modifier = Modifier.weight(1f))

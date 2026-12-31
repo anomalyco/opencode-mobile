@@ -49,7 +49,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">已釘選</string>
-    <string name="drawer_section_recents">最近使用</string>
     <string name="drawer_section_recent">最近使用</string>
     <string name="drawer_section_unread">未讀</string>
     <string name="drawer_section_running">執行中</string>
@@ -65,7 +64,6 @@
     <string name="drawer_list_options_show">顯示</string>
     <string name="drawer_list_options_time">時間</string>
     <string name="drawer_list_options_project_subtitle">依專案分組時隱藏</string>
-    <string name="drawer_list_options_server">伺服器</string>
     <string name="drawer_list_options_count">工作階段數量</string>
     <string name="drawer_list_options_count_subtitle">顯示於已收合的區塊</string>
     <plurals name="drawer_catch_up_session_count">
@@ -92,11 +90,6 @@
         <item quantity="other">刪除 %1$d 個工作階段？</item>
     </plurals>
     <string name="drawer_delete_sessions_message">這會從伺服器刪除這些工作階段，所有用戶端都將無法存取。</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">需要你回應</string>
-    <string name="drawer_inbox_working">工作中</string>
-    <string name="drawer_inbox_unread">未讀</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">開啟工作階段清單</string>

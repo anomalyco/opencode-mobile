@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Ամրացված</string>
-    <string name="drawer_section_recents">Վերջինները</string>
     <string name="drawer_section_recent">Վերջինները</string>
     <string name="drawer_section_unread">Չընթերցված</string>
     <string name="drawer_section_running">Աշխատում է</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">Ցույց տալ</string>
     <string name="drawer_list_options_time">Ժամանակ</string>
     <string name="drawer_list_options_project_subtitle">Թաքցվում է ըստ նախագծի խմբավորելիս</string>
-    <string name="drawer_list_options_server">Սերվեր</string>
     <string name="drawer_list_options_count">Նիստերի քանակ</string>
     <string name="drawer_list_options_count_subtitle">Ծալված բաժիններում</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">Ջնջե՞լ %1$d նիստերը։</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Դրանք սերվերից կջնջվեն բոլոր հաճախորդների համար։</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Ձեր արձագանքն է պետք</string>
-    <string name="drawer_inbox_working">Աշխատում է</string>
-    <string name="drawer_inbox_unread">Չընթերցված</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Բացել նիստերը</string>

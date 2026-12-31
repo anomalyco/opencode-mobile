@@ -88,13 +88,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Sesiune nouă</string>
     <string name="settings_sessions_open_at_launch_last_session">Ultima sesiune</string>
     <string name="settings_sessions_open_at_launch_footer">Ce afișează aplicația când o deschizi sau când revii după un timp. Alege o sesiune cu „Deschide la pornire” din meniul ei.</string>
-    <string name="settings_sessions_servers_header">Afișează sesiuni de pe</string>
-    <string name="settings_sessions_servers_footer">Lista de sesiuni afișează și sesiuni de pe celelalte servere ale tale. Când deschizi una, treci pe serverul ei.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Afișează %1$d server</item>
-        <item quantity="few">Afișează toate cele %1$d servere</item>
-        <item quantity="other">Afișează toate cele %1$d de servere</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Conexiuni</string>

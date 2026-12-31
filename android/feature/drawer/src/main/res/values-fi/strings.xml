@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Kiinnitetyt</string>
-    <string name="drawer_section_recents">Viimeaikaiset</string>
     <string name="drawer_section_recent">Viimeaikaiset</string>
     <string name="drawer_section_unread">Lukemattomat</string>
     <string name="drawer_section_running">Käynnissä</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">Näytä</string>
     <string name="drawer_list_options_time">Aika</string>
     <string name="drawer_list_options_project_subtitle">Piilotettu, kun ryhmitelty projektin mukaan</string>
-    <string name="drawer_list_options_server">Palvelin</string>
     <string name="drawer_list_options_count">Istuntojen määrä</string>
     <string name="drawer_list_options_count_subtitle">Kutistetuissa osioissa</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">Poistetaanko %1$d istuntoa?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Istunnot poistetaan palvelimelta kaikilta asiakkailta.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Sinua tarvitaan</string>
-    <string name="drawer_inbox_working">Työskennellään</string>
-    <string name="drawer_inbox_unread">Lukemattomat</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Avaa istunnot</string>

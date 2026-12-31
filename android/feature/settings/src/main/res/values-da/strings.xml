@@ -87,12 +87,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Ny session</string>
     <string name="settings_sessions_open_at_launch_last_session">Seneste session</string>
     <string name="settings_sessions_open_at_launch_footer">Hvad appen viser, når du åbner den eller vender tilbage efter noget tid. Vælg en session med Åbn ved opstart i dens menu.</string>
-    <string name="settings_sessions_servers_header">Vis sessioner fra</string>
-    <string name="settings_sessions_servers_footer">Sessionslisten viser også sessioner fra dine andre servere. Når du åbner en, skifter du til dens server.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Vis %1$d server</item>
-        <item quantity="other">Vis alle %1$d servere</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Forbindelser</string>

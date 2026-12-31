@@ -23,8 +23,6 @@
     <string name="core_experiment_background_call_intent_title">Арын горимд дуудах товчлол</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode сесс хуваарилагч</string>
     <string name="core_experiment_share_screen_with_agents_title">Агентуудтай дэлгэцээ хуваалцах</string>
-    <string name="core_experiment_inbox_sidebar_title">Ирсэн мэдээний хажуугийн самбар</string>
-    <string name="core_experiment_session_list_title">Сессийн жагсаалтын сонголтууд</string>
     <string name="core_experiment_session_live_activity_title">Сессийн шууд шинэчлэлтүүд</string>
     <string name="core_experiment_sound_effects_title">Дууны эффект</string>
     <string name="core_experiment_server_address_links_title">Холбоосыг серверийн хаягаар нээх</string>

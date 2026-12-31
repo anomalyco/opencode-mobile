@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">側邊欄拖曳更跟手</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">在側邊欄拖曳工作階段時，它會緊貼手指、浮在標題列上方，靠近清單邊緣時自動捲動，放手後再彈回定位。</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">收件匣側邊欄</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">在「設定 › 實驗性 › 側邊欄」開啟「收件匣側邊欄」，即可用收件匣方式查看工作階段：需要你回應的排最前，再來是未讀項目，每項都附有專案與最新回覆。滑動即可標為已讀或封存。</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">首次工作階段準備就緒</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">首次配對電腦後，現在會在最近使用的專案中開啟新工作階段，提供幾個可試問的問題，點一下即可確認已連線。全新安裝也會將「最新消息」預先標為已讀。</string>

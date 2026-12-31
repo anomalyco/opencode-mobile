@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Fastgjorte</string>
-    <string name="drawer_section_recents">Seneste</string>
     <string name="drawer_section_recent">Seneste</string>
     <string name="drawer_section_unread">Ulæst</string>
     <string name="drawer_section_running">Kører</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">Vis</string>
     <string name="drawer_list_options_time">Tid</string>
     <string name="drawer_list_options_project_subtitle">Skjult ved gruppering efter projekt</string>
-    <string name="drawer_list_options_server">Server</string>
     <string name="drawer_list_options_count">Antal sessioner</string>
     <string name="drawer_list_options_count_subtitle">På sammenfoldede sektioner</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">Slet %1$d sessioner?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Dette fjerner dem fra serveren for alle klienter.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Dit input er nødvendigt</string>
-    <string name="drawer_inbox_working">Arbejder</string>
-    <string name="drawer_inbox_unread">Ulæst</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Åbn sessioner</string>

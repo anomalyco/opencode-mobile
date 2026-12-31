@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Draing i sidepanelet følger fingeren din</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">En sesjon du drar i sidepanelet, holder seg nå rett under fingeren, vises over toppteksten, ruller listen ved kantene og spretter på plass når du slipper.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Innboks i sidepanelet</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Slå på Innboks i sidepanelet under Innstillinger › Eksperimentell › Sidepanel for å se sesjonene som en innboks: først de som trenger svar fra deg, så de uleste, alle med prosjekt og siste svar. Sveip for å merke en som lest eller arkivere den.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Første sesjon er klar</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Når du kobler sammen den første datamaskinen, åpnes nå en ny sesjon i det sist brukte prosjektet, med noen spørsmål du kan prøve. Ett trykk bekrefter at du er tilkoblet. Ved ny installasjon er Nyheter også merket som lest.</string>

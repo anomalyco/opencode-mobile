@@ -88,13 +88,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Nueva sesión</string>
     <string name="settings_sessions_open_at_launch_last_session">Última sesión</string>
     <string name="settings_sessions_open_at_launch_footer">Lo que muestra la aplicación al abrirla o volver tras un tiempo. Elige una sesión con «Abrir al iniciar» en su menú.</string>
-    <string name="settings_sessions_servers_header">Mostrar sesiones de</string>
-    <string name="settings_sessions_servers_footer">La lista de sesiones también muestra sesiones de tus otros servidores. Al abrir una, se cambia a su servidor.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Mostrar %1$d servidor</item>
-        <item quantity="many">Mostrar los %1$d servidores</item>
-        <item quantity="other">Mostrar los %1$d servidores</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Conexiones</string>

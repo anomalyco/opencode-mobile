@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Seretan panel samping mengikuti jari</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Sesi yang diseret di panel samping kini tetap tepat di bawah jari, melayang di atas header, menggulir daftar saat mencapai tepinya, dan melenting ke tempatnya saat dilepas.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Kotak masuk di panel samping</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Aktifkan Kotak masuk di panel samping di Pengaturan › Eksperimental › Panel samping untuk melihat sesi seperti kotak masuk: yang perlu masukan Anda lebih dulu, lalu yang belum dibaca, lengkap dengan proyek dan balasan terbaru. Geser untuk menandai sudah dibaca atau mengarsipkannya.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Sesi pertama siap digunakan</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Memasangkan komputer pertama kini membuka sesi baru di proyek terbarunya, dengan beberapa pertanyaan untuk dicoba. Ketuk sekali untuk memastikan Anda terhubung. Instalasi baru juga dimulai dengan Yang baru sudah ditandai dibaca.</string>

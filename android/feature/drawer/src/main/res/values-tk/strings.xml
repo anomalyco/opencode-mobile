@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Berkidilen</string>
-    <string name="drawer_section_recents">Soňky</string>
     <string name="drawer_section_recent">Soňky</string>
     <string name="drawer_section_unread">Okalmadyk</string>
     <string name="drawer_section_running">Işleýär</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">Görkez</string>
     <string name="drawer_list_options_time">Wagt</string>
     <string name="drawer_list_options_project_subtitle">Taslama boýunça toparlananda gizlenýär</string>
-    <string name="drawer_list_options_server">Serwer</string>
     <string name="drawer_list_options_count">Sessiýa sany</string>
     <string name="drawer_list_options_count_subtitle">Ýygnalan bölümlerde</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">%1$d sessiýa pozulsynmy?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Bu olary ähli müşderiler üçin serwerden aýyrýar.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Jogabyňyz gerek</string>
-    <string name="drawer_inbox_working">Işleýär</string>
-    <string name="drawer_inbox_unread">Okalmadyk</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Sessiýalary açyň</string>

@@ -52,7 +52,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Закреплённые</string>
-    <string name="drawer_section_recents">Недавние</string>
     <string name="drawer_section_recent">Недавние</string>
     <string name="drawer_section_unread">Непрочитанные</string>
     <string name="drawer_section_running">Выполняются</string>
@@ -71,7 +70,6 @@
     <string name="drawer_list_options_show">Показывать</string>
     <string name="drawer_list_options_time">Время</string>
     <string name="drawer_list_options_project_subtitle">Скрыто при группировке по проектам</string>
-    <string name="drawer_list_options_server">Сервер</string>
     <string name="drawer_list_options_count">Количество сессий</string>
     <string name="drawer_list_options_count_subtitle">В свёрнутых разделах</string>
     <plurals name="drawer_catch_up_session_count">
@@ -107,11 +105,6 @@
         <item quantity="other">Удалить %1$d сессии?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Эти сессии будут удалены с сервера для всех клиентов.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Нужен ваш ответ</string>
-    <string name="drawer_inbox_working">Работает</string>
-    <string name="drawer_inbox_unread">Непрочитанные</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Открыть сессии</string>

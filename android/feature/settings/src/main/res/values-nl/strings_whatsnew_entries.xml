@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Slepen in het zijmenu volgt je vinger</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Een sessie die je in het zijmenu versleept, blijft nu onder je vinger en boven de kop staan. Aan de randen scrolt de lijst mee. Laat je los, dan veert de sessie op zijn plek.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Inbox in het zijmenu</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Zet Inbox in het zijmenu aan via Instellingen › Experimenteel › Zijmenu om je sessies als inbox te zien: eerst wat je invoer nodig heeft, dan ongelezen sessies, elk met het project en het laatste antwoord. Veeg om een sessie als gelezen te markeren of te archiveren.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Je eerste sessie staat klaar</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Als je je eerste computer koppelt, opent nu een nieuwe sessie in het meest recente project, met een paar vragen om te proberen. Met één tik bevestig je de verbinding. Bij een nieuwe installatie is Wat is er nieuw ook al als gelezen gemarkeerd.</string>

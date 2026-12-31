@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Prevlačenje u bočnom meniju prati prst</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Sesija koju prevlačiš u bočnom meniju sada ostaje tačno ispod prsta, prelazi preko zaglavlja, pomiče listu na rubovima i uskače na mjesto kad je pustiš.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Pristigle sesije u bočnom meniju</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Uključi Pristigle sesije u Postavke › Eksperimentalno › Bočni meni za prikaz sesija poput pristigle pošte: prvo one koje čekaju tvoj unos, zatim nepročitane, svaka sa svojim projektom i zadnjim odgovorom. Prevuci sesiju da je označiš pročitanom ili arhiviraš.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Prva sesija spremna za rad</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Uparivanje prvog računara sada otvara novu sesiju u njegovom posljednjem projektu, uz nekoliko pitanja za probu, a dodir potvrđuje da je veza uspostavljena. Nakon nove instalacije, odjeljak Šta je novo već je označen kao pročitan.</string>

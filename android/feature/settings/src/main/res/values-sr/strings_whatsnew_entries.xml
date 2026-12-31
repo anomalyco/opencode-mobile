@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Превлачење прати прст</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Сесија коју превлачиш у бочном панелу сада остаје тачно испод прста, прелази преко заглавља, помера листу на њеним ивицама и ускаче на место када је пустиш.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Пријемно сандуче у бочном панелу</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Укључи Пријемно сандуче у бочном панелу у Подешавања › Експериментално › Бочни панел да видиш сесије као пријемно сандуче: прво оне које чекају твој унос, затим непрочитане, уз пројекат и најновији одговор. Превуци сесију да је означиш као прочитану или архивираш.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Прва сесија је спремна</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Упаривање првог рачунара сада отвара нову сесију у његовом последњем пројекту, уз неколико питања за пробу, а додир потврђује да си повезан. При новој инсталацији, Шта је ново већ је означено као прочитано.</string>

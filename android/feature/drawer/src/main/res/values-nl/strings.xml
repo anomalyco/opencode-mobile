@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Vastgezet</string>
-    <string name="drawer_section_recents">Recent</string>
     <string name="drawer_section_recent">Recent</string>
     <string name="drawer_section_unread">Ongelezen</string>
     <string name="drawer_section_running">Bezig</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">Tonen</string>
     <string name="drawer_list_options_time">Tijd</string>
     <string name="drawer_list_options_project_subtitle">Verborgen bij groeperen op project</string>
-    <string name="drawer_list_options_server">Server</string>
     <string name="drawer_list_options_count">Aantal sessies</string>
     <string name="drawer_list_options_count_subtitle">Bij samengevouwen secties</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">%1$d sessies verwijderen?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Dit verwijdert ze van de server voor alle clients.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Je invoer is nodig</string>
-    <string name="drawer_inbox_working">Bezig</string>
-    <string name="drawer_inbox_unread">Ongelezen</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Sessies openen</string>

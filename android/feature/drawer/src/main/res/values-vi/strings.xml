@@ -49,7 +49,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Đã ghim</string>
-    <string name="drawer_section_recents">Gần đây</string>
     <string name="drawer_section_recent">Gần đây</string>
     <string name="drawer_section_unread">Chưa đọc</string>
     <string name="drawer_section_running">Đang chạy</string>
@@ -65,7 +64,6 @@
     <string name="drawer_list_options_show">Hiển thị</string>
     <string name="drawer_list_options_time">Thời gian</string>
     <string name="drawer_list_options_project_subtitle">Ẩn khi nhóm theo dự án</string>
-    <string name="drawer_list_options_server">Máy chủ</string>
     <string name="drawer_list_options_count">Số lượng phiên</string>
     <string name="drawer_list_options_count_subtitle">Trên các mục đã thu gọn</string>
     <plurals name="drawer_catch_up_session_count">
@@ -92,11 +90,6 @@
         <item quantity="other">Xóa %1$d phiên?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Các phiên này sẽ bị xóa khỏi máy chủ trên mọi ứng dụng kết nối.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Cần bạn phản hồi</string>
-    <string name="drawer_inbox_working">Đang làm việc</string>
-    <string name="drawer_inbox_unread">Chưa đọc</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Mở danh sách phiên</string>

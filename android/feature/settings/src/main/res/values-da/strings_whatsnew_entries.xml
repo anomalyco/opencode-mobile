@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Træk i sidepanelet følger fingeren</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">En session, du trækker i sidepanelet, bliver nu lige under fingeren, glider over overskriften, ruller listen ved kanterne og hopper på plads, når du slipper.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Indbakke i sidepanelet</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Slå Indbakke i sidepanelet til i Indstillinger › Eksperimentel › Sidepanel for at se dine sessioner som en indbakke: først dem, der kræver dit input, så de ulæste, alle med projekt og seneste svar. Stryg for at markere en som læst eller arkivere den.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Første session er klar</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Når du parrer din første computer, åbnes nu en ny session i dens seneste projekt med et par spørgsmål, du kan prøve. Et tryk bekræfter, at du er forbundet. Ved en ny installation er Nyheder også markeret som læst fra start.</string>

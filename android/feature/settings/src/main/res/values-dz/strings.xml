@@ -86,11 +86,6 @@
     <string name="settings_sessions_open_at_launch_new_session">ལཱ་ཡུན་གསརཔ།</string>
     <string name="settings_sessions_open_at_launch_last_session">མཇུག་གི་ལཱ་ཡུན།</string>
     <string name="settings_sessions_open_at_launch_footer">ཁྱོད་ཀྱིས་གློག་རིམ་ཁ་ཕྱེཝ་ད་ ཡང་ན་དུས་ཡུན་ཅིག་གི་ཤུལ་ལས་ལོག་འོངམ་ད་ གློག་རིམ་གྱིས་སྟོན་མི་འདི་ཨིན། ལཱ་ཡུན་གྱི་དཀར་ཆག་ནང་གི་ “འགོ་འབྱེད་སྐབས་ཁ་ཕྱེ” གིས་ ལཱ་ཡུན་ཅིག་གདམ་ཁ་རྐྱབས།</string>
-    <string name="settings_sessions_servers_header">ལཱ་ཡུན་ཚུ་ག་ཏེ་ལས་སྟོན་ནི།</string>
-    <string name="settings_sessions_servers_footer">ལཱ་ཡུན་ཐོ་ནང་ ཁྱོད་ཀྱི་སར་བར་གཞན་ཚུ་གི་ལཱ་ཡུན་ཚུ་ཡང་སྟོནམ་ཨིན། གཅིག་ཁ་ཕྱེཝ་ད་ དེའི་སར་བར་ལུ་སོརཝ་ཨིན།</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="other">སར་བར་ %1$d ཆ་མཉམ་སྟོན།</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">མཐུད་ལམ་ཚུ།</string>

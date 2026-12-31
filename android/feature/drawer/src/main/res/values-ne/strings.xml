@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">पिन गरिएका</string>
-    <string name="drawer_section_recents">भर्खरका</string>
     <string name="drawer_section_recent">भर्खरका</string>
     <string name="drawer_section_unread">नपढिएका</string>
     <string name="drawer_section_running">चलिरहेको</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">देखाउनुहोस्</string>
     <string name="drawer_list_options_time">समय</string>
     <string name="drawer_list_options_project_subtitle">परियोजनाअनुसार समूहबद्ध गर्दा लुकाइन्छ</string>
-    <string name="drawer_list_options_server">सर्भर</string>
     <string name="drawer_list_options_count">सत्र सङ्ख्या</string>
     <string name="drawer_list_options_count_subtitle">संक्षिप्त खण्डहरूमा</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">%1$d सत्र मेट्ने?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">यसले सबै क्लाइन्टका लागि सर्भरबाट यी सत्रहरू हटाउँछ।</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">तपाईंको इनपुट चाहिन्छ</string>
-    <string name="drawer_inbox_working">काम हुँदै छ</string>
-    <string name="drawer_inbox_unread">नपढिएका</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">सत्रहरू खोल्नुहोस्</string>

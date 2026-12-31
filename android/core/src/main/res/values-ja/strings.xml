@@ -23,8 +23,6 @@
     <string name="core_experiment_background_call_intent_title">バックグラウンド通話ショートカット</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode セッション委任</string>
     <string name="core_experiment_share_screen_with_agents_title">エージェントと画面を共有</string>
-    <string name="core_experiment_inbox_sidebar_title">受信トレイのサイドバー</string>
-    <string name="core_experiment_session_list_title">セッション一覧のオプション</string>
     <string name="core_experiment_session_live_activity_title">セッションのリアルタイム更新</string>
     <string name="core_experiment_sound_effects_title">効果音</string>
     <string name="core_experiment_server_address_links_title">サーバーURLでリンクを開く</string>

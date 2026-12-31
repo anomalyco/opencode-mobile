@@ -134,12 +134,8 @@ object SharedKeys {
     val sessionListGrouping = SharedKey.appStorage("session-list-grouping", SessionListGrouping.None)
     val sessionListShowsTime = SharedKey.appStorage("session-list-shows-time", false)
     val sessionListShowsProject = SharedKey.appStorage("session-list-shows-project", false)
-    val sessionListShowsServer = SharedKey.appStorage("session-list-shows-server", false)
     val sessionListShowsCount = SharedKey.appStorage("session-list-shows-count", true)
     val sessionListCollapsedSections = SharedKey.appStorage<Set<String>>("session-list-collapsed-sections", emptySet())
-
-    /** The saved servers (by `persistenceID`) whose sessions the drawer leaves out while another is in use. */
-    val sessionListHiddenServerIDs = SharedKey.appStorage<Set<String>>("session-list-hidden-servers", emptySet())
 
     /** Settings › Sessions › Start In: where a new session that names no folder starts. */
     val newSessionStart = SharedKey.appStorage("new-session-start", NewSessionStart.DefaultDirectory)

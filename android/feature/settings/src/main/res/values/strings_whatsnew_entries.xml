@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Sidebar Drags Follow Your Finger</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">A session you drag in the sidebar now stays right under your finger, rides above the header, scrolls the list at its edges, and springs into place when you let go.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Inbox Sidebar</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Turn on Inbox Sidebar in Settings › Experimental › Drawer to see your sessions as an inbox: what needs your input first, then unread, each with its project and latest reply. Swipe to mark one read or archive it.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">A Ready First Session</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Pairing your first computer now opens a new session in its most recent project, with a few questions to try, and a tap confirms you’re connected. A new install also starts with What’s New already read.</string>

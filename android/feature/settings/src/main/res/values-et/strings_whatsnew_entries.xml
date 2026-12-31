@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Lohistamine järgib su sõrme</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Külgpaneelil lohistatav seanss püsib nüüd otse sõrme all, liigub päise kohal, kerib loendit selle servades ja vetrub lahti lastes paika.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Postkast külgpaneelil</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Lülita jaotises Seaded › Eksperimentaalne › Külgpaneel sisse Postkast külgpaneelil. Seansid ilmuvad postkastina: esmalt sinu sisendit ootavad, siis lugemata seansid, igaühel projekt ja viimane vastus. Loetuks märkimiseks või arhiveerimiseks pühi seansil.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Esimene seanss on valmis</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Esimese arvuti sidumisel avaneb nüüd selle viimases projektis uus seanss koos mõne näidisküsimusega ning puudutus kinnitab, et ühendus toimib. Uuel paigaldusel on ka „Mis on uut” juba loetuks märgitud.</string>

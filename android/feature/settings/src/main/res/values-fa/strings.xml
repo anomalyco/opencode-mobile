@@ -87,12 +87,6 @@
     <string name="settings_sessions_open_at_launch_new_session">جلسه جدید</string>
     <string name="settings_sessions_open_at_launch_last_session">آخرین جلسه</string>
     <string name="settings_sessions_open_at_launch_footer">آنچه برنامه هنگام باز کردن یا بازگشت پس از مدتی دوری نشان می‌دهد. یک جلسه را با «باز کردن هنگام اجرا» در منوی آن انتخاب کنید.</string>
-    <string name="settings_sessions_servers_header">نمایش جلسات از</string>
-    <string name="settings_sessions_servers_footer">فهرست جلسات، جلسات سرورهای دیگر شما را نیز نشان می‌دهد. با باز کردن هر جلسه، به سرور آن منتقل می‌شوید.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">نمایش همه %1$d سرور</item>
-        <item quantity="other">نمایش همه %1$d سرور</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">اتصال‌ها</string>

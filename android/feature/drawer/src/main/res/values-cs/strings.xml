@@ -52,7 +52,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Připnuté</string>
-    <string name="drawer_section_recents">Nedávné</string>
     <string name="drawer_section_recent">Nedávné</string>
     <string name="drawer_section_unread">Nepřečtené</string>
     <string name="drawer_section_running">Probíhá</string>
@@ -71,7 +70,6 @@
     <string name="drawer_list_options_show">Zobrazit</string>
     <string name="drawer_list_options_time">Čas</string>
     <string name="drawer_list_options_project_subtitle">Skryto při seskupení podle projektu</string>
-    <string name="drawer_list_options_server">Server</string>
     <string name="drawer_list_options_count">Počet relací</string>
     <string name="drawer_list_options_count_subtitle">U sbalených sekcí</string>
     <plurals name="drawer_catch_up_session_count">
@@ -107,11 +105,6 @@
         <item quantity="other">Odstranit %1$d relací?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Tyto relace se odstraní ze serveru pro všechny klienty.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Je potřeba vaše reakce</string>
-    <string name="drawer_inbox_working">Pracuje</string>
-    <string name="drawer_inbox_unread">Nepřečtené</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Otevřít relace</string>

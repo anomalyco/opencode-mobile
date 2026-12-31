@@ -52,7 +52,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Закріплені</string>
-    <string name="drawer_section_recents">Нещодавні</string>
     <string name="drawer_section_recent">Нещодавні</string>
     <string name="drawer_section_unread">Непрочитані</string>
     <string name="drawer_section_running">Виконуються</string>
@@ -71,7 +70,6 @@
     <string name="drawer_list_options_show">Показувати</string>
     <string name="drawer_list_options_time">Час</string>
     <string name="drawer_list_options_project_subtitle">Приховано, якщо згруповано за проєктом</string>
-    <string name="drawer_list_options_server">Сервер</string>
     <string name="drawer_list_options_count">Кількість сесій</string>
     <string name="drawer_list_options_count_subtitle">У згорнутих розділах</string>
     <plurals name="drawer_catch_up_session_count">
@@ -107,11 +105,6 @@
         <item quantity="other">Видалити %1$d сесії?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Їх буде видалено із сервера для всіх клієнтів.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Потрібна ваша відповідь</string>
-    <string name="drawer_inbox_working">Працює</string>
-    <string name="drawer_inbox_unread">Непрочитані</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Відкрити сесії</string>

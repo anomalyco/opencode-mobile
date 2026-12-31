@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">អូសក្នុងផ្ទាំងចំហៀងតាមម្រាមដៃ</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">សម័យដែលអ្នកអូសក្នុងផ្ទាំងចំហៀង ឥឡូវនៅជាប់ក្រោមម្រាមដៃ បង្ហាញពីលើក្បាលផ្ទាំង ធ្វើឱ្យបញ្ជីរមូរពេលទៅដល់គែម ហើយចូលទីតាំងពេលអ្នកលែងដៃ។</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">ផ្ទាំងចំហៀងបែបប្រអប់ទទួល</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">បើកផ្ទាំងចំហៀងបែបប្រអប់ទទួលក្នុង ការកំណត់ › ពិសោធន៍ › ផ្ទាំងចំហៀង ដើម្បីមើលសម័យដូចប្រអប់ទទួល៖ សម័យដែលត្រូវការចម្លើយអ្នកនៅមុន បន្ទាប់មកសម័យមិនទាន់អាន ដោយនីមួយៗមានគម្រោង និងការឆ្លើយតបចុងក្រោយ។ អូសដើម្បីសម្គាល់ថាបានអាន ឬដាក់ក្នុងបណ្ណសារ។</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">សម័យដំបូងដែលត្រៀមរួច</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">ការផ្គូផ្គងកុំព្យូទ័រដំបូងរបស់អ្នក ឥឡូវបើកសម័យថ្មីក្នុងគម្រោងដែលបានប្រើថ្មីបំផុត ជាមួយសំណួរមួយចំនួនសម្រាប់សាកល្បង ហើយគ្រាន់តែប៉ះម្តងដើម្បីបញ្ជាក់ថាបានភ្ជាប់។ ការដំឡើងថ្មីក៏សម្គាល់ «មានអ្វីថ្មី» ថាបានអានរួចដែរ។</string>

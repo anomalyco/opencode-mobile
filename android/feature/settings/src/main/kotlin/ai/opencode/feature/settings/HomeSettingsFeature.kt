@@ -95,7 +95,6 @@ class HomeSettingsFeature : Reducer<HomeSettingsFeature.State, HomeSettingsFeatu
         /** Agent Selection: the agent new sessions start with ("" is the server's). */
         data class DefaultAgentChanged(val id: String) : Action
         data class NewSessionStartChanged(val start: NewSessionStart) : Action
-        data class SessionListServerShownChanged(val serverID: String, val on: Boolean) : Action
         /** Settings › Sessions › Open at Launch for the server [serverID]. */
         data class OpenAtLaunchChanged(val serverID: String, val next: OpenAtLaunch) : Action
     }
@@ -240,10 +239,6 @@ class HomeSettingsFeature : Reducer<HomeSettingsFeature.State, HomeSettingsFeatu
                     choices.update { it + (action.serverID to action.next) }
                     haptics.play(Haptic.selection)
                 }
-            }
-            is Action.SessionListServerShownChanged -> {
-                val hidden = shared(SharedKeys.sessionListHiddenServerIDs).value
-                setShared(SharedKeys.sessionListHiddenServerIDs, if (action.on) hidden - action.serverID else hidden + action.serverID)
             }
         }
         return Reduced(state, Effect.none())

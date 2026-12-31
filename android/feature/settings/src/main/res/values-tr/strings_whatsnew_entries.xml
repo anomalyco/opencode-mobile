@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Yan panelde sürükleme parmağınızı izler</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Yan panelde sürüklediğiniz oturum artık parmağınızın altında kalır, başlığın üzerinden geçer, kenarlara geldiğinde listeyi kaydırır ve bıraktığınızda yerine oturur.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Gelen kutusu yan paneli</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Ayarlar › Deneysel › Yan panel\'de Gelen kutusu yan paneli\'ni açın. Oturumlarınız gelen kutusu gibi sıralanır: önce yanıtınızı bekleyenler, sonra okunmamışlar; her birinde proje ve son yanıt görünür. Okundu işaretlemek veya arşivlemek için kaydırın.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">İlk oturumunuz hazır</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">İlk bilgisayarınızı eşleştirdiğinizde artık en son projesinde, deneyebileceğiniz birkaç soruyla yeni bir oturum açılır. Tek dokunuşla bağlantıyı doğrularsınız. Yeni kurulumda Yenilikler de okunmuş olarak başlar.</string>

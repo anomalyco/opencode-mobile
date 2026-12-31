@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Sabitlenenler</string>
-    <string name="drawer_section_recents">Son kullanılanlar</string>
     <string name="drawer_section_recent">Son kullanılanlar</string>
     <string name="drawer_section_unread">Okunmamış</string>
     <string name="drawer_section_running">Çalışıyor</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">Göster</string>
     <string name="drawer_list_options_time">Zaman</string>
     <string name="drawer_list_options_project_subtitle">Projeye göre gruplandığında gizlenir</string>
-    <string name="drawer_list_options_server">Sunucu</string>
     <string name="drawer_list_options_count">Oturum sayısı</string>
     <string name="drawer_list_options_count_subtitle">Daraltılmış bölümlerde</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">%1$d oturum silinsin mi?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Bu işlem oturumları tüm istemciler için sunucudan kaldırır.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Yanıtınız gerekiyor</string>
-    <string name="drawer_inbox_working">Çalışma</string>
-    <string name="drawer_inbox_unread">Okunmamış</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Oturumları aç</string>

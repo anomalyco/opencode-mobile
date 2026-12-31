@@ -23,8 +23,6 @@
     <string name="core_experiment_background_call_intent_title">የዳራ ጥሪ አቋራጭ</string>
     <string name="core_experiment_voice_session_delegator_title">የOpenCode ክፍለ ጊዜ አስተላላፊ</string>
     <string name="core_experiment_share_screen_with_agents_title">ማያ ገጹን ለወኪሎች አጋራ</string>
-    <string name="core_experiment_inbox_sidebar_title">የገቢ መልዕክቶች የጎን አሞሌ</string>
-    <string name="core_experiment_session_list_title">የክፍለ ጊዜ ዝርዝር አማራጮች</string>
     <string name="core_experiment_session_live_activity_title">የክፍለ ጊዜ ቀጥታ ዝማኔዎች</string>
     <string name="core_experiment_sound_effects_title">የድምጽ ተጽዕኖዎች</string>
     <string name="core_experiment_server_address_links_title">በአገልጋይ አድራሻ አገናኞችን ክፈት</string>

@@ -86,11 +86,6 @@
     <string name="settings_sessions_open_at_launch_new_session">စက်ရှင်အသစ်</string>
     <string name="settings_sessions_open_at_launch_last_session">နောက်ဆုံးစက်ရှင်</string>
     <string name="settings_sessions_open_at_launch_footer">အက်ပ်ကို ဖွင့်ချိန် သို့မဟုတ် အတန်ကြာပြီးမှ ပြန်ဝင်လာချိန်တွင် ပြသမည့်အရာ ဖြစ်သည်။ စက်ရှင်မီနူးရှိ “စတင်ချိန်တွင် ဖွင့်ရန်” ဖြင့် စက်ရှင်တစ်ခု ရွေးပါ။</string>
-    <string name="settings_sessions_servers_header">စက်ရှင်များ ပြမည့် ဆာဗာများ</string>
-    <string name="settings_sessions_servers_footer">စက်ရှင်စာရင်းတွင် သင့်အခြားဆာဗာများမှ စက်ရှင်များကိုလည်း ပြသသည်။ တစ်ခုကို ဖွင့်လိုက်လျှင် ၎င်း၏ ဆာဗာသို့ ပြောင်းသွားမည်။</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="other">ဆာဗာ %1$d ခုလုံးကို ပြပါ</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">ချိတ်ဆက်မှုများ</string>

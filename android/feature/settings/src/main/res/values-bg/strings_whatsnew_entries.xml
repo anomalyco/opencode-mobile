@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Плъзгането в менюто следва пръста</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Сесията, която плъзгате в страничното меню, вече стои точно под пръста ви, минава над заглавката, превърта списъка при краищата му и се намества, когато я пуснете.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Входяща кутия в страничното меню</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Включете „Входяща кутия“ в Настройки › Експериментален › Странично меню, за да виждате сесиите като входяща поща: първо тези, които чакат отговор от вас, после непрочетените, всяка с проекта и последния отговор. Плъзнете сесия, за да я отбележите като прочетена или да я архивирате.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Готова първа сесия</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Сдвояването с първия ви компютър вече отваря нова сесия в последния му проект с няколко въпроса, които да опитате. Едно докосване потвърждава връзката. При нова инсталация „Какво ново“ е отбелязано като прочетено.</string>

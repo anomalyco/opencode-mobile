@@ -89,14 +89,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Nová relácia</string>
     <string name="settings_sessions_open_at_launch_last_session">Posledná relácia</string>
     <string name="settings_sessions_open_at_launch_footer">Čo aplikácia zobrazí, keď ju otvoríte alebo sa po čase vrátite. Reláciu vyberiete cez Otvoriť pri spustení v jej ponuke.</string>
-    <string name="settings_sessions_servers_header">Zobraziť relácie z</string>
-    <string name="settings_sessions_servers_footer">Zoznam relácií zobrazuje aj relácie z vašich ostatných serverov. Keď niektorú otvoríte, prepnete sa na jej server.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Zobraziť %1$d server</item>
-        <item quantity="few">Zobraziť všetky %1$d servery</item>
-        <item quantity="many">Zobraziť všetkých %1$d serverov</item>
-        <item quantity="other">Zobraziť všetkých %1$d serverov</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Pripojenia</string>

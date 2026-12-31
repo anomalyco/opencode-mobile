@@ -51,7 +51,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Piespraustās</string>
-    <string name="drawer_section_recents">Nesen lietotie</string>
     <string name="drawer_section_recent">Nesenās</string>
     <string name="drawer_section_unread">Nelasītās</string>
     <string name="drawer_section_running">Darbojas</string>
@@ -69,7 +68,6 @@
     <string name="drawer_list_options_show">Rādīt</string>
     <string name="drawer_list_options_time">Laiks</string>
     <string name="drawer_list_options_project_subtitle">Paslēpts, ja grupēts pēc projekta</string>
-    <string name="drawer_list_options_server">Serveris</string>
     <string name="drawer_list_options_count">Sesiju skaits</string>
     <string name="drawer_list_options_count_subtitle">Sakļautās sadaļās</string>
     <plurals name="drawer_catch_up_session_count">
@@ -102,11 +100,6 @@
         <item quantity="other">Dzēst %1$d sesijas?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Tās tiks dzēstas no servera visiem klientiem.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Vajadzīga tava ievade</string>
-    <string name="drawer_inbox_working">Darbojas</string>
-    <string name="drawer_inbox_unread">Nelasītās</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Atvērt sesijas</string>

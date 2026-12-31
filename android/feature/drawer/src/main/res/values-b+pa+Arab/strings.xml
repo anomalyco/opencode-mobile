@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">پِن کیتے</string>
-    <string name="drawer_section_recents">حالیہ</string>
     <string name="drawer_section_recent">حالیہ</string>
     <string name="drawer_section_unread">اَن پڑھے</string>
     <string name="drawer_section_running">چل رہیا اے</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">وکھاؤ</string>
     <string name="drawer_list_options_time">وقت</string>
     <string name="drawer_list_options_project_subtitle">پروجیکٹ مطابق گروپ ہون تے لُکیا ہویا</string>
-    <string name="drawer_list_options_server">سرور</string>
     <string name="drawer_list_options_count">سیشناں دی گنتی</string>
     <string name="drawer_list_options_count_subtitle">سمٹے ہوئے سیکشناں تے</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">%1$d سیشن مٹائیے؟</item>
     </plurals>
     <string name="drawer_delete_sessions_message">ایہہ سارے کلائنٹس لئی سرور توں ایہناں نوں ہٹا دیندا اے۔</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">تہاڈا ان پٹ چاہیدا اے</string>
-    <string name="drawer_inbox_working">کم ہو رہیا اے</string>
-    <string name="drawer_inbox_unread">اَن پڑھے</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">سیشن کھولو</string>

@@ -49,7 +49,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">고정됨</string>
-    <string name="drawer_section_recents">최근</string>
     <string name="drawer_section_recent">최근</string>
     <string name="drawer_section_unread">읽지 않음</string>
     <string name="drawer_section_running">실행 중</string>
@@ -65,7 +64,6 @@
     <string name="drawer_list_options_show">표시</string>
     <string name="drawer_list_options_time">시간</string>
     <string name="drawer_list_options_project_subtitle">프로젝트별로 그룹화할 때 숨김</string>
-    <string name="drawer_list_options_server">서버</string>
     <string name="drawer_list_options_count">세션 수</string>
     <string name="drawer_list_options_count_subtitle">접힌 섹션에 표시</string>
     <plurals name="drawer_catch_up_session_count">
@@ -92,11 +90,6 @@
         <item quantity="other">세션 %1$d개를 삭제할까요?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">서버에서 해당 세션이 삭제되어 모든 클라이언트에서 사라져요.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">입력이 필요해요</string>
-    <string name="drawer_inbox_working">일하고 있는</string>
-    <string name="drawer_inbox_unread">읽지 않음</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">세션 열기</string>

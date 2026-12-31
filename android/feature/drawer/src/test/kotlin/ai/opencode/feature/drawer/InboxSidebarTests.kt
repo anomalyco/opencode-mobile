@@ -92,35 +92,6 @@ class InboxSidebarTests {
     private fun HomeFeature.State.archivedEntry(id: String) = sessions.first { it.id == id }.copy(archivedMilliseconds = 1_000_000)
 
     @Test
-    fun needsYourInputThenUnreadThenNewestAndArchivedLeftOut() = homeTest { h ->
-        val rows = h.state { state() }.inboxSidebarRows()
-        assertEquals(listOf("waiting", "unread_new", "unread_old", "newest_read", "working", "read_old"), rows.map { it.id })
-        assertEquals(InboxSidebarRow.Line.NeedsInput, rows.first { it.id == "waiting" }.line)
-        assertEquals(InboxSidebarRow.Line.Working, rows.first { it.id == "working" }.line)
-        assertEquals(InboxSidebarRow.Line.Reply("Fixed the login flow."), rows.first { it.id == "newest_read" }.line)
-        assertEquals(InboxSidebarRow.Line.None, rows.first { it.id == "read_old" }.line)
-        assertTrue(rows.all { it.project == "opencode" })
-        assertEquals(listOf("unread_new", "unread_old"), rows.filter { it.unread }.map { it.id })
-    }
-
-    @Test
-    fun markAsReadMovesTheSessionAmongTheReadOnes() = homeTest { h ->
-        val initial = h.state { state() }
-        val store = h.store(initial) { this[OpenCodeClient] = OpenCodeClient.testValue.offline() }
-        store.send(Action.MarkRead("unread_new")) {
-            it.withSession("unread_new") { s -> s.copy(viewedMilliseconds = 2_000) }.copy(
-                locallyViewedMilliseconds = it.locallyViewedMilliseconds + ("unread_new" to 2_000L),
-                sessionReadDates = it.sessionReadDates + (key("unread_new") to date(400)),
-            ).settingSeenWatermark(SessionSeenWatermark(itemID = null, viewedMilliseconds = 2_000), "unread_new")
-        }
-        assertEquals(
-            listOf("waiting", "unread_old", "newest_read", "unread_new", "working", "read_old"),
-            store.state.inboxSidebarRows().map { it.id },
-        )
-        store.finish()
-    }
-
-    @Test
     fun archiveHidesTheSessionAndPatchesTheServer() = homeTest { h ->
         val archived = LockIsolated<List<String>>(emptyList())
         val store = h.store(h.state { state() }) {
@@ -131,8 +102,6 @@ class InboxSidebarTests {
         store.send(Action.InboxSidebar(InboxSidebarFeature.Action.ArchiveTapped(sessionID = "newest_read", title = "newest_read"))) {
             it.copy(inboxSidebarStatus = it.inboxSidebarStatus.copy(archivedIDs = setOf("newest_read")))
         }
-        assertFalse(store.state.inboxSidebarRows().map { it.id }.contains("newest_read"))
-        // The regular list's rows leave at once too (Archive in selection mode).
         assertFalse(store.state.drawerSessions.recents.map { it.id }.contains("newest_read"))
         store.receiveArchiveResponse {
             it.withSession("newest_read") { s -> s.copy(archivedMilliseconds = 1_000_000) }.copy(
@@ -142,7 +111,7 @@ class InboxSidebarTests {
             ).settingSeenWatermark(SessionSeenWatermark(itemID = "reply", viewedMilliseconds = 2_000), "newest_read")
         }
         assertEquals(listOf("newest_read"), archived.value)
-        assertEquals(listOf("waiting", "unread_new", "unread_old", "working", "read_old"), store.state.inboxSidebarRows().map { it.id })
+        assertEquals(listOf("unread_new", "working", "unread_old", "read_old", "waiting"), store.state.drawerSessions.recents.map { it.id })
         store.finish()
     }
 
@@ -188,17 +157,17 @@ class InboxSidebarTests {
         store.send(Action.InboxSidebar(InboxSidebarFeature.Action.ArchiveTapped(sessionID = "read_old", title = "read_old")))
         store.receiveArchiveResponse()
         assertTrue(store.state.inboxSidebarStatus.archivedIDs.isEmpty())
-        assertFalse(store.state.inboxSidebarRows().map { it.id }.contains("read_old"))
+        assertFalse(store.state.drawerSessions.recents.map { it.id }.contains("read_old"))
 
         // The server reports it archived: still hidden, with nothing kept locally.
         val sessions = store.state.sessions.map { if (it.id == "read_old") it.copy(archivedMilliseconds = 1_789_440_124_000) else it }
         store.send(Action.SnapshotRefreshed(OpenCodeHomeSnapshot(projects = store.state.projects, sessions = sessions, activeSessionIDs = setOf("working"))))
-        assertFalse(store.state.inboxSidebarRows().map { it.id }.contains("read_old"))
+        assertFalse(store.state.drawerSessions.recents.map { it.id }.contains("read_old"))
 
         // Restored on desktop: the next snapshot brings it back.
         val restored = sessions.map { if (it.id == "read_old") it.copy(archivedMilliseconds = null) else it }
         store.send(Action.SnapshotRefreshed(OpenCodeHomeSnapshot(projects = store.state.projects, sessions = restored, activeSessionIDs = setOf("working"))))
-        assertTrue(store.state.inboxSidebarRows().map { it.id }.contains("read_old"))
+        assertTrue(store.state.drawerSessions.recents.map { it.id }.contains("read_old"))
         assertTrue(store.state.inboxSidebarStatus.archivedIDs.isEmpty())
         h.skipInFlightEffects()
     }
@@ -217,7 +186,7 @@ class InboxSidebarTests {
         store.exhaustive = false
         store.send(Action.InboxSidebar(InboxSidebarFeature.Action.ArchiveTapped(sessionID = "read_old", title = "read_old")))
         store.send(Action.SnapshotRefreshed(OpenCodeHomeSnapshot(projects = store.state.projects, sessions = store.state.sessions, activeSessionIDs = setOf("working"))))
-        assertFalse(store.state.inboxSidebarRows().map { it.id }.contains("read_old"))
+        assertFalse(store.state.drawerSessions.recents.map { it.id }.contains("read_old"))
         h.skipInFlightEffects()
     }
 
@@ -234,7 +203,7 @@ class InboxSidebarTests {
         store.receiveArchiveResponse {
             it.copy(inboxSidebarStatus = it.inboxSidebarStatus.copy(archivedIDs = emptySet(), archiveError = DrawerFailure(DrawerFailure.Action.archive, "Working title", "Offline")))
         }
-        assertTrue(store.state.inboxSidebarRows().any { it.id == "working" })
+        assertTrue(store.state.drawerSessions.recents.any { it.id == "working" })
         clock.advance(5.seconds)
         store.receiveBounded(
             { ((it as? Action.InboxSidebar)?.action) == InboxSidebarFeature.Action.ArchiveErrorCleared },

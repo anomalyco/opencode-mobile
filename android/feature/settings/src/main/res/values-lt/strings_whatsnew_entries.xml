@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Tempiamas seansas seka pirštą</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Šoniniame skydelyje tempiamas seansas dabar lieka tiesiai po pirštu, juda virš antraštės, pasiekęs kraštus slenka sąrašu ir atleidus spyruokliuodamas įsitaiso vietoje.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Gautųjų šoninis skydelis</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Nustatymuose › Eksperimentinis › Šoninis skydelis įjunkite „Gautųjų šoninis skydelis“, kad seansai būtų rodomi kaip gautieji: pirmiausia laukiantys jūsų atsakymo, tada neperskaityti, su projektu ir naujausiu atsakymu. Braukite, kad pažymėtumėte perskaitytą arba archyvuotumėte.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Paruoštas pirmasis seansas</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Susiejus pirmąjį kompiuterį, naujausiame jo projekte dabar atidaromas naujas seansas su keliais klausimais išbandyti, o palietus patvirtinama, kad prisijungėte. Naujai įdiegus programą, „Kas naujo“ taip pat jau pažymėta kaip perskaityta.</string>

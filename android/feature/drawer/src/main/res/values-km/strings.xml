@@ -49,7 +49,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">បានខ្ទាស់</string>
-    <string name="drawer_section_recents">ថ្មីៗ</string>
     <string name="drawer_section_recent">ថ្មីៗ</string>
     <string name="drawer_section_unread">មិនទាន់អាន</string>
     <string name="drawer_section_running">កំពុងដំណើរការ</string>
@@ -65,7 +64,6 @@
     <string name="drawer_list_options_show">បង្ហាញ</string>
     <string name="drawer_list_options_time">ពេលវេលា</string>
     <string name="drawer_list_options_project_subtitle">លាក់ពេលដាក់ជាក្រុមតាមគម្រោង</string>
-    <string name="drawer_list_options_server">ម៉ាស៊ីនមេ</string>
     <string name="drawer_list_options_count">ចំនួនសម័យ</string>
     <string name="drawer_list_options_count_subtitle">លើផ្នែកដែលបានបង្រួម</string>
     <plurals name="drawer_catch_up_session_count">
@@ -92,11 +90,6 @@
         <item quantity="other">លុប %1$d សម័យ?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">វានឹងលុបសម័យទាំងនេះចេញពីម៉ាស៊ីនមេសម្រាប់កម្មវិធីភ្ជាប់ទាំងអស់។</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">ត្រូវការការឆ្លើយតបពីអ្នក</string>
-    <string name="drawer_inbox_working">ធ្វើការ</string>
-    <string name="drawer_inbox_unread">មិនទាន់អាន</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">បើកសម័យ</string>

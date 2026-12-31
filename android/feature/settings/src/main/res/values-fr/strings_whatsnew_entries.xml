@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Le volet suit votre doigt</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Une session déplacée dans le volet latéral reste désormais sous votre doigt, passe au-dessus de l’en-tête, fait défiler la liste près des bords et se cale en place quand vous la relâchez.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Volet de réception</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Activez Volet de réception dans Paramètres › Expérimental › Volet latéral pour voir vos sessions comme une boîte de réception : celles qui attendent votre réponse d’abord, puis les non lues, avec leur projet et la dernière réponse. Balayez une session pour la marquer comme lue ou l’archiver.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Une première session prête</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Le couplage de votre premier ordinateur ouvre désormais une session dans son projet le plus récent, avec quelques questions à essayer. Un appui confirme la connexion. Après une nouvelle installation, les nouveautés sont déjà marquées comme lues.</string>

@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Fästa</string>
-    <string name="drawer_section_recents">Senaste</string>
     <string name="drawer_section_recent">Senaste</string>
     <string name="drawer_section_unread">Olästa</string>
     <string name="drawer_section_running">Körs</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">Visa</string>
     <string name="drawer_list_options_time">Tid</string>
     <string name="drawer_list_options_project_subtitle">Döljs vid gruppering efter projekt</string>
-    <string name="drawer_list_options_server">Server</string>
     <string name="drawer_list_options_count">Antal sessioner</string>
     <string name="drawer_list_options_count_subtitle">På hopfällda sektioner</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">Radera %1$d sessioner?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">De tas bort från servern för alla klienter.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Behöver ditt svar</string>
-    <string name="drawer_inbox_working">Arbetar</string>
-    <string name="drawer_inbox_unread">Olästa</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Öppna sessioner</string>

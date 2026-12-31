@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Собитшуда</string>
-    <string name="drawer_section_recents">Охиринҳо</string>
     <string name="drawer_section_recent">Охиринҳо</string>
     <string name="drawer_section_unread">Нохонда</string>
     <string name="drawer_section_running">Иҷро мешавад</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">Нишон додан</string>
     <string name="drawer_list_options_time">Вақт</string>
     <string name="drawer_list_options_project_subtitle">Ҳангоми гурӯҳбандӣ аз рӯи лоиҳа пинҳон аст</string>
-    <string name="drawer_list_options_server">Сервер</string>
     <string name="drawer_list_options_count">Шумораи сессияҳо</string>
     <string name="drawer_list_options_count_subtitle">Дар бахшҳои ҷамъшуда</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">%1$d сессияро нест мекунед?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Ин онҳоро аз сервер барои ҳамаи муштариён хориҷ мекунад.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Ба посухи шумо ниёз дорад</string>
-    <string name="drawer_inbox_working">Кор карда истодааст</string>
-    <string name="drawer_inbox_unread">Нохонда</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Сессияҳоро кушоед</string>

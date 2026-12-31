@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">সাইডবারে টানলে আঙুলের সঙ্গেই চলে</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">সাইডবারে কোনো সেশন টানলে সেটি এখন ঠিক আঙুলের নিচেই থাকে, হেডারের ওপর দিয়ে চলে, তালিকার কিনারায় গেলে স্ক্রল করে এবং ছেড়ে দিলে নিজের জায়গায় বসে যায়।</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">ইনবক্স সাইডবার</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">সেটিংস › পরীক্ষামূলক › ড্রয়ার-এ ইনবক্স সাইডবার চালু করলে সেশনগুলো ইনবক্সের মতো দেখাবে: আগে যেগুলোতে আপনার ইনপুট দরকার, তারপর অপঠিতগুলো। প্রতিটির সঙ্গে থাকবে প্রকল্প ও সর্বশেষ উত্তর। পঠিত করতে বা সংরক্ষণাগারে পাঠাতে সোয়াইপ করুন।</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">প্রথম সেশন তৈরি</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">প্রথম কম্পিউটার পেয়ার করলে এখন তার সর্বশেষ প্রকল্পে নতুন সেশন খোলে, সঙ্গে থাকে চেষ্টা করার মতো কয়েকটি প্রশ্ন। এক ট্যাপেই সংযোগ নিশ্চিত হয়। নতুন করে ইনস্টল করলে ‘নতুন কী আছে’ আগে থেকেই পঠিত থাকে।</string>

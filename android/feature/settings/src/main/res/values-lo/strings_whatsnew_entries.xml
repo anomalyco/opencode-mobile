@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">ລາກໃນແຖບຂ້າງໄດ້ຕາມນິ້ວ</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">ເຊດຊັນທີ່ເຈົ້າລາກໃນແຖບຂ້າງ ຕອນນີ້ຈະຢູ່ໃຕ້ນິ້ວພໍດີ, ລອຍທັບສ່ວນຫົວ, ເລື່ອນລາຍການເມື່ອລາກເຖິງຂອບ ແລະເດັ້ງເຂົ້າທີ່ເມື່ອປ່ອຍ.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">ແຖບຂ້າງແບບກ່ອງຂາເຂົ້າ</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">ເປີດແຖບຂ້າງແບບກ່ອງຂາເຂົ້າ ໃນການຕັ້ງຄ່າ › ທົດລອງ › ແຖບເມນູຂ້າງ ເພື່ອເບິ່ງເຊດຊັນແບບກ່ອງຂາເຂົ້າ: ລາຍການທີ່ລໍຖ້າເຈົ້າຕອບຈະຢູ່ກ່ອນ, ຕາມດ້ວຍລາຍການຍັງບໍ່ອ່ານ, ແຕ່ລະລາຍການມີໂຄງການ ແລະຄຳຕອບຫຼ້າສຸດ. ປັດເພື່ອໝາຍວ່າອ່ານແລ້ວ ຫຼືຮວບຮວມ.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">ເຊດຊັນທຳອິດພ້ອມໃຊ້</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">ເມື່ອຈັບຄູ່ຄອມພິວເຕີເຄື່ອງທຳອິດ ຕອນນີ້ຈະເປີດເຊດຊັນໃໝ່ໃນໂຄງການຫຼ້າສຸດຂອງເຄື່ອງນັ້ນ, ພ້ອມຄຳຖາມໃຫ້ລອງຖາມ ແລະແຕະເພື່ອຢືນຢັນວ່າເຊື່ອມຕໍ່ແລ້ວ. ການຕິດຕັ້ງໃໝ່ຍັງເລີ່ມດ້ວຍມີຫຍັງໃໝ່ທີ່ໝາຍວ່າອ່ານແລ້ວ.</string>

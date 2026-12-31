@@ -97,7 +97,7 @@ class ExperimentalFeatureTests {
         )
         assertEquals(
             listOf(
-                ExperimentalFeature.inboxSidebar, ExperimentalFeature.sessionList, ExperimentalFeature.sessionLiveActivity,
+                ExperimentalFeature.sessionLiveActivity,
                 ExperimentalFeature.soundEffects, ExperimentalFeature.serverAddressLinks,
             ),
             ExperimentalGroup.drawer.features,
@@ -115,10 +115,12 @@ class ExperimentalFeatureTests {
             "floating-call", "call-tray", "image-link-previews", "living-orb", "new-messages-divider",
             "open-links-from-calls", "audio-in-calls", "server-details", "server-voice", "one-picker",
             "model-picker", "new-model-picker", "custom-model-picker",
+            "inbox-sidebar", "session-list",
         )
         val leftovers = listOf(
             "experimental-all-saved-living-orb", "experimental-all-skip-image-link-previews", "experimental-all-saved-server-voice",
-            "experimental-all-saved-one-picker", "call-style-migrated-living-orb", "call-style-migrated-orb-default",
+            "experimental-all-saved-one-picker", "experimental-all-saved-session-list", "experimental-all-skip-inbox-sidebar",
+            "call-style-migrated-living-orb", "call-style-migrated-orb-default",
         )
         withFreshStorage {
             val defaults = dependency(SharedStore)
@@ -150,7 +152,6 @@ class ExperimentalFeatureTests {
         assertEquals(ai.opencode.core.sharing.SessionListGrouping.None, store.reference(SharedKeys.sessionListGrouping).value)
         assertFalse(store.reference(SharedKeys.sessionListShowsTime).value)
         assertFalse(store.reference(SharedKeys.sessionListShowsProject).value)
-        assertFalse(store.reference(SharedKeys.sessionListShowsServer).value)
         assertTrue(store.reference(SharedKeys.sessionListShowsCount).value)
         assertTrue(store.reference(SharedKeys.sessionListCollapsedSections).value.isEmpty())
 

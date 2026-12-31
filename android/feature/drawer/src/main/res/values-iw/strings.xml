@@ -51,7 +51,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">מוצמדות</string>
-    <string name="drawer_section_recents">אחרונות</string>
     <string name="drawer_section_recent">אחרונות</string>
     <string name="drawer_section_unread">לא נקראו</string>
     <string name="drawer_section_running">פועלות</string>
@@ -69,7 +68,6 @@
     <string name="drawer_list_options_show">הצגה</string>
     <string name="drawer_list_options_time">זמן</string>
     <string name="drawer_list_options_project_subtitle">מוסתר בקיבוץ לפי פרויקט</string>
-    <string name="drawer_list_options_server">שרת</string>
     <string name="drawer_list_options_count">מספר הפעלות</string>
     <string name="drawer_list_options_count_subtitle">במקטעים מכווצים</string>
     <plurals name="drawer_catch_up_session_count">
@@ -102,11 +100,6 @@
         <item quantity="other">למחוק %1$d הפעלות?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">פעולה זו תסיר אותן מהשרת עבור כל הלקוחות.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">דורש את הקלט שלך</string>
-    <string name="drawer_inbox_working">בעבודה</string>
-    <string name="drawer_inbox_unread">לא נקראו</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">פתח הפעלות</string>

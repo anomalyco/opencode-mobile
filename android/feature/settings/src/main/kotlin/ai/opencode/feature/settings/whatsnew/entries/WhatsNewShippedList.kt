@@ -73,7 +73,6 @@ private fun buildEntries(): List<WhatsNewEntry> =
         WhatsNewShipped.voiceWaitsForYou,
         WhatsNewShipped.composerTextSelection,
         WhatsNewShipped.firstPairingReadySession,
-        WhatsNewShipped.inboxSidebarExperiment,
         WhatsNewShipped.drawerDragFollowsFinger,
         WhatsNewShipped.steadierRoundTrip,
         WhatsNewShipped.sendAfterAPause,

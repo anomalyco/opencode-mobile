@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Кашидан дар менюи паҳлуӣ аз пайи ангушт</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Сессияе, ки дар менюи паҳлуӣ мекашед, акнун зери ангуштатон мемонад, аз болои сарлавҳа мегузарад, дар канорҳо рӯйхатро ҳаракат медиҳад ва ҳангоми раҳо кардан ба ҷояш менишинад.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Менюи паҳлуии воридотӣ</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Дар Танзимотҳо › Озмоишӣ › Менюи паҳлуӣ «Менюи паҳлуии воридотӣ»-ро фаъол кунед. Сессияҳо мисли паёмҳои воридотӣ нишон дода мешаванд: аввал ниёзманд ба ҷавоби шумо, баъд нохондаҳо, ҳар кадом бо лоиҳа ва ҷавоби охирин. Барои хондашуда қайд кардан ё ба архив бурдан, ба паҳлу лағжонед.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Сессияи аввали омода</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Ҷуфт кардани компютери аввал акнун дар лоиҳаи охирини он сессияи навро бо чанд саволи намунавӣ мекушояд. Бо як ламс пайвастшавиро тасдиқ мекунед. Пас аз насби нав «Чӣ нав аст» низ аллакай хондашуда ҳисоб мешавад.</string>

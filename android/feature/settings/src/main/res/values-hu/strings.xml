@@ -87,12 +87,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Új munkamenet</string>
     <string name="settings_sessions_open_at_launch_last_session">Legutóbbi munkamenet</string>
     <string name="settings_sessions_open_at_launch_footer">Ezt mutatja az alkalmazás megnyitáskor, vagy ha egy idő után visszatér. Egy adott munkamenetet a menüjében a Megnyitás indításkor lehetőséggel választhat ki.</string>
-    <string name="settings_sessions_servers_header">Munkamenetek megjelenítése innen</string>
-    <string name="settings_sessions_servers_footer">A munkamenetlista a többi szerver munkameneteit is megjeleníti. Ha megnyit egyet, átvált a hozzá tartozó szerverre.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Összes szerver megjelenítése (%1$d)</item>
-        <item quantity="other">Összes szerver megjelenítése (%1$d)</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Kapcsolatok</string>

@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">පැති පැනලයේ ඇදීම ඇඟිල්ල අනුව යයි</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">පැති පැනලයේ ඇදගෙන යන සැසිය දැන් ඔබේ ඇඟිල්ල යටම රැඳෙයි, ශීර්ෂයට ඉහළින් ගමන් කරයි, දාරවලදී ලැයිස්තුව අනුචලනය කරයි. අතහැරිය විට එය නියම තැනට පනියි.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">එන ලිපි පැති පැනලය</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">සැසි එන ලිපි ලෙස බැලීමට සැකසීම් › පර්යේෂණාත්මක › පැති පැනලය හි එන ලිපි පැති පැනලය සක්‍රිය කරන්න. ඔබේ පිළිතුර අවශ්‍ය ඒවා මුලින්ද, නොකියවූ ඒවා ඊළඟටද, ඒවායේ ව්යාපෘතිය සහ නවතම පිළිතුර සමඟ පෙන්වයි. කියවූ ලෙස ලකුණු කිරීමට හෝ සංරක්ෂණය කිරීමට ස්වයිප් කරන්න.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">සූදානම් කළ පළමු සැසිය</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">පළමු පරිගණකය යුගල කළ විට දැන් එහි මෑතම ව්යාපෘතියේ නව සැසියක් විවෘත වෙයි. අසා බැලීමට ප්රශ්න කිහිපයක්ද ඇත. තට්ටු කිරීමකින් සම්බන්ධ වී ඇති බව තහවුරු වෙයි. අලුතින් ස්ථාපනය කළ විට අලුත් දේ දැනටමත් කියවූ ලෙස සලකයි.</string>

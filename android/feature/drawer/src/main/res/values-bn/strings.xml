@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">পিন করা</string>
-    <string name="drawer_section_recents">সাম্প্রতিক</string>
     <string name="drawer_section_recent">সাম্প্রতিক</string>
     <string name="drawer_section_unread">অপঠিত</string>
     <string name="drawer_section_running">চলছে</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">দেখান</string>
     <string name="drawer_list_options_time">সময়</string>
     <string name="drawer_list_options_project_subtitle">প্রকল্প অনুযায়ী গোষ্ঠীবদ্ধ থাকলে লুকানো থাকে</string>
-    <string name="drawer_list_options_server">সার্ভার</string>
     <string name="drawer_list_options_count">সেশনের সংখ্যা</string>
     <string name="drawer_list_options_count_subtitle">সঙ্কুচিত বিভাগে</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">%1$dটি সেশন মুছবেন?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">এতে সেশনগুলো সব ক্লায়েন্টের জন্য সার্ভার থেকে মুছে যাবে।</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">আপনার ইনপুট প্রয়োজন</string>
-    <string name="drawer_inbox_working">কাজ চলছে</string>
-    <string name="drawer_inbox_unread">অপঠিত</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">সেশন খুলুন</string>

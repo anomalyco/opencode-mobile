@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Mahkamlangan</string>
-    <string name="drawer_section_recents">Oxirgilar</string>
     <string name="drawer_section_recent">Oxirgilar</string>
     <string name="drawer_section_unread">O‘qilmagan</string>
     <string name="drawer_section_running">Ishlamoqda</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">Ko‘rsatish</string>
     <string name="drawer_list_options_time">Vaqt</string>
     <string name="drawer_list_options_project_subtitle">Loyiha bo‘yicha guruhlanganda yashiriladi</string>
-    <string name="drawer_list_options_server">Server</string>
     <string name="drawer_list_options_count">Sessiyalar soni</string>
     <string name="drawer_list_options_count_subtitle">Yig‘ilgan bo‘limlarda</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">%1$d ta sessiya o‘chirilsinmi?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Bu ularni barcha mijozlar uchun serverdan o‘chiradi.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Javobingiz kerak</string>
-    <string name="drawer_inbox_working">Bajarilmoqda</string>
-    <string name="drawer_inbox_unread">O‘qilmagan</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Sessiyalarni ochish</string>

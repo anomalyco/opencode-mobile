@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">کشیدن در نوار کناری همراه با انگشت</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">جلسه‌ای که در نوار کناری می‌کشید اکنون دقیقاً زیر انگشت شما می‌ماند، از روی سرصفحه عبور می‌کند، در لبه‌ها فهرست را اسکرول می‌کند و هنگام رها کردن با نرمی در جایش می‌نشیند.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">نوار کناری صندوق ورودی</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">«نوار کناری صندوق ورودی» را در تنظیمات › آزمایشی › منوی کشویی روشن کنید تا جلساتتان را مثل یک صندوق ورودی ببینید: اول مواردی که نیاز به ورودی شما دارند، بعد خوانده‌نشده‌ها، هرکدام با پروژه و آخرین پاسخش. برای خوانده‌شده یا بایگانی کردن هر جلسه، آن را بکشید.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">اولین جلسه آماده</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">جفت‌سازی اولین رایانه حالا یک جلسه جدید در آخرین پروژه‌اش باز می‌کند، همراه با چند سؤال پیشنهادی و یک ضربه برای تأیید اتصال. در نصب جدید هم «تازه‌ها» از قبل خوانده‌شده است.</string>

@@ -91,16 +91,6 @@
     <string name="settings_sessions_open_at_launch_new_session">جلسة جديدة</string>
     <string name="settings_sessions_open_at_launch_last_session">آخر جلسة</string>
     <string name="settings_sessions_open_at_launch_footer">ما يعرضه التطبيق عند فتحه أو العودة إليه بعد فترة. اختر جلسة عبر «فتح عند بدء التشغيل» في قائمتها.</string>
-    <string name="settings_sessions_servers_header">إظهار الجلسات من</string>
-    <string name="settings_sessions_servers_footer">تعرض قائمة الجلسات أيضًا الجلسات من خوادمك الأخرى، وعند فتح أي جلسة يتم التبديل إلى خادمها.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="zero">إظهار كل الخوادم (%1$d)</item>
-        <item quantity="one">إظهار خادم واحد (%1$d)</item>
-        <item quantity="two">إظهار كلا الخادمين (%1$d)</item>
-        <item quantity="few">إظهار كل الخوادم (%1$d)</item>
-        <item quantity="many">إظهار كل الخوادم (%1$d)</item>
-        <item quantity="other">إظهار كل الخوادم (%1$d)</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">الاتصالات</string>

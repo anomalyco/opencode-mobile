@@ -23,8 +23,6 @@
     <string name="core_experiment_background_call_intent_title">بیک گراؤنڈ کال شارٹ کٹ</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode سیشن ڈیلیگیٹر</string>
     <string name="core_experiment_share_screen_with_agents_title">ایجنٹس کے ساتھ اسکرین کا اشتراک کریں</string>
-    <string name="core_experiment_inbox_sidebar_title">ان باکس سائیڈ بار</string>
-    <string name="core_experiment_session_list_title">سیشن فہرست کے اختیارات</string>
     <string name="core_experiment_session_live_activity_title">سیشن کی لائیو اپ ڈیٹس</string>
     <string name="core_experiment_sound_effects_title">صوتی اثرات</string>
     <string name="core_experiment_server_address_links_title">سرور کے پتے سے لنکس کھولیں</string>

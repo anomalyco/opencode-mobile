@@ -87,12 +87,6 @@
     <string name="settings_sessions_open_at_launch_new_session">ახალი სესია</string>
     <string name="settings_sessions_open_at_launch_last_session">ბოლო სესია</string>
     <string name="settings_sessions_open_at_launch_footer">რას აჩვენებს აპი გახსნისას ან გარკვეული დროის შემდეგ დაბრუნებისას. სესიის ასარჩევად მის მენიუში გამოიყენეთ „გაშვებისას გახსნა“.</string>
-    <string name="settings_sessions_servers_header">სესიების ჩვენება სერვერებიდან</string>
-    <string name="settings_sessions_servers_footer">სესიების სიაში თქვენი სხვა სერვერების სესიებიც გამოჩნდება. რომელიმეს გახსნისას მის სერვერზე გადაერთვებით.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">ყველა %1$d სერვერის ჩვენება</item>
-        <item quantity="other">ყველა %1$d სერვერის ჩვენება</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">კავშირები</string>

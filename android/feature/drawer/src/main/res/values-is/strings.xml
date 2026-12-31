@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Festar</string>
-    <string name="drawer_section_recents">Nýlegt</string>
     <string name="drawer_section_recent">Nýlegt</string>
     <string name="drawer_section_unread">Ólesið</string>
     <string name="drawer_section_running">Í gangi</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">Sýna</string>
     <string name="drawer_list_options_time">Tími</string>
     <string name="drawer_list_options_project_subtitle">Falið þegar flokkað er eftir verkefni</string>
-    <string name="drawer_list_options_server">Netþjónn</string>
     <string name="drawer_list_options_count">Fjöldi setna</string>
     <string name="drawer_list_options_count_subtitle">Á samandregnum hlutum</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">Eyða %1$d setum?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Þetta fjarlægir þær af netþjóninum fyrir öll biðlaraforrit.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Þarf svar frá þér</string>
-    <string name="drawer_inbox_working">Að vinna</string>
-    <string name="drawer_inbox_unread">Ólesið</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Opna setur</string>

@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">ჩამაგრებული</string>
-    <string name="drawer_section_recents">ბოლო</string>
     <string name="drawer_section_recent">ბოლო</string>
     <string name="drawer_section_unread">წაუკითხავი</string>
     <string name="drawer_section_running">მიმდინარეობს</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">ჩვენება</string>
     <string name="drawer_list_options_time">დრო</string>
     <string name="drawer_list_options_project_subtitle">დამალულია პროექტის მიხედვით დაჯგუფებისას</string>
-    <string name="drawer_list_options_server">სერვერი</string>
     <string name="drawer_list_options_count">სესიების რაოდენობა</string>
     <string name="drawer_list_options_count_subtitle">ჩაკეცილ სექციებზე</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">წაიშალოს %1$d სესია?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">ეს სესიები სერვერიდან ყველა კლიენტისთვის წაიშლება.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">საჭიროა თქვენი პასუხი</string>
-    <string name="drawer_inbox_working">მუშაობს</string>
-    <string name="drawer_inbox_unread">წაუკითხავი</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">სესიების გახსნა</string>

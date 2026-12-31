@@ -87,12 +87,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Yeni sessiya</string>
     <string name="settings_sessions_open_at_launch_last_session">Son sessiya</string>
     <string name="settings_sessions_open_at_launch_footer">Tətbiqi açdıqda və ya bir müddət sonra qayıtdıqda nə göstəriləcəyi. Sessiya seçmək üçün onun menyusundan «Açılışda aç» seçin.</string>
-    <string name="settings_sessions_servers_header">Sessiyaları buradan göstər</string>
-    <string name="settings_sessions_servers_footer">Sessiya siyahısı digər serverlərinizdəki sessiyaları da göstərir. Birini açdıqda onun serverinə keçilir.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Bütün %1$d serveri göstər</item>
-        <item quantity="other">Bütün %1$d serveri göstər</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Əlaqələr</string>

@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">سائیڈ بار ڈریگ تہاڈی اُنگل نال چلدا اے</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">سائیڈ بار وچ جیہڑا سیشن تسیں کھچدے او، اوہ ہن بالکل تہاڈی اُنگل دے تھلے رہندا اے، ہیڈر دے اُتوں لنگھدا اے، کناریاں تے فہرست نوں سکرول کردا اے، تے چھڈن تے جھٹ اپنی تھاں تے بیٹھ جاندا اے۔</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">ان باکس سائیڈ بار</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">اپنے سیشناں نوں ان باکس وانگ ویکھن لئی ترتیبات › تجرباتی › ڈراور وچ ان باکس سائیڈ بار چالو کرو: پہلاں اوہ جہناں لئی تہاڈا ان پٹ چاہیدا اے، فیر اَن پڑھے، ہر اک اپنے پروجیکٹ تے تازہ ترین جواب نال۔ کسے نوں پڑھیا ہویا کرن یا آرکائیو کرن لئی سوائپ کرو۔</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">پہلا سیشن بالکل تیار</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">اپنا پہلا کمپیوٹر پیئر کرن تے ہن اوس دے سبھ توں حالیہ پروجیکٹ وچ نواں سیشن کھلدا اے، ازمائن لئی کجھ سوالاں نال، تے اک ٹیپ پکا کر دیندا اے کہ تسیں جڑ گئے او۔ نویں انسٹال تے “نواں کیہ اے” پہلے ای پڑھیا ہویا ہوندا اے۔</string>

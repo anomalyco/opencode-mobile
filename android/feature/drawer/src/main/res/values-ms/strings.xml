@@ -49,7 +49,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Disematkan</string>
-    <string name="drawer_section_recents">Terkini</string>
     <string name="drawer_section_recent">Terkini</string>
     <string name="drawer_section_unread">Belum dibaca</string>
     <string name="drawer_section_running">Berjalan</string>
@@ -65,7 +64,6 @@
     <string name="drawer_list_options_show">Tunjukkan</string>
     <string name="drawer_list_options_time">Masa</string>
     <string name="drawer_list_options_project_subtitle">Disembunyikan apabila dikumpulkan mengikut projek</string>
-    <string name="drawer_list_options_server">Pelayan</string>
     <string name="drawer_list_options_count">Bilangan sesi</string>
     <string name="drawer_list_options_count_subtitle">Pada bahagian yang diruntuhkan</string>
     <plurals name="drawer_catch_up_session_count">
@@ -92,11 +90,6 @@
         <item quantity="other">Padam %1$d sesi?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Ini mengalih keluar sesi tersebut daripada pelayan untuk semua klien.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Memerlukan input anda</string>
-    <string name="drawer_inbox_working">Sedang bekerja</string>
-    <string name="drawer_inbox_unread">Belum dibaca</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Buka sesi</string>

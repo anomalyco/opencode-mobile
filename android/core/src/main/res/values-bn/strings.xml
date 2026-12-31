@@ -23,8 +23,6 @@
     <string name="core_experiment_background_call_intent_title">ব্যাকগ্রাউন্ড কল শর্টকাট</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode সেশন ডেলিগেটর</string>
     <string name="core_experiment_share_screen_with_agents_title">এজেন্টদের সাথে স্ক্রিন শেয়ার করুন</string>
-    <string name="core_experiment_inbox_sidebar_title">ইনবক্স সাইডবার</string>
-    <string name="core_experiment_session_list_title">সেশন তালিকার বিকল্প</string>
     <string name="core_experiment_session_live_activity_title">সেশনের লাইভ আপডেট</string>
     <string name="core_experiment_sound_effects_title">শব্দ প্রভাব</string>
     <string name="core_experiment_server_address_links_title">সার্ভারের ঠিকানা অনুযায়ী লিঙ্ক খুলুন</string>

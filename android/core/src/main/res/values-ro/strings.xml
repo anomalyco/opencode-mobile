@@ -23,8 +23,6 @@
     <string name="core_experiment_background_call_intent_title">Scurtătură pentru apel în fundal</string>
     <string name="core_experiment_voice_session_delegator_title">Delegator de sesiuni OpenCode</string>
     <string name="core_experiment_share_screen_with_agents_title">Distribuie ecranul agenților</string>
-    <string name="core_experiment_inbox_sidebar_title">Panou lateral de mesaje</string>
-    <string name="core_experiment_session_list_title">Opțiuni pentru lista de sesiuni</string>
     <string name="core_experiment_session_live_activity_title">Actualizări live ale sesiunii</string>
     <string name="core_experiment_sound_effects_title">Efecte sonore</string>
     <string name="core_experiment_server_address_links_title">Deschide linkuri după adresa serverului</string>

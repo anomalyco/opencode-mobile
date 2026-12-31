@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Il trascinamento segue il dito</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Una sessione trascinata nel pannello laterale ora resta sotto il dito, passa sopra l\'intestazione, fa scorrere l\'elenco ai bordi e scatta al suo posto quando la rilasci.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Pannello laterale con posta in arrivo</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Attiva Posta in arrivo in Impostazioni › Sperimentale › Pannello laterale per vedere prima le sessioni che richiedono una risposta, poi quelle da leggere, ciascuna con progetto e ultima risposta. Scorri per segnarle come lette o archiviarle.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">La prima sessione è pronta</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Quando associ il primo computer, ora si apre una nuova sessione nel suo progetto più recente, con alcune domande da provare. Un tocco conferma la connessione. Nelle nuove installazioni, Novità risulta già letto.</string>

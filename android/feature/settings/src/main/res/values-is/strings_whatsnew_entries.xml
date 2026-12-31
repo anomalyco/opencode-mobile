@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Hliðarvalmyndin fylgir fingrinum</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Seta sem þú dregur í hliðarvalmyndinni helst nú beint undir fingrinum, færist yfir hausinn, flettir listanum við jaðrana og smellur á sinn stað þegar þú sleppir.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Innhólf í hliðarvalmynd</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Kveiktu á Innhólf í hliðarvalmynd í Stillingar › Tilraunakennt › Hliðarvalmynd til að sjá seturnar sem innhólf: fyrst þær sem bíða eftir þér, svo ólesnar, hver með sínu verkefni og nýjasta svari. Strjúktu til að merkja setu lesna eða setja hana í skjalasafn.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Fyrsta setan tilbúin</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Þegar þú parar fyrstu tölvuna opnast nú ný seta í síðast notaða verkefninu, með nokkrum spurningum til að prófa. Eitt pikk staðfestir tenginguna. Við nýja uppsetningu er Hvað er nýtt líka merkt sem lesið.</string>

@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Сессии следуют за пальцем</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">При перетаскивании в боковой панели сессия теперь остаётся под пальцем, проходит поверх заголовка, прокручивает список у его краёв и плавно встаёт на место, когда вы её отпускаете.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Входящие в боковой панели</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Включите «Входящие в боковой панели» в разделе «Настройки › Экспериментальный › Боковая панель». Сначала будут сессии, где нужен ваш ответ, затем непрочитанные — с проектом и последним ответом в каждой. Смахните сессию, чтобы отметить её прочитанной или архивировать.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Первая сессия уже готова</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">После сопряжения с первым компьютером теперь открывается новая сессия в его последнем проекте с примерами вопросов. Одно нажатие подтверждает подключение. При новой установке раздел «Что нового» уже отмечен прочитанным.</string>

@@ -86,11 +86,6 @@
     <string name="settings_sessions_open_at_launch_new_session">新しいセッション</string>
     <string name="settings_sessions_open_at_launch_last_session">前回のセッション</string>
     <string name="settings_sessions_open_at_launch_footer">アプリを開いたときや、しばらく離れて戻ったときに表示する画面です。セッションのメニューにある「起動時に開く」から、開くセッションを選べます。</string>
-    <string name="settings_sessions_servers_header">セッションの表示元</string>
-    <string name="settings_sessions_servers_footer">他のサーバーのセッションもセッション一覧に表示されます。開くとそのサーバーに切り替わります。</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="other">%1$d台のサーバーをすべて表示</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">接続</string>

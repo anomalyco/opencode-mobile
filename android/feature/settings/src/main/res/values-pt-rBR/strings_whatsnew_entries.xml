@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Arraste no painel acompanha o dedo</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Ao arrastar uma sessão no painel lateral, ela fica sob seu dedo, passa por cima do cabeçalho, rola a lista nas bordas e se encaixa no lugar ao soltar.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Caixa de entrada no painel lateral</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Ative Caixa de entrada no painel lateral em Configurações › Experimental › Painel lateral para ver suas sessões como uma caixa de entrada: primeiro as que precisam de você, depois as não lidas, cada uma com seu projeto e a última resposta. Deslize para marcar como lida ou arquivar.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Primeira sessão pronta</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Ao emparelhar seu primeiro computador, uma nova sessão abre no projeto mais recente, com algumas perguntas para experimentar, e um toque confirma a conexão. Novas instalações também começam com Novidades já marcadas como lidas.</string>

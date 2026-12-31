@@ -23,8 +23,6 @@
     <string name="core_experiment_background_call_intent_title">Taustakõne otsetee</string>
     <string name="core_experiment_voice_session_delegator_title">OpenCode\'i seansside delegeerija</string>
     <string name="core_experiment_share_screen_with_agents_title">Jaga ekraani agentidega</string>
-    <string name="core_experiment_inbox_sidebar_title">Postkasti külgriba</string>
-    <string name="core_experiment_session_list_title">Seansiloendi valikud</string>
     <string name="core_experiment_session_live_activity_title">Seansi reaalajauuendused</string>
     <string name="core_experiment_sound_effects_title">Heliefektid</string>
     <string name="core_experiment_server_address_links_title">Ava lingid serveri aadressi järgi</string>

@@ -89,14 +89,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Nova seja</string>
     <string name="settings_sessions_open_at_launch_last_session">Zadnja seja</string>
     <string name="settings_sessions_open_at_launch_footer">Kaj aplikacija prikaže, ko jo odprete ali se po daljšem času vrnete vanjo. Izberite sejo z možnostjo »Odpri ob zagonu« v njenem meniju.</string>
-    <string name="settings_sessions_servers_header">Prikaži seje s strežnikov</string>
-    <string name="settings_sessions_servers_footer">Seznam sej prikazuje tudi seje z vaših drugih strežnikov. Če katero odprete, preklopite na njen strežnik.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Prikaži %1$d strežnik</item>
-        <item quantity="two">Prikaži vse strežnike (%1$d)</item>
-        <item quantity="few">Prikaži vse %1$d strežnike</item>
-        <item quantity="other">Prikaži vseh %1$d strežnikov</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Povezave</string>

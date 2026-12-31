@@ -54,7 +54,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">مثبّتة</string>
-    <string name="drawer_section_recents">الأخيرة</string>
     <string name="drawer_section_recent">الأخيرة</string>
     <string name="drawer_section_unread">غير مقروءة</string>
     <string name="drawer_section_running">قيد التشغيل</string>
@@ -75,7 +74,6 @@
     <string name="drawer_list_options_show">إظهار</string>
     <string name="drawer_list_options_time">الوقت</string>
     <string name="drawer_list_options_project_subtitle">مخفي عند التجميع حسب المشروع</string>
-    <string name="drawer_list_options_server">الخادم</string>
     <string name="drawer_list_options_count">عدد الجلسات</string>
     <string name="drawer_list_options_count_subtitle">في الأقسام المطوية</string>
     <plurals name="drawer_catch_up_session_count">
@@ -117,11 +115,6 @@
         <item quantity="other">حذف %1$d جلسة؟</item>
     </plurals>
     <string name="drawer_delete_sessions_message">سيزيل هذا الجلسات من الخادم لجميع العملاء.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">تحتاج إلى إدخالك</string>
-    <string name="drawer_inbox_working">قيد العمل</string>
-    <string name="drawer_inbox_unread">غير مقروءة</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">فتح الجلسات</string>

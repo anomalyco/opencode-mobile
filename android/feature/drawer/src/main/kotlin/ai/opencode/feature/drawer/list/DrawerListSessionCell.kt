@@ -4,10 +4,8 @@ import ai.opencode.core.R as CoreR
 import ai.opencode.core.motion.MotionRole
 import ai.opencode.core.motion.MotionPhase
 import ai.opencode.core.ui.AccessibilityFocusRequest
-import ai.opencode.core.ui.OpenCodeIcon
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
-import ai.opencode.core.ui.SFSymbol
 import ai.opencode.core.ui.accessibilityFocusRequest
 import ai.opencode.feature.drawer.HomeFeature.State.Indicator
 import ai.opencode.feature.drawer.R
@@ -18,9 +16,6 @@ import ai.opencode.feature.drawer.style.DrawerSelectionStyle
 import ai.opencode.feature.drawer.style.DrawerTone
 import ai.opencode.feature.drawer.style.DrawerTunables
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,7 +27,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.MaterialTheme
@@ -172,7 +166,7 @@ fun DrawerListSessionCell(
     val moveUpLabel = stringResource(R.string.drawer_move_up)
     val moveDownLabel = stringResource(R.string.drawer_move_down)
     val design = row.design
-    val minRowHeight = if (design?.twoLine == true) DrawerListSessionCell.twoLineRowHeight else DrawerMetrics.rowHeight
+    val minRowHeight = if (design.twoLine) DrawerListSessionCell.twoLineRowHeight else DrawerMetrics.rowHeight
     val rail = if (row.grouped) projectRailColor(colors, row.increasedContrast) else null
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
@@ -183,11 +177,7 @@ fun DrawerListSessionCell(
 
     val failed = row.unsent == DrawerListRow.Unsent.Failed
     val hasStatus = row.indicator != Indicator.none || failed
-    val emphasized = if (design != null) {
-        row.indicator == Indicator.attention || row.indicator == Indicator.unread || failed
-    } else {
-        hasStatus
-    }
+    val emphasized = row.indicator == Indicator.attention || row.indicator == Indicator.unread || failed
     val emphasis = DrawerRowEmphasis.of(selected = row.selected, muted = row.muted, hasIndicator = emphasized)
     val weight = emphasis.weight(DrawerTunables.unreadWeight, DrawerTunables.readWeight)
     // While the drawer selects, the chosen rows' tint stands in for the open session's mark.
@@ -202,27 +192,6 @@ fun DrawerListSessionCell(
         else -> colors.text.copy(alpha = colors.text.alpha * emphasis.opacity(row.increasedContrast, DrawerTunables.readOpacity))
     }
     val titleStyle = DrawerListFonts.font(DrawerTunables.rowFont.font, weight)
-
-    // The dot and the ring arrive on `MotionRole.MicroIn` and leave on its exit, cross-fading under
-    // Reduce Motion, for the same session; another row's arrives in place.
-    val previousID = remember { arrayOf(row.session.id) }
-    val animateStatus = previousID[0] == row.session.id
-    previousID[0] = row.session.id
-    val statusPhase = if (hasStatus) MotionPhase.Enter else MotionPhase.Exit
-    val statusSpec = if (animateStatus) MotionRole.MicroIn.animation<Float>(statusPhase, row.reducedMotion) else snap()
-    val ringAlpha by animateFloatAsState(if (row.indicator == Indicator.running) 1f else 0f, statusSpec, label = "ring")
-    val dotAlpha by animateFloatAsState(
-        if (row.indicator == Indicator.attention || row.indicator == Indicator.unread) 1f else 0f,
-        statusSpec,
-        label = "dot",
-    )
-    val failedAlpha by animateFloatAsState(if (failed) 1f else 0f, statusSpec, label = "failed")
-    // The title makes room for the status on the indicator's own spring.
-    val statusInset by animateDpAsState(
-        if (!hasStatus) 0.dp else DrawerListSessionCell.indicatorSize + DrawerTunables.statusGap,
-        if (animateStatus && !row.reducedMotion) MotionRole.MicroIn.animation() else snap(),
-        label = "status-inset",
-    )
 
     // The card-edge fade: on with the first dp of slide, reaching full strength on `MotionRole.Swap`.
     val masking by remember(row.reducedMotion) { derivedStateOf { DrawerRevealFade.masks(row.reducedMotion, reveal.offset) } }
@@ -344,7 +313,7 @@ fun DrawerListSessionCell(
                     interaction = DrawerRowInteraction(
                         sessionID = row.session.id,
                         reorderable = row.unsent == null && row.draggable,
-                        holdable = row.unsent == null && !row.remote,
+                        holdable = row.unsent == null,
                         isPinnedSection = row.isPinnedSection,
                         select = { currentActions.select() },
                         pressed = { currentActions.pressed() },
@@ -375,17 +344,17 @@ fun DrawerListSessionCell(
                     stateDescription = listOfNotNull(chosen, row.accessibilityValue.ifEmpty { null }).joinToString(", ")
                     role = Role.Button
                     onClick { currentActions.select(); true }
-                    if (row.checked == null && row.unsent == null && !row.remote) onLongClick(selectLabel) { currentActions.held(); true }
+                    if (row.checked == null && row.unsent == null) onLongClick(selectLabel) { currentActions.held(); true }
                     customActions = buildList {
-                        if (row.unsent == null && !row.remote) {
+                        if (row.unsent == null) {
                             add(CustomAccessibilityAction(pinLabel) { currentActions.togglePin(); true })
                             add(CustomAccessibilityAction(renameLabel) { currentActions.rename(); true })
                             add(CustomAccessibilityAction(readLabel) { currentActions.toggleRead(); true })
                             add(CustomAccessibilityAction(muteLabel) { currentActions.toggleMute(); true })
                             if (row.hidden) add(CustomAccessibilityAction(unhideLabel) { currentActions.toggleHidden(); true })
                         }
-                        if (!row.remote) add(CustomAccessibilityAction(deleteLabel) { currentActions.delete(); true })
-                        if (row.isPinnedSection && !row.remote) {
+                        add(CustomAccessibilityAction(deleteLabel) { currentActions.delete(); true })
+                        if (row.isPinnedSection) {
                             add(CustomAccessibilityAction(moveUpLabel) { currentActions.movePinUp(); true })
                             add(CustomAccessibilityAction(moveDownLabel) { currentActions.movePinDown(); true })
                         }
@@ -413,82 +382,16 @@ fun DrawerListSessionCell(
                 contentAlignment = Alignment.CenterStart,
             ) {
                 val side = DrawerListProjectTile.side(DrawerTunables.projectIconSize, density.fontScale)
-                if (design != null) {
-                    DesignedRowBody(
-                        row = row,
-                        design = design,
-                        titleStyle = titleStyle,
-                        titleColor = titleColor,
-                        tileSide = side,
-                        hasStatus = hasStatus,
-                        failed = failed,
-                        reveal = reveal,
-                    )
-                } else {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(start = DrawerMetrics.textInset, end = DrawerMetrics.trailingInset),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        // The check takes the project tile's place while the drawer selects.
-                        SelectionLead(
-                            checked = row.checked,
-                            restWidth = if (row.project != null) side + DrawerTunables.projectIconGap else 0.dp,
-                            selectWidth = side + DrawerTunables.projectIconGap,
-                            checkSize = 20.dp,
-                        ) {
-                            if (row.project != null) {
-                                DrawerListProjectTile(
-                                    project = row.project,
-                                    server = row.server,
-                                    muted = row.muted,
-                                    side = side,
-                                    increasedContrast = row.increasedContrast,
-                                    reducedMotion = row.reducedMotion,
-                                )
-                            }
-                        }
-                        DrawerListTitleView(
-                            text = row.session.title,
-                            style = titleStyle,
-                            color = titleColor,
-                            fade = DrawerTunables.titleFade,
-                            time = row.time,
-                            reducedMotion = row.reducedMotion,
-                            modifier = Modifier.weight(1f).padding(end = statusInset.coerceAtLeast(0.dp)),
-                            revealProgress = { reveal.progress },
-                        )
-                    }
-                    // The status, at the trailing end of the title's line.
-                    Box(
-                        Modifier
-                            .align(Alignment.CenterEnd)
-                            .padding(end = DrawerMetrics.trailingInset)
-                            .size(DrawerListSessionCell.indicatorSize),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        DrawerListActivityRing(
-                            isSpinning = row.indicator == Indicator.running && !row.reducedMotion,
-                            opaqueTail = row.increasedContrast,
-                            modifier = Modifier.size(14.dp).graphicsLayer { alpha = ringAlpha },
-                        )
-                        OpenCodeIcon(
-                            SFSymbol.CircleFill,
-                            contentDescription = null,
-                            size = (11 * density.fontScale).dp,
-                            tint = if (row.indicator == Indicator.attention) colors.warning else colors.signal,
-                            modifier = Modifier.graphicsLayer { alpha = dotAlpha },
-                        )
-                        OpenCodeIcon(
-                            "exclamationmark.circle.fill",
-                            contentDescription = null,
-                            size = (15 * density.fontScale).dp,
-                            tint = colors.danger,
-                            modifier = Modifier.graphicsLayer { alpha = failedAlpha },
-                        )
-                    }
-                }
+                DesignedRowBody(
+                    row = row,
+                    design = design,
+                    titleStyle = titleStyle,
+                    titleColor = titleColor,
+                    tileSide = side,
+                    hasStatus = hasStatus,
+                    failed = failed,
+                    reveal = reveal,
+                )
             }
         }
     }
@@ -526,7 +429,6 @@ private fun DesignedRowBody(
             restWidth = if (showTile) tileSide + DrawerTunables.projectIconGap else 0.dp,
             selectWidth = tileSide + DrawerTunables.projectIconGap,
             checkSize = 20.dp,
-            modifier = if (design.twoLine && showTile) Modifier.align(Alignment.Top) else Modifier,
         ) {
             if (showTile && row.project != null) {
                 DrawerListProjectTile(
@@ -585,46 +487,23 @@ private fun DesignedRowBody(
                 }
             }
             if (design.twoLine) {
-                val server = if (design.showServer) row.serverLabel else null
                 val project = if (design.showProject) row.project?.name else null
                 Row(
                     Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Row(
-                        Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        if (server != null) {
-                            Text(
-                                text = server,
-                                style = metaStyle,
-                                color = colors.tertiaryText,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = if (project != null) Modifier.widthIn(max = 104.dp) else Modifier.weight(1f, fill = false),
-                            )
-                        }
-                        if (server != null && project != null) {
-                            Text(
-                                text = "/",
-                                style = metaStyle,
-                                color = colors.tertiaryText.copy(alpha = 0.5f),
-                                maxLines = 1,
-                            )
-                        }
-                        if (project != null) {
-                            Text(
-                                text = project,
-                                style = metaStyle,
-                                color = colors.tertiaryText,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
-                        }
+                    if (project != null) {
+                        Text(
+                            text = project,
+                            style = metaStyle,
+                            color = colors.tertiaryText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        Spacer(Modifier.weight(1f))
                     }
                     if (design.showTime && row.time.isNotEmpty()) {
                         Text(

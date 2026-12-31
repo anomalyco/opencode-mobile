@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Влечењето во страничното мени го следи прстот</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Сесијата што ја влечеш во страничното мени сега останува точно под прстот, минува над заглавието, го лизга списокот на рабовите и се сместува на место кога ќе ја пуштиш.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Сандаче во страничното мени</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Вклучи Сандаче во страничното мени во Поставки › Експериментален › Странично мени за приказ на сесиите како сандаче: прво оние што чекаат твој одговор, па непрочитаните, секоја со проектот и најновиот одговор. Лизгај за да означиш сесија како прочитана или да ја архивираш.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Подготвена прва сесија</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Спарувањето на првиот компјутер сега отвора нова сесија во неговиот најнов проект, со неколку прашања за проба, а еден допир потврдува дека си поврзан. При нова инсталација, Што е ново веќе е означено како прочитано.</string>

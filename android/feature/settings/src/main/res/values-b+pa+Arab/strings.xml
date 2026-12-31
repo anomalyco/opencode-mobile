@@ -87,12 +87,6 @@
     <string name="settings_sessions_open_at_launch_new_session">نواں سیشن</string>
     <string name="settings_sessions_open_at_launch_last_session">آخری سیشن</string>
     <string name="settings_sessions_open_at_launch_footer">جدوں تسیں ایپ کھولو یا کجھ دیر بعد واپس آؤ تاں ایپ کیہ وکھاؤندی اے۔ کسے سیشن نوں اوہدے مینو وچ \"لانچ تے کھولو\" نال چنو۔</string>
-    <string name="settings_sessions_servers_header">ایہناں توں سیشن وکھاؤ</string>
-    <string name="settings_sessions_servers_footer">سیشن دی فہرست تہاڈے ہور سرورز دے سیشن وی وکھاندی اے۔ کسے نوں کھولن نال تسیں اوس دے سرور تے چلے جاؤ گے۔</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">سارا %1$d سرور وکھاؤ</item>
-        <item quantity="other">سارے %1$d سرورز وکھاؤ</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">کنکشنز</string>

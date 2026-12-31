@@ -88,13 +88,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Nova sesija</string>
     <string name="settings_sessions_open_at_launch_last_session">Posljednja sesija</string>
     <string name="settings_sessions_open_at_launch_footer">Šta aplikacija prikazuje kad je otvoriš ili se vratiš nakon nekog vremena. Odaberi sesiju opcijom Otvori pri pokretanju u njenom meniju.</string>
-    <string name="settings_sessions_servers_header">Prikaži sesije sa</string>
-    <string name="settings_sessions_servers_footer">Lista sesija prikazuje i sesije s tvojih ostalih servera. Otvaranjem neke od njih prebacuješ se na njen server.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Prikaži sve servere (%1$d)</item>
-        <item quantity="few">Prikaži sva %1$d servera</item>
-        <item quantity="other">Prikaži svih %1$d servera</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Veze</string>

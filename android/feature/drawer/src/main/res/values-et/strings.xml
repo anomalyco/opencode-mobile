@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Kinnitatud</string>
-    <string name="drawer_section_recents">Hiljutised</string>
     <string name="drawer_section_recent">Hiljutised</string>
     <string name="drawer_section_unread">Lugemata</string>
     <string name="drawer_section_running">Töös</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">Näita</string>
     <string name="drawer_list_options_time">Aeg</string>
     <string name="drawer_list_options_project_subtitle">Peidetud projekti järgi rühmitamisel</string>
-    <string name="drawer_list_options_server">Server</string>
     <string name="drawer_list_options_count">Seansside arv</string>
     <string name="drawer_list_options_count_subtitle">Ahendatud jaotistel</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">Kas kustutada %1$d seanssi?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">See eemaldab need serverist kõigi klientide jaoks.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Vajab sinu sisendit</string>
-    <string name="drawer_inbox_working">Töötab</string>
-    <string name="drawer_inbox_unread">Lugemata</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Ava seansid</string>

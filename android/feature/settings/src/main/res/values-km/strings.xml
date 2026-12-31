@@ -86,11 +86,6 @@
     <string name="settings_sessions_open_at_launch_new_session">សម័យថ្មី</string>
     <string name="settings_sessions_open_at_launch_last_session">សម័យចុងក្រោយ</string>
     <string name="settings_sessions_open_at_launch_footer">អ្វីដែលកម្មវិធីបង្ហាញពេលអ្នកបើកវា ឬត្រឡប់មកវិញបន្ទាប់ពីចាកចេញមួយរយៈ។ ជ្រើសរើសសម័យដោយប្រើ «បើកពេលចាប់ផ្តើម» ក្នុងម៉ឺនុយរបស់វា។</string>
-    <string name="settings_sessions_servers_header">បង្ហាញសម័យពី</string>
-    <string name="settings_sessions_servers_footer">បញ្ជីសម័យក៏បង្ហាញសម័យពីម៉ាស៊ីនមេផ្សេងទៀតរបស់អ្នកដែរ។ ការបើកសម័យណាមួយនឹងប្តូរទៅម៉ាស៊ីនមេរបស់វា។</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="other">បង្ហាញម៉ាស៊ីនមេទាំង %1$d</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">ការតភ្ជាប់</string>

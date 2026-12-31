@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Přetahování v panelu sleduje prst</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Relace přetahovaná v postranním panelu teď zůstává přímo pod prstem, pohybuje se nad záhlavím, u okrajů posouvá seznam a po puštění zapadne na místo.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Postranní panel jako schránka</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">V Nastavení › Experimentální › Výsuvný panel zapněte Panel jako schránka. Relace se zobrazí jako doručená pošta: nejprve ty, které čekají na vás, pak nepřečtené, vždy s projektem a poslední odpovědí. Přejetím relaci označíte jako přečtenou nebo archivujete.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">První relace je připravená</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Po spárování prvního počítače se teď otevře nová relace v jeho posledním projektu s několika otázkami na vyzkoušení. Klepnutím si ověříte připojení. Po nové instalaci je také přehled Co je nového už označený jako přečtený.</string>

@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Az oldalsávban a húzás követi az ujját</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Az oldalsávban húzott munkamenet most végig az ujja alatt marad, a fejléc fölött mozog, a lista szélén görget, elengedéskor pedig a helyére ugrik.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Beérkezett üzenetek az oldalsávban</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Kapcsolja be a Beérkezett üzenetek oldalsávot a Beállítások › Kísérleti › Oldalmenü alatt. Elöl a válaszra váró, majd az olvasatlan munkamenetek jelennek meg, a projektjükkel és a legutóbbi válasszal. Csúsztatással olvasottnak jelölheti vagy archiválhatja őket.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Az első munkamenet már készen vár</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Az első számítógép párosításakor új munkamenet nyílik a legutóbbi projektben, néhány kipróbálható kérdéssel. Egy koppintással ellenőrizheti a kapcsolatot. Friss telepítéskor az Újdonságok eleve olvasottként jelenik meg.</string>

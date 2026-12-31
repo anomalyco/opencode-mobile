@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">ཟུར་ཐོ་ནང་འདྲུདཔ་ད་མཛུབ་མོའི་རྗེས་སུ་འབྲངམ་ཨིན།</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">ཟུར་ཐོ་ནང་འདྲུད་མི་ལཱ་ཡུན་འདི་ ད་ལས་མཛུབ་མོའི་འོག་ལུ་རང་སྡོདཔ་ཨིན། མགོ་ཡིག་གི་ལྟག་ལས་འགྱོ་སྟེ་ མཐའ་མར་ལྷོདཔ་ད་ཐོ་བཤུད་དེ་ གློདཔ་ད་རང་ས་ལུ་ལོག་ཚུདཔ་ཨིན།</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">འབྱོར་སྒྲོམ་ཟུར་ཐོ།</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">སྒྲིག་སྟངས་ཚུ་ › བརྟག་དཔྱད་འབད་མི་ › ཟུར་ཐོ་ནང་ འབྱོར་སྒྲོམ་ཟུར་ཐོ་ཨོན་འབད་དེ་ ལཱ་ཡུན་ཚུ་འབྱོར་སྒྲོམ་བཟུམ་སྦེ་བལྟ། ཁྱོད་ཀྱི་ལན་དགོ་མི་ཚུ་ཧེ་མ་དང་ དེ་ལས་མ་ལྷགཔ་ཚུ་སྟོནམ་ཨིན། རེ་རེའི་ལས་འགུལ་དང་ལན་གསར་ཤོས་ཡང་སྟོནམ་ཨིན། ཕར་བཤུད་དེ་ལྷག་ཡོདཔ་སྦེ་རྟགས་བཀལ་ ཡང་ན་གཏན་མཛོད་ནང་བཙུགས།</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">ལཱ་ཡུན་དང་པ་གྲ་སྒྲིག་ཡོདཔ།</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">གློག་རིག་དང་པ་ཆ་སྒྲིག་འབདཝ་ད་ དེའི་འཕྲལ་གྱི་ལས་འགུལ་ནང་ལཱ་ཡུན་གསརཔ་ཁ་ཕྱེ་སྟེ་ ཚོད་ལྟ་འབད་ནིའི་དྲི་བ་དག་པ་ཅིག་སྟོནམ་ཨིན། ཚར་གཅིག་ཨེབ་སྟེ་མཐུད་ཡོདཔ་གཏན་འཁེལ་བཟོ་ཚུགས། གསརཔ་བཙུགསཔ་ད་ཡང་ གསརཔ་ག་ཅི་ཡོད་འདི་ལྷག་ཡོདཔ་སྦེ་འགོ་བཙུགསཔ་ཨིན།</string>

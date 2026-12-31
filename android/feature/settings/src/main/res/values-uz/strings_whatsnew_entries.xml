@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Yon panelda sessiya barmog‘ingizga ergashadi</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Yon panelda sudralgan sessiya endi barmog‘ingiz ostida turadi, sarlavha ustidan o‘tadi, chetlarga yetganda ro‘yxatni aylantiradi va qo‘yib yuborsangiz joyiga tushadi.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Kiruvchi xabarlar yon paneli</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Sozlamalar › Tajriba › Yon panel ichida Kiruvchi xabarlar yon panelini yoqing. Sessiyalar pochta qutisidek ko‘rinadi: avval javobingizni kutayotganlar, keyin o‘qilmaganlar, har birida loyiha va oxirgi javob. O‘qilgan deb belgilash yoki arxivlash uchun suring.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Birinchi sessiya tayyor</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Birinchi kompyuteringizni juftlaganingizda, endi uning oxirgi loyihasida sinab ko‘rish uchun bir nechta savolli yangi sessiya ochiladi. Bir marta bosish ulanishni tasdiqlaydi. Yangi o‘rnatilganda Nima yangilik? ham o‘qilgan deb belgilanadi.</string>

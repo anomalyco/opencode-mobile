@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">साइड प्यानलमा तान्दा औँलासँगै</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">साइड प्यानलमा तानेको सत्र अब औँलामुनि नै रहन्छ, शीर्ष भागमाथि देखिन्छ, सूचीको छेउमा पुग्दा सूची सार्छ र छोडेपछि आफ्नो ठाउँमा बस्छ।</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">इनबक्स साइड प्यानल</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">सत्रहरू इनबक्सझैँ हेर्न सेटिङहरू › प्रयोगात्मक › साइड प्यानलमा इनबक्स साइड प्यानल चालु गर्नुहोस्: पहिले तपाईंको जवाफ चाहिने, त्यसपछि नपढिएका सत्रहरू, हरेकको परियोजना र पछिल्लो जवाफसहित। पढिएको चिन्ह लगाउन वा अभिलेखमा राख्न स्वाइप गर्नुहोस्।</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">पहिलो सत्र तयार</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">पहिलो कम्प्युटर जोड्दा अब त्यसको पछिल्लो परियोजनामा नयाँ सत्र खुल्छ, सोधेर हेर्न केही प्रश्नहरूसहित। एक ट्यापले जडान भएको पुष्टि गर्छ। नयाँ स्थापना गर्दा ‘नयाँ के छ’ पनि पहिल्यै पढिएको हुन्छ।</string>

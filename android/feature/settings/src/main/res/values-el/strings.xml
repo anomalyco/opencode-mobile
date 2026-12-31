@@ -87,12 +87,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Νέα συνεδρία</string>
     <string name="settings_sessions_open_at_launch_last_session">Τελευταία συνεδρία</string>
     <string name="settings_sessions_open_at_launch_footer">Τι εμφανίζει η εφαρμογή όταν την ανοίγετε ή επιστρέφετε μετά από κάποια ώρα. Επιλέξτε μια συνεδρία με το «Άνοιγμα κατά την εκκίνηση» στο μενού της.</string>
-    <string name="settings_sessions_servers_header">Εμφάνιση συνεδριών από</string>
-    <string name="settings_sessions_servers_footer">Η λίστα συνεδριών εμφανίζει επίσης συνεδρίες από τους άλλους διακομιστές σας. Αν ανοίξετε μία, γίνεται εναλλαγή στον διακομιστή της.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Εμφάνιση του %1$d διακομιστή</item>
-        <item quantity="other">Εμφάνιση όλων των %1$d διακομιστών</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Συνδέσεις</string>

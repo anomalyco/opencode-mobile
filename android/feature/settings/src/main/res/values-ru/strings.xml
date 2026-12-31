@@ -89,14 +89,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Новая сессия</string>
     <string name="settings_sessions_open_at_launch_last_session">Последняя сессия</string>
     <string name="settings_sessions_open_at_launch_footer">Что приложение показывает при открытии или возвращении после перерыва. Выбрать сессию можно через «Открывать при запуске» в её меню.</string>
-    <string name="settings_sessions_servers_header">Показывать сессии с серверов</string>
-    <string name="settings_sessions_servers_footer">В списке сессий также отображаются сессии с других ваших серверов. При открытии одной из них вы переключитесь на её сервер.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Показать все (%1$d сервер)</item>
-        <item quantity="few">Показать все %1$d сервера</item>
-        <item quantity="many">Показать все %1$d серверов</item>
-        <item quantity="other">Показать все %1$d серверов</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Подключения</string>

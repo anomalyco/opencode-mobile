@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Przeciąganie w panelu podąża za palcem</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Sesja przeciągana w panelu bocznym pozostaje teraz pod palcem, przesuwa się nad nagłówkiem, przewija listę przy jej krawędziach i wskakuje na miejsce po puszczeniu.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Panel jak skrzynka odbiorcza</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Włącz Panel jak skrzynka odbiorcza w Ustawienia › Eksperymentalne › Panel boczny. Najpierw zobaczysz sesje wymagające Twojej reakcji, potem nieprzeczytane, każdą z projektem i ostatnią odpowiedzią. Przesuń sesję, by oznaczyć ją jako przeczytaną lub zarchiwizować.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Pierwsza sesja gotowa do pracy</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Sparowanie pierwszego komputera otwiera teraz nową sesję w jego ostatnim projekcie, z kilkoma pytaniami do wypróbowania. Dotknięcie potwierdza połączenie. Po nowej instalacji sekcja Co nowego jest też od razu oznaczona jako przeczytana.</string>

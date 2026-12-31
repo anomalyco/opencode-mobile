@@ -30,7 +30,6 @@ import ai.opencode.core.tuning.TuningStore
 import ai.opencode.core.ui.OpenCodeAppTheme
 import ai.opencode.feature.drawer.HomeLifecycle
 import ai.opencode.feature.drawer.HomeViewState
-import ai.opencode.feature.drawer.InboxSidebarFeature
 import ai.opencode.feature.drawer.HomeSnapshotDate
 import ai.opencode.feature.drawer.container.SessionDrawerContainer
 import ai.opencode.feature.drawer.container.rememberSessionDrawerController
@@ -389,10 +388,9 @@ class CatchUpPreviewStoresTests {
 
     @Test
     fun theListScrollsAgainAfterTheDrawerClosesUnderAFinger() {
-        for ((inbox, sidebar) in listOf(false to false, true to false, false to true, true to true)) {
-            val case = "inbox=$inbox sidebar=$sidebar"
+        for (sidebar in listOf(false, true)) {
+            val case = "sidebar=$sidebar"
             DependencyValues.withValues(DependencyValues.testing()) {
-                shared(InboxSidebarFeature.experiment.key).set(inbox)
                 val sessions = (0 until 40).map { session("s$it", updated = it.toLong()) }
                 val state = HomeFeature.State(server, OpenCodeHomeSnapshot(projects = emptyList(), sessions = sessions, activeSessionIDs = emptySet()))
                 val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -461,7 +459,6 @@ class CatchUpPreviewStoresTests {
                     controller.pause().stop().destroy()
                     store.close()
                     scope.cancel()
-                    shared(InboxSidebarFeature.experiment.key).set(false)
                     shadowOf(Looper.getMainLooper()).idle()
                 }
             }

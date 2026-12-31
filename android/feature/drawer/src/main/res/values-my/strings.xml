@@ -49,7 +49,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">ထိပ်တွင် ချိတ်ထားသည်များ</string>
-    <string name="drawer_section_recents">လတ်တလော</string>
     <string name="drawer_section_recent">လတ်တလော</string>
     <string name="drawer_section_unread">မဖတ်ရသေး</string>
     <string name="drawer_section_running">လုပ်ဆောင်နေသည်</string>
@@ -65,7 +64,6 @@
     <string name="drawer_list_options_show">ပြရန်</string>
     <string name="drawer_list_options_time">အချိန်</string>
     <string name="drawer_list_options_project_subtitle">ပရောဂျက်အလိုက် အုပ်စုဖွဲ့ထားချိန်တွင် ဖျောက်ထားသည်</string>
-    <string name="drawer_list_options_server">ဆာဗာ</string>
     <string name="drawer_list_options_count">စက်ရှင် အရေအတွက်</string>
     <string name="drawer_list_options_count_subtitle">ခေါက်သိမ်းထားသော ကဏ္ဍများတွင်</string>
     <plurals name="drawer_catch_up_session_count">
@@ -92,11 +90,6 @@
         <item quantity="other">စက်ရှင် %1$d ခုကို ဖျက်မလား?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">ဒါတွေကို ဆာဗာမှ ဖယ်ရှားမည်ဖြစ်ပြီး ချိတ်ဆက်ထားသော အက်ပ်အားလုံးတွင်လည်း ပျောက်သွားပါမည်။</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">သင့်တုံ့ပြန်မှု လိုအပ်သည်</string>
-    <string name="drawer_inbox_working">အလုပ်လုပ်တယ်။</string>
-    <string name="drawer_inbox_unread">မဖတ်ရသေး</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">စက်ရှင်များကို ဖွင့်ပါ</string>

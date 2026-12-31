@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Gapdal panelde süýremek has takyk</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Gapdal panelde süýreýän sessiýaňyz indi edil barmagyňyzyň aşagynda galýar, sözbaşynyň üstünden geçýär, gyralara ýetende sanawy süýşürýär we goýbereniňizde öz ýerine düşýär.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Gelýänler gapdal paneli</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Sazlamalar › Synag › Gapdal panel bölüminde Gelýänler gapdal panelini açyň. Sessiýalar gelýän habarlar ýaly görkeziler: ilki jogabyňyza garaşýanlar, soň okalmadyklar, hersiniň taslamasy we soňky jogaby bilen. Okaldy diýip bellemek ýa-da arhiwlemek üçin süýşüriň.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Ilkinji sessiýa taýýar</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Ilkinji kompýuteriňizi jübütleşdireniňizde, onuň iň soňky taslamasynda täze sessiýa we synap görmek üçin birnäçe sorag açylýar. Bir gezek basyp, birikmäni tassyklaýarsyňyz. Täze gurnamada Täzelikler hem eýýäm okalan diýlip bellenýär.</string>

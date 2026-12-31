@@ -62,8 +62,6 @@ enum class ExperimentalFeature(
     ),
 
     // Drawer
-    inboxSidebar("inbox-sidebar", R.string.core_experiment_inbox_sidebar_title, ExperimentalGroup.drawer, "tray"),
-    sessionList("session-list", R.string.core_experiment_session_list_title, ExperimentalGroup.drawer, "list.bullet"),
     sessionLiveActivity(
         "session-live-activity", R.string.core_experiment_session_live_activity_title, ExperimentalGroup.drawer, "platter.filled.top.iphone",
     ),
@@ -113,10 +111,10 @@ enum class ExperimentalFeature(
 
         /**
          * Switches of removed experiments (Session Switcher, Title Is the Switch, Floating Call,
-         * Call Tray, the Model Picker menu and the switches before it) and of ones now always on
+         * Call Tray, Inbox Sidebar, the Model Picker menu and the switches before it) and of ones now always on
          * (Composer Autocomplete, Server Flow, New Plus Menu, Project Icons, Image Link Previews,
          * Living Orb, New Messages Divider, Open Links from Calls, Audio in Calls, Server Details,
-         * Server Voice, One Picker, Agent Selection), with the call-style migration's markers. Nothing reads them;
+         * Server Voice, One Picker, Agent Selection, Session List Options), with the call-style migration's markers. Nothing reads them;
          * they're cleared at launch.
          */
         val retiredKeys: List<String> = buildList {
@@ -133,10 +131,13 @@ enum class ExperimentalFeature(
             add("experimental-model-picker")
             add("experimental-new-model-picker")
             add("experimental-custom-model-picker")
+            add("experimental-inbox-sidebar")
+            add("experimental-all-skip-inbox-sidebar")
+            add("experimental-all-saved-inbox-sidebar")
             val alwaysOn = listOf(
                 "image-link-previews", "living-orb", "new-messages-divider",
                 "open-links-from-calls", "audio-in-calls", "server-details", "server-voice",
-                "one-picker", "agent-selection",
+                "one-picker", "agent-selection", "session-list",
             )
             for (name in alwaysOn) {
                 add("experimental-$name")

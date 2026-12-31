@@ -87,12 +87,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Nýggj seta</string>
     <string name="settings_sessions_open_at_launch_last_session">Seinasta seta</string>
     <string name="settings_sessions_open_at_launch_footer">Hvat forritið vísir, tá ið tú opnar tað ella kemur aftur eftir eina løtu. Brúka “Opna við byrjan” í valmyndini hjá eini setu fyri at velja hana.</string>
-    <string name="settings_sessions_servers_header">Vís setur frá</string>
-    <string name="settings_sessions_servers_footer">Setulistin vísir eisini setur frá tínum øðrum ambætarum. Opnar tú eina, verður skift til ambætaran hjá henni.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Vís %1$d ambætara</item>
-        <item quantity="other">Vís allar %1$d ambætararnar</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Sambond</string>

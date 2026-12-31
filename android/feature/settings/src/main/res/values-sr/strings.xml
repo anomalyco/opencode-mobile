@@ -88,13 +88,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Нова сесија</string>
     <string name="settings_sessions_open_at_launch_last_session">Последња сесија</string>
     <string name="settings_sessions_open_at_launch_footer">Шта апликација приказује када је отворите или се вратите након неког времена. Изаберите сесију опцијом „Отвори при покретању“ у њеном менију.</string>
-    <string name="settings_sessions_servers_header">Прикажи сесије са сервера</string>
-    <string name="settings_sessions_servers_footer">Листа сесија приказује и сесије са ваших других сервера. Када отворите неку, прелазите на њен сервер.</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Прикажи свих %1$d сервер</item>
-        <item quantity="few">Прикажи сва %1$d сервера</item>
-        <item quantity="other">Прикажи свих %1$d сервера</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Везе</string>

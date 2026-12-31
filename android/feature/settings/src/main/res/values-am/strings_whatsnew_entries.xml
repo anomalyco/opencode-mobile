@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">በጎን ምናሌው የሚጎትቱት ጣትዎን ይከተላል</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">በጎን ምናሌው የሚጎትቱት ክፍለ ጊዜ አሁን ከጣትዎ ስር ይቆያል፣ ከራስጌው በላይ ይንቀሳቀሳል፣ በዝርዝሩ ጠርዞች ላይ ዝርዝሩን ያሸብልላል፣ ሲለቁትም ወደ ቦታው ይገባል።</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">የገቢ መልእክቶች የጎን ምናሌ</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">ክፍለ-ጊዜዎችን እንደ ገቢ መልእክቶች ለማየት፣ በቅንብሮች › ሙከራዊ › የጎን ምናሌ ውስጥ የገቢ መልእክቶች የጎን ምናሌን ያብሩ። መጀመሪያ ግቤትዎን የሚጠብቁ፣ ቀጥሎ ያልተነበቡ ከፕሮጀክታቸውና ከቅርብ ምላሻቸው ጋር ይታያሉ። እንደተነበበ ለማድረግ ወይም በማህደር ለማስቀመጥ ያንሸራትቱ።</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">ዝግጁ የመጀመሪያ ክፍለ ጊዜ</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">የመጀመሪያ ኮምፒውተርዎን ሲያጣምሩ፣ አሁን በቅርብ በተጠቀሙበት ፕሮጀክት ውስጥ አዲስ ክፍለ ጊዜ ከጥቂት መሞከሪያ ጥያቄዎች ጋር ይከፈታል፤ አንድ መታ ማድረግም መገናኘትዎን ያረጋግጣል። አዲስ ጭነትም «ምን አዲስ ነገር አለ» እንደተነበበ ተደርጎ ይጀምራል።</string>

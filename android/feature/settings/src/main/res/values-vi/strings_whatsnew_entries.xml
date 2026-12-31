@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">Kéo phiên theo sát ngón tay</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">Phiên được kéo trong thanh bên giờ luôn nằm ngay dưới ngón tay, nổi trên phần tiêu đề, cuộn danh sách khi đến mép và bật nhẹ vào vị trí khi bạn thả tay.</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">Thanh bên dạng hộp thư</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">Bật Thanh bên dạng hộp thư trong Cài đặt › Thực nghiệm › Ngăn điều hướng để xem các phiên như hộp thư: phiên cần bạn trả lời trước, rồi đến phiên chưa đọc, mỗi phiên kèm dự án và phản hồi mới nhất. Vuốt để đánh dấu đã đọc hoặc lưu trữ.</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">Phiên đầu tiên sẵn sàng</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">Ghép cặp máy tính đầu tiên giờ sẽ mở phiên mới trong dự án gần nhất, kèm vài câu hỏi để thử và một lần chạm để xác nhận đã kết nối. Khi mới cài ứng dụng, mục Có gì mới cũng được đánh dấu đã đọc.</string>

@@ -87,12 +87,6 @@
     <string name="settings_sessions_open_at_launch_new_session">Նոր նիստ</string>
     <string name="settings_sessions_open_at_launch_last_session">Վերջին նիստը</string>
     <string name="settings_sessions_open_at_launch_footer">Այն, ինչ հավելվածը ցույց է տալիս, երբ բացում եք այն կամ որոշ ժամանակ անց վերադառնում։ Նիստ ընտրելու համար դրա մենյուում սեղմեք «Բացել մեկնարկին»։</string>
-    <string name="settings_sessions_servers_header">Որտեղից ցույց տալ նիստերը</string>
-    <string name="settings_sessions_servers_footer">Նիստերի ցուցակում երևում են նաև ձեր մյուս սերվերների նիստերը։ Որևէ մեկը բացելիս կանցնեք դրա սերվերին։</string>
-    <plurals name="settings_sessions_servers_show_all">
-        <item quantity="one">Ցույց տալ բոլոր %1$d սերվերը</item>
-        <item quantity="other">Ցույց տալ բոլոր %1$d սերվերները</item>
-    </plurals>
 
     <!-- Connections -->
     <string name="settings_connections_title">Միացումներ</string>

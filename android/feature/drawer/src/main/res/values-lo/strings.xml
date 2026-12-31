@@ -49,7 +49,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">ປັກໝຸດໄວ້</string>
-    <string name="drawer_section_recents">ຫຼ້າສຸດ</string>
     <string name="drawer_section_recent">ຫຼ້າສຸດ</string>
     <string name="drawer_section_unread">ຍັງບໍ່ອ່ານ</string>
     <string name="drawer_section_running">ກຳລັງເຮັດວຽກ</string>
@@ -65,7 +64,6 @@
     <string name="drawer_list_options_show">ສະແດງ</string>
     <string name="drawer_list_options_time">ເວລາ</string>
     <string name="drawer_list_options_project_subtitle">ເຊື່ອງໄວ້ເມື່ອຈັດກຸ່ມຕາມໂຄງການ</string>
-    <string name="drawer_list_options_server">ເຊີບເວີ</string>
     <string name="drawer_list_options_count">ຈຳນວນເຊດຊັນ</string>
     <string name="drawer_list_options_count_subtitle">ໃນສ່ວນທີ່ຫຍໍ້ໄວ້</string>
     <plurals name="drawer_catch_up_session_count">
@@ -92,11 +90,6 @@
         <item quantity="other">ລຶບ %1$d ເຊດຊັນບໍ?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">ຈະລຶບເຊດຊັນເຫຼົ່ານີ້ອອກຈາກເຊີບເວີສຳລັບທຸກແອັບທີ່ເຊື່ອມຕໍ່.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">ຕ້ອງການຄຳຕອບຈາກເຈົ້າ</string>
-    <string name="drawer_inbox_working">ເຮັດວຽກ</string>
-    <string name="drawer_inbox_unread">ຍັງບໍ່ອ່ານ</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">ເປີດເຊດຊັນ</string>

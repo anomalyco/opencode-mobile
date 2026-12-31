@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Закачени</string>
-    <string name="drawer_section_recents">Последни</string>
     <string name="drawer_section_recent">Последни</string>
     <string name="drawer_section_unread">Непрочетени</string>
     <string name="drawer_section_running">Изпълняващи се</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">Показване</string>
     <string name="drawer_list_options_time">Време</string>
     <string name="drawer_list_options_project_subtitle">Скрито при групиране по проект</string>
-    <string name="drawer_list_options_server">Сървър</string>
     <string name="drawer_list_options_count">Брой сесии</string>
     <string name="drawer_list_options_count_subtitle">При свити секции</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">Изтриване на %1$d сесии?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Те ще бъдат премахнати от сървъра за всички клиенти.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Изисква се отговор</string>
-    <string name="drawer_inbox_working">Работи</string>
-    <string name="drawer_inbox_unread">Непрочетени</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Отворете сесиите</string>

@@ -51,7 +51,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">Закачене</string>
-    <string name="drawer_section_recents">Недавне</string>
     <string name="drawer_section_recent">Недавно</string>
     <string name="drawer_section_unread">Непрочитано</string>
     <string name="drawer_section_running">У току</string>
@@ -69,7 +68,6 @@
     <string name="drawer_list_options_show">Прикажи</string>
     <string name="drawer_list_options_time">Време</string>
     <string name="drawer_list_options_project_subtitle">Скривено кад је груписано по пројекту</string>
-    <string name="drawer_list_options_server">Сервер</string>
     <string name="drawer_list_options_count">Број сесија</string>
     <string name="drawer_list_options_count_subtitle">На скупљеним одељцима</string>
     <plurals name="drawer_catch_up_session_count">
@@ -102,11 +100,6 @@
         <item quantity="other">Избрисати %1$d сесија?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">Сесије ће бити уклоњене са сервера за све клијенте.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">Потребан је ваш унос</string>
-    <string name="drawer_inbox_working">У току</string>
-    <string name="drawer_inbox_unread">Непрочитано</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">Отвори сесије</string>

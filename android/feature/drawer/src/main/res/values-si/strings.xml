@@ -50,7 +50,6 @@
 
     <!-- Section headers, shortcut rows and list footer -->
     <string name="drawer_section_pinned">ඉහළ රඳවා ඇති</string>
-    <string name="drawer_section_recents">මෑත</string>
     <string name="drawer_section_recent">මෑත</string>
     <string name="drawer_section_unread">නොකියවූ</string>
     <string name="drawer_section_running">ක්‍රියාත්මකයි</string>
@@ -67,7 +66,6 @@
     <string name="drawer_list_options_show">පෙන්වන්න</string>
     <string name="drawer_list_options_time">වේලාව</string>
     <string name="drawer_list_options_project_subtitle">ව්‍යාපෘතිය අනුව සමූහගත කළ විට සැඟවේ</string>
-    <string name="drawer_list_options_server">සේවාදායකය</string>
     <string name="drawer_list_options_count">සැසි ගණන</string>
     <string name="drawer_list_options_count_subtitle">හකුළා ඇති කොටස්වල</string>
     <plurals name="drawer_catch_up_session_count">
@@ -97,11 +95,6 @@
         <item quantity="other">සැසි %1$dක් මකන්නද?</item>
     </plurals>
     <string name="drawer_delete_sessions_message">මෙයින් සියලු සේවාලාභීන් සඳහා ඒවා සේවාදායකයෙන් ඉවත් වේ.</string>
-
-    <!-- Inbox Sidebar -->
-    <string name="drawer_inbox_needs_input">ඔබේ යෙදවුම අවශ්‍යයි</string>
-    <string name="drawer_inbox_working">ක්‍රියා කරමින්</string>
-    <string name="drawer_inbox_unread">නොකියවූ</string>
 
     <!-- Drawer button -->
     <string name="drawer_button_open_sessions_description">සැසි විවෘත කරන්න</string>

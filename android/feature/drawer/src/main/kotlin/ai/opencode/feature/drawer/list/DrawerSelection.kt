@@ -193,7 +193,6 @@ internal fun DrawerSelectionBar(
 internal fun selectionActions(
     store: StoreOf<HomeFeature.State, HomeFeature.Action>,
     selection: DrawerSelection,
-    pins: Boolean,
 ): Pair<List<DrawerRowMenuItem>, List<DrawerRowMenuItem>> {
     val state = store.state
     val ids = selection.ids.toList()
@@ -249,16 +248,14 @@ internal fun selectionActions(
             selection.clear()
         },
     )
-    if (pins) {
-        overflow.add(
-            DrawerRowMenuItem(if (allPinned) localized(R.string.drawer_unpin) else localized(R.string.drawer_pin), if (allPinned) SFSymbol.PinSlash else SFSymbol.Pin) {
-                for (session in sessions) {
-                    if (state.isPinned(session.id) == allPinned) store.send(HomeFeature.Action.TogglePin(session.id))
-                }
-                selection.clear()
-            },
-        )
-    }
+    overflow.add(
+        DrawerRowMenuItem(if (allPinned) localized(R.string.drawer_unpin) else localized(R.string.drawer_pin), if (allPinned) SFSymbol.PinSlash else SFSymbol.Pin) {
+            for (session in sessions) {
+                if (state.isPinned(session.id) == allPinned) store.send(HomeFeature.Action.TogglePin(session.id))
+            }
+            selection.clear()
+        },
+    )
     if (ids.size == 1) {
         overflow.add(
             DrawerRowMenuItem(localized(CoreR.string.common_rename), SFSymbol.Pencil) {

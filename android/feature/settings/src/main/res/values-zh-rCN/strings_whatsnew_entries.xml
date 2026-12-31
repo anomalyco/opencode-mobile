@@ -688,10 +688,6 @@
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_title">侧边栏拖动更跟手</string>
     <string name="settings_whatsnew_entry_drawer_drag_follows_finger_summary">在侧边栏拖动会话时，会话现在会紧跟手指，浮在标题栏上方，靠近边缘时自动滚动列表，松手后弹入目标位置。</string>
 
-    <!-- 2026-10-27-03-inbox-sidebar-experiment -->
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_title">收件箱式侧边栏</string>
-    <string name="settings_whatsnew_entry_inbox_sidebar_experiment_summary">在设置 › 实验 › 侧边栏中开启收件箱式侧边栏，即可像查看收件箱一样查看会话：需要你回应的排在最前，其次是未读会话，每项都显示所属项目和最新回复。滑动即可标为已读或归档。</string>
-
     <!-- 2026-10-28-01-first-pairing-ready-session -->
     <string name="settings_whatsnew_entry_first_pairing_ready_session_title">首次会话已就绪</string>
     <string name="settings_whatsnew_entry_first_pairing_ready_session_summary">首次配对电脑后，现在会在最近使用的项目中新建会话，提供几个可尝试的问题，轻点即可确认已连接。全新安装时，最新动态也会默认标为已读。</string>
