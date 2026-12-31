@@ -6,6 +6,7 @@ extension SessionFeature {
   func reduceDictation(_ state: inout State, _ action: Action, _ passes: inout Bool) -> Effect<Action> {
     switch action {
     case .dictation(.micTapped):
+      state.cancelPendingCommandSend()
       if state.isDictating {
         haptics.play(.tap)
         return finishDictation(&state, send: nil)
@@ -18,6 +19,7 @@ extension SessionFeature {
       return startDictation(&state)
 
     case .dictation(.micPressBegan):
+      state.cancelPendingCommandSend()
       // A call owns the audio session while it lasts.
       guard !state.isDictating, !state.callOwnsAudio else { return .none }
       if case let .finishing(send) = state.dictationPhase {
@@ -41,6 +43,7 @@ extension SessionFeature {
       return start
 
     case .dictation(.micPressReleased):
+      state.cancelPendingCommandSend()
       guard let hold = state.dictationHold, !hold.isLocked else { return .none }
       guard state.isSceneActive else {
         // The app is leaving (or Control Center came down) and UIKit ended
@@ -102,6 +105,7 @@ extension SessionFeature {
       return .none
 
     case .dictation(.micPressCancelled):
+      state.cancelPendingCommandSend()
       guard state.dictationHold != nil, state.isDictating || state.isFinishingDictation else { return .none }
       return cancelHeldDictation(&state)
 
@@ -112,6 +116,7 @@ extension SessionFeature {
          .dictation(.sendTapped),
          .dictation(.queueTapped),
          .dictation(.ready):
+      state.cancelPendingCommandSend()
       return .none
 
     case .sceneEnteredBackground:
@@ -138,6 +143,7 @@ extension SessionFeature {
 
     case .dictation(let .stopped(errorMessage, recording, audio)) where recording != state.dictationRecording:
       guard let sending = state.sendingDictation, sending.recording == recording else { return .none }
+      state.cancelPendingCommandSend()
       state.sendingDictation = nil
       if state.isVoiceAvailable { state.dictationEndedAt = date.now }
       guard errorMessage == nil else {
@@ -148,28 +154,48 @@ extension SessionFeature {
         ? String(sending.draft.text.dropFirst(sending.base.count))
         : ""
       let spokeNewWords = !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      // Captured audio is preserved even when it can't ride a send on this
+      // model or screen: keeping the bytes is separate from whether they
+      // are deliverable here.
+      let voice = voiceAttachment(audio, base: sending.base, draft: sending.draft.text, in: state)
+      let deliverableVoice = state.deliversVoiceAudio ? voice : nil
       // Sent only into the session it was sent in, while the user is here
       // to see it and the unlocked hold actually captured new words or audio;
-      // otherwise its words wait as a draft in that session. A request holding
-      // the composer can't take a message: it waits as one.
+      // otherwise its words and audio wait as a draft in that session. A
+      // request holding the composer can't take a message: it waits as one.
       guard sending.sessionID == state.session?.id, state.isSceneActive, !sending.keepsAsDraft,
             !state.isAnsweringRequest else {
-        return keepUnsent(sending, in: &state)
+        return keepUnsent(sending, voice: voice, in: &state)
       }
-      let voice = voiceAttachment(audio, base: sending.base, draft: sending.draft.text, in: state)
-      guard spokeNewWords || voice != nil else {
-        return keepUnsent(sending, in: &state)
+      guard spokeNewWords || deliverableVoice != nil else {
+        return keepUnsent(sending, voice: voice, in: &state)
       }
       // Sent through the composer's own path, with the newer recording's
-      // composer set aside and left running.
+      // composer set aside and left running. Whatever the decision leaves
+      // unconsumed goes back into the live composer without disturbing it.
       let composer = state.draftState
       state.draftState = sending.draft
       let send = sendComposer(delivery: sending.delivery, isDeferred: true, keepsDictation: true, voice: voice, in: &state)
+      let leftover = state.draftState
       state.draftState = composer
+      if !leftover.text.isEmpty || !leftover.attachments.isEmpty || !leftover.files.isEmpty
+        || leftover.location != nil || !leftover.chips.isEmpty || !leftover.quotes.isEmpty {
+        // Merging anything into the newer recording locks its hold and
+        // disarms an already-released delivery, so no release or last words
+        // can auto-send content this press didn't ask to send.
+        state.keepAsDraft(leftover)
+      }
       return send
 
     case .dictation(let .updated(transcript, _)):
-      guard state.hasLiveDictation else { return .none }
+      guard state.dictation.hasLive else { return .none }
+      state.cancelPendingCommandSend()
+      if state.dictation.foreign != nil {
+        // A private side-question recording carried from another screen
+        // keeps its words with its own draft, not this session's composer.
+        state.dictation.foreign?.transcript = transcript
+        return .none
+      }
       state.showDictation(transcript)
       // A held mic's words stay in its bar until it stops, so a cancel
       // leaves the answer exactly as it was.
@@ -178,9 +204,33 @@ extension SessionFeature {
 
     case .dictation(let .stopped(errorMessage, _, audio)):
       guard state.isDictating || state.isFinishingDictation else { return .none }
-      let delivery: OpenCodeDelivery? = if case let .finishing(send) = state.dictationPhase { send } else { nil }
+      state.cancelPendingCommandSend()
       state.dictationError = errorMessage
       if errorMessage != nil { haptics.play(.error) }
+      if let foreign = state.dictation.foreign {
+        // A recording made for another session's private side-question
+        // draft returns its words and captured audio there, unsent, rather
+        // than landing in this session's ordinary composer.
+        let wasFinishing = state.isFinishingDictation
+        let stop = errorMessage == nil && wasFinishing
+          ? settleDictation(&state)
+          : stopDictation(&state)
+        // Partial words survive an engine error too; captured audio belongs
+        // only to a successful send-intended recording, never to Stop or a
+        // failed one.
+        var kept = State.DraftState(text: foreign.transcript)
+        if errorMessage == nil, foreign.wasSendIntended,
+           let voice = voiceAttachment(audio, transcript: foreign.transcript, in: state) {
+          kept.attachments.append(voice)
+        }
+        return .merge(stop, keepDraft(kept, for: foreign.sessionID, continuing: foreign.base, in: &state))
+      }
+      let delivery: OpenCodeDelivery? = if case let .finishing(send) = state.dictationPhase { send } else { nil }
+      // A finishing send disarmed by merged content, a screen change, or
+      // leaving the app still keeps its captured audio in the composer, but
+      // never auto-sends the draft it merged into. An intentional Stop stays
+      // a plain `nil` delivery and discards its audio instead.
+      let disarmed = state.isFinishingDictation && delivery == nil && state.dictation.finishingDisarmed
       // A held mic's words reach the draft only now: sent on success, kept
       // for editing if the engine failed.
       let wasUnlockedHold = state.dictationHold?.isLocked == false
@@ -197,21 +247,36 @@ extension SessionFeature {
       let stop = errorMessage == nil && state.isFinishingDictation
         ? settleDictation(&state)
         : stopDictation(&state)
-      // Never sent from the background, or on an unlocked hold with no new words or audio.
-      guard let delivery, errorMessage == nil, state.isSceneActive else { return stop }
       let voice = voiceAttachment(audio, base: state.dictationBase, draft: state.draft, in: state)
-      guard !wasUnlockedHold || spokeNewWords || voice != nil else { return stop }
+      let deliverableVoice = state.deliversVoiceAudio ? voice : nil
+      if disarmed, errorMessage == nil {
+        state.stageVoiceAttachment(voice)
+        return stop
+      }
+      // Never sent from the background, or on an unlocked hold with no new
+      // words or deliverable audio. Captured audio is still kept as a draft
+      // attachment so a later switch to an audio model can send it.
+      guard let delivery, errorMessage == nil, state.isSceneActive else { return stop }
+      guard !wasUnlockedHold || spokeNewWords || deliverableVoice != nil else {
+        state.stageVoiceAttachment(voice)
+        return stop
+      }
       // Bound to the request it answered: if that one's gone by then,
       // nothing is sent (never a message draft that came back meanwhile).
       if state.isAnsweringRequest, let id = state.dockRequestID {
         return .merge(stop, .send(.requestBarSent(requestID: id)))
       }
-      guard state.hasPromptContent || voice != nil else { return stop }
+      guard state.hasPromptContent || deliverableVoice != nil else {
+        state.stageVoiceAttachment(voice)
+        return stop
+      }
       state.dictationSendPending = true
       return .merge(stop, .send(.deferredSendReady(delivery, voice: voice)))
 
-    case let .deferredSendReady(delivery, voice):
-      return sendComposer(delivery: delivery, isDeferred: true, voice: voice, in: &state)
+    case let .deferredSendReady(delivery, voice, sideQuestion):
+      return sendComposer(
+        delivery: delivery, isDeferred: true, voice: voice, sideQuestion: sideQuestion, in: &state
+      )
 
     default:
       passes = true
@@ -219,18 +284,31 @@ extension SessionFeature {
     }
   }
 
+  /// The recording's audio attachment for a finished dictation. Captured
+  /// bytes are kept regardless of the current model: whether the audio can
+  /// ride a send is decided when the composer sends or an unlocked hold
+  /// checks for deliverable content, so a model switch while the engine
+  /// finalizes preserves the clip instead of dropping it.
   private func voiceAttachment(
     _ audio: Data?,
     base: String,
     draft: String,
     in state: State
   ) -> OpenCodeOutgoingAttachment? {
-    guard let audio, !audio.isEmpty, !state.isAnsweringRequest,
-          state.sendVoiceAsAudio, state.currentModelReads("audio") else { return nil }
+    guard !state.isAnsweringRequest else { return nil }
     let suffix = draft.hasPrefix(base) ? String(draft.dropFirst(base.count)) : ""
+    return voiceAttachment(audio, transcript: suffix, in: state)
+  }
+
+  private func voiceAttachment(
+    _ audio: Data?,
+    transcript: String,
+    in state: State
+  ) -> OpenCodeOutgoingAttachment? {
+    guard let audio, !audio.isEmpty, state.sendVoiceAsAudio else { return nil }
     return OpenCodeOutgoingAttachment(
       data: audio, mime: "audio/wav", name: "voice.wav",
-      voiceTranscript: suffix.trimmingCharacters(in: .whitespacesAndNewlines)
+      voiceTranscript: transcript.trimmingCharacters(in: .whitespacesAndNewlines)
     )
   }
 
@@ -275,6 +353,11 @@ extension SessionFeature {
   /// once the recording is discarded and dictation has let go of the audio
   /// session.
   func yieldDictation(_ state: inout State) -> Effect<Action> {
+    if let foreign = state.dictation.foreign {
+      let kept = State.DraftState(text: foreign.transcript)
+      let keep = keepDraft(kept, for: foreign.sessionID, continuing: foreign.base, in: &state)
+      return .concatenate(keep, stopDictation(&state), releaseDictationHold(.call))
+    }
     if let hold = state.dictationHold { state.draft = hold.text }
     return .concatenate(stopDictation(&state), releaseDictationHold(.call))
   }

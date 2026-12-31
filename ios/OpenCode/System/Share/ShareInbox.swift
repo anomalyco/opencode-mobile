@@ -166,6 +166,10 @@ nonisolated extension DependencyValues {
 /// What a share adds to one composer.
 nonisolated struct SharedComposerDraft: Equatable, Sendable {
   var text = ""
+  /// Whether the draft's leading text came from a Send Later share. Kept
+  /// independently of `send` (its retry IDs) and of whether the composer
+  /// can send automatically yet.
+  var isSharedPrompt = false
   var attachments: [OpenCodeOutgoingAttachment] = []
   /// Staged non-image files; they upload once the composer absorbs them.
   var files: [ComposerStagedFile] = []
@@ -181,6 +185,8 @@ nonisolated struct SharedComposerDraft: Equatable, Sendable {
   /// Send Later: sent as soon as the composer has it (unless something was
   /// already typed there), under the share sheet's message ID when it tried.
   var send: Send?
+  /// Continuation the incoming dictation joins onto its draft prefix.
+  var continuing: String?
 
   struct Send: Equatable, Sendable {
     var messageID: String?
@@ -190,15 +196,18 @@ nonisolated struct SharedComposerDraft: Equatable, Sendable {
 
   init(
     text: String = "",
+    isSharedPrompt: Bool = false,
     attachments: [OpenCodeOutgoingAttachment] = [],
     files: [ComposerStagedFile] = [],
     parkedFiles: [ComposerFileAttachment] = [],
     location: SharedLocation? = nil,
     chips: [ComposerAutocompleteChip] = [],
     quotes: [ComposerQuote] = [],
-    projectID: String? = nil
+    projectID: String? = nil,
+    continuing: String? = nil
   ) {
     self.text = text
+    self.isSharedPrompt = isSharedPrompt && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     self.attachments = attachments
     self.files = files
     self.parkedFiles = parkedFiles
@@ -206,6 +215,7 @@ nonisolated struct SharedComposerDraft: Equatable, Sendable {
     self.chips = chips
     self.quotes = quotes
     self.projectID = projectID
+    self.continuing = continuing
   }
 
   init(_ share: ReceivedShare, projectID: String?) {
@@ -216,7 +226,9 @@ nonisolated struct SharedComposerDraft: Equatable, Sendable {
     switch share.handoff.resolvedDelivery {
     case .draft: break
     case .openInComposer: focusesComposer = true
-    case .send: send = Send(messageID: share.handoff.messageID, sessionID: share.handoff.newSessionID)
+    case .send:
+      send = Send(messageID: share.handoff.messageID, sessionID: share.handoff.newSessionID)
+      isSharedPrompt = !text.isEmpty
     }
   }
 
@@ -226,9 +238,22 @@ nonisolated struct SharedComposerDraft: Equatable, Sendable {
     // but never with a draft that waited beside them, which stays a draft
     // with the keyboard up.
     let wasEmpty = isEmpty
+    let hadLeadingText = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     let sending = send != nil || other.send != nil
     let allSend = (wasEmpty || send != nil) && (other.isEmpty || other.send != nil)
-    text = Self.joined(text, other.text)
+    if let continuing = other.continuing,
+       text == continuing
+         || (continuing.hasSuffix(" ") && text == String(continuing.dropLast())) {
+      text = continuing + other.text
+    } else {
+      text = Self.joined(text, other.text)
+    }
+    // The draft's leading text keeps its origin: an earlier draft's words
+    // win, while a share that supplies the first text supplies its origin.
+    // Only text can carry an origin; an image-only share cannot.
+    if !hadLeadingText {
+      isSharedPrompt = other.isSharedPrompt && !other.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
     attachments.append(contentsOf: other.attachments)
     files.append(contentsOf: other.files)
     parkedFiles.append(contentsOf: other.parkedFiles)
@@ -237,6 +262,7 @@ nonisolated struct SharedComposerDraft: Equatable, Sendable {
     quotes.append(contentsOf: other.quotes)
     projectID = other.projectID ?? projectID
     focusesComposer = focusesComposer || other.focusesComposer
+    continuing = nil
     send = !sending || !allSend ? nil : wasEmpty ? other.send : Send()
     if sending, send == nil { focusesComposer = true }
   }
@@ -282,7 +308,7 @@ extension SessionFeature.State {
   mutating func absorb(_ shared: SharedComposerDraft) {
     // Send Later sends only what it brought: a composer already holding
     // words, files or a recording keeps the share as a draft beside them.
-    let composerWasEmpty = !hasPromptContent && !hasLiveDictation && parkedComposer == nil
+    let takesEmptyComposer = !hasPromptContent && !hasLiveDictation && parkedComposer == nil
     let newFiles = shared.parkedFiles.map { file -> ComposerFileAttachment in
       guard file.isUploading else { return file }
       var interrupted = file
@@ -291,14 +317,24 @@ extension SessionFeature.State {
     } + shared.files.map { ComposerFileAttachment($0) }
     if var parked = parkedComposer {
       // The bar answers a request: what was shared waits with the message.
+      // It still inherits a Send Later share's origin when it supplies the
+      // parked draft's first text, so undocking and sending never turns the
+      // shared words into a slash command; an existing draft keeps its own
+      // destination (a /btw composer stays private).
+      let hadLeadingText = !parked.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       parked.text = SharedComposerDraft.joined(parked.text, shared.text)
       parked.attachments.append(contentsOf: shared.attachments)
       parked.files.append(contentsOf: newFiles)
       parked.location = shared.location ?? parked.location
       parked.chips.appendUnique(shared.chips)
       parked.quotes.append(contentsOf: shared.quotes)
+      if !hadLeadingText {
+        parked.isSharedPrompt = shared.isSharedPrompt && !shared.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      }
       parkedComposer = parked
     } else {
+      let hadLeadingText = !composerWithoutDictation.text
+        .trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       if hasLiveDictation {
         rebaseDictation(onto: SharedComposerDraft.joined(composerWithoutDictation.text, shared.text))
       } else {
@@ -309,11 +345,21 @@ extension SessionFeature.State {
       pendingLocation = shared.location ?? pendingLocation
       autocomplete.chips.appendUnique(shared.chips)
       pendingQuotes.append(contentsOf: shared.quotes)
+      // Only a share that supplies the composer's first text owns its prompt
+      // origin; one joining an existing draft keeps that draft's destination.
+      // An image-only share supplies no text, so it cannot own an origin.
+      if !hadLeadingText {
+        isSharedPrompt = shared.isSharedPrompt && !shared.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      }
     }
     clearEditedUndoDraft()
     unstartedUploadIDs.append(contentsOf: shared.files.map(\.id))
-    if shared.focusesComposer || (shared.send != nil && !composerWasEmpty) { composerFocusRequest += 1 }
-    if let send = shared.send, composerWasEmpty { sharedSend = send }
+    if shared.focusesComposer || (shared.send != nil && !takesEmptyComposer) { composerFocusRequest += 1 }
+    // Only a Send Later share that takes the empty live composer sends
+    // itself. Origin (isSharedPrompt) is inherited independently above.
+    if let send = shared.send, takesEmptyComposer {
+      sharedSend = send
+    }
   }
 }
 

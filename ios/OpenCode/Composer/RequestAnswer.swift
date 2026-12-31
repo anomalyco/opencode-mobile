@@ -566,6 +566,7 @@ extension SessionFeature.State {
   /// shows what was written for the docked page.
   mutating func beginAnswering() {
     guard parkedComposer == nil else { return }
+    cancelPendingCommandSend()
     autocomplete.closePopover()
     parkedComposer = draftState
     draftState = .init()

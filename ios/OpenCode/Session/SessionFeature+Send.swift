@@ -262,6 +262,7 @@ extension SessionFeature {
     isDeferred: Bool = false,
     keepsDictation: Bool = false,
     voice: OpenCodeOutgoingAttachment? = nil,
+    sideQuestion: PendingSideQuestion? = nil,
     in state: inout State
   ) -> Effect<Action> {
     state.dictationSendPending = false
@@ -272,17 +273,99 @@ extension SessionFeature {
     // A lingering keyboard submit must not turn an answer into chat input.
     // A recorded message finalizing on its own (`sendingDictation`) was
     // sent before the request arrived: it goes as the message it was.
-    guard !state.hasPendingRequests || keepsDictation else { return .none }
+    guard !state.hasPendingRequests || keepsDictation else {
+      state.stageVoiceAttachment(voice)
+      return .none
+    }
     LabMarks.mark("send_tap", sessionID: state.session?.id)
+
+    // One pure decision for the draft: local commands, side questions,
+    // server commands and ordinary prompts all come from it.
+    var resolverContext = state.slashResolverContext(commandsAllowed: true)
+    if voice != nil { resolverContext.acceptsEmptySideQuestion = true }
+    var decision: SlashCommandDecision
+    // A send that waited on uploads keeps the destination it resolved to,
+    // including a second Send tap before those files land: a newly
+    // registered server command can't reroute a private side question into
+    // a transcript prompt while its files land. If the scope, draft or
+    // sharing changed meanwhile, fail closed: never reinterpret the
+    // submission as a server command or a prompt.
+    if let sideQuestion = sideQuestion ?? state.sendAfterUploadsSideQuestion {
+      guard sideQuestion.scope == state.slashCommandScope,
+            sideQuestion.draft == state.draft,
+            state.sharedMessageID == nil, state.sharedSessionID == nil else {
+        state.stageVoiceAttachment(voice)
+        state.clearSendAfterUploads()
+        return keepSlashCommand(
+          reason: "This side question changed while its files uploaded. Send it again.",
+          in: &state
+        )
+      }
+      decision = .askSideQuestion(leadingQuote: sideQuestion.leadingQuote, question: sideQuestion.question)
+    } else {
+      decision = SlashCommandResolver.resolve(
+        .send(text: state.draft, chips: state.autocomplete.chips),
+        in: resolverContext
+      )
+    }
+    // A recording can't ride a command that would discard it: side questions
+    // and messages carry it, so everything else goes as the message it was.
+    if voice != nil || state.pendingAttachments.contains(where: { $0.voiceTranscript != nil }) {
+      switch decision {
+      case .run, .open, .executeServer:
+        decision = .prompt
+      case .keep, .askSideQuestion, .fill, .prompt, .waitForCatalog:
+        break
+      }
+    }
+    switch decision {
+    case .waitForCatalog:
+      // A finalizing recording's composer is only borrowed: keep an
+      // unresolved slash submission unsent for the caller to return to the
+      // live composer instead of guessing that it is a plain message.
+      if keepsDictation {
+        state.stageVoiceAttachment(voice)
+        return .none
+      }
+      return holdSlashCommandSend(
+        delivery: delivery,
+        isDeferred: isDeferred,
+        keepsDictation: keepsDictation,
+        voice: voice,
+        in: &state
+      )
+    case let .keep(reason):
+      state.stageVoiceAttachment(voice)
+      return keepSlashCommand(reason: reason, in: &state)
+    case .run, .open:
+      // A finalizing recording leaves a newer press running.
+      let stopDictating = keepsDictation || state.dictation.foreign != nil ? .none : stopDictation(&state)
+      state.dictationError = nil
+      state.clearSendAfterUploads()
+      state.sentBuiltinCommand = true
+      let action = state.applySlashCommandDecision(
+        decision, leaving: "", taps: !isDeferred, haptics: haptics
+      ) ?? .none
+      return .merge(stopDictating, .cancel(id: CancelID.autocompleteAutoRun), action)
+    case .executeServer, .askSideQuestion, .fill, .prompt:
+      break
+    }
+
+    let isSideQuestion: Bool
+    let leadingQuote: String
+    let question: String
+    if case let .askSideQuestion(quote, asked) = decision {
+      isSideQuestion = true
+      leadingQuote = quote
+      question = asked
+    } else {
+      isSideQuestion = false
+      leadingQuote = ""
+      question = ""
+    }
     // Both delivery modes are admitted to the inbox. Steering promotes at
     // the next step; an explicit queue waits until the response completes.
     let typed = state.draft.trimmingCharacters(in: .whitespacesAndNewlines)
-    let sideQuestionToken = "/" + OpenCodeAutocompleteCommand.sideQuestion.name
-    // Quoting a reply puts it at the top of the draft, ahead of `/btw`.
-    let (leadingQuote, words) = MarkdownQuote.splitLeading(typed)
-    let builtin = TypedSlashCommand(parsing: words)
-    let isSideQuestion = builtin?.target == .builtin(.sideQuestion)
-    let question = builtin?.arguments ?? ""
     let rawDraft = isSideQuestion ? leadingQuote + question : state.draft
     let content = rawDraft.trimmingCharacters(in: .whitespacesAndNewlines)
     // A shared location rides at the top of the text, where the agent
@@ -291,69 +374,53 @@ extension SessionFeature {
     // Check again after finalization or waiting for an upload. A model
     // switch or an edit while waiting falls back to the displayed words.
     var attachments = state.pendingAttachments
+    var unsentVoice: [OpenCodeOutgoingAttachment] = []
     if voice != nil || attachments.contains(where: { $0.voiceTranscript != nil }) {
-      let recording = voice ?? attachments.first { $0.voiceTranscript != nil }
+      let staged = attachments.filter { $0.voiceTranscript != nil }
       attachments.removeAll { $0.voiceTranscript != nil }
-      if isDeferred, state.sendVoiceAsAudio, state.currentModelReads("audio"),
-         let recording, let suffix = recording.voiceTranscript, suffix.isEmpty || typed.hasSuffix(suffix) {
-        attachments.append(recording)
+      var recordings = staged
+      if let voice, !recordings.contains(where: { $0.id == voice.id }) {
+        recordings.append(voice)
+      }
+      let canSendVoice = state.deliversVoiceAudio
+      for recording in recordings {
+        let suffix = recording.voiceTranscript ?? ""
+        if canSendVoice, suffix.isEmpty || typed.hasSuffix(suffix) {
+          attachments.append(recording)
+        } else {
+          // A newer recording never silently drops an earlier staged clip,
+          // nor one this model or setting can't carry: it stays staged for
+          // the next send instead.
+          unsentVoice.append(recording)
+        }
       }
     }
     let files = state.pendingFiles
     let quotes = state.pendingQuotes
-    guard !text.isEmpty || !attachments.isEmpty || !files.isEmpty || !quotes.isEmpty else {
-      if isSideQuestion { haptics.play(.error) }
-      forgetSharedSend(&state)
-      return .none
-    }
-    if state.session == nil, state.draftProject == nil {
-      forgetSharedSend(&state)
-      state.openProjectPicker()
-      return .none
-    }
-    if isSideQuestion, state.session == nil {
-      forgetSharedSend(&state)
-      haptics.play(.error)
-      return .none
-    }
-    guard !files.contains(where: \.isFailed) else {
-      forgetSharedSend(&state)
-      state.sendAfterUploads = nil
-      haptics.play(.error)
-      return .none
-    }
-    if files.contains(where: \.isUploading) {
-      // The message goes as soon as the last upload lands.
-      if !isDeferred { haptics.play(.tap) }
-      if attachments != state.pendingAttachments { state.pendingAttachments = attachments }
-      state.sendAfterUploads = delivery
-      return .none
-    }
-    state.sendAfterUploads = nil
-    if !isDeferred {
-      haptics.play(.tap)
-      playSendSound(state)
-    }
-    let stopDictating = keepsDictation ? .none : stopDictation(&state)
-    state.dictationError = nil
-    let savedDraft = state.draftState
-    let sentChips = state.autocomplete.chips.filter { !isSideQuestion || $0.item.kind != .command }
-    let promptText = isSideQuestion ? Self.sideQuestionInstructions + "\n\n" + text : text
-    // The command route carries no attachments, quotes or location, and a
-    // share must keep its ID: typed text with those still goes as a message.
-    let typedCommands = !isSideQuestion && attachments.isEmpty && files.isEmpty && quotes.isEmpty
-      && state.pendingLocation == nil && state.sharedMessageID == nil
-      ? state.autocomplete.commands : []
-    let autocompleteResolution = !sentChips.isEmpty || !typedCommands.isEmpty
-      ? ComposerAutocompleteDraftResolution.resolve(
-        draft: rawDraft, sentPromptText: promptText, chips: sentChips, commands: typedCommands
+
+    if case let .executeServer(request) = decision {
+      guard state.session != nil || state.draftProject != nil else {
+        forgetSharedSend(&state)
+        state.openProjectPicker()
+        return .none
+      }
+      let stopDictating = keepsDictation || state.dictation.foreign != nil ? .none : stopDictation(&state)
+      state.dictationError = nil
+      if !isDeferred {
+        haptics.play(.tap)
+        playSendSound(state)
+      }
+      let savedDraft = state.draftState
+      let execution = ComposerAutocompleteDraftResolution.commandExecution(
+        name: request.name,
+        arguments: request.arguments,
+        argumentsUTF16Offset: request.argumentsUTF16Offset,
+        draft: typed,
+        chips: state.autocomplete.chips
       )
-      : nil
-    state.autocomplete.clearForSend()
-    state.draftState = .init()
-    state.sentSideQuestion = isSideQuestion
-    if case let .command(cmd) = autocompleteResolution {
-      state.sharedMessageID = nil
+      state.autocomplete.clearForSend()
+      state.draftState = .init()
+      state.sentBuiltinCommand = false
       let existingSessionID = state.session?.id
       let draftDirectory = state.draftProject?.directory
       let clientSessionID: String? = if existingSessionID == nil {
@@ -375,7 +442,7 @@ extension SessionFeature {
       state.isAwaitingReply = true
       let server = state.server
       let openCodeClient = openCodeClient
-      AppLog.send.info("command send: session=\(existingSessionID ?? clientSessionID ?? "none") length=\(cmd.argumentsText.count)")
+      AppLog.send.info("command send: session=\(existingSessionID ?? clientSessionID ?? "none") length=\(execution.argumentsText.count)")
       return .merge(
         stopDictating,
         .cancel(id: CancelID.autocompleteAutoRun),
@@ -416,9 +483,9 @@ extension SessionFeature {
             try await openCodeClient.sendCommand(
               server,
               sessionID,
-              cmd.name,
-              cmd.argumentsText,
-              cmd.mentions,
+              execution.name,
+              execution.argumentsText,
+              execution.mentions,
               delivery
             )
             await send(.autocomplete(.commandFinished(.success(sessionID))))
@@ -435,15 +502,84 @@ extension SessionFeature {
         .cancellable(id: CancelID.autocompleteCommand, cancelInFlight: true)
       )
     }
-    var mentions: OpenCodeAutocompleteMentions?
-    var sentText = promptText
-    if case let .prompt(augmentation) = autocompleteResolution {
-      if !augmentation.mentions.isEmpty { mentions = augmentation.mentions }
-      // Session chips go as `@session:<id>`, as desktop sends them.
-      if let rewritten = augmentation.text { sentText = rewritten }
+
+    // A side question stays private to its `/btw` destination. A recording
+    // that can't travel with it (a text-only model, Send Voice as Audio off,
+    // or words that don't match) must never detach into the ordinary
+    // composer, where a later message could leak it into the session: keep
+    // the whole side question intact and unsent instead.
+    if isSideQuestion, !unsentVoice.isEmpty {
+      state.stageVoiceAttachment(voice)
+      state.clearSendAfterUploads()
+      let reason = if !state.sendVoiceAsAudio {
+        "Turn on Send Voice as Audio to send a voice side question"
+      } else if !state.currentModelReads("audio") {
+        "Switch to an audio model to send a voice side question"
+      } else {
+        "This recording doesn’t match the side question. Record it again or edit the text."
+      }
+      return keepSlashCommand(reason: reason, in: &state)
     }
+    guard !text.isEmpty || !attachments.isEmpty || !files.isEmpty || !quotes.isEmpty else {
+      state.stageVoiceAttachment(voice)
+      forgetSharedSend(&state)
+      return .none
+    }
+    if state.session == nil, state.draftProject == nil {
+      state.stageVoiceAttachment(voice)
+      forgetSharedSend(&state)
+      state.openProjectPicker()
+      return .none
+    }
+    if isSideQuestion, state.session == nil {
+      state.stageVoiceAttachment(voice)
+      forgetSharedSend(&state)
+      return keepSlashCommand(reason: "Side questions need an open session", in: &state)
+    }
+    guard !files.contains(where: \.isFailed) else {
+      state.stageVoiceAttachment(voice)
+      forgetSharedSend(&state)
+      state.clearSendAfterUploads()
+      haptics.play(.error)
+      return .none
+    }
+    if files.contains(where: \.isUploading) {
+      // The message goes as soon as the last upload lands.
+      if !isDeferred { haptics.play(.tap) }
+      state.stageVoiceAttachment(voice)
+      state.sendAfterUploads = delivery
+      state.sendAfterUploadsSideQuestion = isSideQuestion
+        ? PendingSideQuestion(
+          scope: state.slashCommandScope,
+          draft: state.draft,
+          leadingQuote: leadingQuote,
+          question: question
+        )
+        : nil
+      return .none
+    }
+    state.clearSendAfterUploads()
+    if !isDeferred {
+      haptics.play(.tap)
+      playSendSound(state)
+    }
+    let stopDictating = keepsDictation || state.dictation.foreign != nil ? .none : stopDictation(&state)
+    state.dictationError = nil
+    let sentChips = state.autocomplete.chips.filter { !isSideQuestion || $0.item.kind != .command }
+    let promptText = isSideQuestion ? Self.sideQuestionInstructions + "\n\n" + text : text
+    let augmentation = ComposerAutocompleteDraftResolution.augment(
+      draft: rawDraft, sentPromptText: promptText, chips: sentChips
+    )
+    state.autocomplete.clearForSend()
+    state.draftState = .init()
+    for recording in unsentVoice { state.stageVoiceAttachment(recording) }
+    state.sentBuiltinCommand = isSideQuestion
+    let mentions = augmentation.mentions.isEmpty ? nil : augmentation.mentions
+    var sentText = promptText
+    if let rewritten = augmentation.text { sentText = rewritten }
     if isSideQuestion, let sessionID = state.session?.id {
       forgetSharedSend(&state)
+      let sideQuestionToken = "/" + BuiltinSlashCommand.sideQuestion.name
       // A one-shot answer can't call a tool to open uploaded paths, so they
       // go as file inputs.
       let uploaded = files.compactMap(\.reference).map {
@@ -484,20 +620,53 @@ extension SessionFeature {
     )
   }
 
-  /// A finished recording that won't be sent: its words go to the draft of
-  /// the session it was meant for, here, in a subagent of this family, or
-  /// through Home for another session.
-  func keepUnsent(_ sending: State.SendingDictation, in state: inout State) -> Effect<Action> {
-    if sending.sessionID == state.session?.id {
-      state.keepAsDraft(sending.draft)
+  /// A finished recording that won't be sent: its words (and any captured
+  /// audio) go to the draft of the session it was meant for, here, in a
+  /// subagent of this family, or through Home for another session.
+  func keepUnsent(
+    _ sending: State.SendingDictation,
+    voice: OpenCodeOutgoingAttachment? = nil,
+    in state: inout State
+  ) -> Effect<Action> {
+    var kept = sending.draft
+    if let voice, !kept.attachments.contains(where: { $0.id == voice.id }) {
+      kept.attachments.append(voice)
+    }
+    return keepDraft(kept, for: sending.sessionID, in: &state)
+  }
+
+  /// Puts a recording's unsent words and captured audio in the draft of the
+  /// session they belong to, never sending them on this screen's behalf.
+  /// `continuing` is the recording's draft prefix when its words continue
+  /// that draft directly rather than starting a new paragraph in it.
+  func keepDraft(
+    _ kept: State.DraftState,
+    for sessionID: String?,
+    continuing: String? = nil,
+    in state: inout State
+  ) -> Effect<Action> {
+    let hasContent = !kept.text.isEmpty || !kept.attachments.isEmpty || !kept.files.isEmpty
+      || kept.location != nil || !kept.chips.isEmpty || !kept.quotes.isEmpty
+    guard hasContent else { return .none }
+    if sessionID == state.session?.id {
+      state.keepAsDraft(kept)
       return .none
     }
-    if let target = sending.sessionID, state.familySessions.contains(where: { $0.id == target }) {
-      state.familyDrafts[target, default: .init()].append(sending.draft)
+    if let target = sessionID, state.familySessions.contains(where: { $0.id == target }) {
+      var destination = state.familyDrafts[target, default: .init()]
+      var remainder = kept
+      if let continuing,
+         destination.text == continuing
+           || (continuing.hasSuffix(" ") && destination.text == String(continuing.dropLast())) {
+        destination.text = continuing + kept.text
+        remainder.text = ""
+      }
+      destination.append(remainder)
+      state.familyDrafts[target] = destination
       return .none
     }
-    let target = SharedDraftTarget(sessionID: sending.sessionID)
-    return .send(.delegate(.keepDraft(target, SharedComposerDraft(composer: sending.draft))))
+    let target = SharedDraftTarget(sessionID: sessionID)
+    return .send(.delegate(.keepDraft(target, SharedComposerDraft(composer: kept, continuing: continuing))))
   }
 
   /// Streams one composer file to the server. Progress and the result route
@@ -542,12 +711,13 @@ extension SessionFeature {
     // with its uploads, and goes once the composer is the session's again.
     guard !state.isAnsweringRequest else { return .none }
     guard let delivery = state.sendAfterUploads, !state.isUploadingFiles else { return .none }
-    state.sendAfterUploads = nil
+    let sideQuestion = state.sendAfterUploadsSideQuestion
+    state.clearSendAfterUploads()
     guard state.hasPromptContent else {
       forgetSharedSend(&state)
       return .none
     }
-    return .send(.deferredSendReady(delivery))
+    return .send(.deferredSendReady(delivery, sideQuestion: sideQuestion))
   }
 
   /// The share sheet's IDs belong to its one send; a send that didn't go
@@ -555,6 +725,7 @@ extension SessionFeature {
   func forgetSharedSend(_ state: inout State) {
     state.sharedMessageID = nil
     state.sharedSessionID = nil
+    if !state.hasPromptContent { state.isSharedPrompt = false }
   }
 
   /// Shows a message as sent and delivers it: a bubble in an idle session, a
@@ -706,10 +877,18 @@ extension SessionFeature {
     guard state.session?.id == sessionID, state.session?.directory != directory else { return .none }
     state.session?.directory = directory
     state.refresh?.directoryChanged = true
+    state.autocomplete.invalidateCommands()
+    state.recomputeAutocompleteRows()
+    let reloadCommands: Effect<Action> = state.autocomplete.activeTrigger?.mode == .command
+      ? ComposerAutocompleteReducer.loadCommandsIfNeeded(
+        in: &state, client: openCodeClient, cancelCommandsID: CancelID.autocompleteCommands
+      )
+      : .cancel(id: CancelID.autocompleteCommands)
     return .merge(
       startPendingWork(&state, attempt: .initial),
       state.models.isEmpty ? reloadModels(&state) : .none,
-      refreshShells(&state)
+      refreshShells(&state),
+      reloadCommands
     )
   }
 

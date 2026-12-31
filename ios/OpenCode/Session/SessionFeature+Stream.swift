@@ -228,6 +228,14 @@ extension SessionFeature {
       // picker was opened. Retry after contact returns, even if a transcript
       // refresh is already in flight. Keep any last-known display names.
       let models = state.modelsLoadError != nil ? loadModelsIfNeeded(&state) : .none
+      // The server may have gained or lost commands while the socket was down.
+      state.autocomplete.invalidateCommands(clearPending: false)
+      state.recomputeAutocompleteRows()
+      let reloadCommands: Effect<Action> = (state.autocomplete.activeTrigger?.mode == .command || state.autocomplete.pendingCommandSend != nil)
+        ? ComposerAutocompleteReducer.loadCommandsIfNeeded(
+          in: &state, client: openCodeClient, cancelCommandsID: CancelID.autocompleteCommands
+        )
+        : .cancel(id: CancelID.autocompleteCommands)
       // A new socket epoch invalidates delta accumulators, not rendered
       // parts: unfinished text/tools are still absent from REST. Keep their
       // row protection until reconciliation can echo them or the run ends.
@@ -242,8 +250,8 @@ extension SessionFeature {
       // A resume read that beat the socket handshake is already the REST
       // hydration for this epoch. Do not cancel it and start the same bytes
       // again; subsequent events are buffered against that in-flight read.
-      if state.refresh != nil { return .merge(models, retune, shells, watchdog(&state)) }
-      return .merge(models, .send(.refreshRequested(.reconnect)), retune, shells, watchdog(&state))
+      if state.refresh != nil { return .merge(models, reloadCommands, retune, shells, watchdog(&state)) }
+      return .merge(models, reloadCommands, .send(.refreshRequested(.reconnect)), retune, shells, watchdog(&state))
 
     case let .contentBatch(sessionID, events):
       guard state.session?.id == sessionID else { return .none }

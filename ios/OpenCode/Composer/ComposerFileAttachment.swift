@@ -207,6 +207,9 @@ struct ComposerAttachmentsFeature {
     /// Send was tapped while files were still uploading; the message goes
     /// with this delivery once they land.
     var sendAfterUploads: OpenCodeDelivery?
+    /// The side question resolved when Send waited on uploads, kept across
+    /// the wait so a catalog change can't turn it into a transcript prompt.
+    var sendAfterUploadsSideQuestion: PendingSideQuestion?
     /// Shared files absorbed into this composer whose uploads haven't started.
     var unstartedUploadIDs: [UUID] = []
     /// The composer as an undo/revert left it, plus the pre-undo snapshot

@@ -94,6 +94,8 @@ struct OpenCodeEventDecodingTests {
       == .catalogChanged(.models, directory: "/work/repo"))
     #expect(try decode(#"{"id":"evt_3","created":1,"type":"agent.updated","location":{"directory":"/work/repo"},"data":{}}"#)
       == .catalogChanged(.agents, directory: "/work/repo"))
+    #expect(try decode(#"{"id":"evt_4","created":1,"type":"command.updated","location":{"directory":"/work/repo"},"data":{}}"#)
+      == .catalogChanged(.commands, directory: "/work/repo"))
     // No location, or one the app can't read, is unscoped.
     #expect(try decode(#"{"type":"model.updated","data":{}}"#) == .catalogChanged(.models, directory: nil))
     #expect(try decode(#"{"type":"model.updated","location":"/p","data":{}}"#) == .catalogChanged(.models, directory: nil))

@@ -670,6 +670,20 @@ struct DictationFeature {
       var press: Int
     }
 
+    /// A private side-question recording whose draft stayed on another screen:
+    /// its words and captured audio return there instead of merging into the
+    /// composer it was carried to.
+    struct Foreign: Equatable {
+      var sessionID: String?
+      /// The originating draft prefix its words follow.
+      var base: String
+      /// The words heard so far.
+      var transcript: String
+      /// The person sent it (rather than tapping Stop): captured audio stays
+      /// with the origin draft even after a screen change disarms the send.
+      var wasSendIntended = false
+    }
+
     struct Carried: Equatable {
       var phase: Phase
       var recording: Int
@@ -681,11 +695,20 @@ struct DictationFeature {
       /// It was answering a pending request here: it ends with this screen
       /// instead of following to the next (`discarded`).
       var isAnswer = false
+      /// A finishing send the old screen had already disarmed.
+      var finishingDisarmed = false
       /// The recording's input, so captured audio survives the carry.
       var capture = DictationRecordingInput()
+      /// A private side-question recording that stays with its own draft.
+      var foreign: Foreign? = nil
     }
 
     var phase: Phase = .idle
+    /// A finishing recording was let go to send, then disarmed (other
+    /// content merged into its composer, the screen changed, or the app
+    /// left): its words and captured audio land in the composer, but it
+    /// never sends. False for an intentional Stop, which discards audio.
+    var finishingDisarmed = false
     var error: String?
     /// What was typed before the recording, spaced for its words to follow.
     /// The engine streams only the words; they land after this.
@@ -725,6 +748,10 @@ struct DictationFeature {
     /// An answer's recording carried from the last screen, to be discarded
     /// when this screen's `.task` starts.
     var discarded: Discarded?
+    /// A private side-question recording carried off its own screen: its
+    /// words and captured audio return to that session's draft instead of
+    /// merging into this screen's ordinary composer.
+    var foreign: Foreign? = nil
     /// The live recording's input: captured audio counts as content before
     /// the speech model returns its first hypothesis.
     @ObservationStateIgnored var capture = DictationRecordingInput()
@@ -804,6 +831,7 @@ struct DictationFeature {
     mutating func enterBackground() {
       if case .finishing(send: .some) = phase {
         phase = .finishing(send: nil)
+        finishingDisarmed = true
       }
       sending?.keepsAsDraft = true
     }
@@ -871,10 +899,12 @@ struct DictationFeature {
 
       case .stopRequested:
         state.sending?.keepsAsDraft = true
+        state.foreign?.wasSendIntended = false
         // Stop on the Live Activity: like the bar's Stop, the words go to
         // the draft; a send still waiting on its last words doesn't happen.
         if case .finishing(send: .some) = state.phase {
           state.phase = .finishing(send: nil)
+          state.finishingDisarmed = false
           return Self.ends(state.press, .insert, dictation: dictation)
         }
         return Self.finish(&state, send: nil, dictation: dictation)
@@ -886,6 +916,8 @@ struct DictationFeature {
           // go out with the draft instead.
           haptics.play(.tap)
           state.phase = .finishing(send: delivery)
+          state.finishingDisarmed = false
+          state.foreign?.wasSendIntended = true
           return Self.ends(state.press, .send, dictation: dictation)
         }
         guard state.isDictating else { return .none }
@@ -917,6 +949,8 @@ struct DictationFeature {
   ) -> Effect<Action> {
     state.error = nil
     state.phase = .preparing
+    state.finishingDisarmed = false
+    state.foreign = nil
     // The engine streams whole-session transcripts; they land after
     // whatever was already typed. The base lives in state, not here: a
     // session switch moves the recording to a composer with other text.
@@ -978,6 +1012,8 @@ struct DictationFeature {
   /// finalized and delivered its last words and audio.
   static func settle(_ state: inout State, endedAt: Date?) {
     state.phase = .idle
+    state.finishingDisarmed = false
+    state.foreign = nil
     state.hold = nil
     state.capture.set(nil)
     if let endedAt { state.endedAt = endedAt }
@@ -993,6 +1029,8 @@ struct DictationFeature {
   ) -> Effect<Action> {
     guard state.isDictating else { return .none }
     state.phase = .finishing(send: delivery)
+    state.finishingDisarmed = false
+    state.foreign?.wasSendIntended = delivery != nil
     let press = state.press
     let end: DictationEnd = delivery == nil ? .insert : .send
     return .run { _ in

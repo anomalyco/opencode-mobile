@@ -66,9 +66,9 @@ nonisolated enum OpenCodeServerEvent: Equatable, Sendable {
   /// A project's name, repository, or icon metadata changed on the server.
   case projectUpdated(OpenCodeProject)
   /// `model.updated` or `provider.updated` (`.models`), `agent.updated`
-  /// (`.agents`): that catalog changed in `directory` (nil: not scoped), as
-  /// plugins finish loading on a cold location, or after a config edit,
-  /// plugin install or login.
+  /// (`.agents`), `command.updated` (`.commands`): that catalog changed in
+  /// `directory` (nil: not scoped), as plugins finish loading on a cold
+  /// location, or after a config edit, plugin install or login.
   case catalogChanged(OpenCodeCatalogKind, directory: String?)
 
   /// The single session this event is scoped to, when its ordering only
@@ -99,7 +99,7 @@ nonisolated enum OpenCodeServerEvent: Equatable, Sendable {
 }
 
 nonisolated enum OpenCodeCatalogKind: Equatable, Sendable {
-  case models, agents
+  case models, agents, commands
 }
 
 nonisolated enum OpenCodeLiveContentEvent: Equatable, Sendable {
@@ -793,7 +793,7 @@ nonisolated extension OpenCodeClient {
       case type, data, location, _tag
     }
 
-    private static let catalogTypes: Set<String> = ["model.updated", "provider.updated", "agent.updated"]
+    private static let catalogTypes: Set<String> = ["model.updated", "provider.updated", "agent.updated", "command.updated"]
 
     private static let handledTypes: Set<String> = [
       "server.connected",
@@ -982,6 +982,8 @@ nonisolated extension OpenCodeClient {
       return .catalogChanged(.models, directory: envelope.location?.directory)
     case "agent.updated":
       return .catalogChanged(.agents, directory: envelope.location?.directory)
+    case "command.updated":
+      return .catalogChanged(.commands, directory: envelope.location?.directory)
     case "session.inbox.cancelled":
       guard let id = envelope.data?.sessionID, let inputID = envelope.data?.inboxID else { return nil }
       return .inputCancelled(sessionID: id, inputID: inputID)

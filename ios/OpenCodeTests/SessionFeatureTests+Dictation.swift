@@ -942,4 +942,174 @@ extension SessionFeatureTests {
     #expect(store.state.draft == "Check the failing test")
     await store.skipInFlightEffects()
   }
+
+  /// A private `/btw` recording that crosses to another session keeps its
+  /// words and captured audio with its origin's side-question draft: never
+  /// staged on the other session's ordinary composer, never sent there.
+  @Test
+  func aSideQuestionAudioRecordingStaysWithItsDraftAcrossASessionSwitch() async throws {
+    let root = testSession(id: "ses_root", title: "Root")
+    let other = testSession(id: "ses_other", title: "Other", updatedAt: .distantPast)
+    let btwChip = ComposerAutocompleteChip(
+      id: UUID(uuidString: "00000000-0000-0000-0000-000000000831")!,
+      item: AutocompleteItem(
+        id: "builtin-command:btw", kind: .command, title: "/btw", label: "Ask a side question",
+        searchText: "side", payload: .builtin(.sideQuestion)
+      )
+    )
+    let model = OpenCodeModel(modelID: "voice", providerID: "example", name: "Voice", inputs: ["audio"])
+    let audio = Data([1, 2, 3])
+    var state = makeState(session: root, draft: "/btw ")
+    state.autocomplete.chips = [btwChip]
+    state.autocomplete.loadedCommandsScope = SlashCommandScope(server: testServer, directory: root.directory)
+    state.autocomplete.commands = []
+    state.familySessions = [root, other]
+    state.models = [model]
+    state.currentModel = model.ref
+    state.pendingModel = model.ref
+    state.$sendVoiceAsAudio.withLock { $0 = true }
+    defer { state.$sendVoiceAsAudio.withLock { $0 = false } }
+    state.dictationRecording = 1
+    state.dictationPhase = .finishing(send: .steer)
+    state.dictationBase = "/btw "
+    state.dictationHold = .init(text: "/btw ")
+    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.date = .constant(Date(timeIntervalSince1970: 2_000))
+      $0.openCodeClient.sendPrompt = { _, _, text, _, _, _, _ in
+        Issue.record("A private side-question recording must not send as a message: \(text)")
+      }
+      $0.openCodeClient.getSession = { _, id in id == other.id ? other : root }
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+      $0.openCodeClient.runningShells = { _, _ in [] }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [], forms: []) }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.familyPicked(other.id))
+    #expect(store.state.session == other)
+    #expect(store.state.draft.isEmpty)
+    #expect(store.state.pendingAttachments.isEmpty)
+    #expect(store.state.familyDrafts[root.id]?.text == "/btw ")
+    #expect(store.state.familyDrafts[root.id]?.chips == [btwChip])
+
+    await store.send(.dictation(.stopped(errorMessage: nil, recording: 1, audio: audio)))
+    #expect(store.state.pendingAttachments.isEmpty)
+    #expect(store.state.draft.isEmpty)
+    #expect(store.state.dictationPhase == .idle)
+    let kept = try #require(store.state.familyDrafts[root.id])
+    #expect(kept.text == "/btw ")
+    #expect(kept.chips == [btwChip])
+    #expect(kept.attachments.map(\.data) == [audio])
+    #expect(kept.attachments.first?.voiceTranscript == "")
+
+    await store.send(.familyPicked(root.id))
+    await store.send(.sendTapped)
+    let question = try #require(store.state.sideQuestions.first)
+    #expect(store.state.sideQuestions.count == 1)
+    #expect(question.question == "voice.wav")
+    #expect(question.prompt?.attachments.map(\.data) == [audio])
+    #expect(store.state.draft.isEmpty)
+    #expect(store.state.pendingAttachments.isEmpty)
+    await store.receive(.delegate(.answerSideQuestion(sessionID: root.id, id: question.id, question.prompt!)))
+    await store.skipInFlightEffects(strict: false)
+  }
+
+  /// Tapping Stop on a locked `/btw` keeps its words in the origin draft and
+  /// discards its captured audio even when the engine finalizes after a switch.
+  @Test
+  func aLockedSideQuestionStopAcrossASwitchKeepsOnlyWords() async throws {
+    let root = testSession(id: "ses_root", title: "Root")
+    let other = testSession(id: "ses_other", title: "Other", updatedAt: .distantPast)
+    let btwChip = ComposerAutocompleteChip(
+      id: UUID(uuidString: "00000000-0000-0000-0000-000000000841")!,
+      item: AutocompleteItem(
+        id: "builtin-command:btw", kind: .command, title: "/btw", label: "Ask a side question",
+        searchText: "side", payload: .builtin(.sideQuestion)
+      )
+    )
+    var state = makeState(session: root, draft: "/btw ")
+    state.autocomplete.chips = [btwChip]
+    state.autocomplete.loadedCommandsScope = SlashCommandScope(server: testServer, directory: root.directory)
+    state.autocomplete.commands = []
+    state.familySessions = [root, other]
+    state.dictationRecording = 1
+    state.dictationPhase = .recording
+    state.dictationBase = "/btw "
+    state.dictationHold = .init(text: "/btw Why", isLocked: true)
+    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.dictation.stop = { _ in }
+      $0.openCodeClient.sendPrompt = { _, _, text, _, _, _, _ in
+        Issue.record("A private side-question recording must not send as a message: \(text)")
+      }
+      $0.openCodeClient.getSession = { _, id in id == other.id ? other : root }
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+      $0.openCodeClient.runningShells = { _, _ in [] }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [], forms: []) }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.dictation(.insertTapped))
+    await store.send(.familyPicked(other.id))
+    #expect(store.state.session == other)
+    #expect(store.state.dictation.foreign?.wasSendIntended == false)
+    await store.send(.dictation(.stopped(errorMessage: nil, recording: 1, audio: Data([4, 5, 6]))))
+    #expect(store.state.draft.isEmpty)
+    #expect(store.state.pendingAttachments.isEmpty)
+    let kept = try #require(store.state.familyDrafts[root.id])
+    #expect(kept.text == "/btw Why")
+    #expect(kept.attachments.isEmpty, "Stop is text-only")
+    await store.skipInFlightEffects(strict: false)
+  }
+
+  /// An engine error after a screen switch preserves the partial transcript
+  /// words in the origin draft and never attaches audio.
+  @Test
+  func aSideQuestionEngineErrorAcrossASwitchPreservesPartialWords() async throws {
+    let root = testSession(id: "ses_root", title: "Root")
+    let other = testSession(id: "ses_other", title: "Other", updatedAt: .distantPast)
+    let btwChip = ComposerAutocompleteChip(
+      id: UUID(uuidString: "00000000-0000-0000-0000-000000000842")!,
+      item: AutocompleteItem(
+        id: "builtin-command:btw", kind: .command, title: "/btw", label: "Ask a side question",
+        searchText: "side", payload: .builtin(.sideQuestion)
+      )
+    )
+    var state = makeState(session: root, draft: "/btw ")
+    state.autocomplete.chips = [btwChip]
+    state.autocomplete.loadedCommandsScope = SlashCommandScope(server: testServer, directory: root.directory)
+    state.autocomplete.commands = []
+    state.familySessions = [root, other]
+    state.dictationRecording = 1
+    state.dictationPhase = .recording
+    state.dictationBase = "/btw "
+    state.dictationHold = .init(text: "/btw ", isLocked: true)
+    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.dictation.cancel = { _ in }
+      $0.openCodeClient.sendPrompt = { _, _, text, _, _, _, _ in
+        Issue.record("A private side-question recording must not send as a message: \(text)")
+      }
+      $0.openCodeClient.getSession = { _, id in id == other.id ? other : root }
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+      $0.openCodeClient.runningShells = { _, _ in [] }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [], forms: []) }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.familyPicked(other.id))
+    #expect(store.state.draft.isEmpty)
+    await store.send(.dictation(.updated("partial words", recording: 1)))
+    #expect(store.state.dictation.foreign?.transcript == "partial words")
+    await store.send(.dictation(.stopped(errorMessage: "Dictation failed", recording: 1, audio: Data([9]))))
+    #expect(store.state.draft.isEmpty)
+    #expect(store.state.pendingAttachments.isEmpty)
+    #expect(store.state.dictationError == "Dictation failed")
+    let kept = try #require(store.state.familyDrafts[root.id])
+    #expect(kept.text == "/btw partial words")
+    #expect(kept.attachments.isEmpty)
+    await store.skipInFlightEffects(strict: false)
+  }
 }

@@ -1068,14 +1068,17 @@ extra attempts; the identity is observational only (network-resilience.md).
   (`PromptAutocompleteMentions`: `skills`, `agents`, and `files` with UTF-16 `Prompt.Mention`
   spans computed against the exact trimmed, location-prefixed sent string; `@file` chips
   travel once in `PromptBody.files` without duplicating into `pendingFiles`), or executes a
-  leading `/command` chip via `POST /api/session/{id}/command` (restoring the draft, chips,
-  and attachments on failure). A `/name` typed without choosing its chip runs the same way
-  when the whole word before the first whitespace is exactly the name of a loaded command
-  (`TypedSlashCommand`); paths and unknown words go as a message. So does typed text sent
-  with attachments, quotes, a location or from the share sheet, which a command can't carry.
-  Chips and mentions persist across session switches,
-  request-bar parking, failed-send retries, and relaunch (`DraftState`, `DraftRecord`,
-  `PendingPromptRecord`).
+  server `/command` via `POST /api/session/{id}/command` (restoring the draft, chips, and
+  mentions on failure). `SlashCommandResolver` makes every command decision once from the
+  parsed draft: picked chips keep their source identity, a typed `/name` is looked up in the
+  scoped catalog, paths and unknown words go as a message, and extra words after a
+  no-argument built-in stay text. A picked server command with attachments, quotes, a
+  location or from the share sheet also goes as the ordinary message carrying that content
+  instead of dropping it. A typed `/name` waits for the scoped `GET /api/command` read
+  before deciding; if the read fails, the draft stays and says so. Chips and mentions persist
+  across session switches, request-bar parking, failed-send retries, and relaunch
+  (`DraftState`, `DraftRecord`, `PendingPromptRecord`); legacy persisted `/btw` chips
+  migrate to the built-in payload when decoded.
 - **Session mentions** (OC-564, as desktop beta's `composer/model.ts`): `@` also lists root
   sessions (`GET /api/session?parentID=null&archived=false&order=desc&limit=50`, plus
   `search=<first word>` once typed; `OpenCodeClient.mentionSessions`). The empty search goes at
@@ -1101,13 +1104,40 @@ extra attempts; the identity is observational only (network-resilience.md).
   content cross-fades (`Motion.reduced`, never slower than the spring it replaces); searching snaps
   heights, slots, and the highlight. `ComposerAutocompleteTests`, `ComposerAutocompleteMotionTests`, and
   `ComposerAutocompleteLabTests` pin the reducer, payload mapping, and per-frame glass trace.
-- **Side questions.** `/btw <question>` is the first command listed (once the server's own
-  have loaded), and works typed out too, including with staged quote cards or below a
-  leading Markdown blockquote (sent with the question). It asks the model once about the session so far
+- **Built-in commands.** The app's own `/` commands (`BuiltinSlashCommand`) are one small
+  typed table (`SlashCommands.swift`): server commands list first, then the built-ins even
+  when the server lists none, in desktop's order: `/new`, `/compact`, `/model`, `/btw`
+  (alias `/side`), `/feedback`, then `/rename`. Each is an action (`/new`, `/compact`), a
+  destination (`/model`, `/feedback`), or input (`/btw`, `/rename`); rows and typed lookup
+  come from one spelling index with server precedence per spelling and source-qualified row
+  IDs (`server-command:<name>`, `builtin-command:<name>`), so a catalog refresh never
+  changes what a picked chip means. The command catalog is scoped by server and folder and
+  invalidated on a draft project switch, session move, reconnect, and `command.updated`.
+  `/new` asks Home, which refuses it and keeps the draft during an outage. `/compact` runs
+  through the session menu. `/model` and `/feedback` open their existing controls, the
+  latter only when the build offers feedback. Picking `/rename` or sending bare `/rename`
+  opens the existing rename prompt, while `/rename <title>` renames directly. A picked
+  command that has stopped being available keeps the draft and says why; recognized
+  unavailable commands never fall through to the model. Return on a fuzzy row only fills its
+  chip; only a deliberate selection or exact match runs an action, and exact Send runs it
+  through the same control. A server command keeps every spelling it owns, while a picked
+  chip stays the command it was picked as; `/side` stays reachable as the built-in when the
+  server only owns `btw`. Words after a command that takes none, paths, and unknown words go
+  as a message. Commands leave attachments, quotes, and a location in the composer.
+- **Side questions.** `/btw <question>` (or `/side <question>`) is an input command and works
+  typed out too, including with staged quote cards or below a leading Markdown blockquote
+  (sent with the question). It asks the model once about the session so far
   (`POST /api/session/{id}/generate`, never retried on its own) with no tools and nothing
   added to the transcript. Attachments, mentions and a shared location go with it, and
-  uploads go as `file://` inputs, since the model can't open a path. Without a question, or in a draft
-  whose session doesn’t exist yet, it plays the error haptic and keeps the draft.
+  uploads go as `file://` inputs, since the model can't open a path. Without a question, or
+  in a draft whose session doesn’t exist yet, it plays the error haptic, keeps the draft, and
+  says why. A Send Later share taking an empty composer keeps its prompt origin (even with
+  nil or joined retry IDs, through upload deferral) and goes as the original message even when
+  it starts with `/btw` or `/side`; joined into a draft that already has a destination, that
+  draft keeps it. A recording made for a side question stays with that draft across a screen
+  switch: its words and captured audio return there unsent without touching the other
+  session's composer, Stop (including the Live Activity's) remains text-only, and engine
+  errors keep partial words.
 - Home runs the request (`HomeFeature+Sessions`), so it outlives a session switch and its
   answer lands in the session that asked. A session keeps three questions in memory (a fourth
   drops the oldest already read, or else the oldest);

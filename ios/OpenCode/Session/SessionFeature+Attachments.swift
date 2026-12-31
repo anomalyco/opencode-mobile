@@ -4,6 +4,7 @@ extension SessionFeature {
 
   private func appendAttachments(_ attachments: [OpenCodeOutgoingAttachment], to state: inout State, haptic: Bool = true) -> Effect<Action> {
     guard !attachments.isEmpty else { return .none }
+    state.cancelPendingCommandSend()
     if var parked = state.parkedComposer {
       parked.attachments.append(contentsOf: attachments)
       state.parkedComposer = parked
@@ -33,16 +34,21 @@ extension SessionFeature {
       return appendAttachments([attachment], to: &state)
 
     case .composerAttachments(.attachmentRemoved),
-         .composerAttachments(.locationTapped),
-         .composerAttachments(.locationResponse(.failure)),
          .composerAttachments(.locationRemoved),
-         .composerAttachments(.locationErrorDismissed),
-         .composerAttachments(.locationSettingsTapped),
          .composerAttachments(.quoteRemoved),
          .composerAttachments(.quoteCommented):
+      state.cancelPendingCommandSend()
+      if !state.hasPromptContent { state.isSharedPrompt = false }
+      return .none
+
+    case .composerAttachments(.locationTapped),
+         .composerAttachments(.locationResponse(.failure)),
+         .composerAttachments(.locationErrorDismissed),
+         .composerAttachments(.locationSettingsTapped):
       return .none
 
     case let .composerAttachments(.filesStaged(files)):
+      if !files.isEmpty { state.cancelPendingCommandSend() }
       var effects: [Effect<Action>] = []
       var staged = false
       for file in files {
@@ -96,7 +102,7 @@ extension SessionFeature {
       }
       if state.pendingFiles.contains(where: { $0.id == id })
           || state.parkedComposer?.files.contains(where: { $0.id == id }) == true {
-        state.sendAfterUploads = nil
+        state.clearSendAfterUploads()
         forgetSharedSend(&state)
       }
       haptics.play(.error)
@@ -110,6 +116,7 @@ extension SessionFeature {
       return upload(id, in: &state)
 
     case .composerAttachments(.locationResponse(.success)):
+      state.cancelPendingCommandSend()
       // Asked for the message: it waits there while the bar answers.
       if state.parkedComposer != nil, let found = state.pendingLocation {
         state.parkedComposer?.location = found
@@ -119,7 +126,9 @@ extension SessionFeature {
 
     case let .composerAttachments(.fileRemoved(id)):
       guard let index = state.pendingFiles.firstIndex(where: { $0.id == id }) else { return .none }
+      state.cancelPendingCommandSend()
       let file = state.pendingFiles.remove(at: index)
+      if !state.hasPromptContent { state.isSharedPrompt = false }
       return .merge(
         ComposerAttachmentsFeature.cancelUpload(id, discardURL: file.localURL)
           .map(Action.composerAttachments),

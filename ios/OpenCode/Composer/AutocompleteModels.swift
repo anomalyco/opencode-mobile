@@ -57,56 +57,6 @@ nonisolated struct OpenCodeAutocompleteCommand: Equatable, Hashable, Codable, Se
   var id: String { name }
   var name: String
   var description: String?
-
-  /// `/btw`: the app answers it itself, so the server doesn't list it.
-  static let sideQuestion = BuiltinSlashCommand.sideQuestion.command
-}
-
-/// The `/` commands the app runs itself.
-nonisolated enum BuiltinSlashCommand: String, CaseIterable, Sendable {
-  case sideQuestion = "btw"
-
-  var command: OpenCodeAutocompleteCommand {
-    switch self {
-    case .sideQuestion: OpenCodeAutocompleteCommand(name: rawValue, description: "Ask a side question")
-    }
-  }
-}
-
-/// A leading `/name` and the words after it, read only when `name` is a
-/// known command. Paths and unknown words aren't commands.
-nonisolated struct TypedSlashCommand: Equatable, Sendable {
-  enum Target: Equatable, Sendable {
-    case builtin(BuiltinSlashCommand)
-    case server(name: String)
-  }
-
-  let target: Target
-  let arguments: String
-  /// Where `arguments` starts in the parsed text, in UTF-16.
-  let argumentsUTF16Offset: Int
-
-  /// The name runs from the `/` to whitespace or the end and must match a
-  /// known command exactly. The app's own commands win over the server's.
-  init?(parsing text: some StringProtocol, commands: [OpenCodeAutocompleteCommand] = []) {
-    let text = String(text)
-    let body = text.drop(while: \.isWhitespace)
-    guard body.first == "/" else { return nil }
-    let rest = body.dropFirst()
-    let end = rest.firstIndex(where: \.isWhitespace) ?? rest.endIndex
-    let name = String(rest[..<end])
-    guard !name.isEmpty else { return nil }
-    if let builtin = BuiltinSlashCommand(rawValue: name) {
-      target = .builtin(builtin)
-    } else if commands.contains(where: { $0.bareName == name }) {
-      target = .server(name: name)
-    } else {
-      return nil
-    }
-    let words = rest[end...].drop(while: \.isWhitespace)
-    arguments = words.trimmingCharacters(in: .whitespacesAndNewlines)
-    argumentsUTF16Offset = text.utf16.distance(from: text.startIndex, to: words.startIndex)
-  }
 }
 
 nonisolated extension OpenCodeAutocompleteCommand {
@@ -266,6 +216,7 @@ nonisolated struct AutocompleteItem: Equatable, Hashable, Codable, Sendable, Ide
     case file(OpenCodeAutocompleteFile)
     case session(OpenCodeAutocompleteSession)
     case command(OpenCodeAutocompleteCommand)
+    case builtin(BuiltinSlashCommand)
     case empty(query: String)
   }
 
@@ -358,12 +309,24 @@ nonisolated struct AutocompleteItem: Equatable, Hashable, Codable, Sendable, Ide
   static func command(_ command: OpenCodeAutocompleteCommand) -> Self {
     let title = command.name.hasPrefix("/") ? command.name : "/\(command.name)"
     return Self(
-      id: "command:\(command.name)",
+      id: "server-command:\(command.bareName)",
       kind: .command,
       title: title,
       label: command.description?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty ?? "Command",
       searchText: "",
       payload: .command(command)
+    )
+  }
+
+  /// `searchText` holds the alias it answers to here.
+  static func builtin(_ command: BuiltinSlashCommand, alias: String? = nil) -> Self {
+    Self(
+      id: "builtin-command:\(command.name)",
+      kind: .command,
+      title: "/\(command.name)",
+      label: command.description,
+      searchText: alias ?? "",
+      payload: .builtin(command)
     )
   }
 
@@ -385,10 +348,47 @@ nonisolated struct ComposerAutocompleteChip: Equatable, Hashable, Codable, Senda
   var item: AutocompleteItem
   var token: String
 
+  private enum CodingKeys: String, CodingKey { case id, item, token }
+
   init(id: UUID = UUID(), item: AutocompleteItem) {
     self.id = id
     self.item = item
     self.token = item.draftToken
+  }
+
+  /// Drafts saved before built-ins had their own payload stored `/btw` as a
+  /// server command row. Only that exact legacy built-in migrates; a real
+  /// server `btw` keeps its server identity.
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    let id = try container.decode(UUID.self, forKey: .id)
+    let item = try container.decode(AutocompleteItem.self, forKey: .item)
+    let token = try container.decode(String.self, forKey: .token)
+    let migrated = Self.migratedLegacySideQuestion(item, token: token) ?? item
+    self.id = id
+    self.item = migrated
+    self.token = migrated == item ? token : migrated.draftToken
+  }
+
+  func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(id, forKey: .id)
+    try container.encode(item, forKey: .item)
+    try container.encode(token, forKey: .token)
+  }
+
+  private static func migratedLegacySideQuestion(_ item: AutocompleteItem, token: String) -> AutocompleteItem? {
+    guard item.kind == .command,
+          item.id == "command:btw",
+          item.title == "/btw",
+          item.label == "Ask a side question",
+          item.searchText.isEmpty,
+          token == "/btw",
+          case let .command(command) = item.payload,
+          command.name == "btw",
+          command.description == "Ask a side question"
+    else { return nil }
+    return .builtin(.sideQuestion)
   }
 
   /// What the prompt's text carries in place of `token`: a session's stable
@@ -641,8 +641,15 @@ nonisolated enum AutocompleteFuzzy {
         ? String(item.title.dropFirst())
         : item.title
       let s1 = score(bareTitle, query: trimmed) ?? -.infinity
-      let s2 = item.searchText.isEmpty ? -.infinity : (score(item.searchText, query: trimmed) ?? -.infinity) * 0.85
-      let best = max(s1, s2)
+      let s2 = item.searchText.isEmpty ? -.infinity : (score(item.searchText, query: trimmed) ?? -.infinity)
+      let best: Double
+      if case let .builtin(command) = item.payload {
+        // Each key on its own, as on desktop: its name, alias and title.
+        let s3 = command.titleStartsWord(trimmed) ? (score(command.title, query: trimmed) ?? -.infinity) * 0.85 : -.infinity
+        best = max(s1, s2, s3)
+      } else {
+        best = max(s1, s2 * 0.85)
+      }
       guard best.isFinite else { continue }
       scored.append((item, best + item.kind.priority, index))
     }
@@ -665,10 +672,11 @@ nonisolated enum AutocompleteFuzzy {
     agents: [OpenCodeAutocompleteAgent],
     files: [OpenCodeAutocompleteFile],
     commands: [OpenCodeAutocompleteCommand],
-    sessions: [OpenCodeAutocompleteSession] = []
+    sessions: [OpenCodeAutocompleteSession] = [],
+    builtins: [BuiltinSlashCommand] = BuiltinSlashCommand.allCases
   ) -> [AutocompleteItem] {
     let rows = fixedRows(
-      mode: mode, query: query, skills: skills, agents: agents, files: files, commands: commands
+      mode: mode, query: query, skills: skills, agents: agents, files: files, commands: commands, builtins: builtins
     )
     guard mode == .mention else { return rows }
     // Sessions come already title-matched (`OpenCodeAutocompleteSession.matches`).
@@ -690,17 +698,15 @@ nonisolated enum AutocompleteFuzzy {
     skills: [OpenCodeAutocompleteSkill],
     agents: [OpenCodeAutocompleteAgent],
     files: [OpenCodeAutocompleteFile],
-    commands: [OpenCodeAutocompleteCommand]
+    commands: [OpenCodeAutocompleteCommand],
+    builtins: [BuiltinSlashCommand]
   ) -> [AutocompleteItem] {
     let pool: [AutocompleteItem]
     let fileRows: [AutocompleteItem]
     switch mode {
     case .command:
-      let builtins = BuiltinSlashCommand.allCases.map(\.command)
       fileRows = []
-      pool = commands.isEmpty
-        ? []
-        : (builtins + commands.filter { BuiltinSlashCommand(rawValue: $0.bareName) == nil }).map(AutocompleteItem.command)
+      pool = SlashCommandCatalog(serverCommands: commands).rows(availableBuiltins: Set(builtins))
     case .mention:
       fileRows = files.prefix(query.isEmpty ? fileLimit : files.count).map(AutocompleteItem.file)
       pool = skills.map(AutocompleteItem.skill)
@@ -733,7 +739,7 @@ nonisolated enum AutocompleteFuzzy {
 }
 
 /// How chosen chips in `draft` map onto server requests at send time.
-nonisolated enum ComposerAutocompleteDraftResolution: Equatable, Sendable {
+nonisolated enum ComposerAutocompleteDraftResolution {
   struct CommandExecution: Equatable, Sendable {
     var name: String
     var argumentsText: String
@@ -747,45 +753,35 @@ nonisolated enum ComposerAutocompleteDraftResolution: Equatable, Sendable {
     var text: String? = nil
   }
 
-  case command(CommandExecution)
-  case prompt(PromptAugmentation)
+  /// A server command's words with the mention chips in `draft` folded into
+  /// spans. `argumentsUTF16Offset` is where the arguments start in `draft`.
+  static func commandExecution(
+    name: String,
+    arguments: String,
+    argumentsUTF16Offset offset: Int,
+    draft: String,
+    chips: [ComposerAutocompleteChip]
+  ) -> CommandExecution {
+    let entries = AutocompleteTrigger.resolvedChipRanges(in: draft, chips: chips)
+    let built = buildMentions(entries: entries, in: arguments, prefixDelta: -offset)
+    return CommandExecution(name: name, argumentsText: built.text, mentions: built.mentions)
+  }
 
-  /// A leading command chip runs its command. Without one, a typed `/name`
-  /// runs the command of that name among `commands`.
-  static func resolve(
+  /// Turns the draft's mention chips into spans in the sent prompt.
+  static func augment(
     draft: String,
     sentPromptText: String? = nil,
-    chips: [ComposerAutocompleteChip],
-    commands: [OpenCodeAutocompleteCommand] = []
-  ) -> ComposerAutocompleteDraftResolution {
+    chips: [ComposerAutocompleteChip]
+  ) -> PromptAugmentation {
     let resolved = AutocompleteTrigger.resolvedChipRanges(in: draft, chips: chips)
     let ns = draft as NSString
     var leadingTrimUTF16 = 0
     while leadingTrimUTF16 < ns.length, AutocompleteTrigger.isWhitespaceUTF16(ns.character(at: leadingTrimUTF16)) {
       leadingTrimUTF16 += 1
     }
-
-    if let first = resolved.first,
-       first.range.location == leadingTrimUTF16,
-       case let .command(command) = first.chip.item.payload {
-      var argStart = NSMaxRange(first.range)
-      while argStart < ns.length, AutocompleteTrigger.isWhitespaceUTF16(ns.character(at: argStart)) {
-        argStart += 1
-      }
-      let argumentsText = ns.substring(from: argStart).trimmingCharacters(in: .whitespacesAndNewlines)
-      return execute(command.bareName, arguments: argumentsText, at: argStart, entries: Array(resolved.dropFirst()))
-    }
-
-    if !commands.isEmpty,
-       let typed = TypedSlashCommand(parsing: draft, commands: commands),
-       case let .server(name) = typed.target {
-      return execute(name, arguments: typed.arguments, at: typed.argumentsUTF16Offset, entries: resolved)
-    }
-
     guard !resolved.isEmpty else {
-      return .prompt(.init(mentions: .init()))
+      return PromptAugmentation(mentions: .init())
     }
-
     let trimmedDraft = draft.trimmingCharacters(in: .whitespacesAndNewlines)
     let targetText = sentPromptText ?? trimmedDraft
     let targetNS = targetText as NSString
@@ -799,17 +795,7 @@ nonisolated enum ComposerAutocompleteDraftResolution: Equatable, Sendable {
       in: targetText,
       prefixDelta: prefixDelta
     )
-    return .prompt(PromptAugmentation(mentions: built.mentions, text: built.text == targetText ? nil : built.text))
-  }
-
-  private static func execute(
-    _ name: String,
-    arguments: String,
-    at offset: Int,
-    entries: [(chip: ComposerAutocompleteChip, range: NSRange)]
-  ) -> ComposerAutocompleteDraftResolution {
-    let built = buildMentions(entries: entries, in: arguments, prefixDelta: -offset)
-    return .command(CommandExecution(name: name, argumentsText: built.text, mentions: built.mentions))
+    return PromptAugmentation(mentions: built.mentions, text: built.text == targetText ? nil : built.text)
   }
 
   /// The draft text for a sent `text`: each session chip's `@session:<id>`
@@ -880,7 +866,7 @@ nonisolated enum ComposerAutocompleteDraftResolution: Equatable, Sendable {
             mention: mention
           )
         )
-      case .session, .command, .empty:
+      case .session, .command, .builtin, .empty:
         break
       }
     }

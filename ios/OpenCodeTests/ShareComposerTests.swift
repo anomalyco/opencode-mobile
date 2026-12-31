@@ -524,7 +524,7 @@ struct ShareCompositionTests {
 
   @MainActor @Test func sharesJoiningOneComposerSendOnlyWhenAllAskTo() {
     func draft(_ text: String, send: SharedComposerDraft.Send? = nil) -> SharedComposerDraft {
-      var draft = SharedComposerDraft(text: text)
+      var draft = SharedComposerDraft(text: text, isSharedPrompt: send != nil)
       draft.send = send
       return draft
     }
@@ -532,13 +532,16 @@ struct ShareCompositionTests {
     two.append(draft("b", send: .init(messageID: "msg_2", sessionID: nil)))
     #expect(two.text == "a\n\nb")
     #expect(two.send == .init(messageID: nil, sessionID: nil), "One message now: neither tried ID")
+    #expect(two.isSharedPrompt)
     var mixed = draft("typed")
     mixed.append(draft("shared", send: .init(messageID: "msg_3", sessionID: nil)))
     #expect(mixed.send == nil)
+    #expect(mixed.isSharedPrompt == false, "An earlier draft keeps its own origin")
     #expect(mixed.focusesComposer, "A Send Later that stays a draft gets the keyboard")
     var lone = SharedComposerDraft()
     lone.append(draft("alone", send: .init(messageID: "msg_4", sessionID: "ses_4")))
     #expect(lone.send == .init(messageID: "msg_4", sessionID: "ses_4"))
+    #expect(lone.isSharedPrompt, "A share supplying the first text supplies its origin")
   }
 
   @Test func notificationBodiesSummarizeTheMessage() {
@@ -761,6 +764,139 @@ struct ShareComposerAppTests {
     await store.send(.sessionTapped(current.id))
     #expect(store.state.sessionDetail?.draft == "for the open one")
     await store.skipInFlightEffects()
+  }
+
+  /// A Send Later share waiting for an offscreen session keeps its origin
+  /// when it shares a batch with another session's share, is written through
+  /// `shared.draftState`, and reloads without the in-memory send IDs: a
+  /// manual Send after relaunch sends the prompt rather than running
+  /// `/rename Plans`.
+  @Test func waitingSendLaterShareKeepsProvenanceAcrossBatchPersistenceAndRelaunchManualSend() async throws {
+    let tempDir = FileManager.default.temporaryDirectory
+      .appending(component: "ShareComposerProvenance-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: tempDir) }
+
+    let firstPersistence = ComposerPersistence.make(storage: .live(tempDir), debounce: .seconds(60))
+    var firstHome = withDependencies {
+      $0.composerPersistence = firstPersistence
+    } operation: {
+      var state = HomeFeature.State(
+        server: server,
+        snapshot: .init(projects: [project], sessions: [current, target], activeSessionIDs: [])
+      )
+      state.transcriptCache = [current.id: [], target.id: []]
+      state.sessionDetail = state.makeDetail(for: target, cachedItems: [])
+      return state
+    }
+    firstHome.snapshotLoaded = true
+
+    let firstStore = TestStore(initialState: firstHome) { HomeFeature() } withDependencies: {
+      $0.composerPersistence = firstPersistence
+      $0.openCodeClient.viewSession = { _, _, _ throws(OpenCodeClientError) in }
+    }
+    firstStore.exhaustivity = .off(showSkippedAssertions: false)
+
+    await firstStore.send(.sharesReceived([
+      share(.send, to: current.id, text: "/rename Plans", messageID: "msg_share_a"),
+      share(.draft, to: target.id, text: "for B"),
+    ]))
+    await firstStore.receive(\.sessionTapped)
+    #expect(firstStore.state.sessionDetail?.session?.id == target.id)
+    #expect(firstStore.state.sessionDetail?.draft == "for B")
+
+    let waitingCurrent = withDependencies {
+      $0.composerPersistence = firstPersistence
+    } operation: {
+      firstStore.state.sharedDrafts[.session(current.id)]
+    }
+    #expect(waitingCurrent?.isSharedPrompt == true)
+    #expect(waitingCurrent?.text == "/rename Plans")
+    let storedCurrent = try #require(firstPersistence.sharedDraft(server.persistenceID, current.id))
+    #expect(storedCurrent.isSharedPrompt)
+    #expect(storedCurrent.draftState.isSharedPrompt)
+    let persistedCurrent = try #require(firstPersistence.loadDraft(server.persistenceID, current.id))
+    #expect(persistedCurrent.draft.isSharedPrompt)
+    #expect(persistedCurrent.draft.text == "/rename Plans")
+    #expect(SharedComposerDraft(restored: persistedCurrent).isSharedPrompt)
+    await firstStore.skipInFlightEffects(strict: false)
+    await firstPersistence.flush()
+
+    // Relaunch: the waiting share and its send IDs are gone, leaving only
+    // the persisted draft record.
+    let secondPersistence = ComposerPersistence.make(storage: .live(tempDir), debounce: .seconds(60))
+    #expect(secondPersistence.sharedDraft(server.persistenceID, current.id) == nil)
+    let reloadedCurrent = try #require(secondPersistence.loadDraft(server.persistenceID, current.id))
+    #expect(reloadedCurrent.draft.isSharedPrompt)
+    #expect(reloadedCurrent.draft.text == "/rename Plans")
+
+    let calls = LockIsolated<[String]>([])
+    var relaunchHome = withDependencies {
+      $0.composerPersistence = secondPersistence
+    } operation: {
+      var state = HomeFeature.State(
+        server: server,
+        snapshot: .init(projects: [project], sessions: [current, target], activeSessionIDs: [])
+      )
+      state.transcriptCache = [current.id: [], target.id: []]
+      state.sessionDetail = state.makeDetail(for: target, cachedItems: [])
+      return state
+    }
+    relaunchHome.snapshotLoaded = true
+
+    let secondStore = TestStore(initialState: relaunchHome) { HomeFeature() } withDependencies: {
+      $0.composerPersistence = secondPersistence
+      $0.uuid = .incrementing
+      $0.date.now = Date(timeIntervalSince1970: 3_000)
+      $0.openCodeClient.viewSession = { _, _, _ throws(OpenCodeClientError) in }
+      $0.openCodeClient.getSession = { _, _ throws(OpenCodeClientError) in current }
+      $0.openCodeClient.transcript = { _, _, _ throws(OpenCodeClientError) in [] }
+      $0.openCodeClient.sessionFamily = { _, root throws(OpenCodeClientError) in
+        .init(sessions: [root], activeSessionIDs: [])
+      }
+      $0.openCodeClient.modelCatalog = { _, _ throws(OpenCodeClientError) in
+        .init(models: [], defaultModel: nil)
+      }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ throws(OpenCodeClientError) in
+        .init(permissions: [], forms: [])
+      }
+      $0.openCodeClient.pendingInputs = { _, _ throws(OpenCodeClientError) in [] }
+      $0.openCodeClient.runningShells = { _, _ throws(OpenCodeClientError) in [] }
+      $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in
+        throw OpenCodeClientError(message: "Missing", statusCode: 404)
+      }
+      $0.openCodeClient.waitForIdle = OpenCodeClient.neverIdle
+      $0.openCodeClient.sendPrompt = { _, sessionID, text, _, _, _, _ in
+        calls.withValue { $0.append("prompt \(sessionID) \(text)") }
+      }
+      $0.openCodeClient.sendCommand = { _, _, name, _, _, _ in
+        calls.withValue { $0.append("command \(name)") }
+      }
+      $0.openCodeClient.renameSession = { _, _, title in
+        Issue.record("A reloaded shared prompt must not rename the session: \(title)")
+      }
+      $0.openCodeClient.generate = { _, _, _ in
+        Issue.record("A reloaded shared prompt must not become a side question")
+        return ""
+      }
+    }
+    secondStore.exhaustivity = .off(showSkippedAssertions: false)
+
+    await secondStore.send(.sessionTapped(current.id))
+    #expect(secondStore.state.sessionDetail?.session?.id == current.id)
+    #expect(secondStore.state.sessionDetail?.draft == "/rename Plans")
+    #expect(secondStore.state.sessionDetail?.isSharedPrompt == true)
+    #expect(secondStore.state.sessionDetail?.sharedSend == nil)
+
+    await secondStore.send(.sessionDetail(.presented(.sendTapped)))
+    await secondStore.receive {
+      guard case .sessionDetail(.presented(.promptAdmitted)) = $0 else { return false }
+      return true
+    }
+    #expect(calls.value == ["prompt \(current.id) /rename Plans"])
+    #expect(secondStore.state.sessionDetail?.sessionSheet?.isRenaming != true)
+    #expect(secondStore.state.sessionDetail?.isSharedPrompt == false)
+    await secondStore.skipInFlightEffects(strict: false)
   }
 
   @Test func openingASessionOffersItInTheShareSheet() async {

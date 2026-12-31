@@ -342,19 +342,13 @@ extension ComposerAutocompleteTests {
     let sessionChip = chip(1_201, .session(drawerPolish))
     let skillChip = chip(1_202, .skill(sampleSkills[0]))
     let draft = "Ask @Drawer Polish about @kit-motion"
-    guard case let .prompt(augmentation) = ComposerAutocompleteDraftResolution.resolve(draft: draft, chips: [sessionChip, skillChip]) else {
-      Issue.record("Expected prompt augmentation")
-      return
-    }
+    let augmentation = ComposerAutocompleteDraftResolution.augment(draft: draft, chips: [sessionChip, skillChip])
     let sent = try #require(augmentation.text)
     #expect(sent == "Ask @session:\(drawerPolish.id) about @kit-motion")
     #expect(ComposerAutocompleteDraftResolution.draftText(fromSent: sent, chips: [sessionChip, skillChip]) == draft)
 
     // Without a session chip the sent text is the draft.
-    guard case let .prompt(plain) = ComposerAutocompleteDraftResolution.resolve(draft: "Use @kit-motion", chips: [skillChip]) else {
-      Issue.record("Expected prompt augmentation")
-      return
-    }
+    let plain = ComposerAutocompleteDraftResolution.augment(draft: "Use @kit-motion", chips: [skillChip])
     #expect(plain.text == nil)
   }
 

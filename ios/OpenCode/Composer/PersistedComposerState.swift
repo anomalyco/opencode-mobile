@@ -10,16 +10,22 @@ extension SessionFeature.State.DraftState {
 }
 
 extension SharedComposerDraft {
-  nonisolated init(composer: SessionFeature.State.DraftState, projectID: String? = nil) {
+  nonisolated init(
+    composer: SessionFeature.State.DraftState,
+    projectID: String? = nil,
+    continuing: String? = nil
+  ) {
     self.init(
       text: composer.text,
+      isSharedPrompt: composer.isSharedPrompt,
       attachments: composer.attachments,
       files: [],
       parkedFiles: composer.files,
       location: composer.location,
       chips: composer.chips,
       quotes: composer.quotes,
-      projectID: projectID
+      projectID: projectID,
+      continuing: continuing
     )
   }
 
@@ -37,7 +43,8 @@ extension SharedComposerDraft {
       files: parkedFiles,
       location: location,
       chips: chips,
-      quotes: quotes
+      quotes: quotes,
+      isSharedPrompt: isSharedPrompt && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     )
   }
 }
@@ -110,10 +117,11 @@ nonisolated struct PersistedComposerState: Codable, Equatable, Sendable {
     var chips: [ComposerAutocompleteChip] = []
     var undoSnapshot: SessionFeature.State.UndoSnapshot? = nil
     var quotes: [ComposerQuote] = []
+    var isSharedPrompt: Bool = false
     var updatedAt: Date
 
     private enum CodingKeys: String, CodingKey {
-      case serverID, sessionID, project, text, attachments, files, location, chips, undoSnapshot, quotes, updatedAt
+      case serverID, sessionID, project, text, attachments, files, location, chips, undoSnapshot, quotes, isSharedPrompt, updatedAt
     }
 
     init(
@@ -127,6 +135,7 @@ nonisolated struct PersistedComposerState: Codable, Equatable, Sendable {
       chips: [ComposerAutocompleteChip] = [],
       undoSnapshot: SessionFeature.State.UndoSnapshot? = nil,
       quotes: [ComposerQuote] = [],
+      isSharedPrompt: Bool = false,
       updatedAt: Date
     ) {
       self.serverID = serverID
@@ -139,6 +148,7 @@ nonisolated struct PersistedComposerState: Codable, Equatable, Sendable {
       self.chips = chips
       self.undoSnapshot = undoSnapshot
       self.quotes = quotes
+      self.isSharedPrompt = isSharedPrompt && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       self.updatedAt = updatedAt
     }
 
@@ -154,6 +164,8 @@ nonisolated struct PersistedComposerState: Codable, Equatable, Sendable {
       chips = try container.decodeIfPresent([ComposerAutocompleteChip].self, forKey: .chips) ?? []
       undoSnapshot = try container.decodeIfPresent(SessionFeature.State.UndoSnapshot.self, forKey: .undoSnapshot)
       quotes = try container.decodeIfPresent([ComposerQuote].self, forKey: .quotes) ?? []
+      let sharedPrompt = try container.decodeIfPresent(Bool.self, forKey: .isSharedPrompt) ?? false
+      isSharedPrompt = sharedPrompt && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       updatedAt = try container.decode(Date.self, forKey: .updatedAt)
     }
 

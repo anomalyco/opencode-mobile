@@ -31,12 +31,15 @@ extension HomeFeature {
       }
 
     case let .dictationCommand(command):
-      if let child = state.subagentStack.last(where: \.hasLiveDictation) {
+      // Route Stop by the live recording itself, not by whether its words
+      // belong to this screen's composer: a private side question carried
+      // here still owns the microphone until it stops.
+      if let child = state.subagentStack.last(where: { $0.dictation.hasLive }) {
         switch command {
         case .stop: return .send(.subagentStack(.element(id: child.id, action: .dictationStopRequested)))
         }
       }
-      guard state.sessionDetail?.hasLiveDictation == true else {
+      guard state.sessionDetail?.dictation.hasLive == true else {
         // No recording owns the activity the tap came from.
         state.dictationActivity = nil
         let dictationLiveActivity = dictationLiveActivity
