@@ -16,7 +16,7 @@ let signing = Settings.signing(team: "5NZ4Q7NXJ4")
 /// to new uploads once the App Store approves it, and TestFlight has to keep uploading.
 /// `appStoreVersion` is the App Store version in review or next to submit; raise it for
 /// each App Store release (docs/releasing.md#versions).
-let appStoreVersion = "1.0"
+let appStoreVersion = "1.0.4"
 let versioning = Settings.version(marketing: appStore ? appStoreVersion : "9.0.0", build: 37)
 let swift6Main = Settings.swift(.v6, defaultIsolation: .mainActor, approachableConcurrency: true)
 let nonTestableDebug = Settings.set("ENABLE_TESTABILITY", false, in: .debug)
