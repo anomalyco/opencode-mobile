@@ -57,6 +57,51 @@ class PagePromptBodyTests {
         assertTrue(model.copy(providerPackage = "@opencode/ai/providers/google/interactions").acceptsAudio("2.5.1"))
     }
 
+    @Test fun everyDesktopAudioRouteCarriesAudioUnderBothPackageNames() {
+        val model = ModelInfoPayload(
+            modelID = "demo", providerID = "acme", name = "Demo", enabled = true, status = "active",
+            capabilities = ModelInfoPayload.Capabilities(listOf("text", "audio")),
+        )
+        val gemini = listOf(
+            "google", "google/interactions", "google-vertex", "google-vertex/gemini",
+            "google-vertex/interactions", "google-vertex-interactions",
+        )
+        val responses = listOf(
+            "openai", "openai/responses", "openai-compatible/responses", "openai-compatible-responses",
+            "azure", "azure/responses", "google-vertex/responses", "google-vertex-responses",
+            "alibaba/responses", "amazon-bedrock/mantle", "amazon-bedrock/mantle/responses",
+            "digitalocean/responses", "meta", "meta/responses", "minimax/responses",
+            "moonshot/responses", "openrouter/responses", "venice/responses",
+            "vercel-ai-gateway/responses", "xai", "zai-coding-plan/responses",
+        )
+        for (prefix in listOf("@opencode/ai/providers/", "@opencode-ai/ai/providers/")) {
+            for (route in gemini) assertTrue(prefix + route, model.copy(providerPackage = prefix + route).acceptsAudio("2.5.1"))
+            for (route in responses) {
+                val routed = model.copy(providerPackage = prefix + route)
+                assertFalse(prefix + route, routed.acceptsAudio("2.5.1"))
+                assertTrue(prefix + route, routed.acceptsAudio("2.5.2"))
+            }
+            assertFalse(model.copy(providerPackage = prefix + "openrouter").acceptsAudio("2.5.2"))
+        }
+        assertFalse(model.copy(providerPackage = "google").acceptsAudio("2.5.2"))
+        assertFalse(model.copy(providerPackage = "@acme/ai/providers/google").acceptsAudio("2.5.2"))
+    }
+
+    @Test fun audioMimeInputsCountAsAudio() {
+        val model = ModelInfoPayload(
+            modelID = "demo", providerID = "acme", name = "Demo", enabled = true, status = "active",
+            providerPackage = "@opencode/ai/providers/google",
+            capabilities = ModelInfoPayload.Capabilities(listOf("text", "audio/mpeg", "audio/wav")),
+        )
+        assertTrue(model.advertisesAudio)
+        assertEquals(setOf("text", "audio"), model.model("2.5.1").inputs)
+        assertEquals(setOf("text"), model.model("2.5.0").inputs)
+        assertEquals(setOf("text"), model.copy(providerPackage = null).model("2.5.1").inputs)
+        val shouted = model.copy(capabilities = ModelInfoPayload.Capabilities(listOf("text", "Audio/MPEG", "AUDIO")))
+        assertTrue(shouted.advertisesAudio)
+        assertEquals(setOf("text", "audio"), shouted.model("2.5.1").inputs)
+    }
+
     @Test
     fun aPageRidesInTheTextWithTheUsersWordsAsDisplayText() {
         val body = json(promptBody(

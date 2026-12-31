@@ -238,24 +238,18 @@ fun RequestDockView(
         arrivedID = null
     }
     val latestLive by rememberUpdatedState(live)
-    // Each request starts folded, with nothing sent.
+    // Each request starts folded.
     val focus = remember { FocusRequester() }
     val androidContext = LocalContext.current
     val accessibility = remember(androidContext) { androidContext.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager }
     val screenReaderOn = { accessibility?.isTouchExplorationEnabled == true }
     LaunchedEffect(dock.dockRequestID) {
-        state.sentAction = null
         state.expandedPermissionID = null
         if (dock.dockRequestID == null || !context.isVisible || !screenReaderOn()) return@LaunchedEffect
         delay(400)
         runCatching { focus.requestFocus() }
     }
-    val idle = dock.respondingRequestIDs.isEmpty()
     val dismissText = stringResource(CoreR.string.common_dismiss)
-    LaunchedEffect(idle) {
-        val id = dock.dockRequestID
-        if (idle && id != null && dock.requestFailures[id] == RequestDockFeature.State.RequestFailure.Reply) state.sentAction = null
-    }
 
     val shown = live ?: lastShown ?: return
     key(shown.id) {
@@ -426,8 +420,6 @@ private fun liveShown(dock: RequestDockFeature.State<*>, context: RequestDockCon
     return null
 }
 
-private enum class DockAction { Once, Always }
-
 /** A question page as it was drawn: what [DockScope.LeavingPage] keeps on screen as it leaves. */
 private data class PageSnapshot(
     val key: String,
@@ -444,8 +436,6 @@ private fun Modifier.overlayWithoutHeight(): Modifier = layout { measurable, con
 
 /** The view's own per-request state. */
 private class DockViewState {
-    /** The action last sent, so only its button shows progress. */
-    var sentAction by mutableStateOf<DockAction?>(null)
     /** The permission whose full command or diff is shown (folded by default). */
     var expandedPermissionID by mutableStateOf<String?>(null)
 }
@@ -1065,6 +1055,7 @@ private class DockScope(
     @Composable
     fun PermissionButtons(permission: OpenCodePermissionRequest) {
         val busy = responding(permission.id)
+        val sending = dock.sendingApprovals[permission.id]?.takeIf { busy }
         val settled = dock.requestFailures[permission.id]?.isSettled == true
         val actionsEnabled = enabled && !busy && !settled
         val save = permission.save?.takeIf { it.isNotEmpty() }
@@ -1073,25 +1064,19 @@ private class DockScope(
             RequestPermissionButton(
                 primary = false,
                 enabled = actionsEnabled,
-                onClick = {
-                    state.sentAction = DockAction.Once
-                    send(RequestDockFeature.Action.PermissionReplyTapped(permission.id, OpenCodePermissionReply.Once))
-                },
+                onClick = { send(RequestDockFeature.Action.PermissionReplyTapped(permission.id, OpenCodePermissionReply.Once)) },
                 modifier = Modifier.testTag("request-allow-once"),
-            ) { ButtonLabel(stringResource(R.string.composer_request_allow_once), sending = busy && state.sentAction == DockAction.Once) }
+            ) { ButtonLabel(stringResource(R.string.composer_request_allow_once), sending = sending == OpenCodePermissionReply.Once) }
             if (save != null) {
                 val scope = save.joinToString(", ")
                 RequestPermissionButton(
                     primary = true,
                     enabled = actionsEnabled,
-                    onClick = {
-                        state.sentAction = DockAction.Always
-                        send(RequestDockFeature.Action.PermissionReplyTapped(permission.id, OpenCodePermissionReply.Always))
-                    },
+                    onClick = { send(RequestDockFeature.Action.PermissionReplyTapped(permission.id, OpenCodePermissionReply.Always)) },
                     modifier = Modifier
                         .semantics { stateDescription = scope }
                         .testTag("request-always"),
-                ) { ButtonLabel(stringResource(R.string.composer_request_always_allow), sending = busy && state.sentAction == DockAction.Always) }
+                ) { ButtonLabel(stringResource(R.string.composer_request_always_allow), sending = sending == OpenCodePermissionReply.Always) }
             }
         }
     }
