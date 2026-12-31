@@ -1053,17 +1053,32 @@ private class DockScope(
                     }
                 }
                 else -> {
+                    val arguments = remember(permission.metadata, permission.resources, command) {
+                        permission.toolArguments(command)
+                    }
                     val visible = remember(permission.action, permission.resources) {
                         permissionVisibleResources(permission.action, permission.resources)
                     }
-                    if (visible.isNotEmpty()) {
-                        FadingScroll(
-                            cap = 160.dp * scrollScale,
-                            floor = RequestDockMetrics.scrollFloor,
-                            priority = RequestPanelFit.Priority.command,
-                            identifier = "request-resources",
-                        ) {
-                            PermissionResourceRows(permission.action, visible)
+                    when {
+                        arguments != null -> {
+                            FadingScroll(
+                                cap = 160.dp * scrollScale,
+                                floor = RequestDockMetrics.scrollFloor,
+                                priority = RequestPanelFit.Priority.command,
+                                identifier = "request-command",
+                            ) {
+                                PermissionPreview(permission, command)
+                            }
+                        }
+                        visible.isNotEmpty() -> {
+                            FadingScroll(
+                                cap = 160.dp * scrollScale,
+                                floor = RequestDockMetrics.scrollFloor,
+                                priority = RequestPanelFit.Priority.command,
+                                identifier = "request-resources",
+                            ) {
+                                PermissionResourceRows(permission.action, visible)
+                            }
                         }
                     }
                 }
@@ -1438,7 +1453,10 @@ internal fun permissionResourceIcon(action: String): SFSymbol? = when (action.tr
 }
 
 @Composable
-private fun PermissionCodeBox(code: String) {
+internal fun PermissionCodeBox(code: String) = PermissionCodeBox(AnnotatedString(code))
+
+@Composable
+internal fun PermissionCodeBox(code: AnnotatedString) {
     val colors = OpenCodeTheme.colors
     val shape = RoundedCornerShape(RequestTranscriptMetrics.controlCornerRadius)
     SelectionContainer {
