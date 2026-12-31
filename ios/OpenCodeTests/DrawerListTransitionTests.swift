@@ -618,4 +618,56 @@ struct DrawerListTransitionTests {
     let traits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraLarge)
     #expect(DrawerListSessionCell.height(for: base, traits: traits) == DrawerListSessionCell.height(for: selected, traits: traits))
   }
+
+  // MARK: - Live recents reorder gate
+
+  @Test func reorderGateMatchesOnlyPureLiveRecentsReorders() {
+    let before = structure(recents: [.groupHeader("status:running"), .session("a"), .groupHeader("status:idle"), .session("b")])
+    let after = structure(recents: [.groupHeader("status:idle"), .session("b"), .session("a")])
+    #expect(DrawerReorderGate.isLiveRecentsReorder(
+      previous: before, next: after, hasApplied: true, isDrawerVisible: true, isRevealing: false, pinDragActive: false
+    ))
+    // Inserts, collapses, pin changes, search, server switches, and sort/groupBy changes apply immediately.
+    let collapsed = structure(recents: [.groupHeader("status:running"), .groupHeader("status:idle"), .session("b")])
+    #expect(!DrawerReorderGate.isLiveRecentsReorder(
+      previous: before, next: collapsed, hasApplied: true, isDrawerVisible: true, isRevealing: false, pinDragActive: false
+    ))
+    let pinnedChanged = structure(pinned: [.session("p")], recents: after.sections[.recents] ?? [])
+    #expect(!DrawerReorderGate.isLiveRecentsReorder(
+      previous: before, next: pinnedChanged, hasApplied: true, isDrawerVisible: true, isRevealing: false, pinDragActive: false
+    ))
+    var regrouped = after
+    regrouped.groupBy = .none
+    #expect(!DrawerReorderGate.isLiveRecentsReorder(
+      previous: before, next: regrouped, hasApplied: true, isDrawerVisible: true, isRevealing: false, pinDragActive: false
+    ))
+    var manualBefore = before; manualBefore.sort = .manual
+    var manualAfter = after; manualAfter.sort = .manual
+    #expect(!DrawerReorderGate.isLiveRecentsReorder(
+      previous: manualBefore, next: manualAfter, hasApplied: true, isDrawerVisible: true, isRevealing: false, pinDragActive: false
+    ))
+    #expect(!DrawerReorderGate.isLiveRecentsReorder(
+      previous: before, next: after, hasApplied: true, isDrawerVisible: true, isRevealing: true, pinDragActive: false
+    ))
+  }
+
+  @Test func reorderGateDefersWhileScrollingAndCoalescesChurn() {
+    var gate = DrawerReorderGate(coalesceInterval: 0.35)
+    // While scrolling, live reorders wait until the scroll settles.
+    #expect(gate.decide(isLiveReorder: true, isScrolling: true, now: 10.0) == .deferUntilScrollEnds)
+    // Non-reorder changes always apply immediately, even while scrolling.
+    #expect(gate.decide(isLiveReorder: false, isScrolling: true, now: 10.0) == .apply(animate: true))
+    // First idle reorder applies immediately with animation.
+    #expect(gate.decide(isLiveReorder: true, isScrolling: false, now: 10.5) == .apply(animate: true))
+    // Rapid follow-ups inside the window are deferred.
+    if case let .deferFor(delay) = gate.decide(isLiveReorder: true, isScrolling: false, now: 10.6) {
+      #expect(abs(delay - 0.25) < 0.001)
+    } else {
+      Issue.record("Expected deferFor inside coalesce window")
+    }
+    // Next tick right after the window applies without stacking another spring.
+    #expect(gate.decide(isLiveReorder: true, isScrolling: false, now: 10.9) == .apply(animate: false))
+    // After a quiet gap, animation resumes.
+    #expect(gate.decide(isLiveReorder: true, isScrolling: false, now: 12.0) == .apply(animate: true))
+  }
 }

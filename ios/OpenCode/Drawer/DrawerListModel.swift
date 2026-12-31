@@ -58,6 +58,8 @@ nonisolated struct DrawerListStructure: Equatable, Sendable {
   /// True while launch or resume hydration has not yet settled; structural
   /// changes snap instead of animating cached-to-live refreshes.
   var isHydrating = false
+  var sort: SidebarSort = .recent
+  var groupBy: SidebarGroupBy = .status
 }
 
 /// One session row, compared to decide which cells to reconfigure.
@@ -183,6 +185,8 @@ struct DrawerListModel: Equatable {
   var pagesRead = 0
   var serverID = ""
   var isHydrating = false
+  var sort: SidebarSort = .recent
+  var groupBy: SidebarGroupBy = .status
   var reducedMotion = false
   var style = DrawerListStyle()
 
@@ -190,7 +194,10 @@ struct DrawerListModel: Equatable {
   static let ghostCount = 5
 
   var transitionStructure: DrawerListStructure {
-    DrawerListStructure(sections: sections, serverID: serverID, search: search, footer: footer, isHydrating: isHydrating)
+    DrawerListStructure(
+      sections: sections, serverID: serverID, search: search, footer: footer,
+      isHydrating: isHydrating, sort: sort, groupBy: groupBy
+    )
   }
 }
 
@@ -287,6 +294,8 @@ extension DrawerListModel {
     model.reducedMotion = inputs.reducedMotion
     model.search = state.search
     model.serverID = state.server.persistenceID
+    model.sort = state.sidebarPreferences.sort
+    model.groupBy = state.sidebarPreferences.effectiveGroupBy
     // Bounded to the first live snapshot so a failed or slow attention read
     // cannot leave hydration pinned on and suppress later animations.
     model.isHydrating = !state.hasConnected || state.noticeReadiness == .unsettled
