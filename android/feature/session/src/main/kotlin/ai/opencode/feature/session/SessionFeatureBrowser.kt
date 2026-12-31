@@ -255,6 +255,7 @@ internal fun SessionFeature.reduceBrowserAndBackgroundWork(state: State, action:
         if (selected == null || selected.id != action.session.id) {
             Reduced(state)
         } else {
+            state.settleAgentPick(action.session.id, action.session.agent)
             val next = state.updateObservedSession(action.session)
             // Home's list snapshot is metadata only. The event/reconnect/resume that caused it
             // already routes through the single content owner.

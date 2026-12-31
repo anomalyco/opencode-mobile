@@ -11,9 +11,9 @@ import ai.opencode.core.strings.localized
 import ai.opencode.feature.session.SessionFeature.Action
 import ai.opencode.feature.session.SessionFeature.State
 import ai.opencode.feature.composer.AgentPickerSharedKeys
+import ai.opencode.feature.composer.PendingPrompt
 import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.server.OpenCodeClientError
-import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.model.AgentDisplayName
 import ai.opencode.server.model.OpenCodeAutocompleteAgent
 import ai.opencode.server.model.OpenCodeModel
@@ -24,8 +24,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlin.time.Duration.Companion.seconds
 
-// Agent Selection (`SharedKeys.agentSelection`): the composer's agent menu. A pick is
-// remembered per session (`sessionAgents`, with each agent's model in `sessionAgentModels`) and, like a model pick, applied (`POST …/agent`) just
+// Agent Selection (`SharedKeys.agentSelection`): the composer's agent menu. A pick waits
+// per session (`sessionAgents`, with each agent's model in `sessionAgentModels`) and, like a model pick, is applied (`POST …/agent`) just
 // before the next send; a draft starts with its pick, else the Settings default (`defaultAgentID`).
 
 /** Agent Selection's part of the session's state. */
@@ -37,6 +37,7 @@ data class AgentSelectionState(
     /** The agent each queued send was sent with, applied when its message starts or Send Now makes it a steer (as `queuedPicks`). */
     val queuedPicks: Map<String, String> = emptyMap(),
     val queuedPickDue: String? = null,
+    val applying: List<AgentApply> = emptyList(),
     /**
      * The folder `primaryAgents` were listed from: the chip mounting again (each time the
      * composer expands) asks only for another folder's.
@@ -59,6 +60,66 @@ data class AgentSelectionState(
 
 /** The folder an agents list came from (null: the server's own). */
 data class ListedDirectory(val directory: String?)
+
+/** The agent the composer shows and whether the next send has to apply it. */
+internal sealed interface AgentChoice {
+    val shown: String?
+    val toApply: String?
+
+    data class Settled(override val shown: String?) : AgentChoice {
+        override val toApply: String? get() = null
+    }
+
+    data class Waiting(val agent: String) : AgentChoice {
+        override val shown: String get() = agent
+        override val toApply: String get() = agent
+    }
+
+    companion object {
+        fun of(pick: String?, serverAgent: String?, agents: List<OpenCodeAutocompleteAgent>, applying: List<String> = emptyList()): AgentChoice =
+            if (pick != null && (pick != serverAgent || applying.any { it != pick })) Waiting(pick) else Settled(serverAgent ?: agents.firstOrNull()?.id)
+    }
+}
+
+/** The Settings default agent, checked against the agents the project lists. */
+internal sealed interface DefaultAgent {
+    val id: String?
+
+    data object Server : DefaultAgent {
+        override val id: String? get() = null
+    }
+
+    data class Offered(val agent: OpenCodeAutocompleteAgent) : DefaultAgent {
+        override val id: String get() = agent.id
+    }
+
+    data class Unchecked(override val id: String) : DefaultAgent
+
+    companion object {
+        fun parse(saved: String, agents: List<OpenCodeAutocompleteAgent>): DefaultAgent = when {
+            saved.isEmpty() -> Server
+            agents.isEmpty() -> Unchecked(saved)
+            else -> agents.firstOrNull { it.id == saved }?.let(::Offered) ?: Server
+        }
+    }
+}
+
+/** An agent switch a send has started and not yet reported back. */
+data class AgentApply(val source: Source, val sessionID: String?, val agent: String) {
+    sealed interface Source {
+        data class Send(val messageID: String) : Source
+        data class Queued(val sessionID: String, val agent: String) : Source
+        data object Command : Source
+    }
+}
+
+internal fun List<AgentApply>.of(sessionID: String?): List<String> = filter { it.sessionID == sessionID }.map { it.agent }
+
+internal fun Map<String, String>.settlingAgentPick(sessionID: String, serverAgent: String?, applying: List<String> = emptyList()): Map<String, String> =
+    if (serverAgent != null && this[sessionID] == serverAgent && applying.all { it == serverAgent }) this - sessionID else this
+
+internal fun Map<String, String>.pickingAgent(sessionID: String, agent: String, serverAgent: String?, applying: List<String>): Map<String, String> =
+    (this + (sessionID to agent)).settlingAgentPick(sessionID, serverAgent, applying)
 
 /** Tries for the agents list, the first, then retries after 1 s and 2 s. */
 internal const val agentsAttempts = 3
@@ -149,6 +210,8 @@ internal fun SessionFeature.reduceAgents(state: State, action: Action): Reduced<
 
     is Action.AgentApplied -> Reduced(state.agentApplied(action.agent, action.sessionID))
 
+    is Action.AgentApplyDropped -> Reduced(state.droppingAgentApply(action.source))
+
     else -> Reduced(state)
 }
 
@@ -157,23 +220,29 @@ internal fun SessionFeature.applyDueAgentPick(state: State): Reduced<State, Acti
     val agent = state.queuedAgentPickDue ?: return Reduced(state)
     val next = state.withQueuedAgentPickDue(null)
     val session = next.session ?: return Reduced(next)
-    return Reduced(next, applyQueuedAgentPick(agent, session.id, next.server))
+    return applyQueuedAgentPick(agent, session.id, next)
 }
 
 /**
  * Applies a queued send's agent once its message starts or becomes a steer. A refusal leaves the
  * pick waiting, so the next send applies it (and fails, saying why, if it's still refused).
  */
-internal fun SessionFeature.applyQueuedAgentPick(agent: String, sessionID: String, server: OpenCodeServer): Effect<Action> {
+internal fun SessionFeature.applyQueuedAgentPick(agent: String, sessionID: String, state: State): Reduced<State, Action> {
     val client = openCodeClient
-    return Effect.run { send ->
-        try {
-            client.switchAgent(server, sessionID, agent)
-            send(Action.AgentApplied(sessionID, agent))
-        } catch (error: OpenCodeClientError) {
-            AppLog.send.notice("Queued agent pick not applied: ${error.logSummary}")
-        }
-    }
+    val server = state.server
+    val source = AgentApply.Source.Queued(sessionID, agent)
+    return Reduced(
+        state.startingAgentApply(AgentApply(source, sessionID, agent)),
+        Effect.run { send ->
+            try {
+                client.switchAgent(server, sessionID, agent)
+                send(Action.AgentApplied(sessionID, agent))
+            } catch (error: OpenCodeClientError) {
+                AppLog.send.notice("Queued agent pick not applied: ${error.logSummary}")
+                send(Action.AgentApplyDropped(source))
+            }
+        },
+    )
 }
 
 /** A draft's pick (or the default it started with) and its agents' models become its session's. */
@@ -181,12 +250,12 @@ internal fun SessionFeature.adoptDraftAgent(sessionID: String, state: State): St
     val picked = state.draftAgent
     val models = state.agentSelection.draftModelPicks
     if (models.isNotEmpty()) state.agentSelection.sessionAgentModels.update { it + (sessionID to models) }
-    val next = state.copy(agentSelection = state.agentSelection.copy(draftAgent = null, draftModelPicks = emptyMap()))
+    val applying = state.agentSelection.applying.map { if (it.sessionID == null) it.copy(sessionID = sessionID) else it }
+    val next = state.copy(agentSelection = state.agentSelection.copy(draftAgent = null, draftModelPicks = emptyMap(), applying = applying))
     if (!next.agentSelection.isEnabled.value) return next
-    val agent = picked ?: next.defaultAgentID.ifEmpty { null } ?: return next
-    if (next.sessionAgents[sessionID] != agent) {
-        next.agentSelection.sessionAgents.update { it + (sessionID to agent) }
-    }
+    val agent = picked ?: next.defaultAgent.id ?: return next
+    val serverAgent = next.session?.agent
+    next.agentSelection.sessionAgents.update { it.pickingAgent(sessionID, agent, serverAgent, applying.of(sessionID)) }
     return next
 }
 
@@ -210,15 +279,49 @@ val State.sessionAgents: Map<String, String> get() = agentSelection.sessionAgent
 val State.defaultAgentID: String get() = agentSelection.defaultAgentID.value
 val State.knownPrimaryAgents: List<OpenCodeAutocompleteAgent> get() = agentSelection.knownPrimaryAgents.value
 
-/** The server has [agent] for [sessionID]. The pick stays remembered; it no longer waits once it matches. */
+internal val State.defaultAgent: DefaultAgent get() = DefaultAgent.parse(defaultAgentID, primaryAgents)
+
+/** Drops a pick the server already runs with, so later switches made elsewhere show. */
+internal fun State.settleAgentPick(sessionID: String, serverAgent: String?) {
+    val applying = agentSelection.applying.of(sessionID)
+    agentSelection.sessionAgents.update { it.settlingAgentPick(sessionID, serverAgent, applying) }
+}
+
+private fun State.withAgentApplies(value: List<AgentApply>): State =
+    if (value == agentSelection.applying) this else copy(agentSelection = agentSelection.copy(applying = value))
+
+internal fun State.startingAgentApply(apply: AgentApply): State =
+    withAgentApplies(agentSelection.applying.filterNot { it.source == apply.source } + apply)
+
+internal fun State.trackingAgentApply(pending: PendingPrompt): State {
+    val agent = pending.agent
+    if (agent == null || pending.waitsBehindRun) return this
+    return startingAgentApply(AgentApply(AgentApply.Source.Send(pending.messageID), session?.id, agent))
+}
+
+internal fun State.droppingAgentApply(source: AgentApply.Source): State {
+    val dropped = agentSelection.applying.firstOrNull { it.source == source } ?: return this
+    val next = withAgentApplies(agentSelection.applying - dropped)
+    val sessionID = dropped.sessionID ?: return next
+    val known = next.session?.takeIf { it.id == sessionID } ?: next.familySessions.firstOrNull { it.id == sessionID }
+    next.settleAgentPick(sessionID, known?.agent)
+    return next
+}
+
+/** The server has [agent] for [sessionID]: a pick it matches no longer waits. */
 fun State.agentApplied(agent: String, sessionID: String): State {
-    var next = this
+    val landed = agentSelection.applying.firstOrNull { it.agent == agent && (it.sessionID == sessionID || it.sessionID == null) }
+    var next = if (landed == null) this else withAgentApplies(agentSelection.applying - landed)
+    next.settleAgentPick(sessionID, agent)
     val index = familySessions.indexOfFirst { it.id == sessionID }
     if (index >= 0 && familySessions[index].agent != agent) {
         next = next.copy(familySessions = familySessions.toMutableList().also { it[index] = it[index].copy(agent = agent) })
     }
     val session = next.session
-    if (session != null && session.id == sessionID && session.agent != agent) next = next.copy(session = session.copy(agent = agent))
+    if (session != null && session.id == sessionID) {
+        if (session.agent != agent) next = next.copy(session = session.copy(agent = agent))
+        if (next.refresh != null) next = next.copy(refresh = next.refresh.copy(agentChanged = true))
+    }
     // A call on a family member off screen holds its own copy.
     val voice = next.voice
     if (voice != null && voice.target.sessionID == sessionID && voice.pendingAgent == agent) {
@@ -227,16 +330,17 @@ fun State.agentApplied(agent: String, sessionID: String): State {
     return next
 }
 
+internal val State.agentChoice: AgentChoice
+    get() {
+        val session = session ?: return AgentChoice.of(draftAgent ?: defaultAgent.id, serverAgent = null, primaryAgents)
+        return AgentChoice.of(sessionAgents[session.id], session.agent, primaryAgents, agentSelection.applying.of(session.id))
+    }
+
 /**
  * The agent the composer shows: this session's pick, else the agent the server reports for it; a
  * draft's pick, else the Settings default.
  */
-val State.currentAgentID: String?
-    get() {
-        val session = session
-        if (session != null) return sessionAgents[session.id] ?: session.agent ?: primaryAgents.firstOrNull()?.id
-        return draftAgent ?: defaultAgentID.ifEmpty { null } ?: primaryAgents.firstOrNull()?.id
-    }
+val State.currentAgentID: String? get() = agentChoice.shown
 
 val State.currentAgentName: String
     get() {
@@ -289,19 +393,15 @@ private fun State.pickingAgent(id: String): State {
         val draft = copy(currentModel = saved, agentSelection = agentSelection.copy(draftAgent = id, draftModelPicks = picks, automaticModel = null))
         return if (saved == null) draft.choosingDraftModel() else draft
     }
-    agentSelection.sessionAgents.update { it + (session.id to id) }
+    val applying = agentSelection.applying.of(session.id)
+    agentSelection.sessionAgents.update { it.pickingAgent(session.id, id, session.agent, applying) }
     agentSelection.sessionAgentModels.update { it + (session.id to picks) }
     val picked = saved ?: agentDefaultModel ?: return this
     return copy(currentModel = picked, pendingModel = if (picked == session.model) null else picked)
 }
 
 /** The agent a send applies first, or null when the session already has it. */
-val State.sendAgent: String?
-    get() {
-        val session = session ?: return draftAgent ?: defaultAgentID.ifEmpty { null }
-        val picked = sessionAgents[session.id] ?: return null
-        return if (picked != session.agent) picked else null
-    }
+val State.sendAgent: String? get() = agentChoice.toApply
 
 /** The pick a send or a call's request would apply now, while Agent Selection is on. */
 val State.waitingAgent: String? get() = if (agentSelection.isEnabled.value) sendAgent else null
