@@ -17,6 +17,19 @@ extension ComposerAutocompleteTests {
     #expect(autocomplete.rows.first?.label == "Ask a side question")
   }
 
+  @Test
+  func slashListsEveryMatchingCommand() {
+    var autocomplete = ComposerAutocompleteState()
+    autocomplete.commands = (1...10).map { OpenCodeAutocompleteCommand(name: "cmd\($0)", description: "Server command \($0)") }
+    let serverCommands = autocomplete.commands.map { "/\($0.name)" }
+    autocomplete.activeTrigger = AutocompleteTrigger.detect(in: "/")
+    autocomplete.recomputeRows()
+    #expect(autocomplete.rows.map(\.title) == ["/btw"] + serverCommands)
+    autocomplete.activeTrigger = AutocompleteTrigger.detect(in: "/cmd")
+    autocomplete.recomputeRows()
+    #expect(Set(autocomplete.rows.map(\.title)) == Set(serverCommands))
+  }
+
   @Test(arguments: [true, false])
   func sendingBtwAsksASideQuestionInsteadOfSendingAMessage(picked: Bool) async throws {
     let btwChip = chip(701, .command(.sideQuestion))
