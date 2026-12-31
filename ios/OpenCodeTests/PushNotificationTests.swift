@@ -242,6 +242,7 @@ struct PushNotificationTests {
     #expect(decoded.refs == ["srv": refA])
     #expect(decoded.callbacks.isEmpty)
     #expect(decoded.settings.isEmpty)
+    #expect(decoded.retired.isEmpty)
   }
 
   @Test func registersReusesForADayAndReregistersOnExpiryKeyTokenOrSetting() async {
@@ -605,6 +606,162 @@ struct PushNotificationTests {
       let turn = try #require(PushMessage.parse(#"{"v":1,"type":"turn","id":"ses_p","sessionID":"ses_p","title":"Fix","body":"Finished","data":{"outcome":"succeeded"}}"#))
       #expect(await notifications.handleAction(identifier: NotificationContent.ActionID.reply, userText: "Thanks!", verified: .init(ref: refA, box: "b", message: turn)) == .sent)
       #expect(prompts.value.first?.0 == "ses_p" && prompts.value.first?.1 == "Thanks!")
+    }
+  }
+  @Test func moveKeepsRefCallbackSettingAndKeyAndReregistersUnderSameDeviceID() async {
+    @Shared(.keychain("session-notification-callbacks")) var saved = SessionNotifications.Saved()
+    let before = saved
+    defer { $saved.withLock { $0 = before } }
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let cbURL = relay.appending(path: "v2/notify/cb_keep")
+    let repaired = OpenCodeServer(url: server.url, username: "new-user", password: "new")
+    $saved.withLock {
+      $0 = .init(
+        refs: [server.persistenceID: refA],
+        callbacks: [server.persistenceID: .init(url: cbURL, expiresAt: now.addingTimeInterval(20 * 86_400), token: "aabb", environment: "development", phonePublicKey: "pk")],
+        settings: [server.persistenceID: PushSetting(isOn: true, level: .attention)]
+      )
+    }
+
+    let registeredRefs = LockIsolated<[(String, String)]>([])
+    let removedKeys = LockIsolated<[String]>([])
+    let deletedRefs = LockIsolated<[String]>([])
+
+    await withDependencies {
+      $0.notificationKeys.prepare = { _ in "pk" }
+      $0.notificationKeys.establish = { _, _ in }
+      $0.notificationKeys.remove = { ref in removedKeys.withValue { $0.append(ref) } }
+      $0.openCodeClient.registerPushDevice = { _, ref, _, _, _, _, level in
+        registeredRefs.withValue { $0.append((ref, level)) }
+        return "server-pk"
+      }
+      $0.openCodeClient.removePushDevice = { _, ref in deletedRefs.withValue { $0.append(ref) } }
+      $0.openCodeClient.mutedPushSessions = { _, _ in [] }
+    } operation: {
+      let notifications = SessionNotifications(
+        relayURL: relay, environment: "development", requestRemoteNotifications: {},
+        mint: { _, _, _ in Issue.record("Should reuse moved callback"); return nil },
+        readPermission: { .enabled }, now: { now }, ledgerDefaults: { nil },
+        removeDeliveredForServer: { _ in }, removeDeliveredKeys: { _, _ in }, postSendFailure: { _, _ in }
+      )
+      notifications.didRegister(deviceToken: Data([0xaa, 0xbb]))
+
+      await notifications.register(server: server)
+      #expect(registeredRefs.value.count == 1)
+
+      await notifications.move(from: server, to: repaired.persistenceID)
+      #expect(notifications.savedRef(forServerKey: server.persistenceID) == nil)
+      #expect(notifications.savedRef(forServerKey: repaired.persistenceID) == refA)
+      #expect(notifications.setting(forServerKey: repaired.persistenceID) == PushSetting(isOn: true, level: .attention))
+      #expect(removedKeys.value.isEmpty)
+      #expect(deletedRefs.value.isEmpty)
+
+      // Next register re-registers under the same ref and level, reusing the callback.
+      await notifications.register(server: repaired)
+      #expect(registeredRefs.value.count == 2)
+      #expect(registeredRefs.value[1].0 == refA && registeredRefs.value[1].1 == "attention")
+
+      // If the destination already has its own ref, move unregisters and forgets the old one.
+      let extra = OpenCodeServer(url: server.url, username: "extra", password: "pw")
+      $saved.withLock {
+        $0.refs[extra.persistenceID] = refB
+        $0.callbacks[extra.persistenceID] = .init(url: relay.appending(path: "v2/notify/cb_b"), expiresAt: now.addingTimeInterval(10 * 86_400), token: "aabb", environment: "development", phonePublicKey: "pk")
+      }
+      await notifications.move(from: extra, to: repaired.persistenceID)
+      #expect(notifications.savedRef(forServerKey: repaired.persistenceID) == refA)
+      #expect(notifications.savedRef(forServerKey: extra.persistenceID) == nil)
+      #expect(deletedRefs.value == [refB])
+      #expect(removedKeys.value == [refB])
+    }
+  }
+
+  @Test func offlineRemovalRetiresRefWithoutCredentialsAndReusesItUntilExpiry() async {
+    @Shared(.keychain("session-notification-callbacks")) var saved = SessionNotifications.Saved()
+    let before = saved
+    defer { $saved.withLock { $0 = before } }
+    let clock = LockIsolated(Date(timeIntervalSince1970: 1_800_000_000))
+    let expiry = clock.value.addingTimeInterval(10 * 86_400)
+    $saved.withLock {
+      $0 = .init(
+        refs: [server.persistenceID: refA],
+        callbacks: [server.persistenceID: .init(url: relay.appending(path: "v2/notify/cb_1"), expiresAt: expiry, token: "aabb", environment: "development", phonePublicKey: "pk-1")]
+      )
+    }
+
+    let deleteError = LockIsolated<OpenCodeClientError?>(OpenCodeClientError(message: "Offline"))
+    let deletedRefs = LockIsolated<[String]>([])
+    let registeredRefs = LockIsolated<[String]>([])
+    let removedKeys = LockIsolated<[String]>([])
+
+    await withDependencies {
+      $0.notificationKeys.prepare = { _ in "pk-2" }
+      $0.notificationKeys.establish = { _, _ in }
+      $0.notificationKeys.remove = { ref in removedKeys.withValue { $0.append(ref) } }
+      $0.openCodeClient.removePushDevice = { _, ref throws(OpenCodeClientError) in
+        if let error = deleteError.value { throw error }
+        deletedRefs.withValue { $0.append(ref) }
+      }
+      $0.openCodeClient.registerPushDevice = { _, ref, _, _, _, _, _ in
+        registeredRefs.withValue { $0.append(ref) }
+        return "server-pk-2"
+      }
+      $0.openCodeClient.mutedPushSessions = { _, _ in [] }
+    } operation: {
+      let notifications = SessionNotifications(
+        relayURL: relay, environment: "development", requestRemoteNotifications: {},
+        mint: { _, _, _ in .init(url: relay.appending(path: "v2/notify/cb_2"), expiresAt: clock.value.addingTimeInterval(30 * 86_400)) },
+        readPermission: { .enabled }, now: { clock.value }, ledgerDefaults: { nil },
+        removeDeliveredForServer: { _ in }, removeDeliveredKeys: { _, _ in }, postSendFailure: { _, _ in }
+      )
+      notifications.didRegister(deviceToken: Data([0xaa, 0xbb]))
+
+      // Offline removal keeps only the retired ref, expiry and origin; forget drops key & callback.
+      await notifications.unregister(server: server)
+      await notifications.forget(serverKey: server.persistenceID)
+      #expect(notifications.savedRef(forServerKey: server.persistenceID) == nil)
+      #expect(removedKeys.value == [refA])
+      #expect(saved.retired == [.init(ref: refA, expiresAt: expiry, origins: ["https://saved.example:443"])])
+
+      // Re-adding (even under a new username, and with badge reading ref before register) reuses refA.
+      let readded = OpenCodeServer(url: "https://saved.example", username: "other", password: "new")
+      #expect(notifications.ref(forServerKey: readded.persistenceID) == refA)
+      await notifications.register(server: readded)
+      #expect(registeredRefs.value == [refA])
+      #expect(saved.retired.isEmpty)
+
+      // Online removal deletes on the server and does not retire the ref.
+      deleteError.setValue(nil)
+      await notifications.unregister(server: readded)
+      await notifications.forget(serverKey: readded.persistenceID)
+      #expect(deletedRefs.value == [refA])
+      #expect(saved.retired.isEmpty)
+
+      // Turning off notifications after re-adding deletes a waiting retired ref without registering.
+      $saved.withLock {
+        $0.retired = [.init(ref: refB, expiresAt: expiry, origins: ["https://saved.example:443"])]
+      }
+      #expect(await notifications.setSetting(server: server, PushSetting(isOn: false)))
+      #expect(deletedRefs.value == [refA, refB])
+      #expect(saved.retired.isEmpty)
+
+      // A 404 (unsupported server) does not retire the ref.
+      $saved.withLock {
+        $0.refs[server.persistenceID] = refA
+        $0.callbacks[server.persistenceID] = .init(url: relay.appending(path: "v2/notify/cb_3"), expiresAt: expiry, token: "aabb", environment: "development", phonePublicKey: "pk-2")
+      }
+      deleteError.setValue(OpenCodeClientError(message: "Not found", statusCode: 404))
+      await notifications.unregister(server: server)
+      await notifications.forget(serverKey: server.persistenceID)
+      #expect(saved.retired.isEmpty)
+
+      // An expired retired ref is pruned and not reused.
+      $saved.withLock {
+        $0.retired = [.init(ref: refA, expiresAt: expiry, origins: ["https://saved.example:443"])]
+      }
+      clock.setValue(expiry.addingTimeInterval(1))
+      let fresh = notifications.ref(forServerKey: server.persistenceID)
+      #expect(fresh != refA)
+      #expect(saved.retired.isEmpty)
     }
   }
 }

@@ -79,6 +79,10 @@ nonisolated struct SessionNotificationsClient: Sendable {
   var syncMuted: @Sendable (OpenCodeServer) async -> Void = { _ in }
   /// Clears leftover `Always Notify` metadata pointing at this device's callback after upgrading.
   var clearLegacyAlwaysNotify: @Sendable (OpenCodeServer, [String]) async -> Void = { _, _ in }
+  /// Moves a server's ref, callback and choice to a new persistence ID, keeping its key.
+  var move: @Sendable (_ from: OpenCodeServer, _ to: String) async -> Void = { _, _ in }
+  /// Removes this device from a server before forgetting it, keeping only the ref until expiry if offline.
+  var unregister: @Sendable (OpenCodeServer) async -> Void = { _ in }
   /// Drops a removed server's ref, callback, choice, key and delivered notifications (by persistence ID).
   var forget: @Sendable (String) async -> Void = { _ in }
   /// The random `ref` a server's pushes carry, made and saved the first time it's asked for.
@@ -100,6 +104,8 @@ nonisolated extension SessionNotificationsClient: DependencyKey {
     isOffered: { await SessionNotifications.shared.isOffered(server: $0) },
     syncMuted: { await SessionNotifications.shared.syncMuted(server: $0) },
     clearLegacyAlwaysNotify: { await SessionNotifications.shared.clearLegacyAlwaysNotify(server: $0, sessionIDs: $1) },
+    move: { await SessionNotifications.shared.move(from: $0, to: $1) },
+    unregister: { await SessionNotifications.shared.unregister(server: $0) },
     forget: { await SessionNotifications.shared.forget(serverKey: $0) },
     ref: { SessionNotifications.shared.ref(forServerKey: $0) },
     includeBadges: { await SessionNotifications.shared.includeBadges() },
@@ -255,6 +261,16 @@ final class SessionNotifications {
   @Shared(.savedServer) private var savedServer: OpenCodeServer?
   @Shared(.mutedSessionKeys) private var mutedSessionKeys: Set<String>
 
+  /// A device `ref` whose `DELETE` failed when its server was removed. Holds no
+  /// credentials or callback URL: only the random `ref`, the callback's expiry,
+  /// and normalized origins so re-adding the server reuses the same `deviceID`
+  /// instead of creating a second registration.
+  nonisolated struct RetiredRef: Codable, Equatable, Sendable {
+    var ref: String
+    var expiresAt: Date
+    var origins: [String]
+  }
+
   nonisolated struct Saved: Codable, Equatable, Sendable {
     /// Server persistence ID → its random ref.
     var refs: [String: String] = [:]
@@ -262,31 +278,53 @@ final class SessionNotifications {
     var callbacks: [String: Callback] = [:]
     /// Server persistence ID → this device's choice, where saved.
     var settings: [String: PushSetting] = [:]
+    /// Refs from removed servers whose `DELETE` failed, kept until their callback expires.
+    var retired: [RetiredRef] = []
 
     init(
       refs: [String: String] = [:],
       callbacks: [String: Callback] = [:],
-      settings: [String: PushSetting] = [:]
+      settings: [String: PushSetting] = [:],
+      retired: [RetiredRef] = []
     ) {
       self.refs = refs
       self.callbacks = callbacks
       self.settings = settings
+      self.retired = retired
     }
 
-    /// Earlier builds saved only `refs` and `callbacks`, with no `settings` key.
+    /// Earlier builds omitted `settings` and `retired`.
     init(from decoder: any Decoder) throws {
       let container = try decoder.container(keyedBy: CodingKeys.self)
       refs = try container.decodeIfPresent([String: String].self, forKey: .refs) ?? [:]
       callbacks = try container.decodeIfPresent([String: Callback].self, forKey: .callbacks) ?? [:]
       settings = try container.decodeIfPresent([String: PushSetting].self, forKey: .settings) ?? [:]
+      retired = try container.decodeIfPresent([RetiredRef].self, forKey: .retired) ?? []
     }
 
-    /// The server's ref, made now when it has none.
-    mutating func ref(for key: String) -> String {
+    /// The server's ref, reusing an unexpired retired ref for the same origin
+    /// or making a new one when it has none.
+    mutating func ref(for key: String, now: Date = Date()) -> String {
       if let ref = refs[key] { return ref }
+      if let reused = matchingRetiredRef(origins: SessionNotifications.origins(forServerKey: key), now: now) {
+        refs[key] = reused
+        return reused
+      }
       let ref = UUID().uuidString.lowercased()
       refs[key] = ref
       return ref
+    }
+
+    mutating func matchingRetiredRef(origins: Set<String>, now: Date) -> String? {
+      retired.removeAll { $0.expiresAt <= now }
+      guard !origins.isEmpty else { return nil }
+      let inUse = Set(refs.values)
+      for entry in retired where !inUse.contains(entry.ref) {
+        if entry.origins.contains(where: { origins.contains($0) }) {
+          return entry.ref
+        }
+      }
+      return nil
     }
   }
 
@@ -418,7 +456,8 @@ final class SessionNotifications {
   /// it's asked for, so the badge ledger and the callback minted later seal
   /// the same one.
   func ref(forServerKey key: String) -> String {
-    $saved.withLock { $0.ref(for: key) }
+    let currentDate = now()
+    return $saved.withLock { $0.ref(for: key, now: currentDate) }
   }
 
   func setting(forServerKey key: String) -> PushSetting {
@@ -477,22 +516,102 @@ final class SessionNotifications {
     }
   }
 
+  /// Moves a server's `ref`, callback and setting to a new `persistenceID` when
+  /// re-pairing or editing keeps the same server. Its Keychain key is stored by
+  /// `ref`, so it stays intact, and clearing `registered` makes the next connect
+  /// re-register under the same `deviceID`. If `newKey` already has its own `ref`,
+  /// the old entry is unregistered and forgotten instead.
+  func move(from old: OpenCodeServer, to newKey: String) async {
+    let oldKey = old.persistenceID
+    guard oldKey != newKey else { return }
+    await serialized {
+      if saved.refs[newKey] != nil {
+        await unregisterLocked(old)
+        await forgetLocked(oldKey)
+        return
+      }
+      registered.removeValue(forKey: oldKey)
+      registered.removeValue(forKey: newKey)
+      if let previous = previousCallbacks.removeValue(forKey: oldKey) {
+        previousCallbacks[newKey, default: []].formUnion(previous)
+      }
+      if let pending = pendingLegacySessions.removeValue(forKey: oldKey) {
+        pendingLegacySessions[newKey, default: []].formUnion(pending)
+      }
+      $saved.withLock {
+        $0.refs[newKey] = $0.refs.removeValue(forKey: oldKey)
+        $0.callbacks[newKey] = $0.callbacks.removeValue(forKey: oldKey)
+        if let setting = $0.settings.removeValue(forKey: oldKey), $0.settings[newKey] == nil {
+          $0.settings[newKey] = setting
+        }
+      }
+    }
+  }
+
+  /// Sends `DELETE` for a server being removed. If the server can't be reached,
+  /// remembers only its `ref`, origins and callback expiry (no credentials) so
+  /// re-adding the server reuses the same `deviceID` instead of registering twice.
+  func unregister(server: OpenCodeServer) async {
+    await serialized {
+      await unregisterLocked(server)
+    }
+  }
+
   /// Forgets a removed server's ref, callback, choice, key and delivered notifications.
   func forget(serverKey: String) async {
     await serialized {
-      registered.removeValue(forKey: serverKey)
-      previousCallbacks.removeValue(forKey: serverKey)
-      pendingLegacySessions.removeValue(forKey: serverKey)
-      let ref = saved.refs[serverKey]
+      await forgetLocked(serverKey)
+    }
+  }
+
+  private func unregisterLocked(_ server: OpenCodeServer) async {
+    let key = server.persistenceID
+    let currentDate = now()
+    if saved.retired.contains(where: { $0.expiresAt <= currentDate }) {
+      $saved.withLock { $0.retired.removeAll { $0.expiresAt <= currentDate } }
+    }
+    guard let ref = savedRef(forServerKey: key) else { return }
+    let callback = saved.callbacks[key]
+    let wasRetired = saved.retired.contains { $0.ref == ref }
+    guard callback != nil || registered[key] != nil || wasRetired else { return }
+    do {
+      try await openCodeClient.removePushDevice(server, ref)
+      registered.removeValue(forKey: key)
+      if wasRetired {
+        $saved.withLock { $0.retired.removeAll { $0.ref == ref } }
+      }
+    } catch {
+      // 404 means the server has no built-in push route, so nothing is registered.
+      if (error as? OpenCodeClientError)?.statusCode == 404 {
+        if wasRetired { $saved.withLock { $0.retired.removeAll { $0.ref == ref } } }
+        return
+      }
+      guard let callback, callback.expiresAt > currentDate else { return }
+      let origins = Self.origins(of: server).sorted()
+      guard !origins.isEmpty else { return }
       $saved.withLock {
-        $0.refs[serverKey] = nil
-        $0.callbacks[serverKey] = nil
-        $0.settings[serverKey] = nil
+        $0.retired.removeAll { $0.ref == ref }
+        $0.retired.append(RetiredRef(ref: ref, expiresAt: callback.expiresAt, origins: origins))
       }
-      if let ref {
-        try? await keys.remove(ref)
-        await removeDeliveredForServer(ref)
-      }
+      AppLog.app.info("Push device removal failed; keeping ref until callback expires")
+    }
+  }
+
+  private func forgetLocked(_ serverKey: String) async {
+    registered.removeValue(forKey: serverKey)
+    previousCallbacks.removeValue(forKey: serverKey)
+    pendingLegacySessions.removeValue(forKey: serverKey)
+    let ref = saved.refs[serverKey]
+    let currentDate = now()
+    $saved.withLock {
+      $0.refs[serverKey] = nil
+      $0.callbacks[serverKey] = nil
+      $0.settings[serverKey] = nil
+      $0.retired.removeAll { $0.expiresAt <= currentDate }
+    }
+    if let ref {
+      try? await keys.remove(ref)
+      await removeDeliveredForServer(ref)
     }
   }
 
@@ -501,8 +620,14 @@ final class SessionNotifications {
       if setting.isOn {
         return try await registerLocked(server: server, key: key, level: setting.level, force: force)
       }
-      if let ref = savedRef(forServerKey: key) {
+      let currentDate = now()
+      let ref = savedRef(forServerKey: key)
+        ?? $saved.withLock { $0.matchingRetiredRef(origins: Self.origins(of: server), now: currentDate) }
+      if let ref {
         try await openCodeClient.removePushDevice(server, ref)
+        if saved.retired.contains(where: { $0.ref == ref }) {
+          $saved.withLock { $0.retired.removeAll { $0.ref == ref } }
+        }
       }
       registered.removeValue(forKey: key)
       return true
@@ -512,6 +637,20 @@ final class SessionNotifications {
       AppLog.app.info("Push device not updated")
       return false
     }
+  }
+
+  nonisolated static func origins(of server: OpenCodeServer) -> Set<String> {
+    Set(server.candidateURLs.compactMap(OpenCodeServer.origin))
+  }
+
+  nonisolated static func origins(forServerKey key: String) -> Set<String> {
+    var result = Set<String>()
+    for part in key.split(separator: "|") {
+      if let origin = OpenCodeServer.origin(String(part)) {
+        result.insert(origin)
+      }
+    }
+    return result
   }
 
   private func registerLocked(server: OpenCodeServer, key: String, level: PushLevel, force: Bool) async throws -> Bool {
@@ -551,6 +690,9 @@ final class SessionNotifications {
     )
     guard !Task.isCancelled, saved.refs[key] == ref else { return false }
     try await keys.establish(ref, serverKey)
+    if saved.retired.contains(where: { $0.ref == ref }) {
+      $saved.withLock { $0.retired.removeAll { $0.ref == ref } }
+    }
     registered[key] = Registered(callbackURL: callback.url, level: level, checkAt: now().addingTimeInterval(86_400))
     AppLog.app.info("Push device registered")
     await syncMutedLocked(server: server, key: key, ref: ref)

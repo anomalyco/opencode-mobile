@@ -126,6 +126,18 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
     return "\(scheme)://\(host):\(components.port ?? (scheme == "https" ? 443 : 80))"
   }
 
+  /// Whether two server entries share at least one normalized `scheme://host:port`.
+  func sharesOrigin(with other: OpenCodeServer) -> Bool {
+    let own = Set(candidateURLs.compactMap(Self.origin))
+    guard !own.isEmpty else { return false }
+    for candidate in other.candidateURLs {
+      if let origin = Self.origin(candidate), own.contains(origin) {
+        return true
+      }
+    }
+    return false
+  }
+
   /// An HTTP(S) server address without trailing slashes on its path, so two
   /// spellings of one address compare equal. Nil for anything else, and for an
   /// address with a query or fragment, whose trailing slash isn't the path's.

@@ -1352,6 +1352,12 @@ the contract is <https://blhp.app/docs/feedback.md>, which rejects unknown field
   registration is refreshed after 24 hours; a callback with under 3 days left, a new APNs
   token, or a changed device key mints a new callback and re-registers. Turning
   notifications off or deleting a server sends `DELETE /api/experimental/push/device/<ref>`.
+  Re-pairing or editing a server to a new `persistenceID` that shares an origin moves its
+  `ref`, callback and setting (keeping the `ref`-keyed Keychain key) and re-registers under
+  the same `deviceID`; editing to a different origin unregisters the old entry before
+  forgetting it. If `DELETE` fails while removing an offline server, only the `ref`,
+  normalized origins and callback expiry are kept (no credentials) so re-adding the server
+  before expiry reuses the same `deviceID` instead of registering twice.
   Muting or unmuting a session syncs this device's `none` bell on the server.
 - The stateless relay (`relay/`) receives a sealed callback on `/v2/notify` and forwards
   only ciphertext and a random ref under “OpenCode” / “New activity” (or a silent

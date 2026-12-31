@@ -570,12 +570,16 @@ struct AppIconBadgeTests {
   struct Forgotten {
     let badges = LockIsolated<[String]>([])
     let notifications = LockIsolated<[String]>([])
+    let unregistered = LockIsolated<[OpenCodeServer]>([])
+    let moved = LockIsolated<[(String, String)]>([])
     let system = LockIsolated<[String]>([])
   }
 
   func forgetting(_ forgotten: Forgotten) -> (inout DependencyValues) -> Void {
     { values in
       values.appIconBadge = .init(publish: { _, _ in }, forget: { id in forgotten.badges.withValue { $0.append(id) } })
+      values.sessionNotifications.move = { old, newID in forgotten.moved.withValue { $0.append((old.persistenceID, newID)) } }
+      values.sessionNotifications.unregister = { server in forgotten.unregistered.withValue { $0.append(server) } }
       values.sessionNotifications.forget = { id in forgotten.notifications.withValue { $0.append(id) } }
       values.systemIntegration.removeServer = { key in forgotten.system.withValue { $0.append(key) } }
     }
@@ -600,7 +604,9 @@ struct AppIconBadgeTests {
     await store.finish()
     #expect(store.state.savedServers == [repaired])
     #expect(forgotten.badges.value == [old.persistenceID])
-    #expect(forgotten.notifications.value == [old.persistenceID])
+    #expect(forgotten.moved.value.map(\.0) == [old.persistenceID])
+    #expect(forgotten.moved.value.map(\.1) == [repaired.persistenceID])
+    #expect(forgotten.notifications.value.isEmpty)
     #expect(forgotten.system.value == [ShareConversation.serverKey(for: old.persistenceID)])
   }
 
@@ -634,7 +640,28 @@ struct AppIconBadgeTests {
     await store.receive(\.homeResponse)
     #expect(store.state.savedServer?.persistenceID != original.persistenceID)
     #expect(forgotten.badges.value == [original.persistenceID])
+    #expect(forgotten.unregistered.value == [original])
     #expect(forgotten.notifications.value == [original.persistenceID])
+    #expect(forgotten.moved.value.isEmpty)
+  }
+
+  @Test func anEditKeepingTheSameOriginMovesItsPushRegistration() async {
+    let original = OpenCodeServer(url: "http://192.168.1.20:4096", username: "opencode", password: "secret")
+    let forgotten = Forgotten()
+    let store = makeEditedServerStore(original, forgotten: forgotten) { _ in
+      .init(projects: [], sessions: [], activeSessionIDs: [])
+    }
+    await store.send(.editServerTapped(original))
+    await store.send(.binding(BindingAction<AppFeature.State>.allCasePaths.username.embed("kit")))
+    await store.send(.connectButtonTapped)
+    await store.receive(\.healthResponse)
+    await store.receive(\.homeResponse)
+    let savedID = store.state.savedServer?.persistenceID
+    #expect(savedID != nil && savedID != original.persistenceID)
+    #expect(forgotten.moved.value.map(\.0) == [original.persistenceID])
+    #expect(forgotten.moved.value.map(\.1) == [savedID ?? ""])
+    #expect(forgotten.unregistered.value.isEmpty)
+    #expect(forgotten.notifications.value.isEmpty)
   }
 
   @Test func anEditWhoseSessionsFailKeepsTheOriginalsState() async {

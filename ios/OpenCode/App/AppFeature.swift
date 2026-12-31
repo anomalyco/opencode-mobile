@@ -846,11 +846,7 @@ struct AppFeature {
         discardStagedFiles(of: state.pendingShares.filter { $0.handoff.serverID == server.persistenceID })
         state.pendingShares.removeAll { $0.handoff.serverID == server.persistenceID }
         shareInbox.removeTargets(server.persistenceID)
-        let sessionNotifications = sessionNotifications
-        let forgetNotifications = Effect<Action>.concatenate(
-          .run { _ in _ = await sessionNotifications.setSetting(server, PushSetting(isOn: false)) },
-          forgetIdentity(server.persistenceID, &state)
-        )
+        let forgetNotifications = forgetIdentity(server, &state)
         if state.savedServers.isEmpty {
           state.pairingError = nil
           state.pasteError = nil
@@ -946,8 +942,13 @@ struct AppFeature {
           // Re-pairing can give a saved server a new identity; forget the old
           // one's now, since remembering this one drops it whatever the
           // sessions' read does.
-          let superseded = Set(state.knownServers.filter { server.supersedes($0) && $0.persistenceID != server.persistenceID }.map(\.persistenceID))
-          forgotten = superseded.sorted().map { forgetIdentity($0, &state) }
+          var seen = Set<String>()
+          var superseded: [OpenCodeServer] = []
+          for candidate in state.knownServers where server.supersedes(candidate) && candidate.persistenceID != server.persistenceID {
+            if seen.insert(candidate.persistenceID).inserted { superseded.append(candidate) }
+          }
+          superseded.sort { $0.persistenceID < $1.persistenceID }
+          forgotten = superseded.map { forgetIdentity($0, &state, movingNotificationsTo: server.persistenceID) }
           if let currentReturn = state.returnServer, saved.supersedes(currentReturn) {
             state.returnServer = saved
           }
@@ -989,7 +990,11 @@ struct AppFeature {
         var forgotten: Effect<Action> = .cancel(id: CancelID.switchTimeout)
         if let original = state.editingSavedServer {
           if original.persistenceID != server.persistenceID {
-            forgotten = .merge(forgotten, forgetIdentity(original.persistenceID, &state))
+            // Same origin is the same server (e.g. username or alternate URL change):
+            // keep its push ref and key. A different origin may be another machine,
+            // so unregister the old entry before forgetting it.
+            let destination = original.sharesOrigin(with: server) ? server.persistenceID : nil
+            forgotten = .merge(forgotten, forgetIdentity(original, &state, movingNotificationsTo: destination))
           }
           server.remember(replacing: original)
           state.editingSavedServer = nil
@@ -1054,8 +1059,15 @@ struct AppFeature {
   }
 
   /// Forgets what the system, notifications, and the icon's badge keep for
-  /// a server identity that is no longer saved.
-  private func forgetIdentity(_ persistenceID: String, _ state: inout State) -> Effect<Action> {
+  /// a server identity that is no longer saved. When `movingNotificationsTo`
+  /// is given, the server's push registration moves to the new identity
+  /// instead of being unregistered and forgotten.
+  private func forgetIdentity(
+    _ oldServer: OpenCodeServer,
+    _ state: inout State,
+    movingNotificationsTo newPersistenceID: String? = nil
+  ) -> Effect<Action> {
+    let persistenceID = oldServer.persistenceID
     composerPersistence.removeServer(persistenceID)
     if state.cachedTranscriptSnapshots.entries.contains(where: { $0.serverID == persistenceID }) {
       state.$cachedTranscriptSnapshots.withLock { $0.removeEntries(forServer: persistenceID) }
@@ -1064,7 +1076,12 @@ struct AppFeature {
     let sessionNotifications = sessionNotifications
     let appIconBadge = appIconBadge
     return .run { _ in
-      await sessionNotifications.forget(persistenceID)
+      if let newPersistenceID {
+        await sessionNotifications.move(oldServer, newPersistenceID)
+      } else {
+        await sessionNotifications.unregister(oldServer)
+        await sessionNotifications.forget(persistenceID)
+      }
       await appIconBadge.forget(persistenceID)
     }
   }
