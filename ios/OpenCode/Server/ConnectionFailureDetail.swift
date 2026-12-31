@@ -27,8 +27,12 @@ nonisolated struct ConnectionFailureDetail: Equatable, Sendable {
     HostAddress(host: address)?.route == .tailscale
   }
 
-  var hasTailnetDNSMismatch: Bool {
+  static func isTailnetName(_ host: String) -> Bool {
     host.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".")).hasSuffix(".ts.net")
+  }
+
+  var hasTailnetDNSMismatch: Bool {
+    Self.isTailnetName(host)
       && !addresses.isEmpty && !addresses.contains(where: Self.isTailnetAddress)
   }
 

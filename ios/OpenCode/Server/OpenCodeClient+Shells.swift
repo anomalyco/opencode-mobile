@@ -54,16 +54,10 @@ nonisolated extension OpenCodeClient {
     _ server: OpenCodeServer,
     sessionID: String
   ) async throws(OpenCodeClientError) -> [OpenCodeJob] {
-    let payload: DataPayload<[JobInfo]> = try await request(
-      path: "/api/experimental/job",
-      query: [
-        URLQueryItem(name: "sessionID", value: sessionID),
-        URLQueryItem(name: "descendants", value: "true"),
-        URLQueryItem(name: "status", value: "running"),
-      ],
-      server: server
-    )
-    return payload.data.map(\.job).filter(\.isRunning)
+    try await requestRunningJobs(server, scope: [
+      URLQueryItem(name: "sessionID", value: sessionID),
+      URLQueryItem(name: "descendants", value: "true"),
+    ])
   }
 
   /// Running jobs across every session on the server.
@@ -71,9 +65,16 @@ nonisolated extension OpenCodeClient {
   static func requestAllRunningJobs(
     _ server: OpenCodeServer
   ) async throws(OpenCodeClientError) -> [OpenCodeJob] {
+    try await requestRunningJobs(server, scope: [])
+  }
+
+  private static func requestRunningJobs(
+    _ server: OpenCodeServer,
+    scope: [URLQueryItem]
+  ) async throws(OpenCodeClientError) -> [OpenCodeJob] {
     let payload: DataPayload<[JobInfo]> = try await request(
       path: "/api/experimental/job",
-      query: [URLQueryItem(name: "status", value: "running")],
+      query: scope + [URLQueryItem(name: "status", value: "running")],
       server: server
     )
     return payload.data.map(\.job).filter(\.isRunning)

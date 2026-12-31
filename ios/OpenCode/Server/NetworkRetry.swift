@@ -377,12 +377,10 @@ nonisolated struct RetrySchedule: Sendable {
 
   /// The pause before the next attempt, or nil to stop trying.
   mutating func next(after verdict: RetryVerdict) -> RetryPause? {
-    if sinceFirstFailure == nil, let budget { backoff = RetryBackoff(budget.capping(backoff.policy)) }
-    let elapsed = sinceFirstFailure ?? startStopwatch()
-    sinceFirstFailure = elapsed
+    let elapsed = elapsedSinceFirstFailure()
     let decision = backoff.decide(
       verdict,
-      elapsed: elapsed(),
+      elapsed: elapsed,
       offline: backoff.policy.waitsForNetwork && environment.isOffline(),
       unit: environment.random()
     )
@@ -395,10 +393,16 @@ nonisolated struct RetrySchedule: Sendable {
 
   /// True to try again at once, with no pause, while the window lasts.
   mutating func retryNow(after verdict: RetryVerdict) -> Bool {
+    let elapsed = elapsedSinceFirstFailure()
+    return backoff.decideNow(verdict, elapsed: elapsed)
+  }
+
+  /// The first failure starts the stopwatch and caps the policy to the budget.
+  private mutating func elapsedSinceFirstFailure() -> Duration {
     if sinceFirstFailure == nil, let budget { backoff = RetryBackoff(budget.capping(backoff.policy)) }
     let elapsed = sinceFirstFailure ?? startStopwatch()
     sinceFirstFailure = elapsed
-    return backoff.decideNow(verdict, elapsed: elapsed())
+    return elapsed()
   }
 
   /// A connection that held: the next failure starts the schedule over.
@@ -575,14 +579,14 @@ nonisolated enum NetworkRetry {
         let verdict = error.retryVerdict(idempotency)
         guard !Task.isCancelled else { throw error }
         // A loop that owns its retries logs its own decisions.
-        let logs = label != nil && policy.maxAttempts != 1
+        let label = policy.maxAttempts == 1 ? nil : label
         guard let pause = schedule.next(after: verdict) else {
-          if logs, let label { AppLog.network.error("\(label) gave up: \(error.logSummary) (\(verdict.logSummary))") }
+          if let label { AppLog.network.error("\(label) gave up: \(error.logSummary) (\(verdict.logSummary))") }
           throw error
         }
-        if logs, let label { AppLog.network.notice("\(label) attempt \(attempt) failed: \(error.logSummary); \(pause.kind.logSummary)") }
+        if let label { AppLog.network.notice("\(label) attempt \(attempt) failed: \(error.logSummary); \(pause.kind.logSummary)") }
         guard await pause.run(wake: error.transport == nil ? nil : reachable) else {
-          if logs, let label { AppLog.network.error("\(label) gave up waiting: \(error.logSummary)") }
+          if let label { AppLog.network.error("\(label) gave up waiting: \(error.logSummary)") }
           throw error
         }
       }

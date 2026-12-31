@@ -156,9 +156,8 @@ nonisolated extension OpenCodeClient {
       let container = try decoder.container(keyedBy: CodingKeys.self)
       token = try container.decode(String.self, forKey: .token)
       // Optional and lenient: a missing or malformed name never fails pairing.
-      let name = (try? container.decodeIfPresent(Device.self, forKey: .device))??.name?
-        .trimmingCharacters(in: .whitespacesAndNewlines)
-      deviceName = name?.isEmpty == false ? name : nil
+      deviceName = (try? container.decodeIfPresent(Device.self, forKey: .device))??.name?
+        .trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
     }
   }
 
@@ -217,11 +216,7 @@ nonisolated extension OpenCodeClient {
     var name: String?
 
     /// The server's name for the provider; nil falls back to its ID.
-    var displayName: String? {
-      guard let name = name?.trimmingCharacters(in: .whitespacesAndNewlines),
-            !name.isEmpty else { return nil }
-      return name
-    }
+    var displayName: String? { name?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty }
   }
 
   struct ModelInfoPayload: Decodable, Sendable {
@@ -275,16 +270,11 @@ nonisolated extension OpenCodeClient {
     init(from decoder: any Decoder) throws {
       let container = try decoder.container(keyedBy: Keys.self)
       guard (try? container.decode(String.self, forKey: .type)) == "document",
-            let info = try? container.nestedContainer(keyedBy: InfoKeys.self, forKey: .info) else {
-        model = nil
-        return
-      }
+            let info = try? container.nestedContainer(keyedBy: InfoKeys.self, forKey: .info) else { return }
       if let explicit = try? info.decode(Explicit.self, forKey: .model) {
         model = OpenCodeModelRef(id: explicit.model, providerID: explicit.providerID, variant: explicit.variant)
-      } else if let short = try? info.decode(String.self, forKey: .model) {
-        model = Self.parse(short)
       } else {
-        model = nil
+        model = (try? info.decode(String.self, forKey: .model)).flatMap(Self.parse)
       }
     }
 
@@ -295,8 +285,7 @@ nonisolated extension OpenCodeClient {
       let providerID = String(path[..<slash])
       let id = String(path[path.index(after: slash)...])
       guard !providerID.isEmpty, !id.isEmpty else { return nil }
-      let variant = parts.count > 1 ? String(parts[1]) : nil
-      return OpenCodeModelRef(id: id, providerID: providerID, variant: variant?.isEmpty == true ? nil : variant)
+      return OpenCodeModelRef(id: id, providerID: providerID, variant: parts.count > 1 ? String(parts[1]).nonEmpty : nil)
     }
   }
 
@@ -516,6 +505,12 @@ nonisolated extension OpenCodeClient {
       guard let mime = mime?.lowercased() else { return false }
       return mime == AttachmentFileType.pdfMime || mime.hasPrefix("audio/")
     }
+
+    /// The last component of `path`; nil when there is none.
+    private static func lastComponent(_ path: String?) -> String? {
+      path?.split(separator: "/").last.map(String.init)
+    }
+
     static func attachedImages(_ files: [FilePayload], messageID: String) -> [OpenCodeImageAttachment] {
       let maxImages = OpenCodeClient.InlineImageLimits.maxImages
       let maxImageBytes = OpenCodeClient.InlineImageLimits.maxImageBytes
@@ -524,14 +519,13 @@ nonisolated extension OpenCodeClient {
       var totalBytes = 0
       var images: [OpenCodeImageAttachment] = []
       for (index, file) in files.enumerated() {
-        let cleanName = (file.name ?? "").split(separator: "/").last.map(String.init).flatMap { $0.isEmpty ? nil : $0 }
+        let cleanName = lastComponent(file.name)
         if let placeholder = file.unavailablePlaceholder, placeholder.mime.lowercased().hasPrefix("image/") {
-          let placeholderName = (placeholder.name ?? "").split(separator: "/").last.map(String.init).flatMap { $0.isEmpty ? nil : $0 } ?? cleanName
           images.append(
             OpenCodeImageAttachment(
               id: "\(messageID)-img-\(index)",
               data: Data(),
-              name: placeholderName,
+              name: lastComponent(placeholder.name) ?? cleanName,
               mime: placeholder.mime,
               isUnavailable: true
             )
@@ -588,21 +582,19 @@ nonisolated extension OpenCodeClient {
       files.enumerated().compactMap { index, file in
         if let placeholder = file.unavailablePlaceholder {
           guard !placeholder.mime.lowercased().hasPrefix("image/") else { return nil }
-          let cleanName = (placeholder.name ?? "").split(separator: "/").last.map(String.init) ?? ""
           return OpenCodeTranscriptFile(
             id: "\(messageID)-file-inline-\(index)",
-            name: cleanName.isEmpty ? "File" : cleanName,
+            name: lastComponent(placeholder.name) ?? "File",
             mime: placeholder.mime,
             isUnavailable: true
           )
         }
         guard let mime = file.mime, !mime.lowercased().hasPrefix("image/"), file.isAttached else { return nil }
-        let name = (file.name ?? "").split(separator: "/").last.map(String.init) ?? ""
         let text = file.data.flatMap { PastedText.isText(mime: mime) ? Data(base64Encoded: $0) : nil }
           .flatMap { PastedText.text(mime: mime, data: $0) }
         return OpenCodeTranscriptFile(
           id: "\(messageID)-file-inline-\(index)",
-          name: name.isEmpty ? (text == nil ? "File" : PastedText.name) : name,
+          name: lastComponent(file.name) ?? (text == nil ? "File" : PastedText.name),
           mime: mime,
           text: text,
           pasted: text.map(PastedTextSummary.init),

@@ -43,28 +43,22 @@ final class ViewVisibilityObserver {
 
   /// Whether UIKit draws `view` at all.
   static func isShown(_ view: UIView) -> Bool {
-    guard view.window != nil else { return false }
-    var ancestor: UIView? = view
-    while let current = ancestor {
-      if current.layer.isHidden || current.layer.opacity < 0.01 { return false }
-      ancestor = current.superview
+    view.window != nil && !sequence(first: view, next: \.superview).contains {
+      $0.layer.isHidden || $0.layer.opacity < 0.01
     }
-    return true
   }
 
   /// Observes `view` and its current ancestors; call again when it moves.
   func observe(_ view: UIView) {
     observations.removeAll()
     guard view.window != nil else { return }
-    var ancestor: UIView? = view
-    while let current = ancestor {
+    for current in sequence(first: view, next: \.superview) {
       observations.append(current.layer.observe(\.isHidden) { [weak self] _, _ in
         MainActor.assumeIsolated { self?.layerChanged() }
       })
       observations.append(current.layer.observe(\.opacity) { [weak self] _, _ in
         MainActor.assumeIsolated { self?.layerChanged() }
       })
-      ancestor = current.superview
     }
   }
 
