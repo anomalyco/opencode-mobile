@@ -157,6 +157,7 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
         val mutedSessionKeys: Set<String> = emptySet(),
         /** Mirror of `SharedKeys.hiddenSessionKeys`. */
         val hiddenSessionKeys: Set<String> = emptySet(),
+        val sidebar: SidebarState = SidebarState(),
         /** Mirror of `SharedKeys.openAtLaunchChoices`. */
         val openAtLaunchChoices: Map<String, OpenAtLaunch> = emptyMap(),
         /** Mirror of `SharedKeys.sidebarShown`: beside a wide window's sidebar, whether it shows. */
@@ -484,6 +485,7 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
                 isSettingsShown ||
                 pendingDeletion != null ||
                 pendingRename != null ||
+                sidebar.prompt != null ||
                 selectedTranscriptFetch != null ||
                 pendingSubagentPush != null ||
                 pendingLinkedSessionOpen != null ||
@@ -593,6 +595,7 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
                     manuallyUnreadSessionKeys = shared(SharedKeys.manuallyUnreadSessionKeys).value,
                     mutedSessionKeys = shared(SharedKeys.mutedSessionKeys).value,
                     hiddenSessionKeys = shared(SharedKeys.hiddenSessionKeys).value,
+                    sidebar = SidebarState.stored(),
                     openAtLaunchChoices = shared(SharedKeys.openAtLaunchChoices).value,
                     isSidebarShown = shared(SharedKeys.sidebarShown).value,
                     showsWhatsNewButton = WhatsNewFeature.State().showsButton,
@@ -662,6 +665,7 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
         data class Traces(val action: TraceUploadsFeature.Action) : Action
         data class InboxSidebar(val action: InboxSidebarFeature.Action) : Action
         data class SessionPages(val action: SessionPagesAction) : Action
+        data class Sidebar(val action: SidebarAction) : Action
         /** The drawer's What's New row: open (`buttonTapped`) or hide (`hideTapped`). */
         data class WhatsNew(val action: WhatsNewFeature.Action) : Action
         /** Preferences (`:feature:settings`' `HomeSettingsFeature`); Home's own sender is the sidebar toggle. */
@@ -840,6 +844,7 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
         data class ViewReceipt(val sessionID: String) : CancelID
         data object SessionSearch : CancelID
         data object OlderSessions : CancelID
+        data object SidebarHideExpiry : CancelID
     }
 
     /** The assembled body (`HomeFeatureComposition.kt`). */

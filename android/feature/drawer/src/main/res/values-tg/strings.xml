@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Сессияи қаблӣ</string>
     <string name="drawer_shortcut_next">Сессияи баъдӣ</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Архившуда</string>
-    <string name="drawer_archived_search_placeholder">Ҷустуҷӯ дар архив</string>
-    <string name="drawer_archived_empty">Сессияи архившуда нест</string>
-    <string name="drawer_no_results">Ҳеҷ натиҷае нест</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Интихобшуда</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Ҳангоми омадани матн мавқеи саҳифаро нигоҳ доштан.</string>
     <string name="drawer_appearance_preview_change_tools">**Раванди кори абзорро** барои зуд дидан осон кардан.</string>
     <string name="drawer_notifications_change_error">Огоҳиҳоро тағйир додан нашуд. Аз нав кӯшиш кунед.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Охирин</string>
+    <string name="drawer_sidebar_sort_manual">Дастӣ</string>
+    <string name="drawer_sidebar_hidden_until_reply">То посух пинҳон аст</string>
+    <string name="drawer_sidebar_sort">Мураттабсозӣ</string>
+    <string name="drawer_sidebar_sections">Бахшҳо</string>
+    <string name="drawer_sidebar_new_section">Бахши нав</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Бахши нав…</string>
+    <string name="drawer_sidebar_rename_section">Иваз кардани номи бахш</string>
+    <string name="drawer_sidebar_remove_section">Хориҷ кардани бахш</string>
+    <string name="drawer_sidebar_remove_from_section">Хориҷ кардан аз бахш</string>
+    <string name="drawer_sidebar_move_to_section">Кӯчондан ба бахш</string>
+    <string name="drawer_sidebar_section_name_placeholder">Номи бахш</string>
+    <string name="drawer_sidebar_create">Эҷод кардан</string>
+    <string name="drawer_sidebar_rename_named">Иваз кардани номи %1$s</string>
+    <string name="drawer_sidebar_remove_named">Хориҷ кардани %1$s</string>
+    <string name="drawer_sidebar_hide_all">Ҳамаро пинҳон кардан</string>
+    <string name="drawer_sidebar_hide_session">Пинҳон кардани сессия</string>
+    <string name="drawer_sidebar_hide_1h">Барои 1 соат</string>
+    <string name="drawer_sidebar_hide_4h">Барои 4 соат</string>
+    <string name="drawer_sidebar_hide_1d">Барои 1 рӯз</string>
+    <string name="drawer_sidebar_hide_1w">Барои 1 ҳафта</string>
+    <string name="drawer_sidebar_hide_until_reply">То посух</string>
+    <string name="drawer_sidebar_hide_forever">Барои ҳамеша</string>
+    <string name="drawer_sidebar_move_up">Ба боло кӯчондан</string>
+    <string name="drawer_sidebar_move_down">Ба поён кӯчондан</string>
 </resources>

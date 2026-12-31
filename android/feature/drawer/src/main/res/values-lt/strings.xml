@@ -30,11 +30,8 @@
     <string name="drawer_shortcut_previous">Ankstesnis seansas</string>
     <string name="drawer_shortcut_next">Kitas seansas</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Suarchyvuoti</string>
-    <string name="drawer_archived_search_placeholder">Ieškoti archyve</string>
-    <string name="drawer_archived_empty">Nėra suarchyvuotų seansų</string>
-    <string name="drawer_no_results">Jokių rezultatų</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Pasirinktas</string>
@@ -215,4 +212,31 @@
     <string name="drawer_appearance_preview_change_scroll">Išlaikyti slinkimo padėtį atsirandant tekstui.</string>
     <string name="drawer_appearance_preview_change_tools">Padaryti **įrankių eigą** lengvai peržvelgiamą.</string>
     <string name="drawer_notifications_change_error">Nepavyko pakeisti pranešimų nustatymų. Bandykite dar kartą.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Naujausios</string>
+    <string name="drawer_sidebar_sort_manual">Rankiniu būdu</string>
+    <string name="drawer_sidebar_hidden_until_reply">Paslėpta iki atsakymo</string>
+    <string name="drawer_sidebar_sort">Rikiuoti</string>
+    <string name="drawer_sidebar_sections">Skiltys</string>
+    <string name="drawer_sidebar_new_section">Nauja skiltis</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Nauja skiltis…</string>
+    <string name="drawer_sidebar_rename_section">Pervadinti skiltį</string>
+    <string name="drawer_sidebar_remove_section">Pašalinti skiltį</string>
+    <string name="drawer_sidebar_remove_from_section">Pašalinti iš skilties</string>
+    <string name="drawer_sidebar_move_to_section">Perkelti į skiltį</string>
+    <string name="drawer_sidebar_section_name_placeholder">Skilties pavadinimas</string>
+    <string name="drawer_sidebar_create">Sukurti</string>
+    <string name="drawer_sidebar_rename_named">Pervadinti „%1$s“</string>
+    <string name="drawer_sidebar_remove_named">Pašalinti „%1$s“</string>
+    <string name="drawer_sidebar_hide_all">Slėpti visas</string>
+    <string name="drawer_sidebar_hide_session">Slėpti sesiją</string>
+    <string name="drawer_sidebar_hide_1h">1 valandai</string>
+    <string name="drawer_sidebar_hide_4h">4 valandoms</string>
+    <string name="drawer_sidebar_hide_1d">1 dienai</string>
+    <string name="drawer_sidebar_hide_1w">1 savaitei</string>
+    <string name="drawer_sidebar_hide_until_reply">Iki atsakymo</string>
+    <string name="drawer_sidebar_hide_forever">Visam laikui</string>
+    <string name="drawer_sidebar_move_up">Perkelti aukštyn</string>
+    <string name="drawer_sidebar_move_down">Perkelti žemyn</string>
 </resources>

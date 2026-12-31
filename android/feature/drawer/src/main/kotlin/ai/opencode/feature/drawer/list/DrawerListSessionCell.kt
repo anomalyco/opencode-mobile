@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.draw.alpha
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -112,6 +113,11 @@ class DrawerListRowActions(
     val delete: () -> Unit,
     val movePinUp: () -> Unit,
     val movePinDown: () -> Unit,
+    val hide: () -> Unit = {},
+    val moveToSection: () -> Unit = {},
+    val moveUp: () -> Unit = {},
+    val moveDown: () -> Unit = {},
+    val unarchive: () -> Unit = {},
 )
 
 /** The time reveal as the rows read it: the list springs it back from where it is on release. */
@@ -157,7 +163,7 @@ fun DrawerListSessionCell(
     val selectedText = stringResource(R.string.drawer_row_selected)
     val notSelectedText = stringResource(R.string.drawer_row_not_selected)
     val selectLabel = stringResource(R.string.drawer_row_select_action)
-    val pinLabel = if (row.isPinnedSection) stringResource(R.string.drawer_unpin) else stringResource(R.string.drawer_pin)
+    val pinLabel = if (row.isPinned) stringResource(R.string.drawer_unpin) else stringResource(R.string.drawer_pin)
     val readLabel = if (row.unread) stringResource(R.string.drawer_mark_as_read) else stringResource(R.string.drawer_mark_as_unread)
     val muteLabel = if (row.muted) stringResource(R.string.drawer_unmute) else stringResource(R.string.drawer_mute)
     val renameLabel = stringResource(CoreR.string.common_rename)
@@ -165,6 +171,11 @@ fun DrawerListSessionCell(
     val deleteLabel = stringResource(CoreR.string.common_delete)
     val moveUpLabel = stringResource(R.string.drawer_move_up)
     val moveDownLabel = stringResource(R.string.drawer_move_down)
+    val hideLabel = stringResource(R.string.drawer_whats_new_hide)
+    val sectionLabel = stringResource(R.string.drawer_sidebar_move_to_section)
+    val manualUpLabel = stringResource(R.string.drawer_sidebar_move_up)
+    val manualDownLabel = stringResource(R.string.drawer_sidebar_move_down)
+    val unarchiveLabel = stringResource(R.string.drawer_unarchive)
     val design = row.design
     val minRowHeight = if (design.twoLine) DrawerListSessionCell.twoLineRowHeight else DrawerMetrics.rowHeight
     val rail = if (row.grouped) projectRailColor(colors, row.increasedContrast) else null
@@ -187,6 +198,7 @@ fun DrawerListSessionCell(
     val onTint = selection == DrawerSelectionStyle.Tint
     val titleColor = when {
         onTint -> Color.White
+        row.hidden -> if (row.increasedContrast) colors.secondaryText else colors.secondaryText.copy(alpha = colors.secondaryText.alpha * 0.68f)
         row.muted -> colors.secondaryText
         emphasis == DrawerRowEmphasis.Active && DrawerTunables.unreadTone != DrawerTone.Primary -> DrawerTunables.unreadTone.color
         else -> colors.text.copy(alpha = colors.text.alpha * emphasis.opacity(row.increasedContrast, DrawerTunables.readOpacity))
@@ -346,12 +358,18 @@ fun DrawerListSessionCell(
                     onClick { currentActions.select(); true }
                     if (row.checked == null && row.unsent == null) onLongClick(selectLabel) { currentActions.held(); true }
                     customActions = buildList {
-                        if (row.unsent == null) {
+                        if (row.archived) {
+                            add(CustomAccessibilityAction(unarchiveLabel) { currentActions.unarchive(); true })
+                        } else if (row.unsent == null) {
                             add(CustomAccessibilityAction(pinLabel) { currentActions.togglePin(); true })
                             add(CustomAccessibilityAction(renameLabel) { currentActions.rename(); true })
                             add(CustomAccessibilityAction(readLabel) { currentActions.toggleRead(); true })
                             add(CustomAccessibilityAction(muteLabel) { currentActions.toggleMute(); true })
-                            if (row.hidden) add(CustomAccessibilityAction(unhideLabel) { currentActions.toggleHidden(); true })
+                            if (!row.isPinned) add(CustomAccessibilityAction(sectionLabel) { currentActions.moveToSection(); true })
+                            if (row.canMoveUp) add(CustomAccessibilityAction(manualUpLabel) { currentActions.moveUp(); true })
+                            if (row.canMoveDown) add(CustomAccessibilityAction(manualDownLabel) { currentActions.moveDown(); true })
+                            if (row.canUnhide) add(CustomAccessibilityAction(unhideLabel) { currentActions.toggleHidden(); true })
+                            else if (row.canHide) add(CustomAccessibilityAction(hideLabel) { currentActions.hide(); true })
                         }
                         add(CustomAccessibilityAction(deleteLabel) { currentActions.delete(); true })
                         if (row.isPinnedSection) {
@@ -432,10 +450,11 @@ private fun DesignedRowBody(
                 DrawerListProjectTile(
                     project = row.project,
                     server = row.server,
-                    muted = row.muted,
+                    muted = row.muted || row.hidden,
                     side = tileSide,
                     increasedContrast = row.increasedContrast,
                     reducedMotion = row.reducedMotion,
+                    modifier = if (row.hidden) Modifier.alpha(0.45f) else Modifier,
                 )
             }
         }
@@ -486,7 +505,11 @@ private fun DesignedRowBody(
                 }
             }
             if (design.twoLine) {
-                val project = if (design.showProject) row.project?.name else null
+                val project = when {
+                    design.showProject -> row.project?.name
+                    row.hiddenUntilReply -> stringResource(R.string.drawer_sidebar_hidden_until_reply)
+                    else -> null
+                }
                 Row(
                     Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -513,6 +536,15 @@ private fun DesignedRowBody(
                             softWrap = false,
                         )
                     }
+                }
+                if (design.showProject && row.hiddenUntilReply) {
+                    Text(
+                        text = stringResource(R.string.drawer_sidebar_hidden_until_reply),
+                        style = metaStyle,
+                        color = colors.tertiaryText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }

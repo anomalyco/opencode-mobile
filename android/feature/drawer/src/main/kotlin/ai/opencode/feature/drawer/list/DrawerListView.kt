@@ -9,7 +9,11 @@ import ai.opencode.core.store.StoreOf
 import ai.opencode.core.ui.rememberAccessibilityFocusRequest
 import ai.opencode.feature.drawer.DrawerListFooter
 import ai.opencode.feature.drawer.HomeFeature
+import ai.opencode.feature.drawer.InboxSidebarFeature
 import ai.opencode.feature.drawer.InboxSidebarRow
+import ai.opencode.feature.drawer.SidebarAction
+import ai.opencode.feature.drawer.SidebarHideTarget
+import ai.opencode.feature.drawer.SidebarPrompt
 import ai.opencode.feature.drawer.SessionPagesAction
 import ai.opencode.feature.drawer.icons.OpenCodeProjectLookup
 import ai.opencode.feature.drawer.isPinned
@@ -88,7 +92,6 @@ class DrawerListActions(
     val openCatchUp: () -> Unit,
     val openWhatsNew: () -> Unit,
     val hideWhatsNew: () -> Unit,
-    val openArchived: () -> Unit,
     /** Session List Options: + on a project's header. */
     val newSessionInProject: (directory: String) -> Unit,
     /** Session List Options: opens the List options sheet. */
@@ -182,6 +185,7 @@ fun DrawerListView(
     val frameDuration = rememberFrameDurationSeconds()
     val currentActions by rememberUpdatedState(actions)
     val currentInputs = rememberUpdatedState(inputs)
+    val sidebar: (SidebarAction) -> Unit = remember(store) { { store.send(HomeFeature.Action.Sidebar(it)) } }
 
     // Home's state as the list reads it; `flushNow` sets it at once for a drop.
     val homeState = remember(store) { mutableStateOf(store.state, referentialEqualityPolicy()) }
@@ -458,7 +462,6 @@ fun DrawerListView(
                         hideWhatsNew = { currentActions.hideWhatsNew() },
                         returnFocus = returnFocus.takeIf { item == DrawerListItem.CatchUp },
                     )
-                    DrawerListItem.Archived -> ArchivedEntryRow(current.archivedCount, onClick = { currentActions.openArchived() })
                     is DrawerListItem.Header -> {
                         val headerState = current.headers[item.kind] ?: return@itemsIndexed
                         DrawerSessionListHeaderCell(
@@ -470,6 +473,17 @@ fun DrawerListView(
                             optionsOpen = optionsOpen,
                             onToggle = { currentActions.toggleSection(headerState.sectionID) },
                             onOpenOptions = { currentActions.openOptions() },
+                            menu = hideAllItems(current.serverID, headerState.sectionID, headerState.hideableIDs, sidebar),
+                        )
+                    }
+                    is DrawerListItem.UserSectionHeader -> current.userSections[item.sectionID]?.let { section ->
+                        DrawerUserSectionHeaderCell(
+                            section = section,
+                            pinDrag = pinDrag,
+                            reducedMotion = current.reducedMotion,
+                            increasedContrast = current.increasedContrast,
+                            onToggle = { currentActions.toggleSection(section.header.sectionID) },
+                            menu = userSectionItems(section, sidebar),
                         )
                     }
                     DrawerListItem.Empty -> DrawerListEmptyRow(current.search)
@@ -489,6 +503,7 @@ fun DrawerListView(
                             increasedContrast = current.increasedContrast,
                             onToggle = { currentActions.toggleSection(group.sectionID) },
                             onNewSession = { currentActions.newSessionInProject(group.project.directory) },
+                            menu = hideAllItems(group.server.persistenceID, group.sectionID, group.hideableIDs, sidebar),
                             modifier = Modifier.graphicsLayer {
                                 translationY = pinDrag.translation(pinKey) * density.density
                                 alpha = pinDrag.alpha(pinKey)
@@ -510,17 +525,21 @@ fun DrawerListView(
                     }
                     is DrawerListItem.Session -> {
                         val row = current.rows[item.id] ?: return@itemsIndexed
-                        val rowActions = remember(row.session.id, row.unread, row.isPinnedSection) {
+                        val rowActions = remember(row.session.id, row.unread, row.isPinnedSection, row.archived) {
                             rowActions(row, store, pinDrag, liftedID, listState, { currentActions }, ::beginPinDrag)
                         }
-                        DrawerListSessionCell(
-                            row = row,
-                            actions = rowActions,
-                            reveal = reveal,
-                            pinDrag = pinDrag,
-                            listCoordinates = { listCoordinates[0] },
-                            returnFocus = returnFocus.takeIf { row.selected && !returnsToCatchUp },
-                        )
+                        val cell: @Composable (Modifier) -> Unit = { sized ->
+                            DrawerListSessionCell(
+                                row = row,
+                                actions = rowActions,
+                                reveal = reveal,
+                                pinDrag = pinDrag,
+                                listCoordinates = { listCoordinates[0] },
+                                modifier = sized,
+                                returnFocus = returnFocus.takeIf { row.selected && !returnsToCatchUp },
+                            )
+                        }
+                        if (row.archived && row.checked == null) ArchivedSearchRow(row.session.id, rowActions.unarchive, cell) else cell(Modifier)
                     }
                 }
                 }
@@ -557,8 +576,15 @@ private fun rowActions(
 ): DrawerListRowActions {
     val id = row.session.id
     val unread = row.unread
+    val archived = row.archived
+    val sidebar = { action: SidebarAction -> store.send(HomeFeature.Action.Sidebar(action)) }
+    val inbox = { action: InboxSidebarFeature.Action -> store.send(HomeFeature.Action.InboxSidebar(action)) }
+    val listArchived = { if (archived) inbox(InboxSidebarFeature.Action.ArchivedRowTapped(id)) }
     return DrawerListRowActions(
-        select = { actions().select(id) },
+        select = {
+            listArchived()
+            actions().select(id)
+        },
         pressed = { store.send(HomeFeature.Action.DrawerRowPressed(id)) },
         held = { actions().held(id) },
         isListMoving = { listState.isScrollInProgress },
@@ -580,9 +606,17 @@ private fun rowActions(
         toggleRead = { store.send(if (unread) HomeFeature.Action.MarkRead(id) else HomeFeature.Action.MarkUnread(id)) },
         toggleMute = { store.send(HomeFeature.Action.ToggleMute(id)) },
         toggleHidden = { store.send(HomeFeature.Action.ToggleHidden(id)) },
-        delete = { store.send(HomeFeature.Action.DeleteSessionTapped(id)) },
+        delete = {
+            listArchived()
+            store.send(HomeFeature.Action.DeleteSessionTapped(id))
+        },
         movePinUp = { store.send(HomeFeature.Action.MovePinUp(id)) },
         movePinDown = { store.send(HomeFeature.Action.MovePinDown(id)) },
+        hide = { sidebar(SidebarAction.ShowPrompt(SidebarPrompt.Hide(SidebarHideTarget.Sessions(listOf(id))))) },
+        moveToSection = { sidebar(SidebarAction.ShowPrompt(SidebarPrompt.PickSection(listOf(id)))) },
+        moveUp = { sidebar(SidebarAction.MoveManualSession(id, -1)) },
+        moveDown = { sidebar(SidebarAction.MoveManualSession(id, 1)) },
+        unarchive = { inbox(InboxSidebarFeature.Action.UnarchiveTapped(id, row.session.title)) },
     )
 }
 
@@ -627,8 +661,8 @@ private fun stabilized(previous: DrawerListModel, next: DrawerListModel): Drawer
 }
 
 private fun contentType(item: DrawerListItem): Int = when (item) {
-    DrawerListItem.CatchUp, DrawerListItem.WhatsNew, DrawerListItem.Archived -> 0
-    is DrawerListItem.Header -> 2
+    DrawerListItem.CatchUp, DrawerListItem.WhatsNew -> 0
+    is DrawerListItem.Header, is DrawerListItem.UserSectionHeader -> 2
     is DrawerListItem.Session -> 3
     DrawerListItem.Empty -> 4
     is DrawerListItem.Ghost -> 5

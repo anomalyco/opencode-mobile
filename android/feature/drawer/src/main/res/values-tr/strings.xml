@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Önceki oturum</string>
     <string name="drawer_shortcut_next">Sonraki oturum</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Arşivlenenler</string>
-    <string name="drawer_archived_search_placeholder">Arşivde ara</string>
-    <string name="drawer_archived_empty">Arşivlenmiş oturum yok</string>
-    <string name="drawer_no_results">Sonuç bulunamadı</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Seçili</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Metin geldikçe kaydırma konumunu koru.</string>
     <string name="drawer_appearance_preview_change_tools">**Araç ilerlemesini** kolayca taranabilir yap.</string>
     <string name="drawer_notifications_change_error">Bildirimler değiştirilemedi. Tekrar deneyin.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">En son</string>
+    <string name="drawer_sidebar_sort_manual">Manuel</string>
+    <string name="drawer_sidebar_hidden_until_reply">Yanıt gelene kadar gizli</string>
+    <string name="drawer_sidebar_sort">Sırala</string>
+    <string name="drawer_sidebar_sections">Bölümler</string>
+    <string name="drawer_sidebar_new_section">Yeni bölüm</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Yeni bölüm…</string>
+    <string name="drawer_sidebar_rename_section">Bölümü yeniden adlandır</string>
+    <string name="drawer_sidebar_remove_section">Bölümü kaldır</string>
+    <string name="drawer_sidebar_remove_from_section">Bölümden kaldır</string>
+    <string name="drawer_sidebar_move_to_section">Bölüme taşı</string>
+    <string name="drawer_sidebar_section_name_placeholder">Bölüm adı</string>
+    <string name="drawer_sidebar_create">Oluştur</string>
+    <string name="drawer_sidebar_rename_named">%1$s öğesini yeniden adlandır</string>
+    <string name="drawer_sidebar_remove_named">%1$s öğesini kaldır</string>
+    <string name="drawer_sidebar_hide_all">Tümünü gizle</string>
+    <string name="drawer_sidebar_hide_session">Oturumu gizle</string>
+    <string name="drawer_sidebar_hide_1h">1 saatliğine</string>
+    <string name="drawer_sidebar_hide_4h">4 saatliğine</string>
+    <string name="drawer_sidebar_hide_1d">1 günlüğüne</string>
+    <string name="drawer_sidebar_hide_1w">1 haftalığına</string>
+    <string name="drawer_sidebar_hide_until_reply">Yanıt gelene kadar</string>
+    <string name="drawer_sidebar_hide_forever">Kalıcı olarak</string>
+    <string name="drawer_sidebar_move_up">Yukarı taşı</string>
+    <string name="drawer_sidebar_move_down">Aşağı taşı</string>
 </resources>

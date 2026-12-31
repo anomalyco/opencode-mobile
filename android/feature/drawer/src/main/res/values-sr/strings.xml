@@ -29,11 +29,8 @@
     <string name="drawer_shortcut_previous">Претходна сесија</string>
     <string name="drawer_shortcut_next">Следећа сесија</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Архивирано</string>
-    <string name="drawer_archived_search_placeholder">Претражи архиву</string>
-    <string name="drawer_archived_empty">Нема архивираних сесија</string>
-    <string name="drawer_no_results">Нема резултата</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Изабрано</string>
@@ -204,4 +201,31 @@
     <string name="drawer_appearance_preview_change_scroll">Задржи позицију скроловања док текст стиже.</string>
     <string name="drawer_appearance_preview_change_tools">Учини **напредак алата** прегледним.</string>
     <string name="drawer_notifications_change_error">Није могуће променити обавештења. Покушајте поново.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Недавно</string>
+    <string name="drawer_sidebar_sort_manual">Ручно</string>
+    <string name="drawer_sidebar_hidden_until_reply">Скривено до одговора</string>
+    <string name="drawer_sidebar_sort">Сортирање</string>
+    <string name="drawer_sidebar_sections">Одељци</string>
+    <string name="drawer_sidebar_new_section">Нови одељак</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Нови одељак…</string>
+    <string name="drawer_sidebar_rename_section">Преименуј одељак</string>
+    <string name="drawer_sidebar_remove_section">Уклони одељак</string>
+    <string name="drawer_sidebar_remove_from_section">Уклони из одељка</string>
+    <string name="drawer_sidebar_move_to_section">Премести у одељак</string>
+    <string name="drawer_sidebar_section_name_placeholder">Назив одељка</string>
+    <string name="drawer_sidebar_create">Направи</string>
+    <string name="drawer_sidebar_rename_named">Преименуј %1$s</string>
+    <string name="drawer_sidebar_remove_named">Уклони %1$s</string>
+    <string name="drawer_sidebar_hide_all">Сакриј све</string>
+    <string name="drawer_sidebar_hide_session">Сакриј сесију</string>
+    <string name="drawer_sidebar_hide_1h">На 1 сат</string>
+    <string name="drawer_sidebar_hide_4h">На 4 сата</string>
+    <string name="drawer_sidebar_hide_1d">На 1 дан</string>
+    <string name="drawer_sidebar_hide_1w">На 1 недељу</string>
+    <string name="drawer_sidebar_hide_until_reply">До одговора</string>
+    <string name="drawer_sidebar_hide_forever">Заувек</string>
+    <string name="drawer_sidebar_move_up">Помери нагоре</string>
+    <string name="drawer_sidebar_move_down">Помери надоле</string>
 </resources>

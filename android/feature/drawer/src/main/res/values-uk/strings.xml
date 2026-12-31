@@ -30,11 +30,8 @@
     <string name="drawer_shortcut_previous">Попередня сесія</string>
     <string name="drawer_shortcut_next">Наступна сесія</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Архів</string>
-    <string name="drawer_archived_search_placeholder">Пошук в архіві</string>
-    <string name="drawer_archived_empty">Немає архівованих сесій</string>
-    <string name="drawer_no_results">Немає результатів</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Вибрано</string>
@@ -215,4 +212,31 @@
     <string name="drawer_appearance_preview_change_scroll">Зберігати позицію прокрутки, поки надходить текст.</string>
     <string name="drawer_appearance_preview_change_tools">Зробити **перебіг роботи інструментів** зручним для перегляду.</string>
     <string name="drawer_notifications_change_error">Не вдалося змінити налаштування сповіщень. Спробуйте ще раз.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Нещодавні</string>
+    <string name="drawer_sidebar_sort_manual">Вручну</string>
+    <string name="drawer_sidebar_hidden_until_reply">Приховано до відповіді</string>
+    <string name="drawer_sidebar_sort">Сортування</string>
+    <string name="drawer_sidebar_sections">Розділи</string>
+    <string name="drawer_sidebar_new_section">Новий розділ</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Новий розділ…</string>
+    <string name="drawer_sidebar_rename_section">Перейменувати розділ</string>
+    <string name="drawer_sidebar_remove_section">Видалити розділ</string>
+    <string name="drawer_sidebar_remove_from_section">Вилучити з розділу</string>
+    <string name="drawer_sidebar_move_to_section">Перемістити в розділ</string>
+    <string name="drawer_sidebar_section_name_placeholder">Назва розділу</string>
+    <string name="drawer_sidebar_create">Створити</string>
+    <string name="drawer_sidebar_rename_named">Перейменувати %1$s</string>
+    <string name="drawer_sidebar_remove_named">Видалити %1$s</string>
+    <string name="drawer_sidebar_hide_all">Приховати всі</string>
+    <string name="drawer_sidebar_hide_session">Приховати сеанс</string>
+    <string name="drawer_sidebar_hide_1h">На 1 годину</string>
+    <string name="drawer_sidebar_hide_4h">На 4 години</string>
+    <string name="drawer_sidebar_hide_1d">На 1 день</string>
+    <string name="drawer_sidebar_hide_1w">На 1 тиждень</string>
+    <string name="drawer_sidebar_hide_until_reply">До відповіді</string>
+    <string name="drawer_sidebar_hide_forever">Назавжди</string>
+    <string name="drawer_sidebar_move_up">Перемістити вгору</string>
+    <string name="drawer_sidebar_move_down">Перемістити вниз</string>
 </resources>

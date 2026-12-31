@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Eelmine seanss</string>
     <string name="drawer_shortcut_next">Järgmine seanss</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Arhiveeritud</string>
-    <string name="drawer_archived_search_placeholder">Otsi arhiivist</string>
-    <string name="drawer_archived_empty">Arhiveeritud seansse pole</string>
-    <string name="drawer_no_results">Tulemusi pole</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Valitud</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Hoia kerimisasendit, kui tekst lisandub.</string>
     <string name="drawer_appearance_preview_change_tools">Muuda **tööriista edenemine** ülevaatlikuks.</string>
     <string name="drawer_notifications_change_error">Teavituste muutmine ebaõnnestus. Proovi uuesti.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Hiljutised</string>
+    <string name="drawer_sidebar_sort_manual">Käsitsi</string>
+    <string name="drawer_sidebar_hidden_until_reply">Peidetud kuni vastuseni</string>
+    <string name="drawer_sidebar_sort">Sortimine</string>
+    <string name="drawer_sidebar_sections">Jaotised</string>
+    <string name="drawer_sidebar_new_section">Uus jaotis</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Uus jaotis…</string>
+    <string name="drawer_sidebar_rename_section">Nimeta jaotis ümber</string>
+    <string name="drawer_sidebar_remove_section">Eemalda jaotis</string>
+    <string name="drawer_sidebar_remove_from_section">Eemalda jaotisest</string>
+    <string name="drawer_sidebar_move_to_section">Teisalda jaotisse</string>
+    <string name="drawer_sidebar_section_name_placeholder">Jaotise nimi</string>
+    <string name="drawer_sidebar_create">Loo</string>
+    <string name="drawer_sidebar_rename_named">Nimeta %1$s ümber</string>
+    <string name="drawer_sidebar_remove_named">Eemalda %1$s</string>
+    <string name="drawer_sidebar_hide_all">Peida kõik</string>
+    <string name="drawer_sidebar_hide_session">Peida seanss</string>
+    <string name="drawer_sidebar_hide_1h">1 tunniks</string>
+    <string name="drawer_sidebar_hide_4h">4 tunniks</string>
+    <string name="drawer_sidebar_hide_1d">1 päevaks</string>
+    <string name="drawer_sidebar_hide_1w">1 nädalaks</string>
+    <string name="drawer_sidebar_hide_until_reply">Kuni vastuseni</string>
+    <string name="drawer_sidebar_hide_forever">Jäädavalt</string>
+    <string name="drawer_sidebar_move_up">Nihuta üles</string>
+    <string name="drawer_sidebar_move_down">Nihuta alla</string>
 </resources>

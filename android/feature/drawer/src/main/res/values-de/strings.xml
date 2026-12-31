@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Vorherige Sitzung</string>
     <string name="drawer_shortcut_next">Nächste Sitzung</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Archiviert</string>
-    <string name="drawer_archived_search_placeholder">Archiv durchsuchen</string>
-    <string name="drawer_archived_empty">Keine archivierten Sitzungen</string>
-    <string name="drawer_no_results">Keine Ergebnisse</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Ausgewählt</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Die Scrollposition beibehalten, während Text eintrifft.</string>
     <string name="drawer_appearance_preview_change_tools">Den **Tool-Fortschritt** übersichtlich gestalten.</string>
     <string name="drawer_notifications_change_error">Benachrichtigungen konnten nicht geändert werden. Versuche es erneut.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Zuletzt aktiv</string>
+    <string name="drawer_sidebar_sort_manual">Manuell</string>
+    <string name="drawer_sidebar_hidden_until_reply">Bis zur Antwort ausgeblendet</string>
+    <string name="drawer_sidebar_sort">Sortieren</string>
+    <string name="drawer_sidebar_sections">Abschnitte</string>
+    <string name="drawer_sidebar_new_section">Neuer Abschnitt</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Neuer Abschnitt…</string>
+    <string name="drawer_sidebar_rename_section">Abschnitt umbenennen</string>
+    <string name="drawer_sidebar_remove_section">Abschnitt entfernen</string>
+    <string name="drawer_sidebar_remove_from_section">Aus Abschnitt entfernen</string>
+    <string name="drawer_sidebar_move_to_section">In Abschnitt verschieben</string>
+    <string name="drawer_sidebar_section_name_placeholder">Abschnittsname</string>
+    <string name="drawer_sidebar_create">Erstellen</string>
+    <string name="drawer_sidebar_rename_named">%1$s umbenennen</string>
+    <string name="drawer_sidebar_remove_named">%1$s entfernen</string>
+    <string name="drawer_sidebar_hide_all">Alle ausblenden</string>
+    <string name="drawer_sidebar_hide_session">Sitzung ausblenden</string>
+    <string name="drawer_sidebar_hide_1h">Für 1 Stunde</string>
+    <string name="drawer_sidebar_hide_4h">Für 4 Stunden</string>
+    <string name="drawer_sidebar_hide_1d">Für 1 Tag</string>
+    <string name="drawer_sidebar_hide_1w">Für 1 Woche</string>
+    <string name="drawer_sidebar_hide_until_reply">Bis zur Antwort</string>
+    <string name="drawer_sidebar_hide_forever">Dauerhaft</string>
+    <string name="drawer_sidebar_move_up">Nach oben verschieben</string>
+    <string name="drawer_sidebar_move_down">Nach unten verschieben</string>
 </resources>

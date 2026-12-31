@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Forrige sesjon</string>
     <string name="drawer_shortcut_next">Neste sesjon</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Arkivert</string>
-    <string name="drawer_archived_search_placeholder">Søk i arkiverte</string>
-    <string name="drawer_archived_empty">Ingen arkiverte sesjoner</string>
-    <string name="drawer_no_results">Ingen resultater</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Valgt</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Behold rulleposisjonen mens tekst kommer inn.</string>
     <string name="drawer_appearance_preview_change_tools">Gjør **verktøyfremdriften** lett å få oversikt over.</string>
     <string name="drawer_notifications_change_error">Kunne ikke endre varsler. Prøv igjen.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Nylige</string>
+    <string name="drawer_sidebar_sort_manual">Manuell</string>
+    <string name="drawer_sidebar_hidden_until_reply">Skjult inntil svar</string>
+    <string name="drawer_sidebar_sort">Sorter</string>
+    <string name="drawer_sidebar_sections">Seksjoner</string>
+    <string name="drawer_sidebar_new_section">Ny seksjon</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Ny seksjon…</string>
+    <string name="drawer_sidebar_rename_section">Gi seksjon nytt navn</string>
+    <string name="drawer_sidebar_remove_section">Fjern seksjon</string>
+    <string name="drawer_sidebar_remove_from_section">Fjern fra seksjon</string>
+    <string name="drawer_sidebar_move_to_section">Flytt til seksjon</string>
+    <string name="drawer_sidebar_section_name_placeholder">Seksjonsnavn</string>
+    <string name="drawer_sidebar_create">Opprett</string>
+    <string name="drawer_sidebar_rename_named">Gi %1$s nytt navn</string>
+    <string name="drawer_sidebar_remove_named">Fjern %1$s</string>
+    <string name="drawer_sidebar_hide_all">Skjul alle</string>
+    <string name="drawer_sidebar_hide_session">Skjul økt</string>
+    <string name="drawer_sidebar_hide_1h">I 1 time</string>
+    <string name="drawer_sidebar_hide_4h">I 4 timer</string>
+    <string name="drawer_sidebar_hide_1d">I 1 dag</string>
+    <string name="drawer_sidebar_hide_1w">I 1 uke</string>
+    <string name="drawer_sidebar_hide_until_reply">Inntil svar</string>
+    <string name="drawer_sidebar_hide_forever">For alltid</string>
+    <string name="drawer_sidebar_move_up">Flytt opp</string>
+    <string name="drawer_sidebar_move_down">Flytt ned</string>
 </resources>

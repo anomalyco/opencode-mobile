@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">अघिल्लो सत्र</string>
     <string name="drawer_shortcut_next">अर्को सत्र</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">अभिलेखमा राखिएका</string>
-    <string name="drawer_archived_search_placeholder">अभिलेखमा खोज्नुहोस्</string>
-    <string name="drawer_archived_empty">अभिलेखमा कुनै सत्र छैन</string>
-    <string name="drawer_no_results">कुनै परिणाम छैन</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">चयन गरिएको</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">पाठ आउँदा स्क्रोल स्थान स्थिर राख्नुहोस्।</string>
     <string name="drawer_appearance_preview_change_tools">**उपकरणको प्रगति** हेर्न सजिलो बनाउनुहोस्।</string>
     <string name="drawer_notifications_change_error">सूचनाहरू परिवर्तन गर्न सकिएन। फेरि प्रयास गर्नुहोस्।</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">हालैको</string>
+    <string name="drawer_sidebar_sort_manual">म्यानुअल</string>
+    <string name="drawer_sidebar_hidden_until_reply">जवाफ नआएसम्म लुकाइएको</string>
+    <string name="drawer_sidebar_sort">क्रमबद्ध गर्नुहोस्</string>
+    <string name="drawer_sidebar_sections">खण्डहरू</string>
+    <string name="drawer_sidebar_new_section">नयाँ खण्ड</string>
+    <string name="drawer_sidebar_new_section_ellipsis">नयाँ खण्ड…</string>
+    <string name="drawer_sidebar_rename_section">खण्डको नाम बदल्नुहोस्</string>
+    <string name="drawer_sidebar_remove_section">खण्ड हटाउनुहोस्</string>
+    <string name="drawer_sidebar_remove_from_section">खण्डबाट हटाउनुहोस्</string>
+    <string name="drawer_sidebar_move_to_section">खण्डमा सार्नुहोस्</string>
+    <string name="drawer_sidebar_section_name_placeholder">खण्डको नाम</string>
+    <string name="drawer_sidebar_create">सिर्जना गर्नुहोस्</string>
+    <string name="drawer_sidebar_rename_named">%1$s को नाम बदल्नुहोस्</string>
+    <string name="drawer_sidebar_remove_named">%1$s हटाउनुहोस्</string>
+    <string name="drawer_sidebar_hide_all">सबै लुकाउनुहोस्</string>
+    <string name="drawer_sidebar_hide_session">सत्र लुकाउनुहोस्</string>
+    <string name="drawer_sidebar_hide_1h">१ घण्टाका लागि</string>
+    <string name="drawer_sidebar_hide_4h">४ घण्टाका लागि</string>
+    <string name="drawer_sidebar_hide_1d">१ दिनका लागि</string>
+    <string name="drawer_sidebar_hide_1w">१ हप्ताका लागि</string>
+    <string name="drawer_sidebar_hide_until_reply">जवाफ नआएसम्म</string>
+    <string name="drawer_sidebar_hide_forever">सधैँका लागि</string>
+    <string name="drawer_sidebar_move_up">माथि सार्नुहोस्</string>
+    <string name="drawer_sidebar_move_down">तल सार्नुहोस्</string>
 </resources>

@@ -149,6 +149,7 @@ internal fun HomeFeature.reduceDrawer(state: State, action: Action): HomeReduced
         }
 
         is Action.SessionListGroupingChanged -> {
+            if (state.sidebar.preferences.sort == SidebarSort.Manual) return setManualGrouping(state, action.grouping)
             val key = shared(SharedKeys.sessionListGrouping)
             if (key.value != action.grouping) {
                 key.set(action.grouping)
@@ -256,7 +257,7 @@ internal fun HomeFeature.reduceDrawer(state: State, action: Action): HomeReduced
             haptics.play(Haptic.selection)
             val key = state.sessionKey(action.sessionID)
             return Reduced(
-                if (state.isHidden(action.sessionID)) state.updatingHiddenSessionKeys { it - key }
+                if (state.isHidden(action.sessionID)) state.clearingHiddenSession(action.sessionID)
                 else state.updatingHiddenSessionKeys { it + key },
             )
         }
@@ -452,7 +453,7 @@ private fun HomeFeature.sessionTapped(state: State, sessionID: String): HomeRedu
     val session = state.sessions.firstOrNull { it.id == sessionID } ?: return Reduced(state)
     val moveReason = state.nextMoveReason
     // A session opened on the way back (a notification, a link) is what the return shows.
-    var s = state.forgettingAppLeft()
+    var s = state.clearingHiddenSession(sessionID).forgettingAppLeft()
     if (s.pendingSubagentPush?.parentID != sessionID) s = s.copy(pendingSubagentPush = null)
     // A subagent (a link, a notification, the voice agent) lands pushed over its parent when the
     // parent is at hand; otherwise on its own. Already pushed: go back to it.

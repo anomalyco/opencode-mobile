@@ -42,8 +42,8 @@ class SessionKeyboardShortcutsTests {
         return if (open != null) state.openingDetail(open) else state.copy(sessionDetail = state.makeDraft().second)
     }
 
-    private fun snapshot(state: HomeFeature.State, isSearching: Boolean = false, isSelecting: Boolean = false, showsArchived: Boolean = false) =
-        SessionKeyboardShortcuts.snapshot(state, isSearching = isSearching, isSelecting = isSelecting, showsArchived = showsArchived)
+    private fun snapshot(state: HomeFeature.State, isSearching: Boolean = false, isSelecting: Boolean = false) =
+        SessionKeyboardShortcuts.snapshot(state, isSearching = isSearching, isSelecting = isSelecting)
 
     @Test fun defaultSidebarOrderPinnedThenRecentsExcludesArchivedHiddenSubagentsAndServerSwitch() {
         val sessions = listOf(
@@ -212,7 +212,7 @@ class SessionKeyboardShortcutsTests {
             "Server switch" to snapshot(base.copy(switchingTo = otherServer)),
             "Picker" to snapshot(base.updatingDetail { it.copy(activePicker = SessionFeature.State.ActivePicker.model) }),
             "Selection" to snapshot(base, isSelecting = true),
-            "Archived page" to snapshot(base, showsArchived = true),
+            "Sidebar prompt" to snapshot(base.copy(sidebar = base.sidebar.copy(prompt = SidebarPrompt.CreateSection(emptyList())))),
         )
         for ((label, snap) in blocked) {
             assertTrue(label, snap.isBlockedByOverlay)

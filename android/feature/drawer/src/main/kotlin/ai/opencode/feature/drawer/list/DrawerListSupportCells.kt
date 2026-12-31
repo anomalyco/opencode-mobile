@@ -307,6 +307,8 @@ private fun drawerSectionTitle(kind: DrawerSectionHeaderKind): String = when (ki
     DrawerSectionHeaderKind.Unread -> stringResource(R.string.drawer_section_unread)
     DrawerSectionHeaderKind.Running -> stringResource(R.string.drawer_section_running)
     DrawerSectionHeaderKind.Projects -> stringResource(R.string.drawer_section_projects)
+    DrawerSectionHeaderKind.Hidden -> stringResource(R.string.drawer_row_hidden_state)
+    DrawerSectionHeaderKind.Archived -> stringResource(R.string.drawer_archived)
 }
 
 internal fun projectRailColor(colors: OpenCodeColors, increasedContrast: Boolean): Color {
@@ -386,15 +388,50 @@ fun DrawerSessionListHeaderCell(
     onToggle: () -> Unit,
     onOpenOptions: () -> Unit,
     modifier: Modifier = Modifier,
+    menu: List<DrawerRowMenuItem> = emptyList(),
 ) {
-    val colors = OpenCodeTheme.colors
-    val density = LocalDensity.current
-    val title = drawerSectionTitle(kind)
+    val title = if (kind == DrawerSectionHeaderKind.Recent && state.manual) stringResource(R.string.drawer_shortcuts_title) else drawerSectionTitle(kind)
     val pinKey = when (kind) {
         DrawerSectionHeaderKind.Pinned -> DrawerPinDrag.ItemKey.PinnedHeader
         DrawerSectionHeaderKind.Recent -> DrawerPinDrag.ItemKey.RecentsHeader
         else -> DrawerPinDrag.ItemKey.Other(DrawerListItem.Header(kind).key)
     }
+    SectionHeaderCell(
+        title, "drawer-section-" + kind.name.lowercase(), pinKey, state, pinDrag, reducedMotion, increasedContrast,
+        optionsOpen, onToggle, onOpenOptions, menu, modifier,
+    )
+}
+
+@Composable
+internal fun DrawerUserSectionHeaderCell(
+    section: DrawerUserSection,
+    pinDrag: DrawerPinDrag,
+    reducedMotion: Boolean,
+    increasedContrast: Boolean,
+    onToggle: () -> Unit,
+    menu: List<DrawerRowMenuItem>,
+) = SectionHeaderCell(
+    section.name, "drawer-user-section-${section.id}", DrawerPinDrag.ItemKey.Other(DrawerListItem.UserSectionHeader(section.id).key),
+    section.header, pinDrag, reducedMotion, increasedContrast, false, onToggle, {}, menu, Modifier,
+)
+
+@Composable
+private fun SectionHeaderCell(
+    title: String,
+    tag: String,
+    pinKey: DrawerPinDrag.ItemKey,
+    state: DrawerSectionHeaderState,
+    pinDrag: DrawerPinDrag,
+    reducedMotion: Boolean,
+    increasedContrast: Boolean,
+    optionsOpen: Boolean,
+    onToggle: () -> Unit,
+    onOpenOptions: () -> Unit,
+    menu: List<DrawerRowMenuItem>,
+    modifier: Modifier,
+) {
+    val colors = OpenCodeTheme.colors
+    val density = LocalDensity.current
     val showMark = state.collapsed && state.hiddenMark != null
     val showBadge = state.collapsed && state.showsCount && state.hiddenCount > 0
     val endPadding = if (state.hasOptions && !showMark) DrawerMetrics.rowEdge - 3.dp else DrawerMetrics.rowEdge
@@ -405,66 +442,53 @@ fun DrawerSessionListHeaderCell(
             .fillMaxWidth()
             .graphicsLayer {
                 translationY = pinDrag.translation(pinKey) * density.density
-                alpha = (if (kind == DrawerSectionHeaderKind.Pinned) pinDrag.pinnedHeaderAlpha else 1f) * pinDrag.alpha(pinKey)
+                alpha = (if (pinKey == DrawerPinDrag.ItemKey.PinnedHeader) pinDrag.pinnedHeaderAlpha else 1f) * pinDrag.alpha(pinKey)
             }
             .padding(top = if (state.isFirst) 2.dp else 8.dp)
             .padding(start = DrawerMetrics.rowEdge, end = endPadding)
             .heightIn(min = OpenCodeMinTapTarget)
-            .testTag("drawer-section-" + kind.name.lowercase()),
+            .testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val labelModifier = Modifier
-            .weight(1f)
-            .heightIn(min = OpenCodeMinTapTarget)
-            .clip(shape)
-            .then(
-                if (state.isStatic) {
-                    Modifier.clearAndSetSemantics {
-                        contentDescription = title
-                        heading()
-                    }
-                } else {
-                    Modifier
-                        .clickable(role = Role.Button, onClick = onToggle)
-                        .clearAndSetSemantics {
-                            contentDescription = title
-                            if (foldState != null) stateDescription = foldState
-                            heading()
-                            role = Role.Button
-                            onClick { onToggle(); true }
-                        }
-                },
-            )
-            .padding(start = DrawerMetrics.textInset, end = 4.dp)
-        Row(
-            labelModifier,
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        DrawerHeaderLabel(
+            title = title,
+            foldState = foldState,
+            onToggle = onToggle,
+            items = menu,
+            modifier = Modifier.weight(1f),
+            clip = Modifier.heightIn(min = OpenCodeMinTapTarget).clip(shape),
+            padding = Modifier.padding(start = DrawerMetrics.textInset, end = 4.dp),
         ) {
             Row(
-                Modifier.weight(1f),
+                Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(
-                    text = title,
-                    style = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.Medium),
-                    color = if (state.collapsed) colors.secondaryText else colors.tertiaryText,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (showBadge) {
-                    DrawerListCountBadge(state.hiddenCount)
+                Row(
+                    Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = title,
+                        style = OpenCodeTextStyles.footnote.copy(fontWeight = FontWeight.Medium),
+                        color = if (state.collapsed) colors.secondaryText else colors.tertiaryText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (showBadge) {
+                        DrawerListCountBadge(state.hiddenCount)
+                    }
                 }
-            }
-            if (showMark && !state.hasOptions && state.hiddenMark != null) {
-                DrawerListHiddenMarkView(
-                    mark = state.hiddenMark,
-                    reducedMotion = reducedMotion,
-                    increasedContrast = increasedContrast,
-                    modifier = Modifier.padding(end = DrawerMetrics.trailingInset - 4.dp),
-                )
+                if (showMark && !state.hasOptions && state.hiddenMark != null) {
+                    DrawerListHiddenMarkView(
+                        mark = state.hiddenMark,
+                        reducedMotion = reducedMotion,
+                        increasedContrast = increasedContrast,
+                        modifier = Modifier.padding(end = DrawerMetrics.trailingInset - 4.dp),
+                    )
+                }
             }
         }
         if (state.hasOptions) {
@@ -500,6 +524,7 @@ fun DrawerListProjectHeaderCell(
     onToggle: () -> Unit,
     onNewSession: () -> Unit,
     modifier: Modifier = Modifier,
+    menu: List<DrawerRowMenuItem> = emptyList(),
 ) {
     val colors = OpenCodeTheme.colors
     val density = LocalDensity.current
@@ -518,54 +543,52 @@ fun DrawerListProjectHeaderCell(
             .testTag("drawer-project-${group.project.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            Modifier
-                .weight(1f)
-                .heightIn(min = OpenCodeMinTapTarget)
-                .clip(RoundedCornerShape(DrawerMetrics.rowCornerRadius))
-                .clickable(role = Role.Button, onClick = onToggle)
-                .clearAndSetSemantics {
-                    contentDescription = label
-                    stateDescription = foldState
-                    heading()
-                    role = Role.Button
-                    onClick { onToggle(); true }
-                }
-                .padding(start = DrawerMetrics.textInset, end = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(DrawerTunables.projectIconGap),
+        DrawerHeaderLabel(
+            title = label,
+            foldState = foldState,
+            onToggle = onToggle,
+            items = menu,
+            modifier = Modifier.weight(1f),
+            clip = Modifier.heightIn(min = OpenCodeMinTapTarget).clip(RoundedCornerShape(DrawerMetrics.rowCornerRadius)),
+            padding = Modifier.padding(start = DrawerMetrics.textInset, end = 2.dp),
         ) {
-            DrawerListProjectTile(
-                project = group.project,
-                server = group.server,
-                muted = false,
-                side = tileSide,
-                increasedContrast = increasedContrast,
-                reducedMotion = reducedMotion,
-            )
             Row(
-                Modifier.weight(1f),
+                Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(DrawerTunables.projectIconGap),
             ) {
-                Text(
-                    text = group.project.name,
-                    style = OpenCodeTextStyles.footnote.copy(fontSize = 13.5.sp, fontWeight = FontWeight.Medium),
-                    color = colors.secondaryText,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (showBadge) {
-                    DrawerListCountBadge(group.hiddenCount)
-                }
-            }
-            if (showMark && group.hiddenMark != null) {
-                DrawerListHiddenMarkView(
-                    mark = group.hiddenMark,
-                    reducedMotion = reducedMotion,
+                DrawerListProjectTile(
+                    project = group.project,
+                    server = group.server,
+                    muted = false,
+                    side = tileSide,
                     increasedContrast = increasedContrast,
+                    reducedMotion = reducedMotion,
                 )
+                Row(
+                    Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = group.project.name,
+                        style = OpenCodeTextStyles.footnote.copy(fontSize = 13.5.sp, fontWeight = FontWeight.Medium),
+                        color = colors.secondaryText,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (showBadge) {
+                        DrawerListCountBadge(group.hiddenCount)
+                    }
+                }
+                if (showMark && group.hiddenMark != null) {
+                    DrawerListHiddenMarkView(
+                        mark = group.hiddenMark,
+                        reducedMotion = reducedMotion,
+                        increasedContrast = increasedContrast,
+                    )
+                }
             }
         }
         CompositionLocalProvider(LocalContentColor provides colors.tertiaryText) {

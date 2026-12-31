@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Նախորդ նիստ</string>
     <string name="drawer_shortcut_next">Հաջորդ նիստ</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Արխիվացված</string>
-    <string name="drawer_archived_search_placeholder">Որոնել արխիվում</string>
-    <string name="drawer_archived_empty">Արխիվացված նիստեր չկան</string>
-    <string name="drawer_no_results">Արդյունք չկա</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Ընտրված է</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Պահպանել ոլորման դիրքը տեքստի ավելանալիս։</string>
     <string name="drawer_appearance_preview_change_tools">**Գործիքների ընթացքը** դարձնել հեշտ ընթեռնելի։</string>
     <string name="drawer_notifications_change_error">Չհաջողվեց փոխել ծանուցումները։ Կրկին փորձեք։</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Վերջինները</string>
+    <string name="drawer_sidebar_sort_manual">Ձեռքով</string>
+    <string name="drawer_sidebar_hidden_until_reply">Թաքցված է մինչև պատասխանը</string>
+    <string name="drawer_sidebar_sort">Տեսակավորել</string>
+    <string name="drawer_sidebar_sections">Բաժիններ</string>
+    <string name="drawer_sidebar_new_section">Նոր բաժին</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Նոր բաժին…</string>
+    <string name="drawer_sidebar_rename_section">Վերանվանել բաժինը</string>
+    <string name="drawer_sidebar_remove_section">Հեռացնել բաժինը</string>
+    <string name="drawer_sidebar_remove_from_section">Հեռացնել բաժնից</string>
+    <string name="drawer_sidebar_move_to_section">Տեղափոխել բաժին</string>
+    <string name="drawer_sidebar_section_name_placeholder">Բաժնի անունը</string>
+    <string name="drawer_sidebar_create">Ստեղծել</string>
+    <string name="drawer_sidebar_rename_named">Վերանվանել «%1$s»-ը</string>
+    <string name="drawer_sidebar_remove_named">Հեռացնել «%1$s»-ը</string>
+    <string name="drawer_sidebar_hide_all">Թաքցնել բոլորը</string>
+    <string name="drawer_sidebar_hide_session">Թաքցնել աշխատաշրջանը</string>
+    <string name="drawer_sidebar_hide_1h">1 ժամով</string>
+    <string name="drawer_sidebar_hide_4h">4 ժամով</string>
+    <string name="drawer_sidebar_hide_1d">1 օրով</string>
+    <string name="drawer_sidebar_hide_1w">1 շաբաթով</string>
+    <string name="drawer_sidebar_hide_until_reply">Մինչև պատասխանը</string>
+    <string name="drawer_sidebar_hide_forever">Ընդմիշտ</string>
+    <string name="drawer_sidebar_move_up">Տեղափոխել վերև</string>
+    <string name="drawer_sidebar_move_down">Տեղափոխել ներքև</string>
 </resources>

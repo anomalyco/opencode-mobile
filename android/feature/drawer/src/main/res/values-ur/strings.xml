@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">پچھلا سیشن</string>
     <string name="drawer_shortcut_next">اگلا سیشن</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">آرکائیو شدہ</string>
-    <string name="drawer_archived_search_placeholder">آرکائیو شدہ تلاش کریں</string>
-    <string name="drawer_archived_empty">کوئی آرکائیو شدہ سیشن نہیں</string>
-    <string name="drawer_no_results">کوئی نتیجہ نہیں</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">منتخب کردہ</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">متن آنے پر اسکرول کی پوزیشن برقرار رکھیں۔</string>
     <string name="drawer_appearance_preview_change_tools">**ٹول کی پیش رفت** کو ایک نظر میں دیکھنا آسان بنائیں۔</string>
     <string name="drawer_notifications_change_error">اطلاعات تبدیل نہیں کی جا سکیں۔ دوبارہ کوشش کریں۔</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">حالیہ</string>
+    <string name="drawer_sidebar_sort_manual">دستی</string>
+    <string name="drawer_sidebar_hidden_until_reply">جواب آنے تک پوشیدہ</string>
+    <string name="drawer_sidebar_sort">ترتیب دیں</string>
+    <string name="drawer_sidebar_sections">سیکشنز</string>
+    <string name="drawer_sidebar_new_section">نیا سیکشن</string>
+    <string name="drawer_sidebar_new_section_ellipsis">نیا سیکشن…</string>
+    <string name="drawer_sidebar_rename_section">سیکشن کا نام تبدیل کریں</string>
+    <string name="drawer_sidebar_remove_section">سیکشن ہٹائیں</string>
+    <string name="drawer_sidebar_remove_from_section">سیکشن سے ہٹائیں</string>
+    <string name="drawer_sidebar_move_to_section">سیکشن میں منتقل کریں</string>
+    <string name="drawer_sidebar_section_name_placeholder">سیکشن کا نام</string>
+    <string name="drawer_sidebar_create">بنائیں</string>
+    <string name="drawer_sidebar_rename_named">%1$s کا نام تبدیل کریں</string>
+    <string name="drawer_sidebar_remove_named">%1$s کو ہٹائیں</string>
+    <string name="drawer_sidebar_hide_all">سب چھپائیں</string>
+    <string name="drawer_sidebar_hide_session">سیشن چھپائیں</string>
+    <string name="drawer_sidebar_hide_1h">1 گھنٹے کے لیے</string>
+    <string name="drawer_sidebar_hide_4h">4 گھنٹے کے لیے</string>
+    <string name="drawer_sidebar_hide_1d">1 دن کے لیے</string>
+    <string name="drawer_sidebar_hide_1w">1 ہفتے کے لیے</string>
+    <string name="drawer_sidebar_hide_until_reply">جواب آنے تک</string>
+    <string name="drawer_sidebar_hide_forever">ہمیشہ کے لیے</string>
+    <string name="drawer_sidebar_move_up">اوپر لے جائیں</string>
+    <string name="drawer_sidebar_move_down">نیچے لے جائیں</string>
 </resources>

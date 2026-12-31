@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Previous Session</string>
     <string name="drawer_shortcut_next">Next Session</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Archived</string>
-    <string name="drawer_archived_search_placeholder">Search Archived</string>
-    <string name="drawer_archived_empty">No Archived Sessions</string>
-    <string name="drawer_no_results">No Results</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Selected</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Hold the scroll position as text arrives.</string>
     <string name="drawer_appearance_preview_change_tools">Make **tool progress** easy to scan.</string>
     <string name="drawer_notifications_change_error">Couldn’t change notifications. Try again.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Recent</string>
+    <string name="drawer_sidebar_sort_manual">Manual</string>
+    <string name="drawer_sidebar_hidden_until_reply">Hidden until reply</string>
+    <string name="drawer_sidebar_sort">Sort</string>
+    <string name="drawer_sidebar_sections">Sections</string>
+    <string name="drawer_sidebar_new_section">New section</string>
+    <string name="drawer_sidebar_new_section_ellipsis">New section…</string>
+    <string name="drawer_sidebar_rename_section">Rename section</string>
+    <string name="drawer_sidebar_remove_section">Remove section</string>
+    <string name="drawer_sidebar_remove_from_section">Remove from section</string>
+    <string name="drawer_sidebar_move_to_section">Move to section</string>
+    <string name="drawer_sidebar_section_name_placeholder">Section name</string>
+    <string name="drawer_sidebar_create">Create</string>
+    <string name="drawer_sidebar_rename_named">Rename %1$s</string>
+    <string name="drawer_sidebar_remove_named">Remove %1$s</string>
+    <string name="drawer_sidebar_hide_all">Hide all</string>
+    <string name="drawer_sidebar_hide_session">Hide session</string>
+    <string name="drawer_sidebar_hide_1h">For 1 hour</string>
+    <string name="drawer_sidebar_hide_4h">For 4 hours</string>
+    <string name="drawer_sidebar_hide_1d">For 1 day</string>
+    <string name="drawer_sidebar_hide_1w">For 1 week</string>
+    <string name="drawer_sidebar_hide_until_reply">Until reply</string>
+    <string name="drawer_sidebar_hide_forever">Forever</string>
+    <string name="drawer_sidebar_move_up">Move up</string>
+    <string name="drawer_sidebar_move_down">Move down</string>
 </resources>

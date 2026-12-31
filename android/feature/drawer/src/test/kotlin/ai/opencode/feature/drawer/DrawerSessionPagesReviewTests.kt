@@ -199,7 +199,7 @@ class DrawerSessionPagesReviewTests {
         val selection = DrawerSelection()
         selection.toggle("new")
         val visibleTitles = selectionActions(view, selection).second.map { it.title }
-        assertFalse(visibleTitles.contains("Hide"))
+        assertTrue(visibleTitles.contains("Hide"))
         assertFalse(visibleTitles.contains("Unhide"))
         assertTrue(visibleTitles.contains("Mute"))
         selection.toggle(found.id)

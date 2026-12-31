@@ -27,11 +27,8 @@
     <string name="drawer_shortcut_previous">Sesi sebelumnya</string>
     <string name="drawer_shortcut_next">Sesi berikutnya</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Diarsipkan</string>
-    <string name="drawer_archived_search_placeholder">Cari arsip</string>
-    <string name="drawer_archived_empty">Tidak ada sesi yang diarsipkan</string>
-    <string name="drawer_no_results">Tidak ada hasil</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Dipilih</string>
@@ -182,4 +179,31 @@
     <string name="drawer_appearance_preview_change_scroll">Tahan posisi gulir saat teks masuk.</string>
     <string name="drawer_appearance_preview_change_tools">Buat **progres alat** mudah dibaca.</string>
     <string name="drawer_notifications_change_error">Gagal mengubah notifikasi. Coba lagi.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Terbaru</string>
+    <string name="drawer_sidebar_sort_manual">Manual</string>
+    <string name="drawer_sidebar_hidden_until_reply">Disembunyikan hingga ada balasan</string>
+    <string name="drawer_sidebar_sort">Urutkan</string>
+    <string name="drawer_sidebar_sections">Bagian</string>
+    <string name="drawer_sidebar_new_section">Bagian baru</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Bagian baru…</string>
+    <string name="drawer_sidebar_rename_section">Ganti nama bagian</string>
+    <string name="drawer_sidebar_remove_section">Hapus bagian</string>
+    <string name="drawer_sidebar_remove_from_section">Hapus dari bagian</string>
+    <string name="drawer_sidebar_move_to_section">Pindahkan ke bagian</string>
+    <string name="drawer_sidebar_section_name_placeholder">Nama bagian</string>
+    <string name="drawer_sidebar_create">Buat</string>
+    <string name="drawer_sidebar_rename_named">Ganti nama %1$s</string>
+    <string name="drawer_sidebar_remove_named">Hapus %1$s</string>
+    <string name="drawer_sidebar_hide_all">Sembunyikan semua</string>
+    <string name="drawer_sidebar_hide_session">Sembunyikan sesi</string>
+    <string name="drawer_sidebar_hide_1h">Selama 1 jam</string>
+    <string name="drawer_sidebar_hide_4h">Selama 4 jam</string>
+    <string name="drawer_sidebar_hide_1d">Selama 1 hari</string>
+    <string name="drawer_sidebar_hide_1w">Selama 1 minggu</string>
+    <string name="drawer_sidebar_hide_until_reply">Hingga ada balasan</string>
+    <string name="drawer_sidebar_hide_forever">Selamanya</string>
+    <string name="drawer_sidebar_move_up">Pindahkan ke atas</string>
+    <string name="drawer_sidebar_move_down">Pindahkan ke bawah</string>
 </resources>

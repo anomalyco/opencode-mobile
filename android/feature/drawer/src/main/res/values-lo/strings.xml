@@ -27,11 +27,8 @@
     <string name="drawer_shortcut_previous">ເຊດຊັນກ່ອນໜ້າ</string>
     <string name="drawer_shortcut_next">ເຊດຊັນຕໍ່ໄປ</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">ຮວບຮວມແລ້ວ</string>
-    <string name="drawer_archived_search_placeholder">ຄົ້ນຫາທີ່ຮວບຮວມໄວ້</string>
-    <string name="drawer_archived_empty">ບໍ່ມີເຊດຊັນທີ່ຮວບຮວມໄວ້</string>
-    <string name="drawer_no_results">ບໍ່ມີຜົນໄດ້ຮັບ</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">ເລືອກແລ້ວ</string>
@@ -182,4 +179,31 @@
     <string name="drawer_appearance_preview_change_scroll">ຮັກສາຕຳແໜ່ງການເລື່ອນໄວ້ເມື່ອມີຂໍ້ຄວາມເຂົ້າມາ.</string>
     <string name="drawer_appearance_preview_change_tools">ເຮັດໃຫ້ **ຄວາມຄືບໜ້າຂອງເຄື່ອງມື** ອ່ານງ່າຍ.</string>
     <string name="drawer_notifications_change_error">ປ່ຽນການແຈ້ງເຕືອນບໍ່ໄດ້. ລອງໃໝ່.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">ຫຼ້າສຸດ</string>
+    <string name="drawer_sidebar_sort_manual">ດ້ວຍຕົນເອງ</string>
+    <string name="drawer_sidebar_hidden_until_reply">ເຊື່ອງໄວ້ຈົນກວ່າຈະມີການຕອບກັບ</string>
+    <string name="drawer_sidebar_sort">ຈັດຮຽງ</string>
+    <string name="drawer_sidebar_sections">ພາກສ່ວນ</string>
+    <string name="drawer_sidebar_new_section">ພາກສ່ວນໃໝ່</string>
+    <string name="drawer_sidebar_new_section_ellipsis">ພາກສ່ວນໃໝ່…</string>
+    <string name="drawer_sidebar_rename_section">ປ່ຽນຊື່ພາກສ່ວນ</string>
+    <string name="drawer_sidebar_remove_section">ລຶບພາກສ່ວນອອກ</string>
+    <string name="drawer_sidebar_remove_from_section">ເອົາອອກຈາກພາກສ່ວນ</string>
+    <string name="drawer_sidebar_move_to_section">ຍ້າຍໄປຫາພາກສ່ວນ</string>
+    <string name="drawer_sidebar_section_name_placeholder">ຊື່ພາກສ່ວນ</string>
+    <string name="drawer_sidebar_create">ສ້າງ</string>
+    <string name="drawer_sidebar_rename_named">ປ່ຽນຊື່ %1$s</string>
+    <string name="drawer_sidebar_remove_named">ລຶບ %1$s ອອກ</string>
+    <string name="drawer_sidebar_hide_all">ເຊື່ອງທັງໝົດ</string>
+    <string name="drawer_sidebar_hide_session">ເຊື່ອງເຊດຊັນ</string>
+    <string name="drawer_sidebar_hide_1h">ເປັນເວລາ 1 ຊົ່ວໂມງ</string>
+    <string name="drawer_sidebar_hide_4h">ເປັນເວລາ 4 ຊົ່ວໂມງ</string>
+    <string name="drawer_sidebar_hide_1d">ເປັນເວລາ 1 ມື້</string>
+    <string name="drawer_sidebar_hide_1w">ເປັນເວລາ 1 ອາທິດ</string>
+    <string name="drawer_sidebar_hide_until_reply">ຈົນກວ່າຈະມີການຕອບກັບ</string>
+    <string name="drawer_sidebar_hide_forever">ຕະຫຼອດໄປ</string>
+    <string name="drawer_sidebar_move_up">ຍ້າຍຂຶ້ນ</string>
+    <string name="drawer_sidebar_move_down">ຍ້າຍລົງ</string>
 </resources>

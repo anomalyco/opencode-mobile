@@ -44,7 +44,7 @@ import java.time.Instant
  * `$key.withLock { … }`: transforms the live shared value (another store may have written it since
  * this state's mirror was read), then mirrors the result into [HomeFeature.State].
  */
-private fun <T> HomeFeature.State.writingThrough(
+internal fun <T> HomeFeature.State.writingThrough(
     key: SharedKey<T>,
     mirror: T,
     transform: (T) -> T,
@@ -204,10 +204,13 @@ val HomeFeature.State.visibleSessions: List<OpenCodeSession>
 /** This server's hidden sessions by ID, worked out once for a loop over the sessions rather than a key built per session. */
 val HomeFeature.State.hiddenSessionIDs: Set<String>
     get() {
-        if (hiddenSessionKeys.isEmpty()) return emptySet()
+        if (hiddenSessionKeys.isEmpty() && sidebar.hiddenEntries.isEmpty()) return emptySet()
         val prefix = server.persistenceID + "|"
         val ids = HashSet<String>()
         for (key in hiddenSessionKeys) {
+            if (key.startsWith(prefix)) ids += key.removePrefix(prefix)
+        }
+        for (key in sidebar.hiddenEntries.keys) {
             if (key.startsWith(prefix)) ids += key.removePrefix(prefix)
         }
         return ids
@@ -224,35 +227,37 @@ data class DrawerSessions(val pinned: List<OpenCodeSession>, val recents: List<O
  * Pinned (in pin order) and Recents (newest first), from one pass over `visibleSessions`: the
  * drawer's list builds both on every change.
  */
-val HomeFeature.State.drawerSessions: DrawerSessions
-    get() {
-        // Sessions being archived leave at once, as the Inbox Sidebar's do.
-        val archiving = inboxSidebarStatus.archivedIDs
-        val visible = if (archiving.isEmpty()) visibleSessions else visibleSessions.filter { it.id !in archiving }
-        val prefix = server.persistenceID + "|"
-        // This server's pins, by session ID, in order.
-        val pinnedIDs = mutableListOf<String>()
-        for (key in pinnedSessionKeys) {
-            if (key.startsWith(prefix)) pinnedIDs += key.removePrefix(prefix)
-        }
-        if (pinnedIDs.isEmpty()) return DrawerSessions(emptyList(), visible.sortedWith(recentSessionsFirst))
-        val pinnedSet = pinnedIDs.toHashSet()
-        val byID = HashMap<String, OpenCodeSession>()
-        val recents = mutableListOf<OpenCodeSession>()
-        for (session in visible) {
-            if (session.id in pinnedSet) {
-                if (session.id !in byID) byID[session.id] = session
-            } else {
-                recents += session
-            }
-        }
-        val pinned = mutableListOf<OpenCodeSession>()
-        for (id in pinnedIDs) {
-            val session = byID[id] ?: continue
-            pinned += session
-        }
-        return DrawerSessions(pinned, recents.sortedWith(recentSessionsFirst))
+val HomeFeature.State.drawerSessions: DrawerSessions get() = drawerSessions(includingHidden = false)
+
+internal fun HomeFeature.State.drawerSessions(includingHidden: Boolean): DrawerSessions {
+    // Sessions being archived leave at once, as the Inbox Sidebar's do.
+    val archiving = inboxSidebarStatus.archivedIDs
+    val listed = if (includingHidden && search.isEmpty()) sessions.filter { it.parentID == null && !it.isArchived } else visibleSessions
+    val visible = if (archiving.isEmpty()) listed else listed.filter { it.id !in archiving }
+    val prefix = server.persistenceID + "|"
+    // This server's pins, by session ID, in order.
+    val pinnedIDs = mutableListOf<String>()
+    for (key in pinnedSessionKeys) {
+        if (key.startsWith(prefix)) pinnedIDs += key.removePrefix(prefix)
     }
+    if (pinnedIDs.isEmpty()) return DrawerSessions(emptyList(), visible.sortedWith(recentSessionsFirst))
+    val pinnedSet = pinnedIDs.toHashSet()
+    val byID = HashMap<String, OpenCodeSession>()
+    val recents = mutableListOf<OpenCodeSession>()
+    for (session in visible) {
+        if (session.id in pinnedSet) {
+            if (session.id !in byID) byID[session.id] = session
+        } else {
+            recents += session
+        }
+    }
+    val pinned = mutableListOf<OpenCodeSession>()
+    for (id in pinnedIDs) {
+        val session = byID[id] ?: continue
+        pinned += session
+    }
+    return DrawerSessions(pinned, recents.sortedWith(recentSessionsFirst))
+}
 
 /** Waiting sessions first, then newest. */
 val HomeFeature.State.catchUpSessions: List<OpenCodeSession> get() = catchUpSessions(statusSnapshot())
@@ -552,7 +557,7 @@ fun HomeFeature.State.syncingSeenWatermark(detail: SessionFeature.State, session
 
 fun HomeFeature.State.sessionKey(id: String): String = "${server.persistenceID}|$id"
 fun HomeFeature.State.isPinned(id: String): Boolean = sessionKey(id) in pinnedSessionKeys
-fun HomeFeature.State.isHidden(id: String): Boolean = sessionKey(id) in hiddenSessionKeys
+fun HomeFeature.State.isHidden(id: String): Boolean = sessionKey(id).let { it in hiddenSessionKeys || it in sidebar.hiddenEntries }
 
 /**
  * One implementation, in `StatusSnapshot`, so the drawer's bulk loops and a single question here
@@ -645,6 +650,7 @@ fun HomeFeature.State.purgingSession(sessionID: String): HomeFeature.State {
         .updatingManuallyUnreadSessionKeys { it - key }
         .updatingMutedSessionKeys { it - key }
         .updatingHiddenSessionKeys { it - key }
+        .purgingSidebarRecords(sessionID)
     if (s.lastViewedSessionIDs[serverID] == sessionID) s = s.updatingLastViewedSessionIDs { it - serverID }
     if (s.isOpenAtLaunch(sessionID)) s = s.settingOpenAtLaunch(s.openAtLaunch.base.choice)
     return s

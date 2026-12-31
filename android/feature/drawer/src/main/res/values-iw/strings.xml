@@ -29,11 +29,8 @@
     <string name="drawer_shortcut_previous">ההפעלה הקודמת</string>
     <string name="drawer_shortcut_next">ההפעלה הבאה</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">בארכיון</string>
-    <string name="drawer_archived_search_placeholder">חפש בארכיון</string>
-    <string name="drawer_archived_empty">אין הפעלות בארכיון</string>
-    <string name="drawer_no_results">אין תוצאות</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">נבחרה</string>
@@ -204,4 +201,31 @@
     <string name="drawer_appearance_preview_change_scroll">לשמור על מיקום הגלילה בזמן שמתקבל טקסט.</string>
     <string name="drawer_appearance_preview_change_tools">להפוך את **התקדמות הכלים** לקלה לסריקה.</string>
     <string name="drawer_notifications_change_error">לא ניתן לשנות את ההתראות. נסה שוב.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">אחרונים</string>
+    <string name="drawer_sidebar_sort_manual">ידני</string>
+    <string name="drawer_sidebar_hidden_until_reply">מוסתר עד לתגובה</string>
+    <string name="drawer_sidebar_sort">מיון</string>
+    <string name="drawer_sidebar_sections">מקטעים</string>
+    <string name="drawer_sidebar_new_section">מקטע חדש</string>
+    <string name="drawer_sidebar_new_section_ellipsis">מקטע חדש…</string>
+    <string name="drawer_sidebar_rename_section">שינוי שם המקטע</string>
+    <string name="drawer_sidebar_remove_section">הסרת המקטע</string>
+    <string name="drawer_sidebar_remove_from_section">הסרה מהמקטע</string>
+    <string name="drawer_sidebar_move_to_section">העברה למקטע</string>
+    <string name="drawer_sidebar_section_name_placeholder">שם המקטע</string>
+    <string name="drawer_sidebar_create">יצירה</string>
+    <string name="drawer_sidebar_rename_named">שינוי השם של %1$s</string>
+    <string name="drawer_sidebar_remove_named">הסרת %1$s</string>
+    <string name="drawer_sidebar_hide_all">הסתרת הכול</string>
+    <string name="drawer_sidebar_hide_session">הסתרת הסשן</string>
+    <string name="drawer_sidebar_hide_1h">למשך שעה</string>
+    <string name="drawer_sidebar_hide_4h">למשך 4 שעות</string>
+    <string name="drawer_sidebar_hide_1d">למשך יום</string>
+    <string name="drawer_sidebar_hide_1w">למשך שבוע</string>
+    <string name="drawer_sidebar_hide_until_reply">עד לתגובה</string>
+    <string name="drawer_sidebar_hide_forever">לתמיד</string>
+    <string name="drawer_sidebar_move_up">העברה למעלה</string>
+    <string name="drawer_sidebar_move_down">העברה למטה</string>
 </resources>

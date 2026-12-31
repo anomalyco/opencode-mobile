@@ -8,6 +8,14 @@ import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.feature.composer.OpenCodeBottomSheet
 import ai.opencode.feature.drawer.R
+import ai.opencode.feature.drawer.SidebarAction
+import ai.opencode.feature.drawer.SidebarPrompt
+import ai.opencode.feature.drawer.SidebarSection
+import ai.opencode.feature.drawer.SidebarSort
+import ai.opencode.core.ui.OpenCodeIconButton
+import ai.opencode.core.ui.OpenCodeIconButtonStyle
+import ai.opencode.core.ui.SFSymbol
+import androidx.compose.ui.text.style.TextOverflow
 import ai.opencode.feature.settings.R as SettingsR
 import ai.opencode.feature.settings.SettingsSegmentedControl
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +48,8 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DrawerListOptionsSheet(
+    sort: SidebarSort,
+    sections: List<SidebarSection>,
     grouping: SessionListGrouping,
     showsTime: Boolean,
     showsProject: Boolean,
@@ -48,6 +58,7 @@ internal fun DrawerListOptionsSheet(
     onShowsTimeChange: (Boolean) -> Unit,
     onShowsProjectChange: (Boolean) -> Unit,
     onShowsCountChange: (Boolean) -> Unit,
+    onSidebar: (SidebarAction) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val colors = OpenCodeTheme.colors
@@ -95,13 +106,27 @@ internal fun DrawerListOptionsSheet(
             }
 
             Text(
+                text = stringResource(R.string.drawer_sidebar_sort),
+                style = OpenCodeTextStyles.caption1.copy(fontWeight = FontWeight.Medium),
+                color = colors.tertiaryText,
+                modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
+            )
+            val sortTitles = SidebarSort.entries.associateWith { it.title }
+            SettingsSegmentedControl(
+                options = SidebarSort.entries,
+                selected = sort,
+                title = { sortTitles.getValue(it) },
+                onSelect = { onSidebar(SidebarAction.SetSort(it)) },
+            )
+
+            Text(
                 text = stringResource(R.string.drawer_list_options_group_by),
                 style = OpenCodeTextStyles.caption1.copy(fontWeight = FontWeight.Medium),
                 color = colors.tertiaryText,
                 modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
             )
             SettingsSegmentedControl(
-                options = SessionListGrouping.entries,
+                options = sort.groupings,
                 selected = grouping,
                 title = { option ->
                     when (option) {
@@ -139,7 +164,49 @@ internal fun DrawerListOptionsSheet(
                 checked = showsCount,
                 onCheckedChange = onShowsCountChange,
             )
-        }
+
+            Text(
+                text = stringResource(R.string.drawer_sidebar_sections),
+                style = OpenCodeTextStyles.caption1.copy(fontWeight = FontWeight.Medium),
+                color = colors.tertiaryText,
+                modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+            )
+            for (section in sections) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = section.name,
+                        style = OpenCodeTextStyles.subheadline,
+                        color = colors.text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    OpenCodeIconButton(
+                        symbol = SFSymbol.Pencil,
+                        contentDescription = stringResource(R.string.drawer_sidebar_rename_named, section.name),
+                        onClick = {
+                            onDismiss()
+                            onSidebar(SidebarAction.ShowPrompt(SidebarPrompt.RenameSection(section.id, section.name)))
+                        },
+                        style = OpenCodeIconButtonStyle.Standard,
+                        iconSize = 18.dp,
+                        tint = colors.secondaryText,
+                    )
+                    OpenCodeIconButton(
+                        symbol = SFSymbol.Trash,
+                        contentDescription = stringResource(R.string.drawer_sidebar_remove_named, section.name),
+                        onClick = { onSidebar(SidebarAction.DeleteSection(section.id)) },
+                        style = OpenCodeIconButtonStyle.Standard,
+                        iconSize = 18.dp,
+                        tint = colors.secondaryText,
+                    )
+                }
+                HorizontalDivider(color = colors.rowDivider)
+            }
+            SidebarSheetRow(stringResource(R.string.drawer_sidebar_new_section_ellipsis), SFSymbol.FolderBadgePlus) {
+                onDismiss()
+                onSidebar(SidebarAction.ShowPrompt(SidebarPrompt.CreateSection(emptyList())))
+            }        }
     }
 }
 

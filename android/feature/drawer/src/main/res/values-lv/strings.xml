@@ -29,11 +29,8 @@
     <string name="drawer_shortcut_previous">Iepriekšējā sesija</string>
     <string name="drawer_shortcut_next">Nākamā sesija</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Arhivētās</string>
-    <string name="drawer_archived_search_placeholder">Meklēt arhivētajās</string>
-    <string name="drawer_archived_empty">Nav arhivētu sesiju</string>
-    <string name="drawer_no_results">Nav rezultātu</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Atlasīta</string>
@@ -204,4 +201,31 @@
     <string name="drawer_appearance_preview_change_scroll">Saglabāt ritināšanas pozīciju, ienākot tekstam.</string>
     <string name="drawer_appearance_preview_change_tools">Padarīt **instrumentu progresu** viegli pārskatāmu.</string>
     <string name="drawer_notifications_change_error">Neizdevās mainīt paziņojumus. Mēģini vēlreiz.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Nesenās</string>
+    <string name="drawer_sidebar_sort_manual">Manuāli</string>
+    <string name="drawer_sidebar_hidden_until_reply">Paslēpta līdz atbildei</string>
+    <string name="drawer_sidebar_sort">Kārtot</string>
+    <string name="drawer_sidebar_sections">Sadaļas</string>
+    <string name="drawer_sidebar_new_section">Jauna sadaļa</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Jauna sadaļa…</string>
+    <string name="drawer_sidebar_rename_section">Pārdēvēt sadaļu</string>
+    <string name="drawer_sidebar_remove_section">Noņemt sadaļu</string>
+    <string name="drawer_sidebar_remove_from_section">Noņemt no sadaļas</string>
+    <string name="drawer_sidebar_move_to_section">Pārvietot uz sadaļu</string>
+    <string name="drawer_sidebar_section_name_placeholder">Sadaļas nosaukums</string>
+    <string name="drawer_sidebar_create">Izveidot</string>
+    <string name="drawer_sidebar_rename_named">Pārdēvēt %1$s</string>
+    <string name="drawer_sidebar_remove_named">Noņemt %1$s</string>
+    <string name="drawer_sidebar_hide_all">Paslēpt visas</string>
+    <string name="drawer_sidebar_hide_session">Paslēpt sesiju</string>
+    <string name="drawer_sidebar_hide_1h">Uz 1 stundu</string>
+    <string name="drawer_sidebar_hide_4h">Uz 4 stundām</string>
+    <string name="drawer_sidebar_hide_1d">Uz 1 dienu</string>
+    <string name="drawer_sidebar_hide_1w">Uz 1 nedēļu</string>
+    <string name="drawer_sidebar_hide_until_reply">Līdz atbildei</string>
+    <string name="drawer_sidebar_hide_forever">Uz visiem laikiem</string>
+    <string name="drawer_sidebar_move_up">Pārvietot augšup</string>
+    <string name="drawer_sidebar_move_down">Pārvietot lejup</string>
 </resources>

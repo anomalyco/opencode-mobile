@@ -90,6 +90,8 @@ private fun HomeFeature.coreRoute(state: State, action: Action): Reduced<State, 
 
     is Action.SessionPages -> reduceSessionPages(state, action.action)
 
+    is Action.Sidebar -> reduceSidebar(state, action.action)
+
     Action.ServerSwitchNoteActionTapped -> {
         val note = state.serverSwitchNote
         if (note == null) {

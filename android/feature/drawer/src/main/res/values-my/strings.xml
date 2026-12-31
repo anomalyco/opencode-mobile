@@ -27,11 +27,8 @@
     <string name="drawer_shortcut_previous">ယခင်စက်ရှင်</string>
     <string name="drawer_shortcut_next">နောက်စက်ရှင်</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">မှတ်တမ်းတင်ထားသည်များ</string>
-    <string name="drawer_archived_search_placeholder">မှတ်တမ်းများကို ရှာရန်</string>
-    <string name="drawer_archived_empty">မှတ်တမ်းတင်ထားသော စက်ရှင် မရှိပါ</string>
-    <string name="drawer_no_results">ရလဒ်မရှိပါ။</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">ရွေးထားသည်</string>
@@ -182,4 +179,31 @@
     <string name="drawer_appearance_preview_change_scroll">စာသား ဝင်လာချိန်တွင် ရွှေ့ထားသည့် နေရာကို ထိန်းထားပါ။</string>
     <string name="drawer_appearance_preview_change_tools">**ကိရိယာ လုပ်ဆောင်မှု အခြေအနေ** ကို ကြည့်ရလွယ်အောင် လုပ်ပါ။</string>
     <string name="drawer_notifications_change_error">အကြောင်းကြားချက်များကို မပြောင်းလဲနိုင်ပါ။ ပြန်ကြိုးစားပါ။</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">လတ်တလော</string>
+    <string name="drawer_sidebar_sort_manual">ကိုယ်တိုင်</string>
+    <string name="drawer_sidebar_hidden_until_reply">ပြန်ကြားသည်အထိ ဝှက်ထားသည်</string>
+    <string name="drawer_sidebar_sort">စီရန်</string>
+    <string name="drawer_sidebar_sections">အပိုင်းများ</string>
+    <string name="drawer_sidebar_new_section">အပိုင်းသစ်</string>
+    <string name="drawer_sidebar_new_section_ellipsis">အပိုင်းသစ်…</string>
+    <string name="drawer_sidebar_rename_section">အပိုင်းအမည် ပြောင်းရန်</string>
+    <string name="drawer_sidebar_remove_section">အပိုင်း ဖယ်ရှားရန်</string>
+    <string name="drawer_sidebar_remove_from_section">အပိုင်းမှ ဖယ်ရှားရန်</string>
+    <string name="drawer_sidebar_move_to_section">အပိုင်းသို့ ရွှေ့ရန်</string>
+    <string name="drawer_sidebar_section_name_placeholder">အပိုင်းအမည်</string>
+    <string name="drawer_sidebar_create">ဖန်တီးရန်</string>
+    <string name="drawer_sidebar_rename_named">%1$s ကို အမည်ပြောင်းရန်</string>
+    <string name="drawer_sidebar_remove_named">%1$s ကို ဖယ်ရှားရန်</string>
+    <string name="drawer_sidebar_hide_all">အားလုံး ဝှက်ရန်</string>
+    <string name="drawer_sidebar_hide_session">ဆက်ရှင် ဝှက်ရန်</string>
+    <string name="drawer_sidebar_hide_1h">၁ နာရီကြာ</string>
+    <string name="drawer_sidebar_hide_4h">၄ နာရီကြာ</string>
+    <string name="drawer_sidebar_hide_1d">၁ ရက်ကြာ</string>
+    <string name="drawer_sidebar_hide_1w">၁ ပတ်ကြာ</string>
+    <string name="drawer_sidebar_hide_until_reply">ပြန်ကြားသည်အထိ</string>
+    <string name="drawer_sidebar_hide_forever">အမြဲတမ်း</string>
+    <string name="drawer_sidebar_move_up">အပေါ်သို့ ရွှေ့ရန်</string>
+    <string name="drawer_sidebar_move_down">အောက်သို့ ရွှေ့ရန်</string>
 </resources>

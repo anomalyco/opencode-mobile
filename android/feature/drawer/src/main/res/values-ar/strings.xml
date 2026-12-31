@@ -32,11 +32,8 @@
     <string name="drawer_shortcut_previous">الجلسة السابقة</string>
     <string name="drawer_shortcut_next">الجلسة التالية</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">المؤرشفة</string>
-    <string name="drawer_archived_search_placeholder">البحث في المؤرشفة</string>
-    <string name="drawer_archived_empty">لا توجد جلسات مؤرشفة</string>
-    <string name="drawer_no_results">لا توجد نتائج</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">محددة</string>
@@ -237,4 +234,31 @@
     <string name="drawer_appearance_preview_change_scroll">الحفاظ على موضع التمرير أثناء وصول النص.</string>
     <string name="drawer_appearance_preview_change_tools">جعل **تقدّم الأدوات** سهل التصفح.</string>
     <string name="drawer_notifications_change_error">تعذّر تغيير الإشعارات. حاول مرة أخرى.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">الأحدث</string>
+    <string name="drawer_sidebar_sort_manual">يدوي</string>
+    <string name="drawer_sidebar_hidden_until_reply">مخفية حتى الرد</string>
+    <string name="drawer_sidebar_sort">الترتيب</string>
+    <string name="drawer_sidebar_sections">الأقسام</string>
+    <string name="drawer_sidebar_new_section">قسم جديد</string>
+    <string name="drawer_sidebar_new_section_ellipsis">قسم جديد…</string>
+    <string name="drawer_sidebar_rename_section">إعادة تسمية القسم</string>
+    <string name="drawer_sidebar_remove_section">إزالة القسم</string>
+    <string name="drawer_sidebar_remove_from_section">إزالة من القسم</string>
+    <string name="drawer_sidebar_move_to_section">نقل إلى قسم</string>
+    <string name="drawer_sidebar_section_name_placeholder">اسم القسم</string>
+    <string name="drawer_sidebar_create">إنشاء</string>
+    <string name="drawer_sidebar_rename_named">إعادة تسمية %1$s</string>
+    <string name="drawer_sidebar_remove_named">إزالة %1$s</string>
+    <string name="drawer_sidebar_hide_all">إخفاء الكل</string>
+    <string name="drawer_sidebar_hide_session">إخفاء الجلسة</string>
+    <string name="drawer_sidebar_hide_1h">لمدة ساعة</string>
+    <string name="drawer_sidebar_hide_4h">لمدة 4 ساعات</string>
+    <string name="drawer_sidebar_hide_1d">لمدة يوم</string>
+    <string name="drawer_sidebar_hide_1w">لمدة أسبوع</string>
+    <string name="drawer_sidebar_hide_until_reply">حتى الرد</string>
+    <string name="drawer_sidebar_hide_forever">للأبد</string>
+    <string name="drawer_sidebar_move_up">نقل لأعلى</string>
+    <string name="drawer_sidebar_move_down">نقل لأسفل</string>
 </resources>

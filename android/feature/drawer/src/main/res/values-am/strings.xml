@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">ቀዳሚ ክፍለ ጊዜ</string>
     <string name="drawer_shortcut_next">ቀጣይ ክፍለ ጊዜ</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">በማህደር የተቀመጡ</string>
-    <string name="drawer_archived_search_placeholder">በማህደር የተቀመጡትን ፈልግ</string>
-    <string name="drawer_archived_empty">በማህደር የተቀመጡ ክፍለ ጊዜዎች የሉም</string>
-    <string name="drawer_no_results">ምንም ውጤቶች</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">ተመርጧል</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">ጽሑፍ ሲመጣ የማሸብለያ ቦታውን መጠበቅ።</string>
     <string name="drawer_appearance_preview_change_tools">**የመሳሪያ ሂደትን** ለማየት ቀላል ማድረግ።</string>
     <string name="drawer_notifications_change_error">ማሳወቂያዎችን መቀየር አልተቻለም። እንደገና ሞክር።</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">የቅርብ ጊዜ</string>
+    <string name="drawer_sidebar_sort_manual">በእጅ</string>
+    <string name="drawer_sidebar_hidden_until_reply">ምላሽ እስኪገኝ ተደብቋል</string>
+    <string name="drawer_sidebar_sort">ደርድር</string>
+    <string name="drawer_sidebar_sections">ክፍሎች</string>
+    <string name="drawer_sidebar_new_section">አዲስ ክፍል</string>
+    <string name="drawer_sidebar_new_section_ellipsis">አዲስ ክፍል…</string>
+    <string name="drawer_sidebar_rename_section">ክፍልን እንደገና ሰይም</string>
+    <string name="drawer_sidebar_remove_section">ክፍልን አስወግድ</string>
+    <string name="drawer_sidebar_remove_from_section">ከክፍል አስወግድ</string>
+    <string name="drawer_sidebar_move_to_section">ወደ ክፍል ውሰድ</string>
+    <string name="drawer_sidebar_section_name_placeholder">የክፍል ስም</string>
+    <string name="drawer_sidebar_create">ፍጠር</string>
+    <string name="drawer_sidebar_rename_named">%1$sን እንደገና ሰይም</string>
+    <string name="drawer_sidebar_remove_named">%1$sን አስወግድ</string>
+    <string name="drawer_sidebar_hide_all">ሁሉንም ደብቅ</string>
+    <string name="drawer_sidebar_hide_session">ክፍለ ጊዜን ደብቅ</string>
+    <string name="drawer_sidebar_hide_1h">ለ1 ሰዓት</string>
+    <string name="drawer_sidebar_hide_4h">ለ4 ሰዓታት</string>
+    <string name="drawer_sidebar_hide_1d">ለ1 ቀን</string>
+    <string name="drawer_sidebar_hide_1w">ለ1 ሳምንት</string>
+    <string name="drawer_sidebar_hide_until_reply">ምላሽ እስኪገኝ ድረስ</string>
+    <string name="drawer_sidebar_hide_forever">ለዘላለም</string>
+    <string name="drawer_sidebar_move_up">ወደ ላይ ውሰድ</string>
+    <string name="drawer_sidebar_move_down">ወደ ታች ውሰድ</string>
 </resources>

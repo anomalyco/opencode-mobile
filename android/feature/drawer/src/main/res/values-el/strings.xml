@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Προηγούμενη συνεδρία</string>
     <string name="drawer_shortcut_next">Επόμενη συνεδρία</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Αρχειοθετημένες</string>
-    <string name="drawer_archived_search_placeholder">Αναζήτηση αρχειοθετημένων</string>
-    <string name="drawer_archived_empty">Δεν υπάρχουν αρχειοθετημένες συνεδρίες</string>
-    <string name="drawer_no_results">Δεν υπάρχουν αποτελέσματα</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Επιλεγμένη</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Να διατηρείται η θέση κύλισης καθώς φτάνει κείμενο.</string>
     <string name="drawer_appearance_preview_change_tools">Να είναι ευανάγνωστη η **πρόοδος εργαλείων**.</string>
     <string name="drawer_notifications_change_error">Αδυναμία αλλαγής ειδοποιήσεων. Δοκιμάστε ξανά.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Πρόσφατα</string>
+    <string name="drawer_sidebar_sort_manual">Μη αυτόματα</string>
+    <string name="drawer_sidebar_hidden_until_reply">Σε απόκρυψη έως την απάντηση</string>
+    <string name="drawer_sidebar_sort">Ταξινόμηση</string>
+    <string name="drawer_sidebar_sections">Ενότητες</string>
+    <string name="drawer_sidebar_new_section">Νέα ενότητα</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Νέα ενότητα…</string>
+    <string name="drawer_sidebar_rename_section">Μετονομασία ενότητας</string>
+    <string name="drawer_sidebar_remove_section">Κατάργηση ενότητας</string>
+    <string name="drawer_sidebar_remove_from_section">Αφαίρεση από την ενότητα</string>
+    <string name="drawer_sidebar_move_to_section">Μετακίνηση σε ενότητα</string>
+    <string name="drawer_sidebar_section_name_placeholder">Όνομα ενότητας</string>
+    <string name="drawer_sidebar_create">Δημιουργία</string>
+    <string name="drawer_sidebar_rename_named">Μετονομασία %1$s</string>
+    <string name="drawer_sidebar_remove_named">Κατάργηση %1$s</string>
+    <string name="drawer_sidebar_hide_all">Απόκρυψη όλων</string>
+    <string name="drawer_sidebar_hide_session">Απόκρυψη συνεδρίας</string>
+    <string name="drawer_sidebar_hide_1h">Για 1 ώρα</string>
+    <string name="drawer_sidebar_hide_4h">Για 4 ώρες</string>
+    <string name="drawer_sidebar_hide_1d">Για 1 ημέρα</string>
+    <string name="drawer_sidebar_hide_1w">Για 1 εβδομάδα</string>
+    <string name="drawer_sidebar_hide_until_reply">Έως την απάντηση</string>
+    <string name="drawer_sidebar_hide_forever">Για πάντα</string>
+    <string name="drawer_sidebar_move_up">Μετακίνηση πάνω</string>
+    <string name="drawer_sidebar_move_down">Μετακίνηση κάτω</string>
 </resources>

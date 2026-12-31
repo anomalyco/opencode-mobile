@@ -30,11 +30,8 @@
     <string name="drawer_shortcut_previous">Предыдущая сессия</string>
     <string name="drawer_shortcut_next">Следующая сессия</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Архив</string>
-    <string name="drawer_archived_search_placeholder">Поиск в архиве</string>
-    <string name="drawer_archived_empty">Нет сессий в архиве</string>
-    <string name="drawer_no_results">Нет результатов</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Выбрано</string>
@@ -215,4 +212,31 @@
     <string name="drawer_appearance_preview_change_scroll">Сохранять позицию прокрутки при появлении текста.</string>
     <string name="drawer_appearance_preview_change_tools">Сделать **ход работы инструментов** наглядным.</string>
     <string name="drawer_notifications_change_error">Не удалось изменить настройки уведомлений. Попробуйте снова.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Недавние</string>
+    <string name="drawer_sidebar_sort_manual">Вручную</string>
+    <string name="drawer_sidebar_hidden_until_reply">Скрыто до ответа</string>
+    <string name="drawer_sidebar_sort">Сортировка</string>
+    <string name="drawer_sidebar_sections">Разделы</string>
+    <string name="drawer_sidebar_new_section">Новый раздел</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Новый раздел…</string>
+    <string name="drawer_sidebar_rename_section">Переименовать раздел</string>
+    <string name="drawer_sidebar_remove_section">Удалить раздел</string>
+    <string name="drawer_sidebar_remove_from_section">Убрать из раздела</string>
+    <string name="drawer_sidebar_move_to_section">Переместить в раздел</string>
+    <string name="drawer_sidebar_section_name_placeholder">Название раздела</string>
+    <string name="drawer_sidebar_create">Создать</string>
+    <string name="drawer_sidebar_rename_named">Переименовать «%1$s»</string>
+    <string name="drawer_sidebar_remove_named">Удалить «%1$s»</string>
+    <string name="drawer_sidebar_hide_all">Скрыть все</string>
+    <string name="drawer_sidebar_hide_session">Скрыть сессию</string>
+    <string name="drawer_sidebar_hide_1h">На 1 час</string>
+    <string name="drawer_sidebar_hide_4h">На 4 часа</string>
+    <string name="drawer_sidebar_hide_1d">На 1 день</string>
+    <string name="drawer_sidebar_hide_1w">На 1 неделю</string>
+    <string name="drawer_sidebar_hide_until_reply">До ответа</string>
+    <string name="drawer_sidebar_hide_forever">Навсегда</string>
+    <string name="drawer_sidebar_move_up">Переместить выше</string>
+    <string name="drawer_sidebar_move_down">Переместить ниже</string>
 </resources>

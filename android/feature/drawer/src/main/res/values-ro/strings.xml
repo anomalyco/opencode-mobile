@@ -29,11 +29,8 @@
     <string name="drawer_shortcut_previous">Sesiunea anterioară</string>
     <string name="drawer_shortcut_next">Sesiunea următoare</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Arhivate</string>
-    <string name="drawer_archived_search_placeholder">Caută în arhivate</string>
-    <string name="drawer_archived_empty">Nicio sesiune arhivată</string>
-    <string name="drawer_no_results">Niciun rezultat</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Selectată</string>
@@ -204,4 +201,31 @@
     <string name="drawer_appearance_preview_change_scroll">Menține poziția de derulare pe măsură ce apare textul.</string>
     <string name="drawer_appearance_preview_change_tools">Fă **progresul instrumentelor** ușor de urmărit.</string>
     <string name="drawer_notifications_change_error">Nu s-au putut modifica notificările. Încearcă din nou.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Recente</string>
+    <string name="drawer_sidebar_sort_manual">Manual</string>
+    <string name="drawer_sidebar_hidden_until_reply">Ascunsă până la răspuns</string>
+    <string name="drawer_sidebar_sort">Sortare</string>
+    <string name="drawer_sidebar_sections">Secțiuni</string>
+    <string name="drawer_sidebar_new_section">Secțiune nouă</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Secțiune nouă…</string>
+    <string name="drawer_sidebar_rename_section">Redenumește secțiunea</string>
+    <string name="drawer_sidebar_remove_section">Elimină secțiunea</string>
+    <string name="drawer_sidebar_remove_from_section">Elimină din secțiune</string>
+    <string name="drawer_sidebar_move_to_section">Mută în secțiune</string>
+    <string name="drawer_sidebar_section_name_placeholder">Numele secțiunii</string>
+    <string name="drawer_sidebar_create">Creează</string>
+    <string name="drawer_sidebar_rename_named">Redenumește %1$s</string>
+    <string name="drawer_sidebar_remove_named">Elimină %1$s</string>
+    <string name="drawer_sidebar_hide_all">Ascunde toate</string>
+    <string name="drawer_sidebar_hide_session">Ascunde sesiunea</string>
+    <string name="drawer_sidebar_hide_1h">Timp de 1 oră</string>
+    <string name="drawer_sidebar_hide_4h">Timp de 4 ore</string>
+    <string name="drawer_sidebar_hide_1d">Timp de 1 zi</string>
+    <string name="drawer_sidebar_hide_1w">Timp de 1 săptămână</string>
+    <string name="drawer_sidebar_hide_until_reply">Până la răspuns</string>
+    <string name="drawer_sidebar_hide_forever">Permanent</string>
+    <string name="drawer_sidebar_move_up">Mută în sus</string>
+    <string name="drawer_sidebar_move_down">Mută în jos</string>
 </resources>

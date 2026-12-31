@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Vorige sessie</string>
     <string name="drawer_shortcut_next">Volgende sessie</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Gearchiveerd</string>
-    <string name="drawer_archived_search_placeholder">Zoek in archief</string>
-    <string name="drawer_archived_empty">Geen gearchiveerde sessies</string>
-    <string name="drawer_no_results">Geen resultaten</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Geselecteerd</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Behoud de scrollpositie terwijl tekst binnenkomt.</string>
     <string name="drawer_appearance_preview_change_tools">Maak de **voortgang van hulpmiddelen** overzichtelijk.</string>
     <string name="drawer_notifications_change_error">Meldingen wijzigen mislukt. Probeer het opnieuw.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Recent</string>
+    <string name="drawer_sidebar_sort_manual">Handmatig</string>
+    <string name="drawer_sidebar_hidden_until_reply">Verborgen tot antwoord</string>
+    <string name="drawer_sidebar_sort">Sorteren</string>
+    <string name="drawer_sidebar_sections">Secties</string>
+    <string name="drawer_sidebar_new_section">Nieuwe sectie</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Nieuwe sectie…</string>
+    <string name="drawer_sidebar_rename_section">Sectie hernoemen</string>
+    <string name="drawer_sidebar_remove_section">Sectie verwijderen</string>
+    <string name="drawer_sidebar_remove_from_section">Uit sectie verwijderen</string>
+    <string name="drawer_sidebar_move_to_section">Verplaatsen naar sectie</string>
+    <string name="drawer_sidebar_section_name_placeholder">Sectienaam</string>
+    <string name="drawer_sidebar_create">Aanmaken</string>
+    <string name="drawer_sidebar_rename_named">%1$s hernoemen</string>
+    <string name="drawer_sidebar_remove_named">%1$s verwijderen</string>
+    <string name="drawer_sidebar_hide_all">Alles verbergen</string>
+    <string name="drawer_sidebar_hide_session">Sessie verbergen</string>
+    <string name="drawer_sidebar_hide_1h">1 uur</string>
+    <string name="drawer_sidebar_hide_4h">4 uur</string>
+    <string name="drawer_sidebar_hide_1d">1 dag</string>
+    <string name="drawer_sidebar_hide_1w">1 week</string>
+    <string name="drawer_sidebar_hide_until_reply">Tot antwoord</string>
+    <string name="drawer_sidebar_hide_forever">Voor altijd</string>
+    <string name="drawer_sidebar_move_up">Omhoog verplaatsen</string>
+    <string name="drawer_sidebar_move_down">Omlaag verplaatsen</string>
 </resources>

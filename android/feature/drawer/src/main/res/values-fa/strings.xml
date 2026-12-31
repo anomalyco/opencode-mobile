@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">جلسه قبلی</string>
     <string name="drawer_shortcut_next">جلسه بعدی</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">بایگانی‌شده</string>
-    <string name="drawer_archived_search_placeholder">جست‌وجو در بایگانی‌شده‌ها</string>
-    <string name="drawer_archived_empty">جلسه بایگانی‌شده‌ای نیست</string>
-    <string name="drawer_no_results">نتیجه‌ای نیست</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">انتخاب‌شده</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">حفظ موقعیت اسکرول هم‌زمان با آمدن متن.</string>
     <string name="drawer_appearance_preview_change_tools">خوانا کردن **پیشرفت ابزار** در یک نگاه.</string>
     <string name="drawer_notifications_change_error">تغییر اعلان‌ها ممکن نشد. دوباره تلاش کنید.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">اخیر</string>
+    <string name="drawer_sidebar_sort_manual">دستی</string>
+    <string name="drawer_sidebar_hidden_until_reply">پنهان تا زمان پاسخ</string>
+    <string name="drawer_sidebar_sort">مرتب‌سازی</string>
+    <string name="drawer_sidebar_sections">بخش‌ها</string>
+    <string name="drawer_sidebar_new_section">بخش جدید</string>
+    <string name="drawer_sidebar_new_section_ellipsis">بخش جدید…</string>
+    <string name="drawer_sidebar_rename_section">تغییر نام بخش</string>
+    <string name="drawer_sidebar_remove_section">حذف بخش</string>
+    <string name="drawer_sidebar_remove_from_section">حذف از بخش</string>
+    <string name="drawer_sidebar_move_to_section">انتقال به بخش</string>
+    <string name="drawer_sidebar_section_name_placeholder">نام بخش</string>
+    <string name="drawer_sidebar_create">ایجاد</string>
+    <string name="drawer_sidebar_rename_named">تغییر نام %1$s</string>
+    <string name="drawer_sidebar_remove_named">حذف %1$s</string>
+    <string name="drawer_sidebar_hide_all">پنهان کردن همه</string>
+    <string name="drawer_sidebar_hide_session">پنهان کردن نشست</string>
+    <string name="drawer_sidebar_hide_1h">به مدت ۱ ساعت</string>
+    <string name="drawer_sidebar_hide_4h">به مدت ۴ ساعت</string>
+    <string name="drawer_sidebar_hide_1d">به مدت ۱ روز</string>
+    <string name="drawer_sidebar_hide_1w">به مدت ۱ هفته</string>
+    <string name="drawer_sidebar_hide_until_reply">تا زمان پاسخ</string>
+    <string name="drawer_sidebar_hide_forever">برای همیشه</string>
+    <string name="drawer_sidebar_move_up">انتقال به بالا</string>
+    <string name="drawer_sidebar_move_down">انتقال به پایین</string>
 </resources>

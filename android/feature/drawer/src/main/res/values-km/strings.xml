@@ -27,11 +27,8 @@
     <string name="drawer_shortcut_previous">សម័យមុន</string>
     <string name="drawer_shortcut_next">សម័យបន្ទាប់</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">បានដាក់ក្នុងបណ្ណសារ</string>
-    <string name="drawer_archived_search_placeholder">ស្វែងរកក្នុងបណ្ណសារ</string>
-    <string name="drawer_archived_empty">គ្មានសម័យក្នុងបណ្ណសារ</string>
-    <string name="drawer_no_results">គ្មានលទ្ធផល</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">បានជ្រើសរើស</string>
@@ -182,4 +179,31 @@
     <string name="drawer_appearance_preview_change_scroll">រក្សាទីតាំងរំកិលពេលអត្ថបទចូលមក។</string>
     <string name="drawer_appearance_preview_change_tools">ធ្វើឱ្យ**ដំណើរការឧបករណ៍**ងាយមើល។</string>
     <string name="drawer_notifications_change_error">មិនអាចផ្លាស់ប្តូរការជូនដំណឹងបានទេ។ សូមព្យាយាមម្តងទៀត។</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">ថ្មីៗ</string>
+    <string name="drawer_sidebar_sort_manual">ដោយដៃ</string>
+    <string name="drawer_sidebar_hidden_until_reply">បានលាក់រហូតដល់មានការឆ្លើយតប</string>
+    <string name="drawer_sidebar_sort">តម្រៀប</string>
+    <string name="drawer_sidebar_sections">ផ្នែក</string>
+    <string name="drawer_sidebar_new_section">ផ្នែកថ្មី</string>
+    <string name="drawer_sidebar_new_section_ellipsis">ផ្នែកថ្មី…</string>
+    <string name="drawer_sidebar_rename_section">ប្ដូរឈ្មោះផ្នែក</string>
+    <string name="drawer_sidebar_remove_section">ដកផ្នែកចេញ</string>
+    <string name="drawer_sidebar_remove_from_section">ដកចេញពីផ្នែក</string>
+    <string name="drawer_sidebar_move_to_section">ផ្លាស់ទីទៅផ្នែក</string>
+    <string name="drawer_sidebar_section_name_placeholder">ឈ្មោះផ្នែក</string>
+    <string name="drawer_sidebar_create">បង្កើត</string>
+    <string name="drawer_sidebar_rename_named">ប្ដូរឈ្មោះ %1$s</string>
+    <string name="drawer_sidebar_remove_named">ដក %1$s ចេញ</string>
+    <string name="drawer_sidebar_hide_all">លាក់ទាំងអស់</string>
+    <string name="drawer_sidebar_hide_session">លាក់វគ្គ</string>
+    <string name="drawer_sidebar_hide_1h">រយៈពេល 1 ម៉ោង</string>
+    <string name="drawer_sidebar_hide_4h">រយៈពេល 4 ម៉ោង</string>
+    <string name="drawer_sidebar_hide_1d">រយៈពេល 1 ថ្ងៃ</string>
+    <string name="drawer_sidebar_hide_1w">រយៈពេល 1 សប្ដាហ៍</string>
+    <string name="drawer_sidebar_hide_until_reply">រហូតដល់មានការឆ្លើយតប</string>
+    <string name="drawer_sidebar_hide_forever">ជារៀងរហូត</string>
+    <string name="drawer_sidebar_move_up">ផ្លាស់ទីឡើងលើ</string>
+    <string name="drawer_sidebar_move_down">ផ្លាស់ទីចុះក្រោម</string>
 </resources>

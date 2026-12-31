@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Sesioni i mëparshëm</string>
     <string name="drawer_shortcut_next">Sesioni tjetër</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Të arkivuara</string>
-    <string name="drawer_archived_search_placeholder">Kërko të arkivuarat</string>
-    <string name="drawer_archived_empty">Nuk ka sesione të arkivuara</string>
-    <string name="drawer_no_results">Nuk ka rezultate</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">I zgjedhur</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Ruaje pozicionin e lëvizjes ndërsa vjen teksti.</string>
     <string name="drawer_appearance_preview_change_tools">Bëje **ecurinë e mjeteve** të lehtë për t’u lexuar.</string>
     <string name="drawer_notifications_change_error">Nuk u ndryshuan dot njoftimet. Provo sërish.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Të fundit</string>
+    <string name="drawer_sidebar_sort_manual">Manuale</string>
+    <string name="drawer_sidebar_hidden_until_reply">Fshehur deri në përgjigje</string>
+    <string name="drawer_sidebar_sort">Rendit</string>
+    <string name="drawer_sidebar_sections">Seksionet</string>
+    <string name="drawer_sidebar_new_section">Seksion i ri</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Seksion i ri…</string>
+    <string name="drawer_sidebar_rename_section">Riemërto seksionin</string>
+    <string name="drawer_sidebar_remove_section">Hiq seksionin</string>
+    <string name="drawer_sidebar_remove_from_section">Hiq nga seksioni</string>
+    <string name="drawer_sidebar_move_to_section">Zhvendos te seksioni</string>
+    <string name="drawer_sidebar_section_name_placeholder">Emri i seksionit</string>
+    <string name="drawer_sidebar_create">Krijo</string>
+    <string name="drawer_sidebar_rename_named">Riemërto %1$s</string>
+    <string name="drawer_sidebar_remove_named">Hiq %1$s</string>
+    <string name="drawer_sidebar_hide_all">Fshih të gjitha</string>
+    <string name="drawer_sidebar_hide_session">Fshih sesionin</string>
+    <string name="drawer_sidebar_hide_1h">Për 1 orë</string>
+    <string name="drawer_sidebar_hide_4h">Për 4 orë</string>
+    <string name="drawer_sidebar_hide_1d">Për 1 ditë</string>
+    <string name="drawer_sidebar_hide_1w">Për 1 javë</string>
+    <string name="drawer_sidebar_hide_until_reply">Deri në përgjigje</string>
+    <string name="drawer_sidebar_hide_forever">Përgjithmonë</string>
+    <string name="drawer_sidebar_move_up">Zhvendos lart</string>
+    <string name="drawer_sidebar_move_down">Zhvendos poshtë</string>
 </resources>

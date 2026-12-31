@@ -29,11 +29,8 @@
     <string name="drawer_shortcut_previous">Prethodna sesija</string>
     <string name="drawer_shortcut_next">Sljedeća sesija</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Arhivirane</string>
-    <string name="drawer_archived_search_placeholder">Pretraži arhivirane</string>
-    <string name="drawer_archived_empty">Nema arhiviranih sesija</string>
-    <string name="drawer_no_results">Nema rezultata</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Odabrano</string>
@@ -204,4 +201,31 @@
     <string name="drawer_appearance_preview_change_scroll">Zadrži poziciju skrolovanja dok tekst pristiže.</string>
     <string name="drawer_appearance_preview_change_tools">Učini **napredak alata** lako preglednim.</string>
     <string name="drawer_notifications_change_error">Nije moguće promijeniti obavještenja. Pokušaj ponovo.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Nedavno</string>
+    <string name="drawer_sidebar_sort_manual">Ručno</string>
+    <string name="drawer_sidebar_hidden_until_reply">Skriveno do odgovora</string>
+    <string name="drawer_sidebar_sort">Sortiraj</string>
+    <string name="drawer_sidebar_sections">Odjeljci</string>
+    <string name="drawer_sidebar_new_section">Novi odjeljak</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Novi odjeljak…</string>
+    <string name="drawer_sidebar_rename_section">Preimenuj odjeljak</string>
+    <string name="drawer_sidebar_remove_section">Ukloni odjeljak</string>
+    <string name="drawer_sidebar_remove_from_section">Ukloni iz odjeljka</string>
+    <string name="drawer_sidebar_move_to_section">Premjesti u odjeljak</string>
+    <string name="drawer_sidebar_section_name_placeholder">Naziv odjeljka</string>
+    <string name="drawer_sidebar_create">Kreiraj</string>
+    <string name="drawer_sidebar_rename_named">Preimenuj %1$s</string>
+    <string name="drawer_sidebar_remove_named">Ukloni %1$s</string>
+    <string name="drawer_sidebar_hide_all">Sakrij sve</string>
+    <string name="drawer_sidebar_hide_session">Sakrij sesiju</string>
+    <string name="drawer_sidebar_hide_1h">Na 1 sat</string>
+    <string name="drawer_sidebar_hide_4h">Na 4 sata</string>
+    <string name="drawer_sidebar_hide_1d">Na 1 dan</string>
+    <string name="drawer_sidebar_hide_1w">Na 1 sedmicu</string>
+    <string name="drawer_sidebar_hide_until_reply">Do odgovora</string>
+    <string name="drawer_sidebar_hide_forever">Zauvijek</string>
+    <string name="drawer_sidebar_move_up">Pomjeri gore</string>
+    <string name="drawer_sidebar_move_down">Pomjeri dolje</string>
 </resources>

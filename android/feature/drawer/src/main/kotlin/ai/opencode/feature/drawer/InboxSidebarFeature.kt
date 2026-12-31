@@ -141,7 +141,7 @@ class InboxSidebarFeature : Reducer<InboxSidebarFeature.State, InboxSidebarFeatu
                 val clock = dependency(Clock)
                 val server = state.server
                 Reduced(
-                    state.copy(status = status),
+                    state.copy(status = status.copy(archivedMatches = null)),
                     Effect.run<Action> { send ->
                         clock.sleep(HomeFeature.sessionSearchDebounce)
                         try {
@@ -298,6 +298,29 @@ fun HomeFeature.State.inboxSidebarArchivedRows(): List<InboxSidebarRow> {
         )
     }
     return rows
+}
+
+/** The server searches archived sessions too, past the ones listed. */
+internal val HomeFeature.State.archivedSearchWanted: String
+    get() = if (search.isEmpty() || inboxSidebarStatus.archived.isEmpty()) "" else search.trim()
+
+internal fun HomeFeature.State.archivedSearchResults(): List<OpenCodeSession> {
+    val query = search.trim()
+    if (query.isEmpty()) return emptyList()
+    val status = inboxSidebarStatus
+    val matches = if (status.archivedSearch.trim() == query) status.archivedMatches.orEmpty() else emptyList()
+    val local = (status.archived + status.archivedMatches.orEmpty() + sessions.filter { it.isArchived })
+        .filter { it.title.contains(query, ignoreCase = true) }
+    if (matches.isEmpty() && local.isEmpty()) return emptyList()
+    val active = HashSet<String>()
+    for (session in sessions) if (!session.isArchived) active += session.id
+    return (matches + local)
+        .filter {
+            it.parentID == null && it.id !in active && it.id !in status.unarchivingIDs &&
+                it.id !in status.archivedIDs && it.id !in recentlyDeletedIDs
+        }
+        .distinctBy { it.id }
+        .sortedWith(recentSessionsFirst)
 }
 
 /**

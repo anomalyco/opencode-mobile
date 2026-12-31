@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Előző munkamenet</string>
     <string name="drawer_shortcut_next">Következő munkamenet</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Archivált</string>
-    <string name="drawer_archived_search_placeholder">Archiváltak keresése</string>
-    <string name="drawer_archived_empty">Nincsenek archivált munkamenetek</string>
-    <string name="drawer_no_results">Nincs eredmény</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Kijelölve</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">A görgetési pozíció maradjon meg a szöveg érkezésekor.</string>
     <string name="drawer_appearance_preview_change_tools">Az **eszközök előrehaladása** legyen könnyen áttekinthető.</string>
     <string name="drawer_notifications_change_error">Nem sikerült módosítani az értesítéseket. Próbálja újra.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Legutóbbi</string>
+    <string name="drawer_sidebar_sort_manual">Kézi</string>
+    <string name="drawer_sidebar_hidden_until_reply">Elrejtve válaszig</string>
+    <string name="drawer_sidebar_sort">Rendezés</string>
+    <string name="drawer_sidebar_sections">Szakaszok</string>
+    <string name="drawer_sidebar_new_section">Új szakasz</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Új szakasz…</string>
+    <string name="drawer_sidebar_rename_section">Szakasz átnevezése</string>
+    <string name="drawer_sidebar_remove_section">Szakasz eltávolítása</string>
+    <string name="drawer_sidebar_remove_from_section">Eltávolítás a szakaszból</string>
+    <string name="drawer_sidebar_move_to_section">Áthelyezés szakaszba</string>
+    <string name="drawer_sidebar_section_name_placeholder">Szakasz neve</string>
+    <string name="drawer_sidebar_create">Létrehozás</string>
+    <string name="drawer_sidebar_rename_named">%1$s átnevezése</string>
+    <string name="drawer_sidebar_remove_named">%1$s eltávolítása</string>
+    <string name="drawer_sidebar_hide_all">Összes elrejtése</string>
+    <string name="drawer_sidebar_hide_session">Munkamenet elrejtése</string>
+    <string name="drawer_sidebar_hide_1h">1 órára</string>
+    <string name="drawer_sidebar_hide_4h">4 órára</string>
+    <string name="drawer_sidebar_hide_1d">1 napra</string>
+    <string name="drawer_sidebar_hide_1w">1 hétre</string>
+    <string name="drawer_sidebar_hide_until_reply">Válaszig</string>
+    <string name="drawer_sidebar_hide_forever">Végleg</string>
+    <string name="drawer_sidebar_move_up">Mozgatás fel</string>
+    <string name="drawer_sidebar_move_down">Mozgatás le</string>
 </resources>

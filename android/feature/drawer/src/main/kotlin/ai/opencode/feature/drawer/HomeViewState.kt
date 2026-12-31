@@ -52,9 +52,6 @@ class HomeViewState internal constructor(
     /** The rows chosen by holding one. */
     val selection = DrawerSelection()
 
-    /** The drawer shows its Archived page over the list. */
-    var showsArchived: Boolean by mutableStateOf(false)
-
     /** How far the drawer's list has scrolled beneath its title. */
     val headerScroll = DrawerHeaderScrollState()
 

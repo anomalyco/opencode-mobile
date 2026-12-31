@@ -67,10 +67,10 @@ object SessionKeyboardShortcuts {
 
     /**
      * Something covers Home: Settings (and What's New in it), Catch Up, a delete confirmation, a
-     * server switch, the drawer's selection or Archived page, or a sheet or web page on a screen.
+     * server switch, the drawer's selection or prompts, or a sheet or web page on a screen.
      */
-    fun isBlockedByOverlay(state: HomeFeature.State, isSelecting: Boolean = false, showsArchived: Boolean = false): Boolean {
-        if (isSelecting || showsArchived) return true
+    fun isBlockedByOverlay(state: HomeFeature.State, isSelecting: Boolean = false): Boolean {
+        if (isSelecting || state.sidebar.prompt != null) return true
         if (state.isSettingsShown || state.catchUp != null || state.pendingDeletion != null || state.switchingTo != null) return true
         val screens = listOfNotNull(state.sessionDetail) + state.subagentStack
         for (screen in screens) {
@@ -104,7 +104,7 @@ object SessionKeyboardShortcuts {
         for (item in model.items) {
             if (item !is DrawerListItem.Session) continue
             val row = model.rows[item.id] ?: continue
-            if (row.unsent != null) continue
+            if (row.unsent != null || row.hidden) continue
             if (seen.add(row.session.id)) ordered += row.session
         }
         return ordered
@@ -115,9 +115,8 @@ object SessionKeyboardShortcuts {
         isSearching: Boolean,
         sessionList: DrawerSessionListOptions = DrawerSessionListOptions(),
         isSelecting: Boolean = false,
-        showsArchived: Boolean = false,
     ): Snapshot {
-        val blocked = isBlockedByOverlay(state, isSelecting, showsArchived)
+        val blocked = isBlockedByOverlay(state, isSelecting)
         val searchActive = isSearching || state.search.isNotEmpty()
         val canNavigate = !blocked && !searchActive
         return Snapshot(
@@ -181,7 +180,6 @@ internal fun HomeKeyboardShortcuts(store: StoreOf<HomeFeature.State, HomeFeature
                     collapsedSections = collapsedKey.value,
                 ),
                 isSelecting = view.selection.isActive,
-                showsArchived = view.showsArchived,
             )
 
             fun open(sessionID: String) {

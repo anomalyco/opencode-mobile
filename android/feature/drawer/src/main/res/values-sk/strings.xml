@@ -30,11 +30,8 @@
     <string name="drawer_shortcut_previous">Predchádzajúca relácia</string>
     <string name="drawer_shortcut_next">Ďalšia relácia</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Archivované</string>
-    <string name="drawer_archived_search_placeholder">Hľadať v archivovaných</string>
-    <string name="drawer_archived_empty">Žiadne archivované relácie</string>
-    <string name="drawer_no_results">Žiadne výsledky</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Vybrané</string>
@@ -215,4 +212,31 @@
     <string name="drawer_appearance_preview_change_scroll">Zachovať pozíciu posúvania, kým prichádza text.</string>
     <string name="drawer_appearance_preview_change_tools">Sprehľadniť **priebeh nástrojov**.</string>
     <string name="drawer_notifications_change_error">Nepodarilo sa zmeniť upozornenia. Skúste znova.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Nedávne</string>
+    <string name="drawer_sidebar_sort_manual">Manuálne</string>
+    <string name="drawer_sidebar_hidden_until_reply">Skryté do odpovede</string>
+    <string name="drawer_sidebar_sort">Zoradiť</string>
+    <string name="drawer_sidebar_sections">Sekcie</string>
+    <string name="drawer_sidebar_new_section">Nová sekcia</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Nová sekcia…</string>
+    <string name="drawer_sidebar_rename_section">Premenovať sekciu</string>
+    <string name="drawer_sidebar_remove_section">Odstrániť sekciu</string>
+    <string name="drawer_sidebar_remove_from_section">Odstrániť zo sekcie</string>
+    <string name="drawer_sidebar_move_to_section">Presunúť do sekcie</string>
+    <string name="drawer_sidebar_section_name_placeholder">Názov sekcie</string>
+    <string name="drawer_sidebar_create">Vytvoriť</string>
+    <string name="drawer_sidebar_rename_named">Premenovať %1$s</string>
+    <string name="drawer_sidebar_remove_named">Odstrániť %1$s</string>
+    <string name="drawer_sidebar_hide_all">Skryť všetko</string>
+    <string name="drawer_sidebar_hide_session">Skryť reláciu</string>
+    <string name="drawer_sidebar_hide_1h">Na 1 hodinu</string>
+    <string name="drawer_sidebar_hide_4h">Na 4 hodiny</string>
+    <string name="drawer_sidebar_hide_1d">Na 1 deň</string>
+    <string name="drawer_sidebar_hide_1w">Na 1 týždeň</string>
+    <string name="drawer_sidebar_hide_until_reply">Do odpovede</string>
+    <string name="drawer_sidebar_hide_forever">Navždy</string>
+    <string name="drawer_sidebar_move_up">Posunúť nahor</string>
+    <string name="drawer_sidebar_move_down">Posunúť nadol</string>
 </resources>

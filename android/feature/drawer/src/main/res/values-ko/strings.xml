@@ -27,11 +27,8 @@
     <string name="drawer_shortcut_previous">이전 세션</string>
     <string name="drawer_shortcut_next">다음 세션</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">보관됨</string>
-    <string name="drawer_archived_search_placeholder">보관된 세션 검색</string>
-    <string name="drawer_archived_empty">보관된 세션 없음</string>
-    <string name="drawer_no_results">결과 없음</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">선택됨</string>
@@ -182,4 +179,31 @@
     <string name="drawer_appearance_preview_change_scroll">텍스트가 들어와도 스크롤 위치를 고정해요.</string>
     <string name="drawer_appearance_preview_change_tools">**도구 진행 상황**을 한눈에 보기 쉽게 만들어요.</string>
     <string name="drawer_notifications_change_error">알림 설정을 변경할 수 없어요. 다시 시도해 주세요.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">최신순</string>
+    <string name="drawer_sidebar_sort_manual">수동</string>
+    <string name="drawer_sidebar_hidden_until_reply">응답 시까지 숨김</string>
+    <string name="drawer_sidebar_sort">정렬</string>
+    <string name="drawer_sidebar_sections">섹션</string>
+    <string name="drawer_sidebar_new_section">새 섹션</string>
+    <string name="drawer_sidebar_new_section_ellipsis">새 섹션…</string>
+    <string name="drawer_sidebar_rename_section">섹션 이름 변경</string>
+    <string name="drawer_sidebar_remove_section">섹션 제거</string>
+    <string name="drawer_sidebar_remove_from_section">섹션에서 제거</string>
+    <string name="drawer_sidebar_move_to_section">섹션으로 이동</string>
+    <string name="drawer_sidebar_section_name_placeholder">섹션 이름</string>
+    <string name="drawer_sidebar_create">만들기</string>
+    <string name="drawer_sidebar_rename_named">%1$s 이름 변경</string>
+    <string name="drawer_sidebar_remove_named">%1$s 제거</string>
+    <string name="drawer_sidebar_hide_all">모두 숨기기</string>
+    <string name="drawer_sidebar_hide_session">세션 숨기기</string>
+    <string name="drawer_sidebar_hide_1h">1시간 동안</string>
+    <string name="drawer_sidebar_hide_4h">4시간 동안</string>
+    <string name="drawer_sidebar_hide_1d">1일 동안</string>
+    <string name="drawer_sidebar_hide_1w">1주 동안</string>
+    <string name="drawer_sidebar_hide_until_reply">응답 시까지</string>
+    <string name="drawer_sidebar_hide_forever">영구적으로</string>
+    <string name="drawer_sidebar_move_up">위로 이동</string>
+    <string name="drawer_sidebar_move_down">아래로 이동</string>
 </resources>

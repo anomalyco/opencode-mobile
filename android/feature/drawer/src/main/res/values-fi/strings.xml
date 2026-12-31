@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Edellinen istunto</string>
     <string name="drawer_shortcut_next">Seuraava istunto</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Arkistoidut</string>
-    <string name="drawer_archived_search_placeholder">Hae arkistoiduista</string>
-    <string name="drawer_archived_empty">Ei arkistoituja istuntoja</string>
-    <string name="drawer_no_results">Ei tuloksia</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Valittu</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Säilytä vierityskohta tekstin saapuessa.</string>
     <string name="drawer_appearance_preview_change_tools">Tee **työkalujen etenemisestä** helposti silmäiltävää.</string>
     <string name="drawer_notifications_change_error">Ilmoitusasetusten muuttaminen epäonnistui. Yritä uudelleen.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Viimeisimmät</string>
+    <string name="drawer_sidebar_sort_manual">Manuaalinen</string>
+    <string name="drawer_sidebar_hidden_until_reply">Piilotettu vastaukseen asti</string>
+    <string name="drawer_sidebar_sort">Lajittelu</string>
+    <string name="drawer_sidebar_sections">Osiot</string>
+    <string name="drawer_sidebar_new_section">Uusi osio</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Uusi osio…</string>
+    <string name="drawer_sidebar_rename_section">Nimeä osio uudelleen</string>
+    <string name="drawer_sidebar_remove_section">Poista osio</string>
+    <string name="drawer_sidebar_remove_from_section">Poista osiosta</string>
+    <string name="drawer_sidebar_move_to_section">Siirrä osioon</string>
+    <string name="drawer_sidebar_section_name_placeholder">Osion nimi</string>
+    <string name="drawer_sidebar_create">Luo</string>
+    <string name="drawer_sidebar_rename_named">Nimeä %1$s uudelleen</string>
+    <string name="drawer_sidebar_remove_named">Poista %1$s</string>
+    <string name="drawer_sidebar_hide_all">Piilota kaikki</string>
+    <string name="drawer_sidebar_hide_session">Piilota istunto</string>
+    <string name="drawer_sidebar_hide_1h">1 tunniksi</string>
+    <string name="drawer_sidebar_hide_4h">4 tunniksi</string>
+    <string name="drawer_sidebar_hide_1d">1 päiväksi</string>
+    <string name="drawer_sidebar_hide_1w">1 viikoksi</string>
+    <string name="drawer_sidebar_hide_until_reply">Vastaukseen asti</string>
+    <string name="drawer_sidebar_hide_forever">Pysyvästi</string>
+    <string name="drawer_sidebar_move_up">Siirrä ylös</string>
+    <string name="drawer_sidebar_move_down">Siirrä alas</string>
 </resources>

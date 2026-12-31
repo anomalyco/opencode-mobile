@@ -28,11 +28,8 @@
     <string name="drawer_shortcut_previous">Oldingi sessiya</string>
     <string name="drawer_shortcut_next">Keyingi sessiya</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Arxivlangan</string>
-    <string name="drawer_archived_search_placeholder">Arxivdan qidirish</string>
-    <string name="drawer_archived_empty">Arxivlangan sessiyalar yo‘q</string>
-    <string name="drawer_no_results">Natija yoʻq</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Tanlangan</string>
@@ -193,4 +190,31 @@
     <string name="drawer_appearance_preview_change_scroll">Matn kelayotganda aylantirish o‘rnini saqlab qolish.</string>
     <string name="drawer_appearance_preview_change_tools">**Vosita jarayonini** ko‘zdan kechirishni osonlashtirish.</string>
     <string name="drawer_notifications_change_error">Bildirishnomalarni o‘zgartirib bo‘lmadi. Qayta urinib ko‘ring.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Soʻnggi</string>
+    <string name="drawer_sidebar_sort_manual">Qoʻlda</string>
+    <string name="drawer_sidebar_hidden_until_reply">Javob kelguncha yashirilgan</string>
+    <string name="drawer_sidebar_sort">Saralash</string>
+    <string name="drawer_sidebar_sections">Boʻlimlar</string>
+    <string name="drawer_sidebar_new_section">Yangi boʻlim</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Yangi boʻlim…</string>
+    <string name="drawer_sidebar_rename_section">Boʻlimni qayta nomlash</string>
+    <string name="drawer_sidebar_remove_section">Boʻlimni olib tashlash</string>
+    <string name="drawer_sidebar_remove_from_section">Boʻlimdan olib tashlash</string>
+    <string name="drawer_sidebar_move_to_section">Boʻlimga koʻchirish</string>
+    <string name="drawer_sidebar_section_name_placeholder">Boʻlim nomi</string>
+    <string name="drawer_sidebar_create">Yaratish</string>
+    <string name="drawer_sidebar_rename_named">“%1$s”ni qayta nomlash</string>
+    <string name="drawer_sidebar_remove_named">“%1$s”ni olib tashlash</string>
+    <string name="drawer_sidebar_hide_all">Barchasini yashirish</string>
+    <string name="drawer_sidebar_hide_session">Sessiyani yashirish</string>
+    <string name="drawer_sidebar_hide_1h">1 soatga</string>
+    <string name="drawer_sidebar_hide_4h">4 soatga</string>
+    <string name="drawer_sidebar_hide_1d">1 kunga</string>
+    <string name="drawer_sidebar_hide_1w">1 haftaga</string>
+    <string name="drawer_sidebar_hide_until_reply">Javob kelguncha</string>
+    <string name="drawer_sidebar_hide_forever">Butunlay</string>
+    <string name="drawer_sidebar_move_up">Yuqoriga koʻchirish</string>
+    <string name="drawer_sidebar_move_down">Pastga koʻchirish</string>
 </resources>

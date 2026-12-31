@@ -27,11 +27,8 @@
     <string name="drawer_shortcut_previous">Phiên trước</string>
     <string name="drawer_shortcut_next">Phiên tiếp theo</string>
 
-    <!-- Archived page -->
+    <!-- Archived search results -->
     <string name="drawer_archived">Đã lưu trữ</string>
-    <string name="drawer_archived_search_placeholder">Tìm phiên đã lưu trữ</string>
-    <string name="drawer_archived_empty">Không có phiên đã lưu trữ</string>
-    <string name="drawer_no_results">Không có kết quả</string>
 
     <!-- Session row actions -->
     <string name="drawer_row_selected">Đã chọn</string>
@@ -182,4 +179,31 @@
     <string name="drawer_appearance_preview_change_scroll">Giữ nguyên vị trí cuộn khi văn bản xuất hiện.</string>
     <string name="drawer_appearance_preview_change_tools">Giúp **tiến trình công cụ** dễ theo dõi.</string>
     <string name="drawer_notifications_change_error">Không thể thay đổi thông báo. Hãy thử lại.</string>
+
+    <!-- Sidebar sort, sections and hide -->
+    <string name="drawer_sidebar_sort_recent">Gần đây</string>
+    <string name="drawer_sidebar_sort_manual">Thủ công</string>
+    <string name="drawer_sidebar_hidden_until_reply">Đã ẩn đến khi có phản hồi</string>
+    <string name="drawer_sidebar_sort">Sắp xếp</string>
+    <string name="drawer_sidebar_sections">Các mục</string>
+    <string name="drawer_sidebar_new_section">Mục mới</string>
+    <string name="drawer_sidebar_new_section_ellipsis">Mục mới…</string>
+    <string name="drawer_sidebar_rename_section">Đổi tên mục</string>
+    <string name="drawer_sidebar_remove_section">Xóa mục</string>
+    <string name="drawer_sidebar_remove_from_section">Xóa khỏi mục</string>
+    <string name="drawer_sidebar_move_to_section">Chuyển vào mục</string>
+    <string name="drawer_sidebar_section_name_placeholder">Tên mục</string>
+    <string name="drawer_sidebar_create">Tạo</string>
+    <string name="drawer_sidebar_rename_named">Đổi tên %1$s</string>
+    <string name="drawer_sidebar_remove_named">Xóa %1$s</string>
+    <string name="drawer_sidebar_hide_all">Ẩn tất cả</string>
+    <string name="drawer_sidebar_hide_session">Ẩn phiên</string>
+    <string name="drawer_sidebar_hide_1h">Trong 1 giờ</string>
+    <string name="drawer_sidebar_hide_4h">Trong 4 giờ</string>
+    <string name="drawer_sidebar_hide_1d">Trong 1 ngày</string>
+    <string name="drawer_sidebar_hide_1w">Trong 1 tuần</string>
+    <string name="drawer_sidebar_hide_until_reply">Đến khi có phản hồi</string>
+    <string name="drawer_sidebar_hide_forever">Vĩnh viễn</string>
+    <string name="drawer_sidebar_move_up">Di chuyển lên</string>
+    <string name="drawer_sidebar_move_down">Di chuyển xuống</string>
 </resources>
