@@ -227,7 +227,10 @@ extension SessionFeature {
 
     case .requestDock(.customMarkTapped):
       // A choice changed: your own words became the answer, or were set aside.
-      if state.toggleCustomAnswer() { haptics.play(.selection) }
+      if state.toggleCustomAnswer() {
+        haptics.play(.selection)
+        if let id = state.dockRequestID { state.requestDock.arrival(.interacted(requestID: id)) }
+      }
       return .none
 
     case let .requestDock(.responseFinished(sessionID, id, error, dismissal)):
@@ -278,7 +281,8 @@ extension SessionFeature {
   ) -> Effect<Action> {
     guard let request = state.permissionRequests.first(where: { $0.id == id }),
           canRespond(to: id, in: state),
-          reply != .always || request.save?.isEmpty == false else { return .none }
+          reply != .always || request.save?.isEmpty == false,
+          reply == .reject || !holdsAnswer(id, in: state) else { return .none }
     if state.requestDock.requestFailures[id]?.isSettled == true {
       guard reply == .reject else { return .none }
       state.requestDock.markCompleted(id)
@@ -338,7 +342,13 @@ extension SessionFeature {
     // Settled on the server already: sending again can't take (× clears it).
     guard let form = state.formRequests.first(where: { $0.id == id }),
           canRespond(to: id, in: state),
-          state.requestDock.requestFailures[id]?.isSettled != true else { return .none }
+          state.requestDock.requestFailures[id]?.isSettled != true,
+          !holdsAnswer(id, in: state) else { return .none }
+    if state.isAnsweringRequest, let page = state.dockedFormPage, page.form.id == id, let field = page.field,
+       case .some(.answer) = state.requestBar,
+       RequestDockAnswer.hasInvalidNumberDraft(state.draft, for: field) {
+      return .none
+    }
     switch form.validatedAnswer(state.formAnswers[id] ?? [:]) {
     case let .failure(error):
       state.requestErrors[id] = error.message
@@ -384,7 +394,8 @@ extension SessionFeature {
   /// Sends the bar while it answers a request: the next page, the
   /// answer, or Deny/Dismiss with its words as what to do instead.
   func sendRequestBar(_ state: inout State) -> Effect<Action> {
-    guard let id = state.dockRequestID, let bar = state.requestBar, state.respondingRequestIDs.isEmpty else { return .none }
+    guard let id = state.dockRequestID, let bar = state.requestBar, state.respondingRequestIDs.isEmpty,
+          !holdsAnswer(id, in: state) else { return .none }
     switch bar {
     case .decline:
       return dismissRequest(&state)
@@ -405,6 +416,7 @@ extension SessionFeature {
     let new = state.answerContext
     if new.wants, !state.isAnsweringRequest {
       state.beginAnswering()
+      guardArrival(&state)
       return .none
     }
     guard state.isAnsweringRequest else { return .none }
@@ -414,6 +426,7 @@ extension SessionFeature {
       // A message that was waiting on its uploads goes now, if they're done.
       return .merge(stop, sendIfUploadsFinished(&state))
     }
+    if old.requestID != new.requestID { guardArrival(&state) }
     // Compared with what the bar shows, not the last context: a reduce
     // nested in another sees the same change twice.
     guard state.answerShownTarget != new.target else { return .none }

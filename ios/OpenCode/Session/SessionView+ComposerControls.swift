@@ -156,7 +156,7 @@ extension SessionView {
           (scrollEdgeBridge.sendTransition.input as? ImagePasteTextView)?
             .finishInputSessionForProgrammaticSend(keepingFocus: false)
           messageFieldFocused = false
-          store.send(.sendTapped, animation: requestMotion)
+          store.send(.requestDismissTapped, animation: requestMotion)
         } label: {
           Group {
             if responding { ProgressView().controlSize(.small) } else { Text(verb.rawValue) }

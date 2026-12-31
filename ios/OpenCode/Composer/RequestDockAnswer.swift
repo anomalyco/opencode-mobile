@@ -120,13 +120,32 @@ enum RequestDockAnswer {
     case nil: false
     }
   }
+
+  /// Whether a non-question form field may go unanswered, as the sheet
+  /// allows: only a field the server doesn't require. Questions still wait
+  /// for an answer before Send.
+  static func isOmittable(_ field: OpenCodeFormField, in form: OpenCodeFormRequest) -> Bool {
+    !form.isQuestion && field.required != true
+  }
+
+  /// Whether the bar's words are an unreadable number: nonblank text that
+  /// doesn't parse as a number. Such a field can't fall back to unanswered,
+  /// so Send stays off until it reads as a number or is cleared.
+  static func hasInvalidNumberDraft(_ text: String, for field: OpenCodeFormField) -> Bool {
+    guard field.type == .number || field.type == .integer else { return false }
+    guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+    return OpenCodeFormValue.typedNumber(text) == nil
+  }
 }
 
 extension OpenCodeFormRequest {
-  /// Questions dock, as does a form with one simple field; anything else
-  /// opens the request sheet from the dock. Decided by the form alone, so
-  /// answering never moves it between the two.
+  /// Questions dock, as does a form with one simple field active under its
+  /// defaults; anything else opens the request sheet from the dock. Decided
+  /// by the form alone, so answering never moves it between the two.
   var fitsDock: Bool {
-    isQuestion || (fields.count == 1 && fields[0].type != .external)
+    if isQuestion { return true }
+    let asked = askedFields
+    guard asked.count == 1, asked[0].type != .external else { return false }
+    return activeFields(answers: defaultAnswers).map(\.key) == [asked[0].key]
   }
 }

@@ -6,6 +6,7 @@ Specs: [docs/network-resilience.md](../../docs/network-resilience.md), [docs/arc
 
 - `OpenCodeClient.swift` (`@Dependency(\.openCodeClient)`, V2 REST & SSE transport, wire models, `EventBatcher`, session family discovery).
 - `OpenCodeServer.swift` (`OpenCodeServer` model, `persistenceID`, Basic Auth encoding, custom header resolution — compiled into `OpenCode` and `OpenCodeShare`).
+- `OpenCodePermissionDetail.swift` (what a permission request grants, parsed once as it decodes).
 - `EpochMillis.swift` (checked wire timestamps) and `AudioInputRoute.swift` (provider routes that carry audio input).
 - `NetworkRetry.swift` (`NetworkRetry`, `RetryPolicy`, `RetryBudget`, `TransportFailure`).
 - `NetworkPath.swift` (`NetworkPathMonitor` and its split-tunnel-aware `Snapshot`, `NetworkPathClient`, `ServerContact`, `RetrySignals`).
@@ -33,5 +34,5 @@ Specs: [docs/network-resilience.md](../../docs/network-resilience.md), [docs/arc
 
 ## Verification
 
-- Unit: `ConnectionDoctorTests`, `ServerLinkTests`, `ServerLinkConnectionTests`, `OpenCodeClientDecodingTests`, `WireParsingParityTests`, `OpenCodeEventDecodingTests`, `OpenCodeClientFamilyTests`, `FamilyDiscoveryBenchmarkTests`, `NetworkRetryTests`, `WireRequestTests`, `LiveServerProbeTests` (`liveServerReadContract()`).
+- Unit: `ConnectionDoctorTests`, `ServerLinkTests`, `ServerLinkConnectionTests`, `OpenCodeClientDecodingTests`, `WireParsingParityTests`, `PermissionDetailTests`, `OpenCodeEventDecodingTests`, `OpenCodeClientFamilyTests`, `FamilyDiscoveryBenchmarkTests`, `NetworkRetryTests`, `WireRequestTests`, `LiveServerProbeTests` (`liveServerReadContract()`).
 - UI: `NetworkResilienceTests`, `~/bin/mac-sim-lease -- scripts/test-tier.sh smoke`.

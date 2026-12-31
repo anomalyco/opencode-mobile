@@ -1180,6 +1180,28 @@ extra attempts; the identity is observational only (network-resilience.md).
   “Subagent”. An MCP form's `metadata.message` (what the server is asking for, such as
   the command to approve) is drawn as plain text above the prompt in the dock and above
   the fields in the sheet, unless it only repeats the prompt.
+- `RequestArrivalGuard` holds approvals and form submits (the bar's Send for
+  questions and forms included) for 800 ms after a request takes the dock while the
+  screen is open: an arrival, the next queued request, or one picked from the queue.
+  Picking an answer, moving to another page, or a custom mark that changes the answer
+  releases it; typing in the bar doesn't. Explicit Deny (the button or inline feedback
+  composer) and Dismiss are never held, and opening the sheet keeps the guard. A request
+  already waiting in a restored snapshot or inherited by a subagent starts unguarded.
+  Only an action the reducer accepted shows progress.
+  Reducer tests opt in through `SessionTimers.requestArrivalGuard`
+  (`RequestArrivalGuardTests`).
+- `OpenCodePermissionRequest` parses once, as it decodes, a trimmed `message`, a
+  `handoff`'s `metadata.message` as `handoffMessage`, every edited file in `filePreviews`
+  (`filePreview` is the first; an entry without a name borrows a resource only when that
+  match is unambiguous), `detail` (`artifact_publish` targets and `external_directory`
+  scope, where any `*` means anywhere) and, independently of it, `automation` (set for
+  every unattended grant, named or not). Except for `message` and `filePreview`, the
+  dock doesn't render these yet (`PermissionDetailTests`).
+- A form field marked `hidden` is never asked. Its default still goes with the answer,
+  and later fields' conditions still read it. A form with one active asked field beside
+  hidden ones still docks; when hidden defaults leave no active field it opens the sheet,
+  and a docked optional form field can be sent unanswered like the sheet's. `placeholder`
+  decodes but isn't drawn yet (`HiddenFormFieldTests`).
 - Switching into a session whose snapshot was answering a request while a live standard
   call owns audio (or starting a call from a pushed subagent) ends `isAnsweringRequest` at once
   (`HomeFeature.finishDetailTransition`, `startCallOnTop`). When `SessionView` switches

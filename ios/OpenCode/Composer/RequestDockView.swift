@@ -24,7 +24,8 @@ struct RequestDockView: View {
   /// docked one's, the panel draws the reducer's fold (`fold`).
   @State private var collapseFor: CollapseTarget?
   @State private var drag: CollapseDrag?
-  /// The action last sent, so only its button shows progress.
+  /// The action last sent, so only its button shows progress. A tap the
+  /// arrival guard dropped sent nothing.
   @State private var sentAction: DockAction?
   /// The edit permission whose inline diff the reader folded.
   @State private var collapsedDiffID: String?
@@ -661,8 +662,8 @@ struct RequestDockView: View {
           store.send(.requestDock(.permissionDenyCancelled), animation: motion)
         },
         onSubmit: { message in
-          sentAction = .deny
           store.send(.permissionReplyTapped(permission.id, .reject, message: message), animation: motion)
+          sentAction = responding(permission.id) ? .deny : nil
         },
         errorContent: {
           errorLine(permission.id, isForm: false)
@@ -871,8 +872,8 @@ struct RequestDockView: View {
       let save = permission.save ?? []
       let saves = !save.isEmpty
       Button {
-        sentAction = .allow
         store.send(.permissionReplyTapped(permission.id, saves ? .always : .once), animation: motion)
+        sentAction = responding(permission.id) ? .allow : nil
       } label: {
         buttonLabel("Allow", sending: responding(permission.id) && sentAction == .allow)
       }
