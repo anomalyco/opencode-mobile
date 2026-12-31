@@ -183,7 +183,7 @@ struct RequestAndRunErrorRegressionTests {
       ("provider.chatgpt-workspace-limit", "ChatGPT usage limit reached"),
     ]
     for (kind, expectedLine) in mappedLimits {
-      let item = OpenCodeRunError(type: kind, message: "Limit hit")
+      let item = OpenCodeRunError(type: kind, message: "")
       #expect(item.line == expectedLine)
       #expect(item.action == .switchModel)
     }

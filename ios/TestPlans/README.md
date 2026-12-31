@@ -62,6 +62,9 @@ Without the flag, preflight failures stop the run before building.
   extra `UIWindow`s and first responders, `TuningStore.shared` overrides, and
   `@Shared` keys), resets any dirty state so later tests start clean, and fails the
   leaking test with the probe name and leaked value.
+- **App storage:** Each Swift Testing test keeps `@Shared(.appStorage)` values in an emptied,
+  plainly named `UserDefaults` suite (`TestIsolationGuard+AppStorage.swift`). swift-sharing's
+  path-named `UserDefaults.inMemory` can read back a stale value on iOS simulators.
 - **Unmocked network block:** `NetworkBlockURLProtocol` rejects real HTTP/HTTPS/WS/WSS
   requests in unit tests and fails the test with the HTTP method and host (no path, query,
   or credentials). Local `URLProtocol` fixtures register their host with

@@ -59,8 +59,6 @@ struct HomeView: View {
   @State var catchUpFocusRequests = 0
   @State private var catchUpPreviews = CatchUpPreviewStores()
   @Shared(.savedServers) var savedServers
-  /// Inbox Sidebar (experimental): the drawer lists sessions as an inbox.
-  @Shared(.experimental(.inboxSidebar)) var inboxSidebarSwitch
   /// Quick Session Opening (experimental): a tapped session's header and
   /// drawer answer before the session is built (`SessionOpening`).
   @Shared(.experimental(.quickSessionOpening)) private var quickSessionOpeningSwitch
@@ -148,10 +146,8 @@ struct HomeView: View {
           onArrived: {
             if !$0 { pinDrag.cancelDrag(immediate: true) }
             // The Archived page belongs to one visit too: once the drawer is
-            // shut, it opens on the inbox again.
+            // shut, it opens on the list again.
             if !$0, store.inboxSidebarStatus.archived.isShown { store.send(.inboxSidebar(.archived(.pageShown(false)))) }
-            // So does a selection.
-            if !$0, store.inboxSidebarStatus.selection != nil { store.send(.inboxSidebar(.selection(.ended))) }
             if $0, search.isSearching, !search.isFocused { search.requestFocus() }
             store.send(.sessionDrawerArrived(isOpen: $0))
           },
@@ -569,24 +565,12 @@ struct HomeView: View {
   /// and the search button, whose glass
   /// stretches over the title into the search field (`DrawerSearchPill`).
   var drawerHeader: some View {
-    let inbox = ExperimentalFeature.inboxSidebar.isActive(inboxSidebarSwitch)
-    return ZStack(alignment: .trailing) {
-      Group {
-        if inbox {
-          // Inbox Sidebar: Select stands beside search and fades with the title.
-          HStack(spacing: DrawerTunables.searchGap.value) {
-            drawerTitle
-              .frame(maxWidth: .infinity, alignment: .leading)
-            InboxSelectButton(store: store, willSelect: endSearch)
-          }
-        } else {
-          drawerTitle
-        }
-      }
-      .padding(.leading, DrawerMetrics.textInset)
-      .padding(.trailing, DrawerSearchPill.size + DrawerTunables.searchGap.value)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .modifier(DrawerSearchTitleFade(state: search))
+    ZStack(alignment: .trailing) {
+      drawerTitle
+        .padding(.leading, DrawerMetrics.textInset)
+        .padding(.trailing, DrawerSearchPill.size + DrawerTunables.searchGap.value)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .modifier(DrawerSearchTitleFade(state: search))
       DrawerSearchPill(
         state: search,
         store: store,
@@ -594,7 +578,6 @@ struct HomeView: View {
         onEnd: endSearch
       )
     }
-    .modifier(InboxSelectionSwap(store: store, isOn: inbox) { InboxSelectionHeader(store: store) })
     .windowControlsClearance()
   }
 

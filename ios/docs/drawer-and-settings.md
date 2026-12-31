@@ -197,21 +197,10 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   servers are saved, Session count; `Actions`: Pin, Mark read, Hide), and local
   `Hide` (1 hour, 4 hours, 1 day, 1 week, until reply, forever, plus `Hide all`
   on Recent and project headers) feeding a bottom `Hidden` section that starts
-  collapsed and wakes automatically on timer expiry, new reply, or pending
-  request. All sidebar preferences and sections stay phone-local. The
+  collapsed and wakes automatically on timer expiry, new reply (a later
+  `time.idle`, never a metadata edit), or pending request. All sidebar preferences and sections stay phone-local. The
   experimental `sidebar-needs-attention-only` switch restricts the top Status
-  bucket to questions and approvals under `Needs attention`. The
-  Inbox Sidebar experiment (off by default, [experiments.md](experiments.md#inbox-sidebar-oc-598))
-  replaces the list's look while on; it adds no second list or selector. Its prior art:
-  the desktop's Inbox mode (`inbox-model.ts`: Needs attention, Recent and Archived, a
-  Working shelf, bold unread titles, archive as `session.update({archived: true})`); T3
-  Code's thread list (attention first, unseen dot, swipes gated on server capabilities);
-  Conductor (one item per workspace, archive keeps the list focused, History restores).
-  Its Select (Android's drawer selection, opencode-android #55) ticks several sessions to
-  Mark as Read or Unread, Archive, Delete (“Delete N Sessions?” asks once), Mute or Select
-  All, in edit mode rather than on a hold, which stays the row's
-  ([experiments.md](experiments.md#selecting-several-sessions)). The default list has no
-  selection.
+  bucket to questions and approvals under `Needs attention`.
 - Launch into the remembered last-viewed session (its persisted transcript draws the
   first frame), else a draft; a newly connected server opens a draft. What a launch or
   a return after 60 minutes in the background (`HomeFeature.newSessionAfterAway`, timed
@@ -291,8 +280,8 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   `archived=false` and drop any a server still lists; `session.archived` /
   `session.unarchived` hide or bring one back live (unarchiving one off the page
   refreshes the list). An open session archived elsewhere stays open.
-- **Archive** stays in the experimental Inbox Sidebar's row hold menu and the session header's ⋯
-  menu above Delete Session (`archivebox`, not destructive); the default drawer's row hold menu
+- **Archive** stays in the session header's ⋯
+  menu above Delete Session (`archivebox`, not destructive); the drawer's row hold menu
   and VoiceOver actions use local **Hide** (and **Unhide** when hidden) instead: `PATCH /api/session/{id} {archived: true}` as desktop
   (`InboxSidebarFeature.archiveTapped`). The row leaves at once
   (`InboxSidebarFeature.Status.archivedIDs` is out of `visibleSessions`) with the list's
@@ -302,7 +291,7 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   is. The open session stays open.
 - **Archived** sits after the last row once every page is read (not while searching;
   `DrawerListItem.archived`, `archivebox`, a chevron) and pushes the Archived page
-  (search, open, Unarchive, Delete; [experiments.md](experiments.md#archived-page)) over
+  (search, open, Unarchive, Delete; [below](#archived-page)) over
   the drawer, the root of a `NavigationStack` with its bar hidden (`DrawerNavigation`).
 - The look is D-66's Sidebar Grey: a title-size title, more room above Pinned and
   Recents, and 10 pt highlights with text on the same 20 pt edge. Type keeps D-51's
@@ -428,7 +417,7 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
 - **Project Icons** (OC-419, D-88 option 9, D-92), on for everyone since p217: each session row
   in Pinned and Recents leads with a 20 × 20 pt continuous rounded `DrawerListProjectTile`
   (`drawer.projectIcon.size`, `drawer.projectIcon.cornerRadius = 5.5`, `drawer.projectIcon.gap = 9`;
-  also shown via `ProjectIconTile` in `DraftProjectList`, `ProjectPickerSheet`, `InboxSidebarList`,
+  also shown via `ProjectIconTile` in `DraftProjectList`, `ProjectPickerSheet`,
   and `ArchivedSessionsPage`)
   followed by the one-line session title and the trailing status indicator (`DrawerListActivityRing`
   when running, turned by a `RenderServerLoop` so it's still turning after its cell is reused or the
@@ -610,7 +599,7 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   takes for a scroll, reads nothing. Tap
   selects (cached sessions mark read and send `POST /view` at once; uncached sessions defer `markReadLocally`, `syncSeenWatermark`, and `POST /view` via `awaitsInitialViewReceipt` until `hasRenderedFirstContentFrame && initialTranscriptIsFresh && loadError == nil` holds on `firstContentFrameRendered` or `acceptedTranscriptUpdated`, so failed or abandoned loads stay unread on phone and server while a later successful retry/refresh settles both together), hold opens the context menu (Pin/Unpin · Rename · Read/Unread · Archive · Delete,
   with Unhide only for legacy hidden rows, and Open in New Window first where windows are available) beside the held row. The menu is
-  `SessionRowMenu` (`SessionRowMenu.swift`), one definition the Inbox Sidebar's rows share.
+  `SessionRowMenu` (`SessionRowMenu.swift`).
   **Rename** (`pencil`, `SessionRenamePrompt` / `RenameSessionAlertModifier`) opens a
   “Rename Session” alert with UUID-keyed `@State` text (outside the dismissed prompt,
   matching `RenameServerAlertModifier`), calls `PATCH /api/session/{id}` via
@@ -721,6 +710,51 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   only the mask's offset and that opacity change; a row at rest has no mask. Reduce
   Motion: no slide, no mask. The time is also the row's accessibility value.
   `-lab-reveal-trace`.
+
+### Archived page
+
+As desktop's Archived list and Android's Archived page (opencode-android #52, #56), the
+drawer can bring archived sessions back. The page opens from the drawer's **Archived** row
+after its last session.
+
+- **The row.** Each time the drawer shows (not while the page is open) it reads the first
+  page of the server's archived roots, `GET /api/session?parentID=null&archived=true&order=desc&limit=50`
+  (`archivedSessionPage`, `InboxSidebarFeature+Archived.swift`). While that lists any, an
+  **Archived** row (`archivebox`, a chevron) sits after the last session (V2 offers a cursor
+  after any non-empty page, so a page shorter than the limit ends the list). A failed read
+  never shows an empty list: the row keeps what it knew, or stays away until a read lands.
+- **The page.** The row pushes the Archived page over the whole drawer: the drawer is the
+  root of a `NavigationStack` that hides its bar (`DrawerNavigation`, state in
+  `ArchivedSessions.isShown`), so the page has the system bar, back button and back swipe
+  (a rightward drag on a page pushed in the drawer is its back swipe, not the drawer's:
+  `onDrawerPage`). Closing the drawer pops it. Rows show the title, a short age (“now”, “5m”,
+  “3h”, “2d”, then the date) and the project, newest
+  first; the last row's spinner reads the next page (`cursor`), and a failed page keeps the list
+  with “Couldn’t load more archived sessions” and Try Again (`.tap`). Empty states: a spinner
+  while the first read runs, “Couldn’t load archived sessions” with Try Again, “No Archived
+  Sessions”, or no results for the search.
+- **Search Archived.** The field under the title filters what's loaded at once and, after
+  250 ms (cancelled by further typing or by leaving the page), asks the server
+  (`archived=true&search=`) unless the loaded list is already the whole list; its matches
+  page the same way.
+- **Open.** A tap opens the session as any session (it joins Home's `sessions`, still
+  archived, as an adopted search result: no list shows it, snapshots keep it).
+- **Unarchive** (swipe left; the full swipe): `PATCH /api/session/{id} {archived: false}`,
+  idempotent, `.tap`. The row leaves the page at once; once the server answers, the session is
+  back in the drawer at the top (V2 stamps `time.updated`) without waiting for a snapshot. A
+  failure brings the row back with “Couldn’t unarchive “title”. …” for 3 s and `.error`, as
+  Archive's does.
+- **Delete** (swipe left, beside Unarchive): the drawer's Delete, with its confirmation; the
+  row leaves at once and comes back if the delete fails.
+- **Live.** A session archived here or `session.archived` from another client joins
+  the top of the page (once its list is read); `session.unarchived` and `session.deleted`
+  take one off. A page read in flight leaves out what left meanwhile.
+- **Lab.** `POST /lab/other-session {"action":"archived","count":60}` seeds archived sessions
+  (scripts/SESSION_LAB.md).
+- Tests: `InboxSidebarArchivedTests` (with `ArchivedSessionsClientTests` and
+  `ArchivedPageGestureTests` in its file), `InboxSidebarTests`,
+  `NetworkRetryWireTests.unarchivingASessionPatchesArchivedAndRidesOutADrop`,
+  `scripts/test_session_lab.py` (the lab's archived routes).
 
 ### Catch Up
 
@@ -1029,9 +1063,7 @@ window and every path below is off there (`SceneWindows.isSupported`,
   scope so `HomeView.body` and drawer chrome are never invalidated by search keystrokes).
   Each iPad window’s shortcuts and hold-⌘ HUD reflect and act on the focused window alone:
   - `⌘1`–`⌘9`: jump directly to the top nine sessions in the sidebar’s visible order —
-    Pinned (pin order) then Recents (newest first) matching `drawerSessions` in the default
-    sidebar, or `inboxSidebarOrderedSessions()` (Needs Input → Unread → Newest, ignoring
-    pins and avoiding cached transcript / project reads) when Inbox Sidebar is on; empty
+    Pinned (pin order) then Recents (newest first) matching `drawerSessions`; empty
     while switching servers (ghost state). Slots past the session count are omitted from
     the hold-⌘ HUD. Already viewing the target on top (`topDetail?.session?.id == targetID`)
     is a quiet no-op; when a subagent is pushed over that root, selecting the root sends
@@ -1046,8 +1078,8 @@ window and every path below is off there (`SceneWindows.isSupported`,
     `DrawerSearchState.focusRequest`, and slide-over arrival retry).
   - `⇧⌘N`: starts a new session (avoiding `⌘N`, which opens a new iPadOS window), disabled
     while disconnected.
-  - **Guards:** all session shortcuts block while Settings, What’s New, Catch Up, Inbox
-    multi-select, the Archived page, delete/rename prompts, feedback/trace sheets,
+  - **Guards:** all session shortcuts block while Settings, What’s New, Catch Up,
+    the Archived page, delete/rename prompts, feedback/trace sheets,
     session-level overlays on the root or any pushed subagent (pickers/sheets, folder
     browser, shell output, in-app browser, App Store voice AI consent), UIKit modal
     presentations over the window (media viewer, camera, queued messages), app-level

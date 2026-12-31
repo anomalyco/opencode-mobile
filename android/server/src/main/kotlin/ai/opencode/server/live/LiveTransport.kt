@@ -32,15 +32,23 @@ import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.serializer
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.Connection
+import okhttp3.EventListener
+import okhttp3.Handshake
 import okhttp3.HttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import okio.AsyncTimeout
 import java.io.ByteArrayInputStream
 import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.net.SocketTimeoutException
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
@@ -149,15 +157,69 @@ internal suspend fun Call.awaitResponse(maxBytes: Long = MAX_RESPONSE_BYTES): Ra
     })
 }
 
-internal fun OkHttpClient.withTimeout(timeout: Duration, followsRedirects: Boolean = true): OkHttpClient {
+internal val DEFAULT_TIMEOUT = 10.seconds
+
+internal fun OkHttpClient.withTimeout(timeout: Duration, followsRedirects: Boolean = true, connectTimeout: Duration = timeout): OkHttpClient {
     val millis = timeout.inWholeMilliseconds
+    val connectMillis = connectTimeout.inWholeMilliseconds
     return newBuilder()
-        .connectTimeout(millis, TimeUnit.MILLISECONDS)
+        .connectTimeout(connectMillis, TimeUnit.MILLISECONDS)
         .readTimeout(millis, TimeUnit.MILLISECONDS)
-        .writeTimeout(millis, TimeUnit.MILLISECONDS)
+        .writeTimeout(connectMillis, TimeUnit.MILLISECONDS)
         .followRedirects(followsRedirects)
         .followSslRedirects(followsRedirects)
         .build()
+}
+
+/** OkHttp bounds the TLS handshake by the read timeout, so a long read needs its own limit there. */
+private class HandshakeDeadline(private val call: Call, limit: Duration) : EventListener() {
+    @Volatile var expired = false
+        private set
+    private var armed = false
+    private val deadline = object : AsyncTimeout() {
+        override fun timedOut() {
+            expired = true
+            call.cancel()
+        }
+    }.apply { timeout(limit.inWholeMilliseconds, TimeUnit.MILLISECONDS) }
+
+    override fun secureConnectStart(call: Call) = synchronized(this) {
+        if (!armed && !expired) {
+            armed = true
+            deadline.enter()
+        }
+    }
+
+    override fun secureConnectEnd(call: Call, handshake: Handshake?) = disarm()
+
+    override fun connectFailed(call: Call, inetSocketAddress: InetSocketAddress, proxy: Proxy, protocol: Protocol?, ioe: IOException) = disarm()
+
+    override fun connectionAcquired(call: Call, connection: Connection) = disarm()
+
+    fun disarm() = synchronized(this) {
+        if (armed) {
+            armed = false
+            deadline.exit()
+        }
+    }
+}
+
+internal suspend fun OkHttpClient.awaitResponse(request: Request, handshakeTimeout: Duration?): RawResponse {
+    if (handshakeTimeout == null) return newCall(request).awaitResponse()
+    var deadline: HandshakeDeadline? = null
+    val previous = eventListenerFactory
+    val client = newBuilder().eventListenerFactory { call ->
+        previous.create(call) + HandshakeDeadline(call, handshakeTimeout).also { deadline = it }
+    }.build()
+    val call = client.newCall(request)
+    try {
+        return call.awaitResponse()
+    } catch (error: IOException) {
+        if (deadline?.expired == true) throw SocketTimeoutException("TLS handshake timed out").apply { initCause(error) }
+        throw error
+    } finally {
+        deadline?.disarm()
+    }
 }
 
 internal fun requestBody(method: String, body: ByteArray?): RequestBody? = when {
@@ -195,16 +257,17 @@ internal suspend inline fun <reified T> request(
     query: List<Pair<String, String>> = emptyList(),
     method: String = "GET",
     body: ByteArray? = null,
-    timeout: Duration = 10.seconds,
+    timeout: Duration = DEFAULT_TIMEOUT,
     idempotency: RequestIdempotency? = null,
     retry: RetryPolicy? = null,
     followsRedirects: Boolean = true,
     isConnectionProbe: Boolean = false,
+    connectTimeout: Duration = timeout,
     server: OpenCodeServer,
 ): T {
     val response = perform(
         path, query, method, body, timeout, idempotency, retry, followsRedirects,
-        isConnectionProbe = isConnectionProbe, server = server,
+        isConnectionProbe = isConnectionProbe, connectTimeout = connectTimeout, server = server,
     )
     return decodedAs(response.data)
 }
@@ -229,12 +292,13 @@ internal suspend fun perform(
     query: List<Pair<String, String>> = emptyList(),
     method: String = "GET",
     body: ByteArray? = null,
-    timeout: Duration = 10.seconds,
+    timeout: Duration = DEFAULT_TIMEOUT,
     idempotency: RequestIdempotency? = null,
     retry: RetryPolicy? = null,
     followsRedirects: Boolean = true,
     longPoll: Boolean = false,
     isConnectionProbe: Boolean = false,
+    connectTimeout: Duration = timeout,
     server: OpenCodeServer,
 ): MeasuredResponse {
     val url = server.endpoint(path, query) ?: throw OpenCodeClientError(localized(R.string.server_error_invalid_url))
@@ -261,7 +325,7 @@ internal suspend fun perform(
             val sentAt = Clock.liveValue.now()
             try {
                 performOnce(
-                    targetURL, path, method, body, timeout, followsRedirects, longPoll, isConnectionProbe,
+                    targetURL, path, method, body, timeout, connectTimeout, followsRedirects, longPoll, isConnectionProbe,
                     interruptibleSince = if (interruptible) epoch else null, server = target,
                 )
             } catch (error: OpenCodeClientError) {
@@ -297,6 +361,7 @@ private suspend fun performOnce(
     method: String,
     body: ByteArray?,
     timeout: Duration,
+    connectTimeout: Duration,
     followsRedirects: Boolean,
     longPoll: Boolean,
     isConnectionProbe: Boolean,
@@ -320,8 +385,8 @@ private suspend fun performOnce(
     // may be cut off).
     val response = try {
         val send: suspend () -> RawResponse = {
-            val client = (if (longPoll) transport.longPoll else transport.request).withTimeout(timeout, followsRedirects)
-            client.newCall(builder.build()).awaitResponse()
+            val client = (if (longPoll) transport.longPoll else transport.request).withTimeout(timeout, followsRedirects, connectTimeout)
+            client.awaitResponse(builder.build(), handshakeTimeout = connectTimeout.takeIf { it < timeout })
         }
         if (interruptibleSince != null) untilLinkChanges(interruptibleSince, server, link, send) else send()
     } catch (changed: LinkChanged) {

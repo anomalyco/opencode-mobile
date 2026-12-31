@@ -90,8 +90,7 @@ struct SessionKeyboardShortcutsTests {
 
     let snapshot = SessionKeyboardShortcuts.snapshot(
       state: state,
-      isSearching: false,
-      useInboxSidebar: false
+      isSearching: false
     )
     #expect(snapshot.orderedSessionIDs == ["pin_first", "pin_second", "recent_new", "recent_old"])
     #expect(snapshot.directEntries.map(\.id) == ["pin_first", "pin_second", "recent_new", "recent_old"])
@@ -101,8 +100,7 @@ struct SessionKeyboardShortcutsTests {
     state.switchingTo = otherServer
     let switching = SessionKeyboardShortcuts.snapshot(
       state: state,
-      isSearching: false,
-      useInboxSidebar: false
+      isSearching: false
     )
     #expect(switching.isBlockedByOverlay)
     #expect(switching.orderedSessionIDs.isEmpty)
@@ -111,36 +109,6 @@ struct SessionKeyboardShortcutsTests {
     #expect(switching.relativeTarget(.next) == nil)
     #expect(!switching.canFocusSearch)
     #expect(!switching.canStartNewSession)
-  }
-
-  // MARK: - Inbox Sidebar order
-
-  @Test func inboxSidebarOrderMatchesNeedsInputUnreadNewestIgnoringPins() {
-    let sessions = [
-      session("read_old", updated: 100),
-      session("unread_new", updated: 400, unread: true),
-      session("waiting", updated: 50),
-      session("newest_read", updated: 500),
-      session("unread_old", updated: 200, unread: true),
-      session("archived", updated: 900, unread: true, archived: 1_700_000_000_000),
-      session("subagent", updated: 950, parentID: "newest_read", unread: true),
-    ]
-    var state = makeHome(sessions: sessions, openSession: sessions[3])
-    state.attentionSessionIDs = ["waiting"]
-    // Pin read_old — Inbox Sidebar must ignore pins.
-    state.$pinnedSessionKeys.withLock { $0 = [state.sessionKey("read_old")] }
-    defer { state.$pinnedSessionKeys.withLock { $0 = [] } }
-
-    let expectedInboxOrder = state.inboxSidebarRows().map(\.id)
-    #expect(expectedInboxOrder == ["waiting", "unread_new", "unread_old", "newest_read", "read_old"])
-
-    let snapshot = SessionKeyboardShortcuts.snapshot(
-      state: state,
-      isSearching: false,
-      useInboxSidebar: true
-    )
-    #expect(snapshot.orderedSessionIDs == expectedInboxOrder)
-    #expect(snapshot.directEntries.map(\.id) == expectedInboxOrder)
   }
 
   // MARK: - Direct ⌘1–⌘9 resolution
@@ -156,7 +124,7 @@ struct SessionKeyboardShortcutsTests {
       return session("s\(index)", title: title, updated: TimeInterval(100 - index))
     }
     let state = makeHome(sessions: sessions, openSession: sessions[0])
-    let snapshot = SessionKeyboardShortcuts.snapshot(state: state, isSearching: false, useInboxSidebar: false)
+    let snapshot = SessionKeyboardShortcuts.snapshot(state: state, isSearching: false)
 
     #expect(snapshot.orderedSessionIDs.count == 12)
     #expect(snapshot.directEntries.count == 9)
@@ -181,7 +149,7 @@ struct SessionKeyboardShortcutsTests {
     // Fewer than 9 sessions omit unused slots.
     sessions = Array(sessions.prefix(3))
     let small = makeHome(sessions: sessions, draft: true)
-    let smallSnap = SessionKeyboardShortcuts.snapshot(state: small, isSearching: false, useInboxSidebar: false)
+    let smallSnap = SessionKeyboardShortcuts.snapshot(state: small, isSearching: false)
     #expect(smallSnap.directEntries.count == 3)
     #expect(smallSnap.directTarget(slot: 3) == "s3")
     #expect(smallSnap.directTarget(slot: 4) == nil)
@@ -194,7 +162,7 @@ struct SessionKeyboardShortcutsTests {
     var state = makeHome(sessions: [root, second, child], openSession: root)
     state.pushSubagent(child)
 
-    let snapshot = SessionKeyboardShortcuts.snapshot(state: state, isSearching: false, useInboxSidebar: false)
+    let snapshot = SessionKeyboardShortcuts.snapshot(state: state, isSearching: false)
     #expect(snapshot.rootSessionID == "root")
     #expect(snapshot.topSessionID == "child")
     // Slot 1 is "root", which differs from topSessionID ("child") -> resolves to "root".
@@ -213,7 +181,7 @@ struct SessionKeyboardShortcutsTests {
     #expect(store.state.subagentStack.isEmpty)
     #expect(store.state.topDetail?.session?.id == "root")
 
-    let afterPop = SessionKeyboardShortcuts.snapshot(state: store.state, isSearching: false, useInboxSidebar: false)
+    let afterPop = SessionKeyboardShortcuts.snapshot(state: store.state, isSearching: false)
     #expect(afterPop.directTarget(slot: 1) == nil)
     await store.finish()
   }
@@ -229,32 +197,28 @@ struct SessionKeyboardShortcutsTests {
 
     let atFirst = SessionKeyboardShortcuts.snapshot(
       state: makeHome(sessions: sessions, openSession: sessions[0]),
-      isSearching: false,
-      useInboxSidebar: false
+      isSearching: false
     )
     #expect(atFirst.relativeTarget(.previous) == nil)
     #expect(atFirst.relativeTarget(.next) == "middle")
 
     let atMiddle = SessionKeyboardShortcuts.snapshot(
       state: makeHome(sessions: sessions, openSession: sessions[1]),
-      isSearching: false,
-      useInboxSidebar: false
+      isSearching: false
     )
     #expect(atMiddle.relativeTarget(.previous) == "first")
     #expect(atMiddle.relativeTarget(.next) == "last")
 
     let atLast = SessionKeyboardShortcuts.snapshot(
       state: makeHome(sessions: sessions, openSession: sessions[2]),
-      isSearching: false,
-      useInboxSidebar: false
+      isSearching: false
     )
     #expect(atLast.relativeTarget(.previous) == "middle")
     #expect(atLast.relativeTarget(.next) == nil)
 
     let empty = SessionKeyboardShortcuts.snapshot(
       state: makeHome(sessions: [], draft: true),
-      isSearching: false,
-      useInboxSidebar: false
+      isSearching: false
     )
     #expect(empty.relativeTarget(.previous) == nil)
     #expect(empty.relativeTarget(.next) == nil)
@@ -267,8 +231,7 @@ struct SessionKeyboardShortcutsTests {
 
     let onDraft = SessionKeyboardShortcuts.snapshot(
       state: makeHome(sessions: [active1, active2], draft: true),
-      isSearching: false,
-      useInboxSidebar: false
+      isSearching: false
     )
     #expect(onDraft.rootSessionID == nil)
     #expect(onDraft.relativeTarget(.next) == "a1")
@@ -277,8 +240,7 @@ struct SessionKeyboardShortcutsTests {
     // Viewing an archived session that is excluded from the sidebar list.
     let onArchived = SessionKeyboardShortcuts.snapshot(
       state: makeHome(sessions: [active1, active2, archived], openSession: archived),
-      isSearching: false,
-      useInboxSidebar: false
+      isSearching: false
     )
     #expect(onArchived.rootSessionID == "arch")
     #expect(onArchived.orderedSessionIDs == ["a1", "a2"])
@@ -294,7 +256,7 @@ struct SessionKeyboardShortcutsTests {
     var state = makeHome(sessions: [first, middle, last, child], openSession: middle)
     state.pushSubagent(child)
 
-    let snapshot = SessionKeyboardShortcuts.snapshot(state: state, isSearching: false, useInboxSidebar: false)
+    let snapshot = SessionKeyboardShortcuts.snapshot(state: state, isSearching: false)
     #expect(snapshot.rootSessionID == "middle")
     #expect(snapshot.topSessionID == "child")
     #expect(snapshot.relativeTarget(.previous) == "first")
@@ -316,7 +278,6 @@ struct SessionKeyboardShortcutsTests {
       let snap = SessionKeyboardShortcuts.snapshot(
         state: s,
         isSearching: false,
-        useInboxSidebar: false,
         isBlockedByAppOverlay: appOverlay
       )
       #expect(snap.isBlockedByOverlay, "\(label): overlay must block")
@@ -331,7 +292,6 @@ struct SessionKeyboardShortcutsTests {
     assertAllBlocked({ $0.isSettingsShown = true }, label: "Settings")
     assertAllBlocked({ $0.whatsNew.isPresented = true }, label: "What's New")
     assertAllBlocked({ $0.catchUp = HomeFeature.CatchUp(queue: ["s1"], returnSessionID: "s1") }, label: "Catch Up")
-    assertAllBlocked({ $0.inboxSidebarStatus.selection = InboxSidebarSelection(ids: ["s1"]) }, label: "Inbox multi-select")
     assertAllBlocked({ $0.inboxSidebarStatus.archived.isShown = true }, label: "Archived page")
     assertAllBlocked({ $0.pendingDeletion = sessions[0] }, label: "Pending deletion")
     assertAllBlocked({ $0.pendingRename = SessionRenamePrompt(id: UUID(0), sessionID: "s1", originalTitle: "s1") }, label: "Pending rename")
@@ -341,8 +301,7 @@ struct SessionKeyboardShortcutsTests {
     // Active search disables ⌘1–⌘9 and ⌥⌘↑/↓ while keeping ⌘F and ⇧⌘N available.
     let whileSearching = SessionKeyboardShortcuts.snapshot(
       state: base,
-      isSearching: true,
-      useInboxSidebar: false
+      isSearching: true
     )
     #expect(!whileSearching.isBlockedByOverlay)
     #expect(whileSearching.isSearchActive)
@@ -356,7 +315,7 @@ struct SessionKeyboardShortcutsTests {
     // Non-empty query also disables session navigation even if `isSearching` wasn't set.
     var withQuery = base
     withQuery.search = "s2"
-    let querySnap = SessionKeyboardShortcuts.snapshot(state: withQuery, isSearching: false, useInboxSidebar: false)
+    let querySnap = SessionKeyboardShortcuts.snapshot(state: withQuery, isSearching: false)
     #expect(querySnap.isSearchActive)
     #expect(!querySnap.canNavigateSessions)
     #expect(querySnap.directTarget(slot: 1) == nil)
@@ -365,7 +324,7 @@ struct SessionKeyboardShortcutsTests {
     // Disconnected blocks ⇧⌘N while still allowing session navigation and search.
     var disconnected = base
     disconnected.connectionStatus = .disconnected
-    let discSnap = SessionKeyboardShortcuts.snapshot(state: disconnected, isSearching: false, useInboxSidebar: false)
+    let discSnap = SessionKeyboardShortcuts.snapshot(state: disconnected, isSearching: false)
     #expect(!discSnap.canStartNewSession)
     #expect(discSnap.canFocusSearch)
     #expect(discSnap.canNavigateSessions)
@@ -391,8 +350,8 @@ struct SessionKeyboardShortcutsTests {
     window1.isSettingsShown = true
     window2.isSettingsShown = false
 
-    let snap1 = SessionKeyboardShortcuts.snapshot(state: window1, isSearching: false, useInboxSidebar: false)
-    let snap2 = SessionKeyboardShortcuts.snapshot(state: window2, isSearching: false, useInboxSidebar: false)
+    let snap1 = SessionKeyboardShortcuts.snapshot(state: window1, isSearching: false)
+    let snap2 = SessionKeyboardShortcuts.snapshot(state: window2, isSearching: false)
 
     // Window 1 is blocked by its own Settings; Window 2 stays fully navigable on its own sessions.
     #expect(snap1.isBlockedByOverlay)
@@ -428,7 +387,6 @@ struct SessionKeyboardShortcutsTests {
       let snap = SessionKeyboardShortcuts.snapshot(
         state: state,
         isSearching: false,
-        useInboxSidebar: false,
         hasPresentedModal: hasPresentedModal
       )
       #expect(snap.isBlockedByOverlay, "\(label): must block shortcuts")
@@ -512,8 +470,7 @@ struct SessionKeyboardShortcutsTests {
     withCall.sessionDetail?.voice = liveVoice
     let callSnap = SessionKeyboardShortcuts.snapshot(
       state: withCall,
-      isSearching: false,
-      useInboxSidebar: false
+      isSearching: false
     )
     #expect(!callSnap.isBlockedByOverlay)
     #expect(callSnap.canNavigateSessions)
@@ -550,72 +507,7 @@ struct SessionKeyboardShortcutsTests {
     #expect(!SessionKeyboardShortcuts.hasPresentedModalController(in: window))
   }
 
-  // MARK: - Inbox Sidebar lightweight ordering & Equatable scene
-
-  @Test func inboxSidebarShortcutsAvoidObservingTranscriptCacheAndProjects() {
-    let sessions = [
-      session("read_old", updated: 100),
-      session("unread_new", updated: 400, unread: true),
-      session("waiting", updated: 50),
-      session("newest_read", updated: 500),
-    ]
-    let storage = ProtectedFileStorage.inMemory()
-    let persistence = TranscriptCachePersistence.make(storage: storage)
-
-    withDependencies {
-      $0.defaultInMemoryStorage = InMemoryStorage()
-      $0.defaultFileStorage = .inMemory
-      $0.transcriptCachePersistence = persistence
-    } operation: {
-      var initial = HomeFeature.State(
-        server: server,
-        snapshot: .init(
-          projects: [OpenCodeProject(id: "proj", name: "opencode", directory: "/project")],
-          sessions: sessions,
-          activeSessionIDs: []
-        )
-      )
-      initial.connectionStatus = .connected
-      initial.attentionSessionIDs = ["waiting"]
-      initial.sessionDetail = initial.makeDetail(for: sessions[3], cachedItems: [])
-      let store = Store(initialState: initial) { HomeFeature() }
-
-      // Lightweight order matches full inboxSidebarRows() order.
-      let lightweight = store.state.inboxSidebarOrderedSessions().map(\.id)
-      let full = store.state.inboxSidebarRows().map(\.id)
-      #expect(lightweight == full)
-      #expect(lightweight == ["waiting", "unread_new", "newest_read", "read_old"])
-
-      // Computing the shortcut snapshot under Inbox Sidebar must NOT subscribe
-      // to @Shared(.cachedTranscriptSnapshots) or state.projects.
-      let invalidated = LockIsolated(false)
-      let snap = withObservationTracking {
-        SessionKeyboardShortcuts.snapshot(
-          state: store.state,
-          isSearching: false,
-          useInboxSidebar: true
-        )
-      } onChange: {
-        invalidated.setValue(true)
-      }
-      #expect(snap.orderedSessionIDs == lightweight)
-
-      store.state.$cachedTranscriptSnapshots.withLock {
-        $0 = CachedTranscriptSnapshots(entries: [
-          .init(
-            serverID: server.persistenceID,
-            sessionID: "newest_read",
-            updatedAt: Date(timeIntervalSince1970: 500),
-            items: [.userText(id: "u1", text: "Hello")]
-          ),
-        ])
-      }
-      defer {
-        store.state.$cachedTranscriptSnapshots.withLock { $0 = CachedTranscriptSnapshots() }
-      }
-      #expect(!invalidated.value, "Background transcript cache writes must not invalidate shortcut snapshots")
-    }
-  }
+  // MARK: - Deduplication & Equatable scene
 
   @Test func duplicateSessionIDsAreDeduplicatedInOrderedSessions() {
     let first = session("dup", title: "First Copy", updated: 300)
@@ -627,13 +519,9 @@ struct SessionKeyboardShortcutsTests {
     defer { state.$pinnedSessionKeys.withLock { $0 = [] } }
     state.sessions.append(second)
 
-    let defaultSnap = SessionKeyboardShortcuts.snapshot(state: state, isSearching: false, useInboxSidebar: false)
+    let defaultSnap = SessionKeyboardShortcuts.snapshot(state: state, isSearching: false)
     #expect(defaultSnap.orderedSessionIDs == ["dup", "other"])
     #expect(defaultSnap.directEntries.map(\.id) == ["dup", "other"])
-
-    let inboxSnap = SessionKeyboardShortcuts.snapshot(state: state, isSearching: false, useInboxSidebar: true)
-    #expect(inboxSnap.orderedSessionIDs == ["dup", "other"])
-    #expect(inboxSnap.directEntries.map(\.id) == ["dup", "other"])
   }
 
   @Test func shortcutSceneEquatableComparesWindowIdentityAndSnapshot() {
@@ -647,8 +535,8 @@ struct SessionKeyboardShortcutsTests {
 
     let storeA = Store(initialState: state1) { HomeFeature() }
     let storeB = Store(initialState: state1) { HomeFeature() }
-    let snap1 = SessionKeyboardShortcuts.snapshot(state: state1, isSearching: false, useInboxSidebar: false)
-    let snap2 = SessionKeyboardShortcuts.snapshot(state: state2, isSearching: false, useInboxSidebar: false)
+    let snap1 = SessionKeyboardShortcuts.snapshot(state: state1, isSearching: false)
+    let snap2 = SessionKeyboardShortcuts.snapshot(state: state2, isSearching: false)
 
     let sceneA1 = SessionKeyboardShortcutsScene(
       windowID: ObjectIdentifier(storeA),

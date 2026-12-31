@@ -612,8 +612,10 @@ nonisolated enum AutocompleteFuzzy {
     sessions: [OpenCodeAutocompleteSession] = [],
     limit: Int = 8
   ) -> [AutocompleteItem] {
+    // `/` lists every command; only `@` stops at `limit`.
+    let rowLimit = mode == .command ? Int.max : limit
     let rows = fixedRows(
-      mode: mode, query: query, skills: skills, agents: agents, files: files, commands: commands, limit: limit
+      mode: mode, query: query, skills: skills, agents: agents, files: files, commands: commands, limit: rowLimit
     )
     guard mode == .mention else { return rows }
     // Sessions come already title-matched (`OpenCodeAutocompleteSession.matches`).

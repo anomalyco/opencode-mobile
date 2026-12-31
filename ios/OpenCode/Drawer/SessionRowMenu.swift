@@ -3,9 +3,8 @@ import Foundation
 import SwiftUI
 import UIKit
 
-/// A session row's press-and-hold menu, defined once for both lists: the
-/// drawer's (a `UIMenu` from `DrawerRowInteraction`) and the Inbox
-/// Sidebar's (a SwiftUI `contextMenu`), so they can't drift apart.
+/// A session row's press-and-hold menu in the drawer (a `UIMenu` from
+/// `DrawerRowInteraction`).
 nonisolated enum SessionRowMenuItem: Equatable, Sendable {
   /// Multiple Windows (iPad): the session in a window of its own.
   case openInNewWindow
@@ -17,8 +16,6 @@ nonisolated enum SessionRowMenuItem: Equatable, Sendable {
   case moveDown
   case hide
   case unhide
-  /// Kept for the experimental Inbox Sidebar; the default drawer uses Hide.
-  case archive
   case delete
 
   var title: String {
@@ -32,7 +29,6 @@ nonisolated enum SessionRowMenuItem: Equatable, Sendable {
     case .moveDown: "Move down"
     case .hide: "Hide"
     case .unhide: "Unhide"
-    case .archive: "Archive"
     case .delete: "Delete"
     }
   }
@@ -48,7 +44,6 @@ nonisolated enum SessionRowMenuItem: Equatable, Sendable {
     case .moveDown: "arrow.down"
     case .hide: "eye.slash"
     case .unhide: "eye"
-    case .archive: "archivebox"
     case .delete: "trash"
     }
   }
@@ -67,35 +62,27 @@ nonisolated enum SessionRowMenuItem: Equatable, Sendable {
     case .moveDown: .sidebar(.moveManualSession(sessionID: session.id, delta: 1))
     case .hide: .sidebar(.hidePromptShown(sessionID: session.id))
     case .unhide: .unhideSession(session.id)
-    case .archive: .inboxSidebar(.archiveTapped(sessionID: session.id, title: session.title))
     case .delete: .deleteSessionTapped(session.id)
     }
   }
 }
 
 extension HomeFeature.State {
-  /// The menu's sections, in order. `isPinned` is nil where the list has no
-  /// pins (the Inbox Sidebar), which leaves Pin out and keeps Archive.
-  func sessionRowMenu(_ session: OpenCodeSession, isPinned: Bool?, opensWindows: Bool) -> [[SessionRowMenuItem]] {
-    var items: [SessionRowMenuItem] = []
-    if let isPinned { items.append(.pin(isPinned: isPinned)) }
-    items += [
+  /// The menu's sections, in order.
+  func sessionRowMenu(_ session: OpenCodeSession, isPinned: Bool, opensWindows: Bool) -> [[SessionRowMenuItem]] {
+    var items: [SessionRowMenuItem] = [
+      .pin(isPinned: isPinned),
       .rename,
       .read(isUnread: isUnread(session)),
     ]
-    if let isPinned {
-      if !isPinned { items.append(.moveToSection) }
-      if !isPinned, search.isEmpty, sidebarPreferences.sort == .manual {
-        items += [.moveUp, .moveDown]
-      }
-      if isHidden(session.id) {
-        items.append(.unhide)
-      } else if sidebarPreferences.sort == .recent {
-        items.append(.hide)
-      }
-    } else {
-      if isHidden(session.id) { items.append(.unhide) }
-      items.append(.archive)
+    if !isPinned { items.append(.moveToSection) }
+    if !isPinned, search.isEmpty, sidebarPreferences.sort == .manual {
+      items += [.moveUp, .moveDown]
+    }
+    if isHidden(session.id) {
+      items.append(.unhide)
+    } else if sidebarPreferences.sort == .recent {
+      items.append(.hide)
     }
     items.append(.delete)
     return opensWindows ? [[.openInNewWindow], items] : [items]
@@ -107,7 +94,7 @@ extension HomeFeature.State {
 struct SessionRowMenu {
   let store: StoreOf<HomeFeature>
   let session: OpenCodeSession
-  let isPinned: Bool?
+  let isPinned: Bool
 
   private var windows: WindowsClient {
     @Dependency(\.windows) var windows
@@ -154,25 +141,6 @@ struct SessionRowMenu {
     }
     let leading: [UIMenuElement] = sections.dropLast().map { UIMenu(options: .displayInline, children: $0.map(element)) }
     return UIMenu(children: leading + (sections.last ?? []).map(element))
-  }
-}
-
-/// The Inbox Sidebar's: the same items as SwiftUI buttons, built only when
-/// the menu is.
-struct SessionRowMenuItems: View {
-  let menu: SessionRowMenu
-
-  var body: some View {
-    let sections = menu.sections
-    ForEach(sections.indices, id: \.self) { index in
-      Section {
-        ForEach(sections[index], id: \.title) { item in
-          Button(item.title, systemImage: item.systemImage, role: item.isDestructive ? .destructive : nil) {
-            menu.perform(item)
-          }
-        }
-      }
-    }
   }
 }
 

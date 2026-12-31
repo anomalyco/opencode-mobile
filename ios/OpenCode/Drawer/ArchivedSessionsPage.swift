@@ -1,7 +1,7 @@
 import ComposableArchitecture
 import SwiftUI
 
-/// The drawer's sessions (its list or the Inbox Sidebar) in a navigation
+/// The drawer's session list in a navigation
 /// stack whose root hides its bar, so the Archived row pushes the Archived
 /// page over the whole drawer, header and controls included. The stack's
 /// state is Home's (`ArchivedSessions.isShown`).
@@ -24,40 +24,6 @@ struct DrawerNavigation<Root: View>: View {
           ArchivedSessionsPage(store: store, selectedSessionID: selectedSessionID, select: select)
         }
     }
-  }
-}
-
-/// The Archived row under Catch Up: its count while the server has
-/// archived sessions; a tap pushes the Archived page.
-struct InboxSidebarArchivedRow: View {
-  let count: String
-  let open: () -> Void
-
-  var body: some View {
-    Button(action: open) {
-      HStack {
-        Label("Archived", systemImage: "archivebox")
-          .foregroundStyle(.primary)
-        Spacer()
-        Text(count)
-          .monospacedDigit()
-          .foregroundStyle(.secondary)
-        Image(systemName: "chevron.forward")
-          .font(.footnote.weight(.semibold))
-          .foregroundStyle(.tertiary)
-          .accessibilityHidden(true)
-      }
-    }
-    .listRowBackground(Color.clear)
-    .accessibilityLabel("Archived")
-    .accessibilityValue(Self.spokenCount(count))
-    .accessibilityIdentifier("inbox-archived")
-  }
-
-  /// “1 session”, “12 sessions”, “More than 50 sessions”.
-  static func spokenCount(_ count: String) -> String {
-    if count.hasSuffix("+") { return "More than \(count.dropLast()) sessions" }
-    return count == "1" ? "1 session" : "\(count) sessions"
   }
 }
 
@@ -134,6 +100,58 @@ struct ArchivedSessionsPage: View {
     // Its keyboard belongs to the drawer, never the peeking session card.
     .onChange(of: isSearchFocused) { _, focused in DrawerKeyboardHold.setDrawerSearching(focused) }
     .onDisappear { if isSearchFocused { DrawerKeyboardHold.setDrawerSearching(false) } }
+  }
+}
+
+/// One archived session: its title, age and project.
+struct InboxSidebarRowView: View {
+  let row: InboxSidebarRow
+  let now: Date
+  var server: OpenCodeServer? = nil
+
+  var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: 8) {
+      Circle()
+        .fill(Color.clear)
+        .frame(width: 8, height: 8)
+        .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .firstTextBaseline) {
+          Text(row.title)
+            .font(.body)
+            .foregroundStyle(.primary)
+            .lineLimit(1)
+          Spacer(minLength: 8)
+          Text(InboxSidebarRow.age(of: row.updatedAt, now: now))
+            .font(.footnote)
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+        }
+        if let project = row.project {
+          HStack(spacing: 6) {
+            if let server, let resolved = row.resolvedProject {
+              ProjectIconTile(project: resolved, server: server, side: 16)
+            }
+            Text(project)
+              .font(.subheadline)
+              .foregroundStyle(.secondary)
+              .lineLimit(1)
+          }
+        }
+      }
+    }
+    .padding(.vertical, 2)
+    .contentShape(.rect)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(row.title)
+    .accessibilityValue(accessibilityValue)
+  }
+
+  private var accessibilityValue: String {
+    var parts: [String] = []
+    if let project = row.project { parts.append(project) }
+    parts.append(InboxSidebarRow.age(of: row.updatedAt, now: now))
+    return parts.joined(separator: ", ")
   }
 }
 

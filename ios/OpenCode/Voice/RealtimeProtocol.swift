@@ -79,10 +79,13 @@ nonisolated struct RealtimeSessionConfig: Equatable, Sendable {
   /// OpenCode Session Delegator: sends unbound spoken updates (`delegationID == nil`)
   /// via `session.instructions.append` and runs the 900 ms action-claim backstop.
   var unboundSpeechUsesInstructions = false
+  /// The listed model a server brokers: its ID goes out as listed, over the
+  /// transports it offers.
+  var brokered: BrokeredVoiceModel? = nil
 
   func liveSessionConfig(input: [LiveInputMessage] = []) -> LiveSessionConfig {
     LiveSessionConfig(
-      model: model == Self.defaultModel ? LiveSessionConfig.defaultModel : model,
+      model: brokered?.id ?? (model == Self.defaultModel ? LiveSessionConfig.defaultModel : model),
       voice: voice,
       instructions: instructions,
       input: input,
@@ -108,9 +111,16 @@ nonisolated struct RealtimeSessionConfig: Equatable, Sendable {
 
   /// WebRTC negotiates the audio format in SDP, so its updates leave it out.
   func sessionUpdate(includeAudioFormat: Bool) -> RealtimeJSON {
-    .object([
+    var session = sessionPayload(includeAudioFormat: includeAudioFormat)
+    // A brokered session's model is fixed upstream when the server starts
+    // it, and the listed ID may not be the upstream's.
+    if brokered != nil, case var .object(fields) = session {
+      fields["model"] = nil
+      session = .object(fields)
+    }
+    return .object([
       "type": .string("session.update"),
-      "session": sessionPayload(includeAudioFormat: includeAudioFormat),
+      "session": session,
     ])
   }
 

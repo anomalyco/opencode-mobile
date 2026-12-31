@@ -94,5 +94,15 @@ extension AppFeature {
   }
 }
 
+extension AppFeature.State {
+  /// The form's address as it connects and saves: trimmed, with a scheme, and
+  /// in the spelling an edited or saved server already has.
+  var typedServerAddress: String {
+    let typed = AppFeature.withDefaultScheme(serverURL.trimmingCharacters(in: .whitespacesAndNewlines))
+    let known = [editingSavedServer].compactMap { $0 } + knownServers
+    return OpenCodeServer.address(typed, keeping: known.map(\.url))
+  }
+}
+
 let emptyClipboardMessage = "Your clipboard is empty"
 let notAPairingLinkMessage = "That isn’t a pairing link"

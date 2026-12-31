@@ -67,7 +67,7 @@ struct SubstratePolishTests {
     let archived = makeSession("s_arch", title: "Archived")
 
     var initial = InboxSidebarFeature.State(server: server)
-    initial.status.archivedIDs = ["s1", "s2", "s3"]
+    initial.status.archivedIDs = ["s1"]
     initial.status.archived.unarchivingIDs = ["s_arch"]
     let store = TestStore(initialState: initial) {
       InboxSidebarFeature()
@@ -76,19 +76,12 @@ struct SubstratePolishTests {
     }
 
     await store.send(.archiveResponse(sessionID: "s1", title: "Alpha", error: rawHTTP)) {
-      $0.status.archivedIDs = ["s2", "s3"]
+      $0.status.archivedIDs = []
       $0.status.archiveError = "Couldn’t archive “Alpha”"
     }
     await store.send(.archived(.unarchiveResponse(archived, error: rawNS))) {
       $0.status.archived.unarchivingIDs = []
       $0.status.archiveError = "Couldn’t unarchive “Archived”"
-    }
-    await store.send(.selection(.archiveFinished(archived: [], failed: [
-      .init(sessionID: "s2", title: "Beta", error: rawHTTP),
-      .init(sessionID: "s3", title: "Gamma", error: rawHTTP),
-    ]))) {
-      $0.status.archivedIDs = []
-      $0.status.archiveError = "Couldn’t archive 2 sessions"
     }
     await clock.advance(by: .seconds(3))
     await store.receive(\.archiveErrorCleared) {

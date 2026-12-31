@@ -51,7 +51,7 @@ struct P3transcriptmiscTests {
     #expect(error.nextResetUpdateDate(after: at1s) == resetAt)
 
     #expect(error.remainingResetText(at: resetAt) == nil)
-    #expect(error.displayLine(at: resetAt) == "Rate limit reached")
+    #expect(error.displayLine(at: resetAt) == "Rate limit")
     #expect(error.nextResetUpdateDate(after: resetAt) == nil)
 
     // Sub-millisecond remainder strictly advances past now and then terminates.

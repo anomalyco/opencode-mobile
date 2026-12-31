@@ -897,7 +897,7 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
       else { return nil }
       return close
     }
-    return MathSyntax.closingDollar(in: characters, from: open + 1)
+    return MathSyntax.closingDollar(in: characters, from: open + 1, boundary: .digit)
   }
 
   private static func isValidTableMathSpan(
@@ -1052,10 +1052,7 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
   static func uncachedInlineEntry(_ text: String) -> InlineCache.Entry {
     // Math is lifted out first, so Markdown never reads its `*`, `_` or `\`.
     let (masked, math) = MathSyntax.extractInline(text)
-    var attributed = (try? AttributedString(
-      markdown: masked,
-      options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-    )) ?? AttributedString(masked)
+    var attributed = MarkdownStrikethrough.parse(masked)
     SessionLink.mark(&attributed, markdown: masked)
 
     var cardCandidates: [(AttributedString.Index, AgentFileReference)] = []

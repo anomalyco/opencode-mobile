@@ -689,8 +689,8 @@ extra attempts; the identity is observational only (network-resilience.md).
   incompatible models use text. Cancel discards the audio.
 - The press keeps only the recognizer’s mono PCM16, including its buffered start.
   An incomplete recording or one over the 20 MiB inline limit falls back to text.
-  `capabilities.input` must list audio and the provider route and server version
-  must support it (Gemini from 2.5.1, Responses after 2.5.1; verified dev builds
+  `capabilities.input` must list audio (`audio` or an `audio/*` type) and the provider
+  route (`AudioInputRoute`, desktop's list) and server version must support it (Gemini from 2.5.1, Responses after 2.5.1; verified dev builds
   from 1437). Unknown routes or builds use text.
 
 
@@ -805,8 +805,8 @@ extra attempts; the identity is observational only (network-resilience.md).
 - Provider labels in the picker and Settings, including search, come from
   `/api/provider` for the same directory as `/api/model`. Preserve workspace
   names such as “Anomaly / OpenCode”. If the read fails or a name is missing,
-  use the local provider title; the old “OpenCode Zen” label for `opencode`
-  falls back to “OpenCode”. Favorites and recents still identify models by ID.
+  show the raw provider ID, as desktop does. Favorites and recents still identify
+  models by ID.
 
 - Model labels survive catalogue loading and failure. Successful reads persist
   names by server, provider and catalogue key; missing entries keep their last

@@ -1161,7 +1161,7 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
   /// - wait for 8 pt before choosing an axis, then fail immediately for vertical;
   /// - make descendant scroll pans wait for that decision (never simultaneous);
   /// - cancel a pending Button touch only after a horizontal pan wins;
-  /// - while open, a leftward drag anywhere (rows too, bar Inbox Sidebar's)
+  /// - while open, a leftward drag anywhere (rows too)
   ///   closes the drawer, and a rightward drag on the list
   ///   slides its rows to reveal their times;
   /// - yield to a horizontal code, table, or attachment scroller while it can

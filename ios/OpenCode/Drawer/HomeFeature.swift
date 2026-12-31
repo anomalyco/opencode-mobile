@@ -353,7 +353,7 @@ struct HomeFeature {
     /// Device-local read receipts that have not appeared in an authoritative
     /// session snapshot yet. A stale list response must not resurrect unread.
     @ObservationStateIgnored var locallyViewedMilliseconds: [String: Int64] = [:]
-    /// Inbox Sidebar (experimental): sessions archived from it.
+    /// Archives in flight and the Archived page.
     var inboxSidebarStatus = InboxSidebarFeature.Status()
     var catchUpState = CatchUpFeature.State() {
       didSet { syncObservedCatchUpPreview(bumpRevision: false) }
@@ -466,7 +466,6 @@ struct HomeFeature {
         || sidebarUI.isListOptionsShown
         || sidebarUI.hidePromptSessionID != nil
         || sidebarUI.sectionPrompt != nil
-        || inboxSidebarStatus.selection?.isConfirmingDelete == true
         || selectedTranscriptFetch != nil
         || pendingSubagentPush != nil
         || pendingLinkedSessionOpen != nil
@@ -935,7 +934,6 @@ struct HomeFeature {
     case linkedSessionOpen
     case renameSession(String)
     case deleteSession(String)
-    case bulkDelete
     case viewReceipt(String)
     case sessionSearch, olderSessions
     case sidebarHideExpiry

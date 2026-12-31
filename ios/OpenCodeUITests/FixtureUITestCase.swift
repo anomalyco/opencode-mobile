@@ -140,9 +140,8 @@ class FixtureUITestCase: XCTestCase {
     }
     openDrawer()
     let session = app.buttons.matching(NSPredicate(
-      // Inbox Sidebar's rows stand in when an earlier run left it on.
-      format: "(identifier BEGINSWITH %@ OR identifier BEGINSWITH %@) AND label BEGINSWITH %@",
-      "drawer-session-row-", "inbox-row-", sessionTitle
+      format: "identifier BEGINSWITH %@ AND label BEGINSWITH %@",
+      "drawer-session-row-", sessionTitle
     )).firstMatch
     // The list may still be loading behind a drawer that's already open; tap
     // again only if the drawer didn't open (its button is still on screen).

@@ -7,12 +7,28 @@ extension VoiceFeature.State {
     usesDelegator: Bool,
     usesSessionDelegator: Bool = false
   ) {
+    // A move to another route takes that route's voice, back to the
+    // selected engine's too.
+    if route != activeRoute, route.isAvailable {
+      activeVoice = route.voice(callVoice, selected: resolvedEngine)
+    }
     activeRoute = route
     self.usesDelegator = usesDelegator
     self.usesSessionDelegator = usesSessionDelegator
   }
-}
 
+  static var forcedServerEngine: VoiceRoute.Server? {
+#if DEBUG
+    switch VoiceLabDemo.overrideEngine {
+    case .gptLive: return .openAI(.gptLive)
+    case .realtime: return .openAI(.realtime)
+    case .grok, nil: return nil
+    }
+#else
+    return nil
+#endif
+  }
+}
 /// Starting a call on its route: Server Voice's probe, the phone key's
 /// preflight, then the session.
 extension VoiceFeature {
@@ -25,11 +41,15 @@ extension VoiceFeature {
       state.$voiceServer.withLock { $0 = $0.pinningConnected(to: target.server) }
     }
     let saved = Self.savedServers
-    let (broker, readiness) = VoiceBroker.resolve(
-      choice: state.voiceServer, provider: state.serverVoiceProvider,
-      connected: target.server, saved: saved,
+    let choice = state.voiceServer
+    let savedProvider = state.serverVoiceProvider
+    let readiness = VoiceReadiness(
       answers: state.voiceModelsByServer, support: state.serverVoiceSupportByServer,
-      hasOpenAIKey: !openAIKey.isEmpty, engine: selectedEngine
+      hasPhoneKey: !openAIKey.isEmpty, engine: selectedEngine,
+      modelChoice: state.serverVoiceModelChoice, forcedEngine: State.forcedServerEngine
+    )
+    let broker = VoiceBroker(
+      choice: choice, provider: savedProvider, connected: target.server, saved: saved, readiness: readiness
     )
     let serverVoiceEnabled = broker.isEnabled
     // Only the broker moves; the call's session, context and tools stay on its own server.
@@ -47,8 +67,14 @@ extension VoiceFeature {
     // Unknown isn't “no key”: a broker that hasn't said what it holds (since
     // launch or its last reconnect, or it didn't answer) is asked once first.
     let modelsServer = brokerServer
+    let knownModels = state.voiceModelsByServer[modelsServer.persistenceID]
+    // A list kept from before the server was found without the voice
+    // routes: the broker left it out, and it counts again if the server has them now.
+    let hiddenModels = previousCached == .unsupported ? knownModels : nil
+    let hiddenListsNoModel = VoiceProviderState.server(hiddenModels, support: nil).listsNoModel
+    // A list with nothing to run is asked again: a key may have been added since.
     let asksModels = serverVoiceEnabled && selectedEngine != .grok
-      && [nil, .noAnswer].contains(state.voiceModelsByServer[modelsServer.persistenceID])
+      && ([nil, .noAnswer].contains(knownModels) || broker.listsNoModel || hiddenListsNoModel)
     let modelsEpoch = VoiceModelsCache.epoch(of: modelsServer.persistenceID)
     let resolve: @Sendable (VoiceBroker, ServerVoiceSupport) -> VoiceRoute = { broker, support in
       broker.route(engine: selectedEngine, support: support, hasOpenAIKey: !openAIKey.isEmpty, hasXAIKey: !xaiKey.isEmpty)
@@ -67,9 +93,10 @@ extension VoiceFeature {
       guard broker.isAutomatic else { return nil }
       return VoiceBroker(choice: .automatic, connected: target.server, saved: saved, readiness: readiness)
     }
-    let place: @Sendable (VoiceBroker, VoiceReadiness) -> VoiceCallPlace? = { broker, readiness in
+    let place: @Sendable (VoiceBroker) -> VoiceCallPlace? = { broker in
       guard let server = broker.server, selectedEngine != .grok else { return nil }
-      return VoiceCallPlace(name: server.friendlyName, brand: readiness.brand(of: server, provider: broker.provider))
+      let brand = broker.model.map { VoiceProviderOption.Brand($0) } ?? VoiceProviderOption.Brand(unlisted: broker.provider)
+      return VoiceCallPlace(name: server.friendlyName, brand: brand)
     }
     let route = resolve(broker, initialSupport)
     state.diagnosesFailure = selectedEngine != .grok
@@ -77,19 +104,27 @@ extension VoiceFeature {
     let shouldProbe = serverVoiceEnabled && selectedEngine != .grok && initialSupport != .supported
     if case let .unavailable(reason) = route, !shouldProbe {
       state.setActiveRoute(route, usesDelegator: false)
-      state.callPlace = place(broker, readiness)
+      state.callPlace = place(broker)
       state.phase = .failed(reason.message)
       return .none
     }
-#if APP_STORE
     // Before a provider first hears the microphone, the person says it may.
-    if !VoiceAIConsent.isGiven(broker.provider) {
-      state.pendingAIConsent = broker.provider
+    // While the server's list is still to come, or a server thought too old
+    // is probed again, `startOnServer` asks, and until consent is known the
+    // microphone stays off and no start cue plays.
+    @Dependency(\.voiceAIConsent) var consentPolicy
+    let consent = consentPolicy
+    let consentGate = VoiceAIConsent.gate(
+      consent, route: route, model: broker.model, on: brokerServer,
+      awaitsServer: asksModels || (shouldProbe && !route.isServer)
+    )
+    if case let .ask(subject) = consentGate {
+      state.pendingAIConsent = subject
       return .none
     }
-#endif
+    let defersStart = consentGate == .deferred
     let key = selectedEngine == .grok ? xaiKey : openAIKey
-    haptics.voice(.callStarted)
+    if !defersStart { haptics.voice(.callStarted) }
     state.callLogID = voiceCallLog.recorder == nil ? nil : uuid()
     state.phase = .connecting
     AppLog.voice.notice("Call starting")
@@ -135,16 +170,17 @@ extension VoiceFeature {
       usesDelegator: usesBuiltInDelegatorForRoute(route),
       usesSessionDelegator: usesSessionDelegatorForRoute(route)
     )
-    state.callPlace = route.isServer ? place(broker, readiness) : nil
+    state.callPlace = route.isServer ? place(broker) : nil
     let initialPlace = state.callPlace
-    let voice = state.callVoice.resolved(for: selectedEngine)
-    state.activeVoice = voice
+    let savedVoice = state.callVoice
+    let voice = savedVoice.resolved(for: selectedEngine)
+    state.activeVoice = route.voice(savedVoice, selected: selectedEngine)
     // On Server Voice with Built-in, OpenAI runs the delegator on the server's
     // key (Responses delegation); with OpenCode Session or a phone key, the
     // phone runs client delegation.
     state.delegatorResponseID = nil
     let context = state.instructionsContext
-    let responsesDelegation: LiveDelegation? = selectedEngine == .gptLive && key != "lab"
+    let responsesDelegation: LiveDelegation? = serverVoiceEnabled && selectedEngine != .grok && key != "lab"
       ? .responses(VoiceDelegator.responsesDelegation(context: delegatorContext(state, otherRequests: 0)))
       : nil
     state.atEarBox.current = state.isAtEar
@@ -156,19 +192,30 @@ extension VoiceFeature {
     return .run { send in
       // The call's audio starts with the tap, alongside the probe, the
       // preflight, and the context below; the call adopts it once set up.
-      let preparedAudio = await voiceAudio.prepare(startsAtEar)
+      // Nil while consent holds it back.
+      var preparedAudio: Int?
+      if !defersStart { preparedAudio = await voiceAudio.prepare(startsAtEar) }
+      func releaseAudio() async {
+        if let preparedAudio { await voiceAudio.discardPrepared(preparedAudio) }
+      }
+      func cancelStartCue() async {
+        if preparedAudio != nil, !Task.isCancelled { await haptics.cancelPendingVoiceStart() }
+      }
       var context = context
       var route = route
       var brokerServer = brokerServer
       var readiness = readiness
+      var current = broker
+      if hiddenModels != nil { readiness.support[modelsServer.persistenceID] = initialSupport }
       async let modelsAnswer: ServerVoiceModelsAnswer? = asksModels
         ? (await serverVoice.models(modelsServer)).map(ServerVoiceModelsAnswer.listed) ?? .noAnswer
         : nil
       /// Moves the call to `next`, another ready server.
       func follow(_ next: VoiceBroker, to nextServer: OpenCodeServer) async {
+        current = next
         brokerServer = nextServer
         route = resolve(next, readiness.support[nextServer.persistenceID] ?? .unknown)
-        await send(.callBrokerMoved(nextServer.persistenceID == target.server.persistenceID ? nil : nextServer, place(next, readiness)))
+        await send(.callBrokerMoved(nextServer.persistenceID == target.server.persistenceID ? nil : nextServer, place(next)))
       }
       /// Automatic moves on from a server without the voice routes: to the
       /// next ready server, else the phone's key.
@@ -189,20 +236,22 @@ extension VoiceFeature {
       }
       /// Ends a start that never reached the session.
       func fail(_ message: String) async {
-        await voiceAudio.discardPrepared(preparedAudio)
-        if !Task.isCancelled { await haptics.cancelPendingVoiceStart() }
+        await releaseAudio()
+        await cancelStartCue()
         await send(.callEnded(errorMessage: message))
       }
       if shouldProbe {
         let probed = await serverVoice.checkSupport(brokerServer)
         guard !Task.isCancelled else {
-          await voiceAudio.discardPrepared(preparedAudio)
+          await releaseAudio()
           return
         }
         if (probed == .supported || probed == .unsupported),
            (previousSupport != probed || previousCached != probed) {
           await send(.serverVoiceSupportUpdated(probed))
         }
+        // The models below are read against what the probe found.
+        readiness.support[brokerServer.persistenceID] = probed
         route = resolve(broker, probed)
         if probed == .unsupported, broker.isAutomatic { await moveOn(from: brokerServer) }
         let useBuiltIn = usesBuiltInDelegatorForRoute(route)
@@ -212,23 +261,31 @@ extension VoiceFeature {
       }
       // Asked only while the call still goes through that server (a probe
       // may have moved it on).
-      if route.isServer, brokerServer.persistenceID == modelsServer.persistenceID, let answer = await modelsAnswer {
+      if route.isServer, brokerServer.persistenceID == modelsServer.persistenceID,
+         let answer = await modelsAnswer ?? hiddenModels {
         guard !Task.isCancelled else {
-          await voiceAudio.discardPrepared(preparedAudio)
+          await releaseAudio()
           return
         }
-        await send(.callModelsLoaded(serverID: modelsServer.persistenceID, asked: modelsEpoch, answer))
+        if asksModels {
+          await send(.callModelsLoaded(serverID: modelsServer.persistenceID, asked: modelsEpoch, answer))
+        }
         readiness.answers[modelsServer.persistenceID] = answer
-        let known = readiness.state(of: modelsServer, provider: broker.provider)
+        let known = readiness.state(of: modelsServer)
         switch known {
-        case .noKey:
-          // Only a list that names the call's model without a key says so.
+        case .noKey, .unsupported:
+          // Only a list with nothing this app can run says so.
           // Automatic moves on as it would have, had it known.
           guard let next = repicked(readiness),
             next.server?.persistenceID != modelsServer.persistenceID
           else {
-            AppLog.voice.notice("Server voice models: no key; call not started")
-            await fail(ServerVoiceError.missingKeyNotice)
+            if known == .unsupported {
+              AppLog.voice.notice("Server voice models: none supported; call not started")
+              await fail(ServerVoiceError.unsupportedModelsNotice)
+            } else {
+              AppLog.voice.notice("Server voice models: no key; call not started")
+              await fail(ServerVoiceError.missingKeyNotice)
+            }
             return
           }
           if let nextServer = next.server {
@@ -246,13 +303,25 @@ extension VoiceFeature {
           // its keys: the session is tried as before the call asked, and its
           // own failure, if any, says why.
           AppLog.voice.notice("Server voice models: no answer; trying the session")
-        case .ready, .unknown, .needsUpdate:
-          // Now that its models are known, the tile shows who runs the call.
-          let knownPlace = place(broker, readiness)
+        case .ready:
+          // The listed model decides the engine, and the tile shows who runs the call.
+          current = VoiceBroker(
+            choice: choice, provider: savedProvider, connected: target.server, saved: saved, readiness: readiness
+          )
+          let listedRoute = resolve(current, .supported)
+          let knownPlace = place(current)
           if knownPlace != initialPlace { await send(.callPlaceChanged(knownPlace)) }
+          if listedRoute != route {
+            route = listedRoute
+            let useBuiltIn = usesBuiltInDelegatorForRoute(route)
+            let useSession = usesSessionDelegatorForRoute(route)
+            await send(.callRouteResolved(route, usesDelegator: useBuiltIn, usesSessionDelegator: useSession))
+            context.managesSessions = useBuiltIn || useSession
+          }
+        case .unknown, .needsUpdate:
+          break
         }
       }
-
       @Sendable func startWithPhoneKey(_ context: VoiceInstructions.Context) async throws -> AsyncThrowingStream<VoiceCallEvent, any Error> {
 #if APP_STORE
         // No phone-key calls in the App Store build: only Server Voice places them.
@@ -277,24 +346,28 @@ extension VoiceFeature {
       @Sendable func startOnServer(
         route: VoiceRoute,
         brokerServer: OpenCodeServer,
-        readiness: VoiceReadiness,
+        model: BrokeredVoiceModel?,
         context: inout VoiceInstructions.Context
       ) async throws -> AsyncThrowingStream<VoiceCallEvent, any Error> {
+        if let subject = VoiceAIConsent.missing(consent, route: route, model: model, on: brokerServer) {
+          throw VoiceAIConsentNeeded(subject: subject)
+        }
         let useSession = usesSessionDelegatorForRoute(route)
         let delegation: LiveDelegation = (!useSession && usesBuiltInDelegatorForRoute(route))
           ? (responsesDelegation ?? .client)
           : .client
+        let voice = route.voice(savedVoice, selected: selectedEngine)
         let config = route.sessionConfig(
           voice: voice, context: context, isAtEar: atEarBox.current,
           server: brokerServer, delegation: delegation,
-          unboundSpeechUsesInstructions: useSession
+          unboundSpeechUsesInstructions: useSession, brokered: model
         )
         do {
           return try await voiceCall.start("", config)
         } catch {
           try Task.checkCancellation()
           if error is CancellationError { throw error }
-          let hostedByOpenCode = readiness.brand(of: brokerServer, provider: route.provider) == .openCode
+          let hostedByOpenCode = model?.isHostedByOpenCode ?? false
           guard useSession,
                 route == .server(.openAI(.gptLive)),
                 let fallbackDelegation = responsesDelegation,
@@ -313,10 +386,18 @@ extension VoiceFeature {
           let fallbackConfig = route.sessionConfig(
             voice: voice, context: context, isAtEar: atEarBox.current,
             server: brokerServer, delegation: fallbackDelegation,
-            unboundSpeechUsesInstructions: false
+            unboundSpeechUsesInstructions: false, brokered: model
           )
           return try await voiceCall.start("", fallbackConfig)
         }
+      }
+
+      // The route has settled. Without consent `startOnServer` asks, and
+      // the microphone stays off.
+      if defersStart, route.isAvailable, !Task.isCancelled,
+         VoiceAIConsent.missing(consent, route: route, model: current.model, on: brokerServer) == nil {
+        await haptics.voice(.callStarted)
+        preparedAudio = await voiceAudio.prepare(atEarBox.current)
       }
 
       // In parallel when using a phone key: the preflight, and the session's
@@ -332,9 +413,9 @@ extension VoiceFeature {
         switch route {
         case .server:
           do {
-            events = try await startOnServer(route: route, brokerServer: brokerServer, readiness: readiness, context: &context)
+            events = try await startOnServer(route: route, brokerServer: brokerServer, model: current.model, context: &context)
           } catch {
-            guard route.provider == .openAI, broker.isAutomatic,
+            guard route.provider == .openAI || current.model != nil, broker.isAutomatic,
               VoiceCallUserMessage.isUnsupportedServerVoice(error)
             else { throw error }
             await send(.serverVoiceSupportUpdated(.unsupported))
@@ -345,7 +426,7 @@ extension VoiceFeature {
             context.managesSessions = useBuiltIn || useSession
             switch route {
             case .server:
-              events = try await startOnServer(route: route, brokerServer: brokerServer, readiness: readiness, context: &context)
+              events = try await startOnServer(route: route, brokerServer: brokerServer, model: current.model, context: &context)
             case .phoneKey:
               events = try await startWithPhoneKey(context)
             case let .unavailable(reason):
@@ -364,9 +445,14 @@ extension VoiceFeature {
           throw RealtimePreflightError.service(reason.message)
         }
       } catch {
-        await voiceAudio.discardPrepared(preparedAudio)
+        await releaseAudio()
         // Cancelled by a hang-up, which ends it, or by a newer start whose tap must stay.
-        if !Task.isCancelled { await haptics.cancelPendingVoiceStart() }
+        await cancelStartCue()
+        if let needed = error as? VoiceAIConsentNeeded {
+          // What the server answered is kept, so Continue starts the call on it.
+          if !Task.isCancelled { await send(.aiConsentNeeded(needed.subject)) }
+          return
+        }
         if !(error is CancellationError) {
           AppLog.voice.error("Voice call start failed: \(VoiceCallUserMessage.diagnosticSummary(for: error))")
         }
@@ -374,7 +460,7 @@ extension VoiceFeature {
         return
       }
       // Adopted by the call; anything left wasn't (a scripted call).
-      await voiceAudio.discardPrepared(preparedAudio)
+      await releaseAudio()
       do {
         for try await event in events {
           await send(.callEvent(event))

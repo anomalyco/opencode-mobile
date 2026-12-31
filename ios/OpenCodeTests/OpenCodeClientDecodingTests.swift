@@ -897,7 +897,7 @@ struct OpenCodeClientDecodingTests {
       == .array([.number(0), .number(1), .number(2)]))
   }
 
-  @Test func runErrorsReadInPlainWordsWithTheirRawCodeKept() throws {
+  @Test func runErrorsReadTheServersWordsWithTheirRawCodeKept() throws {
     let items = try OpenCodeClient.decodeTranscript(Data(#"""
     {"data":[
       {"id":"msg_idle","type":"idle","outcome":"failed","error":{"type":"provider.no-route","message":"Model unavailable: fixture/x"}},
@@ -917,11 +917,11 @@ struct OpenCodeClientDecodingTests {
     #expect(errors.map(\.0) == ["msg_stopped-error", "msg_rate-error", "msg_long-error", "msg_filter-error", "msg_dropped-error", "msg_idle"])
     #expect(errors.map(\.1.line) == [
       "Interrupted",
-      "Rate limit reached",
-      "Session too long for this model",
-      "Safety filter blocked the reply",
-      "Connection to the model dropped",
-      "This model isn’t available",
+      "Rate limited",
+      "prompt is too long: 214733 tokens > 200000 maximum",
+      "Provider blocked the response",
+      "Connection lost while reading the response: ECONNRESET",
+      "Model unavailable: fixture/x",
     ])
     #expect(errors.map(\.1.action) == [nil, .tryAgain, .compact, .edit, .tryAgain, .switchModel])
     #expect(errors[1].1.details == "provider.rate-limit · 429\nRate limited {\"code\":429}")

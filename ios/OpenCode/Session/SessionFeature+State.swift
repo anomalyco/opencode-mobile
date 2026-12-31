@@ -224,7 +224,8 @@ extension SessionFeature.State {
       let broker = VoiceBroker(
         choice: voiceServer, provider: serverVoiceProvider, connected: server, saved: VoiceFeature.savedServers,
         readiness: VoiceReadiness(
-          answers: voiceModelsByServer, support: serverVoiceSupportByServer, hasPhoneKey: hasOpenAIKey, engine: voiceEngine
+          answers: voiceModelsByServer, support: serverVoiceSupportByServer, hasPhoneKey: hasOpenAIKey, engine: voiceEngine,
+          modelChoice: serverVoiceModelChoice
         )
       )
       return broker.route(

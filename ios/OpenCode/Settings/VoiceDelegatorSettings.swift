@@ -9,7 +9,7 @@ extension VoiceSettingsFeature.State {
   var delegatorRouteAvailability: VoiceDelegatorRouteAvailability {
     .resolve(
       route: route,
-      selectedEngine: voiceEngine,
+      selectedEngine: callVoiceEngine,
       isGeminiProvider: broker.isEnabled && broker.provider == .geminiLive
     )
   }

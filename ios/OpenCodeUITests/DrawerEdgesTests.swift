@@ -54,8 +54,8 @@ final class DrawerEdgesTests: GauntletUITestCase {
       }
       openDrawer()
       let firstRow = app.buttons.matching(NSPredicate(
-        format: "(identifier BEGINSWITH %@ OR identifier BEGINSWITH %@) AND label BEGINSWITH %@",
-        "drawer-session-row-", "inbox-row-", "Investigate slow startup"
+        format: "identifier BEGINSWITH %@ AND label BEGINSWITH %@",
+        "drawer-session-row-", "Investigate slow startup"
       )).firstMatch
       if !firstRow.waitForExistence(timeout: 3), !app.buttons["New Session"].exists, openSessions.exists {
         openDrawer()

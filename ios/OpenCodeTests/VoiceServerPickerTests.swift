@@ -20,9 +20,12 @@ struct VoiceServerPickerTests {
     directory: "/Users/kit/code/open-source/opencode-ios",
     updatedAt: Date(timeIntervalSince1970: 1_700_000_000)
   )
-  private let gptLive = ServerVoiceModel(model: "gpt-live-1", provider: "openai", available: true)
-  private let grok = ServerVoiceModel(model: "grok-voice-1", provider: "xai", available: true)
-  private let geminiLive = ServerVoiceModel(model: "gemini-3.8-live", provider: "google", available: true)
+  private let gptLive = ServerVoiceModel.live("gpt-live-1", provider: .openAI, available: true)
+  private let unrunnable = ServerVoiceModel(
+    model: "acme-next", name: "Acme next", engine: .unsupported("acme-next"), provider: .configured("acme"),
+    transports: [.websocket], available: true
+  )
+  private let geminiLive = ServerVoiceModel.gemini("gemini-3.8-live", provider: .google, available: true)
 
   private func resetSharedState() {
     @Shared(.voiceModeEnabled) var voiceModeEnabled = false
@@ -88,48 +91,38 @@ struct VoiceServerPickerTests {
   // MARK: Which servers offer it
 
   /// The documented model list decodes. A server can broker a call only with
-  /// a key for GPT-Live, Realtime or Gemini Live: Grok alone never counts.
+  /// an available model on an engine this app speaks.
   @Test func aServerOffersVoiceWithAKeyForAModelItCanBroker() throws {
     let list = Data("""
     { "data": { "models": [
-      { "model": "gpt-live-1", "provider": "openai", "transports": ["webrtc"], "available": false },
-      { "model": "gpt-realtime-2.1", "provider": "opencode", "transports": ["webrtc"], "available": false },
-      { "model": "grok-voice-1", "provider": "xai", "transports": ["websocket"], "available": true },
-      { "model": "gemini-3.8-live", "provider": "google", "transports": ["websocket"], "available": false }
-    ], "default": "gpt-live-1" } }
+      { "model": "acme-live", "name": "Acme live", "engine": "openai-live", "provider": "openai", "transports": ["webrtc"], "available": false },
+      { "model": "acme-realtime", "name": "Acme realtime", "engine": "openai-realtime", "provider": "openai", "transports": ["webrtc", "websocket"], "available": false },
+      { "model": "acme-next", "name": "Acme next", "engine": "acme-next", "provider": "acme", "transports": ["websocket"], "available": true },
+      { "model": "acme-gemini", "name": "Acme gemini", "engine": "gemini-live", "provider": "google", "transports": ["websocket"], "available": false }
+    ], "default": "acme-next" } }
     """.utf8)
-    let models = try JSONDecoder().decode(ServerVoiceModels.Envelope.self, from: list).data.models
-    #expect(models == [
-      ServerVoiceModel(model: "gpt-live-1", provider: "openai", available: false),
-      ServerVoiceModel(model: "gpt-realtime-2.1", provider: "opencode", available: false),
-      ServerVoiceModel(model: "grok-voice-1", provider: "xai", available: true),
-      ServerVoiceModel(model: "gemini-3.8-live", provider: "google", available: false),
+    let catalog = try ServerVoiceCatalog.decode(list)
+    #expect(catalog.models == [
+      .live(available: false), .realtime(available: false), unrunnable, .gemini(available: false),
     ])
-    #expect(!ServerVoiceModels.offers(.openAI(.gptLive), in: models), "Only Grok has a key")
-    #expect(ServerVoiceModels.offers(.openAI(.gptLive), in: [ServerVoiceModel(model: "gpt-live-1", available: true)]))
-    #expect(
-      ServerVoiceModels.offers(.openAI(.gptLive), in: [ServerVoiceModel(model: "gpt-live-1.1", available: true)]),
-      "A server listing either GPT-Live version brokers the phone's gpt-live-1.1 calls"
-    )
-    #expect(ServerVoiceModels.offers(.openAI(.realtime), in: [ServerVoiceModel(model: "gpt-realtime-2.1", available: true)]))
-    #expect(ServerVoiceModels.offers(.geminiLive, in: [ServerVoiceModel(model: "gemini-3.8-live", available: true)]))
-    #expect(!ServerVoiceModels.offers(.openAI(.gptLive), in: [ServerVoiceModel(model: "gpt-live-1", available: false)]))
-    #expect(!ServerVoiceModels.offers(.openAI(.gptLive), in: []), "A server without the list (a 404)")
+    #expect(catalog.runnable.isEmpty, "Only an engine this app doesn't speak has a key")
+    let all: ServerVoiceCatalog = [.live(), .realtime(), .xai(), .gemini()]
+    #expect(all.runnable.map(\.route) == [.openAI(.gptLive), .openAI(.realtime), .xaiRealtime, .geminiLive])
+    #expect(ServerVoiceCatalog(models: []).runnable.isEmpty, "A server without the list (a 404)")
   }
-
   /// The models come from `GET /api/experimental/voice/models`. A server
   /// without the route (404) offers none; one that doesn't answer, or
   /// answers otherwise, says nothing.
   @Test func onlyAnAnswerSaysWhichModelsAServerHas() async throws {
-    func ask(_ reply: WireFixture.Reply) async -> ([ServerVoiceModel]?, [WireFixture.Request]) {
+    func ask(_ reply: WireFixture.Reply) async -> (ServerVoiceCatalog?, [WireFixture.Request]) {
       let fixture = WireFixture(scheme: "http") { _ in reply }
       defer { fixture.close() }
       return (await ServerVoiceClient.liveValue.models(fixture.server), fixture.requests)
     }
-    let list = #"{ "data": { "models": [{ "model": "gpt-live-1", "provider": "openai", "transports": ["webrtc"], "available": true }], "default": "gpt-live-1" } }"#
+    let list = #"{ "data": { "models": [{ "model": "gpt-live-1", "name": "Acme live", "engine": "openai-live", "provider": "openai", "transports": ["webrtc"], "available": true }], "default": "gpt-live-1" } }"#
 
     let (models, requests) = await ask(.json(status: 200, body: list))
-    #expect(models == [gptLive])
+    #expect(models == ServerVoiceCatalog(models: [gptLive], defaultModel: "gpt-live-1"))
     #expect(try #require(requests.first).route == "GET /api/experimental/voice/models")
     #expect(try #require(requests.first).timeoutInterval == ServerVoiceModels.timeout)
     #expect(await ask(.status(404)).0 == [])
@@ -141,7 +134,7 @@ struct VoiceServerPickerTests {
 
   /// Settings › Voice asks only the connected server; opening Voice Provider
   /// asks the other saved servers, and it lists the ones ready to take calls:
-  /// not a Grok-only server (No key) or one without the list (Update
+  /// not a server with no engine this app speaks (Not supported) or one without the list (Update
   /// OpenCode). A server that doesn't answer next time reads as offline.
   @Test func settingsAsksTheConnectedServerAndTheProviderPageAsksTheOthers() async {
     resetSharedState()
@@ -150,7 +143,7 @@ struct VoiceServerPickerTests {
     let clock = TestClock()
     let round = LockIsolated(1)
     let asked = LockIsolated<[String]>([])
-    let server = server, studio = studio, grokBox = grokBox, gptLive = gptLive, grok = grok, geminiLive = geminiLive
+    let server = server, studio = studio, grokBox = grokBox, gptLive = gptLive, unrunnable = unrunnable, geminiLive = geminiLive
     let order = [server, studio, grokBox, oldBox].map(\.persistenceID)
     let store = TestStore(initialState: VoiceSettingsFeature.State(server: server)) {
       VoiceSettingsFeature()
@@ -162,7 +155,7 @@ struct VoiceServerPickerTests {
         switch requested.persistenceID {
         case server.persistenceID: return [gptLive]
         case studio.persistenceID: return round.value == 1 ? [gptLive] : nil
-        case grokBox.persistenceID: return round.value == 1 ? [grok] : [grok, geminiLive]
+        case grokBox.persistenceID: return round.value == 1 ? [unrunnable] : [unrunnable, geminiLive]
         default: return []
         }
       }
@@ -185,8 +178,8 @@ struct VoiceServerPickerTests {
       $0.$voiceModelsByServer.withLock { $0[studio.persistenceID] = .listed([gptLive]) }
     }
     await clock.advance(by: .seconds(1))
-    await store.receive(.voiceModelsLoaded(serverID: grokBox.persistenceID, asked: 0, .listed([grok]))) {
-      $0.$voiceModelsByServer.withLock { $0[grokBox.persistenceID] = .listed([grok]) }
+    await store.receive(.voiceModelsLoaded(serverID: grokBox.persistenceID, asked: 0, .listed([unrunnable]))) {
+      $0.$voiceModelsByServer.withLock { $0[grokBox.persistenceID] = .listed([unrunnable]) }
     }
     await clock.advance(by: .seconds(1))
     await store.receive(.voiceModelsLoaded(serverID: oldBox.persistenceID, asked: 0, .listed([]))) {
@@ -194,12 +187,12 @@ struct VoiceServerPickerTests {
     }
     #expect(asked.value.sorted() == order.sorted())
     var catalog = store.state.providerCatalog
-    #expect(catalog.active.name == "OpenAI on My Mac")
+    #expect(catalog.active.name == "Acme live on My Mac")
     #expect(catalog.active.state == .ready)
     #expect(catalog.isAutomatic)
-    #expect(catalog.others.map(\.name) == ["OpenAI on Studio"])
+    #expect(catalog.others.map(\.name) == ["Acme live on Studio"])
     #expect(catalog.unavailable.map(\.title) == ["Grok Box", "Old Box"])
-    #expect(catalog.unavailable.map(\.state) == [.noKey, .needsUpdate])
+    #expect(catalog.unavailable.map(\.state) == [.unsupported, .needsUpdate])
 
     round.setValue(2)
     await store.send(.task)
@@ -211,14 +204,14 @@ struct VoiceServerPickerTests {
       $0.$voiceModelsByServer.withLock { $0[studio.persistenceID] = .noAnswer }
     }
     await clock.advance(by: .seconds(1))
-    await store.receive(.voiceModelsLoaded(serverID: grokBox.persistenceID, asked: 0, .listed([grok, geminiLive]))) {
-      $0.$voiceModelsByServer.withLock { $0[grokBox.persistenceID] = .listed([grok, geminiLive]) }
+    await store.receive(.voiceModelsLoaded(serverID: grokBox.persistenceID, asked: 0, .listed([unrunnable, geminiLive]))) {
+      $0.$voiceModelsByServer.withLock { $0[grokBox.persistenceID] = .listed([unrunnable, geminiLive]) }
     }
     await clock.advance(by: .seconds(1))
     await store.receive(.voiceModelsLoaded(serverID: oldBox.persistenceID, asked: 0, .listed([])))
     #expect(asked.value.count == 8)
     catalog = store.state.providerCatalog
-    #expect(catalog.others.map(\.name) == ["Gemini Live on Grok Box"])
+    #expect(catalog.others.map(\.name) == ["Acme gemini on Grok Box"])
     #expect(catalog.others.map(\.choice) == [VoiceServerChoice(grokBox)])
     #expect(catalog.unavailable.map(\.title) == ["Studio", "Old Box"])
     #expect(catalog.unavailable.map(\.state) == [.offline, .needsUpdate])
@@ -260,7 +253,7 @@ struct VoiceServerPickerTests {
     resetSharedState()
     defer { resetSharedState() }
     save([server, studio])
-    let hosted = ServerVoiceModel(model: "gpt-live-1", provider: "opencode", available: true)
+    let hosted = ServerVoiceModel.live("gpt-live-1", provider: .openCode, available: true)
     let settings = VoiceSettingsFeature.State(server: server)
     settings.$voiceModelsByServer.withLock { $0 = [server.persistenceID: .listed([hosted]), studio.persistenceID: .listed([gptLive])] }
     #expect(settings.keySource == .openCode)
@@ -268,11 +261,13 @@ struct VoiceServerPickerTests {
     #expect(settings.keyBadgeTitle == "OpenCode")
     #expect(settings.keySource.footer == "Calls are billed to your server’s OpenCode Console workspace.")
 
-    settings.$voiceModelsByServer.withLock { $0[server.persistenceID] = .listed([ServerVoiceModel(model: "gpt-live-1", provider: "opencode", available: false)]) }
+    settings.$voiceModelsByServer.withLock { $0[server.persistenceID] = .listed([ServerVoiceModel.live("gpt-live-1", provider: .openCode, available: false)]) }
     #expect(settings.keySource == .server(providerName: "OpenAI"), "A listing without the connection")
     settings.$voiceModelsByServer.withLock { $0[server.persistenceID] = .listed([hosted]) }
 
     settings.$voiceEngine.withLock { $0 = .realtime }
+    #expect(settings.keySource == .openCode, "An engine the server doesn't list falls back to one it does")
+    settings.$voiceModelsByServer.withLock { $0[server.persistenceID] = .listed([hosted, .realtime()]) }
     #expect(settings.keySource == .server(providerName: "OpenAI"), "OpenCode hosts only GPT-Live there")
     #expect(settings.keySource.footer == "Calls use your server’s OpenAI key.")
     settings.$voiceEngine.withLock { $0 = .gptLive }
