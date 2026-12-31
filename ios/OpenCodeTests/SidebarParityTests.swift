@@ -515,12 +515,12 @@ struct SidebarParityTests {
     #expect(OpenCodeClient.session(from: payload).busyMilliseconds == nil)
   }
 
-  @Test func defaultGroupingIsNoneAndSavedGroupingSurvivesDecode() throws {
-    #expect(SidebarPreferences().groupBy == .none)
-    #expect(SidebarPreferences().effectiveGroupBy == .none)
+  @Test func defaultGroupingIsStatusAndSavedGroupingSurvivesDecode() throws {
+    #expect(SidebarPreferences().groupBy == .status)
+    #expect(SidebarPreferences().effectiveGroupBy == .status)
     var saved = SidebarPreferences()
-    saved.groupBy = .status
+    saved.groupBy = .none
     let decoded = try JSONDecoder().decode(SidebarPreferences.self, from: JSONEncoder().encode(saved))
-    #expect(decoded.groupBy == .status)
+    #expect(decoded.groupBy == .none)
   }
 }
