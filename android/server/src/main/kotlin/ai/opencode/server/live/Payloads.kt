@@ -27,6 +27,8 @@ import ai.opencode.server.model.OpenCodeModel
 import ai.opencode.server.model.OpenCodeModelRef
 import ai.opencode.server.model.OpenCodeProject
 import ai.opencode.server.model.OpenCodeProjectIcon
+import ai.opencode.server.model.OpenCodeSessionOutcome
+import ai.opencode.server.model.OpenCodeSessionOutcomeSerializer
 import ai.opencode.server.model.OpenCodeShell
 import ai.opencode.server.model.OpenCodeTranscriptFile
 import ai.opencode.server.model.PastedText
@@ -104,6 +106,7 @@ internal data class JobInfo(
     val status: String,
     val childSessionID: String? = null,
     val time: Time? = null,
+    val persistent: Boolean? = null,
 ) {
     @Serializable
     data class Time(val started: Double? = null)
@@ -115,6 +118,7 @@ internal data class JobInfo(
         isRunning = status == "running",
         childSessionID = childSessionID,
         startedAt = time?.started?.let(::instantFromMillis),
+        isPersistent = persistent == true,
     )
 }
 
@@ -219,6 +223,7 @@ internal data class SessionPayload(
     val cost: Double? = null,
     val revert: RevertPayload? = null,
     val metadata: SessionMetadataPayload? = null,
+    @Serializable(with = OpenCodeSessionOutcomeSerializer::class) val outcome: OpenCodeSessionOutcome? = null,
 )
 
 @Serializable

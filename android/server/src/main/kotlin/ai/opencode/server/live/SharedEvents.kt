@@ -8,6 +8,7 @@ import ai.opencode.server.OpenCodeClientError
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.R
 import ai.opencode.server.OpenCodeServerEvent
+import ai.opencode.server.model.OpenCodeAttention
 import ai.opencode.server.model.OpenCodeHomeSnapshot
 import ai.opencode.server.model.OpenCodeSession
 import kotlinx.coroutines.CancellationException
@@ -153,7 +154,7 @@ internal class SharedReads<V>(private val joinWindow: Duration = 150.millisecond
 
 private val sharedEventStreams = SharedEventStreams(::subscribeEvents)
 private val homeSnapshotReads = SharedReads<OpenCodeHomeSnapshot>()
-private val homeAttentionReads = SharedReads<Set<String>>()
+private val homeAttentionReads = SharedReads<OpenCodeAttention>()
 
 /** With windows sharing, one stream per address; otherwise each subscription is its own stream. */
 internal fun subscribeEventsSharingWindows(server: OpenCodeServer): Flow<OpenCodeServerEvent> =
@@ -168,8 +169,14 @@ internal suspend fun requestHomeAttentionSharingWindows(
     server: OpenCodeServer,
     roots: List<OpenCodeSession>,
     directories: List<String>,
-): Set<String> {
-    if (!MultipleWindows.isSupported) return requestHomeAttention(server, roots, directories)
+): Set<String> = requestHomeAttentionBreakdownSharingWindows(server, roots, directories).all
+
+internal suspend fun requestHomeAttentionBreakdownSharingWindows(
+    server: OpenCodeServer,
+    roots: List<OpenCodeSession>,
+    directories: List<String>,
+): OpenCodeAttention {
+    if (!MultipleWindows.isSupported) return requestHomeAttentionBreakdown(server, roots, directories)
     val key = "${server.persistenceID}|${directories.joinToString("\n")}|${roots.map { it.id }.hashCode()}"
-    return homeAttentionReads.run(key) { requestHomeAttention(server, roots, directories) }
+    return homeAttentionReads.run(key) { requestHomeAttentionBreakdown(server, roots, directories) }
 }

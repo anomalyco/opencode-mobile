@@ -11,6 +11,7 @@ import ai.opencode.feature.transcript.rows.TranscriptTimeStamps
 import ai.opencode.server.CachedHomeSnapshot
 import ai.opencode.server.CachedTranscriptSnapshots
 import ai.opencode.server.ServerSharedKeys
+import ai.opencode.server.model.OpenCodeAttention
 import ai.opencode.server.model.OpenCodeHomeSnapshot
 import ai.opencode.server.model.OpenCodeSession
 import ai.opencode.server.model.OpenCodeTranscriptItem
@@ -35,15 +36,29 @@ fun HomeFeature.State.persistingSnapshot(now: Instant): HomeFeature.State {
         defaultDirectory = defaultDirectory,
     )
     val existing = snapshots.value[serverID]
-    val changed = existing?.snapshot != snapshot
+    val attention = attentionSessionIDs.ifEmpty { null }
+    val questions = if (questionSessionIDs.isEmpty()) null else (questionSessionIDs intersect attentionSessionIDs).ifEmpty { null }
+    val changed = existing?.snapshot != snapshot || existing.attentionSessionIDs != attention || existing.questionSessionIDs != questions
     val age = existing?.capturedAt?.let { now.toEpochMilli() - it.toEpochMilli() }
     val recentlyStamped = age != null && age >= 0 && age < HomeFeature.snapshotStampInterval.inWholeMilliseconds
     // Running state, shown on a relaunch only while fresh, re-stamps every time.
     val stamps = isConnected && (changed || activeSessionIDs.isNotEmpty() || !recentlyStamped)
     val capturedAt = if (stamps) now else existing?.capturedAt
     if (!changed && existing?.capturedAt == capturedAt) return this
-    snapshots.update { it + (serverID to CachedHomeSnapshot(serverID = serverID, snapshot = snapshot, capturedAt = capturedAt)) }
+    snapshots.update { it + (serverID to CachedHomeSnapshot(
+            serverID = serverID,
+            snapshot = snapshot,
+            capturedAt = capturedAt,
+            attentionSessionIDs = attention,
+            questionSessionIDs = questions,
+        )) }
     return this
+}
+
+fun HomeFeature.State.restoringCachedAttention(cache: CachedHomeSnapshot?): HomeFeature.State {
+    val all = cache?.attentionSessionIDs ?: return this
+    val attention = OpenCodeAttention.of(all, cache.questionSessionIDs.orEmpty())
+    return copy(attentionSessionIDs = attention.all, questionSessionIDs = attention.questions)
 }
 
 fun HomeFeature.State.initializingInbox(): HomeFeature.State {

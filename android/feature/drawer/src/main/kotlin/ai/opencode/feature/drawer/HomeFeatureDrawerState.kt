@@ -24,6 +24,7 @@ import ai.opencode.server.model.SessionActivity
 import ai.opencode.server.model.learningFirstPrompt
 import ai.opencode.feature.drawer.HomeFeature.State.Indicator
 import ai.opencode.feature.drawer.HomeFeature.State.StatusSnapshot
+import ai.opencode.feature.drawer.HomeFeature.State.StatusVisibility
 import ai.opencode.feature.drawer.HomeFeature.State.Viewing
 import ai.opencode.feature.transcript.SessionSeenWatermark
 import ai.opencode.feature.transcript.SessionSeenWatermarks
@@ -152,6 +153,11 @@ internal inline fun HomeFeature.State.updatingSubagent(id: Int, transform: (Sess
 
 // endregion
 
+internal val recentSessionsFirst = Comparator<OpenCodeSession> { a, b ->
+    val byTime = b.updatedAt.compareTo(a.updatedAt)
+    if (byTime != 0) byTime else a.id.compareTo(b.id)
+}
+
 /** Sessions that need you or are running first, then newest. */
 fun HomeFeature.State.sessionsByPriority(): List<OpenCodeSession> {
     val busy = busySessionIDs
@@ -159,7 +165,7 @@ fun HomeFeature.State.sessionsByPriority(): List<OpenCodeSession> {
     return sessions.sortedWith { a, b ->
         val aHot = isHot(a)
         val bHot = isHot(b)
-        if (aHot != bHot) (if (aHot) -1 else 1) else b.updatedAt.compareTo(a.updatedAt)
+        if (aHot != bHot) (if (aHot) -1 else 1) else recentSessionsFirst.compare(a, b)
     }
 }
 
@@ -229,7 +235,7 @@ val HomeFeature.State.drawerSessions: DrawerSessions
         for (key in pinnedSessionKeys) {
             if (key.startsWith(prefix)) pinnedIDs += key.removePrefix(prefix)
         }
-        if (pinnedIDs.isEmpty()) return DrawerSessions(emptyList(), visible.sortedByDescending { it.updatedAt })
+        if (pinnedIDs.isEmpty()) return DrawerSessions(emptyList(), visible.sortedWith(recentSessionsFirst))
         val pinnedSet = pinnedIDs.toHashSet()
         val byID = HashMap<String, OpenCodeSession>()
         val recents = mutableListOf<OpenCodeSession>()
@@ -245,7 +251,7 @@ val HomeFeature.State.drawerSessions: DrawerSessions
             val session = byID[id] ?: continue
             pinned += session
         }
-        return DrawerSessions(pinned, recents.sortedByDescending { it.updatedAt })
+        return DrawerSessions(pinned, recents.sortedWith(recentSessionsFirst))
     }
 
 /** Waiting sessions first, then newest. */
@@ -259,7 +265,7 @@ private fun HomeFeature.State.catchUpSessions(status: StatusSnapshot): List<Open
     }.sortedWith { a, b ->
         val aWaiting = a.id in attention
         val bWaiting = b.id in attention
-        if (aWaiting != bWaiting) (if (aWaiting) -1 else 1) else b.updatedAt.compareTo(a.updatedAt)
+        if (aWaiting != bWaiting) (if (aWaiting) -1 else 1) else recentSessionsFirst.compare(a, b)
     }
 }
 
@@ -601,8 +607,10 @@ fun HomeFeature.State.purgingSession(sessionID: String): HomeFeature.State {
         sessions = sessions.filterNot { it.id == sessionID },
         sessionPages = sessionPages.removingResult(sessionID).copy(adoptedIDs = sessionPages.adoptedIDs - sessionID).markingGone(sessionID),
         activeSessionIDs = activeSessionIDs - sessionID,
+        runningJobs = runningJobs.purging(sessionID) { knownParents },
         activeSessionParents = activeSessionParents - sessionID,
         attentionSessionIDs = attentionSessionIDs - sessionID,
+        questionSessionIDs = questionSessionIDs - sessionID,
         runChangesDuringRefresh = runChangesDuringRefresh - sessionID,
         locallyViewedMilliseconds = locallyViewedMilliseconds - sessionID,
         pendingOpenReadState = pendingOpenReadState - sessionID,
@@ -645,11 +653,16 @@ fun HomeFeature.State.purgingSession(sessionID: String): HomeFeature.State {
 fun HomeFeature.State.statusSnapshot(busy: Set<String>? = null): StatusSnapshot =
     // Reconnecting keeps the last-known state on screen while it is fresh (live within
     // `lastKnownActivityLifetime`), so a routine reconnect or a quick relaunch doesn't blank every
-    // row. Older state, or an outage, has nothing trustworthy to show.
+    // row. Older cached state keeps only unread and waiting marks; an outage shows none.
     StatusSnapshot(
         serverID = server.persistenceID,
-        showsActivity = isConnected ||
-            (connectionStatus == HomeConnectionFeature.State.ConnectionStatus.reconnecting && lastKnownActivityDeadline != null),
+        visibility = when {
+            isConnected -> StatusVisibility.Live
+            connectionStatus != HomeConnectionFeature.State.ConnectionStatus.reconnecting -> StatusVisibility.Hidden
+            lastKnownActivityDeadline != null -> StatusVisibility.Live
+            snapshotLoaded -> StatusVisibility.Cached
+            else -> StatusVisibility.Hidden
+        },
         busy = busy ?: busySessionIDs,
         attention = attentionSessionIDs,
         mutedKeys = mutedSessionKeys,
@@ -695,12 +708,8 @@ val HomeFeature.State.viewedNotificationThreads: Set<String> get() = viewing.thr
 
 /** The drawer button's dot: whether any session besides the open one needs input or is unread. Muted sessions never light it. */
 fun HomeFeature.State.drawerBadge(excluding: String?): DrawerBadge? {
-    if (!(isConnected ||
-            (connectionStatus == HomeConnectionFeature.State.ConnectionStatus.reconnecting && lastKnownActivityDeadline != null))
-    ) {
-        return null
-    }
     val status = statusSnapshot(busy = emptySet())
+    if (status.visibility == StatusVisibility.Hidden) return null
     val unreadCandidates = mutableListOf<String>()
     for (session in sessions) {
         if (session.id == excluding || session.isArchived || status.isMuted(session.id)) continue
@@ -772,8 +781,7 @@ fun HomeFeature.State.syncingBusyAncestryFromFamily(deletedSessionID: String? = 
     if (deletedSessionID != null && deletedSessionID in s.activeSessionParents) {
         s = s.copy(activeSessionParents = s.activeSessionParents - deletedSessionID)
     }
-    if (s.activeSessionIDs.isEmpty()) return s
-    return s.recordingActiveAncestry(s.activeSessionIDs)
+    return s.recordingActiveAncestry(s.workingSessionIDs)
 }
 
 internal val SessionFeature.Action.sendsComposer: Boolean

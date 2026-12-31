@@ -46,6 +46,8 @@ data class CachedHomeSnapshot(
     val snapshot: OpenCodeHomeSnapshot,
     /** When the snapshot's running state was last known live; a cold launch shows it only while fresh. */
     @Serializable(with = InstantSerializer::class) val capturedAt: Instant? = null,
+    val attentionSessionIDs: Set<String>? = null,
+    val questionSessionIDs: Set<String>? = null,
 )
 
 /** An agent pick waiting for a session's next send. [over] is the agent the session ran as when it was picked. */

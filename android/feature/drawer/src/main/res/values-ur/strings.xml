@@ -144,6 +144,7 @@
     <string name="drawer_row_needs_input_state">آپ کا ان پٹ درکار ہے</string>
     <string name="drawer_row_working_state">کام جاری ہے</string>
     <string name="drawer_row_unread_state">نہ پڑھا ہوا</string>
+    <string name="drawer_row_failed_state">ناکام</string>
     <string name="drawer_row_unsent_failed_state">بھیجا نہیں جا سکا</string>
     <string name="drawer_row_unsent_sending_state">بھیجا جا رہا ہے</string>
 

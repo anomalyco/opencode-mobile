@@ -144,6 +144,7 @@
     <string name="drawer_row_needs_input_state">ތިބާގެ އިންޕުޓް ބޭނުން</string>
     <string name="drawer_row_working_state">މަސައްކަތް ކުރަމުން</string>
     <string name="drawer_row_unread_state">ނުކިޔާ</string>
+    <string name="drawer_row_failed_state">ފެއިލްވެފައި</string>
     <string name="drawer_row_unsent_failed_state">ނުފޮނުވުނު</string>
     <string name="drawer_row_unsent_sending_state">ފޮނުވަމުން</string>
 

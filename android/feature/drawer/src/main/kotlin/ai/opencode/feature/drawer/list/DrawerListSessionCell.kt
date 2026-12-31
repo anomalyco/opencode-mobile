@@ -175,9 +175,9 @@ fun DrawerListSessionCell(
         onDispose { currentActions.dismantled() }
     }
 
-    val failed = row.unsent == DrawerListRow.Unsent.Failed
-    val hasStatus = row.indicator != Indicator.none || failed
-    val emphasized = row.indicator == Indicator.attention || row.indicator == Indicator.unread || failed
+    val shown = row.shownIndicator
+    val hasStatus = shown != Indicator.none
+    val emphasized = shown == Indicator.attention || shown.isUnreadLike
     val emphasis = DrawerRowEmphasis.of(selected = row.selected, muted = row.muted, hasIndicator = emphasized)
     val weight = emphasis.weight(DrawerTunables.unreadWeight, DrawerTunables.readWeight)
     // While the drawer selects, the chosen rows' tint stands in for the open session's mark.
@@ -389,7 +389,6 @@ fun DrawerListSessionCell(
                     titleColor = titleColor,
                     tileSide = side,
                     hasStatus = hasStatus,
-                    failed = failed,
                     reveal = reveal,
                 )
             }
@@ -405,7 +404,6 @@ private fun DesignedRowBody(
     titleColor: Color,
     tileSide: Dp,
     hasStatus: Boolean,
-    failed: Boolean,
     reveal: DrawerListRevealValues,
 ) {
     val colors = OpenCodeTheme.colors
@@ -465,15 +463,16 @@ private fun DesignedRowBody(
                         Modifier.size(DrawerListSessionCell.indicatorSize),
                         contentAlignment = Alignment.Center,
                     ) {
-                        when {
-                            row.indicator == Indicator.attention -> DrawerListStatusDot(colors.warning)
-                            failed -> DrawerListStatusDot(colors.danger)
-                            row.indicator == Indicator.unread -> DrawerListStatusDot(colors.signal)
-                            row.indicator == Indicator.running -> DrawerListActivityRing(
+                        when (row.shownIndicator) {
+                            Indicator.attention -> DrawerListStatusDot(colors.warning)
+                            Indicator.failed -> DrawerListStatusDot(colors.danger)
+                            Indicator.unread -> DrawerListUnreadDot(row.increasedContrast)
+                            Indicator.running -> DrawerListActivityRing(
                                 isSpinning = !row.reducedMotion,
                                 opaqueTail = row.increasedContrast,
                                 modifier = Modifier.size(14.dp),
                             )
+                            Indicator.none -> Unit
                         }
                     }
                 } else if (!design.twoLine && design.showTime && row.time.isNotEmpty()) {
@@ -518,6 +517,12 @@ private fun DesignedRowBody(
             }
         }
     }
+}
+
+@Composable
+internal fun DrawerListUnreadDot(increasedContrast: Boolean) {
+    val ink = OpenCodeTheme.colors.text
+    DrawerListStatusDot(if (increasedContrast) ink else ink.copy(alpha = ink.alpha * 0.82f))
 }
 
 @Composable

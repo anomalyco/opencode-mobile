@@ -55,7 +55,7 @@ internal fun HomeFeature.reduceServerEvent(state: State, event: OpenCodeServerEv
             val supportByServer = shared(VoiceSharedKeys.serverVoiceSupportByServer)
             val serverID = state.server.persistenceID
             if (supportByServer.value[serverID] != null) supportByServer.update { it - serverID }
-            var s = state.copy(runChangesDuringRefresh = emptyMap())
+            var s = state.copy(runChangesDuringRefresh = emptyMap(), runningJobs = state.runningJobs.invalidated())
             val support = s.sessionDetail?.voice?.serverVoiceSupport
             if (support != null && support != ServerVoiceSupport.unknown) {
                 s = s.updatingDetail { it.copy(voice = it.voice?.copy(serverVoiceSupport = ServerVoiceSupport.unknown)) }
@@ -69,7 +69,7 @@ internal fun HomeFeature.reduceServerEvent(state: State, event: OpenCodeServerEv
                 Effect.none()
             }
             val refreshed = familyAndListRefresh(s)
-            return Reduced(refreshed.state, Effect.merge(refreshed.effect, voiceReconnect))
+            return Reduced(refreshed.state, Effect.merge(Effect.cancel(HomeFeature.CancelID.RunningJobs), refreshed.effect, voiceReconnect))
         }
 
         is OpenCodeServerEvent.SessionCreated -> {
@@ -188,10 +188,11 @@ internal fun HomeFeature.reduceServerEvent(state: State, event: OpenCodeServerEv
         }
 
         is OpenCodeServerEvent.JobUpdated -> {
+            val tracked = runningJobUpdated(state, event.job)
             val snapshots = state.sessionSnapshots.mapValues { (_, snapshot) -> snapshot.applying(event.job) }
-            val s = if (snapshots == state.sessionSnapshots) state else state.copy(sessionSnapshots = snapshots)
+            val s = if (snapshots == state.sessionSnapshots) tracked.state else tracked.state.copy(sessionSnapshots = snapshots)
             // Each screen keeps the jobs of its own tree.
-            return Reduced(s, forwardToScreens(s, SessionFeature.Action.JobUpdated(event.job)) { it.session != null })
+            return Reduced(s, Effect.merge(tracked.effect, forwardToScreens(s, SessionFeature.Action.JobUpdated(event.job)) { it.session != null }))
         }
 
         is OpenCodeServerEvent.GoalChanged -> {
@@ -240,7 +241,7 @@ internal fun HomeFeature.reduceServerEvent(state: State, event: OpenCodeServerEv
 
         is OpenCodeServerEvent.ExecutionEnded -> {
             val sessionID = event.sessionID
-            var s = state
+            var s = state.updatingSession(sessionID) { if (it.busyMilliseconds != null) it.copy(busyMilliseconds = null) else it }
             if (sessionID in s.activeSessionIDs) {
                 s = s.copy(activeSessionIDs = s.activeSessionIDs - sessionID).persistingSnapshot(dependency(HomeSnapshotDate).now())
             }

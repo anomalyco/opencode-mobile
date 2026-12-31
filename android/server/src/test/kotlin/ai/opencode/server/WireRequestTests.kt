@@ -250,6 +250,23 @@ class WireRequestTests {
     }
 
     @Test
+    fun allRunningJobsOmitsSessionIDAndFiltersCompleted() = runTest {
+        val fixture = WireFixture {
+            Reply.Json(
+                200,
+                """{"data":[{"kind":"codemode","id":"cm_1","sessionID":"ses_a","status":"running"},{"kind":"shell","id":"sh_1","sessionID":"ses_b","status":"running","persistent":true},{"kind":"shell","id":"sh_2","sessionID":"ses_b","status":"running"},{"kind":"image","id":"im_1","sessionID":"ses_b","status":"running"},{"kind":"codemode","id":"cm_2","sessionID":"ses_c","status":"completed"}]}""",
+            )
+        }
+        withFixture(fixture) {
+            val jobs = OpenCodeClient.liveValue.allRunningJobs!!(fixture.server)
+            assertEquals(listOf("cm_1", "sh_1", "sh_2", "im_1"), jobs.map { it.id })
+            assertEquals(listOf("cm_1", "sh_2"), jobs.filter { it.isWorkingBackground }.map { it.id })
+            assertEquals(listOf("GET /api/experimental/job"), fixture.requests.map { it.route })
+            assertEquals("status=running", fixture.requests.single().query)
+        }
+    }
+
+    @Test
     fun runningJobsReadTheSessionTreeAndCancelPosts() = runTest {
         val fixture = WireFixture { request ->
             when (request.method to request.path) {

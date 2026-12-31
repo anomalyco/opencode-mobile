@@ -7,6 +7,7 @@ import ai.opencode.server.live.MarkdownImageCache
 import ai.opencode.server.live.markdownImageCacheKey
 import ai.opencode.server.live.requestActiveSessionParents
 import ai.opencode.server.live.requestAgents
+import ai.opencode.server.live.requestAllRunningJobs
 import ai.opencode.server.live.requestArchiveSession
 import ai.opencode.server.live.requestArchivedSessions
 import ai.opencode.server.live.requestAssistantReply
@@ -30,6 +31,7 @@ import ai.opencode.server.live.requestForkSession
 import ai.opencode.server.live.requestGetSession
 import ai.opencode.server.live.requestHealth
 import ai.opencode.server.live.requestHistoryPage
+import ai.opencode.server.live.requestHomeAttentionBreakdownSharingWindows
 import ai.opencode.server.live.requestHomeAttentionSharingWindows
 import ai.opencode.server.live.requestHomeSnapshotSharingWindows
 import ai.opencode.server.live.requestIntegrationOAuthStatus
@@ -93,6 +95,7 @@ import ai.opencode.server.model.OpenCodeAutocompleteCommand
 import ai.opencode.server.model.OpenCodeAutocompleteFile
 import ai.opencode.server.model.OpenCodeAutocompleteMentions
 import ai.opencode.server.model.OpenCodeAutocompleteSkill
+import ai.opencode.server.model.OpenCodeAttention
 import ai.opencode.server.model.OpenCodeContextReading
 import ai.opencode.server.model.OpenCodeDelivery
 import ai.opencode.server.model.OpenCodeDirectoryListing
@@ -334,6 +337,10 @@ data class OpenCodeClient(
      * (`PUT` or `DELETE /api/experimental/push/device/:deviceID/session/:sessionID`).
      */
     val setPushSessionMuted: suspend (server: OpenCodeServer, deviceID: String, sessionID: String, muted: Boolean) -> Unit,
+    /** [homeAttention] split into approvals and questions; null reads [homeAttention] instead. */
+    val homeAttentionBreakdown: (suspend (server: OpenCodeServer, roots: List<OpenCodeSession>, directories: List<String>) -> OpenCodeAttention)? = null,
+    /** Every running background job on the server; null skips the read. */
+    val allRunningJobs: (suspend (server: OpenCodeServer) -> List<OpenCodeJob>)? = null,
 ) {
     companion object Key : DependencyKey<OpenCodeClient> {
         /** The cache key [cachedMarkdownImage] takes for a Markdown image on `server`. */
@@ -354,6 +361,8 @@ data class OpenCodeClient(
             homeSnapshot = ::requestHomeSnapshotSharingWindows,
             activeSessionParents = ::requestActiveSessionParents,
             homeAttention = ::requestHomeAttentionSharingWindows,
+            homeAttentionBreakdown = ::requestHomeAttentionBreakdownSharingWindows,
+            allRunningJobs = ::requestAllRunningJobs,
             searchSessions = ::requestSearchSessions,
             sessionPage = ::requestSessionPage,
             transcript = ::requestTranscript,

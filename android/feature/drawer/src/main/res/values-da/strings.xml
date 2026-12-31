@@ -144,6 +144,7 @@
     <string name="drawer_row_needs_input_state">Dit input er nødvendigt</string>
     <string name="drawer_row_working_state">Arbejder</string>
     <string name="drawer_row_unread_state">Ulæst</string>
+    <string name="drawer_row_failed_state">Mislykkedes</string>
     <string name="drawer_row_unsent_failed_state">Kunne ikke sende</string>
     <string name="drawer_row_unsent_sending_state">Sender</string>
 

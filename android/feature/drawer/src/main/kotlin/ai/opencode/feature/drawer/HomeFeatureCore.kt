@@ -80,6 +80,8 @@ private fun HomeFeature.coreRoute(state: State, action: Action): Reduced<State, 
     is Action.DefaultDirectoryLoaded,
     is Action.ActiveAncestryResolved,
     is Action.AttentionRefreshed,
+    is Action.AttentionBreakdownRefreshed,
+    is Action.RunningJobsRefreshed,
     -> reduceConnection(state, action)
 
     is Action.ServerEvent -> reduceServerEvent(state, action.event)

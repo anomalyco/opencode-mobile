@@ -46,10 +46,12 @@ import ai.opencode.feature.settings.whatsnew.WhatsNewFeature
 import ai.opencode.server.OpenCodeClientError
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.OpenCodeServerEvent
+import ai.opencode.server.model.OpenCodeAttention
 import ai.opencode.server.model.OpenCodeHomeSnapshot
 import ai.opencode.server.model.OpenCodeModelRef
 import ai.opencode.server.model.OpenCodeProject
 import ai.opencode.server.model.OpenCodeSession
+import ai.opencode.server.model.OpenCodeSessionOutcome
 import ai.opencode.server.model.OpenCodeTranscriptItem
 import ai.opencode.server.model.SessionActivity
 import ai.opencode.server.model.SessionTitle
@@ -91,6 +93,7 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
         val projects: List<OpenCodeProject> = emptyList(),
         val sessions: List<OpenCodeSession> = emptyList(),
         val activeSessionIDs: Set<String> = emptySet(),
+        val runningJobs: HomeRunningJobs = HomeRunningJobs(),
         /**
          * Known `childID → parentID` links. A parent never changes, so links are merged in from
          * snapshots, `session.created` and the families this Home has read, never replaced.
@@ -132,6 +135,8 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
         val waitingPicks: Map<String, OpenCodeModelRef> = emptyMap(),
         val sessionSnapshotOrder: List<String> = emptyList(),
         val attentionSessionIDs: Set<String> = emptySet(),
+        /** Those of [attentionSessionIDs] waiting only on a question. */
+        val questionSessionIDs: Set<String> = emptySet(),
         /** Runs that started (true) or ended (false) since the last snapshot landed, re-applied over the next one. */
         val runChangesDuringRefresh: Map<String, Boolean> = emptyMap(),
         /** Agents applied since the snapshot read in flight started, re-applied over it. */
@@ -251,27 +256,33 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
 
         /** A drawer row's status. */
         enum class Indicator {
-            attention, running, unread, none;
+            attention, running, failed, unread, none;
+
+            val isUnreadLike: Boolean get() = this == unread || this == failed
 
             /** The gauntlet pairs fixture actions with these names. */
             val labMarkName: String
                 get() = when (this) {
                     attention -> "attention"
                     running -> "running"
-                    unread, none -> "idle"
+                    failed, unread, none -> "idle"
                 }
         }
+
+        enum class StatusVisibility { Live, Cached, Hidden }
 
         /** Read/mute state and busy sessions, snapshotted once for bulk loops over `sessions`. */
         data class StatusSnapshot(
             val serverID: String,
-            val showsActivity: Boolean,
+            val visibility: StatusVisibility,
             val busy: Set<String>,
             val attention: Set<String>,
             val mutedKeys: Set<String>,
             val manuallyUnreadKeys: Set<String>,
             val readDates: Map<String, Instant>,
         ) {
+            val showsActivity: Boolean get() = visibility == StatusVisibility.Live
+
             fun key(id: String): String = "$serverID|$id"
 
             fun isMuted(id: String): Boolean = mutedKeys.isNotEmpty() && key(id) in mutedKeys
@@ -283,11 +294,13 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
             }
 
             fun indicator(session: OpenCodeSession): Indicator {
-                if (!showsActivity) return Indicator.none
+                if (visibility == StatusVisibility.Hidden) return Indicator.none
                 if (session.id in attention) return Indicator.attention
-                if (session.id in busy) return Indicator.running
+                if (session.id in busy) return if (showsActivity) Indicator.running else Indicator.none
                 // A muted session's read state is kept, just never shown.
-                if (isUnread(session) && !isMuted(session.id)) return Indicator.unread
+                if (isUnread(session) && !isMuted(session.id)) {
+                    return if (session.outcome == OpenCodeSessionOutcome.Failed) Indicator.failed else Indicator.unread
+                }
                 return Indicator.none
             }
 
@@ -299,7 +312,7 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
             fun needsCatchUp(session: OpenCodeSession): Boolean {
                 if (session.parentID != null || session.isArchived || isMuted(session.id)) return false
                 return when (indicator(session)) {
-                    Indicator.attention, Indicator.unread -> true
+                    Indicator.attention, Indicator.failed, Indicator.unread -> true
                     Indicator.running, Indicator.none -> false
                 }
             }
@@ -368,12 +381,12 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
 
         fun withServer(server: OpenCodeServer): State = copy(connection = connection.copy(server = server))
 
-        /**
-         * Like the TUI and the desktop app, a root is busy while it or anything in its family runs:
-         * subagents run in their own sessions. Shells don't count.
-         */
+        val workingSessionIDs: Set<String>
+            get() = if (runningJobs.owners.isEmpty()) activeSessionIDs else activeSessionIDs + runningJobs.owners.values
+
+        /** Like the desktop app, a root is busy while it or anything in its family runs or has background work. */
         val busySessionIDs: Set<String>
-            get() = if (activeSessionIDs.isEmpty()) emptySet() else parentSources.busy(activeSessionIDs)
+            get() = workingSessionIDs.let { if (it.isEmpty()) emptySet() else parentSources.busy(it) }
 
         /** Every parent link Home knows, including the open and remembered sessions' families. */
         val knownParents: Map<String, String> get() = parentSources.knownParents
@@ -397,18 +410,20 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
         /** Running sessions whose known parent chain does not yet reach a listed root. */
         val unattributedActiveSessionIDs: Set<String>
             get() {
-                if (activeSessionIDs.isEmpty()) return emptySet()
+                val working = workingSessionIDs
+                if (working.isEmpty()) return emptySet()
                 val parents = knownParents
-                return activeSessionIDs.filterTo(LinkedHashSet()) { !isAttributed(it, parents) }
+                return working.filterTo(LinkedHashSet()) { !isAttributed(it, parents) }
             }
 
         /** Top-most busy ancestors and busy listed sessions. */
         val busyTopIDs: Set<String>
             get() {
-                if (activeSessionIDs.isEmpty()) return emptySet()
+                val working = workingSessionIDs
+                if (working.isEmpty()) return emptySet()
                 val parents = knownParents
                 val listed = sessions.mapTo(HashSet()) { it.id }
-                return SessionActivity.ancestors(activeSessionIDs, parents).filterTo(LinkedHashSet()) {
+                return SessionActivity.ancestors(working, parents).filterTo(LinkedHashSet()) {
                     parents[it] == null || it in listed
                 }
             }
@@ -500,7 +515,7 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
         }
 
         /** A reconnect, a server's first connection, or a return to the app: the next list and attention read set the baseline quietly. */
-        fun unsettlingNotices(): State = copy(noticeReadiness = NoticeReadiness.unsettled)
+        fun unsettlingNotices(): State = copy(noticeReadiness = NoticeReadiness.unsettled, runningJobs = runningJobs.invalidated())
 
         /** The screen on top: the last pushed subagent, else the session. */
         val topDetail: SessionFeature.State? get() = subagentStack.lastOrNull() ?: sessionDetail
@@ -604,6 +619,7 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
         val sessionIndex: Int,
         val wasActive: Boolean,
         val neededAttention: Boolean,
+        val waitedOnQuestion: Boolean = false,
         val runChangeDuringRefresh: Boolean?,
         /** The draft that replaced the open session, if it was open. */
         val replacementDraftID: Int? = null,
@@ -733,6 +749,8 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
         data class DefaultDirectoryLoaded(val directory: String) : Action
         data class ActiveAncestryResolved(val parents: Map<String, String>) : Action
         data class AttentionRefreshed(val sessionIDs: Set<String>) : Action
+        data class AttentionBreakdownRefreshed(val serverID: String, val attention: OpenCodeAttention) : Action
+        data class RunningJobsRefreshed(val serverID: String, val generation: Int, val read: HomeRunningJobs.Read) : Action
         data class SideQuestionFinished(val sessionID: String, val result: SessionFeature.Action.SideQuestionFinished) : Action
         /** The open session's own actions (`ifLet`); Home matches them after the screen has reduced them. */
         data class SessionDetail(val action: PresentationAction<SessionFeature.Action>) : Action
@@ -799,6 +817,7 @@ class HomeFeature : Reducer<HomeFeature.State, HomeFeature.Action> {
         data object Refresh : CancelID
         data object ActiveAncestry : CancelID
         data object Attention : CancelID
+        data object RunningJobs : CancelID
         data object Prefetch : CancelID
         data object SelectedTranscript : CancelID
         data object DeletionError : CancelID

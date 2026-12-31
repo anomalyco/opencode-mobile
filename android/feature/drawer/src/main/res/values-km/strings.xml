@@ -139,6 +139,7 @@
     <string name="drawer_row_needs_input_state">ត្រូវការការឆ្លើយតបពីអ្នក</string>
     <string name="drawer_row_working_state">ធ្វើការ</string>
     <string name="drawer_row_unread_state">មិនទាន់អាន</string>
+    <string name="drawer_row_failed_state">បរាជ័យ</string>
     <string name="drawer_row_unsent_failed_state">មិនអាចផ្ញើបាន</string>
     <string name="drawer_row_unsent_sending_state">កំពុងផ្ញើ</string>
 

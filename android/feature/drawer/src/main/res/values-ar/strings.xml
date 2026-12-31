@@ -164,6 +164,7 @@
     <string name="drawer_row_needs_input_state">تحتاج إلى إدخالك</string>
     <string name="drawer_row_working_state">قيد العمل</string>
     <string name="drawer_row_unread_state">غير مقروءة</string>
+    <string name="drawer_row_failed_state">فشلت</string>
     <string name="drawer_row_unsent_failed_state">تعذّر الإرسال</string>
     <string name="drawer_row_unsent_sending_state">جارٍ الإرسال</string>
 

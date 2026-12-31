@@ -144,6 +144,7 @@
     <string name="drawer_row_needs_input_state">Je invoer is nodig</string>
     <string name="drawer_row_working_state">Bezig</string>
     <string name="drawer_row_unread_state">Ongelezen</string>
+    <string name="drawer_row_failed_state">Mislukt</string>
     <string name="drawer_row_unsent_failed_state">Verzenden mislukt</string>
     <string name="drawer_row_unsent_sending_state">Verzenden</string>
 

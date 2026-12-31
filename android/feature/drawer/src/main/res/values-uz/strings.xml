@@ -144,6 +144,7 @@
     <string name="drawer_row_needs_input_state">Javobingiz kerak</string>
     <string name="drawer_row_working_state">Bajarilmoqda</string>
     <string name="drawer_row_unread_state">O‘qilmagan</string>
+    <string name="drawer_row_failed_state">Muvaffaqiyatsiz</string>
     <string name="drawer_row_unsent_failed_state">Yuborib bo‘lmadi</string>
     <string name="drawer_row_unsent_sending_state">Yuborilmoqda</string>
 

@@ -139,6 +139,7 @@
     <string name="drawer_row_needs_input_state">ཁྱོད་ཀྱི་ལན་དགོཔ་ཨིན།</string>
     <string name="drawer_row_working_state">ལཱ་འབད་དོ།</string>
     <string name="drawer_row_unread_state">མ་ལྷགཔ།</string>
+    <string name="drawer_row_failed_state">འཐུས་ཤོར་བྱུང་ཡོདཔ་</string>
     <string name="drawer_row_unsent_failed_state">གཏང་མ་ཚུགས།</string>
     <string name="drawer_row_unsent_sending_state">གཏང་དོ།</string>
 

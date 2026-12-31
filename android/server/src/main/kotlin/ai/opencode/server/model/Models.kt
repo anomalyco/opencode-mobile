@@ -3,8 +3,11 @@ package ai.opencode.server.model
 import ai.opencode.core.sharing.InstantSerializer
 import ai.opencode.core.strings.localized
 import ai.opencode.server.R
+import ai.opencode.server.internal.ElementSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import java.time.Instant
 
 @Serializable
@@ -291,12 +294,46 @@ data class OpenCodeSession(
     val archivedMilliseconds: Long? = null,
     val busyMilliseconds: Long? = null,
     val codemodeRunID: String? = null,
+    @Serializable(with = OpenCodeSessionOutcomeSerializer::class) val outcome: OpenCodeSessionOutcome? = null,
 ) {
     /** What every surface calls this session: the server's title, else its first prompt ([SessionTitle.display]). */
     val title: String get() = SessionTitle.display(serverTitle, firstPrompt)
 
     /** Archived sessions stay out of Recents, search, Catch Up and the system's lists, as on desktop. */
     val isArchived: Boolean get() = archivedMilliseconds != null
+}
+
+/** How a session's last completed run ended. */
+enum class OpenCodeSessionOutcome(val rawValue: String) {
+    Succeeded("succeeded"), Failed("failed"), Interrupted("interrupted");
+
+    companion object {
+        fun of(raw: String): OpenCodeSessionOutcome? = entries.firstOrNull { it.rawValue == raw }
+    }
+}
+
+internal object OpenCodeSessionOutcomeSerializer : ElementSerializer<OpenCodeSessionOutcome?>(
+    decode = { (it as? JsonPrimitive)?.takeIf { value -> value.isString }?.content?.let(OpenCodeSessionOutcome::of) },
+    encode = { it?.let { outcome -> JsonPrimitive(outcome.rawValue) } ?: JsonNull },
+)
+
+/** Root sessions waiting on the reader. A root waiting on both an approval and a question counts as an approval. */
+class OpenCodeAttention(approvals: Set<String> = emptySet(), questions: Set<String> = emptySet()) {
+    val approvals: Set<String> = approvals
+    val questions: Set<String> = if (approvals.isEmpty() || questions.isEmpty()) questions else questions - approvals
+    val all: Set<String> = if (this.questions.isEmpty()) approvals else approvals + this.questions
+
+    override fun equals(other: Any?): Boolean =
+        other is OpenCodeAttention && approvals == other.approvals && questions == other.questions
+
+    override fun hashCode(): Int = 31 * approvals.hashCode() + questions.hashCode()
+
+    override fun toString(): String = "OpenCodeAttention(approvals=$approvals, questions=$questions)"
+
+    companion object {
+        fun of(all: Set<String>, questions: Set<String>): OpenCodeAttention =
+            OpenCodeAttention(approvals = all - questions, questions = questions intersect all)
+    }
 }
 
 /** The context window the session's latest reply filled, as the TUI measures it. */
@@ -330,6 +367,7 @@ data class OpenCodeJob(
     val isRunning: Boolean,
     val childSessionID: String? = null,
     val startedAt: Instant? = null,
+    val isPersistent: Boolean = false,
 ) {
     enum class Kind(val rawValue: String) {
         Shell("shell"), Subagent("subagent"), Image("image"), Video("video"), CodeMode("codemode"), Unknown("");
@@ -341,6 +379,13 @@ data class OpenCodeJob(
 
     /** The session whose tree the work keeps busy. */
     val ownerSessionID: String get() = if (kind == Kind.Subagent) childSessionID ?: sessionID else sessionID
+
+    val isWorkingBackground: Boolean
+        get() = isRunning && when (kind) {
+            Kind.CodeMode -> true
+            Kind.Shell -> !isPersistent
+            Kind.Subagent, Kind.Image, Kind.Video, Kind.Unknown -> false
+        }
 }
 
 /** A session's goal (`Goal.State`): what `/goal` set, and where the server's loop stands on it. */

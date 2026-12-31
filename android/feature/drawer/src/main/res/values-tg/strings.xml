@@ -144,6 +144,7 @@
     <string name="drawer_row_needs_input_state">Ба посухи шумо ниёз дорад</string>
     <string name="drawer_row_working_state">Кор карда истодааст</string>
     <string name="drawer_row_unread_state">Нохонда</string>
+    <string name="drawer_row_failed_state">Ноком шуд</string>
     <string name="drawer_row_unsent_failed_state">Фиристода нашуд</string>
     <string name="drawer_row_unsent_sending_state">Фиристода мешавад</string>
 

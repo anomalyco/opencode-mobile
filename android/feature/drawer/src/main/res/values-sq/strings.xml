@@ -144,6 +144,7 @@
     <string name="drawer_row_needs_input_state">Kërkohet përgjigjja jote</string>
     <string name="drawer_row_working_state">Duke punuar</string>
     <string name="drawer_row_unread_state">Të palexuara</string>
+    <string name="drawer_row_failed_state">Dështoi</string>
     <string name="drawer_row_unsent_failed_state">Nuk u dërgua dot</string>
     <string name="drawer_row_unsent_sending_state">Po dërgohet</string>
 

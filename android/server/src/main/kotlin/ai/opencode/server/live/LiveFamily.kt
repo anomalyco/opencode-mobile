@@ -320,4 +320,5 @@ internal fun session(payload: SessionPayload) = OpenCodeSession(
         ?.takeIf { it.childID == payload.id }
         ?.runID
         ?.takeIf { it.isNotEmpty() },
+    outcome = payload.outcome,
 )

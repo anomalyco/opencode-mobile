@@ -144,6 +144,7 @@
     <string name="drawer_row_needs_input_state">আপনার ইনপুট প্রয়োজন</string>
     <string name="drawer_row_working_state">কাজ চলছে</string>
     <string name="drawer_row_unread_state">অপঠিত</string>
+    <string name="drawer_row_failed_state">ব্যর্থ</string>
     <string name="drawer_row_unsent_failed_state">পাঠানো যায়নি</string>
     <string name="drawer_row_unsent_sending_state">পাঠানো হচ্ছে</string>
 

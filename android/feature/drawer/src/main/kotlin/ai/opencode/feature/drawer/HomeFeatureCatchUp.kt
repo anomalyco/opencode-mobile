@@ -127,7 +127,7 @@ internal fun HomeFeature.reduceCatchUp(state: State, action: CatchUpFeature.Acti
             // Waiting sessions keep their unread state as well as their request: what led up to the
             // question is still unseen.
             val status = state.statusSnapshot()
-            val unread = state.sessions.filter { status.indicator(it) == State.Indicator.unread }
+            val unread = state.sessions.filter { status.indicator(it).isUnreadLike }
             if (unread.isEmpty()) return Reduced(state)
             dependency(HapticsClient).play(Haptic.selection)
             val receipts = ArrayList<Pair<String, Long>>()

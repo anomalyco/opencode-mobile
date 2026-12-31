@@ -12,6 +12,7 @@ import ai.opencode.feature.drawer.drawerListFooter
 import ai.opencode.feature.drawer.drawerSessions
 import ai.opencode.feature.drawer.hiddenSessionIDs
 import ai.opencode.feature.drawer.placeholderSession
+import ai.opencode.feature.drawer.recentSessionsFirst
 import ai.opencode.feature.drawer.statusSnapshot
 import ai.opencode.feature.drawer.style.DrawerSectionHeaderKind
 import ai.opencode.server.OpenCodeServer
@@ -122,6 +123,10 @@ data class DrawerListRow(
 
     val groupID: String? get() = project?.id
 
+    /** What the row's mark and status group show: a failed unsent message outranks all but attention. */
+    internal val shownIndicator: Indicator
+        get() = if (unsent == Unsent.Failed && indicator != Indicator.attention) Indicator.failed else indicator
+
     /** TalkBack's state for the row. */
     val accessibilityValue: String
         get() {
@@ -134,6 +139,7 @@ data class DrawerListRow(
             val status = when (indicator) {
                 Indicator.attention -> localized(R.string.drawer_row_needs_input_state)
                 Indicator.running -> if (unsent == null) localized(R.string.drawer_row_working_state) else ""
+                Indicator.failed -> localized(R.string.drawer_row_failed_state)
                 Indicator.unread -> localized(R.string.drawer_row_unread_state)
                 Indicator.none -> ""
             }
@@ -285,7 +291,7 @@ data class DrawerListModel(
             val shortcuts = DrawerListShortcuts(
                 catchUpCount = catchUpCount,
                 catchUpFinish = if (state.catchUpState.justFinished && catchUpCount == 0) state.catchUpState.finishes else null,
-                canMarkAllRead = catchUpSessions.any { status.indicator(it) == Indicator.unread },
+                canMarkAllRead = catchUpSessions.any { status.indicator(it).isUnreadLike },
                 showsWhatsNew = state.showsWhatsNewButton,
             )
             val searching = state.search.isNotEmpty()
@@ -419,17 +425,15 @@ data class DrawerListModel(
                     val running = mutableListOf<DrawerListRow>()
                     val idle = mutableListOf<DrawerListRow>()
                     for (entry in history) {
-                        when {
-                            entry.indicator == Indicator.attention -> unread += entry
-                            entry.unsent == DrawerListRow.Unsent.Failed || entry.indicator == Indicator.unread -> unread += entry
-                            entry.indicator == Indicator.running -> running += entry
-                            else -> idle += entry
+                        when (entry.shownIndicator) {
+                            Indicator.attention, Indicator.failed, Indicator.unread -> unread += entry
+                            Indicator.running -> running += entry
+                            Indicator.none -> idle += entry
                         }
                     }
-                    unread.sortWith(
-                        compareBy<DrawerListRow> { if (it.indicator == Indicator.attention) 0 else 1 }
-                            .thenByDescending { it.session.updatedAt },
-                    )
+                    val questions = state.questionSessionIDs
+                    unread.sortWith(compareBy<DrawerListRow> { UnreadTier.of(it, questions) }.thenBy(recentSessionsFirst) { it.session })
+                    running.sortWith(compareBy<DrawerListRow> { busyStart(it.session) }.thenBy { it.session.id })
                     addSection(DrawerSectionHeaderKind.Unread, SECTION_UNREAD, unread, keepSelected = true)
                     addSection(DrawerSectionHeaderKind.Running, SECTION_RUNNING, running, keepSelected = false)
                     addSection(DrawerSectionHeaderKind.Recent, SECTION_RECENT, idle, keepSelected = true)
@@ -551,6 +555,24 @@ data class DrawerListModel(
     }
 }
 
+private enum class UnreadTier {
+    Question, Approval, Unread;
+
+    companion object {
+        fun of(row: DrawerListRow, questions: Set<String>): UnreadTier = when {
+            row.indicator != Indicator.attention -> Unread
+            row.session.id in questions -> Question
+            else -> Approval
+        }
+    }
+}
+
+private fun busyStart(session: OpenCodeSession): Long {
+    val busy = session.busyMilliseconds ?: return Long.MAX_VALUE
+    val idle = session.idleMilliseconds
+    return if (idle != null && busy < idle) Long.MAX_VALUE else busy
+}
+
 private data class FoldedRows(
     val visible: List<DrawerListRow>,
     val hiddenCount: Int,
@@ -568,12 +590,11 @@ private fun foldRows(entries: List<DrawerListRow>, collapsed: Boolean, keepSelec
             continue
         }
         hiddenCount += 1
-        if (entry.indicator == Indicator.attention) {
-            mark = DrawerHiddenMark.Attention
-        } else if ((entry.indicator == Indicator.unread || entry.unsent == DrawerListRow.Unsent.Failed) && mark != DrawerHiddenMark.Attention) {
-            mark = DrawerHiddenMark.Unread
-        } else if (entry.indicator == Indicator.running && mark == null) {
-            mark = DrawerHiddenMark.Working
+        when (entry.shownIndicator) {
+            Indicator.attention -> mark = DrawerHiddenMark.Attention
+            Indicator.failed, Indicator.unread -> if (mark != DrawerHiddenMark.Attention) mark = DrawerHiddenMark.Unread
+            Indicator.running -> if (mark == null) mark = DrawerHiddenMark.Working
+            Indicator.none -> Unit
         }
     }
     return FoldedRows(visible, hiddenCount, mark)

@@ -144,6 +144,7 @@
     <string name="drawer_row_needs_input_state">تہاڈا ان پٹ چاہیدا اے</string>
     <string name="drawer_row_working_state">کم ہو رہیا اے</string>
     <string name="drawer_row_unread_state">اَن پڑھے</string>
+    <string name="drawer_row_failed_state">ناکام</string>
     <string name="drawer_row_unsent_failed_state">نئیں گھلیا جا سکیا</string>
     <string name="drawer_row_unsent_sending_state">گھلیا جا رہیا اے</string>
 

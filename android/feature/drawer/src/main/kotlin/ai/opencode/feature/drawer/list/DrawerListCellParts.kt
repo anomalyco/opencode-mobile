@@ -60,9 +60,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
@@ -77,6 +75,10 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -101,48 +103,105 @@ object DrawerListFonts {
     fun monospacedDigits(style: TextStyle): TextStyle = style.copy(fontFeatureSettings = "tnum")
 }
 
-/**
- * The Working ring: an open arc (72 % of the circle, 1.8 dp, round caps) with a fading tail, turned
- * once every 0.8 s in the draw phase (no recomposition or positional layer invalidation per frame).
- * Pass `isSpinning = running && !reduceMotion`: it stops under reduce motion and while the drawer
- * is hidden. [opaqueTail] (high contrast) draws the tail at full strength. Size it with [modifier].
- */
+internal object SoftRadar {
+    const val SPAN = 5
+    const val COUNT = SPAN * SPAN
+    const val CENTER = COUNT / 2
+    private const val TRAIL = 0.55f
+    private const val EDGE = 0.015f
+    private val fade = floatArrayOf(1f, 0.987f, 0.934f, 0.812f, 0.599f, 0.384f, 0.238f, 0.143f, 0.081f, 0.041f, 0.017f, 0.004f, 0f)
+    private val trailStops = FloatArray(fade.size * 2) { if (it % 2 == 0) (it / 2) * 0.04f else TRAIL * fade[it / 2] }
+
+    fun gx(index: Int): Int = index % SPAN - SPAN / 2
+    fun gy(index: Int): Int = index / SPAN - SPAN / 2
+
+    private val litAt = FloatArray(COUNT) { frac((atan2(gx(it).toDouble(), -gy(it).toDouble()) / (2 * PI)).toFloat()) }
+    private val curves: Array<FloatArray> = Array(COUNT) { if (it == CENTER) FloatArray(0) else curve(it) }
+
+    private fun frac(value: Float): Float = value - floor(value)
+    private fun ring(index: Int): Int = max(abs(gx(index)), abs(gy(index)))
+
+    private fun curve(index: Int): FloatArray {
+        var behind = 1f
+        var ahead = 1f
+        for (other in 0 until COUNT) {
+            if (other == index || ring(other) != ring(index)) continue
+            behind = min(behind, frac(litAt[index] - litAt[other]))
+            ahead = min(ahead, frac(litAt[other] - litAt[index]))
+        }
+        val off = ahead / 2 + EDGE
+        val on = 1f - behind / 2
+        val stops = mutableListOf(0f, 1f, ahead / 2, 1f, off, sample(trailStops, off))
+        for (i in trailStops.indices step 2) {
+            if (trailStops[i] > off && trailStops[i] < on - EDGE) stops += listOf(trailStops[i], trailStops[i + 1])
+        }
+        stops += listOf(on - EDGE, 0f, on, 1f, 1f, 1f)
+        return stops.toFloatArray()
+    }
+
+    private fun sample(stops: FloatArray, at: Float): Float {
+        var i = 2
+        while (i < stops.size) {
+            val end = stops[i]
+            if (at <= end) {
+                val start = stops[i - 2]
+                val from = stops[i - 1]
+                return if (end > start) from + (stops[i + 1] - from) * ((at - start) / (end - start)) else stops[i + 1]
+            }
+            i += 2
+        }
+        return stops[stops.size - 1]
+    }
+
+    fun alpha(index: Int, phase: Float, increasedContrast: Boolean): Float {
+        val level = when {
+            index != CENTER -> sample(curves[index], frac(phase - litAt[index]))
+            increasedContrast -> 0.85f
+            else -> TRAIL
+        }
+        val peak = if (increasedContrast) 0.90f else 0.72f
+        val dim = if (increasedContrast) 0.34f else 0.20f
+        return peak * (dim + (1f - dim) * level)
+    }
+}
+
+private fun softRadarPhase(): Float = AmbientClock.sweep(AmbientClock.mediaTime()).toFloat()
+
 @Composable
 fun DrawerListActivityRing(isSpinning: Boolean, opaqueTail: Boolean, modifier: Modifier = Modifier) {
-    val color = OpenCodeTheme.colors.secondaryText
-    val tail = if (opaqueTail) color else color.copy(alpha = 0f)
-    // Half an ambient sweep per turn (`AmbientClock`, so every ring turns in step). Holds still
-    // while the drawer is hidden or TalkBack explores by touch.
+    val color = OpenCodeTheme.colors.text
     val hidden = LocalDrawerHidden.current.value
     val spins = isSpinning && !hidden && !rememberTouchExplorationEnabled()
-    val rotation = remember { mutableFloatStateOf(0f) }
+    val phase = remember { mutableFloatStateOf(softRadarPhase()) }
     LaunchedEffect(spins) {
         if (!spins) return@LaunchedEffect
-        while (true) {
-            withFrameNanos { rotation.floatValue = 360f * AmbientClock.sweep(AmbientClock.mediaTime(), fraction = 0.5).toFloat() }
-        }
+        phase.floatValue = softRadarPhase()
+        val tick: (Long) -> Unit = { phase.floatValue = softRadarPhase() }
+        while (true) withFrameNanos(tick)
     }
-    Canvas(modifier.clearAndSetSemantics {}) {
-        val inset = 0.9.dp.toPx()
-        val brush = Brush.sweepGradient(
-            0f to tail,
-            0.72f to color,
-            0.78f to color,
-            0.9f to tail,
-            center = center,
-        )
-        rotate(degrees = if (spins) rotation.floatValue else 0f) {
-            drawArc(
-                brush = brush,
-                startAngle = 0f,
-                sweepAngle = 360f * 0.72f,
-                useCenter = false,
-                topLeft = Offset(inset, inset),
-                size = Size(size.width - inset * 2, size.height - inset * 2),
-                style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round),
-            )
-        }
-    }
+    Spacer(
+        modifier.clearAndSetSemantics {}.drawBehind {
+            val side = min(size.width, size.height)
+            if (side <= 0f) return@drawBehind
+            val unit = side / 16f
+            val dot = 2f * unit
+            val pitch = 3f * unit
+            val radius = CornerRadius(dot * 0.22f)
+            val dotSize = Size(dot, dot)
+            val left = (size.width - dot) / 2f
+            val top = (size.height - dot) / 2f
+            val now = if (spins) phase.floatValue else 0f
+            for (i in 0 until SoftRadar.COUNT) {
+                drawRoundRect(
+                    color = color,
+                    topLeft = Offset(left + SoftRadar.gx(i) * pitch, top + SoftRadar.gy(i) * pitch),
+                    size = dotSize,
+                    cornerRadius = radius,
+                    alpha = SoftRadar.alpha(i, now, opaqueTail),
+                )
+            }
+        },
+    )
 }
 
 /** Metrics of the project tile. */

@@ -139,6 +139,7 @@
     <string name="drawer_row_needs_input_state">ต้องการคำตอบจากคุณ</string>
     <string name="drawer_row_working_state">การทำงาน</string>
     <string name="drawer_row_unread_state">ยังไม่อ่าน</string>
+    <string name="drawer_row_failed_state">ล้มเหลว</string>
     <string name="drawer_row_unsent_failed_state">ส่งไม่ได้</string>
     <string name="drawer_row_unsent_sending_state">กำลังส่ง</string>
 

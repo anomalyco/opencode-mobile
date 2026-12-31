@@ -608,6 +608,7 @@ internal fun hideSession(state: State, session: OpenCodeSession): Pair<State, Ho
         sessionIndex = sessionIndex,
         wasActive = session.id in state.activeSessionIDs,
         neededAttention = session.id in state.attentionSessionIDs,
+        waitedOnQuestion = session.id in state.questionSessionIDs,
         runChangeDuringRefresh = state.runChangesDuringRefresh[session.id],
         openItems = openItems,
     )
@@ -616,6 +617,7 @@ internal fun hideSession(state: State, session: OpenCodeSession): Pair<State, Ho
         sessions = state.sessions.filterIndexed { index, _ -> index != sessionIndex },
         activeSessionIDs = state.activeSessionIDs - session.id,
         attentionSessionIDs = state.attentionSessionIDs - session.id,
+        questionSessionIDs = state.questionSessionIDs - session.id,
         runChangesDuringRefresh = state.runChangesDuringRefresh - session.id,
     )
     if (wasOpen) {
@@ -631,7 +633,10 @@ internal fun restoreSession(state: State, backup: HomeFeature.DeletionBackup): S
     sessions.add(minOf(backup.sessionIndex, sessions.size), backup.session)
     var s = state.copy(sessions = sessions)
     if (backup.wasActive) s = s.copy(activeSessionIDs = s.activeSessionIDs + backup.session.id)
-    if (backup.neededAttention) s = s.copy(attentionSessionIDs = s.attentionSessionIDs + backup.session.id)
+    if (backup.neededAttention && backup.session.id !in s.attentionSessionIDs) {
+        s = s.copy(attentionSessionIDs = s.attentionSessionIDs + backup.session.id)
+        if (backup.waitedOnQuestion) s = s.copy(questionSessionIDs = s.questionSessionIDs + backup.session.id)
+    }
     backup.runChangeDuringRefresh?.let { s = s.copy(runChangesDuringRefresh = s.runChangesDuringRefresh + (backup.session.id to it)) }
     // Reopen only if the reader is still looking at the untouched draft the deletion left behind.
     val detail = s.sessionDetail
