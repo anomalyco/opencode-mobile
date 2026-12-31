@@ -171,8 +171,8 @@ private final class HandleRecorder {
     case let .file(url):
       name = url.lastPathComponent
       streaming = false
-    case let .stream(_, _, _, fileName):
-      name = fileName
+    case let .stream(file, _, _, _):
+      name = file.reference.name
       streaming = true
     }
     let handle = FakeAudioHandle(path: name, isStreaming: streaming, callbacks: callbacks)
@@ -399,7 +399,10 @@ struct InlineAudioPlayerControllerTests {
       resolve: { file, server, _, _, allowStreaming in
         allowStreamingCalls.withValue { $0.append(allowStreaming) }
         if allowStreaming {
-          return .stream(request: dummyRequest, server: server, mime: "audio/wav", fileName: file.name)
+          return .stream(
+            file: ViewerFile(reference: file, directory: nil), request: dummyRequest, server: server,
+            probe: AgentFileProbe(size: nil, mime: "audio/wav", supportsRanges: true)
+          )
         }
         return .file(URL(fileURLWithPath: "/tmp/\(file.name)"))
       },
