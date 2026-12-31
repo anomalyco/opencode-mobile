@@ -211,7 +211,6 @@ nonisolated extension ComposerAutocompleteAction {
 /// Pure reducer helpers for Composer Autocomplete, called from `SessionFeature`.
 enum ComposerAutocompleteReducer {
   static let fileSearchDebounce: Duration = .milliseconds(120)
-  static let fileSearchLimit = 20
   /// Desktop waits this long before a typed session search; an empty one goes at once.
   static let sessionSearchDebounce: Duration = .milliseconds(100)
   static let sessionSearchLimit = 50
@@ -344,7 +343,7 @@ enum ComposerAutocompleteReducer {
           let generation = state.autocomplete.fileSearchGeneration
           state.autocomplete.isSearchingFiles = true
           state.autocomplete.lastFileSearchQuery = query
-          let limit = Self.fileSearchLimit
+          let limit = AutocompleteFuzzy.fileLimit
           effects.append(
             .run { send in
               do {

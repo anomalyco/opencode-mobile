@@ -53,6 +53,7 @@ import ai.opencode.server.live.requestMutedPushSessions
 import ai.opencode.server.live.requestOffersPush
 import ai.opencode.server.live.requestRegisterPushDevice
 import ai.opencode.server.live.requestRemovePushDevice
+import ai.opencode.server.live.requestGetPermission
 import ai.opencode.server.live.requestReplyPermission
 import ai.opencode.server.live.requestRunMessages
 import ai.opencode.server.live.requestRunReply
@@ -108,6 +109,7 @@ import ai.opencode.server.model.OpenCodeOutgoingAttachment
 import ai.opencode.server.model.OpenCodePendingInput
 import ai.opencode.server.model.OpenCodePendingRequests
 import ai.opencode.server.model.OpenCodePermissionReply
+import ai.opencode.server.model.OpenCodePermissionRequest
 import ai.opencode.server.model.OpenCodeRunMessagesPage
 import ai.opencode.server.model.OpenCodeServerCapabilities
 import ai.opencode.server.model.OpenCodeSession
@@ -202,6 +204,7 @@ data class OpenCodeClient(
     val setPendingInputDelivery: suspend (server: OpenCodeServer, sessionID: String, inputID: String, delivery: OpenCodeDelivery) -> Unit,
     /** Withdraws an undelivered message. Already delivered items are a no-op. */
     val cancelPendingInput: suspend (server: OpenCodeServer, sessionID: String, inputID: String) -> Unit,
+    val getPermission: suspend (server: OpenCodeServer, sessionID: String, requestID: String) -> OpenCodePermissionRequest,
     /** `message` tells the agent what to do instead; with one, a denial lets it continue. */
     val replyPermission: suspend (server: OpenCodeServer, sessionID: String, requestID: String, reply: OpenCodePermissionReply, message: String?) -> Unit,
     val replyForm: suspend (server: OpenCodeServer, sessionID: String, formID: String, answer: Map<String, OpenCodeFormValue>) -> Unit,
@@ -242,8 +245,8 @@ data class OpenCodeClient(
     val stageRevert: suspend (server: OpenCodeServer, sessionID: String, messageID: String) -> Unit,
     /** Redo: brings back what `stageRevert` hid, files included. */
     val clearRevert: suspend (server: OpenCodeServer, sessionID: String) -> Unit,
-    /** Copies the whole session into a new root session. */
-    val forkSession: suspend (server: OpenCodeServer, sessionID: String) -> OpenCodeSession,
+    /** Copies the session, or its history before message `before`, into a new root session. */
+    val forkSession: suspend (server: OpenCodeServer, sessionID: String, before: String?) -> OpenCodeSession,
     /** The `SessionTransfer` JSON body (`{"data": {"info", "messages"}}`). */
     val exportSession: suspend (server: OpenCodeServer, sessionID: String) -> ByteArray,
     val historyPage: suspend (server: OpenCodeServer, sessionID: String, cursor: String?) -> OpenCodeTranscriptPage,
@@ -375,6 +378,7 @@ data class OpenCodeClient(
             pendingInputs = ::requestPendingInputs,
             setPendingInputDelivery = ::requestSetPendingInputDelivery,
             cancelPendingInput = ::requestCancelPendingInput,
+            getPermission = ::requestGetPermission,
             replyPermission = ::requestReplyPermission,
             replyForm = ::requestReplyForm,
             cancelForm = ::requestCancelForm,
@@ -475,6 +479,7 @@ data class OpenCodeClient(
                     pendingInputs = { _, _ -> unimplemented("pendingInputs") },
                     setPendingInputDelivery = { _, _, _, _ -> unimplemented("setPendingInputDelivery") },
                     cancelPendingInput = { _, _, _ -> unimplemented("cancelPendingInput") },
+                    getPermission = { _, _, _ -> unimplemented("getPermission") },
                     replyPermission = { _, _, _, _, _ -> unimplemented("replyPermission") },
                     replyForm = { _, _, _, _ -> unimplemented("replyForm") },
                     cancelForm = { _, _, _, _ -> unimplemented("cancelForm") },
@@ -498,7 +503,7 @@ data class OpenCodeClient(
                     compactSession = { _, _ -> unimplemented("compactSession") },
                     stageRevert = { _, _, _ -> unimplemented("stageRevert") },
                     clearRevert = { _, _ -> unimplemented("clearRevert") },
-                    forkSession = { _, _ -> unimplemented("forkSession") },
+                    forkSession = { _, _, _ -> unimplemented("forkSession") },
                     exportSession = { _, _ -> unimplemented("exportSession") },
                     historyPage = { _, _, _ -> unimplemented("historyPage") },
                     serverCapabilities = { OpenCodeServerCapabilities.empty },

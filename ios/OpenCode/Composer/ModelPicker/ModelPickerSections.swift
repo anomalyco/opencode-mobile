@@ -34,7 +34,7 @@ nonisolated struct ModelPickerSection: Equatable, Identifiable, Sendable {
     case .recent: "Recent"
     case .allModels: "All Models"
     case .searchResults: ""
-    case let .provider(id): models.first?.providerTitle ?? ModelProviderGroup.title(for: id)
+    case let .provider(id): models.first?.providerTitle ?? id
     }
   }
 }

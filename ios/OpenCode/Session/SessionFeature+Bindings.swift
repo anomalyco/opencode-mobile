@@ -128,9 +128,7 @@ extension SessionFeature {
       return .none
 
     case let .voice(.presented(.delegate(.agentWaiting(sessionID, agent)))):
-      if state.agentSelection.sessionAgents[sessionID] != agent {
-        state.agentSelection.$sessionAgents.withLock { $0[sessionID] = agent }
-      }
+      state.keepAgentWaiting(agent, sessionID: sessionID)
       return .none
 
     case let .voice(.presented(.delegate(.pickWaiting(sessionID, model)))):

@@ -18,8 +18,8 @@ struct VoiceColdStartTests {
     updatedAt: Date(timeIntervalSince1970: 1_700_000_000)
   )
   /// GPT-Live on the server's OpenCode Console connection.
-  private let hosted = ServerVoiceModel(model: "gpt-live-1", provider: "opencode", available: true)
-  private let keyless = ServerVoiceModel(model: "gpt-live-1", provider: "openai", available: false)
+  private let hosted = ServerVoiceModel.live("gpt-live-1", provider: .openCode, available: true)
+  private let keyless = ServerVoiceModel.live("gpt-live-1", provider: .openAI, available: false)
 
   private func reset() {
     @Shared(.voiceEngine) var voiceEngine = .gptLive
@@ -129,7 +129,7 @@ struct VoiceColdStartTests {
   /// answers, as a call did before it asked (`1df8951b`).
   private func startsOnTheServer(
     choice: VoiceServerChoice = .automatic,
-    models: @escaping @Sendable (OpenCodeServer) async -> [ServerVoiceModel]?,
+    models: @escaping @Sendable (OpenCodeServer) async -> ServerVoiceCatalog?,
     answer: ServerVoiceModelsAnswer
   ) async {
     reset()
@@ -197,7 +197,7 @@ struct VoiceColdStartTests {
   @Test func aServerThatDoesntAnswerTheModelsListStillGetsTheCall() async {
     // What the live client gives for a request past its timeout
     // (`VoiceServerPickerTests.onlyAnAnswerSaysWhichModelsAServerHas`).
-    let timedOut: @Sendable (OpenCodeServer) async -> [ServerVoiceModel]? = { _ in nil }
+    let timedOut: @Sendable (OpenCodeServer) async -> ServerVoiceCatalog? = { _ in nil }
     await startsOnTheServer(models: timedOut, answer: .noAnswer)
     await startsOnTheServer(choice: VoiceServerChoice(server), models: timedOut, answer: .noAnswer)
   }

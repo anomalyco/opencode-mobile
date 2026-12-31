@@ -275,7 +275,7 @@ nonisolated extension OpenCodeClient {
     let resetAt: Date? = {
       guard let delay = error.retryAfterMs, delay > 0, delay <= OpenCodeRunError.maxRetryAfterMs else { return nil }
       if let base = time?.completed ?? time?.created {
-        return Date(timeIntervalSince1970: (base + Double(delay)) / 1_000)
+        return Date(timeIntervalSince1970: (Double(base.value) + Double(delay)) / 1_000)
       }
       return TranscriptTimeStamps.date(ofID: messageID, now: Date())?.addingTimeInterval(Double(delay) / 1_000)
     }()
@@ -342,8 +342,8 @@ nonisolated extension OpenCodeClient {
             metadata: state?.metadata.map(OpenCodeToolBounds.metadata) ?? [:],
             images: toolImages(in: state?.content, idPrefix: partID),
             movies: toolMovies(in: state?.content, idPrefix: partID),
-            startedAt: (part.time?.ran ?? part.time?.created).map { Date(timeIntervalSince1970: $0 / 1_000) },
-            completedAt: part.time?.completed.map { Date(timeIntervalSince1970: $0 / 1_000) }
+            startedAt: (part.time?.ran ?? part.time?.created)?.date,
+            completedAt: part.time?.completed?.date
           ))
         default:
           return nil
@@ -351,9 +351,9 @@ nonisolated extension OpenCodeClient {
       }
       if let error = message.error {
         parts.append(.runError(id: "\(message.id)-error", error: runError(error, messageID: message.id, time: message.time)))
-      } else if let retry = message.retry, let error = retry.error {
+      } else if let retry = message.retry, let at = retry.at, let error = retry.error {
         parts.append(.runRetry(id: "\(message.id)-retry", retry: OpenCodeRunRetry(
-          attempt: retry.attempt ?? 1, at: Date(timeIntervalSince1970: retry.at / 1_000), error: runError(error, messageID: message.id)
+          attempt: retry.attempt ?? 1, at: at.date, error: runError(error, messageID: message.id)
         )))
       }
       return parts

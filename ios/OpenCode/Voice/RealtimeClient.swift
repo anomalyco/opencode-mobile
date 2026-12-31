@@ -145,6 +145,20 @@ nonisolated extension RealtimeClient: DependencyKey {
   /// WebRTC isn't OpenAI's `/v1/realtime/calls`.
   static let liveValue = Self(connect: { apiKey, config in
     if config.engine == .grok { return try await RealtimeSocket(apiKey: apiKey, config: config).open() }
+    if case let .realtime(allowed)? = config.brokered?.call {
+      switch allowed {
+      case .websocket:
+        return try await RealtimeSocket(apiKey: apiKey, config: config).open()
+      case .webrtc:
+        do {
+          return try await RealtimeRTC.connect(apiKey: apiKey, config: config)
+        } catch let rejected as LiveRTCRejected {
+          throw RealtimeClientError.closed(rejected.message)
+        }
+      case .either:
+        break
+      }
+    }
     @Dependency(\.liveTransportChoice) var transportChoice
     return try await transportChoice.connect(
       webRTC: { try await RealtimeRTC.connect(apiKey: apiKey, config: config) },
@@ -312,7 +326,8 @@ private actor RealtimeSocket {
       bearerToken = apiKey
     }
 
-    let (session, task) = URLSession.openVoiceWebSocket(url: targetURL, apiKey: bearerToken)
+    // A keyless endpoint the server brokers comes with an empty token.
+    let (session, task) = URLSession.openVoiceWebSocket(url: targetURL, apiKey: bearerToken.isEmpty ? nil : bearerToken)
     self.session = session
     self.task = task
 

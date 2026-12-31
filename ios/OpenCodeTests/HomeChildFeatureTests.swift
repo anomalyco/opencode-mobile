@@ -17,7 +17,7 @@ struct HomeChildFeatureTests {
       $models.withLock { $0 = [:] }
     }
     let server = server
-    let gptLive = ServerVoiceModel(model: "gpt-live-1", provider: "openai", available: true)
+    let gptLive = ServerVoiceModel.live("gpt-live-1", provider: .openAI, available: true)
     let store = TestStore(initialState: HomeSettingsFeature.State(server: server)) {
       HomeSettingsFeature()
     } withDependencies: {

@@ -102,6 +102,18 @@ nonisolated struct OpenCodeFormField: Equatable, Identifiable, Decodable, Sendab
 
   private static let isoDateRegex = try? NSRegularExpression(pattern: #"^\d{4}-\d{2}-\d{2}$"#)
   private static let isoDateTimeFormatter = Mutex<ISO8601DateFormatter>(ISO8601DateFormatter())
+  /// A formatter reads either whole or fractional seconds, never both.
+  private static let isoFractionalDateTimeFormatter: Mutex<ISO8601DateFormatter> = {
+    let formatter = ISO8601DateFormatter()
+    formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    return Mutex(formatter)
+  }()
+
+  /// An ISO 8601 date and time, with or without fractional seconds.
+  static func dateTime(_ text: String) -> Date? {
+    isoDateTimeFormatter.withLock { $0.date(from: text) }
+      ?? isoFractionalDateTimeFormatter.withLock { $0.date(from: text) }
+  }
 
   func validationError(value: OpenCodeFormValue?) -> String? {
     if type == .external, value != .boolean(true) { return "Complete this step" }
@@ -120,7 +132,7 @@ nonisolated struct OpenCodeFormField: Equatable, Identifiable, Decodable, Sendab
          Self.isoDateRegex?.firstMatch(in: text, range: NSRange(text.startIndex..<text.endIndex, in: text)) == nil {
         return "Enter a date as YYYY-MM-DD"
       }
-      if format == "date-time", Self.isoDateTimeFormatter.withLock({ $0.date(from: text) }) == nil { return "Enter a valid date and time" }
+      if format == "date-time", Self.dateTime(text) == nil { return "Enter a valid date and time" }
     case (.number, let .number(number)), (.integer, let .number(number)):
       guard number.isFinite else { return "Enter a valid number" }
       if let minimum, number < minimum { return "Must be at least \(minimum.formatted())" }

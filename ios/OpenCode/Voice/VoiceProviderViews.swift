@@ -21,10 +21,11 @@ nonisolated enum VoiceProviderTunables {
 }
 
 /// A logo-free tile: a waveform for OpenAI, a person for your own account,
-/// code brackets for OpenCode, a sparkle for Gemini, the device for a
-/// server that can't run calls.
+/// code brackets for OpenCode, a sparkle for Gemini, a bolt for xAI, sliders
+/// for a provider configured on the server, the device for a server that
+/// can't run calls.
 struct VoiceProviderTile: View {
-  enum Kind: Equatable { case openAI, openAIAccount, openCode, gemini, device(String) }
+  enum Kind: Equatable { case openAI, openAIAccount, openCode, gemini, xAI, custom, device(String) }
 
   let kind: Kind
   var size: CGFloat = 36
@@ -40,6 +41,8 @@ struct VoiceProviderTile: View {
     case .openAIAccount: kind = .openAIAccount
     case .openCode: kind = .openCode
     case .gemini: kind = .gemini
+    case .xAI: kind = .xAI
+    case .custom: kind = .custom
     case nil: kind = .device("desktopcomputer")
     }
     self.size = size
@@ -59,6 +62,8 @@ struct VoiceProviderTile: View {
     case .openAIAccount: "person.fill"
     case .openCode: "chevron.left.forwardslash.chevron.right"
     case .gemini: "sparkle"
+    case .xAI: "bolt.fill"
+    case .custom: "slider.horizontal.3"
     case let .device(symbol): symbol
     }
   }
@@ -68,6 +73,8 @@ struct VoiceProviderTile: View {
     case .openAI, .openAIAccount: [Color(red: 0.13, green: 0.72, blue: 0.56), Color(red: 0.04, green: 0.52, blue: 0.42)]
     case .openCode: [Color(white: 0.32), Color(white: 0.12)]
     case .gemini: [Color(red: 0.36, green: 0.47, blue: 1), Color(red: 0.52, green: 0.3, blue: 0.93)]
+    case .xAI: [Color(red: 0.45, green: 0.5, blue: 0.58), Color(red: 0.24, green: 0.28, blue: 0.35)]
+    case .custom: [Color(red: 0.93, green: 0.58, blue: 0.24), Color(red: 0.8, green: 0.38, blue: 0.14)]
     case .device: [Color(white: 0.62), Color(white: 0.5)]
     }
   }
@@ -94,7 +101,7 @@ struct VoiceProviderStatus: View {
   private var color: Color {
     switch state {
     case .ready: .green
-    case .noKey: .orange
+    case .noKey, .unsupported: .orange
     case .needsUpdate: .blue
     case .offline, .unknown: .secondary
     }

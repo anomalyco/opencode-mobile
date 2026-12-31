@@ -215,7 +215,7 @@ extension VoiceSessionDelegatorTests {
     $verifiedKeyFingerprint.withLock { $0 = nil }
     prefs.$provider.withLock { $0 = .openAI }
     prefs.$support.withLock { $0[server.persistenceID] = .supported }
-    prefs.$voiceModels.withLock { $0[server.persistenceID] = .listed([ServerVoiceModel(model: "gpt-live-1", provider: "openai", available: true)]) }
+    prefs.$voiceModels.withLock { $0[server.persistenceID] = .listed([ServerVoiceModel.live("gpt-live-1", provider: .openAI, available: true)]) }
     $delegatorChoice.withLock { $0 = .builtIn }
 
     let svBuiltInStream = AsyncThrowingStream.makeStream(of: VoiceCallEvent.self)
@@ -424,7 +424,7 @@ extension VoiceSessionDelegatorTests {
     prefs.$support.withLock { $0[server.persistenceID] = .supported }
     prefs.$voiceModels.withLock {
       $0[server.persistenceID] = .listed([
-        ServerVoiceModel(model: "gpt-live-1", provider: "opencode", available: true)
+        ServerVoiceModel.live("gpt-live-1", provider: .openCode, available: true)
       ])
     }
     $delegatorChoice.withLock { $0 = .automaticSession }

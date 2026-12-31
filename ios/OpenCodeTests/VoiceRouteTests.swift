@@ -124,7 +124,7 @@ struct VoiceRouteTests {
     // The server already said it holds a Gemini Live key.
     @Shared(.voiceModelsByServer) var voiceModels: [String: ServerVoiceModelsAnswer]
     $voiceModels.withLock {
-      $0[server.persistenceID] = .listed([ServerVoiceModel(model: "gemini-3.8-live", provider: "google", available: true)])
+      $0[server.persistenceID] = .listed([ServerVoiceModel.gemini("gemini-3.8-live", provider: .google, available: true)])
     }
     let route: VoiceRoute = engine == .grok ? .phoneKey(.grok) : .server(.geminiLive)
     var state = VoiceFeature.State(server: server, session: session)

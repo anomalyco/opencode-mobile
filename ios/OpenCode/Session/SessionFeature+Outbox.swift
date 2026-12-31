@@ -80,6 +80,7 @@ extension SessionFeature {
             let statuses = promptOutbox.statuses(id) else { continue }
       let restored = showRestored(pending, admission: .sent, in: &state)
       state.isAwaitingReply = true
+      if let agent = restored.agent, !restored.waitsBehindRun { state.startAgentSwitch(agent) }
       effects.append(follow(statuses, pending: restored, server: state.server))
     }
     startOutboxIfNeeded(state)

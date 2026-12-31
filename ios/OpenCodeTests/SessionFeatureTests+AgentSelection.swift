@@ -12,16 +12,19 @@ extension SessionFeatureTests {
   ]
 
   /// Records each switch and prompt; the reply's wait and reads never end,
-  /// so only the send itself is under test.
-  private func agentStore(
+  /// so only the send itself is under test. A switch waits for `gate`: the
+  /// shared pick it clears would otherwise go before its action is received.
+  func agentStore(
     _ state: SessionFeature.State,
     calls: LockIsolated<[String]>,
-    refuseAgent: Bool = false
+    refuseAgent: Bool = false,
+    holdingSwitch gate: AsyncStream<Void>? = nil
   ) -> TestStoreOf<SessionFeature> {
     TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
       $0.continuousClock = ImmediateClock()
       $0.openCodeClient.switchAgent = { _, sessionID, agent throws(OpenCodeClientError) in
+        if let gate { for await _ in gate { break } }
         calls.withValue { $0.append("agent \(sessionID) \(agent)") }
         if refuseAgent { throw OpenCodeClientError(message: "Agent not found", statusCode: 400) }
       }
@@ -37,7 +40,7 @@ extension SessionFeatureTests {
   }
 
   /// The agent keys are app-wide: every test leaves them as it found them.
-  private func resetAgentKeys() {
+  func resetAgentKeys() {
     @Shared(.agentSelection) var agentSelection
     @Shared(.sessionAgents) var sessionAgents
     @Shared(.defaultAgentID) var defaultAgentID
@@ -48,12 +51,12 @@ extension SessionFeatureTests {
     $knownPrimaryAgents.withLock { $0 = [] }
   }
 
-  private func turnAgentSelectionOn() {
+  func turnAgentSelectionOn() {
     @Shared(.agentSelection) var agentSelection
     $agentSelection.withLock { $0 = true }
   }
 
-  private func agentSession(_ agent: String? = "build", id: String = "ses_1") -> OpenCodeSession {
+  func agentSession(_ agent: String? = "build", id: String = "ses_1") -> OpenCodeSession {
     testSession(id: id, agent: agent)
   }
 
@@ -221,7 +224,7 @@ extension SessionFeatureTests {
     }
     #expect(store.state.currentAgentName == "Build")
     await store.send(.agentPicked("plan")) {
-      $0.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": "plan"] }
+      $0.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": .init(agent: "plan", over: "build")] }
     }
     #expect(store.state.currentAgentName == "Plan")
     #expect(store.state.sendAgent == "plan")
@@ -238,12 +241,18 @@ extension SessionFeatureTests {
     let calls = LockIsolated<[String]>([])
     let store = agentStore(makeState(session: agentSession(), draft: "hello"), calls: calls)
     await store.send(.agentPicked("plan")) {
-      $0.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": "plan"] }
+      $0.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": .init(agent: "plan", over: "build")] }
     }
-    await store.send(.sendTapped) { expectOptimisticSend(&$0) }
+    await store.send(.sendTapped) {
+      expectOptimisticSend(&$0)
+      $0.agentSelection.sync = $0.agentSelection.sync.after(.started("plan"))
+    }
     await store.receive(.agentApplied(sessionID: "ses_1", "plan")) {
       $0.session?.agent = "plan"
       $0.familySessions[0].agent = "plan"
+      $0.refresh?.agentChanged = true
+      $0.agentSelection.sync = $0.agentSelection.sync.after(.landed("plan"))
+      $0.agentSelection.$sessionAgents.withLock { $0 = [:] }
     }
     await store.receive(.promptAdmitted(sessionID: "ses_1", messageID: Self.sentID, requestEpoch: 1)) {
       $0.promptStates[Self.sentID]?.admission = .admitted
@@ -279,17 +288,22 @@ extension SessionFeatureTests {
     defer { resetAgentKeys() }
     turnAgentSelectionOn()
     let calls = LockIsolated<[String]>([])
-    var state = makeState(session: agentSession("plan"), draft: "hello")
-    state.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": "plan"] }
+    let state = makeState(session: agentSession("plan"), draft: "hello")
     let store = agentStore(state, calls: calls)
     #expect(store.state.sendAgent == nil)
     await store.send(.agentPicked("build")) {
-      $0.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": "build"] }
+      $0.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": .init(agent: "build", over: "plan")] }
     }
-    await store.send(.sendTapped) { expectOptimisticSend(&$0) }
+    await store.send(.sendTapped) {
+      expectOptimisticSend(&$0)
+      $0.agentSelection.sync = $0.agentSelection.sync.after(.started("build"))
+    }
     await store.receive(.agentApplied(sessionID: "ses_1", "build")) {
       $0.session?.agent = "build"
       $0.familySessions[0].agent = "build"
+      $0.refresh?.agentChanged = true
+      $0.agentSelection.sync = $0.agentSelection.sync.after(.landed("build"))
+      $0.agentSelection.$sessionAgents.withLock { $0 = [:] }
     }
     await store.receive(.promptAdmitted(sessionID: "ses_1", messageID: Self.sentID, requestEpoch: 1)) {
       $0.promptStates[Self.sentID]?.admission = .admitted
@@ -306,9 +320,12 @@ extension SessionFeatureTests {
     turnAgentSelectionOn()
     let calls = LockIsolated<[String]>([])
     var state = makeState(session: agentSession(), draft: "hello")
-    state.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": "plan"] }
+    state.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": .init(agent: "plan", over: "build")] }
     let store = agentStore(state, calls: calls, refuseAgent: true)
-    await store.send(.sendTapped) { expectOptimisticSend(&$0) }
+    await store.send(.sendTapped) {
+      expectOptimisticSend(&$0)
+      $0.agentSelection.sync = $0.agentSelection.sync.after(.started("plan"))
+    }
     await store.receive(\.promptFailed) {
       $0.promptStates = [:]
       $0.isAwaitingReply = false
@@ -329,7 +346,7 @@ extension SessionFeatureTests {
     defer { resetAgentKeys() }
     let calls = LockIsolated<[String]>([])
     var state = makeState(session: agentSession(), draft: "hello")
-    state.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": "plan"] }
+    state.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": .init(agent: "plan", over: "build")] }
     let store = agentStore(state, calls: calls)
     await store.send(.agentsRequested)
     await store.send(.sendTapped) { expectOptimisticSend(&$0) }
@@ -349,7 +366,7 @@ extension SessionFeatureTests {
     let calls = LockIsolated<[String]>([])
     var state = makeState(session: agentSession(), draft: "Do this afterwards")
     state.isExternallyActive = true
-    state.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": "plan"] }
+    state.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": .init(agent: "plan", over: "build")] }
     let store = agentStore(state, calls: calls)
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.queueTapped)
@@ -370,6 +387,9 @@ extension SessionFeatureTests {
     await store.receive(.agentApplied(sessionID: "ses_1", "plan")) {
       $0.session?.agent = "plan"
       $0.familySessions[0].agent = "plan"
+      $0.refresh?.agentChanged = true
+      $0.agentSelection.sync = $0.agentSelection.sync.after(.landed("plan"))
+      $0.agentSelection.$sessionAgents.withLock { $0 = [:] }
     }
     #expect(calls.value.last == "agent ses_1 plan")
     await store.skipInFlightEffects()
@@ -384,8 +404,9 @@ extension SessionFeatureTests {
     let calls = LockIsolated<[String]>([])
     var state = makeState(session: agentSession(), draft: "Do this afterwards")
     state.isExternallyActive = true
-    state.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": "plan"] }
-    let store = agentStore(state, calls: calls)
+    state.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": .init(agent: "plan", over: "build")] }
+    let (gate, open) = AsyncStream<Void>.makeStream()
+    let store = agentStore(state, calls: calls, holdingSwitch: gate)
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.queueTapped)
     await store.receive(\.promptAdmitted)
@@ -393,15 +414,20 @@ extension SessionFeatureTests {
     store.exhaustivity = .on
     #expect(store.state.queuedAgentPicks.isEmpty)
     await store.receive(.pendingInputsRequested(sessionID: "ses_1"))
+    #expect(store.state.sessionAgents == ["ses_1": .init(agent: "plan", over: "build")], "It waits until the server has it")
+    open.yield()
     await store.receive(.agentApplied(sessionID: "ses_1", "plan")) {
       $0.session?.agent = "plan"
       $0.familySessions[0].agent = "plan"
+      $0.refresh?.agentChanged = true
+      $0.agentSelection.sync = $0.agentSelection.sync.after(.landed("plan"))
+      $0.agentSelection.$sessionAgents.withLock { $0 = [:] }
     }
     #expect(calls.value.contains("agent ses_1 plan"))
 
     // A newer pick waits; Move to Queue takes it along.
     await store.send(.agentPicked("build")) {
-      $0.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": "build"] }
+      $0.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": .init(agent: "build", over: "plan")] }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.pendingInputMoveToQueueTapped(Self.sentID))
@@ -411,7 +437,8 @@ extension SessionFeatureTests {
     await store.skipInFlightEffects()
   }
 
-  /// A draft starts with the Settings default, which its session then keeps.
+  /// A draft starts with the Settings default, applied to the session its
+  /// first send creates.
   @Test
   func aDraftStartsWithTheDefaultAgent() async {
     defer { resetAgentKeys() }
@@ -430,17 +457,233 @@ extension SessionFeatureTests {
     await store.send(.sendTapped)
     await store.receive(\.sessionCreated)
     store.exhaustivity = .on
-    #expect(store.state.sessionAgents == ["ses_new": "plan"])
+    // The shared pick can't be read here: `agentApplied` follows at once and
+    // has cleared it. `aDraftsAgentWaitsOnItsSessionUntilApplied` covers it.
     #expect(store.state.draftAgent == nil)
     await store.receive(.agentApplied(sessionID: "ses_new", "plan")) {
       $0.session?.agent = "plan"
       $0.familySessions[0].agent = "plan"
+      $0.refresh?.agentChanged = true
+      $0.agentSelection.sync = $0.agentSelection.sync.after(.landed("plan"))
+      $0.agentSelection.$sessionAgents.withLock { $0 = [:] }
     }
     await store.receive(.promptAdmitted(sessionID: "ses_new", messageID: Self.sentID, requestEpoch: 1)) {
       $0.promptStates[Self.sentID]?.admission = .admitted
     }
     #expect(calls.value == ["agent ses_new plan", "prompt hello steer"])
+    #expect(store.state.sessionAgents.isEmpty)
+    #expect(store.state.currentAgentID == "plan")
     await store.skipInFlightEffects()
+  }
+
+  /// A draft's agent waits on the session it became, through a send still
+  /// on its way, until the server has it.
+  @Test
+  func aDraftsAgentWaitsOnItsSessionUntilApplied() async {
+    defer { resetAgentKeys() }
+    turnAgentSelectionOn()
+    let project = OpenCodeProject(id: "proj_1", name: "demo", directory: "/tmp/demo")
+    let created = testSession(id: "ses_new", title: "Untitled session", directory: "/tmp/demo", agent: "build")
+    var state = SessionFeature.State(server: testServer, draftProject: project, projects: [project])
+    state.draft = "hello"
+    state.agentSelection.$defaultAgentID.withLock { $0 = "plan" }
+    let calls = LockIsolated<[String]>([])
+    let (gate, open) = AsyncStream<Void>.makeStream()
+    let store = agentStore(state, calls: calls, holdingSwitch: gate)
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.sessionCreated(created))
+    #expect(store.state.sessionAgents == ["ses_new": .init(agent: "plan", over: "build")])
+
+    await store.send(.sendTapped)
+    #expect(store.state.sessionAgents == ["ses_new": .init(agent: "plan", over: "build")])
+    #expect(store.state.currentAgentID == "plan")
+    #expect(calls.value.isEmpty)
+
+    open.yield()
+    await store.receive(.agentApplied(sessionID: "ses_new", "plan"))
+    await store.receive(\.promptAdmitted)
+    #expect(calls.value == ["agent ses_new plan", "prompt hello steer"])
+    #expect(store.state.sessionAgents.isEmpty)
+    #expect(store.state.currentAgentID == "plan")
+    await store.skipInFlightEffects(strict: false)
+  }
+
+  // MARK: - Following the server
+
+  func agentRead(_ session: OpenCodeSession, _ agent: String?, isRead: Bool = true) -> SessionFeature.Action {
+    var observed = session
+    observed.agent = agent
+    return .refreshResponse(
+      sessionID: session.id, requestID: 1,
+      .success(.init(observed: observed, items: [], scope: .page, observedIsRead: isRead))
+    )
+  }
+
+  private func readingState(_ session: OpenCodeSession, waiting: String? = nil, draft: String = "") -> SessionFeature.State {
+    var state = makeState(session: session, draft: draft)
+    state.refresh = .init(id: 1, reason: .invalidation)
+    if let waiting { state.agentSelection.$sessionAgents.withLock { $0 = [session.id: .init(agent: waiting, over: "build")] } }
+    return state
+  }
+
+  @Test
+  func aWaitingAgentPickEndsWhenAppliedOrSwitchedElsewhere() {
+    let pick = SessionAgentChoice(picking: "plan", over: "build")
+    #expect(pick.stored == StoredAgentPick(agent: "plan", over: "build"))
+    #expect(SessionAgentChoice(stored: pick.stored) == pick)
+    #expect(SessionAgentChoice(picking: "build", over: "build") == .server)
+    #expect(SessionAgentChoice(stored: nil) == .server)
+    #expect(pick.after(.applied("plan")) == .server)
+    #expect(
+      pick.after(.applied("ask")) == SessionAgentChoice(picking: "plan", over: "ask"),
+      "An earlier send's switch leaves a newer pick"
+    )
+    #expect(pick.after(.observed("build")) == pick)
+    #expect(pick.after(.observed(nil)) == pick)
+    #expect(pick.after(.observed("plan")) == .server)
+    #expect(pick.after(.observed("ask")) == .server)
+    #expect(SessionAgentChoice(picking: "plan", over: nil).after(.observed("ask")) == .server)
+  }
+
+  /// Picked and sent here, then switched on another client: the composer
+  /// follows and the next send doesn't switch it back.
+  @Test
+  func anAppliedPickGivesWayToALaterSwitchElsewhere() async {
+    defer { resetAgentKeys() }
+    turnAgentSelectionOn()
+    let calls = LockIsolated<[String]>([])
+    let session = agentSession("build")
+    let store = agentStore(readingState(session, waiting: "plan", draft: "hello"), calls: calls)
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.agentApplied(sessionID: session.id, "plan"))
+    #expect(store.state.sessionAgents.isEmpty)
+    #expect(store.state.currentAgentID == "plan")
+
+    // The read on its way may predate the switch.
+    await store.send(agentRead(session, "build"))
+    #expect(store.state.session?.agent == "plan")
+
+    var later = store.state
+    later.refresh = .init(id: 1, reason: .invalidation)
+    let next = agentStore(later, calls: calls)
+    next.exhaustivity = .off(showSkippedAssertions: false)
+    await next.send(agentRead(session, "ask"))
+    #expect(next.state.currentAgentID == "ask")
+    #expect(next.state.sendAgent == nil)
+    await next.send(.sendTapped)
+    await next.receive(\.promptAdmitted)
+    #expect(calls.value == ["prompt hello steer"])
+    await next.skipInFlightEffects(strict: false)
+  }
+
+  @Test(arguments: [("build", "plan"), ("plan", nil), ("ask", nil)] as [(String, String?)])
+  func aReadOfTheServersAgentReconcilesAWaitingPick(observed: String, waiting: String?) async {
+    defer { resetAgentKeys() }
+    turnAgentSelectionOn()
+    let session = agentSession("build")
+    let store = agentStore(readingState(session, waiting: "plan"), calls: .init([]))
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(agentRead(session, observed))
+    #expect(store.state.session?.agent == observed)
+    #expect(store.state.sessionAgents[session.id]?.agent == waiting)
+    #expect(store.state.currentAgentID == (waiting ?? observed))
+  }
+
+  @Test
+  func aCopyTheRefreshDidNotReadChangesNoAgent() async {
+    defer { resetAgentKeys() }
+    turnAgentSelectionOn()
+    let session = agentSession("build")
+    let store = agentStore(readingState(session, waiting: "plan"), calls: .init([]))
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(agentRead(session, "ask", isRead: false))
+    #expect(store.state.session?.agent == "build")
+    #expect(store.state.sendAgent == "plan")
+  }
+
+  @Test
+  func homesSnapshotReconcilesAWaitingPick() async {
+    defer { resetAgentKeys() }
+    turnAgentSelectionOn()
+    var session = agentSession("build")
+    var state = readingState(session, waiting: "plan")
+    state.refresh = nil
+    state.streamIsHealthy = true
+    let store = agentStore(state, calls: .init([]))
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    session.agent = "ask"
+    await store.send(.sessionSnapshotUpdated(session))
+    #expect(store.state.sessionAgents.isEmpty)
+    #expect(store.state.currentAgentID == "ask")
+  }
+
+  /// A pick whose switch landed while the session was closed.
+  @Test
+  func aSavedPickTheSessionAlreadyHasIsDropped() async {
+    defer { resetAgentKeys() }
+    turnAgentSelectionOn()
+    let session = agentSession("plan")
+    let store = agentStore(readingState(session, waiting: "plan"), calls: .init([]))
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(agentRead(session, "plan"))
+    #expect(store.state.sessionAgents.isEmpty)
+  }
+
+  @Test
+  func pickingTheSessionsOwnAgentAgainLeavesNothingWaiting() async {
+    defer { resetAgentKeys() }
+    turnAgentSelectionOn()
+    let store = agentStore(makeState(session: agentSession("build")), calls: .init([]))
+    await store.send(.agentPicked("plan")) {
+      $0.agentSelection.$sessionAgents.withLock { $0 = ["ses_1": .init(agent: "plan", over: "build")] }
+    }
+    await store.send(.agentPicked("build")) {
+      $0.agentSelection.$sessionAgents.withLock { $0 = [:] }
+    }
+  }
+
+  // MARK: - Default agent
+
+  @Test
+  func aDefaultAgentTheProjectLacksIsLeftToTheServer() {
+    #expect(DefaultAgentChoice(saved: "", available: Self.agents) == .server)
+    #expect(DefaultAgentChoice(saved: "plan", available: Self.agents) == .saved("plan"))
+    #expect(DefaultAgentChoice(saved: "reviewer", available: Self.agents) == .server)
+    #expect(DefaultAgentChoice(saved: "reviewer", available: []) == .saved("reviewer"), "Not listed yet")
+  }
+
+  @Test
+  func aDraftSendsNoDefaultAgentItsProjectLacks() async {
+    defer { resetAgentKeys() }
+    turnAgentSelectionOn()
+    let project = OpenCodeProject(id: "proj_1", name: "demo", directory: "/work/demo")
+    let created = testSession(id: "ses_new", title: "Untitled session", directory: "/work/demo")
+    var state = SessionFeature.State(server: testServer, draftProject: project, projects: [project])
+    state.draft = "hello"
+    state.agentSelection.$defaultAgentID.withLock { $0 = "reviewer" }
+    let calls = LockIsolated<[String]>([])
+    let store = agentStore(state, calls: calls)
+    store.dependencies.openCodeClient.createSession = { _, _, _ in created }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.agentsResponse(.success(Self.agents)))
+    #expect(store.state.currentAgentID == "build")
+    #expect(store.state.sendAgent == nil)
+    await store.send(.sendTapped)
+    await store.receive(\.promptAdmitted)
+    #expect(calls.value == ["prompt hello steer"])
+    #expect(store.state.sessionAgents.isEmpty)
+    #expect(store.state.defaultAgentID == "reviewer", "Other projects may still have it")
+    await store.skipInFlightEffects(strict: false)
+  }
+
+  @Test
+  func aMissingDefaultAgentStartsOnTheServerDefaultsModel() async {
+    defer { resetModelKeys() }
+    turnAgentSelectionOn()
+    @Shared(.defaultAgentID) var defaultAgentID
+    $defaultAgentID.withLock { $0 = "reviewer" }
+    let store = await modelDraftStore(agents: Self.modelAgents)
+    #expect(store.state.currentModel == Self.flash.ref(variant: "max"))
   }
 
   private static let zen = OpenCodeModel(modelID: "big-pickle", providerID: "opencode", name: "Big Pickle")
@@ -848,7 +1091,7 @@ extension SessionFeatureTests {
     turnAgentSelectionOn()
     let first = agentSession(id: "ses_1"), second = agentSession(id: "ses_2")
     @Shared(.sessionAgents) var sessionAgents
-    $sessionAgents.withLock { $0 = ["ses_1": "plan"] }
+    $sessionAgents.withLock { $0 = ["ses_1": .init(agent: "plan", over: "build")] }
     var home = HomeFeature.State(server: testServer, snapshot: .init(projects: [], sessions: [first, second], activeSessionIDs: []))
     home.transcriptCache = [first.id: [], second.id: []]
     home.sessionDetail = home.makeDetail(for: first, cachedItems: [])

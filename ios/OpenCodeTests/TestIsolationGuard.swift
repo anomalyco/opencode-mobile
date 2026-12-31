@@ -501,11 +501,14 @@ nonisolated enum TestIsolationGuard {
         gate.release()
       }
     }
+    let appStorage = isTopLevelScope ? TestAppStorage.take() : nil
+    defer { appStorage?.clear() }
     let context = await beginTest(
       name: name,
       location: location,
       isTopLevelScope: isTopLevelScope
     )
+    if context.isTopLevelScope { appStorage?.install() }
     do {
       try await $currentContext.withValue(context) {
         try await function()

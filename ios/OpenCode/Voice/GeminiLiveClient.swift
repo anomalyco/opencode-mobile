@@ -55,6 +55,8 @@ nonisolated struct GeminiLiveSessionConfig: Equatable, Sendable {
   var tools: [RealtimeFunctionTool]
   var isAtEar = false
   var serverVoice: OpenCodeServer? = nil
+  /// The model the `setup` frame names when it differs from `model`.
+  var upstreamModel: String? = nil
 
   init(
     model: String = Self.defaultModel,
@@ -73,7 +75,9 @@ nonisolated struct GeminiLiveSessionConfig: Equatable, Sendable {
   }
 
   init(from config: RealtimeSessionConfig) {
-    let resolvedModel = if config.model == RealtimeSessionConfig.defaultModel
+    let resolvedModel = if let brokered = config.brokered {
+      brokered.id
+    } else if config.model == RealtimeSessionConfig.defaultModel
       || config.model == LiveSessionConfig.defaultModel
       || config.model == RealtimeSessionConfig.grokModel {
       Self.defaultModel
@@ -88,10 +92,12 @@ nonisolated struct GeminiLiveSessionConfig: Equatable, Sendable {
       isAtEar: config.isAtEar,
       serverVoice: config.serverVoice
     )
+    upstreamModel = config.brokered?.upstreamID
   }
 
   var modelResourceName: String {
-    model.hasPrefix("models/") ? model : "models/\(model)"
+    let model = upstreamModel ?? model
+    return model.hasPrefix("models/") ? model : "models/\(model)"
   }
 
   var geminiVoiceName: String {

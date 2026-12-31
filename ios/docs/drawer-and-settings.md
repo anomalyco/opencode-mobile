@@ -197,8 +197,8 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   servers are saved, Session count; `Actions`: Pin, Mark read, Hide), and local
   `Hide` (1 hour, 4 hours, 1 day, 1 week, until reply, forever, plus `Hide all`
   on Recent and project headers) feeding a bottom `Hidden` section that starts
-  collapsed and wakes automatically on timer expiry, new reply, or pending
-  request. All sidebar preferences and sections stay phone-local. The
+  collapsed and wakes automatically on timer expiry, new reply (a later
+  `time.idle`, never a metadata edit), or pending request. All sidebar preferences and sections stay phone-local. The
   experimental `sidebar-needs-attention-only` switch restricts the top Status
   bucket to questions and approvals under `Needs attention`.
 - Launch into the remembered last-viewed session (its persisted transcript draws the

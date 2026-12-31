@@ -310,6 +310,31 @@ class OpenCodeClientDecodingTests {
         }
     }
 
+    @Test
+    fun sessionDecodesCodemodeRunIDOnlyForMatchingChildID() = runTest {
+        fun body(id: String, metadata: String?) = buildString {
+            append("""{"id":"$id","projectID":"p","title":"Worker","location":{"directory":"/project"},"time":{"updated":2000}""")
+            if (metadata != null) append(""","metadata":$metadata""")
+            append("}")
+        }
+        val payloads = mapOf(
+            "ses_worker" to body("ses_worker", """{"codemodeAgent":{"childID":"ses_worker","kind":"worker","runID":"cm_1","structured":false},"other":1}"""),
+            "ses_child" to body("ses_child", """{"codemodeAgent":{"childID":"ses_worker","kind":"worker","runID":"cm_1","structured":false}}"""),
+            "ses_empty" to body("ses_empty", """{"codemodeAgent":{"childID":"ses_empty","runID":""}}"""),
+            "ses_plain" to body("ses_plain", null),
+        )
+        val fixture = WireFixture { request ->
+            val id = request.route.removePrefix("GET /api/session/")
+            payloads[id]?.let { Reply.Json(200, """{"data":$it}""") } ?: Reply.status(404)
+        }
+        withFixture(fixture) {
+            assertEquals("cm_1", OpenCodeClient.liveValue.getSession(fixture.server, "ses_worker").codemodeRunID)
+            assertNull(OpenCodeClient.liveValue.getSession(fixture.server, "ses_child").codemodeRunID)
+            assertNull(OpenCodeClient.liveValue.getSession(fixture.server, "ses_empty").codemodeRunID)
+            assertNull(OpenCodeClient.liveValue.getSession(fixture.server, "ses_plain").codemodeRunID)
+        }
+    }
+
     /** The Archived page asks for archived roots, searched on the server; Unarchive patches `archived: false`. */
     @Test
     fun archivedSessionsListAndUnarchive() = runTest {
@@ -1124,6 +1149,78 @@ class OpenCodeClientDecodingTests {
         )
         assertNull(permission("external_directory", resources = "[]").detail)
         assertNull(permission("shell").detail)
+    }
+
+    @Test
+    fun permissionRequestsDecodeWhetherTheyRequireApproval() {
+        fun requiresApproval(extra: String) = WIRE_JSON.decodeFromString(
+            OpenCodePermissionRequest.serializer(),
+            """{"id":"per_1","sessionID":"ses_1","action":"shell","resources":[]$extra}""",
+        ).requiresApproval
+
+        assertTrue(requiresApproval(""","metadata":{"required":true}"""))
+        for (malformed in listOf(""""true"""", """"false"""", "1", "0", "{}", "[]")) {
+            assertTrue(malformed, requiresApproval(""","metadata":{"required":$malformed}"""))
+        }
+        assertFalse(requiresApproval(""","metadata":{"required":false}"""))
+        assertFalse(requiresApproval(""","metadata":{"required":null}"""))
+        assertFalse(requiresApproval(""","metadata":null"""))
+        assertFalse(requiresApproval(""","metadata":{}"""))
+        assertFalse(requiresApproval(""","requiresApproval":true"""))
+        assertFalse(requiresApproval(""))
+    }
+
+    @Test
+    fun onePermissionRequestIsReadByIDAndAGoneOneIsSettled() = runTest {
+        val body = """{"data":{"id":"per_1","sessionID":"ses_1","action":"shell","resources":[],"metadata":{"required":true}}}"""
+        val fixture = WireFixture {
+            when (it.route) {
+                "GET /api/session/ses_1/permission/per_1" -> Reply.Json(200, body)
+                "GET /api/session/ses_1/permission/per_gone" ->
+                    Reply.Json(404, """{"_tag":"PermissionNotFoundError","requestID":"per_gone","message":"Permission request not found"}""")
+                else -> Reply.Json(404, """{"_tag":"SessionNotFoundError","sessionID":"ses_gone","message":"Session not found"}""")
+            }
+        }
+        withFixture(fixture) {
+            assertTrue(OpenCodeClient.liveValue.getPermission(fixture.server, "ses_1", "per_1").requiresApproval)
+            for ((sessionID, requestID) in listOf("ses_1" to "per_gone", "ses_gone" to "per_1")) {
+                val error = expectClientError { OpenCodeClient.liveValue.getPermission(fixture.server, sessionID, requestID) }
+                assertTrue(error.requestSettled)
+                assertEquals("No longer waiting", error.message)
+            }
+        }
+    }
+
+    @Test
+    fun aNotFoundThatNamesNoPermissionDoesNotSettleIt() = runTest {
+        for (reply in listOf(
+            Reply.status(404),
+            Reply.Json(404, "404 Not Found"),
+            Reply.Json(404, "{}"),
+            Reply.Json(404, """{"_tag":"NotFoundError"}"""),
+            Reply.Json(404, """{"_tag":"LocationNotFoundError"}"""),
+            Reply.Json(500, """{"_tag":"PermissionNotFoundError"}"""),
+        )) {
+            withFixture(WireFixture { reply }) { fixture ->
+                val error = expectClientError { OpenCodeClient.liveValue.getPermission(fixture.server, "ses_1", "per_1") }
+                assertFalse("$reply", error.requestSettled)
+            }
+        }
+    }
+
+    @Test
+    fun unsafePermissionPathSegmentsAreNeverSent() = runTest {
+        withFixture(WireFixture { Reply.status(204) }) { fixture ->
+            val client = OpenCodeClient.liveValue
+            for (unsafe in listOf("", ".", "..", "per_1/../../interrupt", "per\\1", "per%2F1", "per?x=1", "per#1", "per 1")) {
+                for ((sessionID, requestID) in listOf("ses_1" to unsafe, unsafe to "per_1")) {
+                    val read = expectClientError { client.getPermission(fixture.server, sessionID, requestID) }
+                    val reply = expectClientError { client.replyPermission(fixture.server, sessionID, requestID, OpenCodePermissionReply.Once, null) }
+                    assertFalse(read.requestSettled || reply.requestSettled)
+                }
+            }
+            assertEquals(emptyList<String>(), fixture.requests.map { it.route })
+        }
     }
 
     @Test

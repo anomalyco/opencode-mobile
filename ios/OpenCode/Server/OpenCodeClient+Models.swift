@@ -102,7 +102,8 @@ nonisolated struct OpenCodeModel: Equatable, Identifiable, Sendable {
   var canonicalProviderID: String? = nil
   var providerName: String? = nil
 
-  var providerTitle: String { providerName ?? ModelProviderGroup.title(for: providerID) }
+  /// The server's `/api/provider` name, else the raw ID, as on desktop.
+  var providerTitle: String { providerName ?? providerID }
 
   /// The catalog key: unique per provider, unlike `modelID`, which entries
   /// such as a model and its Fast mode share.

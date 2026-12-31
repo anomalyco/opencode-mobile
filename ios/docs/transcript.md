@@ -131,6 +131,8 @@ change must keep, and the tests that pin them.
   patchmark's `heal.ts` / remend): unclosed `**`, `` ` ``, `~~` and `_` close, an
   unfinished `[label](url` shows its label, and a dangling marker hides. Completed
   blocks parse as written.
+- Only `~~text~~` strikes through (`MarkdownStrikethrough`), as on desktop: single
+  tildes such as `~5` or `3~5` stay literal and are never healed.
 - `EventBatcher` accumulates each part's text and, for sessions on screen
   (`EventStreamFocusClient`), projects every flushed text off the main thread before
   yielding the batch; the reducer's `upsertLiveText` asks `markdownStream` for the same
@@ -152,7 +154,8 @@ change must keep, and the tests that pin them.
 - Inline `$…$`, `$$…$$`, `\(…\)`; display `$$…$$` / `\[…\]` on their own lines.
 - Never math inside code, after an escape (`\$`), or currency: an opening `$` is
   followed by a non-space; a closing `$` follows a non-space and isn't followed by a
-  digit.
+  digit, ASCII letter or `_`, so `$HOME/$USER` stays text. Table rows split cells
+  checking only for a digit.
 - Inline math is lifted out before Markdown parses, kept as a code run marked
   `x-math-…`, so it survives the cache and reads as code where nothing typesets it.
 - SwiftMath images take the text colour, sit on the baseline, follow Dynamic Type;
@@ -509,9 +512,9 @@ change must keep, and the tests that pin them.
   joining a message already on screen settles in like a model switch.
   `days*` checkpoints, `DayStampsLabTests`.
 - **Run errors** (`RunErrorRow`, D-41): one quiet line in the Working line's place,
-  the orb settled on Failed and plain words by type (`OpenCodeRunError.line`, or a
-  cleaned plain-English summary of `message` for unmapped types, plus remaining reset
-  time when `retryAfterMs` is active), never the raw type; a stop reads “Interrupted”
+  the orb settled on Failed and a cleaned summary of the server's `message`
+  (`OpenCodeRunError.line`, or plain words by type when it has none and for free, Go
+  and budget limits, plus remaining reset time when `retryAfterMs` is active), never the raw type; a stop reads “Interrupted”
   with a small `hand.raised.fill` (D-112, also `ShellOutputView`) in place of the orb.
   One line per turn. The newest turn's line, while idle, trails one action
   (`actionableRunErrorID`): Edit for a refused prompt (V2 `POST …/revert/stage`, words

@@ -280,8 +280,9 @@ extension SessionFeature {
     let sideQuestionToken = "/" + OpenCodeAutocompleteCommand.sideQuestion.name
     // Quoting a reply puts it at the top of the draft, ahead of `/btw`.
     let (leadingQuote, words) = MarkdownQuote.splitLeading(typed)
-    let isSideQuestion = words.prefix { !$0.isWhitespace } == sideQuestionToken
-    let question = words.dropFirst(sideQuestionToken.count).trimmingCharacters(in: .whitespacesAndNewlines)
+    let builtin = TypedSlashCommand(parsing: words)
+    let isSideQuestion = builtin?.target == .builtin(.sideQuestion)
+    let question = builtin?.arguments ?? ""
     let rawDraft = isSideQuestion ? leadingQuote + question : state.draft
     let content = rawDraft.trimmingCharacters(in: .whitespacesAndNewlines)
     // A shared location rides at the top of the text, where the agent
@@ -338,8 +339,15 @@ extension SessionFeature {
     let savedDraft = state.draftState
     let sentChips = state.autocomplete.chips.filter { !isSideQuestion || $0.item.kind != .command }
     let promptText = isSideQuestion ? Self.sideQuestionInstructions + "\n\n" + text : text
-    let autocompleteResolution = !sentChips.isEmpty
-      ? ComposerAutocompleteDraftResolution.resolve(draft: rawDraft, sentPromptText: promptText, chips: sentChips)
+    // The command route carries no attachments, quotes or location, and a
+    // share must keep its ID: typed text with those still goes as a message.
+    let typedCommands = !isSideQuestion && attachments.isEmpty && files.isEmpty && quotes.isEmpty
+      && state.pendingLocation == nil && state.sharedMessageID == nil
+      ? state.autocomplete.commands : []
+    let autocompleteResolution = !sentChips.isEmpty || !typedCommands.isEmpty
+      ? ComposerAutocompleteDraftResolution.resolve(
+        draft: rawDraft, sentPromptText: promptText, chips: sentChips, commands: typedCommands
+      )
       : nil
     state.autocomplete.clearForSend()
     state.draftState = .init()
@@ -360,6 +368,7 @@ extension SessionFeature {
       // A queued command waits behind the run, which its picks mustn't switch.
       let waitsBehindRun = state.isRunning && delivery == .queue
       let agent = waitsBehindRun ? nil : state.waitingAgent
+      if let agent { state.startAgentSwitch(agent) }
       let model = waitsBehindRun ? nil : state.sendModel
       let windowReset = state.browsingWindowStartID != nil ? scheduleWindowReset(state) : .none
       state.browsingWindowStartID = nil
@@ -637,6 +646,7 @@ extension SessionFeature {
     if !pending.waitsBehindRun {
       state.queuedPicks[messageID] = nil
       state.queuedAgentPicks[messageID] = nil
+      if let agent { state.startAgentSwitch(agent) }
     }
     let backgroundKey = delivery == .steer ? claimAutoBackground(for: messageID, in: &state) : nil
     // A New Session the share sheet may already have made is the one this creates.

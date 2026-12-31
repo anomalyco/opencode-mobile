@@ -492,6 +492,11 @@ extension SessionFeature {
           } else if refresh.observedIsRead {
             state.adoptServerModel(observed.model)
           }
+          if !refresh.observedIsRead || inFlight.agentChanged {
+            observed.agent = current.agent
+          } else {
+            observed = state.adoptServerAgent(observed)
+          }
         }
         state.updateObservedSession(observed)
         return .merge(

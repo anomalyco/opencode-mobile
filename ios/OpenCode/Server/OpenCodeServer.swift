@@ -126,6 +126,34 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
     return "\(scheme)://\(host):\(components.port ?? (scheme == "https" ? 443 : 80))"
   }
 
+  /// An HTTP(S) server address without trailing slashes on its path, so two
+  /// spellings of one address compare equal. Nil for anything else, and for an
+  /// address with a query or fragment, whose trailing slash isn't the path's.
+  struct Address: Equatable, Sendable {
+    let text: String
+
+    init?(_ raw: String) {
+      guard let components = URLComponents(string: raw),
+            ["http", "https"].contains(components.scheme?.lowercased() ?? ""),
+            components.host?.isEmpty == false,
+            components.query == nil, components.fragment == nil,
+            let path = components.rangeOfPath, path.upperBound == raw.endIndex
+      else { return nil }
+      var end = path.upperBound
+      while end > path.lowerBound, raw[raw.index(before: end)] == "/" { end = raw.index(before: end) }
+      text = String(raw[..<end])
+    }
+  }
+
+  /// `typed` as a server address is saved: without trailing slashes, unless a
+  /// `saved` address spells the same one. That spelling is kept, since it is
+  /// part of the `persistenceID` the server's state is stored under.
+  static func address(_ typed: String, keeping saved: [String]) -> String {
+    if saved.contains(typed) { return typed }
+    guard let address = Address(typed) else { return typed }
+    return saved.first { Address($0) == address } ?? address.text
+  }
+
   /// This server with `preferred`'s address order, when both list the same
   /// addresses. Pairing or the person set that order; which address answered
   /// last is runtime state (`ServerLinkClient`) and never reorders it.
