@@ -18,6 +18,14 @@ data class OpenCodePermissionRequest(
     @Serializable
     data class Source(val messageID: String, val id: String)
 
+    /** Policy or the tool marked this request (`metadata.required`) as one only a person may approve. */
+    val requiresApproval: Boolean
+        get() = when (val required = metadata?.get("required")) {
+            null, OpenCodeJSONValue.Null -> false
+            is OpenCodeJSONValue.Bool -> required.value
+            is OpenCodeJSONValue.Number, is OpenCodeJSONValue.Str, is OpenCodeJSONValue.Array, is OpenCodeJSONValue.Object -> true
+        }
+
     /** An edit's unified diff (`metadata.files[0].patch`) and its file. */
     val filePreview: Pair<String, String>?
         get() {

@@ -342,12 +342,14 @@ private suspend fun performOnce(
         throw transportError(error, failure)
     }
     if (response.code !in 200..299) {
-        val locationMissing = OpenCodeClientError.isLocationMissing(response.code, response.body)
+        val notFoundTag = OpenCodeClientError.notFoundTag(response.code, response.body)
+        val locationMissing = notFoundTag == "LocationNotFoundError"
         AppLog.network.notice {
             "$method ${loggablePath(path)}: HTTP ${response.code}${if (locationMissing) " (location missing)" else ""} after ${(clock.now() - started).logSummary}"
         }
         val requestFailure = OpenCodeClientError.requestFailureMessage(response.body)
-        throw statusError(response.code, response.headers["Retry-After"], locationMissing, requestFailure)
+        val error = statusError(response.code, response.headers["Retry-After"], locationMissing, requestFailure)
+        throw if (notFoundTag == null) error else error.copy(notFoundTag = notFoundTag)
     }
     ServerContact.shared.heard(server.persistenceID, response.url)
     link.noteAnswer(if (isConnectionProbe) null else server.persistenceID)
