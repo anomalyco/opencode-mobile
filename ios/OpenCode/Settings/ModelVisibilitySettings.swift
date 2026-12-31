@@ -55,7 +55,7 @@ struct ModelVisibilitySettingsFeature {
   nonisolated struct Provider: Equatable, Identifiable, Sendable {
     var id: String
     var models: [OpenCodeModel]
-    var title: String { models.first?.providerTitle ?? ModelProviderGroup.title(for: id) }
+    var title: String { models.first?.providerTitle ?? id }
     var canonicalID: String? { models.first?.canonicalProviderID }
   }
 
@@ -244,7 +244,7 @@ struct ModelVisibilityProviderView: View {
 
   var body: some View {
     let provider = store.state.provider(providerID)
-    let providerTitle = provider?.title ?? ModelProviderGroup.title(for: providerID)
+    let providerTitle = provider?.title ?? providerID
     let visibility = store.visibility
     let providerShown = !visibility.hiddenProviderIDs.contains(providerID)
     let models = provider.map { ModelSearch.rank($0.models, query: filter) } ?? []

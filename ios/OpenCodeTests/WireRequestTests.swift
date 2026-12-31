@@ -468,7 +468,7 @@ struct WireRequestTests {
 
   @Test func modelCatalogUsesServerProviderNames() async throws {
     let model = #"{"modelID":"gemini-4-neon","providerID":"opencode","name":"Gemini 4 Neon","enabled":true,"status":"active"}"#
-    for (name, expected) in [("Anomaly / OpenCode", "Anomaly / OpenCode"), ("OpenCode Zen", "OpenCode"), ("opencode", "OpenCode")] {
+    for (name, expected) in [("Anomaly / OpenCode", "Anomaly / OpenCode"), ("OpenCode Zen", "OpenCode Zen"), ("opencode", "opencode")] {
       let fixture = WireFixture { request in
         switch request.route {
         case "GET /api/model": .json(status: 200, body: #"{"data":["# + model + "]}")
@@ -534,7 +534,7 @@ struct WireRequestTests {
     defer { failing.close() }
     let catalog = try await OpenCodeClient.liveValue.modelCatalog(failing.server, "/work/no-default")
     #expect(catalog.models.map(\.modelID) == ["gpt-5.4"])
-    #expect(catalog.models.first?.providerTitle == "OpenAI")
+    #expect(catalog.models.first?.providerTitle == "openai")
     #expect(catalog.defaultModel == nil)
     #expect(catalog.configuredModel == nil)
   }

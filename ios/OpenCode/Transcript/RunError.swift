@@ -2,8 +2,8 @@ import Foundation
 
 /// A run that ended early: an assistant message's `error`, or an `idle`
 /// message's when the run failed before any reply (V2 `Session.StructuredError`).
-/// The transcript shows it in the Working line's place, in plain words, with
-/// one way forward; the type and the provider's message stay for Details.
+/// The transcript shows it in the Working line's place, in the server's words,
+/// with one way forward; the type and the raw message stay for Details.
 nonisolated struct OpenCodeRunError: Equatable, Codable, Sendable {
   static let maxRetryAfterMs = 45 * 86_400_000
 
@@ -46,8 +46,20 @@ nonisolated struct OpenCodeRunError: Equatable, Codable, Sendable {
   /// A stop the reader asked for (Stop, or a denied request) is no failure.
   var isStop: Bool { type == "aborted" || type == "permission.rejected" }
 
-  /// The line the transcript shows.
+  /// The line the transcript shows: the server's message, or what kind of
+  /// failure it was when that message is missing or unreadable. Stops and
+  /// OpenCode's usage limits keep their own line, as on desktop and Android.
   var line: String {
+    switch type {
+    case "aborted", "permission.rejected",
+         "provider.free-limit", "provider.go-limit", "provider.budget-limit", "provider.model-budget-limit":
+      kindLine
+    default: cleanedSummary ?? kindLine
+    }
+  }
+
+  /// What kind of failure it was: the retry line, and the fallback for `line`.
+  var kindLine: String {
     switch type {
     case "aborted": "Interrupted"
     case "permission.rejected": "Interrupted after a denied request"
@@ -115,20 +127,22 @@ nonisolated struct OpenCodeRunError: Equatable, Codable, Sendable {
   }
 
   /// Unwraps JSON error envelopes and extracts a clean plain-English summary
-  /// for unmapped error types instead of hiding the message (#185).
+  /// instead of hiding the message (#185).
   var cleanedSummary: String? {
     guard !isStop else { return nil }
-    var candidate = Self.unwrapErrorMessage(message)
-    if candidate.lowercased().hasPrefix("error:") {
-      candidate = String(candidate.dropFirst(6)).trimmingCharacters(in: .whitespacesAndNewlines)
+    var unwrapped = Self.unwrapErrorMessage(message)
+    if unwrapped.lowercased().hasPrefix("error:") {
+      unwrapped = String(unwrapped.dropFirst(6))
     }
+    // Judge the message inside its envelope, and show only what passed.
+    guard let candidate = ServerConnectionNotice.sanitizedDetail(unwrapped) else { return nil }
     guard let firstLine = candidate
       .components(separatedBy: .newlines)
       .map({ $0.trimmingCharacters(in: .whitespacesAndNewlines) })
       .first(where: { !$0.isEmpty })
     else { return nil }
-    // Never surface raw JSON objects/arrays or bare error identifiers.
-    if firstLine.hasPrefix("{") || firstLine.hasPrefix("[") { return nil }
+    // Never surface raw JSON, markup, or bare error identifiers.
+    if firstLine.hasPrefix("{") || firstLine.hasPrefix("[") || firstLine.hasPrefix("<") { return nil }
     if !firstLine.contains(" "), (firstLine.contains(".") || firstLine.contains("_")) { return nil }
     var summary = firstLine
     while summary.last == "." { summary.removeLast() }
@@ -220,6 +234,6 @@ nonisolated struct OpenCodeRunRetry: Equatable, Codable, Sendable {
   /// “Rate limit reached · retrying in 4 s”, then “… · retrying”.
   func title(at now: Date) -> String {
     let seconds = Int(at.timeIntervalSince(now).rounded(.up))
-    return seconds > 0 ? "\(error.line) · retrying in \(seconds) s" : "\(error.line) · retrying"
+    return seconds > 0 ? "\(error.kindLine) · retrying in \(seconds) s" : "\(error.kindLine) · retrying"
   }
 }
