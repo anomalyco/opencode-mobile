@@ -28,6 +28,8 @@ object MediaReferenceFetch {
         override fun hashCode(): Int = 31 * statusCode + data.contentHashCode()
     }
 
+    const val MAX_BYTES = 25 * 1024 * 1024
+
     /** Enough of a hash to tell logs apart. */
     fun shortHash(hash: String): String = hash.take(12)
 
@@ -50,7 +52,7 @@ object MediaReferenceFetch {
             val correlation = NetworkRetry.correlation.current() ?: NetworkRetry.Correlation()
             correlation.identify(builder, UUID.randomUUID().toString().uppercase())
             val response = try {
-                transport.media.newCall(builder.build()).awaitResponse()
+                transport.media.newCall(builder.build()).awaitResponse(maxBytes = minOf(MAX_BYTES.toLong(), MAX_RESPONSE_BYTES))
             } catch (error: IOException) {
                 throw transportError(error, TransportFailure.of(error, url, ServerContact.shared))
             }

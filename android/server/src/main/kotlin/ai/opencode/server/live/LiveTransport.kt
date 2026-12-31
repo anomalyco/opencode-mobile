@@ -55,6 +55,8 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /** Response bytes with the identity of the request that fetched them. */
 internal class MeasuredResponse(val data: ByteArray, val requestID: String, val correlation: NetworkRetry.Correlation) {
@@ -204,14 +206,20 @@ private class HandshakeDeadline(private val call: Call, limit: Duration) : Event
     }
 }
 
-internal suspend fun OkHttpClient.awaitResponse(request: Request, handshakeTimeout: Duration?): RawResponse {
-    if (handshakeTimeout == null) return newCall(request).awaitResponse()
+private fun OkHttpClient.newCall(request: Request, expiresAt: TimeMark?): Call = newCall(request).also { call ->
+    if (expiresAt != null) {
+        // OkHttp reads a zero timeout as none.
+        call.timeout().timeout((-expiresAt.elapsedNow()).inWholeMilliseconds.coerceAtLeast(0) + 1, TimeUnit.MILLISECONDS)
+    }
+}
+internal suspend fun OkHttpClient.awaitResponse(request: Request, handshakeTimeout: Duration?, expiresAt: TimeMark? = null): RawResponse {
+    if (handshakeTimeout == null) return newCall(request, expiresAt).awaitResponse()
     var deadline: HandshakeDeadline? = null
     val previous = eventListenerFactory
     val client = newBuilder().eventListenerFactory { call ->
         previous.create(call) + HandshakeDeadline(call, handshakeTimeout).also { deadline = it }
     }.build()
-    val call = client.newCall(request)
+    val call = client.newCall(request, expiresAt)
     try {
         return call.awaitResponse()
     } catch (error: IOException) {
@@ -285,7 +293,8 @@ internal suspend inline fun <reified T> capturedRequest(
 /**
  * Sends one request under the shared retry policy ([NetworkRetry]): transient failures are
  * sent again with backoff, a non-idempotent request only when it provably never reached the
- * server. [idempotency] defaults from the method; POSTs the server dedupes opt in.
+ * server. [idempotency] defaults from the method; POSTs the server dedupes opt in. [deadline]
+ * bounds every attempt together.
  */
 internal suspend fun perform(
     path: String,
@@ -300,7 +309,10 @@ internal suspend fun perform(
     isConnectionProbe: Boolean = false,
     connectTimeout: Duration = timeout,
     server: OpenCodeServer,
+    deadline: Duration? = null,
 ): MeasuredResponse {
+    require(deadline == null || deadline > Duration.ZERO) { "A deadline must be positive" }
+    val expiresAt = deadline?.let { TimeSource.Monotonic.markNow() + it }
     val url = server.endpoint(path, query) ?: throw OpenCodeClientError(localized(R.string.server_error_invalid_url))
     val contact = server.persistenceID
     val idempotency = idempotency ?: RequestIdempotency.forMethod(method)
@@ -315,6 +327,7 @@ internal suspend fun perform(
             idempotency = idempotency,
             label = "$method ${loggablePath(path)}",
             reachable = { ServerContact.shared.next(contact) },
+            expiresAt = expiresAt,
         ) {
             // Each attempt goes to whichever address answers now, so a retry follows the server
             // to the address a race just found. A probe tests the one address it was given.
@@ -326,7 +339,7 @@ internal suspend fun perform(
             try {
                 performOnce(
                     targetURL, path, method, body, timeout, connectTimeout, followsRedirects, longPoll, isConnectionProbe,
-                    interruptibleSince = if (interruptible) epoch else null, server = target,
+                    interruptibleSince = if (interruptible) epoch else null, server = target, expiresAt = expiresAt,
                 )
             } catch (error: OpenCodeClientError) {
                 // The address in use didn't answer: the next attempt races again.
@@ -352,8 +365,13 @@ internal suspend fun perform(
             }
         }
         throw failure
+    } catch (passed: DeadlinePassed) {
+        throw passed.error
     }
 }
+
+/** Leaves [NetworkRetry] without another attempt. */
+private class DeadlinePassed(val error: OpenCodeClientError) : Exception()
 
 private suspend fun performOnce(
     url: HttpUrl,
@@ -367,6 +385,7 @@ private suspend fun performOnce(
     isConnectionProbe: Boolean,
     interruptibleSince: ServerLinkEpoch?,
     server: OpenCodeServer,
+    expiresAt: TimeMark?,
 ): MeasuredResponse {
     val requestID = UUID.randomUUID().toString().uppercase()
     val correlation = NetworkRetry.correlation.current() ?: NetworkRetry.Correlation()
@@ -386,7 +405,7 @@ private suspend fun performOnce(
     val response = try {
         val send: suspend () -> RawResponse = {
             val client = (if (longPoll) transport.longPoll else transport.request).withTimeout(timeout, followsRedirects, connectTimeout)
-            client.awaitResponse(builder.build(), handshakeTimeout = connectTimeout.takeIf { it < timeout })
+            client.awaitResponse(builder.build(), handshakeTimeout = connectTimeout.takeIf { it < timeout }, expiresAt = expiresAt)
         }
         if (interruptibleSince != null) untilLinkChanges(interruptibleSince, server, link, send) else send()
     } catch (changed: LinkChanged) {
@@ -395,6 +414,9 @@ private suspend fun performOnce(
         }
         throw OpenCodeClientError.unreachable(TransportFailure.Interrupted)
     } catch (error: IOException) {
+        if (expiresAt?.hasPassedNow() == true) {
+            throw DeadlinePassed(transportError(error, TransportFailure.TimedOut))
+        }
         val failure = TransportFailure.of(error, url, ServerContact.shared)
         if (failure == TransportFailure.TimedOut && !longPoll && !isConnectionProbe && !NetworkRetry.environment.current().isOffline()) {
             link.noteTimeout()

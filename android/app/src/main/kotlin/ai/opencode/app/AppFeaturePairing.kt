@@ -196,13 +196,8 @@ internal fun redeem(link: OpenCodePairingLink, state: AppFeature.State): Reduced
     return Reduced(
         next,
         Effect.run<AppFeature.Action> { send ->
-            if (localNetwork.blocks(normalized.server)) localNetwork.request()
-            val result = try {
-                Result.success(client.redeemPairing(normalized))
-            } catch (error: OpenCodeClientError) {
-                Result.failure(error)
-            }
-            send(AppFeature.Action.PairingRedeemed(attempt.id, result))
+            val outcome = localNetwork.attempting(attempt.server) { client.redeemPairing(normalized) }
+            send(AppFeature.Action.PairingRedeemed(attempt.id, outcome.result, outcome.isBlocked))
         }.cancellable(AppFeature.CancelID.Health, cancelInFlight = true),
     )
 }
