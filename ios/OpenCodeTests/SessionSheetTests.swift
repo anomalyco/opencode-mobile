@@ -270,9 +270,9 @@ struct SessionSheetTests {
       $0.contextNeedsRead = true
       $0.items = settledItems
     }
-    await store.receive(.refreshRequested(.settlement(messageID: "msg_a2"))) {
+    await store.receive(.refreshRequested(.settlementWindow(messageID: "msg_a2"))) {
       $0.nextRefreshID = 3
-      $0.refresh = .init(id: 3, reason: .settlement(messageID: "msg_a2"))
+      $0.refresh = .init(id: 3, reason: .settlementWindow(messageID: "msg_a2"))
     }
     await store.receive(\.refreshResponse) {
       $0.refresh = nil
@@ -299,6 +299,180 @@ struct SessionSheetTests {
     }
     await store.receive(.acceptedTranscriptUpdated(sessionID: session.id, items: inconclusiveItems))
     #expect(store.state.contextUsage == .init(tokens: 7_500, model: self.model))
+  }
+
+  @Test func settledStepDerivesContextFromItsMessageWithoutNewestWindowRead() async {
+    let session = session()
+    let modelJSON = #""model":{"id":"fixture-model","providerID":"fixture"}"#
+    let messageJSON = #"{"data":{"id":"msg_reply","type":"assistant",\#(modelJSON),"tokens":{"input":1000,"output":200,"reasoning":50,"cache":{"read":3000,"write":10}},"content":[{"type":"text","text":"Done"}]}}"#
+    let fixture = WireFixture { request in
+      switch request.route {
+      case "GET /api/session/ses_sheet/message/msg_reply":
+        return .json(status: 200, body: messageJSON)
+      default:
+        return .status(404)
+      }
+    }
+    defer { fixture.close() }
+    let reply: [OpenCodeTranscriptItem] = [
+      .assistantMarkdown(id: "msg_reply-text-0", blocks: OpenCodeMarkdownBlock.blocks(from: "Done")),
+    ]
+    let store = TestStore(initialState: SessionFeature.State(server: fixture.server, session: session, cachedItems: reply)) {
+      SessionFeature()
+    } withDependencies: {
+      $0.continuousClock = ImmediateClock()
+      $0.openCodeClient = .liveValue
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.contentBatch(sessionID: session.id, events: [
+      .textEnded(messageID: "msg_reply", ordinal: 0, text: "Done"),
+      .stepEnded(messageID: "msg_reply"),
+    ]))
+    await store.receive(.refreshRequested(.settlement(messageID: "msg_reply")))
+    await store.receive(\.refreshResponse)
+    #expect(store.state.contextUsage == .init(tokens: 4_260, model: self.model))
+    #expect(store.state.contextNeedsRead == false)
+    // One settlement request (was two: the message plus a limit=8 context window).
+    let messageReads = fixture.requests.filter { $0.path == "/api/session/ses_sheet/message/msg_reply" }
+    let windowReads = fixture.requests.filter { $0.path == "/api/session/ses_sheet/message" }
+    #expect(messageReads.count == 1)
+    #expect(windowReads.isEmpty)
+    #expect(messageReads.count + windowReads.count == 1)
+    await store.skipReceivedActions()
+  }
+
+  @Test func settledMessageWithoutUsageFallsBackToNewestWindowRead() async {
+    let session = session()
+    let modelJSON = #""model":{"id":"fixture-model","providerID":"fixture"}"#
+    let messageJSON = #"{"data":{"id":"msg_reply","type":"assistant",\#(modelJSON),"content":[{"type":"text","text":"Done"}]}}"#
+    let windowJSON = #"{"data":[{"id":"msg_newer","type":"assistant",\#(modelJSON),"tokens":{"input":6000,"output":800,"reasoning":200,"cache":{"read":500,"write":0}},"content":[{"type":"reasoning","text":"Deep thought"}]}]}"#
+    let fixture = WireFixture { request in
+      switch request.route {
+      case "GET /api/session/ses_sheet/message/msg_reply":
+        return .json(status: 200, body: messageJSON)
+      case "GET /api/session/ses_sheet/message":
+        return .json(status: 200, body: windowJSON)
+      default:
+        return .status(404)
+      }
+    }
+    defer { fixture.close() }
+    let reply: [OpenCodeTranscriptItem] = [
+      .assistantMarkdown(id: "msg_reply-text-0", blocks: OpenCodeMarkdownBlock.blocks(from: "Done")),
+    ]
+    let store = TestStore(initialState: SessionFeature.State(server: fixture.server, session: session, cachedItems: reply)) {
+      SessionFeature()
+    } withDependencies: {
+      $0.continuousClock = ImmediateClock()
+      $0.openCodeClient = .liveValue
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.contentBatch(sessionID: session.id, events: [
+      .textEnded(messageID: "msg_reply", ordinal: 0, text: "Done"),
+      .stepEnded(messageID: "msg_reply"),
+    ]))
+    await store.receive(.refreshRequested(.settlement(messageID: "msg_reply")))
+    await store.receive(\.refreshResponse)
+    #expect(store.state.contextUsage == .init(tokens: 7_500, model: self.model))
+    let messageReads = fixture.requests.filter { $0.path == "/api/session/ses_sheet/message/msg_reply" }
+    let windowReads = fixture.requests.filter {
+      $0.path == "/api/session/ses_sheet/message" && $0.query?.contains("limit=8") == true
+    }
+    #expect(messageReads.count == 1)
+    #expect(windowReads.count == 1)
+    #expect(messageReads.count + windowReads.count == 2)
+    await store.skipReceivedActions()
+  }
+
+  @Test func settledCompactionFallsBackToNewestWindowRead() async {
+    let session = session()
+    let modelJSON = #""model":{"id":"fixture-model","providerID":"fixture"}"#
+    let messageJSON = #"{"data":{"id":"msg_compact","type":"compaction","status":"completed"}}"#
+    let windowJSON = #"{"data":[{"id":"msg_c","type":"compaction","status":"completed"},{"id":"msg_a","type":"assistant",\#(modelJSON),"tokens":{"input":1000,"output":200,"reasoning":50,"cache":{"read":300,"write":10}},"content":[{"type":"text","text":"First"}]}]}"#
+    let fixture = WireFixture { request in
+      switch request.route {
+      case "GET /api/session/ses_sheet/message/msg_compact":
+        return .json(status: 200, body: messageJSON)
+      case "GET /api/session/ses_sheet/message":
+        return .json(status: 200, body: windowJSON)
+      default:
+        return .status(404)
+      }
+    }
+    defer { fixture.close() }
+    let compact: [OpenCodeTranscriptItem] = [
+      .compaction(id: "msg_compact", info: .init(status: .completed, isProvider: false, summary: [], errorMessage: nil, inputTokens: nil, outputTokens: nil)),
+    ]
+    var initial = SessionFeature.State(server: fixture.server, session: session, cachedItems: compact)
+    initial.contextUsage = .init(tokens: 9_000, model: model)
+    let store = TestStore(initialState: initial) {
+      SessionFeature()
+    } withDependencies: {
+      $0.continuousClock = ImmediateClock()
+      $0.openCodeClient = .liveValue
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.contentBatch(sessionID: session.id, events: [
+      .stepEnded(messageID: "msg_compact"),
+    ]))
+    await store.receive(.refreshRequested(.settlement(messageID: "msg_compact")))
+    await store.receive(\.refreshResponse)
+    #expect(store.state.contextUsage == nil)
+    #expect(store.state.contextNeedsRead == false)
+    let windowReads = fixture.requests.filter {
+      $0.path == "/api/session/ses_sheet/message" && $0.query?.contains("limit=8") == true
+    }
+    #expect(windowReads.count == 1)
+    await store.skipReceivedActions()
+  }
+
+  @Test func stagedRevertFallsBackToNewestWindowRead() async {
+    let session = OpenCodeSession(
+      id: "ses_sheet", title: "Sheet", projectID: "prj", directory: "/work/app",
+      updatedAt: Date(timeIntervalSince1970: 100), revertMessageID: "msg_reverted"
+    )
+    let modelJSON = #""model":{"id":"fixture-model","providerID":"fixture"}"#
+    let messageJSON = #"{"data":{"id":"msg_reply","type":"assistant",\#(modelJSON),"tokens":{"input":1000,"output":200,"reasoning":50,"cache":{"read":3000,"write":10}},"content":[{"type":"text","text":"Done"}]}}"#
+    let windowJSON = #"{"data":[{"id":"msg_reply","type":"assistant",\#(modelJSON),"tokens":{"input":1000,"output":200,"reasoning":50,"cache":{"read":3000,"write":10}},"content":[{"type":"text","text":"Done"}]}]}"#
+    let fixture = WireFixture { request in
+      switch request.route {
+      case "GET /api/session/ses_sheet/message/msg_reply":
+        return .json(status: 200, body: messageJSON)
+      case "GET /api/session/ses_sheet/message":
+        return .json(status: 200, body: windowJSON)
+      default:
+        return .status(404)
+      }
+    }
+    defer { fixture.close() }
+    let reply: [OpenCodeTranscriptItem] = [
+      .assistantMarkdown(id: "msg_reply-text-0", blocks: OpenCodeMarkdownBlock.blocks(from: "Done")),
+    ]
+    let store = TestStore(initialState: SessionFeature.State(server: fixture.server, session: session, cachedItems: reply)) {
+      SessionFeature()
+    } withDependencies: {
+      $0.continuousClock = ImmediateClock()
+      $0.openCodeClient = .liveValue
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.contentBatch(sessionID: session.id, events: [
+      .textEnded(messageID: "msg_reply", ordinal: 0, text: "Done"),
+      .stepEnded(messageID: "msg_reply"),
+    ]))
+    await store.receive(.refreshRequested(.settlement(messageID: "msg_reply")))
+    await store.receive(\.refreshResponse)
+    #expect(store.state.contextUsage == .init(tokens: 4_260, model: self.model))
+    let messageReads = fixture.requests.filter { $0.path == "/api/session/ses_sheet/message/msg_reply" }
+    let windowReads = fixture.requests.filter {
+      $0.path == "/api/session/ses_sheet/message" && $0.query?.contains("limit=8") == true
+    }
+    #expect(messageReads.count == 1)
+    #expect(windowReads.count == 1)
+    await store.skipReceivedActions()
   }
 
   @Test func switchingFamilyMemberForgetsTheOtherSessionsContext() async {

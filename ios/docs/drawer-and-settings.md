@@ -973,8 +973,11 @@ Tests: `SessionOpeningTests`, `SessionOpeningRowsTests`.
   across the square, and a circle-only target let corner taps press it and open nothing
   (`testHeaderControlsTakeTapsInsideTheEdgeContainer`). Context usage (the Session
   sheet's Context row) is read from the first 8
-  messages of the page refresh transcript response (no second message fetch) and on
-  settlement after `session.step.ended` (`limit=8`), never by polling.
+  messages of the page refresh transcript response (no second message fetch). After
+  `session.step.ended` it comes from the settled message response itself when that
+  message is the newest decision point, falling back to the `limit=8` window read
+  when it has no usage, is not the newest, is a compaction, or a revert is staged; never
+  by polling.
 - **Send Feedback** (the session header's **…** menu, `session-menu-feedback`): see
   [Send Feedback](#send-feedback).
 - **Report a Problem** (Developer Mode only, in the session header's **…** menu): opens a

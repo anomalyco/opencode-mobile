@@ -10,7 +10,7 @@ extension SessionFeature.State {
 
 extension SessionFeature {
   nonisolated enum RefreshReason: Equatable, Sendable {
-    case open, resume, reconnect, runState, invalidation, settlement(messageID: String), watchdog, snapshot
+    case open, resume, reconnect, runState, invalidation, settlement(messageID: String), settlementWindow(messageID: String), watchdog, snapshot
 
     var label: String {
       switch self {
@@ -19,20 +19,22 @@ extension SessionFeature {
       case .reconnect: "reconnect"
       case .runState: "runState"
       case .invalidation: "invalidation"
-      case .settlement: "settlement"
+      case .settlement, .settlementWindow: "settlement"
       case .watchdog: "watchdog"
       case .snapshot: "snapshot"
       }
     }
 
     var messageID: String? {
-      guard case let .settlement(messageID) = self else { return nil }
-      return messageID
+      switch self {
+      case let .settlement(messageID), let .settlementWindow(messageID): messageID
+      default: nil
+      }
     }
 
     var requiresFollowup: Bool {
       switch self {
-      case .invalidation, .settlement, .runState: true
+      case .invalidation, .settlement, .settlementWindow, .runState: true
       default: false
       }
     }
@@ -342,7 +344,8 @@ extension SessionFeature {
     server: OpenCodeServer,
     session: OpenCodeSession,
     target: RefreshTarget,
-    readsContext: Bool
+    readsContext: Bool,
+    settledMessageDecidesContext: Bool
   ) async throws(OpenCodeClientError) -> AuthoritativeRefresh? {
     switch target {
     case let .message(messageID):
@@ -350,12 +353,36 @@ extension SessionFeature {
       // for the same durable assistant message into one authoritative GET.
       do { try await clock.sleep(for: .milliseconds(200)) }
       catch { return nil }
-      // A settled message changes the context only when its step ended.
-      async let reading: OpenCodeContextReading = readsContext
-        ? ((try? await client.contextUsage(server, session.id)) ?? .inconclusive)
-        : .inconclusive
-      let items = try await client.message(server, session.id, messageID)
-      let context = await reading
+      // A settled message changes the context only when its step ended. Its
+      // own decoded usage answers that when it is the newest decision point;
+      // otherwise read the newest-8 window as before.
+      let items: [OpenCodeTranscriptItem]
+      let context: OpenCodeContextReading
+      if !readsContext {
+        items = try await client.message(server, session.id, messageID)
+        context = .inconclusive
+      } else if !settledMessageDecidesContext {
+        async let reading: OpenCodeContextReading = (try? await client.contextUsage(server, session.id)) ?? .inconclusive
+        items = try await client.message(server, session.id, messageID)
+        context = await reading
+      } else {
+        let capture = TranscriptContextCapture()
+        let fetched: Result<[OpenCodeTranscriptItem], OpenCodeClientError> = await TranscriptContextCapture.$current.withValue(capture) {
+          do throws(OpenCodeClientError) {
+            return .success(try await client.message(server, session.id, messageID))
+          } catch {
+            return .failure(error)
+          }
+        }
+        items = try fetched.get()
+        // A message the single read can't decide (no usage or model, failed
+        // step, non-assistant row) reads the window after its response.
+        if let captured = capture.take(), captured.reading != .inconclusive {
+          context = captured.reading
+        } else {
+          context = (try? await client.contextUsage(server, session.id)) ?? .inconclusive
+        }
+      }
       return .init(
         observed: session,
         items: items,
@@ -421,7 +448,8 @@ extension SessionFeature {
     requestID: Int,
     reason: RefreshReason,
     messageIsInWindow: Bool,
-    readsContext: Bool
+    readsContext: Bool,
+    settledMessageDecidesContext: Bool
   ) -> Effect<Action> {
     let client = openCodeClient
     let clock = clock
@@ -438,7 +466,8 @@ extension SessionFeature {
           server: server,
           session: session,
           target: target,
-          readsContext: readsContext
+          readsContext: readsContext,
+          settledMessageDecidesContext: settledMessageDecidesContext
         ), !Task.isCancelled else { return }
         await send(.refreshResponse(
           sessionID: session.id,

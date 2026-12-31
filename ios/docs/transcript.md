@@ -752,7 +752,9 @@ change must keep, and the tests that pin them.
   flight. Wire-decoded initial windows capture `cursor.next` alongside context usage
   (`TranscriptContextCapture`) and transition `earlierHistory` directly to
   `.exhausted` or `.paging(cursor:)` without an overlap re-fetch; `authoritativeRefresh`
-  reads `getSession` and `transcriptWithContextUsageAndCursor` in parallel. Later
+  reads `getSession` and `transcriptWithContextUsageAndCursor` in parallel. Single-message
+  settlement reads capture their own context reading the same way and skip the parallel
+  `limit=8` window read when that message decides it. Later
   updates arrive like any content, and a disjoint window replacement lands on the new
   end.
 

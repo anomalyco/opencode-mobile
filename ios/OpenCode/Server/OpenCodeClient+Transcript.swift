@@ -170,6 +170,7 @@ nonisolated extension OpenCodeClient {
     LabMarks.mark("message_response", sessionID: sessionID)
     LabMarks.mark("message_bytes(\(data.count))", sessionID: sessionID)
     let message = try decoded(DataPayload<MessagePayload>.self, from: data, describing: "message").data
+    TranscriptContextCapture.current?.record(contextUsage(from: message), nextCursor: nil)
     return parsedItems(for: message)
   }
 
@@ -624,6 +625,16 @@ nonisolated extension OpenCodeClient {
 
   private static func totalTokens(_ tokens: TokensPayload) -> Int {
     Int(tokens.input + tokens.output + tokens.reasoning + tokens.cache.read + tokens.cache.write)
+  }
+
+  /// The reading one settled message decides by itself, by the same rules as
+  /// `decodeContextUsage`. A message without usage, a compaction, or any
+  /// non-assistant row needs the newer window to decide.
+  private static func contextUsage(from message: MessagePayload) -> OpenCodeContextReading {
+    guard message.type == "assistant", let tokens = message.tokens, let model = message.model?.ref else { return .inconclusive }
+    let total = totalTokens(tokens)
+    guard total > 0 else { return .empty }
+    return .measured(OpenCodeContextUsage(tokens: total, model: model))
   }
 
   private static func contextUsage(from payload: MessagesPayload) -> OpenCodeContextReading {

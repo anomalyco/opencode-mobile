@@ -317,9 +317,14 @@ extension SessionFeature {
         settledMessageID = nil
       }
       let settles = settledMessageID != nil
+      let otherMessageInBatch = settledMessageID.map { messageID in
+        events.contains { $0.messageID != messageID }
+      } ?? false
       if settles { LabMarks.mark("stream_settled", sessionID: sessionID) }
       return .merge(
-        settledMessageID.map { .send(.refreshRequested(.settlement(messageID: $0))) } ?? .none,
+        settledMessageID.map {
+          .send(.refreshRequested(otherMessageInBatch ? .settlementWindow(messageID: $0) : .settlement(messageID: $0)))
+        } ?? .none,
         retune,
         watchdog(&state)
       )
@@ -341,15 +346,14 @@ extension SessionFeature {
         // Lifecycle duplicates coalesce into the read already in flight.
         // Only a content/run invalidation proves that read may have raced a
         // newer server mutation and therefore earns one follow-up.
-        if case let .settlement(messageID) = reason,
-           refresh.reason == .settlement(messageID: messageID) {
+        if reason.messageID != nil, refresh.reason == reason {
           // Text/tool/step boundaries for one assistant message commonly
           // arrive together. The in-flight read has a 200 ms coalescing
           // delay and will observe all of them.
         } else if reason.messageID != nil, let followup = refresh.followup, followup.messageID == nil {
           // A whole page read already follows (the return's, which settles
           // what's new): it covers this message too.
-        } else if case .settlement = refresh.reason {
+        } else if refresh.reason.messageID != nil {
           // A later request for a complete window must run after the
           // targeted read; neither scope may overwrite a newer read.
           state.refresh?.followup = reason
@@ -365,6 +369,14 @@ extension SessionFeature {
       let cue = state.isVisible && (reason == .resume || reason == .reconnect || (reason == .open && !state.initialTranscriptIsFresh))
         ? beginResync(&state, refreshID: requestID)
         : .none
+      let lastItemMessageID = state.items.last.map(Self.messageID(for:))
+      let settledMessageDecidesContext: Bool
+      if case let .settlement(messageID) = reason {
+        settledMessageDecidesContext = state.session?.revertMessageID == nil
+          && (lastItemMessageID.map { $0 <= messageID } ?? true)
+      } else {
+        settledMessageDecidesContext = false
+      }
       return .merge(
         cue,
         backgroundWork,
@@ -376,7 +388,8 @@ extension SessionFeature {
           messageIsInWindow: reason.messageID.map {
             Self.containsMessage($0, in: state.items)
           } ?? false,
-          readsContext: state.contextNeedsRead
+          readsContext: state.contextNeedsRead,
+          settledMessageDecidesContext: settledMessageDecidesContext
         )
       )
 
@@ -387,6 +400,7 @@ extension SessionFeature {
       }
       state.refresh = nil
       let followup: Effect<Action> = inFlight.followup.map { .send(.refreshRequested($0)) } ?? .none
+      let followupSettlesMessage = inFlight.followup?.messageID != nil
       LabMarks.mark("refresh_end(\(inFlight.reason.label))", sessionID: sessionID)
       let settleCue = settleResync(&state, refreshID: requestID)
       switch result {
@@ -452,10 +466,10 @@ extension SessionFeature {
         switch refresh.context {
         case let .measured(usage):
           state.contextUsage = usage
-          state.contextNeedsRead = false
+          if !followupSettlesMessage { state.contextNeedsRead = false }
         case .empty:
           state.contextUsage = nil
-          state.contextNeedsRead = false
+          if !followupSettlesMessage { state.contextNeedsRead = false }
         case .inconclusive:
           break
         }
