@@ -354,4 +354,25 @@
     <string name="session_permission_undo_failed">ރައްކާކޮށްފައިވާ ހުއްދަ ނައްތާނުލެވުނު</string>
     <string name="session_permission_deny_placeholder">އެހެން ގޮތަކަށް ކުރަންވީ ކަންތައް OpenCode އަށް ބުނެދީ…</string>
     <string name="session_permission_deny_and_send">ހުއްދަ ނުދީ ފޮނުވާ</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">ޓާމިނަލްތައް</string>
+    <string name="session_terminal_new">އައު ޓާމިނަލް</string>
+    <string name="session_terminal_end">ޓާމިނަލް ނިންމާ</string>
+    <string name="session_terminal_confirm">%1$s ނިންމަންވީތަ؟</string>
+    <string name="session_terminal_warning">މިކަމުން ޝެލް އަދި ހިނގަމުންދާ ކޮމާންޑްތައް ހުއްޓޭނެއެވެ.</string>
+    <string name="session_terminal_keyboard">ކީބޯޑް ދައްކާ</string>
+    <string name="session_terminal_hide_keyboard">ކީބޯޑް ފޮރުވާ</string>
+    <string name="session_terminal_left">ވާތު ތީރު</string>
+    <string name="session_terminal_right">ކަނާތު ތީރު</string>
+    <string name="session_terminal_up">މަތީ ތީރު</string>
+    <string name="session_terminal_down">ތިރީ ތީރު</string>
+    <string name="session_terminal_expand">ޓާމިނަލް ފުޅާކުރާ</string>
+    <string name="session_terminal_hide">ޓާމިނަލް ފޮރުވާ</string>
+    <string name="session_terminal_lost">ގުޅުން ކެނޑިއްޖެ</string>
+    <string name="session_terminal_connecting">ގުޅުވަމުން…</string>
+    <string name="session_terminal_unsupported">މި ސަރވަރުން ޓާމިނަލްތަކަށް ސަޕޯޓެއް ނުކުރެއެވެ.</string>
+    <string name="session_terminal_empty">މި ސެޝަންގައި ޓާމިނަލެއް ނެތް</string>
+    <string name="session_terminal_failed">ޓާމިނަލްތައް ލޯޑް ނުކުރެވުނު</string>
+    <string name="session_terminal_end_failed">ޓާމިނަލް ނުނިންމުނު</string>
+    <string name="session_terminal_create_failed">ޓާމިނަލް ނުފެށުނު</string>
 </resources>

@@ -192,6 +192,7 @@
     <string name="composer_autocomplete_command">کمانڈ</string>
     <string name="composer_autocomplete_btw">الگ سے سوال پوچھیں</string>
     <string name="composer_autocomplete_connect">فراہم کنندہ منسلک کریں</string>
+    <string name="composer_autocomplete_terminal">ٹرمینل کھولیں</string>
     <string name="composer_autocomplete_no_matches">“%1$s” کے لیے کوئی مماثلت نہیں</string>
     <string name="composer_autocomplete_skill_description">ہنر، %1$s</string>
     <string name="composer_autocomplete_subagent_description">ذیلی ایجنٹ، %1$s</string>

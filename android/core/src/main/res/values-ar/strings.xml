@@ -26,6 +26,7 @@
     <string name="core_experiment_session_live_activity_title">التحديثات المباشرة للجلسة</string>
     <string name="core_experiment_sound_effects_title">المؤثرات الصوتية</string>
     <string name="core_experiment_server_address_links_title">فتح الروابط عبر عنوان الخادم</string>
+    <string name="core_experiment_terminal_title">المحطة الطرفية</string>
     <string name="core_experiment_in_app_browser_title">المتصفح داخل التطبيق</string>
     <string name="core_experiment_media_carousel_title">شريط عرض الوسائط</string>
     <string name="core_experiment_since_you_left_title">منذ مغادرتك</string>

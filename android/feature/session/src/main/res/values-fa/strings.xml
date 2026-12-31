@@ -354,4 +354,25 @@
     <string name="session_permission_undo_failed">حذف مجوز ذخیره‌شده ممکن نشد</string>
     <string name="session_permission_deny_placeholder">به OpenCode بگویید چه کار متفاوتی انجام دهد…</string>
     <string name="session_permission_deny_and_send">رد کردن و ارسال</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">ترمینال‌ها</string>
+    <string name="session_terminal_new">ترمینال جدید</string>
+    <string name="session_terminal_end">پایان دادن به ترمینال</string>
+    <string name="session_terminal_confirm">پایان دادن به %1$s؟</string>
+    <string name="session_terminal_warning">این کار پوسته و هر دستور در حال اجرایی را متوقف می‌کند.</string>
+    <string name="session_terminal_keyboard">نمایش صفحه‌کلید</string>
+    <string name="session_terminal_hide_keyboard">پنهان کردن صفحه‌کلید</string>
+    <string name="session_terminal_left">پیکان چپ</string>
+    <string name="session_terminal_right">پیکان راست</string>
+    <string name="session_terminal_up">پیکان بالا</string>
+    <string name="session_terminal_down">پیکان پایین</string>
+    <string name="session_terminal_expand">گسترش ترمینال</string>
+    <string name="session_terminal_hide">پنهان کردن ترمینال</string>
+    <string name="session_terminal_lost">اتصال قطع شد</string>
+    <string name="session_terminal_connecting">در حال اتصال…</string>
+    <string name="session_terminal_unsupported">این سرور از ترمینال پشتیبانی نمی‌کند.</string>
+    <string name="session_terminal_empty">ترمینالی در این جلسه نیست</string>
+    <string name="session_terminal_failed">بارگیری ترمینال‌ها ممکن نشد</string>
+    <string name="session_terminal_end_failed">پایان دادن به ترمینال ممکن نشد</string>
+    <string name="session_terminal_create_failed">راه‌اندازی ترمینال ممکن نشد</string>
 </resources>

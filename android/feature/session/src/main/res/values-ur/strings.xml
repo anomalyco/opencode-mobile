@@ -354,4 +354,25 @@
     <string name="session_permission_undo_failed">محفوظ شدہ اجازت ہٹائی نہیں جا سکی</string>
     <string name="session_permission_deny_placeholder">OpenCode کو بتائیں کہ کیا مختلف کرنا ہے…</string>
     <string name="session_permission_deny_and_send">انکار کریں اور بھیجیں</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">ٹرمینلز</string>
+    <string name="session_terminal_new">نیا ٹرمینل</string>
+    <string name="session_terminal_end">ٹرمینل ختم کریں</string>
+    <string name="session_terminal_confirm">%1$s ختم کریں؟</string>
+    <string name="session_terminal_warning">اس سے شیل اور کوئی بھی جاری کمانڈ رک جائے گی۔</string>
+    <string name="session_terminal_keyboard">کی بورڈ دکھائیں</string>
+    <string name="session_terminal_hide_keyboard">کی بورڈ چھپائیں</string>
+    <string name="session_terminal_left">بایاں تیر</string>
+    <string name="session_terminal_right">دایاں تیر</string>
+    <string name="session_terminal_up">اوپر کا تیر</string>
+    <string name="session_terminal_down">نیچے کا تیر</string>
+    <string name="session_terminal_expand">ٹرمینل پھیلائیں</string>
+    <string name="session_terminal_hide">ٹرمینل چھپائیں</string>
+    <string name="session_terminal_lost">کنکشن منقطع ہو گیا</string>
+    <string name="session_terminal_connecting">منسلک ہو رہا ہے…</string>
+    <string name="session_terminal_unsupported">یہ سرور ٹرمینلز کو سپورٹ نہیں کرتا۔</string>
+    <string name="session_terminal_empty">اس سیشن میں کوئی ٹرمینل نہیں</string>
+    <string name="session_terminal_failed">ٹرمینلز لوڈ نہیں ہو سکے</string>
+    <string name="session_terminal_end_failed">ٹرمینل ختم نہیں کیا جا سکا</string>
+    <string name="session_terminal_create_failed">ٹرمینل شروع نہیں کیا جا سکا</string>
 </resources>

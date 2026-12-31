@@ -398,4 +398,25 @@
     <string name="session_permission_undo_failed">تعذّرت إزالة الإذن المحفوظ</string>
     <string name="session_permission_deny_placeholder">أخبر OpenCode بما يجب فعله بشكل مختلف…</string>
     <string name="session_permission_deny_and_send">رفض وإرسال</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">المحطات الطرفية</string>
+    <string name="session_terminal_new">محطة طرفية جديدة</string>
+    <string name="session_terminal_end">إنهاء المحطة الطرفية</string>
+    <string name="session_terminal_confirm">إنهاء %1$s؟</string>
+    <string name="session_terminal_warning">يوقف هذا عملية shell وأي أوامر قيد التشغيل.</string>
+    <string name="session_terminal_keyboard">إظهار لوحة المفاتيح</string>
+    <string name="session_terminal_hide_keyboard">إخفاء لوحة المفاتيح</string>
+    <string name="session_terminal_left">سهم لليسار</string>
+    <string name="session_terminal_right">سهم لليمين</string>
+    <string name="session_terminal_up">سهم لأعلى</string>
+    <string name="session_terminal_down">سهم لأسفل</string>
+    <string name="session_terminal_expand">توسيع المحطة الطرفية</string>
+    <string name="session_terminal_hide">إخفاء المحطة الطرفية</string>
+    <string name="session_terminal_lost">فُقد الاتصال</string>
+    <string name="session_terminal_connecting">جارٍ الاتصال…</string>
+    <string name="session_terminal_unsupported">لا يدعم هذا الخادم المحطات الطرفية.</string>
+    <string name="session_terminal_empty">لا توجد محطات طرفية في هذه الجلسة</string>
+    <string name="session_terminal_failed">تعذّر تحميل المحطات الطرفية</string>
+    <string name="session_terminal_end_failed">تعذّر إنهاء المحطة الطرفية</string>
+    <string name="session_terminal_create_failed">تعذّر بدء المحطة الطرفية</string>
 </resources>

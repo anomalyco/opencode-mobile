@@ -192,6 +192,7 @@
     <string name="composer_autocomplete_command">دستور</string>
     <string name="composer_autocomplete_btw">پرسیدن یک سؤال جانبی</string>
     <string name="composer_autocomplete_connect">اتصال ارائه‌دهنده</string>
+    <string name="composer_autocomplete_terminal">باز کردن ترمینال</string>
     <string name="composer_autocomplete_no_matches">موردی برای «%1$s» یافت نشد</string>
     <string name="composer_autocomplete_skill_description">مهارت، %1$s</string>
     <string name="composer_autocomplete_subagent_description">عامل فرعی، %1$s</string>

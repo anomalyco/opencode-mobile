@@ -354,4 +354,25 @@
     <string name="session_permission_undo_failed">محفوظ اجازت نئیں ہٹائی جا سکی</string>
     <string name="session_permission_deny_placeholder">OpenCode نوں دسو کہ کیہ وکھرا کرنا اے…</string>
     <string name="session_permission_deny_and_send">منع کرو تے گھلو</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">ٹرمینلز</string>
+    <string name="session_terminal_new">نواں ٹرمینل</string>
+    <string name="session_terminal_end">ٹرمینل مکاؤ</string>
+    <string name="session_terminal_confirm">%1$s مکائیے؟</string>
+    <string name="session_terminal_warning">ایس نال شیل تے چل رہیاں کوئی وی کمانڈاں رُک جان گیاں۔</string>
+    <string name="session_terminal_keyboard">کی بورڈ وکھاؤ</string>
+    <string name="session_terminal_hide_keyboard">کی بورڈ لُکاؤ</string>
+    <string name="session_terminal_left">کھبا تیر</string>
+    <string name="session_terminal_right">سجا تیر</string>
+    <string name="session_terminal_up">اُتے دا تیر</string>
+    <string name="session_terminal_down">تھلے دا تیر</string>
+    <string name="session_terminal_expand">ٹرمینل ودھاؤ</string>
+    <string name="session_terminal_hide">ٹرمینل لُکاؤ</string>
+    <string name="session_terminal_lost">کنکشن ٹُٹ گیا</string>
+    <string name="session_terminal_connecting">جڑ رہیا اے…</string>
+    <string name="session_terminal_unsupported">ایہہ سرور ٹرمینلز سپورٹ نئیں کردا۔</string>
+    <string name="session_terminal_empty">ایس سیشن وچ کوئی ٹرمینل نئیں</string>
+    <string name="session_terminal_failed">ٹرمینلز لوڈ نئیں ہو سکے</string>
+    <string name="session_terminal_end_failed">ٹرمینل مکایا نئیں جا سکیا</string>
+    <string name="session_terminal_create_failed">ٹرمینل شروع نئیں ہو سکیا</string>
 </resources>

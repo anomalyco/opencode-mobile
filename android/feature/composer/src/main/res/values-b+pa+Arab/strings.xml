@@ -192,6 +192,7 @@
     <string name="composer_autocomplete_command">کمانڈ</string>
     <string name="composer_autocomplete_btw">اک وکھرا سوال پچھو</string>
     <string name="composer_autocomplete_connect">پرووائیڈر جوڑو</string>
+    <string name="composer_autocomplete_terminal">ٹرمینل کھولو</string>
     <string name="composer_autocomplete_no_matches">“%1$s” لئی کوئی میل نئیں</string>
     <string name="composer_autocomplete_skill_description">ہنر، %1$s</string>
     <string name="composer_autocomplete_subagent_description">سب ایجنٹ، %1$s</string>

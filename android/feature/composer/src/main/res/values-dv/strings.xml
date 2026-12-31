@@ -192,6 +192,7 @@
     <string name="composer_autocomplete_command">ކޮމާންޑް</string>
     <string name="composer_autocomplete_btw">އިތުރު ސުވާލެއް ކުރާ</string>
     <string name="composer_autocomplete_connect">ޕްރޮވައިޑަރެއް ގުޅުވާ</string>
+    <string name="composer_autocomplete_terminal">ޓާމިނަލް ހުޅުވާ</string>
     <string name="composer_autocomplete_no_matches">“%1$s” އާ ދިމާވާ އެއްޗެއް ނެތް</string>
     <string name="composer_autocomplete_skill_description">ހުނަރު، %1$s</string>
     <string name="composer_autocomplete_subagent_description">ސަބްއޭޖެންޓު، %1$s</string>

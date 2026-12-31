@@ -365,4 +365,25 @@
     <string name="session_permission_undo_failed">לא ניתן להסיר את ההרשאה השמורה</string>
     <string name="session_permission_deny_placeholder">הסבר ל-OpenCode מה לעשות אחרת…</string>
     <string name="session_permission_deny_and_send">דחה ושלח</string>
+    <!-- Session terminal -->
+    <string name="session_terminal_list">מסופים</string>
+    <string name="session_terminal_new">מסוף חדש</string>
+    <string name="session_terminal_end">סיים מסוף</string>
+    <string name="session_terminal_confirm">לסיים את %1$s?</string>
+    <string name="session_terminal_warning">פעולה זו תעצור את המעטפת ואת כל הפקודות הפועלות.</string>
+    <string name="session_terminal_keyboard">הצג מקלדת</string>
+    <string name="session_terminal_hide_keyboard">הסתר מקלדת</string>
+    <string name="session_terminal_left">חץ שמאלה</string>
+    <string name="session_terminal_right">חץ ימינה</string>
+    <string name="session_terminal_up">חץ למעלה</string>
+    <string name="session_terminal_down">חץ למטה</string>
+    <string name="session_terminal_expand">הרחב מסוף</string>
+    <string name="session_terminal_hide">הסתר מסוף</string>
+    <string name="session_terminal_lost">החיבור אבד</string>
+    <string name="session_terminal_connecting">מתחבר…</string>
+    <string name="session_terminal_unsupported">השרת הזה לא תומך במסופים.</string>
+    <string name="session_terminal_empty">אין מסופים בהפעלה הזו</string>
+    <string name="session_terminal_failed">לא ניתן לטעון מסופים</string>
+    <string name="session_terminal_end_failed">לא ניתן לסיים את המסוף</string>
+    <string name="session_terminal_create_failed">לא ניתן להפעיל מסוף</string>
 </resources>
