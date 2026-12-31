@@ -153,6 +153,102 @@ struct AgentImageProbeTests {
     #expect(previews.entry(key).phase == .loaded)
   }
 
+  @Test func aProbeWithNoRequestIsAskedAgainWhenItsFileCanBeRead() async throws {
+    let (_, prober, previews) = makeProbeHarness()
+    let box = previews.box(key)
+    let server = OpenCodeServer(url: "https://box", username: "opencode", password: "pw")
+    box.source = .init(server: server, file: AgentFileReference(path: "~/shot.png"), directory: "/srv/app")
+    previews.probe(key, request: request)
+    await settle()
+    #expect(prober.count == 0)
+    #expect(!box.isProbed, "a probe with no request is asked again")
+    box.source = .init(server: server, file: AgentFileReference(path: "~/shot.png"), directory: "/Users/kit/app")
+    previews.probe(key, request: request)
+    await settle { prober.count == 1 }
+    #expect(prober.count == 1)
+    try #require(prober.take()).continuation.resume(returning: .size(CGSize(width: 40, height: 30), entityTag: nil))
+    await settle()
+  }
+
+  @Test func aStalledImageIsLookedForAgain() async throws {
+    let loader = AgentImagePreviewReadTests.Loader(), prober = Prober()
+    let previews = AgentImagePreviewReadTests.makePreviews(
+      loader: loader, sleep: { _ in }, prober: { try await prober.probe($0, $1) }
+    )
+    let sighting = AgentImageSighting(key: key, occurrence: "reply-1")
+    previews.show(sighting, request: request)
+    for _ in 0..<4 {
+      await settle { loader.waiting.contains { $0.request.url?.path.hasSuffix("render.png") == true } }
+      loader.take("render.png")?.continuation.resume(throwing: AgentImageDownload.Failure.failed)
+      await settle()
+    }
+    #expect(previews.entry(key).phase == .stalled)
+    previews.recheckMissing(serverID: "s", directory: nil)
+    await settle {
+      prober.count == 1 && loader.waiting.contains { $0.request.url?.path.hasSuffix("render.png") == true }
+    }
+    #expect(prober.count == 1, "its shape is asked for again")
+    #expect(loader.calls("render.png") >= 2, "and its pixels")
+    try #require(prober.take()).continuation.resume(returning: .size(CGSize(width: 40, height: 30), entityTag: nil))
+    try #require(loader.take("render.png")).continuation.resume(returning: .file(AgentImagePreviewReadTests.red, .init()))
+    await settle { previews.entry(key).phase == .loaded }
+    #expect(previews.entry(key).phase == .loaded)
+    previews.hide(sighting)
+  }
+
+  @Test func anExhaustedWaitingProbeIsLookedForAgain() async throws {
+    let prober = Prober()
+    let previews = AgentImagePreviewReadTests.makePreviews(
+      loader: AgentImagePreviewReadTests.Loader(), sleep: { _ in }, prober: { try await prober.probe($0, $1) }
+    )
+    let server = OpenCodeServer(url: "https://box", username: "opencode", password: "pw")
+    previews.box(key).source = .init(server: server, file: AgentFileReference(path: "render.png"), directory: "/game")
+    let shapes = Task { await previews.shapes([key]) }
+    for attempt in 0..<4 {
+      await settle { prober.count == attempt + 1 }
+      try #require(prober.take()).continuation.resume(returning: .unknown)
+      await settle()
+    }
+    await settle { previews.box(key).probeFailures == AgentImagePreviews.retryDelays.count }
+    #expect(prober.count == 4)
+    #expect(previews.entry(key).phase == .waiting)
+    previews.recheckMissing(serverID: "s", directory: nil)
+    await settle { prober.count == 5 }
+    #expect(prober.count == 5, "the exhausted probe is tried again")
+    try #require(prober.take()).continuation.resume(returning: .size(CGSize(width: 40, height: 30), entityTag: nil))
+    await settle { previews.entry(key).size != nil }
+    shapes.cancel()
+    await shapes.value
+  }
+
+  @Test func anExhaustedWaitingProbeIsLookedForAgainWithARememberedShape() async throws {
+    let sizes = AgentImageSizeCache.inMemory
+    sizes.store(CGSize(width: 64, height: 48), for: key)
+    let prober = Prober()
+    let previews = AgentImagePreviewReadTests.makePreviews(
+      sizes: sizes, loader: AgentImagePreviewReadTests.Loader(), sleep: { _ in },
+      prober: { try await prober.probe($0, $1) }
+    )
+    let server = OpenCodeServer(url: "https://box", username: "opencode", password: "pw")
+    previews.box(key).source = .init(server: server, file: AgentFileReference(path: "render.png"), directory: "/game")
+    let shapes = Task { await previews.shapes([key]) }
+    for attempt in 0..<4 {
+      await settle { prober.count == attempt + 1 }
+      try #require(prober.take()).continuation.resume(returning: .unknown)
+      await settle()
+    }
+    await settle { previews.box(key).probeFailures == AgentImagePreviews.retryDelays.count }
+    #expect(previews.entry(key).size == CGSize(width: 64, height: 48))
+    #expect(previews.entry(key).phase == .waiting)
+    previews.recheckMissing(serverID: "s", directory: nil)
+    await settle { prober.count == 5 }
+    #expect(prober.count == 5, "the exhausted probe is tried again even with a remembered shape")
+    try #require(prober.take()).continuation.resume(returning: .size(CGSize(width: 40, height: 30), entityTag: nil))
+    await settle { previews.entry(key).size == CGSize(width: 40, height: 30) }
+    shapes.cancel()
+    await shapes.value
+  }
+
   @Test func aRememberedShapeIsRevalidatedByItsETag() async throws {
     sizes.store(CGSize(width: 640, height: 360), for: key)
     sizes.store(entityTag: "\"v1\"", for: key)

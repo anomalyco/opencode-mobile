@@ -55,7 +55,11 @@ extension AgentImagePreviews {
   }
 
   private func startProbe(_ box: Box) {
-    guard let request = request(for: box) else { return }
+    guard let request = request(for: box) else {
+      // No address yet: ask again when something can build one.
+      box.isProbed = false
+      return
+    }
     activeProbes += 1
     box.isProbing = true
     let started = ContinuousClock.now, since = readEvents, source = box.source, resolved = box.resolved, isAllowed = box.isAllowed
@@ -99,7 +103,10 @@ extension AgentImagePreviews {
   private func probed(_ box: Box, _ answer: ProbeAnswer, since: Int, after elapsed: Duration) {
     let ms = Int(elapsed.components.seconds * 1000 + elapsed.components.attoseconds / 1_000_000_000_000_000)
     // A full read heard from the file since this probe started: it's newer.
-    if case .result(.unknown) = answer {} else { box.probeFailures = 0 }
+    switch answer {
+    case .result(.unknown), .result(.notFound): break
+    default: box.probeFailures = 0
+    }
     guard box.lastReadEvent <= since, box.entry.phase != .loaded else {
       return Self.trace("image-probe", ["ms": ms, "result": "superseded"])
     }
@@ -158,35 +165,88 @@ extension AgentImagePreviews {
 
   /// The server says it isn't where the reply says. A bare name is looked for
   /// where the tools used it, then by name, before it counts as gone.
-  private func absent(_ box: Box) {
+  private func absent(_ box: Box, sightings: Set<AgentImageSighting> = []) {
     guard let source = box.source, box.resolved == nil, source.file.isRelativeForFallback, !availability.isPassthrough else {
+      answer(box, sightings)
       return gone(box, .missing(generation: 0))
     }
-    guard box.search == nil else { return }
+    guard box.search == nil else { return answer(box, sightings) }
     if box.entry.phase == .loading { mutate(box) { $0.phase = .waiting } }
     box.search = Task { [weak self, availability] in
       let state = await availability.resolve(
-        source.file, server: source.server, directory: source.directory, fallbackPaths: source.fallbackPaths
+        source.file, server: source.server, directory: source.directory, fallbackPaths: source.fallbackPaths,
+        skippingDirectRead: true
       )
       box.search = nil
       guard let self else { return }
       switch state {
-      case let .found(media) where media.reference.path != source.file.path,
-           let .deferredOutside(media) where media.reference.path != source.file.path:
-        box.resolved = media.reference
-        box.fresh = []
-        box.isProbed = false
-        probe(box)
-        askAgain(box)
+      case let .found(media), let .deferredOutside(media):
+        self.found(media, in: box, source: source, sightings: sightings, recheckFound: true)
+      case let .deferredConstrained(media):
+        if let media {
+          self.found(media, in: box, source: source, sightings: sightings, recheckFound: false)
+        } else {
+          // Low Data Mode deferred the check: leave the file as it was rather than missing.
+          answer(box, sightings)
+        }
       case .pending, .transient:
-        // Couldn't tell: it stays out until it's looked for again.
-        settle(box, .missing)
+        // Couldn't tell: it isn't gone, and tries again with backoff while wanted.
+        retryMiss(box, sightings: sightings)
       case .unready:
+        answer(box, sightings)
         gone(box, state)
       default:
+        answer(box, sightings)
         gone(box, .missing(generation: 0))
       }
     }
+  }
+
+  /// The resolver found it: follow another path, or retry this one later.
+  private func found(
+    _ media: ResolvedMedia, in box: Box, source: Source, sightings: Set<AgentImageSighting>, recheckFound: Bool
+  ) {
+    if media.reference.path == source.file.path {
+      // It's there, but this read missed it: keep the answer and try again later.
+      retryMiss(box, sightings: sightings, recheckFound: recheckFound)
+    } else {
+      box.resolved = media.reference
+      answered(box, sightings)
+      box.fresh = []
+      box.isProbed = false
+      probe(box)
+      askAgain(box)
+    }
+  }
+
+  /// A miss with no answer: keep what's shown or hold its place, then try again
+  /// with the existing backoff while the image is wanted.
+  private func retryMiss(_ box: Box, sightings: Set<AgentImageSighting>, recheckFound: Bool = false) {
+    guard box.entry.phase != .unavailable else { return }
+    if box.entry.size == nil {
+      box.isProbed = false
+      if box.shapeWaiters > 0 { probeLater(box) }
+    }
+    guard box.interest > 0 else { return }
+    if recheckFound, box.failures >= Self.retryDelays.count {
+      // Repeated 404s against a cached found answer: it's gone.
+      answer(box, sightings)
+      return gone(box, .missing(generation: 0))
+    }
+    if box.entry.phase == .loaded {
+      mutate(box) { $0.rechecking = false }
+    } else if box.failures < Self.retryDelays.count {
+      mutate(box) { $0.phase = .waiting }
+    } else {
+      settle(box, .stalled)
+    }
+    box.retrying.formUnion(sightings.union(box.visible.keys))
+    scheduleRetry(box)
+  }
+
+  private func answer(_ box: Box, _ sightings: Set<AgentImageSighting>) {
+    guard !sightings.isEmpty else { return }
+    answered(box, sightings)
   }
 
   /// Not there, or nothing in it: no room, and no shape remembered to hold any.
@@ -207,14 +267,28 @@ extension AgentImagePreviews {
   /// images that weren't there are looked for again, the ones a gallery shows
   /// now and the rest when one does.
   func recheckMissing(serverID: String, directory: String?) {
-    for box in allBoxes where box.key.server == serverID && box.entry.phase == .missing {
+    for box in allBoxes where box.key.server == serverID && isRecheckable(box) {
       guard directory == nil || box.source?.directory == directory else { continue }
+      let needsRead = box.entry.phase != .missing
       box.isProbed = false
       box.probeFailures = 0
       box.fresh = []
       box.failures = 0
       box.resolved = nil
+      if box.entry.phase == .stalled {
+        mutate(box) { $0.phase = .waiting }
+      }
       if box.shapeWaiters > 0 || box.interest > 0 { probe(box) }
+      if needsRead, box.interest > 0 { askAgain(box) }
+    }
+  }
+
+  /// Missing, stalled, or waiting on a probe that ran out of tries.
+  private func isRecheckable(_ box: Box) -> Bool {
+    switch box.entry.phase {
+    case .missing, .stalled: true
+    case .waiting: box.probeFailures >= Self.retryDelays.count
+    case .loading, .loaded, .unavailable: false
     }
   }
 
@@ -452,9 +526,7 @@ extension AgentImagePreviews {
       switch failure {
       case .notFound:
         noteRead(box)
-        box.fresh.formUnion(sightings)
-        absent(box)
-        answered(box, sightings)
+        absent(box, sightings: sightings)
       case .empty, .notImage:
         noteRead(box)
         gone(box, .unready(tag: nil, generation: 0))

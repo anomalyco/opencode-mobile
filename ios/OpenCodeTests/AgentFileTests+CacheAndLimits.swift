@@ -698,6 +698,36 @@ extension AgentFileCacheAndLimitTests {
     #expect(await eventually { self.state("unsure.png", in: store) == .transient(attempt: 1) })
   }
 
+  @Test func aKnown404SkipsTheDirectReadAndUsesCandidates() async {
+    let files = FakeFiles()
+    files.answers.setValue([
+      "\(Self.work)/demo.mp4": .found(FakeFiles.media("demo.mp4")),
+      "\(Self.work)/out/demo.mp4": .found(FakeFiles.media("demo.mp4")),
+    ])
+    let store = availability(files)
+    let state = await store.resolve(
+      AgentFileReference(path: "demo.mp4"), server: Self.box, directory: Self.work,
+      fallbackPaths: ["\(Self.work)/out/demo.mp4"], skippingDirectRead: true
+    )
+    #expect(state.media?.reference.path == "out/demo.mp4")
+    #expect(files.reads.value == ["\(Self.work)/out/demo.mp4"], "the direct path that just 404ed is not read again")
+  }
+
+  @Test func watchKeepsFallbackPathsWhenNoneAreGiven() async {
+    let files = FakeFiles()
+    files.answers.setValue(["\(Self.work)/out/demo.mp4": .found(FakeFiles.media("demo.mp4"))])
+    let store = availability(files)
+    let reference = AgentFileReference(path: "demo.mp4")
+    watch("demo.mp4", in: store, fallbacks: ["\(Self.work)/out/demo.mp4"])
+    #expect(await eventually { self.state("demo.mp4", in: store).media?.reference.path == "out/demo.mp4" })
+    store.record(.missing(generation: 0), for: reference, server: Self.box, directory: Self.work)
+    #expect(await eventually { self.state("demo.mp4", in: store).isMissing })
+    watch("demo.mp4", in: store)
+    store.bumpGeneration(serverID: Self.box.persistenceID, directory: Self.work)
+    #expect(await eventually { self.state("demo.mp4", in: store).media?.reference.path == "out/demo.mp4" })
+    #expect(files.finds.value.isEmpty, "the kept candidate answered before a search")
+  }
+
   @Test func searchesStopAfterTwentyFourFindNothing() async {
     let files = FakeFiles()
     let store = availability(files)

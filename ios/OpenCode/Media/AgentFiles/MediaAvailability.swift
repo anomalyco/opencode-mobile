@@ -141,6 +141,8 @@ final class MediaAvailability {
     var refusedAt: Int?
     /// A tool just wrote this path: the answer no longer stands.
     var isStale = false
+    /// A caller just got a 404 for the direct path: try candidates and find first.
+    var skipsDirectRead = false
 
     init(_ key: Key, state: MediaState) {
       self.key = key
@@ -274,7 +276,8 @@ final class MediaAvailability {
     let entry = entry(reference, server: server, directory: directory)
     if let old = tokens[token], old != entry.key { unwatch(token: token) }
     tokens[token] = entry.key
-    entry.context = Context(reference: reference, server: server, directory: directory, fallbackPaths: fallbackPaths)
+    let fallbacks = fallbackPaths.isEmpty ? entry.context?.fallbackPaths ?? [] : fallbackPaths
+    entry.context = Context(reference: reference, server: server, directory: directory, fallbackPaths: fallbacks)
     entry.watchers[token] = isVisible
     bringForward(entry)
     askIfNeeded(entry)
@@ -297,7 +300,8 @@ final class MediaAvailability {
 
   /// `reference`'s state once it's known, or `transient` when there's no answer.
   func resolve(
-    _ reference: AgentFileReference, server: OpenCodeServer, directory: String?, fallbackPaths: [String] = []
+    _ reference: AgentFileReference, server: OpenCodeServer, directory: String?, fallbackPaths: [String] = [],
+    skippingDirectRead: Bool = false
   ) async -> MediaState {
     let entry = entry(reference, server: server, directory: directory)
     guard !isPassthrough, !isSettled(entry) else { return entry.state }
@@ -314,7 +318,11 @@ final class MediaAvailability {
         entry.timer?.cancel()
         entry.timer = nil
         entry.refusedAt = nil
-        if entry.run == nil, !entry.isQueued { ask(entry) }
+        if entry.run == nil, !entry.isQueued {
+          entry.skipsDirectRead = false
+          if case .direct = entry.stage { entry.skipsDirectRead = skippingDirectRead }
+          ask(entry)
+        }
         pumpFinds()
       }
     } onCancel: {
@@ -390,6 +398,7 @@ final class MediaAvailability {
 
   private func dequeue(_ entry: Entry) {
     entry.isQueued = false
+    entry.skipsDirectRead = false
     queue.remove(entry.key)
     findQueue.remove(entry.key)
   }
@@ -424,6 +433,7 @@ final class MediaAvailability {
   }
 
   private func start(_ entry: Entry, usesRead: Bool) {
+    let skipDirect = entry.skipsDirectRead
     dequeue(entry)
     guard let context = entry.context else { return }
     let key = entry.key, id = UUID(), generation = generation(of: entry)
@@ -438,7 +448,7 @@ final class MediaAvailability {
       await sizes.waitUntilReady()
       let outcome = await Self.check(
         context, verifying: verifying, known: sizes.shape(for: key), existenceOnly: existenceOnly, checker: checker,
-        home: { [weak self] in await self?.home(of: context.server) }
+        skippingDirectRead: skipDirect, home: { [weak self] in await self?.home(of: context.server) }
       )
       guard let self else { return }
       if usesRead { activeReads -= 1 }
@@ -458,7 +468,7 @@ final class MediaAvailability {
   @concurrent
   private nonisolated static func check(
     _ context: Context, verifying: AgentFileReference.Target?, known: MediaShape?, existenceOnly: Bool,
-    checker: MediaChecker, home: @Sendable () async -> String?
+    checker: MediaChecker, skippingDirectRead: Bool, home: @Sendable () async -> String?
   ) async -> Outcome {
     let reference = context.reference, server = context.server, directory = context.directory
 
@@ -483,7 +493,13 @@ final class MediaAvailability {
     guard let target else { return .outside(MediaChecker.remembered(reference, known)) }
     guard AgentImagePlan.isInside(target, directory: directory) else { return await listed(target, as: reference, known: known) }
 
-    let direct = await read(target, as: reference, known: known)
+    let direct: MediaChecker.Answer
+    if skippingDirectRead, reference.isRelativeForFallback, target.machine == nil {
+      // The caller just got a 404 on this path: go straight to candidates and find.
+      direct = .missing
+    } else {
+      direct = await read(target, as: reference, known: known)
+    }
     guard direct == .missing, reference.isRelativeForFallback, target.machine == nil else { return .answer(direct) }
     let candidates = AgentFileLookup.matchingToolTargets(
       for: reference, in: directory, candidates: context.fallbackPaths, excluding: target.absolutePath
@@ -541,11 +557,12 @@ final class MediaAvailability {
       let attempt = entry.attempts + 1
       // What was known before still is: a file that's shown stays, and one
       // that wasn't there isn't shown on no answer.
+      let noAnswer = MediaState.transient(attempt: attempt)
       switch entry.state {
-      case .pending, .transient: set(entry, .transient(attempt: attempt))
+      case .pending, .transient: set(entry, noAnswer)
       default: break
       }
-      resumeWaiters(entry)
+      resumeWaiters(entry, with: noAnswer)
       if canRetry, entry.isWanted, entry.attempts < Self.retryDelays.count {
         schedule(entry, after: Self.retryDelays[entry.attempts])
       }
@@ -582,10 +599,11 @@ final class MediaAvailability {
     if found != entry.key { sizes.store(shape: shape, for: found) }
   }
 
-  private func resumeWaiters(_ entry: Entry) {
+  private func resumeWaiters(_ entry: Entry, with state: MediaState? = nil) {
     let waiters = entry.waiters
     entry.waiters = [:]
-    for waiter in waiters.values { waiter.resume(returning: entry.state) }
+    let answer = state ?? entry.state
+    for waiter in waiters.values { waiter.resume(returning: answer) }
   }
 
   private func schedule(_ entry: Entry, after delay: Duration) {
