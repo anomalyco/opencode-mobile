@@ -612,4 +612,51 @@ struct WireRequestTests {
       "notification": ["always": true, "callbackURL": "https://relay.example/notify"],
     ]] as NSDictionary)
   }
+
+  private static func catalogEntry(_ id: String, status: String, enabled: Bool = true) -> String {
+    #"{"id":"\#(id)","modelID":"\#(id)","providerID":"example","name":"Model \#(id)","enabled":\#(enabled),"status":"\#(status)"}"#
+  }
+
+  /// `status` is maturity, not an enable switch: enabled alpha and beta
+  /// models are listed, while disabled and deprecated ones are not.
+  @Test func modelCatalogOffersEnabledModelsUnlessDeprecated() async throws {
+    let entries = [
+      Self.catalogEntry("stable", status: "active"),
+      Self.catalogEntry("preview", status: "beta"),
+      Self.catalogEntry("early", status: "alpha"),
+      Self.catalogEntry("retired", status: "deprecated"),
+      Self.catalogEntry("off-stable", status: "active", enabled: false),
+      Self.catalogEntry("off-preview", status: "beta", enabled: false),
+      Self.catalogEntry("off-early", status: "alpha", enabled: false),
+    ].joined(separator: ",")
+    let fixture = WireFixture { request in
+      request.route == "GET /api/model" ? .json(status: 200, body: #"{"data":["# + entries + "]}") : .status(404)
+    }
+    defer { fixture.close() }
+
+    let catalog = try await OpenCodeClient.liveValue.modelCatalog(fixture.server, "/work/status")
+    #expect(catalog.models.map(\.modelID) == ["stable", "preview", "early"])
+  }
+
+  /// A beta model the config sets is listed and wins over a recent pick.
+  @Test func modelCatalogKeepsAConfiguredBetaDefault() async throws {
+    let stable = Self.catalogEntry("stable", status: "active")
+    let preview = Self.catalogEntry("preview", status: "beta")
+    let fixture = WireFixture { request in
+      switch request.route {
+      case "GET /api/model": .json(status: 200, body: #"{"data":["# + stable + "," + preview + "]}")
+      case "GET /api/model/default": .json(status: 200, body: #"{"data":"# + preview + "}")
+      case "GET /api/config": .json(status: 200, body: #"[{"type":"document","info":{"model":"example/preview"}}]"#)
+      default: .status(404)
+      }
+    }
+    defer { fixture.close() }
+
+    let catalog = try await OpenCodeClient.liveValue.modelCatalog(fixture.server, "/work/beta-default")
+    let expected = OpenCodeModelRef(id: "preview", providerID: "example")
+    #expect(catalog.defaultModel?.ref == expected)
+    #expect(catalog.models.model(for: expected) != nil)
+    #expect(catalog.newSessionModel(levels: [:], recents: ["example/stable"]) == expected)
+  }
+
 }
