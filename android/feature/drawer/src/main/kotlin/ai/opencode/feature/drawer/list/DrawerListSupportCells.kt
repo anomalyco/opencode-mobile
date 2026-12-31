@@ -347,7 +347,7 @@ private fun DrawerListHiddenMarkView(
     Box(modifier.size(DrawerListSessionCell.indicatorSize), contentAlignment = Alignment.Center) {
         when (mark) {
             DrawerHiddenMark.Attention -> DrawerListStatusDot(colors.warning)
-            DrawerHiddenMark.Unread -> DrawerListUnreadDot(increasedContrast)
+            DrawerHiddenMark.Unread -> DrawerListStatusDot(colors.signal)
             DrawerHiddenMark.Working -> DrawerListActivityRing(
                 isSpinning = !reducedMotion,
                 opaqueTail = increasedContrast,

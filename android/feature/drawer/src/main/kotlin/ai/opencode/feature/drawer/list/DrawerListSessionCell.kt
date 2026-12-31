@@ -466,7 +466,7 @@ private fun DesignedRowBody(
                         when (row.shownIndicator) {
                             Indicator.attention -> DrawerListStatusDot(colors.warning)
                             Indicator.failed -> DrawerListStatusDot(colors.danger)
-                            Indicator.unread -> DrawerListUnreadDot(row.increasedContrast)
+                            Indicator.unread -> DrawerListStatusDot(colors.signal)
                             Indicator.running -> DrawerListActivityRing(
                                 isSpinning = !row.reducedMotion,
                                 opaqueTail = row.increasedContrast,
@@ -519,11 +519,6 @@ private fun DesignedRowBody(
     }
 }
 
-@Composable
-internal fun DrawerListUnreadDot(increasedContrast: Boolean) {
-    val ink = OpenCodeTheme.colors.text
-    DrawerListStatusDot(if (increasedContrast) ink else ink.copy(alpha = ink.alpha * 0.82f))
-}
 
 @Composable
 internal fun DrawerListStatusDot(color: Color, modifier: Modifier = Modifier) {
