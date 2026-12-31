@@ -33,11 +33,7 @@ extension HomeView {
     // anchors the blur and fade to the controls at the drawer's bottom instead.
     let customBottom = DrawerTunables.bottomMode.value == .custom || DrawerKeyboardMonitor.shared.isKeyboardOnScreen
     return Group {
-      if ExperimentalFeature.inboxSidebar.isActive(inboxSidebarSwitch) {
-        inboxSidebarList
-      } else {
-        sessionList(width: width, insets: insets, footerBottom: footerBottom, customBottom: customBottom)
-      }
+      sessionList(width: width, insets: insets, footerBottom: footerBottom, customBottom: customBottom)
     }
     .onChange(
       of: DrawerArchivedTrigger(
@@ -187,23 +183,6 @@ extension HomeView {
     }
   }
 
-  /// Inbox Sidebar (experimental): the sessions as an inbox.
-  private var inboxSidebarList: some View {
-    InboxSidebarList(
-      store: store,
-      selectedSessionID: drawerSelectedSessionID,
-      isVisible: isDrawerVisible,
-      headerScroll: headerScroll,
-      select: { selectSession($0) },
-      openCatchUp: {
-        opening.cancel()
-        DrawerKeyboardHold.cardWillChange()
-        closeSessionDrawer()
-        store.send(.catchUpTapped)
-      }
-    )
-  }
-
   /// The part of New Session and Settings that rises above their bar
   /// (`controlsReach`) is laid out past the bar's top, where a touch goes to
   /// the list: a tap on Settings' upper half opened the row beneath it.
@@ -235,7 +214,6 @@ extension HomeView {
     .padding(.bottom, drawerControlsHeight - drawerControlsReach + insets.bottom + footerBottom)
     .ignoresSafeArea()
     .modifier(DrawerSearchFocusHitTesting(state: search))
-    .modifier(InboxSelectionHitGate(store: store, isOn: ExperimentalFeature.inboxSidebar.isActive(inboxSidebarSwitch)))
     .accessibilityHidden(true)
   }
 
@@ -306,10 +284,6 @@ extension HomeView {
           DrawerFooterTrailing(store: store, openSettings: openSettings)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { drawerControlsHeight = $0 }
-        // Inbox Sidebar: selecting swaps them for the selection's actions.
-        .modifier(InboxSelectionSwap(store: store, isOn: ExperimentalFeature.inboxSidebar.isActive(inboxSidebarSwitch)) {
-          InboxSelectionActionBar(store: store)
-        })
       }
       // The pill and the cog stand on the row highlights' outer edges.
       .padding(.horizontal, DrawerMetrics.rowEdge)

@@ -544,7 +544,7 @@ struct WhatsNewTests {
         "Advanced settings", "Settings → Advanced", "Settings › Advanced", "Settings → Diagnostics",
         "Settings → Change", "Phone Reports", "Voice Mode", "Messages theme", "Rendering Theme",
         "Transcript Rhythm", "New Plus Menu", "Image Link Previews", "Open Links from Calls",
-        "Audio in Calls", "Call Tray", "Call Style", "UIKit Drawer",
+        "Audio in Calls", "Call Tray", "Call Style", "UIKit Drawer", "Inbox Sidebar",
         "Settings › Experimental › Drawer and tap Show Welcome",
       ] {
         #expect(!text.contains(stale), "\(entry.id) names \(stale), which no longer exists")

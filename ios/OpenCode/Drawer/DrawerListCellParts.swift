@@ -528,7 +528,7 @@ enum ProjectTileLighting {
 }
 
 /// Lightweight SwiftUI bridge around `DrawerListProjectTile` for secondary project
-/// surfaces (draft project list, project picker sheet, inbox & archived rows).
+/// surfaces (draft project list, project picker sheet, archived rows).
 struct ProjectIconTile: View {
   let project: OpenCodeProject
   let server: OpenCodeServer

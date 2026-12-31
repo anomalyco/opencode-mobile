@@ -3,8 +3,8 @@ import Foundation
 import Testing
 @testable import OpenCode
 
-/// The Inbox Sidebar's Archived page (Android parity): the server's
-/// archived sessions behind a row under Catch Up, searched and paged on the
+/// The drawer's Archived page (Android parity): the server's
+/// archived sessions behind a row at the end of the list, searched and paged on the
 /// server, with Unarchive and Delete.
 @MainActor
 struct InboxSidebarArchivedTests {
@@ -24,7 +24,7 @@ struct InboxSidebarArchivedTests {
     session(id, title, updated: updated, archived: Int64(updated * 1_000))
   }
 
-  /// Two sessions in the inbox; `archived` already read when given.
+  /// Two sessions in the drawer; `archived` already read when given.
   private func state(archived: [OpenCodeSession]? = nil, next: String? = nil, shown: Bool = false) -> HomeFeature.State {
     var state = HomeFeature.State(
       server: server,
@@ -45,7 +45,7 @@ struct InboxSidebarArchivedTests {
   @Test func theRowCountsTheServersArchivedSessionsOnceTheyAreRead() async {
     let alpha = shelved("alpha", updated: 300)
     let beta = shelved("beta", updated: 200)
-    // Restored on desktop since the server listed it: it's in the inbox, not counted.
+    // Restored on desktop since the server listed it: it's in the drawer, not counted.
     let restored = shelved("live", updated: 150)
     let requests = LockIsolated<[OpenCodeSessionPageRequest]>([])
     let store = TestStore(initialState: state()) { HomeFeature() } withDependencies: {
@@ -55,7 +55,7 @@ struct InboxSidebarArchivedTests {
         return OpenCodeSessionPage(sessions: [alpha, beta, restored], next: "c1")
       }
     }
-    #expect(store.state.inboxSidebarArchivedCount == nil, "no row before the server says")
+    #expect(!store.state.hasArchivedSessions, "no row before the server says")
     await store.send(.inboxSidebar(.archived(.listRequested))) {
       $0.inboxSidebarStatus.archived.page.isLoading = true
     }
@@ -64,13 +64,12 @@ struct InboxSidebarArchivedTests {
       $0.inboxSidebarStatus.archived.sessions = [alpha, beta, restored]
     }
     #expect(requests.value == [.search("")])
-    #expect(store.state.inboxSidebarArchivedCount == "2+")
+    #expect(store.state.hasArchivedSessions)
+    #expect(store.state.inboxSidebarStatus.archived.page.next == "c1")
     #expect(store.state.inboxSidebarArchivedRows().map(\.id) == ["alpha", "beta"])
-    #expect(store.state.inboxSidebarArchivedRows().allSatisfy { $0.project == "opencode" && !$0.unread && $0.line == .none })
-    #expect(InboxSidebarArchivedRow.spokenCount("2+") == "More than 2 sessions")
-    #expect(InboxSidebarArchivedRow.spokenCount("1") == "1 session")
-    // Archived sessions stay out of the inbox and Catch Up.
-    #expect(store.state.inboxSidebarRows().map(\.id) == ["live", "older"])
+    #expect(store.state.inboxSidebarArchivedRows().allSatisfy { $0.project == "opencode" })
+    // Archived sessions stay out of the drawer and Catch Up.
+    #expect(store.state.recentSessions.map(\.id) == ["live", "older"])
   }
 
   @Test func aFailedFirstReadIsNeverAnEmptyListAndTheOpenPageOffersTryAgain() async {
@@ -90,7 +89,7 @@ struct InboxSidebarArchivedTests {
       $0.inboxSidebarStatus.archived.page = SessionPageCursor(failed: true)
     }
     #expect(store.state.inboxSidebarStatus.archived.sessions == nil)
-    #expect(store.state.inboxSidebarArchivedCount == nil)
+    #expect(!store.state.hasArchivedSessions)
 
     // The page opened again reads again; a second failure waits for Try Again.
     await store.send(.inboxSidebar(.archived(.pageShown(true)))) {
@@ -109,7 +108,8 @@ struct InboxSidebarArchivedTests {
       $0.inboxSidebarStatus.archived.page = SessionPageCursor()
       $0.inboxSidebarStatus.archived.sessions = [alpha]
     }
-    #expect(store.state.inboxSidebarArchivedCount == "1")
+    #expect(store.state.hasArchivedSessions)
+    #expect(store.state.inboxSidebarArchivedRows().count == 1)
     #expect(store.state.inboxSidebarArchivedFooter == nil)
   }
 
@@ -124,7 +124,8 @@ struct InboxSidebarArchivedTests {
     await store.receive(\.inboxSidebar.archived.listLoaded) {
       $0.inboxSidebarStatus.archived.page.isLoading = false
     }
-    #expect(store.state.inboxSidebarArchivedCount == "1")
+    #expect(store.state.hasArchivedSessions)
+    #expect(store.state.inboxSidebarArchivedRows().count == 1)
   }
 
   @Test func openingPageRefreshesStaleCacheWithoutWipingRowsAndSkipsDuplicateInFlightLoads() async {
@@ -212,11 +213,12 @@ struct InboxSidebarArchivedTests {
       $0.inboxSidebarStatus.archived.sessions = [alpha, beta, gamma]
     }
     #expect(store.state.inboxSidebarArchivedFooter == nil)
-    #expect(store.state.inboxSidebarArchivedCount == "3")
+    #expect(store.state.inboxSidebarArchivedRows().count == 3)
+    #expect(store.state.inboxSidebarStatus.archived.page.next == nil)
     await store.send(.inboxSidebar(.archived(.loadMoreRequested)))
     #expect(requests.value == [.search(""), .after(cursor: "c1"), .after(cursor: "c1"), .after(cursor: "c2")])
 
-    // Back to the inbox: the next visit reads the first page again.
+    // Back to the drawer: the next visit reads the first page again.
     await store.send(.inboxSidebar(.archived(.pageShown(false)))) {
       $0.inboxSidebarStatus.archived.isShown = false
     }
@@ -256,8 +258,9 @@ struct InboxSidebarArchivedTests {
     #expect(requests.value == [.search("Retry")], "the replaced query never reached the server")
     #expect(store.state.inboxSidebarArchivedRows().map(\.id) == ["listed", "found"])
     #expect(store.state.inboxSidebarArchivedFooter == nil)
-    // The row's count is the list's, not the search's.
-    #expect(store.state.inboxSidebarArchivedCount == "2+")
+    // The row follows the list, not the search.
+    #expect(store.state.hasArchivedSessions)
+    #expect(store.state.inboxSidebarStatus.archived.page.next == "c1")
 
     await store.send(.inboxSidebar(.archived(.searchChanged("")))) {
       $0.inboxSidebarStatus.archived.query = ""
@@ -363,9 +366,10 @@ struct InboxSidebarArchivedTests {
     }
     #expect(unarchived.value == ["shelf"])
     #expect(haptics.value == [.tap])
-    // Back in the inbox, first, as the server's `time.updated` has it.
-    #expect(store.state.inboxSidebarRows().map(\.id) == ["shelf", "live", "older"])
-    #expect(store.state.inboxSidebarArchivedCount == "1")
+    // Back in the drawer, first, as the server's `time.updated` has it.
+    #expect(store.state.recentSessions.map(\.id) == ["shelf", "live", "older"])
+    #expect(store.state.hasArchivedSessions)
+    #expect(store.state.inboxSidebarArchivedRows().count == 1)
     #expect(store.state.catchUpSessions.isEmpty, "a read session comes back read")
   }
 
@@ -379,7 +383,7 @@ struct InboxSidebarArchivedTests {
       $0.haptics.play = { _ in }
       $0.openCodeClient.unarchiveSession = { _, _ in }
     }
-    #expect(store.state.inboxSidebarRows().map(\.id) == ["live"])
+    #expect(store.state.recentSessions.map(\.id) == ["live"])
     await store.send(.inboxSidebar(.archived(.unarchiveSwiped(sessionID: "older")))) {
       $0.inboxSidebarStatus.archived.unarchivingIDs = ["older"]
     }
@@ -389,8 +393,8 @@ struct InboxSidebarArchivedTests {
       $0.inboxSidebarStatus.archived.unarchivingIDs = []
       $0.inboxSidebarStatus.archived.sessions = []
     }
-    #expect(store.state.inboxSidebarRows().map(\.id) == ["older", "live"])
-    #expect(store.state.inboxSidebarArchivedCount == nil, "the row leaves with the last one")
+    #expect(store.state.recentSessions.map(\.id) == ["older", "live"])
+    #expect(!store.state.hasArchivedSessions, "the row leaves with the last one")
   }
 
   @Test func aFailedUnarchiveKeepsItArchivedWithAnError() async {
@@ -411,7 +415,7 @@ struct InboxSidebarArchivedTests {
     }
     #expect(haptics.value == [.tap, .error])
     #expect(store.state.inboxSidebarArchivedRows().map(\.id) == ["shelf"])
-    #expect(store.state.inboxSidebarRows().map(\.id) == ["live", "older"])
+    #expect(store.state.recentSessions.map(\.id) == ["live", "older"])
     await clock.advance(by: .seconds(3))
     await store.receive(\.inboxSidebar.archiveErrorCleared) {
       $0.inboxSidebarStatus.archiveError = nil
@@ -428,7 +432,7 @@ struct InboxSidebarArchivedTests {
       $0.sessionPages.adoptedIDs = ["shelf"]
     }
     // Listed for the open (`sessionTapped` finds it), still archived everywhere else.
-    #expect(store.state.inboxSidebarRows().map(\.id) == ["live", "older"])
+    #expect(store.state.recentSessions.map(\.id) == ["live", "older"])
     #expect(store.state.inboxSidebarArchivedRows().map(\.id) == ["shelf"])
     #expect(store.state.catchUpSessions.isEmpty)
     // Tapping it again lists nothing more.
@@ -460,7 +464,7 @@ struct InboxSidebarArchivedTests {
       $0.persistSnapshot(at: Date(timeIntervalSince1970: 0))
     }
     #expect(deleted.value == ["shelf"])
-    #expect(store.state.inboxSidebarArchivedCount == nil)
+    #expect(!store.state.hasArchivedSessions)
   }
 
   // MARK: Events while the page is open
@@ -478,7 +482,7 @@ struct InboxSidebarArchivedTests {
     // Archived on desktop: first on the page.
     await store.send(.serverEvent(.sessionArchiveChanged(sessionID: "older", isArchived: true)))
     #expect(store.state.inboxSidebarArchivedRows().map(\.id) == ["older", "alpha", "beta"])
-    #expect(store.state.inboxSidebarRows().map(\.id) == ["live"])
+    #expect(store.state.recentSessions.map(\.id) == ["live"])
     // Unarchived on desktop: off the page.
     await store.send(.serverEvent(.sessionArchiveChanged(sessionID: "alpha", isArchived: false)))
     #expect(store.state.inboxSidebarArchivedRows().map(\.id) == ["older", "beta"])
@@ -530,7 +534,8 @@ struct InboxSidebarArchivedTests {
       $0.$sessionReadDates.withLock { $0["\(server.persistenceID)|older"] = Date(timeIntervalSince1970: 100) }
       $0.setSeenWatermark(SessionSeenWatermark(itemID: nil, viewedMilliseconds: 2_000), for: "older")
     }
-    #expect(store.state.inboxSidebarArchivedCount == "2")
+    #expect(store.state.hasArchivedSessions)
+    #expect(store.state.inboxSidebarArchivedRows().count == 2)
     await store.finish()
   }
 }
@@ -587,12 +592,12 @@ struct ArchivedSessionsClientTests {
 
 /// The drawer's pan beside a page pushed in it.
 @Suite struct ArchivedPageGestureTests {
-  /// A page pushed in the drawer (the Inbox Sidebar's Archived page) keeps
+  /// A page pushed in the drawer (the Archived page) keeps
   /// rightward drags for its back swipe, from its bar and gaps too; leftward
   /// ones still close the drawer, and its rows keep their swipes.
   @Test func aPagePushedInTheDrawerKeepsItsBackSwipe() {
     let decide = { (origin: DirectionalPanGestureRecognizer.TouchOrigin, dx: CGFloat) in
-      DirectionalPanGestureRecognizer.decision(origin: origin, presented: true, rowsOwnSwipes: true, onDrawerPage: true, dx: dx, dy: 1)
+      DirectionalPanGestureRecognizer.decision(origin: origin, presented: true, onDrawerPage: true, dx: dx, dy: 1)
     }
     #expect(decide(.drawerChrome, 20) == .fail)
     #expect(decide(.drawerList, 20) == .fail)
@@ -602,12 +607,12 @@ struct ArchivedSessionsClientTests {
     #expect(decide(.drawerList, -20) == .begin)
   }
 
-  /// Reached from the default drawer (no Inbox Sidebar), the page's rows
-  /// still keep their swipes: a leftward drag on one reveals Unarchive
+  /// Reached from the drawer, the page's rows
+  /// keep their swipes: a leftward drag on one reveals Unarchive
   /// rather than closing the drawer.
   @Test func aPagePushedInTheDefaultDrawerKeepsItsRowSwipes() {
     let decide = { (origin: DirectionalPanGestureRecognizer.TouchOrigin, dx: CGFloat) in
-      DirectionalPanGestureRecognizer.decision(origin: origin, presented: true, rowsOwnSwipes: false, onDrawerPage: true, dx: dx, dy: 1)
+      DirectionalPanGestureRecognizer.decision(origin: origin, presented: true, onDrawerPage: true, dx: dx, dy: 1)
     }
     #expect(decide(.drawerRow, -20) == .fail)
     #expect(decide(.drawerRow, 20) == .fail)

@@ -1,4 +1,3 @@
-import ComposableArchitecture
 import UIKit
 import UIKit.UIGestureRecognizerSubclass
 
@@ -29,7 +28,7 @@ class DirectionalPanGestureRecognizer: UIPanGestureRecognizer {
   private var revealsTimes = false
   private var touchOrigin: TouchOrigin = .content(horizontalScrollerOwnsRightwardDrag: false)
   /// The touch began on a page pushed in the drawer's own navigation stack
-  /// (the Inbox Sidebar's Archived page), whose back swipe has rightward drags.
+  /// (the Archived page), whose back swipe has rightward drags.
   private var touchOnDrawerPage = false
   private var cardSwipeOrigin = CardSwipeOrigin.outsideCard
   weak var drawerView: UIView?
@@ -41,9 +40,6 @@ class DirectionalPanGestureRecognizer: UIPanGestureRecognizer {
   /// A subagent is pushed over the session: the back pan has the drag, and
   /// only the root session's drag opens the drawer.
   var isContentPushed: () -> Bool = { false }
-  /// The open drawer's rows have swipe actions (Inbox Sidebar), so a
-  /// sideways drag on a row is the row's rather than the drawer's.
-  @Dependency(\.experimentalFeatures) private var experimentalFeatures
   /// The touch began at the leading edge, so it opens the drawer whatever
   /// it began on (`BackSwipeRules`).
   private var startedAtEdge = false
@@ -74,16 +70,14 @@ class DirectionalPanGestureRecognizer: UIPanGestureRecognizer {
   static func decision(
     origin: TouchOrigin,
     presented: Bool,
-    rowsOwnSwipes: Bool = false,
     onDrawerPage: Bool = false,
     dx: CGFloat,
     dy: CGFloat
   ) -> Decision {
     guard dx * dx + dy * dy >= 64 else { return .wait }
     guard abs(dx) > abs(dy) else { return .fail }
-    if presented, rowsOwnSwipes, origin == .drawerRow { return .fail }
     // A pushed page's rows own their swipes (the Archived page's Unarchive
-    // and Delete) whichever list the drawer shows, and the page its back swipe.
+    // and Delete), and the page its back swipe.
     if presented, onDrawerPage, dx > 0 || origin == .drawerRow { return .fail }
     guard dx > 0 else { return presented ? .begin : .fail }
     if presented, origin == .drawerRow || origin == .drawerList { return .reveal }
@@ -191,7 +185,7 @@ class DirectionalPanGestureRecognizer: UIPanGestureRecognizer {
       let decision = isCardSwipe()
         ? Self.cardSwipeDecision(origin: cardSwipeOrigin, dx: delta.x, dy: delta.y)
         : Self.decision(
-          origin: touchOrigin, presented: isDrawerPresented(), rowsOwnSwipes: experimentalFeatures(.inboxSidebar),
+          origin: touchOrigin, presented: isDrawerPresented(),
           onDrawerPage: touchOnDrawerPage, dx: delta.x, dy: delta.y
         )
       switch decision {

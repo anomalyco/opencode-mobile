@@ -611,7 +611,6 @@ take the request twice without a second effect.
 | Form reply | POST `/form/{id}/reply` | **no** (a repeat answers 409) | 10 s | once, plus one resend | only if never sent or 408/429/503; after an ambiguous failure or a 409, the form's state decides: answered with this answer is success, pending resends once, settled otherwise or 404 is final |
 | Cancel an inbox item | DELETE `/inbox/{id}` | yes (V2 answers 204 for an item no longer pending) | 10 s | once | `.request` |
 | Delete session, stop shell | DELETE | no (a repeat answers 404) | 10 s | once | as above |
-| Inbox Sidebar Select: Archive, Delete several (experimental) | PATCH `{archived: true}`, DELETE | as their routes | 10 s | — | each on its route's rules, four at a time, one 30 s `RetryBudget` for the whole action (`InboxSidebarFeature.eachSession`); what failed comes back, counted in the error |
 | Cancel form | DELETE `/form/{id}` | **no** (a repeat answers 409) | 10 s | once, plus one resend | as form reply: cancelled with the same reason is success |
 | Server Details MCP connect, Retry (experimental) | POST `/api/experimental/mcp/{name}/connect` | **no** (stops then starts the server) | 30 s | — | `.request`, only if never sent or 408/429/503 |
 | Server Details MCP disconnect (experimental) | POST `/api/experimental/mcp/{name}/disconnect` | yes (stops if running, sets Off) | 30 s | — | `.request` |

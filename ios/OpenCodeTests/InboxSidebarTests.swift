@@ -1,6 +1,5 @@
 import ComposableArchitecture
 import Foundation
-import SwiftUI
 import Testing
 @testable import OpenCode
 
@@ -48,35 +47,6 @@ struct InboxSidebarTests {
     return state
   }
 
-  @Test func needsYourInputThenUnreadThenNewestAndArchivedLeftOut() {
-    let rows = state().inboxSidebarRows()
-    #expect(rows.map(\.id) == ["waiting", "unread_new", "unread_old", "newest_read", "working", "read_old"])
-    #expect(rows.first { $0.id == "waiting" }?.line == .needsInput)
-    #expect(rows.first { $0.id == "working" }?.line == .working)
-    #expect(rows.first { $0.id == "newest_read" }?.line == .reply("Fixed the login flow."))
-    #expect(rows.first { $0.id == "read_old" }?.line == InboxSidebarRow.Line.none)
-    #expect(rows.allSatisfy { $0.project == "opencode" })
-    #expect(rows.filter(\.unread).map(\.id) == ["unread_new", "unread_old"])
-  }
-
-  @Test func markAsReadMovesTheSessionAmongTheReadOnes() async {
-    let initial = state()
-    let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
-      $0.openCodeClient.viewSession = { _, _, _ throws(OpenCodeClientError) in
-        throw OpenCodeClientError(message: "Offline")
-      }
-    }
-    let index = initial.sessions.firstIndex { $0.id == "unread_new" }!
-    await store.send(.markRead("unread_new")) {
-      $0.sessions[index].viewedMilliseconds = 2_000
-      $0.locallyViewedMilliseconds["unread_new"] = 2_000
-      $0.$sessionReadDates.withLock { $0[initial.sessionKey("unread_new")] = Date(timeIntervalSince1970: 400) }
-      $0.setSeenWatermark(SessionSeenWatermark(itemID: nil, viewedMilliseconds: 2_000), for: "unread_new")
-    }
-    #expect(store.state.inboxSidebarRows().map(\.id) == ["waiting", "unread_old", "newest_read", "unread_new", "working", "read_old"])
-    await store.finish()
-  }
-
   @Test func archiveHidesTheSessionAndPatchesTheServer() async {
     let archived = LockIsolated<[String]>([])
     let store = TestStore(initialState: state()) { HomeFeature() } withDependencies: {
@@ -88,7 +58,7 @@ struct InboxSidebarTests {
     await store.send(.inboxSidebar(.archiveTapped(sessionID: "newest_read", title: "newest_read"))) {
       $0.inboxSidebarStatus.archivedIDs = ["newest_read"]
     }
-    #expect(!store.state.inboxSidebarRows().map(\.id).contains("newest_read"))
+    #expect(!store.state.recentSessions.map(\.id).contains("newest_read"))
     await store.receive(\.inboxSidebar.archiveResponse) {
       $0.inboxSidebarStatus.archivedIDs = []
       $0.sessions[index].archivedMilliseconds = 1_000_000
@@ -97,7 +67,7 @@ struct InboxSidebarTests {
       $0.setSeenWatermark(SessionSeenWatermark(itemID: "reply", viewedMilliseconds: 2_000), for: "newest_read")
     }
     #expect(archived.value == ["newest_read"])
-    #expect(store.state.inboxSidebarRows().map(\.id) == ["waiting", "unread_new", "unread_old", "working", "read_old"])
+    #expect(store.state.recentSessions.map(\.id) == ["unread_new", "working", "unread_old", "read_old", "waiting"])
     await store.finish()
   }
 
@@ -143,19 +113,19 @@ struct InboxSidebarTests {
     await store.send(.inboxSidebar(.archiveTapped(sessionID: "read_old", title: "read_old")))
     await store.receive(\.inboxSidebar.archiveResponse)
     #expect(store.state.inboxSidebarStatus.archivedIDs.isEmpty)
-    #expect(!store.state.inboxSidebarRows().map(\.id).contains("read_old"))
+    #expect(!store.state.recentSessions.map(\.id).contains("read_old"))
 
     // The server reports it archived: still hidden, with nothing kept locally.
     var snapshot = OpenCodeHomeSnapshot(projects: store.state.projects, sessions: store.state.sessions, activeSessionIDs: ["working"])
     let index = snapshot.sessions.firstIndex { $0.id == "read_old" }!
     snapshot.sessions[index].archivedMilliseconds = 1_789_440_124_000
     await store.send(.snapshotRefreshed(snapshot))
-    #expect(!store.state.inboxSidebarRows().map(\.id).contains("read_old"))
+    #expect(!store.state.recentSessions.map(\.id).contains("read_old"))
 
     // Restored on desktop: the next snapshot brings it back.
     snapshot.sessions[index].archivedMilliseconds = nil
     await store.send(.snapshotRefreshed(snapshot))
-    #expect(store.state.inboxSidebarRows().map(\.id).contains("read_old"))
+    #expect(store.state.recentSessions.map(\.id).contains("read_old"))
     #expect(store.state.inboxSidebarStatus.archivedIDs.isEmpty)
     await store.skipInFlightEffects()
   }
@@ -172,7 +142,7 @@ struct InboxSidebarTests {
     await store.send(.inboxSidebar(.archiveTapped(sessionID: "read_old", title: "read_old")))
     let snapshot = OpenCodeHomeSnapshot(projects: store.state.projects, sessions: store.state.sessions, activeSessionIDs: ["working"])
     await store.send(.snapshotRefreshed(snapshot))
-    #expect(!store.state.inboxSidebarRows().map(\.id).contains("read_old"))
+    #expect(!store.state.recentSessions.map(\.id).contains("read_old"))
     await store.skipInFlightEffects()
   }
 
@@ -191,7 +161,7 @@ struct InboxSidebarTests {
       $0.inboxSidebarStatus.archivedIDs = []
       $0.inboxSidebarStatus.archiveError = "Couldn’t archive “Working title”. Offline"
     }
-    #expect(store.state.inboxSidebarRows().contains { $0.id == "working" })
+    #expect(store.state.recentSessions.contains { $0.id == "working" })
     await clock.advance(by: .seconds(3))
     await store.receive(\.inboxSidebar.archiveErrorCleared) {
       $0.inboxSidebarStatus.archiveError = nil
@@ -232,16 +202,5 @@ struct InboxSidebarTests {
     #expect(InboxSidebarRow.age(of: now.addingTimeInterval(-300), now: now) == "5m")
     #expect(InboxSidebarRow.age(of: now.addingTimeInterval(-3 * 3_600), now: now) == "3h")
     #expect(InboxSidebarRow.age(of: now.addingTimeInterval(-2 * 86_400), now: now) == "2d")
-  }
-
-  /// A hidden drawer's inbox doesn't wake every minute: one entry, then none.
-  @Test func clockTicksEachMinuteOnlyWhileShown() {
-    let start = Date(timeIntervalSince1970: 1_000_030)
-    let hidden = Array(InboxSidebarClock(isPaused: true).entries(from: start, mode: .normal).prefix(5))
-    #expect(hidden == [start])
-    let shown = Array(InboxSidebarClock(isPaused: false).entries(from: start, mode: .normal).prefix(3))
-    #expect(shown == Array(EveryMinuteTimelineSchedule().entries(from: start, mode: .normal).prefix(3)))
-    #expect(shown.count == 3)
-    #expect(shown[2].timeIntervalSince(shown[1]) == 60)
   }
 }

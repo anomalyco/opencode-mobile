@@ -96,7 +96,7 @@ enum SessionKeyboardShortcuts {
     return prefix + "…"
   }
 
-  /// True when a modal, overlay, alert, multi-select mode, archived page,
+  /// True when a modal, overlay, alert, archived page,
   /// session-level sheet/browser, presented UIKit modal, or server switch
   /// covers Home and should block session keyboard shortcuts.
   static func isBlockedByOverlay(
@@ -111,7 +111,6 @@ enum SessionKeyboardShortcuts {
       || state.presentsOnboardingPlayground
       || state.pendingDeletion != nil
       || state.pendingRename != nil
-      || state.inboxSidebarStatus.selection != nil
       || state.inboxSidebarStatus.archived.isShown
       || state.sidebarUI.isListOptionsShown
       || state.sidebarUI.hidePromptSessionID != nil
@@ -153,30 +152,19 @@ enum SessionKeyboardShortcuts {
     window?.rootViewController?.presentedViewController != nil
   }
 
-  /// Sessions in the sidebar's exact visible order:
-  /// - Default sidebar: Pinned (pin order) followed by Recents (newest first),
-  ///   matching `drawerSessions` (excluding archived, hidden, and subagent rows).
-  /// - Inbox Sidebar (experimental): `inboxSidebarOrderedSessions()` order
-  ///   (Needs Input → Unread → Newest), ignoring pins and without touching
-  ///   cached transcripts or project resolution.
+  /// Sessions in the sidebar's exact visible order: Pinned (pin order)
+  /// followed by the rest as the sidebar projects them (excluding archived,
+  /// hidden, and subagent rows).
   /// Returns empty while switching servers (ghost state) or when searching.
-  static func orderedSessions(
-    in state: HomeFeature.State,
-    useInboxSidebar: Bool
-  ) -> [(id: String, title: String)] {
+  static func orderedSessions(in state: HomeFeature.State) -> [(id: String, title: String)] {
     guard state.switchingTo == nil, state.search.isEmpty else { return [] }
-    let sessions: [OpenCodeSession]
-    if useInboxSidebar {
-      sessions = state.inboxSidebarOrderedSessions()
-    } else {
-      let projection = state.sidebarProjection(
-        selectedSessionID: state.sessionDetail?.session?.id,
-        serverCount: 1,
-        hasLeadingShortcuts: false,
-        now: .distantPast
-      )
-      sessions = projection.rows.filter { !$0.isHidden }.map(\.session)
-    }
+    let projection = state.sidebarProjection(
+      selectedSessionID: state.sessionDetail?.session?.id,
+      serverCount: 1,
+      hasLeadingShortcuts: false,
+      now: .distantPast
+    )
+    let sessions = projection.rows.filter { !$0.isHidden }.map(\.session)
     var seen: Set<String> = []
     return sessions.compactMap { session in
       seen.insert(session.id).inserted ? (session.id, session.title) : nil
@@ -187,7 +175,6 @@ enum SessionKeyboardShortcuts {
   static func snapshot(
     state: HomeFeature.State,
     isSearching: Bool,
-    useInboxSidebar: Bool,
     isBlockedByAppOverlay: Bool = false,
     hasPresentedModal: Bool = false
   ) -> Snapshot {
@@ -200,7 +187,7 @@ enum SessionKeyboardShortcuts {
     // in drawer search does not re-evaluate on every keystroke.
     let searchActive = isSearching || !state.search.isEmpty
     let canNavigate = !blocked && !searchActive
-    let ordered = canNavigate ? orderedSessions(in: state, useInboxSidebar: useInboxSidebar) : []
+    let ordered = canNavigate ? orderedSessions(in: state) : []
     let entries = ordered.prefix(maxDirectSlots).enumerated().map { index, item in
       Entry(
         id: item.id,
@@ -281,7 +268,6 @@ struct SessionKeyboardShortcutsModifier: ViewModifier {
   let onSelectSession: (String) -> Void
   let onFocusSearch: () -> Void
   let onStartNewSession: () -> Void
-  @Shared(.experimental(.inboxSidebar)) private var inboxSidebarSwitch
   @State private var bridge = LiveBridge()
 
   func body(content: Content) -> some View {
@@ -293,20 +279,17 @@ struct SessionKeyboardShortcutsModifier: ViewModifier {
     let snapshot = SessionKeyboardShortcuts.snapshot(
       state: store.state,
       isSearching: search.isSearching,
-      useInboxSidebar: ExperimentalFeature.inboxSidebar.isActive(inboxSidebarSwitch),
       isBlockedByAppOverlay: isBlockedByAppOverlay,
       hasPresentedModal: SessionKeyboardShortcuts.hasPresentedModalController(in: bridge.window)
     )
 
     let store = self.store
     let search = self.search
-    let inboxSidebarSwitch = self.$inboxSidebarSwitch
     let bridge = self.bridge
     let liveSnapshot: () -> SessionKeyboardShortcuts.Snapshot = {
       SessionKeyboardShortcuts.snapshot(
         state: store.state,
         isSearching: search.isSearching,
-        useInboxSidebar: ExperimentalFeature.inboxSidebar.isActive(inboxSidebarSwitch.wrappedValue),
         isBlockedByAppOverlay: bridge.isBlockedByAppOverlay,
         hasPresentedModal: SessionKeyboardShortcuts.hasPresentedModalController(in: bridge.window)
       )

@@ -4,9 +4,8 @@ import Testing
 import UIKit
 @testable import OpenCode
 
-/// The session rows' press-and-hold menu (`SessionRowMenu`), shared by the
-/// drawer and the Inbox Sidebar, and its Rename and Archive; the session
-/// header's Archive; the drawer's Archived row.
+/// The session rows' press-and-hold menu (`SessionRowMenu`) and its Rename;
+/// Archive from the drawer and the session header; the drawer's Archived row.
 @MainActor
 @Suite(.serialized)
 struct SessionRowMenuTests {
@@ -44,15 +43,11 @@ struct SessionRowMenuTests {
 
   // MARK: The menu
 
-  /// Rename sits after Pin, Hide and Mute are gone, Archive sits after Read and
-  /// before Delete (not destructive), Inbox Sidebar leaves Pin out, Multiple Windows leads.
-  @Test func oneMenuForBothListsWithArchiveBeforeDelete() {
+  /// Rename sits after Pin, Hide sits before Delete, Multiple Windows leads.
+  @Test func menuOrderAndItemActions() {
     let state = home()
     #expect(state.sessionRowMenu(other, isPinned: false, opensWindows: false) == [[
       .pin(isPinned: false), .rename, .read(isUnread: true), .moveToSection, .hide, .delete,
-    ]])
-    #expect(state.sessionRowMenu(session, isPinned: nil, opensWindows: false) == [[
-      .rename, .read(isUnread: false), .archive, .delete,
     ]])
     #expect(state.sessionRowMenu(session, isPinned: true, opensWindows: true) == [
       [.openInNewWindow],
@@ -61,12 +56,8 @@ struct SessionRowMenuTests {
     #expect(SessionRowMenuItem.rename.title == "Rename")
     #expect(SessionRowMenuItem.rename.systemImage == "pencil")
     #expect(!SessionRowMenuItem.rename.isDestructive)
-    #expect(SessionRowMenuItem.archive.title == "Archive")
-    #expect(SessionRowMenuItem.archive.systemImage == "archivebox")
-    #expect(!SessionRowMenuItem.archive.isDestructive)
     #expect(SessionRowMenuItem.delete.isDestructive)
     #expect(SessionRowMenuItem.rename.action(for: session) == .renameSessionTapped("ses_a"))
-    #expect(SessionRowMenuItem.archive.action(for: session) == .inboxSidebar(.archiveTapped(sessionID: "ses_a", title: "Audit fixes")))
     #expect(SessionRowMenuItem.delete.action(for: session) == .deleteSessionTapped("ses_a"))
     #expect(SessionRowMenuItem.read(isUnread: true).action(for: other) == .markRead("ses_b"))
     #expect(SessionRowMenuItem.openInNewWindow.action(for: session) == nil)
@@ -388,7 +379,7 @@ struct SessionRowMenuTests {
     await store.finish()
   }
 
-  /// The menu's Archive: the row leaves the drawer at once, the server
+  /// Archive: the row leaves the drawer at once, the server
   /// archives it, and it stays gone.
   @Test func menuArchiveArchivesOnTheServerAndRemovesTheRow() async {
     let archived = LockIsolated<[String]>([])
@@ -398,7 +389,7 @@ struct SessionRowMenuTests {
       $0.openCodeClient.viewSession = { _, _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Offline") }
     }
     #expect(rows(store.state).contains(.session("ses_a")))
-    await store.send(SessionRowMenuItem.archive.action(for: session)!) {
+    await store.send(.inboxSidebar(.archiveTapped(sessionID: "ses_a", title: "Audit fixes"))) {
       $0.inboxSidebarStatus.archivedIDs = ["ses_a"]
     }
     #expect(!rows(store.state).contains(.session("ses_a")))
@@ -425,7 +416,7 @@ struct SessionRowMenuTests {
         throw OpenCodeClientError(message: "Offline")
       }
     }
-    await store.send(SessionRowMenuItem.archive.action(for: session)!) {
+    await store.send(.inboxSidebar(.archiveTapped(sessionID: "ses_a", title: "Audit fixes"))) {
       $0.inboxSidebarStatus.archivedIDs = ["ses_a"]
     }
     await store.receive(\.inboxSidebar.archiveResponse) {
