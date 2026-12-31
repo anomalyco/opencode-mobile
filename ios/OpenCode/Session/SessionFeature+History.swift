@@ -52,7 +52,9 @@ extension SessionFeature {
 
     case .showEarlierTapped:
       guard !state.isLoadingEarlier, state.hasEarlierItems, state.session != nil else { return .none }
-      state.visibleLimit += 40
+      // From the row the window really starts at: a tool group longer than a
+      // page is already whole, so counting inside it would show nothing new.
+      state.visibleLimit = max(state.visibleLimit, state.items.count - state.windowStart) + 40
       state.pinBrowsingWindowIfNeeded()
       // Paging back in is browsing: the window mustn't settle under it.
       return .merge(.cancel(id: CancelID.windowReset), loadEarlierHistory(&state))

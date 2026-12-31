@@ -145,6 +145,23 @@ struct SessionWindowTests {
     await clock.advance(by: .seconds(10))
   }
 
+  /// A tool group longer than a page back already shows whole: paging back
+  /// shows what's above it rather than the same rows again.
+  @Test func pagingBackMovesPastAGroupLongerThanAPage() async {
+    let tools = (0..<60).map { OpenCodeTranscriptItem.tool(id: "t\($0)", call: .test(callID: "c\($0)", name: "read")) }
+    var state = SessionFeature.State(server: server, session: session, cachedItems: messages(1) + tools)
+    state.hasRenderedFirstContentFrame = true
+    state.earlierHistory = .exhausted
+    state.browsingWindowStartID = "t0"
+    #expect(state.visibleItems.first?.id == "t0")
+    let store = TestStore(initialState: state) { SessionFeature() }
+    await store.send(.showEarlierTapped) {
+      $0.visibleLimit = 100
+      $0.browsingWindowStartID = "m0"
+    }
+    #expect(store.state.visibleItems.first?.id == "m0")
+  }
+
   @Test func aWindowAlreadySmallIsLeftAlone() async {
     let clock = TestClock()
     var state = SessionFeature.State(server: server, session: session, cachedItems: messages(30))
