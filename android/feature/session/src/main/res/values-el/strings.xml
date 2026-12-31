@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Φόρτωση…</string>
     <string name="session_media_earlier_failed">Αδυναμία φόρτωσης προηγούμενων μηνυμάτων. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
     <string name="session_media_earlier_nothing_new">Δεν υπάρχει κάτι νέο στα μηνύματα που μόλις φορτώθηκαν. Τα προηγούμενα μπορεί να έχουν περισσότερα.</string>
+    <string name="session_permission_always_allowed">Επιτρέπεται πάντα: %1$s</string>
+    <string name="session_permission_only_once">Μόνο μία φορά</string>
+    <string name="session_permission_allowed_once_only">Επιτράπηκε μόνο μία φορά</string>
+    <string name="session_permission_undo_failed">Αδυναμία αφαίρεσης αποθηκευμένης άδειας</string>
+    <string name="session_permission_deny_placeholder">Πείτε στο OpenCode τι να κάνει διαφορετικά…</string>
+    <string name="session_permission_deny_and_send">Απόρριψη και αποστολή</string>
 </resources>

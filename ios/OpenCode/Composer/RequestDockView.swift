@@ -26,9 +26,8 @@ struct RequestDockView: View {
   @State private var drag: CollapseDrag?
   /// The action last sent, so only its button shows progress.
   @State private var sentAction: DockAction?
-  /// The permission whose full command or diff is shown (R-177: folded by
-  /// default to a one- or two-line summary).
-  @State private var expandedPermissionID: String?
+  /// The edit permission whose inline diff the reader folded.
+  @State private var collapsedDiffID: String?
   /// VoiceOver lands on a request when it arrives.
   @AccessibilityFocusState private var arrivalFocused: Bool
   @Environment(\.accessibilityReduceMotion) private var reducedMotion
@@ -44,7 +43,7 @@ struct RequestDockView: View {
   private var rowsCap: CGFloat { min(scaledRowsCap, 300) }
   private var commandCap: CGFloat { min(scaledCommandCap, 300) }
 
-  enum DockAction: Hashable { case once, always }
+  enum DockAction: Hashable { case allow, deny }
 
   struct CollapseDrag {
     var start: CGFloat
@@ -120,7 +119,13 @@ struct RequestDockView: View {
           .accessibilityElement(children: .contain)
           .accessibilityIdentifier(live == nil ? "request-dock-leaving" : "request-dock")
           // Escape dismisses at once, as × does (Deny, for a permission).
-          .accessibilityAction(.escape) { store.send(.requestDismissTapped, animation: motion) }
+          .accessibilityAction(.escape) {
+            if store.requestDock.denyingPermissionID != nil {
+              store.send(.requestDock(.permissionDenyCancelled), animation: motion)
+            } else {
+              store.send(.requestDismissTapped, animation: motion)
+            }
+          }
           // Arriving it sharpens in as the glass grows; leaving it blurs away
           // in place just ahead of the glass folding over it (one motion).
           // Reduce Motion only fades.
@@ -155,7 +160,7 @@ struct RequestDockView: View {
     }
     .onChange(of: store.dockRequestID, initial: true) { _, _ in
       sentAction = nil
-      expandedPermissionID = nil
+      collapsedDiffID = nil
     }
     .task(id: store.dockRequestID) {
       let id = store.dockRequestID
@@ -644,110 +649,241 @@ struct RequestDockView: View {
 
   // MARK: Permissions
 
+  @ViewBuilder
   private func permissionPanel(_ permission: OpenCodePermissionRequest, call: OpenCodeToolCall?) -> some View {
-    let name = OpenCodeToolCall.displayName(for: permission.action)
-    // What it does, in the tool call's own words; an edit names its file.
-    let description = call?.input.object?["description"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
-      ?? permission.filePreview.map { ($0.file as NSString).lastPathComponent }.flatMap(\.nonEmpty)
-    let owner = captionText(name, sessionID: permission.sessionID)
-    let caption = description.map { Text("\(owner) · \(Text(verbatim: $0).foregroundStyle(.primary))") } ?? Text(owner)
-    let spoken = description.map { "\(owner), \($0)" } ?? owner
     let command = call?.input.object?["command"]?.string?.nonEmpty
-    let expanded = expandedPermissionID == permission.id
+    let isDenying = store.requestDock.denyingPermissionID == permission.id
+    if isDenying {
+      PermissionDenyComposer(
+        summary: PermissionCopy.denySummary(for: permission, command: command),
+        isSending: responding(permission.id),
+        onCancel: {
+          store.send(.requestDock(.permissionDenyCancelled), animation: motion)
+        },
+        onSubmit: { message in
+          sentAction = .deny
+          store.send(.permissionReplyTapped(permission.id, .reject, message: message), animation: motion)
+        },
+        errorContent: {
+          errorLine(permission.id, isForm: false)
+        }
+      )
+      .motionSwapTransition()
+    } else {
+      restingPermissionPanel(permission, call: call, command: command)
+        .motionSwapTransition()
+    }
+  }
+
+  private func restingPermissionPanel(
+    _ permission: OpenCodePermissionRequest,
+    call: OpenCodeToolCall?,
+    command: String?
+  ) -> some View {
+    let title = PermissionCopy.title(action: permission.action, resourceCount: permission.resources.count)
+    let description = call?.input.object?["description"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
+    let origin = captionText("", sessionID: permission.sessionID).nonEmpty
+    let message = permission.message?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
     let settled = store.requestDock.requestFailures[permission.id]?.isSettled == true
+    let diffExpanded = collapsedDiffID != permission.id
     return RequestPanelFallback {
-      VStack(alignment: .leading, spacing: 0) {
-        header(caption, spoken: spoken, closes: settled)
-        summaryRow(permission, command: command, expanded: expanded)
-        if expanded {
+      VStack(alignment: .leading, spacing: 10) {
+        permissionHeader(title: title, description: description, origin: origin, requestID: permission.id)
+        if let message {
+          Text(verbatim: message)
+            .font(.subheadline)
+            .foregroundStyle(.primary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("request-message")
+        }
+        if let preview = permission.filePreview {
+          VStack(alignment: .leading, spacing: 4) {
+            editFileRow(permissionID: permission.id, file: preview.file, patch: preview.patch, expanded: diffExpanded)
+            if diffExpanded {
+              FadingScroll(
+                cap: isKeyboardUp ? commandCap * 0.5 : min(commandCap, 200), floor: Self.scrollFloor,
+                priority: RequestPanelFit.Priority.command, identifier: "request-command"
+              ) {
+                PermissionPreview(permission: permission, command: command, colorScheme: colorScheme)
+              }
+              .transition(.opacity)
+            }
+          }
+        } else if PermissionPreview.hasContent(for: permission, command: command) {
           FadingScroll(
-            cap: isKeyboardUp ? commandCap * 0.6 : commandCap, floor: Self.scrollFloor,
+            cap: isKeyboardUp ? commandCap * 0.6 : min(commandCap, 220), floor: Self.scrollFloor,
             priority: RequestPanelFit.Priority.command, identifier: "request-command"
           ) {
             PermissionPreview(permission: permission, command: command, colorScheme: colorScheme)
           }
-          .transition(.opacity)
         }
         errorLine(permission.id, isForm: false)
       }
+      .padding(.top, 16)
     } footer: {
-      // Allow stays in reach: past the floors the rest scrolls above it.
-      // Side by side, one size, while the titles fit; stacked at larger sizes.
+      // Actions stay in reach: past the floors the rest scrolls above them.
       ViewThatFits(in: .horizontal) {
-        HStack(spacing: 8) { permissionButtons(permission) }
-        VStack(spacing: 8) { permissionButtons(permission) }
+        HStack(spacing: 8) { permissionButtons(permission, settled: settled) }
+        VStack(spacing: 8) { permissionButtons(permission, settled: settled) }
       }
-      .padding(.top, 10)
-      .padding(.bottom, 10)
-      // Pinned in a room as short as a small phone's with the keyboard up,
-      // the actions stop growing at the first accessibility size, as the
-      // drawer's controls do, so both always fit on screen.
+      .padding(.top, 12)
+      .padding(.bottom, 16)
       .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-      .disabled(responding(permission.id) || settled)
+      .disabled(responding(permission.id))
     }
   }
 
-  /// What's asked, in a line or two (the command, the file, or what it
-  /// reaches); tapping it shows the whole command or diff.
-  private func summaryRow(
-    _ permission: OpenCodePermissionRequest, command: String?, expanded: Bool
-  ) -> some View {
-    let summary = PermissionSummary(permission: permission, command: command)
-    return Button {
-      // Opens on `layout`, closes on `collapse`.
-      withAnimation(Motion.layout.animation(expanded ? .exit : .enter, reduceMotion: reducedMotion)) {
-        expandedPermissionID = expanded ? nil : permission.id
+  private func permissionHeader(title: String, description: String?, origin: String?, requestID: String) -> some View {
+    let heading = description.map {
+      Text(title).fontWeight(.semibold).foregroundStyle(.primary)
+        + Text(verbatim: " · \($0)").foregroundStyle(.secondary)
+    } ?? Text(title).fontWeight(.semibold).foregroundStyle(.primary)
+    let spoken = [origin, title, description].compactMap { $0 }.joined(separator: ", ")
+    return VStack(alignment: .leading, spacing: 2) {
+      if let origin {
+        Text(verbatim: origin)
+          .font(.caption.weight(.medium))
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
+          .truncationMode(.tail)
       }
-    } label: {
-      HStack(alignment: .firstTextBaseline, spacing: 8) {
-        Text(verbatim: summary.text)
-          .font(summary.isCode ? TranscriptMetrics.toolFont : .subheadline)
-          .foregroundStyle(.primary)
-          .lineLimit(expanded ? 1 : 2)
+      HStack(alignment: .center, spacing: 6) {
+        Image(systemName: "exclamationmark.triangle")
+          .font(.subheadline.weight(.semibold))
+          .foregroundStyle(.orange)
+          .accessibilityHidden(true)
+        heading
+          .font(.subheadline)
+          .lineLimit(1)
           .truncationMode(.tail)
           .frame(maxWidth: .infinity, alignment: .leading)
-        // It turns over; under Reduce Motion the glyph swaps instead.
+          .accessibilityLabel("Needs your input, \(spoken)")
+          .accessibilityAddTraits(.isHeader)
+          .accessibilityFocused($arrivalFocused)
+        if store.reviewRequestIDs.count > 1 {
+          permissionQueueMenu(currentID: requestID)
+        }
+      }
+    }
+  }
+
+  private func permissionQueueMenu(currentID: String) -> some View {
+    let ids = store.reviewRequestIDs
+    let index = (ids.firstIndex(of: currentID) ?? 0) + 1
+    let label = "\(index) of \(ids.count)"
+    return Menu {
+      ForEach(store.formRequests) { form in
+        Button(form.isQuestion ? (form.fields.first?.title?.nonEmpty ?? "Question") : form.title) {
+          store.send(.reviewRequestSelected(form.id), animation: motion)
+        }
+      }
+      ForEach(store.permissionRequests) { permission in
+        Button(PermissionCopy.title(action: permission.action, resourceCount: permission.resources.count)) {
+          store.send(.reviewRequestSelected(permission.id), animation: motion)
+        }
+      }
+    } label: {
+      HStack(spacing: 3) {
+        Text(label)
+          .font(.caption.weight(.medium).monospacedDigit())
+        Image(systemName: "chevron.down")
+          .font(.caption2.weight(.semibold))
+      }
+      .foregroundStyle(.secondary)
+      .padding(.horizontal, 8)
+      .padding(.vertical, 4)
+      .background(Color(.tertiarySystemFill), in: .capsule)
+      .openCodeTapTarget()
+    }
+    .padding(.vertical, -10)
+    .padding(.trailing, -4)
+    .tint(.secondary)
+    .accessibilityLabel("Pending requests")
+    .accessibilityValue(label)
+    .accessibilityIdentifier("request-queue")
+    .disabled(!store.respondingRequestIDs.isEmpty)
+  }
+
+  /// An edit's single file row with `+N −M` counts; tapping folds or expands its diff.
+  private func editFileRow(permissionID: String, file: String, patch: String, expanded: Bool) -> some View {
+    let counts = PermissionCopy.diffCounts(patch: patch)
+    let displayFile = file.nonEmpty ?? "File"
+    return Button {
+      withAnimation(Motion.layout.animation(expanded ? .exit : .enter, reduceMotion: reducedMotion)) {
+        collapsedDiffID = expanded ? permissionID : nil
+      }
+    } label: {
+      HStack(alignment: .center, spacing: 8) {
+        Image(systemName: "doc")
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+          .frame(width: 18, alignment: .center)
+          .accessibilityHidden(true)
+        Text(verbatim: displayFile)
+          .font(.subheadline)
+          .foregroundStyle(.primary)
+          .lineLimit(1)
+          .truncationMode(.middle)
+          .frame(maxWidth: .infinity, alignment: .leading)
+        Text("+\(counts.added) −\(counts.removed)")
+          .font(.caption.monospacedDigit())
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
         Image(systemName: reducedMotion && expanded ? "chevron.up" : "chevron.down")
           .font(.caption.weight(.semibold))
           .foregroundStyle(.secondary)
           .rotationEffect(MotionReduce.rotation(.degrees(expanded ? 180 : 0), reduceMotion: reducedMotion))
           .accessibilityHidden(true)
       }
-      .padding(.vertical, 6)
       .frame(minHeight: 44)
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(summary.text)
+    .padding(.vertical, -8)
+    .accessibilityLabel("\(displayFile), \(counts.added) added, \(counts.removed) removed")
     .accessibilityValue(expanded ? "Expanded" : "Collapsed")
-    .accessibilityHint(expanded ? "Hides the details" : "Shows the full \(summary.isCode ? "command" : "details")")
+    .accessibilityHint(expanded ? "Hides the diff" : "Shows the diff")
     .accessibilityIdentifier("request-summary")
   }
 
   @ViewBuilder
-  private func permissionButtons(_ permission: OpenCodePermissionRequest) -> some View {
-    Button {
-      sentAction = .once
-      store.send(.permissionReplyTapped(permission.id, .once), animation: motion)
-    } label: {
-      buttonLabel("Allow Once", sending: responding(permission.id) && sentAction == .once)
-    }
-    .requestPermissionButtonShape()
-    .openCodeSecondaryButton()
-    .accessibilityIdentifier("request-allow-once")
-    if let save = permission.save, !save.isEmpty {
-      let scope = save.joined(separator: ", ")
+  private func permissionButtons(_ permission: OpenCodePermissionRequest, settled: Bool) -> some View {
+    if settled {
       Button {
-        sentAction = .always
-        store.send(.permissionReplyTapped(permission.id, .always), animation: motion)
+        store.send(.requestDismissTapped, animation: motion)
       } label: {
-        buttonLabel("Always Allow", sending: responding(permission.id) && sentAction == .always)
+        buttonLabel("Dismiss", sending: false)
+      }
+      .requestPermissionButtonShape()
+      .openCodeSecondaryButton()
+      .accessibilityIdentifier("request-dismiss-settled")
+    } else {
+      Button {
+        store.send(.requestDock(.permissionDenyStarted(permission.id)), animation: motion)
+      } label: {
+        buttonLabel("Deny", sending: responding(permission.id) && sentAction == .deny)
+      }
+      .requestPermissionButtonShape()
+      .openCodeSecondaryButton()
+      .accessibilityIdentifier("request-deny")
+
+      let save = permission.save ?? []
+      let saves = !save.isEmpty
+      Button {
+        sentAction = .allow
+        store.send(.permissionReplyTapped(permission.id, saves ? .always : .once), animation: motion)
+      } label: {
+        buttonLabel("Allow", sending: responding(permission.id) && sentAction == .allow)
       }
       .requestPermissionButtonShape()
       .openCodePrimaryButton()
-      .accessibilityLabel("Always Allow")
-      .accessibilityValue(scope)
-      .accessibilityIdentifier("request-always")
+      .tint(Color(.label))
+      .foregroundStyle(Color(.systemBackground))
+      .accessibilityLabel("Allow")
+      .accessibilityValue(saves ? save.joined(separator: ", ") : "")
+      .accessibilityHint(saves ? "Always allows this and offers Only once to undo" : "Allows this once")
+      .accessibilityIdentifier("request-allow")
     }
   }
 

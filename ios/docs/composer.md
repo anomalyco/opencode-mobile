@@ -1131,25 +1131,49 @@ extra attempts; the identity is observational only (network-resilience.md).
   stay unclipped and multiline dictation settles on the first layout pass. Disabled
   `Send`/`Next` uses `secondaryLabel` over `secondarySystemFill` so the circle stays
   legible in light mode.
-- Permissions name the action from the tool call's `description` and fold what's asked
-  to a one- or two-line summary (`PermissionSummary`: the command on one line, or the
-  file and `+N −M`); tapping it (`request-summary`) shows the whole command or diff, which
-  resets with each request. A tool call that sends its arguments (`metadata.input`, as
-  MCP tools do) shows them as `key: value` lines (`PermissionArguments`) in place of a
-  lone `*` resource. Any other resources, and the call's command, come first; a command
-  that is the only argument keeps the plain command line. Line breaks, control and bidi
-  characters are escaped, text that could pass for another argument is quoted, and keys
-  are styled apart from values. Rows, keys, values and the whole text are capped, more
-  tightly in the summary, and rows left out are counted. Always Allow still saves the
-  server's scope (`*` for an MCP tool), never the arguments shown. Allow Once (secondary) and Always Allow (primary) sit side by
-  side at one regular size with 14 pt corners (`RequestTunables`), stacking when they
-  don't fit. Tapping Always Allow sends `decision: "always"` immediately with no second
-  confirmation popover; the scope remains the button's accessibility value
-  (`request-always`). Deny (`RequestBar.decline(.deny)`) sits
-  beside “Tell it what to do instead” and stays `Deny` when a reason is typed or
-  dictated, sending `decision: "reject"` with the bar's text as `message` (since
-  `Allow Once` and `Always Allow` sit in the panel above and the V2 permission reply
-  route only accepts a `message` on `"reject"`). `RequestReviewView` handles multi-field
+- Permissions replace the composer bar with a self-contained card (`isDockingPermission`,
+  `requestBar == nil`; questions and forms keep their answer bar untouched). The header
+  shows a warning glyph, a plain-language question title (`PermissionCopy.title`, matching
+  desktop, e.g. `Run this command?`, `Edit this file?`, `Fetch this URL?`), an optional
+  muted inline `description` from the tool call, a muted subagent caption above when a
+  child session asks, and an interactive `N of M` queue menu (`request-queue`) when more
+  than one request waits (the docked request stays pinned when newer ones arrive). A
+  non-blank request `message` shows as plain text below the header (`request-message`).
+  Shell commands appear once in a compact, directly scrollable rounded code box without a
+  `$ ` prefix; non-shell resources render as plain rows with an SF Symbol (file, folder,
+  globe, magnifying glass), hiding a bare `["*"]` placeholder except for `shell`,
+  `external_directory`, and `glob`. Edits show one tappable file row with `+N −M` counts
+  (`request-summary`) that folds or expands the inline diff without repeating the
+  filename. A tool call that sends its arguments (`metadata.input`, as MCP tools do) shows
+  them as styled `key: value` lines (`PermissionArguments`) in place of a lone `*`
+  resource; any other resources and the call's command come first, a command that is the
+  only argument keeps the plain command box, line breaks/control/bidi characters are
+  escaped, and rows/keys/values/totals stay bounded.
+- Two equal-width buttons sit at the bottom of a permission card with 14 pt corners
+  (`RequestTunables`), stacking when they don't fit: `Deny` (secondary, `request-deny`)
+  and `Allow` (primary, `request-allow`); an already-settled permission shows `Dismiss`
+  (`request-dismiss-settled`) to clear it locally. `Allow` sends `decision: "always"` when
+  `save` is non-empty (saving the server's scope, kept as the button's accessibility
+  value) and `decision: "once"` when `save` is empty. Before replying `"always"`, the
+  client snapshots `GET /api/permission/saved` (single attempt, scoped to the owning
+  session's directory and `projectID`). On success, a plain borderless 1-line notice
+  (`PermissionAllowNoticeLine`, `Always allowed <action> · Only once`, 28 pt tall with a
+  5 s draining 1 pt hairline skipped under Reduce Motion) appears directly above
+  `composerArea` over a soft `ThemePalette.canvas` fade (`PermissionAllowNoticeFade`), so
+  the pill row and jump button never shift and the transcript gains 28 pt of bottom inset.
+  Tapping `Only once` (`permission-undo-only-once`, 44 pt tap target) re-reads
+  `GET /api/permission/saved` and calls `DELETE /api/permission/saved/{id}` only for rules
+  absent from the pre-reply snapshot whose `action` and `resource` match the approval (if
+  the snapshot or request fails, it shows `Couldn’t remove saved rule` rather than guessing
+  or deleting older rules); on success it swaps to `Allowed once only` for 2 s.
+- Tapping `Deny` swaps the permission card in place to `PermissionDenyComposer` (matching
+  `QuoteCommentComposer`): a 1-line vertical-rule `Deny · <summary>` preview, an
+  immediately focused 1–4 line `Tell OpenCode what to do differently…` field
+  (`request-deny-field`), `×` (`request-deny-cancel`, also hardware Escape) to return to
+  the card without rejecting, and a submit button (`request-deny-submit`) reading `Deny`
+  when blank and primary `Deny & send` once non-blank, sending `decision: "reject"` with
+  the trimmed text as `message` (or `nil` when blank). It closes automatically if the
+  docked permission changes, settles, or disappears. `RequestReviewView` handles multi-field
   or external steps (Dismiss, not Cancel). Global and MCP elicitation forms
   (`sessionID == "global"`) pass the active session's `location[directory]` when replying
   or cancelling and name their MCP server (or form title) instead of falling back to
@@ -1175,7 +1199,7 @@ extra attempts; the identity is observational only (network-resilience.md).
   proposes it the cap, and its scrolling parts (`requestPanelPart`) give up the
   difference in priority order: the command, or the choices then the question, each down
   to a floor. Past the floors (a small phone at accessibility sizes) `RequestPanelFallback`
-  makes the rest one scroll view capped at the room, with Allow Once and Always Allow
+  makes the rest one scroll view capped at the room, with Deny and Allow
   pinned below it (capped at the first accessibility size so both fit). All in layout, so
   nothing is measured and fed back. The room the session keeps for the panel is its
   measured height clamped to the same cap in the same pass (`RequestPanelFit.room`), and a

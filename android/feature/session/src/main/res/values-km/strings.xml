@@ -337,4 +337,10 @@
     <string name="session_media_loading_earlier">កំពុងផ្ទុក…</string>
     <string name="session_media_earlier_failed">មិនអាចផ្ទុកសារមុនៗបានទេ។ សូមពិនិត្យការតភ្ជាប់របស់អ្នក រួចព្យាយាមម្តងទៀត។</string>
     <string name="session_media_earlier_nothing_new">គ្មានអ្វីថ្មីក្នុងសារដែលទើបតែផ្ទុកនេះទេ។ សារមុនៗអាចមានច្រើនជាងនេះ។</string>
+    <string name="session_permission_always_allowed">បានអនុញ្ញាត %1$s ជានិច្ច</string>
+    <string name="session_permission_only_once">តែម្តងប៉ុណ្ណោះ</string>
+    <string name="session_permission_allowed_once_only">បានអនុញ្ញាតតែម្តងប៉ុណ្ណោះ</string>
+    <string name="session_permission_undo_failed">មិនអាចដកការអនុញ្ញាតដែលបានរក្សាទុកចេញបាន</string>
+    <string name="session_permission_deny_placeholder">ប្រាប់ OpenCode ថាត្រូវធ្វើអ្វីផ្សេង…</string>
+    <string name="session_permission_deny_and_send">បដិសេធ និងផ្ញើ</string>
 </resources>

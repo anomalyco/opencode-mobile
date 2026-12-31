@@ -514,4 +514,13 @@ struct SidebarParityTests {
     """#.utf8))
     #expect(OpenCodeClient.session(from: payload).busyMilliseconds == nil)
   }
+
+  @Test func defaultGroupingIsNoneAndSavedGroupingSurvivesDecode() throws {
+    #expect(SidebarPreferences().groupBy == .none)
+    #expect(SidebarPreferences().effectiveGroupBy == .none)
+    var saved = SidebarPreferences()
+    saved.groupBy = .status
+    let decoded = try JSONDecoder().decode(SidebarPreferences.self, from: JSONEncoder().encode(saved))
+    #expect(decoded.groupBy == .status)
+  }
 }

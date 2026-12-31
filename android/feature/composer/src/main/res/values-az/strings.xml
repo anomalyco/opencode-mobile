@@ -80,7 +80,25 @@
     <string name="composer_request_summary_show_command_action">Əmri tam göstər</string>
     <string name="composer_request_summary_show_details_action">Bütün təfərrüatları göstər</string>
     <string name="composer_request_allow_once">Bir dəfə icazə ver</string>
+    <string name="composer_request_allow">İcazə ver</string>
     <string name="composer_request_sending_description">Göndərilir</string>
+    <string name="composer_permission_command">Bu əmr icra edilsin?</string>
+    <string name="composer_permission_commands">Bu əmrlər icra edilsin?</string>
+    <string name="composer_permission_read">Bu fayl oxunsun?</string>
+    <string name="composer_permission_reads">Bu fayllar oxunsun?</string>
+    <string name="composer_permission_edit">Bu fayl redaktə edilsin?</string>
+    <string name="composer_permission_edits">Bu fayllar redaktə edilsin?</string>
+    <string name="composer_permission_directory">Bu xarici qovluğa daxil olunsun?</string>
+    <string name="composer_permission_fetch">Bu URL əldə edilsin?</string>
+    <string name="composer_permission_api">OpenCode API çağırılsın?</string>
+    <string name="composer_permission_search">Vebdə axtarılsın?</string>
+    <string name="composer_permission_glob">Uyğun fayllar tapılsın?</string>
+    <string name="composer_permission_grep">Fayl məzmununda axtarılsın?</string>
+    <string name="composer_permission_skill">Bu bacarıq yüklənsin?</string>
+    <string name="composer_permission_question">Sual verilsin?</string>
+    <string name="composer_permission_todos">Tapşırıq siyahısı yenilənsin?</string>
+    <string name="composer_permission_task">Bu alt-agent işə salınsın?</string>
+    <string name="composer_permission_tool">%1$s üçün icazə verilsin?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Sorğu göndərən: %1$s</string>

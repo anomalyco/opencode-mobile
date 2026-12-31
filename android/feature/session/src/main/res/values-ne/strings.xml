@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">लोड गर्दै…</string>
     <string name="session_media_earlier_failed">अघिल्ला सन्देशहरू लोड गर्न सकिएन। आफ्नो जडान जाँच गरेर फेरि प्रयास गर्नुहोस्।</string>
     <string name="session_media_earlier_nothing_new">भर्खरै लोड भएका सन्देशहरूमा यहाँ केही नयाँ छैन। अघिल्ला सन्देशहरूमा थप हुन सक्छ।</string>
+    <string name="session_permission_always_allowed">%1$s लाई सधैं अनुमति दिइयो</string>
+    <string name="session_permission_only_once">एक पटक मात्र</string>
+    <string name="session_permission_allowed_once_only">एक पटक मात्र अनुमति दिइयो</string>
+    <string name="session_permission_undo_failed">सुरक्षित गरिएको अनुमति हटाउन सकिएन</string>
+    <string name="session_permission_deny_placeholder">OpenCode लाई फरक तरिकाले के गर्ने भन्नुहोस्…</string>
+    <string name="session_permission_deny_and_send">अस्वीकार गरी पठाउनुहोस्</string>
 </resources>

@@ -78,7 +78,25 @@
     <string name="composer_request_summary_show_command_action">ສະແດງຄຳສັ່ງເຕັມ</string>
     <string name="composer_request_summary_show_details_action">ສະແດງລາຍລະອຽດທັງໝົດ</string>
     <string name="composer_request_allow_once">ອະນຸຍາດຄັ້ງດຽວ</string>
+    <string name="composer_request_allow">ອະນຸຍາດ</string>
     <string name="composer_request_sending_description">ກຳລັງສົ່ງ</string>
+    <string name="composer_permission_command">ແລ່ນຄຳສັ່ງນີ້ບໍ?</string>
+    <string name="composer_permission_commands">ແລ່ນຄຳສັ່ງເຫຼົ່ານີ້ບໍ?</string>
+    <string name="composer_permission_read">ອ່ານໄຟລ໌ນີ້ບໍ?</string>
+    <string name="composer_permission_reads">ອ່ານໄຟລ໌ເຫຼົ່ານີ້ບໍ?</string>
+    <string name="composer_permission_edit">ແກ້ໄຂໄຟລ໌ນີ້ບໍ?</string>
+    <string name="composer_permission_edits">ແກ້ໄຂໄຟລ໌ເຫຼົ່ານີ້ບໍ?</string>
+    <string name="composer_permission_directory">ເຂົ້າເຖິງໄດເລກະທໍລີພາຍນອກນີ້ບໍ?</string>
+    <string name="composer_permission_fetch">ດຶງຂໍ້ມູນຈາກ URL ນີ້ບໍ?</string>
+    <string name="composer_permission_api">ເອີ້ນໃຊ້ OpenCode API ບໍ?</string>
+    <string name="composer_permission_search">ຊອກຫາເວັບບໍ?</string>
+    <string name="composer_permission_glob">ຊອກຫາໄຟລ໌ທີ່ກົງກັນບໍ?</string>
+    <string name="composer_permission_grep">ຄົ້ນຫາເນື້ອຫາໃນໄຟລ໌ບໍ?</string>
+    <string name="composer_permission_skill">ໂຫຼດທັກສະນີ້ບໍ?</string>
+    <string name="composer_permission_question">ຖາມຄຳຖາມບໍ?</string>
+    <string name="composer_permission_todos">ອັບເດດລາຍການວຽກງານບໍ?</string>
+    <string name="composer_permission_task">ເລີ່ມຕົວແທນຍ່ອຍນີ້ບໍ?</string>
+    <string name="composer_permission_tool">ອະນຸຍາດ %1$s ບໍ?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">ຮ້ອງຂໍໂດຍ %1$s</string>

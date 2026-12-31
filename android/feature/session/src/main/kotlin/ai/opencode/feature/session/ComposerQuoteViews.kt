@@ -292,7 +292,7 @@ private fun CommentField(
 
 // In the composer's window the keys hear back first; overlay priority takes it before them.
 @Composable
-private fun CommentPanelBackHandler(enabled: Boolean, onBack: () -> Unit) {
+internal fun CommentPanelBackHandler(enabled: Boolean, onBack: () -> Unit) {
     val activity = LocalContext.current.findActivity() ?: return
     val currentOnBack by rememberUpdatedState(onBack)
     DisposableEffect(activity, enabled) {

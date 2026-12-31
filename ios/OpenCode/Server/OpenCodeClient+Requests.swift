@@ -189,6 +189,35 @@ nonisolated extension OpenCodeClient {
     }
   }
 
+  static func requestSavedPermissions(
+    _ server: OpenCodeServer,
+    directory: String?,
+    projectID: String?
+  ) async throws(OpenCodeClientError) -> [OpenCodeSavedPermission] {
+    var query = locationQuery(directory)
+    if let projectID = projectID?.nonEmpty {
+      query.append(URLQueryItem(name: "projectID", value: projectID))
+    }
+    let payload: DataPayload<[OpenCodeSavedPermission]> = try await request(
+      path: "/api/permission/saved",
+      query: query,
+      server: server
+    )
+    return payload.data
+  }
+
+  static func requestDeleteSavedPermission(
+    _ server: OpenCodeServer,
+    id: String
+  ) async throws(OpenCodeClientError) {
+    _ = try await perform(
+      path: "/api/permission/saved/\(id)",
+      method: "DELETE",
+      idempotency: .idempotent,
+      server: server
+    )
+  }
+
   /// Whether a permission request is still pending on the server: answered or
   /// expired permissions are removed and return 404 `PermissionNotFoundError`.
   static func requestPermissionIsPending(

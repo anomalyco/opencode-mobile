@@ -41,6 +41,7 @@ data class PushMessage(
         /** How many resources the request has, when [resources] were left out. */
         val resourceCount: Int? = null,
         val decisions: List<String> = emptyList(),
+        val message: String? = null,
         val truncated: Boolean = false,
     ) {
         /** The push contract never carries `metadata`, so only the full [request] read from the server decides. */
@@ -121,6 +122,7 @@ data class PushMessage(
                 resources = data.strings("resources"),
                 resourceCount = data.int("resourceCount"),
                 decisions = data.strings("decisions"),
+                message = data.string("message"),
                 truncated = data.boolean("truncated"),
             )
         }

@@ -80,7 +80,25 @@
     <string name="composer_request_summary_show_command_action">Buyruqni to\'liq ko\'rsatish</string>
     <string name="composer_request_summary_show_details_action">Barcha tafsilotlarni ko\'rsatish</string>
     <string name="composer_request_allow_once">Bir marta ruxsat bering</string>
+    <string name="composer_request_allow">Ruxsat berish</string>
     <string name="composer_request_sending_description">Yuborilmoqda</string>
+    <string name="composer_permission_command">Bu buyruq ishga tushirilsinmi?</string>
+    <string name="composer_permission_commands">Bu buyruqlar ishga tushirilsinmi?</string>
+    <string name="composer_permission_read">Bu fayl o‘qilsinmi?</string>
+    <string name="composer_permission_reads">Bu fayllar o‘qilsinmi?</string>
+    <string name="composer_permission_edit">Bu fayl tahrirlansinmi?</string>
+    <string name="composer_permission_edits">Bu fayllar tahrirlansinmi?</string>
+    <string name="composer_permission_directory">Bu tashqi katalogga kirilsinmi?</string>
+    <string name="composer_permission_fetch">Bu URL olinsinmi?</string>
+    <string name="composer_permission_api">OpenCode API chaqirilsinmi?</string>
+    <string name="composer_permission_search">Internetda qidirilsinmi?</string>
+    <string name="composer_permission_glob">Mos fayllar topilsinmi?</string>
+    <string name="composer_permission_grep">Fayl tarkibidan qidirilsinmi?</string>
+    <string name="composer_permission_skill">Bu malaka yuklansinmi?</string>
+    <string name="composer_permission_question">Savol berilsinmi?</string>
+    <string name="composer_permission_todos">Vazifalar roʻyxati yangilansinmi?</string>
+    <string name="composer_permission_task">Bu subagent ishga tushirilsinmi?</string>
+    <string name="composer_permission_tool">%1$s ga ruxsat berilsinmi?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">So\'rov yuboruvchi: %1$s</string>

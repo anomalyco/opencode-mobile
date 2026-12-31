@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">ލޯޑްވަމުން…</string>
     <string name="session_media_earlier_failed">ކުރީގެ މެސެޖުތައް ލޯޑް ނުކުރެވުނު. ގުޅުން ޗެކްކޮށްފައި އަލުން ޖައްސަވާ.</string>
     <string name="session_media_earlier_nothing_new">ދެންމެ ލޯޑްކުރި މެސެޖުތަކުގައި އައު އެއްޗެއް ނެތް. ކުރީގެ މެސެޖުތަކުގައި އިތުރަށް ހުރެދާނެ.</string>
+    <string name="session_permission_always_allowed">%1$s އަށް އަބަދުވެސް ހުއްދަ ދީފި</string>
+    <string name="session_permission_only_once">އެއްފަހަރު އެކަނި</string>
+    <string name="session_permission_allowed_once_only">އެއްފަހަރު އެކަނި ހުއްދަ ދީފި</string>
+    <string name="session_permission_undo_failed">ރައްކާކޮށްފައިވާ ހުއްދަ ނައްތާނުލެވުނު</string>
+    <string name="session_permission_deny_placeholder">އެހެން ގޮތަކަށް ކުރަންވީ ކަންތައް OpenCode އަށް ބުނެދީ…</string>
+    <string name="session_permission_deny_and_send">ހުއްދަ ނުދީ ފޮނުވާ</string>
 </resources>

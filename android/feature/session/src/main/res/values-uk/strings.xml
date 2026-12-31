@@ -370,4 +370,10 @@
     <string name="session_media_loading_earlier">Завантаження…</string>
     <string name="session_media_earlier_failed">Не вдалося завантажити попередні повідомлення. Перевірте підключення й спробуйте ще раз.</string>
     <string name="session_media_earlier_nothing_new">У щойно завантажених повідомленнях нічого нового. Можливо, у попередніх є більше.</string>
+    <string name="session_permission_always_allowed">Завжди дозволено: %1$s</string>
+    <string name="session_permission_only_once">Лише один раз</string>
+    <string name="session_permission_allowed_once_only">Дозволено лише один раз</string>
+    <string name="session_permission_undo_failed">Не вдалося видалити збережений дозвіл</string>
+    <string name="session_permission_deny_placeholder">Скажіть OpenCode, що зробити інакше…</string>
+    <string name="session_permission_deny_and_send">Заборонити й надіслати</string>
 </resources>

@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">در حال بارگیری…</string>
     <string name="session_media_earlier_failed">بارگیری پیام‌های قبلی ممکن نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.</string>
     <string name="session_media_earlier_nothing_new">در پیام‌هایی که تازه بارگیری شدند مورد جدیدی نیست. ممکن است در پیام‌های قبلی موارد بیشتری باشد.</string>
+    <string name="session_permission_always_allowed">همیشه به %1$s اجازه داده شد</string>
+    <string name="session_permission_only_once">فقط یک بار</string>
+    <string name="session_permission_allowed_once_only">فقط یک بار اجازه داده شد</string>
+    <string name="session_permission_undo_failed">حذف مجوز ذخیره‌شده ممکن نشد</string>
+    <string name="session_permission_deny_placeholder">به OpenCode بگویید چه کار متفاوتی انجام دهد…</string>
+    <string name="session_permission_deny_and_send">رد کردن و ارسال</string>
 </resources>

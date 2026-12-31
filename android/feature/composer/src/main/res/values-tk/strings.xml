@@ -80,7 +80,25 @@
     <string name="composer_request_summary_show_command_action">Buýrugy doly görkez</string>
     <string name="composer_request_summary_show_details_action">Ähli jikme-jiklikleri görkez</string>
     <string name="composer_request_allow_once">Bir gezek rugsat beriň</string>
+    <string name="composer_request_allow">Rugsat beriň</string>
     <string name="composer_request_sending_description">Iberilýär</string>
+    <string name="composer_permission_command">Bu buýruk işledilsinmi?</string>
+    <string name="composer_permission_commands">Bu buýruklar işledilsinmi?</string>
+    <string name="composer_permission_read">Bu faýl okalsynmy?</string>
+    <string name="composer_permission_reads">Bu faýllar okalsynmy?</string>
+    <string name="composer_permission_edit">Bu faýl redaktirlensinmi?</string>
+    <string name="composer_permission_edits">Bu faýllar redaktirlensinmi?</string>
+    <string name="composer_permission_directory">Bu daşarky kataloga girilsinmi?</string>
+    <string name="composer_permission_fetch">Bu URL alynsynmy?</string>
+    <string name="composer_permission_api">OpenCode API çagyrylsynmy?</string>
+    <string name="composer_permission_search">Webde gözlenilsinmi?</string>
+    <string name="composer_permission_glob">Gabat gelýän faýllar tapylsynmy?</string>
+    <string name="composer_permission_grep">Faýl mazmunynda gözlenilsinmi?</string>
+    <string name="composer_permission_skill">Bu ussatlyk ýüklensinmi?</string>
+    <string name="composer_permission_question">Sorag berilsinmi?</string>
+    <string name="composer_permission_todos">Wezipe sanawy täzelensinmi?</string>
+    <string name="composer_permission_task">Bu kiçi agent başladylsynmy?</string>
+    <string name="composer_permission_tool">%1$s üçin rugsat berilsinmi?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Talap eden: %1$s</string>

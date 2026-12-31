@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Бор карда мешавад…</string>
     <string name="session_media_earlier_failed">Паёмҳои қаблӣ бор нашуданд. Пайвастшавиро санҷед ва аз нав кӯшиш кунед.</string>
     <string name="session_media_earlier_nothing_new">Дар паёмҳои навбор чизи нав нест. Дар паёмҳои қаблӣ шояд бештар бошад.</string>
+    <string name="session_permission_always_allowed">Ба %1$s ҳамеша иҷозат дода шуд</string>
+    <string name="session_permission_only_once">Танҳо як бор</string>
+    <string name="session_permission_allowed_once_only">Танҳо як бор иҷозат дода шуд</string>
+    <string name="session_permission_undo_failed">Иҷозати захирашуда хориҷ нашуд</string>
+    <string name="session_permission_deny_placeholder">Ба OpenCode гӯед, ки чиро ба таври дигар иҷро кунад…</string>
+    <string name="session_permission_deny_and_send">Инкор кунед ва фиристед</string>
 </resources>

@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">لوڈ ہو رہا ہے…</string>
     <string name="session_media_earlier_failed">پچھلے پیغامات لوڈ نہیں ہو سکے۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="session_media_earlier_nothing_new">ابھی لوڈ ہوئے پیغامات میں یہاں کچھ نیا نہیں ہے۔ پچھلے پیغامات میں مزید ہو سکتا ہے۔</string>
+    <string name="session_permission_always_allowed">%1$s کو ہمیشہ اجازت دی گئی</string>
+    <string name="session_permission_only_once">صرف ایک بار</string>
+    <string name="session_permission_allowed_once_only">صرف ایک بار اجازت دی گئی</string>
+    <string name="session_permission_undo_failed">محفوظ شدہ اجازت ہٹائی نہیں جا سکی</string>
+    <string name="session_permission_deny_placeholder">OpenCode کو بتائیں کہ کیا مختلف کرنا ہے…</string>
+    <string name="session_permission_deny_and_send">انکار کریں اور بھیجیں</string>
 </resources>

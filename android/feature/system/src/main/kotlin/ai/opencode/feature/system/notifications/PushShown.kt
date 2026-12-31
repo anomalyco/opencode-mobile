@@ -67,7 +67,9 @@ data class PushShown(
                 else -> localized(R.string.system_push_permission_other, action)
             }
             val resources = if (anything) emptyList() else permission.resources
-            val text = if (resources.isEmpty()) summary else localized(R.string.system_push_permission_collapsed, summary, resources.first())
+            val message = permission.message?.trim()?.ifEmpty { null }
+            val preview = resources.firstOrNull() ?: message
+            val text = if (preview == null) summary else localized(R.string.system_push_permission_collapsed, summary, preview)
             val prompt = if (permission.action == "shell") "$ " else ""
             val code = resources.map { prompt + it }
             var lines = 0
@@ -91,7 +93,7 @@ data class PushShown(
                 kind = Kind.Permission,
                 title = title,
                 text = text,
-                expandedText = summary,
+                expandedText = if (message == null) summary else "$summary\n$message",
                 code = code.take(visible),
                 note = if (hidden > 0 && code.isNotEmpty()) localizedPlural(R.plurals.system_push_more, hidden, hidden) else null,
                 actions = actions,

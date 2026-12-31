@@ -86,7 +86,7 @@ nonisolated enum RequestPanelFit {
   /// panel's room (its capsule with the room less without), all laid out in
   /// the same frame, so it holds still while the room animates.
   static func chrome(composer: CGFloat, capsule: CGFloat, bar: CGFloat) -> CGFloat {
-    guard composer > 0, bar > 0 else { return 0 }
+    guard composer > 0, capsule > 0 || bar > 0 else { return 0 }
     return (composer - max(0, capsule - bar)).rounded()
   }
 }

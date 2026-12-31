@@ -84,7 +84,25 @@
     <string name="composer_request_summary_show_command_action">Rodyti visą komandą</string>
     <string name="composer_request_summary_show_details_action">Rodyti visą informaciją</string>
     <string name="composer_request_allow_once">Leisti vieną kartą</string>
+    <string name="composer_request_allow">Leisti</string>
     <string name="composer_request_sending_description">Siunčiama</string>
+    <string name="composer_permission_command">Vykdyti šią komandą?</string>
+    <string name="composer_permission_commands">Vykdyti šias komandas?</string>
+    <string name="composer_permission_read">Skaityti šį failą?</string>
+    <string name="composer_permission_reads">Skaityti šiuos failus?</string>
+    <string name="composer_permission_edit">Redaguoti šį failą?</string>
+    <string name="composer_permission_edits">Redaguoti šiuos failus?</string>
+    <string name="composer_permission_directory">Pasiekti šį išorinį katalogą?</string>
+    <string name="composer_permission_fetch">Gauti šį URL?</string>
+    <string name="composer_permission_api">Kreiptis į OpenCode API?</string>
+    <string name="composer_permission_search">Ieškoti internete?</string>
+    <string name="composer_permission_glob">Rasti atitinkančius failus?</string>
+    <string name="composer_permission_grep">Ieškoti failų turinyje?</string>
+    <string name="composer_permission_skill">Įkelti šį įgūdį?</string>
+    <string name="composer_permission_question">Užduoti klausimą?</string>
+    <string name="composer_permission_todos">Atnaujinti užduočių sąrašą?</string>
+    <string name="composer_permission_task">Paleisti šį subagentą?</string>
+    <string name="composer_permission_tool">Leisti %1$s?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Užklausą pateikė %1$s</string>

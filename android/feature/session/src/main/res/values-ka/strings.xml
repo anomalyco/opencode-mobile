@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">იტვირთება…</string>
     <string name="session_media_earlier_failed">წინა შეტყობინებების ჩატვირთვა ვერ მოხერხდა. შეამოწმეთ კავშირი და სცადეთ ხელახლა.</string>
     <string name="session_media_earlier_nothing_new">ახლახან ჩატვირთულ შეტყობინებებში ახალი არაფერია. შესაძლოა, უფრო ძველებში მეტი იყოს.</string>
+    <string name="session_permission_always_allowed">%1$s ყოველთვის ნებადართულია</string>
+    <string name="session_permission_only_once">მხოლოდ ერთხელ</string>
+    <string name="session_permission_allowed_once_only">დაშვებულია მხოლოდ ერთხელ</string>
+    <string name="session_permission_undo_failed">შენახული ნებართვა ვერ წაიშალა</string>
+    <string name="session_permission_deny_placeholder">უთხარით OpenCode-ს, რა გააკეთოს სხვანაირად…</string>
+    <string name="session_permission_deny_and_send">უარი და გაგზავნა</string>
 </resources>

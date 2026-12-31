@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Hleður…</string>
     <string name="session_media_earlier_failed">Ekki tókst að hlaða eldri skilaboðum. Athugaðu tenginguna og reyndu aftur.</string>
     <string name="session_media_earlier_nothing_new">Ekkert nýtt hér í skilaboðunum sem voru að hlaðast. Eldri skilaboð gætu haft meira.</string>
+    <string name="session_permission_always_allowed">Alltaf leyft: %1$s</string>
+    <string name="session_permission_only_once">Aðeins einu sinni</string>
+    <string name="session_permission_allowed_once_only">Aðeins leyft einu sinni</string>
+    <string name="session_permission_undo_failed">Ekki tókst að fjarlægja vistaða heimild</string>
+    <string name="session_permission_deny_placeholder">Segðu OpenCode hvað á að gera öðruvísi…</string>
+    <string name="session_permission_deny_and_send">Neita og senda</string>
 </resources>

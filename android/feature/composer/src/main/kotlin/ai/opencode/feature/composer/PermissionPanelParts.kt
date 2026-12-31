@@ -1,5 +1,6 @@
 package ai.opencode.feature.composer
 
+import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.ui.openCodeHairline
 import ai.opencode.feature.media.DiffPreview
@@ -115,11 +116,19 @@ internal fun RequestPermissionButton(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(RequestTunables.buttonRadius)
+    val shape = OpenCodeShape.control
     val padding = PaddingValues(horizontal = 16.dp, vertical = 9.dp)
     val sized = modifier.heightIn(min = RequestTunables.labelHeight + 18.dp)
     if (primary) {
-        Button(onClick, sized, enabled, shape = shape, colors = ButtonDefaults.buttonColors(), contentPadding = padding, content = content)
+        val colors = OpenCodeTheme.colors
+        Button(
+            onClick, sized, enabled, shape = shape,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = colors.sendButtonBackground,
+                contentColor = colors.sendButtonForeground,
+            ),
+            contentPadding = padding, content = content,
+        )
     } else {
         // The desktop's neutral button: a light neutral fill and a hairline.
         FilledTonalButton(
@@ -139,13 +148,15 @@ fun PermissionPreview(permission: OpenCodePermissionRequest, command: String?, m
     Column(modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when {
             preview != null -> {
-                SelectionContainer {
-                    Text(
-                        preview.first,
-                        style = RequestTranscriptMetrics.codeFont,
-                        color = colors.secondaryText,
-                        modifier = Modifier.padding(horizontal = RequestDockMetrics.edge),
-                    )
+                if (preview.first != lastPathComponent(preview.first)) {
+                    SelectionContainer {
+                        Text(
+                            preview.first,
+                            style = RequestTranscriptMetrics.codeFont,
+                            color = colors.secondaryText,
+                            modifier = Modifier.padding(horizontal = RequestDockMetrics.edge),
+                        )
+                    }
                 }
                 // The desktop diff block: a hairline ring around the lines.
                 val shape = RoundedCornerShape(RequestTranscriptMetrics.controlCornerRadius)

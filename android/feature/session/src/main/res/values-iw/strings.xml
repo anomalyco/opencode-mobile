@@ -359,4 +359,10 @@
     <string name="session_media_loading_earlier">טוען…</string>
     <string name="session_media_earlier_failed">לא ניתן לטעון הודעות קודמות. בדוק את החיבור ונסה שוב.</string>
     <string name="session_media_earlier_nothing_new">אין כאן שום דבר חדש בהודעות שנטענו כרגע. ייתכן שיש עוד בהודעות קודמות.</string>
+    <string name="session_permission_always_allowed">אושר תמיד: %1$s</string>
+    <string name="session_permission_only_once">פעם אחת בלבד</string>
+    <string name="session_permission_allowed_once_only">אושר פעם אחת בלבד</string>
+    <string name="session_permission_undo_failed">לא ניתן להסיר את ההרשאה השמורה</string>
+    <string name="session_permission_deny_placeholder">הסבר ל-OpenCode מה לעשות אחרת…</string>
+    <string name="session_permission_deny_and_send">דחה ושלח</string>
 </resources>

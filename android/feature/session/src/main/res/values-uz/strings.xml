@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Yuklanmoqda…</string>
     <string name="session_media_earlier_failed">Oldingi xabarlarni yuklab bo‘lmadi. Ulanishni tekshirib, qayta urinib ko‘ring.</string>
     <string name="session_media_earlier_nothing_new">Hozir yuklangan xabarlarda yangilik yo‘q. Oldingilarida bo‘lishi mumkin.</string>
+    <string name="session_permission_always_allowed">%1$s uchun har doim ruxsat berildi</string>
+    <string name="session_permission_only_once">Faqat bir marta</string>
+    <string name="session_permission_allowed_once_only">Faqat bir marta ruxsat berildi</string>
+    <string name="session_permission_undo_failed">Saqlangan ruxsatni olib tashlab bo‘lmadi</string>
+    <string name="session_permission_deny_placeholder">OpenCode’ga boshqacha nima qilishini ayting…</string>
+    <string name="session_permission_deny_and_send">Rad etish va yuborish</string>
 </resources>

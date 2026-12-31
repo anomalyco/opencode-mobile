@@ -337,4 +337,10 @@
     <string name="session_media_loading_earlier">ກຳລັງໂຫຼດ…</string>
     <string name="session_media_earlier_failed">ໂຫຼດຂໍ້ຄວາມກ່ອນໜ້າບໍ່ໄດ້. ກວດການເຊື່ອມຕໍ່ຂອງເຈົ້າແລ້ວລອງໃໝ່.</string>
     <string name="session_media_earlier_nothing_new">ຂໍ້ຄວາມທີ່ຫາກໍໂຫຼດບໍ່ມີຫຍັງໃໝ່. ຂໍ້ຄວາມກ່ອນໜ້າອາດມີເພີ່ມ.</string>
+    <string name="session_permission_always_allowed">ອະນຸຍາດ %1$s ສະເໝີແລ້ວ</string>
+    <string name="session_permission_only_once">ຄັ້ງດຽວເທົ່ານັ້ນ</string>
+    <string name="session_permission_allowed_once_only">ອະນຸຍາດຄັ້ງດຽວເທົ່ານັ້ນແລ້ວ</string>
+    <string name="session_permission_undo_failed">ເອົາການອະນຸຍາດທີ່ບັນທຶກໄວ້ອອກບໍ່ໄດ້</string>
+    <string name="session_permission_deny_placeholder">ບອກ OpenCode ວ່າໃຫ້ເຮັດແນວໃດແທນ…</string>
+    <string name="session_permission_deny_and_send">ປະຕິເສດ ແລະ ສົ່ງ</string>
 </resources>

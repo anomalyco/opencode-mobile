@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Laddar…</string>
     <string name="session_media_earlier_failed">Kunde inte ladda tidigare meddelanden. Kontrollera anslutningen och försök igen.</string>
     <string name="session_media_earlier_nothing_new">Inget nytt bland de meddelanden som just laddades. Tidigare meddelanden kan innehålla mer.</string>
+    <string name="session_permission_always_allowed">Tillåter alltid %1$s</string>
+    <string name="session_permission_only_once">Endast en gång</string>
+    <string name="session_permission_allowed_once_only">Tillåts endast en gång</string>
+    <string name="session_permission_undo_failed">Kunde inte ta bort sparad behörighet</string>
+    <string name="session_permission_deny_placeholder">Berätta vad OpenCode ska göra annorlunda…</string>
+    <string name="session_permission_deny_and_send">Neka och skicka</string>
 </resources>

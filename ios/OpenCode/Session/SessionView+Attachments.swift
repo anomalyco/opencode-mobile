@@ -280,15 +280,15 @@ extension SessionView {
   }
 
   func composerOrQuoteComment(_ commentingQuote: ComposerQuote?) -> some View {
-    let isCommenting = commentingQuote != nil
+    let hidesComposer = commentingQuote != nil || store.isDockingPermission
     return ZStack(alignment: .bottom) {
-      CollapsedWhenHidden(isHidden: isCommenting) {
+      CollapsedWhenHidden(isHidden: hidesComposer) {
         composer
           .composerSwap(reducedMotion: reducedMotion)
       }
-      .opacity(isCommenting ? 0 : 1)
-      .allowsHitTesting(!isCommenting)
-      .accessibilityHidden(isCommenting)
+      .opacity(hidesComposer ? 0 : 1)
+      .allowsHitTesting(!hidesComposer)
+      .accessibilityHidden(hidesComposer)
 
       QuoteCommentComposer(
         quote: commentingQuote,
@@ -306,6 +306,7 @@ extension SessionView {
         }
       )
     }
+    .frame(maxWidth: .infinity)
     .onChange(of: store.quoteCommentRequest) { _, requestedID in
       guard let requestedID, onCatchUpOpen == nil, !floatingCallCovers else { return }
       guard store.pendingQuotes.contains(where: { $0.id == requestedID }) else { return }

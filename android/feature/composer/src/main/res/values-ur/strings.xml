@@ -80,7 +80,25 @@
     <string name="composer_request_summary_show_command_action">مکمل کمانڈ دکھائیں</string>
     <string name="composer_request_summary_show_details_action">مکمل تفصیلات دکھائیں</string>
     <string name="composer_request_allow_once">ایک بار اجازت دیں</string>
+    <string name="composer_request_allow">اجازت دیں</string>
     <string name="composer_request_sending_description">بھیجا جا رہا ہے</string>
+    <string name="composer_permission_command">یہ کمانڈ چلائیں؟</string>
+    <string name="composer_permission_commands">یہ کمانڈز چلائیں؟</string>
+    <string name="composer_permission_read">یہ فائل پڑھیں؟</string>
+    <string name="composer_permission_reads">یہ فائلیں پڑھیں؟</string>
+    <string name="composer_permission_edit">اس فائل میں ترمیم کریں؟</string>
+    <string name="composer_permission_edits">ان فائلوں میں ترمیم کریں؟</string>
+    <string name="composer_permission_directory">اس بیرونی ڈائریکٹری تک رسائی حاصل کریں؟</string>
+    <string name="composer_permission_fetch">یہ URL حاصل کریں؟</string>
+    <string name="composer_permission_api">OpenCode API کو کال کریں؟</string>
+    <string name="composer_permission_search">ویب پر تلاش کریں؟</string>
+    <string name="composer_permission_glob">مماثل فائلیں تلاش کریں؟</string>
+    <string name="composer_permission_grep">فائلوں کے مواد میں تلاش کریں؟</string>
+    <string name="composer_permission_skill">یہ ہنر لوڈ کریں؟</string>
+    <string name="composer_permission_question">سوال پوچھیں؟</string>
+    <string name="composer_permission_todos">کاموں کی فہرست اپ ڈیٹ کریں؟</string>
+    <string name="composer_permission_task">یہ ذیلی ایجنٹ شروع کریں؟</string>
+    <string name="composer_permission_tool">%1$s کی اجازت دیں؟</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">%1$s کی طرف سے درخواست</string>

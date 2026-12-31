@@ -359,4 +359,10 @@
     <string name="session_media_loading_earlier">Учитавање…</string>
     <string name="session_media_earlier_failed">Учитавање ранијих порука није успело. Проверите везу и покушајте поново.</string>
     <string name="session_media_earlier_nothing_new">У управо учитаним порукама нема ничег новог. Раније можда имају више.</string>
+    <string name="session_permission_always_allowed">Увек дозвољено: %1$s</string>
+    <string name="session_permission_only_once">Само једном</string>
+    <string name="session_permission_allowed_once_only">Дозвољено само једном</string>
+    <string name="session_permission_undo_failed">Није могуће уклонити сачувану дозволу</string>
+    <string name="session_permission_deny_placeholder">Реци OpenCode-у шта да уради другачије…</string>
+    <string name="session_permission_deny_and_send">Одбиј и пошаљи</string>
 </resources>

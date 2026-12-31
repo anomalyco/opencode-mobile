@@ -359,4 +359,10 @@
     <string name="session_media_loading_earlier">Caricamento…</string>
     <string name="session_media_earlier_failed">Impossibile caricare i messaggi precedenti. Controlla la connessione e riprova.</string>
     <string name="session_media_earlier_nothing_new">Nessuna novità nei messaggi appena caricati. Quelli precedenti potrebbero avere altro.</string>
+    <string name="session_permission_always_allowed">Sempre consentito: %1$s</string>
+    <string name="session_permission_only_once">Solo una volta</string>
+    <string name="session_permission_allowed_once_only">Consentito solo una volta</string>
+    <string name="session_permission_undo_failed">Impossibile rimuovere l\'autorizzazione salvata</string>
+    <string name="session_permission_deny_placeholder">Di\' a OpenCode cosa fare diversamente…</string>
+    <string name="session_permission_deny_and_send">Nega e invia</string>
 </resources>

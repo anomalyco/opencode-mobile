@@ -14,6 +14,7 @@ nonisolated struct OpenCodePermissionRequest: Equatable, Identifiable, Decodable
   var save: [String]?
   var metadata: [String: OpenCodeJSONValue]? = nil
   var source: Source? = nil
+  var message: String? = nil
 
   /// An edit's unified diff (`metadata.files[0].patch`) and its file.
   var filePreview: (file: String, patch: String)? {
@@ -28,6 +29,14 @@ nonisolated enum OpenCodePermissionReply: String, Encodable, Equatable, Sendable
   case once
   case always
   case reject
+}
+
+/// A saved permission rule returned by `GET /api/permission/saved`.
+nonisolated struct OpenCodeSavedPermission: Equatable, Identifiable, Decodable, Sendable {
+  var id: String
+  var projectID: String
+  var action: String
+  var resource: String
 }
 
 /// A question the agent asked through the question tool, as its transcript

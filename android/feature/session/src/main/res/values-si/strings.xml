@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">පූරණය වෙමින්…</string>
     <string name="session_media_earlier_failed">පෙර පණිවිඩ පූරණය කිරීමට නොහැකි විය. ඔබේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
     <string name="session_media_earlier_nothing_new">දැන් පූරණය වූ පණිවිඩවල අලුත් දෙයක් නැත. පෙර පණිවිඩවල තවත් තිබිය හැක.</string>
+    <string name="session_permission_always_allowed">%1$s සඳහා සෑම විටම ඉඩ දුන්නා</string>
+    <string name="session_permission_only_once">වරක් පමණි</string>
+    <string name="session_permission_allowed_once_only">වරක් පමණක් ඉඩ දුන්නා</string>
+    <string name="session_permission_undo_failed">සුරැකි අවසරය ඉවත් කිරීමට නොහැකි විය</string>
+    <string name="session_permission_deny_placeholder">OpenCode වෙනස් ලෙස කළ යුතු දේ කියන්න…</string>
+    <string name="session_permission_deny_and_send">ප්‍රතික්ෂේප කර යවන්න</string>
 </resources>

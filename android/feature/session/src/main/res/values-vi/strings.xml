@@ -337,4 +337,10 @@
     <string name="session_media_loading_earlier">Đang tải…</string>
     <string name="session_media_earlier_failed">Không thể tải các tin nhắn trước đó. Hãy kiểm tra kết nối và thử lại.</string>
     <string name="session_media_earlier_nothing_new">Không có gì mới trong các tin nhắn vừa tải. Các tin nhắn trước đó có thể còn nhiều nội dung hơn.</string>
+    <string name="session_permission_always_allowed">Đã luôn cho phép %1$s</string>
+    <string name="session_permission_only_once">Chỉ một lần</string>
+    <string name="session_permission_allowed_once_only">Chỉ cho phép một lần</string>
+    <string name="session_permission_undo_failed">Không thể xóa quyền đã lưu</string>
+    <string name="session_permission_deny_placeholder">Cho OpenCode biết nên làm gì khác…</string>
+    <string name="session_permission_deny_and_send">Từ chối và gửi</string>
 </resources>

@@ -1063,7 +1063,7 @@ private class AboveComposerPadding(
     private val bridge: SessionScrollEdgeBridge,
 ) : PaddingValues {
     override fun calculateTopPadding(): Dp = top
-    override fun calculateBottomPadding(): Dp = bottomObstruction + bridge.composerHeight.dp
+    override fun calculateBottomPadding(): Dp = bottomObstruction + (bridge.composerHeight + bridge.extraBottomPadding).dp
     override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp = 0.dp
     override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp = 0.dp
 }

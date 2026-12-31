@@ -337,4 +337,10 @@
     <string name="session_media_loading_earlier">တင်နေသည်…</string>
     <string name="session_media_earlier_failed">အစောပိုင်း မက်ဆေ့ဂျ်များကို မဖွင့်နိုင်ပါ။ သင့်ချိတ်ဆက်မှုကို စစ်ပြီး ပြန်ကြိုးစားပါ။</string>
     <string name="session_media_earlier_nothing_new">ယခုလေးတင် ဖွင့်ထားသော မက်ဆေ့ဂျ်များတွင် အသစ်ဘာမှ မရှိပါ။ ပိုစောသော မက်ဆေ့ဂျ်များတွင် ရှိနိုင်ပါသည်။</string>
+    <string name="session_permission_always_allowed">%1$s ကို အမြဲခွင့်ပြုထားသည်</string>
+    <string name="session_permission_only_once">တစ်ကြိမ်သာ</string>
+    <string name="session_permission_allowed_once_only">တစ်ကြိမ်သာ ခွင့်ပြုထားသည်</string>
+    <string name="session_permission_undo_failed">သိမ်းထားသည့် ခွင့်ပြုချက်ကို မဖယ်ရှားနိုင်ပါ</string>
+    <string name="session_permission_deny_placeholder">OpenCode ကို ဘယ်လိုပြောင်းလုပ်ရမလဲ ပြောပြပါ…</string>
+    <string name="session_permission_deny_and_send">ငြင်းဆိုပြီး ပို့ပါ</string>
 </resources>

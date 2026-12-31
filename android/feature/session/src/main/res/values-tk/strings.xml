@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Ýüklenýär…</string>
     <string name="session_media_earlier_failed">Öňki habarlary ýükläp bolmady. Baglanyşygyňyzy barlap, täzeden synanyşyň.</string>
     <string name="session_media_earlier_nothing_new">Täze ýüklenen habarlarda bu ýerde täzelik ýok. Has öňkülerde has köp zat bolmagy mümkin.</string>
+    <string name="session_permission_always_allowed">%1$s üçin elmydama rugsat berildi</string>
+    <string name="session_permission_only_once">Diňe bir gezek</string>
+    <string name="session_permission_allowed_once_only">Diňe bir gezek rugsat berildi</string>
+    <string name="session_permission_undo_failed">Saklanan rugsady aýryp bolmady</string>
+    <string name="session_permission_deny_placeholder">OpenCode-a başgaça näme etmelidigini aýdyň…</string>
+    <string name="session_permission_deny_and_send">Inkär et we iber</string>
 </resources>

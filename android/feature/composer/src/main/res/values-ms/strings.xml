@@ -78,7 +78,25 @@
     <string name="composer_request_summary_show_command_action">Tunjukkan arahan penuh</string>
     <string name="composer_request_summary_show_details_action">Tunjukkan butiran penuh</string>
     <string name="composer_request_allow_once">Benarkan sekali</string>
+    <string name="composer_request_allow">Benarkan</string>
     <string name="composer_request_sending_description">Menghantar</string>
+    <string name="composer_permission_command">Jalankan arahan ini?</string>
+    <string name="composer_permission_commands">Jalankan arahan-arahan ini?</string>
+    <string name="composer_permission_read">Baca fail ini?</string>
+    <string name="composer_permission_reads">Baca fail-fail ini?</string>
+    <string name="composer_permission_edit">Sunting fail ini?</string>
+    <string name="composer_permission_edits">Sunting fail-fail ini?</string>
+    <string name="composer_permission_directory">Akses direktori luaran ini?</string>
+    <string name="composer_permission_fetch">Ambil URL ini?</string>
+    <string name="composer_permission_api">Panggil API OpenCode?</string>
+    <string name="composer_permission_search">Cari di web?</string>
+    <string name="composer_permission_glob">Cari fail yang sepadan?</string>
+    <string name="composer_permission_grep">Cari kandungan fail?</string>
+    <string name="composer_permission_skill">Muatkan kemahiran ini?</string>
+    <string name="composer_permission_question">Tanya soalan?</string>
+    <string name="composer_permission_todos">Kemas kini senarai tugas?</string>
+    <string name="composer_permission_task">Mulakan subagen ini?</string>
+    <string name="composer_permission_tool">Benarkan %1$s?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Diminta oleh %1$s</string>

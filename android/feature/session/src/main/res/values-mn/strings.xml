@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Ачааж байна…</string>
     <string name="session_media_earlier_failed">Өмнөх мессежүүдийг ачаалж чадсангүй. Холболтоо шалгаад дахин оролдоно уу.</string>
     <string name="session_media_earlier_nothing_new">Дөнгөж ачаалсан мессежүүдэд шинэ зүйл алга. Үүнээс өмнөх мессежүүдэд байж магадгүй.</string>
+    <string name="session_permission_always_allowed">Үргэлж зөвшөөрсөн: %1$s</string>
+    <string name="session_permission_only_once">Зөвхөн нэг удаа</string>
+    <string name="session_permission_allowed_once_only">Зөвхөн нэг удаа зөвшөөрсөн</string>
+    <string name="session_permission_undo_failed">Хадгалсан зөвшөөрлийг арилгаж чадсангүй</string>
+    <string name="session_permission_deny_placeholder">OpenCode-д өөрөөр юу хийхийг хэлнэ үү…</string>
+    <string name="session_permission_deny_and_send">Үгүйсгээд илгээх</string>
 </resources>

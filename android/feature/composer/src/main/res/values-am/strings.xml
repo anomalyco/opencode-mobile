@@ -80,7 +80,25 @@
     <string name="composer_request_summary_show_command_action">ሙሉ ትዕዛዙን አሳይ</string>
     <string name="composer_request_summary_show_details_action">ሙሉ ዝርዝሮቹን አሳይ</string>
     <string name="composer_request_allow_once">አንድ ጊዜ ፍቀድ</string>
+    <string name="composer_request_allow">ፍቀድ</string>
     <string name="composer_request_sending_description">በመላክ ላይ</string>
+    <string name="composer_permission_command">ይህን ትዕዛዝ ያሂድ?</string>
+    <string name="composer_permission_commands">እነዚህን ትዕዛዞች ያሂድ?</string>
+    <string name="composer_permission_read">ይህን ፋይል ያንብብ?</string>
+    <string name="composer_permission_reads">እነዚህን ፋይሎች ያንብብ?</string>
+    <string name="composer_permission_edit">ይህን ፋይል ያርትዕ?</string>
+    <string name="composer_permission_edits">እነዚህን ፋይሎች ያርትዕ?</string>
+    <string name="composer_permission_directory">ወደዚህ የውጭ ማውጫ ይድረስ?</string>
+    <string name="composer_permission_fetch">ይህን URL ያምጣ?</string>
+    <string name="composer_permission_api">የOpenCode APIን ይጥራ?</string>
+    <string name="composer_permission_search">በድር ላይ ይፈልግ?</string>
+    <string name="composer_permission_glob">የሚዛመዱ ፋይሎችን ያግኝ?</string>
+    <string name="composer_permission_grep">በፋይል ይዘቶች ውስጥ ይፈልግ?</string>
+    <string name="composer_permission_skill">ይህን ክህሎት ይጫን?</string>
+    <string name="composer_permission_question">ጥያቄ ይጠይቅ?</string>
+    <string name="composer_permission_todos">የተግባር ዝርዝሩን ያዘምን?</string>
+    <string name="composer_permission_task">ይህን ንዑስ ወኪል ያስጀምር?</string>
+    <string name="composer_permission_tool">%1$s ይፈቀድ?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">የጠየቀው፦ %1$s</string>

@@ -9,7 +9,7 @@ extension SessionView {
 
   var composerArea: some View {
     ComposerKeyboardMorph(
-      focused: messageFieldFocused || onePicker.searchFocused || commentingQuoteID != nil,
+      focused: messageFieldFocused || onePicker.searchFocused || commentingQuoteID != nil || store.requestDock.denyingPermissionID != nil,
       expanded: composerPresentation.expanded,
       pinned: composerPinnedExpanded,
       reducedMotion: reducedMotion
@@ -188,7 +188,7 @@ extension SessionView {
   var composerSwipeYields: Bool { composerSwipeYields(from: nil) }
 
   func composerSwipeYields(from start: CGPoint?) -> Bool {
-    onePicker.isShown || commentingQuoteID != nil || Self.composerSwipeYields(
+    onePicker.isShown || commentingQuoteID != nil || store.requestDock.denyingPermissionID != nil || Self.composerSwipeYields(
       dictationHold: store.dictationHold,
       attachmentMenu: attachmentMenu,
       attachmentMenuTouching: attachmentMenuPress.isTouching,
@@ -630,7 +630,7 @@ extension SessionView {
   /// in place (`RequestDockView.lastShown`).
   private func requestPanel(isShown: Bool) -> some View {
     RequestPanelCap(cap: requestPanelMaxHeight, gesture: requestPanelGesture) {
-      RequestDockView(store: store, isKeyboardUp: messageFieldFocused, gesture: requestPanelGesture, cap: requestPanelMaxHeight)
+      RequestDockView(store: store, isKeyboardUp: messageFieldFocused || store.requestDock.denyingPermissionID != nil, gesture: requestPanelGesture, cap: requestPanelMaxHeight)
     }
       // The glass's shape, for controls concentric with its corners.
       .containerShape(.rect(cornerRadius: RequestDockView.cornerRadius))
@@ -800,7 +800,7 @@ extension SessionView {
               : AttachmentRemoval.transition(reduceMotion: reducedMotion)))
             .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
             .allowsHitTesting(!recording && !scrollEdgeBridge.sendTransition.images.isSending)
-            .accessibilityHidden(recording || commentingQuoteID != nil || scrollEdgeBridge.sendTransition.images.isSending)
+            .accessibilityHidden(recording || commentingQuoteID != nil || store.isDockingPermission || scrollEdgeBridge.sendTransition.images.isSending)
             .composerFolds()
         }
 
@@ -880,7 +880,7 @@ extension SessionView {
                   },
                   onLineGrowth: recording ? nil : { composerLineGrowth.trigger($0) },
                   onDropTargetedChange: { isImageDropTargeted = $0 },
-                  refusesFocus: { [onePicker, covered = floatingCallCovers || commentingQuoteID != nil] in onePicker.isOpen || covered },
+                  refusesFocus: { [onePicker, covered = floatingCallCovers || commentingQuoteID != nil || store.isDockingPermission] in onePicker.isOpen || covered },
                   returnKeySends: store.returnKeySends,
                   sendTransition: scrollEdgeBridge.sendTransition,
                   autocompleteBridge: configuredAutocompleteBridge,
@@ -899,7 +899,7 @@ extension SessionView {
           .background { if ComposerExpandTrace.isEnabled { ComposerExpandProbeView(role: .input) } }
           #endif
           .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
-          .accessibilityHidden(recording || commentingQuoteID != nil)
+          .accessibilityHidden(recording || commentingQuoteID != nil || store.isDockingPermission)
           // In a leaf of its own: only it observes every keystroke.
           .modifier(ComposerDraftWatch(store: store) { old, new in
             // The photo sheet rests on the keyboard over the field: typing
@@ -964,7 +964,7 @@ extension SessionView {
           .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
           // The bar replaces these, the run's Stop included, so its own ■
           // (Stop recording) is the only Stop while dictating.
-          .accessibilityHidden(recording || commentingQuoteID != nil)
+          .accessibilityHidden(recording || commentingQuoteID != nil || store.isDockingPermission)
         }
         .overlay(alignment: .bottom) {
           if let hold = shownDictationHold {

@@ -359,4 +359,10 @@
     <string name="session_media_loading_earlier">Notiek ielāde…</string>
     <string name="session_media_earlier_failed">Neizdevās ielādēt iepriekšējās ziņas. Pārbaudi savienojumu un mēģini vēlreiz.</string>
     <string name="session_media_earlier_nothing_new">Tikko ielādētajās ziņās nekā jauna nav. Iepriekšējās var saturēt vairāk.</string>
+    <string name="session_permission_always_allowed">Vienmēr atļauts: %1$s</string>
+    <string name="session_permission_only_once">Tikai vienreiz</string>
+    <string name="session_permission_allowed_once_only">Atļauts tikai vienreiz</string>
+    <string name="session_permission_undo_failed">Neizdevās noņemt saglabāto atļauju</string>
+    <string name="session_permission_deny_placeholder">Pasaki OpenCode, ko darīt citādi…</string>
+    <string name="session_permission_deny_and_send">Liegt un sūtīt</string>
 </resources>

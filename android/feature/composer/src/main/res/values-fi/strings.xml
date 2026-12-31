@@ -80,7 +80,25 @@
     <string name="composer_request_summary_show_command_action">Näytä koko komento</string>
     <string name="composer_request_summary_show_details_action">Näytä kaikki tiedot</string>
     <string name="composer_request_allow_once">Salli kerran</string>
+    <string name="composer_request_allow">Salli</string>
     <string name="composer_request_sending_description">Lähetetään</string>
+    <string name="composer_permission_command">Suoritetaanko tämä komento?</string>
+    <string name="composer_permission_commands">Suoritetaanko nämä komennot?</string>
+    <string name="composer_permission_read">Luetaanko tämä tiedosto?</string>
+    <string name="composer_permission_reads">Luetaanko nämä tiedostot?</string>
+    <string name="composer_permission_edit">Muokataanko tätä tiedostoa?</string>
+    <string name="composer_permission_edits">Muokataanko näitä tiedostoja?</string>
+    <string name="composer_permission_directory">Sallitaanko pääsy tähän ulkoiseen hakemistoon?</string>
+    <string name="composer_permission_fetch">Noudetaanko tämä URL?</string>
+    <string name="composer_permission_api">Kutsutaanko OpenCode-API:a?</string>
+    <string name="composer_permission_search">Haetaanko verkosta?</string>
+    <string name="composer_permission_glob">Etsitäänkö vastaavia tiedostoja?</string>
+    <string name="composer_permission_grep">Haetaanko tiedostojen sisällöstä?</string>
+    <string name="composer_permission_skill">Ladataanko tämä taito?</string>
+    <string name="composer_permission_question">Esitetäänkö kysymys?</string>
+    <string name="composer_permission_todos">Päivitetäänkö tehtäväluettelo?</string>
+    <string name="composer_permission_task">Käynnistetäänkö tämä aliagentti?</string>
+    <string name="composer_permission_tool">Sallitaanko %1$s?</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Pyytäjä: %1$s</string>

@@ -348,4 +348,10 @@
     <string name="session_media_loading_earlier">Ladataan…</string>
     <string name="session_media_earlier_failed">Aiempien viestien lataus epäonnistui. Tarkista yhteytesi ja yritä uudelleen.</string>
     <string name="session_media_earlier_nothing_new">Juuri ladatuissa viesteissä ei ole mitään uutta. Aiemmissa voi olla lisää.</string>
+    <string name="session_permission_always_allowed">Sallittu aina: %1$s</string>
+    <string name="session_permission_only_once">Vain kerran</string>
+    <string name="session_permission_allowed_once_only">Sallittu vain kerran</string>
+    <string name="session_permission_undo_failed">Tallennetun luvan poistaminen epäonnistui</string>
+    <string name="session_permission_deny_placeholder">Kerro OpenCodelle, mitä tehdä toisin…</string>
+    <string name="session_permission_deny_and_send">Kiellä ja lähetä</string>
 </resources>
