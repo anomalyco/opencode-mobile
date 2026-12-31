@@ -300,6 +300,7 @@ extension SessionView {
   private func holdToDictateButton(@ViewBuilder label: () -> some View) -> some View {
     HoldToDictateButton(
       isEnabled: store.dictationHold?.isLocked != true,
+      isActive: { store.isSceneActive },
       onTouchDown: { DictationLatency.touchDown(uptime: $0) },
       onBegan: { beginDictationHold() },
       onDrag: { dictationDrag = $0 },

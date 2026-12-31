@@ -170,7 +170,9 @@ extension SessionFeatureTests {
     let claims = LockIsolated(0)
     let captures = LockIsolated(0)
     let micsStopped = LockIsolated(0)
+    let releases = LockIsolated(0)
     let modelsStarted = LockIsolated(0)
+    let modelResults = LockIsolated<AsyncThrowingStream<DictationResult, Error>.Continuation?>(nil)
     /// What reached the model, one value per buffer.
     let heard = LockIsolated<[Int16]>([])
     let modelLoaded = LiveDictationTests.Gate()
@@ -199,7 +201,7 @@ extension SessionFeatureTests {
           self.input.setValue(input)
           return DictationCapture(format: self.format) { self.micsStopped.withValue { $0 += 1 } }
         },
-        releaseSession: { _, _ in },
+        releaseSession: { _, _ in self.releases.withValue { $0 += 1 } },
         loadModel: {
           await self.modelLoaded.wait()
           return DictationModel(
@@ -208,6 +210,7 @@ extension SessionFeatureTests {
               let (audio, builder) = AsyncStream<AnalyzerInput>.makeStream()
               input.connect(converter: BufferConverter(from: format, to: self.analyzerFormat), builder: builder)
               let (results, continuation) = AsyncThrowingStream<DictationResult, Error>.makeStream()
+              self.modelResults.setValue(continuation)
               Task {
                 for await item in audio {
                   let buffer = item.buffer
@@ -233,6 +236,14 @@ extension SessionFeatureTests {
         stop: { await live.stop($0) },
         cancel: { await live.cancel($0) }
       )
+    }
+
+    /// The model ends its results stream on its own, with no user Stop.
+    func endModelStream() {
+      modelResults.withValue {
+        $0?.finish()
+        $0 = nil
+      }
     }
 
     /// The mic hears a buffer whose samples all convert to `value`.
@@ -298,6 +309,36 @@ extension SessionFeatureTests {
     await store.receive(\.dictationStopped)
     #expect(store.state.dictationPhase == .idle)
     #expect(mic.micsStopped.value == 1)
+  }
+
+  /// The speech model ending its results while recording (no user Stop) still
+  /// stops capture and releases the audio session instead of leaving the mic
+  /// running after the bar returns to idle.
+  @Test
+  func aModelEndingItsResultsWhileRecordingStopsTheMicAndReleasesTheSession() async {
+    let mic = PressMic()
+    let store = TestStore(initialState: makeState()) { SessionFeature() } withDependencies: {
+      $0.dictation = mic.client
+      $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in
+        Issue.record("A spontaneous model end must not send")
+      }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.micPressBegan)
+    await store.receive(.dictationReady) { $0.dictationPhase = .recording }
+    await mic.modelLoaded.open()
+    await mic.until { mic.modelResults.value != nil }
+    #expect(mic.modelsStarted.value == 1)
+    #expect(mic.micIsOn)
+    mic.endModelStream()
+    await store.receive(\.dictationStopped)
+    await mic.until { !mic.micIsOn && mic.releases.value == 1 }
+    #expect(!mic.micIsOn, "the mic outlived the model's results stream")
+    #expect(mic.releases.value == 1, "the audio session stayed claimed")
+    #expect(store.state.dictationPhase == .idle)
+    #expect(store.state.draft.isEmpty)
+    await store.finish()
   }
 
   /// Cancelling the press throws away what the mic heard before the model
@@ -403,6 +444,8 @@ extension SessionFeatureTests {
 
   /// The microphone permission prompt takes the touch, so the finger lifts
   /// while setup is still waiting on Allow. Recording must carry on locked.
+  /// This is also what a still hold released after its 150 ms timer was
+  /// delayed past lift does when it commits at the lift (see `MicPress`).
   @Test
   func releasingWhilePreparingLocksTheRecordingInsteadOfStopping() async {
     let (transcripts, feed) = AsyncThrowingStream<String, Error>.makeStream()
@@ -714,6 +757,164 @@ extension SessionFeatureTests {
     // This screen's own background reads are still in flight; cancel them to settle the test.
     #expect(store.state.familyRead.isInFlight)
     await store.skipInFlightEffects()
+  }
+
+  /// An empty partial transcript is not silence: audio heard while the model
+  /// loads keeps an interrupted recording locked, and its delayed first words
+  /// still land.
+  @Test
+  func anInterruptedRecordingKeepsCapturedAudioAndDelayedFirstWords() async {
+    let (transcripts, feed) = AsyncThrowingStream<String, Error>.makeStream()
+    let cancels = LockIsolated(0)
+    let store = TestStore(initialState: makeState(draft: "Keep")) { SessionFeature() } withDependencies: {
+      $0.dictation.begin = { input in
+        Self.feedSampleVoiceAudio(into: input)
+        return 1
+      }
+      $0.dictation.start = { _ in transcripts }
+      $0.dictation.stop = { _ in feed.finish() }
+      $0.dictation.cancel = { _ in
+        cancels.withValue { $0 += 1 }
+        feed.finish()
+      }
+      $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in
+        Issue.record("An interrupted press must not send")
+      }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.micPressBegan)
+    await store.receive(.dictationReady) { $0.dictationPhase = .recording }
+    await store.send(.micPressInterrupted) {
+      $0.dictationHold?.isLocked = true
+      $0.dictationHold?.armed = nil
+    }
+    #expect(store.state.dictationHold?.isLocked == true)
+    #expect(store.state.dictationPhase == .recording)
+    #expect(cancels.value == 0)
+
+    feed.yield("delayed first words")
+    await store.receive(.dictationUpdated("delayed first words")) {
+      $0.dictationHold?.text = "Keep delayed first words"
+    }
+    #expect(store.state.dictationHold?.text == "Keep delayed first words")
+    await store.send(.micPressCancelled) {
+      $0.dictationPhase = .idle
+      $0.dictationHold = nil
+    }
+    await store.finish()
+    #expect(cancels.value == 1)
+    #expect(store.state.draft == "Keep")
+  }
+
+  /// With Send Voice as Audio on, an interrupted recording with captured PCM
+  /// and no transcript ever still preserves its audio attachment.
+  @Test
+  func anInterruptedAudioOnlyRecordingPreservesItsCapturedPCM() async throws {
+    let session = testSession()
+    var state = makeState(session: session, draft: "Listen:")
+    let model = OpenCodeModel(
+      modelID: "voice", providerID: "example", name: "Voice", inputs: ["audio"]
+    )
+    state.models = [model]
+    state.currentModel = model.ref
+    let originalSendVoiceAsAudio = state.sendVoiceAsAudio
+    state.$sendVoiceAsAudio.withLock { $0 = true }
+    defer { state.$sendVoiceAsAudio.withLock { $0 = originalSendVoiceAsAudio } }
+
+    let (transcripts, feed) = AsyncThrowingStream<String, Error>.makeStream()
+    let cancels = LockIsolated(0)
+    let sent = LockIsolated<[OpenCodeClient.PromptBody]>([])
+    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.dictation.begin = { input in
+        Self.feedSampleVoiceAudio(into: input)
+        return 1
+      }
+      $0.dictation.start = { _ in transcripts }
+      $0.dictation.stop = { _ in feed.finish() }
+      $0.dictation.cancel = { _ in
+        cancels.withValue { $0 += 1 }
+        feed.finish()
+      }
+      $0.openCodeClient.sendPrompt = { _, _, text, attachments, files, id, delivery in
+        sent.withValue {
+          $0.append(OpenCodeClient.promptBody(
+            messageID: id, text: text, attachments: attachments, files: files, delivery: delivery
+          ))
+        }
+      }
+      $0.openCodeClient.waitForIdle = OpenCodeClient.idleNow
+      $0.openCodeClient.getSession = { _, _ in session }
+      $0.openCodeClient.transcript = { _, _, _ in [] }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: []) }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.micPressBegan)
+    await store.receive(.dictationReady) { $0.dictationPhase = .recording }
+    await store.send(.micPressInterrupted) {
+      $0.dictationHold?.isLocked = true
+      $0.dictationHold?.armed = nil
+    }
+    #expect(store.state.dictationHold?.isLocked == true)
+    #expect(cancels.value == 0)
+
+    await store.send(.dictationSendTapped) {
+      $0.dictationPhase = .finishing(send: .steer)
+    }
+    await store.receive(\.deferredSendReady)
+    await store.finish()
+    #expect(cancels.value == 0)
+    let body = try #require(sent.value.first)
+    #expect(body.text == "Listen:")
+    #expect(body.files?.count == 1)
+    #expect(body.files?.first?.uri.hasPrefix("data:audio/wav;base64,") == true)
+    #expect(body.metadata?.voice == true)
+  }
+
+  /// The inactive-release path uses the same recorded-content policy: captured
+  /// PCM locks the recording instead of discarding it.
+  @Test
+  func releasingCapturedRecordingWhileInactiveLocksInsteadOfCancelling() async {
+    let (transcripts, feed) = AsyncThrowingStream<String, Error>.makeStream()
+    let cancels = LockIsolated(0)
+    let store = TestStore(initialState: makeState(draft: "Keep", hasRenderedFirstContentFrame: false)) {
+      SessionFeature()
+    } withDependencies: {
+      $0.dictation.begin = { input in
+        Self.feedSampleVoiceAudio(into: input)
+        return 1
+      }
+      $0.dictation.start = { _ in transcripts }
+      $0.dictation.stop = { _ in feed.finish() }
+      $0.dictation.cancel = { _ in
+        cancels.withValue { $0 += 1 }
+        feed.finish()
+      }
+      $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in
+        Issue.record("An inactive release must not send")
+      }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.micPressBegan)
+    await store.receive(.dictationReady) { $0.dictationPhase = .recording }
+    await store.send(.sceneActiveChanged(false)) { $0.isSceneActive = false }
+    await store.send(.micPressReleased) {
+      $0.dictationHold?.isLocked = true
+      $0.dictationHold?.armed = nil
+    }
+    #expect(store.state.dictationHold?.isLocked == true)
+    #expect(store.state.dictationPhase == .recording)
+    #expect(cancels.value == 0)
+    await store.send(.micPressCancelled) {
+      $0.dictationPhase = .idle
+      $0.dictationHold = nil
+    }
+    await store.finish()
+    #expect(store.state.draft == "Keep")
   }
 
   /// Try Again on a failed call takes the mic: the words heard so far wait

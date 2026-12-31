@@ -354,6 +354,7 @@ struct ShareView: View {
     HoldToDictateButton(
       // Locked or finishing, the bar owns the touches: none starts another.
       isEnabled: model.dictation.hold.map { !$0.isLocked && !model.dictation.phase.isFinishing } ?? model.canDictate,
+      isActive: { model.dictation.isHostActive },
       onBegan: beginDictationHold,
       onDrag: { dictationDrag = $0 },
       onArmed: { model.dictation.pressArmed($0) },

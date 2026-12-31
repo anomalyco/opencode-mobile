@@ -47,7 +47,8 @@ extension SessionFeature.State {
       return CarriedDictation(
         phase: dictationPhase, recording: dictationRecording, press: dictationPress, hold: dictationHold,
         transcript: dictation.transcript(in: draft), sending: sendingDictation,
-        isAnswer: isAnsweringRequest && hasLiveDictation
+        isAnswer: isAnsweringRequest && hasLiveDictation,
+        capture: dictation.capture
       )
     }
 
@@ -85,6 +86,7 @@ extension SessionFeature.State {
       dictationRecording = carried.recording
       dictationPress = carried.press
       sendingDictation = carried.sending
+      dictation.capture = carried.capture
       guard carried.phase != .idle else { return }
       if carried.isAnswer {
         // An answer's words never land in another session: the mic stops

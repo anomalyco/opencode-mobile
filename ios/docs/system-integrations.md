@@ -153,12 +153,15 @@ feature”). It names nothing compiled out of the App Store build or behind Expe
   Settings › Experimental › Composer and compiled off in `APP_STORE`, mirrored to the
   App Group `UserDefaults` via `ShareDictationSettings` / `ShareInboxClient.syncDictation`)
   is the composer's dictation (docs/composer.md): the same `mic` beside Send, the same
-  press (`HoldToDictateButton`, recording from `touchesBegan`), and the same bar. Touch and
+  press (`HoldToDictateButton`, committing only on a clean tap release or after a 150 ms
+  still hold, so a brush or slide before then starts nothing), and the same bar. Touch and
   hold records and letting go sends; sliding up 56 pt locks hands-free, sliding left 96 pt
   cancels; a tap (under 0.3 s, under 10 pt) locks; letting go while the mic is still
-  starting, or the system taking the touch, locks too. Holding grows the 68 pt circle under
-  the finger, swelling with the voice, with the lock target and `chevron.up` above the
-  glass and `chevron.left` beside the × (`ShareDictationHoldLayer`). The composer folds to
+  starting, a slide-up lock, or a recording with captured audio (Share reports ready on
+  the first audio buffer) or words locks too, while an empty recording taken by the
+  system or released while the host is inactive cancels. Holding grows the
+  68 pt circle under the finger, swelling with the voice, with the lock target and
+  `chevron.up` above the glass and `chevron.left` beside the × (`ShareDictationHoldLayer`). The composer folds to
   its one-row control row (the `TextField` hidden but mounted and focused, so the keyboard
   never drops) and `ShareDictationScopeBar` takes it: × (red when cancel is armed), the
   warm-pearl `DotScopeView` following `ShareDictationController.levels`, and once locked

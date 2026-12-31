@@ -701,9 +701,14 @@ extra attempts; the identity is observational only (network-resilience.md).
   with a lock target; nothing travels across the composer and nothing uses blur or
   symbol transitions. Reduce Motion: height at once, opacity only.
   `testDictationFoldsTheComposerIntoACrispBar`.
-- Recording starts at touch-down, held or tapped: the mic's touch is UIKit's
-  (`MicPressRecognizer`), and `micPressBegan` starts the mic from the reducer
-  (`DictationClient.begin`). Tap vs hold is decided at lift.
+- A press commits on a clean tap release or after a short still hold (0.15 s,
+  `DictationHoldTracker`): a brush, a slide past the tap slop, or a system
+  cancellation before then starts nothing. The mic's touch is UIKit's
+  (`MicPressRecognizer`); committing sends `micPressBegan`, which starts the
+  mic from the reducer (`DictationClient.begin`). Tap vs hold is decided at
+  lift, including the finger's final position on lift. An uncommitted lift
+  while the app is inactive starts nothing, and a committed tap going
+  inactive takes the interruption policy instead of locking.
 - Every press has a token (`dictationPress`): late stops/cancels only end their own
   press; one landing before the mic started keeps it from ever starting. A press never
   claims the session once a call has, and none starts while a call holds the composer
@@ -727,7 +732,7 @@ extra attempts; the identity is observational only (network-resilience.md).
   Inside the composer's glass, opacity and `accessibilityHidden` never reach VoiceOver or
   Voice Control. `ComposerTouchTargetTests`, `RequestAnswerTests`.
 - `DictationLatency` measures from the touch timestamp.
-  `testHoldStartsCaptureAtTouchDownLikeATap`.
+  `testHoldCommitsAfterAStillHoldLikeATap`.
 - **Dictation audio** (`DictationAudio`, `Composer/DictationAudio.swift`; presses in
   `LiveDictation`, `Composer/LiveDictation.swift`). Dictation listens
   alongside whatever plays and never as a call: `.playAndRecord`, mode `.default`,
@@ -792,10 +797,13 @@ extra attempts; the identity is observational only (network-resilience.md).
   (`DictationError.userMessage`); typing clears any stale composer error.
   `DictationAudioTests`, `DictationHoldReportingTests`, `LiveDictationTests`.
 - A recording survives backgrounding and session switches but never sends on its own:
-  a pending send lands in the draft; a held touch ending while inactive locks instead.
-  An audio interruption finalizes into the draft, unsent. On a switch the new detail
-  adopts the recording locked (`HomeFeature.State.carryDictation`); what was typed
-  beside it returns to its own session (`sharedDrafts`).
+  a pending send lands in the draft. A held touch ending while inactive or taken by
+  the system locks when setup is preparing (the permission prompt), a slide-up lock
+  is armed, or audio or words were captured; one interrupted before any content was
+  recorded cancels instead (`DictationHoldTracker.interruption`). An audio interruption finalizes into the draft,
+  unsent. On a switch the new detail adopts the recording locked
+  (`HomeFeature.State.carryDictation`); what was typed beside it returns to its own
+  session (`sharedDrafts`).
 - Hands-free recording shows a Live Activity (`DictationLiveActivity`: mic, session
   title or “New session”, timer, Stop). Its Stop (`StopDictationIntent`) finishes into
   the draft and never sends.

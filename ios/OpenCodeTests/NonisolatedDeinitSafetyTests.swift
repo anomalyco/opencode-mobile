@@ -92,6 +92,7 @@ struct NonisolatedDeinitSafetyTests {
       }
     ))
     press?.began(at: ProcessInfo.processInfo.systemUptime)
+    press?.holdElapsed()
     DeinitTaskLocalProbe.$active.withValue(true) {
       press = nil
     }
@@ -119,6 +120,7 @@ struct NonisolatedDeinitSafetyTests {
       }
     ))
     press?.began(at: ProcessInfo.processInfo.systemUptime)
+    press?.holdElapsed()
     // Capture directly in the detached task instead of an outer `let`, whose
     // Debug lifetime extends past the `await` and deadlocks.
     let releaser = Task.detached { [captured = press] in

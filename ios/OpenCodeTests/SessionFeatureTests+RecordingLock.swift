@@ -309,9 +309,9 @@ extension SessionFeatureTests {
     }
   }
 
-  /// A held mic whose touch the system takes (Control Center, a call
-  /// banner, another finger, the app leaving) carries on locked: the user
-  /// chooses Stop or Send, whether nothing, lock, or cancel was armed.
+  /// A held mic that has heard words whose touch the system takes (Control
+  /// Center, a call banner, another finger, the app leaving) carries on
+  /// locked: the user chooses Stop or Send, whatever was armed.
   @Test
   func aStolenTouchLocksTheRecordingInsteadOfSending() async {
     for arm in [SessionFeature.State.DictationHold.Arm?.none, .lock, .cancel] {
@@ -344,6 +344,175 @@ extension SessionFeatureTests {
       #expect(store.state.draft == "Check the failing test suite", "armed: \(String(describing: arm))")
       #expect(store.state.items.isEmpty)
     }
+  }
+
+  /// A silent recording taken by the system cancels unless the finger slid
+  /// up onto the lock target first.
+  @Test
+  func anInterruptedSilentRecordingKeepsOnlyAnArmedLock() async {
+    for arm in [SessionFeature.State.DictationHold.Arm?.none, .lock, .cancel] {
+      let (transcripts, feed) = AsyncThrowingStream<String, Error>.makeStream()
+      let cancels = LockIsolated(0)
+      let store = TestStore(initialState: makeState(draft: "Keep")) { SessionFeature() } withDependencies: {
+        $0.dictation.start = { _ in transcripts }
+        $0.dictation.stop = { _ in feed.finish() }
+        $0.dictation.cancel = { _ in
+          cancels.withValue { $0 += 1 }
+          feed.finish()
+        }
+        $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in
+          Issue.record("An interrupted silent press must not send")
+        }
+      }
+      store.exhaustivity = .off(showSkippedAssertions: false)
+
+      await store.send(.micPressBegan)
+      await store.receive(.dictationReady) { $0.dictationPhase = .recording }
+      if let arm { await store.send(.micPressArmed(arm)) }
+      if arm == .lock {
+        await store.send(.micPressInterrupted) {
+          $0.dictationHold?.isLocked = true
+          $0.dictationHold?.armed = nil
+        }
+        #expect(store.state.dictationHold?.isLocked == true, "armed: \(String(describing: arm))")
+        #expect(store.state.dictationPhase == .recording)
+        await store.send(.micPressCancelled) {
+          $0.dictationPhase = .idle
+          $0.dictationHold = nil
+        }
+      } else {
+        await store.send(.micPressInterrupted) {
+          $0.dictationPhase = .idle
+          $0.dictationHold = nil
+        }
+        #expect(store.state.dictationPhase == .idle, "armed: \(String(describing: arm))")
+      }
+      await store.finish()
+      #expect(cancels.value == 1, "armed: \(String(describing: arm))")
+      #expect(store.state.draft == "Keep")
+      #expect(store.state.items.isEmpty)
+    }
+  }
+
+  /// UIKit can end a resting finger's touch as the scene goes inactive
+  /// before anything was said: discard it instead of locking it on.
+  @Test
+  func releasingSilentRecordingWhileInactiveCancelsInsteadOfLocking() async {
+    let (transcripts, feed) = AsyncThrowingStream<String, Error>.makeStream()
+    let cancels = LockIsolated(0)
+    let store = TestStore(initialState: makeState(draft: "Keep", hasRenderedFirstContentFrame: false)) {
+      SessionFeature()
+    } withDependencies: {
+      $0.dictation.start = { _ in transcripts }
+      $0.dictation.stop = { _ in
+        Issue.record("A silent press ended as the app left must cancel, not stop")
+      }
+      $0.dictation.cancel = { _ in
+        cancels.withValue { $0 += 1 }
+        feed.finish()
+      }
+      $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in
+        Issue.record("A silent press ended as the app left must not send")
+      }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.micPressBegan)
+    await store.receive(.dictationReady) { $0.dictationPhase = .recording }
+    await store.send(.sceneActiveChanged(false)) { $0.isSceneActive = false }
+    await store.send(.micPressReleased) {
+      $0.dictationPhase = .idle
+      $0.dictationHold = nil
+    }
+    await store.finish()
+    #expect(cancels.value == 1)
+    #expect(store.state.isDictating == false)
+    #expect(store.state.dictationHold == nil)
+    #expect(store.state.draft == "Keep")
+    #expect(store.state.items.isEmpty)
+  }
+
+  /// An unlocked hold already finishing its Stop keeps its last words if the
+  /// finger lifts as the scene goes inactive: it locks, never cancels.
+  @Test
+  func releasingAnUnlockedFinishingHoldWhileInactiveNeverCancelsItsWords() async {
+    let (transcripts, feed) = AsyncThrowingStream<String, Error>.makeStream()
+    let stops = LockIsolated(0)
+    let store = TestStore(initialState: makeState(draft: "Keep", hasRenderedFirstContentFrame: false)) {
+      SessionFeature()
+    } withDependencies: {
+      $0.dictation.start = { _ in transcripts }
+      $0.dictation.stop = { _ in
+        stops.withValue { $0 += 1 }
+      }
+      $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in
+        Issue.record("Finishing a hold as the app left must not send")
+      }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+
+    await store.send(.micPressBegan)
+    await store.receive(.dictationReady) { $0.dictationPhase = .recording }
+    await store.send(.dictationInsertTapped) { $0.dictationPhase = .finishing(send: nil) }
+    await store.send(.sceneActiveChanged(false)) { $0.isSceneActive = false }
+    await store.send(.micPressReleased) { $0.dictationHold?.isLocked = true }
+    #expect(store.state.dictationPhase == .finishing(send: nil))
+    #expect(store.state.dictationHold?.isLocked == true)
+    feed.yield("final words")
+    feed.finish()
+    await store.receive(\.dictationUpdated) { $0.dictationHold?.text = "Keep final words" }
+    await store.receive(\.dictationStopped) {
+      $0.dictationPhase = .idle
+      $0.dictationHold = nil
+      $0.draft = "Keep final words"
+    }
+    await store.finish()
+    #expect(stops.value == 1)
+    #expect(store.state.draft == "Keep final words")
+    #expect(store.state.items.isEmpty)
+  }
+
+  /// A still hold whose 150 ms timer fired after lift commits at the lift;
+  /// its immediate release meets the release-while-preparing rule and locks.
+  @Test
+  func aStillHoldCommittedAtLiftReleasesBeforeReadyAndLocks() async {
+    let (allow, allowed) = AsyncStream<Void>.makeStream()
+    let (transcripts, feed) = AsyncThrowingStream<String, Error>.makeStream()
+    var actions: [SessionFeature.Action] = []
+    let press = MicPress(callbacks: MicPressCallbacks(
+      onBegan: { actions.append(.micPressBegan) },
+      onDrag: { _ in },
+      onArmed: { actions.append(.micPressArmed($0)) },
+      onReleased: { actions.append(.micPressReleased) },
+      onLocked: { actions.append(.micPressLocked) },
+      onInterrupted: { actions.append(.micPressInterrupted) }
+    ))
+    press.began(at: ProcessInfo.processInfo.systemUptime)
+    press.ended(after: 0.5, cancelled: false)
+    #expect(actions == [.micPressBegan, .micPressReleased])
+
+    let store = TestStore(initialState: makeState()) { SessionFeature() } withDependencies: {
+      $0.dictation.start = { _ in
+        for await _ in allow { break }
+        return transcripts
+      }
+      $0.dictation.stop = { _ in feed.finish() }
+      $0.dictation.cancel = { _ in feed.finish() }
+      $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in
+        Issue.record("A release before ready must not send")
+      }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    for action in actions { await store.send(action) }
+    #expect(store.state.dictationPhase == .preparing)
+    #expect(store.state.dictationHold?.isLocked == true)
+    allowed.yield()
+    await store.receive(.dictationReady) { $0.dictationPhase = .recording }
+    await store.send(.micPressCancelled) {
+      $0.dictationPhase = .idle
+      $0.dictationHold = nil
+    }
+    await store.finish()
   }
 
   /// The permission prompt takes the touch while setup waits on Allow:
@@ -807,7 +976,7 @@ extension SessionFeatureTests {
     await store.skipInFlightEffects()
   }
 
-  private nonisolated static func feedSampleVoiceAudio(into input: DictationInput) {
+  nonisolated static func feedSampleVoiceAudio(into input: DictationInput) {
     let format = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true)!
     let pcm = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 2)!
     pcm.frameLength = 2

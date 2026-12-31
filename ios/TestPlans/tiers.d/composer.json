@@ -50,7 +50,7 @@
         "SessionLabTests/testTappingTheMicChangesEachControlInPlace",
         "SessionLabTests/testDictationBarReplacesTheRunsStop",
         "SessionLabTests/testHoldShowsTheCircleLockTargetAndBarAtOnce",
-        "SessionLabTests/testHoldStartsCaptureAtTouchDownLikeATap",
+        "SessionLabTests/testHoldCommitsAfterAStillHoldLikeATap",
         "SessionLabTests/testDictationHoldArmsAndCommitsOnRelease",
         "SessionLabTests/testComposerSendContinuity",
         "SessionLabTests/testDeletingDraftLinesLeavesNoGap",
