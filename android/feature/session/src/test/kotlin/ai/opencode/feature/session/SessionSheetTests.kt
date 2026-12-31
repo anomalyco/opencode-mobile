@@ -613,7 +613,7 @@ class SessionSheetTests {
         val store = h.sheetStore {
             client {
                 copy(
-                    forkSession = { _, id ->
+                    forkSession = { _, id, _ ->
                         assertEquals("ses_sheet", id)
                         forked
                     },
@@ -630,7 +630,7 @@ class SessionSheetTests {
 
     @Test fun failedForkStaysPut() = sessionTest { h ->
         val store = h.sheetStore {
-            client { copy(forkSession = { _, _ -> throw OpenCodeClientError(message = "Session not found", statusCode = 404) }) }
+            client { copy(forkSession = { _, _, _ -> throw OpenCodeClientError(message = "Session not found", statusCode = 404) }) }
         }
         openSheet(store)
         store.send(sheet(SessionSheetFeature.Action.ForkTapped)) { it.updatingSheet { copy(operation = SessionSheetFeature.Operation.Forking) } }
