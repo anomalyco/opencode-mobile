@@ -37,8 +37,17 @@
 
     <!-- Pasted text -->
     <string name="composer_pasted_text_open_action">Hap tekstin</string>
+    <string name="composer_pasted_text_open_edit_action">Hap tekstin për ta parë ose redaktuar</string>
     <string name="composer_pasted_text_unwrap_description">Mos i mbështill rreshtat</string>
     <string name="composer_pasted_text_wrap_description">Mbështill rreshtat</string>
+    <string name="composer_pasted_text_edited">I redaktuar</string>
+    <string name="composer_pasted_text_more_description">Më shumë</string>
+    <string name="composer_pasted_text_discard_title">Të hidhen ndryshimet?</string>
+    <string name="composer_pasted_text_discard_confirm">Hidh ndryshimet</string>
+    <string name="composer_pasted_text_keep_editing">Vazhdo redaktimin</string>
+    <string name="composer_pasted_text_save_failed_title">Nuk u ruajtën dot ndryshimet</string>
+    <string name="composer_pasted_text_save_failed_message">Ky tekst i ngjitur nuk mund të redaktohet më në draft. Kopjo redaktimet e tua para mbylljes për t’i ruajtur.</string>
+    <string name="composer_pasted_text_copy_text">Kopjo tekstin</string>
 
     <!-- Permission request -->
     <string name="composer_request_always_allow">Lejo gjithmonë</string>
@@ -187,7 +196,6 @@
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Po ngarkohet, %1$s</string>
-    <!-- Diff preview -->
     <!-- Request dock -->
     <string name="composer_request_dismiss_failed">Nuk u largua dot kërkesa</string>
     <string name="composer_request_answer_failed">Nuk u dërgua dot përgjigjja</string>

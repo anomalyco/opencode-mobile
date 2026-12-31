@@ -37,8 +37,17 @@
 
     <!-- Pasted text -->
     <string name="composer_pasted_text_open_action">Otwórz tekst</string>
+    <string name="composer_pasted_text_open_edit_action">Otwórz tekst do podglądu lub edycji</string>
     <string name="composer_pasted_text_unwrap_description">Nie zawijaj wierszy</string>
     <string name="composer_pasted_text_wrap_description">Zawijaj wiersze</string>
+    <string name="composer_pasted_text_edited">Edytowano</string>
+    <string name="composer_pasted_text_more_description">Więcej</string>
+    <string name="composer_pasted_text_discard_title">Odrzucić zmiany?</string>
+    <string name="composer_pasted_text_discard_confirm">Odrzuć zmiany</string>
+    <string name="composer_pasted_text_keep_editing">Edytuj dalej</string>
+    <string name="composer_pasted_text_save_failed_title">Nie udało się zapisać zmian</string>
+    <string name="composer_pasted_text_save_failed_message">Tego wklejonego tekstu nie można już edytować w szkicu. Skopiuj swoje zmiany przed zamknięciem, aby je zachować.</string>
+    <string name="composer_pasted_text_copy_text">Kopiuj tekst</string>
 
     <!-- Permission request -->
     <string name="composer_request_always_allow">Zezwalaj zawsze</string>
@@ -193,7 +202,6 @@
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Przesyłanie, %1$s</string>
-    <!-- Diff preview -->
     <!-- Request dock -->
     <string name="composer_request_dismiss_failed">Nie udało się odrzucić prośby</string>
     <string name="composer_request_answer_failed">Nie udało się wysłać odpowiedzi</string>

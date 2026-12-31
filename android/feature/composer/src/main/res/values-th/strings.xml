@@ -37,8 +37,17 @@
 
     <!-- Pasted text -->
     <string name="composer_pasted_text_open_action">เปิดข้อความ</string>
+    <string name="composer_pasted_text_open_edit_action">เปิดข้อความเพื่อดูหรือแก้ไข</string>
     <string name="composer_pasted_text_unwrap_description">ไม่ตัดบรรทัด</string>
     <string name="composer_pasted_text_wrap_description">ตัดบรรทัด</string>
+    <string name="composer_pasted_text_edited">แก้ไขแล้ว</string>
+    <string name="composer_pasted_text_more_description">เพิ่มเติม</string>
+    <string name="composer_pasted_text_discard_title">ทิ้งการเปลี่ยนแปลงไหม?</string>
+    <string name="composer_pasted_text_discard_confirm">ทิ้งการเปลี่ยนแปลง</string>
+    <string name="composer_pasted_text_keep_editing">แก้ไขต่อ</string>
+    <string name="composer_pasted_text_save_failed_title">บันทึกการเปลี่ยนแปลงไม่ได้</string>
+    <string name="composer_pasted_text_save_failed_message">แก้ไขข้อความที่วางนี้ในฉบับร่างไม่ได้แล้ว คัดลอกส่วนที่แก้ไขก่อนปิดเพื่อเก็บไว้</string>
+    <string name="composer_pasted_text_copy_text">คัดลอกข้อความ</string>
 
     <!-- Permission request -->
     <string name="composer_request_always_allow">อนุญาตเสมอ</string>
@@ -184,7 +193,6 @@
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">กำลังอัปโหลด, %1$s</string>
-    <!-- Diff preview -->
     <!-- Request dock -->
     <string name="composer_request_dismiss_failed">ปิดคำขอไม่ได้</string>
     <string name="composer_request_answer_failed">ส่งคำตอบไม่ได้</string>

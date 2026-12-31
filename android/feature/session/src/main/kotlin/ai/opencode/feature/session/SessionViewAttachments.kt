@@ -571,6 +571,7 @@ fun PendingAttachmentsRow(
     onRetryFile: (UUID) -> Unit,
     onRemoveLocation: () -> Unit,
     onOpenPastedText: (OpenCodeOutgoingAttachment) -> Unit,
+    canEditPastedText: Boolean = false,
     onOpenLocation: (String) -> Unit,
     modifier: Modifier = Modifier,
     /** iOS `presentComposerPhoto(id)`: a tap opens the pending photo full screen. */
@@ -718,6 +719,7 @@ fun PendingAttachmentsRow(
                         // iOS 14 pt, plus the × reaching further in here: its 48 dp target (iOS
                         // 44 pt) centres the 22 dp disc 2 dp further in, and the disc is ~1 dp wider.
                         headerTrailingInset = 17.dp,
+                        isEditable = canEditPastedText && summary.isEditable,
                     )
                 }
                 else -> {
