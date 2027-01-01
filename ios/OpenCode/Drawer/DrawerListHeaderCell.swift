@@ -213,7 +213,7 @@ final class DrawerListHeaderCell: UICollectionViewCell, UIContextMenuInteraction
       dot.backgroundColor = .systemRed
     case .unread:
       dot.isHidden = false
-      dot.backgroundColor = UIColor.label.withAlphaComponent(increasedContrast ? 1 : 0.82)
+      dot.backgroundColor = .systemBlue
     case .running, .none:
       dot.isHidden = true
     }
