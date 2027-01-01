@@ -420,6 +420,18 @@ nonisolated extension OpenCodeClient {
   /// Input paths of `read` calls inside a Code Mode `execute` call's raw
   /// `metadata.toolCalls`, read before `OpenCodeToolBounds.metadata` compacts
   /// it. `read` preserves its input path in each returned file's `name`.
+  /// Matches `canonical` in `packages/core/src/tool/plugin/read.ts` so `alternatePath`
+  /// fallbacks (such as macOS screenshots with U+202F before AM/PM) still match.
+  private static func canonicalReadPath(_ path: String) -> String {
+    String(path.precomposedStringWithCanonicalMapping.unicodeScalars.map { scalar in
+      switch scalar {
+      case "\u{00A0}", "\u{202F}": Character(" ")
+      case "\u{2018}", "\u{2019}": Character("'")
+      default: Character(scalar)
+      }
+    })
+  }
+
   private static func executeReadPaths(in metadata: [String: OpenCodeJSONValue]?) -> Set<String> {
     guard case let .array(calls)? = metadata?[OpenCodeScriptCalls.metadataKey] else { return [] }
     var paths = Set<String>()
@@ -428,7 +440,7 @@ nonisolated extension OpenCodeClient {
             object["tool"]?.string == "read",
             let path = object["input"]?.object?["path"]?.string,
             !path.isEmpty else { continue }
-      paths.insert(path)
+      paths.insert(canonicalReadPath(path))
     }
     return paths
   }
@@ -463,14 +475,14 @@ nonisolated extension OpenCodeClient {
             name: placeholder.name,
             mime: placeholder.mime,
             isUnavailable: true,
-            isFromRead: isRead || (placeholder.name.map(readPaths.contains) ?? false)
+            isFromRead: isRead || (!readPaths.isEmpty && (placeholder.name.map { readPaths.contains(canonicalReadPath($0)) } ?? false))
           )
         )
         continue
       }
       guard part.type == "file", let mime = part.mime, mime.lowercased().hasPrefix("image/"),
             let uri = part.uri else { continue }
-      let fromRead = isRead || (part.name.map(readPaths.contains) ?? false)
+      let fromRead = isRead || (!readPaths.isEmpty && (part.name.map { readPaths.contains(canonicalReadPath($0)) } ?? false))
       if let hash = OpenCodeMediaReference.hash(from: uri) {
         let cleanName = (part.name ?? "").split(separator: "/").last.map(String.init).flatMap { $0.isEmpty ? nil : $0 }
         images.append(

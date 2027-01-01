@@ -382,6 +382,17 @@ private fun toolVideos(content: List<ToolContentPayload>?, idPrefix: String): Li
  * Input paths of `read` calls inside a Code Mode `execute` call's raw `metadata.toolCalls`.
  * `read` preserves its input path in each returned file's `name`.
  */
+/**
+ * Matches `canonical` in `packages/core/src/tool/plugin/read.ts` so `alternatePath` fallbacks
+ * (such as macOS screenshots with U+202F before AM/PM) still match the input path.
+ */
+private fun canonicalReadPath(path: String): String =
+    java.text.Normalizer.normalize(path, java.text.Normalizer.Form.NFC)
+        .replace('\u00A0', ' ')
+        .replace('\u202F', ' ')
+        .replace('\u2018', '\'')
+        .replace('\u2019', '\'')
+
 private fun executeReadPaths(metadata: Map<String, OpenCodeJSONValue>?): Set<String> {
     val calls = (metadata?.get("toolCalls") as? OpenCodeJSONValue.Array)?.values ?: return emptySet()
     return buildSet {
@@ -389,7 +400,7 @@ private fun executeReadPaths(metadata: Map<String, OpenCodeJSONValue>?): Set<Str
             val obj = call.obj ?: continue
             if (obj["tool"]?.string != "read") continue
             val path = obj["input"]?.obj?.get("path")?.string?.takeIf { it.isNotEmpty() } ?: continue
-            add(path)
+            add(canonicalReadPath(path))
         }
     }
 }
@@ -423,7 +434,7 @@ private fun toolImages(
                     name = placeholder.name,
                     mime = placeholder.mime,
                     isUnavailable = true,
-                    isFromRead = isRead || (placeholder.name != null && placeholder.name in readPaths),
+                    isFromRead = isRead || (readPaths.isNotEmpty() && placeholder.name != null && canonicalReadPath(placeholder.name) in readPaths),
                 )
                 continue
             }
@@ -432,7 +443,7 @@ private fun toolImages(
         val mime = part.mime ?: continue
         if (!mime.lowercase().startsWith("image/")) continue
         val uri = part.uri ?: continue
-        val fromRead = isRead || (part.name != null && part.name in readPaths)
+        val fromRead = isRead || (readPaths.isNotEmpty() && part.name != null && canonicalReadPath(part.name) in readPaths)
         val hash = OpenCodeMediaReference.hash(uri)
         if (hash != null) {
             images += OpenCodeImageAttachment(
