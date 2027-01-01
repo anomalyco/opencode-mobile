@@ -510,17 +510,48 @@ private actor SpeechSetup {
 
   private static func bestLocale() async throws -> Locale {
     let supported = await SpeechTranscriber.supportedLocales
-    let current = Locale.current
-    if supported.contains(where: { $0.identifier(.bcp47) == current.identifier(.bcp47) }) {
-      return current
-    }
-    if let sameLanguage = supported.first(where: { $0.language.languageCode == current.language.languageCode }) {
-      return sameLanguage
-    }
-    guard let english = supported.first(where: { $0.identifier(.bcp47) == "en-US" }) else {
+    // The app ships in English only, so `Locale.current` resolves to
+    // `en_<region>` on every phone. Follow the device's preferred languages
+    // first, as the Share extension does in `ShareDictationEngine`.
+    let candidates = Locale.preferredLanguages.map(Locale.init(identifier:)) + [Locale.current]
+    guard let matched = DictationSpeechLocale.best(in: supported, candidates: candidates) else {
       throw DictationError.localeUnsupported
     }
-    return english
+    return matched
+  }
+}
+
+/// Picks the dictation model's locale from the device's preferred languages.
+/// Exact BCP-47 tags win; otherwise the first preferred language with a
+/// supported model is used, preferring the same script then region so
+/// `zh-Hans-CN` lands on `zh-CN` rather than `zh-TW`. Falls back to `en-US`.
+nonisolated enum DictationSpeechLocale {
+  static func best(in supported: [Locale], candidates: [Locale]) -> Locale? {
+    for candidate in candidates {
+      if let exact = supported.first(where: { $0.identifier(.bcp47) == candidate.identifier(.bcp47) }) {
+        return exact
+      }
+      let sameLanguage = supported.filter { $0.language.languageCode == candidate.language.languageCode }
+      if let pick = bestOfSameLanguage(sameLanguage, for: candidate) {
+        return pick
+      }
+    }
+    return supported.first(where: { $0.identifier(.bcp47) == "en-US" })
+  }
+
+  private static func bestOfSameLanguage(_ supported: [Locale], for candidate: Locale) -> Locale? {
+    var best: Locale?
+    var bestScore = 0
+    for locale in supported {
+      var score = 0
+      if locale.language.script != nil, locale.language.script == candidate.language.script { score += 2 }
+      if locale.language.region != nil, locale.language.region == candidate.language.region { score += 1 }
+      if best == nil || score > bestScore {
+        best = locale
+        bestScore = score
+      }
+    }
+    return best
   }
 }
 

@@ -682,6 +682,12 @@ extra attempts; the identity is observational only (network-resilience.md).
 
 ## Dictation
 
+- Dictation picks its speech model from the device's preferred languages
+  (`Locale.preferredLanguages`, then `Locale.current`): an exact BCP-47 match,
+  otherwise the supported locale of the same language, preferring the same
+  script and region (`zh-Hans-CN` → `zh-CN`, not `zh-TW`); `en-US` when none
+  matches (`DictationSpeechLocale`). The app being English-only no longer
+  forces the English model (#6).
 - **Send Voice as Audio** in Settings › Sessions is off by default. With it on, a
   direct send (release, Send or Queue) gives a compatible model the recording as
   `voice.wav` and any text typed before it. The full transcript stays in
