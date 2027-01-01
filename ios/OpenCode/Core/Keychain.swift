@@ -27,24 +27,15 @@ nonisolated struct KeychainKey<Value: Codable & Sendable>: SharedKey {
   var id: KeychainKeyID { KeychainKeyID(key: key, store: store) }
 
   func load(context: LoadContext<Value>, continuation: LoadContinuation<Value>) {
-    let data: Data?
-    switch store.read(for: key) {
-    case let .success(stored):
-      data = stored
-    case let .failure(.status(status)):
-      AppLog.app.error("Couldn’t read keychain item key=\(key) status=\(status)")
-      data = nil
-    }
     let decoded: Value?
-    if let data {
-      do {
-        decoded = try JSONDecoder().decode(Value.self, from: data)
-      } catch {
-        let nsError = error as NSError
-        AppLog.app.error("Couldn’t decode keychain item key=\(key) error=\(nsError.domain) \(nsError.code)")
-        decoded = nil
-      }
-    } else {
+    do {
+      decoded = try store.read(for: key).get().map { try JSONDecoder().decode(Value.self, from: $0) }
+    } catch let KeychainStorageError.status(status) {
+      AppLog.app.error("Couldn’t read keychain item key=\(key) status=\(status)")
+      decoded = nil
+    } catch {
+      let nsError = error as NSError
+      AppLog.app.error("Couldn’t decode keychain item key=\(key) error=\(nsError.domain) \(nsError.code)")
       decoded = nil
     }
     continuation.resume(with: decoded, context: context)

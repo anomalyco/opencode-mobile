@@ -47,6 +47,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Tìm kiếm mô hình</string>
+    <string name="settings_transcription_model">Mô hình</string>
+    <string name="settings_transcription_variant">Biến thể</string>
+    <string name="settings_transcription_advanced">Nâng cao</string>
+    <string name="settings_transcription_language">Ngôn ngữ</string>
+    <string name="settings_transcription_language_placeholder">Tự động</string>
+    <string name="settings_transcription_language_footer">Gợi ý ngôn ngữ tùy chọn, như en hoặc zh. Để trống để tự động nhận diện.</string>
+    <string name="settings_transcription_prompt">Lời nhắc</string>
+    <string name="settings_transcription_prompt_placeholder">Tên, thuật ngữ hoặc ngữ cảnh</string>
+    <string name="settings_transcription_prompt_footer">Định hướng chính tả và cách diễn đạt. Ngữ cảnh phiên gần đây và bản nháp hiện tại của bạn sẽ tự động được thêm vào.</string>
+    <string name="settings_transcription_no_models">Không có mô hình tương thích</string>
+    <string name="settings_transcription_no_models_description">Kết nối mô hình chép lời hoặc mô hình hỗ trợ âm thanh trên máy chủ này.</string>
+    <string name="settings_transcription_no_matching_models">Không có mô hình phù hợp</string>
+    <string name="settings_transcription_model_missing">Chọn mô hình</string>
+    <string name="settings_transcription_default_with_model">Mặc định (%1$s)</string>
+    <string name="settings_transcription_no_server">Kết nối với máy chủ để cấu hình nhập bằng giọng nói từ xa.</string>
+    <string name="settings_transcription_footer">Gửi âm thanh đã ghi đến máy chủ OpenCode đã kết nối thay vì dùng trình nhận dạng giọng nói trên thiết bị.</string>
     <string name="settings_models_show_provider">Hiện %1$s</string>
 
     <!-- Notifications -->
@@ -64,6 +80,7 @@
     <string name="settings_sessions_composer_header">Soạn thảo</string>
     <string name="settings_sessions_return_key_sends">Nhấn Enter để gửi</string>
     <string name="settings_sessions_dictation">Nhập bằng giọng nói</string>
+    <string name="settings_sessions_remote_dictation">Nhập bằng giọng nói từ xa</string>
     <string name="settings_sessions_send_voice_as_audio">Gửi giọng nói dưới dạng âm thanh</string>
     <string name="settings_sessions_audio_footer">Các mô hình tương thích sẽ nghe bản ghi âm của bạn. Để chỉnh sửa văn bản, hãy dừng ghi âm trước khi gửi.</string>
     <string name="settings_sessions_transcript_header">Bản chép lời</string>

@@ -586,7 +586,7 @@ final class GauntletTests: GauntletUITestCase {
     XCTAssertTrue(status(id(8)).contains("Unread"))
 
     holdForMenu(row, duration: 0.8)
-    let markAll = app.buttons["Mark all as read"]
+    let markAll = app.buttons["Mark All as Read"]
     XCTAssertTrue(markAll.waitForExistence(timeout: 3))
     capture("catch-up-row-menu")
     try withoutSettling { tap(markAll) }

@@ -47,6 +47,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">ស្វែងរកម៉ូដែល</string>
+    <string name="settings_transcription_model">ម៉ូដែល</string>
+    <string name="settings_transcription_variant">វ៉ារ្យ៉ង់</string>
+    <string name="settings_transcription_advanced">កម្រិតខ្ពស់</string>
+    <string name="settings_transcription_language">ភាសា</string>
+    <string name="settings_transcription_language_placeholder">ស្វ័យប្រវត្តិ</string>
+    <string name="settings_transcription_language_footer">តម្រុយភាសាជាជម្រើស ដូចជា en ឬ zh។ ទុកឱ្យទទេដើម្បីសម្គាល់ដោយស្វ័យប្រវត្តិ។</string>
+    <string name="settings_transcription_prompt">ប្រអប់បញ្ចូល</string>
+    <string name="settings_transcription_prompt_placeholder">ឈ្មោះ វាក្យសព្ទ ឬបរិបទ</string>
+    <string name="settings_transcription_prompt_footer">ជួយណែនាំអក្ខរាវិរុទ្ធ និងរបៀបប្រើឃ្លា។ បរិបទសម័យថ្មីៗ និងសេចក្តីព្រាងបច្ចុប្បន្នរបស់អ្នកត្រូវបានបន្ថែមដោយស្វ័យប្រវត្តិ។</string>
+    <string name="settings_transcription_no_models">គ្មានម៉ូដែលដែលឆបគ្នា</string>
+    <string name="settings_transcription_no_models_description">ភ្ជាប់ម៉ូដែលបម្លែងសំឡេងជាអក្សរ ឬម៉ូដែលដែលគាំទ្រសំឡេងនៅលើម៉ាស៊ីនមេនេះ។</string>
+    <string name="settings_transcription_no_matching_models">គ្មានម៉ូដែលដែលត្រូវគ្នា</string>
+    <string name="settings_transcription_model_missing">ជ្រើសរើសម៉ូដែល</string>
+    <string name="settings_transcription_default_with_model">លំនាំដើម (%1$s)</string>
+    <string name="settings_transcription_no_server">ភ្ជាប់ទៅម៉ាស៊ីនមេ ដើម្បីកំណត់ការបញ្ចូលដោយសំឡេងពីចម្ងាយ។</string>
+    <string name="settings_transcription_footer">ផ្ញើសំឡេងដែលបានថតទៅម៉ាស៊ីនមេ OpenCode ដែលបានភ្ជាប់ ជំនួសឱ្យប្រព័ន្ធសម្គាល់សំឡេងលើឧបករណ៍។</string>
     <string name="settings_models_show_provider">បង្ហាញ %1$s</string>
 
     <!-- Notifications -->
@@ -64,6 +80,7 @@
     <string name="settings_sessions_composer_header">ប្រអប់សរសេរ</string>
     <string name="settings_sessions_return_key_sends">ចុចបញ្ចូលដើម្បីផ្ញើ</string>
     <string name="settings_sessions_dictation">ការបញ្ចូលដោយសំឡេង</string>
+    <string name="settings_sessions_remote_dictation">ការបញ្ចូលដោយសំឡេងពីចម្ងាយ</string>
     <string name="settings_sessions_send_voice_as_audio">ផ្ញើសំឡេងជាឯកសារអូឌីយ៉ូ</string>
     <string name="settings_sessions_audio_footer">ម៉ូដែលដែលគាំទ្រអាចស្ដាប់សំឡេងដែលអ្នកបានថត។ ដើម្បីកែអត្ថបទ សូមបញ្ឈប់ការថតមុនពេលផ្ញើ។</string>
     <string name="settings_sessions_transcript_header">កំណត់ត្រាសន្ទនា</string>

@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">މޮޑެލްތައް ހޯދާ</string>
+    <string name="settings_transcription_model">މޮޑެލް</string>
+    <string name="settings_transcription_variant">ވެރިއަންޓް</string>
+    <string name="settings_transcription_advanced">އެޑްވާންސްޑް</string>
+    <string name="settings_transcription_language">ބަސް</string>
+    <string name="settings_transcription_language_placeholder">އޮޓޯ</string>
+    <string name="settings_transcription_language_footer">އިޚްތިޔާރީ ބަހުގެ އިޝާރާތެއް، މިސާލަކަށް en ނުވަތަ zh. އޮޓޯއިން ދެނެގަތުމަށް ހުސްކޮށް ދޫކޮށްލާ.</string>
+    <string name="settings_transcription_prompt">ޕްރޮމްޕްޓް</string>
+    <string name="settings_transcription_prompt_placeholder">ނަންތައް، އިޞްޠިލާޙުތައް، ނުވަތަ ކޮންޓެކްސްޓް</string>
+    <string name="settings_transcription_prompt_footer">ސްޕެލިންގ އާއި ޢިބާރާތްކުރުމަށް މަގުދައްކައިދޭ. ފަހުގެ ސެޝަންގެ ކޮންޓެކްސްޓާއި ތިބާގެ މިހާރުގެ ޑްރާފްޓް އޮޓޯއިން އިތުރުކުރެވޭނެ.</string>
+    <string name="settings_transcription_no_models">އެކަށީގެންވާ މޮޑެލެއް ނެތް</string>
+    <string name="settings_transcription_no_models_description">މި ސަރވަރގައި ޓްރާންސްކްރިޕްޝަން މޮޑެލެއް ނުވަތަ އޯޑިއޯ ސަޕޯޓްކުރާ މޮޑެލެއް ގުޅުވާ.</string>
+    <string name="settings_transcription_no_matching_models">އެއްގޮތް މޮޑެލެއް ނެތް</string>
+    <string name="settings_transcription_model_missing">މޮޑެލެއް ހޮވާ</string>
+    <string name="settings_transcription_default_with_model">ޑީފޯލްޓް (%1$s)</string>
+    <string name="settings_transcription_no_server">ރިމޯޓް އަޑުން ލިޔުން ކޮންފިގަރ ކުރުމަށް ސަރވަރަކާ ގުޅުވާ.</string>
+    <string name="settings_transcription_footer">ޑިވައިސްގައިވާ އަޑު ދެނެގަންނަ ނިޒާމުގެ ބަދަލުގައި، ރެކޯޑްކުރާ އޯޑިއޯ ގުޅިފައިވާ OpenCode ސަރވަރަށް ފޮނުވާނެ.</string>
     <string name="settings_models_show_provider">%1$s ދައްކާ</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">ކޮމްޕޯޒަރ</string>
     <string name="settings_sessions_return_key_sends">ރިޓާން ކީއިން ފޮނުވާ</string>
     <string name="settings_sessions_dictation">އަޑުން ލިޔުން</string>
+    <string name="settings_sessions_remote_dictation">ރިމޯޓް އަޑުން ލިޔުން</string>
     <string name="settings_sessions_send_voice_as_audio">އަޑު، އޯޑިއޯގެ ގޮތުގައި ފޮނުވާ</string>
     <string name="settings_sessions_audio_footer">ސަޕޯޓްކުރާ މޮޑެލްތަކަށް ތިބާގެ ރެކޯޑިންގ އަޑުއިވޭނެ. އޭގެ ބަދަލުގައި ލިޔުން އެޑިޓްކުރަން ބޭނުންނަމަ ފޮނުވުމުގެ ކުރިން ހުއްޓާލާ.</string>
     <string name="settings_sessions_transcript_header">ޓްރާންސްކްރިޕްޓް</string>

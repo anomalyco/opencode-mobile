@@ -27,8 +27,125 @@ final class DrawerPinDrag: NSObject, UIDropInteractionDelegate {
 
   enum ItemKey: Hashable {
     case pinnedHeader
-    case recentsHeader
+    case bodyHeader(String)
     case row(String)
+
+    var isBodyHeader: Bool {
+      if case .bodyHeader = self { return true }
+      return false
+    }
+  }
+
+  struct Slot: Equatable {
+    var key: ItemKey
+    var height: CGFloat
+  }
+
+  /// The two vertical slot layouts of a pin drag: `current` and `alternate`
+  /// (the dragged session toggled in or out of Pinned). Body-item Y offsets
+  /// when pinned do not depend on the chosen pinned slot index.
+  struct LayoutPlan: Equatable {
+    let current: [Slot]
+    let alternate: [Slot]
+    let currentOffsets: [ItemKey: CGFloat]
+    let alternateOffsets: [ItemKey: CGFloat]
+    let heights: [ItemKey: CGFloat]
+    let removedBodyHeaders: Set<ItemKey>
+    let replacedHeader: (from: ItemKey, to: ItemKey)?
+    let currentBodyStart: CGFloat
+    let alternateBodyStart: CGFloat
+
+    init(current: [Slot], alternate: [Slot]) {
+      self.current = current
+      self.alternate = alternate
+
+      var currentOffsets: [ItemKey: CGFloat] = [:]
+      var heights: [ItemKey: CGFloat] = [:]
+      var currentY: CGFloat = 0
+      var currentBodyStart: CGFloat?
+      for slot in current {
+        if currentOffsets[slot.key] == nil {
+          currentOffsets[slot.key] = currentY
+          heights[slot.key] = slot.height
+        }
+        if currentBodyStart == nil, slot.key.isBodyHeader {
+          currentBodyStart = currentY
+        }
+        currentY += slot.height
+      }
+
+      var alternateOffsets: [ItemKey: CGFloat] = [:]
+      var alternateY: CGFloat = 0
+      var alternateBodyStart: CGFloat?
+      for slot in alternate {
+        if alternateOffsets[slot.key] == nil {
+          alternateOffsets[slot.key] = alternateY
+        }
+        if heights[slot.key] == nil {
+          heights[slot.key] = slot.height
+        }
+        if alternateBodyStart == nil, slot.key.isBodyHeader {
+          alternateBodyStart = alternateY
+        }
+        alternateY += slot.height
+      }
+
+      let currentBodyHeaders = Set(current.map(\.key).filter(\.isBodyHeader))
+      let alternateBodyHeaders = Set(alternate.map(\.key).filter(\.isBodyHeader))
+      let removed = currentBodyHeaders.subtracting(alternateBodyHeaders)
+      let added = alternateBodyHeaders.subtracting(currentBodyHeaders)
+      let mainKey = ItemKey.bodyHeader(SidebarSectionID.main)
+      if removed.count == 1, added.count == 1,
+         let from = removed.first, let to = added.first,
+         from == mainKey || to == mainKey {
+        self.replacedHeader = (from: from, to: to)
+      } else {
+        self.replacedHeader = nil
+      }
+
+      self.currentOffsets = currentOffsets
+      self.alternateOffsets = alternateOffsets
+      self.heights = heights
+      self.removedBodyHeaders = removed
+      self.currentBodyStart = currentBodyStart ?? currentY
+      self.alternateBodyStart = alternateBodyStart ?? alternateY
+    }
+
+    func isRemovedNonReplacedBodyHeader(_ key: ItemKey) -> Bool {
+      removedBodyHeaders.contains(key) && replacedHeader?.from != key
+    }
+
+    func crossZoneBodyShift(for key: ItemKey, draggedID: String) -> CGFloat {
+      guard let currentOffset = currentOffsets[key] else { return 0 }
+      if let alternateOffset = alternateOffsets[key] {
+        return alternateOffset - currentOffset
+      }
+      if let replaced = replacedHeader, key == replaced.from,
+         let toOffset = alternateOffsets[replaced.to] {
+        return toOffset - currentOffset
+      }
+      if removedBodyHeaders.contains(key) {
+        if let index = current.firstIndex(where: { $0.key == key }),
+           let firstBodyIndex = current.firstIndex(where: { $0.key.isBodyHeader }),
+           index > firstBodyIndex {
+          let draggedKey = ItemKey.row(draggedID)
+          for candidateIndex in stride(from: index - 1, through: firstBodyIndex, by: -1) {
+            let candidateKey = current[candidateIndex].key
+            guard candidateKey != draggedKey,
+                  let prevCurrent = currentOffsets[candidateKey],
+                  let prevAlternate = alternateOffsets[candidateKey]
+            else { continue }
+            return prevAlternate - prevCurrent
+          }
+        }
+        return alternateBodyStart - currentBodyStart
+      }
+      return 0
+    }
+
+    static func == (lhs: LayoutPlan, rhs: LayoutPlan) -> Bool {
+      lhs.current == rhs.current && lhs.alternate == rhs.alternate
+    }
   }
 
   var traceSummary = "frames=0 maxJump=0.00 maxSingleFrameDelta=0.00 maxCommitJump=0.00 maxZoneJump=0.00 maxDisplacement=0.00"
@@ -73,8 +190,8 @@ final class DrawerPinDrag: NSObject, UIDropInteractionDelegate {
 
   @ObservationIgnored var cachedTopMinY: CGFloat = 0
   @ObservationIgnored var cachedFirstPinnedMinY: CGFloat = 0
-  @ObservationIgnored var cachedFirstRecentMinY: CGFloat = 0
   @ObservationIgnored var cachedHeaderHeight: CGFloat = 56
+  @ObservationIgnored var layoutPlan: LayoutPlan?
 
   @ObservationIgnored var cellSprings: [ItemKey: SpringSolver] = [:]
   @ObservationIgnored var emptyZoneSpring = SpringSolver(.layout)
@@ -159,6 +276,7 @@ final class DrawerPinDrag: NSObject, UIDropInteractionDelegate {
     reducedMotion: Bool,
     dragSession: any UIDragSession,
     sourceView: UIView?,
+    layout: LayoutPlan? = nil,
     onZoneCrossed: @escaping (Bool) -> Void,
     onSlotChanged: @escaping () -> Void,
     onDropReleased: @escaping (String, Int?) -> Void = { _, _ in },
@@ -177,6 +295,7 @@ final class DrawerPinDrag: NSObject, UIDropInteractionDelegate {
     recentInsertionIndex = min(max(unpinnedRecentsIndex, 0), recentIDs.count)
     self.showsShortcuts = showsShortcuts
     self.reducedMotion = reducedMotion
+    self.layoutPlan = layout
     self.onZoneCrossed = onZoneCrossed
     self.onSlotChanged = onSlotChanged
     self.onDropReleased = onDropReleased
@@ -267,12 +386,14 @@ final class DrawerPinDrag: NSObject, UIDropInteractionDelegate {
         if let cell = visibleCell(for: .row(draggedID), in: collectionView) {
           slotMinY = Self.untransformedMinY(of: cell)
         } else {
-          let r = recentIDs.firstIndex(of: draggedID) ?? recentInsertionIndex
-          slotMinY = recentSlotMinY(at: r, shiftBeforeR: 0, in: collectionView)
+          let offset = layoutPlan?.currentOffsets[.row(draggedID)] ?? 0
+          slotMinY = self.slotMinY(at: offset, in: collectionView)
         }
       } else {
-        let shiftBeforeR: CGFloat = otherPinnedIDs.isEmpty ? -(cachedHeaderHeight + stride) : -stride
-        slotMinY = recentSlotMinY(at: recentInsertionIndex, shiftBeforeR: shiftBeforeR, in: collectionView)
+        let offset = layoutPlan?.alternateOffsets[.row(draggedID)]
+          ?? layoutPlan?.currentOffsets[.row(draggedID)]
+          ?? 0
+        slotMinY = self.slotMinY(at: offset, in: collectionView)
       }
     }
     return previewTarget(slotMinY: slotMinY, in: collectionView, window: window)
@@ -290,8 +411,8 @@ final class DrawerPinDrag: NSObject, UIDropInteractionDelegate {
     } else if startedInPinned, let p = pinnedIDs.firstIndex(of: draggedID) {
       slotMinY = cachedFirstPinnedMinY + CGFloat(p) * stride
     } else {
-      let r = recentIDs.firstIndex(of: draggedID) ?? recentInsertionIndex
-      slotMinY = recentSlotMinY(at: r, shiftBeforeR: 0, in: collectionView)
+      let offset = layoutPlan?.currentOffsets[.row(draggedID)] ?? 0
+      slotMinY = self.slotMinY(at: offset, in: collectionView)
     }
     return previewTarget(slotMinY: slotMinY, in: collectionView, window: window)
   }
@@ -503,6 +624,11 @@ final class DrawerPinDrag: NSObject, UIDropInteractionDelegate {
           cellSprings[.pinnedHeader] = makeSpring(value: startY, target: restY)
         }
       }
+      if startedInPinned != (targetPinnedIndex != nil),
+         let replaced = layoutPlan?.replacedHeader,
+         let spring = cellSprings[replaced.from] {
+        cellSprings[replaced.to] = spring
+      }
       if let droppedCell = visibleCell(for: .row(draggedID), in: collectionView) {
         let restY = Self.untransformedMinY(of: droppedCell)
         cellSprings[.row(draggedID)] = makeSpring(value: handoffMinY ?? restY, target: restY)
@@ -584,6 +710,7 @@ final class DrawerPinDrag: NSObject, UIDropInteractionDelegate {
     emptyZoneHostingController?.view.isHidden = true
     emptyZoneHostingController?.view.removeFromSuperview()
     cellSprings.removeAll()
+    layoutPlan = nil
     holdsList = false
     if activeSessionID != nil || onSetLifted != nil {
       onSetLifted?(nil)

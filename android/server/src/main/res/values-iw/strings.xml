@@ -72,6 +72,10 @@
     <string name="server_error_folder_gone">התיקייה כבר לא קיימת</string>
     <string name="server_error_uploads_unsupported">השרת הזה לא תומך בקבצים מצורפים. עדכן את OpenCode במחשב שלך.</string>
     <string name="server_error_archiving_unsupported">השרת הזה לא תומך בהעברה לארכיון. עדכן את OpenCode במחשב שלך.</string>
+    <string name="server_error_transcription_unsupported">השרת הזה דורש גרסה חדשה יותר של OpenCode להכתבה מרחוק.</string>
+    <string name="server_error_transcription_model_not_found">מודל התמלול שנבחר אינו זמין. בחר מודל אחר בהגדרות.</string>
+    <string name="server_error_transcription_model_unsupported">לא ניתן להשתמש במודל הזה להכתבה מרחוק. בחר מודל אחר בהגדרות, או עדכן את OpenCode.</string>
+    <string name="server_error_transcription_empty">לא הוקלט דיבור.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">ל-OpenCode אין הרשאה להגיע למכשירים ברשת המקומית שלך. הפעל את ״מכשירים בקרבת מקום״ עבור OpenCode בהגדרות, ונסה שוב.</string>

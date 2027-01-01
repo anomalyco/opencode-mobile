@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Leitaðu að gerðum</string>
+    <string name="settings_transcription_model">Líkan</string>
+    <string name="settings_transcription_variant">Afbrigði</string>
+    <string name="settings_transcription_advanced">Ítarlegri</string>
+    <string name="settings_transcription_language">Tungumál</string>
+    <string name="settings_transcription_language_placeholder">Sjálfvirkt</string>
+    <string name="settings_transcription_language_footer">Valfrjáls vísbending um tungumál, eins og en eða zh. Skildu eftir autt til að greina sjálfkrafa.</string>
+    <string name="settings_transcription_prompt">Kvaðning</string>
+    <string name="settings_transcription_prompt_placeholder">Nöfn, hugtök eða samhengi</string>
+    <string name="settings_transcription_prompt_footer">Leiðbeinir um stafsetningu og orðalag. Samhengi nýlegrar setu og núverandi drögum er bætt við sjálfkrafa.</string>
+    <string name="settings_transcription_no_models">Engin samhæf líkön</string>
+    <string name="settings_transcription_no_models_description">Tengdu umritunarlíkan eða líkan sem styður hljóð á þessum netþjóni.</string>
+    <string name="settings_transcription_no_matching_models">Engin samsvarandi líkön</string>
+    <string name="settings_transcription_model_missing">Veldu líkan</string>
+    <string name="settings_transcription_default_with_model">Sjálfgefið (%1$s)</string>
+    <string name="settings_transcription_no_server">Tengstu netþjóni til að stilla fjartengdan raddinnslátt.</string>
+    <string name="settings_transcription_footer">Sendir upptekið hljóð til tengda OpenCode-netþjónsins í stað talgreinis í tækinu.</string>
     <string name="settings_models_show_provider">Sýna %1$s</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">Innsláttur</string>
     <string name="settings_sessions_return_key_sends">Enter-takki sendir</string>
     <string name="settings_sessions_dictation">Raddinnsláttur</string>
+    <string name="settings_sessions_remote_dictation">Fjartengdur raddinnsláttur</string>
     <string name="settings_sessions_send_voice_as_audio">Senda rödd sem hljóð</string>
     <string name="settings_sessions_audio_footer">Samhæf líkön heyra upptökuna þína. Stöðvaðu upptökuna fyrir sendingu ef þú vilt frekar breyta textanum.</string>
     <string name="settings_sessions_transcript_header">Samtalsskrá</string>

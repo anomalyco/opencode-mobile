@@ -32,7 +32,6 @@ import ai.opencode.feature.composer.ComposerImageSource
 import ai.opencode.feature.composer.ComposerLocationAttachment
 import ai.opencode.feature.composer.ComposerPhotoViewer
 import ai.opencode.feature.composer.ComposerPickers
-import ai.opencode.feature.composer.PastedTextCard
 import ai.opencode.feature.composer.PlusMenuTunables
 import ai.opencode.feature.composer.SharedLocation
 import ai.opencode.feature.composer.plusmenu.VideoDurationBadge
@@ -571,6 +570,7 @@ fun PendingAttachmentsRow(
     onRetryFile: (UUID) -> Unit,
     onRemoveLocation: () -> Unit,
     onOpenPastedText: (OpenCodeOutgoingAttachment) -> Unit,
+    canEditPastedText: Boolean = false,
     onOpenLocation: (String) -> Unit,
     modifier: Modifier = Modifier,
     /** iOS `presentComposerPhoto(id)`: a tap opens the pending photo full screen. */
@@ -594,10 +594,10 @@ fun PendingAttachmentsRow(
     val radius = ComposerTunables.attachmentRadius.dp
     val locationHeight = SharedLocationCard.compactMapHeight + SharedLocationCard.compactFooterHeight()
     val quoteHeight = quoteCardHeight()
-    // Quotes alone keep the row as short as their cards; beside tiles they sit at the tiles' top.
-    val onlyQuotes = attachments.isEmpty() && files.isEmpty() && !showsLocation
+    // Quotes and pasted text alone keep the row as short as their cards; beside tiles they stand as tall as the tiles.
+    val onlyCards = attachments.all { it.pastedText != null } && files.isEmpty() && !showsLocation
     val rowHeightTarget = when {
-        onlyQuotes -> quoteHeight
+        onlyCards -> quoteHeight
         else -> maxOf(PendingAttachmentMetrics.slotSide, ComposerFileChip.height, quoteHeight, if (showsLocation) locationHeight else 0.dp)
     }
     val rowHeight by animateDpAsState(
@@ -707,17 +707,12 @@ fun PendingAttachmentsRow(
                     onRemove = removing(key) { onRemoveAttachment(index) },
                     modifier = item,
                 ) {
-                    // iOS `pastedTextChip`: 220 × 76 on the secondary fill, room for the remove button.
-                    PastedTextCard(
-                        summary = summary,
+                    ComposerPastedTextCard(
+                        summary,
+                        height = rowHeight,
+                        radius = radius,
+                        isEditable = canEditPastedText && summary.isEditable,
                         onOpen = { onOpenPastedText(attachment) },
-                        width = ComposerFileChip.width,
-                        height = ComposerFileChip.height,
-                        fill = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        shape = RoundedCornerShape(ComposerFileChip.cornerRadius),
-                        // iOS 14 pt, plus the × reaching further in here: its 48 dp target (iOS
-                        // 44 pt) centres the 22 dp disc 2 dp further in, and the disc is ~1 dp wider.
-                        headerTrailingInset = 17.dp,
                     )
                 }
                 else -> {
@@ -738,7 +733,7 @@ fun PendingAttachmentsRow(
                             width = ComposerFileChip.width,
                             height = ComposerFileChip.height,
                             modifier = Modifier
-                                .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(ComposerFileChip.cornerRadius))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(radius))
                                 .clearAndSetSemantics { contentDescription = fileDescription }
                                 .testTag("pending-file-$name"),
                         ) {
@@ -791,9 +786,7 @@ fun PendingAttachmentsRow(
                 onRemove = removing(key) { onRemoveQuote(quote.id) },
                 modifier = itemMotion(key),
             ) {
-                Box(Modifier.height(rowHeight), contentAlignment = Alignment.TopStart) {
-                    ComposerQuoteCard(quote, radius = radius, onOpen = { onOpenQuote(quote.id) })
-                }
+                ComposerQuoteCard(quote, height = rowHeight, radius = radius, onOpen = { onOpenQuote(quote.id) })
             }
         }
         if (showsLocation) {

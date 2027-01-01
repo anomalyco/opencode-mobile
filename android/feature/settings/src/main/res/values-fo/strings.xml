@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Leitimodell</string>
+    <string name="settings_transcription_model">Modell</string>
+    <string name="settings_transcription_variant">Variantur</string>
+    <string name="settings_transcription_advanced">Framkomin</string>
+    <string name="settings_transcription_language">Mál</string>
+    <string name="settings_transcription_language_placeholder">Sjálvvirkandi</string>
+    <string name="settings_transcription_language_footer">Valfrí málábending, t.d. en ella zh. Lat standa tómt fyri at finna málið sjálvvirkandi.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Nøvn, heiti ella samanhangur</string>
+    <string name="settings_transcription_prompt_footer">Hjálpir við staving og orðingum. Seinasti samanhangurin í setuni og títt verandi uppkast verða løgd afturat sjálvvirkandi.</string>
+    <string name="settings_transcription_no_models">Eingi sambærilig modell</string>
+    <string name="settings_transcription_no_models_description">Knýt eitt avskrivingarmodell ella eitt modell við ljóðstuðli á hesum ambætaranum.</string>
+    <string name="settings_transcription_no_matching_models">Eingi samsvarandi modell</string>
+    <string name="settings_transcription_model_missing">Vel eitt modell</string>
+    <string name="settings_transcription_default_with_model">Forsett (%1$s)</string>
+    <string name="settings_transcription_no_server">Set samband við ein ambætara fyri at stilla fjartaluinnslátt.</string>
+    <string name="settings_transcription_footer">Sendir upptikið ljóð til tengda OpenCode-ambætaran heldur enn til talukennaran á eindini.</string>
     <string name="settings_models_show_provider">Vís %1$s</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">Skriviteigur</string>
     <string name="settings_sessions_return_key_sends">Enter sendir</string>
     <string name="settings_sessions_dictation">Taluinnsláttur</string>
+    <string name="settings_sessions_remote_dictation">Fjartaluinnsláttur</string>
     <string name="settings_sessions_send_voice_as_audio">Send rødd sum ljóð</string>
     <string name="settings_sessions_audio_footer">Samsvarandi myndlar hoyra upptøkuna hjá tær. Steðga upptøkuni, áðrenn tú sendir, um tú heldur vilt rætta tekstin.</string>
     <string name="settings_sessions_transcript_header">Samrøðutekstur</string>

@@ -37,8 +37,17 @@
 
     <!-- Pasted text -->
     <string name="composer_pasted_text_open_action">පෙළ විවෘත කරන්න</string>
+    <string name="composer_pasted_text_open_edit_action">බැලීමට හෝ සංස්කරණය කිරීමට පෙළ විවෘත කරන්න</string>
     <string name="composer_pasted_text_unwrap_description">පේළි නවන්න එපා</string>
     <string name="composer_pasted_text_wrap_description">පේළි නවන්න</string>
+    <string name="composer_pasted_text_edited">සංස්කරණය කළා</string>
+    <string name="composer_pasted_text_more_description">තවත්</string>
+    <string name="composer_pasted_text_discard_title">වෙනස්කම් ඉවත දමන්නද?</string>
+    <string name="composer_pasted_text_discard_confirm">වෙනස්කම් ඉවත දමන්න</string>
+    <string name="composer_pasted_text_keep_editing">දිගටම සංස්කරණය කරන්න</string>
+    <string name="composer_pasted_text_save_failed_title">වෙනස්කම් සුරැකීමට නොහැකි විය</string>
+    <string name="composer_pasted_text_save_failed_message">මෙම ඇලවූ පෙළ තවදුරටත් කෙටුම්පතේ සංස්කරණය කළ නොහැක. ඔබේ සංස්කරණ තබා ගැනීම සඳහා වැසීමට පෙර ඒවා පිටපත් කරන්න.</string>
+    <string name="composer_pasted_text_copy_text">පෙළ පිටපත් කරන්න</string>
 
     <!-- Permission request -->
     <string name="composer_request_always_allow">සෑම විටම ඉඩ දෙන්න</string>
@@ -99,6 +108,8 @@
     <string name="composer_permission_todos">කාර්ය ලැයිස්තුව යාවත්කාලීන කරන්නද?</string>
     <string name="composer_permission_task">මෙම උප නියෝජිතයා අරඹන්නද?</string>
     <string name="composer_permission_tool">%1$s සඳහා ඉඩ දෙන්නද?</string>
+    <!-- Last row of a tool call's arguments when some are left out; %1$d is how many -->
+    <string name="composer_permission_more_arguments">තවත් +%1$dක්</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">%1$s විසින් ඉල්ලන ලදී</string>
@@ -202,10 +213,15 @@
     <string name="composer_dictation_locale_unsupported">ඔබේ භාෂාව සඳහා හඬින් ලිවීම තවම ලබාගත නොහැකියි.</string>
     <string name="composer_dictation_audio_unavailable">හඬින් ලිවීම සඳහා ශ්රව්ය සැසියක් ආරම්භ කිරීමට නොහැකි විය.</string>
     <string name="composer_dictation_recognizer_failed">කී දේ පෙළට හැරවීමට නොහැකි විය</string>
+    <string name="composer_dictation_timed_out">හඬින් ලිවීම පිටපත් කිරීමට නොහැකි විය. ඉල්ලීමේ කාලය ඉකුත් විය.</string>
+    <string name="composer_dictation_model_missing">සැකසීම් තුළින් හඬ පිටපත් කිරීමේ ආකෘතියක් තෝරන්න.</string>
+    <string name="composer_dictation_audio_too_long">පටිගත කිරීම පිටපත් කිරීමට දිග වැඩියි.</string>
+    <string name="composer_dictation_server_failed">හඬින් ලිවීම පිටපත් කිරීමට නොහැකි විය.</string>
+    <string name="composer_dictation_no_server">දුරස්ථ හඬින් ලිවීම භාවිත කිරීමට OpenCode සේවාදායකයකට සම්බන්ධ වන්න.</string>
+    <string name="composer_dictation_retry_missing">හඬින් ලිවීම නැවත උත්සාහ කිරීමට නොහැකි විය. පටිගත කිරීම තවදුරටත් නොමැත.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">උඩුගත කරමින්, %1$s</string>
-    <!-- Diff preview -->
     <!-- Request dock -->
     <string name="composer_request_dismiss_failed">ඉල්ලීම අස් කිරීමට නොහැකි විය</string>
     <string name="composer_request_answer_failed">පිළිතුර යැවීමට නොහැකි විය</string>

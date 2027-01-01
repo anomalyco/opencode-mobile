@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">አቃፊው ከእንግዲህ የለም</string>
     <string name="server_error_uploads_unsupported">ይህ አገልጋይ ፋይሎችን ማያያዝ አይደግፍም። በኮምፒውተርዎ ላይ OpenCodeን ያዘምኑ።</string>
     <string name="server_error_archiving_unsupported">ይህ አገልጋይ በማህደር ማስቀመጥን አይደግፍም። በኮምፒውተርዎ ላይ OpenCodeን ያዘምኑ።</string>
+    <string name="server_error_transcription_unsupported">ይህ አገልጋይ በርቀት በድምፅ ለመጻፍ አዲስ የOpenCode ስሪት ያስፈልገዋል።</string>
+    <string name="server_error_transcription_model_not_found">የተመረጠው የድምፅ ወደ ጽሑፍ ሞዴል አይገኝም። በቅንብሮች ውስጥ ሌላ ሞዴል ምረጥ።</string>
+    <string name="server_error_transcription_model_unsupported">ይህን ሞዴል በርቀት በድምፅ ለመጻፍ መጠቀም አይቻልም። በቅንብሮች ውስጥ ሌላ ሞዴል ምረጥ ወይም OpenCodeን አዘምን።</string>
+    <string name="server_error_transcription_empty">ምንም ንግግር አልተቀዳም።</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode በአካባቢዎ አውታረ መረብ ያሉ መሣሪያዎችን እንዲያገኝ አልተፈቀደለትም። በቅንብሮች ውስጥ ለOpenCode በአቅራቢያ ያሉ መሣሪያዎችን ፈቃድ ያብሩ፣ ከዚያ እንደገና ይሞክሩ።</string>

@@ -601,14 +601,22 @@ final class MarkdownImageLoader {
   private func finish(_ entry: Entry, _ answer: Answer, sent tag: String?) {
     let key = Self.pixelKey(entry.source.key)
     switch answer {
-    case let .picture(picture, size, newTag, bytes):
+    case let .picture(picture, size, validators, data, copy, readAt):
+      let newTag = validators.entityTag
       sizes.store(shape: MediaShape(size: size, entityTag: newTag), forRawKey: key)
       if let diskKey = Self.diskKey(entry.source, tag: newTag), entry.source.origin != .data {
         Task { [disk] in await disk.store(picture.image, key: diskKey) }
       }
+      if let copy {
+        let stored = AgentFileLoader.Validators(entityTag: validators.entityTag, lastModified: validators.lastModified)
+        let maxBytes = Int64(Self.maxBytes)
+        Task.detached(priority: .utility) {
+          AgentFileLoader.store(data, at: copy, validators: stored, maxBytes: maxBytes, readAt: readAt)
+        }
+      }
       keep(entry, picture, size: size)
       record(entry) { file in
-        .found(ResolvedMedia(reference: file, kind: .image, pixelSize: size, byteCount: Int64(bytes), entityTag: newTag))
+        .found(ResolvedMedia(reference: file, kind: .image, pixelSize: size, byteCount: Int64(data.count), entityTag: newTag))
       }
       confirm(entry)
     case .unchanged:
@@ -809,7 +817,7 @@ final class MarkdownImageLoader {
 
 private extension MarkdownImageLoader {
   nonisolated enum Answer: Equatable, Sendable {
-    case picture(Picture, size: CGSize, tag: String?, bytes: Int)
+    case picture(Picture, size: CGSize, validators: AgentImageValidators, data: Data, copy: URL?, readAt: Date)
     /// The pixels on hand are still the file's.
     case unchanged
     case missing
@@ -824,7 +832,7 @@ private extension MarkdownImageLoader {
       switch (lhs, rhs) {
       case (.unchanged, .unchanged), (.missing, .missing), (.card, .card), (.constrained, .constrained), (.failed, .failed): true
       case let (.unready(a), .unready(b)): a == b
-      case let (.picture(a, _, _, _), .picture(b, _, _, _)): a.image === b.image
+      case let (.picture(a, _, _, _, _, _), .picture(b, _, _, _, _, _)): a.image === b.image
       default: false
       }
     }
@@ -835,9 +843,11 @@ private extension MarkdownImageLoader {
     _ source: MarkdownImageSource, file: AgentFileReference?, tag: String?, isAllowed: Bool = false, availability: MediaAvailability?,
     fetch: Fetch, limiter: ThumbnailDecodeLimiter, onSize: @escaping @Sendable (CGSize) -> Void
   ) async -> Answer {
+    let readAt = Date()
     var request: URLRequest?
     var fallbackRequest: URLRequest?
     var server: OpenCodeServer?
+    var target: AgentFileReference.Target?
     switch source.origin {
     case let .web(url):
       request = URLRequest(url: url)
@@ -845,7 +855,7 @@ private extension MarkdownImageLoader {
     case .file:
       guard let file else { return .missing }
       if file.isVectorImage { return await presence(of: file, source, availability) }
-      var target = file.target(in: source.directory)
+      target = file.target(in: source.directory)
       if target == nil {
         target = file.target(in: source.directory, home: await availability?.cachedHome(for: source.server))
       }
@@ -871,7 +881,12 @@ private extension MarkdownImageLoader {
         response = try await fetch(direct, sent, server, onSize)
       }
       guard case let .file(data, validators) = response else { return .unchanged }
-      return await decode(data, tag: validators.entityTag, name: file?.name ?? request.url?.lastPathComponent, limiter: limiter)
+      let copy = target.map { target in
+        AgentFileLoader.cacheURL(server: source.server, absolutePath: target.absolutePath, name: file?.name ?? target.relativePath)
+      }
+      return await decode(
+        data, validators: validators, name: file?.name ?? request.url?.lastPathComponent, copy: copy, readAt: readAt, limiter: limiter
+      )
     } catch let failure as AgentImageDownload.Failure {
       switch failure {
       case .notFound, .notImage: return .missing
@@ -901,21 +916,23 @@ private extension MarkdownImageLoader {
   @concurrent
   nonisolated static func decode(_ source: MarkdownImageSource, limiter: ThumbnailDecodeLimiter) async -> Answer {
     guard let data = OpenCodeClient.markdownImageData(source.text) else { return .missing }
-    return await decode(data, tag: nil, name: nil, limiter: limiter)
+    return await decode(data, validators: .init(), name: nil, copy: nil, readAt: Date(), limiter: limiter)
   }
 
   @concurrent
-  nonisolated static func decode(_ data: Data, tag: String?, name: String?, limiter: ThumbnailDecodeLimiter) async -> Answer {
+  nonisolated static func decode(
+    _ data: Data, validators: AgentImageValidators, name: String?, copy: URL?, readAt: Date, limiter: ThumbnailDecodeLimiter
+  ) async -> Answer {
     guard let size = ImageDownsampling.displayPixelSize(of: data) else {
-      return isDrawing(data, name: name) ? .card : .unready(tag: tag)
+      return isDrawing(data, name: name) ? .card : .unready(tag: validators.entityTag)
     }
     guard ImageDownsampling.isSafeToDecode(data: data) else { return .card }
     guard await limiter.acquire() else { return .failed }
     defer { limiter.release() }
     guard !Task.isCancelled else { return .failed }
-    guard let image = ImageDownsampling.thumbnail(data, maxLongEdge: bucket) else { return .unready(tag: tag) }
+    guard let image = ImageDownsampling.thumbnail(data, maxLongEdge: bucket) else { return .unready(tag: validators.entityTag) }
     let picture = Picture(image: image, hasDarkInk: ImageDownsampling.hasDarkTransparentInk(image))
-    return .picture(picture, size: size, tag: tag, bytes: data.count)
+    return .picture(picture, size: size, validators: validators, data: data, copy: copy, readAt: readAt)
   }
 
   /// An SVG, by its name or its first tag.

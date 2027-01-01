@@ -143,6 +143,7 @@ struct RequestDockFeature {
     var requestFailures: [String: RequestFailure] = [:]
     // A successful reply must not become actionable again through an older poll.
     var completedRequestStorage = CompletedRequestIDs()
+    var arrivalGuard = RequestArrivalGuard.open
 
     var completedRequestIDs: Set<String> {
       get { completedRequestStorage.ids }
@@ -224,7 +225,8 @@ struct RequestDockFeature {
       guard form.fitsDock, let field else { return .decline(.dismiss) }
       let value = formAnswers[form.id]?[field.key]
       let isLast = page >= count - 1
-      let ready = RequestDockAnswer.hasAnswer(value)
+      let ready = !RequestDockAnswer.hasInvalidNumberDraft(draft, for: field)
+        && (RequestDockAnswer.hasAnswer(value) || RequestDockAnswer.isOmittable(field, in: form))
       let options = RequestDockAnswer.options(for: field)
       guard options.isEmpty || field.custom == true else { return .choose(isLast: isLast, ready: ready) }
       return .answer(
@@ -400,7 +402,9 @@ struct RequestDockFeature {
         return .none
 
       case let .questionPageChanged(requestID, index):
+        let before = state.questionPageIndices[requestID] ?? 0
         state.changeQuestionPage(requestID: requestID, index: index)
+        if (state.questionPageIndices[requestID] ?? 0) != before { state.arrival(.interacted(requestID: requestID)) }
         return .none
 
       case let .collapseChanged(requestID, collapsed):
@@ -410,8 +414,9 @@ struct RequestDockFeature {
         return .none
 
       case let .formValueChanged(formID, key, value):
-        guard !state.respondingRequestIDs.contains(formID) else { return .none }
+        guard !state.respondingRequestIDs.contains(formID), state.formAnswers[formID] != nil else { return .none }
         state.setFormAnswer(formID: formID, key: key, value: value)
+        state.arrival(.interacted(requestID: formID))
         return .none
 
       case .permissionReplyTapped,
@@ -592,15 +597,17 @@ extension SessionFeature.State {
     answerShownTarget = nil
     answerBarBaseline = ""
     requestDock.denyingPermissionID = nil
+    requestDock.arrival(.left)
     draftState = parked
   }
 
   struct AnswerContext: Equatable {
     var wants: Bool
     var target: String?
+    var requestID: String?
   }
 
-  var answerContext: AnswerContext { .init(wants: wantsRequestDock, target: answerTarget) }
+  var answerContext: AnswerContext { .init(wants: wantsRequestDock, target: answerTarget, requestID: dockRequestID) }
 }
 
 extension RequestDockAnswer {

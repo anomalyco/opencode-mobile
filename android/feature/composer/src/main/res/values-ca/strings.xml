@@ -37,8 +37,17 @@
 
     <!-- Pasted text -->
     <string name="composer_pasted_text_open_action">Obre el text</string>
+    <string name="composer_pasted_text_open_edit_action">Obre el text per veure\'l o editar-lo</string>
     <string name="composer_pasted_text_unwrap_description">No ajustis les línies</string>
     <string name="composer_pasted_text_wrap_description">Ajusta les línies</string>
+    <string name="composer_pasted_text_edited">Editat</string>
+    <string name="composer_pasted_text_more_description">Més</string>
+    <string name="composer_pasted_text_discard_title">Vols descartar els canvis?</string>
+    <string name="composer_pasted_text_discard_confirm">Descarta els canvis</string>
+    <string name="composer_pasted_text_keep_editing">Continua editant</string>
+    <string name="composer_pasted_text_save_failed_title">No s\'han pogut desar els canvis</string>
+    <string name="composer_pasted_text_save_failed_message">Aquest text enganxat ja no es pot editar a l\'esborrany. Copia els canvis abans de tancar per conservar-los.</string>
+    <string name="composer_pasted_text_copy_text">Copia el text</string>
 
     <!-- Permission request -->
     <string name="composer_request_always_allow">Permetre sempre</string>
@@ -101,6 +110,8 @@
     <string name="composer_permission_todos">Actualitzar la llista de tasques?</string>
     <string name="composer_permission_task">Iniciar aquest subagent?</string>
     <string name="composer_permission_tool">Permetre %1$s?</string>
+    <!-- Last row of a tool call's arguments when some are left out; %1$d is how many -->
+    <string name="composer_permission_more_arguments">+%1$d més</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Sol·licitat per %1$s</string>
@@ -205,10 +216,15 @@
     <string name="composer_dictation_locale_unsupported">El dictat encara no està disponible en la teva llengua.</string>
     <string name="composer_dictation_audio_unavailable">El dictat no ha pogut iniciar una sessió d\'àudio.</string>
     <string name="composer_dictation_recognizer_failed">No s\'ha pogut transcriure el dictat</string>
+    <string name="composer_dictation_timed_out">No s\'ha pogut transcriure el dictat. S\'ha esgotat el temps d\'espera de la sol·licitud.</string>
+    <string name="composer_dictation_model_missing">Tria un model de transcripció a la configuració.</string>
+    <string name="composer_dictation_audio_too_long">L\'enregistrament és massa llarg per transcriure\'l.</string>
+    <string name="composer_dictation_server_failed">No s\'ha pogut transcriure el dictat.</string>
+    <string name="composer_dictation_no_server">Connecta\'t a un servidor d\'OpenCode per fer servir el dictat remot.</string>
+    <string name="composer_dictation_retry_missing">No s\'ha pogut reintentar el dictat. L\'enregistrament ja no està disponible.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">S\'està pujant, %1$s</string>
-    <!-- Diff preview -->
     <!-- Request dock -->
     <string name="composer_request_dismiss_failed">No s\'ha pogut descartar la sol·licitud</string>
     <string name="composer_request_answer_failed">No s\'ha pogut enviar la resposta</string>

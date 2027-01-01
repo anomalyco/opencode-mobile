@@ -1,6 +1,8 @@
 package ai.opencode.feature.session
 
+import ai.opencode.core.dependencies.DependencyValues
 import ai.opencode.core.dependencies.UuidClient
+import ai.opencode.core.sharing.SharedKeys
 import ai.opencode.core.store.TestStore
 import ai.opencode.feature.composer.DictationClient
 import ai.opencode.feature.composer.DictationError
@@ -18,6 +20,7 @@ import ai.opencode.feature.session.SessionTestSupport.append
 import ai.opencode.feature.session.SessionTestSupport.increment
 import ai.opencode.feature.session.SessionTestSupport.receive
 import ai.opencode.feature.session.SessionTestSupport.sessionTest
+import ai.opencode.feature.session.SessionTestSupport.settle
 import ai.opencode.feature.session.SessionTestSupport.testSession
 import ai.opencode.server.OpenCodeClient
 import ai.opencode.server.OpenCodeClientError
@@ -26,6 +29,7 @@ import ai.opencode.server.model.OpenCodeOutgoingAttachment
 import ai.opencode.server.model.OpenCodePendingRequests
 import ai.opencode.server.model.OpenCodeToolCall
 import ai.opencode.server.model.OpenCodeTranscriptItem
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.yield
@@ -527,6 +531,217 @@ class SessionFeatureTestsRecordingLock {
             it.withDictationPhase(DictationFeature.Phase.Idle).withDictationError(denied)
         }
         assertTrue(store.state.items.isEmpty())
+        store.finish()
+    }
+
+    private fun DependencyValues.Builder.retrySessionSend(
+        h: Harness,
+        session: ai.opencode.server.model.OpenCodeSession,
+        sentTexts: LockIsolated<List<String>>,
+    ) {
+        h.sharedStore.reference(SharedKeys.remoteDictation).set(true)
+        this[UuidClient] = UuidClient.incrementing()
+        this[OpenCodeClient] = this[OpenCodeClient].copy(
+            sendPrompt = { _, _, text, _, _, _, _ -> sentTexts.append(text) },
+            waitForIdle = { _, _ -> },
+            getSession = { _, _ -> session },
+            transcript = { _, _, _ -> emptyList() },
+            familyPendingRequests = { _, _, _ -> OpenCodePendingRequests(permissions = emptyList()) },
+            pendingInputs = { _, _ -> emptyList() },
+        )
+    }
+
+    private suspend fun awaitCondition(condition: () -> Boolean): Boolean {
+        repeat(100) {
+            if (condition()) return true
+            delay(10)
+        }
+        return condition()
+    }
+
+    @Test
+    fun serverDictationFailureRetriesIntoDraftAndSendsWhenUnchanged() = sessionTest { h ->
+        val session = testSession(directory = "/tmp/demo")
+        val feed = Channel<String>(Channel.UNLIMITED)
+        val sentTexts = LockIsolated<List<String>>(emptyList())
+        val deleted = LockIsolated<List<String>>(emptyList())
+        val store = h.store(h.makeState(session = session)) {
+            retrySessionSend(h, session, sentTexts)
+            this[DictationClient] = DictationClient(
+                start = { feed },
+                stop = { feed.close(DictationError.ServerFailed("Couldn’t transcribe dictation.", retryFile = "/tmp/retry-a.wav")) },
+                retry = { file, _ ->
+                    assertEquals("/tmp/retry-a.wav", file)
+                    "retried words"
+                },
+                deleteRetry = { path -> deleted.append(path) },
+            )
+        }
+        store.exhaustive = false
+
+        store.send(Action.micTapped)
+        store.receive(Action.dictationReady)
+        store.send(Action.dictationSendTapped)
+        store.receive(Action.dictationStopped("Couldn’t transcribe dictation.", retryFile = "/tmp/retry-a.wav"))
+
+        assertEquals("Couldn’t transcribe dictation.", store.state.dictationError)
+        assertEquals("/tmp/retry-a.wav", store.state.dictation.retry?.audioFile)
+        assertTrue(store.state.dictation.canRetry)
+
+        store.send(Action.Dictation(DictationFeature.Action.RetryTapped))
+        store.receive(Action.Dictation(DictationFeature.Action.RetryFinished("retried words", null)))
+        store.receive({ it is Action.DeferredSendReady }, "DeferredSendReady after retry")
+
+        assertEquals(null, store.state.dictation.retry)
+        assertEquals(false, store.state.dictation.isRetrying)
+        assertEquals(null, store.state.dictationError)
+        assertTrue(awaitCondition { sentTexts.value.isNotEmpty() })
+        assertEquals(listOf("retried words"), sentTexts.value)
+        assertEquals("", store.state.draft)
+        assertTrue(awaitCondition { deleted.value.contains("/tmp/retry-a.wav") })
+        assertEquals(listOf("/tmp/retry-a.wav"), deleted.value)
+        store.skipInFlightEffects()
+        store.finish()
+    }
+
+    @Test
+    fun retryAfterManualDraftEditAppendsWithoutSending() = sessionTest { h ->
+        val session = testSession(directory = "/tmp/demo")
+        val feed = Channel<String>(Channel.UNLIMITED)
+        val sentTexts = LockIsolated<List<String>>(emptyList())
+        val store = h.store(h.makeState(session = session, draft = "before")) {
+            retrySessionSend(h, session, sentTexts)
+            this[DictationClient] = DictationClient(
+                start = { feed },
+                stop = { feed.close(DictationError.ServerFailed("Couldn’t transcribe dictation.", retryFile = "/tmp/retry-b.wav")) },
+                retry = { _, _ -> "retried words" },
+            )
+        }
+        store.exhaustive = false
+
+        store.send(Action.micTapped)
+        store.receive(Action.dictationReady)
+        store.send(Action.dictationSendTapped)
+        store.receive(Action.dictationStopped("Couldn’t transcribe dictation.", retryFile = "/tmp/retry-b.wav"))
+        assertEquals("before", store.state.draft)
+        assertEquals("before", store.state.dictation.retry?.draft)
+
+        store.send(Action.Binding(BindingAction.Draft("before edited")))
+        assertEquals("before edited", store.state.draft)
+        assertEquals("/tmp/retry-b.wav", store.state.dictation.retry?.audioFile)
+        assertEquals("Couldn’t transcribe dictation.", store.state.dictationError)
+
+        store.send(Action.Dictation(DictationFeature.Action.RetryTapped))
+        store.receive(Action.Dictation(DictationFeature.Action.RetryFinished("retried words", null)))
+        settle()
+        assertEquals("before edited retried words", store.state.draft)
+        assertEquals(null, store.state.dictation.retry)
+        assertEquals(emptyList<String>(), sentTexts.value)
+        store.skipInFlightEffects()
+        store.finish()
+    }
+
+    @Test
+    fun dismissingDictationRetryDeletesAudioFile() = sessionTest { h ->
+        val deleted = LockIsolated<List<String>>(emptyList())
+        val store = h.store(h.makeState()) {
+            this[DictationClient] = DictationClient(
+                start = { throw DictationError.ServerFailed("Couldn’t transcribe dictation.", retryFile = "/tmp/retry-c.wav") },
+                deleteRetry = { path -> deleted.append(path) },
+            )
+        }
+        store.exhaustive = false
+
+        store.send(Action.micTapped)
+        store.receive(Action.dictationStopped("Couldn’t transcribe dictation.", retryFile = "/tmp/retry-c.wav"))
+        assertEquals("/tmp/retry-c.wav", store.state.dictation.retry?.audioFile)
+        assertEquals("Couldn’t transcribe dictation.", store.state.dictationError)
+
+        store.send(Action.Dictation(DictationFeature.Action.ErrorDismissed))
+        assertEquals(null, store.state.dictation.retry)
+        assertEquals(null, store.state.dictationError)
+        assertTrue(awaitCondition { deleted.value.contains("/tmp/retry-c.wav") })
+        assertEquals(listOf("/tmp/retry-c.wav"), deleted.value)
+        store.skipInFlightEffects()
+        store.finish()
+    }
+
+    @Test
+    fun backgroundingDuringDictationRetryKeepsResultInDraftWithoutSending() = sessionTest { h ->
+        val session = testSession(directory = "/tmp/demo")
+        val feed = Channel<String>(Channel.UNLIMITED)
+        val gate = CompletableDeferred<String>()
+        val sentTexts = LockIsolated<List<String>>(emptyList())
+        val store = h.store(h.makeState(session = session)) {
+            retrySessionSend(h, session, sentTexts)
+            this[DictationClient] = DictationClient(
+                start = { feed },
+                stop = { feed.close(DictationError.ServerFailed("Couldn’t transcribe dictation.", retryFile = "/tmp/retry-d.wav")) },
+                retry = { _, _ -> gate.await() },
+            )
+        }
+        store.exhaustive = false
+
+        store.send(Action.micTapped)
+        store.receive(Action.dictationReady)
+        store.send(Action.dictationSendTapped)
+        store.receive(Action.dictationStopped("Couldn’t transcribe dictation.", retryFile = "/tmp/retry-d.wav"))
+        assertEquals(OpenCodeDelivery.Steer, store.state.dictation.retry?.delivery)
+
+        store.send(Action.Dictation(DictationFeature.Action.RetryTapped))
+        assertTrue(store.state.dictation.isRetrying)
+
+        store.send(Action.SceneEnteredBackground)
+        assertEquals(true, store.state.dictation.isRetrying)
+        assertEquals(null, store.state.dictation.retry?.delivery)
+
+        gate.complete("late words")
+        store.receive(Action.Dictation(DictationFeature.Action.RetryFinished("late words", null)))
+        settle()
+        assertEquals("late words", store.state.draft)
+        assertEquals(null, store.state.dictation.retry)
+        assertEquals(false, store.state.dictation.isRetrying)
+        assertEquals(null, store.state.dictationError)
+        assertEquals(emptyList<String>(), sentTexts.value)
+        store.skipInFlightEffects()
+        store.finish()
+    }
+
+    @Test
+    fun retryUnsupportedServerClearsRetryAndDeletesAudio() = sessionTest { h ->
+        val session = testSession(directory = "/tmp/demo")
+        val feed = Channel<String>(Channel.UNLIMITED)
+        val deleted = LockIsolated<List<String>>(emptyList())
+        val store = h.store(h.makeState(session = session)) {
+            this[DictationClient] = DictationClient(
+                start = { feed },
+                stop = { feed.close(DictationError.ServerFailed("Couldn’t transcribe dictation.", retryFile = "/tmp/retry-e.wav")) },
+                retry = { _, _ -> throw DictationError.ServerUnsupported("This server needs a newer OpenCode for remote dictation.") },
+                deleteRetry = { path -> deleted.append(path) },
+            )
+        }
+        store.exhaustive = false
+
+        store.send(Action.micTapped)
+        store.receive(Action.dictationReady)
+        store.send(Action.dictationSendTapped)
+        store.receive(Action.dictationStopped("Couldn’t transcribe dictation.", retryFile = "/tmp/retry-e.wav"))
+        assertEquals("/tmp/retry-e.wav", store.state.dictation.retry?.audioFile)
+
+        store.send(Action.Dictation(DictationFeature.Action.RetryTapped))
+        assertTrue(store.state.dictation.isRetrying)
+
+        store.receive(
+            Action.Dictation(
+                DictationFeature.Action.RetryFinished(null, "This server needs a newer OpenCode for remote dictation.", canRetry = false),
+            ),
+        )
+        assertEquals(null, store.state.dictation.retry)
+        assertEquals(false, store.state.dictation.canRetry)
+        assertEquals("This server needs a newer OpenCode for remote dictation.", store.state.dictationError)
+        assertTrue(awaitCondition { deleted.value.contains("/tmp/retry-e.wav") })
+        assertEquals(listOf("/tmp/retry-e.wav"), deleted.value)
+        store.skipInFlightEffects()
         store.finish()
     }
 

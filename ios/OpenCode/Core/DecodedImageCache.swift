@@ -498,17 +498,13 @@ nonisolated enum ImageDownsampling {
   /// The stored pixel size from the header, before EXIF orientation (a
   /// decoded original's `cgImage` size), without decoding.
   static func pixelSize(of data: Data) -> CGSize? {
-    guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
-          let (width, height) = pixelSize(source)
-    else { return nil }
-    return CGSize(width: width, height: height)
+    source(data).flatMap(pixelSize).map { CGSize(width: $0, height: $1) }
   }
 
   /// The display pixel size from the header, with EXIF orientation applied,
   /// without decoding any pixels.
   static func displayPixelSize(of data: Data) -> CGSize? {
-    guard !data.isEmpty,
-          let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
+    guard let source = source(data),
           CGImageSourceGetCount(source) > 0,
           let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
           let width = (properties[kCGImagePropertyPixelWidth] as? NSNumber)?.doubleValue,

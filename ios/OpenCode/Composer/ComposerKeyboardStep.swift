@@ -17,6 +17,12 @@ struct ComposerKeyboardStepHold: ViewModifier {
       .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
         step.keyboardChanged(note)
       }
+      .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+        step.stop()
+      }
+      .onReceive(NotificationCenter.default.publisher(for: DrawerKeyboardHold.excludesKeyboardChanged)) { _ in
+        if DrawerKeyboardHold.excludesKeyboard { step.stop() }
+      }
       .onDisappear { step.stop() }
   }
 
@@ -57,6 +63,14 @@ final class ComposerKeyboardStep {
 
   func keyboardChanged(_ notification: Notification) {
     let end = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+    let duration = notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0
+    let screenMaxY = anchor?.window?.screen.coordinateSpace.bounds.maxY
+    let isHiding = if let end, let screenMaxY { end.minY >= screenMaxY - 1 } else { false }
+    if duration > 0 || isHiding {
+      _ = seeds.seed(hold: hold, step: nil, end: end)
+      stop()
+      return
+    }
     let step = DockedKeyboard.unanimatedStep(notification, in: anchor?.window)
     guard let seed = seeds.seed(hold: hold, step: step, end: end) else { return }
     spring = SpringSolver(.layout, value: seed, velocity: link.isRunning ? spring.velocity : 0, target: 0)
@@ -100,9 +114,16 @@ nonisolated struct ComposerKeyboardStepSeeds {
   /// notification's end frame is noted, so a step whose end the keys already
   /// reached (a repeat) is ignored.
   mutating func seed(hold: CGFloat, step: CGFloat?, end: CGRect?) -> CGFloat? {
-    let repeated = end != nil && end == lastEnd
+    let repeated = if let end, let lastEnd { Self.matches(end, lastEnd) } else { false }
     if let end { lastEnd = end }
     guard let step, !repeated else { return nil }
     return min(max(hold + step, -Self.limit), Self.limit)
+  }
+
+  private static func matches(_ a: CGRect, _ b: CGRect) -> Bool {
+    abs(a.minX - b.minX) < 0.5
+      && abs(a.minY - b.minY) < 0.5
+      && abs(a.width - b.width) < 0.5
+      && abs(a.height - b.height) < 0.5
   }
 }

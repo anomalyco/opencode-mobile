@@ -213,8 +213,9 @@ enum LabHitSweep {
     var view: UIView? = hit
     while let current = view {
       if current === owner { return .reaches }
-      if covers.contains(where: NSStringFromClass(type(of: current)).hasSuffix) { return .covered }
-      if current is UIScrollView || isHostingView(current) { break }
+      let className = NSStringFromClass(type(of: current))
+      if covers.contains(where: className.hasSuffix) { return .covered }
+      if current is UIScrollView || className.contains("HostingView") { break }
       view = current.superview
     }
     guard let scroll = enclosingScrollView(owner) else { return .blocked }
@@ -232,10 +233,6 @@ enum LabHitSweep {
     return nil
   }
 
-  private static func isHostingView(_ view: UIView) -> Bool {
-    NSStringFromClass(type(of: view)).contains("HostingView")
-  }
-
   private static func collect(_ element: NSObject, into targets: inout [Target], depth: Int = 0) {
     guard depth < 80 else { return }
     if let view = element as? UIView {
@@ -245,7 +242,8 @@ enum LabHitSweep {
       if element.accessibilityTraits.contains(.button), !element.accessibilityElementsHidden,
          let owner = owningView(element) {
         let frame = element.accessibilityFrame
-        if frame.width >= 1, frame.height >= 1, owner.window?.bounds.intersects(owner.window!.convert(frame, from: nil)) == true {
+        if frame.width >= 1, frame.height >= 1, let window = owner.window,
+           window.bounds.intersects(window.convert(frame, from: nil)) {
           targets.append(Target(name: name(element), frame: frame, owner: owner))
         }
       }

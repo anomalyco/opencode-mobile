@@ -407,12 +407,9 @@ nonisolated final class ServerLinkStore: Sendable {
       state.races[key] = nil
       let previous = state.active[key]
       state.failures[key] = nil
-      switch result {
-      case let .success(url): state.active[key] = url
       // Nothing answered: the address that did before is no better than
       // the others, so the next request races again instead of using it.
-      case .failure: state.active[key] = nil
-      }
+      state.active[key] = try? result.get()
       return previous != state.active[key] ? moved(&state) : []
     }
     waiters.forEach { $0.resume() }

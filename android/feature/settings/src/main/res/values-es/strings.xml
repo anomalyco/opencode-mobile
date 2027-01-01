@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Buscar modelos</string>
+    <string name="settings_transcription_model">Modelo</string>
+    <string name="settings_transcription_variant">Variante</string>
+    <string name="settings_transcription_advanced">Avanzado</string>
+    <string name="settings_transcription_language">Idioma</string>
+    <string name="settings_transcription_language_placeholder">Automático</string>
+    <string name="settings_transcription_language_footer">Indicación de idioma opcional, como en o zh. Déjalo en blanco para detectarlo automáticamente.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Nombres, términos o contexto</string>
+    <string name="settings_transcription_prompt_footer">Orienta la ortografía y la redacción. El contexto reciente de la sesión y tu borrador actual se añaden automáticamente.</string>
+    <string name="settings_transcription_no_models">No hay modelos compatibles</string>
+    <string name="settings_transcription_no_models_description">Conecta un modelo de transcripción o un modelo compatible con audio en este servidor.</string>
+    <string name="settings_transcription_no_matching_models">No hay modelos coincidentes</string>
+    <string name="settings_transcription_model_missing">Elige un modelo</string>
+    <string name="settings_transcription_default_with_model">Predeterminado (%1$s)</string>
+    <string name="settings_transcription_no_server">Conéctate a un servidor para configurar el dictado remoto.</string>
+    <string name="settings_transcription_footer">Envía el audio grabado al servidor de OpenCode conectado en lugar de usar el reconocimiento de voz del dispositivo.</string>
     <string name="settings_models_show_provider">Mostrar %1$s</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Redactor</string>
     <string name="settings_sessions_return_key_sends">Enviar con Intro</string>
     <string name="settings_sessions_dictation">Dictado</string>
+    <string name="settings_sessions_remote_dictation">Dictado remoto</string>
     <string name="settings_sessions_send_voice_as_audio">Enviar voz como audio</string>
     <string name="settings_sessions_audio_footer">Los modelos compatibles escuchan tu grabación. Para editar el texto, detén la grabación antes de enviar.</string>
     <string name="settings_sessions_transcript_header">Transcripción</string>

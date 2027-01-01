@@ -523,12 +523,11 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
     keyboardHold.excludeKeyboard = { [weak self] excluded in
       guard let self else { return }
       contentHost.safeAreaRegions = excluded ? .container : catchUp != nil ? .keyboard : .all
+      pageStack.safeAreaRegions = contentHost.safeAreaRegions
+      contentHost.view.setNeedsLayout()
       // Laid out now, before the keyboard's notifications, so the change
       // never rides the keyboard's animation.
-      if excluded {
-        contentHost.view.setNeedsLayout()
-        UIView.performWithoutAnimation { view.layoutIfNeeded() }
-      }
+      if excluded { UIView.performWithoutAnimation { view.layoutIfNeeded() } }
     }
     keyboardHold.connect(drawer: drawerHost.view, card: cardView)
 
@@ -540,6 +539,7 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
     contentHost.view.isUserInteractionEnabled = !isPresented
     isContentSuspended = isPresented
     contentHost.safeAreaRegions = DrawerKeyboardHold.excludesKeyboard ? .container : .all
+    pageStack.safeAreaRegions = contentHost.safeAreaRegions
     if sidebarShown != nil { layoutSidebar(animated: false) }
   }
 
@@ -563,6 +563,7 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
       pendingTopPinnedScroll = preShiftTopRestingTranscript()
       cardView.locksSafeAreaInsets = false
       contentHost.safeAreaRegions = DrawerKeyboardHold.excludesKeyboard ? .container : .all
+      pageStack.safeAreaRegions = contentHost.safeAreaRegions
     }
     if contentInputs == nil || contentInputs != self.contentInputs { contentHost.rootView = content }
     self.contentInputs = contentInputs
@@ -1022,12 +1023,12 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
     for page in pageStack.allViews {
       page.isUserInteractionEnabled = enabled || keyboardHold.isHolding(in: page)
     }
-    let regions: SafeAreaRegions = DrawerKeyboardHold.excludesKeyboard
-      ? .container
-      : catchUp != nil ? .keyboard : .all
+    let regions: SafeAreaRegions = DrawerKeyboardHold.excludesKeyboard ? .container : catchUp != nil ? .keyboard : .all
     if contentHost.safeAreaRegions != regions {
       contentHost.safeAreaRegions = regions
+      contentHost.view.setNeedsLayout()
     }
+    pageStack.safeAreaRegions = regions
   }
 
   /// Back from Settings, pushed over the open drawer, brings this screen

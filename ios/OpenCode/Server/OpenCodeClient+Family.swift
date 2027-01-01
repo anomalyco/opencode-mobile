@@ -82,6 +82,13 @@ nonisolated extension OpenCodeClient {
   ) async -> [String: String] {
     let key = server.persistenceID
     await OpenCodeReadCache.shared.noteActiveSnapshot(for: key)
+    return activeLinks(activeIDs, known: await knownSessionParents(key, activeIDs: activeIDs, roots: roots)).parents
+  }
+
+  /// The parents this server has answered about, with every one of `roots` known to have none.
+  private static func knownSessionParents(
+    _ key: String, activeIDs: Set<String>, roots: [String]
+  ) async -> [String: String?] {
     var known = await OpenCodeReadCache.shared.sessionParents(for: key)
     for root in roots {
       // Cached when running, so a family read's ancestry pass skips it.
@@ -90,17 +97,27 @@ nonisolated extension OpenCodeClient {
       }
       known[root] = .some(nil)
     }
+    return known
+  }
+
+  /// Every `child → parent` link above the active sessions, and the sessions
+  /// a chain stops at because their parent isn't known yet.
+  private static func activeLinks(
+    _ activeIDs: Set<String>, known: [String: String?]
+  ) -> (parents: [String: String], unknown: Set<String>) {
     var parents: [String: String] = [:]
+    var unknown: Set<String> = []
     for start in activeIDs {
       var id = start
       var seen: Set<String> = []
       while seen.insert(id).inserted {
-        guard let entry = known[id], let parent = entry else { break }
+        guard let entry = known[id] else { unknown.insert(id); break }
+        guard let parent = entry else { break }
         parents[id] = parent
         id = parent
       }
     }
-    return parents
+    return (parents, unknown)
   }
 
   static func lookupSession(
@@ -165,54 +182,22 @@ nonisolated extension OpenCodeClient {
     _ server: OpenCodeServer, activeIDs: Set<String>, roots: [String]
   ) async throws(OpenCodeClientError) -> [String: String] {
     let key = server.persistenceID
-    var known = await OpenCodeReadCache.shared.sessionParents(for: key)
-    for root in roots {
-      // Cached when running, so a family read's ancestry pass skips it.
-      if activeIDs.contains(root), known[root] == nil {
-        await OpenCodeReadCache.shared.storeSessionParent(nil, of: root, for: key)
-      }
-      known[root] = .some(nil)
-    }
-    var fetched: Set<String> = []
+    var known = await knownSessionParents(key, activeIDs: activeIDs, roots: roots)
     while true {
-      var parents: [String: String] = [:]
-      var unknown: Set<String> = []
-      for start in activeIDs {
-        var id = start
-        var seen: Set<String> = []
-        while seen.insert(id).inserted {
-          guard let entry = known[id] else {
-            if !fetched.contains(id) { unknown.insert(id) }
-            break
-          }
-          guard let parent = entry else { break }
-          parents[id] = parent
-          id = parent
-        }
-      }
+      let (parents, unknown) = activeLinks(activeIDs, known: known)
       guard !unknown.isEmpty else { return parents }
-      let batch = Array(unknown.sorted().prefix(6))
-      fetched.formUnion(batch)
       do {
-        let results = try await withThrowingTaskGroup(of: (String, String??).self) { group in
-          for id in batch {
+        try await withThrowingTaskGroup(of: (String, String?).self) { group in
+          for id in unknown.sorted().prefix(6) {
             group.addTask {
               if let cached = await OpenCodeReadCache.shared.sessionParent(of: id, for: key) {
-                return (id, .some(cached))
+                return (id, cached)
               }
-              guard let session = try await lookupSession(server, id: id) else {
-                return (id, nil)
-              }
-              return (id, .some(session.parentID))
+              // A deleted session ends its chain here.
+              return (id, try await lookupSession(server, id: id)?.parentID)
             }
           }
-          var results: [(String, String??)] = []
-          for try await result in group { results.append(result) }
-          return results
-        }
-        for (id, parent) in results {
-          // A deleted session ends its chain here.
-          if let parent { known[id] = .some(parent) } else { known[id] = .some(nil) }
+          for try await (id, parent) in group { known[id] = .some(parent) }
         }
       } catch {
         throw (error as? OpenCodeClientError) ?? OpenCodeClientError(message: "Couldn’t load active session ancestry")
@@ -333,20 +318,16 @@ nonisolated extension OpenCodeClient {
       let batch = Array(unknown.sorted().prefix(min(6, activeAncestryLimit - attempted.count)))
       attempted.formUnion(batch)
       do {
-        let results = try await withThrowingTaskGroup(of: (String, OpenCodeSession?).self) { group in
+        try await withThrowingTaskGroup(of: (String, OpenCodeSession?).self) { group in
           for id in batch {
             group.addTask {
               (id, try await lookupSession(server, id: id))
             }
           }
-          var results: [(String, OpenCodeSession?)] = []
-          for try await result in group { results.append(result) }
-          return results
-        }
-        for (id, session) in results {
-          guard let session else { parents[id] = .some(nil); continue }
-          parents[id] = .some(session.parentID)
-          fetched[id] = session
+          for try await (id, session) in group {
+            parents[id] = .some(session?.parentID)
+            fetched[id] = session
+          }
         }
       } catch {
         guard !Task.isCancelled else { return found }

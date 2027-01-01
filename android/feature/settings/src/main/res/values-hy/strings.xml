@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Որոնել մոդելներ</string>
+    <string name="settings_transcription_model">Մոդել</string>
+    <string name="settings_transcription_variant">Տարբերակ</string>
+    <string name="settings_transcription_advanced">Ընդլայնված</string>
+    <string name="settings_transcription_language">Լեզու</string>
+    <string name="settings_transcription_language_placeholder">Ավտոմատ</string>
+    <string name="settings_transcription_language_footer">Լեզվի ոչ պարտադիր հուշում, օրինակ՝ en կամ zh։ Թողեք դատարկ՝ ավտոմատ որոշելու համար։</string>
+    <string name="settings_transcription_prompt">Հուշում</string>
+    <string name="settings_transcription_prompt_placeholder">Անուններ, տերմիններ կամ համատեքստ</string>
+    <string name="settings_transcription_prompt_footer">Օգնում է ուղղագրության և ձևակերպման հարցում։ Նիստի վերջին համատեքստը և ձեր ընթացիկ սևագիրն ավելացվում են ավտոմատ։</string>
+    <string name="settings_transcription_no_models">Համատեղելի մոդելներ չկան</string>
+    <string name="settings_transcription_no_models_description">Այս սերվերում միացրեք տառադարձման կամ ձայնի աջակցությամբ մոդել։</string>
+    <string name="settings_transcription_no_matching_models">Համապատասխան մոդելներ չկան</string>
+    <string name="settings_transcription_model_missing">Ընտրեք մոդել</string>
+    <string name="settings_transcription_default_with_model">Լռելյայն (%1$s)</string>
+    <string name="settings_transcription_no_server">Միացեք սերվերին՝ հեռակա թելադրումը կարգավորելու համար։</string>
+    <string name="settings_transcription_footer">Ձայնագրությունն ուղարկում է միացված OpenCode սերվերին՝ սարքի խոսքի ճանաչման համակարգի փոխարեն։</string>
     <string name="settings_models_show_provider">Ցույց տալ %1$s</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">Հաղորդագրության խմբագրիչ</string>
     <string name="settings_sessions_return_key_sends">Ուղարկել Return ստեղնով</string>
     <string name="settings_sessions_dictation">Թելադրում</string>
+    <string name="settings_sessions_remote_dictation">Հեռակա թելադրում</string>
     <string name="settings_sessions_send_voice_as_audio">Ուղարկել ձայնը որպես աուդիո</string>
     <string name="settings_sessions_audio_footer">Համատեղելի մոդելները լսում են ձեր ձայնագրությունը։ Տեքստը խմբագրելու համար ուղարկելուց առաջ դադարեցրեք ձայնագրումը։</string>
     <string name="settings_sessions_transcript_header">Սղագրություն</string>

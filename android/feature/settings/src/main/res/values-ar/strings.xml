@@ -52,6 +52,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">البحث عن نماذج</string>
+    <string name="settings_transcription_model">النموذج</string>
+    <string name="settings_transcription_variant">المتغير</string>
+    <string name="settings_transcription_advanced">متقدم</string>
+    <string name="settings_transcription_language">اللغة</string>
+    <string name="settings_transcription_language_placeholder">تلقائي</string>
+    <string name="settings_transcription_language_footer">تلميح اختياري للغة، مثل en أو zh. اتركه فارغًا للكشف التلقائي.</string>
+    <string name="settings_transcription_prompt">الموجّه</string>
+    <string name="settings_transcription_prompt_placeholder">أسماء أو مصطلحات أو سياق</string>
+    <string name="settings_transcription_prompt_footer">يوجّه الإملاء والصياغة. يُضاف سياق الجلسة الأخيرة ومسودتك الحالية تلقائيًا.</string>
+    <string name="settings_transcription_no_models">لا توجد نماذج متوافقة</string>
+    <string name="settings_transcription_no_models_description">وصّل نموذج نسخ صوتي أو نموذجًا يدعم الصوت على هذا الخادم.</string>
+    <string name="settings_transcription_no_matching_models">لا توجد نماذج مطابقة</string>
+    <string name="settings_transcription_model_missing">اختيار نموذج</string>
+    <string name="settings_transcription_default_with_model">افتراضي (%1$s)</string>
+    <string name="settings_transcription_no_server">اتصل بخادم لإعداد الإملاء عن بُعد.</string>
+    <string name="settings_transcription_footer">يرسل الصوت المسجّل إلى خادم OpenCode المتصل بدلًا من أداة التعرّف على الكلام على الجهاز.</string>
     <string name="settings_models_show_provider">إظهار %1$s</string>
 
     <!-- Notifications -->
@@ -69,6 +85,7 @@
     <string name="settings_sessions_composer_header">المحرّر</string>
     <string name="settings_sessions_return_key_sends">الإرسال بمفتاح الإدخال</string>
     <string name="settings_sessions_dictation">الإملاء</string>
+    <string name="settings_sessions_remote_dictation">الإملاء عن بُعد</string>
     <string name="settings_sessions_send_voice_as_audio">إرسال الصوت كمقطع صوتي</string>
     <string name="settings_sessions_audio_footer">تسمع النماذج المتوافقة تسجيلك. أوقف التسجيل قبل الإرسال لتعديل النص بدلًا من ذلك.</string>
     <string name="settings_sessions_transcript_header">السجل النصي</string>

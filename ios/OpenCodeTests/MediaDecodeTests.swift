@@ -595,6 +595,45 @@ struct MediaDecodeTests {
   }
 
   @Test
+  func aMarkdownFileKeepsItsDownloadedBytesSoTheViewerOnlyRevalidates() async throws {
+    let fm = FileManager.default
+    let fixture = WireFixture { req in
+      let tag = req.headers.first { $0.key.caseInsensitiveCompare("If-None-Match") == .orderedSame }?.value
+      return tag == "\"v1\"" ? .status(304) : .status(200)
+    }
+    defer { fixture.close() }
+    let data = Self.png(width: 40, height: 30)
+    let file = AgentFileReference(path: "shots/kept.png")
+    let directory = "/work/repo"
+    let target = try #require(file.target(in: directory))
+    let copy = AgentFileLoader.cacheURL(server: fixture.server, absolutePath: target.absolutePath, name: file.name)
+    let sidecar = copy.appendingPathExtension("validators")
+    defer { try? fm.removeItem(at: copy.deletingLastPathComponent()) }
+    let reads = Reads(), loader = markdownLoader(reads)
+    let source = MarkdownImageSource("shots/kept.png", server: fixture.server, directory: directory)
+    let slot = loader.slot(for: source)
+    reads.answer("kept.png", .success(.file(data, .init(entityTag: "\"v1\"", lastModified: "Wed, 01 Jan 2026 00:00:00 GMT"))))
+    loader.show(source, at: UUID(), .init(isVisible: true, occurrence: "reply"))
+    #expect(await eventually { slot.shown.phase == .loaded })
+    #expect(await eventually { fm.fileExists(atPath: copy.path) && fm.fileExists(atPath: sidecar.path) })
+    #expect(try Data(contentsOf: copy) == data)
+    #expect(try JSONDecoder().decode(AgentFileLoader.Validators.self, from: Data(contentsOf: sidecar))
+      == AgentFileLoader.Validators(entityTag: "\"v1\"", lastModified: "Wed, 01 Jan 2026 00:00:00 GMT"))
+
+    let original = try #require(await withDependencies {
+      $0.markdownImageLoader = loader
+    } operation: {
+      await OpenCodeClient.requestMarkdownImageOriginal(fixture.server, directory: directory, source: "shots/kept.png", fallback: nil)
+    })
+    let sentTag = fixture.requests.first.flatMap { request in
+      request.headers.first { $0.key.caseInsensitiveCompare("If-None-Match") == .orderedSame }?.value
+    }
+    #expect(original.data == data)
+    #expect(fixture.requests.count == 1)
+    #expect(sentTag == "\"v1\"")
+  }
+
+  @Test
   func markdownImagesLoadThreeAtATimeAndStopOnceScrolledAway() async throws {
     let reads = Reads(), loader = markdownLoader(reads)
     let sources = (0..<8).map { markdownImage("https://example.com/\($0).png") }, tokens = sources.map { _ in UUID() }

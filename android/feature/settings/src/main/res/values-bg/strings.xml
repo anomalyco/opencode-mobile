@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Търсене на модели</string>
+    <string name="settings_transcription_model">Модел</string>
+    <string name="settings_transcription_variant">Вариант</string>
+    <string name="settings_transcription_advanced">Разширено</string>
+    <string name="settings_transcription_language">Език</string>
+    <string name="settings_transcription_language_placeholder">Автоматично</string>
+    <string name="settings_transcription_language_footer">Незадължителна подсказка за език, като en или zh. Оставете празно за автоматично разпознаване.</string>
+    <string name="settings_transcription_prompt">Подкана</string>
+    <string name="settings_transcription_prompt_placeholder">Имена, термини или контекст</string>
+    <string name="settings_transcription_prompt_footer">Насочва правописа и изказа. Последният контекст от сесията и текущата ви чернова се добавят автоматично.</string>
+    <string name="settings_transcription_no_models">Няма съвместими модели</string>
+    <string name="settings_transcription_no_models_description">Свържете модел за транскрипция или модел с поддръжка на аудио на този сървър.</string>
+    <string name="settings_transcription_no_matching_models">Няма съответстващи модели</string>
+    <string name="settings_transcription_model_missing">Изберете модел</string>
+    <string name="settings_transcription_default_with_model">По подразбиране (%1$s)</string>
+    <string name="settings_transcription_no_server">Свържете се със сървър, за да настроите отдалечено диктуване.</string>
+    <string name="settings_transcription_footer">Изпраща записаното аудио към свързания OpenCode сървър вместо към разпознаването на реч на устройството.</string>
     <string name="settings_models_show_provider">Показване на %1$s</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">Редактор на съобщения</string>
     <string name="settings_sessions_return_key_sends">Изпращане с Enter</string>
     <string name="settings_sessions_dictation">Диктуване</string>
+    <string name="settings_sessions_remote_dictation">Отдалечено диктуване</string>
     <string name="settings_sessions_send_voice_as_audio">Изпращане на гласа като аудио</string>
     <string name="settings_sessions_audio_footer">Съвместимите модели чуват записа ви. За да редактирате текста, спрете записа преди изпращане.</string>
     <string name="settings_sessions_transcript_header">Препис</string>

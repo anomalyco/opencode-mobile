@@ -38,7 +38,9 @@ struct ComposerKeyboardDismissal: UIViewRepresentable {
       guard let owner else { return }
       if (input() as? ImagePasteTextView)?.isReachable(ignoringFade: true) == true {
         Self.activeByOwner.setObject(self, forKey: owner)
-        owner.keyboardLayoutGuide.keyboardDismissPadding = bounds.height
+        if abs(owner.keyboardLayoutGuide.keyboardDismissPadding - bounds.height) > 0.5 {
+          owner.keyboardLayoutGuide.keyboardDismissPadding = bounds.height
+        }
       } else if Self.activeByOwner.object(forKey: owner) === self {
         owner.keyboardLayoutGuide.keyboardDismissPadding = 0
         Self.activeByOwner.removeObject(forKey: owner)

@@ -47,6 +47,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">搜索模型</string>
+    <string name="settings_transcription_model">模型</string>
+    <string name="settings_transcription_variant">变体</string>
+    <string name="settings_transcription_advanced">高级</string>
+    <string name="settings_transcription_language">语言</string>
+    <string name="settings_transcription_language_placeholder">自动</string>
+    <string name="settings_transcription_language_footer">可选的语言提示，例如 en 或 zh。留空则自动检测。</string>
+    <string name="settings_transcription_prompt">提示词</string>
+    <string name="settings_transcription_prompt_placeholder">名称、术语或上下文</string>
+    <string name="settings_transcription_prompt_footer">用于引导拼写和措辞。最近的会话上下文和当前草稿会自动添加。</string>
+    <string name="settings_transcription_no_models">暂无兼容模型</string>
+    <string name="settings_transcription_no_models_description">在此服务器上连接语音转写模型或支持音频的模型。</string>
+    <string name="settings_transcription_no_matching_models">没有匹配的模型</string>
+    <string name="settings_transcription_model_missing">选择模型</string>
+    <string name="settings_transcription_default_with_model">默认（%1$s）</string>
+    <string name="settings_transcription_no_server">连接服务器以配置远程听写。</string>
+    <string name="settings_transcription_footer">将录制的音频发送到已连接的 OpenCode 服务器，而不是使用设备端语音识别。</string>
     <string name="settings_models_show_provider">显示 %1$s</string>
 
     <!-- Notifications -->
@@ -64,6 +80,7 @@
     <string name="settings_sessions_composer_header">输入框</string>
     <string name="settings_sessions_return_key_sends">回车键发送</string>
     <string name="settings_sessions_dictation">听写</string>
+    <string name="settings_sessions_remote_dictation">远程听写</string>
     <string name="settings_sessions_send_voice_as_audio">以音频形式发送语音</string>
     <string name="settings_sessions_audio_footer">支持音频的模型会听到你的录音。如需编辑文字，请在发送前停止录音。</string>
     <string name="settings_sessions_transcript_header">对话记录</string>

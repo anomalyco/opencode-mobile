@@ -472,9 +472,10 @@ extension SessionLabTests {
     var steps = try await latency(after: seen)
     XCTAssertLessThanOrEqual(steps["hold_circle"] ?? .max, 100, "\(steps)")
     XCTAssertLessThanOrEqual(steps["bar"] ?? .max, 100, "\(steps)")
-    // The lock target shows 90 ms into a hold, so a quick tap rarely flashes
-    // it; the shared simulator's main thread adds up to ~150 ms on top.
-    XCTAssertLessThanOrEqual(steps["lock_target"] ?? .max, 300, "\(steps)")
+    // The hold commits after 150 ms still and the lock target shows 90 ms
+    // later, so a quick tap rarely flashes it; the shared simulator's main
+    // thread adds up to ~150 ms on top.
+    XCTAssertLessThanOrEqual(steps["lock_target"] ?? .max, 450, "\(steps)")
     postDictationLabTrigger("ai.opencode.lab.dictation-cancel")
     try await waitUntil(timeout: 3) { !circle.exists }
 
@@ -485,16 +486,17 @@ extension SessionLabTests {
     XCTAssertTrue(button("Send dictation").waitForExistence(timeout: 3), "Sliding up locks")
     XCTAssertTrue(button("Stop dictation").exists)
     steps = try await latency(after: seen)
-    XCTAssertLessThanOrEqual(steps["hold_circle"] ?? .max, 150, "From the touch: \(steps)")
-    XCTAssertLessThanOrEqual(steps["bar"] ?? .max, 150, "From the touch: \(steps)")
+    XCTAssertLessThanOrEqual(steps["hold_circle"] ?? .max, 300, "From the touch (committed 150 ms in): \(steps)")
+    XCTAssertLessThanOrEqual(steps["bar"] ?? .max, 300, "From the touch (committed 150 ms in): \(steps)")
     XCTAssertNotNil(steps["lock_target"], "\(steps)")
     tap(app.buttons["attachment-menu-button"])
   }
 
-  /// A hold records from the moment the finger lands, like a tap: both are
+  /// A hold commits after a short still hold, like a slow tap: both are
   /// measured from the touch's own timestamp to the press reaching the mic
-  /// handler (`press_began`) and to capture starting (`client_start`).
-  func testHoldStartsCaptureAtTouchDownLikeATap() async throws {
+  /// handler (`press_began`) and to capture starting (`client_start`). A
+  /// clean tap commits at release; a hold commits 150 ms in.
+  func testHoldCommitsAfterAStillHoldLikeATap() async throws {
     dictationSentences = 200
     try await startLab("intro")
     let mic = app.buttons["Dictate message"]
@@ -542,8 +544,8 @@ extension SessionLabTests {
     }.joined(separator: "; ")
     print("dictation touch-down latency: \(summary) (taps \(taps), holds \(holds))")
     add(XCTAttachment(string: summary))
-    XCTAssertLessThanOrEqual(median(holds, "client_start"), 150, summary)
-    XCTAssertLessThanOrEqual(median(holds, "client_start"), median(taps, "client_start") + 50, summary)
+    XCTAssertLessThanOrEqual(median(holds, "client_start"), 300, summary)
+    XCTAssertLessThanOrEqual(median(holds, "client_start"), median(taps, "client_start") + 250, summary)
   }
 
   /// `dictation_<step>_ms=<n>` marks posted since `seen`, once `until` has arrived.

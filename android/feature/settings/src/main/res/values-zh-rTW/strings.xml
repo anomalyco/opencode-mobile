@@ -47,6 +47,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">搜尋模型</string>
+    <string name="settings_transcription_model">模型</string>
+    <string name="settings_transcription_variant">變體</string>
+    <string name="settings_transcription_advanced">進階</string>
+    <string name="settings_transcription_language">語言</string>
+    <string name="settings_transcription_language_placeholder">自動</string>
+    <string name="settings_transcription_language_footer">選填語言提示，例如 en 或 zh。留空則自動偵測。</string>
+    <string name="settings_transcription_prompt">提示詞</string>
+    <string name="settings_transcription_prompt_placeholder">名稱、術語或上下文</string>
+    <string name="settings_transcription_prompt_footer">引導拼寫與用詞。系統會自動加入最近工作階段的上下文與目前的草稿。</string>
+    <string name="settings_transcription_no_models">沒有相容的模型</string>
+    <string name="settings_transcription_no_models_description">在此伺服器上連線語音轉錄模型或支援音訊的模型。</string>
+    <string name="settings_transcription_no_matching_models">沒有符合的模型</string>
+    <string name="settings_transcription_model_missing">選擇模型</string>
+    <string name="settings_transcription_default_with_model">預設（%1$s）</string>
+    <string name="settings_transcription_no_server">連線至伺服器以設定遠端聽寫。</string>
+    <string name="settings_transcription_footer">將錄製的音訊傳送至已連線的 OpenCode 伺服器，而不使用裝置上的語音辨識。</string>
     <string name="settings_models_show_provider">顯示 %1$s</string>
 
     <!-- Notifications -->
@@ -64,6 +80,7 @@
     <string name="settings_sessions_composer_header">輸入區</string>
     <string name="settings_sessions_return_key_sends">按換行鍵傳送</string>
     <string name="settings_sessions_dictation">聽寫</string>
+    <string name="settings_sessions_remote_dictation">遠端聽寫</string>
     <string name="settings_sessions_send_voice_as_audio">以音訊形式傳送語音</string>
     <string name="settings_sessions_audio_footer">支援音訊的模型會聽到你的錄音。若要編輯文字，請在傳送前停止錄音。</string>
     <string name="settings_sessions_transcript_header">對話紀錄</string>

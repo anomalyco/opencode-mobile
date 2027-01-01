@@ -130,11 +130,7 @@ nonisolated struct CachedTranscriptSnapshots: Codable, Equatable, Sendable {
         }
       }
     }
-    let previousCount = entries.count
-    let previousOrder = didChange ? [] : entries.map { ($0.serverID, $0.sessionID) }
-    evict(now: now)
-    if didChange || entries.count != previousCount { return true }
-    return !entries.elementsEqual(previousOrder) { $0.serverID == $1.0 && $0.sessionID == $1.1 }
+    return evict(now: now, changed: didChange)
   }
 
   mutating func replaceEntries(for serverID: String, with replacements: [Entry], now: Date? = nil) {
@@ -155,11 +151,15 @@ nonisolated struct CachedTranscriptSnapshots: Codable, Equatable, Sendable {
     let metadataChanged = entries[index].lastAccessedAt != now || entries[index].priority != nextPriority
     entries[index].lastAccessedAt = now
     entries[index].priority = nextPriority
-    let previousCount = entries.count
-    let previousOrder = metadataChanged ? [] : entries.map { ($0.serverID, $0.sessionID) }
+    return evict(now: now, changed: metadataChanged)
+  }
+
+  /// Evicts, returning whether anything changed: already (`changed`), or
+  /// which entries are left and their order.
+  private mutating func evict(now: Date?, changed: Bool) -> Bool {
+    let previous = changed ? [] : entries.map { ($0.serverID, $0.sessionID) }
     evict(now: now)
-    if metadataChanged || entries.count != previousCount { return true }
-    return !entries.elementsEqual(previousOrder) { $0.serverID == $1.0 && $0.sessionID == $1.1 }
+    return changed || !entries.elementsEqual(previous) { $0.serverID == $1.0 && $0.sessionID == $1.1 }
   }
 
   mutating func evict(now: Date? = nil) {
@@ -1054,16 +1054,8 @@ nonisolated struct SessionSeenWatermark: Codable, Equatable, Sendable {
   func isOlder(thanServerViewed serverViewed: Int64) -> Bool {
     guard serverViewed > 0 else { return false }
     let knownServerViewed = max(viewedMilliseconds ?? 0, acknowledgedViewedMilliseconds ?? 0)
-    if knownServerViewed >= serverViewed {
-      return false
-    }
-    if let itemID, let itemIsBefore = TranscriptTimeStamps.isBefore(serverViewed, id: itemID) {
-      return itemIsBefore
-    }
-    if knownServerViewed > 0 {
-      return serverViewed > knownServerViewed
-    }
-    return false
+    guard serverViewed > knownServerViewed else { return false }
+    return itemID.flatMap { TranscriptTimeStamps.isBefore(serverViewed, id: $0) } ?? (knownServerViewed > 0)
   }
 }
 

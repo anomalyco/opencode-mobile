@@ -233,14 +233,21 @@ extension AgentImagePreviews {
       answer(box, sightings)
       return gone(box, .missing(generation: 0))
     }
+    retryOrStall(box, sightings: sightings.union(box.visible.keys))
+  }
+
+  private func retryOrStall(_ box: Box, sightings: Set<AgentImageSighting>) {
     if box.entry.phase == .loaded {
+      // A recheck that failed on the way keeps what's shown, unconfirmed.
       mutate(box) { $0.rechecking = false }
     } else if box.failures < Self.retryDelays.count {
+      // A retry is coming: the preview waits at its shape.
       mutate(box) { $0.phase = .waiting }
     } else {
       settle(box, .stalled)
     }
-    box.retrying.formUnion(sightings.union(box.visible.keys))
+    // Not an answer: these sightings read again on the retry.
+    box.retrying.formUnion(sightings)
     scheduleRetry(box)
   }
 
@@ -472,6 +479,9 @@ extension AgentImagePreviews {
     sightings: Set<AgentImageSighting>
   ) async {
     let key = box.key
+    let readAt = Date()
+    let source = box.source
+    let readFile = source.map { box.resolved ?? $0.file }
     defer {
       activeReads -= 1
       if box.read?.id == id { box.read = nil }
@@ -515,6 +525,14 @@ extension AgentImagePreviews {
         if let tag = received.entityTag {
           Task { [disk] in await disk.store(image, key: Self.diskKey(key, tag: tag, bucket: bucket)) }
         }
+        if let source, let file = readFile, let target = file.target(in: source.directory) {
+          let copy = AgentFileLoader.cacheURL(server: source.server, absolutePath: target.absolutePath, name: file.name)
+          let stored = AgentFileLoader.Validators(entityTag: received.entityTag, lastModified: received.lastModified)
+          let maxBytes = Int64(Self.maxBytes)
+          Task.detached(priority: .utility) {
+            AgentFileLoader.store(data, at: copy, validators: stored, maxBytes: maxBytes, readAt: readAt)
+          }
+        }
         record(.found(ResolvedMedia(
           reference: box.resolved ?? box.source?.file ?? AgentFileReference(path: key.path), kind: .image, pixelSize: size,
           byteCount: Int64(data.count), entityTag: received.entityTag, lastModified: received.lastModified
@@ -539,18 +557,7 @@ extension AgentImagePreviews {
       }
     } catch {
       guard isCurrent(box, id), !(error is CancellationError) else { return requeue(box, sightings) }
-      if box.entry.phase == .loaded {
-        // A recheck that failed on the way keeps what's shown, unconfirmed.
-        mutate(box) { $0.rechecking = false }
-      } else if box.failures < Self.retryDelays.count {
-        // A retry is coming: the preview waits at its shape.
-        mutate(box) { $0.phase = .waiting }
-      } else {
-        settle(box, .stalled)
-      }
-      // Not an answer: these sightings read again on the retry.
-      box.retrying.formUnion(sightings)
-      scheduleRetry(box)
+      retryOrStall(box, sightings: sightings)
     }
   }
 

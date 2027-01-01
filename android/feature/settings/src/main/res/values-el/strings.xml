@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Αναζήτηση μοντέλων</string>
+    <string name="settings_transcription_model">Μοντέλο</string>
+    <string name="settings_transcription_variant">Παραλλαγή</string>
+    <string name="settings_transcription_advanced">Προχωρημένο</string>
+    <string name="settings_transcription_language">Γλώσσα</string>
+    <string name="settings_transcription_language_placeholder">Αυτόματο</string>
+    <string name="settings_transcription_language_footer">Προαιρετική υπόδειξη γλώσσας, όπως en ή zh. Αφήστε το κενό για αυτόματη ανίχνευση.</string>
+    <string name="settings_transcription_prompt">Προτροπή</string>
+    <string name="settings_transcription_prompt_placeholder">Ονόματα, όροι ή πλαίσιο</string>
+    <string name="settings_transcription_prompt_footer">Καθοδηγεί την ορθογραφία και τη διατύπωση. Το πρόσφατο πλαίσιο της συνεδρίας και το τρέχον πρόχειρό σας προστίθενται αυτόματα.</string>
+    <string name="settings_transcription_no_models">Δεν υπάρχουν συμβατά μοντέλα</string>
+    <string name="settings_transcription_no_models_description">Συνδέστε ένα μοντέλο μεταγραφής ή ένα μοντέλο με υποστήριξη ήχου σε αυτόν τον διακομιστή.</string>
+    <string name="settings_transcription_no_matching_models">Κανένα μοντέλο δεν ταιριάζει</string>
+    <string name="settings_transcription_model_missing">Επιλέξτε μοντέλο</string>
+    <string name="settings_transcription_default_with_model">Προεπιλογή (%1$s)</string>
+    <string name="settings_transcription_no_server">Συνδεθείτε σε έναν διακομιστή για να ρυθμίσετε την απομακρυσμένη υπαγόρευση.</string>
+    <string name="settings_transcription_footer">Στέλνει τον ηχογραφημένο ήχο στον συνδεδεμένο διακομιστή OpenCode αντί για την αναγνώριση ομιλίας της συσκευής.</string>
     <string name="settings_models_show_provider">Εμφάνιση %1$s</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">Σύνταξη</string>
     <string name="settings_sessions_return_key_sends">Αποστολή με Enter</string>
     <string name="settings_sessions_dictation">Υπαγόρευση</string>
+    <string name="settings_sessions_remote_dictation">Απομακρυσμένη υπαγόρευση</string>
     <string name="settings_sessions_send_voice_as_audio">Αποστολή φωνής ως ήχου</string>
     <string name="settings_sessions_audio_footer">Τα συμβατά μοντέλα ακούν την ηχογράφησή σας. Για να επεξεργαστείτε το κείμενο, σταματήστε την ηχογράφηση πριν από την αποστολή.</string>
     <string name="settings_sessions_transcript_header">Καταγραφή συνομιλίας</string>

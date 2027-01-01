@@ -47,6 +47,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">모델 검색</string>
+    <string name="settings_transcription_model">모델</string>
+    <string name="settings_transcription_variant">변형</string>
+    <string name="settings_transcription_advanced">고급</string>
+    <string name="settings_transcription_language">언어</string>
+    <string name="settings_transcription_language_placeholder">자동</string>
+    <string name="settings_transcription_language_footer">en 또는 zh 같은 선택적 언어 힌트입니다. 비워 두면 자동으로 감지합니다.</string>
+    <string name="settings_transcription_prompt">프롬프트</string>
+    <string name="settings_transcription_prompt_placeholder">이름, 용어 또는 컨텍스트</string>
+    <string name="settings_transcription_prompt_footer">표기와 표현 인식에 도움이 됩니다. 최근 세션 컨텍스트와 현재 초안은 자동으로 추가됩니다.</string>
+    <string name="settings_transcription_no_models">호환되는 모델 없음</string>
+    <string name="settings_transcription_no_models_description">이 서버에 음성 인식 모델 또는 오디오 지원 모델을 연결하세요.</string>
+    <string name="settings_transcription_no_matching_models">일치하는 모델 없음</string>
+    <string name="settings_transcription_model_missing">모델 선택</string>
+    <string name="settings_transcription_default_with_model">기본값 (%1$s)</string>
+    <string name="settings_transcription_no_server">원격 음성 입력을 설정하려면 서버에 연결하세요.</string>
+    <string name="settings_transcription_footer">녹음된 오디오를 기기 내 음성 인식 기능 대신 연결된 OpenCode 서버로 보냅니다.</string>
     <string name="settings_models_show_provider">%1$s 표시</string>
 
     <!-- Notifications -->
@@ -64,6 +80,7 @@
     <string name="settings_sessions_composer_header">입력창</string>
     <string name="settings_sessions_return_key_sends">엔터 키로 보내기</string>
     <string name="settings_sessions_dictation">음성 입력</string>
+    <string name="settings_sessions_remote_dictation">원격 음성 입력</string>
     <string name="settings_sessions_send_voice_as_audio">목소리를 오디오로 보내기</string>
     <string name="settings_sessions_audio_footer">지원하는 모델은 녹음한 음성을 듣습니다. 텍스트를 편집하려면 보내기 전에 녹음을 중지하세요.</string>
     <string name="settings_sessions_transcript_header">대화 기록</string>

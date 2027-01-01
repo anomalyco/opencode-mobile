@@ -156,7 +156,7 @@ extension SessionView {
           (scrollEdgeBridge.sendTransition.input as? ImagePasteTextView)?
             .finishInputSessionForProgrammaticSend(keepingFocus: false)
           messageFieldFocused = false
-          store.send(.sendTapped, animation: requestMotion)
+          store.send(.requestDismissTapped, animation: requestMotion)
         } label: {
           Group {
             if responding { ProgressView().controlSize(.small) } else { Text(verb.rawValue) }
@@ -300,6 +300,7 @@ extension SessionView {
   private func holdToDictateButton(@ViewBuilder label: () -> some View) -> some View {
     HoldToDictateButton(
       isEnabled: store.dictationHold?.isLocked != true,
+      isActive: { store.isSceneActive },
       onTouchDown: { DictationLatency.touchDown(uptime: $0) },
       onBegan: { beginDictationHold() },
       onDrag: { dictationDrag = $0 },

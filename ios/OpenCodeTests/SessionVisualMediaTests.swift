@@ -337,3 +337,69 @@ struct SessionVisualMediaTests {
     #expect(FileManager.default.fileExists(atPath: staged.url.path))
   }
 }
+
+@MainActor
+struct AgentImageOriginalCacheTests {
+  @Test func aPreviewKeepsItsDownloadedBytesForTheViewer() async throws {
+    let fm = FileManager.default
+    let server = OpenCodeServer(url: "https://agent-keep-\(UUID().uuidString.lowercased()).invalid", username: "user", password: "secret")
+    let directory = "/work/repo"
+    let file = AgentFileReference(path: "shots/render.png")
+    let target = try #require(file.target(in: directory))
+    let copy = AgentFileLoader.cacheURL(server: server, absolutePath: target.absolutePath, name: file.name)
+    let sidecar = copy.appendingPathExtension("validators")
+    defer { try? fm.removeItem(at: copy.deletingLastPathComponent()) }
+    let loader = AgentImagePreviewReadTests.Loader(), previews = AgentImagePreviewReadTests.makePreviews(loader: loader)
+    let key = AgentImagePreviews.Key(server: server.persistenceID, path: target.absolutePath)
+    let sighting = AgentImageSighting(key: key, occurrence: "reply-1")
+    previews.box(key).source = .init(server: server, file: file, directory: directory)
+    previews.show(sighting, request: URLRequest(url: URL(string: "http://lab/api/fs/read/render.png")!))
+    await settle { loader.waiting.contains { $0.request.url?.path.hasSuffix("render.png") == true } }
+    let validators = AgentImageValidators(entityTag: "\"v1\"", lastModified: "Wed, 01 Jan 2026 00:00:00 GMT")
+    let call = try #require(loader.take("render.png"))
+    call.continuation.resume(returning: .file(AgentImagePreviewReadTests.red, validators))
+    #expect(await eventually { previews.entry(key).phase == .loaded })
+    #expect(await eventually { fm.fileExists(atPath: copy.path) && fm.fileExists(atPath: sidecar.path) })
+    #expect(try Data(contentsOf: copy) == AgentImagePreviewReadTests.red)
+    #expect(try JSONDecoder().decode(AgentFileLoader.Validators.self, from: Data(contentsOf: sidecar))
+      == AgentFileLoader.Validators(entityTag: validators.entityTag, lastModified: validators.lastModified))
+    // The viewer's snapshot check opens this version from the stored copy, with no read.
+    let viewer = ViewerFile(reference: file, directory: directory)
+    #expect(viewer.downloadedCopy(server: server) == copy)
+    #expect(await MediaOriginals.fileURL(viewer, entityTag: "\"v1\"", server: server) == copy)
+  }
+
+  @Test func aResolvedAgentImageStoresAndReusesItsResolvedPath() async throws {
+    let fm = FileManager.default
+    let server = OpenCodeServer(url: "https://agent-resolved-\(UUID().uuidString.lowercased()).invalid", username: "user", password: "secret")
+    let directory = "/work/repo"
+    let original = AgentFileReference(path: "shots/render.png")
+    let resolved = AgentFileReference(path: "sub/shots/render.png")
+    let resolvedTarget = try #require(resolved.target(in: directory))
+    let originalTarget = try #require(original.target(in: directory))
+    let copy = AgentFileLoader.cacheURL(server: server, absolutePath: resolvedTarget.absolutePath, name: resolved.name)
+    let originalCopy = AgentFileLoader.cacheURL(server: server, absolutePath: originalTarget.absolutePath, name: original.name)
+    defer {
+      try? fm.removeItem(at: copy.deletingLastPathComponent())
+      try? fm.removeItem(at: originalCopy.deletingLastPathComponent())
+    }
+    let loader = AgentImagePreviewReadTests.Loader(), previews = AgentImagePreviewReadTests.makePreviews(loader: loader)
+    let key = AgentImagePreviews.Key(server: server.persistenceID, path: originalTarget.absolutePath)
+    let sighting = AgentImageSighting(key: key, occurrence: "reply-1")
+    let box = previews.box(key)
+    box.source = .init(server: server, file: original, directory: directory)
+    box.resolved = resolved
+    previews.show(sighting, request: URLRequest(url: URL(string: "http://lab/api/fs/read/sub/shots/render.png")!))
+    await settle { loader.waiting.contains { $0.request.url?.path.hasSuffix("sub/shots/render.png") == true } }
+    let validators = AgentImageValidators(entityTag: "\"v2\"", lastModified: nil)
+    let call = try #require(loader.take("sub/shots/render.png"))
+    call.continuation.resume(returning: .file(AgentImagePreviewReadTests.red, validators))
+    #expect(await eventually { previews.entry(key).phase == .loaded })
+    #expect(await eventually { fm.fileExists(atPath: copy.path) })
+    #expect(try Data(contentsOf: copy) == AgentImagePreviewReadTests.red)
+    #expect(!fm.fileExists(atPath: originalCopy.path), "never stores resolved bytes under the missing path's key")
+    let viewer = ViewerFile(reference: resolved, directory: directory)
+    #expect(viewer.downloadedCopy(server: server) == copy)
+    #expect(await MediaOriginals.fileURL(viewer, entityTag: "\"v2\"", server: server) == copy)
+  }
+}

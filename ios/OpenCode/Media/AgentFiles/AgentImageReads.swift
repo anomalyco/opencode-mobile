@@ -109,9 +109,10 @@ nonisolated enum RemoteImagePolicy {
 }
 
 /// One image's read: its size as soon as the header arrives, then the bytes.
-/// One request, so the shape is known about as early as the first byte. It
-/// goes through its own ephemeral session with no URL cache, so nothing is
-/// kept on disk and a render overwritten in place is never served stale.
+/// One request, so the shape is known about as early as the first byte. Server
+/// reads reuse the shared rotating media pool (ephemeral, no URL cache, reload
+/// ignoring local cache, 20 s timeout), so nothing is kept on disk and a render
+/// overwritten in place is never served stale.
 ///
 /// A read from the OpenCode server and one from the web answer differently:
 /// only the server's own error means a file is missing there, while any 404 or
@@ -129,13 +130,6 @@ nonisolated final class AgentImageDownload: NSObject, URLSessionDataDelegate, Se
     /// The network, or the server, failed this time: worth another try.
     case failed
   }
-
-  static let session: URLSession = {
-    let configuration = URLSessionConfiguration.ephemeral
-    configuration.urlCache = nil
-    configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
-    return URLSession(configuration: configuration)
-  }()
 
   /// For images on the web: no cookies either, sent or kept.
   static let externalSession: URLSession = {
@@ -192,7 +186,8 @@ nonisolated final class AgentImageDownload: NSObject, URLSessionDataDelegate, Se
   /// could be read before the end), or `.notModified` for `validators`.
   /// `onHeaders` hears first, as soon as the file is known to be there: its
   /// validators, and its length when the server says. With `server`, the read
-  /// goes to whichever of its addresses answers now.
+  /// goes to whichever of its addresses answers now; a link change retries once
+  /// at once on the new route instead of waiting for the caller's backoff.
   static func load(
     _ request: URLRequest,
     validators: AgentImageValidators?,
@@ -205,32 +200,43 @@ nonisolated final class AgentImageDownload: NSObject, URLSessionDataDelegate, Se
     onHeaders: (@Sendable (AgentImageValidators, Int64?) -> Void)? = nil
   ) async throws -> AgentImageResponse {
     try Task.checkCancellation()
+    @Dependency(\.openCodeTransport) var transport
     var request = request
     request.cachePolicy = .reloadIgnoringLocalCacheData
+    request.timeoutInterval = min(request.timeoutInterval, 20)
     validators?.apply(to: &request)
-    let session = session ?? (isExternal ? externalSession : AgentImageDownload.session)
-    let download = AgentImageDownload(
-      maxBytes: maxBytes, requiresImageContentType: requiresImageContentType, isExternal: isExternal,
-      onSize: onSize, onHeaders: onHeaders
-    )
+    func makeDownload() -> AgentImageDownload {
+      AgentImageDownload(
+        maxBytes: maxBytes, requiresImageContentType: requiresImageContentType, isExternal: isExternal,
+        onSize: onSize, onHeaders: onHeaders
+      )
+    }
     if isExternal {
       guard let url = request.url, RemoteImagePolicy.allows(url) else { throw Failure.notImage }
       request.httpShouldHandleCookies = false
-      return try await download.gate.run(session.dataTask(with: request), delegate: download)
+      let download = makeDownload()
+      return try await download.gate.run((session ?? externalSession).dataTask(with: request), delegate: download)
     }
-    let route = await MediaRoute(request, server: server)
-    do {
-      let response = try await route.run {
-        try await download.gate.run(session.dataTask(with: route.request), delegate: download)
+    var route = await MediaRoute(request, server: server)
+    for attempt in 0..<2 {
+      let download = makeDownload()
+      let current = route
+      do {
+        let response = try await current.run {
+          let active = session ?? transport.media
+          return try await download.gate.run(active.dataTask(with: current.request), delegate: download)
+        }
+        current.answered()
+        return response
+      } catch is OpenCodeClient.LinkChanged {
+        guard attempt == 0 else { throw Failure.failed }
+        route = await MediaRoute(request, server: server)
+      } catch {
+        current.failed(download.state.withLock { $0.transport })
+        throw error
       }
-      route.answered()
-      return response
-    } catch is OpenCodeClient.LinkChanged {
-      throw Failure.failed
-    } catch {
-      route.failed(download.state.withLock { $0.transport })
-      throw error
     }
+    throw Failure.failed
   }
 
   func start(_ task: URLSessionDataTask, continuation: CheckedContinuation<AgentImageResponse, any Error>) {
@@ -392,22 +398,11 @@ nonisolated enum AgentImageProbeResult: Equatable, Sendable {
 
 /// A header-only read: the first bytes of an image (`Range`, which V2's
 /// `/api/fs/read` honours; a server that ignores it sends the whole file and
-/// the probe stops once it has the header), through its own connections so
-/// it never waits behind pixel reads. It ends as soon as the shape is known.
+/// the probe stops once it has the header), through the shared rotating media
+/// pool. It ends as soon as the shape is known.
 nonisolated final class AgentImageProbe: NSObject, URLSessionDataDelegate, Sendable {
   /// Enough for PNG, GIF and WebP headers and a JPEG's EXIF before its frame.
   static let bytes = 128 * 1024
-
-  static let session: URLSession = {
-    let configuration = URLSessionConfiguration.ephemeral
-    configuration.urlCache = nil
-    configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
-    // Header reads are small and many arrive at once (a session opening);
-    // one held by a silent server mustn't keep the rest waiting.
-    configuration.httpMaximumConnectionsPerHost = 8
-    configuration.timeoutIntervalForRequest = 20
-    return URLSession(configuration: configuration)
-  }()
 
   private struct State {
     var data = Data()
@@ -421,24 +416,37 @@ nonisolated final class AgentImageProbe: NSObject, URLSessionDataDelegate, Senda
 
   /// The image's shape from its first bytes; `entityTag`, when given, asks
   /// the server to answer 304 if the file hasn't changed. A file with nothing
-  /// in it throws `AgentImageDownload.Failure.empty`, as reading it does.
+  /// in it throws `AgentImageDownload.Failure.empty`, as reading it does. A
+  /// link change retries once at once on the new route.
   static func load(_ request: URLRequest, entityTag: String?, server: OpenCodeServer? = nil) async throws -> AgentImageProbeResult {
     try Task.checkCancellation()
+    @Dependency(\.openCodeTransport) var transport
     var request = request
     request.cachePolicy = .reloadIgnoringLocalCacheData
+    request.timeoutInterval = min(request.timeoutInterval, 20)
     request.setValue("bytes=0-\(bytes - 1)", forHTTPHeaderField: "Range")
     if let entityTag { request.setValue(entityTag, forHTTPHeaderField: "If-None-Match") }
-    let probe = AgentImageProbe()
-    let route = await MediaRoute(request, server: server)
-    let result: AgentImageProbeResult
-    do {
-      result = try await route.run { try await probe.gate.run(session.dataTask(with: route.request), delegate: probe) }
-    } catch is OpenCodeClient.LinkChanged {
-      return .unknown
+    var route = await MediaRoute(request, server: server)
+    for attempt in 0..<2 {
+      let probe = AgentImageProbe()
+      let current = route
+      let result: AgentImageProbeResult
+      do {
+        result = try await current.run {
+          try await probe.gate.run(transport.media.dataTask(with: current.request), delegate: probe)
+        }
+      } catch is OpenCodeClient.LinkChanged {
+        guard attempt == 0 else { return .unknown }
+        route = await MediaRoute(request, server: server)
+        continue
+      } catch {
+        throw error
+      }
+      let transportFailure = probe.state.withLock { $0.transport }
+      if transportFailure == nil { current.answered() } else { current.failed(transportFailure) }
+      return result
     }
-    let transport = probe.state.withLock { $0.transport }
-    if transport == nil { route.answered() } else { route.failed(transport) }
-    return result
+    return .unknown
   }
 
   func urlSession(

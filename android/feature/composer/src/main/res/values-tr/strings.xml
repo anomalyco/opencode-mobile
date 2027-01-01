@@ -37,8 +37,17 @@
 
     <!-- Pasted text -->
     <string name="composer_pasted_text_open_action">Metni aç</string>
+    <string name="composer_pasted_text_open_edit_action">Görüntülemek veya düzenlemek için metni aç</string>
     <string name="composer_pasted_text_unwrap_description">Satırları kaydırma</string>
     <string name="composer_pasted_text_wrap_description">Satırları kaydır</string>
+    <string name="composer_pasted_text_edited">Düzenlendi</string>
+    <string name="composer_pasted_text_more_description">Daha fazla</string>
+    <string name="composer_pasted_text_discard_title">Değişiklikler atılsın mı?</string>
+    <string name="composer_pasted_text_discard_confirm">Değişiklikleri at</string>
+    <string name="composer_pasted_text_keep_editing">Düzenlemeye devam et</string>
+    <string name="composer_pasted_text_save_failed_title">Değişiklikler kaydedilemedi</string>
+    <string name="composer_pasted_text_save_failed_message">Yapıştırılan bu metin artık taslakta düzenlenemez. Düzenlemelerinizi korumak için kapatmadan önce kopyalayın.</string>
+    <string name="composer_pasted_text_copy_text">Metni kopyala</string>
 
     <!-- Permission request -->
     <string name="composer_request_always_allow">Her zaman izin ver</string>
@@ -99,6 +108,8 @@
     <string name="composer_permission_todos">Görev listesi güncellensin mi?</string>
     <string name="composer_permission_task">Bu alt temsilci başlatılsın mı?</string>
     <string name="composer_permission_tool">%1$s için izin verilsin mi?</string>
+    <!-- Last row of a tool call's arguments when some are left out; %1$d is how many -->
+    <string name="composer_permission_more_arguments">+%1$d tane daha</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">İsteyen: %1$s</string>
@@ -202,10 +213,15 @@
     <string name="composer_dictation_locale_unsupported">Dikte henüz dilinizde kullanılamıyor.</string>
     <string name="composer_dictation_audio_unavailable">Dikte için ses oturumu başlatılamadı.</string>
     <string name="composer_dictation_recognizer_failed">Dikte metne dönüştürülemedi</string>
+    <string name="composer_dictation_timed_out">Dikte yazıya dökülemedi. İstek zaman aşımına uğradı.</string>
+    <string name="composer_dictation_model_missing">Ayarlar\'dan bir yazıya dökme modeli seçin.</string>
+    <string name="composer_dictation_audio_too_long">Kayıt, yazıya dökmek için çok uzun.</string>
+    <string name="composer_dictation_server_failed">Dikte yazıya dökülemedi.</string>
+    <string name="composer_dictation_no_server">Uzaktan dikte kullanmak için bir OpenCode sunucusuna bağlanın.</string>
+    <string name="composer_dictation_retry_missing">Dikte yeniden denenemedi. Kayıt artık mevcut değil.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Yükleniyor, %1$s</string>
-    <!-- Diff preview -->
     <!-- Request dock -->
     <string name="composer_request_dismiss_failed">İstek kapatılamadı</string>
     <string name="composer_request_answer_failed">Yanıt gönderilemedi</string>

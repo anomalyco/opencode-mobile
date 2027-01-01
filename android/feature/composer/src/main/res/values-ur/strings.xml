@@ -37,8 +37,17 @@
 
     <!-- Pasted text -->
     <string name="composer_pasted_text_open_action">متن کھولیں</string>
+    <string name="composer_pasted_text_open_edit_action">دیکھنے یا ترمیم کرنے کے لیے متن کھولیں</string>
     <string name="composer_pasted_text_unwrap_description">سطریں نہ لپیٹیں</string>
     <string name="composer_pasted_text_wrap_description">سطریں لپیٹیں</string>
+    <string name="composer_pasted_text_edited">ترمیم کی</string>
+    <string name="composer_pasted_text_more_description">مزید</string>
+    <string name="composer_pasted_text_discard_title">تبدیلیاں مسترد کریں؟</string>
+    <string name="composer_pasted_text_discard_confirm">تبدیلیاں مسترد کریں</string>
+    <string name="composer_pasted_text_keep_editing">ترمیم جاری رکھیں</string>
+    <string name="composer_pasted_text_save_failed_title">تبدیلیاں محفوظ نہیں کی جا سکیں</string>
+    <string name="composer_pasted_text_save_failed_message">ڈرافٹ میں اس پیسٹ کیے گئے متن میں اب ترمیم نہیں کی جا سکتی۔ اپنی ترامیم محفوظ رکھنے کے لیے بند کرنے سے پہلے انہیں کاپی کر لیں۔</string>
+    <string name="composer_pasted_text_copy_text">متن کاپی کریں</string>
 
     <!-- Permission request -->
     <string name="composer_request_always_allow">ہمیشہ اجازت دیں</string>
@@ -99,6 +108,8 @@
     <string name="composer_permission_todos">کاموں کی فہرست اپ ڈیٹ کریں؟</string>
     <string name="composer_permission_task">یہ ذیلی ایجنٹ شروع کریں؟</string>
     <string name="composer_permission_tool">%1$s کی اجازت دیں؟</string>
+    <!-- Last row of a tool call's arguments when some are left out; %1$d is how many -->
+    <string name="composer_permission_more_arguments">+%1$d مزید</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">%1$s کی طرف سے درخواست</string>
@@ -202,6 +213,12 @@
     <string name="composer_dictation_locale_unsupported">آپ کی زبان کے لیے ڈکٹیشن ابھی دستیاب نہیں ہے۔</string>
     <string name="composer_dictation_audio_unavailable">ڈکٹیشن آڈیو سیشن شروع نہیں کر سکا۔</string>
     <string name="composer_dictation_recognizer_failed">ڈکٹیشن کو متن میں تبدیل نہیں کیا جا سکا</string>
+    <string name="composer_dictation_timed_out">ڈکٹیشن ٹرانسکرائب نہیں ہو سکی۔ درخواست کا وقت ختم ہو گیا۔</string>
+    <string name="composer_dictation_model_missing">ترتیبات میں ٹرانسکرپشن ماڈل منتخب کریں۔</string>
+    <string name="composer_dictation_audio_too_long">ریکارڈنگ ٹرانسکرائب کرنے کے لیے بہت طویل ہے۔</string>
+    <string name="composer_dictation_server_failed">ڈکٹیشن ٹرانسکرائب نہیں ہو سکی۔</string>
+    <string name="composer_dictation_no_server">ریموٹ ڈکٹیشن استعمال کرنے کے لیے OpenCode سرور سے منسلک ہوں۔</string>
+    <string name="composer_dictation_retry_missing">ڈکٹیشن کی دوبارہ کوشش نہیں کی جا سکی۔ ریکارڈنگ اب دستیاب نہیں ہے۔</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">اپ لوڈ ہو رہا ہے، %1$s</string>

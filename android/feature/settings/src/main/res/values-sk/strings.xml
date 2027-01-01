@@ -50,6 +50,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Hľadať modely</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Variant</string>
+    <string name="settings_transcription_advanced">Pokročilé</string>
+    <string name="settings_transcription_language">Jazyk</string>
+    <string name="settings_transcription_language_placeholder">Automaticky</string>
+    <string name="settings_transcription_language_footer">Voliteľná nápoveda jazyka, napríklad en alebo zh. Pre automatické rozpoznanie nechajte prázdne.</string>
+    <string name="settings_transcription_prompt">Výzva</string>
+    <string name="settings_transcription_prompt_placeholder">Názvy, pojmy alebo kontext</string>
+    <string name="settings_transcription_prompt_footer">Pomáha s pravopisom a formuláciou. Nedávny kontext relácie a váš aktuálny koncept sa pridajú automaticky.</string>
+    <string name="settings_transcription_no_models">Žiadne kompatibilné modely</string>
+    <string name="settings_transcription_no_models_description">Pripojte na tomto serveri model na prepis alebo model s podporou zvuku.</string>
+    <string name="settings_transcription_no_matching_models">Žiadne zodpovedajúce modely</string>
+    <string name="settings_transcription_model_missing">Vyberte model</string>
+    <string name="settings_transcription_default_with_model">Predvolené (%1$s)</string>
+    <string name="settings_transcription_no_server">Na nastavenie vzdialeného diktovania sa pripojte k serveru.</string>
+    <string name="settings_transcription_footer">Odosiela nahratý zvuk na pripojený server OpenCode namiesto rozpoznávania reči v zariadení.</string>
     <string name="settings_models_show_provider">Zobraziť %1$s</string>
 
     <!-- Notifications -->
@@ -67,6 +83,7 @@
     <string name="settings_sessions_composer_header">Editor správ</string>
     <string name="settings_sessions_return_key_sends">Odosielať klávesom Enter</string>
     <string name="settings_sessions_dictation">Diktovanie</string>
+    <string name="settings_sessions_remote_dictation">Vzdialené diktovanie</string>
     <string name="settings_sessions_send_voice_as_audio">Odosielať hlas ako zvuk</string>
     <string name="settings_sessions_audio_footer">Kompatibilné modely počujú vašu nahrávku. Ak chcete upraviť text, pred odoslaním zastavte nahrávanie.</string>
     <string name="settings_sessions_transcript_header">Prepis</string>

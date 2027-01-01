@@ -37,8 +37,17 @@
 
     <!-- Pasted text -->
     <string name="composer_pasted_text_open_action">فتح النص</string>
+    <string name="composer_pasted_text_open_edit_action">فتح النص لعرضه أو تعديله</string>
     <string name="composer_pasted_text_unwrap_description">عدم التفاف الأسطر</string>
     <string name="composer_pasted_text_wrap_description">التفاف الأسطر</string>
+    <string name="composer_pasted_text_edited">معدّل</string>
+    <string name="composer_pasted_text_more_description">المزيد</string>
+    <string name="composer_pasted_text_discard_title">تجاهل التغييرات؟</string>
+    <string name="composer_pasted_text_discard_confirm">تجاهل التغييرات</string>
+    <string name="composer_pasted_text_keep_editing">متابعة التعديل</string>
+    <string name="composer_pasted_text_save_failed_title">تعذّر حفظ التغييرات</string>
+    <string name="composer_pasted_text_save_failed_message">لم يعد بالإمكان تعديل هذا النص الملصق في المسودة. انسخ تعديلاتك قبل الإغلاق للاحتفاظ بها.</string>
+    <string name="composer_pasted_text_copy_text">نسخ النص</string>
 
     <!-- Permission request -->
     <string name="composer_request_always_allow">السماح دائمًا</string>
@@ -107,6 +116,8 @@
     <string name="composer_permission_todos">تحديث قائمة المهام؟</string>
     <string name="composer_permission_task">تشغيل هذا الوكيل الفرعي؟</string>
     <string name="composer_permission_tool">السماح بـ %1$s؟</string>
+    <!-- Last row of a tool call's arguments when some are left out; %1$d is how many -->
+    <string name="composer_permission_more_arguments">المزيد (+%1$d)</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">بطلب من %1$s</string>
@@ -214,6 +225,12 @@
     <string name="composer_dictation_locale_unsupported">الإملاء غير متاح للغتك بعد.</string>
     <string name="composer_dictation_audio_unavailable">تعذّر بدء جلسة صوتية للإملاء.</string>
     <string name="composer_dictation_recognizer_failed">تعذّر تحويل الإملاء إلى نص</string>
+    <string name="composer_dictation_timed_out">تعذّر تحويل الإملاء إلى نص. انتهت مهلة الطلب.</string>
+    <string name="composer_dictation_model_missing">اختر نموذجًا للنسخ الصوتي في الإعدادات.</string>
+    <string name="composer_dictation_audio_too_long">التسجيل طويل جدًا لتحويله إلى نص.</string>
+    <string name="composer_dictation_server_failed">تعذّر تحويل الإملاء إلى نص.</string>
+    <string name="composer_dictation_no_server">اتصل بخادم OpenCode لاستخدام الإملاء عن بُعد.</string>
+    <string name="composer_dictation_retry_missing">تعذّرت إعادة محاولة الإملاء. لم يعد التسجيل متاحًا.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">جارٍ الرفع، %1$s</string>

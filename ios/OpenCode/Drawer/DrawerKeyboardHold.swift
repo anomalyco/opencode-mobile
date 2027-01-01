@@ -98,7 +98,7 @@ final class DrawerKeyboardHold {
         MainActor.assumeIsolated {
           guard let self else { return }
           self.keyboardFrame = frame
-          self.checkActiveResponder(UIResponder.current as? UIView)
+          self.checkActiveResponder(UIResponder.current as? UIView, cancelsLeaving: false)
           // The keyboard changed under a card already aside (a hardware
           // keyboard attached, the keys hidden): outline and dim follow it.
           if let last = self.lastFollow, let card = last.card { self.follow(card: card, dim: last.dim, color: last.color) }
@@ -191,14 +191,16 @@ final class DrawerKeyboardHold {
     let changed = isExcludingKeyboard != excluded
     if changed {
       isExcludingKeyboard = excluded
-      excludeKeyboard(excluded)
     }
     if changed || Self.current === self {
       Self.excludesKeyboard = excluded
     }
+    if changed {
+      excludeKeyboard(excluded)
+    }
   }
 
-  private func checkActiveResponder(_ responderView: UIView?) {
+  private func checkActiveResponder(_ responderView: UIView?, cancelsLeaving: Bool = true) {
     guard let responderView else { return }
     if let drawerView, responderView.isDescendant(of: drawerView) {
       Self.current = self
@@ -212,6 +214,14 @@ final class DrawerKeyboardHold {
       searchRestoreObserver.removeAll()
       Self.isDrawerSearching = false
       drawerOwnsKeyboard = false
+      if let departing = leaving, cancelsLeaving || responderView !== departing.field {
+        leaveGeneration += 1
+        leaveObserver.removeAll()
+        leaving = nil
+        if Self.held == nil, let departingKeys = departing.keys ?? keys {
+          Self.slide(departingKeys, by: 0)
+        }
+      }
       syncExclusion()
     }
   }

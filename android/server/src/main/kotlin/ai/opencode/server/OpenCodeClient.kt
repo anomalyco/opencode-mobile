@@ -86,6 +86,9 @@ import ai.opencode.server.live.requestGoal
 import ai.opencode.server.live.requestSwitchAgent
 import ai.opencode.server.live.requestSwitchModel
 import ai.opencode.server.live.requestTranscript
+import ai.opencode.server.live.requestTranscription
+import ai.opencode.server.live.requestTranscriptionModels
+import ai.opencode.server.live.requestTranscriptionSupport
 import ai.opencode.server.live.requestUnarchiveSession
 import ai.opencode.server.live.requestViewSession
 import ai.opencode.server.live.requestWaitForIdle
@@ -129,6 +132,9 @@ import ai.opencode.server.model.OpenCodeShellOutputPage
 import ai.opencode.server.model.OpenCodeTranscriptItem
 import ai.opencode.server.model.OpenCodeTranscriptPage
 import ai.opencode.server.model.OpenCodeUploadEvent
+import ai.opencode.server.model.TranscriptionModel
+import ai.opencode.server.model.TranscriptionRequest
+import ai.opencode.server.model.TranscriptionSupport
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonObject
 import java.io.File
@@ -228,6 +234,9 @@ data class OpenCodeClient(
     val goal: suspend (server: OpenCodeServer, directory: String, sessionID: String) -> OpenCodeGoal?,
     /** A model's answer to [prompt] from what the session holds, which it leaves as it was. */
     val generate: suspend (server: OpenCodeServer, sessionID: String, prompt: OpenCodeGeneration) -> String,
+    val transcriptionModels: suspend (server: OpenCodeServer, directory: String?) -> List<TranscriptionModel>,
+    val transcriptionSupport: suspend (server: OpenCodeServer) -> TranscriptionSupport,
+    val transcribe: suspend (server: OpenCodeServer, request: TranscriptionRequest) -> String,
     /** One shell's status, including exited ones the server still retains. */
     val shell: suspend (server: OpenCodeServer, directory: String, shellID: String) -> OpenCodeShell,
     val shellOutput: suspend (server: OpenCodeServer, directory: String, shellID: String, cursor: Int, limit: Int) -> OpenCodeShellOutputPage,
@@ -404,6 +413,9 @@ data class OpenCodeClient(
             cancelJob = ::requestCancelJob,
             goal = ::requestGoal,
             generate = ::requestGenerate,
+            transcriptionModels = ::requestTranscriptionModels,
+            transcriptionSupport = ::requestTranscriptionSupport,
+            transcribe = ::requestTranscription,
             shell = ::requestShell,
             shellOutput = ::requestShellOutput,
             stopShell = ::requestStopShell,
@@ -507,6 +519,9 @@ data class OpenCodeClient(
                     cancelJob = { _, _ -> },
                     goal = { _, _, _ -> null },
                     generate = { _, _, _ -> unimplemented("generate") },
+                    transcriptionModels = { _, _ -> unimplemented("transcriptionModels") },
+                    transcriptionSupport = { unimplemented("transcriptionSupport") },
+                    transcribe = { _, _ -> unimplemented("transcribe") },
                     shell = { _, _, _ -> unimplemented("shell") },
                     shellOutput = { _, _, _, _, _ -> unimplemented("shellOutput") },
                     stopShell = { _, _, _ -> unimplemented("stopShell") },

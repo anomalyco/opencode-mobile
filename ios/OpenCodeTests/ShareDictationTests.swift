@@ -442,6 +442,8 @@ struct ShareDictationTests {
     harness.yield(.ready)
     await drain()
     var tracker = DictationHoldTracker()
+    tracker.begin()
+    _ = tracker.commitHold()
     tracker.update(CGSize(width: 0, height: -60))
     controller.pressArmed(tracker.armed)
     #expect(controller.hold?.armed == .lock)
@@ -464,6 +466,8 @@ struct ShareDictationTests {
     harness.yield(.transcript("never kept"))
     await drain()
     var tracker = DictationHoldTracker()
+    tracker.begin()
+    _ = tracker.commitHold()
     tracker.update(CGSize(width: -100, height: 0))
     controller.pressArmed(tracker.armed)
     #expect(controller.hold?.armed == .cancel)
@@ -502,6 +506,93 @@ struct ShareDictationTests {
     #expect(draft.text == "")
   }
 
+  @Test func theSystemTakingTheTouchLocksStartingOrRecordedAndCancelsEmpty() async {
+    do {
+      let harness = MockShareDictationHarness()
+      let controller = DraftBox("").controller(harness: harness)
+      controller.pressBegan()
+      controller.pressLocked(isTapped: false)
+      #expect(controller.hold == ShareDictationController.Hold(isLocked: true))
+      #expect(harness.cancelledIDs.isEmpty)
+    }
+    do {
+      // Share reports ready on the first audio buffer: audio is captured
+      // even before the model's first hypothesis, so an interrupted
+      // recording keeps recording instead of discarding it.
+      let harness = MockShareDictationHarness()
+      let draft = DraftBox("Keep")
+      let controller = draft.controller(harness: harness)
+      controller.pressBegan()
+      await drain()
+      harness.yield(.ready)
+      await drain()
+      controller.pressLocked(isTapped: false)
+      #expect(controller.phase == .recording)
+      #expect(controller.hold == ShareDictationController.Hold(isLocked: true))
+      #expect(harness.cancelledIDs.isEmpty)
+      await drain()
+      #expect(draft.text == "Keep")
+      #expect(draft.writes == 0)
+    }
+    do {
+      // No audio buffer and no words: nothing was recorded, so cancel.
+      let harness = MockShareDictationHarness()
+      let draft = DraftBox("Keep")
+      let controller = draft.controller(harness: harness)
+      controller.pressBegan()
+      await drain()
+      harness.yield(.transcript(""))
+      await drain()
+      controller.pressLocked(isTapped: false)
+      #expect(controller.phase == .idle)
+      #expect(controller.hold == nil)
+      #expect(controller.feedback.kind == .cancel)
+      #expect(harness.cancelledIDs == [1])
+      await drain()
+      #expect(draft.text == "Keep")
+      #expect(draft.writes == 0)
+    }
+    do {
+      let harness = MockShareDictationHarness()
+      let controller = DraftBox("").controller(harness: harness)
+      controller.pressBegan()
+      await drain()
+      harness.yield(.ready)
+      await drain()
+      controller.pressArmed(.lock)
+      controller.pressLocked(isTapped: false)
+      #expect(controller.hold == ShareDictationController.Hold(isLocked: true, armed: nil))
+      #expect(harness.cancelledIDs.isEmpty)
+      #expect(controller.phase == .recording)
+    }
+  }
+
+  @Test func anInterruptedRecordingFinalizesDelayedFirstWordsFromCapturedAudio() async {
+    let harness = MockShareDictationHarness()
+    let draft = DraftBox("")
+    let controller = draft.controller(harness: harness)
+    harness.onStop = { _, continuation in continuation.finish() }
+
+    controller.pressBegan()
+    await drain()
+    // The first audio buffer arrived, but the model has not produced a
+    // hypothesis yet.
+    harness.yield(.ready)
+    await drain()
+    controller.pressLocked(isTapped: false)
+    #expect(controller.phase == .recording)
+    #expect(controller.hold == ShareDictationController.Hold(isLocked: true))
+    #expect(harness.cancelledIDs.isEmpty)
+
+    harness.yield(.transcript("delayed first words"))
+    await drain()
+    #expect(draft.text == "")
+    controller.stop()
+    await drain()
+    #expect(draft.text == "delayed first words")
+    #expect(harness.cancelledIDs.isEmpty)
+  }
+
   @Test func aPressWhileARecordingFinishesStartsNothing() async {
     let harness = MockShareDictationHarness()
     let draft = DraftBox("")
@@ -535,6 +626,56 @@ struct ShareDictationTests {
     await drain()
     #expect(harness.stoppedIDs.isEmpty)
     #expect(draft.sends == 0)
+  }
+
+  @Test func lettingGoWhileInactiveKeepsCapturedAudioOrArmedLockAndCancelsEmpty() async {
+    let harness = MockShareDictationHarness()
+    let draft = DraftBox("Keep")
+    let controller = draft.controller(harness: harness)
+    controller.pressBegan()
+    await drain()
+    harness.yield(.ready)
+    await drain()
+    controller.isHostActive = false
+    controller.pressReleased()
+    #expect(controller.hold == ShareDictationController.Hold(isLocked: true, armed: nil))
+    #expect(controller.phase == .recording)
+    #expect(harness.cancelledIDs.isEmpty)
+    await drain()
+    #expect(draft.text == "Keep")
+    #expect(draft.writes == 0)
+    #expect(draft.sends == 0)
+
+    let emptyHarness = MockShareDictationHarness()
+    let emptyDraft = DraftBox("Keep")
+    let empty = emptyDraft.controller(harness: emptyHarness)
+    empty.pressBegan()
+    await drain()
+    emptyHarness.yield(.transcript(""))
+    await drain()
+    empty.isHostActive = false
+    empty.pressReleased()
+    #expect(empty.phase == .idle)
+    #expect(empty.hold == nil)
+    #expect(empty.feedback.kind == .cancel)
+    #expect(emptyHarness.cancelledIDs == [1])
+    await drain()
+    #expect(emptyDraft.text == "Keep")
+    #expect(emptyDraft.writes == 0)
+    #expect(emptyDraft.sends == 0)
+
+    let armedHarness = MockShareDictationHarness()
+    let armed = DraftBox("").controller(harness: armedHarness)
+    armed.pressBegan()
+    await drain()
+    armedHarness.yield(.ready)
+    await drain()
+    armed.pressArmed(.lock)
+    armed.isHostActive = false
+    armed.pressReleased()
+    #expect(armed.hold == ShareDictationController.Hold(isLocked: true, armed: nil))
+    #expect(armed.phase == .recording)
+    #expect(armedHarness.cancelledIDs.isEmpty)
   }
 
   @Test func aSendFinishingBehindTheHostLeavesTheWordsInTheDraft() async {

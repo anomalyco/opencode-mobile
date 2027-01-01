@@ -60,6 +60,10 @@
     <string name="server_error_folder_gone">ថតនេះលែងមានហើយ</string>
     <string name="server_error_uploads_unsupported">ម៉ាស៊ីនមេនេះមិនគាំទ្រឯកសារភ្ជាប់ទេ។ សូមធ្វើបច្ចុប្បន្នភាព OpenCode នៅលើកុំព្យូទ័ររបស់អ្នក។</string>
     <string name="server_error_archiving_unsupported">ម៉ាស៊ីនមេនេះមិនគាំទ្រការដាក់ក្នុងបណ្ណសារទេ។ សូមធ្វើបច្ចុប្បន្នភាព OpenCode លើកុំព្យូទ័ររបស់អ្នក។</string>
+    <string name="server_error_transcription_unsupported">ម៉ាស៊ីនមេនេះត្រូវការ OpenCode កំណែថ្មីជាងនេះសម្រាប់ការបញ្ចូលដោយសំឡេងពីចម្ងាយ។</string>
+    <string name="server_error_transcription_model_not_found">ម៉ូដែលបំប្លែងសំឡេងជាអត្ថបទដែលបានជ្រើសរើសមិនអាចប្រើបានទេ។ ជ្រើសរើសម៉ូដែលផ្សេងក្នុងការកំណត់។</string>
+    <string name="server_error_transcription_model_unsupported">ម៉ូដែលនេះមិនអាចប្រើសម្រាប់ការបញ្ចូលដោយសំឡេងពីចម្ងាយបានទេ។ ជ្រើសរើសម៉ូដែលផ្សេងក្នុងការកំណត់ ឬធ្វើបច្ចុប្បន្នភាព OpenCode។</string>
+    <string name="server_error_transcription_empty">មិនមានសំឡេងនិយាយត្រូវបានថតទេ។</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode មិនត្រូវបានអនុញ្ញាតឱ្យភ្ជាប់ទៅឧបករណ៍នៅលើបណ្តាញមូលដ្ឋានរបស់អ្នកទេ។ សូមបើកសិទ្ធិឧបករណ៍នៅក្បែរសម្រាប់ OpenCode ក្នុងការកំណត់ រួចព្យាយាមម្តងទៀត។</string>

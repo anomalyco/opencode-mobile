@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">Der Ordner ist nicht mehr vorhanden</string>
     <string name="server_error_uploads_unsupported">Dieser Server unterstützt keine Dateianhänge. Aktualisiere OpenCode auf deinem Computer.</string>
     <string name="server_error_archiving_unsupported">Dieser Server unterstützt kein Archivieren. Aktualisiere OpenCode auf deinem Computer.</string>
+    <string name="server_error_transcription_unsupported">Dieser Server braucht für Remote-Diktate eine neuere OpenCode-Version.</string>
+    <string name="server_error_transcription_model_not_found">Das ausgewählte Transkriptionsmodell ist nicht verfügbar. Wähle in den Einstellungen ein anderes Modell aus.</string>
+    <string name="server_error_transcription_model_unsupported">Dieses Modell kann nicht für Remote-Diktieren verwendet werden. Wähle in den Einstellungen ein anderes Modell aus oder aktualisiere OpenCode.</string>
+    <string name="server_error_transcription_empty">Es wurde keine Sprache aufgenommen.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode darf nicht auf Geräte in deinem lokalen Netzwerk zugreifen. Aktiviere in den Einstellungen „Geräte in der Nähe“ für OpenCode und versuche es erneut.</string>

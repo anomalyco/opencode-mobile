@@ -41,6 +41,9 @@ extension EnvironmentValues {
 final class SessionScrollEdgeBridge {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   @ObservationIgnored let sendTransition = ComposerSendTransition()
+  /// Cancels an in-flight `focusComposer()` retry when focus is dismissed.
+  @ObservationIgnored var composerFocusGeneration = 0
+  @ObservationIgnored var composerFocusTask: Task<Void, Never>?
   @ObservationIgnored weak var scrollView: UIScrollView? {
     didSet { onScrollViewChange?(scrollView) }
   }

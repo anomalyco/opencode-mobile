@@ -47,6 +47,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Cari model</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Varian</string>
+    <string name="settings_transcription_advanced">Maju</string>
+    <string name="settings_transcription_language">Bahasa</string>
+    <string name="settings_transcription_language_placeholder">Auto</string>
+    <string name="settings_transcription_language_footer">Petunjuk bahasa pilihan, seperti en atau zh. Biarkan kosong untuk mengesan secara automatik.</string>
+    <string name="settings_transcription_prompt">Arahan</string>
+    <string name="settings_transcription_prompt_placeholder">Nama, istilah atau konteks</string>
+    <string name="settings_transcription_prompt_footer">Memandu ejaan dan frasa. Konteks sesi terkini dan draf semasa anda ditambah secara automatik.</string>
+    <string name="settings_transcription_no_models">Tiada model serasi</string>
+    <string name="settings_transcription_no_models_description">Sambungkan model transkripsi atau model yang menyokong audio pada pelayan ini.</string>
+    <string name="settings_transcription_no_matching_models">Tiada model sepadan</string>
+    <string name="settings_transcription_model_missing">Pilih model</string>
+    <string name="settings_transcription_default_with_model">Lalai (%1$s)</string>
+    <string name="settings_transcription_no_server">Sambung ke pelayan untuk mengkonfigurasi imlak jarak jauh.</string>
+    <string name="settings_transcription_footer">Menghantar audio rakaman ke pelayan OpenCode yang disambungkan dan bukannya pengecam pertuturan pada peranti.</string>
     <string name="settings_models_show_provider">Tunjukkan %1$s</string>
 
     <!-- Notifications -->
@@ -64,6 +80,7 @@
     <string name="settings_sessions_composer_header">Ruang karang</string>
     <string name="settings_sessions_return_key_sends">Kekunci Enter menghantar</string>
     <string name="settings_sessions_dictation">Imlak</string>
+    <string name="settings_sessions_remote_dictation">Imlak jarak jauh</string>
     <string name="settings_sessions_send_voice_as_audio">Hantar Suara sebagai Audio</string>
     <string name="settings_sessions_audio_footer">Model yang serasi mendengar rakaman anda. Untuk mengedit teks, hentikan rakaman sebelum menghantar.</string>
     <string name="settings_sessions_transcript_header">Transkrip</string>

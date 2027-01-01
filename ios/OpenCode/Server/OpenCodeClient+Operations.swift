@@ -76,9 +76,7 @@ nonisolated extension OpenCodeClient {
     guard hasUnattributedActive else { return snapshot }
     let resolved = try await activeSessionParents(server, snapshot.activeSessionIDs, snapshot.sessions.map(\.id))
     if !resolved.isEmpty {
-      var merged = knownParents
-      for (child, parent) in resolved { merged[child] = parent }
-      snapshot.activeSessionParents = merged
+      snapshot.activeSessionParents = knownParents.merging(resolved) { $1 }
     }
     return snapshot
   }

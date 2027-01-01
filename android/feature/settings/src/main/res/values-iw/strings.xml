@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">חפש מודלים</string>
+    <string name="settings_transcription_model">מודל</string>
+    <string name="settings_transcription_variant">גרסה</string>
+    <string name="settings_transcription_advanced">מתקדם</string>
+    <string name="settings_transcription_language">שפה</string>
+    <string name="settings_transcription_language_placeholder">אוטומטי</string>
+    <string name="settings_transcription_language_footer">רמז אופציונלי לשפה, כמו en או zh. השאר ריק לזיהוי אוטומטי.</string>
+    <string name="settings_transcription_prompt">פרומפט</string>
+    <string name="settings_transcription_prompt_placeholder">שמות, מונחים או הקשר</string>
+    <string name="settings_transcription_prompt_footer">מנחה את האיות והניסוח. ההקשר האחרון מההפעלה והטיוטה הנוכחית שלך נוספים אוטומטית.</string>
+    <string name="settings_transcription_no_models">אין מודלים מתאימים</string>
+    <string name="settings_transcription_no_models_description">חבר מודל תמלול או מודל שתומך באודיו בשרת הזה.</string>
+    <string name="settings_transcription_no_matching_models">אין מודלים תואמים</string>
+    <string name="settings_transcription_model_missing">בחר מודל</string>
+    <string name="settings_transcription_default_with_model">ברירת מחדל (%1$s)</string>
+    <string name="settings_transcription_no_server">התחבר לשרת כדי להגדיר הכתבה מרחוק.</string>
+    <string name="settings_transcription_footer">שולח אודיו מוקלט לשרת OpenCode המחובר במקום למזהה הדיבור שבמכשיר.</string>
     <string name="settings_models_show_provider">הצג את %1$s</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">תיבת כתיבה</string>
     <string name="settings_sessions_return_key_sends">מקש Enter שולח</string>
     <string name="settings_sessions_dictation">הכתבה</string>
+    <string name="settings_sessions_remote_dictation">הכתבה מרחוק</string>
     <string name="settings_sessions_send_voice_as_audio">שלח קול כאודיו</string>
     <string name="settings_sessions_audio_footer">מודלים תואמים שומעים את ההקלטה שלך. עצור לפני השליחה כדי לערוך את הטקסט במקום זאת.</string>
     <string name="settings_sessions_transcript_header">תמליל</string>

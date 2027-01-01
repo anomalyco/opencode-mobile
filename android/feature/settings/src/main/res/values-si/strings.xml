@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">සෙවුම් ආකෘති</string>
+    <string name="settings_transcription_model">ආකෘතිය</string>
+    <string name="settings_transcription_variant">ප්‍රභේදය</string>
+    <string name="settings_transcription_advanced">උසස්</string>
+    <string name="settings_transcription_language">භාෂාව</string>
+    <string name="settings_transcription_language_placeholder">ස්වයංක්‍රීය</string>
+    <string name="settings_transcription_language_footer">en හෝ zh වැනි විකල්ප භාෂා ඉඟියක්. ස්වයංක්‍රීයව හඳුනා ගැනීමට හිස්ව තබන්න.</string>
+    <string name="settings_transcription_prompt">ප්‍රොම්ප්ට්</string>
+    <string name="settings_transcription_prompt_placeholder">නම්, යෙදුම් හෝ සන්දර්භය</string>
+    <string name="settings_transcription_prompt_footer">අක්ෂර වින්‍යාසය සහ වචන යෙදීමට මඟ පෙන්වයි. මෑත සැසි සන්දර්භය සහ ඔබේ වත්මන් කෙටුම්පත ස්වයංක්‍රීයව එකතු වේ.</string>
+    <string name="settings_transcription_no_models">අනුකූල ආකෘති නැත</string>
+    <string name="settings_transcription_no_models_description">මෙම සේවාදායකයේ හඬ පිටපත් කිරීමේ ආකෘතියක් හෝ ශ්‍රව්‍ය හැකියාව ඇති ආකෘතියක් සම්බන්ධ කරන්න.</string>
+    <string name="settings_transcription_no_matching_models">ගැළපෙන ආකෘති නැත</string>
+    <string name="settings_transcription_model_missing">ආකෘතියක් තෝරන්න</string>
+    <string name="settings_transcription_default_with_model">පෙරනිමිය (%1$s)</string>
+    <string name="settings_transcription_no_server">දුරස්ථ හඬින් ලිවීම සැකසීමට සේවාදායකයකට සම්බන්ධ වන්න.</string>
+    <string name="settings_transcription_footer">උපාංගයේ හඬ හඳුනාගැනීම වෙනුවට, පටිගත කළ ශ්‍රව්‍ය සම්බන්ධිත OpenCode සේවාදායකයට යවයි.</string>
     <string name="settings_models_show_provider">%1$s පෙන්වන්න</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">පණිවිඩ සකසනය</string>
     <string name="settings_sessions_return_key_sends">Return යතුරෙන් යවන්න</string>
     <string name="settings_sessions_dictation">හඬින් ලිවීම</string>
+    <string name="settings_sessions_remote_dictation">දුරස්ථ හඬින් ලිවීම</string>
     <string name="settings_sessions_send_voice_as_audio">කටහඬ ශ්‍රව්‍ය ලෙස යවන්න</string>
     <string name="settings_sessions_audio_footer">ගැළපෙන මාදිලිවලට ඔබේ පටිගත කිරීම ඇසේ. පෙළ සංස්කරණය කිරීමට යැවීමට පෙර පටිගත කිරීම නවත්වන්න.</string>
     <string name="settings_sessions_transcript_header">සංවාද පිටපත</string>

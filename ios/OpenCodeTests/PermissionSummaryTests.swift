@@ -202,8 +202,13 @@ struct PermissionSummaryTests {
   }
 
   @Test func fileDiffsStillWin() {
-    var request = permission(action: "edit", resources: ["App.swift"], input: .object(["path": .string("App.swift")]))
-    request.metadata?["files"] = .array([.object(["file": .string("App.swift"), "patch": .string("@@ -1 +1 @@\n-old\n+new")])])
+    let request = OpenCodePermissionRequest(
+      id: "per_1", sessionID: "ses_1", action: "edit", resources: ["App.swift"], save: ["*"],
+      metadata: [
+        "input": .object(["path": .string("App.swift")]),
+        "files": .array([.object(["file": .string("App.swift"), "patch": .string("@@ -1 +1 @@\n-old\n+new")])]),
+      ]
+    )
     let summary = PermissionSummary(permission: request, command: nil)
     #expect(summary.text == "App.swift  +1 \u{2212}1")
     #expect(!summary.isCode)

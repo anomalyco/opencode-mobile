@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">मोडेलहरू खोज्नुहोस्</string>
+    <string name="settings_transcription_model">मोडेल</string>
+    <string name="settings_transcription_variant">भेरियन्ट</string>
+    <string name="settings_transcription_advanced">उन्नत</string>
+    <string name="settings_transcription_language">भाषा</string>
+    <string name="settings_transcription_language_placeholder">स्वतः</string>
+    <string name="settings_transcription_language_footer">en वा zh जस्तो वैकल्पिक भाषा सङ्केत। स्वतः पत्ता लगाउन खाली छोड्नुहोस्।</string>
+    <string name="settings_transcription_prompt">प्रम्प्ट</string>
+    <string name="settings_transcription_prompt_placeholder">नाम, शब्द वा सन्दर्भ</string>
+    <string name="settings_transcription_prompt_footer">हिज्जे र शब्द चयनमा सघाउँछ। भर्खरको सत्रको सन्दर्भ र तपाईंको हालको मस्यौदा स्वतः थपिन्छन्।</string>
+    <string name="settings_transcription_no_models">कुनै उपयुक्त मोडेल छैन</string>
+    <string name="settings_transcription_no_models_description">यस सर्भरमा ट्रान्सक्रिप्सन मोडेल वा अडियो समर्थन गर्ने मोडेल जडान गर्नुहोस्।</string>
+    <string name="settings_transcription_no_matching_models">कुनै मिल्दो मोडेल छैन</string>
+    <string name="settings_transcription_model_missing">मोडेल छान्नुहोस्</string>
+    <string name="settings_transcription_default_with_model">पूर्वनिर्धारित (%1$s)</string>
+    <string name="settings_transcription_no_server">रिमोट आवाज लेखन कन्फिगर गर्न सर्भरमा जडान गर्नुहोस्।</string>
+    <string name="settings_transcription_footer">यन्त्रकै बोली पहिचानको सट्टा रेकर्ड गरिएको अडियो जडान भएको OpenCode सर्भरमा पठाउँछ।</string>
     <string name="settings_models_show_provider">%1$s देखाउनुहोस्</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">सन्देश लेखन</string>
     <string name="settings_sessions_return_key_sends">रिटर्न कुञ्जीले पठाउने</string>
     <string name="settings_sessions_dictation">बोलेर लेख्ने</string>
+    <string name="settings_sessions_remote_dictation">रिमोट आवाज लेखन</string>
     <string name="settings_sessions_send_voice_as_audio">आवाजलाई अडियोका रूपमा पठाउनुहोस्</string>
     <string name="settings_sessions_audio_footer">समर्थित मोडेलहरूले तपाईंको रेकर्डिङ सुन्छन्। पाठ सम्पादन गर्न पठाउनुअघि रेकर्डिङ रोक्नुहोस्।</string>
     <string name="settings_sessions_transcript_header">वार्तालापको पाठ</string>

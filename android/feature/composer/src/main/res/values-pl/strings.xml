@@ -37,8 +37,17 @@
 
     <!-- Pasted text -->
     <string name="composer_pasted_text_open_action">Otwórz tekst</string>
+    <string name="composer_pasted_text_open_edit_action">Otwórz tekst do podglądu lub edycji</string>
     <string name="composer_pasted_text_unwrap_description">Nie zawijaj wierszy</string>
     <string name="composer_pasted_text_wrap_description">Zawijaj wiersze</string>
+    <string name="composer_pasted_text_edited">Edytowano</string>
+    <string name="composer_pasted_text_more_description">Więcej</string>
+    <string name="composer_pasted_text_discard_title">Odrzucić zmiany?</string>
+    <string name="composer_pasted_text_discard_confirm">Odrzuć zmiany</string>
+    <string name="composer_pasted_text_keep_editing">Edytuj dalej</string>
+    <string name="composer_pasted_text_save_failed_title">Nie udało się zapisać zmian</string>
+    <string name="composer_pasted_text_save_failed_message">Tego wklejonego tekstu nie można już edytować w szkicu. Skopiuj swoje zmiany przed zamknięciem, aby je zachować.</string>
+    <string name="composer_pasted_text_copy_text">Kopiuj tekst</string>
 
     <!-- Permission request -->
     <string name="composer_request_always_allow">Zezwalaj zawsze</string>
@@ -103,6 +112,8 @@
     <string name="composer_permission_todos">Zaktualizować listę zadań?</string>
     <string name="composer_permission_task">Uruchomić tego podagenta?</string>
     <string name="composer_permission_tool">Zezwolić na %1$s?</string>
+    <!-- Last row of a tool call's arguments when some are left out; %1$d is how many -->
+    <string name="composer_permission_more_arguments">+%1$d więcej</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Na prośbę %1$s</string>
@@ -208,10 +219,15 @@
     <string name="composer_dictation_locale_unsupported">Dyktowanie nie jest jeszcze dostępne w twoim języku.</string>
     <string name="composer_dictation_audio_unavailable">Nie udało się rozpocząć sesji audio do dyktowania.</string>
     <string name="composer_dictation_recognizer_failed">Nie udało się zapisać dyktowanego tekstu</string>
+    <string name="composer_dictation_timed_out">Nie udało się transkrybować dyktowania. Przekroczono limit czasu żądania.</string>
+    <string name="composer_dictation_model_missing">Wybierz model transkrypcji w ustawieniach.</string>
+    <string name="composer_dictation_audio_too_long">Nagranie jest za długie do transkrypcji.</string>
+    <string name="composer_dictation_server_failed">Nie udało się transkrybować dyktowania.</string>
+    <string name="composer_dictation_no_server">Połącz się z serwerem OpenCode, aby korzystać ze zdalnego dyktowania.</string>
+    <string name="composer_dictation_retry_missing">Nie udało się ponowić dyktowania. Nagranie nie jest już dostępne.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Przesyłanie, %1$s</string>
-    <!-- Diff preview -->
     <!-- Request dock -->
     <string name="composer_request_dismiss_failed">Nie udało się odrzucić prośby</string>
     <string name="composer_request_answer_failed">Nie udało się wysłać odpowiedzi</string>

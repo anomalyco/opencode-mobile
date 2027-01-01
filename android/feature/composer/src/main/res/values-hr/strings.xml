@@ -37,8 +37,17 @@
 
     <!-- Pasted text -->
     <string name="composer_pasted_text_open_action">Otvori tekst</string>
+    <string name="composer_pasted_text_open_edit_action">Otvori tekst za pregled ili uređivanje</string>
     <string name="composer_pasted_text_unwrap_description">Ne prelamaj retke</string>
     <string name="composer_pasted_text_wrap_description">Prelomi retke</string>
+    <string name="composer_pasted_text_edited">Uređeno</string>
+    <string name="composer_pasted_text_more_description">Više</string>
+    <string name="composer_pasted_text_discard_title">Odbaciti promjene?</string>
+    <string name="composer_pasted_text_discard_confirm">Odbaci promjene</string>
+    <string name="composer_pasted_text_keep_editing">Nastavi uređivati</string>
+    <string name="composer_pasted_text_save_failed_title">Nije moguće spremiti promjene</string>
+    <string name="composer_pasted_text_save_failed_message">Ovaj zalijepljeni tekst više se ne može uređivati u skici. Kopirajte svoje promjene prije zatvaranja da ih sačuvate.</string>
+    <string name="composer_pasted_text_copy_text">Kopiraj tekst</string>
 
     <!-- Permission request -->
     <string name="composer_request_always_allow">Dopusti uvijek</string>
@@ -101,6 +110,8 @@
     <string name="composer_permission_todos">Ažurirati popis zadataka?</string>
     <string name="composer_permission_task">Pokrenuti ovog subagenta?</string>
     <string name="composer_permission_tool">Dopustiti %1$s?</string>
+    <!-- Last row of a tool call's arguments when some are left out; %1$d is how many -->
+    <string name="composer_permission_more_arguments">Još %1$d</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">Na zahtjev: %1$s</string>
@@ -205,10 +216,15 @@
     <string name="composer_dictation_locale_unsupported">Diktiranje još nije dostupno za vaš jezik.</string>
     <string name="composer_dictation_audio_unavailable">Nije moguće pokrenuti audiosesiju za diktiranje.</string>
     <string name="composer_dictation_recognizer_failed">Nije moguće prepisati diktirani tekst</string>
+    <string name="composer_dictation_timed_out">Nije moguće transkribirati diktiranje. Isteklo je vrijeme za zahtjev.</string>
+    <string name="composer_dictation_model_missing">Odaberite model za transkripciju u postavkama.</string>
+    <string name="composer_dictation_audio_too_long">Snimka je preduga za transkripciju.</string>
+    <string name="composer_dictation_server_failed">Nije moguće transkribirati diktiranje.</string>
+    <string name="composer_dictation_no_server">Poveži se s OpenCode poslužiteljem za korištenje udaljenog diktiranja.</string>
+    <string name="composer_dictation_retry_missing">Nije moguće ponoviti diktiranje. Snimka više nije dostupna.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">Prijenos, %1$s</string>
-    <!-- Diff preview -->
     <!-- Request dock -->
     <string name="composer_request_dismiss_failed">Nije moguće odbaciti zahtjev</string>
     <string name="composer_request_answer_failed">Nije moguće poslati odgovor</string>

@@ -58,6 +58,8 @@ nonisolated struct DrawerListStructure: Equatable, Sendable {
   /// True while launch or resume hydration has not yet settled; structural
   /// changes snap instead of animating cached-to-live refreshes.
   var isHydrating = false
+  var sort: SidebarSort = .recent
+  var groupBy: SidebarGroupBy = .status
 }
 
 /// One session row, compared to decide which cells to reconfigure.
@@ -183,6 +185,8 @@ struct DrawerListModel: Equatable {
   var pagesRead = 0
   var serverID = ""
   var isHydrating = false
+  var sort: SidebarSort = .recent
+  var groupBy: SidebarGroupBy = .status
   var reducedMotion = false
   var style = DrawerListStyle()
 
@@ -190,7 +194,10 @@ struct DrawerListModel: Equatable {
   static let ghostCount = 5
 
   var transitionStructure: DrawerListStructure {
-    DrawerListStructure(sections: sections, serverID: serverID, search: search, footer: footer, isHydrating: isHydrating)
+    DrawerListStructure(
+      sections: sections, serverID: serverID, search: search, footer: footer,
+      isHydrating: isHydrating, sort: sort, groupBy: groupBy
+    )
   }
 }
 
@@ -287,6 +294,8 @@ extension DrawerListModel {
     model.reducedMotion = inputs.reducedMotion
     model.search = state.search
     model.serverID = state.server.persistenceID
+    model.sort = state.sidebarPreferences.sort
+    model.groupBy = state.sidebarPreferences.effectiveGroupBy
     // Bounded to the first live snapshot so a failed or slow attention read
     // cannot leave hydration pinned on and suppress later animations.
     model.isHydrating = !state.hasConnected || state.noticeReadiness == .unsettled
@@ -344,7 +353,7 @@ extension DrawerListModel {
         session: session,
         isPinnedSection: meta.isPinnedSection,
         isPinned: meta.isPinned,
-        supportsPinDrag: allowsPinDrag && !meta.isHidden,
+        supportsPinDrag: allowsPinDrag && !meta.isHidden && !state.isHidden(session.id),
         selected: inputs.selectedSessionID == session.id,
         indicator: status.indicator(for: session),
         muted: status.isMuted(session.id),
@@ -369,21 +378,14 @@ extension DrawerListModel {
       )
     }
 
-    var pinnedItems = projection.pinnedItems
-    if !pinnedItems.isEmpty {
-      model.headerFollows[.pinned] = hasLeadingShortcuts
-      if style.sectionBreak != .header, !hasLeadingShortcuts {
-        pinnedItems.removeAll { $0 == .header(.pinned) }
-      }
-    }
-    var recentItems = projection.bodyItems
-    if recentItems.contains(.header(.recents)) {
-      let follows = !pinnedItems.isEmpty || hasLeadingShortcuts
-      model.headerFollows[.recents] = follows
-      if style.sectionBreak != .header, !follows, model.headers[SidebarSectionID.main]?.showsOptionsButton != true {
-        recentItems.removeAll { $0 == .header(.recents) }
-      }
-    }
+    let visible = Self.visibleSectionItems(
+      from: projection,
+      style: style,
+      hasLeadingShortcuts: hasLeadingShortcuts
+    )
+    let pinnedItems = visible.pinned
+    var recentItems = visible.recents
+    model.headerFollows.merge(visible.headerFollows) { _, new in new }
     if pinnedItems.isEmpty && recentItems.isEmpty
       && (!state.search.isEmpty || state.hasConnected || state.snapshotLoaded)
       && state.drawerListFooter == nil {
@@ -398,6 +400,32 @@ extension DrawerListModel {
     }
     model.sections = [.top: top, .pinned: pinnedItems, .recents: recentItems]
     return model
+  }
+
+  /// Strips leading `.header(.pinned)` / `.header(.recents)` items when
+  /// `style.sectionBreak != .header` and nothing precedes them.
+  static func visibleSectionItems(
+    from projection: SidebarProjection.Output,
+    style: DrawerListStyle,
+    hasLeadingShortcuts: Bool
+  ) -> (pinned: [DrawerListItem], recents: [DrawerListItem], headerFollows: [DrawerSectionHeaderKind: Bool]) {
+    var headerFollows: [DrawerSectionHeaderKind: Bool] = [:]
+    var pinnedItems = projection.pinnedItems
+    if !pinnedItems.isEmpty {
+      headerFollows[.pinned] = hasLeadingShortcuts
+      if style.sectionBreak != .header, !hasLeadingShortcuts {
+        pinnedItems.removeAll { $0 == .header(.pinned) }
+      }
+    }
+    var recentItems = projection.bodyItems
+    if recentItems.contains(.header(.recents)) {
+      let follows = !pinnedItems.isEmpty || hasLeadingShortcuts
+      headerFollows[.recents] = follows
+      if style.sectionBreak != .header, !follows, projection.headers[SidebarSectionID.main]?.showsOptionsButton != true {
+        recentItems.removeAll { $0 == .header(.recents) }
+      }
+    }
+    return (pinnedItems, recentItems, headerFollows)
   }
 
   /// Updates shortcut mount slots in place after `DrawerShortcutMotion.sync`

@@ -1,6 +1,7 @@
 import AudioToolbox
 import AVFoundation
 import ComposableArchitecture
+import Foundation
 import os
 import Speech
 import Synchronization
@@ -538,6 +539,9 @@ nonisolated final class DictationInput: Sendable {
 
   func takeAudio() -> Data? { stream.takeAudio() }
 
+  /// Whether the microphone delivered any audio for this recording.
+  var hasCapturedAudio: Bool { stream.hasCapturedAudio }
+
   func append(_ buffer: AVAudioPCMBuffer) {
     stream.append(buffer, ownsMemory: false)
   }
@@ -558,6 +562,23 @@ nonisolated final class DictationInput: Sendable {
   func discard() { stream.discard() }
 
   var isDiscarded: Bool { stream.isDiscarded }
+}
+
+/// The live recording's input, held by state so interruption can see captured
+/// audio independently of partial transcript text. Equality ignores the
+/// reference: it is runtime plumbing, not UI state.
+nonisolated final class DictationRecordingInput: @unchecked Sendable, Equatable {
+  private let input = Mutex<DictationInput?>(nil)
+
+  func set(_ input: DictationInput?) {
+    self.input.withLock { $0 = input }
+  }
+
+  var hasCapturedAudio: Bool {
+    input.withLock { $0?.hasCapturedAudio ?? false }
+  }
+
+  static func == (_: DictationRecordingInput, _: DictationRecordingInput) -> Bool { true }
 }
 
 /// Converts microphone buffers to the dictation analyzer's format on the
@@ -638,6 +659,8 @@ struct DictationFeature {
       /// It was answering a pending request here: it ends with this screen
       /// instead of following to the next (`discarded`).
       var isAnswer = false
+      /// The recording's input, so captured audio survives the carry.
+      var capture = DictationRecordingInput()
     }
 
     var phase: Phase = .idle
@@ -680,6 +703,9 @@ struct DictationFeature {
     /// An answer's recording carried from the last screen, to be discarded
     /// when this screen's `.task` starts.
     var discarded: Discarded?
+    /// The live recording's input: captured audio counts as content before
+    /// the speech model returns its first hypothesis.
+    @ObservationStateIgnored var capture = DictationRecordingInput()
 
     var isDictating: Bool {
       phase == .preparing || phase == .recording
@@ -719,6 +745,16 @@ struct DictationFeature {
       let text = hold?.text ?? draft
       return text.hasPrefix(base) ? String(text.dropFirst(base.count)) : ""
     }
+
+    /// Whether the live hold has heard any words yet.
+    var hasHeardSpeech: Bool {
+      guard let hold, hold.text.hasPrefix(base) else { return false }
+      return !hold.text.dropFirst(base.count).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// Whether the live recording has captured any audio, even if the speech
+    /// model has not produced a partial transcript yet.
+    var hasCapturedAudio: Bool { capture.hasCapturedAudio }
 
     /// Shows the words after what was typed: in the hold while the mic is
     /// held or locked, otherwise returns the updated draft text.
@@ -762,7 +798,8 @@ struct DictationFeature {
     /// Tapped the mic (didn't hold): lock into hands-free recording.
     case micPressLocked
     /// The system took a held mic's touch (Control Center, a call banner,
-    /// the app leaving): lock so the words wait for Stop or Send.
+    /// the app leaving): lock so the words wait for Stop or Send, or cancel
+    /// when nothing was said yet.
     case micPressInterrupted
     /// Tapped Cancel in the locked dictation bar, or released on Slide to cancel.
     case micPressCancelled
@@ -797,14 +834,12 @@ struct DictationFeature {
         if arm == nil { haptics.play(.selection) } else { haptics.play(.threshold) }
         return .none
 
-      case .micPressInterrupted, .micPressLocked:
-        // The permission prompt, Control Center, a banner, another finger, or
-        // the app leaving: none of them is a choice to stop or send, so
-        // recording carries on locked and the user picks Stop or Send.
+      case .micPressLocked:
+        // A quick tap: recording carries on locked hands-free.
         guard let hold = state.hold, !hold.isLocked, state.isDictating else { return .none }
         state.hold?.isLocked = true
         state.hold?.armed = nil
-        if action == .micPressLocked { haptics.play(.selection) }
+        haptics.play(.selection)
         return .none
 
       case .insertTapped:
@@ -846,7 +881,7 @@ struct DictationFeature {
         }
         return .none
 
-      case .micTapped, .micPressBegan, .micPressReleased, .micPressCancelled, .updated, .stopped:
+      case .micPressInterrupted, .micTapped, .micPressBegan, .micPressReleased, .micPressCancelled, .updated, .stopped:
         return .none
       }
     }
@@ -868,6 +903,7 @@ struct DictationFeature {
     // The mic starts now, from the touch: the effect below runs on the main
     // actor, after the press's redraw, and only adopts the press's recording.
     let input = DictationInput(capturesAudio: capturesAudio)
+    state.capture.set(input)
     let press = dictation.begin(input)
     state.press = press
     return .run { send in
@@ -906,15 +942,23 @@ struct DictationFeature {
     dictation: DictationClient
   ) -> Effect<Action> {
     let phase = state.phase
-    state.phase = .idle
-    state.hold = nil
-    guard phase != .idle else { return .none }
-    if let endedAt { state.endedAt = endedAt }
     let press = state.press
+    settle(&state, endedAt: phase != .idle ? endedAt : nil)
+    guard phase != .idle else { return .none }
     return .merge(
       .cancel(id: CancelID.recording(state.recording)),
       .run { _ in await dictation.cancel(press) }
     )
+  }
+
+  /// Clears local dictation state after a clean finish (stopped): unlike
+  /// stop, the client is never told to cancel a recording that already
+  /// finalized and delivered its last words and audio.
+  static func settle(_ state: inout State, endedAt: Date?) {
+    state.phase = .idle
+    state.hold = nil
+    state.capture.set(nil)
+    if let endedAt { state.endedAt = endedAt }
   }
 
   /// Finishes dictation intentionally (mic tap): stops capture but keeps the

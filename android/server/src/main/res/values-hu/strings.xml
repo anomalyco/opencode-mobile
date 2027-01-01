@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">A mappa már nem létezik</string>
     <string name="server_error_uploads_unsupported">Ez a kiszolgáló nem támogatja a fájlmellékleteket. Frissítse az OpenCode-ot a számítógépén.</string>
     <string name="server_error_archiving_unsupported">Ez a kiszolgáló nem támogatja az archiválást. Frissítse az OpenCode-ot a számítógépén.</string>
+    <string name="server_error_transcription_unsupported">Ezen a kiszolgálón újabb OpenCode szükséges a távoli diktáláshoz.</string>
+    <string name="server_error_transcription_model_not_found">A kiválasztott átírási modell nem érhető el. Válasszon másik modellt a Beállításokban.</string>
+    <string name="server_error_transcription_model_unsupported">Ez a modell nem használható távoli diktáláshoz. Válasszon másik modellt a Beállításokban, vagy frissítse az OpenCode-ot.</string>
+    <string name="server_error_transcription_empty">Nem rögzült beszéd.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">Az OpenCode nem férhet hozzá a helyi hálózat eszközeihez. Engedélyezze a Közeli eszközök hozzáférést az OpenCode számára a Beállításokban, majd próbálja újra.</string>

@@ -78,6 +78,10 @@
     <string name="server_error_folder_gone">Папка больше не существует</string>
     <string name="server_error_uploads_unsupported">Этот сервер не поддерживает вложения файлов. Обновите OpenCode на компьютере.</string>
     <string name="server_error_archiving_unsupported">Этот сервер не поддерживает архивацию. Обновите OpenCode на компьютере.</string>
+    <string name="server_error_transcription_unsupported">Для удалённой диктовки на этом сервере нужна более новая версия OpenCode.</string>
+    <string name="server_error_transcription_model_not_found">Выбранная модель транскрибации недоступна. Выберите другую модель в настройках.</string>
+    <string name="server_error_transcription_model_unsupported">Эту модель нельзя использовать для удалённой диктовки. Выберите другую модель в настройках или обновите OpenCode.</string>
+    <string name="server_error_transcription_empty">Речь не записана.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">У OpenCode нет доступа к устройствам в локальной сети. В настройках разрешите OpenCode доступ к устройствам поблизости и попробуйте снова.</string>

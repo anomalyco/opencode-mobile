@@ -2,16 +2,26 @@ package ai.opencode.feature.session
 
 import ai.opencode.feature.composer.DraftState
 import ai.opencode.core.haptics.Haptic
+import ai.opencode.core.sharing.SharedKeys
+import ai.opencode.core.sharing.shared
+import ai.opencode.core.strings.localized
 import ai.opencode.core.store.Effect
 import ai.opencode.core.store.Reduced
+import ai.opencode.core.store.cancellable
 import ai.opencode.core.store.map
 import ai.opencode.feature.session.SessionFeature.Action
 import ai.opencode.feature.session.SessionFeature.CancelID
 import ai.opencode.feature.session.SessionFeature.State
+import ai.opencode.feature.composer.DictationContext
+import ai.opencode.feature.composer.DictationError
 import ai.opencode.feature.composer.DictationFeature
 import ai.opencode.feature.composer.DictationHoldRelease
+import ai.opencode.feature.composer.extractTranscriptionTurns
+import ai.opencode.server.OpenCodeClientError
 import ai.opencode.server.model.OpenCodeDelivery
 import ai.opencode.server.model.OpenCodeOutgoingAttachment
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // The mic and dictation. `:feature:composer`'s `DictationFeature` owns the recording's state; this
 // file is the session's glue.
@@ -79,6 +89,9 @@ internal fun SessionFeature.reduceDictation(state: State, action: Action): Reduc
             } else {
                 dictationStopped(dictationAction, state)
             }
+
+        DictationFeature.Action.RetryTapped -> retryDictation(state)
+        is DictationFeature.Action.RetryFinished -> retryDictationFinished(dictationAction, state)
     }
 }
 
@@ -177,7 +190,30 @@ private fun SessionFeature.sendingDictationStopped(action: DictationFeature.Acti
     if (next.isVoiceAvailable) next = next.withDictationEndedAt(date.now())
     if (errorMessage != null) {
         haptics.play(Haptic.error)
-        return Reduced(next)
+        val retryFile = action.retryFile
+        if (!next.isDictating && !next.isFinishingDictation || next.dictationError == null) {
+            if (retryFile != null) {
+                val failed = DictationFeature.FailedRecording(
+                    audioFile = retryFile,
+                    delivery = sending.delivery,
+                    base = sending.base,
+                    sessionID = sending.sessionID,
+                    isAnsweringRequest = false,
+                    directory = next.effectiveDirectory,
+                    draft = sending.draft.text,
+                )
+                val displaced = next.dictation.retry?.audioFile?.takeIf { it != retryFile }
+                val updated = next.withDictationError(errorMessage).withDictationRetry(failed)
+                val cleanup: Effect<Action> = if (displaced != null) deleteRetryAudioEffect(displaced) else Effect.none()
+                return Reduced(updated, cleanup)
+            }
+            val displaced = next.dictation.retry?.audioFile
+            val updated = next.withDictationError(errorMessage).withDictationRetry(null)
+            val cleanup: Effect<Action> = if (displaced != null) deleteRetryAudioEffect(displaced) else Effect.none()
+            return Reduced(updated, cleanup)
+        }
+        val cleanup: Effect<Action> = if (retryFile != null) deleteRetryAudioEffect(retryFile) else Effect.none()
+        return Reduced(next, cleanup)
     }
     // Sent only into the session it was sent in, while the user is here to see it; otherwise its
     // words wait as a draft in that session. A request holding the composer can't take a message:
@@ -197,29 +233,120 @@ private fun SessionFeature.sendingDictationStopped(action: DictationFeature.Acti
 /** The live recording ended: its words land, and a send waiting on them goes. */
 private fun SessionFeature.dictationStopped(action: DictationFeature.Action.Stopped, state: State): Reduced<State, Action> {
     val errorMessage = action.errorMessage
-    if (!(state.isDictating || state.isFinishingDictation)) return Reduced(state)
+    if (!(state.isDictating || state.isFinishingDictation)) {
+        val lateRetry = action.retryFile
+        return if (lateRetry != null) Reduced(state, deleteRetryAudioEffect(lateRetry)) else Reduced(state)
+    }
     val phase = state.dictationPhase
     val delivery = (phase as? DictationFeature.Phase.Finishing)?.send
+    val oldRetry = state.dictation.retry?.audioFile
+    val retryFile = action.retryFile
     var next = state.withDictationError(errorMessage)
     if (errorMessage != null) haptics.play(Haptic.error)
     // A held mic's words reach the draft only now: sent on success, kept for editing if the engine failed.
     val hold = next.dictationHold
+    val failedDraft = hold?.text ?: next.draft
+    val failedBase = next.dictationBase
+    val newRetry = if (errorMessage != null && retryFile != null) {
+        DictationFeature.FailedRecording(
+            audioFile = retryFile,
+            delivery = delivery,
+            base = failedBase,
+            sessionID = next.session?.id,
+            isAnsweringRequest = next.isAnsweringRequest,
+            directory = next.effectiveDirectory,
+            draft = failedDraft,
+        )
+    } else {
+        null
+    }
     if (hold != null) next = next.withDictationHold(null).withDraft(hold.text)
     next = next.applyBarEdit()
     val stop = stopDictation(next)
-    next = stop.state
+    next = stop.state.withDictationRetry(newRetry)
+    val displaced = oldRetry?.takeIf { it != newRetry?.audioFile }
+    val baseEffect = Effect.merge(stop.effect, if (displaced != null) deleteRetryAudioEffect(displaced) else Effect.none())
     // Never sent from the background: the words wait in the draft.
-    if (delivery == null || errorMessage != null || !next.isSceneActive) return stop
+    if (delivery == null || errorMessage != null || !next.isSceneActive) return Reduced(next, baseEffect)
     // Bound to the request it answered: if that one's gone by then, nothing is sent (never a
     // message draft that came back meanwhile).
     val requestID = next.dockRequestID
     if (next.isAnsweringRequest && requestID != null) {
-        return Reduced(next, Effect.merge(stop.effect, Effect.send(Action.requestBarSent(requestID))))
+        return Reduced(next, Effect.merge(baseEffect, Effect.send(Action.requestBarSent(requestID))))
     }
     val voice = voiceAttachment(action.audio, next.dictationBase, next.draft)
-    if (!next.hasPromptContent && voice == null) return stop
+    if (!next.hasPromptContent && voice == null) return Reduced(next, baseEffect)
     next = next.withDictationSendPending(true)
-    return Reduced(next, Effect.merge(stop.effect, Effect.send(Action.DeferredSendReady(delivery, voice))))
+    return Reduced(next, Effect.merge(baseEffect, Effect.send(Action.DeferredSendReady(delivery, voice))))
+}
+
+private fun SessionFeature.deleteRetryAudioEffect(path: String): Effect<Action> = Effect.run<Action> {
+    withContext(Dispatchers.IO) { dictation.deleteRetry(path) }
+}
+
+private fun SessionFeature.retryDictation(state: State): Reduced<State, Action> {
+    val failed = state.dictation.retry ?: return Reduced(state)
+    if (state.dictation.isRetrying || state.isDictating || state.isFinishingDictation) return Reduced(state)
+    val next = state.updateDictation { it.copy(isRetrying = true) }
+    val sameSession = state.session?.id == failed.sessionID
+    val context = DictationContext(
+        useServer = true,
+        server = state.server,
+        directory = failed.directory ?: state.effectiveDirectory,
+        draft = if (sameSession) state.draft else failed.draft,
+        turns = if (sameSession) extractTranscriptionTurns(state.items) else emptyList(),
+    )
+    val effect = Effect.run<Action>(
+        onError = { error, send ->
+            val message = (error as? DictationError)?.errorDescription
+                ?: error.message?.takeIf { it.isNotBlank() }
+                ?: localized(ai.opencode.feature.composer.R.string.composer_dictation_server_failed)
+            val canRetry = error !is DictationError.ServerUnsupported && !(error is OpenCodeClientError && error.isUnsupported)
+            send(Action.Dictation(DictationFeature.Action.RetryFinished(null, message, canRetry = canRetry)))
+        },
+    ) { send ->
+        val text = dictation.retry(failed.audioFile, context)
+        send(Action.Dictation(DictationFeature.Action.RetryFinished(text, null)))
+    }.cancellable(DictationFeature.RetryCancelID, cancelInFlight = true)
+    return Reduced(next, effect)
+}
+
+private fun SessionFeature.retryDictationFinished(action: DictationFeature.Action.RetryFinished, state: State): Reduced<State, Action> {
+    val failed = state.dictation.retry ?: return Reduced(state.updateDictation { it.copy(isRetrying = false) })
+    val errorMessage = action.errorMessage
+    if (errorMessage != null) {
+        haptics.play(Haptic.error)
+        if (!action.canRetry) {
+            return Reduced(
+                state.updateDictation { it.copy(retry = null, isRetrying = false, error = errorMessage) },
+                deleteRetryAudioEffect(failed.audioFile),
+            )
+        }
+        return Reduced(state.updateDictation { it.copy(isRetrying = false, error = errorMessage) })
+    }
+    val text = action.text?.trim()
+    if (text == null) return Reduced(state.updateDictation { it.copy(isRetrying = false) })
+    val delete = deleteRetryAudioEffect(failed.audioFile)
+    var next = state.updateDictation { it.copy(retry = null, isRetrying = false, error = null) }
+    if (text.isEmpty()) return Reduced(next, delete)
+
+    if (next.session?.id == failed.sessionID && next.draft == failed.draft) {
+        next = next.withDraft(failed.base + text).applyBarEdit()
+        val requestID = next.dockRequestID
+        if (failed.isAnsweringRequest && next.isAnsweringRequest && requestID != null && next.isSceneActive && failed.delivery != null) {
+            return Reduced(next, Effect.merge(delete, Effect.send(Action.requestBarSent(requestID))))
+        }
+        val delivery = failed.delivery
+        if (!failed.isAnsweringRequest && !next.isAnsweringRequest && next.isSceneActive && delivery != null && next.hasPromptContent) {
+            next = next.withDictationSendPending(true)
+            return Reduced(next, Effect.merge(delete, Effect.send(Action.DeferredSendReady(delivery, null))))
+        }
+        return Reduced(next, delete)
+    }
+
+    val base = DictationFeature.State.base(after = next.draft)
+    next = next.withDraft(base + text).applyBarEdit()
+    return Reduced(next, delete)
 }
 
 private fun voiceAttachment(audio: ByteArray?, base: String, draft: String): OpenCodeOutgoingAttachment? {
@@ -230,7 +357,18 @@ private fun voiceAttachment(audio: ByteArray?, base: String, draft: String): Ope
 
 private fun SessionFeature.startDictation(state: State): Reduced<State, Action> {
     val capture = state.sendVoiceAsAudio.value && !state.isAnsweringRequest && state.currentModelReads("audio")
-    val started = DictationFeature.start(state.dictation, draft = state.draft, dictation = dictation, capturesAudio = capture)
+    val context = if (shared(SharedKeys.remoteDictation).value) {
+        DictationContext(
+            useServer = true,
+            server = state.server,
+            directory = state.effectiveDirectory,
+            draft = state.draft,
+            turns = extractTranscriptionTurns(state.items),
+        )
+    } else {
+        null
+    }
+    val started = DictationFeature.start(state.dictation, draft = state.draft, dictation = dictation, capturesAudio = capture, context = context)
     return Reduced(state.copy(dictation = started.state), started.effect.map(Action::Dictation))
 }
 

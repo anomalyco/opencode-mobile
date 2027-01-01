@@ -78,6 +78,10 @@
     <string name="server_error_folder_gone">Priečinok už neexistuje</string>
     <string name="server_error_uploads_unsupported">Tento server nepodporuje súborové prílohy. Aktualizujte OpenCode v počítači.</string>
     <string name="server_error_archiving_unsupported">Tento server nepodporuje archiváciu. Aktualizujte OpenCode v počítači.</string>
+    <string name="server_error_transcription_unsupported">Tento server potrebuje novší OpenCode na vzdialené diktovanie.</string>
+    <string name="server_error_transcription_model_not_found">Vybraný model na prepis nie je dostupný. Vyberte iný model v nastaveniach.</string>
+    <string name="server_error_transcription_model_unsupported">Tento model sa nedá použiť na vzdialené diktovanie. Vyberte iný model v nastaveniach alebo aktualizujte OpenCode.</string>
+    <string name="server_error_transcription_empty">Nebola zaznamenaná žiadna reč.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode nemá povolený prístup k zariadeniam v miestnej sieti. V nastaveniach povoľte pre OpenCode zariadenia v okolí a skúste znova.</string>

@@ -1,18 +1,22 @@
 package ai.opencode.feature.composer
 
+import ai.opencode.core.strings.localized
 import ai.opencode.core.ui.OpenCodeShape
 import ai.opencode.core.ui.OpenCodeSurfaces
 import ai.opencode.core.ui.openCodeHairline
 import ai.opencode.feature.media.DiffPreview
 import ai.opencode.feature.media.DiffPreviewLines
+import androidx.compose.material3.MaterialTheme
 import ai.opencode.core.ui.OpenCodeTextStyles
 import ai.opencode.core.ui.OpenCodeTheme
 import ai.opencode.server.model.OpenCodeJSONValue
 import ai.opencode.server.model.OpenCodePermissionRequest
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,6 +29,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -37,8 +44,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 
 /**
- * A permission in a line or two: its command flattened onto one line, the file it edits (with `+N
- * −M`), or what it reaches.
+ * A permission in a line or two: its tool arguments, its command flattened onto one line, the file
+ * it edits (with `+N −M`), or what it reaches.
  */
 data class PermissionSummary(val text: String, val isCode: Boolean) {
     companion object {
@@ -51,9 +58,8 @@ data class PermissionSummary(val text: String, val isCode: Boolean) {
                 val removed = lines.count { it.startsWith("-") && !it.startsWith("---") }
                 return PermissionSummary("${lastPathComponent(file)}  +$added −$removed", isCode = false)
             }
-            val limits = ToolArgumentLimits.Summary
-            val arguments = permission.toolArguments(command, limits)
-            if (arguments != null) return PermissionSummary(arguments.lines.joinToString(limits.separator), isCode = true)
+            val arguments = permissionArguments(permission, command, PermissionArgumentLimits.Summary)
+            if (arguments != null) return PermissionSummary(arguments.joinToString(", ") { it.text }, isCode = true)
             if (command != null) return PermissionSummary(flattened(command), isCode = true)
             return PermissionSummary(flattened(permission.resources.joinToString(" ")), isCode = permission.resources.isNotEmpty())
         }
@@ -74,186 +80,193 @@ data class PermissionSummary(val text: String, val isCode: Boolean) {
     }
 }
 
-internal enum class ToolArgumentLimits(val keys: Int, val key: Int, val value: Int, val total: Int, val separator: String) {
-    Preview(keys = 50, key = 100, value = 4_000, total = 16_000, separator = "\n"),
-    Summary(keys = 8, key = 24, value = 40, total = 240, separator = ", "),
+/** How many rows show, and how many characters each key, each value and all rows joined may take. */
+internal enum class PermissionArgumentLimits(val rows: Int, val key: Int, val value: Int, val total: Int) {
+    Summary(rows = 6, key = 24, value = 32, total = 320),
+    Preview(rows = 40, key = 64, value = 2_000, total = 8_000),
 }
 
-internal data class ToolArgument(val key: String, val value: String) {
-    val text: String get() = "$key: $value"
+/** An argument, or without a [key] a command no argument states, a resource, or the count of rows left out. */
+internal data class PermissionArgument(val key: String?, val value: String) {
+    val text: String get() = if (key == null) value else "$key: $value"
 }
 
-internal data class ToolArguments(
-    val command: String?,
-    val resources: List<String>,
-    val arguments: List<ToolArgument>,
-    val hidden: Int,
-) {
-    val hiddenMarker: String? get() = if (hidden > 0) "$ELLIPSIS +$hidden" else null
-
-    val lines: List<String> get() = listOfNotNull(command) + resources + arguments.map { it.text } + listOfNotNull(hiddenMarker)
-}
-
-private const val ELLIPSIS = "…"
-private const val MARKER_ROOM = 16
-private const val PROMPT_ROOM = 2
-
-internal fun OpenCodePermissionRequest.toolArguments(
-    command: String? = null,
-    limits: ToolArgumentLimits = ToolArgumentLimits.Preview,
-): ToolArguments? {
-    val input = metadata?.get("input")?.obj
+/**
+ * The arguments a tool call asks to run with (`metadata.input`), one escaped and bounded row each,
+ * in key order. They replace the lone `*` resource an MCP tool asks for; the command and any other
+ * resources come first. Null without arguments, or when the only one is [command] itself.
+ */
+internal fun permissionArguments(
+    permission: OpenCodePermissionRequest,
+    command: String?,
+    limits: PermissionArgumentLimits = PermissionArgumentLimits.Preview,
+): List<PermissionArgument>? {
+    val input = permission.metadata?.get("input")?.obj
     if (input.isNullOrEmpty()) return null
-    val stated = command != null && input["command"]?.string == command
-    if (stated && input.size == 1) return null
-
-    val gap = limits.separator.length
-    var room = limits.total - MARKER_ROOM - PROMPT_ROOM * 2
-    val unstated = if (command != null && !stated) singleLine(command, limits.value).text else null
-    if (unstated != null) room -= unstated.length + gap
-
-    val keys = input.keys.sorted().let { sorted -> if (stated) listOf("command") + (sorted - "command") else sorted }.take(limits.keys)
-
-    fun fill(available: Int): List<Pair<ToolArgument, OpenCodeJSONValue?>> {
-        val filled = ArrayList<Pair<ToolArgument, OpenCodeJSONValue?>>()
-        var left = available
-        for (key in keys) {
-            val raw = input.getValue(key)
-            val value = singleLine(raw, limits.value)
-            val argument = ToolArgument(singleLine(key, limits.key).text, value.text)
-            left -= argument.text.length + gap
-            if (left < 0) break
-            filled += argument to raw.takeUnless { value.truncated }
-        }
-        return filled
-    }
-
-    val candidates = resources.filterTo(LinkedHashSet()) { it.isNotBlank() && it != "*" && it != command }
-    val share = limits.total / 4
-    val resourceLimit = minOf(limits.value, share - gap)
-    var filled = fill(if (candidates.isEmpty()) room else room - share)
-    val shown = ArrayList<String>()
-    var hidden = 0
-    if (candidates.isNotEmpty()) {
-        for ((_, raw) in filled) raw?.scalars()?.forEach(candidates::remove)
-        val shownRaw = ArrayList<Pair<String, String>>()
-        var left = share
-        for (resource in candidates) {
-            val line = if (hidden == 0) singleLine(resource, resourceLimit).text else null
-            if (line == null || line.length + gap > left) {
-                hidden++
-            } else {
-                shownRaw += resource to line
-                left -= line.length + gap
-            }
-        }
-        room -= share - left
-        val firstCount = filled.size
-        filled = fill(room)
-        if (filled.size > firstCount && shownRaw.isNotEmpty()) {
-            val newlyCovered = HashSet<String>()
-            for (index in firstCount until filled.size) filled[index].second?.scalars()?.let(newlyCovered::addAll)
-            for ((raw, line) in shownRaw) if (raw !in newlyCovered) shown += line
+    val keys = input.keys.sorted().toMutableList()
+    val entries = ArrayList<Pair<String?, OpenCodeJSONValue>>()
+    if (command != null) {
+        if (input["command"]?.string == command) {
+            if (input.size == 1) return null
+            keys.remove("command")
+            entries.add("command" to OpenCodeJSONValue.Str(command))
         } else {
-            for ((_, line) in shownRaw) shown += line
+            entries.add(null to OpenCodeJSONValue.Str(command))
         }
     }
-    hidden += input.size - filled.size
-    return ToolArguments(unstated, shown, filled.map { it.first }, hidden)
+    if (permission.resources != listOf("*")) {
+        for (resource in permission.resources) entries.add(null to OpenCodeJSONValue.Str(resource))
+    }
+    for (key in keys) entries.add(key to input.getValue(key))
+
+    val shown = entries.take(limits.rows)
+    val names = shown.map { (key, _) -> if (key == null) null else argumentText(key, limits.key, isKey = true) }
+    var values = shown.map { (_, value) -> argumentValue(value, limits.value) }
+
+    // Room left for values once keys, separators, quotes, ellipses and the closing count are paid for.
+    var room = limits.total - 24
+    for (name in names) room -= codePoints(name.orEmpty()) + 8
+    val lengths = values.map { codePoints(it) }.sorted()
+    if (lengths.sum() > room) {
+        // Long values split what short ones leave, so none crowds out the rest.
+        for ((index, length) in lengths.withIndex()) {
+            val share = room / (lengths.size - index)
+            if (length > share) {
+                val cap = share.coerceIn(1, limits.value)
+                values = shown.map { (_, value) -> argumentValue(value, cap) }
+                break
+            }
+            room -= length
+        }
+    }
+
+    val rows = ArrayList<PermissionArgument>()
+    for (index in shown.indices) rows.add(PermissionArgument(names[index], values[index]))
+    val hidden = entries.size - shown.size
+    if (hidden > 0) rows.add(PermissionArgument(null, localized(R.string.composer_permission_more_arguments, hidden)))
+    return rows
 }
 
-private fun OpenCodeJSONValue.scalars(): List<String> = when (this) {
-    is OpenCodeJSONValue.Array -> values.filter { it !is OpenCodeJSONValue.Array && it !is OpenCodeJSONValue.Object }.map { it.string ?: it.compactText }
-    is OpenCodeJSONValue.Object -> emptyList()
-    else -> listOf(string ?: compactText)
+private fun codePoints(text: String): Int = text.codePointCount(0, text.length)
+
+private fun argumentValue(value: OpenCodeJSONValue, limit: Int): String {
+    if (value is OpenCodeJSONValue.Str) return argumentText(value.value, limit)
+    val line = ArgumentLine(limit)
+    line.json(value)
+    return line.finished()
 }
 
-private class Bounded(val text: String, val truncated: Boolean)
+/** A string bare when it can't pass for structure, quoted otherwise. */
+private fun argumentText(text: String, limit: Int, isKey: Boolean = false): String {
+    val line = ArgumentLine(limit)
+    val quoted = needsQuotes(text, limit, isKey)
+    line.text(text, quoted)
+    return if (quoted) "\"${line.finished()}\"" else line.finished()
+}
 
-private fun singleLine(text: String, limit: Int): Bounded = SingleLine(limit).apply { text(text, json = false) }.result()
+private fun needsQuotes(text: String, limit: Int, isKey: Boolean): Boolean {
+    if (text.isEmpty() || text.first().isWhitespace() || text.last().isWhitespace()) return true
+    var index = 0
+    var seen = 0
+    while (index < text.length && seen <= limit) {
+        val point = text.codePointAt(index)
+        if (point == ','.code || point == ':'.code || point == '"'.code || point == '\\'.code) return true
+        if (isKey && text[index].isWhitespace()) return true
+        if (escaped(point, quoted = false) != null) return true
+        index += Character.charCount(point)
+        seen++
+    }
+    return false
+}
 
-private fun singleLine(value: OpenCodeJSONValue, limit: Int): Bounded =
-    SingleLine(limit).apply { if (value is OpenCodeJSONValue.Str) text(value.value, json = false) else json(value) }.result()
+/** Line breaks, control characters and invisible formatting such as bidi overrides, spelled out. */
+private fun escaped(point: Int, quoted: Boolean): String? {
+    when (point) {
+        '\n'.code -> return "\\n"
+        '\r'.code -> return "\\r"
+        '\t'.code -> return "\\t"
+        '\\'.code -> return if (quoted) "\\\\" else null
+        '"'.code -> return if (quoted) "\\\"" else null
+    }
+    return when (Character.getType(point).toByte()) {
+        Character.CONTROL, Character.FORMAT, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SURROGATE ->
+            "\\u{${point.toString(16).uppercase()}}"
+        else -> null
+    }
+}
 
-private class SingleLine(private val limit: Int) {
+/** One line of output that stops growing at [limit] characters. */
+private class ArgumentLine(private val limit: Int) {
     private val out = StringBuilder()
-    private var keep = 0
-    private var full = false
+    private var count = 0
+    private var truncated = false
 
-    fun result() = if (full) Bounded(out.substring(0, keep) + ELLIPSIS, true) else Bounded(out.toString(), false)
+    fun finished(): String = if (truncated) "$out…" else out.toString()
 
-    private fun token(text: CharSequence, start: Int = 0, end: Int = text.length) {
-        if (full) return
-        if (out.length + (end - start) > limit) {
-            full = true
-            return
-        }
-        out.append(text, start, end)
-        if (out.length < limit) keep = out.length
-    }
-
-    fun text(raw: String, json: Boolean) {
+    fun text(source: String, quoted: Boolean) {
         var index = 0
-        while (index < raw.length && !full) {
-            val point = raw.codePointAt(index)
+        while (index < source.length && !truncated) {
+            val point = source.codePointAt(index)
             val next = index + Character.charCount(point)
-            val escaped = escape(point, json)
-            if (escaped != null) token(escaped) else token(raw, index, next)
+            append(escaped(point, quoted) ?: source.substring(index, next))
             index = next
         }
     }
 
+    /** Compact JSON with sorted keys, written only as far as it fits. */
     fun json(value: OpenCodeJSONValue, depth: Int = 0) {
-        if (full) return
         when (value) {
-            is OpenCodeJSONValue.Str -> quoted(value.value)
+            is OpenCodeJSONValue.Str -> {
+                append("\"")
+                text(value.value, quoted = true)
+                append("\"")
+            }
             is OpenCodeJSONValue.Array -> {
-                if (depth >= 8) { token(ELLIPSIS); return }
-                token("[")
-                value.values.forEachIndexed { index, item ->
-                    if (full) return
-                    if (index > 0) token(",")
+                if (depth >= 8) return append("…")
+                append("[")
+                for ((index, item) in value.values.withIndex()) {
+                    if (truncated) return
+                    if (index > 0) append(",")
                     json(item, depth + 1)
                 }
-                token("]")
+                append("]")
             }
             is OpenCodeJSONValue.Object -> {
-                if (depth >= 8) { token(ELLIPSIS); return }
-                token("{")
-                if (full) return
-                value.values.entries.sortedBy { it.key }.forEachIndexed { index, (key, item) ->
-                    if (full) return
-                    if (index > 0) token(",")
-                    quoted(key)
-                    token(":")
-                    json(item, depth + 1)
+                if (depth >= 8) return append("…")
+                append("{")
+                for ((index, key) in value.values.keys.sorted().withIndex()) {
+                    if (truncated) return
+                    if (index > 0) append(",")
+                    json(OpenCodeJSONValue.Str(key), depth + 1)
+                    append(":")
+                    json(value.values.getValue(key), depth + 1)
                 }
-                token("}")
+                append("}")
             }
-            else -> text(value.compactText, json = false)
+            else -> append(value.compactText)
         }
     }
 
-    private fun quoted(raw: String) {
-        token("\"")
-        text(raw, json = true)
-        token("\"")
+    private fun append(piece: String) {
+        if (truncated) return
+        val size = codePoints(piece)
+        if (count + size > limit) {
+            truncated = true
+            return
+        }
+        out.append(piece)
+        count += size
     }
 }
 
-private fun escape(point: Int, json: Boolean): String? = when (point) {
-    '\n'.code -> "\\n"
-    '\r'.code -> "\\r"
-    '\t'.code -> "\\t"
-    '"'.code -> if (json) "\\\"" else null
-    '\\'.code -> if (json) "\\\\" else null
-    0x200C, 0x200D -> null
-    else -> when (Character.getType(point).toByte()) {
-        Character.CONTROL, Character.FORMAT, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SURROGATE -> {
-            val hex = point.toString(16)
-            if (point > 0xFFFF) "\\u{$hex}" else "\\u" + hex.padStart(4, '0')
+/** Keys set apart from values, so a value that wraps can't pass for a row. */
+internal fun styledArguments(arguments: List<PermissionArgument>, keyColor: Color): AnnotatedString = buildAnnotatedString {
+    for ((index, argument) in arguments.withIndex()) {
+        if (index > 0) append('\n')
+        if (argument.key != null) {
+            withStyle(SpanStyle(color = keyColor, fontWeight = FontWeight.SemiBold)) { append("${argument.key}: ") }
         }
-        else -> null
+        append(argument.value)
     }
 }
 
@@ -283,6 +296,8 @@ internal object RequestTranscriptMetrics {
     val codeFont: TextStyle get() = OpenCodeTextStyles.subheadline.copy(fontFamily = OpenCodeFonts.monospace, textDirection = TextDirection.Ltr)
     /** `TranscriptMetrics.controlCornerRadius`. */
     val controlCornerRadius = 6.dp
+    /** `TranscriptBandStyle.verticalPadding`: from a hairline to the content's first line box. */
+    val bandVerticalPadding = 12.dp
 }
 
 /**
@@ -321,14 +336,11 @@ internal fun RequestPermissionButton(
     }
 }
 
-/** What a permission would do: the file and its diff, the tool arguments, or the command. */
+/** What a permission would do: the command as a full-width band, or the file and its diff. */
 @Composable
 fun PermissionPreview(permission: OpenCodePermissionRequest, command: String?, modifier: Modifier = Modifier) {
     val colors = OpenCodeTheme.colors
     val preview = permission.filePreview
-    val arguments = remember(permission.metadata, permission.resources, command, preview == null) {
-        if (preview == null) permission.toolArguments(command) else null
-    }
     Column(modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when {
             preview != null -> {
@@ -349,30 +361,38 @@ fun PermissionPreview(permission: OpenCodePermissionRequest, command: String?, m
                     Modifier.padding(horizontal = RequestDockMetrics.edge).clip(shape).openCodeHairline(shape),
                 )
             }
-            arguments != null -> PermissionCodeBox(
-                remember(arguments, colors.secondaryText) { arguments.styled(colors.secondaryText) },
-            )
-            command != null -> PermissionCodeBox(command)
-            permission.resources.isNotEmpty() -> PermissionCodeBox(permission.resources.joinToString("\n"))
+            command != null -> PermissionBand(command)
+            permission.resources.isNotEmpty() -> PermissionBand(permission.resources.joinToString("\n"))
         }
     }
 }
 
-private fun ToolArguments.styled(keyColor: Color): AnnotatedString = buildAnnotatedString {
-    val keyStyle = SpanStyle(color = keyColor, fontWeight = FontWeight.SemiBold)
-    fun line() {
-        if (length > 0) append('\n')
+@Composable
+private fun PermissionBand(text: String) {
+    val colors = OpenCodeTheme.colors
+    val styled = remember(text, colors.tertiaryText) {
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = colors.tertiaryText)) { append("$ ") }
+            append(text)
+        }
     }
-    command?.let { line(); append(it) }
-    resources.forEach { line(); append(it) }
-    arguments.forEach { argument ->
-        line()
-        withStyle(keyStyle) { append("${argument.key}:") }
-        append(' ')
-        append(argument.value)
-    }
-    hiddenMarker?.let { marker ->
-        line()
-        withStyle(keyStyle) { append(marker) }
+    val rule = colors.border
+    SelectionContainer {
+        Text(
+            styled,
+            style = RequestTranscriptMetrics.codeFont,
+            color = colors.text,
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(colors.text.copy(alpha = if (colors.isDark) 0.035f else 0.025f))
+                // The hairlines overlay the band's top and bottom edges (they add no height).
+                .drawWithContent {
+                    drawContent()
+                    val px = 1f
+                    drawRect(rule, topLeft = Offset.Zero, size = Size(size.width, px))
+                    drawRect(rule, topLeft = Offset(0f, size.height - px), size = Size(size.width, px))
+                }
+                .padding(vertical = RequestTranscriptMetrics.bandVerticalPadding, horizontal = RequestDockMetrics.edge),
+        )
     }
 }

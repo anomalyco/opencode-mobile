@@ -942,7 +942,7 @@ struct DrawerRowInteraction {
     }
 
     func dropInteraction(_ interaction: UIDropInteraction, canHandle session: any UIDropSession) -> Bool {
-      row.reorderable && session.localDragSession?.items.first?.localObject is DraggedPin
+      row.reorderable && row.pinDrag != nil && session.localDragSession?.items.first?.localObject is DraggedPin
     }
     func dropInteraction(_ interaction: UIDropInteraction, sessionDidEnter session: any UIDropSession) {
       row.pinDrag?.updateDrag(dropSession: session, near: interaction.view)

@@ -20,13 +20,13 @@ nonisolated enum SessionRowMenuItem: Equatable, Sendable {
 
   var title: String {
     switch self {
-    case .openInNewWindow: "Open in new window"
+    case .openInNewWindow: "Open in New Window"
     case let .pin(isPinned): isPinned ? "Unpin" : "Pin"
     case .rename: "Rename"
-    case let .read(isUnread): isUnread ? "Mark as read" : "Mark as unread"
-    case .moveToSection: "Move to section"
-    case .moveUp: "Move up"
-    case .moveDown: "Move down"
+    case let .read(isUnread): isUnread ? "Mark as Read" : "Mark as Unread"
+    case .moveToSection: "Move to Section"
+    case .moveUp: "Move Up"
+    case .moveDown: "Move Down"
     case .hide: "Hide"
     case .unhide: "Unhide"
     case .delete: "Delete"

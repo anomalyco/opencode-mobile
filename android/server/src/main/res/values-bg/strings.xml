@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">Папката вече не съществува</string>
     <string name="server_error_uploads_unsupported">Този сървър не поддържа прикачени файлове. Актуализирайте OpenCode на компютъра си.</string>
     <string name="server_error_archiving_unsupported">Този сървър не поддържа архивиране. Актуализирайте OpenCode на компютъра си.</string>
+    <string name="server_error_transcription_unsupported">Този сървър изисква по-нова версия на OpenCode за отдалечено диктуване.</string>
+    <string name="server_error_transcription_model_not_found">Избраният модел за транскрибиране не е наличен. Изберете друг модел в Настройки.</string>
+    <string name="server_error_transcription_model_unsupported">Този модел не може да се използва за отдалечено диктуване. Изберете друг модел в Настройки или актуализирайте OpenCode.</string>
+    <string name="server_error_transcription_empty">Не е записана реч.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode няма разрешение за достъп до устройства в локалната ви мрежа. Включете „Устройства в близост“ за OpenCode в настройките и опитайте отново.</string>

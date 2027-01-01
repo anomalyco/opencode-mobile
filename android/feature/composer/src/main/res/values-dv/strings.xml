@@ -37,8 +37,17 @@
 
     <!-- Pasted text -->
     <string name="composer_pasted_text_open_action">ލިޔުން ހުޅުވާ</string>
+    <string name="composer_pasted_text_open_edit_action">ބެލުމަށް ނުވަތަ އެޑިޓްކުރުމަށް ލިޔުން ހުޅުވާ</string>
     <string name="composer_pasted_text_unwrap_description">ލައިން ރެޕްނުކުރާ</string>
     <string name="composer_pasted_text_wrap_description">ލައިން ރެޕްކުރާ</string>
+    <string name="composer_pasted_text_edited">އެޑިޓް ކުރި</string>
+    <string name="composer_pasted_text_more_description">އިތުރު</string>
+    <string name="composer_pasted_text_discard_title">ބަދަލުތައް ދޫކޮށްލަންތަ؟</string>
+    <string name="composer_pasted_text_discard_confirm">ބަދަލުތައް ދޫކޮށްލާ</string>
+    <string name="composer_pasted_text_keep_editing">އެޑިޓްކުރަމުން ގެންދާ</string>
+    <string name="composer_pasted_text_save_failed_title">ބަދަލުތައް ރައްކާ ނުކުރެވުނު</string>
+    <string name="composer_pasted_text_save_failed_message">ޕޭސްޓްކުރި މި ލިޔުން ޑްރާފްޓުގައި މިހާރު އެޑިޓެއް ނުކުރެވޭނެ. ތިބާގެ އެޑިޓްތައް ގެއްލުނަ ނުދިނުމަށް ލެއްޕުމުގެ ކުރިން ކޮޕީކުރާ.</string>
+    <string name="composer_pasted_text_copy_text">ލިޔުން ކޮޕީކުރާ</string>
 
     <!-- Permission request -->
     <string name="composer_request_always_allow">އަބަދުވެސް ހުއްދަ ދީ</string>
@@ -99,6 +108,8 @@
     <string name="composer_permission_todos">މަސައްކަތްތަކުގެ ލިސްޓް އަޕްޑޭޓް ކުރަންވީތަ؟</string>
     <string name="composer_permission_task">މި ސަބްއޭޖެންޓު ފަށަންވީތަ؟</string>
     <string name="composer_permission_tool">%1$s އަށް ހުއްދަ ދޭންވީތަ؟</string>
+    <!-- Last row of a tool call's arguments when some are left out; %1$d is how many -->
+    <string name="composer_permission_more_arguments">އިތުރު +%1$d</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">ރިކުއެސްޓްކުރީ %1$s</string>
@@ -202,6 +213,12 @@
     <string name="composer_dictation_locale_unsupported">ތިބާގެ ބަހަށް އަޑުން ލިޔުން އަދި ލިބެން ނެތް.</string>
     <string name="composer_dictation_audio_unavailable">އަޑުން ލިޔުމަށް އޯޑިއޯ ސެޝަނެއް ނުފެށުނު.</string>
     <string name="composer_dictation_recognizer_failed">އަޑު ލިޔުމަށް ބަދަލު ނުކުރެވުނު</string>
+    <string name="composer_dictation_timed_out">އަޑުން ލިޔުން ޓްރާންސްކްރައިބް ނުކުރެވުނު. ރިކުއެސްޓްގެ ވަގުތު ހަމަވެއްޖެ.</string>
+    <string name="composer_dictation_model_missing">ސެޓިންގްސް އިން ޓްރާންސްކްރިޕްޝަން މޮޑެލެއް ހޮވާ.</string>
+    <string name="composer_dictation_audio_too_long">ޓްރާންސްކްރައިބް ކުރަން ރެކޯޑިންގް މާ ދިގު.</string>
+    <string name="composer_dictation_server_failed">އަޑުން ލިޔުން ޓްރާންސްކްރައިބް ނުކުރެވުނު.</string>
+    <string name="composer_dictation_no_server">ރިމޯޓް އަޑުން ލިޔުން ބޭނުންކުރުމަށް OpenCode ސަރވަރަކާ ގުޅުވާ.</string>
+    <string name="composer_dictation_retry_missing">އަޑުން ލިޔުން އަލުން ނުކުރެވުނު. ރެކޯޑިންގް މިހާރު ލިބެން ނެތް.</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">އަޕްލޯޑްކުރަމުން، %1$s</string>

@@ -47,6 +47,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">དཔེ་ཚད་འཚོལ་ཞིབ་འབད།</string>
+    <string name="settings_transcription_model">དཔེ་ཚད།</string>
+    <string name="settings_transcription_variant">འགྱུར་ཅན།</string>
+    <string name="settings_transcription_advanced">ཡར་རྒྱས།</string>
+    <string name="settings_transcription_language">སྐད་ཡིག</string>
+    <string name="settings_transcription_language_placeholder">རང་བཞིན།</string>
+    <string name="settings_transcription_language_footer">དཔེར་ན་ en ཡང་ན་ zh བཟུམ་གྱི་ གདམ་ཁ་ཅན་གྱི་སྐད་ཡིག་བརྡ་མཚོན། རང་བཞིན་གྱིས་ངོས་འཛིན་འབད་ནིའི་དོན་ལུ་ སྟོངམ་སྦེ་བཞག</string>
+    <string name="settings_transcription_prompt">བརྡ་སྟོན།</string>
+    <string name="settings_transcription_prompt_placeholder">མིང་། ཐ་སྙད་ ཡང་ན་ སྐབས་དོན།</string>
+    <string name="settings_transcription_prompt_footer">ཡིག་སྦྱོར་དང་ཚིག་སྦྱོར་ལམ་སྟོན་འབདཝ་ཨིན། འཕྲལ་གྱི་ལཱ་ཡུན་སྐབས་དོན་དང་ ཁྱོད་ཀྱི་ད་ལྟོའི་ཟིན་བྲིས་ཚུ་ རང་བཞིན་གྱིས་ཁ་སྐོང་འབདཝ་ཨིན།</string>
+    <string name="settings_transcription_no_models">མཐུན་འགྱུར་ཅན་གྱི་དཔེ་ཚད་མེད།</string>
+    <string name="settings_transcription_no_models_description">སར་བར་འདི་གུ་ ཡིག་ཐོག་ཕབ་བྲིས་དཔེ་ཚད་ ཡང་ན་ སྒྲ་རྒྱབ་སྐྱོར་ཡོད་པའི་དཔེ་ཚད་ཅིག་མཐུད།</string>
+    <string name="settings_transcription_no_matching_models">མཐུན་པའི་དཔེ་ཚད་མེད།</string>
+    <string name="settings_transcription_model_missing">དཔེ་ཚད་ཅིག་གདམ་ཁ་རྐྱབས།</string>
+    <string name="settings_transcription_default_with_model">སྔོན་སྒྲིག (%1$s)</string>
+    <string name="settings_transcription_no_server">ཐག་རིང་སྐད་ལས་ཡིག་འབེབས་རིམ་སྒྲིག་འབད་ནིའི་དོན་ལུ་ སར་བར་ཅིག་ལུ་མཐུད།</string>
+    <string name="settings_transcription_footer">ཐབས་འཕྲུལ་གུ་ཡོད་པའི་སྐད་ངོས་འཛིན་འབད་མིའི་ཚབ་ལུ་ བཟུང་ཡོད་པའི་སྒྲ་འདི་ མཐུད་ཡོད་པའི་ OpenCode སར་བར་ལུ་གཏངམ་ཨིན།</string>
     <string name="settings_models_show_provider">%1$s སྟོན།</string>
 
     <!-- Notifications -->
@@ -64,6 +80,7 @@
     <string name="settings_sessions_composer_header">འཕྲིན་དོན་འབྲི་ས།</string>
     <string name="settings_sessions_return_key_sends">ལོག་ལྡེ་ཨེབ་ད་གཏང་།</string>
     <string name="settings_sessions_dictation">སྐད་ལས་ཡིག་འབེབས</string>
+    <string name="settings_sessions_remote_dictation">ཐག་རིང་སྐད་ལས་ཡིག་འབེབས།</string>
     <string name="settings_sessions_send_voice_as_audio">སྐད་འདི་སྒྲ་སྦེ་གཏང་།</string>
     <string name="settings_sessions_audio_footer">མཐུན་སྒྲིག་ཡོད་པའི་མ་དཔེ་ཚུ་གིས་ ཁྱོད་ཀྱི་སྒྲ་བཟུང་མི་འདི་གོཝ་ཨིན། ཡིག་འབྲུ་ཞུན་དག་འབད་ནི་ཨིན་པ་ཅིན་ མ་གཏང་པའི་ཧེ་མ་སྒྲ་བཟུང་ནི་བཀག་གནང་།</string>
     <string name="settings_sessions_transcript_header">ཁ་སླབ་ཡིག་འབེབས།</string>

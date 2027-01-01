@@ -128,13 +128,10 @@ nonisolated final class SceneWindow: @unchecked Sendable {
   @MainActor var isFront: Bool {
     guard let scene else { return true }
     if let current = ActiveScene.current { return current === scene }
-    guard UIApplication.shared.supportsMultipleScenes else { return true }
-    let connected = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-    guard connected.count > 1 else { return true }
     return Self.fallbackIsFront(
       sceneID: scene.session.persistentIdentifier,
-      supportsMultipleScenes: true,
-      candidates: connected.map {
+      supportsMultipleScenes: UIApplication.shared.supportsMultipleScenes,
+      candidates: UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.map {
         SceneCandidate(
           id: $0.session.persistentIdentifier,
           isForegroundActive: $0.activationState == .foregroundActive,

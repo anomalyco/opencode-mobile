@@ -56,7 +56,17 @@ struct DrawerSpinnerTests {
     throw RingMissing()
   }
 
+  private func findStatusDot(in root: UIView, diameter: CGFloat) throws -> UIView {
+    var stack: [UIView] = [root]
+    while let view = stack.popLast() {
+      if view.layer.cornerRadius == diameter / 2 { return view }
+      stack += view.subviews
+    }
+    throw DotMissing()
+  }
+
   private struct RingMissing: Error {}
+  private struct DotMissing: Error {}
 
   @Test func theRingTurnsOnlyInAWindow() throws {
     try withWindow { host in
@@ -163,5 +173,42 @@ struct DrawerSpinnerTests {
       cell.layoutIfNeeded()
       #expect(sweep.animation(forKey: "sweep") == nil, "Held under Reduce Motion")
     }
+  }
+
+  @Test func statusDotsKeepBlueForUnreadInRowsAndHeaders() throws {
+    let style = DrawerListStyle()
+    let rowCell = DrawerListSessionCell(frame: CGRect(x: 0, y: 0, width: 300, height: style.rowHeight + style.row.rowGap))
+    rowCell.configure(row(.unread), actions: actions, pinDrag: nil, iconClient: ProjectIconClient(), animated: false)
+    let rowDot = try findStatusDot(in: rowCell, diameter: DrawerListSessionCell.dotDiameter)
+    #expect(rowDot.backgroundColor == .systemBlue)
+
+    rowCell.configure(row(.attention), actions: actions, pinDrag: nil, iconClient: ProjectIconClient(), animated: false)
+    #expect(rowDot.backgroundColor == .systemOrange)
+
+    rowCell.configure(row(.failed), actions: actions, pinDrag: nil, iconClient: ProjectIconClient(), animated: false)
+    #expect(rowDot.backgroundColor == .systemRed)
+
+    let headerCell = DrawerListHeaderCell(frame: CGRect(x: 0, y: 0, width: 300, height: 44))
+    let header = DrawerListHeader(
+      id: SidebarSectionID.main,
+      role: .main,
+      markerKind: .recents,
+      title: "Unread",
+      isCollapsible: true,
+      isCollapsed: true,
+      collapsedCount: 1,
+      status: .unread
+    )
+    headerCell.configure(
+      header,
+      style: style,
+      reducedMotion: false,
+      increasedContrast: false,
+      iconClient: ProjectIconClient(),
+      actions: DrawerListHeaderActions()
+    )
+    let headerDot = try findStatusDot(in: headerCell, diameter: DrawerListHeaderCell.dotDiameter)
+    #expect(!headerDot.isHidden)
+    #expect(headerDot.backgroundColor == .systemBlue)
   }
 }

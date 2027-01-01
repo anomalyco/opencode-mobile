@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">The folder is gone</string>
     <string name="server_error_uploads_unsupported">This server doesn’t support file attachments. Update OpenCode on your computer.</string>
     <string name="server_error_archiving_unsupported">This server doesn’t support archiving. Update OpenCode on your computer.</string>
+    <string name="server_error_transcription_unsupported">This server needs a newer OpenCode for remote dictation.</string>
+    <string name="server_error_transcription_model_not_found">The selected transcription model isn’t available. Choose another model in Settings.</string>
+    <string name="server_error_transcription_model_unsupported">This model can’t be used for remote dictation. Choose another model in Settings, or update OpenCode.</string>
+    <string name="server_error_transcription_empty">No speech was recorded.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode isn’t allowed to reach devices on your local network. Turn on Nearby devices for OpenCode in Settings, then try again.</string>

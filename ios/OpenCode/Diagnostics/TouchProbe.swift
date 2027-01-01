@@ -81,11 +81,7 @@ nonisolated enum TouchProbeFormat {
     var parts = ["at=\(point(record.start))"]
     if let end = record.end { parts.append("to=\(point(end))") }
     parts.append(String(format: "%.0fms", record.durationMilliseconds))
-    if let delta = record.transcriptOffsetDelta {
-      parts.append(String(format: "transcriptMoved=%.1f", delta))
-    } else {
-      parts.append("transcriptMoved=n/a")
-    }
+    parts.append(record.transcriptOffsetDelta.map { String(format: "transcriptMoved=%.1f", $0) } ?? "transcriptMoved=n/a")
     parts.append("composer=\(record.composerFocused ? "focused" : "unfocused")\(record.composerFrame.map(frame) ?? "")")
     parts.append("keyboard=\(record.keyboardFrame.map(frame) ?? "hidden")")
     if record.dropped > 0 { parts.append("dropped=\(record.dropped)") }
@@ -350,7 +346,7 @@ private final class TouchProbeRuntime: NSObject, UIGestureRecognizerDelegate {
     guard let index = touch?.watched.firstIndex(where: { $0.recognizer === recognizer }) else { return }
     // A recognizer resets to possible once the touch is over; only real moves count.
     guard recognizer.state != .possible else { return }
-    let state = Self.name(recognizer.state)
+    let state = TouchProbeFormat.stateName(recognizer.state)
     if touch?.watched[index].entry.states.last != state { touch?.watched[index].entry.states.append(state) }
   }
 
@@ -367,18 +363,6 @@ private final class TouchProbeRuntime: NSObject, UIGestureRecognizerDelegate {
       composerFrame: touch.composerFrame, keyboardFrame: touch.keyboardFrame, dropped: touch.dropped
     )
     DiagnosticsRecorder.shared.recordTouch(TouchProbeFormat.summary(record))
-  }
-
-  private static func name(_ state: UIGestureRecognizer.State) -> String {
-    switch state {
-    case .possible: "possible"
-    case .began: "began"
-    case .changed: "changed"
-    case .ended: "ended"
-    case .cancelled: "cancelled"
-    case .failed: "failed"
-    @unknown default: "unknown"
-    }
   }
 }
 

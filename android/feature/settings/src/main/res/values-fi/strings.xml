@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Hae malleja</string>
+    <string name="settings_transcription_model">Malli</string>
+    <string name="settings_transcription_variant">Variantti</string>
+    <string name="settings_transcription_advanced">Lisäasetukset</string>
+    <string name="settings_transcription_language">Kieli</string>
+    <string name="settings_transcription_language_placeholder">Automaattinen</string>
+    <string name="settings_transcription_language_footer">Valinnainen kielivihje, kuten en tai zh. Jätä tyhjäksi automaattista tunnistusta varten.</string>
+    <string name="settings_transcription_prompt">Kehote</string>
+    <string name="settings_transcription_prompt_placeholder">Nimet, termit tai konteksti</string>
+    <string name="settings_transcription_prompt_footer">Ohjaa kirjoitusasua ja sanamuotoja. Istunnon viimeaikainen konteksti ja nykyinen luonnoksesi lisätään automaattisesti.</string>
+    <string name="settings_transcription_no_models">Ei yhteensopivia malleja</string>
+    <string name="settings_transcription_no_models_description">Yhdistä tälle palvelimelle litterointimalli tai ääntä tukeva malli.</string>
+    <string name="settings_transcription_no_matching_models">Ei vastaavia malleja</string>
+    <string name="settings_transcription_model_missing">Valitse malli</string>
+    <string name="settings_transcription_default_with_model">Oletus (%1$s)</string>
+    <string name="settings_transcription_no_server">Yhdistä palvelimeen määrittääksesi etäsanelun.</string>
+    <string name="settings_transcription_footer">Lähettää äänitteen yhdistetylle OpenCode-palvelimelle laitteen oman puheentunnistimen sijaan.</string>
     <string name="settings_models_show_provider">Näytä %1$s</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">Viestikenttä</string>
     <string name="settings_sessions_return_key_sends">Lähetä Enterillä</string>
     <string name="settings_sessions_dictation">Sanelu</string>
+    <string name="settings_sessions_remote_dictation">Etäsanelu</string>
     <string name="settings_sessions_send_voice_as_audio">Lähetä puhe äänenä</string>
     <string name="settings_sessions_audio_footer">Yhteensopivat mallit kuulevat tallenteesi. Jos haluat muokata tekstiä, pysäytä tallennus ennen lähettämistä.</string>
     <string name="settings_sessions_transcript_header">Keskusteluloki</string>

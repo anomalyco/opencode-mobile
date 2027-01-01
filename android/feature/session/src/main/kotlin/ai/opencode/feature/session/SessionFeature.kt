@@ -847,8 +847,8 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
             val dictationReady: Action get() = Dictation(DictationFeature.Action.Ready)
             fun dictationUpdated(transcript: String, recording: Int = 0): Action =
                 Dictation(DictationFeature.Action.Updated(transcript, recording))
-            fun dictationStopped(errorMessage: String?, recording: Int = 0): Action =
-                Dictation(DictationFeature.Action.Stopped(errorMessage, recording))
+            fun dictationStopped(errorMessage: String?, recording: Int = 0, retryFile: String? = null): Action =
+                Dictation(DictationFeature.Action.Stopped(errorMessage, recording, retryFile = retryFile))
 
             fun permissionReplyTapped(id: String, reply: OpenCodePermissionReply, message: String? = null): Action =
                 RequestDock(RequestDockFeature.Action.PermissionReplyTapped(id, reply, message))
@@ -874,6 +874,8 @@ class SessionFeature : Reducer<SessionFeature.State, SessionFeature.Action> {
             fun attachmentAdded(attachment: OpenCodeOutgoingAttachment): Action =
                 ComposerAttachments(ComposerAttachmentsFeature.Action.AttachmentAdded(attachment))
             fun attachmentRemoved(index: Int): Action = ComposerAttachments(ComposerAttachmentsFeature.Action.AttachmentRemoved(index))
+            fun pastedTextUpdated(id: String, text: String): Action =
+                ComposerAttachments(ComposerAttachmentsFeature.Action.PastedTextUpdated(id, text))
             fun filesStaged(files: List<ComposerStagedFile>): Action = ComposerAttachments(ComposerAttachmentsFeature.Action.FilesStaged(files))
             fun fileUploadProgress(id: UUID, sent: Long): Action =
                 ComposerAttachments(ComposerAttachmentsFeature.Action.FileUploadProgress(id, sent))

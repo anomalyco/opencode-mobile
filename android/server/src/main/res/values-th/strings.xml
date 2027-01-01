@@ -60,6 +60,10 @@
     <string name="server_error_folder_gone">ไม่มีโฟลเดอร์นี้แล้ว</string>
     <string name="server_error_uploads_unsupported">เซิร์ฟเวอร์นี้ไม่รองรับไฟล์แนบ โปรดอัปเดต OpenCode บนคอมพิวเตอร์</string>
     <string name="server_error_archiving_unsupported">เซิร์ฟเวอร์นี้ไม่รองรับการจัดเก็บ โปรดอัปเดต OpenCode บนคอมพิวเตอร์ของคุณ</string>
+    <string name="server_error_transcription_unsupported">เซิร์ฟเวอร์นี้ต้องใช้ OpenCode เวอร์ชันใหม่กว่าสำหรับการพิมพ์ด้วยเสียงระยะไกล</string>
+    <string name="server_error_transcription_model_not_found">โมเดลถอดเสียงที่เลือกไม่พร้อมใช้งาน เลือกโมเดลอื่นในการตั้งค่า</string>
+    <string name="server_error_transcription_model_unsupported">โมเดลนี้ใช้สำหรับการพิมพ์ด้วยเสียงระยะไกลไม่ได้ เลือกโมเดลอื่นในการตั้งค่า หรืออัปเดต OpenCode</string>
+    <string name="server_error_transcription_empty">ไม่มีเสียงพูดที่บันทึกไว้</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode ไม่ได้รับอนุญาตให้เชื่อมต่ออุปกรณ์ในเครือข่ายภายในของคุณ เปิดสิทธิ์อุปกรณ์ใกล้เคียงให้ OpenCode ในการตั้งค่า แล้วลองอีกครั้ง</string>

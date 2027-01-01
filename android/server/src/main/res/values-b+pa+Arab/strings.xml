@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">فولڈر موجود نئیں رہیا</string>
     <string name="server_error_uploads_unsupported">ایہہ سرور فائل منسلکے سپورٹ نئیں کردا۔ اپنے کمپیوٹر تے OpenCode اپ ڈیٹ کرو۔</string>
     <string name="server_error_archiving_unsupported">ایہہ سرور آرکائیو کرن نوں سپورٹ نئیں کردا۔ اپنے کمپیوٹر تے OpenCode اپ ڈیٹ کرو۔</string>
+    <string name="server_error_transcription_unsupported">ایس سرور نوں ریموٹ ڈکٹیشن لئی OpenCode دا نواں ورژن چاہیدا اے۔</string>
+    <string name="server_error_transcription_model_not_found">چُنیا ہویا ٹرانسکرپشن ماڈل دستیاب نئیں اے۔ ترتیبات وچ کوئی ہور ماڈل چنو۔</string>
+    <string name="server_error_transcription_model_unsupported">ایہہ ماڈل ریموٹ ڈکٹیشن لئی نئیں ورتیا جا سکدا۔ ترتیبات وچ کوئی ہور ماڈل چنو، یا OpenCode اپ ڈیٹ کرو۔</string>
+    <string name="server_error_transcription_empty">کوئی آواز ریکارڈ نئیں ہوئی۔</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode نوں تہاڈے لوکل نیٹ ورک تے ڈیوائساں تک پہنچ دی اجازت نئیں۔ ترتیبات وچ OpenCode لئی قریبی ڈیوائساں چالو کرو، تے فیر کوشش کرو۔</string>

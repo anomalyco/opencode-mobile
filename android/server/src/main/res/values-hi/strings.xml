@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">फ़ोल्डर अब मौजूद नहीं है</string>
     <string name="server_error_uploads_unsupported">यह सर्वर फ़ाइल अटैचमेंट का समर्थन नहीं करता। अपने कंप्यूटर पर OpenCode अपडेट करें।</string>
     <string name="server_error_archiving_unsupported">यह सर्वर सेशन संग्रहित करने का समर्थन नहीं करता। अपने कंप्यूटर पर OpenCode अपडेट करें।</string>
+    <string name="server_error_transcription_unsupported">रिमोट डिक्टेशन के लिए इस सर्वर पर नया OpenCode चाहिए।</string>
+    <string name="server_error_transcription_model_not_found">चुना हुआ ट्रांसक्रिप्शन मॉडल उपलब्ध नहीं है। सेटिंग्स में दूसरा मॉडल चुनें।</string>
+    <string name="server_error_transcription_model_unsupported">इस मॉडल का उपयोग रिमोट डिक्टेशन के लिए नहीं किया जा सकता। सेटिंग्स में दूसरा मॉडल चुनें या OpenCode अपडेट करें।</string>
+    <string name="server_error_transcription_empty">कोई आवाज़ रिकॉर्ड नहीं हुई।</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode को आपके स्थानीय नेटवर्क के डिवाइस से जुड़ने की अनुमति नहीं है। सेटिंग्स में OpenCode के लिए आस-पास के डिवाइस की अनुमति चालू करें, फिर से कोशिश करें।</string>

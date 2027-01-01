@@ -73,11 +73,11 @@ struct DrawerListShortcutRow: View {
     }
     .buttonStyle(.plain)
     .modifier(RecentRowMenu(enabled: canMarkAllRead) {
-      Button("Mark all as read", systemImage: "envelope.open", action: markAllRead)
+      Button("Mark All as Read", systemImage: "envelope.open", action: markAllRead)
     })
     .accessibilityLabel("Catch Up")
     .accessibilityActions {
-      if canMarkAllRead { Button("Mark all as read", action: markAllRead) }
+      if canMarkAllRead { Button("Mark All as Read", action: markAllRead) }
     }
     .accessibilityValue(count == 1 ? "1 session" : "\(count) sessions")
     .accessibilityHint("Swipe through unread and waiting sessions")

@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">Хавтас байхгүй болсон</string>
     <string name="server_error_uploads_unsupported">Энэ сервер файл хавсаргахыг дэмждэггүй. Компьютер дээрх OpenCode-оо шинэчилнэ үү.</string>
     <string name="server_error_archiving_unsupported">Энэ сервер архивлахыг дэмждэггүй. Компьютер дээрх OpenCode-ийг шинэчилнэ үү.</string>
+    <string name="server_error_transcription_unsupported">Алсаас дуугаар бичихэд энэ серверт OpenCode-ийн илүү шинэ хувилбар хэрэгтэй.</string>
+    <string name="server_error_transcription_model_not_found">Яриаг бичвэрт буулгах сонгосон загварыг ашиглах боломжгүй байна. Тохиргооноос өөр загвар сонгоно уу.</string>
+    <string name="server_error_transcription_model_unsupported">Энэ загварыг алсаас дуугаар бичихэд ашиглах боломжгүй. Тохиргооноос өөр загвар сонгох эсвэл OpenCode-ийг шинэчилнэ үү.</string>
+    <string name="server_error_transcription_empty">Яриа бичигдсэнгүй.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode-д дотоод сүлжээний төхөөрөмжүүдтэй холбогдох зөвшөөрөл алга. Тохиргооноос OpenCode-ийн «Ойролцоох төхөөрөмжүүд» зөвшөөрлийг идэвхжүүлээд дахин оролдоно уу.</string>

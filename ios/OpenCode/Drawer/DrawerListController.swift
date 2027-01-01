@@ -71,7 +71,11 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
   private var answeredFocusRequests: Int
   private var focusPending = false
   private var needsDeferredReconfigure = false
+  var reorderGate = DrawerReorderGate()
+  var hasDeferredReorder = false
+  nonisolated(unsafe) var reorderWork: DispatchWorkItem?
   var isUpdatingFocus: Bool { (collectionView as? DrawerListCollectionView)?.isUpdatingFocus == true }
+  func markStoreDirtyForDeferredReorder() { markDirty(.store) }
 
   private var revealOffset: CGFloat = 0
   private var revealProgress: CGFloat = 0
@@ -110,6 +114,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
 
   // swiftlang/swift#88036; see ConnectionMonitor
   nonisolated deinit {
+    reorderWork?.cancel()
     guard let link = release?.link else { return }
     if Thread.isMainThread {
       MainActor.assumeIsolated { link.stop() }
@@ -198,6 +203,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
 
   @objc private func drawerWillHide(_ notification: Notification) {
     guard isViewLoaded, let hiding = notification.object as? UIView, view.isDescendant(of: hiding) else { return }
+    cancelDeferredReorder(requeueStore: true)
     pinDrag.cancelDrag(near: collectionView, immediate: true)
   }
 
@@ -208,6 +214,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
 
   override func viewDidDisappear(_ animated: Bool) {
     super.viewDidDisappear(animated)
+    cancelDeferredReorder(requeueStore: true)
     pinDrag.cancelDrag(near: collectionView, immediate: true)
   }
 
@@ -622,8 +629,28 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
     return reducedMotion ? .reducedCrossDissolve : .animate
   }
 
-  private func apply(_ next: DrawerListModel, isRevealing: Bool = false) {
+  private func apply(_ incoming: DrawerListModel, isRevealing: Bool = false) {
     let previous = model
+    let pinDragActive = pinDrag.activeSessionID != nil || pinDrag.isDisplayLinkRunning
+    let isScrolling = isListScrolling
+    let isLiveReorder = DrawerReorderGate.isLiveRecentsReorder(
+      previous: previous.transitionStructure, next: incoming.transitionStructure,
+      hasApplied: hasApplied, isDrawerVisible: inputs.isDrawerVisible,
+      isRevealing: isRevealing, pinDragActive: pinDragActive
+    )
+    var next = incoming
+    var allowReorderAnimation = true
+    switch reorderGate.decide(isLiveReorder: isLiveReorder, isScrolling: isScrolling, now: CACurrentMediaTime()) {
+    case let .apply(animate):
+      allowReorderAnimation = animate
+      cancelDeferredReorder(requeueStore: false)
+    case .deferUntilScrollEnds:
+      scheduleDeferredReorder(after: DrawerReorderGate.scrollPollInterval)
+      (next.sections, next.headers, next.headerFollows) = (previous.sections, previous.headers, previous.headerFollows)
+    case let .deferFor(delay):
+      scheduleDeferredReorder(after: delay)
+      (next.sections, next.headers, next.headerFollows) = (previous.sections, previous.headers, previous.headerFollows)
+    }
     model = next
     let structure = DrawerListModel.order.map { next.sections[$0] ?? [] }
     let oldStructure = DrawerListModel.order.map { previous.sections[$0] ?? [] }
@@ -680,10 +707,10 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
       isRevealing: isRevealing,
       hasServerSwap: inputs.serverSwap != nil,
       reducedMotion: inputs.reducedMotion,
-      pinDragActive: pinDrag.activeSessionID != nil || pinDrag.isDisplayLinkRunning,
-      isScrolling: collectionView.isTracking || collectionView.isDragging || collectionView.isDecelerating,
+      pinDragActive: pinDragActive,
+      isScrolling: isScrolling,
       windowAttached: view.window != nil,
-      animationsEnabled: UIView.areAnimationsEnabled
+      animationsEnabled: UIView.areAnimationsEnabled && allowReorderAnimation
     )
     let previousAllowsCellAnimation = allowsCellAnimation
     allowsCellAnimation = hasApplied && inputs.isDrawerVisible && !isRevealing
@@ -710,7 +737,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
         self.dataSource.apply(snapshot, animatingDifferences: true)
       }
     case .none:
-      let anchor = (hasApplied && structural && !switchedServer && previous.search == next.search)
+      let anchor = (hasApplied && structural && !switchedServer && previous.search == next.search && !isLiveReorder && !pinDragActive)
         ? captureScrollAnchor(dataSource: dataSource) : nil
       dataSource.apply(snapshot, animatingDifferences: false)
       if switchedServer {
@@ -723,8 +750,6 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
     // A page too short to push the footer out of view reads the next one.
     if next.footer == .loading { loadMoreIfFooterVisible() }
   }
-
-
 
   /// Asks for the next page while the footer is on screen, after this pass.
   private func loadMoreIfFooterVisible() {
@@ -898,6 +923,11 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
       .compactMap { model.rows[$0]?.session }
       .sorted(by: SidebarProjection.compareRecent)
       .map(\.id)
+    let showsShortcuts = state.search.isEmpty && (mounted.catchUp || mounted.whatsNew)
+    let layout = Self.makePinDragLayoutPlan(
+      sessionID: id, state: state, model: model, inputs: inputs,
+      hasLeadingShortcuts: showsShortcuts, rowStride: pinDrag.rowStride, traits: collectionView.traitCollection
+    )
     let store = store
     pinDrag.beginDrag(
       sessionID: id,
@@ -905,10 +935,11 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
       pinnedIDs: pinnedIDs,
       recentIDs: recentIDs,
       unpinnedRecentsIndex: unpinnedOrder.firstIndex(of: id) ?? 0,
-      showsShortcuts: state.search.isEmpty && (mounted.catchUp || mounted.whatsNew),
+      showsShortcuts: showsShortcuts,
       reducedMotion: inputs.reducedMotion,
       dragSession: dragSession,
       sourceView: source,
+      layout: layout,
       onZoneCrossed: { entered in store.send(.drawerPinZoneCrossed(entered: entered)) },
       onSlotChanged: { store.send(.drawerPinSlotChanged) },
       onDropReleased: { id, index in store.send(.drawerRowDropReleased(sessionID: id, pinnedIndex: index)) },

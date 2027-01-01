@@ -47,6 +47,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">ຄົ້ນຫາຕົວແບບ</string>
+    <string name="settings_transcription_model">ຕົວແບບ</string>
+    <string name="settings_transcription_variant">ຕົວແປ</string>
+    <string name="settings_transcription_advanced">ຂັ້ນສູງ</string>
+    <string name="settings_transcription_language">ພາສາ</string>
+    <string name="settings_transcription_language_placeholder">ອັດຕະໂນມັດ</string>
+    <string name="settings_transcription_language_footer">ລະບຸພາສາເປັນທາງເລືອກ ເຊັ່ນ en ຫຼື zh. ປ່ອຍວ່າງໄວ້ເພື່ອກວດຈັບອັດຕະໂນມັດ.</string>
+    <string name="settings_transcription_prompt">ພຣອມ</string>
+    <string name="settings_transcription_prompt_placeholder">ຊື່, ຄຳສັບ ຫຼື ບໍລິບົດ</string>
+    <string name="settings_transcription_prompt_footer">ຊ່ວຍແນະນຳການສະກົດຄຳ ແລະ ຮູບປະໂຫຍກ. ບໍລິບົດເຊດຊັນຫຼ້າສຸດ ແລະ ຮ່າງປັດຈຸບັນຂອງເຈົ້າຈະຖືກເພີ່ມອັດຕະໂນມັດ.</string>
+    <string name="settings_transcription_no_models">ບໍ່ມີຕົວແບບທີ່ຮອງຮັບ</string>
+    <string name="settings_transcription_no_models_description">ເຊື່ອມຕໍ່ຕົວແບບຖອດສຽງ ຫຼື ຕົວແບບທີ່ຮອງຮັບສຽງໃນເຊີບເວີນີ້.</string>
+    <string name="settings_transcription_no_matching_models">ບໍ່ມີຕົວແບບທີ່ກົງກັນ</string>
+    <string name="settings_transcription_model_missing">ເລືອກຕົວແບບ</string>
+    <string name="settings_transcription_default_with_model">ຄ່າເລີ່ມຕົ້ນ (%1$s)</string>
+    <string name="settings_transcription_no_server">ເຊື່ອມຕໍ່ກັບເຊີບເວີເພື່ອຕັ້ງຄ່າການປ້ອນດ້ວຍສຽງທາງໄກ.</string>
+    <string name="settings_transcription_footer">ສົ່ງສຽງທີ່ບັນທຶກໄປຫາເຊີບເວີ OpenCode ທີ່ເຊື່ອມຕໍ່ແລ້ວ ແທນລະບົບຮັບຮູ້ສຽງເວົ້າໃນອຸປະກອນ.</string>
     <string name="settings_models_show_provider">ສະແດງ %1$s</string>
 
     <!-- Notifications -->
@@ -64,6 +80,7 @@
     <string name="settings_sessions_composer_header">ຊ່ອງຂຽນຂໍ້ຄວາມ</string>
     <string name="settings_sessions_return_key_sends">ກົດປຸ່ມຂຶ້ນແຖວໃໝ່ເພື່ອສົ່ງ</string>
     <string name="settings_sessions_dictation">ການປ້ອນດ້ວຍສຽງ</string>
+    <string name="settings_sessions_remote_dictation">ການປ້ອນດ້ວຍສຽງທາງໄກ</string>
     <string name="settings_sessions_send_voice_as_audio">ສົ່ງສຽງເວົ້າເປັນສຽງບັນທຶກ</string>
     <string name="settings_sessions_audio_footer">ໂມເດວທີ່ຮອງຮັບຈະໄດ້ຍິນສຽງທີ່ທ່ານບັນທຶກ. ເພື່ອແກ້ໄຂຂໍ້ຄວາມ ໃຫ້ຢຸດບັນທຶກກ່ອນສົ່ງ.</string>
     <string name="settings_sessions_transcript_header">ບົດຖອດສຽງ</string>

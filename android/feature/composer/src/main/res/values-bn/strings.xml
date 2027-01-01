@@ -37,8 +37,17 @@
 
     <!-- Pasted text -->
     <string name="composer_pasted_text_open_action">পাঠ্য খুলুন</string>
+    <string name="composer_pasted_text_open_edit_action">দেখতে বা সম্পাদনা করতে পাঠ্য খুলুন</string>
     <string name="composer_pasted_text_unwrap_description">লাইন মোড়াবেন না</string>
     <string name="composer_pasted_text_wrap_description">লাইন মোড়ান</string>
+    <string name="composer_pasted_text_edited">সম্পাদিত</string>
+    <string name="composer_pasted_text_more_description">আরও</string>
+    <string name="composer_pasted_text_discard_title">পরিবর্তন বাদ দেবেন?</string>
+    <string name="composer_pasted_text_discard_confirm">পরিবর্তন বাদ দিন</string>
+    <string name="composer_pasted_text_keep_editing">সম্পাদনা চালিয়ে যান</string>
+    <string name="composer_pasted_text_save_failed_title">পরিবর্তন সংরক্ষণ করা যায়নি</string>
+    <string name="composer_pasted_text_save_failed_message">খসড়ায় এই পেস্ট করা পাঠ্য আর সম্পাদনা করা যাবে না। আপনার সম্পাদনাগুলো রাখতে বন্ধ করার আগে কপি করে নিন।</string>
+    <string name="composer_pasted_text_copy_text">পাঠ্য কপি করুন</string>
 
     <!-- Permission request -->
     <string name="composer_request_always_allow">সর্বদা অনুমতি দিন</string>
@@ -99,6 +108,8 @@
     <string name="composer_permission_todos">টাস্ক তালিকা আপডেট করবেন?</string>
     <string name="composer_permission_task">এই সাবএজেন্ট চালু করবেন?</string>
     <string name="composer_permission_tool">%1$s-এর অনুমতি দেবেন?</string>
+    <!-- Last row of a tool call's arguments when some are left out; %1$d is how many -->
+    <string name="composer_permission_more_arguments">আরও %1$dটি</string>
 
     <!-- Request review sheet -->
     <string name="composer_review_requested_by">%1$s অনুরোধ করেছেন</string>
@@ -202,10 +213,15 @@
     <string name="composer_dictation_locale_unsupported">আপনার ভাষায় শ্রুতিলিখন এখনও উপলব্ধ নয়।</string>
     <string name="composer_dictation_audio_unavailable">শ্রুতিলিখনের জন্য অডিও সেশন শুরু করা যায়নি।</string>
     <string name="composer_dictation_recognizer_failed">শ্রুতিলিখনকে লেখায় রূপান্তর করা যায়নি</string>
+    <string name="composer_dictation_timed_out">শ্রুতিলিখন ট্রান্সক্রাইব করা যায়নি। অনুরোধের সময়সীমা শেষ হয়েছে।</string>
+    <string name="composer_dictation_model_missing">সেটিংসে একটি ট্রান্সক্রিপশন মডেল নির্বাচন করুন।</string>
+    <string name="composer_dictation_audio_too_long">ট্রান্সক্রাইব করার জন্য রেকর্ডিংটি অনেক দীর্ঘ।</string>
+    <string name="composer_dictation_server_failed">শ্রুতিলিখন ট্রান্সক্রাইব করা যায়নি।</string>
+    <string name="composer_dictation_no_server">রিমোট শ্রুতিলিখন ব্যবহার করতে একটি OpenCode সার্ভারের সাথে সংযোগ করুন।</string>
+    <string name="composer_dictation_retry_missing">শ্রুতিলিখন আবার চেষ্টা করা যায়নি। রেকর্ডিংটি আর পাওয়া যাচ্ছে না।</string>
 
     <!-- File attachments -->
     <string name="composer_file_uploading_description">আপলোড হচ্ছে, %1$s</string>
-    <!-- Diff preview -->
     <!-- Request dock -->
     <string name="composer_request_dismiss_failed">অনুরোধ খারিজ করা যায়নি</string>
     <string name="composer_request_answer_failed">উত্তর পাঠানো যায়নি</string>

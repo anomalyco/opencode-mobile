@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">फोल्डर अब छैन</string>
     <string name="server_error_uploads_unsupported">यो सर्भरले फाइल संलग्नकहरू समर्थन गर्दैन। कम्प्युटरमा OpenCode अपडेट गर्नुहोस्।</string>
     <string name="server_error_archiving_unsupported">यो सर्भरले अभिलेख राख्न समर्थन गर्दैन। आफ्नो कम्प्युटरमा OpenCode अपडेट गर्नुहोस्।</string>
+    <string name="server_error_transcription_unsupported">यो सर्भरमा टाढाबाट बोलेर लेख्न अझ नयाँ OpenCode चाहिन्छ।</string>
+    <string name="server_error_transcription_model_not_found">चयन गरिएको ट्रान्सक्रिप्सन मोडेल उपलब्ध छैन। सेटिङहरूमा अर्को मोडेल छान्नुहोस्।</string>
+    <string name="server_error_transcription_model_unsupported">यो मोडेल रिमोट आवाज लेखनका लागि प्रयोग गर्न सकिँदैन। सेटिङहरूमा अर्को मोडेल छान्नुहोस् वा OpenCode अपडेट गर्नुहोस्।</string>
+    <string name="server_error_transcription_empty">कुनै आवाज रेकर्ड भएन।</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode लाई तपाईंको स्थानीय नेटवर्कका उपकरणहरूसँग जडान गर्ने अनुमति छैन। सेटिङहरूमा OpenCode का लागि नजिकका उपकरणहरूको अनुमति दिनुहोस्, अनि फेरि प्रयास गर्नुहोस्।</string>

@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">ماڈل لبھو</string>
+    <string name="settings_transcription_model">ماڈل</string>
+    <string name="settings_transcription_variant">قسم</string>
+    <string name="settings_transcription_advanced">اڈوانس</string>
+    <string name="settings_transcription_language">بولی</string>
+    <string name="settings_transcription_language_placeholder">آٹو</string>
+    <string name="settings_transcription_language_footer">بولی دا اختیاری اشارہ، جیویں en یا zh۔ اپنے آپ پچھانن لئی خالی چھڈو۔</string>
+    <string name="settings_transcription_prompt">پرامپٹ</string>
+    <string name="settings_transcription_prompt_placeholder">ناں، اصطلاحاں، یا تناظر</string>
+    <string name="settings_transcription_prompt_footer">ہجے تے عبارت وچ مدد کردا اے۔ حالیہ سیشن دا تناظر تے تہاڈا موجودہ ڈرافٹ اپنے آپ شامل ہو جاندے نیں۔</string>
+    <string name="settings_transcription_no_models">کوئی ہم آہنگ ماڈل نئیں</string>
+    <string name="settings_transcription_no_models_description">ایس سرور تے کوئی ٹرانسکرپشن ماڈل یا آڈیو دی صلاحیت آلا ماڈل جوڑو۔</string>
+    <string name="settings_transcription_no_matching_models">کوئی میل کھاندا ماڈل نئیں</string>
+    <string name="settings_transcription_model_missing">ماڈل چنو</string>
+    <string name="settings_transcription_default_with_model">طے شدہ (%1$s)</string>
+    <string name="settings_transcription_no_server">ریموٹ ڈکٹیشن کنفیگر کرن لئی کسے سرور نال جڑو۔</string>
+    <string name="settings_transcription_footer">ریکارڈ شدہ آڈیو ڈیوائس دے سپیچ ریکگنائزر دی بجائے جڑے ہوئے OpenCode سرور تے گھلدا اے۔</string>
     <string name="settings_models_show_provider">%1$s وکھاؤ</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">کمپوزر</string>
     <string name="settings_sessions_return_key_sends">Return کنجی نال گھلو</string>
     <string name="settings_sessions_dictation">بول کے لکھوانا</string>
+    <string name="settings_sessions_remote_dictation">ریموٹ ڈکٹیشن</string>
     <string name="settings_sessions_send_voice_as_audio">آواز آڈیو دے طور تے گھلو</string>
     <string name="settings_sessions_audio_footer">سپورٹ کرن آلے ماڈل تہاڈی ریکارڈنگ سُندے نیں۔ متن وچ ترمیم کرن لئی گھلن توں پہلاں روکو۔</string>
     <string name="settings_sessions_transcript_header">ٹرانسکرپٹ</string>

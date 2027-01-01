@@ -309,6 +309,7 @@ internal suspend fun perform(
     isConnectionProbe: Boolean = false,
     connectTimeout: Duration = timeout,
     server: OpenCodeServer,
+    mapStatusError: (OpenCodeClientError, ByteArray) -> OpenCodeClientError = { error, _ -> error },
     deadline: Duration? = null,
 ): MeasuredResponse {
     require(deadline == null || deadline > Duration.ZERO) { "A deadline must be positive" }
@@ -340,6 +341,7 @@ internal suspend fun perform(
                 performOnce(
                     targetURL, path, method, body, timeout, connectTimeout, followsRedirects, longPoll, isConnectionProbe,
                     interruptibleSince = if (interruptible) epoch else null, server = target, expiresAt = expiresAt,
+                    mapStatusError = mapStatusError,
                 )
             } catch (error: OpenCodeClientError) {
                 // The address in use didn't answer: the next attempt races again.
@@ -385,6 +387,7 @@ private suspend fun performOnce(
     isConnectionProbe: Boolean,
     interruptibleSince: ServerLinkEpoch?,
     server: OpenCodeServer,
+    mapStatusError: (OpenCodeClientError, ByteArray) -> OpenCodeClientError = { error, _ -> error },
     expiresAt: TimeMark?,
 ): MeasuredResponse {
     val requestID = UUID.randomUUID().toString().uppercase()
@@ -436,7 +439,8 @@ private suspend fun performOnce(
         }
         val requestFailure = OpenCodeClientError.requestFailureMessage(response.body)
         val error = statusError(response.code, response.headers["Retry-After"], locationMissing, requestFailure)
-        throw if (notFoundTag == null) error else error.copy(notFoundTag = notFoundTag)
+        val tagged = if (notFoundTag == null) error else error.copy(notFoundTag = notFoundTag)
+        throw mapStatusError(tagged, response.body)
     }
     ServerContact.shared.heard(server.persistenceID, response.url)
     link.noteAnswer(if (isConnectionProbe) null else server.persistenceID)

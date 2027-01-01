@@ -47,6 +47,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">မော်ဒယ်များကို ရှာဖွေပါ။</string>
+    <string name="settings_transcription_model">မော်ဒယ်</string>
+    <string name="settings_transcription_variant">အမျိုးအစား</string>
+    <string name="settings_transcription_advanced">အဆင့်မြင့်</string>
+    <string name="settings_transcription_language">ဘာသာစကား</string>
+    <string name="settings_transcription_language_placeholder">အလိုအလျောက်</string>
+    <string name="settings_transcription_language_footer">en သို့မဟုတ် zh ကဲ့သို့ ဘာသာစကား အညွှန်းကို လိုအပ်ပါက ထည့်သွင်းနိုင်သည်။ အလိုအလျောက် သိရှိရန် ကွက်လပ်ချန်ထားပါ။</string>
+    <string name="settings_transcription_prompt">အချက်ပြစာ</string>
+    <string name="settings_transcription_prompt_placeholder">အမည်များ၊ ဝေါဟာရများ သို့မဟုတ် ဆက်စပ်အကြောင်းအရာ</string>
+    <string name="settings_transcription_prompt_footer">စာလုံးပေါင်းနှင့် စကားအသုံးအနှုန်းကို လမ်းညွှန်ပေးသည်။ လတ်တလော စက်ရှင်၏ ဆက်စပ်အကြောင်းအရာနှင့် သင့်လက်ရှိ မူကြမ်းကို အလိုအလျောက် ထည့်သွင်းပေးသည်။</string>
+    <string name="settings_transcription_no_models">တွဲဖက်အသုံးပြုနိုင်သော မော်ဒယ်များ မရှိပါ</string>
+    <string name="settings_transcription_no_models_description">ဤဆာဗာတွင် အသံမှ စာပြောင်းသည့် မော်ဒယ် သို့မဟုတ် အသံပံ့ပိုးသော မော်ဒယ်တစ်ခုကို ချိတ်ဆက်ပါ။</string>
+    <string name="settings_transcription_no_matching_models">ကိုက်ညီသော မော်ဒယ်များ မရှိပါ</string>
+    <string name="settings_transcription_model_missing">မော်ဒယ်တစ်ခု ရွေးပါ</string>
+    <string name="settings_transcription_default_with_model">မူရင်း (%1$s)</string>
+    <string name="settings_transcription_no_server">အဝေးမှ အသံဖြင့် စာရိုက်ခြင်းကို သတ်မှတ်ရန် ဆာဗာတစ်ခုနှင့် ချိတ်ဆက်ပါ။</string>
+    <string name="settings_transcription_footer">စက်ပေါ်ရှိ စကားသံဖတ်စနစ်အစား ချိတ်ဆက်ထားသော OpenCode ဆာဗာသို့ အသံသွင်းချက်ကို ပို့ပေးသည်။</string>
     <string name="settings_models_show_provider">%1$s ကို ပြပါ</string>
 
     <!-- Notifications -->
@@ -64,6 +80,7 @@
     <string name="settings_sessions_composer_header">စာရေးကွက်</string>
     <string name="settings_sessions_return_key_sends">Return နှိပ်လျှင် ပို့မည်</string>
     <string name="settings_sessions_dictation">အသံဖြင့် စာရိုက်ခြင်း</string>
+    <string name="settings_sessions_remote_dictation">အဝေးမှ အသံဖြင့် စာရိုက်ခြင်း</string>
     <string name="settings_sessions_send_voice_as_audio">အသံကို အသံဖိုင်အဖြစ် ပို့ရန်</string>
     <string name="settings_sessions_audio_footer">ပံ့ပိုးသော မော်ဒယ်များသည် သင့်အသံဖမ်းထားချက်ကို ကြားနိုင်သည်။ စာသားကို ပြင်လိုပါက မပို့မီ အသံဖမ်းခြင်းကို ရပ်ပါ။</string>
     <string name="settings_sessions_transcript_header">စကားပြောမှတ်တမ်း</string>

@@ -78,6 +78,8 @@ nonisolated struct OpenCodeFormField: Equatable, Identifiable, Decodable, Sendab
   var maxItems: Int?
   var url: URL?
   var defaultValue: OpenCodeFormValue?
+  var hidden: Bool?
+  var placeholder: String?
 
   var id: String { key }
 
@@ -85,7 +87,12 @@ nonisolated struct OpenCodeFormField: Equatable, Identifiable, Decodable, Sendab
     case key, type, title, description, required, when, format
     case minLength, maxLength, pattern, options, custom, minimum, maximum, minItems, maxItems, url
     case defaultValue = "default"
+    case hidden, placeholder
   }
+
+  /// Never asked: its default is the answer. An external step always needs
+  /// the person to complete it.
+  var isHidden: Bool { hidden == true && type != .external }
 
   func isVisible(answers: [String: OpenCodeFormValue]) -> Bool {
     (when ?? []).allSatisfy { condition in
@@ -183,12 +190,29 @@ nonisolated struct OpenCodeFormRequest: Equatable, Identifiable, Decodable, Send
     )
   }
 
+  /// The fields a person may be asked, whatever they answered so far.
+  var askedFields: [OpenCodeFormField] { fields.filter { !$0.isHidden } }
+
+  /// The fields to ask now. Hidden ones are left out, though later fields'
+  /// conditions still read their answers.
   func activeFields(answers: [String: OpenCodeFormValue]) -> [OpenCodeFormField] {
+    applicableFields(answers: answers).filter { !$0.isHidden }
+  }
+
+  private func answer(to field: OpenCodeFormField, in answers: [String: OpenCodeFormValue]) -> OpenCodeFormValue? {
+    field.isHidden ? answers[field.key] ?? field.defaultValue : answers[field.key]
+  }
+
+  private func applicableFields(answers: [String: OpenCodeFormValue]) -> [OpenCodeFormField] {
     var active: [OpenCodeFormField] = []
     var activeAnswers = answers
     for field in fields {
-      if field.isVisible(answers: activeAnswers) { active.append(field) }
-      else { activeAnswers[field.key] = nil }
+      if field.isVisible(answers: activeAnswers) {
+        active.append(field)
+        if field.isHidden { activeAnswers[field.key] = answer(to: field, in: answers) }
+      } else {
+        activeAnswers[field.key] = nil
+      }
     }
     return active
   }
@@ -200,15 +224,16 @@ nonisolated struct OpenCodeFormRequest: Equatable, Identifiable, Decodable, Send
   }
 
   func validatedAnswer(_ answers: [String: OpenCodeFormValue]) -> Result<[String: OpenCodeFormValue], ValidationError> {
-    let active = activeFields(answers: answers)
-    for (index, field) in active.enumerated() {
+    let applicable = applicableFields(answers: answers)
+    // Nobody can correct a hidden field, so only the server judges it.
+    for (index, field) in applicable.filter({ !$0.isHidden }).enumerated() {
       if let error = field.validationError(value: answers[field.key]) {
         return .failure(.init(message: error, fieldIndex: index))
       }
     }
     return .success(Dictionary(
-      active.compactMap { field in
-        answers[field.key].map { (field.key, $0) }
+      applicable.compactMap { field in
+        answer(to: field, in: answers).map { (field.key, $0) }
       },
       uniquingKeysWith: { first, _ in first }
     ))

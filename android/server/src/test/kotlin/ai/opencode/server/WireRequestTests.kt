@@ -3,6 +3,7 @@ package ai.opencode.server
 import ai.opencode.core.dependencies.Clock
 import ai.opencode.core.dependencies.ImmediateClock
 import ai.opencode.core.dependencies.withDependenciesSuspending
+import ai.opencode.core.sharing.SharedStore
 import ai.opencode.core.testing.TestIsolationRule
 import ai.opencode.server.live.LOCATION_BOOT_TIMEOUT
 import ai.opencode.server.live.MarkdownImageCache
@@ -12,6 +13,7 @@ import ai.opencode.server.live.awaitResponse
 import ai.opencode.server.live.decoded
 import ai.opencode.server.live.decodedAs
 import ai.opencode.server.live.encodedPrompt
+import ai.opencode.server.live.parseTranscriptionSupport
 import ai.opencode.server.live.perform
 import ai.opencode.server.live.requestHistoryPage
 import ai.opencode.server.live.requestMarkdownImage
@@ -28,6 +30,14 @@ import ai.opencode.server.model.OpenCodeModelRef
 import ai.opencode.server.model.OpenCodeShell
 import ai.opencode.server.model.OpenCodeShellOutputPage
 import ai.opencode.server.model.OpenCodeSkillMention
+import ai.opencode.server.model.OpenCodeModel
+import ai.opencode.server.model.ResolvedTranscription
+import ai.opencode.server.model.TranscriptionModel
+import ai.opencode.server.model.TranscriptionRequest
+import ai.opencode.server.model.TranscriptionSettings
+import ai.opencode.server.model.TranscriptionSupport
+import ai.opencode.server.model.findModel
+import ai.opencode.server.model.resolveTranscription
 import ai.opencode.server.retry.NetworkRetry
 import ai.opencode.server.retry.RetryEnvironment
 import ai.opencode.server.retry.RetryPolicy
@@ -44,6 +54,8 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -1036,5 +1048,214 @@ class WireRequestTests {
         assertEquals(0L, declared.read)
 
         assertEquals(cap, serving(EndlessBody(cap)) { MediaReferenceFetch.live(it, hash) }.data.size.toLong())
+    }
+    @Test
+    fun transcriptionPostsBase64AudioOnceAndDecodesText() = runTest {
+        withFixture(WireFixture { Reply.Json(200, """{"data":{"text":"hello"}}""") }) { fixture ->
+            val request = TranscriptionRequest(
+                model = OpenCodeModelRef(id = "whisper-1", providerID = "openai"),
+                audio = byteArrayOf(1, 2, 3, 4),
+            )
+            val text = OpenCodeClient.liveValue.transcribe(fixture.server, request)
+            assertEquals("hello", text)
+            assertEquals(1, fixture.requests.size)
+            val sent = fixture.requests.single()
+            assertEquals("POST /api/experimental/generate/transcription", sent.route)
+            assertTrue(sent.queryItems.isEmpty())
+            assertEquals(120.0, sent.timeoutInterval, 0.0)
+            val body = sent.json()
+            val model = body.getValue("model").jsonObject
+            assertEquals("whisper-1", model.getValue("id").jsonPrimitive.content)
+            assertEquals("openai", model.getValue("providerID").jsonPrimitive.content)
+            assertFalse("variant" in model)
+            assertFalse("language" in body)
+            assertFalse("prompt" in body)
+            val audio = body.getValue("audio").jsonObject
+            assertEquals("AQIDBA==", audio.getValue("data").jsonPrimitive.content)
+            assertEquals("audio/wav", audio.getValue("mime").jsonPrimitive.content)
+        }
+    }
+
+    @Test
+    fun transcriptionErrorsMapByStatusAndTagWithoutRetrying() = runTest {
+        withFixture(WireFixture { Reply.Json(404, "<html>not found</html>") }) { fixture ->
+            val error = expectClientError {
+                OpenCodeClient.liveValue.transcribe(fixture.server, TranscriptionRequest(OpenCodeModelRef("m", "p"), byteArrayOf(1)))
+            }
+            assertEquals(404, error.statusCode)
+            assertTrue(error.isUnsupported)
+            assertEquals("This server needs a newer OpenCode for remote dictation.", error.message)
+            assertEquals(1, fixture.requests.size)
+        }
+        withFixture(
+            WireFixture {
+                Reply.Json(404, """{"_tag":"ModelNotFoundError","providerID":"p","modelID":"m","message":"Model is not enabled"}""")
+            },
+        ) { fixture ->
+            val error = expectClientError {
+                OpenCodeClient.liveValue.transcribe(fixture.server, TranscriptionRequest(OpenCodeModelRef("m", "p"), byteArrayOf(1)))
+            }
+            assertEquals(404, error.statusCode)
+            assertFalse(error.isUnsupported)
+            assertEquals("The selected transcription model isn’t available. Choose another model in Settings.", error.message)
+            assertEquals(1, fixture.requests.size)
+        }
+        withFixture(
+            WireFixture {
+                Reply.Json(422, """{"_tag":"UnsupportedModelError","providerID":"p","modelID":"m","capability":"transcription","message":"Chat model lacks audio input"}""")
+            },
+        ) { fixture ->
+            val error = expectClientError {
+                OpenCodeClient.liveValue.transcribe(fixture.server, TranscriptionRequest(OpenCodeModelRef("m", "p"), byteArrayOf(1)))
+            }
+            assertEquals(422, error.statusCode)
+            assertFalse(error.isUnsupported)
+            assertEquals("This model can’t be used for remote dictation. Choose another model in Settings, or update OpenCode.", error.message)
+            assertEquals(1, fixture.requests.size)
+        }
+        withFixture(
+            WireFixture {
+                Reply.Json(
+                    502,
+                    """{"_tag":"ProviderRequestError","providerID":"p","reason":"overloaded","message":"Provider overloaded"}""",
+                    headers = mapOf("Retry-After" to "7"),
+                )
+            },
+        ) { fixture ->
+            val error = expectClientError {
+                OpenCodeClient.liveValue.transcribe(fixture.server, TranscriptionRequest(OpenCodeModelRef("m", "p"), byteArrayOf(1)))
+            }
+            assertEquals(502, error.statusCode)
+            assertEquals(7.0, error.retryAfter ?: 0.0, 0.0)
+            assertEquals("Provider overloaded", error.message)
+            assertEquals(1, fixture.requests.size)
+        }
+        withFixture(WireFixture { Reply.Json(200, """{"data":{"text":"unused"}}""") }) { fixture ->
+            val error = expectClientError {
+                OpenCodeClient.liveValue.transcribe(fixture.server, TranscriptionRequest(OpenCodeModelRef("m", "p"), ByteArray(0)))
+            }
+            assertEquals(400, error.statusCode)
+            assertEquals("No speech was recorded.", error.message)
+            assertTrue(fixture.requests.isEmpty())
+        }
+    }
+
+    @Test
+    fun transcriptionModelsReadsTypesAndDeduplicates() = runTest {
+        val modelBody = """
+            {"data":[
+              {"id":"beta-asr","modelID":"beta-asr","providerID":"provA","name":"Beta ASR","type":"transcription","enabled":true,"status":"beta","capabilities":{"input":["audio"]}},
+              {"id":"whisper-x","modelID":"whisper-x-api","providerID":"provA","name":"Whisper X","type":"transcription","enabled":true,"status":"active","package":"@opencode/ai/providers/openai","capabilities":{"input":["audio"]}},
+              {"id":"dual-model","modelID":"dual-model","providerID":"provA","name":"Dual Model","type":"chat","enabled":true,"status":"active","capabilities":{"input":["text","audio"]},"variants":[{"id":"high"}]},
+              {"id":"dual-model","modelID":"dual-model","providerID":"provA","name":"Dual Model","type":"transcription","enabled":true,"status":"active","capabilities":{"input":["audio"]}},
+              {"id":"old-asr","modelID":"old-asr","providerID":"provA","name":"Old ASR","type":"transcription","enabled":true,"status":"deprecated"},
+              {"id":"off-asr","modelID":"off-asr","providerID":"provA","name":"Off ASR","type":"transcription","enabled":false,"status":"active"},
+              {"id":"text-chat","modelID":"text-chat","providerID":"provA","name":"Text Chat","type":"chat","enabled":true,"status":"active","capabilities":{"input":["text"]}},
+              {"id":"chat-audio","modelID":"chat-audio","providerID":"provB","name":"Audio Chat","type":"chat","enabled":true,"status":"active","capabilities":{"input":["text","audio/webm"]},"variants":[{"id":"high"},{"id":"default"},{"id":"low"}]}
+            ]}
+        """.trimIndent()
+        withFixture(
+            WireFixture { request ->
+                when (request.route) {
+                    "GET /api/model" -> Reply.Json(200, modelBody)
+                    "GET /api/provider" -> Reply.Json(200, """{"data":[{"id":"provA","name":"Alpha Provider"},{"id":"provB","name":"Beta Provider"}]}""")
+                    else -> Reply.status(404)
+                }
+            },
+        ) { fixture ->
+            val models = OpenCodeClient.liveValue.transcriptionModels(fixture.server, null)
+            val modelRequest = fixture.requests.first { it.path == "/api/model" }
+            assertEquals(
+                listOf("transcription", "chat"),
+                modelRequest.queryItems.filter { it.first == "types" }.map { it.second },
+            )
+            assertEquals(
+                listOf("provA/beta-asr", "provA/dual-model", "provA/whisper-x", "provB/chat-audio"),
+                models.map { it.model.id },
+            )
+            val dual = models.first { it.model.modelID == "dual-model" }
+            assertTrue(dual.isDedicated)
+            assertEquals(4, models.map { it.model.id }.toSet().size)
+            val whisper = models.first { it.model.modelID == "whisper-x-api" }
+            assertEquals("whisper-x", whisper.model.key)
+            assertEquals("whisper-x", whisper.model.ref.id)
+            assertTrue("audio" in whisper.model.inputs)
+            val audioChat = models.first { it.model.modelID == "chat-audio" }
+            assertFalse(audioChat.isDedicated)
+            assertEquals(listOf("high", "low"), audioChat.model.variants)
+            assertEquals("low", audioChat.defaultPickedVariant)
+            assertEquals("Alpha Provider", whisper.model.providerTitle)
+        }
+    }
+
+    @Test
+    fun transcriptionResolutionAndSettingsStorage() = runTest {
+        val helium = TranscriptionModel(
+            model = OpenCodeModel(
+                modelID = "gemini-helium-api",
+                providerID = "opencode",
+                name = "Gemini Helium",
+                catalogID = "gemini-helium",
+                variants = listOf("high", "low"),
+            ),
+            isDedicated = false,
+        )
+        val models = listOf(helium)
+        assertEquals(helium, models.findModel(OpenCodeModelRef("gemini-helium-api", "opencode")))
+        assertEquals(helium, models.findModel(OpenCodeModelRef("gemini-helium", "opencode")))
+
+        val local = resolveTranscription(
+            TranscriptionSettings(model = OpenCodeModelRef("loc", "p", "high"), language = " fr ", prompt = " local "),
+            models,
+        )
+        assertEquals(ResolvedTranscription.Source.Local, local.source)
+        assertEquals(OpenCodeModelRef("loc", "p", "high"), local.model)
+        assertEquals("fr", local.language)
+        assertEquals("local", local.prompt)
+
+        val fallback = resolveTranscription(TranscriptionSettings(language = "  "), models)
+        assertEquals(ResolvedTranscription.Source.Fallback, fallback.source)
+        assertEquals(OpenCodeModelRef("gemini-helium", "opencode", "low"), fallback.model)
+        assertNull(fallback.language)
+        assertNull(fallback.prompt)
+
+        val none = resolveTranscription(TranscriptionSettings(), emptyList())
+        assertEquals(ResolvedTranscription.Source.None, none.source)
+        assertNull(none.model)
+
+        assertTrue(TranscriptionSettings(language = " ").isEmpty)
+        val saved = TranscriptionSettings(model = OpenCodeModelRef("m", "p", "low"), language = "en", prompt = "vocab")
+        assertFalse(saved.isEmpty)
+        val store = SharedStore.inMemory()
+        store.reference(TranscriptionSettings.byServer).set(mapOf("server-1" to saved))
+        assertEquals(mapOf("server-1" to saved), store.reference(TranscriptionSettings.byServer).value)
+
+        val reqA = TranscriptionRequest(OpenCodeModelRef("m", "p"), byteArrayOf(1, 2), prompt = "secret terms")
+        val reqB = TranscriptionRequest(OpenCodeModelRef("m", "p"), byteArrayOf(1, 2), prompt = "secret terms")
+        assertEquals(reqA, reqB)
+        assertEquals(reqA.hashCode(), reqB.hashCode())
+        assertFalse("secret terms" in reqA.toString())
+        assertTrue("audioBytes=2" in reqA.toString())
+    }
+
+    @Test
+    fun transcriptionSupportProbesOpenAPIRoute() = runTest {
+        withFixture(WireFixture { Reply.Json(200, """{"paths":{"/api/experimental/generate/transcription":{"post":{}}}}""") }) { fixture ->
+            assertEquals(TranscriptionSupport.Supported, OpenCodeClient.liveValue.transcriptionSupport(fixture.server))
+            val request = fixture.requests.single()
+            assertEquals("GET /openapi.json", request.route)
+            assertEquals(10.0, request.timeoutInterval, 0.0)
+        }
+        withFixture(WireFixture { Reply.Json(200, """{"paths":{}}""") }) { fixture ->
+            assertEquals(TranscriptionSupport.Unsupported, OpenCodeClient.liveValue.transcriptionSupport(fixture.server))
+        }
+        withFixture(WireFixture { Reply.status(404) }) { fixture ->
+            assertEquals(TranscriptionSupport.Unsupported, OpenCodeClient.liveValue.transcriptionSupport(fixture.server))
+        }
+        withFixture(WireFixture { Reply.status(500) }) { fixture ->
+            assertEquals(TranscriptionSupport.Unknown, OpenCodeClient.liveValue.transcriptionSupport(fixture.server))
+        }
+        assertEquals(TranscriptionSupport.Unknown, parseTranscriptionSupport("<html>not openapi</html>".encodeToByteArray()))
+        assertEquals(TranscriptionSupport.Unknown, parseTranscriptionSupport("{}".encodeToByteArray()))
     }
 }

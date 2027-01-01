@@ -76,6 +76,31 @@ nonisolated struct CandidateProbe: Equatable, Codable, Sendable {
   var urlErrorCode: Int?
 }
 
+nonisolated private extension CandidateProbe.HTTPState {
+  init(status: Int) {
+    self = switch status {
+    case 200..<300: .ok
+    case 300..<400: .redirected
+    case 401, 403: .authRequired
+    case 404: .notFound
+    default: .httpError
+    }
+  }
+
+  /// Nil for a failure that says nothing about TLS or App Transport Security.
+  init?(urlErrorCode: Int) {
+    switch URLError.Code(rawValue: urlErrorCode) {
+    case .secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasBadDate,
+         .serverCertificateHasUnknownRoot, .serverCertificateNotYetValid:
+      self = .tlsError
+    case .appTransportSecurityRequiresSecureConnection:
+      self = .atsBlocked
+    default:
+      return nil
+    }
+  }
+}
+
 nonisolated struct ConnectionDiagnosis: Equatable, Codable, Sendable {
   enum CheckStatus: String, Equatable, Codable, Sendable {
     case pass, warn, fail
@@ -138,14 +163,13 @@ nonisolated struct ConnectionDiagnosis: Equatable, Codable, Sendable {
   var device: DeviceNetworkStatus
 
   var reportText: String {
-    var lines = [
+    let lines = [
       "Diagnosis: \(headline) (\(cause.rawValue))",
       explanation,
       "Device network: \(device.summary)",
-    ]
-    for check in checks {
+    ] + checks.map { check in
       let tag = check.status == .pass ? "OK" : (check.status == .warn ? "WARN" : "FAIL")
-      lines.append("  [\(tag)] \(check.title): \(check.detail)")
+      return "  [\(tag)] \(check.title): \(check.detail)"
     }
     return lines.joined(separator: "\n")
   }
@@ -177,29 +201,21 @@ nonisolated extension ConnectionDoctorClient: DependencyKey {
   )
 
   static let testValue = Self(
-    instantDiagnose: { input in
-      ConnectionDoctorEngine.classify(
-        input: input,
-        device: DeviceNetworkStatus(
-          isOffline: false, isWiFi: true, isCellular: false, isConstrained: false,
-          hasTunnel: false, wifiIPv4: "192.168.1.50", wifiNetmask: "255.255.255.0", tailnetIPv4: nil
-        ),
-        probes: ConnectionDoctorEngine.passiveProbes(from: input),
-        isActiveTest: false
-      )
-    },
-    runActiveTest: { input in
-      ConnectionDoctorEngine.classify(
-        input: input,
-        device: DeviceNetworkStatus(
-          isOffline: false, isWiFi: true, isCellular: false, isConstrained: false,
-          hasTunnel: false, wifiIPv4: "192.168.1.50", wifiNetmask: "255.255.255.0", tailnetIPv4: nil
-        ),
-        probes: ConnectionDoctorEngine.passiveProbes(from: input),
-        isActiveTest: true
-      )
-    }
+    instantDiagnose: { testDiagnosis($0, isActiveTest: false) },
+    runActiveTest: { testDiagnosis($0, isActiveTest: true) }
   )
+
+  private static func testDiagnosis(_ input: ConnectionDoctorInput, isActiveTest: Bool) -> ConnectionDiagnosis {
+    ConnectionDoctorEngine.classify(
+      input: input,
+      device: DeviceNetworkStatus(
+        isOffline: false, isWiFi: true, isCellular: false, isConstrained: false,
+        hasTunnel: false, wifiIPv4: "192.168.1.50", wifiNetmask: "255.255.255.0", tailnetIPv4: nil
+      ),
+      probes: ConnectionDoctorEngine.passiveProbes(from: input),
+      isActiveTest: isActiveTest
+    )
+  }
 }
 
 nonisolated extension DependencyValues {
@@ -229,38 +245,15 @@ nonisolated enum ConnectionDoctorEngine {
       guard let parsed = parseEndpoint(raw) else { return nil }
       let prior = byEndpoint[parsed.endpoint.lowercased()]
       let isIP = HostAddress(host: parsed.host)?.isIP == true
-      let isTailnet = parsed.host.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".")).hasSuffix(".ts.net")
       let addrs = prior?.addresses ?? (isIP ? [parsed.host] : [])
       let mismatch = prior?.hasTailnetDNSMismatch ?? false
 
-      var httpState: CandidateProbe.HTTPState?
-      if let status = prior?.statusCode {
-        switch status {
-        case 200..<300: httpState = .ok
-        case 300..<400: httpState = .redirected
-        case 401, 403: httpState = .authRequired
-        case 404: httpState = .notFound
-        default: httpState = .httpError
-        }
-      } else if let code = prior?.urlErrorCode {
-        switch URLError.Code(rawValue: code) {
-        case .secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasBadDate,
-             .serverCertificateHasUnknownRoot, .serverCertificateNotYetValid:
-          httpState = .tlsError
-        case .appTransportSecurityRequiresSecureConnection:
-          httpState = .atsBlocked
-        default:
-          break
-        }
-      }
-
-      var tcp: CandidateProbe.TCPState = .notTested
-      if let code = prior?.urlErrorCode {
-        switch URLError.Code(rawValue: code) {
-        case .cannotFindHost, .dnsLookupFailed: tcp = .dnsFailed
-        case .timedOut: tcp = .timedOut
-        default: break
-        }
+      let httpState = prior?.statusCode.map(CandidateProbe.HTTPState.init(status:))
+        ?? prior?.urlErrorCode.flatMap(CandidateProbe.HTTPState.init(urlErrorCode:))
+      let tcp: CandidateProbe.TCPState = switch prior?.urlErrorCode.map(URLError.Code.init(rawValue:)) {
+      case .cannotFindHost, .dnsLookupFailed: .dnsFailed
+      case .timedOut: .timedOut
+      default: .notTested
       }
 
       return CandidateProbe(
@@ -269,7 +262,7 @@ nonisolated enum ConnectionDoctorEngine {
         port: parsed.port,
         route: ConnectionRoute(url: parsed.endpoint).rawValue,
         isIPAddress: isIP,
-        isTailnetName: isTailnet,
+        isTailnetName: ConnectionFailureDetail.isTailnetName(parsed.host),
         dnsAddresses: addrs,
         hasTailnetDNSMismatch: mismatch,
         tcp: tcp,
@@ -305,7 +298,7 @@ nonisolated enum ConnectionDoctorEngine {
   private static func activeProbe(_ raw: String, server: OpenCodeServer?) async -> CandidateProbe? {
     guard let parsed = parseEndpoint(raw) else { return nil }
     let isIP = HostAddress(host: parsed.host)?.isIP == true
-    let isTailnet = parsed.host.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".")).hasSuffix(".ts.net")
+    let isTailnet = ConnectionFailureDetail.isTailnetName(parsed.host)
 
     let addresses = isIP ? [parsed.host] : await ConnectionFailureDetail.resolve(parsed.host)
     let mismatch = isTailnet && !addresses.isEmpty && !addresses.contains(where: ConnectionFailureDetail.isTailnetAddress)
@@ -313,20 +306,7 @@ nonisolated enum ConnectionDoctorEngine {
     let (tcpState, tcpMs): (CandidateProbe.TCPState, Int?) =
       (!isIP && addresses.isEmpty) ? (.dnsFailed, nil) : await probeTCP(host: parsed.host, port: parsed.port)
 
-    var httpState: CandidateProbe.HTTPState?
-    var httpStatus: Int?
-    var serverVersion: String?
-    var redirectHost: String?
-    var urlErrorCode: Int?
-
-    if tcpState == .connected {
-      let http = await probeHTTP(parsed.endpoint, server: server)
-      httpState = http.state
-      httpStatus = http.status
-      serverVersion = http.version
-      redirectHost = http.redirectHost
-      urlErrorCode = http.urlErrorCode
-    }
+    let http = tcpState == .connected ? await probeHTTP(parsed.endpoint, server: server) : nil
 
     return CandidateProbe(
       endpoint: parsed.endpoint,
@@ -339,11 +319,11 @@ nonisolated enum ConnectionDoctorEngine {
       hasTailnetDNSMismatch: mismatch,
       tcp: tcpState,
       tcpLatencyMs: tcpMs,
-      http: httpState,
-      httpStatus: httpStatus,
-      serverVersion: serverVersion,
-      redirectHost: redirectHost,
-      urlErrorCode: urlErrorCode
+      http: http?.state,
+      httpStatus: http?.status,
+      serverVersion: http?.version,
+      redirectHost: http?.redirectHost,
+      urlErrorCode: http?.urlErrorCode
     )
   }
 
@@ -503,36 +483,23 @@ nonisolated enum ConnectionDoctorEngine {
         return try await session.data(for: req)
       }
       guard let http = response as? HTTPURLResponse else { return (.networkError, nil, nil, nil, nil) }
-      switch http.statusCode {
-      case 200..<300:
+      let state = CandidateProbe.HTTPState(status: http.statusCode)
+      switch state {
+      case .ok:
         struct Info: Decodable { var version: String? }
         let ver = (try? JSONDecoder().decode(Info.self, from: data))?.version
-        return (.ok, http.statusCode, ver, nil, nil)
-      case 300..<400:
+        return (state, http.statusCode, ver, nil, nil)
+      case .redirected:
         let loc = http.value(forHTTPHeaderField: "Location")
         let host = loc.flatMap { URL(string: $0)?.host } ?? loc
-        return (.redirected, http.statusCode, nil, host, nil)
-      case 401, 403:
-        return (.authRequired, http.statusCode, nil, nil, nil)
-      case 404:
-        return (.notFound, http.statusCode, nil, nil, nil)
+        return (state, http.statusCode, nil, host, nil)
       default:
-        return (.httpError, http.statusCode, nil, nil, nil)
+        return (state, http.statusCode, nil, nil, nil)
       }
     } catch {
       let ns = error as NSError
       let code = ns.domain == NSURLErrorDomain ? ns.code : nil
-      if let code {
-        switch URLError.Code(rawValue: code) {
-        case .secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasBadDate,
-             .serverCertificateHasUnknownRoot, .serverCertificateNotYetValid:
-          return (.tlsError, nil, nil, nil, code)
-        case .appTransportSecurityRequiresSecureConnection:
-          return (.atsBlocked, nil, nil, nil, code)
-        default: break
-        }
-      }
-      return (.networkError, nil, nil, nil, code)
+      return (code.flatMap(CandidateProbe.HTTPState.init(urlErrorCode:)) ?? .networkError, nil, nil, nil, code)
     }
   }
 
@@ -756,71 +723,46 @@ nonisolated enum ConnectionDoctorEngine {
       checks.append(.init(title: "DNS", detail: ip, status: .pass))
     }
 
-    switch probe.tcp {
-    case .notTested:
-      if cause == .cellularVsLAN {
-        checks.append(.init(title: "Port \(probe.port)", detail: "Not reachable over cellular", status: .fail))
-      } else if cause == .differentWiFiSubnet {
-        checks.append(.init(title: "Port \(probe.port)", detail: "Different Wi-Fi subnet", status: .fail))
-      } else if cause == .tailscaleInactive {
-        checks.append(.init(title: "Port \(probe.port)", detail: "Tailscale tunnel inactive", status: .fail))
-      }
-    case .connected:
-      checks.append(.init(title: "Port \(probe.port)", detail: probe.tcpLatencyMs.map { "Connected · \($0) ms" } ?? "Connected", status: .pass))
-    case .localNetworkDenied:
-      checks.append(.init(title: "Port \(probe.port)", detail: "Blocked by Local Network permission", status: .fail))
-    case .refused:
-      checks.append(.init(title: "Port \(probe.port)", detail: "Refused — nothing listening", status: .fail))
-    case .timedOut:
-      let detail = cause == .cellularVsLAN
-        ? "Not reachable over cellular"
-        : cause == .differentWiFiSubnet
-          ? "Different Wi-Fi subnet"
-          : "No response (firewall or asleep)"
-      checks.append(.init(title: "Port \(probe.port)", detail: detail, status: .fail))
-    case .dnsFailed:
-      checks.append(.init(title: "Port \(probe.port)", detail: "Skipped (DNS failed)", status: .warn))
-    case .unreachable, .failed:
-      checks.append(.init(title: "Port \(probe.port)", detail: "Unreachable", status: .fail))
+    // The route the cause rules out, whether or not the port was tried.
+    let blockedRoute: String? = switch cause {
+    case .cellularVsLAN: "Not reachable over cellular"
+    case .differentWiFiSubnet: "Different Wi-Fi subnet"
+    default: nil
     }
+    let port: (detail: String, status: ConnectionDiagnosis.CheckStatus)? = switch probe.tcp {
+    case .notTested: (blockedRoute ?? (cause == .tailscaleInactive ? "Tailscale tunnel inactive" : nil)).map { ($0, .fail) }
+    case .connected: (probe.tcpLatencyMs.map { "Connected · \($0) ms" } ?? "Connected", .pass)
+    case .localNetworkDenied: ("Blocked by Local Network permission", .fail)
+    case .refused: ("Refused — nothing listening", .fail)
+    case .timedOut: (blockedRoute ?? "No response (firewall or asleep)", .fail)
+    case .dnsFailed: ("Skipped (DNS failed)", .warn)
+    case .unreachable, .failed: ("Unreachable", .fail)
+    }
+    if let port { checks.append(.init(title: "Port \(probe.port)", detail: port.detail, status: port.status)) }
 
-    if let http = probe.http {
-      switch http {
-      case .ok:
-        let expired = priorStatuses.contains(401)
-        let detail = expired ? "Reachable · pairing code expired" : (probe.serverVersion.map { "OpenCode v\($0)" } ?? "OpenCode answered")
-        checks.append(.init(title: "Server", detail: detail, status: expired ? .warn : .pass))
-      case .authRequired:
-        if isPairing {
-          checks.append(.init(title: "Server", detail: "Pairing code expired or already used (HTTP \(probe.httpStatus ?? 401))", status: .warn))
-        } else {
-          checks.append(.init(title: "Server", detail: "Authentication required (HTTP \(probe.httpStatus ?? 401))", status: .fail))
-        }
-      case .notFound:
-        checks.append(.init(title: "Server", detail: "HTTP 404 on /api/info (update needed)", status: .fail))
-      case .redirected:
-        checks.append(.init(title: "Server", detail: "Redirected to \(probe.redirectHost ?? "login page")", status: .fail))
-      case .tlsError:
-        checks.append(.init(title: "Server", detail: "Untrusted TLS certificate", status: .fail))
-      case .atsBlocked:
-        checks.append(.init(title: "Server", detail: "Plain HTTP blocked by iOS", status: .fail))
-      case .httpError, .networkError:
-        checks.append(.init(title: "Server", detail: probe.httpStatus.map { "HTTP \($0)" } ?? "No response", status: .fail))
-      }
+    let expired = priorStatuses.contains(401)
+    let server: (detail: String, status: ConnectionDiagnosis.CheckStatus)? = switch probe.http {
+    case nil: nil
+    case .ok where expired: ("Reachable · pairing code expired", .warn)
+    case .ok: (probe.serverVersion.map { "OpenCode v\($0)" } ?? "OpenCode answered", .pass)
+    case .authRequired where isPairing: ("Pairing code expired or already used (HTTP \(probe.httpStatus ?? 401))", .warn)
+    case .authRequired: ("Authentication required (HTTP \(probe.httpStatus ?? 401))", .fail)
+    case .notFound: ("HTTP 404 on /api/info (update needed)", .fail)
+    case .redirected: ("Redirected to \(probe.redirectHost ?? "login page")", .fail)
+    case .tlsError: ("Untrusted TLS certificate", .fail)
+    case .atsBlocked: ("Plain HTTP blocked by iOS", .fail)
+    case .httpError, .networkError: (probe.httpStatus.map { "HTTP \($0)" } ?? "No response", .fail)
     }
+    if let server { checks.append(.init(title: "Server", detail: server.detail, status: server.status)) }
 
     return checks
   }
 
   private static func uniqueEndpoints(from input: ConnectionDoctorInput) -> [String] {
     var seen = Set<String>()
-    var out: [String] = []
-    for raw in input.candidateURLs + input.priorDetails.map(\.endpoint) {
-      let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-      guard !trimmed.isEmpty, seen.insert(trimmed.lowercased()).inserted else { continue }
-      out.append(trimmed)
-    }
-    return out
+    return (input.candidateURLs + input.priorDetails.map(\.endpoint))
+      .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+      .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
   }
 
   private static func parseEndpoint(_ raw: String) -> (endpoint: String, host: String, port: Int)? {

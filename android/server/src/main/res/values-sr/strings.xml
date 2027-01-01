@@ -72,6 +72,10 @@
     <string name="server_error_folder_gone">Фасцикла више не постоји</string>
     <string name="server_error_uploads_unsupported">Овај сервер не подржава прилагање датотека. Ажурирајте OpenCode на рачунару.</string>
     <string name="server_error_archiving_unsupported">Овај сервер не подржава архивирање. Ажурирајте OpenCode на свом рачунару.</string>
+    <string name="server_error_transcription_unsupported">Овом серверу је потребан новији OpenCode за даљинско диктирање.</string>
+    <string name="server_error_transcription_model_not_found">Изабрани модел за транскрипцију није доступан. Изаберите други модел у подешавањима.</string>
+    <string name="server_error_transcription_model_unsupported">Овај модел не може да се користи за удаљено диктирање. Изаберите други модел у подешавањима или ажурирајте OpenCode.</string>
+    <string name="server_error_transcription_empty">Говор није снимљен.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode нема дозволу за приступ уређајима на локалној мрежи. У подешавањима укључите дозволу „Уређаји у близини“ за OpenCode, па покушајте поново.</string>

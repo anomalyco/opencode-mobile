@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Otsige mudeleid</string>
+    <string name="settings_transcription_model">Mudel</string>
+    <string name="settings_transcription_variant">Variant</string>
+    <string name="settings_transcription_advanced">Täpsemalt</string>
+    <string name="settings_transcription_language">Keel</string>
+    <string name="settings_transcription_language_placeholder">Automaatne</string>
+    <string name="settings_transcription_language_footer">Valikuline keelevihje, näiteks en või zh. Automaatseks tuvastamiseks jäta tühjaks.</string>
+    <string name="settings_transcription_prompt">Viip</string>
+    <string name="settings_transcription_prompt_placeholder">Nimed, terminid või kontekst</string>
+    <string name="settings_transcription_prompt_footer">Suunab õigekirja ja sõnastust. Hiljutise seansi kontekst ja sinu praegune mustand lisatakse automaatselt.</string>
+    <string name="settings_transcription_no_models">Ühilduvaid mudeleid pole</string>
+    <string name="settings_transcription_no_models_description">Ühenda selles serveris transkribeerimismudel või helitoega mudel.</string>
+    <string name="settings_transcription_no_matching_models">Sobivaid mudeleid pole</string>
+    <string name="settings_transcription_model_missing">Vali mudel</string>
+    <string name="settings_transcription_default_with_model">Vaikimisi (%1$s)</string>
+    <string name="settings_transcription_no_server">Ühenda serveriga, et seadistada kaugdikteerimine.</string>
+    <string name="settings_transcription_footer">Saadab salvestatud heli seadmesisese kõnetuvastuse asemel ühendatud OpenCode\'i serverisse.</string>
     <string name="settings_models_show_provider">Näita %1$s</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">Sõnumiredaktor</string>
     <string name="settings_sessions_return_key_sends">Enter saadab sõnumi</string>
     <string name="settings_sessions_dictation">Dikteerimine</string>
+    <string name="settings_sessions_remote_dictation">Kaugdikteerimine</string>
     <string name="settings_sessions_send_voice_as_audio">Saada hääl helina</string>
     <string name="settings_sessions_audio_footer">Ühilduvad mudelid kuulevad sinu salvestist. Teksti muutmiseks peata salvestamine enne saatmist.</string>
     <string name="settings_sessions_transcript_header">Vestluse tekst</string>

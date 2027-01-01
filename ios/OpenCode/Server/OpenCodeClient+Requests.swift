@@ -123,12 +123,9 @@ nonisolated extension OpenCodeClient {
     roots: [OpenCodeSession],
     directories: [String]
   ) async throws(OpenCodeClientError) -> OpenCodeAttention {
-    var permissionIDs: Set<String> = []
-    var formIDs: Set<String> = []
-    for requests in try await requestLocationPendingRequests(server, directories: directories) {
-      permissionIDs.formUnion(requests.permissions.map(\.sessionID))
-      formIDs.formUnion(requests.forms.map(\.sessionID).filter { $0 != "global" })
-    }
+    let pending = try await requestLocationPendingRequests(server, directories: directories)
+    let permissionIDs = Set(pending.flatMap(\.permissions).map(\.sessionID))
+    let formIDs = Set(pending.flatMap(\.forms).map(\.sessionID)).subtracting(["global"])
     var knownRoots = Dictionary(roots.map { ($0.id, $0.id) }, uniquingKeysWith: { first, _ in first })
     var approvals: Set<String> = []
     for sessionID in permissionIDs {
@@ -250,12 +247,7 @@ nonisolated extension OpenCodeClient {
       } catch {
         if isGone(error) { throw settled(error, "No longer waiting") }
         guard error.mayHaveReachedServer else { throw error }
-        let pending: Bool
-        do throws(OpenCodeClientError) {
-          pending = try await requestPermissionIsPending(server, sessionID: sessionID, requestID: requestID)
-        } catch {
-          throw error
-        }
+        let pending = try await requestPermissionIsPending(server, sessionID: sessionID, requestID: requestID)
         guard pending else { throw settled(error, "No longer waiting") }
         guard !resent else { throw error }
         AppLog.send.notice("permission reply still pending after \(error.logSummary): resending")

@@ -184,16 +184,13 @@ nonisolated struct ThemeRGBA: Equatable, Hashable, Sendable {
         rgb.b >= -eps && rgb.b <= 1 + eps
     }
 
+    func clamped(_ rgb: (r: Double, g: Double, b: Double)) -> ThemeRGBA {
+      ThemeRGBA(r: min(max(rgb.r, 0), 1), g: min(max(rgb.g, 0), 1), b: min(max(rgb.b, 0), 1), a: a)
+    }
+
     let targetC = max(0, C)
     let direct = toSrgb(targetC)
-    if inGamut(direct) {
-      return ThemeRGBA(
-        r: min(max(direct.r, 0), 1),
-        g: min(max(direct.g, 0), 1),
-        b: min(max(direct.b, 0), 1),
-        a: a
-      )
-    }
+    if inGamut(direct) { return clamped(direct) }
 
     var low = 0.0
     var high = targetC
@@ -205,13 +202,7 @@ nonisolated struct ThemeRGBA: Equatable, Hashable, Sendable {
         high = mid
       }
     }
-    let mapped = toSrgb(low)
-    return ThemeRGBA(
-      r: min(max(mapped.r, 0), 1),
-      g: min(max(mapped.g, 0), 1),
-      b: min(max(mapped.b, 0), 1),
-      a: a
-    )
+    return clamped(toSrgb(low))
   }
 
   /// Perceptually uniform linear interpolation in Cartesian OKLab `(L, a, b)`.

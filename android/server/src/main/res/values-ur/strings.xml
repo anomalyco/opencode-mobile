@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">فولڈر اب موجود نہیں ہے</string>
     <string name="server_error_uploads_unsupported">یہ سرور فائل منسلکات کو سپورٹ نہیں کرتا۔ اپنے کمپیوٹر پر OpenCode کو اپ ڈیٹ کریں۔</string>
     <string name="server_error_archiving_unsupported">یہ سرور آرکائیو کرنے کو سپورٹ نہیں کرتا۔ اپنے کمپیوٹر پر OpenCode کو اپ ڈیٹ کریں۔</string>
+    <string name="server_error_transcription_unsupported">ریموٹ ڈکٹیشن کے لیے اس سرور پر OpenCode کا نیا ورژن درکار ہے۔</string>
+    <string name="server_error_transcription_model_not_found">منتخب کردہ ٹرانسکرپشن ماڈل دستیاب نہیں ہے۔ ترتیبات میں کوئی اور ماڈل منتخب کریں۔</string>
+    <string name="server_error_transcription_model_unsupported">یہ ماڈل ریموٹ ڈکٹیشن کے لیے استعمال نہیں کیا جا سکتا۔ ترتیبات میں کوئی اور ماڈل منتخب کریں، یا OpenCode اپ ڈیٹ کریں۔</string>
+    <string name="server_error_transcription_empty">کوئی آواز ریکارڈ نہیں ہوئی۔</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode کو آپ کے لوکل نیٹ ورک پر موجود آلات تک رسائی کی اجازت نہیں ہے۔ ترتیبات میں OpenCode کے لیے قریبی آلات آن کریں، پھر دوبارہ کوشش کریں۔</string>

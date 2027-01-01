@@ -1,5 +1,14 @@
 package ai.opencode.feature.composer
 
+import ai.opencode.server.OpenCodeClient
+import ai.opencode.server.OpenCodeClientError
+import ai.opencode.server.OpenCodeServer
+import ai.opencode.server.model.OpenCodeJSONValue
+import ai.opencode.server.model.OpenCodeModel
+import ai.opencode.server.model.OpenCodeToolCall
+import ai.opencode.server.model.OpenCodeTranscriptItem
+import ai.opencode.server.model.TranscriptionModel
+import ai.opencode.server.model.TranscriptionSupport
 import android.speech.ModelDownloadListener
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -7,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.delay
@@ -16,11 +26,13 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Presses, stops and cancels against a fake microphone and model: each only
@@ -541,5 +553,215 @@ class LiveDictationTests {
         adopting.join()
         settle()
         assertFalse("the mic outlived its cancelled press", fake.micIsOn)
+    }
+
+    @Test fun serverModelSkipsWarmModelAndKeepsRetryFileOnTimeout() = runBlocking {
+        val localLoads = AtomicInteger(0)
+        val serverLoads = AtomicInteger(0)
+        val modelStarted = AtomicBoolean(false)
+        val cancelledModels = AtomicInteger(0)
+        val releaseEnds = Log<DictationEnd>()
+        val engine = DictationEngine(
+            isPermissionGranted = { true },
+            requestPermission = { true },
+            claimSession = { 1 },
+            sessionOwner = { 1 },
+            startCapture = { _, _ -> DictationCapture(DictationAudioFormat(16_000, 1)) {} },
+            releaseSession = { end, _ -> releaseEnds.append(end) },
+            loadModel = { localLoads.incrementAndGet(); error("server press must not load SpeechRecognizer") },
+            loadServerModel = { input ->
+                serverLoads.incrementAndGet()
+                check(input.context?.useServer == true)
+                DictationModel(
+                    start = { _, _ ->
+                        modelStarted.set(true)
+                        Channel(Channel.UNLIMITED)
+                    },
+                    finish = { awaitCancellation() },
+                    cancel = { cancelledModels.incrementAndGet() },
+                    finishTimeout = 80.milliseconds,
+                    saveRetryAudio = { "/tmp/retry-test.wav" },
+                )
+            },
+        )
+        val dictation = LiveDictation(engine)
+        val press = dictation.begin(DictationInput(context = DictationContext(useServer = true)))
+        val stream = dictation.start(press)
+        until { modelStarted.get() }
+        dictation.stop(press)
+
+        val end = stream.receiveCatching()
+        assertTrue(end.isClosed)
+        val error = end.exceptionOrNull()
+        assertTrue("Expected TimedOut, got $error", error is DictationError.TimedOut)
+        assertEquals("/tmp/retry-test.wav", (error as DictationError.TimedOut).retryFile)
+        assertEquals("Couldn’t transcribe dictation. The request timed out.", error.message)
+        assertEquals(0, localLoads.get())
+        assertEquals(1, serverLoads.get())
+        assertEquals(1, cancelledModels.get())
+        assertEquals(listOf(DictationEnd.Failed), releaseEnds.value)
+    }
+
+    @Test fun transcriptionPromptOrdersAndCoalescesContextLines() {
+        assertEquals(null, buildTranscriptionPrompt(null, emptyList(), "  ", null))
+        assertEquals(null, buildTranscriptionPrompt("  ", listOf(TranscriptionTurn(true, " ")), " ", " "))
+        assertEquals(
+            listOf(
+                TranscriptionTurn(false, "First reply"),
+                TranscriptionTurn(true, "Second question"),
+                TranscriptionTurn(false, "Third part A"),
+                TranscriptionTurn(false, "Third part B"),
+            ),
+            extractTranscriptionTurns(
+                listOf(
+                    OpenCodeTranscriptItem.AssistantMarkdown(id = "a1", text = " First reply "),
+                    OpenCodeTranscriptItem.UserText(id = "u1", text = "Second question"),
+                    OpenCodeTranscriptItem.Tool(
+                        id = "t1",
+                        call = OpenCodeToolCall(
+                            callID = "t1",
+                            name = "read",
+                            status = OpenCodeToolCall.Status.Completed,
+                            input = OpenCodeJSONValue.Null,
+                            output = emptyList(),
+                            metadata = emptyMap(),
+                        ),
+                    ),
+                    OpenCodeTranscriptItem.AssistantMarkdown(id = "a2", text = "Third part A"),
+                    OpenCodeTranscriptItem.AssistantMarkdown(id = "a3", text = "Third part B"),
+                    OpenCodeTranscriptItem.AssistantMarkdown(id = "a4", text = "   "),
+                ),
+            ),
+        )
+        val turns = listOf(
+            TranscriptionTurn(isUser = false, text = "First reply"),
+            TranscriptionTurn(isUser = true, text = "Second question"),
+            TranscriptionTurn(isUser = false, text = "Third part A"),
+            TranscriptionTurn(isUser = false, text = "Third part B"),
+            TranscriptionTurn(isUser = false, text = "  "),
+        )
+        assertEquals(
+            """
+            directory: /repo/demo
+            Assistant: First reply
+            User: Second question
+            Assistant: Third part A
+            Third part B
+            current draft
+            Names
+            """.trimIndent(),
+            buildTranscriptionPrompt("/repo/demo", turns, " current draft ", " Names "),
+        )
+    }
+
+    @Test fun transcriptionPromptWeightsAndBudgetSnapWords() {
+        assertEquals(1, transcriptionCharWeight('a'.code))
+        assertEquals(1, transcriptionCharWeight(' '.code))
+        assertEquals(3, transcriptionCharWeight('中'.code))
+        assertEquals(3, transcriptionTextWeight("😀"))
+
+        val cjk = "User: " + "字".repeat(1197)
+        assertEquals(cjk, buildTranscriptionPrompt(null, listOf(TranscriptionTurn(true, "字".repeat(2000))), "", null))
+
+        val words = "prefixword " + "b".repeat(4000) + " tailword"
+        assertEquals("User: tailword", buildTranscriptionPrompt(null, listOf(TranscriptionTurn(true, words)), "", null))
+
+        val unbroken = buildTranscriptionPrompt(null, listOf(TranscriptionTurn(true, "z".repeat(5000))), "", null)
+        assertEquals("User: " + "z".repeat(3592), unbroken)
+        assertEquals(TRANSCRIPTION_CONTEXT_BUDGET, transcriptionTextWeight(unbroken!!))
+
+        val draft = "d".repeat(200)
+        val custom = "c".repeat(100)
+        val remainingAfterReserved = TRANSCRIPTION_CONTEXT_BUDGET - (200 + 3) - (100 + 3)
+        val expectedCount = (remainingAfterReserved - USER_PREFIX_WEIGHT) / 3
+        val expectedCjk = "字".repeat(expectedCount)
+        val budgetPrompt = buildTranscriptionPrompt(null, listOf(TranscriptionTurn(true, "字".repeat(2000))), draft, custom)
+        assertEquals("User: $expectedCjk\n$draft\n$custom", budgetPrompt)
+    }
+
+    private suspend fun remoteDictationError(
+        context: DictationContext,
+        client: OpenCodeClient,
+        retryStore: DictationRetryStore,
+    ): DictationError? {
+        val input = DictationInput(context = context)
+        input.append(DictationBuffer(ShortArray(160), TARGET))
+        val model = remoteDictationModel(context, client, retryStore)
+        val results = model.start(input, TARGET)
+        input.end()
+        val error = results.receiveCatching().exceptionOrNull()
+        model.finish()
+        return error as? DictationError
+    }
+
+    @Test fun unsupportedServerReportsServerUnsupportedWithoutSavingAudio() = runBlocking {
+        var saved = false
+        val retryStore = DictationRetryStore(
+            save = { saved = true; "/tmp/retry.wav" },
+            read = { null },
+            delete = {},
+            clearAll = {},
+        )
+        val client = OpenCodeClient.testValue.copy(
+            transcriptionModels = { _, _ -> emptyList() },
+            transcriptionSupport = { TranscriptionSupport.Unsupported },
+        )
+        val server = OpenCodeServer(url = "https://example.invalid", username = "user", password = "secret")
+        val error = remoteDictationError(DictationContext(useServer = true, server = server), client, retryStore)
+        assertTrue("Expected ServerUnsupported, got $error", error is DictationError.ServerUnsupported)
+        assertEquals("This server needs a newer OpenCode for remote dictation.", error?.errorDescription)
+        assertNull(error?.retryFile)
+        assertFalse(saved)
+    }
+
+    @Test fun unsupportedTranscriptionRouteReportsServerUnsupportedWithoutSavingAudio() = runBlocking {
+        var saved = false
+        val retryStore = DictationRetryStore(
+            save = { saved = true; "/tmp/retry.wav" },
+            read = { null },
+            delete = {},
+            clearAll = {},
+        )
+        val helium = TranscriptionModel(
+            model = OpenCodeModel(modelID = "gemini-helium", providerID = "opencode", name = "Gemini Helium"),
+            isDedicated = false,
+        )
+        val client = OpenCodeClient.testValue.copy(
+            transcriptionModels = { _, _ -> listOf(helium) },
+            transcribe = { _, _ ->
+                throw OpenCodeClientError("This server needs a newer OpenCode for remote dictation.", statusCode = 404, isUnsupported = true)
+            },
+        )
+        val server = OpenCodeServer(url = "https://example.invalid", username = "user", password = "secret")
+        val error = remoteDictationError(DictationContext(useServer = true, server = server), client, retryStore)
+        assertTrue("Expected ServerUnsupported, got $error", error is DictationError.ServerUnsupported)
+        assertEquals("This server needs a newer OpenCode for remote dictation.", error?.errorDescription)
+        assertNull(error?.retryFile)
+        assertFalse(saved)
+    }
+
+    @Test fun missingServerReportsNoServerAndKeepsRetryAudio() = runBlocking {
+        var saved = false
+        val retryStore = DictationRetryStore(
+            save = { saved = true; "/tmp/retry.wav" },
+            read = { null },
+            delete = {},
+            clearAll = {},
+        )
+        val context = DictationContext(useServer = true)
+        val error = remoteDictationError(context, OpenCodeClient.testValue, retryStore)
+        assertTrue("Expected ServerFailed, got $error", error is DictationError.ServerFailed)
+        assertEquals("Connect to an OpenCode server to use remote dictation.", error?.errorDescription)
+        assertEquals("/tmp/retry.wav", error?.retryFile)
+        assertTrue(saved)
+
+        val retryError = try {
+            retryRemoteDictation("/tmp/retry.wav", context, OpenCodeClient.testValue, retryStore)
+            fail("Expected ServerFailed")
+            throw AssertionError()
+        } catch (failed: DictationError.ServerFailed) {
+            failed
+        }
+        assertEquals("Connect to an OpenCode server to use remote dictation.", retryError.message)
     }
 }

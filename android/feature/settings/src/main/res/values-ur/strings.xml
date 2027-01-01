@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">ماڈلز تلاش کریں</string>
+    <string name="settings_transcription_model">ماڈل</string>
+    <string name="settings_transcription_variant">قسم</string>
+    <string name="settings_transcription_advanced">اعلیٰ</string>
+    <string name="settings_transcription_language">زبان</string>
+    <string name="settings_transcription_language_placeholder">آٹو</string>
+    <string name="settings_transcription_language_footer">زبان کا اختیاری اشارہ، جیسے en یا zh۔ خودکار شناخت کے لیے خالی چھوڑ دیں۔</string>
+    <string name="settings_transcription_prompt">پرامپٹ</string>
+    <string name="settings_transcription_prompt_placeholder">نام، اصطلاحات، یا سیاق و سباق</string>
+    <string name="settings_transcription_prompt_footer">ہجے اور عبارت میں رہنمائی کرتا ہے۔ حالیہ سیشن کا سیاق و سباق اور آپ کا موجودہ ڈرافٹ خودکار طور پر شامل ہو جاتے ہیں۔</string>
+    <string name="settings_transcription_no_models">کوئی ہم آہنگ ماڈل نہیں</string>
+    <string name="settings_transcription_no_models_description">اس سرور پر کوئی ٹرانسکرپشن ماڈل یا آڈیو کی صلاحیت والا ماڈل منسلک کریں۔</string>
+    <string name="settings_transcription_no_matching_models">کوئی مماثل ماڈل نہیں</string>
+    <string name="settings_transcription_model_missing">ماڈل منتخب کریں</string>
+    <string name="settings_transcription_default_with_model">طے شدہ (%1$s)</string>
+    <string name="settings_transcription_no_server">ریموٹ ڈکٹیشن ترتیب دینے کے لیے کسی سرور سے منسلک ہوں۔</string>
+    <string name="settings_transcription_footer">ریکارڈ شدہ آڈیو کو ڈیوائس پر آواز کی شناخت کے بجائے منسلک OpenCode سرور پر بھیجتا ہے۔</string>
     <string name="settings_models_show_provider">%1$s دکھائیں</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">کمپوزر</string>
     <string name="settings_sessions_return_key_sends">ریٹرن کلید سے بھیجیں</string>
     <string name="settings_sessions_dictation">بول کر لکھنا</string>
+    <string name="settings_sessions_remote_dictation">ریموٹ ڈکٹیشن</string>
     <string name="settings_sessions_send_voice_as_audio">آواز بطور آڈیو بھیجیں</string>
     <string name="settings_sessions_audio_footer">ہم آہنگ ماڈلز آپ کی ریکارڈنگ سنتے ہیں۔ متن میں ترمیم کرنے کے لیے بھیجنے سے پہلے روک دیں۔</string>
     <string name="settings_sessions_transcript_header">ٹرانسکرپٹ</string>

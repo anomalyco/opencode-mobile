@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Gözleg modelleri</string>
+    <string name="settings_transcription_model">Model</string>
+    <string name="settings_transcription_variant">Görnüş</string>
+    <string name="settings_transcription_advanced">Ösen</string>
+    <string name="settings_transcription_language">Dil</string>
+    <string name="settings_transcription_language_placeholder">Awto</string>
+    <string name="settings_transcription_language_footer">Islege görä dil görkezmesi, mysal üçin en ýa-da zh. Awtomatik anyklamak üçin boş goýuň.</string>
+    <string name="settings_transcription_prompt">Prompt</string>
+    <string name="settings_transcription_prompt_placeholder">Atlar, terminler ýa-da kontekst</string>
+    <string name="settings_transcription_prompt_footer">Dogry ýazuwa we aňlatmalara kömek edýär. Soňky sessiýanyň konteksti we häzirki garalamaňyz awtomatik goşulýar.</string>
+    <string name="settings_transcription_no_models">Utgaşykly model ýok</string>
+    <string name="settings_transcription_no_models_description">Bu serwerde transkripsiýa modelini ýa-da ses goldawly modeli birikdiriň.</string>
+    <string name="settings_transcription_no_matching_models">Gabat gelýän model ýok</string>
+    <string name="settings_transcription_model_missing">Model saýlaň</string>
+    <string name="settings_transcription_default_with_model">Bellenen (%1$s)</string>
+    <string name="settings_transcription_no_server">Uzakdan ses bilen ýazmagy sazlamak üçin serwere birigiň.</string>
+    <string name="settings_transcription_footer">Ýazga alnan sesi enjamdaky ses tanaýjynyň ýerine birikdirilen OpenCode serwerine iberýär.</string>
     <string name="settings_models_show_provider">%1$s görkez</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">Habar ýazmak</string>
     <string name="settings_sessions_return_key_sends">Enter düwmesi iberýär</string>
     <string name="settings_sessions_dictation">Ses bilen ýazmak</string>
+    <string name="settings_sessions_remote_dictation">Uzakdan ses bilen ýazmak</string>
     <string name="settings_sessions_send_voice_as_audio">Sesi audio görnüşinde iber</string>
     <string name="settings_sessions_audio_footer">Gabat gelýän modeller ses ýazgyňyzy eşidýär. Teksti üýtgetmek üçin ibermezden öň ýazgyny durzuň.</string>
     <string name="settings_sessions_transcript_header">Ýazgy</string>

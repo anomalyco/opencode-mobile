@@ -180,18 +180,15 @@ nonisolated final class NetworkPathMonitor: Sendable {
   /// preview poster artwork) defer when Low Data Mode (`isConstrained`) is on,
   /// or when Low Power Mode is active on an expensive cellular/hotspot link.
   var shouldDeferLargePrefetch: Bool {
-    guard let snapshot = current else { return false }
-    return Self.shouldDeferLargePrefetch(
-      snapshot: snapshot,
+    Self.shouldDeferLargePrefetch(
+      snapshot: current,
       isLowPowerModeEnabled: ProcessInfo.processInfo.isLowPowerModeEnabled
     )
   }
 
   static func shouldDeferLargePrefetch(snapshot: Snapshot?, isLowPowerModeEnabled: Bool = false) -> Bool {
     guard let snapshot else { return false }
-    if snapshot.isConstrained { return true }
-    if snapshot.isExpensive && isLowPowerModeEnabled { return true }
-    return false
+    return snapshot.isConstrained || (snapshot.isExpensive && isLowPowerModeEnabled)
   }
 
   /// Every path from now on, starting with the current one when known.

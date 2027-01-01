@@ -48,6 +48,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Modellek keresése</string>
+    <string name="settings_transcription_model">Modell</string>
+    <string name="settings_transcription_variant">Változat</string>
+    <string name="settings_transcription_advanced">Haladó</string>
+    <string name="settings_transcription_language">Nyelv</string>
+    <string name="settings_transcription_language_placeholder">Automatikus</string>
+    <string name="settings_transcription_language_footer">Nem kötelező nyelvi jelzés, például en vagy zh. Hagyja üresen az automatikus felismeréshez.</string>
+    <string name="settings_transcription_prompt">Utasítás</string>
+    <string name="settings_transcription_prompt_placeholder">Nevek, kifejezések vagy kontextus</string>
+    <string name="settings_transcription_prompt_footer">Segíti a helyesírást és a megfogalmazást. A legutóbbi munkamenet kontextusa és az aktuális piszkozat automatikusan hozzáadódik.</string>
+    <string name="settings_transcription_no_models">Nincsenek kompatibilis modellek</string>
+    <string name="settings_transcription_no_models_description">Csatlakoztasson egy átíró vagy hangot támogató modellt ezen a szerveren.</string>
+    <string name="settings_transcription_no_matching_models">Nincsenek egyező modellek</string>
+    <string name="settings_transcription_model_missing">Válasszon modellt</string>
+    <string name="settings_transcription_default_with_model">Alapértelmezett (%1$s)</string>
+    <string name="settings_transcription_no_server">Csatlakozzon egy kiszolgálóhoz a távoli diktálás beállításához.</string>
+    <string name="settings_transcription_footer">A felvett hangot az eszköz beszédfelismerője helyett a csatlakoztatott OpenCode szerverre küldi.</string>
     <string name="settings_models_show_provider">%1$s megjelenítése</string>
 
     <!-- Notifications -->
@@ -65,6 +81,7 @@
     <string name="settings_sessions_composer_header">Üzenetszerkesztő</string>
     <string name="settings_sessions_return_key_sends">Küldés az Enter billentyűvel</string>
     <string name="settings_sessions_dictation">Diktálás</string>
+    <string name="settings_sessions_remote_dictation">Távoli diktálás</string>
     <string name="settings_sessions_send_voice_as_audio">Beszéd küldése hangként</string>
     <string name="settings_sessions_audio_footer">A kompatibilis modellek hallják a felvételt. A szöveg szerkesztéséhez küldés előtt állítsd le a felvételt.</string>
     <string name="settings_sessions_transcript_header">Átirat</string>

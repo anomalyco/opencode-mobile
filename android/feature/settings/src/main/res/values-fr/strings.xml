@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Rechercher des modèles</string>
+    <string name="settings_transcription_model">Modèle</string>
+    <string name="settings_transcription_variant">Variante</string>
+    <string name="settings_transcription_advanced">Avancé</string>
+    <string name="settings_transcription_language">Langue</string>
+    <string name="settings_transcription_language_placeholder">Automatique</string>
+    <string name="settings_transcription_language_footer">Indication de langue facultative, comme en ou zh. Laissez vide pour la détection automatique.</string>
+    <string name="settings_transcription_prompt">Invite</string>
+    <string name="settings_transcription_prompt_placeholder">Noms, termes ou contexte</string>
+    <string name="settings_transcription_prompt_footer">Guide l’orthographe et la formulation. Le contexte récent de la session et votre brouillon actuel sont ajoutés automatiquement.</string>
+    <string name="settings_transcription_no_models">Aucun modèle compatible</string>
+    <string name="settings_transcription_no_models_description">Connectez un modèle de transcription ou prenant en charge l’audio sur ce serveur.</string>
+    <string name="settings_transcription_no_matching_models">Aucun modèle correspondant</string>
+    <string name="settings_transcription_model_missing">Choisir un modèle</string>
+    <string name="settings_transcription_default_with_model">Par défaut (%1$s)</string>
+    <string name="settings_transcription_no_server">Connectez-vous à un serveur pour configurer la dictée à distance.</string>
+    <string name="settings_transcription_footer">Envoie l’audio enregistré au serveur OpenCode connecté au lieu de la reconnaissance vocale de l’appareil.</string>
     <string name="settings_models_show_provider">Afficher %1$s</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Zone de saisie</string>
     <string name="settings_sessions_return_key_sends">Envoyer avec la touche Entrée</string>
     <string name="settings_sessions_dictation">Dictée</string>
+    <string name="settings_sessions_remote_dictation">Dictée à distance</string>
     <string name="settings_sessions_send_voice_as_audio">Envoyer la voix en audio</string>
     <string name="settings_sessions_audio_footer">Les modèles compatibles entendent votre enregistrement. Pour modifier le texte, arrêtez l’enregistrement avant l’envoi.</string>
     <string name="settings_sessions_transcript_header">Transcription</string>

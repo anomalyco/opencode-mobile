@@ -10,6 +10,8 @@ final class CatchUpCardSurfaceView: UIView {
     didSet {
       guard locksSafeAreaInsets != oldValue else { return }
       safeAreaInsetsDidChange()
+      setNeedsLayout()
+      for subview in subviews { subview.setNeedsLayout() }
     }
   }
 

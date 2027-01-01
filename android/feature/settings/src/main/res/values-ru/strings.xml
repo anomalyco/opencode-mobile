@@ -50,6 +50,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Поиск моделей</string>
+    <string name="settings_transcription_model">Модель</string>
+    <string name="settings_transcription_variant">Вариант</string>
+    <string name="settings_transcription_advanced">Дополнительно</string>
+    <string name="settings_transcription_language">Язык</string>
+    <string name="settings_transcription_language_placeholder">Авто</string>
+    <string name="settings_transcription_language_footer">Необязательная подсказка языка, например en или zh. Оставьте пустым для автоопределения.</string>
+    <string name="settings_transcription_prompt">Промпт</string>
+    <string name="settings_transcription_prompt_placeholder">Имена, термины или контекст</string>
+    <string name="settings_transcription_prompt_footer">Помогает с правописанием и формулировками. Контекст недавней сессии и текущий черновик добавляются автоматически.</string>
+    <string name="settings_transcription_no_models">Нет совместимых моделей</string>
+    <string name="settings_transcription_no_models_description">Подключите на этом сервере модель транскрибации или модель с поддержкой аудио.</string>
+    <string name="settings_transcription_no_matching_models">Нет подходящих моделей</string>
+    <string name="settings_transcription_model_missing">Выберите модель</string>
+    <string name="settings_transcription_default_with_model">По умолчанию (%1$s)</string>
+    <string name="settings_transcription_no_server">Подключитесь к серверу, чтобы настроить удалённую диктовку.</string>
+    <string name="settings_transcription_footer">Отправляет записанное аудио на подключённый сервер OpenCode, а не распознаёт речь на устройстве.</string>
     <string name="settings_models_show_provider">Показать %1$s</string>
 
     <!-- Notifications -->
@@ -67,6 +83,7 @@
     <string name="settings_sessions_composer_header">Поле ввода</string>
     <string name="settings_sessions_return_key_sends">Отправка клавишей Enter</string>
     <string name="settings_sessions_dictation">Диктовка</string>
+    <string name="settings_sessions_remote_dictation">Удалённая диктовка</string>
     <string name="settings_sessions_send_voice_as_audio">Отправлять голос как аудио</string>
     <string name="settings_sessions_audio_footer">Совместимые модели слышат вашу запись. Чтобы отредактировать текст, остановите запись перед отправкой.</string>
     <string name="settings_sessions_transcript_header">Переписка</string>

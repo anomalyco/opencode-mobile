@@ -701,9 +701,14 @@ extra attempts; the identity is observational only (network-resilience.md).
   with a lock target; nothing travels across the composer and nothing uses blur or
   symbol transitions. Reduce Motion: height at once, opacity only.
   `testDictationFoldsTheComposerIntoACrispBar`.
-- Recording starts at touch-down, held or tapped: the mic's touch is UIKit's
-  (`MicPressRecognizer`), and `micPressBegan` starts the mic from the reducer
-  (`DictationClient.begin`). Tap vs hold is decided at lift.
+- A press commits on a clean tap release or after a short still hold (0.15 s,
+  `DictationHoldTracker`): a brush, a slide past the tap slop, or a system
+  cancellation before then starts nothing. The mic's touch is UIKit's
+  (`MicPressRecognizer`); committing sends `micPressBegan`, which starts the
+  mic from the reducer (`DictationClient.begin`). Tap vs hold is decided at
+  lift, including the finger's final position on lift. An uncommitted lift
+  while the app is inactive starts nothing, and a committed tap going
+  inactive takes the interruption policy instead of locking.
 - Every press has a token (`dictationPress`): late stops/cancels only end their own
   press; one landing before the mic started keeps it from ever starting. A press never
   claims the session once a call has, and none starts while a call holds the composer
@@ -727,7 +732,7 @@ extra attempts; the identity is observational only (network-resilience.md).
   Inside the composer's glass, opacity and `accessibilityHidden` never reach VoiceOver or
   Voice Control. `ComposerTouchTargetTests`, `RequestAnswerTests`.
 - `DictationLatency` measures from the touch timestamp.
-  `testHoldStartsCaptureAtTouchDownLikeATap`.
+  `testHoldCommitsAfterAStillHoldLikeATap`.
 - **Dictation audio** (`DictationAudio`, `Composer/DictationAudio.swift`; presses in
   `LiveDictation`, `Composer/LiveDictation.swift`). Dictation listens
   alongside whatever plays and never as a call: `.playAndRecord`, mode `.default`,
@@ -792,10 +797,13 @@ extra attempts; the identity is observational only (network-resilience.md).
   (`DictationError.userMessage`); typing clears any stale composer error.
   `DictationAudioTests`, `DictationHoldReportingTests`, `LiveDictationTests`.
 - A recording survives backgrounding and session switches but never sends on its own:
-  a pending send lands in the draft; a held touch ending while inactive locks instead.
-  An audio interruption finalizes into the draft, unsent. On a switch the new detail
-  adopts the recording locked (`HomeFeature.State.carryDictation`); what was typed
-  beside it returns to its own session (`sharedDrafts`).
+  a pending send lands in the draft. A held touch ending while inactive or taken by
+  the system locks when setup is preparing (the permission prompt), a slide-up lock
+  is armed, or audio or words were captured; one interrupted before any content was
+  recorded cancels instead (`DictationHoldTracker.interruption`). An audio interruption finalizes into the draft,
+  unsent. On a switch the new detail adopts the recording locked
+  (`HomeFeature.State.carryDictation`); what was typed beside it returns to its own
+  session (`sharedDrafts`).
 - Hands-free recording shows a Live Activity (`DictationLiveActivity`: mic, session
   title or “New session”, timer, Stop). Its Stop (`StopDictationIntent`) finishes into
   the draft and never sends.
@@ -1180,6 +1188,28 @@ extra attempts; the identity is observational only (network-resilience.md).
   “Subagent”. An MCP form's `metadata.message` (what the server is asking for, such as
   the command to approve) is drawn as plain text above the prompt in the dock and above
   the fields in the sheet, unless it only repeats the prompt.
+- `RequestArrivalGuard` holds approvals and form submits (the bar's Send for
+  questions and forms included) for 800 ms after a request takes the dock while the
+  screen is open: an arrival, the next queued request, or one picked from the queue.
+  Picking an answer, moving to another page, or a custom mark that changes the answer
+  releases it; typing in the bar doesn't. Explicit Deny (the button or inline feedback
+  composer) and Dismiss are never held, and opening the sheet keeps the guard. A request
+  already waiting in a restored snapshot or inherited by a subagent starts unguarded.
+  Only an action the reducer accepted shows progress.
+  Reducer tests opt in through `SessionTimers.requestArrivalGuard`
+  (`RequestArrivalGuardTests`).
+- `OpenCodePermissionRequest` parses once, as it decodes, a trimmed `message`, a
+  `handoff`'s `metadata.message` as `handoffMessage`, every edited file in `filePreviews`
+  (`filePreview` is the first; an entry without a name borrows a resource only when that
+  match is unambiguous), `detail` (`artifact_publish` targets and `external_directory`
+  scope, where any `*` means anywhere) and, independently of it, `automation` (set for
+  every unattended grant, named or not). Except for `message` and `filePreview`, the
+  dock doesn't render these yet (`PermissionDetailTests`).
+- A form field marked `hidden` is never asked. Its default still goes with the answer,
+  and later fields' conditions still read it. A form with one active asked field beside
+  hidden ones still docks; when hidden defaults leave no active field it opens the sheet,
+  and a docked optional form field can be sent unanswered like the sheet's. `placeholder`
+  decodes but isn't drawn yet (`HiddenFormFieldTests`).
 - Switching into a session whose snapshot was answering a request while a live standard
   call owns audio (or starting a call from a pushed subagent) ends `isAnsweringRequest` at once
   (`HomeFeature.finishDetailTransition`, `startCallOnTop`). When `SessionView` switches

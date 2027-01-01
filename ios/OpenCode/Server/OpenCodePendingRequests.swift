@@ -7,24 +7,79 @@ nonisolated struct OpenCodePermissionRequest: Equatable, Identifiable, Decodable
     var id: String
   }
 
+  struct FilePreview: Equatable, Sendable {
+    var file: String
+    var patch: String
+  }
+
   var id: String
   var sessionID: String
-  var action: String
-  var resources: [String]
+  // What the parsed fields below come from never changes after init.
+  let action: String
+  let resources: [String]
   var save: [String]?
-  var metadata: [String: OpenCodeJSONValue]? = nil
-  var source: Source? = nil
-  var message: String? = nil
+  let metadata: [String: OpenCodeJSONValue]?
+  var source: Source?
+  /// Why the server asks, as a permission policy hook gave it.
+  let message: String?
+  /// What a `handoff` would pass from a side thread to the main agent.
+  let handoffMessage: String?
+  /// Every edited file's unified diff (`metadata.files`), in the server's order.
+  let filePreviews: [FilePreview]
+  let detail: OpenCodePermissionDetail?
+  /// Set when approval is a standing grant for an automation, beside what
+  /// `detail` says it covers.
+  let automation: OpenCodePermissionAutomation?
 
-  /// An edit's unified diff (`metadata.files[0].patch`) and its file.
+  init(
+    id: String,
+    sessionID: String,
+    action: String,
+    resources: [String],
+    save: [String]? = nil,
+    metadata: [String: OpenCodeJSONValue]? = nil,
+    source: Source? = nil,
+    message: String? = nil
+  ) {
+    self.id = id
+    self.sessionID = sessionID
+    self.action = action
+    self.resources = resources
+    self.save = save
+    self.metadata = metadata
+    self.source = source
+    self.message = message?.permissionText
+    let fields = metadata ?? [:]
+    handoffMessage = action == "handoff" ? fields.permissionText("message") : nil
+    filePreviews = FilePreview.parse(resources: resources, metadata: fields)
+    detail = OpenCodePermissionDetail.parse(action: action, resources: resources, metadata: fields)
+    automation = OpenCodePermissionAutomation.parse(metadata: fields)
+  }
+
+  private enum CodingKeys: String, CodingKey {
+    case id, sessionID, action, resources, save, metadata, source, message
+  }
+
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    self.init(
+      id: try container.decode(String.self, forKey: .id),
+      sessionID: try container.decode(String.self, forKey: .sessionID),
+      action: try container.decode(String.self, forKey: .action),
+      resources: try container.decode([String].self, forKey: .resources),
+      save: try container.decodeIfPresent([String].self, forKey: .save),
+      metadata: try container.decodeIfPresent([String: OpenCodeJSONValue].self, forKey: .metadata),
+      source: try container.decodeIfPresent(Source.self, forKey: .source),
+      // A message that isn't text never costs the request itself.
+      message: try? container.decodeIfPresent(String.self, forKey: .message)
+    )
+  }
+
+  /// The first of `filePreviews`.
   var filePreview: (file: String, patch: String)? {
-    guard case let .array(files)? = metadata?["files"],
-          let first = files.first?.object,
-          let patch = first["patch"]?.string?.nonEmpty else { return nil }
-    return (first["file"]?.string ?? resources.first ?? "", patch)
+    filePreviews.first.map { ($0.file, $0.patch) }
   }
 }
-
 nonisolated enum OpenCodePermissionReply: String, Encodable, Equatable, Sendable {
   case once
   case always

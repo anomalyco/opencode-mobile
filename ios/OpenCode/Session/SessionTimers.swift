@@ -11,11 +11,13 @@ nonisolated struct SessionTimers: Equatable, Sendable {
   /// A reader back at the end lets go of the history they paged through.
   var windowReset = true
   var permissionNotice = true
+  /// Answers are held for a moment after a request takes the dock.
+  var requestArrivalGuard = true
 }
 
 nonisolated extension SessionTimers: DependencyKey {
   static let liveValue = Self()
-  static let testValue = Self(watchdog: false, runEndCheck: false, requestRetry: false, windowReset: false, permissionNotice: false)
+  static let testValue = Self(watchdog: false, runEndCheck: false, requestRetry: false, windowReset: false, permissionNotice: false, requestArrivalGuard: false)
 }
 
 nonisolated extension DependencyValues {

@@ -109,6 +109,16 @@ final class SessionPageStack: NSObject {
     return pan
   }()
 
+  var safeAreaRegions: SafeAreaRegions = .all {
+    didSet {
+      guard safeAreaRegions != oldValue else { return }
+      for page in pages {
+        page.host.safeAreaRegions = safeAreaRegions
+        page.host.view.setNeedsLayout()
+      }
+    }
+  }
+
   var reducedMotion = false {
     didSet {
       guard reducedMotion != oldValue, !pages.isEmpty else { return }
@@ -270,6 +280,7 @@ final class SessionPageStack: NSObject {
     container.layer.shadowOffset = .zero
 
     let host = UIHostingController(rootView: item.view)
+    host.safeAreaRegions = safeAreaRegions
     host.view.backgroundColor = ThemePalette.uiCanvas
     host.view.insetsLayoutMarginsFromSafeArea = false
     host.view.frame = container.bounds

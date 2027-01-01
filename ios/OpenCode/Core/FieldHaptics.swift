@@ -52,17 +52,7 @@ final class LiveFieldHaptics {
   /// Nothing plays while the app isn't active, or in a lab run whose
   /// recordings stand in for the haptics (`LiveHaptics`'s rule).
   private var canPlay: Bool {
-    UIApplication.shared.applicationState == .active && !isLabRunWithoutHardwareHaptics
-  }
-
-  private var isLabRunWithoutHardwareHaptics: Bool {
-#if DEBUG
-    let env = ProcessInfo.processInfo.environment
-    if env["OPENCODE_LAB_VOICE_HAPTICS"] != nil { return false }
-    return VoiceLabDemo.isEnabled || VoiceLabDemo.hasStandInServer || env["OPENCODE_LAB_SERVER_URL"] != nil
-#else
-    return false
-#endif
+    UIApplication.shared.applicationState == .active && !LiveHaptics.isLabRunWithoutHardwareHaptics
   }
 
   // MARK: Core Haptics
@@ -162,13 +152,7 @@ final class LiveFieldHaptics {
   /// again for the next touch.
   private func reset() {
     stopped()
-    guard let engine else { return }
-    do {
-      try engine.start()
-      isRunning = true
-    } catch {
-      logFailure(error)
-    }
+    if engine != nil { _ = start() }
   }
 
   /// A full-intensity 30 s event, silent until the finger moves it.

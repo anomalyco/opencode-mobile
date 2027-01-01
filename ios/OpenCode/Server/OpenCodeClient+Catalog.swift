@@ -8,13 +8,7 @@ nonisolated extension OpenCodeClient {
     _ server: OpenCodeServer,
     directory: String?
   ) async throws(OpenCodeClientError) -> [OpenCodeAutocompleteSkill] {
-    let payload: DataPayload<[OpenCodeAutocompleteSkill]> = try await request(
-      path: "/api/skill",
-      query: locationQuery(directory),
-      timeout: 20,
-      server: server
-    )
-    return payload.data
+    try await requestList("/api/skill", server, directory: directory)
   }
 
   @concurrent
@@ -22,13 +16,8 @@ nonisolated extension OpenCodeClient {
     _ server: OpenCodeServer,
     directory: String?
   ) async throws(OpenCodeClientError) -> [OpenCodeAutocompleteAgent] {
-    let payload: DataPayload<[OpenCodeAutocompleteAgent]> = try await request(
-      path: "/api/agent",
-      query: locationQuery(directory),
-      timeout: 20,
-      server: server
-    )
-    return payload.data.filter { !$0.hidden && $0.mode != "primary" }
+    let agents: [OpenCodeAutocompleteAgent] = try await requestList("/api/agent", server, directory: directory)
+    return agents.filter { !$0.hidden && $0.mode != "primary" }
   }
 
   @concurrent
@@ -36,13 +25,7 @@ nonisolated extension OpenCodeClient {
     _ server: OpenCodeServer,
     directory: String?
   ) async throws(OpenCodeClientError) -> [OpenCodeAutocompleteAgent] {
-    let payload: DataPayload<[OpenCodeAutocompleteAgent]> = try await request(
-      path: "/api/agent",
-      query: locationQuery(directory),
-      timeout: 20,
-      server: server
-    )
-    return OpenCodeAutocompleteAgent.choosable(payload.data)
+    OpenCodeAutocompleteAgent.choosable(try await requestList("/api/agent", server, directory: directory))
   }
 
   @concurrent
@@ -66,8 +49,16 @@ nonisolated extension OpenCodeClient {
     _ server: OpenCodeServer,
     directory: String?
   ) async throws(OpenCodeClientError) -> [OpenCodeAutocompleteCommand] {
-    let payload: DataPayload<[OpenCodeAutocompleteCommand]> = try await request(
-      path: "/api/command",
+    try await requestList("/api/command", server, directory: directory)
+  }
+
+  private static func requestList<Item: Decodable & Sendable>(
+    _ path: String,
+    _ server: OpenCodeServer,
+    directory: String?
+  ) async throws(OpenCodeClientError) -> [Item] {
+    let payload: DataPayload<[Item]> = try await request(
+      path: path,
       query: locationQuery(directory),
       timeout: 20,
       server: server
@@ -255,27 +246,9 @@ nonisolated extension OpenCodeClient {
             return try? await request(path: "/api/info", timeout: 3, retry: .once, server: server)
           } ?? nil
         }()
-        async let defaultPayload: DataPayload<ModelInfoPayload?>? = RetryBudget.bounded(grace.remaining) {
-          await withTaskCancellationHandler {
-            await defaultTask.value
-          } onCancel: {
-            defaultTask.cancel()
-          }
-        } ?? nil
-        async let configPayload: [ConfigEntryPayload]? = RetryBudget.bounded(grace.remaining) {
-          await withTaskCancellationHandler {
-            await configTask.value
-          } onCancel: {
-            configTask.cancel()
-          }
-        } ?? nil
-        async let providers: DataPayload<[ProviderInfoPayload]>? = RetryBudget.bounded(grace.remaining) {
-          await withTaskCancellationHandler {
-            await providersTask.value
-          } onCancel: {
-            providersTask.cancel()
-          }
-        } ?? nil
+        async let defaultPayload = value(of: defaultTask, within: grace.remaining)
+        async let configPayload = value(of: configTask, within: grace.remaining)
+        async let providers = value(of: providersTask, within: grace.remaining)
         if let info = await infoPayload, !Task.isCancelled {
           version = info.version
           await OpenCodeReadCache.shared.storeServerVersion(info.version, for: server.persistenceID)
@@ -308,6 +281,13 @@ nonisolated extension OpenCodeClient {
       generation: generation
     )
     return catalog
+  }
+
+  /// What `task` read, or nil once `limit` passes, which cancels it.
+  private static func value<Value: Sendable>(of task: Task<Value?, Never>, within limit: Duration) async -> Value? {
+    await RetryBudget.bounded(limit) {
+      await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
+    } ?? nil
   }
 
   @concurrent

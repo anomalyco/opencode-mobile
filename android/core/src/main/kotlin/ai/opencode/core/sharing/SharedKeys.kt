@@ -47,6 +47,9 @@ object SharedKeys {
     /** Settings › Sessions › Dictation: the composer shows the mic. On by default. */
     val dictation = SharedKey.appStorage("dictation", true)
 
+    /** Settings › Sessions › Remote Dictation: sends recorded audio to the connected server. Off by default. */
+    val remoteDictation = SharedKey.appStorage("remote-dictation", false)
+
     /** The file viewer's Wrap Lines choice, kept across files and launches. Off by default. */
     val fileViewerWrapsLines = SharedKey.appStorage("file-viewer-wraps-lines", false)
 

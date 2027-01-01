@@ -72,6 +72,10 @@
     <string name="server_error_folder_gone">Mapa više ne postoji</string>
     <string name="server_error_uploads_unsupported">Ovaj poslužitelj ne podržava privitke. Ažurirajte OpenCode na računalu.</string>
     <string name="server_error_archiving_unsupported">Ovaj poslužitelj ne podržava arhiviranje. Ažurirajte OpenCode na svom računalu.</string>
+    <string name="server_error_transcription_unsupported">Ovom poslužitelju treba noviji OpenCode za udaljeno diktiranje.</string>
+    <string name="server_error_transcription_model_not_found">Odabrani model za transkripciju nije dostupan. Odaberite drugi model u postavkama.</string>
+    <string name="server_error_transcription_model_unsupported">Ovaj se model ne može koristiti za udaljeno diktiranje. Odaberite drugi model u postavkama ili ažurirajte OpenCode.</string>
+    <string name="server_error_transcription_empty">Nije snimljen nikakav govor.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode nema dopuštenje za pristup uređajima na lokalnoj mreži. U postavkama uključite dopuštenje Uređaji u blizini za OpenCode pa pokušajte ponovno.</string>

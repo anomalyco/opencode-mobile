@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">Papka indi ýok</string>
     <string name="server_error_uploads_unsupported">Bu serwer faýl goşundylaryny goldamaýar. Kompýuteriňizdäki OpenCode programmasyny täzeläň.</string>
     <string name="server_error_archiving_unsupported">Bu serwer arhiwlemegi goldamaýar. Kompýuteriňizdäki OpenCode-y täzeläň.</string>
+    <string name="server_error_transcription_unsupported">Uzakdan ses bilen ýazmak üçin bu serwerde has täze OpenCode gerek.</string>
+    <string name="server_error_transcription_model_not_found">Saýlanan transkripsiýa modeli elýeterli däl. Sazlamalarda başga model saýlaň.</string>
+    <string name="server_error_transcription_model_unsupported">Bu modeli uzakdan ses bilen ýazmak üçin ulanyp bolmaýar. Sazlamalarda başga model saýlaň ýa-da OpenCode-y täzeläň.</string>
+    <string name="server_error_transcription_empty">Hiç hili ses ýazga alynmady.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode ýerli toruňyzdaky enjamlara birigip bilmeýär. Sazlamalarda OpenCode üçin Golaýdaky enjamlar rugsadyny açyň we täzeden synanyşyň.</string>

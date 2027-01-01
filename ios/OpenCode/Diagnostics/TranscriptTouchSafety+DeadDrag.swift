@@ -127,7 +127,7 @@ extension TranscriptTouchSafety {
     guard let dropped = deadDragThrottle.take(now: CACurrentMediaTime()) else { return }
     serial += 1
     let takers = drag.seen.filter(Self.tookDrag).map { seen in
-      "\(seen.name):\(Self.name(seen.furthest))@\(seen.recognizer?.view.map { TouchProbeFormat.typeName(String(describing: type(of: $0))) } ?? "nil")"
+      "\(seen.name):\(TouchProbeFormat.stateName(seen.furthest))@\(seen.recognizer?.view.map { TouchProbeFormat.typeName(String(describing: type(of: $0))) } ?? "nil")"
     }.joined(separator: ",")
     Self.log("transcript_touch_taken", detail: "id=\(serial) dropped=\(dropped) by=[\(takers)] hit=\(drag.hitType) offset=\(Int(list.contentOffset.y)) content=\(Int(list.contentSize.height)) bounds=\(Int(list.bounds.height)) tracking=\(list.isTracking)")
   }
@@ -146,7 +146,7 @@ extension TranscriptTouchSafety {
     let seen = Self.seenSummary(drag)
     let pan = list.panGestureRecognizer
     let container = Self.container(of: controller)?.touchStateSummary ?? "none"
-    Self.log("transcript_touch_dead_drag", detail: "id=\(serial) dropped=\(dropped) kind=not_top reason=\(reason) container=[\(container)] pan=\(pan.isEnabled ? "on" : "off"):\(Self.name(pan.state)) tracking=\(list.isTracking) travel=\(Int(dx)),\(Int(dy)) recognizers=[\(seen)] hit=\(Self.chain(from: drag.hit)) list=\(Self.chain(from: list))")
+    Self.log("transcript_touch_dead_drag", detail: "id=\(serial) dropped=\(dropped) kind=not_top reason=\(reason) container=[\(container)] pan=\(pan.isEnabled ? "on" : "off"):\(TouchProbeFormat.stateName(pan.state)) tracking=\(list.isTracking) travel=\(Int(dx)),\(Int(dy)) recognizers=[\(seen)] hit=\(Self.chain(from: drag.hit)) list=\(Self.chain(from: list))")
   }
 
   private func releaseCatcher(_ drag: Drag, kind: DeadDragKind, list: UIView) {
@@ -254,7 +254,7 @@ extension TranscriptTouchSafety {
   }
 
   private static func seenSummary(_ drag: Drag) -> String {
-    drag.seen.map { "\($0.name):\(name($0.furthest))\($0.stale ? ":stale" : "")" }.joined(separator: ",")
+    drag.seen.map { "\($0.name):\(TouchProbeFormat.stateName($0.furthest))\($0.stale ? ":stale" : "")" }.joined(separator: ",")
   }
 
   private static func rank(_ state: UIGestureRecognizer.State) -> Int {
@@ -266,18 +266,6 @@ extension TranscriptTouchSafety {
     case .changed: 4
     case .ended: 5
     @unknown default: 0
-    }
-  }
-
-  private static func name(_ state: UIGestureRecognizer.State) -> String {
-    switch state {
-    case .possible: "possible"
-    case .began: "began"
-    case .changed: "changed"
-    case .ended: "ended"
-    case .cancelled: "cancelled"
-    case .failed: "failed"
-    @unknown default: "unknown"
     }
   }
 }

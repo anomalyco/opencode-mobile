@@ -371,6 +371,8 @@ nonisolated final class ShareAudioStreamBuffer: Sendable {
     var finish: (@Sendable () -> Void)?
     var ended = false
     var discarded = false
+    /// Any audio buffer captured this recording, sticky past connecting.
+    var capturedAudio = false
     var audio: VoicePromptAudio?
 
     mutating func feed(_ buffer: AVAudioPCMBuffer?, to deliver: @Sendable (AVAudioPCMBuffer) -> Void) {
@@ -378,6 +380,7 @@ nonisolated final class ShareAudioStreamBuffer: Sendable {
         audio = nil
         return
       }
+      capturedAudio = true
       if audio?.append(buffer) == false { audio = nil }
       deliver(buffer)
     }
@@ -408,6 +411,8 @@ nonisolated final class ShareAudioStreamBuffer: Sendable {
         state.feed(converter.convert(buffer, ownsMemory: ownsMemory), to: deliver)
       } else if !state.pending.append(buffer, ownsMemory: ownsMemory) {
         state.audio = nil
+      } else {
+        state.capturedAudio = true
       }
     }
   }
@@ -421,6 +426,7 @@ nonisolated final class ShareAudioStreamBuffer: Sendable {
     state.withLock { state in
       guard !state.discarded, let converter else {
         state.pending.removeAll()
+        state.capturedAudio = false
         state.audio = nil
         finish()
         return false
@@ -447,6 +453,7 @@ nonisolated final class ShareAudioStreamBuffer: Sendable {
     state.withLock { state in
       state.pending.removeAll()
       state.discarded = true
+      state.capturedAudio = false
       state.audio = nil
       state.ended = true
       state.finish?()
@@ -454,6 +461,9 @@ nonisolated final class ShareAudioStreamBuffer: Sendable {
   }
 
   var isDiscarded: Bool { state.withLock { $0.discarded } }
+
+  /// Whether any audio buffer was captured and not discarded.
+  var hasCapturedAudio: Bool { state.withLock { $0.capturedAudio && !$0.discarded } }
 }
 
 nonisolated enum ShareDictationEvent: Equatable, Sendable {
@@ -478,10 +488,10 @@ struct ShareDictationClient {
 }
 
 /// Share Sheet dictation, as the composer's (`SessionFeature+Dictation`):
-/// the mic records from touch-down; a hold sends on release, slides up to
-/// lock or left to cancel; a tap locks hands-free. The words stay here,
-/// never in the draft, until Stop or Send lands them after what was typed;
-/// Cancel leaves the draft exactly as it was.
+/// the press commits on a clean tap release or after a still hold; a hold
+/// sends on release, slides up to lock or left to cancel; a tap locks
+/// hands-free. The words stay here, never in the draft, until Stop or Send
+/// lands them after what was typed; Cancel leaves the draft exactly as it was.
 @MainActor @Observable
 final class ShareDictationController {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
@@ -540,6 +550,9 @@ final class ShareDictationController {
   @ObservationIgnored private var activeID: Int?
   /// The words heard so far: never in the draft until the recording ends.
   @ObservationIgnored private var transcript = ""
+  /// The mic delivered audio (Share reports ready on the first buffer), even
+  /// before the model produces a first hypothesis: not silence.
+  @ObservationIgnored private var hasCapturedAudio = false
   /// The app the sheet is over is in front. Away from it, letting go never
   /// sends and a send waiting on its last words leaves them in the draft,
   /// as the composer does when the app leaves (`DictationFeature.State.enterBackground`).
@@ -586,12 +599,28 @@ final class ShareDictationController {
 
   // MARK: The mic's press (`MicPressGesture`)
 
-  /// The finger landed on the mic: recording starts at once, held.
+  /// The press committed: recording starts held.
   func pressBegan() {
     guard isEnabled, !isActive else { return }
     play(.tap)
     start()
     hold = Hold()
+  }
+
+  /// Whether the recording has heard any words yet.
+  private var hasHeardSpeech: Bool {
+    !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+  }
+
+  /// How a stolen touch or inactive release ends: setup, a slide-up lock, or
+  /// a recording with words or captured audio locks; an empty recording cancels.
+  private func interruptionEnding(armed: DictationArm?) -> DictationHoldTracker.Interruption {
+    DictationHoldTracker.interruption(
+      preparing: phase == .starting,
+      heardSpeech: hasHeardSpeech,
+      lockArmed: armed == .lock,
+      capturedAudio: hasCapturedAudio
+    )
   }
 
   /// Sliding armed lock or cancel, or left both.
@@ -607,7 +636,12 @@ final class ShareDictationController {
     guard let current = hold, !current.isLocked else { return }
     guard isHostActive else {
       // The host app is leaving (or Control Center came down) and the touch
-      // ended: that's not letting go to send. Recording carries on hands-free.
+      // ended: that's not letting go to send. Setup, a slide-up lock, or a
+      // recording with words carries on hands-free; a silent one cancels.
+      if isDictating, interruptionEnding(armed: current.armed) == .cancel {
+        cancel()
+        return
+      }
       hold?.isLocked = true
       hold?.armed = nil
       return
@@ -636,9 +670,14 @@ final class ShareDictationController {
   }
 
   /// A quick tap (`isTapped`), or the system taking the touch: never a
-  /// choice to stop or send, so recording carries on hands-free.
+  /// choice to stop or send. A stolen silent recording cancels; setup, a
+  /// slide-up lock, and a recording with words carry on hands-free.
   func pressLocked(isTapped: Bool = true) {
     guard let current = hold, !current.isLocked, isDictating else { return }
+    if !isTapped, interruptionEnding(armed: current.armed) == .cancel {
+      cancel()
+      return
+    }
     hold?.isLocked = true
     hold?.armed = nil
     if isTapped { play(.selection) }
@@ -688,6 +727,7 @@ final class ShareDictationController {
   private func start() {
     errorMessage = nil
     transcript = ""
+    hasCapturedAudio = false
     levels.set(0)
     generation &+= 1
     let id = generation
@@ -726,6 +766,9 @@ final class ShareDictationController {
   private func apply(_ event: ShareDictationEvent) {
     switch event {
     case .ready:
+      // Share yields ready on the first audio buffer: audio is already
+      // recorded even before the model's first hypothesis.
+      hasCapturedAudio = true
       if phase == .starting { phase = .recording }
     case let .transcript(words):
       if phase == .starting { phase = .recording }
@@ -759,6 +802,7 @@ final class ShareDictationController {
     phase = .idle
     hold = nil
     transcript = ""
+    hasCapturedAudio = false
     levels.set(0)
   }
 

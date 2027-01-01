@@ -66,6 +66,10 @@
     <string name="server_error_folder_gone">Թղթապանակն այլևս չկա</string>
     <string name="server_error_uploads_unsupported">Այս սերվերը չի աջակցում ֆայլեր կցելուն։ Թարմացրեք OpenCode-ը ձեր համակարգչում։</string>
     <string name="server_error_archiving_unsupported">Այս սերվերը չի աջակցում արխիվացմանը։ Թարմացրեք OpenCode-ը ձեր համակարգչում։</string>
+    <string name="server_error_transcription_unsupported">Հեռակա թելադրման համար այս սերվերին պետք է ավելի նոր OpenCode։</string>
+    <string name="server_error_transcription_model_not_found">Սղագրման ընտրված մոդելը հասանելի չէ։ Ընտրեք այլ մոդել Կարգավորումներում։</string>
+    <string name="server_error_transcription_model_unsupported">Այս մոդելը չի կարող օգտագործվել հեռակա թելադրման համար։ Ընտրեք այլ մոդել Կարգավորումներում կամ թարմացրեք OpenCode-ը։</string>
+    <string name="server_error_transcription_empty">Խոսք չի ձայնագրվել։</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode-ին թույլատրված չէ կապվել ձեր տեղական ցանցի սարքերին։ Կարգավորումներում OpenCode-ի համար միացրեք «Մոտակա սարքեր» թույլտվությունը և կրկին փորձեք։</string>

@@ -36,6 +36,14 @@ enum BackSwipeRules {
       : x <= edgeWidth
   }
 
+  /// `view` and every view above it, nearest first.
+  private static func lineage(of view: UIView?) -> some Sequence<UIView> {
+    sequence(state: view) { next in
+      defer { next = next?.superview }
+      return next
+    }
+  }
+
   struct ScrollerClaims: Equatable {
     /// A horizontal scroller under the finger can still move back toward its
     /// leading edge, so a rightward drag is its scroll.
@@ -47,31 +55,22 @@ enum BackSwipeRules {
   /// with a sideways drag.
   static func scrollerClaims(from hitView: UIView?) -> ScrollerClaims {
     var claims = ScrollerClaims()
-    var candidate = hitView
-    while let current = candidate {
-      if let scroller = current as? UIScrollView,
-         scroller.contentSize.width > scroller.bounds.width + 1 {
-        if scroller.contentOffset.x > -scroller.adjustedContentInset.left + 0.5 {
-          claims.rightward = true
-        }
-        let maximumOffset = scroller.contentSize.width - scroller.bounds.width + scroller.adjustedContentInset.right
-        if scroller.contentOffset.x < maximumOffset - 0.5 {
-          claims.leftward = true
-        }
+    for case let scroller as UIScrollView in lineage(of: hitView)
+    where scroller.contentSize.width > scroller.bounds.width + 1 {
+      if scroller.contentOffset.x > -scroller.adjustedContentInset.left + 0.5 {
+        claims.rightward = true
       }
-      candidate = current.superview
+      let maximumOffset = scroller.contentSize.width - scroller.bounds.width + scroller.adjustedContentInset.right
+      if scroller.contentOffset.x < maximumOffset - 0.5 {
+        claims.leftward = true
+      }
     }
     return claims
   }
 
   /// A control that tracks a sideways drag of its own.
   static func controlClaims(_ hitView: UIView?) -> Bool {
-    var candidate = hitView
-    while let current = candidate {
-      if current is UISlider || current is UISwitch { return true }
-      candidate = current.superview
-    }
-    return false
+    lineage(of: hitView).contains { $0 is UISlider || $0 is UISwitch }
   }
 
   /// How far around a selection handle's caret a touch takes the handle.
@@ -84,13 +83,9 @@ enum BackSwipeRules {
     // The selecting view: the first responder, or one whose gestures or
     // bounds the touch landed in (a reply's selection, which is never first
     // responder, or SwiftUI's selectable text elsewhere).
-    var candidates: [UIView] = [UIResponder.current as? UIView].compactMap(\.self)
-    candidates += (touch.gestureRecognizers ?? []).compactMap(\.view)
-    var ancestor = touch.view
-    while let current = ancestor, !(current is UIWindow) {
-      candidates.append(current)
-      ancestor = current.superview
-    }
+    let candidates = [UIResponder.current as? UIView].compactMap(\.self)
+      + (touch.gestureRecognizers ?? []).compactMap(\.view)
+      + lineage(of: touch.view).prefix { !($0 is UIWindow) }
     var seen = Set<ObjectIdentifier>()
     return candidates.contains { view in
       guard seen.insert(ObjectIdentifier(view)).inserted, let input = view as? (UIView & UITextInput) else { return false }

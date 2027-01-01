@@ -60,6 +60,10 @@
     <string name="server_error_folder_gone">フォルダが見つかりません</string>
     <string name="server_error_uploads_unsupported">このサーバーはファイルの添付に対応していません。パソコンのOpenCodeを更新してください。</string>
     <string name="server_error_archiving_unsupported">このサーバーはアーカイブに対応していません。コンピューターのOpenCodeを更新してください。</string>
+    <string name="server_error_transcription_unsupported">このサーバーでリモート音声入力を使うには、より新しいOpenCodeが必要です。</string>
+    <string name="server_error_transcription_model_not_found">選択した文字起こしモデルは利用できません。設定で別のモデルを選択してください。</string>
+    <string name="server_error_transcription_model_unsupported">このモデルはリモート音声入力に使用できません。設定で別のモデルを選択するか、OpenCodeを更新してください。</string>
+    <string name="server_error_transcription_empty">音声が録音されませんでした。</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCodeにはローカルネットワーク上のデバイスへの接続が許可されていません。設定でOpenCodeの「付近のデバイス」を許可してから、もう一度試してください。</string>

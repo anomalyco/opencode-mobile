@@ -72,6 +72,10 @@
     <string name="server_error_folder_gone">La cartella non esiste più</string>
     <string name="server_error_uploads_unsupported">Questo server non supporta i file allegati. Aggiorna OpenCode sul computer.</string>
     <string name="server_error_archiving_unsupported">Questo server non supporta l’archiviazione. Aggiorna OpenCode sul tuo computer.</string>
+    <string name="server_error_transcription_unsupported">Questo server richiede una versione più recente di OpenCode per la dettatura remota.</string>
+    <string name="server_error_transcription_model_not_found">Il modello di trascrizione selezionato non è disponibile. Scegli un altro modello in Impostazioni.</string>
+    <string name="server_error_transcription_model_unsupported">Questo modello non può essere usato per la dettatura remota. Scegli un altro modello in Impostazioni o aggiorna OpenCode.</string>
+    <string name="server_error_transcription_empty">Nessuna voce registrata.</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode non ha il permesso di raggiungere i dispositivi sulla rete locale. Attiva Dispositivi nelle vicinanze per OpenCode nelle Impostazioni, poi riprova.</string>

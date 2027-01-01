@@ -623,19 +623,28 @@ extension SessionView {
   func focusComposer() {
     // Under the Living Orb's card the field is hidden: it waits for the orb.
     guard !floatingCallCovers else { return }
+    scrollEdgeBridge.composerFocusTask?.cancel()
+    scrollEdgeBridge.composerFocusGeneration &+= 1
+    let generation = scrollEdgeBridge.composerFocusGeneration
+    let initialInput = scrollEdgeBridge.sendTransition.input as? ImagePasteTextView
+    let inputGeneration = initialInput?.focusGeneration
     if !messageFieldFocused {
       withAnimation(composerFocusAnimation) {
         messageFieldFocused = true
       }
     }
-    Task { @MainActor in
+    scrollEdgeBridge.composerFocusTask = Task { @MainActor in
+      guard !Task.isCancelled, scrollEdgeBridge.composerFocusGeneration == generation else { return }
       let textView = scrollEdgeBridge.sendTransition.input as? ImagePasteTextView
+      if let textView, textView === initialInput, textView.focusGeneration != inputGeneration { return }
       if let textView, textView.window != nil, textView.isReachable(ignoringFade: false), !textView.isFirstResponder {
         _ = textView.becomeFirstResponder()
         return
       }
       await Task.yield()
+      guard !Task.isCancelled, scrollEdgeBridge.composerFocusGeneration == generation else { return }
       let retryView = scrollEdgeBridge.sendTransition.input as? ImagePasteTextView
+      if let retryView, retryView === initialInput, retryView.focusGeneration != inputGeneration { return }
       if let retryView, retryView.window != nil, retryView.isReachable(ignoringFade: false), !retryView.isFirstResponder {
         _ = retryView.becomeFirstResponder()
       }

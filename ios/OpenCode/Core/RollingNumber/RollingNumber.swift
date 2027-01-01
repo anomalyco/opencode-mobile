@@ -579,12 +579,9 @@ final class RollingNumberModel {
     }
 
     let previousParsed = Self.parse(previous, locale: locale)
-    var existing: [Key: Slot] = [:]
-    for slot in slots {
-      existing[slot.key] = slot
-    }
+    let existing = Dictionary(slots.map { ($0.key, $0) }, uniquingKeysWith: { $1 })
     var next: [Slot] = []
-    var arrivals: [Key] = []
+    var arrivals: Set<Key> = []
 
     for (key, character) in parsed.tokens {
       let runIndex = Self.runIndex(of: key)
@@ -614,7 +611,7 @@ final class RollingNumberModel {
         slot.fade = Spring(value: 0, target: 1)
         slot.presence = Spring(value: 0, target: 1)
         next.append(slot)
-        arrivals.append(key)
+        arrivals.insert(key)
       }
     }
 
@@ -628,13 +625,12 @@ final class RollingNumberModel {
 
     // Right-to-left stagger across changing and newly inserted places within each run.
     // Digits already in flight (mid-roll interruption) keep `delay = 0` so they never pause.
-    let arrivalSet = Set(arrivals)
     var rankByRun: [Int: Int] = [:]
     for i in next.indices.reversed() {
       next[i].delay = 0
       let slot = next[i]
       guard !slot.removing else { continue }
-      let shouldStagger = arrivalSet.contains(slot.key)
+      let shouldStagger = arrivals.contains(slot.key)
         || (slot.isDigit && abs(slot.reel.target - slot.reel.value) > 0.001 && abs(slot.reel.velocity) < 0.01)
       guard shouldStagger else { continue }
       let run = Self.runIndex(of: slot.key) ?? -1
@@ -679,11 +675,7 @@ final class RollingNumberModel {
       }
       let width = full * presence
       // Fresh grouping separators hold slightly longer (20%) so a comma doesn't appear before its leading digit rises.
-      let isGroup: Bool = {
-        if case .group = slot.key { return true }
-        return false
-      }()
-      let hold = isGroup ? 0.20 : 0.14
+      let hold = if case .group = slot.key { 0.20 } else { 0.14 }
       let shown = slot.removing
         ? max(0, presence - 0.45) / 0.55
         : max(0, presence - hold) / (1 - hold)
@@ -811,21 +803,22 @@ final class RollingNumberModel {
     let decimalChar = locale.decimalSeparator?.first ?? "."
     let groupChar = locale.groupingSeparator?.first ?? ","
 
+    func isBetweenDigits(_ index: Int) -> Bool {
+      index > 0 && index + 1 < chars.count && chars[index - 1].isASCIIWholeNumber && chars[index + 1].isASCIIWholeNumber
+    }
+
     func isGrouping(_ index: Int) -> Bool {
       let c = chars[index]
       guard c != decimalChar else { return false }
       guard c == groupChar || c == "," || c == "\u{00A0}" || c == "\u{202F}" || c == "'" || c == "\u{2019}" else {
         return false
       }
-      guard index > 0, index + 1 < chars.count else { return false }
-      return chars[index - 1].isASCIIWholeNumber && chars[index + 1].isASCIIWholeNumber
+      return isBetweenDigits(index)
     }
 
     func isDecimal(_ index: Int) -> Bool {
       let c = chars[index]
-      guard c == decimalChar || (c == "." && groupChar != ".") else { return false }
-      guard index > 0, index + 1 < chars.count else { return false }
-      return chars[index - 1].isASCIIWholeNumber && chars[index + 1].isASCIIWholeNumber
+      return (c == decimalChar || (c == "." && groupChar != ".")) && isBetweenDigits(index)
     }
 
     var result: [(Key, Character)] = []

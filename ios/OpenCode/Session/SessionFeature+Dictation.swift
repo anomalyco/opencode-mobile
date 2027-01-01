@@ -44,8 +44,18 @@ extension SessionFeature {
       guard let hold = state.dictationHold, !hold.isLocked else { return .none }
       guard state.isSceneActive else {
         // The app is leaving (or Control Center came down) and UIKit ended
-        // the touch: that's not letting go to send. Recording carries on
-        // hands-free, and the bar waits for Send when the user is back.
+        // the touch: that's not letting go to send. Setup (the permission
+        // prompt), a slide-up lock, or a recording with words carries on
+        // hands-free; an interruption before anything was said discards the
+        // accidental press.
+        if state.isDictating, DictationHoldTracker.interruption(
+          preparing: state.isPreparingDictation,
+          heardSpeech: state.dictation.hasHeardSpeech,
+          lockArmed: hold.armed == .lock,
+          capturedAudio: state.dictation.hasCapturedAudio
+        ) == .cancel {
+          return cancelHeldDictation(&state)
+        }
         state.dictationHold?.isLocked = true
         state.dictationHold?.armed = nil
         return .none
@@ -72,15 +82,30 @@ extension SessionFeature {
       haptics.play(.tap)
       return finishDictation(&state, send: .steer)
 
+    case .dictation(.micPressInterrupted):
+      guard let hold = state.dictationHold, !hold.isLocked, state.isDictating else { return .none }
+      guard DictationHoldTracker.interruption(
+        preparing: state.isPreparingDictation,
+        heardSpeech: state.dictation.hasHeardSpeech,
+        lockArmed: hold.armed == .lock,
+        capturedAudio: state.dictation.hasCapturedAudio
+      ) == .lock else {
+        // The system took a press before anything was said: discard it
+        // instead of leaving a silent recording locked on.
+        return cancelHeldDictation(&state)
+      }
+      // The permission prompt, Control Center, a banner, another finger, or
+      // the app leaving: none of them is a choice to stop or send, so
+      // recording carries on locked and the user picks Stop or Send.
+      state.dictationHold?.isLocked = true
+      state.dictationHold?.armed = nil
+      return .none
+
     case .dictation(.micPressCancelled):
       guard state.dictationHold != nil, state.isDictating || state.isFinishingDictation else { return .none }
-      state.dictationHold = nil
-      haptics.play(.cancel)
-      // The draft was never touched, so stopping is the whole cancel.
-      return stopDictation(&state)
+      return cancelHeldDictation(&state)
 
     case .dictation(.micPressArmed),
-         .dictation(.micPressInterrupted),
          .dictation(.micPressLocked),
          .dictation(.insertTapped),
          .dictation(.stopRequested),
@@ -165,7 +190,13 @@ extension SessionFeature {
         state.draft = hold.text
       }
       state.applyBarEdit()
-      let stop = stopDictation(&state)
+      // A clean finish after Stop/Send already ended the client recording:
+      // cancelling it here would discard the last words/audio it delivered.
+      // A stream that ends while still preparing/recording was spontaneous
+      // and still owns the mic, so its press is cancelled.
+      let stop = errorMessage == nil && state.isFinishingDictation
+        ? settleDictation(&state)
+        : stopDictation(&state)
       // Never sent from the background, or on an unlocked hold with no new words or audio.
       guard let delivery, errorMessage == nil, state.isSceneActive else { return stop }
       let voice = voiceAttachment(audio, base: state.dictationBase, draft: state.draft, in: state)
@@ -203,10 +234,26 @@ extension SessionFeature {
     )
   }
 
+  /// Discards the held recording without touching the draft: the draft was
+  /// never touched, so stopping is the whole cancel.
+  private func cancelHeldDictation(_ state: inout State) -> Effect<Action> {
+    state.dictationHold = nil
+    haptics.play(.cancel)
+    return stopDictation(&state)
+  }
+
   private func startDictation(_ state: inout State) -> Effect<Action> {
     let capture = state.sendVoiceAsAudio && !state.isAnsweringRequest && state.currentModelReads("audio")
     return DictationFeature.start(&state.dictation, draft: state.draft, capturesAudio: capture, dictation: dictation)
       .map(Action.dictation)
+  }
+
+  /// Clears dictation state once its recording ended on its own (stopped):
+  /// the client already finalized it, so no cancel goes out.
+  private func settleDictation(_ state: inout State) -> Effect<Action> {
+    let endedAt: Date? = state.dictationPhase != .idle && state.isVoiceAvailable ? date.now : nil
+    DictationFeature.settle(&state.dictation, endedAt: endedAt)
+    return .none
   }
 
   /// Discards dictation: tears down the mic at once, drops audio not yet

@@ -381,7 +381,10 @@ struct AgentImageProbeTests {
     var request = request
     request.setValue("bytes=0-\(AgentImageProbe.bytes - 1)", forHTTPHeaderField: "Range")
     #expect(request.value(forHTTPHeaderField: "Range") == "bytes=0-131071")
-    #expect(AgentImageProbe.session.configuration.urlCache == nil)
-    #expect(AgentImageProbe.session !== AgentImageDownload.session, "never waits behind pixel reads")
+    let configuration = OpenCodeTransport.liveValue.media.configuration
+    #expect(configuration.urlCache == nil)
+    #expect(configuration.requestCachePolicy == .reloadIgnoringLocalCacheData)
+    #expect(configuration.timeoutIntervalForRequest == 20)
+    #expect(configuration.httpMaximumConnectionsPerHost == RotatingPools.connectionsPerHost)
   }
 }

@@ -332,16 +332,15 @@ final class DrawerListSessionCell: UICollectionViewCell {
     }
     ring.isSpinning = row.indicator == .running && !row.reducedMotion
     ring.opaqueTail = UIAccessibility.isReduceTransparencyEnabled || row.increasedContrast
-    // Restrained monochrome palette: amber strictly for attention, red
-    // strictly for failure, neutral primary ink for unread, and the same
-    // secondary-label ring for both pinned and running rows.
+    // Amber for attention, red for failure, blue for unread (matching
+    // DrawerBadgeDot), and the same secondary-label ring for running rows.
     switch row.indicator {
     case .attention:
       dot.backgroundColor = .systemOrange
     case .failed:
       dot.backgroundColor = .systemRed
     case .unread:
-      dot.backgroundColor = UIColor.label.withAlphaComponent(row.increasedContrast ? 1 : 0.82)
+      dot.backgroundColor = .systemBlue
     case .running, .none:
       break
     }
@@ -405,7 +404,7 @@ final class DrawerListSessionCell: UICollectionViewCell {
     readButton.isHidden = !row.inlineActions.markRead
     if !readButton.isHidden {
       readButton.setImage(UIImage(systemName: row.unread ? "envelope.open" : "envelope.badge", withConfiguration: iconCfg), for: .normal)
-      readButton.accessibilityLabel = row.unread ? "Mark as read" : "Mark as unread"
+      readButton.accessibilityLabel = row.unread ? "Mark as Read" : "Mark as Unread"
     }
     hideButton.isHidden = !row.inlineActions.hide.isEnabled
     if !hideButton.isHidden {

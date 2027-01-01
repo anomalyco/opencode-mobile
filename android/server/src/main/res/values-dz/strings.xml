@@ -60,6 +60,10 @@
     <string name="server_error_folder_gone">སྣོད་འཛིན་འདི་མེདཔ་ཐལ་ནུག།</string>
     <string name="server_error_uploads_unsupported">སར་བར་འདི་གིས་ཡིག་སྣོད་མཉམ་སྦྲགས་ལུ་རྒྱབ་སྐྱོར་མི་འབད། ཁྱོད་རའི་གློག་རིག་གུ་ OpenCode དུས་མཐུན་བཟོ།</string>
     <string name="server_error_archiving_unsupported">སར་བར་འདི་གིས་གཏན་མཛོད་ནང་བཞག་ནི་ལུ་རྒྱབ་སྐྱོར་མི་འབད། ཁྱོད་ཀྱི་གློག་རིག་གུ་ OpenCode དུས་མཐུན་བཟོ།</string>
+    <string name="server_error_transcription_unsupported">ཐག་རིང་སྐད་ལས་ཡིག་འབེབས་ཀྱི་དོན་ལུ་ སར་བར་འདི་ལུ་ OpenCode ཐོན་རིམ་གསརཔ་ཅིག་དགོ།</string>
+    <string name="server_error_transcription_model_not_found">སེལ་འཐུ་འབད་ཡོད་པའི་སྐད་ལས་ཡིག་འབེབས་དཔེ་ཚད་འདི་འཐོབ་མི་ཚུགས། སྒྲིག་སྟངས་ནང་དཔེ་ཚད་གཞན་ཅིག་གདམ་ཁ་རྐྱབས།</string>
+    <string name="server_error_transcription_model_unsupported">དཔེ་ཚད་འདི་ཐག་རིང་སྐད་ལས་ཡིག་འབེབས་ཀྱི་དོན་ལུ་ལག་ལེན་འཐབ་མི་ཚུགས། སྒྲིག་སྟངས་ནང་དཔེ་ཚད་གཞན་ཅིག་གདམ་ཁ་རྐྱབས། ཡང་ན་ OpenCode དུས་མཐུན་བཟོ།</string>
+    <string name="server_error_transcription_empty">སྐད་ག་ནི་ཡང་སྒྲ་བཟུང་འབད་དེ་མེད།</string>
 
     <!-- LocalNetworkPermission.kt -->
     <string name="server_local_network_denied">OpenCode ལུ་ཁྱོད་ཀྱི་ས་གནས་ཡོངས་འབྲེལ་ནང་གི་ཐབས་འཕྲུལ་ཚུ་ལུ་མཐུད་ནིའི་གནང་བ་མིན་འདུག། སྒྲིག་སྟངས་ཚུ་ནང་ OpenCode གི་དོན་ལུ་ཉེ་འདབས་ཀྱི་ཐབས་འཕྲུལ་ཚུ་ཨོན་འབད་ཞིནམ་ལས་ བསྐྱར་དུ་ཚོད་ལྟ།</string>

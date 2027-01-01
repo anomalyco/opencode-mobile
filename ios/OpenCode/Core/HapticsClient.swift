@@ -199,13 +199,13 @@ final class LiveHaptics {
     trace(haptic.rawValue)
     guard isActive() else { return false }
     if haptic == .cancel { lastCancel = .now }
-    guard !isLabRunWithoutHardwareHaptics else { return true }
+    guard !Self.isLabRunWithoutHardwareHaptics else { return true }
     occur(haptic.feedback)
     return true
   }
 
   func prepare(_ feedback: HapticFeedback) {
-    guard isActive(), !isLabRunWithoutHardwareHaptics else { return }
+    guard isActive(), !Self.isLabRunWithoutHardwareHaptics else { return }
     generator(for: feedback).prepare()
   }
 
@@ -255,7 +255,8 @@ final class LiveHaptics {
     return generator
   }
 
-  private var isLabRunWithoutHardwareHaptics: Bool {
+  /// A lab run whose recordings stand in for the haptics.
+  static var isLabRunWithoutHardwareHaptics: Bool {
 #if DEBUG
     let env = ProcessInfo.processInfo.environment
     if env["OPENCODE_LAB_VOICE_HAPTICS"] != nil { return false }
@@ -296,7 +297,7 @@ final class LiveHaptics {
   private var lastCancel: ContinuousClock.Instant?
 
   private var canPlayVoice: Bool {
-    isActive() && !isLabRunWithoutHardwareHaptics
+    isActive() && !Self.isLabRunWithoutHardwareHaptics
   }
 
   /// Once the call's audio session is active.
@@ -319,7 +320,7 @@ final class LiveHaptics {
     sounds.recordHaptic(haptic)
     // A new call: an earlier hang-up's late stand-in would land in it.
     if haptic == .callStarted { fallbackHangUp?.cancel() }
-    guard !isLabRunWithoutHardwareHaptics else { return }
+    guard !Self.isLabRunWithoutHardwareHaptics else { return }
     switch haptic {
     case .ended:
       guard let ending else { return }

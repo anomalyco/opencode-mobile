@@ -264,7 +264,7 @@ extension GauntletTests {
       let catchUp = app.buttons["drawer-catch-up"]
       if catchUp.waitForExistence(timeout: 2) {
         holdForMenu(catchUp, duration: 1.0)
-        try withoutSettling { tap(app.buttons["Mark all as read"]) }
+        try withoutSettling { tap(app.buttons["Mark All as Read"]) }
       }
       // Anything the fixture's clock finished meanwhile is read too.
       try await Task.sleep(for: .milliseconds(800))
@@ -448,7 +448,7 @@ extension GauntletTests {
         holdForMenu(row, duration: 0.8)
         XCTAssertTrue(app.buttons[name == "pinned" ? "Unpin" : "Pin"].waitForExistence(timeout: 3), "\(name): the menu is open")
         XCTAssertTrue(app.buttons["Rename"].exists)
-        XCTAssertTrue(app.buttons["Mark as read"].exists || app.buttons["Mark as unread"].exists)
+        XCTAssertTrue(app.buttons["Mark as Read"].exists || app.buttons["Mark as Unread"].exists)
         XCTAssertTrue(app.buttons["Hide"].exists)
         XCTAssertTrue(app.buttons["Delete"].exists)
         XCTAssertFalse(app.buttons["Mute"].exists || app.buttons["Unmute"].exists)

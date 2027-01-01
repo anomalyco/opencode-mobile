@@ -5,7 +5,10 @@ import ai.opencode.core.dependencies.DependencyKey
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.files.AttachmentFileType
 import ai.opencode.core.log.AppLog
+import ai.opencode.core.sharing.SharedKeys
+import ai.opencode.core.sharing.shared
 import ai.opencode.core.strings.localized
+import ai.opencode.server.OpenCodeClient
 import ai.opencode.feature.voice.AudioSessionGeneration
 import android.Manifest
 import android.content.Context
@@ -45,6 +48,7 @@ import java.util.Locale
 import java.util.concurrent.Executor
 import java.util.concurrent.LinkedBlockingQueue
 import kotlin.coroutines.resume
+import kotlin.time.Duration
 import kotlin.math.log10
 import kotlin.math.sqrt
 import kotlin.time.Duration.Companion.milliseconds
@@ -85,15 +89,24 @@ class DictationClient(
     val releaseHold: suspend (reason: DictationHoldRelease) -> Unit = {},
     /** Whether dictation is recording, finalizing, or holding the audio: a call then starts only once `releaseHold(Call)` returns. */
     val holdsAudio: () -> Boolean = { false },
+    val retry: suspend (audioFile: String, context: DictationContext) -> String = { _, _ -> "" },
+    val deleteRetry: (String) -> Unit = {},
+    val clearRetries: () -> Unit = {},
 ) {
     companion object Key : DependencyKey<DictationClient> {
         override val liveValue: DictationClient by lazy {
             val context = dependency(AppContext)
             val audio = dependency(DictationAudio)
             val permission = dependency(DictationPermissionClient)
-            val live = LiveDictation(DictationEngine.live(context, audio, permission))
+            val openCodeClient = dependency(OpenCodeClient)
+            val retryStore = DictationRetryStore.live(context)
+            val live = LiveDictation(
+                DictationEngine.live(context, audio, permission, loadServerModel = { input ->
+                    remoteDictationModel(input.context ?: DictationContext(useServer = true), openCodeClient, retryStore)
+                }),
+            )
             DictationClient(
-                prepare = { live.prepare() },
+                prepare = { if (!shared(SharedKeys.remoteDictation).value) live.prepare() },
                 begin = { live.begin(it) },
                 start = { live.start(it) },
                 stop = { live.stop(it) },
@@ -101,6 +114,9 @@ class DictationClient(
                 ends = { press, end -> live.ends(press, end) },
                 releaseHold = { audio.endHoldAndWait(it) },
                 holdsAudio = { audio.isInUse },
+                retry = { file, ctx -> retryRemoteDictation(file, ctx, openCodeClient, retryStore) },
+                deleteRetry = { retryStore.delete(it) },
+                clearRetries = { retryStore.clearAll() },
             )
         }
         override val testValue: DictationClient = DictationClient()
@@ -209,13 +225,18 @@ object DictationLatency {
     val marks: Map<String, Int> get() = synchronized(lock) { press?.marks?.toMap() ?: emptyMap() }
 }
 
-sealed class DictationError(val errorDescription: String) : Exception(errorDescription) {
+sealed class DictationError(val errorDescription: String, open val retryFile: String? = null) : Exception(errorDescription) {
     class MicrophoneDenied : DictationError(localized(R.string.composer_dictation_microphone_denied))
     class LocaleUnsupported : DictationError(localized(R.string.composer_dictation_locale_unsupported))
     class AudioFormatUnavailable : DictationError(localized(R.string.composer_dictation_audio_unavailable))
 
     /** The recognizer failed. Its error code is logged, never shown. */
     class Recognizer : DictationError(localized(R.string.composer_dictation_recognizer_failed))
+    class TimedOut(override val retryFile: String? = null) : DictationError(localized(R.string.composer_dictation_timed_out))
+    class ServerModelMissing : DictationError(localized(R.string.composer_dictation_model_missing))
+    class AudioTooLong : DictationError(localized(R.string.composer_dictation_audio_too_long))
+    class ServerUnsupported(message: String) : DictationError(message)
+    class ServerFailed(message: String, override val retryFile: String? = null) : DictationError(message)
 }
 
 /** A warm-up load found the on-device language not installed: the first press installs it. */
@@ -247,9 +268,15 @@ class DictationEngine(
      * of downloading it; a press loads with `install` true.
      */
     val loadModel: suspend (install: Boolean) -> DictationModel,
+    val loadServerModel: ((DictationInput) -> DictationModel)? = null,
 ) {
     companion object {
-        fun live(context: Context, audio: DictationAudio, permission: DictationPermissionClient): DictationEngine {
+        fun live(
+            context: Context,
+            audio: DictationAudio,
+            permission: DictationPermissionClient,
+            loadServerModel: ((DictationInput) -> DictationModel)? = null,
+        ): DictationEngine {
             val speech = SpeechSetup(context.applicationContext)
             return DictationEngine(
                 isPermissionGranted = {
@@ -266,6 +293,7 @@ class DictationEngine(
                 startCapture = { input, onEvent -> LiveCapture.start(context, audio, input, onEvent) },
                 releaseSession = { end, owner -> audio.release(end, owner) },
                 loadModel = { install -> speech.loadedModel(install).model() },
+                loadServerModel = loadServerModel,
             )
         }
     }
@@ -303,6 +331,8 @@ class DictationModel(
     val cancel: suspend () -> Unit,
     /** The default recognizer is trying to recover this press's failed language install. */
     val isInstallFallback: Boolean = false,
+    val finishTimeout: Duration? = null,
+    val saveRetryAudio: (() -> String?)? = null,
 )
 
 /** Where [DictationInput] hands converted audio. */
@@ -312,7 +342,7 @@ interface DictationInputSink {
 }
 
 /** Retain the recognizer's immutable mono PCM16 chunks until the press ends. */
-private class VoicePromptAudio {
+internal class VoicePromptAudio {
     private val chunks = ArrayList<ShortArray>()
     private var size = 0
 
@@ -337,6 +367,7 @@ private class VoicePromptAudio {
 }
 
 private const val SPEECH_RATE = 16_000
+internal val TARGET = DictationAudioFormat(sampleRate = SPEECH_RATE, channelCount = 1)
 
 /**
  * Microphone audio on its way to the recognizer. The mic starts before the
@@ -344,7 +375,7 @@ private const val SPEECH_RATE = 16_000
  * each is converted and handed straight on. Used from the capture thread and
  * the dictation dispatcher.
  */
-class DictationInput(capturesAudio: Boolean = false) {
+class DictationInput(capturesAudio: Boolean = false, val context: DictationContext? = null) {
     private var audio = if (capturesAudio) VoicePromptAudio() else null
     private val lock = Any()
     private val pending = ArrayList<DictationBuffer>()
@@ -728,10 +759,6 @@ private class LoadedSpeech(
         override fun onBufferReceived(buffer: ByteArray?) = Unit
         override fun onEndOfSpeech() = Unit
         override fun onEvent(eventType: Int, params: Bundle?) = Unit
-    }
-
-    private companion object {
-        val TARGET = DictationAudioFormat(sampleRate = SPEECH_RATE, channelCount = 1)
     }
 }
 

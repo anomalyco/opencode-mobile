@@ -49,6 +49,22 @@
 
     <!-- Models › Provider -->
     <string name="settings_models_search_placeholder">Meklēt modeļus</string>
+    <string name="settings_transcription_model">Modelis</string>
+    <string name="settings_transcription_variant">Variants</string>
+    <string name="settings_transcription_advanced">Papildu</string>
+    <string name="settings_transcription_language">Valoda</string>
+    <string name="settings_transcription_language_placeholder">Automātiski</string>
+    <string name="settings_transcription_language_footer">Neobligāta valodas norāde, piemēram, en vai zh. Atstāj tukšu, lai noteiktu automātiski.</string>
+    <string name="settings_transcription_prompt">Uzvedne</string>
+    <string name="settings_transcription_prompt_placeholder">Nosaukumi, termini vai konteksts</string>
+    <string name="settings_transcription_prompt_footer">Palīdz ar pareizrakstību un formulējumu. Nesenais sesijas konteksts un tavs pašreizējais melnraksts tiek pievienoti automātiski.</string>
+    <string name="settings_transcription_no_models">Nav saderīgu modeļu</string>
+    <string name="settings_transcription_no_models_description">Pievieno šajā serverī transkribēšanas modeli vai modeli ar audio atbalstu.</string>
+    <string name="settings_transcription_no_matching_models">Nav atbilstošu modeļu</string>
+    <string name="settings_transcription_model_missing">Izvēlies modeli</string>
+    <string name="settings_transcription_default_with_model">Noklusējums (%1$s)</string>
+    <string name="settings_transcription_no_server">Pievienojies serverim, lai konfigurētu attālināto diktēšanu.</string>
+    <string name="settings_transcription_footer">Nosūta ierakstīto audio uz savienoto OpenCode serveri, nevis izmanto ierīces runas atpazīšanu.</string>
     <string name="settings_models_show_provider">Rādīt %1$s</string>
 
     <!-- Notifications -->
@@ -66,6 +82,7 @@
     <string name="settings_sessions_composer_header">Ziņas ievade</string>
     <string name="settings_sessions_return_key_sends">Sūtīt ar Enter</string>
     <string name="settings_sessions_dictation">Diktēšana</string>
+    <string name="settings_sessions_remote_dictation">Attālinātā diktēšana</string>
     <string name="settings_sessions_send_voice_as_audio">Sūtīt balsi kā audioierakstu</string>
     <string name="settings_sessions_audio_footer">Saderīgie modeļi dzird jūsu ierakstu. Lai rediģētu tekstu, pirms sūtīšanas apturiet ierakstīšanu.</string>
     <string name="settings_sessions_transcript_header">Sarunas pieraksts</string>

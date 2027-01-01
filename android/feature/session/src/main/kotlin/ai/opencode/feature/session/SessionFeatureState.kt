@@ -184,7 +184,10 @@ fun State.updateDictation(transform: (DictationFeature.State) -> DictationFeatur
 val State.dictationPhase: DictationFeature.Phase get() = dictation.phase
 fun State.withDictationPhase(value: DictationFeature.Phase): State = updateDictation { it.copy(phase = value) }
 val State.dictationError: String? get() = dictation.error
-fun State.withDictationError(value: String?): State = updateDictation { it.copy(error = value) }
+fun State.withDictationError(value: String?): State = updateDictation {
+    if (value != null) it.copy(error = value, retry = null, isRetrying = false) else it.copy(error = null)
+}
+fun State.withDictationRetry(value: DictationFeature.FailedRecording?): State = updateDictation { it.copy(retry = value) }
 val State.dictationBase: String get() = dictation.base
 fun State.withDictationBase(value: String): State = updateDictation { it.copy(base = value) }
 val State.dictationRecording: Int get() = dictation.recording
@@ -622,7 +625,7 @@ fun State.learningFirstPrompt(preview: String?): State {
 }
 
 /** Whether [id] (an attachment's `UUID` string) was among the attachments the undo restored. */
-private fun UndoSnapshot.hasAttachment(id: String): Boolean =
+internal fun UndoSnapshot.hasAttachment(id: String): Boolean =
     runCatching { UUID.fromString(id) }.getOrNull()?.let { it in attachmentIDs } == true
 
 fun State.clearUntouchedUndoDraft(): State {

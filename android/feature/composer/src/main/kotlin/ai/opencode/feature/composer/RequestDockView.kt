@@ -985,6 +985,7 @@ private class DockScope(
         val title = remember(permission.action, permission.resources.size, command) {
             permissionQuestionTitle(permission.action, if (command != null) 1 else permission.resources.size)
         }
+        val arguments = remember(permission, command) { permissionArguments(permission, command) }
         val message = permission.message?.trim()?.ifEmpty { null }
         val settled = dock.requestFailures[permission.id]?.isSettled == true
         val expanded = state.expandedPermissionID == permission.id
@@ -1039,6 +1040,16 @@ private class DockScope(
                         }
                     }
                 }
+                arguments != null -> {
+                    FadingScroll(
+                        cap = 160.dp * scrollScale,
+                        floor = RequestDockMetrics.scrollFloor,
+                        priority = RequestPanelFit.Priority.command,
+                        identifier = "request-command",
+                    ) {
+                        PermissionCodeBox(remember(arguments, colors.secondaryText) { styledArguments(arguments, colors.secondaryText) })
+                    }
+                }
                 isShell -> {
                     val code = command ?: permission.resources.joinToString("\n")
                     if (code.isNotBlank()) {
@@ -1048,37 +1059,22 @@ private class DockScope(
                             priority = RequestPanelFit.Priority.command,
                             identifier = "request-command",
                         ) {
-                            PermissionCodeBox(code)
+                            PermissionCodeBox(AnnotatedString(code))
                         }
                     }
                 }
                 else -> {
-                    val arguments = remember(permission.metadata, permission.resources, command) {
-                        permission.toolArguments(command)
-                    }
                     val visible = remember(permission.action, permission.resources) {
                         permissionVisibleResources(permission.action, permission.resources)
                     }
-                    when {
-                        arguments != null -> {
-                            FadingScroll(
-                                cap = 160.dp * scrollScale,
-                                floor = RequestDockMetrics.scrollFloor,
-                                priority = RequestPanelFit.Priority.command,
-                                identifier = "request-command",
-                            ) {
-                                PermissionPreview(permission, command)
-                            }
-                        }
-                        visible.isNotEmpty() -> {
-                            FadingScroll(
-                                cap = 160.dp * scrollScale,
-                                floor = RequestDockMetrics.scrollFloor,
-                                priority = RequestPanelFit.Priority.command,
-                                identifier = "request-resources",
-                            ) {
-                                PermissionResourceRows(permission.action, visible)
-                            }
+                    if (visible.isNotEmpty()) {
+                        FadingScroll(
+                            cap = 160.dp * scrollScale,
+                            floor = RequestDockMetrics.scrollFloor,
+                            priority = RequestPanelFit.Priority.command,
+                            identifier = "request-resources",
+                        ) {
+                            PermissionResourceRows(permission.action, visible)
                         }
                     }
                 }
@@ -1453,10 +1449,7 @@ internal fun permissionResourceIcon(action: String): SFSymbol? = when (action.tr
 }
 
 @Composable
-internal fun PermissionCodeBox(code: String) = PermissionCodeBox(AnnotatedString(code))
-
-@Composable
-internal fun PermissionCodeBox(code: AnnotatedString) {
+private fun PermissionCodeBox(code: AnnotatedString) {
     val colors = OpenCodeTheme.colors
     val shape = RoundedCornerShape(RequestTranscriptMetrics.controlCornerRadius)
     SelectionContainer {

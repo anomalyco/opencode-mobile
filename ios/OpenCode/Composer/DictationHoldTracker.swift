@@ -9,9 +9,12 @@ import Foundation
 /// What a held mic's slide has armed: up locks hands-free, left cancels.
 enum DictationArm: Equatable, Sendable { case lock, cancel }
 
-/// Where a held mic's finger has gone. Sliding up arms lock and sliding left
-/// arms cancel. Every move measures progress toward both from where the
-/// finger is now: its travel up over `lockDistance` and left over
+/// One mic touch from landing to lift: a still touch commits after
+/// `holdDuration` (a hold) or on a clean tap release; movement past the tap
+/// slop or a cancellation before then discards it, so brushing the mic or
+/// swiping over it starts nothing. Once committed, sliding up arms lock and
+/// sliding left arms cancel. Every move measures progress toward both from
+/// where the finger is now: its travel up over `lockDistance` and left over
 /// `cancelDistance`. Nothing latches onto an axis, so one drag can swing
 /// from cancel to lock and back. A target arms once its progress reaches 1
 /// and leads the other's; it stays armed until the finger is `hysteresis`
@@ -29,6 +32,18 @@ struct DictationHoldTracker: Equatable {
   /// Shorter, stiller presses are taps.
   static let tapDuration: TimeInterval = 0.3
   static let tapSlop: CGFloat = 10
+  /// How long still the finger stays before a hold commits.
+  static let holdDuration: TimeInterval = 0.15
+
+  enum Phase: Equatable {
+    case idle
+    /// Touching; not committed yet.
+    case pending
+    /// Committed: the press began and owns its touch.
+    case held
+    /// Movement past the tap slop before commit: the touch does nothing more.
+    case discarded
+  }
 
   /// Progress toward each target, 1 at its line.
   struct Progress: Equatable {
@@ -46,13 +61,38 @@ struct DictationHoldTracker: Equatable {
     }
   }
 
+  private(set) var phase: Phase = .idle
   private(set) var armed: Arm?
   var progress = Progress()
   private(set) var maxDistance: CGFloat = 0
 
+  /// The finger landed: waiting for a still hold or a clean tap release.
+  mutating func begin() {
+    self = DictationHoldTracker()
+    phase = .pending
+  }
+
+  /// The still-hold timer elapsed: commits the press when still pending.
+  mutating func commitHold() -> Bool {
+    guard phase == .pending else { return false }
+    phase = .held
+    return true
+  }
+
+  /// Discards an uncommitted touch (the app went inactive before commit).
+  mutating func discardPending() {
+    guard phase == .pending else { return }
+    phase = .discarded
+  }
+
   mutating func update(_ translation: CGSize) {
+    guard phase == .pending || phase == .held else { return }
     maxDistance = max(maxDistance, hypot(translation.width, translation.height))
     progress = Progress(translation)
+    if phase == .pending {
+      if maxDistance >= Self.tapSlop { phase = .discarded }
+      return
+    }
     if let armed, holds(armed) { return }
     armed = [Arm.lock, .cancel].filter(arms).max { progress(of: $0) < progress(of: $1) }
   }
@@ -95,6 +135,8 @@ struct DictationHoldTracker: Equatable {
   }
 
   enum Ending: Equatable {
+    /// Ignored before commit: a brush or a cancelled touch.
+    case ignored
     /// Short and still: locks hands-free.
     case tap
     /// Let go: sends, or commits what's armed.
@@ -103,9 +145,34 @@ struct DictationHoldTracker: Equatable {
     case interrupted
   }
 
-  func ending(after duration: TimeInterval, cancelled: Bool) -> Ending {
-    if cancelled { return .interrupted }
+  mutating func ending(after duration: TimeInterval, cancelled: Bool) -> Ending {
+    guard phase == .pending || phase == .held else {
+      phase = .idle
+      return .ignored
+    }
+    let wasPending = phase == .pending
+    phase = .idle
+    if cancelled { return wasPending ? .ignored : .interrupted }
     return isTap(after: duration) ? .tap : .release
+  }
+
+  /// How a held recording ends when the system takes its touch, or the app
+  /// leaves while the finger is still down. Setup (the microphone permission
+  /// prompt), a slide-up lock, and a recording with words or captured audio
+  /// carry on locked hands-free; a press interrupted before any content was
+  /// recorded is discarded.
+  enum Interruption: Equatable, Sendable {
+    case lock
+    case cancel
+  }
+
+  static func interruption(
+    preparing: Bool,
+    heardSpeech: Bool,
+    lockArmed: Bool,
+    capturedAudio: Bool = false
+  ) -> Interruption {
+    preparing || heardSpeech || capturedAudio || lockArmed ? .lock : .cancel
   }
 }
 

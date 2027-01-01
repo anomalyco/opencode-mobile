@@ -369,12 +369,13 @@ nonisolated extension OpenCodeClient {
 
   private struct DirectoryListingPayload: Decodable, Sendable {
     struct Location: Decodable, Sendable { var directory: String }
-    struct Entry: Decodable, Sendable {
-      var path: String
-      var type: String
-    }
     var location: Location
-    var data: [Entry]
+    var data: [FileEntryPayload]
+  }
+
+  private struct FileEntryPayload: Decodable, Sendable {
+    var path: String
+    var type: String
   }
 
   @concurrent
@@ -392,12 +393,7 @@ nonisolated extension OpenCodeClient {
       error.message = "The server couldn’t list this folder"
       throw error
     }
-    return directoryListing(payload, path: path)
-  }
-
-  private struct MachineFileEntry: Decodable, Sendable {
-    var path: String
-    var type: String
+    return directoryListing(location: payload.location.directory, path: path, entries: payload.data.map { ($0.path, $0.type) })
   }
 
   @concurrent
@@ -405,7 +401,7 @@ nonisolated extension OpenCodeClient {
     _ server: OpenCodeServer,
     path: String
   ) async throws(OpenCodeClientError) -> [OpenCodeMachineFile] {
-    let payload: DataPayload<[MachineFileEntry]> = try await request(
+    let payload: DataPayload<[FileEntryPayload]> = try await request(
       path: "/api/experimental/machine/file/list",
       query: [URLQueryItem(name: "path", value: path)],
       server: server
@@ -428,9 +424,5 @@ nonisolated extension OpenCodeClient {
       return a.localizedStandardCompare(b) == .orderedAscending
     }
     return OpenCodeDirectoryListing(directory: directory, folders: sorted)
-  }
-
-  private static func directoryListing(_ payload: DirectoryListingPayload, path: String?) -> OpenCodeDirectoryListing {
-    directoryListing(location: payload.location.directory, path: path, entries: payload.data.map { ($0.path, $0.type) })
   }
 }
