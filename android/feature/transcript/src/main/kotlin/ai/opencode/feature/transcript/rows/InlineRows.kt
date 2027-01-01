@@ -372,13 +372,11 @@ data class InlineToolRow(
 }
 
 /**
- * The collapsed Used N header: “Used 12 tools”, or “Used 12 tools · 1 failed” in red when a call
- * failed.
+ * The collapsed Used N header: “Used 12 tools”, plus any quiet cue.
  */
 @Immutable
 data class InlineToolGroupHeader(
     val title: String,
-    val failed: Int,
     /** The existing quiet cue: failed notices, or Denied. */
     val cue: String?,
     /** A lone thought's title. */
@@ -389,7 +387,6 @@ data class InlineToolGroupHeader(
         get() {
             var spoken = title
             if (detail != null) spoken = localized(R.string.transcript_spoken_pair, spoken, detail)
-            if (failed > 0) spoken = localized(R.string.transcript_spoken_pair, spoken, localized(R.string.transcript_tool_group_failed_count, failed))
             if (cue != null) spoken = localized(R.string.transcript_spoken_pair, spoken, cue)
             return spoken
         }
@@ -398,14 +395,10 @@ data class InlineToolGroupHeader(
         operator fun invoke(items: List<OpenCodeTranscriptItem>): InlineToolGroupHeader {
             if (items.singleOrNull() is OpenCodeTranscriptItem.Reasoning) {
                 val row = InlineToolRow.rows(items)[0]
-                return InlineToolGroupHeader(row.name, 0, null, row.detail, row.isRunning)
+                return InlineToolGroupHeader(row.name, null, row.detail, row.isRunning)
             }
             val (label, cue) = ToolGroupLabel.of(items)
-            val failed = items.count { item ->
-                val call = (item as? OpenCodeTranscriptItem.Tool)?.call ?: return@count false
-                call.status == OpenCodeToolCall.Status.Error && call.errorType != "aborted" && call.decline == null
-            }
-            return InlineToolGroupHeader(label, failed, cue)
+            return InlineToolGroupHeader(label, cue)
         }
     }
 }

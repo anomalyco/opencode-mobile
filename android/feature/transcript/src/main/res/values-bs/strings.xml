@@ -65,7 +65,6 @@
     <string name="transcript_tool_running">U toku</string>
     <string name="transcript_tool_completed">Završeno</string>
     <string name="transcript_subagent_open_click_label">Otvori sesiju podagenta</string>
-    <string name="transcript_tool_group_failed_count">Neuspješno: %1$d</string>
     <string name="transcript_expanded">Prošireno</string>
     <string name="transcript_collapsed">Sažeto</string>
     <string name="transcript_tool_image">Slika alata</string>

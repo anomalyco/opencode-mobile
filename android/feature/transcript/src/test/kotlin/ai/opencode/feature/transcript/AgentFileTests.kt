@@ -114,15 +114,15 @@ class ToolSummaryTests {
         )
 
     /**
-     * Nine reads, two shells, seven image edits and more, one of which failed, count the tools and
-     * mark the failure.
+     * Nine reads, two shells, seven image edits and more, one of which failed, count the tools
+     * without a failed count on the header.
      */
-    @Test fun longFailedMixCountsToolsAndFailures() {
+    @Test fun longFailedMixCountsToolsOnly() {
         val tools = List(9) { tool("read") } + listOf(tool("shell"), tool("shell")) +
             List(6) { tool("opencode_image_edit") } + listOf(tool("opencode_image_edit", OpenCodeToolCall.Status.Error), tool("grep"))
         val header = InlineToolGroupHeader(tools)
         assertEquals("Ran 2 commands · Used Image edit · Read 9 files, 1 search", header.title)
-        assertEquals(1, header.failed)
+        assertEquals("A failed call stays inside the group", "Ran 2 commands · Used Image edit · Read 9 files, 1 search", header.spoken)
         assertNull(header.cue)
         assertNull(ToolGroupLabel.failedNotices(tools))
         assertEquals("Image generate", OpenCodeToolCall.displayName("opencode_image_generate"))

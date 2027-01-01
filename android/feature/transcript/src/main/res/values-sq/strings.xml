@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">Në ekzekutim</string>
     <string name="transcript_tool_completed">Përfunduar</string>
     <string name="transcript_subagent_open_click_label">Hap sesionin e nënagjentit</string>
-    <string name="transcript_tool_group_failed_count">%1$d dështuan</string>
     <string name="transcript_expanded">E zgjeruar</string>
     <string name="transcript_collapsed">E palosur</string>
     <string name="transcript_tool_image">Imazhi i mjetit</string>

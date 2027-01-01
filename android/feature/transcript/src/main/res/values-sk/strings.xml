@@ -66,7 +66,6 @@
     <string name="transcript_tool_running">Prebieha</string>
     <string name="transcript_tool_completed">Dokončené</string>
     <string name="transcript_subagent_open_click_label">Otvoriť reláciu subagenta</string>
-    <string name="transcript_tool_group_failed_count">%1$d zlyhalo</string>
     <string name="transcript_expanded">Rozbalené</string>
     <string name="transcript_collapsed">Zbalené</string>
     <string name="transcript_tool_image">Obrázok z nástroja</string>

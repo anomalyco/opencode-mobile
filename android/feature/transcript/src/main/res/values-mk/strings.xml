@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">Во тек</string>
     <string name="transcript_tool_completed">Завршено</string>
     <string name="transcript_subagent_open_click_label">Отвори ја сесијата на субагенсот</string>
-    <string name="transcript_tool_group_failed_count">%1$d неуспешни</string>
     <string name="transcript_expanded">Проширено</string>
     <string name="transcript_collapsed">Склопено</string>
     <string name="transcript_tool_image">Слика од алатката</string>

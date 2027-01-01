@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">চলছে</string>
     <string name="transcript_tool_completed">সম্পন্ন</string>
     <string name="transcript_subagent_open_click_label">সাবএজেন্টের সেশন খুলুন</string>
-    <string name="transcript_tool_group_failed_count">%1$dটি ব্যর্থ হয়েছে</string>
     <string name="transcript_expanded">প্রসারিত</string>
     <string name="transcript_collapsed">সঙ্কুচিত</string>
     <string name="transcript_tool_image">টুলের ছবি</string>

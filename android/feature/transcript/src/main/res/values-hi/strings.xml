@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">चल रहा है</string>
     <string name="transcript_tool_completed">पूरा हुआ</string>
     <string name="transcript_subagent_open_click_label">सबएजेंट का सेशन खोलें</string>
-    <string name="transcript_tool_group_failed_count">%1$d असफल</string>
     <string name="transcript_expanded">विस्तृत</string>
     <string name="transcript_collapsed">संक्षिप्त</string>
     <string name="transcript_tool_image">टूल की छवि</string>

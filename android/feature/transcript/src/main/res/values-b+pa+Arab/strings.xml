@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">چل رہیا اے</string>
     <string name="transcript_tool_completed">پورا ہو گیا</string>
     <string name="transcript_subagent_open_click_label">سب ایجنٹ دا سیشن کھولو</string>
-    <string name="transcript_tool_group_failed_count">%1$d ناکام</string>
     <string name="transcript_expanded">کھلیا ہویا</string>
     <string name="transcript_collapsed">سمٹیا ہویا</string>
     <string name="transcript_tool_image">ٹول دی تصویر</string>

@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">Ажиллаж байна</string>
     <string name="transcript_tool_completed">Дууссан</string>
     <string name="transcript_subagent_open_click_label">Дэд агентийн сессийг нээх</string>
-    <string name="transcript_tool_group_failed_count">%1$d амжилтгүй</string>
     <string name="transcript_expanded">Дэлгэсэн</string>
     <string name="transcript_collapsed">Хураасан</string>
     <string name="transcript_tool_image">Хэрэгслийн зураг</string>

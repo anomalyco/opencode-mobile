@@ -63,7 +63,6 @@
     <string name="transcript_tool_running">လုပ်ဆောင်နေသည်</string>
     <string name="transcript_tool_completed">ပြီးစီးပြီ</string>
     <string name="transcript_subagent_open_click_label">အေးဂျင့်ခွဲ၏ စက်ရှင်ကို ဖွင့်ပါ</string>
-    <string name="transcript_tool_group_failed_count">%1$d ခု မအောင်မြင်ပါ</string>
     <string name="transcript_expanded">ချဲ့ထားသည်</string>
     <string name="transcript_collapsed">ခေါက်သိမ်းထားသည်</string>
     <string name="transcript_tool_image">ကိရိယာမှ ပုံ</string>

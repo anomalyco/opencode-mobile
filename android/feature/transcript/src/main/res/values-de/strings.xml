@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">Wird ausgeführt</string>
     <string name="transcript_tool_completed">Abgeschlossen</string>
     <string name="transcript_subagent_open_click_label">Sitzung des Unteragenten öffnen</string>
-    <string name="transcript_tool_group_failed_count">%1$d fehlgeschlagen</string>
     <string name="transcript_expanded">Ausgeklappt</string>
     <string name="transcript_collapsed">Eingeklappt</string>
     <string name="transcript_tool_image">Tool-Bild</string>

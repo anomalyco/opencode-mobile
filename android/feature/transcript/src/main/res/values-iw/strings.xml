@@ -65,7 +65,6 @@
     <string name="transcript_tool_running">פועל</string>
     <string name="transcript_tool_completed">הושלם</string>
     <string name="transcript_subagent_open_click_label">פתח את ההפעלה של סוכן המשנה</string>
-    <string name="transcript_tool_group_failed_count">%1$d נכשלו</string>
     <string name="transcript_expanded">מורחב</string>
     <string name="transcript_collapsed">מכווץ</string>
     <string name="transcript_tool_image">תמונה מכלי</string>

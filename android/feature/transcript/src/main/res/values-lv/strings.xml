@@ -65,7 +65,6 @@
     <string name="transcript_tool_running">Darbojas</string>
     <string name="transcript_tool_completed">Pabeigts</string>
     <string name="transcript_subagent_open_click_label">Atvērt apakšaģenta sesiju</string>
-    <string name="transcript_tool_group_failed_count">Neizdevās: %1$d</string>
     <string name="transcript_expanded">Izvērsts</string>
     <string name="transcript_collapsed">Sakļauts</string>
     <string name="transcript_tool_image">Instrumenta attēls</string>

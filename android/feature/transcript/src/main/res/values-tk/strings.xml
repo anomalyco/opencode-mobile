@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">Işleýär</string>
     <string name="transcript_tool_completed">Tamamlandy</string>
     <string name="transcript_subagent_open_click_label">Kiçi agentiň sessiýasyny açyň</string>
-    <string name="transcript_tool_group_failed_count">%1$d şowsuz boldy</string>
     <string name="transcript_expanded">Giňeldilen</string>
     <string name="transcript_collapsed">Ýygnalan</string>
     <string name="transcript_tool_image">Guralyň suraty</string>

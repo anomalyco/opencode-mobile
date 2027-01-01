@@ -65,7 +65,6 @@
     <string name="transcript_tool_running">En cours</string>
     <string name="transcript_tool_completed">Terminé</string>
     <string name="transcript_subagent_open_click_label">Ouvrir la session du sous-agent</string>
-    <string name="transcript_tool_group_failed_count">%1$d en échec</string>
     <string name="transcript_expanded">Développé</string>
     <string name="transcript_collapsed">Réduit</string>
     <string name="transcript_tool_image">Image de l’outil</string>

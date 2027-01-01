@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">Изпълнява се</string>
     <string name="transcript_tool_completed">Завършено</string>
     <string name="transcript_subagent_open_click_label">Отворете сесията на субагента</string>
-    <string name="transcript_tool_group_failed_count">%1$d неуспешни</string>
     <string name="transcript_expanded">Разгънато</string>
     <string name="transcript_collapsed">Свито</string>
     <string name="transcript_tool_image">Изображение от инструмента</string>

@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">Kjører</string>
     <string name="transcript_tool_completed">Fullført</string>
     <string name="transcript_subagent_open_click_label">Åpne underagentens sesjon</string>
-    <string name="transcript_tool_group_failed_count">%1$d mislyktes</string>
     <string name="transcript_expanded">Utvidet</string>
     <string name="transcript_collapsed">Sammenfoldet</string>
     <string name="transcript_tool_image">Verktøybilde</string>

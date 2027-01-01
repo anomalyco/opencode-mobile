@@ -63,7 +63,6 @@
     <string name="transcript_tool_running">ກຳລັງເຮັດວຽກ</string>
     <string name="transcript_tool_completed">ສຳເລັດແລ້ວ</string>
     <string name="transcript_subagent_open_click_label">ເປີດເຊດຊັນຂອງຕົວແທນຍ່ອຍ</string>
-    <string name="transcript_tool_group_failed_count">ລົ້ມເຫລວ %1$d ລາຍການ</string>
     <string name="transcript_expanded">ຂະຫຍາຍແລ້ວ</string>
     <string name="transcript_collapsed">ຫຍໍ້ແລ້ວ</string>
     <string name="transcript_tool_image">ຮູບພາບຈາກເຄື່ອງມື</string>

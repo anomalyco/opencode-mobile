@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">ހިނގަމުން</string>
     <string name="transcript_tool_completed">ނިމިއްޖެ</string>
     <string name="transcript_subagent_open_click_label">ސަބްއޭޖެންޓުގެ ސެޝަން ހުޅުވާ</string>
-    <string name="transcript_tool_group_failed_count">%1$d ނާކާމިޔާބު</string>
     <string name="transcript_expanded">ފުޅާކޮށްފައި</string>
     <string name="transcript_collapsed">ކުޑަކޮށްފައި</string>
     <string name="transcript_tool_image">ޓޫލް ފޮޓޯ</string>

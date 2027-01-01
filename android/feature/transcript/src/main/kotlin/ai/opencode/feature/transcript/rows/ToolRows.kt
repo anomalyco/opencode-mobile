@@ -192,17 +192,15 @@ internal fun SubagentToolView(call: OpenCodeToolCall, subagents: Map<String, Tra
 
 // Used N
 
-/** The collapsed Used N header: “Used 12 tools”, or a red “· 1 failed” (iOS `InlineToolGroupHeaderLabel`). */
+/** The collapsed Used N header: “Used 12 tools”, plus any quiet cue (iOS `InlineToolGroupHeaderLabel`). */
 @Composable
 private fun InlineToolGroupHeaderLabel(header: InlineToolGroupHeader, expanded: Boolean, modifier: Modifier = Modifier) {
     val colors = OpenCodeTheme.colors
     val style = TranscriptFonts.metaFont().copy(fontFeatureSettings = "tnum")
-    val failedCount = stringResource(R.string.transcript_tool_group_failed_count, header.failed)
     if (isAccessibilityTextSize()) {
         val text = buildAnnotatedString {
             withStyle(SpanStyle(color = colors.secondaryText)) { append(header.title) }
             header.detail?.let { withStyle(SpanStyle(color = colors.tertiaryText)) { append(" $it") } }
-            if (header.failed > 0) withStyle(SpanStyle(color = colors.danger)) { append(" · $failedCount") }
             header.cue?.let { withStyle(SpanStyle(color = colors.secondaryText)) { append(" · $it") } }
         }
         Text(text, modifier, style = style)
@@ -214,7 +212,7 @@ private fun InlineToolGroupHeaderLabel(header: InlineToolGroupHeader, expanded: 
         // 1.12.1 with "LayoutNode N not found in RectList" (b/549552303, fixed in 1.13.0-beta01;
         // found against a live server). Restore alignByBaseline once Compose is on 1.13.
         Row(modifier) {
-            // The title gives way first, so the failed count and the chevron always show.
+            // The title gives way first, so the cue and the chevron always show.
             val measurer = rememberTextMeasurer()
             val chipFill = colors.inlineCodeFill
             BoxWithConstraints(Modifier.weight(1f, fill = false)) {
@@ -250,9 +248,6 @@ private fun InlineToolGroupHeaderLabel(header: InlineToolGroupHeader, expanded: 
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-            }
-            if (header.failed > 0) {
-                RollingNumber(" · $failedCount", style = style, color = colors.danger)
             }
             header.cue?.let {
                 Text(" · $it", style = style, color = colors.secondaryText, maxLines = 1, softWrap = false)

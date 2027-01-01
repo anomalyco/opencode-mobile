@@ -63,7 +63,6 @@
     <string name="transcript_tool_running">Berjalan</string>
     <string name="transcript_tool_completed">Selesai</string>
     <string name="transcript_subagent_open_click_label">Buka sesi subagen</string>
-    <string name="transcript_tool_group_failed_count">%1$d gagal</string>
     <string name="transcript_expanded">Dikembangkan</string>
     <string name="transcript_collapsed">Diruntuhkan</string>
     <string name="transcript_tool_image">Imej alat</string>

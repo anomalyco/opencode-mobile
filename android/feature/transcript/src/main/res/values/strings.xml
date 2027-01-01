@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">Running</string>
     <string name="transcript_tool_completed">Completed</string>
     <string name="transcript_subagent_open_click_label">Open the subagent’s session</string>
-    <string name="transcript_tool_group_failed_count">%1$d failed</string>
     <string name="transcript_expanded">Expanded</string>
     <string name="transcript_collapsed">Collapsed</string>
     <string name="transcript_tool_image">Tool image</string>

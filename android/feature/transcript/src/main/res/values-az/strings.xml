@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">İşləyir</string>
     <string name="transcript_tool_completed">Tamamlandı</string>
     <string name="transcript_subagent_open_click_label">Alt-agentin sessiyasını aç</string>
-    <string name="transcript_tool_group_failed_count">%1$d uğursuz oldu</string>
     <string name="transcript_expanded">Genişləndirilib</string>
     <string name="transcript_collapsed">Yığılıb</string>
     <string name="transcript_tool_image">Alət şəkli</string>

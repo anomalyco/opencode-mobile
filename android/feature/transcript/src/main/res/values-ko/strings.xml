@@ -63,7 +63,6 @@
     <string name="transcript_tool_running">실행 중</string>
     <string name="transcript_tool_completed">완료</string>
     <string name="transcript_subagent_open_click_label">하위 에이전트의 세션 열기</string>
-    <string name="transcript_tool_group_failed_count">%1$d개 실패</string>
     <string name="transcript_expanded">펼쳐짐</string>
     <string name="transcript_collapsed">접힘</string>
     <string name="transcript_tool_image">도구 이미지</string>
