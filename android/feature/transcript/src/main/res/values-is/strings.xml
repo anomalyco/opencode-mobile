@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">Í gangi</string>
     <string name="transcript_tool_completed">Lokið</string>
     <string name="transcript_subagent_open_click_label">Opna setu undirfulltrúans</string>
-    <string name="transcript_tool_group_failed_count">%1$d mistókust</string>
     <string name="transcript_expanded">Útvíkkað</string>
     <string name="transcript_collapsed">Samandregið</string>
     <string name="transcript_tool_image">Mynd úr verkfæri</string>

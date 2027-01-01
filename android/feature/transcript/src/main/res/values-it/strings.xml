@@ -65,7 +65,6 @@
     <string name="transcript_tool_running">In esecuzione</string>
     <string name="transcript_tool_completed">Completato</string>
     <string name="transcript_subagent_open_click_label">Apri la sessione del subagente</string>
-    <string name="transcript_tool_group_failed_count">%1$d non riusciti</string>
     <string name="transcript_expanded">Espanso</string>
     <string name="transcript_collapsed">Compresso</string>
     <string name="transcript_tool_image">Immagine dello strumento</string>

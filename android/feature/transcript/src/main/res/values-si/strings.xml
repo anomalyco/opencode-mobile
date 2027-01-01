@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">ක්‍රියාත්මකයි</string>
     <string name="transcript_tool_completed">සම්පූර්ණයි</string>
     <string name="transcript_subagent_open_click_label">උප නියෝජිතයාගේ සැසිය විවෘත කරන්න</string>
-    <string name="transcript_tool_group_failed_count">%1$dක් අසාර්ථකයි</string>
     <string name="transcript_expanded">දිග හැර ඇත</string>
     <string name="transcript_collapsed">හකුළා ඇත</string>
     <string name="transcript_tool_image">මෙවලම් රූපය</string>

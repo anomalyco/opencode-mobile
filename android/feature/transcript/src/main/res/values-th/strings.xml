@@ -63,7 +63,6 @@
     <string name="transcript_tool_running">กำลังทำงาน</string>
     <string name="transcript_tool_completed">เสร็จแล้ว</string>
     <string name="transcript_subagent_open_click_label">เปิดเซสชันของตัวแทนย่อย</string>
-    <string name="transcript_tool_group_failed_count">ล้มเหลว %1$d รายการ</string>
     <string name="transcript_expanded">ขยายแล้ว</string>
     <string name="transcript_collapsed">ย่อแล้ว</string>
     <string name="transcript_tool_image">รูปภาพจากเครื่องมือ</string>

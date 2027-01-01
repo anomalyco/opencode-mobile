@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">Աշխատում է</string>
     <string name="transcript_tool_completed">Ավարտված</string>
     <string name="transcript_subagent_open_click_label">Բացել ենթագործակալի նիստը</string>
-    <string name="transcript_tool_group_failed_count">%1$d-ը ձախողվել է</string>
     <string name="transcript_expanded">Ընդարձակված</string>
     <string name="transcript_collapsed">Ծալված</string>
     <string name="transcript_tool_image">Գործիքի պատկեր</string>

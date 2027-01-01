@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">در حال اجرا</string>
     <string name="transcript_tool_completed">تکمیل‌شده</string>
     <string name="transcript_subagent_open_click_label">باز کردن جلسه عامل فرعی</string>
-    <string name="transcript_tool_group_failed_count">%1$d ناموفق</string>
     <string name="transcript_expanded">بازشده</string>
     <string name="transcript_collapsed">جمع‌شده</string>
     <string name="transcript_tool_image">تصویر ابزار</string>

@@ -63,7 +63,6 @@
     <string name="transcript_tool_running">运行中</string>
     <string name="transcript_tool_completed">已完成</string>
     <string name="transcript_subagent_open_click_label">打开子代理的会话</string>
-    <string name="transcript_tool_group_failed_count">%1$d 项失败</string>
     <string name="transcript_expanded">已展开</string>
     <string name="transcript_collapsed">已折叠</string>
     <string name="transcript_tool_image">工具图片</string>

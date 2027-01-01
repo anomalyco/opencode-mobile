@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">Kører</string>
     <string name="transcript_tool_completed">Afsluttet</string>
     <string name="transcript_subagent_open_click_label">Åbn underagentens session</string>
-    <string name="transcript_tool_group_failed_count">%1$d mislykkedes</string>
     <string name="transcript_expanded">Udvidet</string>
     <string name="transcript_collapsed">Foldet sammen</string>
     <string name="transcript_tool_image">Billede fra værktøj</string>

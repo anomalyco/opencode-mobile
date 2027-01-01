@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">እየሠራ ነው</string>
     <string name="transcript_tool_completed">ተጠናቋል</string>
     <string name="transcript_subagent_open_click_label">የንዑስ ወኪሉን ክፍለ ጊዜ ክፈት</string>
-    <string name="transcript_tool_group_failed_count">%1$d አልተሳኩም</string>
     <string name="transcript_expanded">ተዘርግቷል</string>
     <string name="transcript_collapsed">ተሰብስቧል</string>
     <string name="transcript_tool_image">የመሳሪያ ምስል</string>

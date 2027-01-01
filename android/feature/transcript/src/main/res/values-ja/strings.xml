@@ -63,7 +63,6 @@
     <string name="transcript_tool_running">実行中</string>
     <string name="transcript_tool_completed">完了</string>
     <string name="transcript_subagent_open_click_label">サブエージェントのセッションを開く</string>
-    <string name="transcript_tool_group_failed_count">%1$d件失敗</string>
     <string name="transcript_expanded">展開済み</string>
     <string name="transcript_collapsed">折りたたみ済み</string>
     <string name="transcript_tool_image">ツールの画像</string>

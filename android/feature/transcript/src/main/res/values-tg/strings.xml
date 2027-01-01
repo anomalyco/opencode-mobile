@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">Иҷро мешавад</string>
     <string name="transcript_tool_completed">Анҷом ёфт</string>
     <string name="transcript_subagent_open_click_label">Сессияи зер-агентро кушоед</string>
-    <string name="transcript_tool_group_failed_count">%1$d ноком шуд</string>
     <string name="transcript_expanded">Васеъшуда</string>
     <string name="transcript_collapsed">Ҷамъшуда</string>
     <string name="transcript_tool_image">Тасвири абзор</string>

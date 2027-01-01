@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">चलिरहेको</string>
     <string name="transcript_tool_completed">पूरा भयो</string>
     <string name="transcript_subagent_open_click_label">उप-एजेन्टको सत्र खोल्नुहोस्</string>
-    <string name="transcript_tool_group_failed_count">%1$d असफल</string>
     <string name="transcript_expanded">विस्तारित</string>
     <string name="transcript_collapsed">संक्षिप्त</string>
     <string name="transcript_tool_image">उपकरणको छवि</string>

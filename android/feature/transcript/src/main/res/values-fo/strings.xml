@@ -64,7 +64,6 @@
     <string name="transcript_tool_running">Koyrir</string>
     <string name="transcript_tool_completed">Liðugt</string>
     <string name="transcript_subagent_open_click_label">Opna setuna hjá undirumboðnum</string>
-    <string name="transcript_tool_group_failed_count">%1$d mistókust</string>
     <string name="transcript_expanded">Víðkað</string>
     <string name="transcript_collapsed">Samanlagt</string>
     <string name="transcript_tool_image">Mynd frá tóli</string>

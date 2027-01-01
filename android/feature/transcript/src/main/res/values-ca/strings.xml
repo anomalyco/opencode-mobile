@@ -65,7 +65,6 @@
     <string name="transcript_tool_running">En execució</string>
     <string name="transcript_tool_completed">Completat</string>
     <string name="transcript_subagent_open_click_label">Obre la sessió del subagent</string>
-    <string name="transcript_tool_group_failed_count">%1$d han fallat</string>
     <string name="transcript_expanded">Desplegat</string>
     <string name="transcript_collapsed">Replegat</string>
     <string name="transcript_tool_image">Imatge de l\'eina</string>

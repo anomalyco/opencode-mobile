@@ -66,7 +66,6 @@
     <string name="transcript_tool_running">Виконується</string>
     <string name="transcript_tool_completed">Завершено</string>
     <string name="transcript_subagent_open_click_label">Відкрити сесію субагента</string>
-    <string name="transcript_tool_group_failed_count">З помилкою: %1$d</string>
     <string name="transcript_expanded">Розгорнуто</string>
     <string name="transcript_collapsed">Згорнуто</string>
     <string name="transcript_tool_image">Зображення інструмента</string>

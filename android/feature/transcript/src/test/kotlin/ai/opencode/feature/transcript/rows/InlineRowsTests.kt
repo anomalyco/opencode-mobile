@@ -265,7 +265,7 @@ class InlineRowsTests {
         assertEquals(2, form.questions?.size)
     }
 
-    @Test fun headerCountsToolsAndFailures() {
+    @Test fun headerCountsToolsWithoutFailures() {
         val start = Instant.ofEpochSecond(1_000)
         val shellFinished = OpenCodeTranscriptItem.Notice(
             id = "n1", text = "Shell finished",
@@ -279,13 +279,11 @@ class InlineRowsTests {
         )
         val header = InlineToolGroupHeader(items)
         assertEquals("Notices don't count", "Ran 2 commands · Read 1 file", header.title)
-        assertEquals(0, header.failed)
         assertEquals("No elapsed duration in the header", "Ran 2 commands · Read 1 file", header.spoken)
 
         val failed = InlineToolGroupHeader(items + tool("t3", call("shell", status = OpenCodeToolCall.Status.Error)))
         assertEquals("Ran 3 commands · Read 1 file", failed.title)
-        assertEquals(1, failed.failed)
-        assertEquals("Ran 3 commands · Read 1 file, 1 failed", failed.spoken)
+        assertEquals("A failed call stays inside the row, not in the header", "Ran 3 commands · Read 1 file", failed.spoken)
 
         assertEquals("Ran 1 command", InlineToolGroupHeader(listOf(tool("t1", call("shell", status = OpenCodeToolCall.Status.Running, startedAt = start)))).spoken)
         assertEquals("Read 1 file", InlineToolGroupHeader(listOf(read("r1", "a.md"))).title)
@@ -393,7 +391,6 @@ class InlineRowsTests {
     @Test fun declinedCallsAreNotFailures() {
         val denied = call("shell", status = OpenCodeToolCall.Status.Error).copy(errorType = "permission.rejected")
         val header = InlineToolGroupHeader(listOf(tool("t1", denied)))
-        assertEquals(0, header.failed)
         assertEquals("Denied", header.cue)
         assertEquals("Ran 1 command, Denied", header.spoken)
     }
