@@ -449,7 +449,6 @@ extension TranscriptCPUBenchmarkTests {
                   reducerOpenMs += ms(t0.duration(to: .now))
                 } else {
                   let t0 = ContinuousClock.now
-                  let wasRefreshing = Set(appState.home!.backgroundTranscriptReads.keys)
                   let evEffect = appFeature._reduce(into: &appState, action: .home(.serverEvent(ev)))
                   reducerBgMs += ms(t0.duration(to: .now))
                   bgActions += 1
@@ -492,21 +491,17 @@ extension TranscriptCPUBenchmarkTests {
                       permFormGets += attnDirs.count * 2
                     }
                   case let .contentBatch(bgSID, _):
-                    // Track when HomeFeature starts or debounces a cached transcript refresh for bgSID:
+                    // Cached background events only mark dirty; simulate a demand refresh every 16 steps.
                     let bgIdx = Int(bgSID.dropFirst(4)) ?? 1
-                    if !wasRefreshing.contains(bgSID) || !isEffectNone(evEffect),
-                       appState.home!.backgroundTranscriptReads[bgSID] != nil {
-                      bgRefreshStartedStep[bgIdx] = step
-                    }
-                    if let startStep = bgRefreshStartedStep[bgIdx],
-                       appState.home!.backgroundTranscriptReads[bgSID] != nil,
-                       step - startStep >= 16 {
+                    if bgRefreshStartedStep[bgIdx] == nil { bgRefreshStartedStep[bgIdx] = step }
+                    if let startStep = bgRefreshStartedStep[bgIdx], step - startStep >= 16 {
                       bgRefreshStartedStep[bgIdx] = nil
                       transcriptGetsBg += 1
                       let td0 = ContinuousClock.now
                       let decodedItems = (try? OpenCodeClient.decodeTranscriptPage(wirePayloadData).items) ?? []
                       restDecodeBgMs += ms(td0.duration(to: .now))
                       let tr0 = ContinuousClock.now
+                      appState.home!.beginTranscriptForBenchmark(bgSID)
                       _ = appFeature._reduce(into: &appState, action: .home(.cachedTranscriptRefreshed(sessionID: bgSID, items: decodedItems)))
                       reducerBgMs += ms(tr0.duration(to: .now))
                       bgActions += 1
@@ -918,6 +913,9 @@ extension TranscriptCPUBenchmarkTests {
                  .systemPublishRequested,
                  .sessionDetail(.presented(.task)):
               return .none
+            case let .cachedTranscriptRefreshed(sessionID, _):
+              if state.backgroundTranscriptReads[sessionID] == nil { state.beginTranscriptForBenchmark(sessionID) }
+              _ = homeFeature._reduce(into: &state, action: action); return .none
             default:
               _ = homeFeature._reduce(into: &state, action: action)
               return .none

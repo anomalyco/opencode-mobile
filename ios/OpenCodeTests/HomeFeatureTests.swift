@@ -386,11 +386,13 @@ struct HomeFeatureTests {
     let session = OpenCodeSession(id: "ses_1", title: "Work", projectID: "p", directory: "/p", updatedAt: .distantPast)
     let stale = OpenCodeHomeSnapshot(projects: [], sessions: [session], activeSessionIDs: [])
     let gate = AsyncStream<Void>.makeStream()
+    let reading = LockIsolated(false)
     let store = TestStore(initialState: HomeFeature.State(server: server, snapshot: stale)) {
       HomeFeature()
     } withDependencies: {
       $0.continuousClock = ImmediateClock()
       $0.openCodeClient.homeSnapshot = { _ in
+        reading.setValue(true)
         for await _ in gate.stream { break }
         return stale
       }
@@ -400,6 +402,7 @@ struct HomeFeatureTests {
     store.exhaustivity = .off(showSkippedAssertions: false)
 
     await store.send(.serverEvent(.sessionCreated(sessionID: "ses_other", parentID: nil)))
+    #expect(await eventually { reading.value })
     // The server started a run after the snapshot's active read left.
     await store.send(.serverEvent(.executionStarted(sessionID: "ses_1"))) {
       $0.activeSessionIDs = ["ses_1"]
@@ -1099,8 +1102,7 @@ struct HomeFeatureTests {
 
     // A run's start and end are persisted, so a quick relaunch shows them.
     await store.send(.serverEvent(.executionStarted(sessionID: "ses_1"))) {
-      $0.activeSessionIDs = ["ses_1"]
-      $0.runChangesDuringRefresh = ["ses_1": true]
+      $0.activeSessionIDs = ["ses_1"]; $0.transcriptSlots[session.id] = SyncSlot(version: 1)
       $0.$cachedHomeSnapshots.withLock {
         $0[server.persistenceID] = .init(
           serverID: server.persistenceID, snapshot: .init(projects: [], sessions: [session], activeSessionIDs: ["ses_1"]),
@@ -1120,9 +1122,7 @@ struct HomeFeatureTests {
     }
     #expect(store.state.cachedHomeSnapshot == renamedCache)
     await store.send(.serverEvent(.executionEnded(sessionID: "ses_1"))) {
-      $0.activeSessionIDs = []
-      // Re-applied over the snapshot the end requests.
-      $0.runChangesDuringRefresh = ["ses_1": false]
+      $0.activeSessionIDs = []; $0.transcriptSlots[session.id] = SyncSlot(version: 2)
       $0.$cachedHomeSnapshots.withLock {
         $0[server.persistenceID] = .init(
           serverID: server.persistenceID, snapshot: .init(projects: [], sessions: [renamed], activeSessionIDs: []),
@@ -1159,7 +1159,7 @@ struct HomeFeatureTests {
       let key = $0.sessionKey(session.id)
       $0.sessions = []
       $0.activeSessionIDs = []
-      $0.transcriptCache = [:]
+      $0.transcriptCache = [:]; $0.transcriptSlots = [:]
       $0.$sessionReadDates.withLock { $0[key] = nil }
       $0.$cachedHomeSnapshots.withLock { $0[server.persistenceID] = deletedCache }
     }

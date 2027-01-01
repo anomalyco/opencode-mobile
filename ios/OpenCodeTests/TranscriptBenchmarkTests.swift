@@ -175,14 +175,14 @@ struct TranscriptBenchmarkTests {
     await store.send(.serverEvent(.executionStarted(sessionID: "ses_bg_child")))
     #expect(store.state.sessionDetail?.transcriptSubagents == subagentsBefore)
 
-    // 2. Cached background session streaming debounces its 2s refresh on each .contentBatch.
+    // 2. Streaming marks the slot dirty with no timer; demand reads once.
     await store.send(.serverEvent(.contentBatch(sessionID: bgSession.id, events: [.textDelta(messageID: "msg_b1", ordinal: 0, delta: "A")])))
-    await clock.advance(by: .milliseconds(1500))
     await store.send(.serverEvent(.contentBatch(sessionID: bgSession.id, events: [.textDelta(messageID: "msg_b1", ordinal: 0, delta: "B")])))
-    await clock.advance(by: .milliseconds(1500))
-    #expect(bgTranscriptCalls.value == 0)
-    await clock.advance(by: .milliseconds(600))
-    #expect(bgTranscriptCalls.value == 1)
+    await clock.advance(by: .milliseconds(2100))
+    #expect(bgTranscriptCalls.value == 0 && store.state.transcriptSlots[bgSession.id]?.version == 2)
+    #expect(!store.state.cachedTranscriptIsCurrent(bgSession.id))
+    await store.send(.drawerRowPressed(bgSession.id))
+    #expect(await eventually { bgTranscriptCalls.value == 1 })
 
     // 3. Snapshot refresh while event stream is live, notices are settled, and
     // attentionDirectories is unchanged does not re-poll homeAttention.

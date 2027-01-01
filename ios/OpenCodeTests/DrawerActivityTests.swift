@@ -175,9 +175,11 @@ struct DrawerActivityTests {
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
 
-    // Started before this stream saw it created: its parent is unknown.
-    await store.send(.serverEvent(.executionStarted(sessionID: "ses_child")))
+    // A snapshot request is already on the wire when the subagent starts:
+    // its parent is unknown and its active bit must overlay the stale read.
+    await store.send(.snapshotRetryRequested)
     #expect(await eventually { snapshots.requests.value == 1 })
+    await store.send(.serverEvent(.executionStarted(sessionID: "ses_child")))
     snapshots.answer(.init(projects: [], sessions: [root], activeSessionIDs: []))
     await store.receive(\.snapshotRefreshed)
     #expect(store.state.activeSessionIDs == ["ses_child"])
@@ -249,7 +251,7 @@ struct DrawerActivityTests {
     #expect(store.state.activeSessionIDs == [root.id])
     #expect(store.state.indicator(for: root) == .running)
     await store.send(.serverEvent(.contentBatch(sessionID: root.id, events: [.textDelta(messageID: "msg_1", ordinal: 0, delta: "Hi")])))
-    #expect(store.state.runChangesDuringRefresh == [root.id: true])
+    #expect(store.state.runChangesDuringRefresh.isEmpty, "A change before a snapshot request reads into that request")
   }
 
   @Test func aFailedSnapshotRetriesWithoutBlankingALiveDrawer() async {
@@ -374,7 +376,6 @@ struct DrawerActivityTests {
         child.id: root.id,
       ]
       $0.activeSessionIDs = [grandchild.id]
-      $0.runChangesDuringRefresh[grandchild.id] = true
       $0.persistSnapshot(at: now)
     }
     await store.receive(.sessionDetail(.presented(.familyRunStateChanged(sessionID: grandchild.id, isRunning: true)))) {
@@ -397,7 +398,6 @@ struct DrawerActivityTests {
     await store.send(.serverEvent(.executionStarted(sessionID: listedSub.id))) {
       $0.activeSessionParents[listedSub.id] = root.id
       $0.activeSessionIDs.insert(listedSub.id)
-      $0.runChangesDuringRefresh[listedSub.id] = true
       $0.persistSnapshot(at: now)
     }
     await store.receive(.sessionDetail(.presented(.familyRunStateChanged(sessionID: listedSub.id, isRunning: true)))) {

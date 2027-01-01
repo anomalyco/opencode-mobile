@@ -23,12 +23,15 @@ extension HomeFeature {
 
     case .eventStreamFailed:
       state.unsettleNotices()
+      state.noteStreamEpochChanged()
       return requestsDisconnected(state)
 
     case .connectionLost:
       state.unsettleNotices()
+      state.noteStreamEpochChanged()
       state.snapshotRefreshGate.reset()
       state.jobsRefreshGate.reset()
+      if !state.runChangesDuringRefresh.isEmpty { state.runChangesDuringRefresh = [:] }
       if !state.jobChangesDuringRefresh.isEmpty { state.jobChangesDuringRefresh = [:] }
       if !state.deletedSessionsDuringJobsRefresh.isEmpty { state.deletedSessionsDuringJobsRefresh = [] }
       // Speculative reads would only retry against a server that's gone;
@@ -43,6 +46,8 @@ extension HomeFeature {
       )
 
     case .snapshotFailed:
+      // The failed read's expectations are gone; its retry reads fresh state.
+      if !state.runChangesDuringRefresh.isEmpty { state.runChangesDuringRefresh = [:] }
       guard !state.isEventStreamLive else { return .none }
       state.unsettleNotices()
       return requestsDisconnected(state)
@@ -58,7 +63,9 @@ extension HomeFeature {
       return .none
 
     case .networkRerouted:
-      guard state.isStreaming, !state.credentialsRejected, !state.connection.isInBackground else { return .none }
+      guard state.isStreaming, !state.credentialsRejected else { return .none }
+      state.noteStreamEpochChanged()
+      guard !state.connection.isInBackground else { return .none }
       state.unsettleNotices()
       state.jobsRefreshGate.reset()
       return .merge(.cancel(id: CancelID.runningJobs), refreshSnapshot(&state, cancelsInFlight: true))
@@ -66,6 +73,7 @@ extension HomeFeature {
     case .retryConnectionTapped:
       guard !state.credentialsRejected else { return .none }
       state.unsettleNotices()
+      state.noteStreamEpochChanged()
       state.jobsRefreshGate.reset()
       return .merge(.cancel(id: CancelID.runningJobs), refreshSnapshot(&state, immediate: true, cancelsInFlight: true))
 
@@ -80,6 +88,7 @@ extension HomeFeature {
       let hiddenEffect = pruneAndScheduleHidden(&state)
       guard state.connection.resyncsWhenActive(silence: serverLink.streamSilence(state.server.persistenceID)) else { return .merge(returned, hiddenEffect) }
       state.unsettleNotices()
+      state.noteStreamEpochChanged()
       state.jobsRefreshGate.reset()
       return .merge(returned, hiddenEffect, .cancel(id: CancelID.runningJobs), refreshSnapshot(&state, immediate: true))
 
@@ -224,6 +233,8 @@ extension HomeFeature {
       snapshot.activeSessionIDs.subtract(state.recentlyDeletedIDs)
       let previousUpdatedAt = Dictionary(uniqueKeysWithValues: state.sessions.map { ($0.id, $0.updatedAt) })
       let previousIdleMilliseconds = Dictionary(uniqueKeysWithValues: state.sessions.map { ($0.id, $0.idleMilliseconds) })
+      let previousBusyMilliseconds = Dictionary(uniqueKeysWithValues: state.sessions.map { ($0.id, $0.busyMilliseconds) })
+      let previousOutcome = Dictionary(uniqueKeysWithValues: state.sessions.map { ($0.id, $0.outcome) })
       let previousActiveSessionIDs = state.activeSessionIDs
       for index in snapshot.sessions.indices {
         let sessionID = snapshot.sessions[index].id
@@ -273,6 +284,14 @@ extension HomeFeature {
       // A search typed before the list knew it had more pages asks now.
       let searchesServer = state.sessionPages.search == nil ? sessionSearchChanged(&state) : .none
       if state.activeSessionIDs != snapshot.activeSessionIDs { state.activeSessionIDs = snapshot.activeSessionIDs }
+      // A snapshot showing the followed session running again after idle
+      // means a new run superseded any terminal wait or settled preview from
+      // the last one.
+      if let followedID = state.sessionActivity?.attributes.sessionID,
+         !previousActiveSessionIDs.contains(followedID),
+         state.activeSessionIDs.contains(followedID) {
+        state.noteSessionActivityRunStarted(followedID, wasActive: false)
+      }
       state.activeSessionParents.merge(snapshot.activeSessionParents ?? [:]) { _, new in new }
       if state.activeSessionParents.count > Self.parentLinkLimit {
         state.activeSessionParents = SessionActivity.ancestry(of: state.workingSessionIDs, parents: state.activeSessionParents)
@@ -331,27 +350,40 @@ extension HomeFeature {
       }
       let currentUpdatedAt = Dictionary(uniqueKeysWithValues: state.sessions.map { ($0.id, $0.updatedAt) })
       let currentIdleMilliseconds = Dictionary(uniqueKeysWithValues: state.sessions.map { ($0.id, $0.idleMilliseconds) })
+      let currentBusyMilliseconds = Dictionary(uniqueKeysWithValues: state.sessions.map { ($0.id, $0.busyMilliseconds) })
+      let currentOutcome = Dictionary(uniqueKeysWithValues: state.sessions.map { ($0.id, $0.outcome) })
+      let currentActiveSessionIDs = state.activeSessionIDs
+      // One snapshot-change predicate for both cached copies and uncached
+      // in-flight preflight reads: time, idle, busy, outcome or active status
+      // changing means a read from before the snapshot predates it.
+      let snapshotChanged: (String) -> Bool = { sessionID in
+        previousUpdatedAt[sessionID] != currentUpdatedAt[sessionID]
+          || previousIdleMilliseconds[sessionID] != currentIdleMilliseconds[sessionID]
+          || previousBusyMilliseconds[sessionID] != currentBusyMilliseconds[sessionID]
+          || previousOutcome[sessionID] != currentOutcome[sessionID]
+          || previousActiveSessionIDs.contains(sessionID) != currentActiveSessionIDs.contains(sessionID)
+      }
       // Uncached background reads whose session vanished or changed status/idle/time
       // predate the snapshot and must not be adopted on tap.
       let staleUncachedReads: [Effect<Action>] = Array(state.backgroundTranscriptReads.keys).sorted().compactMap { sessionID in
         guard state.transcriptCache[sessionID] == nil else { return nil }
         let removed = currentUpdatedAt[sessionID] == nil
-        let updatedChanged = previousUpdatedAt[sessionID] != currentUpdatedAt[sessionID]
-        let idleChanged = previousIdleMilliseconds[sessionID] != currentIdleMilliseconds[sessionID]
-        let activeChanged = previousActiveSessionIDs.contains(sessionID) != state.activeSessionIDs.contains(sessionID)
-        guard removed || updatedChanged || idleChanged || activeChanged else { return nil }
+        guard removed || snapshotChanged(sessionID) else { return nil }
+        if !removed { state.markTranscriptDirty(sessionID) }
         return cancelUncachedBackgroundRead(&state, sessionID: sessionID)
       }
-      // A cached session that changed is read again rather than dropped, so
-      // opening it shows what's new without waiting for the read.
+      // A cached session whose snapshot state changed (time, idle, busy,
+      // outcome or active status) is marked dirty unconditionally, even with
+      // no content event or Live Activity, so a snapshot-only terminal edge
+      // can't leave a pre-failure copy trusted current.
       let changedCached = state.transcriptCache.keys.filter { sessionID in
-        guard let current = currentUpdatedAt[sessionID] else { return false }
-        return previousUpdatedAt[sessionID].map { $0 != current } ?? false
+        guard currentUpdatedAt[sessionID] != nil else { return false }
+        return snapshotChanged(sessionID)
       }
       state.transcriptCache = state.transcriptCache.filter { currentUpdatedAt[$0.key] != nil }
-      state.dirtyCachedTranscriptIDs.removeAll { currentUpdatedAt[$0] == nil }
+      state.transcriptSlots = state.transcriptSlots.filter { currentUpdatedAt[$0.key] != nil }
       for sessionID in changedCached.sorted() {
-        state.noteDirtyCachedTranscript(sessionID)
+        state.markTranscriptDirty(sessionID)
       }
       state.restoreTranscriptCache()
       state.connectionStatus = .connected
@@ -374,8 +406,13 @@ extension HomeFeature {
       let attention = needsAttentionRefresh ? refreshAttention(state) : .none
       let jobs = needsJobsRefresh ? refreshRunningJobs(&state) : .none
       let ancestry = resolveActiveAncestry(state)
-      // A few at a time, behind the open session's own read.
-      let refreshChanged = drainDirtyCachedTranscripts(&state)
+      // Reserve a followed run's terminal read before speculative prefetch
+      // picks its targets, so the same session never gets duplicate GETs.
+      let activityPreview = refreshSessionActivityPreviewOnSnapshotEnd(
+        &state,
+        previousActiveSessionIDs: previousActiveSessionIDs
+      )
+      let resumeActivityPreview = resumeSessionActivityRunEndRead(&state)
       let prefetch = prefetchTranscripts(state)
       let voiceSnapshot = Effect<Action>.merge(
         .merge(staleUncachedReads),
@@ -402,7 +439,8 @@ extension HomeFeature {
           jobs,
           ancestry,
           prefetch,
-          refreshChanged,
+          activityPreview,
+          resumeActivityPreview,
           voiceSnapshot,
           detailActivity,
           subagentRuns,
@@ -414,7 +452,7 @@ extension HomeFeature {
           detailReconnected
         )
       }
-    return .merge(attention, jobs, ancestry, prefetch, refreshChanged, voiceSnapshot, detailActivity, subagentRuns, searchesServer, detailReconnected)
+    return .merge(attention, jobs, ancestry, prefetch, activityPreview, resumeActivityPreview, voiceSnapshot, detailActivity, subagentRuns, searchesServer, detailReconnected)
   }
 
   @inline(never)
@@ -570,6 +608,15 @@ extension HomeFeature {
       }
     }
 
+    /// Whether a snapshot fetch is actually on the wire. Events that land now
+    /// are newer than its active read and must overlay its answer; events
+    /// before the request (or after it settled) are already in any next read.
+    var isInFlight: Bool {
+      storage.withLock { s in
+        if case .inFlight = s.phase { true } else { false }
+      }
+    }
+
     func reset() {
       storage.withLock { s in
         s.generation &+= 1
@@ -590,6 +637,9 @@ extension HomeFeature {
       immediate: immediate,
       cancelsInFlight: cancelsInFlight
     ) else { return .none }
+    // A fresh fetch reads the server after any earlier run change; only
+    // events that land while it is on the wire overlay its answer.
+    if !state.runChangesDuringRefresh.isEmpty { state.runChangesDuringRefresh = [:] }
     return .run { send in
       defer { gate.finish(generation: generation) }
       var currentServer = initialServer

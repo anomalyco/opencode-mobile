@@ -272,18 +272,20 @@ struct HomeFeature {
     @ObservationStateIgnored var transcriptCache: [String: [OpenCodeTranscriptItem]] = [:] {
       didSet { syncObservedCatchUpPreview(bumpRevision: true) }
     }
-    /// Background transcript reads (`refreshCachedTranscript`), either waiting
-    /// out a coalescing delay or already on the wire with an optional preflight
-    /// handle that an uncached tap can adopt.
+    /// Background transcript reads in flight (`refreshCachedTranscript`),
+    /// with an optional preflight handle that an uncached tap can adopt.
     @ObservationStateIgnored var backgroundTranscriptReads: [String: BackgroundTranscriptRead] = [:]
+    /// Freshness and change bookkeeping for each cached transcript
+    /// (`SyncSlot`), keyed by session. A missing slot is never current.
+    @ObservationStateIgnored var transcriptSlots: [String: SyncSlot] = [:]
+    /// Incremented when the event stream connects, drops, fails, or reroutes:
+    /// stamps from an earlier stream can never compare current.
+    @ObservationStateIgnored var streamEpochBox = HomeFeature.StreamEpochBox()
+    var streamEpoch: UInt64 {
+      get { streamEpochBox.value }
+      set { streamEpochBox.value = newValue }
+    }
     @ObservationStateIgnored var snapshotRefreshGate = HomeFeature.SnapshotRefreshGate()
-    static let dirtyCachedTranscriptLimit = 16
-    /// Cached sessions whose background refresh was cancelled or skipped while
-    /// a foreground transcript read had the connection, oldest first and
-    /// bounded to `dirtyCachedTranscriptLimit`. Drained once when foreground
-    /// loading settles.
-    @ObservationStateIgnored var dirtyCachedTranscriptIDs: [String] = []
-    @ObservationStateIgnored var transcriptReadAt: [String: Date] = [:]
     /// The copy a session would have opened with before a background read
     /// replaced it, for sessions not opened yet this run: opening compares
     /// with it whether the read or the tap came first.
@@ -695,13 +697,25 @@ struct HomeFeature {
     /// last live stamp is kept.
   }
 
+  /// Stream-epoch bookkeeping ignored by `==`, matching the refresh gates.
+  nonisolated struct StreamEpochBox: Equatable, Sendable {
+    var value: UInt64 = 0
+    static func == (_: StreamEpochBox, _: StreamEpochBox) -> Bool { true }
+  }
+
   enum BackgroundTranscriptRead: Equatable, Sendable {
-    case delayed
-    case fetching(OpenCodeClient.PreflightTranscript? = nil)
+    case fetching(OpenCodeClient.PreflightTranscript? = nil, followUp: Bool = false)
 
     var preflight: OpenCodeClient.PreflightTranscript? {
-      if case let .fetching(preflight) = self { return preflight }
+      if case let .fetching(preflight, _) = self { return preflight }
       return nil
+    }
+
+    /// Whether this read is already the one immediate follow-up a demand may
+    /// spend; a second stale answer waits for fresh demand instead of looping.
+    var isFollowUp: Bool {
+      if case let .fetching(_, followUp) = self { return followUp }
+      return false
     }
 
     var isFetching: Bool {
@@ -711,13 +725,6 @@ struct HomeFeature {
 
     func cancel() {
       preflight?.cancel()
-    }
-
-    static func == (lhs: Self, rhs: Self) -> Bool {
-      switch (lhs, rhs) {
-      case (.delayed, .delayed), (.fetching, .fetching): true
-      case (.delayed, .fetching), (.fetching, .delayed): false
-      }
     }
   }
 
@@ -884,7 +891,7 @@ struct HomeFeature {
     case voiceCallCommand(VoiceCallCommand)
     case dictationCommand(DictationCommand)
     /// The background wait found the followed run's session idle, and read its last items.
-    case sessionActivitySettled(sessionID: String, items: [OpenCodeTranscriptItem])
+    case sessionActivitySettled(sessionID: String, generation: UInt64, items: [OpenCodeTranscriptItem])
 #if !APP_STORE
     case traces(TraceUploadsFeature.Action)
 #endif
@@ -956,8 +963,6 @@ struct HomeFeature {
   /// How long the event stream stays live after the app leaves the screen,
   /// so a quick trip elsewhere comes back to what arrived meanwhile.
   static let liveUpdatesAfterLeaving: Double = 30
-  /// A cached session's live events, coalesced into one read this late.
-  static let cachedTranscriptRefreshDelay: Duration = .seconds(2)
 
   /// Parent links kept beyond those above running sessions.
   static let parentLinkLimit = 512

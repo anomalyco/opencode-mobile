@@ -1069,17 +1069,37 @@ struct CatchUpTests {
     let refreshedItems: [OpenCodeTranscriptItem] = [.userText(id: "u_refreshed", text: "Refreshed preview")]
     await store.send(.drawerRowPressed("newer")) {
       $0.backgroundTranscriptReads = ["newer": .fetching()]
+      $0.beginTranscriptForCatchUpTest("newer")
     }
     await store.receive(.cachedTranscriptRefreshed(sessionID: "newer", items: refreshedItems)) {
       $0.backgroundTranscriptReads = [:]
-      $0.transcriptReadAt["newer"] = now
+      $0.finishTranscriptForCatchUpTest("newer")
       $0.noteUnopenedCopy(sessionID: "newer")
       $0.publishTranscript(sessionID: "newer", items: refreshedItems)
       $0.persistTranscriptCache(including: "newer")
     }
     #expect(store.state.previewRevision == 2)
+    #expect(store.state.transcriptSlots["newer"]?.isCurrent(epoch: store.state.streamEpoch) == true)
     #expect(observedRefresh.value)
     _ = previews.store(for: newer, in: store.state)
     #expect(previewInertStore.items == refreshedItems)
+  }
+}
+
+private extension HomeFeature.State {
+  mutating func beginTranscriptForCatchUpTest(_ sessionID: String) {
+    var slot = transcriptSlots[sessionID] ?? SyncSlot()
+    var decision = slot.begin(epoch: streamEpoch)
+    if case .current = decision {
+      slot.markDirty()
+      decision = slot.begin(epoch: streamEpoch)
+    }
+    transcriptSlots[sessionID] = slot
+  }
+
+  mutating func finishTranscriptForCatchUpTest(_ sessionID: String) {
+    guard var slot = transcriptSlots[sessionID], let started = slot.started else { return }
+    _ = slot.finish(started: started, succeeded: true, epoch: streamEpoch)
+    transcriptSlots[sessionID] = slot
   }
 }

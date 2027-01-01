@@ -137,7 +137,7 @@ struct SessionSwitchTests {
     home.sessionDetail?.items = [user, stale, partial]
     home.sessionDetail = home.makeDetail(for: session("other"), cachedItems: [])
     #expect(home.transcriptCache["root"] == [user, stale, partial])
-    home.backgroundTranscriptReads["root"] = .delayed
+    home.backgroundTranscriptReads["root"] = .fetching()
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 100)
     }
