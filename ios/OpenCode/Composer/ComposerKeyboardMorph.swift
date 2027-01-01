@@ -268,11 +268,15 @@ final class ComposerKeyboardProgress {
     if let endFrame, let window {
       let frame = window.convert(endFrame, from: window.screen.coordinateSpace)
       let height = max(0, window.bounds.maxY - window.safeAreaInsets.bottom - frame.minY)
-      if height > 0 { travel = height }
+      if height > 0, duration > 0 || travel <= 1 { travel = height }
       let target = travel > 1 && !excluded ? min(1, max(0, height / travel)) : 0
-      if isActive, duration > 0, let animation = DockedKeyboard.focusAnimation, abs(target - progress) > 0.0001 {
+      if duration <= 0 {
+        animatedUntil = 0
+        animations &+= 1
+        if isAnimating { isAnimating = false }
+      } else if isActive, let animation = DockedKeyboard.focusAnimation, abs(target - progress) > 0.0001 {
         animatedUntil = CACurrentMediaTime() + duration
-        animations += 1
+        animations &+= 1
         let animationID = animations
         isAnimating = true
         withAnimation(animation, completionCriteria: .removed) {
@@ -325,15 +329,17 @@ final class ComposerKeyboardProgress {
     return keys.height <= 1 || keys.minY >= window.screen.bounds.maxY - 1
   }
 
-  private func sample() -> MotionDisplayLink.Action {
+  func sample() -> MotionDisplayLink.Action {
     guard let marker, let window, marker.window === window else { return .stop }
     ticks += 1
+    let now = CACurrentMediaTime()
+    let animating = isAnimating || now < animatedUntil
     let layer = marker.layer.presentation() ?? marker.layer
     let root = window.layer.presentation() ?? window.layer
     let y = layer.convert(layer.bounds, to: root).minY
-    guard y > 0 else { return ticks < 30 && !restsWithoutKeyboard ? .continue : .stop }
+    guard y > 0 else { return animating || (ticks < 30 && !restsWithoutKeyboard) ? .continue : .stop }
     let height = max(0, window.bounds.maxY - window.safeAreaInsets.bottom - y)
-    if height <= 0.5, restsWithoutKeyboard { return .stop }
+    if height <= 0.5, !animating, restsWithoutKeyboard { return .stop }
     if travel <= 1 { travel = height }
     let next = travel > 1 && !excluded ? min(1, max(0, height / travel)) : 0
     #if DEBUG
@@ -345,13 +351,15 @@ final class ComposerKeyboardProgress {
       }
     }
     #endif
-    if isActive, CACurrentMediaTime() >= animatedUntil, abs(next - progress) > 0.0001 {
+    if isActive, now >= animatedUntil, abs(next - progress) > 0.0001 {
       withTransaction(Transaction(animation: nil)) { progress = next }
     }
     quietFrames = lastY.map { abs(y - $0) < 0.01 } == true ? quietFrames + 1 : 0
     lastY = y
-    // Wait through the commit at the beginning, stop at rest. Guide layout
-    // changes and keyboard notifications wake us again during a slow drag.
+    // Wait through the commit at the beginning and any in-flight keyboard
+    // animation, stop at rest. Guide layout changes and keyboard notifications
+    // wake us again during a slow drag.
+    if animating { return .continue }
     return ticks > 30 && quietFrames > 12 ? .stop : .continue
   }
 }

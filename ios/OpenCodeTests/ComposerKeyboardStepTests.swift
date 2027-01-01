@@ -1,5 +1,7 @@
 import CoreGraphics
+import SwiftUI
 import Testing
+import UIKit
 @testable import OpenCode
 
 /// What the composer glides by when the keyboard's predictive bar hides or
@@ -74,5 +76,50 @@ struct ComposerKeyboardStepTests {
     let window = CGRect(x: 0, y: 0, width: 440, height: 956)
     let floating = withBar.offsetBy(dx: 0, dy: -200), floatingShort = withoutBar.offsetBy(dx: 0, dy: -200)
     #expect(DockedKeyboard.unanimatedStep(from: floating, to: floatingShort, over: window, screenMaxY: screenMaxY) == nil)
+  }
+
+  @Test func subPixelEndJitterIsIgnored() {
+    var seeds = ComposerKeyboardStepSeeds()
+    #expect(seeds.seed(hold: 0, step: 27, end: withoutBar) == 27)
+    let jittered = CGRect(x: withoutBar.minX, y: withoutBar.minY + 0.3, width: withoutBar.width, height: withoutBar.height - 0.3)
+    #expect(seeds.seed(hold: 20, step: 27, end: jittered) == nil)
+    let moved = CGRect(x: withoutBar.minX, y: withoutBar.minY + 1, width: withoutBar.width, height: withoutBar.height - 1)
+    #expect(seeds.seed(hold: 20, step: 1, end: moved) == 21)
+  }
+
+  @MainActor
+  @Test func stopsOnAnimatedChangeAndHide() throws {
+    let hosted = try TestWindowHost(Color.clear)
+    defer { hosted.close() }
+    let screen = hosted.window.screen.coordinateSpace.bounds
+    hosted.window.frame = screen
+    let anchor = UIView()
+    hosted.window.addSubview(anchor)
+    defer { anchor.removeFromSuperview() }
+
+    let step = ComposerKeyboardStep()
+    step.anchor = anchor
+    defer { step.stop() }
+
+    let tall = CGRect(x: 0, y: screen.maxY - 347, width: screen.width, height: 347)
+    let short = CGRect(x: 0, y: screen.maxY - 320, width: screen.width, height: 320)
+    let hidden = CGRect(x: 0, y: screen.maxY, width: screen.width, height: 320)
+    func note(from begin: CGRect, to end: CGRect, duration: Double) -> Notification {
+      Notification(name: UIResponder.keyboardWillChangeFrameNotification, userInfo: [
+        UIResponder.keyboardFrameBeginUserInfoKey: begin,
+        UIResponder.keyboardFrameEndUserInfoKey: end,
+        UIResponder.keyboardAnimationDurationUserInfoKey: duration,
+      ])
+    }
+
+    step.keyboardChanged(note(from: short, to: tall, duration: 0))
+    #expect(step.hold == -27)
+    step.keyboardChanged(note(from: tall, to: short, duration: 0.25))
+    #expect(step.hold == 0)
+
+    step.keyboardChanged(note(from: short, to: tall, duration: 0))
+    #expect(step.hold == -27)
+    step.keyboardChanged(note(from: tall, to: hidden, duration: 0))
+    #expect(step.hold == 0)
   }
 }

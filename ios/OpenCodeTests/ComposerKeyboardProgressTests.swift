@@ -65,4 +65,40 @@ struct ComposerKeyboardProgressTests {
     #expect(progress.isSampling)
     #expect(progress.ticks > 5)
   }
+
+  @Test func keepsSamplingThroughAnimatedUntilAndClearsOnZeroDuration() throws {
+    let hosted = try TestWindowHost(Color.clear)
+    defer { hosted.close() }
+    let window = hosted.window
+    let marker = restingMarker(in: window)
+    defer { marker.removeFromSuperview() }
+    let progress = ComposerKeyboardProgress()
+    progress.marker = marker
+    progress.window = window
+    defer { progress.stop() }
+
+    let restY = window.bounds.maxY - window.safeAreaInsets.bottom
+    let fullInWindow = CGRect(x: 0, y: restY - 300, width: window.bounds.width, height: 300)
+    let full = window.convert(fullInWindow, to: window.screen.coordinateSpace)
+    progress.wake(endFrame: full, duration: 0.5)
+    #expect(progress.progress == 1)
+
+    // Even past 31 quiet ticks (0.26 s at 120 Hz), sampling stays alive until
+    // `animatedUntil` elapses and does not snap back to the resting marker.
+    for _ in 0..<40 {
+      #expect(progress.sample() == .continue)
+    }
+    #expect(progress.progress == 1)
+
+    // An unanimated/interactive change clears `animatedUntil` and `isAnimating`
+    // without overwriting `travel`, so sampling follows the marker immediately.
+    let halfInWindow = CGRect(x: 0, y: restY - 150, width: window.bounds.width, height: 150)
+    let half = window.convert(halfInWindow, to: window.screen.coordinateSpace)
+    marker.frame.origin.y = restY - 150
+    CATransaction.flush()
+    progress.wake(endFrame: half, duration: 0)
+    #expect(!progress.isAnimating)
+    _ = progress.sample()
+    #expect(abs(progress.progress - 0.5) < 0.01)
+  }
 }

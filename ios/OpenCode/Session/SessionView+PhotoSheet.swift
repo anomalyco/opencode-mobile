@@ -828,8 +828,17 @@ extension SessionView {
     }
   }
 
+  /// Cancels any queued `focusComposer()` retry or deferred `becomeFirstResponder()`.
+  func cancelPendingComposerFocus() {
+    scrollEdgeBridge.composerFocusTask?.cancel()
+    scrollEdgeBridge.composerFocusTask = nil
+    scrollEdgeBridge.composerFocusGeneration &+= 1
+    (scrollEdgeBridge.sendTransition.input as? ImagePasteTextView)?.cancelPendingFocus()
+  }
+
   /// Ends typing in the composer (or the answer it's become).
   func endTextFocus() {
+    cancelPendingComposerFocus()
     withAnimation(composerFocusAnimation) {
       messageFieldFocused = false
     }
@@ -911,6 +920,7 @@ extension SessionView {
   }
 
   func dismissComposerKeyboard() {
+    cancelPendingComposerFocus()
     photoFlights.clearRestingComposer()
     // With several windows (Multiple Windows), only the one in use.
     let scenes = ActiveScene.current.map { [$0] } ?? UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })

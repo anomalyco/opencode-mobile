@@ -111,12 +111,15 @@ struct ComposerTextInput: UIViewRepresentable {
       // Changing the responder inside a view update makes UIKit ask the
       // hosting view about focus, which re-enters this update: SwiftUI
       // reports a graph cycle and the main thread stalls. Settle it after.
+      let generation = view.focusGeneration
       DispatchQueue.main.async { [weak view, coordinator] in
         guard let view, view.window != nil else { return }
         let wantsFocus = coordinator.parent.isFocused
         // Never under something that takes its touches (the open drawer,
         // Settings over the session): the keyboard would rise over it.
-        if wantsFocus, !view.isFirstResponder, view.isReachable { view.becomeFirstResponder() }
+        if wantsFocus, view.focusGeneration == generation, !view.isFirstResponder, view.isReachable {
+          view.becomeFirstResponder()
+        }
         if !wantsFocus, view.isFirstResponder { view.resignFirstResponder() }
       }
     }
@@ -477,6 +480,9 @@ final class ImagePasteTextView: UITextView, UITextDropDelegate {
   weak var autocompleteBridge: ComposerAutocompleteTextBridge?
   fileprivate var isPublishingText = false
   fileprivate var textFocusRequest = 0
+  /// Bumped when focus is dismissed or resigned so a queued
+  /// `becomeFirstResponder()` cannot fire before SwiftUI's next update.
+  private(set) var focusGeneration = 0
   /// What paste and drop take: images, text, files, and anything dragged
   /// out of the transcript.
   static let acceptedPasteTypes = [
@@ -767,7 +773,20 @@ final class ImagePasteTextView: UITextView, UITextDropDelegate {
     }
   }
 
+  func cancelPendingFocus() {
+    focusGeneration &+= 1
+  }
+
+  @discardableResult
+  override func resignFirstResponder() -> Bool {
+    if !isFinishingComposition, !MessageFieldFocusHandback.isHandingBack(self) {
+      focusGeneration &+= 1
+    }
+    return super.resignFirstResponder()
+  }
+
   func dismissKeyboard() {
+    cancelPendingFocus()
     dismissKeyboardHandler?()
     if isFirstResponder { resignFirstResponder() }
   }

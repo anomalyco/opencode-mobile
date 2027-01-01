@@ -397,4 +397,52 @@ struct DrawerKeyboardHoldTests {
     #expect(!DrawerKeyboardHold.excludesKeyboard, "Closing the drawer mid-search clears keyboard exclusion")
     #expect((harness.contentHost as? UIHostingController<FieldProbe>)?.safeAreaRegions == .all, "Closing the drawer mid-search restores .all safeAreaRegions so the composer is never left under the keyboard")
   }
+
+  @Test func excludesKeyboardUpdatesBeforeExcludeCallbackRuns() {
+    let hold = DrawerKeyboardHold()
+    let drawer = UIView()
+    let card = UIView()
+    var observed: [(arg: Bool, flag: Bool)] = []
+    hold.excludeKeyboard = { excluded in
+      observed.append((excluded, DrawerKeyboardHold.excludesKeyboard))
+    }
+    hold.connect(drawer: drawer, card: card)
+    defer { hold.release() }
+
+    DrawerKeyboardHold.setDrawerSearching(true)
+    DrawerKeyboardHold.setDrawerSearching(false)
+    #expect(observed.count == 2)
+    #expect(observed[0].arg == true && observed[0].flag == true)
+    #expect(observed[1].arg == false && observed[1].flag == false)
+  }
+
+  @Test func cardResponderBecomingActiveClearsLeavingAndRestoresKeys() throws {
+    let keys = UIView(frame: CGRect(x: 0, y: 0, width: 440, height: 300))
+    let harness = try Harness(keys: keys)
+    defer { harness.close() }
+    harness.controller.contentSessionID = "ses_a"
+    harness.controller.setPresented(true, animated: false)
+    harness.controller.contentSessionID = "ses_b"
+    #expect(DrawerKeyboardHold.excludesKeyboard)
+    #expect(keys.transform.tx == 440)
+
+    // A frame change while the departing field is still resigning keeps `leaving`.
+    NotificationCenter.default.post(
+      name: UIResponder.keyboardWillChangeFrameNotification,
+      object: nil,
+      userInfo: [UIResponder.keyboardFrameEndUserInfoKey: CGRect.zero]
+    )
+    #expect(DrawerKeyboardHold.excludesKeyboard)
+    #expect(keys.transform.tx == 440)
+
+    // Post `textDidBeginEditing` directly (without `keyboardWillShow`) so this
+    // exercises `checkActiveResponder` clearing `leaving` rather than `leaveObserver`.
+    let nextField = UITextField()
+    harness.controller.cardView.addSubview(nextField)
+    defer { nextField.removeFromSuperview() }
+    NotificationCenter.default.post(name: UITextField.textDidBeginEditingNotification, object: nextField)
+    #expect(!DrawerKeyboardHold.excludesKeyboard)
+    #expect(keys.transform == .identity)
+    #expect((harness.contentHost as? UIHostingController<FieldProbe>)?.safeAreaRegions == .all)
+  }
 }
