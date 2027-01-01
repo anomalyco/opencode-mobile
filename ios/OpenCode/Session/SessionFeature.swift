@@ -476,9 +476,7 @@ struct SessionFeature {
     nonisolated static func scriptLabel(_ call: OpenCodeToolCall) -> (jobID: String, label: String)? {
       guard call.name == "execute", call.status == .completed,
             let jobID = call.metadata["jobID"]?.string, !jobID.isEmpty,
-            let line = call.input.object?["code"]?.string?
-              .split(whereSeparator: \.isNewline).lazy
-              .map({ $0.trimmingCharacters(in: .whitespacesAndNewlines) }).first(where: { !$0.isEmpty })
+            let line = call.input.object?["code"]?.string?.firstCodeLine
       else { return nil }
       return (jobID, line)
     }

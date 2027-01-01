@@ -677,4 +677,13 @@ struct TaskListAndExecuteTests {
     let plain = OpenCodeToolCall.test(callID: "c", name: "execute", status: .running, input: .object(["code": .string("return 1 + 1")]))
     #expect(plain.subtitle == "return 1 + 1")
   }
+
+  @Test func executeSubtitleSkipsLeadingInputHeredocs() {
+    func subtitle(_ code: String) -> String? {
+      OpenCodeToolCall.test(callID: "c", name: "execute", status: .running, input: .object(["code": .string(code)])).subtitle
+    }
+    #expect(subtitle("// @input: body <<'END'\nhello\nEND\n\n  return inputs.body.length") == "return inputs.body.length")
+    #expect(subtitle("// @input: a <<'END'\nstill streaming") == nil)
+    #expect(subtitle("// @input: a <<'END'\nx\nEND\n") == nil)
+  }
 }

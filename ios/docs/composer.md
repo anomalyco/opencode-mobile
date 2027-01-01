@@ -1487,7 +1487,7 @@ extra attempts; the identity is observational only (network-resilience.md).
   subagent stays listed while it runs or any running job is owned in its tree (a
   subagent job belongs to its child); its Stop interrupts it if running and cancels
   those jobs. The session's own backgrounded Code Mode scripts count as “1 script”
-  with a row (the code's first line, else the job ID) whose Stop cancels the job. The
+  with a row (the code's first line after any leading `// @input:` heredocs, else the job ID) whose Stop cancels the job. The
   capsule and panel read subagents · scripts · shells. With only scripts running the
   capsule shows the plain busy orb (`AgentActivityGlyph`, `.running`), as the desktop's
   chip does; each script row keeps the `</>` glyph. Stop shows progress until it

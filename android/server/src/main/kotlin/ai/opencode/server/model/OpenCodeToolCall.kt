@@ -129,7 +129,7 @@ data class OpenCodeToolCall(
             if (name == "execute") {
                 inputString("code")?.let { code ->
                     val tools = calledTools(code)
-                    return if (tools.isEmpty()) code.firstLine else tools.joinToString(", ")
+                    return if (tools.isEmpty()) code.firstCodeLine else tools.joinToString(", ")
                 }
             }
             inputPath?.let { path -> return path.trimEnd('/').substringAfterLast('/').ifEmpty { path } }

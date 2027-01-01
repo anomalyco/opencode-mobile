@@ -510,7 +510,7 @@ nonisolated struct OpenCodeToolCall: Equatable, Codable, Sendable {
     if isShell { return inputString("command")?.firstLine }
     if name == "execute", let code = inputString("code") {
       let tools = Self.calledTools(in: code)
-      return tools.isEmpty ? code.firstLine : tools.joined(separator: ", ")
+      return tools.isEmpty ? code.firstCodeLine : tools.joined(separator: ", ")
     }
     if let path = inputPath {
       return (path as NSString).lastPathComponent
@@ -633,6 +633,104 @@ nonisolated private extension JSONEncoder {
 nonisolated extension String {
   var nonEmpty: String? { isEmpty ? nil : self }
   var firstLine: String { split(whereSeparator: \.isNewline).first.map(String.init) ?? self }
+
+  /// The first non-blank line of a Code Mode script, skipping leading
+  /// `// @input:` heredoc blocks.
+  var firstCodeLine: String? {
+    let bytes = utf8
+    var start = bytes.startIndex
+    var closingTag: String?
+    while true {
+      let newline = bytes[start...].firstIndex(of: 0x0A)
+      var end = newline ?? bytes.endIndex
+      if end > start {
+        let before = bytes.index(before: end)
+        if bytes[before] == 0x0D { end = before }
+      }
+      if let tag = closingTag {
+        var trimmedEnd = end
+        while trimmedEnd > start {
+          let before = bytes.index(before: trimmedEnd)
+          let byte = bytes[before]
+          guard byte == 0x20 || byte == 0x09 else { break }
+          trimmedEnd = before
+        }
+        if bytes[start..<trimmedEnd].elementsEqual(tag.utf8) {
+          closingTag = nil
+        }
+      } else {
+        let line = String(decoding: bytes[start..<end], as: UTF8.self)
+        let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty {
+          if let tag = Self.inputBlockTag(in: trimmed) {
+            closingTag = tag
+          } else {
+            return trimmed
+          }
+        }
+      }
+      guard let newline else { return nil }
+      start = bytes.index(after: newline)
+    }
+  }
+
+  private static func inputBlockTag(in trimmedLine: String) -> String? {
+    let scalars = trimmedLine.unicodeScalars
+    var i = scalars.startIndex
+    func skipWhitespace() {
+      while i < scalars.endIndex, CharacterSet.whitespacesAndNewlines.contains(scalars[i]) {
+        i = scalars.index(after: i)
+      }
+    }
+    func consume(_ literal: String) -> Bool {
+      var cursor = i
+      for expected in literal.unicodeScalars {
+        guard cursor < scalars.endIndex, scalars[cursor] == expected else { return false }
+        cursor = scalars.index(after: cursor)
+      }
+      i = cursor
+      return true
+    }
+    func readIdent() -> String? {
+      guard i < scalars.endIndex else { return nil }
+      let first = scalars[i].value
+      let isStart = (first >= 0x41 && first <= 0x5A) || (first >= 0x61 && first <= 0x7A)
+        || first == 0x5F || first == 0x24
+      guard isStart else { return nil }
+      let start = i
+      i = scalars.index(after: i)
+      while i < scalars.endIndex {
+        let v = scalars[i].value
+        let isPart = (v >= 0x41 && v <= 0x5A) || (v >= 0x61 && v <= 0x7A)
+          || (v >= 0x30 && v <= 0x39) || v == 0x5F || v == 0x24
+        guard isPart else { break }
+        i = scalars.index(after: i)
+      }
+      return String(scalars[start..<i])
+    }
+
+    skipWhitespace()
+    guard consume("//") else { return nil }
+    skipWhitespace()
+    guard consume("@input:") else { return nil }
+    skipWhitespace()
+    guard readIdent() != nil else { return nil }
+    skipWhitespace()
+    guard consume("<<") else { return nil }
+    skipWhitespace()
+    var quote: UnicodeScalar?
+    if i < scalars.endIndex, scalars[i] == "'" || scalars[i] == "\"" {
+      quote = scalars[i]
+      i = scalars.index(after: i)
+    }
+    guard let tag = readIdent() else { return nil }
+    if let quote {
+      guard i < scalars.endIndex, scalars[i] == quote else { return nil }
+      i = scalars.index(after: i)
+    }
+    skipWhitespace()
+    return i == scalars.endIndex ? tag : nil
+  }
 
   func bounded(to limit: Int) -> String {
     guard limit > 0 else { return isEmpty ? self : OpenCodeToolBounds.truncationMarker }

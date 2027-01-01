@@ -164,6 +164,28 @@ struct BackgroundJobsTests {
     #expect(SessionFeature.State.scriptLabel(execute(jobID: "cm_1", code: "a\r\nb"))?.label == "a")
   }
 
+  @Test func scriptLabelSkipsLeadingInputHeredocs() {
+    func label(_ code: String) -> String? {
+      SessionFeature.State.scriptLabel(execute(jobID: "cm_1", code: code))?.label
+    }
+    #expect(label("// @input: prompt <<'END'\nhello\nEND\n\n  await agent(inputs.prompt)") == "await agent(inputs.prompt)")
+    #expect(label("\n// @input: old <<'END_OLD'\na\nEND_OLD\n\n// @input: next <<\"END_NEXT\"\nb\nEND_NEXT\n\nawait tools.edit({})") == "await tools.edit({})")
+    #expect(label("// @input: a <<END\nx\nEND\nreturn 1") == "return 1")
+    #expect(label("// @input: $a_1 <<'_END$2'\nx\n_END$2\nreturn 2") == "return 2")
+    #expect(label("// @input: a <<\"END\"\nx\nEND\nreturn 3") == "return 3")
+    #expect(label("// @input: a <<'END\"\nx\nEND\nreturn 4") == "// @input: a <<'END\"")
+    #expect(label("  //  @input:  a  <<  'END'  \nx\nEND\nreturn 5") == "return 5")
+    #expect(label("// @input: a <<'END'\n  END\n// END\nEND\nreturn 6") == "return 6")
+    #expect(label("// @input: a <<'END'\nx\nEND  \t \nreturn 7") == "return 7")
+    #expect(label("// @input: a <<'END'\r\nx\r\nEND\r\n\r\nreturn 8\r\n") == "return 8")
+    #expect(label("// @input: a <<'END'\r\nx\r\nEND\r\r\nreturn 9\r\n") == nil)
+    #expect(label("// @input: a <<'END'\r\nx\r\nEND\r\r\nEND\r\nreturn 9\r\n") == "return 9")
+    #expect(label("// @input: a <<'END'\nstill streaming") == nil)
+    #expect(label("// @input: a <<'END'\nx\nEND\n  \n") == nil)
+    #expect(label("// Build both\n// @input: a <<'END'\nx\nEND\nawait 1") == "// Build both")
+    #expect(label("const x = 1\n// @input: a <<'END'\nx\nEND") == "const x = 1")
+  }
+
   // MARK: Stop
 
   @Test func stoppingAScriptCancelsItsJob() async {
