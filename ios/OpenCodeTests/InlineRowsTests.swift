@@ -133,7 +133,7 @@ struct InlineRowsTests {
     #expect(form.questions?.count == 2)
   }
 
-  @Test func headerCountsToolsAndFailures() {
+  @Test func headerCountsToolsWithoutFailures() {
     let start = Date(timeIntervalSince1970: 1_000)
     let items: [OpenCodeTranscriptItem] = [
       tool("t1", call("shell", status: .completed, startedAt: start, completedAt: start.addingTimeInterval(20))),
@@ -143,13 +143,11 @@ struct InlineRowsTests {
     ]
     let header = InlineToolGroupHeader(items)
     #expect(header.title == "Used 3 tools", "Notices don't count")
-    #expect(header.failed == 0)
     #expect(header.spoken == "Used 3 tools", "No elapsed duration in the header")
 
     let failed = InlineToolGroupHeader(items + [tool("t3", call("shell", status: .error))])
     #expect(failed.title == "Used 4 tools")
-    #expect(failed.failed == 1)
-    #expect(failed.spoken == "Used 4 tools, 1 failed")
+    #expect(failed.spoken == "Used 4 tools", "A failed call stays inside the row, not in the header")
 
     #expect(InlineToolGroupHeader([tool("t1", call("shell", status: .running, startedAt: start))]).spoken == "Used 1 tool")
     #expect(InlineToolGroupHeader([read("r1", "a.md")]).title == "Used 1 tool")
@@ -160,7 +158,6 @@ struct InlineRowsTests {
     var denied = call("shell", status: .error)
     denied.errorType = "permission.rejected"
     let header = InlineToolGroupHeader([tool("t1", denied)])
-    #expect(header.failed == 0)
     #expect(header.cue == "Denied")
     #expect(header.spoken == "Used 1 tool, Denied")
   }

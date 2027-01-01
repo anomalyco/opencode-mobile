@@ -27,7 +27,7 @@ final class InlineRowsLabTests: SessionLabUITestCase {
       let failed = button("Used 3 tools")
       XCTAssertTrue(group.exists)
       XCTAssertEqual(group.label, "Used 12 tools")
-      XCTAssertEqual(failed.label, "Used 3 tools, 1 failed")
+      XCTAssertEqual(failed.label, "Used 3 tools", "A failed call stays inside the group")
       XCTAssertEqual(question.label, "Reply to Maya, Send it")
       XCTAssertFalse(band.exists)
       capture("on-\(appearance)-collapsed")

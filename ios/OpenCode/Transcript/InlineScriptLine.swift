@@ -170,13 +170,4 @@ nonisolated extension OpenCodeToolCall {
   var scriptFailed: Bool {
     name == "execute" && decline == nil && (status == .error || metadata["error"] == .bool(true))
   }
-
-  /// The call failed, or it is a script that threw or had a call fail: what
-  /// the Used N header counts as failed.
-  var countsAsFailed: Bool {
-    guard decline == nil else { return false }
-    if status == .error || scriptFailed { return true }
-    // The header asks every time a collapsed group is drawn: scan, don't decode.
-    return name == "execute" && OpenCodeScriptCalls.reportsFailure(metadata[OpenCodeScriptCalls.metadataKey])
-  }
 }

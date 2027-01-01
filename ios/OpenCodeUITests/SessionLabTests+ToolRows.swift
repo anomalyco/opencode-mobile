@@ -197,8 +197,8 @@ extension SessionLabTests {
   }
 
   /// A long group of several tools, one failed, collapses to one line with
-  /// a red “· 1 failed” cue, up to the largest non-accessibility text
-  /// size. Accessibility sizes may wrap; they are captured for review.
+  /// no failed count, up to the largest non-accessibility text size.
+  /// Accessibility sizes may wrap; they are captured for review.
   func testFailedToolMixStaysOnOneLine() async throws {
     let sizes = [("large", nil), ("xxxl", "UICTContentSizeCategoryXXXL"), ("ax3", "UICTContentSizeCategoryAccessibilityXXXL")]
     for appearance in ["light", "dark"] {
@@ -209,10 +209,10 @@ extension SessionLabTests {
         XCTAssertTrue(group.waitForExistence(timeout: 10))
         try await waitUntil(timeout: 5) { group.isHittable }
         capture("tool-mix-failed-\(appearance)-\(size)")
-        XCTAssertEqual(group.label, "Used 19 tools, 1 failed")
+        XCTAssertEqual(group.label, "Used 19 tools")
         XCTAssertEqual(group.value as? String, "Collapsed")
         XCTAssertGreaterThan(try app.inkFraction(in: group.frame), 0.005)
-        XCTAssertGreaterThan(try redFraction(in: group.frame), 0, "\(appearance) \(size): · 1 failed is red")
+        XCTAssertEqual(try redFraction(in: group.frame), 0, "\(appearance) \(size): no red failed count on the collapsed header")
         guard category != "UICTContentSizeCategoryAccessibilityXXXL" else { continue }
         // One line: as tall as the one-tool row below it.
         let single = button("Used 1 tool")
@@ -223,8 +223,8 @@ extension SessionLabTests {
     }
   }
 
-  /// Tool failures count in red on the collapsed row, and a background shell
-  /// that failed keeps a quiet grey cue naming it. Expanded, each failed call
+  /// A background shell that failed keeps a quiet grey cue naming it, while
+  /// tool failures stay inside the expanded band. Expanded, each failed call
   /// still says it failed.
   func testFailedNoticeKeepsAQuietCueAndToolFailuresStayExpanded() async throws {
     for appearance in ["light", "dark"] {
@@ -232,8 +232,9 @@ extension SessionLabTests {
       let group = button("Used 19 tools")
       XCTAssertTrue(group.waitForExistence(timeout: 10))
       try await waitUntil(timeout: 5) { group.isHittable }
-      XCTAssertEqual(group.label, "Used 19 tools, 3 failed, Shell failed")
+      XCTAssertEqual(group.label, "Used 19 tools, Shell failed")
       XCTAssertEqual(group.value as? String, "Collapsed")
+      XCTAssertEqual(try redFraction(in: group.frame), 0, "\(appearance): no red failed count on the collapsed header")
       let single = button("Used 1 tool")
       XCTAssertEqual(group.frame.height, single.frame.height, accuracy: 1, "\(appearance): the row wrapped")
       capture("tool-mix-notice-failed-\(appearance)-collapsed")

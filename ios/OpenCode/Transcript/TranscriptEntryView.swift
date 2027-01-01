@@ -148,7 +148,7 @@ struct InlineRowPulse: ViewModifier {
   }
 }
 
-/// The collapsed Used N header: “Used 12 tools”, or a red “· 1 failed”.
+/// The collapsed Used N header: “Used 12 tools”, plus any quiet cue.
 private struct InlineToolGroupHeaderLabel: View {
   var header: InlineToolGroupHeader
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -156,14 +156,10 @@ private struct InlineToolGroupHeaderLabel: View {
   var body: some View {
     if dynamicTypeSize.isAccessibilitySize {
       let title = Text(verbatim: header.title).foregroundStyle(.secondary)
-      let fact: Text? = header.failed > 0
-        ? Text(verbatim: " · \(header.failed) failed").foregroundStyle(.red)
-        : nil
       let cue = header.cue.map { Text(verbatim: " · \($0)").foregroundStyle(.secondary) }
       // No empty text: it would be an accessibility element with no frame.
-      let tail = [fact, cue].compactMap { $0 }.reduce(nil as Text?) { joined, next in joined.map { Text("\($0)\(next)") } ?? next }
       Group {
-        if let tail { Text("\(title)\(tail)") } else { title }
+        if let cue { Text("\(title)\(cue)") } else { title }
       }
       .monospacedDigit()
     } else {
@@ -179,14 +175,6 @@ private struct InlineToolGroupHeaderLabel: View {
             .lineLimit(1)
         }
         .foregroundStyle(.secondary)
-        if header.failed > 0 {
-          RollingNumber(
-            text: " · \(header.failed) failed",
-            numericValue: Double(header.failed),
-            font: rollingFont
-          )
-          .foregroundStyle(.red)
-        }
         if let cue = header.cue {
           Text(verbatim: " · \(cue)")
             .foregroundStyle(.secondary)

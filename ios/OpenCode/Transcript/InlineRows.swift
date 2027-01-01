@@ -214,11 +214,9 @@ nonisolated struct InlineToolRow: Equatable, Identifiable, Sendable {
   private nonisolated(unsafe) static let searchQuery = /\bquery\s*:\s*["'`]([^"'`]+)["'`]/
 }
 
-/// The collapsed Used N header: “Used 12 tools”, or “Used 12 tools · 1 failed”
-/// in red when a call failed.
+/// The collapsed Used N header: “Used 12 tools”, plus any quiet cue.
 nonisolated struct InlineToolGroupHeader: Equatable, Sendable {
   var title: String
-  var failed: Int
   /// The existing quiet cue: failed notices, or Denied.
   var cue: String?
 
@@ -226,14 +224,10 @@ nonisolated struct InlineToolGroupHeader: Equatable, Sendable {
     let (label, cue) = TranscriptEntryView.toolGroupLabel(items)
     title = label
     self.cue = cue
-    failed = items.count { item in
-      guard case let .tool(_, call) = item else { return false }
-      return call.countsAsFailed
-    }
   }
 
   var spoken: String {
-    [title, failed > 0 ? "\(failed) failed" : nil, cue].compactMap { $0 }.joined(separator: ", ")
+    [title, cue].compactMap { $0 }.joined(separator: ", ")
   }
 }
 

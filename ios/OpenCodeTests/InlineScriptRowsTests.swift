@@ -126,8 +126,8 @@ struct InlineScriptRowsTests {
     #expect(rows.map(\.isFailed) == [false, true, false], "Interrupted is not failed")
     let header = InlineToolGroupHeader([tool("e1", script)])
     #expect(header.title == "Used 1 tool")
-    #expect(header.failed == 1, "A script whose call failed counts as failed")
-    #expect(InlineToolGroupHeader([tool("e1", execute([readFile("a.md")]))]).failed == 0)
+    #expect(header.spoken == "Used 1 tool", "A failed script stays inside the row, not in the header")
+    #expect(header.cue == nil)
   }
 
   @Test func aRepeatedCallThatFailedOnceStaysRed() {
@@ -145,7 +145,8 @@ struct InlineScriptRowsTests {
     #expect(rows.map(text) == ["Read a.md", "Script TypeError: rows is not iterable"])
     #expect(rows.map(\.isFailed) == [false, true])
     #expect(rows.map(\.id) == ["e1", "e1#1"])
-    #expect(InlineToolGroupHeader([tool("e1", threw)]).failed == 1)
+    let header = InlineToolGroupHeader([tool("e1", threw)])
+    #expect(header.title == "Used 1 tool" && header.spoken == "Used 1 tool" && header.cue == nil, "A thrown script stays inside the band")
 
     let errored = execute([readFile("a.md")], status: .error, error: "Error: timed out after 120 s")
     #expect(InlineScriptRowsTests.texts(errored) == ["Read a.md", "Script timed out after 120 s"])
@@ -332,44 +333,6 @@ struct InlineScriptRowsTests {
     #expect(rows.map(text) == ["Execute shell", "Execute slack.send", "Execute ×2"])
   }
 
-  // MARK: What a collapsed group costs
-
-  /// The Used N header asks every script whether a call failed each time a
-  /// collapsed group is drawn, so it scans the list rather than building it.
-  @Test func theHeaderFindsAFailedCallWithoutBuildingTheList() {
-    func entry(_ fields: [String: OpenCodeJSONValue]) -> OpenCodeJSONValue {
-      .object(fields.merging(["tool": .string("shell")]) { old, _ in old })
-    }
-    let lists: [[OpenCodeJSONValue]] = [
-      [],
-      [shell("ls")],
-      [shell("ls"), shell("make", status: "error")],
-      [shell("ls", status: "interrupted"), readFile("a.md", status: "running")],
-      [entry(["status": .string("error"), "count": .number(3), "failed": .number(0)])],
-      [entry(["count": .number(3), "failed": .number(2)])],
-      [entry(["failed": .number(0.5)])],
-      [entry(["status": .string("error"), "failed": .number(.nan)])],
-      [entry(["failed": .number(-1)])],
-      [entry(["status": .string("error"), "failed": .number(1e30)])],
-      [entry(["tool": .string(""), "status": .string("error")]), .object(["status": .string("error")]), .string("error")],
-      (1...25).map { shell("make step\($0)", status: $0 == 20 ? "error" : "completed") },
-    ]
-    for (index, list) in lists.enumerated() {
-      let value = OpenCodeJSONValue.array(list)
-      let failed = (OpenCodeScriptCalls(value)?.failed ?? 0) > 0
-      #expect(OpenCodeScriptCalls.reportsFailure(value) == failed, "List \(index)")
-      let kept = OpenCodeToolBounds.metadata(["toolCalls": value])["toolCalls"]
-      #expect(OpenCodeScriptCalls.reportsFailure(kept) == failed, "List \(index), as the transcript keeps it")
-      #expect(execute(list).countsAsFailed == failed, "List \(index)")
-    }
-    let expected = [false, false, true, false, false, true, false, true, false, true, false, true]
-    #expect(lists.map { OpenCodeScriptCalls.reportsFailure(.array($0)) } == expected)
-    #expect(!OpenCodeScriptCalls.reportsFailure(nil) && !OpenCodeScriptCalls.reportsFailure(.string("error")))
-    var notScript = execute([shell("make", status: "error")])
-    notScript.name = "shell"
-    #expect(!notScript.countsAsFailed, "Only execute reports a script's calls")
-  }
-
   @Test func pastTheLimitCallsAreOnlyCounted() throws {
     let listed = (1...10).map { shell("make step\($0)") }
     let ten = try #require(OpenCodeScriptCalls(.array(listed + [shell("make step10")])))
@@ -482,7 +445,7 @@ struct InlineScriptRowsTests {
     #expect(OpenCodeScriptCalls(kept["toolCalls"])?.calls.map(\.detail) == ["make"])
     var threw = execute(nil)
     threw.metadata = kept
-    #expect(threw.scriptFailed && threw.countsAsFailed)
+    #expect(threw.scriptFailed)
     #expect(band(threw).map(\.isFailed) == [false, true])
   }
 

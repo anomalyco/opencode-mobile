@@ -757,13 +757,13 @@ struct ToolSummaryTests {
   }
 
   /// Kit's phone: nine reads, two shells, seven image edits and more, one
-  /// of which failed, count the tools and mark the failure.
-  @Test func longFailedMixCountsToolsAndFailures() {
+  /// of which failed, count the tools without a failed count on the header.
+  @Test func longFailedMixCountsToolsOnly() {
     let tools = Array(repeating: tool("read"), count: 9) + [tool("shell"), tool("shell")]
       + Array(repeating: tool("opencode_image_edit"), count: 6) + [tool("opencode_image_edit", .error), tool("grep")]
     let header = InlineToolGroupHeader(tools)
     #expect(header.title == "Used 19 tools")
-    #expect(header.failed == 1)
+    #expect(header.spoken == "Used 19 tools", "A failed call stays inside the group")
     #expect(header.cue == nil)
     #expect(TranscriptEntryView.toolGroupFailedNotices(tools) == nil)
     #expect(OpenCodeToolCall.displayName(for: "opencode_image_generate") == "Image generate")

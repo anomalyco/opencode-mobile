@@ -102,21 +102,6 @@ nonisolated struct OpenCodeScriptCalls: Equatable, Sendable {
     })
   }
 
-  /// Whether any call in the list failed, as `init`'s `failed > 0` would say,
-  /// without building the list or reading an input.
-  static func reportsFailure(_ value: OpenCodeJSONValue?) -> Bool {
-    guard case let .array(values)? = value else { return false }
-    for value in values {
-      guard case let .object(object) = value, case let .string(tool)? = object["tool"], !tool.isEmpty else { continue }
-      if case let .number(failed)? = object["failed"], failed >= 0, failed <= countLimit {
-        if failed >= 1 { return true }
-      } else if object["status"] == .string(Call.Status.error.rawValue) {
-        return true
-      }
-    }
-    return false
-  }
-
   /// One entry per tool, in the order each was first called.
   private static func tally(_ calls: [Call]) -> [Call] {
     var tools: [Call] = []
