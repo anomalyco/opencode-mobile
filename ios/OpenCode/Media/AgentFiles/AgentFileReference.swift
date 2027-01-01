@@ -174,12 +174,29 @@ nonisolated struct AgentFileReference: Equatable, Hashable, Codable, Identifiabl
           text.range(of: #"[\s()\[\]{}*+=<>|&^"';,$`]"#, options: .regularExpression) == nil,
           !text.hasPrefix("-"), !text.hasPrefix("@")
     else { return nil }
-    guard let reference = withLocation(text), reference.hasViewableName else { return nil }
+    guard let reference = withLocation(text), reference.hasViewableName,
+          !reference.hasElidedPathSegment, !reference.isExtensionOnlySuffix else { return nil }
     // A bare `Type.member` is code, not a file; require a path or a real name.
     let name = reference.name
     if !reference.path.contains("/"), !knownFileNames.contains(name.lowercased()),
        name.first?.isUppercase == true, codeLikeMemberAccess(name) { return nil }
     return reference
+  }
+
+  /// `.../sample.png` or `renders/…/sample.png` elides the folder it sits in.
+  private var hasElidedPathSegment: Bool {
+    path.split(whereSeparator: { $0 == "/" || $0 == "\\" }).contains { $0 == "..." || $0 == "…" }
+  }
+
+  /// A bare dot-prefixed name whose stem carries a digit (`.360p.mp4`,
+  /// `.codec2.mp4`, `.2x.png`) is a filename suffix in prose, not a hidden
+  /// file. Text names like `.flake8.ini` stay files, and a path such as
+  /// `renders/.config.json` can name a real dotfile in a folder.
+  private var isExtensionOnlySuffix: Bool {
+    guard path == name, kind != .text, name.hasPrefix(".") else { return false }
+    let rest = name.dropFirst()
+    guard let dot = rest.firstIndex(of: ".") else { return false }
+    return rest[..<dot].contains { $0.isNumber }
   }
 
   /// A file (not a folder) whose name the viewer recognizes.
