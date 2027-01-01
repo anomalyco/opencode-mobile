@@ -1456,6 +1456,26 @@ class OpenCodeClientDecodingTests {
         assertFalse(old.contains("\"images\""))
         val legacy = json.decodeFromString(OpenCodeToolCall.serializer(), old)
         assertTrue(legacy.imageAttachments.isEmpty())
+        assertTrue(call.imageAttachments.all { it.isFromRead })
+        assertTrue(call.transcriptImageAttachments.isEmpty())
+
+        val nestedReadHash = "b".repeat(64)
+        val mcpHash = "c".repeat(64)
+        val execPayload = """
+            {"data":[{"id":"msg_exec","type":"assistant","content":[{"type":"tool","id":"call_exec","name":"execute","state":{
+              "status":"completed",
+              "metadata":{"toolCalls":[
+                {"tool":"read","status":"completed","input":{"path":"shots/b.png"}},
+                {"tool":"browse.screenshot","status":"completed","input":{}}
+              ]},
+              "content":[
+                {"type":"file","mime":"image/png","name":"shots/b.png","uri":"media:$nestedReadHash"},
+                {"type":"file","mime":"image/png","uri":"media:$mcpHash"}
+              ]}}]}]}
+        """.trimIndent()
+        val execCall = toolCalls(decode(execPayload)).first()
+        assertEquals(listOf(nestedReadHash, mcpHash), execCall.imageAttachments.map { it.mediaHash })
+        assertEquals(listOf(mcpHash), execCall.transcriptImageAttachments.map { it.mediaHash })
     }
 
     @Test

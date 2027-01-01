@@ -49,6 +49,13 @@ data class OpenCodeToolCall(
 
     val imageAttachments: List<OpenCodeImageAttachment> get() = images ?: emptyList()
 
+    /**
+     * Images shown inline in the transcript for this tool call. `read` images (direct or flattened
+     * onto a Code Mode `execute` call) stay on [imageAttachments] for Session Media and decoding.
+     */
+    val transcriptImageAttachments: List<OpenCodeImageAttachment>
+        get() = if (name == "read") emptyList() else imageAttachments.filterNot { it.isFromRead }
+
     /** A call of a tool with an MCP App: where its view is, and the input and result the view draws. */
     data class McpApp(val server: String, val resourceUri: String, val input: OpenCodeJSONValue, val result: OpenCodeJSONValue)
 

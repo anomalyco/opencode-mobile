@@ -119,7 +119,7 @@ object SessionVisualMedia {
             is OpenCodeTranscriptItem.UserFiles -> item.files.forEach(::transcriptFile)
             is OpenCodeTranscriptItem.Tool -> {
                 item.call.fileReference?.let { appendFile(it) }
-                attachments(item.call.imageAttachments, localized(R.string.session_visual_tool_image))
+                attachments(item.call.transcriptImageAttachments, localized(R.string.session_visual_tool_image))
                 item.call.videos.orEmpty().forEach(::transcriptFile)
             }
             is OpenCodeTranscriptItem.AssistantMarkdown -> {

@@ -18,6 +18,8 @@ struct SessionVisualMediaTests {
       .userFiles(id: "files", files: [.init(id: "1", name: "shot.png", mime: "image/png", path: "/project/img/shot.png")]),
       .assistantMarkdown(id: "reply", blocks: [.init(id: 0, kind: .files([shot, movie, .init(path: "readme.md")]))]),
       .tool(id: "tool", call: .init(callID: "1", name: "read", status: .completed, input: .object(["path": .string("./demo.mov")]),
+                                    output: [], error: nil, metadata: [:], images: [.init(id: "read-hidden", mediaHash: String(repeating: "d", count: 64))])),
+      .tool(id: "shot", call: .init(callID: "2", name: "screenshot", status: .completed, input: .object([:]),
                                     output: [], error: nil, metadata: [:], images: [.init(id: "result", mediaHash: hash)]))
     ]
     let selected = AgentImageSighting(key: .init(server: server.persistenceID, path: "/project/img/shot.png"), occurrence: "reply").mediaID

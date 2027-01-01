@@ -296,7 +296,7 @@ internal fun transcriptItems(message: MessagePayload): List<OpenCodeTranscriptIt
                             error = state?.error?.message,
                             errorType = state?.error?.type,
                             metadata = state?.metadata?.let(OpenCodeToolBounds::metadata) ?: emptyMap(),
-                            images = toolImages(state?.content, partID),
+                            images = toolImages(state?.content, partID, part.name, state?.metadata),
                             videos = toolVideos(state?.content, partID),
                             startedAt = (part.time?.ran ?: part.time?.created)?.let(::instantFromMillis),
                             completedAt = part.time?.completed?.let(::instantFromMillis),
@@ -379,17 +379,41 @@ private fun toolVideos(content: List<ToolContentPayload>?, idPrefix: String): Li
     }?.ifEmpty { null }
 
 /**
+ * Input paths of `read` calls inside a Code Mode `execute` call's raw `metadata.toolCalls`.
+ * `read` preserves its input path in each returned file's `name`.
+ */
+private fun executeReadPaths(metadata: Map<String, OpenCodeJSONValue>?): Set<String> {
+    val calls = (metadata?.get("toolCalls") as? OpenCodeJSONValue.Array)?.values ?: return emptySet()
+    return buildSet {
+        for (call in calls) {
+            val obj = call.obj ?: continue
+            if (obj["tool"]?.string != "read") continue
+            val path = obj["input"]?.obj?.get("path")?.string?.takeIf { it.isNotEmpty() } ?: continue
+            add(path)
+        }
+    }
+}
+
+/**
  * Tool results encode screenshots as `file` blocks with data-URI sources, decoded at the
  * protocol boundary, or as `media:<hash>` references (and the server's unavailable
  * placeholder text). A tool's total resident image bytes stay bounded.
  */
-private fun toolImages(content: List<ToolContentPayload>?, idPrefix: String): List<OpenCodeImageAttachment> {
+private fun toolImages(
+    content: List<ToolContentPayload>?,
+    idPrefix: String,
+    toolName: String?,
+    metadata: Map<String, OpenCodeJSONValue>?,
+): List<OpenCodeImageAttachment> {
+    if (content.isNullOrEmpty()) return emptyList()
+    val isRead = toolName == "read"
+    val readPaths = if (toolName == "execute") executeReadPaths(metadata) else emptySet()
     val maxImages = 16
     val maxImageBytes = 20_000_000
     val maxTotalBytes = 32_000_000
     var totalBytes = 0
     val images = mutableListOf<OpenCodeImageAttachment>()
-    for ((index, part) in (content ?: emptyList()).withIndex()) {
+    for ((index, part) in content.withIndex()) {
         if (images.size >= maxImages) continue
         if (part.type == "text") {
             val placeholder = part.text?.let { OpenCodeMediaReference.unavailablePlaceholder(it) }
@@ -399,6 +423,7 @@ private fun toolImages(content: List<ToolContentPayload>?, idPrefix: String): Li
                     name = placeholder.name,
                     mime = placeholder.mime,
                     isUnavailable = true,
+                    isFromRead = isRead || (placeholder.name != null && placeholder.name in readPaths),
                 )
                 continue
             }
@@ -407,6 +432,7 @@ private fun toolImages(content: List<ToolContentPayload>?, idPrefix: String): Li
         val mime = part.mime ?: continue
         if (!mime.lowercase().startsWith("image/")) continue
         val uri = part.uri ?: continue
+        val fromRead = isRead || (part.name != null && part.name in readPaths)
         val hash = OpenCodeMediaReference.hash(uri)
         if (hash != null) {
             images += OpenCodeImageAttachment(
@@ -417,6 +443,7 @@ private fun toolImages(content: List<ToolContentPayload>?, idPrefix: String): Li
                 byteCount = part.bytes,
                 pixelWidth = part.width,
                 pixelHeight = part.height,
+                isFromRead = fromRead,
             )
             continue
         }
@@ -429,7 +456,7 @@ private fun toolImages(content: List<ToolContentPayload>?, idPrefix: String): Li
         val data = decodeBase64(encoded) ?: continue
         if (data.size > maxImageBytes || totalBytes + data.size > maxTotalBytes) continue
         totalBytes += data.size
-        images += OpenCodeImageAttachment("$idPrefix-image-$index", data)
+        images += OpenCodeImageAttachment("$idPrefix-image-$index", data, isFromRead = fromRead)
     }
     return images
 }

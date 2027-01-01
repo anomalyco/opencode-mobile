@@ -174,7 +174,7 @@ struct SessionVisualMedia {
         for file in files { transcriptFile(file, isUserSent: true) }
       case let .tool(_, call):
         if let file = call.fileReference { appendFile(file) }
-        attachments(call.imageAttachments, label: "Tool image")
+        attachments(call.transcriptImageAttachments, label: "Tool image")
         for file in call.movies ?? [] { transcriptFile(file, isUserSent: false) }
       case let .assistantMarkdown(id, blocks, growing):
         let links = ImageLinkPolicy.plan(blocks, growing: growing == true)

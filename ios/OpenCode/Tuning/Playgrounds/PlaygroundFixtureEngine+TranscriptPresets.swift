@@ -333,7 +333,7 @@ extension PlaygroundFixtureEngine {
     let imageReadTool = OpenCodeToolCall(
       callID: "call_pg_images",
       messageID: "msg_pg_img_tool",
-      name: "read",
+      name: "screenshot",
       status: .completed,
       input: .object(["path": .string("screenshots/composer-comparison.png")]),
       output: ["Image read successfully"],

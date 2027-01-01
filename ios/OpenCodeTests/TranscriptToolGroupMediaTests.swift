@@ -172,4 +172,35 @@ struct TranscriptToolGroupMediaTests {
     #expect(bothPlan.entryStableIDs["tool-media-b"] == "s-media-b")
     #expect(bothPlan.entryStableIDs["tool-media-a"] == "tool-media-a")
   }
+
+  @Test func omitsReadToolImagesIncludingExecuteNestedReads() throws {
+    let readHash = String(repeating: "a", count: 64)
+    let nestedReadHash = String(repeating: "b", count: 64)
+    let mcpHash = String(repeating: "c", count: 64)
+    let items = try OpenCodeClient.decodeTranscript(Data("""
+      {"data":[{"type":"assistant","id":"reply","content":[
+        {"type":"tool","id":"r1","name":"read","state":{
+          "status":"completed","input":{"path":"shots/a.png"},
+          "content":[{"type":"file","mime":"image/png","name":"shots/a.png","uri":"media:\(readHash)"}]}},
+        {"type":"tool","id":"e1","name":"execute","state":{
+          "status":"completed",
+          "metadata":{"toolCalls":[
+            {"tool":"read","status":"completed","input":{"path":"shots/b.png"}},
+            {"tool":"browse.screenshot","status":"completed","input":{}}
+          ]},
+          "content":[
+            {"type":"file","mime":"image/png","name":"shots/b.png","uri":"media:\(nestedReadHash)"},
+            {"type":"file","mime":"image/png","uri":"media:\(mcpHash)"}
+          ]}}
+      ]}]}
+      """.utf8))
+    let entries = TranscriptEntry.build(from: items, isRunning: false)
+    let media = try #require(entries.first { !$0.toolImageAttachments.isEmpty })
+    #expect(media.toolImageAttachments.map(\.mediaHash) == [mcpHash])
+
+    // A group with only read images emits no sibling media row.
+    let readOnly = TranscriptEntry.build(from: Array(items.prefix(1)), isRunning: false)
+    #expect(readOnly.allSatisfy { $0.toolImageAttachments.isEmpty })
+    #expect(readOnly.count == 1)
+  }
 }

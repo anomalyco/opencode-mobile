@@ -27,8 +27,8 @@ class SessionVisualMediaTests {
     private val server = OpenCodeServer("https://fixture.invalid", "", "")
     private val dir = "/project"
     private val hash = "b".repeat(64)
-    private fun tool(path: String, images: List<OpenCodeImageAttachment> = emptyList(), videos: List<OpenCodeTranscriptFile> = emptyList()) =
-        OpenCodeTranscriptItem.Tool("tool", OpenCodeToolCall("call", name = "read", status = OpenCodeToolCall.Status.Completed,
+    private fun tool(path: String, images: List<OpenCodeImageAttachment> = emptyList(), videos: List<OpenCodeTranscriptFile> = emptyList(), name: String = "screenshot") =
+        OpenCodeTranscriptItem.Tool("tool", OpenCodeToolCall("call", name = name, status = OpenCodeToolCall.Status.Completed,
             input = OpenCodeJSONValue.Object(mapOf("path" to OpenCodeJSONValue.Str(path))), output = emptyList(), metadata = emptyMap(),
             images = images, videos = videos))
 
@@ -62,7 +62,7 @@ class SessionVisualMediaTests {
     }
 
     @Test fun resolvesLinksAgainstTheDocumentWithoutRedirectingSiblingFiles() {
-        val items = listOf(tool("clip.mp4"))
+        val items = listOf(tool("clip.mp4", name = "read"))
         fun open(path: String) = SessionVisualMedia.preview(AgentFileDestination(AgentFileReference(path), "$dir/docs"), items, server, dir)
         val existing = open("../clip.mp4")!!
         assertEquals("file:clip.mp4", existing.id)
@@ -86,5 +86,33 @@ class SessionVisualMediaTests {
         assertEquals("clip.mov", page.label)
         assertTrue(page.isVideo)
         assertEquals(hash, page.file?.reference?.media?.hash)
+    }
+
+    @Test fun omitsReadToolImagesFromTranscriptAndGallery() {
+        val readHash = "a".repeat(64)
+        val nestedReadHash = "b".repeat(64)
+        val mcpHash = "c".repeat(64)
+        val readItem = tool("shots/a.png", listOf(OpenCodeImageAttachment("read-img", mediaHash = readHash)), name = "read")
+        val execItem = OpenCodeTranscriptItem.Tool(
+            "exec",
+            OpenCodeToolCall(
+                "call-exec",
+                name = "execute",
+                status = OpenCodeToolCall.Status.Completed,
+                input = OpenCodeJSONValue.Null,
+                output = emptyList(),
+                metadata = emptyMap(),
+                images = listOf(
+                    OpenCodeImageAttachment("nested-read", mediaHash = nestedReadHash, isFromRead = true),
+                    OpenCodeImageAttachment("mcp-img", mediaHash = mcpHash),
+                ),
+            ),
+        )
+        val entries = TranscriptEntry.build(listOf(readItem, execItem))
+        assertEquals(listOf("mcp-img"), entries.flatMap { it.toolImageAttachments }.map { it.id })
+        val opening = TranscriptImagePreview.fromAttachments(listOf(OpenCodeImageAttachment("mcp-img", mediaHash = mcpHash)), "mcp-img", "Tool image", server)!!
+        val preview = SessionVisualMedia.preview(opening, listOf(readItem, execItem), server, dir)
+        assertFalse(preview.pages.any { it.id == "read-img" || it.id == "nested-read" })
+        assertTrue(preview.pages.any { it.id == "mcp-img" })
     }
 }

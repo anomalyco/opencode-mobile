@@ -135,14 +135,14 @@ nonisolated enum TranscriptEntry: Identifiable, Equatable, Sendable {
   static func hasMedia(in tools: [OpenCodeTranscriptItem]) -> Bool {
     tools.contains { item in
       guard case let .tool(_, call) = item else { return false }
-      return !call.imageAttachments.isEmpty || !(call.movies?.isEmpty ?? true)
+      return !call.transcriptImageAttachments.isEmpty || !(call.movies?.isEmpty ?? true)
     }
   }
 
   static func imageAttachments(in tools: [OpenCodeTranscriptItem]) -> [OpenCodeImageAttachment] {
     tools.flatMap { item -> [OpenCodeImageAttachment] in
       guard case let .tool(_, call) = item else { return [] }
-      return call.imageAttachments
+      return call.transcriptImageAttachments
     }
   }
 

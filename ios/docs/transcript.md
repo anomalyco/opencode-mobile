@@ -397,7 +397,9 @@ change must keep, and the tests that pin them.
     `SessionLabTests/testQuotingAssistantReplyInsertsBlockquoteIntoComposer`.
 - **Tool images**: V2 `state.content` file blocks with `data:image/*;base64` URIs are
   projected into stable attachments outside the reducer and shown whole beneath the
-  collapsed Used N row in `JustifiedImageRows` (shared row height, nothing cropped; a
+  collapsed Used N row in `JustifiedImageRows`, except images returned by `read`
+  (directly or flattened onto a Code Mode `execute` call; `OpenCodeToolCall.transcriptImageAttachments`,
+  keeping them on `imageAttachments` for Session Media) (shared row height, nothing cropped; a
   lone image fills the width up to 520 pt). Up to 12 tiles
   (`ToolImageMosaic.maxVisibleTiles`) render inline; larger sets show a high-contrast
   `+N` pill over a subtle scrim on the final visible tile (“Show N more images”), which

@@ -75,6 +75,8 @@ class OpenCodeImageAttachment(
     val pixelWidth: Int? = null,
     val pixelHeight: Int? = null,
     val isUnavailable: Boolean = false,
+    /** Returned by `read` (directly or inside a Code Mode `execute` call). */
+    val isFromRead: Boolean = false,
 ) {
     val aspectRatio: Double?
         get() {
@@ -89,7 +91,7 @@ class OpenCodeImageAttachment(
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is OpenCodeImageAttachment) return false
-        if (other.id != id || other.isUnavailable != isUnavailable || other.mediaHash != mediaHash) return false
+        if (other.id != id || other.isUnavailable != isUnavailable || other.isFromRead != isFromRead || other.mediaHash != mediaHash) return false
         if (other.byteCount != byteCount || other.pixelWidth != pixelWidth || other.pixelHeight != pixelHeight) return false
         if (other.name != name || other.mime != mime) return false
         if (other.data === data) return true

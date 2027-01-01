@@ -86,11 +86,14 @@ nonisolated struct OpenCodeImageAttachment: Equatable, Codable, Identifiable, Se
   var pixelWidth: Int? = nil
   var pixelHeight: Int? = nil
   var isUnavailable: Bool = false
+  /// Returned by `read` (directly or inside a Code Mode `execute` call).
+  var isFromRead: Bool = false
   private var dataDigest = ImageDataDigestBox()
 
   static func == (lhs: Self, rhs: Self) -> Bool {
     guard lhs.id == rhs.id,
           lhs.isUnavailable == rhs.isUnavailable,
+          lhs.isFromRead == rhs.isFromRead,
           lhs.mediaHash == rhs.mediaHash,
           lhs.byteCount == rhs.byteCount,
           lhs.pixelWidth == rhs.pixelWidth,
@@ -119,7 +122,8 @@ nonisolated struct OpenCodeImageAttachment: Equatable, Codable, Identifiable, Se
     byteCount: Int64? = nil,
     pixelWidth: Int? = nil,
     pixelHeight: Int? = nil,
-    isUnavailable: Bool = false
+    isUnavailable: Bool = false,
+    isFromRead: Bool = false
   ) {
     self.id = id
     self.data = data
@@ -130,10 +134,11 @@ nonisolated struct OpenCodeImageAttachment: Equatable, Codable, Identifiable, Se
     self.pixelWidth = pixelWidth
     self.pixelHeight = pixelHeight
     self.isUnavailable = isUnavailable
+    self.isFromRead = isFromRead
   }
 
   private enum CodingKeys: String, CodingKey {
-    case id, data, mediaHash, name, mime, byteCount, pixelWidth, pixelHeight, isUnavailable
+    case id, data, mediaHash, name, mime, byteCount, pixelWidth, pixelHeight, isUnavailable, isFromRead
   }
 
   init(from decoder: any Decoder) throws {
@@ -147,7 +152,8 @@ nonisolated struct OpenCodeImageAttachment: Equatable, Codable, Identifiable, Se
       byteCount: try container.decodeIfPresent(Int64.self, forKey: .byteCount),
       pixelWidth: try container.decodeIfPresent(Int.self, forKey: .pixelWidth),
       pixelHeight: try container.decodeIfPresent(Int.self, forKey: .pixelHeight),
-      isUnavailable: try container.decodeIfPresent(Bool.self, forKey: .isUnavailable) ?? false
+      isUnavailable: try container.decodeIfPresent(Bool.self, forKey: .isUnavailable) ?? false,
+      isFromRead: try container.decodeIfPresent(Bool.self, forKey: .isFromRead) ?? false
     )
   }
 

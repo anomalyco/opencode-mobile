@@ -77,7 +77,7 @@ sealed interface TranscriptEntry {
             else -> emptyList()
         }
 
-    val toolImageAttachments: List<OpenCodeImageAttachment> get() = toolCalls.flatMap { it.imageAttachments }
+    val toolImageAttachments: List<OpenCodeImageAttachment> get() = toolCalls.flatMap { it.transcriptImageAttachments }
 
     /** Playable results are file cards, not undecodable image mosaic tiles. */
     val toolVideoReferences: List<AgentFileReference>

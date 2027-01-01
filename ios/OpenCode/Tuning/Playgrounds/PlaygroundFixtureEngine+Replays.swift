@@ -212,7 +212,7 @@ extension PlaygroundFixtureEngine {
       let imgCall = OpenCodeToolCall(
         callID: imgToolID,
         messageID: messageID,
-        name: "read",
+        name: "screenshot",
         status: .completed,
         input: .object(["path": .string("screenshots/tuned-composer.png")]),
         output: ["Image read successfully"],

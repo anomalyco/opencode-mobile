@@ -466,6 +466,14 @@ nonisolated struct OpenCodeToolCall: Equatable, Codable, Sendable {
 
   var imageAttachments: [OpenCodeImageAttachment] { images ?? [] }
 
+  /// Images shown inline in the transcript for this tool call. `read` images
+  /// (direct or flattened onto a Code Mode `execute` call) stay on
+  /// `imageAttachments` for Session Media and decoding, not in the transcript.
+  var transcriptImageAttachments: [OpenCodeImageAttachment] {
+    guard name != "read" else { return [] }
+    return imageAttachments.filter { !$0.isFromRead }
+  }
+
   var isShell: Bool { name == "shell" || name == "bash" }
 
   /// The row title shared with the Used N summary, as the desktop app names
