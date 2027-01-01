@@ -184,7 +184,9 @@ names as above (FCM included).
 The stage follows the branch. A push to `dev` that changes `relay/` deploys the
 dev relay (`notify.dev.opencode.ai`). `production` moves only by
 `git push origin dev:production` and deploys the live relay
-(`opencode-notify-relay.anomalyco.workers.dev`). **Relay deploy**
+(`notify.opencode.ai`); its older address,
+`opencode-notify-relay.anomalyco.workers.dev`, stays enabled during the
+dual-stack transition so older clients keep working. **Relay deploy**
 (`.github/workflows/relay-deploy.yml`) can also be run by hand on either
 branch. It typechecks, tests and bundles the Worker without credentials,
 deploys that bundle with the pinned config in
