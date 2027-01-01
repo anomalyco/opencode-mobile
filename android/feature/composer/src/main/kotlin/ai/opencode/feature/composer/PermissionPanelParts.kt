@@ -93,7 +93,7 @@ internal data class PermissionArgument(val key: String?, val value: String) {
 
 /**
  * The arguments a tool call asks to run with (`metadata.input`), one escaped and bounded row each,
- * in key order. They replace the lone `*` resource an MCP tool asks for; the command and any other
+ * in the order the tool sent them. They replace the lone `*` resource an MCP tool asks for; the command and any other
  * resources come first. Null without arguments, or when the only one is [command] itself.
  */
 internal fun permissionArguments(
@@ -103,7 +103,7 @@ internal fun permissionArguments(
 ): List<PermissionArgument>? {
     val input = permission.metadata?.get("input")?.obj
     if (input.isNullOrEmpty()) return null
-    val keys = input.keys.sorted().toMutableList()
+    val keys = input.keys.toMutableList()
     val entries = ArrayList<Pair<String?, OpenCodeJSONValue>>()
     if (command != null) {
         if (input["command"]?.string == command) {
@@ -120,12 +120,12 @@ internal fun permissionArguments(
     for (key in keys) entries.add(key to input.getValue(key))
 
     val shown = entries.take(limits.rows)
-    val names = shown.map { (key, _) -> if (key == null) null else argumentText(key, limits.key, isKey = true) }
+    val names = shown.map { (key, _) -> if (key == null) null else argumentText(key, limits.key) }
     var values = shown.map { (_, value) -> argumentValue(value, limits.value) }
 
-    // Room left for values once keys, separators, quotes, ellipses and the closing count are paid for.
+    // Room left for values once keys, separators, ellipses and the closing count are paid for.
     var room = limits.total - 24
-    for (name in names) room -= codePoints(name.orEmpty()) + 8
+    for (name in names) room -= codePoints(name.orEmpty()) + 6
     val lengths = values.map { codePoints(it) }.sorted()
     if (lengths.sum() > room) {
         // Long values split what short ones leave, so none crowds out the rest.
@@ -156,27 +156,11 @@ private fun argumentValue(value: OpenCodeJSONValue, limit: Int): String {
     return line.finished()
 }
 
-/** A string bare when it can't pass for structure, quoted otherwise. */
-private fun argumentText(text: String, limit: Int, isKey: Boolean = false): String {
+/** The text as the tool sent it, on one line. */
+private fun argumentText(text: String, limit: Int): String {
     val line = ArgumentLine(limit)
-    val quoted = needsQuotes(text, limit, isKey)
-    line.text(text, quoted)
-    return if (quoted) "\"${line.finished()}\"" else line.finished()
-}
-
-private fun needsQuotes(text: String, limit: Int, isKey: Boolean): Boolean {
-    if (text.isEmpty() || text.first().isWhitespace() || text.last().isWhitespace()) return true
-    var index = 0
-    var seen = 0
-    while (index < text.length && seen <= limit) {
-        val point = text.codePointAt(index)
-        if (point == ','.code || point == ':'.code || point == '"'.code || point == '\\'.code) return true
-        if (isKey && text[index].isWhitespace()) return true
-        if (escaped(point, quoted = false) != null) return true
-        index += Character.charCount(point)
-        seen++
-    }
-    return false
+    line.text(text, quoted = false)
+    return line.finished()
 }
 
 /** Line breaks, control characters and invisible formatting such as bidi overrides, spelled out. */
@@ -213,7 +197,7 @@ private class ArgumentLine(private val limit: Int) {
         }
     }
 
-    /** Compact JSON with sorted keys, written only as far as it fits. */
+    /** Compact JSON, written only as far as it fits. */
     fun json(value: OpenCodeJSONValue, depth: Int = 0) {
         when (value) {
             is OpenCodeJSONValue.Str -> {
@@ -234,7 +218,7 @@ private class ArgumentLine(private val limit: Int) {
             is OpenCodeJSONValue.Object -> {
                 if (depth >= 8) return append("…")
                 append("{")
-                for ((index, key) in value.values.keys.sorted().withIndex()) {
+                for ((index, key) in value.values.keys.withIndex()) {
                     if (truncated) return
                     if (index > 0) append(",")
                     json(OpenCodeJSONValue.Str(key), depth + 1)

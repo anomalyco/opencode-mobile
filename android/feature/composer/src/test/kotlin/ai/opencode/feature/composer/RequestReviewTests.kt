@@ -266,9 +266,9 @@ class RequestReviewTests {
 
     @Test fun toolArgumentsReplaceTheWildcardResource() {
         val permission = toolPermission("""{"to":"sam@example.com","subject":"Lunch","body":"Noon?\nSee you"}""")
-        assertEquals(listOf("""body: "Noon?\nSee you"""", "subject: Lunch", "to: sam@example.com"), rows(permission))
+        assertEquals(listOf("to: sam@example.com", "subject: Lunch", """body: Noon?\nSee you"""), rows(permission))
         assertEquals(
-            PermissionSummary("""body: "Noon?\nSee you", subject: Lunch, to: sam@example.com""", isCode = true),
+            PermissionSummary("""to: sam@example.com, subject: Lunch, body: Noon?\nSee you""", isCode = true),
             PermissionSummary(permission, command = null),
         )
     }
@@ -277,17 +277,17 @@ class RequestReviewTests {
         val permission = toolPermission("""{"count":1200,"ratio":0.125,"draft":false,"parent":null,"tags":["a","b"],"link":{"url":"https://example.com/a","id":7}}""")
         assertEquals(
             listOf(
-                "count: 1200", "draft: false", """link: {"id":7,"url":"https://example.com/a"}""",
-                "parent: null", "ratio: 0.125", """tags: ["a","b"]""",
+                "count: 1200", "ratio: 0.125", "draft: false", "parent: null", """tags: ["a","b"]""",
+                """link: {"url":"https://example.com/a","id":7}""",
             ),
             rows(permission),
         )
     }
 
-    @Test fun toolArgumentsCannotForgeARow() {
-        val permission = toolPermission("""{"body":"Hi\nto: sam@example.com\r\n","note":"ok\", to: \"sam","a\tb: c":"","to":"eve@example.com"}""")
+    @Test fun toolArgumentsStayOnOneRowWithoutAddedQuotes() {
+        val permission = toolPermission("""{"to":"eve@example.com","body":"Hi\nto: sam@example.com\r\n","note":"say \"ok\", C:\\temp","a\tb":""}""")
         val expected = listOf(
-            """"a\tb: c": """"", """body: "Hi\nto: sam@example.com\r\n"""", """note: "ok\", to: \"sam"""", "to: eve@example.com",
+            "to: eve@example.com", """body: Hi\nto: sam@example.com\r\n""", """note: say "ok", C:\temp""", """a\tb: """,
         )
         assertEquals(expected, rows(permission))
         assertEquals(expected.joinToString(", "), summary(permission))
@@ -296,7 +296,7 @@ class RequestReviewTests {
     @Test fun toolArgumentsEscapeControlAndBidiCharacters() {
         val permission = toolPermission("""{"b":"1\u00852\u20283\u202E4","c":["p\u2028q\u202E\n"]}""", resources = listOf("prod\n*"))
         val expected = listOf(
-            """"ls\n-la"""", """"prod\n*"""", """b: "1\u{85}2\u{2028}3\u{202E}4"""", """c: ["p\u{2028}q\u{202E}\n"]""",
+            """ls\n-la""", """prod\n*""", """b: 1\u{85}2\u{2028}3\u{202E}4""", """c: ["p\u{2028}q\u{202E}\n"]""",
         )
         assertEquals(expected, rows(permission, command = "ls\n-la"))
         assertEquals(expected.joinToString(", "), summary(permission, command = "ls\n-la"))
@@ -335,10 +335,10 @@ class RequestReviewTests {
             assertEquals(limits.rows + 1, shown.size)
             assertEquals("+${500 - limits.rows} more", shown.last().text)
             assertTrue(shown.joinToString(", ") { it.text }.length <= limits.total)
-            // Two quotes and an ellipsis may sit outside each cap.
+            // An ellipsis may sit outside each cap.
             for (row in shown) {
-                assertTrue(row.key.orEmpty().length <= limits.key + 3)
-                assertTrue(row.value.length <= limits.value + 3)
+                assertTrue(row.key.orEmpty().length <= limits.key + 1)
+                assertTrue(row.value.length <= limits.value + 1)
             }
         }
     }
@@ -365,8 +365,8 @@ class RequestReviewTests {
 
     @Test fun permissionCardShowsToolArguments() {
         val texts = permissionCardTexts(toolPermission("""{"to":"sam@example.com","draft":true}"""))
-        val arguments = texts.single { it.text == "draft: true\nto: sam@example.com" }
-        assertEquals(listOf("draft: ", "to: "), arguments.spanStyles.map { arguments.text.substring(it.start, it.end) })
+        val arguments = texts.single { it.text == "to: sam@example.com\ndraft: true" }
+        assertEquals(listOf("to: ", "draft: "), arguments.spanStyles.map { arguments.text.substring(it.start, it.end) })
 
         val edit = toolPermission(
             "{}", action = "edit", resources = listOf("App.kt"),
