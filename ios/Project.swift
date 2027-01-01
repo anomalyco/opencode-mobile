@@ -62,6 +62,7 @@ let openCodeShare = ExtensionTarget(
         "OpenCode/Composer/AttachmentFileType.swift",
         "OpenCode/Server/OpenCodeServer.swift",
         "OpenCode/System/Share/ShareCredentials.swift",
+        "OpenCode/System/Share/LegacyResponseCache.swift",
         "OpenCode/System/Share/ShareSender.swift",
         "OpenCode/System/Share/ShareConversation.swift",
         "OpenCode/System/Share/ShareComposition.swift",

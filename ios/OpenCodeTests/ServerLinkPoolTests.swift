@@ -33,6 +33,28 @@ nonisolated struct ServerLinkPoolTests {
     #expect(after.request.configuration.httpMaximumConnectionsPerHost == RotatingPools.connectionsPerHost)
   }
 
+  @Test func onlyRequestPoolsKeepAResponseCacheInMemory() {
+    let pools = RotatingPools()
+    let before = pools.current
+    pools.reset()
+    for generation in [before, pools.current] {
+      let cache = generation.request.configuration.urlCache
+      #expect(cache != nil)
+      for session in [generation.request, generation.measuredRequest] {
+        #expect(session.configuration.urlCache === cache)
+        #expect(session.configuration.urlCache?.memoryCapacity == RotatingPools.responseCacheMemoryCapacity)
+        #expect(session.configuration.urlCache?.diskCapacity == 0)
+        #expect(session.configuration.requestCachePolicy == .useProtocolCachePolicy)
+      }
+      for session in [generation.media, generation.longPoll, generation.eventStream] {
+        #expect(session.configuration.urlCache == nil)
+        #expect(session.configuration.requestCachePolicy == .reloadIgnoringLocalCacheData)
+      }
+    }
+    #expect(before.request.configuration.urlCache === pools.current.request.configuration.urlCache,
+            "A pool reset keeps the same authorization's cache warm")
+  }
+
   @Test func aResetForgetsAddressesBumpsTheEpochAndCoalescesABurst() {
     let resets = LockIsolated(0)
     let offset = LockIsolated<Duration>(.zero)

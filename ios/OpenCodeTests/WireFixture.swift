@@ -7,11 +7,16 @@ import Testing
 nonisolated final class WireFixture: @unchecked Sendable {
   enum Reply: Sendable, CustomTestStringConvertible {
     case json(status: Int, body: String, headers: [String: String] = [:])
+    /// A JSON reply the session may store in its URLCache (subject to the
+    /// response's Cache-Control headers).
+    case cacheableJson(status: Int, body: String, headers: [String: String] = [:])
     /// No HTTP response: the connection failed this way.
     case failure(URLError.Code)
     /// Sends `status` and `body`, then holds the connection open without
     /// another byte: a stream stranded on a route that went away.
     case open(status: Int, body: String, headers: [String: String] = [:])
+    /// A cacheable JSON reply sent only when `deferred.release()` is called.
+    case deferredCacheableJson(status: Int, body: String, headers: [String: String] = [:], deferred: WireDeferredReply)
     /// Never answers at all: a blackholed address.
     case silent
 
@@ -21,8 +26,10 @@ nonisolated final class WireFixture: @unchecked Sendable {
     var testDescription: String {
       switch self {
       case let .json(status, body, _): "\(status) \(body)"
+      case let .cacheableJson(status, body, _): "\(status) \(body) (cacheable)"
       case let .failure(code): "URLError \(code.rawValue)"
       case let .open(status, body, _): "\(status) \(body) (held open)"
+      case let .deferredCacheableJson(status, body, _, _): "\(status) \(body) (deferred)"
       case .silent: "no answer"
       }
     }
@@ -62,12 +69,19 @@ nonisolated final class WireFixture: @unchecked Sendable {
   var server: OpenCodeServer { OpenCodeServer(url: "\(scheme)://\(host)", username: "user", password: "secret") }
 
   private let reply: @Sendable (Request) -> Reply
+  fileprivate let shouldHandle: @Sendable (URLRequest) -> Bool
   private let lock = NSLock()
   private var captured: [Request] = []
 
-  init(scheme: String = "https", responseURL: URL? = nil, reply: @escaping @Sendable (Request) -> Reply) {
+  init(
+    scheme: String = "https",
+    responseURL: URL? = nil,
+    handles: @escaping @Sendable (URLRequest) -> Bool = { _ in true },
+    reply: @escaping @Sendable (Request) -> Reply
+  ) {
     self.scheme = scheme
     self.responseURL = responseURL
+    shouldHandle = handles
     self.reply = reply
     WireURLProtocol.register(self)
   }
@@ -91,10 +105,22 @@ nonisolated final class WireFixture: @unchecked Sendable {
     switch reply(request) {
     case let .json(status, body, headers):
       connection.finish(url: responseURL ?? url, status: status, headers: headers.merging(["Content-Type": "application/json"]) { a, _ in a }, body: Data(body.utf8))
+    case let .cacheableJson(status, body, headers):
+      connection.finish(url: responseURL ?? url, status: status, headers: headers.merging(["Content-Type": "application/json"]) { a, _ in a }, body: Data(body.utf8), cacheStoragePolicy: .allowed)
     case let .failure(code):
       connection.fail(URLError(code))
     case let .open(status, body, headers):
       connection.hold(url: url, status: status, headers: headers, body: Data(body.utf8))
+    case let .deferredCacheableJson(status, body, headers, deferred):
+      let responseURL = self.responseURL
+      let payload = Data(body.utf8)
+      deferred.complete {
+        connection.finish(
+          url: responseURL ?? url, status: status,
+          headers: headers.merging(["Content-Type": "application/json"]) { a, _ in a },
+          body: payload, cacheStoragePolicy: .allowed
+        )
+      }
     case .silent:
       break
     }
@@ -111,6 +137,32 @@ nonisolated final class WireFixture: @unchecked Sendable {
       data.append(buffer, count: count)
     }
     return data
+  }
+}
+
+/// Releases one deferred `WireFixture` reply without blocking the shared
+/// custom-protocol thread while another request is in flight.
+nonisolated final class WireDeferredReply: @unchecked Sendable {
+  private let lock = NSLock()
+  private var completion: (@Sendable () -> Void)?
+  private var released = false
+
+  func release() {
+    let completion = lock.withLock { () -> (@Sendable () -> Void)? in
+      released = true
+      defer { self.completion = nil }
+      return self.completion
+    }
+    completion?()
+  }
+
+  fileprivate func complete(_ completion: @escaping @Sendable () -> Void) {
+    let ready = lock.withLock { () -> Bool in
+      guard !released else { return true }
+      self.completion = completion
+      return false
+    }
+    if ready { completion() }
   }
 }
 
@@ -137,7 +189,9 @@ nonisolated final class WireURLProtocol: URLProtocol, @unchecked Sendable {
   private let stateLock = NSLock()
   private var stopped = false
 
-  override class func canInit(with request: URLRequest) -> Bool { fixture(for: request) != nil }
+  override class func canInit(with request: URLRequest) -> Bool {
+    fixture(for: request)?.shouldHandle(request) ?? false
+  }
   override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
   override func startLoading() { Self.fixture(for: request)?.respond(to: request, via: self) }
   override func stopLoading() { stateLock.withLock { stopped = true } }
@@ -157,7 +211,7 @@ nonisolated final class WireURLProtocol: URLProtocol, @unchecked Sendable {
     client?.urlProtocol(self, didFailWithError: error)
   }
 
-  func finish(url: URL, status: Int, headers: [String: String], body: Data) {
+  func finish(url: URL, status: Int, headers: [String: String], body: Data, cacheStoragePolicy: URLCache.StoragePolicy = .notAllowed) {
     let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: headers)!
     if (300..<400).contains(status),
        let location = headers.first(where: { $0.key.caseInsensitiveCompare("Location") == .orderedSame })?.value,
@@ -173,7 +227,7 @@ nonisolated final class WireURLProtocol: URLProtocol, @unchecked Sendable {
       }
       return
     }
-    client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+    client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: cacheStoragePolicy)
     client?.urlProtocol(self, didLoad: body)
     client?.urlProtocolDidFinishLoading(self)
   }

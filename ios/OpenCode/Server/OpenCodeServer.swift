@@ -280,6 +280,23 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
     return String(first)
   }
 
+  /// Whether requests for this server carry the same credentials and custom
+  /// headers as requests for `other`, so responses cached for one may be
+  /// reused by the other.
+  func authorizesLike(_ other: OpenCodeServer) -> Bool {
+    basicAuthorization == other.basicAuthorization && headers == other.headers
+  }
+
+  /// Whether this server and `other` answer on any of the same origins, so
+  /// both can use the same cached response for a request URL.
+  func sharesOrigin(with other: OpenCodeServer) -> Bool {
+    let origins = Set(candidateURLs.compactMap(Self.origin))
+    return other.candidateURLs.contains { candidate in
+      guard let origin = Self.origin(candidate) else { return false }
+      return origins.contains(origin)
+    }
+  }
+
   /// Adds this server's custom headers, then its credentials: the password,
   /// when there is one, always supplies `Authorization`.
   func authorize(_ request: inout URLRequest) {

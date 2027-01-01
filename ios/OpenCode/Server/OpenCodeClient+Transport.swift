@@ -258,12 +258,13 @@ nonisolated extension OpenCodeClient {
     retry: RetryPolicy? = nil,
     followsRedirects: Bool = true,
     isConnectionProbe: Bool = false,
-    server: OpenCodeServer
+    server: OpenCodeServer,
+    cachePolicy: URLRequest.CachePolicy = .useProtocolCachePolicy
   ) async throws(OpenCodeClientError) -> Value {
     let data = try await perform(
       path: path, query: query, method: method, body: body, timeout: timeout,
       idempotency: idempotency, retry: retry, followsRedirects: followsRedirects,
-      isConnectionProbe: isConnectionProbe, server: server
+      isConnectionProbe: isConnectionProbe, server: server, cachePolicy: cachePolicy
     )
     return try decoded(from: data)
   }
@@ -284,7 +285,8 @@ nonisolated extension OpenCodeClient {
     followsRedirects: Bool = true,
     longPoll: Bool = false,
     isConnectionProbe: Bool = false,
-    server: OpenCodeServer
+    server: OpenCodeServer,
+    cachePolicy: URLRequest.CachePolicy = .useProtocolCachePolicy
   ) async throws(OpenCodeClientError) -> MeasuredResponse {
     guard let url = server.endpoint(path: path, query: query) else {
       throw OpenCodeClientError(message: "Enter a valid HTTP or HTTPS server URL.")
@@ -316,7 +318,7 @@ nonisolated extension OpenCodeClient {
           return try await performOnce(
             url: url, path: path, method: method, body: body, timeout: timeout,
             followsRedirects: followsRedirects, longPoll: longPoll, isConnectionProbe: isConnectionProbe,
-            interruptibleSince: interruptible ? epoch : nil, server: target
+            interruptibleSince: interruptible ? epoch : nil, server: target, cachePolicy: cachePolicy
           )
         } catch {
           // The address in use didn't answer: the next attempt races again.
@@ -351,7 +353,8 @@ nonisolated extension OpenCodeClient {
     longPoll: Bool = false,
     isConnectionProbe: Bool = false,
     interruptibleSince epoch: ServerLinkEpoch? = nil,
-    server: OpenCodeServer
+    server: OpenCodeServer,
+    cachePolicy: URLRequest.CachePolicy = .useProtocolCachePolicy
   ) async throws(OpenCodeClientError) -> MeasuredResponse {
 
     let collectsMetrics = LabMarks.needsNetworkMetrics
@@ -374,6 +377,7 @@ nonisolated extension OpenCodeClient {
       var request = URLRequest(url: url)
       request.httpMethod = method
       request.timeoutInterval = timeout
+      request.cachePolicy = cachePolicy
       request.setValue("application/json", forHTTPHeaderField: "Accept")
       if let body {
         request.httpBody = body
@@ -391,13 +395,18 @@ nonisolated extension OpenCodeClient {
         DiagnosticsRecorder.shared.requestStarted(id: requestID, method: method, url: url, reason: path, correlation: correlation, inFlightRequests: inFlight)
       }
       let send: @Sendable () async throws -> (Data, URLResponse) = { [request] in
-        if collectsMetrics {
-          return try await (longPoll ? sessions.longPoll : sessions.measuredRequest).data(for: request, delegate: delegate)
-        } else if let delegate {
-          return try await (longPoll ? sessions.longPoll : sessions.request).data(for: request, delegate: delegate)
+        let session: URLSession
+        if longPoll {
+          session = sessions.longPoll
+        } else if collectsMetrics {
+          session = sessions.pools(for: server).measuredRequest
         } else {
-          return try await (longPoll ? sessions.longPoll : sessions.request).data(for: request)
+          session = sessions.pools(for: server).request
         }
+        if let delegate {
+          return try await session.data(for: request, delegate: delegate)
+        }
+        return try await session.data(for: request)
       }
       (data, response) = if let epoch {
         try await untilLinkChanges(since: epoch, server: server, link: link, send)

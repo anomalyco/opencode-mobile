@@ -48,6 +48,7 @@ extension AppFeature {
   /// back on its own: the note says why, and the menu marks the server.
   func switchBack(_ state: inout State, reason: ServerSwitchNote.Reason?) -> Effect<Action> {
     guard let home = state.home, let target = home.switchingTo else { return .none }
+    RotatingPools.discardResponseCache(unlessAuthorizedLike: home.server)
     state.connectionAttempt = nil
     state.connection = .connected
     state.returnServer = nil

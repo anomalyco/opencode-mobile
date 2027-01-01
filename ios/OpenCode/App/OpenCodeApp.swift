@@ -45,6 +45,9 @@ struct OpenCodeApp: App {
   }()
 
   init() {
+    // Before any `URLSession` is made: `URLSession.shared` and default
+    // configurations inherit this cache, which keeps nothing.
+    URLCache.shared = URLCache(memoryCapacity: 0, diskCapacity: 0)
     // The transcript cache (up to 16 sessions, 4 MB) decodes off the main
     // thread while UIKit connects the scene; the store's first read takes it.
     if !isTesting {
@@ -63,6 +66,11 @@ struct OpenCodeApp: App {
     Task { await SessionLiveActivityClient.liveValue.endAll() }
     if !isTesting {
       Task.detached(priority: .utility) { await VoiceCallLogClient.liveValue.recoverInterrupted() }
+      Task.detached(priority: .utility) {
+        for error in LegacyResponseCache.remove(in: .cachesDirectory, bundleID: Bundle.main.bundleIdentifier) {
+          AppLog.network.error("Couldn’t remove the retired HTTP cache: \(OpenCodeClient.logDescription(error))")
+        }
+      }
       // The shapes images were read at before, off the main thread so the
       // first transcript's images open at their own shape without a file read
       // in a view body.

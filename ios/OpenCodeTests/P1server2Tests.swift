@@ -3,6 +3,10 @@ import Foundation
 import Testing
 @testable import OpenCode
 
+nonisolated private struct CachedServerInfo: Decodable, Sendable {
+  var hostname: String?
+}
+
 struct P1server2Tests {
   // MARK: C124
 
@@ -270,5 +274,71 @@ struct P1server2Tests {
     #expect(infoRequests.count == 1)
     #expect(infoRequests.first?.timeoutInterval == ServerLinkStore.probeTimeout)
     #expect(redirectTarget.requests.isEmpty)
+  }
+
+  @Test func redeemPairingIgnoresCachedServerInfoFromThePriorConnection() async throws {
+    let token = "1790000000.cached_token_signature"
+    let fixture = WireFixture(handles: { request in
+      // Let the seeded normal read come from the session's URLCache; the
+      // discovery reload bypasses it and reaches the fixture.
+      request.url?.path != "/api/info" || request.cachePolicy == .reloadIgnoringLocalCacheData
+    }) { request in
+      switch request.route {
+      case "GET /auth/connect/code_cached_info":
+        return .json(status: 200, body: #"{"token":""# + token + #""}"#)
+      case "GET /api/info":
+        return .json(
+          status: 200,
+          body: #"{"version":"2.0.0","pid":1,"urls":["https://fresh.example"],"hostname":"fresh-box"}"#
+        )
+      default:
+        return .status(404)
+      }
+    }
+    defer { fixture.close() }
+
+    let cached = OpenCodeServer(url: fixture.server.url, username: "opencode", password: token)
+    let infoURL = try #require(cached.endpoint(path: "/api/info"))
+    let cache = URLCache(memoryCapacity: RotatingPools.responseCacheMemoryCapacity, diskCapacity: 0)
+    let configuration = URLSessionConfiguration.default
+    configuration.urlCache = cache
+    configuration.requestCachePolicy = .useProtocolCachePolicy
+    let session = URLSession(configuration: configuration)
+    defer { session.finishTasksAndInvalidate() }
+    let response = try #require(HTTPURLResponse(
+      url: infoURL, statusCode: 200, httpVersion: "HTTP/1.1",
+      headerFields: ["Cache-Control": "max-age=3600", "Content-Type": "application/json"]
+    ))
+    cache.storeCachedResponse(
+      CachedURLResponse(
+        response: response,
+        data: Data(#"{"version":"2.0.0","pid":1,"urls":["https://stale.example"],"hostname":"stale-box"}"#.utf8)
+      ),
+      for: URLRequest(url: infoURL)
+    )
+    let transport = OpenCodeTransport(OpenCodeTransport.Pools(
+      request: session, measuredRequest: session, media: .shared, longPoll: .shared, eventStream: .shared
+    ))
+
+    let seeded: CachedServerInfo = try await withDependencies { $0.openCodeTransport = transport } operation: {
+      let info: CachedServerInfo = try await OpenCodeClient.request(
+        path: "/api/info", server: cached
+      )
+      return info
+    }
+    #expect(seeded.hostname == "stale-box")
+    #expect(fixture.requests.isEmpty, "The normal read came from the seeded cache, not the fixture")
+
+    let link = try #require(
+      OpenCodePairingLink.decode("opencode-ios://pair?code=code_cached_info&url=\(fixture.server.url)")
+    )
+    let paired = try await withDependencies { $0.openCodeTransport = transport } operation: {
+      try await OpenCodeClient.liveValue.redeemPairing(link)
+    }
+    #expect(paired.alternateURLs.contains("https://fresh.example"))
+    #expect(!paired.alternateURLs.contains("https://stale.example"))
+    let infoReads = fixture.requests.filter { $0.route == "GET /api/info" }
+    #expect(infoReads.count == 1, "Only the discovery reload reached the fixture; the seeded read stayed cached")
+    #expect(infoReads.first?.cachePolicy == .reloadIgnoringLocalCacheData)
   }
 }

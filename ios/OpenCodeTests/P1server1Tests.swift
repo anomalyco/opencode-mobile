@@ -346,4 +346,62 @@ struct P1server1Tests {
     #expect(failed.value.first?.target == interruptedFixture.server.url)
     #expect(externalFixture.requests.first?.timeoutInterval == 20)
   }
+
+  @Test func markdownWebImageMatchingAServerFileURLNeverUsesOrReplacesTheAuthorizedCache() async throws {
+    let fixture = WireFixture { request in
+      if request.path == "/api/fs/read/private.png" {
+        return .cacheableJson(
+          status: 200, body: "anonymous-response",
+          headers: ["Cache-Control": "private, max-age=3600"]
+        )
+      }
+      return .status(404)
+    }
+    defer { fixture.close() }
+
+    let server = fixture.server
+    let fileRequest = try #require(
+      server.fileReadRequest(location: "/project", relativePath: "private.png")
+    )
+    let fileURL = try #require(fileRequest.url)
+    let bytes = try #require(
+      Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+    )
+    let cache = URLCache(memoryCapacity: 1 << 20, diskCapacity: 0)
+    let cachedResponse = try #require(HTTPURLResponse(
+      url: fileURL, statusCode: 200, httpVersion: "HTTP/1.1",
+      headerFields: ["Cache-Control": "private, max-age=3600", "Content-Type": "image/png"]
+    ))
+    let seed = CachedURLResponse(response: cachedResponse, data: bytes)
+    let cacheKeyRequest = URLRequest(url: fileURL)
+    cache.storeCachedResponse(seed, for: cacheKeyRequest)
+    #expect(cache.cachedResponse(for: cacheKeyRequest)?.data == bytes)
+
+    let configuration = URLSessionConfiguration.default
+    configuration.urlCache = cache
+    configuration.requestCachePolicy = .useProtocolCachePolicy
+    let authorizedSession = URLSession(configuration: configuration)
+    defer { authorizedSession.finishTasksAndInvalidate() }
+    let transport = OpenCodeTransport(OpenCodeTransport.Pools(
+      request: authorizedSession, measuredRequest: authorizedSession,
+      media: .shared, longPoll: .shared, eventStream: .shared
+    ))
+
+    let image = await withDependencies { $0.openCodeTransport = transport } operation: {
+      await NetworkRetry.$policy.withValue(.once) {
+        await OpenCodeClient.requestMarkdownImage(
+          server, directory: "/project", source: fileURL.absoluteString, fallback: nil,
+          cache: DecodedImageCache()
+        )
+      }
+    }
+
+    #expect(image == nil, "An anonymous web read must not reuse the authorized cached image")
+    #expect(fixture.requests.count == 1)
+    let request = try #require(fixture.requests.first)
+    #expect(request.headers["Authorization"] == nil)
+    #expect(request.cachePolicy == .reloadIgnoringLocalCacheData)
+    #expect(cache.cachedResponse(for: cacheKeyRequest)?.data == bytes,
+            "An anonymous web read must not replace the authorized cached response")
+  }
 }

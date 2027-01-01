@@ -73,7 +73,20 @@ extension AppFeature {
     return .send(.pairingCodeScanned(text))
   }
 
+  /// Drops cached responses fetched during a failed or cancelled tentative
+  /// connection unless they belong to the saved server being kept or returned to.
+  func discardTentativeResponseCache(_ state: State) {
+    if let saved = state.home?.server ?? state.editingSavedServer ?? state.savedServer {
+      RotatingPools.discardResponseCache(unlessAuthorizedLike: saved)
+    } else {
+      RotatingPools.clearResponseCache()
+    }
+  }
+
   func cancelConnection(_ state: inout State, connection: State.Connection = .picking) -> Effect<Action> {
+    if state.connectionAttempt != nil {
+      discardTentativeResponseCache(state)
+    }
     state.connection = connection
     state.connectionAttempt = nil
     state.diagnosis = nil

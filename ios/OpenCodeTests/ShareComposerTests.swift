@@ -319,6 +319,13 @@ struct ShareSenderTests {
   private let image = ShareSendRequest.Image(data: Data([0xFF, 0xD8, 0x01]), mime: "image/jpeg")
   private let callback = URL(string: "https://relay.example/v2/notify/sealed")!
 
+  @Test func liveSessionKeepsNoURLCache() {
+    let configuration = ShareSender.liveSession.configuration
+    #expect(ShareSender.liveSession !== URLSession.shared)
+    #expect(configuration.urlCache == nil)
+    #expect(configuration.requestCachePolicy == .reloadIgnoringLocalCacheData)
+  }
+
   /// The sheet's prompt is the app's prompt, byte for byte, for the same
   /// message: text, images inline, uploaded files as reference lines.
   @Test func promptBodyMatchesTheApps() throws {

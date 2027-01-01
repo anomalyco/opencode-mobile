@@ -26,12 +26,14 @@ Spec: [docs/system-integrations.md](../docs/system-integrations.md).
 - `System/Share/SharedItemLoader.swift` (`NSItemProvider` staging: images, files, links, text)
 - `System/Share/ShareCredentials.swift` (App Group keychain credentials)
 - `System/Share/ShareSender.swift` (`ShareSendRequest`, direct V2 prompt sending from the sheet)
+- `System/Share/LegacyResponseCache.swift` (removes the HTTP caches earlier builds kept in the extension's container)
 - `System/Share/ShareConversation.swift`, `ShareComposition.swift`, `ShareDictation.swift`, `ShareSuggestion.swift`
 - Dictation, the composer's own: `Composer/MicPressGesture.swift` (`HoldToDictateButton`), `Composer/DictationHoldTracker.swift` (tracker, `DictationHoldGeometry`, `DictationLevelFollower`), `Composer/DictationLevels.swift`, `Voice/DotScopeView.swift`, `DotScopeSimulation.swift`, `DotScopeBeamField.swift`, `DotScopeShaders.metal`, `Core/ScreenVisibility.swift`. The target sets `OPENCODE_SHARE`, which drops the scope's lab trace and `AnimationTimeScale`; anything else these files reach must stay TCA-free.
 
 ## Invariants & traps
 
-- **Never duplicate `OpenCodeServer` auth/header helpers:** `ShareSender` must call `OpenCodeServer.authorize(_:)` (custom headers, then Basic Auth) rather than maintaining its own copy. It uses `URLSession.shared` because the extension links no `Dependencies` (and so no `OpenCodeTransport`, which owns the app's session configurations).
+- **Never duplicate `OpenCodeServer` auth/header helpers:** `ShareSender` must call `OpenCodeServer.authorize(_:)` (custom headers, then Basic Auth) rather than maintaining its own copy. It uses its own `ShareSender.liveSession` (no `URLCache`, like the app's uncached pools) because the extension links no `Dependencies` (and so no `OpenCodeTransport`, which owns the app's session configurations).
+- **Each process cleans its own old HTTP cache:** the app and the share extension have separate sandboxes and bundle IDs. `ShareViewController` runs `LegacyResponseCache` in the extension's own container at launch, as `OpenCodeApp.init` does in the app.
 - **Haptics exception:** Because `OpenCodeShare` does not link `Dependencies` or `HapticsClient`, `ShareView` is the **only** place in the repository permitted to use SwiftUI `.sensoryFeedback`.
 - **Never decode a shared image at full size:** the extension has a ~120 MB memory limit. Go through `SharedImageEncoder` (downsamples from the file, or draws an in-memory `UIImage` once at the sent size); never `jpegData` or `pngData` on an original.
 - **Dictation never writes the draft while recording:** `ShareDictationController` keeps the words until Stop or Send (Cancel leaves the draft as it was), like `SessionFeature+Dictation`. The bar's scope (`MTKView`) mounts only while the bar shows.

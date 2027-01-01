@@ -364,8 +364,17 @@ nonisolated struct ShareSender: Sendable {
 
   // MARK: Live
 
+  /// One session for every send, with no `URLCache`: the extension's
+  /// process never runs `OpenCodeApp.init`, and can't compile the app's pools.
+  static let liveSession: URLSession = {
+    let configuration = URLSessionConfiguration.default
+    configuration.urlCache = nil
+    configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+    return URLSession(configuration: configuration)
+  }()
+
   static let liveTransport: Transport = { request, body in
-    let session = URLSession.shared
+    let session = liveSession
     let (data, response): (Data, URLResponse)
     switch body {
     case .none: (data, response) = try await session.data(for: request)

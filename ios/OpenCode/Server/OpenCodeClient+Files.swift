@@ -97,6 +97,12 @@ nonisolated extension OpenCodeClient {
           route = nil
         }
         attemptRequest.timeoutInterval = 20
+        if !isServerRead {
+          // An external image is read anonymously through the uncached web
+          // session: never the server's authorized, cache-bearing request pool.
+          attemptRequest.cachePolicy = .reloadIgnoringLocalCacheData
+          attemptRequest.httpShouldHandleCookies = false
+        }
         let attemptURL = attemptRequest.url ?? requestURL
         let observation = NetworkObservation(
           request: attemptRequest,
@@ -105,8 +111,15 @@ nonisolated extension OpenCodeClient {
         )
         defer { observation.end() }
         do {
-          let send: @Sendable () async throws -> (Data, URLResponse) = { [attempt = observation.request, delegate = observation.delegate] in
-            try await transport.measuredRequest.data(for: attempt, delegate: delegate)
+          let send: @Sendable () async throws -> (Data, URLResponse) = {
+            [attempt = observation.request, delegate = observation.delegate, destination = route?.target] in
+            guard let destination else {
+              var external = attempt
+              external.cachePolicy = .reloadIgnoringLocalCacheData
+              external.httpShouldHandleCookies = false
+              return try await AgentImageDownload.externalSession.data(for: external, delegate: delegate)
+            }
+            return try await transport.pools(for: destination).measuredRequest.data(for: attempt, delegate: delegate)
           }
           let (data, response): (Data, URLResponse) = if let route {
             try await untilLinkChanges(since: route.epoch, server: route.target, link: link, send)
@@ -331,7 +344,7 @@ nonisolated extension OpenCodeClient {
     let data: Data
     let response: URLResponse
     do {
-      (data, response) = try await sessions.request.upload(
+      (data, response) = try await sessions.pools(for: server).request.upload(
         for: observation.request,
         fromFile: file,
         delegate: UploadProgressDelegate(report: progress, metrics: observation.delegate)

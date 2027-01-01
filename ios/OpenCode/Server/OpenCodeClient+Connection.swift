@@ -87,7 +87,7 @@ nonisolated extension OpenCodeClient {
     var reported: [String] = []
     if let info: ServerInfoPayload = try? await request(
       path: "/api/info", timeout: ServerLinkStore.probeTimeout, retry: .once,
-      followsRedirects: false, server: server
+      followsRedirects: false, server: server, cachePolicy: .reloadIgnoringLocalCacheData
     ) {
       if let urls = info.urls { reported = urls }
       server.reportedHostname = info.hostname.flatMap(OpenCodeServer.displayName(fromHostname:))

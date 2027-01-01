@@ -323,7 +323,7 @@ nonisolated extension ServerVoiceClient: DependencyKey {
       guard let request = makeRequest(server: server, path: "/openapi.json") else { return .unknown }
       @Dependency(\.openCodeTransport) var transport
       do {
-        let (data, response) = try await transport.request.data(for: request)
+        let (data, response) = try await transport.pools(for: server).request.data(for: request)
         guard let http = response as? HTTPURLResponse else {
           return .unknown
         }
@@ -341,7 +341,7 @@ nonisolated extension ServerVoiceClient: DependencyKey {
     models: { server in
       guard let request = makeRequest(server: server, path: ServerVoiceModels.routePath, timeout: ServerVoiceModels.timeout) else { return nil }
       @Dependency(\.openCodeTransport) var transport
-      guard let (data, response) = try? await transport.request.data(for: request),
+      guard let (data, response) = try? await transport.pools(for: server).request.data(for: request),
             let http = response as? HTTPURLResponse
       else { return nil }
       // No models list (a server that predates it): it can't say, never “no key”.
@@ -364,7 +364,7 @@ nonisolated extension ServerVoiceClient: DependencyKey {
       let data: Data
       let response: URLResponse
       do {
-        (data, response) = try await transport.request.data(for: request)
+        (data, response) = try await transport.pools(for: server).request.data(for: request)
       } catch {
         AppLog.voice.error("Server voice session failed: \(OpenCodeClient.logDescription(error))")
         throw ServerVoiceError.rejected(

@@ -13,6 +13,11 @@ final class ShareViewController: UIViewController {
 
   override func viewDidLoad() {
     super.viewDidLoad()
+    // The extension has its own sandbox and bundle ID, so remove the HTTP
+    // cache earlier builds kept here too.
+    Task.detached(priority: .utility) {
+      LegacyResponseCache.remove(in: .cachesDirectory, bundleID: Bundle.main.bundleIdentifier)
+    }
     let dictationEngine = ShareDictationEngine(hostView: view)
     self.dictationEngine = dictationEngine
 

@@ -917,6 +917,7 @@ struct AppFeature {
       case let .pairingRedeemed(attemptID, .failure(error)):
         guard let attempt = state.connectionAttempt,
               attempt.id == attemptID, state.connection == .pairing else { return .none }
+        discardTentativeResponseCache(state)
         state.connectionAttempt = nil
         if Self.isTerminalPairingStatus(error.statusCode) {
           // Non-retryable 4xx (excluding 408/429): dead code or unsupported endpoint; don't retry it.
@@ -964,6 +965,7 @@ struct AppFeature {
       case let .healthResponse(attemptID, .failure(error)):
         guard let attempt = state.connectionAttempt,
               attempt.id == attemptID, state.connection == .connecting else { return .none }
+        discardTentativeResponseCache(state)
         if attempt.switchesBack { return switchBack(&state, after: error) }
         state.connectionAttempt = nil
         // A switch kept Home up while it tried; the error needs the picker,
@@ -1025,6 +1027,7 @@ struct AppFeature {
       case let .homeResponse(attemptID, .failure(error)):
         guard state.connectionAttempt?.id == attemptID,
               case let .loadingHome(server) = state.connection else { return .none }
+        discardTentativeResponseCache(state)
         if state.connectionAttempt?.switchesBack == true { return switchBack(&state, after: error) }
         state.connectionAttempt = nil
         state.editingSavedServer = nil
@@ -1049,9 +1052,11 @@ struct AppFeature {
       }
   }
 
-  /// Forgets what the system, notifications, and the icon's badge keep for
-  /// a server identity that is no longer saved.
+  /// Forgets what the system, notifications, the icon's badge and the HTTP
+  /// response cache keep for a server identity that is no longer saved.
   private func forgetIdentity(_ persistenceID: String, _ state: inout State) -> Effect<Action> {
+    // The response cache is keyed by URL, not server identity, so drop it all.
+    RotatingPools.clearResponseCache()
     composerPersistence.removeServer(persistenceID)
     if state.cachedTranscriptSnapshots.entries.contains(where: { $0.serverID == persistenceID }) {
       state.$cachedTranscriptSnapshots.withLock { $0.removeEntries(forServer: persistenceID) }
@@ -1133,6 +1138,11 @@ struct AppFeature {
     keepingHome: Bool = false,
     pairing: PairingArrival? = nil
   ) -> Effect<Action> {
+    let server = state.server
+    // Each authorization owns its own cache generation: switching servers or
+    // edited credentials rotate to a fresh pool and cache before they reach
+    // the network, while in-flight requests stay on their detached cache.
+    RotatingPools.prepareResponseCache(for: server)
     if !preservingPending {
       state.pendingNotification = nil
       state.pendingSystemAction = nil

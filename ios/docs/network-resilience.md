@@ -462,6 +462,26 @@ fix it at once. `ServerLinkClient.resetConnections` does the same on purpose:
   `invalidateAndCancel`: a cancelled send or form reply reads as cancellation,
   which nothing retries or reconciles. Read a pool where a task is made; don't
   keep one.
+- **HTTP cache stays in memory, one cache per authorization.** The request
+  pools (`request`, `measuredRequest`) of each authorization generation share
+  their own 16 MiB memory-only `URLCache` (`diskCapacity: 0`) and keep the
+  default `.useProtocolCachePolicy`, so `ETag` / `If-None-Match` / `304`
+  revalidation still works in memory across pool rotations without writing API
+  responses to disk. Changing authorization (a different password, username or
+  custom header), forgetting a server, or clearing the cache atomically
+  replaces the generation with fresh pools and a fresh cache, detaching and
+  clearing the old cache after its in-flight requests finish; a late response
+  can never enter another authorization's cache. The stream, media and
+  long-poll pools, and the share extension's `ShareSender.liveSession`, set
+  `urlCache = nil` and `.reloadIgnoringLocalCacheData`. `OpenCodeApp.init`
+  first replaces `URLCache.shared` with one of zero capacity, which
+  `URLSession.shared` and default configurations inherit. Pairing
+  discovery reads `/api/info` with `.reloadIgnoringLocalCacheData` so a new
+  pairing never picks up an earlier connection's reported addresses. Each launch
+  removes what earlier builds left (`LegacyResponseCache`), off the main
+  thread, from the process's own container: the `Caches/http-cache` directory
+  and the `Cache.db*` and `fsCachedData` files in `Caches/<bundle ID>`.
+  The share extension runs the same removal for its own container at launch.
 - **Addresses raced again.** Whichever address answered before may be on the
   network just left.
 - **Reads go again.** An idempotent GET in flight races the request against the
