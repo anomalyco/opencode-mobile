@@ -374,6 +374,7 @@ struct SubstratePolishTests {
   }
   #endif
 
+  #if !APP_STORE
   // MARK: What’s New vocabulary
 
   @Test func breathPingCallSoundsUsesSessionVocabulary() {
@@ -381,4 +382,5 @@ struct SubstratePolishTests {
     #expect(entry.summary.contains("session"))
     #expect(!entry.summary.localizedCaseInsensitiveContains("conversation"))
   }
+  #endif
 }
