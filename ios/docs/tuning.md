@@ -443,7 +443,7 @@ bun scripts/tune.ts status                          # the server, the phone, the
 bun scripts/tune.ts list [drawer]                   # values (* changed), defaults, ranges
 bun scripts/tune.ts set drawer.edge.fade 36         # several pairs at once is fine
 bun scripts/tune.ts nudge drawer.edge.fade -4
-bun scripts/tune.ts sweep drawer.edge.fade 12 48 --steps 4 --every 2   # step through while Kit watches
+bun scripts/tune.ts sweep drawer.edge.fade 12 48 --steps 4 --every 2   # step through while watching
 bun scripts/tune.ts randomize drawer                # roll random values for a group
 bun scripts/tune.ts undo drawer                     # undo the last roll on a group
 bun scripts/tune.ts reset drawer.edge.fade | --group drawer | --all
@@ -462,7 +462,7 @@ bun scripts/tune.ts swift                           # the tuned declarations
 bun scripts/tune.ts bake                            # write them into the source
 bun scripts/tune.ts screen                          # what's on the phone's screen, its presets
 bun scripts/tune.ts hide drawer | --show drawer     # settle a group, or bring it back
-bun scripts/tune.ts watch                           # print Kit's changes and live jumps as they happen
+bun scripts/tune.ts watch                           # print live changes and jumps as they happen
 
 # Seeded scenarios, frame captures, annotations, and build-to-build comparison:
 bun scripts/motion.ts scenarios [--json]
@@ -493,7 +493,7 @@ phone's clock or **Sync to This Frame**. Links take `?capture=<id>&frame=<n>`; t
 Δs and raw frames sit under **Details**. No screenshots: Liquid Glass is drawn by the
 render server, and a per-frame snapshot would stall the animation it measures.
 
-`set` prints what the phone actually stored (clamped to the range). Once Kit is happy,
+`set` prints what the phone actually stored (clamped to the range). Once tuned values feel right,
 `bake` rewrites the declarations' defaults, and the overrides on the phone fall away
 when a build with those defaults reads them.
 

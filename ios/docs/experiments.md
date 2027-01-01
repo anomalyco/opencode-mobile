@@ -1,7 +1,7 @@
 # Experiments
 
 Unfinished features ship behind **Settings › Experimental** (a row on the Settings root), off by
-default, so they can be tried on a phone before Kit decides.
+default, so they can be tried on a phone before deciding whether to ship them.
 
 ## Adding an experiment
 

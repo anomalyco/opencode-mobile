@@ -11,7 +11,7 @@ which.
 | **Area** | Before handing back a change in that area | Unit tests (`OpenCodeTests`) by default; add `--ui` for that area's `OpenCodeUITests` plan | ≈ 3 min (unit only); 4½–22 min with `--ui` |
 | **Changed** | Branch diff check | Unit tests (`OpenCodeTests`) by default; add `--ui` for `Smoke` + touched area UI plans | ≈ 3 min (unit only) |
 | **Full** | Only when explicitly requested (`--ui`) | Unit + every UI test but motion and the lab group (595) | ≈ 60 min with `--ui --shard`, ≈ 3½ h on one simulator |
-| **Motion** | Only when asked: at ship time for motion changes, nightly, or Kit | `MotionAuditTests` (60 tests) via `scripts/motion-audit.sh` | ≈ 15 min sharded, ≈ 50 min on one simulator |
+| **Motion** | Only when explicitly asked, at ship time for motion changes, or nightly | `MotionAuditTests` (60 tests) via `scripts/motion-audit.sh` | ≈ 15 min sharded, ≈ 50 min on one simulator |
 
 **Tap audit.** `TapTargetAuditTests` (5 tests) is in the composer and drawer areas (so
 nightly Full), not Smoke. The release gates run it alone, before a release, only when the

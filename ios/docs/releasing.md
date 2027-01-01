@@ -72,8 +72,8 @@ The short rules are in AGENTS.md. This is the detail.
 - `.github/workflows/ios-release.yml` (at the repo root) releases `dev` automatically at noon and
   6 p.m. Central when `ios/` changed since the last release. That is how `dev` ships.
 - Never cut a release by hand (Ryan and Kit, November 2026): every release pings external
-  testers, and agents cut eight in one day. Only an urgent fix gets one, and only with Kit's explicit OK
-  for that release, from a green `dev` commit:
+  testers, and agents cut eight in one day. Only an urgent fix gets one, and only with explicit
+  maintainer approval for that release, from a green `dev` commit:
   `gh release create "ios/v$(scripts/version.sh <sha>)" --target "$(git rev-parse <sha>)" --generate-notes --latest=false`
   (`--target` needs the full SHA). Report the tag, the Xcode Cloud run, and the TestFlight
   build number.
@@ -166,7 +166,7 @@ Shipping it to App Review goes through a second Xcode Cloud workflow, **App Stor
 tester group). `ci_scripts/ci_post_clone.sh` exports `APP_STORE=1` before
 `scripts/ensure-project.sh` when `CI_WORKFLOW` starts with “App Store”, so the archive is the
 App Store variant at `appStoreVersion`. Starting a run, choosing its build for the App Store
-version and submitting are Ryan's or Kit's call; agents don't without being asked.
+version and submitting are a maintainer's call; agents don't without being asked.
 
 ## Beta feedback
 
@@ -175,8 +175,8 @@ version and submitting are Ryan's or Kit's call; agents don't without being aske
 - Crashes are symbolicated automatically via `asc builds dsym` (Cloud archive fallback),
   checked by binary UUID. Key dSYMs on the TestFlight build number, never the dSYM's
   `CFBundleVersion`. `--dsym <path> --build N` registers one.
-- Run on demand; reproduce in the lab before fixing. Feature requests go to Kit as a
-  question, never straight into the app.
+- Run on demand; reproduce in the lab before fixing. Feature requests aren't added
+  straight into the app—confirm with the requester first.
 - After a fix: `beta-feedback.py done <id> --commit <sha> --note "…"`; `ignore` for
   non-actionable, `reopen` to revisit; `--all` before starting a possible duplicate.
   Leave submissions in App Store Connect.

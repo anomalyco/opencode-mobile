@@ -239,7 +239,7 @@ docs/voice.md; `HapticsAuditTests` pins it.
   only for `git push`, phone installs in Kit's session, and the native Mac app.
 - Primary simulator: iPhone 17 Pro Max, leased (one of Kit's two); never boot, create, or
   erase others. Afterwards shut down what you booted and stop any lab server you started
-  (`session-lab.py`, `live-lab.ts`, `serve-sim`) unless handed to Kit. Check a simulator
+  (`session-lab.py`, `live-lab.ts`, `serve-sim`) unless asked to keep them running. Check a simulator
   is idle first (`pgrep -fl xcodebuild`); if another session owns it, ask that session.
 - iOS work runs on `mini` (`hivemind run --kind xcode-test -- <cmd>`, without pinning a worker,
   or a leased local simulator); `ios-devbox` retired 2026-11-29 (docs/devbox.md).
@@ -251,7 +251,7 @@ docs/voice.md; `HapticsAuditTests` pins it.
 
 ## Shipping
 
-- Agent PR Flow (Kit's global rules, `~/.dotfiles/docs/opencode-studio-host.md`): gate on
+- Agent PR Flow: gate on
   unit tests, build and lint, not on known-red or quarantined UI legs (say so); one
   different-model review before the first push; wait with `skulk`, never poll GitHub.
 - User-facing changes add a What’s New entry as one new file, nothing else, e.g.
@@ -266,7 +266,7 @@ docs/voice.md; `HapticsAuditTests` pins it.
   shippable, and say which scheduled release the change rides.
 - **Never cut a release by hand** (Ryan and Kit, Nov 2026; agents cut eight in one day).
   Every GitHub Release pings external testers. No `gh release create`, release scripts or
-  manual workflow runs. Only an urgent fix, and only with Kit's explicit OK for that release.
+  manual workflow runs. Only an urgent fix, and only with explicit maintainer approval for that release.
 - Never archive and upload to TestFlight yourself (`asc publish`, `asc release`, `asc
   builds upload`, Organizer): it steals Xcode Cloud's build number and breaks every
   release after it.
