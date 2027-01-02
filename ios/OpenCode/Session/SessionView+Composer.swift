@@ -150,7 +150,8 @@ extension SessionView {
 
   /// A panel grown out of the composer, or the Living Orb's card, stands over what sits above it.
   var composerPanelCovers: Bool {
-    onePicker.isOpen || (autocompleteController.isOpen && commentingQuoteID == nil)
+    onePicker.isOpen || attachmentMenu != .closed
+      || (autocompleteController.isOpen && commentingQuoteID == nil)
       || floatingCallCovers
   }
 

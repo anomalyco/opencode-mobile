@@ -5,28 +5,67 @@ import UIKit
 @testable import OpenCode
 
 @MainActor struct PlusMenuPlacementTests {
-  @Test func menuFootTracksComposerAcrossTheKeyboardBoundary() {
-    let composer = CGRect(x: 10, y: 480, width: 380, height: 100)
-    for drop: CGFloat in [-40, 0, 160] {
-      let foot = PlusMenuPlacement.foot(composer: composer, screenBottom: 900, keyboardTop: 590, drop: drop)
-      #expect(foot == composer.maxY + drop)
-      #expect(foot == PlusMenuPlacement.foot(composer: composer, screenBottom: 900, keyboardTop: nil, drop: drop))
+  @Test func menuFootRestsFlushWithComposerWhenKeyboardIsUp() {
+    let composer = CGRect(x: 8, y: 438, width: 386, height: 100)
+    for drop: CGFloat in [-40, 0, 80, 160] {
+      let foot = PlusMenuPlacement.foot(composer: composer, screenBottom: 874, keyboardTop: 546, drop: drop)
+      #expect(foot == composer.maxY)
+    }
+    // If the keyboard reports a top above a still-moving composer, never cross it.
+    #expect(PlusMenuPlacement.foot(composer: composer, screenBottom: 874, keyboardTop: 520, drop: 80) == 520)
+  }
+
+  @Test func menuFootKeepsDropWhenKeyboardIsDown() {
+    let composer = CGRect(x: 20, y: 480, width: 362, height: 100)
+    for drop: CGFloat in [-40, 0, 80, 160] {
+      #expect(PlusMenuPlacement.foot(composer: composer, screenBottom: 900, keyboardTop: nil, drop: drop) == composer.maxY + drop)
     }
   }
 
   @Test func screenFloorStillBoundsTheMenu() {
     let composer = CGRect(x: 10, y: 800, width: 380, height: 70)
-    #expect(PlusMenuPlacement.foot(composer: composer, screenBottom: 900, keyboardTop: 590, drop: 80) == 888)
+    #expect(PlusMenuPlacement.foot(composer: composer, screenBottom: 900, keyboardTop: nil, drop: 80) == 888)
     #expect(PlusMenuPlacement.foot(composer: composer, screenBottom: 900, keyboardTop: nil, drop: 0) == 870)
+    #expect(PlusMenuPlacement.foot(composer: composer, screenBottom: 900, keyboardTop: 590, drop: 80) == 590)
+    let low = CGRect(x: 10, y: 825, width: 380, height: 70)
+    #expect(PlusMenuPlacement.foot(composer: low, screenBottom: 900, keyboardTop: 895, drop: 80) == 888)
   }
 
-  @Test func unavailableKeyboardSurfaceKeepsEveryActionReachable() {
-    let menu = CGRect(x: 20, y: 450, width: 260, height: 240)
-    #expect(PlusMenuPlacement.visibleMenu(menu, keyboardTop: 600, coversKeyboard: true) == menu)
-    #expect(PlusMenuPlacement.visibleMenu(menu, keyboardTop: nil, coversKeyboard: false) == menu)
-    let fallback = PlusMenuPlacement.visibleMenu(menu, keyboardTop: 600, coversKeyboard: false)
-    #expect(fallback.maxY == 590)
-    #expect(fallback.size == menu.size)
+  @Test func menuFrameAlignsLeadingEdgeAndClampsToSafeTop() {
+    let composer = CGRect(x: 8, y: 376, width: 386, height: 100)
+    let standard = PlusMenuPlacement.frame(
+      composer: composer, rowsSize: CGSize(width: 253, height: 236),
+      screenBottom: 812, safeTop: 0, keyboardTop: 484, drop: 80, inset: 0
+    )
+    #expect(standard == CGRect(x: 8, y: 240, width: 253, height: 236))
+
+    let tall = PlusMenuPlacement.frame(
+      composer: composer, rowsSize: CGSize(width: 500, height: 600),
+      screenBottom: 812, safeTop: 16, keyboardTop: 484, drop: 80, inset: 4
+    )
+    #expect(tall.minX == 12)
+    #expect(tall.minY == 16)
+    #expect(tall.maxY == composer.maxY)
+    #expect(tall.width == composer.width)
+  }
+
+  @Test func unavailableKeyboardSurfaceKeepsEveryActionReachableWithoutShiftingFlushMenu() {
+    let overlapping = CGRect(x: 20, y: 450, width: 260, height: 240)
+    #expect(PlusMenuPlacement.visibleMenu(overlapping, keyboardTop: 600, coversKeyboard: true) == overlapping)
+    #expect(PlusMenuPlacement.visibleMenu(overlapping, keyboardTop: nil, coversKeyboard: false) == overlapping)
+    let fallback = PlusMenuPlacement.visibleMenu(overlapping, keyboardTop: 600, coversKeyboard: false)
+    #expect(fallback.maxY == 600)
+    #expect(fallback.size == overlapping.size)
+
+    // A menu resting flush with the composer (8 pt above the keyboard) must not
+    // be nudged up, so the drawn surface matches the measured row hit targets.
+    let composer = CGRect(x: 8, y: 438, width: 386, height: 100)
+    let flush = PlusMenuPlacement.frame(
+      composer: composer, rowsSize: CGSize(width: 253, height: 180),
+      screenBottom: 874, keyboardTop: 546, drop: 80
+    )
+    #expect(PlusMenuPlacement.visibleMenu(flush, keyboardTop: 546, coversKeyboard: false) == flush)
+    #expect(PlusMenuPlacement.visibleMenu(flush, keyboardTop: 546, coversKeyboard: true) == flush)
   }
 
   /// Sol's review: frozen for the whole time the sheet was open, a rotation

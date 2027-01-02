@@ -59,7 +59,7 @@ nonisolated enum PlusMenuTunables {
   static let limitDim = Tunable<Double>("composer.plusMenu.limitDim", "Photo limit reached wash", default: 0.5, in: 0...0.8, step: 0.02)
   static let selectionBadgeSize = Tunable<CGFloat>("composer.plusMenu.selectionBadgeSize", "Photo selection badge size", default: 24, in: 18...32, step: 1)
   static let selectionBadgeInset = Tunable<CGFloat>("composer.plusMenu.selectionBadgeInset", "Photo selection badge inset", default: 6, in: 2...16, step: 1)
-  /// The menu overlaps the composer and keyboard in its own non-key window.
+  /// With the keyboard down, the menu's foot drops below the composer, bounded by the screen floor.
   static let menuDrop = Tunable<CGFloat>("composer.plusMenu.drop", "+ menu foot below the composer", default: 80, in: -40...160, step: 1)
   static let menuWidth = Tunable<CGFloat>("composer.plusMenu.width", "+ menu screen width", default: 0.63, in: 0.5...0.85, step: 0.01)
   static let menuRadius = Tunable<CGFloat>("composer.plusMenu.radius", "+ menu corner radius", default: 28, in: 20...36, step: 1)
@@ -315,6 +315,9 @@ struct AttachmentMenuMeasure: View {
   @ScaledMetric(relativeTo: .body) private var measuredRowHeight: CGFloat = 48
   /// Each row's frame within the rows, from the measuring copy.
   @State private var rowFrames: [AttachmentMenuItem: CGRect] = [:]
+  /// Mirrors `DockedKeyboard.frameInScreen` so keyboard frame changes
+  /// re-measure even when the composer anchor itself does not move.
+  @State private var keyboardFrame: CGRect? = DockedKeyboard.frameInScreen
 
   private struct Frames: Equatable {
     /// The measure's origin in `AttachmentMenuAnchors.space`.
@@ -346,6 +349,10 @@ struct AttachmentMenuMeasure: View {
         }
       }
     }
+    .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { notification in
+      let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+      keyboardFrame = DrawerKeyboardHold.excludesKeyboard ? nil : frame
+    }
     .ignoresSafeArea(.keyboard)
     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
   }
@@ -364,19 +371,19 @@ struct AttachmentMenuMeasure: View {
     let button = local(anchors.button)
     let composer = local(anchors.composer)
     let seedSize = AttachmentMenuMetrics.seedSize
-    // Its foot below the composer's, short of the screen's bottom edge.
+    // Flush with the composer's bottom while the keyboard is up; otherwise
+    // dropped below it, short of the screen's bottom edge.
     let global = proxy.frame(in: .global)
-    let keyboardTop = DockedKeyboard.frameInScreen.flatMap { keyboard in
-      keyboard.height > 0 && keyboard.minY < global.maxY ? keyboard.minY - global.minY : nil
+    let screenBottom = proxy.size.height + proxy.safeAreaInsets.bottom
+    let keyboardTop = (keyboardFrame ?? DockedKeyboard.frameInScreen).flatMap { keyboard in
+      keyboard.height > 0 && keyboard.minY < global.maxY + proxy.safeAreaInsets.bottom - 1
+        ? keyboard.minY - global.minY
+        : nil
     }
-    let foot = PlusMenuPlacement.foot(
-      composer: composer, screenBottom: proxy.size.height + proxy.safeAreaInsets.bottom,
-      keyboardTop: keyboardTop, drop: PlusMenuTunables.menuDrop.value
-    )
     let seed = CGRect(x: button.midX - seedSize / 2, y: button.midY - seedSize / 2, width: seedSize, height: seedSize)
-    let menu = CGRect(
-      x: composer.minX + PlusMenuTunables.menuInset.value, y: foot - rowsSize.height,
-      width: min(rowsSize.width, composer.width), height: rowsSize.height
+    let menu = PlusMenuPlacement.frame(
+      composer: composer, rowsSize: rowsSize, screenBottom: screenBottom, safeTop: 0,
+      keyboardTop: keyboardTop, drop: PlusMenuTunables.menuDrop.value, inset: PlusMenuTunables.menuInset.value
     )
     return Frames(origin: origin, button: button, seed: seed, menu: menu)
   }

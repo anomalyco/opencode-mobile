@@ -132,11 +132,12 @@ final class PlusMenuLabTests: SessionLabUITestCase {
       try await waitUntilStill([menu])
       if keyboardUp, LabCompare.side != "before" {
         // XCUI excludes the predictive row from the keyboard, and the
-        // composer's accessibility union includes its parked photo picker.
-        // Placement math is covered separately; here prove overlap and input.
-        XCTAssertGreaterThan(menu.frame.maxY, app.keyboards.firstMatch.frame.minY)
+        // composer's accessibility union includes its drop-highlight stroke.
+        // Placement math is covered in PlusMenuPlacementTests; here prove the
+        // menu clears the keyboard and keeps every row interactive.
+        XCTAssertLessThanOrEqual(menu.frame.maxY, app.keyboards.firstMatch.frame.minY)
         XCTAssertLessThan(menu.frame.minY, plus.frame.minY)
-        XCTAssertTrue(app.buttons["Location"].isHittable, "The window draws and takes taps over the keyboard")
+        XCTAssertTrue(app.buttons["Location"].isHittable, "The bottom row stays hittable above the keyboard")
       }
       XCTAssertTrue(app.buttons["Photos"].isHittable)
       if LabCompare.side != "before" {
@@ -522,7 +523,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     try await Task.sleep(for: .seconds(2))
     mark("menu")
     try await openMenu()
-    XCTAssertGreaterThan(menu.frame.maxY, app.keyboards.firstMatch.frame.minY)
+    XCTAssertLessThanOrEqual(menu.frame.maxY, app.keyboards.firstMatch.frame.minY)
     save("tour-02-menu")
     mark("photos")
     tap(app.buttons["Photos"])

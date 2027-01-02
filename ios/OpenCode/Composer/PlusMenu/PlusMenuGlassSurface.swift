@@ -705,13 +705,43 @@ nonisolated extension PlusMenuTunables {
 
 @MainActor enum PlusMenuPlacement {
   /// Public fallback when the guarded keyboard surface is unavailable or disabled.
+  /// Leaves a menu that already clears the keyboard untouched so its drawn frame
+  /// stays flush with the composer and aligned with its measured row hit targets.
   static func visibleMenu(_ menu: CGRect, keyboardTop: CGFloat?, coversKeyboard: Bool) -> CGRect {
     guard !coversKeyboard, let keyboardTop else { return menu }
-    return menu.offsetBy(dx: 0, dy: min(0, keyboardTop - AttachmentMenuMetrics.composerGap - menu.maxY))
+    return menu.offsetBy(dx: 0, dy: min(0, keyboardTop - menu.maxY))
   }
 
+  /// With the keyboard up, the menu rests flush with the composer's bottom edge
+  /// and never crosses the keyboard's top. With the keyboard down, it keeps the
+  /// tuned drop, bounded by the screen floor.
   static func foot(composer: CGRect, screenBottom: CGFloat, keyboardTop: CGFloat?, drop: CGFloat) -> CGFloat {
-    min(composer.maxY + drop, screenBottom - AttachmentMenuMetrics.overComposerFloor)
+    let floor = screenBottom - AttachmentMenuMetrics.overComposerFloor
+    if let keyboardTop {
+      return min(composer.maxY, keyboardTop, floor)
+    }
+    return min(composer.maxY + drop, floor)
+  }
+
+  /// The resting menu frame in the measuring view's local space, aligned with
+  /// the composer's leading edge (plus `inset`) and clamped within `safeTop`.
+  static func frame(
+    composer: CGRect,
+    rowsSize: CGSize,
+    screenBottom: CGFloat,
+    safeTop: CGFloat = 0,
+    keyboardTop: CGFloat?,
+    drop: CGFloat,
+    inset: CGFloat = 0
+  ) -> CGRect {
+    let bottom = foot(composer: composer, screenBottom: screenBottom, keyboardTop: keyboardTop, drop: drop)
+    let height = min(rowsSize.height, max(0, bottom - safeTop))
+    return CGRect(
+      x: composer.minX + inset,
+      y: max(safeTop, bottom - height),
+      width: min(rowsSize.width, composer.width),
+      height: height
+    )
   }
 
   /// A drag on the menu past either threshold puts it away.

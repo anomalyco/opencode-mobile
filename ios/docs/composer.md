@@ -477,8 +477,10 @@ extra attempts; the identity is observational only (network-resilience.md).
   and collapses instead of being wiped away by its clip; on close they fade as it
   shrinks, and the glass leaves on arrival, leaving the plain +. Row blur, scale and
   reveal span remain tunables; the timing is the roles'. `AttachmentMenuMeasure` measures the
-  hidden row anchors. `PlusMenuPlacement` follows the composer’s bottom plus
-  the tuned drop, bounded only by the screen floor, never by the keyboard.
+  hidden row anchors. `PlusMenuPlacement` rests flush with the composer’s bottom
+  when the keyboard is up (never crossing the keyboard’s top), and follows the
+  composer’s bottom plus the tuned drop when the keyboard is down, bounded by
+  the screen floor and top safe area.
   Tapping **Photos** hands the menu rectangle to `ComposerMorphSurface`, where outgoing
   menu rows blur and scale out (`MorphDissolve`) and the photo grid blurs in
   on the morph's content clock (`Motion.panelOpen`, `photoContentDelay`). A closing
