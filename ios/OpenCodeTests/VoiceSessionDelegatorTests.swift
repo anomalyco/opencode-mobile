@@ -168,6 +168,9 @@ struct VoiceSessionDelegatorTests {
 
   @Test func startSupportsSessionDelegatorOnServerVoiceAndPhoneKeyGPTLive() async {
     let restore = preserveSettings(); defer { restore() }
+    @Shared(.voiceAIConsent(.openAI)) var openAIConsent
+    $openAIConsent.withLock { $0 = true }
+    defer { $openAIConsent.withLock { $0 = false } }
     let prefs = VoiceRoutePreferences()
     let logDir = FileManager.default.temporaryDirectory.appending(path: "voice-sdel-\(UUID())")
     defer { try? FileManager.default.removeItem(at: logDir) }
@@ -211,6 +214,7 @@ struct VoiceSessionDelegatorTests {
     #expect(startedConfigs.value.first?.liveDelegation == .client)
     #expect(startedConfigs.value.first?.unboundSpeechUsesInstructions == true)
 
+#if !APP_STORE
     // 2. Phone-key GPT-Live -> locks in OpenCode Session Delegator & unboundSpeechUsesInstructions.
     startedConfigs.setValue([])
     prefs.$voiceServer.withLock { $0 = .phone }
@@ -241,6 +245,7 @@ struct VoiceSessionDelegatorTests {
     #expect(!phoneStore.state.usesDelegator)
     #expect(phoneStore.state.usesSessionDelegator)
     #expect(startedConfigs.value.first?.unboundSpeechUsesInstructions == true)
+#endif
   }
 
   @Test func sseIgnoresSupersededExecutionInterruptionsAndDecodesRunMessageToolCalls() throws {
@@ -298,7 +303,7 @@ struct VoiceSessionDelegatorTests {
     let page = try OpenCodeClient.decodeRunMessages(pageData)
     #expect(page.messages.map(\.id) == ["msg_user_1", "msg_asst_1"])
     #expect(
-      page.messages[1].toolCalls == [
+      page.messages.dropFirst().first?.toolCalls == [
         OpenCodeRunMessage.ToolCall(
           id: "call_open_1",
           name: "ios_voice_open_session",
@@ -335,7 +340,7 @@ struct VoiceSessionDelegatorTests {
 
   // MARK: - Point 1 & 2: Automatic Session, Watermarked Deltas, Context Deduplication & ReplyWatch
 
-  @Test func automaticSessionCreatesVoiceSessionOnceAndSendsWatermarkedDeltasWithDeduplicatedContext() async {
+  @Test func automaticSessionCreatesVoiceSessionOnceAndSendsWatermarkedDeltasWithDeduplicatedContext() async throws {
     let restore = preserveSettings(); defer { restore() }
     let defaultModel = OpenCodeModelRef(id: "claude-sonnet-5-5", providerID: "opencode")
     var state = VoiceFeature.State(server: server, session: session)
@@ -429,7 +434,7 @@ struct VoiceSessionDelegatorTests {
     #expect(modelSwitches.value.first?.1 == defaultModel)
 
     #expect(sentPrompts.value.count == 1)
-    let firstPrompt = sentPrompts.value[0]
+    let firstPrompt = try #require(sentPrompts.value.first)
     #expect(firstPrompt.sessionID == "ses_auto_1")
     #expect(firstPrompt.delivery == .steer)
     #expect(firstPrompt.messageID == "msg_voice_2")
@@ -437,8 +442,8 @@ struct VoiceSessionDelegatorTests {
     #expect(firstPrompt.text.contains(#"[iPhone context] Call on session "Session View" (ses_view) · Assume the user isn't looking at the screen"#))
     #expect(firstPrompt.text.contains("[Voice delta]\nUser: Check the failing tests.\nVoice: Checking now."))
     #expect(completed.value.count == 1)
-    #expect(completed.value[0].0 == "del_1")
-    #expect(completed.value[0].1 == "[COMPLETE] Two unit tests failed in VoiceTests.swift.")
+    #expect(completed.value.first?.0 == "del_1")
+    #expect(completed.value.first?.1 == "[COMPLETE] Two unit tests failed in VoiceTests.swift.")
     #expect(announced.value.isEmpty, "Delegator's own reply must not also fire a duplicate [Session update] notice")
 
     // Turn 2 on the same screen: reuses cached "Voice" session, does NOT switch model again,
@@ -452,14 +457,14 @@ struct VoiceSessionDelegatorTests {
     #expect(createdDirs.value.count == 1)
     #expect(modelSwitches.value.count == 1, "Model is only set when creating the Voice session")
     #expect(sentPrompts.value.count == 2)
-    let secondPrompt = sentPrompts.value[1]
+    let secondPrompt = try #require(sentPrompts.value.dropFirst().first)
     #expect(secondPrompt.sessionID == "ses_auto_1")
     #expect(!secondPrompt.text.contains("[Voice call active]"))
     #expect(!secondPrompt.text.contains("[iPhone context]"))
     #expect(!secondPrompt.text.contains("Check the failing tests."))
     #expect(secondPrompt.text == "[Voice delta]\nUser: Fix them and re-run.")
     #expect(completed.value.count == 2)
-    #expect(completed.value[1].1 == "[COMPLETE] Re-ran them; both pass now.")
+    #expect(completed.value.dropFirst().first?.1 == "[COMPLETE] Re-ran them; both pass now.")
 
     // Turn 3 after targetNeedsInput changes: includes updated [iPhone context], still omits [Voice call active].
     var movedState = store.state
@@ -485,7 +490,7 @@ struct VoiceSessionDelegatorTests {
     await movedStore.send(.callEvent(.functionCall(callID: "del_3", name: "delegate", arguments: .object([:]))))
     await movedStore.skipReceivedActions(strict: false)
 
-    let thirdPrompt = sentPrompts.value[2]
+    let thirdPrompt = try #require(sentPrompts.value.dropFirst(2).first)
     #expect(!thirdPrompt.text.contains("[Voice call active]"))
     #expect(thirdPrompt.text.contains(#"[iPhone context] Call on session "Session View" (ses_view) · needs input · Assume the user isn't looking at the screen"#))
     #expect(thirdPrompt.text.contains("User: What needs my input?"))
@@ -493,7 +498,7 @@ struct VoiceSessionDelegatorTests {
 
   // MARK: - Point 2 & 6: Superseded Steer Exhaustive State Machine
 
-  @Test func newerSteerSupersedesEarlierDelegationAndSpeaksOnlyCombinedFinalReply() async {
+  @Test func newerSteerSupersedesEarlierDelegationAndSpeaksOnlyCombinedFinalReply() async throws {
     let restore = preserveSettings(); defer { restore() }
     let picked = VoiceDelegatorChoice.PickedSession(
       serverID: VoiceDelegatorWorkspace.serverID(server),
@@ -574,8 +579,8 @@ struct VoiceSessionDelegatorTests {
     await store.skipReceivedActions(strict: false)
 
     #expect(completed.value.count == 1)
-    #expect(completed.value[0].0 == "del_2")
-    #expect(completed.value[0].1 == "[COMPLETE] Ran VoiceTests only; all 14 passed.")
+    #expect(completed.value.first?.0 == "del_2")
+    #expect(completed.value.first?.1 == "[COMPLETE] Ran VoiceTests only; all 14 passed.")
     #expect(store.state.sessionDelegator.turns.isEmpty)
     #expect(!store.state.isWorking)
   }
@@ -760,14 +765,14 @@ struct VoiceSessionDelegatorTests {
     )
     await store.skipReceivedActions(strict: false)
     #expect(completed.value.count == 1)
-    #expect(completed.value[0].1 == "[COMPLETE] Opened Target Bug and watching CI.")
+    #expect(completed.value.first?.1 == "[COMPLETE] Opened Target Bug and watching CI.")
 
     bgGate.continuation.yield(())
     bgGate.continuation.finish()
     await store.skipReceivedActions(strict: false)
     #expect(announced.value.count == 2)
-    #expect(announced.value[1].contains("CI Runner"))
-    #expect(announced.value[1].contains("CI passed on all shards."))
+    #expect(announced.value.dropFirst().first?.contains("CI Runner") == true)
+    #expect(announced.value.dropFirst().first?.contains("CI passed on all shards.") == true)
 
     // 5. ios_voice_end_call during a goodbye turn waits for the delegation to settle, then ends the call.
     await store.send(
@@ -962,7 +967,7 @@ struct VoiceSessionDelegatorTests {
       .init(id: "t_missed_open", name: "ios_voice_open_session", input: .object(["session_id": .string(target.id)])),
     ]
     await store.send(.sessionDelegatorStreamReconnected) {
-      $0.sessionDelegator.turns[0].reconnectedMidTurn = true
+      if !$0.sessionDelegator.turns.isEmpty { $0.sessionDelegator.turns[0].reconnectedMidTurn = true }
     }
     await store.receive(.sessionDelegatorReconciledTools(expectedCalls)) {
       $0.sessionDelegator.appliedToolCallIDs.insert("t_missed_open")
@@ -972,7 +977,7 @@ struct VoiceSessionDelegatorTests {
     #expect(announced.value.isEmpty, "Pre-anchor and already-applied tool IDs must not re-fire on reconnect")
   }
 
-  @Test func crossServerPickedSessionDeletedSessionAndStaleAutomaticCacheRecoverCleanly() async {
+  @Test func crossServerPickedSessionDeletedSessionAndStaleAutomaticCacheRecoverCleanly() async throws {
     let restore = preserveSettings(); defer { restore() }
     // 1. Picked session on another server fails immediately with clear guidance and releases capture.
     let wrongServerPick = VoiceDelegatorChoice.pickedSession(
@@ -1006,7 +1011,7 @@ struct VoiceSessionDelegatorTests {
     await crossStore.send(.callEvent(.functionCall(callID: "del_cross", name: "delegate", arguments: .object([:]))))
     await crossStore.skipReceivedActions(strict: false)
     #expect(completed.value.count == 1)
-    #expect(completed.value[0].1.contains("belongs to another server"))
+    #expect(completed.value.first?.1.contains("belongs to another server") == true)
     var crossTail = crossStore.state.tail
     #expect(crossTail.capture().userText == "Check status.", "Failed cross-server delegation releases its tail capture")
 
@@ -1092,7 +1097,7 @@ struct VoiceSessionDelegatorTests {
     #expect(deleteStore.state.voiceDelegatorSessionIDs[serverKey] == nil)
     #expect(deleteStore.state.sessionDelegator.turns.isEmpty)
     #expect(completed.value.count == 1)
-    #expect(completed.value[0].1.contains("The delegator session was deleted."))
+    #expect(completed.value.first?.1.contains("The delegator session was deleted.") == true)
 
     waitStream.continuation.finish()
   }
@@ -1120,7 +1125,7 @@ extension LiveCallCoordinatorTests {
     let events = try await harness.start(unboundSpeechUsesInstructions: true)
     var iterator = events.makeAsyncIterator()
     var opened = harness.opened.makeAsyncIterator()
-    let socket = await opened.next()!
+    let socket = try #require(await opened.next())
     socket.server.yield(.sessionStarted(id: "live_sdel", expiresAt: nil))
     #expect(try await iterator.next() == .connected)
 

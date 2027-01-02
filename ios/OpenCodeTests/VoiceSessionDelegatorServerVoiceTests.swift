@@ -7,17 +7,24 @@ import Testing
 extension VoiceSessionDelegatorTests {
   // MARK: - Server Voice × Delegator Matrix, Console Fallback & Reconnect
 
-  @Test func fourRouteByDelegatorCombinationsConfigurePayloadAndDispatchDelegationsExhaustively() async {
+  @Test(.timeLimit(.minutes(1)))
+  func fourRouteByDelegatorCombinationsConfigurePayloadAndDispatchDelegationsExhaustively() async throws {
     let restore = preserveSettings(); defer { restore() }
+    @Shared(.voiceAIConsent(.openAI)) var openAIConsent
+    $openAIConsent.withLock { $0 = true }
+    defer { $openAIConsent.withLock { $0 = false } }
     let prefs = VoiceRoutePreferences()
     @Shared(.voiceDelegatorChoice) var delegatorChoice: VoiceDelegatorChoice
     @Shared(.verifiedVoiceKeyFingerprint) var verifiedKeyFingerprint: String?
     let now = Date(timeIntervalSince1970: 9_000)
+    let unseenNote = try #require(VoiceScreenVisibility.notLooking.unseenNote)
+    let expectedContext = #"[iPhone context] Call on session "Session View" (ses_view) · "# + unseenNote
 
     func sessionDelegation(_ config: RealtimeSessionConfig) -> RealtimeJSON? {
       config.liveSessionConfig().sessionPayload(includeAudioFormat: false)["delegation"]
     }
 
+#if !APP_STORE
     // 1. Phone Key + Built-in -> `delegation: {type: "client"}`, `unboundSpeechUsesInstructions: false`, handled by `VoiceDelegator`.
     prefs.$voiceServer.withLock { $0 = .phone }
     prefs.$openAIKey.withLock { $0 = "sk-phone" }
@@ -170,19 +177,19 @@ extension VoiceSessionDelegatorTests {
       $0.delegatorWork = ["del_pk_s"]
       _ = $0.replyWatch.step(.delegatorStarted(requestID: "del_pk_s"))
     }
-    let pkExpectedContext = #"[iPhone context] Call on session "Session View" (ses_view) · "# + VoiceScreenVisibility.notLooking.unseenNote!
     let pkExpectedAdmission = VoiceSessionDelegator.Admission(
       sessionID: session.id,
       title: session.title,
       promptID: "msg_pk_s",
       promptText: "delta",
       explained: true,
-      contextLine: pkExpectedContext
+      contextLine: expectedContext
     )
     await pkSessionStore.receive(.delegate(.promptAdmitted(sessionID: session.id)))
     await pkSessionStore.receive(.sessionDelegatorAdmitted(callID: "del_pk_s", pkExpectedAdmission)) {
+      guard !$0.sessionDelegator.turns.isEmpty else { return }
       $0.tail.accept($0.sessionDelegator.turns[0].capture)
-      $0.sessionDelegator.lastContextBySession[session.id] = pkExpectedContext
+      $0.sessionDelegator.lastContextBySession[session.id] = expectedContext
       $0.handoffs[session.id] = .init(lastDelegationAt: now, compactionID: nil)
       $0.sessionDelegator.turns[0].admitting = false
       $0.sessionDelegator.turns[0].title = session.title
@@ -208,6 +215,7 @@ extension VoiceSessionDelegatorTests {
     await pkSessionStore.receive(\.delegate.ended)
     #expect(pkSessionSubmits.value == 1)
     #expect(pkSessionBuiltInCalls.value == 0)
+#endif
 
     // 3. Server Voice + Built-in (no phone key!) -> `delegation: {type: "responses", ...}`, `unboundSpeechUsesInstructions: false`, handled by `VoiceDelegator.runOnCall`.
     prefs.$voiceServer.withLock { $0 = .automatic }
@@ -381,12 +389,13 @@ extension VoiceSessionDelegatorTests {
       promptID: "msg_sv_s",
       promptText: "server-delta",
       explained: true,
-      contextLine: pkExpectedContext
+      contextLine: expectedContext
     )
     await svSessionStore.receive(.delegate(.promptAdmitted(sessionID: session.id)))
     await svSessionStore.receive(.sessionDelegatorAdmitted(callID: "del_sv_s", svExpectedAdmission)) {
+      guard !$0.sessionDelegator.turns.isEmpty else { return }
       $0.tail.accept($0.sessionDelegator.turns[0].capture)
-      $0.sessionDelegator.lastContextBySession[session.id] = pkExpectedContext
+      $0.sessionDelegator.lastContextBySession[session.id] = expectedContext
       $0.handoffs[session.id] = .init(lastDelegationAt: now, compactionID: nil)
       $0.sessionDelegator.turns[0].admitting = false
       $0.sessionDelegator.turns[0].title = session.title
@@ -414,8 +423,12 @@ extension VoiceSessionDelegatorTests {
     #expect(svSessionBuiltInRounds.value == 0)
   }
 
-  @Test func serverVoiceConsoleClientDelegationRejectionFallsBackToBuiltInWithNoteExhaustively() async {
+  @Test(.timeLimit(.minutes(1)))
+  func serverVoiceConsoleClientDelegationRejectionFallsBackToBuiltInWithNoteExhaustively() async throws {
     let restore = preserveSettings(); defer { restore() }
+    @Shared(.voiceAIConsent(.openAI)) var openAIConsent
+    $openAIConsent.withLock { $0 = true }
+    defer { $openAIConsent.withLock { $0 = false } }
     let prefs = VoiceRoutePreferences()
     @Shared(.voiceDelegatorChoice) var delegatorChoice: VoiceDelegatorChoice
     let now = Date(timeIntervalSince1970: 9_500)
@@ -490,11 +503,13 @@ extension VoiceSessionDelegatorTests {
     }
 
     #expect(startedConfigs.value.count == 2)
-    #expect(startedConfigs.value[0].liveDelegation == .client)
-    #expect(startedConfigs.value[0].unboundSpeechUsesInstructions == true)
-    let retryDelegation = startedConfigs.value[1].liveSessionConfig().sessionPayload(includeAudioFormat: false)["delegation"]
+    let firstConfig = try #require(startedConfigs.value.first)
+    #expect(firstConfig.liveDelegation == .client)
+    #expect(firstConfig.unboundSpeechUsesInstructions == true)
+    let retryConfig = try #require(startedConfigs.value.dropFirst().first)
+    let retryDelegation = retryConfig.liveSessionConfig().sessionPayload(includeAudioFormat: false)["delegation"]
     #expect(retryDelegation?["type"] == .string("responses"))
-    #expect(startedConfigs.value[1].unboundSpeechUsesInstructions == false)
+    #expect(retryConfig.unboundSpeechUsesInstructions == false)
     #expect(store.state.captionTargets.first?.text == VoiceFeature.builtInFallbackNote)
     #expect(delegatorChoice == .automaticSession, "Saved preference stays untouched when one call falls back")
 
@@ -615,8 +630,9 @@ extension VoiceSessionDelegatorTests {
     firstSocket.server.yield(.sessionStarted(id: "live_sv_1", expiresAt: nil))
     #expect(try await eventIter.next() == .connected)
     #expect(brokerRequests.value.count == 1)
-    #expect(brokerRequests.value[0].session?["delegation"] == .object(["type": .string("client")]))
-    #expect(brokerRequests.value[0].session?["input"] == nil)
+    let firstRequest = try #require(brokerRequests.value.first)
+    #expect(firstRequest.session?["delegation"] == .object(["type": .string("client")]))
+    #expect(firstRequest.session?["input"] == nil)
 
     firstSocket.server.yield(.inputTranscriptDelta(delta: "Check server voice.", startMilliseconds: 0, endMilliseconds: 300))
     #expect(try await eventIter.next() == .userTranscript(itemID: "live-u-1", text: "Check server voice.", final: true))
@@ -627,16 +643,23 @@ extension VoiceSessionDelegatorTests {
     firstSocket.server.yield(.sessionClosed(reason: .expired, usageSeconds: nil))
     let secondSocket = try #require(await socketIter.next())
     secondSocket.server.yield(.sessionStarted(id: "live_sv_2", expiresAt: nil))
-    while let nextEvent = try await eventIter.next() {
-      if nextEvent == .reconnected { break }
+    var reconnected = false
+    for _ in 0..<1000 {
+      guard let nextEvent = try await eventIter.next() else { break }
+      if nextEvent == .reconnected {
+        reconnected = true
+        break
+      }
     }
+    try #require(reconnected)
 
     #expect(brokerRequests.value.count == 2)
+    let secondRequest = try #require(brokerRequests.value.dropFirst().first)
     #expect(
-      brokerRequests.value[1].session?["delegation"] == .object(["type": .string("client")]),
+      secondRequest.session?["delegation"] == .object(["type": .string("client")]),
       "Server Voice reconnect must re-send client delegation alongside seeded input"
     )
-    #expect(brokerRequests.value[1].session?["input"] != nil)
+    #expect(secondRequest.session?["input"] != nil)
 
     await coordinator.end()
   }

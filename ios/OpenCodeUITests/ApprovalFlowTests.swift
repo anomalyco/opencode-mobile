@@ -282,13 +282,33 @@ final class ApprovalFlowTests: FixtureUITestCase {
     XCTAssertTrue(text(containing: "rm -rf .lab-output").waitForExistence(timeout: 5))
     // The panel names the action with the tool's own description.
     XCTAssertTrue(text(containing: "Clear the old lab output").exists)
-    // One step: the reason goes in the composer's row, beside Deny.
-    let reason = answerField(named: "Reason")
+    // Deny swaps the card into an inline feedback composer; the reason is
+    // sent with Deny & send rather than from the composer's row.
+    tap(button("request-deny"))
+    let denyField = app.descendants(matching: .any)["request-deny-field"]
+    XCTAssertTrue(denyField.waitForExistence(timeout: 5))
+    let submit = button("request-deny-submit")
+    XCTAssertTrue(submit.waitForExistence(timeout: 5))
+    XCTAssertEqual(submit.label, "Deny")
+    let reason = answerField(named: "request-deny-field")
     XCTAssertTrue(reason.waitForExistence(timeout: 5))
     reason.tap()
     reason.typeText("Write the new run to .lab-output/run-2")
+    try await waitUntil { submit.label == "Deny & send" }
     capture("21-deny-with-reason")
-    tap(button("request-deny"))
+    let keyboard = app.keyboards.firstMatch
+    XCTAssertTrue(app.frame.contains(submit.frame), "submit=\(submit.frame) outside app=\(app.frame)")
+    if keyboard.exists {
+      XCTAssertFalse(
+        keyboard.frame.intersects(submit.frame),
+        "Deny & send covered by keyboard: submit=\(submit.frame) keyboard=\(keyboard.frame) dock=\(requestDock.frame)"
+      )
+    }
+    if submit.isHittable {
+      submit.tap()
+    } else {
+      submit.tapDrawn(at: .centre)
+    }
     let post = try await waitForPosts(1).posts[0]
     XCTAssertEqual(post.path, "/api/session/\(rootID)/permission/\(permissionID)/reply")
     XCTAssertEqual(post.payload?.decision, "reject")
