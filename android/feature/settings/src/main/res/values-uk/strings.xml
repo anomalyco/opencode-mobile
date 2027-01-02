@@ -330,14 +330,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Вставити</string>
     <string name="settings_pairing_no_camera_title">Камера недоступна</string>
-    <string name="settings_pairing_no_camera_message">Скопіюйте посилання, яке виводить `opencode pair` на комп’ютері, і вставте його сюди.</string>
+    <string name="settings_pairing_no_camera_message">Скопіюйте код або посилання, які виводить `opencode link` на вашому комп’ютері, і вставте сюди.</string>
     <string name="settings_pairing_camera_off_title">Доступ до камери вимкнено</string>
-    <string name="settings_pairing_camera_off_message">Дозвольте доступ до камери в налаштуваннях, щоб сканувати QR-код, або вставте посилання, яке виводить `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">Дозвольте доступ до камери в Налаштуваннях, щоб відсканувати QR-код, або вставте код чи посилання, які виводить `opencode link`.</string>
     <string name="settings_pairing_nothing_to_paste_title">Нічого вставляти</string>
-    <string name="settings_pairing_nothing_to_paste_message">У буфері обміну немає посилання для сполучення. Скопіюйте посилання, яке виводить opencode pair, і спробуйте ще раз.</string>
+    <string name="settings_pairing_nothing_to_paste_message">У буфері обміну немає коду або посилання для сполучення. Скопіюйте те, що виводить opencode link, і спробуйте ще раз.</string>
     <string name="settings_pairing_point_camera">Наведіть камеру на QR-код</string>
     <string name="settings_pairing_paste_link">Вставити посилання для сполучення</string>
-    <string name="settings_pairing_computer_hint">На комп’ютері відкрийте в OpenCode Налаштування → Сполучення або виконайте %1$s у терміналі.</string>
+    <string name="settings_pairing_computer_hint">На іншому комп’ютері відкрийте Налаштування › Сполучення → Сполучити пристрій, виконайте %1$s або введіть /link у TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Діагностика підключення</string>
     <string name="settings_diagnosis_footer">Перевіряє цей %1$s (мережу, DNS і порт), щоб з’ясувати, що заважає підключенню.</string>

@@ -36,6 +36,10 @@
     <string name="app_server_form_address">URL сервера</string>
     <string name="app_server_form_username">Имя пользователя</string>
     <string name="app_server_form_password">Пароль (необязательно)</string>
+    <string name="app_server_form_code_optional">Код (необязательно)</string>
+    <string name="app_server_form_use_password">Использовать пароль</string>
+    <string name="app_server_form_use_code">Использовать код</string>
+    <string name="app_server_form_p2p_info">Подключено через OpenCode Link с помощью зашифрованного ключа устройства.</string>
     <string name="app_server_form_hide_password_description">Скрыть пароль</string>
     <string name="app_server_form_show_password_description">Показать пароль</string>
     <string name="app_server_form_connect">Подключиться</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Создать пару с %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Связать с этим компьютером?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode подключится через OpenCode Link и переключится на этот компьютер.</string>
     <string name="app_pairing_confirm_try_one">OpenCode проверит %1$s и переключится на первый ответивший адрес.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode создаст пару с %1$s и переключится на него.</string>
     <string name="app_pairing_confirm_try_two">OpenCode проверит %1$s и %2$s и переключится на первый ответивший адрес.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Подключено к %1$s</string>
-    <string name="app_pairing_invalid_code">Это не код сопряжения OpenCode. Откройте Настройки › Сопряжение в OpenCode Desktop или выполните opencode pair --remote, затем отсканируйте QR-код или вставьте ссылку.</string>
+    <string name="app_pairing_invalid_code">Это не код сопряжения OpenCode. Откройте «Настройки › Link» в OpenCode Desktop или выполните opencode link, затем отсканируйте QR-код или вставьте код.</string>
     <string name="app_pairing_unusable_address">Не удалось использовать «%1$s» из этого кода сопряжения: адрес %2$s.</string>
-    <string name="app_pairing_loopback">Сервер слушает только localhost, поэтому этот %1$s не может к нему подключиться. Откройте Настройки › Сопряжение в OpenCode Desktop или выполните opencode pair --remote, чтобы подключаться из любой сети.</string>
+    <string name="app_pairing_loopback">Сервер принимает подключения только на localhost, поэтому этот %1$s не может к нему подключиться. Откройте «Настройки › Link» в OpenCode Desktop или выполните opencode link, чтобы подключаться из любой сети.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Сервер, на который вы отправили данные, больше не сохранён на этом устройстве. Подключитесь к нему снова и повторите отправку.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">последнее использование</string>
-    <string name="app_server_form_hint_new">Для сопряжения вставьте ссылку из вывода `opencode pair --remote` или укажите адрес и пароль вашего сервера OpenCode. Имя пользователя обычно opencode.</string>
+    <string name="app_server_form_hint_new">Подключитесь напрямую по HTTP, указав адрес сервера и код из `opencode link` (необязательно), или переключитесь на пароль.</string>
     <string name="app_server_form_hint_edit_paired">Изменения сохранятся после подключения к серверу. Этот сервер добавлен через сопряжение, поэтому его пароль — токен сессии. Не меняйте его, а отсканируйте новый код сопряжения.</string>
+    <string name="app_server_form_hint_edit_p2p">Изменения сохранятся после подключения к этому серверу. Чтобы заново связать этот компьютер, отсканируйте новый код в разделе «Настройки › Link» или выполните `opencode link`.</string>
     <string name="app_server_form_hint_edit">Изменения сохранятся после подключения к серверу.</string>
 </resources>

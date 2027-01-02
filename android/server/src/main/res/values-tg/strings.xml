@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">Бор кардани тафсилоти сервер нашуд</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Муҳлати ин рамзи ҷуфткунӣ гузаштааст ё он аллакай истифода шудааст. Пайвандҳои ҷуфткунӣ танҳо як бор кор мекунанд ва муҳлаташон зуд мегузарад — пешнамоиши истинод дар Messages ё Slack метавонад онҳоро истифода барад. Дар OpenCode Desktop аз Танзимотҳо › Ҷуфткунӣ рамзи нав гиред ё `opencode pair --remote`-ро иҷро кунед.</string>
+    <string name="server_error_pairing_expired">Муҳлати ин рамзи ҷуфткунӣ гузаштааст ё он аллакай истифода шудааст. Пайвандҳои ҷуфткунӣ танҳо як бор кор мекунанд ва зуд беэътибор мешаванд — пешнамоиши истинодҳо дар Messages ё Slack метавонад онҳоро истифода барад. Рамзи навро аз Танзимот › Пайванд дар OpenCode Desktop гиред ё `opencode link`-ро иҷро кунед.</string>
     <string name="server_error_pairing_unsupported">Ҷуфтшавӣ нашуд, зеро ин сервер пайвандҳои ҷуфткуниро дастгирӣ намекунад. Дар компютери худ OpenCode Desktop ё CLI-ро навсозӣ кунед ё серверро дастӣ ворид кунед.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link дар ин дастгоҳ дастрас нест. Ба ҷои он, дар «Суроғаи серверро ворид кунед» бо суроғаи сервер пайваст шавед.</string>
+    <string name="server_error_p2p_relay_unavailable">Ба сервери миёнарави OpenCode Link пайваст шуда нашуд. Пайвастшавии худро санҷед ва аз нав кӯшиш кунед.</string>
+    <string name="server_error_p2p_pair_failed">Бо он компютер пайваст шуда нашуд. Рамзи навро аз Танзимот › Пайванд гиред ё `opencode link`-ро иҷро кунед, сипас аз нав кӯшиш кунед.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">URL-и дурусти HTTP ё HTTPS-и серверро ворид кунед.</string>

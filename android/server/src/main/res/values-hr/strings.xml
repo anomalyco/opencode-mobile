@@ -123,8 +123,11 @@
     <string name="server_error_load_server_details">Nije moguće učitati pojedinosti o poslužitelju</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Ovaj kod za uparivanje istekao je ili je već iskorišten. Poveznice za uparivanje vrijede samo jednom i brzo istječu – pregledi poveznica u Porukama ili Slacku mogu ih potrošiti. Dohvatite novi kod pod Postavke › Uparivanje u aplikaciji OpenCode Desktop ili pokrenite `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Ovaj kod za uparivanje istekao je ili je već iskorišten. Poveznice za uparivanje vrijede jednom i brzo istječu — pregledi veza u Porukama ili Slacku mogu ih iskoristiti. Dohvati novi kod u izborniku Postavke › Link u OpenCode Desktopu ili pokreni `opencode link`.</string>
     <string name="server_error_pairing_unsupported">Nije moguće upariti jer ovaj poslužitelj ne podržava poveznice za uparivanje. Ažurirajte OpenCode Desktop ili CLI na svom računalu ili ručno unesite poslužitelj.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link nije dostupan na ovom uređaju. Umjesto toga poveži se putem opcije „Unesi adresu poslužitelja”.</string>
+    <string name="server_error_p2p_relay_unavailable">Nije moguće dosegnuti relej za OpenCode Link. Provjeri vezu i pokušaj ponovno.</string>
+    <string name="server_error_p2p_pair_failed">Nije moguće povezati se s tim računalom. Dohvati novi kod u izborniku Postavke › Link ili pokreni `opencode link`, pa pokušaj ponovno.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Unesite valjani HTTP ili HTTPS URL poslužitelja.</string>

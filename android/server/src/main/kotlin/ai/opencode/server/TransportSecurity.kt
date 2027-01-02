@@ -14,6 +14,7 @@ object TransportSecurity {
 
     /** Whether a plain-HTTP load to [host] is allowed. */
     fun allowsInsecureHTTP(host: String): Boolean {
+        if (OpenCodeServer.isP2PVirtualHost(host)) return true
         val address = HostAddress.of(host) ?: return false
         return when (val kind = address.kind) {
             is HostAddress.Kind.IPv4 -> {

@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">අලවන්න</string>
     <string name="settings_pairing_no_camera_title">කැමරාවක් නොමැත</string>
-    <string name="settings_pairing_no_camera_message">ඔබේ පරිගණකයේ `opencode pair` පෙන්වන සබැඳිය පිටපත් කර මෙහි අලවන්න.</string>
+    <string name="settings_pairing_no_camera_message">ඔබේ පරිගණකයේ `opencode link` මගින් පෙන්වන කේතය හෝ සබැඳිය පිටපත් කර, මෙහි අලවන්න.</string>
     <string name="settings_pairing_camera_off_title">කැමරා ප්‍රවේශය අක්‍රියයි</string>
-    <string name="settings_pairing_camera_off_message">QR කේතය පරිලෝකනය කිරීමට සැකසීම් තුළ කැමරා ප්‍රවේශයට ඉඩ දෙන්න, නැතහොත් `opencode pair` පෙන්වන සබැඳිය අලවන්න.</string>
+    <string name="settings_pairing_camera_off_message">QR කේතය පරිලෝකනය කිරීමට සැකසීම් තුළ කැමරා ප්‍රවේශයට ඉඩ දෙන්න, නැතහොත් `opencode link` මගින් පෙන්වන කේතය හෝ සබැඳිය අලවන්න.</string>
     <string name="settings_pairing_nothing_to_paste_title">ඇලවීමට කිසිවක් නැත</string>
-    <string name="settings_pairing_nothing_to_paste_message">පසුරු පුවරුවේ යුගල කිරීමේ සබැඳියක් නැත. opencode pair පෙන්වන සබැඳිය පිටපත් කර නැවත උත්සාහ කරන්න.</string>
+    <string name="settings_pairing_nothing_to_paste_message">ඔබේ පසුරු පුවරුවේ යුගල කිරීමේ කේතයක් හෝ සබැඳියක් නැත. opencode link මගින් පෙන්වන කේතය හෝ සබැඳිය පිටපත් කර, නැවත උත්සාහ කරන්න.</string>
     <string name="settings_pairing_point_camera">කැමරාව QR කේතය වෙත යොමු කරන්න</string>
     <string name="settings_pairing_paste_link">යුගල කිරීමේ සබැඳිය අලවන්න</string>
-    <string name="settings_pairing_computer_hint">ඔබේ පරිගණකයේ OpenCode හි සැකසීම් → යුගල කිරීම විවෘත කරන්න, නැතහොත් පර්යන්තයක %1$s ධාවනය කරන්න.</string>
+    <string name="settings_pairing_computer_hint">අනෙක් පරිගණකයේ සැකසීම් › සබැඳිය → උපාංගය සබඳින්න විවෘත කරන්න, %1$s ධාවනය කරන්න, නැතහොත් TUI හි /link ටයිප් කරන්න.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">සම්බන්ධතා විනිශ්චය</string>
     <string name="settings_diagnosis_footer">සම්බන්ධතාවයට බාධා කරන්නේ කුමක්දැයි සොයාගැනීමට මෙම %1$s හි ජාලය, DNS සහ පෝට් පරීක්ෂා කරයි.</string>

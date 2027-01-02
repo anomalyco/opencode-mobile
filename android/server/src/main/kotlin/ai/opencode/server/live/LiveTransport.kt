@@ -15,6 +15,8 @@ import ai.opencode.server.ServerLinkEpoch
 import ai.opencode.server.UrlErrorCode
 import ai.opencode.server.internal.WireJson
 import ai.opencode.server.model.OpenCodeMediaReference
+import ai.opencode.server.p2p.P2pClient
+import ai.opencode.server.p2p.isP2pAuthRejected
 import ai.opencode.server.retry.NetworkRetry
 import ai.opencode.server.retry.RequestIdempotency
 import ai.opencode.server.retry.RetryPolicy
@@ -255,6 +257,14 @@ internal fun statusError(
 
 /** A transport exception as the client error retries classify. */
 internal fun transportError(error: Throwable, transport: TransportFailure?): OpenCodeClientError {
+    if (error.isP2pAuthRejected()) {
+        return OpenCodeClientError(
+            message = localized(R.string.server_error_credentials_rejected),
+            statusCode = 401,
+            urlErrorCode = UrlErrorCode.fromThrowable(error),
+            transportException = error::class.java.simpleName,
+        )
+    }
     // Cancellation (and failures sending again can't fix) carry no transport, so no loop retries them.
     val failure = transport?.let(OpenCodeClientError::unreachable) ?: OpenCodeClientError(OpenCodeClientError.UNREACHABLE_MESSAGE)
     return failure.copy(urlErrorCode = UrlErrorCode.fromThrowable(error), transportException = error::class.java.simpleName)
@@ -314,6 +324,7 @@ internal suspend fun perform(
 ): MeasuredResponse {
     require(deadline == null || deadline > Duration.ZERO) { "A deadline must be positive" }
     val expiresAt = deadline?.let { TimeSource.Monotonic.markNow() + it }
+    if (server.hasP2P) dependency(P2pClient).register(server)
     val url = server.endpoint(path, query) ?: throw OpenCodeClientError(localized(R.string.server_error_invalid_url))
     val contact = server.persistenceID
     val idempotency = idempotency ?: RequestIdempotency.forMethod(method)

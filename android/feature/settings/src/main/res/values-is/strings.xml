@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Líma</string>
     <string name="settings_pairing_no_camera_title">Engin myndavél tiltæk</string>
-    <string name="settings_pairing_no_camera_message">Afritaðu tengilinn sem `opencode pair` birtir á tölvunni þinni og límdu hann hér.</string>
+    <string name="settings_pairing_no_camera_message">Afritaðu kóðann eða tengilinn sem `opencode link` birtir í tölvunni þinni og límdu hann hér.</string>
     <string name="settings_pairing_camera_off_title">Aðgangur að myndavél óvirkur</string>
-    <string name="settings_pairing_camera_off_message">Leyfðu aðgang að myndavél í stillingum til að skanna QR kóðann eða límdu tengilinn sem `opencode pair` birtir.</string>
+    <string name="settings_pairing_camera_off_message">Leyfðu aðgang að myndavél í Stillingum til að skanna QR kóðann, eða límdu kóðann eða tengilinn sem `opencode link` birtir.</string>
     <string name="settings_pairing_nothing_to_paste_title">Ekkert til að líma</string>
-    <string name="settings_pairing_nothing_to_paste_message">Enginn pörunartengill er á klemmuspjaldinu. Afritaðu tengilinn sem opencode pair birtir og reyndu aftur.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Enginn pörunarkóði eða tengill er á klemmuspjaldinu. Afritaðu þann sem opencode link birtir og reyndu aftur.</string>
     <string name="settings_pairing_point_camera">Beindu myndavélinni að QR kóðanum</string>
     <string name="settings_pairing_paste_link">Líma pörunartengil</string>
-    <string name="settings_pairing_computer_hint">Opnaðu Stillingar → Pörun í OpenCode á tölvunni þinni eða keyrðu %1$s í skel.</string>
+    <string name="settings_pairing_computer_hint">Í hinni tölvunni skaltu opna Stillingar › Tenging → Tengja tæki, keyra %1$s eða skrifa /link í TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Greining tengingar</string>
     <string name="settings_diagnosis_footer">Athugar netkerfi, DNS og gátt (%1$s) til að finna út hvað hindrar tenginguna.</string>

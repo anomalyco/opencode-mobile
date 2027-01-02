@@ -318,14 +318,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">วาง</string>
     <string name="settings_pairing_no_camera_title">ไม่มีกล้องที่ใช้งานได้</string>
-    <string name="settings_pairing_no_camera_message">คัดลอกลิงก์ที่ `opencode pair` แสดงบนคอมพิวเตอร์ แล้ววางที่นี่</string>
+    <string name="settings_pairing_no_camera_message">คัดลอกรหัสหรือลิงก์ที่ `opencode link` แสดงบนคอมพิวเตอร์ของคุณ แล้ววางที่นี่</string>
     <string name="settings_pairing_camera_off_title">ปิดการเข้าถึงกล้องอยู่</string>
-    <string name="settings_pairing_camera_off_message">อนุญาตให้เข้าถึงกล้องในการตั้งค่าเพื่อสแกนรหัส QR หรือวางลิงก์ที่ `opencode pair` แสดง</string>
+    <string name="settings_pairing_camera_off_message">อนุญาตการเข้าถึงกล้องในการตั้งค่าเพื่อสแกนรหัส QR หรือวางรหัสหรือลิงก์ที่ `opencode link` แสดง</string>
     <string name="settings_pairing_nothing_to_paste_title">ไม่มีอะไรให้วาง</string>
-    <string name="settings_pairing_nothing_to_paste_message">ไม่มีลิงก์จับคู่ในคลิปบอร์ด คัดลอกลิงก์ที่ opencode pair แสดง แล้วลองอีกครั้ง</string>
+    <string name="settings_pairing_nothing_to_paste_message">คลิปบอร์ดของคุณไม่มีรหัสหรือลิงก์จับคู่ คัดลอกรหัสหรือลิงก์ที่ opencode link แสดง แล้วลองอีกครั้ง</string>
     <string name="settings_pairing_point_camera">หันกล้องไปที่รหัส QR</string>
     <string name="settings_pairing_paste_link">วางลิงก์จับคู่</string>
-    <string name="settings_pairing_computer_hint">บนคอมพิวเตอร์ เปิดการตั้งค่า → การจับคู่ใน OpenCode หรือเรียกใช้ %1$s ในเทอร์มินัล</string>
+    <string name="settings_pairing_computer_hint">บนคอมพิวเตอร์อีกเครื่อง เปิด การตั้งค่า › ลิงก์ → ลิงก์อุปกรณ์ เรียกใช้ %1$s หรือพิมพ์ /link ใน TUI</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">การวินิจฉัยการเชื่อมต่อ</string>
     <string name="settings_diagnosis_footer">ตรวจสอบเครือข่าย DNS และพอร์ตของ%1$sนี้ เพื่อหาสาเหตุที่ทำให้เชื่อมต่อไม่ได้</string>

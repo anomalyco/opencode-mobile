@@ -4,9 +4,21 @@ import UIKit
 
 nonisolated struct OpenCodeClient: Sendable {
   var health: @Sendable (_ server: OpenCodeServer) async throws(OpenCodeClientError) -> Void
-  /// Redeems a one-time `opencode pair` link for a token-authenticated server,
-  /// including the other addresses the server reports it listens on.
+  /// Redeems a one-time `opencode link` code or URL for an authenticated server.
   var redeemPairing: @Sendable (_ link: OpenCodePairingLink) async throws(OpenCodeClientError) -> OpenCodeServer
+  /// Fetches `GET /api/info` (used by OpenCode Link pairing and silent auto-upgrade).
+  var serverInfo: @Sendable (_ server: OpenCodeServer, _ timeout: TimeInterval) async throws(OpenCodeClientError) -> ServerInfoPayload = { _, _ throws(OpenCodeClientError) in
+    throw OpenCodeClientError(message: "Couldn’t read server info")
+  }
+  /// Registers this device's Ed25519 public key via `PUT /api/experimental/device/self/key`.
+  var registerDeviceKey: @Sendable (
+    _ server: OpenCodeServer,
+    _ key: String,
+    _ name: String?,
+    _ platform: String
+  ) async throws(OpenCodeClientError) -> DeviceSelfKeyPayload = { _, _, _, _ throws(OpenCodeClientError) in
+    throw OpenCodeClientError(message: "Couldn’t register device key")
+  }
   var homeSnapshot: @Sendable (_ server: OpenCodeServer) async throws(OpenCodeClientError) -> OpenCodeHomeSnapshot
   /// Resolves `childID → parentID` links for active sessions after the Home
   /// snapshot publishes, bounded and deduplicated across in-flight callers.
@@ -175,7 +187,7 @@ nonisolated struct OpenCodeClient: Sendable {
   /// Files matching `query` in `directory` (`GET /api/fs/find`).
   var findFiles: @Sendable (_ server: OpenCodeServer, _ directory: String, _ query: String, _ limit: Int) async throws(OpenCodeClientError) -> [OpenCodeAutocompleteFile] = { _, _, _, _ in [] }
   /// The entries of a folder on a paired machine, folders first; `path` is
-  /// a machine path (`GET /api/experimental/machine/file/list`).
+  /// a machine path (`GET /api/experimental/device/file/list`).
   var listMachineFiles: @Sendable (_ server: OpenCodeServer, _ path: String) async throws(OpenCodeClientError) -> [OpenCodeMachineFile] = { _, _ in [] }
   /// Root, unarchived sessions to @-mention, newest first (`GET /api/session`).
   var mentionSessions: @Sendable (_ server: OpenCodeServer, _ search: String, _ limit: Int) async throws(OpenCodeClientError) -> [OpenCodeSession] = { _, _, _ in [] }
@@ -216,6 +228,8 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
   static let liveValue = Self(
     health: requestHealth,
     redeemPairing: requestRedeemPairing,
+    serverInfo: requestServerInfo,
+    registerDeviceKey: requestRegisterDeviceKey,
     homeSnapshot: requestHomeSnapshotSharingWindows,
     activeSessionParents: requestActiveSessionParents,
     homeAttention: requestHomeAttentionSharingWindows,
@@ -320,6 +334,12 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
   static var testValue: Self {
     let testImages = DecodedImageCache()
     var client = liveValue
+    client.serverInfo = { _, _ throws(OpenCodeClientError) in
+      throw OpenCodeClientError(message: "Couldn’t read server info")
+    }
+    client.registerDeviceKey = { _, _, _, _ throws(OpenCodeClientError) in
+      throw OpenCodeClientError(message: "Couldn’t register device key")
+    }
     client.beginTranscript = { _, _, _, _ in nil }
     client.activeSessionParents = { _, _, _ in [:] }
     client.contextUsage = { _, _ in .inconclusive }

@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Servera adrese</string>
     <string name="app_server_form_username">Lietotājvārds</string>
     <string name="app_server_form_password">Parole (nav obligāti)</string>
+    <string name="app_server_form_code_optional">Kods (nav obligāti)</string>
+    <string name="app_server_form_use_password">Izmantot paroli</string>
+    <string name="app_server_form_use_code">Izmantot kodu</string>
+    <string name="app_server_form_p2p_info">Savienots ar OpenCode Link, izmantojot šifrētu ierīces atslēgu.</string>
     <string name="app_server_form_hide_password_description">Slēpt paroli</string>
     <string name="app_server_form_show_password_description">Rādīt paroli</string>
     <string name="app_server_form_connect">Pievienoties</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Savienot pārī ar %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Sasaistīt ar šo datoru?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode izveidos savienojumu, izmantojot OpenCode Link, un pārslēgsies uz šo datoru.</string>
     <string name="app_pairing_confirm_try_one">OpenCode izmēģinās %1$s un pārslēgsies uz pirmo adresi, kas atbildēs.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode izveidos pāri ar %1$s un pārslēgsies uz to.</string>
     <string name="app_pairing_confirm_try_two">OpenCode izmēģinās %1$s un %2$s un pārslēgsies uz pirmo adresi, kas atbildēs.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Savienojums ar %1$s izveidots</string>
-    <string name="app_pairing_invalid_code">Tas nav OpenCode savienošanas kods. OpenCode datora lietotnē atver Iestatījumi › Savienošana pārī vai palaid opencode pair --remote, tad noskenē QR kodu vai ielīmē saiti.</string>
+    <string name="app_pairing_invalid_code">Šis nav OpenCode kods savienošanai pārī. Atver Iestatījumi › Link lietotnē OpenCode Desktop vai palaid opencode link, pēc tam noskenē QR kodu vai ielīmē kodu.</string>
     <string name="app_pairing_unusable_address">Neizdevās izmantot adresi “%1$s” no šī pāra izveides koda: tā %2$s.</string>
-    <string name="app_pairing_loopback">Tas serveris ir pieejams tikai uz localhost, tāpēc šis %1$s tam nevar piekļūt. OpenCode datora lietotnē atver Iestatījumi › Savienošana pārī vai palaid opencode pair --remote, lai pievienotos no jebkura tīkla.</string>
+    <string name="app_pairing_loopback">Tas serveris klausās tikai uz localhost, tāpēc šis %1$s nevar tam piekļūt. Atver Iestatījumi › Link lietotnē OpenCode Desktop vai palaid opencode link, lai pievienotos no jebkura tīkla.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Serveris, uz kuru kopīgoji, vairs nav saglabāts šajā ierīcē. Pievienojies tam vēlreiz, tad kopīgo vēlreiz.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">pēdējoreiz izmantots</string>
-    <string name="app_server_form_hint_new">Lai savienotu pārī, ielīmē saiti, ko izvada `opencode pair --remote`, vai izmanto sava OpenCode servera adresi un paroli. Lietotājvārds parasti ir opencode.</string>
+    <string name="app_server_form_hint_new">Pievienojies tieši caur HTTP ar servera adresi un neobligātu kodu no `opencode link` vai pārslēdzies uz paroli.</string>
     <string name="app_server_form_hint_edit_paired">Izmaiņas tiks saglabātas, kad izdosies pievienoties serverim. Šis serveris tika savienots pārī, tāpēc tā parole ir sesijas pilnvara; paroles maiņas vietā skenē jaunu pāra izveides kodu.</string>
+    <string name="app_server_form_hint_edit_p2p">Izmaiņas tiek saglabātas, tiklīdz šis serveris izveido savienojumu. Lai atkārtoti sasaistītu šo datoru, noskenē jaunu kodu sadaļā Iestatījumi › Link vai palaid `opencode link`.</string>
     <string name="app_server_form_hint_edit">Izmaiņas tiks saglabātas, kad izdosies pievienoties serverim.</string>
 </resources>

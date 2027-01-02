@@ -1,11 +1,17 @@
 package ai.opencode.server.live
 
+import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.strings.localized
 import ai.opencode.server.OpenCodeClientError
+import ai.opencode.server.OpenCodeDeviceSelfKey
 import ai.opencode.server.OpenCodePairingLink
 import ai.opencode.server.OpenCodeServer
+import ai.opencode.server.OpenCodeServerInfo
 import ai.opencode.server.R
 import ai.opencode.server.ServerLinkStore
+import ai.opencode.server.p2p.P2pClient
+import ai.opencode.server.p2p.P2pError
+import ai.opencode.server.p2p.PairStatus
 import ai.opencode.server.retry.RequestIdempotency
 import ai.opencode.server.retry.RetryPolicy
 import kotlinx.coroutines.CancellationException
@@ -14,6 +20,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -25,8 +32,13 @@ import kotlin.time.Duration.Companion.seconds
  * server, so its own address list must include one of ours.
  */
 internal suspend fun requestHealth(server: OpenCodeServer) {
+    val timeout = when {
+        server.isP2POnly -> ServerLinkStore.p2pOnlyProbeTimeout
+        server.isP2PURL -> ServerLinkStore.p2pProbeTimeout
+        else -> ServerLinkStore.probeTimeout
+    }
     val info = request<ServerInfoPayload>(
-        "/api/info", timeout = ServerLinkStore.probeTimeout, retry = RetryPolicy.once,
+        "/api/info", timeout = timeout, retry = RetryPolicy.once,
         followsRedirects = false, isConnectionProbe = true, server = server,
     )
     if (!info.identifies(server)) throw OpenCodeClientError("A different OpenCode server answered at this address.")
@@ -34,10 +46,107 @@ internal suspend fun requestHealth(server: OpenCodeServer) {
     OpenCodeReadCache.shared.storeTerminalSupport(info.capabilities?.persistentPty == true, server.persistenceID)
 }
 
+internal suspend fun requestServerInfo(server: OpenCodeServer, timeout: Duration = 10.seconds): OpenCodeServerInfo {
+    val info = request<ServerInfoPayload>(
+        "/api/info", timeout = timeout, retry = RetryPolicy.once,
+        followsRedirects = false, isConnectionProbe = true, server = server,
+    )
+    val devices = info.experimental?.devices
+    val relays = devices?.relays.orEmpty()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinct()
+    return OpenCodeServerInfo(
+        version = info.version,
+        hostname = info.hostname,
+        p2pPairing = devices?.p2pPairing == true,
+        relays = relays,
+    )
+}
+
+internal suspend fun requestRegisterDeviceKey(
+    server: OpenCodeServer,
+    key: String,
+    name: String?,
+    platform: String,
+): OpenCodeDeviceSelfKey {
+    val payload = request<DataPayload<DeviceSelfKeyPayload>>(
+        "/api/experimental/device/self/key",
+        method = "PUT",
+        body = encodedBody(
+            DeviceSelfKeyBody(
+                key = key,
+                name = name?.trim()?.ifEmpty { null },
+                platform = platform,
+            ),
+        ),
+        timeout = 10.seconds,
+        idempotency = RequestIdempotency.Idempotent,
+        retry = RetryPolicy.once,
+        followsRedirects = false,
+        isConnectionProbe = true,
+        server = server,
+    ).data
+    return OpenCodeDeviceSelfKey(
+        id = payload.id,
+        serverPub = payload.serverPub,
+        serverPeerId = payload.serverPeerId,
+        relays = payload.relays,
+    )
+}
+
 internal suspend fun requestRedeemPairing(link: OpenCodePairingLink): OpenCodeServer {
+    val candidates = link.redeemOrigins
+    val p2pClient = dependency(P2pClient)
+    if (!link.directHTTP && link.isPairToken && p2pClient.isAvailable()) {
+        val enrolled = try {
+            p2pClient.pair(link.code, link.relays, P2pClient.defaultDeviceName())
+        } catch (error: P2pError) {
+            if (candidates.isEmpty() || link.isLoopback || !error.allowsHttpFallback) {
+                throw p2pPairingFailure(error)
+            }
+            null
+        }
+        if (enrolled != null) {
+            val paired = OpenCodeServer(
+                url = "p2p://${enrolled.serverPeerIdHex}",
+                username = "opencode",
+                password = "",
+                name = link.name,
+                reportedHostname = enrolled.serverName?.trim()?.ifEmpty { null },
+                p2pPeerId = enrolled.serverPeerIdHex,
+                p2pRelays = enrolled.relayURLs,
+                p2pDeviceID = enrolled.deviceID,
+            )
+            p2pClient.register(paired)
+            // The single-use pairing code is already spent; keep the enrolled server
+            // even if this initial metadata probe fails.
+            val info = try {
+                request<ServerInfoPayload>(
+                    "/api/info",
+                    timeout = ServerLinkStore.p2pOnlyProbeTimeout,
+                    retry = RetryPolicy.once,
+                    followsRedirects = false,
+                    isConnectionProbe = true,
+                    server = paired,
+                )
+            } catch (_: OpenCodeClientError) {
+                null
+            }
+            if (info != null) {
+                OpenCodeReadCache.shared.storeServerVersion(info.version, paired.persistenceID)
+                OpenCodeReadCache.shared.storeTerminalSupport(info.capabilities?.persistentPty == true, paired.persistenceID)
+            }
+            val hostname = paired.reportedHostname
+                ?: info?.hostname?.let { OpenCodeServer.displayName(fromHostname = it) }
+            return paired.copy(reportedHostname = hostname)
+        }
+    }
+    if (candidates.isEmpty()) {
+        throw OpenCodeClientError(localized(R.string.server_error_p2p_unavailable))
+    }
     // Which address the phone can reach depends on its network, so every listed one is
     // tried at once. The code is single-use: at most one redemption succeeds.
-    val candidates = link.redeemOrigins
     val outcome: Result<OpenCodeServer> = coroutineScope {
         val results = Channel<Result<OpenCodeServer>>(Channel.UNLIMITED)
         for (origin in candidates) {
@@ -52,7 +161,15 @@ internal suspend fun requestRedeemPairing(link: OpenCodePairingLink): OpenCodeSe
                         retry = RetryPolicy.once, followsRedirects = false, isConnectionProbe = true, server = anonymous,
                     )
                     val session = decoded(response.data, decode = PairingSessionPayload::decode)
-                    Result.success(OpenCodeServer(url = origin, username = "opencode", password = session.token, name = link.name ?: session.deviceName))
+                    Result.success(
+                        OpenCodeServer(
+                            url = origin,
+                            username = "opencode",
+                            password = session.token,
+                            name = link.name ?: session.deviceName,
+                            directHTTP = link.directHTTP,
+                        ),
+                    )
                 } catch (error: OpenCodeClientError) {
                     Result.failure(error)
                 }
@@ -75,13 +192,27 @@ internal suspend fun requestRedeemPairing(link: OpenCodePairingLink): OpenCodeSe
     // networks. The server's own list is optional: an older server without it still pairs.
     val info = try { request<InfoPayload>("/api/info", server = server) } catch (_: OpenCodeClientError) { null }
     val reported = info?.urls ?: emptyList()
-    // The code's own addresses are preferred: one `opencode pair --url` named is used whenever
-    // it answers, even when the tunnel the server also reports answers sooner.
     val preferred = usableAddresses(candidates)
     val alternates = usableAddresses(candidates + reported).filter { it != server.url }
     // The machine's own name, for an unnamed server; a name the link or user gave still wins.
     val hostname = info?.hostname?.let { OpenCodeServer.displayName(fromHostname = it) }
     return server.copy(alternateURLs = alternates, preferredURLs = preferred, reportedHostname = hostname)
+}
+
+private fun p2pPairingFailure(error: P2pError): OpenCodeClientError = when (error) {
+    P2pError.NotFound -> OpenCodeClientError(localized(R.string.server_error_pairing_expired), statusCode = 401)
+    is P2pError.CodeUnavailable -> when (error.status) {
+        PairStatus.Used, PairStatus.Closed -> OpenCodeClientError(localized(R.string.server_error_pairing_expired), statusCode = 401)
+        PairStatus.Open -> OpenCodeClientError(localized(R.string.server_error_p2p_pair_failed))
+    }
+    is P2pError.LibraryUnavailable, is P2pError.AbiMismatch ->
+        OpenCodeClientError(localized(R.string.server_error_p2p_unavailable))
+    is P2pError.RelayUnavailable ->
+        OpenCodeClientError(localized(R.string.server_error_p2p_relay_unavailable))
+    is P2pError.InvalidCode ->
+        OpenCodeClientError(localized(R.string.server_error_p2p_pair_failed), statusCode = 400)
+    else ->
+        OpenCodeClientError(localized(R.string.server_error_p2p_pair_failed))
 }
 
 /** Addresses without a trailing slash, loopback or anything that isn't an HTTP(S) address, deduplicated. */

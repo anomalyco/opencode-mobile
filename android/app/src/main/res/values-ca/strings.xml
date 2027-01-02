@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Adreça del servidor</string>
     <string name="app_server_form_username">Nom d\'usuari</string>
     <string name="app_server_form_password">Contrasenya (opcional)</string>
+    <string name="app_server_form_code_optional">Codi (opcional)</string>
+    <string name="app_server_form_use_password">Utilitza una contrasenya</string>
+    <string name="app_server_form_use_code">Utilitza un codi</string>
+    <string name="app_server_form_p2p_info">Connectat amb OpenCode Link mitjançant una clau de dispositiu xifrada.</string>
     <string name="app_server_form_hide_password_description">Amaga la contrasenya</string>
     <string name="app_server_form_show_password_description">Mostra la contrasenya</string>
     <string name="app_server_form_connect">Connecta</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Vols aparellar-te amb %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Vols vincular aquest ordinador?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode es connectarà amb OpenCode Link i canviarà a aquest ordinador.</string>
     <string name="app_pairing_confirm_try_one">OpenCode provarà %1$s i es connectarà a la primera adreça que respongui.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode s\'aparellarà amb %1$s i s\'hi connectarà.</string>
     <string name="app_pairing_confirm_try_two">OpenCode provarà %1$s i %2$s i es connectarà a la primera adreça que respongui.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Connectat a %1$s</string>
-    <string name="app_pairing_invalid_code">Això no és un codi d\'aparellament d\'OpenCode. Obre Configuració › Aparellament a OpenCode Desktop o executa opencode pair --remote, i després escaneja el codi QR o enganxa l\'enllaç.</string>
+    <string name="app_pairing_invalid_code">Això no és un codi d\'aparellament d\'OpenCode. Obre Configuració › Link a OpenCode Desktop o executa opencode link, i després escaneja el codi QR o enganxa el codi.</string>
     <string name="app_pairing_unusable_address">No s\'ha pogut fer servir «%1$s» d\'aquest codi d\'aparellament: %2$s.</string>
-    <string name="app_pairing_loopback">Aquest servidor només escolta a localhost, així que no hi pots accedir des de %1$s. Obre Configuració › Aparellament a OpenCode Desktop o executa opencode pair --remote per connectar-t\'hi des de qualsevol xarxa.</string>
+    <string name="app_pairing_loopback">Aquest servidor només escolta a localhost, així que aquest %1$s no hi pot accedir. Obre Configuració › Link a OpenCode Desktop o executa opencode link per connectar-te des de qualsevol xarxa.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">El servidor on has compartit ja no està desat en aquest dispositiu. Torna a connectar-t\'hi i a compartir.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">últim ús</string>
-    <string name="app_server_form_hint_new">Enganxa l\'enllaç que mostra `opencode pair --remote` per fer l\'aparellament, o fes servir l\'adreça i la contrasenya del teu servidor OpenCode. El nom d\'usuari sol ser opencode.</string>
+    <string name="app_server_form_hint_new">Connecta\'t directament per HTTP amb una adreça de servidor i un codi opcional d\'`opencode link`, o canvia a una contrasenya.</string>
     <string name="app_server_form_hint_edit_paired">Els canvis es desen quan es connecta aquest servidor. Com que es va aparellar, la contrasenya és un testimoni de sessió; escaneja un codi d\'aparellament nou en lloc de canviar-la.</string>
+    <string name="app_server_form_hint_edit_p2p">Els canvis es desen quan aquest servidor es connecta. Per tornar a vincular aquest ordinador, escaneja un codi nou a Configuració › Link o executa `opencode link`.</string>
     <string name="app_server_form_hint_edit">Els canvis es desen quan es connecta aquest servidor.</string>
 </resources>

@@ -243,7 +243,7 @@ struct ResonanceScanPage: View {
       return AttributedString("Allow camera access in Settings to scan a pairing code, or paste the link instead.")
     }
     var text = AttributedString("Copy the link that ")
-    var command = AttributedString("opencode pair --remote")
+    var command = AttributedString("opencode link")
     command.inlinePresentationIntent = .code
     text.append(command)
     text.append(AttributedString(" prints on your computer, then paste it here."))

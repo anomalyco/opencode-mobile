@@ -330,14 +330,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Prilepiť</string>
     <string name="settings_pairing_no_camera_title">Fotoaparát nie je dostupný</string>
-    <string name="settings_pairing_no_camera_message">Skopírujte odkaz, ktorý na počítači vypíše `opencode pair`, a prilepte ho sem.</string>
+    <string name="settings_pairing_no_camera_message">Skopírujte kód alebo odkaz, ktorý na počítači vypíše `opencode link`, a prilepte ho sem.</string>
     <string name="settings_pairing_camera_off_title">Prístup k fotoaparátu je vypnutý</string>
-    <string name="settings_pairing_camera_off_message">V nastaveniach povoľte prístup k fotoaparátu na naskenovanie QR kódu alebo prilepte odkaz, ktorý vypíše `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">Povoľte v Nastaveniach prístup k fotoaparátu na naskenovanie QR kódu alebo prilepte kód či odkaz, ktorý vypíše `opencode link`.</string>
     <string name="settings_pairing_nothing_to_paste_title">Nie je čo prilepiť</string>
-    <string name="settings_pairing_nothing_to_paste_message">V schránke nie je odkaz na párovanie. Skopírujte odkaz, ktorý vypíše opencode pair, a skúste znova.</string>
+    <string name="settings_pairing_nothing_to_paste_message">V schránke nie je párovací kód ani odkaz. Skopírujte ten, ktorý vypíše opencode link, a skúste to znova.</string>
     <string name="settings_pairing_point_camera">Namierte fotoaparát na QR kód</string>
     <string name="settings_pairing_paste_link">Prilepiť odkaz na párovanie</string>
-    <string name="settings_pairing_computer_hint">Na počítači otvorte v OpenCode Nastavenia → Párovanie alebo spustite %1$s v termináli.</string>
+    <string name="settings_pairing_computer_hint">Na druhom počítači otvorte Nastavenia › Prepojenie → Prepojiť zariadenie, spustite %1$s alebo napíšte /link v TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Diagnostika pripojenia</string>
     <string name="settings_diagnosis_footer">Skontroluje sieť, DNS a port pre %1$s a zistí, čo bráni pripojeniu.</string>

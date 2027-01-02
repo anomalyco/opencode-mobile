@@ -338,14 +338,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">لصق</string>
     <string name="settings_pairing_no_camera_title">لا تتوفر كاميرا</string>
-    <string name="settings_pairing_no_camera_message">انسخ الرابط الذي يعرضه `opencode pair` على جهاز الكمبيوتر، ثم الصقه هنا.</string>
+    <string name="settings_pairing_no_camera_message">انسخ الرمز أو الرابط الذي يعرضه `opencode link` على كمبيوترك، ثم ألصقه هنا.</string>
     <string name="settings_pairing_camera_off_title">الوصول إلى الكاميرا متوقف</string>
-    <string name="settings_pairing_camera_off_message">اسمح بالوصول إلى الكاميرا في الإعدادات لمسح رمز QR، أو الصق الرابط الذي يعرضه `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">اسمح بالوصول إلى الكاميرا في الإعدادات لمسح رمز QR، أو ألصق الرمز أو الرابط الذي يعرضه `opencode link`.</string>
     <string name="settings_pairing_nothing_to_paste_title">لا يوجد شيء للصقه</string>
-    <string name="settings_pairing_nothing_to_paste_message">لا تحتوي الحافظة على رابط إقران. انسخ الرابط الذي يعرضه opencode pair، ثم حاول مرة أخرى.</string>
+    <string name="settings_pairing_nothing_to_paste_message">لا تحتوي الحافظة على رمز أو رابط إقران. انسخ ما يعرضه opencode link، ثم حاول مرة أخرى.</string>
     <string name="settings_pairing_point_camera">وجّه الكاميرا نحو رمز QR</string>
     <string name="settings_pairing_paste_link">لصق رابط الإقران</string>
-    <string name="settings_pairing_computer_hint">على جهاز الكمبيوتر، افتح الإعدادات ← الإقران في OpenCode، أو شغّل %1$s في محطة طرفية.</string>
+    <string name="settings_pairing_computer_hint">على الكمبيوتر الآخر، افتح الإعدادات › الربط ← ربط جهاز، أو شغّل %1$s، أو اكتب /link في TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">تشخيص الاتصال</string>
     <string name="settings_diagnosis_footer">يفحص شبكة هذا %1$s وDNS والمنفذ لمعرفة ما يمنع الاتصال.</string>

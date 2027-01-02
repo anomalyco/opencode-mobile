@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">සේවාදායක විස්තර පූරණය කිරීමට නොහැකි විය</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">මෙම යුගල කිරීමේ කේතය කල් ඉකුත් වී හෝ දැනටමත් භාවිත කර ඇත. යුගල කිරීමේ සබැඳි එක් වරක් පමණක් ක්‍රියා කරන අතර ඉක්මනින් කල් ඉකුත් වේ—Messages හෝ Slack හි සබැඳි පෙරදසුන් මගින් ඒවා භාවිත වී අවසන් විය හැක. OpenCode ඩෙස්ක්ටොප් හි සැකසීම් › යුගල කිරීම වෙතින් නව කේතයක් ලබා ගන්න, නැතහොත් `opencode pair --remote` ධාවනය කරන්න.</string>
+    <string name="server_error_pairing_expired">මෙම යුගල කිරීමේ කේතය කල් ඉකුත් වී හෝ දැනටමත් භාවිත කර ඇත. යුගල කිරීමේ සබැඳි වරක් පමණක් ක්‍රියා කරන අතර ඉක්මනින් කල් ඉකුත් වේ—Messages හෝ Slack හි සබැඳි පෙරදසුන් මඟින් ඒවා භාවිත වී අවසන් විය හැක. OpenCode Desktop හි සැකසීම් › Link වෙතින් නව කේතයක් ලබා ගන්න හෝ `opencode link` ධාවනය කරන්න.</string>
     <string name="server_error_pairing_unsupported">මෙම සේවාදායකය යුගල කිරීමේ සබැඳි සඳහා සහාය නොදක්වන බැවින් යුගල කිරීමට නොහැකි විය. ඔබේ පරිගණකයේ OpenCode ඩෙස්ක්ටොප් හෝ CLI යාවත්කාලීන කරන්න, නැතහොත් සේවාදායකය අතින් ඇතුළත් කරන්න.</string>
+    <string name="server_error_p2p_unavailable">මෙම උපාංගයේ OpenCode Link භාවිත කළ නොහැක. ඒ වෙනුවට ‘සේවාදායක ලිපිනයක් ඇතුළත් කරන්න’ හරහා සම්බන්ධ වන්න.</string>
+    <string name="server_error_p2p_relay_unavailable">OpenCode Link relay වෙත ළඟා වීමට නොහැකි විය. ඔබේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
+    <string name="server_error_p2p_pair_failed">එම පරිගණකය සමඟ සම්බන්ධ වීමට නොහැකි විය. සැකසීම් › Link වෙතින් නව කේතයක් ලබා ගෙන හෝ `opencode link` ධාවනය කර, නැවත උත්සාහ කරන්න.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">වලංගු HTTP හෝ HTTPS සේවාදායක URL එකක් ඇතුළත් කරන්න.</string>

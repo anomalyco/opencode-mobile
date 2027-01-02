@@ -129,8 +129,11 @@
     <string name="server_error_load_server_details">Podrobnosti strežnika ni bilo mogoče naložiti</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Ta koda za seznanjanje je potekla ali je bila že uporabljena. Povezave za seznanjanje delujejo le enkrat in hitro potečejo – predogledi povezav v Sporočilih ali Slacku jih lahko porabijo. Pridobite novo kodo v razdelku Nastavitve › Seznanjanje v OpenCode Desktop ali zaženite `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Ta koda za seznanjanje je potekla ali je bila že uporabljena. Povezave za seznanjanje delujejo samo enkrat in hitro potečejo – predogledi povezav v Sporočilih ali Slacku jih lahko porabijo. Pridobite novo kodo v Nastavitve › Link v OpenCode Desktop ali zaženite `opencode link`.</string>
     <string name="server_error_pairing_unsupported">Seznanjanje ni uspelo, ker ta strežnik ne podpira povezav za seznanjanje. Posodobite OpenCode Desktop ali CLI na računalniku ali pa strežnik vnesite ročno.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link na tej napravi ni na voljo. Namesto tega se povežite prek možnosti Vnesi naslov strežnika.</string>
+    <string name="server_error_p2p_relay_unavailable">Posrednika OpenCode Link ni bilo mogoče doseči. Preverite povezavo in poskusite znova.</string>
+    <string name="server_error_p2p_pair_failed">S tem računalnikom se ni bilo mogoče povezati. Pridobite novo kodo v Nastavitve › Link ali zaženite `opencode link`, nato poskusite znova.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Vnesite veljaven URL strežnika HTTP ali HTTPS.</string>

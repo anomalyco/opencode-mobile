@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Endereço do servidor</string>
     <string name="app_server_form_username">Nome de usuário</string>
     <string name="app_server_form_password">Senha (opcional)</string>
+    <string name="app_server_form_code_optional">Código (opcional)</string>
+    <string name="app_server_form_use_password">Usar senha</string>
+    <string name="app_server_form_use_code">Usar código</string>
+    <string name="app_server_form_p2p_info">Conectado com o OpenCode Link usando uma chave de dispositivo criptografada.</string>
     <string name="app_server_form_hide_password_description">Esconder senha</string>
     <string name="app_server_form_show_password_description">Mostrar senha</string>
     <string name="app_server_form_connect">Conectar</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Emparelhar com %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Vincular a este computador?</string>
+    <string name="app_pairing_confirm_link_message">O OpenCode vai se conectar usando o OpenCode Link e mudar para este computador.</string>
     <string name="app_pairing_confirm_try_one">O OpenCode vai tentar %1$s e usar o primeiro endereço que responder.</string>
     <string name="app_pairing_confirm_pair_one">O OpenCode vai emparelhar com %1$s e passar a usá-lo.</string>
     <string name="app_pairing_confirm_try_two">O OpenCode vai tentar %1$s e %2$s e usar o primeiro que responder.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Conectado a %1$s</string>
-    <string name="app_pairing_invalid_code">Esse não é um código de emparelhamento do OpenCode. Abra Configurações › Emparelhamento no OpenCode Desktop ou execute opencode pair --remote, depois escaneie o código QR ou cole o link.</string>
+    <string name="app_pairing_invalid_code">Esse não é um código de emparelhamento do OpenCode. Abra Configurações › Link no OpenCode Desktop ou execute opencode link e depois escaneie o código QR ou cole o código.</string>
     <string name="app_pairing_unusable_address">Não foi possível usar “%1$s” deste código de emparelhamento: ele %2$s.</string>
-    <string name="app_pairing_loopback">Esse servidor só aceita conexões em localhost, então este %1$s não consegue acessá-lo. Abra Configurações › Emparelhamento no OpenCode Desktop ou execute opencode pair --remote para conectar de qualquer rede.</string>
+    <string name="app_pairing_loopback">Esse servidor só escuta em localhost, então este %1$s não consegue acessá-lo. Abra Configurações › Link no OpenCode Desktop ou execute opencode link para conectar de qualquer rede.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">O servidor com o qual você compartilhou não está mais salvo neste dispositivo. Conecte-se a ele novamente e compartilhe de novo.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">último uso</string>
-    <string name="app_server_form_hint_new">Cole o link exibido por `opencode pair --remote` para emparelhar ou use o endereço e a senha do seu servidor OpenCode. O nome de usuário geralmente é opencode.</string>
+    <string name="app_server_form_hint_new">Conecte-se diretamente via HTTP com um endereço de servidor e um código opcional de `opencode link`, ou troque para senha.</string>
     <string name="app_server_form_hint_edit_paired">As alterações são salvas quando este servidor se conecta. Como ele foi emparelhado, a senha é um token de sessão; digitalize um novo código de emparelhamento em vez de alterá-la.</string>
+    <string name="app_server_form_hint_edit_p2p">As alterações são salvas assim que este servidor se conectar. Para vincular este computador novamente, escaneie um novo código em Configurações › Link ou execute `opencode link`.</string>
     <string name="app_server_form_hint_edit">As alterações são salvas quando este servidor se conecta.</string>
 </resources>

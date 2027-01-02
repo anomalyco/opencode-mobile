@@ -36,6 +36,10 @@
     <string name="app_server_form_address">כתובת שרת</string>
     <string name="app_server_form_username">שם משתמש</string>
     <string name="app_server_form_password">סיסמה</string>
+    <string name="app_server_form_code_optional">קוד (אופציונלי)</string>
+    <string name="app_server_form_use_password">השתמש בסיסמה</string>
+    <string name="app_server_form_use_code">השתמש בקוד</string>
+    <string name="app_server_form_p2p_info">מחובר דרך OpenCode Link באמצעות מפתח מכשיר מוצפן.</string>
     <string name="app_server_form_hide_password_description">הסתר סיסמה</string>
     <string name="app_server_form_show_password_description">הצג סיסמה</string>
     <string name="app_server_form_connect">התחבר</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">לבצע צימוד עם %1$s?</string>
+    <string name="app_pairing_confirm_link_title">לקשר למחשב הזה?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode יתחבר באמצעות OpenCode Link ויעבור למחשב הזה.</string>
     <string name="app_pairing_confirm_try_one">OpenCode ינסה את %1$s ויעבור לכתובת הראשונה שתגיב.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode יבצע צימוד עם %1$s ויעבור אליו.</string>
     <string name="app_pairing_confirm_try_two">OpenCode ינסה את %1$s ואת %2$s ויעבור לכתובת הראשונה שתגיב.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">מחובר אל %1$s</string>
-    <string name="app_pairing_invalid_code">זה לא קוד צימוד של OpenCode. פתח את הגדרות ‹ צימוד ב-OpenCode Desktop או הרץ opencode pair --remote, ואז סרוק את קוד ה-QR או הדבק את הקישור.</string>
+    <string name="app_pairing_invalid_code">זה לא קוד צימוד של OpenCode. פתח את הגדרות › קישור ב-OpenCode Desktop או הרץ opencode link, ואז סרוק את קוד ה-QR או הדבק את הקוד.</string>
     <string name="app_pairing_unusable_address">לא ניתן להשתמש בכתובת \"%1$s\" מקוד הצימוד הזה: היא %2$s.</string>
-    <string name="app_pairing_loopback">השרת הזה מאזין רק ב-localhost, ולכן %1$s זה לא יכול לגשת אליו. פתח את הגדרות ‹ צימוד ב-OpenCode Desktop או הרץ opencode pair --remote כדי להתחבר מכל רשת.</string>
+    <string name="app_pairing_loopback">השרת הזה מאזין רק ב-localhost, ולכן ה%1$s הזה לא יכול לגשת אליו. פתח את הגדרות › קישור ב-OpenCode Desktop או הרץ opencode link כדי להתחבר מכל רשת.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">השרת ששיתפת אליו כבר לא שמור במכשיר הזה. התחבר אליו שוב, ואז שתף שוב.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">שימוש אחרון</string>
-    <string name="app_server_form_hint_new">הדבק את הקישור שהפקודה `opencode pair --remote` מדפיסה כדי לבצע צימוד, או השתמש בכתובת ובסיסמה ששרת OpenCode שלך פועל איתן. שם המשתמש הוא בדרך כלל opencode.</string>
+    <string name="app_server_form_hint_new">התחבר ישירות דרך HTTP באמצעות כתובת שרת וקוד אופציונלי מ-`opencode link`, או עבור לשימוש בסיסמה.</string>
     <string name="app_server_form_hint_edit_paired">השינויים נשמרים ברגע שהשרת הזה מתחבר. השרת הזה צומד, ולכן הסיסמה שלו היא אסימון הפעלה; סרוק קוד צימוד חדש במקום לשנות אותה.</string>
+    <string name="app_server_form_hint_edit_p2p">השינויים יישמרו כשהשרת הזה יתחבר. כדי לקשר מחדש את המחשב הזה, סרוק קוד חדש מתוך הגדרות › קישור או הרץ `opencode link`.</string>
     <string name="app_server_form_hint_edit">השינויים נשמרים ברגע שהשרת הזה מתחבר.</string>
 </resources>

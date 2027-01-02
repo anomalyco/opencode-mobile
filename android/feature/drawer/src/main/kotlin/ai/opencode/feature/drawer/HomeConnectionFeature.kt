@@ -205,8 +205,17 @@ class HomeConnectionFeature : Reducer<HomeConnectionFeature.State, HomeConnectio
         }
 
         is Action.ServerConnected -> {
-            // The stream started before any rename since; the name on screen wins.
-            val server = action.server.copy(name = state.server.name)
+            // The stream started before any rename or silent P2P upgrade since; the copy on screen wins.
+            val keepP2p = action.server.persistenceID == state.server.persistenceID &&
+                !state.server.directHTTP &&
+                action.server.p2pPeerId == null &&
+                state.server.p2pPeerId != null
+            val server = action.server.copy(
+                name = state.server.name,
+                p2pPeerId = if (keepP2p) state.server.p2pPeerId else action.server.p2pPeerId,
+                p2pRelays = if (keepP2p) state.server.p2pRelays else action.server.p2pRelays,
+                p2pDeviceID = if (keepP2p) state.server.p2pDeviceID else action.server.p2pDeviceID,
+            )
             // Offline no longer holds; the snapshot that follows says connected.
             val status = if (state.connectionStatus == State.ConnectionStatus.disconnected) {
                 State.ConnectionStatus.reconnecting

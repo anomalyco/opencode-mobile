@@ -36,6 +36,10 @@
     <string name="app_server_form_address">サーバーURL</string>
     <string name="app_server_form_username">ユーザー名</string>
     <string name="app_server_form_password">パスワード (オプション)</string>
+    <string name="app_server_form_code_optional">コード (オプション)</string>
+    <string name="app_server_form_use_password">パスワードを使用</string>
+    <string name="app_server_form_use_code">コードを使用</string>
+    <string name="app_server_form_p2p_info">暗号化されたデバイスキーを使ってOpenCode Linkで接続済みです。</string>
     <string name="app_server_form_hide_password_description">パスワードを非表示</string>
     <string name="app_server_form_show_password_description">パスワードを表示</string>
     <string name="app_server_form_connect">接続</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">%1$sとペアリングしますか？</string>
+    <string name="app_pairing_confirm_link_title">このコンピューターとリンクしますか？</string>
+    <string name="app_pairing_confirm_link_message">OpenCode Linkで接続し、このコンピューターに切り替えます。</string>
     <string name="app_pairing_confirm_try_one">OpenCodeは%1$sへの接続を試し、最初に応答したアドレスに切り替えます。</string>
     <string name="app_pairing_confirm_pair_one">OpenCodeは%1$sとペアリングし、接続先を切り替えます。</string>
     <string name="app_pairing_confirm_try_two">OpenCodeは%1$sと%2$sへの接続を試し、最初に応答したアドレスに切り替えます。</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">%1$sに接続しました</string>
-    <string name="app_pairing_invalid_code">OpenCodeのペアリングコードではありません。OpenCodeデスクトップで「設定 › ペアリング」を開くか、opencode pair --remote を実行して、QRコードをスキャンするかリンクを貼り付けてください。</string>
+    <string name="app_pairing_invalid_code">OpenCodeのペアリングコードではありません。OpenCode Desktopで「設定 › リンク」を開くか、opencode link を実行して、QRコードをスキャンするかコードを貼り付けてください。</string>
     <string name="app_pairing_unusable_address">このペアリングコードの「%1$s」は使えませんでした。理由: %2$s。</string>
-    <string name="app_pairing_loopback">そのサーバーはlocalhostでのみ待ち受けているため、この%1$sからはアクセスできません。どのネットワークからでも接続するには、OpenCodeデスクトップで「設定 › ペアリング」を開くか、opencode pair --remote を実行してください。</string>
+    <string name="app_pairing_loopback">そのサーバーは localhost でのみ待ち受けているため、この%1$sからは接続できません。どのネットワークからでも接続するには、OpenCode Desktopで「設定 › リンク」を開くか、opencode link を実行してください。</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">共有先のサーバーは、この端末にはもう保存されていません。もう一度接続してから、共有し直してください。</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">前回使用</string>
-    <string name="app_server_form_hint_new">`opencode pair --remote`で表示されるリンクを貼り付けてペアリングするか、OpenCodeサーバーのアドレスとパスワードを入力してください。ユーザー名は通常opencodeです。</string>
+    <string name="app_server_form_hint_new">サーバーURLと `opencode link` のコード（任意）を使ってHTTPで直接接続するか、パスワードに切り替えられます。</string>
     <string name="app_server_form_hint_edit_paired">変更はこのサーバーに接続すると保存されます。このサーバーはペアリング済みのため、パスワードはセッショントークンです。変更せずに、新しいペアリングコードをスキャンしてください。</string>
+    <string name="app_server_form_hint_edit_p2p">このサーバーに接続すると変更が保存されます。このコンピューターを再リンクするには、「設定 › リンク」から新しいコードをスキャンするか、`opencode link` を実行してください。</string>
     <string name="app_server_form_hint_edit">変更はこのサーバーに接続すると保存されます。</string>
 </resources>

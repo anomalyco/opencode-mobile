@@ -61,13 +61,14 @@ internal sealed interface LocalNetworkTarget {
     companion object {
         fun of(url: String): LocalNetworkTarget {
             val trimmed = url.trim()
+            if (OpenCodeServer.isP2PURL(trimmed)) return Elsewhere
             val address = HostAddress.ofUrl(trimmed) ?: return Elsewhere
             if (address.isIP) return ofAddress(address)
             val host = trimmed.toHttpUrlOrNull()?.host ?: address.host
             return when (HostAddress.of(host.trimEnd('.'))?.route) {
                 // Resolving a .local name itself needs local network access.
                 ConnectionRoute.LocalNetwork -> Local
-                ConnectionRoute.Loopback, null -> Elsewhere
+                ConnectionRoute.Loopback, ConnectionRoute.Link, null -> Elsewhere
                 ConnectionRoute.Tailscale, ConnectionRoute.Internet -> Name(host)
             }
         }

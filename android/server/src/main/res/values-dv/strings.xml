@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">ސަރވަރގެ ތަފްޞީލު ލޯޑް ނުކުރެވުނު</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">މި ޕެއަރިންގ ކޯޑުގެ މުއްދަތު ހަމަވެއްޖެ ނުވަތަ ކުރިން ބޭނުންކޮށްފި. ޕެއަރިންގ ލިންކްތައް މަސައްކަތްކުރާނީ އެއްފަހަރު އަދި އަވަހަށް މުއްދަތު ހަމަވާނެ—Messages ނުވަތަ Slack ގައި ދައްކާ ލިންކް ޕްރިވިއުތަކުން ވެސް އެ ބޭނުންކުރެވިދާނެ. OpenCode Desktop ގެ ސެޓިންގްސް › ޕެއަރިންގ އިން އާ ކޯޑެއް ހޯދާ ނުވަތަ `opencode pair --remote` ހިންގާ.</string>
+    <string name="server_error_pairing_expired">މި ޕެއަރިންގ ކޯޑްގެ މުއްދަތު ހަމަވެއްޖެ ނުވަތަ ކުރިން ބޭނުންކޮށްފައިވެއެވެ. ޕެއަރިންގ ލިންކްތައް މަސައްކަތްކުރަނީ އެއްފަހަރު އަދި އަވަހަށް މުއްދަތު ހަމަވެއެވެ—Messages ނުވަތަ Slack ގެ ލިންކް ޕްރިވިއުތަކުން ވެސް އެ ލިންކް ބޭނުންކުރެވިދާނެއެވެ. OpenCode ޑެސްކްޓޮޕްގެ ސެޓިންގްސް › ލިންކް އިން އައު ކޯޑެއް ހޯދާ ނުވަތަ `opencode link` ހިންގާށެވެ.</string>
     <string name="server_error_pairing_unsupported">މި ސަރވަރއިން ޕެއަރިންގ ލިންކްތަކަށް ސަޕޯޓް ނުކުރާތީ ޕެއަރ ނުކުރެވުނު. ކޮމްޕިއުޓަރުގައި ހުރި OpenCode Desktop ނުވަތަ CLI އަޕްޑޭޓް ކުރޭ، ނުވަތަ ސަރވަރ އަމިއްލައަށް ޖަހާ.</string>
+    <string name="server_error_p2p_unavailable">މި ޑިވައިސްގައި OpenCode Link ލިބެން ނެތެވެ. އޭގެ ބަދަލުގައި \"ސަރވަރ އެޑްރެހެއް ޖަހާ\" ބައިން ސަރވަރގެ އެޑްރެސް ބޭނުންކޮށްގެން ގުޅުވާށެވެ.</string>
+    <string name="server_error_p2p_relay_unavailable">OpenCode Link ރިލޭއާ ނުގުޅުނެވެ. ގުޅުން ޗެކްކޮށްލާފައި އަލުން ޖައްސަވާ.</string>
+    <string name="server_error_p2p_pair_failed">އެ ކޮމްޕިއުޓަރާ ލިންކް ނުކުރެވުނެވެ. ސެޓިންގްސް › ލިންކް އިން އައު ކޯޑެއް ހޯދާފައި ނުވަތަ `opencode link` ހިންގާފައި، އަލުން ޖައްސަވާ.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">ރަނގަޅު HTTP ނުވަތަ HTTPS ސަރވަރ URL އެއް ޖަހާ.</string>

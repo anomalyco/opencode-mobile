@@ -123,8 +123,11 @@
     <string name="server_error_load_server_details">Није могуће учитати детаље сервера</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Овај код за упаривање је истекао или је већ искоришћен. Везе за упаривање важе само једном и брзо истичу — прегледи веза у апликацијама Messages или Slack могу да их искористе. Узмите нови код из Подешавања › Упаривање у OpenCode десктоп апликацији или покрените `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Овај код за упаривање је истекао или је већ искоришћен. Везе за упаривање важе само једном и брзо истичу — прегледи веза у апликацијама Messages или Slack могу да их искористе. Узми нови код из Подешавања › Link у апликацији OpenCode Desktop или покрени `opencode link`.</string>
     <string name="server_error_pairing_unsupported">Није могуће упарити јер овај сервер не подржава везе за упаривање. Ажурирајте OpenCode Десктоп или CLI на рачунару, или унесите сервер ручно.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link није доступан на овом уређају. Уместо тога, повежи се преко опције „Унеси адресу сервера“.</string>
+    <string name="server_error_p2p_relay_unavailable">Није могуће приступити OpenCode Link релеју. Провери везу и покушај поново.</string>
+    <string name="server_error_p2p_pair_failed">Није могуће повезати се са тим рачунаром. Узми нови код из Подешавања › Link или покрени `opencode link`, па покушај поново.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Унесите важећи HTTP или HTTPS URL сервера.</string>

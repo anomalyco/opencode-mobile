@@ -38,6 +38,10 @@
     <string name="app_server_form_address">Server address</string>
     <string name="app_server_form_username">Username</string>
     <string name="app_server_form_password">Password</string>
+    <string name="app_server_form_code_optional">Code (optional)</string>
+    <string name="app_server_form_use_password">Use Password</string>
+    <string name="app_server_form_use_code">Use Code</string>
+    <string name="app_server_form_p2p_info">Connected with OpenCode Link using an encrypted device key.</string>
     <string name="app_server_form_hide_password_description">Hide Password</string>
     <string name="app_server_form_show_password_description">Show Password</string>
     <string name="app_server_form_connect">Connect</string>
@@ -63,6 +67,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Pair with %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Link with this computer?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode will connect using OpenCode Link and switch to this computer.</string>
     <string name="app_pairing_confirm_try_one">OpenCode will try %1$s and switch to the first address that answers.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode will pair with %1$s and switch to it.</string>
     <string name="app_pairing_confirm_try_two">OpenCode will try %1$s and %2$s and switch to the first that answers.</string>
@@ -94,16 +100,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Connected to %1$s</string>
-    <string name="app_pairing_invalid_code">That isn’t an OpenCode pairing code. Open Settings › Pairing in OpenCode Desktop or run opencode pair --remote, then scan the QR code or paste the link.</string>
+    <string name="app_pairing_invalid_code">That isn’t an OpenCode pairing code. Open Settings › Link in OpenCode Desktop or run opencode link, then scan the QR code or paste the code.</string>
     <string name="app_pairing_unusable_address">Couldn’t use “%1$s” from this pairing code: it %2$s.</string>
-    <string name="app_pairing_loopback">That server only listens on localhost, so this %1$s can’t reach it. Open Settings › Pairing in OpenCode Desktop or run opencode pair --remote to connect from any network.</string>
+    <string name="app_pairing_loopback">That server only listens on localhost, so this %1$s can’t reach it. Open Settings › Link in OpenCode Desktop or run opencode link to connect from any network.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">The server you shared to is no longer saved on this device. Connect to it again, then share again.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">last used</string>
-    <string name="app_server_form_hint_new">Paste the link `opencode pair --remote` prints to pair, or use the address and password your OpenCode server runs with. The username is usually opencode.</string>
+    <string name="app_server_form_hint_new">Connect directly over HTTP with a server address and optional code from `opencode link`, or switch to a password.</string>
     <string name="app_server_form_hint_edit_paired">Changes are saved once this server connects. This server was paired, so its password is a session token; scan a new pairing code instead of changing it.</string>
+    <string name="app_server_form_hint_edit_p2p">Changes are saved once this server connects. To re-link this computer, scan a new code from Settings › Link or run `opencode link`.</string>
     <string name="app_server_form_hint_edit">Changes are saved once this server connects.</string>
 </resources>

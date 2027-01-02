@@ -138,6 +138,8 @@ internal data class ServerInfoPayload(
     val pid: Int,
     val urls: List<String>? = null,
     val capabilities: ServerCapabilitiesPayload? = null,
+    val experimental: ServerExperimentalPayload? = null,
+    val hostname: String? = null,
 ) {
     /**
      * See [requestHealth]; `server.url` is the address that answered. A password, or a server
@@ -147,11 +149,13 @@ internal data class ServerInfoPayload(
      * have one (another LAN address could collide too), and it can't stay quiet about its addresses.
      */
     fun identifies(server: OpenCodeServer): Boolean {
-        if (server.password.isNotEmpty() || server.candidateURLs.size <= 1) return true
-        val others = server.candidateURLs.filter { it != server.url }
+        if (server.isP2PURL) return true
+        val httpCandidates = server.candidateURLs.filterNot(OpenCodeServer::isP2PURL)
+        if (server.password.isNotEmpty() || httpCandidates.size <= 1) return true
+        val others = httpCandidates.filter { it != server.url }
         if (!isLocal(server.url)) {
             val listed = urls ?: return true
-            return overlap(listed, server.candidateURLs)
+            return overlap(listed, httpCandidates)
         }
         val remote = others.filter { !isLocal(it) }
         val listed = urls ?: return remote.isEmpty()
@@ -162,7 +166,37 @@ internal data class ServerInfoPayload(
 
 /** `/api/info` `capabilities`; absent on servers that predate it. */
 @Serializable
-internal data class ServerCapabilitiesPayload(val persistentPty: Boolean? = null)
+internal data class ServerCapabilitiesPayload(
+    val persistentPty: Boolean? = null,
+)
+
+/** `/api/info` `experimental`; absent on servers that predate it. */
+@Serializable
+internal data class ServerExperimentalPayload(
+    val devices: DevicesCapabilitiesPayload? = null,
+)
+
+@Serializable
+internal data class DevicesCapabilitiesPayload(
+    val management: Boolean? = null,
+    val p2pPairing: Boolean? = null,
+    val relays: List<String>? = null,
+)
+
+@Serializable
+internal data class DeviceSelfKeyBody(
+    val key: String,
+    val name: String? = null,
+    val platform: String,
+)
+
+@Serializable
+internal data class DeviceSelfKeyPayload(
+    val id: String,
+    val serverPub: String,
+    val serverPeerId: String,
+    val relays: List<String> = emptyList(),
+)
 
 private fun isLocal(url: String): Boolean {
     val route = ConnectionRoute.of(url)

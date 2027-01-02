@@ -415,7 +415,7 @@ nonisolated extension OpenCodeClient {
     path: String
   ) async throws(OpenCodeClientError) -> [OpenCodeMachineFile] {
     let payload: DataPayload<[FileEntryPayload]> = try await request(
-      path: "/api/experimental/machine/file/list",
+      path: "/api/experimental/device/file/list",
       query: [URLQueryItem(name: "path", value: path)],
       server: server
     )

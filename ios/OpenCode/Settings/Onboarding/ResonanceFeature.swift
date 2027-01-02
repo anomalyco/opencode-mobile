@@ -80,6 +80,8 @@ struct ResonanceFeature {
     case scanned(String)
     /// Open the Add Server sheet: its fields blank, or the last failed entry.
     case openManual
+    /// Open the Advanced server form (Direct HTTP / Password).
+    case openAdvanced
     /// Paste into the sheet's link field.
     case pasteLink(String)
     /// The sheet's Connect: pair with the link, or connect to the address.
@@ -113,6 +115,7 @@ struct ResonanceFeature {
     case addManuallyTapped
     case manualCancelTapped
     case manualPasteTapped
+    case manualAdvancedTapped
     case pastedLabelExpired
     case connectTapped
     case cancelPairingTapped
@@ -232,6 +235,11 @@ struct ResonanceFeature {
         state.manualProblem = nil
         state.linkPasted = false
         return .send(.delegate(.openManual))
+
+      case .manualAdvancedTapped:
+        state.isManualOpen = false
+        state.manualProblem = nil
+        return .send(.delegate(.openAdvanced))
 
       case .manualCancelTapped:
         state.isManualOpen = false
@@ -359,4 +367,4 @@ struct ResonanceFeature {
 }
 
 /// The sheet's link is neither a pairing link nor a server address.
-let resonanceLinkProblemMessage = "Enter a full pairing link from Settings → Pairing or opencode pair --remote."
+let resonanceLinkProblemMessage = "Enter a 22-character link code or link from Settings › Link or opencode link."

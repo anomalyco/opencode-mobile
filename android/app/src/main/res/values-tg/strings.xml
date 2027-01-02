@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Суроғаи сервер</string>
     <string name="app_server_form_username">Номи корбар</string>
     <string name="app_server_form_password">Рамз (ихтиёрӣ)</string>
+    <string name="app_server_form_code_optional">Код (ихтиёрӣ)</string>
+    <string name="app_server_form_use_password">Истифодаи парол</string>
+    <string name="app_server_form_use_code">Истифодаи код</string>
+    <string name="app_server_form_p2p_info">Тавассути OpenCode Link бо калиди рамзгузоришудаи дастгоҳ пайваст аст.</string>
     <string name="app_server_form_hide_password_description">Паролро пинҳон кунед</string>
     <string name="app_server_form_show_password_description">Паролро нишон диҳед</string>
     <string name="app_server_form_connect">Пайваст кунед</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Бо %1$s ҷуфт мекунед?</string>
+    <string name="app_pairing_confirm_link_title">Бо ин компютер пайваст мешавед?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode тавассути OpenCode Link пайваст шуда, ба ин компютер мегузарад.</string>
     <string name="app_pairing_confirm_try_one">OpenCode %1$s-ро месанҷад ва ба аввалин суроғае, ки ҷавоб медиҳад, мегузарад.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode бо %1$s ҷуфт шуда, ба он мегузарад.</string>
     <string name="app_pairing_confirm_try_two">OpenCode %1$s ва %2$s-ро месанҷад ва ба аввалине, ки ҷавоб медиҳад, мегузарад.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Ба %1$s пайваст шуд</string>
-    <string name="app_pairing_invalid_code">Ин рамзи ҷуфткунии OpenCode нест. Дар OpenCode Десктоп «Танзимотҳо › Ҷуфткунӣ»-ро кушоед ё фармони «opencode pair --remote»-ро иҷро кунед, сипас рамзи QR-ро скан кунед ё пайвандро часбонед.</string>
+    <string name="app_pairing_invalid_code">Ин коди ҷуфткунии OpenCode нест. Дар OpenCode Desktop «Танзимот › Link»-ро кушоед ё фармони opencode link-ро иҷро кунед, сипас рамзи QR-ро скан кунед ё кодро часбонед.</string>
     <string name="app_pairing_unusable_address">Истифодаи «%1$s» аз ин рамзи ҷуфткунӣ нашуд: он %2$s.</string>
-    <string name="app_pairing_loopback">Он сервер танҳо дар localhost пайвастҳоро қабул мекунад, аз ин рӯ ин %1$s ба он дастрасӣ надорад. Барои пайваст шудан аз дилхоҳ шабака, дар OpenCode Десктоп «Танзимотҳо › Ҷуфткунӣ»-ро кушоед ё фармони «opencode pair --remote»-ро иҷро кунед.</string>
+    <string name="app_pairing_loopback">Он сервер танҳо дар localhost кор мекунад, аз ин рӯ ин %1$s ба он дастрасӣ надорад. Дар OpenCode Desktop «Танзимот › Link»-ро кушоед ё фармони opencode link-ро иҷро кунед, то аз ҳар шабака пайваст шавед.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Сервере, ки ба он мавод фиристодед, дигар дар ин дастгоҳ захира нест. Ба он аз нав пайваст шавед ва маводро дубора фиристед.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">бори охир истифода шуд</string>
-    <string name="app_server_form_hint_new">Барои ҷуфткунӣ истинодеро, ки `opencode pair --remote` нишон медиҳад, часбонед ё суроға ва пароли сервери OpenCode-и худро истифода баред. Номи корбар одатан opencode аст.</string>
+    <string name="app_server_form_hint_new">Бо суроғаи сервер ва коди ихтиёрӣ аз `opencode link` мустақиман тавассути HTTP пайваст шавед ё ба парол гузаред.</string>
     <string name="app_server_form_hint_edit_paired">Тағйирот пас аз пайваст шудани ин сервер захира мешаванд. Ин сервер ҷуфт шудааст ва паролаш токени сессия аст; ба ҷойи иваз кардани он рамзи нави ҷуфткуниро скан кунед.</string>
+    <string name="app_server_form_hint_edit_p2p">Тағйирот пас аз пайваст шудани ин сервер захира мешаванд. Барои аз нав пайваст кардани ин компютер, аз «Танзимот › Link» коди навро скан кунед ё фармони `opencode link`-ро иҷро кунед.</string>
     <string name="app_server_form_hint_edit">Тағйирот пас аз пайваст шудани ин сервер захира мешаванд.</string>
 </resources>

@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Alamat server</string>
     <string name="app_server_form_username">Nama pengguna</string>
     <string name="app_server_form_password">Kata sandi (opsional)</string>
+    <string name="app_server_form_code_optional">Kode (opsional)</string>
+    <string name="app_server_form_use_password">Gunakan kata sandi</string>
+    <string name="app_server_form_use_code">Gunakan kode</string>
+    <string name="app_server_form_p2p_info">Terhubung dengan OpenCode Link menggunakan kunci perangkat terenkripsi.</string>
     <string name="app_server_form_hide_password_description">Sembunyikan kata sandi</string>
     <string name="app_server_form_show_password_description">Tampilkan kata sandi</string>
     <string name="app_server_form_connect">Hubungkan</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Pasangkan dengan %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Tautkan dengan komputer ini?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode akan terhubung menggunakan OpenCode Link dan beralih ke komputer ini.</string>
     <string name="app_pairing_confirm_try_one">OpenCode akan mencoba %1$s dan beralih ke alamat pertama yang merespons.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode akan dipasangkan dengan %1$s lalu beralih ke sana.</string>
     <string name="app_pairing_confirm_try_two">OpenCode akan mencoba %1$s dan %2$s lalu beralih ke alamat pertama yang merespons.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Terhubung ke %1$s</string>
-    <string name="app_pairing_invalid_code">Itu bukan kode pemasangan OpenCode. Buka Pengaturan › Pemasangan di OpenCode Desktop atau jalankan opencode pair --remote, lalu pindai kode QR atau tempel tautannya.</string>
+    <string name="app_pairing_invalid_code">Itu bukan kode pemasangan OpenCode. Buka Pengaturan › Tautan di OpenCode Desktop atau jalankan opencode link, lalu pindai kode QR atau tempel kodenya.</string>
     <string name="app_pairing_unusable_address">Tidak dapat menggunakan “%1$s” dari kode pemasangan ini: alamat tersebut %2$s.</string>
-    <string name="app_pairing_loopback">Server itu hanya menerima koneksi di localhost, jadi %1$s ini tidak bisa menjangkaunya. Buka Pengaturan › Pemasangan di OpenCode Desktop atau jalankan opencode pair --remote untuk terhubung dari jaringan mana pun.</string>
+    <string name="app_pairing_loopback">Server itu hanya menerima koneksi di localhost, jadi %1$s ini tidak dapat menjangkaunya. Buka Pengaturan › Tautan di OpenCode Desktop atau jalankan opencode link untuk terhubung dari jaringan mana pun.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Server tujuan berbagi tidak lagi tersimpan di perangkat ini. Hubungkan kembali, lalu bagikan lagi.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">terakhir digunakan</string>
-    <string name="app_server_form_hint_new">Tempel tautan dari `opencode pair --remote` untuk memasangkan, atau gunakan alamat dan kata sandi server OpenCode Anda. Nama pengguna biasanya opencode.</string>
+    <string name="app_server_form_hint_new">Hubungkan langsung melalui HTTP dengan alamat server dan kode opsional dari `opencode link`, atau beralih ke kata sandi.</string>
     <string name="app_server_form_hint_edit_paired">Perubahan disimpan setelah server terhubung. Server ini sudah dipasangkan, jadi kata sandinya berupa token sesi; pindai kode pemasangan baru alih-alih mengubahnya.</string>
+    <string name="app_server_form_hint_edit_p2p">Perubahan akan disimpan setelah server ini terhubung. Untuk menautkan ulang komputer ini, pindai kode baru dari Pengaturan › Tautan atau jalankan `opencode link`.</string>
     <string name="app_server_form_hint_edit">Perubahan disimpan setelah server terhubung.</string>
 </resources>

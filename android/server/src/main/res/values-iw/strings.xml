@@ -123,8 +123,11 @@
     <string name="server_error_load_server_details">לא ניתן לטעון את פרטי השרת</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">תוקף קוד הצימוד הזה פג או שהוא כבר נוצל. קישורי צימוד פועלים פעם אחת ותוקפם פג מהר — תצוגה מקדימה של קישור ב-Messages או ב-Slack עלולה לנצל אותם. קבל קוד חדש תחת הגדרות › צימוד ב-OpenCode Desktop או הפעל `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">תוקף קוד הצימוד הזה פג או שכבר נעשה בו שימוש. קישורי צימוד פועלים פעם אחת בלבד ותוקפם פג במהירות — תצוגה מקדימה לקישורים בהודעות או ב-Slack עלולה לנצל אותם. קבל קוד חדש דרך הגדרות › קישור ב-OpenCode Desktop או הרץ `opencode link`.</string>
     <string name="server_error_pairing_unsupported">לא ניתן לבצע צימוד כי השרת הזה לא תומך בקישורי צימוד. עדכן את OpenCode Desktop או את ה-CLI במחשב שלך, או הזן את השרת ידנית.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link אינו זמין במכשיר הזה. התחבר במקום זאת דרך \"הזן כתובת שרת\".</string>
+    <string name="server_error_p2p_relay_unavailable">לא ניתן להגיע לשרת הממסר של OpenCode Link. בדוק את החיבור שלך ונסה שוב.</string>
+    <string name="server_error_p2p_pair_failed">לא ניתן לקשר את המחשב הזה. קבל קוד חדש דרך הגדרות › קישור או הרץ `opencode link`, ואז נסה שוב.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">הזן כתובת URL תקינה של שרת (HTTP או HTTPS).</string>

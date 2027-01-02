@@ -36,6 +36,10 @@
     <string name="app_server_form_address">සේවාදායක ලිපිනය</string>
     <string name="app_server_form_username">පරිශීලක නම</string>
     <string name="app_server_form_password">මුරපදය (විකල්ප)</string>
+    <string name="app_server_form_code_optional">කේතය (විකල්ප)</string>
+    <string name="app_server_form_use_password">මුරපදය භාවිතා කරන්න</string>
+    <string name="app_server_form_use_code">කේතය භාවිතා කරන්න</string>
+    <string name="app_server_form_p2p_info">සංකේතනය කළ උපාංග යතුරක් භාවිතයෙන් OpenCode Link හරහා සම්බන්ධයි.</string>
     <string name="app_server_form_hide_password_description">මුරපදය සඟවන්න</string>
     <string name="app_server_form_show_password_description">මුරපදය පෙන්වන්න</string>
     <string name="app_server_form_connect">සම්බන්ධ කරන්න</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">%1$s සමඟ යුගල කරන්නද?</string>
+    <string name="app_pairing_confirm_link_title">මෙම පරිගණකය සමඟ සම්බන්ධ කරන්නද?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode Link භාවිතයෙන් OpenCode සම්බන්ධ වී මෙම පරිගණකයට මාරු වේ.</string>
     <string name="app_pairing_confirm_try_one">OpenCode %1$s වෙත සම්බන්ධ වීමට උත්සාහ කර මුලින්ම ප්‍රතිචාර දෙන ලිපිනයට මාරු වේ.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode %1$s සමඟ යුගල වී එයට මාරු වේ.</string>
     <string name="app_pairing_confirm_try_two">OpenCode %1$s සහ %2$s වෙත සම්බන්ධ වීමට උත්සාහ කර මුලින්ම ප්‍රතිචාර දෙන ලිපිනයට මාරු වේ.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">%1$s වෙත සම්බන්ධ වුණා</string>
-    <string name="app_pairing_invalid_code">එය OpenCode යුගල කිරීමේ කේතයක් නොවේ. OpenCode ඩෙස්ක්ටොප් හි සැකසීම් › යුගල කිරීම විවෘත කරන්න හෝ opencode pair --remote ධාවනය කරන්න, ඉන්පසු QR කේතය පරිලෝකනය කරන්න හෝ සබැඳිය අලවන්න.</string>
+    <string name="app_pairing_invalid_code">එය OpenCode යුගල කිරීමේ කේතයක් නොවේ. OpenCode Desktop හි සැකසීම් › Link විවෘත කර හෝ opencode link ධාවනය කර, ඉන්පසු QR කේතය පරිලෝකනය කරන්න හෝ කේතය අලවන්න.</string>
     <string name="app_pairing_unusable_address">මෙම යුගල කිරීමේ කේතයේ “%1$s” භාවිත කිරීමට නොහැකි විය: එය %2$s.</string>
-    <string name="app_pairing_loopback">එම සේවාදායකය localhost මත පමණක් සවන් දෙන නිසා, මෙම %1$s වෙතින් එයට ළඟා විය නොහැක. ඕනෑම ජාලයකින් සම්බන්ධ වීමට OpenCode ඩෙස්ක්ටොප් හි සැකසීම් › යුගල කිරීම විවෘත කරන්න හෝ opencode pair --remote ධාවනය කරන්න.</string>
+    <string name="app_pairing_loopback">එම සේවාදායකය localhost මත පමණක් ක්‍රියාත්මක වන බැවින්, මෙම %1$s වෙතින් එයට ප්‍රවේශ විය නොහැක. ඕනෑම ජාලයකින් සම්බන්ධ වීමට OpenCode Desktop හි සැකසීම් › Link විවෘත කරන්න හෝ opencode link ධාවනය කරන්න.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">ඔබ බෙදාගත් සේවාදායකය තවදුරටත් මෙම උපාංගයේ සුරැකී නැහැ. නැවත එයට සම්බන්ධ වී, යළි බෙදාගන්න.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">අවසන් වරට භාවිත කළ</string>
-    <string name="app_server_form_hint_new">යුගල කිරීමට `opencode pair --remote` පෙන්වන සබැඳිය අලවන්න, නැත්නම් ඔබේ OpenCode සේවාදායකයේ ලිපිනය සහ මුරපදය භාවිත කරන්න. පරිශීලක නම සාමාන්‍යයෙන් opencode වේ.</string>
+    <string name="app_server_form_hint_new">සේවාදායක ලිපිනයක් සහ `opencode link` වෙතින් ලැබෙන විකල්ප කේතයක් සමඟ HTTP හරහා සෘජුවම සම්බන්ධ වන්න, නැතහොත් මුරපදයකට මාරු වන්න.</string>
     <string name="app_server_form_hint_edit_paired">මෙම සේවාදායකයට සම්බන්ධ වූ විට වෙනස්කම් සුරැකේ. මෙය යුගල කළ සේවාදායකයක් නිසා එහි මුරපදය සැසි ටෝකනයකි; එය වෙනස් කරනවා වෙනුවට නව යුගල කිරීමේ කේතයක් පරිලෝකනය කරන්න.</string>
+    <string name="app_server_form_hint_edit_p2p">මෙම සේවාදායකය සම්බන්ධ වූ පසු වෙනස්කම් සුරැකේ. මෙම පරිගණකය නැවත සම්බන්ධ කිරීමට, සැකසීම් › Link වෙතින් නව කේතයක් පරිලෝකනය කරන්න හෝ `opencode link` ධාවනය කරන්න.</string>
     <string name="app_server_form_hint_edit">මෙම සේවාදායකයට සම්බන්ධ වූ විට වෙනස්කම් සුරැකේ.</string>
 </resources>

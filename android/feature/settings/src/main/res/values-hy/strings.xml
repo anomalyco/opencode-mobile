@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Տեղադրել</string>
     <string name="settings_pairing_no_camera_title">Տեսախցիկը հասանելի չէ</string>
-    <string name="settings_pairing_no_camera_message">Պատճենեք համակարգչում `opencode pair` հրամանի ցուցադրած հղումը և տեղադրեք այստեղ։</string>
+    <string name="settings_pairing_no_camera_message">Պատճենեք ձեր համակարգչում `opencode link`-ի արտածած կոդը կամ հղումը, ապա տեղադրեք այստեղ։</string>
     <string name="settings_pairing_camera_off_title">Տեսախցիկի հասանելիությունն անջատված է</string>
-    <string name="settings_pairing_camera_off_message">Կարգավորումներում թույլատրեք տեսախցիկի հասանելիությունը՝ QR կոդը սկանավորելու համար, կամ տեղադրեք `opencode pair` հրամանի ցուցադրած հղումը։</string>
+    <string name="settings_pairing_camera_off_message">Կարգավորումներում թույլատրեք տեսախցիկի հասանելիությունը՝ QR կոդը սկանավորելու համար, կամ տեղադրեք `opencode link`-ի արտածած կոդը կամ հղումը։</string>
     <string name="settings_pairing_nothing_to_paste_title">Տեղադրելու բան չկա</string>
-    <string name="settings_pairing_nothing_to_paste_message">Սեղմատախտակում զուգակցման հղում չկա։ Պատճենեք opencode pair հրամանի ցուցադրած հղումը և կրկին փորձեք։</string>
+    <string name="settings_pairing_nothing_to_paste_message">Ձեր սեղմատախտակում զուգակցման կոդ կամ հղում չկա։ Պատճենեք opencode link-ի արտածածը, ապա կրկին փորձեք։</string>
     <string name="settings_pairing_point_camera">Տեսախցիկն ուղղեք դեպի QR կոդը</string>
     <string name="settings_pairing_paste_link">Տեղադրել զուգակցման հղումը</string>
-    <string name="settings_pairing_computer_hint">Համակարգչում բացեք OpenCode-ի Կարգավորումներ → Զուգակցում բաժինը կամ տերմինալում գործարկեք %1$s։</string>
+    <string name="settings_pairing_computer_hint">Մյուս համակարգչում բացեք Կարգավորումներ › Կապում → Կապել սարքը, գործարկեք %1$s կամ TUI-ում մուտքագրեք /link։</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Միացման ախտորոշում</string>
     <string name="settings_diagnosis_footer">Ստուգում է այս %1$sի ցանցը, DNS-ը և պորտը՝ պարզելու, թե ինչն է խանգարում միացմանը։</string>

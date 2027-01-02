@@ -115,6 +115,7 @@ private fun eventSource(server: OpenCodeServer, waiting: AtomicInteger): Flow<Op
     val poolReset = PoolResetWatch(link)
     launch(Dispatchers.IO) {
         try {
+            if (server.hasP2P) dependency(ai.opencode.server.p2p.P2pClient).register(server)
             val url = server.endpoint("/api/event") ?: throw OpenCodeClientError(localized(R.string.server_error_invalid_url))
             val builder = Request.Builder().url(url).header("Accept", "text/event-stream")
             server.authorize(builder)

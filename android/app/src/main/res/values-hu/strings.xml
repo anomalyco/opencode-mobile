@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Szerver címe</string>
     <string name="app_server_form_username">Felhasználónév</string>
     <string name="app_server_form_password">Jelszó (nem kötelező)</string>
+    <string name="app_server_form_code_optional">Kód (nem kötelező)</string>
+    <string name="app_server_form_use_password">Jelszó használata</string>
+    <string name="app_server_form_use_code">Kód használata</string>
+    <string name="app_server_form_p2p_info">OpenCode Linkkel csatlakoztatva, titkosított eszközkulccsal.</string>
     <string name="app_server_form_hide_password_description">Jelszó elrejtése</string>
     <string name="app_server_form_show_password_description">Jelszó megjelenítése</string>
     <string name="app_server_form_connect">Csatlakozás</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Párosítja ezzel: %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Összekapcsolja ezzel a számítógéppel?</string>
+    <string name="app_pairing_confirm_link_message">Az OpenCode csatlakozik az OpenCode Link segítségével, és erre a számítógépre vált.</string>
     <string name="app_pairing_confirm_try_one">Az OpenCode kipróbálja ezt: %1$s, és az első válaszoló címre vált.</string>
     <string name="app_pairing_confirm_pair_one">Az OpenCode párosít ezzel: %1$s, majd átvált rá.</string>
     <string name="app_pairing_confirm_try_two">Az OpenCode kipróbálja ezeket: %1$s és %2$s, és az első válaszolóra vált.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Csatlakoztatva: %1$s</string>
-    <string name="app_pairing_invalid_code">Ez nem OpenCode párosítási kód. Nyissa meg a Beállítások › Párosítás menüpontot az OpenCode Desktopban, vagy futtassa az opencode pair --remote parancsot, majd olvassa be a QR-kódot, vagy illessze be a linket.</string>
+    <string name="app_pairing_invalid_code">Ez nem OpenCode párosítási kód. Nyissa meg a Beállítások › Link menüpontot az OpenCode Desktopban, vagy futtassa az opencode link parancsot, majd olvassa be a QR-kódot, vagy illessze be a kódot.</string>
     <string name="app_pairing_unusable_address">A párosítási kódban lévő „%1$s” nem használható: %2$s.</string>
-    <string name="app_pairing_loopback">Az a kiszolgáló csak a localhost címen figyel, így ez a %1$s nem éri el. Nyissa meg a Beállítások › Párosítás menüpontot az OpenCode Desktopban, vagy futtassa az opencode pair --remote parancsot, hogy bármelyik hálózatról csatlakozhasson.</string>
+    <string name="app_pairing_loopback">Az a szerver csak a localhoston figyel, így ez a %1$s nem éri el. Nyissa meg a Beállítások › Link menüpontot az OpenCode Desktopban, vagy futtassa az opencode link parancsot, hogy bármelyik hálózatról csatlakozhasson.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">A megosztáshoz használt kiszolgáló már nincs mentve ezen az eszközön. Csatlakozzon hozzá újra, majd ismételje meg a megosztást.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">legutóbb használt</string>
-    <string name="app_server_form_hint_new">A párosításhoz illessze be az `opencode pair --remote` által kiírt linket, vagy adja meg az OpenCode-kiszolgáló címét és jelszavát. A felhasználónév általában opencode.</string>
+    <string name="app_server_form_hint_new">Csatlakozzon közvetlenül HTTP-n keresztül a szerver címével és az `opencode link` opcionális kódjával, vagy váltson jelszóra.</string>
     <string name="app_server_form_hint_edit_paired">A módosításokat a kiszolgálóhoz való csatlakozáskor mentjük. Ez párosított kiszolgáló, így a jelszava egy munkamenettoken; módosítás helyett olvasson be új párosítási kódot.</string>
+    <string name="app_server_form_hint_edit_p2p">A módosítások mentődnek, amint ez a szerver csatlakozik. A számítógép újbóli összekapcsolásához olvasson be egy új kódot a Beállítások › Link menüpontból, vagy futtassa az `opencode link` parancsot.</string>
     <string name="app_server_form_hint_edit">A módosításokat a kiszolgálóhoz való csatlakozáskor mentjük.</string>
 </resources>

@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Ngjit</string>
     <string name="settings_pairing_no_camera_title">Nuk ka kamerë të disponueshme</string>
-    <string name="settings_pairing_no_camera_message">Kopjo lidhjen që shfaq `opencode pair` në kompjuterin tënd, pastaj ngjite këtu.</string>
+    <string name="settings_pairing_no_camera_message">Kopjo kodin ose lidhjen që shfaq `opencode link` në kompjuterin tënd, pastaj ngjite këtu.</string>
     <string name="settings_pairing_camera_off_title">Qasja te kamera është çaktivizuar</string>
-    <string name="settings_pairing_camera_off_message">Lejo qasjen te kamera te Cilësimet për të skanuar kodin QR, ose ngjit lidhjen që shfaq `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">Lejo qasjen në kamerë te Cilësimet për të skanuar kodin QR, ose ngjit kodin apo lidhjen që shfaq `opencode link`.</string>
     <string name="settings_pairing_nothing_to_paste_title">Asgjë për të ngjitur</string>
-    <string name="settings_pairing_nothing_to_paste_message">Nuk ke lidhje çiftimi në kujtesën e fragmenteve. Kopjo lidhjen që shfaq opencode pair, pastaj provo sërish.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Në kujtesën e fragmenteve nuk ka kod ose lidhje çiftimi. Kopjo atë që shfaq opencode link, pastaj provo sërish.</string>
     <string name="settings_pairing_point_camera">Drejto kamerën nga kodi QR</string>
     <string name="settings_pairing_paste_link">Ngjit lidhjen e çiftimit</string>
-    <string name="settings_pairing_computer_hint">Në kompjuterin tënd, hap Cilësimet → Çiftimi në OpenCode, ose ekzekuto %1$s në një terminal.</string>
+    <string name="settings_pairing_computer_hint">Në kompjuterin tjetër, hap Cilësimet › Lidhja → Lidh pajisjen, ekzekuto %1$s ose shkruaj /link në TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Diagnostika e lidhjes</string>
     <string name="settings_diagnosis_footer">Kontrollon rrjetin, DNS-në dhe portën për këtë %1$s për të gjetur çfarë po e pengon lidhjen.</string>

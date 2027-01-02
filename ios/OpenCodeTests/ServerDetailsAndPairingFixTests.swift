@@ -273,14 +273,14 @@ struct ServerDetailsAndPairingFixTests {
 
   @Test func pairingErrorCopyMentionsDesktopAndCLIWithCurlyApostrophes() {
     #expect(invalidPairingCodeMessage.contains("That isn’t an OpenCode pairing code."))
-    #expect(invalidPairingCodeMessage.contains("Settings › Pairing"))
-    #expect(invalidPairingCodeMessage.contains("opencode pair --remote"))
+    #expect(invalidPairingCodeMessage.contains("Settings › Link"))
+    #expect(invalidPairingCodeMessage.contains("opencode link"))
     #expect(!invalidPairingCodeMessage.contains("'"))
     #expect(!invalidPairingCodeMessage.contains("`"))
 
     #expect(loopbackPairingMessage.contains("only listens on localhost"))
-    #expect(loopbackPairingMessage.contains("Settings › Pairing"))
-    #expect(loopbackPairingMessage.contains("opencode pair --remote"))
+    #expect(loopbackPairingMessage.contains("Settings › Link"))
+    #expect(loopbackPairingMessage.contains("opencode link"))
     #expect(!loopbackPairingMessage.contains("'"))
     #expect(!loopbackPairingMessage.contains("`"))
 
@@ -290,8 +290,8 @@ struct ServerDetailsAndPairingFixTests {
     #expect(expired.statusCode == 401)
     #expect(expired.message.hasPrefix("Couldn’t pair"))
     #expect(expired.message.contains("expired"))
-    #expect(expired.message.contains("Settings › Pairing"))
-    #expect(expired.message.contains("opencode pair --remote"))
+    #expect(expired.message.contains("Settings › Link"))
+    #expect(expired.message.contains("opencode link"))
     #expect(!expired.message.contains("'"))
     #expect(!expired.message.contains("`"))
 

@@ -34,6 +34,9 @@ import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.Headers
 import okhttp3.MediaType.Companion.toMediaType
+import ai.opencode.core.dependencies.dependency
+import ai.opencode.server.p2p.P2pClient
+import ai.opencode.server.p2p.withLiveP2pTransport
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.asRequestBody
@@ -129,6 +132,7 @@ class ShareSender(
     suspend fun send(request: ShareSendRequest): String {
         val total = request.files.sumOf { it.size }
         if (total > MAXIMUM_FILE_BYTES) throw ShareSendFailure.TooLarge
+        if (server.hasP2P) dependency(P2pClient).register(server)
         // Files get time to upload on top of the retry budget.
         val deadline = now() + budget + (if (request.files.isEmpty()) Duration.ZERO else UPLOAD_ALLOWANCE)
         val target = request.target
@@ -382,6 +386,7 @@ class ShareSender(
 
         private val client: OkHttpClient by lazy {
             OkHttpClient.Builder()
+                .withLiveP2pTransport()
                 .connectTimeout(0, TimeUnit.MILLISECONDS)
                 .readTimeout(0, TimeUnit.MILLISECONDS)
                 .writeTimeout(0, TimeUnit.MILLISECONDS)

@@ -19,10 +19,19 @@ nonisolated struct ConnectionProbeClient: Sendable {
 }
 
 nonisolated extension ConnectionProbeClient: DependencyKey {
+  private static let p2pSession: URLSession = {
+    let config = URLSessionConfiguration.ephemeral
+    config.waitsForConnectivity = false
+    P2pURLProtocol.install(on: config)
+    return URLSession(configuration: config)
+  }()
+
   static let liveValue = Self(
     check: { server in
       @Dependency(\.serverLink) var link
-      return try await liveCheck(server: link.resolve(server))
+      let resolved = link.resolve(server)
+      if resolved.isP2PURL { P2pClient.registerLive(resolved) }
+      return try await liveCheck(server: resolved)
     },
     reverseName: { address in
       await Task.detached(priority: .utility) { ConnectionProbeClient.reverseLookup(address) }.value
@@ -40,7 +49,12 @@ nonisolated extension ConnectionProbeClient: DependencyKey {
   static func liveCheck(
     server: OpenCodeServer,
     contact: ServerContact = .shared,
-    send: @Sendable (URLRequest) async throws -> (Data, URLResponse) = { try await URLSession.shared.data(for: $0) }
+    send: @Sendable (URLRequest) async throws -> (Data, URLResponse) = { request in
+      if let url = request.url, P2pURLProtocol.serverPubHex(for: url) != nil {
+        return try await p2pSession.data(for: request)
+      }
+      return try await URLSession.shared.data(for: request)
+    }
   ) async throws -> Answer {
     let request = try Self.request(for: server)
     let clock = ContinuousClock()

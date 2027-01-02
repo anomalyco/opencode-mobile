@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">Kundi ikki lesa ambætaraupplýsingar inn</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Henda paringarkotan er gingin út ella er longu brúkt. Paringarleinkjur virka einaferð og ganga skjótt út – leinkjuforskoðanir í Messages ella Slack kunnu brúka tær upp. Fá eina nýggja kotu undir Innstillingar › Paring í OpenCode Desktop ella koyr `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Henda paringarkotan er útgingin ella longu brúkt. Paringarleinkjur rigga bert einaferð og ganga skjótt út – forskoðan av leinkjum í Messages ella Slack kann brúka tær upp. Fá eina nýggja kotu undir Innstillingar › Link í OpenCode Desktop ella koyr `opencode link`.</string>
     <string name="server_error_pairing_unsupported">Kundi ikki para, tí hesin ambætarin stuðlar ikki paringarleinkjum. Dagfør OpenCode Desktop ella CLI á telduni hjá tær, ella skriva ambætaran inn við hond.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link er ikki tøkt á hesi eindini. Set heldur samband við at velja Skriva ambætaraadressu.</string>
+    <string name="server_error_p2p_relay_unavailable">Kundi ikki fáa samband við relay-ambætaran hjá OpenCode Link. Kanna títt samband og royn aftur.</string>
+    <string name="server_error_p2p_pair_failed">Kundi ikki seta samband við ta telduna. Fá eina nýggja kotu undir Innstillingar › Link ella koyr `opencode link`, og royn síðani aftur.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Skriva eina gilda HTTP- ella HTTPS-URL til ambætaran.</string>

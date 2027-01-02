@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">سرور دیاں تفصیلاں لوڈ نئیں ہو سکیاں</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">ایس پیئرنگ کوڈ دی مدت ختم ہو گئی اے یا ایہہ پہلاں ای ورتیا جا چکیا اے۔ پیئرنگ لنک صرف اک واری کم کردے نیں تے جلدی ختم ہو جاندے نیں—Messages یا Slack وچ لنک دے پیش نظارے ایہناں نوں ورت لیندے نیں۔ OpenCode Desktop وچ ترتیبات › پیئرنگ توں نواں کوڈ لوو یا `opencode pair --remote` چلاؤ۔</string>
+    <string name="server_error_pairing_expired">ایس پیئرنگ کوڈ دی میعاد مُک گئی اے یا ایہہ پہلاں ای ورتیا جا چکیا اے۔ پیئرنگ لنک صرف اک واری کم کردے نیں تے چھیتی مُک جاندے نیں—Messages یا Slack وچ لنک پیش نظارے ایہناں نوں ورت سکدے نیں۔ OpenCode ڈیسک ٹاپ وچ ترتیبات › لنک توں نواں کوڈ لوو یا `opencode link` چلاؤ۔</string>
     <string name="server_error_pairing_unsupported">پیئر نئیں ہو سکیا کیونکہ ایہہ سرور پیئرنگ لنکس نوں سپورٹ نئیں کردا۔ اپنے کمپیوٹر تے OpenCode Desktop یا CLI اپ ڈیٹ کرو، یا سرور دستی درج کرو۔</string>
+    <string name="server_error_p2p_unavailable">ایس ڈیوائس تے OpenCode Link دستیاب نئیں۔ ایہدے بجائے \"سرور دا پتہ درج کرو\" وچ سرور دا پتہ ورت کے جوڑو۔</string>
+    <string name="server_error_p2p_relay_unavailable">OpenCode Link ریلے نال رابطہ نئیں ہو سکیا۔ اپنا کنکشن چیک کرو تے فیر کوشش کرو۔</string>
+    <string name="server_error_p2p_pair_failed">اوس کمپیوٹر نال لنک نئیں ہو سکیا۔ ترتیبات › لنک توں نواں کوڈ لوو یا `opencode link` چلاؤ، تے فیر کوشش کرو۔</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">درست HTTP یا HTTPS سرور URL درج کرو۔</string>

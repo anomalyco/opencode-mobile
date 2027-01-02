@@ -1,4 +1,7 @@
+import BloodP2PKit
+import ComposableArchitecture
 import Foundation
+import UIKit
 
 nonisolated extension OpenCodeClient {
   /// Whether this address answers as this server. Probes race every address
@@ -11,14 +14,58 @@ nonisolated extension OpenCodeClient {
   /// include one of ours.
   @concurrent
   static func requestHealth(_ server: OpenCodeServer) async throws(OpenCodeClientError) {
+    let timeout: TimeInterval = if server.isP2PURL {
+      server.isP2POnly ? ServerLinkStore.p2pOnlyProbeTimeout : ServerLinkStore.p2pProbeTimeout
+    } else {
+      ServerLinkStore.probeTimeout
+    }
     let info: ServerInfoPayload = try await request(
-      path: "/api/info", timeout: ServerLinkStore.probeTimeout, retry: .once,
+      path: "/api/info", timeout: timeout, retry: .once,
       followsRedirects: false, isConnectionProbe: true, server: server
     )
     guard info.identifies(server) else {
       throw OpenCodeClientError(message: "A different OpenCode server answered at this address.")
     }
     await OpenCodeReadCache.shared.storeServerVersion(info.version, for: server.persistenceID)
+  }
+
+  @concurrent
+  static func requestServerInfo(_ server: OpenCodeServer, timeout: TimeInterval) async throws(OpenCodeClientError) -> ServerInfoPayload {
+    try await request(
+      path: "/api/info", timeout: timeout, retry: .once,
+      followsRedirects: false, isConnectionProbe: true, server: server,
+      cachePolicy: .reloadIgnoringLocalCacheData
+    )
+  }
+
+  @concurrent
+  static func requestRegisterDeviceKey(
+    _ server: OpenCodeServer,
+    key: String,
+    name: String?,
+    platform: String
+  ) async throws(OpenCodeClientError) -> DeviceSelfKeyPayload {
+    struct Body: Encodable {
+      var key: String
+      var name: String?
+      var platform: String
+    }
+    let trimmedName = name?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let response: DataPayload<DeviceSelfKeyPayload> = try await request(
+      path: "/api/experimental/device/self/key",
+      method: "PUT",
+      body: encodedBody(Body(
+        key: key,
+        name: trimmedName?.isEmpty == false ? trimmedName : nil,
+        platform: platform
+      )),
+      timeout: 10,
+      idempotency: .idempotent,
+      retry: .once,
+      followsRedirects: false,
+      server: server
+    )
+    return response.data
   }
 
   private struct DefaultLocationPayload: Decodable, Sendable { var directory: String }
@@ -32,12 +79,97 @@ nonisolated extension OpenCodeClient {
     return directory
   }
 
+  static func p2pPairingError(_ error: P2pError) -> OpenCodeClientError {
+    switch error {
+    case .codeUnavailable(.used):
+      return OpenCodeClientError(
+        message: "That code was already used. Create a new one in Settings › Link.",
+        statusCode: 401
+      )
+    case .codeUnavailable(.closed):
+      return OpenCodeClientError(
+        message: "That code was cancelled or expired. Create a new one in Settings › Link.",
+        statusCode: 401
+      )
+    case .notFound:
+      return OpenCodeClientError(
+        message: "Couldn’t find that link code. It may have expired. Create a new one in Settings › Link or run opencode link.",
+        statusCode: 401
+      )
+    case .invalidCode:
+      return OpenCodeClientError(
+        message: "That isn’t a valid OpenCode link code. Create a new one in Settings › Link or run opencode link."
+      )
+    case .relayUnavailable:
+      return OpenCodeClientError(
+        message: "Couldn’t reach the OpenCode Link relay. Check your connection and try again."
+      )
+    default:
+      return OpenCodeClientError(message: "Couldn’t link with the computer: \(error.description)")
+    }
+  }
+
   @concurrent
   static func requestRedeemPairing(_ link: OpenCodePairingLink) async throws(OpenCodeClientError) -> OpenCodeServer {
+    @Dependency(\.p2pClient) var p2pClient
+    let candidates = link.redeemOrigins
+
+    if !link.directHTTP, link.isPairToken, p2pClient.isAvailable() {
+      let deviceName = await MainActor.run {
+        let raw = UIDevice.current.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return raw.isEmpty ? ThisDevice.name : raw
+      }
+      var enrolled: EnrolledServer?
+      do {
+        enrolled = try await p2pClient.pair(link.code, link.relays, deviceName)
+      } catch let p2pError as P2pError {
+        let canFallback = !candidates.isEmpty && !link.isLoopback && p2pError.allowsHTTPFallback
+        if !canFallback {
+          if link.isLoopback && p2pError.allowsHTTPFallback {
+            let message = await MainActor.run { loopbackPairingMessage }
+            throw OpenCodeClientError(message: message)
+          }
+          throw p2pPairingError(p2pError)
+        }
+      } catch {
+        throw OpenCodeClientError(message: "Couldn’t link with the computer.")
+      }
+
+      if let enrolled {
+        var server = OpenCodeServer(
+          url: "p2p://\(enrolled.serverPeerIDHex)",
+          username: "opencode",
+          password: "",
+          name: link.name,
+          reportedHostname: enrolled.serverName,
+          p2pPeerID: enrolled.serverPeerIDHex,
+          p2pRelays: enrolled.relayURLs,
+          p2pDeviceID: enrolled.deviceID
+        )
+        p2pClient.register(server)
+        // The single-use pairing code is already spent; keep the enrolled server
+        // even if this initial metadata probe fails.
+        if let info = try? await requestServerInfo(server, timeout: ServerLinkStore.p2pOnlyProbeTimeout) {
+          if server.reportedHostname == nil {
+            server.reportedHostname = info.hostname.flatMap(OpenCodeServer.displayName(fromHostname:))
+          }
+          await OpenCodeReadCache.shared.storeServerVersion(info.version, for: server.persistenceID)
+        }
+        return server
+      }
+    }
+
+    guard !candidates.isEmpty else {
+      throw OpenCodeClientError(message: "Couldn’t link because OpenCode Link isn’t available.")
+    }
+    if link.isLoopback {
+      let message = await MainActor.run { loopbackPairingMessage }
+      throw OpenCodeClientError(message: message)
+    }
+
     // Which address the phone can reach depends on its network, so every
     // listed one is tried at once. The code is single-use: at most one
     // redemption succeeds, and the others fail with 401 or a network error.
-    let candidates = link.redeemOrigins
     let outcome = await withTaskGroup(
       of: Result<OpenCodeServer, OpenCodeClientError>.self,
       returning: Result<OpenCodeServer, OpenCodeClientError>.self
@@ -49,7 +181,7 @@ nonisolated extension OpenCodeClient {
           do throws(OpenCodeClientError) {
             // The server spends the code as the request arrives, so giving up early
             // leaves only a used code. A first request through a remote tunnel
-            // (`opencode pair --remote`) takes several seconds on a slow network.
+            // (`opencode link`) takes several seconds on a slow network.
             // A GET, but it spends the code: never sent twice, and never follows redirects.
             let session: PairingSessionPayload = try await request(
               path: "/auth/connect/\(link.code)", timeout: 15, idempotency: .unsafe, retry: .once,
@@ -97,6 +229,9 @@ nonisolated extension OpenCodeClient {
       .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "/")) }
       .filter { !OpenCodeServer.isLoopback($0) && OpenCodeServer(url: $0, username: "", password: "").endpoint(path: "/") != nil }
       .filter { seen.insert($0).inserted }
+    if link.directHTTP {
+      server.directHTTP = true
+    }
     return server
   }
 
@@ -106,7 +241,7 @@ nonisolated extension OpenCodeClient {
     let details = failures.flatMap(\.connectionFailures)
     if failures.contains(where: { $0.statusCode == 401 }) {
       return OpenCodeClientError(
-        message: "Couldn’t pair because this code expired or was already used. Pairing links work once and expire quickly—link previews in Messages or Slack can use them up. Open Settings › Pairing in OpenCode Desktop or run opencode pair --remote to generate a fresh code.",
+        message: "Couldn’t pair because this code expired or was already used. Pairing links work once and expire quickly—link previews in Messages or Slack can use them up. Open Settings › Link in OpenCode Desktop or run opencode link to generate a fresh code.",
         statusCode: 401, connectionFailures: details
       )
     }
@@ -133,8 +268,10 @@ nonisolated extension OpenCodeClient {
       struct Output: Decodable, Sendable { var publicKey: String }
       var output: Output
     }
-    guard let secure = server.candidateURLs.first(where: { URLComponents(string: $0)?.scheme?.lowercased() == "https" }) else {
-      throw OpenCodeClientError(message: "Encrypted notification previews need an HTTPS server connection.")
+    guard let secure = server.candidateURLs.first(where: {
+      OpenCodeServer.parseP2PURL($0) != nil || URLComponents(string: $0)?.scheme?.lowercased() == "https"
+    }) else {
+      throw OpenCodeClientError(message: "Encrypted notification previews need an HTTPS or OpenCode Link connection.")
     }
     let response: Reply = try await request(
       path: "/api/rpc/mobile-notifications/pair", method: "POST",

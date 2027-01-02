@@ -462,6 +462,15 @@ nonisolated extension OpenCodeClient {
           failurePhase: DiagnosticsErrorCategory(error) == .cancelled ? .cancelled : delegate?.failurePhase
         )
       }
+      let nsError = error as NSError
+      if nsError.domain == NSURLErrorDomain,
+         nsError.code == URLError.userAuthenticationRequired.rawValue,
+         P2pURLProtocol.serverPubHex(for: url) != nil {
+        AppLog.network.notice("\(method) \(loggablePath(path)): P2P peer rejected credentials after \((ContinuousClock.now - started).logSummary)")
+        var rejected = OpenCodeClientError(message: OpenCodeClientError.rejectedCredentialsMessage, statusCode: 401)
+        rejected.urlErrorCode = nsError.code
+        throw rejected
+      }
       let interrupted = error is LinkChanged && !Task.isCancelled
       let transport = interrupted ? TransportFailure.interrupted : TransportFailure(error, requestURL: url, contact: .shared)
       if transport == .timedOut, !longPoll, !isConnectionProbe, !NetworkRetry.environment.isOffline() { link.noteTimeout() }
@@ -474,7 +483,6 @@ nonisolated extension OpenCodeClient {
       // transport, so no loop retries them.
       var failure = transport.map(OpenCodeClientError.unreachable)
         ?? OpenCodeClientError(message: OpenCodeClientError.unreachableMessage)
-      let nsError = error as NSError
       failure.urlErrorCode = nsError.domain == NSURLErrorDomain ? nsError.code : nil
       throw failure
     }

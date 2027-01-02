@@ -318,14 +318,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Dán</string>
     <string name="settings_pairing_no_camera_title">Không có camera</string>
-    <string name="settings_pairing_no_camera_message">Sao chép liên kết mà `opencode pair` hiển thị trên máy tính, rồi dán vào đây.</string>
+    <string name="settings_pairing_no_camera_message">Sao chép mã hoặc liên kết mà `opencode link` hiển thị trên máy tính của bạn, rồi dán vào đây.</string>
     <string name="settings_pairing_camera_off_title">Quyền truy cập camera đang tắt</string>
-    <string name="settings_pairing_camera_off_message">Cho phép truy cập camera trong Cài đặt để quét mã QR, hoặc dán liên kết mà `opencode pair` hiển thị.</string>
+    <string name="settings_pairing_camera_off_message">Cho phép truy cập camera trong Cài đặt để quét mã QR, hoặc dán mã hoặc liên kết mà `opencode link` hiển thị.</string>
     <string name="settings_pairing_nothing_to_paste_title">Không có gì để dán</string>
-    <string name="settings_pairing_nothing_to_paste_message">Bảng tạm không có liên kết ghép cặp. Sao chép liên kết mà opencode pair hiển thị, rồi thử lại.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Bảng tạm không có mã hoặc liên kết ghép cặp. Hãy sao chép mã hoặc liên kết mà opencode link hiển thị, rồi thử lại.</string>
     <string name="settings_pairing_point_camera">Hướng camera vào mã QR</string>
     <string name="settings_pairing_paste_link">Dán liên kết ghép cặp</string>
-    <string name="settings_pairing_computer_hint">Trên máy tính, mở Cài đặt → Ghép cặp trong OpenCode, hoặc chạy %1$s trong terminal.</string>
+    <string name="settings_pairing_computer_hint">Trên máy tính kia, mở Cài đặt › Liên kết → Liên kết thiết bị, chạy %1$s, hoặc nhập /link trong TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Chẩn đoán kết nối</string>
     <string name="settings_diagnosis_footer">Kiểm tra mạng, DNS và cổng của %1$s này để tìm nguyên nhân cản trở kết nối.</string>

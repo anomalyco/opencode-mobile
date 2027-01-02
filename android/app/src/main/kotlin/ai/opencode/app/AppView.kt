@@ -249,7 +249,7 @@ private fun ResonanceOverlay(store: StoreOf<AppFeature.State, AppFeature.Action>
     // Fading out, it keeps the page it left on.
     val screen = if (isLeaving) shown else current
     val entry by store.observe {
-        ResonanceManualEntry(it.serverURL, it.serverName, it.username, it.password, it.headers, it.headerProblem)
+        ResonanceManualEntry(it.serverURL, it.serverName, it.username, it.password, it.headers, it.headerProblem, it.directHTTPCode, it.usePasswordAuth)
     }
     val edited = { store.send(AppFeature.Action.Resonance(ResonanceFeature.Action.ManualLinkEdited)) }
     // Its own touches only: the Home loading under it stays out of reach.
@@ -272,6 +272,14 @@ private fun ResonanceOverlay(store: StoreOf<AppFeature.State, AppFeature.Action>
             },
             onHeadersChange = {
                 store.send(AppFeature.Action.HeadersChanged(it))
+                edited()
+            },
+            onCodeChange = {
+                store.send(AppFeature.Action.DirectHTTPCodeChanged(it))
+                edited()
+            },
+            onUsePasswordAuthChange = {
+                store.send(AppFeature.Action.UsePasswordAuthChanged(it))
                 edited()
             },
             send = { store.send(AppFeature.Action.Resonance(it)) },
@@ -713,94 +721,149 @@ private fun ServerFormSheet(store: StoreOf<AppFeature.State, AppFeature.Action>)
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             state.errorMessage?.let { ConnectionErrorCard(store, it, announces = false) }
-            OpenCodeTextField(
-                value = state.serverName,
-                onValueChange = { store.send(AppFeature.Action.ServerNameChanged(it)) },
-                label = stringResource(R.string.app_server_form_name),
-                // Blank keeps the name the address gives, shown as the prompt.
-                placeholder = state.credentialNamePrompt,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, autoCorrectEnabled = false, imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OpenCodeTextField(
-                value = state.serverURL,
-                onValueChange = { store.send(AppFeature.Action.ServerURLChanged(it)) },
-                label = stringResource(R.string.app_server_form_address),
-                placeholder = "http://192.168.1.20:4096",
-                textStyle = OpenCodeTextFieldDefaults.textStyle.copy(textDirection = TextDirection.Ltr),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false, imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OpenCodeTextField(
-                value = state.username,
-                onValueChange = { store.send(AppFeature.Action.UsernameChanged(it)) },
-                label = stringResource(R.string.app_server_form_username),
-                placeholder = "opencode",
-                textStyle = OpenCodeTextFieldDefaults.textStyle.copy(textDirection = TextDirection.Ltr),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            // A new field each time the password is shown or hidden: Compose keeps a field's first
-            // password flag (foundation 1.12's `CoreTextFieldSemanticsModifierNode` never stores a
-            // new one), so TalkBack would read a shown password as hidden. Input focus carries over
-            // to the new field; the eye sits over it, outside the swap, so TalkBack's focus stays
-            // on it.
-            Box {
-                androidx.compose.runtime.key(revealsPassword) {
-                    OpenCodeTextField(
-                        // Its own value, so the new field keeps the caret where it was.
-                        value = if (passwordValue.text == state.password) passwordValue else TextFieldValue(state.password, TextRange(state.password.length)),
-                        onValueChange = {
-                            passwordValue = it
-                            if (it.text != state.password) store.send(AppFeature.Action.PasswordChanged(it.text))
-                        },
-                        label = stringResource(R.string.app_server_form_password),
-                        placeholder = stringResource(R.string.app_server_form_password),
-                        textStyle = OpenCodeTextFieldDefaults.textStyle.copy(textDirection = TextDirection.Ltr),
-                        singleLine = true,
-                        visualTransformation = if (revealsPassword) VisualTransformation.None else PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = if (revealsPassword) KeyboardType.Text else KeyboardType.Password,
-                            autoCorrectEnabled = false,
-                            imeAction = ImeAction.Go,
-                        ),
-                        keyboardActions = KeyboardActions(onGo = {
-                            if (!isConnectDisabled) {
-                                dismissKeyboard()
-                                store.send(AppFeature.Action.ConnectButtonTapped)
-                            }
-                        }),
-                        trailingIcon = { Spacer(Modifier.size(OpenCodeMinTapTarget)) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(passwordFocus)
-                            .onFocusChanged { isPasswordFocused = it.isFocused },
-                    )
-                }
-                // The label sits above the field: the eye centres on the field's 48 dp row.
-                Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomEnd) {
-                    OpenCodeIconButton(
-                        symbol = if (revealsPassword) SFSymbol.EyeSlash else SFSymbol.Eye,
-                        contentDescription = if (revealsPassword) stringResource(R.string.app_server_form_hide_password_description) else stringResource(R.string.app_server_form_show_password_description),
-                        onClick = {
-                            refocusesPassword = isPasswordFocused
-                            // Through the eye, where TalkBack's focus already is: the old field's focus
-                            // would otherwise fall to the drag handle, and TalkBack's with it.
-                            if (isPasswordFocused) eyeFocus.requestFocus()
-                            revealsPassword = !revealsPassword
-                        },
-                        style = OpenCodeIconButtonStyle.Standard,
-                        modifier = Modifier.focusRequester(eyeFocus),
-                    )
+            val editing = state.editingSavedServer
+            val isP2POnlyEdit = editing?.isP2POnly == true
+            val showsPasswordFields = !isP2POnlyEdit && (editing != null || state.usePasswordAuth)
+            val showsDirectCodeField = editing == null && !state.usePasswordAuth
+            if (editing != null) {
+                OpenCodeTextField(
+                    value = state.serverName,
+                    onValueChange = { store.send(AppFeature.Action.ServerNameChanged(it)) },
+                    label = stringResource(R.string.app_server_form_name),
+                    placeholder = state.credentialNamePrompt,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, autoCorrectEnabled = false, imeAction = if (isP2POnlyEdit) ImeAction.Done else ImeAction.Next),
+                    keyboardActions = KeyboardActions(onDone = {
+                        if (isP2POnlyEdit && !isConnectDisabled) {
+                            dismissKeyboard()
+                            store.send(AppFeature.Action.ConnectButtonTapped)
+                        }
+                    }),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (isP2POnlyEdit) {
+                Text(
+                    stringResource(R.string.app_server_form_p2p_info),
+                    style = OpenCodeTextStyles.callout,
+                    color = OpenCodeTheme.colors.secondaryText,
+                )
+            } else {
+                OpenCodeTextField(
+                    value = state.serverURL,
+                    onValueChange = { store.send(AppFeature.Action.ServerURLChanged(it)) },
+                    label = stringResource(R.string.app_server_form_address),
+                    placeholder = "http://192.168.1.20:4096",
+                    textStyle = OpenCodeTextFieldDefaults.textStyle.copy(textDirection = TextDirection.Ltr),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false, imeAction = ImeAction.Next),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (showsDirectCodeField) {
+                OpenCodeTextField(
+                    value = state.directHTTPCode,
+                    onValueChange = { store.send(AppFeature.Action.DirectHTTPCodeChanged(it)) },
+                    label = stringResource(R.string.app_server_form_code_optional),
+                    placeholder = stringResource(R.string.app_server_form_name_placeholder),
+                    textStyle = OpenCodeTextFieldDefaults.textStyle.copy(textDirection = TextDirection.Ltr),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Go),
+                    keyboardActions = KeyboardActions(onGo = {
+                        if (!isConnectDisabled) {
+                            dismissKeyboard()
+                            store.send(AppFeature.Action.ConnectButtonTapped)
+                        }
+                    }),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                TextButton(
+                    onClick = { store.send(AppFeature.Action.UsePasswordAuthChanged(true)) },
+                    shape = OpenCodeShape.control,
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.app_server_form_use_password))
                 }
             }
-            LaunchedEffect(revealsPassword) {
-                if (!refocusesPassword) return@LaunchedEffect
-                refocusesPassword = false
-                passwordFocus.requestFocus()
+            if (showsPasswordFields) {
+                OpenCodeTextField(
+                    value = state.username,
+                    onValueChange = { store.send(AppFeature.Action.UsernameChanged(it)) },
+                    label = stringResource(R.string.app_server_form_username),
+                    placeholder = "opencode",
+                    textStyle = OpenCodeTextFieldDefaults.textStyle.copy(textDirection = TextDirection.Ltr),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Next),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                // A new field each time the password is shown or hidden: Compose keeps a field's first
+                // password flag (foundation 1.12's `CoreTextFieldSemanticsModifierNode` never stores a
+                // new one), so TalkBack would read a shown password as hidden. Input focus carries over
+                // to the new field; the eye sits over it, outside the swap, so TalkBack's focus stays
+                // on it.
+                Box {
+                    androidx.compose.runtime.key(revealsPassword) {
+                        OpenCodeTextField(
+                            // Its own value, so the new field keeps the caret where it was.
+                            value = if (passwordValue.text == state.password) passwordValue else TextFieldValue(state.password, TextRange(state.password.length)),
+                            onValueChange = {
+                                passwordValue = it
+                                if (it.text != state.password) store.send(AppFeature.Action.PasswordChanged(it.text))
+                            },
+                            label = stringResource(R.string.app_server_form_password),
+                            placeholder = stringResource(R.string.app_server_form_password),
+                            textStyle = OpenCodeTextFieldDefaults.textStyle.copy(textDirection = TextDirection.Ltr),
+                            singleLine = true,
+                            visualTransformation = if (revealsPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = if (revealsPassword) KeyboardType.Text else KeyboardType.Password,
+                                autoCorrectEnabled = false,
+                                imeAction = ImeAction.Go,
+                            ),
+                            keyboardActions = KeyboardActions(onGo = {
+                                if (!isConnectDisabled) {
+                                    dismissKeyboard()
+                                    store.send(AppFeature.Action.ConnectButtonTapped)
+                                }
+                            }),
+                            trailingIcon = { Spacer(Modifier.size(OpenCodeMinTapTarget)) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(passwordFocus)
+                                .onFocusChanged { isPasswordFocused = it.isFocused },
+                        )
+                    }
+                    // The label sits above the field: the eye centres on the field's 48 dp row.
+                    Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomEnd) {
+                        OpenCodeIconButton(
+                            symbol = if (revealsPassword) SFSymbol.EyeSlash else SFSymbol.Eye,
+                            contentDescription = if (revealsPassword) stringResource(R.string.app_server_form_hide_password_description) else stringResource(R.string.app_server_form_show_password_description),
+                            onClick = {
+                                refocusesPassword = isPasswordFocused
+                                // Through the eye, where TalkBack's focus already is: the old field's focus
+                                // would otherwise fall to the drag handle, and TalkBack's with it.
+                                if (isPasswordFocused) eyeFocus.requestFocus()
+                                revealsPassword = !revealsPassword
+                            },
+                            style = OpenCodeIconButtonStyle.Standard,
+                            modifier = Modifier.focusRequester(eyeFocus),
+                        )
+                    }
+                }
+                LaunchedEffect(revealsPassword) {
+                    if (!refocusesPassword) return@LaunchedEffect
+                    refocusesPassword = false
+                    passwordFocus.requestFocus()
+                }
+                if (editing == null) {
+                    TextButton(
+                        onClick = { store.send(AppFeature.Action.UsePasswordAuthChanged(false)) },
+                        shape = OpenCodeShape.control,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text(stringResource(R.string.app_server_form_use_code))
+                    }
+                }
             }
             HeaderFields(store, state.headers, state.headerProblem)
             ConnectButton(
@@ -830,6 +893,7 @@ private fun editHint(editing: OpenCodeServer?): String {
     if (editing == null) {
         return localized(R.string.app_server_form_hint_new)
     }
+    if (editing.isP2POnly) return localized(R.string.app_server_form_hint_edit_p2p)
     return if (editing.usesPairingToken) {
         localized(R.string.app_server_form_hint_edit_paired)
     } else {

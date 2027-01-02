@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">পেস্ট করুন</string>
     <string name="settings_pairing_no_camera_title">কোনো ক্যামেরা নেই</string>
-    <string name="settings_pairing_no_camera_message">কম্পিউটারে `opencode pair` চালালে যে লিঙ্ক দেখায়, সেটি কপি করে এখানে পেস্ট করুন।</string>
+    <string name="settings_pairing_no_camera_message">আপনার কম্পিউটারে `opencode link` যে কোড বা লিঙ্ক দেখায় তা কপি করুন, তারপর এখানে পেস্ট করুন।</string>
     <string name="settings_pairing_camera_off_title">ক্যামেরার অনুমতি বন্ধ</string>
-    <string name="settings_pairing_camera_off_message">QR কোড স্ক্যান করতে সেটিংসে ক্যামেরার অনুমতি দিন, অথবা `opencode pair` চালালে যে লিঙ্ক দেখায়, সেটি পেস্ট করুন।</string>
+    <string name="settings_pairing_camera_off_message">QR কোড স্ক্যান করতে সেটিংসে ক্যামেরার অনুমতি দিন, অথবা `opencode link` যে কোড বা লিঙ্ক দেখায় তা পেস্ট করুন।</string>
     <string name="settings_pairing_nothing_to_paste_title">পেস্ট করার কিছু নেই</string>
-    <string name="settings_pairing_nothing_to_paste_message">ক্লিপবোর্ডে কোনো পেয়ারিং লিঙ্ক নেই। opencode pair চালালে যে লিঙ্ক দেখায়, সেটি কপি করে আবার চেষ্টা করুন।</string>
+    <string name="settings_pairing_nothing_to_paste_message">আপনার ক্লিপবোর্ডে কোনো পেয়ারিং কোড বা লিঙ্ক নেই। opencode link যেটি দেখায় তা কপি করুন, তারপর আবার চেষ্টা করুন।</string>
     <string name="settings_pairing_point_camera">ক্যামেরা QR কোডের দিকে ধরুন</string>
     <string name="settings_pairing_paste_link">পেয়ারিং লিঙ্ক পেস্ট করুন</string>
-    <string name="settings_pairing_computer_hint">কম্পিউটারে OpenCode-এর সেটিংস → পেয়ারিং খুলুন, অথবা টার্মিনালে %1$s চালান।</string>
+    <string name="settings_pairing_computer_hint">অন্য কম্পিউটারে সেটিংস › লিঙ্ক খুলে ‘ডিভাইস লিঙ্ক করুন’ বেছে নিন, %1$s চালান, অথবা TUI-তে /link টাইপ করুন।</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">সংযোগ ডায়াগনস্টিকস</string>
     <string name="settings_diagnosis_footer">সংযোগে কী বাধা দিচ্ছে তা জানতে এই %1$s-এর নেটওয়ার্ক, DNS ও পোর্ট পরীক্ষা করে।</string>

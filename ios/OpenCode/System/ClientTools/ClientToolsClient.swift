@@ -420,11 +420,33 @@ private nonisolated enum ClientMcpSocket {
   static func connect(_ target: ClientToolsTarget, session: URLSession, sockets: ClientMcpSockets) -> AsyncStream<ClientToolsEvent> {
     AsyncStream { continuation in
       let id = UUID()
-      guard let request = ClientMcpProtocol.request(for: target) else {
+      guard var request = ClientMcpProtocol.request(for: target) else {
         continuation.yield(.closed(connection: id, reason: "invalid server address"))
         continuation.finish()
         return
       }
+      var cancelTunnel: (@Sendable () -> Void)?
+      if let url = request.url,
+         let pubHex = OpenCodeServer.parseP2PURL(target.server.url)
+           ?? url.host.flatMap(OpenCodeServer.parseP2PVirtualHost)
+      {
+        @Dependency(\.p2pClient) var p2pClient
+        let comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        let path = (comps?.percentEncodedPath).flatMap { $0.isEmpty ? nil : $0 } ?? "/"
+        let pathAndQuery = (comps?.percentEncodedQuery).map { "\(path)?\($0)" } ?? path
+        do {
+          let tunnel = try p2pClient.openWebSocketTunnel(pubHex, target.server.p2pRelays, pathAndQuery)
+          request.url = tunnel.localURL
+          request.setValue(tunnel.tokenValue, forHTTPHeaderField: tunnel.tokenHeaderName)
+          request.setValue(nil, forHTTPHeaderField: "Authorization")
+          cancelTunnel = tunnel.cancel
+        } catch {
+          continuation.yield(.closed(connection: id, reason: OpenCodeClient.logDescription(error)))
+          continuation.finish()
+          return
+        }
+      }
+      let tunnelCancel = cancelTunnel
       let task = session.webSocketTask(with: request)
       task.maximumMessageSize = 1 << 20
       let runner = Task {
@@ -471,6 +493,7 @@ private nonisolated enum ClientMcpSocket {
         pinger.cancel()
         await sockets.close(id, refusal: refusal)
         task.cancel(with: .normalClosure, reason: nil)
+        tunnelCancel?()
         continuation.yield(unavailable.map { .unavailable(connection: id, status: $0) } ?? .closed(connection: id, reason: reason))
         continuation.finish()
       }
@@ -481,6 +504,7 @@ private nonisolated enum ClientMcpSocket {
           try? await Task.sleep(for: closeGrace)
           await sockets.close(id, refusal: refusal)
           task.cancel(with: .normalClosure, reason: nil)
+          tunnelCancel?()
           runner.cancel()
         }
       }

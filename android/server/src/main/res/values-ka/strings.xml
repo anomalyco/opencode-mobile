@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">სერვერის დეტალები ვერ ჩაიტვირთა</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">დაწყვილების ეს კოდი ვადაგასულია ან უკვე გამოყენებულია. დაწყვილების ბმულები ერთჯერადია და ვადა მალე გასდის — Messages-ში ან Slack-ში ბმულების გადახედვამ შეიძლება ისინი გამოიყენოს. მიიღეთ ახალი კოდი OpenCode დესკტოპში (პარამეტრები › დაწყვილება) ან გაუშვით `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">დაწყვილების ამ კოდს ვადა გაუვიდა ან უკვე გამოყენებულია. დაწყვილების ბმულები ერთჯერადია და ვადა მალე ეწურება — Messages-ში ან Slack-ში ბმულის გადახედვამაც შეიძლება გამოიყენოს ისინი. მიიღეთ ახალი კოდი OpenCode Desktop-ში (პარამეტრები › Link) ან გაუშვით `opencode link`.</string>
     <string name="server_error_pairing_unsupported">დაწყვილება ვერ მოხერხდა, რადგან ამ სერვერს დაწყვილების ბმულების მხარდაჭერა არ აქვს. განაახლეთ OpenCode Desktop ან CLI თქვენს კომპიუტერზე, ან სერვერი ხელით შეიყვანეთ.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link ამ მოწყობილობაზე მიუწვდომელია. დასაკავშირებლად გამოიყენეთ „სერვერის მისამართის შეყვანა“.</string>
+    <string name="server_error_p2p_relay_unavailable">OpenCode Link-ის რელე სერვერთან დაკავშირება ვერ მოხერხდა. შეამოწმეთ კავშირი და ხელახლა სცადეთ.</string>
+    <string name="server_error_p2p_pair_failed">იმ კომპიუტერთან დაკავშირება ვერ მოხერხდა. მიიღეთ ახალი კოდი (პარამეტრები › Link) ან გაუშვით `opencode link`, შემდეგ ხელახლა სცადეთ.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">შეიყვანეთ სერვერის სწორი HTTP ან HTTPS URL.</string>

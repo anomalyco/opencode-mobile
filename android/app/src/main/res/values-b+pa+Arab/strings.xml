@@ -36,6 +36,10 @@
     <string name="app_server_form_address">سرور دا پتہ</string>
     <string name="app_server_form_username">یوزر نیم</string>
     <string name="app_server_form_password">پاس ورڈ</string>
+    <string name="app_server_form_code_optional">کوڈ (اختیاری)</string>
+    <string name="app_server_form_use_password">پاس ورڈ ورتو</string>
+    <string name="app_server_form_use_code">کوڈ ورتو</string>
+    <string name="app_server_form_p2p_info">انکرپٹڈ ڈیوائس کلید ورت کے OpenCode Link نال جڑیا ہویا اے۔</string>
     <string name="app_server_form_hide_password_description">پاس ورڈ لُکاؤ</string>
     <string name="app_server_form_show_password_description">پاس ورڈ وکھاؤ</string>
     <string name="app_server_form_connect">جوڑو</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">%1$s نال پیئر کریے؟</string>
+    <string name="app_pairing_confirm_link_title">ایس کمپیوٹر نال لنک کریے؟</string>
+    <string name="app_pairing_confirm_link_message">OpenCode، OpenCode Link راہیں جڑ کے ایس کمپیوٹر تے سوئچ کر لوے گا۔</string>
     <string name="app_pairing_confirm_try_one">OpenCode %1$s ازمائے گا تے پہلاں جواب دین والے پتے تے سوئچ کر لوے گا۔</string>
     <string name="app_pairing_confirm_pair_one">OpenCode %1$s نال پیئر کرے گا تے اُس تے سوئچ کر لوے گا۔</string>
     <string name="app_pairing_confirm_try_two">OpenCode %1$s تے %2$s ازمائے گا تے جو پہلاں جواب دیوے گا اُس تے سوئچ کر لوے گا۔</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">%1$s نال جڑ گیا</string>
-    <string name="app_pairing_invalid_code">ایہہ OpenCode پیئرنگ کوڈ نئیں اے۔ OpenCode ڈیسک ٹاپ وچ ترتیبات › پیئرنگ کھولو یا opencode pair --remote چلاؤ، فیر QR کوڈ اسکین کرو یا لنک چپکاؤ۔</string>
+    <string name="app_pairing_invalid_code">ایہہ OpenCode پیئرنگ کوڈ نئیں اے۔ OpenCode ڈیسک ٹاپ وچ ترتیبات › لنک کھولو یا opencode link چلاؤ، فیر QR کوڈ اسکین کرو یا کوڈ چپکاؤ۔</string>
     <string name="app_pairing_unusable_address">اس پیئرنگ کوڈ وچوں “%1$s” ورتیا نئیں جا سکیا: ایہہ %2$s۔</string>
-    <string name="app_pairing_loopback">اوہ سرور صرف localhost تے سُندا اے، اس لئی ایہہ %1$s اس تک نئیں پہنچ سکدا۔ کسے وی نیٹ ورک توں جڑن لئی OpenCode ڈیسک ٹاپ وچ ترتیبات › پیئرنگ کھولو یا opencode pair --remote چلاؤ۔</string>
+    <string name="app_pairing_loopback">اوہ سرور صرف localhost تے کنکشن لیندا اے، اس لئی ایہہ %1$s اوہدے تک نئیں پہنچ سکدا۔ کسے وی نیٹ ورک توں جڑن لئی OpenCode ڈیسک ٹاپ وچ ترتیبات › لنک کھولو یا opencode link چلاؤ۔</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">جس سرور تے تسیں سانجھا کیتا سی، اوہ ہن اس ڈیوائس تے محفوظ نئیں اے۔ اس نال فیر جڑو، فیر دوبارہ سانجھا کرو۔</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">آخری واری ورتیا</string>
-    <string name="app_server_form_hint_new">پیئر کرن لئی اوہ لنک چپکاؤ جہڑا `opencode pair --remote` پرنٹ کردا اے، یا اوہ پتہ تے پاس ورڈ ورتو جس نال تہاڈا OpenCode سرور چلدا اے۔ یوزر نیم عام طور تے opencode ہوندا اے۔</string>
+    <string name="app_server_form_hint_new">سرور دے پتے تے `opencode link` دے اختیاری کوڈ نال سدھا HTTP راہیں جڑو، یا پاس ورڈ تے سوئچ کرو۔</string>
     <string name="app_server_form_hint_edit_paired">اس سرور دے جڑن تے تبدیلیاں محفوظ ہو جاندیاں نیں۔ ایہہ سرور پیئر کیتا گیا سی، اس لئی اس دا پاس ورڈ اک سیشن ٹوکن اے؛ ایہنوں بدلن دی بجائے نواں پیئرنگ کوڈ اسکین کرو۔</string>
+    <string name="app_server_form_hint_edit_p2p">ایہہ سرور جڑن تے تبدیلیاں محفوظ ہو جاندیاں نیں۔ ایس کمپیوٹر نوں دوبارہ لنک کرن لئی، ترتیبات › لنک توں نواں کوڈ اسکین کرو یا `opencode link` چلاؤ۔</string>
     <string name="app_server_form_hint_edit">اس سرور دے جڑن تے تبدیلیاں محفوظ ہو جاندیاں نیں۔</string>
 </resources>

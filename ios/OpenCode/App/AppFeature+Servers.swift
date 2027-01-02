@@ -28,7 +28,7 @@ extension AppFeature {
     return .send(.serverDeleted(server))
   }
 
-  /// Pairing's own screen: scan a code, or paste the link `opencode pair` prints.
+  /// Pairing's own screen: scan a code, or paste the link `opencode link` prints.
   func beginScanningPairingCode(_ state: inout State) -> Effect<Action> {
     state.editingSavedServer = nil
     state.isScanningPairingCode = true
@@ -39,8 +39,10 @@ extension AppFeature {
   func beginNewServer(_ state: inout State) {
     state.isEditingServer = true
     state.editingSavedServer = nil
+    state.directHTTPCode = ""
     if let draft = state.manualEntryDraft {
       state.load(draft)
+      state.advancedMethod = (draft.directHTTP || draft.password.isEmpty) ? .directHTTP : .password
     } else {
       state.serverURL = ""
       state.username = "opencode"
@@ -49,7 +51,78 @@ extension AppFeature {
       state.serverName = ""
       state.reportedHostname = nil
       state.headers = []
+      state.p2pPeerID = nil
+      state.p2pRelays = []
+      state.p2pDeviceID = nil
+      state.directHTTP = false
+      state.advancedMethod = .directHTTP
     }
+  }
+
+  /// Submits the manual / Advanced server form.
+  func submitConnectButton(_ state: inout State) -> Effect<Action> {
+    // A link code or URL pasted as a new server's address pairs directly.
+    let typed = state.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
+    if state.editingSavedServer == nil,
+       OpenCodePairingLink.decode(typed) != nil || OpenCodePairingLink.isPairingEndpoint(typed) {
+      let name = state.manualPairingName
+      state.serverURL = ""
+      return pair(withCode: typed, tap: true, naming: name, &state)
+    }
+    // Advanced Direct HTTP mode (new server): optional one-time code over HTTP,
+    // or a passwordless HTTP server saved with `directHTTP = true`.
+    if state.isEditingServer,
+       state.editingSavedServer == nil,
+       state.advancedMethod == .directHTTP,
+       state.password.isEmpty {
+      let code = state.directHTTPCode.trimmingCharacters(in: .whitespacesAndNewlines)
+      let address = state.typedServerAddress
+      if !code.isEmpty {
+        let link = OpenCodePairingLink(
+          origin: address,
+          code: code,
+          name: state.manualPairingName,
+          directHTTP: true
+        )
+        guard !link.isLoopback else {
+          haptics.play(.error)
+          return cancelConnection(&state, connection: .failed(message: loopbackPairingMessage, phase: .pair))
+        }
+        state.directHTTPCode = ""
+        state.isEditingServer = false
+        if state.resonance.isPresented, let current = state.home?.server {
+          state.returnServer = current
+        } else {
+          leaveHome(&state)
+        }
+        haptics.play(.tap)
+        return redeem(link, &state)
+      }
+      state.directHTTP = true
+    } else if state.editingSavedServer == nil, state.advancedMethod == .password {
+      state.directHTTP = false
+    }
+    // Opened over Home from the drawer: a failure offers the way back.
+    if let current = state.home?.server { state.returnServer = current }
+    state.serverURL = state.typedServerAddress
+    if let original = state.editingSavedServer, state.serverURL != original.url {
+      // A changed address replaces the old one; stale pairing alternates
+      // and reported hostname must not stick to a different server.
+      state.alternateURLs = []
+      state.reportedHostname = nil
+      state.p2pPeerID = nil
+      state.p2pRelays = []
+      state.p2pDeviceID = nil
+    }
+    state.manualEntryDraft = state.server
+    // A server added from the drawer is switched to like a saved one; an
+    // edit of the server in use reconnects it, which ends its Home first.
+    let target = state.server
+    if state.resonance.isPresented, state.home != nil {
+      return connect(&state, keepingHome: true)
+    }
+    let keepsHome = state.keepsHome(switchingTo: target)
+    return connect(&state, keepingHome: keepsHome)
   }
 
   /// Leaving Home to pair.

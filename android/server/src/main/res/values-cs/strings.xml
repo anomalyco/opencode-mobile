@@ -129,8 +129,11 @@
     <string name="server_error_load_server_details">Nepodařilo se načíst podrobnosti o serveru</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Tento párovací kód vypršel nebo už byl použit. Párovací odkazy fungují jen jednou a rychle vyprší – náhledy odkazů ve Zprávách nebo Slacku je mohou spotřebovat. Získejte nový kód v Nastavení › Párování v OpenCode Desktop nebo spusťte `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Tento párovací kód vypršel nebo už byl použit. Párovací odkazy fungují jen jednou a rychle vyprší – náhledy odkazů ve Zprávách nebo Slacku je mohou spotřebovat. Získejte nový kód v Nastavení › Link v OpenCode Desktop nebo spusťte `opencode link`.</string>
     <string name="server_error_pairing_unsupported">Nepodařilo se spárovat, protože tento server nepodporuje párovací odkazy. Aktualizujte OpenCode Desktop nebo CLI na počítači, nebo zadejte server ručně.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link není na tomto zařízení dostupný. Místo toho se připojte přes možnost Zadat adresu serveru.</string>
+    <string name="server_error_p2p_relay_unavailable">Nepodařilo se spojit s přenosovým serverem OpenCode Link. Zkontrolujte připojení a zkuste to znovu.</string>
+    <string name="server_error_p2p_pair_failed">Nepodařilo se propojit s tím počítačem. Získejte nový kód v Nastavení › Link nebo spusťte `opencode link` a zkuste to znovu.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Zadejte platnou URL serveru s HTTP nebo HTTPS.</string>

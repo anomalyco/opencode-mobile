@@ -39,6 +39,11 @@ extension AppFeature {
         state.resonance.retryArrival = nil
         return cancelResonanceAttempt(&state)
 
+      case .openAdvanced:
+        beginNewServer(&state)
+        state.resonance.retryArrival = nil
+        return cancelResonanceAttempt(&state)
+
       case let .pasteLink(text):
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if OpenCodePairingLink.decode(trimmed) != nil || OpenCodePairingLink.isPairingEndpoint(trimmed),

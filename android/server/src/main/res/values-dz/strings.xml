@@ -111,8 +111,11 @@
     <string name="server_error_load_server_details">སར་བར་གྱི་ཁ་གསལ་མངོན་གསལ་འབད་མ་ཚུགས།</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">ཆ་སྒྲིག་ཨང་རྟགས་འདི་དུས་ཡོལ་སོང་ནུག་ ཡང་ན་ཧེ་མ་ལས་ལག་ལེན་འཐབ་ཚར་ནུག། ཆ་སྒྲིག་འབྲེལ་མཐུད་ཚུ་ཚར་གཅིག་རྐྱངམ་ཅིག་ལཱ་འབདཝ་དང་ མགྱོགས་པ་ར་དུས་ཡོལ་འགྱོཝ་ཨིན། Messages ཡང་ན་ Slack ནང་གི་འབྲེལ་མཐུད་སྔོན་ལྟ་ཚུ་གིས་དེ་ཚུ་ལག་ལེན་འཐབ་ཚར་བཏང་སྲིད། OpenCode ཌེཀསི་ཊོཔ་ནང་གི་ སྒྲིག་སྟངས་ཚུ་ › ཆ་སྒྲིག་ ལས་ཨང་རྟགས་གསརཔ་ཅིག་ལེན་ ཡང་ན་ `opencode pair --remote` གཡོག་བཀོལ།</string>
+    <string name="server_error_pairing_expired">ཆ་སྒྲིག་ཨང་རྟགས་འདི་ དུས་ཚོད་ཡོལ་སོང་ནུག་ ཡང་ན་ ཧེ་མ་ལས་ལག་ལེན་འཐབ་ཚར་ནུག། ཆ་སྒྲིག་འབྲེལ་མཐུད་ཚུ་ ཚར་གཅིག་རྐྱངམ་ཅིག་ལཱ་འབདཝ་ཨིནམ་དང་ མགྱོགས་པར་དུས་ཚོད་ཡོལཝ་ཨིན། Messages ཡང་ན་ Slack ནང་གི་འབྲེལ་མཐུད་སྔོན་ལྟ་ཚུ་གིས་ དེ་ཚུ་ལག་ལེན་འཐབ་ཚར་བཏང་འོང་། OpenCode ཌེཀསི་ཊོཔ་ནང་གི་ སྒྲིག་སྟངས་ › འབྲེལ་མཐུད་ ལས་ ཨང་རྟགས་གསརཔ་ཅིག་ལེན་ ཡང་ན་ `opencode link` གཡོག་བཀོལ།</string>
     <string name="server_error_pairing_unsupported">སར་བར་འདི་གིས་ཆ་སྒྲིག་འབྲེལ་མཐུད་ཚུ་ལུ་རྒྱབ་སྐྱོར་མི་འབདཝ་ལས་ ཆ་སྒྲིག་འབད་མ་ཚུགས། ཁྱོད་ཀྱི་གློག་རིག་གུ་ OpenCode ཌེཀསི་ཊོཔ་ ཡང་ན་ CLI དུས་མཐུན་བཟོ་ ཡང་ན་ སར་བར་ལག་ཐོག་ལས་བཙུགས།</string>
+    <string name="server_error_p2p_unavailable">ཐབས་འཕྲུལ་འདི་གུ་ OpenCode Link འཐོབ་མི་ཚུགས། དེ་གི་ཚབ་ལུ་ སར་བར་ཁ་བྱང་བཙུགས་ ནང་ལས་ སར་བར་ཁ་བྱང་ལག་ལེན་འཐབ་སྟེ་མཐུད།</string>
+    <string name="server_error_p2p_relay_unavailable">OpenCode Link བརྒྱུད་སྤྲོད་ལུ་མཐུད་མ་ཚུགས། ཁྱོད་ཀྱི་མཐུད་ལམ་ཞིབ་དཔྱད་འབད་དེ་ བསྐྱར་དུ་ཚོད་ལྟ་འབད།</string>
+    <string name="server_error_p2p_pair_failed">གློག་རིག་དེ་དང་འབྲེལ་མཐུད་འབད་མ་ཚུགས། སྒྲིག་སྟངས་ › འབྲེལ་མཐུད་ ལས་ ཨང་རྟགས་གསརཔ་ཅིག་ལེན་ ཡང་ན་ `opencode link` གཡོག་བཀོལ། དེ་ལས་ བསྐྱར་དུ་ཚོད་ལྟ་འབད།</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">ནུས་ཅན་གྱི་ HTTP ཡང་ན་ HTTPS སར་བར་ URL བཙུགས།</string>

@@ -330,14 +330,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Вставить</string>
     <string name="settings_pairing_no_camera_title">Камера недоступна</string>
-    <string name="settings_pairing_no_camera_message">Скопируйте ссылку, которую выводит `opencode pair` на компьютере, и вставьте её сюда.</string>
+    <string name="settings_pairing_no_camera_message">Скопируйте код или ссылку, которые выводит `opencode link` на компьютере, и вставьте сюда.</string>
     <string name="settings_pairing_camera_off_title">Нет доступа к камере</string>
-    <string name="settings_pairing_camera_off_message">Разрешите доступ к камере в настройках, чтобы отсканировать QR-код, или вставьте ссылку, которую выводит `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">Разрешите доступ к камере в настройках, чтобы отсканировать QR-код, или вставьте код или ссылку, которые выводит `opencode link`.</string>
     <string name="settings_pairing_nothing_to_paste_title">Нечего вставлять</string>
-    <string name="settings_pairing_nothing_to_paste_message">В буфере обмена нет ссылки для сопряжения. Скопируйте ссылку, которую выводит opencode pair, и попробуйте снова.</string>
+    <string name="settings_pairing_nothing_to_paste_message">В буфере обмена нет кода или ссылки сопряжения. Скопируйте то, что выводит opencode link, и попробуйте снова.</string>
     <string name="settings_pairing_point_camera">Наведите камеру на QR-код</string>
     <string name="settings_pairing_paste_link">Вставить ссылку сопряжения</string>
-    <string name="settings_pairing_computer_hint">На компьютере откройте настройки OpenCode → Сопряжение или выполните %1$s в терминале.</string>
+    <string name="settings_pairing_computer_hint">На другом компьютере откройте Настройки › Привязка → Привязать устройство, выполните %1$s или введите /link в TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Диагностика подключения</string>
     <string name="settings_diagnosis_footer">Проверяет сеть, DNS и порт (%1$s), чтобы выяснить, что мешает подключению.</string>

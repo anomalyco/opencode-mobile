@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Serwer salgysy</string>
     <string name="app_server_form_username">Ulanyjy ady</string>
     <string name="app_server_form_password">Parol (islege görä)</string>
+    <string name="app_server_form_code_optional">Kod (islege görä)</string>
+    <string name="app_server_form_use_password">Paroly ulanyň</string>
+    <string name="app_server_form_use_code">Kody ulanyň</string>
+    <string name="app_server_form_p2p_info">Şifrlenen enjam açary bilen OpenCode Link arkaly birikdirildi.</string>
     <string name="app_server_form_hide_password_description">Paroly gizle</string>
     <string name="app_server_form_show_password_description">Paroly görkez</string>
     <string name="app_server_form_connect">Birikdiriň</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">%1$s bilen jübütleşdirmelimi?</string>
+    <string name="app_pairing_confirm_link_title">Bu kompýuter bilen baglanyşmalymy?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode, OpenCode Link arkaly biriger we bu kompýutere geçer.</string>
     <string name="app_pairing_confirm_try_one">OpenCode %1$s salgysyny barlap, ilkinji jogap beren salga geçer.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode %1$s bilen jübütleşip, oňa geçer.</string>
     <string name="app_pairing_confirm_try_two">OpenCode %1$s we %2$s salgylaryny barlap, ilkinji jogap beren salga geçer.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">%1$s bilen birikdirildi</string>
-    <string name="app_pairing_invalid_code">Bu OpenCode jübütleşdiriş kody däl. OpenCode Desktop-da Sazlamalar › Jübütleşdirme bölümini açyň ýa-da opencode pair --remote buýrugyny işlediň, soňra QR kody skanirläň ýa-da baglanyşygy goýuň.</string>
+    <string name="app_pairing_invalid_code">Bu OpenCode jübütleme kody däl. OpenCode Desktop-da Sazlamalar › Link bölümini açyň ýa-da opencode link buýrugyny işlediň, soňra QR koduny skanirläň ýa-da kody goýuň.</string>
     <string name="app_pairing_unusable_address">Bu jübütleşdiriş kodundaky “%1$s” salgysyny ulanyp bolmady: ol %2$s.</string>
-    <string name="app_pairing_loopback">Ol serwer diňe localhost-da birikmeleri kabul edýär, şonuň üçin bu %1$s oňa birigip bilmeýär. Islendik tordan birikmek üçin OpenCode Desktop-da Sazlamalar › Jübütleşdirme bölümini açyň ýa-da opencode pair --remote buýrugyny işlediň.</string>
+    <string name="app_pairing_loopback">Ol serwer diňe localhost-da diňleýär, şonuň üçin bu %1$s oňa birigip bilmeýär. Islendik tordan birikmek üçin OpenCode Desktop-da Sazlamalar › Link bölümini açyň ýa-da opencode link buýrugyny işlediň.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Paýlaşan serweriňiz indi bu enjamda saklanan däl. Oňa täzeden birigiň, soňra gaýtadan paýlaşyň.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">soňky ulanylan</string>
-    <string name="app_server_form_hint_new">Jübütleşdirmek üçin `opencode pair --remote` buýrugynyň çykaran baglanyşygyny goýuň ýa-da OpenCode serweriňiziň salgysyny we parolyny ulanyň. Ulanyjy ady adatça opencode bolýar.</string>
+    <string name="app_server_form_hint_new">Serwer salgysy we islege görä `opencode link` kody bilen göni HTTP arkaly birigiň ýa-da parola geçiň.</string>
     <string name="app_server_form_hint_edit_paired">Üýtgeşmeler bu serwere birigilende saklanýar. Bu serwer jübütleşdirilen, şonuň üçin onuň paroly sessiýa tokenidir; ony üýtgetmegiň ýerine täze jübütleşdiriş koduny skanirläň.</string>
+    <string name="app_server_form_hint_edit_p2p">Üýtgeşmeler bu serwer birigenden soň ýatda saklanýar. Bu kompýuteri täzeden baglamak üçin Sazlamalar › Link bölüminden täze kody skanirläň ýa-da `opencode link` buýrugyny işlediň.</string>
     <string name="app_server_form_hint_edit">Üýtgeşmeler bu serwere birigilende saklanýar.</string>
 </resources>

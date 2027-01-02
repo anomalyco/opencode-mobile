@@ -41,7 +41,8 @@ data class OpenCodeClientError(
     val requestSettled: Boolean = false,
     /** The `_tag` of a 404's body, such as `PermissionNotFoundError`. */
     val notFoundTag: String? = null,
-) : Exception(message) {
+    override val cause: Throwable? = null,
+) : Exception(message, cause) {
 
     /**
      * The server answered `LocationNotFoundError`: the folder the request is scoped to (a

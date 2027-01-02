@@ -136,6 +136,12 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         val preferredURLs: List<String> = emptyList(),
         /** The machine's name the server reported at pairing (`OpenCodeServer.reportedHostname`). */
         val reportedHostname: String? = null,
+        val p2pPeerId: String? = null,
+        val p2pRelays: List<String> = emptyList(),
+        val p2pDeviceID: String? = null,
+        val directHTTP: Boolean = false,
+        val directHTTPCode: String = "",
+        val usePasswordAuth: Boolean = false,
         val isScanningPairingCode: Boolean = false,
         val pendingPairing: PendingPairing? = null,
         val ignoredPendingPairingCount: Int = 0,
@@ -204,6 +210,10 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
                     },
                     preferredURLs = preferredURLs,
                     reportedHostname = reportedHostname,
+                    p2pPeerId = p2pPeerId,
+                    p2pRelays = p2pRelays,
+                    p2pDeviceID = p2pDeviceID,
+                    directHTTP = directHTTP,
                 )
             }
 
@@ -286,6 +296,11 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
             alternateURLs = server.alternateURLs,
             preferredURLs = server.preferredURLs,
             reportedHostname = server.reportedHostname,
+            p2pPeerId = server.p2pPeerId,
+            p2pRelays = server.p2pRelays,
+            p2pDeviceID = server.p2pDeviceID,
+            directHTTP = server.directHTTP,
+            directHTTPCode = "",
             serverName = server.name ?: "",
             headers = server.headers,
         )
@@ -378,7 +393,7 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
     ) {
         val replacedServerName: String? get() = replacedServerNames.firstOrNull()
 
-        val host: String get() = link.server.host
+        val host: String get() = if (link.redeemOrigins.isEmpty()) link.name ?: OpenCodeServer.P2P_HOST_LABEL else link.server.host
 
         /** Distinct display hosts across `link.redeemOrigins`, preserving order. */
         val hosts: List<String>
@@ -389,13 +404,19 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
                     .filter { seen.add(it.lowercase()) }
             }
 
-        val title: String get() = localized(R.string.app_pairing_confirm_title, host)
+        val title: String
+            get() = if (link.redeemOrigins.isEmpty() && link.name == null) {
+                localized(R.string.app_pairing_confirm_link_title)
+            } else {
+                localized(R.string.app_pairing_confirm_title, host)
+            }
 
         val message: String
             get() {
                 val allHosts = hosts
                 val action = when (allHosts.size) {
-                    0, 1 -> if (link.redeemOrigins.size > 1) {
+                    0 -> localized(R.string.app_pairing_confirm_link_message)
+                    1 -> if (link.redeemOrigins.size > 1) {
                         localized(R.string.app_pairing_confirm_try_one, host)
                     } else {
                         localized(R.string.app_pairing_confirm_pair_one, host)
@@ -493,6 +514,8 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         data class PasswordChanged(val value: String) : Action
         data class ServerNameChanged(val value: String) : Action
         data class HeadersChanged(val headers: List<OpenCodeServer.Header>) : Action
+        data class DirectHTTPCodeChanged(val value: String) : Action
+        data class UsePasswordAuthChanged(val value: Boolean) : Action
         data class NotificationOpened(val destination: NotificationDestination) : Action
         data class NotificationSessionLoaded(val destination: NotificationDestination, val result: Result<OpenCodeSession>) : Action
         data object NotificationErrorDismissed : Action
@@ -545,6 +568,7 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         data class HomeResponse(val attemptID: Int, val result: Result<OpenCodeHomeSnapshot>, val archived: List<OpenCodeSession> = emptyList()) : Action
         /** Server Flow: the switch's server didn't answer in time. */
         data class ServerSwitchTimedOut(val attemptID: Int) : Action
+        data class P2pUpgradeSucceeded(val persistenceID: String, val serverPub: String, val relays: List<String>, val deviceID: String) : Action
     }
 
     internal enum class CancelID { Health, Home, Notification, SystemActions, SystemSession, SwitchTimeout }
@@ -637,7 +661,8 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
             if (dependency(ExperimentalFeatures).isEnabled(ExperimentalFeature.soundEffects)) dependency(SoundEffectsClient).prepare()
             // Restored home owns revalidation; never replace its cached list with setup.
             val saved = state.savedServer.value
-            if (state.connection != State.Connection.Idle || state.home != null) Reduced(state)
+            if (state.home != null) Reduced(state, maybeUpgradeServerToP2P(state.home.server))
+            else if (state.connection != State.Connection.Idle) Reduced(state)
             else if (saved != null) connect(state.load(saved))
             // With no last-used server, wait for a scan or an explicit selection.
             else Reduced(state)
@@ -651,6 +676,8 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         is Action.PasswordChanged -> serverEdited(state, state.copy(password = action.value))
         is Action.ServerNameChanged -> serverEdited(state, state.copy(serverName = action.value))
         is Action.HeadersChanged -> serverEdited(state, state.copy(headers = action.headers))
+        is Action.DirectHTTPCodeChanged -> Reduced(state.copy(directHTTPCode = action.value))
+        is Action.UsePasswordAuthChanged -> Reduced(state.copy(usePasswordAuth = action.value, directHTTP = false))
         is Action.NotificationOpened -> notificationOpened(state, action.destination)
         is Action.NotificationSessionLoaded -> notificationSessionLoaded(state, action)
         Action.NotificationErrorDismissed -> Reduced(state.copy(notificationError = null))
@@ -749,6 +776,7 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         is Action.HealthResponse -> healthResponse(state, action)
         is Action.HomeResponse -> homeResponse(state, action)
         is Action.ServerSwitchTimedOut -> serverSwitchTimedOut(action.attemptID, state)
+        is Action.P2pUpgradeSucceeded -> applyP2pUpgrade(state, action)
         is Action.Home -> home(state, action.action)
         is Action.Resonance, is Action.ClientTools, is Action.DelegatorClientTools, is Action.VoiceDelegatorLocated, is Action.VoiceOpenSession -> Reduced(state)
     }
@@ -778,9 +806,40 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         state.homeServer?.let { next = next.copy(returnServer = it) }
         val original = next.editingSavedServer
         next = next.copy(serverURL = next.typedServerURL)
+        if (original == null) {
+            val code = next.directHTTPCode.trim()
+            if (!next.usePasswordAuth && code.isNotEmpty()) {
+                val link = OpenCodePairingLink(
+                    origin = next.serverURL,
+                    code = code,
+                    name = next.serverName.trim().ifEmpty { null },
+                    directHTTP = true,
+                )
+                return beginPairing(
+                    link,
+                    next.copy(directHTTPCode = "", directHTTP = true, resonance = next.resonance.copy(isManualOpen = false)),
+                )
+            }
+            val inAdvancedForm = next.isEditingServer ||
+                (next.resonance.isManualOpen && next.resonance.manualMethod == ResonanceFeature.ManualMethod.address)
+            if (next.usePasswordAuth) {
+                next = next.copy(directHTTP = false)
+            } else if (inAdvancedForm && next.password.isEmpty()) {
+                next = next.copy(directHTTP = true)
+            }
+        }
         // A changed address replaces the old one; stale pairing alternates must not silently
         // reconnect to the address the user just edited.
-        if (original != null && next.serverURL != original.url) next = next.copy(alternateURLs = emptyList(), preferredURLs = emptyList(), reportedHostname = null)
+        if (original != null && next.serverURL != original.url) {
+            next = next.copy(
+                alternateURLs = emptyList(),
+                preferredURLs = emptyList(),
+                reportedHostname = null,
+                p2pPeerId = null,
+                p2pRelays = emptyList(),
+                p2pDeviceID = null,
+            )
+        }
         next = next.copy(manualEntryDraft = next.server)
         // A server added from the drawer is switched to like a saved one; an edit of the server
         // in use reconnects it, which ends its Home first.
@@ -1180,11 +1239,12 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         }
         // The onboarding plays its own handshake when its Connected page shows.
         val landing = landPairing(pairing, server, asked, handshake = next.resonance.landing == ResonanceFeature.Landing.None)
+        val upgrade = maybeUpgradeServerToP2P(server)
         val destination = next.pendingNotification
         if (destination != null && destination.serverKey == server.persistenceID) {
-            return Reduced(next, Effect.merge(forgotten, shares, system, landing, loadNotificationSession(destination, server)))
+            return Reduced(next, Effect.merge(forgotten, shares, system, landing, upgrade, loadNotificationSession(destination, server)))
         }
-        return Reduced(next, Effect.merge(forgotten, shares, system, landing))
+        return Reduced(next, Effect.merge(forgotten, shares, system, landing, upgrade))
     }
 
     /**

@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Plakken</string>
     <string name="settings_pairing_no_camera_title">Geen camera beschikbaar</string>
-    <string name="settings_pairing_no_camera_message">Kopieer de link die `opencode pair` op je computer toont en plak die hier.</string>
+    <string name="settings_pairing_no_camera_message">Kopieer de code of link die `opencode link` op je computer toont en plak die hier.</string>
     <string name="settings_pairing_camera_off_title">Cameratoegang uitgeschakeld</string>
-    <string name="settings_pairing_camera_off_message">Sta cameratoegang toe in Instellingen om de QR-code te scannen, of plak de link die `opencode pair` toont.</string>
+    <string name="settings_pairing_camera_off_message">Sta cameratoegang toe in Instellingen om de QR-code te scannen, of plak de code of link die `opencode link` toont.</string>
     <string name="settings_pairing_nothing_to_paste_title">Niets om te plakken</string>
-    <string name="settings_pairing_nothing_to_paste_message">Er staat geen koppellink op je klembord. Kopieer de link die opencode pair toont en probeer het opnieuw.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Er staat geen koppelcode of link op je klembord. Kopieer wat opencode link toont en probeer het opnieuw.</string>
     <string name="settings_pairing_point_camera">Richt je camera op de QR-code</string>
     <string name="settings_pairing_paste_link">Koppellink plakken</string>
-    <string name="settings_pairing_computer_hint">Open op je computer Instellingen → Koppelen in OpenCode, of voer %1$s uit in een terminal.</string>
+    <string name="settings_pairing_computer_hint">Ga op de andere computer naar Instellingen › Koppelen → Apparaat koppelen, voer %1$s uit of typ /link in de TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Verbindingsdiagnose</string>
     <string name="settings_diagnosis_footer">Controleert netwerk, DNS en poort van deze %1$s om te zien wat de verbinding blokkeert.</string>

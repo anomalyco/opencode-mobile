@@ -326,14 +326,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Incolla</string>
     <string name="settings_pairing_no_camera_title">Nessuna fotocamera disponibile</string>
-    <string name="settings_pairing_no_camera_message">Copia il collegamento mostrato da `opencode pair` sul computer, poi incollalo qui.</string>
+    <string name="settings_pairing_no_camera_message">Copia il codice o il link mostrato da `opencode link` sul tuo computer, poi incollalo qui.</string>
     <string name="settings_pairing_camera_off_title">Accesso alla fotocamera disattivato</string>
-    <string name="settings_pairing_camera_off_message">Consenti l\'accesso alla fotocamera nelle impostazioni per scansionare il codice QR, oppure incolla il collegamento mostrato da `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">Consenti l\'accesso alla fotocamera in Impostazioni per scansionare il codice QR, oppure incolla il codice o il link mostrato da `opencode link`.</string>
     <string name="settings_pairing_nothing_to_paste_title">Niente da incollare</string>
-    <string name="settings_pairing_nothing_to_paste_message">Negli appunti non c\'è un collegamento di associazione. Copia il collegamento mostrato da opencode pair, poi riprova.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Negli appunti non c\'è alcun codice o link di abbinamento. Copia quello mostrato da opencode link, poi riprova.</string>
     <string name="settings_pairing_point_camera">Inquadra il codice QR con la fotocamera</string>
     <string name="settings_pairing_paste_link">Incolla collegamento di associazione</string>
-    <string name="settings_pairing_computer_hint">Sul computer, apri Impostazioni → Associazione di OpenCode, oppure esegui %1$s in un terminale.</string>
+    <string name="settings_pairing_computer_hint">Sull\'altro computer, apri Impostazioni › Collega → Collega dispositivo, esegui %1$s o digita /link nella TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Diagnostica della connessione</string>
     <string name="settings_diagnosis_footer">Controlla rete, DNS e porta di questo %1$s per capire cosa blocca la connessione.</string>

@@ -47,6 +47,7 @@
                 <data android:scheme="opencode-ios" />
                 <data android:host="pair" />
                 <data android:host="connect" />
+                <data android:host="link" />
             </intent-filter>
             <!-- https://opencode.ai/pair#… (App Link; iOS universal link). -->
             <intent-filter android:autoVerify="true">
@@ -57,6 +58,8 @@
                 <data android:host="opencode.ai" />
                 <data android:path="/pair" />
                 <data android:path="/pair/" />
+                <data android:path="/link" />
+                <data android:path="/link/" />
             </intent-filter>
         </activity>
 

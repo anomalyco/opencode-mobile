@@ -36,6 +36,10 @@
     <string name="app_server_form_address">სერვერის მისამართი</string>
     <string name="app_server_form_username">მომხმარებლის სახელი</string>
     <string name="app_server_form_password">პაროლი (არასავალდებულო)</string>
+    <string name="app_server_form_code_optional">კოდი (არასავალდებულო)</string>
+    <string name="app_server_form_use_password">პაროლის გამოყენება</string>
+    <string name="app_server_form_use_code">კოდის გამოყენება</string>
+    <string name="app_server_form_p2p_info">დაკავშირებულია OpenCode Link-ის მეშვეობით, მოწყობილობის დაშიფრული გასაღებით.</string>
     <string name="app_server_form_hide_password_description">პაროლის დამალვა</string>
     <string name="app_server_form_show_password_description">პაროლის ჩვენება</string>
     <string name="app_server_form_connect">დაკავშირება</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">დაწყვილდეს %1$s-თან?</string>
+    <string name="app_pairing_confirm_link_title">დაუკავშირდეს ამ კომპიუტერს?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode დაკავშირდება OpenCode Link-ით და გადაერთვება ამ კომპიუტერზე.</string>
     <string name="app_pairing_confirm_try_one">OpenCode მოსინჯავს %1$s-ს და გადაერთვება პირველ მისამართზე, რომელიც უპასუხებს.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode დაწყვილდება %1$s-თან და მასზე გადაერთვება.</string>
     <string name="app_pairing_confirm_try_two">OpenCode მოსინჯავს %1$s-ს და %2$s-ს და გადაერთვება პირველზე, რომელიც უპასუხებს.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">%1$s-თან კავშირი დამყარებულია</string>
-    <string name="app_pairing_invalid_code">ეს არ არის OpenCode-ის დაწყვილების კოდი. OpenCode Desktop-ში გახსენით პარამეტრები › დაწყვილება ან გაუშვით opencode pair --remote, შემდეგ დაასკანირეთ QR კოდი ან ჩასვით ბმული.</string>
+    <string name="app_pairing_invalid_code">ეს არ არის OpenCode-ის დაწყვილების კოდი. OpenCode Desktop-ში გახსენით პარამეტრები › Link ან გაუშვით opencode link, შემდეგ დაასკანერეთ QR კოდი ან ჩასვით კოდი.</string>
     <string name="app_pairing_unusable_address">დაწყვილების კოდიდან „%1$s“ ვერ გამოვიყენეთ: ის %2$s.</string>
-    <string name="app_pairing_loopback">ის სერვერი მხოლოდ localhost-ზეა ხელმისაწვდომი, ამიტომ ეს %1$s მას ვერ უკავშირდება. OpenCode Desktop-ში გახსენით პარამეტრები › დაწყვილება ან გაუშვით opencode pair --remote, რომ ნებისმიერი ქსელიდან დაუკავშირდეთ.</string>
+    <string name="app_pairing_loopback">ის სერვერი მხოლოდ localhost-ზე უსმენს, ამიტომ ეს %1$s მას ვერ უკავშირდება. ნებისმიერი ქსელიდან დასაკავშირებლად, OpenCode Desktop-ში გახსენით პარამეტრები › Link ან გაუშვით opencode link.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">სერვერი, რომელზეც გააზიარეთ, ამ მოწყობილობაზე აღარ არის შენახული. ხელახლა დაუკავშირდით და კვლავ გააზიარეთ.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">ბოლოს გამოყენებული</string>
-    <string name="app_server_form_hint_new">დასაწყვილებლად ჩასვით `opencode pair --remote` ბრძანებით მიღებული ბმული, ან გამოიყენეთ თქვენი OpenCode სერვერის მისამართი და პაროლი. მომხმარებლის სახელი, ჩვეულებრივ, არის opencode.</string>
+    <string name="app_server_form_hint_new">დაუკავშირდით პირდაპირ HTTP-ით, სერვერის მისამართისა და `opencode link`-ის არასავალდებულო კოდის გამოყენებით, ან გადაერთეთ პაროლზე.</string>
     <string name="app_server_form_hint_edit_paired">ცვლილებები სერვერთან დაკავშირებისას შეინახება. ეს სერვერი დაწყვილებულია, ამიტომ მისი პაროლი სესიის ტოკენია; შეცვლის ნაცვლად დაასკანირეთ დაწყვილების ახალი კოდი.</string>
+    <string name="app_server_form_hint_edit_p2p">ცვლილებები შეინახება ამ სერვერთან დაკავშირებისთანავე. ამ კომპიუტერის ხელახლა დასაკავშირებლად, დაასკანერეთ ახალი კოდი პარამეტრები › Link-იდან ან გაუშვით `opencode link`.</string>
     <string name="app_server_form_hint_edit">ცვლილებები სერვერთან დაკავშირებისას შეინახება.</string>
 </resources>

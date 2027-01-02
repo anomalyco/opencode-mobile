@@ -70,7 +70,7 @@ struct MachinePathTests {
     let server = OpenCodeServer(url: "https://box.ts.net:4096", username: "opencode", password: "pw")
     let request = try #require(server.fileReadRequest(target))
     let url = try #require(request.url)
-    #expect(url.path == "/api/experimental/machine/file/read")
+    #expect(url.path == "/api/experimental/device/file/read")
     #expect(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems == [URLQueryItem(name: "path", value: "lnx:/home/k/video.mp4")])
     #expect(request.value(forHTTPHeaderField: "Authorization") == server.basicAuthorization)
   }

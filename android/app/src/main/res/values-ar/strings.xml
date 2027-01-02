@@ -36,6 +36,10 @@
     <string name="app_server_form_address">عنوان URL للخادم</string>
     <string name="app_server_form_username">اسم المستخدم</string>
     <string name="app_server_form_password">كلمة المرور</string>
+    <string name="app_server_form_code_optional">الرمز (اختياري)</string>
+    <string name="app_server_form_use_password">استخدام كلمة المرور</string>
+    <string name="app_server_form_use_code">استخدام الرمز</string>
+    <string name="app_server_form_p2p_info">متصل عبر OpenCode Link باستخدام مفتاح جهاز مشفّر.</string>
     <string name="app_server_form_hide_password_description">إخفاء كلمة المرور</string>
     <string name="app_server_form_show_password_description">إظهار كلمة المرور</string>
     <string name="app_server_form_connect">اتصال</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">الإقران بـ %1$s؟</string>
+    <string name="app_pairing_confirm_link_title">الربط بهذا الكمبيوتر؟</string>
+    <string name="app_pairing_confirm_link_message">سيتصل OpenCode عبر OpenCode Link وينتقل إلى هذا الكمبيوتر.</string>
     <string name="app_pairing_confirm_try_one">سيجرّب OpenCode %1$s وينتقل إلى أول عنوان يستجيب.</string>
     <string name="app_pairing_confirm_pair_one">سيقترن OpenCode بـ %1$s وينتقل إليه.</string>
     <string name="app_pairing_confirm_try_two">سيجرّب OpenCode %1$s و%2$s وينتقل إلى أول عنوان يستجيب.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">تم الاتصال بـ %1$s</string>
-    <string name="app_pairing_invalid_code">هذا ليس رمز إقران لـ OpenCode. افتح الإعدادات › الإقران في OpenCode Desktop أو شغّل opencode pair --remote، ثم امسح رمز QR أو الصق الرابط.</string>
+    <string name="app_pairing_invalid_code">هذا ليس رمز إقران لـ OpenCode. افتح الإعدادات › الربط في OpenCode Desktop أو شغّل opencode link، ثم امسح رمز QR أو الصق الرمز.</string>
     <string name="app_pairing_unusable_address">تعذّر استخدام «%1$s» من رمز الإقران هذا: %2$s.</string>
-    <string name="app_pairing_loopback">يستمع هذا الخادم على localhost فقط، لذا لا يمكن لهذا %1$s الوصول إليه. افتح الإعدادات › الإقران في OpenCode Desktop أو شغّل opencode pair --remote للاتصال من أي شبكة.</string>
+    <string name="app_pairing_loopback">يستمع ذلك الخادم على localhost فقط، لذا لا يمكن لهذا %1$s الوصول إليه. افتح الإعدادات › الربط في OpenCode Desktop أو شغّل opencode link للاتصال من أي شبكة.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">لم يعد الخادم الذي شاركت إليه محفوظًا على هذا الجهاز. اتصل به مجددًا، ثم أعد المشاركة.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">آخر استخدام</string>
-    <string name="app_server_form_hint_new">الصق الرابط الذي يعرضه `opencode pair --remote` للإقران، أو استخدم العنوان وكلمة المرور اللذين يعمل بهما خادم OpenCode. غالبًا ما يكون اسم المستخدم opencode.</string>
+    <string name="app_server_form_hint_new">اتصل مباشرةً عبر HTTP باستخدام عنوان خادم ورمز اختياري من `opencode link`، أو بدّل إلى كلمة المرور.</string>
     <string name="app_server_form_hint_edit_paired">تُحفظ التغييرات بمجرد اتصال هذا الخادم. تم إقران هذا الخادم، لذا فإن كلمة مروره هي رمز جلسة؛ امسح رمز إقران جديدًا بدلًا من تغييرها.</string>
+    <string name="app_server_form_hint_edit_p2p">تُحفظ التغييرات بمجرد اتصال هذا الخادم. لإعادة ربط هذا الكمبيوتر، امسح رمزًا جديدًا من الإعدادات › الربط أو شغّل `opencode link`.</string>
     <string name="app_server_form_hint_edit">تُحفظ التغييرات بمجرد اتصال هذا الخادم.</string>
 </resources>

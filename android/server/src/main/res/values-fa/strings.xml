@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">بارگیری جزئیات سرور ممکن نشد</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">این کد جفت‌سازی منقضی شده یا قبلاً استفاده شده است. پیوندهای جفت‌سازی یک‌بارمصرف‌اند و سریع منقضی می‌شوند؛ پیش‌نمایش پیوند در Messages یا Slack می‌تواند آن‌ها را مصرف کند. کد جدیدی از «تنظیمات › جفت‌سازی» در OpenCode Desktop بگیرید یا دستور `opencode pair --remote` را اجرا کنید.</string>
+    <string name="server_error_pairing_expired">این کد جفت‌سازی منقضی شده یا قبلاً استفاده شده است. پیوندهای جفت‌سازی فقط یک بار کار می‌کنند و زود منقضی می‌شوند؛ پیش‌نمایش پیوند در پیام‌ها یا Slack ممکن است آن‌ها را مصرف کند. کد جدیدی از تنظیمات › Link در OpenCode Desktop بگیرید یا `opencode link` را اجرا کنید.</string>
     <string name="server_error_pairing_unsupported">جفت‌سازی ممکن نشد چون این سرور از پیوندهای جفت‌سازی پشتیبانی نمی‌کند. OpenCode Desktop یا CLI را روی رایانه خود به‌روزرسانی کنید یا سرور را دستی وارد کنید.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link در این دستگاه در دسترس نیست. به‌جای آن، از طریق «وارد کردن آدرس سرور» متصل شوید.</string>
+    <string name="server_error_p2p_relay_unavailable">دسترسی به سرور واسط OpenCode Link ممکن نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="server_error_p2p_pair_failed">اتصال به آن رایانه ممکن نشد. کد جدیدی از تنظیمات › Link بگیرید یا `opencode link` را اجرا کنید، سپس دوباره تلاش کنید.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">یک URL معتبر HTTP یا HTTPS برای سرور وارد کنید.</string>

@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Serveradresse</string>
     <string name="app_server_form_username">Brugernavn</string>
     <string name="app_server_form_password">Adgangskode (valgfrit)</string>
+    <string name="app_server_form_code_optional">Kode (valgfrit)</string>
+    <string name="app_server_form_use_password">Brug adgangskode</string>
+    <string name="app_server_form_use_code">Brug kode</string>
+    <string name="app_server_form_p2p_info">Forbundet via OpenCode Link med en krypteret enhedsnøgle.</string>
     <string name="app_server_form_hide_password_description">Skjul adgangskode</string>
     <string name="app_server_form_show_password_description">Vis adgangskode</string>
     <string name="app_server_form_connect">Forbind</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Par med %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Forbind med denne computer?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode forbinder via OpenCode Link og skifter til denne computer.</string>
     <string name="app_pairing_confirm_try_one">OpenCode prøver %1$s og skifter til den første adresse, der svarer.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode parrer med %1$s og skifter til den.</string>
     <string name="app_pairing_confirm_try_two">OpenCode prøver %1$s og %2$s og skifter til den første, der svarer.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Forbundet til %1$s</string>
-    <string name="app_pairing_invalid_code">Det er ikke en OpenCode-parringskode. Åbn Indstillinger › Parring i OpenCode Desktop eller kør opencode pair --remote, og scan derefter QR-koden eller indsæt linket.</string>
+    <string name="app_pairing_invalid_code">Det er ikke en OpenCode-parringskode. Åbn Indstillinger › Link i OpenCode Desktop eller kør opencode link, og scan derefter QR-koden eller indsæt koden.</string>
     <string name="app_pairing_unusable_address">Kunne ikke bruge “%1$s” fra denne parringskode, fordi den %2$s.</string>
-    <string name="app_pairing_loopback">Den server lytter kun på localhost, så denne %1$s kan ikke nå den. Åbn Indstillinger › Parring i OpenCode Desktop eller kør opencode pair --remote for at forbinde fra ethvert netværk.</string>
+    <string name="app_pairing_loopback">Den server lytter kun på localhost, så denne %1$s kan ikke nå den. Åbn Indstillinger › Link i OpenCode Desktop eller kør opencode link for at forbinde fra alle netværk.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Serveren, du delte til, er ikke længere gemt på denne enhed. Forbind til den igen, og del igen.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">sidst brugt</string>
-    <string name="app_server_form_hint_new">Indsæt linket fra `opencode pair --remote` for at parre, eller brug din OpenCode-servers adresse og adgangskode. Brugernavnet er normalt opencode.</string>
+    <string name="app_server_form_hint_new">Forbind direkte via HTTP med en serveradresse og en valgfri kode fra `opencode link`, eller skift til adgangskode.</string>
     <string name="app_server_form_hint_edit_paired">Ændringer gemmes, når serveren forbindes. Denne server blev parret, så adgangskoden er et sessionstoken. Scan en ny parringskode i stedet for at ændre den.</string>
+    <string name="app_server_form_hint_edit_p2p">Ændringer gemmes, når denne server opretter forbindelse. For at forbinde denne computer igen skal du scanne en ny kode fra Indstillinger › Link eller køre `opencode link`.</string>
     <string name="app_server_form_hint_edit">Ændringer gemmes, når serveren forbindes.</string>
 </resources>

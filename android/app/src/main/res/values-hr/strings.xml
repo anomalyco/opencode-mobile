@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Adresa poslužitelja</string>
     <string name="app_server_form_username">Korisničko ime</string>
     <string name="app_server_form_password">Lozinka (nije obavezno)</string>
+    <string name="app_server_form_code_optional">Kod (neobavezno)</string>
+    <string name="app_server_form_use_password">Koristi lozinku</string>
+    <string name="app_server_form_use_code">Koristi kod</string>
+    <string name="app_server_form_p2p_info">Povezano putem OpenCode Linka uz šifrirani ključ uređaja.</string>
     <string name="app_server_form_hide_password_description">Sakrij lozinku</string>
     <string name="app_server_form_show_password_description">Prikaži lozinku</string>
     <string name="app_server_form_connect">Poveži se</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Upariti s %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Povezati s ovim računalom?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode će se povezati putem OpenCode Linka i prebaciti na ovo računalo.</string>
     <string name="app_pairing_confirm_try_one">OpenCode će pokušati s %1$s i prijeći na prvu adresu koja odgovori.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode će se upariti s %1$s i prijeći na njega.</string>
     <string name="app_pairing_confirm_try_two">OpenCode će pokušati s %1$s i %2$s te prijeći na prvu adresu koja odgovori.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Povezano s %1$s</string>
-    <string name="app_pairing_invalid_code">To nije OpenCode kod za uparivanje. Otvorite Postavke › Uparivanje u aplikaciji OpenCode Desktop ili pokrenite opencode pair --remote, pa skenirajte QR kod ili zalijepite poveznicu.</string>
+    <string name="app_pairing_invalid_code">To nije OpenCode kod za uparivanje. Otvorite Postavke › Link u OpenCode Desktopu ili pokrenite opencode link, zatim skenirajte QR kod ili zalijepite kod.</string>
     <string name="app_pairing_unusable_address">Nije moguće upotrijebiti „%1$s” iz ovog koda za uparivanje: %2$s.</string>
-    <string name="app_pairing_loopback">Taj poslužitelj sluša samo na adresi localhost, pa mu ovaj %1$s ne može pristupiti. Otvorite Postavke › Uparivanje u aplikaciji OpenCode Desktop ili pokrenite opencode pair --remote za povezivanje s bilo koje mreže.</string>
+    <string name="app_pairing_loopback">Taj poslužitelj sluša samo na adresi localhost, pa mu ovaj %1$s ne može pristupiti. Otvorite Postavke › Link u OpenCode Desktopu ili pokrenite opencode link za povezivanje s bilo koje mreže.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Poslužitelj na koji ste dijelili više nije spremljen na ovom uređaju. Ponovno se povežite s njim pa ponovno podijelite.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">zadnje korišteno</string>
-    <string name="app_server_form_hint_new">Za uparivanje zalijepite vezu koju ispiše `opencode pair --remote` ili upotrijebite adresu i lozinku svog poslužitelja OpenCode. Korisničko ime obično je opencode.</string>
+    <string name="app_server_form_hint_new">Povežite se izravno putem HTTP-a uz adresu poslužitelja i neobavezni kod iz naredbe `opencode link` ili se prebacite na lozinku.</string>
     <string name="app_server_form_hint_edit_paired">Promjene se spremaju nakon povezivanja s ovim poslužiteljem. Poslužitelj je uparen, pa je njegova lozinka token sesije; umjesto promjene lozinke skenirajte novi kod za uparivanje.</string>
+    <string name="app_server_form_hint_edit_p2p">Promjene se spremaju čim se ovaj poslužitelj poveže. Za ponovno povezivanje ovog računala skenirajte novi kod u Postavke › Link ili pokrenite `opencode link`.</string>
     <string name="app_server_form_hint_edit">Promjene se spremaju nakon povezivanja s ovim poslužiteljem.</string>
 </resources>

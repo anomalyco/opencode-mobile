@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Επικόλληση</string>
     <string name="settings_pairing_no_camera_title">Δεν υπάρχει διαθέσιμη κάμερα</string>
-    <string name="settings_pairing_no_camera_message">Αντιγράψτε τον σύνδεσμο που εμφανίζει η εντολή `opencode pair` στον υπολογιστή σας και επικολλήστε τον εδώ.</string>
+    <string name="settings_pairing_no_camera_message">Αντιγράψτε τον κωδικό ή σύνδεσμο που εμφανίζει το `opencode link` στον υπολογιστή σας και επικολλήστε τον εδώ.</string>
     <string name="settings_pairing_camera_off_title">Η πρόσβαση στην κάμερα είναι ανενεργή</string>
-    <string name="settings_pairing_camera_off_message">Επιτρέψτε την πρόσβαση στην κάμερα από τις Ρυθμίσεις για σάρωση του κωδικού QR ή επικολλήστε τον σύνδεσμο που εμφανίζει η εντολή `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">Επιτρέψτε την πρόσβαση στην κάμερα από τις Ρυθμίσεις για να σαρώσετε τον κωδικό QR, ή επικολλήστε τον κωδικό ή σύνδεσμο που εμφανίζει το `opencode link`.</string>
     <string name="settings_pairing_nothing_to_paste_title">Δεν υπάρχει κάτι για επικόλληση</string>
-    <string name="settings_pairing_nothing_to_paste_message">Το πρόχειρο δεν περιέχει σύνδεσμο ζευγοποίησης. Αντιγράψτε τον σύνδεσμο που εμφανίζει η εντολή opencode pair και δοκιμάστε ξανά.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Το πρόχειρό σας δεν περιέχει κωδικό ή σύνδεσμο ζευγοποίησης. Αντιγράψτε αυτόν που εμφανίζει το opencode link και δοκιμάστε ξανά.</string>
     <string name="settings_pairing_point_camera">Στρέψτε την κάμερα στον κωδικό QR</string>
     <string name="settings_pairing_paste_link">Επικόλληση συνδέσμου ζευγοποίησης</string>
-    <string name="settings_pairing_computer_hint">Στον υπολογιστή σας, ανοίξτε τις Ρυθμίσεις → Ζευγοποίηση του OpenCode ή εκτελέστε %1$s σε ένα τερματικό.</string>
+    <string name="settings_pairing_computer_hint">Στον άλλο υπολογιστή, ανοίξτε Ρυθμίσεις › Σύνδεση → Σύνδεση συσκευής, εκτελέστε %1$s ή πληκτρολογήστε /link στο TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Διαγνωστικά σύνδεσης</string>
     <string name="settings_diagnosis_footer">Ελέγχει το δίκτυο σε αυτό το %1$s, το DNS και τη θύρα για να βρει τι εμποδίζει τη σύνδεση.</string>

@@ -123,8 +123,11 @@
     <string name="server_error_load_server_details">Impossible de charger les détails du serveur</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Ce code de couplage a expiré ou a déjà été utilisé. Les liens de couplage ne fonctionnent qu’une fois et expirent vite : les aperçus de liens dans Messages ou Slack peuvent les consommer. Obtenez un nouveau code depuis Paramètres › Couplage dans OpenCode Desktop ou exécutez `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Ce code d’appairage a expiré ou a déjà été utilisé. Les liens d’appairage sont à usage unique et expirent rapidement : les aperçus de liens dans Messages ou Slack peuvent les consommer. Obtenez un nouveau code dans Paramètres › Link d’OpenCode Desktop ou exécutez `opencode link`.</string>
     <string name="server_error_pairing_unsupported">Impossible d’effectuer le couplage, car ce serveur ne prend pas en charge les liens d’appairage. Mettez à jour OpenCode Desktop ou CLI sur votre ordinateur, ou ajoutez le serveur manuellement.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link n’est pas disponible sur cet appareil. Utilisez plutôt « Saisir l’URL d’un serveur » pour vous connecter.</string>
+    <string name="server_error_p2p_relay_unavailable">Impossible de joindre le relais OpenCode Link. Vérifiez votre connexion et réessayez.</string>
+    <string name="server_error_p2p_pair_failed">Impossible d’associer cet ordinateur. Obtenez un nouveau code dans Paramètres › Link ou exécutez `opencode link`, puis réessayez.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Entrez une URL de serveur HTTP ou HTTPS valide.</string>

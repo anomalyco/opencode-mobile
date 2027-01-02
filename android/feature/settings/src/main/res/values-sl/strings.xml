@@ -330,14 +330,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Prilepi</string>
     <string name="settings_pairing_no_camera_title">Kamera ni na voljo</string>
-    <string name="settings_pairing_no_camera_message">Kopiraj povezavo, ki jo `opencode pair` izpiše na računalniku, in jo prilepi sem.</string>
+    <string name="settings_pairing_no_camera_message">Kopirajte kodo ali povezavo, ki jo na računalniku izpiše `opencode link`, nato jo prilepite sem.</string>
     <string name="settings_pairing_camera_off_title">Dostop do kamere je izklopljen</string>
-    <string name="settings_pairing_camera_off_message">V nastavitvah dovoli dostop do kamere za skeniranje kode QR ali prilepi povezavo, ki jo izpiše `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">V nastavitvah dovolite dostop do kamere za skeniranje QR kode ali prilepite kodo oziroma povezavo, ki jo izpiše `opencode link`.</string>
     <string name="settings_pairing_nothing_to_paste_title">Ničesar ni za prilepiti</string>
-    <string name="settings_pairing_nothing_to_paste_message">V odložišču ni povezave za seznanjanje. Kopiraj povezavo, ki jo izpiše opencode pair, in poskusi znova.</string>
+    <string name="settings_pairing_nothing_to_paste_message">V odložišču ni kode ali povezave za seznanjanje. Kopirajte tisto, ki jo izpiše opencode link, nato poskusite znova.</string>
     <string name="settings_pairing_point_camera">Usmeri kamero proti kodi QR</string>
     <string name="settings_pairing_paste_link">Prilepi povezavo za seznanjanje</string>
-    <string name="settings_pairing_computer_hint">Na računalniku v OpenCode odpri Nastavitve → Seznanjanje ali v terminalu zaženi %1$s.</string>
+    <string name="settings_pairing_computer_hint">Na drugem računalniku odprite Nastavitve › Povezava → Poveži napravo, zaženite %1$s ali vnesite /link v TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Diagnostika povezave</string>
     <string name="settings_diagnosis_footer">Preveri omrežje, DNS in vrata (%1$s), da ugotovi, kaj preprečuje povezavo.</string>

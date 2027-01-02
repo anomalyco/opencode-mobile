@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">ჩასმა</string>
     <string name="settings_pairing_no_camera_title">კამერა მიუწვდომელია</string>
-    <string name="settings_pairing_no_camera_message">დააკოპირეთ ბმული, რომელსაც `opencode pair` თქვენს კომპიუტერზე აჩვენებს, შემდეგ კი აქ ჩასვით.</string>
+    <string name="settings_pairing_no_camera_message">დააკოპირეთ კოდი ან ბმული, რომელსაც თქვენს კომპიუტერზე `opencode link` გამოიტანს, შემდეგ კი აქ ჩასვით.</string>
     <string name="settings_pairing_camera_off_title">კამერაზე წვდომა გამორთულია</string>
-    <string name="settings_pairing_camera_off_message">QR კოდის სკანირებისთვის პარამეტრებში დაუშვით კამერაზე წვდომა, ან ჩასვით ბმული, რომელსაც `opencode pair` აჩვენებს.</string>
+    <string name="settings_pairing_camera_off_message">QR კოდის სკანირებისთვის პარამეტრებში დაუშვით კამერაზე წვდომა, ან ჩასვით კოდი ან ბმული, რომელსაც `opencode link` გამოიტანს.</string>
     <string name="settings_pairing_nothing_to_paste_title">ჩასასმელი არაფერია</string>
-    <string name="settings_pairing_nothing_to_paste_message">ბუფერში დაწყვილების ბმული არ არის. დააკოპირეთ ბმული, რომელსაც opencode pair აჩვენებს, შემდეგ ხელახლა სცადეთ.</string>
+    <string name="settings_pairing_nothing_to_paste_message">ბუფერში დაწყვილების კოდი ან ბმული არ არის. დააკოპირეთ ის, რასაც opencode link გამოიტანს, შემდეგ კი ხელახლა სცადეთ.</string>
     <string name="settings_pairing_point_camera">მიმართეთ კამერა QR კოდისკენ</string>
     <string name="settings_pairing_paste_link">დაწყვილების ბმულის ჩასმა</string>
-    <string name="settings_pairing_computer_hint">კომპიუტერზე გახსენით OpenCode-ის პარამეტრები → დაწყვილება, ან ტერმინალში გაუშვით %1$s.</string>
+    <string name="settings_pairing_computer_hint">მეორე კომპიუტერზე გახსენით პარამეტრები › დაკავშირება → მოწყობილობის დაკავშირება, გაუშვით %1$s ან TUI-ში აკრიფეთ /link.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">კავშირის დიაგნოსტიკა</string>
     <string name="settings_diagnosis_footer">ამოწმებს ამ %1$sს ქსელს, DNS-სა და პორტს, რათა გაარკვიოს, რა უშლის ხელს კავშირს.</string>

@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">چسپاں کریں</string>
     <string name="settings_pairing_no_camera_title">کوئی کیمرہ دستیاب نہیں</string>
-    <string name="settings_pairing_no_camera_message">اپنے کمپیوٹر پر وہ لنک کاپی کریں جو `opencode pair` دکھاتا ہے، پھر اسے یہاں چسپاں کریں۔</string>
+    <string name="settings_pairing_no_camera_message">وہ کوڈ یا لنک کاپی کریں جو `opencode link` آپ کے کمپیوٹر پر دکھاتا ہے، پھر اسے یہاں چسپاں کریں۔</string>
     <string name="settings_pairing_camera_off_title">کیمرے تک رسائی آف ہے</string>
-    <string name="settings_pairing_camera_off_message">QR کوڈ اسکین کرنے کے لیے ترتیبات میں کیمرے تک رسائی کی اجازت دیں، یا وہ لنک چسپاں کریں جو `opencode pair` دکھاتا ہے۔</string>
+    <string name="settings_pairing_camera_off_message">QR کوڈ اسکین کرنے کے لیے ترتیبات میں کیمرے تک رسائی کی اجازت دیں، یا وہ کوڈ یا لنک چسپاں کریں جو `opencode link` دکھاتا ہے۔</string>
     <string name="settings_pairing_nothing_to_paste_title">چسپاں کرنے کے لیے کچھ نہیں</string>
-    <string name="settings_pairing_nothing_to_paste_message">آپ کے کلپ بورڈ میں جوڑنے کا کوئی لنک نہیں ہے۔ وہ لنک کاپی کریں جو opencode pair دکھاتا ہے، پھر دوبارہ کوشش کریں۔</string>
+    <string name="settings_pairing_nothing_to_paste_message">آپ کے کلپ بورڈ میں جوڑنے کا کوئی کوڈ یا لنک نہیں ہے۔ وہ کوڈ یا لنک کاپی کریں جو opencode link دکھاتا ہے، پھر دوبارہ کوشش کریں۔</string>
     <string name="settings_pairing_point_camera">اپنا کیمرہ QR کوڈ کی طرف کریں</string>
     <string name="settings_pairing_paste_link">جوڑنے کا لنک چسپاں کریں</string>
-    <string name="settings_pairing_computer_hint">اپنے کمپیوٹر پر OpenCode کی ترتیبات ← جوڑنا کھولیں، یا ٹرمینل میں %1$s چلائیں۔</string>
+    <string name="settings_pairing_computer_hint">دوسرے کمپیوٹر پر ترتیبات › لنک ← ڈیوائس لنک کریں پر جائیں، %1$s چلائیں، یا TUI میں /link ٹائپ کریں۔</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">کنکشن کی تشخیص</string>
     <string name="settings_diagnosis_footer">اس %1$s کے نیٹ ورک، DNS، اور پورٹ کو چیک کرتا ہے تاکہ معلوم ہو سکے کہ کنکشن میں کیا رکاوٹ ہے۔</string>

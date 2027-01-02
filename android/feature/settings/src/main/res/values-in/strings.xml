@@ -318,14 +318,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Tempel</string>
     <string name="settings_pairing_no_camera_title">Kamera tidak tersedia</string>
-    <string name="settings_pairing_no_camera_message">Salin tautan yang ditampilkan `opencode pair` di komputer Anda, lalu tempel di sini.</string>
+    <string name="settings_pairing_no_camera_message">Salin kode atau tautan yang ditampilkan `opencode link` di komputer Anda, lalu tempel di sini.</string>
     <string name="settings_pairing_camera_off_title">Akses kamera nonaktif</string>
-    <string name="settings_pairing_camera_off_message">Izinkan akses kamera di Pengaturan untuk memindai kode QR, atau tempel tautan yang ditampilkan `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">Izinkan akses kamera di Pengaturan untuk memindai kode QR, atau tempel kode atau tautan yang ditampilkan `opencode link`.</string>
     <string name="settings_pairing_nothing_to_paste_title">Tidak ada yang bisa ditempel</string>
-    <string name="settings_pairing_nothing_to_paste_message">Papan klip Anda tidak berisi tautan pemasangan. Salin tautan yang ditampilkan opencode pair, lalu coba lagi.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Tidak ada kode atau tautan pemasangan di papan klip Anda. Salin yang ditampilkan opencode link, lalu coba lagi.</string>
     <string name="settings_pairing_point_camera">Arahkan kamera ke kode QR</string>
     <string name="settings_pairing_paste_link">Tempel tautan pemasangan</string>
-    <string name="settings_pairing_computer_hint">Di komputer Anda, buka Pengaturan → Pemasangan di OpenCode, atau jalankan %1$s di terminal.</string>
+    <string name="settings_pairing_computer_hint">Di komputer lain, buka Pengaturan › Tautan → Tautkan perangkat, jalankan %1$s, atau ketik /link di TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Diagnostik koneksi</string>
     <string name="settings_diagnosis_footer">Memeriksa jaringan, DNS, dan port %1$s ini untuk menemukan penyebab koneksi terhambat.</string>

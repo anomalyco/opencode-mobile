@@ -150,6 +150,51 @@ nonisolated final class ServerLinkStore: Sendable {
   /// answers in well under a second, even through a relay; a blackholed
   /// address shouldn't hold the others up.
   static let probeTimeout: TimeInterval = 3.5
+  /// Kept below `ServerFlowTunables.timeout` (8 s) minus `probeTimeout` (3.5 s)
+  /// so HTTP fallback still runs before a server switch times out.
+  static let p2pProbeTimeout: TimeInterval = 4
+  static let p2pOnlyProbeTimeout: TimeInterval = 15
+
+  private static func raceCandidates(
+    _ candidates: [String],
+    on server: OpenCodeServer,
+    health: @escaping Health
+  ) async -> Outcome {
+    await withTaskGroup(of: Outcome.self, returning: Outcome.self) { group in
+      for url in candidates {
+        let candidate = server.at(url: url)
+        group.addTask {
+          await NetworkRetry.$policy.withValue(.once) {
+            do throws(OpenCodeClientError) {
+              try await health(candidate)
+              return .success(candidate)
+            } catch {
+              return .failure(error)
+            }
+          }
+        }
+      }
+      var failures: [OpenCodeClientError] = []
+      while let outcome = await group.next() {
+        switch outcome {
+        case .success:
+          group.cancelAll()
+          return outcome
+        case let .failure(error):
+          failures.append(error)
+        }
+      }
+      let details = failures.flatMap(\.connectionFailures)
+      var failure = failures.first(where: Self.isAuthRejected) ?? failures.last
+        ?? OpenCodeClientError(message: OpenCodeClientError.unreachableMessage)
+      failure.connectionFailures = details
+      return .failure(failure)
+    }
+  }
+
+  private static func isAuthRejected(_ error: OpenCodeClientError) -> Bool {
+    error.statusCode == 401 || error.urlErrorCode == URLError.userAuthenticationRequired.rawValue
+  }
 
   private struct Race {
     var id: UUID
@@ -319,7 +364,15 @@ nonisolated final class ServerLinkStore: Sendable {
     guard server.candidateURLs.count > 1 else { return server }
     let (known, racing) = state.withLock { ($0.active[server.persistenceID] != nil, $0.races[server.persistenceID] != nil) }
     guard racing || !known else { return resolve(server) }
-    return (try? await probe(server)) ?? resolve(server)
+    do {
+      return try await probe(server)
+    } catch {
+      if Self.isAuthRejected(error),
+         let p2pURL = server.candidateURLs.first(where: { OpenCodeServer.parseP2PURL($0) != nil }) {
+        return server.at(url: p2pURL)
+      }
+      return resolve(server)
+    }
   }
 
   func probe(_ server: OpenCodeServer) async throws(OpenCodeClientError) -> OpenCodeServer {
@@ -422,36 +475,31 @@ nonisolated final class ServerLinkStore: Sendable {
   /// beats an unreachable address, since retrying can't fix it.
   static func race(_ server: OpenCodeServer, health: @escaping Health) async -> (result: Outcome, summary: ServerLinkRace) {
     let candidates = server.candidateURLs
+    let p2pCandidates = candidates.filter { OpenCodeServer.parseP2PURL($0) != nil }
+    let httpCandidates = candidates.filter { OpenCodeServer.parseP2PURL($0) == nil }
     let started = ContinuousClock.now
-    let result = await withTaskGroup(of: Outcome.self, returning: Outcome.self) { group in
-      for url in candidates {
-        let candidate = server.at(url: url)
-        group.addTask {
-          await NetworkRetry.$policy.withValue(.once) {
-            do throws(OpenCodeClientError) {
-              try await health(candidate)
-              return .success(candidate)
-            } catch {
-              return .failure(error)
-            }
-          }
-        }
-      }
-      var failures: [OpenCodeClientError] = []
-      while let outcome = await group.next() {
-        switch outcome {
+    let result: Outcome
+    if !p2pCandidates.isEmpty, !httpCandidates.isEmpty {
+      // Prefer OpenCode Link when configured; fall back to racing HTTP(S) only on
+      // connectivity failures, never when P2P rejects our credentials (revoked / policy denied).
+      let p2pOutcome = await raceCandidates(p2pCandidates, on: server, health: health)
+      switch p2pOutcome {
+      case .success:
+        result = p2pOutcome
+      case let .failure(p2pError) where Self.isAuthRejected(p2pError):
+        result = .failure(p2pError)
+      case let .failure(p2pError):
+        let httpOutcome = await raceCandidates(httpCandidates, on: server, health: health)
+        switch httpOutcome {
         case .success:
-          group.cancelAll()
-          return outcome
-        case let .failure(error):
-          failures.append(error)
+          result = httpOutcome
+        case var .failure(httpError):
+          httpError.connectionFailures = p2pError.connectionFailures + httpError.connectionFailures
+          result = .failure(httpError)
         }
       }
-      let details = failures.flatMap(\.connectionFailures)
-      var failure = failures.first(where: { $0.statusCode == 401 }) ?? failures.last
-        ?? OpenCodeClientError(message: OpenCodeClientError.unreachableMessage)
-      failure.connectionFailures = details
-      return .failure(failure)
+    } else {
+      result = await raceCandidates(candidates, on: server, health: health)
     }
     let milliseconds = Int(((ContinuousClock.now - started) / .milliseconds(1)).rounded())
     let route: String? = if case let .success(winner) = result {

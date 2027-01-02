@@ -111,8 +111,11 @@
     <string name="server_error_load_server_details">ဆာဗာအသေးစိတ်ကို မတင်နိုင်ပါ</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">ဤတွဲချိတ်ကုဒ်သည် သက်တမ်းကုန်သွားပြီ သို့မဟုတ် အသုံးပြုပြီးသား ဖြစ်နေပါသည်။ တွဲချိတ်လင့်ခ်များကို တစ်ကြိမ်သာ သုံးနိုင်ပြီး အမြန်သက်တမ်းကုန်တတ်သည်—Messages သို့မဟုတ် Slack ရှိ လင့်ခ်အစမ်းကြည့်ရှုခြင်းကြောင့် သုံးပြီးသား ဖြစ်သွားနိုင်သည်။ OpenCode ဒက်စ်တော့ရှိ ဆက်တင်များ › တွဲချိတ်ခြင်း မှ ကုဒ်အသစ်ယူပါ သို့မဟုတ် `opencode pair --remote` ကို လုပ်ဆောင်ပါ။</string>
+    <string name="server_error_pairing_expired">ဤ Pairing ကုဒ်သည် သက်တမ်းကုန်သွားပြီ သို့မဟုတ် အသုံးပြုပြီးဖြစ်သည်။ Pairing လင့်ခ်များသည် တစ်ကြိမ်သာ သုံးနိုင်ပြီး အမြန် သက်တမ်းကုန်တတ်သည်—Messages သို့မဟုတ် Slack ရှိ လင့်ခ် အစမ်းကြည့်ရှုခြင်းက ၎င်းတို့ကို အသုံးပြုလိုက်မိနိုင်သည်။ OpenCode Desktop ၏ ဆက်တင်များ › Link မှ ကုဒ်အသစ် ရယူပါ သို့မဟုတ် `opencode link` ကို လုပ်ဆောင်ပါ။</string>
     <string name="server_error_pairing_unsupported">ဤဆာဗာသည် Pairing လင့်ခ်များကို မပံ့ပိုးသောကြောင့် မတွဲချိတ်နိုင်ပါ။ သင့်ကွန်ပျူတာရှိ OpenCode Desktop သို့မဟုတ် CLI ကို အပ်ဒိတ်လုပ်ပါ၊ သို့မဟုတ် ဆာဗာကို ကိုယ်တိုင် ရိုက်ထည့်ပါ။</string>
+    <string name="server_error_p2p_unavailable">ဤစက်တွင် OpenCode Link ကို အသုံးမပြုနိုင်ပါ။ ထိုအစား “ဆာဗာလိပ်စာ ရိုက်ထည့်ပါ” မှတစ်ဆင့် ချိတ်ဆက်ပါ။</string>
+    <string name="server_error_p2p_relay_unavailable">OpenCode Link relay သို့ ချိတ်ဆက်၍ မရပါ။ သင့်ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ပြန်ကြိုးစားပါ။</string>
+    <string name="server_error_p2p_pair_failed">ထိုကွန်ပျူတာနှင့် ချိတ်ဆက်၍ မရပါ။ ဆက်တင်များ › Link မှ ကုဒ်အသစ် ရယူပါ သို့မဟုတ် `opencode link` ကို လုပ်ဆောင်ပါ၊ ထို့နောက် ပြန်ကြိုးစားပါ။</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">မှန်ကန်သော HTTP သို့မဟုတ် HTTPS ဆာဗာ URL ကို ထည့်ပါ။</string>

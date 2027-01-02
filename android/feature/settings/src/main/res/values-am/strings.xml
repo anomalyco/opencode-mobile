@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">ለጥፍ</string>
     <string name="settings_pairing_no_camera_title">ካሜራ የለም</string>
-    <string name="settings_pairing_no_camera_message">በኮምፒውተርዎ ላይ `opencode pair` የሚያሳየውን አገናኝ ኮፒ ያድርጉና እዚህ ይለጥፉት።</string>
+    <string name="settings_pairing_no_camera_message">`opencode link` በኮምፒውተርዎ ላይ የሚያሳየውን ኮድ ወይም አገናኝ ኮፒ አድርገው እዚህ ይለጥፉ።</string>
     <string name="settings_pairing_camera_off_title">የካሜራ ፈቃድ ጠፍቷል</string>
-    <string name="settings_pairing_camera_off_message">QR ኮዱን ለመቃኘት በቅንብሮች ውስጥ የካሜራ ፈቃድ ይስጡ፣ ወይም `opencode pair` የሚያሳየውን አገናኝ ይለጥፉ።</string>
+    <string name="settings_pairing_camera_off_message">QR ኮዱን ለመቃኘት በቅንብሮች ውስጥ የካሜራ መዳረሻ ይፍቀዱ፣ ወይም `opencode link` የሚያሳየውን ኮድ ወይም አገናኝ ይለጥፉ።</string>
     <string name="settings_pairing_nothing_to_paste_title">የሚለጠፍ ነገር የለም</string>
-    <string name="settings_pairing_nothing_to_paste_message">በቅንጥብ ሰሌዳዎ ላይ የማጣመሪያ አገናኝ የለም። opencode pair የሚያሳየውን አገናኝ ኮፒ ያድርጉና እንደገና ይሞክሩ።</string>
+    <string name="settings_pairing_nothing_to_paste_message">በቅንጥብ ሰሌዳዎ ውስጥ የማጣመሪያ ኮድ ወይም አገናኝ የለም። opencode link የሚያሳየውን ኮፒ አድርገው እንደገና ይሞክሩ።</string>
     <string name="settings_pairing_point_camera">ካሜራዎን ወደ QR ኮዱ ያነጣጥሩ</string>
     <string name="settings_pairing_paste_link">የማጣመሪያ አገናኝ ለጥፍ</string>
-    <string name="settings_pairing_computer_hint">በኮምፒውተርዎ ላይ የOpenCode ቅንብሮች → ማጣመር ይክፈቱ፣ ወይም በተርሚናል ውስጥ %1$s ያሂዱ።</string>
+    <string name="settings_pairing_computer_hint">በሌላው ኮምፒውተር ላይ ቅንብሮች › ማገናኘት → መሣሪያ አገናኝ ይክፈቱ፣ %1$s ያሂዱ፣ ወይም በTUI ውስጥ /link ይተይቡ።</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">የግንኙነት ምርመራ</string>
     <string name="settings_diagnosis_footer">ግንኙነቱን ምን እያገደው እንደሆነ ለማወቅ የዚህን %1$s አውታረ መረብ፣ DNS እና ወደብ ይፈትሻል።</string>

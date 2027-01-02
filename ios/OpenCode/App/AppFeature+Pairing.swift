@@ -82,16 +82,17 @@ extension AppFeature {
     guard let link = OpenCodePairingLink.decode(text) else {
       return .failure(OpenCodeClientError(message: invalidPairingCodeMessage))
     }
-    // `opencode pair` reports whatever the service is bound to. If that's
-    // only loopback, no amount of retrying will help — say so precisely.
-    guard !link.isLoopback else {
+    // A QR with loopback-only URLs and a canonical 22-char token can still pair
+    // over OpenCode Link; only reject loopback up front when P2P won't be tried.
+    let willTryP2P = !link.directHTTP && link.isPairToken && p2pClient.isAvailable()
+    guard !link.isLoopback || willTryP2P else {
       return .failure(OpenCodeClientError(message: loopbackPairingMessage))
     }
     return .success(link.normalizedForRedemption)
   }
 
   /// What a failed pairing says beside Paste: a code that isn't a pairing
-  /// link at all reads as one, not as the long "run opencode pair" hint.
+  /// link at all reads as one, not as the long "run opencode link" hint.
   func pairingProblem(for message: String) -> String {
     message == invalidPairingCodeMessage ? notAPairingLinkMessage : message
   }
@@ -230,7 +231,9 @@ extension AppFeature.State {
       self.replacedServerNames = replacedServerNames
     }
 
-    var host: String { link.server.host }
+    var host: String {
+      link.redeemOrigins.isEmpty ? "OpenCode Link" : link.server.host
+    }
 
     /// The link's sanitized explicit name when non-empty; nil otherwise.
     var name: String? {
@@ -248,10 +251,17 @@ extension AppFeature.State {
     /// Always names the real host so an attacker-controlled `link.name` cannot
     /// spoof the confirmation headline.
     var title: String {
-      "Pair with \(host)?"
+      if link.redeemOrigins.isEmpty {
+        return "Link with \(name ?? "a computer")?"
+      }
+      return "Pair with \(host)?"
     }
 
     var message: String {
+      if link.redeemOrigins.isEmpty {
+        let target = name.map { "“\($0)”" } ?? "a computer"
+        return "OpenCode will link with \(target) over OpenCode Link and switch to it."
+      }
       let allHosts = hosts
       let labelSuffix = name.map { " for “\($0)”" } ?? ""
       let action: String
@@ -277,5 +287,5 @@ extension AppFeature.State {
   }
 }
 
-let invalidPairingCodeMessage = "That isn’t an OpenCode pairing code. Open Settings › Pairing in OpenCode Desktop or run opencode pair --remote, then scan the QR code or paste the link."
-let loopbackPairingMessage = "That server only listens on localhost, so this \(ThisDevice.casualName) can’t reach it. Open Settings › Pairing in OpenCode Desktop or run opencode pair --remote to connect from any network."
+let invalidPairingCodeMessage = "That isn’t an OpenCode pairing code. Open Settings › Link in OpenCode Desktop or run opencode link, then scan the QR code or paste the link."
+let loopbackPairingMessage = "That server only listens on localhost, so this \(ThisDevice.casualName) can’t reach it. Open Settings › Link in OpenCode Desktop or run opencode link to connect from any network."

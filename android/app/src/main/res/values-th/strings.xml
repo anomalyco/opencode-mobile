@@ -36,6 +36,10 @@
     <string name="app_server_form_address">URL เซิร์ฟเวอร์</string>
     <string name="app_server_form_username">ชื่อผู้ใช้</string>
     <string name="app_server_form_password">รหัสผ่าน (ไม่บังคับ)</string>
+    <string name="app_server_form_code_optional">รหัส (ไม่บังคับ)</string>
+    <string name="app_server_form_use_password">ใช้รหัสผ่าน</string>
+    <string name="app_server_form_use_code">ใช้รหัส</string>
+    <string name="app_server_form_p2p_info">เชื่อมต่อผ่าน OpenCode Link โดยใช้คีย์อุปกรณ์ที่เข้ารหัส</string>
     <string name="app_server_form_hide_password_description">ซ่อนรหัสผ่าน</string>
     <string name="app_server_form_show_password_description">แสดงรหัสผ่าน</string>
     <string name="app_server_form_connect">เชื่อมต่อ</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">จับคู่กับ %1$s ไหม?</string>
+    <string name="app_pairing_confirm_link_title">เชื่อมโยงกับคอมพิวเตอร์เครื่องนี้ไหม?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode จะเชื่อมต่อผ่าน OpenCode Link และสลับไปใช้คอมพิวเตอร์เครื่องนี้</string>
     <string name="app_pairing_confirm_try_one">OpenCode จะลอง %1$s แล้วสลับไปยังที่อยู่แรกที่ตอบกลับ</string>
     <string name="app_pairing_confirm_pair_one">OpenCode จะจับคู่กับ %1$s แล้วสลับไปใช้</string>
     <string name="app_pairing_confirm_try_two">OpenCode จะลอง %1$s และ %2$s แล้วสลับไปยังที่อยู่แรกที่ตอบกลับ</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">เชื่อมต่อกับ %1$s แล้ว</string>
-    <string name="app_pairing_invalid_code">นี่ไม่ใช่รหัสจับคู่ของ OpenCode เปิด การตั้งค่า › การจับคู่ ใน OpenCode Desktop หรือเรียกใช้ opencode pair --remote แล้วสแกนรหัส QR หรือวางลิงก์</string>
+    <string name="app_pairing_invalid_code">นั่นไม่ใช่รหัสจับคู่ของ OpenCode เปิด การตั้งค่า › ลิงก์ ใน OpenCode Desktop หรือเรียกใช้ opencode link แล้วสแกนรหัส QR หรือวางรหัส</string>
     <string name="app_pairing_unusable_address">ใช้ “%1$s” จากรหัสจับคู่นี้ไม่ได้ เนื่องจาก%2$s</string>
-    <string name="app_pairing_loopback">เซิร์ฟเวอร์นั้นรับการเชื่อมต่อเฉพาะบน localhost ดังนั้น %1$s เครื่องนี้จึงเข้าถึงไม่ได้ เปิด การตั้งค่า › การจับคู่ ใน OpenCode Desktop หรือเรียกใช้ opencode pair --remote เพื่อเชื่อมต่อจากเครือข่ายใดก็ได้</string>
+    <string name="app_pairing_loopback">เซิร์ฟเวอร์นั้นรับการเชื่อมต่อเฉพาะบน localhost ทำให้%1$sเครื่องนี้เข้าถึงไม่ได้ เปิด การตั้งค่า › ลิงก์ ใน OpenCode Desktop หรือเรียกใช้ opencode link เพื่อเชื่อมต่อจากเครือข่ายใดก็ได้</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">เซิร์ฟเวอร์ที่คุณแชร์ไปไม่ได้บันทึกไว้ในอุปกรณ์นี้แล้ว เชื่อมต่ออีกครั้ง แล้วลองแชร์ใหม่</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">ใช้ล่าสุด</string>
-    <string name="app_server_form_hint_new">วางลิงก์ที่ได้จาก `opencode pair --remote` เพื่อจับคู่ หรือใช้ที่อยู่และรหัสผ่านของเซิร์ฟเวอร์ OpenCode โดยปกติชื่อผู้ใช้คือ opencode</string>
+    <string name="app_server_form_hint_new">เชื่อมต่อโดยตรงผ่าน HTTP ด้วย URL เซิร์ฟเวอร์และรหัสจาก `opencode link` (ไม่บังคับ) หรือสลับไปใช้รหัสผ่าน</string>
     <string name="app_server_form_hint_edit_paired">การเปลี่ยนแปลงจะบันทึกเมื่อเชื่อมต่อเซิร์ฟเวอร์นี้สำเร็จ เซิร์ฟเวอร์นี้เคยจับคู่ไว้ รหัสผ่านจึงเป็นโทเค็นเซสชัน ให้สแกนรหัสจับคู่ใหม่แทนการเปลี่ยนรหัสผ่าน</string>
+    <string name="app_server_form_hint_edit_p2p">ระบบจะบันทึกการเปลี่ยนแปลงเมื่อเซิร์ฟเวอร์นี้เชื่อมต่อแล้ว หากต้องการเชื่อมโยงคอมพิวเตอร์เครื่องนี้อีกครั้ง ให้สแกนรหัสใหม่จาก การตั้งค่า › ลิงก์ หรือเรียกใช้ `opencode link`</string>
     <string name="app_server_form_hint_edit">การเปลี่ยนแปลงจะบันทึกเมื่อเชื่อมต่อเซิร์ฟเวอร์นี้สำเร็จ</string>
 </resources>

@@ -19,14 +19,14 @@
     <string name="settings_whatsnew_action_open_page">Open %1$s</string>
     <string name="settings_whatsnew_page_servers">Servers</string>
     <string name="settings_resonance_clipboard_empty">Your clipboard is empty</string>
-    <string name="settings_resonance_link_problem">Enter a full pairing link from Settings → Pairing or opencode pair --remote.</string>
+    <string name="settings_resonance_link_problem">Enter a code or link from Settings › Link or opencode link.</string>
     <string name="settings_resonance_title">Pair with your computer</string>
     <string name="settings_resonance_mode_label">Where OpenCode runs</string>
     <string name="settings_resonance_mode_desktop">Desktop</string>
     <string name="settings_resonance_mode_cli">CLI</string>
     <string name="settings_resonance_desktop_step_open">Open **OpenCode** on your computer</string>
-    <string name="settings_resonance_desktop_step_settings">Go to **Settings → Pairing**</string>
-    <string name="settings_resonance_desktop_step_pair">Click **Pair device**</string>
+    <string name="settings_resonance_desktop_step_settings">Go to **Settings › Link**</string>
+    <string name="settings_resonance_desktop_step_pair">Click **Link device**</string>
     <string name="settings_resonance_cli_step_run">Run in your terminal</string>
     <string name="settings_resonance_cli_step_scan">Scan the QR code it prints</string>
     <string name="settings_resonance_step">%1$d, %2$s</string>
@@ -38,17 +38,15 @@
     <string name="settings_resonance_no_camera_title">No Camera Available</string>
     <string name="settings_resonance_camera_off_title">Camera Access Is Off</string>
     <string name="settings_resonance_camera_off_message">Allow camera access in Settings to scan a pairing code, or paste the link instead.</string>
-    <string name="settings_resonance_no_camera_message">Copy the link that `opencode pair --remote` prints on your computer, then paste it here.</string>
+    <string name="settings_resonance_no_camera_message">Copy the code or link that `opencode link` prints on your computer, then paste it here.</string>
     <string name="settings_resonance_pairing">Pairing…</string>
     <string name="settings_resonance_connected">Connected to\n%1$s</string>
     <string name="settings_resonance_failure_title">Couldn’t Pair</string>
     <string name="settings_resonance_copy_error_report">Copy Error Report</string>
     <string name="settings_resonance_add_server">Add Server</string>
-    <string name="settings_resonance_link_header">Pairing link</string>
-    <string name="settings_resonance_link_placeholder" translatable="false">https://…/auth/connect/…</string>
-    <string name="settings_resonance_link_hint">Copy from **Settings → Pairing** on Desktop, or run `opencode pair --remote`.</string>
-    <string name="settings_resonance_name_header">Server name (optional)</string>
-    <string name="settings_resonance_name_label">Server name</string>
+    <string name="settings_resonance_link_header">Code or link</string>
+    <string name="settings_resonance_link_placeholder" translatable="false">ABEiM0RVZneImaq7zN3u_w</string>
+    <string name="settings_resonance_link_hint">On the other computer, open **Settings › Link → Link device**, run `opencode link`, or type `/link` in the TUI.</string>
     <string name="settings_resonance_paste">Paste</string>
     <string name="settings_resonance_pasted">Pasted</string>
     <string name="settings_resonance_connect">Connect</string>
@@ -59,7 +57,12 @@
     <string name="settings_resonance_password_hint">To see it, run `opencode service get password` on the server’s computer.</string>
     <string name="settings_resonance_address_problem">Enter a valid HTTP or HTTPS server address.</string>
     <string name="settings_resonance_no_link_prompt">No pairing link?</string>
-    <string name="settings_resonance_enter_address">Enter a Server Address</string>
+    <string name="settings_resonance_enter_address">Advanced</string>
+    <string name="settings_resonance_code_optional_header">Code (optional)</string>
+    <string name="settings_resonance_code_placeholder">Optional</string>
+    <string name="settings_resonance_direct_http_hint">Connects directly over HTTP without OpenCode Link. Leave the code blank for a server with no password.</string>
+    <string name="settings_resonance_use_password">Use Password</string>
+    <string name="settings_resonance_use_code">Use Code</string>
     <string name="settings_resonance_have_link_prompt">Have a pairing link?</string>
     <string name="settings_resonance_use_link">Use Pairing Link</string>
     <string name="settings_resonance_username_header">Username</string>

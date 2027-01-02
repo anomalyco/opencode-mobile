@@ -91,9 +91,9 @@ struct ResonanceView: View {
             geometry: geometry,
             palette: palette,
             link: $store.serverURL,
-            name: $store.serverName,
             onCancel: { store.send(.resonance(.manualCancelTapped)) },
             onPaste: { store.send(.resonance(.manualPasteTapped)) },
+            onAdvanced: { store.send(.resonance(.manualAdvancedTapped)) },
             onConnect: { store.send(.resonance(.connectTapped)) }
           )
           .transition(sheetTransition(height: max(0, geometry.size.height - ResonanceManualSheet.sheetTop(
@@ -168,7 +168,7 @@ struct ResonanceView: View {
         onMode: { store.send(.resonance(.modeTapped($0))) },
         onScan: { store.send(.resonance(.scanTapped)) },
         onAddManually: { store.send(.resonance(.addManuallyTapped)) },
-        onCopyCommand: { store.send(.copyTextTapped("opencode pair --remote")) },
+        onCopyCommand: { store.send(.copyTextTapped("opencode link")) },
         onDismiss: { store.send(.resonance(.dismissTapped)) }
       )
     case .scan:
@@ -378,15 +378,15 @@ private struct ResonanceOnboardingPage: View {
   private func desktopSteps(shown: Bool) -> some View {
     VStack(alignment: .leading, spacing: Self.rowGap) {
       step(1, "Open **OpenCode** on your computer")
-      step(2, "Go to **Settings → Pairing**")
-      step(3, "Click **Pair device**")
+      step(2, "Go to **Settings › Link**")
+      step(3, "Click **Link device**")
     }
     .modifier(StepsPose(hidden: !shown, x: -18, reduceMotion: reduceMotion))
   }
 
   private func cliSteps(shown: Bool) -> some View {
     VStack(alignment: .leading, spacing: Self.rowGap - 4) {
-      step(1, "Run in your terminal", command: "opencode pair --remote")
+      step(1, "Run in your terminal", command: "opencode link")
       step(2, "Scan the QR code it prints")
     }
     .modifier(StepsPose(hidden: !shown, x: 18, reduceMotion: reduceMotion))

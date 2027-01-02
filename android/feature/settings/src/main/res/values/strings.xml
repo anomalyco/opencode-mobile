@@ -332,14 +332,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Paste</string>
     <string name="settings_pairing_no_camera_title">No Camera Available</string>
-    <string name="settings_pairing_no_camera_message">Copy the link that `opencode pair` prints on your computer, then paste it here.</string>
+    <string name="settings_pairing_no_camera_message">Copy the code or link that `opencode link` prints on your computer, then paste it here.</string>
     <string name="settings_pairing_camera_off_title">Camera Access Is Off</string>
-    <string name="settings_pairing_camera_off_message">Allow camera access in Settings to scan the QR code, or paste the link that `opencode pair` prints.</string>
+    <string name="settings_pairing_camera_off_message">Allow camera access in Settings to scan the QR code, or paste the code or link that `opencode link` prints.</string>
     <string name="settings_pairing_nothing_to_paste_title">Nothing to Paste</string>
-    <string name="settings_pairing_nothing_to_paste_message">Your clipboard doesn’t have a pairing link. Copy the link that opencode pair prints, then try again.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Your clipboard doesn’t have a pairing code or link. Copy the one that opencode link prints, then try again.</string>
     <string name="settings_pairing_point_camera">Point your camera at the QR code</string>
     <string name="settings_pairing_paste_link">Paste Pairing Link</string>
-    <string name="settings_pairing_computer_hint">On your computer, open OpenCode’s Settings → Pairing, or run %1$s in a terminal.</string>
+    <string name="settings_pairing_computer_hint">On the other computer, open Settings › Link → Link device, run %1$s, or type /link in the TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Connection Diagnostics</string>
     <string name="settings_diagnosis_footer">Checks this %1$s’s network, DNS, and port to find what’s stopping the connection.</string>

@@ -2,24 +2,38 @@ import Foundation
 
 nonisolated struct OpenCodePairingLink: Equatable, Sendable {
   /// Scheme, host and port only; the server API lives at its root. The
-  /// first listed address.
-  var origin: String
+  /// first listed address, or empty for a token-only OpenCode Link code.
+  var origin: String = ""
   var code: String
   /// The other addresses a QR payload listed, redeemed concurrently with `origin`.
   var alternateOrigins: [String] = []
   /// The name the link suggests for the server it pairs (`name` in the QR
   /// payload or deep link), such as “Anomaly Box”.
   var name: String?
+  /// When true, redeem directly over HTTP (`GET <url>/auth/connect/<code>`), skipping `blood-p2p`.
+  var directHTTP: Bool = false
+  /// Optional custom `ws://` / `wss://` signaling relays from a QR payload (at most 16).
+  var relays: [String] = []
 
-  /// Every address to redeem at, in listed order, deduplicated.
+  /// Every non-empty HTTP(S) address to redeem at, in listed order, deduplicated.
   var candidateOrigins: [String] {
     var seen: Set<String> = []
-    return ([origin] + alternateOrigins).filter { seen.insert($0).inserted }
+    return ([origin] + alternateOrigins)
+      .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+      .filter { !$0.isEmpty && seen.insert($0).inserted }
   }
+
+  var hasHTTPOrigins: Bool { !candidateOrigins.isEmpty }
+
+  /// True iff `code` is a canonical 22-character unpadded base64url token `[A-Za-z0-9_-]{21}[AQgw]`.
+  var isPairToken: Bool { Self.isCanonicalPairToken(code) }
 
   /// A custom-scheme deep link that opens OpenCode directly without
   /// triggering a Safari or Messages webpage preview (`GET /auth/connect/<code>`).
   var deepLinkURL: URL? {
+    if candidateOrigins.isEmpty {
+      return URL(string: "opencode://link#\(code)")
+    }
     var components = URLComponents()
     components.scheme = "opencode-ios"
     components.host = "pair"
@@ -56,32 +70,41 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
   /// confirmation alert and redemption use the exact same origin list.
   var normalizedForRedemption: Self {
     let origins = redeemOrigins
-    guard let first = origins.first else { return self }
+    guard let first = origins.first else {
+      return Self(origin: "", code: code, alternateOrigins: [], name: name, directHTTP: directHTTP, relays: relays)
+    }
     return Self(
       origin: first,
       code: code,
       alternateOrigins: Array(origins.dropFirst()),
-      name: name
+      name: name,
+      directHTTP: directHTTP,
+      relays: relays
     )
   }
 
   /// The unauthenticated server descriptor representing this pairing link's
-  /// reachable candidate addresses.
+  /// reachable candidate addresses (or an empty-URL placeholder for token-only links).
   var server: OpenCodeServer {
     let candidates = redeemOrigins
+    guard let first = candidates.first else {
+      return OpenCodeServer(url: "", username: "opencode", password: "", name: name)
+    }
     return OpenCodeServer(
-      url: candidates[0],
+      url: first,
       username: "opencode",
       password: "",
       alternateURLs: Array(candidates.dropFirst()),
-      name: name
+      name: name,
+      directHTTP: directHTTP
     )
   }
 
   /// Every saved server entry this pairing link would replace.
   func replacedServers(in savedServers: [OpenCodeServer]) -> [OpenCodeServer] {
-    let candidate = server
     let origins = redeemOrigins
+    guard !origins.isEmpty else { return [] }
+    let candidate = server
     var seen: Set<String> = []
     return savedServers.filter { saved in
       let matches = candidate.supersedes(saved)
@@ -97,10 +120,11 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
   static func decode(_ text: String) -> Self? {
     let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
     if text.hasPrefix("{") { return decodePayload(text) }
+    if isCanonicalPairToken(text) { return Self(origin: "", code: text) }
     return decodeDeepLink(text) ?? decodePairPage(text) ?? decodeLink(text)
   }
 
-  /// Whether `text` is `https://opencode.ai/pair`, the page a pairing QR opens, even when its
+  /// Whether `text` is `https://opencode.ai/link` or `/pair`, even when its
   /// fragment is malformed, so the app shows a pairing error instead of ignoring it.
   static func isPairPage(_ text: String) -> Bool {
     guard let components = URLComponents(string: text.trimmingCharacters(in: .whitespacesAndNewlines)),
@@ -108,17 +132,22 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
           components.host?.lowercased() == "opencode.ai"
     else { return false }
     return components.path == "/pair" || components.path == "/pair/"
+      || components.path == "/link" || components.path == "/link/"
   }
 
-  /// `https://opencode.ai/pair#<payload>`: the payload is base64url JSON `{"code","urls"}`, in the
-  /// fragment so it never reaches a server. Never log the fragment.
+  /// `https://opencode.ai/link#<code>` or `/pair#<payload>`: a canonical 22-char
+  /// token decodes as token-only; otherwise the fragment is base64url JSON.
+  /// Never log the fragment.
   private static func decodePairPage(_ text: String) -> Self? {
     guard isPairPage(text),
           let components = URLComponents(string: text),
           components.user == nil, components.password == nil, components.port == nil, components.query == nil,
-          let fragment = components.percentEncodedFragment, !fragment.isEmpty,
-          let json = base64URLDecoded(fragment)
+          let fragment = components.percentEncodedFragment, !fragment.isEmpty
     else { return nil }
+    if isCanonicalPairToken(fragment) {
+      return Self(origin: "", code: fragment)
+    }
+    guard let json = base64URLDecoded(fragment) else { return nil }
     return decodePayload(json)
   }
 
@@ -145,7 +174,7 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
           scheme == "opencode" || scheme == "opencode-ios",
           let host = components.host?.lowercased()
     else { return false }
-    return host == "pair" || host == "connect"
+    return host == "pair" || host == "connect" || host == "link"
   }
 
   /// Whether `text` is an HTTP(S) URL targeting the reserved `/auth/connect`
@@ -180,27 +209,48 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
     return decode(url.absoluteString)?.deepLinkURL
   }
 
-  /// No candidate is reachable from another device.
-  var isLoopback: Bool { candidateOrigins.allSatisfy(OpenCodeServer.isLoopback) }
+  /// No candidate is reachable from another device. False for token-only links.
+  var isLoopback: Bool {
+    !candidateOrigins.isEmpty && candidateOrigins.allSatisfy(OpenCodeServer.isLoopback)
+  }
 
   nonisolated private struct Payload: Decodable {
     var code: String
-    var urls: [String]
+    var urls: [String]?
     var name: String?
+    var relays: [String]?
   }
 
-  /// One malformed address rejects the whole code.
+  /// One malformed address rejects the whole code. `urls` may be empty or omitted
+  /// when `code` is a canonical 22-character OpenCode Link token.
   private static func decodePayload(_ text: String) -> Self? {
     guard let payload = try? JSONDecoder().decode(Payload.self, from: Data(text.utf8)),
           isCode(payload.code)
     else { return nil }
-    return validatedLink(code: payload.code, rawURLs: payload.urls, name: payload.name)
+    let relays = sanitizeRelays(payload.relays)
+    let rawURLs = payload.urls ?? []
+    if rawURLs.isEmpty {
+      guard isCanonicalPairToken(payload.code) else { return nil }
+      return Self(origin: "", code: payload.code, name: sanitizeName(payload.name), relays: relays)
+    }
+    return validatedLink(code: payload.code, rawURLs: rawURLs, name: payload.name, relays: relays)
   }
 
   private static func decodeDeepLink(_ text: String) -> Self? {
     guard isPairingScheme(text),
           let link = URLComponents(string: text),
-          link.user == nil, link.password == nil, link.port == nil, link.fragment == nil,
+          link.user == nil, link.password == nil, link.port == nil
+    else { return nil }
+    if let fragment = link.percentEncodedFragment, !fragment.isEmpty {
+      let host = link.host?.lowercased()
+      guard (host == "link" || host == "pair"),
+            link.query == nil,
+            (link.path.isEmpty || link.path == "/"),
+            isCanonicalPairToken(fragment)
+      else { return nil }
+      return Self(origin: "", code: fragment)
+    }
+    guard link.fragment == nil,
           let queryItems = link.queryItems, !queryItems.isEmpty
     else { return nil }
     let pathCode: String?
@@ -281,14 +331,45 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
     }
   }
 
+  /// Keeps up to 16 unique valid `ws://` / `wss://` relay URLs without credentials,
+  /// whitespace, control characters, or fragments; ignores empty or invalid entries.
+  private static func sanitizeRelays(_ raw: [String]?) -> [String] {
+    guard let raw else { return [] }
+    var seen: Set<String> = []
+    var out: [String] = []
+    for item in raw {
+      guard out.count < 16 else { break }
+      guard !item.isEmpty, item.utf8.count <= 512,
+            !item.contains("#"),
+            item.unicodeScalars.allSatisfy({ $0.value > 0x20 && $0.value != 0x7f && !CharacterSet.whitespacesAndNewlines.contains($0) }),
+            let sep = item.range(of: "://")
+      else { continue }
+      let rest = item[sep.upperBound...]
+      let authEnd = rest.firstIndex(where: { $0 == "/" || $0 == "?" }) ?? rest.endIndex
+      guard !rest[..<authEnd].contains("@"),
+            let components = URLComponents(string: item),
+            let scheme = components.scheme?.lowercased(),
+            scheme == "ws" || scheme == "wss",
+            let host = components.host, !host.isEmpty,
+            components.user == nil, components.password == nil,
+            components.fragment == nil,
+            components.port != 0,
+            components.url != nil,
+            seen.insert(item).inserted
+      else { continue }
+      out.append(item)
+    }
+    return out
+  }
+
   /// A blank `name` counts as none.
-  private static func validatedLink(code: String, rawURLs: [String], name: String?) -> Self? {
+  private static func validatedLink(code: String, rawURLs: [String], name: String?, relays: [String] = []) -> Self? {
     let addresses = rawURLs.map(normalizedOrigin)
     guard !addresses.isEmpty, !addresses.contains(nil) else { return nil }
     var seen: Set<String> = []
     let origins = addresses.compactMap { $0 }.filter { seen.insert($0).inserted }
     return Self(
-      origin: origins[0], code: code, alternateOrigins: Array(origins.dropFirst()), name: sanitizeName(name)
+      origin: origins[0], code: code, alternateOrigins: Array(origins.dropFirst()), name: sanitizeName(name), relays: relays
     )
   }
 
@@ -333,6 +414,20 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
     components.scheme = scheme
     components.path = ""
     return components.url?.absoluteString
+  }
+
+  /// Case-sensitive canonical 22-character unpadded base64url token `[A-Za-z0-9_-]{21}[AQgw]`.
+  static func isCanonicalPairToken(_ code: String) -> Bool {
+    let bytes = Array(code.utf8)
+    guard bytes.count == 22 else { return false }
+    for i in 0..<21 {
+      let b = bytes[i]
+      let ok = (0x41...0x5a).contains(b) || (0x61...0x7a).contains(b)
+        || (0x30...0x39).contains(b) || b == 0x2d || b == 0x5f
+      if !ok { return false }
+    }
+    let last = bytes[21]
+    return last == 0x41 || last == 0x51 || last == 0x67 || last == 0x77 // A, Q, g, w
   }
 
   /// Base64url, as the server mints them.

@@ -102,27 +102,67 @@ nonisolated extension OpenCodeClient {
   // servers, even though the values themselves are never read.
   /// V2 `GET /api/info`: the fields every V2 server sends, and the
   /// addresses it listens on.
-  struct ServerInfoPayload: Decodable, Sendable {
-    struct Paths: Decodable, Sendable { var tmp: String }
+  struct DevicesCapabilitiesPayload: Decodable, Equatable, Sendable {
+    var management: Bool? = nil
+    var p2pPairing: Bool? = nil
+    var relays: [String]? = nil
+  }
+
+  struct ServerExperimentalPayload: Decodable, Equatable, Sendable {
+    var devices: DevicesCapabilitiesPayload? = nil
+  }
+
+  /// `data` payload from `PUT /api/experimental/device/self/key`.
+  struct DeviceSelfKeyPayload: Decodable, Equatable, Sendable {
+    var id: String
+    var serverPub: String
+    var serverPeerId: String
+    var relays: [String]
+
+    private enum CodingKeys: String, CodingKey { case id, serverPub, serverPeerId, relays }
+
+    init(id: String, serverPub: String, serverPeerId: String, relays: [String] = []) {
+      self.id = id
+      self.serverPub = serverPub
+      self.serverPeerId = serverPeerId
+      self.relays = relays
+    }
+
+    init(from decoder: any Decoder) throws {
+      let container = try decoder.container(keyedBy: CodingKeys.self)
+      id = try container.decode(String.self, forKey: .id)
+      serverPub = try container.decode(String.self, forKey: .serverPub)
+      serverPeerId = try container.decode(String.self, forKey: .serverPeerId)
+      relays = try container.decodeIfPresent([String].self, forKey: .relays) ?? []
+    }
+  }
+
+  struct ServerInfoPayload: Decodable, Equatable, Sendable {
+    struct Paths: Decodable, Equatable, Sendable { var tmp: String }
     var version: String
     var pid: Int
     var urls: [String]?
     var hostname: String? = nil
     var paths: Paths? = nil
+    var experimental: ServerExperimentalPayload? = nil
+
+    /// Advertised P2P signaling relay URLs from `experimental.devices.relays`.
+    var advertisedP2PRelays: [String] {
+      (experimental?.devices?.relays ?? [])
+        .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        .filter { !$0.isEmpty }
+    }
 
     /// See `requestHealth`; `server.url` is the address that answered. A
-    /// password, or a server with one address, needs nothing more. Without a
-    /// password, an answer on a local network could come from any OpenCode
-    /// server that happens to use the same address on whatever network the
-    /// phone is on, so it must list one of our other addresses: one off the
-    /// local network when we have one (another LAN address could collide
-    /// too), and it can't stay quiet about its addresses.
+    /// `p2p://` connection is already cryptographically pinned to `server_pub`.
     func identifies(_ server: OpenCodeServer) -> Bool {
-      guard server.password.isEmpty, server.candidateURLs.count > 1 else { return true }
-      let others = server.candidateURLs.filter { $0 != server.url }
+      if server.isP2PURL { return true }
+      let httpCandidates = server.candidateURLs.filter { OpenCodeServer.parseP2PURL($0) == nil }
+      guard server.password.isEmpty, httpCandidates.count > 1 else { return true }
+      let others = httpCandidates.filter { $0 != server.url }
       guard Self.isLocal(server.url) else {
         guard let urls else { return true }
-        return Self.overlap(urls, server.candidateURLs)
+        return Self.overlap(urls, httpCandidates)
       }
       let remote = others.filter { !Self.isLocal($0) }
       guard let urls else { return remote.isEmpty }

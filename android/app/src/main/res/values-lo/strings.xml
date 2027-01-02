@@ -36,6 +36,10 @@
     <string name="app_server_form_address">ທີ່ຢູ່ເຊີບເວີ</string>
     <string name="app_server_form_username">ຊື່ຜູ້ໃຊ້</string>
     <string name="app_server_form_password">ລະຫັດຜ່ານ (ທາງເລືອກ)</string>
+    <string name="app_server_form_code_optional">ລະຫັດ (ທາງເລືອກ)</string>
+    <string name="app_server_form_use_password">ໃຊ້ລະຫັດຜ່ານ</string>
+    <string name="app_server_form_use_code">ໃຊ້ລະຫັດ</string>
+    <string name="app_server_form_p2p_info">ເຊື່ອມຕໍ່ຜ່ານ OpenCode Link ໂດຍໃຊ້ລະຫັດອຸປະກອນທີ່ຖືກເຂົ້າລະຫັດ.</string>
     <string name="app_server_form_hide_password_description">ຫລົບຊ່ອນລະຫັດຜ່ານ</string>
     <string name="app_server_form_show_password_description">ສະແດງລະຫັດຜ່ານ</string>
     <string name="app_server_form_connect">ເຊື່ອມຕໍ່</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">ຈັບຄູ່ກັບ %1$s ບໍ?</string>
+    <string name="app_pairing_confirm_link_title">ເຊື່ອມໂຍງກັບຄອມພິວເຕີນີ້ບໍ?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode ຈະເຊື່ອມຕໍ່ຜ່ານ OpenCode Link ແລະສະຫຼັບໄປໃຊ້ຄອມພິວເຕີນີ້.</string>
     <string name="app_pairing_confirm_try_one">OpenCode ຈະລອງ %1$s ແລ້ວສະຫຼັບໄປໃຊ້ທີ່ຢູ່ທຳອິດທີ່ຕອບກັບ.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode ຈະຈັບຄູ່ກັບ %1$s ແລ້ວສະຫຼັບໄປໃຊ້.</string>
     <string name="app_pairing_confirm_try_two">OpenCode ຈະລອງ %1$s ແລະ %2$s ແລ້ວສະຫຼັບໄປໃຊ້ທີ່ຢູ່ທຳອິດທີ່ຕອບກັບ.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">ເຊື່ອມຕໍ່ກັບ %1$s ແລ້ວ</string>
-    <string name="app_pairing_invalid_code">ນັ້ນບໍ່ແມ່ນລະຫັດຈັບຄູ່ຂອງ OpenCode. ເປີດ ການຕັ້ງຄ່າ › ການຈັບຄູ່ ໃນ OpenCode ເດັສທັອບ ຫຼື ແລ່ນ opencode pair --remote ແລ້ວສະແກນລະຫັດ QR ຫຼື ວາງລິ້ງ.</string>
+    <string name="app_pairing_invalid_code">ນັ້ນບໍ່ແມ່ນລະຫັດຈັບຄູ່ OpenCode. ເປີດ ການຕັ້ງຄ່າ › ລິ້ງ ໃນ OpenCode Desktop ຫຼືແລ່ນ opencode link ແລ້ວສະແກນ QR code ຫຼືວາງລະຫັດ.</string>
     <string name="app_pairing_unusable_address">ໃຊ້ “%1$s” ຈາກລະຫັດຈັບຄູ່ນີ້ບໍ່ໄດ້: ມັນ%2$s.</string>
-    <string name="app_pairing_loopback">ເຊີບເວີນັ້ນຮັບການເຊື່ອມຕໍ່ສະເພາະໃນ localhost ດັ່ງນັ້ນ %1$s ນີ້ຈຶ່ງເຂົ້າເຖິງບໍ່ໄດ້. ເປີດ ການຕັ້ງຄ່າ › ການຈັບຄູ່ ໃນ OpenCode ເດັສທັອບ ຫຼື ແລ່ນ opencode pair --remote ເພື່ອເຊື່ອມຕໍ່ຈາກທຸກເຄືອຂ່າຍ.</string>
+    <string name="app_pairing_loopback">ເຊີບເວີນັ້ນຮັບການເຊື່ອມຕໍ່ສະເພາະຢູ່ localhost ເທົ່ານັ້ນ, %1$s ນີ້ຈຶ່ງເຂົ້າເຖິງບໍ່ໄດ້. ເປີດ ການຕັ້ງຄ່າ › ລິ້ງ ໃນ OpenCode Desktop ຫຼືແລ່ນ opencode link ເພື່ອເຊື່ອມຕໍ່ຈາກເຄືອຂ່າຍໃດກໍໄດ້.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">ເຊີບເວີທີ່ເຈົ້າແບ່ງປັນໄປຫາບໍ່ໄດ້ບັນທຶກໄວ້ໃນອຸປະກອນນີ້ແລ້ວ. ເຊື່ອມຕໍ່ອີກຄັ້ງ ແລ້ວແບ່ງປັນໃໝ່.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">ໃຊ້ງານຫຼ້າສຸດ</string>
-    <string name="app_server_form_hint_new">ວາງລິ້ງທີ່ `opencode pair --remote` ສະແດງເພື່ອຈັບຄູ່ ຫຼື ໃຊ້ທີ່ຢູ່ ແລະ ລະຫັດຜ່ານຂອງເຊີບເວີ OpenCode ຂອງເຈົ້າ. ຊື່ຜູ້ໃຊ້ສ່ວນໃຫຍ່ແມ່ນ opencode.</string>
+    <string name="app_server_form_hint_new">ເຊື່ອມຕໍ່ໂດຍກົງຜ່ານ HTTP ດ້ວຍທີ່ຢູ່ເຊີບເວີ ແລະລະຫັດຈາກ `opencode link` (ຖ້າມີ) ຫຼືສະຫຼັບໄປໃຊ້ລະຫັດຜ່ານ.</string>
     <string name="app_server_form_hint_edit_paired">ການປ່ຽນແປງຈະຖືກບັນທຶກເມື່ອເຊີບເວີນີ້ເຊື່ອມຕໍ່. ເຊີບເວີນີ້ເຄີຍຈັບຄູ່ແລ້ວ, ລະຫັດຜ່ານຈຶ່ງເປັນໂທເຄັນເຊດຊັນ; ໃຫ້ສະແກນລະຫັດຈັບຄູ່ໃໝ່ແທນການປ່ຽນມັນ.</string>
+    <string name="app_server_form_hint_edit_p2p">ການປ່ຽນແປງຈະຖືກບັນທຶກເມື່ອເຊີບເວີນີ້ເຊື່ອມຕໍ່ແລ້ວ. ເພື່ອເຊື່ອມໂຍງຄອມພິວເຕີນີ້ໃໝ່, ໃຫ້ສະແກນລະຫັດໃໝ່ຈາກ ການຕັ້ງຄ່າ › ລິ້ງ ຫຼືແລ່ນ `opencode link`.</string>
     <string name="app_server_form_hint_edit">ການປ່ຽນແປງຈະຖືກບັນທຶກເມື່ອເຊີບເວີນີ້ເຊື່ອມຕໍ່.</string>
 </resources>

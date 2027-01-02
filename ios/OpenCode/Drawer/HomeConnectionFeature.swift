@@ -140,9 +140,17 @@ struct HomeConnectionFeature {
         return resync(&state, visible: false, resetting: .foreground)
 
       case var .serverConnected(server):
-        // The stream started before any rename since; the name on screen wins.
+        // The stream started before any rename or silent P2P upgrade since; the copy on screen wins.
         server.name = state.server.name
         server.reportedHostname = server.reportedHostname ?? state.server.reportedHostname
+        if server.persistenceID == state.server.persistenceID,
+           !state.server.directHTTP,
+           server.p2pPeerID == nil,
+           let pub = state.server.p2pPeerID {
+          server.p2pPeerID = pub
+          server.p2pRelays = state.server.p2pRelays
+          server.p2pDeviceID = state.server.p2pDeviceID
+        }
         state.server = server
         // Offline no longer holds; the snapshot that follows says connected.
         if state.connectionStatus == .disconnected { state.connectionStatus = .reconnecting }

@@ -111,8 +111,11 @@
     <string name="server_error_load_server_details">ໂຫຼດລາຍລະອຽດເຊີບເວີບໍ່ໄດ້</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">ລະຫັດຈັບຄູ່ນີ້ໝົດອາຍຸແລ້ວ ຫຼື ຖືກໃຊ້ໄປແລ້ວ. ລິ້ງຈັບຄູ່ໃຊ້ໄດ້ຄັ້ງດຽວ ແລະ ໝົດອາຍຸໄວ—ຕົວຢ່າງລິ້ງໃນ Messages ຫຼື Slack ອາດໃຊ້ລິ້ງໄປກ່ອນໄດ້. ຮັບລະຫັດໃໝ່ຈາກ ການຕັ້ງຄ່າ › ການຈັບຄູ່ ໃນ OpenCode ເດັສທັອບ ຫຼື ແລ່ນ `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">ລະຫັດຈັບຄູ່ນີ້ໝົດອາຍຸ ຫຼື ຖືກໃຊ້ໄປແລ້ວ. ລິ້ງຈັບຄູ່ໃຊ້ໄດ້ຄັ້ງດຽວ ແລະໝົດອາຍຸໄວ—ຕົວຢ່າງລິ້ງໃນ Messages ຫຼື Slack ອາດໃຊ້ລິ້ງນັ້ນໄປກ່ອນໄດ້. ຮັບລະຫັດໃໝ່ຈາກ ການຕັ້ງຄ່າ › ລິ້ງ ໃນ OpenCode Desktop ຫຼື ແລ່ນ `opencode link`.</string>
     <string name="server_error_pairing_unsupported">ຈັບຄູ່ບໍ່ໄດ້ເພາະເຊີບເວີນີ້ບໍ່ຮອງຮັບລິ້ງຈັບຄູ່. ອັບເດດ OpenCode ເດັສທັອບ ຫຼື CLI ໃນຄອມພິວເຕີຂອງເຈົ້າ ຫຼື ໃສ່ເຊີບເວີດ້ວຍຕົນເອງ.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link ໃຊ້ບໍ່ໄດ້ໃນອຸປະກອນນີ້. ເຊື່ອມຕໍ່ໂດຍເລືອກ “ໃສ່ທີ່ຢູ່ເຊີບເວີ” ແທນ.</string>
+    <string name="server_error_p2p_relay_unavailable">ເຊື່ອມຕໍ່ຫາ relay ຂອງ OpenCode Link ບໍ່ໄດ້. ກວດເບິ່ງການເຊື່ອມຕໍ່ຂອງເຈົ້າ ແລ້ວລອງໃໝ່.</string>
+    <string name="server_error_p2p_pair_failed">ເຊື່ອມຕໍ່ກັບຄອມພິວເຕີນັ້ນບໍ່ໄດ້. ຮັບລະຫັດໃໝ່ຈາກ ການຕັ້ງຄ່າ › ລິ້ງ ຫຼື ແລ່ນ `opencode link` ແລ້ວລອງໃໝ່.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">ປ້ອນ URL ເຊີບເວີ HTTP ຫຼື HTTPS ທີ່ຖືກຕ້ອງ.</string>

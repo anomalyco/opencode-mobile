@@ -3,7 +3,7 @@ import ComposableArchitecture
 import SwiftUI
 import UIKit
 
-/// Camera scanner for the QR code printed by `opencode pair`.
+/// Camera scanner for the QR code printed by `opencode link`.
 ///
 /// AVFoundation rather than VisionKit's DataScannerViewController: this only
 /// needs one symbology, and AVFoundation reports `isAvailable` honestly on the
@@ -33,13 +33,13 @@ struct PairingScannerView: View {
           fallback(
             symbol: "camera.metering.unknown",
             title: "No Camera Available",
-            message: "Copy the link that `opencode pair --remote` prints on your computer, then paste it here."
+            message: "Copy the link that `opencode link` prints on your computer, then paste it here."
           )
         } else if isAccessDenied {
           fallback(
             symbol: "camera.fill",
             title: "Camera Access Is Off",
-            message: "Allow camera access in Settings to scan the QR code, or paste the link that `opencode pair --remote` prints.",
+            message: "Allow camera access in Settings to scan the QR code, or paste the link that `opencode link` prints.",
             settings: cameraAccess == .denied
           )
         } else {
@@ -72,7 +72,7 @@ struct PairingScannerView: View {
       .alert("Nothing to Paste", isPresented: $pasteFailed) {
         Button("OK", role: .cancel) {}
       } message: {
-        Text("Your clipboard doesn’t have a pairing link. Copy the link that opencode pair --remote prints, then try again.")
+        Text("Your clipboard doesn’t have a pairing link. Copy the link that opencode link prints, then try again.")
       }
       .task {
         let status = AVCaptureDevice.authorizationStatus(for: .video)
@@ -101,7 +101,7 @@ struct PairingScannerView: View {
       VStack(spacing: 6) {
         Text("Point your camera at the QR code")
           .font(.headline)
-        Text("Run \(Text("opencode pair --remote").font(.custom("BerkeleyMonoVariable-Regular", size: 15, relativeTo: .subheadline))) on your computer to show it.")
+        Text("Run \(Text("opencode link").font(.custom("BerkeleyMonoVariable-Regular", size: 15, relativeTo: .subheadline))) on your computer to show it.")
           .font(.subheadline)
           .foregroundStyle(.white.opacity(0.8))
       }

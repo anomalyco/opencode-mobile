@@ -36,6 +36,10 @@
     <string name="app_server_form_address">የአገልጋይ አድራሻ</string>
     <string name="app_server_form_username">የተጠቃሚ ስም</string>
     <string name="app_server_form_password">የይለፍ ቃል (አማራጭ)</string>
+    <string name="app_server_form_code_optional">ኮድ (አማራጭ)</string>
+    <string name="app_server_form_use_password">የይለፍ ቃል ተጠቀም</string>
+    <string name="app_server_form_use_code">ኮድ ተጠቀም</string>
+    <string name="app_server_form_p2p_info">የተመሰጠረ የመሣሪያ ቁልፍ በመጠቀም በOpenCode Link ተገናኝቷል።</string>
     <string name="app_server_form_hide_password_description">የይለፍ ቃል ደብቅ</string>
     <string name="app_server_form_show_password_description">የይለፍ ቃል አሳይ</string>
     <string name="app_server_form_connect">አገናኝ</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">ከ%1$s ጋር ይጣመር?</string>
+    <string name="app_pairing_confirm_link_title">ከዚህ ኮምፒውተር ጋር ይገናኝ?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode በOpenCode Link ተገናኝቶ ወደዚህ ኮምፒውተር ይቀየራል።</string>
     <string name="app_pairing_confirm_try_one">OpenCode %1$sን ይሞክራል፣ መጀመሪያ ምላሽ ወደሚሰጠውም አድራሻ ይቀየራል።</string>
     <string name="app_pairing_confirm_pair_one">OpenCode ከ%1$s ጋር ይጣመራል፣ ወደ እሱም ይቀየራል።</string>
     <string name="app_pairing_confirm_try_two">OpenCode %1$s እና %2$sን ይሞክራል፣ መጀመሪያ ምላሽ ወደሚሰጠውም ይቀየራል።</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">ከ%1$s ጋር ተገናኝቷል</string>
-    <string name="app_pairing_invalid_code">ያ የOpenCode የማጣመሪያ ኮድ አይደለም። በOpenCode ዴስክቶፕ ውስጥ ቅንብሮች › ማጣመር ክፈት ወይም opencode pair --remote አሂድ፣ ከዚያ የQR ኮዱን ቃኝ ወይም አገናኙን ለጥፍ።</string>
+    <string name="app_pairing_invalid_code">ይህ የOpenCode ማጣመሪያ ኮድ አይደለም። በOpenCode ዴስክቶፕ ውስጥ ቅንብሮች › አገናኝ ክፈት ወይም opencode link አሂድ፣ ከዚያ QR ኮዱን ቃኝ ወይም ኮዱን ለጥፍ።</string>
     <string name="app_pairing_unusable_address">ከዚህ የማጣመሪያ ኮድ “%1$s”ን መጠቀም አልተቻለም፦ %2$s።</string>
-    <string name="app_pairing_loopback">ያ አገልጋይ በlocalhost ላይ ብቻ ግንኙነት ስለሚቀበል፣ ይህ %1$s ሊደርስበት አይችልም። ከማንኛውም አውታረ መረብ ለመገናኘት በOpenCode ዴስክቶፕ ውስጥ ቅንብሮች › ማጣመር ክፈት ወይም opencode pair --remote አሂድ።</string>
+    <string name="app_pairing_loopback">ያ አገልጋይ ግንኙነት የሚቀበለው በlocalhost ላይ ብቻ ስለሆነ ይህ %1$s ሊደርስበት አይችልም። ከማንኛውም አውታረ መረብ ለመገናኘት በOpenCode ዴስክቶፕ ውስጥ ቅንብሮች › አገናኝ ክፈት ወይም opencode link አሂድ።</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">ያጋሩለት አገልጋይ ከእንግዲህ በዚህ መሣሪያ ላይ አልተቀመጠም። እንደገና ያገናኙት፣ ከዚያ እንደገና ያጋሩ።</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">ለመጨረሻ ጊዜ የተጠቀሙበት</string>
-    <string name="app_server_form_hint_new">ለማጣመር `opencode pair --remote` የሚያሳየውን አገናኝ ይለጥፉ፣ ወይም የOpenCode አገልጋይዎን አድራሻ እና የይለፍ ቃል ይጠቀሙ። የተጠቃሚ ስሙ ብዙውን ጊዜ opencode ነው።</string>
+    <string name="app_server_form_hint_new">በአገልጋይ አድራሻ እና ከ`opencode link` በተገኘ አማራጭ ኮድ በHTTP በቀጥታ ተገናኝ፣ ወይም ወደ የይለፍ ቃል ቀይር።</string>
     <string name="app_server_form_hint_edit_paired">ይህ አገልጋይ ሲገናኝ ለውጦቹ ይቀመጣሉ። ይህ አገልጋይ በማጣመር ስለተገናኘ፣ የይለፍ ቃሉ የክፍለ ጊዜ ቶከን ነው፤ ከመቀየር ይልቅ አዲስ የማጣመሪያ ኮድ ይቃኙ።</string>
+    <string name="app_server_form_hint_edit_p2p">ይህ አገልጋይ ሲገናኝ ለውጦቹ ይቀመጣሉ። ይህን ኮምፒውተር እንደገና ለማገናኘት ከቅንብሮች › አገናኝ አዲስ ኮድ ቃኝ ወይም `opencode link` አሂድ።</string>
     <string name="app_server_form_hint_edit">ይህ አገልጋይ ሲገናኝ ለውጦቹ ይቀመጣሉ።</string>
 </resources>

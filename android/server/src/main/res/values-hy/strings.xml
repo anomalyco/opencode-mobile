@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">Չհաջողվեց բեռնել սերվերի մանրամասները</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Զուգակցման այս կոդը ժամկետանց է կամ արդեն օգտագործվել է։ Զուգակցման հղումները գործում են մեկ անգամ և արագ են ժամկետանց դառնում — Messages-ում կամ Slack-ում հղումների նախադիտումը կարող է սպառել դրանք։ Ստացեք նոր կոդ OpenCode Դեսքթոփի «Կարգավորումներ › Զուգակցում» բաժնից կամ գործարկեք `opencode pair --remote`։</string>
+    <string name="server_error_pairing_expired">Զուգակցման այս կոդի ժամկետը սպառվել է, կամ այն արդեն օգտագործվել է։ Զուգակցման հղումները գործում են մեկ անգամ և արագ ժամկետանց են դառնում․ Messages-ում կամ Slack-ում հղումների նախադիտումը կարող է սպառել դրանք։ Ստացեք նոր կոդ OpenCode Դեսքթոփի «Կարգավորումներ › Link» բաժնից կամ գործարկեք `opencode link`։</string>
     <string name="server_error_pairing_unsupported">Չհաջողվեց զուգակցել, քանի որ այս սերվերը չի աջակցում զուգակցման հղումներին։ Ձեր համակարգչում թարմացրեք OpenCode Դեսքթոփը կամ CLI-ն, կամ մուտքագրեք սերվերը ձեռքով։</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link-ը հասանելի չէ այս սարքում։ Փոխարենը միացեք սերվերի հասցեով՝ «Մուտքագրել սերվերի հասցեն» բաժնում։</string>
+    <string name="server_error_p2p_relay_unavailable">Չհաջողվեց կապվել OpenCode Link-ի փոխանցման սերվերի հետ։ Ստուգեք ձեր միացումը և կրկին փորձեք։</string>
+    <string name="server_error_p2p_pair_failed">Չհաջողվեց կապվել այդ համակարգչի հետ։ Ստացեք նոր կոդ «Կարգավորումներ › Link» բաժնից կամ գործարկեք `opencode link`, ապա կրկին փորձեք։</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Մուտքագրեք սերվերի վավեր HTTP կամ HTTPS URL։</string>

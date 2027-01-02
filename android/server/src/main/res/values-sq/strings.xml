@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">Nuk u ngarkuan dot detajet e serverit</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Ky kod çiftimi ka skaduar ose është përdorur tashmë. Lidhjet e çiftimit funksionojnë një herë dhe skadojnë shpejt — pamjet paraprake të lidhjeve në Messages ose Slack mund t\'i harxhojnë. Merr një kod të ri te Cilësimet › Çiftimi në OpenCode Desktop ose ekzekuto `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Ky kod çiftimi ka skaduar ose është përdorur tashmë. Lidhjet e çiftimit funksionojnë një herë dhe skadojnë shpejt—pamjet paraprake të lidhjeve në Messages ose Slack mund t’i përdorin ato. Merr një kod të ri te Cilësimet › Link në OpenCode Desktop ose ekzekuto `opencode link`.</string>
     <string name="server_error_pairing_unsupported">Nuk u çiftua dot sepse ky server nuk mbështet lidhje çiftimi. Përditëso OpenCode Desktop ose CLI në kompjuterin tënd, ose vendos serverin manualisht.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link nuk disponohet në këtë pajisje. Në vend të kësaj, lidhu duke përdorur «Shkruaj adresën e serverit».</string>
+    <string name="server_error_p2p_relay_unavailable">Nuk u lidh dot me serverin rele të OpenCode Link. Kontrollo lidhjen dhe provo sërish.</string>
+    <string name="server_error_p2p_pair_failed">Nuk u lidh dot me atë kompjuter. Merr një kod të ri te Cilësimet › Link ose ekzekuto `opencode link`, pastaj provo sërish.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Fut një URL të vlefshme HTTP ose HTTPS të serverit.</string>

@@ -326,14 +326,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Coller</string>
     <string name="settings_pairing_no_camera_title">Aucune caméra disponible</string>
-    <string name="settings_pairing_no_camera_message">Copiez le lien affiché par `opencode pair` sur votre ordinateur, puis collez-le ici.</string>
+    <string name="settings_pairing_no_camera_message">Copiez le code ou le lien affiché par `opencode link` sur votre ordinateur, puis collez-le ici.</string>
     <string name="settings_pairing_camera_off_title">Accès à la caméra désactivé</string>
-    <string name="settings_pairing_camera_off_message">Autorisez l’accès à la caméra dans les paramètres pour scanner le code QR, ou collez le lien affiché par `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">Autorisez l’accès à la caméra dans les Paramètres pour scanner le code QR, ou collez le code ou le lien affiché par `opencode link`.</string>
     <string name="settings_pairing_nothing_to_paste_title">Rien à coller</string>
-    <string name="settings_pairing_nothing_to_paste_message">Le presse-papiers ne contient pas de lien de couplage. Copiez le lien affiché par opencode pair, puis réessayez.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Votre presse-papiers ne contient ni code ni lien d’appairage. Copiez celui affiché par opencode link, puis réessayez.</string>
     <string name="settings_pairing_point_camera">Pointez la caméra vers le code QR</string>
     <string name="settings_pairing_paste_link">Coller le lien de couplage</string>
-    <string name="settings_pairing_computer_hint">Sur votre ordinateur, ouvrez les paramètres d’OpenCode → Couplage, ou exécutez %1$s dans un terminal.</string>
+    <string name="settings_pairing_computer_hint">Sur l’autre ordinateur, ouvrez Paramètres › Liaison → Lier un appareil, exécutez %1$s ou tapez /link dans la TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Diagnostic de connexion</string>
     <string name="settings_diagnosis_footer">Vérifie le réseau, le DNS et le port de votre %1$s pour trouver ce qui bloque la connexion.</string>

@@ -318,14 +318,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">粘贴</string>
     <string name="settings_pairing_no_camera_title">无可用相机</string>
-    <string name="settings_pairing_no_camera_message">复制电脑上 `opencode pair` 输出的链接，然后粘贴到这里。</string>
+    <string name="settings_pairing_no_camera_message">复制电脑上 `opencode link` 输出的配对码或链接，然后粘贴到这里。</string>
     <string name="settings_pairing_camera_off_title">相机权限未开启</string>
-    <string name="settings_pairing_camera_off_message">在设置中允许使用相机以扫描二维码，或粘贴 `opencode pair` 输出的链接。</string>
+    <string name="settings_pairing_camera_off_message">在设置中允许访问相机以扫描二维码，或粘贴 `opencode link` 输出的配对码或链接。</string>
     <string name="settings_pairing_nothing_to_paste_title">没有可粘贴的内容</string>
-    <string name="settings_pairing_nothing_to_paste_message">剪贴板中没有配对链接。复制 opencode pair 输出的链接，然后再试一次。</string>
+    <string name="settings_pairing_nothing_to_paste_message">剪贴板中没有配对码或链接。复制 opencode link 输出的内容，然后再试一次。</string>
     <string name="settings_pairing_point_camera">将相机对准二维码</string>
     <string name="settings_pairing_paste_link">粘贴配对链接</string>
-    <string name="settings_pairing_computer_hint">在电脑上打开 OpenCode 的设置 → 配对，或在终端中运行 %1$s。</string>
+    <string name="settings_pairing_computer_hint">在另一台电脑上，打开设置 › 关联 → 关联设备，运行 %1$s，或在 TUI 中输入 /link。</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">连接诊断</string>
     <string name="settings_diagnosis_footer">检查此%1$s的网络、DNS 和端口，找出无法连接的原因。</string>

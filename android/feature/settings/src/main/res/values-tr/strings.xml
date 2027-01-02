@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Yapıştır</string>
     <string name="settings_pairing_no_camera_title">Kamera yok</string>
-    <string name="settings_pairing_no_camera_message">Bilgisayarınızda `opencode pair` komutunun gösterdiği bağlantıyı kopyalayıp buraya yapıştırın.</string>
+    <string name="settings_pairing_no_camera_message">Bilgisayarınızda `opencode link` komutunun gösterdiği kodu veya bağlantıyı kopyalayıp buraya yapıştırın.</string>
     <string name="settings_pairing_camera_off_title">Kamera erişimi kapalı</string>
-    <string name="settings_pairing_camera_off_message">QR kodunu taramak için Ayarlar\'dan kamera erişimine izin verin veya `opencode pair` komutunun gösterdiği bağlantıyı yapıştırın.</string>
+    <string name="settings_pairing_camera_off_message">QR kodunu taramak için Ayarlar\'dan kamera erişimine izin verin veya `opencode link` komutunun gösterdiği kodu ya da bağlantıyı yapıştırın.</string>
     <string name="settings_pairing_nothing_to_paste_title">Yapıştırılacak bir şey yok</string>
-    <string name="settings_pairing_nothing_to_paste_message">Panonuzda eşleştirme bağlantısı yok. opencode pair komutunun gösterdiği bağlantıyı kopyalayıp tekrar deneyin.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Panonuzda eşleştirme kodu veya bağlantısı yok. opencode link komutunun gösterdiği kodu veya bağlantıyı kopyalayıp tekrar deneyin.</string>
     <string name="settings_pairing_point_camera">Kameranızı QR koduna doğrultun</string>
     <string name="settings_pairing_paste_link">Eşleştirme bağlantısını yapıştır</string>
-    <string name="settings_pairing_computer_hint">Bilgisayarınızda OpenCode\'un Ayarlar → Eşleştirme bölümünü açın veya terminalde %1$s komutunu çalıştırın.</string>
+    <string name="settings_pairing_computer_hint">Diğer bilgisayarda Ayarlar › Bağla → Cihaz bağla seçeneğini açın, %1$s komutunu çalıştırın veya TUI\'de /link yazın.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Bağlantı tanılama</string>
     <string name="settings_diagnosis_footer">Bu %1$s için ağ, DNS ve port kontrolü yaparak bağlantıyı neyin engellediğini bulur.</string>

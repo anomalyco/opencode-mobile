@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">Ekki tókst að hlaða upplýsingum um netþjón</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Þessi pörunarkóði er útrunninn eða hefur þegar verið notaður. Pörunartenglar virka bara einu sinni og renna fljótt út – forskoðun tengla í Skilaboðum eða Slack getur notað þá. Sæktu nýjan kóða í Stillingar › Pörun í OpenCode-tölvuforritinu eða keyrðu `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Þessi pörunarkóði er útrunninn eða hefur þegar verið notaður. Pörunartenglar virka aðeins einu sinni og renna fljótt út – forskoðun tengla í Skilaboðum eða Slack getur notað þá. Sæktu nýjan kóða undir Stillingar › Link í OpenCode-tölvuforritinu eða keyrðu `opencode link`.</string>
     <string name="server_error_pairing_unsupported">Ekki tókst að para því þessi netþjónn styður ekki pörunartengla. Uppfærðu OpenCode-tölvuforritið eða CLI á tölvunni þinni, eða skráðu netþjóninn handvirkt.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link er ekki í boði á þessu tæki. Tengstu frekar með því að velja „Slá inn heimilisfang netþjóns“.</string>
+    <string name="server_error_p2p_relay_unavailable">Ekki tókst að ná sambandi við miðlunarþjón OpenCode Link. Athugaðu tenginguna og reyndu aftur.</string>
+    <string name="server_error_p2p_pair_failed">Ekki tókst að tengjast þessari tölvu. Sæktu nýjan kóða undir Stillingar › Link eða keyrðu `opencode link` og reyndu svo aftur.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Sláðu inn gilt HTTP- eða HTTPS-veffang netþjóns.</string>

@@ -129,8 +129,11 @@
     <string name="server_error_load_server_details">Не удалось загрузить сведения о сервере</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Этот код сопряжения устарел или уже использован. Ссылки сопряжения одноразовые и быстро устаревают — предпросмотр ссылок в «Сообщениях» или Slack может их использовать. Получите новый код в OpenCode Desktop (Настройки › Сопряжение) или выполните `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Срок действия кода сопряжения истёк, или он уже использован. Ссылки сопряжения одноразовые и быстро истекают — предпросмотр ссылок в «Сообщениях» или Slack может использовать их заранее. Получите новый код в «Настройки › Link» в OpenCode Desktop или выполните `opencode link`.</string>
     <string name="server_error_pairing_unsupported">Не удалось создать пару: этот сервер не поддерживает ссылки сопряжения. Обновите OpenCode Desktop или CLI на компьютере либо добавьте сервер вручную.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link недоступен на этом устройстве. Вместо этого подключитесь по URL сервера через «Ввести адрес сервера».</string>
+    <string name="server_error_p2p_relay_unavailable">Не удалось связаться с ретранслятором OpenCode Link. Проверьте подключение и попробуйте снова.</string>
+    <string name="server_error_p2p_pair_failed">Не удалось подключиться к этому компьютеру. Получите новый код в «Настройки › Link» или выполните `opencode link`, затем попробуйте снова.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Введите корректный URL сервера с HTTP или HTTPS.</string>

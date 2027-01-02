@@ -12,6 +12,14 @@ struct AppFeature {
     var serverName = ""
     /// The form's header rows, blank ones included while being typed.
     var headers: [OpenCodeServer.Header] = []
+    /// Method selected in the Advanced Add Server form.
+    var advancedMethod: AdvancedMethod = .directHTTP
+    /// Optional one-time code in the Advanced Direct HTTP form.
+    var directHTTPCode = ""
+    var p2pPeerID: String?
+    var p2pRelays: [String] = []
+    var p2pDeviceID: String?
+    var directHTTP = false
     /// The last manual entry that failed, restored when the form reopens so a
     /// retry starts from what the user typed rather than a blank form.
     var manualEntryDraft: OpenCodeServer?
@@ -148,7 +156,7 @@ struct AppFeature {
 
     enum Connection: Equatable {
       case idle
-      /// Redeeming a one-time `opencode pair` link for a session token.
+      /// Redeeming a one-time `opencode link` code for a session token.
       case pairing
       case connecting
       case loadingHome(OpenCodeServer)
@@ -208,7 +216,11 @@ struct AppFeature {
         headers: headers.compactMap { header in
           let name = header.name.trimmingCharacters(in: .whitespaces)
           return name.isEmpty ? nil : .init(name: name, value: header.value.trimmingCharacters(in: .whitespaces))
-        }
+        },
+        p2pPeerID: p2pPeerID,
+        p2pRelays: p2pRelays,
+        p2pDeviceID: p2pDeviceID,
+        directHTTP: directHTTP
       )
     }
 
@@ -247,6 +259,10 @@ struct AppFeature {
       serverName = server.name ?? ""
       reportedHostname = server.reportedHostname
       headers = server.headers
+      p2pPeerID = server.p2pPeerID
+      p2pRelays = server.p2pRelays
+      p2pDeviceID = server.p2pDeviceID
+      directHTTP = server.directHTTP
     }
 
     var connectingServerID: String? {
@@ -381,6 +397,13 @@ struct AppFeature {
     case homeResponse(attemptID: Int, Result<OpenCodeHomeSnapshot, OpenCodeClientError>)
     /// Server Flow: the switch's server didn't answer in time.
     case serverSwitchTimedOut(attemptID: Int)
+    /// Silent background upgrade of an HTTP(S) server to OpenCode Link succeeded.
+    case p2pUpgradeSucceeded(persistenceID: String, serverPub: String, relays: [String], deviceID: String)
+  }
+
+  nonisolated enum AdvancedMethod: Equatable, Sendable {
+    case directHTTP
+    case password
   }
 
   /// Form edits cannot change the target of work already in flight. A new ID
@@ -437,6 +460,7 @@ struct AppFeature {
     }
 
     private static func safeTarget(_ address: String) -> String {
+      if OpenCodeServer.parseP2PURL(address) != nil { return "OpenCode Link" }
       let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: ".-:[]"))
       guard let components = URLComponents(string: address),
             ["http", "https"].contains(components.scheme?.lowercased() ?? ""),
@@ -450,9 +474,10 @@ struct AppFeature {
     }
   }
 
-  nonisolated enum CancelID { case health, home, notification, systemActions, systemSession, switchTimeout, diagnosis }
+  nonisolated enum CancelID: Hashable { case health, home, notification, systemActions, systemSession, switchTimeout, diagnosis, p2pUpgrade(String) }
 
   @Dependency(\.openCodeClient) var openCodeClient
+  @Dependency(\.p2pClient) var p2pClient
   @Dependency(\.serverLink) var serverLink
   @Dependency(\.connectionDoctor) var connectionDoctor
   @Dependency(\.homeSnapshotDate) var homeSnapshotDate
@@ -611,7 +636,10 @@ struct AppFeature {
         migrateSettingsIfNeeded(savedServers: state.knownServers)
         if experimentalFeatures(.soundEffects) { soundEffects.prepare() }
         // Restored home owns revalidation; never replace its cached list with setup.
-        guard state.connection == .idle, state.home == nil else { return .none }
+        if let homeServer = state.home?.server {
+          return scheduleP2PUpgrade(for: homeServer)
+        }
+        guard state.connection == .idle else { return .none }
         if let saved = state.savedServer {
           state.load(saved)
           return connect(&state)
@@ -732,33 +760,7 @@ struct AppFeature {
         return receiveShares(shares, &state)
 
       case .connectButtonTapped:
-        // The link `opencode pair` prints (or its QR payload), pasted as a new server's address, pairs
-        // rather than being taken for an address with no password.
-        let typed = state.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
-        if state.editingSavedServer == nil,
-           OpenCodePairingLink.decode(typed) != nil || OpenCodePairingLink.isPairingEndpoint(typed) {
-          let name = state.manualPairingName
-          state.serverURL = ""
-          return pair(withCode: typed, tap: true, naming: name, &state)
-        }
-        // Opened over Home from the drawer: a failure offers the way back.
-        if let current = state.home?.server { state.returnServer = current }
-        state.serverURL = state.typedServerAddress
-        if let original = state.editingSavedServer, state.serverURL != original.url {
-          // A changed address replaces the old one; stale pairing alternates
-          // and reported hostname must not stick to a different server.
-          state.alternateURLs = []
-          state.reportedHostname = nil
-        }
-        state.manualEntryDraft = state.server
-        // A server added from the drawer is switched to like a saved one; an
-        // edit of the server in use reconnects it, which ends its Home first.
-        let target = state.server
-        if state.resonance.isPresented, state.home != nil {
-          return connect(&state, keepingHome: true)
-        }
-        let keepsHome = state.keepsHome(switchingTo: target)
-        return connect(&state, keepingHome: keepsHome)
+        return submitConnectButton(&state)
 
       case .addServerTapped:
         beginNewServer(&state)
@@ -1019,10 +1021,14 @@ struct AppFeature {
         }
         // The onboarding plays the handshake itself, when its Connected appears.
         let landing = landPairing(pairing, server: server, asked: asked, handshake: state.resonance.landing == .none)
+        let upgrade = scheduleP2PUpgrade(for: server)
         if let destination = state.pendingNotification, destination.serverKey == server.persistenceID {
-          return .merge(forgotten, shares, system, landing, loadNotificationSession(destination, server: server))
+          return .merge(forgotten, shares, system, landing, upgrade, loadNotificationSession(destination, server: server))
         }
-        return .merge(forgotten, shares, system, landing)
+        return .merge(forgotten, shares, system, landing, upgrade)
+
+      case let .p2pUpgradeSucceeded(persistenceID, serverPub, relays, deviceID):
+        return applyP2PUpgrade(persistenceID: persistenceID, serverPub: serverPub, relays: relays, deviceID: deviceID, &state)
 
       case let .homeResponse(attemptID, .failure(error)):
         guard state.connectionAttempt?.id == attemptID,

@@ -1,6 +1,7 @@
 package ai.opencode.server
 
 import ai.opencode.core.strings.localized
+import ai.opencode.server.p2p.isP2pAuthRejected
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -61,7 +62,7 @@ object UrlErrorCode {
     const val CLIENT_CERTIFICATE_REQUIRED = -1206
     const val CANNOT_LOAD_FROM_NETWORK = -2000
 
-    fun fromThrowable(error: Throwable): Int? = when (error) {
+    fun fromThrowable(error: Throwable): Int? = if (error.isP2pAuthRejected()) USER_AUTHENTICATION_REQUIRED else when (error) {
         is CancellationException -> CANCELLED
         is UnknownHostException -> CANNOT_FIND_HOST
         is NoRouteToHostException -> CANNOT_CONNECT_TO_HOST

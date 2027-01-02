@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Liitä</string>
     <string name="settings_pairing_no_camera_title">Kameraa ei ole käytettävissä</string>
-    <string name="settings_pairing_no_camera_message">Kopioi tietokoneella komennon `opencode pair` tulostama linkki ja liitä se tähän.</string>
+    <string name="settings_pairing_no_camera_message">Kopioi koodi tai linkki, jonka `opencode link` tulostaa tietokoneellasi, ja liitä se tähän.</string>
     <string name="settings_pairing_camera_off_title">Kameran käyttö on estetty</string>
-    <string name="settings_pairing_camera_off_message">Salli kameran käyttö asetuksissa QR-koodin skannaamista varten tai liitä komennon `opencode pair` tulostama linkki.</string>
+    <string name="settings_pairing_camera_off_message">Salli kameran käyttö Asetuksissa QR-koodin skannaamiseksi tai liitä koodi tai linkki, jonka `opencode link` tulostaa.</string>
     <string name="settings_pairing_nothing_to_paste_title">Ei liitettävää</string>
-    <string name="settings_pairing_nothing_to_paste_message">Leikepöydällä ei ole pariliitoslinkkiä. Kopioi komennon opencode pair tulostama linkki ja yritä uudelleen.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Leikepöydällä ei ole pariliitoskoodia tai -linkkiä. Kopioi koodi tai linkki, jonka opencode link tulostaa, ja yritä uudelleen.</string>
     <string name="settings_pairing_point_camera">Suuntaa kamera QR-koodiin</string>
     <string name="settings_pairing_paste_link">Liitä pariliitoslinkki</string>
-    <string name="settings_pairing_computer_hint">Avaa tietokoneella OpenCode ja valitse Asetukset → Laiteparin muodostus tai suorita %1$s terminaalissa.</string>
+    <string name="settings_pairing_computer_hint">Avaa toisella tietokoneella Asetukset › Linkitys → Linkitä laite, suorita %1$s tai kirjoita /link TUI:ssa.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Yhteyden vianmääritys</string>
     <string name="settings_diagnosis_footer">Tarkistaa verkon, DNS:n ja portin selvittääkseen, miksi tämä %1$s ei saa yhteyttä.</string>

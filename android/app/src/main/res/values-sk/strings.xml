@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Adresa servera</string>
     <string name="app_server_form_username">Používateľské meno</string>
     <string name="app_server_form_password">Heslo (voliteľné)</string>
+    <string name="app_server_form_code_optional">Kód (voliteľné)</string>
+    <string name="app_server_form_use_password">Použiť heslo</string>
+    <string name="app_server_form_use_code">Použiť kód</string>
+    <string name="app_server_form_p2p_info">Pripojené cez OpenCode Link pomocou šifrovaného kľúča zariadenia.</string>
     <string name="app_server_form_hide_password_description">Skryť heslo</string>
     <string name="app_server_form_show_password_description">Zobraziť heslo</string>
     <string name="app_server_form_connect">Pripojiť sa</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Spárovať s %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Prepojiť s týmto počítačom?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode sa pripojí cez OpenCode Link a prepne sa na tento počítač.</string>
     <string name="app_pairing_confirm_try_one">OpenCode vyskúša %1$s a prepne na prvú adresu, ktorá odpovie.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode sa spáruje s %1$s a prepne na tento server.</string>
     <string name="app_pairing_confirm_try_two">OpenCode vyskúša %1$s a %2$s a prepne na prvú adresu, ktorá odpovie.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Pripojené k %1$s</string>
-    <string name="app_pairing_invalid_code">Toto nie je párovací kód OpenCode. Otvorte Nastavenia › Párovanie v OpenCode Desktop alebo spustite opencode pair --remote a potom naskenujte QR kód alebo prilepte odkaz.</string>
+    <string name="app_pairing_invalid_code">Toto nie je párovací kód OpenCode. Otvorte Nastavenia › Link v OpenCode Desktop alebo spustite opencode link, potom naskenujte QR kód alebo prilepte kód.</string>
     <string name="app_pairing_unusable_address">Nepodarilo sa použiť „%1$s“ z tohto párovacieho kódu: %2$s.</string>
-    <string name="app_pairing_loopback">Ten server počúva iba na localhost, takže sa k nemu tento %1$s nedostane. Otvorte Nastavenia › Párovanie v OpenCode Desktop alebo spustite opencode pair --remote, aby ste sa mohli pripojiť z akejkoľvek siete.</string>
+    <string name="app_pairing_loopback">Ten server počúva iba na localhost, takže tento %1$s sa k nemu nemôže pripojiť. Otvorte Nastavenia › Link v OpenCode Desktop alebo spustite opencode link, aby ste sa mohli pripojiť z akejkoľvek siete.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Server, na ktorý ste zdieľali, už nie je uložený na tomto zariadení. Znova sa k nemu pripojte a skúste zdieľať znova.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">naposledy použité</string>
-    <string name="app_server_form_hint_new">Na spárovanie prilepte odkaz vypísaný príkazom `opencode pair --remote` alebo použite adresu a heslo svojho servera OpenCode. Používateľské meno je zvyčajne opencode.</string>
+    <string name="app_server_form_hint_new">Pripojte sa priamo cez HTTP pomocou adresy servera a voliteľného kódu z `opencode link`, alebo prepnite na heslo.</string>
     <string name="app_server_form_hint_edit_paired">Zmeny sa uložia po pripojení k tomuto serveru. Server bol spárovaný, takže jeho heslo je token relácie. Namiesto zmeny hesla naskenujte nový párovací kód.</string>
+    <string name="app_server_form_hint_edit_p2p">Zmeny sa uložia po pripojení tohto servera. Ak chcete tento počítač znova prepojiť, naskenujte nový kód v Nastavenia › Link alebo spustite `opencode link`.</string>
     <string name="app_server_form_hint_edit">Zmeny sa uložia po pripojení k tomuto serveru.</string>
 </resources>

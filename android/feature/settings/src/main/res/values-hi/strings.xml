@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">पेस्ट करें</string>
     <string name="settings_pairing_no_camera_title">कोई कैमरा उपलब्ध नहीं है</string>
-    <string name="settings_pairing_no_camera_message">कंप्यूटर पर `opencode pair` से दिखने वाला लिंक कॉपी करें, फिर यहाँ पेस्ट करें।</string>
+    <string name="settings_pairing_no_camera_message">आपके कंप्यूटर पर `opencode link` जो कोड या लिंक दिखाता है, उसे कॉपी करें, फिर यहाँ पेस्ट करें।</string>
     <string name="settings_pairing_camera_off_title">कैमरे की अनुमति बंद है</string>
-    <string name="settings_pairing_camera_off_message">QR कोड स्कैन करने के लिए सेटिंग्स में कैमरे की अनुमति दें, या `opencode pair` से दिखने वाला लिंक पेस्ट करें।</string>
+    <string name="settings_pairing_camera_off_message">QR कोड स्कैन करने के लिए सेटिंग्स में कैमरे की अनुमति दें, या `opencode link` जो कोड या लिंक दिखाता है, उसे पेस्ट करें।</string>
     <string name="settings_pairing_nothing_to_paste_title">पेस्ट करने के लिए कुछ नहीं है</string>
-    <string name="settings_pairing_nothing_to_paste_message">क्लिपबोर्ड में पेयरिंग लिंक नहीं है। opencode pair से दिखने वाला लिंक कॉपी करें, फिर से कोशिश करें।</string>
+    <string name="settings_pairing_nothing_to_paste_message">आपके क्लिपबोर्ड में कोई पेयरिंग कोड या लिंक नहीं है। opencode link जो दिखाता है, उसे कॉपी करें और फिर से कोशिश करें।</string>
     <string name="settings_pairing_point_camera">कैमरा QR कोड की ओर करें</string>
     <string name="settings_pairing_paste_link">पेयरिंग लिंक पेस्ट करें</string>
-    <string name="settings_pairing_computer_hint">कंप्यूटर पर OpenCode की सेटिंग्स → पेयरिंग खोलें, या टर्मिनल में %1$s चलाएँ।</string>
+    <string name="settings_pairing_computer_hint">दूसरे कंप्यूटर पर सेटिंग्स › लिंक → डिवाइस लिंक करें पर जाएँ, %1$s चलाएँ, या TUI में /link टाइप करें।</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">कनेक्शन डायग्नोस्टिक्स</string>
     <string name="settings_diagnosis_footer">इस %1$s के नेटवर्क, DNS और पोर्ट की जाँच करके पता लगाता है कि कनेक्शन में क्या रुकावट है।</string>

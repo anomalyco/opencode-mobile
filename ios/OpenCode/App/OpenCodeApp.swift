@@ -199,6 +199,10 @@ struct OpenCodeApp: App {
       SessionNavigationCommands()
     }
     .onChange(of: scenePhase) { _, phase in
+      if phase == .active {
+        P2pClient.refreshLiveNetwork()
+        return
+      }
       guard phase == .background else { return }
       let voiceCallLog = voiceCallLog
       Task { await voiceCallLog.persistOpenCalls() }

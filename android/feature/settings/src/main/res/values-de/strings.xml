@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Einfügen</string>
     <string name="settings_pairing_no_camera_title">Keine Kamera verfügbar</string>
-    <string name="settings_pairing_no_camera_message">Kopiere den Link, den `opencode pair` auf deinem Computer ausgibt, und füge ihn hier ein.</string>
+    <string name="settings_pairing_no_camera_message">Kopiere den Code oder Link, den `opencode link` auf deinem Computer ausgibt, und füge ihn hier ein.</string>
     <string name="settings_pairing_camera_off_title">Kamerazugriff deaktiviert</string>
-    <string name="settings_pairing_camera_off_message">Erlaube den Kamerazugriff in den Einstellungen, um den QR-Code zu scannen, oder füge den Link ein, den `opencode pair` ausgibt.</string>
+    <string name="settings_pairing_camera_off_message">Erlaube den Kamerazugriff in den Einstellungen, um den QR-Code zu scannen, oder füge den Code oder Link ein, den `opencode link` ausgibt.</string>
     <string name="settings_pairing_nothing_to_paste_title">Nichts zum Einfügen</string>
-    <string name="settings_pairing_nothing_to_paste_message">Die Zwischenablage enthält keinen Kopplungslink. Kopiere den Link, den opencode pair ausgibt, und versuche es erneut.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Deine Zwischenablage enthält keinen Kopplungscode oder -link. Kopiere den Code oder Link, den opencode link ausgibt, und versuche es erneut.</string>
     <string name="settings_pairing_point_camera">Richte die Kamera auf den QR-Code</string>
     <string name="settings_pairing_paste_link">Kopplungslink einfügen</string>
-    <string name="settings_pairing_computer_hint">Öffne auf deinem Computer in OpenCode Einstellungen → Kopplung oder führe %1$s in einem Terminal aus.</string>
+    <string name="settings_pairing_computer_hint">Öffne auf dem anderen Computer Einstellungen › Verknüpfen → Gerät verknüpfen, führe %1$s aus oder gib /link in der TUI ein.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Verbindungsdiagnose</string>
     <string name="settings_diagnosis_footer">Prüft Netzwerk, DNS und Port bei diesem %1$s, um herauszufinden, was die Verbindung verhindert.</string>

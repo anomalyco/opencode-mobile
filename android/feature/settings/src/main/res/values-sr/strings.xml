@@ -326,14 +326,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Налепи</string>
     <string name="settings_pairing_no_camera_title">Камера није доступна</string>
-    <string name="settings_pairing_no_camera_message">Копирајте везу коју `opencode pair` испише на рачунару, па је налепите овде.</string>
+    <string name="settings_pairing_no_camera_message">Копирајте код или везу коју `opencode link` испише на рачунару, па налепите овде.</string>
     <string name="settings_pairing_camera_off_title">Приступ камери је искључен</string>
-    <string name="settings_pairing_camera_off_message">Дозволите приступ камери у подешавањима да скенирате QR код или налепите везу коју испише `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">Дозволите приступ камери у Подешавањима да бисте скенирали QR код, или налепите код или везу коју `opencode link` испише.</string>
     <string name="settings_pairing_nothing_to_paste_title">Нема ничега за лепљење</string>
-    <string name="settings_pairing_nothing_to_paste_message">У међуспремнику нема везе за упаривање. Копирајте везу коју испише opencode pair, па покушајте поново.</string>
+    <string name="settings_pairing_nothing_to_paste_message">У међуспремнику нема кода ни везе за упаривање. Копирајте оно што opencode link испише, па покушајте поново.</string>
     <string name="settings_pairing_point_camera">Усмерите камеру ка QR коду</string>
     <string name="settings_pairing_paste_link">Налепи везу за упаривање</string>
-    <string name="settings_pairing_computer_hint">На рачунару отворите Подешавања → Упаривање у OpenCode или покрените %1$s у терминалу.</string>
+    <string name="settings_pairing_computer_hint">На другом рачунару отворите Подешавања › Повезивање → Повежи уређај, покрените %1$s или унесите /link у TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Дијагностика везе</string>
     <string name="settings_diagnosis_footer">Проверава мрежу, DNS и порт за овај %1$s да открије шта спречава повезивање.</string>

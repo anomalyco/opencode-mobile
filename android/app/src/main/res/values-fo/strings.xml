@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Ambætaraadressa</string>
     <string name="app_server_form_username">Brúkaranavn</string>
     <string name="app_server_form_password">Loyniorð</string>
+    <string name="app_server_form_code_optional">Kota (valfrítt)</string>
+    <string name="app_server_form_use_password">Brúka loyniorð</string>
+    <string name="app_server_form_use_code">Brúka kotu</string>
+    <string name="app_server_form_p2p_info">Tengt umvegis OpenCode Link við bronglaðum eindarlykli.</string>
     <string name="app_server_form_hide_password_description">Goym loyniorð</string>
     <string name="app_server_form_show_password_description">Vís loyniorð</string>
     <string name="app_server_form_connect">Samband</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Para við %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Tengja við hesa telduna?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode setur samband umvegis OpenCode Link og skiftir til hesa telduna.</string>
     <string name="app_pairing_confirm_try_one">OpenCode fer at royna %1$s og skifta til fyrstu adressuna, sum svarar.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode fer at para við %1$s og skifta til hana.</string>
     <string name="app_pairing_confirm_try_two">OpenCode fer at royna %1$s og %2$s og skifta til ta fyrstu, sum svarar.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Samband við %1$s</string>
-    <string name="app_pairing_invalid_code">Hetta er ikki ein OpenCode-paringarkota. Opna Innstillingar › Paring í OpenCode Desktop ella koyr opencode pair --remote, og skanna síðani QR-kotuna ella set leinkjuna inn.</string>
+    <string name="app_pairing_invalid_code">Hetta er ikki ein OpenCode-paringarkota. Opna Innstillingar › Link í OpenCode Desktop ella koyr opencode link, og skanna síðani QR-kotuna ella set kotuna inn.</string>
     <string name="app_pairing_unusable_address">Kundi ikki brúka „%1$s“ úr hesi paringarkotuni: hon %2$s.</string>
-    <string name="app_pairing_loopback">Tann ambætarin lurtar bara á localhost, so tín %1$s fær ikki samband við hann. Opna Innstillingar › Paring í OpenCode Desktop ella koyr opencode pair --remote fyri at fáa samband frá øllum netum.</string>
+    <string name="app_pairing_loopback">Tann ambætarin lurtar bert á localhost, so tín %1$s fær ikki samband við hann. Opna Innstillingar › Link í OpenCode Desktop ella koyr opencode link fyri at seta samband frá einum og hvørjum netverki.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Ambætarin, tú deildi til, er ikki longur goymdur á hesum tólinum. Fá samband við hann aftur, og deil so av nýggjum.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">seinast brúktur</string>
-    <string name="app_server_form_hint_new">Set leinkjuna inn, sum `opencode pair --remote` vísir, fyri at para, ella brúka adressuna og loyniorðið hjá tínum OpenCode-ambætara. Brúkaranavnið er vanliga opencode.</string>
+    <string name="app_server_form_hint_new">Set samband beinleiðis yvir HTTP við ambætaraadressu og valfríari kotu frá `opencode link`, ella skift til loyniorð.</string>
     <string name="app_server_form_hint_edit_paired">Broytingar verða goymdar, tá samband fæst við ambætaran. Hesin ambætarin varð paraður, so loyniorðið er eitt setumerki; skanna eina nýggja paringarkotu heldur enn at broyta tað.</string>
+    <string name="app_server_form_hint_edit_p2p">Broytingar verða goymdar, tá ið hesin ambætarin fær samband. Skanna eina nýggja kotu úr Innstillingar › Link ella koyr `opencode link` fyri at tengja hesa telduna av nýggjum.</string>
     <string name="app_server_form_hint_edit">Broytingar verða goymdar, tá samband fæst við ambætaran.</string>
 </resources>

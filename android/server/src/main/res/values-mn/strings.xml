@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">Серверийн дэлгэрэнгүйг ачаалж чадсангүй</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Энэ хослуулах кодын хугацаа дууссан эсвэл аль хэдийн ашиглагдсан байна. Хослуулах холбоос ганц удаа ажиллаж, хугацаа нь хурдан дуусдаг — Messages эсвэл Slack дээр холбоосыг урьдчилан харахад ашиглагдчихсан байж магадгүй. OpenCode Десктопын Тохиргоо › Хослуулах хэсгээс шинэ код авна уу, эсвэл `opencode pair --remote` тушаалыг ажиллуулна уу.</string>
+    <string name="server_error_pairing_expired">Энэ хослуулах кодын хугацаа дууссан эсвэл аль хэдийн ашиглагдсан байна. Хослуулах холбоос нэг л удаа ажиллаж, хугацаа нь хурдан дуусдаг — Messages эсвэл Slack-ийн холбоосыг урьдчилан харах үйлдэл ч үүнийг ашиглачихдаг. OpenCode Desktop-ийн Тохиргоо › Link хэсгээс шинэ код авах эсвэл `opencode link` тушаалыг ажиллуулна уу.</string>
     <string name="server_error_pairing_unsupported">Энэ сервер хослуулах холбоос дэмждэггүй тул хослуулж чадсангүй. Компьютер дээрээ OpenCode Десктоп эсвэл CLI-г шинэчлэх эсвэл серверийг гараар оруулна уу.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link-ийг энэ төхөөрөмж дээр ашиглах боломжгүй. Оронд нь «Серверийн хаяг оруулах» хэсэгт серверийн хаягаар холбогдоно уу.</string>
+    <string name="server_error_p2p_relay_unavailable">OpenCode Link релей серверт холбогдож чадсангүй. Холболтоо шалгаад дахин оролдоно уу.</string>
+    <string name="server_error_p2p_pair_failed">Тэр компьютертэй холбогдож чадсангүй. Тохиргоо › Link хэсгээс шинэ код авах эсвэл `opencode link` тушаалыг ажиллуулаад дахин оролдоно уу.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Серверийн зөв HTTP эсвэл HTTPS URL оруулна уу.</string>

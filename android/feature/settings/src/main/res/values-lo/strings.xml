@@ -318,14 +318,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">ວາງ</string>
     <string name="settings_pairing_no_camera_title">ບໍ່ມີກ້ອງໃຫ້ໃຊ້</string>
-    <string name="settings_pairing_no_camera_message">ສຳເນົາລິ້ງທີ່ `opencode pair` ສະແດງໃນຄອມພິວເຕີ ແລ້ວວາງໃສ່ບ່ອນນີ້.</string>
+    <string name="settings_pairing_no_camera_message">ສຳເນົາລະຫັດ ຫຼືລິ້ງທີ່ `opencode link` ສະແດງຢູ່ຄອມພິວເຕີຂອງເຈົ້າ ແລ້ວວາງໃສ່ທີ່ນີ້.</string>
     <string name="settings_pairing_camera_off_title">ປິດການເຂົ້າເຖິງກ້ອງຢູ່</string>
-    <string name="settings_pairing_camera_off_message">ອະນຸຍາດໃຫ້ໃຊ້ກ້ອງໃນການຕັ້ງຄ່າເພື່ອສະແກນ QR code ຫຼື ວາງລິ້ງທີ່ `opencode pair` ສະແດງ.</string>
+    <string name="settings_pairing_camera_off_message">ອະນຸຍາດໃຫ້ເຂົ້າເຖິງກ້ອງໃນການຕັ້ງຄ່າເພື່ອສະແກນ QR code, ຫຼືວາງລະຫັດ ຫຼືລິ້ງທີ່ `opencode link` ສະແດງ.</string>
     <string name="settings_pairing_nothing_to_paste_title">ບໍ່ມີຫຍັງໃຫ້ວາງ</string>
-    <string name="settings_pairing_nothing_to_paste_message">ຄລິບບອດບໍ່ມີລິ້ງຈັບຄູ່. ສຳເນົາລິ້ງທີ່ opencode pair ສະແດງ ແລ້ວລອງໃໝ່.</string>
+    <string name="settings_pairing_nothing_to_paste_message">ຄລິບບອດຂອງເຈົ້າບໍ່ມີລະຫັດ ຫຼືລິ້ງຈັບຄູ່. ສຳເນົາອັນທີ່ opencode link ສະແດງ ແລ້ວລອງໃໝ່.</string>
     <string name="settings_pairing_point_camera">ເລັງກ້ອງໄປທີ່ QR code</string>
     <string name="settings_pairing_paste_link">ວາງລິ້ງຈັບຄູ່</string>
-    <string name="settings_pairing_computer_hint">ໃນຄອມພິວເຕີ ເປີດການຕັ້ງຄ່າຂອງ OpenCode → ການຈັບຄູ່ ຫຼື ແລ່ນ %1$s ໃນສະຖານີ.</string>
+    <string name="settings_pairing_computer_hint">ຢູ່ຄອມພິວເຕີອີກເຄື່ອງ, ເປີດ ການຕັ້ງຄ່າ › ລິ້ງ → ເຊື່ອມຕໍ່ອຸປະກອນ, ແລ່ນ %1$s, ຫຼືພິມ /link ໃນ TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">ການວິນິດໄສການເຊື່ອມຕໍ່</string>
     <string name="settings_diagnosis_footer">ກວດສອບເຄືອຂ່າຍ, DNS ແລະພອດຂອງ%1$sນີ້ ເພື່ອຊອກຫາສິ່ງທີ່ຂັດຂວາງການເຊື່ອມຕໍ່.</string>

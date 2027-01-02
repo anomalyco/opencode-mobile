@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Serveradres</string>
     <string name="app_server_form_username">Gebruikersnaam</string>
     <string name="app_server_form_password">Wachtwoord (optioneel)</string>
+    <string name="app_server_form_code_optional">Code (optioneel)</string>
+    <string name="app_server_form_use_password">Wachtwoord gebruiken</string>
+    <string name="app_server_form_use_code">Code gebruiken</string>
+    <string name="app_server_form_p2p_info">Verbonden via OpenCode Link met een versleutelde apparaatsleutel.</string>
     <string name="app_server_form_hide_password_description">Wachtwoord verbergen</string>
     <string name="app_server_form_show_password_description">Toon wachtwoord</string>
     <string name="app_server_form_connect">Verbinden</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Koppelen met %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Koppelen met deze computer?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode maakt verbinding via OpenCode Link en schakelt over naar deze computer.</string>
     <string name="app_pairing_confirm_try_one">OpenCode probeert %1$s en schakelt over naar het eerste adres dat reageert.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode koppelt met %1$s en schakelt ernaar over.</string>
     <string name="app_pairing_confirm_try_two">OpenCode probeert %1$s en %2$s en schakelt over naar het eerste adres dat reageert.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Verbonden met %1$s</string>
-    <string name="app_pairing_invalid_code">Dat is geen OpenCode-koppelcode. Open Instellingen › Koppelen in OpenCode Desktop of voer opencode pair --remote uit. Scan daarna de QR-code of plak de link.</string>
+    <string name="app_pairing_invalid_code">Dat is geen OpenCode-koppelcode. Open Instellingen › Link in OpenCode Desktop of voer opencode link uit en scan daarna de QR-code of plak de code.</string>
     <string name="app_pairing_unusable_address">‘%1$s’ uit deze koppelcode kan niet worden gebruikt: het %2$s.</string>
-    <string name="app_pairing_loopback">Die server luistert alleen op localhost, dus deze %1$s kan hem niet bereiken. Open Instellingen › Koppelen in OpenCode Desktop of voer opencode pair --remote uit om vanaf elk netwerk te verbinden.</string>
+    <string name="app_pairing_loopback">Die server luistert alleen op localhost, dus deze %1$s kan hem niet bereiken. Open Instellingen › Link in OpenCode Desktop of voer opencode link uit om vanaf elk netwerk verbinding te maken.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">De server waarmee je hebt gedeeld, is niet meer opgeslagen op dit apparaat. Maak opnieuw verbinding en deel daarna opnieuw.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">laatst gebruikt</string>
-    <string name="app_server_form_hint_new">Plak de link die `opencode pair --remote` toont om te koppelen, of gebruik het adres en wachtwoord van je OpenCode-server. De gebruikersnaam is meestal opencode.</string>
+    <string name="app_server_form_hint_new">Maak rechtstreeks verbinding via HTTP met een serveradres en een optionele code van `opencode link`, of schakel over op een wachtwoord.</string>
     <string name="app_server_form_hint_edit_paired">Wijzigingen worden opgeslagen zodra deze server verbinding maakt. Deze server is gekoppeld, dus het wachtwoord is een sessietoken. Scan een nieuwe koppelcode in plaats van het te wijzigen.</string>
+    <string name="app_server_form_hint_edit_p2p">Wijzigingen worden opgeslagen zodra deze server verbinding maakt. Scan een nieuwe code in Instellingen › Link of voer `opencode link` uit om deze computer opnieuw te koppelen.</string>
     <string name="app_server_form_hint_edit">Wijzigingen worden opgeslagen zodra deze server verbinding maakt.</string>
 </resources>
