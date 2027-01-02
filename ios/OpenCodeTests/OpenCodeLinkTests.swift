@@ -52,7 +52,18 @@ struct OpenCodeLinkTests {
 
     let jsonEmptyURLs = OpenCodePairingLink.decode(#"{"code":"\#(sampleToken)","urls":[]}"#)
     #expect(jsonEmptyURLs?.code == sampleToken)
+    #expect(jsonEmptyURLs?.relays == [])
     #expect(OpenCodePairingLink.decode(#"{"code":"legacy-code","urls":[]}"#) == nil)
+
+    // Optional custom relays in QR JSON are filtered, deduplicated, and capped at 16.
+    let withRelays = OpenCodePairingLink.decode(#"""
+      {"code":"\#(sampleToken)","relays":["wss://r1.example/ws","ws://127.0.0.1:8080/ws","wss://r1.example/ws","","https://bad.example/ws","wss://user:pass@bad.example/ws","wss://@bad.example/ws","wss://bad.example/ws#frag","wss://bad.example/a b"," wss://bad.example/ws","wss://bad.example:0/ws","wss://"]}
+      """#)
+    #expect(withRelays?.relays == ["wss://r1.example/ws", "ws://127.0.0.1:8080/ws"])
+    let many = (1...20).map { #""wss://r\#($0).example/ws""# }.joined(separator: ",")
+    let capped = OpenCodePairingLink.decode(#"{"code":"\#(sampleToken)","relays":[\#(many)]}"#)
+    #expect(capped?.relays.count == 16)
+    #expect(capped?.relays.last == "wss://r16.example/ws")
 
     // Legacy HTTP pairing code with URL still works.
     let legacy = OpenCodePairingLink.decode("https://box.example.com/auth/connect/legacy-code")

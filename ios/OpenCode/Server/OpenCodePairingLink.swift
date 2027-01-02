@@ -12,6 +12,8 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
   var name: String?
   /// When true, redeem directly over HTTP (`GET <url>/auth/connect/<code>`), skipping `blood-p2p`.
   var directHTTP: Bool = false
+  /// Optional custom `ws://` / `wss://` signaling relays from a QR payload (at most 16).
+  var relays: [String] = []
 
   /// Every non-empty HTTP(S) address to redeem at, in listed order, deduplicated.
   var candidateOrigins: [String] {
@@ -215,6 +217,7 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
     var code: String
     var urls: [String]?
     var name: String?
+    var relays: [String]?
   }
 
   /// One malformed address rejects the whole code. `urls` may be empty or omitted
@@ -223,12 +226,13 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
     guard let payload = try? JSONDecoder().decode(Payload.self, from: Data(text.utf8)),
           isCode(payload.code)
     else { return nil }
+    let relays = sanitizeRelays(payload.relays)
     let rawURLs = payload.urls ?? []
     if rawURLs.isEmpty {
       guard isCanonicalPairToken(payload.code) else { return nil }
-      return Self(origin: "", code: payload.code, name: sanitizeName(payload.name))
+      return Self(origin: "", code: payload.code, name: sanitizeName(payload.name), relays: relays)
     }
-    return validatedLink(code: payload.code, rawURLs: rawURLs, name: payload.name)
+    return validatedLink(code: payload.code, rawURLs: rawURLs, name: payload.name, relays: relays)
   }
 
   private static func decodeDeepLink(_ text: String) -> Self? {
@@ -326,14 +330,45 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
     }
   }
 
+  /// Keeps up to 16 unique valid `ws://` / `wss://` relay URLs without credentials,
+  /// whitespace, control characters, or fragments; ignores empty or invalid entries.
+  private static func sanitizeRelays(_ raw: [String]?) -> [String] {
+    guard let raw else { return [] }
+    var seen: Set<String> = []
+    var out: [String] = []
+    for item in raw {
+      guard out.count < 16 else { break }
+      guard !item.isEmpty, item.utf8.count <= 512,
+            !item.contains("#"),
+            item.unicodeScalars.allSatisfy({ $0.value > 0x20 && $0.value != 0x7f && !CharacterSet.whitespacesAndNewlines.contains($0) }),
+            let sep = item.range(of: "://")
+      else { continue }
+      let rest = item[sep.upperBound...]
+      let authEnd = rest.firstIndex(where: { $0 == "/" || $0 == "?" }) ?? rest.endIndex
+      guard !rest[..<authEnd].contains("@"),
+            let components = URLComponents(string: item),
+            let scheme = components.scheme?.lowercased(),
+            scheme == "ws" || scheme == "wss",
+            let host = components.host, !host.isEmpty,
+            components.user == nil, components.password == nil,
+            components.fragment == nil,
+            components.port != 0,
+            components.url != nil,
+            seen.insert(item).inserted
+      else { continue }
+      out.append(item)
+    }
+    return out
+  }
+
   /// A blank `name` counts as none.
-  private static func validatedLink(code: String, rawURLs: [String], name: String?) -> Self? {
+  private static func validatedLink(code: String, rawURLs: [String], name: String?, relays: [String] = []) -> Self? {
     let addresses = rawURLs.map(normalizedOrigin)
     guard !addresses.isEmpty, !addresses.contains(nil) else { return nil }
     var seen: Set<String> = []
     let origins = addresses.compactMap { $0 }.filter { seen.insert($0).inserted }
     return Self(
-      origin: origins[0], code: code, alternateOrigins: Array(origins.dropFirst()), name: sanitizeName(name)
+      origin: origins[0], code: code, alternateOrigins: Array(origins.dropFirst()), name: sanitizeName(name), relays: relays
     )
   }
 

@@ -121,7 +121,7 @@ nonisolated extension OpenCodeClient {
       }
       var enrolled: EnrolledServer?
       do {
-        enrolled = try await p2pClient.pair(link.code, [], deviceName)
+        enrolled = try await p2pClient.pair(link.code, link.relays, deviceName)
       } catch let p2pError as P2pError {
         let canFallback = !candidates.isEmpty && !link.isLoopback && p2pError.allowsHTTPFallback
         if !canFallback {

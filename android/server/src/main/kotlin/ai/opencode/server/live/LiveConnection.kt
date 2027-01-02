@@ -100,7 +100,7 @@ internal suspend fun requestRedeemPairing(link: OpenCodePairingLink): OpenCodeSe
     val p2pClient = dependency(P2pClient)
     if (!link.directHTTP && link.isPairToken && p2pClient.isAvailable()) {
         val enrolled = try {
-            p2pClient.pair(link.code, emptyList(), P2pClient.defaultDeviceName())
+            p2pClient.pair(link.code, link.relays, P2pClient.defaultDeviceName())
         } catch (error: P2pError) {
             if (candidates.isEmpty() || !error.allowsHttpFallback) {
                 throw p2pPairingFailure(error)

@@ -52,6 +52,17 @@ class OpenCodeLinkTests {
 
         val named = OpenCodePairingLink.decode("""{"code":"$token","name":"Studio"}""")
         assertEquals("Studio", named?.name)
+        assertEquals(emptyList<String>(), named?.relays)
+
+        val withRelays = OpenCodePairingLink.decode(
+            """{"code":"$token","relays":["wss://r1.example/ws","ws://127.0.0.1:8080/ws","wss://r1.example/ws","","https://bad.example/ws","wss://user:pass@bad.example/ws","wss://@bad.example/ws","wss://bad.example/ws#frag","wss://bad.example/a b"," wss://bad.example/ws","wss://bad.example:0/ws","wss://"]}""",
+        )
+        assertEquals(listOf("wss://r1.example/ws", "ws://127.0.0.1:8080/ws"), withRelays?.relays)
+
+        val many = (1..20).joinToString(",") { "\"wss://r$it.example/ws\"" }
+        val capped = OpenCodePairingLink.decode("""{"code":"$token","relays":[$many]}""")
+        assertEquals(16, capped?.relays?.size)
+        assertEquals("wss://r16.example/ws", capped?.relays?.last())
 
         // Non-canonical trailing bits and non-22-char bare codes are rejected.
         assertNull(OpenCodePairingLink.decode("ABEiM0RVZneImaq7zN3u_B"))
@@ -322,7 +333,8 @@ class OpenCodeLinkTests {
 
     @Test
     fun redeemPairingKeepsEnrolledServerWhenInitialInfoProbeFails() = runTest {
-        val link = OpenCodePairingLink(origin = "", code = token, name = "Studio")
+        val link = OpenCodePairingLink(origin = "", code = token, name = "Studio", relays = listOf("wss://custom.example/ws"))
+        var passedRelays: List<String>? = null
         val peerId = "b7177536620cb23186140e250877c1a57645eb8db587595d3f9621c5a3c3c153"
         val enrolled = ai.opencode.server.p2p.EnrolledServer(
             serverPeerId = ai.opencode.server.p2p.P2pCrypto.hexDecodeExact(peerId, 32),
@@ -342,7 +354,7 @@ class OpenCodeLinkTests {
             this[OpenCodeTransport] = OpenCodeTransport(failingClient, failingClient, failingClient, failingClient)
             this[P2pClient] = P2pClient(
                 isAvailable = { true },
-                pair = { _, _, _ -> enrolled },
+                pair = { _, relays, _ -> passedRelays = relays; enrolled },
                 register = {},
             )
         }) {
@@ -352,6 +364,7 @@ class OpenCodeLinkTests {
         assertEquals(peerId, server.p2pServerPub)
         assertEquals("dev_99", server.p2pDeviceID)
         assertEquals("studio-box", server.reportedHostname)
+        assertEquals(listOf("wss://custom.example/ws"), passedRelays)
     }
 
     @Test
