@@ -27,6 +27,8 @@ struct SessionSwitchTests {
     home.sessionDetail?.queuedInputs = [.init(id: "queued", text: "Check the result", delivery: .queue)]
     home.sessionDetail?.hasLoadedPendingRequests = true
     home.sessionDetail?.permissionRequests = [.init(id: "permission", sessionID: root.id, action: "read", resources: ["/project/file"])]
+    home.sessionDetail?.autocomplete.loadedCommandsScope = SlashCommandScope(server: server, directory: root.directory)
+    home.sessionDetail?.autocomplete.commands = []
     return home
   }
 

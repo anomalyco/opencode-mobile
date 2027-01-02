@@ -9,8 +9,21 @@ extension ComposerAutocompleteTests {
     ["review", "goal", "team/deploy"].map { OpenCodeAutocompleteCommand(name: $0) }
   }
 
+  private func typedContext(server commands: [OpenCodeAutocompleteCommand]? = nil, loaded: Bool = true) -> SlashCommandResolver.Context {
+    SlashCommandResolver.Context(
+      catalog: SlashCommandCatalog(serverCommands: commands ?? knownCommands),
+      catalogLoaded: loaded,
+      availability: Dictionary(uniqueKeysWithValues: BuiltinSlashCommand.allCases.map { ($0, .available) }),
+      sessionTitle: "Composer Autocomplete",
+      isShared: false,
+      hasUnsupportedContent: false,
+      commandsAllowed: true,
+      acceptsEmptySideQuestion: false
+    )
+  }
+
   @Test
-  func aTypedKnownCommandParses() {
+  func typedCommandsResolveFromTheParsedName() {
     let cases = [
       ("/review", "review", ""),
       ("/review check main", "review", "check main"),
@@ -19,18 +32,15 @@ extension ComposerAutocompleteTests {
       ("/team/deploy now", "team/deploy", "now"),
     ]
     for (draft, name, arguments) in cases {
-      expectCommand(draft, name: name, arguments: arguments)
+      let decision = SlashCommandResolver.resolve(.send(text: draft, chips: []), in: typedContext())
+      guard case let .executeServer(request) = decision else {
+        Issue.record("Expected server command for \(draft), got \(decision)")
+        continue
+      }
+      #expect(request.name == name)
+      #expect(request.arguments == arguments)
+      #expect(request.isPicked == false)
     }
-  }
-
-  private func expectCommand(_ draft: String, name: String, arguments: String) {
-    let parsed = TypedSlashCommand(parsing: draft, commands: knownCommands)
-    #expect(parsed?.target == .server(name: name))
-    #expect(parsed?.arguments == arguments)
-    #expect(
-      ComposerAutocompleteDraftResolution.resolve(draft: draft, chips: [], commands: knownCommands)
-        == .command(.init(name: name, argumentsText: arguments, mentions: .init()))
-    )
   }
 
   @Test(arguments: [
@@ -38,45 +48,71 @@ extension ComposerAutocompleteTests {
     "/unknown words", "/", "/ review", "//review", "please /review", "review",
   ])
   func pathsAndUnknownWordsStayMessages(draft: String) {
-    #expect(TypedSlashCommand(parsing: draft, commands: knownCommands) == nil)
-    #expect(
-      ComposerAutocompleteDraftResolution.resolve(draft: draft, chips: [], commands: knownCommands)
-        == .prompt(.init(mentions: .init()))
-    )
+    #expect(SlashCommandResolver.resolve(.send(text: draft, chips: []), in: typedContext()) == .prompt)
   }
 
   @Test
-  func aTypedBuiltinCommandWinsOverTheServers() {
-    let commands = knownCommands + [OpenCodeAutocompleteCommand(name: "btw")]
-    let parsed = TypedSlashCommand(parsing: "/btw Why?", commands: commands)
-    #expect(parsed?.target == .builtin(.sideQuestion))
+  func aTypedServerCommandWinsItsSpellingAndBuiltinsKeepTheirs() {
+    let builtinOnly = typedContext(server: [])
+    let btw = SlashCommandResolver.resolve(.send(text: "/btw Why?", chips: []), in: builtinOnly)
+    #expect(btw == .askSideQuestion(leadingQuote: "", question: "Why?"))
+    let parsed = ParsedSlashCommand.parse("/btw Why?", chips: [])
+    #expect(parsed?.spelling == "btw")
     #expect(parsed?.arguments == "Why?")
-    #expect(TypedSlashCommand(parsing: "/btw")?.target == .builtin(.sideQuestion))
+    #expect(parsed?.argumentsUTF16Offset == 5)
+
+    let serverOwnsBtw = typedContext(server: [OpenCodeAutocompleteCommand(name: "btw")])
+    let decision = SlashCommandResolver.resolve(.send(text: "/btw Why?", chips: []), in: serverOwnsBtw)
+    guard case let .executeServer(request) = decision else {
+      Issue.record("Expected the server's btw")
+      return
+    }
+    #expect(request.name == "btw")
+    #expect(request.arguments == "Why?")
     #expect(
-      ComposerAutocompleteDraftResolution.resolve(draft: "/btw Why?", chips: [], commands: commands)
-        == .prompt(.init(mentions: .init()))
+      SlashCommandResolver.resolve(.send(text: "/side Why?", chips: []), in: serverOwnsBtw)
+        == .askSideQuestion(leadingQuote: "", question: "Why?")
     )
   }
 
   @Test
   func aTypedCommandCarriesTheMentionsAfterIt() {
     let skill = OpenCodeAutocompleteSkill(id: "tidy", name: "tidy")
-    let resolution = ComposerAutocompleteDraftResolution.resolve(
-      draft: " /review  use @tidy now", chips: [chip(1, .skill(skill))], commands: knownCommands
+    let draft = " /review  use @tidy now"
+    let trimmed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+    let chips = [chip(1, .skill(skill))]
+    let decision = SlashCommandResolver.resolve(.send(text: draft, chips: chips), in: typedContext())
+    guard case let .executeServer(request) = decision else {
+      Issue.record("Expected server command")
+      return
+    }
+    let execution = ComposerAutocompleteDraftResolution.commandExecution(
+      name: request.name,
+      arguments: request.arguments,
+      argumentsUTF16Offset: request.argumentsUTF16Offset,
+      draft: trimmed,
+      chips: chips
     )
     let mentions = OpenCodeAutocompleteMentions(
       skills: [OpenCodeSkillMention(id: "tidy", mention: OpenCodeMention(text: "@tidy", start: 4, end: 9))]
     )
-    #expect(resolution == .command(.init(name: "review", argumentsText: "use @tidy now", mentions: mentions)))
+    #expect(execution == .init(name: "review", argumentsText: "use @tidy now", mentions: mentions))
   }
 
   @Test
   func aCommandChipRunsWithoutLoadedCommands() {
     let chosen = chip(1, .command(OpenCodeAutocompleteCommand(name: "other")))
-    #expect(
-      ComposerAutocompleteDraftResolution.resolve(draft: "/other now", chips: [chosen], commands: knownCommands)
-        == .command(.init(name: "other", argumentsText: "now", mentions: .init()))
+    let decision = SlashCommandResolver.resolve(
+      .send(text: "/other now", chips: [chosen]),
+      in: typedContext(server: [], loaded: false)
     )
+    guard case let .executeServer(request) = decision else {
+      Issue.record("Expected the picked server command")
+      return
+    }
+    #expect(request.name == "other")
+    #expect(request.arguments == "now")
+    #expect(request.isPicked)
   }
 
   private func typedStore(
@@ -86,9 +122,10 @@ extension ComposerAutocompleteTests {
   ) -> TestStoreOf<SessionFeature> {
     let commands = knownCommands
     let directory = session.directory
+    let testServer = server
     return makeStore(exhaustive: false, configureState: {
       $0.draft = draft
-      $0.autocomplete.loadedCommandsDirectoryKey = directory
+      $0.autocomplete.loadedCommandsScope = SlashCommandScope(server: testServer, directory: directory)
       $0.autocomplete.commands = commands
       configure(&$0)
     }, configureDependencies: {
@@ -141,6 +178,7 @@ extension ComposerAutocompleteTests {
     await store.send(.sendTapped)
     #expect(store.state.sideQuestions.map(\.question) == ["/review @tidy"])
     #expect(calls.value.isEmpty)
+    await store.skipInFlightEffects(strict: false)
   }
 
   // MARK: - Row limits
@@ -155,9 +193,9 @@ extension ComposerAutocompleteTests {
   func everyMatchingCommandLists() {
     let commands = (0..<30).map { OpenCodeAutocompleteCommand(name: "task\($0)") }
     let all = AutocompleteFuzzy.displayRows(mode: .command, query: "", skills: [], agents: [], files: [], commands: commands)
-    #expect(all.map(\.title) == ["/btw"] + commands.map { "/\($0.name)" })
+    #expect(all.map(\.title) == commands.map { "/\($0.name)" } + builtinSlashTitles)
     let matching = AutocompleteFuzzy.displayRows(mode: .command, query: "task", skills: [], agents: [], files: [], commands: commands)
-    #expect(Set(matching.map(\.id)) == Set(commands.map { "command:\($0.name)" }))
+    #expect(Set(matching.map(\.id)) == Set(commands.map { "server-command:\($0.name)" }))
   }
 
   @Test(arguments: ["", "file"])
@@ -188,10 +226,15 @@ extension ComposerAutocompleteTests {
   }
 
   @Test(arguments: ["btw", "/btw"])
-  func aServerCommandNeverRepeatsABuiltin(name: String) {
+  func aServerCommandOwnsTheBtwSpelling(name: String) {
     let commands = [OpenCodeAutocompleteCommand(name: name), OpenCodeAutocompleteCommand(name: "review")]
-    let rows = AutocompleteFuzzy.displayRows(mode: .command, query: "", skills: [], agents: [], files: [], commands: commands)
-    #expect(rows.map(\.id) == ["command:btw", "command:review"])
+    let rows = AutocompleteFuzzy.displayRows(
+      mode: .command, query: "", skills: [], agents: [], files: [], commands: commands, builtins: [.sideQuestion]
+    )
+    #expect(rows.map(\.id) == ["server-command:btw", "server-command:review", "builtin-command:btw"])
+    #expect(rows.first?.title == "/btw")
+    #expect(rows.last?.title == "/side")
+    #expect(rows.last?.payload == .builtin(.sideQuestion))
   }
 
   @Test

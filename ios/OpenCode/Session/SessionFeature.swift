@@ -145,6 +145,9 @@ struct SessionFeature {
         }
         let shape = DraftShape(draft)
         if draftShape != shape { draftShape = shape }
+        // Clearing the words also clears a shared prompt's origin; the
+        // draftState setter restores it after assigning the new text.
+        if !shape.hasText { isSharedPrompt = false }
       }
     }
     /// Whether `draft` is empty or blank, kept beside it: views that only
@@ -293,6 +296,10 @@ struct SessionFeature {
     /// they're forgotten whenever it doesn't go (`forgetSharedSend`).
     var sharedMessageID: String?
     var sharedSessionID: String?
+    /// The composer's text came from a Send Later share and has not been
+    /// sent, cleared or replaced by an ordinary draft: it goes as a message
+    /// rather than running a slash command, even with nil share IDs.
+    var isSharedPrompt = false
     var requestDock = RequestDockFeature.State()
     var familySessions: [OpenCodeSession] = []
     var familyReadAt: Date?
@@ -525,8 +532,8 @@ struct SessionFeature {
 
     /// This session's `/btw` questions, oldest first.
     var sideQuestions: [SideQuestion] = []
-    /// The last send asked one, so it adds nothing to the session.
-    var sentSideQuestion = false
+    /// The last send ran one of the app's `/` commands, so it sent no message.
+    var sentBuiltinCommand = false
 
     /// The live output sheet for one shell.
     @Presents var shellOutput: ShellOutputFeature.State?
@@ -663,7 +670,7 @@ struct SessionFeature {
     /// waiting here opens nothing.
     case visibleScreenChanged
     /// A send asked for earlier, once its last words or uploads landed.
-    case deferredSendReady(OpenCodeDelivery, voice: OpenCodeOutgoingAttachment? = nil)
+    case deferredSendReady(OpenCodeDelivery, voice: OpenCodeOutgoingAttachment? = nil, sideQuestion: PendingSideQuestion? = nil)
     case interruptTapped
     /// The server took Stop: `interrupted` is false when nothing was running.
     case interruptAcknowledged(sessionID: String, generation: Int, interrupted: Bool)
@@ -854,6 +861,9 @@ struct SessionFeature {
       case cancelSideQuestion(UUID)
       /// Send Feedback, from the header's menu: Home opens the form.
       case sendFeedback
+      /// `/new`: Home opens a draft, as New Session does, and leaves `leaving`
+      /// in this composer. During an outage it refuses and the words stay.
+      case newSession(leaving: String = "", taps: Bool = true)
     }
 
     static var micTapped: Self { .dictation(.micTapped) }

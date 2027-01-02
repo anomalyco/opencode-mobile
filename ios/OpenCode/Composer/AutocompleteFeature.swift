@@ -14,9 +14,9 @@ nonisolated struct ComposerAutocompleteState: Equatable, Sendable {
   var files: [OpenCodeAutocompleteFile] = []
 
   var loadedCatalogDirectoryKey: String?
-  var loadedCommandsDirectoryKey: String?
+  var loadedCommandsScope: SlashCommandScope?
   var loadingCatalogDirectoryKey: String?
-  var loadingCommandsDirectoryKey: String?
+  var loadingCommandsScope: SlashCommandScope?
   var isSearchingFiles = false
   var fileSearchGeneration = 0
   var lastFileSearchQuery: String?
@@ -39,12 +39,17 @@ nonisolated struct ComposerAutocompleteState: Equatable, Sendable {
   /// Bumped when a row is chosen so the motion controller launches its chip flight.
   var chooseGeneration = 0
   var lastChosenChip: ComposerAutocompleteChip?
+  /// A Send waiting for the scoped command catalog to resolve.
+  var pendingCommandSend: PendingCommandSend?
 
   var isOpen: Bool {
     activeTrigger != nil && !rows.isEmpty
   }
 
-  mutating func recomputeRows() {
+  mutating func recomputeRows(
+    builtins: [BuiltinSlashCommand] = BuiltinSlashCommand.allCases,
+    commands: [OpenCodeAutocompleteCommand]? = nil
+  ) {
     guard let trigger = activeTrigger else {
       rows = []
       selectedRowID = nil
@@ -57,8 +62,9 @@ nonisolated struct ComposerAutocompleteState: Equatable, Sendable {
       skills: skills,
       agents: agents,
       files: files,
-      commands: commands,
-      sessions: matchingSessions(for: trigger)
+      commands: commands ?? self.commands,
+      sessions: matchingSessions(for: trigger),
+      builtins: builtins
     )
     rows = nextRows
     if userMovedSelection,
@@ -147,10 +153,19 @@ nonisolated struct ComposerAutocompleteState: Equatable, Sendable {
     }
   }
 
-  mutating func finishCommandsLoading(for directoryKey: String) {
-    if loadingCommandsDirectoryKey == directoryKey {
-      loadingCommandsDirectoryKey = nil
+  mutating func finishCommandsLoading(for scope: SlashCommandScope) {
+    if loadingCommandsScope == scope {
+      loadingCommandsScope = nil
     }
+  }
+
+  /// Drops the scoped command catalog. A server or folder change makes every
+  /// old row's meaning stale.
+  mutating func invalidateCommands(clearPending: Bool = true) {
+    if clearPending { pendingCommandSend = nil }
+    commands = []
+    loadedCommandsScope = nil
+    loadingCommandsScope = nil
   }
 
   mutating func clearForSend() {
@@ -172,10 +187,10 @@ nonisolated enum ComposerAutocompleteAction: Equatable, Sendable {
   )
   case catalogFailed(directoryKey: String)
   case commandsLoaded(
-    directoryKey: String,
+    scope: SlashCommandScope,
     commands: [OpenCodeAutocompleteCommand]
   )
-  case commandsFailed(directoryKey: String)
+  case commandsFailed(scope: SlashCommandScope)
   case filesLoaded(
     generation: Int,
     directory: String,
@@ -273,7 +288,7 @@ enum ComposerAutocompleteReducer {
     if previousTrigger?.mode != trigger.mode || previousTrigger?.key != trigger.key {
       state.autocomplete.userMovedSelection = false
     }
-    state.autocomplete.recomputeRows()
+    state.recomputeAutocompleteRows()
 
     let server = state.server
     let directory = state.effectiveDirectory
@@ -376,28 +391,43 @@ enum ComposerAutocompleteReducer {
         state.autocomplete.sessionSearch = nil
         effects.append(.cancel(id: cancelSessionsID))
       }
-      if state.autocomplete.loadedCommandsDirectoryKey != dirKey,
-         state.autocomplete.loadingCommandsDirectoryKey != dirKey {
-        state.autocomplete.loadingCommandsDirectoryKey = dirKey
-        effects.append(
-          .run { send in
-            do throws(OpenCodeClientError) {
-              let commands = try await client.commands(server, directory)
-              guard !Task.isCancelled else {
-                await send(.autocomplete(.commandsFailed(directoryKey: dirKey)))
-                return
-              }
-              await send(.autocomplete(.commandsLoaded(directoryKey: dirKey, commands: commands)))
-            } catch {
-              await send(.autocomplete(.commandsFailed(directoryKey: dirKey)))
-            }
-          }
-          .cancellable(id: cancelCommandsID, cancelInFlight: true)
-        )
-      }
+      let load = loadCommandsIfNeeded(in: &state, client: client, cancelCommandsID: cancelCommandsID)
+      effects.append(load)
     }
 
     return effects.isEmpty ? .none : .merge(effects)
+  }
+
+  /// Starts the `/api/command` read for the current server and folder when
+  /// that scope isn't loaded or already loading.
+  static func loadCommandsIfNeeded<CancelCommands: Hashable & Sendable>(
+    in state: inout SessionFeature.State,
+    client: OpenCodeClient,
+    cancelCommandsID: CancelCommands
+  ) -> Effect<SessionFeature.Action> {
+    let scope = SlashCommandScope(server: state.server, directory: state.effectiveDirectory)
+    if state.autocomplete.loadedCommandsScope != scope {
+      state.autocomplete.loadedCommandsScope = nil
+      state.autocomplete.commands = []
+    }
+    guard state.autocomplete.loadedCommandsScope != scope else { return .none }
+    guard state.autocomplete.loadingCommandsScope != scope else { return .none }
+    state.autocomplete.loadingCommandsScope = scope
+    let server = state.server
+    let directory = state.effectiveDirectory
+    return .run { send in
+      do throws(OpenCodeClientError) {
+        let commands = try await client.commands(server, directory)
+        guard !Task.isCancelled else {
+          await send(.autocomplete(.commandsFailed(scope: scope)))
+          return
+        }
+        await send(.autocomplete(.commandsLoaded(scope: scope, commands: commands)))
+      } catch {
+        await send(.autocomplete(.commandsFailed(scope: scope)))
+      }
+    }
+    .cancellable(id: cancelCommandsID, cancelInFlight: true)
   }
 
   /// Closes the popover and calls off the lookups it started.
@@ -452,23 +482,29 @@ enum ComposerAutocompleteReducer {
       state.autocomplete.loadedCatalogDirectoryKey = dirKey
       state.autocomplete.skills = skills
       state.autocomplete.agents = agents.filter { !$0.hidden && $0.mode != "primary" }
-      state.autocomplete.recomputeRows()
+      state.recomputeAutocompleteRows()
       return .none
 
     case let .catalogFailed(dirKey):
       state.autocomplete.finishCatalogLoading(for: dirKey)
       return .none
 
-    case let .commandsLoaded(dirKey, commands):
-      state.autocomplete.finishCommandsLoading(for: dirKey)
-      guard directoryKey(for: state.effectiveDirectory) == dirKey else { return .none }
-      state.autocomplete.loadedCommandsDirectoryKey = dirKey
+    case let .commandsLoaded(scope, commands):
+      state.autocomplete.finishCommandsLoading(for: scope)
+      let current = SlashCommandScope(server: state.server, directory: state.effectiveDirectory)
+      guard current == scope else { return .none }
+      state.autocomplete.loadedCommandsScope = scope
       state.autocomplete.commands = commands
-      state.autocomplete.recomputeRows()
+      state.recomputeAutocompleteRows()
       return .none
 
-    case let .commandsFailed(dirKey):
-      state.autocomplete.finishCommandsLoading(for: dirKey)
+    case let .commandsFailed(scope):
+      state.autocomplete.finishCommandsLoading(for: scope)
+      let current = SlashCommandScope(server: state.server, directory: state.effectiveDirectory)
+      guard current == scope else { return .none }
+      state.autocomplete.loadedCommandsScope = nil
+      state.autocomplete.commands = []
+      state.recomputeAutocompleteRows()
       return .none
 
     case let .filesLoaded(generation, directory, query, files):
@@ -479,7 +515,7 @@ enum ComposerAutocompleteReducer {
       else { return .none }
       state.autocomplete.isSearchingFiles = false
       state.autocomplete.files = files
-      state.autocomplete.recomputeRows()
+      state.recomputeAutocompleteRows()
       return .none
 
     case let .filesFailed(generation):
@@ -495,7 +531,7 @@ enum ComposerAutocompleteReducer {
         .filter { OpenCodeAutocompleteSession.isMentionable($0.id) && $0.id != currentID }
       state.autocomplete.learnSessions(found)
       state.autocomplete.answeredSessionSearch = search
-      state.autocomplete.recomputeRows()
+      state.recomputeAutocompleteRows()
       if state.autocomplete.isProseWithoutMatches {
         return close(in: &state, cancelFilesID: cancelFilesID, cancelSessionsID: cancelSessionsID, cancelAutoRunID: cancelAutoRunID)
       }
@@ -544,11 +580,29 @@ enum ComposerAutocompleteReducer {
       }
       return .none
 
-    case .confirmSelection, .rowChosen:
-      let targetID: String? = if case let .rowChosen(id) = action { id } else { state.autocomplete.selectedRowID }
-      guard let targetID else { return .none }
+    case .confirmSelection:
+      guard let targetID = state.autocomplete.selectedRowID else { return .none }
+      // Return/Tab is implicit: a provisional built-in can still be shadowed
+      // by the server, so wait for the scoped catalog before resolving.
+      if state.autocomplete.activeTrigger?.mode == .command, !state.slashCatalogIsKnown {
+        return loadCommandsIfNeeded(in: &state, client: client, cancelCommandsID: cancelCommandsID)
+      }
       return chooseRow(
         id: targetID,
+        deliberate: keyboardConfirmIsDeliberate(state.autocomplete),
+        in: &state,
+        clock: clock,
+        uuid: uuid,
+        haptics: haptics,
+        cancelFilesID: cancelFilesID,
+        cancelSessionsID: cancelSessionsID,
+        cancelAutoRunID: cancelAutoRunID
+      )
+
+    case let .rowChosen(id):
+      return chooseRow(
+        id: id,
+        deliberate: true,
         in: &state,
         clock: clock,
         uuid: uuid,
@@ -569,6 +623,7 @@ enum ComposerAutocompleteReducer {
 
     case let .chipDeleted(chipID):
       guard let index = state.autocomplete.chips.firstIndex(where: { $0.id == chipID }) else { return .none }
+      state.cancelPendingCommandSend()
       let resolved = AutocompleteTrigger.resolvedChipRanges(in: state.draft, chips: state.autocomplete.chips)
       state.autocomplete.chips.remove(at: index)
       if let match = resolved.first(where: { $0.chip.id == chipID }) {
@@ -628,12 +683,31 @@ enum ComposerAutocompleteReducer {
     }
   }
 
+  /// Return/Tab on a fuzzy row only fills its chip; a deliberate arrow
+  /// selection or a fully typed command name may run it.
+  private static func keyboardConfirmIsDeliberate(_ autocomplete: ComposerAutocompleteState) -> Bool {
+    if autocomplete.userMovedSelection { return true }
+    guard let trigger = autocomplete.activeTrigger,
+          let selected = autocomplete.rows.first(where: { $0.id == autocomplete.selectedRowID })
+    else { return false }
+    let query = trigger.query
+    switch selected.payload {
+    case let .builtin(command):
+      return command.name == query || command.aliases.contains(query)
+    case let .command(command):
+      return command.bareName == query
+    case .skill, .agent, .file, .session, .empty:
+      return false
+    }
+  }
+
   private static func chooseRow<
     CancelFiles: Hashable & Sendable,
     CancelSessions: Hashable & Sendable,
     CancelAutoRun: Hashable & Sendable
   >(
     id: String,
+    deliberate: Bool,
     in state: inout SessionFeature.State,
     clock: any Clock<Duration>,
     uuid: () -> UUID,
@@ -645,10 +719,30 @@ enum ComposerAutocompleteReducer {
     guard let trigger = state.autocomplete.activeTrigger,
           let item = state.autocomplete.rows.first(where: { $0.id == id && $0.isSelectable })
     else { return .none }
+    state.cancelPendingCommandSend()
 
     let ns = state.draft as NSString
     let range = trigger.nsRange
     guard range.location != NSNotFound, NSMaxRange(range) <= ns.length else { return .none }
+
+    if item.kind == .command {
+      // A pending request arrived while the list was open: as with Send,
+      // nothing runs.
+      guard !state.isAnsweringRequest, !state.hasPendingRequests else {
+        return close(in: &state, cancelFilesID: cancelFilesID, cancelSessionsID: cancelSessionsID, cancelAutoRunID: cancelAutoRunID)
+      }
+      let decision = SlashCommandResolver.resolve(.pick(item, deliberate: deliberate), in: state.slashResolverContext())
+      if case let .keep(reason) = decision {
+        haptics.play(.error)
+        state.dictationError = reason
+        state.recomputeAutocompleteRows()
+        return .cancel(id: cancelAutoRunID)
+      }
+      let rest = String(ns.substring(from: NSMaxRange(range)).drop(while: \.isWhitespace))
+      if let effect = state.applySlashCommandDecision(decision, leaving: rest, taps: true, haptics: haptics) {
+        return .merge(.cancel(id: cancelAutoRunID), effect)
+      }
+    }
 
     let chip = ComposerAutocompleteChip(id: uuid(), item: item)
     let replacement = "\(chip.token) "
@@ -667,7 +761,8 @@ enum ComposerAutocompleteReducer {
       wasSearching ? .cancel(id: cancelFilesID) : .none,
       wasSearchingSessions ? .cancel(id: cancelSessionsID) : .none
     )
-    if item.kind == .command, ComposerAutocompleteTunables.commandAction.value == .run {
+    // Only the server's: a built-in command's chip waits for its words.
+    if case .command = item.payload, ComposerAutocompleteTunables.commandAction.value == .run {
       let delay = Duration.seconds(max(0.01, ComposerAutocompleteTunables.runDelay.value))
       return .merge(
         cancelEffect,

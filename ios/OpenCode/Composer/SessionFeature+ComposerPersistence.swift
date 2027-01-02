@@ -38,6 +38,7 @@ extension SessionFeature {
     var chips: [ComposerAutocompleteChip]
     var undoSnapshot: State.UndoSnapshot?
     var quotes: [ComposerQuote]
+    var isSharedPrompt: Bool
   }
 
   func reconcilePersistedComposer(from old: PersistedComposerWatch, in state: inout State) -> Effect<Action> {
@@ -249,7 +250,8 @@ extension SessionFeature.State {
       location: composer.location,
       chips: composer.chips,
       undoSnapshot: composer.undoSnapshot,
-      quotes: composer.quotes
+      quotes: composer.quotes,
+      isSharedPrompt: composer.isSharedPrompt
     )
   }
 

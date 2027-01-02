@@ -45,6 +45,16 @@ extension SessionFeature {
       state.agentSelection.listedDirectory = nil
       return .send(.agentsRequested)
 
+    case .catalogChanged(.commands):
+      state.autocomplete.invalidateCommands(clearPending: false)
+      state.recomputeAutocompleteRows()
+      if state.autocomplete.activeTrigger?.mode == .command || state.autocomplete.pendingCommandSend != nil {
+        return ComposerAutocompleteReducer.loadCommandsIfNeeded(
+          in: &state, client: openCodeClient, cancelCommandsID: CancelID.autocompleteCommands
+        )
+      }
+      return .cancel(id: CancelID.autocompleteCommands)
+
     case let .modelsResponse(.success(catalog)):
       let serverID = state.server.persistenceID
       var names = state.modelDisplayNamesByServer[serverID] ?? ModelDisplayNames()
@@ -207,7 +217,7 @@ extension SessionFeature {
       // was typed beside it stays in this session's composer.
       let carried = state.carriedDictation
       state.familyDrafts[current.id] = state.sessionComposer
-      state.sendAfterUploads = nil
+      state.clearSendAfterUploads()
       forgetSharedSend(&state)
       // The sheet acts on one session: its in-flight work must not land on
       // the next one. The server still finishes it and announces the result.
@@ -486,14 +496,21 @@ extension SessionFeature {
     state.draftProject = project
     state.activePicker = nil
     state.voice?.moveDraft(to: project.directory)
-    // Each folder has its own agents: the last folder's list isn't this one's,
-    // so it's dropped and asked for again from the new folder.
+    // Each folder has its own agents and commands: the last folder's lists
+    // aren't this one's, so they're dropped and asked for again.
     guard movesFolder else { return .none }
+    state.autocomplete.invalidateCommands()
+    state.recomputeAutocompleteRows()
+    let reloadCommands: Effect<Action> = state.autocomplete.activeTrigger?.mode == .command
+      ? ComposerAutocompleteReducer.loadCommandsIfNeeded(
+        in: &state, client: openCodeClient, cancelCommandsID: CancelID.autocompleteCommands
+      )
+      : .cancel(id: CancelID.autocompleteCommands)
     if !state.primaryAgents.isEmpty {
       state.primaryAgents = []
       state.chooseDraftModel()
     }
-    return .send(.agentsRequested)
+    return .merge(.send(.agentsRequested), reloadCommands)
   }
 
   /// Family switching retains only a small working set. Eight sessions covers

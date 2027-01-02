@@ -34,6 +34,8 @@ extension HomeFeature {
       return .none
     case let .missingFolderMoved(sessionID, _, directory):
       return sessionMoved(&state, sessionID: sessionID, directory: directory)
+    case let .delegate(.newSession(rest, taps)):
+      return openNewSession(from: id, leaving: rest, taps: taps, in: &state)
     case let .delegate(delegate):
       return reduceSessionDetail(into: &state, action: .delegate(delegate))
     default:
@@ -314,6 +316,8 @@ extension HomeFeature {
         state.pendingDeletion = session
         state.deletionError = nil
         return .send(.deleteSessionConfirmed)
+      case let .newSession(rest, taps):
+        return openNewSession(leaving: rest, taps: taps, in: &state)
       case .sendFeedback:
         return .send(.feedback(.requested(state.feedbackContext)))
       case .reportProblem:
@@ -330,6 +334,33 @@ extension HomeFeature {
     }
   }
 
+  /// `/new` from the open session, or from the pushed subagent `screen`.
+  /// While the server is out of reach no draft opens, and the words stay.
+  private func openNewSession(
+    from screen: Int? = nil,
+    leaving rest: String,
+    taps: Bool,
+    in state: inout State
+  ) -> Effect<Action> {
+    guard state.connectionStatus != .disconnected else {
+      haptics.play(.error)
+      if let screen {
+        state.subagentStack[id: screen]?.dictationError = "You’re offline"
+      } else {
+        state.sessionDetail?.dictationError = "You’re offline"
+      }
+      return .none
+    }
+    if taps { haptics.play(.tap) }
+    if let screen {
+      // Leaving pops the screen, which keeps what its composer holds.
+      state.subagentStack[id: screen]?.clearSlashCommand(leaving: rest)
+    } else {
+      state.sessionDetail?.clearSlashCommand(leaving: rest)
+      if let detail = state.sessionDetail { state.syncAbsorbedDraft(for: detail) }
+    }
+    return reduceDrawer(into: &state, action: .newSessionTapped)
+  }
   /// Sends a pushed subagent's screen what Home sends the session's, to
   /// those `matching` picks: they stay live while covered.
   func forwardToSubagents(

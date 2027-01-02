@@ -82,7 +82,7 @@ struct MainThreadStackBudgetTests {
       home.sessionDetail?.autocomplete.skills = [
         OpenCodeAutocompleteSkill(id: "kit-motion", name: "kit-motion", description: "Motion"),
       ]
-      home.sessionDetail?.autocomplete.loadedCommandsDirectoryKey = project.directory
+      home.sessionDetail?.autocomplete.loadedCommandsScope = SlashCommandScope(server: server, directory: project.directory)
 
       var initial = AppFeature.State()
       initial.$savedServer.withLock { $0 = server }

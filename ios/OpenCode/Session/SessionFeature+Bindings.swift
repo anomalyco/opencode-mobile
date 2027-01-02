@@ -39,6 +39,7 @@ extension SessionFeature {
       }
       guard let cleaned = ComposerQuote.cleaned(text) else { return .none }
       let quote = ComposerQuote(id: uuid().uuidString, text: cleaned)
+      state.cancelPendingCommandSend()
       state.pendingQuotes.append(quote)
       state.undoSnapshot = nil
       state.quoteCommentRequest = quote.id
@@ -313,9 +314,14 @@ extension SessionFeature {
     if state.dictationError != nil, state.dictation.retry == nil, !state.dictation.isRetrying {
       state.dictationError = nil
     }
+    state.cancelPendingCommandSend()
     state.clearEditedUndoDraft()
+    if !state.hasPromptContent { state.isSharedPrompt = false }
+    // A side-question recording carried from another screen belongs to that
+    // draft: typing here never stops or discards it.
+    let stop: Effect<Action> = state.dictation.foreign == nil ? stopDictation(&state) : .none
     return .merge(
-      stopDictation(&state),
+      stop,
       ComposerAutocompleteReducer.draftChanged(
         in: &state,
         client: openCodeClient,
@@ -330,7 +336,7 @@ extension SessionFeature {
   }
 
   private func reduceAutocomplete(_ action: ComposerAutocompleteAction, _ state: inout State) -> Effect<Action> {
-    ComposerAutocompleteReducer.reduce(
+    let effect = ComposerAutocompleteReducer.reduce(
       action,
       in: &state,
       client: openCodeClient,
@@ -344,5 +350,28 @@ extension SessionFeature {
       cancelAutoRunID: CancelID.autocompleteAutoRun,
       cancelCommandWaitID: CancelID.autocompleteCommandWait
     )
+    guard let pending = state.autocomplete.pendingCommandSend else { return effect }
+    guard state.composerMatches(pending) else {
+      state.cancelPendingCommandSend()
+      return effect
+    }
+    switch action {
+    case let .commandsLoaded(scope, _) where scope == pending.scope:
+      state.autocomplete.pendingCommandSend = nil
+      return .merge(
+        effect,
+        sendComposer(
+          delivery: pending.delivery,
+          isDeferred: pending.isDeferred,
+          keepsDictation: pending.keepsDictation,
+          in: &state
+        )
+      )
+    case let .commandsFailed(scope) where scope == pending.scope:
+      state.cancelPendingCommandSend()
+      return .merge(effect, keepSlashCommand(reason: "Couldn’t check commands", in: &state))
+    default:
+      return effect
+    }
   }
 }

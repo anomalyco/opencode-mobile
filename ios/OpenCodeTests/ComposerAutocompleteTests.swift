@@ -179,7 +179,7 @@ struct ComposerAutocompleteTests {
       $0.autocomplete.loadedCatalogDirectoryKey = session.directory
       $0.autocomplete.skills = sampleSkills
       $0.autocomplete.agents = visibleAgents
-      $0.autocomplete.recomputeRows()
+      $0.recomputeAutocompleteRows()
     }
     sessionsGate.continuation.finish()
     await store.receive(.autocomplete(.sessionsLoaded(search: "", sessions: []))) {
@@ -190,7 +190,7 @@ struct ComposerAutocompleteTests {
     await store.receive(.autocomplete(.filesLoaded(generation: 1, directory: session.directory, query: "", files: sampleFiles))) {
       $0.autocomplete.isSearchingFiles = false
       $0.autocomplete.files = sampleFiles
-      $0.autocomplete.recomputeRows()
+      $0.recomputeAutocompleteRows()
     }
 
     #expect(store.state.autocomplete.isOpen)
@@ -205,7 +205,7 @@ struct ComposerAutocompleteTests {
       $0.autocomplete.isSearchingFiles = true
       $0.autocomplete.lastFileSearchQuery = "k"
       $0.autocomplete.sessionSearch = "k"
-      $0.autocomplete.recomputeRows()
+      $0.recomputeAutocompleteRows()
     }
     await clock.advance(by: .milliseconds(100))
     await store.receive(.autocomplete(.sessionsLoaded(search: "k", sessions: []))) {
@@ -221,7 +221,7 @@ struct ComposerAutocompleteTests {
       $0.autocomplete.isSearchingFiles = true
       $0.autocomplete.lastFileSearchQuery = "kit"
       $0.autocomplete.sessionSearch = "kit"
-      $0.autocomplete.recomputeRows()
+      $0.recomputeAutocompleteRows()
     }
     staleGate.continuation.finish()
     await clock.advance(by: .milliseconds(100))
@@ -232,7 +232,7 @@ struct ComposerAutocompleteTests {
     await store.receive(.autocomplete(.filesLoaded(generation: 3, directory: session.directory, query: "kit", files: sampleFiles))) {
       $0.autocomplete.isSearchingFiles = false
       $0.autocomplete.files = sampleFiles
-      $0.autocomplete.recomputeRows()
+      $0.recomputeAutocompleteRows()
     }
 
     #expect(findQueries.withLock { $0 } == ["", "k", "kit"])
@@ -244,7 +244,7 @@ struct ComposerAutocompleteTests {
       $0.draft = "@zzzznotamatch "
       $0.autocomplete.activeTrigger = AutocompleteTrigger(mode: .mention, query: "zzzznotamatch ", key: "at:0", utf16Start: 0, utf16End: 15)
       $0.autocomplete.sessionSearch = "zzzznotamatch"
-      $0.autocomplete.recomputeRows()
+      $0.recomputeAutocompleteRows()
     }
     #expect(!store.state.autocomplete.isOpen)
     await clock.advance(by: .milliseconds(100))
@@ -259,7 +259,7 @@ struct ComposerAutocompleteTests {
     let clock = TestClock()
     let store = makeStore(
       configureState: {
-        $0.autocomplete.loadedCommandsDirectoryKey = session.directory
+        $0.autocomplete.loadedCommandsScope = SlashCommandScope(server: self.server, directory: self.session.directory)
         $0.autocomplete.commands = sampleCommands
       },
       configureDependencies: { $0.continuousClock = clock }
@@ -269,18 +269,18 @@ struct ComposerAutocompleteTests {
     await store.send(\.binding.draft, "/") {
       $0.draft = "/"
       $0.autocomplete.activeTrigger = trigger
-      $0.autocomplete.recomputeRows()
+      $0.recomputeAutocompleteRows()
     }
 
-    #expect(store.state.autocomplete.selectedRowID == "command:btw")
-    // In bottom order, ↑ (-1) steps to index 1 ("command:review"), and ↓ (+1) steps back to index 0 ("command:btw").
+    #expect(store.state.autocomplete.selectedRowID == "server-command:review")
+    // In bottom order, ↑ (-1) steps to index 1 ("server-command:compact"), and ↓ (+1) steps back to index 0.
     await store.send(.autocomplete(.moveHighlight(-1))) {
       $0.autocomplete.userMovedSelection = true
-      $0.autocomplete.selectedRowID = "command:review"
+      $0.autocomplete.selectedRowID = "server-command:compact"
     }
     await store.send(.autocomplete(.moveHighlight(1))) {
       $0.autocomplete.userMovedSelection = true
-      $0.autocomplete.selectedRowID = "command:btw"
+      $0.autocomplete.selectedRowID = "server-command:review"
     }
 
     // Dismiss via Escape / outside tap.
@@ -300,7 +300,7 @@ struct ComposerAutocompleteTests {
     await store.send(\.binding.draft, "/rev") {
       $0.draft = "/rev"
       $0.autocomplete.activeTrigger = AutocompleteTrigger(mode: .command, query: "rev", key: "slash:0", utf16Start: 0, utf16End: 4)
-      $0.autocomplete.recomputeRows()
+      $0.recomputeAutocompleteRows()
     }
     let expectedChip = chip(0, .command(sampleCommands[0]))
     await store.send(.autocomplete(.confirmSelection)) {
@@ -327,15 +327,10 @@ struct ComposerAutocompleteTests {
     let agentChip = chip(103, .agent(sampleAgents[0]))
 
     let draft = "Use @kit-motion on @SessionView.swift with @explore"
-    let resolution = ComposerAutocompleteDraftResolution.resolve(
+    let augmentation = ComposerAutocompleteDraftResolution.augment(
       draft: draft,
       chips: [skillChip, fileChip, agentChip]
     )
-
-    guard case let .prompt(augmentation) = resolution else {
-      Issue.record("Expected prompt augmentation")
-      return
-    }
     #expect(
       augmentation.mentions.skills == [
         OpenCodeSkillMention(id: "kit-motion", mention: OpenCodeMention(text: "@kit-motion", start: 4, end: 15)),
@@ -357,31 +352,26 @@ struct ComposerAutocompleteTests {
       ]
     )
     // Out-of-range spans are dropped cleanly.
-    let truncated = ComposerAutocompleteDraftResolution.resolve(
+    let truncated = ComposerAutocompleteDraftResolution.augment(
       draft: draft,
       sentPromptText: "Use @kit-motion",
       chips: [skillChip, fileChip, agentChip]
     )
-    if case let .prompt(truncatedAugmentation) = truncated {
-      #expect(truncatedAugmentation.mentions.skills.count == 1)
-      #expect(truncatedAugmentation.mentions.files.isEmpty)
-      #expect(truncatedAugmentation.mentions.agents.isEmpty)
-    } else {
-      Issue.record("Expected prompt augmentation")
-    }
+    #expect(truncated.mentions.skills.count == 1)
+    #expect(truncated.mentions.files.isEmpty)
+    #expect(truncated.mentions.agents.isEmpty)
   }
 
   @Test
-  func choosingCommandChipResolvesSlashCommandPayload() {
+  func commandChipArgumentsMapThroughCommandExecution() {
     let commandChip = chip(201, .command(sampleCommands[0]))
-    let resolution = ComposerAutocompleteDraftResolution.resolve(
+    let command = ComposerAutocompleteDraftResolution.commandExecution(
+      name: "review",
+      arguments: "check main",
+      argumentsUTF16Offset: 8,
       draft: "/review check main",
       chips: [commandChip]
     )
-    guard case let .command(command) = resolution else {
-      Issue.record("Expected slash command execution")
-      return
-    }
     #expect(command.name == "review")
     #expect(command.argumentsText == "check main")
   }
@@ -546,16 +536,10 @@ struct ComposerAutocompleteTests {
   }
 
   @Test
-  func commandFailureRestoresDraftChipsAndAttachmentsAndUsesClientSessionID() async {
+  func commandFailureRestoresDraftChipsAndMentionsAndUsesClientSessionID() async {
     let createdSessionID = Mutex<String?>(nil)
     let commandChip = chip(601, .command(sampleCommands[0]))
     let skillChip = chip(602, .skill(sampleSkills[0]))
-    let attachment = OpenCodeOutgoingAttachment(
-      id: UUID(uuidString: "00000000-0000-0000-0000-000000000603")!,
-      data: Data([0x89, 0x50]),
-      mime: "image/png",
-      name: "shot.png"
-    )
     let project = OpenCodeProject(id: "proj_1", name: "opencode-ios", directory: session.directory)
 
     let store = makeStore(
@@ -563,7 +547,6 @@ struct ComposerAutocompleteTests {
       exhaustive: false,
       configureState: {
         $0.draft = "/review check @kit-motion"
-        $0.pendingAttachments = [attachment]
         $0.autocomplete.chips = [commandChip, skillChip]
       },
       configureDependencies: {
@@ -585,7 +568,6 @@ struct ComposerAutocompleteTests {
 
     await store.send(.sendTapped) {
       $0.draft = ""
-      $0.pendingAttachments = []
       $0.autocomplete.chips = []
       $0.isAwaitingReply = true
     }
@@ -593,7 +575,6 @@ struct ComposerAutocompleteTests {
     await store.receive(\.autocomplete.commandFinished) {
       $0.isAwaitingReply = false
       $0.draft = "/review check @kit-motion"
-      $0.pendingAttachments = [attachment]
       $0.autocomplete.chips = [commandChip, skillChip]
       $0.dictationError = "Couldn’t run command"
     }
@@ -643,14 +624,17 @@ struct ComposerAutocompleteTests {
       $0.autocomplete.isSearchingFiles = false
       $0.autocomplete.lastFileSearchQuery = nil
       $0.autocomplete.sessionSearch = nil
-      $0.autocomplete.loadingCommandsDirectoryKey = session.directory
+      $0.autocomplete.loadingCommandsScope = SlashCommandScope(server: self.server, directory: self.session.directory)
+      $0.recomputeAutocompleteRows()
     }
 
-    await store.receive(.autocomplete(.commandsLoaded(directoryKey: session.directory, commands: sampleCommands))) {
-      $0.autocomplete.loadingCommandsDirectoryKey = nil
-      $0.autocomplete.loadedCommandsDirectoryKey = session.directory
+    await store.receive(.autocomplete(.commandsLoaded(
+      scope: SlashCommandScope(server: server, directory: session.directory), commands: sampleCommands
+    ))) {
+      $0.autocomplete.loadingCommandsScope = nil
+      $0.autocomplete.loadedCommandsScope = SlashCommandScope(server: self.server, directory: self.session.directory)
       $0.autocomplete.commands = sampleCommands
-      $0.autocomplete.recomputeRows()
+      $0.recomputeAutocompleteRows()
     }
 
     catalogGate.continuation.finish()
@@ -660,11 +644,11 @@ struct ComposerAutocompleteTests {
       $0.autocomplete.loadedCatalogDirectoryKey = session.directory
       $0.autocomplete.skills = sampleSkills
       $0.autocomplete.agents = visibleAgents
-      $0.autocomplete.recomputeRows()
+      $0.recomputeAutocompleteRows()
     }
 
     #expect(store.state.autocomplete.loadingCatalogDirectoryKey == nil)
-    #expect(store.state.autocomplete.loadingCommandsDirectoryKey == nil)
+    #expect(store.state.autocomplete.loadingCommandsScope == nil)
   }
 
   @Test
@@ -771,7 +755,7 @@ struct ComposerAutocompleteTests {
       configureState: {
         $0.autocomplete.loadedCatalogDirectoryKey = session.directory
         $0.autocomplete.skills = sampleSkills
-        $0.autocomplete.loadedCommandsDirectoryKey = session.directory
+        $0.autocomplete.loadedCommandsScope = SlashCommandScope(server: self.server, directory: self.session.directory)
         $0.autocomplete.commands = sampleCommands
       },
       configureDependencies: {
@@ -792,7 +776,7 @@ struct ComposerAutocompleteTests {
       $0.autocomplete.isSearchingFiles = true
       $0.autocomplete.lastFileSearchQuery = "kit"
       $0.autocomplete.sessionSearch = "kit"
-      $0.autocomplete.recomputeRows()
+      $0.recomputeAutocompleteRows()
     }
     let expectedSkillChip = chip(0, .skill(sampleSkills[0]))
     await store.send(.autocomplete(.confirmSelection)) {
@@ -814,7 +798,7 @@ struct ComposerAutocompleteTests {
       $0.draft = "/rev"
       $0.autocomplete.chips = []
       $0.autocomplete.activeTrigger = AutocompleteTrigger(mode: .command, query: "rev", key: "slash:0", utf16Start: 0, utf16End: 4)
-      $0.autocomplete.recomputeRows()
+      $0.recomputeAutocompleteRows()
     }
     let expectedCommandChip = chip(1, .command(sampleCommands[0]))
     await store.send(.autocomplete(.confirmSelection)) {
@@ -1015,7 +999,7 @@ struct ComposerAutocompleteTests {
       $0.autocomplete.isSearchingFiles = true
       $0.autocomplete.lastFileSearchQuery = "kit"
       $0.autocomplete.sessionSearch = "kit"
-      $0.autocomplete.recomputeRows()
+      $0.recomputeAutocompleteRows()
     }
 
     bridge.caretUTF16Offset = store.state.autocomplete.caretUTF16Offset

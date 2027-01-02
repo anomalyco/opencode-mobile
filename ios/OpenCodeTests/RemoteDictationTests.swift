@@ -782,4 +782,40 @@ extension SessionFeatureTests {
     #expect(store.state.draft == "")
     #expect(sent.value == ["Send this"])
   }
+
+  @Test func foreignSideQuestionFailureDeletesRetryAudioWithoutRetry() async throws {
+    let root = testSession(id: "ses_root", title: "Root")
+    let other = testSession(id: "ses_other", title: "Other", updatedAt: .distantPast)
+    var state = makeState(session: other, draft: "")
+    state.familySessions = [root, other]
+    state.familyDrafts[root.id] = .init(text: "/btw ")
+    state.dictationRecording = 1
+    state.dictationPhase = .recording
+    state.dictation.foreign = DictationFeature.State.Foreign(
+      sessionID: root.id,
+      base: "/btw ",
+      transcript: "partial words",
+      wasSendIntended: true
+    )
+    let deleted = LockIsolated<[String]>([])
+    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.dictation.cancel = { _ in }
+      $0.dictation.deleteRetry = { path in deleted.withValue { $0.append(path) } }
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await store.send(.dictation(.stopped(
+      errorMessage: "Dictation failed",
+      recording: 1,
+      audio: Data([9]),
+      retryFile: "/tmp/retry.wav"
+    )))
+    for _ in 0..<200 where deleted.value.isEmpty { await Task.yield() }
+    await store.finish()
+    #expect(deleted.value == ["/tmp/retry.wav"])
+    #expect(store.state.draft.isEmpty)
+    #expect(store.state.pendingAttachments.isEmpty)
+    #expect(store.state.dictation.retry == nil)
+    #expect(store.state.dictationError == "Dictation failed")
+    #expect(store.state.familyDrafts[root.id]?.text == "/btw partial words")
+  }
 }

@@ -13,8 +13,13 @@ extension SessionFeature.State {
       var chips: [ComposerAutocompleteChip] = []
       var undoSnapshot: UndoSnapshot?
       var quotes: [ComposerQuote] = []
+      /// A Send Later share's message: always sent as an ordinary prompt,
+      /// never reinterpreted as a slash command, even when its retry IDs
+      /// are nil or several shares joined into it.
+      var isSharedPrompt = false
 
       mutating func append(_ other: Self) {
+        let hadLeadingText = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         text = SharedComposerDraft.joined(text, other.text)
         attachments.append(contentsOf: other.attachments)
         files.append(contentsOf: other.files)
@@ -23,6 +28,9 @@ extension SessionFeature.State {
           chips.append(chip)
         }
         quotes.append(contentsOf: other.quotes)
+        if !hadLeadingText {
+          isSharedPrompt = other.isSharedPrompt && !other.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
         if let restored = undoSnapshot?.restoredDraft, text != restored {
           undoSnapshot = nil
         }
@@ -160,6 +168,15 @@ extension SessionFeature.State {
     var sendAfterUploads: OpenCodeDelivery? {
       get { composerAttachments.sendAfterUploads }
       set { composerAttachments.sendAfterUploads = newValue }
+    }
+    var sendAfterUploadsSideQuestion: PendingSideQuestion? {
+      get { composerAttachments.sendAfterUploadsSideQuestion }
+      set { composerAttachments.sendAfterUploadsSideQuestion = newValue }
+    }
+    /// Stops a send waiting on uploads, with the destination it resolved to.
+    mutating func clearSendAfterUploads() {
+      sendAfterUploads = nil
+      sendAfterUploadsSideQuestion = nil
     }
     /// Shared files absorbed into this composer whose uploads haven't started.
     var unstartedUploadIDs: [UUID] {
@@ -586,7 +603,8 @@ extension SessionFeature.State {
           location: pendingLocation,
           chips: autocomplete.chips,
           undoSnapshot: composerAttachments.undoSnapshot,
-          quotes: pendingQuotes
+          quotes: pendingQuotes,
+          isSharedPrompt: isSharedPrompt && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         )
       }
       set {
@@ -597,6 +615,8 @@ extension SessionFeature.State {
         autocomplete.chips = newValue.chips
         composerAttachments.undoSnapshot = newValue.undoSnapshot
         pendingQuotes = newValue.quotes
+        isSharedPrompt = newValue.isSharedPrompt
+          && !newValue.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       }
     }
 
@@ -606,6 +626,9 @@ extension SessionFeature.State {
     mutating func applySessionComposer(_ change: (inout DraftState) -> Void) {
       var composer = sessionComposer
       change(&composer)
+      if composer.isSharedPrompt, composer.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        composer.isSharedPrompt = false
+      }
       if parkedComposer != nil {
         parkedComposer = composer
       } else {
@@ -616,6 +639,7 @@ extension SessionFeature.State {
         autocomplete.chips = composer.chips
         composerAttachments.undoSnapshot = composer.undoSnapshot
         pendingQuotes = composer.quotes
+        isSharedPrompt = composer.isSharedPrompt
       }
     }
 
@@ -644,6 +668,12 @@ extension SessionFeature.State {
     func currentModelReads(_ input: String) -> Bool {
       guard let currentModel else { return false }
       return models.model(for: currentModel)?.inputs.contains(input) == true
+    }
+
+    /// Whether a captured voice clip can ride a send on the selected model.
+    /// Preserving captured bytes is separate from this auto-send eligibility.
+    var deliversVoiceAudio: Bool {
+      sendVoiceAsAudio && currentModelReads("audio")
     }
 
     /// A call is connecting, live, or leaving: its audio holds the session.

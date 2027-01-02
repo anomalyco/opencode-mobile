@@ -772,7 +772,7 @@ extension HomeFeature.State {
     guard let detail, detail.isAwaitingReply,
           action.isBrowserAskSent
             ? detail.browser.askDraft.isEmpty
-            : action.sendsComposer && !detail.hasPromptContent && !detail.isAnsweringRequest && !detail.sentSideQuestion,
+            : action.sendsComposer && !detail.hasPromptContent && !detail.isAnsweringRequest && !detail.sentBuiltinCommand,
           let rootID = sessionDetail?.familyRootID ?? sessionDetail?.session?.id ?? detail.familyRootID ?? detail.session?.id
     else { return nil }
     noteLocalActivity(sessionID: rootID, at: date())

@@ -750,7 +750,8 @@ private nonisolated final class ComposerPersistenceWriter: Sendable {
         location: record.location,
         chips: record.chips,
         undoSnapshot: record.undoSnapshot,
-        quotes: record.quotes
+        quotes: record.quotes,
+        isSharedPrompt: record.isSharedPrompt
       )
       guard !draft.isEmpty else { return nil }
       return RestoredComposerDraft(
@@ -810,6 +811,7 @@ private nonisolated final class ComposerPersistenceWriter: Sendable {
       chips: draft.chips,
       undoSnapshot: draft.undoSnapshot,
       quotes: draft.quotes,
+      isSharedPrompt: draft.isSharedPrompt,
       updatedAt: now()
     )
     if let index, let existing {
@@ -820,7 +822,8 @@ private nonisolated final class ComposerPersistenceWriter: Sendable {
          existing.location == record.location,
          existing.chips == record.chips,
          existing.undoSnapshot == record.undoSnapshot,
-         existing.quotes == record.quotes {
+         existing.quotes == record.quotes,
+         existing.isSharedPrompt == record.isSharedPrompt {
         return nil
       }
       current.drafts[index] = record
