@@ -56,6 +56,15 @@ struct VoiceServerPickerTests {
     $supportByServer.withLock { $0 = [:] }
     $savedServers.withLock { $0 = [] }
     $savedServer.withLock { $0 = nil }
+    for subject in [VoiceAIConsentSubject.openAI, .geminiLive, .xAI] {
+      @Shared(.voiceAIConsent(subject)) var given
+      $given.withLock { $0 = false }
+    }
+  }
+
+  private func grantOpenAIConsent() {
+    @Shared(.voiceAIConsent(.openAI)) var given
+    $given.withLock { $0 = true }
   }
 
   /// `servers` saved and `server` the one in use, with `choice` in Voice Server.
@@ -353,9 +362,11 @@ struct VoiceServerPickerTests {
   /// A chosen saved server is asked, keeps its support and brokers the
   /// session (`config.serverVoice`). The call's target, recent messages and
   /// transcript stay on the call's own server.
-  @Test func aChosenServerBrokersTheCallWhileItsWorkStaysOnTheCallsServer() async {
+  @Test(.timeLimit(.minutes(1)))
+  func aChosenServerBrokersTheCallWhileItsWorkStaysOnTheCallsServer() async {
     resetSharedState()
     defer { resetSharedState() }
+    grantOpenAIConsent()
     save([server, studio], choice: VoiceServerChoice(studio))
     knowReady([studio])
     let configs = LockIsolated<[RealtimeSessionConfig]>([])
@@ -417,9 +428,11 @@ struct VoiceServerPickerTests {
 
   /// What a call knew of one broker's support isn't another's: with the
   /// choice back on the connected server, the next start asks it.
-  @Test func theNextStartAsksANewBrokerAfresh() async {
+  @Test(.timeLimit(.minutes(1)))
+  func theNextStartAsksANewBrokerAfresh() async {
     resetSharedState()
     defer { resetSharedState() }
+    grantOpenAIConsent()
     save([server, studio])
     knowReady([server])
     var state = VoiceFeature.State(server: server, session: session)
@@ -541,9 +554,11 @@ struct VoiceServerPickerTests {
 
   /// A chosen server that's no longer saved: calls go through the connected
   /// server, as they do by default.
-  @Test func aChoiceNoLongerSavedBrokersThroughTheConnectedServer() async {
+  @Test(.timeLimit(.minutes(1)))
+  func aChoiceNoLongerSavedBrokersThroughTheConnectedServer() async {
     resetSharedState()
     defer { resetSharedState() }
+    grantOpenAIConsent()
     save([server], choice: VoiceServerChoice(studio))
     setSupport([server.persistenceID: .supported])
     knowReady([server])

@@ -803,7 +803,7 @@ extension VoiceSessionDelegatorTests {
     let events = try await harness.start(unboundSpeechUsesInstructions: true)
     var iterator = events.makeAsyncIterator()
     var opened = harness.opened.makeAsyncIterator()
-    let socket = await opened.next()!
+    let socket = try #require(await opened.next())
     socket.server.yield(.sessionStarted(id: "live_close", expiresAt: nil))
     #expect(try await iterator.next() == .connected)
 

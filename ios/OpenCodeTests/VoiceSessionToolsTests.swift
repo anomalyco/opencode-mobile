@@ -178,7 +178,10 @@ struct VoiceSessionToolsTests {
     // session leads, and the other running one can't be ruled out.
     let waiting = try await rows(tools, "list_sessions", #"{"filter":"needs_input"}"#)
     #expect(waiting.map { $0["id"] as? String } == [upload.id, earpiece.id])
-    #expect(waiting.map { "\($0["needs_input"]!)" } == ["1", "unknown"])
+    #expect(waiting.map { item -> String in
+      guard let value = item["needs_input"] else { return "missing" }
+      return "\(value)"
+    } == ["1", "unknown"])
     let limited = try await rows(tools, "list_sessions", #"{"limit":2}"#)
     #expect(limited.count == 2)
     let unknownFilter = await tools.run(.init(callID: "c", name: "list_sessions", arguments: #"{"filter":"muted"}"#))
@@ -243,7 +246,7 @@ struct VoiceSessionToolsTests {
 
   // MARK: search_sessions
 
-  @Test func searchMatchesSpokenQueries() {
+  @Test func searchMatchesSpokenQueries() throws {
     let search = { (query: String) in VoiceSessionSearch(query) }
     #expect(search("Fix the earpiece routing").score(earpiece) == 100)
     #expect(search("earpiece").score(earpiece) != nil)
@@ -261,7 +264,9 @@ struct VoiceSessionToolsTests {
     #expect(search("database migration").score(earpiece) == nil)
     #expect(search("the").score(math) == nil)
     // An exact title ranks above a partial one.
-    #expect(search("upload retries").score(upload)! > search("upload").score(upload)!)
+    let exact = try #require(search("upload retries").score(upload))
+    let partial = try #require(search("upload").score(upload))
+    #expect(exact > partial)
   }
 
   @Test func searchSessionsMergesServerAndDrawerMatchesWithStatus() async throws {
@@ -665,12 +670,15 @@ struct VoiceModelToolsTests {
     #expect(listed["session"] as? String == "Fable refactor")
     let models = try #require(listed["models"] as? [[String: Any]])
     #expect(models.map { $0["id"] as? String } == ["anthropic/claude-opus-4-6", "openai/gpt-5.4", "openai/gpt-5.5", "anthropic/claude-sonnet-4-6"])
-    #expect(models[0]["favorite"] as? Bool == true)
+    let favorite = try #require(models.first)
+    #expect(favorite["favorite"] as? Bool == true)
     // The current model is read from the server, not the call's bare session.
-    #expect(models[1]["current"] as? Bool == true)
-    #expect(models[1]["current_variant"] as? String == "high")
-    #expect(models[2]["current"] as? Bool == false)
-    #expect(models[2]["variants"] as? [String] == ["low", "high", "xhigh"])
+    let current = try #require(models.dropFirst().first)
+    #expect(current["current"] as? Bool == true)
+    #expect(current["current_variant"] as? String == "high")
+    let third = try #require(models.dropFirst(2).first)
+    #expect(third["current"] as? Bool == false)
+    #expect(third["variants"] as? [String] == ["low", "high", "xhigh"])
 
     let found = try await object(workspace(calls, viewing: fable), "list_models", #"{"query":"opus","limit":5}"#)
     #expect((found["models"] as? [[String: Any]])?.map { $0["id"] as? String } == ["anthropic/claude-opus-4-6"])
@@ -811,7 +819,7 @@ struct VoiceModelToolsTests {
     // picked and no Home list to go by, the server's default, at the level
     // last picked for it.
     let calls = Calls()
-    let opus = catalog.models[2]
+    let opus = try #require(catalog.models.first { $0.id == "anthropic/claude-opus-4-6" })
     let create = #"{"directory":"/Users/kit/website"}"#
     _ = try await object(workspace(calls, viewing: docs, defaultModel: opus, levels: [opus.id: "max"]), "create_session", create)
     #expect(calls.switched.value == ["ses_new anthropic/claude-opus-4-6 max"])
@@ -830,7 +838,7 @@ struct VoiceModelToolsTests {
     #expect(calls.switched.value.count == 3)
 
     // Nothing configured: the last model picked beats the server's newest.
-    let sonnet = catalog.models[3]
+    let sonnet = try #require(catalog.models.first { $0.id == "anthropic/claude-sonnet-4-6" })
     _ = try await object(workspace(calls, viewing: docs, defaultModel: opus, recents: [sonnet.id]), "create_session", create)
     #expect(calls.switched.value.last == "ses_new anthropic/claude-sonnet-4-6 -")
 
@@ -845,7 +853,7 @@ struct VoiceModelToolsTests {
 
   @Test func aDraftWhoseModelHasntLoadedStartsOnTheServersDefault() async throws {
     let calls = Calls()
-    let opus = catalog.models[2]
+    let opus = try #require(catalog.models.first { $0.id == "anthropic/claude-opus-4-6" })
     _ = try await object(workspace(calls, viewing: nil, defaultModel: opus, levels: [opus.id: "max"]), "create_session", #"{"directory":"/Users/kit/opencode-ios"}"#)
     #expect(calls.switched.value == ["ses_new anthropic/claude-opus-4-6 max"])
   }

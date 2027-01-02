@@ -46,6 +46,10 @@ struct VoiceColdStartTests {
     $voiceModels.withLock { $0 = [:] }
     $savedServers.withLock { $0 = [] }
     $savedServer.withLock { $0 = nil }
+    for subject in [VoiceAIConsentSubject.openAI, .geminiLive, .xAI] {
+      @Shared(.voiceAIConsent(subject)) var given
+      $given.withLock { $0 = false }
+    }
   }
 
   /// Just launched: `server` saved and connected, nothing known of it yet.
@@ -53,9 +57,11 @@ struct VoiceColdStartTests {
     @Shared(.savedServers) var savedServers
     @Shared(.savedServer) var savedServer
     @Shared(.voiceServerChoice) var voiceServer
+    @Shared(.voiceAIConsent(.openAI)) var openAIConsent
     $savedServers.withLock { $0 = [server] }
     $savedServer.withLock { $0 = server }
     $voiceServer.withLock { $0 = choice }
+    $openAIConsent.withLock { $0 = true }
   }
 
   private var transcript: [String: VoiceTranscriptRecord] {

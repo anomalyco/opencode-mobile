@@ -42,6 +42,17 @@ struct ServerVoiceTests {
     $xaiAPIKey.withLock { $0 = nil }
     $verifiedKeyFingerprint.withLock { $0 = nil }
     $transcripts.withLock { $0 = [:] }
+    for subject in [VoiceAIConsentSubject.openAI, .geminiLive, .xAI] {
+      @Shared(.voiceAIConsent(subject)) var given
+      $given.withLock { $0 = false }
+    }
+  }
+
+  private func grantConsent(_ subjects: VoiceAIConsentSubject...) {
+    for subject in subjects {
+      @Shared(.voiceAIConsent(subject)) var given
+      $given.withLock { $0 = true }
+    }
   }
 
   /// `server` already said it holds keys for every call, so a call asks no models first.
@@ -184,8 +195,11 @@ struct ServerVoiceTests {
     )
   }
 
-  @Test func serverVoiceStartsOpenAIAndGeminiCallsWithoutPhoneKey() async {
+  @Test(.timeLimit(.minutes(1)))
+  func serverVoiceStartsOpenAIAndGeminiCallsWithoutPhoneKey() async throws {
     resetSharedVoiceState()
+    defer { resetSharedVoiceState() }
+    grantConsent(.openAI)
     knowReady()
     let capturedConfigs = LockIsolated<[RealtimeSessionConfig]>([])
     let openAIStream = AsyncThrowingStream.makeStream(of: VoiceCallEvent.self)
@@ -237,11 +251,13 @@ struct ServerVoiceTests {
     await openAIStore.receive(.delegate(.ended))
 
     #expect(capturedConfigs.value.count == 1)
-    #expect(capturedConfigs.value[0].serverVoice == server)
-    #expect(capturedConfigs.value[0].provider == .openAI)
-    #expect(capturedConfigs.value[0].model == "gpt-live-1")
+    let openAIConfig = try #require(capturedConfigs.value.first)
+    #expect(openAIConfig.serverVoice == server)
+    #expect(openAIConfig.provider == .openAI)
+    #expect(openAIConfig.model == "gpt-live-1")
 
     resetSharedVoiceState()
+    grantConsent(.geminiLive)
     knowReady()
     let geminiStream = AsyncThrowingStream.makeStream(of: VoiceCallEvent.self)
     var geminiState = VoiceFeature.State(server: server, session: session)
@@ -291,10 +307,11 @@ struct ServerVoiceTests {
     await geminiStore.receive(.delegate(.ended))
 
     #expect(capturedConfigs.value.count == 2)
-    #expect(capturedConfigs.value[1].serverVoice == server)
-    #expect(capturedConfigs.value[1].provider == .geminiLive)
-    #expect(capturedConfigs.value[1].model == "gemini-3.8-live")
-    #expect(capturedConfigs.value[1].tools.map(\.name) == ["delegate", "end_voice_session"])
+    let geminiConfig = try #require(capturedConfigs.value.dropFirst().first)
+    #expect(geminiConfig.serverVoice == server)
+    #expect(geminiConfig.provider == .geminiLive)
+    #expect(geminiConfig.model == "gemini-3.8-live")
+    #expect(geminiConfig.tools.map(\.name) == ["delegate", "end_voice_session"])
   }
 
   @Test func serverVoiceFallsBackToPhoneKeyWhenServerDoesNotSupportEndpoint() async {
@@ -367,8 +384,11 @@ struct ServerVoiceTests {
     #expect(capturedStarts.value[0].serverVoice == nil)
   }
 
-  @Test func serverVoiceReprobesOnceWhenUnsupportedAndClearsCacheOnReconnect() async {
+  @Test(.timeLimit(.minutes(1)))
+  func serverVoiceReprobesOnceWhenUnsupportedAndClearsCacheOnReconnect() async {
     resetSharedVoiceState()
+    defer { resetSharedVoiceState() }
+    grantConsent(.geminiLive)
     knowReady()
     let probeCount = LockIsolated(0)
     let callStream = AsyncThrowingStream.makeStream(of: VoiceCallEvent.self)
@@ -472,8 +492,11 @@ struct ServerVoiceTests {
     await homeStore.skipInFlightEffects()
   }
 
-  @Test func serverVoiceSurfacesReadableMissingServerKeyError() async {
+  @Test(.timeLimit(.minutes(1)))
+  func serverVoiceSurfacesReadableMissingServerKeyError() async {
     resetSharedVoiceState()
+    defer { resetSharedVoiceState() }
+    grantConsent(.openAI)
     knowReady()
     var state = VoiceFeature.State(server: server, session: session)
     state.serverVoiceSupport = .supported
@@ -529,6 +552,9 @@ struct ServerVoiceTests {
       instructions: "You are a voice coding assistant.",
       tools: VoiceInstructions.tools
     )
+    let tools = VoiceInstructions.tools
+    let firstTool = try #require(tools.first)
+    let secondTool = try #require(tools.dropFirst().first)
     let setupData = try GeminiLiveCommand.setup(config).encoded()
     let setupJSON = try JSONDecoder().decode(RealtimeJSON.self, from: setupData)
     #expect(setupJSON["setup"]?["model"] == .string("models/gemini-3.8-live"))
@@ -552,14 +578,14 @@ struct ServerVoiceTests {
           .object([
             "functionDeclarations": .array([
               .object([
-                "name": .string(VoiceInstructions.tools[0].name),
-                "description": .string(VoiceInstructions.tools[0].description),
-                "parametersJsonSchema": VoiceInstructions.tools[0].parameters,
+                "name": .string(firstTool.name),
+                "description": .string(firstTool.description),
+                "parametersJsonSchema": firstTool.parameters,
               ]),
               .object([
-                "name": .string(VoiceInstructions.tools[1].name),
-                "description": .string(VoiceInstructions.tools[1].description),
-                "parametersJsonSchema": VoiceInstructions.tools[1].parameters,
+                "name": .string(secondTool.name),
+                "description": .string(secondTool.description),
+                "parametersJsonSchema": secondTool.parameters,
               ]),
             ]),
           ]),
@@ -722,10 +748,13 @@ struct ServerVoiceTests {
 
     // Send 6 samples (12 bytes) at 24 kHz -> 4 samples (8 bytes) at 16 kHz.
     micCapture.continuation.yield(Data(repeating: 0x02, count: 12))
-    while sentCommands.value.isEmpty {
+    var spins = 0
+    while sentCommands.value.isEmpty && spins < 10_000 {
+      spins += 1
       await Task.yield()
     }
-    if case let .realtimeInputAudio(pcm16k) = sentCommands.value.first {
+    let audioCommand = try #require(sentCommands.value.first)
+    if case let .realtimeInputAudio(pcm16k) = audioCommand {
       #expect(pcm16k.count == 8)
     } else {
       Issue.record("Expected realtimeInputAudio command")
@@ -881,8 +910,11 @@ struct ServerVoiceTests {
   /// Server Voice with GPT-Live: the session asks OpenAI to run the delegator
   /// (Responses delegation on the server's key), the phone's delegator never
   /// runs, and each round's tool calls run here and go back over the call.
-  @Test func serverVoiceRunsTheDelegatorOnTheServerAndItsToolsOnThePhone() async {
+  @Test(.timeLimit(.minutes(1)))
+  func serverVoiceRunsTheDelegatorOnTheServerAndItsToolsOnThePhone() async throws {
     resetSharedVoiceState()
+    defer { resetSharedVoiceState() }
+    grantConsent(.openAI)
     knowReady()
     let project = OpenCodeProject(id: "ios", name: "opencode-ios", directory: "/Users/kit/code/open-source/opencode-ios")
     let configs = LockIsolated<[RealtimeSessionConfig]>([])
@@ -914,7 +946,9 @@ struct ServerVoiceTests {
       }
       $0.voiceCall.delegatorRound = { delegationID in
         #expect(delegationID == "del_1")
-        return rounds.withValue { $0.removeFirst() }
+        return rounds.withValue {
+          $0.isEmpty ? .failure(OpenCodeClientError(message: "No rounds left")) : $0.removeFirst()
+        }
       }
       $0.voiceCall.submitDelegatorInput = { delegationID, input in
         #expect(delegationID == "del_1")
@@ -970,14 +1004,15 @@ struct ServerVoiceTests {
 
     // The session JSON the server passes through asks for Responses delegation.
     #expect(configs.value.count == 1)
-    #expect(configs.value[0].serverVoice == server)
-    guard case let .responses(backend) = configs.value[0].liveDelegation else {
+    let config = try #require(configs.value.first)
+    #expect(config.serverVoice == server)
+    guard case let .responses(backend) = config.liveDelegation else {
       Issue.record("Server Voice must delegate to Responses")
       return
     }
     #expect(backend.model == VoiceDelegator.model)
     #expect(backend.instructions.contains("\"Server Voice\""))
-    #expect(configs.value[0].liveSessionConfig().sessionPayload(includeAudioFormat: false)["delegation"]?["type"] == .string("responses"))
+    #expect(config.liveSessionConfig().sessionPayload(includeAudioFormat: false)["delegation"]?["type"] == .string("responses"))
     // The tool ran on the phone and its result went back over the call.
     #expect(submitted.value.count == 1)
     guard case let .toolOutput(callID, output)? = submitted.value.first?.first else {
