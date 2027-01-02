@@ -377,6 +377,9 @@ data class OpenCodeServer(
         private val PAIRING_TOKEN = Regex("^[0-9]{10,}\\.[A-Za-z0-9_-]{20,}$")
         const val P2P_HOST_LABEL = "OpenCode Link"
 
+        fun normalizeHex64(raw: String): String? =
+            raw.trim().lowercase().takeIf(P2pCrypto::isHex64)
+
         fun parseP2PURL(url: String): String? {
             val trimmed = url.trim()
             val sep = trimmed.indexOf("://")

@@ -39,27 +39,33 @@ nonisolated extension OpenCodeClient {
   }
 
   @concurrent
-  static func requestIssuePairing(_ server: OpenCodeServer) async throws(OpenCodeClientError) -> PairIssuedPayload {
-    try await request(
-      path: "/api/pair", method: "POST", timeout: 10,
-      idempotency: .unsafe, retry: .once, followsRedirects: false, server: server
-    )
-  }
-
-  @concurrent
-  static func requestCancelPairing(_ server: OpenCodeServer, id: String) async {
-    let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty,
-          let encoded = trimmed.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
-    else { return }
-    do {
-      _ = try await perform(
-        path: "/api/experimental/pair/\(encoded)", method: "DELETE",
-        timeout: 5, idempotency: .idempotent, retry: .once, server: server
-      )
-    } catch {
-      AppLog.network.debug("p2p pairing cancel ignored: \(logDescription(error))")
+  static func requestRegisterDeviceKey(
+    _ server: OpenCodeServer,
+    key: String,
+    name: String?,
+    platform: String
+  ) async throws(OpenCodeClientError) -> DeviceSelfKeyPayload {
+    struct Body: Encodable {
+      var key: String
+      var name: String?
+      var platform: String
     }
+    let trimmedName = name?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let response: DataPayload<DeviceSelfKeyPayload> = try await request(
+      path: "/api/experimental/device/self/key",
+      method: "PUT",
+      body: encodedBody(Body(
+        key: key,
+        name: trimmedName?.isEmpty == false ? trimmedName : nil,
+        platform: platform
+      )),
+      timeout: 10,
+      idempotency: .idempotent,
+      retry: .once,
+      followsRedirects: false,
+      server: server
+    )
+    return response.data
   }
 
   private struct DefaultLocationPayload: Decodable, Sendable { var directory: String }

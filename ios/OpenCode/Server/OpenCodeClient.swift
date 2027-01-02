@@ -10,12 +10,15 @@ nonisolated struct OpenCodeClient: Sendable {
   var serverInfo: @Sendable (_ server: OpenCodeServer, _ timeout: TimeInterval) async throws(OpenCodeClientError) -> ServerInfoPayload = { _, _ throws(OpenCodeClientError) in
     throw OpenCodeClientError(message: "Couldn’t read server info")
   }
-  /// Issues a one-time pairing code via `POST /api/pair` for silent P2P auto-upgrade.
-  var issuePairing: @Sendable (_ server: OpenCodeServer) async throws(OpenCodeClientError) -> PairIssuedPayload = { _ throws(OpenCodeClientError) in
-    throw OpenCodeClientError(message: "Couldn’t create link code")
+  /// Registers this device's Ed25519 public key via `PUT /api/experimental/device/self/key`.
+  var registerDeviceKey: @Sendable (
+    _ server: OpenCodeServer,
+    _ key: String,
+    _ name: String?,
+    _ platform: String
+  ) async throws(OpenCodeClientError) -> DeviceSelfKeyPayload = { _, _, _, _ throws(OpenCodeClientError) in
+    throw OpenCodeClientError(message: "Couldn’t register device key")
   }
-  /// Best-effort cancellation of an unredeemed pairing code via `DELETE /api/experimental/pair/:id`.
-  var cancelPairing: @Sendable (_ server: OpenCodeServer, _ id: String) async -> Void = { _, _ in }
   var homeSnapshot: @Sendable (_ server: OpenCodeServer) async throws(OpenCodeClientError) -> OpenCodeHomeSnapshot
   /// Resolves `childID → parentID` links for active sessions after the Home
   /// snapshot publishes, bounded and deduplicated across in-flight callers.
@@ -215,8 +218,7 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
     health: requestHealth,
     redeemPairing: requestRedeemPairing,
     serverInfo: requestServerInfo,
-    issuePairing: requestIssuePairing,
-    cancelPairing: requestCancelPairing,
+    registerDeviceKey: requestRegisterDeviceKey,
     homeSnapshot: requestHomeSnapshotSharingWindows,
     activeSessionParents: requestActiveSessionParents,
     homeAttention: requestHomeAttentionSharingWindows,
@@ -321,10 +323,9 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
     client.serverInfo = { _, _ throws(OpenCodeClientError) in
       throw OpenCodeClientError(message: "Couldn’t read server info")
     }
-    client.issuePairing = { _ throws(OpenCodeClientError) in
-      throw OpenCodeClientError(message: "Couldn’t create link code")
+    client.registerDeviceKey = { _, _, _, _ throws(OpenCodeClientError) in
+      throw OpenCodeClientError(message: "Couldn’t register device key")
     }
-    client.cancelPairing = { _, _ in }
     client.beginTranscript = { _, _, _, _ in nil }
     client.activeSessionParents = { _, _, _ in [:] }
     client.contextUsage = { _, _ in .inconclusive }

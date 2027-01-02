@@ -14,6 +14,7 @@ internal object P2pRuntime {
 
 data class P2pClient(
     val isAvailable: () -> Boolean,
+    val publicKeyHex: suspend () -> String = { throw P2pError.LibraryUnavailable() },
     val pair: suspend (code: String, relays: List<String>, deviceName: String) -> EnrolledServer,
     val register: (server: OpenCodeServer) -> Unit = {},
     val shouldAttemptUpgrade: (serverID: String) -> Boolean = { false },
@@ -41,6 +42,16 @@ data class P2pClient(
             val backoff = UpgradeBackoff()
             P2pClient(
                 isAvailable = { BloodP2pNative.isAvailable },
+                publicKeyHex = {
+                    withContext(Dispatchers.IO) {
+                        val seed = P2pRuntime.identityStore.getOrCreateSeed()
+                        try {
+                            P2pCrypto.hexEncode(P2pCrypto.ed25519PublicKey(seed))
+                        } finally {
+                            P2pCrypto.wipeBytes(seed)
+                        }
+                    }
+                },
                 pair = { code, relays, deviceName ->
                     withContext(Dispatchers.IO) {
                         val seed = P2pRuntime.identityStore.getOrCreateSeed()

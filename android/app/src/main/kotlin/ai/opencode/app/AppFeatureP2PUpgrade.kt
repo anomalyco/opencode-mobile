@@ -1,6 +1,5 @@
 package ai.opencode.app
 
-import ai.opencode.core.dependencies.Clock
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.log.AppLog
 import ai.opencode.core.store.Effect
@@ -9,20 +8,9 @@ import ai.opencode.core.store.cancellable
 import ai.opencode.server.OpenCodeClient
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.ServerLinkClient
-import ai.opencode.server.p2p.EnrolledServer
 import ai.opencode.server.p2p.P2pClient
-import ai.opencode.server.p2p.P2pError
-import ai.opencode.server.p2p.P2pPairing
 import kotlinx.coroutines.CancellationException
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-
-private val NOT_FOUND_RETRY_DELAYS = listOf(
-    250.milliseconds,
-    500.milliseconds,
-    1000.milliseconds,
-    1500.milliseconds,
-)
 
 internal fun maybeUpgradeServerToP2P(server: OpenCodeServer): Effect<AppFeature.Action> {
     if (server.directHTTP || server.hasP2P || server.isP2PURL) return Effect.none()
@@ -31,7 +19,6 @@ internal fun maybeUpgradeServerToP2P(server: OpenCodeServer): Effect<AppFeature.
     if (!p2p.isAvailable() || !p2p.shouldAttemptUpgrade(id)) return Effect.none()
     p2p.recordUpgradeInFlight(id)
     val client = dependency(OpenCodeClient)
-    val clock = dependency(Clock)
     return Effect.run<AppFeature.Action> { send ->
         try {
             val info = client.serverInfo(server, 10.seconds)
@@ -39,29 +26,33 @@ internal fun maybeUpgradeServerToP2P(server: OpenCodeServer): Effect<AppFeature.
                 p2p.recordUpgradeFailure(id)
                 return@run
             }
-            val issued = client.issuePairing(server)
-            if (issued.id.isBlank() || !P2pPairing.isCanonicalPairToken(issued.code)) {
-                if (issued.id.isNotBlank()) {
-                    runCatching { client.cancelPairing(server, issued.id) }
-                }
+            val publicKeyHex = OpenCodeServer.normalizeHex64(p2p.publicKeyHex())
+            if (publicKeyHex == null) {
                 p2p.recordUpgradeFailure(id)
                 return@run
             }
-            val enrolled = try {
-                pairWithNotFoundRetries(p2p, clock, issued.code, info.relays)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                runCatching { client.cancelPairing(server, issued.id) }
+            val registered = client.registerDeviceKey(
+                server,
+                publicKeyHex,
+                P2pClient.defaultDeviceName(),
+                "android",
+            )
+            val deviceID = registered.id.trim()
+            val serverPub = OpenCodeServer.normalizeHex64(registered.serverPub)
+            if (deviceID.isEmpty() || serverPub == null) {
                 p2p.recordUpgradeFailure(id)
-                AppLog.network.notice { "P2P auto-upgrade pair failed: ${e::class.java.simpleName}" }
                 return@run
             }
-            val p2pURL = "p2p://${enrolled.serverPubHex}"
+            val relays = registered.relays
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .distinct()
+                .ifEmpty { info.relays }
+            val p2pURL = "p2p://$serverPub"
             val probeTarget = server.copy(
-                p2pServerPub = enrolled.serverPubHex,
-                p2pRelays = enrolled.relayURLs,
-                p2pDeviceID = enrolled.deviceID,
+                p2pServerPub = serverPub,
+                p2pRelays = relays,
+                p2pDeviceID = deviceID,
             ).at(p2pURL)
             p2p.register(probeTarget)
             try {
@@ -77,9 +68,9 @@ internal fun maybeUpgradeServerToP2P(server: OpenCodeServer): Effect<AppFeature.
             send(
                 AppFeature.Action.P2pUpgradeSucceeded(
                     persistenceID = id,
-                    serverPub = enrolled.serverPubHex,
-                    relays = enrolled.relayURLs,
-                    deviceID = enrolled.deviceID,
+                    serverPub = serverPub,
+                    relays = relays,
+                    deviceID = deviceID,
                 ),
             )
         } catch (e: CancellationException) {
@@ -90,25 +81,6 @@ internal fun maybeUpgradeServerToP2P(server: OpenCodeServer): Effect<AppFeature.
             AppLog.network.notice { "P2P auto-upgrade skipped: ${e::class.java.simpleName}" }
         }
     }.cancellable("p2p-upgrade-$id", cancelInFlight = true)
-}
-
-private suspend fun pairWithNotFoundRetries(
-    p2p: P2pClient,
-    clock: Clock,
-    code: String,
-    relays: List<String>,
-): EnrolledServer {
-    val deviceName = P2pClient.defaultDeviceName()
-    var attempt = 0
-    while (true) {
-        try {
-            return p2p.pair(code, relays, deviceName)
-        } catch (e: P2pError.NotFound) {
-            val delay = NOT_FOUND_RETRY_DELAYS.getOrNull(attempt) ?: throw e
-            attempt += 1
-            clock.sleep(delay)
-        }
-    }
 }
 
 internal fun applyP2pUpgrade(

@@ -1,4 +1,3 @@
-import BloodP2PKit
 import ComposableArchitecture
 import Foundation
 import UIKit
@@ -6,13 +5,6 @@ import UIKit
 /// Silent background upgrade of an existing authenticated HTTP(S) server to
 /// OpenCode Link (`blood-p2p`). Never shows an error or blocks the user.
 extension AppFeature {
-  private nonisolated static let p2pPublishRetryDelays: [Duration] = [
-    .milliseconds(250),
-    .milliseconds(500),
-    .seconds(1),
-    .milliseconds(1500),
-  ]
-
   func scheduleP2PUpgrade(for server: OpenCodeServer) -> Effect<Action> {
     guard !server.directHTTP,
           !server.hasP2P,
@@ -25,7 +17,6 @@ extension AppFeature {
     p2pClient.recordUpgradeInFlight(persistenceID)
     let openCodeClient = openCodeClient
     let p2pClient = p2pClient
-    let clock = clock
 
     return .run { send in
       let info: OpenCodeClient.ServerInfoPayload
@@ -35,24 +26,20 @@ extension AppFeature {
         p2pClient.recordUpgradeFailure(persistenceID)
         return
       }
-      let relays = info.advertisedP2PRelays
-      guard info.capabilities?.devices?.p2pPairing == true, !relays.isEmpty else {
+      let infoRelays = info.advertisedP2PRelays
+      guard info.experimental?.devices?.p2pPairing == true, !infoRelays.isEmpty else {
         p2pClient.recordUpgradeFailure(persistenceID)
         return
       }
 
-      let issued: OpenCodeClient.PairIssuedPayload
+      let publicKeyHex: String
       do {
-        issued = try await openCodeClient.issuePairing(server)
-      } catch {
-        p2pClient.recordUpgradeFailure(persistenceID)
-        return
-      }
-      let pairID = issued.id?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-      guard !pairID.isEmpty, OpenCodePairingLink.isCanonicalPairToken(issued.code) else {
-        if !pairID.isEmpty {
-          await openCodeClient.cancelPairing(server, pairID)
+        guard let normalized = OpenCodeServer.normalizeHex64(try await p2pClient.publicKeyHex()) else {
+          p2pClient.recordUpgradeFailure(persistenceID)
+          return
         }
+        publicKeyHex = normalized
+      } catch {
         p2pClient.recordUpgradeFailure(persistenceID)
         return
       }
@@ -62,40 +49,33 @@ extension AppFeature {
         return raw.isEmpty ? ThisDevice.name : raw
       }
 
-      // The server issues with `waitForPublish: false`, so retry briefly on `notFound` only.
-      var enrolled: EnrolledServer?
-      for attempt in 0...Self.p2pPublishRetryDelays.count {
-        do {
-          enrolled = try await p2pClient.pair(issued.code, relays, deviceName)
-          break
-        } catch P2pError.notFound where attempt < Self.p2pPublishRetryDelays.count {
-          do {
-            try await clock.sleep(for: Self.p2pPublishRetryDelays[attempt])
-          } catch {
-            await openCodeClient.cancelPairing(server, pairID)
-            p2pClient.recordUpgradeFailure(persistenceID)
-            return
-          }
-        } catch {
-          await openCodeClient.cancelPairing(server, pairID)
-          p2pClient.recordUpgradeFailure(persistenceID)
-          return
-        }
-      }
-
-      guard let enrolled else {
-        await openCodeClient.cancelPairing(server, pairID)
+      let registered: OpenCodeClient.DeviceSelfKeyPayload
+      do {
+        registered = try await openCodeClient.registerDeviceKey(server, publicKeyHex, deviceName, "ios")
+      } catch {
         p2pClient.recordUpgradeFailure(persistenceID)
         return
       }
 
+      let deviceID = registered.id.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !deviceID.isEmpty,
+            let serverPub = OpenCodeServer.normalizeHex64(registered.serverPub)
+      else {
+        p2pClient.recordUpgradeFailure(persistenceID)
+        return
+      }
+      let registeredRelays = registered.relays
+        .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        .filter { !$0.isEmpty }
+      let relays = registeredRelays.isEmpty ? infoRelays : registeredRelays
+
       let probe = OpenCodeServer(
-        url: "p2p://\(enrolled.serverPubHex)",
+        url: "p2p://\(serverPub)",
         username: server.username,
         password: "",
-        p2pServerPub: enrolled.serverPubHex,
-        p2pRelays: enrolled.relayURLs,
-        p2pDeviceID: enrolled.deviceID
+        p2pServerPub: serverPub,
+        p2pRelays: relays,
+        p2pDeviceID: deviceID
       )
       p2pClient.register(probe)
       do {
@@ -108,9 +88,9 @@ extension AppFeature {
       p2pClient.recordUpgradeSuccess(persistenceID)
       await send(.p2pUpgradeSucceeded(
         persistenceID: persistenceID,
-        serverPub: enrolled.serverPubHex,
-        relays: enrolled.relayURLs,
-        deviceID: enrolled.deviceID
+        serverPub: serverPub,
+        relays: relays,
+        deviceID: deviceID
       ))
     }
     .cancellable(id: CancelID.p2pUpgrade, cancelInFlight: true)

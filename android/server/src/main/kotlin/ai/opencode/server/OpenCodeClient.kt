@@ -34,9 +34,8 @@ import ai.opencode.server.live.requestFamilyPendingRequests
 import ai.opencode.server.live.requestFindFiles
 import ai.opencode.server.live.requestForkSession
 import ai.opencode.server.live.requestGetSession
-import ai.opencode.server.live.requestCancelPairing
 import ai.opencode.server.live.requestHealth
-import ai.opencode.server.live.requestIssuePairing
+import ai.opencode.server.live.requestRegisterDeviceKey
 import ai.opencode.server.live.requestServerInfo
 import ai.opencode.server.live.requestHistoryPage
 import ai.opencode.server.live.requestHomeAttentionBreakdownSharingWindows
@@ -170,10 +169,10 @@ data class OpenCodeServerInfo(
     val relays: List<String> = emptyList(),
 )
 
-data class OpenCodePairIssued(
+data class OpenCodeDeviceSelfKey(
     val id: String,
-    val code: String,
-    val expiresIn: Long? = null,
+    val serverPub: String,
+    val relays: List<String> = emptyList(),
 )
 
 data class OpenCodeClient(
@@ -384,8 +383,7 @@ data class OpenCodeClient(
     /** Every running background job on the server; null skips the read. */
     val allRunningJobs: (suspend (server: OpenCodeServer) -> List<OpenCodeJob>)? = null,
     val serverInfo: suspend (server: OpenCodeServer, timeout: kotlin.time.Duration) -> OpenCodeServerInfo = { _, _ -> OpenCodeServerInfo() },
-    val issuePairing: suspend (server: OpenCodeServer) -> OpenCodePairIssued = { throw OpenCodeClientError("Unsupported") },
-    val cancelPairing: suspend (server: OpenCodeServer, id: String) -> Unit = { _, _ -> },
+    val registerDeviceKey: suspend (server: OpenCodeServer, key: String, name: String?, platform: String) -> OpenCodeDeviceSelfKey = { _, _, _, _ -> throw OpenCodeClientError("Unsupported") },
 ) {
     companion object Key : DependencyKey<OpenCodeClient> {
         /** The cache key [cachedMarkdownImage] takes for a Markdown image on `server`. */
@@ -505,8 +503,7 @@ data class OpenCodeClient(
             removeTerminal = ::requestRemoveTerminal,
             connectTerminal = ::subscribeTerminal,
             serverInfo = ::requestServerInfo,
-            issuePairing = ::requestIssuePairing,
-            cancelPairing = ::requestCancelPairing,
+            registerDeviceKey = ::requestRegisterDeviceKey,
         )
 
         /**

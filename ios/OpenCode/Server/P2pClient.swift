@@ -7,6 +7,7 @@ import Synchronization
 /// WebSocket tunneling, and silent HTTP-to-P2P auto-upgrade backoff).
 nonisolated struct P2pClient: Sendable {
   var isAvailable: @Sendable () -> Bool
+  var publicKeyHex: @Sendable () async throws -> String
   var pair: @Sendable (_ code: String, _ relays: [String], _ deviceName: String) async throws -> EnrolledServer
   var register: @Sendable (_ server: OpenCodeServer) -> Void
   var openWebSocketTunnel: @Sendable (
@@ -94,6 +95,19 @@ private nonisolated final class LiveP2pRuntime: Sendable {
     return try pool.openHTTPStream(target: target, timeout: timeout)
   }
 
+  func publicKeyHex() async throws -> String {
+    try await withCheckedThrowingContinuation { continuation in
+      workQueue.async {
+        do {
+          let seed = try self.identity.loadOrCreateSeed()
+          continuation.resume(returning: try P2pIdentity(seed: seed).idHex)
+        } catch {
+          continuation.resume(throwing: error)
+        }
+      }
+    }
+  }
+
   func pair(code: String, relays: [String], deviceName: String) async throws -> EnrolledServer {
     try await withCheckedThrowingContinuation { continuation in
       workQueue.async {
@@ -131,6 +145,7 @@ nonisolated extension P2pClient: DependencyKey {
 
   static let liveValue = Self(
     isAvailable: { P2pFFI.isAvailable() },
+    publicKeyHex: { try await shared.publicKeyHex() },
     pair: { code, relays, deviceName in
       try await shared.pair(code: code, relays: relays, deviceName: deviceName)
     },
@@ -155,6 +170,7 @@ nonisolated extension P2pClient: DependencyKey {
   /// work or emit unexpected background auto-upgrade actions.
   static let testValue = Self(
     isAvailable: { false },
+    publicKeyHex: { throw P2pError.libraryUnavailable("disabled in tests") },
     pair: { _, _, _ in throw P2pError.libraryUnavailable("disabled in tests") },
     register: { _ in },
     openWebSocketTunnel: { _, _, _ in throw P2pError.libraryUnavailable("disabled in tests") },

@@ -152,20 +152,38 @@ struct OpenCodeLinkTests {
     #expect(missing.statusCode == 401)
   }
 
-  @Test("Auto-upgrade succeeds, preserves persistenceID, and adopts p2p:// URL")
+  @Test("ServerInfoPayload reads experimental.devices and ignores legacy fields")
+  func serverInfoExperimentalDevicesDecoding() throws {
+    let modernJSON = Data(#"""
+      {"version":"2.0.0","pid":1,"experimental":{"devices":{"management":true,"p2pPairing":true,"relays":[" wss://p2p.anoma.ly/ws ",""]}}}
+      """#.utf8)
+    let modern = try JSONDecoder().decode(OpenCodeClient.ServerInfoPayload.self, from: modernJSON)
+    #expect(modern.experimental?.devices?.management == true)
+    #expect(modern.experimental?.devices?.p2pPairing == true)
+    #expect(modern.advertisedP2PRelays == ["wss://p2p.anoma.ly/ws"])
+
+    let legacyJSON = Data(#"""
+      {"version":"2.0.0","pid":1,"relays":["wss://old.example/ws"],"capabilities":{"devices":{"p2pPairing":true,"relays":["wss://old.example/ws"]}}}
+      """#.utf8)
+    let legacy = try JSONDecoder().decode(OpenCodeClient.ServerInfoPayload.self, from: legacyJSON)
+    #expect(legacy.experimental?.devices == nil)
+    #expect(legacy.advertisedP2PRelays.isEmpty)
+
+    let selfKeyJSON = Data(#"""
+      {"data":{"id":"dev_99","serverPub":"\#(samplePub)","relays":["wss://p2p.anoma.ly/ws"]}}
+      """#.utf8)
+    let selfKey = try JSONDecoder().decode(OpenCodeClient.DataPayload<OpenCodeClient.DeviceSelfKeyPayload>.self, from: selfKeyJSON)
+    #expect(selfKey.data == .init(id: "dev_99", serverPub: samplePub, relays: ["wss://p2p.anoma.ly/ws"]))
+  }
+
+  @Test("Auto-upgrade registers self key, preserves persistenceID, and adopts p2p:// URL")
   func autoUpgradeSuccess() async {
     let server = OpenCodeServer(url: "https://box.example.com", username: "opencode", password: "secret", name: "Box")
     let adopted = LockIsolated<OpenCodeServer?>(nil)
+    let sentKey = LockIsolated<String?>(nil)
+    let sentPlatform = LockIsolated<String?>(nil)
     let pub = samplePub
-    let token = sampleToken
-    let enrolled = EnrolledServer(
-      serverPub: [UInt8](repeating: 0xab, count: 32),
-      serverPubHex: pub,
-      deviceID: "dev_99",
-      assignedName: "iPhone",
-      relayURLs: ["wss://p2p.anoma.ly/ws"],
-      serverName: "Box"
-    )
+    let clientPub = String(repeating: "cd", count: 32)
 
     var initial = AppFeature.State()
     initial.$savedServer.withLock { $0 = server }
@@ -179,16 +197,20 @@ struct OpenCodeLinkTests {
     } withDependencies: {
       $0.p2pClient.isAvailable = { true }
       $0.p2pClient.shouldAttemptUpgrade = { _ in true }
-      $0.p2pClient.pair = { _, _, _ in enrolled }
+      $0.p2pClient.publicKeyHex = { clientPub }
       $0.openCodeClient.serverInfo = { _, _ in
         .init(
           version: "2.0.0",
           pid: 1,
           urls: nil,
-          capabilities: .init(devices: .init(management: true, p2pPairing: true, relays: ["wss://p2p.anoma.ly/ws"]))
+          experimental: .init(devices: .init(management: true, p2pPairing: true, relays: ["wss://p2p.anoma.ly/ws"]))
         )
       }
-      $0.openCodeClient.issuePairing = { _ in .init(id: "pair_1", code: token, expires_in: 300) }
+      $0.openCodeClient.registerDeviceKey = { _, key, _, platform in
+        sentKey.setValue(key)
+        sentPlatform.setValue(platform)
+        return .init(id: "dev_99", serverPub: pub, relays: [])
+      }
       $0.serverLink.adopt = { adopted.setValue($0) }
     }
     store.exhaustivity = .off
@@ -197,7 +219,10 @@ struct OpenCodeLinkTests {
     await store.receive(\.p2pUpgradeSucceeded)
     await store.finish()
 
+    #expect(sentKey.value == clientPub)
+    #expect(sentPlatform.value == "ios")
     #expect(store.state.savedServer?.p2pServerPub == pub)
+    #expect(store.state.savedServer?.p2pRelays == ["wss://p2p.anoma.ly/ws"])
     #expect(store.state.savedServer?.p2pDeviceID == "dev_99")
     #expect(store.state.savedServer?.url == server.url)
     #expect(store.state.savedServer?.password == "secret")
@@ -207,10 +232,10 @@ struct OpenCodeLinkTests {
     #expect(adopted.value?.persistenceID == server.persistenceID)
   }
 
-  @Test("Auto-upgrade skips 4-word codes and cancels on failure or skips directHTTP")
-  func autoUpgradeSkipsAndCancels() async {
+  @Test("Auto-upgrade rejects invalid self-key responses, HTTP errors, and directHTTP")
+  func autoUpgradeRejectsAndSkips() async {
     let server = OpenCodeServer(url: "https://box.example.com", username: "opencode", password: "secret")
-    let cancelled = LockIsolated<[String]>([])
+    let clientPub = String(repeating: "cd", count: 32)
     let failures = LockIsolated<Int>(0)
 
     var initial = AppFeature.State()
@@ -220,44 +245,45 @@ struct OpenCodeLinkTests {
     initial.connectionGeneration = 1
     initial.connectionAttempt = .init(id: 1, server: server)
 
+    // Invalid serverPub is rejected and records backoff failure.
     let store = TestStore(initialState: initial) {
       AppFeature()
     } withDependencies: {
       $0.p2pClient.isAvailable = { true }
       $0.p2pClient.shouldAttemptUpgrade = { _ in true }
+      $0.p2pClient.publicKeyHex = { clientPub }
       $0.p2pClient.recordUpgradeFailure = { _ in failures.withValue { $0 += 1 } }
       $0.openCodeClient.serverInfo = { _, _ in
-        .init(version: "2.0.0", pid: 1, urls: nil, capabilities: .init(devices: .init(p2pPairing: true, relays: ["wss://p2p.anoma.ly/ws"])))
+        .init(version: "2.0.0", pid: 1, urls: nil, experimental: .init(devices: .init(p2pPairing: true, relays: ["wss://p2p.anoma.ly/ws"])))
       }
-      $0.openCodeClient.issuePairing = { _ in .init(id: "pair_old", code: "alpha-bravo-charlie-delta") }
-      $0.openCodeClient.cancelPairing = { _, id in cancelled.withValue { $0.append(id) } }
+      $0.openCodeClient.registerDeviceKey = { _, _, _, _ in .init(id: "dev_1", serverPub: "not-hex", relays: ["wss://p2p.anoma.ly/ws"]) }
     }
     store.exhaustivity = .off
     await store.send(.homeResponse(attemptID: 1, .success(.init(projects: [], sessions: [], activeSessionIDs: []))))
     await store.finish()
-    #expect(cancelled.value == ["pair_old"])
     #expect(failures.value == 1)
     #expect(store.state.savedServer?.p2pServerPub == nil)
 
-    // Cancel on P2P pair failure.
-    let cancelled2 = LockIsolated<[String]>([])
-    let token = sampleToken
+    // Server error (e.g. 404/409) records backoff failure without persisting.
+    let failures2 = LockIsolated<Int>(0)
     let store2 = TestStore(initialState: initial) {
       AppFeature()
     } withDependencies: {
       $0.p2pClient.isAvailable = { true }
       $0.p2pClient.shouldAttemptUpgrade = { _ in true }
-      $0.p2pClient.pair = { _, _, _ in throw P2pError.pairFailed("boom") }
+      $0.p2pClient.publicKeyHex = { clientPub }
+      $0.p2pClient.recordUpgradeFailure = { _ in failures2.withValue { $0 += 1 } }
       $0.openCodeClient.serverInfo = { _, _ in
-        .init(version: "2.0.0", pid: 1, urls: nil, capabilities: .init(devices: .init(p2pPairing: true, relays: ["wss://p2p.anoma.ly/ws"])))
+        .init(version: "2.0.0", pid: 1, urls: nil, experimental: .init(devices: .init(p2pPairing: true, relays: ["wss://p2p.anoma.ly/ws"])))
       }
-      $0.openCodeClient.issuePairing = { _ in .init(id: "pair_fail", code: token) }
-      $0.openCodeClient.cancelPairing = { _, id in cancelled2.withValue { $0.append(id) } }
+      $0.openCodeClient.registerDeviceKey = { _, _, _, _ throws(OpenCodeClientError) in
+        throw OpenCodeClientError(message: "Conflict", statusCode: 409)
+      }
     }
     store2.exhaustivity = .off
     await store2.send(.homeResponse(attemptID: 1, .success(.init(projects: [], sessions: [], activeSessionIDs: []))))
     await store2.finish()
-    #expect(cancelled2.value == ["pair_fail"])
+    #expect(failures2.value == 1)
     #expect(store2.state.savedServer?.p2pServerPub == nil)
 
     // Direct HTTP server never attempts upgrade.

@@ -138,7 +138,7 @@ internal data class ServerInfoPayload(
     val pid: Int,
     val urls: List<String>? = null,
     val capabilities: ServerCapabilitiesPayload? = null,
-    val relays: List<String>? = null,
+    val experimental: ServerExperimentalPayload? = null,
     val hostname: String? = null,
 ) {
     /**
@@ -167,6 +167,11 @@ internal data class ServerInfoPayload(
 @Serializable
 internal data class ServerCapabilitiesPayload(
     val persistentPty: Boolean? = null,
+)
+
+/** `/api/info` `experimental`; absent on servers that predate it. */
+@Serializable
+internal data class ServerExperimentalPayload(
     val devices: DevicesCapabilitiesPayload? = null,
 )
 
@@ -177,18 +182,19 @@ internal data class DevicesCapabilitiesPayload(
     val relays: List<String>? = null,
 )
 
-internal data class PairIssuedPayload(val id: String, val code: String, val expiresIn: Long?) {
-    companion object {
-        fun decode(element: JsonElement): PairIssuedPayload {
-            val root = element.obj()
-            val body = root.opt("data") { it.obj() } ?: root
-            val id = body.opt("id") { it.str() }.orEmpty()
-            val code = body.req("code") { it.str() }
-            val expiresIn = body.opt("expires_in") { it.lng() }
-            return PairIssuedPayload(id = id, code = code, expiresIn = expiresIn)
-        }
-    }
-}
+@Serializable
+internal data class DeviceSelfKeyBody(
+    val key: String,
+    val name: String? = null,
+    val platform: String,
+)
+
+@Serializable
+internal data class DeviceSelfKeyPayload(
+    val id: String,
+    val serverPub: String,
+    val relays: List<String> = emptyList(),
+)
 
 private fun isLocal(url: String): Boolean {
     val route = ConnectionRoute.of(url)

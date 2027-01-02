@@ -108,36 +108,29 @@ nonisolated extension OpenCodeClient {
     var relays: [String]? = nil
   }
 
-  struct ServerCapabilitiesPayload: Decodable, Equatable, Sendable {
+  struct ServerExperimentalPayload: Decodable, Equatable, Sendable {
     var devices: DevicesCapabilitiesPayload? = nil
   }
 
-  /// Response from `POST /api/pair` (supports an optional `{"data": ...}` wrapper).
-  struct PairIssuedPayload: Decodable, Equatable, Sendable {
-    var id: String?
-    var code: String
-    var expires_in: Int?
+  /// `data` payload from `PUT /api/experimental/device/self/key`.
+  struct DeviceSelfKeyPayload: Decodable, Equatable, Sendable {
+    var id: String
+    var serverPub: String
+    var relays: [String]
 
-    private enum CodingKeys: String, CodingKey { case id, code, expires_in, data }
-    private struct Inner: Decodable { var id: String?; var code: String; var expires_in: Int? }
+    private enum CodingKeys: String, CodingKey { case id, serverPub, relays }
 
-    init(id: String?, code: String, expires_in: Int? = nil) {
+    init(id: String, serverPub: String, relays: [String] = []) {
       self.id = id
-      self.code = code
-      self.expires_in = expires_in
+      self.serverPub = serverPub
+      self.relays = relays
     }
 
     init(from decoder: any Decoder) throws {
       let container = try decoder.container(keyedBy: CodingKeys.self)
-      if let wrapped = try container.decodeIfPresent(Inner.self, forKey: .data) {
-        id = wrapped.id
-        code = wrapped.code
-        expires_in = wrapped.expires_in
-      } else {
-        id = try container.decodeIfPresent(String.self, forKey: .id)
-        code = try container.decode(String.self, forKey: .code)
-        expires_in = try container.decodeIfPresent(Int.self, forKey: .expires_in)
-      }
+      id = try container.decode(String.self, forKey: .id)
+      serverPub = try container.decode(String.self, forKey: .serverPub)
+      relays = try container.decodeIfPresent([String].self, forKey: .relays) ?? []
     }
   }
 
@@ -148,13 +141,13 @@ nonisolated extension OpenCodeClient {
     var urls: [String]?
     var hostname: String? = nil
     var paths: Paths? = nil
-    var capabilities: ServerCapabilitiesPayload? = nil
-    var relays: [String]? = nil
+    var experimental: ServerExperimentalPayload? = nil
 
-    /// Advertised P2P signaling relay URLs, preferring `capabilities.devices.relays`.
+    /// Advertised P2P signaling relay URLs from `experimental.devices.relays`.
     var advertisedP2PRelays: [String] {
-      let raw = (capabilities?.devices?.relays).flatMap { $0.isEmpty ? nil : $0 } ?? relays ?? []
-      return raw.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+      (experimental?.devices?.relays ?? [])
+        .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        .filter { !$0.isEmpty }
     }
 
     /// See `requestHealth`; `server.url` is the address that answered. A

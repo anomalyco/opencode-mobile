@@ -17,6 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
+import kotlin.time.Duration.Companion.seconds
 
 class OpenCodeLinkTests {
     @get:Rule val isolation = TestIsolationRule()
@@ -169,6 +170,51 @@ class OpenCodeLinkTests {
             } finally {
                 fixture.close()
             }
+        }
+    }
+
+    @Test
+    fun serverInfoReadsExperimentalDevicesAndRegisterDeviceKeyUsesSelfKeyRoute() = runTest {
+        val clientPub = "cd".repeat(32)
+        val modern = WireFixture { req ->
+            when (req.route) {
+                "GET /api/info" -> Reply.Json(
+                    200,
+                    """{"version":"2.1.0","pid":1,"experimental":{"devices":{"management":true,"p2pPairing":true,"relays":[" wss://p2p.anoma.ly/ws ",""]}}}""",
+                )
+                "PUT /api/experimental/device/self/key" -> Reply.Json(
+                    200,
+                    """{"data":{"id":"dev_7","serverPub":"$pub","relays":["wss://p2p.anoma.ly/ws"]}}""",
+                )
+                else -> Reply.status(404)
+            }
+        }
+        try {
+            val info = OpenCodeClient.liveValue.serverInfo(modern.server, 10.seconds)
+            assertTrue(info.p2pPairing)
+            assertEquals(listOf("wss://p2p.anoma.ly/ws"), info.relays)
+
+            val registered = OpenCodeClient.liveValue.registerDeviceKey(modern.server, clientPub, "Pixel 9", "android")
+            assertEquals(OpenCodeDeviceSelfKey("dev_7", pub, listOf("wss://p2p.anoma.ly/ws")), registered)
+
+            val putReq = modern.requests.single { it.route == "PUT /api/experimental/device/self/key" }
+            assertEquals("""{"key":"$clientPub","name":"Pixel 9","platform":"android"}""", putReq.bodyText)
+        } finally {
+            modern.close()
+        }
+
+        val legacy = WireFixture {
+            Reply.Json(
+                200,
+                """{"version":"2.0.0","pid":1,"relays":["wss://old.example/ws"],"capabilities":{"devices":{"p2pPairing":true,"relays":["wss://old.example/ws"]}}}""",
+            )
+        }
+        try {
+            val info = OpenCodeClient.liveValue.serverInfo(legacy.server, 10.seconds)
+            assertFalse(info.p2pPairing)
+            assertTrue(info.relays.isEmpty())
+        } finally {
+            legacy.close()
         }
     }
 }

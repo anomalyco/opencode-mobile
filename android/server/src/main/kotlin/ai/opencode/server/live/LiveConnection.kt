@@ -3,7 +3,7 @@ package ai.opencode.server.live
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.strings.localized
 import ai.opencode.server.OpenCodeClientError
-import ai.opencode.server.OpenCodePairIssued
+import ai.opencode.server.OpenCodeDeviceSelfKey
 import ai.opencode.server.OpenCodePairingLink
 import ai.opencode.server.OpenCodeServer
 import ai.opencode.server.OpenCodeServerInfo
@@ -51,8 +51,8 @@ internal suspend fun requestServerInfo(server: OpenCodeServer, timeout: Duration
         "/api/info", timeout = timeout, retry = RetryPolicy.once,
         followsRedirects = false, isConnectionProbe = true, server = server,
     )
-    val devices = info.capabilities?.devices
-    val relays = (devices?.relays?.takeIf { it.isNotEmpty() } ?: info.relays.orEmpty())
+    val devices = info.experimental?.devices
+    val relays = devices?.relays.orEmpty()
         .map { it.trim() }
         .filter { it.isNotEmpty() }
         .distinct()
@@ -64,30 +64,33 @@ internal suspend fun requestServerInfo(server: OpenCodeServer, timeout: Duration
     )
 }
 
-internal suspend fun requestIssuePairing(server: OpenCodeServer): OpenCodePairIssued {
-    val response = perform(
-        "/api/pair",
-        method = "POST",
+internal suspend fun requestRegisterDeviceKey(
+    server: OpenCodeServer,
+    key: String,
+    name: String?,
+    platform: String,
+): OpenCodeDeviceSelfKey {
+    val payload = request<DataPayload<DeviceSelfKeyPayload>>(
+        "/api/experimental/device/self/key",
+        method = "PUT",
+        body = encodedBody(
+            DeviceSelfKeyBody(
+                key = key,
+                name = name?.trim()?.ifEmpty { null },
+                platform = platform,
+            ),
+        ),
         timeout = 10.seconds,
-        idempotency = RequestIdempotency.Unsafe,
+        idempotency = RequestIdempotency.Idempotent,
         retry = RetryPolicy.once,
         followsRedirects = false,
         isConnectionProbe = true,
         server = server,
-    )
-    val payload = decoded(response.data, decode = PairIssuedPayload::decode)
-    return OpenCodePairIssued(id = payload.id, code = payload.code, expiresIn = payload.expiresIn)
-}
-
-internal suspend fun requestCancelPairing(server: OpenCodeServer, id: String) {
-    perform(
-        "/api/experimental/pair/$id",
-        method = "DELETE",
-        timeout = 5.seconds,
-        retry = RetryPolicy.once,
-        followsRedirects = false,
-        isConnectionProbe = true,
-        server = server,
+    ).data
+    return OpenCodeDeviceSelfKey(
+        id = payload.id,
+        serverPub = payload.serverPub,
+        relays = payload.relays,
     )
 }
 
