@@ -1153,6 +1153,20 @@ window and every path below is off there (`SceneWindows.isSupported`,
     (`@Shared(.sendVoiceAsAudio)`, off by default per device) sends the recording to
     compatible models on a direct [dictation](composer.md#dictation) send. **Default Agent**
     follows while Agent Selection is on.
+  - **Remote Dictation** (`RemoteDictationSettingsSection`, right above **Send Voice as Audio**;
+    `@Shared(.remoteDictation)`, `"remote-dictation"`, off by default): a regular, opt-in
+    section with no Experimental gate. When on and a server is available it shows **Model**
+    (opens `TranscriptionModelPickerView`: searchable, `Default` at `opencode/gemini-helium`
+    with “Recommended”, dedicated transcription and audio-capable chat models grouped by
+    provider), **Variant** (`SettingsMenuRow`, “Recommended” on the lowest variant for chat
+    models), and a collapsible **Advanced** group with **Language** and **Prompt** fields.
+    Choices are saved per server in `Documents/transcription-settings.json` through
+    `@Shared(.transcriptionSettingsByServer)` keyed by `server.persistenceID`; empty entries
+    are removed. `GET /openapi.json` checks support: an unsupported server shows “This server
+    needs a newer OpenCode for remote dictation.” with **Try Again** instead of the rows and
+    normal footer. With no server the section footer says “Connect to a server to configure
+    remote dictation.”; the normal footer reads “Sends recorded audio to the connected
+    OpenCode server instead of the on-device speech recognizer.”
   - Graduated experiments join the section for where they act; a new area gets a section
     here before it gets its own page.
 - **Appearance** page (`AppearanceSettingsView`, `ThemesSettingsView`, `Theme.swift`,

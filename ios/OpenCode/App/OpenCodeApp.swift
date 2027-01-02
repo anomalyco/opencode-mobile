@@ -67,6 +67,9 @@ struct OpenCodeApp: App {
     if !isTesting {
       Task.detached(priority: .utility) { await VoiceCallLogClient.liveValue.recoverInterrupted() }
       Task.detached(priority: .utility) {
+        await DictationRetryAudioClient.liveValue.clearAll()
+      }
+      Task.detached(priority: .utility) {
         for error in LegacyResponseCache.remove(in: .cachesDirectory, bundleID: Bundle.main.bundleIdentifier) {
           AppLog.network.error("Couldn’t remove the retired HTTP cache: \(OpenCodeClient.logDescription(error))")
         }

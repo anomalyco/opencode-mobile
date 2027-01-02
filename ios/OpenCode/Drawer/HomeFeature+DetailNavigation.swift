@@ -116,6 +116,10 @@ extension HomeFeature.State {
     if keepsIdentity { detail.workingRun.counter = sessionDetail?.workingRun.counter ?? 0 }
     // Raise to Talk's grace after a recording follows the screen too.
     detail.dictationEndedAt = sessionDetail?.dictationEndedAt
+    if let old = sessionDetail {
+      let orphan = old.dictation.retry?.audioFile ?? old.discardedRetryFile
+      if let orphan { detail.discardedRetryFile = orphan }
+    }
     carryDictation(into: &detail)
   }
 

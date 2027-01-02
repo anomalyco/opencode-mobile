@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import Foundation
+import Sharing
 extension SessionFeature {
 
   /// The mic and dictation.
@@ -30,7 +31,8 @@ extension SessionFeature {
         var draft = state.draftState
         draft.text = hold.text
         state.sendingDictation = .init(
-          recording: state.dictationRecording, draft: draft, delivery: send, base: state.dictationBase, sessionID: state.session?.id
+          recording: state.dictationRecording, draft: draft, delivery: send, base: state.dictationBase,
+          sessionID: state.session?.id, directory: state.effectiveDirectory
         )
         state.dictationRecording += 1
         state.draftState = .init()
@@ -114,6 +116,15 @@ extension SessionFeature {
          .dictation(.ready):
       return .none
 
+    case .dictation(.retryTapped):
+      return retryDictation(&state)
+
+    case let .dictation(.retryFinished(text, error, canRetry)):
+      return retryDictationFinished(&state, text: text, error: error, canRetry: canRetry)
+
+    case .dictation(.errorDismissed):
+      return dismissDictationError(&state)
+
     case .sceneEnteredBackground:
       if state.hasRenderedFirstContentFrame { state.noteLeaving() }
       // Stop's request carries on under a background task: people tap Stop
@@ -136,13 +147,39 @@ extension SessionFeature {
     case .dictation(let .updated(_, recording)) where recording != state.dictationRecording:
       return .none
 
-    case .dictation(let .stopped(errorMessage, recording, audio)) where recording != state.dictationRecording:
-      guard let sending = state.sendingDictation, sending.recording == recording else { return .none }
+    case .dictation(let .stopped(errorMessage, recording, audio, retryFile)) where recording != state.dictationRecording:
+      guard let sending = state.sendingDictation, sending.recording == recording else {
+        if let retryFile { return deleteRetryAudio(retryFile) }
+        return .none
+      }
       state.sendingDictation = nil
       if state.isVoiceAvailable { state.dictationEndedAt = date.now }
       guard errorMessage == nil else {
         haptics.play(.error)
-        return sending.draft == .init() ? .none : keepUnsent(sending, in: &state)
+        let restore = sending.draft == .init() ? Effect<Action>.none : keepUnsent(sending, in: &state)
+        let isRecording = state.isDictating || state.isFinishingDictation
+        if sending.sessionID == state.session?.id, (!isRecording || state.dictationError == nil) {
+          let previousRetry = state.dictation.retry?.audioFile
+          let displaced = previousRetry == retryFile ? nil : previousRetry
+          state.dictationError = errorMessage
+          if let retryFile {
+            state.dictation.retry = FailedDictationRecording(
+              audioFile: retryFile,
+              delivery: sending.delivery,
+              base: sending.base,
+              sessionID: sending.sessionID,
+              isAnsweringRequest: false,
+              directory: sending.directory ?? state.effectiveDirectory,
+              draft: sending.draft.text
+            )
+          } else {
+            state.dictation.retry = nil
+          }
+          if let displaced { return .merge(restore, deleteRetryAudio(displaced)) }
+          return restore
+        }
+        if let retryFile { return .merge(restore, deleteRetryAudio(retryFile)) }
+        return restore
       }
       let transcript = sending.draft.text.hasPrefix(sending.base)
         ? String(sending.draft.text.dropFirst(sending.base.count))
@@ -176,9 +213,19 @@ extension SessionFeature {
       if state.dictationHold == nil { state.applyBarEdit() }
       return .none
 
-    case .dictation(let .stopped(errorMessage, _, audio)):
-      guard state.isDictating || state.isFinishingDictation else { return .none }
+    case .dictation(let .stopped(errorMessage, _, audio, retryFile)):
+      guard state.isDictating || state.isFinishingDictation else {
+        if let retryFile { return deleteRetryAudio(retryFile) }
+        return .none
+      }
       let delivery: OpenCodeDelivery? = if case let .finishing(send) = state.dictationPhase { send } else { nil }
+      let oldRetry = state.dictation.retry?.audioFile
+      let failedDraft = state.dictationHold?.text ?? state.draft
+      let failedBase = state.dictationBase
+      let failedSessionID = state.session?.id
+      let failedIsAnsweringRequest = state.isAnsweringRequest
+      let failedRequestID = state.isAnsweringRequest ? state.dockRequestID : nil
+      let failedDirectory = state.effectiveDirectory
       state.dictationError = errorMessage
       if errorMessage != nil { haptics.play(.error) }
       // A held mic's words reach the draft only now: sent on success, kept
@@ -197,18 +244,41 @@ extension SessionFeature {
       let stop = errorMessage == nil && state.isFinishingDictation
         ? settleDictation(&state)
         : stopDictation(&state)
+      let newRetry: FailedDictationRecording?
+      if errorMessage != nil, let retryFile {
+        newRetry = FailedDictationRecording(
+          audioFile: retryFile,
+          delivery: delivery,
+          base: failedBase,
+          sessionID: failedSessionID,
+          isAnsweringRequest: failedIsAnsweringRequest,
+          directory: failedDirectory,
+          draft: failedDraft,
+          requestID: failedRequestID
+        )
+      } else {
+        newRetry = nil
+      }
+      state.dictation.retry = newRetry
+      let displaced = oldRetry == newRetry?.audioFile ? nil : oldRetry
+      let baseEffect: Effect<Action>
+      if let displaced {
+        baseEffect = .merge(stop, deleteRetryAudio(displaced))
+      } else {
+        baseEffect = stop
+      }
       // Never sent from the background, or on an unlocked hold with no new words or audio.
-      guard let delivery, errorMessage == nil, state.isSceneActive else { return stop }
+      guard let delivery, errorMessage == nil, state.isSceneActive else { return baseEffect }
       let voice = voiceAttachment(audio, base: state.dictationBase, draft: state.draft, in: state)
-      guard !wasUnlockedHold || spokeNewWords || voice != nil else { return stop }
+      guard !wasUnlockedHold || spokeNewWords || voice != nil else { return baseEffect }
       // Bound to the request it answered: if that one's gone by then,
       // nothing is sent (never a message draft that came back meanwhile).
       if state.isAnsweringRequest, let id = state.dockRequestID {
-        return .merge(stop, .send(.requestBarSent(requestID: id)))
+        return .merge(baseEffect, .send(.requestBarSent(requestID: id)))
       }
-      guard state.hasPromptContent || voice != nil else { return stop }
+      guard state.hasPromptContent || voice != nil else { return baseEffect }
       state.dictationSendPending = true
-      return .merge(stop, .send(.deferredSendReady(delivery, voice: voice)))
+      return .merge(baseEffect, .send(.deferredSendReady(delivery, voice: voice)))
 
     case let .deferredSendReady(delivery, voice):
       return sendComposer(delivery: delivery, isDeferred: true, voice: voice, in: &state)
@@ -243,9 +313,30 @@ extension SessionFeature {
   }
 
   private func startDictation(_ state: inout State) -> Effect<Action> {
+    @Shared(.remoteDictation) var remoteDictation = false
+    let previousRetry = state.dictation.retry?.audioFile
+    let wasRetrying = state.dictation.isRetrying
+    var cleanup: [Effect<Action>] = []
+    if wasRetrying { cleanup.append(.cancel(id: DictationRetryCancelID.retry)) }
+    if let previousRetry { cleanup.append(deleteRetryAudio(previousRetry)) }
+    state.dictation.retry = nil
+    state.dictation.isRetrying = false
     let capture = state.sendVoiceAsAudio && !state.isAnsweringRequest && state.currentModelReads("audio")
-    return DictationFeature.start(&state.dictation, draft: state.draft, capturesAudio: capture, dictation: dictation)
-      .map(Action.dictation)
+    let context: DictationContext? = remoteDictation ? DictationContext(
+      server: state.server,
+      directory: state.effectiveDirectory,
+      turns: extractTranscriptionTurns(state.items),
+      draft: state.draft
+    ) : nil
+    let start = DictationFeature.start(
+      &state.dictation,
+      draft: state.draft,
+      capturesAudio: capture,
+      context: context,
+      dictation: dictation
+    ).map(Action.dictation)
+    guard !cleanup.isEmpty else { return start }
+    return .merge([start] + cleanup)
   }
 
   /// Clears dictation state once its recording ended on its own (stopped):
@@ -297,4 +388,163 @@ extension SessionFeature {
     DictationFeature.finish(&state.dictation, send: delivery, dictation: dictation)
       .map(Action.dictation)
   }
+
+  private func deleteRetryAudio(_ retryFile: String) -> Effect<Action> {
+    let client = dictation
+    return .run { _ in await client.deleteRetry(retryFile) }
+  }
+
+  private func retryDictation(_ state: inout State) -> Effect<Action> {
+    guard let failed = state.dictation.retry,
+          !state.dictation.isRetrying,
+          !state.isDictating,
+          !state.isFinishingDictation else { return .none }
+    haptics.play(.tap)
+    state.dictation.isRetrying = true
+    let sameSession = state.session?.id == failed.sessionID
+    let context = DictationContext(
+      server: state.server,
+      directory: failed.directory ?? state.effectiveDirectory,
+      turns: sameSession ? extractTranscriptionTurns(state.items) : [],
+      draft: sameSession ? state.draft : failed.draft
+    )
+    let client = dictation
+    let audioFile = failed.audioFile
+    return .run { send in
+      do {
+        let text = try await client.retry(audioFile, context)
+        guard !Task.isCancelled else { return }
+        await send(.dictation(.retryFinished(text: text, error: nil, canRetry: false)))
+      } catch is CancellationError {
+        return
+      } catch {
+        guard !Task.isCancelled else { return }
+        let message = dictationRetryFailureMessage(error)
+        let canRetry = canRetryDictation(after: error)
+        await send(.dictation(.retryFinished(text: nil, error: message, canRetry: canRetry)))
+      }
+    }
+    .cancellable(id: DictationRetryCancelID.retry, cancelInFlight: true)
+  }
+
+  private func retryDictationFinished(
+    _ state: inout State,
+    text: String?,
+    error: String?,
+    canRetry: Bool
+  ) -> Effect<Action> {
+    guard let failed = state.dictation.retry else {
+      state.dictation.isRetrying = false
+      return .none
+    }
+    if let error {
+      haptics.play(.error)
+      if !canRetry {
+        state.dictation.retry = nil
+        state.dictation.isRetrying = false
+        state.dictationError = error
+        return deleteRetryAudio(failed.audioFile)
+      }
+      state.dictation.isRetrying = false
+      state.dictationError = error
+      return .none
+    }
+    guard let rawText = text else {
+      state.dictation.isRetrying = false
+      return .none
+    }
+    let delete = deleteRetryAudio(failed.audioFile)
+    state.dictation.retry = nil
+    state.dictation.isRetrying = false
+    state.dictationError = nil
+    let text = rawText.trimmingCharacters(in: .whitespacesAndNewlines)
+    if text.isEmpty { return delete }
+    if failed.isAnsweringRequest {
+      guard state.isAnsweringRequest, let requestID = failed.requestID,
+            state.dockRequestID == requestID else { return delete }
+      if state.session?.id == failed.sessionID, state.draft == failed.draft {
+        state.draft = failed.base + text
+        state.applyBarEdit()
+        if state.isSceneActive, failed.delivery != nil {
+          return .merge(delete, .send(.requestBarSent(requestID: requestID)))
+        }
+      } else {
+        state.draft = DictationFeature.State.base(after: state.draft) + text
+        state.applyBarEdit()
+      }
+      return delete
+    }
+    if state.isAnsweringRequest {
+      var composer = state.sessionComposer
+      if state.session?.id == failed.sessionID, composer.text == failed.draft {
+        composer.text = failed.base + text
+      } else {
+        composer.text = DictationFeature.State.base(after: composer.text) + text
+      }
+      state.setSessionComposer(composer)
+      return delete
+    }
+    if state.session?.id == failed.sessionID, state.draft == failed.draft {
+      state.draft = failed.base + text
+      state.applyBarEdit()
+      if state.isSceneActive, let delivery = failed.delivery, state.hasPromptContent {
+        state.dictationSendPending = true
+        return .merge(delete, .send(.deferredSendReady(delivery, voice: nil)))
+      }
+      return delete
+    }
+    let base = DictationFeature.State.base(after: state.draft)
+    state.draft = base + text
+    state.applyBarEdit()
+    return delete
+  }
+
+  /// Clears the dictation error banner and any pending retry, cancelling it and deleting its WAV.
+  func clearDictationRetry(_ state: inout State) -> Effect<Action> {
+    let wasRetrying = state.dictation.isRetrying
+    let retryFile = state.dictation.retry?.audioFile
+    state.dictationError = nil
+    state.dictation.retry = nil
+    state.dictation.isRetrying = false
+    var effects: [Effect<Action>] = []
+    if wasRetrying { effects.append(.cancel(id: DictationRetryCancelID.retry)) }
+    if let retryFile { effects.append(deleteRetryAudio(retryFile)) }
+    return effects.isEmpty ? .none : .merge(effects)
+  }
+
+  /// Deletes a cached retry WAV from the screen this one replaced.
+  func discardOrphanedRetryAudio(_ state: inout State) -> Effect<Action> {
+    guard let retryFile = state.discardedRetryFile else { return .none }
+    state.discardedRetryFile = nil
+    guard retryFile != state.dictation.retry?.audioFile else { return .none }
+    return deleteRetryAudio(retryFile)
+  }
+
+  private func dismissDictationError(_ state: inout State) -> Effect<Action> {
+    clearDictationRetry(&state)
+  }
+}
+
+private nonisolated func dictationRetryFailureMessage(_ error: any Error) -> String {
+  if let dictation = error as? DictationError, let description = dictation.errorDescription {
+    return description
+  }
+  if let client = error as? OpenCodeClientError {
+    let message = client.message.trimmingCharacters(in: .whitespacesAndNewlines)
+    if !message.isEmpty { return message }
+  }
+  return remoteDictationFailedMessage
+}
+
+private nonisolated func canRetryDictation(after error: any Error) -> Bool {
+  if let dictation = error as? DictationError {
+    switch dictation {
+    case .serverUnsupported, .retryMissing:
+      return false
+    default:
+      break
+    }
+  }
+  if let client = error as? OpenCodeClientError, client.isUnsupported { return false }
+  return true
 }

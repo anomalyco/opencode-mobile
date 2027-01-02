@@ -647,6 +647,11 @@ extension SharedKey where Self == AppStorageKey<Bool>.Default {
   nonisolated static var sendVoiceAsAudio: Self {
     Self[.appStorage("send-voice-as-audio"), default: false]
   }
+
+  /// Settings › Sessions › Remote Dictation: sends recorded audio to the connected server instead of on-device dictation. Off by default.
+  nonisolated static var remoteDictation: Self {
+    Self[.appStorage("remote-dictation"), default: false]
+  }
 }
 
 extension SharedKey where Self == AppStorageKey<DictationShortcut>.Default {

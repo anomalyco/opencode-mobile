@@ -2,6 +2,7 @@ import AudioToolbox
 import AVFoundation
 import ComposableArchitecture
 import Foundation
+import Sharing
 import os
 import Speech
 import Synchronization
@@ -44,6 +45,10 @@ nonisolated struct DictationClient: Sendable {
   /// Whether dictation is recording, finalizing, or holding the audio
   /// session: a call then starts only once `releaseHold(.call)` returns.
   var holdsAudio: @Sendable () -> Bool = { false }
+  /// Retry a failed remote transcription from its cached WAV.
+  var retry: @Sendable (_ audioFile: String, _ context: DictationContext) async throws -> String = { _, _ in "" }
+  /// Delete one cached retry WAV.
+  var deleteRetry: @Sendable (_ audioFile: String) async -> Void = { _ in }
 }
 
 nonisolated extension DictationClient: DependencyKey {
@@ -134,24 +139,42 @@ nonisolated extension DictationClient: DependencyKey {
       )
     }
 #endif
-    guard #available(iOS 26, *) else {
-      return Self(
-        prepare: {},
-        start: { _ in throw DictationError.unsupportedOS },
-        stop: { _ in }
+    @Dependency(\.dictationAudio) var audio
+    @Dependency(\.openCodeClient) var openCodeClient
+    @Dependency(\.dictationRetryAudio) var retryStore
+    let remoteDictation = SharedReader(.remoteDictation)
+    let transcriptionSettings = SharedReader(.transcriptionSettingsByServer)
+    let loadServerModel: @Sendable (DictationContext) -> DictationModel = { context in
+      makeRemoteDictationModel(
+        context: context,
+        client: openCodeClient,
+        retryStore: retryStore,
+        settings: { transcriptionSettings.wrappedValue }
       )
     }
-    @Dependency(\.dictationAudio) var audio
-    let live = LiveDictation(engine: .live(audio: audio))
+    let live = LiveDictation(engine: .live(audio: audio, loadServerModel: loadServerModel))
     return Self(
-      prepare: { await live.prepare() },
+      prepare: {
+        guard !remoteDictation.wrappedValue else { return }
+        if #available(iOS 26, *) { await live.prepare() }
+      },
       begin: { live.begin(input: $0) },
       start: { try await live.start($0) },
       stop: { await live.stop($0) },
       cancel: { await live.cancel($0) },
       ends: { live.ends($0, $1) },
       releaseHold: { await audio.endHoldAndWait($0) },
-      holdsAudio: { audio.isInUse }
+      holdsAudio: { audio.isInUse },
+      retry: { audioFile, context in
+        try await retryRemoteDictation(
+          audioFile: audioFile,
+          context: context,
+          client: openCodeClient,
+          retryStore: retryStore,
+          settingsByServer: transcriptionSettings.wrappedValue
+        )
+      },
+      deleteRetry: { audioFile in await retryStore.delete(audioFile) }
     )
   }()
 
@@ -226,6 +249,20 @@ nonisolated enum DictationError: Error, LocalizedError, Equatable {
   case localeUnsupported
   case audioFormatUnavailable
   case unsupportedOS
+  case timedOut(retryFile: String? = nil)
+  case serverModelMissing
+  case audioTooLong
+  case serverUnsupported(String)
+  case serverFailed(String, retryFile: String? = nil)
+  case retryMissing
+
+  var retryFile: String? {
+    switch self {
+    case let .timedOut(retryFile): retryFile
+    case let .serverFailed(_, retryFile): retryFile
+    default: nil
+    }
+  }
 
   static let avfAudioErrorDomain = "com.apple.coreaudio.avfaudio"
   private static let audioErrorDomains: Set<String> = [
@@ -245,6 +282,12 @@ nonisolated enum DictationError: Error, LocalizedError, Equatable {
     case .localeUnsupported: "Dictation isn’t available for your language yet."
     case .audioFormatUnavailable: "Couldn’t start dictation right now"
     case .unsupportedOS: "In-app dictation requires iOS 26 or later. Use the keyboard microphone instead."
+    case .timedOut: "Couldn’t transcribe dictation. The request timed out."
+    case .serverModelMissing: "Choose a transcription model in Settings."
+    case .audioTooLong: "Recording is too long to transcribe."
+    case let .serverUnsupported(message): message
+    case let .serverFailed(message, _): message
+    case .retryMissing: "Couldn’t retry dictation. The recording is no longer available."
     }
   }
 
@@ -348,6 +391,8 @@ nonisolated struct DictationEngine: Sendable {
   var releaseSession: @Sendable (_ end: DictationEnd, _ owner: Int) -> Void
   /// A transcriber with its model installed and loaded.
   var loadModel: @Sendable () async throws -> DictationModel
+  /// The server transcription model for remote dictation, when enabled.
+  var loadServerModel: (@Sendable (DictationContext) -> DictationModel)? = nil
 }
 
 nonisolated enum DictationCaptureEvent: Sendable {
@@ -376,12 +421,19 @@ nonisolated struct DictationModel: Sendable {
   var finish: @Sendable () async -> Void
   /// Ends at once, transcribing nothing more.
   var cancel: @Sendable () async -> Void
+  /// A remote model's outer finish deadline; nil keeps the local finish path.
+  var finishTimeout: Duration? = nil
+  /// Saves the current recording for a manual retry after an outer timeout.
+  var saveRetryAudio: (@Sendable () async -> String?)? = nil
+  /// Deletes a timeout-saved recording unless an error already delivered it.
+  var discardTimeoutRetry: (@Sendable (_ retryFile: String) async -> Void)? = nil
 }
 
 nonisolated extension DictationEngine {
-  @available(iOS 26, *)
-  static func live(audio: DictationAudio) -> Self {
-    let speech = SpeechSetup()
+  static func live(
+    audio: DictationAudio,
+    loadServerModel: (@Sendable (DictationContext) -> DictationModel)? = nil
+  ) -> Self {
     return Self(
       isPermissionGranted: { AVAudioApplication.shared.recordPermission == .granted },
       requestPermission: { await AVAudioApplication.requestRecordPermission() },
@@ -397,7 +449,10 @@ nonisolated extension DictationEngine {
       },
       releaseSession: { audio.release($0, owner: $1) },
       loadModel: {
-        let loaded = try await speech.loadedModel()
+        guard #available(iOS 26, *) else {
+          throw DictationError.unsupportedOS
+        }
+        let loaded = try await SpeechSetup().loadedModel()
         return DictationModel(
           start: { input, inputFormat in
             let (sequence, builder) = AsyncStream<AnalyzerInput>.makeStream()
@@ -420,7 +475,8 @@ nonisolated extension DictationEngine {
           finish: { try? await loaded.analyzer.finalizeAndFinishThroughEndOfInput() },
           cancel: { await loaded.analyzer.cancelAndFinishNow() }
         )
-      }
+      },
+      loadServerModel: loadServerModel
     )
   }
 }
@@ -544,8 +600,10 @@ nonisolated final class DictationInput: Sendable {
   /// About two minutes of 48 kHz mono Float32 bounds what waits for a model that never loads.
   private static let maxPendingBytes = 48_000 * 120 * MemoryLayout<Float>.size
   private let stream: ShareAudioStreamBuffer
+  let context: DictationContext?
 
-  init(capturesAudio: Bool = false) {
+  init(capturesAudio: Bool = false, context: DictationContext? = nil) {
+    self.context = context
     stream = ShareAudioStreamBuffer(capacity: Self.maxPendingBytes, capturesAudio: capturesAudio)
   }
 
@@ -568,12 +626,13 @@ nonisolated final class DictationInput: Sendable {
     )
   }
 
-  /// Hands over converted PCM buffers without requiring `AnalyzerInput`.
+  /// Hands converted buffers to another consumer, such as the remote model's WAV collector.
+  @discardableResult
   func connect(
     converter: BufferConverter,
     deliver: @escaping @Sendable (AVAudioPCMBuffer) -> Void,
     finish: @escaping @Sendable () -> Void
-  ) {
+  ) -> Bool {
     stream.connect(converter: converter.base, deliver: deliver, finish: finish)
   }
 
@@ -640,6 +699,8 @@ struct DictationFeature {
       var base = ""
       /// The session it was sent in; nil for a draft. It goes out only there.
       var sessionID: String?
+      /// The folder it was recorded for, kept for a remote retry.
+      var directory: String? = nil
       /// Stopped from the Live Activity, or the app left: its words wait as
       /// a draft instead of sending.
       var keepsAsDraft = false
@@ -725,9 +786,17 @@ struct DictationFeature {
     /// An answer's recording carried from the last screen, to be discarded
     /// when this screen's `.task` starts.
     var discarded: Discarded?
+    /// A cached retry WAV from a screen this one replaced, deleted at `.task`.
+    var discardedRetryFile: String? = nil
+    /// A failed remote recording whose cached WAV can be tried again.
+    var retry: FailedDictationRecording?
+    /// Whether the retry request is in flight.
+    var isRetrying = false
     /// The live recording's input: captured audio counts as content before
     /// the speech model returns its first hypothesis.
     @ObservationStateIgnored var capture = DictationRecordingInput()
+
+    var canRetry: Bool { retry != nil }
 
     var isDictating: Bool {
       phase == .preparing || phase == .recording
@@ -806,6 +875,7 @@ struct DictationFeature {
         phase = .finishing(send: nil)
       }
       sending?.keepsAsDraft = true
+      if isRetrying { retry?.delivery = nil }
     }
   }
 
@@ -836,7 +906,11 @@ struct DictationFeature {
     case stopRequested
     case ready
     case updated(String, recording: Int = 0)
-    case stopped(errorMessage: String?, recording: Int = 0, audio: Data? = nil)
+    case stopped(errorMessage: String?, recording: Int = 0, audio: Data? = nil, retryFile: String? = nil)
+    /// Tapped Retry or Dismiss on the dictation error banner.
+    case retryTapped
+    case errorDismissed
+    case retryFinished(text: String?, error: String?, canRetry: Bool)
   }
 
   nonisolated enum CancelID: Hashable, Sendable {
@@ -903,7 +977,8 @@ struct DictationFeature {
         }
         return .none
 
-      case .micPressInterrupted, .micTapped, .micPressBegan, .micPressReleased, .micPressCancelled, .updated, .stopped:
+      case .micPressInterrupted, .micTapped, .micPressBegan, .micPressReleased, .micPressCancelled,
+           .updated, .stopped, .retryTapped, .errorDismissed, .retryFinished:
         return .none
       }
     }
@@ -913,9 +988,12 @@ struct DictationFeature {
     _ state: inout State,
     draft: String,
     capturesAudio: Bool = false,
+    context: DictationContext? = nil,
     dictation: DictationClient
   ) -> Effect<Action> {
     state.error = nil
+    state.retry = nil
+    state.isRetrying = false
     state.phase = .preparing
     // The engine streams whole-session transcripts; they land after
     // whatever was already typed. The base lives in state, not here: a
@@ -924,7 +1002,7 @@ struct DictationFeature {
     let recording = state.recording
     // The mic starts now, from the touch: the effect below runs on the main
     // actor, after the press's redraw, and only adopts the press's recording.
-    let input = DictationInput(capturesAudio: capturesAudio)
+    let input = DictationInput(capturesAudio: capturesAudio, context: context)
     state.capture.set(input)
     let press = dictation.begin(input)
     state.press = press
@@ -947,7 +1025,11 @@ struct DictationFeature {
       } catch {
         guard !Task.isCancelled else { return }
         AppLog.voice.error("Dictation failed (started=\(didStart ? 1 : 0)): \(DictationError.diagnosticSummary(for: error))")
-        await send(.stopped(errorMessage: DictationError.userMessage(for: error, didStart: didStart), recording: recording))
+        await send(.stopped(
+          errorMessage: DictationError.userMessage(for: error, didStart: didStart),
+          recording: recording,
+          retryFile: (error as? DictationError)?.retryFile
+        ))
       }
     }
     .cancellable(id: CancelID.recording(recording), cancelInFlight: true)

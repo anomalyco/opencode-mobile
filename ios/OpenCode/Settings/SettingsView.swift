@@ -94,7 +94,8 @@ struct SessionSettingsView: View {
           SessionsSettingsView(
             defaultDirectory: home.defaultDirectory,
             openAtLaunch: home.openAtLaunch,
-            openAtLaunchTitle: home.openAtLaunchTitle
+            openAtLaunchTitle: home.openAtLaunchTitle,
+            server: home.server
           ) { home.send(.settings($0)) }
         } label: {
           SettingsRow("Sessions", symbol: "bubble.left.fill", color: .blue)

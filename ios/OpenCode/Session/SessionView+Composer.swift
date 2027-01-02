@@ -997,9 +997,13 @@ extension SessionView {
           .padding(.horizontal, 14)
           .composerFolds()
         } else if let dictationError = store.dictationError {
-          Text(dictationError).font(.footnote).foregroundStyle(.red)
-            .padding(.horizontal, 14)
-            .composerFolds()
+          DictationErrorBanner(
+            message: dictationError,
+            canRetry: store.canRetryDictation,
+            isRetrying: store.isRetryingDictation,
+            onRetry: { store.send(.dictation(.retryTapped)) },
+            onDismiss: { store.send(.dictation(.errorDismissed)) }
+          )
         }
       }
     .padding(.horizontal, ComposerTunables.innerHorizontal.value)

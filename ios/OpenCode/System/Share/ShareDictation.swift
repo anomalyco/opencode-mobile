@@ -325,9 +325,11 @@ nonisolated struct SharePendingAudio: @unchecked Sendable {
 
 /// The analyzer already receives mono PCM16. Reserve the WAV header up front
 /// so finishing a long press never copies its entire recording on the UI thread.
-nonisolated private struct VoicePromptAudio {
+nonisolated struct VoicePromptAudio {
   var bytes = Data(count: 44)
   var rate: UInt32 = 0
+
+  init() {}
 
   mutating func append(_ pcm: AVAudioPCMBuffer) -> Bool {
     let size = Int(pcm.frameLength) * 2
@@ -358,7 +360,10 @@ nonisolated private struct VoicePromptAudio {
     header.append(contentsOf: "data".utf8)
     write(size)
     bytes.replaceSubrange(0..<44, with: header)
-    return bytes
+    var out = Data(count: 44)
+    swap(&out, &bytes)
+    rate = 0
+    return out
   }
 }
 

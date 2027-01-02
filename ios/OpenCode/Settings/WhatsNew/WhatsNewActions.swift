@@ -75,7 +75,8 @@ private struct WhatsNewSettingsPage: View {
       SessionsSettingsView(
         defaultDirectory: store.defaultDirectory,
         openAtLaunch: store.openAtLaunch,
-        openAtLaunchTitle: store.openAtLaunchTitle
+        openAtLaunchTitle: store.openAtLaunchTitle,
+        server: store.server
       ) { store.send(.settings($0)) }
     case .voice: VoiceSettingsView(server: store.server, sessions: store.sessions) { store.send(.settings($0)) }
     case .notifications: NotificationSettingsView(store: store)

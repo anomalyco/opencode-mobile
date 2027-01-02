@@ -58,6 +58,7 @@ struct HomeSettingsFeature {
     case returnKeySendsChanged(Bool)
     case agentSelectionChanged(Bool)
     case sendVoiceAsAudioChanged(Bool)
+    case remoteDictationChanged(Bool)
     case dictationShortcutChanged(DictationShortcut)
     /// Settings › Sessions › Start In.
     case newSessionStartChanged(NewSessionStart)
@@ -271,6 +272,10 @@ struct HomeSettingsFeature {
 
       case let .sendVoiceAsAudioChanged(on):
         setShared(.sendVoiceAsAudio, to: on)
+        return .none
+
+      case let .remoteDictationChanged(on):
+        setShared(.remoteDictation, to: on)
         return .none
 
       case let .dictationShortcutChanged(shortcut):

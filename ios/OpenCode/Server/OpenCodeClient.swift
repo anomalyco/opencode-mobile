@@ -191,6 +191,17 @@ nonisolated struct OpenCodeClient: Sendable {
   /// One model reply about the session, with no tools and nothing added to
   /// its history (`POST /api/session/{id}/generate`).
   var generate: @Sendable (_ server: OpenCodeServer, _ sessionID: String, _ prompt: OpenCodeGeneration) async throws(OpenCodeClientError) -> String = { _, _, _ in "" }
+  /// Server transcription models for Settings › Sessions › Remote Dictation
+  /// (`GET /api/model?types=transcription&types=chat`).
+  var transcriptionModels: @Sendable (_ server: OpenCodeServer, _ directory: String?) async throws(OpenCodeClientError) -> [TranscriptionModel] = { _, _ in [] }
+  /// Whether the server offers `POST /api/experimental/generate/transcription`
+  /// (`GET /openapi.json`).
+  var transcriptionSupport: @Sendable (_ server: OpenCodeServer) async -> TranscriptionSupport = { _ in .unknown }
+  /// Sends one recording to the server for transcription
+  /// (`POST /api/experimental/generate/transcription`).
+  var transcribe: @Sendable (_ server: OpenCodeServer, _ request: TranscriptionRequest) async throws(OpenCodeClientError) -> String = { _, _ throws(OpenCodeClientError) in
+    throw OpenCodeClientError(message: "Transcription isn’t available.")
+  }
   /// A previously decoded Markdown image for `cacheKey`, if cached in memory.
   var cachedMarkdownImage: @Sendable (_ cacheKey: String) -> UIImage? = { _ in nil }
   /// Decodes a `data:image/` URL or fetches and caches a Markdown image from `server`, at the size rows show.
@@ -291,6 +302,9 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
     },
     sendCommand: requestSendCommand,
     generate: requestGenerate,
+    transcriptionModels: requestTranscriptionModels,
+    transcriptionSupport: requestTranscriptionSupport,
+    transcribe: requestTranscription,
     cachedMarkdownImage: {
       @Dependency(\.transcriptImageCache) var cache
       return cache.image(forKey: markdownPixelKey($0))
@@ -316,6 +330,11 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
     client.savedPermissions = { _, _, _ in [] }
     client.deleteSavedPermission = { _, _ in }
     client.goal = { _, _, _ in nil }
+    client.transcriptionModels = { _, _ in [] }
+    client.transcriptionSupport = { _ in .unknown }
+    client.transcribe = { _, _ throws(OpenCodeClientError) in
+      throw OpenCodeClientError(message: "Transcription isn’t available.")
+    }
     client.defaultDirectory = { _ in nil }
     client.moveSession = { _, _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Unstubbed") }
     client.serverCapabilities = { _ in OpenCodeServerCapabilities(location: nil, mcpServers: [], skills: [], accounts: []) }

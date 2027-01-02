@@ -258,13 +258,14 @@ nonisolated extension OpenCodeClient {
     retry: RetryPolicy? = nil,
     followsRedirects: Bool = true,
     isConnectionProbe: Bool = false,
+    mapStatusError: (@Sendable (OpenCodeClientError, Data) -> OpenCodeClientError)? = nil,
     server: OpenCodeServer,
     cachePolicy: URLRequest.CachePolicy = .useProtocolCachePolicy
   ) async throws(OpenCodeClientError) -> Value {
     let data = try await perform(
       path: path, query: query, method: method, body: body, timeout: timeout,
       idempotency: idempotency, retry: retry, followsRedirects: followsRedirects,
-      isConnectionProbe: isConnectionProbe, server: server, cachePolicy: cachePolicy
+      isConnectionProbe: isConnectionProbe, mapStatusError: mapStatusError, server: server, cachePolicy: cachePolicy
     )
     return try decoded(from: data)
   }
@@ -285,6 +286,7 @@ nonisolated extension OpenCodeClient {
     followsRedirects: Bool = true,
     longPoll: Bool = false,
     isConnectionProbe: Bool = false,
+    mapStatusError: (@Sendable (OpenCodeClientError, Data) -> OpenCodeClientError)? = nil,
     server: OpenCodeServer,
     cachePolicy: URLRequest.CachePolicy = .useProtocolCachePolicy
   ) async throws(OpenCodeClientError) -> MeasuredResponse {
@@ -318,7 +320,7 @@ nonisolated extension OpenCodeClient {
           return try await performOnce(
             url: url, path: path, method: method, body: body, timeout: timeout,
             followsRedirects: followsRedirects, longPoll: longPoll, isConnectionProbe: isConnectionProbe,
-            interruptibleSince: interruptible ? epoch : nil, server: target, cachePolicy: cachePolicy
+            interruptibleSince: interruptible ? epoch : nil, mapStatusError: mapStatusError, server: target, cachePolicy: cachePolicy
           )
         } catch {
           // The address in use didn't answer: the next attempt races again.
@@ -353,6 +355,7 @@ nonisolated extension OpenCodeClient {
     longPoll: Bool = false,
     isConnectionProbe: Bool = false,
     interruptibleSince epoch: ServerLinkEpoch? = nil,
+    mapStatusError: (@Sendable (OpenCodeClientError, Data) -> OpenCodeClientError)? = nil,
     server: OpenCodeServer,
     cachePolicy: URLRequest.CachePolicy = .useProtocolCachePolicy
   ) async throws(OpenCodeClientError) -> MeasuredResponse {
@@ -436,13 +439,14 @@ nonisolated extension OpenCodeClient {
       if failureCategory != nil {
         let locationMissing = OpenCodeClientError.isLocationMissing(status: status, body: data)
         AppLog.network.notice("\(method) \(loggablePath(path)): HTTP \(status)\(locationMissing ? " (location missing)" : "") after \((ContinuousClock.now - started).logSummary)")
-        throw OpenCodeClientError(
+        let error = OpenCodeClientError(
           message: status == 401 ? OpenCodeClientError.rejectedCredentialsMessage
             : locationMissing ? OpenCodeClientError.folderGoneMessage
             : "The server returned HTTP \(status).",
           statusCode: status,
           retryAfter: OpenCodeClientError.retryAfter(http?.value(forHTTPHeaderField: "Retry-After"))
         )
+        throw mapStatusError?(error, data) ?? error
       }
       ServerContact.shared.heard(from: server.persistenceID, at: response.url)
       link.noteAnswer(isConnectionProbe ? nil : server.persistenceID)

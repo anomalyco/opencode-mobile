@@ -662,6 +662,7 @@ extension SessionFeature {
       // Audio held after dictating into the last session's draft lets go.
       let discard: Effect<Action> = .merge(
         DictationFeature.discardPending(&state.dictation, dictation: dictation).map(Action.dictation),
+        discardOrphanedRetryAudio(&state),
         releaseDictationHold(.left)
       )
       // A live call or recording carried here keeps this screen's identity,

@@ -220,6 +220,15 @@ extension TestIsolationGuard {
       value.isEmpty ? "[:]" : value.keys.sorted().joined(separator: ",")
     },
     sharedProbe(
+      "Shared.transcriptionSettingsByServer",
+      key: .transcriptionSettingsByServer,
+      storageKind: .fileStorage,
+      expected: "[:]",
+      initial: [:]
+    ) { value in
+      value.isEmpty ? "[:]" : value.keys.sorted().joined(separator: ",")
+    },
+    sharedProbe(
       "Shared.appTheme",
       key: .appTheme,
       storageKind: .userDefaults(key: "appearance-theme"),
@@ -237,6 +246,7 @@ extension TestIsolationGuard {
     ),
     sharedBoolProbe("Shared.touchProbe", key: .touchProbe, defaultsKey: "diagnostics-touch-probe"),
     sharedBoolProbe("Shared.returnKeySends", key: .returnKeySends, defaultsKey: "return-key-sends"),
+    sharedBoolProbe("Shared.remoteDictation", key: .remoteDictation, defaultsKey: "remote-dictation"),
     sharedProbe(
       "Shared.dictationShortcut",
       key: .dictationShortcut,

@@ -21,6 +21,8 @@ actor LiveDictation {
     /// The model load this press took, until its model is in hand.
     var load: Task<DictationModel, Error>?
     var results: Task<Void, Never>?
+    let isRemote: Bool
+    var hasWords = false
     var isReleased = false
     /// Interrupted, or the recognizer failed: never held after.
     var failed = false
@@ -32,6 +34,7 @@ actor LiveDictation {
       self.input = input
       self.output = output
       self.sessionToken = sessionToken
+      self.isRemote = input.context != nil
     }
 
     func stopCapture() {
@@ -274,6 +277,28 @@ actor LiveDictation {
   private func recognize(_ recording: Recording) async {
     // Cancelled before it took a model: the next press takes it.
     guard !recording.input.isDiscarded else { return deliver(recording) }
+    if recording.isRemote {
+      guard let context = recording.input.context,
+            let loadServerModel = engine.loadServerModel,
+            let format = recording.capture?.format else {
+        return deliver(recording)
+      }
+      let model = loadServerModel(context)
+      recording.model = model
+      do {
+        let results = try await model.start(recording.input, format)
+        guard !recording.input.isDiscarded else {
+          await model.cancel()
+          return deliver(recording)
+        }
+        DictationLatency.mark("model_ready")
+        collectResults(recording, results: results)
+      } catch {
+        await model.cancel()
+        deliver(recording, failure: error)
+      }
+      return
+    }
     let load = warmModel()
     warm = nil
     recording.load = load
@@ -291,26 +316,35 @@ actor LiveDictation {
       let results = try await model.start(recording.input, format)
       guard !recording.input.isDiscarded else { return deliver(recording) }
       DictationLatency.mark("model_ready")
-      recording.results = Task {
-        var finalized = ""
-        do {
-          for try await result in results {
-            DictationLatency.mark("first_words")
-            if result.isFinal {
-              finalized += result.text
-              recording.output.yield(finalized)
-            } else {
-              recording.output.yield(finalized + result.text)
-            }
-          }
-          self.deliver(recording)
-        } catch {
-          self.deliver(recording, failure: error)
-        }
-      }
+      collectResults(recording, results: results)
     } catch {
       if recording.load == load { recording.load = nil }
       deliver(recording, failure: error)
+    }
+  }
+
+  private func collectResults(_ recording: Recording, results: AsyncThrowingStream<DictationResult, Error>) {
+    recording.results = Task {
+      var finalized = ""
+      do {
+        for try await result in results {
+          DictationLatency.mark("first_words")
+          let text: String
+          if result.isFinal {
+            finalized += result.text
+            text = finalized
+          } else {
+            text = finalized + result.text
+          }
+          if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            recording.hasWords = true
+          }
+          recording.output.yield(text)
+        }
+        self.deliver(recording)
+      } catch {
+        self.deliver(recording, failure: error)
+      }
     }
   }
 
@@ -324,9 +358,11 @@ actor LiveDictation {
 
   /// Ends `recording`'s stream; a failure means no hold after it.
   private func deliver(_ recording: Recording, failure: (any Error)? = nil) {
+    guard !recording.delivered else { return }
     recording.delivered = true
+    guard !recording.input.isDiscarded else { return recording.output.finish() }
     guard let failure else { return recording.output.finish() }
-    if !recording.input.isDiscarded { recording.failed = true }
+    recording.failed = true
     recording.output.finish(throwing: failure)
   }
 
@@ -378,6 +414,12 @@ actor LiveDictation {
     }
   }
 
+  private enum RemoteFinishOutcome: Sendable {
+    case finished
+    case timedOut
+    case cancelled
+  }
+
   private func finish(_ recording: Recording) async {
     finishing[recording.press] = recording
     defer { if finishing[recording.press] === recording { finishing[recording.press] = nil } }
@@ -385,12 +427,78 @@ actor LiveDictation {
     // No more audio. A model still loading gets everything heard so far:
     // letting go right after speaking doesn't lose the words.
     recording.input.end()
-    await recording.recognition?.value
-    await recording.model?.finish()
-    // Finishing ends the results; drain rather than cancel so a routine stop
-    // can't inject a CancellationError into the transcript.
-    await recording.results?.value
+    if recording.isRemote {
+      await finishWithTimeout(recording, timeout: recording.model?.finishTimeout ?? remoteDictationFinishTimeout)
+    } else {
+      await recording.recognition?.value
+      await recording.model?.finish()
+      // Finishing ends the results; drain rather than cancel so a routine stop
+      // can't inject a CancellationError into the transcript.
+      await recording.results?.value
+    }
     release(recording)
+  }
+
+  private func finishWithTimeout(_ recording: Recording, timeout: Duration) async {
+    let operation = Task {
+      await recording.recognition?.value
+      await recording.model?.finish()
+      await recording.results?.value
+    }
+    let outcome = await withTaskGroup(of: RemoteFinishOutcome.self) { group in
+      group.addTask {
+        await operation.value
+        return .finished
+      }
+      group.addTask {
+        do {
+          try await Task.sleep(for: timeout)
+        } catch {
+          await self.cancelFinishTasks(recording)
+          operation.cancel()
+          return .cancelled
+        }
+        await self.timeoutRemoteFinish(recording)
+        operation.cancel()
+        return .timedOut
+      }
+      guard let first = await group.next() else { return RemoteFinishOutcome.finished }
+      group.cancelAll()
+      return first
+    }
+    if outcome == .cancelled {
+      await cancelFinishTasks(recording)
+    }
+  }
+
+  private func timeoutRemoteFinish(_ recording: Recording) async {
+    guard !recording.delivered else {
+      await cancelFinishTasks(recording)
+      return
+    }
+    var retryFile: String?
+    if recording.hasWords {
+      retryFile = nil
+    } else if let model = recording.model, let saveRetryAudio = model.saveRetryAudio {
+      retryFile = await saveRetryAudio()
+    } else {
+      retryFile = nil
+    }
+    guard !recording.delivered else {
+      if let retryFile, let discard = recording.model?.discardTimeoutRetry {
+        await discard(retryFile)
+      }
+      await cancelFinishTasks(recording)
+      return
+    }
+    deliver(recording, failure: DictationError.timedOut(retryFile: retryFile))
+    await cancelFinishTasks(recording)
+  }
+
+  private func cancelFinishTasks(_ recording: Recording) async {
+    recording.recognition?.cancel()
+    recording.results?.cancel()
+    if let model = recording.model { await model.cancel() }
   }
 
   private func discard(_ recording: Recording) async {
@@ -400,7 +508,10 @@ actor LiveDictation {
     recording.recognition?.cancel()
     recording.results?.cancel()
     await recording.model?.cancel()
-    recording.output.finish()
+    if !recording.delivered {
+      recording.delivered = true
+      recording.output.finish()
+    }
     release(recording)
   }
 
@@ -420,6 +531,10 @@ actor LiveDictation {
     // The next press starts warm. A load this press took and never used
     // (cancelled while it loaded) goes back at once, so a press now joins it
     // rather than preparing a second speech model alongside.
-    if recording.load != nil { handBack(recording) } else { _ = warmModel() }
+    if recording.load != nil {
+      handBack(recording)
+    } else if !recording.isRemote {
+      _ = warmModel()
+    }
   }
 }

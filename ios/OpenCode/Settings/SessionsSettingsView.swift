@@ -9,10 +9,13 @@ struct SessionsSettingsView: View {
   /// This server's Open at Launch, and its chosen session's title.
   var openAtLaunch: OpenAtLaunch = OpenAtLaunch.defaultBase.choice
   var openAtLaunchTitle: String?
+  /// The connected server, for per-server Remote Dictation settings.
+  var server: OpenCodeServer? = nil
   var send: (HomeFeature.SettingsAction) -> Void = { _ in }
   @Shared(.returnKeySends) private var returnKeySends = false
   @Shared(.agentSelection) private var agentSelection
   @Shared(.sendVoiceAsAudio) private var sendVoiceAsAudio = false
+  @Shared(.remoteDictation) private var remoteDictation = false
   @Shared(.dictationShortcut) private var dictationShortcut = .default
   @Shared(.newSessionStart) private var newSessionStart = .defaultDirectory
 
@@ -52,6 +55,7 @@ struct SessionsSettingsView: View {
         Toggle("Agent Selection", isOn: Binding(get: { agentSelection }, set: { send(.agentSelectionChanged($0)) }))
           .accessibilityIdentifier("settings-agent-selection")
       }
+      RemoteDictationSettingsSection(server: server, isEnabled: remoteDictation) { send(.remoteDictationChanged($0)) }
       Section {
         Toggle("Send Voice as Audio", isOn: Binding(get: { sendVoiceAsAudio }, set: { send(.sendVoiceAsAudioChanged($0)) }))
           .accessibilityIdentifier("settings-send-voice-as-audio")
