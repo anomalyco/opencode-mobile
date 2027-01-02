@@ -11,6 +11,8 @@ enum DriverCmd: Sendable {
         endpointInner: EndpointInner,
         reply: OneShot<Result<P2pConn, P2pError>>
     )
+    case cancelDial(reply: OneShot<Result<P2pConn, P2pError>>)
+    case stunResolved(ip: [UInt8], port: UInt16)
     case openStream(connID: UInt64, connLife: ConnLifetime, reply: OneShot<Result<P2pStream, P2pError>>)
     case flushTx(connID: UInt64)
     case rxConsumed(connID: UInt64, streamID: UInt16, bytes: UInt64)
@@ -73,27 +75,22 @@ final class CommandQueue: @unchecked Sendable {
     @discardableResult
     func send(_ cmd: DriverCmd) -> Bool {
         lock.lock()
-        guard !closed else {
-            lock.unlock()
-            return false
-        }
+        defer { lock.unlock() }
+        guard !closed else { return false }
         items.append(cmd)
-        let wfd = wakeWriteFD
-        lock.unlock()
-        if wfd >= 0 {
+        if wakeWriteFD >= 0 {
             var byte: UInt8 = 1
-            _ = Darwin.write(wfd, &byte, 1)
+            _ = Darwin.write(wakeWriteFD, &byte, 1)
         }
         return true
     }
 
     func wake() {
         lock.lock()
-        let wfd = closed ? -1 : wakeWriteFD
-        lock.unlock()
-        if wfd >= 0 {
+        defer { lock.unlock() }
+        if !closed, wakeWriteFD >= 0 {
             var byte: UInt8 = 1
-            _ = Darwin.write(wfd, &byte, 1)
+            _ = Darwin.write(wakeWriteFD, &byte, 1)
         }
     }
 
@@ -253,6 +250,7 @@ public final class P2pEndpoint: @unchecked Sendable {
         thread.start()
 
         guard let res = boot.wait(timeout: 10) else {
+            queue.send(.shutdown(done: nil))
             throw P2pError.connectFailed("p2p driver timed out during startup")
         }
         try res.get()
@@ -321,6 +319,7 @@ public final class P2pEndpoint: @unchecked Sendable {
             throw P2pError.connectFailed("p2p driver stopped")
         }
         guard let res = reply.wait(timeout: rem) else {
+            inner.queue.send(.cancelDial(reply: reply))
             throw P2pError.timeout("p2p connect")
         }
         return try res.get()
@@ -509,15 +508,6 @@ private func runDriver(
 
     let ifacesV4 = P2pStun.discoverLocalV4()
     let ifacesV6 = P2pStun.discoverLocalV6()
-    var stunTxID: [UInt8]?
-    if let stunAddr,
-       let target = P2pStun.resolveStunV4(stunAddr),
-       let tx = try? P2pCrypto.randomBytes(count: 12)
-    {
-        let req = P2pStun.buildBindingRequest(txID: tx)
-        sendUdpV4(fd: udp4.fd, ip: target.ip, port: target.port, data: req)
-        stunTxID = tx
-    }
 
     let signal = P2pSignalClient(urls: relays, identity: identity, onWake: { queue.wake() })
     let driver = Driver(
@@ -530,11 +520,18 @@ private func runDriver(
         udp6Port: udp6?.port ?? 0,
         ifacesV4: ifacesV4,
         ifacesV6: ifacesV6,
-        stunTxID: stunTxID,
+        stunTxID: nil,
         signal: signal,
         unusable: unusable
     )
     boot.send(.success(()))
+    if let stunAddr {
+        DispatchQueue.global(qos: .utility).async {
+            if let target = P2pStun.resolveStunV4(stunAddr) {
+                queue.send(.stunResolved(ip: target.ip, port: target.port))
+            }
+        }
+    }
     let done = driver.runLoop()
     driver.shutdownAll()
     done?.send(())
@@ -649,6 +646,20 @@ private final class Driver {
             signal.sendPairLookup(lookupPub: lookupPub, reply: reply)
         case let .dial(serverPub, protocolName, endpointInner, reply):
             dialConn(serverPub: serverPub, protocolName: protocolName, endpointInner: endpointInner, reply: reply)
+        case let .cancelDial(reply):
+            if let (cid, _) = conns.first(where: { $0.value.connectReply === reply }) {
+                closeConn(cid, abortReason: .aborted)
+            } else if case let .success(conn) = reply.peek() {
+                closeConn(conn.connID, abortReason: .aborted)
+            }
+        case let .stunResolved(ip, port):
+            if srflxV4 == nil, stunTxID == nil, udp4FD >= 0,
+               let tx = try? P2pCrypto.randomBytes(count: 12)
+            {
+                let req = P2pStun.buildBindingRequest(txID: tx)
+                sendUdpV4(fd: udp4FD, ip: ip, port: port, data: req)
+                stunTxID = tx
+            }
         case let .openStream(connID, connLife, reply):
             openStream(connID: connID, connLife: connLife, reply: reply)
         case let .flushTx(connID):
@@ -780,6 +791,9 @@ private final class Driver {
             life: life,
             connectReply: reply
         )
+        if let prev = byPeerHex[peerHex], prev != connID {
+            closeConn(prev, abortReason: .aborted)
+        }
         conns[connID] = active
         byPeerHex[peerHex] = connID
         drainConn(connID)
@@ -1085,6 +1099,10 @@ private final class Driver {
                 }
                 if rc == P2pFFI.errClosed {
                     shared.markConnClosed(reason: .remoteClose, retryable: true)
+                } else {
+                    shared.markReset(streamID: sid, code: 0)
+                    P2pFFI.connResetStream(engine: engine, conn: handle, streamID: sid, code: 0, nowNs: nowNs)
+                    sentAny = true
                 }
                 break
             }
@@ -1154,6 +1172,7 @@ private final class Driver {
                         conn.connected = true
                         if let reply = conn.connectReply, let life = conn.life {
                             conn.connectReply = nil
+                            conn.life = nil
                             let p2pConn = P2pConn(
                                 connID: conn.connID,
                                 serverPub: conn.serverPub,

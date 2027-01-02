@@ -42,6 +42,12 @@ final class OneShot<T: Sendable>: @unchecked Sendable {
         cond.unlock()
     }
 
+    func peek() -> T? {
+        cond.lock()
+        defer { cond.unlock() }
+        return value
+    }
+
     func wait(timeout: TimeInterval? = nil) -> T? {
         cond.lock()
         defer { cond.unlock() }
@@ -308,9 +314,21 @@ final class P2pSignalClient: @unchecked Sendable {
 
     // MARK: - Private
 
-    private static func encodeJSON(_ obj: [String: Any]) -> String? {
-        guard let data = try? JSONSerialization.data(withJSONObject: obj) else { return nil }
+    static func encodeJSON(_ obj: [String: Any]) -> String? {
+        guard let data = try? JSONSerialization.data(withJSONObject: obj, options: [.withoutEscapingSlashes]) else {
+            return nil
+        }
         return String(data: data, encoding: .utf8)
+    }
+
+    static func validatedWebSocketURL(_ raw: String) -> URL? {
+        guard let url = URL(string: raw),
+              let scheme = url.scheme?.lowercased(),
+              scheme == "ws" || scheme == "wss",
+              let host = url.host,
+              !host.isEmpty
+        else { return nil }
+        return url
     }
 
     private func sendMessage(_ msg: URLSessionWebSocketTask.Message, requireAuthed: Bool) -> Bool {
@@ -350,7 +368,7 @@ final class P2pSignalClient: @unchecked Sendable {
     private func startDialLocked(attempt: UInt32, now: Date) {
         guard !urls.isEmpty else { return }
         let rawURL = urls[urlIndex % urls.count]
-        guard let url = URL(string: rawURL) else {
+        guard let url = Self.validatedWebSocketURL(rawURL) else {
             scheduleReconnectLocked(attempt: attempt, now: now)
             return
         }

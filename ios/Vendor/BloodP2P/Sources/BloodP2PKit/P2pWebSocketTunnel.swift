@@ -33,13 +33,9 @@ public enum P2pWebSocketTunnel {
     private final class State: @unchecked Sendable {
         private let lock = NSLock()
         private var cancelled = false
-        private var listenFD: Int32
         private var clientFD: Int32 = -1
+        private var clientRefs = 0
         private var stream: P2pByteStream?
-
-        init(listenFD: Int32) {
-            self.listenFD = listenFD
-        }
 
         var isCancelled: Bool {
             lock.lock()
@@ -47,20 +43,49 @@ public enum P2pWebSocketTunnel {
             return cancelled
         }
 
-        func takeListenFD() -> Int32 {
-            lock.lock()
-            defer { lock.unlock() }
-            let fd = listenFD
-            listenFD = -1
-            return fd
-        }
-
+        /// Transfers ownership of `fd` to `State` with an initial refcount of 1.
         func setClientFD(_ fd: Int32) -> Bool {
             lock.lock()
             defer { lock.unlock() }
             if cancelled { return false }
             clientFD = fd
+            clientRefs = 1
             return true
+        }
+
+        func retainClientFD() -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            guard !cancelled, clientFD >= 0, clientRefs > 0 else { return false }
+            clientRefs += 1
+            return true
+        }
+
+        /// Releases one active user of `clientFD`; closes the descriptor only once all users exit
+        /// so `cancel()` can never race `Darwin.close` against an in-flight `recv`/`send`.
+        func releaseClientFD() {
+            lock.lock()
+            guard clientRefs > 0 else {
+                lock.unlock()
+                return
+            }
+            clientRefs -= 1
+            let toClose: Int32
+            if clientRefs == 0 {
+                toClose = clientFD
+                clientFD = -1
+            } else {
+                toClose = -1
+            }
+            lock.unlock()
+            if toClose >= 0 { Darwin.close(toClose) }
+        }
+
+        func shutdownClientWrite() {
+            lock.lock()
+            let cfd = clientFD
+            if cfd >= 0 { Darwin.shutdown(cfd, SHUT_WR) }
+            lock.unlock()
         }
 
         func setStream(_ s: P2pByteStream) -> Bool {
@@ -78,19 +103,14 @@ public enum P2pWebSocketTunnel {
                 return
             }
             cancelled = true
-            let lfd = listenFD
-            listenFD = -1
             let cfd = clientFD
-            clientFD = -1
+            if cfd >= 0 {
+                Darwin.shutdown(cfd, SHUT_RDWR)
+            }
             let s = stream
             stream = nil
             lock.unlock()
 
-            if lfd >= 0 { Darwin.close(lfd) }
-            if cfd >= 0 {
-                Darwin.shutdown(cfd, SHUT_RDWR)
-                Darwin.close(cfd)
-            }
             s?.reset(code: 0)
         }
     }
@@ -145,7 +165,7 @@ public enum P2pWebSocketTunnel {
             throw P2pError.invalidArgument("invalid WebSocket tunnel path")
         }
 
-        let state = State(listenFD: lfd)
+        let state = State()
         let queue = DispatchQueue(label: "ai.opencode.p2p.ws-tunnel", attributes: .concurrent)
         queue.async {
             runAcceptAndBridge(
@@ -174,10 +194,25 @@ public enum P2pWebSocketTunnel {
         queue: DispatchQueue,
         openStream: @escaping @Sendable () throws -> P2pByteStream
     ) {
-        var pfd = pollfd(fd: listenFD, events: Int16(POLLIN), revents: 0)
-        let prc = Darwin.poll(&pfd, 1, acceptTimeoutMs)
+        // Poll in short slices so cancellation exits promptly without closing `listenFD` from another thread.
+        let acceptDeadline = Date(timeIntervalSinceNow: TimeInterval(acceptTimeoutMs) / 1000.0)
+        var ready = false
+        while !state.isCancelled {
+            let remMs = Int32(max(0, min(200, (acceptDeadline.timeIntervalSinceNow * 1000.0).rounded(.up))))
+            if remMs <= 0 { break }
+            var pfd = pollfd(fd: listenFD, events: Int16(POLLIN), revents: 0)
+            let prc = Darwin.poll(&pfd, 1, remMs)
+            if prc < 0 {
+                if errno == EINTR { continue }
+                break
+            }
+            if prc > 0 {
+                ready = (pfd.revents & Int16(POLLIN)) != 0
+                break
+            }
+        }
         let cfd: Int32
-        if prc > 0 && (pfd.revents & Int16(POLLIN)) != 0 {
+        if ready && !state.isCancelled {
             var peer = sockaddr_in()
             var plen = socklen_t(MemoryLayout<sockaddr_in>.size)
             cfd = withUnsafeMutablePointer(to: &peer) { ptr in
@@ -188,9 +223,8 @@ public enum P2pWebSocketTunnel {
         } else {
             cfd = -1
         }
-        // Immediately close the listening socket after at most one accept.
-        let taken = state.takeListenFD()
-        if taken >= 0 { Darwin.close(taken) }
+        // Sole owner of `listenFD`: close immediately after at most one accept.
+        Darwin.close(listenFD)
 
         guard cfd >= 0 else {
             state.cancel()
@@ -203,6 +237,7 @@ public enum P2pWebSocketTunnel {
             Darwin.close(cfd)
             return
         }
+        defer { state.releaseClientFD() }
 
         // Read HTTP upgrade request header block.
         var headerBuf = [UInt8]()
@@ -267,31 +302,47 @@ public enum P2pWebSocketTunnel {
         }
 
         // Stream -> TCP
+        guard state.retainClientFD() else {
+            state.cancel()
+            return
+        }
         queue.async {
-            defer { state.cancel() }
+            defer { state.releaseClientFD() }
             while !state.isCancelled {
                 do {
                     let chunk = try stream.read(maxBytes: 65_536, timeout: nil)
-                    if chunk.isEmpty { return }
-                    if !writeAllFD(cfd, chunk) { return }
+                    if chunk.isEmpty {
+                        state.shutdownClientWrite()
+                        return
+                    }
+                    if !writeAllFD(cfd, chunk) {
+                        state.cancel()
+                        return
+                    }
                 } catch {
+                    state.cancel()
                     return
                 }
             }
         }
 
-        // TCP -> Stream
-        defer { state.cancel() }
+        // TCP -> Stream (do not cancel/reset the stream after a clean EOF half-close)
         var buf = [UInt8](repeating: 0, count: 32 * 1024)
         while !state.isCancelled {
             let n = Darwin.recv(cfd, &buf, buf.count, 0)
-            if n <= 0 {
+            if n < 0 {
+                if errno == EINTR { continue }
+                state.cancel()
+                return
+            }
+            if n == 0 {
                 stream.halfClose()
                 return
             }
             do {
                 try stream.writeAll(Array(buf[0..<n]))
             } catch {
+                state.cancel()
                 return
             }
         }

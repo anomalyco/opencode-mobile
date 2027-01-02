@@ -305,9 +305,9 @@ public final class P2pStream: P2pByteStream, @unchecked Sendable {
         while offset < bytes.count {
             let end = min(offset + P2pConstants.maxFrameBytes, bytes.count)
             try shared.enqueueFrame(Array(bytes[offset..<end]), timeout: 30)
+            sendCmd(.flushTx(connID: connID))
             offset = end
         }
-        sendCmd(.flushTx(connID: connID))
     }
 
     /// Reads up to `maxBytes` of stream payload; returns `[]` on clean remote EOF.

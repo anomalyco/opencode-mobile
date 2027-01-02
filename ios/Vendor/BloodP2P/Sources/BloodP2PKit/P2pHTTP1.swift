@@ -101,12 +101,12 @@ public enum P2pHTTP1 {
         return path
     }
 
-    private static func sanitizeHeaderToken(_ s: String) -> String {
-        s.filter { $0 != "\r" && $0 != "\n" && $0 != ":" }
+    static func sanitizeHeaderToken(_ s: String) -> String {
+        String(s.unicodeScalars.filter { $0 != "\r" && $0 != "\n" && $0 != ":" })
     }
 
-    private static func sanitizeHeaderValue(_ s: String) -> String {
-        s.filter { $0 != "\r" && $0 != "\n" }
+    static func sanitizeHeaderValue(_ s: String) -> String {
+        String(s.unicodeScalars.filter { $0 != "\r" && $0 != "\n" })
     }
 
     /// Reads the request body from `httpBody` or `httpBodyStream` (if present).
@@ -121,7 +121,7 @@ public enum P2pHTTP1 {
         defer { input.close() }
         var out = [UInt8]()
         var buf = [UInt8](repeating: 0, count: 32 * 1024)
-        while input.hasBytesAvailable {
+        while true {
             let n = input.read(&buf, maxLength: buf.count)
             if n < 0 {
                 throw P2pError.connectFailed("failed to read HTTP request body stream")

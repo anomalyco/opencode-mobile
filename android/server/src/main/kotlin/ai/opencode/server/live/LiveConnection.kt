@@ -118,18 +118,26 @@ internal suspend fun requestRedeemPairing(link: OpenCodePairingLink): OpenCodeSe
                 p2pDeviceID = enrolled.deviceID,
             )
             p2pClient.register(paired)
-            val info = request<ServerInfoPayload>(
-                "/api/info",
-                timeout = ServerLinkStore.p2pOnlyProbeTimeout,
-                retry = RetryPolicy.once,
-                followsRedirects = false,
-                isConnectionProbe = true,
-                server = paired,
-            )
-            OpenCodeReadCache.shared.storeServerVersion(info.version, paired.persistenceID)
-            OpenCodeReadCache.shared.storeTerminalSupport(info.capabilities?.persistentPty == true, paired.persistenceID)
+            // The single-use pairing code is already spent; keep the enrolled server
+            // even if this initial metadata probe fails.
+            val info = try {
+                request<ServerInfoPayload>(
+                    "/api/info",
+                    timeout = ServerLinkStore.p2pOnlyProbeTimeout,
+                    retry = RetryPolicy.once,
+                    followsRedirects = false,
+                    isConnectionProbe = true,
+                    server = paired,
+                )
+            } catch (_: OpenCodeClientError) {
+                null
+            }
+            if (info != null) {
+                OpenCodeReadCache.shared.storeServerVersion(info.version, paired.persistenceID)
+                OpenCodeReadCache.shared.storeTerminalSupport(info.capabilities?.persistentPty == true, paired.persistenceID)
+            }
             val hostname = paired.reportedHostname
-                ?: info.hostname?.let { OpenCodeServer.displayName(fromHostname = it) }
+                ?: info?.hostname?.let { OpenCodeServer.displayName(fromHostname = it) }
             return paired.copy(reportedHostname = hostname)
         }
     }

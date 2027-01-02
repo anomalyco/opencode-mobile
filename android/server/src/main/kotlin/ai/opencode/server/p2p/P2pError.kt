@@ -148,6 +148,32 @@ sealed class P2pError(message: String, cause: Throwable? = null) : Exception(mes
     fun toIOException(): IOException = when (this) {
         is Timeout -> SocketTimeoutException(operation)
         is Io -> ioCause
+        is Closed -> when (reason) {
+            CloseReason.Revoked, CloseReason.PolicyDenied, CloseReason.IdentityMismatch ->
+                P2pAuthRejectedException(reason, this)
+            else -> IOException(message, this)
+        }
         else -> IOException(message, this)
     }
+}
+
+class P2pAuthRejectedException(val reason: CloseReason, cause: P2pError.Closed) : IOException(cause.message, cause)
+
+fun Throwable.isP2pAuthRejected(): Boolean {
+    var current: Throwable? = this
+    var depth = 0
+    while (current != null && depth < 16) {
+        if (current is P2pAuthRejectedException) return true
+        if (current is P2pError.Closed && (
+                current.reason == CloseReason.Revoked ||
+                    current.reason == CloseReason.PolicyDenied ||
+                    current.reason == CloseReason.IdentityMismatch
+                )
+        ) {
+            return true
+        }
+        current = current.cause
+        depth += 1
+    }
+    return false
 }

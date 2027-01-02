@@ -39,6 +39,8 @@ internal sealed interface DriverCmd {
         val protocol: String,
         val reply: CompletableFuture<Result<P2pConn>>,
     ) : DriverCmd
+    data class CancelDial(val reply: CompletableFuture<Result<P2pConn>>) : DriverCmd
+    data class StunResolved(val target: InetSocketAddress) : DriverCmd
     data class OpenStream(val connId: Long, val reply: CompletableFuture<Result<P2pStream>>) : DriverCmd
     data class FlushTx(val connId: Long) : DriverCmd
     data class RxConsumed(val connId: Long, val streamId: Int, val bytes: Long) : DriverCmd
@@ -135,7 +137,12 @@ internal class P2pEndpoint private constructor(
         if (!post(DriverCmd.Dial(serverPub.copyOf(), protocol, reply))) {
             throw P2pError.ConnectFailed("p2p driver stopped")
         }
-        return awaitReplyNs(reply, remNs, "p2p connect")
+        return try {
+            awaitReplyNs(reply, remNs, "p2p connect")
+        } catch (e: P2pError) {
+            post(DriverCmd.CancelDial(reply))
+            throw e
+        }
     }
 
     fun shutdownWait(timeout: Duration) {
@@ -180,7 +187,12 @@ internal class P2pEndpoint private constructor(
             ).apply { isDaemon = true }
             thread.start()
 
-            awaitReply(boot, 10.seconds, "p2p driver startup")
+            try {
+                awaitReply(boot, 10.seconds, "p2p driver startup")
+            } catch (e: P2pError) {
+                endpoint.post(DriverCmd.Shutdown(null))
+                throw e
+            }
             return endpoint
         }
     }
@@ -265,16 +277,6 @@ private fun runDriver(
 
     val ifacesV4 = P2pStun.discoverLocalV4()
     val ifacesV6 = P2pStun.discoverLocalV6()
-    var stunTxId: ByteArray? = null
-    if (stunAddr != null) {
-        val target = P2pStun.resolveStunV4(stunAddr)
-        if (target != null) {
-            val tx = P2pCrypto.randomBytes(12)
-            val req = P2pStun.buildBindingRequest(tx)
-            val sent = runCatching { udp4.send(ByteBuffer.wrap(req), target) }.getOrDefault(0)
-            if (sent > 0) stunTxId = tx
-        }
-    }
 
     val wake = { runCatching { selector.wakeup() }; Unit }
     val signal = P2pSignal(relays, identity, wake)
@@ -289,11 +291,24 @@ private fun runDriver(
         udp6Port = udp6Port,
         ifacesV4 = ifacesV4,
         ifacesV6 = ifacesV6,
-        stunTxId = stunTxId,
+        stunTxId = null,
         signal = signal,
         unusable = unusable,
     )
     boot.complete(Result.success(Unit))
+    if (stunAddr != null) {
+        Thread(
+            {
+                val target = P2pStun.resolveStunV4(stunAddr) ?: return@Thread
+                cmdQueue.add(DriverCmd.StunResolved(target))
+                wake()
+            },
+            "opencode-p2p-stun-dns",
+        ).apply {
+            isDaemon = true
+            start()
+        }
+    }
     val done = driver.runLoop()
     driver.shutdownAll()
     done?.complete(Unit)
@@ -374,6 +389,22 @@ private class Driver(
             is DriverCmd.WaitSignalReady -> signal.waitReady(cmd.reply)
             is DriverCmd.PairLookup -> signal.sendPairLookup(cmd.lookupPub, cmd.reply)
             is DriverCmd.Dial -> dialConn(cmd.serverPub, cmd.protocol, cmd.reply)
+            is DriverCmd.CancelDial -> {
+                val pending = conns.values.firstOrNull { it.connectReply === cmd.reply }
+                if (pending != null) {
+                    closeConn(pending.connId, CloseReason.Aborted)
+                } else if (cmd.reply.isDone) {
+                    cmd.reply.getNow(null)?.getOrNull()?.let { closeConn(it.connId, CloseReason.Aborted) }
+                }
+            }
+            is DriverCmd.StunResolved -> {
+                if (srflxV4 == null && stunTxId == null) {
+                    val tx = P2pCrypto.randomBytes(12)
+                    val req = P2pStun.buildBindingRequest(tx)
+                    val sent = runCatching { udp4.send(ByteBuffer.wrap(req), cmd.target) }.getOrDefault(0)
+                    if (sent > 0) stunTxId = tx
+                }
+            }
             is DriverCmd.OpenStream -> openStream(cmd.connId, cmd.reply)
             is DriverCmd.FlushTx -> if (flushConnTx(cmd.connId)) drainConn(cmd.connId)
             is DriverCmd.RxConsumed -> {
@@ -471,6 +502,10 @@ private class Driver(
             closeInfo = AtomicReference(null),
             connectReply = reply,
         )
+        val prev = byPeerHex[peerHex]
+        if (prev != null && prev != connId) {
+            closeConn(prev, CloseReason.Aborted)
+        }
         conns[connId] = active
         byPeerHex[peerHex] = connId
         drainConn(connId)
@@ -571,8 +606,15 @@ private class Driver(
                     }
                     continue
                 }
+                if (rc == BloodP2pNative.BP_ERR_FULL || rc == BloodP2pNative.BP_ERR_WOULD_BLOCK) {
+                    break
+                }
                 if (rc == BloodP2pNative.BP_ERR_CLOSED) {
                     shared.markConnClosed(CloseReason.RemoteClose, true)
+                } else {
+                    shared.markReset(sid, 0)
+                    BloodP2pNative.connResetStream(engine, conn.handle, sid, 0, nowNs)
+                    sentAny = true
                 }
                 break
             }

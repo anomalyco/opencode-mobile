@@ -9,6 +9,7 @@ nonisolated final class P2pIdentityStore: Sendable {
 
   private let storage: KeychainStorage
   private let cached = Mutex<[UInt8]?>(nil)
+  private let ioLock = NSLock()
 
   init(storage: KeychainStorage) {
     self.storage = storage
@@ -31,6 +32,11 @@ nonisolated final class P2pIdentityStore: Sendable {
   }
 
   func loadOrCreateSeed() throws -> [UInt8] {
+    if let existing = cached.withLock({ $0 }) {
+      return existing
+    }
+    ioLock.lock()
+    defer { ioLock.unlock() }
     if let existing = cached.withLock({ $0 }) {
       return existing
     }

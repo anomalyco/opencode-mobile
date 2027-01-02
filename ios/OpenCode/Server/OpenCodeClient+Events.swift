@@ -757,6 +757,12 @@ nonisolated extension OpenCodeClient {
             AppLog.stream.notice("Event stream \(expiry == .connect ? "didn’t open" : "went silent"); reconnecting")
             DiagnosticsRecorder.shared.recordLink("sse_watchdog", detail: expiry.rawValue)
             error = OpenCodeClientError.unreachable(.timedOut)
+          } else if server.isP2PURL,
+                    (error as NSError).domain == NSURLErrorDomain,
+                    (error as NSError).code == URLError.userAuthenticationRequired.rawValue {
+            var rejected = OpenCodeClientError(message: OpenCodeClientError.rejectedCredentialsMessage, statusCode: 401)
+            rejected.urlErrorCode = URLError.userAuthenticationRequired.rawValue
+            error = rejected
           }
           endedWith = error
           await batches.flush()

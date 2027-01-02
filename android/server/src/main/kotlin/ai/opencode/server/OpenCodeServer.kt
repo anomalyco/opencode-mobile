@@ -264,7 +264,20 @@ data class OpenCodeServer(
         val old = saved.firstOrNull { supersedes(it) || keepingSpellings(it).persistenceID == it.persistenceID } ?: return this
         // A name the user gave wins over the one the computer reports.
         // A freshly reported hostname replaces an older one.
-        return keepingSpellings(old).copy(name = old.name ?: name, headers = headers.ifEmpty { old.headers }, reportedHostname = reportedHostname ?: old.reportedHostname)
+        val base = keepingSpellings(old)
+        val oldHttp = old.candidateURLs.filter(::isHTTPURL)
+        val keepHttpFallback = !directHTTP && isP2POnly && effectiveP2PPub != null &&
+            effectiveP2PPub == old.effectiveP2PPub && oldHttp.isNotEmpty()
+        return base.copy(
+            name = old.name ?: name,
+            headers = headers.ifEmpty { old.headers },
+            reportedHostname = reportedHostname ?: old.reportedHostname,
+            p2pServerPub = if (!directHTTP) (p2pServerPub ?: old.p2pServerPub) else p2pServerPub,
+            p2pRelays = if (!directHTTP) p2pRelays.ifEmpty { old.p2pRelays } else p2pRelays,
+            p2pDeviceID = if (!directHTTP) (p2pDeviceID ?: old.p2pDeviceID) else p2pDeviceID,
+            alternateURLs = if (keepHttpFallback) oldHttp else base.alternateURLs,
+            password = if (keepHttpFallback && password.isEmpty()) old.password else password,
+        )
     }
 
     private fun keepingSpellings(old: OpenCodeServer): OpenCodeServer {

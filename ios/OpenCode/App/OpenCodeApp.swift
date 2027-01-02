@@ -51,7 +51,6 @@ struct OpenCodeApp: App {
     // The transcript cache (up to 16 sessions, 4 MB) decodes off the main
     // thread while UIKit connects the scene; the store's first read takes it.
     if !isTesting {
-      URLProtocol.registerClass(P2pURLProtocol.self)
       HomeSnapshotCache.startPrefetch()
       @Dependency(\.transcriptCachePersistence) var transcriptCache
       transcriptCache.prefetch()

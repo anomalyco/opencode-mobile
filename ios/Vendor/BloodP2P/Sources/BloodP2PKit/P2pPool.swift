@@ -22,8 +22,12 @@ public struct P2pTarget: Sendable, Equatable, Hashable {
 /// - Also stores a `serverPubHex -> [String]` relay registry for `URLProtocol` lookups.
 public final class P2pPool: @unchecked Sendable {
     private struct ConnKey: Hashable {
-        let clientSeed: [UInt8]
-        let serverPub: [UInt8]
+        let clientPubHex: String
+        let serverPubHex: String
+    }
+
+    private static func clientKey(for seed: [UInt8]) throws -> String {
+        P2pCrypto.hexEncode(try P2pCrypto.ed25519PublicKey(seed: seed))
     }
 
     private final class Gate<T: Sendable>: @unchecked Sendable {
@@ -68,7 +72,7 @@ public final class P2pPool: @unchecked Sendable {
     }
 
     private let lock = NSLock()
-    private var endpoints: [[UInt8]: [EndpointEntry]] = [:]
+    private var endpoints: [String: [EndpointEntry]] = [:]
     private var conns: [ConnKey: ConnSlot] = [:]
     private var relayRegistry: [String: [String]] = [:]
 
@@ -94,26 +98,32 @@ public final class P2pPool: @unchecked Sendable {
 
     public func registerRelays(serverPubHex: String, relays: [String]) {
         let key = serverPubHex.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !key.isEmpty else { return }
+        guard (try? P2pCrypto.hexDecodeExact(key, count: 32)) != nil else { return }
         let cleaned = relays
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-        guard !cleaned.isEmpty else { return }
         lock.lock()
-        var existing = relayRegistry[key] ?? []
-        for url in cleaned where !existing.contains(url) {
-            existing.append(url)
+        if cleaned.isEmpty {
+            if relayRegistry[key] == nil {
+                relayRegistry[key] = [P2pConstants.defaultRelayURL]
+            }
+        } else {
+            var existing = relayRegistry[key] ?? []
+            for url in cleaned where !existing.contains(url) {
+                existing.append(url)
+            }
+            relayRegistry[key] = existing
         }
-        relayRegistry[key] = existing
         lock.unlock()
     }
 
-    public func relays(forServerPubHex serverPubHex: String) -> [String] {
+    /// Returns registered relay URLs for `serverPubHex`, or `nil` if the peer has not been registered.
+    public func relays(forServerPubHex serverPubHex: String) -> [String]? {
         let key = serverPubHex.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         lock.lock()
-        let stored = relayRegistry[key] ?? []
+        let stored = relayRegistry[key]
         lock.unlock()
-        return Self.normalizeRelays(stored)
+        return stored
     }
 
     public func pairWithToken(
@@ -125,7 +135,8 @@ public final class P2pPool: @unchecked Sendable {
         platform: String
     ) throws -> EnrolledServer {
         let normalized = Self.normalizeRelays(relays)
-        let (ep, existed) = try getOrBindEndpoint(clientSeed: clientSeed, relays: normalized)
+        let clientPubHex = try Self.clientKey(for: clientSeed)
+        let (ep, existed) = try getOrBindEndpoint(clientSeed: clientSeed, clientPubHex: clientPubHex, relays: normalized)
         do {
             let enrolled = try P2pPairing.pairOnEndpoint(
                 ep,
@@ -137,22 +148,27 @@ public final class P2pPool: @unchecked Sendable {
                 platform: platform
             )
             if !ep.isUsable {
-                evictEndpoint(clientSeed: clientSeed, target: ep)
+                evictEndpoint(clientPubHex: clientPubHex, target: ep)
             }
             registerRelays(serverPubHex: enrolled.serverPubHex, relays: enrolled.relayURLs)
             return enrolled
         } catch {
             if !ep.isUsable {
-                evictEndpoint(clientSeed: clientSeed, target: ep)
+                evictEndpoint(clientPubHex: clientPubHex, target: ep)
             } else if !existed {
-                dropEndpointIfUnused(clientSeed: clientSeed, target: ep)
+                dropEndpointIfUnused(clientPubHex: clientPubHex, target: ep)
             }
             throw error
         }
     }
 
     public func getOrConnect(target: P2pTarget, timeout: TimeInterval = 15) throws -> P2pConn {
-        let key = ConnKey(clientSeed: target.clientSeed, serverPub: target.serverPub)
+        let serverPubHex = target.serverPubHex
+        guard relays(forServerPubHex: serverPubHex) != nil else {
+            throw P2pError.connectFailed("unregistered p2p peer")
+        }
+        let clientPubHex = try Self.clientKey(for: target.clientSeed)
+        let key = ConnKey(clientPubHex: clientPubHex, serverPubHex: serverPubHex)
         let deadline = Date(timeIntervalSinceNow: max(0, timeout))
 
         while true {
@@ -194,7 +210,8 @@ public final class P2pPool: @unchecked Sendable {
         do {
             return try conn.openStream()
         } catch P2pError.closed {
-            invalidateIfClosed(key: ConnKey(clientSeed: target.clientSeed, serverPub: target.serverPub), stale: conn)
+            let clientPubHex = try Self.clientKey(for: target.clientSeed)
+            invalidateIfSame(key: ConnKey(clientPubHex: clientPubHex, serverPubHex: target.serverPubHex), stale: conn)
             let rem = deadline.timeIntervalSinceNow
             guard rem > 0 else { throw P2pError.timeout("p2p open_stream") }
             let fresh = try getOrConnect(target: target, timeout: rem)
@@ -228,13 +245,13 @@ public final class P2pPool: @unchecked Sendable {
         a.contains { b.contains($0) }
     }
 
-    private func getOrBindEndpoint(clientSeed: [UInt8], relays: [String]) throws -> (P2pEndpoint, Bool) {
+    private func getOrBindEndpoint(clientSeed: [UInt8], clientPubHex: String, relays: [String]) throws -> (P2pEndpoint, Bool) {
         while true {
             var dead = [P2pEndpoint]()
             var waiter: (Gate<P2pEndpoint>, [String])?
 
             lock.lock()
-            var entries = endpoints[clientSeed] ?? []
+            var entries = endpoints[clientPubHex] ?? []
             entries.removeAll { entry in
                 if case let .ready(ep) = entry.slot, !ep.isUsable {
                     dead.append(ep)
@@ -251,7 +268,7 @@ public final class P2pPool: @unchecked Sendable {
                     entries[idx].relays.append(url)
                 }
                 let slot = entries[idx].slot
-                endpoints[clientSeed] = entries
+                endpoints[clientPubHex] = entries
                 lock.unlock()
 
                 for ep in dead { ep.shutdownWait(timeout: 0.2) }
@@ -265,11 +282,11 @@ public final class P2pPool: @unchecked Sendable {
             } else {
                 let gate = Gate<P2pEndpoint>()
                 entries.append(EndpointEntry(relays: relays, slot: .binding(gate)))
-                endpoints[clientSeed] = entries
+                endpoints[clientPubHex] = entries
                 lock.unlock()
 
                 for ep in dead { ep.shutdownWait(timeout: 0.2) }
-                let ep = try bindAndStore(clientSeed: clientSeed, relays: relays, gate: gate)
+                let ep = try bindAndStore(clientSeed: clientSeed, clientPubHex: clientPubHex, relays: relays, gate: gate)
                 return (ep, false)
             }
 
@@ -287,12 +304,17 @@ public final class P2pPool: @unchecked Sendable {
         }
     }
 
-    private func bindAndStore(clientSeed: [UInt8], relays: [String], gate: Gate<P2pEndpoint>) throws -> P2pEndpoint {
+    private func bindAndStore(
+        clientSeed: [UInt8],
+        clientPubHex: String,
+        relays: [String],
+        gate: Gate<P2pEndpoint>
+    ) throws -> P2pEndpoint {
         do {
             let ep = try P2pEndpoint.bind(clientSeed: clientSeed, relays: relays)
             var merged: [String]?
             lock.lock()
-            if var entries = endpoints[clientSeed],
+            if var entries = endpoints[clientPubHex],
                let idx = entries.firstIndex(where: {
                    if case let .binding(g) = $0.slot { return g === gate }
                    return false
@@ -300,76 +322,78 @@ public final class P2pPool: @unchecked Sendable {
             {
                 entries[idx].slot = .ready(ep)
                 merged = entries[idx].relays
-                endpoints[clientSeed] = entries
+                endpoints[clientPubHex] = entries
             }
             lock.unlock()
             if let merged { ep.addRelays(merged) }
             gate.resolve(.success(ep))
             return ep
         } catch let err as P2pError {
-            removeBindingGate(clientSeed: clientSeed, gate: gate)
+            removeBindingGate(clientPubHex: clientPubHex, gate: gate)
             gate.resolve(.failure(err))
             throw err
         } catch {
             let wrapped = P2pError.connectFailed(error.localizedDescription)
-            removeBindingGate(clientSeed: clientSeed, gate: gate)
+            removeBindingGate(clientPubHex: clientPubHex, gate: gate)
             gate.resolve(.failure(wrapped))
             throw wrapped
         }
     }
 
-    private func removeBindingGate(clientSeed: [UInt8], gate: Gate<P2pEndpoint>) {
+    private func removeBindingGate(clientPubHex: String, gate: Gate<P2pEndpoint>) {
         lock.lock()
-        if var entries = endpoints[clientSeed] {
+        if var entries = endpoints[clientPubHex] {
             entries.removeAll {
                 if case let .binding(g) = $0.slot { return g === gate }
                 return false
             }
-            endpoints[clientSeed] = entries.isEmpty ? nil : entries
+            endpoints[clientPubHex] = entries.isEmpty ? nil : entries
         }
         lock.unlock()
     }
 
-    private func evictEndpoint(clientSeed: [UInt8], target: P2pEndpoint) {
+    private func evictEndpoint(clientPubHex: String, target: P2pEndpoint) {
         var removed: P2pEndpoint?
         lock.lock()
-        if var entries = endpoints[clientSeed],
+        if var entries = endpoints[clientPubHex],
            let idx = entries.firstIndex(where: {
                if case let .ready(ep) = $0.slot { return ep.sameEndpoint(target) }
                return false
            })
         {
             if case let .ready(ep) = entries.remove(at: idx).slot { removed = ep }
-            endpoints[clientSeed] = entries.isEmpty ? nil : entries
+            endpoints[clientPubHex] = entries.isEmpty ? nil : entries
         }
         lock.unlock()
         removed?.shutdownWait(timeout: 0.2)
     }
 
-    private func dropEndpointIfUnused(clientSeed: [UInt8], target: P2pEndpoint) {
+    private func dropEndpointIfUnused(clientPubHex: String, target: P2pEndpoint) {
         var removed: P2pEndpoint?
         lock.lock()
-        let hasConns = conns.values.contains { slot in
-            if case let .connected(_, ep) = slot { return ep.sameEndpoint(target) }
-            return false
+        let hasConns = conns.contains { key, slot in
+            switch slot {
+            case let .connected(_, ep): return ep.sameEndpoint(target)
+            case .connecting: return key.clientPubHex == clientPubHex
+            }
         }
         if !hasConns,
-           var entries = endpoints[clientSeed],
+           var entries = endpoints[clientPubHex],
            let idx = entries.firstIndex(where: {
                if case let .ready(ep) = $0.slot { return ep.sameEndpoint(target) }
                return false
            })
         {
             if case let .ready(ep) = entries.remove(at: idx).slot { removed = ep }
-            endpoints[clientSeed] = entries.isEmpty ? nil : entries
+            endpoints[clientPubHex] = entries.isEmpty ? nil : entries
         }
         lock.unlock()
         removed?.shutdownWait(timeout: 0.2)
     }
 
-    private func invalidateIfClosed(key: ConnKey, stale: P2pConn) {
+    private func invalidateIfSame(key: ConnKey, stale: P2pConn) {
         lock.lock()
-        if case let .connected(conn, _) = conns[key], conn.isClosed || stale.isClosed {
+        if case let .connected(conn, _) = conns[key], conn === stale || conn.isClosed {
             conns.removeValue(forKey: key)
         }
         lock.unlock()
@@ -390,21 +414,21 @@ public final class P2pPool: @unchecked Sendable {
         let relays = Self.normalizeRelays(target.relays)
         let ep: P2pEndpoint
         do {
-            ep = try getOrBindEndpoint(clientSeed: target.clientSeed, relays: relays).0
+            ep = try getOrBindEndpoint(clientSeed: target.clientSeed, clientPubHex: key.clientPubHex, relays: relays).0
         } catch let err as P2pError {
             finishDialError(key: key, gate: gate, error: err)
             throw err
         }
         do {
             let conn = try ep.connect(serverPub: target.serverPub, protocolName: P2pConstants.httpALPN, timeout: rem)
-            if !ep.isUsable { evictEndpoint(clientSeed: target.clientSeed, target: ep) }
+            if !ep.isUsable { evictEndpoint(clientPubHex: key.clientPubHex, target: ep) }
             lock.lock()
             conns[key] = .connected(conn: conn, endpoint: ep)
             lock.unlock()
             gate.resolve(.success(conn))
             return conn
         } catch let err as P2pError {
-            if !ep.isUsable { evictEndpoint(clientSeed: target.clientSeed, target: ep) }
+            if !ep.isUsable { evictEndpoint(clientPubHex: key.clientPubHex, target: ep) }
             finishDialError(key: key, gate: gate, error: err)
             throw err
         }

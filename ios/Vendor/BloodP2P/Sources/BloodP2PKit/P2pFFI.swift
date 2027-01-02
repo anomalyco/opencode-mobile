@@ -22,7 +22,7 @@ public enum P2pFFI {
         return key
     }()
 
-    private static let monoStartNs: UInt64 = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)
+    private static let monoStartNs: UInt64 = clock_gettime_nsec_np(CLOCK_MONOTONIC)
 
     /// Registers the calling OS thread with the Blood runtime once; automatically calls
     /// `blood_p2p_thread_leave()` when the thread exits.
@@ -37,7 +37,7 @@ public enum P2pFFI {
 
     /// Monotonic nanoseconds starting at `1_000_000_000` (matching `opencode-p2p`).
     public static func nowMonoNs() -> UInt64 {
-        let now = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)
+        let now = clock_gettime_nsec_np(CLOCK_MONOTONIC)
         let elapsed = now >= monoStartNs ? (now - monoStartNs) : 0
         let (sum, overflow) = UInt64(1_000_000_000).addingReportingOverflow(elapsed)
         return overflow ? UInt64.max : sum

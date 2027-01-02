@@ -236,4 +236,90 @@ class P2pUpgradeTests {
         assertTrue(failed)
         assertNull(store.state.savedServers.value.single().p2pServerPub)
     }
+
+    @Test
+    fun upgradeCancellationClearsInFlightWithoutRecordingSuccess() = runTest {
+        var cancelled = false
+        var succeeded = false
+        var failed = false
+        val effects = detachedScope(coroutineContext)
+        val store = shared.appStore(loadingState(baseServer), effects) {
+            this[Clock] = ImmediateClock()
+            this[OpenCodeClient] = OpenCodeClient.testValue.copy(
+                serverInfo = { _, _ -> throw kotlinx.coroutines.CancellationException("cancelled") },
+            )
+            this[P2pClient] = P2pClient(
+                isAvailable = { true },
+                publicKeyHex = { clientPubHex },
+                pair = { _, _, _ -> throw P2pError.LibraryUnavailable() },
+                shouldAttemptUpgrade = { true },
+                recordUpgradeFailure = { failed = true },
+                recordUpgradeSuccess = { succeeded = true },
+                recordUpgradeCancelled = { cancelled = true },
+            )
+        }
+        store.exhaustive = false
+        store.send(AppFeature.Action.HomeResponse(1, Result.success(emptySnapshot)))
+        store.finish()
+        assertTrue(cancelled)
+        assertFalse(succeeded)
+        assertFalse(failed)
+    }
+
+    @Test
+    fun taskTriggersUpgradeForRestoredHome() = runTest {
+        val effects = detachedScope(coroutineContext)
+        val initial = loadingState(baseServer).copy(
+            connection = AppFeature.State.Connection.Idle,
+            home = ai.opencode.feature.drawer.HomeFeature.State(server = baseServer, snapshot = emptySnapshot),
+        )
+        val store = shared.appStore(initial, effects) {
+            this[Clock] = ImmediateClock()
+            this[OpenCodeClient] = OpenCodeClient.testValue.copy(
+                serverInfo = { _, _ -> OpenCodeServerInfo(version = "2.1.0", p2pPairing = true, relays = relays) },
+                registerDeviceKey = { _, _, _, _ ->
+                    OpenCodeDeviceSelfKey(id = "dev_42", serverPub = pubHex, relays = relays)
+                },
+            )
+            this[P2pClient] = P2pClient(
+                isAvailable = { true },
+                publicKeyHex = { clientPubHex },
+                pair = { _, _, _ -> throw P2pError.LibraryUnavailable() },
+                shouldAttemptUpgrade = { true },
+            )
+        }
+        store.exhaustive = false
+        store.send(AppFeature.Action.Task)
+        store.receive(AppFeature.Action.P2pUpgradeSucceeded(baseServer.persistenceID, pubHex, relays, "dev_42"))
+        store.finish()
+        assertEquals(pubHex, store.state.home?.server?.p2pServerPub)
+    }
+
+    @Test
+    fun editingServerUrlClearsP2pFields() = runTest {
+        val upgraded = baseServer.copy(
+            p2pServerPub = pubHex,
+            p2pRelays = relays,
+            p2pDeviceID = "dev_42",
+        )
+        val effects = detachedScope(coroutineContext)
+        val initial = loadingState(upgraded).load(upgraded).copy(
+            connection = AppFeature.State.Connection.Idle,
+            editingSavedServer = upgraded,
+            isEditingServer = true,
+            serverURL = "https://other.example.com",
+        )
+        val store = shared.appStore(initial, effects) {
+            this[Clock] = ImmediateClock()
+            this[OpenCodeClient] = OpenCodeClient.testValue.copy(
+                health = { throw OpenCodeClientError("offline") },
+            )
+        }
+        store.exhaustive = false
+        store.send(AppFeature.Action.ConnectButtonTapped)
+        assertNull(store.state.p2pServerPub)
+        assertTrue(store.state.p2pRelays.isEmpty())
+        assertNull(store.state.p2pDeviceID)
+        store.finish()
+    }
 }

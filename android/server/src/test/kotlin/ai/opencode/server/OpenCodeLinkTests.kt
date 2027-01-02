@@ -217,4 +217,135 @@ class OpenCodeLinkTests {
             legacy.close()
         }
     }
+
+    @Test
+    fun poolRejectsUnregisteredPeers() {
+        val pool = ai.opencode.server.p2p.P2pPool()
+        val seed = ByteArray(32) { 0x11 }
+        val peerPub = ai.opencode.server.p2p.P2pCrypto.hexDecodeExact(pub, 32)
+        assertNull(pool.relaysFor(pub))
+        try {
+            pool.openHttpStream(peerPub, listOf("wss://p2p.anoma.ly/ws"), seed, 1.seconds)
+            fail("Expected unregistered peer to be rejected")
+        } catch (e: P2pError.ConnectFailed) {
+            assertTrue(e.message.orEmpty().contains("unregistered"))
+        }
+        pool.registerRelays(pub, emptyList())
+        assertEquals(listOf(ai.opencode.server.p2p.DEFAULT_RELAY_URL), pool.relaysFor(pub))
+    }
+
+    @Test
+    fun revokedAndPolicyDeniedMapTo401() {
+        for (reason in listOf(
+            ai.opencode.server.p2p.CloseReason.Revoked,
+            ai.opencode.server.p2p.CloseReason.PolicyDenied,
+            ai.opencode.server.p2p.CloseReason.IdentityMismatch,
+        )) {
+            val io = P2pError.Closed(reason, retryable = false).toIOException()
+            assertTrue(reason.name, io is ai.opencode.server.p2p.P2pAuthRejectedException)
+            val mapped = ai.opencode.server.live.transportError(io, null)
+            assertEquals(reason.name, 401, mapped.statusCode)
+        }
+        val transient = P2pError.Closed(ai.opencode.server.p2p.CloseReason.IdleTimeout, retryable = true).toIOException()
+        assertNull(ai.opencode.server.live.transportError(transient, null).statusCode)
+    }
+
+    @Test
+    fun serverInfoIdentifiesIgnoresP2pCandidateForPasswordlessLan() {
+        val lanUpgraded = OpenCodeServer(
+            url = "http://192.168.1.20:4096",
+            username = "opencode",
+            password = "",
+            p2pServerPub = pub,
+            p2pRelays = listOf("wss://p2p.anoma.ly/ws"),
+        )
+        val info = ai.opencode.server.live.ServerInfoPayload(
+            version = "2.1.0",
+            pid = 1,
+            urls = listOf("http://192.168.1.20:4096"),
+        )
+        assertTrue(info.identifies(lanUpgraded))
+    }
+
+    @Test
+    fun repairingOverP2pPreservesHttpFallbackAndPersistenceId() {
+        val upgraded = OpenCodeServer(
+            url = "http://192.168.1.20:4096",
+            username = "opencode",
+            password = "secret",
+            name = "Home Box",
+            p2pServerPub = pub,
+            p2pRelays = listOf("wss://old.example/ws"),
+            p2pDeviceID = "dev_old",
+        )
+        val repaired = OpenCodeServer(
+            url = "p2p://$pub",
+            username = "opencode",
+            password = "",
+            p2pServerPub = pub,
+            p2pRelays = listOf("wss://new.example/ws"),
+            p2pDeviceID = "dev_new",
+        ).keepingLocalSettings(listOf(upgraded))
+
+        assertEquals(upgraded.persistenceID, repaired.persistenceID)
+        assertEquals("Home Box", repaired.name)
+        assertEquals("secret", repaired.password)
+        assertEquals("dev_new", repaired.p2pDeviceID)
+        assertEquals(listOf("wss://new.example/ws"), repaired.p2pRelays)
+        assertEquals(listOf("http://192.168.1.20:4096"), repaired.alternateURLs)
+    }
+
+    @Test
+    fun upgradeBackoffRecordCancelledPreservesBackoff() {
+        var now = 1_000L
+        val backoff = ai.opencode.server.p2p.UpgradeBackoff { now }
+        backoff.recordFailure("s1")
+        assertFalse(backoff.shouldAttempt("s1"))
+        backoff.recordInFlight("s1")
+        backoff.recordCancelled("s1")
+        // Still backed off (5 minutes), not wiped.
+        assertFalse(backoff.shouldAttempt("s1"))
+        now += 5 * 60 * 1000L
+        assertTrue(backoff.shouldAttempt("s1"))
+    }
+
+    @Test
+    fun streamReturnsEofBeforeSubsequentConnCloseError() {
+        val shared = ai.opencode.server.p2p.StreamShared()
+        val stream = ai.opencode.server.p2p.P2pStream(1L, 0, shared) {}
+        shared.markRemoteEof()
+        shared.markConnClosed(ai.opencode.server.p2p.CloseReason.RemoteClose, retryable = false)
+        assertNull(stream.readFrame(1.seconds))
+        assertEquals(-1, stream.inputStream.read(ByteArray(16)))
+    }
+
+    @Test
+    fun redeemPairingKeepsEnrolledServerWhenInitialInfoProbeFails() = runTest {
+        val link = OpenCodePairingLink(origin = "", code = token, name = "Studio")
+        val enrolled = ai.opencode.server.p2p.EnrolledServer(
+            serverPub = ai.opencode.server.p2p.P2pCrypto.hexDecodeExact(pub, 32),
+            serverPubHex = pub,
+            deviceID = "dev_99",
+            assignedName = "Pixel",
+            relayURLs = listOf("wss://p2p.anoma.ly/ws"),
+            serverName = "studio-box",
+            ext = null,
+        )
+        val failingClient = okhttp3.OkHttpClient.Builder()
+            .addInterceptor { throw java.io.IOException("probe failed") }
+            .build()
+        val server = withDependenciesSuspending({
+            this[OpenCodeTransport] = OpenCodeTransport(failingClient, failingClient, failingClient, failingClient)
+            this[P2pClient] = P2pClient(
+                isAvailable = { true },
+                pair = { _, _, _ -> enrolled },
+                register = {},
+            )
+        }) {
+            OpenCodeClient.liveValue.redeemPairing(link)
+        }
+        assertEquals("p2p://$pub", server.url)
+        assertEquals("dev_99", server.p2pDeviceID)
+        assertEquals("studio-box", server.reportedHostname)
+    }
 }

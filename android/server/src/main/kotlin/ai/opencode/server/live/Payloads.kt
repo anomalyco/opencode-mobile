@@ -150,11 +150,12 @@ internal data class ServerInfoPayload(
      */
     fun identifies(server: OpenCodeServer): Boolean {
         if (server.isP2PURL) return true
-        if (server.password.isNotEmpty() || server.candidateURLs.size <= 1) return true
-        val others = server.candidateURLs.filter { it != server.url }
+        val httpCandidates = server.candidateURLs.filterNot(OpenCodeServer::isP2PURL)
+        if (server.password.isNotEmpty() || httpCandidates.size <= 1) return true
+        val others = httpCandidates.filter { it != server.url }
         if (!isLocal(server.url)) {
             val listed = urls ?: return true
-            return overlap(listed, server.candidateURLs)
+            return overlap(listed, httpCandidates)
         }
         val remote = others.filter { !isLocal(it) }
         val listed = urls ?: return remote.isEmpty()

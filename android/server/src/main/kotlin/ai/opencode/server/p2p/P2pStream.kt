@@ -211,8 +211,8 @@ internal class P2pStream(
                     credit = frame.size.toLong()
                     break
                 }
-                shared.rxError?.let { throw it.toP2pError() }
                 if (shared.remoteEof) return null
+                shared.rxError?.let { throw it.toP2pError() }
                 if (shared.handleClosed || shared.localReset) {
                     throw P2pError.Io(SocketException("p2p stream closed"))
                 }
@@ -271,8 +271,8 @@ internal class P2pStream(
                     taken = take
                     break
                 }
-                shared.rxError?.let { throw it.toIOException() }
                 if (shared.remoteEof) return -1
+                shared.rxError?.let { throw it.toIOException() }
                 if (shared.handleClosed || shared.localReset) throw SocketException("Socket closed")
                 try {
                     if (deadlineNs != null) {

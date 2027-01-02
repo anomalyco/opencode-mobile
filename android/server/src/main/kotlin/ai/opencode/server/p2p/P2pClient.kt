@@ -21,6 +21,7 @@ data class P2pClient(
     val recordUpgradeInFlight: (serverID: String) -> Unit = {},
     val recordUpgradeFailure: (serverID: String) -> Unit = {},
     val recordUpgradeSuccess: (serverID: String) -> Unit = {},
+    val recordUpgradeCancelled: (serverID: String) -> Unit = {},
 ) {
     companion object Key : DependencyKey<P2pClient> {
         fun defaultDeviceName(): String {
@@ -79,6 +80,7 @@ data class P2pClient(
                 recordUpgradeInFlight = backoff::recordInFlight,
                 recordUpgradeFailure = backoff::recordFailure,
                 recordUpgradeSuccess = backoff::recordSuccess,
+                recordUpgradeCancelled = backoff::recordCancelled,
             )
         }
 
@@ -123,5 +125,10 @@ internal class UpgradeBackoff(private val nowMs: () -> Long = { System.currentTi
     fun recordSuccess(serverID: String) = synchronized(lock) {
         entries.remove(serverID)
         Unit
+    }
+
+    fun recordCancelled(serverID: String) = synchronized(lock) {
+        val prev = entries[serverID] ?: return@synchronized
+        entries[serverID] = prev.copy(inFlight = false)
     }
 }

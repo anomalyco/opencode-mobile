@@ -154,11 +154,12 @@ nonisolated extension OpenCodeClient {
     /// `p2p://` connection is already cryptographically pinned to `server_pub`.
     func identifies(_ server: OpenCodeServer) -> Bool {
       if server.isP2PURL { return true }
-      guard server.password.isEmpty, server.candidateURLs.count > 1 else { return true }
-      let others = server.candidateURLs.filter { $0 != server.url }
+      let httpCandidates = server.candidateURLs.filter { OpenCodeServer.parseP2PURL($0) == nil }
+      guard server.password.isEmpty, httpCandidates.count > 1 else { return true }
+      let others = httpCandidates.filter { $0 != server.url }
       guard Self.isLocal(server.url) else {
         guard let urls else { return true }
-        return Self.overlap(urls, server.candidateURLs)
+        return Self.overlap(urls, httpCandidates)
       }
       let remote = others.filter { !Self.isLocal($0) }
       guard let urls else { return remote.isEmpty }

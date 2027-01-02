@@ -433,7 +433,8 @@ class ServerLinkStore(
          * under a second, even through a relay; a blackholed address shouldn't hold the others up.
          */
         val probeTimeout: Duration = 3.5.seconds
-        val p2pProbeTimeout: Duration = 12.seconds
+        /** Kept below the 8 s server-switch timeout minus [probeTimeout] so HTTP fallback can run. */
+        val p2pProbeTimeout: Duration = 4.seconds
         val p2pOnlyProbeTimeout: Duration = 15.seconds
 
         /** A return from the background this long resets the pools: the system may have torn the sockets down. */

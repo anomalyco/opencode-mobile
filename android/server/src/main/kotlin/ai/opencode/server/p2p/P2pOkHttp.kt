@@ -103,7 +103,7 @@ private class P2pDelegatingSocket(
 
     override fun connect(endpoint: SocketAddress?, timeout: Int) {
         val inet = endpoint as? InetSocketAddress
-        val pubHex = inet?.let { parseP2pVirtualHost(it.hostString) ?: parseP2pVirtualHost(it.address?.hostName) }
+        val pubHex = inet?.let { parseP2pVirtualHost(it.hostString) }
         if (pubHex == null) {
             super.connect(endpoint, timeout)
             return
@@ -115,6 +115,7 @@ private class P2pDelegatingSocket(
             throw e.toIOException()
         }
         val relays = pool.relaysFor(pubHex)
+            ?: throw P2pError.ConnectFailed("unregistered p2p peer").toIOException()
         val connectTimeout = if (timeout > 0) timeout.milliseconds else 15.seconds
         val seed = try {
             seedProvider()

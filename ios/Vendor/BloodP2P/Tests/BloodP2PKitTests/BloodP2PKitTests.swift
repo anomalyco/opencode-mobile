@@ -641,6 +641,111 @@ struct BloodP2PKitTests {
         #expect(parseP2pVirtualHost("example.com") == nil)
     }
 
+    @Test("P2pPool rejects unregistered peers and does not fall back to default relay")
+    func poolRejectsUnregisteredPeer() throws {
+        let pool = P2pPool()
+        let seed = [UInt8](repeating: 0x11, count: 32)
+        let peerPub = try P2pCrypto.ed25519PublicKey(seed: [UInt8](repeating: 0x22, count: 32))
+        let peerHex = P2pCrypto.hexEncode(peerPub)
+
+        #expect(pool.relays(forServerPubHex: peerHex) == nil)
+        let target = P2pTarget(serverPub: peerPub, relays: [P2pConstants.defaultRelayURL], clientSeed: seed)
+        #expect(throws: P2pError.connectFailed("unregistered p2p peer")) {
+            _ = try pool.openHTTPStream(target: target, timeout: 0.2)
+        }
+
+        // Invalid hex is ignored.
+        pool.registerRelays(serverPubHex: "not-hex", relays: ["wss://relay.example/ws"])
+        #expect(pool.relays(forServerPubHex: "not-hex") == nil)
+
+        // Explicitly registering with empty relays allows the default relay without clobbering custom ones.
+        pool.registerRelays(serverPubHex: peerHex, relays: ["wss://custom.example/ws"])
+        pool.registerRelays(serverPubHex: peerHex, relays: [])
+        #expect(pool.relays(forServerPubHex: peerHex) == ["wss://custom.example/ws"])
+
+        let otherPub = try P2pCrypto.ed25519PublicKey(seed: [UInt8](repeating: 0x33, count: 32))
+        let otherHex = P2pCrypto.hexEncode(otherPub)
+        pool.registerRelays(serverPubHex: otherHex, relays: [])
+        #expect(pool.relays(forServerPubHex: otherHex) == [P2pConstants.defaultRelayURL])
+    }
+
+    @Test("P2pStream.writeAll flushes per frame so uploads > 4 MB do not deadlock")
+    func streamWriteAllFlushesPerFrame() throws {
+        let shared = StreamShared()
+        let cmdQueue = try CommandQueue()
+        defer { cmdQueue.close() }
+        let stopped = AtomicFlag(false)
+        let unusable = AtomicFlag(false)
+        let inner = EndpointInner(queue: cmdQueue, publicKey: [UInt8](repeating: 0, count: 32), stopped: stopped, unusable: unusable)
+        let closed = AtomicFlag(false)
+        let life = ConnLifetime(connID: 1, closed: closed, queue: cmdQueue, endpoint: inner)
+
+        final class DrainCounter: @unchecked Sendable {
+            let lock = NSLock()
+            var flushes = 0
+            var bytes = 0
+        }
+        let counter = DrainCounter()
+        let drainQueue = DispatchQueue(label: "test.p2p.drain")
+        let stream = P2pStream(connID: 1, streamID: 0, shared: shared, sendCmd: { cmd in
+            if case .flushTx = cmd {
+                drainQueue.async {
+                    counter.lock.lock()
+                    counter.flushes += 1
+                    counter.lock.unlock()
+                    while let front = shared.peekTxFront() {
+                        _ = shared.popTxFront()
+                        counter.lock.lock()
+                        counter.bytes += front.count
+                        counter.lock.unlock()
+                    }
+                }
+            }
+        }, connLife: life)
+
+        let total = 5 * 1024 * 1024
+        let payload = [UInt8](repeating: 0x5a, count: total)
+        try stream.writeAll(payload)
+        drainQueue.sync {}
+        let expectedFrames = (total + P2pConstants.maxFrameBytes - 1) / P2pConstants.maxFrameBytes
+        #expect(counter.flushes == expectedFrames)
+        #expect(counter.bytes == total)
+    }
+
+    @Test("P2pHTTP1 strips CRLF grapheme clusters from headers and reads full httpBodyStream")
+    func http1HeaderCRLFStripping() throws {
+        let hex = String(repeating: "c", count: 64)
+        let vhost = "\(hex).p2p"
+        var req = URLRequest(url: URL(string: "http://\(vhost)/api/test")!)
+        req.httpMethod = "POST"
+        req.setValue("ok\r\nX-Injected: 1\r\n", forHTTPHeaderField: "X-Test")
+        // Test the sanitizers directly since Foundation's URLRequest may drop CRLF values on setValue.
+        #expect(P2pHTTP1.sanitizeHeaderValue("ok\r\nX-Injected: 1\r\n") == "okX-Injected: 1")
+        #expect(P2pHTTP1.sanitizeHeaderToken("X-Test:\r\nEvil") == "X-TestEvil")
+        let head = try P2pHTTP1.encodeRequestHead(req, virtualHost: vhost, bodyLength: 0)
+        let text = String(decoding: head, as: UTF8.self)
+        #expect(!text.contains("\r\nX-Injected: 1"))
+
+        var streamReq = URLRequest(url: URL(string: "http://\(vhost)/api/upload")!)
+        streamReq.httpBodyStream = InputStream(data: Data("hello-stream".utf8))
+        let body = try P2pHTTP1.readRequestBody(streamReq)
+        #expect(body == Array("hello-stream".utf8))
+    }
+
+    @Test("P2pSignalClient validates ws/wss URLs and does not escape slashes in JSON")
+    func signalURLValidationAndJSON() {
+        #expect(P2pSignalClient.validatedWebSocketURL("wss://p2p.anoma.ly/ws") != nil)
+        #expect(P2pSignalClient.validatedWebSocketURL("ws://127.0.0.1:8080/ws") != nil)
+        #expect(P2pSignalClient.validatedWebSocketURL("https://p2p.anoma.ly/ws") == nil)
+        #expect(P2pSignalClient.validatedWebSocketURL("http://127.0.0.1:8080/ws") == nil)
+        #expect(P2pSignalClient.validatedWebSocketURL("file:///etc/passwd") == nil)
+        #expect(P2pSignalClient.validatedWebSocketURL("wss://") == nil)
+        #expect(P2pSignalClient.validatedWebSocketURL("not a url") == nil)
+
+        let encoded = P2pSignalClient.encodeJSON(["protocol": "opencode-http/1"])
+        #expect(encoded == #"{"protocol":"opencode-http/1"}"#)
+    }
+
     private func connectLoopback(port: UInt16) throws -> Int32 {
         let fd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)
         var addr = sockaddr_in()

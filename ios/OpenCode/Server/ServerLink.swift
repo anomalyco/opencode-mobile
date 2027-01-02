@@ -150,7 +150,9 @@ nonisolated final class ServerLinkStore: Sendable {
   /// answers in well under a second, even through a relay; a blackholed
   /// address shouldn't hold the others up.
   static let probeTimeout: TimeInterval = 3.5
-  static let p2pProbeTimeout: TimeInterval = 12
+  /// Kept below `ServerFlowTunables.timeout` (8 s) minus `probeTimeout` (3.5 s)
+  /// so HTTP fallback still runs before a server switch times out.
+  static let p2pProbeTimeout: TimeInterval = 4
   static let p2pOnlyProbeTimeout: TimeInterval = 15
 
   private static func raceCandidates(

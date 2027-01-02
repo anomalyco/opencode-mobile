@@ -474,7 +474,7 @@ struct AppFeature {
     }
   }
 
-  nonisolated enum CancelID { case health, home, notification, systemActions, systemSession, switchTimeout, diagnosis, p2pUpgrade }
+  nonisolated enum CancelID: Hashable { case health, home, notification, systemActions, systemSession, switchTimeout, diagnosis, p2pUpgrade(String) }
 
   @Dependency(\.openCodeClient) var openCodeClient
   @Dependency(\.p2pClient) var p2pClient
@@ -636,7 +636,10 @@ struct AppFeature {
         migrateSettingsIfNeeded(savedServers: state.knownServers)
         if experimentalFeatures(.soundEffects) { soundEffects.prepare() }
         // Restored home owns revalidation; never replace its cached list with setup.
-        guard state.connection == .idle, state.home == nil else { return .none }
+        if let homeServer = state.home?.server {
+          return scheduleP2PUpgrade(for: homeServer)
+        }
+        guard state.connection == .idle else { return .none }
         if let saved = state.savedServer {
           state.load(saved)
           return connect(&state)

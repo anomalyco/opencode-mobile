@@ -19,6 +19,7 @@ nonisolated struct P2pClient: Sendable {
   var recordUpgradeInFlight: @Sendable (_ serverID: String) -> Void
   var recordUpgradeFailure: @Sendable (_ serverID: String) -> Void
   var recordUpgradeSuccess: @Sendable (_ serverID: String) -> Void
+  var recordUpgradeCancelled: @Sendable (_ serverID: String) -> Void = { _ in }
 }
 
 /// In-memory auto-upgrade backoff tracker: 5m, 15m, 60m, capped at 6h.
@@ -71,6 +72,14 @@ nonisolated final class P2pUpgradeBackoff: Sendable {
       map.removeValue(forKey: serverID)
     }
   }
+
+  func recordCancelled(_ serverID: String) {
+    entries.withLock { map in
+      guard var entry = map[serverID] else { return }
+      entry.inFlight = false
+      map[serverID] = entry
+    }
+  }
 }
 
 private nonisolated final class LiveP2pRuntime: Sendable {
@@ -89,7 +98,9 @@ private nonisolated final class LiveP2pRuntime: Sendable {
     if !relays.isEmpty {
       pool.registerRelays(serverPubHex: serverPubHex, relays: relays)
     }
-    let resolvedRelays = pool.relays(forServerPubHex: serverPubHex)
+    guard let resolvedRelays = pool.relays(forServerPubHex: serverPubHex) else {
+      throw P2pError.connectFailed("unregistered p2p peer")
+    }
     let seed = try identity.loadOrCreateSeed()
     let target = P2pTarget(serverPub: key, relays: resolvedRelays, clientSeed: seed)
     return try pool.openHTTPStream(target: target, timeout: timeout)
@@ -163,7 +174,8 @@ nonisolated extension P2pClient: DependencyKey {
     shouldAttemptUpgrade: { shared.backoff.shouldAttempt($0) },
     recordUpgradeInFlight: { shared.backoff.recordInFlight($0) },
     recordUpgradeFailure: { shared.backoff.recordFailure($0) },
-    recordUpgradeSuccess: { shared.backoff.recordSuccess($0) }
+    recordUpgradeSuccess: { shared.backoff.recordSuccess($0) },
+    recordUpgradeCancelled: { shared.backoff.recordCancelled($0) }
   )
 
   /// Inert by default so existing exhaustive `TestStore` tests never start P2P

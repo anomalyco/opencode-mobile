@@ -74,7 +74,7 @@ internal fun maybeUpgradeServerToP2P(server: OpenCodeServer): Effect<AppFeature.
                 ),
             )
         } catch (e: CancellationException) {
-            p2p.recordUpgradeSuccess(id)
+            p2p.recordUpgradeCancelled(id)
             throw e
         } catch (e: Exception) {
             p2p.recordUpgradeFailure(id)

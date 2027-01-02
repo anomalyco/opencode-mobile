@@ -501,6 +501,15 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
       if server.p2pServerPub == nil { server.p2pServerPub = old.p2pServerPub }
       if server.p2pRelays.isEmpty { server.p2pRelays = old.p2pRelays }
       if server.p2pDeviceID == nil { server.p2pDeviceID = old.p2pDeviceID }
+      // Re-pairing an upgraded HTTP+P2P server over a P2P-only link keeps its
+      // HTTP fallback addresses so `persistenceID` (and local state) stays intact.
+      if server.isP2POnly,
+         let pub = server.effectiveP2PServerPub,
+         pub == old.effectiveP2PServerPub,
+         !old.httpCandidateURLs.isEmpty {
+        server.alternateURLs = old.httpCandidateURLs
+        if server.password.isEmpty { server.password = old.password }
+      }
     }
     return server
   }

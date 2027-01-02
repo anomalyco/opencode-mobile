@@ -295,7 +295,8 @@ internal class P2pSignal(
             }
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
-                webSocket.close(code, null)
+                val replyCode = if (code in 1000..4999 && code !in 1004..1006 && code !in 1015..2999) code else 1000
+                webSocket.close(replyCode, null)
                 inbound.add(WsInbound.Closed(gen, reason))
                 onWake()
             }

@@ -19,49 +19,64 @@ extension AppFeature {
     let p2pClient = p2pClient
 
     return .run { send in
+      var settled = false
+      defer {
+        if !settled { p2pClient.recordUpgradeCancelled(persistenceID) }
+      }
+      func fail() {
+        if !Task.isCancelled {
+          settled = true
+          p2pClient.recordUpgradeFailure(persistenceID)
+        }
+      }
+
       let info: OpenCodeClient.ServerInfoPayload
       do {
         info = try await openCodeClient.serverInfo(server, 10)
       } catch {
-        p2pClient.recordUpgradeFailure(persistenceID)
+        fail()
         return
       }
+      guard !Task.isCancelled else { return }
       let infoRelays = info.advertisedP2PRelays
       guard info.experimental?.devices?.p2pPairing == true, !infoRelays.isEmpty else {
-        p2pClient.recordUpgradeFailure(persistenceID)
+        fail()
         return
       }
 
       let publicKeyHex: String
       do {
         guard let normalized = OpenCodeServer.normalizeHex64(try await p2pClient.publicKeyHex()) else {
-          p2pClient.recordUpgradeFailure(persistenceID)
+          fail()
           return
         }
         publicKeyHex = normalized
       } catch {
-        p2pClient.recordUpgradeFailure(persistenceID)
+        if !(error is CancellationError) { fail() }
         return
       }
+      guard !Task.isCancelled else { return }
 
       let deviceName = await MainActor.run {
         let raw = UIDevice.current.name.trimmingCharacters(in: .whitespacesAndNewlines)
         return raw.isEmpty ? ThisDevice.name : raw
       }
+      guard !Task.isCancelled else { return }
 
       let registered: OpenCodeClient.DeviceSelfKeyPayload
       do {
         registered = try await openCodeClient.registerDeviceKey(server, publicKeyHex, deviceName, "ios")
       } catch {
-        p2pClient.recordUpgradeFailure(persistenceID)
+        fail()
         return
       }
+      guard !Task.isCancelled else { return }
 
       let deviceID = registered.id.trimmingCharacters(in: .whitespacesAndNewlines)
       guard !deviceID.isEmpty,
             let serverPub = OpenCodeServer.normalizeHex64(registered.serverPub)
       else {
-        p2pClient.recordUpgradeFailure(persistenceID)
+        fail()
         return
       }
       let registeredRelays = registered.relays
@@ -81,10 +96,12 @@ extension AppFeature {
       do {
         _ = try await openCodeClient.serverInfo(probe, ServerLinkStore.p2pOnlyProbeTimeout)
       } catch {
-        p2pClient.recordUpgradeFailure(persistenceID)
+        fail()
         return
       }
+      guard !Task.isCancelled else { return }
 
+      settled = true
       p2pClient.recordUpgradeSuccess(persistenceID)
       await send(.p2pUpgradeSucceeded(
         persistenceID: persistenceID,
@@ -93,7 +110,7 @@ extension AppFeature {
         deviceID: deviceID
       ))
     }
-    .cancellable(id: CancelID.p2pUpgrade, cancelInFlight: true)
+    .cancellable(id: CancelID.p2pUpgrade(persistenceID), cancelInFlight: true)
   }
 
   func applyP2PUpgrade(

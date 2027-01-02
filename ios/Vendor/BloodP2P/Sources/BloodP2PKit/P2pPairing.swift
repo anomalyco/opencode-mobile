@@ -419,6 +419,8 @@ public final class TokenJoiner: @unchecked Sendable {
 
     deinit {
         if case var .awaitingResp(psk, ephJSk, reqFrame) = state {
+            // Release the enum's buffer references before wiping so we don't wipe a CoW copy.
+            state = .failed
             P2pCrypto.wipeBytes(&psk)
             P2pCrypto.wipeBytes(&ephJSk)
             P2pCrypto.wipeBytes(&reqFrame)

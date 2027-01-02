@@ -147,11 +147,14 @@ nonisolated extension OpenCodeClient {
           p2pDeviceID: enrolled.deviceID
         )
         p2pClient.register(server)
-        let info = try await requestServerInfo(server, timeout: ServerLinkStore.p2pOnlyProbeTimeout)
-        if server.reportedHostname == nil {
-          server.reportedHostname = info.hostname.flatMap(OpenCodeServer.displayName(fromHostname:))
+        // The single-use pairing code is already spent; keep the enrolled server
+        // even if this initial metadata probe fails.
+        if let info = try? await requestServerInfo(server, timeout: ServerLinkStore.p2pOnlyProbeTimeout) {
+          if server.reportedHostname == nil {
+            server.reportedHostname = info.hostname.flatMap(OpenCodeServer.displayName(fromHostname:))
+          }
+          await OpenCodeReadCache.shared.storeServerVersion(info.version, for: server.persistenceID)
         }
-        await OpenCodeReadCache.shared.storeServerVersion(info.version, for: server.persistenceID)
         return server
       }
     }

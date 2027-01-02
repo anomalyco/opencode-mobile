@@ -9,7 +9,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.nanoseconds
 
 internal class P2pPool {
-    private data class ConnKey(val seedHex: String, val serverPubHex: String)
+    private data class ConnKey(val clientPubHex: String, val serverPubHex: String)
 
     private sealed interface EndpointSlot {
         class Binding(val future: CompletableFuture<Result<P2pEndpoint>>) : EndpointSlot
@@ -35,8 +35,11 @@ internal class P2pPool {
         relayRegistry[key] = normalized
     }
 
-    fun relaysFor(serverPubHex: String): List<String> =
-        relayRegistry[serverPubHex.trim().lowercase()] ?: listOf(DEFAULT_RELAY_URL)
+    fun relaysFor(serverPubHex: String): List<String>? =
+        relayRegistry[serverPubHex.trim().lowercase()]
+
+    private fun clientKey(clientSeed: ByteArray): String =
+        P2pCrypto.hexEncode(P2pCrypto.ed25519PublicKey(clientSeed))
 
     fun pairWithToken(
         code: String,
@@ -47,17 +50,19 @@ internal class P2pPool {
         platform: String,
     ): EnrolledServer {
         val normalized = normalizeRelays(relays)
-        val seedHex = P2pCrypto.hexEncode(clientSeed)
-        val (ep, existed) = getOrBindEndpoint(clientSeed, seedHex, normalized)
+        val clientPubHex = clientKey(clientSeed)
+        val (ep, existed) = getOrBindEndpoint(clientSeed, clientPubHex, normalized)
         val result = runCatching {
             P2pPairing.pairOnEndpoint(ep, code, normalized, clientSeed, role, name, platform)
         }
         if (!ep.isUsable) {
-            evictEndpoint(seedHex, ep)
+            evictEndpoint(clientPubHex, ep)
         } else if (result.isFailure && !existed) {
-            dropEndpointIfUnused(seedHex, ep)
+            dropEndpointIfUnused(clientPubHex, ep)
         }
-        return result.getOrThrow()
+        val enrolled = result.getOrThrow()
+        registerRelays(enrolled.serverPubHex, enrolled.relayURLs)
+        return enrolled
     }
 
     fun openHttpStream(
@@ -71,7 +76,7 @@ internal class P2pPool {
         return try {
             conn.openStream()
         } catch (e: P2pError.Closed) {
-            val key = ConnKey(P2pCrypto.hexEncode(clientSeed), P2pCrypto.hexEncode(serverPub))
+            val key = ConnKey(clientKey(clientSeed), P2pCrypto.hexEncode(serverPub))
             invalidateIfSame(key, conn)
             val remNs = deadlineNs - System.nanoTime()
             if (remNs <= 0L) throw P2pError.Timeout("p2p open_stream")
@@ -85,8 +90,12 @@ internal class P2pPool {
         clientSeed: ByteArray,
         timeout: Duration,
     ): P2pConn {
-        val seedHex = P2pCrypto.hexEncode(clientSeed)
-        val key = ConnKey(seedHex, P2pCrypto.hexEncode(serverPub))
+        val serverPubHex = P2pCrypto.hexEncode(serverPub)
+        if (relaysFor(serverPubHex) == null) {
+            throw P2pError.ConnectFailed("unregistered p2p peer")
+        }
+        val clientPubHex = clientKey(clientSeed)
+        val key = ConnKey(clientPubHex, serverPubHex)
         val deadlineNs = System.nanoTime() + timeout.inWholeNanoseconds
         while (true) {
             var waiter: CompletableFuture<Result<P2pConn>>? = null
@@ -104,7 +113,7 @@ internal class P2pPool {
                 }
             }
             if (ownGate != null) {
-                return dialAndStore(key, serverPub, relays, clientSeed, seedHex, ownGate, deadlineNs)
+                return dialAndStore(key, serverPub, relays, clientSeed, clientPubHex, ownGate, deadlineNs)
             }
             val remNs = deadlineNs - System.nanoTime()
             if (remNs <= 0L) throw P2pError.Timeout("p2p connect")
@@ -126,7 +135,7 @@ internal class P2pPool {
         serverPub: ByteArray,
         relays: List<String>,
         clientSeed: ByteArray,
-        seedHex: String,
+        clientPubHex: String,
         gate: CompletableFuture<Result<P2pConn>>,
         deadlineNs: Long,
     ): P2pConn {
@@ -138,7 +147,7 @@ internal class P2pPool {
         }
         val normalized = normalizeRelays(relays)
         val ep = try {
-            getOrBindEndpoint(clientSeed, seedHex, normalized).first
+            getOrBindEndpoint(clientSeed, clientPubHex, normalized).first
         } catch (e: P2pError) {
             finishDialError(key, gate, e)
             throw e
@@ -146,11 +155,11 @@ internal class P2pPool {
         val conn = try {
             ep.connect(serverPub, HTTP_ALPN, remNs.nanoseconds)
         } catch (e: P2pError) {
-            if (!ep.isUsable) evictEndpoint(seedHex, ep)
+            if (!ep.isUsable) evictEndpoint(clientPubHex, ep)
             finishDialError(key, gate, e)
             throw e
         }
-        if (!ep.isUsable) evictEndpoint(seedHex, ep)
+        if (!ep.isUsable) evictEndpoint(clientPubHex, ep)
         synchronized(lock) {
             conns[key] = ConnSlot.Connected(conn, ep)
         }
@@ -177,7 +186,7 @@ internal class P2pPool {
 
     private fun getOrBindEndpoint(
         clientSeed: ByteArray,
-        seedHex: String,
+        clientPubHex: String,
         relays: List<String>,
     ): Pair<P2pEndpoint, Boolean> {
         while (true) {
@@ -187,7 +196,7 @@ internal class P2pPool {
             var ownGate: CompletableFuture<Result<P2pEndpoint>>? = null
 
             synchronized(lock) {
-                val entries = endpoints.getOrPut(seedHex) { ArrayList() }
+                val entries = endpoints.getOrPut(clientPubHex) { ArrayList() }
                 val iter = entries.iterator()
                 while (iter.hasNext()) {
                     val slot = iter.next().slot
@@ -220,7 +229,7 @@ internal class P2pPool {
                 return ep to true
             }
             ownGate?.let { gate ->
-                return bindAndStore(clientSeed, seedHex, relays, gate) to false
+                return bindAndStore(clientSeed, clientPubHex, relays, gate) to false
             }
             val (future, safe) = waiter!!
             val outcome = try {
@@ -239,7 +248,7 @@ internal class P2pPool {
 
     private fun bindAndStore(
         clientSeed: ByteArray,
-        seedHex: String,
+        clientPubHex: String,
         relays: List<String>,
         gate: CompletableFuture<Result<P2pEndpoint>>,
     ): P2pEndpoint {
@@ -247,15 +256,15 @@ internal class P2pPool {
             P2pEndpoint.bind(clientSeed, relays)
         } catch (e: P2pError) {
             synchronized(lock) {
-                val entries = endpoints[seedHex]
+                val entries = endpoints[clientPubHex]
                 entries?.removeAll { (it.slot as? EndpointSlot.Binding)?.future === gate }
-                if (entries != null && entries.isEmpty()) endpoints.remove(seedHex)
+                if (entries != null && entries.isEmpty()) endpoints.remove(clientPubHex)
             }
             gate.complete(Result.failure(e))
             throw e
         }
         val merged = synchronized(lock) {
-            val entry = endpoints[seedHex]?.firstOrNull { (it.slot as? EndpointSlot.Binding)?.future === gate }
+            val entry = endpoints[clientPubHex]?.firstOrNull { (it.slot as? EndpointSlot.Binding)?.future === gate }
             entry?.slot = EndpointSlot.Ready(ep)
             entry?.relays?.toList()
         }
@@ -264,23 +273,28 @@ internal class P2pPool {
         return ep
     }
 
-    private fun evictEndpoint(seedHex: String, target: P2pEndpoint) {
+    private fun evictEndpoint(clientPubHex: String, target: P2pEndpoint) {
         val removed = synchronized(lock) {
-            val entries = endpoints[seedHex] ?: return@synchronized false
+            val entries = endpoints[clientPubHex] ?: return@synchronized false
             val did = entries.removeAll { (it.slot as? EndpointSlot.Ready)?.endpoint === target }
-            if (entries.isEmpty()) endpoints.remove(seedHex)
+            if (entries.isEmpty()) endpoints.remove(clientPubHex)
             did
         }
         if (removed) target.shutdownWait(200.milliseconds)
     }
 
-    private fun dropEndpointIfUnused(seedHex: String, target: P2pEndpoint) {
+    private fun dropEndpointIfUnused(clientPubHex: String, target: P2pEndpoint) {
         val removed = synchronized(lock) {
-            val inUse = conns.values.any { it is ConnSlot.Connected && it.endpoint === target }
+            val inUse = conns.entries.any { (key, slot) ->
+                when (slot) {
+                    is ConnSlot.Connected -> slot.endpoint === target
+                    is ConnSlot.Connecting -> key.clientPubHex == clientPubHex
+                }
+            }
             if (inUse) return@synchronized false
-            val entries = endpoints[seedHex] ?: return@synchronized false
+            val entries = endpoints[clientPubHex] ?: return@synchronized false
             val did = entries.removeAll { (it.slot as? EndpointSlot.Ready)?.endpoint === target }
-            if (entries.isEmpty()) endpoints.remove(seedHex)
+            if (entries.isEmpty()) endpoints.remove(clientPubHex)
             did
         }
         if (removed) target.shutdownWait(200.milliseconds)

@@ -661,7 +661,8 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
             if (dependency(ExperimentalFeatures).isEnabled(ExperimentalFeature.soundEffects)) dependency(SoundEffectsClient).prepare()
             // Restored home owns revalidation; never replace its cached list with setup.
             val saved = state.savedServer.value
-            if (state.connection != State.Connection.Idle || state.home != null) Reduced(state)
+            if (state.home != null) Reduced(state, maybeUpgradeServerToP2P(state.home.server))
+            else if (state.connection != State.Connection.Idle) Reduced(state)
             else if (saved != null) connect(state.load(saved))
             // With no last-used server, wait for a scan or an explicit selection.
             else Reduced(state)
@@ -829,7 +830,16 @@ class AppFeature : Reducer<AppFeature.State, AppFeature.Action> {
         }
         // A changed address replaces the old one; stale pairing alternates must not silently
         // reconnect to the address the user just edited.
-        if (original != null && next.serverURL != original.url) next = next.copy(alternateURLs = emptyList(), preferredURLs = emptyList(), reportedHostname = null)
+        if (original != null && next.serverURL != original.url) {
+            next = next.copy(
+                alternateURLs = emptyList(),
+                preferredURLs = emptyList(),
+                reportedHostname = null,
+                p2pServerPub = null,
+                p2pRelays = emptyList(),
+                p2pDeviceID = null,
+            )
+        }
         next = next.copy(manualEntryDraft = next.server)
         // A server added from the drawer is switched to like a saved one; an edit of the server
         // in use reconnects it, which ends its Home first.
