@@ -25,6 +25,7 @@ class P2pUpgradeTests {
 
     private val shared = AppTestShared()
     private val pubHex = "a09aa5f47a6759802ff955f8dc2d2a14a5c99d23be97f864127ff9383455a4f0"
+    private val peerIdHex = "b7177536620cb23186140e250877c1a57645eb8db587595d3f9621c5a3c3c153"
     private val clientPubHex = "cd".repeat(32)
     private val relays = listOf("wss://p2p.anoma.ly/ws")
     private val baseServer = OpenCodeServer(
@@ -62,7 +63,7 @@ class P2pUpgradeTests {
                 registerDeviceKey = { _, key, _, platform ->
                     sentKey = key
                     sentPlatform = platform
-                    OpenCodeDeviceSelfKey(id = "dev_42", serverPub = pubHex, relays = registeredRelays)
+                    OpenCodeDeviceSelfKey(id = "dev_42", serverPub = pubHex, serverPeerId = peerIdHex, relays = registeredRelays)
                 },
             )
             this[P2pClient] = P2pClient(
@@ -76,7 +77,7 @@ class P2pUpgradeTests {
         }
         store.exhaustive = false
         store.send(AppFeature.Action.HomeResponse(1, Result.success(emptySnapshot)))
-        store.receive(AppFeature.Action.P2pUpgradeSucceeded(baseServer.persistenceID, pubHex, registeredRelays, "dev_42"))
+        store.receive(AppFeature.Action.P2pUpgradeSucceeded(baseServer.persistenceID, peerIdHex, registeredRelays, "dev_42"))
         store.finish()
 
         assertTrue(succeeded)
@@ -88,12 +89,12 @@ class P2pUpgradeTests {
         assertEquals(baseServer.password, saved.password)
         assertEquals(baseServer.name, saved.name)
         assertEquals(baseServer.headers, saved.headers)
-        assertEquals(pubHex, saved.p2pServerPub)
+        assertEquals(peerIdHex, saved.p2pServerPub)
         assertEquals(registeredRelays, saved.p2pRelays)
         assertEquals("dev_42", saved.p2pDeviceID)
-        assertEquals(pubHex, store.state.savedServer.value?.p2pServerPub)
-        assertEquals(pubHex, store.state.home?.server?.p2pServerPub)
-        assertEquals("p2p://$pubHex", adopted.single().url)
+        assertEquals(peerIdHex, store.state.savedServer.value?.p2pServerPub)
+        assertEquals(peerIdHex, store.state.home?.server?.p2pServerPub)
+        assertEquals("p2p://$peerIdHex", adopted.single().url)
     }
 
     @Test
@@ -104,7 +105,7 @@ class P2pUpgradeTests {
             this[OpenCodeClient] = OpenCodeClient.testValue.copy(
                 serverInfo = { _, _ -> OpenCodeServerInfo(version = "2.1.0", p2pPairing = true, relays = relays) },
                 registerDeviceKey = { _, _, _, _ ->
-                    OpenCodeDeviceSelfKey(id = "dev_42", serverPub = pubHex.uppercase(), relays = emptyList())
+                    OpenCodeDeviceSelfKey(id = "dev_42", serverPub = pubHex, serverPeerId = peerIdHex.uppercase(), relays = emptyList())
                 },
             )
             this[P2pClient] = P2pClient(
@@ -116,7 +117,7 @@ class P2pUpgradeTests {
         }
         store.exhaustive = false
         store.send(AppFeature.Action.HomeResponse(1, Result.success(emptySnapshot)))
-        store.receive(AppFeature.Action.P2pUpgradeSucceeded(baseServer.persistenceID, pubHex, relays, "dev_42"))
+        store.receive(AppFeature.Action.P2pUpgradeSucceeded(baseServer.persistenceID, peerIdHex, relays, "dev_42"))
         store.finish()
 
         assertEquals(relays, store.state.savedServers.value.single().p2pRelays)
@@ -149,8 +150,8 @@ class P2pUpgradeTests {
     @Test
     fun upgradeRejectsInvalidServerPubOrBlankDeviceId() = runTest {
         val invalidResponses = listOf(
-            OpenCodeDeviceSelfKey(id = "dev_1", serverPub = "not-hex", relays = relays),
-            OpenCodeDeviceSelfKey(id = "   ", serverPub = pubHex, relays = relays),
+            OpenCodeDeviceSelfKey(id = "dev_1", serverPub = pubHex, serverPeerId = "not-hex", relays = relays),
+            OpenCodeDeviceSelfKey(id = "   ", serverPub = pubHex, serverPeerId = peerIdHex, relays = relays),
         )
         for (response in invalidResponses) {
             var failed = false
@@ -220,7 +221,7 @@ class P2pUpgradeTests {
                     if (server.isP2PURL) throw OpenCodeClientError("probe failed")
                     OpenCodeServerInfo(p2pPairing = true, relays = relays)
                 },
-                registerDeviceKey = { _, _, _, _ -> OpenCodeDeviceSelfKey(id = "dev_42", serverPub = pubHex, relays = relays) },
+                registerDeviceKey = { _, _, _, _ -> OpenCodeDeviceSelfKey(id = "dev_42", serverPub = pubHex, serverPeerId = peerIdHex, relays = relays) },
             )
             this[P2pClient] = P2pClient(
                 isAvailable = { true },
@@ -278,7 +279,7 @@ class P2pUpgradeTests {
             this[OpenCodeClient] = OpenCodeClient.testValue.copy(
                 serverInfo = { _, _ -> OpenCodeServerInfo(version = "2.1.0", p2pPairing = true, relays = relays) },
                 registerDeviceKey = { _, _, _, _ ->
-                    OpenCodeDeviceSelfKey(id = "dev_42", serverPub = pubHex, relays = relays)
+                    OpenCodeDeviceSelfKey(id = "dev_42", serverPub = pubHex, serverPeerId = peerIdHex, relays = relays)
                 },
             )
             this[P2pClient] = P2pClient(
@@ -290,9 +291,9 @@ class P2pUpgradeTests {
         }
         store.exhaustive = false
         store.send(AppFeature.Action.Task)
-        store.receive(AppFeature.Action.P2pUpgradeSucceeded(baseServer.persistenceID, pubHex, relays, "dev_42"))
+        store.receive(AppFeature.Action.P2pUpgradeSucceeded(baseServer.persistenceID, peerIdHex, relays, "dev_42"))
         store.finish()
-        assertEquals(pubHex, store.state.home?.server?.p2pServerPub)
+        assertEquals(peerIdHex, store.state.home?.server?.p2pServerPub)
     }
 
     @Test

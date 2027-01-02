@@ -9,6 +9,7 @@ import Testing
 struct OpenCodeLinkTests {
   private let sampleToken = "ABEiM0RVZneImaq7zN3u_w"
   private let samplePub = String(repeating: "ab", count: 32)
+  private let samplePeerID = String(repeating: "ef", count: 32)
 
   @Test("Pairing link decoding accepts canonical 22-char tokens, URLs, and JSON")
   func pairingLinkDecoding() {
@@ -170,10 +171,10 @@ struct OpenCodeLinkTests {
     #expect(legacy.advertisedP2PRelays.isEmpty)
 
     let selfKeyJSON = Data(#"""
-      {"data":{"id":"dev_99","serverPub":"\#(samplePub)","relays":["wss://p2p.anoma.ly/ws"]}}
+      {"data":{"id":"dev_99","serverPub":"\#(samplePub)","serverPeerId":"\#(samplePeerID)","relays":["wss://p2p.anoma.ly/ws"]}}
       """#.utf8)
     let selfKey = try JSONDecoder().decode(OpenCodeClient.DataPayload<OpenCodeClient.DeviceSelfKeyPayload>.self, from: selfKeyJSON)
-    #expect(selfKey.data == .init(id: "dev_99", serverPub: samplePub, relays: ["wss://p2p.anoma.ly/ws"]))
+    #expect(selfKey.data == .init(id: "dev_99", serverPub: samplePub, serverPeerId: samplePeerID, relays: ["wss://p2p.anoma.ly/ws"]))
   }
 
   @Test("Auto-upgrade registers self key, preserves persistenceID, and adopts p2p:// URL")
@@ -183,6 +184,7 @@ struct OpenCodeLinkTests {
     let sentKey = LockIsolated<String?>(nil)
     let sentPlatform = LockIsolated<String?>(nil)
     let pub = samplePub
+    let peerID = samplePeerID
     let clientPub = String(repeating: "cd", count: 32)
 
     var initial = AppFeature.State()
@@ -209,7 +211,7 @@ struct OpenCodeLinkTests {
       $0.openCodeClient.registerDeviceKey = { _, key, _, platform in
         sentKey.setValue(key)
         sentPlatform.setValue(platform)
-        return .init(id: "dev_99", serverPub: pub, relays: [])
+        return .init(id: "dev_99", serverPub: pub, serverPeerId: peerID, relays: [])
       }
       $0.serverLink.adopt = { adopted.setValue($0) }
     }
@@ -221,14 +223,14 @@ struct OpenCodeLinkTests {
 
     #expect(sentKey.value == clientPub)
     #expect(sentPlatform.value == "ios")
-    #expect(store.state.savedServer?.p2pServerPub == pub)
+    #expect(store.state.savedServer?.p2pServerPub == peerID)
     #expect(store.state.savedServer?.p2pRelays == ["wss://p2p.anoma.ly/ws"])
     #expect(store.state.savedServer?.p2pDeviceID == "dev_99")
     #expect(store.state.savedServer?.url == server.url)
     #expect(store.state.savedServer?.password == "secret")
     #expect(store.state.savedServer?.persistenceID == server.persistenceID)
-    #expect(store.state.home?.server.p2pServerPub == pub)
-    #expect(adopted.value?.url == "p2p://\(pub)")
+    #expect(store.state.home?.server.p2pServerPub == peerID)
+    #expect(adopted.value?.url == "p2p://\(peerID)")
     #expect(adopted.value?.persistenceID == server.persistenceID)
   }
 
@@ -245,7 +247,8 @@ struct OpenCodeLinkTests {
     initial.connectionGeneration = 1
     initial.connectionAttempt = .init(id: 1, server: server)
 
-    // Invalid serverPub is rejected and records backoff failure.
+    // Invalid serverPeerId is rejected and records backoff failure.
+    let pub = samplePub
     let store = TestStore(initialState: initial) {
       AppFeature()
     } withDependencies: {
@@ -256,7 +259,7 @@ struct OpenCodeLinkTests {
       $0.openCodeClient.serverInfo = { _, _ in
         .init(version: "2.0.0", pid: 1, urls: nil, experimental: .init(devices: .init(p2pPairing: true, relays: ["wss://p2p.anoma.ly/ws"])))
       }
-      $0.openCodeClient.registerDeviceKey = { _, _, _, _ in .init(id: "dev_1", serverPub: "not-hex", relays: ["wss://p2p.anoma.ly/ws"]) }
+      $0.openCodeClient.registerDeviceKey = { _, _, _, _ in .init(id: "dev_1", serverPub: pub, serverPeerId: "not-hex", relays: ["wss://p2p.anoma.ly/ws"]) }
     }
     store.exhaustivity = .off
     await store.send(.homeResponse(attemptID: 1, .success(.init(projects: [], sessions: [], activeSessionIDs: []))))

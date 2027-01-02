@@ -90,6 +90,7 @@ internal suspend fun requestRegisterDeviceKey(
     return OpenCodeDeviceSelfKey(
         id = payload.id,
         serverPub = payload.serverPub,
+        serverPeerId = payload.serverPeerId,
         relays = payload.relays,
     )
 }
@@ -108,12 +109,12 @@ internal suspend fun requestRedeemPairing(link: OpenCodePairingLink): OpenCodeSe
         }
         if (enrolled != null) {
             val paired = OpenCodeServer(
-                url = "p2p://${enrolled.serverPubHex}",
+                url = "p2p://${enrolled.serverPeerIdHex}",
                 username = "opencode",
                 password = "",
                 name = link.name,
                 reportedHostname = enrolled.serverName?.trim()?.ifEmpty { null },
-                p2pServerPub = enrolled.serverPubHex,
+                p2pServerPub = enrolled.serverPeerIdHex,
                 p2pRelays = enrolled.relayURLs,
                 p2pDeviceID = enrolled.deviceID,
             )

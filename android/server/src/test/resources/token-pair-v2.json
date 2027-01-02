@@ -1,0 +1,177 @@
+{
+  "protocol": "opencode-pair-token/2",
+  "version": 2,
+  "kex_suite": 1,
+  "aead_alg": 2,
+  "sig_alg": 1,
+  "token_encodings": [
+    {
+      "bytes_hex": "00112233445566778899aabbccddeeff",
+      "token": "ABEiM0RVZneImaq7zN3u_w"
+    },
+    {
+      "bytes_hex": "fbfefdfcfbfaf9f8f7f6f5f4f3f2f1f2",
+      "token": "-_79_Pv6-fj39vX08_Lx8g"
+    },
+    {
+      "bytes_hex": "00000000000000000000000000000000",
+      "token": "AAAAAAAAAAAAAAAAAAAAAA"
+    },
+    {
+      "bytes_hex": "ffffffffffffffffffffffffffffffff",
+      "token": "_____________________w"
+    }
+  ],
+  "url_parse_valid": [
+    {
+      "input": "ABEiM0RVZneImaq7zN3u_w",
+      "bytes_hex": "00112233445566778899aabbccddeeff"
+    },
+    {
+      "input": "  \tABEiM0RVZneImaq7zN3u_w\r\n ",
+      "bytes_hex": "00112233445566778899aabbccddeeff"
+    },
+    {
+      "input": "https://opencode.ai/pair#ABEiM0RVZneImaq7zN3u_w",
+      "bytes_hex": "00112233445566778899aabbccddeeff"
+    },
+    {
+      "input": "https://opencode.ai#ABEiM0RVZneImaq7zN3u_w",
+      "bytes_hex": "00112233445566778899aabbccddeeff"
+    },
+    {
+      "input": "https://opencode.ai/pair/ignored?x=1#ABEiM0RVZneImaq7zN3u_w",
+      "bytes_hex": "00112233445566778899aabbccddeeff"
+    },
+    {
+      "input": "https://host.example/auth/connect/ABEiM0RVZneImaq7zN3u_w?x=1",
+      "bytes_hex": "00112233445566778899aabbccddeeff"
+    },
+    {
+      "input": "https://host.example/auth/connect/ABEiM0RVZneImaq7zN3u_w/",
+      "bytes_hex": "00112233445566778899aabbccddeeff"
+    },
+    {
+      "input": "https://host.example/auth/connect/ABEiM0RVZneImaq7zN3u_w#",
+      "bytes_hex": "00112233445566778899aabbccddeeff"
+    },
+    {
+      "input": "/auth/connect/-_79_Pv6-fj39vX08_Lx8g?a=b",
+      "bytes_hex": "fbfefdfcfbfaf9f8f7f6f5f4f3f2f1f2"
+    }
+  ],
+  "url_parse_invalid": [
+    {
+      "input": "",
+      "reason": "invalid_token"
+    },
+    {
+      "input": "   ",
+      "reason": "invalid_token"
+    },
+    {
+      "input": "ABEiM0RVZneImaq7zN3u_",
+      "reason": "invalid_token"
+    },
+    {
+      "input": "ABEiM0RVZneImaq7zN3u_wA",
+      "reason": "invalid_token"
+    },
+    {
+      "input": "ABEiM0RVZneImaq7zN3u_w==",
+      "reason": "invalid_token"
+    },
+    {
+      "input": "ABEiM0RVZneImaq7zN3u_B",
+      "reason": "invalid_token"
+    },
+    {
+      "input": "AAAAAAAAAAAAAAAAAAAAAB",
+      "reason": "invalid_token"
+    },
+    {
+      "input": "AAAAAAAAAAAAAAAAAAAAAP",
+      "reason": "invalid_token"
+    },
+    {
+      "input": "AAAAAAAAAAAAAAAAAAAAAR",
+      "reason": "invalid_token"
+    },
+    {
+      "input": "AAAAAAAAAAAAAAAAAAAAA+",
+      "reason": "invalid_token"
+    },
+    {
+      "input": "AAAAAAAAAAAAAAAAAAAAA/",
+      "reason": "invalid_token"
+    },
+    {
+      "input": "https://ABEiM0RVZneImaq7zN3u_w",
+      "reason": "invalid_token"
+    },
+    {
+      "input": "https://opencode.ai/pair#short",
+      "reason": "invalid_token"
+    },
+    {
+      "input": "#ABEiM0RVZneImaq7zN3u_w",
+      "reason": "invalid_token"
+    },
+    {
+      "input": "AAAAAAAAAAAAAAAAAAAAAé",
+      "reason": "non_ascii"
+    }
+  ],
+  "session": {
+    "token_hex": "00112233445566778899aabbccddeeff",
+    "token": "ABEiM0RVZneImaq7zN3u_w",
+    "lookup_seed_hex": "058a4a3d025014a47cf83bfad3881d6c7596ed882660dcbee4afa50d3271283f",
+    "lookup_pub_hex": "6f913d0eb3119c5077377478572ca84346685c33dd42d46547641eb2186b502e",
+    "lookup_id_hex": "b9db5eef74ac774139dc7ba65a664a2b59e916406ee4a8030a5bf80518a41385",
+    "psk_hex": "bb8cac5337433ef53f15d00b922db7407b5525904b037bded6a2c0c0fb657b54",
+    "joiner_sk_hex": "1111111111111111111111111111111111111111111111111111111111111111",
+    "joiner_pub_hex": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+    "joiner_peer_id_hex": "2095b63a31c69e016e45b85325f7356382142f313fee34d677c6fcfb4e99a112",
+    "server_sk_hex": "2222222222222222222222222222222222222222222222222222222222222222",
+    "server_pub_hex": "a09aa5f47a6759802ff955f8dc2d2a14a5c99d23be97f864127ff9383455a4f0",
+    "server_peer_id_hex": "b7177536620cb23186140e250877c1a57645eb8db587595d3f9621c5a3c3c153",
+    "nonce_j_hex": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "eph_j_sk_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "eph_j_pub_hex": "8f40c5adb68f25624ae5b214ea767a6ec94d829d3d7b5e1ad1ba6f3e2138285f",
+    "enroll_req": {
+      "device_sig_alg": 1,
+      "role": "client",
+      "name": "web-browser",
+      "platform": "browser-webrtc"
+    },
+    "token_req_hex": "02010102b9db5eef74ac774139dc7ba65a664a2b59e916406ee4a8030a5bf80518a41385a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a100208f40c5adb68f25624ae5b214ea767a6ec94d829d3d7b5e1ad1ba6f3e2138285f4b9b6f590a89b7ebacac10ed3bbcbeecda14403416d92861d0c2c28d7cd4234867a2e73b3eb3c4f3cf3ce2521ebb6f23ca447b3542a744140fa1493054032f74ae3f3d30f1d5b87deae0917c143db4da9155381e1e515468bbf68658056092cae1bdaea0f11eed0f66e0dc15896c3df1b1a2c50c9bbdc4492a3def834c2019bed9f1efb4b9d5a6ac1599460f65764a999b350b2bd83c4d4112a7",
+    "nonce_h_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "eph_h_sk_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+    "eph_h_pub_hex": "358072d6365880d1aeea329adf9121383851ed21a28e3b75e965d0d2cd166254",
+    "dh_hex": "9663aa1da97e848a914a436d04163dfbb89178f107f1b5b77ed3854203382854",
+    "transcript_hash_hex": "bdaf7bc876dce0499182e7751d541b1cfa892bd03615bd12fb5af57c5321e8f0",
+    "enroll_resp": {
+      "server_sig_alg": 1,
+      "device_id": "dev_01",
+      "assigned_name": "web-browser-1",
+      "relay_urls": [
+        "wss://relay-us.example/ws",
+        "wss://relay-eu.example/ws"
+      ],
+      "server_name": "home-box",
+      "ext_hex": "0102cafe"
+    },
+    "token_resp_hex": "02020102b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b20020358072d6365880d1aeea329adf9121383851ed21a28e3b75e965d0d2cd166254fd1887f999036e819642eea008f27eb5e017c5ec2f9e00b49881f1f95ca7b413e0637866cb85f76ea06b1977eb5651ce2addc8ec05986b8934a61d544e6d05ae83b22beefb6a3a5b32acb985738cc80ab9740f56d67277f7b4426876d7a673d7abda02e9e2ed7d963ee5329cd17fbe7d4f528405750938d3210d0e33b1d6bc5a666c259562f260b4c454a8fced79ae4d11dc1c621bff35725bdd7837cfd572199071873cfcf84b1a938f87ae485ddfec0836a84df4c3dd0e729af4a6aacd92039f8596120ae28ddb6a72f0666b20e996e9402e75"
+  },
+  "minimal_session": {
+    "token": "-_79_Pv6-fj39vX08_Lx8g",
+    "token_req_hex": "020101027fa35c9b4af17e804f44481da17d0024f7b5958df2e48cb8185ef9db6fa5e54fa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a100208f40c5adb68f25624ae5b214ea767a6ec94d829d3d7b5e1ad1ba6f3e2138285f6b90739dee249daf865b4bbcab7e0914ec262e1f32c3152a5f11a9abbd6bed3275b0c67f2aa4867b142727ee4714f9be795c9ab2560eab750e4b40a8ec4acf0578913b7e2965f11bcbaa8386d8f3608930c8f431958b1a3880cda5e4896268ee69b2747fed65727feab7760b2bcf662bde2234d93125e2506018f57c480d22e7af",
+    "token_resp_hex": "02020102b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b20020358072d6365880d1aeea329adf9121383851ed21a28e3b75e965d0d2cd16625418bdf22c10b694b9eb5d0ed9e8f5e07f5469d608f8e4894dee9b3869f7e5f480c3adc64ae48af883d46b793ee2bd6375c9642c06967acd7fe191247260b2006e68148ff567394dec6e3f06430183451025b8e8b8f6b86e628d6a0cdb65a6af6bf7d0c44125d38a6559755a34dcb86c151f8dbf385fadebe3e0fa0ba7c9b21aa7d8"
+  },
+  "negative_frames": {
+    "bad_joiner_sig_req_hex": "02010102b9db5eef74ac774139dc7ba65a664a2b59e916406ee4a8030a5bf80518a41385a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a100208f40c5adb68f25624ae5b214ea767a6ec94d829d3d7b5e1ad1ba6f3e2138285f4b9b6f590a89b7ebacac10ed3bbcbeecda14403416d92861d0c2c28d7cd4234867a2e73b3eb3c4f3cf3ce2521ebb6f23ca447b3542a744140fa1493054032f74ae3f3d30f1d5b87deae0917c143db4da9155381e1e515468bbf68658056092cae1bdaea0f11eed0f66e0dc15896c3df1b1a2c50c9bbdc4492a3def834c2019bed9f1efb4b9d5a6ac15980f5ca37c83eb1d1e68088e1cc034a494",
+    "low_order_eph_j_req_hex": "02010102b9db5eef74ac774139dc7ba65a664a2b59e916406ee4a8030a5bf80518a41385a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a100200000000000000000000000000000000000000000000000000000000000000000befd360cee303fceede6e92acbbc32c9fd49271f12d072a07846a15c8314c5965929c0c5ce805a725716df788a200c883672e8a585b03ede04a5741218b772337fc2bc9c75680d4467c9a1f9c4b4808492051dd8c9e3ebece34cff456a5d2ebb9dd6d5405944e22720aca9c96040b28a6c2c26d7bd95abdc59761d4857d64a55875dde6f06f6ea5c32346e830c77d5552d052e901e6ef4b3bc2b",
+    "bad_host_sig_resp_hex": "02020102b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b20020358072d6365880d1aeea329adf9121383851ed21a28e3b75e965d0d2cd166254fd1887f999036e819642eea008f27eb5e017c5ec2f9e00b49881f1f95ca7b413e0637866cb85f76ea06b1977eb5651ce2addc8ec05986b8934a61d544e6d05ae83b22beefb6a3a5b32acb985738cc80ab9740f56d67277f7b4426876d7a673d7abda02e9e2ed7d963ee5329cd17fbe7d4f528405750938d3210d0e33b1d6bc5a666c259562f260b4c454a8fced79ae4d11dc1c621bff35725bdd7837cfd572199071873cfcf84b1a938f87ae485ddfec0836a84df4c3dd0e729af4a6aacd92039f859613dc526a69953369eb627badc60719bf42",
+    "low_order_eph_h_resp_hex": "02020102b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b200200000000000000000000000000000000000000000000000000000000000000000fd1887f999036e819642eea008f27eb5e017c5ec2f9e00b49881f1f95ca7b413e0637866cb85f76ea06b1977eb5651ce2addc8ec05986b8934a61d544e6d05ae83b22beefb6a3a5b32acb985738cc80ab9740f56d67277f7b4426876d7a673d7abda02e9e2ed7d963ee5329cd17fbe7d4f528405750938d3210d0e33b1d6bc5a666c259562f260b4c454a8fced79ae4d11dc1c621bff35725bdd7837cfd572199071873cfcf84b1a938f87ae485ddfec0836a84df4c3dd0e729af4a6aacd92039f8596120ae28ddb6a72f0666b20e996e9402e75"
+  }
+}

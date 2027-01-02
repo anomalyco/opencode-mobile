@@ -93,6 +93,15 @@ internal class StreamShared {
         }
     }
 
+    fun takePendingFinIfEmpty(): Boolean = lock.withLock {
+        if (txQueue.isEmpty() && finPending) {
+            finPending = false
+            true
+        } else {
+            false
+        }
+    }
+
     fun hasTxWork(): Boolean = lock.withLock { txQueue.isNotEmpty() || finPending }
 
     fun isEvictable(): Boolean = lock.withLock {

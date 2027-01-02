@@ -142,7 +142,6 @@ public final class P2pPool: @unchecked Sendable {
                 ep,
                 code: code,
                 relayList: normalized,
-                clientSeed: clientSeed,
                 role: role,
                 name: name,
                 platform: platform
@@ -150,7 +149,7 @@ public final class P2pPool: @unchecked Sendable {
             if !ep.isUsable {
                 evictEndpoint(clientPubHex: clientPubHex, target: ep)
             }
-            registerRelays(serverPubHex: enrolled.serverPubHex, relays: enrolled.relayURLs)
+            registerRelays(serverPubHex: enrolled.serverPeerIDHex, relays: enrolled.relayURLs)
             return enrolled
         } catch {
             if !ep.isUsable {
@@ -217,6 +216,17 @@ public final class P2pPool: @unchecked Sendable {
             let fresh = try getOrConnect(target: target, timeout: rem)
             return try fresh.openStream()
         }
+    }
+
+    /// Refreshes local addresses, STUN, ICE, and relay backoff on all active endpoints.
+    public func refreshNetwork(reconnectRelay: Bool = false) {
+        lock.lock()
+        let active = endpoints.values.flatMap { $0 }.compactMap { entry -> P2pEndpoint? in
+            if case let .ready(ep) = entry.slot { return ep }
+            return nil
+        }
+        lock.unlock()
+        for ep in active { ep.refreshNetwork(reconnectRelay: reconnectRelay) }
     }
 
     public func closeAll() {

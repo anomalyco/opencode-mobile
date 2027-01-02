@@ -38,7 +38,7 @@ internal fun maybeUpgradeServerToP2P(server: OpenCodeServer): Effect<AppFeature.
                 "android",
             )
             val deviceID = registered.id.trim()
-            val serverPub = OpenCodeServer.normalizeHex64(registered.serverPub)
+            val serverPub = OpenCodeServer.normalizeHex64(registered.serverPeerId)
             if (deviceID.isEmpty() || serverPub == null) {
                 p2p.recordUpgradeFailure(id)
                 return@run

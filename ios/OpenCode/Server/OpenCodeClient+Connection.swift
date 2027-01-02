@@ -137,12 +137,12 @@ nonisolated extension OpenCodeClient {
 
       if let enrolled {
         var server = OpenCodeServer(
-          url: "p2p://\(enrolled.serverPubHex)",
+          url: "p2p://\(enrolled.serverPeerIDHex)",
           username: "opencode",
           password: "",
           name: link.name,
           reportedHostname: enrolled.serverName,
-          p2pServerPub: enrolled.serverPubHex,
+          p2pServerPub: enrolled.serverPeerIDHex,
           p2pRelays: enrolled.relayURLs,
           p2pDeviceID: enrolled.deviceID
         )

@@ -36,7 +36,7 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
   }
   /// Signaling / relay WebSocket URLs for `p2pServerPub`.
   var p2pRelays: [String] = []
-  /// Server-assigned device ID from `opencode-pair-token/1` enrollment.
+  /// Server-assigned device ID from `opencode-pair-token/2` enrollment.
   var p2pDeviceID: String? = nil
   /// When true, the user explicitly chose Direct HTTP: skip `blood-p2p` routing and auto-upgrade.
   var directHTTP: Bool = false

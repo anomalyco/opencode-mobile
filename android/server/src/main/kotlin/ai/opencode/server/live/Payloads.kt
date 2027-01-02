@@ -194,6 +194,7 @@ internal data class DeviceSelfKeyBody(
 internal data class DeviceSelfKeyPayload(
     val id: String,
     val serverPub: String,
+    val serverPeerId: String,
     val relays: List<String> = emptyList(),
 )
 

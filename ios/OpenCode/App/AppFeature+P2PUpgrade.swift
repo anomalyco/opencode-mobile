@@ -74,7 +74,7 @@ extension AppFeature {
 
       let deviceID = registered.id.trimmingCharacters(in: .whitespacesAndNewlines)
       guard !deviceID.isEmpty,
-            let serverPub = OpenCodeServer.normalizeHex64(registered.serverPub)
+            let serverPub = OpenCodeServer.normalizeHex64(registered.serverPeerId)
       else {
         fail()
         return

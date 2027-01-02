@@ -1,18 +1,66 @@
 import Darwin
 import Foundation
 
+/// Thread-safe one-shot reply box for bridging driver commands and callers.
+final class OneShot<T: Sendable>: @unchecked Sendable {
+    private let cond = NSCondition()
+    private var value: T?
+
+    func send(_ v: T) {
+        cond.lock()
+        if value == nil {
+            value = v
+            cond.broadcast()
+        }
+        cond.unlock()
+    }
+
+    func wait(timeout: TimeInterval? = nil) -> T? {
+        cond.lock()
+        defer { cond.unlock() }
+        if let v = value { return v }
+        if let timeout {
+            let deadline = Date(timeIntervalSinceNow: max(0, timeout))
+            while value == nil {
+                if Date() >= deadline { return nil }
+                if !cond.wait(until: deadline), value == nil, Date() >= deadline {
+                    return nil
+                }
+            }
+            return value
+        }
+        while value == nil {
+            cond.wait()
+        }
+        return value
+    }
+}
+
 enum DriverCmd: Sendable {
     case addRelays([String])
-    case waitSignalReady(OneShot<Result<Void, P2pError>>)
-    case pairLookup(lookupPub: [UInt8], reply: OneShot<Result<PairFound?, P2pError>>)
+    case refreshNetwork(reconnectRelay: Bool)
+    case stunResolved(ip: [UInt8], port: UInt16)
+    case wsOpen(relayIdx: UInt32)
+    case wsText(relayIdx: UInt32, bytes: [UInt8])
+    case wsBin(relayIdx: UInt32, bytes: [UInt8])
+    case wsClosed(relayIdx: UInt32, code: UInt16, reason: [UInt8])
+    case pairStart(
+        code: String,
+        role: String,
+        name: String,
+        platform: String,
+        timeoutMs: UInt64,
+        reply: OneShot<Result<([UInt8], [UInt8]), P2pError>>
+    )
+    case pairCancel(reply: OneShot<Result<([UInt8], [UInt8]), P2pError>>)
     case dial(
-        serverPub: [UInt8],
+        peerID: [UInt8],
         protocolName: String,
+        timeoutMs: UInt64,
         endpointInner: EndpointInner,
         reply: OneShot<Result<P2pConn, P2pError>>
     )
     case cancelDial(reply: OneShot<Result<P2pConn, P2pError>>)
-    case stunResolved(ip: [UInt8], port: UInt16)
     case openStream(connID: UInt64, connLife: ConnLifetime, reply: OneShot<Result<P2pStream, P2pError>>)
     case flushTx(connID: UInt64)
     case rxConsumed(connID: UInt64, streamID: UInt16, bytes: UInt64)
@@ -85,15 +133,6 @@ final class CommandQueue: @unchecked Sendable {
         return true
     }
 
-    func wake() {
-        lock.lock()
-        defer { lock.unlock() }
-        if !closed, wakeWriteFD >= 0 {
-            var byte: UInt8 = 1
-            _ = Darwin.write(wakeWriteFD, &byte, 1)
-        }
-    }
-
     func drain() -> [DriverCmd] {
         var buf = [UInt8](repeating: 0, count: 64)
         while Darwin.read(wakeReadFD, &buf, buf.count) > 0 {}
@@ -123,12 +162,20 @@ final class CommandQueue: @unchecked Sendable {
 final class EndpointInner: @unchecked Sendable {
     let queue: CommandQueue
     let publicKey: [UInt8]
+    let peerID: [UInt8]
     let stopped: AtomicFlag
     let unusable: AtomicFlag
 
-    init(queue: CommandQueue, publicKey: [UInt8], stopped: AtomicFlag, unusable: AtomicFlag) {
+    init(
+        queue: CommandQueue,
+        publicKey: [UInt8],
+        peerID: [UInt8] = [UInt8](repeating: 0, count: 32),
+        stopped: AtomicFlag,
+        unusable: AtomicFlag
+    ) {
         self.queue = queue
         self.publicKey = publicKey
+        self.peerID = peerID
         self.stopped = stopped
         self.unusable = unusable
     }
@@ -161,6 +208,7 @@ final class ConnLifetime: @unchecked Sendable {
 /// Handle to an established `blood-p2p` connection.
 public final class P2pConn: @unchecked Sendable {
     public let connID: UInt64
+    /// Hashed v2 `peer_id` (32 bytes) of the remote server.
     public let serverPub: [UInt8]
     private let closed: AtomicFlag
     private let life: ConnLifetime
@@ -210,7 +258,9 @@ public final class P2pConn: @unchecked Sendable {
     }
 }
 
-/// Handle to a running `blood-p2p` endpoint (one dedicated 1 MB OS driver thread + UDP + relay WS).
+/// Thin Swift I/O driver over `libblood_p2p`'s sans-I/O `bp_ep_*` endpoint:
+/// owns one dedicated 1 MB OS thread, UDPv4/v6 sockets, `URLSessionWebSocketTask`s,
+/// non-blocking STUN DNS, local interface discovery, and a `CLOCK_MONOTONIC` timer.
 public final class P2pEndpoint: @unchecked Sendable {
     private static let driverStackBytes = 1024 * 1024
     private let inner: EndpointInner
@@ -219,23 +269,40 @@ public final class P2pEndpoint: @unchecked Sendable {
         self.inner = inner
     }
 
+    /// Validates a `ws://` or `wss://` URL with a non-empty host before passing to
+    /// `URLSession.webSocketTask(with:)` (which throws an ObjC exception otherwise).
+    public static func validatedWebSocketURL(_ raw: String) -> URL? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: trimmed),
+              let scheme = url.scheme?.lowercased(),
+              scheme == "ws" || scheme == "wss",
+              let host = url.host,
+              !host.isEmpty
+        else { return nil }
+        return url
+    }
+
     public static func bind(
         clientSeed: [UInt8],
         relays: [String],
         stunAddr: String? = nil
     ) throws -> P2pEndpoint {
         try P2pFFI.verifyABI()
-        let identity = try P2pIdentity(seed: clientSeed)
-        let publicKey = identity.publicKey
+        guard clientSeed.count == 32 else {
+            throw P2pError.invalidArgument("invalid Ed25519 seed length")
+        }
         let queue = try CommandQueue()
         let stopped = AtomicFlag(false)
         let unusable = AtomicFlag(false)
-        let boot = OneShot<Result<Void, P2pError>>()
+        let boot = OneShot<Result<(publicKey: [UInt8], peerID: [UInt8]), P2pError>>()
         let effectiveStun = stunAddr ?? (relays.isEmpty ? nil : P2pConstants.defaultStunAddr)
+        let seedCopy = clientSeed
 
         let thread = Thread {
+            var seed = seedCopy
+            defer { P2pCrypto.wipeBytes(&seed) }
             runDriver(
-                identity: identity,
+                seed: seed,
                 relays: relays,
                 stunAddr: effectiveStun,
                 queue: queue,
@@ -253,11 +320,18 @@ public final class P2pEndpoint: @unchecked Sendable {
             queue.send(.shutdown(done: nil))
             throw P2pError.connectFailed("p2p driver timed out during startup")
         }
-        try res.get()
-        return P2pEndpoint(inner: EndpointInner(queue: queue, publicKey: publicKey, stopped: stopped, unusable: unusable))
+        let id = try res.get()
+        return P2pEndpoint(inner: EndpointInner(
+            queue: queue,
+            publicKey: id.publicKey,
+            peerID: id.peerID,
+            stopped: stopped,
+            unusable: unusable
+        ))
     }
 
     public var publicKey: [UInt8] { inner.publicKey }
+    public var peerID: [UInt8] { inner.peerID }
     public var isStopped: Bool { inner.stopped.load() }
     public var isUsable: Bool { !inner.stopped.load() && !inner.unusable.load() }
 
@@ -270,6 +344,13 @@ public final class P2pEndpoint: @unchecked Sendable {
         inner.queue.send(.addRelays(relays))
     }
 
+    /// Re-discovers local addresses, re-probes STUN, restarts ICE on live connections,
+    /// and resumes relay backoff (or bounces the active WS when `reconnectRelay` is true).
+    public func refreshNetwork(reconnectRelay: Bool = false) {
+        guard isUsable else { return }
+        inner.queue.send(.refreshNetwork(reconnectRelay: reconnectRelay))
+    }
+
     public func shutdownWait(timeout: TimeInterval) {
         let done = OneShot<Void>()
         if inner.queue.send(.shutdown(done: done)) {
@@ -277,48 +358,50 @@ public final class P2pEndpoint: @unchecked Sendable {
         }
     }
 
-    public func waitSignalReady(timeout: TimeInterval) throws {
-        let reply = OneShot<Result<Void, P2pError>>()
-        guard inner.queue.send(.waitSignalReady(reply)) else {
+    /// Runs `bp_ep_pair_start` and returns `(hostPeerID, enrollRespBody)`.
+    public func pairWithToken(
+        code: String,
+        role: String,
+        name: String,
+        platform: String,
+        timeout: TimeInterval = P2pPairing.defaultTimeout
+    ) throws -> (hostPeerID: [UInt8], enrollRespBody: [UInt8]) {
+        let timeoutMs = UInt64(max(1, ceil(timeout * 1000.0)))
+        let reply = OneShot<Result<([UInt8], [UInt8]), P2pError>>()
+        guard inner.queue.send(.pairStart(
+            code: code,
+            role: role,
+            name: name,
+            platform: platform,
+            timeoutMs: timeoutMs,
+            reply: reply
+        )) else {
             throw P2pError.connectFailed("p2p driver stopped")
         }
-        guard let res = reply.wait(timeout: timeout) else {
-            throw P2pError.timeout("relay signal auth")
-        }
-        try res.get()
-    }
-
-    public func pairLookup(lookupPub: [UInt8], timeout: TimeInterval) throws -> PairFound? {
-        let reply = OneShot<Result<PairFound?, P2pError>>()
-        guard inner.queue.send(.pairLookup(lookupPub: lookupPub, reply: reply)) else {
-            throw P2pError.connectFailed("p2p driver stopped")
-        }
-        guard let res = reply.wait(timeout: timeout) else {
-            throw P2pError.timeout("pair_lookup")
+        guard let res = reply.wait(timeout: timeout + 1.0) else {
+            inner.queue.send(.pairCancel(reply: reply))
+            throw P2pError.timeout("pairing")
         }
         return try res.get()
     }
 
-    public func connect(serverPub: [UInt8], protocolName: String, timeout: TimeInterval) throws -> P2pConn {
-        guard serverPub.count == 32 else {
-            throw P2pError.invalidArgument("serverPub must be 32 bytes")
+    /// Dials or reuses a connection to the 32-byte hashed v2 `peer_id`.
+    public func connect(serverPub peerID: [UInt8], protocolName: String, timeout: TimeInterval) throws -> P2pConn {
+        guard peerID.count == 32 else {
+            throw P2pError.invalidArgument("peerID must be 32 bytes")
         }
-        let deadline = Date(timeIntervalSinceNow: max(0, timeout))
-        try waitSignalReady(timeout: timeout)
-        let rem = deadline.timeIntervalSinceNow
-        guard rem > 0 else {
-            throw P2pError.timeout("p2p connect")
-        }
+        let timeoutMs = UInt64(max(1, ceil(timeout * 1000.0)))
         let reply = OneShot<Result<P2pConn, P2pError>>()
         guard inner.queue.send(.dial(
-            serverPub: serverPub,
+            peerID: peerID,
             protocolName: protocolName,
+            timeoutMs: timeoutMs,
             endpointInner: inner,
             reply: reply
         )) else {
             throw P2pError.connectFailed("p2p driver stopped")
         }
-        guard let res = reply.wait(timeout: rem) else {
+        guard let res = reply.wait(timeout: timeout + 0.5) else {
             inner.queue.send(.cancelDial(reply: reply))
             throw P2pError.timeout("p2p connect")
         }
@@ -326,46 +409,746 @@ public final class P2pEndpoint: @unchecked Sendable {
     }
 }
 
+// MARK: - WebSocket delegate
+
+private final class RelayWSDelegate: NSObject, URLSessionWebSocketDelegate, @unchecked Sendable {
+    private let queue: CommandQueue
+    private let lock = NSLock()
+    private var taskToRelay: [Int: UInt32] = [:]
+
+    init(queue: CommandQueue) {
+        self.queue = queue
+    }
+
+    func register(taskID: Int, relayIdx: UInt32) {
+        lock.lock()
+        taskToRelay[taskID] = relayIdx
+        lock.unlock()
+    }
+
+    func unregister(taskID: Int) {
+        lock.lock()
+        taskToRelay.removeValue(forKey: taskID)
+        lock.unlock()
+    }
+
+    private func relayIdx(for taskID: Int) -> UInt32? {
+        lock.lock()
+        defer { lock.unlock() }
+        return taskToRelay[taskID]
+    }
+
+    func urlSession(
+        _ session: URLSession,
+        webSocketTask: URLSessionWebSocketTask,
+        didOpenWithProtocol protocol: String?
+    ) {
+        guard let idx = relayIdx(for: webSocketTask.taskIdentifier) else { return }
+        queue.send(.wsOpen(relayIdx: idx))
+    }
+
+    func urlSession(
+        _ session: URLSession,
+        webSocketTask: URLSessionWebSocketTask,
+        didCloseWith closeCode: URLSessionWebSocketTask.CloseCode,
+        reason: Data?
+    ) {
+        guard let idx = relayIdx(for: webSocketTask.taskIdentifier) else { return }
+        let raw = closeCode.rawValue
+        let code = (raw >= 0 && raw <= 65535) ? UInt16(raw) : 1000
+        queue.send(.wsClosed(relayIdx: idx, code: code, reason: reason.map { Array($0) } ?? []))
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
+        guard let idx = relayIdx(for: task.taskIdentifier) else { return }
+        let msg = error?.localizedDescription ?? ""
+        queue.send(.wsClosed(relayIdx: idx, code: error == nil ? 1000 : 1006, reason: Array(msg.utf8)))
+    }
+}
+
 // MARK: - Driver
 
 private final class ActiveConn {
     let connID: UInt64
-    let handle: UInt64
-    let serverPub: [UInt8]
-    let peerHex: String
-    let protocolName: String
+    let peerID: [UInt8]
+    let closed = AtomicFlag(false)
     var connected = false
-    let closed: AtomicFlag
-    var life: ConnLifetime?
-    var connectReply: OneShot<Result<P2pConn, P2pError>>?
+    weak var activeLife: ConnLifetime?
+    var pendingLife: ConnLifetime?
+    var connectReplies: [OneShot<Result<P2pConn, P2pError>>] = []
     var streams: [UInt16: StreamShared] = [:]
 
-    init(
-        connID: UInt64,
-        handle: UInt64,
-        serverPub: [UInt8],
-        peerHex: String,
-        protocolName: String,
-        closed: AtomicFlag,
-        life: ConnLifetime,
-        connectReply: OneShot<Result<P2pConn, P2pError>>
-    ) {
+    init(connID: UInt64, peerID: [UInt8], pendingLife: ConnLifetime?) {
         self.connID = connID
-        self.handle = handle
-        self.serverPub = serverPub
-        self.peerHex = peerHex
-        self.protocolName = protocolName
-        self.closed = closed
-        self.life = life
-        self.connectReply = connectReply
+        self.peerID = peerID
+        self.pendingLife = pendingLife
+        self.activeLife = pendingLife
     }
 }
 
+private struct PendingPair {
+    let reply: OneShot<Result<([UInt8], [UInt8]), P2pError>>
+    var sawRelayAuthed: Bool
+}
+
+private let maxEngineConns: UInt32 = 64
+private let defaultRxHighWaterBytes: UInt64 = 4 * 1024 * 1024
+private let maxPollBufBytes = 16 * 1024 * 1024
+private let dnsQueue = DispatchQueue(label: "ai.opencode.p2p.stun-dns", qos: .utility, attributes: .concurrent)
+
+private func runDriver(
+    seed: [UInt8],
+    relays: [String],
+    stunAddr: String?,
+    queue: CommandQueue,
+    boot: OneShot<Result<(publicKey: [UInt8], peerID: [UInt8]), P2pError>>,
+    unusable: AtomicFlag
+) {
+    guard P2pFFI.ensureThreadEntered() else {
+        boot.send(.failure(.libraryUnavailable("blood_p2p_thread_enter failed")))
+        return
+    }
+    let udp4: (fd: Int32, port: UInt16)
+    do {
+        udp4 = try bindUdp4()
+    } catch let err as P2pError {
+        boot.send(.failure(err))
+        return
+    } catch {
+        boot.send(.failure(.connectFailed(error.localizedDescription)))
+        return
+    }
+    let udp6 = bindUdp6()
+
+    var randSeed: [UInt8]
+    do {
+        randSeed = try P2pCrypto.randomBytes(count: 32)
+    } catch {
+        Darwin.close(udp4.fd)
+        if let udp6 { Darwin.close(udp6.fd) }
+        boot.send(.failure(.connectFailed("failed to obtain OS entropy")))
+        return
+    }
+    let cfgTLV = (try? P2pCodec.encodeEndpointConfig(EndpointConfig(maxConns: maxEngineConns))) ?? []
+    let nowNs = P2pFFI.nowMonoNs()
+    let ep = P2pFFI.epNew(
+        ed25519Seed: seed,
+        randSeed: randSeed,
+        cfgTLV: cfgTLV,
+        nowSecs: P2pFFI.nowUnixSecs(),
+        nowNs: nowNs
+    )
+    P2pCrypto.wipeBytes(&randSeed)
+    guard ep != 0 else {
+        Darwin.close(udp4.fd)
+        if let udp6 { Darwin.close(udp6.fd) }
+        boot.send(.failure(.connectFailed("bp_ep_new failed")))
+        return
+    }
+
+    var idBuf = [UInt8](repeating: 0, count: P2pFFI.identityLen)
+    guard P2pFFI.epIdentity(ep, out: &idBuf) == Int32(P2pFFI.identityLen) else {
+        P2pFFI.epFree(ep)
+        Darwin.close(udp4.fd)
+        if let udp6 { Darwin.close(udp6.fd) }
+        boot.send(.failure(.connectFailed("bp_ep_identity failed")))
+        return
+    }
+
+    let driver = EndpointDriver(
+        ep: ep,
+        udp4FD: udp4.fd,
+        udp4Port: udp4.port,
+        udp6FD: udp6?.fd ?? -1,
+        udp6Port: udp6?.port ?? 0,
+        stunHostPort: stunAddr,
+        queue: queue,
+        unusable: unusable
+    )
+    driver.configureInitial(relays: relays)
+    boot.send(.success((Array(idBuf[0..<32]), Array(idBuf[32..<64]))))
+    driver.run()
+}
+
+private final class EndpointDriver {
+    private let ep: UInt64
+    private let udp4FD: Int32
+    private let udp4Port: UInt16
+    private let udp6FD: Int32
+    private let udp6Port: UInt16
+    private let stunHostPort: String?
+    private let queue: CommandQueue
+    private let unusable: AtomicFlag
+
+    private let wsDelegate: RelayWSDelegate
+    private let wsSession: URLSession
+    private var sockets: [UInt32: URLSessionWebSocketTask] = [:]
+
+    private var relays: [String] = []
+    private var stunResolved: P2pSocketAddr?
+    private var relayState: RelayState = .offline
+    private var conns: [UInt64: ActiveConn] = [:]
+    private var pairOps: [UInt64: PendingPair] = [:]
+    private var nextDeadlineNs: UInt64 = P2pFFI.noDeadline
+    private var pollBuf = [UInt8](repeating: 0, count: 256 * 1024)
+    private var udpBuf = [UInt8](repeating: 0, count: 65_536)
+    private var shouldStop = false
+    private var shutdownDone: [OneShot<Void>] = []
+
+    init(
+        ep: UInt64,
+        udp4FD: Int32,
+        udp4Port: UInt16,
+        udp6FD: Int32,
+        udp6Port: UInt16,
+        stunHostPort: String?,
+        queue: CommandQueue,
+        unusable: AtomicFlag
+    ) {
+        self.ep = ep
+        self.udp4FD = udp4FD
+        self.udp4Port = udp4Port
+        self.udp6FD = udp6FD
+        self.udp6Port = udp6Port
+        self.stunHostPort = stunHostPort
+        self.queue = queue
+        self.unusable = unusable
+
+        let delegate = RelayWSDelegate(queue: queue)
+        self.wsDelegate = delegate
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.waitsForConnectivity = false
+        cfg.timeoutIntervalForRequest = 15
+        self.wsSession = URLSession(configuration: cfg, delegate: delegate, delegateQueue: nil)
+    }
+
+    func configureInitial(relays initial: [String]) {
+        pushLocalAddrs(nowNs: P2pFFI.nowMonoNs())
+        kickStunDNS()
+        mergeRelays(initial)
+        drainPoll()
+    }
+
+    func run() {
+        defer { teardown() }
+        while !shouldStop {
+            for cmd in queue.drain() {
+                handleCmd(cmd)
+                if shouldStop { break }
+            }
+            if shouldStop { break }
+
+            readUdp4()
+            if udp6FD >= 0 { readUdp6() }
+
+            let nowNs = P2pFFI.nowMonoNs()
+            if nextDeadlineNs != P2pFFI.noDeadline && nowNs >= nextDeadlineNs {
+                P2pFFI.epTick(ep, nowNs: nowNs)
+            }
+
+            var rounds = 0
+            while rounds < 8 {
+                let flushed = flushAllTx()
+                let polled = drainPoll()
+                if !flushed && !polled { break }
+                rounds += 1
+            }
+            if shouldStop { break }
+
+            waitForIO()
+        }
+    }
+
+    private func teardown() {
+        for (_, task) in sockets {
+            wsDelegate.unregister(taskID: task.taskIdentifier)
+            task.cancel(with: .normalClosure, reason: nil)
+        }
+        sockets.removeAll()
+        wsSession.invalidateAndCancel()
+
+        for (_, op) in pairOps {
+            op.reply.send(.failure(.connectFailed("p2p endpoint closed")))
+        }
+        pairOps.removeAll()
+
+        for (_, conn) in conns {
+            conn.closed.store(true)
+            for r in conn.connectReplies {
+                r.send(.failure(.closed(reason: .shutdown, retryable: true)))
+            }
+            for s in conn.streams.values {
+                s.markConnClosed(reason: .shutdown, retryable: true)
+            }
+        }
+        conns.removeAll()
+
+        P2pFFI.epFree(ep)
+        Darwin.close(udp4FD)
+        if udp6FD >= 0 { Darwin.close(udp6FD) }
+        for done in shutdownDone { done.send(()) }
+        shutdownDone.removeAll()
+    }
+
+    private func pushLocalAddrs(nowNs: UInt64) {
+        var addrs = [P2pSocketAddr]()
+        if udp4Port > 0 {
+            for ip in discoverLocalV4() { addrs.append(.v4(ip: ip, port: udp4Port)) }
+        }
+        if udp6FD >= 0, udp6Port > 0 {
+            for ip in discoverLocalV6() { addrs.append(.v6(ip: ip, port: udp6Port)) }
+        }
+        let packed = P2pCodec.encodeSockAddrs(addrs)
+        let stunBytes = stunResolved.map(P2pCodec.encodeSockAddr) ?? []
+        P2pFFI.epSetLocalAddrs(ep, addrs: packed, stunAddr: stunBytes, nowNs: nowNs)
+    }
+
+    private func kickStunDNS() {
+        guard let addr = stunHostPort, !addr.isEmpty else { return }
+        let q = queue
+        dnsQueue.async {
+            if let (ip, port) = resolveStunV4(addr) {
+                q.send(.stunResolved(ip: ip, port: port))
+            }
+        }
+    }
+
+    private func mergeRelays(_ incoming: [String]) {
+        let prev = relays
+        for raw in incoming {
+            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard P2pEndpoint.validatedWebSocketURL(trimmed) != nil else { continue }
+            if !relays.contains(trimmed), relays.count < P2pCodec.maxRelayURLs {
+                relays.append(trimmed)
+            }
+        }
+        guard relays != prev, let packed = try? P2pCodec.encodeRelayURLs(relays) else {
+            relays = prev
+            return
+        }
+        if P2pFFI.epSetRelays(ep, packedURLs: packed, nowNs: P2pFFI.nowMonoNs()) != P2pFFI.ok {
+            relays = prev
+        }
+    }
+
+    private func handleCmd(_ cmd: DriverCmd) {
+        let nowNs = P2pFFI.nowMonoNs()
+        switch cmd {
+        case let .addRelays(urls):
+            mergeRelays(urls)
+        case let .refreshNetwork(reconnectRelay):
+            pushLocalAddrs(nowNs: nowNs)
+            kickStunDNS()
+            P2pFFI.epRefreshNetwork(ep, reconnectRelay: reconnectRelay, nowNs: nowNs)
+        case let .stunResolved(ip, port):
+            stunResolved = .v4(ip: ip, port: port)
+            pushLocalAddrs(nowNs: nowNs)
+        case let .wsOpen(relayIdx):
+            P2pFFI.epOnWsOpen(ep, relayIdx: relayIdx, nowNs: nowNs)
+        case let .wsText(relayIdx, bytes):
+            P2pFFI.epOnWsText(ep, relayIdx: relayIdx, text: bytes, nowNs: nowNs)
+        case let .wsBin(relayIdx, bytes):
+            P2pFFI.epOnWsBin(ep, relayIdx: relayIdx, data: bytes, nowNs: nowNs)
+        case let .wsClosed(relayIdx, code, reason):
+            if let task = sockets.removeValue(forKey: relayIdx) {
+                wsDelegate.unregister(taskID: task.taskIdentifier)
+            }
+            P2pFFI.epOnWsClosed(ep, relayIdx: relayIdx, code: code, reason: reason, nowNs: nowNs)
+        case let .pairStart(code, role, name, platform, timeoutMs, reply):
+            let (rc, opID) = P2pFFI.epPairStart(
+                ep,
+                token: Array(code.utf8),
+                role: Array(role.utf8),
+                name: Array(name.utf8),
+                platform: Array(platform.utf8),
+                timeoutMs: timeoutMs,
+                nowSecs: P2pFFI.nowUnixSecs(),
+                nowNs: nowNs
+            )
+            if rc == P2pFFI.ok {
+                pairOps[opID] = PendingPair(reply: reply, sawRelayAuthed: relayState == .authed)
+            } else if rc == P2pFFI.errInvalidFormat {
+                reply.send(.failure(.invalidCode("not a canonical 22-character pairing token")))
+            } else if rc == P2pFFI.errBadState {
+                reply.send(.failure(.relayUnavailable("relay unavailable")))
+            } else {
+                reply.send(.failure(.pairFailed("bp_ep_pair_start failed (\(rc))")))
+            }
+        case let .pairCancel(reply):
+            if let (opID, _) = pairOps.first(where: { $0.value.reply === reply }) {
+                pairOps.removeValue(forKey: opID)
+                P2pFFI.epPairCancel(ep, opID: opID, nowNs: nowNs)
+            }
+        case let .dial(peerID, protocolName, timeoutMs, endpointInner, reply):
+            let cfg = (try? P2pCodec.encodeConnConfig(ConnConfig(
+                maxStreamRxBytes: defaultRxHighWaterBytes,
+                manualRxCredit: true
+            ))) ?? []
+            let (rc, connID) = P2pFFI.epConnect(
+                ep,
+                peerID: peerID,
+                protocolName: Array(protocolName.utf8),
+                cfgTLV: cfg,
+                timeoutMs: timeoutMs,
+                nowSecs: P2pFFI.nowUnixSecs(),
+                nowNs: nowNs
+            )
+            if rc == P2pFFI.alreadyConnected {
+                let entry = conns[connID] ?? ActiveConn(connID: connID, peerID: peerID, pendingLife: nil)
+                entry.connected = true
+                conns[connID] = entry
+                let life = entry.activeLife ?? ConnLifetime(
+                    connID: connID, closed: entry.closed, queue: queue, endpoint: endpointInner
+                )
+                entry.activeLife = life
+                reply.send(.success(P2pConn(connID: connID, serverPub: peerID, closed: entry.closed, life: life)))
+            } else if rc == P2pFFI.ok {
+                if let existing = conns[connID] {
+                    if existing.pendingLife == nil {
+                        let life = existing.activeLife ?? ConnLifetime(
+                            connID: connID, closed: existing.closed, queue: queue, endpoint: endpointInner
+                        )
+                        existing.pendingLife = life
+                        existing.activeLife = life
+                    }
+                    existing.connectReplies.append(reply)
+                } else {
+                    let entry = ActiveConn(connID: connID, peerID: peerID, pendingLife: nil)
+                    let life = ConnLifetime(connID: connID, closed: entry.closed, queue: queue, endpoint: endpointInner)
+                    entry.pendingLife = life
+                    entry.activeLife = life
+                    entry.connectReplies.append(reply)
+                    conns[connID] = entry
+                }
+            } else if rc == P2pFFI.errBadState {
+                reply.send(.failure(.relayUnavailable("relay unavailable")))
+            } else {
+                reply.send(.failure(.connectFailed("bp_ep_connect failed (\(rc))")))
+            }
+        case let .cancelDial(reply):
+            guard let (connID, entry) = conns.first(where: { $0.value.connectReplies.contains(where: { $0 === reply }) }) else {
+                return
+            }
+            entry.connectReplies.removeAll { $0 === reply }
+            if !entry.connected && entry.connectReplies.isEmpty {
+                entry.closed.store(true)
+                entry.pendingLife = nil
+                conns.removeValue(forKey: connID)
+                P2pFFI.epDisconnect(ep, connID: connID, reasonCode: CloseReason.localClose.rawValue, abort: true, nowNs: nowNs)
+            }
+        case let .openStream(connID, connLife, reply):
+            guard let entry = conns[connID], entry.connected, !entry.closed.load() else {
+                reply.send(.failure(.closed(reason: .localClose, retryable: true)))
+                return
+            }
+            let rc = P2pFFI.epStreamOpen(ep, connID: connID)
+            guard rc >= 0, rc <= Int32(UInt16.max) else {
+                if rc == P2pFFI.errClosed || rc == P2pFFI.errNotFound {
+                    reply.send(.failure(.closed(reason: .remoteClose, retryable: true)))
+                } else {
+                    reply.send(.failure(.connectFailed("bp_ep_stream_open failed (\(rc))")))
+                }
+                return
+            }
+            let sid = UInt16(rc)
+            let shared = StreamShared()
+            entry.streams[sid] = shared
+            let q = queue
+            reply.send(.success(P2pStream(
+                connID: connID,
+                streamID: sid,
+                shared: shared,
+                sendCmd: { q.send($0) },
+                connLife: connLife
+            )))
+        case let .flushTx(connID):
+            _ = flushConnTx(connID, nowNs: nowNs)
+        case let .rxConsumed(connID, streamID, bytes):
+            P2pFFI.epStreamCredit(ep, connID: connID, streamID: streamID, bytes: bytes, nowNs: nowNs)
+        case let .closeStream(connID, streamID, evict):
+            P2pFFI.epStreamClose(ep, connID: connID, streamID: streamID, nowNs: nowNs)
+            if evict { conns[connID]?.streams.removeValue(forKey: streamID) }
+        case let .resetStream(connID, streamID, code, evict):
+            P2pFFI.epStreamReset(ep, connID: connID, streamID: streamID, code: code, nowNs: nowNs)
+            if evict { conns[connID]?.streams.removeValue(forKey: streamID) }
+        case let .evictStream(connID, streamID):
+            conns[connID]?.streams.removeValue(forKey: streamID)
+        case let .closeConn(connID, abortReason, done):
+            let reason = abortReason ?? .localClose
+            P2pFFI.epDisconnect(ep, connID: connID, reasonCode: reason.rawValue, abort: abortReason != nil, nowNs: nowNs)
+            if let entry = conns.removeValue(forKey: connID) {
+                entry.closed.store(true)
+                for r in entry.connectReplies {
+                    r.send(.failure(.closed(reason: reason, retryable: reason.isRetryable)))
+                }
+                for s in entry.streams.values {
+                    s.markConnClosed(reason: reason, retryable: reason.isRetryable)
+                }
+            }
+            done?.send(())
+        case let .describeConn(connID, reply):
+            var out = [UInt8](repeating: 0, count: 97)
+            let rc = P2pFFI.epConnDescribe(ep, connID: connID, out: &out)
+            reply.send(rc > 0 ? P2pCodec.decodePathInfo(Array(out[0..<Int(rc)])) : nil)
+        case let .shutdown(done):
+            if let done { shutdownDone.append(done) }
+            shouldStop = true
+        }
+    }
+
+    private func flushAllTx() -> Bool {
+        let nowNs = P2pFFI.nowMonoNs()
+        var sentAny = false
+        for connID in Array(conns.keys) {
+            if flushConnTx(connID, nowNs: nowNs) { sentAny = true }
+        }
+        return sentAny
+    }
+
+    private func flushConnTx(_ connID: UInt64, nowNs: UInt64) -> Bool {
+        guard let conn = conns[connID] else { return false }
+        let entries = conn.streams.filter { $0.value.hasTxWork() }
+        guard !entries.isEmpty else { return false }
+        var sentAny = false
+        for (sid, shared) in entries {
+            while let frame = shared.peekTxFront() {
+                let rc = P2pFFI.epStreamSend(ep, connID: connID, streamID: sid, data: frame, nowNs: nowNs)
+                if rc == P2pFFI.ok {
+                    sentAny = true
+                    if shared.popTxFront() {
+                        P2pFFI.epStreamClose(ep, connID: connID, streamID: sid, nowNs: nowNs)
+                    }
+                    continue
+                }
+                if rc == P2pFFI.errFull || rc == P2pFFI.errWouldBlock {
+                    break
+                }
+                if rc == P2pFFI.errClosed || rc == P2pFFI.errNotFound {
+                    shared.markConnClosed(reason: .remoteClose, retryable: true)
+                } else {
+                    shared.markReset(streamID: sid, code: 0)
+                    P2pFFI.epStreamReset(ep, connID: connID, streamID: sid, code: 0, nowNs: nowNs)
+                    sentAny = true
+                }
+                break
+            }
+            if shared.takePendingFinIfEmpty() {
+                sentAny = true
+                P2pFFI.epStreamClose(ep, connID: connID, streamID: sid, nowNs: nowNs)
+            }
+            if shared.isEvictable() {
+                conn.streams.removeValue(forKey: sid)
+            }
+        }
+        return sentAny
+    }
+
+    @discardableResult
+    private func drainPoll() -> Bool {
+        var any = false
+        while true {
+            let n = P2pFFI.epPoll(ep, out: &pollBuf)
+            if n == 0 { break }
+            if n == P2pFFI.errBufTooSmall {
+                guard pollBuf.count < maxPollBufBytes else { break }
+                pollBuf = [UInt8](repeating: 0, count: min(pollBuf.count * 2, maxPollBufBytes))
+                continue
+            }
+            if n < 0 { break }
+            any = true
+            let total = Int(n)
+            var actions = [EpAction]()
+            pollBuf.withUnsafeBufferPointer { ptr in
+                let slice = UnsafeBufferPointer(rebasing: ptr[0..<total])
+                _ = try? P2pCodec.decodeEpPoll(slice) { actions.append($0) }
+            }
+            for action in actions {
+                dispatch(action)
+            }
+        }
+        nextDeadlineNs = P2pFFI.epNextDeadlineNs(ep)
+        return any
+    }
+
+    private func dispatch(_ action: EpAction) {
+        switch action {
+        case let .wsConnect(relayIdx, urlStr):
+            guard let url = P2pEndpoint.validatedWebSocketURL(urlStr) else {
+                P2pFFI.epOnWsClosed(
+                    ep, relayIdx: relayIdx, code: 1002,
+                    reason: Array("invalid websocket url".utf8),
+                    nowNs: P2pFFI.nowMonoNs()
+                )
+                return
+            }
+            let task = wsSession.webSocketTask(with: url)
+            task.maximumMessageSize = 1024 * 1024
+            wsDelegate.register(taskID: task.taskIdentifier, relayIdx: relayIdx)
+            sockets[relayIdx] = task
+            task.resume()
+            startReceiveLoop(task: task, relayIdx: relayIdx)
+        case let .wsSendText(relayIdx, json):
+            sockets[relayIdx]?.send(.string(json)) { _ in }
+        case let .wsSendBin(relayIdx, bytes):
+            sockets[relayIdx]?.send(.data(Data(bytes))) { _ in }
+        case let .wsClose(relayIdx, code):
+            guard let task = sockets.removeValue(forKey: relayIdx) else { return }
+            wsDelegate.unregister(taskID: task.taskIdentifier)
+            let safe = (1000...4999).contains(code) && !(1004...1006).contains(code) && !(1015...2999).contains(code)
+            let closeCode = safe ? (URLSessionWebSocketTask.CloseCode(rawValue: Int(code)) ?? .normalClosure) : .normalClosure
+            task.cancel(with: closeCode, reason: nil)
+        case let .udpSend(to, _, bytes):
+            switch to {
+            case let .v4(ip, port): sendUdpV4(fd: udp4FD, ip: ip, port: port, data: bytes)
+            case let .v6(ip, port): if udp6FD >= 0 { sendUdpV6(fd: udp6FD, ip: ip, port: port, data: bytes) }
+            }
+        case let .nextWake(deadlineNs):
+            nextDeadlineNs = deadlineNs
+        case let .connected(connID, peerID, _, _, _):
+            guard let entry = conns[connID] else { return }
+            entry.connected = true
+            let life = entry.pendingLife ?? entry.activeLife
+            entry.pendingLife = nil
+            let replies = entry.connectReplies
+            entry.connectReplies.removeAll()
+            if let life {
+                for r in replies {
+                    r.send(.success(P2pConn(connID: connID, serverPub: peerID, closed: entry.closed, life: life)))
+                }
+            }
+        case let .disconnected(connID, _, reason, retryable, timedOut):
+            guard let entry = conns.removeValue(forKey: connID) else { return }
+            entry.closed.store(true)
+            entry.pendingLife = nil
+            let err: P2pError = timedOut ? .timeout("p2p connect") : .closed(reason: reason, retryable: retryable)
+            for r in entry.connectReplies { r.send(.failure(err)) }
+            for s in entry.streams.values { s.markConnClosed(reason: reason, retryable: retryable) }
+        case let .streamData(connID, streamID, bytes):
+            conns[connID]?.streams[streamID]?.pushRx(bytes)
+        case let .streamEOF(connID, streamID):
+            if let s = conns[connID]?.streams[streamID] {
+                s.markRemoteEOF()
+                if s.isEvictable() { conns[connID]?.streams.removeValue(forKey: streamID) }
+            }
+        case let .streamReset(connID, streamID, code):
+            if let s = conns[connID]?.streams[streamID] {
+                s.markReset(streamID: streamID, code: code)
+                if s.isEvictable() { conns[connID]?.streams.removeValue(forKey: streamID) }
+            }
+        case let .pairDone(opID, hostPeerID, body):
+            pairOps.removeValue(forKey: opID)?.reply.send(.success((hostPeerID, body)))
+        case let .pairFailed(opID, errCode, closeReason):
+            if let op = pairOps.removeValue(forKey: opID) {
+                op.reply.send(.failure(P2pPairing.mapFailure(
+                    errCode: errCode, closeReason: closeReason, sawRelayAuthed: op.sawRelayAuthed
+                )))
+            }
+        case let .relayStatus(_, state, _, _):
+            relayState = state
+            if state == .authed {
+                for key in pairOps.keys { pairOps[key]?.sawRelayAuthed = true }
+            } else if state == .fatal {
+                unusable.store(true)
+            }
+        case .pathChanged, .streamOpened, .pairFound, .srflxChanged:
+            break
+        }
+    }
+
+    private func startReceiveLoop(task: URLSessionWebSocketTask, relayIdx: UInt32) {
+        let q = queue
+        @Sendable func step() {
+            task.receive { result in
+                switch result {
+                case let .success(.string(text)):
+                    q.send(.wsText(relayIdx: relayIdx, bytes: Array(text.utf8)))
+                    step()
+                case let .success(.data(data)):
+                    q.send(.wsBin(relayIdx: relayIdx, bytes: Array(data)))
+                    step()
+                case .success:
+                    step()
+                case let .failure(error):
+                    q.send(.wsClosed(relayIdx: relayIdx, code: 1006, reason: Array(error.localizedDescription.utf8)))
+                }
+            }
+        }
+        step()
+    }
+
+    private func readUdp4() {
+        while true {
+            var src = sockaddr_in()
+            var len = socklen_t(MemoryLayout<sockaddr_in>.size)
+            let n = udpBuf.withUnsafeMutableBytes { raw in
+                withUnsafeMutablePointer(to: &src) { sp in
+                    sp.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                        Darwin.recvfrom(udp4FD, raw.baseAddress, raw.count, 0, $0, &len)
+                    }
+                }
+            }
+            guard n > 0 else { break }
+            var ipRaw = src.sin_addr.s_addr
+            let ip = withUnsafeBytes(of: &ipRaw) { Array($0) }
+            let port = UInt16(bigEndian: src.sin_port)
+            let from = P2pCodec.encodeSockAddr(.v4(ip: ip, port: port))
+            P2pFFI.epOnUdp(ep, fromAddr: from, data: udpBuf[0..<n], nowNs: P2pFFI.nowMonoNs())
+        }
+    }
+
+    private func readUdp6() {
+        while true {
+            var src = sockaddr_in6()
+            var len = socklen_t(MemoryLayout<sockaddr_in6>.size)
+            let n = udpBuf.withUnsafeMutableBytes { raw in
+                withUnsafeMutablePointer(to: &src) { sp in
+                    sp.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                        Darwin.recvfrom(udp6FD, raw.baseAddress, raw.count, 0, $0, &len)
+                    }
+                }
+            }
+            guard n > 0 else { break }
+            var ipRaw = src.sin6_addr
+            let ip = withUnsafeBytes(of: &ipRaw) { Array($0) }
+            let port = UInt16(bigEndian: src.sin6_port)
+            let from = P2pCodec.encodeSockAddr(.v6(ip: ip, port: port))
+            P2pFFI.epOnUdp(ep, fromAddr: from, data: udpBuf[0..<n], nowNs: P2pFFI.nowMonoNs())
+        }
+    }
+
+    private func waitForIO() {
+        var fds = [
+            pollfd(fd: queue.wakeReadFD, events: Int16(POLLIN), revents: 0),
+            pollfd(fd: udp4FD, events: Int16(POLLIN), revents: 0),
+        ]
+        if udp6FD >= 0 {
+            fds.append(pollfd(fd: udp6FD, events: Int16(POLLIN), revents: 0))
+        }
+        var timeoutMs: Int32 = -1
+        if nextDeadlineNs != P2pFFI.noDeadline {
+            let nowNs = P2pFFI.nowMonoNs()
+            if nextDeadlineNs <= nowNs {
+                timeoutMs = 0
+            } else {
+                let ms = (nextDeadlineNs - nowNs + 999_999) / 1_000_000
+                timeoutMs = ms >= UInt64(Int32.max) ? Int32.max : Int32(ms)
+            }
+        }
+        let hasPendingTx = conns.values.contains { $0.streams.values.contains { $0.hasTxWork() } }
+        if hasPendingTx {
+            timeoutMs = timeoutMs < 0 ? 50 : min(timeoutMs, 50)
+        }
+        _ = fds.withUnsafeMutableBufferPointer { ptr in
+            Darwin.poll(ptr.baseAddress, nfds_t(ptr.count), timeoutMs)
+        }
+    }
+}
+
+// MARK: - UDP sockets, local interface IPs, and STUN DNS
+
 private func bindUdp4() throws -> (fd: Int32, port: UInt16) {
     let fd = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
-    guard fd >= 0 else {
-        throw P2pError.connectFailed("failed to create UDPv4 socket")
-    }
+    guard fd >= 0 else { throw P2pError.connectFailed("failed to create UDPv4 socket") }
     let flags = fcntl(fd, F_GETFL)
     if flags >= 0 { _ = fcntl(fd, F_SETFL, flags | O_NONBLOCK) }
     _ = fcntl(fd, F_SETFD, FD_CLOEXEC)
@@ -389,9 +1172,7 @@ private func bindUdp4() throws -> (fd: Int32, port: UInt16) {
     var local = sockaddr_in()
     var len = socklen_t(MemoryLayout<sockaddr_in>.size)
     let ok = withUnsafeMutablePointer(to: &local) { ptr in
-        ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-            getsockname(fd, $0, &len)
-        }
+        ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &len) }
     }
     guard ok == 0 else {
         Darwin.close(fd)
@@ -422,21 +1203,13 @@ private func bindUdp6() -> (fd: Int32, port: UInt16)? {
             Darwin.bind(fd, $0, socklen_t(MemoryLayout<sockaddr_in6>.size))
         }
     }
-    guard rc == 0 else {
-        Darwin.close(fd)
-        return nil
-    }
+    guard rc == 0 else { Darwin.close(fd); return nil }
     var local = sockaddr_in6()
     var len = socklen_t(MemoryLayout<sockaddr_in6>.size)
     let ok = withUnsafeMutablePointer(to: &local) { ptr in
-        ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-            getsockname(fd, $0, &len)
-        }
+        ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &len) }
     }
-    guard ok == 0 else {
-        Darwin.close(fd)
-        return nil
-    }
+    guard ok == 0 else { Darwin.close(fd); return nil }
     return (fd, UInt16(bigEndian: local.sin6_port))
 }
 
@@ -446,14 +1219,11 @@ private func sendUdpV4(fd: Int32, ip: [UInt8], port: UInt16, data: [UInt8]) {
     dst.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
     dst.sin_family = sa_family_t(AF_INET)
     dst.sin_port = port.bigEndian
-    withUnsafeMutableBytes(of: &dst.sin_addr.s_addr) { raw in
-        for i in 0..<4 { raw[i] = ip[i] }
-    }
-    data.withUnsafeBytes { buf in
-        guard let base = buf.baseAddress else { return }
-        withUnsafePointer(to: &dst) { ptr in
-            ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                _ = Darwin.sendto(fd, base, data.count, 0, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
+    withUnsafeMutableBytes(of: &dst.sin_addr.s_addr) { $0.copyBytes(from: ip) }
+    _ = data.withUnsafeBytes { raw in
+        withUnsafePointer(to: &dst) { dp in
+            dp.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                Darwin.sendto(fd, raw.baseAddress, raw.count, 0, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
             }
         }
     }
@@ -465,802 +1235,106 @@ private func sendUdpV6(fd: Int32, ip: [UInt8], port: UInt16, data: [UInt8]) {
     dst.sin6_len = UInt8(MemoryLayout<sockaddr_in6>.size)
     dst.sin6_family = sa_family_t(AF_INET6)
     dst.sin6_port = port.bigEndian
-    withUnsafeMutableBytes(of: &dst.sin6_addr) { raw in
-        for i in 0..<16 { raw[i] = ip[i] }
+    withUnsafeMutableBytes(of: &dst.sin6_addr) { $0.copyBytes(from: ip) }
+    _ = data.withUnsafeBytes { raw in
+        withUnsafePointer(to: &dst) { dp in
+            dp.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                Darwin.sendto(fd, raw.baseAddress, raw.count, 0, $0, socklen_t(MemoryLayout<sockaddr_in6>.size))
+            }
+        }
     }
-    data.withUnsafeBytes { buf in
-        guard let base = buf.baseAddress else { return }
-        withUnsafePointer(to: &dst) { ptr in
+}
+
+private func resolveStunV4(_ addr: String) -> (ip: [UInt8], port: UInt16)? {
+    let trimmed = addr.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard let colon = trimmed.lastIndex(of: ":") else { return nil }
+    let host = String(trimmed[..<colon])
+    guard let port = UInt16(trimmed[trimmed.index(after: colon)...]), port > 0, !host.isEmpty else { return nil }
+    var in4 = in_addr()
+    if host.withCString({ inet_pton(AF_INET, $0, &in4) }) == 1 {
+        return (withUnsafeBytes(of: &in4.s_addr) { Array($0) }, port)
+    }
+    var hints = addrinfo()
+    hints.ai_family = AF_INET
+    hints.ai_socktype = SOCK_DGRAM
+    var res: UnsafeMutablePointer<addrinfo>?
+    let rc = host.withCString { h in String(port).withCString { p in getaddrinfo(h, p, &hints, &res) } }
+    guard rc == 0, let head = res else { return nil }
+    defer { freeaddrinfo(head) }
+    var cur: UnsafeMutablePointer<addrinfo>? = head
+    while let node = cur {
+        if node.pointee.ai_family == AF_INET, let sa = node.pointee.ai_addr {
+            let sin = sa.withMemoryRebound(to: sockaddr_in.self, capacity: 1) { $0.pointee }
+            var raw = sin.sin_addr.s_addr
+            return (withUnsafeBytes(of: &raw) { Array($0) }, port)
+        }
+        cur = node.pointee.ai_next
+    }
+    return nil
+}
+
+private func discoverLocalV4() -> [[UInt8]] {
+    var out = [[UInt8]]()
+    for probe in ["1.1.1.1", "10.255.255.254", "192.168.0.1"] {
+        let fd = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
+        guard fd >= 0 else { continue }
+        defer { Darwin.close(fd) }
+        var dst = sockaddr_in()
+        dst.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        dst.sin_family = sa_family_t(AF_INET)
+        dst.sin_port = UInt16(80).bigEndian
+        guard probe.withCString({ inet_pton(AF_INET, $0, &dst.sin_addr) }) == 1 else { continue }
+        let ok = withUnsafePointer(to: &dst) { ptr in
             ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                _ = Darwin.sendto(fd, base, data.count, 0, $0, socklen_t(MemoryLayout<sockaddr_in6>.size))
+                Darwin.connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
             }
         }
+        guard ok == 0 else { continue }
+        var local = sockaddr_in()
+        var len = socklen_t(MemoryLayout<sockaddr_in>.size)
+        guard withUnsafeMutablePointer(to: &local, { ptr in
+            ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &len) }
+        }) == 0 else { continue }
+        var raw = local.sin_addr.s_addr
+        let ip = withUnsafeBytes(of: &raw) { Array($0) }
+        if ip != [0, 0, 0, 0] && !out.contains(ip) { out.append(ip) }
     }
+    let loopback: [UInt8] = [127, 0, 0, 1]
+    if !out.contains(loopback) { out.append(loopback) }
+    return out
 }
 
-private func runDriver(
-    identity: P2pIdentity,
-    relays: [String],
-    stunAddr: String?,
-    queue: CommandQueue,
-    boot: OneShot<Result<Void, P2pError>>,
-    unusable: AtomicFlag
-) {
-    let maxEngineConns: UInt32 = 64
-    let engine = P2pFFI.engineNew(maxConns: maxEngineConns)
-    guard engine != 0 else {
-        boot.send(.failure(.connectFailed("bp_engine_new failed")))
-        return
-    }
-    let udp4: (fd: Int32, port: UInt16)
-    do {
-        udp4 = try bindUdp4()
-    } catch let err as P2pError {
-        P2pFFI.engineFree(engine)
-        boot.send(.failure(err))
-        return
-    } catch {
-        P2pFFI.engineFree(engine)
-        boot.send(.failure(.connectFailed(error.localizedDescription)))
-        return
-    }
-    let udp6 = bindUdp6()
-
-    let ifacesV4 = P2pStun.discoverLocalV4()
-    let ifacesV6 = P2pStun.discoverLocalV6()
-
-    let signal = P2pSignalClient(urls: relays, identity: identity, onWake: { queue.wake() })
-    let driver = Driver(
-        engine: engine,
-        seed: identity.seed,
-        queue: queue,
-        udp4FD: udp4.fd,
-        udp4Port: udp4.port,
-        udp6FD: udp6?.fd ?? -1,
-        udp6Port: udp6?.port ?? 0,
-        ifacesV4: ifacesV4,
-        ifacesV6: ifacesV6,
-        stunTxID: nil,
-        signal: signal,
-        unusable: unusable
-    )
-    boot.send(.success(()))
-    if let stunAddr {
-        DispatchQueue.global(qos: .utility).async {
-            if let target = P2pStun.resolveStunV4(stunAddr) {
-                queue.send(.stunResolved(ip: target.ip, port: target.port))
-            }
-        }
-    }
-    let done = driver.runLoop()
-    driver.shutdownAll()
-    done?.send(())
-}
-
-private final class Driver {
-    private static let defaultRxHighWaterBytes: UInt64 = 4 * 1024 * 1024
-
-    let engine: UInt64
-    var seed: [UInt8]
-    let queue: CommandQueue
-    var udp4FD: Int32
-    let udp4Port: UInt16
-    var udp6FD: Int32
-    let udp6Port: UInt16
-    let ifacesV4: [[UInt8]]
-    let ifacesV6: [[UInt8]]
-    var srflxV4: StunMappedV4?
-    var stunTxID: [UInt8]?
-    let signal: P2pSignalClient
-    let unusable: AtomicFlag
-
-    var nextConnID: UInt64 = 1
-    var conns: [UInt64: ActiveConn] = [:]
-    var byPeerHex: [String: UInt64] = [:]
-    var udpRoutes: [P2pSocketAddr: UInt64] = [:]
-    var pollBuf = [UInt8](repeating: 0, count: 256 * 1024)
-    var sdpBuf = [UInt8](repeating: 0, count: 8 * 1024)
-    var rxUdpBuf = [UInt8](repeating: 0, count: 65_536)
-
-    init(
-        engine: UInt64,
-        seed: [UInt8],
-        queue: CommandQueue,
-        udp4FD: Int32,
-        udp4Port: UInt16,
-        udp6FD: Int32,
-        udp6Port: UInt16,
-        ifacesV4: [[UInt8]],
-        ifacesV6: [[UInt8]],
-        stunTxID: [UInt8]?,
-        signal: P2pSignalClient,
-        unusable: AtomicFlag
-    ) {
-        self.engine = engine
-        self.seed = seed
-        self.queue = queue
-        self.udp4FD = udp4FD
-        self.udp4Port = udp4Port
-        self.udp6FD = udp6FD
-        self.udp6Port = udp6Port
-        self.ifacesV4 = ifacesV4
-        self.ifacesV6 = ifacesV6
-        self.stunTxID = stunTxID
-        self.signal = signal
-        self.unusable = unusable
-    }
-
-    func runLoop() -> OneShot<Void>? {
-        while true {
-            let cmds = queue.drain()
-            for cmd in cmds {
-                if case let .shutdown(done) = cmd {
-                    return done
-                }
-                handleCmd(cmd)
-            }
-
-            drainUdp4()
-            drainUdp6()
-            pollSignal()
-            fireTimers()
-            pollSignal()
-
-            var pfds = [pollfd(fd: queue.wakeReadFD, events: Int16(POLLIN), revents: 0)]
-            if udp4FD >= 0 {
-                pfds.append(pollfd(fd: udp4FD, events: Int16(POLLIN), revents: 0))
-            }
-            if udp6FD >= 0 {
-                pfds.append(pollfd(fd: udp6FD, events: Int16(POLLIN), revents: 0))
-            }
-            let timeoutMs = computeWaitTimeoutMs()
-            let rc = pfds.withUnsafeMutableBufferPointer { ptr in
-                Darwin.poll(ptr.baseAddress, nfds_t(ptr.count), timeoutMs)
-            }
-            if rc < 0 && errno != EINTR {
-                return nil
-            }
-        }
-    }
-
-    func shutdownAll() {
-        let ids = Array(conns.keys)
-        for id in ids {
-            closeConn(id, abortReason: .shutdown)
-        }
-        flushSignalBriefly()
-        signal.close()
-        if udp4FD >= 0 { Darwin.close(udp4FD); udp4FD = -1 }
-        if udp6FD >= 0 { Darwin.close(udp6FD); udp6FD = -1 }
-        P2pFFI.engineFree(engine)
-        P2pCrypto.wipeBytes(&seed)
-    }
-
-    private func handleCmd(_ cmd: DriverCmd) {
-        switch cmd {
-        case let .addRelays(relays):
-            signal.addRelays(relays)
-        case let .waitSignalReady(reply):
-            signal.waitReady(reply)
-        case let .pairLookup(lookupPub, reply):
-            signal.sendPairLookup(lookupPub: lookupPub, reply: reply)
-        case let .dial(serverPub, protocolName, endpointInner, reply):
-            dialConn(serverPub: serverPub, protocolName: protocolName, endpointInner: endpointInner, reply: reply)
-        case let .cancelDial(reply):
-            if let (cid, _) = conns.first(where: { $0.value.connectReply === reply }) {
-                closeConn(cid, abortReason: .aborted)
-            } else if case let .success(conn) = reply.peek() {
-                closeConn(conn.connID, abortReason: .aborted)
-            }
-        case let .stunResolved(ip, port):
-            if srflxV4 == nil, stunTxID == nil, udp4FD >= 0,
-               let tx = try? P2pCrypto.randomBytes(count: 12)
-            {
-                let req = P2pStun.buildBindingRequest(txID: tx)
-                sendUdpV4(fd: udp4FD, ip: ip, port: port, data: req)
-                stunTxID = tx
-            }
-        case let .openStream(connID, connLife, reply):
-            openStream(connID: connID, connLife: connLife, reply: reply)
-        case let .flushTx(connID):
-            if flushConnTx(connID) {
-                drainConn(connID)
-            }
-        case let .rxConsumed(connID, streamID, bytes):
-            if let handle = conns[connID]?.handle {
-                P2pFFI.connStreamRxConsumed(engine: engine, conn: handle, streamID: streamID, bytes: bytes, nowNs: P2pFFI.nowMonoNs())
-                drainConn(connID)
-            }
-        case let .closeStream(connID, streamID, evict):
-            if let handle = conns[connID]?.handle {
-                P2pFFI.connCloseStream(engine: engine, conn: handle, streamID: streamID, nowNs: P2pFFI.nowMonoNs())
-                drainConn(connID)
-            }
-            if evict { evictStreamNow(connID: connID, streamID: streamID) }
-        case let .resetStream(connID, streamID, code, evict):
-            if let handle = conns[connID]?.handle {
-                P2pFFI.connResetStream(engine: engine, conn: handle, streamID: streamID, code: code, nowNs: P2pFFI.nowMonoNs())
-                drainConn(connID)
-            }
-            if evict { evictStreamNow(connID: connID, streamID: streamID) }
-        case let .evictStream(connID, streamID):
-            if let s = conns[connID]?.streams[streamID], s.isEvictable() {
-                conns[connID]?.streams.removeValue(forKey: streamID)
-            }
-        case let .closeConn(connID, abortReason, done):
-            closeConn(connID, abortReason: abortReason)
-            if let done {
-                flushSignalBriefly()
-                done.send(())
-            }
-        case let .describeConn(connID, reply):
-            guard let handle = conns[connID]?.handle else {
-                reply.send(nil)
-                return
-            }
-            var buf = [UInt8](repeating: 0, count: 128)
-            let n = P2pFFI.connDescribe(engine: engine, conn: handle, out: &buf)
-            let info = n >= 29 ? P2pCodec.decodePathInfo(Array(buf[0..<Int(n)])) : nil
-            reply.send(info)
-        case .shutdown:
-            break
-        }
-    }
-
-    private func dialConn(
-        serverPub: [UInt8],
-        protocolName: String,
-        endpointInner: EndpointInner,
-        reply: OneShot<Result<P2pConn, P2pError>>
-    ) {
-        guard signal.hasURLs else {
-            reply.send(.failure(.connectFailed("no relay configured")))
-            return
-        }
-        let cfg = ConnConfig(
-            protocolName: protocolName,
-            maxStreamRxBytes: Self.defaultRxHighWaterBytes,
-            manualRxCredit: true,
-            idleTimeoutMs: nil
-        )
-        let tlv: [UInt8]
-        do {
-            tlv = try P2pCodec.encodeConnConfig(cfg)
-        } catch let err as P2pError {
-            reply.send(.failure(err))
-            return
-        } catch {
-            reply.send(.failure(.invalidArgument(error.localizedDescription)))
-            return
-        }
-        guard var rng32 = try? P2pCrypto.randomBytes(count: 32) else {
-            reply.send(.failure(.connectFailed("CSPRNG failed")))
-            return
-        }
-        var seed64 = [UInt8]()
-        seed64.reserveCapacity(64)
-        seed64.append(contentsOf: seed)
-        seed64.append(contentsOf: rng32)
-        P2pCrypto.wipeBytes(&rng32)
-
-        let nowNs = P2pFFI.nowMonoNs()
-        let handle = P2pFFI.connNewEx(
-            engine: engine,
-            isInitiator: true,
-            rawDC: false,
-            seed64: seed64,
-            expectedPeerKey: serverPub,
-            cfgTLV: tlv,
-            nowSecs: P2pFFI.nowUnixSecs(),
-            nowNs: nowNs
-        )
-        P2pCrypto.wipeBytes(&seed64)
-        guard handle != 0 else {
-            reply.send(.failure(.connectFailed("bp_conn_new_ex failed")))
-            return
-        }
-
-        addLocalCandidates(handle: handle, nowNs: nowNs)
-        do {
-            try createOffer(handle: handle, nowNs: nowNs)
-        } catch let err as P2pError {
-            P2pFFI.connFree(engine: engine, conn: handle)
-            reply.send(.failure(err))
-            return
-        } catch {
-            P2pFFI.connFree(engine: engine, conn: handle)
-            reply.send(.failure(.connectFailed(error.localizedDescription)))
-            return
-        }
-        if signal.isAuthed {
-            P2pFFI.connSetRelayReady(engine: engine, conn: handle, ready: true, nowNs: nowNs)
-        }
-
-        let connID = nextConnID
-        nextConnID &+= 1
-        let peerHex = P2pCrypto.hexEncode(serverPub)
-        let closed = AtomicFlag(false)
-        let life = ConnLifetime(connID: connID, closed: closed, queue: queue, endpoint: endpointInner)
-        let active = ActiveConn(
-            connID: connID,
-            handle: handle,
-            serverPub: serverPub,
-            peerHex: peerHex,
-            protocolName: protocolName,
-            closed: closed,
-            life: life,
-            connectReply: reply
-        )
-        if let prev = byPeerHex[peerHex], prev != connID {
-            closeConn(prev, abortReason: .aborted)
-        }
-        conns[connID] = active
-        byPeerHex[peerHex] = connID
-        drainConn(connID)
-    }
-
-    private func addLocalCandidates(handle: UInt64, nowNs: UInt64) {
-        if udp4FD >= 0 && udp4Port > 0 {
-            for ip in ifacesV4 {
-                P2pFFI.connAddCandidateEx(
-                    engine: engine, conn: handle, ip: ip, port: udp4Port,
-                    kind: P2pFFI.candHost, relIP: [], relPort: 0, nowNs: nowNs
-                )
-            }
-            if let srflx = srflxV4 {
-                let primary = ifacesV4.first(where: { !P2pStun.isLoopbackV4($0) }) ?? P2pStun.localhostV4
-                P2pFFI.connAddCandidateEx(
-                    engine: engine, conn: handle, ip: srflx.ip, port: srflx.port,
-                    kind: P2pFFI.candSrflx, relIP: primary, relPort: udp4Port, nowNs: nowNs
-                )
-            }
-        }
-        if udp6FD >= 0 && udp6Port > 0 {
-            for ip in ifacesV6 {
-                P2pFFI.connAddCandidateEx(
-                    engine: engine, conn: handle, ip: ip, port: udp6Port,
-                    kind: P2pFFI.candHost, relIP: [], relPort: 0, nowNs: nowNs
-                )
-            }
-        }
-    }
-
-    private func createOffer(handle: UInt64, nowNs: UInt64) throws {
-        while true {
-            let rc = P2pFFI.connCreateOffer(engine: engine, conn: handle, nowNs: nowNs, out: &sdpBuf)
-            if rc == P2pFFI.errBufTooSmall {
-                sdpBuf = [UInt8](repeating: 0, count: sdpBuf.count * 2)
-                continue
-            }
-            if rc < 0 {
-                throw P2pError.connectFailed("bp_conn_create_offer failed (\(rc))")
-            }
-            return
-        }
-    }
-
-    private func openStream(connID: UInt64, connLife: ConnLifetime, reply: OneShot<Result<P2pStream, P2pError>>) {
-        guard let conn = conns[connID] else {
-            reply.send(.failure(.closed(reason: .localClose, retryable: false)))
-            return
-        }
-        let rc = P2pFFI.connOpenStream(engine: engine, conn: conn.handle)
-        guard rc >= 0 else {
-            reply.send(.failure(.closed(reason: .aborted, retryable: true)))
-            return
-        }
-        let streamID = UInt16(rc)
-        let shared = StreamShared()
-        conn.streams[streamID] = shared
-        let q = queue
-        let stream = P2pStream(
-            connID: connID,
-            streamID: streamID,
-            shared: shared,
-            sendCmd: { q.send($0) },
-            connLife: connLife
-        )
-        reply.send(.success(stream))
-    }
-
-    private func closeConn(_ connID: UInt64, abortReason: CloseReason?) {
-        guard let handle = conns[connID]?.handle else { return }
-        let reason = abortReason ?? .localClose
-        if let r = abortReason {
-            P2pFFI.connAbort(engine: engine, conn: handle, reason: r.rawValue)
-        } else {
-            P2pFFI.connClose(engine: engine, conn: handle, nowNs: P2pFFI.nowMonoNs())
-        }
-        drainConn(connID)
-        finalizeConnRemoved(connID, reason: reason, retryable: false)
-    }
-
-    private func finalizeConnRemoved(_ connID: UInt64, reason: CloseReason, retryable: Bool) {
-        guard let conn = conns.removeValue(forKey: connID) else { return }
-        conn.closed.store(true)
-        if let reply = conn.connectReply {
-            conn.connectReply = nil
-            reply.send(.failure(.closed(reason: reason, retryable: retryable)))
-        }
-        for s in conn.streams.values {
-            s.markConnClosed(reason: reason, retryable: retryable)
-        }
-        conn.streams.removeAll()
-        conn.life = nil
-        if byPeerHex[conn.peerHex] == connID {
-            byPeerHex.removeValue(forKey: conn.peerHex)
-        }
-        udpRoutes = udpRoutes.filter { $0.value != connID }
-        P2pFFI.connFree(engine: engine, conn: conn.handle)
-    }
-
-    private func evictStreamNow(connID: UInt64, streamID: UInt16) {
-        conns[connID]?.streams.removeValue(forKey: streamID)
-    }
-
-    private func flushSignalBriefly() {
-        let deadline = Date(timeIntervalSinceNow: 0.1)
-        while signal.hasPendingWrites && Date() < deadline {
-            Thread.sleep(forTimeInterval: 0.005)
-        }
-    }
-
-    private func drainUdp4() {
-        guard udp4FD >= 0 else { return }
-        while true {
-            var src = sockaddr_in()
-            var slen = socklen_t(MemoryLayout<sockaddr_in>.size)
-            let n = rxUdpBuf.withUnsafeMutableBytes { buf in
-                withUnsafeMutablePointer(to: &src) { ptr in
-                    ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                        Darwin.recvfrom(udp4FD, buf.baseAddress, buf.count, 0, $0, &slen)
-                    }
+private func discoverLocalV6() -> [[UInt8]] {
+    var out = [[UInt8]]()
+    let fd = socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP)
+    if fd >= 0 {
+        defer { Darwin.close(fd) }
+        var dst = sockaddr_in6()
+        dst.sin6_len = UInt8(MemoryLayout<sockaddr_in6>.size)
+        dst.sin6_family = sa_family_t(AF_INET6)
+        dst.sin6_port = UInt16(80).bigEndian
+        if "2606:4700:4700::1111".withCString({ inet_pton(AF_INET6, $0, &dst.sin6_addr) }) == 1 {
+            let ok = withUnsafePointer(to: &dst) { ptr in
+                ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                    Darwin.connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in6>.size))
                 }
             }
-            if n < 0 {
-                if errno == EINTR { continue }
-                return
-            }
-            if n == 0 { continue }
-            let slice = rxUdpBuf[0..<n]
-            if let txID = stunTxID,
-               rxUdpBuf[0] <= 3,
-               let mapped = P2pStun.parseBindingResponse(slice, expectedTxID: txID)
-            {
-                srflxV4 = mapped
-                stunTxID = nil
-                continue
-            }
-            var raw = src.sin_addr.s_addr
-            let remoteIP = withUnsafeBytes(of: &raw) { Array($0) }
-            let remotePort = UInt16(bigEndian: src.sin_port)
-            let localIP = P2pStun.matchLocalV4(ifaces: ifacesV4, remote: remoteIP)
-            let localBE = (UInt32(localIP[0]) << 24) | (UInt32(localIP[1]) << 16) | (UInt32(localIP[2]) << 8) | UInt32(localIP[3])
-            let remoteBE = (UInt32(remoteIP[0]) << 24) | (UInt32(remoteIP[1]) << 16) | (UInt32(remoteIP[2]) << 8) | UInt32(remoteIP[3])
-            let targets = resolveUdpTargets(remote: .v4(ip: remoteIP, port: remotePort), isStun: rxUdpBuf[0] <= 3)
-            let nowNs = P2pFFI.nowMonoNs()
-            for cid in targets {
-                if let handle = conns[cid]?.handle {
-                    P2pFFI.connOnUdpV4(
-                        engine: engine, conn: handle,
-                        localIP: localBE, localPort: udp4Port,
-                        remoteIP: remoteBE, remotePort: remotePort,
-                        data: slice, nowNs: nowNs
-                    )
-                    drainConn(cid)
-                    if flushConnTx(cid) { drainConn(cid) }
+            if ok == 0 {
+                var local = sockaddr_in6()
+                var len = socklen_t(MemoryLayout<sockaddr_in6>.size)
+                if withUnsafeMutablePointer(to: &local, { ptr in
+                    ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &len) }
+                }) == 0 {
+                    var raw = local.sin6_addr
+                    let ip = withUnsafeBytes(of: &raw) { Array($0) }
+                    let isUnspecified = ip.allSatisfy { $0 == 0 }
+                    let isLinkLocal = ip.count == 16 && ip[0] == 0xfe && (ip[1] & 0xc0) == 0x80
+                    if !isUnspecified && !isLinkLocal && !out.contains(ip) { out.append(ip) }
                 }
             }
         }
     }
-
-    private func drainUdp6() {
-        guard udp6FD >= 0 else { return }
-        while true {
-            var src = sockaddr_in6()
-            var slen = socklen_t(MemoryLayout<sockaddr_in6>.size)
-            let n = rxUdpBuf.withUnsafeMutableBytes { buf in
-                withUnsafeMutablePointer(to: &src) { ptr in
-                    ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                        Darwin.recvfrom(udp6FD, buf.baseAddress, buf.count, 0, $0, &slen)
-                    }
-                }
-            }
-            if n < 0 {
-                if errno == EINTR { continue }
-                return
-            }
-            if n == 0 { continue }
-            let slice = rxUdpBuf[0..<n]
-            var raw = src.sin6_addr
-            let remoteIP = withUnsafeBytes(of: &raw) { Array($0) }
-            let remotePort = UInt16(bigEndian: src.sin6_port)
-            let localIP = P2pStun.matchLocalV6(ifaces: ifacesV6, remote: remoteIP)
-            let targets = resolveUdpTargets(remote: .v6(ip: remoteIP, port: remotePort), isStun: rxUdpBuf[0] <= 3)
-            let nowNs = P2pFFI.nowMonoNs()
-            for cid in targets {
-                if let handle = conns[cid]?.handle {
-                    P2pFFI.connOnUdpV6(
-                        engine: engine, conn: handle,
-                        localIP: localIP, localPort: udp6Port,
-                        remoteIP: remoteIP, remotePort: remotePort,
-                        data: slice, nowNs: nowNs
-                    )
-                    drainConn(cid)
-                    if flushConnTx(cid) { drainConn(cid) }
-                }
-            }
-        }
-    }
-
-    private func resolveUdpTargets(remote: P2pSocketAddr, isStun: Bool) -> [UInt64] {
-        if conns.count == 1 { return Array(conns.keys) }
-        if let cid = udpRoutes[remote] { return [cid] }
-        if isStun { return Array(conns.keys) }
-        return []
-    }
-
-    private func pollSignal() {
-        let evs = signal.poll()
-        if signal.isFatal {
-            unusable.store(true)
-        }
-        for ev in evs {
-            handleSignalEvent(ev)
-        }
-    }
-
-    private func handleSignalEvent(_ ev: SignalEvent) {
-        let nowNs = P2pFFI.nowMonoNs()
-        switch ev {
-        case let .stateChanged(authed):
-            for cid in Array(conns.keys) {
-                if let handle = conns[cid]?.handle {
-                    P2pFFI.connSetRelayReady(engine: engine, conn: handle, ready: authed, nowNs: nowNs)
-                    drainConn(cid)
-                    if authed && flushConnTx(cid) { drainConn(cid) }
-                }
-            }
-        case let .answer(fromHex, sdp):
-            if let cid = byPeerHex[fromHex], let handle = conns[cid]?.handle {
-                P2pFFI.connOnAnswer(engine: engine, conn: handle, sdp: Array(sdp.utf8), nowNs: nowNs)
-                drainConn(cid)
-            }
-        case let .offer(fromHex, sdp), let .iceRestart(fromHex, sdp):
-            if let cid = byPeerHex[fromHex], let handle = conns[cid]?.handle {
-                let sdpBytes = Array(sdp.utf8)
-                while true {
-                    let rc = P2pFFI.connOnOffer(engine: engine, conn: handle, sdp: sdpBytes, nowNs: nowNs, out: &sdpBuf)
-                    if rc == P2pFFI.errBufTooSmall {
-                        sdpBuf = [UInt8](repeating: 0, count: sdpBuf.count * 2)
-                        continue
-                    }
-                    break
-                }
-                drainConn(cid)
-            }
-        case let .candidate(fromHex, candidate):
-            if let cid = byPeerHex[fromHex], let handle = conns[cid]?.handle {
-                P2pFFI.connOnRemoteCandidate(engine: engine, conn: handle, candidate: Array(candidate.utf8), nowNs: nowNs)
-                drainConn(cid)
-            }
-        case let .reject(fromHex, reason, protocolName):
-            if let cid = byPeerHex[fromHex],
-               let conn = conns[cid],
-               !conn.connected,
-               (protocolName == nil || protocolName == conn.protocolName)
-            {
-                closeConn(cid, abortReason: reason)
-            }
-        case let .relayData(fromKey, payload):
-            let fromHex = P2pCrypto.hexEncode(fromKey)
-            if let cid = byPeerHex[fromHex], let handle = conns[cid]?.handle {
-                P2pFFI.connOnRelay(engine: engine, conn: handle, data: payload, nowNs: nowNs)
-                drainConn(cid)
-                if flushConnTx(cid) { drainConn(cid) }
-            }
-        }
-    }
-
-    private func fireTimers() {
-        let nowNs = P2pFFI.nowMonoNs()
-        for cid in Array(conns.keys) {
-            guard let handle = conns[cid]?.handle else { continue }
-            let dl = P2pFFI.connNextDeadlineNs(engine: engine, conn: handle)
-            if dl <= nowNs {
-                P2pFFI.connOnTimer(engine: engine, conn: handle, nowNs: nowNs)
-                drainConn(cid)
-            }
-            if flushConnTx(cid) {
-                drainConn(cid)
-            }
-        }
-    }
-
-    private func flushConnTx(_ connID: UInt64) -> Bool {
-        guard let conn = conns[connID] else { return false }
-        let handle = conn.handle
-        let entries = conn.streams.filter { $0.value.hasTxWork() }
-        guard !entries.isEmpty else { return false }
-        let nowNs = P2pFFI.nowMonoNs()
-        var sentAny = false
-        for (sid, shared) in entries {
-            while let frame = shared.peekTxFront() {
-                let rc = P2pFFI.connSend(engine: engine, conn: handle, streamID: sid, data: frame, nowNs: nowNs)
-                if rc == P2pFFI.ok {
-                    sentAny = true
-                    if shared.popTxFront() {
-                        P2pFFI.connCloseStream(engine: engine, conn: handle, streamID: sid, nowNs: nowNs)
-                    }
-                    continue
-                }
-                if rc == P2pFFI.errFull || rc == P2pFFI.errWouldBlock {
-                    break
-                }
-                if rc == P2pFFI.errClosed {
-                    shared.markConnClosed(reason: .remoteClose, retryable: true)
-                } else {
-                    shared.markReset(streamID: sid, code: 0)
-                    P2pFFI.connResetStream(engine: engine, conn: handle, streamID: sid, code: 0, nowNs: nowNs)
-                    sentAny = true
-                }
-                break
-            }
-            if shared.takePendingFinIfEmpty() {
-                sentAny = true
-                P2pFFI.connCloseStream(engine: engine, conn: handle, streamID: sid, nowNs: nowNs)
-            }
-            if shared.isEvictable() {
-                evictStreamNow(connID: connID, streamID: sid)
-            }
-        }
-        return sentAny
-    }
-
-    private func drainConn(_ connID: UInt64) {
-        var needIceRestart = false
-        var closedEvent: (CloseReason, Bool)?
-        while true {
-            guard let handle = conns[connID]?.handle else { return }
-            let n = P2pFFI.connPollBatch(engine: engine, conn: handle, out: &pollBuf)
-            if n == 0 { break }
-            if n == P2pFFI.errBufTooSmall {
-                pollBuf = [UInt8](repeating: 0, count: pollBuf.count * 2)
-                continue
-            }
-            if n < 0 { break }
-            let total = Int(n)
-            var mismatch = false
-            var actions = [PollAction]()
-            pollBuf.withUnsafeBufferPointer { ptr in
-                let slice = UnsafeBufferPointer(rebasing: ptr[0..<total])
-                _ = try? P2pCodec.decodePollBatch(slice) { actions.append($0) }
-            }
-            for action in actions {
-                switch action {
-                case let .sendUdp(to, data):
-                    udpRoutes[to] = connID
-                    switch to {
-                    case let .v4(ip, port): sendUdpV4(fd: udp4FD, ip: ip, port: port, data: data)
-                    case let .v6(ip, port): sendUdpV6(fd: udp6FD, ip: ip, port: port, data: data)
-                    }
-                case let .sendRelay(data):
-                    if let conn = conns[connID] {
-                        signal.sendRelay(dstKey: conn.serverPub, payload: data)
-                    }
-                case let .sendSignal(kind, value):
-                    if let conn = conns[connID] {
-                        switch kind {
-                        case "offer":
-                            signal.sendSignal(.offer(to: conn.peerHex, sdp: value, protocolName: conn.protocolName))
-                        case "answer":
-                            signal.sendSignal(.answer(to: conn.peerHex, sdp: value))
-                        case "ice_restart":
-                            signal.sendSignal(.iceRestart(to: conn.peerHex, sdp: value))
-                        case "candidate":
-                            signal.sendSignal(.candidate(to: conn.peerHex, candidate: value))
-                        default:
-                            break
-                        }
-                    }
-                case let .connected(peerKey):
-                    if let conn = conns[connID] {
-                        if let pk = peerKey, !P2pCrypto.ctEq(pk, conn.serverPub) {
-                            mismatch = true
-                            continue
-                        }
-                        conn.connected = true
-                        if let reply = conn.connectReply, let life = conn.life {
-                            conn.connectReply = nil
-                            conn.life = nil
-                            let p2pConn = P2pConn(
-                                connID: conn.connID,
-                                serverPub: conn.serverPub,
-                                closed: conn.closed,
-                                life: life
-                            )
-                            reply.send(.success(p2pConn))
-                        }
-                    }
-                case .pathChanged, .streamOpened:
-                    break
-                case let .frame(streamID, data):
-                    conns[connID]?.streams[streamID]?.pushRx(data)
-                case let .streamHalfClosed(streamID):
-                    if let s = conns[connID]?.streams[streamID] {
-                        s.markRemoteEOF()
-                        if s.isEvictable() { evictStreamNow(connID: connID, streamID: streamID) }
-                    }
-                case let .streamReset(streamID, code):
-                    if let s = conns[connID]?.streams[streamID] {
-                        s.markReset(streamID: streamID, code: code)
-                        if s.isEvictable() { evictStreamNow(connID: connID, streamID: streamID) }
-                    }
-                case .halfClosed:
-                    if let conn = conns[connID] {
-                        for s in conn.streams.values { s.markRemoteEOF() }
-                    }
-                case let .closed(reason, retryable):
-                    closedEvent = (reason, retryable)
-                case .needIceRestart:
-                    needIceRestart = true
-                }
-            }
-            if mismatch {
-                P2pFFI.connAbort(engine: engine, conn: handle, reason: CloseReason.identityMismatch.rawValue)
-            }
-            if let (reason, retryable) = closedEvent {
-                finalizeConnRemoved(connID, reason: reason, retryable: retryable)
-                return
-            }
-        }
-        if needIceRestart {
-            triggerIceRestart(connID)
-        }
-    }
-
-    private func triggerIceRestart(_ connID: UInt64) {
-        guard let handle = conns[connID]?.handle,
-              let uRaw = try? P2pCrypto.randomBytes(count: 4),
-              let pRaw = try? P2pCrypto.randomBytes(count: 12),
-              let tieRaw = try? P2pCrypto.randomBytes(count: 8)
-        else { return }
-        let ufrag = Array(P2pCrypto.hexEncode(uRaw).utf8)
-        let pwd = Array(P2pCrypto.hexEncode(pRaw).utf8)
-        var tie: UInt64 = 0
-        for i in 0..<8 { tie |= UInt64(tieRaw[i]) << UInt64(i * 8) }
-        let nowNs = P2pFFI.nowMonoNs()
-        while true {
-            let rc = P2pFFI.connOnNetworkChange(
-                engine: engine, conn: handle, ufrag: ufrag, pwd: pwd, tie: tie, nowNs: nowNs, out: &sdpBuf
-            )
-            if rc == P2pFFI.errBufTooSmall {
-                sdpBuf = [UInt8](repeating: 0, count: sdpBuf.count * 2)
-                continue
-            }
-            break
-        }
-        drainConn(connID)
-    }
-
-    private func computeWaitTimeoutMs() -> Int32 {
-        var waitSec: TimeInterval?
-        if let dl = signal.nextDeadline() {
-            waitSec = max(0, dl.timeIntervalSinceNow)
-        }
-        var minNs = P2pFFI.noDeadline
-        for conn in conns.values {
-            let dl = P2pFFI.connNextDeadlineNs(engine: engine, conn: conn.handle)
-            if dl < minNs { minNs = dl }
-        }
-        if minNs != P2pFFI.noDeadline {
-            let nowNs = P2pFFI.nowMonoNs()
-            let connSec = minNs <= nowNs ? 0 : TimeInterval(minNs - nowNs) / 1_000_000_000.0
-            waitSec = waitSec.map { min($0, connSec) } ?? connSec
-        }
-        guard let sec = waitSec else { return -1 }
-        if sec <= 0 { return 0 }
-        let ms = ceil(sec * 1000.0)
-        return ms >= Double(Int32.max) ? Int32.max : Int32(ms)
-    }
+    let loopback: [UInt8] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+    if !out.contains(loopback) { out.append(loopback) }
+    return out
 }

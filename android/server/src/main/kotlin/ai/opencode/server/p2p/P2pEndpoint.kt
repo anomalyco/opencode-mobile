@@ -1,16 +1,27 @@
 package ai.opencode.server.p2p
 
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
+import okio.ByteString
+import okio.ByteString.Companion.toByteString
 import java.io.IOException
+import java.net.DatagramSocket
 import java.net.Inet4Address
 import java.net.Inet6Address
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.StandardProtocolFamily
+import java.net.URI
 import java.nio.ByteBuffer
 import java.nio.channels.DatagramChannel
 import java.nio.channels.SelectionKey
 import java.nio.channels.Selector
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
@@ -21,7 +32,21 @@ import kotlin.time.Duration.Companion.seconds
 private const val DRIVER_STACK_BYTES = 1024L * 1024L
 private const val DEFAULT_RX_HIGH_WATER_BYTES = 4L * 1024L * 1024L
 private const val MAX_ENGINE_CONNS = 64
+private const val MAX_POLL_BUF_BYTES = 16 * 1024 * 1024
 private val MONO_START_NS = System.nanoTime()
+
+private val DNS_EXECUTOR = Executors.newCachedThreadPool { r ->
+    Thread(r, "opencode-p2p-stun-dns").apply { isDaemon = true }
+}
+
+private val WS_HTTP_CLIENT: OkHttpClient by lazy {
+    OkHttpClient.Builder()
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(0, TimeUnit.SECONDS)
+        .writeTimeout(10, TimeUnit.SECONDS)
+        .pingInterval(0, TimeUnit.SECONDS)
+        .build()
+}
 
 private fun nowMonoNs(): ULong {
     val elapsed = (System.nanoTime() - MONO_START_NS).coerceAtLeast(0L).toULong()
@@ -30,17 +55,41 @@ private fun nowMonoNs(): ULong {
 
 private fun nowUnixSecs(): Long = System.currentTimeMillis() / 1000L
 
+internal fun safeWsCloseCode(code: Int): Int =
+    if (code in 1000..4999 && code !in 1004..1006 && code !in 1015..2999) code else 1000
+
+internal fun isValidWebSocketUrl(raw: String): Boolean {
+    val trimmed = raw.trim()
+    val uri = runCatching { URI(trimmed) }.getOrNull() ?: return false
+    val scheme = uri.scheme?.lowercase() ?: return false
+    if (scheme != "ws" && scheme != "wss") return false
+    return !uri.host.isNullOrEmpty()
+}
+
 internal sealed interface DriverCmd {
     data class AddRelays(val relays: List<String>) : DriverCmd
-    data class WaitSignalReady(val reply: CompletableFuture<Result<Unit>>) : DriverCmd
-    data class PairLookup(val lookupPub: ByteArray, val reply: CompletableFuture<Result<PairFound?>>) : DriverCmd
-    data class Dial(
-        val serverPub: ByteArray,
+    data class RefreshNetwork(val reconnectRelay: Boolean) : DriverCmd
+    data class StunResolved(val target: InetSocketAddress) : DriverCmd
+    data class WsOpen(val relayIdx: Int) : DriverCmd
+    class WsText(val relayIdx: Int, val bytes: ByteArray) : DriverCmd
+    class WsBin(val relayIdx: Int, val bytes: ByteArray) : DriverCmd
+    class WsClosed(val relayIdx: Int, val code: Int, val reason: ByteArray) : DriverCmd
+    class PairStart(
+        val code: String,
+        val role: String,
+        val name: String,
+        val platform: String,
+        val timeoutMs: Long,
+        val reply: CompletableFuture<Result<Pair<ByteArray, ByteArray>>>,
+    ) : DriverCmd
+    data class PairCancel(val reply: CompletableFuture<Result<Pair<ByteArray, ByteArray>>>) : DriverCmd
+    class Dial(
+        val peerId: ByteArray,
         val protocol: String,
+        val timeoutMs: Long,
         val reply: CompletableFuture<Result<P2pConn>>,
     ) : DriverCmd
     data class CancelDial(val reply: CompletableFuture<Result<P2pConn>>) : DriverCmd
-    data class StunResolved(val target: InetSocketAddress) : DriverCmd
     data class OpenStream(val connId: Long, val reply: CompletableFuture<Result<P2pStream>>) : DriverCmd
     data class FlushTx(val connId: Long) : DriverCmd
     data class RxConsumed(val connId: Long, val streamId: Int, val bytes: Long) : DriverCmd
@@ -57,6 +106,7 @@ internal sealed interface DriverCmd {
 
 internal class P2pConn(
     val connId: Long,
+    /** Hashed v2 `peer_id` (32 bytes) of the remote server. */
     val serverPub: ByteArray,
     private val closed: AtomicBoolean,
     private val closeInfo: AtomicReference<Pair<CloseReason, Boolean>?>,
@@ -81,17 +131,13 @@ internal class P2pConn(
             sendCmd(DriverCmd.CloseConn(connId, reason, done = null))
         }
     }
-
-    fun abortAndWait(reason: CloseReason, timeout: Duration) {
-        if (closed.compareAndSet(false, true)) {
-            val done = CompletableFuture<Unit>()
-            if (sendCmd(DriverCmd.CloseConn(connId, reason, done))) {
-                runCatching { done.get(timeout.inWholeMilliseconds.coerceAtLeast(1L), TimeUnit.MILLISECONDS) }
-            }
-        }
-    }
 }
 
+/**
+ * Thin Kotlin I/O driver over `libblood_p2p`'s sans-I/O `bp_ep_*` endpoint:
+ * owns one dedicated 1 MB daemon thread, UDPv4/v6 `DatagramChannel`s, OkHttp `WebSocket`s,
+ * non-blocking STUN DNS, local interface discovery, and a monotonic `Selector` timer.
+ */
 internal class P2pEndpoint private constructor(
     private val cmdQueue: ConcurrentLinkedQueue<DriverCmd>,
     private val selector: Selector,
@@ -112,33 +158,40 @@ internal class P2pEndpoint private constructor(
         post(DriverCmd.AddRelays(relays))
     }
 
-    fun waitSignalReady(timeout: Duration) {
-        val reply = CompletableFuture<Result<Unit>>()
-        if (!post(DriverCmd.WaitSignalReady(reply))) {
-            throw P2pError.ConnectFailed("p2p driver stopped")
-        }
-        awaitReply(reply, timeout, "relay signal auth")
+    fun refreshNetwork(reconnectRelay: Boolean = false) {
+        if (!isUsable) return
+        post(DriverCmd.RefreshNetwork(reconnectRelay))
     }
 
-    fun pairLookup(lookupPub: ByteArray, timeout: Duration): PairFound? {
-        val reply = CompletableFuture<Result<PairFound?>>()
-        if (!post(DriverCmd.PairLookup(lookupPub, reply))) {
-            throw P2pError.ConnectFailed("p2p driver stopped")
-        }
-        return awaitReply(reply, timeout, "pair_lookup")
-    }
-
-    fun connect(serverPub: ByteArray, protocol: String, timeout: Duration): P2pConn {
-        val deadlineNs = System.nanoTime() + timeout.inWholeNanoseconds
-        waitSignalReady(timeout)
-        val remNs = deadlineNs - System.nanoTime()
-        if (remNs <= 0L) throw P2pError.Timeout("p2p connect")
-        val reply = CompletableFuture<Result<P2pConn>>()
-        if (!post(DriverCmd.Dial(serverPub.copyOf(), protocol, reply))) {
+    fun pairWithToken(
+        code: String,
+        role: String,
+        name: String,
+        platform: String,
+        timeout: Duration = P2pPairing.DEFAULT_TIMEOUT,
+    ): Pair<ByteArray, ByteArray> {
+        val timeoutMs = timeout.inWholeMilliseconds.coerceAtLeast(1L)
+        val reply = CompletableFuture<Result<Pair<ByteArray, ByteArray>>>()
+        if (!post(DriverCmd.PairStart(code, role, name, platform, timeoutMs, reply))) {
             throw P2pError.ConnectFailed("p2p driver stopped")
         }
         return try {
-            awaitReplyNs(reply, remNs, "p2p connect")
+            awaitReplyNs(reply, TimeUnit.MILLISECONDS.toNanos(timeoutMs + 1_000L), "pairing")
+        } catch (e: P2pError) {
+            post(DriverCmd.PairCancel(reply))
+            throw e
+        }
+    }
+
+    fun connect(peerId: ByteArray, protocol: String, timeout: Duration): P2pConn {
+        if (peerId.size != 32) throw P2pError.InvalidArgument("peerId must be 32 bytes")
+        val timeoutMs = timeout.inWholeMilliseconds.coerceAtLeast(1L)
+        val reply = CompletableFuture<Result<P2pConn>>()
+        if (!post(DriverCmd.Dial(peerId.copyOf(), protocol, timeoutMs, reply))) {
+            throw P2pError.ConnectFailed("p2p driver stopped")
+        }
+        return try {
+            awaitReplyNs(reply, TimeUnit.MILLISECONDS.toNanos(timeoutMs + 500L), "p2p connect")
         } catch (e: P2pError) {
             post(DriverCmd.CancelDial(reply))
             throw e
@@ -155,13 +208,13 @@ internal class P2pEndpoint private constructor(
     companion object {
         fun bind(clientSeed: ByteArray, relays: List<String>, stunAddr: String? = null): P2pEndpoint {
             BloodP2pNative.ensureLoaded()
-            val identity = P2pIdentity.fromSeed(clientSeed)
+            if (clientSeed.size != 32) throw P2pError.InvalidArgument("invalid Ed25519 seed length")
             val selector = try {
                 Selector.open()
             } catch (e: IOException) {
-                identity.wipe()
                 throw P2pError.Io(e)
             }
+            val seedCopy = clientSeed.copyOf()
             val cmdQueue = ConcurrentLinkedQueue<DriverCmd>()
             val stopped = AtomicBoolean(false)
             val unusable = AtomicBoolean(false)
@@ -173,12 +226,12 @@ internal class P2pEndpoint private constructor(
                 null,
                 {
                     try {
-                        runDriver(identity, relays, resolvedStun, selector, cmdQueue, boot, unusable)
+                        runDriver(seedCopy, relays, resolvedStun, selector, cmdQueue, boot, unusable, endpoint::post)
                     } catch (t: Throwable) {
                         boot.complete(Result.failure(P2pError.ConnectFailed("p2p driver crashed: ${t::class.java.simpleName}")))
                     } finally {
                         stopped.set(true)
-                        identity.wipe()
+                        P2pCrypto.wipeBytes(seedCopy)
                         runCatching { selector.close() }
                     }
                 },
@@ -203,702 +256,599 @@ private fun <T> awaitReply(future: CompletableFuture<Result<T>>, timeout: Durati
 
 private fun <T> awaitReplyNs(future: CompletableFuture<Result<T>>, timeoutNs: Long, op: String): T {
     val result = try {
-        future.get(timeoutNs, TimeUnit.NANOSECONDS)
+        future.get(timeoutNs.coerceAtLeast(1L), TimeUnit.NANOSECONDS)
     } catch (_: TimeoutException) {
         throw P2pError.Timeout(op)
     } catch (_: InterruptedException) {
         Thread.currentThread().interrupt()
-        throw P2pError.ConnectFailed("interrupted during $op")
-    } catch (e: Exception) {
-        throw P2pError.ConnectFailed("p2p driver stopped")
+        throw P2pError.ConnectFailed("$op interrupted")
     }
-    return result.getOrElse { err ->
-        if (err is P2pError) throw err
-        throw P2pError.ConnectFailed(err.message ?: op)
-    }
+    return result.getOrElse { throw (it as? P2pError ?: P2pError.ConnectFailed(it.message ?: "$op failed")) }
 }
 
-private class ActiveConn(
-    val connId: Long,
-    val handle: Long,
-    val serverPub: ByteArray,
-    val peerHex: String,
-    val protocol: String,
-    var connected: Boolean,
-    val closed: AtomicBoolean,
-    val closeInfo: AtomicReference<Pair<CloseReason, Boolean>?>,
-    var connectReply: CompletableFuture<Result<P2pConn>>?,
-    val streams: HashMap<Int, StreamShared> = HashMap(),
+private class ActiveConn(val connId: Long, val peerId: ByteArray) {
+    val closed = AtomicBoolean(false)
+    val closeInfo = AtomicReference<Pair<CloseReason, Boolean>?>(null)
+    var connected = false
+    val connectReplies = ArrayList<CompletableFuture<Result<P2pConn>>>()
+    val streams = HashMap<Int, StreamShared>()
+}
+
+private class PendingPair(
+    val reply: CompletableFuture<Result<Pair<ByteArray, ByteArray>>>,
+    var sawRelayAuthed: Boolean,
 )
 
 private fun runDriver(
-    identity: P2pIdentity,
+    seed: ByteArray,
     relays: List<String>,
     stunAddr: String?,
     selector: Selector,
     cmdQueue: ConcurrentLinkedQueue<DriverCmd>,
     boot: CompletableFuture<Result<Unit>>,
     unusable: AtomicBoolean,
+    post: (DriverCmd) -> Boolean,
 ) {
-    val engine = BloodP2pNative.engineNew(MAX_ENGINE_CONNS)
-    if (engine == 0L) {
-        boot.complete(Result.failure(P2pError.ConnectFailed("bp_engine_new failed")))
-        return
-    }
-
-    val udp4: DatagramChannel
-    val udp4Port: Int
-    try {
-        udp4 = DatagramChannel.open(StandardProtocolFamily.INET)
-        udp4.configureBlocking(false)
-        udp4.bind(InetSocketAddress(0))
-        udp4Port = (udp4.localAddress as InetSocketAddress).port
-        udp4.register(selector, SelectionKey.OP_READ)
+    val udp4 = try {
+        DatagramChannel.open(StandardProtocolFamily.INET).apply {
+            configureBlocking(false)
+            bind(InetSocketAddress(0))
+            register(selector, SelectionKey.OP_READ)
+        }
     } catch (e: IOException) {
-        BloodP2pNative.engineFree(engine)
         boot.complete(Result.failure(P2pError.Io(e)))
         return
     }
-
-    var udp6: DatagramChannel? = null
-    var udp6Port = 0
-    try {
-        val ch = DatagramChannel.open(StandardProtocolFamily.INET6)
-        ch.configureBlocking(false)
-        ch.bind(InetSocketAddress(0))
-        udp6Port = (ch.localAddress as InetSocketAddress).port
-        ch.register(selector, SelectionKey.OP_READ)
-        udp6 = ch
-    } catch (_: Exception) {
-        runCatching { udp6?.close() }
-        udp6 = null
-        udp6Port = 0
-    }
-
-    val ifacesV4 = P2pStun.discoverLocalV4()
-    val ifacesV6 = P2pStun.discoverLocalV6()
-
-    val wake = { runCatching { selector.wakeup() }; Unit }
-    val signal = P2pSignal(relays, identity, wake)
-    val driver = Driver(
-        engine = engine,
-        seed = identity.seedCopy(),
-        selector = selector,
-        cmdQueue = cmdQueue,
-        udp4 = udp4,
-        udp4Port = udp4Port,
-        udp6 = udp6,
-        udp6Port = udp6Port,
-        ifacesV4 = ifacesV4,
-        ifacesV6 = ifacesV6,
-        stunTxId = null,
-        signal = signal,
-        unusable = unusable,
-    )
-    boot.complete(Result.success(Unit))
-    if (stunAddr != null) {
-        Thread(
-            {
-                val target = P2pStun.resolveStunV4(stunAddr) ?: return@Thread
-                cmdQueue.add(DriverCmd.StunResolved(target))
-                wake()
-            },
-            "opencode-p2p-stun-dns",
-        ).apply {
-            isDaemon = true
-            start()
+    val udp6 = runCatching {
+        DatagramChannel.open(StandardProtocolFamily.INET6).apply {
+            configureBlocking(false)
+            bind(InetSocketAddress(0))
+            register(selector, SelectionKey.OP_READ)
         }
+    }.getOrNull()
+
+    val randSeed = P2pCrypto.randomBytes(32)
+    val cfgTlv = P2pCodec.encodeEndpointConfig(EndpointConfig(maxConns = MAX_ENGINE_CONNS))
+    val ep = try {
+        BloodP2pNative.epNew(seed, randSeed, cfgTlv, nowUnixSecs(), nowMonoNs().toLong())
+    } finally {
+        P2pCrypto.wipeBytes(randSeed)
     }
-    val done = driver.runLoop()
-    driver.shutdownAll()
-    done?.complete(Unit)
-}
-
-private class Driver(
-    private val engine: Long,
-    private val seed: ByteArray,
-    private val selector: Selector,
-    private val cmdQueue: ConcurrentLinkedQueue<DriverCmd>,
-    private val udp4: DatagramChannel,
-    private val udp4Port: Int,
-    private val udp6: DatagramChannel?,
-    private val udp6Port: Int,
-    private val ifacesV4: List<Inet4Address>,
-    private val ifacesV6: List<Inet6Address>,
-    private var stunTxId: ByteArray?,
-    private val signal: P2pSignal,
-    private val unusable: AtomicBoolean,
-) {
-    private var srflxV4: StunMappedV4? = null
-    private var nextConnId = 1L
-    private val conns = HashMap<Long, ActiveConn>()
-    private val byPeerHex = HashMap<String, Long>()
-    private val udpRoutes = HashMap<InetSocketAddress, Long>()
-    private var pollBuf = ByteArray(256 * 1024)
-    private var sdpBuf = ByteArray(8 * 1024)
-    private val rxUdpArray = ByteArray(65_536)
-    private val rxUdpBuf = ByteBuffer.wrap(rxUdpArray)
-    private val postCmd: (DriverCmd) -> Boolean = { cmd ->
-        cmdQueue.add(cmd)
-        runCatching { selector.wakeup() }
-        true
-    }
-
-    fun runLoop(): CompletableFuture<Unit>? {
-        while (true) {
-            while (true) {
-                val cmd = cmdQueue.poll() ?: break
-                if (cmd is DriverCmd.Shutdown) return cmd.done
-                handleCmd(cmd)
-            }
-
-            drainUdp4()
-            drainUdp6()
-            pollSignal()
-            fireTimers()
-            pollSignal()
-
-            val waitNs = computeWaitTimeoutNs()
-            try {
-                when {
-                    waitNs == null -> selector.select()
-                    waitNs <= 0L -> selector.selectNow()
-                    else -> selector.select(((waitNs + 999_999L) / 1_000_000L).coerceAtLeast(1L))
-                }
-                selector.selectedKeys().clear()
-            } catch (_: IOException) {
-                return null
-            }
-        }
-    }
-
-    fun shutdownAll() {
-        val ids = conns.keys.toList()
-        for (id in ids) closeConn(id, CloseReason.Shutdown)
-        flushSignalBriefly()
-        signal.close()
+    if (ep == 0L) {
         runCatching { udp4.close() }
         runCatching { udp6?.close() }
-        BloodP2pNative.engineFree(engine)
-        P2pCrypto.wipeBytes(seed)
+        boot.complete(Result.failure(P2pError.ConnectFailed("bp_ep_new failed")))
+        return
+    }
+
+    val driver = EndpointDriver(ep, udp4, udp6, stunAddr, selector, cmdQueue, unusable, post)
+    driver.configureInitial(relays)
+    boot.complete(Result.success(Unit))
+    driver.run()
+}
+
+private class EndpointDriver(
+    private val ep: Long,
+    private val udp4: DatagramChannel,
+    private val udp6: DatagramChannel?,
+    private val stunHostPort: String?,
+    private val selector: Selector,
+    private val cmdQueue: ConcurrentLinkedQueue<DriverCmd>,
+    private val unusable: AtomicBoolean,
+    private val post: (DriverCmd) -> Boolean,
+) {
+    private val udp4Port = (udp4.localAddress as? InetSocketAddress)?.port ?: 0
+    private val udp6Port = (udp6?.localAddress as? InetSocketAddress)?.port ?: 0
+    private val sockets = HashMap<Int, WebSocket>()
+    private val relays = ArrayList<String>()
+    private var stunResolved: InetSocketAddress? = null
+    private var relayState = RelayState.Offline
+    private val conns = HashMap<Long, ActiveConn>()
+    private val pairOps = HashMap<Long, PendingPair>()
+    private var nextDeadlineNs: ULong = BloodP2pNative.BP_NO_DEADLINE
+    private var pollBuf = ByteArray(256 * 1024)
+    private val udpBuf = ByteBuffer.allocate(65_536)
+    private val outIdBuf = ByteArray(8)
+    private var shouldStop = false
+    private val shutdownDone = ArrayList<CompletableFuture<Unit>>()
+
+    fun configureInitial(initial: List<String>) {
+        pushLocalAddrs(nowMonoNs().toLong())
+        kickStunDns()
+        mergeRelays(initial)
+        drainPoll()
+    }
+
+    fun run() {
+        try {
+            while (!shouldStop) {
+                while (true) {
+                    val cmd = cmdQueue.poll() ?: break
+                    handleCmd(cmd)
+                    if (shouldStop) break
+                }
+                if (shouldStop) break
+
+                readUdp(udp4)
+                if (udp6 != null) readUdp(udp6)
+
+                val nowNs = nowMonoNs()
+                if (nextDeadlineNs != BloodP2pNative.BP_NO_DEADLINE && nowNs >= nextDeadlineNs) {
+                    BloodP2pNative.epTick(ep, nowNs.toLong())
+                }
+
+                var rounds = 0
+                while (rounds < 8) {
+                    val flushed = flushAllTx()
+                    val polled = drainPoll()
+                    if (!flushed && !polled) break
+                    rounds += 1
+                }
+                if (shouldStop) break
+
+                waitForIo()
+            }
+        } finally {
+            teardown()
+        }
+    }
+
+    private fun teardown() {
+        for (ws in sockets.values) runCatching { ws.close(1000, null) }
+        sockets.clear()
+
+        for (op in pairOps.values) {
+            op.reply.complete(Result.failure(P2pError.ConnectFailed("p2p endpoint closed")))
+        }
+        pairOps.clear()
+
+        for (conn in conns.values) {
+            conn.closed.set(true)
+            conn.closeInfo.compareAndSet(null, CloseReason.Shutdown to true)
+            for (r in conn.connectReplies) {
+                r.complete(Result.failure(P2pError.Closed(CloseReason.Shutdown, true)))
+            }
+            for (s in conn.streams.values) s.markConnClosed(CloseReason.Shutdown, true)
+        }
+        conns.clear()
+
+        BloodP2pNative.epFree(ep)
+        runCatching { udp4.close() }
+        runCatching { udp6?.close() }
+        for (d in shutdownDone) d.complete(Unit)
+        shutdownDone.clear()
+    }
+
+    private fun pushLocalAddrs(nowNs: Long) {
+        val addrs = ArrayList<InetSocketAddress>()
+        if (udp4Port > 0) {
+            for (ip in discoverLocalV4()) addrs += InetSocketAddress(ip, udp4Port)
+        }
+        if (udp6 != null && udp6Port > 0) {
+            for (ip in discoverLocalV6()) addrs += InetSocketAddress(ip, udp6Port)
+        }
+        val packed = P2pCodec.encodeSockAddrs(addrs)
+        val stunBytes = stunResolved?.let(P2pCodec::encodeSockAddr) ?: ByteArray(0)
+        BloodP2pNative.epSetLocalAddrs(ep, packed, stunBytes, nowNs)
+    }
+
+    private fun kickStunDns() {
+        val addr = stunHostPort?.takeIf { it.isNotBlank() } ?: return
+        DNS_EXECUTOR.execute {
+            resolveStunV4(addr)?.let { post(DriverCmd.StunResolved(it)) }
+        }
+    }
+
+    private fun mergeRelays(incoming: List<String>) {
+        val prev = ArrayList(relays)
+        for (raw in incoming) {
+            val trimmed = raw.trim()
+            if (!isValidWebSocketUrl(trimmed)) continue
+            if (trimmed !in relays && relays.size < P2pCodec.MAX_RELAY_URLS) relays += trimmed
+        }
+        if (relays == prev) return
+        val packed = runCatching { P2pCodec.encodeRelayUrls(relays) }.getOrNull()
+        if (packed == null || BloodP2pNative.epSetRelays(ep, packed, nowMonoNs().toLong()) != BloodP2pNative.BP_OK) {
+            relays.clear()
+            relays.addAll(prev)
+        }
     }
 
     private fun handleCmd(cmd: DriverCmd) {
+        val nowNs = nowMonoNs().toLong()
         when (cmd) {
-            is DriverCmd.AddRelays -> signal.addRelays(cmd.relays)
-            is DriverCmd.WaitSignalReady -> signal.waitReady(cmd.reply)
-            is DriverCmd.PairLookup -> signal.sendPairLookup(cmd.lookupPub, cmd.reply)
-            is DriverCmd.Dial -> dialConn(cmd.serverPub, cmd.protocol, cmd.reply)
-            is DriverCmd.CancelDial -> {
-                val pending = conns.values.firstOrNull { it.connectReply === cmd.reply }
-                if (pending != null) {
-                    closeConn(pending.connId, CloseReason.Aborted)
-                } else if (cmd.reply.isDone) {
-                    cmd.reply.getNow(null)?.getOrNull()?.let { closeConn(it.connId, CloseReason.Aborted) }
-                }
+            is DriverCmd.AddRelays -> mergeRelays(cmd.relays)
+            is DriverCmd.RefreshNetwork -> {
+                pushLocalAddrs(nowNs)
+                kickStunDns()
+                BloodP2pNative.epRefreshNetwork(ep, cmd.reconnectRelay, nowNs)
             }
             is DriverCmd.StunResolved -> {
-                if (srflxV4 == null && stunTxId == null) {
-                    val tx = P2pCrypto.randomBytes(12)
-                    val req = P2pStun.buildBindingRequest(tx)
-                    val sent = runCatching { udp4.send(ByteBuffer.wrap(req), cmd.target) }.getOrDefault(0)
-                    if (sent > 0) stunTxId = tx
+                stunResolved = cmd.target
+                pushLocalAddrs(nowNs)
+            }
+            is DriverCmd.WsOpen -> BloodP2pNative.epOnWsOpen(ep, cmd.relayIdx, nowNs)
+            is DriverCmd.WsText -> BloodP2pNative.epOnWsText(ep, cmd.relayIdx, cmd.bytes, nowNs)
+            is DriverCmd.WsBin -> BloodP2pNative.epOnWsBin(ep, cmd.relayIdx, cmd.bytes, nowNs)
+            is DriverCmd.WsClosed -> {
+                sockets.remove(cmd.relayIdx)
+                BloodP2pNative.epOnWsClosed(ep, cmd.relayIdx, cmd.code, cmd.reason, nowNs)
+            }
+            is DriverCmd.PairStart -> {
+                val rc = BloodP2pNative.epPairStart(
+                    ep = ep,
+                    token = cmd.code.toByteArray(Charsets.UTF_8),
+                    role = cmd.role.toByteArray(Charsets.UTF_8),
+                    name = cmd.name.toByteArray(Charsets.UTF_8),
+                    platform = cmd.platform.toByteArray(Charsets.UTF_8),
+                    timeoutMs = cmd.timeoutMs,
+                    nowSecs = nowUnixSecs(),
+                    nowNs = nowNs,
+                    outOpId = outIdBuf,
+                )
+                when (rc) {
+                    BloodP2pNative.BP_OK -> {
+                        val opId = P2pCodec.readU64Le(outIdBuf, 0)
+                        pairOps[opId] = PendingPair(cmd.reply, sawRelayAuthed = relayState == RelayState.Authed)
+                    }
+                    BloodP2pNative.BP_ERR_INVALID_FORMAT ->
+                        cmd.reply.complete(Result.failure(P2pError.InvalidCode("not a canonical 22-character pairing token")))
+                    BloodP2pNative.BP_ERR_BAD_STATE ->
+                        cmd.reply.complete(Result.failure(P2pError.RelayUnavailable("relay unavailable")))
+                    else ->
+                        cmd.reply.complete(Result.failure(P2pError.PairFailed("bp_ep_pair_start failed ($rc)")))
                 }
             }
-            is DriverCmd.OpenStream -> openStream(cmd.connId, cmd.reply)
-            is DriverCmd.FlushTx -> if (flushConnTx(cmd.connId)) drainConn(cmd.connId)
-            is DriverCmd.RxConsumed -> {
-                val handle = conns[cmd.connId]?.handle ?: return
-                BloodP2pNative.connStreamRxConsumed(engine, handle, cmd.streamId, cmd.bytes, nowMonoNs().toLong())
-                drainConn(cmd.connId)
+            is DriverCmd.PairCancel -> {
+                val opId = pairOps.entries.firstOrNull { it.value.reply === cmd.reply }?.key ?: return
+                pairOps.remove(opId)
+                BloodP2pNative.epPairCancel(ep, opId, nowNs)
             }
+            is DriverCmd.Dial -> {
+                val cfg = P2pCodec.encodeConnConfig(
+                    ConnConfig(maxStreamRxBytes = DEFAULT_RX_HIGH_WATER_BYTES, manualRxCredit = true),
+                )
+                val rc = BloodP2pNative.epConnect(
+                    ep = ep,
+                    peerId = cmd.peerId,
+                    protocol = cmd.protocol.toByteArray(Charsets.UTF_8),
+                    expectedPeerId = ByteArray(0),
+                    cfgTlv = cfg,
+                    timeoutMs = cmd.timeoutMs,
+                    nowSecs = nowUnixSecs(),
+                    nowNs = nowNs,
+                    outConnId = outIdBuf,
+                )
+                when (rc) {
+                    BloodP2pNative.BP_EP_ALREADY_CONNECTED -> {
+                        val connId = P2pCodec.readU64Le(outIdBuf, 0)
+                        val entry = conns.getOrPut(connId) { ActiveConn(connId, cmd.peerId) }
+                        entry.connected = true
+                        cmd.reply.complete(Result.success(P2pConn(connId, cmd.peerId, entry.closed, entry.closeInfo, post)))
+                    }
+                    BloodP2pNative.BP_OK -> {
+                        val connId = P2pCodec.readU64Le(outIdBuf, 0)
+                        val entry = conns.getOrPut(connId) { ActiveConn(connId, cmd.peerId) }
+                        entry.connectReplies += cmd.reply
+                    }
+                    BloodP2pNative.BP_ERR_BAD_STATE ->
+                        cmd.reply.complete(Result.failure(P2pError.RelayUnavailable("relay unavailable")))
+                    else ->
+                        cmd.reply.complete(Result.failure(P2pError.ConnectFailed("bp_ep_connect failed ($rc)")))
+                }
+            }
+            is DriverCmd.CancelDial -> {
+                val match = conns.entries.firstOrNull { e -> e.value.connectReplies.any { it === cmd.reply } } ?: return
+                val entry = match.value
+                entry.connectReplies.removeAll { it === cmd.reply }
+                if (!entry.connected && entry.connectReplies.isEmpty()) {
+                    entry.closed.set(true)
+                    conns.remove(match.key)
+                    BloodP2pNative.epDisconnect(ep, match.key, CloseReason.LocalClose.code, true, nowNs)
+                }
+            }
+            is DriverCmd.OpenStream -> {
+                val entry = conns[cmd.connId]
+                if (entry == null || !entry.connected || entry.closed.get()) {
+                    cmd.reply.complete(Result.failure(P2pError.Closed(CloseReason.LocalClose, true)))
+                    return
+                }
+                val rc = BloodP2pNative.epStreamOpen(ep, cmd.connId)
+                if (rc in 0..65535) {
+                    val shared = StreamShared()
+                    entry.streams[rc] = shared
+                    cmd.reply.complete(Result.success(P2pStream(cmd.connId, rc, shared) { post(it) }))
+                } else if (rc == BloodP2pNative.BP_ERR_CLOSED || rc == BloodP2pNative.BP_ERR_NOT_FOUND) {
+                    cmd.reply.complete(Result.failure(P2pError.Closed(CloseReason.RemoteClose, true)))
+                } else {
+                    cmd.reply.complete(Result.failure(P2pError.ConnectFailed("bp_ep_stream_open failed ($rc)")))
+                }
+            }
+            is DriverCmd.FlushTx -> flushConnTx(cmd.connId, nowNs)
+            is DriverCmd.RxConsumed -> BloodP2pNative.epStreamCredit(ep, cmd.connId, cmd.streamId, cmd.bytes, nowNs)
             is DriverCmd.CloseStream -> {
-                conns[cmd.connId]?.handle?.let { handle ->
-                    BloodP2pNative.connCloseStream(engine, handle, cmd.streamId, nowMonoNs().toLong())
-                    drainConn(cmd.connId)
-                }
+                BloodP2pNative.epStreamClose(ep, cmd.connId, cmd.streamId, nowNs)
                 if (cmd.evict) conns[cmd.connId]?.streams?.remove(cmd.streamId)
             }
             is DriverCmd.ResetStream -> {
-                conns[cmd.connId]?.handle?.let { handle ->
-                    BloodP2pNative.connResetStream(engine, handle, cmd.streamId, cmd.code, nowMonoNs().toLong())
-                    drainConn(cmd.connId)
-                }
+                BloodP2pNative.epStreamReset(ep, cmd.connId, cmd.streamId, cmd.code, nowNs)
                 if (cmd.evict) conns[cmd.connId]?.streams?.remove(cmd.streamId)
             }
-            is DriverCmd.EvictStream -> {
-                val conn = conns[cmd.connId] ?: return
-                if (conn.streams[cmd.streamId]?.isEvictable() == true) {
-                    conn.streams.remove(cmd.streamId)
-                }
-            }
+            is DriverCmd.EvictStream -> conns[cmd.connId]?.streams?.remove(cmd.streamId)
             is DriverCmd.CloseConn -> {
-                closeConn(cmd.connId, cmd.abortReason)
-                if (cmd.done != null) {
-                    flushSignalBriefly()
-                    cmd.done.complete(Unit)
+                val reason = cmd.abortReason ?: CloseReason.LocalClose
+                BloodP2pNative.epDisconnect(ep, cmd.connId, reason.code, cmd.abortReason != null, nowNs)
+                conns.remove(cmd.connId)?.let { entry ->
+                    entry.closed.set(true)
+                    entry.closeInfo.compareAndSet(null, reason to reason.isRetryable)
+                    for (r in entry.connectReplies) {
+                        r.complete(Result.failure(P2pError.Closed(reason, reason.isRetryable)))
+                    }
+                    for (s in entry.streams.values) s.markConnClosed(reason, reason.isRetryable)
                 }
+                cmd.done?.complete(Unit)
             }
-            is DriverCmd.Shutdown -> Unit
+            is DriverCmd.Shutdown -> {
+                cmd.done?.let(shutdownDone::add)
+                shouldStop = true
+            }
         }
     }
 
-    private fun dialConn(serverPub: ByteArray, protocol: String, reply: CompletableFuture<Result<P2pConn>>) {
-        if (!signal.hasUrls) {
-            reply.complete(Result.failure(P2pError.ConnectFailed("no relay configured")))
-            return
-        }
-        val tlv = try {
-            P2pCodec.encodeConnConfig(
-                ConnConfig(
-                    protocol = protocol,
-                    maxStreamRxBytes = DEFAULT_RX_HIGH_WATER_BYTES,
-                    manualRxCredit = true,
-                ),
-            )
-        } catch (e: P2pError) {
-            reply.complete(Result.failure(e))
-            return
-        }
-        val rng32 = P2pCrypto.randomBytes(32)
-        val seed64 = ByteArray(64)
-        System.arraycopy(seed, 0, seed64, 0, 32)
-        System.arraycopy(rng32, 0, seed64, 32, 32)
-        P2pCrypto.wipeBytes(rng32)
-
+    private fun flushAllTx(): Boolean {
         val nowNs = nowMonoNs().toLong()
-        val handle = try {
-            BloodP2pNative.connNewEx(engine, true, false, seed64, serverPub, tlv, nowUnixSecs(), nowNs)
-        } finally {
-            P2pCrypto.wipeBytes(seed64)
+        var sentAny = false
+        for (connId in conns.keys.toList()) {
+            if (flushConnTx(connId, nowNs)) sentAny = true
         }
-        if (handle == 0L) {
-            reply.complete(Result.failure(P2pError.ConnectFailed("bp_conn_new_ex failed")))
-            return
-        }
-
-        addLocalCandidates(handle, nowNs)
-        try {
-            createOffer(handle, nowNs)
-        } catch (e: P2pError) {
-            BloodP2pNative.connFree(engine, handle)
-            reply.complete(Result.failure(e))
-            return
-        }
-        if (signal.isAuthed) {
-            BloodP2pNative.connSetRelayReady(engine, handle, true, nowNs)
-        }
-
-        val connId = nextConnId++
-        val peerHex = P2pCrypto.hexEncode(serverPub)
-        val active = ActiveConn(
-            connId = connId,
-            handle = handle,
-            serverPub = serverPub,
-            peerHex = peerHex,
-            protocol = protocol,
-            connected = false,
-            closed = AtomicBoolean(false),
-            closeInfo = AtomicReference(null),
-            connectReply = reply,
-        )
-        val prev = byPeerHex[peerHex]
-        if (prev != null && prev != connId) {
-            closeConn(prev, CloseReason.Aborted)
-        }
-        conns[connId] = active
-        byPeerHex[peerHex] = connId
-        drainConn(connId)
+        return sentAny
     }
 
-    private fun addLocalCandidates(handle: Long, nowNs: Long) {
-        if (udp4Port > 0) {
-            for (ip in ifacesV4) {
-                BloodP2pNative.connAddCandidateEx(
-                    engine, handle, ip.address, udp4Port, BloodP2pNative.BP_CAND_HOST, null, 0, nowNs,
-                )
-            }
-            srflxV4?.let { srflx ->
-                val primary = ifacesV4.firstOrNull { !it.isLoopbackAddress } ?: P2pStun.LOCALHOST_V4
-                BloodP2pNative.connAddCandidateEx(
-                    engine, handle, srflx.ip.address, srflx.port,
-                    BloodP2pNative.BP_CAND_SRFLX, primary.address, udp4Port, nowNs,
-                )
-            }
-        }
-        if (udp6 != null && udp6Port > 0) {
-            for (ip in ifacesV6) {
-                BloodP2pNative.connAddCandidateEx(
-                    engine, handle, ip.address, udp6Port, BloodP2pNative.BP_CAND_HOST, null, 0, nowNs,
-                )
-            }
-        }
-    }
-
-    private fun createOffer(handle: Long, nowNs: Long) {
-        while (true) {
-            val rc = BloodP2pNative.connCreateOffer(engine, handle, nowNs, sdpBuf)
-            if (rc == BloodP2pNative.BP_ERR_BUF_TOO_SMALL) {
-                sdpBuf = ByteArray(sdpBuf.size * 2)
-                continue
-            }
-            if (rc < 0) throw P2pError.ConnectFailed("bp_conn_create_offer failed ($rc)")
-            return
-        }
-    }
-
-    private fun openStream(connId: Long, reply: CompletableFuture<Result<P2pStream>>) {
-        val conn = conns[connId]
-        if (conn == null) {
-            reply.complete(Result.failure(P2pError.Closed(CloseReason.LocalClose, false)))
-            return
-        }
-        val rc = BloodP2pNative.connOpenStream(engine, conn.handle)
-        if (rc < 0) {
-            reply.complete(Result.failure(P2pError.Closed(CloseReason.Aborted, true)))
-            return
-        }
-        val streamId = rc and 0xffff
-        val shared = StreamShared()
-        conn.streams[streamId] = shared
-        reply.complete(Result.success(P2pStream(connId, streamId, shared) { postCmd(it) }))
-    }
-
-    private fun closeConn(connId: Long, abortReason: CloseReason?) {
-        val handle = conns[connId]?.handle ?: return
-        val reason = abortReason ?: CloseReason.LocalClose
-        if (abortReason != null) {
-            BloodP2pNative.connAbort(engine, handle, abortReason.code)
-        } else {
-            BloodP2pNative.connClose(engine, handle, nowMonoNs().toLong())
-        }
-        drainConn(connId)
-        finalizeConnRemoved(connId, reason, retryable = false)
-    }
-
-    private fun finalizeConnRemoved(connId: Long, reason: CloseReason, retryable: Boolean) {
-        val conn = conns.remove(connId) ?: return
-        conn.closed.set(true)
-        conn.closeInfo.set(reason to retryable)
-        conn.connectReply?.complete(Result.failure(P2pError.Closed(reason, retryable)))
-        conn.connectReply = null
-        for (s in conn.streams.values) s.markConnClosed(reason, retryable)
-        conn.streams.clear()
-        if (byPeerHex[conn.peerHex] == connId) byPeerHex.remove(conn.peerHex)
-        udpRoutes.entries.removeAll { it.value == connId }
-        BloodP2pNative.connFree(engine, conn.handle)
-    }
-
-    private fun flushConnTx(connId: Long): Boolean {
+    private fun flushConnTx(connId: Long, nowNs: Long): Boolean {
         val conn = conns[connId] ?: return false
-        val entries = conn.streams.entries.filter { it.value.hasTxWork() }.map { it.key to it.value }
+        val entries = conn.streams.entries.filter { it.value.hasTxWork() }
         if (entries.isEmpty()) return false
-        val nowNs = nowMonoNs().toLong()
         var sentAny = false
         for ((sid, shared) in entries) {
             while (true) {
                 val frame = shared.peekTxFront() ?: break
-                val rc = BloodP2pNative.connSend(engine, conn.handle, sid, frame, nowNs)
+                val rc = BloodP2pNative.epStreamSend(ep, connId, sid, frame, nowNs)
                 if (rc == BloodP2pNative.BP_OK) {
                     sentAny = true
-                    if (shared.popTxFront()) {
-                        BloodP2pNative.connCloseStream(engine, conn.handle, sid, nowNs)
-                    }
+                    if (shared.popTxFront()) BloodP2pNative.epStreamClose(ep, connId, sid, nowNs)
                     continue
                 }
-                if (rc == BloodP2pNative.BP_ERR_FULL || rc == BloodP2pNative.BP_ERR_WOULD_BLOCK) {
-                    break
-                }
-                if (rc == BloodP2pNative.BP_ERR_CLOSED) {
+                if (rc == BloodP2pNative.BP_ERR_FULL || rc == BloodP2pNative.BP_ERR_WOULD_BLOCK) break
+                if (rc == BloodP2pNative.BP_ERR_CLOSED || rc == BloodP2pNative.BP_ERR_NOT_FOUND) {
                     shared.markConnClosed(CloseReason.RemoteClose, true)
                 } else {
                     shared.markReset(sid, 0)
-                    BloodP2pNative.connResetStream(engine, conn.handle, sid, 0, nowNs)
+                    BloodP2pNative.epStreamReset(ep, connId, sid, 0, nowNs)
                     sentAny = true
                 }
                 break
+            }
+            if (shared.takePendingFinIfEmpty()) {
+                sentAny = true
+                BloodP2pNative.epStreamClose(ep, connId, sid, nowNs)
             }
             if (shared.isEvictable()) conn.streams.remove(sid)
         }
         return sentAny
     }
 
-    private fun drainConn(connId: Long) {
-        var needIceRestart = false
-        var closedEvent: Pair<CloseReason, Boolean>? = null
+    private fun drainPoll(): Boolean {
+        var any = false
         while (true) {
-            val handle = conns[connId]?.handle ?: return
-            val n = BloodP2pNative.connPollBatch(engine, handle, pollBuf)
+            val n = BloodP2pNative.epPoll(ep, pollBuf)
             if (n == 0) break
             if (n == BloodP2pNative.BP_ERR_BUF_TOO_SMALL) {
-                pollBuf = ByteArray(pollBuf.size * 2)
+                if (pollBuf.size >= MAX_POLL_BUF_BYTES) break
+                pollBuf = ByteArray((pollBuf.size * 2).coerceAtMost(MAX_POLL_BUF_BYTES))
                 continue
             }
             if (n < 0) break
+            any = true
+            runCatching { P2pCodec.decodeEpPoll(pollBuf, n, ::dispatch) }
+        }
+        nextDeadlineNs = BloodP2pNative.epNextDeadlineNs(ep).toULong()
+        return any
+    }
 
-            var mismatch = false
-            runCatching {
-                P2pCodec.decodePollBatch(pollBuf, n) { action ->
-                    when (action) {
-                        is PollAction.SendUdp -> {
-                            udpRoutes[action.to] = connId
-                            val buf = ByteBuffer.wrap(action.data)
-                            if (action.to.address is Inet4Address) {
-                                runCatching { udp4.send(buf, action.to) }
-                            } else if (action.to.address is Inet6Address) {
-                                runCatching { udp6?.send(buf, action.to) }
-                            }
-                        }
-                        is PollAction.SendRelay -> {
-                            conns[connId]?.let { signal.sendRelay(it.serverPub, action.data) }
-                        }
-                        is PollAction.SendSignal -> {
-                            val conn = conns[connId] ?: return@decodePollBatch
-                            val msg = when (action.kind) {
-                                "offer" -> OutboundSignal.Offer(conn.peerHex, action.value, conn.protocol)
-                                "answer" -> OutboundSignal.Answer(conn.peerHex, action.value)
-                                "ice_restart" -> OutboundSignal.IceRestart(conn.peerHex, action.value)
-                                "candidate" -> OutboundSignal.Candidate(conn.peerHex, action.value)
-                                else -> null
-                            }
-                            if (msg != null) signal.sendSignal(msg)
-                        }
-                        is PollAction.Connected -> {
-                            val conn = conns[connId] ?: return@decodePollBatch
-                            if (action.peerKey != null && !P2pCrypto.ctEq(action.peerKey, conn.serverPub)) {
-                                mismatch = true
-                                return@decodePollBatch
-                            }
-                            conn.connected = true
-                            val reply = conn.connectReply
-                            conn.connectReply = null
-                            reply?.complete(
-                                Result.success(
-                                    P2pConn(conn.connId, conn.serverPub, conn.closed, conn.closeInfo, postCmd),
-                                ),
-                            )
-                        }
-                        PollAction.PathChanged, PollAction.StreamOpened -> Unit
-                        is PollAction.Frame -> {
-                            conns[connId]?.streams?.get(action.streamId)?.pushRx(action.data)
-                        }
-                        is PollAction.StreamHalfClosed -> {
-                            val conn = conns[connId] ?: return@decodePollBatch
-                            val s = conn.streams[action.streamId] ?: return@decodePollBatch
-                            s.markRemoteEof()
-                            if (s.isEvictable()) conn.streams.remove(action.streamId)
-                        }
-                        is PollAction.StreamReset -> {
-                            val conn = conns[connId] ?: return@decodePollBatch
-                            val s = conn.streams[action.streamId] ?: return@decodePollBatch
-                            s.markReset(action.streamId, action.code)
-                            if (s.isEvictable()) conn.streams.remove(action.streamId)
-                        }
-                        PollAction.HalfClosed -> {
-                            conns[connId]?.streams?.values?.forEach(StreamShared::markRemoteEof)
-                        }
-                        is PollAction.Closed -> closedEvent = action.reason to action.retryable
-                        PollAction.NeedIceRestart -> needIceRestart = true
-                    }
+    private fun dispatch(action: EpAction) {
+        when (action) {
+            is EpAction.WsConnect -> openWebSocket(action.relayIdx, action.url)
+            is EpAction.WsSendText -> sockets[action.relayIdx]?.send(action.json)
+            is EpAction.WsSendBin -> sockets[action.relayIdx]?.send(action.bytes.toByteString())
+            is EpAction.WsClose -> {
+                val ws = sockets.remove(action.relayIdx) ?: return
+                runCatching { ws.close(safeWsCloseCode(action.code), null) }
+            }
+            is EpAction.UdpSend -> {
+                val ch = if (action.to.address is Inet6Address) udp6 else udp4
+                if (ch != null && action.bytes.isNotEmpty()) {
+                    runCatching { ch.send(ByteBuffer.wrap(action.bytes), action.to) }
                 }
             }
-            if (mismatch) {
-                BloodP2pNative.connAbort(engine, handle, CloseReason.IdentityMismatch.code)
+            is EpAction.NextWake -> nextDeadlineNs = action.deadlineNs
+            is EpAction.Connected -> {
+                val entry = conns[action.connId] ?: return
+                entry.connected = true
+                val replies = ArrayList(entry.connectReplies)
+                entry.connectReplies.clear()
+                for (r in replies) {
+                    r.complete(Result.success(P2pConn(action.connId, action.peerId, entry.closed, entry.closeInfo, post)))
+                }
             }
-            closedEvent?.let { (reason, retryable) ->
-                finalizeConnRemoved(connId, reason, retryable)
-                return
+            is EpAction.Disconnected -> {
+                val entry = conns.remove(action.connId) ?: return
+                entry.closed.set(true)
+                entry.closeInfo.compareAndSet(null, action.reason to action.retryable)
+                val err: P2pError = if (action.timedOut) {
+                    P2pError.Timeout("p2p connect")
+                } else {
+                    P2pError.Closed(action.reason, action.retryable)
+                }
+                for (r in entry.connectReplies) r.complete(Result.failure(err))
+                for (s in entry.streams.values) s.markConnClosed(action.reason, action.retryable)
             }
+            is EpAction.StreamData -> conns[action.connId]?.streams?.get(action.streamId)?.pushRx(action.bytes)
+            is EpAction.StreamEof -> {
+                val s = conns[action.connId]?.streams?.get(action.streamId) ?: return
+                s.markRemoteEof()
+                if (s.isEvictable()) conns[action.connId]?.streams?.remove(action.streamId)
+            }
+            is EpAction.StreamReset -> {
+                val s = conns[action.connId]?.streams?.get(action.streamId) ?: return
+                s.markReset(action.streamId, action.code)
+                if (s.isEvictable()) conns[action.connId]?.streams?.remove(action.streamId)
+            }
+            is EpAction.PairDone ->
+                pairOps.remove(action.opId)?.reply?.complete(Result.success(action.hostPeerId to action.enrollRespBody))
+            is EpAction.PairFailed -> {
+                val op = pairOps.remove(action.opId) ?: return
+                op.reply.complete(Result.failure(P2pPairing.mapFailure(action.errCode, action.closeReason, op.sawRelayAuthed)))
+            }
+            is EpAction.RelayStatus -> {
+                relayState = action.state
+                if (action.state == RelayState.Authed) {
+                    for (op in pairOps.values) op.sawRelayAuthed = true
+                } else if (action.state == RelayState.Fatal) {
+                    unusable.set(true)
+                }
+            }
+            is EpAction.PathChanged, is EpAction.StreamOpened, is EpAction.PairFound, is EpAction.SrflxChanged -> Unit
         }
-        if (needIceRestart) triggerIceRestart(connId)
     }
 
-    private fun triggerIceRestart(connId: Long) {
-        val handle = conns[connId]?.handle ?: return
-        val ufrag = P2pCrypto.hexEncode(P2pCrypto.randomBytes(4)).toByteArray(Charsets.US_ASCII)
-        val pwd = P2pCrypto.hexEncode(P2pCrypto.randomBytes(12)).toByteArray(Charsets.US_ASCII)
-        val tieRaw = P2pCrypto.randomBytes(8)
-        var tie = 0L
-        for (i in 0 until 8) tie = tie or ((tieRaw[i].toLong() and 0xffL) shl (i * 8))
-        val nowNs = nowMonoNs().toLong()
-        while (true) {
-            val rc = BloodP2pNative.connOnNetworkChange(engine, handle, ufrag, pwd, tie, nowNs, sdpBuf)
-            if (rc == BloodP2pNative.BP_ERR_BUF_TOO_SMALL) {
-                sdpBuf = ByteArray(sdpBuf.size * 2)
-                continue
-            }
-            break
+    private fun openWebSocket(relayIdx: Int, url: String) {
+        val request = if (isValidWebSocketUrl(url)) {
+            runCatching { Request.Builder().url(url).build() }.getOrNull()
+        } else {
+            null
         }
-        drainConn(connId)
+        if (request == null) {
+            BloodP2pNative.epOnWsClosed(
+                ep, relayIdx, 1002, "invalid websocket url".toByteArray(Charsets.UTF_8), nowMonoNs().toLong(),
+            )
+            return
+        }
+        val ws = WS_HTTP_CLIENT.newWebSocket(request, object : WebSocketListener() {
+            override fun onOpen(webSocket: WebSocket, response: Response) {
+                post(DriverCmd.WsOpen(relayIdx))
+            }
+
+            override fun onMessage(webSocket: WebSocket, text: String) {
+                post(DriverCmd.WsText(relayIdx, text.toByteArray(Charsets.UTF_8)))
+            }
+
+            override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
+                post(DriverCmd.WsBin(relayIdx, bytes.toByteArray()))
+            }
+
+            override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                runCatching { webSocket.close(safeWsCloseCode(code), null) }
+                post(DriverCmd.WsClosed(relayIdx, code and 0xffff, reason.toByteArray(Charsets.UTF_8)))
+            }
+
+            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                post(DriverCmd.WsClosed(relayIdx, code and 0xffff, reason.toByteArray(Charsets.UTF_8)))
+            }
+
+            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                post(DriverCmd.WsClosed(relayIdx, 1006, t::class.java.simpleName.toByteArray(Charsets.UTF_8)))
+            }
+        })
+        sockets[relayIdx] = ws
     }
 
-    private fun drainUdp4() {
+    private fun readUdp(ch: DatagramChannel) {
         while (true) {
-            rxUdpBuf.clear()
-            val remote = try {
-                udp4.receive(rxUdpBuf) as? InetSocketAddress
+            udpBuf.clear()
+            val src = try {
+                ch.receive(udpBuf) as? InetSocketAddress
             } catch (_: IOException) {
-                return
-            } ?: return
-            val n = rxUdpBuf.position()
-            if (n <= 0) continue
-            val firstByte = rxUdpArray[0].toInt() and 0xff
-            val txId = stunTxId
-            if (txId != null && firstByte <= 3) {
-                val mapped = P2pStun.parseBindingResponse(rxUdpArray, n, txId)
-                if (mapped != null) {
-                    srflxV4 = mapped
-                    stunTxId = null
-                    continue
-                }
-            }
-            val remoteIp = remote.address as? Inet4Address ?: continue
-            val localIp = P2pStun.matchLocalV4(ifacesV4, remoteIp)
-            val localBe = P2pStun.ipv4ToBeInt(localIp)
-            val remoteBe = P2pStun.ipv4ToBeInt(remoteIp)
-            val nowNs = nowMonoNs().toLong()
-            for (cid in resolveUdpTargets(remote, firstByte <= 3)) {
-                val handle = conns[cid]?.handle ?: continue
-                BloodP2pNative.connOnUdpV4(engine, handle, localBe, udp4Port, remoteBe, remote.port, rxUdpArray, n, nowNs)
-                drainConn(cid)
-                if (flushConnTx(cid)) drainConn(cid)
-            }
+                null
+            } ?: break
+            val len = udpBuf.position()
+            if (len <= 0) continue
+            val from = P2pCodec.encodeSockAddr(src)
+            if (from.isEmpty()) continue
+            BloodP2pNative.epOnUdp(ep, from, udpBuf.array(), len, nowMonoNs().toLong())
         }
     }
 
-    private fun drainUdp6() {
-        val ch = udp6 ?: return
-        while (true) {
-            rxUdpBuf.clear()
-            val remote = try {
-                ch.receive(rxUdpBuf) as? InetSocketAddress
-            } catch (_: IOException) {
-                return
-            } ?: return
-            val n = rxUdpBuf.position()
-            if (n <= 0) continue
-            val remoteIp = remote.address as? Inet6Address ?: continue
-            val localIp = P2pStun.matchLocalV6(ifacesV6, remoteIp)
-            val firstByte = rxUdpArray[0].toInt() and 0xff
-            val nowNs = nowMonoNs().toLong()
-            for (cid in resolveUdpTargets(remote, firstByte <= 3)) {
-                val handle = conns[cid]?.handle ?: continue
-                BloodP2pNative.connOnUdpV6(
-                    engine, handle, localIp.address, udp6Port, remoteIp.address, remote.port, rxUdpArray, n, nowNs,
-                )
-                drainConn(cid)
-                if (flushConnTx(cid)) drainConn(cid)
-            }
-        }
-    }
-
-    private fun resolveUdpTargets(remote: InetSocketAddress, isStun: Boolean): List<Long> {
-        if (conns.size == 1) return conns.keys.toList()
-        udpRoutes[remote]?.let { return listOf(it) }
-        if (isStun) return conns.keys.toList()
-        return emptyList()
-    }
-
-    private fun pollSignal() {
-        val events = signal.poll(System.nanoTime())
-        if (signal.isFatal) unusable.set(true)
-        for (ev in events) handleSignalEvent(ev)
-    }
-
-    private fun handleSignalEvent(ev: SignalEvent) {
-        val nowNs = nowMonoNs().toLong()
-        when (ev) {
-            is SignalEvent.StateChanged -> {
-                for (cid in conns.keys.toList()) {
-                    val handle = conns[cid]?.handle ?: continue
-                    BloodP2pNative.connSetRelayReady(engine, handle, ev.authed, nowNs)
-                    drainConn(cid)
-                    if (ev.authed && flushConnTx(cid)) drainConn(cid)
-                }
-            }
-            is SignalEvent.Answer -> {
-                val cid = byPeerHex[ev.fromHex] ?: return
-                val handle = conns[cid]?.handle ?: return
-                BloodP2pNative.connOnAnswer(engine, handle, ev.sdp.toByteArray(Charsets.UTF_8), nowNs)
-                drainConn(cid)
-            }
-            is SignalEvent.Offer -> onOfferSdp(ev.fromHex, ev.sdp, nowNs)
-            is SignalEvent.IceRestart -> onOfferSdp(ev.fromHex, ev.sdp, nowNs)
-            is SignalEvent.Candidate -> {
-                val cid = byPeerHex[ev.fromHex] ?: return
-                val handle = conns[cid]?.handle ?: return
-                BloodP2pNative.connOnRemoteCandidate(engine, handle, ev.candidate.toByteArray(Charsets.UTF_8), nowNs)
-                drainConn(cid)
-            }
-            is SignalEvent.Reject -> {
-                val cid = byPeerHex[ev.fromHex] ?: return
-                val conn = conns[cid] ?: return
-                if (!conn.connected && (ev.protocol == null || ev.protocol == conn.protocol)) {
-                    closeConn(cid, ev.reason)
-                }
-            }
-            is SignalEvent.RelayData -> {
-                val cid = byPeerHex[P2pCrypto.hexEncode(ev.fromKey)] ?: return
-                val handle = conns[cid]?.handle ?: return
-                BloodP2pNative.connOnRelay(engine, handle, ev.payload, nowNs)
-                drainConn(cid)
-                if (flushConnTx(cid)) drainConn(cid)
-            }
-        }
-    }
-
-    private fun onOfferSdp(fromHex: String, sdp: String, nowNs: Long) {
-        val cid = byPeerHex[fromHex] ?: return
-        val handle = conns[cid]?.handle ?: return
-        val bytes = sdp.toByteArray(Charsets.UTF_8)
-        while (true) {
-            val rc = BloodP2pNative.connOnOffer(engine, handle, bytes, nowNs, sdpBuf)
-            if (rc == BloodP2pNative.BP_ERR_BUF_TOO_SMALL) {
-                sdpBuf = ByteArray(sdpBuf.size * 2)
-                continue
-            }
-            break
-        }
-        drainConn(cid)
-    }
-
-    private fun fireTimers() {
-        val nowNs = nowMonoNs()
-        for (cid in conns.keys.toList()) {
-            val handle = conns[cid]?.handle ?: continue
-            val dl = BloodP2pNative.connNextDeadlineNs(engine, handle).toULong()
-            if (dl <= nowNs) {
-                BloodP2pNative.connOnTimer(engine, handle, nowNs.toLong())
-                drainConn(cid)
-            }
-            if (flushConnTx(cid)) drainConn(cid)
-        }
-    }
-
-    private fun computeWaitTimeoutNs(): Long? {
-        var waitNs: Long? = signal.nextDeadlineNs()?.let { (it - System.nanoTime()).coerceAtLeast(0L) }
-        var minNs = BloodP2pNative.BP_NO_DEADLINE
-        for (conn in conns.values) {
-            val dl = BloodP2pNative.connNextDeadlineNs(engine, conn.handle).toULong()
-            if (dl < minNs) minNs = dl
-        }
-        if (minNs != BloodP2pNative.BP_NO_DEADLINE) {
+    private fun waitForIo() {
+        var timeoutMs: Long? = null
+        if (nextDeadlineNs != BloodP2pNative.BP_NO_DEADLINE) {
             val nowNs = nowMonoNs()
-            val connWait = if (minNs <= nowNs) 0L else (minNs - nowNs).coerceAtMost(Long.MAX_VALUE.toULong()).toLong()
-            waitNs = if (waitNs == null) connWait else minOf(waitNs, connWait)
-        }
-        return waitNs
-    }
-
-    private fun flushSignalBriefly() {
-        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(100)
-        while (signal.hasPendingWrites && System.nanoTime() < deadline) {
-            try {
-                Thread.sleep(5)
-            } catch (_: InterruptedException) {
-                Thread.currentThread().interrupt()
-                return
+            timeoutMs = if (nextDeadlineNs <= nowNs) {
+                0L
+            } else {
+                ((nextDeadlineNs - nowNs + 999_999uL) / 1_000_000uL).coerceAtMost(Long.MAX_VALUE.toULong()).toLong()
             }
         }
+        val hasPendingTx = conns.values.any { c -> c.streams.values.any { it.hasTxWork() } }
+        if (hasPendingTx) {
+            timeoutMs = if (timeoutMs == null) 50L else minOf(timeoutMs, 50L)
+        }
+        try {
+            when {
+                timeoutMs == null -> selector.select()
+                timeoutMs <= 0L -> selector.selectNow()
+                else -> selector.select(timeoutMs)
+            }
+            selector.selectedKeys().clear()
+        } catch (_: IOException) {
+        }
     }
+}
+
+private val LOCALHOST_V4: Inet4Address = InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1)) as Inet4Address
+private val LOCALHOST_V6: Inet6Address = InetAddress.getByAddress(ByteArray(16).also { it[15] = 1 }) as Inet6Address
+
+private fun resolveStunV4(addr: String): InetSocketAddress? {
+    val trimmed = addr.trim()
+    val colon = trimmed.lastIndexOf(':')
+    if (colon <= 0 || colon == trimmed.lastIndex) return null
+    val host = trimmed.substring(0, colon)
+    val port = trimmed.substring(colon + 1).toIntOrNull()?.takeIf { it in 1..65535 } ?: return null
+    return try {
+        val v4 = InetAddress.getAllByName(host).firstOrNull { it is Inet4Address } ?: return null
+        InetSocketAddress(v4, port)
+    } catch (_: Exception) {
+        null
+    }
+}
+
+private fun discoverLocalV4(): List<Inet4Address> {
+    val out = ArrayList<Inet4Address>(4)
+    for (probe in listOf("1.1.1.1", "10.255.255.254", "192.168.0.1")) {
+        try {
+            DatagramSocket().use { sock ->
+                sock.connect(InetAddress.getByName(probe), 80)
+                val local = sock.localAddress
+                if (local is Inet4Address && !local.isAnyLocalAddress && local !in out) out += local
+            }
+        } catch (_: Exception) {
+        }
+    }
+    if (LOCALHOST_V4 !in out) out += LOCALHOST_V4
+    return out
+}
+
+private fun discoverLocalV6(): List<Inet6Address> {
+    val out = ArrayList<Inet6Address>(2)
+    try {
+        DatagramSocket().use { sock ->
+            sock.connect(InetAddress.getByName("2606:4700:4700::1111"), 80)
+            val local = sock.localAddress
+            if (local is Inet6Address && !local.isAnyLocalAddress && !local.isLinkLocalAddress && local !in out) {
+                out += local
+            }
+        }
+    } catch (_: Exception) {
+    }
+    if (LOCALHOST_V6 !in out) out += LOCALHOST_V6
+    return out
 }

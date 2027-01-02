@@ -3,11 +3,11 @@ package ai.opencode.server.p2p
 import java.io.IOException
 import java.net.SocketTimeoutException
 
-const val BP_VERSION: Int = 0x0002_0100
+const val BP_VERSION: Int = 0x0003_0100
 const val DEFAULT_RELAY_URL: String = "wss://p2p.anoma.ly/ws"
 const val DEFAULT_STUN_ADDR: String = "p2p.anoma.ly:3478"
 const val MAX_FRAME_BYTES: Int = 65_497
-const val PAIR_ALPN: String = "opencode-pair-token/1"
+const val PAIR_ALPN: String = "opencode-pair-token/2"
 const val HTTP_ALPN: String = "opencode-http/1"
 
 enum class CloseReason(val code: Int, val wireName: String) {

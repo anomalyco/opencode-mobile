@@ -20,6 +20,7 @@ nonisolated struct P2pClient: Sendable {
   var recordUpgradeFailure: @Sendable (_ serverID: String) -> Void
   var recordUpgradeSuccess: @Sendable (_ serverID: String) -> Void
   var recordUpgradeCancelled: @Sendable (_ serverID: String) -> Void = { _ in }
+  var refreshNetwork: @Sendable (_ reconnectRelay: Bool) -> Void = { _ in }
 }
 
 /// In-memory auto-upgrade backoff tracker: 5m, 15m, 60m, capped at 6h.
@@ -111,7 +112,7 @@ private nonisolated final class LiveP2pRuntime: Sendable {
       workQueue.async {
         do {
           let seed = try self.identity.loadOrCreateSeed()
-          continuation.resume(returning: try P2pIdentity(seed: seed).idHex)
+          continuation.resume(returning: try P2pIdentity(seed: seed).publicKeyHex)
         } catch {
           continuation.resume(throwing: error)
         }
@@ -154,6 +155,11 @@ nonisolated extension P2pClient: DependencyKey {
     shared.register(server)
   }
 
+  /// Refreshes network state on any already-bound live P2P endpoints.
+  static func refreshLiveNetwork(reconnectRelay: Bool = false) {
+    shared.pool.refreshNetwork(reconnectRelay: reconnectRelay)
+  }
+
   static let liveValue = Self(
     isAvailable: { P2pFFI.isAvailable() },
     publicKeyHex: { try await shared.publicKeyHex() },
@@ -175,7 +181,8 @@ nonisolated extension P2pClient: DependencyKey {
     recordUpgradeInFlight: { shared.backoff.recordInFlight($0) },
     recordUpgradeFailure: { shared.backoff.recordFailure($0) },
     recordUpgradeSuccess: { shared.backoff.recordSuccess($0) },
-    recordUpgradeCancelled: { shared.backoff.recordCancelled($0) }
+    recordUpgradeCancelled: { shared.backoff.recordCancelled($0) },
+    refreshNetwork: { shared.pool.refreshNetwork(reconnectRelay: $0) }
   )
 
   /// Inert by default so existing exhaustive `TestStore` tests never start P2P

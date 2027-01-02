@@ -38,6 +38,13 @@ internal class P2pPool {
     fun relaysFor(serverPubHex: String): List<String>? =
         relayRegistry[serverPubHex.trim().lowercase()]
 
+    fun refreshNetwork(reconnectRelay: Boolean = false) {
+        val active = synchronized(lock) {
+            endpoints.values.flatten().mapNotNull { (it.slot as? EndpointSlot.Ready)?.endpoint }
+        }
+        for (ep in active) ep.refreshNetwork(reconnectRelay)
+    }
+
     private fun clientKey(clientSeed: ByteArray): String =
         P2pCrypto.hexEncode(P2pCrypto.ed25519PublicKey(clientSeed))
 
@@ -53,7 +60,7 @@ internal class P2pPool {
         val clientPubHex = clientKey(clientSeed)
         val (ep, existed) = getOrBindEndpoint(clientSeed, clientPubHex, normalized)
         val result = runCatching {
-            P2pPairing.pairOnEndpoint(ep, code, normalized, clientSeed, role, name, platform)
+            P2pPairing.pairOnEndpoint(ep, code, normalized, role, name, platform)
         }
         if (!ep.isUsable) {
             evictEndpoint(clientPubHex, ep)
@@ -61,7 +68,7 @@ internal class P2pPool {
             dropEndpointIfUnused(clientPubHex, ep)
         }
         val enrolled = result.getOrThrow()
-        registerRelays(enrolled.serverPubHex, enrolled.relayURLs)
+        registerRelays(enrolled.serverPeerIdHex, enrolled.relayURLs)
         return enrolled
     }
 

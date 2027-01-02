@@ -26,7 +26,6 @@ dependencies {
     api(project(":core"))
     api(libs.okhttp)
     implementation(libs.okhttp.sse)
-    implementation(libs.tink.android)
     testImplementation(libs.okhttp.mockwebserver)
     testFixturesApi(testFixtures(project(":core")))
 }

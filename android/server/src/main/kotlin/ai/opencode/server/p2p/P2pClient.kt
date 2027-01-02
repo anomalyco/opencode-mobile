@@ -22,6 +22,7 @@ data class P2pClient(
     val recordUpgradeFailure: (serverID: String) -> Unit = {},
     val recordUpgradeSuccess: (serverID: String) -> Unit = {},
     val recordUpgradeCancelled: (serverID: String) -> Unit = {},
+    val refreshNetwork: (reconnectRelay: Boolean) -> Unit = {},
 ) {
     companion object Key : DependencyKey<P2pClient> {
         fun defaultDeviceName(): String {
@@ -81,6 +82,7 @@ data class P2pClient(
                 recordUpgradeFailure = backoff::recordFailure,
                 recordUpgradeSuccess = backoff::recordSuccess,
                 recordUpgradeCancelled = backoff::recordCancelled,
+                refreshNetwork = { P2pRuntime.pool.refreshNetwork(it) },
             )
         }
 

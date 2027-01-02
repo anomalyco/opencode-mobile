@@ -224,7 +224,6 @@ Add a new library only with a one-line justification here.
 - `androidx.fragment:fragment` (app, constraint only): raises the fragment 1.1.0 that Firebase Messaging's Play services libraries pull in, which Google Play's SDK index flags as outdated; the app has no Fragments of its own.
 - `androidx.navigationevent:navigationevent` (app, constraint only): raises the 1.1.x that Compose 1.13 and Navigation 3 pull in, which crashes when a focusable popup closes during a predictive back gesture; 1.2.0 ignores back events sent to a removed input.
 - `org.webjars.npm:xterm__xterm` (session, build time only): xterm.js 5.5.0 (MIT) for the terminal's VT emulation, unpacked from the webjar into generated assets and run in a local-only WebView; a maintained emulator instead of a hand-written one, with nothing vendored.
-- `com.google.crypto.tink:tink-android` (server): software Ed25519 and X25519 for OpenCode Link (`opencode-pair-token/1` and relay auth), identical on Android API 33+ and JVM 17 unit tests.
 
 ## Check and run
 

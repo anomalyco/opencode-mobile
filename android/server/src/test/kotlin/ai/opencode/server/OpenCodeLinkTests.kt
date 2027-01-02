@@ -176,6 +176,7 @@ class OpenCodeLinkTests {
     @Test
     fun serverInfoReadsExperimentalDevicesAndRegisterDeviceKeyUsesSelfKeyRoute() = runTest {
         val clientPub = "cd".repeat(32)
+        val peerId = "b7177536620cb23186140e250877c1a57645eb8db587595d3f9621c5a3c3c153"
         val modern = WireFixture { req ->
             when (req.route) {
                 "GET /api/info" -> Reply.Json(
@@ -184,7 +185,7 @@ class OpenCodeLinkTests {
                 )
                 "PUT /api/experimental/device/self/key" -> Reply.Json(
                     200,
-                    """{"data":{"id":"dev_7","serverPub":"$pub","relays":["wss://p2p.anoma.ly/ws"]}}""",
+                    """{"data":{"id":"dev_7","serverPub":"$pub","serverPeerId":"$peerId","relays":["wss://p2p.anoma.ly/ws"]}}""",
                 )
                 else -> Reply.status(404)
             }
@@ -195,7 +196,7 @@ class OpenCodeLinkTests {
             assertEquals(listOf("wss://p2p.anoma.ly/ws"), info.relays)
 
             val registered = OpenCodeClient.liveValue.registerDeviceKey(modern.server, clientPub, "Pixel 9", "android")
-            assertEquals(OpenCodeDeviceSelfKey("dev_7", pub, listOf("wss://p2p.anoma.ly/ws")), registered)
+            assertEquals(OpenCodeDeviceSelfKey("dev_7", pub, peerId, listOf("wss://p2p.anoma.ly/ws")), registered)
 
             val putReq = modern.requests.single { it.route == "PUT /api/experimental/device/self/key" }
             assertEquals("""{"key":"$clientPub","name":"Pixel 9","platform":"android"}""", putReq.bodyText)
@@ -322,7 +323,10 @@ class OpenCodeLinkTests {
     @Test
     fun redeemPairingKeepsEnrolledServerWhenInitialInfoProbeFails() = runTest {
         val link = OpenCodePairingLink(origin = "", code = token, name = "Studio")
+        val peerId = "b7177536620cb23186140e250877c1a57645eb8db587595d3f9621c5a3c3c153"
         val enrolled = ai.opencode.server.p2p.EnrolledServer(
+            serverPeerId = ai.opencode.server.p2p.P2pCrypto.hexDecodeExact(peerId, 32),
+            serverPeerIdHex = peerId,
             serverPub = ai.opencode.server.p2p.P2pCrypto.hexDecodeExact(pub, 32),
             serverPubHex = pub,
             deviceID = "dev_99",
@@ -344,7 +348,8 @@ class OpenCodeLinkTests {
         }) {
             OpenCodeClient.liveValue.redeemPairing(link)
         }
-        assertEquals("p2p://$pub", server.url)
+        assertEquals("p2p://$peerId", server.url)
+        assertEquals(peerId, server.p2pServerPub)
         assertEquals("dev_99", server.p2pDeviceID)
         assertEquals("studio-box", server.reportedHostname)
     }

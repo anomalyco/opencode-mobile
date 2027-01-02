@@ -37,7 +37,7 @@ extern int32_t bp_conn_create_offer(uint64_t engine, uint64_t conn, uint64_t now
 extern int32_t bp_conn_describe(uint64_t engine, uint64_t conn, uint8_t *out_ptr, size_t out_len);
 extern int32_t bp_conn_free(uint64_t engine, uint64_t conn);
 extern uint64_t bp_conn_new(uint64_t engine, uint32_t is_initiator, uint32_t raw_dc, const uint8_t *seed_ptr, size_t seed_len, uint64_t now_secs, uint64_t now_ns);
-extern uint64_t bp_conn_new_ex(uint64_t engine, uint32_t is_initiator, uint32_t raw_dc, const uint8_t *seed_ptr, size_t seed_len, const uint8_t *expected_peer_key_ptr, size_t expected_peer_key_len, const uint8_t *cfg_tlv_ptr, size_t cfg_tlv_len, uint64_t now_secs, uint64_t now_ns);
+extern uint64_t bp_conn_new_ex(uint64_t engine, uint32_t is_initiator, uint32_t raw_dc, const uint8_t *seed_ptr, size_t seed_len, const uint8_t *expected_peer_id_ptr, size_t expected_peer_id_len, const uint8_t *cfg_tlv_ptr, size_t cfg_tlv_len, uint64_t now_secs, uint64_t now_ns);
 extern uint64_t bp_conn_next_deadline_ns(uint64_t engine, uint64_t conn);
 extern int32_t bp_conn_on_answer(uint64_t engine, uint64_t conn, const uint8_t *sdp_ptr, size_t sdp_len, uint64_t now_ns);
 extern int32_t bp_conn_on_network_change(uint64_t engine, uint64_t conn, const uint8_t *new_ufrag_ptr, size_t new_ufrag_len, const uint8_t *new_pwd_ptr, size_t new_pwd_len, uint64_t new_tie, uint64_t now_ns, uint8_t *out_ptr, size_t out_len);
@@ -63,6 +63,38 @@ extern int32_t bp_conn_stream_rx_consumed(uint64_t engine, uint64_t conn, uint16
 extern int32_t bp_conn_update_relay(uint64_t engine, uint64_t conn, uint32_t ready, uint64_t now_ns);
 extern int32_t bp_engine_free(uint64_t engine);
 extern uint64_t bp_engine_new(uint32_t max_conns);
+extern int32_t bp_ep_conn_describe(uint64_t ep, uint64_t conn_id, uint8_t *out_ptr, size_t out_len);
+extern int32_t bp_ep_connect(uint64_t ep, const uint8_t *peer_id_ptr, size_t peer_id_len, const uint8_t *protocol_ptr, size_t protocol_len, const uint8_t *expected_peer_id_ptr, size_t expected_peer_id_len, const uint8_t *cfg_tlv_ptr, size_t cfg_tlv_len, uint64_t timeout_ms, uint64_t now_secs, uint64_t now_ns, uint8_t *out_conn_id_ptr, size_t out_conn_id_len);
+extern int32_t bp_ep_disconnect(uint64_t ep, uint64_t conn_id, uint8_t reason_code, uint32_t abort, uint64_t now_ns);
+extern int32_t bp_ep_free(uint64_t ep);
+extern int32_t bp_ep_identity(uint64_t ep, uint8_t *out_ptr, size_t out_len);
+extern uint64_t bp_ep_new(const uint8_t *ed25519_seed_ptr, size_t ed25519_seed_len, const uint8_t *rand_seed_ptr, size_t rand_seed_len, const uint8_t *cfg_tlv_ptr, size_t cfg_tlv_len, uint64_t now_secs, uint64_t now_ns);
+extern uint64_t bp_ep_next_deadline_ns(uint64_t ep);
+extern int32_t bp_ep_on_udp(uint64_t ep, const uint8_t *from_addr_ptr, size_t from_addr_len, const uint8_t *data_ptr, size_t data_len, uint64_t now_ns);
+extern int32_t bp_ep_on_ws_bin(uint64_t ep, uint32_t relay_idx, const uint8_t *data_ptr, size_t data_len, uint64_t now_ns);
+extern int32_t bp_ep_on_ws_closed(uint64_t ep, uint32_t relay_idx, uint16_t code, const uint8_t *reason_ptr, size_t reason_len, uint64_t now_ns);
+extern int32_t bp_ep_on_ws_open(uint64_t ep, uint32_t relay_idx, uint64_t now_ns);
+extern int32_t bp_ep_on_ws_text(uint64_t ep, uint32_t relay_idx, const uint8_t *text_ptr, size_t text_len, uint64_t now_ns);
+extern int32_t bp_ep_pair_cancel(uint64_t ep, uint64_t op_id, uint64_t now_ns);
+extern int32_t bp_ep_pair_lookup(uint64_t ep, const uint8_t *lookup_id_ptr, size_t lookup_id_len, uint64_t timeout_ms, uint64_t now_ns, uint8_t *out_op_id_ptr, size_t out_op_id_len);
+extern int32_t bp_ep_pair_start(uint64_t ep, const uint8_t *token_ptr, size_t token_len, const uint8_t *role_ptr, size_t role_len, const uint8_t *name_ptr, size_t name_len, const uint8_t *platform_ptr, size_t platform_len, uint64_t timeout_ms, uint64_t now_secs, uint64_t now_ns, uint8_t *out_op_id_ptr, size_t out_op_id_len);
+extern int32_t bp_ep_poll(uint64_t ep, uint8_t *out_ptr, size_t out_len);
+extern int32_t bp_ep_refresh_network(uint64_t ep, uint32_t reconnect_relay, uint64_t now_ns);
+extern int32_t bp_ep_reseed(uint64_t ep, const uint8_t *entropy_ptr, size_t entropy_len);
+extern int32_t bp_ep_set_local_addrs(uint64_t ep, const uint8_t *addrs_ptr, size_t addrs_len, const uint8_t *stun_addr_ptr, size_t stun_addr_len, uint64_t now_ns);
+extern int32_t bp_ep_set_relays(uint64_t ep, const uint8_t *urls_ptr, size_t urls_len, uint64_t now_ns);
+extern int32_t bp_ep_stream_close(uint64_t ep, uint64_t conn_id, uint16_t stream_id, uint64_t now_ns);
+extern int32_t bp_ep_stream_credit(uint64_t ep, uint64_t conn_id, uint16_t stream_id, uint64_t bytes, uint64_t now_ns);
+extern int32_t bp_ep_stream_open(uint64_t ep, uint64_t conn_id);
+extern int32_t bp_ep_stream_reset(uint64_t ep, uint64_t conn_id, uint16_t stream_id, uint16_t code, uint64_t now_ns);
+extern int32_t bp_ep_stream_send(uint64_t ep, uint64_t conn_id, uint16_t stream_id, const uint8_t *data_ptr, size_t data_len, uint64_t now_ns);
+extern int32_t bp_ep_tick(uint64_t ep, uint64_t now_ns);
+extern int32_t bp_pair_joiner_finish(uint64_t joiner, const uint8_t *resp_frame_ptr, size_t resp_frame_len, const uint8_t *expected_host_peer_id_ptr, size_t expected_host_peer_id_len, uint8_t *out_ptr, size_t out_len);
+extern int32_t bp_pair_joiner_free(uint64_t joiner);
+extern int32_t bp_pair_joiner_start(const uint8_t *keys_ptr, size_t keys_len, const uint8_t *client_seed_ptr, size_t client_seed_len, const uint8_t *role_ptr, size_t role_len, const uint8_t *name_ptr, size_t name_len, const uint8_t *platform_ptr, size_t platform_len, const uint8_t *rand64_ptr, size_t rand64_len, uint8_t *out_ptr, size_t out_len);
+extern int32_t bp_pair_record_verify(uint8_t sig_alg, const uint8_t *lookup_pub_ptr, size_t lookup_pub_len, uint64_t seq, uint8_t status, const uint8_t *host_peer_id_ptr, size_t host_peer_id_len, const uint8_t *sig_ptr, size_t sig_len);
+extern int32_t bp_pair_token_derive(const uint8_t *token_ptr, size_t token_len, uint8_t *out_ptr, size_t out_len);
+extern int32_t bp_pair_token_parse(const uint8_t *input_ptr, size_t input_len, uint8_t *out_ptr, size_t out_len);
 extern uint32_t bp_version(void);
 
 /* Embedding runtime: a foreign thread registers its exit hook (its arena is adopted

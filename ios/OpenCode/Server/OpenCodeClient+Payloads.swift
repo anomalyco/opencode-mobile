@@ -116,13 +116,15 @@ nonisolated extension OpenCodeClient {
   struct DeviceSelfKeyPayload: Decodable, Equatable, Sendable {
     var id: String
     var serverPub: String
+    var serverPeerId: String
     var relays: [String]
 
-    private enum CodingKeys: String, CodingKey { case id, serverPub, relays }
+    private enum CodingKeys: String, CodingKey { case id, serverPub, serverPeerId, relays }
 
-    init(id: String, serverPub: String, relays: [String] = []) {
+    init(id: String, serverPub: String, serverPeerId: String, relays: [String] = []) {
       self.id = id
       self.serverPub = serverPub
+      self.serverPeerId = serverPeerId
       self.relays = relays
     }
 
@@ -130,6 +132,7 @@ nonisolated extension OpenCodeClient {
       let container = try decoder.container(keyedBy: CodingKeys.self)
       id = try container.decode(String.self, forKey: .id)
       serverPub = try container.decode(String.self, forKey: .serverPub)
+      serverPeerId = try container.decode(String.self, forKey: .serverPeerId)
       relays = try container.decodeIfPresent([String].self, forKey: .relays) ?? []
     }
   }

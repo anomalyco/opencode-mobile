@@ -192,7 +192,7 @@ private class P2pDelegatingSocket(
 
     override fun getRemoteSocketAddress(): SocketAddress? = if (isP2p) p2pRemote else super.getRemoteSocketAddress()
 
-    override fun getLocalAddress(): InetAddress = if (isP2p) P2pStun.LOCALHOST_V4 else super.getLocalAddress()
+    override fun getLocalAddress(): InetAddress = if (isP2p) InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1)) else super.getLocalAddress()
 
     override fun getLocalPort(): Int = if (isP2p) 0 else super.getLocalPort()
 

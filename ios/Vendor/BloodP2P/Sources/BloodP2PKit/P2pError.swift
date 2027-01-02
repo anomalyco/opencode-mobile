@@ -1,9 +1,9 @@
 import Foundation
 
-/// Protocol constants for `blood-p2p` `v0.6.0` (`opencode-pair-token/1`, `opencode-http/1`).
+/// Protocol constants for `blood-p2p` `v0.8.0` (`opencode-pair-token/2`, `opencode-http/1`).
 public enum P2pConstants {
-    /// Expected `libblood_p2p` C ABI version (`0x0002_0100` = 2.1.0, `blood-p2p` 0.6.0).
-    public static let bpVersion: UInt32 = 0x0002_0100
+    /// Expected `libblood_p2p` C ABI version (`0x0003_0100` = 3.1.0, `blood-p2p` 0.8.0).
+    public static let bpVersion: UInt32 = 0x0003_0100
     /// Default signaling and relay WebSocket endpoint.
     public static let defaultRelayURL = "wss://p2p.anoma.ly/ws"
     /// Default STUN server (`host:port`) for reflexive UDP candidate discovery.
@@ -11,7 +11,7 @@ public enum P2pConstants {
     /// Maximum application payload bytes per `blood-p2p` carrier frame.
     public static let maxFrameBytes = 65_497
     /// ALPN protocol identifier for 128-bit token device pairing.
-    public static let pairALPN = "opencode-pair-token/1"
+    public static let pairALPN = "opencode-pair-token/2"
     /// ALPN protocol identifier for authenticated HTTP/SSE/WS tunneling.
     public static let httpALPN = "opencode-http/1"
 }
@@ -206,7 +206,7 @@ public enum P2pSocketAddr: Sendable, Equatable, Hashable {
 }
 
 /// Parses a `p2p://<64-hex>` URL (ignoring trailing slash, path, query, or fragment)
-/// into its raw 32-byte Ed25519 public key and normalized lowercase 64-char hex string.
+/// into its 32-byte hashed v2 `peer_id` and normalized lowercase 64-char hex string.
 public func parseP2pURL(_ raw: String) -> (key: [UInt8], hex: String)? {
     let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
     guard let sep = trimmed.range(of: "://") else { return nil }

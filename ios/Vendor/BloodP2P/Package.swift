@@ -17,7 +17,7 @@ let package = Package(
         .testTarget(
             name: "BloodP2PKitTests",
             dependencies: ["BloodP2PKit"],
-            resources: [.copy("token-pair-v1.json")]
+            resources: [.copy("token-pair-v2.json")]
         ),
     ]
 )
