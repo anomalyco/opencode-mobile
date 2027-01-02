@@ -532,8 +532,9 @@ struct SessionFeature {
 
     /// This session's `/btw` questions, oldest first.
     var sideQuestions: [SideQuestion] = []
-    /// The last send ran one of the app's `/` commands, so it sent no message.
-    var sentBuiltinCommand = false
+    /// The composer just sent a message or a server's command. Home moves the
+    /// session up its list for it, then clears this.
+    @ObservationStateIgnored var hasUnrecordedSend = false
 
     /// The live output sheet for one shell.
     @Presents var shellOutput: ShellOutputFeature.State?

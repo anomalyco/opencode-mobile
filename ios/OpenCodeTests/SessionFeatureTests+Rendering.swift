@@ -265,6 +265,7 @@ extension SessionFeatureTests {
   ) {
     let messageID = "msg_00000000000100000000000000"
     let signal = state.workingRunSignal
+    state.hasUnrecordedSend = true
     // A send supersedes any run-state work.
     state.runWorkGeneration += 1
     state.optimisticPromptIDs = [messageID]

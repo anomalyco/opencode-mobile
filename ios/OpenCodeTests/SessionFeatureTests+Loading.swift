@@ -645,6 +645,7 @@ extension SessionFeatureTests {
     }
     #expect(store.state.errorMessage == loadError.message)
     await store.send(.sendTapped) {
+      $0.hasUnrecordedSend = true
       $0.draftState = .init()
       $0.runWorkGeneration = 1
       $0.isAwaitingReply = true
@@ -767,6 +768,7 @@ extension SessionFeatureTests {
     #expect(!store.state.isTranscriptLoading)
 
     await store.send(.sendTapped) {
+      $0.hasUnrecordedSend = true
       $0.draftState = .init()
       $0.runWorkGeneration = 1
       $0.isAwaitingReply = true

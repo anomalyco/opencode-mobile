@@ -49,6 +49,69 @@ extension HomeFeatureTests {
     await store.skipInFlightEffects()
   }
 
+  /// A server command sent before the command list loaded goes out as the list lands.
+  @Test func aHeldCommandMovesTheSessionOnceItGoes() async {
+    let gate = AsyncStream<Void>.makeStream()
+    let store = recentsSendStore(now: Date(timeIntervalSince1970: 100), draft: "/deploy now")
+    store.dependencies.openCodeClient.commands = { _, _ in
+      for await _ in gate.stream { break }
+      return [OpenCodeAutocompleteCommand(name: "deploy")]
+    }
+    store.dependencies.openCodeClient.sendCommand = { _, _, _, _, _, _ in try? await Task.never() }
+
+    await store.send(.sessionDetail(.presented(.sendTapped)))
+    #expect(store.state.recentSessions.map(\.id) == [newerSession.id, openSession.id], "A held command hasn't gone")
+
+    gate.continuation.yield()
+    gate.continuation.finish()
+    await store.receive(\.sessionDetail.presented.autocomplete.commandsLoaded)
+    #expect(store.state.sessionDetail?.draft.isEmpty == true)
+    #expect(store.state.recentSessions.map(\.id) == [openSession.id, newerSession.id])
+    await store.skipInFlightEffects()
+  }
+
+  /// The same wait, for a command the app runs itself: it sends no message.
+  @Test func aHeldAppCommandDoesNotMoveTheSession() async {
+    let gate = AsyncStream<Void>.makeStream()
+    let store = recentsSendStore(now: Date(timeIntervalSince1970: 100), draft: "/rename Secret")
+    store.dependencies.openCodeClient.commands = { _, _ in
+      for await _ in gate.stream { break }
+      return []
+    }
+    store.dependencies.openCodeClient.renameSession = { _, _, _ in }
+
+    await store.send(.sessionDetail(.presented(.sendTapped)))
+    gate.continuation.yield()
+    gate.continuation.finish()
+    await store.receive(\.sessionDetail.presented.autocomplete.commandsLoaded)
+    #expect(store.state.sessionDetail?.draft.isEmpty == true)
+    #expect(store.state.localActivity.isEmpty)
+    await store.skipInFlightEffects()
+  }
+
+  /// A voice clip the model can't read stays in the composer while the text goes.
+  @Test func aSendThatLeavesAVoiceClipBehindMovesTheSession() async {
+    let clip = OpenCodeOutgoingAttachment(data: Data([1, 2, 3]), mime: "audio/wav", name: "voice.wav", voiceTranscript: "")
+    let store = recentsSendStore(now: Date(timeIntervalSince1970: 100), attachments: [clip])
+
+    await store.send(.sessionDetail(.presented(.sendTapped)))
+    #expect(store.state.sessionDetail?.draft.isEmpty == true)
+    #expect(store.state.sessionDetail?.pendingAttachments.map(\.id) == [clip.id])
+    #expect(store.state.recentSessions.map(\.id) == [openSession.id, newerSession.id])
+    await store.skipInFlightEffects()
+  }
+
+  /// Mid-run with only that clip in the composer, Send has nothing to send.
+  @Test func aVoiceClipThatCannotGoAloneDoesNotMoveTheSession() async {
+    let clip = OpenCodeOutgoingAttachment(data: Data([1, 2, 3]), mime: "audio/wav", name: "voice.wav", voiceTranscript: "")
+    let store = recentsSendStore(now: Date(timeIntervalSince1970: 100), draft: "", attachments: [clip], isAwaitingReply: true)
+
+    await store.send(.sessionDetail(.presented(.sendTapped)))
+    #expect(store.state.sessionDetail?.pendingAttachments.map(\.id) == [clip.id])
+    #expect(store.state.localActivity.isEmpty)
+    await store.skipInFlightEffects()
+  }
+
   @Test func serverTimeBehindAFastPhoneClockStillSettlesTheLocalSend() async {
     // The phone's clock runs an hour ahead of the server's.
     let store = recentsSendStore(now: Date(timeIntervalSince1970: 3_600))
@@ -66,12 +129,19 @@ extension HomeFeatureTests {
   }
 
   /// `openSession` is on screen with a draft, behind `newerSession`.
-  private func recentsSendStore(now: Date) -> TestStoreOf<HomeFeature> {
+  private func recentsSendStore(
+    now: Date,
+    draft: String = "Ship it",
+    attachments: [OpenCodeOutgoingAttachment] = [],
+    isAwaitingReply: Bool = false
+  ) -> TestStoreOf<HomeFeature> {
     let server = OpenCodeServer(url: "http://localhost:9", username: "", password: "")
     let session = openSession
     var state = HomeFeature.State(server: server, snapshot: .init(projects: [], sessions: [newerSession, openSession], activeSessionIDs: []))
     state.sessionDetail = SessionFeature.State(server: server, session: openSession, cachedItems: [])
-    state.sessionDetail?.draft = "Ship it"
+    state.sessionDetail?.draft = draft
+    state.sessionDetail?.pendingAttachments = attachments
+    state.sessionDetail?.isAwaitingReply = isAwaitingReply
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
       $0.continuousClock = ImmediateClock()
       $0.date.now = now

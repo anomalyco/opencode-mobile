@@ -759,10 +759,8 @@ extension HomeFeature.State {
   }
 
   /// Records local activity on the family root when `action` was an accepted
-  /// send on `detail` (composer emptied and awaiting reply); returns the root
-  /// ID. Mid-run `isAwaitingReply` is already true, so a send still waiting
-  /// on uploads (files left in the composer) or an answer to a docked request
-  /// must not count.
+  /// send on `detail`: the composer said so, or a browser ask went out.
+  /// Returns the root ID.
   @discardableResult
   mutating func noteScreenSendIfAccepted(
     detail: SessionFeature.State?,
@@ -772,7 +770,7 @@ extension HomeFeature.State {
     guard let detail, detail.isAwaitingReply,
           action.isBrowserAskSent
             ? detail.browser.askDraft.isEmpty
-            : action.sendsComposer && !detail.hasPromptContent && !detail.isAnsweringRequest && !detail.sentBuiltinCommand,
+            : detail.hasUnrecordedSend,
           let rootID = sessionDetail?.familyRootID ?? sessionDetail?.session?.id ?? detail.familyRootID ?? detail.session?.id
     else { return nil }
     noteLocalActivity(sessionID: rootID, at: date())
@@ -805,15 +803,6 @@ extension HomeFeature.State {
 }
 
 extension SessionFeature.Action {
-  /// Every way the composer's draft goes out: Send and Queue, dictation's
-  /// Send and release-to-send, a send that waited on uploads, and a share.
-  var sendsComposer: Bool {
-    switch self {
-    case .sendTapped, .queueTapped, .deferredSendReady, .sharedSendRequested: true
-    default: false
-    }
-  }
-
   /// Matched by pattern: comparing whole actions with `==` can overflow the
   /// 1 MB device stack this deep in the reducer chain.
   var isBrowserAskSent: Bool {

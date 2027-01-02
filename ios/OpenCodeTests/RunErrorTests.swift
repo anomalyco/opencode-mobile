@@ -1062,6 +1062,7 @@ struct RunErrorTests {
 
     await sendStore.send(.redoTapped)
     await sendStore.send(.sendTapped) {
+      $0.hasUnrecordedSend = true
       let oldSignal = $0.workingRunSignal
       $0.setRevertMessageID(nil)
       $0.items = Array(self.failedTurn.prefix(2)) + [

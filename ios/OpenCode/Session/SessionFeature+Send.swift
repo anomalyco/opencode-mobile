@@ -342,7 +342,6 @@ extension SessionFeature {
       let stopDictating = keepsDictation || state.dictation.foreign != nil ? .none : stopDictation(&state)
       state.dictationError = nil
       state.clearSendAfterUploads()
-      state.sentBuiltinCommand = true
       let action = state.applySlashCommandDecision(
         decision, leaving: "", taps: !isDeferred, haptics: haptics
       ) ?? .none
@@ -420,7 +419,7 @@ extension SessionFeature {
       )
       state.autocomplete.clearForSend()
       state.draftState = .init()
-      state.sentBuiltinCommand = false
+      state.hasUnrecordedSend = true
       let existingSessionID = state.session?.id
       let draftDirectory = state.draftProject?.directory
       let clientSessionID: String? = if existingSessionID == nil {
@@ -573,7 +572,6 @@ extension SessionFeature {
     state.autocomplete.clearForSend()
     state.draftState = .init()
     for recording in unsentVoice { state.stageVoiceAttachment(recording) }
-    state.sentBuiltinCommand = isSideQuestion
     let mentions = augmentation.mentions.isEmpty ? nil : augmentation.mentions
     var sentText = promptText
     if let rewritten = augmentation.text { sentText = rewritten }
@@ -595,6 +593,7 @@ extension SessionFeature {
         askSideQuestion(title, prompt: prompt, sessionID: sessionID, in: &state)
       )
     }
+    state.hasUnrecordedSend = true
     let messageID = state.sharedMessageID ?? serverID.messageID()
     state.sharedMessageID = nil
     // Their titles are known: the sent bubble's chips show them at once.

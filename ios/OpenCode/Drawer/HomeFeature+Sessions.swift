@@ -4,11 +4,10 @@ import Foundation
 extension HomeFeature {
   func reduceSubagent(into state: inout State, id: Int, action: SessionFeature.Action) -> Effect<Action> {
     switch action {
-    case .browser, _ where action.sendsComposer:
+    case .browser, _ where state.subagentStack[id: id]?.hasUnrecordedSend == true:
       // The drawer lists the root, which is where the activity shows.
-      if action.isBrowserAskSent || action.sendsComposer {
-        state.noteScreenSendIfAccepted(detail: state.subagentStack[id: id], action: action, at: now)
-      }
+      state.noteScreenSendIfAccepted(detail: state.subagentStack[id: id], action: action, at: now)
+      state.subagentStack[id: id]?.hasUnrecordedSend = false
       guard case .browser = action,
             state.subagentStack.last?.id == id,
             let detail = state.subagentStack[id: id],
@@ -82,10 +81,12 @@ extension HomeFeature {
       }
       return .none
 
-    case .browser(.askSent), _ where action.sendsComposer:
-      // The session reducer has already run: an accepted send cleared the
-      // draft and is awaiting its reply. Recents lists roots.
-      guard let sessionID = state.noteScreenSendIfAccepted(detail: state.sessionDetail, action: action, at: now) else { return .none }
+    case .browser(.askSent), _ where state.sessionDetail?.hasUnrecordedSend == true:
+      // The session reducer has already run: an accepted send is awaiting
+      // its reply. Recents lists roots.
+      let sentSessionID = state.noteScreenSendIfAccepted(detail: state.sessionDetail, action: action, at: now)
+      state.sessionDetail?.hasUnrecordedSend = false
+      guard let sessionID = sentSessionID else { return .none }
       if !action.isBrowserAskSent, let session = state.sessions.first(where: { $0.id == sessionID }) {
         shareInbox.donateSuggestion(state.server.persistenceID, sessionID, session.title)
       }

@@ -361,6 +361,7 @@ struct MainThreadStackBudgetTests {
       #expect(accepted(.sendTapped, on: drafting) == nil)
       var unsent = detail
       unsent.browser.askDraft = "Unsent"
+      unsent.hasUnrecordedSend = true
       #expect(accepted(ask, on: unsent) == nil)
       #expect(accepted(.sendTapped, on: unsent) == session.id)
       #expect(accepted(.browser(.askTapped), on: detail) == nil)
@@ -370,6 +371,7 @@ struct MainThreadStackBudgetTests {
       let reducer = HomeFeature()
       _ = reducer.reduceSessionDetail(into: &home, action: ask)
       #expect(donated.value.isEmpty)
+      home.sessionDetail?.hasUnrecordedSend = true
       _ = reducer.reduceSessionDetail(into: &home, action: .sendTapped)
       #expect(donated.value == [session.id])
     }

@@ -446,6 +446,7 @@ struct ComposerPersistenceTests {
 
     await firstStore.send(.task)
     await firstStore.send(.sendTapped) {
+      $0.hasUnrecordedSend = true
       let oldSignal = $0.workingRunSignal
       $0.runWorkGeneration = 1
       $0.draft = ""
@@ -599,6 +600,7 @@ struct ComposerPersistenceTests {
       $0.draft = "First prompt fails"
     }
     await firstStore.send(.sendTapped) {
+      $0.hasUnrecordedSend = true
       let oldSignal = $0.workingRunSignal
       $0.runWorkGeneration = 1
       $0.draft = ""
@@ -802,6 +804,7 @@ struct ComposerPersistenceTests {
 
     await firstStore.send(.task)
     await firstStore.send(.sendTapped) {
+      $0.hasUnrecordedSend = true
       let oldSignal = $0.workingRunSignal
       $0.runWorkGeneration = 1
       $0.draft = ""
@@ -1008,6 +1011,7 @@ struct ComposerPersistenceTests {
 
     await firstStore.send(.task)
     await firstStore.send(.sendTapped) {
+      $0.hasUnrecordedSend = true
       let oldSignal = $0.workingRunSignal
       $0.runWorkGeneration = 1
       $0.draft = ""
