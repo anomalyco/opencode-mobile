@@ -749,7 +749,7 @@ struct TranscriptLayoutTests {
 
       let call = OpenCodeToolCall(
         callID: "call-mosaic",
-        name: "read",
+        name: "screenshot",
         status: .completed,
         input: .object(["path": .string("shots")]),
         output: [],

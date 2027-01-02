@@ -1902,7 +1902,7 @@ Check `OpenCode/SessionView.swift` alongside `ConfigPermissionV1` — **bold lea
         if self.checkpoint in ("tool-image", "tool-images"):
             count = 1 if self.checkpoint == "tool-image" else 4
             messages.append({"id": "msg_lab_read_images", "type": "assistant", "content": [{
-                "type": "tool", "id": "call_lab_read", "name": "read",
+                "type": "tool", "id": "call_lab_read", "name": "screenshot",
                 "state": {"status": "completed", "input": {"path": "fixture-images"},
                           "content": [{"type": "text", "text": "Image read successfully"}]
                             + [{"type": "file", "mime": "image/png", "name": f"preview-{i + 1}.png", "uri": LAB_IMAGE_URIS[i]}
@@ -4389,7 +4389,7 @@ Check `OpenCode/SessionView.swift` alongside `ConfigPermissionV1` — **bold lea
                 ("session.execution.started", {"sessionID": ROOT}),
                 ("session.step.started", {"sessionID": ROOT, "assistantMessageID": "msg_lab_live_tool"}),
             ] + ([("session.text.delta", {"sessionID": ROOT, "assistantMessageID": "msg_lab_live_tool", "ordinal": 0, "delta": "Checking the live tool"})] if settle_sibling else []) + [
-                ("session.tool.input.started", {"sessionID": ROOT, "assistantMessageID": "msg_lab_live_tool", "id": "call_lab_live", "name": "read" if with_image else "shell"}),
+                ("session.tool.input.started", {"sessionID": ROOT, "assistantMessageID": "msg_lab_live_tool", "id": "call_lab_live", "name": "screenshot" if with_image else "shell"}),
             ]:
                 self.push(type_, data)
 
@@ -4427,7 +4427,7 @@ Check `OpenCode/SessionView.swift` alongside `ConfigPermissionV1` — **bold lea
                     content.append({"type": "file", "mime": "image/png", "name": "live-preview.png", "uri": LAB_IMAGE_URIS[0]})
                 self.sent_messages = [message for message in self.sent_messages if message["id"] != "msg_lab_live_tool"]
                 self.sent_messages.append({"id": "msg_lab_live_tool", "type": "assistant", "content": ([{"type": "text", "text": "Checking the live tool"}] if settle_sibling else []) + [{
-                    "type": "tool", "id": "call_lab_live", "name": "read" if with_image else "shell",
+                    "type": "tool", "id": "call_lab_live", "name": "screenshot" if with_image else "shell",
                     "state": {"status": "completed", "input": {"path": "live-preview.png"} if with_image else {"command": "echo live"},
                               "content": content},
                 }]})

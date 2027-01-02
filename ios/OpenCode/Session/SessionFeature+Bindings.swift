@@ -316,7 +316,7 @@ extension SessionFeature {
     }
     state.cancelPendingCommandSend()
     state.clearEditedUndoDraft()
-    if !state.hasPromptContent { state.isSharedPrompt = false }
+    if !state.hasPromptContent, state.isSharedPrompt { state.isSharedPrompt = false }
     // A side-question recording carried from another screen belongs to that
     // draft: typing here never stops or discards it.
     let stop: Effect<Action> = state.dictation.foreign == nil ? stopDictation(&state) : .none
