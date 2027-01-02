@@ -552,7 +552,7 @@ struct SessionFeature {
       guard isRunning, session != nil else { return nil }
       for item in items.suffix(64).reversed() {
         guard case let .tool(id, call) = item, call.messageID != nil, call.status == .running,
-              call.isShell else { continue }
+              call.isBackgroundable else { continue }
         return ForegroundWork(key: id, startedAt: call.startedAt)
       }
       return nil
