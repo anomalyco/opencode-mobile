@@ -1,0 +1,287 @@
+import BloodP2PKit
+import ComposableArchitecture
+import Foundation
+import Testing
+@testable import OpenCode
+
+@Suite("OpenCode Link")
+@MainActor
+struct OpenCodeLinkTests {
+  private let sampleToken = "ABEiM0RVZneImaq7zN3u_w"
+  private let samplePub = String(repeating: "ab", count: 32)
+
+  @Test("Pairing link decoding accepts canonical 22-char tokens, URLs, and JSON")
+  func pairingLinkDecoding() {
+    let bare = OpenCodePairingLink.decode("  \(sampleToken)\n")
+    #expect(bare?.code == sampleToken)
+    #expect(bare?.origin == "")
+    #expect(bare?.hasHTTPOrigins == false)
+    #expect(bare?.isPairToken == true)
+    #expect(bare?.isLoopback == false)
+    #expect(bare?.deepLinkURL?.absoluteString == "opencode://link#\(sampleToken)")
+    #expect(bare?.replacedServers(in: []) == [])
+
+    for raw in [
+      "https://opencode.ai/link#\(sampleToken)",
+      "https://opencode.ai/link/#\(sampleToken)",
+      "https://opencode.ai/pair#\(sampleToken)",
+      "opencode://link#\(sampleToken)",
+      "opencode-ios://link#\(sampleToken)",
+      "opencode://pair#\(sampleToken)",
+      "opencode-ios://pair#\(sampleToken)",
+    ] {
+      let decoded = OpenCodePairingLink.decode(raw)
+      #expect(decoded?.code == sampleToken, "\(raw)")
+      #expect(decoded?.candidateOrigins.isEmpty == true, "\(raw)")
+    }
+
+    // Case-sensitive: never lowercases the token.
+    let lowered = OpenCodePairingLink.decode(sampleToken.lowercased())
+    #expect(lowered?.code == sampleToken.lowercased())
+    #expect(lowered?.code != sampleToken)
+
+    // Non-canonical trailing bits rejected as bare token.
+    #expect(OpenCodePairingLink.decode("ABEiM0RVZneImaq7zN3u_B") == nil)
+
+    // JSON with omitted or empty urls accepted for canonical token, rejected for legacy code.
+    let jsonNoURLs = OpenCodePairingLink.decode(#"{"code":"\#(sampleToken)","name":"Studio"}"#)
+    #expect(jsonNoURLs?.code == sampleToken)
+    #expect(jsonNoURLs?.name == "Studio")
+    #expect(jsonNoURLs?.hasHTTPOrigins == false)
+
+    let jsonEmptyURLs = OpenCodePairingLink.decode(#"{"code":"\#(sampleToken)","urls":[]}"#)
+    #expect(jsonEmptyURLs?.code == sampleToken)
+    #expect(OpenCodePairingLink.decode(#"{"code":"legacy-code","urls":[]}"#) == nil)
+
+    // Legacy HTTP pairing code with URL still works.
+    let legacy = OpenCodePairingLink.decode("https://box.example.com/auth/connect/legacy-code")
+    #expect(legacy?.origin == "https://box.example.com")
+    #expect(legacy?.code == "legacy-code")
+    #expect(legacy?.isPairToken == false)
+
+    // PendingPairing confirmation for token-only link never displays a blank host.
+    if let bare {
+      let pending = AppFeature.State.PendingPairing(link: bare)
+      #expect(pending.title == "Link with a computer?")
+      #expect(pending.message.contains("OpenCode Link"))
+    }
+  }
+
+  @Test("OpenCodeServer preserves persistenceID across P2P upgrade and at(url:)")
+  func serverPersistenceIDAndRouting() throws {
+    let original = OpenCodeServer(
+      url: "http://192.168.1.20:4096",
+      username: "opencode",
+      password: "secret",
+      alternateURLs: ["https://box.tail1234.ts.net:4096"],
+      name: "Home Box"
+    )
+    var upgraded = original
+    upgraded.p2pServerPub = samplePub.uppercased()
+    upgraded.p2pRelays = ["wss://p2p.anoma.ly/ws"]
+    upgraded.p2pDeviceID = "dev_1"
+
+    #expect(upgraded.p2pServerPub == samplePub)
+    #expect(upgraded.persistenceID == original.persistenceID)
+    #expect(upgraded.p2pURL == "p2p://\(samplePub)")
+    #expect(upgraded.candidateURLs.first == "p2p://\(samplePub)")
+    #expect(!upgraded.isP2POnly)
+
+    let atP2P = upgraded.at(url: "p2p://\(samplePub)")
+    #expect(atP2P.persistenceID == original.persistenceID)
+    #expect(atP2P.isP2PURL)
+    #expect(atP2P.isSecure)
+    #expect(atP2P.alternateURLs.contains("http://192.168.1.20:4096"))
+    #expect(atP2P.p2pDeviceID == "dev_1")
+    #expect(ConnectionRoute(url: atP2P.url) == .p2p)
+
+    let endpoint = try #require(atP2P.endpoint(path: "/api/info", query: [URLQueryItem(name: "a", value: "1")]))
+    #expect(endpoint.absoluteString == "http://\(samplePub).p2p/api/info?a=1")
+    #expect(ConnectionRoute(url: endpoint.absoluteString) == .p2p)
+
+    // authorize omits Basic auth for .p2p virtual hosts while keeping custom headers.
+    var withHeader = atP2P
+    withHeader.headers = [.init(name: "X-Custom", value: "1")]
+    var p2pReq = URLRequest(url: endpoint)
+    withHeader.authorize(&p2pReq)
+    #expect(p2pReq.value(forHTTPHeaderField: "Authorization") == nil)
+    #expect(p2pReq.value(forHTTPHeaderField: "X-Custom") == "1")
+
+    var httpReq = URLRequest(url: try #require(URL(string: "http://192.168.1.20:4096/api/info")))
+    withHeader.authorize(&httpReq)
+    #expect(httpReq.value(forHTTPHeaderField: "Authorization") != nil)
+
+    // P2P-only server never shows raw 64-hex as displayName or host.
+    let p2pOnly = OpenCodeServer(url: "p2p://\(samplePub)", username: "opencode", password: "", p2pServerPub: samplePub)
+    #expect(p2pOnly.isP2POnly)
+    #expect(p2pOnly.persistenceID == "opencode|p2p://\(samplePub)")
+    #expect(p2pOnly.displayName == "OpenCode Server")
+    #expect(p2pOnly.host == "OpenCode Link")
+    #expect(p2pOnly.supersedes(upgraded))
+    #expect(p2pOnly.matchesOrigin(of: endpoint))
+
+    // Backwards-compatible decoding without P2P keys.
+    let legacyJSON = Data(#"{"url":"http://10.0.0.5:4096","username":"opencode","password":"ocdev_abc"}"#.utf8)
+    let decoded = try JSONDecoder().decode(OpenCodeServer.self, from: legacyJSON)
+    #expect(decoded.p2pServerPub == nil)
+    #expect(decoded.p2pRelays.isEmpty)
+    #expect(decoded.directHTTP == false)
+    #expect(decoded.usesPairingToken)
+  }
+
+  @Test("Legacy HTTP fallback matrix and terminal P2P error mapping")
+  func fallbackMatrix() {
+    #expect(P2pError.notFound.allowsHTTPFallback)
+    #expect(P2pError.relayUnavailable("offline").allowsHTTPFallback)
+    #expect(!P2pError.codeUnavailable(.used).allowsHTTPFallback)
+    #expect(!P2pError.codeUnavailable(.closed).allowsHTTPFallback)
+    #expect(!P2pError.signal(code: "invalid_signature", message: "").allowsHTTPFallback)
+    #expect(!P2pError.signal(code: "invalid_format", message: "").allowsHTTPFallback)
+    #expect(!P2pError.pairFailed("bad mac").allowsHTTPFallback)
+    #expect(!P2pError.connectFailed("timeout").allowsHTTPFallback)
+
+    let used = OpenCodeClient.p2pPairingError(.codeUnavailable(.used))
+    #expect(used.statusCode == 401)
+    #expect(used.message == "That code was already used. Create a new one in Settings › Link.")
+
+    let closed = OpenCodeClient.p2pPairingError(.codeUnavailable(.closed))
+    #expect(closed.statusCode == 401)
+    #expect(closed.message == "That code was cancelled or expired. Create a new one in Settings › Link.")
+
+    let missing = OpenCodeClient.p2pPairingError(.notFound)
+    #expect(missing.statusCode == 401)
+  }
+
+  @Test("Auto-upgrade succeeds, preserves persistenceID, and adopts p2p:// URL")
+  func autoUpgradeSuccess() async {
+    let server = OpenCodeServer(url: "https://box.example.com", username: "opencode", password: "secret", name: "Box")
+    let adopted = LockIsolated<OpenCodeServer?>(nil)
+    let pub = samplePub
+    let token = sampleToken
+    let enrolled = EnrolledServer(
+      serverPub: [UInt8](repeating: 0xab, count: 32),
+      serverPubHex: pub,
+      deviceID: "dev_99",
+      assignedName: "iPhone",
+      relayURLs: ["wss://p2p.anoma.ly/ws"],
+      serverName: "Box"
+    )
+
+    var initial = AppFeature.State()
+    initial.$savedServer.withLock { $0 = server }
+    initial.$savedServers.withLock { $0 = [server] }
+    initial.connection = .loadingHome(server)
+    initial.connectionGeneration = 1
+    initial.connectionAttempt = .init(id: 1, server: server)
+
+    let store = TestStore(initialState: initial) {
+      AppFeature()
+    } withDependencies: {
+      $0.p2pClient.isAvailable = { true }
+      $0.p2pClient.shouldAttemptUpgrade = { _ in true }
+      $0.p2pClient.pair = { _, _, _ in enrolled }
+      $0.openCodeClient.serverInfo = { _, _ in
+        .init(
+          version: "2.0.0",
+          pid: 1,
+          urls: nil,
+          capabilities: .init(devices: .init(management: true, p2pPairing: true, relays: ["wss://p2p.anoma.ly/ws"]))
+        )
+      }
+      $0.openCodeClient.issuePairing = { _ in .init(id: "pair_1", code: token, expires_in: 300) }
+      $0.serverLink.adopt = { adopted.setValue($0) }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.homeResponse(attemptID: 1, .success(.init(projects: [], sessions: [], activeSessionIDs: []))))
+    await store.receive(\.p2pUpgradeSucceeded)
+    await store.finish()
+
+    #expect(store.state.savedServer?.p2pServerPub == pub)
+    #expect(store.state.savedServer?.p2pDeviceID == "dev_99")
+    #expect(store.state.savedServer?.url == server.url)
+    #expect(store.state.savedServer?.password == "secret")
+    #expect(store.state.savedServer?.persistenceID == server.persistenceID)
+    #expect(store.state.home?.server.p2pServerPub == pub)
+    #expect(adopted.value?.url == "p2p://\(pub)")
+    #expect(adopted.value?.persistenceID == server.persistenceID)
+  }
+
+  @Test("Auto-upgrade skips 4-word codes and cancels on failure or skips directHTTP")
+  func autoUpgradeSkipsAndCancels() async {
+    let server = OpenCodeServer(url: "https://box.example.com", username: "opencode", password: "secret")
+    let cancelled = LockIsolated<[String]>([])
+    let failures = LockIsolated<Int>(0)
+
+    var initial = AppFeature.State()
+    initial.$savedServer.withLock { $0 = server }
+    initial.$savedServers.withLock { $0 = [server] }
+    initial.connection = .loadingHome(server)
+    initial.connectionGeneration = 1
+    initial.connectionAttempt = .init(id: 1, server: server)
+
+    let store = TestStore(initialState: initial) {
+      AppFeature()
+    } withDependencies: {
+      $0.p2pClient.isAvailable = { true }
+      $0.p2pClient.shouldAttemptUpgrade = { _ in true }
+      $0.p2pClient.recordUpgradeFailure = { _ in failures.withValue { $0 += 1 } }
+      $0.openCodeClient.serverInfo = { _, _ in
+        .init(version: "2.0.0", pid: 1, urls: nil, capabilities: .init(devices: .init(p2pPairing: true, relays: ["wss://p2p.anoma.ly/ws"])))
+      }
+      $0.openCodeClient.issuePairing = { _ in .init(id: "pair_old", code: "alpha-bravo-charlie-delta") }
+      $0.openCodeClient.cancelPairing = { _, id in cancelled.withValue { $0.append(id) } }
+    }
+    store.exhaustivity = .off
+    await store.send(.homeResponse(attemptID: 1, .success(.init(projects: [], sessions: [], activeSessionIDs: []))))
+    await store.finish()
+    #expect(cancelled.value == ["pair_old"])
+    #expect(failures.value == 1)
+    #expect(store.state.savedServer?.p2pServerPub == nil)
+
+    // Cancel on P2P pair failure.
+    let cancelled2 = LockIsolated<[String]>([])
+    let token = sampleToken
+    let store2 = TestStore(initialState: initial) {
+      AppFeature()
+    } withDependencies: {
+      $0.p2pClient.isAvailable = { true }
+      $0.p2pClient.shouldAttemptUpgrade = { _ in true }
+      $0.p2pClient.pair = { _, _, _ in throw P2pError.pairFailed("boom") }
+      $0.openCodeClient.serverInfo = { _, _ in
+        .init(version: "2.0.0", pid: 1, urls: nil, capabilities: .init(devices: .init(p2pPairing: true, relays: ["wss://p2p.anoma.ly/ws"])))
+      }
+      $0.openCodeClient.issuePairing = { _ in .init(id: "pair_fail", code: token) }
+      $0.openCodeClient.cancelPairing = { _, id in cancelled2.withValue { $0.append(id) } }
+    }
+    store2.exhaustivity = .off
+    await store2.send(.homeResponse(attemptID: 1, .success(.init(projects: [], sessions: [], activeSessionIDs: []))))
+    await store2.finish()
+    #expect(cancelled2.value == ["pair_fail"])
+    #expect(store2.state.savedServer?.p2pServerPub == nil)
+
+    // Direct HTTP server never attempts upgrade.
+    var direct = server
+    direct.directHTTP = true
+    let checked = LockIsolated(false)
+    var directState = AppFeature.State()
+    directState.$savedServer.withLock { $0 = direct }
+    directState.$savedServers.withLock { $0 = [direct] }
+    directState.connection = .loadingHome(direct)
+    directState.connectionGeneration = 1
+    directState.connectionAttempt = .init(id: 1, server: direct)
+    let store3 = TestStore(initialState: directState) {
+      AppFeature()
+    } withDependencies: {
+      $0.p2pClient.isAvailable = { true }
+      $0.p2pClient.shouldAttemptUpgrade = { _ in
+        checked.setValue(true)
+        return true
+      }
+    }
+    store3.exhaustivity = .off
+    await store3.send(.homeResponse(attemptID: 1, .success(.init(projects: [], sessions: [], activeSessionIDs: []))))
+    await store3.finish()
+    #expect(!checked.value)
+  }
+}

@@ -402,7 +402,7 @@ struct ResonanceSegmentedControl: View {
   }
 }
 
-/// `.cmd`: `$ opencode pair --remote` in a well, copying on tap.
+/// `.cmd`: `$ opencode link` in a well, copying on tap.
 struct ResonanceCommandButton: View {
   private let command: String
   private let palette: ResonancePalette

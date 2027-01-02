@@ -257,7 +257,7 @@ private struct OnboardingPages: View {
         Text("Run this on your computer:")
           .foregroundStyle(.secondary)
           .entrance(on, 1)
-        Text("opencode pair --remote")
+        Text("opencode link")
           .font(.custom("BerkeleyMonoVariable-Regular", size: 15, relativeTo: .callout))
           .padding(.horizontal, 10)
           .padding(.vertical, 6)
@@ -344,7 +344,7 @@ private struct OnboardingPages: View {
           .contentTransition(.opacity)
           .entrance(on, 0)
         Text(wrongCode
-             ? "Open Settings › Pairing in OpenCode Desktop or run opencode pair --remote, then scan the new code."
+             ? "Open Settings › Link in OpenCode Desktop or run opencode link, then scan the new code."
              : "Check that OpenCode is running on your computer, then try again.")
           .foregroundStyle(.secondary)
           .contentTransition(.opacity)

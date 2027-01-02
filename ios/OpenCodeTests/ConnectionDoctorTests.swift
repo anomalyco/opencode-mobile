@@ -67,7 +67,7 @@ struct ConnectionDoctorTests {
       isActiveTest: false
     )
     #expect(cellular.cause == .cellularVsLAN)
-    #expect(cellular.suggestedCommand == "opencode pair --remote")
+    #expect(cellular.suggestedCommand == "opencode link")
     #expect(cellular.checks.last?.detail == "Not reachable over cellular")
 
     let subnet = ConnectionDoctorEngine.classify(

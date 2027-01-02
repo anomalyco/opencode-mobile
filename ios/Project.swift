@@ -38,6 +38,7 @@ let tca = PackageRef(
 let webRTC = PackageRef("WebRTC", url: "https://github.com/stasel/WebRTC", .exact("154.0.0"))
 let swiftMath = PackageRef("SwiftMath", url: "https://github.com/mgriebling/SwiftMath", .exact("1.7.3"))
 let runeKit = PackageRef("RuneKit", path: "Vendor/RuneKit")
+let bloodP2P = PackageRef("BloodP2P", path: "Vendor/BloodP2P")
 let scrawlKit = PackageRef("ScrawlKit", path: "Vendor/ScrawlKit")
 let hotReloadKit = PackageRef(
     "HotReloadKit",
@@ -162,6 +163,7 @@ var openCode = AppTarget(
         swiftMath.product(),
         runeKit.product("RuneMermaidKit"),
         runeKit.product("RuneSVGKit"),
+        bloodP2P.product("BloodP2PKit"),
     ] + (appStore ? [] : [scrawlKit.product()]),
     embed: [openCodeShare, openCodeWidgets, openCodeNotifications],
     entitlements: .file(

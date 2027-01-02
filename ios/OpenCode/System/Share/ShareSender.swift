@@ -104,6 +104,11 @@ nonisolated struct ShareSender: Sendable {
     // Files get time to upload on top of the retry budget.
     let deadline = now() + budget + (request.files.isEmpty ? .zero : Self.uploadAllowance)
     var sender = self
+    // OpenCodeShare does not link BloodP2PKit: start on an HTTP(S) address if one exists.
+    if sender.server.isP2PURL {
+      guard let httpURL = sender.server.httpCandidateURLs.first else { throw .unreachable }
+      sender.server = sender.server.at(url: httpURL)
+    }
     if case let .newSession(id, directory) = request.target {
       try await sender.createSession(id: id, directory: directory, deadline: deadline)
     }
@@ -229,7 +234,7 @@ nonisolated struct ShareSender: Sendable {
       } catch {
         if Task.isCancelled { throw .unreachable }
         guard Self.isConnectionFailure(error) else { throw .unreachable }
-        if !triedAlternates, server.candidateURLs.count > 1 {
+        if !triedAlternates, server.httpCandidateURLs.count > 1 {
           triedAlternates = true
           if let answering = await answeringAddress() {
             server = server.at(url: answering)
@@ -246,7 +251,7 @@ nonisolated struct ShareSender: Sendable {
 
   /// The first of the server's other addresses to answer `/api/info`.
   private func answeringAddress() async -> String? {
-    let candidates = server.candidateURLs.filter { $0 != server.url }
+    let candidates = server.httpCandidateURLs.filter { $0 != server.url }
     let transport = transport
     let server = server
     return await withTaskGroup(of: String?.self) { group in

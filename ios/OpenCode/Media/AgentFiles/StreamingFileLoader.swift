@@ -101,6 +101,7 @@ nonisolated final class StreamingFileLoader: NSObject, AVAssetResourceLoaderDele
     configuration.urlCache = nil
     configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
     configuration.httpMaximumConnectionsPerHost = 6
+    P2pURLProtocol.install(on: configuration)
     return URLSession(configuration: configuration)
   }()
 

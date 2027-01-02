@@ -8,9 +8,9 @@ struct ResonanceManualSheet: View {
   let geometry: ResonanceGeometry
   let palette: ResonancePalette
   @Binding var link: String
-  @Binding var name: String
   let onCancel: () -> Void
   let onPaste: () -> Void
+  let onAdvanced: () -> Void
   let onConnect: () -> Void
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -32,16 +32,17 @@ struct ResonanceManualSheet: View {
 
   init(
     screen: ResonanceScreen, geometry: ResonanceGeometry, palette: ResonancePalette,
-    link: Binding<String>, name: Binding<String>,
-    onCancel: @escaping () -> Void, onPaste: @escaping () -> Void, onConnect: @escaping () -> Void
+    link: Binding<String>,
+    onCancel: @escaping () -> Void, onPaste: @escaping () -> Void,
+    onAdvanced: @escaping () -> Void, onConnect: @escaping () -> Void
   ) {
     self.screen = screen
     self.geometry = geometry
     self.palette = palette
     _link = link
-    _name = name
     self.onCancel = onCancel
     self.onPaste = onPaste
+    self.onAdvanced = onAdvanced
     self.onConnect = onConnect
   }
 
@@ -165,16 +166,18 @@ struct ResonanceManualSheet: View {
       grabAndNav
       ScrollView {
         VStack(spacing: 0) {
-          head("Pairing link")
+          head("Link code")
             .padding(.top, 8)
           linkRow
             .padding(.top, 8)
           hint
             .padding(.top, 9)
-          head("Server name (optional)")
-            .padding(.top, 24)
-          nameRow
-            .padding(.top, 8)
+          HStack {
+            ResonanceQuietButton("Advanced", palette: palette, action: onAdvanced)
+            Spacer(minLength: 0)
+          }
+          .padding(.top, 16)
+          .padding(.leading, 4)
         }
         .padding(.bottom, 12)
       }
@@ -281,8 +284,8 @@ struct ResonanceManualSheet: View {
   private var linkRow: some View {
     HStack(spacing: 8) {
       TextField(
-        "Pairing link", text: $link,
-        prompt: Text("https://…/auth/connect/…").foregroundStyle(palette.fg3)
+        "Link code", text: $link,
+        prompt: Text("22-character code or link").foregroundStyle(palette.fg3)
       )
       .resonanceText(.fieldMono)
       .foregroundStyle(palette.fg)
@@ -291,7 +294,7 @@ struct ResonanceManualSheet: View {
       .autocorrectionDisabled()
       .submitLabel(.go)
       .onSubmit { onConnect() }
-      .accessibilityLabel("Pairing link")
+      .accessibilityLabel("Link code")
       .frame(minHeight: 40)
       pasteButton
     }
@@ -330,36 +333,23 @@ struct ResonanceManualSheet: View {
   }
 
   private var hintCopy: AttributedString {
-    var text = AttributedString("Copy from ")
-    var settings = AttributedString("Settings → Pairing")
+    var text = AttributedString("On the other computer, open ")
+    var settings = AttributedString("Settings › Link → Link device")
     settings.font = .system(size: hintStrongSize, weight: .medium)
     settings.foregroundColor = palette.fg2
     text.append(settings)
-    text.append(AttributedString(" on Desktop, or run "))
-    var command = AttributedString("opencode pair --remote")
+    text.append(AttributedString(", run "))
+    var command = AttributedString("opencode link")
     command.font = .system(size: hintCodeSize, design: .monospaced)
     command.foregroundColor = palette.fg2
     text.append(command)
-    text.append(AttributedString("."))
+    text.append(AttributedString(", or type "))
+    var slashCmd = AttributedString("/link")
+    slashCmd.font = .system(size: hintCodeSize, design: .monospaced)
+    slashCmd.foregroundColor = palette.fg2
+    text.append(slashCmd)
+    text.append(AttributedString(" in the TUI."))
     return text
-  }
-
-  private var nameRow: some View {
-    TextField(
-      "Server name", text: $name,
-      prompt: Text(screen.namePrompt).foregroundStyle(palette.fg3)
-    )
-    .resonanceText(.field)
-    .foregroundStyle(palette.fg)
-    .textInputAutocapitalization(.words)
-    .submitLabel(.go)
-    .onSubmit { onConnect() }
-    .accessibilityLabel("Server name")
-    .frame(minHeight: 40)
-    .padding(.leading, 14)
-    .padding(.trailing, 8)
-    .frame(minHeight: 48)
-    .background(palette.group, in: RoundedRectangle(cornerRadius: 14))
   }
 
   private var sheetDrag: some Gesture {

@@ -4,9 +4,18 @@ import UIKit
 
 nonisolated struct OpenCodeClient: Sendable {
   var health: @Sendable (_ server: OpenCodeServer) async throws(OpenCodeClientError) -> Void
-  /// Redeems a one-time `opencode pair` link for a token-authenticated server,
-  /// including the other addresses the server reports it listens on.
+  /// Redeems a one-time `opencode link` code or URL for an authenticated server.
   var redeemPairing: @Sendable (_ link: OpenCodePairingLink) async throws(OpenCodeClientError) -> OpenCodeServer
+  /// Fetches `GET /api/info` (used by OpenCode Link pairing and silent auto-upgrade).
+  var serverInfo: @Sendable (_ server: OpenCodeServer, _ timeout: TimeInterval) async throws(OpenCodeClientError) -> ServerInfoPayload = { _, _ throws(OpenCodeClientError) in
+    throw OpenCodeClientError(message: "Couldn’t read server info")
+  }
+  /// Issues a one-time pairing code via `POST /api/pair` for silent P2P auto-upgrade.
+  var issuePairing: @Sendable (_ server: OpenCodeServer) async throws(OpenCodeClientError) -> PairIssuedPayload = { _ throws(OpenCodeClientError) in
+    throw OpenCodeClientError(message: "Couldn’t create link code")
+  }
+  /// Best-effort cancellation of an unredeemed pairing code via `DELETE /api/experimental/pair/:id`.
+  var cancelPairing: @Sendable (_ server: OpenCodeServer, _ id: String) async -> Void = { _, _ in }
   var homeSnapshot: @Sendable (_ server: OpenCodeServer) async throws(OpenCodeClientError) -> OpenCodeHomeSnapshot
   /// Resolves `childID → parentID` links for active sessions after the Home
   /// snapshot publishes, bounded and deduplicated across in-flight callers.
@@ -205,6 +214,9 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
   static let liveValue = Self(
     health: requestHealth,
     redeemPairing: requestRedeemPairing,
+    serverInfo: requestServerInfo,
+    issuePairing: requestIssuePairing,
+    cancelPairing: requestCancelPairing,
     homeSnapshot: requestHomeSnapshotSharingWindows,
     activeSessionParents: requestActiveSessionParents,
     homeAttention: requestHomeAttentionSharingWindows,
@@ -306,6 +318,13 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
   static var testValue: Self {
     let testImages = DecodedImageCache()
     var client = liveValue
+    client.serverInfo = { _, _ throws(OpenCodeClientError) in
+      throw OpenCodeClientError(message: "Couldn’t read server info")
+    }
+    client.issuePairing = { _ throws(OpenCodeClientError) in
+      throw OpenCodeClientError(message: "Couldn’t create link code")
+    }
+    client.cancelPairing = { _, _ in }
     client.beginTranscript = { _, _, _, _ in nil }
     client.activeSessionParents = { _, _, _ in [:] }
     client.contextUsage = { _, _ in .inconclusive }

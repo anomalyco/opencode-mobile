@@ -478,6 +478,7 @@ nonisolated enum ConnectionDoctorEngine {
         config.timeoutIntervalForRequest = 3.5
         config.timeoutIntervalForResource = 4.0
         config.waitsForConnectivity = false
+        P2pURLProtocol.install(on: config)
         let session = URLSession(configuration: config, delegate: NoRedirect(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         return try await session.data(for: req)
@@ -554,8 +555,8 @@ nonisolated enum ConnectionDoctorEngine {
         ? "Your computer is reachable on \(primary?.endpoint ?? "the network") — only the one-time QR code expired or was already used."
         : "Pairing codes are single-use and expire quickly."
       return make(.pairingCodeExpired, "Pairing code expired", note,
-        steps: ["Generate a fresh QR code in OpenCode Desktop or run `opencode pair --remote`.", "Scan the new code right away."],
-        command: "opencode pair --remote", action: .scanNewQR)
+        steps: ["Generate a fresh QR code in OpenCode Desktop or run `opencode link`.", "Scan the new code right away."],
+        command: "opencode link", action: .scanNewQR)
     }
 
     if priorStatuses.contains(404) || probes.contains(where: { $0.http == .notFound }) {
@@ -568,8 +569,8 @@ nonisolated enum ConnectionDoctorEngine {
     if !probes.isEmpty && probes.allSatisfy({ $0.route == ConnectionRoute.loopback.rawValue }) {
       return make(.loopbackAddress, "Computer is only listening locally",
         "The address is loopback (127.0.0.1), which another device can’t reach.",
-        steps: ["Run `opencode pair --remote` on your computer to create a reachable link."],
-        command: "opencode pair --remote", action: .scanNewQR)
+        steps: ["Run `opencode link` on your computer to create a reachable link."],
+        command: "opencode link", action: .scanNewQR)
     }
 
     if let redir = probes.first(where: { $0.http == .redirected }) {
@@ -582,8 +583,8 @@ nonisolated enum ConnectionDoctorEngine {
     if let tls = probes.first(where: { $0.http == .tlsError }) {
       return make(.tlsUntrusted, "HTTPS certificate isn’t trusted",
         "iOS rejected the TLS certificate for \(tls.host).",
-        steps: ["Use a trusted HTTPS certificate (such as Tailscale HTTPS or Let’s Encrypt), or run `opencode pair --remote`."],
-        command: "opencode pair --remote", action: .editServer)
+        steps: ["Use a trusted HTTPS certificate (such as Tailscale HTTPS or Let’s Encrypt), or run `opencode link`."],
+        command: "opencode link", action: .editServer)
     }
 
     if let ats = probes.first(where: { $0.http == .atsBlocked }) {
@@ -619,15 +620,15 @@ nonisolated enum ConnectionDoctorEngine {
     if device.isCellular && onlyLAN {
       return make(.cellularVsLAN, "Connected to cellular, not Wi-Fi",
         "This server only has a local Wi-Fi address (\(primary?.host ?? "LAN")), which isn’t reachable over 5G or LTE.",
-        steps: ["Join the same Wi-Fi network as your computer, or run `opencode pair --remote` to connect from anywhere."],
-        command: "opencode pair --remote", action: .scanNewQR)
+        steps: ["Join the same Wi-Fi network as your computer, or run `opencode link` to connect from anywhere."],
+        command: "opencode link", action: .scanNewQR)
     }
 
     if device.isWiFi && onlyLAN, let lan = primary, device.isOnSameWiFiSubnet(lan.host) == false {
       return make(.differentWiFiSubnet, "Different Wi-Fi network than your computer",
         "This \(deviceName) is on \(device.wifiIPv4 ?? "another subnet"), while your computer is on \(lan.host) (such as Guest Wi-Fi).",
-        steps: ["Switch both devices to the same Wi-Fi network, or run `opencode pair --remote`."],
-        command: "opencode pair --remote", action: .scanNewQR)
+        steps: ["Switch both devices to the same Wi-Fi network, or run `opencode link`."],
+        command: "opencode link", action: .scanNewQR)
     }
 
     if let mismatch = probes.first(where: { $0.hasTailnetDNSMismatch }) {
@@ -654,8 +655,8 @@ nonisolated enum ConnectionDoctorEngine {
     if let refused = probes.first(where: { $0.tcp == .refused }) {
       return make(.portNotListening, "Nothing is listening on port \(refused.port)",
         "Your computer (\(refused.host)) answered on the network, but refused port \(refused.port).",
-        steps: ["Make sure OpenCode is running on your computer, or run `opencode pair --remote`."],
-        command: "opencode pair --remote", action: isPairing ? .scanNewQR : .retry)
+        steps: ["Make sure OpenCode is running on your computer, or run `opencode link`."],
+        command: "opencode link", action: isPairing ? .scanNewQR : .retry)
     }
 
     if let ok = probes.first(where: { $0.http == .ok }) {
@@ -689,15 +690,15 @@ nonisolated enum ConnectionDoctorEngine {
       }
       return make(.firewallOrAsleep, headline, explanation,
         steps: isLAN
-          ? ["Allow OpenCode in macOS System Settings → Network → Firewall.", "Make sure your computer is awake, or run `opencode pair --remote`."]
-          : ["Make sure your computer is awake and running OpenCode, or run `opencode pair --remote`."],
-        command: "opencode pair --remote", action: .retry)
+          ? ["Allow OpenCode in macOS System Settings → Network → Firewall.", "Make sure your computer is awake, or run `opencode link`."]
+          : ["Make sure your computer is awake and running OpenCode, or run `opencode link`."],
+        command: "opencode link", action: .retry)
     }
 
     return make(.unknown, "Couldn’t reach \(primary?.host ?? "the server")",
       input.errorMessage,
-      steps: ["Make sure OpenCode is running on your computer, or run `opencode pair --remote`."],
-      command: "opencode pair --remote", action: .retry)
+      steps: ["Make sure OpenCode is running on your computer, or run `opencode link`."],
+      command: "opencode link", action: .retry)
   }
 
   private static func buildChecks(

@@ -1,0 +1,6 @@
+Repository: https://github.com/anomalyco/blood-p2p
+Tag: v0.6.0
+Commit: 86eaf73502f3d351ded9b5ffea060f25c247b1b5
+Artifact: BloodP2P.xcframework.zip
+SHA-256: 78544c6ff35a19aab806ad3584ba1ee5fec4df01663478fa1769950906a08738
+Slices: ios-arm64, ios-arm64-simulator, macos-arm64

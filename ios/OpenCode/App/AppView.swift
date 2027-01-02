@@ -461,77 +461,138 @@ struct AppView: View {
         connectionErrorCard(message: message)
       }
 
-      field(label: "Name", field: .name) {
-        // Blank keeps the name the address gives, shown as the prompt.
-        TextField("Name", text: $store.serverName, prompt: placeholder(store.credentialNamePrompt))
-          .textInputAutocapitalization(.words)
-          .autocorrectionDisabled()
-          .submitLabel(.next)
-          .onSubmit { focusedCredentialField = CredentialField.name.next }
-          .accessibilityLabel("Name")
-      }
-
-      field(label: "Server address", field: .address) {
-        TextField("Server address", text: $store.serverURL, prompt: placeholder("http://192.168.1.20:4096"))
-          .textInputAutocapitalization(.never)
-          .autocorrectionDisabled()
-          .keyboardType(.URL)
-          .textContentType(.URL)
-          .submitLabel(.next)
-          .onSubmit { focusedCredentialField = CredentialField.address.next }
-          .accessibilityLabel("Server address")
-      }
-
-      field(label: "Username", field: .username) {
-        // No username/password content types: these are server credentials,
-        // and iOS would offer to save even a rejected password to Keychain.
-        TextField("Username", text: $store.username, prompt: placeholder("opencode"))
-          .textInputAutocapitalization(.never)
-          .autocorrectionDisabled()
-          .submitLabel(.next)
-          .onSubmit { focusedCredentialField = CredentialField.username.next }
-          .accessibilityLabel("Username")
-      }
-
-      field(label: "Password", field: .password) {
-        HStack {
-          Group {
-            if revealsPassword {
-              TextField("Password", text: $store.password, prompt: placeholder("Password"))
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-            } else {
-              SecureField("Password", text: $store.password, prompt: placeholder("Password"))
+      if let editing = store.editingSavedServer, editing.isP2POnly {
+        field(label: "Name", field: .name) {
+          TextField("Name", text: $store.serverName, prompt: placeholder(store.credentialNamePrompt))
+            .textInputAutocapitalization(.words)
+            .autocorrectionDisabled()
+            .submitLabel(.go)
+            .onSubmit {
+              guard !isConnectDisabled else { return }
+              focusedCredentialField = nil
+              store.send(.connectButtonTapped)
             }
-          }
-          // Opts out of iOS's "Save Password?" heuristic for secure fields.
-          .textContentType(.oneTimeCode)
-          .submitLabel(.go)
-          .accessibilityLabel("Password")
-          .onSubmit {
-            guard !isConnectDisabled else { return }
-            focusedCredentialField = nil
-            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-            store.send(.connectButtonTapped)
-          }
+            .accessibilityLabel("Name")
+        }
 
-          Button { revealsPassword.toggle() } label: {
-            Image(systemName: revealsPassword ? "eye.slash" : "eye")
-              .font(.body)
-              .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-              .foregroundStyle(.secondary)
-              .frame(width: 44, height: 44)
-              .contentShape(.rect)
-          }
-          .buttonStyle(.plain)
-          .accessibilityLabel(revealsPassword ? "Hide Password" : "Show Password")
-          .accessibilityShowsLargeContentViewer {
-            Label(revealsPassword ? "Hide Password" : "Show Password", systemImage: revealsPassword ? "eye.slash" : "eye")
+        VStack(alignment: .leading, spacing: 7) {
+          Text("Connection")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+          Text("OpenCode Link")
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+            .padding(.horizontal, 14)
+            .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: 14))
+        }
+      } else {
+        if store.editingSavedServer != nil {
+          field(label: "Name", field: .name) {
+            // Blank keeps the name the address gives, shown as the prompt.
+            TextField("Name", text: $store.serverName, prompt: placeholder(store.credentialNamePrompt))
+              .textInputAutocapitalization(.words)
+              .autocorrectionDisabled()
+              .submitLabel(.next)
+              .onSubmit { focusedCredentialField = CredentialField.name.next }
+              .accessibilityLabel("Name")
           }
         }
-      }
 
-      HeaderFieldsEditor(headers: $store.headers, problem: store.headerProblem)
+        field(label: "Server URL", field: .address) {
+          TextField("Server URL", text: $store.serverURL, prompt: placeholder("http://192.168.1.20:4096"))
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .keyboardType(.URL)
+            .textContentType(.URL)
+            .submitLabel(.next)
+            .onSubmit {
+              focusedCredentialField = (store.editingSavedServer == nil && store.advancedMethod == .directHTTP)
+                ? .code
+                : CredentialField.address.next
+            }
+            .accessibilityLabel("Server address")
+        }
+
+        if store.editingSavedServer == nil, store.advancedMethod == .directHTTP {
+          field(label: "Code (optional)", field: .code) {
+            TextField("Code (optional)", text: $store.directHTTPCode, prompt: placeholder("22-character code"))
+              .textInputAutocapitalization(.never)
+              .autocorrectionDisabled()
+              .submitLabel(.go)
+              .accessibilityLabel("Link code")
+              .onSubmit {
+                guard !isConnectDisabled else { return }
+                focusedCredentialField = nil
+                store.send(.connectButtonTapped)
+              }
+          }
+        } else {
+          field(label: "Username", field: .username) {
+            // No username/password content types: these are server credentials,
+            // and iOS would offer to save even a rejected password to Keychain.
+            TextField("Username", text: $store.username, prompt: placeholder("opencode"))
+              .textInputAutocapitalization(.never)
+              .autocorrectionDisabled()
+              .submitLabel(.next)
+              .onSubmit { focusedCredentialField = CredentialField.username.next }
+              .accessibilityLabel("Username")
+          }
+
+          field(label: "Password", field: .password) {
+            HStack {
+              Group {
+                if revealsPassword {
+                  TextField("Password", text: $store.password, prompt: placeholder("Password"))
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                } else {
+                  SecureField("Password", text: $store.password, prompt: placeholder("Password"))
+                }
+              }
+              // Opts out of iOS's "Save Password?" heuristic for secure fields.
+              .textContentType(.oneTimeCode)
+              .submitLabel(.go)
+              .accessibilityLabel("Password")
+              .onSubmit {
+                guard !isConnectDisabled else { return }
+                focusedCredentialField = nil
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                store.send(.connectButtonTapped)
+              }
+
+              Button { revealsPassword.toggle() } label: {
+                Image(systemName: revealsPassword ? "eye.slash" : "eye")
+                  .font(.body)
+                  .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                  .foregroundStyle(.secondary)
+                  .frame(width: 44, height: 44)
+                  .contentShape(.rect)
+              }
+              .buttonStyle(.plain)
+              .accessibilityLabel(revealsPassword ? "Hide Password" : "Show Password")
+              .accessibilityShowsLargeContentViewer {
+                Label(revealsPassword ? "Hide Password" : "Show Password", systemImage: revealsPassword ? "eye.slash" : "eye")
+              }
+            }
+          }
+        }
+
+        if store.editingSavedServer == nil {
+          Button {
+            let next: AppFeature.AdvancedMethod = store.advancedMethod == .directHTTP ? .password : .directHTTP
+            $store.advancedMethod.wrappedValue = next
+            if next == .directHTTP { $store.password.wrappedValue = "" }
+          } label: {
+            Text(store.advancedMethod == .directHTTP ? "Use Password" : "Use Code")
+              .font(.subheadline.weight(.medium))
+              .openCodeTapTarget()
+          }
+          .buttonStyle(.plain)
+          .foregroundStyle(.secondary)
+        }
+
+        HeaderFieldsEditor(headers: $store.headers, problem: store.headerProblem)
+      }
 
       Button {
         focusedCredentialField = nil
@@ -590,7 +651,13 @@ struct AppView: View {
 
   private var editHint: String {
     guard let editing = store.editingSavedServer else {
-      return "Paste the link `opencode pair --remote` prints to pair, or use the address and password your OpenCode server runs with. The username is usually opencode."
+      if store.advancedMethod == .directHTTP {
+        return "Connects directly over HTTP, skipping OpenCode Link. Leave the code blank for a server without a password, or enter a code from `opencode link`."
+      }
+      return "Enter the address and password your OpenCode server runs with. The username is usually opencode."
+    }
+    if editing.isP2POnly {
+      return "This server is linked with OpenCode Link. Scan a new code from Settings › Link to re-link it."
     }
     return editing.usesPairingToken
       ? "Changes are saved once this server connects. This server was paired, so its password is a session token; scan a new pairing code instead of changing it."
@@ -776,6 +843,7 @@ private extension View {
 nonisolated enum CredentialField: Hashable, Sendable, CaseIterable {
   case name
   case address
+  case code
   case username
   case password
 
@@ -783,6 +851,7 @@ nonisolated enum CredentialField: Hashable, Sendable, CaseIterable {
     switch self {
     case .name: .address
     case .address: .username
+    case .code: nil
     case .username: .password
     case .password: nil
     }

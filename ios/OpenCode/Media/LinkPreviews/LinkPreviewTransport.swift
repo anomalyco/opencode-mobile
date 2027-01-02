@@ -12,6 +12,7 @@ nonisolated final class LinkPreviewTransport: NSObject, URLSessionTaskDelegate, 
     config.httpCookieStorage = nil
     config.httpShouldSetCookies = false
     config.urlCache = nil
+    P2pURLProtocol.install(on: config)
     config.requestCachePolicy = .reloadIgnoringLocalCacheData
     config.timeoutIntervalForRequest = 6
     config.timeoutIntervalForResource = 10

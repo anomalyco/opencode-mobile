@@ -69,6 +69,7 @@ nonisolated extension OpenCodeServer {
   /// or a bare IPv6 address.
   static func friendlyName(host address: String) -> String {
     let trimmed = address.trimmingCharacters(in: .whitespacesAndNewlines)
+    if parseP2PURL(trimmed) != nil || isP2PVirtualHost(trimmed) { return openTunnelFallbackName }
     let parsed = trimmed.contains("://")
       ? URLComponents(string: trimmed)?.host
       : URLComponents(string: "http://" + trimmed)?.host

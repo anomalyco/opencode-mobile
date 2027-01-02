@@ -505,9 +505,9 @@ struct HapticsAuditTests {
       $0.haptics = .recording(log)
       $0.pasteboard.setString = { text in copied.withValue { $0.append(text) } }
     }
-    await appStore.send(.copyTextTapped("opencode pair --remote"))
+    await appStore.send(.copyTextTapped("opencode link"))
     await appStore.finish()
-    #expect(copied.value == ["markdown reply", "opencode pair --remote"])
+    #expect(copied.value == ["markdown reply", "opencode link"])
     #expect(log.value == ["tap", "tap", "tap", "tap"])
 
     let sheetStore = TestStore(initialState: SessionSheetFeature.State(server: server, sessionID: session.id)) {
@@ -518,7 +518,7 @@ struct HapticsAuditTests {
     }
     await sheetStore.send(.copySessionIDTapped)
     await sheetStore.finish()
-    #expect(copied.value == ["markdown reply", "opencode pair --remote", session.id])
+    #expect(copied.value == ["markdown reply", "opencode link", session.id])
     #expect(log.value == ["tap", "tap", "tap", "tap", "tap"])
 
     var shellState = ShellOutputFeature.State(

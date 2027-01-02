@@ -115,6 +115,7 @@ nonisolated final class RotatingPools: Sendable {
   /// the pools and the cache first. In-flight requests keep their old session
   /// and cache, so a late response can only land in a detached cache.
   func pools(for server: OpenCodeServer) -> OpenCodeTransport.Pools {
+    if server.hasP2P { P2pClient.registerLive(server) }
     let authorization = ResponseCacheAuthorization(server)
     let switched: (pools: OpenCodeTransport.Pools, retired: Generation?) = generation.withLock { state in
       guard state.authorization != authorization else { return (state.pools, nil) }
@@ -191,6 +192,7 @@ nonisolated final class RotatingPools: Sendable {
     request.waitsForConnectivity = false
     request.urlCache = cache
     request.requestCachePolicy = .useProtocolCachePolicy
+    P2pURLProtocol.install(on: request)
     let stream = uncached(.default)
     // Server heartbeats reset the idle interval, not a total stream deadline.
     stream.timeoutIntervalForRequest = 90
@@ -218,6 +220,7 @@ nonisolated final class RotatingPools: Sendable {
   private static func uncached(_ configuration: URLSessionConfiguration) -> URLSessionConfiguration {
     configuration.urlCache = nil
     configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+    P2pURLProtocol.install(on: configuration)
     return configuration
   }
 }

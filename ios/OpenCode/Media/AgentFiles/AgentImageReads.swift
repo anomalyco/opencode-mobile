@@ -138,6 +138,7 @@ nonisolated final class AgentImageDownload: NSObject, URLSessionDataDelegate, Se
     configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
     configuration.httpShouldSetCookies = false
     configuration.httpCookieAcceptPolicy = .never
+    P2pURLProtocol.install(on: configuration)
     configuration.httpCookieStorage = nil
     configuration.urlCredentialStorage = nil
     configuration.timeoutIntervalForRequest = 20
